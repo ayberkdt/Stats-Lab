@@ -1871,7 +1871,609 @@ noise_only.mean_reversals  # 0.81725
 assess_additivity(table, 0.3, n_replications=300, seed=1).p_double_cancellation  # 0.119601
 ```
 
-## 33. How the numbers in this guide are checked
+## 34. Errors in both variables, several channels and a calibrated chain
+
+When the reference values carry uncertainty too, `orthogonal_distance_regression`
+fits any model `y = f(x, beta)` (`polynomial_model(d)` or a `RegressionModel`
+with optional exact derivatives) by minimising the joint Mahalanobis distance
+over the coefficients and the latent reference values. Give `u_x`, `u_y` and a
+correlation per point, or a 2 by 2 covariance per point; a point with `u_x = 0`
+keeps its reference value, so exact references are the limiting case. The
+coefficient covariance comes from the reduced normal equations (the latent
+values are eliminated), in two named conventions: `covariance` takes the stated
+uncertainties as known (the York convention) and `scaled_covariance` multiplies
+it by `S / (n - p)` (the convention printed by Cantrell). For a straight line
+the fit is the York line. The formulas are recorded as
+[EQ-MEAS-CAL-019] to [EQ-MEAS-CAL-023].
+
+Several instruments calibrated against the same standards belong in one fit:
+`multichannel_line_fit` takes one reference covariance (diagonal, dense, or
+singular for a shared offset), per-channel readings with `None` for a missing
+one, and returns every channel's slope and intercept with the joint covariance.
+The shared standards correlate the channels' coefficients even when the readings
+are independent. `multichannel_inverse_prediction` inverts one channel;
+`joint_inverse_prediction` inverts several at once and keeps the covariance of
+the predictions that the standards create. Below, `joint.block("ch1", "ch2")`
+is the cross-covariance block of the two channels' coefficients.
+
+`calibrate_chain_response` fits the response stage of a `MeasurementChain` from
+reference data and returns a new chain whose response uses the fitted
+coefficients; the coefficient covariance is recorded on the stage, so downstream
+design does not add the specification uncertainty to it a second time. The
+original chain is not changed. The exact simultaneous interval of Lieberman,
+Miller and Hamilton is not implemented (the roadmap states its property, not its
+formula); use `calibration_inverse_interval` with `multiple_use`.
+
+```python
+from probstat.measurement import (
+    AffineResponse,
+    MeasurementChain,
+    NoiseStage,
+    ResponseStage,
+    WhiteNoise,
+    calibrate_chain_response,
+    joint_inverse_prediction,
+    multichannel_line_fit,
+    orthogonal_distance_regression,
+    polynomial_model,
+    york_line,
+)
+
+x = [0.0, 0.9, 1.8, 2.6, 3.3, 4.4, 5.2, 6.1, 6.5, 7.4]
+y = [5.9, 5.4, 4.4, 4.6, 3.5, 3.7, 2.8, 2.8, 2.4, 1.5]
+u_x = [
+    1000.0**-0.5,
+    1000.0**-0.5,
+    500.0**-0.5,
+    800.0**-0.5,
+    200.0**-0.5,
+    80.0**-0.5,
+    60.0**-0.5,
+    20.0**-0.5,
+    1.8**-0.5,
+    1.0,
+]
+u_y = [
+    1.0,
+    1.8**-0.5,
+    0.5,
+    8.0**-0.5,
+    20.0**-0.5,
+    20.0**-0.5,
+    70.0**-0.5,
+    70.0**-0.5,
+    0.1,
+    500.0**-0.5,
+]
+fit = orthogonal_distance_regression(
+    polynomial_model(1), x, y, [0.0, 0.0], u_x=u_x, u_y=u_y
+)
+ref = york_line(x, y, u_x, u_y)
+fit.beta[1]  # -0.480533
+ref.slope  # -0.480533
+fit.u_beta[1]  # 0.057985
+fit.objective  # 11.8664
+fit.reduced_chi_square  # 1.48329
+fit.scaled_covariance[1][1] ** 0.5  # 0.0706203
+
+ref_x = [float(v) for v in range(8)]
+ch1 = [1.02 + 2.0 * v + 0.03 * (-1) ** v for v in range(8)]
+ch2 = [-0.5 + 0.7 * v + 0.02 * (-1) ** (v // 2) for v in range(8)]
+joint = multichannel_line_fit(
+    ref_x, [ch1, ch2], [0.05, 0.04], reference_covariance=[[0.09] * 8] * 8
+)
+joint.slopes[0]  # 1.99714
+joint.block("ch1", "ch2")[1][1]  # 0.125135
+pred = joint_inverse_prediction(joint, {"ch1": (7.0, 0.05), "ch2": (3.0, 0.04)})
+pred.x[0]  # 2.98927
+pred.covariance[0][1]  # 0.09
+
+chain = MeasurementChain(
+    [ResponseStage(AffineResponse(1.0)), NoiseStage(WhiteNoise(0.01))]
+)
+cal = calibrate_chain_response(chain, ref_x, ch1, [0.1] * 8, [0.05] * 8)
+cal.coefficients[1]  # 1.99722
+cal.chain.predict_latent([2.5])[0]  # 6.02278
+```
+
+## 35. Unbalanced gauge studies, control charts, varying-truth agreement and noninferiority
+
+`probstat.measurement.msa_ext` extends the gauge study, the agreement
+analysis and the interpretation checks. `unbalanced_gauge_study` fits the
+crossed part x operator model with unequal replicates or missing cells by
+REML, through the library's mixed-model code. A component that the moment
+estimator would make negative is set to zero by REML and listed in
+`boundary`; the study with a missing reading below still has its interaction
+at zero. Each component has a Satterthwaite-type interval: the degrees of
+freedom `2 e^2 / Var(e)` come from the inverse REML information, then a
+scaled chi-square gives the limits. A component at the boundary has no upper
+limit, and the interval of the gauge variance is optimistic in a simulation
+(see the pitfalls). In a balanced study without a negative moment estimate
+the REML components equal the ANOVA components of `crossed_gauge_study`, and
+the result says so. The formulas are recorded as [EQ-MEAS-MSA-006] to
+[EQ-MEAS-MSA-010].
+
+`chart_constants` computes `c4` from the gamma function and `d2` and `d3` by
+numerical integration of the range of normal values; no table is stored.
+`xbar_r_chart`, `xbar_s_chart` and `individuals_chart` return the plotted
+points, centers, limits and the indices outside them, with limits estimated
+from the same data (Phase I). `western_electric_signals` applies four run
+rules in units of the standard error; the run length of the last rule is a
+parameter because conventions differ.
+
+`repeated_agreement_varying_truth` is the sibling of `repeated_bland_altman`
+for pairs whose true value changes from pair to pair within an individual:
+the variance of one paired difference is the between-individual plus the
+within-individual variance of the differences, and the bias interval is built
+on individual means. `noninferiority_test` is the lower half of TOST with a
+predeclared margin, a one-sided bound and the two-sided p-value kept only for
+contrast; `random_effects_meta` reports `tau^2`, `I^2` and the prediction
+interval beside the pooled value, with the estimator named. These two are
+recorded as [EQ-MEAS-INT-007] and [EQ-MEAS-INT-008].
+
+```python
+from probstat.measurement import (
+    chart_constants,
+    individuals_chart,
+    noninferiority_test,
+    random_effects_meta,
+    repeated_agreement_varying_truth,
+    unbalanced_gauge_study,
+    western_electric_signals,
+    xbar_r_chart,
+)
+
+grr = [
+    [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],
+    [[12.2, 12.0], [12.5, 12.6], [12.1, 12.2]],
+    [[9.4, 9.6], [9.9, 9.8], [9.5, 9.3]],
+    [[11.0, 11.2], [11.4, 11.3], [10.9, 11.1]],
+    [[13.1, 12.9], [13.4, 13.3], [13.0, 13.2]],
+]
+parts = [i for i in range(5) for _ in range(6)]
+operators = [j for _ in range(5) for j in range(3) for _ in range(2)]
+readings = [v for part in grr for cell in part for v in cell]
+study = unbalanced_gauge_study(parts[:-1], operators[:-1], readings[:-1])
+study.components["part"]  # 2.10469
+study.components["interaction"]  # 0.0
+study.boundary  # ('interaction',)
+study.intervals["repeatability"].dof  # 22.0
+study.intervals["part"].lower  # 0.754927
+study.intervals["part"].upper  # 17.4344
+c = chart_constants(5)
+c.c4  # 0.939986
+c.d2  # 2.32593
+c.d3  # 0.864082
+c.a2  # 0.576819
+c.range_upper  # 2.1145
+subgroups = [[10.0 + 0.1 * ((i * j) % 5) for j in range(1, 6)] for i in range(1, 11)]
+chart = xbar_r_chart(subgroups)
+chart.sigma_hat  # 0.137579
+chart.location.ucl  # 10.3446
+chart.dispersion.ucl  # 0.67664
+individuals_chart([5.1, 4.9, 5.0, 5.3, 4.8, 5.0, 5.2, 4.9]).location.ucl  # 5.70866
+western_electric_signals([0.5, 1.2, 2.4, 0.1, 2.6], 0.0, 1.0, rules=(2,))[0].index  # 4
+pairs = [
+    [(10.2, 10.0), (12.5, 12.0)],
+    [(20.9, 20.0), (21.5, 20.2), (19.8, 19.0)],
+    [(15.1, 15.0), (14.4, 14.0)],
+    [(18.3, 17.5), (18.7, 17.8), (22.0, 21.1), (20.4, 19.6)],
+]
+agreement = repeated_agreement_varying_truth(pairs)
+agreement.bias  # 0.6125
+agreement.difference_variance  # 0.147565
+agreement.limits[1]  # 1.36542
+test = noninferiority_test(0.1, 0.3, 0.5)
+test.bound  # -0.393456
+test.p_value  # 0.0227501
+test.noninferior  # True
+test.p_two_sided  # 0.738883
+meta = random_effects_meta(
+    [10.12, 10.31, 9.95, 10.48, 10.05, 10.62], [0.05, 0.08, 0.06, 0.10, 0.05, 0.09]
+)
+meta.tau2  # 0.0456883
+meta.i2  # 0.91317
+meta.prediction_interval[1]  # 10.8898
+```
+
+## 36. Futility, confidence sequences, dropout and the value of a retest
+
+A group-sequential plan that can only stop for efficacy wastes the information
+of a study that is going nowhere. `futility_boundaries` adds a futility
+boundary whose type II error is spent by a beta-spending function, next to the
+alpha-spending efficacy boundary, for one- or two-sided designs. A
+**non-binding** design computes the efficacy boundary as if futility did not
+exist, so the type I error is the nominal one whether or not the futility
+boundary is obeyed; a **binding** design lets the futility stop enter the null
+integral, which gives a smaller final efficacy boundary and a type I error that
+is exact only if the futility boundary is obeyed (the example below reaches
+0.0280 when it is ignored). The power, the type I error and the expected
+information come from the same recursive integration as
+`alpha_spending_boundaries`, and with `sides=2` and no futility look the
+efficacy boundaries are exactly those. The drift needed for the requested power
+is solved; its square over the fixed-sample value is the information inflation.
+
+`normal_mixture_confidence_sequence` gives intervals for a mean with known
+standard deviation that cover at every sample size at once, so they may be read
+after every observation and the study stopped when they look good; the mixing
+count is declared before the data, either directly or through the sample size
+at which the interval should be tightest (`tune_prior_count`). The exact
+probability that the sequence ever misses up to a horizon is
+`confidence_sequence_horizon_miscoverage`; for a horizon of 30 it is 0.0122
+at level 0.05, where reading a fixed 1.96 interval at every look misses 0.28 of
+the time. `anova_power_with_dropout` and `cluster_power_with_dropout` average
+the power of the balanced designs over the binomial number of retained units
+and report the expected information; losing 20 % of the units at random takes
+the example ANOVA from 0.458 to 0.363. The plug-in power at the expected
+retained count is a little higher, which is why the average is the quantity to
+plan with. Dropout is assumed unrelated to the outcome. The formulas are recorded as
+[EQ-MEAS-PLAN-012] to [EQ-MEAS-PLAN-014].
+
+On the decision side, `regression_partial_evpi` estimates the value of
+learning one parameter exactly from a single sample of parameters and net
+benefits, by regressing each decision's net benefit on that parameter; it
+reports the polynomial degree chosen by leave-one-out cross-validation and a
+bootstrap standard error, which does not include the bias of a degree that is
+too low. Nested Monte Carlo EVSI is biased upward because the maximum is taken
+of a noisy inner mean; `nested_evsi_expectation` gives the expected value of
+that estimator and of a policy-evaluation estimator (biased downward) for a
+normal prior, and `nested_evsi_bias_study` shows both biases shrink like one
+over the inner sample size. `three_action_regions` adds a retest at a cost to
+accept and reject against a specification limit: it gives the expected loss of
+each action and the interval of the posterior mean in which retesting is
+optimal, which disappears when the retest costs more than it can save. The formulas are
+recorded as [EQ-MEAS-VOI-007] to [EQ-MEAS-VOI-009]. In the example below
+the exact partial EVPI is 0.266761, and the regression estimate is within
+its standard error of it.
+
+```python
+import random
+
+from probstat.design import (
+    anova_power_with_dropout,
+    confidence_sequence_horizon_miscoverage,
+    futility_boundaries,
+    normal_mixture_confidence_sequence,
+    tune_prior_count,
+)
+from probstat.risk import (
+    ThreeActionSpec,
+    nested_evsi_expectation,
+    regression_partial_evpi,
+    three_action_decision,
+    three_action_regions,
+)
+
+looks = [0.2, 0.4, 0.6, 0.8, 1.0]
+soft = futility_boundaries(looks, alpha=0.025, power=0.9, sides=1)
+hard = futility_boundaries(looks, alpha=0.025, power=0.9, sides=1, binding=True)
+soft.drift  # 3.39875
+soft.efficacy_boundaries[0]  # 4.87688
+soft.futility_boundaries[0]  # -1.97725
+soft.type_i_error  # 0.022422
+soft.type_i_error_ignoring_futility  # 0.025
+soft.alternative.expected_information_fraction  # 0.703124
+hard.type_i_error_ignoring_futility  # 0.0280387
+hard.inflation_factor  # 1.06335
+
+m = tune_prior_count(30, 0.05)
+m  # 3.6532
+confidence_sequence_horizon_miscoverage(30, alpha=0.05, prior_count=m)  # 0.0121771
+cs = normal_mixture_confidence_sequence(
+    [0.2, -0.1, 0.4, 0.0, 0.3, 0.1], 1.0, target_n=30
+)
+cs.upper[-1] - cs.lower[-1]  # 2.73286
+
+lost = anova_power_with_dropout([0.0, 0.5, 1.0], 10, 1.0, 0.2)
+lost.planned_power  # 0.457992
+lost.expected_power  # 0.362764
+lost.expected_information_fraction  # 0.793103
+
+rng = random.Random(1)
+phi = [rng.gauss(0.3, 1.0) for _ in range(1500)]
+psi = [rng.gauss(0.0, 1.0) for _ in range(1500)]
+net = [[a + b for a, b in zip(phi, psi, strict=True)], [0.0] * 1500]
+partial = regression_partial_evpi(phi, net, bootstrap=100, seed=3)
+partial.evpi  # 0.289398
+partial.standard_error  # 0.0185324
+
+nested = nested_evsi_expectation(0.3, 1.0, 0.5, 4)
+nested.evsi  # 0.197478
+nested.expected_upper  # 0.216019
+nested.expected_policy  # 0.179866
+
+spec = ThreeActionSpec(10.0, 10.0, 2.0, 0.05, 0.1)
+band = three_action_regions(0.3, spec)
+band.regions[1].lower  # 9.4158
+band.regions[1].upper  # 10.1116
+three_action_decision(10.0, 0.3, spec).retest_information_value  # 0.147439
+```
+
+## 37. Slepian tapers, deviation intervals and smoothing
+
+Two gaps of the earlier spectral and fusion work are closed. The multitaper
+density of section 24 used sine tapers; `slepian_tapers` now returns the
+discrete prolate spheroidal (Slepian) sequences of a record length `N` and a
+time-half-bandwidth product `NW`, with half bandwidth `W = NW / N` cycles per
+sample. They are the eigenvectors of a symmetric tridiagonal matrix that
+commutes with the band-limiting matrix, found by bisection and inverse
+iteration, and each carries its concentration `lambda`, the fraction of its
+energy inside `|f| <= W`. The first `floor(2 NW) - 1` tapers have
+concentrations close to one; the last of them is visibly lower, which is why
+that count is the default. `slepian_multitaper_psd` averages the tapered
+periodograms with equal or eigenvalue weights, in quantity squared per hertz,
+with resolution `2 W fs` and a degrees-of-freedom label that is not a proof
+(tapered spectra are only approximately independent). The formulas are recorded
+as [EQ-MEAS-SIG-018] to [EQ-MEAS-SIG-020].
+
+`deviation_interval` gives the modified, Hadamard and total deviations a
+chi-square interval. The variance of each estimator is an exact quadratic form
+`y' Q y` of the frequency data, so the degrees of freedom are matched to its
+mean and variance for Gaussian data with a stated covariance (white frequency
+noise unless a covariance is passed). These are not the formulae of NIST
+SP 1065 for these estimators and not Greenhall's algorithm; neither is in the
+repository. The cost is `O(n^2)` evaluations, limited to 250 data; a degrees of
+freedom value from another source can be supplied with `edf=`.
+
+`rts_smoother` runs the Rauch-Tung-Striebel backward pass on the output of
+`linear_kalman_filter` and also smooths the initial state; `batch_gls_smoother`
+solves the same Gaussian problem in one dense information matrix and agrees to
+rounding. `async_fusion` fuses sensors that report at their own irregular
+times: between two arrival times the state is propagated with the exact
+discretization (`constant_velocity_discretization`,
+`first_order_discretization`), each measurement updates in turn with its own
+`H` and `R`, and the smoother then uses the same time-varying transitions. A
+sensor that is silent at a time simply does not update. The formulas are recorded
+as [EQ-MEAS-FUS-011] to [EQ-MEAS-FUS-014].
+
+```python
+from probstat.measurement import (
+    SensorMeasurement,
+    async_fusion,
+    constant_velocity_discretization,
+    deviation_edf,
+    deviation_interval,
+    linear_kalman_filter,
+    rts_smoother,
+    slepian_multitaper_psd,
+    slepian_tapers,
+)
+
+basis = slepian_tapers(64, 4.0)
+len(basis.tapers)  # 7
+basis.eigenvalues[0]  # 0.999999999746
+basis.eigenvalues[6]  # 0.937469
+record = [0.3 * (i % 7 - 3) for i in range(128)]
+psd = slepian_multitaper_psd(record, 100.0, nw=4.0)
+psd.resolution_hz  # 6.25
+psd.dof  # 14.0
+
+nbs = (892.0, 809.0, 823.0, 798.0, 671.0, 644.0, 883.0, 903.0, 677.0)
+band = deviation_interval(nbs, 1.0, 2, "mvar")
+band.deviation  # 74.7885
+band.edf  # 3.16456
+band.lower  # 57.1273
+band.upper  # 138.359
+deviation_edf(3, 1, "avar")  # 1.6
+
+one = ((1.0,),)
+run = linear_kalman_filter(one, one, one, one, (0.0,), one, [(2.0,)])
+smooth = rts_smoother(one, run, (0.0,), one)
+smooth.means[0][0]  # 0.666667
+smooth.covariances[0][0][0]  # 0.666667
+
+pos = SensorMeasurement(1.0, "pos", (1.2,), ((1.0, 0.0),), ((0.04,),))
+vel = SensorMeasurement(1.7, "vel", (0.9,), ((0.0, 1.0),), ((0.01,),))
+late = SensorMeasurement(2.5, "pos", (2.6,), ((1.0, 0.0),), ((0.04,),))
+fused = async_fusion(
+    [late, pos, vel],
+    lambda dt: constant_velocity_discretization(dt, 0.1),
+    0.0,
+    (0.0, 1.0),
+    ((1.0, 0.0), (0.0, 1.0)),
+)
+fused.times  # (0.0, 1.0, 1.7, 2.5)
+fused.filtered_means[-1][0]  # 2.58523
+fused.smoothed_means[0][1]  # 0.955742
+```
+
+## 38. MNAR sensitivity and multi-parent calibration chains
+
+Whether missing values are missing at random cannot be decided from the data,
+so a mean computed from incomplete data should come with a statement of how
+far the assumption can be wrong before the conclusion changes.
+`delta_analysis` imputes the missing values (here with the reference normal
+imputer, which is a MAR model), shifts every imputed value by `delta` in the
+unit of the data, re-estimates the mean in each completed data set and pools
+with Rubin's rules. The pooled mean moves by exactly `delta k / n` for `k`
+missing values of `n`, while the pooled variance also reflects the changed
+spread. `tipping_point` searches outward from zero for the `delta` at which a
+declared conclusion (one- or two-sided, with a stated null value and level)
+stops holding. A tipping point of -0.38 for a mean near 10.15 says the claim
+`mu > 9.9` survives only if the missing values are on average less than 0.38
+below what the MAR model gives; whether that is plausible is a judgement about
+the measurement process, not a result of the data. The formulas are recorded as
+[EQ-MEAS-QC-013] and [EQ-MEAS-QC-014].
+
+A calibration can derive from several parents that themselves share ancestors.
+`TraceabilityDag` propagates the uncertainty through the total sensitivity of
+a node to every ancestor, summed over all paths, so a shared standard counts
+once with the coherent sum of its path sensitivities. In the example the
+standard `S` is shared by `P1` and `P2` (correlation 0.14), and `X` takes half
+of each; ignoring the sharing gives 0.0218 instead of 0.0229. Cycles, missing
+parents and unit changes are refused. The DAG propagation and the
+censored drift likelihood are recorded as [EQ-MEAS-TRC-004] and
+[EQ-MEAS-TRC-005].
+
+A drift rate estimated from an inspection history must keep the entries that
+were only found to be out of tolerance. `fit_linear_drift` takes each entry as
+an exact deviation or an interval (`[L, inf)` for an out-of-tolerance entry)
+and maximizes the likelihood of a linear drift with normal errors; dropping
+the interval entries biases the rate down. Check `converged`, and refuse to
+interpret a fit from a history with two or fewer exact entries.
+
+```python
+from probstat.measurement import (
+    DagNode,
+    DriftObservation,
+    MeanConclusion,
+    ParentLink,
+    TraceabilityDag,
+    delta_analysis,
+    fit_linear_drift,
+    normal_imputations,
+    tipping_point,
+)
+
+observed = [10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3, 9.7, 10.6, 10.2, 10.1]
+imputations = normal_imputations(observed, 4, 40, 7)
+claim = MeanConclusion(9.9, 0.05, "greater")
+mar = delta_analysis(observed, imputations, 0.0, claim)
+tip = tipping_point(observed, imputations, claim)
+shifted = delta_analysis(observed, imputations, -0.5, claim)
+mar.pooled.estimate  # 10.1517
+mar.lower  # 10.0118
+mar.pooled.missing_information  # 0.226122
+mar.concludes  # True
+tip.delta  # -0.376574
+shifted.pooled.estimate  # 10.0267
+shifted.concludes  # False
+
+dag = TraceabilityDag(
+    [
+        DagNode("S", 0.01, "K"),
+        DagNode("P1", 0.02, "K", (ParentLink("S"),)),
+        DagNode("P2", 0.03, "K", (ParentLink("S"),)),
+        DagNode("X", 0.01, "K", (ParentLink("P1", 0.5), ParentLink("P2", 0.5))),
+    ]
+)
+dag.correlation("P1", "P2")  # 0.141421
+dag.standard_uncertainty("X")  # 0.0229129
+dag.independent_parents_variance("X") ** 0.5  # 0.0217945
+
+history = [
+    DriftObservation.exact(t, d)
+    for t, d in [
+        (1.0, 0.05),
+        (2.0, 0.08),
+        (3.0, 0.07),
+        (4.0, 0.15),
+        (5.0, 0.16),
+        (6.0, 0.19),
+        (7.0, 0.24),
+        (8.0, 0.25),
+    ]
+]
+history += [
+    DriftObservation.out_of_tolerance(9.0, 0.3),
+    DriftObservation.out_of_tolerance(10.0, 0.3),
+]
+fit = fit_linear_drift(history)
+kept_only = fit_linear_drift([o for o in history if not o.censored])
+fit.slope  # 0.0323483
+kept_only.slope  # 0.0305952
+fit.n_censored  # 2
+fit.out_of_tolerance_probability(9.0, 0.3, parameter_uncertainty=False)  # 0.40717
+```
+
+## 39. Gain estimators, goal-oriented design and changeover costs
+
+A measurement-aware design can be scored with the sampling estimators of the
+expected information gain, not only with the closed form of the linear
+Gaussian case. `estimate_design_information_gain` turns the runs, their
+condition-dependent noise and the shared offset into a model for the nested
+Monte Carlo, contrastive or Laplace estimator. The joint gain treats the
+offset as one more unknown and credits what is learned about it; the
+physics-only gain marginalizes the offset by whitening the data with the
+Cholesky factor of `R + s 1 1'`, which leaves the gain about the physical
+parameters unchanged. Every estimate comes with its Monte Carlo standard
+error, the declared direction of its bias (nested upward, contrastive
+downward) and the closed form of the same objective, so a disagreement is
+visible. The nested estimator is biased upward by an amount of order `1 / M`
+in the inner size; `inner_budget_study` repeats it with common random numbers
+and reports the bias against the closed form for each `M`. The formulas are recorded
+as [EQ-MEAS-DES-012] to [EQ-MEAS-DES-017].
+
+A design can also be chosen for what it says about one quantity. For a goal
+`c' theta`, for example the prediction at an untested condition, the posterior
+variance is `c' (S^-1 + F' C^-1 F)^-1 c`, with the offset marginalized, and
+`goal_oriented_exchange_design` minimizes it over the candidate grid and
+compares the result with the D-optimal exchange design. On a straight line
+with ten runs and a prediction at 0.6 the D design splits the runs evenly and
+the goal-oriented design puts nine of the ten runs at the prediction point
+and the upper end; the variance of the goal falls by the factor 1.36 while the
+D-efficiency falls to 0.57.
+
+Changing a hard-to-change factor costs time. `ChangeoverCosts` adds a setup
+cost, a cost per run and a cost per factor whose level changes between
+consecutive runs; `best_run_order` finds the cheapest order of a set of runs
+exactly, and `changeover_exchange_design` makes the run order part of the
+design, maximizing `log det` minus a trade-off times the total cost under an
+optional budget. The result states the order, the changes of each factor and
+the total cost, and `enumerate_changeover_design` checks the exchange by
+scoring every design on a small grid.
+
+```python
+from probstat.design import (
+    ChangeoverCosts,
+    MeasurementAwareDesignProblem,
+    changeover_exchange_design,
+    enumerate_changeover_design,
+    estimate_design_information_gain,
+    exact_design_information_gain,
+    goal_oriented_exchange_design,
+    inner_budget_study,
+)
+
+constant = MeasurementAwareDesignProblem(((0.0,),), lambda x: (1.0,))
+five = [(0.0,)] * 5
+exact = exact_design_information_gain(constant, five, ((4.0,),), offset_variance=0.5)
+exact.physics_only  # 0.952119
+exact.joint  # 1.5785
+exact.nuisance_credit  # 0.626381
+nested = estimate_design_information_gain(
+    constant, five, ((4.0,),), offset_variance=0.5, samples=300, inner=80, seed=11
+)
+nested.bias  # 'upward'
+nested.value  # 1.07178
+nested.standard_error  # 0.0677358
+study = inner_budget_study(
+    constant,
+    five,
+    ((4.0,),),
+    [1, 4, 16, 64],
+    offset_variance=0.5,
+    outer=100,
+    replications=12,
+    seed=7,
+)
+[round(row.bias, 3) for row in study.rows]  # [4.836, 0.87, 0.184, 0.056]
+grid = tuple((round(-1.0 + 0.2 * i, 10),) for i in range(11))
+line = MeasurementAwareDesignProblem(grid, lambda x: (1.0, x[0]))
+goal = goal_oriented_exchange_design(line, (1.0, 0.6), 10)
+goal.d_design.counts  # (5, 5)
+goal.d_variance * 10  # 1.36
+goal.variance * 10  # 1
+goal.variance_ratio  # 1.36
+goal.same_design  # False
+levels = tuple((a, b) for a in (-1.0, 0.0, 1.0) for b in (-1.0, 1.0))
+factors = MeasurementAwareDesignProblem(levels, lambda x: (1.0, x[0], x[0] ** 2, x[1]))
+costs = ChangeoverCosts((6.0, 1.0))
+free = changeover_exchange_design(factors, 6, costs)
+free.cost.total_cost  # 15
+free.cost.changes  # (2, 3)
+tight = changeover_exchange_design(factors, 6, costs, budget=14.0)
+tight.cost.total_cost  # 14
+tight.log_det - free.log_det  # -0.405465
+tight.cost.changes  # (2, 2)
+enumerate_changeover_design(factors, 6, costs, budget=14.0).score - tight.score  # 0
+```
+
+The first block reproduces the closed forms of FX-12-EIG-SHARED-OFFSET; the
+nested estimate sits above the closed form, and the study shows the bias
+falling roughly in proportion to the inverse inner size.
+
+## 40. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -2113,3 +2715,67 @@ and the wall times make no claim about other tools.
   agreement, not a defect; the benchmark output carries that resolution next
   to each error. A Monte Carlo error is read against its MCSE, and the MCSE
   of a biased estimator (nested Monte Carlo EIG) does not include the bias.
+- Orthogonal distance regression reports two standard-error conventions: with
+  Pearson's data and York's weights the slope error is 0.0580 with the stated
+  uncertainties taken as known and 0.0706 after scaling by `sqrt(S / (n - 2))`.
+  Compare like with like; the two differ by 22 %.
+- Calibrating several channels one by one against the same standards, each with
+  its own copy of the reference uncertainty, drops the correlation between
+  their coefficients: with a shared offset of 0.3 the two intercepts covary by
+  about `a_1 a_2 u^2`, and the uncertainty of any quantity that combines the
+  channels is wrong without it. Use `multichannel_line_fit` and
+  `joint_inverse_prediction`.
+- The interval of the gauge variance from `unbalanced_gauge_study` is
+  optimistic: in a one-off simulation of an unbalanced 8 x 4 study, 200
+  datasets, its coverage was 0.885 against 0.95 nominal, while the
+  intervals of single components covered 0.95 to 0.97. A component at the
+  boundary has no upper limit, and with few parts or operators the degrees of
+  freedom are below 4.
+- `western_electric_signals` applies rules as commonly stated, not as read
+  from the handbook, and the false-alarm rate of several rules together is
+  higher than that of the three-sigma rule alone; control limits estimated
+  from the plotted data (Phase I) are themselves uncertain, which the charts do not
+  propagate.
+- A noninferiority bound inside the margin says the new method is not worse
+  by more than `M`; the two-sided p-value of a zero difference answers another
+  question, and the margin must be fixed before the data are seen.
+- A futility boundary is not free: with a binding design the type I error is
+  nominal only if the boundary is obeyed, and ignoring it gives 0.0280 for a
+  nominal 0.025 in the five-look example. Decide before the study whether the
+  boundary is binding, and keep the efficacy boundaries of a non-binding design
+  if you may continue.
+- The confidence sequence needs the mixing count, or the sample size it is
+  tuned for, declared before the data and a known standard deviation; choosing
+  it after looking at the data, or plugging in an estimated standard deviation,
+  voids the time-uniform guarantee. The regression partial EVPI standard error
+  comes from the bootstrap at a fixed degree and does not contain the bias of a
+  degree that is too low; compare degrees (`press_by_degree`) before trusting a
+  small value.
+- A multitaper bandwidth is a trade, not a free gain: `NW = 4` gives the
+  resolution `2 W fs`, features closer than that are merged, and the
+  `2 K` degrees of freedom of the density are a label, not a result. Tapers
+  beyond `2 NW - 1` have poor concentration and let outside power in.
+- The chi-square interval of `deviation_interval` assumes the stated noise
+  covariance (white frequency noise by default), Gaussian data and no drift,
+  outliers or gaps. For flicker or random-walk noise the default degrees of
+  freedom are too large; they are not the SP 1065 values and not Greenhall's.
+- A smoother conditions on all the data: the smoothed variance of an early
+  state is smaller than its filtered variance because later readings are used,
+  so it must not be compared with real-time filter performance, and a
+  mis-specified process model is smoothed into a confident wrong trajectory.
+- A tipping-point `delta` is in the unit of the data and depends on the held
+  fixed imputations; a tipping point far from zero does not show that the data
+  are MAR. Redrawing imputations for each `delta` hides or fakes a crossing.
+- Out-of-tolerance inspection entries are intervals, not exact values and not
+  missing data; dropping them biases the fitted drift downward, and an entry
+  with unknown sign (`|dev| > L`) must be assigned a side before fitting.
+- A joint gain over `(theta, offset)` credits information about the offset
+  and keeps growing with repeated readings; rank designs for the physical
+  parameter with the physics-only objective (the default). The reported
+  standard error of a nested or contrastive estimate omits the bias, so check
+  it against the closed form or an inner-budget study.
+- The goal-oriented and changeover searches are exchange searches, not
+  proofs of optimality. Compare them with full enumeration on a small grid,
+  and read `converged`; with a flat prior a design that is singular in the
+  full parameter vector has infinite variance even if the goal is estimable,
+  so give a weak proper prior to search such designs.

@@ -348,6 +348,81 @@ the mathematics re-derived.
   with predeclared budgets, errors against the oracle, Monte Carlo standard
   errors, wall times and evaluation counts, with `ADR-0162` recording the
   test tiers, fixture discipline, tolerance policy and release-gate results.
+- `probstat.measurement.calibration_eiv`: `orthogonal_distance_regression` for a
+  general model with errors in both variables (per-point standard deviations and
+  correlation or 2 by 2 covariances, coefficient covariance from the reduced
+  normal equations in the York and scaled conventions, equal to `york_line` for a
+  straight line), `multichannel_line_fit` for several channels calibrated against
+  shared standards in one joint fit with `multichannel_inverse_prediction` and
+  `joint_inverse_prediction`, and `calibrate_chain_response`, which returns a new
+  `MeasurementChain` whose response stage carries the fitted coefficients and
+  their covariance (ADR-0164).
+- Added `probstat.measurement.msa_ext` (ADR-0165): REML variance components of
+  unbalanced crossed gauge studies with Satterthwaite-type intervals and a
+  check against the ANOVA estimates in balanced designs; Shewhart X-bar/R,
+  X-bar/S and individuals/moving-range charts whose constants `c4`, `d2` and
+  `d3` are computed (log-gamma, quadrature of the range distribution) with
+  Western Electric type run rules; limits of agreement with repeated pairs
+  when the true value varies within an individual; a one-sided noninferiority
+  test with a confidence bound and a random-effects meta-analysis report with
+  `tau^2`, `I^2` and the prediction interval (EQ-MEAS-MSA-006 to
+  EQ-MEAS-MSA-010, EQ-MEAS-INT-007 and EQ-MEAS-INT-008).
+- **Futility, confidence sequences, dropout power and decision value**
+  (experimental, ADR-0166). `design.sequential_ext`: group-sequential
+  boundaries with a beta-spending futility boundary, binding or
+  non-binding and one- or two-sided, with power, type I error with and
+  without obeying futility and expected information by the recursive
+  integration of the alpha-spending code (without a futility look the
+  boundaries are the existing ones); a normal-mixture confidence sequence for
+  a mean with known variance with its exact finite-horizon miscoverage and a
+  seeded coverage simulation; and expected power and information of the
+  balanced ANOVA and cluster designs after a declared dropout rate.
+  `risk.value_of_information_ext`: regression-based partial EVPI with a
+  leave-one-out degree and a bootstrap standard error, nested Monte Carlo
+  EVSI with a policy-evaluation companion and the closed-form bias study as
+  the inner sample grows, and an accept, reject or retest decision with the
+  expected loss of each action and the optimal regions. Every test number
+  comes from a fixture of the measurement roadmap or a formula recomputed in
+  the test.
+- Slepian multitaper and moment-matched deviation intervals
+  (`measurement.spectral_ext`: `slepian_tapers`, `slepian_concentration`,
+  `slepian_multitaper_psd`, `deviation_edf`, `deviation_interval`, ADR-0167,
+  EQ-MEAS-SIG-018 to EQ-MEAS-SIG-020): the Percival-Walden tridiagonal tapers
+  by Sturm bisection and inverse iteration with concentration eigenvalues, a
+  multitaper density with the FX-10-PSD-WHITE normalization, and chi-square
+  intervals of the modified, Hadamard and total deviations with degrees of
+  freedom matched to the exact quadratic form of the estimator (not the
+  SP 1065 formulae). Rauch-Tung-Striebel smoothing, a batch least-squares
+  check, exact constant-velocity and first-order discretization and
+  asynchronous multi-rate fusion (`measurement.fusion_ext`: `rts_smoother`,
+  `batch_gls_smoother`, `async_fusion`, `SensorMeasurement`,
+  EQ-MEAS-FUS-011 to EQ-MEAS-FUS-014).
+- Added `design.protocols`: seeded randomized complete block plans and
+  Latin squares (cyclic square permuted in rows, columns and symbols, checked to
+  be Latin), the Latin-square analysis of variance, and `ExperimentProtocol` and
+  `RandomizationRecord` with SHA-256 fingerprints, reproduction from the seed and
+  an audit (EQ-MEAS-DOE-011 to 014). Added `measurement.missing_sensitivity`:
+  delta-adjusted pooled means under MNAR with Rubin pooling, a tipping-point
+  search for a declared conclusion and a reference normal imputer
+  (EQ-MEAS-QC-013 and 014). Added `measurement.traceability_ext`:
+  multi-parent calibration chains as a DAG with shared ancestors counted once
+  and optional correlated own errors, and maximum-likelihood linear drift from
+  a history with interval-censored out-of-tolerance entries (EQ-MEAS-TRC-004 and
+  005; ADR-0168).
+- Added `design.measurement_design_eig` (experimental): nested Monte Carlo,
+  contrastive and Laplace estimates of the joint and offset-marginalized
+  expected information gain of a measurement-aware design with the standard
+  error, the declared bias direction and the closed form, and a seeded
+  inner-budget bias study (`estimate_design_information_gain`,
+  `exact_design_information_gain`, `inner_budget_study`); goal-oriented
+  design that minimizes the posterior variance of a linear quantity of
+  interest with the exact criterion and an exchange search, compared with the
+  D-optimal design (`goal_oriented_variance`, `goal_oriented_exchange_design`);
+  and exact designs with setup and changeover costs, the run order and total
+  cost reported, an exact shortest run order and a full-enumeration check
+  (`ChangeoverCosts`, `run_order_cost`, `best_run_order`,
+  `changeover_exchange_design`, `enumerate_changeover_design`)
+  (EQ-MEAS-DES-012 to EQ-MEAS-DES-017, ADR-0169).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

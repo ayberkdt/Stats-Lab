@@ -475,7 +475,9 @@ conventions, inverse prediction, held-out reference levels, conformity
 decisions with an inconclusive state, the value of a calibration against
 repeats, staged experiment campaigns (section 29), thermal correlation and
 IMU attitude measurement (section 30), Bayesian Type A evaluation and the
-value of information (section 31), and model discrimination (section 32).
+value of information (section 31), model discrimination (section 32), and
+errors in variables, gauge studies, stopping rules, smoothing, traceability
+chains and design costs (sections 34 to 39).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py)

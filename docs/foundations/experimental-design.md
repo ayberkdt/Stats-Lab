@@ -554,23 +554,94 @@ len(report.results)  # 1
 The simulated power lies within one Monte Carlo standard error of the exact
 value 0.825142. Sources: [REF-LAN-DEMETS-1983].
 
-## 13. Limitations
+## 13. Blocks, Latin squares and protocol records (EQ-MEAS-DOE-011 to EQ-MEAS-DOE-014)
+
+A restricted randomization is only auditable if it is recorded. A randomized
+complete block plan puts every treatment in every block and shuffles the order
+inside each block with a seeded generator; a Latin square blocks in two
+directions at once, and its plan here starts from the cyclic square and permutes
+rows, columns and symbols with seeded shuffles. Both return a
+`RandomizationRecord` holding the method, the seed, the generated order and a
+SHA-256 digest of its canonical JSON. `audit_randomization` recomputes the
+digest and regenerates the order from the seed, so an edited or re-hashed order
+is detected; a matching digest shows that the record was not edited, not that
+the runs were made in that order. `ExperimentProtocol` states the factors,
+levels, blocking, randomization restriction, response and declared analysis
+before the data exist; its fingerprint changes with any amendment, and an
+amended version must give its reason. The formulas are recorded as
+[EQ-MEAS-DOE-011] to [EQ-MEAS-DOE-014].
+
+The Latin square analysis splits the total sum of squares into rows, columns,
+treatments and error on `(n - 1)(n - 2)` degrees of freedom, so it needs
+`n >= 3` and assumes no interactions. Permuting the cyclic square reaches only
+the squares isotopic to it; it is a valid randomization of that design, not a
+uniform draw from all Latin squares.
+
+```python
+from probstat.design import (
+    ExperimentProtocol,
+    ProtocolFactor,
+    analyze_latin_square,
+    audit_randomization,
+    randomized_complete_block,
+    randomized_latin_square,
+)
+
+square = [["A", "B", "C"], ["B", "C", "A"], ["C", "A", "B"]]
+response = [[8, 10, 12], [9, 13, 7], [14, 6, 11]]
+anova = analyze_latin_square(square, response)
+anova.ss_treatments  # 54.0
+anova.ss_error  # 4.66667
+anova.f_treatments  # 11.5714
+anova.p_value  # 0.0795455
+
+plan = randomized_latin_square(4, 7)
+plan.square[0]  # ('T2', 'T4', 'T3', 'T1')
+plan.record.digest[:16]  # 99fec62a354aa622
+audit_randomization(plan.record)  # True
+
+blocks = randomized_complete_block(["A", "B", "C"], ["day1", "day2"], 3)
+[(r.block, r.treatment) for r in blocks.runs][
+    :3
+]  # [('day1', 'B'), ('day1', 'C'), ('day1', 'A')]
+
+protocol = ExperimentProtocol(
+    "heater trial",
+    (
+        ProtocolFactor("heater", ("A", "B", "C")),
+        ProtocolFactor("day", ("day1", "day2"), role="block"),
+    ),
+    "voltage / mV",
+    "two-way ANOVA with day as block",
+    blocking=("day",),
+    randomization_restriction="within blocks",
+    randomization=blocks.record,
+)
+len(protocol.fingerprint())  # 64
+```
+
+## 14. Limitations
 
 - Classical designs assume homoscedastic, uncorrelated errors and a finite
   candidate grid; continuous refinement of support points is not provided.
-- Only the D-criterion is optimized; A, E and I are evaluated only.
+- Only the D-criterion and, for measurement-aware problems, a linear goal
+  (`goal_oriented_exchange_design`) are optimized; A, E and I are evaluated
+  only.
 - Bayesian design needs known Gaussian noise scales. Unknown scales and
   Student-t noise are rejected.
 - The Laplace EIG assumes an approximately Gaussian posterior centred near the
   data-generating parameter. Nested MC bias can dominate when the EIG is
   large.
 - Greedy selection is myopic and does not optimize batches jointly.
-- Futility boundaries, confidence sequences and simulated power for
-  unbalanced or non-Gaussian mixed models are not provided.
+- Confidence sequences cover a mean with known variance only, futility
+  boundaries cannot change the look times after the first look, and
+  simulated power for unbalanced or non-Gaussian mixed models is not
+  provided.
 - Split-plot analysis is exact for balanced plans only (no Kenward-Roger),
   mixtures are constrained by lower bounds only, minimum aberration covers
-  regular two-level fractions, and definitive screening designs exist only
-  for Paley orders.
+  regular two-level fractions, definitive screening designs exist only
+  for Paley orders, and Latin squares are drawn among those isotopic to the
+  cyclic square (no incomplete blocks or Graeco-Latin squares).
 - Bayesian optimization refits a GP at every iteration, so it suits budgets
   of tens of evaluations in a few dimensions. One point is proposed at a
   time (no batches), the objective is assumed deterministic or mildly noisy,
@@ -644,3 +715,10 @@ dispatch["method"].default             # 'laplace'
   error; failed analyses count as non-rejections in the unconditional rate, so
   read `failures` and `conditional_power` with it. A precision target at or
   below the shared-bias standard deviation is infeasible for every design.
+- A Latin-square plan from `randomized_latin_square` is a randomization of the
+  cyclic design only (isotopic squares), and its analysis assumes no
+  row-by-treatment or column-by-treatment interaction; an order-2 square has no
+  error degrees of freedom.
+- A matching `RandomizationRecord` digest proves the record was not edited,
+  not that the experiment followed it; seed and record must be fixed before any
+  outcome is seen, and a plan is never re-randomized afterwards.
