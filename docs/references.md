@@ -8116,6 +8116,27 @@ standard deviations are reproduced in the tests. The handbook's table titled
 "Effect Estimate" lists regression coefficients, half the high-minus-low
 effects.
 
+## REF-NIST-SEMATECH-SONOLUMINESCENT
+
+NIST/SEMATECH. *e-Handbook of Statistical Methods*, section 5.6.2,
+"Sonoluminescent Light Intensity Case Study" (Eva Wilcox and Ken Inn, NIST
+Physics Laboratory, 1999; analysis by Jim Filliben).
+[https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm](https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm),
+with subpages pri621 to pri628 and pri62a (pri629, the contour plot, was also
+read). Read from the text extractions; the plots, including the Yates table
+that carries the effect estimates, are images and were not read, so only
+numbers stated in the text are used: the mean 110.6063, the effects -78.6126
+(X2) and 70.0125 (X1*X3), the rounded effects of section 5.6.2.10, the ranked
+list of section 5.6.2.6, the cumulative residual standard deviations "about 95"
+and "about 17" and the prediction equation of section 5.6.2.8. The 16 data
+rows are those of the data file
+[INN.DAT](https://www.itl.nist.gov/div898/handbook/datasets/INN.DAT) (SHA-256
+1ae4064cf6fcf7774498b06737f62a8368a9cd17be34c1dfad06f1269bad1db2, a US
+government work), read as text; the design is `2^(7-3)` with generators
+`5 = 234`, `6 = 134` and `7 = 123`. Where the text and the data disagree the
+tests say so (section 5.6.2.8 prints an `X1 X5` coefficient of -31.7313, which
+is half the effect of the confounded set `X2*X3 = X4*X5 = X1*X7`).
+
 ## REF-BOX-HUNTER-1961
 
 G. E. P. Box and J. S. Hunter. "The 2^(k-p) fractional factorial designs.
