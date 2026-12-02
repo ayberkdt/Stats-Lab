@@ -22,8 +22,9 @@ mean, one white Gaussian noise stage and a quantizer directly after it
 (the case of :class:`probstat.measurement.instruments.GaussianQuantizedChain`).
 For any other chain it is refused instead of being approximated silently.
 
-The adapter to ``workflow.InverseStudy`` is not provided: ``workflow`` is
-layer 7 and ``measurement`` is layer 5.
+The adapter to ``workflow.InverseStudy`` is in ``workflow.chain_inverse``:
+``workflow`` is layer 7 and ``measurement`` is layer 5. Further stages are in
+:mod:`probstat.measurement.instrument_chain_ext`.
 
 These are analytical instrument surrogates, not instrument drivers.
 
@@ -945,7 +946,12 @@ class MeasurementChain:
         return ChainResult(self.stage_names, latent, analog, readings, tuple(values))
 
     def log_likelihood(
-        self, codes: Sequence[int], q: Sequence[float], dt: float = 1.0
+        self,
+        codes: Sequence[int],
+        q: Sequence[float],
+        dt: float = 1.0,
+        *,
+        path_known: bool = False,
     ) -> float:
         """Return the exact log-likelihood of ``codes`` given the quantities ``q``.
 
@@ -953,6 +959,9 @@ class MeasurementChain:
             codes: Observed raw codes, one per sample.
             q: Quantity values, same length.
             dt: Sampling interval, positive.
+            path_known: The caller asserts that ``q`` is the actual input
+                path. Required when a stage declares ``path_dependent``
+                (a hysteresis), whose output depends on the whole path.
 
         Returns:
             ``sum_k log P(code_k | mu_k, sigma)`` with ``mu_k`` the latent
@@ -963,12 +972,21 @@ class MeasurementChain:
                 the conditions of an exact likelihood (see
                 :attr:`capabilities`): coloured or random-walk noise,
                 dither, or a stage between the noise and the quantizer
-                would make a product of bin probabilities wrong.
+                would make a product of bin probabilities wrong; or a
+                path-dependent stage is present and ``path_known`` is not set.
 
         References:
             [EQ-MEAS-NOISE-006], [EQ-MEAS-INST-001].
 
         """
+        if not path_known and any(
+            getattr(stage, "path_dependent", False) for stage in self.stages
+        ):
+            raise ValueError(
+                "no exact likelihood: a path-dependent stage makes the "
+                "likelihood conditional on the input path; pass "
+                "path_known=True to state that q is the actual path"
+            )
         sd = self._exact_noise_sd()
         quant = self.quantize_stage
         if sd is None or quant is None:

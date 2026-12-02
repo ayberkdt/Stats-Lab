@@ -28463,6 +28463,15 @@ coordinate `i` passes iff
 - Code: `workflow.inverse_study.InverseStudy.compare`.
 - Source: [REF-KAIPIO-SOMERSALO-2007], [REF-DAVIS-RABINOWITZ-1984].
 
+### EQ-WF-CHAININV-001 — Measurement chain as the forward model and likelihood of an inverse study
+
+`G(theta) = latent prediction of the chain built at theta`, `J_ij = (G_i(theta + h_j e_j) - G_i(theta - h_j e_j)) / (2 h_j)`, `h_j = step (1 + |theta_j|)`; `Gamma = sigma^2 I` for a white noise stage and `blockdiag(Sigma, ..., Sigma)` for a cross-channel stage; prior `theta ~ N(m0, diag(t^2))`.
+
+- Domain: a chain with deterministic smooth stages and a last white or cross-channel Gaussian noise stage; no clipping, quantizer or hysteresis; heteroscedastic noise (its covariance depends on `theta`) and an outlier mixture are refused.
+- Meaning: the posterior of `theta` for a response affine in `theta` is the linear-Gaussian one: precision `diag(1/t^2) + A' Gamma^-1 A` and mean `Lambda^-1 (A' Gamma^-1 (y - c) + diag(1/t^2) m0)`, where `c` collects the known temperature shift. The MAP and the Laplace marginal variances of the study equal these to `1e-6` (the finite-difference Jacobian is exact up to rounding for a linear response and approximate otherwise). The normalized log-likelihood of the chain equals the study's misfit plus its normalizing constant.
+- Code: `workflow.chain_inverse.ChainForwardModel`, `workflow.chain_inverse.chain_noise_covariance`, `workflow.chain_inverse.chain_inverse_problem`, `workflow.chain_inverse.ChainInverseProblem`.
+- Source: [REF-KAIPIO-SOMERSALO-2007] for the linear-Gaussian posterior; the adapter is derived here from [EQ-MEAS-NOISE-006] and [EQ-WF-INVSTUDY-002].
+
 ### EQ-INV-IHCP-001 — Slab conduction, finite-volume implicit-Euler forward model
 
 `rho c dx (T_i^k - T_i^(k-1)) / dt = G (T_(i-1)^k - 2 T_i^k + T_(i+1)^k)`,
@@ -33063,6 +33072,33 @@ Affine `r = g q + b`, inverse `q = (r - b) / g` for `g != 0`; polynomial `r = su
 - Code: `measurement.instruments.affine_observation_covariance`, `measurement.instruments.GaussianQuantizedChain`, `measurement.instruments.LatentFit`.
 - Source: [REF-JCGM-GUM-6-2020]; derived here.
 
+### EQ-MEAS-INST-007 — Response with linear temperature dependence
+
+`r = g(T) q + b(T)`, `g(T) = g0 + g1 (T - T_ref)`, `b(T) = b0 + b1 (T - T_ref)`; `dr/dq = g(T)`, `dr/dT = g1 q + b1`; `u_r^2 = (dr/dq)^2 u_q^2 + (dr/dT)^2 u_T^2 + 2 rho (dr/dq)(dr/dT) u_q u_T`.
+
+- Domain: `T` a declared input, one value or one per sample, with an optional validity interval; the temperature enters linearly in the gain and the offset.
+- Meaning: at `T_ref` the response is the affine `g0 q + b0`; the linearization has two columns, the quantity and the temperature, so a temperature uncertainty adds `(g1 q + b1)^2 u_T^2` to the variance. When `T` varies by sample the chain's per-value derivative is `nan` with a warning and `linearize` gives the per-sample coefficients; a temperature outside the validity interval is reported, not clipped.
+- Code: `measurement.instrument_chain_ext.TemperatureResponseStage`, `measurement.instrument_chain_ext.TemperatureLinearization`.
+- Source: [REF-JCGM-100-2008] for the first-order propagation (the clause was not re-read here); the response is derived here.
+
+### EQ-MEAS-INST-008 — Hysteresis stage: the play operator in a chain
+
+`y_k = max(x_k - h / 2, min(x_k + h / 2, y_(k-1)))` from a declared `y_0`; ascending branch `y = x - h / 2`, descending branch `y = x + h / 2`, so the loop width at one input is `h`.
+
+- Domain: `h >= 0`, `y_0` finite and declared; the output depends on the whole input path.
+- Meaning: the same input reached by an increasing and by a decreasing path gives outputs `h` apart (width 2, path `0 .. 5, 4, 3`: output 2 going up and 4 coming down at the input 3); `h = 0` is the identity; the slope is 1 or 0 depending on the path, so the stage has no derivative from the value and its chain linearization is `nan` with a warning.
+- Code: `measurement.instrument_chain_ext.HysteresisStage`, `measurement.instruments.Backlash`.
+- Source: derived here; the operator is that of [EQ-MEAS-INST-003].
+
+### EQ-MEAS-INST-009 — Likelihood status of a chain with extension stages
+
+For deterministic stages followed by one last noise stage, `log L(y | q) = log p_noise(y - mu(q))` with `mu` the latent prediction. With a hysteresis, `mu` depends on the input path and the initial memory, so the likelihood is conditional on them: it is available only when the noise follows the hysteresis and the caller states that `q` is the actual path (`path_known = True`).
+
+- Domain: exactly one noise stage, last (or directly before a quantizer for white Gaussian noise); no dither.
+- Meaning: noise before a hysteresis makes the output a path-dependent function of a noisy input and has no closed form; it is refused for every `path_known`. Hysteresis with noise after it is refused by default because an unknown path or initial memory is not a parameter of the density; more than one noise stage, correlated noise and a stage after the noise are refused. The capability flags add `path_dependent`, `heteroscedastic`, `outlier_mixture`, `cross_channel` and `likelihood_needs_known_path`, and `invertible` and `differentiable` are false for a hysteresis. The base chain's `log_likelihood` is not changed; the guarded one is `ExtendedMeasurementChain.log_likelihood`.
+- Code: `measurement.instrument_chain_ext.ExtendedMeasurementChain`, `measurement.instrument_chain_ext.LikelihoodStatus`, `measurement.instrument_chain_ext.as_extended`, `measurement.instrument_chain_ext.exact_log_likelihood`.
+- Source: derived here from [EQ-MEAS-NOISE-006].
+
 ### EQ-MEAS-NOISE-001 — White and first-order Gauss-Markov noise
 
 Gauss-Markov: `x_(k+1) = phi x_k + w_k`, `phi = exp(-dt / tau)`, `Var w = sigma^2 (1 - phi^2)`, `Cov(x_k, x_(k+l)) = sigma^2 phi^|l|`; one-sided PSD of the samples `S(f) = 2 dt sigma^2 (1 - phi^2) / (1 - 2 phi cos(2 pi f dt) + phi^2)`, of the continuous process `4 sigma^2 tau / (1 + (2 pi f tau)^2)`; white noise `S(f) = 2 sigma^2 dt`.
@@ -33113,9 +33149,36 @@ Step `h`; dither `d`, rectangular (uniform on `[-h/2, h/2)`) or triangular (the 
 Accuracy `+/- a`: standard uncertainty `a / sqrt(3)` (uniform), `a / sqrt(6)` (triangular), `a / k` (normal with coverage factor `k`); a resolution `h` gives `h / sqrt(12)`. A chain applies declared stages in order, `z = Q(S_n(... S_1(q)))`; the latent prediction applies the deterministic stages only; the Jacobian of the latent map is the product of the stage derivatives. For a deterministic map to `mu_k`, one white Gaussian noise stage and a quantizer directly after it, `log L = sum_k log P(code_k | mu_k, sigma)` with the bin probabilities of [EQ-MEAS-INST-001].
 
 - Domain: an accuracy statement needs a distribution and a provenance, and a coverage factor if normal; a quantizer is the single, last stage; the likelihood is refused when the conditions above fail (coloured or random-walk noise, dither, a stage between the noise and the quantizer).
-- Meaning: a stated accuracy is not a standard uncertainty until its distribution and provenance are given; the order of the stages is declared and not assumed (clipping before and after noise differ); each stage draws from its own generator seeded in stage order from one seed; the derivative is `nan` with a warning at a clip bound and for a quantizer, and a warning is given outside a calibrated range. The adapter to `workflow.InverseStudy` is not provided because `workflow` is layer 7 and `measurement` is layer 5.
+- Meaning: a stated accuracy is not a standard uncertainty until its distribution and provenance are given; the order of the stages is declared and not assumed (clipping before and after noise differ); each stage draws from its own generator seeded in stage order from one seed; the derivative is `nan` with a warning at a clip bound and for a quantizer, and a warning is given outside a calibrated range. The adapter to `workflow.InverseStudy` lives in `workflow.chain_inverse` ([EQ-WF-CHAININV-001]), because `workflow` is layer 7 and `measurement` is layer 5; the stages that extend the chain are in [EQ-MEAS-NOISE-007] to [EQ-MEAS-NOISE-009] and [EQ-MEAS-INST-007] to [EQ-MEAS-INST-009].
 - Code: `measurement.instrument_chain.AccuracyStatement`, `measurement.instrument_chain.InstrumentSpec`, `measurement.instrument_chain.MeasurementChain`, `measurement.instrument_chain.ResponseStage`, `measurement.instrument_chain.DriftStage`, `measurement.instrument_chain.NoiseStage`, `measurement.instrument_chain.ClipStage`, `measurement.instrument_chain.QuantizeStage`.
 - Source: the divisors `sqrt(3)`, `sqrt(6)` and `k` for a stated half-width follow [REF-JCGM-100-2008] (the clause was not re-read here); the chain is derived here from [EQ-MEAS-INST-006].
+
+### EQ-MEAS-NOISE-007 — Heteroscedastic Gaussian noise
+
+`e_k ~ N(0, s_k^2)`, `s_k = s(m_k) = a + b |m_k|` (or a user function), independent; `log L = sum_k [ -log s_k - (1/2) log(2 pi) - (y_k - m_k)^2 / (2 s_k^2) ]`.
+
+- Domain: `a, b >= 0` with `a + b > 0`, or a function that is finite and positive at every `m_k`; `m_k` the noise-free value at the stage input.
+- Meaning: the noise level follows the signal, so a constant-variance fit mis-weights the readings; the standard deviation is evaluated at the latent value, not at the noisy one, which is exact only when no noise stage comes earlier. With a quantizer the bin probabilities would use `s(m_k)` per sample; that combination is not provided and is refused by the chain.
+- Code: `measurement.instrument_chain_ext.HeteroscedasticNoiseStage`.
+- Source: derived here.
+
+### EQ-MEAS-NOISE-008 — Outlier mixture (contaminated normal)
+
+`e ~ (1 - p) N(0, s^2) + p N(0, (k s)^2)`; `Var = s^2 (1 - p + p k^2)`, `E[e^4] = 3 s^4 (1 - p + p k^4)`, excess kurtosis `E[e^4] / Var^2 - 3`; `P(outlier | e) = p N(e; 0, (k s)^2) / pdf(e)`; `log pdf` by log-sum-exp.
+
+- Domain: `s > 0`, `0 <= p <= 1`, `k >= 1`.
+- Meaning: the variance and the fourth moment are the weighted sums of the components; the excess kurtosis is positive for `0 < p < 1` and `k > 1` and zero for `p = 0`, `p = 1` or `k = 1`; for `s = 1`, `p = 0.1`, `k = 5` the variance is 3.4 and the excess kurtosis 13.4533. The log density is stable far in the tail (the wide component alone). The model is the contaminated normal of robust location estimation.
+- Code: `measurement.instrument_chain_ext.OutlierMixtureNoiseStage`.
+- Source: [REF-HUBER-1964] for the contamination model (the paper was not re-read here); the moments and the likelihood are derived here.
+
+### EQ-MEAS-NOISE-009 — Cross-channel noise with a declared covariance
+
+`e_s = L z_s`, `z_s ~ N(0, I_c)`, `L L' = Sigma`, independent over samples `s`; `log L = sum_s [ -(c / 2) log(2 pi) - (1/2) log det Sigma - (1/2) |L^-1 (y_s - m_s)|^2 ]`, `log det Sigma = 2 sum_i log L_ii`.
+
+- Domain: `Sigma` symmetric positive definite (`c x c`); the record is sample-major with a length that is a multiple of `c`.
+- Meaning: for `Sigma = [[5, 4], [4, 5]]` (a shared offset of variance 4 and noise of variance 1) `log det Sigma = log 9`, the difference of the two channels has variance 2 and their mean 4.5 (FX-02-SHARED-REF); treating the channels as independent with the same variances changes the likelihood and understates the variance of the mean.
+- Code: `measurement.instrument_chain_ext.CrossChannelNoiseStage`.
+- Source: derived here; the shared-offset covariance is that of [EQ-MEAS-INST-006].
 
 ## Data quality, robust summaries and processing lineage (ADR-0154)
 

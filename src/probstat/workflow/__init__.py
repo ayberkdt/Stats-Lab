@@ -77,6 +77,12 @@ from .campaign import (
     Observation,
     QCPolicy,
 )
+from .chain_inverse import (
+    ChainForwardModel,
+    ChainInverseProblem,
+    chain_inverse_problem,
+    chain_noise_covariance,
+)
 from .chaining import (
     POSTERIOR_METHODS,
     EmpiricalMarginal,
@@ -165,4 +171,8 @@ __all__ = [
     "input_law_hash",
     "posterior_joint_input",
     "render_mission_report",
+    "ChainForwardModel",
+    "ChainInverseProblem",
+    "chain_inverse_problem",
+    "chain_noise_covariance",
 ]

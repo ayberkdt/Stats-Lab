@@ -314,6 +314,18 @@ from .instrument_chain import (
     QuantizeStage,
     ResponseStage,
 )
+from .instrument_chain_ext import (
+    CrossChannelNoiseStage,
+    ExtendedMeasurementChain,
+    HeteroscedasticNoiseStage,
+    HysteresisStage,
+    LikelihoodStatus,
+    OutlierMixtureNoiseStage,
+    TemperatureLinearization,
+    TemperatureResponseStage,
+    as_extended,
+    exact_log_likelihood,
+)
 from .instruments import (
     AffineResponse,
     Backlash,
@@ -1062,4 +1074,14 @@ __all__ = [
     "check_run_leakage",
     "false_alarm_study",
     "rubin_pool_vector",
+    "CrossChannelNoiseStage",
+    "ExtendedMeasurementChain",
+    "HeteroscedasticNoiseStage",
+    "HysteresisStage",
+    "LikelihoodStatus",
+    "OutlierMixtureNoiseStage",
+    "TemperatureLinearization",
+    "TemperatureResponseStage",
+    "as_extended",
+    "exact_log_likelihood",
 ]
