@@ -31736,6 +31736,51 @@ Paley construction for a prime `q = 1 (mod 4)`: `C = [[0, 1^T], [1, Q]]`, `Q[i][
 - Code: `design.factorial.lenth_test`.
 - Source: [REF-LENTH-1989]; the constants are the commonly quoted ones and were not confirmed against the paper.
 
+### EQ-MEAS-DOE-006 — Error strata of a split-plot factorial
+
+`y_jk = mu + (effects) + delta_j + eps_jk`, `delta_j ~ (0, sigma_w^2)`, `eps_jk ~ (0, sigma^2)`, with `j` over the `n_w = 2^w r` whole plots and `k` over the `m = 2^s` sub-plot runs; `E[MS_W] = sigma^2 + m sigma_w^2` on `2^w (r - 1)` degrees of freedom, `E[MS_S] = sigma^2` on `2^w (2^s - 1)(r - 1)`; `Var(effect_E) = 4 E[MS_W] / N` for a word of whole-plot letters only and `4 sigma^2 / N` for every other word; `sigma_w^2 = (MS_W - MS_S) / m`.
+
+- Domain: balanced plans with a replicated `2^w` whole-plot factorial (`r >= 2`) and a full `2^s` sub-plot factorial in every whole plot; `N = n_w m` runs, orthogonal `+-1` effect columns.
+- Meaning: whole-plot effects are compared with the whole-plot error, sub-plot effects and their interactions with whole-plot factors with the sub-plot error. For `w = s = 1`, `r = 2` and orthogonal error patterns of amplitudes `d = 3` and `e = 1`, `MS_W = 4 d^2 = 36` and `MS_S = 4 e^2 = 4` (2 and 2 degrees of freedom), so `sigma_w^2 = 16`, the whole-plot effect has standard error `sqrt 18 = 4.24264` and a sub-plot effect `sqrt 2 = 1.41421`; pooling both errors gives `sqrt 10 = 3.16228` for every effect, too small for the whole-plot effect and too large for the others. For a balanced plan REML gives the same variance components and `se(coefficient) = se(effect) / 2` whenever the whole-plot estimate is positive, and the stratum degrees of freedom are exact, so no Satterthwaite or Kenward-Roger correction is applied.
+- Code: `design.split_plot.randomized_split_plot`, `design.split_plot.analyze_split_plot`, `design.split_plot.split_plot_reml`, `design.split_plot.SplitPlotPlan`.
+- Source: derived here from the model; the split-plot structure is described in [REF-JONES-NACHTSHEIM-2009] (abstract only compared); REML in [REF-PATTERSON-THOMPSON-1971].
+
+### EQ-MEAS-DOE-007 — Aberration vector, minimum aberration and foldover
+
+`A_k(D) = #{defining words of length k}`; the aberration vector is `(A_1, A_2, ..., A_K)` and design `D_1` has less aberration than `D_2` when the first differing entry is smaller. A foldover that reverses the letters in `S` keeps a defining word `W` iff `|W intersect S|` is even.
+
+- Domain: regular `2^(K-p)` fractions given by `p` generator words of two or more base letters; `S` a subset of the factor letters.
+- Meaning: the minimum-aberration fraction minimizes `A_3` first, then `A_4` among the ties, and so on. For `2^(7-2)` it is `F = ABC`, `G = ABDE`, `I = ABCF = ABDEG = CDEFG`, vector `(0, 0, 0, 1, 2, 0, 0)`; for `2^(7-3)` it has seven four-letter words and for `2^(6-2)` three. A full foldover of the saturated `2^(7-4)` (resolution III) leaves the seven four-letter words (resolution IV, 16 runs); folding `2^(4-1)` with `D = ABC` on `A` removes `ABCD` and gives the full `2^4`.
+- Code: `design.factorial.minimum_aberration`, `design.factorial.aberration_vector`, `design.factorial.foldover_design`, `design.factorial.MinimumAberration`, `design.factorial.AugmentedDesign`.
+- Source: [REF-FRIES-HUNTER-1980] (abstract only compared); the search is exhaustive over generator sets and the vectors are checked against an independent enumeration in the tests.
+
+### EQ-MEAS-DOE-008 — Simplex-lattice and simplex-centroid designs
+
+Simplex lattice `{q, m}`: all `x` with `x_i in {0, 1/m, ..., 1}` and `sum_i x_i = 1`, `C(q + m - 1, m)` points. Simplex centroid: for each non-empty `S` of the components `x_i = 1/|S|` on `S` and `0` elsewhere, `2^q - 1` points. Pseudo-components: `x_i = L_i + (1 - L) x'_i` with `L = sum L_i < 1`.
+
+- Domain: `q >= 2` components, integer `m >= 1`, lower bounds `L_i >= 0`.
+- Meaning: every point sums to one and the vertices are included; `{3, 2}` has 6 points, `{4, 3}` 20, and the centroid design for `q = 5` has 31. The pseudo-component map sends the simplex onto the region `x_i >= L_i`.
+- Code: `design.mixtures.simplex_lattice`, `design.mixtures.simplex_centroid`, `design.mixtures.pseudo_components`, `design.mixtures.check_mixture`.
+- Source: [REF-SCHEFFE-1958], [REF-CORNELL-2002] (neither read here; the point sets are re-derived and enumerated).
+
+### EQ-MEAS-DOE-009 — Scheffe polynomials
+
+Linear `sum_i b_i x_i`; quadratic adds `sum_{i<j} b_ij x_i x_j`; special cubic adds `sum_{i<j<k} b_ijk x_i x_j x_k`; full cubic replaces the last sum by `sum_{i<j} d_ij x_i x_j (x_i - x_j)` added to the quadratic terms. There is no intercept, because `1 = sum_i x_i`.
+
+- Domain: points on the simplex; the design must have at least as many distinct points as terms and a full-rank model matrix.
+- Meaning: on the `{3, 2}` lattice the saturated quadratic fit has `b_i = y_i` and `b_ij = 4 y_ij - 2 y_i - 2 y_j`; on the `q = 3` centroid design the special cubic has `b_123 = 27 y_123 - 12 (y_12 + y_13 + y_23) + 3 (y_1 + y_2 + y_3)`. A design that does not support the model (rank deficient) is refused.
+- Code: `design.mixtures.scheffe_terms`, `design.mixtures.scheffe_matrix`, `design.mixtures.fit_scheffe`, `design.mixtures.ScheffeFit`.
+- Source: [REF-SCHEFFE-1958], [REF-CORNELL-2002]; the closed forms are derived here by solving the saturated systems.
+
+### EQ-MEAS-DOE-010 — Randomization test of a factorial effect
+
+`T = 2 sum_i c_i y_i / n`, the high-minus-low effect of a balanced `+-1` column `c`; reference set `Pi`, the distinct arrangements of `c` permitted by the assignment mechanism (all arrangements, within blocks, or across whole plots). Exact: `p = #{pi in Pi : |T(pi)| >= |T_obs|} / |Pi|`; sampled: `p = (1 + k) / (B + 1)` for `B` random arrangements of which `k` are as extreme.
+
+- Domain: the sharp null that the factors in the word have no effect on any unit; fixed responses, `n >= 2`.
+- Meaning: for the `2^3` design with `y = 1{A = +1}` there are `C(8, 4) = 70` arrangements and only the observed one and its negative reach `|T| = 1`, so `p = 2/70` (two-sided) and `1/70` (one-sided); over all 70 assignments of a fixed response `P(p <= alpha) <= alpha`. For a split plot, a whole-plot effect permutes the whole-plot settings across whole plots (units are the whole-plot means), and a word with a sub-plot letter permutes the column within whole plots.
+- Code: `design.factorial.randomization_test`, `design.factorial.column_randomization_test`, `design.split_plot.split_plot_randomization_test`, `design.factorial.RandomizationTest`.
+- Source: derived here from the assignment mechanism; the add-one sampled p-value is [REF-PHIPSON-SMYTH-2010].
+
 ## Measurement-aware optimal design (ADR-0157)
 
 ### EQ-MEAS-DES-001 — Information gain with a shared offset

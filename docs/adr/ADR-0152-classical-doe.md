@@ -71,3 +71,90 @@ reported honestly and every construction verified.
 
 References: [REF-BOX-HUNTER-1961], [REF-NIST-SEMATECH-DOE],
 [REF-XIAO-LIN-BAI-2012], [REF-LENTH-1989].
+
+
+## Amendment: split-plot, mixtures, minimum aberration and randomization tests
+
+The first decision left the restricted-randomization designs, the choice
+among fractions of one size, augmentation and the permutation analysis open.
+They are added without changing the factorial API.
+
+**Decision.**
+
+1. **`design.split_plot` (layer 5).** `randomized_split_plot` builds a
+   replicated whole-plot factorial with the full sub-plot factorial inside
+   each whole plot; whole plots and, within each, sub-plot runs are shuffled
+   from a required seed. `analyze_split_plot` gives the effects with the
+   whole-plot error for whole-plot words and the sub-plot error for all
+   others, the variance components `sigma^2` and `sigma_w^2` and, for
+   comparison, the pooled (naive) standard error [EQ-MEAS-DOE-006].
+   `split_plot_reml` fits the same model through
+   `inference.fit_linear_mixed_model` with a whole-plot random intercept. One
+   replicate is refused, because there is no whole-plot error. The stratum
+   degrees of freedom are exact for balanced plans, so Kenward-Roger is not
+   applied; unbalanced, missing-run and non-factorial split plots, and the
+   split-plot optimal design of the roadmap, are not implemented.
+2. **`design.mixtures` (layer 5).** `simplex_lattice`, `simplex_centroid`,
+   `pseudo_components` for lower bounds, and the Scheffe linear, quadratic,
+   special cubic and full cubic models without an intercept; `fit_scheffe`
+   refuses a design that does not support the model [EQ-MEAS-DOE-008,
+   EQ-MEAS-DOE-009]. Upper bounds, multicomponent constraints and
+   extreme-vertices designs are not implemented.
+3. **Minimum aberration and foldover in `design.factorial`.**
+   `minimum_aberration(k, p)` searches all sets of `p` generator words and
+   returns the lexicographically smallest aberration vector
+   `(A_1, A_2, ...)`; the vector starts at length one so that a design with a
+   duplicated column is never preferred to a resolution III design.
+   `foldover_design` reports the defining words that survive a full or
+   partial foldover and the block indicator [EQ-MEAS-DOE-007]. The search
+   does not reduce generator sets by relabelling factors, so the tie count is
+   a count of generator sets, not of non-isomorphic designs.
+4. **Randomization tests.** `randomization_test` and
+   `column_randomization_test` permute an effect column over all runs or
+   within blocks, exactly when the number of distinct arrangements is at most
+   `max_exact` and otherwise by seeded sampling with the add-one p-value;
+   `split_plot_randomization_test` follows the restriction (whole-plot
+   settings across whole plots, sub-plot columns within whole plots)
+   [EQ-MEAS-DOE-010].
+
+**Consequences.**
+
+- The earlier statement that these items are outside the decision no longer
+  holds for the balanced cases listed above; the remaining items are
+  unbalanced split plots with Kenward-Roger degrees of freedom, split-plot
+  optimal design, constrained mixture regions and non-regular
+  (Plackett-Burman) aberration.
+- A randomization test is valid for the sharp null only; it does not test an
+  average effect when units respond differently.
+
+**Verification evidence.** `tests/test_design_split_plot_mixtures.py`
+(32 tests; the work package has no stored fixture for these designs, so the
+values are analytic or enumerated):
+
+- Mixtures: lattice counts `C(q+m-1, m)` and centroid counts `2^q - 1` for
+  several `q`, vertices and the overall centroid present, all rows summing to
+  one; the closed-form saturated Scheffe fits (`b_ij = 4 y_ij - 2 y_i - 2 y_j`
+  and the special cubic `b_123`); replicated vertices with `s^2 = 2 delta^2`.
+- Minimum aberration: `2^(7-2)` has vector `(0, 0, 0, 1, 2, 0, 0)`
+  (`F = ABC`, `G = ABDE`, 325 generator sets examined, 40 attaining it), and
+  the search equals an independent bit-mask enumeration for `2^(5-1)`,
+  `2^(6-2)`, `2^(7-2)`, `2^(7-3)` and `2^(8-3)`. Foldover: the saturated
+  `2^(7-4)` becomes resolution IV with seven four-letter words, matching the
+  constant columns found by enumeration; `2^(4-1)` folded on `A` is the full
+  `2^4` with every main effect and two-factor interaction estimable.
+- Split plot: whole plots are contiguous and complete, with the independent
+  count equal to the whole plots; exact stratum mean squares `MS_W = 36`,
+  `MS_S = 4` and standard errors `4.24264` and `1.41421` against the pooled
+  `3.16228`; the sum-of-squares identity at relative `1e-12`; REML agrees
+  with the ANOVA estimators; over 1000 seeded simulations the stratum
+  standard error is unbiased within 4 Monte Carlo standard errors and the
+  pooled one is not.
+- Randomization: the exact `p = 2/70` on the `2^3` indicator response, the
+  `36` within-block arrangements, `P(p <= alpha) <= alpha` over all 70
+  assignments, and the sampled p-value within 4 Monte Carlo standard errors
+  of the exact one; whole-plot and sub-plot tests equal brute-force
+  enumeration over 70 and 256 arrangements.
+
+References: [REF-JONES-NACHTSHEIM-2009], [REF-SCHEFFE-1958],
+[REF-CORNELL-2002], [REF-FRIES-HUNTER-1980], [REF-PHIPSON-SMYTH-2010],
+[REF-PATTERSON-THOMPSON-1971].

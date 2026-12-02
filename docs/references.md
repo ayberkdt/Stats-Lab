@@ -8056,6 +8056,36 @@ screening in the presence of second-order effects." *Journal of Quality
 Technology* 43(1), 1–15, 2011. Metadata checked against Crossref. DOI:
 [10.1080/00224065.2011.11917841](https://doi.org/10.1080/00224065.2011.11917841).
 
+## REF-JONES-NACHTSHEIM-2009
+
+B. Jones and C. J. Nachtsheim. "Split-plot designs: What, why, and how."
+*Journal of Quality Technology* 41(4), 340-361, 2009. Cited for the split-plot
+structure (hard-to-change factors on whole plots, two error strata). The
+roadmap ledger lists the entry as matching its Crossref record and as
+compared with the abstract only; the paper was not read here, and the strata
+formulas of `design.split_plot` are derived from the model and checked by
+the tests. DOI:
+[10.1080/00224065.2009.11917790](https://doi.org/10.1080/00224065.2009.11917790).
+
+## REF-SCHEFFE-1958
+
+H. Scheffe. "Experiments with mixtures." *Journal of the Royal Statistical
+Society, Series B* 20(2), 344-360, 1958. Cited for the simplex-lattice
+designs and the canonical polynomial without an intercept. The roadmap ledger
+lists the entry as matching its Crossref record and as compared with the
+abstract only; the paper was not read here, and the designs and the closed
+forms of the saturated fits are re-derived and checked by enumeration. DOI:
+[10.1111/j.2517-6161.1958.tb00299.x](https://doi.org/10.1111/j.2517-6161.1958.tb00299.x).
+
+## REF-CORNELL-2002
+
+J. A. Cornell. *Experiments with Mixtures: Designs, Models, and the Analysis
+of Mixture Data*, 3rd edition. Wiley, 2002. Cited for the simplex-centroid
+design, the special and full cubic Scheffe models and pseudo-components. The
+roadmap ledger lists the entry as matching its Crossref record and as not
+read; no page of the book was consulted here. DOI:
+[10.1002/9781118204221](https://doi.org/10.1002/9781118204221).
+
 ## REF-LENTH-1989
 
 R. V. Lenth. "Quick and easy analysis of unreplicated factorials."

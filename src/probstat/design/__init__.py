@@ -75,6 +75,13 @@ with their alias structure, Plackett-Burman and definitive screening designs,
 central composite and Box-Behnken designs, and analyses unreplicated
 factorials (coefficients versus effects, Lenth's method).
 
+``split_plot`` (experimental) generates restricted-randomization split-plot
+plans and analyses them with the whole-plot and sub-plot error strata (ANOVA
+estimators and REML); ``mixtures`` builds simplex-lattice and simplex-centroid
+designs with Scheffe models; ``factorial`` also searches for minimum
+aberration fractions, augments fractions with foldovers and gives
+randomization tests of factorial effects.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -154,24 +161,32 @@ from .classical import (
 )
 from .factorial import (
     PB12_GENERATOR,
+    AugmentedDesign,
     Estimability,
     Factor,
     FractionalFactorial,
     LenthResult,
+    MinimumAberration,
+    RandomizationTest,
     TwoLevelEffects,
+    aberration_vector,
     box_behnken,
     central_composite,
     check_estimability,
+    column_randomization_test,
     decode_rows,
     definitive_screening,
     effect_column,
     foldover,
+    foldover_design,
     fractional_factorial,
     full_factorial,
     lenth_test,
+    minimum_aberration,
     multiply_words,
     paley_conference_matrix,
     plackett_burman_12,
+    randomization_test,
     randomize_rows,
     two_level_effects,
 )
@@ -230,6 +245,16 @@ from .measurement_design import (
     shared_offset_information_gain,
     shared_offset_information_limit,
 )
+from .mixtures import (
+    ScheffeFit,
+    check_mixture,
+    fit_scheffe,
+    pseudo_components,
+    scheffe_matrix,
+    scheffe_terms,
+    simplex_centroid,
+    simplex_lattice,
+)
 from .nonlinear_optimal import (
     EIGEstimate,
     NonlinearDesignResult,
@@ -268,6 +293,15 @@ from .run_order import (
     order_level_correlation,
     randomized_run_order,
     standard_run_order,
+)
+from .split_plot import (
+    SplitPlotAnalysis,
+    SplitPlotEffect,
+    SplitPlotPlan,
+    analyze_split_plot,
+    randomized_split_plot,
+    split_plot_randomization_test,
+    split_plot_reml,
 )
 
 __all__ = [
@@ -376,26 +410,49 @@ __all__ = [
     "order_level_correlation",
     "randomized_run_order",
     "standard_run_order",
+    "AugmentedDesign",
     "Estimability",
     "Factor",
     "FractionalFactorial",
     "LenthResult",
+    "MinimumAberration",
     "PB12_GENERATOR",
+    "RandomizationTest",
+    "ScheffeFit",
+    "SplitPlotAnalysis",
+    "SplitPlotEffect",
+    "SplitPlotPlan",
     "TwoLevelEffects",
+    "aberration_vector",
+    "analyze_split_plot",
     "box_behnken",
     "central_composite",
     "check_estimability",
+    "check_mixture",
+    "column_randomization_test",
     "decode_rows",
     "definitive_screening",
     "effect_column",
+    "fit_scheffe",
     "foldover",
+    "foldover_design",
     "fractional_factorial",
     "full_factorial",
     "lenth_test",
+    "minimum_aberration",
     "multiply_words",
     "paley_conference_matrix",
     "plackett_burman_12",
+    "pseudo_components",
+    "randomization_test",
     "randomize_rows",
+    "randomized_split_plot",
+    "scheffe_matrix",
+    "scheffe_terms",
+    "simplex_centroid",
+    "simplex_lattice",
+    "split_plot_randomization_test",
+    "split_plot_reml",
     "two_level_effects",
     "AnovaPower",
     "GroupSequentialDesign",

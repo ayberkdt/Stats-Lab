@@ -937,3 +937,476 @@ def check_estimability(
         else:
             basis.append([x / norm for x in r])
     return Estimability(len(basis), tuple(names), tuple(dependent))
+
+
+# ---------------------------------------------------------------------------
+# Minimum aberration and foldover augmentation
+# ---------------------------------------------------------------------------
+
+
+def aberration_vector(design: FractionalFactorial) -> tuple[int, ...]:
+    """Return ``(A_1, A_2, ..., A_k)``, the defining words of each length.
+
+    Unlike :attr:`FractionalFactorial.word_length_pattern`, which starts at
+    length three, the vector includes the words of length one and two so that
+    designs with a factor aliased to the mean or to another factor are never
+    mistaken for resolution-three designs [EQ-MEAS-DOE-007].
+
+    Args:
+        design: A fractional factorial.
+
+    Returns:
+        Counts of defining words by length, lengths ``1`` to ``k``.
+
+    References:
+        [EQ-MEAS-DOE-007], [REF-FRIES-HUNTER-1980].
+
+    """
+    lengths = [len(w.lstrip("+-")) for w in design.defining_words]
+    return tuple(lengths.count(n) for n in range(1, len(design.factors) + 1))
+
+
+@dataclass(frozen=True)
+class MinimumAberration:
+    """The minimum-aberration ``2^(k-p)`` fraction.
+
+    Args:
+        design: A design attaining the minimum (the first in the search
+            order).
+        aberration: Its vector ``(A_1, ..., A_k)``.
+        equivalent_generator_sets: How many sets of ``p`` generator words
+            attain the same vector (a set is unordered; they are not reduced
+            by relabelling the base factors).
+        candidates: Number of generator sets examined.
+
+    References:
+        [EQ-MEAS-DOE-007], [REF-FRIES-HUNTER-1980].
+
+    """
+
+    design: FractionalFactorial
+    aberration: tuple[int, ...]
+    equivalent_generator_sets: int
+    candidates: int
+
+
+def minimum_aberration(
+    factors: int, fraction: int, *, max_candidates: int = 2_000_000
+) -> MinimumAberration:
+    """Search the regular ``2^(k-p)`` fractions for minimum aberration.
+
+    Every set of ``p`` generator words (each at least two base letters) is
+    scored by its word-length vector ``(A_1, A_2, ...)``; the minimum
+    aberration design has the lexicographically smallest vector, so it
+    minimizes ``A_3`` first (and fewer short words in general), then ``A_4``
+    among the ties, and so on [EQ-MEAS-DOE-007]. The first difference decides.
+
+    Args:
+        factors: Total number of factors ``k``.
+        fraction: Number of generators ``p`` (``1 <= p <= k - 2``).
+        max_candidates: Largest number of generator sets to examine.
+
+    Returns:
+        The best design and the size of the search.
+
+    Raises:
+        ValueError: If the sizes are invalid or the search exceeds
+            ``max_candidates``.
+
+    References:
+        [EQ-MEAS-DOE-007], [REF-FRIES-HUNTER-1980], [REF-BOX-HUNTER-1961].
+
+    """
+    _letters(factors)
+    if isinstance(fraction, bool) or not isinstance(fraction, int):
+        raise TypeError("the number of generators must be an integer")
+    base = factors - fraction
+    if fraction < 1 or base < 2:
+        raise ValueError("need at least one generator and two base factors")
+    words = [
+        sum(1 << j for j in combo)
+        for size in range(2, base + 1)
+        for combo in itertools.combinations(range(base), size)
+    ]
+    if math.comb(len(words), fraction) > max_candidates:
+        raise ValueError("the generator search exceeds max_candidates")
+    best: tuple[int, ...] | None = None
+    best_set: tuple[int, ...] = ()
+    ties = 0
+    total = 0
+    for chosen in itertools.combinations(words, fraction):
+        total += 1
+        gens = [w | (1 << (base + i)) for i, w in enumerate(chosen)]
+        counts = [0] * (factors + 1)
+        for mask in range(1, 1 << fraction):
+            word = 0
+            for i in range(fraction):
+                if (mask >> i) & 1:
+                    word ^= gens[i]
+            counts[word.bit_count()] += 1
+        vector = tuple(counts[1:])
+        if best is None or vector < best:
+            best, best_set, ties = vector, chosen, 1
+        elif vector == best:
+            ties += 1
+    if best is None:
+        raise ValueError("no generator set to search")
+    letters = _letters(factors)
+    generators = {
+        letters[base + i]: "".join(letters[j] for j in range(base) if (w >> j) & 1)
+        for i, w in enumerate(best_set)
+    }
+    return MinimumAberration(fractional_factorial(base, generators), best, ties, total)
+
+
+@dataclass(frozen=True)
+class AugmentedDesign:
+    """A fractional factorial combined with its (partial) foldover.
+
+    Args:
+        factors: Factor letters.
+        rows: The original runs followed by the foldover runs.
+        folded_columns: Zero-based columns whose signs were reversed.
+        defining_words: Signed words that remain defining after folding;
+            empty when the combined design is a full factorial.
+        block_column: Indicator ``-1`` (original runs) and ``+1`` (foldover
+            runs), the block variable of the augmentation.
+
+    References:
+        [EQ-MEAS-DOE-007], [REF-BOX-HUNTER-1961].
+
+    """
+
+    factors: str
+    rows: tuple[Row, ...]
+    folded_columns: tuple[int, ...]
+    defining_words: tuple[str, ...]
+    block_column: tuple[float, ...]
+
+    @property
+    def resolution(self) -> int | None:
+        """Return the shortest remaining defining word, ``None`` if none remain.
+
+        References:
+            [EQ-MEAS-DOE-007], [REF-BOX-HUNTER-1961].
+
+        """
+        if not self.defining_words:
+            return None
+        return min(len(w.lstrip("+-")) for w in self.defining_words)
+
+    def aliases(self, effect: str) -> tuple[str, ...]:
+        """Return the signed aliases of ``effect`` in the combined design.
+
+        Args:
+            effect: Effect word.
+
+        Returns:
+            One signed word per remaining defining word (empty for a full
+            factorial).
+
+        References:
+            [EQ-MEAS-DOE-007], [REF-BOX-HUNTER-1961].
+
+        """
+        base = _canonical(effect)
+        return tuple(w[0] + multiply_words(base, w[1:]) for w in self.defining_words)
+
+
+def foldover_design(
+    design: FractionalFactorial, columns: Sequence[str] | None = None
+) -> AugmentedDesign:
+    """Augment a fraction with a foldover and report the new alias structure.
+
+    Reversing the signs of the letters in ``S`` in a second block of runs
+    flips the sign of a defining word ``W`` in that block by
+    ``(-1)^|W cap S|``; the word stays defining in the combined design only
+    if the number of its letters in ``S`` is even [EQ-MEAS-DOE-007]. A full
+    foldover (``S`` all factors) therefore removes every odd-length word, and
+    a single-factor foldover removes every word containing that factor, which
+    separates the factor and its two-factor interactions from their aliases.
+
+    Args:
+        design: The original fraction.
+        columns: Letters to reverse; ``None`` reverses all factors.
+
+    Returns:
+        The combined runs, the remaining defining words and the block
+        indicator.
+
+    Raises:
+        ValueError: If a letter is not a factor of the design.
+
+    References:
+        [EQ-MEAS-DOE-007], [REF-BOX-HUNTER-1961], [REF-MONTGOMERY-2017].
+
+    """
+    letters = design.factors
+    chosen = letters if columns is None else "".join(columns)
+    if any(c not in letters for c in chosen):
+        raise ValueError("fold letters must be factors of the design")
+    positions = tuple(sorted({letters.index(c) for c in chosen}))
+    rows = foldover(design.rows, positions)
+    remaining = tuple(
+        w
+        for w in design.defining_words
+        if sum(1 for c in w.lstrip("+-") if c in chosen) % 2 == 0
+    )
+    half = len(design.rows)
+    block = tuple(-1.0 if i < half else 1.0 for i in range(2 * half))
+    return AugmentedDesign(letters, rows, positions, remaining, block)
+
+
+# ---------------------------------------------------------------------------
+# Randomization (permutation) test of a factorial effect
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RandomizationTest:
+    """Result of a randomization test of a factorial effect.
+
+    Args:
+        word: Effect word tested (empty for a bare column).
+        statistic: Observed high-minus-low effect.
+        p_value: Proportion of re-randomized assignments with a statistic at
+            least as extreme (exact), or ``(1 + k) / (B + 1)`` for ``B``
+            random draws with ``k`` extreme ones.
+        alternative: ``"two-sided"``, ``"greater"`` or ``"less"``.
+        exact: Whether every distinct assignment was enumerated.
+        n_arrangements: Number of distinct assignments (exact) or draws.
+        n_extreme: Number of assignments at least as extreme as observed.
+
+    References:
+        [EQ-MEAS-DOE-010], [REF-PHIPSON-SMYTH-2010].
+
+    """
+
+    word: str
+    statistic: float
+    p_value: float
+    alternative: str
+    exact: bool
+    n_arrangements: int
+    n_extreme: int
+
+
+def _distinct_permutations(values: Sequence[float]) -> list[tuple[float, ...]]:
+    """List the distinct permutations of a multiset in lexicographic order.
+
+    Args:
+        values: Items of the multiset.
+
+    Returns:
+        Each distinct arrangement once.
+
+    References:
+        [EQ-MEAS-DOE-010]. No other equation is evaluated.
+
+    """
+    current = sorted(values)
+    out = [tuple(current)]
+    while True:
+        i = len(current) - 2
+        while i >= 0 and current[i] >= current[i + 1]:
+            i -= 1
+        if i < 0:
+            return out
+        j = len(current) - 1
+        while current[j] <= current[i]:
+            j -= 1
+        current[i], current[j] = current[j], current[i]
+        current[i + 1 :] = reversed(current[i + 1 :])
+        out.append(tuple(current))
+
+
+def _multiset_count(values: Sequence[float]) -> int:
+    """Return the number of distinct permutations of a multiset.
+
+    Args:
+        values: Items of the multiset.
+
+    Returns:
+        ``n! / prod(multiplicity!)``.
+
+    References:
+        [EQ-MEAS-DOE-010]. No other equation is evaluated.
+
+    """
+    counts: dict[float, int] = {}
+    for v in values:
+        counts[v] = counts.get(v, 0) + 1
+    total = math.factorial(len(values))
+    for c in counts.values():
+        total //= math.factorial(c)
+    return total
+
+
+def column_randomization_test(
+    column: Sequence[float],
+    values: Sequence[float],
+    *,
+    strata: Sequence[object] | None = None,
+    alternative: str = "two-sided",
+    max_exact: int = 200_000,
+    draws: int = 20_000,
+    seed: int | RandomStream | None = None,
+    word: str = "",
+) -> RandomizationTest:
+    """Randomization test of a balanced ``+-1`` contrast column.
+
+    Under the sharp null hypothesis that the treatment has no effect on any
+    unit, the values are fixed and only the assignment of the column to the
+    units is random. The statistic is ``2 sum(c y) / n``, the high-minus-low
+    effect, and its reference distribution is that of the column permuted
+    uniformly over its distinct arrangements, within each stratum when
+    strata are given (blocks, or whole plots) [EQ-MEAS-DOE-010]. All
+    arrangements are enumerated when there are at most ``max_exact``;
+    otherwise ``draws`` random re-assignments are used with the add-one
+    p-value, which is never zero.
+
+    Args:
+        column: The contrast column ``c`` (``+-1`` entries).
+        values: One value per column entry.
+        strata: Stratum label of each entry; the column is permuted within
+            strata only. ``None`` permutes over all entries.
+        alternative: ``"two-sided"``, ``"greater"`` or ``"less"``.
+        max_exact: Largest number of arrangements to enumerate.
+        draws: Number of random draws when not exact.
+        seed: Integer seed or stream, required when sampling.
+        word: Label stored in the result.
+
+    Returns:
+        The test result.
+
+    Raises:
+        ValueError: If lengths differ, ``alternative`` is unknown or the
+            number of draws is not positive.
+        TypeError: If sampling is needed and ``seed`` is ``None``.
+
+    References:
+        [EQ-MEAS-DOE-010], [REF-PHIPSON-SMYTH-2010],
+        [REF-MONTGOMERY-2017].
+
+    """
+    c = [require_finite_real(v, name="column") for v in column]
+    y = [require_finite_real(v, name="values") for v in values]
+    n = len(c)
+    if len(y) != n or n < 2:
+        raise ValueError("column and values need equal length of at least two")
+    if alternative not in ("two-sided", "greater", "less"):
+        raise ValueError("alternative must be 'two-sided', 'greater' or 'less'")
+    if isinstance(draws, bool) or not isinstance(draws, int) or draws < 1:
+        raise ValueError("draws must be a positive integer")
+    labels = list(strata) if strata is not None else [0] * n
+    if len(labels) != n:
+        raise ValueError("one stratum label per entry is required")
+    groups: dict[object, list[int]] = {}
+    for index, label in enumerate(labels):
+        groups.setdefault(label, []).append(index)
+    scale = 2.0 / n
+    observed = scale * math.fsum(a * b for a, b in zip(c, y, strict=True))
+    tol = 1e-9 * max(scale * math.fsum(abs(v) for v in y), 1e-300)
+    total = 1
+    for members in groups.values():
+        total *= _multiset_count([c[i] for i in members])
+
+    def extreme(value: float) -> bool:
+        """Return whether a statistic is at least as extreme as observed.
+
+        Args:
+            value: Statistic of a re-randomized assignment.
+
+        Returns:
+            ``True`` for a tie or beyond, within a relative tolerance.
+
+        References:
+            [EQ-MEAS-DOE-010]. No other equation is evaluated.
+
+        """
+        if alternative == "two-sided":
+            return abs(value) >= abs(observed) - tol
+        if alternative == "greater":
+            return value >= observed - tol
+        return value <= observed + tol
+
+    if total <= max_exact:
+        sums = [0.0]
+        for members in groups.values():
+            ys = [y[i] for i in members]
+            parts = [
+                math.fsum(a * b for a, b in zip(arr, ys, strict=True))
+                for arr in _distinct_permutations([c[i] for i in members])
+            ]
+            sums = [s + p for s in sums for p in parts]
+        hits = sum(1 for s in sums if extreme(scale * s))
+        return RandomizationTest(
+            word, observed, hits / total, alternative, True, total, hits
+        )
+    if seed is None:
+        raise TypeError("a Monte Carlo randomization test needs an explicit seed")
+    rng = resolve_stream(seed).child("randomization-test").generator()
+    hits = 0
+    for _ in range(draws):
+        stat = 0.0
+        for members in groups.values():
+            shuffled = [c[i] for i in members]
+            rng.shuffle(shuffled)
+            stat += math.fsum(a * y[i] for a, i in zip(shuffled, members, strict=True))
+        if extreme(scale * stat):
+            hits += 1
+    return RandomizationTest(
+        word, observed, (1 + hits) / (draws + 1), alternative, False, draws, hits
+    )
+
+
+def randomization_test(
+    rows: Sequence[Sequence[float]],
+    response: Sequence[float],
+    word: str,
+    factors: str | None = None,
+    *,
+    blocks: Sequence[object] | None = None,
+    alternative: str = "two-sided",
+    max_exact: int = 200_000,
+    draws: int = 20_000,
+    seed: int | RandomStream | None = None,
+) -> RandomizationTest:
+    """Randomization test of one effect of a two-level factorial.
+
+    The reference distribution re-draws the assignment mechanism: the
+    effect column is permuted over the runs (or within blocks), never across
+    arbitrary rows of different blocks [EQ-MEAS-DOE-010].
+
+    Args:
+        rows: Coded design rows.
+        response: One response per run.
+        word: Effect word, for example ``"A"`` or ``"AB"``.
+        factors: Letters naming the columns; defaults to ``A``, ``B``, ...
+        blocks: Block label per run; assignments are permuted within blocks.
+        alternative: ``"two-sided"``, ``"greater"`` or ``"less"``.
+        max_exact: Largest number of arrangements to enumerate.
+        draws: Number of random draws when not exact.
+        seed: Integer seed or stream, required when sampling.
+
+    Returns:
+        The test result.
+
+    References:
+        [EQ-MEAS-DOE-010], [REF-PHIPSON-SMYTH-2010].
+
+    """
+    names = factors if factors is not None else _letters(len(rows[0]))
+    canon = _canonical(word)
+    if canon == "I":
+        raise ValueError("the identity is not an effect")
+    return column_randomization_test(
+        effect_column(rows, canon, names),
+        response,
+        strata=blocks,
+        alternative=alternative,
+        max_exact=max_exact,
+        draws=draws,
+        seed=seed,
+        word=canon,
+    )
