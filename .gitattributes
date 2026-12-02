@@ -1,1 +1,2 @@
 tests/fixtures/* -text
+docs/research/measurement-roadmap/data/external/** -text

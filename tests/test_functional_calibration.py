@@ -920,7 +920,8 @@ class FailureCaseTests(unittest.TestCase):
         """Replicate experiments with underflowing noise: reported, not jittered.
 
         The single likelihood call raises; the sampler counts the rejected
-        evaluations (measured: 2621 of 2713) and does not claim convergence.
+        evaluations (measured on Windows: 2621 of 2713) and does not claim
+        convergence, or refuses to start when no prior draw is finite.
         """
         emulator = decay_emulator()
         row = simulator(1.0, THETA_TRUE)
@@ -933,7 +934,14 @@ class FailureCaseTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             calibration.log_likelihood((1.4,))
-        result = calibration.sample(seed=1, draws=20, warmup=10)
+        try:
+            result = calibration.sample(seed=1, draws=20, warmup=10)
+        except ValueError as error:
+            # Whether any prior draw keeps a finite density at this noise
+            # level depends on the last bits of the C library; when none
+            # does, the sampler says so instead of returning a chain.
+            self.assertIn("no prior draw with finite posterior density", str(error))
+            return
         self.assertGreater(result.failed_evaluations, 0.5 * result.evaluations)
         self.assertFalse(result.converged)
 
