@@ -381,6 +381,15 @@ from .drift_models import (
     holdout_drift_check,
     recalibration_interval_from_fit,
 )
+from .deconvolution_regularized import (
+    RegularizedDeconvolution,
+    UncertainOperatorDeconvolution,
+    WienerDeconvolution,
+    circulant_matrix,
+    regularized_deconvolution,
+    uncertain_operator_deconvolution,
+    wiener_deconvolution,
+)
 from .dynamic_calibration import (
     Deconvolution,
     DynamicCalibrationFit,
@@ -1594,4 +1603,11 @@ __all__ = [
     "UnscentedSmoothed",
     "unscented_rts_smoother",
     "unscented_weights",
+    "RegularizedDeconvolution",
+    "UncertainOperatorDeconvolution",
+    "WienerDeconvolution",
+    "circulant_matrix",
+    "regularized_deconvolution",
+    "uncertain_operator_deconvolution",
+    "wiener_deconvolution",
 ]
