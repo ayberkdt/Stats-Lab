@@ -57,6 +57,14 @@ Main entry points:
         of ratings, each coefficient named with its form.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
+    ``TraceabilityGraph``, ``CalibrationCertificate``, ``LinearDriftModel`` and
+        ``recalibration_interval``: a calibration chain whose shared standards
+        are one latent source, certificate selection by date, metadata states
+        that never claim physical traceability, and the out-of-tolerance risk
+        of a linear drift against a policy maximum.
+    ``tilt_from_gravity``, ``TwoDofChain``, ``heater_step_response``,
+    ``pixel_mean_uncertainty`` and ``weibull_strength_summary``: the
+        analytic baselines of the measurement laboratories.
 
     The seeded run plan is ``probstat.design.randomized_run_order``; the
     campaign report is ``probstat.workflow.calibration_report``.
@@ -189,6 +197,22 @@ from .interlaboratory import (
     proficiency_scores,
     uncertainty_degrees_of_freedom,
 )
+from .laboratories import (
+    HeaterStepResponse,
+    PixelMeanUncertainty,
+    TiltUncertainty,
+    TwoDofChain,
+    TwoDofModes,
+    WeibullStrengthSummary,
+    heater_step_response,
+    lag_peak,
+    node_energy_balance,
+    pixel_covariance,
+    pixel_mean_uncertainty,
+    tilt_from_gravity,
+    tilt_uncertainty,
+    weibull_strength_summary,
+)
 from .measurand import (
     Measurand,
     MeasurandUndefinedError,
@@ -281,6 +305,17 @@ from .signal import (
     welch_psd,
     window_constants,
     zoh_first_order,
+)
+from .traceability import (
+    CalibrationCertificate,
+    CertificateStatus,
+    IntervalRecommendation,
+    LinearDriftModel,
+    TraceabilityGraph,
+    TraceabilityNode,
+    TraceabilityState,
+    ValidityAssessment,
+    recalibration_interval,
 )
 
 __all__ = [
@@ -451,4 +486,27 @@ __all__ = [
     "krippendorff_alpha",
     "spearman_brown",
     "standard_error_of_measurement",
+    "HeaterStepResponse",
+    "PixelMeanUncertainty",
+    "TiltUncertainty",
+    "TwoDofChain",
+    "TwoDofModes",
+    "WeibullStrengthSummary",
+    "heater_step_response",
+    "lag_peak",
+    "node_energy_balance",
+    "pixel_covariance",
+    "pixel_mean_uncertainty",
+    "tilt_from_gravity",
+    "tilt_uncertainty",
+    "weibull_strength_summary",
+    "CalibrationCertificate",
+    "CertificateStatus",
+    "IntervalRecommendation",
+    "LinearDriftModel",
+    "TraceabilityGraph",
+    "TraceabilityNode",
+    "TraceabilityState",
+    "ValidityAssessment",
+    "recalibration_interval",
 ]

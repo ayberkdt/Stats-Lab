@@ -31783,6 +31783,82 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
 - Code: `measurement.measurand.variance_shares`, `measurement.measurand.VarianceShares`.
 - Source: [REF-JCGM-100-2008, Annex H.6], [REF-JCGM-GUM-6-2020].
 
+## Traceability and recalibration (ADR-0160)
+
+### EQ-MEAS-TRC-001 — Covariance of instruments in a calibration chain
+
+`y_i = x_i + sum_(n in path(i)) e_n`, `Cov(y_i, y_j) = sum_(n in path(i) ∩ path(j)) u_n^2`, `Var(y_i) = sum_(n in path(i)) u_n^2`.
+
+- Domain: a tree of nodes, each traced to at most one parent; `e_n` independent latent errors with standard uncertainty `u_n`, entering every instrument below `n` additively with unit sensitivity (a scale error would leave `u_n |x_i - x_j|` in the difference).
+- Meaning: a node shared by two instruments is one latent variable. With a national standard (0.01), a laboratory-reference calibration (0.015) and instruments with 0.02 and 0.025, the laboratory reference has `u = 0.0180278`, the correlation of the two instruments is 0.391609, `u(y_A - y_B) = 0.0320156` (0.0409268 if treated as independent) and `u((y_A + y_B) / 2) = 0.0241091` (0.0204634 if independent). The chain cancels in the difference and not in the mean.
+- Code: `measurement.traceability.TraceabilityGraph.source_graph`, `uq.measurement_sources.SourceGraph.covariance`, `uq.measurement_sources.SourceGraph.combination_variance`.
+- Source: [REF-JCGM-100-2008] and [EQ-MEAS-SRC-001]; the chain structure follows the definition of traceability in [REF-JCGM-200-2012, entry 2.41].
+
+### EQ-MEAS-TRC-002 — Out-of-tolerance probability under linear drift
+
+`D(t) = b_0 + d t`, `b_0 ~ N(m_0, s_b^2)`, `d ~ N(m_d, s_d^2)` independent; `D(t) ~ N(m_0 + m_d t, s_b^2 + s_d^2 t^2)`; `P(t) = P(|D(t)| > L) = Phi((-L - m) / s) + 1 - Phi((L - m) / s)`.
+
+- Domain: `t >= 0`, tolerance `L > 0`, at least one of `s_b`, `s_d` positive.
+- Meaning: with `s_b = 0.05`, `m_d = 0.02` and `s_d = 0.01` per month and `L = 0.3`, `P` is 1.92784e-05 at 3 months, 0.0105927 at 6, 0.121901 at 9, 0.322223 at 12 and 0.626166 at 18. The model is conditional on linear drift; inspection history, censoring and adjustment are not modelled.
+- Code: `measurement.traceability.LinearDriftModel.out_of_tolerance_probability`.
+- Source: derived here from the normal law of a linear combination; the use of an out-of-tolerance probability to set an interval follows the method families named in [REF-ILAC-G24-2022], which was not read.
+
+### EQ-MEAS-TRC-003 — Longest recalibration interval within a risk limit
+
+`T* = max { t_j : t_j <= T_max, P(t_i) <= alpha for all t_i <= t_j }`, `t_j` the increasing candidates.
+
+- Domain: positive candidates, `0 < alpha < 1`, policy maximum `T_max > 0`; the scan stops at the first candidate over the limit, so a later candidate is not chosen across a violation.
+- Meaning: for the drift of [EQ-MEAS-TRC-002] and `alpha = 0.05`, `P(7) <= 0.05 < P(8)` and `T* = 7` months. The result never exceeds `T_max` and is a recommendation for a person to review, not an expiry date.
+- Code: `measurement.traceability.recalibration_interval`, `measurement.traceability.IntervalRecommendation`.
+- Source: derived here; a calibration interval is a laboratory policy and not an expiry date [REF-ILAC-G24-2022].
+
+## Measurement laboratories (ADR-0161)
+
+### EQ-MEAS-LAB-001 — Tilt from gravity and its first-order uncertainty
+
+`a = g (-sin p, cos p sin r, cos p cos r)`, `p = atan2(-a_x, sqrt(a_y^2 + a_z^2))`, `r = atan2(a_y, a_z)`; `u(p) = sigma / g`, `u(r) = sigma / (g cos p)`.
+
+- Domain: static specific force with isotropic white noise `sigma` per axis; first order, valid when `cos p` exceeds a few `sigma / g`. Roll is undefined at `p = ±90°`.
+- Meaning: with `sigma = 0.01 m/s^2` and `g = 9.80665 m/s^2`, `u(p) = 0.00102 rad` at any attitude away from vertical, and `u(r)` is 0.00102, 0.002039 and 0.005872 rad at pitch 0°, 60° and 80°, 5.8 times the level value at 80°. At 90° the pitch uncertainty falls to the Rayleigh value `sqrt(2 - pi/2) sigma / g`.
+- Code: `measurement.laboratories.tilt_from_gravity`, `measurement.laboratories.tilt_uncertainty`.
+- Source: derived here by first-order propagation [REF-JCGM-100-2008]; checked by Monte Carlo.
+
+### EQ-MEAS-LAB-002 — Fixed-free two-mass chain and frequency uncertainty
+
+`K = [[k_1 + k_2, -k_2], [-k_2, k_2]]`, `K phi = lambda M phi`, `phi^T M phi = 1`, `omega = sqrt(lambda)`; `d lambda = phi^T dK phi`, `u(omega) = u(lambda) / (2 omega)`, `u(lambda)^2 = sum_i (phi^T (dK / dk_i) phi)^2 u(k_i)^2`.
+
+- Domain: positive masses and stiffnesses, independent stiffness uncertainties; the sign of a shape is a convention, fixed here so that its largest component is positive.
+- Meaning: unit masses and stiffnesses give `lambda = (3 -+ sqrt 5) / 2 = 0.3819660, 2.618034`, `omega = 0.6180340, 1.618034` rad/s (ratio 2.618034, the golden ratio squared). With 1 % independent stiffness uncertainty, `u(omega) = 0.002394` and `0.006267` rad/s.
+- Code: `measurement.laboratories.TwoDofChain.modes`, `measurement.laboratories.TwoDofChain.omega_uncertainty`.
+- Source: closed-form eigenproblem of a symmetric 2 x 2 matrix; first-order eigenvalue sensitivity derived here [REF-JCGM-100-2008]; checked by Monte Carlo.
+
+### EQ-MEAS-LAB-003 — Sensor lag after a heater step
+
+`T(t) = (Q / G)(1 - e^(-t / tau_n))`, `tau_n = C / G`; `T_s(t) = (Q / G)(1 - (tau_n e^(-t / tau_n) - tau_s e^(-t / tau_s)) / (tau_n - tau_s))`; lag `T - T_s = tau_s dT_s / dt`, maximal at `t* = tau_n tau_s ln(tau_n / tau_s) / (tau_n - tau_s)`; energy `C T(t) + G int_0^t T = Q t`.
+
+- Domain: `C, G, tau_s > 0`, start from rest; `tau_n = tau_s` uses the limit `(1 + t / tau) e^(-t / tau)`.
+- Meaning: for `C = 500 J/K`, `G = 5 W/K`, `Q = 50 W` and `tau_s = 10 s` the lag is 0.5966, 0.6664, 0.4087 and 0.05532 K at 10, 50, 100 and 300 s and peaks at 0.7743 K at 25.58 s; at 300 s stored and dissipated energy add to 15000 J. A sensor read as instantaneous is low by the lag.
+- Code: `measurement.laboratories.heater_step_response`, `measurement.laboratories.lag_peak`, `measurement.laboratories.node_energy_balance`.
+- Source: solution of the linear differential equations, consistent with [EQ-MEAS-SIG-004]; no reference was re-read for it.
+
+### EQ-MEAS-LAB-004 — Uncertainty of an area mean with common and structured errors
+
+`Sigma_ij = s_c^2 + s_s^2 exp(-|i - j| / L) + s_i^2 delta_ij`, `u(mean)^2 = 1^T Sigma 1 / N^2`; if independent, `u^2 = tr(Sigma) / N^2`.
+
+- Domain: a row of `N` pixels, `L > 0`, non-negative standard deviations.
+- Meaning: for `N = 10`, `s_c = 0.1`, `s_s = 0.2`, `L = 2` and `s_i = 0.3`, `u = 0.1795`; treating all errors as independent gives 0.11832. The common and structured terms do not average away.
+- Code: `measurement.laboratories.pixel_covariance`, `measurement.laboratories.pixel_mean_uncertainty`.
+- Source: variance of a linear combination [REF-JCGM-100-2008]; the principle that common errors do not average away follows [REF-MITTAZ-2019] (abstract consulted); synthetic, no FIDUCEO data used.
+
+### EQ-MEAS-LAB-005 — Weibull strength: characteristic and mean strength
+
+`l(k, lambda) = n ln k - n k ln lambda + (k - 1) sum ln x_i - sum (x_i / lambda)^k`; `Cov(k, lambda) = (-H)^(-1)` at the maximum; profile interval `{ lambda : 2 (l_max - max_k l(k, lambda)) <= chi^2_(1, 1-a) }`; mean strength `mu = lambda Gamma(1 + 1/k)`, `u(mu)^2 = g^T Cov g`, `g = (d mu / d k, d mu / d lambda)`.
+
+- Domain: `n >= 3` positive stresses, not all equal.
+- Meaning: the 32 alumina flexure specimens of TN 1900 E14 give shape 10.071 (u 1.44), characteristic strength (scale) 383.492 MPa (u 7.08), correlation 0.308, profile interval 369.04 to 397.76 MPa (Wald 369.63 to 397.36), and a different measurand, the mean strength, 364.94 MPa (u 7.7 by the delta method, parametric bootstrap interval 349.55 to 379.65 MPa). The reported strength must name which one it is, and the interval method is recorded.
+- Code: `measurement.laboratories.weibull_strength_summary`, `measurement.laboratories.WeibullStrengthSummary`.
+- Source: maximum likelihood and delta method as in [REF-POSSOLO-2015], Example E14; the bootstrap interval is reproduced within the tolerance of a simulation, not digit for digit.
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties
