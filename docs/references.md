@@ -8716,3 +8716,28 @@ estimators and the inverse-prediction problem. The roadmap ledger lists the
 entry as matching its Crossref record and as compared with the abstract only;
 the review was not read here. DOI:
 [10.2307/1403690](https://doi.org/10.2307/1403690).
+
+## REF-SHEWHART-1931
+
+W. A. Shewhart. *Economic Control of Quality of Manufactured Product*. D. Van
+Nostrand, New York, 1931. Cited for the control chart with limits at a
+multiple of the standard error of the plotted statistic; the book was not
+read here, and the limits in the code are derived from the constants of the
+equation record. No ISBN, DOI or page is recorded.
+
+## REF-WESTERN-ELECTRIC-1956
+
+Western Electric Company. *Statistical Quality Control Handbook*. Western
+Electric Company, Indianapolis, 1956. Cited for the run rules named after the
+company; the handbook was not read here, and the rules in the code are
+stated as they are commonly found, with the run length of the last rule
+adjustable because conventions differ. No ISBN, DOI or page is recorded.
+
+## REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009
+
+J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter. "A re-evaluation
+of random-effects meta-analysis." *Journal of the Royal Statistical Society,
+Series A* 172(1), 2009. Cited for the prediction interval of the effect in a
+new study, `mu +- t_(k-2) sqrt(tau^2 + u(mu)^2)`; the paper was not read
+here and is not in the measurement-roadmap reference ledger, so the DOI,
+pages and the form of the interval are recalled and not verified.

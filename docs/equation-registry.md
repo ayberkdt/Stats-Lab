@@ -31599,6 +31599,51 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 - Code: `measurement.msa.nested_levels`, `measurement.msa.gauge_biases`, `measurement.msa.NestedLevels`.
 - Source: [REF-NIST-SEMATECH-MPC].
 
+### EQ-MEAS-MSA-006 — Unbalanced crossed gauge study: REML components and Satterthwaite-type intervals
+
+`y = mu 1 + Z_P P + Z_O O + Z_PO PO + e`, `V = sigma_P^2 Z_P Z_P' + sigma_O^2 Z_O Z_O' + sigma_PO^2 Z_PO Z_PO' + sigma_e^2 I`; REML maximizes the restricted likelihood over `sigma^2 >= 0`; `P = V^-1 - V^-1 1 (1' V^-1 1)^-1 1' V^-1`, information `F_kl = 1/2 tr(P Z_k Z_k' P Z_l Z_l') = 1/2 ||Z_k' P Z_l||_F^2`, `Cov(sigma_hat^2) = F^-1`; `nu_k = 2 sigma_hat_k^4 / Var(sigma_hat_k^2)`, interval `[nu s / chi2_(1 - a/2, nu), nu s / chi2_(a/2, nu)]`; the gauge variance `GRR = sigma_e^2 + sigma_O^2 + sigma_PO^2` has `Var = 1' F^-1 1` over its components.
+
+- Domain: at least two parts and two operators, at least one cell with two readings; cells may be missing or have unequal replicates. A component at the boundary (`sigma_hat^2 = 0`) is dropped from `F`, gets the lower limit zero and no upper limit.
+- Meaning: the estimates are the REML values of the library's mixed-model fit; in a balanced study without a negative moment estimate they equal the ANOVA components of EQ-MEAS-MSA-001, and `F^-1` then equals the variances of those moment estimators (`2 EMS^2 / df`, combined linearly), so the repeatability interval is the exact chi-square interval on `p o (r - 1)` degrees of freedom. With a negative moment estimate (the fixture FX-06-GRR-BALANCED has `sigma_PO^2 = -0.000791667`) REML puts that component at zero and the other components equal the ANOVA estimates of the model that pools `SS_PO` into `SS_E`. The interval is of Satterthwaite type: a Wald variance converted to a scaled chi-square; modified large-sample (Graybill-Wang), bootstrap and Bayesian intervals are not implemented. In a 200-run simulation of an unbalanced 8 x 4 design the component intervals covered 0.95 to 0.97 and the `GRR` interval 0.885, below the nominal level.
+- Code: `measurement.msa_ext.unbalanced_gauge_study`, `measurement.msa_ext.UnbalancedGaugeStudy`, `measurement.msa_ext.VarianceInterval`.
+- Source: [REF-SATTERTHWAITE-1946] (not read here; the construction is the scaled chi-square approximation); [REF-PATTERSON-THOMPSON-1971] for REML; the information matrix is derived here and checked against the REML score equations and the balanced ANOVA variances.
+
+### EQ-MEAS-MSA-007 — Control-chart constants c4, d2 and d3
+
+`c4(n) = sqrt(2 / (n - 1)) Gamma(n/2) / Gamma((n - 1)/2) = E[s] / sigma`; `d2(n) = E[R] / sigma = int_(-inf)^(inf) [1 - Phi(x)^n - (1 - Phi(x))^n] dx`; `d3(n)^2 = E[R^2] / sigma^2 - d2^2`, `E[R^2] / sigma^2 = int_0^inf 2 w (1 - F_W(w)) dw`, `F_W(w) = n int phi(x) [Phi(x + w) - Phi(x)]^(n - 1) dx`.
+
+- Domain: independent normal readings, `2 <= n <= 200`.
+- Meaning: `c4` is the bias correction of the sample standard deviation, `d2` and `d3` the mean and standard deviation of the range of `n` standard normal values. They are computed (log-gamma function; composite Gauss-Legendre quadrature, whose result changes by less than `1e-12` relative when the panels and nodes are doubled), not tabulated. Closed forms: `c4(2) = sqrt(2/pi)`, `c4(3) = sqrt(pi)/2`, `d2(2) = 2/sqrt(pi)`, `d2(3) = 3/sqrt(pi)`, `d3(2) = sqrt(2 - 4/pi)`.
+- Code: `measurement.msa_ext.c4_constant`, `measurement.msa_ext.d2_constant`, `measurement.msa_ext.d3_constant`, `measurement.msa_ext.chart_constants`, `measurement.msa_ext.ChartConstants`.
+- Source: [REF-NIST-DLMF-GAMMA] for the gamma function; the range distribution is a standard order-statistics result ([REF-DAVID-NAGARAJA-2003], not read here); the integrals are evaluated here and verified in the tests by independent quadratures and closed forms.
+
+### EQ-MEAS-MSA-008 — Shewhart limits: X-bar/R, X-bar/S and individuals/moving range
+
+`sigma_hat = Rbar / d2 = sbar / c4 = MRbar / d2(w)`; means `grand +- k sigma_hat / sqrt(n)`; range `Rbar +- k d3 sigma_hat`, standard deviation `sbar +- k sigma_hat sqrt(1 - c4^2)`, moving range `MRbar +- k d3(w) sigma_hat`, individuals `mean +- k sigma_hat`; lower limits of non-negative statistics are cut at zero; factors `A2 = k / (d2 sqrt(n))`, `A3 = k / (c4 sqrt(n))`, `D3, D4 = 1 -+ k d3 / d2`, `B3, B4 = 1 -+ k sqrt(1 - c4^2) / c4`.
+
+- Domain: equal-size subgroups (`2 <= n <= 200`) or individual values with a moving range of span `w >= 2`; `k = 3` by default; limits estimated from the plotted data (Phase I).
+- Meaning: the limits assume independent normal readings; the uncertainty of the estimated limits, serial correlation and the dependence of overlapping moving ranges are not accounted for.
+- Code: `measurement.msa_ext.xbar_r_chart`, `measurement.msa_ext.xbar_s_chart`, `measurement.msa_ext.individuals_chart`, `measurement.msa_ext.ShewhartChart`, `measurement.msa_ext.ChartLimits`.
+- Source: [REF-SHEWHART-1931] (not read here); the limit formulas follow from the constants of EQ-MEAS-MSA-007 and are recomputed in the tests with independently computed constants.
+
+### EQ-MEAS-MSA-009 — Run rules of Western Electric type
+
+`z_i = (v_i - center) / sigma`; rule 1: `|z_i| > 3`; rule 2: `z_i > 2` and at least 2 of `z_(i-2..i) > 2` (or the mirror); rule 3: `z_i > 1` and at least 4 of `z_(i-4..i) > 1` (or the mirror); rule 4: `z_(i-L+1..i) > 0` for all `L` points (or the mirror), `L = 8` by default.
+
+- Domain: `sigma` the standard error of the plotted statistic.
+- Meaning: the rules are stated as commonly found; the handbook was not read, and other conventions use a run of 7 or 9. Each rule adds to the false-alarm rate of the chart and the combined rate is not given.
+- Code: `measurement.msa_ext.western_electric_signals`, `measurement.msa_ext.RuleSignal`.
+- Source: [REF-WESTERN-ELECTRIC-1956] (not read here).
+
+### EQ-MEAS-MSA-010 — Limits of agreement with repeated pairs and a varying true value
+
+`d_ij = a_ij - b_ij = delta + u_i + e_ij`, `Var(u) = sigma_u^2`, `Var(e) = sigma_e^2`, `n_i` pairs for individual `i`, `N = sum n_i`; `MS_W = sum_ij (d_ij - dbar_i)^2 / (N - I)`, `MS_B = sum_i n_i (dbar_i - dbar)^2 / (I - 1)`, `n_0 = (N - sum n_i^2 / N) / (I - 1)`, `sigma_u^2 = (MS_B - MS_W) / n_0`, `sigma_e^2 = MS_W`; limits `bias +- k sqrt(max(sigma_u^2, 0) + sigma_e^2)`; bias `mean_i dbar_i` (`se = sd(dbar_i) / sqrt(I)`) or `dbar` (cluster-robust `se^2 = I/(I-1) sum_i (n_i (dbar_i - bias) / N)^2`), interval `bias +- t_(1 - a/2, I - 1) se`.
+
+- Domain: `I >= 3` individuals, at least one with two pairs; the paired readings are taken together so that the true value, which may differ from pair to pair, cancels in `d_ij`.
+- Meaning: the limits describe one paired difference of a new individual; the interval that treats all `N` differences as independent is returned for comparison and is too narrow when the individual effect is large. For a true value that is constant within the individual see EQ-MEAS-PT-006; the two estimate the same difference variance when the data come from the constant-truth model.
+- Code: `measurement.msa_ext.repeated_agreement_varying_truth`, `measurement.msa_ext.VaryingTruthAgreement`.
+- Source: model after [REF-BLAND-ALTMAN-2007] (abstract only); the moment estimators are derived here and verified by simulation, not compared with the paper's printed formulas.
+
 ### EQ-MEAS-AGR-001 — Bland-Altman limits, trend and conversion
 
 `d_i = a_i - b_i`, `A_i = (a_i + b_i) / 2`; limits `dbar +- k s_d`; bias interval `dbar +- t_(1 - alpha/2, n - 1) s_d / sqrt(n)`; trend `d = alpha + beta A` by least squares; conversion `a = alpha / (1 - beta/2) + b (1 + beta/2) / (1 - beta/2)` with residual `s_res / (1 - beta/2)`.
@@ -32323,6 +32368,24 @@ Pointwise: `f(t) +- z_((1+p)/2) u(t)`. Simultaneous: `f(t) +- c u(t)` with `c` t
 - Meaning: the normal equations `A'A b = A'y` square the condition number and lose about four more digits than QR on the Longley data (`7.0` against `11.4` correct digits for the coefficients), so they are kept only to show the loss. The LRE threshold is stated per problem, not fixed.
 - Code: `measurement.interpretation.least_squares_fit`, `measurement.interpretation.log_relative_error`.
 - Source: [REF-GOLUB-VANLOAN-2013] for QR and SVD least squares; [REF-NIST-STRD-LLS] for the certified values and the LRE; the column scaling and the standard errors are derived here.
+
+### EQ-MEAS-INT-007 — Noninferiority of a difference of means against a margin
+
+Higher is better: `H0: Delta <= -M` against `H1: Delta > -M`; `T = (d + M) / se`, `p = 1 - F(T)`, one-sided bound `d - q_(1 - alpha) se`, noninferior when `T > q_(1 - alpha)`, equivalently bound `> -M`. Lower is better: `H0: Delta >= M`, `T = (M - d) / se`, bound `d + q_(1 - alpha) se`. `F` is the normal law, or Student `t` on `nu` degrees of freedom; for two samples `se^2 = v_1 + v_2`, `v_i = s_i^2 / n_i`, `nu = (v_1 + v_2)^2 / (v_1^2 / (n_1 - 1) + v_2^2 / (n_2 - 1))`; for pairs, `se = s_d / sqrt(n)` on `n - 1`.
+
+- Domain: `M > 0` fixed before the data, `0 < alpha < 1/2`, `se > 0`.
+- Meaning: this is the lower half of TOST (EQ-MEAS-INT-002) at level `alpha`; for `d = 0.1`, `se = 0.3`, `M = 0.5` the bound is `-0.393456`, so noninferiority holds although equivalence fails (the upper end `0.593456` exceeds `M`) and the two-sided p-value `0.738883` supports neither. Rejecting inferiority is not a statement of superiority. The two-sided p-value is returned only to show that it answers another question.
+- Code: `measurement.msa_ext.noninferiority_test`, `measurement.msa_ext.noninferiority_from_samples`, `measurement.msa_ext.NoninferiorityResult`.
+- Source: [REF-SCHUIRMANN-1987] (abstract only) for the one-sided tests; [REF-WELCH-1947] for the unpaired degrees of freedom.
+
+### EQ-MEAS-INT-008 — Random-effects meta-analysis report: tau^2, I^2 and the prediction interval
+
+`x_i = mu + lambda_i + e_i`, `lambda_i ~ (0, tau^2)`, `Var(e_i) = u_i^2`; `Q = sum (x_i - xbar_w)^2 / u_i^2`, `I^2 = max(0, (Q - (k - 1)) / Q)`, `u(mu) = (sum 1 / (u_i^2 + tau^2))^(-1/2)`, interval `mu +- z u(mu)`, Knapp-Hartung interval `mu +- t_(k-1) u_KH`, prediction interval `mu +- t_(1 - alpha/2, k - 2) sqrt(tau^2 + u(mu)^2)`.
+
+- Domain: `k >= 2` results with stated standard uncertainties; the prediction interval needs `k >= 3`; `tau^2` by DL, PM, ML or REML as in EQ-MEAS-ILC-002.
+- Meaning: the estimator of `tau^2` belongs to every number reported with it. The prediction interval describes the true effect of a new study and is wider than the interval of the pooled effect whenever `tau^2 > 0`; the `t` law on `k - 2` degrees of freedom is an approximation. With few studies `tau^2` and `I^2` are very uncertain and no interval for `tau^2` is given.
+- Code: `measurement.msa_ext.random_effects_meta`, `measurement.msa_ext.RandomEffectsMeta`.
+- Source: [REF-DERSIMONIAN-LAIRD-1986], [REF-HIGGINS-THOMPSON-2002] for `I^2`, [REF-KNAPP-HARTUNG-2003]; the prediction interval after [REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009] (not read here).
 
 ## Measurement: measurand, unit expressions and time scales (ADR-0147)
 
