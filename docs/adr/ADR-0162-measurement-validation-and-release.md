@@ -97,16 +97,18 @@ categories but no measurement row.
   M19 to M23; peak-memory recording; external parity runs (PyDynamic, R
   `lme4`, NIST Consensus Builder); slow-tier and integration-tier runs
   (wheel and sdist, Python 3.11 to 3.13, no-extras); README and release
-  metadata; the test of FX-05-GUM5-EX1.
+  metadata.
 
 ## Verification evidence
 
-Fixture coverage (`tests/test_measurement_fixture_coverage.py`): 127 of 128
-catalogue fixtures are named in a test file; the one without a test is
-FX-05-GUM5-EX1 (open item); no test mentions an ID outside the catalogue.
-The five trap fixtures pass the trap check. Setting `OPEN_ITEMS` to empty
-makes the coverage test fail with the message
-"fixture coverage 127/128; without a test: ['FX-05-GUM5-EX1']".
+Fixture coverage (`tests/test_measurement_fixture_coverage.py`): all 128
+catalogue fixtures are named in a test file; FX-05-GUM5-EX1, the last one
+without a test when the contract was first run (127 of 128), is covered by
+`tests/test_measurement_gum5_ex1.py`, which reproduces the stored values
+including the printed 0.0041 that needs correlated certificate values
+(0.003222 under independence). No test mentions an ID outside the
+catalogue, `OPEN_ITEMS` is empty, and the five trap fixtures pass the trap
+check.
 
 Benchmark, quick mode (`benchmarks/results/measurement-quick.json`, 17
 cases, 0 failed to run, 12.9 s on the run recorded) and full mode

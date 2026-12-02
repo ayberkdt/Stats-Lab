@@ -13,8 +13,9 @@ and checks, by text and by syntax tree, that
 * the tests of the five trap fixtures reference the trap itself.
 
 The module never imports the roadmap code or scipy. A fixture without a test
-is an open item of the progress ledger; the ones known today are listed in
-``OPEN_ITEMS`` and the check fails if any other fixture loses its test.
+is an open item of the progress ledger; known open items are listed in
+``OPEN_ITEMS`` (empty today) and the check fails if any other fixture loses
+its test.
 """
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ ID_PATTERN = re.compile(r"FX-[0-9]{2}-[A-Z0-9]+(?:-[A-Z0-9]+)*")
 #: Fixtures that have no repository test yet. Each is an open item of the
 #: progress ledger; removing an entry here is the evidence that a test now
 #: exists (the contract test reports an entry that has become covered).
-OPEN_ITEMS = frozenset({"FX-05-GUM5-EX1"})
+OPEN_ITEMS: frozenset[str] = frozenset()
 
 #: Trap fixtures of 17 "Fixture discipline": fixture ID, the trap, and the
 #: regular expressions that the source of its tests must all match.
