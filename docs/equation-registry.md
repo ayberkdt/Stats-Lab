@@ -31374,6 +31374,33 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `risk.value_of_information.optimal_sample_size`, `risk.value_of_information.SampleSizeSearch`, `risk.value_of_information.SampleSizeRow`.
 - Source: net value of [REF-ADES-LU-CLAXTON-2004].
 
+### EQ-MEAS-VOI-007 — Partial EVPI by polynomial regression
+
+`g_d(z) = E[NB_d | z] ~ Q_p Q_p^T y_d` for the orthonormalized basis `1, z, ..., z^p` of the standardized parameter; `EVPI_phi = (1/S) sum_s max_d g_d(z_s) - max_d (1/S) sum_s g_d(z_s)`; `PRESS_p = sum_d sum_i ((y_di - yhat_di) / (1 - h_ii))^2`; standard error by bootstrap of the sample pairs.
+
+- Domain: `S` joint draws of the parameter of interest and the net benefit of `D >= 2` decisions, `S >= p + 3`, positive spread of the parameter.
+- Meaning: the estimate is not negative because the basis contains the constant (Jensen), and a negative value would raise an error. The degree is the smallest within a relative tolerance of the smallest PRESS. With a conditional mean that is linear in the parameter and independent noise the estimate agrees with the normal closed form of EQ-MEAS-VOI-001 within its standard error; a cubic conditional mean needs degree 3. The bootstrap error holds the degree fixed, and the regression bias of a wrong degree is not part of it.
+- Code: `risk.value_of_information_ext.regression_partial_evpi`, `risk.value_of_information_ext.RegressionEvpi`.
+- Source: regression idea of [REF-STRONG-OAKLEY-BRENNAN-2014] (the paper was not read); the orthonormal polynomial fit, the leave-one-out shortcut and the bootstrap are derived here.
+
+### EQ-MEAS-VOI-008 — Nested Monte Carlo EVSI and its bias
+
+`E_i = (1/M) sum_j u(theta_ij)`, `theta_ij ~ N(m_i, s^2)`; naive `EVSI_up = mean max(E_i, 0) - max(mean E, 0)`; policy `EVSI_pol = mean 1[E_i > 0] E'_i - max(mean E, 0)` with `E'_i` an independent inner mean; for `u = theta - c`: `E[EVSI_up] = E max(N(mu, w^2), 0) - max(mu, 0)`, `E[EVSI_pol] = mu Phi(mu/w) + (tau^2/w) phi(mu/w) - max(mu, 0)`, `w^2 = tau^2 + s^2/M`, `mu = mu_0 - c`, `tau^2 = v_0^2 / (v_0 + r)`, `s^2 = v_0 r / (v_0 + r)`.
+
+- Domain: normal prior `N(mu_0, v_0)`, observation noise variance `r > 0`, exact conjugate posterior sampling, inner sample `M >= 1`, outer sample `N >= 1`.
+- Meaning: the maximum of a noisy inner mean is biased upward, with bias about `s^2 phi(mu/tau) / (2 tau M)`; deciding with one inner sample and valuing with an independent one is biased downward by the same order. The exact EVSI lies between them. At `M = 1` the naive expectation is the EVPI. For the fixture of EQ-MEAS-VOI-001 (`mu_0 = 0.3`, `v_0 = 1`, `r = 0.5`) the exact EVSI is 0.1974781 and the expectations at `M = 4` are 0.2160190 and 0.1798663.
+- Code: `risk.value_of_information_ext.nested_monte_carlo_evsi`, `risk.value_of_information_ext.nested_evsi_expectation`, `risk.value_of_information_ext.nested_evsi_bias_study`, `risk.value_of_information_ext.NestedEvsi`, `risk.value_of_information_ext.NestedEvsiExpectation`, `risk.value_of_information_ext.NestedEvsiBiasRow`.
+- Source: structure of the estimator in [REF-ADES-LU-CLAXTON-2004]; the bias of nested estimators is the subject of [REF-RAINFORTH-2018] (not read here); the closed forms follow from the joint normal law of the posterior mean and the inner mean and are derived here.
+
+### EQ-MEAS-VOI-009 — Accept, reject or retest at a cost
+
+`L_acc = k_a P(q nonconforming)`, `L_rej = k_r P(q conforming)`, `L_ret = c + E_{m'}[min(k_a p', k_r (1 - p'))]`; `q ~ N(m, s^2)`, retest variance `r`, `s'^2 = s^2 r / (s^2 + r)`, `m' ~ N(m, s^2 - s'^2)`, `p' = Phi((m' - T)/s')` (upper limit); the action is the argmin; perfect retest (`r = 0`): `L_ret = c`, retest region `T + s Phi^{-1}(c/k_a) < m < T - s Phi^{-1}(c/k_r)`; no retest: switch at `m = T + s Phi^{-1}(k_r / (k_a + k_r))`.
+
+- Domain: normal posterior of the measurand, one specification limit (`side` upper or lower), positive losses `k_a`, `k_r`, retest cost `c >= 0`, retest noise variance `r` in `[0, inf]`; zero posterior spread is deterministic and a value at the limit conforms.
+- Meaning: the retest information value is `min(L_acc, L_rej)` minus the terminal expected loss after the retest, between zero (`r = inf`) and `min(L_acc, L_rej)` (`r = 0`); the net value subtracts `c`. The regions of the posterior mean are found by a grid scan and Brent's method on the loss differences; a retest region exists only while its cost is below the value of the information. This is a decision aid under the stated losses and model, not a certification, and it is not to be applied when the calibration status is unknown or the model is invalid.
+- Code: `risk.value_of_information_ext.three_action_decision`, `risk.value_of_information_ext.three_action_regions`, `risk.value_of_information_ext.ThreeActionSpec`, `risk.value_of_information_ext.ThreeActionDecision`, `risk.value_of_information_ext.ThreeActionRegions`, `risk.value_of_information_ext.ActionRegion`.
+- Source: expected-loss decision of [REF-JCGM-106-2012] with the preposterior analysis of [REF-HOWARD-1966]; the retest expected loss and the closed-form perfect-retest regions are derived here.
+
 ### EQ-MEAS-HOLD-001 — Normalized error of a held-out reference level
 
 `e = (x_hat - x_ref) / sqrt(u^2(x_hat) + u^2(x_ref))`, accepted when `|e| <= limit`.
@@ -32267,6 +32294,33 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
 - Meaning: the continuous optimum is a lower bound for the integer design, which is found by exhaustive search over `m`; the same `m*` minimizes the variance at a fixed budget. With `sigma_b = 0` no finite optimum exists.
 - Code: `design.spending_cost.optimal_replicates`, `design.spending_cost.optimal_cost_allocation`, `design.spending_cost.cost_by_replicates`, `design.spending_cost.cost_precision_frontier`, `design.spending_cost.cluster_mean_variance`.
 - Source: derived here; the shared-bias floor is [EQ-MEAS-PLAN-002].
+
+### EQ-MEAS-PLAN-012 — Futility boundaries from a beta-spending function
+
+Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation at look `k` while `a_k sqrt(t_k) < B(t_k) < b_k sqrt(t_k)` (two sides: `a_k sqrt(t_k) < |B(t_k)| < b_k sqrt(t_k)`); `f_k(x) = int f_{k-1}(u) phi((x - u - theta Delta_k) / sqrt(Delta_k)) / sqrt(Delta_k) du` over the previous continuation region; `P_0(efficacy at k) = alpha(t_k) - alpha(t_{k-1})`; `P_theta(futility at k) = beta(t_k) - sum_{j<k} P_theta(futility at j)`; `a_K = b_K`; `power = sum_k P_theta(efficacy at k)`; `E[t] = sum_k t_k P(stop at k)`.
+
+- Domain: looks `0 < t_1 < ... < t_K <= 1`, cumulative spending functions `alpha(t)` with `alpha(t_K) = alpha` and `beta(t)` with `beta(t_K) = 1 - power`, `theta > 0` given or solved so that the power equals the target; `sides = 1` stops for efficacy at `Z >= b_k` and for futility at `Z <= a_k`, `sides = 2` at `|Z| >= b_k` and `|Z| <= a_k` (inner wedge).
+- Meaning: non-binding efficacy boundaries integrate the null density without futility stopping, so they equal the boundaries of EQ-MEAS-PLAN-008 for `sides = 2` and the type I error is `alpha` whether or not futility is obeyed; binding boundaries integrate the null density with futility stopping, so the type I error is `alpha` only if futility is obeyed (and larger, 0.0280 for the one-sided five-look example, if it is ignored). The drift needed for the same power exceeds the fixed-sample drift by an inflation factor; the expected information under both hypotheses is reported. The quadrature is the recursion of EQ-MEAS-PLAN-005 with a point mass at information zero and panels of 24 nodes each.
+- Code: `design.sequential_ext.futility_boundaries`, `design.sequential_ext.FutilityDesign`, `design.sequential_ext.group_sequential_operating_characteristics`, `design.sequential_ext.OperatingCharacteristics`.
+- Source: spending approach of [REF-LAN-DEMETS-1983] applied to the type II error; the recursion, the binding and non-binding null integrals and the drift solution are derived here and checked against EQ-MEAS-PLAN-008 and by simulation.
+
+### EQ-MEAS-PLAN-013 — Normal-mixture confidence sequence for a mean
+
+`r_n = (sigma / n) sqrt((n + m)(2 ln(1/alpha) + ln(1 + n/m)))`, interval `Xbar_n +- r_n`; the tuning `m = n_0 / x` with `ln(1 + x) - x = -2 ln(1/alpha)` minimizes `r_{n_0}`; miscoverage up to `N`: `P(|Z_k| >= c_k for some k <= N)` with `c_k = sqrt((k + m)(2 ln(1/alpha) + ln(1 + k/m)) / k)`.
+
+- Domain: independent observations with mean `mu` and known standard deviation `sigma` (normal, or sub-Gaussian with scale `sigma`), `alpha` in `(0, 1)`, mixing count `m > 0` declared before the data.
+- Meaning: mixing `exp(lambda S_n - lambda^2 n sigma^2 / 2)` over `lambda ~ N(0, 1 / (m sigma^2))` gives a nonnegative martingale starting at one; Ville's inequality bounds the probability that it ever reaches `1/alpha` by `alpha`, so the intervals cover `mu` at all sample sizes at once and may be read at any stopping time. The running intersection stays valid. The boundary on the `Z` scale does not depend on `sigma`, so the finite-horizon miscoverage is the crossing probability of EQ-MEAS-PLAN-005 at information fractions `k / N`; for `alpha = 0.05`, tuning at `N = 30` and horizon 30 it is 0.0122, against 0.280 for a fixed 1.96 reading at every look.
+- Code: `design.sequential_ext.normal_mixture_radius`, `design.sequential_ext.tune_prior_count`, `design.sequential_ext.normal_mixture_confidence_sequence`, `design.sequential_ext.ConfidenceSequence`, `design.sequential_ext.confidence_sequence_horizon_miscoverage`, `design.sequential_ext.simulate_confidence_sequence_coverage`, `design.sequential_ext.ConfidenceSequenceCoverage`.
+- Source: Gaussian mixture of the exponential supermartingale as used for time-uniform confidence sequences in [REF-HOWARD-ETAL-2021] (abstract only read); the closed form of the boundary, the tuning condition and the exact horizon miscoverage are derived here.
+
+### EQ-MEAS-PLAN-014 — Expected power and information under dropout
+
+`E[power] = sum_{r_1..r_k} prod_g Binomial(r_g; n, 1 - delta) power(r)` with `power(r) = 0` when the analysis is impossible; ANOVA: `lambda(r) = sum_g r_g (mu_g - mu_w)^2 / sigma^2`, `mu_w = sum r_g mu_g / sum r_g`, degrees of freedom `(k - 1, sum r_g - k)`; two-arm cluster design: noncentrality `effect / sqrt(V (1/a_1 + 1/a_2))`, `V = sigma_b^2 + sigma_w^2 / m`, degrees of freedom `a_1 + a_2 - 2`; expected information fraction `E[information] / planned information`, with information `lambda` (ANOVA) or `1 / (V (1/a_1 + 1/a_2))` (clusters).
+
+- Domain: dropout rate `delta` in `[0, 1)` per planned unit (observation in the ANOVA, cluster in the cluster design), independent of the outcome (missing completely at random), at most 250000 retention outcomes.
+- Meaning: the plug-in power at the expected retained count differs from the expected power because power is not linear in the retained count; the expected information is relative to the plan. At `delta = 0` the functions equal `anova_power` (EQ-MEAS-PLAN-001) and `cluster_treatment_power` (EQ-MEAS-PLAN-009). Informative dropout, and dropout of single replicates inside a cluster, are not modelled.
+- Code: `design.sequential_ext.anova_power_with_dropout`, `design.sequential_ext.cluster_power_with_dropout`, `design.sequential_ext.DropoutPower`.
+- Source: exact enumeration of the binomial retention outcomes with the noncentral F and t powers of EQ-MEAS-PLAN-001 and EQ-MEAS-PLAN-009; derived here and checked by simulating the dropout.
 
 ## Scientific interpretation and validation (ADR-0158)
 
