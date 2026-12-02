@@ -288,3 +288,79 @@ errors, coverage 0.953 and 0.960 over 150 seeds, held-out pulse 0.940.
 cancellation `J . a = 2.7e-11`, rotation convention 1.1e-16 rad, analytic
 steady-state covariance to rounding, NEES consistent for the fitted model and
 failing (410 against 2.78) for white noise only.
+
+## Amendment: standalone laboratory 4 and the study entry points
+
+Date: 2026-12-02.
+
+Decision 3. Laboratory 4 (structural vibration and model updating, part F of
+work package 16) is added as a standalone script,
+`examples/structural_modal_measurement_lab.py`, with five new equations
+[EQ-MEAS-LAB-106] to [EQ-MEAS-LAB-110]:
+
+- the accelerance as a modal sum and its value at resonance, which the lab
+  fits to the H1 estimate of two accelerometer channels [EQ-MEAS-LAB-106];
+- the random error of H1 given the realized force spectrum, used as the
+  weight of the fit [EQ-MEAS-LAB-107];
+- the first-order eigenvalue shift of a point mass and the stiffness bias of a
+  model that ignores the accelerometer mass [EQ-MEAS-LAB-108];
+- the scaling of the mass-normalized shapes by a force-gain error
+  [EQ-MEAS-LAB-109];
+- the mirror symmetry of a symmetric chain [EQ-MEAS-LAB-110].
+
+Library calls: `measurement.laboratories.TwoDofChain` (baseline of
+FX-16-LAB-BASELINES), `measurement.spectral.cross_spectrum` and
+`measurement.signal.welch_psd` (spectra, normalization of FX-10-PSD-WHITE),
+`measurement.msa.one_way_components` (variance components of the run effect),
+`optimization.least_squares` (modal fit) and `inverse.modal_updating`
+(`ModalStructure`, `ModalData`, `ModalUpdatingProblem`, `modal_laplace`,
+`simulate_modal_data`) for the updating. The lab reads five mountings of a
+two-mass chain, separates the within-record error from the mounting effect,
+updates two stiffness scalings from frequencies alone and from frequencies and
+shapes, checks the prediction of an added-mass condition that was not used,
+and shows two negative cases: a model without the accelerometer mass, and the
+mirror ambiguity of frequency-only data. One figure goes through
+`save_figure`; its title is computed from the results.
+
+The two entry points `MeasurementStudy` and `ExperimentalStudy` that
+decision 3 above left open are delivered by ADR-0174 as facades over
+`ExperimentCampaign`; the statement in decision 3 that they are "not separate
+classes" is superseded by that record, and the stages remain methods of the
+campaign.
+
+Consequences added. The laboratory is synthetic. The frequency response is the
+exact modal sum, so the fit has no model error by construction, and the
+excitation is periodic random with one period per segment (no leakage); the
+force record has no noise. The identified frequencies are treated as
+independent across modes (the library likelihood) although the run effect makes
+them mildly correlated, and the coverage study shows 0.88 and 0.97 against a
+nominal 0.95 (standard error 0.03), the lower value for the scaling whose
+shape information is profiled. The mass-normalized shapes use one scale per
+mode, so a force-gain error moves the scale and nothing else. Sensor and
+excitation selection compares two candidates by closed-form peaks and by the
+Laplace posterior for planning values of the errors; it does not search a
+design space. Damping, accelerometer dynamics, a third mode and model-error
+discrepancy terms are not modelled, and no claim is made about a real
+structure.
+
+Verification evidence added. `tests/test_structural_modal_measurement_lab.py`
+(27 tests): FX-16-LAB-BASELINES omega 0.6180339887 and 1.618033989 (closed
+form at relative 1e-12, stored values to half a unit), ratio 2.618033989,
+eigen-solver difference 1.4e-16, first-order u(omega) 0.002394 and 0.006267
+with the Monte Carlo at -1.1 and +0.9 standard errors; FX-10-PSD-WHITE
+density 0.0018 for 0.3 and 100 Hz, Parseval power to 1e-12, lab noise density
+0.01241 +/- 0.00007 against 0.01250; the accelerance at resonance of an
+isolated mode, its limit 1/m, the H1 variance by regression simulation, the
+mass-loading shift and its one-degree-of-freedom case; 15 modal fits with
+chi-square per degree of freedom 0.91 to 1.08; between-mounting standard
+deviation 0.0133 and 0.0358 Hz against within-record 0.0001 and 0.0004 Hz;
+shape norm 0.9740 and 0.9732 against 0.9733 expected from the force-gain
+error; stiffness 0.9307 +/- 0.0017 and 1.0731 +/- 0.0019 for truth 0.930 and
+1.070 (frequencies only: 0.9317 +/- 0.0028 and 1.0719 +/- 0.0033); the model
+without sensor mass at -21.9 and -20.7 standard errors, first-order bias
+-0.0372 and -0.0428 against observed -0.0358 and -0.0413; held-out
+frequencies at z of +0.1 and -0.2 with the sensor mass and +3.6 and +0.7
+without; the first-order prediction uncertainty against 3000 Laplace draws
+within four standard errors; mirror frequencies equal to 1e-12, weight 0.500
+from frequencies alone and a log-posterior gap of -74084 with shapes.
+`tests/test_workflow_studies.py` (17 tests): see ADR-0174.
