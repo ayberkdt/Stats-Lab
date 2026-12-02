@@ -142,6 +142,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "test_uq4_reliability.py",
         "estimate_directional_failure_probability",
     ),
+    "remote_sensing_measurement_lab": (
+        "test_remote_sensing_measurement_lab.py",
+        "interpolate_with_covariance",
+    ),
     "risk_analysis_lab": ("test_rare_event_methods.py", "moving_particles"),
     "rocket_propulsion_uq_lab": (
         "test_rocket_propulsion_uq_lab.py",
