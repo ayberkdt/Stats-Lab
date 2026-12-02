@@ -61,3 +61,72 @@ approximations are checked against exact power. It also asks that observed
 References: [REF-NIST-SEMATECH-SAMPLE-SIZE], [REF-SCHUIRMANN-1987],
 [REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979],
 [REF-OHAGAN-STEVENS-CAMPBELL-2005], [REF-HOENIG-HEISEY-2001].
+
+## Amendment: alpha spending, simulated power, cost curves and the planning report
+
+Date: 2026-12-02
+
+### Decision
+
+- `design.spending_cost.alpha_spending_boundaries` solves two-sided
+  boundaries so that every look spends its share of an alpha-spending
+  function (O'Brien-Fleming-type `2 - 2 Phi(z / sqrt(t))`, Pocock-type
+  `alpha ln(1 + (e - 1) t)`, or a user callable) for arbitrary information
+  fractions. Each boundary is the root of the first-crossing probability of
+  the recursion of EQ-MEAS-PLAN-005; the result carries the target and the
+  recomputed cumulative alpha at every look (EQ-MEAS-PLAN-008).
+- Power of a balanced two-arm cluster design (t test on cluster means) and of
+  the random-intercept F test is known exactly (EQ-MEAS-PLAN-009). The
+  simulations (`simulate_cluster_treatment_power`,
+  `simulate_variance_component_power`) generate unit-level data, analyse it,
+  and report the estimate with the binomial MCSE, a Wilson interval and fit
+  failures counted separately (unconditional and conditional rates,
+  EQ-MEAS-PLAN-010). Only balanced layouts are covered; unbalanced and
+  likelihood-based mixed-model fits are not.
+- Cost curves for a design with a cost per setup and a cost per run use the
+  closed-form `m*` and minimum cost, an exhaustive integer search, and a
+  frontier that marks targets at or below a shared-bias floor as infeasible
+  (EQ-MEAS-PLAN-011).
+- `design.planning_report` records assumptions (value, unit, rationale),
+  results with method, MCSE, replications and failures, derived warnings and
+  the stop reason, and renders deterministic JSON and Markdown. It states
+  that every quantity is prospective.
+
+### Consequences
+
+- Still open in work package 08: futility boundaries, confidence sequences
+  tied to stopping rules, dropout and missingness scenarios, simulation for
+  unbalanced or non-Gaussian mixed models, and the link to
+  `ExperimentProtocol`.
+- Boundaries cost about a second per design in pure Python (24 nodes per
+  panel, 12 panels per look); they are meant for planning.
+- The Lan-DeMets types are not the classical boundaries: for five equally
+  spaced looks they differ in the second decimal, and the classical
+  boundaries are recovered only by spending their own cumulative crossing
+  probabilities.
+
+### Verification evidence
+
+`tests/test_design_spending_and_cost.py`:
+
+- spent alpha equals the spending function at every look to 1e-9 for equal
+  and unequal spacing, the total equals 0.05 to 1e-9, the first boundary
+  equals `z_(1 - a(t_1)/2)`, doubling the quadrature panels changes the
+  boundaries by less than 1e-6, and a seeded simulation of the five-look
+  O'Brien-Fleming-type rule gives 0.05 within four MCSE;
+- spending the cumulative crossing probabilities of the classical Pocock and
+  O'Brien-Fleming boundaries (FX-08-GROUP-SEQ) returns those boundaries to
+  1e-6 at four panels per look;
+- cluster power equals the noncentral-t power at the cluster-mean effect size
+  and the F tail at the scaled critical value; seeded simulations agree
+  within four MCSE, the null rates are near 0.05, and degenerate scales are
+  counted as failures;
+- the cost optimum equals `sqrt(c_s sigma_w^2 / (c_r sigma_b^2))` and
+  `(sigma_b sqrt(c_s) + sigma_w sqrt(c_r))^2 / V`, the integer design equals
+  an exhaustive search over `a < 800`, `m < 80`, and targets at or below the
+  shared bias are infeasible;
+- the report round-trips through JSON, repeats exactly, and warns about fit
+  failures and an MCSE above its tolerance.
+
+References: [REF-LAN-DEMETS-1983], [REF-POCOCK-1977],
+[REF-OBRIEN-FLEMING-1979], [REF-HOENIG-HEISEY-2001].

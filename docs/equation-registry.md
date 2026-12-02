@@ -31857,6 +31857,42 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
 - Code: `design.planning.normal_assurance`.
 - Source: [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the closed form is derived here.
 
+### EQ-MEAS-PLAN-008 — Alpha-spending boundaries by recursive integration
+
+`a_OF(t) = 2 - 2 Phi(z_(1-alpha/2) / sqrt(t))`, `a_P(t) = alpha ln(1 + (e - 1) t)`; for looks `t_1 < ... < t_K`, `c_k` solves `P(|Z_j| < c_j, j < k, |Z_k| >= c_k) = a(t_k) - a(t_(k-1))` with the continuation densities `f_k` of [EQ-MEAS-PLAN-005].
+
+- Domain: increasing `0 < t_1 < ... < t_K <= 1`, a strictly increasing spending function with `a(0) = 0`; the total error is `a(t_K)`.
+- Meaning: each look spends its share of the error exactly, so the cumulative crossing probability of the first `k` boundaries equals `a(t_k)` at every look and look times need not be equally spaced. At look 1 the boundary is `z_(1 - a(t_1) / 2)`. The O'Brien-Fleming-type and Pocock-type functions resemble, but do not equal, the classical boundaries; spending the classical cumulative crossing probabilities reproduces the classical boundaries.
+- Code: `design.spending_cost.alpha_spending_boundaries`, `design.spending_cost.obrien_fleming_spending`, `design.spending_cost.pocock_spending`.
+- Source: [REF-LAN-DEMETS-1983]; the root-finding on the recursion of [EQ-MEAS-PLAN-005] is derived here.
+
+### EQ-MEAS-PLAN-009 — Analytic power of balanced cluster designs
+
+Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2a - 2, d sqrt(a / 2)) outside +-t_(1-alpha/2, 2a - 2))`. Random intercept: `MSB / MSE ~ (1 + m sigma_b^2 / sigma_w^2) F(g - 1, g (m - 1))`, power `= P(F(g - 1, g (m - 1)) > F_(1-alpha) / (1 + m sigma_b^2 / sigma_w^2))`.
+
+- Domain: two arms of `a >= 2` clusters, or `g >= 2` clusters, with `m` replicates (`m >= 2` for the F test), normal random intercepts and errors, equal cluster sizes.
+- Meaning: for a balanced layout the cluster-mean t test and the one-way F test are exact, so they are the benchmarks of the simulations; they do not hold for unequal clusters or other analyses.
+- Code: `design.spending_cost.cluster_treatment_power`, `design.spending_cost.variance_component_power`.
+- Source: derived here from `Var(cluster mean) = sigma_b^2 + sigma_w^2 / m` and the expected mean squares of the one-way random-effects model.
+
+### EQ-MEAS-PLAN-010 — Simulated power with binomial Monte Carlo error
+
+`p_hat = R_rej / R`, `MCSE = sqrt(p_hat (1 - p_hat) / R)`, Wilson interval `(p_hat + z^2 / (2R) +- z sqrt(p_hat (1 - p_hat) / R + z^2 / (4 R^2))) / (1 + z^2 / R)`, conditional rate `R_rej / (R - R_fail)`.
+
+- Domain: `R` independent replications from a fixed seed; a replication whose analysis cannot be computed is a failure, counted as a non-rejection in `p_hat` and excluded from the conditional rate.
+- Meaning: the planning report states the estimate, `R`, the MCSE and the failures together; estimated power is not assumed monotone in the design size.
+- Code: `design.spending_cost.simulate_cluster_treatment_power`, `design.spending_cost.simulate_variance_component_power`, `design.spending_cost.SimulatedPower`, `design.planning_report.build_planning_report`.
+- Source: binomial sampling of a rejection count; Wilson's interval is the standard score interval, derived here from the same normal approximation.
+
+### EQ-MEAS-PLAN-011 — Cost-optimal allocation of runs and setups
+
+`Var(mean) = (sigma_b^2 + sigma_w^2 / m) / a + u_b^2`, cost `C = a (c_s + c_r m)`; at the target `V = u_target^2 - u_b^2 > 0` the smallest `a = ceil((sigma_b^2 + sigma_w^2 / m) / V)`, `m* = sqrt(c_s sigma_w^2 / (c_r sigma_b^2))`, `C_min = (sigma_b sqrt(c_s) + sigma_w sqrt(c_r))^2 / V`.
+
+- Domain: `sigma_b > 0`, `c_r > 0`, `c_s >= 0`; no target at or below the shared-bias standard deviation `u_b` is reachable by any `a` or `m`.
+- Meaning: the continuous optimum is a lower bound for the integer design, which is found by exhaustive search over `m`; the same `m*` minimizes the variance at a fixed budget. With `sigma_b = 0` no finite optimum exists.
+- Code: `design.spending_cost.optimal_replicates`, `design.spending_cost.optimal_cost_allocation`, `design.spending_cost.cost_by_replicates`, `design.spending_cost.cost_precision_frontier`, `design.spending_cost.cluster_mean_variance`.
+- Source: derived here; the shared-bias floor is [EQ-MEAS-PLAN-002].
+
 ## Scientific interpretation and validation (ADR-0158)
 
 ### EQ-MEAS-INT-001 — Regression dilution and SIMEX extrapolation
