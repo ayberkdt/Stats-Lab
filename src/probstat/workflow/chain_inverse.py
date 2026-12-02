@@ -129,6 +129,7 @@ class ChainForwardModel:
         dt: float = 1.0,
         *,
         step: float = 1e-6,
+        check_at: Sequence[float] | None = None,
     ) -> None:
         """Store the builder and check the chain it builds.
 
@@ -138,10 +139,14 @@ class ChainForwardModel:
             q: Quantity values (the controlled inputs) of the record.
             dt: Sampling interval.
             step: Relative finite-difference step, positive.
+            check_at: Parameters at which the chain is built to check that it
+                is smooth; zeros when omitted. Give a point inside the
+                builder's domain when ``theta = 0`` is not valid (a noise
+                standard deviation among the parameters).
 
         Raises:
             ValueError: If a dimension or the step is invalid, or the chain
-                built at ``theta = 0`` is not smooth.
+                built at the check point is not smooth.
 
         References:
             [EQ-WF-CHAININV-001]. No mathematical equation is evaluated.
@@ -158,7 +163,10 @@ class ChainForwardModel:
             raise ValueError("q must not be empty")
         self._dt = dt
         self._step = step
-        _check_smooth(build((0.0,) * self._n))
+        point = (0.0,) * self._n if check_at is None else tuple(check_at)
+        if len(point) != self._n:
+            raise ValueError("check_at must have the length n_parameters")
+        _check_smooth(build(point))
 
     @property
     def input_dimension(self) -> int:
@@ -228,6 +236,22 @@ class ChainForwardModel:
                 tuple((a - b) / (2.0 * h) for a, b in zip(gu, gd, strict=True))
             )
         return tuple(zip(*columns, strict=True))
+
+    def jacobian(self, x: Sequence[float]) -> tuple[Vector, ...]:
+        """Return the central-difference Jacobian ``J(x)`` as rows.
+
+        Args:
+            x: Parameters.
+
+        Returns:
+            ``m`` rows of length ``n``; the same matrix that :meth:`jvp` and
+            :meth:`vjp` apply, so a design problem can use it unchanged.
+
+        References:
+            [EQ-WF-CHAININV-001].
+
+        """
+        return self._jacobian(x)
 
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v``.

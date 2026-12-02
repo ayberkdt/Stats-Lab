@@ -100,6 +100,13 @@ from .inverse_study import (
     SpectrumResult,
     StudyComparison,
 )
+from .likelihood_adapter import (
+    CoverageStudy,
+    LikelihoodAdapter,
+    NoiseInferenceProblem,
+    NoiseMapEstimate,
+    coverage_study,
+)
 from .measurement_report import (
     CalibrationReport,
     calibration_report,
@@ -181,4 +188,9 @@ __all__ = [
     "ChainInverseProblem",
     "chain_inverse_problem",
     "chain_noise_covariance",
+    "CoverageStudy",
+    "LikelihoodAdapter",
+    "NoiseInferenceProblem",
+    "NoiseMapEstimate",
+    "coverage_study",
 ]
