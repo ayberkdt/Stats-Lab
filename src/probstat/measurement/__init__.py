@@ -421,6 +421,13 @@ from .fusion_ext import (
     first_order_discretization,
     rts_smoother,
 )
+from .fusion_student_t import (
+    StudentTFusion,
+    independent_blocks,
+    solve_dof_equation,
+    student_t_fusion,
+    student_t_log_likelihood,
+)
 from .greenhall_edf import (
     GREENHALL_ALPHAS,
     GREENHALL_KINDS,
@@ -430,13 +437,6 @@ from .greenhall_edf import (
     greenhall_sx,
     greenhall_sz,
     stability_variance_edf,
-)
-from .fusion_student_t import (
-    StudentTFusion,
-    independent_blocks,
-    solve_dof_equation,
-    student_t_fusion,
-    student_t_log_likelihood,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
