@@ -5278,6 +5278,26 @@ predictable bets as test martingales for a bounded mean, the hedged capital
 process, confidence sequences and intervals obtained by inverting them, and
 predictable plug-in and approximate growth-rate-optimal bets.
 DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009).
+[arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from
+the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2
+and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several
+formulas are garbled in the extraction (square roots and fractions); the
+bets were read through equations (15), (16), (26) and (27) together and the
+proofs of Theorems 2 and 3. The journal pagination was not seen.
+
+## REF-WANG-RAMDAS-2024-TTEST
+
+Hongjian Wang and Aaditya Ramdas. "Anytime-valid t-tests and confidence
+sequences for Gaussian means with unknown variance." *Sequential Analysis*
+(to appear), 2024. [arXiv:2310.03722](https://arxiv.org/abs/2310.03722),
+version 5. Read from the text extraction of the PDF: Section 4.4,
+Theorem 4.9 (the scale-invariant t-test martingale, equations (35) to (37))
+and the discussion of its tuning scale; Theorems 3.2 and 3.4 (universal
+inference) were read but are not implemented. The extraction garbles the
+square root in (35), the fractions in (36) and equations (38) and (39); (35)
+was checked by `G_1 = 1` and by simulation, (36) was re-derived from (35),
+and (38) and (39) are not used. The journal pagination and a DOI were not
+seen.
 
 ## REF-HOWARD-ETAL-2021
 
