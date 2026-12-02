@@ -33994,3 +33994,21 @@ State `s = (z, z')`, `A = [[0, 1], [-wn^2, -2 zeta wn]]`, `B = [0, K wn^2]`; `ex
 - Meaning: with `tau = 0.5` and `dt = 0.1` (FX-10-ZOH-FIRST-ORDER: `a = 0.8187307531`) the unregularized Tikhonov estimate (`lambda = 0`) equals the difference equation to 1e-9, its covariance diagonal and first off-diagonal equal the formulas to 1e-8, and `first_order_exact_inverse` agrees to 1e-13; noise-free data give the input to 1e-9.
 - Code: `measurement.dynamic_calibration.first_order_exact_inverse`, `measurement.dynamic_calibration.tikhonov_deconvolution`.
 - Source: derived here from [EQ-MEAS-SIG-004] (the exact discretization); the covariance is the law of propagation of [REF-JCGM-100-2008].
+
+### EQ-MEAS-SIG-026 — SP 1065 degrees of freedom of the total variance
+
+`edf = b (T / tau) - c` with `(b, c) = (1.50, 0)` for white FM, `(1.17, 0.22)` for flicker FM and `(0.93, 0.36)` for random-walk FM (Table 7; Section 5.2.11 prints `b = 1.500, 1.168, 0.927` and `c = 0, 0.222, 0.358`); for white and flicker PM `edf = edf_AVAR(N, m, alpha) + 2` with the Table 5 value of [EQ-MEAS-SIG-013]; the interval limits are those of [EQ-MEAS-SIG-013].
+
+- Domain: the dominant power-law noise type is known and passed by the caller; `T / tau` is the ratio of record length to averaging time in the caller's convention (the handbook says only "the length of the data record"); a non-positive `b (T / tau) - c` is refused. Greenhall's algorithm, the modified-Allan and time-variance rule that reuses it, and the Hadamard limiting form (its `p` is not defined in the text) are not implemented.
+- Meaning: for white FM and `T / tau = 100` the degrees of freedom are 150, and at `T / tau = 100` flicker FM gives 116.78 from Table 7 and 116.578 from the three-decimal coefficients; for the 1000-point set of FX-10-SP1065-SUITES (white FM, `m = 10`) the total deviation 0.091347433 has the 95 % interval [0.0820765, 0.102998] on 150 degrees of freedom, which contains the known deviation `sqrt(1/120) = 0.0912871`; the moment-matched value of [EQ-MEAS-SIG-020] remains a separate, caller-chosen option.
+- Code: `measurement.allan_edf.total_variance_edf`, `measurement.allan_edf.sp1065_edf`, `measurement.allan_edf.Sp1065Edf`.
+- Source: [REF-RILEY-2008], Table 7 (p. 41), Section 5.2.11 (p. 24) and Table 5 (p. 40); coefficients read from the printed pages.
+
+### EQ-MEAS-SIG-027 — SP 1065 degrees of freedom of the modified total variance
+
+`edf = b (T / tau) - c` with `(b, c) = (1.90, 2.10)` for white PM, `(1.20, 1.40)` flicker PM, `(1.10, 1.20)` white FM, `(0.85, 0.50)` flicker FM, `(0.75, 0.31)` random-walk FM (Table 8).
+
+- Domain: as [EQ-MEAS-SIG-026]; white PM needs `T / tau > 2.10 / 1.90`, flicker PM `T / tau > 1.40 / 1.20`.
+- Meaning: at `T / tau = 50` the five degrees of freedom are 92.9, 58.6, 53.8, 42.0 and 37.19; a record shorter than the offset allows is refused instead of returning a non-positive value.
+- Code: `measurement.allan_edf.modified_total_variance_edf`, `measurement.allan_edf.sp1065_edf`.
+- Source: [REF-RILEY-2008], Table 8 (p. 41).

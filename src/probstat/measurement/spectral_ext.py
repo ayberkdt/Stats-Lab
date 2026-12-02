@@ -12,12 +12,12 @@ Two extensions of :mod:`probstat.measurement.spectral` for work package 10:
   moments of the variance estimate, which is an exact quadratic form of the
   data [EQ-MEAS-SIG-020].
 
-Not provided: the equivalent-degrees-of-freedom formulae that NIST SP 1065
-gives for these three estimators, and Greenhall's algorithm. Neither is
-contained in the repository, the handbook was not read for this module, and
-the formulae were not transcribed from memory. The moment-matched degrees of
-freedom here are derived from the estimator itself for a stated noise
-covariance (white frequency noise by default) and are not SP 1065 values.
+The moment-matched degrees of freedom here are derived from the estimator
+itself for a stated noise covariance (white frequency noise by default) and
+are not SP 1065 values. The SP 1065 formulae that can be implemented exactly
+(total and modified total variance, overlapping Allan) are in
+:mod:`probstat.measurement.allan_edf` as a separate option; Greenhall's
+algorithm is not implemented.
 Thomson's adaptive weighting of the tapers is not implemented either.
 
 Conventions. ``NW`` is the time-half-bandwidth product, ``W = NW / N``
