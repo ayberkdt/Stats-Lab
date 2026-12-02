@@ -539,6 +539,23 @@ from .laboratories import (
     tilt_uncertainty,
     weibull_strength_summary,
 )
+from .leap_seconds import (
+    IANA_LEAP_SECOND_ROWS,
+    IANA_LEAP_SECOND_TABLE,
+    LEAP_LIST_EXPIRES_NTP,
+    LEAP_LIST_LAST_UPDATE_NTP,
+    LEAP_LIST_PRINTED_HASH,
+    NTP_EPOCH,
+    UtcCalendar,
+    date_to_ntp,
+    leap_list_hash,
+    ntp_to_date,
+    parse_iso8601_utc,
+    tai_minus_utc,
+    tai_to_utc_calendar,
+    utc_calendar_to_tai,
+    utc_text_to_tai,
+)
 from .limits import (
     ResourceLimitError,
     ResourceLimits,
@@ -746,6 +763,13 @@ from .reliability import (
     krippendorff_alpha,
     spearman_brown,
     standard_error_of_measurement,
+)
+from .rotations import (
+    FrameGraph,
+    Quaternion,
+    rotate_with_attitude_uncertainty,
+    rotation_to_quaternion,
+    skew,
 )
 from .run_leakage import RunLeakageReport, check_run_leakage
 from .signal import (
@@ -1434,4 +1458,24 @@ __all__ = [
     "exact_likelihood_score_test",
     "restricted_proportions",
     "score_difference_test",
+    "FrameGraph",
+    "IANA_LEAP_SECOND_ROWS",
+    "IANA_LEAP_SECOND_TABLE",
+    "LEAP_LIST_EXPIRES_NTP",
+    "LEAP_LIST_LAST_UPDATE_NTP",
+    "LEAP_LIST_PRINTED_HASH",
+    "NTP_EPOCH",
+    "Quaternion",
+    "UtcCalendar",
+    "date_to_ntp",
+    "leap_list_hash",
+    "ntp_to_date",
+    "parse_iso8601_utc",
+    "rotate_with_attitude_uncertainty",
+    "rotation_to_quaternion",
+    "skew",
+    "tai_minus_utc",
+    "tai_to_utc_calendar",
+    "utc_calendar_to_tai",
+    "utc_text_to_tai",
 ]

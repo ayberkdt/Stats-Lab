@@ -132,19 +132,25 @@ class LeapSecondTable:
 
     Entry ``k`` is ``(t_k, d_k)``: from the UTC reading ``t_k`` (seconds
     since ``epoch``, with an inserted second not counted) the difference
-    ``TAI - UTC`` is ``d_k``. Thresholds strictly increase and the offsets do
-    not decrease; negative leap seconds are not supported. ``valid_until`` is
-    the last UTC reading for which the caller asserts the table complete.
+    ``TAI - UTC`` is ``d_k``. Thresholds strictly increase. The offsets do
+    not decrease unless ``allow_negative`` is true; a decrease is a negative
+    leap second, which removes the UTC readings ``[t_k - s, t_k)`` (``s`` the
+    size of the step) so that no TAI reading maps to them and a UTC reading in
+    them is refused. No negative leap second has occurred; the option exists
+    for synthetic tables. ``valid_until`` is the last UTC reading for which
+    the caller asserts the table complete.
 
     Attributes:
         epoch: Epoch label the thresholds are measured from; a stamp is
             converted only when its epoch equals this label.
         entries: ``(t_k, d_k)`` pairs.
         valid_until: Last UTC reading covered by the table.
+        allow_negative: Accept decreasing offsets (negative leap seconds).
 
     Raises:
         ValueError: If the table is empty, not ordered, has a decreasing
-            offset, or ends before its last threshold.
+            offset without ``allow_negative``, has a decrease larger than the
+            gap to the previous threshold, or ends before its last threshold.
 
     References:
         [EQ-MEAS-TIME-003], [REF-BIPM-TIME-METROLOGY]. No mathematical
@@ -155,6 +161,7 @@ class LeapSecondTable:
     epoch: str
     entries: tuple[tuple[float, float], ...]
     valid_until: float
+    allow_negative: bool = False
 
     def __post_init__(self) -> None:
         """Validate and normalise the table.
@@ -181,7 +188,12 @@ class LeapSecondTable:
             if t1 <= t0:
                 raise ValueError("thresholds must strictly increase")
             if d1 < d0:
-                raise ValueError("negative leap seconds are not supported")
+                if not self.allow_negative:
+                    raise ValueError(
+                        "negative leap seconds are refused unless allow_negative is set"
+                    )
+                if t1 - t0 < d0 - d1:
+                    raise ValueError("a negative step is longer than its interval")
         valid = require_finite_real(self.valid_until, name="valid_until")
         if valid < rows[-1][0]:
             raise ValueError("valid_until precedes the last threshold")
@@ -198,11 +210,12 @@ class LeapSecondTable:
             The offset ``d_k`` with the largest ``t_k <= utc_seconds``.
 
         Raises:
-            ValueError: If the reading precedes the first entry or follows
-                ``valid_until``.
+            ValueError: If the reading precedes the first entry, follows
+                ``valid_until`` or falls inside a second removed by a
+                negative leap second.
 
         References:
-            [EQ-MEAS-TIME-003]. No mathematical equation is evaluated.
+            [EQ-MEAS-TIME-003], [EQ-MEAS-TIME-011].
 
         """
         if utc_seconds < self.entries[0][0]:
@@ -210,9 +223,16 @@ class LeapSecondTable:
         if utc_seconds > self.valid_until:
             raise ValueError("UTC reading is beyond the validity of the table")
         offset = self.entries[0][1]
-        for threshold, delta in self.entries:
+        for index, (threshold, delta) in enumerate(self.entries):
             if threshold <= utc_seconds:
                 offset = delta
+            elif index > 0:
+                removed = self.entries[index - 1][1] - delta
+                if removed > 0.0 and threshold - removed <= utc_seconds:
+                    raise ValueError(
+                        "UTC reading falls inside a second removed by a negative "
+                        "leap second"
+                    )
         return offset
 
     def tai_to_utc_offset(self, tai_seconds: float) -> float:
