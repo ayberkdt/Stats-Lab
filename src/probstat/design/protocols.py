@@ -931,6 +931,10 @@ def reproduce_randomization(record: RandomizationRecord) -> RandomizationRecord:
             return randomized_latin_square(p["symbols"], record.seed).record
     except KeyError as exc:
         raise ValueError(f"missing parameter {exc}") from exc
+    from probstat.design import blocks_ext  # deferred: blocks_ext imports this module
+
+    if record.method in (blocks_ext.METHOD_BIBD, blocks_ext.METHOD_GRAECO_LATIN):
+        return blocks_ext.reproduce_blocks_ext_randomization(record)
     raise ValueError(f"unknown randomization method {record.method!r}")
 
 

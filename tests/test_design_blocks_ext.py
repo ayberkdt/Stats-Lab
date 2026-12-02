@@ -296,6 +296,19 @@ class BibdRandomizationTests(unittest.TestCase):
         self.assertTrue(rehashed.verify())
         self.assertFalse(audit_blocks_ext_randomization(rehashed))
 
+    def test_protocol_audit_accepts_bibd_and_graeco_latin_records(self) -> None:
+        """protocols.audit_randomization reproduces both new methods."""
+        from probstat.design.protocols import audit_randomization
+
+        self.assertTrue(audit_randomization(self.plan.record))
+        square = randomized_graeco_latin(5, 7).record
+        self.assertTrue(audit_randomization(square))
+        swapped = (square.order[1], square.order[0], *square.order[2:])
+        rehashed = RandomizationRecord.create(
+            square.method, square.seed, square.parameters, swapped
+        )
+        self.assertFalse(audit_randomization(rehashed))
+
     def test_audit_delegates_to_protocol_methods_and_refuses_unknown(self) -> None:
         """A block-plan record is audited by the protocol module; unknown raises."""
         plan = randomized_complete_block(["A", "B"], ["d1", "d2"], 5)
