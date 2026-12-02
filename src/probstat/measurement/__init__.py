@@ -313,6 +313,18 @@ from .instrument_chain import (
     QuantizeStage,
     ResponseStage,
 )
+from .instrument_chain_ext import (
+    CrossChannelNoiseStage,
+    ExtendedMeasurementChain,
+    HeteroscedasticNoiseStage,
+    HysteresisStage,
+    LikelihoodStatus,
+    OutlierMixtureNoiseStage,
+    TemperatureLinearization,
+    TemperatureResponseStage,
+    as_extended,
+    exact_log_likelihood,
+)
 from .instruments import (
     AffineResponse,
     Backlash,
@@ -1043,4 +1055,14 @@ __all__ = [
     "ParentLink",
     "TraceabilityDag",
     "fit_linear_drift",
+    "CrossChannelNoiseStage",
+    "ExtendedMeasurementChain",
+    "HeteroscedasticNoiseStage",
+    "HysteresisStage",
+    "LikelihoodStatus",
+    "OutlierMixtureNoiseStage",
+    "TemperatureLinearization",
+    "TemperatureResponseStage",
+    "as_extended",
+    "exact_log_likelihood",
 ]

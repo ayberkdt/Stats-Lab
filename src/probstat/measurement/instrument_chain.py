@@ -22,8 +22,9 @@ mean, one white Gaussian noise stage and a quantizer directly after it
 (the case of :class:`probstat.measurement.instruments.GaussianQuantizedChain`).
 For any other chain it is refused instead of being approximated silently.
 
-The adapter to ``workflow.InverseStudy`` is not provided: ``workflow`` is
-layer 7 and ``measurement`` is layer 5.
+The adapter to ``workflow.InverseStudy`` is in ``workflow.chain_inverse``:
+``workflow`` is layer 7 and ``measurement`` is layer 5. Further stages are in
+:mod:`probstat.measurement.instrument_chain_ext`.
 
 These are analytical instrument surrogates, not instrument drivers.
 
