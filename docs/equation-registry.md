@@ -34436,3 +34436,47 @@ With `r = 0.75 m` and `N` phase points, Table 3 (p. 31) prints: RW FM `((4.4N - 
 - Meaning: `N = 100`, `m = 20` (`r = 15`) white FM gives 22.2317, `N = 500`, `m = 40` RW FM gives 22.3945; at `N = 1000`, `m = 40` the five noise types give 47.657 (RW FM), 65.358 (F FM), 129.489 (W FM), 576.239 (F PM) and 820.795 (W PM). These are empirical approximations of the handbook; the interval limits of [EQ-MEAS-SIG-013] apply to them only if the caller chooses to pass them as `edf`.
 - Code: `measurement.theo1.theo1_edf`.
 - Source: [REF-RILEY-2008], Table 3 (p. 31), read from the page image; the Table 9 (p. 42) restatement was not read from an image.
+### EQ-MEAS-SIG-040 — Autocovariance of the d-th difference of a power-law phase process
+
+`s_w(t, alpha) = -|t|, t^2 ln|t|, |t|^3, -t^4 ln|t|, -|t|^5, t^6 ln|t|, |t|^7` for `alpha = 2, 1, 0, -1, -2, -3, -4` (the log entries are 0 at `t = 0`); `s_x(t, F, alpha) = F^2 [2 s_w(t) - s_w(t - 1/F) - s_w(t + 1/F)]`, `s_x(t, inf, alpha) = s_w(t, alpha + 2)` for `-4 <= alpha <= 0`; `s_z(t, F, alpha, d) = (Delta_1 Delta_-1)^d s_x(t, F, alpha)`, that is the weights `(-1)^k C(2d, d + k)` on `s_x(t + k)`, `k = -d..d`.
+
+- Domain: `alpha` an integer from -4 to 2, `d` = 1 (first difference), 2 (Allan) or 3 (Hadamard) with `alpha + 2 d > 1`; `F = 1` for a modified variance and `F = m` for an unmodified one; `t` in units of `tau`; `s_z` is the autocovariance of the stationary Gaussian difference process `z` up to a constant factor that cancels in `s_z(t) / s_z(0)`.
+- Meaning: `s_z(1) / s_z(0) = -1/2` and `s_z(2) = 0` for `alpha = 0`, `d = 2`, `F = inf` (white FM, adjacent averages); the printed explicit expansions for `d = 1, 2, 3` equal the binomial weights to 1e-12; `s_z(0, m, 1, d)` equals `b0 + b1 ln m` of Table 3 to 0.02 % at `m = 1000`.
+- Code: `measurement.greenhall_edf.greenhall_sw`, `measurement.greenhall_edf.greenhall_sx`, `measurement.greenhall_edf.greenhall_sz`.
+- Source: [REF-GREENHALL-RILEY-2004], Eq. (7) (p. 270), Eq. (8) (p. 270) and Eq. (9) (pp. 270 to 271); read from the text extraction of the PDF, equations confirmed on the page images.
+
+### EQ-MEAS-SIG-041 — Degrees of freedom from the finite sum and the simplified algorithm
+
+`1 / edf = (1 / M) [1 + 2 sum_{j=1}^{M-1} (1 - j/M) s_z^2(j/S) / s_z^2(0)]` (Eq. (6)); `BasicSum(J, M, S, F, alpha, d) = s_z^2(0) + (1 - J/M) s_z^2(J/S) + 2 sum_{j=1}^{J-1} (1 - j/M) s_z^2(j/S)` (Eq. (10)); `L = m/F + m d`, `M = 1 + floor(S (N - L) / m)`, `J = min(M, (d + 1) S)` (Eqs. (11), (12)); simplified `1 / edf = BasicSum(J, M, S, F, alpha, d) / (s_z^2(0) M)` (Eq. (13)).
+
+- Domain: `m` a positive integer, `F = 1` (modified) or `m`, `S = m` (overlapped) or 1 (nonoverlapped), `N >= L` phase data; the noise type is chosen by the caller.
+- Meaning: overlapped Allan variance, white FM, `N = 1025`: `m = 1, 2, 8, 16, 32` give 800.813, 553.685, 170.016, 88.492, 44.442, which are the printed 801, 554, 170.0, 88.5, 44.4; for `m = 4` the algorithm gives 313.4749 and the paper prints 314 (0.525 above, not within half a unit); the nonoverlapped white-FM Allan variance with `F = inf` equals `2 M^2 / (3 M - 1)` to 1e-12 (lag-1 correlation -1/2); white PM equals the covariance-matrix value of the filtered phase samples to 1e-9 for `d` = 1, 2, 3, overlapped and not, modified and not (144 cases).
+- Code: `measurement.greenhall_edf.greenhall_riley_edf` (`version="simplified"`), `measurement.greenhall_edf.GreenhallEdf`.
+- Source: [REF-GREENHALL-RILEY-2004], Eqs. (1), (6) (pp. 268 to 269), Eqs. (10) to (13) (p. 271); Section 4 (p. 274) for the printed values.
+
+### EQ-MEAS-SIG-042 — Full algorithm with the table-limited sums (Cases 1 to 3)
+
+With `r = M / S` and `J_max = 100`: Case 1 (`F = 1`, all `alpha`): `J <= J_max` the sum of [EQ-MEAS-SIG-041]; `J > J_max`, `r >= d + 1`: `1 / edf = (a0 - a1 / r) / r` with Table 1; otherwise `m' = J_max / r` and `edf` from `BasicSum(J_max, J_max, m', 1, alpha, d)` with `M = J_max`. Case 2 (`F = m`, `alpha <= 0`): the same with `F = m` if `m (d + 1) <= J_max` else `F = inf` in the sum, and Table 2. Case 3 (`F = m`, `alpha = 1`): the sum with `F = m`, or `1 / edf = (a0 - a1 / r) / ((b0 + b1 ln m)^2 r)` with Table 2 (`alpha = 1`) and Table 3, or the reduced sum with `F = m'` and denominator `(b0 + b1 ln m)^2 J_max`.
+
+- Domain: as [EQ-MEAS-SIG-041]; Table 1 and Table 2 print no entry for `alpha + 2 d <= 1`, which is refused; Table 3 is applied to `alpha = 1` (the caption reads "FLFM", the case text and exponent say flicker PM). The paper states an accuracy of a few percent for these truncations.
+- Meaning: the 15 pairs of Table 1 and the 9 pairs of Table 2 with `alpha <= 0` equal `2 int_0^(d+1) s_z^2 dt / s_z^2(0)` and `2 int_0^(d+1) t s_z^2 dt / s_z^2(0)` to 5e-4 (`F = 1` and `F = inf`); modified Allan variance, white PM, all 45 rows of NIST 1436 Table 4 (`N` = 5 to 1025) agree to half a unit with `J_max = 1000` (to 5e-4 relative with the default 100: 7.4164 against 7.414 at `N = 513`, `m = 64`); full and truncated sums differ by at most 2 % over `alpha`, `d`, modified or not at `m` = 64 and 200; NIST 1436 Tables 5 to 8 (flicker PM, white, flicker and random-walk FM, `N = 1025`) agree to 1 % for `m >= 16` and differ at small `m` (for example 800.81 against 682.2 at `m = 1`, white FM), which the paper (p. 274) attributes to a different phase-noise model.
+- Code: `measurement.greenhall_edf.greenhall_riley_edf`, `measurement.greenhall_edf.stability_variance_edf`.
+- Source: [REF-GREENHALL-RILEY-2004], Section 3.6 (pp. 271 to 273), Tables 1 to 3 (pp. 273 to 274) and Appendix (p. 275); [REF-WEISS-NIST1436], Tables 1 and 4 to 8 for the comparison.
+
+### EQ-MEAS-SIG-043 — Closed form for the unmodified variances under white PM (Case 4)
+
+`K = ceil(r)`; for `K <= d`: `1 / edf = (1 / M) [1 + 2 / C(2d, d)^2 sum_{k=1}^{K-1} (1 - k / r) C(2d, d - k)^2]`; otherwise `1 / edf = (1 / M) (a0 - a1 / r)` with `a0 = C(4d, 2d) / C(2d, d)^2`, `a1 = d / 2`.
+
+- Domain: `F = m`, `alpha = 2`; the phase samples are uncorrelated, so the calculation is exact.
+- Meaning: the two branches agree for `r > d` (the sum to `k = d` equals `a0 - a1 / r` to 1e-12), the coefficients are 3/2, 1/2 (`d` = 1), 35/18, 1 (`d` = 2) and 2.31, 3/2 (`d` = 3), and the value equals the covariance-matrix route for 144 combinations to 1e-9.
+- Code: `measurement.greenhall_edf.greenhall_riley_edf`.
+- Source: [REF-GREENHALL-RILEY-2004], Section 3.6.4 (p. 273) and Table 2 (`alpha = 2`, p. 274).
+
+### EQ-MEAS-SIG-044 — Named stability variances and the time variance
+
+`avar`: `d = 2`, `F = m`; `hvar`: `d = 3`, `F = m`; `mvar` and `tvar`: `d = 2`, `F = 1`; `mhvar`: `d = 3`, `F = 1`; `d1var`: `d = 1`, `F = m`. `TVAR = tau^2 MVAR / 3` has the edf of `MVAR`, because `2 (E V)^2 / var V` is unchanged by a constant factor.
+
+- Domain: as [EQ-MEAS-SIG-041]; overlapped by default.
+- Meaning: TVAR and MVAR give identical values for every noise type; the factors of NIST 1436 for MDEV and TDEV come from one table. The overlapped Allan edf of the algorithm differs from the SP 1065 Table 5 value of [EQ-MEAS-SIG-013] (for example white FM, `N = 1025`, `m = 8`: 170.02 against 186.36; white PM, `m = 1`: 526.38 against 512.5), and the paper says the older formulae agree with the new algorithm only at larger `m`.
+- Code: `measurement.greenhall_edf.stability_variance_edf`.
+- Source: [REF-GREENHALL-RILEY-2004], Section 3.1 (p. 270); [REF-WEISS-NIST1436], p. 5 (TVAR = tau^2 MVAR / 3) and Tables 4 to 8 (common table for MDEV and TDEV).
