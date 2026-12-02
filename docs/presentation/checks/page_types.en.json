@@ -235,15 +235,15 @@
     "adimlar": [
      {
       "ad": "Cite",
-      "cumle": "1,100+ sources; every function's docstring names its source key."
+      "cumle": "1,150+ sources; every function's docstring names its source key."
      },
      {
       "ad": "Register",
-      "cumle": "2,350+ equations, each with symbols, a source, and its code location."
+      "cumle": "2,400+ equations, each with symbols, a source, and its code location."
      },
      {
       "ad": "Test",
-      "cumle": "7,200+ tests against closed forms, enumeration, and Monte Carlo error bounds."
+      "cumle": "7,400+ tests against closed forms, enumeration, and Monte Carlo error bounds."
      },
      {
       "ad": "Audit figures",

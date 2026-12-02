@@ -1210,6 +1210,331 @@ ewma_arl(1.0, 3.0)  # 370.398
 ewma_arl(0.2, 2.8, shift=1.0, n_states=201)  # 9.39716
 ```
 
+## 24. Proficiency scores, Algorithm A, concordance interval, AC1, omega and repeated readings
+
+A proficiency result is judged against an assigned value in several ways, and the
+module `measurement.proficiency` keeps them apart. Algorithm A of ISO 13528 gives a
+robust mean and standard deviation by repeatedly pulling results beyond
+`x* +- 1.5 s*` back to the limit; the outlier stays in the data with less weight
+([EQ-MEAS-PT-001]). Its constants (1.5, 1.134, the initial 1.483) are recalled from the
+standard, which was not read here, so they are arguments and are recorded in the
+result. The scores `z`, `z'` and `zeta` come with the bands 2 and 3 (also recalled)
+and the same result can be satisfactory by `z` and questionable by `zeta`
+([EQ-MEAS-PT-002]).
+
+Lin's concordance correlation gets a Fisher-z interval whose variance was checked
+against the delta method ([EQ-MEAS-PT-003]); a constant bias leaves Pearson at 1 and
+pulls the concordance down. Gwet's `AC1` for two raters stays stable when one
+category dominates ([EQ-MEAS-PT-004]), McDonald's omega is the reliability of a sum
+score from one-factor loadings and exceeds alpha when the loadings differ
+([EQ-MEAS-PT-005]), and the repeated-measures limits of agreement separate the
+method-by-individual variance from the within-individual noise when the true value is
+constant within an individual ([EQ-MEAS-PT-006]); the case of a true value that
+varies within an individual is not implemented.
+
+```python
+from probstat.measurement import (
+    classify_score,
+    concordance_interval,
+    gwet_ac1,
+    mcdonald_omega,
+    repeated_bland_altman,
+    robust_algorithm_a,
+    z_prime_score,
+    z_score,
+    zeta_score,
+)
+
+results = [10.1, 10.2, 9.9, 10.0, 10.3, 9.8, 15.0]
+fit = robust_algorithm_a(results)
+fit.mean                                  # 10.1232
+fit.sd                                    # 0.292833
+fit.winsorized                            # 1
+fit.u_assigned                            # 0.138351
+
+z_score(10.48, 10.20, 0.20).value         # 1.4
+z_prime_score(10.48, 10.20, 0.20, 0.04).value   # 1.37281
+zeta_score(10.48, 0.10, 10.20, 0.04).value      # 2.59973
+zeta_score(10.48, 0.10, 10.20, 0.04).decision   # questionable
+
+x = [10.0, 12.0, 9.5, 11.0, 13.0, 10.5]
+y = [v + 1.0 for v in x]
+ci = concordance_interval(x, y)
+ci.ccc                                    # 0.73913
+ci.interval[0]                            # 0.344818
+ci.interval[1]                            # 0.911711
+
+a = [0] * 45 + [1] * 55
+b = [0] * 40 + [1] * 5 + [0] * 10 + [1] * 45
+ac = gwet_ac1(a, b)
+ac.ac1                                    # 0.700748
+ac.se                                     # 0.0717113
+
+errors = [[0.0] * 4 for _ in range(4)]
+errors[0][1] = errors[1][0] = errors[2][3] = errors[3][2] = 0.3
+mcdonald_omega([0.7] * 4).omega           # 0.793522
+mcdonald_omega([0.7] * 4, error_covariances=errors).omega   # 0.707581
+
+subjects = [([1.0, 3.0], [0.0, 2.0]), ([6.0, 8.0], [2.0, 4.0]), ([9.0, 9.0], [0.0, 2.0])]
+rb = repeated_bland_altman(subjects)
+rb.bias                                   # 4.33333
+rb.interaction_variance_raw               # 10.6667
+rb.limits[1]                              # 11.667
+```
+
+## 25. Uneven sampling, coherence, STFT, Allan intervals and second-order sensors
+
+`probstat.measurement.spectral` adds to the kernels of section 15. For
+unevenly sampled data `lomb_scargle` fits one sinusoid (with a floating mean by
+default, or the classical zero-mean form) at each trial frequency; `power` is a
+squared amplitude that equals `|X_k|^2 / N` on even sampling, and it is not a
+density. `cross_spectrum` averages `conj(X) Y` over segments and returns the
+cross-PSD, the magnitude-squared coherence and the phase `arg(Y / X)`; the
+coherence of independent noise has mean `1 / K` for `K` segments, so a small
+number of segments overstates it. `stft` stores its window and hop and
+reconstructs by overlap-add, and `multitaper_psd` averages orthonormal sine
+tapers (not the Slepian tapers).
+
+`allan_deviation_interval` attaches a chi-square interval to the overlapping
+Allan deviation, using the equivalent degrees of freedom of NIST SP 1065
+Table 5 for the noise type that the lag-1 autocorrelation method identifies
+(or one you give). Those degrees of freedom are the handbook's simple
+approximation, and the interval excludes drift, outliers and gaps.
+`SecondOrderSensor` gives the exact step and frequency response, the
+steady-state dynamic error of a sinusoid and the exact zero-order-hold
+discretization. The formulas are recorded as [EQ-MEAS-SIG-009] to
+[EQ-MEAS-SIG-017].
+
+```python
+import math
+from probstat.measurement import (
+    SecondOrderSensor,
+    allan_deviation_interval,
+    cross_spectrum,
+    lomb_scargle,
+    stft,
+)
+
+n_gen, suite = 1234567890, []
+for _ in range(1000):
+    suite.append(n_gen / 2147483647)
+    n_gen = 16807 * n_gen % 2147483647
+tone = [1 + 3 * math.cos(2 * math.pi * 5 * k / 64) for k in range(64)]
+times = [float(k) for k in range(64)]
+
+ls = lomb_scargle(times, tone, [5 / 64])
+ls.power[0]  # 144
+ls.fraction[0]  # 1
+shifted = [math.cos(2 * math.pi * 5 * (k - 3) / 64) for k in range(512)]
+carrier = [math.cos(2 * math.pi * 5 * k / 64) for k in range(512)]
+cs = cross_spectrum(carrier, shifted, 1.0, segment_length=64)
+cs.phase[5]  # -1.47262
+cs.coherence[5]  # 1
+frames = stft(tone * 2, 64.0, 64, hop=64, window=[1.0] * 64)
+frames.frames[1][5].real  # 96
+interval = allan_deviation_interval(suite, 1.0, 10)
+interval.deviation  # 0.0915995
+interval.edf  # 146.177
+interval.lower  # 0.086681
+interval.upper  # 0.0974630
+SecondOrderSensor(10.0, 0.3).overshoot()  # 0.372326
+sensor = SecondOrderSensor(2 * math.pi * 4, 0.5)
+sensor.sinusoid_error(1.0).relative_error  # 0.265593
+```
+
+## 26. Correlated fusion, consistency checks and nuisance elimination
+
+Two readings of one reference share its error, so their errors are
+correlated and averaging them removes only the independent part.
+`gls_fusion` returns the best linear unbiased estimate for a full
+covariance (a dense matrix or any `CovarianceLike`, or the covariance of a
+source graph through `gls_fusion_from_source_graph`) together with the
+chi-square statistic of the residuals, its degrees of freedom and the Birge
+ratio. The covariance of the estimate is the one the model claims; the
+covariance an estimator that only uses the diagonal would claim is returned
+beside it, which is how a shared error shows up as an overclaim of `2.5`
+against `4.5`. `screen_inconsistent` flags a measurement whose
+leave-one-out statistic exceeds an explicit threshold (by default the
+Bonferroni normal quantile for the stated level); a shift common to all
+readings is part of the estimate and cannot be flagged. `nis_test` and
+`nees_test` compare the average normalized innovation or error squared of a
+Kalman filter with chi-square bounds, and `eliminate_nuisance` removes
+nuisance parameters from an information matrix by the Schur complement and
+reports its discrepancy from the corresponding block of the inverse. The
+formulas are recorded as [EQ-MEAS-FUS-007] to [EQ-MEAS-FUS-010].
+
+```python
+from probstat.measurement import (
+    eliminate_nuisance,
+    fisher_information,
+    gls_fusion,
+    offset_intercept_jacobian,
+    screen_inconsistent,
+)
+
+cov = ((5.0, 4.0), (4.0, 5.0))
+fit = gls_fusion((10.0, 12.0), cov)
+fit.estimate[0]  # 11.0000
+fit.covariance[0][0]  # 4.50000
+fit.diagonal_claimed_covariance[0][0]  # 2.50000
+fit.chi_square  # 2.00000
+identity = tuple(
+    tuple(1.0 if i == j else 0.0 for j in range(6)) for i in range(6)
+)
+screen = screen_inconsistent((0.1, -0.2, 0.0, 0.15, -0.05, 6.0), identity)
+screen.threshold  # 2.63826
+screen.flagged[0]  # 5
+information = fisher_information(offset_intercept_jacobian(5, anchor=True))
+nuisance = eliminate_nuisance(information, (0,))
+nuisance.marginal_covariance[0][0]  # 1.20000
+nuisance.relative_discrepancy < 1e-12  # True
+```
+
+## 27. Nonlinear calibration, correlated standards and multiple-use intervals
+
+A calibration curve that is not a polynomial is fitted in the physical
+direction (indication as a function of the reference value) by
+Levenberg-Marquardt, and inverted as a separate step. `four_parameter_logistic`
+and `exponential_response` carry their exact inverses; any other
+`ResponseModel` supplies value, gradient and slope and a bracket for a root that
+must be unique. `nonlinear_inverse_prediction` propagates the coefficient
+covariance and the uncertainty of the new indication by the implicit-function
+delta method and, on request, checks it against a Monte Carlo and reports the
+relative gap; an inverse outside the calibrated range is flagged.
+
+When the reference values share error (one standard used at several levels),
+`gls_line` takes a full covariance of the standards and minimises the profiled
+joint Mahalanobis distance. A shared error is absorbed by the intercept and
+enters the inverse prediction in full, so `correlated_standards_study`
+reports how much the independence assumption understates it.
+
+A single-use interval covers ONE future indication with the stated confidence.
+For many future indications from one calibration, `multiple_use=(P, alpha)`
+gives a conservative Scheffe-type interval (Working-Hotelling band plus a
+chi-square bound on sigma): with confidence at least `1 - alpha` over the
+calibration, at least a proportion `P` of the future intervals contain their
+reference values; nothing is promised for every interval. Unbounded sets are
+reported as unbounded. `line_calibration_design` places the end-point runs for a
+target level: masses `(1 +- u0)/2` make the prediction variance factor 1. The formulas are
+recorded as [EQ-MEAS-CAL-015] to [EQ-MEAS-CAL-018].
+
+```python
+import random
+from probstat.measurement import (
+    calibration_inverse_interval,
+    correlated_standards_study,
+    four_parameter_logistic,
+    line_calibration_design,
+    nonlinear_calibration_fit,
+    nonlinear_inverse_prediction,
+)
+
+model = four_parameter_logistic()
+levels = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0]
+rng = random.Random(5)
+truth = (0.05, 1.3, 12.0, 2.1)
+resp = [
+    truth[3] + (truth[0] - truth[3]) / (1.0 + (x / truth[2]) ** truth[1])
+    + rng.gauss(0.0, 0.01)
+    for x in levels
+]
+fit = nonlinear_calibration_fit(model, levels, resp)
+inv = nonlinear_inverse_prediction(fit, 1.0, 0.01, monte_carlo_draws=20000, seed=3)
+x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+z = [2.1, 3.9, 6.2, 7.8, 10.1, 12.2]
+shared = [[0.01] * 6 for _ in range(6)]
+study = correlated_standards_study(x, z, shared, [0.04] * 6, 7.0, 0.2)
+single = calibration_inverse_interval(x, z, 7.0)
+multi = calibration_inverse_interval(x, z, 7.0, multiple_use=(0.9, 0.05))
+design = line_calibration_design(0.6, -1.0, 1.0, 10)
+fit.theta[2]  # 12.1622
+fit.converged  # True
+inv.x  # 10.8834
+inv.u_first_order  # 0.214086
+inv.u_monte_carlo  # 0.214594
+inv.relative_gap  # 0.00237051
+study.correlated.line.slope  # 2.02000
+study.uncertainty_ratio  # 1.28004
+single.lower  # 3.20912
+single.upper  # 3.74120
+multi.lower  # 2.87914
+multi.upper  # 4.06971
+multi.half_width_factors[0]  # 4.61500
+design.equal_split_factor  # 1.36000
+design.optimal_mass_upper  # 0.800000
+design.runs_at_upper  # 8
+design.inverse_factor  # 1.10000
+```
+
+## 28. Quantization, nuisance parameters, budgets and sequential choice
+
+A reading stored as a code of a quantizer carries less information than the
+analog reading. For `x ~ N(mu, s^2)` and a uniform step `h` the Fisher
+information about `mu` is the exact sum over codes of `(dP_k / dmu)^2 / P_k`;
+it never exceeds `1 / s^2`, approaches it like `1 - h^2 / (12 s^2)` for a
+fine step and falls for a coarse one, and a saturated end code owns its whole
+tail. Five codes of unit step at `mu = 1.2`, `s = 0.6` keep 78 percent of the
+analog information.
+
+Parameters that are not of interest cost information. The Schur complement
+`I_tt - I_tp I_pp^-1 I_pt` is the information about the parameters of
+interest when the nuisance parameters are estimated too, and its inverse is
+the marginal covariance block. For a linear-Gaussian model with a nuisance
+offset the joint expected information gain also credits information about
+the offset, so it keeps growing with repeated readings while the gain about
+the physical parameter saturates; score a design with the physics-only gain.
+
+Real experiments have budgets. The budgeted exchange keeps `n` runs within a
+total cost, reports a cost line per support point and the D-efficiency
+against the unconstrained approximate optimum, which ignores both the budget
+and integer runs. The sequential rule picks the next reading that maximizes
+`1/2 ln(1 + a' S a / s)` on the current posterior and updates it exactly; in
+a linear-Gaussian model the chosen points do not depend on the readings. The
+formulas are recorded as [EQ-MEAS-DES-007] to [EQ-MEAS-DES-011].
+
+```python
+from probstat.design import (
+    MeasurementAwareDesignProblem,
+    budgeted_exchange_design,
+    next_measurement_choice,
+    nuisance_information_gain,
+    polynomial_basis,
+    quantized_gaussian_fisher_information,
+    schur_complement_information,
+    simulate_sequential_design,
+)
+
+adc = quantized_gaussian_fisher_information(1.2, 0.6, 1.0, code_min=-2, code_max=2)
+adc.information  # 2.17134
+adc.analog_information  # 2.77778
+adc.ratio  # 0.781683
+fine = quantized_gaussian_fisher_information(1.2, 1.0, 0.01)
+fine.ratio  # 0.999992
+slope = schur_complement_information(((3.0, 3.0), (3.0, 5.0)), (1,))
+slope.known_nuisance_information[0][0]  # 5.0
+slope.effective_information[0][0]  # 2.0
+offset = nuisance_information_gain([[1.0]], [[1.0]], [[4.0]], [[0.5]], [1.0])
+offset.physics_only  # 0.649641
+offset.joint  # 0.852374
+problem = MeasurementAwareDesignProblem(
+    tuple(-1.0 + i / 10 for i in range(21)), polynomial_basis(2)
+)
+costs = [1.0 + 2.0 * abs(x[0]) for x in problem.candidates]
+plan = budgeted_exchange_design(problem, costs, 12.0, 6)
+plan.design.counts  # (2, 3, 1)
+plan.total_cost  # 12.0
+plan.d_efficiency  # 0.908561
+line = MeasurementAwareDesignProblem(
+    tuple(-1.0 + i / 4 for i in range(9)), polynomial_basis(1), lambda x: 0.5 + x[0] ** 2
+)
+next_measurement_choice(line, ((4.0, 0.0), (0.0, 1.0))).gain  # 1.09861
+run = simulate_sequential_design(
+    line, (0.0, 0.0), ((4.0, 0.0), (0.0, 2.0)), (1.0, 2.0), 5, seed=11
+)
+run.total_gain  # 2.39973
+run.steps[-1].posterior_mean[0]  # 0.585958
+```
+
 ## Common pitfalls
 
 - Independent fusion of estimates that share a calibration or reference
@@ -1334,3 +1659,40 @@ ewma_arl(0.2, 2.8, shift=1.0, n_states=201)  # 9.39716
 - Rubin's rules pool the imputation uncertainty, not the bias of a wrong
   missingness assumption: MCAR, MAR and MNAR cannot be told apart from the
   data, and `m` of 3 to 5 gives a noisy `B`.
+- Algorithm A's cutoff 1.5, consistency constant 1.134 and the score bands 2 and 3 are
+  recalled from ISO 13528 and were not verified against the standard; a robust
+  consensus is also not the true value, and `u_assigned = 1.25 s* / sqrt(p)` is the
+  recalled attached uncertainty, not a measured one.
+- Pooling all repeated pairs as independent narrows the bias interval of a method
+  comparison (coverage 0.877 against 0.952 for the proper analysis in the test design); use
+  `repeated_bland_altman`, whose limits describe a difference of two single readings.
+  Alpha overstates reliability when errors are correlated (0.852 against 0.708).
+- A Lomb-Scargle `power` is a squared amplitude and is not integrable as a
+  density; and coherence estimated from few segments is biased upward (mean
+  `1 / K` for independent noise), so report the number of segments with it.
+- An Allan confidence interval depends on the assumed noise type and on an
+  approximate degrees-of-freedom formula; identify the noise at the same
+  averaging time, remove drift and outliers first, and treat the result as
+  approximate.
+- A NIS or NEES average inside its chi-square bounds does not prove a filter
+  consistent, and the bounds assume independent statistics: the values of one
+  run are serially dependent, so pool independent runs at a fixed step or pass
+  an effective sample size. NEES needs the true state.
+- `scaled_covariance` of `gls_fusion` multiplies the model covariance by
+  `max(1, birge_ratio^2)`; it is a reported alternative, not a correction that
+  makes an inconsistent model valid, and a leave-one-out flag is a decision at
+  a stated threshold, not a proof that a sensor is faulty.
+- A single-use inverse interval applied to many future indications gives no
+  joint guarantee; in the seeded study of ADR-0150 only 61 % of calibrations
+  kept a population coverage of 0.95 at five reference values, against 99 %
+  for `multiple_use=(0.95, 0.05)`. State which one you report.
+- A reference standard shared by several levels is not averaged away: it adds
+  `a^2 u^2` to the intercept variance and to the inverse prediction in full.
+  Fitting with independent reference variances understates the uncertainty.
+- The joint expected information gain about `(theta, offset)` grows without
+  bound with the number of readings because it credits the offset; use the
+  physics-only gain (`nuisance_information_gain(...).physics_only`) to rank
+  designs for the physical parameter.
+- The efficiency of `budgeted_exchange_design` is against the unconstrained
+  approximate optimum, so a value well below one can reflect the budget and
+  the integer number of runs rather than a poor search.

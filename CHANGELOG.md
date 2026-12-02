@@ -237,6 +237,44 @@ the mathematics re-derived.
   (Rubin's rules with the Barnard-Rubin degrees of freedom), and
   `CusumMonitor`, `EwmaMonitor`, `cusum_arl` and `ewma_arl` (average run
   length by the Brook-Evans Markov chain).
+- **Proficiency scores, Algorithm A and agreement coefficients**
+  (experimental, ADR-0151). `measurement.proficiency`: ISO 13528 Algorithm A
+  (`robust_algorithm_a`, constants as arguments and not verified against the
+  text of the standard), the scores `z`, `z'` and `zeta` with decision bands,
+  Lin's concordance correlation with a Fisher-z interval, Gwet's `AC1` with a
+  linearization standard error, McDonald's omega with optional error
+  covariances, and limits of agreement with repeated readings and a constant
+  true value (`repeated_bland_altman`).
+- **Uneven sampling, coherence, STFT, Allan intervals and second-order
+  sensors** (experimental, ADR-0155). `measurement.spectral`: `lomb_scargle`
+  (classical or floating-mean), `cross_spectrum` (cross-PSD, coherence and
+  phase), `stft` with overlap-add reconstruction, `multitaper_psd` with sine
+  tapers, chi-square intervals for the overlapping Allan deviation with the
+  NIST SP 1065 degrees of freedom and lag-1 noise identification, and
+  `SecondOrderSensor` (step and frequency response, dynamic error of a
+  sinusoid, exact zero-order-hold discretization).
+- **Correlated fusion and consistency checks** (experimental, ADR-0156).
+  `measurement.consistency`: `gls_fusion` and `gls_fusion_from_source_graph`
+  (best linear unbiased estimate from a dense or `CovarianceLike` covariance
+  or a source graph, with the chi-square statistic, the Birge ratio and the
+  covariance a diagonal-only estimator would claim), `screen_inconsistent`
+  with an explicit threshold, a local `linear_kalman_filter` with `nis_test`
+  and `nees_test`, and `eliminate_nuisance` (Schur complement checked against
+  the inverse block).
+- **Nonlinear calibration, correlated standards and multiple-use intervals**
+  (experimental, ADR-0150). `measurement.calibration_nonlinear`: logistic,
+  exponential and user response curves fitted by Levenberg-Marquardt and
+  inverted by the implicit-function delta method with a Monte Carlo gap,
+  `gls_line` and `correlated_standards_study` for a full covariance of the
+  standards, `calibration_inverse_interval` for the exact single-use set and a
+  conservative multiple-use interval that states its guarantee, and
+  `line_calibration_design` for the placement of calibration levels.
+- **Quantized information, nuisance elimination, budgets and sequential
+  design** (experimental, ADR-0157). `design.measurement_design_ext`: exact
+  Fisher information of a quantized Gaussian reading, the Schur complement
+  with an estimability check, joint and physics-only information gain with a
+  nuisance offset, `budgeted_exchange_design` with a cost record and the
+  D-efficiency, and one-step-ahead sequential design with a seeded simulation.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
