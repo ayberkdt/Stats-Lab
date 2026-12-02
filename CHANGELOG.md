@@ -948,6 +948,82 @@ the mathematics re-derived.
   printed table, `--no-memory` to skip it) and `--newer` to run the rows added
   after the first full run at full size; the whole set runs in the test suite
   only with `PROBSTAT_SLOW=1` (ADR-0222).
+- The equation of the equinoxes, apparent and local sidereal time and polar
+  motion in longitude in `measurement.sidereal_time` (work package 02,
+  ADR-0223): `lunisolar_arguments` and `mean_obliquity_arcsec` (eqs. 5.19 and
+  5.12 of USNO Circular 179, EQ-MEAS-TIME-030), `nutation_in_longitude_arcsec`
+  with the first 30 of the 1365 printed IAU 2000A terms, reproducing the
+  circular's worked term 6 (eqs. 5.15 and 5.16, EQ-MEAS-TIME-031),
+  `equation_of_equinoxes_arcsec` with the nine printed complementary terms
+  (eq. 2.14, EQ-MEAS-TIME-032, checked against an independent evaluation and
+  against the equation of the origins of eq. 6.2),
+  `greenwich_apparent_sidereal_time`, `local_sidereal_time` and
+  `sidereal_times` (eqs. 2.13 and 2.15, EQ-MEAS-TIME-033),
+  `polar_motion_longitude_degrees` and `polar_motion_latitude_degrees` (eqs.
+  2.16, 6.20, 6.21, checked against the full rotation matrices,
+  EQ-MEAS-TIME-034) and `wobble_matrix` with `tio_locator_arcsec` (eqs. 6.12 to
+  6.15, EQ-MEAS-TIME-035).
+- `measurement.tv_reconstruction` and `measurement.model_order`: total-variation regularized reconstruction of a sampled signal, denoising or deconvolution with an impulse response or a matrix, by an alternating-direction iteration with an exact solve on the found sign pattern, with its subgradient certificate computed from the estimate alone, the closed form for noiseless piecewise-constant data and the stated difference from the Tikhonov path (`tv_reconstruction`, `tv_certificate`, `tv_piecewise_constant_solution`, `tv_objective`, `TvReconstruction`, `TvCertificate`), and order selection of ARX and ARMAX models by AIC, BIC and the final prediction error on a common set of residuals, with refused candidates listed (`select_arx_order`, `select_armax_order`, `order_criteria`, `OrderSelection`, `OrderCandidate`, `OrderCriteria`), checked against the exhaustive rational optimum, the optimality conditions, an exact normal-equation solve and seeded selection rates against the asymptotic overfit probability (ADR-0224, EQ-MEAS-SIG-070 to -074).
+- Initial positive, monotone and convex sequence estimators of the asymptotic
+  variance of a Markov chain (the convex one is Equation 1.19 of Geyer's
+  chapter in the Handbook of Markov Chain Monte Carlo, the other two defined
+  by the same recipe), with the greatest convex minorant, the ordering convex
+  <= monotone <= positive, the effective sample size and the thinning step and
+  thinned sampler for simulation-based calibration that use them
+  (`measurement.initial_sequence`, EQ-MEAS-FUS-050 and 051), and a fifth-degree
+  fully symmetric cubature rule for Gaussian integrals with `2 n^2 + 1` points,
+  derived by moment matching and exact for every monomial of degree five, with
+  the additive cubature Kalman filter and Rauch-Tung-Striebel smoother built on
+  it (`measurement.cubature_fifth_degree`, EQ-MEAS-FUS-052 and 053, ADR-0225).
+- `measurement.meta_multilevel` (experimental, ADR-0226,
+  [EQ-MEAS-INT-050], [EQ-MEAS-INT-051], [EQ-MEAS-INT-052]): a three-level
+  random-effects model (estimates nested in studies, two variance components,
+  closed-form `O(n)` likelihood, analytic scores, ML and REML, derived here,
+  checked against the dense `n x n` likelihood, finite differences, grids, the
+  two-level reduction at a zero within-study component and seeded bias and
+  coverage with Monte Carlo standard errors) and a multivariate random-effects
+  meta-analysis with known within-study covariance matrices and an
+  unstructured or diagonal between-study matrix (generalized least squares and
+  likelihood checked against the dense `kp x kp` solution at 1e-10, an
+  unbiased linear moment estimator and ML and REML fits, equal to the separate
+  univariate analyses when all correlations are zero, with seeded
+  simulation).
+- Conformity decisions with a finite budget of readings, an unknown noise
+  variance and skewed errors (`risk.conformity_stopping`, ADR-0227): the
+  cost-optimal stopping policy of a finite problem by backward induction with
+  its policy table, exact policy evaluation and seeded simulation, checked
+  against every action table and every policy tree of small problems; a
+  normal-inverse-gamma state with conjugate updates, the Student-t conformity
+  probability and optimal stopping on its two-dimensional state, approaching the
+  known-variance results as the prior concentrates; and a skew-normal reading
+  error with closed-form specific risks for a normal prior and global risks by
+  quadrature, equal to the normal results at zero shape (FX-14-SPECIFIC-RISK,
+  FX-14-GLOBAL-RISK).
+- Intervals for nested and destructive gauge layouts and a consensus value with
+  correlated laboratory effects (ADR-0228): `satterthwaite_interval`,
+  `share_interval`, `nested_gauge_intervals` (Satterthwaite intervals for the
+  repeatability, part, operator, gauge and total variances and Wald-inversion
+  intervals for their shares), `destructive_gauge_study` and
+  `destructive_gauge_intervals` (exact chi-square and `F` intervals for the
+  within-batch variance and the batch share, the repeatability declared not
+  identified and bounded unless a repeated study is given) in
+  `measurement.msa_nested_destructive`, and `correlated_consensus` and
+  `group_effect_covariance` (generalized least squares for grouped laboratory
+  effects, equal to `consensus_value` at zero correlation, with the coverage of
+  the analysis that ignores the correlation) in `measurement.consensus_correlated`
+  (EQ-MEAS-MSA-030 to 034), checked against dense projection matrices, exact
+  rational algebra and seeded coverage.
+- Quasi-Monte Carlo, control-variate and importance-sampling estimators for the
+  measurement gain study (`probstat.design.measurement_research_reduction`,
+  experimental, ADR-0229): randomized Halton or shifted-lattice estimates over a
+  standard normal vector with an error estimate from independent replicates, a
+  multi-control estimator with fitted coefficients and the closed-form residual
+  variance, plain and self-normalised importance sampling with the effective
+  sample size, the exact-inner outer integrand of a linear-Gaussian design's
+  gain with two control variates, and an error study over seeds with error
+  ratios; formulas derived here and checked against closed forms, brute force
+  and seeded simulation, no novelty claim and no rate claim (EQ-MEAS-DES-036 to
+  EQ-MEAS-DES-040).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

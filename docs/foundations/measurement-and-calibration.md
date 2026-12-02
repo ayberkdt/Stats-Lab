@@ -6716,7 +6716,662 @@ M01, M04, M08, M10, M14 and M18) and writes
 `benchmarks/results/measurement-full-newer.json`; the test suite runs one
 such row at full size and the whole set only with `PROBSTAT_SLOW=1`.
 
-## 95. How the numbers in this guide are checked
+## 95. The equation of the equinoxes, apparent and local sidereal time, and polar motion in longitude
+
+`measurement.sidereal_time` completes section 2.6.2 of USNO Circular 179
+(Kaplan 2005) on top of the Greenwich mean sidereal time of
+`measurement.earth_time`. Apparent sidereal time adds the equation of the
+equinoxes, eq. (2.13): `GAST = GMST + E / 15` seconds. `E` is eq. (2.14), the
+nutation in longitude times the cosine of the mean obliquity plus nine printed
+complementary sine terms; the circular ends that series in "..." and the terms
+it does not print are not included. The nutation in longitude `Delta psi` is
+the sum of eq. (5.15) over the printed IAU 2000A series, of which the module
+carries terms 1 to 30 of 1365 (the table was read from the rendered page and
+the circular's own worked term 6 is reproduced to 1e-14 arcsecond). A 30-term
+sum is not the full series, and the circular gives no truncation error for it,
+so a caller who has the complete `Delta psi` passes it as `dpsi_arcsec`. Local
+mean and apparent sidereal time add `240 lambda` seconds for a longitude of
+`lambda` degrees east, eq. (2.15). For LAST the longitude must be the one
+corrected for polar motion, eq. (2.16): `lambda = lambda_G + (xp sin lambda_G
++ yp cos lambda_G) tan phi_G / 3600`, with the pole coordinates `xp`, `yp` in
+arcseconds; the formula is first order in them and the module refuses the
+poles. `wobble_matrix` gives the full matrix of eq. (6.15) and its first-order
+form, and `tio_locator_arcsec` the term `s' = -47 microarcseconds T`.
+
+The circular prints no value of `E`, GAST or LAST, so the checks are
+identities and an independent route: `Eo = theta - GAST` in arcseconds equals
+the equation of the origins of eq. (6.2), which carries the same coefficients
+with opposite signs (agreement 1.4e-10 arcsecond), `GAST - GMST = E / 15`,
+`LAST - GAST = 240 lambda`, and the polar-motion correction against the
+longitude of the unit vector rotated by the full wobble matrix, whose
+difference is second order and falls by a factor 4 when `xp` and `yp` are
+halved. The pole coordinates below are illustrative values of the right size,
+not a published pair.
+
+```python
+from datetime import date
+
+from probstat.measurement import (
+    Ut1UtcTable,
+    UtcCalendar,
+    equation_of_equinoxes_arcsec,
+    julian_centuries_tt,
+    nutation_in_longitude_arcsec,
+    polar_motion_longitude_correction_arcsec,
+    sidereal_times,
+    utc_to_earth_time,
+    wobble_matrix,
+)
+
+rows = (  # IERS Bulletin A, 26 November 2026, MJD 61364 to 61370
+    (61364, -0.076561, 0.000010),
+    (61365, -0.078384, 0.000009),
+    (61366, -0.080119, 0.000010),
+    (61367, -0.081676, 0.000013),
+    (61368, -0.082975, 0.000012),
+    (61369, -0.084020, 0.000011),
+    (61370, -0.084960, 0.000017),
+)
+table = Ut1UtcTable(
+    tuple(r[0] for r in rows), tuple(r[1] for r in rows), tuple(r[2] for r in rows)
+)
+chain = utc_to_earth_time(UtcCalendar(date(2026, 11, 25), 12, 0, 0), table)
+t = julian_centuries_tt(chain.tt)
+st = sidereal_times(
+    chain.ut1, t, 10.0, 52.5, xp_arcsec=0.12, yp_arcsec=0.43
+)  # xp, yp illustrative
+
+t  # 0.268994
+nutation_in_longitude_arcsec(0.0)  # -13.9325
+equation_of_equinoxes_arcsec(0.0)  # -12.7807
+equation_of_equinoxes_arcsec(t)  # 7.72844
+st.gmst  # 58667.0
+st.equation_of_equinoxes  # 0.515229
+st.gast  # 58667.5
+st.longitude_degrees  # 10.0002
+st.lmst  # 61067.0
+st.last  # 61067.5
+polar_motion_longitude_correction_arcsec(10.0, 52.5, 0.12, 0.43)  # 0.579030
+wobble_matrix(0.12, 0.43)[0][2]  # -5.81776e-07
+```
+
+The arguments, the nutation terms, the equation of the equinoxes, the
+sidereal times and the polar-motion corrections are recorded as
+[EQ-MEAS-TIME-030] to [EQ-MEAS-TIME-035].
+
+## 96. Total-variation reconstruction and order selection of ARX and ARMAX models
+
+A sampled signal that is flat between a few jumps is poorly served by a
+quadratic smoothness penalty, which rounds the jumps. `tv_reconstruction`
+minimizes `(1/2) ||y - H x||^2 + lambda ||D x||_1`, with `D` the forward
+difference, `H` the identity (denoising), the causal convolution matrix of an
+impulse response (`impulse_response=`) or any matrix of `N` columns
+(`operator=`), and `lambda` a weight on an unsquared penalty. The solver is an
+alternating-direction iteration derived for this problem: one Cholesky factor
+of `H'H + rho D'D`, a soft threshold of the differences, and stopping when the
+primal and dual residuals are small; the support found is then polished by an
+exact solve on its sign pattern. What the result carries is a certificate of
+optimality that does not depend on the solver: the problem is convex, so `x`
+is a solution exactly when `H'(y - H x) = lambda D' w` for a vector `w` equal
+to the sign of each jump and at most one in size on each flat step. `D'` is
+invertible on the zero-sum vectors, so `w` is the negative cumulative sum of
+`H'(y - H x) / lambda`, and `tv_certificate` reports the three violations
+(total sum, sign at the jumps, bound at the flat steps) in units of `w`. The
+estimate was compared with the exhaustive optimum over all `3^(N-1)` sign
+patterns in exact rational arithmetic (agreement to `2e-16`) and with the
+total-variation routine of `probstat.inverse` (agreement to `8e-9`, the
+tolerance of that routine).
+
+For noiseless data that are constant on segments and `H = I`, a weight small
+enough to keep every jump has the closed form `x_k = c_k - lambda (s_left -
+s_right) / L_k` on a segment of length `L_k` and level `c_k` (`s` the sign of
+the jump at a boundary, zero at the ends of the record): the jumps are
+recovered exactly and the levels lose contrast by `lambda / L_k`, which is the
+bias of total variation and is not corrected (`tv_piecewise_constant_solution`).
+With a blur the error is exactly linear in `lambda` while the sign pattern is
+the truth's, and it vanishes at `lambda = 0`, where `tv_reconstruction`
+returns the least-squares solution `H^-1 y`. That limit is the only point at
+which total variation and the Tikhonov estimate of `tikhonov_deconvolution`
+coincide: the penalties differ in kind (`|.|` against a square), so no weight
+makes one equal to the other, and at a positive weight only the
+total-variation estimate has exactly flat steps. An operator that sends the
+constant signal to zero is refused (the problem is not determined), and so is
+a run that does not converge.
+
+`select_arx_order` and `select_armax_order` choose `(na, nb)` or `(na, nb, nc)`
+from a box of candidates by three classical criteria of the residual sum of
+squares `RSS` of `n` residuals with `p` estimated coefficients:
+`AIC = n ln(RSS/n) + 2p`, `BIC = n ln(RSS/n) + p ln n` and
+`FPE = (RSS/n)(n + p)/(n - p)`, for Gaussian errors with a constant that is
+the same for every candidate dropped (`order_criteria`). Models of different
+size would otherwise be scored on different numbers of rows, so every
+candidate is fitted to the same last `N - max(first row)` rows. A fit that is
+refused (rank deficiency, an iteration that does not converge) is listed in
+`failures` with its message. AIC and FPE overfit with a probability that does
+not vanish: between the true order and one more coefficient the larger model
+wins when a one-degree-of-freedom likelihood-ratio statistic exceeds 2, which
+asymptotically has probability `erfc(1) = 0.157` (BIC: `erfc(sqrt(ln n / 2))`,
+0.019 at 248 rows), and seeded simulations of 400 ARX records gave 0.1425 and
+0.0200. The criteria rank structures; they do not test the residuals of the
+chosen model.
+
+```python
+import random
+
+from probstat.measurement import (
+    order_criteria,
+    select_arx_order,
+    tv_certificate,
+    tv_piecewise_constant_solution,
+    tv_reconstruction,
+)
+
+y = [0.0] * 6 + [2.0] * 5 + [-1.0] * 4 + [0.5] * 5
+exact = tv_reconstruction(y, 0.06)
+exact.x[0]  # 0.01
+exact.jumps  # (5, 10, 14)
+tv_piecewise_constant_solution(y, 0.06)[0]  # 0.01
+exact.certificate.max_violation < 1e-12  # True
+
+rng = random.Random(4)
+noisy = [v + rng.gauss(0.0, 0.3) for v in y]
+fit = tv_reconstruction(noisy, 1.2)
+fit.jumps  # (5, 10, 14)
+fit.total_variation  # 3.64423
+fit.objective  # 6.56593
+fit.certificate.max_violation < 1e-12  # True
+shifted = [v + 0.05 if i >= 6 else v for i, v in enumerate(fit.x)]
+tv_certificate(shifted, noisy, 1.2).max_violation  # 0.583333
+
+blur = (1.0, 0.6, 0.3)
+observed = [
+    sum(blur[k] * y[i - k] for k in range(3) if i - k >= 0) for i in range(len(y))
+]
+rec = tv_reconstruction(observed, 0.01, impulse_response=blur)
+max(abs(a - b) for a, b in zip(rec.x, y, strict=True))  # 0.00200012
+rec.jumps  # (4, 5, 10, 14)
+
+c = order_criteria(12.5, 100, 4)
+c.aic  # -199.944
+c.bic  # -189.523
+c.fpe  # 0.135417
+
+rng = random.Random(9)
+u = [rng.gauss(0.0, 1.0) for _ in range(200)]
+out = [rng.gauss(0.0, 1.0) for _ in range(200)]
+for t in range(1, 200):
+    out[t] += 1.2 * out[t - 1] + u[t - 1]
+    if t >= 2:
+        out[t] -= 0.6 * out[t - 2]
+sel = select_arx_order(out, u, 3, 2)
+sel.n_rows  # 197
+sel.selected("aic")  # (2, 2)
+sel.selected("bic")  # (2, 1)
+sel.selected("fpe")  # (2, 2)
+sel.best_bic.criteria.bic  # 20.8815
+```
+
+The example record has the order `(2, 1)`; AIC and FPE take one numerator
+coefficient too many and BIC does not, which is the overfit probability above
+at work on one record, not a statement about every record. The blurred record
+is recovered to the `O(lambda)` bias of 0.002, and the extra jump at index 4 is
+part of that bias: only for `H = I` does the jump set come back exactly.
+
+The reconstruction, its certificate and the order criteria are recorded as
+[EQ-MEAS-SIG-070] to [EQ-MEAS-SIG-074].
+
+## 97. Geyer's initial sequence estimators and a fifth-degree cubature rule
+
+The effective sample size of a Markov chain needs the asymptotic variance
+`sigma^2 = gamma_0 + 2 sum gamma_k`, and the empirical autocovariances at high
+lags are pure noise. For a reversible chain the pair sums
+`Gamma_k = gamma_(2k) + gamma_(2k+1)` are positive, decreasing and convex, and
+Geyer (Handbook of Markov Chain Monte Carlo, chapter 1, Section 1.10.2) stops
+the sum at the first non-positive empirical pair sum. `initial_sequence_estimates`
+returns three versions: the initial positive sequence estimator keeps the pair
+sums, the monotone one replaces them by their running minimum, and the convex
+one by their greatest convex minorant, which is the estimator printed in
+Equation 1.19. The chapter prints only the convex one; the other two are
+defined here by the same recipe. They are ordered convex <= monotone <= positive
+on every chain, because the minorant is non-increasing and lies below the pair
+sums. All three overestimate in finite samples: over 100 AR(1) chains of length
+3000 with coefficient 0.9 the exact value 100 was estimated as 107.9, 104.5 and
+101.9. `initial_sequence_thinning_rule` takes the effective size of the 19
+quantile indicators of the thinning rule of section 80 from one of them, and
+`initial_sequence_thinned_sampler` is the wrapper for simulation-based
+calibration.
+
+`fifth_degree_rule(n)` is a symmetric cubature rule for Gaussian integrals,
+derived by moment matching with `2 n^2 + 1` points: the centre, `+-sqrt(n + 2) e_i`
+and `+-sqrt((n + 2) / 2) (e_i +- e_j)`. It integrates every monomial of total
+degree up to five exactly and fails at degree six (`E z^6` is 15, the rule gives
+10 for `n = 3`). For `n >= 5` the weight of the axis points is negative.
+`cubature5_kalman_filter` and `cubature5_rts_smoother` are the filter and the
+smoother of section 80 with this rule; on a linear model they equal the
+third-degree ones and the linear smoother.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    cubature5_expectation,
+    cubature_expectation,
+    fifth_degree_rule,
+    initial_sequence_estimates,
+    initial_sequence_thinning_rule,
+)
+
+
+def ar1(phi, n, seed):
+    gen = random.Random(seed)
+    x = gen.gauss(0.0, 1.0 / math.sqrt(1.0 - phi * phi))
+    out = []
+    for _ in range(n):
+        x = phi * x + gen.gauss(0.0, 1.0)
+        out.append(x)
+    return out
+
+
+def growth(x):
+    return (math.exp(0.8 * x[0] - 0.6 * x[1]),)
+
+
+chain = ar1(0.9, 3000, 3)
+est = initial_sequence_estimates(chain)
+rule = initial_sequence_thinning_rule(chain)
+rule5 = fifth_degree_rule(3)
+mean, cov = (0.2, -0.1), ((0.5, 0.2), (0.2, 0.4))
+
+1.0 / (1.0 - 0.9) ** 2  # 100.000
+est.variance_positive  # 116.513
+est.variance_monotone  # 116.513
+est.variance_convex  # 115.507
+len(est.pair_sums)  # 18
+rule.effective_size  # 204.294
+rule.stride  # 15
+len(rule5.points)  # 19
+rule5.weights[0]  # 0.400000
+sum(w * p[0] ** 4 for p, w in zip(rule5.points, rule5.weights))  # 3.00000
+sum(w * p[0] ** 6 for p, w in zip(rule5.points, rule5.weights))  # 10.0000
+math.exp(
+    0.8 * 0.2 + 0.6 * 0.1 + 0.5 * (0.64 * 0.5 + 0.36 * 0.4 - 0.96 * 0.2)
+)  # 1.42761
+cubature5_expectation(growth, mean, cov)[0]  # 1.42742
+cubature_expectation(growth, mean, cov)[0]  # 1.41951
+```
+
+The initial sequence estimators and the fifth-degree rule are recorded as
+[EQ-MEAS-FUS-050] to [EQ-MEAS-FUS-053].
+
+## 98. Three-level and multivariate meta-analysis
+
+Two common designs break the one-effect-per-study model. When a study reports
+several estimates (outcomes at different times, subgroups), the estimates of
+one study share a study effect, and the model `y_ij = mu + u_i + w_ij + e_ij`
+has two variance components: `tau_b^2` between studies and `tau_w^2` between
+the estimates of one study. The covariance of a study is
+`diag(v_i + tau_w^2) + tau_b^2 1 1'`; its determinant and inverse are closed
+forms, so `three_level_log_likelihood` costs `O(n)` and agrees with the dense
+`n x n` Gaussian likelihood to 1e-14. `three_level_fit` maximizes the ML or
+REML likelihood with analytic scores (`three_level_score`) and reports the
+pooled mean, its standard error, a normal interval and `within_share =
+tau_w^2 / (tau_w^2 + tau_b^2)`. With `fix_within2=0.0` it fits the model in
+which the estimates of a study differ only by sampling error, which is the
+two-level model of the study summaries. A data set with one estimate per study
+cannot separate the components (the likelihood depends on their sum) and is
+refused. A component is often estimated at the boundary zero with few studies,
+and the other absorbs the heterogeneity: below, REML puts all of it into
+`tau_w^2` and none into `tau_b^2`, while forcing `tau_w^2 = 0` gives
+`tau_b^2 = 0.00768`.
+
+When a study reports `p` effects with a known within-study covariance matrix
+`S_i`, `y_i ~ N(mu, S_i + T)` with a between-study matrix `T`.
+`multivariate_gls` and `multivariate_log_likelihood` take `T` as given and
+agree with the dense `kp x kp` solution to 1e-14. `multivariate_between_moment`
+solves the linear moment equation `sum_ij P_ij T P_ij' = sum r_i r_i' -
+sum_ij P_ij S_j P_ij'` (derived here, exactly unbiased before the negative
+eigenvalues are set to zero), and `multivariate_meta` fits `T` by that moment
+equation (`"MM"`), ML or REML, unstructured or diagonal. With a diagonal
+structure and diagonal `S_i` the analysis separates into `p` univariate
+analyses. The numbers below are for illustration; in simulations (12 studies)
+the Wald interval with REML-estimated components covered less than the nominal
+level (0.883 in 60 replications), as is usual with few studies. The models are
+recorded as [EQ-MEAS-INT-050], [EQ-MEAS-INT-051] and [EQ-MEAS-INT-052].
+
+```python
+from probstat.measurement import (
+    multivariate_between_moment,
+    multivariate_meta,
+    three_level_fit,
+    three_level_gls,
+)
+
+y = [0.10, 0.90, 0.50, 0.20, 1.10, -0.30, 0.60, 0.00, 0.80, 0.20]
+v = [0.04, 0.06, 0.05, 0.03, 0.08, 0.05, 0.04, 0.06, 0.07, 0.05]
+study = [1, 1, 1, 2, 2, 3, 3, 3, 4, 4]
+fit = three_level_fit(y, v, study, method="REML")
+fit.mean  # 0.392181
+fit.standard_error  # 0.134372
+fit.tau_within2  # 0.128648
+fit.tau_between2  # 0
+fit.within_share  # 1
+ml = three_level_fit(y, v, study, method="ML")
+ml.tau_between2  # 0
+flat = three_level_fit(y, v, study, fix_within2=0.0)
+flat.tau_between2  # 0.00768194
+three_level_gls(y, v, study, 0.0, 0.0)[0]  # 0.355588
+effects = [
+    (0.10, 0.90),
+    (0.85, 0.20),
+    (-0.30, 0.50),
+    (0.70, -0.10),
+    (1.00, 1.20),
+    (0.20, 0.30),
+]
+within = [
+    ((0.04, 0.01), (0.01, 0.05)),
+    ((0.06, 0.02), (0.02, 0.04)),
+    ((0.05, 0.00), (0.00, 0.06)),
+    ((0.03, 0.01), (0.01, 0.03)),
+    ((0.07, 0.02), (0.02, 0.05)),
+    ((0.04, 0.01), (0.01, 0.04)),
+]
+mv = multivariate_meta(effects, within, method="REML")
+mv.mean[0]  # 0.411277
+mv.mean[1]  # 0.476322
+mv.between[0][0]  # 0.189437
+mv.between[0][1]  # -0.0211177
+mv.between[1][1]  # 0.18327
+mv.standard_errors[0]  # 0.19867
+mm = multivariate_between_moment(effects, within)
+mm[0][0]  # 0.201049
+mm[0][1]  # -0.00438379
+diag = multivariate_meta(effects, within, structure="diagonal")
+diag.between[1][1]  # 0.186363
+```
+
+## 99. Stopping with a budget of readings, an unknown noise variance and a skewed error
+
+Conformity decisions in the guide so far assumed that the noise standard
+deviation is known and the error is symmetric, and the one-step look-ahead rule
+of the conformity sections stops whenever one more reading does not pay, even when two
+together would. Three additions close part of that gap. First, a finite
+formulation of the cost-based stopping problem: the true value takes finitely
+many values, each reading falls into one of finitely many classes (a go/no-go
+gauge has two), a reading costs `c`, a false accept `c_A` and a false reject
+`c_R`, and at most `N` readings may be taken. Backward induction over reading
+histories returns the optimal policy as a table together with its expected cost
+and expected number of readings; the cost equals that of the cheapest of all
+policies, which the tests confirm by listing every action table of a small
+problem. Second, an unknown noise variance. With a normal-inverse-gamma state
+the measurand and the next reading are Student-t laws with `2a` degrees of
+freedom, each reading adds half a degree, and the stopping problem lives on the
+two-dimensional state of the mean and the scale; the rule integrates the
+predictive of the next reading numerically, so its cost grows like the number
+of nodes to the power of the horizon, and the error of that integral (3.7e-4 at
+the default for one reading) is stated in the ADR. As the prior on the variance
+concentrates, the results approach the known-variance ones at a rate of one over
+the shape. Third, a skew-normal reading error with mean zero and a stated
+standard deviation: for a normal prior the posterior is again skew-normal, so
+the specific risks need two bivariate normal probabilities, and the global
+risks are one-dimensional integrals. A positive shape lengthens the upper
+tail; a reading close to the upper limit then carries a smaller conformance
+probability than the normal error with the same standard deviation gives.
+
+```python
+from probstat.risk import (
+    DiscreteConformityProblem,
+    NormalInverseGamma,
+    SkewNormalError,
+    TwoSidedSpec,
+    global_risks_skew_normal,
+    normal_error,
+    optimal_stopping_discrete,
+    specific_risks_nonnormal,
+    specific_risks_skew_normal,
+    unknown_variance_stopping,
+)
+
+gauge = DiscreteConformityProblem(
+    (0.3, 0.4, 0.3),
+    (False, True, False),
+    ((0.85, 0.15), (0.5, 0.5), (0.15, 0.85)),
+    0.04,
+    1.0,
+    1.5,
+    3,
+)
+plan = optimal_stopping_discrete(gauge)
+spec = TwoSidedSpec(9.0, 11.0, 10.0, 5.0, 0.05)
+state = NormalInverseGamma(10.6, 1.0, 2.5, 0.4)
+after = state.update_batch([10.4, 10.9])
+one = unknown_variance_stopping(state, spec, 1)
+two = unknown_variance_stopping(state, spec, 2)
+skew = SkewNormalError(0.5, 6.0)
+risk_skew = specific_risks_skew_normal(10.45, 10.0, 0.5, skew, lower=9.5, upper=10.5)
+risk_norm = specific_risks_nonnormal(
+    10.45, 10.0, 0.5, normal_error(0.5), lower=9.5, upper=10.5
+)
+lot = global_risks_skew_normal(
+    10.0,
+    0.4,
+    SkewNormalError(0.25, 3.0),
+    lower=9.5,
+    upper=10.5,
+    accept_lower=9.6,
+    accept_upper=10.4,
+)
+
+plan.no_reading_cost  # 0.6
+plan.optimal_cost  # 0.48538
+plan.expected_readings  # 2.647
+plan.action(())  # continue
+state.conformance_probability(9.0, 11.0)  # 0.813230
+after.conformance_probability(9.0, 11.0)  # 0.937742
+one.stop_loss  # 1.86770
+one.optimal_cost  # 1.25447
+two.optimal_cost  # 1.03747
+two.expected_readings  # 1.61730
+skew.omega  # 0.810482
+risk_skew.conformance_probability  # 0.677099
+risk_norm.conformance_probability  # 0.761509
+lot.consumer_risk  # 0.0338725
+lot.producer_risk  # 0.217561
+```
+
+Three readings of a go/no-go gauge are worth 0.115 in expected cost against
+deciding at once (0.485 against 0.6), and the optimal policy takes 2.65 of them
+on average. With the noise variance unknown, one reading lowers the expected
+cost from 1.868 to 1.254 and a second to 1.037; the conformity probability of
+0.813 rises to 0.938 after two readings of 10.4 and 10.9. For a reading of 10.45
+against the upper limit 10.5 the skewed error (shape 6) gives 0.677 and the
+normal error 0.762 at the same standard deviation. The numerical stopping rule
+and the sampling of the skew-normal error are checked in
+`tests/test_risk_conformity_stopping.py`.
+
+The finite stopping rule, the normal-inverse-gamma state and the
+skew-normal risks are recorded as [EQ-MEAS-CONF-030] to [EQ-MEAS-CONF-035].
+
+## 100. Nested and destructive gauge layouts and laboratories that share an error
+
+Two gauge layouts cannot cross every operator with every part. In a nested
+layout each operator measures parts of their own, `y_ijk = mu + O_i + P(O)_ij
++ e_ijk`, and the operator variance is separated from the part variation only
+through the nesting. The ANOVA of `nested_gauge_study` gives the three mean
+squares, and every component or sum of components is a linear combination of
+their expectations (`sigma_e^2 = E_E`, `sigma_P(O)^2 = (E_P - E_E) / r`,
+`sigma_O^2 = (E_O - E_P) / (b r)`). `satterthwaite_interval` matches the first
+two moments of such a combination to a scaled chi-square: exact for the
+repeatability, which is one mean square, approximate for the rest. The shares of
+the total variance (gauge, part, operator) come from `share_interval`, which
+inverts a Wald statistic with Satterthwaite-type degrees of freedom; it is a
+heuristic derived here. In 250 simulated studies with four operators the
+repeatability interval covered 0.948, the others 0.92 to 0.97, the gauge and
+part shares 0.99 (too wide) and the operator share 0.83 (too narrow, it rests on
+three degrees of freedom): read the shares of a nested study with few operators
+as a rough range, not as a 95 % statement.
+
+In a destructive layout each part is read once, so only batches can be
+sampled: `y_ij = mu + B_i + w_ij`, with `w_ij` the part-to-part variation
+inside a batch plus the repeatability. The within-batch mean square estimates
+their sum, `sigma_w^2`, and nothing in the data separates the two: the
+covariance of the readings, and the Fisher information of the three variances,
+see only the sum (the information matrix has two equal rows). The result
+therefore states `identifiable = False` and bounds the repeatability by
+`[0, sigma_w^2]`; a separate repeated study of a stable reference, entered as a
+mean square with its degrees of freedom, identifies it. The within-batch
+variance and the batch share `sigma_B^2 / (sigma_B^2 + sigma_w^2)` have exact
+intervals (chi-square and `F` pivots); the batch and total variances use the
+Satterthwaite construction.
+
+Laboratories that share a reference, an apparatus or a team break the
+independence of the consensus model. `correlated_consensus` states the
+covariance `Sigma = tau^2 C + diag(u^2)` with `C` given by groups and a
+within-group correlation (or by pairs), returns the generalized-least-squares
+value `1' Sigma^-1 x / 1' Sigma^-1 1` with variance `1 / 1' Sigma^-1 1`, and
+puts beside it the independent-weights answer: the uncertainty such an
+analyst states, the one the estimator really has and the coverage of the
+interval built on the stated value. At `rho = 0` it is the existing consensus.
+With `rho = 0.7` in groups of 3, 3 and 2 the stated uncertainty was 0.69 of the
+true one and the nominal 95 % interval covered 0.82 (simulated 0.835, standard
+error 0.006); modelling the correlation restored 0.954 with `tau^2` known and
+0.876 with `tau^2` estimated by DerSimonian-Laird from the 8 results. Weights
+can turn negative. The formulas are derived here (EQ-MEAS-MSA-030 to
+EQ-MEAS-MSA-034) and checked in the tests against dense projection matrices,
+exact rational algebra and seeded simulation.
+
+```python
+from probstat.measurement import (
+    correlated_consensus,
+    destructive_gauge_intervals,
+    nested_gauge_intervals,
+)
+
+nested = [
+    [[9.7, 9.8], [10.3, 9.9], [9.0, 9.3], [8.8, 8.9]],
+    [[10.2, 10.2], [10.2, 10.3], [11.9, 11.9], [10.3, 10.3]],
+    [[10.5, 10.3], [9.4, 9.2], [10.9, 11.4], [9.6, 9.7]],
+    [[9.3, 9.1], [10.0, 9.7], [9.7, 9.3], [9.8, 9.7]],
+    [[10.1, 10.0], [10.9, 11.1], [10.4, 10.6], [11.1, 11.2]],
+    [[10.2, 10.3], [10.4, 10.6], [10.5, 10.5], [10.0, 9.9]],
+]
+destructive = [
+    [5.1, 5.4, 4.9, 5.2],
+    [6.0, 5.7, 6.2, 5.9],
+    [4.6, 4.9, 4.4, 4.8],
+    [5.5, 5.3, 5.8, 5.6],
+    [5.9, 5.6, 6.1, 5.7],
+]
+x = [10.12, 10.31, 9.95, 10.48, 10.05, 10.62]
+u = [0.05, 0.08, 0.06, 0.1, 0.05, 0.09]
+groups = [0, 0, 0, 1, 1, 1]
+
+ni = nested_gauge_intervals(nested)
+di = destructive_gauge_intervals(destructive)
+plain = correlated_consensus(x, u, tau2=0.05)
+shared = correlated_consensus(x, u, tau2=0.05, groups=groups, rho=0.6)
+
+ni.components["repeatability"].estimate  # 0.0225
+ni.components["repeatability"].lower  # 0.0137181
+ni.components["repeatability"].upper  # 0.0435443
+ni.components["operator"].estimate  # 0.185781
+ni.components["operator"].lower  # 0.05304
+ni.components["operator"].upper  # 5.11753
+ni.shares["gauge"].estimate  # 0.382643
+ni.shares["gauge"].lower  # 0
+ni.shares["gauge"].upper  # 0.778236
+di.identifiable  # False
+di.within.estimate  # 0.0456667
+di.repeatability_bound[1]  # 0.109388
+di.batch_share.estimate  # 0.851036
+di.batch_share.lower  # 0.568493
+di.batch_share.upper  # 0.980905
+plain.mu  # 10.2443
+plain.u_mu  # 0.0960647
+shared.mu  # 10.2364
+shared.u_mu  # 0.138593
+shared.coverage_ignoring  # 0.825532
+shared.design_effect  # 2.0814
+```
+
+The nested and destructive layouts and the correlated consensus are
+recorded as [EQ-MEAS-MSA-030] to [EQ-MEAS-MSA-034].
+
+## 101. Quasi-Monte Carlo, control variates and importance sampling for the gain study
+
+The nested estimator of the expected information gain is only one way to
+estimate the integral behind a design's value. When the inner expectation is
+known exactly, as for a linear-Gaussian design with a shared offset, the gain
+is the mean of an outer-loop integrand `g(z)` over a standard normal vector
+`z`, and any estimator of a normal expectation can be measured against the
+closed form. `gain_integrand` builds that integrand: `E g` is the physics-only
+gain with the offset marginalized, and two centred quadratic forms of known
+mean zero come with it as control variates.
+
+Three estimators are offered, each with its own standard error.
+`randomized_qmc_normal_mean` maps randomly shifted lattice points or Halton
+points with random digit permutations through the normal inverse distribution
+function; each replicate mean is unbiased, the replicates are independent, and
+`s / sqrt(R)` is the error estimate, so no rate of convergence is assumed.
+`control_variate_normal_mean` fits the coefficients on the same draws; the
+estimate is then biased by order `1 / N` and the reported standard error is
+slightly small, and `optimal_control_variate` gives the closed-form residual
+variance `sigma^2 - c' H^-1 c` for planning. `importance_sampling_normal_mean`
+draws from a diagonal normal proposal and returns the unbiased plain estimate,
+the self-normalised one and the effective sample size `(sum w)^2 / sum w^2`;
+under the nominal proposal every weight is one and both equal plain Monte
+Carlo. `reduction_error_study` repeats named estimators over seeds and reports
+the bias, the root-mean-square error and the ratio of two errors. A ratio is a
+measurement at one integrand, dimension, budget and seed.
+
+In the scalar design `y = theta + e` with prior variance 4 and noise variance
+0.5 the exact gain is `0.5 ln(1 + 4 / 0.5)`. At 512 evaluations the control
+variates cut the variance to 0.107 of the plain value, against the closed form
+`r / (s + r) = 0.111`.
+
+```python
+import math
+from probstat.design import (
+    control_variate_normal_mean,
+    gain_integrand,
+    importance_sampling_normal_mean,
+    optimal_control_variate,
+    plain_normal_mean,
+    randomized_qmc_normal_mean,
+)
+
+gain = gain_integrand([[1.0]], [0.5], [[4.0]])
+plain = plain_normal_mean(gain.function, gain.dimension, 512, seed=5)
+qmc = randomized_qmc_normal_mean(
+    gain.function, gain.dimension, 64, replicates=8, seed=5
+)
+cv = control_variate_normal_mean(
+    gain.function, gain.controls, gain.control_means, gain.dimension, 512, seed=5
+)
+closed = optimal_control_variate(4 / 4.5, (2 / 4.5, -2 / 4.5), ((0.5, 0.0), (0.0, 0.5)))
+tilted = importance_sampling_normal_mean(
+    lambda z: z[0] ** 2, 1, 2000, shift=0.5, seed=5
+)
+
+gain.exact  # 1.09861
+plain.value  # 1.10276
+plain.standard_error  # 0.0412412
+qmc.value  # 1.10241
+qmc.standard_error  # 0.00962653
+cv.value  # 1.09725
+cv.standard_error  # 0.0135051
+cv.variance_ratio  # 0.107234
+closed.variance_ratio  # 0.111111
+tilted.plain_value  # 0.938212
+tilted.value  # 0.937171
+tilted.effective_sample_size  # 1583.92
+```
+
+The study estimators are recorded as [EQ-MEAS-DES-036] to
+[EQ-MEAS-DES-040].
+
+## 102. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -7543,3 +8198,71 @@ has not been made.
   the resident size of the process, and the values of small rows are
   dominated by the fixture file that every case reads; compare rows by order
   of magnitude, not by the last digit.
+- Treating the 30-term `nutation_in_longitude_arcsec` as the full IAU 2000A
+  series: terms 31 to 1365 are not included and the circular states no
+  truncation error. When millisecond-of-arc accuracy matters, compute `Delta
+  psi` from the full series elsewhere and pass it as `dpsi_arcsec`.
+- Adding `240 lambda` seconds to GAST with the geodetic longitude: LAST needs
+  the longitude corrected for polar motion (eq. 2.16), which `sidereal_times`
+  applies and `local_sidereal_time` does not (it uses the longitude it is
+  given). The formula is first order and is refused at the poles.
+- The weight of `tv_reconstruction` multiplies an unsquared penalty and the
+  data are used as given: a noise standard deviation other than one means
+  scaling the rows of `y` and `H` first, and the same `lambda` then means
+  something else. Total variation also shrinks every segment by about
+  `lambda / L` (length `L`), so a short plateau loses most of its height; read
+  the levels with that bias in mind and never compare them with a Tikhonov
+  estimate at "the same" weight, because the two weights are not on one scale.
+- Order criteria are only comparable on one set of residuals, and AIC and FPE
+  keep a positive chance (about 16 % per extra coefficient) of choosing an
+  order that is too large however long the record. A selected order is a
+  candidate model, not a verdict: check the residuals of the chosen fit, and
+  read `failures` before concluding that a missing order was worse.
+- The initial sequence estimators are overestimates, and the positive one is the
+  largest: on short chains the effective size is underestimated and the thinning
+  step is on the safe side, but a chain that is not reversible
+  has no guarantee. A thinning step computed from
+  64 draws can be about half of the one computed from a longer run of the same
+  chain, because the sum is cut early.
+- The fifth-degree rule has negative weights for dimension five and above, so a
+  covariance assembled from it can be indefinite and the filter refuses it; it is
+  exact for more polynomials than the third-degree rule, not necessarily closer
+  on a given nonlinear model.
+- In the three-level model the two variance components trade off when few
+  studies have more than one estimate: the fit may put all heterogeneity into
+  one component and zero into the other (the example above), and with one
+  estimate per study only `tau_w^2 + tau_b^2` is identified and the fit is
+  refused. Report the pair, not one component, and compare with `fix_within2`.
+- Wald intervals of the pooled mean with estimated variance components cover
+  less than the nominal level with few studies (0.883 over 60 replications at
+  12 studies; 0.83 and 0.75 over 12 multivariate replications at 8 studies);
+  the multivariate ML and REML fits are local maxima from three starts, and the
+  moment estimate is truncated to a semidefinite matrix.
+- `unknown_variance_stopping` integrates the Student-t predictive numerically
+  at every stage, so its work grows like `(panels * order)^horizon` and its value
+  carries an algebraic quadrature error (3.7e-4 at the default 8 by 12 nodes for
+  one reading); raise `panels` and `order` for a tighter value, and do not use a
+  horizon above three. The prior is the conjugate one in which the variance of the
+  measurand scales with the noise variance, not an independent prior on both.
+- `SkewNormalError(sd, shape)` has mean zero by construction, so a skewed error
+  with a bias needs the bias modelled separately; with a positive shape a reading
+  just below an upper limit is less conforming than a normal error of the same
+  standard deviation suggests. For a reading far on the side where the error
+  density is negligible the specific risk is refused or loses relative accuracy.
+- A destructive study reports `sigma_w^2`, not a repeatability: dividing it by
+  the total variance gives an upper bound on the gauge share, not an estimate,
+  and no number of batches or parts per batch changes that; add a repeated
+  study of a stable reference or state the bound.
+- Treating correlated laboratories as independent understates the uncertainty
+  of the consensus (stated 0.69 of the true value in the simulated case, so a
+  nominal 95 % interval covers about 82 %); modelling the correlation needs the
+  group structure and `rho` stated from knowledge of the traceability chain,
+  because the data of a few laboratories cannot estimate them.
+- A ratio of root-mean-square errors between quasi-Monte Carlo and plain Monte
+  Carlo is a measurement for the integrand, dimension, budget and seed used; it
+  is not a rate and need not hold for another integrand. Compare estimators at equal evaluation counts.
+- A control coefficient fitted on the same draws makes the estimate slightly
+  biased and its standard error slightly small, and a small effective sample
+  size of an importance sampler means degenerate weights: read
+  `effective_sample_size` before the estimate, and use the plain form when
+  unbiasedness matters more than variance.

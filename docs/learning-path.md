@@ -503,7 +503,11 @@ non-normal conformity and probability boxes (sections 82 to 87), and
 heterogeneity with a profile-likelihood interval, Bayesian gauge intervals and
 estimated-baseline run lengths, unbalanced split plots and carryover, unknown
 error variances and shared references, drift with time to out-of-tolerance,
-betting without replacement and pure-error benchmarks (sections 88 to 94).
+betting without replacement and pure-error benchmarks (sections 88 to 94), and
+apparent sidereal time, total-variation reconstruction and order selection,
+initial sequence estimators and a fifth-degree rule, multilevel meta-analysis,
+cost-based stopping, nested and destructive gauge layouts and variance
+reduction for the gain study (sections 95 to 101).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

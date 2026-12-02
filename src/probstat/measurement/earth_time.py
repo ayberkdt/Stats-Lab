@@ -23,7 +23,7 @@ This module adds the time arguments that the Earth-orientation formulas need:
 UT1 is carried as a split day count (whole days and a fraction since J2000.0)
 so that the angle keeps double precision at present dates. The equation of the
 equinoxes (eqs. 2.13 and 2.14), apparent sidereal time and local sidereal time
-are not implemented.
+are in :mod:`probstat.measurement.sidereal_time`.
 
 References:
     [REF-KAPLAN-USNO-C179-2005], [REF-IERS-BULLETIN-A-2026-11-26],
