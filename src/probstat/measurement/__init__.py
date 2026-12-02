@@ -301,6 +301,16 @@ from .fusion_ext import (
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
 from .imputation_vector import VectorPooledEstimate, rubin_pool_vector
+from .inference_ext import (
+    ProfileAdapterResult,
+    RobustFusion,
+    SbcResult,
+    conjugate_normal_sbc,
+    numerical_hessian,
+    profile_adapter,
+    robust_fusion,
+    simulation_based_calibration,
+)
 from .instrument_chain import (
     AccuracyStatement,
     ChainResult,
@@ -1084,4 +1094,12 @@ __all__ = [
     "TemperatureResponseStage",
     "as_extended",
     "exact_log_likelihood",
+    "ProfileAdapterResult",
+    "RobustFusion",
+    "SbcResult",
+    "conjugate_normal_sbc",
+    "numerical_hessian",
+    "profile_adapter",
+    "robust_fusion",
+    "simulation_based_calibration",
 ]

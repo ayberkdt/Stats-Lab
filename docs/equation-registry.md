@@ -32069,6 +32069,33 @@ Distinct times `t_0 < t_1 < ...`; between them `m_k^- = F(t_k - t_(k-1)) m_(k-1)
 - Code: `measurement.fusion_ext.async_fusion`, `measurement.fusion_ext.AsyncFusion`, `measurement.fusion_ext.SensorMeasurement`, `measurement.fusion_ext.Innovation`.
 - Source: sequential Kalman updating, [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read), and the exact discretization of [EQ-MEAS-FUS-013]; checked here against [EQ-MEAS-FUS-012].
 
+### EQ-MEAS-FUS-015 — Profile likelihood of one parameter, likelihood-ratio interval and flatness
+
+`nll_prof(t) = min_{theta_-i} nll(theta | theta_i = t)`, `LR(t) = 2 (nll_prof(t) - nll_min)`, interval `{t : LR(t) <= chi2_{1, p}}`; Wald `theta_i +- z_{(1+p)/2} sqrt((H^-1)_ii)` with `H = d^2 nll / d theta^2`
+
+- Domain: a true negative log-likelihood and a grid bracketing the estimate; the Hessian by central differences of step `1e-4 (1 + |theta_i|)`. Classification: `flat_profile` if `max LR <= tol * chi2_{1, p}` (default `tol = 1e-3`), `practically_nonidentifiable` if a side of the interval is not bounded inside the grid, otherwise `identified`. A grid cannot prove structural non-identifiability; a flat profile is a candidate to confirm by the Jacobian rank.
+- Meaning: for a straight line with known noise the profile is exactly quadratic, `LR(t) = ((t - b) / se)^2` (observed to 1e-6), and the profile interval `[1.84052, 2.14281]` equals the Wald interval `[1.84045, 2.14288]` for slope 1.99167 and `se = 0.0771517` within the linear-interpolation bound `h^2 / (8 d)`. For the offset-plus-intercept design of FX-11-OFFSET-CONFOUNDING the profile of the offset is flat (largest ratio 2e-16, singular values 3.16228 and 0, Hessian singular, no Wald interval); with the anchor the singular values are 3.24422 and 0.689248, `Var(c) = 6/5` and the profile interval is `c +- 1.959964 sqrt(6/5)`.
+- Code: `measurement.inference_ext.profile_adapter`, `measurement.inference_ext.ProfileAdapterResult`, `measurement.inference_ext.numerical_hessian`.
+- Source: [REF-RAUE-ETAL-2009] (profile likelihood and the flat versus non-crossing profile), through `inverse.profile_likelihood`; Wilks' threshold `chi2_{1, p}`.
+
+### EQ-MEAS-FUS-016 — Robust fusion with a Student-t or two-component mixture error model
+
+Student `t`: `w_i = (nu + 1) / (nu + z_i^2)`, `z_i = (y_i - mu) / s_i`. Mixture `(1 - pi) N(mu, s_i^2) + pi N(mu, kappa s_i^2)`: `g_i = pi phi_kappa(z_i) / ((1 - pi) phi(z_i) + pi phi_kappa(z_i))`, `w_i = (1 - g_i) + g_i / kappa`, `pi = mean g_i`. Both: `mu = sum (w_i / s_i^2) y_i / sum (w_i / s_i^2)`; `u = 1 / sqrt(-l'')`
+
+- Domain: independent laboratory errors with declared standard uncertainties `s_i > 0`, `nu > 0`, `kappa > 1`, at least three laboratories; the iteration is expectation-maximization (iteratively reweighted least squares) from the generalized-least-squares start and stops when the estimate moves by less than `1e-12 min s_i`. `u` is the asymptotic curvature of the marginal log-likelihood by a central second difference.
+- Meaning: with all weights one this is generalized least squares, `mu = sum y_i / s_i^2 / sum 1 / s_i^2`; at `nu = 1e12` it agrees with it to relative 1e-9. In general `|mu_rob - mu_gls| <= (r_max / r_min - 1) sum g_i |y_i - mu_gls|` with `g_i` the normalized generalized-least-squares weights and `r_i` the robust weights. Six laboratories with one at 10.6 (declared 0.04, 14 standard uncertainties away from the rest): generalized least squares gives 10.10014, the five clean laboratories 10.01449, the `t` model (`nu = 4`) 10.01711 with that laboratory's weight 0.0231, the mixture 10.01884 with outlier probability 1.0 and estimated `pi = 0.217` (`kappa = 25`).
+- Code: `measurement.inference_ext.robust_fusion`, `measurement.inference_ext.RobustFusion`.
+- Source: [REF-LANGE-LITTLE-TAYLOR-1989] (the `t` model as a scale mixture and its EM algorithm; catalogue entry only, not read) and [REF-DEMPSTER-LAIRD-RUBIN-1977] (EM); the weights, the fixed-point and curvature checks are derived and verified here against an independently coded marginal log-likelihood. The error model is a declaration, not a result of the data.
+
+### EQ-MEAS-FUS-017 — Simulation-based calibration ranks and their chi-square test
+
+`theta~ ~ p(theta)`, `y ~ p(y | theta~)`, `theta_1 .. theta_S ~ p(theta | y)`; `r = #{s : theta_s < theta~}` (ties placed uniformly at random among the equal draws); `r ~ Uniform{0, .., S}` if the posterior is exact; `X^2 = sum_b (n_b - L / B)^2 / (L / B) ~ chi2_{B-1}`
+
+- Domain: `L` replications, `S + 1` divisible by the bin count `B`, expected count `L / B >= 5` for the chi-square approximation; scalar parameter. With `u = (r + 1/2) / (S + 1)` the standardized mean `(ubar - 1/2) / sqrt(Var(u) / L)` and mean square deviation `(mean (u - 1/2)^2 - E) / sqrt(Var / L)` use the exact moments of the discrete uniform; above 3 in absolute value they tag `posterior_too_low` or `posterior_too_high` (mean) and `overconfident` (U-shaped ranks) or `underconfident` (hump-shaped ranks) (spread).
+- Meaning: for `theta ~ N(0, 2^2)`, five readings of noise 1, `L = 2000`, `S = 63`, `B = 16` (seed 20261202), the exact posterior gives `X^2 = 19.12`, `p = 0.208` (not flagged); a posterior standard deviation multiplied by 0.7 gives `X^2 = 523.0` (overconfident), by 1.4 gives `X^2 = 241.3` (underconfident) and a mean shifted by 0.3 posterior standard deviations gives `X^2 = 142.7` (`posterior_too_high`). A discrete parameter on `{0, .., 4}` with an exact posterior stays uniform once ties are placed uniformly among the equal draws (more than half the cycles have ties).
+- Code: `measurement.inference_ext.simulation_based_calibration`, `measurement.inference_ext.conjugate_normal_sbc`, `measurement.inference_ext.SbcResult`.
+- Source: [REF-TALTS-ETAL-2018] (rank statistics and the tie rule; catalogue entry only, not read); the chi-square test of the binned ranks and the rank moments are derived here. A passed test is necessary, not sufficient, for a correct posterior.
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction
@@ -33015,6 +33042,42 @@ arcsine: `u^2 = a^2 / 2`, `Q(p) = c - a cos(pi p)`; CTrap: `u^2 = (b - a)^2 / 12
 - Meaning: the ratio is 1.7321 at `n = 4`, 1.4142 at `n = 5`, 1.1339 at `n = 10` and 1.0364 at `n = 30`; the factor that multiplies the posterior standard deviation to reach the 95 % interval is below 2 for `n >= 5` (1.9632 at `n = 5`). Both evaluations give the same interval; only the number called standard uncertainty differs.
 - Code: `uq.gum_bayes.type_a_comparison_table`, `uq.gum_bayes.TypeAComparisonRow`.
 - Source: [REF-JCGM-101-2008] clause 6.4.9 and [REF-JCGM-100-2008] clause 4.2.
+
+### EQ-MEAS-GUM-023 — First-order covariance of a functional measurand on a grid
+
+`C = J S J^T`, `J_jk = d y(t_j; x) / d x_k`, `u_j = sqrt(C_jj)`, `r_jk = C_jk / (u_j u_k)`
+
+- Domain: a curve `y(t; x)` evaluated at grid points `t_1 .. t_m` with an input vector `x` of covariance `S` positive semidefinite (a singular `S` is accepted); derivatives by automatic differentiation or central steps of one standard uncertainty.
+- Meaning: the uncertainty of a curve is its full covariance, not `m` separate standard uncertainties. For `y = x_0 + x_1 t` the covariance is `S_00 + (t_j + t_k) S_01 + t_j t_k S_11` and the code reproduces it at relative 1e-12; for a shared reference `y(t_j) = b + e_j` with `var b = 4`, `var e = 1` it is `[[5, 4], [4, 5]]` with difference variance 2 and mean variance 4.5 (FX-02-SHARED-REF).
+- Code: `uq.gum_functional.propagate_functional_gum`, `uq.gum_functional.FunctionalPropagation`.
+- Source: [REF-JCGM-102-2011] (multivariate propagation); the curve is the vector output of that propagation.
+
+### EQ-MEAS-GUM-024 — Monte Carlo curve covariance and simultaneous (sup-t) band
+
+`Chat_jk = sum_i (y_ij - ybar_j)(y_ik - ybar_k) / (N - 1)`; `M_i = max_j |y_ij - c_j| / s_j`; `k_p = M_(ceil(p N))`; band `c_j +- k_p s_j`
+
+- Domain: `N >= 2` curves drawn from a normal input law; grid points with `s_j = 0` are excluded from the maximum and reported; `p` in `(0, 1)`. The Monte Carlo standard error of the mean is `u / sqrt(N)`, that of a standard uncertainty `u sqrt((kappa - 1) / (4 N))` with `kappa` the sample kurtosis, and that of `k_p` half the spread of the order statistics one binomial standard deviation around the quantile.
+- Meaning: pointwise 95 % bands cover a whole two-point independent curve with probability `0.95^2 = 0.9025`, while the sup-t factor is the exact joint box half-width 2.236477 (FX-03-JOINT: 2.236476645; the pointwise factor is 1.959964). A rank-one curve `y = t x_0` has sup-t factor equal to the pointwise one; an affine curve on five points has a factor of about 2.2 between the pointwise 1.96 and the Bonferroni bound.
+- Code: `uq.gum_functional.propagate_functional_mc`, `uq.gum_functional.simultaneous_band`, `uq.gum_functional.gaussian_band`, `uq.gum_functional.band_coverage`, `uq.gum_functional.compare_functional`, `uq.gum_functional.CurveBand`, `uq.gum_functional.CurveBandCoverage`, `uq.gum_functional.FunctionalComparison`.
+- Source: [REF-JCGM-102-2011] (joint coverage) and [REF-JCGM-101-2008] (Monte Carlo propagation); the maximum-standardized-deviation band follows the roadmap statement of the simultaneous bands, the order-statistic quantile and its standard error are the usual empirical ones.
+
+### EQ-MEAS-GUM-025 — Predictive `t` law of a linear output under a common-variance posterior
+
+`Y = c^T X`, `X | s^2 ~ N(m, s^2 V)`, `s^2 ~ InvGamma(alpha, beta)` gives `Y ~ t_{2 alpha}(c^T m, beta c^T V c / alpha)`
+
+- Domain: `alpha, beta > 0`, `V` positive semidefinite, `c^T V c > 0`; the standard deviation `scale sqrt(2 alpha / (2 alpha - 2))` exists for `alpha > 1` and is `None` otherwise. Inputs from `uq.gum_bayes` share one variance parameter only when their `alpha` and `beta` are equal.
+- Meaning: the output of one input is the posterior of the mean of EQ-MEAS-GUM-021 (the five readings of FX-03-TYPEA-T give location 10.006, scale 0.01630951 and standard deviation 0.02306513). For `Y = X_1 - X_2` with `(m, kappa, alpha, beta) = (5, 4, 5, 2.5)` and `(3, 9, 5, 2.5)` the law is `t_10(2, 0.424918)`, and a seeded draw of `s^2` then `X | s^2` (40000 draws) reproduces the mean, the 2.5 %, 50 % and 97.5 % quantiles and the standard deviation within 4.5 Monte Carlo standard errors.
+- Code: `uq.gum_bayes_output.linear_output_posterior`, `uq.gum_bayes_output.JointNormalInverseGamma`, `uq.gum_bayes_output.common_variance_inputs`, `uq.gum_bayes_output.sample_common_variance_output`.
+- Source: conjugate algebra, the Gaussian scale mixture representation of the `t` law, checked here against sampling; link to [REF-JCGM-101-2008] clause 6.4.9 through EQ-MEAS-GUM-021.
+
+### EQ-MEAS-GUM-026 — Linear combination of independent `t` posteriors
+
+`E[Y] = sum c_i m_i`, `Var[Y] = sum c_i^2 s_i^2 nu_i / (nu_i - 2)`, `Y = sum c_i X_i`, `X_i ~ t_{nu_i}(m_i, s_i^2)` independent
+
+- Domain: the mean exists if every input with `c_i != 0` has `nu_i > 1`, the variance if every such input has `nu_i > 2`; otherwise they are `None`. Inputs with a zero coefficient do not count. The combination is not a `t` law, so its quantiles come from seeded draws with a distribution-free Monte Carlo standard error.
+- Meaning: with 6 and 9 degrees of freedom and `c = (2, -1.5)` the variance is the sum of the scaled input variances and a 40000-draw run agrees within 4.5 standard errors; three readings (2 degrees of freedom) give no variance, and a single active input gives exactly the scaled `t` quantiles. A Student-t likelihood for non-normal Type A readings, evaluated by quadrature, is not defined by the roadmap and is not provided.
+- Code: `uq.gum_bayes_output.linear_output_independent`, `uq.gum_bayes_output.IndependentTCombination`, `uq.gum_bayes_output.sample_independent_output`, `uq.gum_bayes_output.summarize_draws`, `uq.gum_bayes_output.DrawSummary`.
+- Source: moments of linear combinations of independent variables and the `t` variance `s^2 nu / (nu - 2)`; existence conditions as in [REF-JCGM-101-2008] clause 6.4.9 and [REF-JCGM-102-2011].
 
 ## Instrument response, quantization and observation chains (ADR-0149)
 
