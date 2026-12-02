@@ -8541,3 +8541,12 @@ metrology to historical Earth observations from satellites." *Metrologia*
 [10.1088/1681-7575/ab1705](https://doi.org/10.1088/1681-7575/ab1705). Cited
 for the principle that errors common to many pixels do not average away;
 only the abstract was consulted. Metadata matched against Crossref.
+
+## REF-ROBERTS-1959
+
+S. W. Roberts. "Control Chart Tests Based on Geometric Moving Averages."
+*Technometrics* 1(3), 239-250, 1959. The exponentially weighted moving
+average (EWMA) chart. Metadata taken from the measurement-roadmap reference
+ledger (entry R153, Crossref match); the paper itself was not read in full
+here (abstract only).
+DOI: [10.1080/00401706.1959.10489860](https://doi.org/10.1080/00401706.1959.10489860).

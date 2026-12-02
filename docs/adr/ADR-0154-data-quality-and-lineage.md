@@ -65,3 +65,72 @@ with its inputs and configuration.
 
 References: [REF-POSSOLO-2015], [REF-HUBER-1964], [REF-ROUSSEEUW-CROUX-1993],
 [REF-W3C-PROV-2013].
+
+## Amendment: datasets, covariance sidecars, resource limits, imputation and monitors
+
+Work package 09 continues with these additions, all standard library only
+and in `probstat.measurement` (layer 5):
+
+1. **`measurement.datasets`**: `ChannelSpec` (unit, scale type, time scale,
+   epoch, source IDs), `MeasurementDataset` (unique record IDs, one finite
+   column per channel with `None` for a missing value, optional timestamps
+   as `foundations.timescales.TimeStamp` values) with canonical JSON,
+   `DATASET_SCHEMA_VERSION = 1`, a SHA-256 digest, and refusal of unknown
+   schema versions [EQ-MEAS-QC-007]; `CovarianceSidecar`, dense or
+   `F F^T + diag(d)`, keyed to channel IDs, checked for symmetry and
+   positive semidefiniteness with `check_covariance`, with exact
+   restriction and reordering [EQ-MEAS-QC-009].
+2. **`measurement.limits`**: `ResourceLimits` (bytes, rows, columns, field
+   length, nesting depth) and readers for CSV, JSON and JSON Lines that raise
+   `ResourceLimitError` at the first violation, test the depth before the
+   parser runs and refuse `NaN`, `Infinity` and repeated keys
+   [EQ-MEAS-QC-008].
+3. **`measurement.imputation.rubin_pool`**: Rubin's rules with the
+   Barnard-Rubin degrees of freedom [EQ-MEAS-QC-010].
+4. **`measurement.monitors`**: `CusumMonitor` and `EwmaMonitor` on
+   standardized observations and the average run length by the Brook-Evans
+   Markov chain, one-sided and two-sided for the CUSUM [EQ-MEAS-QC-011],
+   [EQ-MEAS-QC-012].
+
+### Consequences
+
+- The `ResourceLimits` readers are new entry points; `read_indications_csv`
+  does not use them yet.
+- The Markov-chain ARL is an approximation that converges with the number of
+  cells; the two-sided CUSUM chain has `N^2` states and a dense solve, so
+  its cost grows as `N^6`. All ARL values assume independent standardized
+  observations; false-alarm rates under temporal dependence, run-level
+  holdout checks for telemetry and a sensitivity analysis for MNAR remain
+  open.
+- No time-scale conversion is added; the dataset refuses to subtract
+  timestamps of different scales or epochs.
+- HDF5, NetCDF and Parquet adapters are not started: the repository has
+  optional extras only for plotting and NumPy, and a format library would be
+  a new dependency.
+- Version-1 JSON is the only schema; no migration exists.
+
+### Verification evidence
+
+`tests/test_measurement_datasets_monitors.py` (no new fixtures; analytic
+recomputation and seeded simulation within four Monte Carlo standard errors):
+
+- Dataset JSON round trip, digest sensitivity, refusal of schema version 2,
+  repeated record IDs, ragged columns, unknown units, `NaN` and mixed clocks;
+  sidecar low-rank assembly against `F F^T + diag(d)` and restriction against
+  the dense oracle at relative 1e-12.
+- Resource limits: a 5 MB stream with `max_bytes = 1000` serves 1001 bytes; a
+  100000-deep array is refused before parsing.
+- Rubin's rules recomputed for `m = 5`, the Barnard-Rubin value, the limit
+  `nu_com -> infinity` and `B = 0`; a seeded proper-imputation study with the
+  mean of `T` against the variance of the pooled mean.
+- ARL: EWMA with `lambda = 1` equals `1 / P(|z| >= 3)` at relative 1e-12 for
+  1, 11 and 101 cells; a one-cell CUSUM equals `1 / P(z >= h + k)`; one-sided
+  CUSUM (`k = 0.5`, `h = 4`) goes 335.014, 335.280, 335.346, 335.362 for 50,
+  100, 200 and 400 cells; two-sided (`k = 0.5`, `h = 3`) with 8 and 16 cells
+  and Richardson extrapolation 58.81 against a simulation of 58.88 (standard
+  error 0.70); one-sided in-control 117.59 against 118.63 (1.47), shifted by 1
+  6.404 against 6.391 (0.043); EWMA (`lambda = 0.2`, `L = 2.8`) 312.95
+  against 308.02 (5.56), shifted by 1 9.397 against 9.307 (0.078).
+
+References: [REF-RUBIN-1987], [REF-BARNARD-RUBIN-1999], [REF-PAGE-1954],
+[REF-ROBERTS-1959], [REF-BROOK-EVANS-1972], [REF-W3C-PROV-2013].
