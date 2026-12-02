@@ -33,6 +33,11 @@ Main entry points:
         bound when averaging cannot help. ``AffineResponse``,
         ``PolynomialResponse``, ``Backlash``, ``FirstOrderSensor``,
         ``ExposureOperator`` and ``rotation_matrix`` model the instrument.
+    ``GaussMarkov``, ``RandomWalk``, ``FlickerApproximation``, ``Dither``,
+        ``sample_with_jitter``: noise, drift, timing jitter and dither with
+        closed-form moments; ``InstrumentSpec`` and ``MeasurementChain``
+        compose response, drift, noise, clipping and quantization in a
+        declared order.
     ``interpolate_with_covariance``, ``fit_clock``, ``robust_scale``,
         ``huber_location``, ``check_covariance``, ``quality_flags`` and
         ``Lineage``: covariance through resampling and clock alignment,
@@ -186,6 +191,19 @@ from .fusion import (
     simulate_random_walk_filter,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .instrument_chain import (
+    AccuracyStatement,
+    ChainResult,
+    ChainStage,
+    ClipStage,
+    DriftStage,
+    InstrumentSpec,
+    Linearization,
+    MeasurementChain,
+    NoiseStage,
+    QuantizeStage,
+    ResponseStage,
+)
 from .instruments import (
     AffineResponse,
     Backlash,
@@ -282,6 +300,22 @@ from .msa import (
     one_way_components,
     one_way_from_summaries,
     two_way_components,
+)
+from .noise_models import (
+    Dither,
+    DitheredReading,
+    DitherMoments,
+    FlickerApproximation,
+    GaussMarkov,
+    LinearDrift,
+    NoiseModel,
+    RandomWalk,
+    WhiteNoise,
+    dither_moments,
+    dithered_reading,
+    jitter_variance_first_order,
+    sample_with_jitter,
+    sinusoid_jitter_mse,
 )
 from .polynomial import (
     CalibrationPrediction,
@@ -597,4 +631,29 @@ __all__ = [
     "TraceabilityState",
     "ValidityAssessment",
     "recalibration_interval",
+    "AccuracyStatement",
+    "ChainResult",
+    "ChainStage",
+    "ClipStage",
+    "DriftStage",
+    "InstrumentSpec",
+    "Linearization",
+    "MeasurementChain",
+    "NoiseStage",
+    "QuantizeStage",
+    "ResponseStage",
+    "Dither",
+    "DitheredReading",
+    "DitherMoments",
+    "FlickerApproximation",
+    "GaussMarkov",
+    "LinearDrift",
+    "NoiseModel",
+    "RandomWalk",
+    "WhiteNoise",
+    "dither_moments",
+    "dithered_reading",
+    "jitter_variance_first_order",
+    "sample_with_jitter",
+    "sinusoid_jitter_mse",
 ]
