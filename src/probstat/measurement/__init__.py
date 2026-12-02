@@ -198,24 +198,6 @@ from .calibration_models import (
     proportional_eiv_monte_carlo,
     real_polynomial_roots,
 )
-from .consistency import (
-    ConsistencyTest,
-    GlsFusion,
-    InconsistencyScreen,
-    KalmanRun,
-    NuisanceElimination,
-    chi_square_quantile,
-    eliminate_nuisance,
-    gls_fusion,
-    gls_fusion_from_source_graph,
-    linear_kalman_filter,
-    nees_statistics,
-    nees_test,
-    nis_statistics,
-    nis_test,
-    normalized_statistics_test,
-    screen_inconsistent,
-)
 from .calibration_nonlinear import (
     CalibrationInterval,
     CorrelatedStandardsFit,
@@ -233,6 +215,24 @@ from .calibration_nonlinear import (
     line_calibration_design,
     nonlinear_calibration_fit,
     nonlinear_inverse_prediction,
+)
+from .consistency import (
+    ConsistencyTest,
+    GlsFusion,
+    InconsistencyScreen,
+    KalmanRun,
+    NuisanceElimination,
+    chi_square_quantile,
+    eliminate_nuisance,
+    gls_fusion,
+    gls_fusion_from_source_graph,
+    linear_kalman_filter,
+    nees_statistics,
+    nees_test,
+    nis_statistics,
+    nis_test,
+    normalized_statistics_test,
+    screen_inconsistent,
 )
 from .datasets import (
     DATASET_SCHEMA_VERSION,
