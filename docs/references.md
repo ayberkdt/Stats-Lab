@@ -7911,6 +7911,19 @@ the insertion of leap seconds on the advice of the IERS, the reason a
 conversion between UTC and an atomic scale needs a leap-second table.
 URL: <https://www.bipm.org/en/time-metrology>.
 
+## REF-IANA-LEAP-SECONDS-LIST
+
+International Earth Rotation and Reference Systems Service, Earth Orientation
+Center (Paris Observatory), as distributed in the IANA time zone database.
+*leap-seconds.list*. Text file of the leap seconds applied to UTC since 1972,
+public domain. Read from a local copy of the file (the text itself, not a
+rendered page) for the 28 rows of NTP seconds and `TAI - UTC`, the dates in
+clear, the last-update stamp (NTP 3992312697), the expiry (NTP 4023129600,
+28 June 2027), the hash line, and the remark that a negative leap second is
+theoretically possible but has not occurred. The readme of the hash that the
+file points to was not read.
+URL: <https://data.iana.org/time-zones/tzdb/leap-seconds.list>.
+
 ## REF-BIPM-SI-2019
 
 Bureau International des Poids et Mesures. *The International System of

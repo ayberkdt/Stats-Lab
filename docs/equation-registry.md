@@ -33211,6 +33211,69 @@ With `d` the difference, `se` its standard error, `(L, U)` the equivalence margi
 - Code: `measurement.time_frames.FramedVector`, `measurement.time_frames.FrameRotation`, `measurement.time_frames.add_framed`, `measurement.time_frames.subtract_framed`.
 - Source: [REF-JCGM-100-2008] for the propagation of a covariance through a linear map; the frame-compatibility rule follows the compatibility requirement of the measurement roadmap.
 
+### EQ-MEAS-TIME-010 — Shipped leap-second table with an expiry
+
+`TAI - UTC = d_k` for `t_k <= UTC < t_(k+1)`, with the 28 rows `(t_k, d_k)` of the IANA copy of the IERS list: `d = 10` s from 1972-01-01, `d = 11` from 1972-07-01, and so on to `d = 37` s from 2017-01-01 (27 leap seconds); `t_k` are NTP seconds since 1900-01-01.
+
+- Domain: UTC readings from 1972-01-01 up to, excluding, the expiry 2027-06-28 (NTP 4023129600) printed in the file; the file's last update (NTP 3992312697) and its hash line `a9bad145 84c31c70 758402aa b37bfd54 5923836a` are stored with the table.
+- Meaning: a date on or after the expiry, or before 1972, raises `ValueError`; no later leap second is excluded and none is extrapolated. Whether the instant of expiry itself is covered is not stated in the file, so it is excluded. The hash is the SHA-1 of the decimal texts of the last update, the expiry and each pair `t_k, d_k` concatenated without separators; this recipe was not read from the documentation of the list (its readme was not available) and is accepted only because it reproduces the printed line. The shipped table converts exactly as a hand-built `LeapSecondTable` with the same rows.
+- Code: `measurement.leap_seconds.IANA_LEAP_SECOND_TABLE`, `measurement.leap_seconds.IANA_LEAP_SECOND_ROWS`, `measurement.leap_seconds.tai_minus_utc`, `measurement.leap_seconds.leap_list_hash`, `measurement.leap_seconds.date_to_ntp`, `measurement.leap_seconds.ntp_to_date`.
+- Source: [REF-IANA-LEAP-SECONDS-LIST] (rows, dates, expiry and hash line read from the file); [REF-BIPM-TIME-METROLOGY] for UTC obtained from TAI by leap seconds.
+
+### EQ-MEAS-TIME-011 — Negative leap second in the conversion logic
+
+At a step `t_k` with `s = d_(k-1) - d_k > 0`: `TAI = UTC + d_(k-1)` for `UTC < t_k - s`, no TAI reading corresponds to `UTC in [t_k - s, t_k)`, and `TAI = UTC + d_k` for `UTC >= t_k`.
+
+- Domain: a `LeapSecondTable` built with `allow_negative = True` whose decrease `s` does not exceed the interval to the previous threshold; the default still refuses a decreasing offset.
+- Meaning: TAI is continuous across the step (UTC 998.999 s and 1000 s are TAI 1008.999 s and 1009 s with `d = 10, 9` and `t_k = 1000`), and UTC jumps by `s`; a UTC reading in the removed second is refused, as is 23:59:59 of that day in a calendar string. No negative leap second has occurred, so only synthetic tables exercise this path.
+- Code: `measurement.time_frames.LeapSecondTable`, `measurement.time_frames.convert_scale`, `measurement.leap_seconds.parse_iso8601_utc`.
+- Source: derived here from [EQ-MEAS-TIME-003]; the statement that a negative leap second is theoretically possible and has not occurred is printed in [REF-IANA-LEAP-SECONDS-LIST].
+
+### EQ-MEAS-TIME-012 — Calendar strings in UTC and the second 60
+
+`YYYY-MM-DDThh:mm:ss[.f]Z` is read as a UTC reading; `23:59:60` is accepted on the day `D` only if the table has a step of exactly `+1` s at midnight of `D + 1`, and then `TAI(23:59:60 + f) = t_k + d_(k-1) + f`.
+
+- Domain: the extended format with the designator `Z`, `+00:00`, `+0000` or `+00`; the fraction is a float, so it resolves about a microsecond at present dates.
+- Meaning: 23:59:59, 23:59:60 and 00:00:00 of the next day are consecutive TAI seconds (2016-12-31 into 2017-01-01 with `d = 36` then 37). A time without an offset, a non-zero offset, hour 24, an impossible date, a second 60 off a leap-second day or off 23:59, and any other format raise `ValueError` with the reason; no local time zone is guessed. The format is the library's own restriction: the standard that defines it was not read.
+- Code: `measurement.leap_seconds.parse_iso8601_utc`, `measurement.leap_seconds.utc_calendar_to_tai`, `measurement.leap_seconds.utc_text_to_tai`, `measurement.leap_seconds.tai_to_utc_calendar`, `measurement.leap_seconds.UtcCalendar`.
+- Source: derived here from [EQ-MEAS-TIME-003] and [EQ-MEAS-TIME-010]; the leap-second days are the days before the 27 steps printed in [REF-IANA-LEAP-SECONDS-LIST].
+
+### EQ-MEAS-TIME-013 — Unit quaternion, rotation of a vector and rotation matrix
+
+`(p q) = (p_w q_w - p_v . q_v, p_w q_v + q_w p_v + p_v x q_v)`, `q* = (w, -v)`, `q q* = |q|^2`, `v' = q (0, v) q*`, and `R(q) = I + 2 w [v]x + 2 [v]x^2` for `|q| = 1`.
+
+- Domain: finite components, scalar part first; rotation and matrix conversion need `| |q| - 1 | <= 1e-12`; the matrix to quaternion conversion needs a proper orthogonal 3 x 3 matrix within a tolerance and returns `w >= 0` (`q` and `-q` are the same rotation).
+- Meaning: `R(q) R(q)^T = I` and `det R = 1` at 1e-12, `R(p q) = R(p) R(q)`, `q v q* = R v`; the matrix inversion takes the largest of `w, x, y, z` from the trace identities to avoid division by a small number. These are textbook identities derived here and tested by recomputing rotations from sine and cosine matrices.
+- Code: `measurement.rotations.Quaternion`, `measurement.rotations.rotation_to_quaternion`, `measurement.rotations.skew`.
+- Source: derived here; no reference was read for them.
+
+### EQ-MEAS-TIME-014 — Z-Y-X Euler angles and gimbal lock
+
+`R = R_z(yaw) R_y(pitch) R_x(roll)`; `pitch = atan2(-R_20, hypot(R_00, R_10))`, `yaw = atan2(R_10, R_00)`, `roll = atan2(R_21, R_22)`.
+
+- Domain: `cos(pitch) = hypot(R_00, R_10) >= gimbal_tolerance` (default 1e-9).
+- Meaning: the pitch is in `[-pi/2, pi/2]` and the angles round-trip to 1e-9 away from the lock. At `pitch = +-pi/2` only the sum or difference of yaw and roll is determined, and the call raises `ValueError` instead of returning one arbitrary pair.
+- Code: `measurement.rotations.Quaternion.from_euler_zyx`, `measurement.rotations.Quaternion.to_euler_zyx`.
+- Source: derived here; no reference was read for it.
+
+### EQ-MEAS-TIME-015 — Frame graph: composition along a path and loop closure
+
+`R_(C<-A) = R_(C<-B) R_(B<-A)` along the shortest path of stored links, each link also stored as `R^T` in the reverse direction; a new link `A -> B` between connected frames is accepted only if `max |R_new - R_(B<-A)| <= tol`.
+
+- Domain: labelled `FrameRotation` links between named frames; tolerance 1e-9 by default.
+- Meaning: a request between frames that no chain of links connects, with an unknown label, or with identical labels raises `ValueError`; a link that closes a loop with a different rotation raises `ValueError` naming the gap, and one that closes it adds nothing. A link between two separate components joins them.
+- Code: `measurement.rotations.FrameGraph`, `measurement.rotations.Quaternion.to_frame_rotation`.
+- Source: derived here; the composition order follows `x_target = R x_source` of [EQ-MEAS-TIME-004].
+
+### EQ-MEAS-TIME-016 — First-order covariance of a rotated vector with an uncertain attitude
+
+With a small-angle error `theta` (covariance `S_theta`) in the target frame, `y = exp([theta]x) R x`, `S_y = [y]x S_theta [y]x^T + R S_x R^T`; with `theta` in the source frame, `y = R exp([theta]x) x`, `S_y = R ([x]x S_theta [x]x^T + S_x) R^T`.
+
+- Domain: `theta` and `x` independent, angle standard deviations small (the neglected terms are of second order in them), `S_theta` symmetric with a non-negative diagonal.
+- Meaning: the two conventions give the same `S_y` when `S_theta_target = R S_theta_source R^T`. For `q = 1`, `x = e_1` and `S_theta = diag(a, b, c)` the covariance is `diag(0, c, b)`. A seeded simulation with `S_theta` entries of order `1e-3` rad^2 reproduces the six distinct covariance entries within two standard errors (limit used: four).
+- Code: `measurement.rotations.rotate_with_attitude_uncertainty`.
+- Source: [REF-JCGM-100-2008] for first-order propagation of a covariance through a function; the Jacobians `-[y]x` and `-R [x]x` are derived here.
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
