@@ -89,6 +89,16 @@ of variance when the layout is balanced), and fits crossover models with
 direct, first- and second-order carryover effects in exact arithmetic, with
 extra-period and complete designs and pair counts at lag 1 and 2.
 
+``bounded_mixture_crossover`` (experimental) fits Scheffe polynomials on
+mixture regions with lower and upper bounds through lower pseudo-components
+(equal to the fit in the original components by an exact linear map of the
+coefficients, with the extreme vertices checked by a brute-force enumeration),
+builds a Graeco-Latin square of order 12 as the direct product of orthogonal
+pairs of orders 3 and 4 (order 10 stays refused: no construction), and fits
+crossover trials with random subject effects by REML, equal to the
+fixed-subject least squares when every subject has the same mean of every
+coded effect column.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -284,6 +294,27 @@ from .blocks_ext import (
     run_sheet_csv,
     run_sheet_markdown,
     run_sheet_rows,
+)
+from .bounded_mixture_crossover import (
+    BoundedMixtureCandidates,
+    BoundedScheffeFit,
+    FixedSubjectComparison,
+    GraecoLatinCount,
+    PseudoCoefficientMap,
+    RandomSubjectCrossoverFit,
+    analyze_crossover_random_subjects,
+    bounded_mixture_candidates,
+    compare_with_fixed_subject_ls,
+    count_graeco_latin_pairs,
+    enumerate_vertices_bruteforce,
+    fit_scheffe_bounded,
+    from_pseudo_components,
+    graeco_latin_direct_product,
+    graeco_latin_square,
+    prime_power_factors,
+    pseudo_coefficient_map,
+    subject_mean_spread,
+    to_pseudo_components,
 )
 from .classical import (
     ApproximateDesign,
@@ -1163,4 +1194,23 @@ __all__ = [
     "complete_permutation_design",
     "extra_period_design",
     "lag_balance",
+    "BoundedMixtureCandidates",
+    "BoundedScheffeFit",
+    "FixedSubjectComparison",
+    "GraecoLatinCount",
+    "PseudoCoefficientMap",
+    "RandomSubjectCrossoverFit",
+    "analyze_crossover_random_subjects",
+    "bounded_mixture_candidates",
+    "compare_with_fixed_subject_ls",
+    "count_graeco_latin_pairs",
+    "enumerate_vertices_bruteforce",
+    "fit_scheffe_bounded",
+    "from_pseudo_components",
+    "graeco_latin_direct_product",
+    "graeco_latin_square",
+    "prime_power_factors",
+    "pseudo_coefficient_map",
+    "subject_mean_spread",
+    "to_pseudo_components",
 ]
