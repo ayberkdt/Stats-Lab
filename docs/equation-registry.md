@@ -31417,6 +31417,33 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `uq.measurement_sources.MeasurementSource.canonical_json`, `uq.measurement_sources.MeasurementSource.digest`, `uq.measurement_sources.MeasurementSource.from_json`.
 - Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest; [REF-NIST-FIPS-180-4] for SHA-256.
 
+### EQ-MEAS-SRC-012 — Gaussian likelihood of a measured vector from a source graph
+
+`y = m(theta) + A s`, `y ~ N(m(theta), Sigma)`, `Sigma = A Sigma_s A^T`, `log L = -n/2 ln(2 pi) - 1/2 ln det Sigma - 1/2 r^T Sigma^-1 r + ln |det dT/dy|`, `r = T(y) - m(theta)`, `d log L / d theta = J^T Sigma^-1 r`, `I(theta) = J^T Sigma^-1 J`, `J = dm/dtheta`.
+
+- Domain: `Sigma` the covariance of [EQ-MEAS-SRC-001], positive definite (a graph with fewer independent latent instances than observations is refused); `T` an optional square change of variables of the data from the registry of [EQ-MEAS-SRC-013], absent means `T = id` and a zero log-Jacobian term; every source normal, a rectangular source only as its moment-matched Gaussian on request; the degrees of freedom of a source are not used.
+- Meaning: the observations that share a reference, run or campaign source are correlated, and the density carries that correlation in `Sigma`, so that a reading shared by two observations is not counted twice. With a log change of variables the density is the lognormal one, normal density of `ln y` minus `sum ln y`. The gradient is exact when the mean model's Jacobian is exact, and the score has mean zero and covariance `I(theta)` at the true parameter (checked by simulation). For a mean linear in `theta` the Hessian is `-I`.
+- Code: `uq.source_likelihood.SourceLikelihood.log_likelihood`, `uq.source_likelihood.SourceLikelihood.gradient`, `uq.source_likelihood.SourceLikelihood.information`, `uq.source_likelihood.SourceLikelihood.noise_matrix`.
+- Source: derived here from [EQ-MEAS-SRC-001] and the textbook Gaussian density ([REF-KAIPIO-SOMERSALO-2007]); checked in the tests against a dense Gauss-Jordan evaluation, central differences and seeded simulation.
+
+### EQ-MEAS-SRC-013 — Registry of named, versioned transformations with Jacobians
+
+`identifier = name@version`, `y = f(x)`, `J[i][j] = d f_i / d x_j`; built in: `log` (`1/x`), `exp` (`exp x`), `sqrt` (`1/(2 sqrt x)`), `reciprocal` (`-1/x^2`), `logit` (`1/(x (1 - x))`), `decibel_power`, `10 log10 x` (`10/(x ln 10)`), `polar_to_cartesian`, `(r, a) -> (r cos a, r sin a)` with `det J = r`.
+
+- Domain: an identifier registered once; a changed formula is a new version, never a replacement; the fingerprint is the SHA-256 of the canonical catalogue (identifiers, dimensions, descriptions), not of the callables; an elementwise map has no declared dimension and returns the input length.
+- Meaning: a record names a transformation by identifier and the registry that reads it must already hold it, so that no executable text is deserialised. A duplicate and an unknown identifier are refused, and so is an input outside the domain (non-positive for `log`, `sqrt` and `decibel_power`, zero for `reciprocal`, outside `(0, 1)` for `logit`).
+- Code: `uq.transformation_registry.Transformation`, `uq.transformation_registry.TransformationRegistry`, `uq.transformation_registry.default_transformations`.
+- Source: the derivatives are textbook calculus, derived here and checked against central differences in the tests; no external source was read for them, and the catalogue is this library's choice.
+
+### EQ-MEAS-SRC-014 — Versioned, hashed record of a source graph
+
+`node digest = sha256(canonical_json({node, body}))`, `graph digest = sha256(canonical_json({kind, schema_version, nodes: [[key, node digest], ...]}))`.
+
+- Domain: a `SourceGraph`; nodes are the sources and the observations in graph order, keyed `source:<id>` and `observation:<id>`; floats are written as the shortest text that parses back to the same value and infinite degrees of freedom as null.
+- Meaning: the round trip graph, record, canonical JSON text, record, graph is exact (equal description, covariance and content hash); a change of any one node changes that node's digest and the graph digest, and a change of the node order changes the graph digest because the order defines the rows of the covariance. `from_dict` and `from_json` refuse another kind, an unknown schema version, an unknown or missing field and any stored digest that differs from the digest recomputed from the content.
+- Code: `uq.source_records.SourceGraphRecord.from_graph`, `uq.source_records.SourceGraphRecord.to_graph`, `uq.source_records.SourceGraphRecord.from_dict`, `uq.source_records.SourceGraphRecord.from_json`, `uq.source_records.SourceGraphRecord.canonical_json`.
+- Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest and [EQ-MEAS-SRC-002] for the source record; [REF-NIST-FIPS-180-4] for SHA-256.
+
 ### EQ-MEAS-CAL-001 — Ordinary least-squares straight line
 
 `z = a x + b`; `a = S_xz / S_xx`, `b = z_bar - a x_bar`, `s^2 = sum r_i^2 / (n - 2)`, `Var(a) = s^2 / S_xx`, `Var(b) = s^2 (1/n + x_bar^2 / S_xx)`, `Cov(a, b) = -x_bar s^2 / S_xx`.

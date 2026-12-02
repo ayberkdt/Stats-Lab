@@ -237,6 +237,8 @@ from .measurement_sources import (
     SourceScope,
 )
 from .source_covariance import SourceGraphCovariance, source_graph_covariance
+from .source_likelihood import SourceLikelihood
+from .source_records import SourceGraphRecord
 from .taxonomy import (
     ForwardModel,
     QuantityOfInterest,
@@ -245,6 +247,11 @@ from .taxonomy import (
     UncertaintySourceKind,
     evaluate_model,
     select_outputs,
+)
+from .transformation_registry import (
+    Transformation,
+    TransformationRegistry,
+    default_transformations,
 )
 from .verification import (
     DEFAULT_SAFETY_FACTOR,
@@ -383,9 +390,14 @@ __all__ = [
     "MeasurementSource",
     "SourceGraph",
     "SourceGraphCovariance",
+    "SourceGraphRecord",
+    "SourceLikelihood",
     "SourceLaw",
     "SourceObservation",
     "SourceScope",
+    "Transformation",
+    "TransformationRegistry",
+    "default_transformations",
     "GaussianQuadraticMoments",
     "GumPropagation",
     "ImplicitPropagation",
