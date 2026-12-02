@@ -49,14 +49,18 @@ themselves uncertain.
      reference uncertainty added to the variance of each laboratory,
      `u^2 + s^2`, with exactly the existing fit at `s = 0`
      [EQ-MEAS-CAL-041], derived here.
-3. **Formulas are derived or defined here, and say so.** The source names the
+3. **Formulas are derived here or taken from the R source, and say so.** The source names the
    estimators and prints no formula for HE, DL, SJ or PM and no value for them
    on the BCG data; HE, DL, PM, ML and REML are derived and checked by
    independent routes (trace identities, closed forms for equal variances,
-   brute-force maximization, other code in the library, simulation). SJ is a
-   definition stated as it is commonly given; the original publication was not
-   read, so it has no independent check beyond its own definition and the
-   equal-variance form.
+   brute-force maximization, other code in the library, simulation). SJ is
+   taken from the metafor 5.2-1 R source (`rma.uni.R`, lines 1654-1672:
+   `tau2.0 = var(y) (k - 1) / k`, weights `1 / (v + tau2.0)`,
+   `tau2 = tau2.0 RSS / (k - p)`; `p = 1` here, so the divisor is `k - 1` as
+   in the code); it has no printed BCG value, and is checked against that
+   definition and the equal-variance form. The same file confirms HE
+   (lines 1487-1494), DL (1499-1509), PM (1725-1740, root of `Q = k - p`, zero
+   when `Q(0)` is below the target) and the ML and REML scoring steps (1785-1817).
 4. **The statistic is restricted by default.** The exact null level of the
    ordinary maximum-likelihood statistic is 0.032 at 30 laboratories and
    0.0435 at 300, that of the restricted statistic 0.042 and 0.047; the
@@ -136,4 +140,4 @@ independent route and carries no `FX-` prefix:
   `s^2`.
 
 References: [REF-VIECHTBAUER-2010], [REF-DERSIMONIAN-LAIRD-1986],
-[REF-PAULE-MANDEL-1982], [REF-HIGGINS-THOMPSON-2002].
+[REF-PAULE-MANDEL-1982], [REF-HIGGINS-THOMPSON-2002], [REF-METAFOR-SOURCE-5-2-1].

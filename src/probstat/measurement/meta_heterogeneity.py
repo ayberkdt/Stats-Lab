@@ -14,8 +14,10 @@ variances ``v_i`` is ``y_i = mu + u_i + e_i`` with ``u_i ~ N(0, tau^2)`` and
 
 The source paper (Viechtbauer 2010) names these estimators and prints the
 REML results of the BCG vaccine example, not the formulas of the others; the
-formulas are derived here (``HE``, ``DL``, ``PM``, ``ML``, ``REML``) or stated
-as a definition (``SJ``) and checked by independent routes in the tests. The
+formulas are derived here (``HE``, ``DL``, ``PM``, ``ML``, ``REML``), and
+agree with the R source of metafor 5.2-1 [REF-METAFOR-SOURCE-5-2-1], which
+also defines ``SJ`` (``rma.uni.R``, lines 1654-1672). They are checked by
+independent routes in the tests. The
 mixed-effects model with moderators stays in
 :mod:`probstat.measurement.meta_regression`; here the model has an intercept
 only.
@@ -30,7 +32,8 @@ moderator (random row order of the design) are in
 
 References:
     [REF-VIECHTBAUER-2010], [REF-DERSIMONIAN-LAIRD-1986],
-    [REF-PAULE-MANDEL-1982], [REF-HIGGINS-THOMPSON-2002].
+    [REF-PAULE-MANDEL-1982], [REF-HIGGINS-THOMPSON-2002],
+    [REF-METAFOR-SOURCE-5-2-1].
 
 """
 
@@ -418,9 +421,10 @@ def _sidik_jonkman(
         ``w_i = 1 / (v_i / tau_0^2 + 1)``.
 
     References:
-        [EQ-MEAS-INT-030]. The definition is stated here; the source paper
-        names the estimator without a formula and it was not checked
-        against the original publication.
+        [EQ-MEAS-INT-030], [REF-METAFOR-SOURCE-5-2-1] (`rma.uni.R`, lines
+        1654-1672): ``tau_0^2 = var(y) (k - 1) / k``, weights
+        ``1 / (v + tau_0^2)``, ``tau^2 = tau_0^2 RSS / (k - p)`` with
+        ``p = 1`` here.
 
     """
     k = len(y)

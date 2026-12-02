@@ -9057,6 +9057,15 @@ extraction of the PDF, with pages 2 to 7 rendered because the symbol for the
 group-size ratio was lost in the extraction. The original Farrington and
 Manning (1990) paper was not read. A DOI was not checked.
 
+## REF-METAFOR-SOURCE-5-2-1
+
+R source of the metafor package, version 5.2-1 (GPL >= 2), file `R/rma.uni.r` of
+the CRAN mirror https://github.com/cran/metafor/blob/master/R/rma.uni.r,
+read as text only (never run): lines 1487-1494 (HE), 1499-1509 (DL), 1654-1672
+(SJ), 1725-1740 (PM) and 1785-1817 (ML and REML scoring) of the local copy
+`rma.uni.R`. Cited for the definitions of the heterogeneity estimators; the
+source of the 2010 paper's estimators.
+
 ## REF-VIECHTBAUER-2010
 
 Wolfgang Viechtbauer. "Conducting Meta-Analyses in R with the metafor
