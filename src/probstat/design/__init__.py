@@ -100,6 +100,13 @@ information, the Schur complement for nuisance parameters with the joint
 against physics-only information gain, an exact design under a cost budget
 by constrained exchange, and one-step-ahead sequential design.
 
+``model_discrimination`` (experimental, research direction R-D) scores a design
+by how well it separates two linear-Gaussian models through their predictive
+laws: the expected KL divergence, the T-optimality criterion in closed form,
+the best design on a candidate grid, the probability of correct selection
+(closed form for equal covariances, seeded simulation otherwise), and how a
+shared offset or a quantizer reduces the divergence.
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -278,6 +285,23 @@ from .mixtures import (
     scheffe_terms,
     simplex_centroid,
     simplex_lattice,
+)
+from .model_discrimination import (
+    DiscriminationDesign,
+    DiscriminationModel,
+    DiscriminationScore,
+    PredictiveLaw,
+    QuantizedDiscrimination,
+    SelectionEstimate,
+    TCriterion,
+    best_discriminating_design,
+    constant_shift_divergence,
+    discrimination_score,
+    gaussian_selection_probability,
+    predictive_law,
+    quantized_discrimination,
+    simulate_correct_selection,
+    t_criterion,
 )
 from .nonlinear_optimal import (
     EIGEstimate,
@@ -559,4 +583,19 @@ __all__ = [
     "simulate_cluster_treatment_power",
     "simulate_variance_component_power",
     "variance_component_power",
+    "DiscriminationDesign",
+    "DiscriminationModel",
+    "DiscriminationScore",
+    "PredictiveLaw",
+    "QuantizedDiscrimination",
+    "SelectionEstimate",
+    "TCriterion",
+    "best_discriminating_design",
+    "constant_shift_divergence",
+    "discrimination_score",
+    "gaussian_selection_probability",
+    "predictive_law",
+    "quantized_discrimination",
+    "simulate_correct_selection",
+    "t_criterion",
 ]

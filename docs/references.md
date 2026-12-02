@@ -7964,6 +7964,25 @@ D. H. Krantz, R. D. Luce, P. Suppes and A. Tversky.
 Representations*. Academic Press, 1971. Cited for the representational
 theory of measurement scales; the book was not read for the implementation.
 
+## REF-LUCE-TUKEY-1964
+
+R. D. Luce and J. W. Tukey. "Simultaneous conjoint measurement: A new type of
+fundamental measurement." *Journal of Mathematical Psychology* 1(1), 1-27,
+1964. DOI: [10.1016/0022-2496(64)90015-X](https://doi.org/10.1016/0022-2496(64)90015-X)
+(from the Crossref match recorded in the reference ledger of the measurement
+roadmap). Not read for the implementation; cited as the source of the
+double-cancellation condition named in the roadmap.
+
+## REF-MICHELL-1997
+
+J. Michell. "Quantitative science and the definition of measurement in
+psychology." *British Journal of Psychology* 88(3), 355-383, 1997. DOI:
+[10.1111/j.2044-8295.1997.tb02641.x](https://doi.org/10.1111/j.2044-8295.1997.tb02641.x)
+(from the Crossref match recorded in the reference ledger of the measurement
+roadmap). Only the abstract was consulted, as the ledger states; cited for the
+framing that quantitative structure is a testable hypothesis, not an
+assumption.
+
 ## REF-HAND-1996
 
 D. J. Hand. "Statistics and the theory of measurement." *Journal of the Royal
