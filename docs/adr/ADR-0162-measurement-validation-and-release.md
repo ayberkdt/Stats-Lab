@@ -157,3 +157,96 @@ Other checks: `ruff check` and `ruff format` on the new files; the new tests
 `tests/test_measurement_benchmark.py`) run in about 8 s.
 
 References: [REF-PROBSTAT-VALIDATION], [REF-NIST-STRD-LLS].
+
+## Amendment 2026-12-02: benchmark rows M02 to M23
+
+The benchmark of `benchmarks/measurement.py` covered rows M01, M04, M08, M10,
+M14 and M18 of Table 17.1. It now also covers M02, M03, M05, M07, M09, M11,
+M12, M17, M19, M20, M21, M22 and M23, each with the structure of the first
+six rows: predeclared sizes in `BUDGETS`, a wall-time ceiling per row in
+`ROW_WALL_BUDGET_S` (quick and full), the error against the stored oracle with
+the oracle resolution (half a unit in the last stored digit; 0 for analytic
+oracles), the MCSE for stochastic cases, and the evaluation count. The budget
+`boundaries` is new: the Pocock and O'Brien-Fleming boundary searches of M07
+take about 18 s per call, so quick mode skips them (`boundaries` 0) and full
+mode runs them (`boundaries` 1). The test file runs every new row in quick
+mode (`tests/test_measurement_benchmark.py`).
+
+New cases (fixture; library entry points):
+
+- M02: `polar-gum` and `polar-rice` and `polar-monte-carlo` (FX-03-JCGM102-POLAR;
+  `uq.propagate_gum`, `uq.rice_moments`, `uq.propagate_samples`);
+  `joint-coverage-factors` (FX-03-JCGM102-ADDITIVE; `uq.chi_square_radius`,
+  `uq.bonferroni_box_factor`, `uq.bivariate_normal_box_factor`).
+- M03: `implicit-sqrt` (FX-03-IMPLICIT; `uq.implicit_propagation`),
+  `mass-second-order` and `mass-monte-carlo` (FX-03-JCGM101-MASS).
+- M05: `grr-balanced` (FX-06-GRR-BALANCED; `measurement.crossed_gauge_study`).
+- M07: `anova-tost-power` (FX-08-ANOVA-POWER, FX-08-TOST-POWER),
+  `group-sequential` (FX-08-GROUP-SEQ), `naive-peeking-simulation` (an
+  independent simulation, not a library call).
+- M09: `dft-hann` (FX-10-DFT), `psd-white` (FX-10-PSD-WHITE; `welch_psd`).
+- M11: `covariance-intersection` (FX-11-COV-INTERSECTION), `shared-reference`
+  (FX-02-SHARED-REF; `uq.SourceGraph`).
+- M12: `jcgm106` (FX-14-JCGM106; `risk.conformance_probability`,
+  `risk.global_conformity_risks`).
+- M17: `normal-limits` (FX-05-LOD-NORMAL), `poisson-critical-count`
+  (FX-05-LOD-POISSON), `achieved-alpha-beta` (simulated alpha and beta of the
+  normal detection limit with binomial MCSE).
+- M19: `icc-sf1979` (FX-06-ICC-SF1979), `cohen-kappa` (FX-06-KAPPA).
+- M20: `ordinal-flip` (FX-02-ORDINAL-FLIP; the means and medians are plain
+  arithmetic, the diagnostics `meaningfulness` and `independence_count` are
+  library calls), `unit-covariance` (FX-02-UNIT-COV).
+- M21: `interpolation-covariance` and `interpolation-simulation`
+  (FX-09-INTERP-COV), `pairwise-non-psd` (FX-09-PAIRWISE-NONPSD).
+- M22: `attenuation-simex` (FX-13-ATTENUATION), `not-equivalent`
+  (FX-13-NOT-EQUIVALENT).
+- M23: `calibration-vs-repeats` (FX-14-CAL-VS-REPEATS), `drift-recalibration`
+  (FX-15-DRIFT-OOT).
+
+Not run, and why: M06 (DOE) was not added in this amendment. M13 (digital
+certificate) needs the PTB sample file, which is not in the repository. M15
+(real data) would need files beyond the StRD files already covered by M04 and
+M14. M16 (end-to-end thermal, IMU and modal) needs the full workflows. The
+external references of Table 17.1 that need other software (R `lme4`, `irr`
+and `psych`, PyDynamic, NIST Consensus Builder) were not run; every new row
+is compared with the oracle values stored in `fixtures.json` only, so the
+"external parity" column of Table 17.1 stays open for those rows.
+
+Quick mode, `benchmarks/results/measurement-quick.json` (47 cases, 0 failed to
+run, 0 rows over their ceiling, 19.3 s on the run recorded, seeds 1 to 5,
+20000 draws). Median relative error of the worst quantity; deterministic cases
+are at or below the resolution of the stored digits:
+
+- M02 polar GUM 2.8e-16 (the first-order u(theta) of 10 rad at x1 = 0.001 is
+  the stored value, a known failure of linearization); Rice moments 3.6e-04
+  (four stored digits); polar Monte Carlo 3.9e-03 with median MCSE 4.1e-05
+  (absolute), 90 % of seed-quantity pairs within 1.96
+  MCSE; joint factors 1.0e-04 (stored with four or five digits).
+- M03 implicit 6.0e-14; mass second order 7.6e-05 (u 0.0538516 first order,
+  0.0749635 second order, stored digit resolution); mass Monte Carlo 2.2e-03,
+  MCSE 3.9e-04 (absolute, mg), 100 % within 1.96 MCSE.
+- M05 gauge R&R 2.7e-10; the raw interaction component stays negative.
+- M07 ANOVA and TOST power 1.4e-10; naive five-look rate by quadrature 1.5e-04
+  (quick mode skips the boundary searches); simulated rate 2.3e-02 with MCSE
+  4.9e-03 (5000 draws), 100 % within 1.96 MCSE.
+- M09 DFT and Hann constants 5.7e-14; white-noise PSD 4.6e-03, MCSE 4.7e-04.
+- M11 covariance intersection 2.2e-16; shared reference 0.
+- M12 JCGM 106 7.1e-06 (five stored digits).
+- M17 normal limits 3.0e-11; Poisson critical counts 9.4e-11, with the normal
+  rule at mean 4 reproducing 0.0511 above 0.05; simulated alpha and beta 1.6e-02
+  with MCSE 1.5e-03.
+- M19 ICC 4.4e-10; kappa 1.3e-10.
+- M20 ordinal flip 2.0e-10 with the order counts unchanged under 5 -> 3; unit
+  covariance 0.
+- M21 interpolation covariance 2.9e-16; simulation 6.4e-03, MCSE 1.6e-03;
+  pairwise matrix 2.2e-16 with the minimum eigenvalue -1 detected.
+- M22 attenuation 1.3e-10 (quadratic SIMEX 1.941259 against the true 2);
+  not equivalent 4.9e-11, decision "not equivalent".
+- M23 calibration value 2.7e-10 (option B ranks first); drift 3.9e-06, longest
+  interval 7 months.
+
+Quick mode is illustrative: five seeds and 20000 draws are not strong
+statistical evidence, and the `within 1.96 MCSE` shares rest on 5 to 10 pairs.
+Full mode was not rerun for this amendment (the earlier full run took 1657.6 s,
+more than ten minutes), so `benchmarks/results/measurement-full.json` still
+holds the 17-case run of the first six rows and has no new row.

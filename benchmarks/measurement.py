@@ -36,6 +36,7 @@ import hashlib
 import json
 import math
 import platform
+import random
 import statistics
 import sys
 import time
@@ -57,29 +58,70 @@ LRE_CAP = 15.0
 #: Predeclared sizes per mode. ``seeds`` apply to stochastic cases only;
 #: deterministic cases run once per repeat. ``repeats`` is the number of timed
 #: calls of a deterministic case (the median is recorded after one untimed
-#: warm-up call).
+#: warm-up call). ``boundaries`` is 1 when the slow group-sequential boundary
+#: searches of row M07 run and 0 when they are skipped.
 BUDGETS: dict[str, dict[str, int]] = {
-    "quick": {"seeds": 5, "draws": 20_000, "outer": 400, "inner": 40, "repeats": 1},
-    "full": {"seeds": 30, "draws": 200_000, "outer": 4_000, "inner": 200, "repeats": 5},
+    "quick": {
+        "seeds": 5,
+        "draws": 20_000,
+        "outer": 400,
+        "inner": 40,
+        "repeats": 1,
+        "boundaries": 0,
+    },
+    "full": {
+        "seeds": 30,
+        "draws": 200_000,
+        "outer": 4_000,
+        "inner": 200,
+        "repeats": 5,
+        "boundaries": 1,
+    },
 }
 #: Wall-time ceiling in seconds for one whole row, per mode. A row that takes
 #: longer is flagged ``within_budget = false`` in the output.
 ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
     "quick": {
         "M01": 30.0,
+        "M02": 10.0,
+        "M03": 10.0,
         "M04": 5.0,
+        "M05": 5.0,
+        "M07": 10.0,
         "M08": 10.0,
+        "M09": 10.0,
         "M10": 60.0,
+        "M11": 5.0,
+        "M12": 5.0,
         "M14": 10.0,
+        "M17": 10.0,
         "M18": 5.0,
+        "M19": 5.0,
+        "M20": 5.0,
+        "M21": 10.0,
+        "M22": 5.0,
+        "M23": 5.0,
     },
     "full": {
         "M01": 300.0,
+        "M02": 60.0,
+        "M03": 60.0,
         "M04": 20.0,
+        "M05": 20.0,
+        "M07": 60.0,
         "M08": 30.0,
+        "M09": 60.0,
         "M10": 900.0,
+        "M11": 20.0,
+        "M12": 20.0,
         "M14": 30.0,
+        "M17": 60.0,
         "M18": 10.0,
+        "M19": 20.0,
+        "M20": 20.0,
+        "M21": 60.0,
+        "M22": 20.0,
+        "M23": 20.0,
     },
 }
 
@@ -594,6 +636,1151 @@ def _m18_consensus(method: str) -> Callable[[int, dict[str, int]], Outcome]:
     return run
 
 
+# --- Helpers shared by the rows added for work package 17 ---------------------
+
+
+def _stored(quantity: str, estimate: float, oracle: float) -> Measured:
+    """Return a quantity scored against an oracle stored with few digits."""
+    return Measured(quantity, estimate, oracle, floor=half_unit_relative(oracle))
+
+
+def _exact(quantity: str, estimate: float, oracle: float) -> Measured:
+    """Return a quantity scored against an exact (analytic or integer) oracle."""
+    return Measured(quantity, estimate, oracle)
+
+
+def _flag(quantity: str, estimate: bool, oracle: bool) -> Measured:
+    """Return a yes/no result scored as 1 or 0 against the oracle decision."""
+    return Measured(quantity, float(estimate), float(oracle))
+
+
+def _binomial_error(rate: float, draws: int) -> float:
+    """Return the standard error of an empirical proportion."""
+    return math.sqrt(max(rate * (1.0 - rate), 1e-12) / draws)
+
+
+# --- M02: multivariate GUM (FX-03-JCGM102-POLAR, -ADDITIVE, FX-02-SHARED-REF) --
+
+
+def _m02_polar_gum(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Propagate the polar-coordinate model at the six cases of JCGM 102 9.3."""
+    from probstat.numerics import admath
+    from probstat.uq import propagate_gum
+
+    outputs = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]
+    ux = 0.01
+
+    def polar(z: Sequence[Any]) -> tuple[Any, Any]:
+        """Return the magnitude and angle of ``(x1, x2)``."""
+        return admath.hypot(z[0], z[1]), admath.atan2(z[1], z[0])
+
+    measured: list[Measured] = []
+    for x1, rho in ((0.001, 0.0), (0.01, 0.0), (0.1, 0.0)) + (
+        (0.001, 0.9),
+        (0.01, 0.9),
+        (0.1, 0.9),
+    ):
+        key = f"x1={x1},r={rho:g}"
+        guf = outputs[key]["GUF"]
+        cov = [[ux**2, rho * ux**2], [rho * ux**2, ux**2]]
+        result = propagate_gum(polar, [x1, 0.0], cov)
+        measured += [
+            _exact(f"{key}.R", result.estimate[0], guf[0]),
+            _exact(f"{key}.u_R", result.standard_uncertainties[0], guf[2]),
+            _exact(f"{key}.u_theta", result.standard_uncertainties[1], guf[3]),
+        ]
+        if rho:
+            measured.append(_exact(f"{key}.r", result.correlation[0][1], guf[4]))
+    return Outcome(
+        2,
+        6,
+        "propagation",
+        measured,
+        "first-order propagation; its u(theta) of 10 rad at x1 = 0.001 is a "
+        "known failure of linearization, kept as stored by the standard",
+    )
+
+
+def _m02_polar_rice(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Evaluate the Rice mean and standard deviation of R at x2 = 0."""
+    from probstat.uq import rice_moments
+
+    outputs = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]
+    measured = []
+    for x1 in (0.001, 0.01, 0.1):
+        mean, sd = outputs[f"x1={x1},r=0"]["analytic_R_mean_sd"]
+        got_mean, got_sd = rice_moments(x1, 0.01)
+        measured += [
+            _stored(f"x1={x1}.mean_R", got_mean, mean),
+            _stored(f"x1={x1}.sd_R", got_sd, sd),
+        ]
+    return Outcome(1, 3, "closed-form evaluation", measured)
+
+
+def _m02_polar_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Run the Monte Carlo of the polar model at x1 = 0.001 and compare with Rice."""
+    from probstat.numerics import admath
+    from probstat.uq import draw_multivariate_normal, propagate_samples
+
+    mean, sd = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]["x1=0.001,r=0"][
+        "analytic_R_mean_sd"
+    ]
+    ux = 0.01
+
+    def polar(z: Sequence[Any]) -> tuple[Any, Any]:
+        """Return the magnitude and angle of ``(x1, x2)``."""
+        return admath.hypot(z[0], z[1]), admath.atan2(z[1], z[0])
+
+    points = draw_multivariate_normal(
+        [0.001, 0.0], [[ux**2, 0.0], [0.0, ux**2]], sizes["draws"], seed
+    )
+    summary = propagate_samples(polar, points)
+    out = summary.outputs[0]
+    assert out.mean is not None and out.standard_uncertainty is not None
+    column = summary.columns[0]
+    return Outcome(
+        len(column),
+        len(column),
+        "model call",
+        [
+            Measured(
+                "mean_R",
+                out.mean,
+                mean,
+                math.sqrt(statistics.variance(column) / len(column)),
+                half_unit_relative(mean),
+            ),
+            Measured(
+                "u_R",
+                out.standard_uncertainty,
+                sd,
+                _sample_sd_error(column),
+                half_unit_relative(sd),
+            ),
+        ],
+        "oracle is the Rice law, stored with four digits",
+    )
+
+
+def _m02_joint_factors(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the joint coverage factors of JCGM 102 for two outputs."""
+    from probstat.uq import (
+        bivariate_normal_box_factor,
+        bonferroni_box_factor,
+        chi_square_radius,
+        joint_box_halfwidth,
+    )
+
+    out = load_fixtures()["FX-03-JCGM102-ADDITIVE"]["outputs"]
+    return Outcome(
+        2,
+        5,
+        "closed-form evaluation",
+        [
+            _stored("kp_GUF", math.sqrt(chi_square_radius(0.95, 2)), out["kp_GUF"]),
+            _stored(
+                "kq_bonferroni",
+                bonferroni_box_factor(0.95, 2),
+                out["kq_GUF_bonferroni"],
+            ),
+            _stored(
+                "kq_independent", joint_box_halfwidth(0.95, 2), out["kq_if_independent"]
+            ),
+            _stored(
+                "kq_exact_r0.5",
+                bivariate_normal_box_factor(0.95, 0.5),
+                out["kq_exact_case1"],
+            ),
+            _stored(
+                "kq_exact_r0.9",
+                bivariate_normal_box_factor(0.95, 0.9),
+                out["kq_gaussian_r0.9"],
+            ),
+        ],
+    )
+
+
+# --- M03: nonlinear and implicit models (FX-03-IMPLICIT, FX-03-JCGM101-MASS) ----
+
+
+def _m03_implicit(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Solve ``y^2 = x`` at ``x = 4`` and propagate ``u(x) = 0.1`` through it."""
+    from probstat.uq import implicit_propagation
+
+    out = load_fixtures()["FX-03-IMPLICIT"]["outputs"]
+    result = implicit_propagation(
+        lambda y, x: [y[0] * y[0] - x[0]], [1.5], [4.0], [[0.1**2]]
+    )
+    assert result.jacobian is not None and result.standard_uncertainties is not None
+    return Outcome(
+        1,
+        1,
+        "implicit solve",
+        [
+            _exact("y", result.estimate[0], out["y"]),
+            _exact("dy_dx", result.jacobian[0][0], out["dy_dx"]),
+            _exact("u_y", result.standard_uncertainties[0], out["u_y"]),
+            _flag("converged", result.converged, True),
+        ],
+    )
+
+
+def _mass_model(z: Sequence[Any]) -> Any:
+    """Return the mass-calibration model of JCGM 101 9.3 in milligrams."""
+    m, dm, ra, rw, rr = z
+    return (m + dm) * (1 + (ra - 1.2) * (1 / rw - 1 / rr)) - 100000.0
+
+
+def _m03_mass_second_order(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Propagate the mass model to first and second order (JCGM 101 9.3)."""
+    from probstat.uq import propagate_gum
+
+    out = load_fixtures()["FX-03-JCGM101-MASS"]["outputs"]
+    x = [100000.0, 1.234, 1.2, 8000.0, 8000.0]
+    u = [0.05, 0.02, 0.1 / math.sqrt(3), 1000 / math.sqrt(3), 50 / math.sqrt(3)]
+    cov = [[u[i] ** 2 if i == j else 0.0 for j in range(5)] for i in range(5)]
+    first = propagate_gum(_mass_model, x, cov)
+    second = propagate_gum(_mass_model, x, cov, order=2)
+    terms = second.second_order_terms
+    assert terms is not None
+    return Outcome(
+        5,
+        2,
+        "propagation",
+        [
+            _stored("u_GUF1_mg", first.standard_uncertainties[0], out["u_GUF1_mg"]),
+            _stored("u_GUF2_mg", second.standard_uncertainties[0], out["u_GUF2_mg"]),
+            _stored("term_rho_a_rho_W", terms[(2, 3)], out["second_order_terms_mg"][0]),
+            _stored("term_rho_a_rho_R", terms[(2, 4)], out["second_order_terms_mg"][1]),
+        ],
+        "the second-order terms matter: 0.0539 mg against 0.0750 mg",
+    )
+
+
+def _m03_mass_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Run the Monte Carlo of the mass model against the exact u of the fixture."""
+    from probstat.distributions import Normal, Uniform
+    from probstat.uq import monte_carlo_vector
+
+    oracle = load_fixtures()["FX-03-JCGM101-MASS"]["outputs"]["u_exact_mg"]
+    calls = 0
+
+    def model(z: Sequence[float]) -> float:
+        """Return ``dm`` and count the call."""
+        nonlocal calls
+        calls += 1
+        return float(_mass_model(z))
+
+    summary = monte_carlo_vector(
+        model,
+        [
+            Normal(100000.0, 0.05),
+            Normal(1.234, 0.02),
+            Uniform(1.1, 1.3),
+            Uniform(7000.0, 9000.0),
+            Uniform(7950.0, 8050.0),
+        ],
+        size=sizes["draws"],
+        seed=seed,
+    )
+    column = summary.columns[0]
+    out = summary.outputs[0]
+    assert out.standard_uncertainty is not None
+    return Outcome(
+        len(column),
+        calls,
+        "model call",
+        [
+            Measured(
+                "u_mg",
+                out.standard_uncertainty,
+                oracle,
+                _sample_sd_error(column),
+                half_unit_relative(oracle),
+            )
+        ],
+    )
+
+
+# --- M05: gauge R&R (FX-06-GRR-BALANCED) -----------------------------------------
+
+
+def _m05_gauge(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fit the balanced crossed gauge study and read the variance components."""
+    from probstat.measurement import crossed_gauge_study
+
+    fixture = load_fixtures()["FX-06-GRR-BALANCED"]
+    data = fixture["inputs"]["Y_part_operator_replicate"]
+    out = fixture["outputs"]
+    study = crossed_gauge_study(data)
+    measured: list[Measured] = []
+    for term in ("P", "O", "PO", "E"):
+        measured.append(
+            _stored(f"SS_{term}", study.sums_of_squares[term], out["SS"][term])
+        )
+        measured.append(
+            _stored(f"MS_{term}", study.mean_squares[term], out["MS"][term])
+        )
+    for name, value in out["components_unconstrained"].items():
+        measured.append(_stored(f"component_{name}", study.components[name], value))
+    measured += [
+        _stored(
+            "grr_variance",
+            study.grr_variance,
+            out["grr_variance_interaction_truncated_at_0"],
+        ),
+        _stored(
+            "pct_contribution", study.percent_contribution, out["pct_contribution_grr"]
+        ),
+        _stored(
+            "pct_study_variation",
+            study.percent_study_variation,
+            out["pct_study_variation_grr"],
+        ),
+        _stored("ndc", study.distinct_categories(1.41), out["ndc_1.41_convention"]),
+        _flag(
+            "interaction_negative", study.negative_components == ("interaction",), True
+        ),
+    ]
+    return Outcome(
+        sum(len(cell) for row in data for cell in row),
+        1,
+        "study fit",
+        measured,
+        "the raw negative interaction component is kept and flagged, not hidden",
+    )
+
+
+# --- M07: power and sequential designs ---------------------------------------
+
+
+def _m07_power(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Evaluate ANOVA power and TOST power against the stored values."""
+    from probstat.design import anova_power, tost_power
+
+    fixtures = load_fixtures()
+    anova = fixtures["FX-08-ANOVA-POWER"]["outputs"]
+    tost = fixtures["FX-08-TOST-POWER"]["outputs"]
+    result = anova_power([0.0, 0.5, 1.0], 10, 1.0, alpha=0.05)
+    return Outcome(
+        30,
+        2,
+        "closed-form evaluation",
+        [
+            _exact("noncentrality", result.noncentrality, anova["noncentrality"]),
+            _stored("F_crit", result.f_critical, anova["F_crit"]),
+            _stored("anova_power", result.power, anova["power"]),
+            _stored(
+                "tost_power", tost_power(0.5, 0.15, 0.1, alpha=0.05), tost["power"]
+            ),
+        ],
+    )
+
+
+def _m07_group_sequential(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the naive type I rate and, in full mode, the boundaries.
+
+    The boundary searches take about 18 s per call, so quick mode (budget
+    ``boundaries`` of 0) evaluates only the crossing probability of the naive
+    rule; full mode adds the Pocock constant and the five O'Brien-Fleming
+    boundaries.
+    """
+    from probstat.design import (
+        group_sequential_boundaries,
+        sequential_crossing_probability,
+    )
+
+    out = load_fixtures()["FX-08-GROUP-SEQ"]["outputs"]
+    looks = [0.2, 0.4, 0.6, 0.8, 1.0]
+    measured = [
+        _stored(
+            "naive_type_I_exact",
+            sequential_crossing_probability([1.96] * 5, looks),
+            out["type_I_naive_1.96_each_look_exact"],
+        )
+    ]
+    evaluations = 1
+    note = (
+        "testing at 1.96 at each of five looks gives a type I error of 0.14; "
+        "boundary searches skipped in quick mode (about 18 s per call)"
+    )
+    if sizes["boundaries"]:
+        pocock = group_sequential_boundaries(looks, alpha=0.05, kind="pocock")
+        obf = group_sequential_boundaries(looks, alpha=0.05, kind="obrien-fleming")
+        measured += [
+            _stored("pocock_constant", pocock.constant, out["pocock_constant"]),
+            _stored("obf_final_constant", obf.constant, out["obf_final_constant"]),
+        ]
+        measured += [
+            _stored(f"obf_boundary[{k}]", value, out["obf_boundaries"][k])
+            for k, value in enumerate(obf.boundaries)
+        ]
+        evaluations = 3
+        note = "testing at 1.96 at each of five looks gives a type I error of 0.14"
+    return Outcome(5, evaluations, "boundary search", measured, note)
+
+
+def _m07_naive_peeking(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Simulate five-look testing at 1.96 and compare with the exact rate."""
+    out = load_fixtures()["FX-08-GROUP-SEQ"]["outputs"]
+    oracle = out["type_I_naive_1.96_each_look_exact"]
+    rng = random.Random(seed)
+    draws = sizes["draws"] // 4
+    step = math.sqrt(0.2)
+    hits = 0
+    for _ in range(draws):
+        walk = 0.0
+        for k in range(1, 6):
+            walk += rng.gauss(0.0, step)
+            if abs(walk) / math.sqrt(0.2 * k) >= 1.96:
+                hits += 1
+                break
+    rate = hits / draws
+    return Outcome(
+        draws,
+        draws * 5,
+        "simulated look",
+        [
+            Measured(
+                "type_I_naive_simulated",
+                rate,
+                oracle,
+                _binomial_error(oracle, draws),
+                half_unit_relative(oracle),
+            )
+        ],
+        "independent simulation check of the quadrature value; not a library call",
+    )
+
+
+# --- M09: DFT and spectral density (FX-10-DFT, FX-10-PSD-WHITE) --------------------
+
+
+def _m09_dft(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Transform ``1 + 3 cos(2 pi 5 n / 64)`` and read the window constants."""
+    from probstat.measurement import (
+        dft,
+        hann_window,
+        parseval_residual,
+        window_constants,
+    )
+
+    out = load_fixtures()["FX-10-DFT"]["outputs"]
+    x = [1.0 + 3.0 * math.cos(2.0 * math.pi * 5 * n / 64) for n in range(64)]
+    spectrum = dft(x)
+    constants = window_constants(hann_window(64))
+    return Outcome(
+        64,
+        1,
+        "transform",
+        [
+            _exact("X_0", spectrum[0].real, out["X_0"]),
+            _exact("X_5", spectrum[5].real, out["X_5"]),
+            _exact("parseval_residual", parseval_residual(x), out["parseval_residual"]),
+            _exact(
+                "hann_coherent_gain", constants.coherent_gain, out["hann_coherent_gain"]
+            ),
+            _exact("hann_enbw_bins", constants.enbw_bins, out["hann_enbw_bins"]),
+        ],
+    )
+
+
+def _m09_psd_white(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Estimate the one-sided level and variance of white noise by Welch's method."""
+    from probstat.measurement import welch_psd
+
+    fixture = load_fixtures()["FX-10-PSD-WHITE"]
+    sigma, fs = fixture["inputs"]["sigma"], fixture["inputs"]["fs_Hz"]
+    out = fixture["outputs"]
+    length = 1024
+    segments = max(4, sizes["draws"] // length)
+    rng = random.Random(seed)
+    x = [rng.gauss(0.0, sigma) for _ in range(length * segments)]
+    spectrum = welch_psd(x, fs, segment_length=length)
+    interior = spectrum.density[1 : length // 2]
+    level = math.fsum(interior) / len(interior)
+    level_oracle = out["psd_level_expected_units2_per_Hz"]
+    return Outcome(
+        len(x),
+        len(x),
+        "random draw",
+        [
+            Measured(
+                "psd_level",
+                level,
+                level_oracle,
+                level_oracle / math.sqrt(segments * len(interior)),
+            ),
+            Measured(
+                "variance",
+                spectrum.power,
+                out["variance"],
+                out["variance"] * math.sqrt(2.0 / len(x)),
+            ),
+        ],
+        "non-overlapping segments; the MCSE of the level is the chi-square rule "
+        "and ignores the window",
+    )
+
+
+# --- M11: correlated fusion (FX-11-COV-INTERSECTION, FX-02-SHARED-REF) ------------
+
+
+def _m11_cov_intersection(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fuse two estimates with covariance intersection (trace objective)."""
+    from probstat.measurement import covariance_intersection
+
+    fixture = load_fixtures()["FX-11-COV-INTERSECTION"]
+    out = fixture["outputs"]
+    p1 = tuple(tuple(row) for row in fixture["inputs"]["P1"])
+    p2 = tuple(tuple(row) for row in fixture["inputs"]["P2"])
+    fused = covariance_intersection((0.0, 0.0), p1, (1.0, 1.0), p2)
+    return Outcome(
+        2,
+        1,
+        "fusion",
+        [
+            _exact("omega", fused.weight, out["omega"]),
+            _exact("P_CI[0][0]", fused.covariance[0][0], out["P_CI"][0][0]),
+            _exact("P_CI[1][1]", fused.covariance[1][1], out["P_CI"][1][1]),
+            _exact("P_CI[0][1]", fused.covariance[0][1], out["P_CI"][0][1]),
+            _exact(
+                "P_independent[0][0]",
+                fused.independent[0][0],
+                out["P_if_independent"][0][0],
+            ),
+        ],
+        "assuming independence halves the stated variance; CI keeps it at 1.6",
+    )
+
+
+def _m11_shared_reference(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Build the covariance of two readings that share a reference value."""
+    from probstat.uq import (
+        MeasurementSource,
+        SourceGraph,
+        SourceObservation,
+        SourceScope,
+    )
+
+    out = load_fixtures()["FX-02-SHARED-REF"]["outputs"]
+    sources = [
+        MeasurementSource("ref", 2.0, scope=SourceScope.REFERENCE, unit="K"),
+        MeasurementSource("rep", 1.0, scope=SourceScope.OBSERVATION, unit="K"),
+    ]
+    observations = [
+        SourceObservation("y1", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+        SourceObservation("y2", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    ]
+    graph = SourceGraph(sources, observations)
+    naive = SourceGraph(
+        [
+            MeasurementSource("ref", 2.0, scope=SourceScope.OBSERVATION),
+            MeasurementSource("rep", 1.0, scope=SourceScope.OBSERVATION),
+        ],
+        observations,
+    )
+    cov = graph.covariance()
+    return Outcome(
+        2,
+        2,
+        "graph evaluation",
+        [
+            _exact("cov[0][0]", cov[0][0], out["cov"][0][0]),
+            _exact("cov[0][1]", cov[0][1], out["cov"][0][1]),
+            _exact(
+                "var_difference",
+                graph.combination_variance([1.0, -1.0]),
+                out["var_difference"],
+            ),
+            _exact("var_mean", graph.combination_variance([0.5, 0.5]), out["var_mean"]),
+            _exact(
+                "var_mean_if_independent",
+                naive.combination_variance([0.5, 0.5]),
+                out["var_mean_if_independent_assumed"],
+            ),
+        ],
+        "treating the shared reference as independent understates var(mean) 4.5 -> 2.5",
+    )
+
+
+# --- M12: conformity (FX-14-JCGM106) -------------------------------------------------
+
+
+def _m12_jcgm106(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the conformance probabilities and global risks of JCGM 106."""
+    from probstat.risk import conformance_probability, global_conformity_risks
+
+    out = load_fixtures()["FX-14-JCGM106"]["outputs"]
+    risks = global_conformity_risks(
+        1500.0,
+        0.12,
+        0.04,
+        lower=1499.8,
+        upper=1500.2,
+        accept_lower=1499.82,
+        accept_upper=1500.18,
+    )
+    return Outcome(
+        1,
+        7,
+        "closed-form evaluation",
+        [
+            _stored(
+                "p_c_zener",
+                conformance_probability(-5.47, 0.05, upper=-5.4),
+                out["p_c_zener"],
+            ),
+            _stored(
+                "p_c_container",
+                conformance_probability(509.7, 8.6, lower=490.0),
+                out["p_c_container"],
+            ),
+            _stored(
+                "p_c_oil",
+                conformance_probability(13.6, 1.8, lower=12.5, upper=16.3),
+                out["p_c_oil"],
+            ),
+            _stored(
+                "resistor_p_conform",
+                risks.probability_conforming,
+                out["resistor_p_conform"],
+            ),
+            _stored("resistor_RC", risks.consumer_risk, out["resistor_RC"]),
+            _stored("resistor_RP", risks.producer_risk, out["resistor_RP"]),
+            _stored(
+                "resistor_P_accept", risks.probability_accept, out["resistor_P_accept"]
+            ),
+        ],
+        "bearing examples (acceptance limit from a risk target) not run here",
+    )
+
+
+# --- M17: detection capability (FX-05-LOD-NORMAL, FX-05-LOD-POISSON) ------------
+
+
+def _m17_normal(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the critical signal and detection limit of a normal blank."""
+    from probstat.measurement import normal_detection_limits
+
+    out = load_fixtures()["FX-05-LOD-NORMAL"]["outputs"]
+    limits = normal_detection_limits(1.0, 2.0, alpha=0.05, beta=0.05)
+    return Outcome(
+        1,
+        1,
+        "closed-form evaluation",
+        [
+            _stored("y_C", limits.critical_signal, out["y_C"]),
+            _stored("x_D", limits.minimum_detectable_value, out["x_D"]),
+            _stored("net_x_C", limits.critical_value, out["net_x_C"]),
+        ],
+    )
+
+
+def _m17_poisson(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute exact Poisson critical counts and the error of the normal rule."""
+    from probstat.measurement import poisson_critical_count
+
+    out = load_fixtures()["FX-05-LOD-POISSON"]["outputs"]
+    ten = poisson_critical_count(10.0, 0.05)
+    four = poisson_critical_count(4.0, 0.05)
+    return Outcome(
+        1,
+        2,
+        "closed-form evaluation",
+        [
+            _exact("c_mean10", ten.critical_count, out["c"]),
+            _stored(
+                "alpha_actual_mean10", ten.false_positive, out["actual_false_positive"]
+            ),
+            _exact("c_mean4", four.critical_count, out["case_mean_4_c"]),
+            _stored(
+                "alpha_actual_mean4",
+                four.false_positive,
+                out["case_mean_4_actual_false_positive"],
+            ),
+            _stored(
+                "normal_threshold_mean4",
+                four.normal_threshold,
+                out["case_mean_4_normal_threshold"],
+            ),
+            _stored(
+                "alpha_normal_rule_mean4",
+                four.normal_rule_false_positive,
+                out["case_mean_4_normal_rule_false_positive"],
+            ),
+        ],
+        "at mean 4 the normal rule's false-positive rate is 0.051, above 0.05",
+    )
+
+
+def _m17_achieved_rates(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Simulate the achieved alpha and beta of the normal detection limit."""
+    from probstat.measurement import normal_detection_limits
+
+    inputs = load_fixtures()["FX-05-LOD-NORMAL"]["inputs"]
+    limits = normal_detection_limits(
+        inputs["s0"], inputs["slope"], alpha=inputs["alpha"], beta=inputs["beta"]
+    )
+    rng = random.Random(seed)
+    draws = sizes["draws"]
+    false_pos = sum(
+        rng.gauss(0.0, inputs["s0"]) > limits.critical_signal for _ in range(draws)
+    )
+    false_neg = sum(
+        rng.gauss(limits.detectable_signal, inputs["s0"]) <= limits.critical_signal
+        for _ in range(draws)
+    )
+    return Outcome(
+        draws,
+        2 * draws,
+        "random draw",
+        [
+            Measured(
+                "achieved_alpha",
+                false_pos / draws,
+                inputs["alpha"],
+                _binomial_error(inputs["alpha"], draws),
+            ),
+            Measured(
+                "achieved_beta",
+                false_neg / draws,
+                inputs["beta"],
+                _binomial_error(inputs["beta"], draws),
+            ),
+        ],
+        "independent simulation of the stated detection limit",
+    )
+
+
+# --- M19: agreement and reliability (FX-06-ICC-SF1979, FX-06-KAPPA) ---------------
+
+
+def _m19_icc(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the mean squares and six intraclass correlations of SF 1979."""
+    from probstat.measurement import cronbach_alpha, intraclass_correlations
+
+    fixture = load_fixtures()["FX-06-ICC-SF1979"]
+    ratings = fixture["inputs"]["ratings_targets_by_judges"]
+    out = fixture["outputs"]
+    result = intraclass_correlations(ratings)
+    measured = [
+        _stored("BMS", result.bms, out["BMS"]),
+        _stored("JMS", result.jms, out["JMS"]),
+        _stored("EMS", result.ems, out["EMS"]),
+        _stored("WMS", result.wms, out["WMS"]),
+    ]
+    for name in (
+        "ICC(1,1)",
+        "ICC(2,1)",
+        "ICC(3,1)",
+        "ICC(1,k)",
+        "ICC(2,k)",
+        "ICC(3,k)",
+    ):
+        measured.append(_stored(name, result.get(name).estimate, out[name]))
+    measured.append(
+        _stored(
+            "cronbach_alpha",
+            cronbach_alpha(ratings),
+            out["cronbach_alpha_judges_as_items"],
+        )
+    )
+    return Outcome(len(ratings), 1, "estimation", measured)
+
+
+def _m19_kappa(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute Cohen's kappa (unweighted, linear, quadratic) and the CCC identity."""
+    from probstat.measurement import cohen_kappa, concordance_correlation
+
+    fixture = load_fixtures()["FX-06-KAPPA"]
+    table = fixture["inputs"]["table_raterA_rows_raterB_cols"]
+    out = fixture["outputs"]
+    plain = cohen_kappa(table)
+    a: list[float] = []
+    b: list[float] = []
+    for i, row in enumerate(table):
+        for j, count in enumerate(row):
+            a += [float(i)] * int(count)
+            b += [float(j)] * int(count)
+    return Outcome(
+        len(a),
+        1,
+        "estimation",
+        [
+            _stored("p_o", plain.raw_agreement, out["p_o"]),
+            _stored("p_e", plain.chance_agreement, out["p_e"]),
+            _stored("kappa", plain.kappa, out["kappa"]),
+            _stored(
+                "kappa_linear",
+                cohen_kappa(table, weights="linear").kappa,
+                out["kappa_linear"],
+            ),
+            _stored(
+                "kappa_quadratic",
+                cohen_kappa(table, weights="quadratic").kappa,
+                out["kappa_quadratic"],
+            ),
+            _stored(
+                "ccc_integer_scores",
+                concordance_correlation(a, b),
+                out["ccc_of_integer_scores"],
+            ),
+        ],
+    )
+
+
+# --- M20: scale-type meaningfulness (FX-02-ORDINAL-FLIP, FX-02-UNIT-COV) ------------
+
+
+def _m20_ordinal_flip(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Show the mean order flipping under an admissible ordinal relabelling."""
+    from probstat.foundations import meaningfulness
+    from probstat.measurement import independence_count
+
+    fixture = load_fixtures()["FX-02-ORDINAL-FLIP"]
+    a, b = fixture["inputs"]["A"], fixture["inputs"]["B"]
+    relabel = {int(k): v for k, v in fixture["inputs"]["map"].items()}
+    out = fixture["outputs"]
+    mapped_a = [relabel[v] for v in a]
+    mapped_b = [relabel[v] for v in b]
+    raw = independence_count([a, b])
+    flipped = independence_count([mapped_a, mapped_b])
+    pairs = (
+        "row_reversals",
+        "row_tie_mismatches",
+        "column_reversals",
+        "column_tie_mismatches",
+    )
+    measured = [
+        _stored("mean_A", statistics.fmean(a), out["mean_A"]),
+        _stored("mean_B", statistics.fmean(b), out["mean_B"]),
+        _stored("mean_A_mapped", statistics.fmean(mapped_a), out["mean_A_mapped"]),
+        _stored("mean_B_mapped", statistics.fmean(mapped_b), out["mean_B_mapped"]),
+        _stored("median_A", statistics.median(a), out["median_A"]),
+        _stored("median_B", statistics.median(b), out["median_B"]),
+        _flag(
+            "mean_meaningful_on_ordinal",
+            meaningfulness("mean", "ordinal").meaningful,
+            False,
+        ),
+        _flag(
+            "median_meaningful_on_ordinal",
+            meaningfulness("median", "ordinal").meaningful,
+            True,
+        ),
+    ]
+    measured += [
+        _exact(f"invariant_{name}", getattr(flipped, name), getattr(raw, name))
+        for name in pairs
+    ]
+    return Outcome(
+        len(a),
+        2,
+        "scale diagnostic",
+        measured,
+        "the mean order flips under 5 -> 3 while every order count is unchanged; "
+        "means and medians use plain arithmetic, the diagnostics are library calls",
+    )
+
+
+def _m20_unit_covariance(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Convert a covariance between units and check the offset-unit rule."""
+    from probstat.foundations import convert_covariance, convert_value
+
+    fixture = load_fixtures()["FX-02-UNIT-COV"]
+    out = fixture["outputs"]
+    cov = fixture["inputs"]["cov_Pa2"]
+    scaled = convert_covariance(cov, ["Pa", "Pa"], ["kPa", "kPa"])
+    shifted = convert_covariance(((0.04,),), ["degC"], ["K"])
+    return Outcome(
+        2,
+        3,
+        "unit conversion",
+        [
+            _exact("cov_kPa2[0][0]", scaled[0][0], out["cov_kPa2"][0][0]),
+            _exact("cov_kPa2[0][1]", scaled[0][1], out["cov_kPa2"][0][1]),
+            _exact("cov_kPa2[1][1]", scaled[1][1], out["cov_kPa2"][1][1]),
+            _exact(
+                "corr_unchanged",
+                scaled[0][1] / math.sqrt(scaled[0][0] * scaled[1][1]),
+                out["corr_unchanged"],
+            ),
+            _exact(
+                "degC_mean_20_to_K",
+                convert_value(20.0, "degC", "K"),
+                out["degC_mean_20_to_K"],
+            ),
+            _exact("degC_variance_to_K", shifted[0][0], out["degC_variance_0.04_to_K"]),
+        ],
+    )
+
+
+# --- M21: alignment and missingness (FX-09-INTERP-COV, FX-09-PAIRWISE-NONPSD) --------
+
+
+def _m21_interpolation(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Propagate covariance through linear interpolation with a shared term."""
+    from probstat.measurement import interpolate_with_covariance
+
+    fixture = load_fixtures()["FX-09-INTERP-COV"]
+    inp, out = fixture["inputs"], fixture["outputs"]
+    cov = [
+        [inp["sd_1"] ** 2, inp["rho"] * inp["sd_1"] * inp["sd_2"]],
+        [inp["rho"] * inp["sd_1"] * inp["sd_2"], inp["sd_2"] ** 2],
+    ]
+    weight = inp["weight_on_second"]
+    shared = inp["u_shared_calibration"] ** 2
+    result = interpolate_with_covariance(
+        [0.0, 1.0], [1.0, 2.0], cov, [weight], shared_variance=shared
+    )
+    ignored = interpolate_with_covariance(
+        [0.0, 1.0],
+        [1.0, 2.0],
+        [[inp["sd_1"] ** 2, 0.0], [0.0, inp["sd_2"] ** 2]],
+        [weight],
+    )
+    return Outcome(
+        2,
+        2,
+        "interpolation",
+        [
+            _exact(
+                "variance_interpolated",
+                result.covariance[0][0],
+                out["variance_interpolated"],
+            ),
+            _exact("shared_part", result.shared_variance, out["shared_part"]),
+            _exact(
+                "variance_if_ignored",
+                ignored.covariance[0][0],
+                out["variance_if_independent_and_no_shared"],
+            ),
+        ],
+        "ignoring correlation and the shared term gives 0.0956 instead of 0.1581",
+    )
+
+
+def _m21_interpolation_simulation(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Simulate the interpolated value and compare its variance with the oracle."""
+    fixture = load_fixtures()["FX-09-INTERP-COV"]
+    inp = fixture["inputs"]
+    oracle = fixture["outputs"]["variance_interpolated"]
+    rng = random.Random(seed)
+    w = inp["weight_on_second"]
+    rho = inp["rho"]
+    values = []
+    for _ in range(sizes["draws"]):
+        z1, z2 = rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0)
+        e1 = inp["sd_1"] * z1
+        e2 = inp["sd_2"] * (rho * z1 + math.sqrt(1.0 - rho * rho) * z2)
+        values.append(
+            (1.0 - w) * e1 + w * e2 + rng.gauss(0.0, inp["u_shared_calibration"])
+        )
+    draws = len(values)
+    return Outcome(
+        draws,
+        draws,
+        "random draw",
+        [
+            Measured(
+                "variance_interpolated",
+                statistics.variance(values),
+                oracle,
+                oracle * math.sqrt(2.0 / (draws - 1)),
+            )
+        ],
+        "independent simulation; the MCSE of a variance assumes normal draws",
+    )
+
+
+def _m21_pairwise(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Detect the non-PSD pairwise-deletion correlation matrix of the fixture."""
+    from probstat.measurement import check_covariance, pairwise_correlation
+
+    fixture = load_fixtures()["FX-09-PAIRWISE-NONPSD"]
+    out = fixture["outputs"]
+    result = pairwise_correlation(fixture["inputs"]["data_rows"])
+    check = check_covariance(result.matrix)
+    measured = [
+        _exact("r12", result.matrix[0][1], out["r12"]),
+        _exact("r23", result.matrix[1][2], out["r23"]),
+        _exact("r13", result.matrix[0][2], out["r13"]),
+        _flag(
+            "positive_semidefinite",
+            check.positive_semidefinite,
+            out["min_eigenvalue"] >= 0.0,
+        ),
+    ]
+    measured += [
+        _exact(f"eigenvalue[{k}]", value, out["eigenvalues"][k])
+        for k, value in enumerate(check.eigenvalues)
+    ]
+    return Outcome(
+        len(fixture["inputs"]["data_rows"]),
+        1,
+        "matrix check",
+        measured,
+        "pairwise deletion yields a matrix with eigenvalue -1; no repair is applied",
+    )
+
+
+# --- M22: interpretation under measurement error (FX-13-*) ---------------------------
+
+
+def _m22_attenuation(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the reliability ratio, naive slope and SIMEX extrapolants."""
+    from probstat.measurement import (
+        attenuated_slope,
+        reliability_ratio,
+        simex_extrapolate,
+    )
+
+    fixture = load_fixtures()["FX-13-ATTENUATION"]
+    inp, out = fixture["inputs"], fixture["outputs"]
+    lambdas = inp["simex_lambdas"]
+    curve = [
+        attenuated_slope(inp["beta"], inp["var_x"], inp["var_u"], lam)
+        for lam in lambdas
+    ]
+    quadratic = simex_extrapolate(lambdas, curve, degree=2)
+    return Outcome(
+        len(lambdas),
+        len(lambdas) + 2,
+        "evaluation",
+        [
+            _exact(
+                "reliability_ratio",
+                reliability_ratio(inp["var_x"], inp["var_u"]),
+                out["reliability_ratio"],
+            ),
+            _exact("naive_slope", curve[0], out["naive_slope_expected"]),
+            _stored(
+                "simex_quadratic_at_minus_1",
+                quadratic,
+                out["simex_quadratic_at_minus_1"],
+            ),
+            _exact(
+                "simex_exact_at_minus_1",
+                attenuated_slope(inp["beta"], inp["var_x"], inp["var_u"], -1.0),
+                out["simex_exact_at_minus_1"],
+            ),
+        ],
+        "the quadratic extrapolant (1.94) misses the true slope 2; "
+        "the gap is the sensitivity to the extrapolant",
+    )
+
+
+def _m22_equivalence(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Run the TOST summary: not different, but not equivalent either."""
+    from probstat.measurement import equivalence_from_summary
+
+    fixture = load_fixtures()["FX-13-NOT-EQUIVALENT"]
+    inp, out = fixture["inputs"], fixture["outputs"]
+    result = equivalence_from_summary(
+        inp["difference"], inp["se"], inp["margin"], alpha=inp["alpha"]
+    )
+    return Outcome(
+        1,
+        1,
+        "test",
+        [
+            _stored("p_two_sided", result.p_two_sided, out["p_two_sided"]),
+            _stored("interval_lower", result.interval[0], out["tost_90pct_ci"][0]),
+            _stored("interval_upper", result.interval[1], out["tost_90pct_ci"][1]),
+            _flag("equivalent", result.equivalent, out["equivalent"]),
+        ],
+        "p = 0.74 (no difference found) does not establish equivalence",
+    )
+
+
+# --- M23: calibration value and recalibration (FX-14-CAL-VS-REPEATS, FX-15-DRIFT-OOT)
+
+
+def _m23_calibration_value(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Rank ten repeats against two repeats plus one calibration by net value."""
+    from probstat.risk import (
+        effective_noise_variance,
+        normal_prior_value_of_information,
+    )
+
+    fixture = load_fixtures()["FX-14-CAL-VS-REPEATS"]
+    inp, out = fixture["inputs"], fixture["outputs"]
+    r_a = effective_noise_variance(
+        10, inp["repeat_noise_var"], inp["shared_offset_var"]
+    )
+    r_b = effective_noise_variance(
+        2,
+        inp["repeat_noise_var"],
+        inp["shared_offset_var"],
+        calibrations=1,
+        calibration_variance=inp["calibration_noise_var"],
+    )
+    cost_a = 10 * inp["cost_per_repeat"]
+    cost_b = 2 * inp["cost_per_repeat"] + inp["cost_per_calibration"]
+    a = normal_prior_value_of_information(
+        inp["prior_mean"], inp["prior_var"], r_a, lambda q: q, cost=cost_a
+    )
+    b = normal_prior_value_of_information(
+        inp["prior_mean"], inp["prior_var"], r_b, lambda q: q, cost=cost_b
+    )
+    return Outcome(
+        2,
+        2,
+        "value evaluation",
+        [
+            _stored("r_eff_A", r_a, out["r_eff_A"]),
+            _stored("r_eff_B", r_b, out["r_eff_B"]),
+            _stored("EVSI_A", a.evsi, out["EVSI_A"]),
+            _stored("EVSI_B", b.evsi, out["EVSI_B"]),
+            _stored("net_A", a.net_value, out["net_A"]),
+            _stored("net_B", b.net_value, out["net_B"]),
+            _flag(
+                "B_ranks_first", b.net_value > a.net_value, out["net_B"] > out["net_A"]
+            ),
+        ],
+    )
+
+
+def _m23_drift(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute out-of-tolerance probabilities and the longest safe interval."""
+    from probstat.measurement import LinearDriftModel, recalibration_interval
+
+    fixture = load_fixtures()["FX-15-DRIFT-OOT"]
+    inp, out = fixture["inputs"], fixture["outputs"]
+    model = LinearDriftModel(
+        inp["initial_bias_sd"],
+        inp["drift_mean_per_month"],
+        inp["drift_sd_per_month"],
+        inp["tolerance"],
+    )
+    measured = [
+        _stored(
+            f"P_oot_month_{month}",
+            model.out_of_tolerance_probability(float(month)),
+            value,
+        )
+        for month, value in out["P_oot_by_month"].items()
+    ]
+    recommendation = recalibration_interval(
+        model, risk_limit=0.05, candidates=range(1, 25), policy_maximum=24.0
+    )
+    measured.append(
+        _exact(
+            "longest_interval_months",
+            float(recommendation.interval or 0),
+            float(out["longest_interval_with_P_oot_le_0.05_months"]),
+        )
+    )
+    return Outcome(
+        24,
+        len(out["P_oot_by_month"]) + 24,
+        "risk evaluation",
+        measured,
+        "interval chosen by the risk limit 0.05, not by the 24-month policy maximum",
+    )
+
+
 CASES: tuple[Case, ...] = (
     Case(
         "M01",
@@ -731,15 +1918,269 @@ CASES: tuple[Case, ...] = (
         False,
         _m18_consensus("REML"),
     ),
+    Case(
+        "M02",
+        "polar-gum",
+        "FX-03-JCGM102-POLAR",
+        "uq.propagate_gum (polar model)",
+        False,
+        _m02_polar_gum,
+    ),
+    Case(
+        "M02",
+        "polar-rice",
+        "FX-03-JCGM102-POLAR",
+        "uq.rice_moments",
+        False,
+        _m02_polar_rice,
+    ),
+    Case(
+        "M02",
+        "polar-monte-carlo",
+        "FX-03-JCGM102-POLAR",
+        "uq.draw_multivariate_normal; uq.propagate_samples",
+        True,
+        _m02_polar_monte_carlo,
+    ),
+    Case(
+        "M02",
+        "joint-coverage-factors",
+        "FX-03-JCGM102-ADDITIVE",
+        "uq.chi_square_radius; uq.bonferroni_box_factor; "
+        "uq.bivariate_normal_box_factor",
+        False,
+        _m02_joint_factors,
+    ),
+    Case(
+        "M03",
+        "implicit-sqrt",
+        "FX-03-IMPLICIT",
+        "uq.implicit_propagation",
+        False,
+        _m03_implicit,
+    ),
+    Case(
+        "M03",
+        "mass-second-order",
+        "FX-03-JCGM101-MASS",
+        "uq.propagate_gum order=2",
+        False,
+        _m03_mass_second_order,
+    ),
+    Case(
+        "M03",
+        "mass-monte-carlo",
+        "FX-03-JCGM101-MASS",
+        "uq.monte_carlo_vector",
+        True,
+        _m03_mass_monte_carlo,
+    ),
+    Case(
+        "M05",
+        "grr-balanced",
+        "FX-06-GRR-BALANCED",
+        "measurement.crossed_gauge_study",
+        False,
+        _m05_gauge,
+    ),
+    Case(
+        "M07",
+        "anova-tost-power",
+        "FX-08-ANOVA-POWER",
+        "design.anova_power; design.tost_power",
+        False,
+        _m07_power,
+    ),
+    Case(
+        "M07",
+        "group-sequential",
+        "FX-08-GROUP-SEQ",
+        "design.group_sequential_boundaries; design.sequential_crossing_probability",
+        False,
+        _m07_group_sequential,
+    ),
+    Case(
+        "M07",
+        "naive-peeking-simulation",
+        "FX-08-GROUP-SEQ",
+        "stdlib random (independent check)",
+        True,
+        _m07_naive_peeking,
+    ),
+    Case(
+        "M09",
+        "dft-hann",
+        "FX-10-DFT",
+        "measurement.dft; measurement.window_constants",
+        False,
+        _m09_dft,
+    ),
+    Case(
+        "M09",
+        "psd-white",
+        "FX-10-PSD-WHITE",
+        "measurement.welch_psd",
+        True,
+        _m09_psd_white,
+    ),
+    Case(
+        "M11",
+        "covariance-intersection",
+        "FX-11-COV-INTERSECTION",
+        "measurement.covariance_intersection",
+        False,
+        _m11_cov_intersection,
+    ),
+    Case(
+        "M11",
+        "shared-reference",
+        "FX-02-SHARED-REF",
+        "uq.SourceGraph",
+        False,
+        _m11_shared_reference,
+    ),
+    Case(
+        "M12",
+        "jcgm106",
+        "FX-14-JCGM106",
+        "risk.conformance_probability; risk.global_conformity_risks",
+        False,
+        _m12_jcgm106,
+    ),
+    Case(
+        "M17",
+        "normal-limits",
+        "FX-05-LOD-NORMAL",
+        "measurement.normal_detection_limits",
+        False,
+        _m17_normal,
+    ),
+    Case(
+        "M17",
+        "poisson-critical-count",
+        "FX-05-LOD-POISSON",
+        "measurement.poisson_critical_count",
+        False,
+        _m17_poisson,
+    ),
+    Case(
+        "M17",
+        "achieved-alpha-beta",
+        "FX-05-LOD-NORMAL",
+        "measurement.normal_detection_limits + simulation",
+        True,
+        _m17_achieved_rates,
+    ),
+    Case(
+        "M19",
+        "icc-sf1979",
+        "FX-06-ICC-SF1979",
+        "measurement.intraclass_correlations",
+        False,
+        _m19_icc,
+    ),
+    Case(
+        "M19",
+        "cohen-kappa",
+        "FX-06-KAPPA",
+        "measurement.cohen_kappa",
+        False,
+        _m19_kappa,
+    ),
+    Case(
+        "M20",
+        "ordinal-flip",
+        "FX-02-ORDINAL-FLIP",
+        "foundations.meaningfulness; measurement.independence_count",
+        False,
+        _m20_ordinal_flip,
+    ),
+    Case(
+        "M20",
+        "unit-covariance",
+        "FX-02-UNIT-COV",
+        "foundations.convert_covariance",
+        False,
+        _m20_unit_covariance,
+    ),
+    Case(
+        "M21",
+        "interpolation-covariance",
+        "FX-09-INTERP-COV",
+        "measurement.interpolate_with_covariance",
+        False,
+        _m21_interpolation,
+    ),
+    Case(
+        "M21",
+        "interpolation-simulation",
+        "FX-09-INTERP-COV",
+        "stdlib random (independent check)",
+        True,
+        _m21_interpolation_simulation,
+    ),
+    Case(
+        "M21",
+        "pairwise-non-psd",
+        "FX-09-PAIRWISE-NONPSD",
+        "measurement.pairwise_correlation; measurement.check_covariance",
+        False,
+        _m21_pairwise,
+    ),
+    Case(
+        "M22",
+        "attenuation-simex",
+        "FX-13-ATTENUATION",
+        "measurement.reliability_ratio; measurement.simex_extrapolate",
+        False,
+        _m22_attenuation,
+    ),
+    Case(
+        "M22",
+        "not-equivalent",
+        "FX-13-NOT-EQUIVALENT",
+        "measurement.equivalence_from_summary",
+        False,
+        _m22_equivalence,
+    ),
+    Case(
+        "M23",
+        "calibration-vs-repeats",
+        "FX-14-CAL-VS-REPEATS",
+        "risk.effective_noise_variance; risk.normal_prior_value_of_information",
+        False,
+        _m23_calibration_value,
+    ),
+    Case(
+        "M23",
+        "drift-recalibration",
+        "FX-15-DRIFT-OOT",
+        "measurement.LinearDriftModel; measurement.recalibration_interval",
+        False,
+        _m23_drift,
+    ),
 )
 
 ROW_TARGETS = {
     "M01": "Scalar GUM",
+    "M02": "Multivariate GUM",
+    "M03": "Nonlinear and implicit",
     "M04": "Instrument calibration",
+    "M05": "Gauge R&R",
+    "M07": "Power and sequential",
     "M08": "Dynamic sensor and stability",
+    "M09": "DFT and spectral density",
     "M10": "EIG and EVSI",
+    "M11": "Correlated fusion",
+    "M12": "Conformity",
     "M14": "Statistical accuracy",
+    "M17": "Detection capability",
     "M18": "Proficiency testing and consensus",
+    "M19": "Agreement and reliability",
+    "M20": "Scale-type meaningfulness",
+    "M21": "Alignment and missingness",
+    "M22": "Interpretation under measurement error",
+    "M23": "Calibration value and recalibration",
 }
 
 
