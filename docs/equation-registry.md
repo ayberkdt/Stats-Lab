@@ -33071,6 +33071,59 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Meaning: every size in the range is evaluated, because the assurance under a posterior-probability or loss criterion, and the unknown-variance width probability for few readings, need not be monotone in `n`; the result states whether the scanned curve was monotone and whether the target stays met from `n*` on, and returns no size when the target is not reached. Wrappers are provided for the three criteria.
 - Code: `design.assurance_criteria.assurance_sample_size`, `design.assurance_criteria.AssuranceSampleSize`, `design.assurance_criteria.posterior_probability_sample_size`, `design.assurance_criteria.width_sample_size`, `design.assurance_criteria.unknown_variance_width_sample_size`, `design.assurance_criteria.decision_loss_sample_size`.
 - Source: exhaustive scan of the assurance curve; the caution against assuming monotone noisy curves is that of the roadmap section B3 for simulated power, applied here to computed curves.
+### EQ-MEAS-PLAN-030 — Predictable plug-in bets for bounded observations
+
+`lambda_t^H = min(sqrt(8 ln(2/alpha) / (t ln(t + 1))), 1)`; `lambda_t = min(sqrt(2 ln(2/alpha) / (sigma2_{t-1} t ln(1 + t))), c)` and, for a planned sample size `n`, `lambda_t^{(n)} = min(sqrt(2 ln(2/alpha) / (n sigma2_{t-1})), c)`, with `mu_t = (1/2 + sum_{i<=t} X_i) / (t + 1)` and `sigma2_t = (1/4 + sum_{i<=t} (X_i - mu_i)^2) / (t + 1)`, `mu_0 = 1/2`, `sigma2_0 = 1/4`.
+
+- Domain: observations in `[0, 1]`, `alpha` in `(0, 1)`, truncation `c` in `(0, 1)` (the source suggests 1/2 or 3/4); the bet at step `t` depends on `X_1, ..., X_{t-1}` only.
+- Meaning: the bet is a data-driven stand-in for the tuning parameter that would maximise the exponential supermartingale; any predictable bet keeps the guarantee, the choice only affects width. The same sequence `lambda_tilde_t` (without `c`) is the base of the hedged capital bets of EQ-MEAS-PLAN-032.
+- Code: `design.betting_sequences.hoeffding_bets`, `design.betting_sequences.empirical_bernstein_bets`.
+- Source: equations (12), (15), (16), (26) and (27) of [REF-WAUDBY-SMITH-RAMDAS-2024], read from the text extraction of the arXiv version (arXiv:2010.09686v7).
+
+### EQ-MEAS-PLAN-031 — Predictable plug-in Hoeffding and empirical-Bernstein confidence sequences
+
+`C_t = [sum lambda_i X_i / sum lambda_i +- (ln(2/alpha) + sum pen_i) / sum lambda_i]` with `pen_i = lambda_i^2 / 8` (Hoeffding) or `pen_i = 4 (X_i - mu_{i-1})^2 psi_E(lambda_i)` (empirical Bernstein), `psi_E(lambda) = (-ln(1 - lambda) - lambda) / 4`; `M_t(m) = exp(sum lambda_i (X_i - m) - 4 (X_i - mu_{i-1})^2 psi_E(lambda_i))` is a test supermartingale under mean `m`.
+
+- Domain: observations in `[0, 1]` with conditional mean `mu`, predictable `lambda_i` in `[0, 1)` for the empirical-Bernstein form, `alpha` in `(0, 1)`; the running intersection (also with `[0, 1]`) is again a confidence sequence; with the bets of equation (16) the last interval is a fixed-time interval valid at the planned `n` only.
+- Meaning: Ville's inequality applied to `M_t(m)` and to the same process for `-X` and `-m`, with a union bound, gives `P(mu not in C_t for some t) <= alpha`. Under the null `m` the expectation of `M_t(m)` is at most one at every `t`, checked by enumeration on Bernoulli data in the tests.
+- Code: `design.betting_sequences.hoeffding_confidence_sequence`, `design.betting_sequences.empirical_bernstein_confidence_sequence`, `design.betting_sequences.empirical_bernstein_log_supermartingale`, `design.betting_sequences.BettingSequence`.
+- Source: Proposition 1 and Theorem 2 with equations (11) to (16) and Remark 1 of [REF-WAUDBY-SMITH-RAMDAS-2024], read from the text extraction of the arXiv version; Ville's inequality as stated there (Theorem 1).
+
+### EQ-MEAS-PLAN-032 — Hedged capital (betting) confidence sequence
+
+`K_t^+(m) = prod (1 + lambda_i^+(m) (X_i - m))`, `K_t^-(m) = prod (1 - lambda_i^-(m) (X_i - m))`, `lambda_i^+(m) = min(lambda_tilde_i, c/m)`, `lambda_i^-(m) = min(lambda_tilde_i, c/(1 - m))`, `K_t^theta(m) = max(theta K_t^+(m), (1 - theta) K_t^-(m))`, `B_t = {m in [0, 1] : K_t^theta(m) < 1/alpha}`.
+
+- Domain: observations in `[0, 1]`, `theta` in `(0, 1)` (the source calls 1/2 a reasonable default for its grid-Kelly variant), `c` in `(0, 1)`, predictable `lambda_tilde_i` from EQ-MEAS-PLAN-030 without the cap; `1/m` is infinite at `m = 0`.
+- Meaning: `K^+` bets that the mean exceeds `m` and `K^-` that it is below; under `mu = m` both are test martingales (the factors are non-negative because the bets are below `1/m` and `1/(1 - m)`), so `B_t` covers `mu` at all times with probability at least `1 - alpha`; `K_t^theta(m)` is quasiconvex in `m`, so `B_t` is an interval, found here on the grid `m_j = j/g` and widened by one cell at each end so that the reported interval contains `B_t` (extra width at most `2/g`). The convex combination `theta K^+ + (1 - theta) K^-` has expectation exactly one under `m` and gives a tighter set; its set is reported as the hull of the grid points that pass.
+- Code: `design.betting_sequences.hedged_capital_confidence_sequence`, `design.betting_sequences.hedged_capital_log_process`.
+- Source: equations (23) to (27), Theorem 3, Remark 3 and Lemma 2 of [REF-WAUDBY-SMITH-RAMDAS-2024], read from the text extraction of the arXiv version; the grid and the one-cell widening are choices of this library.
+
+### EQ-MEAS-PLAN-033 — Scale-invariant t-test martingale for a Gaussian mean
+
+`G_n(c) = sqrt(c^2 / (n + c^2)) * ((n + c^2) V_n / ((n + c^2) V_n - S_n^2))^(n/2)`, `S_n = sum (X_i - mu_0)`, `V_n = sum (X_i - mu_0)^2`, `G_1(c) = 1`.
+
+- Domain: `X_i` independent `N(mu, sigma^2)` with unknown `sigma > 0`, null `mu = mu_0`, `c > 0`, first reading different from `mu_0`.
+- Meaning: a test martingale for the null on the scale-invariant filtration (generated by the readings divided by `|X_1 - mu_0|`), obtained by mixing the likelihood ratio of the reduced sample over a `N(0, c^{-2})` law of the standardised mean `mu/sigma`; by Ville's inequality `P(G_n >= 1/alpha for some n) <= alpha` for every `sigma`. It is an e-process for that reduced filtration, not for the filtration of the readings. `c` does not affect validity.
+- Code: `design.betting_sequences.gaussian_t_log_e_process`.
+- Source: Theorem 4.9, equation (35) of [REF-WANG-RAMDAS-2024-TTEST], read from the text extraction of the arXiv version (page 14; the square root and the exponent were read from the page image and agree with `G_1 = 1` and a simulated mean of `G_5` close to one).
+
+### EQ-MEAS-PLAN-034 — Confidence sequence for a Gaussian mean with unknown variance
+
+`C_n = Xbar_n +- r_n` with `u = (alpha^2 c^2 / (n + c^2))^(1/n)` and `r_n^2 = (n + c^2)(1 - u) / ((n + c^2) u - c^2) * (mean(X^2) - Xbar_n^2)`; `r_n = infinity` when `(n + c^2) u - c^2 <= 0`.
+
+- Domain: as EQ-MEAS-PLAN-033, `alpha` in `(0, 1)`; the interval is the whole line at `n = 1`.
+- Meaning: the set of `mu_0` with `G_n(c) < 1/alpha`: solving `G_n(c) >= 1/alpha` for `(Xbar_n - mu_0)^2` gives the radius, so the end points are exactly the boundary of the martingale (checked to 1e-9 in the tests). Coverage at all `n` at once is at least `1 - alpha` for any `sigma`; the running intersection stays valid.
+- Code: `design.betting_sequences.gaussian_t_confidence_sequence`.
+- Source: equations (36) and (37) of [REF-WANG-RAMDAS-2024-TTEST], page 14, read from the page image; the radius above, derived here from equation (35), is the printed one (`mean(X^2) - Xbar_n^2` is the printed `Xbar2_n - mu_hat_n^2`).
+
+### EQ-MEAS-PLAN-035 — Approximately optimal mixing scale for a planned sample size
+
+`c^2 / (n + c^2) = alpha^(2/(n-1)) 2^(-n/(n-1))`, giving `radius_n^2 = (alpha^(-2/(n-1)) 2^(n/(n-1)) - 2) (mean(X^2) - Xbar_n^2)`.
+
+- Domain: planned sample size `n >= 2`, `alpha` in `(0, 1)`.
+- Meaning: the scale `c` of EQ-MEAS-PLAN-033 and EQ-MEAS-PLAN-034 that the source gives to approximately minimise the radius at `n`; the radius is then always finite. It is not the exact minimiser: a numerical search over `c^2` gives a squared radius smaller by a factor between about 0.65 and 0.82 at the levels tried (`n` = 5, 20, 50, 200), so the formula is a closed-form choice, not an optimum. Validity does not depend on `c`.
+- Code: `design.betting_sequences.gaussian_t_tuning_scale`, `design.betting_sequences.gaussian_t_tuned_radius_factor`.
+- Source: equations (38) and (39) of [REF-WANG-RAMDAS-2024-TTEST], page 15, read from the page image; substituting (38) into EQ-MEAS-PLAN-034 reproduces (39) algebraically and in the tests to 1e-10 relative.
 
 ## Scientific interpretation and validation (ADR-0158)
 

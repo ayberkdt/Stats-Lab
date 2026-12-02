@@ -202,6 +202,20 @@ from .bayesian_optimization import (
     probability_of_feasibility,
     thompson_sample,
 )
+from .betting_sequences import (
+    BettingSequence,
+    empirical_bernstein_bets,
+    empirical_bernstein_confidence_sequence,
+    empirical_bernstein_log_supermartingale,
+    gaussian_t_confidence_sequence,
+    gaussian_t_log_e_process,
+    gaussian_t_tuned_radius_factor,
+    gaussian_t_tuning_scale,
+    hedged_capital_confidence_sequence,
+    hedged_capital_log_process,
+    hoeffding_bets,
+    hoeffding_confidence_sequence,
+)
 from .blocks_ext import (
     DIFFERENCE_SETS,
     METHOD_BIBD,
@@ -937,4 +951,16 @@ __all__ = [
     "sequential_plan",
     "sequential_plan_of",
     "simulate_e_process_type_i_error",
+    "BettingSequence",
+    "empirical_bernstein_bets",
+    "empirical_bernstein_confidence_sequence",
+    "empirical_bernstein_log_supermartingale",
+    "gaussian_t_confidence_sequence",
+    "gaussian_t_log_e_process",
+    "gaussian_t_tuned_radius_factor",
+    "gaussian_t_tuning_scale",
+    "hedged_capital_confidence_sequence",
+    "hedged_capital_log_process",
+    "hoeffding_bets",
+    "hoeffding_confidence_sequence",
 ]
