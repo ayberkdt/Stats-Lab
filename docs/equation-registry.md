@@ -31640,3 +31640,59 @@ Affine `r = g q + b`, inverse `q = (r - b) / g` for `g != 0`; polynomial `r = su
 - Meaning: two sensors with a shared offset of variance 4 and noise of variance 1 have covariance `[[5, 4], [4, 5]]`. The mean of saturated codes is biased; the maximum of the exact likelihood (log-concave in `q`) is not, and its standard error is `1 / sqrt(n g^2 I_q)`.
 - Code: `measurement.instruments.affine_observation_covariance`, `measurement.instruments.GaussianQuantizedChain`, `measurement.instruments.LatentFit`.
 - Source: [REF-JCGM-GUM-6-2020]; derived here.
+
+## Data quality, robust summaries and processing lineage (ADR-0154)
+
+### EQ-MEAS-QC-001 — Covariance of linearly interpolated values
+
+`y* = A y`, row `a` of `A` holding `1 - w` and `w` on the bracketing samples, `w = (t* - t_j) / (t_(j+1) - t_j)`; `Cov(y*) = A Sigma A^T + u_s^2 1 1^T`.
+
+- Domain: strictly increasing sample times, `t*` inside the samples (no extrapolation), optional maximum gap; `u_s` a calibration term shared by every sample.
+- Meaning: two samples with standard deviations 0.4 and 0.3, correlation 0.5 and a shared term 0.2, interpolated with weight 0.25, give variance 0.158125, of which 0.04 is shared and cannot be averaged away; ignoring correlation and the shared term gives 0.095625. Interpolated values are dependent.
+- Code: `measurement.quality.interpolate_with_covariance`, `measurement.quality.InterpolatedSeries`.
+- Source: derived here.
+
+### EQ-MEAS-QC-002 — Clock offset and drift from synchronization anchors
+
+`r_i - l_i = a + b l_i + e_i`, `e_i ~ N(0, sigma^2)`; least squares `b = S_ld / S_ll`, `a = d_bar - b l_bar`; `Var(b) = sigma^2 / S_ll`, `Var(a) = sigma^2 (1 / n + l_bar^2 / S_ll)`, `Cov(a, b) = -l_bar sigma^2 / S_ll`; aligned time `l + a + b l` with variance `Var(a) + 2 l Cov(a, b) + l^2 Var(b)`.
+
+- Domain: `n >= 3` anchors, known timing noise `sigma`, not all at one time.
+- Meaning: thirteen anchors over an hour with 2 ms noise give `u(a) = 1.048 ms`, `u(b) = 4.94e-7` and a correlation of `-0.8485`, zero only when the local times are centred.
+- Code: `measurement.quality.fit_clock`, `measurement.quality.ClockAlignment`.
+- Source: derived here (ordinary least squares with known variance).
+
+### EQ-MEAS-QC-003 — Robust scales and quality flags
+
+`MAD = 1.4826 med_i |x_i - med x|`; `Qn = 2.2219 d_(k)`, the `k`-th smallest of the `n (n - 1) / 2` distances `|x_i - x_j|`, `k = C(h, 2)`, `h = floor(n / 2) + 1`; `Sn = 1.1926 lomed_i himed_j |x_i - x_j|`; spike flag when `|x_i - med(neighbours)| > c Qn`.
+
+- Domain: `n >= 2`; the constants make each estimator consistent for a normal standard deviation; no small-sample correction is applied.
+- Meaning: when more than half of the values are identical all three scales are zero; the result is marked degenerate and no scale-based rule is applied. Flags (missing, clipped, implausible, outside the calibrated range, stuck run, spike) carry a severity, the evidence and the policy version; no value is removed.
+- Code: `measurement.quality.robust_scale`, `measurement.quality.quality_flags`, `measurement.quality.QualityPolicy`.
+- Source: [REF-ROUSSEEUW-CROUX-1993] for Qn and Sn.
+
+### EQ-MEAS-QC-004 — Huber M-estimate of location with a fixed scale
+
+`sum_i psi((x_i - mu) / s) = 0`, `psi(r) = max(-k, min(k, r))`, solved by iteratively reweighted means from the median; `se = s sqrt(mean psi^2) / mean psi' / sqrt(n)`.
+
+- Domain: `s > 0` (scaled MAD by default), `k > 0`.
+- Meaning: the 24 copper determinations of TN 1900 E22 have mean 4.28 (standard error 1.08) because of one value of 28.95; the Huber estimate with `k = 1.5` is 3.21 with `u = 0.14`, keeping the record with weight 0.03. The tuning constant is a choice and is reported.
+- Code: `measurement.quality.huber_location`, `measurement.quality.HuberLocation`.
+- Source: [REF-HUBER-1964]; example from [REF-POSSOLO-2015].
+
+### EQ-MEAS-QC-005 — Pairwise-complete correlation and the semidefinite check
+
+`r_ab` over the rows where both `a` and `b` are present; the matrix is accepted as a covariance only if `lambda_min >= -tol max |lambda|`.
+
+- Domain: any missingness pattern; eigenvalues by cyclic Jacobi rotations.
+- Meaning: three variables with pairwise correlations 1, 1 and -1, each valid, form a matrix with eigenvalues -1, 2, 2; it is refused until a recorded remediation is applied.
+- Code: `measurement.quality.pairwise_correlation`, `measurement.quality.check_covariance`.
+- Source: derived here.
+
+### EQ-MEAS-QC-006 — Processing lineage digest
+
+`digest = SHA-256(canonical JSON)`: keys sorted, steps sorted by identifier, no whitespace, schema version included; steps form a directed acyclic graph.
+
+- Domain: JSON-serializable configurations; registered transformation identifiers, no stored code.
+- Meaning: changing an input digest or a configuration value changes the lineage digest; a cycle, an unknown parent or an unknown schema version is refused explicitly.
+- Code: `measurement.quality.Lineage`, `measurement.quality.ProcessingStep`, `measurement.quality.content_digest`.
+- Source: vocabulary of [REF-W3C-PROV-2013] (entity, activity); the digest rule is a convention of this library.

@@ -8198,3 +8198,23 @@ intervals with a universally applicable spreadsheet technique." *The Analyst*
 [10.1039/AN9941902161](https://doi.org/10.1039/AN9941902161). Cited for
 sensitivities from one-sided steps of one standard uncertainty; the `O(u)` bias of that step and the symmetric alternative are
 derived and measured here. Metadata checked against Crossref.
+
+## REF-ROUSSEEUW-CROUX-1993
+
+P. J. Rousseeuw and C. Croux. "Alternatives to the median absolute
+deviation." *Journal of the American Statistical Association* 88(424),
+1273–1283, 1993. DOI:
+[10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408).
+Cited for the Qn and Sn scale estimators; the consistency constants 2.2219
+and 1.1926 are used without small-sample correction factors, and the
+normal consistency is checked here by simulation. Metadata checked against
+Crossref.
+
+## REF-W3C-PROV-2013
+
+W3C. *PROV-Overview: An Overview of the PROV Family of Documents*. W3C
+Working Group Note, 30 April 2013.
+[https://www.w3.org/TR/prov-overview/](https://www.w3.org/TR/prov-overview/).
+Cited for the provenance vocabulary (entity, activity, agent) only; the page
+title and status were checked, the lineage format here is not a PROV
+serialization.

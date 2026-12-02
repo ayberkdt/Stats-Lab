@@ -386,6 +386,10 @@ the mean of any number of readings is off by `-0.3` with zero spread
 bound `step / sqrt(12)` and a possible bias of half a step, not
 `s / sqrt(n)`.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/measurement-quantization-bias-dark.png"><img alt="Bias of the mean of rounded readings against the standard deviation of the input noise, for constant inputs 0.3 and 0.1 step above a code" src="../images/guides/measurement-quantization-bias.png"></picture>
+
+*Bias of one rounded reading of a constant input, which the mean of any number of readings keeps. For an input 0.3 step above a code the bias is -0.3 without noise and -0.277 with noise of 0.1 step; noise of half a step leaves -0.0022 and noise of one step about 8e-10 in magnitude.*
+
 `AffineResponse` and `PolynomialResponse` refuse a zero gain or an
 ambiguous inverse; `Backlash` needs its initial output, because the output
 depends on the path; `rotation_matrix` is the exact rotation of a misaligned
@@ -393,6 +397,51 @@ axis ([EQ-MEAS-INST-003]). `FirstOrderSensor` is the exact discretization
 of a first-order lag ([EQ-MEAS-INST-004]), and `ExposureOperator` averages a
 fine signal over a window or a footprint and applies its adjoint
 ([EQ-MEAS-INST-005]).
+
+## 13. Quality, robust summaries and lineage
+
+Resampling, clock alignment and cleaning change what a series can claim.
+`interpolate_with_covariance` returns the covariance of interpolated values,
+including a shared calibration term that no resampling removes
+([EQ-MEAS-QC-001]); `fit_clock` gives the offset and drift between two
+clocks with their correlation ([EQ-MEAS-QC-002]).
+
+```python
+from probstat.measurement import (
+    check_covariance,
+    huber_location,
+    interpolate_with_covariance,
+    robust_scale,
+)
+
+cov = [[0.16, 0.06], [0.06, 0.09]]
+r = interpolate_with_covariance([0.0, 1.0], [1.0, 2.0], cov, [0.25], shared_variance=0.04)
+r.covariance[0][0]                    # 0.158125
+
+copper = [2.9, 3.1, 3.4, 3.4, 3.7, 3.7, 2.8, 2.5, 2.4, 2.4, 2.7, 2.2,
+          5.28, 3.37, 3.03, 3.03, 28.95, 3.77, 3.4, 2.2, 3.5, 3.6, 3.7, 3.7]
+h = huber_location(copper, k=1.5)
+h.estimate                            # 3.20672
+h.standard_error                      # 0.141631
+h.weights[16]                         # 0.0307
+
+robust_scale([1.0, 1.0, 1.0, 2.0, 3.0]).degenerate                       # True
+check_covariance([[1, 1, -1], [1, 1, 1], [-1, 1, 1]]).positive_semidefinite  # False
+```
+
+One value of 28.95 among copper determinations near 3 moves the mean to
+4.28; the Huber estimate ([EQ-MEAS-QC-004]) is 3.21 and keeps the record
+with a weight of 0.03, so no deletion has to be decided. When more than half
+of the values are identical, the MAD, Qn and Sn are all zero
+([EQ-MEAS-QC-003]); the result says so instead of dividing by zero.
+Pairwise deletion can give a correlation matrix that is not a covariance;
+`check_covariance` refuses it ([EQ-MEAS-QC-005]).
+
+`quality_flags` attaches evidence (missing, clipped, implausible, outside
+the calibrated range, stuck, spike) under a versioned `QualityPolicy` and
+never removes a value. `Lineage` records each processing step with its input
+and output digests; its canonical JSON and SHA-256 digest change whenever an
+input or a configuration changes ([EQ-MEAS-QC-006]).
 
 ## Common pitfalls
 
@@ -432,3 +481,7 @@ fine signal over a window or a footprint and applies its adjoint
   `s / sqrt(n)`.
 - A saturated code is not the end value. Use the code probabilities, which
   give it the whole tail mass.
+- Interpolated or resampled values are not new independent measurements;
+  carry their covariance, including the shared calibration term.
+- A pairwise-complete correlation matrix may not be positive semidefinite;
+  check it before using it as a covariance.

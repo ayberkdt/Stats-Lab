@@ -1,0 +1,12 @@
+{
+  "measurement-quantization-bias": {
+    "guide": "measurement-and-calibration",
+    "alt": "Bias of the mean of rounded readings against the standard deviation of the input noise, for constant inputs 0.3 and 0.1 step above a code",
+    "facts": {
+      "bias_zero": "-0.3",
+      "bias_tenth": "-0.277",
+      "bias_half": "-0.0022",
+      "bias_one": "8e-10"
+    }
+  }
+}

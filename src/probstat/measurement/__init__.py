@@ -33,6 +33,11 @@ Main entry points:
         bound when averaging cannot help. ``AffineResponse``,
         ``PolynomialResponse``, ``Backlash``, ``FirstOrderSensor``,
         ``ExposureOperator`` and ``rotation_matrix`` model the instrument.
+    ``interpolate_with_covariance``, ``fit_clock``, ``robust_scale``,
+        ``huber_location``, ``check_covariance``, ``quality_flags`` and
+        ``Lineage``: covariance through resampling and clock alignment,
+        robust summaries without deletion, flags as evidence, and a
+        processing lineage with digests.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -129,6 +134,27 @@ from .polynomial import (
     PolynomialCalibration,
     polynomial_calibration,
 )
+from .quality import (
+    LINEAGE_SCHEMA_VERSION,
+    ClockAlignment,
+    CovarianceCheck,
+    HuberLocation,
+    InterpolatedSeries,
+    Lineage,
+    PairwiseCorrelation,
+    ProcessingStep,
+    QualityFlag,
+    QualityPolicy,
+    RobustScale,
+    check_covariance,
+    content_digest,
+    fit_clock,
+    huber_location,
+    interpolate_with_covariance,
+    pairwise_correlation,
+    quality_flags,
+    robust_scale,
+)
 from .records import (
     REQUIRED_COLUMNS,
     IndicationRecord,
@@ -194,4 +220,23 @@ __all__ = [
     "resolution_assessment",
     "rotation_matrix",
     "small_angle_rotation",
+    "LINEAGE_SCHEMA_VERSION",
+    "ClockAlignment",
+    "CovarianceCheck",
+    "HuberLocation",
+    "InterpolatedSeries",
+    "Lineage",
+    "PairwiseCorrelation",
+    "ProcessingStep",
+    "QualityFlag",
+    "QualityPolicy",
+    "RobustScale",
+    "check_covariance",
+    "content_digest",
+    "fit_clock",
+    "huber_location",
+    "interpolate_with_covariance",
+    "pairwise_correlation",
+    "quality_flags",
+    "robust_scale",
 ]

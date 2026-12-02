@@ -32,6 +32,14 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Data quality and processing lineage** (experimental, ADR-0154).
+  `measurement.quality`: interpolation with the full covariance and a shared
+  calibration term, clock offset and drift with their correlation, scaled
+  MAD, Qn and Sn with a defined degenerate case, the Huber location estimate
+  with its standard error, a refusal of pairwise correlation matrices that
+  are not positive semidefinite, quality flags that never delete, and a
+  lineage of processing steps with a canonical JSON digest. The measurement
+  guide gains a figure of the quantization bias that averaging cannot remove.
 - **Instrument response and quantization** (experimental, ADR-0149).
   `measurement.instruments`: a saturating quantizer with exact code
   probabilities, the likelihood of codes and the Fisher information it
