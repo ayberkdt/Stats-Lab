@@ -499,7 +499,11 @@ and inter-block information, regularized deconvolution, Wald sequential tests,
 the cubature smoother and correlated sensors, and heterogeneity estimators
 (sections 76 to 81), and Earth rotation time scales, small-sample tests on
 imputed data, laboratories 2 to 5 as workflows, a source-graph likelihood,
-non-normal conformity and probability boxes (sections 82 to 87).
+non-normal conformity and probability boxes (sections 82 to 87), and
+heterogeneity with a profile-likelihood interval, Bayesian gauge intervals and
+estimated-baseline run lengths, unbalanced split plots and carryover, unknown
+error variances and shared references, drift with time to out-of-tolerance,
+betting without replacement and pure-error benchmarks (sections 88 to 94).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

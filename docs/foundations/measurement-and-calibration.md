@@ -6098,7 +6098,625 @@ pbox_sum(vacuous, vacuous).cdf_bounds(1.0)  # (0.0, 1.0)
 The laws, the interval enclosures and the probability boxes are recorded
 as [EQ-MEAS-GUM-040] to [EQ-MEAS-GUM-045].
 
-## 88. How the numbers in this guide are checked
+## 88. Hunter-Schmidt and empirical-Bayes heterogeneity and a profile-likelihood interval
+
+The random-effects estimators of `tau^2` in `tau2_estimate` leave out two that
+the metafor paper lists. The Hunter-Schmidt estimator is a closed form of
+Cochran's `Q` at the weights `1 / v_i`: `HS = (Q - k) / sum(1/v)`, and `HSk`
+multiplies `Q` by `k / (k - 1)`. Both ignore `tau^2` in the weights and are
+negatively biased when `tau^2` is small (`E HS = (tau^2 tr P - 1) / S1`,
+derived here); they are truncated at zero and `tau2_unconstrained` keeps the
+raw value. The empirical-Bayes estimator `EB` is found by the scoring step
+`tau^2 <- tau^2 + (k Q(tau^2) / (k - 1) - k) / sum w`, whose fixed point solves
+`Q(tau^2) = k - 1`: it is the Paule-Mandel root, reached by another route, and
+the two agree to 1e-10 on the 13 BCG trials. The formulas follow lines 1467-1485,
+1787-1830 and 1922-1944 of the metafor 5.2-1 R source for an intercept-only
+model; the paper prints no value for them.
+
+`tau2_profile_likelihood_interval` inverts the likelihood-ratio test: the
+interval is the set of `tau^2 >= 0` whose twice log-likelihood drop from the
+maximum is at most the chi-square(1) quantile, under ML or REML. When
+`tau^2 = 0` is inside the set the lower limit is zero (`lower_at_boundary`).
+The cut is the plain chi-square(1) quantile, so a true value of zero is
+covered with probability near `(1 + level) / 2` and the interval is
+conservative there. On the BCG data the REML interval is 0.1153 to 0.9647 (the
+Q-profile interval is 0.1197 to 1.1115), and with seeded replications at
+`tau^2 = 0.3` the REML interval covers 0.9500 (MCSE 0.0082) and the ML interval
+0.9271 (MCSE 0.0098) of 700 sets.
+
+```python
+from probstat.measurement import (
+    log_risk_ratio_effects,
+    tau2_estimate,
+    tau2_hs_eb,
+    tau2_profile_likelihood_interval,
+)
+
+y, v = log_risk_ratio_effects(
+    [4, 6, 3, 62, 33, 180, 8, 505, 29, 17, 186, 5, 27],
+    [119, 300, 228, 13536, 5036, 1361, 2537, 87886, 7470, 1699, 50448, 2493, 16886],
+    [11, 29, 11, 248, 47, 372, 10, 499, 45, 65, 141, 3, 29],
+    [128, 274, 209, 12619, 5761, 1079, 619, 87892, 7232, 1600, 27197, 2338, 17825],
+)
+hs = tau2_hs_eb(y, v, method="HS")
+hsk = tau2_hs_eb(y, v, method="HSk")
+eb = tau2_hs_eb(y, v, method="EB")
+hs.tau2  # 0.228363
+hsk.tau2  # 0.24917
+eb.tau2  # 0.318068
+eb.tau2_se  # 0.173663
+tau2_estimate(y, v, method="PM").tau2  # 0.318068
+reml = tau2_profile_likelihood_interval(y, v)
+ml = tau2_profile_likelihood_interval(y, v, restricted=False)
+reml.tau2_hat  # 0.313243
+reml.lower  # 0.115266
+reml.upper  # 0.964695
+ml.lower  # 0.105077
+ml.upper  # 0.833912
+flat = tau2_profile_likelihood_interval([0.10, 0.11, 0.09, 0.10], [0.5, 0.4, 0.6, 0.5])
+flat.lower  # 0
+flat.upper  # 1.28823
+flat.lower_at_boundary  # True
+```
+
+The estimators are recorded as [EQ-MEAS-INT-040] and the interval as
+[EQ-MEAS-INT-041].
+
+## 89. Bayesian gauge intervals, parts as resampling units and run lengths with an estimated baseline
+
+The moment and chi-square intervals of the gauge study give no usable
+interval when a component is negative, and the percentile bootstrap of the
+fitted model leaves the parts out of the resampling. `gibbs_variance_components`
+puts an inverse-gamma prior on each variance and a flat or normal prior on the
+mean and keeps the random effects in the state, so every full conditional is a
+normal or an inverse-gamma law (`full_conditional_laws` states them, and each
+is checked here against brute-force normalisation of `log_joint_density` on a
+grid). The variances are drawn without truncation: the gauge variance, the
+percent contribution and the distinct-category count are posterior functionals
+and the interval is equal-tailed. The default prior `IG(1, 0.01)` carries the
+squared units of the readings; set it. The intervals are credible intervals of
+that prior. Parameters drawn from the prior are covered at the nominal share,
+but at a fixed truth the between-variance interval of ten groups of three
+readings covered 0.8625 (MCSE 0.039, 80 sets).
+
+`crossed_cluster_bootstrap` moves whole parts (all operators and replicates)
+as the unit. With the operators fixed, the estimators are smooth functions of
+part-level averages and the resampling reproduces the sampling variability of
+the parts (derived here); operator sampling variability is not in the interval.
+Resampling the readings inside the cells (`resample="readings"`) leaves the
+part-to-part variability out and is the comparison: on a known model of 20
+parts the intervals of the part variance covered 0.8833 with parts as units
+and 0.0833 with readings as units (60 simulated studies, MCSE about 0.04).
+
+A chart limit made from `m` reference samples is itself random. The run length
+given the estimates is `1 / p` for a Shewhart chart and the solution of an
+integral equation for an EWMA chart; `shewhart_arl_estimated` and
+`ewma_arl_estimated` average it over the sampling law of the centre and of the
+standard deviation by numerical integration. For ten reference subgroups of five, the average is longer than the
+known-parameter value at `L = 3` and shorter at `L = 2`, and it is
+infinite when the degrees of freedom are too few (`finite_expectation` flags
+the tail condition, a Laplace argument, not a theorem for the EWMA chart).
+
+```python
+from probstat.measurement import (
+    InverseGammaPrior,
+    crossed_cluster_bootstrap,
+    crossed_layout,
+    ewma_arl_estimated,
+    gibbs_variance_components,
+    shewhart_arl_estimated,
+)
+
+y = [
+    [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],
+    [[12.2, 12.0], [12.5, 12.6], [12.1, 12.2]],
+    [[9.4, 9.6], [9.9, 9.8], [9.5, 9.3]],
+    [[11.0, 11.2], [11.4, 11.3], [10.9, 11.1]],
+    [[13.1, 12.9], [13.4, 13.3], [13.0, 13.2]],
+]
+post = gibbs_variance_components(
+    crossed_layout(y), priors=InverseGammaPrior(2.0, 0.05), draws=4000, seed=1
+)
+parts = crossed_cluster_bootstrap(y, replicates=499, seed=1)
+naive = crossed_cluster_bootstrap(y, resample="readings", replicates=499, seed=1)
+shew = shewhart_arl_estimated(10, n=5, width=3.0)
+ewma = ewma_arl_estimated(25, smoothing=0.2, width=2.5)
+post.intervals["repeatability"].estimate  # 0.0162388
+post.intervals["repeatability"].lower  # 0.00882967
+post.intervals["repeatability"].upper  # 0.0297011
+post.intervals["percent_contribution"].lower  # 1.57958
+post.intervals["percent_contribution"].upper  # 18.5933
+parts.intervals["percent_contribution"].lower  # 1.34088
+parts.intervals["percent_contribution"].upper  # 13.9213
+naive.intervals["percent_contribution"].lower  # 1.51517
+naive.intervals["percent_contribution"].upper  # 2.66479
+shew.value  # 532.896
+shew.known_parameter_arl  # 370.398
+ewma.value  # 143.493
+ewma.known_parameter_arl  # 141.098
+```
+
+The sampler is recorded as [EQ-MEAS-MSA-024], the bootstrap as
+[EQ-MEAS-MSA-025] and the run lengths as [EQ-MEAS-MSA-026].
+
+## 90. Unbalanced split-plot layouts and carryover of second order
+
+A split-plot layout with unequal numbers of whole plots per level of the
+whole-plot factor A, or with missing sub-plot runs, has no classical
+analysis of variance. `analyze_split_plot_kr` fits the cell-means model by REML
+with a random intercept for every whole plot and tests A, the sub-plot factor
+B and A:B with the Kenward-Roger F of `inference.kenward_roger_test`
+[EQ-MEAS-DOE-050]. The hypotheses are equalities of unweighted means over the
+other factor, so they do not change with the cell counts. Beside every test
+the result carries the naive F, the same contrast with the unadjusted
+covariance referred to `F(d, n - cells)`: it treats the observations as
+independent and is anti-conservative for A when the whole-plot variance is
+positive. In a balanced layout with a positive whole-plot variance estimate
+the Kenward-Roger test is the classical split-plot F test, A against the
+whole-plot error and B and A:B against the split-plot error, to about `1e-10`
+[EQ-MEAS-DOE-051]. In a seeded simulation of the A test (whole plots 2, 3 and
+2, four levels of B, eight of 28 runs removed, whole-plot standard deviation 3,
+error 1, no effect, 120 replications) the Kenward-Roger test rejects at 5 % in
+6 of 120 (share 0.0500, MCSE 0.0199) and the naive test in 14 of 120 (0.1167).
+That is one configuration, not a guarantee: the Kenward-Roger test is an
+approximation in an unbalanced layout. When the REML whole-plot variance is
+zero it does not exist and the call is refused.
+
+`analyze_crossover_carryover` extends the least-squares crossover model with
+a second-order carryover `nu` from the treatment two periods earlier, in exact
+rational arithmetic [EQ-MEAS-DOE-052]. `extra_period_design` repeats the last
+period of every sequence, and `lag_balance` counts the ordered pairs of
+treatments at distance 1 or 2 [EQ-MEAS-DOE-053]. A Williams design alone is
+saturated for the second-order model (four treatments: 16 runs, 16
+parameters); the example below repeats the last period of the Williams design
+of three treatments, which leaves 9 residual degrees of freedom and the exact
+variance factors `17/57`, `8/19` and `15/19` for the difference of two
+treatments in the direct, first-order and second-order effects. Its lag-1 pairs
+are balanced (2 each) with each treatment following itself twice, and its lag-2
+pairs are balanced too.
+
+```python
+from probstat.design import (
+    analyze_crossover_carryover,
+    analyze_split_plot_kr,
+    classical_split_plot_anova,
+    extra_period_design,
+    lag_balance,
+    williams_design,
+)
+
+counts = [2, 3, 2]
+shift = [1.2, -0.8, 0.5, 1.6, -1.1, 0.3, -0.4]
+skip = {(0, 1), (3, 0), (5, 2)}
+plot, a_level, b_level, y = [], [], [], []
+k = 0
+for i, c in enumerate(counts):
+    for _ in range(c):
+        for j in range(3):
+            if (k, j) in skip:
+                continue
+            plot.append(k)
+            a_level.append(i)
+            b_level.append(j)
+            y.append(10 + 0.8 * i + 0.5 * j + shift[k] + ((3 * k + 7 * j) % 5 - 2) / 4)
+        k += 1
+fit = analyze_split_plot_kr(plot, a_level, b_level, y)
+test_a = fit.effect("A")
+
+bp, ba, bb, by = [], [], [], []
+for k in range(6):
+    for j in range(3):
+        bp.append(k)
+        ba.append(k % 2)
+        bb.append(j)
+        by.append(
+            5 + 0.7 * (k % 2) + 0.4 * j + shift[k] + ((2 * k + 5 * j) % 7 - 3) / 5
+        )
+balanced = analyze_split_plot_kr(bp, ba, bb, by)
+classical = classical_split_plot_anova(bp, ba, bb, by)
+
+design = extra_period_design(williams_design(3))
+tau, lam, nu = [0.5, 0.0, -0.5], [0.4, -0.1, -0.3], [0.2, 0.0, -0.2]
+resp = []
+for i, seq in enumerate(design.sequences):
+    row = []
+    for j, t in enumerate(seq):
+        v = 3 + 0.2 * i + 0.7 * j + tau[t]
+        v += lam[seq[j - 1]] if j >= 1 else 0.0
+        v += nu[seq[j - 2]] if j >= 2 else 0.0
+        row.append(v + ((i * 3 + j * 5) % 7 - 3) / 10)
+    resp.append(row)
+co = analyze_crossover_carryover(design, resp)
+
+fit.n_observations  # 18
+test_a.denominator_df  # 4.0158
+test_a.p_value  # 0.509718
+test_a.naive_df  # 9
+test_a.naive_p_value  # 0.477939
+fit.effect("B").denominator_df  # 5.10076
+balanced.effect("A").scaled_statistic  # 0.916935
+classical[0].statistic  # 0.916935
+balanced.effect("A").denominator_df  # 4
+classical[0].denominator_df  # 4
+co.df  # 9
+co.difference("direct", 0, 1)[0]  # 0.665789
+co.difference("carryover1", 0, 1)[0]  # 0.426316
+co.difference("carryover2", 0, 1)[0]  # -0.0210526
+co.difference("direct", 0, 1)[1]  # Fraction(17, 57)
+co.difference("carryover1", 0, 1)[1]  # Fraction(8, 19)
+co.difference("carryover2", 0, 1)[1]  # Fraction(15, 19)
+lag_balance(design, 1).off_diagonal_count  # 2
+lag_balance(design, 1).diagonal_counts  # (2, 2, 2)
+lag_balance(design, 2).off_diagonal_count  # 2
+```
+
+## 91. Unknown error variances, uncertain reference values and a shared reference
+
+The Bayesian errors-in-variables line of section 71 takes the standard
+uncertainties of the reference values and of the indications as stated.
+`bayesian_eiv_line_replicates` learns them: each point carries several
+readings of the reference and of the indication, the variance of a single
+reading gets an inverse-gamma prior (`EivVariancePrior`), and the within-point
+sums of squares update it. Every block of the Gibbs sweep stays conjugate; with
+a prior concentrated at a value the sampler is the known-variance one on the
+point means, which is how a stated variance is kept. At least one point needs
+two readings of each quantity, otherwise only the prior identifies the
+variances and the function refuses. A credible interval is not a confidence
+interval, so `eiv_replicate_coverage_study` reports the shares of the slope and
+of both variances with their binomial standard errors.
+
+A reference value that is known only as a stated number with an uncertainty
+`r_i` adds `b^2 r_i^2` to the variance of the indication, where `b` is the
+slope: the weights depend on the parameter that is estimated.
+`uncertain_reference_line` maximises the likelihood with the logarithm of the
+determinant included, which a plain effective-variance least squares leaves
+out. One reference value shared by all standards or all laboratories adds the
+rank-one term `b^2 s^2` (line) or `s^2` (consensus) times the matrix of ones.
+A constant added to every indication is absorbed by the intercept, so the
+restricted slope, the consensus value and the estimate of the between-laboratory
+variance do not change, and `s^2` is only added to the variance of the
+intercept or of the consensus value. The shared reference is therefore not dark
+uncertainty. At zero reference uncertainty the results are the weighted line
+and `consensus_with_reference_uncertainty`.
+
+```python
+from probstat.measurement import (
+    EivPrior,
+    EivVariancePrior,
+    bayesian_eiv_line_replicates,
+    consensus_with_shared_reference,
+    uncertain_reference_line,
+)
+
+x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+z = [3.1, 4.8, 7.3, 8.9, 11.2, 12.8, 15.3, 16.9]
+fit = uncertain_reference_line(x, z, 0.3, 0.25)
+fit_shared = uncertain_reference_line(
+    x, z, 0.3, 0.25, shared_uncertainty=1.0, restricted=True
+)
+fit.slope  # 1.97822
+fit.u_slope  # 0.0880384
+fit.u_slope_baseline  # 0.046291
+fit.u_intercept  # 0.445843
+fit_shared.u_intercept  # 2.03096
+
+labs = [10.2, 9.1, 11.4, 10.0, 12.3, 8.7, 10.9]
+u = [0.3, 0.5, 0.4, 0.6, 0.45, 0.35, 0.5]
+cons = consensus_with_shared_reference(labs, u, shared_uncertainty=0.8, method="REML")
+cons.mu  # 10.3689
+cons.tau2  # 1.43989
+cons.fit.u_mu  # 0.484121
+cons.u_mu  # 0.935079
+
+xr = [
+    [0.8, 1.2],
+    [1.7, 2.0, 2.3],
+    [2.8, 3.2],
+    [3.6, 3.9, 4.1, 4.4],
+    [4.9, 5.1],
+    [5.6, 6.0, 6.4],
+]
+zr = [
+    [2.5, 3.1],
+    [4.5, 4.9, 5.3],
+    [6.9, 7.1],
+    [8.4, 8.8, 9.2, 9.6],
+    [10.6, 11.0],
+    [12.0, 12.4, 12.8],
+]
+prior = EivVariancePrior(EivPrior(10.0, 10.0, 3.5, 10.0, 2.0, 2.0), 3.0, 0.4, 3.0, 0.4)
+post = bayesian_eiv_line_replicates(xr, zr, prior, iterations=3000, burn_in=500, seed=1)
+post.summary("slope").mean  # 1.96218
+post.summary("slope").sd  # 0.124888
+post.summary("variance_x").mean  # 0.111978
+post.summary("variance_z").mean  # 0.167899
+```
+
+Values were produced by running exactly this block.
+
+The line with unknown error variances, the reference variance that depends
+on the slope and the shared reference are recorded as [EQ-MEAS-CAL-050] to
+[EQ-MEAS-CAL-054].
+
+## 92. Curved and hierarchical drift, time to out-of-tolerance and a cost-based interval
+
+The straight drift of section 38 (`fit_linear_drift`) is a first approximation. Many instruments
+settle after an adjustment: the deviation starts at `a` and approaches
+`a + b` with the time constant `1 / k`. `fit_exponential_drift` fits
+`a + b (1 - exp(-k t))` by Gauss-Newton from the best fixed-rate straight
+fit on a grid, and `ExponentialDriftFit.predict` gives the delta-method
+interval of the curve or of a new reading from `s^2 (J' J)^-1`
+[EQ-MEAS-TRC-020]. Without noise the curve is recovered to rounding
+(1e-15 relative on `(a, b, k) = (0.02, 0.35, 0.25)`); with 24 readings and
+`sigma = 0.02` the 95 % interval of a new reading at 12 months covered 0.957
+of 1000 seeded histories (standard error 0.006). A history that is still
+straight or already flat does not identify `k` and is refused, because the
+normal matrix is singular.
+
+For several instruments of one type, `fit_hierarchical_drift` takes a line
+per instrument with the intercept and slope drawn from a common law
+`N(beta, G)`. The within-instrument variance is pooled, `G` is the sample
+covariance of the own lines minus the mean sampling covariance (unbiased,
+then projected onto the positive semidefinite matrices; `truncated` says
+when that changed it), the type line is the generalized least-squares
+combination, and each instrument gets a shrunk line between its own fit and
+the type line [EQ-MEAS-TRC-021]. A new reading of a fitted instrument has
+the standard deviation `own.sd_line` of its line plus `sigma`; a reading of
+a new instrument adds the spread `G` of the type. Everything equals the dense
+mixed-model solution to 1e-10. The predictive intervals take the variance
+components as known, so they are optimistic for few instruments: with ten
+instruments the 95 % interval covered 0.935.
+
+A calibration record is an event (found out of tolerance at `t`) or a right
+censored time (still in tolerance when recalibrated). `fit_weibull_oot`
+fits `S(t) = exp(-(t / eta)^beta)` by maximum likelihood [EQ-MEAS-TRC-022]
+and `weibull_interval` solves `S(T) = target` for the longest interval that
+keeps the in-tolerance probability at or above the target, optionally
+with a lower confidence limit from the delta method and never beyond the
+policy maximum [EQ-MEAS-TRC-023]. The check times are taken as exact: an
+instrument found out of tolerance has crossed some time before, so the fitted
+law is shifted to later times. Dropping the censored records is worse (on
+the test data the scale falls from 2.15 to 1.46).
+
+`cost_optimal_interval` states its cost model: calibrations are renewal
+points `T` apart, each costs `c_cal`, and an instrument that crossed before
+`T` is used out of tolerance until the next calibration at `c_oot` per unit
+time, so `C(T) = (c_cal + c_oot E[(T - X)^+]) / T` [EQ-MEAS-TRC-024]. The
+minimizer solves `E[X; X <= T] = c_cal / c_oot` and is a gamma quantile; at
+the minimum `C = c_oot F(T*)`. If a calibration costs more than `c_oot`
+times the mean time to out-of-tolerance there is no finite minimizer and the
+result says so. The costs are inputs that a person sets; the interval is a
+recommendation for review.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    CostModel,
+    DriftHistory,
+    OotRecord,
+    cost_optimal_interval,
+    fit_exponential_drift,
+    fit_exponential_oot,
+    fit_hierarchical_drift,
+    fit_weibull_oot,
+    weibull_interval,
+)
+
+rng = random.Random(15)
+times = [0.5 * k for k in range(1, 25)]
+readings = [
+    0.02 + 0.35 * (1.0 - math.exp(-0.25 * t)) + rng.gauss(0.0, 0.01) for t in times
+]
+curve = fit_exponential_drift(times, readings)
+band = curve.predict(15.0)
+
+grid = [0.0, 3.0, 6.0, 9.0, 12.0]
+intercepts = [0.10, -0.05, 0.02, 0.15, -0.10, 0.05]
+slopes = [0.030, 0.045, 0.020, 0.050, 0.025, 0.040]
+histories = [
+    DriftHistory(
+        tuple(grid),
+        tuple(
+            a + b * t + ((3 * j + 7 * i) % 5 - 2) / 100.0 for i, t in enumerate(grid)
+        ),
+    )
+    for j, (a, b) in enumerate(zip(intercepts, slopes))
+]
+type_fit = fit_hierarchical_drift(histories)
+own = type_fit.predict(0, 12.0)
+new = type_fit.predict_new_instrument(12.0)
+
+records = []
+for i in range(60):
+    crossing = 2.0 * (-math.log(1.0 - (i + 0.5) / 60.0)) ** (1.0 / 1.8)
+    check = (1.0, 1.8, 2.6, 3.4)[i % 4]
+    records.append(OotRecord(min(crossing, check), crossing <= check))
+weibull = fit_weibull_oot(records)
+rate = fit_exponential_oot(records)
+plan = weibull_interval(weibull, 0.9, confidence=0.95, max_interval=3.0)
+costs = CostModel(calibration_cost=1.0, oot_cost_rate=3.0)
+best = cost_optimal_interval(weibull.eta, weibull.beta, costs, max_interval=3.0)
+
+curve.intercept  # 0.0222235
+curve.amplitude  # 0.351411
+curve.rate  # 0.242406
+curve.asymptote  # 0.373635
+band.mean  # 0.364373
+band.lower  # 0.336255
+band.upper  # 0.392491
+type_fit.fixed_effects[0]  # 0.0266667
+type_fit.fixed_effects[1]  # 0.0352778
+type_fit.sigma2  # 0.000263889
+type_fit.g[1][1]  # 0.00012642
+type_fit.truncated  # False
+type_fit.ols[0][1]  # 0.0316667
+type_fit.shrunk[0][1]  # 0.0320926
+own.mean  # 0.471925
+own.sd_line  # 0.012429
+new.sd_line  # 0.212497
+weibull.n_events  # 39
+weibull.eta  # 2.00153
+weibull.beta  # 1.81802
+weibull.loglik  # -61.4051
+rate.eta  # 2.19755
+plan.point_interval  # 0.580481
+plan.interval  # 0.434161
+best.unconstrained  # 1.37636
+best.interval  # 1.37636
+best.cost_rate  # 1.19168
+best.oot_probability  # 0.397227
+```
+
+## 93. Betting while sampling without replacement, GRAPA bets and the protocol link
+
+The betting sequences of an earlier section assume independent draws. An
+audit or a lot inspection samples a finite population of `N` values in
+`[0, 1]` without replacement, and then the population mean `m` is the only
+unknown: what is random is the order. Section 5 of Waudby-Smith and Ramdas
+replaces the fixed null mean by the mean of the elements not yet seen,
+`m_t = (N m - sum of the earlier draws) / (N - t + 1)`, and bets against it:
+`K_t(m) = prod (1 + lambda_i (X_i - m_i))` is a nonnegative martingale at the
+true mean for every predictable bet in `(-1/(1 - m_i), 1/m_i)`
+(Proposition 4). `wor_log_capital` and `wor_log_capital_from_bets` compute
+it, and `wor_confidence_sequence` keeps the grid values of `m` whose capital
+stays below `1 / alpha`. A candidate whose `m_t` leaves `[0, 1]` cannot be
+the mean of any list in `[0, 1]` that gave the data; its capital is infinite.
+The martingale property is not taken on trust: the tests enumerate all
+orders of a five-point population and check that the average of the next
+capital over the unseen elements equals the current capital to 1e-12, and
+that the sequence covers the true mean in all 720 orders of a six-point
+population at `alpha = 0.1` (it misses 102 of the 720 at `alpha = 0.5`,
+below the allowed 360).
+
+Two bets of Appendix B are added. GRAPA solves the estimating equation (42),
+`mean((X_i - m_t) / (1 + lambda (X_i - m_t))) = 0`, by bisection (the score
+is strictly decreasing in the bet), and aGRAPA replaces `1 / (1 + y)` by
+`1 - y`, which gives `(mu_hat - m_t) / (sigma2_hat + (mu_hat - m_t)^2)`. With
+the empirical mean and variance this is exactly one Newton step of the GRAPA
+equation from zero, so the two agree to second order when the sample mean is
+near `m_t`. Both are truncated to `[-c/(1 - m_t), c/m_t]`. The paper does not
+print the without-replacement versions; here `m_t` replaces `m`, as its Remark
+4 describes. The hedged Theorem 4 sequence is `wor_hedged_confidence_sequence`;
+for a huge `N` it reproduces the with-replacement process, and at `t = N` it
+is confined to an interval of width `1 / N` around the mean, not to the single
+point, because the process only learns that `m_N` must lie in `[0, 1]`.
+
+`BettingPlan` writes the settings of such a sequence, the looks, efficacy and
+conditional-power futility boundaries of a one-sided plan from
+`one_sided_futility_plan`, and the seed of the random order into the analysis
+text of an `ExperimentProtocol`, so the fingerprint is stable across runs and
+changes with every setting. The boundaries are recorded, not enforced: the
+betting sequence is valid at every sample size on its own.
+
+```python
+from probstat.design import (
+    ExperimentProtocol,
+    ProtocolFactor,
+    agrapa_bet,
+    attach_betting_plan,
+    betting_plan,
+    betting_plan_of,
+    grapa_bet,
+    one_sided_futility_plan,
+    run_betting_plan,
+    wor_conditional_mean,
+    wor_confidence_sequence,
+    wor_hedged_confidence_sequence,
+    wor_log_capital,
+)
+
+population = (0.05, 0.2, 0.35, 0.6, 0.85, 1.0)
+order = (0.6, 0.05, 1.0, 0.35, 0.2, 0.85)
+mean = sum(population) / 6
+wor_conditional_mean(mean, 0.65, 3, 6)  # 0.6
+wor_log_capital(order, 6, mean)[-1]  # -0.94654
+wor_log_capital(order, 6, 0.3)[-1]  # inf
+grapa_bet(order[:3], 0.5)  # 0.324732
+agrapa_bet(order[:3], 0.5, regularised=False)  # 0.324324
+agrapa_bet(order[:3], 0.5)  # 0.257227
+hedged = wor_hedged_confidence_sequence(order, 6, 0.1, grid_size=300)
+hedged.lower[-1]  # 0.366667
+hedged.upper[-1]  # 0.533333
+wor_confidence_sequence(order, 6, 0.1, grid_size=300).widths[-1]  # 0.166667
+futility = one_sided_futility_plan(
+    [4.0, 3.0, 2.5, 2.0], [0.25, 0.5, 0.75, 1.0], drift=3.0, threshold=0.2
+)
+plan = betting_plan(6, 0.1, seed=7, grid_size=300, futility=futility)
+protocol = ExperimentProtocol(
+    "lot audit", (ProtocolFactor("lot", ("a", "b")),), "defect share", "betting"
+)
+attached = attach_betting_plan(protocol, plan)
+plan.sampling_order()  # (4, 0, 5, 3, 1, 2)
+plan.futility_boundaries[0]  # -1.95773
+betting_plan_of(attached) == plan  # True
+attached.fingerprint() == attach_betting_plan(protocol, plan).fingerprint()  # True
+run_betting_plan(plan, population).widths[-1]  # 0.166667
+```
+
+The capital process, the bets, the hedged sequence and the plan record are
+[EQ-MEAS-PLAN-050] to [EQ-MEAS-PLAN-053].
+
+## 94. Pure error, peak memory and the full run of the newer benchmark rows
+
+Row M06 of the measurement benchmark scored aliases, coefficients against
+effects and Lenth's screening test, all on designs without replicated
+settings. A replicated design allows a split that an unreplicated one does
+not: the residual sum of squares separates into pure error (responses about
+the mean of their own setting, `n - s` degrees of freedom for `n` runs at `s`
+distinct settings) and lack of fit (the remainder). The new M06 cases score
+three situations. A replicated eddy-current 2^3 (the handbook responses plus
+and minus constructed offsets, so the coefficients stay those of the handbook
+and the pure error is `2 sum d^2` on 8 degrees of freedom); for the
+main-effects model the lack of fit is `16` times the sum of squares of the
+four dropped coefficients on 4 degrees of freedom. A central composite design
+with four centre runs, whose 15 distinct settings give 3 degrees of freedom.
+And a seeded simulation in which the pooled pure-error mean square averages
+`sigma^2` and its sum of squares over `sigma^2` falls below the 0.95 quantile
+of chi-square(3) with probability 0.95. The negative case is the unreplicated
+2^3: it has no pure error, and reading the residual of the main-effects model
+as one gives 0.0932 against 0.0021, because that residual is interaction.
+
+```python
+from probstat.design import full_factorial, two_level_effects
+
+y1 = [1.7, 4.57, 0.55, 3.39, 1.51, 4.59, 0.67, 4.29]
+d = [0.02, -0.03, 0.05, -0.01, 0.04, -0.02, 0.03, -0.04]
+rows = full_factorial(3) * 2
+y = [a + b for a, b in zip(y1, d, strict=True)]
+y += [a - b for a, b in zip(y1, d, strict=True)]
+fit = two_level_effects(rows, y, "ABC")
+pairs = list(zip(y[:8], y[8:], strict=True))
+ss_pure = sum((a - b) ** 2 / 2 for a, b in pairs)
+main = two_level_effects(rows, y, "ABC", ["A", "B", "C"])
+fitted = [
+    main.coefficients["I"]
+    + sum(main.coefficients[t] * r[j] for j, t in enumerate("ABC"))
+    for r in rows
+]
+rss = sum((obs - fit_) ** 2 for obs, fit_ in zip(y, fitted, strict=True))
+
+fit.coefficients["A"]  # 1.55125
+ss_pure  # 0.0168
+ss_pure / 8  # 0.0021
+rss - ss_pure  # 0.7453
+((rss - ss_pure) / 4) / (ss_pure / 8)  # 88.7262
+```
+
+The benchmark now records the peak Python allocation of each row with
+`tracemalloc`. The measurement is one extra, untimed call of each case after
+the timed runs (tracing slows execution several-fold and would distort the wall
+times), the row value is the largest peak over its cases, and it is printed
+beside the row's wall time and written to the JSON file (`rows`). Memory held
+by extension modules outside the Python allocator is not seen, and objects
+cached by earlier cases are not counted again. `python benchmarks/measurement.py --newer`
+runs, at full size, the rows that the first full run did not hold (all except
+M01, M04, M08, M10, M14 and M18) and writes
+`benchmarks/results/measurement-full-newer.json`; the test suite runs one
+such row at full size and the whole set only with `PROBSTAT_SLOW=1`.
+
+## 95. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -6848,3 +7466,80 @@ has not been made.
   when they may be dependent use `frechet_cdf_bounds`, whose bounds are much
   wider (a sum of two uniform variables on `[0, 1]` at `s = 1` is `[0, 1]`
   against `[0.49, 0.53]` for independence with 50 cells).
+- `HS` and `HSk` weight by `1 / v_i` alone and are biased for small `tau^2`
+  (0.2284 and 0.2492 against 0.3181 for `EB` on the BCG trials); `EB` is not
+  a new estimator but the Paule-Mandel root, so reporting both as separate
+  evidence double counts.
+- The profile-likelihood interval of `tau^2` is not symmetric and its lower
+  limit is exactly zero whenever the boundary ratio is below the cut; with ML and 13 studies it covers
+  about 93 % at a nominal 95 %, and a true value of zero is covered more often
+  than nominal because the cut ignores the boundary mixture.
+- A credible interval is not a confidence interval: the shares above are the
+  prior-averaged ones, and at a fixed truth the interval for a between
+  variance from few levels falls short of nominal; set the prior in the units
+  of the readings and report it.
+- Resampling single readings treats within-part readings as independent
+  units; the intervals of the part variance and of the ratios then reflect
+  only the repeatability and cover far too rarely (0.0833 against 0.8833 for
+  parts). The part bootstrap fixes the operators; do not read it as an
+  interval for operator-to-operator variability.
+- Limits estimated from a few reference samples lengthen or shorten the
+  average run length and spread the conditional run length widely; an average
+  run length with `finite_expectation == False` is not an average at all.
+- The naive test of a whole-plot factor refers the contrast to the residual
+  degrees of freedom `n - cells`, as if every observation were independent.
+  With a positive whole-plot variance it rejects too often (14 of 120 against
+  the nominal 5 % in the simulation above); read `denominator_df` of the
+  Kenward-Roger test, which reflects the number of whole plots. The test does
+  not exist when the REML whole-plot variance is zero, and `analyze_split_plot_kr`
+  then raises instead of returning the naive one.
+- A crossover design balanced for first-order carryover says nothing about the
+  second order. A Williams design of four treatments has as many runs as
+  parameters in the second-order model (residual df 0, no variance estimate),
+  and a cyclic Latin square cannot separate the effects at all (refused). Count
+  the pairs at lag 2 with `lag_balance` and check `df` before reading the
+  carryover estimates; an extra-period design has treatments following
+  themselves, so only the off-diagonal of the lag-1 counts is balanced.
+- A shared reference value looks like extra spread but is not: it moves the
+  intercept or the consensus value together and enters only their variance.
+  Reading it as dark uncertainty inflates `tau^2` for nothing, and repeating
+  the same reference does not reduce it.
+- Unknown error variances need replicates. With one reading per point only the
+  prior speaks about `vx` and `vz`, so the posterior of the slope then depends
+  on the prior; the function refuses unless some point has two readings of each
+  quantity, and a stated variance is kept with a concentrated prior.
+- An exponential-approach fit needs readings on both sides of the time
+  constant: a history that is still straight (`k t` small) or already flat
+  (`k t` large) makes `J' J` singular and is refused, and a fit that
+  converged on a nearly flat history has an enormous variance of `k`. Read
+  `fit.covariance` and the interval width, not only `converged`.
+- Weibull records are taken as exact check times, and an event is the
+  as-found check that revealed the crossing; the crossing itself is earlier,
+  so the fitted scale and the interval are too long, and dropping the
+  censored records shortens them (2.15 against 1.46 on the test data). The
+  lower confidence limit of the interval is an asymptotic Wald limit and
+  covered 0.922 of 500 seeded sets of 250 records at the nominal 0.95.
+  `cost_optimal_interval` returns `finite_minimum = False` when a
+  calibration costs more than `c_oot` times the mean time to
+  out-of-tolerance; do not read the policy maximum it returns then as an
+  optimum.
+- The without-replacement sequence does not collapse to a point at `t = N`:
+  its width is at most `1 / N` plus the grid cells (checked over all orders of
+  a five-point population). A candidate mean that the data contradict gets
+  infinite capital, and when no grid point passes the code reports the cell
+  around the smallest capital, so read a very narrow late interval together
+  with its grid size.
+- The aGRAPA and GRAPA sets need not be intervals (Appendix E.4 of the paper);
+  the code reports the hull of the passing grid points widened by one cell, so
+  the stated width is conservative. Bets truncated at `c < 1` are used here
+  where the paper allows `c <= 1`, and the without-replacement forms of both
+  bets are formed here from Remark 4, not printed in the paper.
+- An unreplicated design has no pure error: the residual of a reduced model
+  is pure error plus lack of fit, and dividing it into a lack-of-fit F
+  statistic gives a test of nothing. Replicate settings first (centre runs
+  are the cheapest), and read the degrees of freedom `n - s` before the mean
+  square.
+- The peak-memory column is a Python-allocation peak of one extra call, not
+  the resident size of the process, and the values of small rows are
+  dominated by the fixture file that every case reads; compare rows by order
+  of magnitude, not by the last digit.

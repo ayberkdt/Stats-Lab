@@ -860,6 +860,94 @@ the mathematics re-derived.
   exact sum and product of two uniform variables, closed-form Makarov bounds
   and seeded simulations; equations `EQ-MEAS-GUM-040` to `EQ-MEAS-GUM-045`
   (ADR-0215).
+- `measurement.meta_heterogeneity_ext` (experimental, ADR-0216,
+  [EQ-MEAS-INT-040], [EQ-MEAS-INT-041]): the Hunter-Schmidt estimators `HS`
+  and `HSk` and the empirical-Bayes estimator `EB` of `tau^2` with the standard
+  errors of the metafor 5.2-1 R source (EB equals the Paule-Mandel root; the
+  exact bias and variance of `HS` checked by a trace identity and simulation),
+  and a profile-likelihood confidence interval of `tau^2` under ML and REML
+  with the boundary handled and every piece of a non-unimodal profile
+  reported (dense-grid hull, closed-form equal-variance profile and seeded
+  coverage with Monte Carlo standard errors).
+- `measurement.msa_bayes_arl` (experimental, ADR-0217, [EQ-MEAS-MSA-024],
+  [EQ-MEAS-MSA-025], [EQ-MEAS-MSA-026]): a Gibbs sampler with inverse-gamma
+  priors for the variance components of the balanced one-way and two-way
+  crossed gauge models, with credible intervals for the components and the
+  gauge ratios (every full conditional checked by grid normalisation, the
+  one-way posterior against its exact marginal, and seeded coverage with
+  Monte Carlo standard errors); a bootstrap of the gauge ratios that resamples
+  parts as units, with the resampling of readings as the anti-conservative
+  comparison; and the average run length of Shewhart and EWMA charts whose
+  centre and standard deviation are estimated from `m` reference samples
+  (conditional run length in closed form or by a Nystrom solution, averaged
+  numerically, checked against seeded simulation and the known-parameter
+  value as `m` grows).
+- **Split-plot analysis with Kenward-Roger and second-order carryover designs**
+  (experimental, ADR-0218). `design.split_plot_kr`: a split-plot analysis of
+  unbalanced layouts by REML with the whole plot as a random intercept and
+  Kenward-Roger F tests of the whole-plot factor, the split-plot factor and
+  their interaction on unweighted-mean contrasts, beside the naive test on the
+  residual degrees of freedom (`analyze_split_plot_kr`, `SplitPlotKRFit`,
+  `SplitPlotEffectTest`), equal to the classical split-plot analysis of
+  variance in a balanced layout to 1.3e-10 (`classical_split_plot_anova`,
+  `ClassicalSplitPlotTest`), with a seeded type I error of the whole-plot test
+  of 6 of 120 for Kenward-Roger against 14 of 120 for the residual degrees of
+  freedom; least squares for direct, first- and second-order carryover effects
+  in exact rational arithmetic with variance factors equal to a dense
+  generalized inverse (`analyze_crossover_carryover`, `CrossoverCarryoverFit`),
+  extra-period and complete crossover designs and the counts of treatment pairs
+  at lag 1 and 2 (`extra_period_design`, `complete_permutation_design`,
+  `lag_balance`, `LagBalance`) (EQ-MEAS-DOE-050 to -053, ADR-0218).
+- Bayesian errors-in-variables line with unknown error variances and replicate
+  readings (`measurement.calibration_eiv_variances`): inverse-gamma priors on
+  the variance of a reference and of an indication reading, conjugate Gibbs
+  conditionals checked by grid normalisation, a coverage study of the slope and
+  both variances, and equality with the known-variance sampler for a
+  concentrated prior; a calibration line with uncertain reference values whose
+  variance enters the indication as `b^2 r^2` and a single reference value
+  shared by all standards or laboratories as a rank-one covariance term, with a
+  consensus function that leaves the estimate and the between-laboratory
+  variance unchanged and adds `s^2`, equal to the weighted line and to
+  `consensus_with_reference_uncertainty` at zero reference uncertainty, and
+  seeded studies of bias and coverage (ADR-0219).
+- **Exponential-approach and hierarchical drift, Weibull time to
+  out-of-tolerance and a cost-based recalibration interval** (experimental,
+  ADR-0220). `measurement.drift_nonlinear`: the curve
+  `a + b (1 - exp(-k t))` fitted by Gauss-Newton with delta-method intervals
+  of the curve and of a new reading (`fit_exponential_drift`), and a
+  random-intercept and random-slope model across instruments of one type with
+  moment estimates of the variance components, the generalized
+  least-squares type line, shrunk lines and their predictive variances
+  (`fit_hierarchical_drift`, `DriftHistory`), equal to the dense mixed-model
+  solution at 1e-10. `measurement.oot_survival`: a Weibull time to
+  out-of-tolerance with right-censored calibration records by maximum
+  likelihood (`fit_weibull_oot`, `fit_exponential_oot`,
+  `weibull_loglikelihood`), the interval that keeps the in-tolerance
+  probability above a target with an optional lower confidence limit and a
+  policy maximum (`weibull_interval`), and the interval that minimizes the
+  long-run cost rate of a stated renewal-reward cost model, exact through a
+  gamma quantile with the case of no finite minimizer reported
+  (`cost_optimal_interval`, `weibull_cost_rate`, `CostModel`), each checked
+  against a dense solution, a likelihood grid, a numerical quadrature or a
+  seeded simulation.
+- `design.betting_wor` and `design.betting_protocol` (experimental, ADR-0221,
+  [EQ-MEAS-PLAN-050] to [EQ-MEAS-PLAN-053]): the without-replacement capital
+  process, confidence sequence and hedged Theorem 4 sequence of Waudby-Smith
+  and Ramdas (Section 5), the GRAPA and approximate GRAPA bets of Appendix B.2
+  and B.3 against the conditional mean `m_t`, and a `BettingPlan` that records
+  the inputs, the one-sided plan's efficacy and futility boundaries from
+  `design.sequential_wald` and the seed of the sampling order in the
+  `ExperimentProtocol` fingerprint (martingale property and coverage by exact
+  enumeration of all orders of small populations, exact rational arithmetic,
+  the Newton-step identity between the two bets, the large-population limit
+  against the with-replacement code and a seeded coverage simulation).
+- Added pure-error cases to benchmark row M06 (`pure-error-replicated-eddy`,
+  `pure-error-ccd-centre-points`, the seeded `pure-error-simulation` and the
+  `pure-error-unreplicated-negative` trap), a `tracemalloc` peak per row
+  reported beside the wall time (`rows` in the JSON, `peak KiB` in the
+  printed table, `--no-memory` to skip it) and `--newer` to run the rows added
+  after the first full run at full size; the whole set runs in the test suite
+  only with `PROBSTAT_SLOW=1` (ADR-0222).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
