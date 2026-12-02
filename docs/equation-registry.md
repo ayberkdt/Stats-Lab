@@ -33530,6 +33530,42 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Code: `design.sequential_wald.conditional_power`, `design.sequential_wald.conditional_power_futility_boundaries`, `design.sequential_wald.one_sided_futility_plan`, `design.sequential_wald.FutilityPlan`.
 - Source: derived here; the conditional power at each boundary equals `gamma` at 1e-12 and a seeded conditional simulation (100000 draws per look) agrees within four MCSE; the exact stopping probabilities agree with a seeded simulation of the score process within four MCSE.
 
+### EQ-MEAS-PLAN-050 — Capital process for sampling without replacement
+
+`mu_t = (N mu - sum_{i<t} X_i) / (N - t + 1)`, `m_t = (N m - sum_{i<t} X_i) / (N - t + 1)`, `K_t(m) = prod_{i<=t} (1 + lambda_i(m) (X_i - m_i))`, `K_0 = 1`, with `lambda_i` predictable in `(-1/(1 - m_i), 1/m_i)`.
+
+- Domain: a fixed population `x_1, ..., x_N` in `[0, 1]` with mean `mu`, revealed in uniformly random order (`X_t` uniform on the unseen elements); candidate mean `m` in `[0, 1]`, draws `n <= N`. A candidate with some `m_t` outside `[0, 1]`, or a draw that contradicts a pinned `m_t` (0 or 1), cannot be the mean of a list in `[0, 1]` that produced the data and is given infinite capital (derived here).
+- Meaning: equations (32) to (34) and Proposition 4 of the paper (Section 5.2, page 20): `E[X_t | F_{t-1}] = mu_t` makes `K_t(mu)` a nonnegative martingale for every predictable bet in the stated interval, so `{m : K_t(m) < 1/alpha}` is a confidence sequence by Ville's inequality. At `t = N` the identity `m_N = X_N + N (m - mu)` confines the set to `[mu - X_N/N, mu + (1 - X_N)/N]` (derived here; the printed process does not by itself reduce the set to the point `mu`).
+- Code: `design.betting_wor.wor_conditional_mean`, `design.betting_wor.wor_log_capital`, `design.betting_wor.wor_log_capital_from_bets`, `design.betting_wor.wor_confidence_sequence`.
+- Source: [REF-WAUDBY-SMITH-RAMDAS-2024], equations (32) to (34) and Proposition 4 (page 20, read from the page image); the martingale property is verified by exact enumeration of all orders of a five-point population (conditional means equal the parent capital to 1e-12 relative, expectation 1 at every time for a six-point population), the capital against exact rational arithmetic, and the coverage over all 720 orders of a six-point population (0 of 720 misses at alpha 0.1; 102 of 720 at alpha 0.5, below 0.5).
+
+### EQ-MEAS-PLAN-051 — GRAPA and approximate GRAPA bets against the conditional mean
+
+GRAPA: `lambda_t` solves `(1/(t-1)) sum_{i<t} (X_i - m_t) / (1 + lambda (X_i - m_t)) = 0`, truncated to `[-c/(1 - m_t), c/m_t]`; aGRAPA: `lambda_t = clip((mu_hat - m_t) / (sigma2_hat + (mu_hat - m_t)^2), -c/(1 - m_t), c/m_t)`.
+
+- Domain: `m_t` in `(0, 1)` (a pinned `m_t` needs no bet), truncation `0 < c < 1` (the paper allows `c <= 1`; the open interval keeps the capital positive), previous draws `X_1, ..., X_{t-1}`; `mu_hat, sigma2_hat` are the shrunk estimates of equation (26) of the paper (`(1/2 + sum X_i)/(t' + 1)` and `(1/4 + sum (X_i - mu_hat_i)^2)/(t' + 1)`) or, with `regularised=False`, the empirical mean and variance.
+- Meaning: Appendix B.2, equations (41) to (44) (page 39), and B.3 (page 40): GRAPA is the empirical plug-in of the Kelly optimum, the score is strictly decreasing in the bet, so the root is unique; aGRAPA replaces `(1 + y)^{-1}` by `1 - y`, which makes the unregularised bet exactly one Newton step of the GRAPA equation from zero (checked here). The paper does not print the without-replacement versions; they are formed as Remark 4 (page 21) says, with `m_t` of equation (33) in place of `m`.
+- Code: `design.betting_wor.grapa_bet`, `design.betting_wor.agrapa_bet`, `design.betting_wor.wor_bets`.
+- Source: [REF-WAUDBY-SMITH-RAMDAS-2024], Appendix B.2 and B.3 (pages 39 and 40, B.3 read from the page image; the constants of the regularised estimates are those of equation (26), as the text of B.3 says "as before" without restating them). Checks: the untruncated GRAPA bet zeroes the score at 1e-12; the unregularised aGRAPA equals `g(0)/(-g'(0))` at 1e-12; the relative gap between the two shrinks as the square of the offset of the sample mean from `m` (0.06744, 0.016668 and 0.004155 at offsets 0.03, 0.015 and 0.0075 on symmetric data); both vanish when the sample mean equals `m`; the capital at the true mean is a martingale for each by enumeration.
+
+### EQ-MEAS-PLAN-052 — Hedged capital confidence sequence without replacement
+
+`K_t^{+-}(m) = max( theta prod (1 + lambda_i^+ (X_i - m_i)), (1 - theta) prod (1 - lambda_i^- (X_i - m_i)) )`, `lambda_i^+ = min(|lambda_dot_i|, c/m_i)`, `lambda_i^- = min(|lambda_dot_i|, c/(1 - m_i))`, `B_t = {m in [0, 1] : K_t^{+-}(m) < 1/alpha}`.
+
+- Domain: as EQ-MEAS-PLAN-050, `theta` in `(0, 1)`, `c` in `(0, 1)` (the paper allows `[0, 1)`; defaults 1/2 and 3/4), predictable `lambda_dot_t = sqrt(2 log(2/alpha) / (sigma2_hat_{t-1} t log(t + 1)))` or, with a planned size `n`, `sqrt(2 log(2/alpha) / (n sigma2_hat_{t-1}))` (Remark 4).
+- Meaning: Theorem 4 and Remark 4 (page 21): `B_t` is an interval for each `t` and a `(1 - alpha)` confidence sequence for the population mean, as is the running intersection; found on the grid `j/g`, widened by one cell on each side, so the reported set contains `B_t`. The bets are those of equation (26) of the paper, so as `N` grows the process tends to the with-replacement hedged process of EQ-MEAS-PLAN-032.
+- Code: `design.betting_wor.wor_hedged_log_capital`, `design.betting_wor.wor_hedged_confidence_sequence`.
+- Source: [REF-WAUDBY-SMITH-RAMDAS-2024], Theorem 4 and Remark 4 (page 21, read from the page image). Checks: each one-sided product is a martingale and the maximum has expectation at most 1 by enumeration of all 120 orders of a five-point population; the bets equal those of `design.betting_sequences` exactly; with `N = 10^8` the log capital is within 1e-5 of `hedged_capital_log_process`; coverage over all 720 orders of a six-point population (0 misses at alpha 0.1, 15 of 720 at alpha 0.5) and a seeded simulation of 300 random orders of a population of 30 (299 of 300 cover at alpha 0.1, bound 0.9 minus three MCSE).
+
+### EQ-MEAS-PLAN-053 — Betting plan and one-sided futility plan in the protocol fingerprint
+
+`fingerprint = SHA-256(canonical JSON of the protocol)`, the analysis text of which holds one line `Betting plan: <canonical JSON of (N, alpha, method, c, theta, regularised, grid, seed, looks, efficacy boundaries, futility boundaries, gamma, drift)>`.
+
+- Domain: a protocol without a betting plan, a plan whose futility boundaries reproduce from `c_K = a_K`, the looks, the drift and the threshold by EQ-MEAS-PLAN-044 to 1e-9, a non-negative integer seed; boundaries are stored to ten decimals.
+- Meaning: declaring the inputs, boundaries and the seed of the random sampling order (a Fisher-Yates permutation from `random.Random(seed)`) before data makes them part of the fingerprint, so any change is an amendment. The record is placed before a two-sided `Sequential plan:` line when both are attached, so both read back in either order. The look times and boundaries are recorded as declared and do not stop the betting sequence, which is valid at every sample size.
+- Code: `design.betting_protocol.BettingPlan`, `design.betting_protocol.betting_plan`, `design.betting_protocol.attach_betting_plan`, `design.betting_protocol.betting_plan_of`, `design.betting_protocol.run_betting_plan`.
+- Source: derived here (an extension of the sequential-plan record of EQ-MEAS-PLAN-017); no source was read for the record. Checks: the fingerprint is equal across rebuilds, a stored JSON text and two stored digests of a fixed plan are reproduced, and each of ten changes of a setting gives a distinct fingerprint.
+
 ## Scientific interpretation and validation (ADR-0158)
 
 ### EQ-MEAS-INT-001 — Regression dilution and SIMEX extrapolation

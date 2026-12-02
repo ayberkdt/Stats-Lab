@@ -5353,7 +5353,13 @@ the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2
 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several
 formulas are garbled in the extraction (square roots and fractions); the
 bets were read through equations (15), (16), (26) and (27) together and the
-proofs of Theorems 2 and 3. The journal pagination was not seen.
+proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34),
+Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix
+B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and
+40) were read from the text extraction and, for the garbled formulas, from
+rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal
+PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are
+not printed and were formed as Remark 4 describes.
 
 ## REF-WANG-RAMDAS-2024-TTEST
 

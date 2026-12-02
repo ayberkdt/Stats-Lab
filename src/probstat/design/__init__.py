@@ -202,6 +202,13 @@ from .bayesian_optimization import (
     probability_of_feasibility,
     thompson_sample,
 )
+from .betting_protocol import (
+    BettingPlan,
+    attach_betting_plan,
+    betting_plan,
+    betting_plan_of,
+    run_betting_plan,
+)
 from .betting_sequences import (
     BettingSequence,
     empirical_bernstein_bets,
@@ -215,6 +222,17 @@ from .betting_sequences import (
     hedged_capital_log_process,
     hoeffding_bets,
     hoeffding_confidence_sequence,
+)
+from .betting_wor import (
+    agrapa_bet,
+    grapa_bet,
+    wor_bets,
+    wor_conditional_mean,
+    wor_confidence_sequence,
+    wor_hedged_confidence_sequence,
+    wor_hedged_log_capital,
+    wor_log_capital,
+    wor_log_capital_from_bets,
 )
 from .blocks_ext import (
     DIFFERENCE_SETS,
@@ -1016,6 +1034,20 @@ __all__ = [
     "hedged_capital_log_process",
     "hoeffding_bets",
     "hoeffding_confidence_sequence",
+    "BettingPlan",
+    "attach_betting_plan",
+    "betting_plan",
+    "betting_plan_of",
+    "run_betting_plan",
+    "agrapa_bet",
+    "grapa_bet",
+    "wor_bets",
+    "wor_conditional_mean",
+    "wor_confidence_sequence",
+    "wor_hedged_confidence_sequence",
+    "wor_hedged_log_capital",
+    "wor_log_capital",
+    "wor_log_capital_from_bets",
     "CarryoverBalance",
     "CrossoverDesign",
     "CrossoverFit",
