@@ -23,8 +23,15 @@ estimate with a sample standard error. Block and Toeplitz structures with a
 common interface, the Levinson solve, the goal variance and the study
 functions of R-C are new here.
 
-The reference ledger lists the nested-estimator source (R178) as not read, so no
-rate in the inner or outer size is stated; slopes are reported as measurements.
+The nested-estimator source (R178, Rainforth et al. 2018) was read from a text
+extraction of its main paper; the supplement with the proofs was not. It states
+a mean squared error of order `1 / N + 1 / M` for a Lipschitz function
+(Theorem 1, PDF page 3) and a tighter bound with a `1 / M^2` term for twice
+continuously differentiable functions (Theorem 3, bound (8), PDF page 4; its
+constants are garbled in the extraction and are not quoted). The logarithm in
+the gain does not satisfy those assumptions on `(0, inf)`. Measured slopes are
+therefore reported as measurements and set beside the stated orders, not
+derived from them.
 
 ## Decision
 
@@ -91,7 +98,11 @@ fixture IDs in the test names:
   `(160, 4)`; the identity `mse = bias^2 + var (R - 1) / R` holds to 1e-10; the
   mean squared error times the evaluations is 10758.4, 762.3, 358.2 and
   3020.6; the log-log slope of the bias at `M = 1, 4, 16` is -1.178 (standard
-  error 0.109), reported as a measurement. At `(40, 4)` and four replications
+  error 0.109), reported as a measurement. The `1 / M^2` term of the mean
+  squared error in Theorem 3 corresponds to a bias of order `1 / M` (slope -1,
+  an inference made here); the measured slope is 1.6 standard errors from -1,
+  from three budgets only, so it does not contradict that order and does not
+  confirm it. At `(40, 4)` and four replications
   the cost-normalized error is 5.1e-21 for the Laplace value and 343.3 for the
   nested estimate.
 - Ranking, one repeat against five, nested with `N = 40`, `M = 6`, seed 11 and

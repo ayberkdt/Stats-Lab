@@ -51,8 +51,15 @@ error) are reported for several inner and outer budgets, a log-log slope
 describes how a measured quantity changes with a budget, and the probability
 that an estimator orders two designs as the closed forms do is estimated by
 replication. These are measurements at stated budgets and seeds. They are
-not rate theorems; a rate such as the order of the nested bias in the inner
-size is only quoted where a source that was read states it.
+not rate theorems. The source read for the nested estimator, Rainforth et al.
+(2018), states a mean-squared-error bound of order ``1 / N + 1 / M`` for a
+Lipschitz ``f`` (Theorem 1) and a tighter bound with a term of order
+``1 / M^2`` when ``f`` is twice continuously differentiable (Theorem 3,
+printed bound (8), whose constants are garbled in the text extraction that
+was read). The logarithm of the gain is neither Lipschitz nor bounded in its
+second derivative on ``(0, inf)``, so the stated assumptions do not formally
+cover it; a measured slope is compared with the stated order, not derived
+from it.
 
 Main entry points:
     ``SharedNuisanceModel``, ``design_information``: effective variance,
@@ -1960,8 +1967,10 @@ def eig_budget_study(
     mean, bias, sample variance, mean squared error about the closed form and
     the mean squared error times the forward-model evaluations of one run,
     the quantity that is comparable across budgets of different cost
-    (EQ-MEAS-DES-024). Nothing here states a rate: the numbers are
-    measurements at the stated budgets and seed.
+    (EQ-MEAS-DES-024). The numbers are measurements at the stated budgets
+    and seed; the paper's bounds (Theorems 1 and 3 of
+    [REF-RAINFORTH-ETAL-2018], PDF pages 3 and 4) are orders, not
+    predictions of these values.
 
     Args:
         problem: Candidates, basis and noise variance.
@@ -2072,8 +2081,11 @@ def log_log_slope(x: Sequence[float], y: Sequence[float]) -> LogLogSlope:
 
     This is a description of measured values, for example of the bias of the
     nested estimator against the inner sample size. It is not evidence of a
-    rate: a rate claim needs a derivation, and the slope depends on the
-    range of budgets that was measured (EQ-MEAS-DES-026).
+    rate: the slope depends on the range of budgets that was measured, and
+    it can be set beside the order ``1 / M`` of the bias that the ``1 / M^2``
+    term of Theorem 3 (bound (8), PDF page 4) of
+    [REF-RAINFORTH-ETAL-2018] corresponds to, as a measurement against a
+    stated order (EQ-MEAS-DES-026).
 
     Args:
         x: At least two distinct positive finite values.
