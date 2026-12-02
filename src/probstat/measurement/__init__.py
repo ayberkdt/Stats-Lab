@@ -409,6 +409,15 @@ from .drift_models import (
     holdout_drift_check,
     recalibration_interval_from_fit,
 )
+from .drift_nonlinear import (
+    DriftHistory,
+    ExponentialDriftFit,
+    ExponentialDriftPrediction,
+    HierarchicalDriftFit,
+    HierarchicalDriftPrediction,
+    fit_exponential_drift,
+    fit_hierarchical_drift,
+)
 from .dynamic_calibration import (
     Deconvolution,
     DynamicCalibrationFit,
@@ -811,6 +820,20 @@ from .noninferiority_ext import (
     exact_likelihood_score_test,
     restricted_proportions,
     score_difference_test,
+)
+from .oot_survival import (
+    CostModel,
+    CostOptimalInterval,
+    ExponentialOotFit,
+    OotRecord,
+    WeibullIntervalRecommendation,
+    WeibullOotFit,
+    cost_optimal_interval,
+    fit_exponential_oot,
+    fit_weibull_oot,
+    weibull_cost_rate,
+    weibull_interval,
+    weibull_loglikelihood,
 )
 from .polynomial import (
     CalibrationPrediction,
@@ -1756,4 +1779,23 @@ __all__ = [
     "ut1_epoch",
     "ut2_minus_ut1",
     "utc_to_earth_time",
+    "DriftHistory",
+    "ExponentialDriftFit",
+    "ExponentialDriftPrediction",
+    "HierarchicalDriftFit",
+    "HierarchicalDriftPrediction",
+    "fit_exponential_drift",
+    "fit_hierarchical_drift",
+    "CostModel",
+    "CostOptimalInterval",
+    "ExponentialOotFit",
+    "OotRecord",
+    "WeibullIntervalRecommendation",
+    "WeibullOotFit",
+    "cost_optimal_interval",
+    "fit_exponential_oot",
+    "fit_weibull_oot",
+    "weibull_cost_rate",
+    "weibull_interval",
+    "weibull_loglikelihood",
 ]
