@@ -70,6 +70,11 @@ Common pitfalls:
       final design on an independent stream, as ``workflow.UQStudy.design``
       does.
 
+``factorial`` (experimental) builds two-level full and fractional factorials
+with their alias structure, Plackett-Burman and definitive screening designs,
+central composite and Box-Behnken designs, and analyses unreplicated
+factorials (coefficients versus effects, Lenth's method).
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -79,7 +84,8 @@ References:
     [REF-JONES-SCHONLAU-WELCH-1998], [REF-AMENT-ETAL-2023],
     [REF-SRINIVAS-ETAL-2010], [REF-GARDNER-ETAL-2014],
     [REF-FRAZIER-POWELL-DAYANIK-2008], [REF-ALEXANDERIAN-2021] (linear
-    optimal design).
+    optimal design), [REF-BOX-HUNTER-1961], [REF-NIST-SEMATECH-DOE]
+    (factorial designs).
 
 """
 
@@ -130,6 +136,29 @@ from .classical import (
     information_matrix,
     polynomial_basis,
     standardized_variances,
+)
+from .factorial import (
+    PB12_GENERATOR,
+    Estimability,
+    Factor,
+    FractionalFactorial,
+    LenthResult,
+    TwoLevelEffects,
+    box_behnken,
+    central_composite,
+    check_estimability,
+    decode_rows,
+    definitive_screening,
+    effect_column,
+    foldover,
+    fractional_factorial,
+    full_factorial,
+    lenth_test,
+    multiply_words,
+    paley_conference_matrix,
+    plackett_burman_12,
+    randomize_rows,
+    two_level_effects,
 )
 from .ihcp_sensor_design import (
     IHCPDepthStudyRow,
@@ -277,4 +306,25 @@ __all__ = [
     "order_level_correlation",
     "randomized_run_order",
     "standard_run_order",
+    "Estimability",
+    "Factor",
+    "FractionalFactorial",
+    "LenthResult",
+    "PB12_GENERATOR",
+    "TwoLevelEffects",
+    "box_behnken",
+    "central_composite",
+    "check_estimability",
+    "decode_rows",
+    "definitive_screening",
+    "effect_column",
+    "foldover",
+    "fractional_factorial",
+    "full_factorial",
+    "lenth_test",
+    "multiply_words",
+    "paley_conference_matrix",
+    "plackett_burman_12",
+    "randomize_rows",
+    "two_level_effects",
 ]

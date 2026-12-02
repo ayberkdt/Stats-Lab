@@ -21,7 +21,7 @@ errors=0 warnings=0` (2026-12-02); the full report is
 | 04 Instruments and observation chains | P0 | ADR-0149 | not started | |
 | 05 Calibration, errors-in-variables, detection | P0 | ADR-0150 | partial | OLS, Deming, York and inverse prediction in the slice; detection capability, nonlinear calibration not started |
 | 06 MSA, agreement, proficiency, reliability | P0 (A-D), P1 (E-G) | ADR-0151 | not started | |
-| 07 Classical DOE and randomization | P0 | ADR-0152 | partial | seeded randomized run order and confounding check in the slice; blocking, factorials, alias algebra not started |
+| 07 Classical DOE and randomization | P0 | ADR-0152 | partial | `tests/test_doe_factorial.py`: FX-07-FRAC-2-4-1, FX-07-NIST-EDDY, FX-07-PB12, FX-07-DSD-6, FX-07-CCD-BBD, FX-07-LENTH, treatment confounded with day, planted `AB` read as `C`; full and fractional factorials with alias algebra, screening and response-surface designs, Lenth's method in `design.factorial`; split-plot with REML, mixtures, minimum aberration, augmentation and permutation analysis not started |
 | 08 Power, precision, assurance, stopping | P0 | ADR-0153 | not started | |
 | 09 Data ingestion, QC, provenance | P0 | ADR-0154 | partial | CSV import with source IDs and content hashes in the slice; JSON schema, QC rules, provenance graph not started |
 | 10 Dynamic metrology and signal | P1 | ADR-0155 | not started | |

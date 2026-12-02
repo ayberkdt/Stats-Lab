@@ -32,6 +32,14 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Classical design of experiments** (experimental, ADR-0152). The module
+  `design.factorial`: two-level full and fractional factorials by GF(2) word
+  algebra with defining relation, resolution, word-length pattern and alias
+  sets; foldover; coefficients and high-minus-low effects named apart;
+  Lenth's pseudo standard error; the 12-run Plackett-Burman design;
+  definitive screening designs from Paley conference matrices; central
+  composite and Box-Behnken designs; coded-to-physical factor mapping, seeded
+  randomization and an estimability check that reports confounded columns.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

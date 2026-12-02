@@ -31308,3 +31308,50 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Meaning: a calibration line is checked on a level it was not fitted to; a large `|e|` reveals curvature, drift or an understated uncertainty.
 - Code: `measurement.holdout.holdout_check`.
 - Source: combination of independent standard uncertainties of [REF-JCGM-100-2008] applied to the difference of prediction and reference.
+
+## Classical design of experiments (ADR-0152)
+
+### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction
+
+Words multiply in GF(2): `X X = I`, so a product keeps the letters that occur an odd number of times. For generators `G_l = W_l` (signed words in the base factors), the defining words are all products of the subsets of `{s_l W_l G_l}`; the aliases of an effect `E` are `E W` for every defining word `W`, with the product of the signs.
+
+- Domain: coded levels `-1` and `+1`; `p` generators give `2^p - 1` defining words. Resolution is the length of the shortest defining word; the word-length pattern is `(A_3, A_4, ...)`.
+- Meaning: aliased effects have identical (or sign-reversed) columns on the runs and are one estimable contrast. With `D = ABC`: `I = ABCD`, resolution 4, `AB = CD`.
+- Code: `design.factorial.fractional_factorial`, `design.factorial.multiply_words`, `design.factorial.FractionalFactorial`.
+- Source: [REF-BOX-HUNTER-1961]; word-length pattern [REF-FRIES-HUNTER-1980].
+
+### EQ-MEAS-DOE-002 — Coefficients and effects of an orthogonal two-level design
+
+`beta_E = x_E^T y / n`, `effect_E = 2 beta_E = mean(y | x_E = +1) - mean(y | x_E = -1)`; residual SD of the model with the mean and the `j` largest terms: `s_j = sqrt(RSS_j / (n - 1 - j))`.
+
+- Domain: mutually orthogonal `+-1` term columns `x_E` over `n` runs; `n - 1 - j > 0`.
+- Meaning: the regression coefficient is half the high-minus-low effect; the two are reported under different names. Physical settings are `centre + coded * half_range`.
+- Code: `design.factorial.two_level_effects`, `design.factorial.Factor`, `design.factorial.decode_rows`, `design.factorial.effect_column`.
+- Source: [REF-NIST-SEMATECH-DOE] (case study 5.6.1), [REF-MONTGOMERY-2017].
+
+### EQ-MEAS-DOE-003 — Central composite design
+
+Runs: the `F = 2^k` factorial points, the `2k` axial points `+-alpha e_j` and `n_0` centre points; rotatable when `alpha = F^(1/4)`, face-centred when `alpha = 1`.
+
+- Domain: `k >= 2` coded factors.
+- Meaning: with `alpha = F^(1/4)` the pure fourth moment equals three times the mixed fourth moment, so the prediction variance depends only on the distance from the centre. For `k = 3`: 8 factorial and 6 axial points, `alpha = 1.68179`.
+- Code: `design.factorial.central_composite`.
+- Source: [REF-BOX-WILSON-1951].
+
+### EQ-MEAS-DOE-004 — Conference matrix and definitive screening design
+
+Paley construction for a prime `q = 1 (mod 4)`: `C = [[0, 1^T], [1, Q]]`, `Q[i][j] = chi(j - i)` with `chi` the quadratic character modulo `q`; `C^T C = q I`. Design rows: `C`, `-C` and one centre run.
+
+- Domain: `m = q + 1` factors (6, 14, 18, 30, ...); levels `-1`, `0`, `+1`; `2m + 1` runs.
+- Meaning: main effects are orthogonal to each other, to every quadratic effect and to every two-factor interaction.
+- Code: `design.factorial.paley_conference_matrix`, `design.factorial.definitive_screening`.
+- Source: [REF-XIAO-LIN-BAI-2012], [REF-JONES-NACHTSHEIM-2011].
+
+### EQ-MEAS-DOE-005 — Lenth's pseudo standard error
+
+`s0 = 1.5 median|c_j|`, `PSE = 1.5 median(|c_j| : |c_j| < 2.5 s0)`, `ME = t(0.975; m/3) PSE`, `SME = t(gamma; m/3) PSE` with `gamma = (1 + 0.95^(1/m)) / 2`.
+
+- Domain: `m >= 3` contrasts of an unreplicated two-level design; at least one non-zero contrast below `2.5 s0`.
+- Meaning: a screening rule under effect sparsity; contrasts beyond `SME` are called active. With many active effects `PSE` is inflated and the rule loses power.
+- Code: `design.factorial.lenth_test`.
+- Source: [REF-LENTH-1989]; the constants are the commonly quoted ones and were not confirmed against the paper.

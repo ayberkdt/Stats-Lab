@@ -7972,3 +7972,79 @@ A. E. Ades, G. Lu and K. Claxton. "Expected value of sample information
 calculations in medical decision modeling." *Medical Decision Making* 24(2),
 207–227, 2004. Metadata checked against Crossref. DOI:
 [10.1177/0272989X04263162](https://doi.org/10.1177/0272989X04263162).
+
+## REF-NIST-SEMATECH-DOE
+
+NIST/SEMATECH. *e-Handbook of Statistical Methods*, Chapter 5, "Process
+Improvement." National Institute of Standards and Technology, 2012.
+[https://www.itl.nist.gov/div898/handbook/pri/pri.htm](https://www.itl.nist.gov/div898/handbook/pri/pri.htm).
+Case study 5.6.1 (eddy current probe sensitivity, sections 5.6.1.1, 5.6.1.2,
+5.6.1.5 and 5.6.1.6) was read; its eight coefficients, effects and residual
+standard deviations are reproduced in the tests. The handbook's table titled
+"Effect Estimate" lists regression coefficients, half the high-minus-low
+effects.
+
+## REF-BOX-HUNTER-1961
+
+G. E. P. Box and J. S. Hunter. "The 2^(k-p) fractional factorial designs.
+Part I." *Technometrics* 3(3), 311–351, 1961. Cited for generators, defining
+relations and resolution; the GF(2) algebra is re-derived and checked by
+enumeration. Metadata checked against Crossref. DOI:
+[10.1080/00401706.1961.10489951](https://doi.org/10.1080/00401706.1961.10489951).
+
+## REF-FRIES-HUNTER-1980
+
+A. Fries and W. G. Hunter. "Minimum aberration 2^(k-p) designs."
+*Technometrics* 22(4), 601–608, 1980. Cited for the word-length pattern.
+Metadata checked against Crossref. DOI:
+[10.1080/00401706.1980.10486210](https://doi.org/10.1080/00401706.1980.10486210).
+
+## REF-PLACKETT-BURMAN-1946
+
+R. L. Plackett and J. P. Burman. "The design of optimum multifactorial
+experiments." *Biometrika* 33(4), 305–325, 1946. Cited for cyclic two-level
+screening designs; the paper was not read, and the 12-run generator used
+here is checked only by the orthogonality of the design it produces.
+Metadata checked against Crossref. DOI:
+[10.1093/biomet/33.4.305](https://doi.org/10.1093/biomet/33.4.305).
+
+## REF-BOX-WILSON-1951
+
+G. E. P. Box and K. B. Wilson. "On the experimental attainment of optimum
+conditions." *Journal of the Royal Statistical Society Series B* 13(1), 1–45,
+1951. Cited for central composite designs; the paper was not read for the
+implementation. Metadata checked against Crossref. DOI:
+[10.1111/j.2517-6161.1951.tb00067.x](https://doi.org/10.1111/j.2517-6161.1951.tb00067.x).
+
+## REF-BOX-BEHNKEN-1960
+
+G. E. P. Box and D. W. Behnken. "Some new three level designs for the study
+of quantitative variables." *Technometrics* 2(4), 455–475, 1960. Metadata
+checked against Crossref. DOI:
+[10.1080/00401706.1960.10489912](https://doi.org/10.1080/00401706.1960.10489912).
+
+## REF-XIAO-LIN-BAI-2012
+
+L. Xiao, D. K. J. Lin and F. Bai. "Constructing definitive screening designs
+using conference matrices." *Journal of Quality Technology* 44(1), 2–8, 2012.
+Cited for the foldover of a conference matrix with a centre run; the
+orthogonality properties are verified by enumeration in the tests. Metadata
+checked against Crossref. DOI:
+[10.1080/00224065.2012.11917877](https://doi.org/10.1080/00224065.2012.11917877).
+
+## REF-JONES-NACHTSHEIM-2011
+
+B. Jones and C. J. Nachtsheim. "A class of three-level designs for definitive
+screening in the presence of second-order effects." *Journal of Quality
+Technology* 43(1), 1–15, 2011. Metadata checked against Crossref. DOI:
+[10.1080/00224065.2011.11917841](https://doi.org/10.1080/00224065.2011.11917841).
+
+## REF-LENTH-1989
+
+R. V. Lenth. "Quick and easy analysis of unreplicated factorials."
+*Technometrics* 31(4), 469–473, 1989. Only the abstract was checked; the
+constants 1.5 and 2.5, the `m/3` degrees of freedom and the simultaneous
+level used in `probstat.design.lenth_test` are the commonly quoted ones and
+have not been confirmed against the paper. Metadata checked against
+Crossref. DOI:
+[10.1080/00401706.1989.10488595](https://doi.org/10.1080/00401706.1989.10488595).

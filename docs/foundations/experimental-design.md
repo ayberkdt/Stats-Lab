@@ -272,7 +272,83 @@ Sources: [REF-JONES-SCHONLAU-WELCH-1998] (expected improvement),
 [REF-GARDNER-ETAL-2014] (constraints), [REF-FRAZIER-POWELL-DAYANIK-2008]
 (knowledge gradient).
 
-## 10. Limitations
+## 10. Factorial, screening and response-surface designs (EQ-MEAS-DOE-001 to EQ-MEAS-DOE-005)
+
+The designs above are optimal for a stated model. A laboratory study usually
+starts with a classical design whose structure is known in advance:
+
+- **Two-level factorials.** `full_factorial(k)` gives the `2^k` runs in
+  standard order, first factor changing fastest, at coded levels `-1` and
+  `+1`. `Factor` maps codes to physical settings and `randomize_rows` gives
+  a seeded execution order.
+- **Fractions and aliases.** `fractional_factorial(k - p, generators)` builds
+  a `2^(k-p)` fraction by GF(2) word algebra (EQ-MEAS-DOE-001): the defining
+  words, the resolution, the word-length pattern `(A_3, A_4, ...)` and the
+  alias sets. Aliased effects are one contrast; `two_level_effects` refuses
+  to estimate two of them separately.
+- **Coefficients versus effects.** For orthogonal `+-1` columns the
+  regression coefficient is `x^T y / n` and the high-minus-low effect is
+  twice that (EQ-MEAS-DOE-002). Published tables are not consistent about
+  which of the two they list.
+- **Screening.** `plackett_burman_12` (12 runs, 11 factors, checked by
+  `X^T X = 12 I`) and `definitive_screening(m)` for `m` in 6, 14, 18, 30, ...
+  factors, built from Paley conference matrices (EQ-MEAS-DOE-004); other
+  orders are refused. `lenth_test` screens the contrasts of an unreplicated
+  factorial (EQ-MEAS-DOE-005).
+- **Response surfaces.** `central_composite(k, alpha)` with rotatable,
+  face-centred or explicit axial distance (EQ-MEAS-DOE-003) and
+  `box_behnken(k)` for three to five factors.
+- **Estimability.** `check_estimability` names the model columns that are
+  linear combinations of earlier ones, for example a treatment confounded
+  with the day it was run.
+
+```python
+from probstat.design import (
+    check_estimability,
+    definitive_screening,
+    fractional_factorial,
+    full_factorial,
+    lenth_test,
+    two_level_effects,
+)
+
+half = fractional_factorial(3, {"D": "ABC"})
+half.defining_words                 # ('+ABCD',)
+half.resolution                     # 4
+half.word_length_pattern            # (0, 1)
+half.aliases("AB")                  # ('+CD',)
+
+response = [1.7, 4.57, 0.55, 3.39, 1.51, 4.59, 0.67, 4.29]
+fit = two_level_effects(full_factorial(3), response, "ABC")
+fit.coefficients["A"]               # 1.55125
+fit.effects["A"]                    # 3.1025
+fit.order_added[:2]                 # ('A', 'B')
+fit.residual_sd_sequence[0]         # 1.74106
+fit.residual_sd_sequence[-1]        # 0.180312
+
+screen = lenth_test([fit.effects[t] for t in fit.terms if t != "I"])
+screen.pse                          # 0.345
+screen.active                       # ()
+len(definitive_screening(6))        # 13
+
+check_estimability(
+    {"I": [1, 1, 1, 1], "T": [-1, -1, 1, 1], "day": [-1, -1, 1, 1]}
+).dependent                         # ('day',)
+```
+
+The response is the eddy-current example of the NIST/SEMATECH handbook,
+whose table titled "Effect Estimate" lists the coefficients. With only seven
+contrasts the simultaneous Lenth margin is wide and no effect is declared
+active, although `A` dominates the residual standard deviation sequence: a
+screening rule is a starting point for judgement, not a verdict.
+
+Sources: [REF-BOX-HUNTER-1961] (fractions), [REF-FRIES-HUNTER-1980]
+(word-length pattern), [REF-NIST-SEMATECH-DOE] (example),
+[REF-PLACKETT-BURMAN-1946], [REF-XIAO-LIN-BAI-2012] and
+[REF-JONES-NACHTSHEIM-2011] (screening), [REF-BOX-WILSON-1951] and
+[REF-BOX-BEHNKEN-1960] (response surfaces), [REF-LENTH-1989].
+
+## 11. Limitations
 
 - Classical designs assume homoscedastic, uncorrelated errors and a finite
   candidate grid; continuous refinement of support points is not provided.
@@ -283,6 +359,8 @@ Sources: [REF-JONES-SCHONLAU-WELCH-1998] (expected improvement),
   data-generating parameter. Nested MC bias can dominate when the EIG is
   large.
 - Greedy selection is myopic and does not optimize batches jointly.
+- Split-plot, mixture and minimum-aberration designs are not provided;
+  definitive screening designs exist only for Paley orders.
 - Bayesian optimization refits a GP at every iteration, so it suits budgets
   of tens of evaluations in a few dimensions. One point is proposed at a
   time (no batches), the objective is assumed deterministic or mildly noisy,
@@ -307,6 +385,11 @@ Sources: [REF-JONES-SCHONLAU-WELCH-1998] (expected improvement),
   `expected_information_gain` itself defaults to `method="laplace"`.
 - **Local means local.** A `LocalLinearization` design is optimal at its
   nominal parameter value only.
+- **Aliases are one contrast.** In the half fraction with `D = ABC` the
+  column of `AB` equals that of `CD`; a fitted `AB` coefficient is the sum
+  of both effects. Read `alias_sets` before naming a cause, and check
+  `check_estimability` when a nuisance factor such as the day changes with
+  a treatment.
 - **Direction of optimization.** `bayesian_optimization` and the acquisition
   functions minimize unless `maximize=True`; `knowledge_gradient` alone
   defaults to `maximize=True`. `expected_improvement` returns exactly `0.0`
