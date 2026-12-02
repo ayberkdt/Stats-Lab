@@ -44,6 +44,10 @@ Main entry points:
         deviations, and the standard uncertainty of the mean of an
         autocorrelated record; ``zoh_first_order`` is the exact
         discretization of a first-order sensor.
+    ``origin_line_fit``, ``logistic_ratio_fit`` and
+        ``invert_polynomial_in_range``: a line through the origin with its
+        weighting named, a ratio measurand with its Fieller set, and the
+        inversion of a calibration polynomial inside its calibrated range.
     ``consensus_value``: the random-effects consensus of interlaboratory
         results by DerSimonian-Laird, Paule-Mandel, ML or REML, always named
         with its estimator, with ``proficiency_scores`` (z, zeta, E_n) and

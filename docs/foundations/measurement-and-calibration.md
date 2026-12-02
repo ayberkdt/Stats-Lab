@@ -239,6 +239,72 @@ probabilities ([EQ-MEAS-CONF-002]). Without a guard band the example above
 has a consumer's risk of 0.0080 and a producer's risk of 0.0149; the guard
 band of `2 u` lowers the first to 0.00019 and raises the second to 0.100.
 
+### Worked calibration examples: the estimator is part of the model
+
+The published examples of GUM-5 and NIST TN 1900 are used as tests, and each
+teaches one rule. For a line through the origin the estimator is part of the
+measurement model: `origin_line_fit` takes either ordinary weights
+(`weighting="observations"`) or inverse-variance weights
+(`weighting="inverse-variance"`), propagates the repeat standard deviations
+and returns the Welch-Satterthwaite degrees of freedom ([EQ-MEAS-CAL-006] to [EQ-MEAS-CAL-014]), and
+`origin_line_posterior` gives the Bayesian marginal posterior of the slope by
+quadrature. The two least-squares answers differ by more than their stated
+uncertainties, so the weighting is recorded in the result. When the measurand
+is a ratio, such as the velocity at which half the shots penetrate,
+`logistic_ratio_fit` returns the delta-method uncertainty beside Fieller's set
+and the profile-likelihood decision; an unbounded set is the answer when the
+slope is not clearly away from zero, and a finite delta-method value then
+describes curvature, not a confidence statement. A calibration polynomial is
+inverted by selecting the real root inside the calibrated range, and
+`invert_polynomial_in_range` raises `CalibrationInversionError` with all roots
+when none or several lie there. Conformity with a population prior and a
+measurement standard deviation proportional to the measured value is
+`global_conformity_risks_relative_noise`; the joint density is not normalized
+in the measured value, and the normalizing constant is returned.
+
+```python
+from probstat.distributions import LogNormal
+from probstat.measurement import (
+    chi_square_from_rmsr,
+    information_criteria,
+    logistic_ratio_fit,
+    origin_line_fit,
+    origin_line_posterior,
+    poisson_jeffreys_posterior,
+)
+from probstat.risk import global_conformity_risks_relative_noise
+
+x = [0.101, 0.201, 0.305, 0.501, 1.001, 3.0, 4.001, 5.007]
+ybar = [0.095, 0.1966, 0.3016, 0.4983, 1.0083, 3.0266, 4.0466, 5.0666]
+s = [0.0055, 0.0052, 0.0041, 0.0041, 0.0098, 0.0082, 0.0121, 0.0379]
+n = [6, 6, 6, 6, 6, 6, 6, 3]
+origin_line_fit(x, ybar, s, n, weighting="observations").slope      # 1.01065
+wls = origin_line_fit(x, ybar, s, n, weighting="inverse-variance")
+wls.slope                                                            # 1.00849
+wls.effective_dof                                                    # 13.3148
+origin_line_posterior(x, ybar, s, n, prior_mean=0.0, prior_sd=100.0).mean  # 1.00921
+
+v = [374.5, 415.0, 407.0, 387.5, 372.5, 399.5, 391.0, 408.5, 427.0, 446.0,
+     441.0, 422.0, 432.0, 451.0, 443.0]
+hit = [0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1]
+fit = logistic_ratio_fit(v, hit)
+fit.ratio                             # 410.287
+fit.u_ratio                           # 16.1488
+fit.fieller(0.95).shape == "whole_line"  # True
+
+information_criteria(chi_square_from_rmsr(0.96, 76, 6), 76, 6).aic  # 76.512
+counts = [0, 20, 43, 53, 86, 70, 54, 37, 18, 10, 5, 2, 2]
+poisson_jeffreys_posterior(range(13), counts).posterior_mean        # 4.68125
+
+prior = LogNormal(-2.325, 0.434)
+r = global_conformity_risks_relative_noise(prior.pdf, 0.07, 0.2, 0.2, 3.0)
+r.consumer_risk                       # 0.00498446
+r.producer_risk                       # 0.00909302
+```
+
+The global risks agree with the stored values of GUM-5 Example 10 to 0.3 %
+([EQ-MEAS-CONF-003]); the stored grid is coarser than the quadrature here.
+
 ## 10. How much variation is the measurement system?
 
 A gauge study measures the same parts several times by several operators.
@@ -697,6 +763,12 @@ study.minimum_conditions(0.9)         # 4
 - An intraclass correlation without its form is not a result: `ICC(2,1)` and
   `ICC(3,1)` of the same data differ (0.289764 against 0.714841 in the
   Shrout-Fleiss example).
+- The weighting of a line through the origin changes the answer by more than
+  its stated uncertainty (GUM-5 Example 9: 1.01065 against 1.00849); record
+  the estimator with the result.
+- An unbounded Fieller or profile-likelihood set is an answer, not a failure;
+  a finite delta-method uncertainty there describes curvature at the
+  estimate, not a confidence statement.
 - The estimator belongs to the consensus: DerSimonian-Laird, Paule-Mandel and
   REML give different `tau^2`, and with two results `tau` is essentially
   unidentified.

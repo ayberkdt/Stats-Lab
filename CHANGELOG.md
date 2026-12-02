@@ -32,6 +32,55 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Spectra, Allan-family stability and dynamic uncertainty** (experimental,
+  ADR-0155). `measurement.signal`: `dft`, `idft`, `rfft` and
+  `parseval_residual` with a stated convention; `hann_window` and
+  `window_constants`; `welch_psd` (one-sided density in units squared per
+  hertz); the exact zero-order-hold first-order sensor (`zoh_first_order`,
+  `first_order_step_response`); the seven NIST SP 1065 stability deviations
+  (`stability_estimate`, `stability_suite`); and `arma_mean_fit`, the exact
+  Gaussian ARMA likelihood with the standard uncertainty of the mean of an
+  autocorrelated record (ADR-0155).
+- **GUM worked examples, Monte Carlo validation and complex outputs**
+  (experimental, ADR-0148 amendment). New module `probstat.uq.gum_monte_carlo`:
+  arcsine, curvilinear trapezoidal and rescaled t input laws, multivariate
+  normal and t draws, `monte_carlo_vector` and `propagate_samples` with exact
+  accounting of rejected and failed draws and no mean or standard deviation
+  when an input t law has two or fewer degrees of freedom, highest-density
+  regions with several intervals, joint coverage factors, Bonferroni and
+  bivariate-normal box factors, a Gaussian summary check, the exact
+  distribution of a sum of rectangles, Rice moments, `compare_intervals` and
+  the signed-rank (Walsh average) interval. In `probstat.uq.gum`:
+  `welch_satterthwaite_correlated`, `type_a_vector_evaluation` with the
+  multivariate t of JCGM 102, `matrix_definiteness`, `linearization_table`,
+  `flag_repeated_inputs` and polar complex arithmetic. Every test number comes
+  from a fixture of the measurement roadmap; printed values that the
+  equations do not reproduce are tested as such.
+- **Reliability coefficients and interlaboratory consensus** (experimental,
+  ADR-0151 amendment). In `probstat.measurement`: the six Shrout-Fleiss
+  intraclass correlations with F intervals, Cohen's (weighted) kappa,
+  Fleiss' kappa, Krippendorff's alpha, Cronbach's alpha, a one-facet
+  generalizability and decision study, constrained count uncertainty, the
+  random-effects consensus by DerSimonian-Laird, Paule-Mandel, ML and REML
+  with correlated laboratory effects, Knapp-Hartung intervals, a parametric
+  Monte Carlo with finite degrees of freedom, and the scores `z`, `zeta` and
+  `E_n` with the own-result covariance
+  (`probstat.measurement.reliability`, `probstat.measurement.interlaboratory`,
+  EQ-MEAS-REL-001 to 008, EQ-MEAS-ILC-001 to 006).
+- **Worked calibration and conformity examples** (experimental, ADR-0150).
+  `measurement.calibration_models` adds information criteria and closed-curve
+  areas that keep the orientation, the profiled errors-in-variables slope
+  through the origin, nested F tests and root-selected inversion of a
+  calibration polynomial, the exact gamma posterior of a Poisson mean, a
+  logistic regression whose ratio is the measurand (delta method, Fieller set,
+  profile likelihood and an exact bootstrap over all outcome patterns), the
+  Guenther-Possolo calibration with Student-t ratio terms, the line through the
+  origin by ordinary and inverse-variance weights with its Bayesian marginal
+  posterior, and a seeded pairs bootstrap. `risk.global_conformity_risks_relative_noise`,
+  `specific_conformity_risks_relative_noise` and
+  `acceptance_limit_for_producer_risk` give conformity risks for a population
+  prior with a standard deviation proportional to the measured value. Nine
+  fixtures of the measurement roadmap are reproduced from their printed data.
 - **Measurands, unit expressions and time scales** (experimental, ADR-0147).
   `foundations.parse_unit` reads a restricted unit grammar with SI prefixes,
   products, integer powers and one quotient, refuses ambiguous, logarithmic
