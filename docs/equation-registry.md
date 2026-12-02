@@ -32612,3 +32612,84 @@ With `x_0 = 0`, `x_(i+1) = x_i + tau0 y_i`, `tau = m tau0`, `N` frequency values
 - Meaning: `u(mu) = 0.000953` degC against the naive `0.00029` degC, a ratio of 3.29; the long-run formula gives `0.00101` degC. An independent-sample formula understates the uncertainty by a factor of about 3.3 for these readings.
 - Code: `measurement.signal.arma_mean_fit`, `measurement.signal.long_run_mean_uncertainty`.
 - Source: generalized least squares; example and values of [REF-POSSOLO-2015].
+
+### EQ-MEAS-SIG-009 — Lomb-Scargle periodogram of unevenly sampled data
+
+With `y' = y - mean(y)`, `omega = 2 pi f`: classical `Delta SS = (sum y' c)^2 / sum c^2 + (sum y' s)^2 / sum s^2`, `c = cos omega (t - tau)`, `s = sin omega (t - tau)`, `tan 2 omega tau = sum sin 2 omega t / sum cos 2 omega t`; floating mean: `Delta SS = sum y'^2 - min_(c0, a, b) sum (y' - c0 - a cos omega t - b sin omega t)^2`; in both `power = Delta SS / 2` and `fraction = Delta SS / sum y'^2`.
+
+- Domain: arbitrary distinct sample times, at least three, non-constant data, positive frequencies; the model is a single sinusoid (with a fitted constant in the floating-mean form) and the result is a squared-amplitude measure, not a density. Frequencies at which a regressor vanishes (the Nyquist frequency of even sampling) give `nan`.
+- Meaning: on even sampling at a Fourier frequency `0 < k fs / N < fs / 2` both forms equal the classical periodogram `|X_k|^2 / N`; for `1 + 3 cos(2 pi 5 n / 64)` the power at bin 5 is `96^2 / 64 = 144` and the fraction is 1. The FFT is not applied to irregular data.
+- Code: `measurement.spectral.lomb_scargle`, `measurement.spectral.LombScargle`.
+- Source: least-squares sinusoid fit of [REF-LOMB-1976] and the time offset of [REF-SCARGLE-1982] (abstracts only; the formulas are derived here and checked against [EQ-MEAS-SIG-001]).
+
+### EQ-MEAS-SIG-010 — Cross power spectral density and magnitude-squared coherence
+
+`S_xy,k = (2 or 1) (1 / (fs sum w^2 K)) sum_seg conj(X_k) Y_k`; `gamma^2_k = |sum_seg conj(X_k) Y_k|^2 / (sum_seg |X_k|^2 sum_seg |Y_k|^2)`; phase `arg S_xy = arg(Y / X)`.
+
+- Domain: two equally long uniformly sampled records, segments of length `L` with optional overlap, window and per-segment mean removal; the factor 2 applies to interior bins as in [EQ-MEAS-SIG-003]. Coherence is `nan` where a denominator is zero or when fewer than two segments are averaged (one segment gives 1 identically).
+- Meaning: identical records give `gamma^2 = 1` and a cross-PSD equal to the Welch PSD; a delay of `d` samples of an on-bin sinusoid gives phase `-2 pi k d / L`; for independent Gaussian noise and `K` non-overlapping rectangular segments each interior bin has `gamma^2 ~ Beta(1, K - 1)` with mean `1 / K`, so the estimate is biased upward for small `K`. Degrees of freedom `2 K` are stated only without overlap.
+- Code: `measurement.spectral.cross_spectrum`, `measurement.spectral.CrossSpectrum`.
+- Source: averaging of [REF-WELCH-1967]; derived here from [EQ-MEAS-SIG-003]. The Beta law is a standard result for complex Gaussian spectra, stated without a citation and checked by a seeded simulation.
+
+### EQ-MEAS-SIG-011 — Short-time Fourier transform and overlap-add reconstruction
+
+`X_i,k = sum_(j=0)^(L-1) w_j x_(i h + j) e^(-2 pi i k j / L)`; per-frame Parseval `sum_j (w_j x_(i h + j))^2 = (1/L) sum_k |X_i,k|^2`; reconstruction `x_n = sum_i w_(n - i h) x~_i(n - i h) / sum_i w_(n - i h)^2`, `x~_i` the inverse transform of frame `i`.
+
+- Domain: real uniformly sampled data, window `w` of length `L` (periodic Hann by default), hop `h`; only full frames are formed and the window and hop are stored in the result. Frame centre times are `(i h + L / 2) / fs`.
+- Meaning: the FX-10-DFT signal in rectangular frames gives `X_0 = 64`, `X_5 = 96` in each frame; with periodic Hann and `h = L / 4` the window sum `sum_i w^2` is exactly 1.5, so frame energies sum to `1.5 sum x^2` away from the ends; the reconstruction is exact wherever `sum w^2 > 0` and `nan` elsewhere (the first sample under periodic Hann).
+- Code: `measurement.spectral.stft`, `measurement.spectral.ShortTimeFourier`.
+- Source: definition; window of [REF-HARRIS-1978]; transform of [EQ-MEAS-SIG-001].
+
+### EQ-MEAS-SIG-012 — Multitaper estimate with orthonormal sine tapers
+
+`w_k(n) = sqrt(2 / (N + 1)) sin(pi k (n + 1) / (N + 1))`, `n = 0 .. N - 1`, `k = 1 .. K`, `sum_n w_j(n) w_k(n) = delta_jk`; `S_m = (2 or 1) (1 / (fs K)) sum_k |sum_n w_k(n) x_n e^(-2 pi i m n / N)|^2`.
+
+- Domain: `1 <= K <= N // 2`, equal weights, the sample mean removed by default; the tapers are the sine family, not the Slepian (DPSS) family, and no adaptive weighting or bandwidth claim is made. The label `2 K` degrees of freedom is nominal because the tapered estimates are only approximately independent.
+- Meaning: orthonormality makes the interior level of white noise of variance `sigma^2` equal to `2 sigma^2 / fs` (0.0018 units^2/Hz for `sigma = 0.3`, `fs = 100`).
+- Code: `measurement.spectral.sine_tapers`, `measurement.spectral.multitaper_psd`, `measurement.spectral.MultitaperDensity`.
+- Source: the multitaper idea of [REF-THOMSON-1982] and [REF-PERCIVAL-WALDEN-1993] (abstracts only); the sine taper formula is stated here, verified for orthonormality, and not checked against either source.
+
+### EQ-MEAS-SIG-013 — Chi-square confidence interval and degrees of freedom of the Allan deviation
+
+`chi^2 = edf s^2 / sigma^2`; `sigma^2_min = s^2 edf / chi^2(p, edf)`, `sigma^2_max = s^2 edf / chi^2(1 - p, edf)`; overlapping Allan edf for `N` phase points: W PM `(N + 1)(N - 2m) / (2(N - m))`; F PM `exp sqrt(ln((N - 1) / 2m) ln((2m + 1)(N - 1) / 4))`; W FM `[3(N - 1) / 2m - 2(N - 2) / N] 4 m^2 / (4 m^2 + 5)`; F FM `2(N - 2)^2 / (2.3 N - 4.9)` for `m = 1` and `5 N^2 / (4 m (N + 3 m))` for `m > 1`; RW FM `((N - 2) / m)((N - 1)^2 - 3 m (N - 1) + 4 m^2) / (N - 3)^2`.
+
+- Domain: a stated power-law noise type (`alpha = 2, 1, 0, -1, -2`), `N = len(y) + 1`, `2 m < N`; the limits use the lower-tail chi-square quantiles at `(1 + c) / 2` and `(1 - c) / 2` for double-sided coverage `c`. The edf expressions are the simple empirical forms of the handbook, which states that its fuller algorithm supersedes them and that they may still be used; that algorithm is not implemented, and drift, outliers and gaps are outside the interval.
+- Meaning: for the 1000-point suite at `m = 10` the overlapping deviation 0.09159953 is bracketed by an interval built on the W FM edf; for white FM the variance of the overlapping Allan variance matches `2 mean^2 / edf` in a seeded simulation (`m = 1` and 4).
+- Code: `measurement.spectral.allan_edf`, `measurement.spectral.allan_confidence_interval`, `measurement.spectral.allan_deviation_interval`, `measurement.spectral.AllanInterval`.
+- Source: [REF-RILEY-2008], equations (44) and (45) and Table 5 of the handbook as printed (printed pages 38 and 40, read in this run from the NIST PDF).
+
+### EQ-MEAS-SIG-014 — Power-law noise identification by the lag-1 autocorrelation
+
+`r_1 = sum_(i=1)^(N-1) (z_i - zbar)(z_(i+1) - zbar) / sum_(i=1)^N (z_i - zbar)^2`; `delta = r_1 / (1 + r_1)`; stop when `d >= d_min` and (`delta < 0.25` or `d >= d_max`), `p = -2(delta + d)`, else difference `z` and repeat; `alpha = p` for frequency data (`p + 2` for phase data).
+
+- Domain: tau-averaged frequency data of about 30 or more points, preprocessed to remove outliers and deterministic components; `d_max = 2` for an Allan analysis; the estimate is rounded to the nearest integer and limited to `[-2, 2]` for the noise name, and the unrounded `p` is kept.
+- Meaning: white FM has `r_1 = 0` so `p = 0`; white PM has `r_1 = -1/2` so `p = 2`; random walk FM needs one difference (`d = 1`) and gives `p = -2`; the estimate is evidence of the dominant noise, not a unique identification of a mixture.
+- Code: `measurement.spectral.identify_noise_lag1`, `measurement.spectral.NoiseIdentification`.
+- Source: [REF-RILEY-2008], section 5.5 with Table 10 and Figure 21 as printed (printed page 46, read in this run).
+
+### EQ-MEAS-SIG-015 — Second-order sensor: step and frequency response
+
+`z'' + 2 zeta wn z' + wn^2 z = K wn^2 x`; unit step from rest: `zeta < 1`: `K [1 - e^(-zeta wn t)(cos wd t + zeta sin wd t / sqrt(1 - zeta^2))]`, `wd = wn sqrt(1 - zeta^2)`; `zeta = 1`: `K [1 - e^(-wn t)(1 + wn t)]`; `zeta > 1`: `K [1 - (s2 e^(s1 t) - s1 e^(s2 t)) / (s2 - s1)]`, `s = -wn (zeta -+ sqrt(zeta^2 - 1))`; `H(j omega) = K wn^2 / (wn^2 - omega^2 + 2 j zeta wn omega)`; overshoot `exp(-pi zeta / sqrt(1 - zeta^2))`.
+
+- Domain: `wn > 0`, `zeta > 0`, zero initial state; the critical form is used within `1e-8` of `zeta = 1` because the other two cancel there.
+- Meaning: the step peaks at `t = pi / wd` with `K (1 + overshoot)`; `|H(0)| = K`, `|H(j wn)| = K / (2 zeta)` with phase `-pi / 2`, and `zeta = 1 / sqrt(2)` gives `|H(j wn)|^2 = K^2 / 2`; each regime satisfies the differential equation.
+- Code: `measurement.spectral.SecondOrderSensor`, `measurement.spectral.SecondOrderSensor.step_response`, `measurement.spectral.SecondOrderSensor.frequency_response`, `measurement.spectral.SecondOrderSensor.overshoot`.
+- Source: derived here from the solution of the linear differential equation; compare [EQ-MEAS-SIG-004] for the first-order case.
+
+### EQ-MEAS-SIG-016 — Dynamic error of a sinusoid
+
+`x(t) = A sin(omega t)`; steady-state output `A |H| sin(omega t + arg H)`; error against the ideal `K x(t)`: amplitude `A |H(j omega) - K|`, relative `|H / K - 1|`.
+
+- Domain: the steady state after the transient has died out, a linear time-invariant sensor with `K != 0` for the relative form; the error is itself a sinusoid at the input frequency.
+- Meaning: an integration of the sensor equation by a fourth-order Runge-Kutta method reproduces the gain and phase of `H` to 1e-5; the relative error equals `|H / K - 1|` exactly.
+- Code: `measurement.spectral.SecondOrderSensor.sinusoid_error`, `measurement.spectral.SinusoidDynamicError`.
+- Source: derived here from [EQ-MEAS-SIG-015].
+
+### EQ-MEAS-SIG-017 — Exact zero-order-hold discretization of the second-order sensor
+
+State `s = (z, z')`, `A = [[0, 1], [-wn^2, -2 zeta wn]]`, `B = [0, K wn^2]`; `exp([[A, B], [0, 0]] dt) = [[Ad, Bd], [0, 1]]`; `s_(k+1) = Ad s_k + Bd x_k`, `z_k = s_k[0]`.
+
+- Domain: `dt > 0`, input held over each interval, sample `s_k` the state at `t = k dt`; the exponential is a scaled Taylor series (24 terms, norm at most 1/2) squared back, with no matrix inverse.
+- Meaning: with a held unit step from rest the samples equal the closed-form step response of [EQ-MEAS-SIG-015] at `t = k dt` to 1e-12 in the underdamped, critical and overdamped cases.
+- Code: `measurement.spectral.SecondOrderSensor.zoh`, `measurement.spectral.ZohSecondOrder`.
+- Source: derived here from the variation-of-constants formula; first-order case in [EQ-MEAS-SIG-004].

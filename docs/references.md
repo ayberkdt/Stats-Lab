@@ -8329,6 +8329,42 @@ set from the generator `n_(i+1) = 16807 n_i mod 2147483647` with seed
 non-overlapping, overlapping and modified Allan, time, Hadamard and total
 deviations. Page and table numbers are not cited because they were not
 re-verified in this repository.
+## REF-LOMB-1976
+
+N. R. Lomb. "Least-squares frequency analysis of unequally spaced data."
+*Astrophysics and Space Science* 39(2), 447–462, 1976. DOI:
+[10.1007/BF00648343](https://doi.org/10.1007/BF00648343). Cited by title for
+the least-squares sinusoid fit to unevenly sampled data. Metadata matched
+against Crossref; the paper was not read in this repository.
+
+## REF-SCARGLE-1982
+
+J. D. Scargle. "Studies in astronomical time series analysis. II.
+Statistical aspects of spectral analysis of unevenly spaced data."
+*The Astrophysical Journal* 263, 835–853, 1982. DOI:
+[10.1086/160554](https://doi.org/10.1086/160554). Cited for the periodogram of
+unevenly spaced data with a time offset that makes the sine and cosine terms
+orthogonal. Metadata matched against Crossref; only the abstract was
+consulted, so the offset formula used here is stated in the equation record
+and verified numerically against the classical periodogram on even sampling.
+
+## REF-THOMSON-1982
+
+D. J. Thomson. "Spectrum estimation and harmonic analysis." *Proceedings of
+the IEEE* 70(9), 1055–1096, 1982. DOI:
+[10.1109/PROC.1982.12433](https://doi.org/10.1109/PROC.1982.12433). Cited for
+the multitaper idea of averaging spectra of several orthogonal tapers.
+Metadata matched against Crossref; only the abstract was consulted. The
+Slepian (DPSS) tapers of that paper are not implemented here.
+
+## REF-PERCIVAL-WALDEN-1993
+
+D. B. Percival and A. T. Walden. *Spectral Analysis for Physical
+Applications*. Cambridge University Press, 1993. DOI:
+[10.1017/CBO9780511622762](https://doi.org/10.1017/CBO9780511622762). Cited
+for multitaper spectral estimation. Metadata matched against Crossref; only
+the abstract was consulted.
+
 ## REF-DERSIMONIAN-LAIRD-1986
 
 R. DerSimonian and N. Laird. "Meta-analysis in clinical trials."

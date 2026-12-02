@@ -101,3 +101,100 @@ change.
   ratio 3.2873, long-run 0.0010104; each within half a unit of the stored
   decimals; `u(mu)^2` equals `sigma^2 / (1' R^-1 1)` from a dense Cholesky
   solve to relative 1e-9.
+
+## Amendment: spectral kernels, Allan intervals and second-order sensors
+
+- Date: 2026-12-02
+
+### Context
+
+Several items listed as not started above are addressed by a second module,
+`measurement.spectral`, which leaves `measurement.signal` unchanged and reuses
+its `dft`, `idft`, `hann_window` and `stability_estimate`.
+
+### Decision
+
+1. **`lomb_scargle`** returns the periodogram of unevenly sampled data with the
+   model stated: the classical form (sample mean removed once, Scargle's time
+   offset so that the cosine and sine terms are orthogonal) or the floating
+   mean (a constant fitted together with the sinusoid at every frequency).
+   `power` is `Delta SS / 2` in squared data units, `fraction` is
+   `Delta SS` over the sum of squares about the mean; on even sampling both
+   equal `|X_k|^2 / N`. Degenerate frequencies return `nan` [EQ-MEAS-SIG-009].
+2. **`cross_spectrum`** gives the cross-PSD `E[conj(X) Y]`, the two PSDs, the
+   magnitude-squared coherence and the phase `arg(Y / X)` by Welch averaging;
+   coherence is `nan` for fewer than two segments or a zero denominator, and
+   its upward bias `1 / K` for independent noise is documented
+   [EQ-MEAS-SIG-010].
+3. **`stft`** returns the one-sided frames with the window and hop stored,
+   `frame_energy` (Parseval per frame) and `reconstruct` (overlap-add, `nan`
+   where the window sum is zero) [EQ-MEAS-SIG-011].
+4. **`multitaper_psd`** uses orthonormal *sine* tapers with equal weights. The
+   Slepian (DPSS) tapers are not implemented, so no bandwidth or adaptive
+   weighting is claimed and `2 K` degrees of freedom is a nominal label
+   [EQ-MEAS-SIG-012].
+5. **`allan_edf`, `allan_confidence_interval`, `allan_deviation_interval`**
+   implement the chi-square interval of NIST SP 1065 equations (44) and (45)
+   with the overlapping Allan degrees of freedom of its Table 5 (the simple
+   empirical forms; the handbook says Greenhall's fuller algorithm supersedes
+   them, and that is not implemented) [EQ-MEAS-SIG-013].
+6. **`identify_noise_lag1`** is the lag-1 autocorrelation identification of
+   SP 1065 Figure 21 (`delta = r1 / (1 + r1)`, `p = -2 (delta + d)`), not a
+   fit to the slope of the log Allan deviation. The unrounded `p` is kept
+   with the rounded exponent [EQ-MEAS-SIG-014].
+7. **`SecondOrderSensor`** gives the exact step response in the underdamped,
+   critical and overdamped regimes, the frequency response, the overshoot,
+   the steady-state dynamic error of a sinusoid (`SinusoidDynamicError`) and
+   the exact zero-order-hold discretization through the exponential of the
+   augmented matrix (`ZohSecondOrder`) [EQ-MEAS-SIG-015] to
+   [EQ-MEAS-SIG-017].
+
+### Consequences
+
+- Still not started: dynamic calibration and identification, FIR and IIR
+  covariance, DFT covariance, deconvolution, DPSS tapers, Greenhall's degrees
+  of freedom, intervals for the modified, Hadamard and total deviations,
+  gap handling, and `DynamicMeasurementStudy`.
+- The Table 5 degrees of freedom are approximations; the interval assumes a
+  single dominant noise type and data free of drift, outliers and gaps.
+- Coherence from few segments is biased upward, and a Lomb-Scargle power is a
+  squared amplitude, not a density.
+- `lomb_scargle` costs `O(N F)` for `N` samples and `F` frequencies; the
+  Welch-type routines cost one transform per segment. No performance claim is
+  made for any backend.
+- REF entries for Lomb, Scargle, Thomson and Percival-Walden record that only
+  abstracts (Lomb: not read) were consulted; the Table 5 and Figure 21
+  material was read from the printed handbook in this work.
+
+### Verification evidence
+
+- FX-10-DFT: the Lomb-Scargle power at bin 5 of `1 + 3 cos(2 pi 5 n / 64)` is
+  144.0000 (`96^2 / 64`) in both models with fraction 1 to 1e-12; rectangular
+  STFT frames give `X_0 = 64` and `X_5 = 96` to 1e-9.
+- Even sampling: both Lomb-Scargle models equal `|X_k|^2 / N` to relative
+  1e-11 for 24 frequencies of 50 samples.
+- Coherence: identical records give 1 to 1e-12 and a cross-PSD equal to the
+  Welch PSD; the phase of a 3-sample delay at bin 5 of 64 equals
+  `-2 pi 5 3 / 64` to 1e-12; for independent noise, 32 segments of 128, the
+  mean over 63 bins is 0.03117 against `1 / 32 = 0.03125` with a Monte Carlo
+  standard error of 0.00385.
+- STFT: per-frame Parseval to 1e-11 relative, frame energies sum to
+  `1.5 sum x^2` (Hann, hop `L / 4`) to 1e-12, overlap-add reconstruction to
+  1e-11 for all samples except the first.
+- Multitaper: sine tapers orthonormal to 1e-12; the white-noise level over 60
+  seeded records is within 4 standard errors of `2 sigma^2 / fs = 0.0018`.
+- FX-10-SP1065-SUITES: overlapping deviation at `m = 10` is 0.09159953 (half a
+  unit of the last digit); lag-1 identification gives `alpha = 0` (white FM),
+  W FM `edf = 146.177`, one-sigma interval 0.086681 to 0.097463. The
+  chi-square limits equal those from elementary quantiles for 2 and 4 degrees
+  of freedom (1e-9), and each Table 5 formula is recomputed at `N = 1001`,
+  `m = 1` and 10 to 1e-12. For white FM the variance of the overlapping
+  Allan variance is within 4 standard errors of `2 mean^2 / edf` for `m = 1`
+  (-1.8 standard errors) and `m = 4` (-0.7).
+- Lag-1 identification of seeded white FM, random walk FM and white PM gives
+  `alpha = 0`, -2 (one difference) and 2.
+- Second-order sensor: the overshoot, the final value, the differential
+  equation by central differences in the three regimes, continuity at
+  `zeta = 1 -+ 1e-6` (5e-6), the response at `wn` and at DC (1e-12), the
+  amplitude and phase of a 4th-order Runge-Kutta integration (1e-5), and the
+  exact zero-order-hold samples against the closed-form step (1e-12).
