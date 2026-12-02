@@ -34732,3 +34732,57 @@ A parallel class is a set of `v / k` blocks that covers every point exactly once
 - Meaning: necessary conditions are `k | v` and `(v / k) | b`; beyond these the code enumerates every parallel class by exact cover and then covers the block indices exactly by disjoint classes. The search is exact and stops with an error when more than a stated number of parallel classes exist. The affine planes of order 3, 4, 5, 7, 8, 9 have `n + 1` parallel classes and are resolvable; the 2-(6, 3, 2) designs built from one triple of each complementary pair have no parallel class; the all-triples design on 6 points splits into 10 complementary pairs; the Fano plane fails `k | v`.
 - Code: `design.crossover.resolvability`, `design.crossover.Resolvability`, `design.crossover.check_resolution`.
 - Source: derived here; checked against a brute-force matching of blocks and against explicit partitions.
+
+### EQ-MEAS-SIG-050 — ARMAX by extended least squares
+
+`A(q) y_t = q^-k B(q) u_t + C(q) e_t`; `phi_t(theta) = (-y_(t-1), .., -y_(t-na), u_(t-k), .., u_(t-k-nb+1), e_(t-1), .. , e_(t-nc))`; `e_t(theta) = y_t - phi_t(theta)^T theta` computed by the recursion `e_t = y_t + sum a_j y_(t-j) - sum b_j u_(t-k-j+1) - sum c_j e_(t-j)`; the iteration `theta^(i+1) = argmin sum (y_t - phi_t(theta^(i))^T theta)^2` starts at the ARX estimate with `c = 0` and stops when `max |theta^(i+1) - theta^(i)| <= tol`.
+
+- Domain: rows `t >= max(na, k + nb - 1)`, innovations before the first row set to zero (conditional least squares), `n > na + nb + nc`, white `e`; `tol = 1e-10` and 200 iterations by default. A fixed point satisfies `sum_t phi_t(theta) e_t(theta) = 0`.
+- Meaning: with `nc = 0` the result is the ARX fit of [EQ-MEAS-SIG-029] (estimates equal at `1e-10`, one iteration); for `na = 1`, `nb = 2`, `nc = 1` the converged estimate solves `Phi^T e = 0` with the innovations recomputed independently, to `1e-8` of `||e||`; for ARMAX(1, 1, 1) with `a = -0.7`, `b = 0.5`, `c = 0.5`, `sigma = 0.3` and `n = 6000` the estimates are `(-0.69923, 0.50190, 0.48864)` with standard errors `(0.00626, 0.00393, 0.01344)` after 15 iterations, whereas the ARX estimate of `a` is `-0.7526`, 11 of its standard errors from the truth.
+- Code: `measurement.armax.armax_fit`, `measurement.armax.ArmaxFit`.
+- Source: derived here (pseudolinear regression with the prediction errors as regressors); the least-squares solves use [REF-GOLUB-VANLOAN-2013] (Householder QR).
+
+### EQ-MEAS-SIG-051 — ARMAX covariance, refusals and minimum phase
+
+`Cov(theta_hat) = s^2 (Phi^T Psi)^-1 (Phi^T Phi) (Psi^T Phi)^-1`, with `Phi` the final regressors, `Psi` the rows `psi_t = phi_t - sum c_l psi_(t-l)` (the negative Jacobian `-d e_t / d theta` of the prediction error, zero before the first row) and `s^2 = sum e_t^2 / (n - p)`; intervals `theta_j +- t_(n-p; (1+level)/2) se_j`.
+
+- Domain: the estimating equation `g(theta) = sum phi_t e_t = 0` has `d g / d theta ~ -Phi^T Psi` and `Var g = sigma^2 Phi^T Phi` asymptotically (the term `(d phi_t / d theta) e_t` has mean zero), so the sandwich is the first-order covariance of the extended-least-squares estimate, not the Fisher information `s^2 (Psi^T Psi)^-1` of the prediction-error method. With `nc = 0` it reduces to `s^2 (Phi^T Phi)^-1`. The fit is refused when an iterate has a `C` polynomial with a root on or outside the unit circle (tested by the Schur-Cohn recursion of [EQ-MEAS-SIG-031]), when the innovations of the ARX start are below `1e-9` of the output scale while `nc > 0` (noise-free data, `c` not identifiable), when `Phi` is rank deficient, and when the tolerance is not reached.
+- Meaning: for ARMAX(1, 1, 1) as in [EQ-MEAS-SIG-050], `n = 200`, 80 seeded replications and tolerance `1e-5`, the 95 % intervals cover 97.5 % (`a`), 96.25 % (`b`) and 93.75 % (`c`) (MCSE 2.44 %), and the mean reported standard error over the empirical standard deviation of the estimates is 0.973, 1.158 and 0.922; noise-free data with `c = 0.4` are refused with "numerically zero", and `c = 1.0` (seed 1, `n = 300`) is refused as not minimum phase while `c = -1.0` does not converge in 100 iterations.
+- Code: `measurement.armax.armax_fit`, `measurement.armax.ArmaxFit.covariance`, `measurement.armax.ArmaxFit.intervals`.
+- Source: derived here (first-order theory of an estimating equation); [EQ-MEAS-SIG-031] for the root test.
+
+### EQ-MEAS-SIG-052 — Output-error identification by Gauss-Newton
+
+`y_t = q^-k B(q) / F(q) u_t + e_t`; `w_t = sum_j b_j u_(t-k-j+1) - sum_i f_i w_(t-i)` from rest; criterion `V(theta) = sum_(t >= d) (y_t - w_t(theta))^2`; sensitivities `J_(t,m) = d w_t / d theta_m` by `J_t = x_t - sum_i f_i J_(t-i)` with `x_t = u_(t-k-j+1)` for `b_j` and `-w_(t-i)` for `f_i`; step `delta = argmin ||(y - w) - J delta||` by Householder QR, halved until `V` does not increase and `F` stays Schur stable; stop when `max |step| <= tol`.
+
+- Domain: start from the ARX(nf, nb) estimate unless supplied, refused if its `F` is unstable; zero initial conditions at `t = 0`, `d = discard` leading samples left out of the criterion (a start-up transient of a system that was not at rest must be discarded); `tol = 1e-10`, 100 iterations by default; `nf = 0` is linear least squares.
+- Meaning: noise-free OE(2, 2) data with `b = (0.5, 0.3)`, `f = (-1.2, 0.5)` and 120 Gaussian inputs are recovered with errors at most `5.6e-17` and `s^2 = 1.1e-31` in one iteration from the ARX start (which is exact for noise-free data); from the start `(0.1, 0.1, -0.5, 0.1)` to `1e-8`; with noise `sigma = 0.5` and `n = 3000` the estimates `(0.49916, 0.29741, -1.19493, 0.49474)` are within 4 standard errors (0.0087, 0.0146, 0.0092, 0.0071) of the truth while the ARX estimate of `f_1`, `-0.6614`, is 37 of its standard errors away; the gradient of `V` at the solution vanishes (finite differences, `1e-6` of `||r|| sqrt(n)`).
+- Code: `measurement.armax.output_error_fit`, `measurement.armax.OutputErrorFit`.
+- Source: derived here (Gauss-Newton on the simulation error with the sensitivity recursion written out); QR solve [REF-GOLUB-VANLOAN-2013]; stability test [EQ-MEAS-SIG-031].
+
+### EQ-MEAS-SIG-053 — Output-error covariance from the final Jacobian and identifiability
+
+`Cov(theta_hat) = s^2 (J^T J)^-1`, `s^2 = V(theta_hat) / (n - p)`, `J` the sensitivity matrix at `theta_hat` over the used samples, `(J^T J)^-1 = R^-1 R^-T` from the QR factor; intervals `theta_j +- t_(n-p; (1+level)/2) se_j`.
+
+- Domain: the output error `e` is white and independent of `u` (the output-error assumption); the formula is the first-order covariance of the nonlinear least-squares estimate, valid for the efficient case only when `e` is Gaussian. A rank-deficient `J` (constant or non-exciting input, or `B` and `F` with a common factor) is refused with the column names; with a coloured measurement error the intervals do not cover.
+- Meaning: the covariance equals `s^2 (J_fd^T J_fd)^-1` with `J_fd` the central finite-difference Jacobian (step `1e-6`) of an independent simulator to `1e-5` of the diagonal; for OE(2, 2), `n = 150`, `sigma = 0.2`, 80 seeded replications and tolerance `1e-8` the 95 % intervals cover 92.5 %, 96.25 %, 91.25 % and 91.25 % of `(b_1, b_2, f_1, f_2)` (MCSE 2.44 %).
+- Code: `measurement.armax.output_error_fit`, `measurement.armax.OutputErrorFit.covariance`, `measurement.armax.OutputErrorFit.intervals`.
+- Source: derived here; [REF-GOLUB-VANLOAN-2013] for `(R^T R)^-1`.
+
+### EQ-MEAS-SIG-054 — Cascade of second-order sections, frequency response and first-order uncertainty
+
+`H(e^(j omega)) = prod_s N_s / D_s`, `N_s = b_(s,0) + b_(s,1) z^-1 + b_(s,2) z^-2`, `D_s = 1 + a_(s,1) z^-1 + a_(s,2) z^-2`, `z^-1 = e^(-j omega)`, `omega = 2 pi f / f_s`; `d H / d b_(s,m) = (z^-m / D_s) prod_(r != s) N_r / D_r`, `d H / d a_(s,m) = -(N_s z^-m / D_s^2) prod_(r != s) N_r / D_r`; `d |H| = Re(conj(H) dH) / |H|`, `d arg H = Im(dH / H)`; with the coefficient covariance `Sigma` the covariance of `(|H|, arg H)` at a frequency is `G Sigma G^T` for the Jacobian rows `G` of these derivatives.
+
+- Domain: `0 <= f <= f_s / 2`; the phase is the sum of the principal phases of the sections (its derivative does not depend on the branch); the response must not be zero when a covariance is requested (the derivatives of `|H|` and `arg H` are undefined there) and no pole may lie on the frequency; the first-order covariance is exact for a linear function of the coefficients and an approximation for `Sigma` small against the distance to the poles. The cascade is never stabilized; `stable` and the poles are reported.
+- Meaning: a 6th-order bilinear Butterworth low-pass (`f_c = 100 Hz`, `f_s = 1 kHz`; 5th order also) has `|H|` equal to `1 / sqrt(1 + (tan(pi f / f_s) / tan(pi f_c / f_s))^(2N))` to `1e-10`, and `|H(f_c)| = 1 / sqrt 2` to `1e-10`; the product polynomials of the sections reproduce the response to `1e-12` and the filtered output of a random input to `1e-9`; unit variance on one coefficient gives `|d |H| / d theta|` and `|d phase / d theta|` equal to central differences (step `1e-6`) to `1e-5`; a section filtered with `measurement.dynamic_calibration.iir_filter_covariance` gives the same output to `1e-12`; with a dense correlated covariance of relative size `1e-3` on a 3-section filter at 40, 120 and 250 Hz and 4000 seeded draws the Monte Carlo variances of magnitude and phase are 0.980, 0.997, 0.996 and 0.988, 0.997, 0.976 of the first-order values and the covariance is within 0.8, 0.5 and 0.04 MCSE.
+- Code: `measurement.armax.SecondOrderSection`, `measurement.armax.cascade_frequency_response`, `measurement.armax.CascadeResponse`, `measurement.armax.cascade_filter`, `measurement.armax.cascade_polynomials`.
+- Source: derived here (product rule on the section responses); the section recursion is the transposed direct form II of `measurement.dynamic_calibration` (state-space IIR of [REF-LINK-ELSTER-2009], not read here).
+
+### EQ-MEAS-SIG-055 — Sections from zeros, poles and gain
+
+`H(z) = g prod_i (1 - z_i z^-1) / prod_i (1 - p_i z^-1)`; a conjugate pair `r, r*` gives the factor `1 - 2 Re(r) z^-1 + |r|^2 z^-2`, two real roots `r_1, r_2` give `1 - (r_1 + r_2) z^-1 + r_1 r_2 z^-2` and a leftover real root a first-order factor; zero and pole factor lists are each sorted by descending modulus (real roots by descending modulus before pairing) and matched in order, padded with unit factors; `g` multiplies the first section's numerator.
+
+- Domain: complex roots occur in conjugate pairs (tolerance `1e-8` relative), `g` and the roots are finite; no delay factor `z^-(P - Z)` is added when there are fewer zeros than poles; poles are not moved or checked.
+- Meaning: five zeros (one conjugate pair and three real) and six poles (two conjugate pairs and two real) with `g = 2.5` give three sections whose response equals `g prod / prod` at 0, 40, 200 and 499 Hz to `1e-12`; a lone complex root, an unmatched conjugate and a non-finite gain are refused.
+- Code: `measurement.armax.sections_from_zpk`.
+- Source: derived here (polynomial factorization into real quadratics).
