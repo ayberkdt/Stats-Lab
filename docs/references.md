@@ -8782,3 +8782,38 @@ and as compared with the abstract only; the paper was not read here, and the
 variance criterion in the code is derived independently for the
 linear-Gaussian case. DOI:
 [10.1088/1361-6420/aad210](https://doi.org/10.1088/1361-6420/aad210).
+
+## REF-ELSTER-LINK-2008
+
+C. Elster and A. Link. "Uncertainty evaluation for dynamic measurements
+modelled by a linear time-invariant system." *Metrologia* 45(4), 464-473,
+2008. DOI: [10.1088/0026-1394/45/4/013](https://doi.org/10.1088/0026-1394/45/4/013).
+Cited for the evaluation of the uncertainty of a dynamic measurement by a
+linear time-invariant system with an uncertain input signal and uncertain
+filter coefficients. The roadmap ledger lists the entry (R125) as matching its
+Crossref record and as compared with the abstract only; the paper was not
+read here, and the covariance formulas in `measurement.dynamic_calibration`
+are derived independently as first-order propagation.
+
+## REF-LINK-ELSTER-2009
+
+A. Link and C. Elster. "Uncertainty evaluation for IIR (infinite impulse
+response) filtering using a state-space approach." *Measurement Science and
+Technology* 20(5), 055104, 2009. DOI:
+[10.1088/0957-0233/20/5/055104](https://doi.org/10.1088/0957-0233/20/5/055104).
+Cited for the state-space recursion of an IIR filter as the route to the
+output covariance. The roadmap ledger lists the entry (R126) as matching its
+Crossref record and as compared with the abstract only; the paper was not
+read here, and the transposed direct form and the row-wise propagation used in
+`measurement.dynamic_calibration` are written independently.
+
+## REF-EICHSTAEDT-2010
+
+S. Eichstaedt, C. Elster, T. J. Esward, and J. P. Hessling. "Deconvolution
+filters for the analysis of dynamic measurement processes: a tutorial."
+*Metrologia* 47(5), 522-533, 2010. DOI:
+[10.1088/0026-1394/47/5/003](https://doi.org/10.1088/0026-1394/47/5/003).
+Cited for the setting of deconvolution of a known sensor with regularization
+and its uncertainty. The roadmap ledger lists the entry (R123) as matching its
+Crossref record and as compared with the abstract only; the tutorial was not
+read here, and its deconvolution-filter design is not implemented.
