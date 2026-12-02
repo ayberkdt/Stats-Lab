@@ -9111,10 +9111,12 @@ Manning (1990) paper was not read. A DOI was not checked.
 
 R source of the metafor package, version 5.2-1 (GPL >= 2), file `R/rma.uni.r` of
 the CRAN mirror https://github.com/cran/metafor/blob/master/R/rma.uni.r,
-read as text only (never run): lines 1487-1494 (HE), 1499-1509 (DL), 1654-1672
-(SJ), 1725-1740 (PM) and 1785-1817 (ML and REML scoring) of the local copy
-`rma.uni.R`. Cited for the definitions of the heterogeneity estimators; the
-source of the 2010 paper's estimators.
+read as text only (never run): lines 1467-1485 (HS and HSk), 1487-1494 (HE),
+1499-1509 (DL), 1654-1672 (SJ), 1725-1740 (PM), 1785-1817 (ML and REML
+scoring), 1787-1830 (EB scoring loop, step at 1819-1821) and 1922-1944 (standard
+errors of HS, HSk and EB) of the local copy `rma.uni.R`. Cited for the
+definitions of the heterogeneity estimators; the source of the 2010 paper's
+estimators.
 
 ## REF-VIECHTBAUER-2010
 

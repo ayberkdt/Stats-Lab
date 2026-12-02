@@ -712,6 +712,12 @@ from .meta_heterogeneity import (
     tau2_estimate,
     tau2_estimates,
 )
+from .meta_heterogeneity_ext import (
+    HsEbEstimate,
+    ProfileLikelihoodInterval,
+    tau2_hs_eb,
+    tau2_profile_likelihood_interval,
+)
 from .meta_regression import (
     MetaPrediction,
     MetaRegression,
@@ -1655,6 +1661,10 @@ __all__ = [
     "tau2_boundary_lr",
     "tau2_estimate",
     "tau2_estimates",
+    "HsEbEstimate",
+    "ProfileLikelihoodInterval",
+    "tau2_hs_eb",
+    "tau2_profile_likelihood_interval",
     "DifferenceInterval",
     "ExactScoreResult",
     "ScoreDifferenceTest",
