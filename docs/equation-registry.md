@@ -34428,6 +34428,42 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 - Code: `measurement.imputation_vector.pool_chi_square_d2`, `measurement.imputation_vector.PooledStatisticTest`.
 - Source: [REF-VAN-BUUREN-2018, Section 5.3.2], reporting Rubin (1987) and Li, Raghunathan and Rubin (1991), neither of which was read for this entry.
 
+### EQ-MEAS-QC-040 — Reiter's small-sample degrees of freedom of the D1 reference law
+
+`t = k (m - 1)`; `a = r_1 t / (t - 2)`; `nu* = nu_com (nu_com + 1) / (nu_com + 3)`; `c_0 = 1 / (t - 4)`; `c_1 = nu* - 2 (1 + a)`; `c_2 = nu* - 4 (1 + a)`; `z = 1/c_2 + c_0 a^2 c_1 / ((1 + a)^2 c_2) + c_0 (8 a^2 c_1 / ((1 + a) c_2^2) + 4 a^2 / ((1 + a) c_2)) + c_0 (4 a^2 / (c_2 c_1) + 16 a^2 c_1 / c_2^3) + 8 c_0 a^2 / c_2^2`; `nu_f = 4 + 1/z`.
+
+- Domain: `k >= 1`, `m >= 2` with `t > 4`, `r_1 >= 0`, `nu_com > 0`, and `c_2 > 0` (a complete-data size too small for the relative increase makes the expression meaningless and is refused). `nu_com = infinity` gives `nu_1` of [EQ-MEAS-QC-031]; `r_1 = 0` gives `nu*`.
+- Meaning: the denominator degrees of freedom of the `F` reference law of [EQ-MEAS-QC-030] for samples where the complete-data degrees of freedom matter (the book advises it for `n < 100`). It is below `nu_1` for finite `nu_com`, increases with `nu_com` and tends to `nu_1` with a gap of order `1 / nu_com` (for `k = 2`, `m = 10`, `r_1 = 0.63` the gap times `nu_com` settles near 8.57e3), checked numerically. For the printed `D1()` output of the book (`k = 2`, `m = 10`, `nu_com = 21`, `r_1 = 0.63`) the expression gives 11.838, not the printed 14.4; the printed 14.4 would need `r_1` near 0.41. The discrepancy is not explained. At a small sample (`n = 25`, `m = 10`, 30 % of the outcomes missing, `k = 2`) a seeded simulation rejects a true null at nominal 0.05 in 0.0841 (MCSE 0.0062) of the replicates with `nu_1` and in 0.0489 (MCSE 0.0048) with this value.
+- Code: `measurement.imputation_lr.reiter_df`, `measurement.imputation_lr.multivariate_wald_d1_reiter`.
+- Source: the expression as evaluated in `internal-pool.R` lines 69 to 85 of [REF-MITML-0-4-5], where it is attributed to Reiter (2007, equations 1 and 2); the paper was not read, and the code here was written from the expression, not copied. [REF-VAN-BUUREN-2018, Section 5.3.1] states that Reiter's expression exists and does not print it.
+
+### EQ-MEAS-QC-041 — Observed-data degrees of freedom and the Barnard-Rubin combination in the mitml form
+
+`lambda = r / (1 + r)`; `nu_m = (m - 1) (1 + 1/r)^2`; `nu_obs = (1 - lambda) (nu_com + 1) nu_com / (nu_com + 3)`; `nu = 1 / (1 / nu_m + 1 / nu_obs)`.
+
+- Domain: `m >= 2`, `r >= 0`, `nu_com > 0`; for `r = 0` `nu_m = infinity` and `nu = nu_obs`; without `nu_com`, `nu = nu_m`.
+- Meaning: the scalar rule with the complete-data correction. Because `1 - lambda = 1 / (1 + r)`, `nu_obs` is `nu_com (nu_com + 1) / (nu_com + 3) / (1 + r)`, which is how the book prints Raghunathan's observed-data degrees of freedom (its parenthesisation is ambiguous; the division by `1 + r` is the reading that agrees with the R file). The combination equals the closed form of `barnard.rubin.R` of [REF-MICE-3-20-0], `(m - 1) tmp / ((nu_com + 3)(m - 1) + lambda^2 tmp)` with `tmp = (1 - lambda)(1 + nu_com) nu_com`, and the degrees of freedom of [EQ-MEAS-QC-010], to 1e-12 in the tests.
+- Code: `measurement.imputation_lr.observed_data_df`, `measurement.imputation_lr.barnard_rubin_df`.
+- Source: `internal-pool.R` lines 19 to 23 of [REF-MITML-0-4-5], `barnard.rubin.R` lines 1 to 9 of [REF-MICE-3-20-0]; [REF-VAN-BUUREN-2018, Section 5.3.1] for the printed Raghunathan substitution; [REF-BARNARD-RUBIN-1999] for the combination (not re-read for this entry).
+
+### EQ-MEAS-QC-042 — Pooled likelihood-ratio statistic D3
+
+`d_hat = (1/m) sum_l -2 (l_0(Q_0,l) - l(Q_l))`; `d_bar = (1/m) sum_l -2 (l_0(Q_bar_0) - l(Q_bar))`; `r_3 = (m + 1) / (k (m - 1)) (d_hat - d_bar)`; `D_3 = d_bar / (k (1 + r_3))`; `P_3 = Pr[F_{k, nu_3} > D_3]`.
+
+- Domain: `m >= 2` imputations, `k >= 1` constraints, caller-supplied complete-data log-likelihoods `l_l` of the full and `l_0,l` of the restricted model for each imputed data set and per-imputation estimates `Q_l`, `Q_0,l` whose means `Q_bar`, `Q_bar_0` are the pooled values. `nu_3 = nu_1` of [EQ-MEAS-QC-031] with `r_3` for `r_1`, or Reiter's value of [EQ-MEAS-QC-040] when the complete-data degrees of freedom are given. A raw negative `r_3` is set to zero (the `positive` option of mitml); `D_3 <= 0` has `P_3 = 1`.
+- Meaning: equations (5.10) to (5.14) of the source. Two warning signals are reported (a `UserWarning` and the field `warnings`): `r_3 > 10` and `D_3 < 0`, which Liu and Enders found to flag nonsensical values as the source reports. For the book's printed `D3()` output (`k = 2`, `m = 10`, `r_3 = 766`) equation (5.4) gives `nu_3 = 18.03`, printed 18, and `Pr[F_{2,18.03} > 9.57] = 0.001470`, printed 0.00147; the underlying log-likelihoods are not printed, so `D_3 = 9.57` is not reproduced from data.
+- Code: `measurement.imputation_lr.likelihood_ratio_d3`, `measurement.imputation_lr.LikelihoodRatioTest`.
+- Source: [REF-VAN-BUUREN-2018, Section 5.3.3] (equations 5.10 to 5.14); `testModels.R` lines 138 to 160 of [REF-MITML-0-4-5] and `D3.R` lines 116 to 129 of [REF-MICE-3-20-0] for the same arithmetic (read as text); Meng and Rubin (1992) was not read.
+
+### EQ-MEAS-QC-043 — D3 equals D1 for a normal linear model with known variance
+
+`l_l(theta) = -|y_l - X theta|^2 / (2 sigma^2) + const`, `U_l = sigma^2 (X^T X)^-1` for all `l`: `d_hat - d_bar = ((m - 1) / m) trace(B U^-1)`, `r_3 = r_1`, `D_3 = D_1`, `nu_3 = nu_1`.
+
+- Domain: a common design `X` and known `sigma^2`, so the log-likelihood is quadratic and the complete-data covariance is the same for every imputation; `B` and `U` are those of the tested block.
+- Meaning: derived here. The likelihood-ratio statistic of a quadratic log-likelihood is the Wald statistic. Averaging `RSS_l(theta) = |y_bar - X theta|^2 + 2 e_l^T (y_bar - X theta) + |e_l|^2` over `l` kills the cross term (`sum e_l = 0`), so `d_bar` is the Wald statistic of the pooled estimate and `d_hat` adds the average squared deviation of the `Q_l` in the `U^-1` metric. Checked in the tests on a seeded linear model at relative 1e-9 for three sizes of the between-imputation noise, with large-sample and with Reiter degrees of freedom. It does not hold when `U_l` varies across imputations.
+- Code: `measurement.imputation_lr.likelihood_ratio_d3`.
+- Source: derived here; checked by the independent route of [EQ-MEAS-QC-030] computed from the pooled estimates and covariances.
+
 ### EQ-MEAS-SIG-001 — Discrete Fourier transform, inverse and Parseval
 
 `X_k = sum_(n=0)^(N-1) x_n exp(-2 pi i k n / N)`; `x_n = (1/N) sum_k X_k exp(+2 pi i k n / N)`; `sum_n |x_n|^2 = (1/N) sum_k |X_k|^2`.

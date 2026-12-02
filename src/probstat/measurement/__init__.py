@@ -440,6 +440,14 @@ from .greenhall_edf import (
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
+from .imputation_lr import (
+    LikelihoodRatioTest,
+    barnard_rubin_df,
+    likelihood_ratio_d3,
+    multivariate_wald_d1_reiter,
+    observed_data_df,
+    reiter_df,
+)
 from .imputation_vector import (
     MultivariateWaldTest,
     PooledStatisticTest,
@@ -1444,6 +1452,12 @@ __all__ = [
     "VectorPooledEstimate",
     "check_run_leakage",
     "d1_degrees_of_freedom",
+    "LikelihoodRatioTest",
+    "barnard_rubin_df",
+    "likelihood_ratio_d3",
+    "multivariate_wald_d1_reiter",
+    "observed_data_df",
+    "reiter_df",
     "false_alarm_study",
     "multivariate_wald_d1",
     "pool_chi_square_d2",
