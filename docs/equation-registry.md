@@ -32772,6 +32772,34 @@ Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation 
 - Code: `design.sequential_ext.anova_power_with_dropout`, `design.sequential_ext.cluster_power_with_dropout`, `design.sequential_ext.DropoutPower`.
 - Source: exact enumeration of the binomial retention outcomes with the noncentral F and t powers of EQ-MEAS-PLAN-001 and EQ-MEAS-PLAN-009; derived here and checked by simulating the dropout.
 
+### EQ-MEAS-PLAN-015 — Normal-mixture e-process for a mean with Ville stopping
+
+`E_n = sqrt(m / (n + m)) exp(S_n^2 / (2 sigma^2 (n + m)))` with `S_n = sum_{i<=n} (x_i - mu_0)`, obtained as `int exp(lambda S_n - lambda^2 n sigma^2 / 2) N(lambda; 0, 1 / (m sigma^2)) d lambda`; stopping index `min {n : E_n >= 1/alpha}`; anytime-valid p-value `min(1, 1 / max_{k <= n} E_k)`.
+
+- Domain: independent readings with known standard deviation `sigma > 0` (normal, or sub-Gaussian with scale `sigma`) and null mean `mu_0`, `alpha` strictly in `(0, 1)`, mixing count `m > 0` declared before the data.
+- Meaning: the mixture martingale of EQ-MEAS-PLAN-013 read as a running e-value; under the null it is a nonnegative martingale started at one, so Ville's inequality bounds `P(E_n >= 1/alpha for some n)` by `alpha`. `E_n >= 1/alpha` holds exactly when `|Xbar_n - mu_0|` reaches the radius `r_n` of EQ-MEAS-PLAN-013, so the stopping index is the first exclusion of `mu_0` by the confidence sequence and the finite-horizon type I error is the crossing probability of EQ-MEAS-PLAN-005. Not implemented: the unknown-variance e-process, e-processes for bounded means, and the empirical-Bernstein and betting confidence sequences, for which the roadmap states no construction.
+- Code: `design.confidence_sequences.normal_mixture_log_e_value`, `design.confidence_sequences.normal_mean_e_process`, `design.confidence_sequences.EProcess`, `design.confidence_sequences.simulate_e_process_type_i_error`, `design.confidence_sequences.EProcessTypeIError`.
+- Source: Ville's inequality and test martingales as surveyed in [REF-RAMDAS-ETAL-2023] (abstract only read) and the Gaussian mixture of [REF-HOWARD-ETAL-2021] (abstract only read); the closed form is evaluated here and checked against numerical integration of the mixture.
+
+### EQ-MEAS-PLAN-016 — Monte Carlo assurance for non-normal design priors
+
+`assurance = E_pi[power(theta)] = int Phi(theta sqrt(n) / sigma - z_{1-alpha}) pi(d theta)`, estimated by `(1/R) sum_r power(theta_r)`, `theta_r ~ pi`, with `MCSE = sd(power(theta_r)) / sqrt(R)`; normal mixture `pi = sum_j w_j N(m_j, s_j^2)` gives `sum_j w_j Phi((m_j - z_{1-alpha} sigma / sqrt(n)) / sqrt(s_j^2 + sigma^2 / n))`; Student t prior `theta = loc + scale T_df`.
+
+- Domain: one-sided z test of level `alpha` in `(0, 1)` with known `sigma > 0` and `n >= 1` readings, design prior a normal mixture (weights summing to one, non-negative deviations) or a scaled Student t (`scale > 0`, `df > 0`), `2 <= R <= 2000000` draws.
+- Meaning: the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] with the frequentist rejection of the z test as success criterion; averaging the power over prior draws has less variance than averaging simulated rejections. A single mixture component equals EQ-MEAS-PLAN-007, a Student t prior with very many degrees of freedom tends to it, and the mixture closed form follows from the linearity of the expectation. The posterior-probability, width and decision-loss success criteria, prior sensitivity reports and inner-approximation diagnostics of the roadmap are not implemented.
+- Code: `design.confidence_sequences.monte_carlo_assurance`, `design.confidence_sequences.MonteCarloAssurance`, `design.confidence_sequences.mixture_assurance`, `design.confidence_sequences.MixtureDesignPrior`, `design.confidence_sequences.StudentTDesignPrior`.
+- Source: prior expectation of the power as defined in [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the Monte Carlo estimator and its error are the standard sample mean, checked against the closed form and against Simpson quadrature of the t prior.
+
+### EQ-MEAS-PLAN-017 — Sequential plan fixed in the protocol fingerprint
+
+`fingerprint = SHA-256(canonical JSON of the protocol)` where the analysis text is `analysis + "
+Sequential plan: " + canonical JSON {alpha, boundaries, information_fractions, rule, schema_version}`; boundaries `c_k` rounded to six decimals are those of EQ-MEAS-PLAN-008 (alpha-spending rules) or EQ-MEAS-PLAN-005 (constant rules) at overall two-sided level `alpha`.
+
+- Domain: rule `obrien-fleming` or `pocock` (alpha-spending functions), or `obrien-fleming-constant` or `pocock-constant` (classical boundary families, last look at one), looks `0 < t_1 < ... < t_K <= 1`, `alpha` strictly in `(0, 1)`; a callable spending function is refused because it cannot be fingerprinted.
+- Meaning: attaching a plan to an `ExperimentProtocol` makes the looks, the rule and the boundaries part of the fingerprint of EQ-MEAS-DOE-014, so any change of the plan is a change of the protocol and an amendment. The declared boundaries must reproduce from the rule within 1e-6 before they are attached, and the plan is read back from the analysis text and checked to be canonical. Two-sided plans only; futility boundaries and one-sided plans are not part of the plan.
+- Code: `design.confidence_sequences.sequential_plan`, `design.confidence_sequences.SequentialPlan`, `design.confidence_sequences.attach_sequential_plan`, `design.confidence_sequences.sequential_plan_of`.
+- Source: boundaries of [REF-LAN-DEMETS-1983] (spending) and EQ-MEAS-PLAN-005 (constant families); the protocol fingerprint of EQ-MEAS-DOE-014; the link is a design decision of this library.
+
 ## Scientific interpretation and validation (ADR-0158)
 
 ### EQ-MEAS-INT-001 — Regression dilution and SIMEX extrapolation
