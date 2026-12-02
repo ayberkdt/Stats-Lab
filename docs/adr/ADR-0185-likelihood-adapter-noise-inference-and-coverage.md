@@ -60,9 +60,8 @@ Three gaps remained from ADR-0171:
    constructor takes `check_at`, the point at which smoothness is checked
    (default zeros, unchanged), because `theta = 0` is not a valid chain when a
    standard deviation is a parameter.
-3. **Not decided here:** a versioned canonical record for a single
-   `MeasurementSource` (no such class exists at this commit, so the adapter is
-   built from a chain only); a heteroscedastic or mixture stage as a
+3. **Not decided here:** building the adapter from a `uq.MeasurementSource`
+   model (it is built from a measurement chain only); a heteroscedastic or mixture stage as a
    likelihood with parameter-dependent covariance on the design side (the
    Fisher information of [EQ-MEAS-DES-002] would be the extra term).
 
