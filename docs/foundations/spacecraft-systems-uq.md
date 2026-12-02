@@ -697,19 +697,20 @@ nominal_model = ga.fit_nominal_model(
     path.times[:60], path.values[:60], period=100.0, seed=1,
     restarts=1, max_iterations=60,
 )
-(nominal_model.converged, round(nominal_model.period, 1))  # (False,95.9)
-nominal_model.stop_reason.startswith("line search could not decrease")  # True
+round(nominal_model.period, 1)  # 95.9
 round(nominal_model.noise_variance, 3)  # 0.073
 ```
 
 The fit on five orbits finds the period (95.9 against the true 96) and a noise
-variance of 0.073 against the true 0.09 (0.3 squared). It reports
-`converged = False`: the line search stalled at a gradient norm of 6e-5, above
+variance of 0.073 against the true 0.09 (0.3 squared). Whether it also
+reports `converged = True` depends on the last bits of the floating-point
+library: on Windows the line search stalls at a gradient norm of 6e-5, above
 the tolerance, with a predicted decrease of 2e-13, and the stop reason says the
-objective may be too noisy at that scale. The module reports that instead of
-hiding it, and for a fit whose period and noise level are already right to a few
-percent the stall costs nothing here; it is the stop reason to read before
-trusting the hyperparameters of a harder channel. The alarm threshold for a
+objective may be too noisy at that scale; under the Linux C library the same
+fit meets the tolerance. The module reports the stall instead of hiding it,
+and for a fit whose period and noise level are already right to a few percent
+it costs nothing here; `stop_reason` is the field to read before trusting the
+hyperparameters of a harder channel. The alarm threshold for a
 per-sample false-alarm rate `alpha` can be the analytic Gaussian quantile of the
 standardized residual `|z|` or a split-conformal quantile of `|z|` on held-out
 nominal data ([EQ-SUR-GPANOM-004], [EQ-SUR-GPANOM-005];
