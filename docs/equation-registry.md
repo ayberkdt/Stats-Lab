@@ -28578,6 +28578,51 @@ For an event of kind `bayes` or `design_search`, the stored `inputs` determine e
 - Code: `workflow.campaign.ExperimentCampaign._verify_derived`, `workflow.campaign.ExperimentCampaign.from_json`.
 - Source: derived here from the event hash of the campaign record (`workflow.campaign._event_hash`); no literature source is claimed.
 
+### EQ-WF-LAB-010 — Laboratory workflow record and reproducibility fingerprint
+
+Configuration `c = (laboratory, version, inputs)` with hash `h_c = SHA-256(canonical(c))`; events `e_k = (k, kind_k, before_k, after_k, payload_k)` with `h_0 = h_c` and `h_k = SHA-256(canonical(k, kind_k, before_k, after_k, payload_k, h_{k-1}))`; fingerprint `F = SHA-256(canonical(schema, h_c, h_n))` for `n` events. A stage `s` moves the state from `a` to `b` only if `b` is in `TRANSITIONS[a]` (otherwise nothing is appended); its payload is `(args, result)` with `result = f_s(inputs, results of earlier stages)`, and `f_s` is a function of `measurement.laboratories` or `numerics.integrate_fixed_step`.
+
+- Domain: a registered laboratory identifier and version, finite inputs of the declared kind (float, integer or list), stage arguments that are JSON values. An invalid value found inside a stage is a `blocked` event and an input error, the state unchanged; a failed quality or validation check is stored in the result. Resume replays every event from its recorded arguments and requires each replayed event to equal the stored one, so an edited input, argument or result fails even when the editor recomputes the hashes.
+- Meaning: laboratories 2 to 5 run under the same states, refusal rules, append-only record and JSON and Markdown outputs as laboratory 1, and two runs of the same inputs have one fingerprint while any input, argument or result changes it.
+- Code: `workflow.laboratory_runs.LaboratoryWorkflow`, `workflow.laboratory_runs.LaboratoryWorkflow.fingerprint`, `workflow.laboratory_runs.LaboratoryWorkflow.from_json`, `workflow.laboratory_runs.LABORATORIES`.
+- Source: derived here from the event hash of the campaign record (`workflow.campaign._event_hash`) and the workflow contract of part A of the laboratory roadmap; no literature source is claimed. The chain and the fingerprint are recomputed independently in the tests.
+
+### EQ-WF-LAB-011 — Thermal laboratory as a workflow (laboratory 2)
+
+Stages call `heater_step_response` (node `T = (Q/G)(1 - e^(-t/tau_n))`, sensor `T_s` and lag `T - T_s` of [EQ-MEAS-LAB-003]), `lag_peak`, `node_energy_balance` and `numerics.integrate_fixed_step`. Plan check: the schedule brackets the lag peak if some consecutive times satisfy `t_i <= t_peak <= t_(i+1)`. Quality check: `max_i |C T(t_i) + G int T - Q t_i| / (Q t_i) <= tol`. Validation: the fourth-order Runge-Kutta sensor error against the closed form at each declared step must fall as the step falls.
+
+- Domain: positive `G`, `C`, `tau_s` and `Q`; strictly increasing non-negative times; each step divides the last time. The data are closed-form model values, labelled synthetic.
+- Meaning: the lag an instantaneous reading would miss, its analytic peak, the energy balance and an independent step-size check, in the recorded workflow; when the schedule misses the peak the next stage proposes the peak time.
+- Code: `workflow.laboratory_runs._thermal_feasibility`, `workflow.laboratory_runs._thermal_plan`, `workflow.laboratory_runs._thermal_data`, `workflow.laboratory_runs._thermal_qc`, `workflow.laboratory_runs._thermal_inference`, `workflow.laboratory_runs._thermal_validation`, `workflow.laboratory_runs._thermal_next`.
+- Source: [REF-JCGM-100-2008] for the use of the functions of [EQ-MEAS-LAB-003]; the bracketing rule is derived here. The stored values of the roadmap fixture (0.5966, 0.6664 and 0.7743 at 25.58 s) are compared in the tests.
+
+### EQ-WF-LAB-012 — IMU tilt laboratory as a workflow (laboratory 3)
+
+Synthetic triple `(-g sin p, g cos p sin r, g cos p cos r)`, quality check `max | |a| - g | / g <= tol`, then `tilt_from_gravity` and `tilt_uncertainty` of [EQ-MEAS-LAB-001]: `u(pitch) = sigma / g`, `u(roll) = sigma / (g cos p)` with the validity flag. Validation compares the recovered pitch with the planted pitch always, and the recovered roll with the planted roll only where the flag is true.
+
+- Domain: `sigma > 0`, `g > 0`, planted pitches in `[-90, 90]` degrees; the roll is undefined at `+-90` degrees and is reported as such, not compared.
+- Meaning: the attitudes whose roll is usable are kept and the others are named in the next-step proposal. No rig command is issued.
+- Code: `workflow.laboratory_runs._imu_feasibility`, `workflow.laboratory_runs._imu_plan`, `workflow.laboratory_runs._imu_data`, `workflow.laboratory_runs._imu_qc`, `workflow.laboratory_runs._imu_inference`, `workflow.laboratory_runs._imu_validation`, `workflow.laboratory_runs._imu_next`.
+- Source: [REF-JCGM-100-2008] for first-order propagation as used in [EQ-MEAS-LAB-001]; the reading formula is the one stated there. The stored values of the roadmap fixture (0.00102, 0.002039 and 0.005872) are compared in the tests.
+
+### EQ-WF-LAB-013 — Structural chain laboratory as a workflow (laboratory 4)
+
+Stages call `TwoDofChain.modes` and `omega_uncertainty` of [EQ-MEAS-LAB-002]. Quality check: `max(|phi_i^T M phi_j - delta_ij|) <= tol` with the largest component of each shape positive. Validation on a held-out second mass `m2'`: every eigenvalue moves in the direction of the mass change, and `lambda_1 + lambda_2 = (k1 + k2)/m1 + k2/m2` (the trace of `M^-1 K`) for both conditions.
+
+- Domain: positive masses and stiffnesses, `m2' != m2`. Adding mass lowers every eigenvalue of a fixed-free chain (Rayleigh), a property the stage checks, not assumes.
+- Meaning: the modes, their first-order frequency uncertainty and an independent condition in the recorded workflow, with the mode of larger relative uncertainty named for the next measurement.
+- Code: `workflow.laboratory_runs._structural_feasibility`, `workflow.laboratory_runs._structural_plan`, `workflow.laboratory_runs._structural_data`, `workflow.laboratory_runs._structural_qc`, `workflow.laboratory_runs._structural_inference`, `workflow.laboratory_runs._structural_validation`, `workflow.laboratory_runs._structural_next`.
+- Source: [REF-JCGM-100-2008] as used in [EQ-MEAS-LAB-002]; the trace identity and the monotone-mass check are textbook results derived here and recomputed in the tests. The stored values of the roadmap fixture (0.618034, 1.618034, 0.002394 and 0.006267) are compared in the tests.
+
+### EQ-WF-LAB-014 — Pixel-row laboratory as a workflow (laboratory 5)
+
+Stages call `pixel_covariance` and `pixel_mean_uncertainty` of [EQ-MEAS-LAB-004]. With the kept set `K` (masked pixels removed) and `m = |K|`: `u^2 = (1/m^2) sum_(i,j in K) Sigma_ij` and the independent-pixel value `u_ind^2 = (1/m^2) sum_(i in K) Sigma_ii`; the understatement factor is `u / u_ind`. The variance parts of the full row (common, structured, independent) add up to `u^2`. The floor of averaging is `sd_common`, since the common term does not decrease with `m`.
+
+- Domain: `n >= 1`, positive correlation length, non-negative standard deviations, distinct masked indices that leave at least one pixel. With no mask the kept-set value equals `pixel_mean_uncertainty.u_mean`.
+- Meaning: the area mean with covariance beside the independent-pixel answer, with missing pixels, and whether more averaging can reach a target uncertainty or the common calibration error must fall.
+- Code: `workflow.laboratory_runs._pixels_feasibility`, `workflow.laboratory_runs._pixels_plan`, `workflow.laboratory_runs._pixels_data`, `workflow.laboratory_runs._pixels_qc`, `workflow.laboratory_runs._pixels_inference`, `workflow.laboratory_runs._pixels_validation`, `workflow.laboratory_runs._pixels_next`.
+- Source: [REF-JCGM-100-2008] for the variance of a linear combination; the kept-set form is derived here and recomputed in the tests. The stored values of the roadmap fixture (0.1795 and 0.11832) are compared in the tests.
+
 ### EQ-INV-IHCP-001 — Slab conduction, finite-volume implicit-Euler forward model
 
 `rho c dx (T_i^k - T_i^(k-1)) / dt = G (T_(i-1)^k - 2 T_i^k + T_(i+1)^k)`,
