@@ -4595,7 +4595,426 @@ trigger.largest_ratio  # 1.1
 The certificate subset and the interval rules are recorded as
 [EQ-MEAS-TRC-008] to [EQ-MEAS-TRC-010].
 
-## 70. How the numbers in this guide are checked
+## 70. Leap seconds, calendar strings and rotations
+
+`measurement.leap_seconds` ships the IANA copy of the IERS leap-second list as
+Python data: 28 rows from 10 s on 1972-01-01 to 37 s on 2017-01-01, the
+expiry 2027-06-28 and the hash line as printed. A date before 1972 or on or
+after the expiry is refused; nothing is extrapolated. `parse_iso8601_utc`
+reads `YYYY-MM-DDThh:mm:ss[.f]Z` and accepts `23:59:60` only on the 27 days
+that end with an inserted second; a local time without an offset and a
+non-zero offset are errors with the reason. A synthetic table built with
+`allow_negative=True` shows how a negative leap second is handled (the removed
+UTC second is refused); none has occurred.
+
+`measurement.rotations` adds unit quaternions (product, conjugate, rotation of
+a vector, matrix in both directions, Z-Y-X Euler angles that refuse gimbal
+lock), a `FrameGraph` that composes labelled links along a path and refuses a
+loop that does not close or a missing link, and the first-order covariance of
+a rotated vector when the rotation has a small-angle error.
+
+```python
+import math
+from datetime import date
+
+from probstat.measurement import (
+    FramedVector,
+    FrameGraph,
+    Quaternion,
+    rotate_with_attitude_uncertainty,
+    tai_minus_utc,
+    utc_text_to_tai,
+)
+
+tai_minus_utc(date(2017, 1, 1))  # 37
+tai_minus_utc(date(1972, 7, 1))  # 11
+leap = utc_text_to_tai("2016-12-31T23:59:60Z").seconds
+leap - utc_text_to_tai("2016-12-31T23:59:59Z").seconds  # 1
+utc_text_to_tai("2017-01-01T00:00:00Z").seconds - leap  # 1
+q = Quaternion.from_euler_zyx(math.pi / 2, 0.0, 0.0)
+round(q.rotate((1.0, 0.0, 0.0))[1], 6)  # 1
+round(q.to_euler_zyx()[0], 6)  # 1.57080
+g = FrameGraph()
+links = (
+    g.add(q.to_frame_rotation("body", "nav")),
+    g.add(
+        Quaternion.from_axis_angle((1.0, 0.0, 0.0), 0.1).to_frame_rotation("nav", "map")
+    ),
+)
+round(g.transform("body", "map").matrix[0][1], 6)  # -1
+s_theta = ((1e-4, 0.0, 0.0), (0.0, 1e-4, 0.0), (0.0, 0.0, 4e-4))
+out = rotate_with_attitude_uncertainty(
+    q, FramedVector((10.0, 0.0, 0.0), "body", "m"), s_theta, "nav"
+)
+round(math.sqrt(out.covariance[0][0]), 6)  # 0.2
+round(math.sqrt(out.covariance[2][2]), 6)  # 0.1
+```
+
+The leap-second table, the calendar strings, the quaternions, the frame
+graph and the attitude covariance are recorded as [EQ-MEAS-TIME-010] to
+[EQ-MEAS-TIME-016].
+
+## 71. Standard errors of the structural line and a Bayesian errors-in-variables line
+
+The structural line of section 46 (`structural_line_fit`) gives the slope and
+the intercept without an uncertainty. `structural_standard_errors` supplies it:
+the maximum-likelihood estimates are a closed-form function of the five sample
+moments (the two means and the centred second moments divided by `n`), the
+moments of normal pairs have a known asymptotic covariance, and the delta
+method turns the two into a covariance of `(a, b, mu, s, vx, vz)`. For a known
+variance ratio this is exactly the inverse Fisher information of the bivariate
+normal law, which the tests compute separately from analytic derivatives and
+match to 6e-9. The covariance is asymptotic. `structural_bootstrap` resamples
+the pairs and refits, counting the resamples that cannot be fitted instead of
+replacing them, and `structural_se_study` simulates both on data drawn from the
+model. In the checks behind this section the delta interval covers 0.948 of
+3000 simulated data sets at `n = 300` (Monte Carlo standard error 0.004), and
+at `n = 20` with a known ratio it covers 0.935 (standard error 0.0045, 3.8
+standard errors below 0.95) because its standard error is 7 percent too small;
+the bootstrap standard error is not.
+
+`bayesian_eiv_line` is the same structural model with the error variances
+stated and the latent reference values `xi_i` sampled: a Gibbs sampler whose
+five blocks (every `xi_i`, the pair `(a, b)`, `mu`, `s`) are conjugate normal or
+inverse-gamma, so no tuning is needed. The prior is a declared input
+(`EivPrior`, stored with the result) and a flat prior on the latent values is
+not offered. The summary reports the effective sample size and the Monte Carlo
+standard error of each posterior mean. The credible interval is a credible
+interval: `bayesian_eiv_coverage_study` measures how often it contains the
+true slope at a fixed truth, with its binomial standard error and the prior
+it used (0.9425 of 400 data sets of 20 points, standard error 0.0116).
+
+```python
+from probstat.measurement import (
+    EivPrior,
+    bayesian_eiv_line,
+    structural_bootstrap,
+    structural_standard_errors,
+)
+
+x = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2, 7.9]
+z = [1.3, 2.0, 3.2, 3.9, 5.3, 5.9, 6.8, 8.1]
+se = structural_standard_errors(x, z, u_x=0.3, u_z=0.3)
+boot = structural_bootstrap(x, z, u_x=0.3, u_z=0.3, replications=400, seed=4)
+prior = EivPrior(10.0, 10.0, 0.0, 10.0, 1.0, 1.0)
+post = bayesian_eiv_line(x, z, 0.3, 0.3, prior, iterations=5000, burn_in=500, seed=3)
+summary = post.summary("slope")
+se.estimates[0]  # 0.973055
+se.std_errors[0]  # 0.0656130
+se.wald_interval("slope")[0]  # 0.844456
+se.wald_interval("slope")[1]  # 1.10165
+boot.std_errors[0]  # 0.0438886
+boot.failed  # 0
+boot.percentile_interval("slope")[0]  # 0.888881
+boot.percentile_interval("slope")[1]  # 1.05589
+summary.mean  # 0.984946
+summary.sd  # 0.0671975
+summary.lower  # 0.860498
+summary.upper  # 1.12159
+summary.ess  # 1655.53
+```
+
+The three intervals all contain the maximum-likelihood slope 0.973055; with
+eight points none of them is a calibrated statement, and the simulations above
+are the check at larger `n`.
+
+The delta-method covariance, the bootstrap and the Gibbs sampler are
+recorded as [EQ-MEAS-CAL-030] to [EQ-MEAS-CAL-033].
+
+## 72. Crossover designs, orthogonal Latin squares and resolvability
+
+A crossover trial gives each subject the treatments in sequence, so a
+treatment effect is confounded with the carryover of the previous treatment
+unless the sequences are chosen with care. A Williams design uses `t`
+sequences for an even number of treatments and `2 t` for an odd one, and every
+treatment is followed by every other treatment equally often, so direct and
+first-order carryover effects can both be estimated. `analyze_crossover`
+fits the additive model with fixed subject and period effects and returns
+effects that sum to zero, with exact variance factors (`Var = sigma^2 * factor`);
+the estimates are exact for noise-free data. The same module builds complete
+sets of mutually orthogonal Latin squares over GF(q) for the orders 3, 4, 5, 7,
+8 and 9 (order 6 is refused, order 10 is not constructed), turns them into
+affine planes, and decides exactly whether a block design splits into
+parallel classes.
+
+```python
+from probstat.design import (
+    affine_plane_from_mols,
+    analyze_crossover,
+    carryover_balance,
+    check_mols,
+    mols,
+    resolvability,
+    williams_design,
+)
+
+design = williams_design(4)
+balance = carryover_balance(design)
+tau = [0.5, -0.2, 0.1, -0.4]
+lam = [0.3, 0.0, -0.1, -0.2]
+y = [
+    [5 + i + 0.5 * j + tau[a] + (lam[s[j - 1]] if j else 0) for j, a in enumerate(s)]
+    for i, s in enumerate(design.sequences)
+]
+fit = analyze_crossover(design, y)
+plane = affine_plane_from_mols(8)
+resolution = resolvability(plane.blocks, plane.v)
+
+design.sequences[1]  # (1, 2, 0, 3)
+balance.pair_count  # 1
+fit.df  # 3
+fit.direct_difference(0, 1)[0]  # 0.700000
+float(fit.direct_difference(0, 1)[1])  # 0.550000
+float(fit.carryover_difference(0, 1)[1])  # 0.800000
+len(mols(9))  # 8
+check_mols(mols(9)).complete  # True
+plane.parameters.b  # 72
+resolution.parallel_classes  # 9
+```
+
+The Williams designs, the carryover model, the finite fields, the
+orthogonal squares and the resolvability search are recorded as
+[EQ-MEAS-DOE-030] to [EQ-MEAS-DOE-034].
+
+## 73. ARMAX, output-error identification and IIR cascades
+
+The ARX fit of section 59 is consistent only when the equation error is white.
+Two structures remove that restriction. ARMAX adds a moving-average
+polynomial `C` for the disturbance, `A(q) y = q^-k B(q) u + C(q) e`, and is
+fitted by extended least squares: the unobservable innovations in the
+regressor are replaced by the prediction errors of the current estimate and
+the linear problem is solved again until the largest parameter change is
+below a tolerance. The covariance is a sandwich built from the final
+regressors and the Jacobian of the prediction error, because the regressors
+contain estimated innovations. `armax_fit` refuses a run that does not
+converge, an iterate whose `C` polynomial is not minimum phase, noise-free
+data (the innovations carry no information, so `c` is not identifiable) and a
+rank-deficient regressor. The output-error model `y = q^-k B / F u + e` has a
+white measurement error instead; `output_error_fit` minimizes the simulation
+error by Gauss-Newton from the ARX estimate and reports `s^2 (J^T J)^-1` from
+the final sensitivity matrix. It simulates from rest, so a record that does not
+start at rest needs a `discard` long enough to remove the transient.
+
+A filter above second order is better kept as a cascade of second-order
+sections than as one long polynomial. `sections_from_zpk` builds the sections
+from zeros, poles and a gain; `cascade_frequency_response` returns the
+response, its magnitude and phase and, given the covariance of the section
+coefficients, their first-order standard uncertainties at the requested
+frequencies. No filter is stabilized: the poles and a `stable` flag are
+reported.
+
+```python
+import math
+import random
+from probstat.measurement import (
+    arx_fit,
+    armax_fit,
+    cascade_frequency_response,
+    output_error_fit,
+    sections_from_zpk,
+)
+
+rng = random.Random(2)
+n = 4000
+u = [rng.gauss(0.0, 1.0) for _ in range(n)]
+e = [rng.gauss(0.0, 0.3) for _ in range(n)]
+y = []
+for t in range(n):
+    previous = y[t - 1] if t >= 1 else 0.0
+    y.append(
+        0.7 * previous
+        + 0.5 * (u[t - 1] if t else 0.0)
+        + e[t]
+        + 0.5 * (e[t - 1] if t else 0.0)
+    )
+arx = arx_fit(y, u, 1, 1, 1)
+armax = armax_fit(y, u, 1, 1, 1, 1)
+w = []
+for t in range(n):
+    previous = w[t - 1] if t >= 1 else 0.0
+    w.append(0.8 * previous + 0.5 * (u[t - 1] if t else 0.0))
+y_oe = [wt + rng.gauss(0.0, 0.5) for wt in w]
+oe = output_error_fit(y_oe, u, 1, 1, 1)
+poles = [0.6 + 0.5j, 0.6 - 0.5j, 0.7 + 0.2j, 0.7 - 0.2j]
+gain = math.prod(abs(1 - p) ** 2 for p in (poles[0], poles[2])) / 16
+secs = sections_from_zpk([-1.0] * 4, poles, gain)
+sigma = [[1e-12 if i == j else 0.0 for j in range(10)] for i in range(10)]
+resp = cascade_frequency_response(secs, (50.0, 150.0), 1000.0, sigma)
+
+arx.a[0]  # -0.7633
+armax.a[0]  # -0.709034
+armax.b[0]  # 0.493911
+armax.c[0]  # 0.505476
+armax.minimum_phase  # True
+armax.iterations  # 17
+armax.intervals(0.95)[2][0] < 0.5 < armax.intervals(0.95)[2][1]  # True
+oe.f[0]  # -0.799302
+oe.standard_errors[1]  # 0.00328563
+len(secs)  # 2
+resp.magnitude[0]  # 0.926442
+resp.magnitude_se[0]  # 0.000119514
+resp.phase_se[1]  # 0.000108177
+resp.stable  # True
+```
+
+The ARX estimate of the denominator coefficient is biased (about -0.763
+against the true -0.7) because the disturbance is coloured, while ARMAX
+recovers it and covers the true `c`. The sections are never repaired: an
+unstable cascade is reported as unstable and its response is still computed.
+
+The two identification methods and the cascade propagation are recorded
+as [EQ-MEAS-SIG-050] to [EQ-MEAS-SIG-055].
+
+## 74. Nonlinear smoothing and robust fusion with estimated tails
+
+Two additions to the fusion chapter. `unscented_rts_smoother` runs the
+additive-noise unscented Kalman filter and then the unscented
+Rauch-Tung-Striebel smoother for a nonlinear model `x_k = f(x_(k-1)) + q_k`,
+`y_k = h(x_k) + r_k`: the backward pass pushes the sigma points of each
+filtered distribution through `f` again and forms the gain from their
+cross-covariance. On a linear model it equals the ordinary smoother; on a
+nonlinear one it keeps the Gaussian approximation of the filter and, over
+60 seeded runs of a pendulum, cut the RMSE from 0.148 to 0.056 with a 95 per
+cent coverage of 0.94 (filter) and 0.96 (smoother).
+
+`student_t_fusion` fuses independent blocks of correlated readings whose
+error is a multivariate Student-t vector with a known correlation structure.
+The weights of the scale mixture, the generalized least squares step and a
+one-dimensional root for the degrees of freedom are iterated to the maximum
+likelihood; a block that sits far from the others gets a small weight. One
+block carries one weight, so a single block gives the generalized least
+squares answer whatever the tails are; robustness comes from comparing
+blocks. With a handful of blocks the degrees of freedom are weakly
+determined and may run to the Gaussian limit.
+
+```python
+from probstat.measurement import (
+    independent_blocks,
+    student_t_fusion,
+    unscented_rts_smoother,
+)
+import math
+
+
+def pendulum(x):
+    return (x[0] + 0.1 * x[1], x[1] - 0.981 * math.sin(x[0]))
+
+
+def sine(x):
+    return (math.sin(x[0]),)
+
+
+y = [(0.85,), (0.77,), (0.70,), (0.46,), (0.21,), (-0.12,)]
+run = unscented_rts_smoother(
+    pendulum,
+    sine,
+    ((1e-5, 0.0), (0.0, 4e-4)),
+    ((0.01,),),
+    (1.0, 0.0),
+    ((0.01, 0.0), (0.0, 0.01)),
+    y,
+)
+labs, covs = independent_blocks(
+    [10.00, 10.03, 9.98, 10.01, 10.6, 10.02, 9.97, 10.04],
+    [0.04, 0.03, 0.05, 0.04, 0.04, 0.03, 0.05, 0.04],
+)
+fit = student_t_fusion(labs, covs, tolerance=1e-14)
+
+run.filtered_means[6][0]  # -0.150508
+run.smoothed_means[6][0]  # -0.150508
+run.smoothed_means[0][0]  # 0.99688
+run.smoothed_covariances[0][0][0] < run.filtered_covariances[0][0][0]  # True
+fit.estimate[0]  # 10.0153
+fit.gls_estimate[0]  # 10.08
+fit.dof  # 1.13976
+fit.weights[4]  # 0.00996131
+fit.covariance[0][0] ** 0.5  # 0.0187175
+```
+
+The smoother and the Student-t fusion are recorded as [EQ-MEAS-FUS-030]
+to [EQ-MEAS-FUS-033].
+
+## 75. Two-sided conformity, a second reading and two correlated items
+
+A resistor line inspects every item with a guard band: tolerance
+`[1499.8, 1500.2]`, acceptance `[1499.82, 1500.18]`, process
+`N(1500, 0.12^2)`, measurement `u_m = 0.04` (JCGM 106, clause 9.5.3).
+`inspection_outcomes` returns the four joint outcomes of
+[EQ-MEAS-CONF-011]; the global producer's risk is a joint probability, so
+6.9 % of all items are rejected although they conform, but among the
+rejected items 44.6 % conform. The capability index of clause 7.6,
+`C_m = T / (4 u_m)`, fixes the conformance probability through the position
+`y = (m - T_L) / T` alone [EQ-MEAS-CONF-010]; with `C_m = 1` a result must
+lie in the central tenth of the tolerance interval to reach 95 %.
+
+For a tolerance `[8, 12]` with a false accept ten times as costly as a false
+reject, a prior `N(10, 1)` and a first reading of standard deviation 0.5,
+`two_sided_retest_value` prices an optional second reading of cost 0.05
+[EQ-MEAS-CONF-013]. The retest pays only where the first posterior mean sits
+near an accept or reject boundary, here the two intervals around 8.6 and
+11.4, which together have probability 0.20.
+
+For two items whose errors share a calibration (error correlation 0.9),
+`pair_posterior` conditions both true values on both readings and
+`pair_conformance_probabilities` gives the probability that both conform
+with the bivariate normal distribution [EQ-MEAS-CONF-014]. `pair_global_risks`
+returns the risks of a lot accepted only when both readings are acceptable;
+the risk of one item taken alone does not depend on the correlation, the lot
+risks do.
+
+```python
+from probstat.risk import (
+    PairModel,
+    TwoSidedSpec,
+    central_fraction_for_conformance,
+    inspection_outcomes,
+    pair_conformance_probabilities,
+    pair_global_risks,
+    pair_posterior,
+    two_sided_retest_value,
+)
+
+out = inspection_outcomes(
+    1500.0,
+    0.12,
+    0.04,
+    lower=1499.8,
+    upper=1500.2,
+    accept_lower=1499.82,
+    accept_upper=1500.18,
+)
+band = central_fraction_for_conformance(1.0, 0.95)
+spec = TwoSidedSpec(8.0, 12.0, 10.0, 1.0, 0.05)
+retest = two_sided_retest_value(10.0, 1.0, 0.5, 0.5, spec)
+model = PairModel((10.0, 10.0), (1.0, 1.0), 0.0, (0.25, 0.25), 0.9)
+post = pair_posterior(model, (11.8, 11.8))
+cp = pair_conformance_probabilities(post, lower=8.0, upper=12.0)
+lot = pair_global_risks(
+    model, lower=8.0, upper=12.0, accept_lower=8.5, accept_upper=11.5
+)
+indep = pair_global_risks(
+    PairModel((10.0, 10.0), (1.0, 1.0), 0.0, (0.25, 0.25), 0.0),
+    lower=8.0,
+    upper=12.0,
+    accept_lower=8.5,
+    accept_upper=11.5,
+)
+
+out.conforming_among_rejected  # 0.446113
+band[0]  # 0.449053
+retest.value_of_option  # 0.0356714
+retest.probability_retest  # 0.201845
+retest.retest_intervals[0][0]  # 8.07071
+retest.expected_cost_optional_retest  # 0.109487
+cp.both  # 0.931645
+cp.independent_both  # 0.903488
+lot.consumer_risk  # 0.000308963
+indep.consumer_risk  # 0.000332516
+lot.producer_risk  # 0.181169
+indep.producer_risk  # 0.18142
+```
+
+## 76. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -5170,3 +5589,62 @@ has not been made.
   degrees of freedom.
 - A certificate file is untrusted input: `read_dcc` refuses any DOCTYPE or entity declaration and a size above 8 MiB, keeps the unit as text (no conversion, no dimension check) and reports the quantities without an `si:real` as skipped, so a count of skipped quantities that is not zero means part of the certificate was not read. `write_dcc` output has no administrative data and is not a certificate.
 - The staircase rule needs factors the guide does not give, and the guide warns against taking an interval to extremes; the factors and the bounds are required arguments. The uncertainty of the calibration is not used in the comparison with the error limit.
+- The shipped leap-second table expires on 2027-06-28 and the library refuses
+  later dates; replace the data when a newer list is published, and do not
+  read a refusal near the expiry as a bug.
+- A quaternion `q` and `-q` are the same rotation, and `rotation_to_quaternion`
+  returns the one with a non-negative scalar part; compare rotations by
+  their matrices, not by their components. Z-Y-X Euler angles are undefined at
+  a pitch of +-90 degrees and the library raises there.
+- The delta-method standard error is asymptotic: at `n = 20` with a known
+  ratio the Wald interval covered 0.935 of 3000 data sets (nominal 0.95,
+  standard error 0.0045). Report the bootstrap or the posterior interval at
+  small `n`, and do not read a coverage below the nominal level as the
+  Monte Carlo error before comparing it with `mcse`.
+- A credible interval from `bayesian_eiv_line` depends on `EivPrior` and its
+  frequentist coverage is only checked at the truths that were simulated;
+  quote the prior with the interval (`EivPrior.describe`) and the effective
+  sample size of the chain, and do not describe the interval as a confidence
+  interval.
+- A Williams design balances first-order carryover only, and the effects are
+  reported centred (sum zero); with an odd number of treatments one square is
+  not balanced, so use both (`2 t` sequences).
+- A direct-effect difference is less precise once carryover is in the model
+  (variance factor 0.55 for four treatments); a saturated design (a single
+  3 x 3 square) has no residual degrees of freedom and `sigma2` is `None`.
+- Reading an ARMAX fit as proof of a causal structure: a converged extended
+  least-squares iteration with a minimum-phase `C` only says that the linear
+  model with white innovations fits; the covariance is asymptotic and the
+  Student-t interval a finite-sample convention. Noise-free data are refused
+  for `nc > 0` because the innovations are then not identifiable.
+- Fitting an output-error model to a record that does not start at rest: the
+  simulation starts from zero state and the start-up transient biases the
+  estimate unless `discard` leaves it out. A first-order frequency-response
+  uncertainty is also only as good as the linearization: it is exact for small
+  coefficient errors and degrades near the unit circle.
+- `student_t_fusion` with one block, or with all blocks agreeing, returns the
+  generalized-least-squares estimate: one weight scales a whole block, so it
+  cannot flag a single outlying reading inside a correlated block. Give each
+  independent unit its own block (`independent_blocks` for laboratories).
+- The estimated degrees of freedom of a few blocks are unstable; check
+  `converged` and `gaussian_limit`, and compare the likelihood at a few fixed
+  `dof` with `student_t_log_likelihood` before reporting a tail index.
+  Near-Gaussian data make the iteration creep and stop at the iteration limit.
+- `unscented_rts_smoother` takes maps of the state only and refuses an
+  indefinite covariance instead of repairing it; with `alpha < 1` the zeroth
+  covariance weight is negative and the refusal can occur.
+- The global producer's risk is the probability that an item is rejected
+  and conforms, not the share of rejected items that conform. In the
+  ball-bearing example of JCGM 106 clause 9.5.4 the text reads
+  `R_P = 7.5 %` as "75 of every 1000 bearings that fail inspection would
+  conform"; the correct reading is 75 of every 1000 bearings produced, and
+  about 646 of every 1000 rejected bearings conform (0.07549 / 0.11687).
+- Expression (24) of JCGM 106 integrates only the rejection above `A`, while
+  the stated acceptance interval `0 <= Ym <= A` also rejects negative
+  measured values (the consumer's risk, expression (23), does keep the lower
+  limit). With the interval as stated the producer's risk at `r = 0.6563` is
+  0.0894, not 0.0755.
+- A shared error correlation leaves the risk of each item unchanged and
+  still changes the joint probability that both conform and the risks of a
+  lot decision; multiplying single-item probabilities understates the joint
+  conformance when the posterior correlation is positive.

@@ -664,6 +664,58 @@ the mathematics re-derived.
   and balanced random-coefficient (Hotelling) layouts; ML fits and boundary
   fits are refused.
 - Digital calibration certificate reader and writer and the calibration-interval rules of ILAC-G24:2007 / OIML D 10:2007 (ADR-0197): `measurement.read_dcc`, `read_dcc_file` and `write_dcc` read and write the numerical results (`si:real` value, unit text, expanded uncertainty, coverage factor and probability) of `dcc:measurementResults`, refuse a DOCTYPE or entity declaration and an oversize document, and round-trip exactly [EQ-MEAS-TRC-008]; `staircase_step`, `staircase_history`, `usage_status` and `check_trigger` apply the staircase (Method 1), in-use time (Method 3) and in-service check (Method 4) rules with caller-supplied factors and bounds [EQ-MEAS-TRC-009], [EQ-MEAS-TRC-010]; the control-chart and statistical methods state no rule in the text and are listed as not implemented in `OIML_D10_METHODS`; benchmark row M13 reads the public PTB mass-set example when `PROBSTAT_DCC_SAMPLE` names a copy with the pinned SHA-256 and otherwise reports "not run: sample not supplied".
+- `measurement.leap_seconds` ships the IANA leap-second list (28 rows, the
+  printed expiry 2027-06-28 and hash line; dates outside the validity are
+  refused), parses ISO 8601 UTC strings with `23:59:60` only on leap-second
+  days and explicit errors for local times and non-zero offsets, and
+  `LeapSecondTable` accepts negative leap seconds with `allow_negative`;
+  `measurement.rotations` adds unit quaternions with Z-Y-X Euler angles and a
+  gimbal-lock refusal, a `FrameGraph` that composes labelled links and
+  refuses loops that do not close, and first-order covariance propagation of
+  a small-angle attitude error to a rotated vector (ADR-0198).
+- Standard errors and a Bayesian errors-in-variables line for the structural
+  calibration model in `measurement.calibration_structural` (work package 05,
+  ADR-0199): `structural_standard_errors` (delta method on the moment
+  equations, matched to the inverse Fisher information to 6e-9 on FX-05-DEMING),
+  `structural_bootstrap` and `structural_se_study` (seeded coverage of the
+  delta, bootstrap-normal and bootstrap-percentile intervals with Monte Carlo
+  standard errors), and `bayesian_eiv_line` (Gibbs sampler with latent
+  reference values and conjugate full conditionals, each checked against grid
+  normalisation of `eiv_log_joint`, with `effective_sample_size` and
+  `bayesian_eiv_coverage_study`); EQ-MEAS-CAL-030 to EQ-MEAS-CAL-033.
+- `design.crossover` (experimental): Williams crossover designs balanced for
+  first-order carryover with a pair-count check, least-squares direct and
+  carryover effects with exact variance factors, finite fields GF(q) for
+  q = 2 to 9 and complete sets of mutually orthogonal Latin squares (so
+  Graeco-Latin squares of orders 3, 4, 5, 7, 8 and 9; orders 6 and 10 refused
+  with reasons), affine planes from them, and an exact resolvability search
+  for block designs (ADR-0200).
+- Added `measurement.armax`: ARMAX(na, nb, nc) by extended least squares with the sandwich covariance of the final regressors and Jacobian, refusals for non-convergence, a `C` polynomial that is not minimum phase, noise-free data and rank deficiency; output-error OE(nb, nf) by Gauss-Newton on the simulation error with `s^2 (J^T J)^-1`; cascades of second-order sections built from zeros, poles and a gain, with the frequency response and the first-order covariance of magnitude and phase from a coefficient covariance, checked against Monte Carlo (ADR-0201, EQ-MEAS-SIG-050 to EQ-MEAS-SIG-055).
+- Added `measurement.unscented_smoother` (`unscented_rts_smoother`,
+  `unscented_weights`, `UnscentedSmoothed`: the additive unscented Kalman
+  filter and the unscented Rauch-Tung-Striebel smoother as printed in
+  Algorithm 4.3 of the Särkkä course booklet, equal to the linear
+  smoother on a linear model and to the `filtering` implementation on a
+  nonlinear one) and `measurement.fusion_student_t` (`student_t_fusion`,
+  `student_t_log_likelihood`, `independent_blocks`, `solve_dof_equation`,
+  `StudentTFusion`: robust fusion of blocks of correlated readings with
+  Student-t errors, degrees of freedom estimated by expectation-maximization
+  with a one-dimensional root, checked against a brute-force likelihood
+  grid), EQ-MEAS-FUS-030 to 033 and ADR-0202.
+- **Two-sided conformity, an optional retest and correlated items**
+  (experimental, ADR-0203). `risk.conformity_two_sided` adds the measurement
+  capability index with the conformance probability in `y` and `C_m` and its
+  central band, the four joint outcomes of an inspection with the shares
+  among accepted and rejected items, global risks for any prior density with
+  the acceptance limit for a target consumer's risk (the printed
+  ball-bearing example), the Bayes decision and the value of an optional
+  second reading for a two-sided specification (exact expected loss by the
+  bivariate normal distribution, retest region as intervals) and the
+  Gaussian posterior, joint conformance probability and lot risks for two
+  items with correlated errors. Checks: FX-14-JCGM106 resistors, bearings and
+  the capability figures, FX-14-GLOBAL-RISK; the retest against quadrature
+  and simulation, the pair against grid normalisation, quadrature and a
+  simulation of lots.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

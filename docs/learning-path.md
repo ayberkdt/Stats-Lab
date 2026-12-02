@@ -491,7 +491,10 @@ campaign stages, gain-estimator studies and structured covariance, and
 assurance criteria (sections 58 to 63), and betting confidence sequences,
 pooled tests on imputed data, Greenhall degrees of freedom, noninferiority and
 meta-regression, Kenward-Roger tests and digital certificates (sections 64 to
-69).
+69), and leap seconds and rotations, structural standard errors and a Bayesian
+line, crossover designs and orthogonal squares, ARMAX and IIR cascades, the
+unscented smoother and Student-t fusion, and two-sided conformity (sections 70
+to 75).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)
