@@ -28472,6 +28472,33 @@ coordinate `i` passes iff
 - Code: `workflow.chain_inverse.ChainForwardModel`, `workflow.chain_inverse.chain_noise_covariance`, `workflow.chain_inverse.chain_inverse_problem`, `workflow.chain_inverse.ChainInverseProblem`.
 - Source: [REF-KAIPIO-SOMERSALO-2007] for the linear-Gaussian posterior; the adapter is derived here from [EQ-MEAS-NOISE-006] and [EQ-WF-INVSTUDY-002].
 
+### EQ-WF-CHAININV-002 — One likelihood adapter for the inverse study and the measurement-aware design
+
+`J = dG/dtheta (theta0)` (central differences, [EQ-WF-CHAININV-001]); `Gamma` the noise covariance of the chain's last stage; prior `theta ~ N(m0, Sigma0)`, `Sigma0 = diag(t^2)`. Inverse side: posterior precision `Lambda = Sigma0^-1 + J' Gamma^-1 J`. Design side: basis row `f(x_k) = J_k.`, noise variance `s(x_k) = Gamma_kk`, information gain `EIG = 1/2 log det(I + Sigma0 J' Gamma^-1 J) = 1/2 (log det Sigma0 - log det Lambda^-1)`.
+
+- Domain: a chain accepted by [EQ-WF-CHAININV-001]; the design problem additionally needs a diagonal `Gamma` (a cross-channel covariance is scored with the dense formula). The gain equals the information of the Laplace posterior only for a response affine in `theta`, where the posterior covariance does not depend on the data; for a nonlinear chain it is local at `theta0`. A hysteresis, clipping, quantizer, outlier mixture or heteroscedastic stage is refused: a heteroscedastic stage has an exact likelihood ([EQ-MEAS-NOISE-007]) but its covariance depends on `G(theta)`, which neither side treats as a fixed covariance. A parameter that changes the noise covariance is refused by this adapter and belongs to [EQ-WF-CHAININV-003].
+- Meaning: the `InverseStudy` problem and the `MeasurementAwareDesignProblem` are built from the same forward model and noise covariance, so they read one Jacobian and one covariance at a point. On the affine calibration of the tests the expected information gain from the design problem, from the dense formula and from the Laplace posterior of a study agree with the closed form to `1e-10` (observed `1.3e-14` relative).
+- Code: `workflow.likelihood_adapter.LikelihoodAdapter`, `workflow.chain_inverse.ChainForwardModel.jacobian`.
+- Source: [REF-CHALONER-VERDINELLI-1995] for the linear-Gaussian gain ([EQ-OED-EIG-LIN-001]); [REF-KAIPIO-SOMERSALO-2007] for the posterior precision; the adapter is derived here from [EQ-WF-CHAININV-001] and [EQ-MEAS-DES-003].
+
+### EQ-WF-CHAININV-003 — Noise parameters as inference variables
+
+`log p(y | theta) = -1/2 r' Gamma(theta)^-1 r - 1/2 log det Gamma(theta) - (m/2) log(2 pi)`, `r = y - G(theta)`; for white noise `Gamma = s^2 I`: `-m log s - RSS(theta)/(2 s^2) - (m/2) log(2 pi)`. With a flat prior and `G` affine the maximum is the least-squares fit with `s^2 = RSS/m`, the value there is `-m/2 (log(2 pi s^2) + 1)`, and the observed information of `s` is `2 m / s^2` (of `log s`, `2 m`). Log-posterior `= log p(y | theta) + log N(theta; m0, diag(t^2))`; Laplace covariance `(-Hessian of the log-posterior at the MAP)^-1`.
+
+- Domain: a chain with a white or cross-channel Gaussian noise stage whose covariance may depend on `theta` (a standard deviation or a covariance scale among the parameters); the log-determinant term is what makes the noise parameter identifiable. The builder must return a valid chain wherever the Newton line search evaluates it (use `exp` of a log standard deviation to keep it positive); an invalid point counts as `-inf`. Derivatives are central finite differences with step `1e-4 (1 + |theta_i|)`, so the Hessian is accurate to about `1e-6` relative.
+- Meaning: `InverseStudy` holds `Gamma` fixed, so a noise parameter needs its own posterior. This one is checked against the log-density of independent normal readings, against `k (2 log s^2 + log det C)` for `Gamma = s^2 C` with two channels, and against the least-squares closed form above (MAP to `1e-6`, Laplace standard deviations to `1e-5` relative).
+- Code: `workflow.likelihood_adapter.NoiseInferenceProblem`, `workflow.likelihood_adapter.NoiseMapEstimate`.
+- Source: [REF-KAIPIO-SOMERSALO-2007]; the log-determinant likelihood and the closed forms are textbook Gaussian algebra recomputed in the tests, and the adapter is derived here from [EQ-MEAS-NOISE-006] and [EQ-WF-CHAININV-001].
+
+### EQ-WF-CHAININV-004 — Coverage of Laplace intervals on repeated synthetic data
+
+`c_i = (1/R) sum_r 1{ |theta_i^(r) - theta_hat_i^(r)| <= z sd_i^(r) }`, `z = Phi^-1(1/2 + level/2)`, `MCSE(c_i) = sqrt(c_i (1 - c_i) / R)`; at exactly nominal coverage the standard error is `sqrt(level (1 - level) / R)` and the standardized departure `(c_i - level) / that`.
+
+- Domain: `R >= 2` synthetic records simulated by the chain at a truth drawn from the prior (Bayesian calibration: the nominal coverage is the average over the prior) or at a fixed truth (frequentist coverage, which a prior centred elsewhere lowers). The intervals are `MAP +- z sd` with `sd` from the Laplace covariance of `InverseStudy`; for a response affine in `theta` the Laplace posterior is exact, so the departure from the level is Monte Carlo error, and for a nonlinear chain it also contains the Gaussian approximation error. The count of unconverged MAP solves is reported.
+- Meaning: a seeded check that the intervals the adapter delivers are calibrated; it is a Monte Carlo diagnostic, never an expected value. The seed fixes the truths, the data and the study streams.
+- Code: `workflow.likelihood_adapter.coverage_study`, `workflow.likelihood_adapter.CoverageStudy`.
+- Source: [REF-KAIPIO-SOMERSALO-2007]; the Monte Carlo standard error of a proportion is the binomial one, recomputed in the tests.
+
 ### EQ-INV-IHCP-001 — Slab conduction, finite-volume implicit-Euler forward model
 
 `rho c dx (T_i^k - T_i^(k-1)) / dt = G (T_(i-1)^k - 2 T_i^k + T_(i+1)^k)`,
