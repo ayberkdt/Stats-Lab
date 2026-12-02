@@ -8211,6 +8211,18 @@ trials." *Biometrics* 35(3), 549–556, 1979. DOI:
 proportional to `1 / sqrt(t)` (abstract read); computed here as for Pocock's.
 Metadata checked against Crossref.
 
+## REF-LAN-DEMETS-1983
+
+K. K. G. Lan and D. L. DeMets. "Discrete sequential boundaries for clinical
+trials." *Biometrika* 70(3), 659–663, 1983. DOI:
+[10.1093/biomet/70.3.659](https://doi.org/10.1093/biomet/70.3.659). Cited for
+the alpha-spending approach, in which the error spent by each look is the
+increment of a nondecreasing function of the information fraction, so that
+look times need not be fixed in advance (abstract only). The two spending
+functions used here and the boundaries from the recursive integral are
+computed in this library from the formulas in the equation records; the
+printed values of the paper were not read. Metadata checked against Crossref.
+
 ## REF-OHAGAN-STEVENS-CAMPBELL-2005
 
 A. O'Hagan, J. W. Stevens and M. J. Campbell. "Assurance in clinical trial

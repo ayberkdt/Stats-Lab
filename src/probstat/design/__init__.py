@@ -287,6 +287,13 @@ from .planning import (
     shift_sample_size,
     tost_power,
 )
+from .planning_report import (
+    PlanningAssumption,
+    PlanningReport,
+    PlanningResult,
+    build_planning_report,
+    result_from_simulation,
+)
 from .run_order import (
     PlannedRun,
     RunPlan,
@@ -302,6 +309,25 @@ from .split_plot import (
     randomized_split_plot,
     split_plot_randomization_test,
     split_plot_reml,
+)
+from .spending_cost import (
+    AlphaSpendingDesign,
+    CostFrontierPoint,
+    CostOptimum,
+    CostPoint,
+    SimulatedPower,
+    alpha_spending_boundaries,
+    cluster_mean_variance,
+    cluster_treatment_power,
+    cost_by_replicates,
+    cost_precision_frontier,
+    obrien_fleming_spending,
+    optimal_cost_allocation,
+    optimal_replicates,
+    pocock_spending,
+    simulate_cluster_treatment_power,
+    simulate_variance_component_power,
+    variance_component_power,
 )
 
 __all__ = [
@@ -471,4 +497,26 @@ __all__ = [
     "shared_bias_sample_size",
     "shift_sample_size",
     "tost_power",
+    "PlanningAssumption",
+    "PlanningReport",
+    "PlanningResult",
+    "build_planning_report",
+    "result_from_simulation",
+    "AlphaSpendingDesign",
+    "CostFrontierPoint",
+    "CostOptimum",
+    "CostPoint",
+    "SimulatedPower",
+    "alpha_spending_boundaries",
+    "cluster_mean_variance",
+    "cluster_treatment_power",
+    "cost_by_replicates",
+    "cost_precision_frontier",
+    "obrien_fleming_spending",
+    "optimal_cost_allocation",
+    "optimal_replicates",
+    "pocock_spending",
+    "simulate_cluster_treatment_power",
+    "simulate_variance_component_power",
+    "variance_component_power",
 ]
