@@ -33955,7 +33955,7 @@ With a small-angle error `theta` (covariance `S_theta`) in the target frame, `y 
 `GMST = 86400 theta + (0.014506 + 4612.156534 T + 1.3915817 T^2 - 0.00000044 T^3 - 0.000029956 T^4 - 0.0000000368 T^5) / 15` seconds.
 
 - Domain: `theta` in rotations from UT1 and `T` in Julian centuries of TDB (equivalently TT) from J2000.0; the result is reduced to `[0, 86400)` s unless `wrap = False`.
-- Meaning: equation (2.12) of the circular (printed page 16, PDF page 30, coefficients read from the page image), the polynomial being the accumulated precession of the equinox in right ascension of Capitaine et al. (2003) as stated there. Two time scales enter: UT1 in the fast term and TT in the polynomial. At `T = 0` and `theta = 0.7790572732640` the value is 67310.54937707 s (exact rational evaluation); with `T` fixed a UT1 day adds `86400 x 0.00273781191135448 = 236.546949` s, derived here. The equation of the equinoxes (eqs. 2.13 and 2.14), apparent and local sidereal time are not implemented, and the circular prints no worked value of GMST.
+- Meaning: equation (2.12) of the circular (printed page 16, PDF page 30, coefficients read from the page image), the polynomial being the accumulated precession of the equinox in right ascension of Capitaine et al. (2003) as stated there. Two time scales enter: UT1 in the fast term and TT in the polynomial. At `T = 0` and `theta = 0.7790572732640` the value is 67310.54937707 s (exact rational evaluation); with `T` fixed a UT1 day adds `86400 x 0.00273781191135448 = 236.546949` s, derived here. The equation of the equinoxes (eqs. 2.13 and 2.14), apparent and local sidereal time are in `measurement.sidereal_time` ([EQ-MEAS-TIME-032], [EQ-MEAS-TIME-033]); the circular prints no worked value of GMST.
 - Code: `measurement.earth_time.greenwich_mean_sidereal_time`.
 - Source: [REF-KAPLAN-USNO-C179-2005], eq. (2.12).
 
@@ -33976,6 +33976,60 @@ With a small-angle error `theta` (covariance `S_theta`) in the target frame, `y 
 - Meaning: the angle changes by the printed rate of eq. (2.10) per UT1 day, that is `omega` per second of UT1; central differences reproduce `omega` to 1e-6, and a seeded simulation of 20 000 draws with `u = 1 ms` gives a standard deviation of the angle within four standard errors of `7.2921e-8` rad. For 2026-11-25 12:00:00 UTC with the Bulletin A rows the chain gives `TDB - TT = -1.0355e-3` s, `UT1 - UTC = -0.08449` s, `theta = 0.678058321750957` rotations (4.260366084636 rad) and `u(theta) = 7.3827e-10` rad from the printed errors taken as independent. The uncertainty of the `TDB - TT` series does not enter the angle, which depends on UT1 only.
 - Code: `measurement.earth_time.utc_to_earth_time`, `measurement.earth_time.EarthTimeChain`, `measurement.earth_time.earth_rotation_angle_uncertainty`.
 - Source: derived here from [EQ-MEAS-TIME-023] and the first-order propagation of [REF-JCGM-100-2008]; checked by central differences and by simulation.
+
+### EQ-MEAS-TIME-030 — Fundamental luni-solar arguments and mean obliquity
+
+`l, l', F, D, Omega = c0 + c1 T + c2 T^2 + c3 T^3 + c4 T^4` (arcseconds, eq. 5.19) and `epsilon = 84381.406 - 46.836769 T - 0.0001831 T^2 + 0.00200340 T^3 - 0.000000576 T^4 - 0.0000000434 T^5` (arcseconds, eq. 5.12).
+
+- Domain: `T` in Julian centuries of TT (equivalently TDB) from J2000.0, finite; the arguments are reduced modulo 1296000 arcseconds and returned in radians in `[0, 2 pi)`.
+- Meaning: the five arguments of the nutation series (`l` the mean anomaly of the Moon, `l'` of the Sun, `F` the mean argument of latitude of the Moon, `D` the mean elongation of the Moon from the Sun, `Omega` the mean longitude of the Moon's mean ascending node) and the mean obliquity of the ecliptic, as printed on page 46 (PDF page 60, eq. 5.19, read from the rendered page image) and page 44 (eq. 5.12, read from the text extraction only) of the circular. At `T = 0` `Omega = 450160.398036` arcseconds = 125.044555 degrees. Against the same polynomials evaluated with exact rational arithmetic and reduced exactly, the five arguments agree within 7.2e-13 rad at `T = 1` and 5.4e-13 rad at `T = -0.3` (the float polynomial carries 1.7e9 arcseconds per century, so the reduction is not exact beyond about 1e-12 rad); the obliquity agrees at rel 1e-12.
+- Code: `measurement.sidereal_time.lunisolar_arguments`, `measurement.sidereal_time.LunisolarArguments`, `measurement.sidereal_time.mean_obliquity_arcsec`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eqs. (5.12) and (5.19).
+
+### EQ-MEAS-TIME-031 — Nutation in longitude, first 30 terms of the printed IAU 2000A series
+
+`Delta psi = sum_i ((S_i + S_dot_i T) sin Phi_i + C'_i cos Phi_i)`, `Phi_i = sum_j M_ij phi_j(T)`, arcseconds.
+
+- Domain: `T` as in [EQ-MEAS-TIME-030]; the module sums the first 30 of the 1365 printed terms, all lunisolar, whose multipliers `M_i,10 .. M_i,14` belong to `l, l', F, D, Omega` (columns 1 to 9 are zero), with the coefficients `S`, `S_dot`, `C'` of the circular's table (PDF page 102, printed page 88). Terms 31 to 1365 are not included, so the value is a partial sum; a caller who has the full series passes `Delta psi` to the equation of the equinoxes itself. The circular states no truncation error for a 30-term sum and none is claimed here.
+- Meaning: equations (5.15) and (5.16) of the circular. The table was read from the rendered page image (the text extraction misaligns each multiplier line with the coefficient row below it and drops one multiplier line); the multipliers and coefficients of the 30 rows were taken from the extraction in the pairing that the page image shows and the circular's own term 6 confirms. The circular prints one worked evaluation, term 6: `Phi_6 = l' + 2F - 2D + 2 Omega`, `Delta psi_6 = (-0.0516821 + 0.0001226 T) sin Phi_6 - 0.0000524 cos Phi_6`; the table row 6 reproduces it (at `T = 0.25` the module gives 0.016532474878505 and the printed expression 0.016532474878516 arcsecond, difference 1.1e-14). At `T = 0` the 30-term sum is -13.9324868637 arcseconds.
+- Code: `measurement.sidereal_time.nutation_in_longitude_arcsec`, `measurement.sidereal_time.NUTATION_LONGITUDE_TERMS_1_TO_30`.
+- Source: [REF-KAPLAN-USNO-C179-2005], section 5.4.2 (eqs. 5.15, 5.16, the worked term 6) and the table "IAU 2000A Nutation Series"; the series is credited there to Mathews et al. (2002), which was not read.
+
+### EQ-MEAS-TIME-032 — Equation of the equinoxes with complementary terms
+
+`E = Delta psi cos(epsilon) + 0.00264096 sin(Omega) + 0.00006352 sin(2 Omega) + 0.00001175 sin(2F - 2D + 3 Omega) + 0.00001121 sin(2F - 2D + Omega) - 0.00000455 sin(2F - 2D + 2 Omega) + 0.00000202 sin(2F + 3 Omega) + 0.00000198 sin(2F + Omega) - 0.00000172 sin(3 Omega) - 0.00000087 T sin(Omega)` arcseconds.
+
+- Domain: `epsilon` the mean obliquity of [EQ-MEAS-TIME-030], `Delta psi` in arcseconds (the 30-term partial sum of [EQ-MEAS-TIME-031] unless the caller supplies it), `T` as above. The circular ends the series with "..." because it is the truncation of a longer series of the IERS Conventions (2003); the terms after the ninth are not printed and not included. `complementary = False` gives the traditional `Delta psi cos(epsilon)`, which the circular names as superseded (section 5.4.2).
+- Meaning: equation (2.14) of the circular (printed page 17, PDF page 31, signs read from the page image). Checked three ways: against an explicit-sine evaluation written independently with exactly reduced arguments (difference at most 1.8e-15 arcsecond at `T = 0, 0.25, -0.3, 0.9`; `E(T = 0) = -12.7807022129` arcseconds with the 30-term `Delta psi`); against the equation of the origins of eq. (6.2), which the circular prints with the same coefficients and opposite signs (`Eo = theta - GAST` in arcseconds equals eq. (6.2) within 1.4e-10 arcsecond at four epochs, the cancellation of numbers near 1e5 s limiting the agreement); and through periodicity (adding `2 pi` to each argument) and oddness (all terms are sines) of the complementary sum.
+- Code: `measurement.sidereal_time.equation_of_equinoxes_arcsec`, `measurement.sidereal_time.equation_of_equinoxes_complementary_arcsec`, `measurement.sidereal_time.EQUATION_OF_EQUINOXES_COMPLEMENTARY_TERMS`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eq. (2.14), eq. (6.2) and section 5.4.2.
+
+### EQ-MEAS-TIME-033 — Greenwich apparent sidereal time and local sidereal time
+
+`GAST = GMST + E / 15` and `LMST = GMST + (3600 / 15) lambda`, `LAST = GAST + (3600 / 15) lambda` seconds, `lambda` in degrees east of Greenwich.
+
+- Domain: GMST of [EQ-MEAS-TIME-024], `E` of [EQ-MEAS-TIME-032] in arcseconds, `lambda` the longitude used in the formula, corrected for polar motion by [EQ-MEAS-TIME-034] for LAST; results reduced to `[0, 86400)` s unless `wrap = False`.
+- Meaning: equations (2.13) and (2.15) of the circular (PDF pages 30 and 31). `GAST - GMST - E / 15` is below 7e-12 s at the checked epochs (floating-point rounding of numbers near 1e5 s), `LAST - GAST = 240 lambda` s modulo one day for longitudes from -122.4 to 179.9 degrees, a turn of 360 degrees in longitude changes nothing, and at fixed `T` one UT1 day advances GAST by `86400 x 0.00273781191135448 = 236.546949` s, derived here from the printed rate. The circular prints no worked value of GAST, LMST or LAST.
+- Code: `measurement.sidereal_time.greenwich_apparent_sidereal_time`, `measurement.sidereal_time.local_sidereal_time`, `measurement.sidereal_time.sidereal_times`, `measurement.sidereal_time.SiderealTimes`, `measurement.sidereal_time.equation_of_equinoxes_seconds`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eqs. (2.13) and (2.15).
+
+### EQ-MEAS-TIME-034 — Longitude and latitude corrected for polar motion
+
+`lambda = lambda_G + (xp sin(lambda_G) + yp cos(lambda_G)) tan(phi_G) / 3600` degrees and `phi = phi_G + (xp cos(lambda_G) - yp sin(lambda_G)) / 3600` degrees.
+
+- Domain: `lambda_G` and `phi_G` the geodetic (ITRS) longitude and latitude in degrees, `xp` and `yp` the coordinates of the CIP in the geodetic system in arcseconds (a few tenths of an arcsecond); the latitude must lie strictly between -90 and 90 degrees (the module refuses the poles; the circular says the formula must not be used at polar latitudes, without a bound).
+- Meaning: equations (2.16), (6.20) and (6.21) of the circular, the first-order form of the wobble matrix with `s' = 0`. Derived here as a check: for the unit vector `(cos phi cos lambda, cos phi sin lambda, sin phi)` the first-order matrix of [EQ-MEAS-TIME-035] changes `x` by `-xp z` and `y` by `yp z`, so the longitude changes by `(x dy - y dx) / (x^2 + y^2) = tan(phi) (xp sin(lambda) + yp cos(lambda))` and the latitude by `dz / cos(phi) = xp cos(lambda) - yp sin(lambda)`, the printed formulas. Against the longitude and latitude of `W r` with the full matrix of eq. (6.15) the difference is second order: at `xp = 0.3`, `yp = -0.2` arcsecond it is 1.1e-10, 1.0e-10, 6.8e-12 and 6.1e-11 degrees at four places (the correction itself is 0.03 to 0.25 arcsecond), and halving `xp` and `yp` divides it by 4.00 to 4.05.
+- Code: `measurement.sidereal_time.polar_motion_longitude_degrees`, `measurement.sidereal_time.polar_motion_longitude_correction_arcsec`, `measurement.sidereal_time.polar_motion_latitude_degrees`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eqs. (2.16), (6.20), (6.21); the first-order check is derived here.
+
+### EQ-MEAS-TIME-035 — Wobble matrix and the TIO locator
+
+`W = R3(-s') R2(xp) R1(yp)`, closed form `[[Cx Cs, Sx Sy Cs + Cy Ss, -Sx Cy Cs + Sy Ss], [-Cx Ss, -Sx Sy Ss + Cy Cs, Sx Cy Ss + Sy Cs], [Sx, -Cx Sy, Cx Cy]]` with `Sx = sin xp`, `Ss = sin(-s')` and so on, first order `[[1, -s', -xp], [s', 1, yp], [xp, -yp, 1]]`; `s' = -47 microarcseconds T`.
+
+- Domain: `xp`, `yp`, `s'` in arcseconds, `T` in Julian centuries of TT from J2000.0; `R1`, `R2`, `R3` are the passive rotations printed in the circular's list of symbols.
+- Meaning: equations (6.12) to (6.15) and the sentence giving `s'` (printed page 64, PDF page 78; `s'` is credited there to Lambert and Bizouard 2002, which was not read). The closed form equals the product of the three rotations built from the printed `R1`, `R2`, `R3` to 1e-15, and is orthogonal to the same level; the first-order matrix differs from it by 1.5e-12 at `xp = 0.3`, `yp = -0.2`, `s' = -1.2e-5` arcsecond.
+- Code: `measurement.sidereal_time.wobble_matrix`, `measurement.sidereal_time.tio_locator_arcsec`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eqs. (6.12) to (6.15) and section 6.5.2.
 
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 

@@ -9157,9 +9157,21 @@ rendered page images (PDF pages 29 and 30, printed pages 15 and 16). Cited for
 printed rotation period 86164.0989036903511 s and nominal angular velocity
 7.292115e-5 rad/s (PDF pages 30 and 10), Greenwich mean sidereal time
 (eq. 2.12), the event JD 2443144.5003725 (PDF page 27) and the statement that
-AT is 32 s from 1999 through 2005 (PDF page 23). The equation of the
-equinoxes (eqs. 2.13 and 2.14) was read but is not implemented; the long
-series of Fairhead and Bretagnon and the Capitaine et al. precession paper
+AT is 32 s from 1999 through 2005 (PDF page 23). Also cited, mostly from rendered
+page images, for Greenwich apparent sidereal time and the equation of the
+equinoxes with its nine printed complementary terms (eqs. 2.13 and 2.14,
+PDF page 31), local sidereal time and the longitude corrected for polar motion
+(eqs. 2.15 and 2.16, PDF page 31), the mean obliquity and the fundamental
+luni-solar arguments (eq. 5.19, PDF page 60; eq. 5.12 from the text
+extraction only), the nutation series formula and its worked term 6 (eqs. 5.15
+and 5.16, PDF pages 59 and 60 and the text extraction), terms 1
+to 30 of the IAU 2000A nutation series (PDF page 102), the equation of the
+origins (eq. 6.2, read from the text extraction only), the wobble matrix and
+the TIO locator (eqs. 6.12 to 6.15, PDF page 78) and the polar-motion longitude
+and latitude (eqs. 6.20 and 6.21, PDF page 79). Terms 31 to 1365 of the
+nutation series, the longer series of the IERS Conventions (2003) behind the
+"..." of eq. (2.14), the long series of Fairhead and Bretagnon, the Capitaine
+et al. precession paper, Mathews et al. (2002) and Lambert and Bizouard (2002)
 were not read.
 URL: <https://aa.usno.navy.mil/downloads/Circular_179.pdf>.
 
