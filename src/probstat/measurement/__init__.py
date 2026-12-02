@@ -364,7 +364,17 @@ from .inference_ext import (
     numerical_hessian,
     profile_adapter,
     robust_fusion,
+    sbc_from_ranks,
     simulation_based_calibration,
+)
+from .inference_vector import (
+    PowerScaledNormal,
+    PowerScalingEstimate,
+    VectorSbcResult,
+    conjugate_mvn_sbc,
+    power_scaled_normal_posterior,
+    power_scaling_importance,
+    vector_sbc,
 )
 from .instrument_chain import (
     AccuracyStatement,
@@ -1238,7 +1248,15 @@ __all__ = [
     "numerical_hessian",
     "profile_adapter",
     "robust_fusion",
+    "sbc_from_ranks",
     "simulation_based_calibration",
+    "PowerScaledNormal",
+    "PowerScalingEstimate",
+    "VectorSbcResult",
+    "conjugate_mvn_sbc",
+    "power_scaled_normal_posterior",
+    "power_scaling_importance",
+    "vector_sbc",
     "CheckStandardLimits",
     "ComponentInterval",
     "CrossedBootstrap",

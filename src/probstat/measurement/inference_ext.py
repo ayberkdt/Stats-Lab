@@ -62,6 +62,7 @@ __all__ = [
     "numerical_hessian",
     "profile_adapter",
     "robust_fusion",
+    "sbc_from_ranks",
     "simulation_based_calibration",
 ]
 
@@ -722,6 +723,46 @@ def simulation_based_calibration(
             ties += 1
             below += rng.randint(0, equal)
         ranks.append(below)
+    return sbc_from_ranks(ranks, draws=draws, bins=bins, alpha=a, ties=ties)
+
+
+def sbc_from_ranks(
+    ranks: Sequence[int],
+    *,
+    draws: int,
+    bins: int,
+    alpha: float = 0.01,
+    ties: int = 0,
+) -> SbcResult:
+    """Summarize SBC ranks with the chi-square test and the moment tags.
+
+    Args:
+        ranks: Ranks in ``0 .. draws``, one per replication.
+        draws: Posterior draws ``S`` per cycle; ``S + 1`` must be a multiple
+            of ``bins``.
+        bins: Number of equal-probability rank bins, at least 2.
+        alpha: Significance level of the flag, in ``(0, 1)``.
+        ties: Number of cycles with tied draws, carried into the result.
+
+    Returns:
+        The bin counts, the test and the shape tags.
+
+    Raises:
+        ValueError: If the sizes are invalid or a rank is out of range.
+
+    Equation:
+        [EQ-MEAS-FUS-017].
+
+    References:
+        [REF-TALTS-ETAL-2018].
+
+    """
+    if bins < 2 or draws < 1 or (draws + 1) % bins != 0:
+        raise ValueError("bins must be at least 2 and divide draws + 1")
+    if not ranks or any(r < 0 or r > draws for r in ranks):
+        raise ValueError("ranks must be a non-empty sequence in 0 .. draws")
+    a = require_probability(alpha, name="alpha")
+    replications = len(ranks)
     width = (draws + 1) // bins
     counts = [0] * bins
     for r in ranks:
@@ -750,7 +791,7 @@ def simulation_based_calibration(
     if spread_z < -3.0:
         tags.append("underconfident")
     return SbcResult(
-        ranks=tuple(ranks),
+        ranks=tuple(int(r) for r in ranks),
         replications=replications,
         posterior_draws=draws,
         bins=bins,
