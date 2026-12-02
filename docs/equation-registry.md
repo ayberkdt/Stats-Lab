@@ -31806,6 +31806,51 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 - Code: `risk.conformity.global_conformity_risks`.
 - Source: [REF-JCGM-106-2012]; integrated numerically.
 
+### EQ-MEAS-CONF-010 — Measurement capability index and conformance probability
+
+`C_m = (T_U - T_L) / (4 u_m)`, `y = (m - T_L) / T`, `p_c = Phi(4 C_m (1 - y)) - Phi(-4 C_m y)`.
+
+- Domain: a normal post-measurement density `N(m, u_m^2)`, `u_m > 0`, tolerance `T = T_U - T_L > 0`; `y` outside `[0, 1]` is allowed. The conformance probability is symmetric about `y = 1/2`; the set `p_c >= p` for `0.5 <= p < 1` is the central interval `[y_low, 1 - y_low]`, found by Brent's method, or empty.
+- Meaning: `p_c` depends on the result only through `y` and `C_m`; with `C_m = 1` the probability reaches 95 % only for `0.45 <= y <= 0.55` (the printed value of the text), and `C_m >= 4` means `u_m <= T / 16`.
+- Code: `risk.conformity_two_sided.measurement_capability_index`, `risk.conformity_two_sided.capability_conformance_probability`, `risk.conformity_two_sided.central_fraction_for_conformance`.
+- Source: [REF-JCGM-106-2012, Sections 7.6.2, 7.7.2 and 7.7.5, expressions (12) to (14)], read from the text extraction.
+
+### EQ-MEAS-CONF-011 — Four outcomes of an inspection with a binary decision rule
+
+`P(accept, conforming) = P(accept) - R_C`, `P(reject, conforming) = R_P`, `P(accept, nonconforming) = R_C`, `P(reject, nonconforming) = (1 - P(conforming)) - R_C`; `P(conforming | accept) = P(accept, conforming) / P(accept)`, `P(conforming | reject) = R_P / (1 - P(accept))`.
+
+- Domain: the normal process and normal measuring system of [EQ-MEAS-CONF-002], with `0 < P(accept) < 1`.
+- Meaning: the global producer's risk is a joint probability, not the share of rejected items that conform; for the resistors of the text 6.90 of 100 items are rejected although they conform, while 44.6 % of the rejected items conform. The printed list of counts subtracts rounded entries (83, 84 and 16 against the exact 83.5, 84.5 and 15.5).
+- Code: `risk.conformity_two_sided.inspection_outcomes`, `risk.conformity_two_sided.InspectionOutcomes`.
+- Source: [REF-JCGM-106-2012, Sections 9.3, 9.5.3 and the resistor example]; the arithmetic on the risks of [EQ-MEAS-CONF-002] is derived here.
+
+### EQ-MEAS-CONF-012 — Global risks for a prior density and an acceptance limit for a target consumer's risk
+
+`R_C = int_{t not in [T_L, T_U]} g0(t) P_A(t) dt`, `R_P = int_{T_L}^{T_U} g0(t) (1 - P_A(t)) dt`, `P_A(t) = Phi((A_U - t) / u_m) - Phi((A_L - t) / u_m)`, `g0` supported on `[s_L, s_U]`; `A_U` solves `R_C(A_U) = target`.
+
+- Domain: any prior density on the support, `u_m > 0`, limits `T_L < T_U`, `A_L < A_U` (an acceptance limit may be infinite); `R_C` rises with `A_U`, the bracket must straddle the target.
+- Meaning: for the gamma prior `128/3 t^3 exp(-4 t)`, `u_m = 0.25` and tolerance `[0, 2]` of the text the prior non-conformance is 0.04238, the limit for `R_C = 0.1 %` is `A_U = 1.6718` (guard band multiplier `r = 0.6563`) and the producer's risk of the printed expression (24) is 0.07549. That expression counts only rejection above `A_U`; rejecting measured values below zero as the stated interval `[0, A_U]` requires adds about 0.014.
+- Code: `risk.conformity_two_sided.global_risks_for_prior_density`, `risk.conformity_two_sided.acceptance_upper_for_consumer_risk`, `risk.conformity_two_sided.PriorDensityRisks`.
+- Source: [REF-JCGM-106-2012, Section 9.5.4, expressions (22) to (24)].
+
+### EQ-MEAS-CONF-013 — Optional retest of a two-sided specification
+
+`loss(m, s) = min(c_A (1 - p_c(m, s)), c_R p_c(m, s))`, accept iff `p_c >= c_A / (c_A + c_R)`; after a reading of variance `r`: `s'^2 = s^2 r / (s^2 + r)`, `m' ~ N(m, tau^2)`, `tau^2 = s^2 - s'^2`; `E loss(m') = c_A (P(m' in I) - E[p_c; I]) + c_R (E p_c - E[p_c; I])` with `E[p_c(m'); m' <= b] = Phi_2((z - m) / s, (b - m) / tau; tau / s)` for the limit `z`, and `I = [c - h, c + h]` the accepted posterior means; `gain(m) = loss(m, s) - E loss(m') - c_T`; expected cost with the optional retest `= E loss(m_1) - E max(gain(m_1), 0)`.
+
+- Domain: tolerance `[T_L, T_U]`, losses `c_A` (false accept) and `c_R` (false reject) positive, retest cost `c_T >= 0`, normal prior and independent normal reading errors with positive standard deviations; the first posterior mean is `N(mu_0, s_0^2 - s_1^2)`.
+- Meaning: for a two-sided specification the accepted posterior means form one centred interval, and the retest is bought on intervals that bracket its two ends (the decision boundaries of the first stage), not at the centre and not far outside; the value of the option is never negative and falls to zero when the cost exceeds the largest possible saving. The set of retest intervals is located on a grid and refined by Brent's method.
+- Code: `risk.conformity_two_sided.two_sided_decision`, `risk.conformity_two_sided.two_sided_retest_gain`, `risk.conformity_two_sided.two_sided_retest_value`, `risk.conformity_two_sided.TwoSidedSpec`, `risk.conformity_two_sided.TwoSidedDecision`, `risk.conformity_two_sided.TwoSidedRetestValue`.
+- Source: derived here; checked by direct quadrature, by seeded simulation of the realised cost and by the limits of zero and prohibitive cost. Decision-theoretic frame of [REF-RAIFFA-SCHLAIFER-1961]; the loss structure follows [EQ-MEAS-VOI-009].
+
+### EQ-MEAS-CONF-014 — Two items with correlated errors: posterior, joint conformance and lot risks
+
+`q ~ N(mu, Sigma_q)`, `y = q + e`, `e ~ N(0, Sigma_e)`, `S = Sigma_q + Sigma_e`; `q | y ~ N(mu + Sigma_q S^{-1} (y - mu), Sigma_q - Sigma_q S^{-1} Sigma_q)`; `P(both conform | y)` is a bivariate normal rectangle probability by four distribution functions; lot accepted iff `y` in `A_1 x A_2`: `P(accept, both conform) = int_A f_y(y) P(q in T | y) dy`, `R_C = P(accept) - P(accept, both conform)`, `R_P = P(both conform) - P(accept, both conform)`.
+
+- Domain: positive standard deviations, correlations in `[-1, 1]` with `S` non-singular, finite acceptance rectangle, tolerance limits possibly infinite on one side; the integral is a tensor Gauss-Legendre rule (order at least 8, default 64).
+- Meaning: an error correlation (for example a shared calibration) does not change the probability of conforming or of being accepted for one item, but it changes the joint probabilities and so the risks of a decision about the pair; with no correlation of process or errors the lot risks factorise into the single-item results of [EQ-MEAS-CONF-002].
+- Code: `risk.conformity_two_sided.PairModel`, `risk.conformity_two_sided.pair_posterior`, `risk.conformity_two_sided.pair_conformance_probabilities`, `risk.conformity_two_sided.pair_global_risks`, `risk.conformity_two_sided.PairPosterior`, `risk.conformity_two_sided.PairConformance`, `risk.conformity_two_sided.PairGlobalRisks`.
+- Source: derived here (Gaussian conditioning); checked against brute-force grid normalisation, a two-dimensional quadrature, exact factorisation at zero correlation and a seeded simulation of lots. Single-item definitions from [REF-JCGM-106-2012, Section 9.5.2].
+
 ### EQ-MEAS-MSA-001 — Crossed gauge study: ANOVA estimators
 
 `y_ijk = mu + P_i + O_j + PO_ij + e_ijk`, `i <= p`, `j <= o`, `k <= r`; `SS_P = o r sum_i (ybar_i.. - ybar)^2`, `SS_O = p r sum_j (ybar_.j. - ybar)^2`, `SS_PO = r sum_ij (ybar_ij. - ybar_i.. - ybar_.j. + ybar)^2`, `SS_E = sum_ijk (y_ijk - ybar_ij.)^2`; `sigma_e^2 = MS_E`, `sigma_PO^2 = (MS_PO - MS_E) / r`, `sigma_O^2 = (MS_O - MS_PO) / (p r)`, `sigma_P^2 = (MS_P - MS_PO) / (o r)`.

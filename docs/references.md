@@ -7923,7 +7923,12 @@ URL: <https://www.bipm.org/en/publications/si-brochure>.
 
 JCGM 106:2012. *Evaluation of Measurement Data — The Role of Measurement
 Uncertainty in Conformity Assessment*. Joint Committee for Guides in
-Metrology, 2012. The terms of clause 3.3 were read. DOI:
+Metrology, 2012. The terms of clause 3.3 were read. Sections 7.4, 7.6, 7.7,
+9.3 and 9.5.2 to 9.5.6 and Annexes A.4 and A.5 (expressions (11) to (14),
+(17) to (24) and (A.7) to (A.17)) with the resistor, ball-bearing and
+motor-oil examples were read from the text extraction of
+<https://www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf>; the
+graphical values of Figures 7 and 17 are printed approximately. DOI:
 [10.59161/JCGM106-2012](https://doi.org/10.59161/JCGM106-2012).
 
 ## REF-JCGM-GUM-6-2020
