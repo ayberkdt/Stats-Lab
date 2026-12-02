@@ -5375,7 +5375,7 @@ counts has `B - 1` degrees of freedom.
 - Meaning: detects biased or mis-dispersed inference algorithms.
 - Code: `inference.simulation_based_calibration`, `inference.rank_statistic`.
 - Source: [REF-TALTS-ETAL-2018].
-  - [REF-TALTS-ETAL-2018](../references.md#ref-talts-etal-2018): Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman. "Validating Bayesian Inference Algorithms with Simulation-Based Calibration." Preprint, 2018. [arXiv:1804.06788](https://arxiv.org/abs/1804.06788).
+  - [REF-TALTS-ETAL-2018](../references.md#ref-talts-etal-2018): Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman. "Validating Bayesian Inference Algorithms with Simulation-Based Calibration." Preprint, 2018. [arXiv:1804.06788](https://arxiv.org/abs/1804.06788). Section 5.1 "Mitigating the Effect of Autocorrelation" and Algorithm 2 (arXiv v2, pages 9-10), the thinning of a Markov chain by its effective sample size, was read from the text extraction of the PDF; the other sections were not read in full. The truncation rules of Geyer (1992) that the section mentions were not read.
 - Registry: [EQ-SBC-RANK-001](../equation-registry.md#eq-sbc-rank-001--simulation-based-calibration-rank-statistic)
 
 ## `probstat.inference.slice_sampling`
