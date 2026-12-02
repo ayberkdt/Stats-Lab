@@ -19,10 +19,12 @@ standard errors for the seeded stochastic cases.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -272,7 +274,7 @@ class MeasurementBenchmarkNewRowsTests(unittest.TestCase):
             set(NEW_ROWS) | {"M01", "M04", "M08", "M10", "M14", "M18"}, set(ids)
         )
         self.assertLessEqual(set(LAB_ROWS), set(ids))
-        self.assertNotIn("M13", ids)  # no pinned public certificate sample
+        self.assertIn("M13", ids)  # runs when the pinned sample is supplied
 
 
 LAB_ROWS = ("M06", "M15", "M16")
@@ -547,6 +549,51 @@ class MeasurementBenchmarkLabRowsTests(unittest.TestCase):
         self.assertEqual(
             measurement.BUDGETS["full"]["samples"], 65_536
         )  # FX-10-ALLAN-WHITE
+
+
+class CertificateRowTests(unittest.TestCase):
+    """Row M13 (digital certificate): runs only with the pinned sample."""
+
+    def test_m13_not_run_without_the_sample(self) -> None:
+        """Without PROBSTAT_DCC_SAMPLE the row reports 'not run', not a failure."""
+        environment = {
+            k: v for k, v in os.environ.items() if k != measurement.DCC_SAMPLE_VARIABLE
+        }
+        with mock.patch.dict(os.environ, environment, clear=True):
+            records, row_time = measurement.run_rows("quick", ["M13"])
+        self.assertEqual(set(row_time), {"M13"})
+        self.assertEqual([r["status"] for r in records], ["not_run"])
+        self.assertIn("not run: sample not supplied", records[0]["error_text"])
+        summary = measurement.summarize(records, row_time, "quick")
+        self.assertEqual(summary[0]["status"], "not_run")
+        self.assertIn("not run: sample not supplied", measurement.format_table(summary))
+
+    def test_m13_wrong_digest_is_a_failure(self) -> None:
+        """A file whose SHA-256 differs from the pinned one fails the case."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "other.xml"
+            path.write_text("<a/>", encoding="utf-8")
+            with mock.patch.dict(
+                os.environ, {measurement.DCC_SAMPLE_VARIABLE: str(path)}
+            ):
+                records, _ = measurement.run_rows("quick", ["M13"])
+        self.assertEqual(records[0]["status"], "failed")
+        self.assertIn("differs from the pinned one", records[0]["error_text"])
+
+    def test_m13_reads_the_pinned_sample_when_supplied(self) -> None:
+        """With the sample supplied every scored quantity equals the printed one."""
+        location = os.environ.get(measurement.DCC_SAMPLE_VARIABLE)
+        if not location:
+            self.skipTest("not run: PROBSTAT_DCC_SAMPLE is not set")
+        records, _ = measurement.run_rows("quick", ["M13"])
+        digest = measurement.file_digest(Path(location))
+        if digest != measurement.DCC_SAMPLE_SHA256:
+            self.skipTest("not run: the sample's SHA-256 differs from the pinned one")
+        self.assertTrue(records)
+        for record in records:
+            self.assertEqual(record["status"], "ok", record)
+            self.assertEqual(record["abs_error"], 0.0, record)
+        self.assertEqual(len({r["quantity"] for r in records}), 12)
 
 
 if __name__ == "__main__":
