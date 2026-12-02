@@ -21,6 +21,12 @@ Main entry points:
     ``normal_detection_limits``, ``poisson_critical_count``: decision
         levels and detection limits; ``fieller_set``: the exact confidence
         set of a ratio, unbounded when the denominator is uncertain.
+    ``crossed_gauge_study``: ANOVA components of a balanced gauge study
+        and the gauge ratios; ``one_way_components``,
+        ``two_way_components`` and ``nested_levels`` for nested and
+        unreplicated layouts. Negative components are reported raw.
+    ``bland_altman`` and ``concordance_correlation``: agreement of two
+        methods, with the trend of the difference and its conversion.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -38,6 +44,9 @@ Common pitfalls:
       scaled by the reduced chi-square.
     - A Deming fit needs a known variance ratio; an arbitrary ratio changes
       the slope.
+    - Percent contribution (variance) and percent study variation
+      (standard deviation) are different numbers; no universal 10 % / 30 %
+      threshold is applied.
     - A ``fieller_set`` may be two rays or the whole line; it is never
       truncated to an interval. ``PolynomialCalibration.predict`` returns
       extrapolated values with ``extrapolated=True`` instead of refusing.
@@ -49,10 +58,17 @@ Guide: docs/foundations/measurement-and-calibration.md
 References:
     [REF-JCGM-200-2012, entries 2.39 and 2.48],
     [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-JCGM-100-2008],
-    [REF-CURRIE-1968], [REF-FIELLER-1954].
+    [REF-CURRIE-1968], [REF-FIELLER-1954], [REF-NIST-SEMATECH-MPC],
+    [REF-BLAND-ALTMAN-1986].
 
 """
 
+from .agreement import (
+    BlandAltman,
+    bland_altman,
+    concordance_correlation,
+    pearson_correlation,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -71,6 +87,19 @@ from .detection import (
     poisson_critical_count,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .msa import (
+    CrossedGaugeStudy,
+    NestedLevels,
+    NestedReading,
+    OneWayComponents,
+    TwoWayComponents,
+    crossed_gauge_study,
+    gauge_biases,
+    nested_levels,
+    one_way_components,
+    one_way_from_summaries,
+    two_way_components,
+)
 from .polynomial import (
     CalibrationPrediction,
     PolynomialCalibration,
@@ -110,4 +139,19 @@ __all__ = [
     "CalibrationPrediction",
     "PolynomialCalibration",
     "polynomial_calibration",
+    "BlandAltman",
+    "bland_altman",
+    "concordance_correlation",
+    "pearson_correlation",
+    "CrossedGaugeStudy",
+    "NestedLevels",
+    "NestedReading",
+    "OneWayComponents",
+    "TwoWayComponents",
+    "crossed_gauge_study",
+    "gauge_biases",
+    "nested_levels",
+    "one_way_components",
+    "one_way_from_summaries",
+    "two_way_components",
 ]

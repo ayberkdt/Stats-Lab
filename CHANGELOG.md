@@ -32,6 +32,14 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Measurement system analysis and method agreement** (experimental,
+  ADR-0151). `measurement.crossed_gauge_study` gives the ANOVA table, raw
+  variance components and the gauge ratios with the truncation stated;
+  `one_way_from_summaries` and `one_way_components` report the uncertainty
+  of the mean with and without a group effect and the F test between them;
+  `two_way_components` and `nested_levels` cover unreplicated and run / item
+  / day layouts; `bland_altman` and `concordance_correlation` assess method
+  agreement, including a proportional bias.
 - **Calibration functions, detection and global risks** (experimental;
   ADR-0150, global risks from work package 14).
   `measurement.polynomial_calibration` fits weighted polynomial calibration

@@ -239,6 +239,54 @@ probabilities ([EQ-MEAS-CONF-002]). Without a guard band the example above
 has a consumer's risk of 0.0080 and a producer's risk of 0.0149; the guard
 band of `2 u` lowers the first to 0.00019 and raises the second to 0.100.
 
+## 10. How much variation is the measurement system?
+
+A gauge study measures the same parts several times by several operators.
+`crossed_gauge_study` returns the ANOVA table and the method-of-moments
+variance components ([EQ-MEAS-MSA-001]); a negative component is reported as
+computed, and the gauge ratios ([EQ-MEAS-MSA-002]) say which components they
+set to zero:
+
+```python
+from probstat.measurement import bland_altman, concordance_correlation, crossed_gauge_study
+
+study = crossed_gauge_study(
+    [
+        [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],
+        [[12.2, 12.0], [12.5, 12.6], [12.1, 12.2]],
+        [[9.4, 9.6], [9.9, 9.8], [9.5, 9.3]],
+        [[11.0, 11.2], [11.4, 11.3], [10.9, 11.1]],
+        [[13.1, 12.9], [13.4, 13.3], [13.0, 13.2]],
+    ]
+)
+study.components["interaction"]       # -0.000791667
+study.truncation                      # 'negative components set to zero in the ratios: interaction'
+study.percent_contribution            # 2.16223
+study.percent_study_variation         # 14.7045
+study.distinct_categories(1.41)       # 9.48464
+
+x = [10.0, 12.0, 9.5, 11.0, 13.0, 10.5]
+y = [v + 1.0 for v in x]
+concordance_correlation(x, y)         # 0.73913
+bland_altman(y, x).mean_difference    # 1.0
+```
+
+The same gauge contributes 2.2 % of the variance and 14.7 % of the standard
+deviation: the two percentages are different quantities. Whether either is
+acceptable depends on what the measurement is for; no threshold is built in.
+
+For readings nested in days, `one_way_from_summaries` reports the uncertainty
+of the mean both without and with the day effect, with the F test between
+them ([EQ-MEAS-MSA-003]); in the GUM's Zener example they are 13 and 18
+microvolt. `two_way_components` and `nested_levels` cover the two-way layout
+without replication and the run / item / day check-standard study.
+
+Two methods that differ by a constant are perfectly correlated, yet they do
+not agree. `concordance_correlation` ([EQ-MEAS-AGR-002]) falls below one for
+any bias, and `bland_altman` ([EQ-MEAS-AGR-001]) reports the bias, the limits
+of agreement with their multiplier, and the trend of the difference with the
+level, which reveals a proportional bias that the mean difference hides.
+
 ## Common pitfalls
 
 - A standard run order confounds the levels with any drift in time; check
@@ -261,3 +309,7 @@ band of `2 u` lowers the first to 0.00019 and raises the second to 0.100.
   `poisson_critical_count`, which reports the achieved rate.
 - A guard band trades risks; report both global risks, not only the
   consumer's.
+- A negative variance component is information about the design, not an
+  error. Report it raw; a ratio that truncates it says so in `truncation`.
+- A high correlation between two methods says nothing about their
+  agreement; look at the bias, the limits and the trend.

@@ -8074,3 +8074,57 @@ Statistical Society Series B* 16(2), 175–185, 1954. Cited for confidence sets
 of a ratio; the quadratic inequality and its four shapes are derived in the
 equation record. Metadata checked against Crossref. DOI:
 [10.1111/j.2517-6161.1954.tb00159.x](https://doi.org/10.1111/j.2517-6161.1954.tb00159.x).
+
+## REF-NIST-SEMATECH-MPC
+
+NIST/SEMATECH. *e-Handbook of Statistical Methods*, Chapter 2, "Measurement
+Process Characterization", sections 2.4 (gauge R&R studies), 2.4.4 (analysis
+of variability) and 2.6.1.2 (resistivity probe case study), with the data
+file `MPC61.DAT`. National Institute of Standards and Technology.
+[https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm](https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm).
+The tabular pooling of standard deviations per level and the probe biases
+are reproduced from the data file; the printed level-1 standard deviations
+are not reproduced by any standard pooling rule and are not used as
+expected values.
+
+## REF-POSSOLO-2015
+
+A. Possolo. *Simple Guide for Evaluating and Expressing the Uncertainty of
+NIST Measurement Results*. NIST Technical Note 1900, 2015. DOI:
+[10.6028/NIST.TN.1900](https://doi.org/10.6028/NIST.TN.1900). Examples E28
+(ionization energies, a two-way layout) and E31 (milk fat, method agreement)
+are reproduced from their printed data.
+
+## REF-JCGM-GUM-5-2026
+
+JCGM. *Guide to the expression of uncertainty in measurement — Part 5:
+Examples*. JCGM GUM-5:2026. DOI:
+[10.59161/YNLY8209](https://doi.org/10.59161/YNLY8209). Example 12 (bottle
+homogeneity, a negative ANOVA between-bottle component) is reproduced from
+its printed data; its Bayesian hierarchical alternative is not implemented
+here.
+
+## REF-BLAND-ALTMAN-1986
+
+J. M. Bland and D. G. Altman. "Statistical methods for assessing agreement
+between two methods of clinical measurement." *The Lancet* 327(8476),
+307–310, 1986. DOI:
+[10.1016/S0140-6736(86)90837-8](https://doi.org/10.1016/S0140-6736(86)90837-8).
+Cited for the limits of agreement; the paper was not read, and the formulas
+used are stated in the equation record. Metadata checked against Crossref.
+
+## REF-LIN-1989
+
+L. I.-K. Lin. "A concordance correlation coefficient to evaluate
+reproducibility." *Biometrics* 45(1), 255–268, 1989. DOI:
+[10.2307/2532051](https://doi.org/10.2307/2532051). Cited for the moment
+estimator of the concordance correlation (abstract read); its variance, as
+corrected in a later note, is not implemented. Metadata checked against
+Crossref.
+
+## REF-AIAG-MSA-2010
+
+Automotive Industry Action Group. *Measurement Systems Analysis Reference
+Manual*, 4th edition, 2010. ISBN 978-1-60-534211-5. Cited only for the
+convention of the multiplier 1.41 in the number of distinct categories; the
+manual was not read, and no decision threshold is taken from it.
