@@ -351,6 +351,11 @@ from .calibration_structural import (
     structural_se_study,
     structural_standard_errors,
 )
+from .consensus_correlated import (
+    CorrelatedConsensus,
+    correlated_consensus,
+    group_effect_covariance,
+)
 from .consistency import (
     ConsistencyTest,
     GlsFusion,
@@ -872,6 +877,16 @@ from .msa_intervals import (
     phase_one_check_standard,
     phase_two_shewhart,
     tau2_q_profile_interval,
+)
+from .msa_nested_destructive import (
+    DestructiveGaugeStudy,
+    DestructiveIntervals,
+    NestedIntervals,
+    destructive_gauge_intervals,
+    destructive_gauge_study,
+    nested_gauge_intervals,
+    satterthwaite_interval,
+    share_interval,
 )
 from .noise_models import (
     Dither,
@@ -1992,4 +2007,15 @@ __all__ = [
     "initial_sequence_estimates",
     "initial_sequence_thinned_sampler",
     "initial_sequence_thinning_rule",
+    "CorrelatedConsensus",
+    "correlated_consensus",
+    "group_effect_covariance",
+    "DestructiveGaugeStudy",
+    "DestructiveIntervals",
+    "NestedIntervals",
+    "destructive_gauge_intervals",
+    "destructive_gauge_study",
+    "nested_gauge_intervals",
+    "satterthwaite_interval",
+    "share_interval",
 ]
