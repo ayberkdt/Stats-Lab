@@ -38,6 +38,12 @@ Main entry points:
         ``Lineage``: covariance through resampling and clock alignment,
         robust summaries without deletion, flags as evidence, and a
         processing lineage with digests.
+    ``dft``, ``welch_psd``, ``stability_suite`` and ``arma_mean_fit``: the
+        Fourier transform with a stated convention, one-sided PSD in
+        units squared per hertz, the seven NIST SP 1065 stability
+        deviations, and the standard uncertainty of the mean of an
+        autocorrelated record; ``zoh_first_order`` is the exact
+        discretization of a first-order sensor.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -169,6 +175,27 @@ from .records import (
     read_indications_csv,
     records_to_csv,
 )
+from .signal import (
+    ArmaMeanFit,
+    SpectralDensity,
+    StabilityEstimate,
+    WindowConstants,
+    ZohFirstOrder,
+    arma_mean_fit,
+    continuous_first_order_step,
+    dft,
+    first_order_step_response,
+    hann_window,
+    idft,
+    long_run_mean_uncertainty,
+    parseval_residual,
+    rfft,
+    stability_estimate,
+    stability_suite,
+    welch_psd,
+    window_constants,
+    zoh_first_order,
+)
 
 __all__ = [
     "REQUIRED_COLUMNS",
@@ -251,4 +278,23 @@ __all__ = [
     "MeasurementProcedure",
     "VarianceShares",
     "variance_shares",
+    "ArmaMeanFit",
+    "SpectralDensity",
+    "StabilityEstimate",
+    "WindowConstants",
+    "ZohFirstOrder",
+    "arma_mean_fit",
+    "continuous_first_order_step",
+    "dft",
+    "first_order_step_response",
+    "hann_window",
+    "idft",
+    "long_run_mean_uncertainty",
+    "parseval_residual",
+    "rfft",
+    "stability_estimate",
+    "stability_suite",
+    "welch_psd",
+    "window_constants",
+    "zoh_first_order",
 ]
