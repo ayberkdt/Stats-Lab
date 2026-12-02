@@ -100,6 +100,14 @@ information, the Schur complement for nuisance parameters with the joint
 against physics-only information gain, an exact design under a cost budget
 by constrained exchange, and one-step-ahead sequential design.
 
+``measurement_design_eig`` (experimental) scores a measurement-aware design
+with the nested Monte Carlo, contrastive and Laplace gain estimators (joint
+and offset-marginalized gain, with MCSE, the declared bias direction and the
+closed form), studies the nested bias against the inner sample size, chooses
+runs that minimize the posterior variance of a declared quantity of interest
+(goal-oriented design), and finds exact designs with setup and changeover
+costs with the run order and total cost reported.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -257,6 +265,24 @@ from .measurement_design import (
     shared_offset_covariance,
     shared_offset_information_gain,
     shared_offset_information_limit,
+)
+from .measurement_design_eig import (
+    ChangeoverCostReport,
+    ChangeoverCosts,
+    ChangeoverDesignResult,
+    DesignGainEstimate,
+    GoalOrientedDesign,
+    InnerBudgetRow,
+    InnerBudgetStudy,
+    best_run_order,
+    changeover_exchange_design,
+    enumerate_changeover_design,
+    estimate_design_information_gain,
+    exact_design_information_gain,
+    goal_oriented_exchange_design,
+    goal_oriented_variance,
+    inner_budget_study,
+    run_order_cost,
 )
 from .measurement_design_ext import (
     BudgetedExchangeResult,
@@ -447,6 +473,22 @@ __all__ = [
     "schur_complement_information",
     "shared_offset_joint_information_gain",
     "simulate_sequential_design",
+    "ChangeoverCostReport",
+    "ChangeoverCosts",
+    "ChangeoverDesignResult",
+    "DesignGainEstimate",
+    "GoalOrientedDesign",
+    "InnerBudgetRow",
+    "InnerBudgetStudy",
+    "best_run_order",
+    "changeover_exchange_design",
+    "enumerate_changeover_design",
+    "estimate_design_information_gain",
+    "exact_design_information_gain",
+    "goal_oriented_exchange_design",
+    "goal_oriented_variance",
+    "inner_budget_study",
+    "run_order_cost",
     "IHCPSensorCandidate",
     "IHCPDesignProblem",
     "IHCPDesignEvaluation",
