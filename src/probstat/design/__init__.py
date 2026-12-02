@@ -132,6 +132,13 @@ gain estimators against the closed form of a linear-Gaussian design, and the
 probability that they rank two designs correctly; the numbers are measurements,
 not rate theorems.
 
+``measurement_research_reduction`` (experimental, research direction R-C, no
+novelty claim) adds randomized quasi-Monte Carlo, control-variate and
+importance-sampling estimators over a standard normal vector, each with its own
+standard error, the outer-loop integrand of a linear-Gaussian design's gain whose
+inner expectation is exact, and an error study over seeds. Measured error ratios
+hold for the integrand, dimension and budget measured.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -504,6 +511,22 @@ from .measurement_research import (
     state_space_negative_log_likelihood,
     with_first_order_sensor,
 )
+from .measurement_research_reduction import (
+    ControlVariateMean,
+    GainIntegrand,
+    ImportanceSamplingMean,
+    NormalMeanEstimate,
+    OptimalControlVariate,
+    ReductionErrorRow,
+    ReductionErrorStudy,
+    control_variate_normal_mean,
+    gain_integrand,
+    importance_sampling_normal_mean,
+    optimal_control_variate,
+    plain_normal_mean,
+    randomized_qmc_normal_mean,
+    reduction_error_study,
+)
 from .mixtures import (
     ScheffeFit,
     check_mixture,
@@ -761,6 +784,20 @@ __all__ = [
     "state_space_fisher_information",
     "state_space_negative_log_likelihood",
     "with_first_order_sensor",
+    "ControlVariateMean",
+    "GainIntegrand",
+    "ImportanceSamplingMean",
+    "NormalMeanEstimate",
+    "OptimalControlVariate",
+    "ReductionErrorRow",
+    "ReductionErrorStudy",
+    "control_variate_normal_mean",
+    "gain_integrand",
+    "importance_sampling_normal_mean",
+    "optimal_control_variate",
+    "plain_normal_mean",
+    "randomized_qmc_normal_mean",
+    "reduction_error_study",
     "IHCPSensorCandidate",
     "IHCPDesignProblem",
     "IHCPDesignEvaluation",

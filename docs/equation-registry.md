@@ -33326,6 +33326,51 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_research.log_log_slope`, `design.measurement_research.LogLogSlope`.
 - Source: ordinary least squares on the logarithms; [REF-RAINFORTH-ETAL-2018] is cited for the estimator whose bias is measured and for the order it states, not for the value of the slope. Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-036 — Randomized quasi-Monte Carlo mean over a standard normal vector, with an error estimate from replicates
+
+`Q_r = (1/n) sum_i f(Phi^-1(u_{r,i}))`, `mu_hat = (1/R) sum_r Q_r`, `se = s / sqrt(R)`, `s^2 = (1/(R - 1)) sum_r (Q_r - mu_hat)^2`; `u_{r,i}` the points of replicate `r`, each uniform on the unit cube, the replicates independent.
+
+- Domain: `f` square integrable under `N(0, I_d)`, `d <= 1024`, `R >= 2` independent randomizations of `n` points: random digit permutations of the Halton points or a random shift of a rank-1 lattice (`n` prime), both from `sampling.rqmc_mean`.
+- Meaning: every randomized point is uniform on the cube, so each `Q_r` is unbiased for `E f(Z)`; the `Q_r` are independent and identically distributed, so `s^2 / R` is an unbiased estimate of the variance of `mu_hat`. Checked for `f = exp(0.3 sum z)`, `d = 3` (exact `exp(0.135)`) over 40 seeds: the mean of the estimates is within 4 standard errors of the exact value and the mean reported variance agrees with the observed variance of the estimates. At 512 evaluations (8 replicates of 64 Halton points, 8 replicates of 61 lattice points, or 512 plain draws), seed 5 and 100 repetitions, the root-mean-square error is 0.009155 (Halton), 0.008693 (lattice) and 0.03016 (plain), ratios 0.3036 and 0.2882 to plain Monte Carlo. Those ratios are measurements for this integrand, dimension, budget and seed; no rate of convergence is claimed or tested.
+- Code: `design.measurement_research_reduction.randomized_qmc_normal_mean`, `design.measurement_research_reduction.plain_normal_mean`, `design.measurement_research_reduction.NormalMeanEstimate`.
+- Source: derived here; the point sets and their randomizations are those of `sampling.halton` and `sampling.rqmc_mean` (see their registry entries). [REF-OWEN-2013], [REF-L-ECUYER-2018] and [REF-GLASSERMAN-2003] are general references that were not read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-037 — Control variates with estimated optimal coefficients and the closed-form residual variance
+
+`g_adj = g - b'(h - m)`, `b = H^-1 c`, `Var(g_adj) = sigma^2 - c' H^-1 c`, `sigma^2 = Var g`, `H = Cov(h)`, `c = Cov(h, g)`, `m = E h`; the sample version uses `b_hat = S_hh^-1 s_hg` from the same draws, `value = mean(g_adj)`, `se = sd(g_adj) / sqrt(N)`.
+
+- Domain: `q >= 1` controls of known mean, `H` positive definite, `sigma^2 > 0`, `N >= q + 2`.
+- Meaning: `Var(g - b'(h - m))` is the convex quadratic `sigma^2 - 2 b'c + b'Hb`, whose minimizer is `b = H^-1 c`; a grid of coefficients never gives a smaller value. For `g = exp(X)`, `h = X`, `X ~ N(0, 1)`: `sigma^2 = e^2 - e`, `c = sqrt(e)`, `H = 1`, residual `e^2 - 2e`. For the scalar gain integrand of EQ-MEAS-DES-039 with prior variance `s` and noise variance `r`, hand moments give `Var g = s / (s + r)`, `Cov(g, h_1) = s / (2 (s + r))`, `Cov(g, h_2) = -s / (2 (s + r))`, `Var h_j = 1/2`, so the residual is `s r / (s + r)^2` and the ratio `r / (s + r)`. Over seeds the mean squared error of the estimator is 0.005693 against `(e^2 - 2e) / N = 0.004881` (`N = 400`, 300 seeds; plain 0.012986 against 0.011677) and 2.333e-4 against 2.469e-4 for the gain integrand (`s = 4`, `r = 0.5`, 200 seeds). The estimated coefficient makes the estimate biased by order `1 / N` and the reported standard error slightly small; the closed form is the limit.
+- Code: `design.measurement_research_reduction.optimal_control_variate`, `design.measurement_research_reduction.OptimalControlVariate`, `design.measurement_research_reduction.control_variate_normal_mean`, `design.measurement_research_reduction.ControlVariateMean`.
+- Source: derived here (minimizing a quadratic in `b`); [REF-OWEN-2013] and [REF-ROBERT-CASELLA-2004] are general references that were not read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-038 — Plain and self-normalised importance sampling for a normal target, with the effective sample size
+
+`x = m + s e`, `e ~ N(0, I)`, `w = phi(x) / q(x)`, `ln w = sum_k (-x_k^2 / 2 + ln s_k + e_k^2 / 2)`; plain `mean(w g)`, `se = sd(w g) / sqrt(N)`; self-normalised `sum(w g) / sum(w)`, `se = sqrt(sum w^2 (g - value)^2) / sum(w)`; `ESS = (sum w)^2 / sum w^2`.
+
+- Domain: `s_k > 0`, finite weights, `E_q[(w g)^2] < infinity` for the plain form.
+- Meaning: `E_q[w g] = E_phi[g]` and `E_q w = 1`, so the plain form is unbiased; the ratio form is consistent with a bias of order `1 / N`. With the nominal proposal (`m = 0`, `s = 1`) every weight is exactly one and both forms equal the plain Monte Carlo mean of the same stream (checked to 1e-12, ESS `= N`). The weights equal `NormalDist.pdf` ratios (1e-12). For `g = z_0^2 + z_1`, shift 0.5, `N = 500`, 200 seeds: the mean of the plain estimates is 1.010921 (MCSE 0.007434) against 1; `E_q w^2 = exp(|m|^2) = exp(0.5) = 1.648721` against the measured mean of `sum w^2 / N` of 1.638725 (MCSE 0.011966). The ESS equals that of `filtering.effective_sample_size` to 1e-12.
+- Code: `design.measurement_research_reduction.importance_sampling_normal_mean`, `design.measurement_research_reduction.ImportanceSamplingMean`.
+- Source: derived here; `E_q w^2 = exp(|m|^2)` for unit scale is a Gaussian integral done here. [REF-OWEN-2013] and [REF-ROBERT-CASELLA-2004] are general references that were not read for this entry. The scalar, ordinary form of `monte_carlo.estimate_importance_sampling` is the existing one-dimensional counterpart. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-039 — Outer-loop integrand of the expected information gain with the inner expectation exact
+
+`g(z) = (1/2) y' K^-1 y - (1/2) e' C^-1 e + (1/2) ln(det K / det C)`, `y = F theta + e`, `theta = L_S z_theta`, `e = L_C z_e`, `C = R + s 1 1'`, `K = C + F S F'`, `E g = (1/2) ln(det K / det C)`.
+
+- Domain: `F` the `n` by `p` regression rows, `R` positive diagonal, `s >= 0`, `S` positive definite, zero prior mean (the gain of a linear model does not depend on it); `z` a standard normal vector of length `p + n`.
+- Meaning: `ln p(y | theta) - ln p(y)` for the Gaussian linear model with the offset marginalized, so the physics-only gain of EQ-MEAS-DES-012; both quadratic forms have expectation `n`. With `e' C^-1 e = |z_e|^2`, the controls `(|z_theta|^2 - p) / 2` and `(|z_e|^2 - n) / 2` have mean zero. The expectation equals `design.measurement_design_eig.exact_design_information_gain(...).physics_only` to 4.4e-16 for a four-run design with basis `(1, x)` and offset 0 (2.253726 nats), and to 2.2e-16 with offset variance 0.3 (1.770048 nats); for `y = theta + e` it is `(1/2) ln(1 + s / r)`; `g` at one point equals the hand formula to 1e-12.
+- Code: `design.measurement_research_reduction.gain_integrand`, `design.measurement_research_reduction.GainIntegrand`.
+- Source: derived here from the Gaussian density ratio; [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the gain, not re-read for this entry. Only the zero-prior-mean linear-Gaussian case is covered; a nonlinear forward model has no exact inner expectation. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-040 — Error of named estimators against an exact value over seeds
+
+`bias = mean(v_r - v)`, `mcse = sd(v_r - v) / sqrt(R)`, `rmse = sqrt(mean((v_r - v)^2))`, ratio `rmse_a / rmse_b`; repetition `r` of estimator `name` runs on the stream `seed / "estimator" / name / "repetition" / r`.
+
+- Domain: estimators that map a stream to `(value, standard_error)`, a finite exact value, `R >= 2`.
+- Meaning: a description of measured errors at one budget, one integrand and one seed. Equal budgets are the caller's responsibility. Rows and ratio equal a hand computation from known errors at 1e-12.
+- Code: `design.measurement_research_reduction.reduction_error_study`, `design.measurement_research_reduction.ReductionErrorStudy`, `design.measurement_research_reduction.ReductionErrorRow`.
+- Source: derived here; a definition. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
