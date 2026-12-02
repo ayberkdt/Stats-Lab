@@ -8353,6 +8353,30 @@ freedom the following printed pages were read from the document: Section 5.2.11
 Table 9 (p. 42). Greenhall's full algorithm is named on p. 38 and is not 
 printed there; the symbol `p` of the Hadamard limiting form of p. 41 is not 
 defined in the text, so neither is implemented.
+
+## REF-GREENHALL-RILEY-2004
+
+C. A. Greenhall and W. J. Riley. "Uncertainty of stability variances based on
+finite differences." *Proceedings of the 35th Annual Precise Time and Time
+Interval (PTTI) Meeting*, pp. 267-280, 2004 (meeting held 2003). NASA NTRS
+20050061319, <https://ntrs.nasa.gov/citations/20050061319>. Read from the text
+extraction of the PDF; pages 4 to 9 of the PDF (printed pp. 269 to 274) were
+also read as page images where the extraction loses Greek letters and
+fractions. Used for the algorithm of Section 3 (Eqs. (7) to (13), the four
+cases of Section 3.6, Tables 1 to 3) and for the printed edf row of Section 4
+(p. 274). No DOI is given for it here; none was verified.
+
+## REF-WEISS-NIST1436
+
+M. A. Weiss, F. L. Walls, C. A. Greenhall and T. Walter. "Confidence on the
+Modified Allan Variance and the Time Variance." NIST Time and Frequency
+Division publication 1436, <https://tf.nist.gov/general/pdf/1436.pdf>. Read
+from the text extraction of the PDF (a scan with OCR); Table 1 and Tables 4,
+7 and 8 were checked on page images, Tables 5 and 6 only in the OCR text. The
+year is not printed in the text (the
+reference list cites 1995 submissions), so none is given. Used for the edf
+values of the modified Allan and time variances under white PM (all of
+Table 4) and for the N = 1025 rows of Tables 5 to 8.
 ## REF-LOMB-1976
 
 N. R. Lomb. "Least-squares frequency analysis of unequally spaced data."
