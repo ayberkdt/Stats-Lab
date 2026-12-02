@@ -7371,7 +7371,627 @@ tilted.effective_sample_size  # 1583.92
 The study estimators are recorded as [EQ-MEAS-DES-036] to
 [EQ-MEAS-DES-040].
 
-## 102. How the numbers in this guide are checked
+## 102. Bounded mixtures, a Graeco-Latin square of order 12 and crossover trials with random subjects
+
+Three gaps of the classical designs are closed in `design.bounded_mixture_crossover`.
+
+A mixture region with lower bounds `L_i` and upper bounds `U_i` is fitted in
+the lower pseudo-components `x'_i = (x_i - L_i) / (1 - L)`, `L = sum L_i`,
+which map the region onto a region with the lower bounds at zero
+(`to_pseudo_components`, `from_pseudo_components`). A Scheffe polynomial of
+any of the four models in `x'` is a Scheffe polynomial of the same model in
+`x`: the coefficients are related by an exact rational matrix `M`
+(`pseudo_coefficient_map`), so `fit_scheffe_bounded` fits in the better
+conditioned pseudo-components and returns both the fit in the original
+components and the mapped coefficients, with their largest difference. The
+candidate set (extreme vertices, facet centroids, overall centroid) comes with
+a check against `enumerate_vertices_bruteforce`, which solves every choice of
+`q - 1` active bound constraints exactly and does not use the construction it
+checks, and with a test that the set supports the model
+(`bounded_mixture_candidates`). The map is exact for up to six components, the
+enumeration for up to eight.
+
+`graeco_latin_square(12)` is the direct product of the orthogonal pair of order 3
+and the pair of order 4 (`graeco_latin_direct_product`); the cell holds the
+symbol `4 a + b` for the order-3 symbol `a` and the order-4 symbol `b`, and
+`count_graeco_latin_pairs` counts every one of the 144 pairs once. Any order
+whose prime-power factors are all built by `mols` and at least 3 works the same
+way (15, 20, 21, 24, 28, 35). An order that is 2 modulo 4 has the factor 2,
+which has no orthogonal pair, so orders 6, 10 and 14 are refused; no
+construction for them is implemented (for order 6 no square exists).
+
+A crossover trial with random subjects is fitted by REML with one random
+intercept per subject (`analyze_crossover_random_subjects`). When every subject
+has the same mean of every coded effect column, the estimates of the period and
+direct effects equal the fixed-subject least squares for every variance ratio,
+because the between-subject part of the normal equations vanishes; this holds
+for a Williams design without carryover and is read from the exact
+`subject_mean_spread`. With first-order carryover the subject mean of the
+carryover columns depends on the last treatment of the sequence (spread `2 / t`),
+so the two analyses differ and the fit says so (`subject_balanced`).
+`compare_with_fixed_subject_ls` reports the differences from the exact rational
+fit. The records are [EQ-MEAS-DOE-060] to [EQ-MEAS-DOE-064].
+
+```python
+import random
+
+from probstat.design import (
+    analyze_crossover_random_subjects,
+    bounded_mixture_candidates,
+    compare_with_fixed_subject_ls,
+    count_graeco_latin_pairs,
+    fit_scheffe_bounded,
+    graeco_latin_square,
+    subject_mean_spread,
+    to_pseudo_components,
+    williams_design,
+)
+
+lower = (0.1, 0.2, 0.1)
+upper = (0.6, 0.7, 0.5)
+cand = bounded_mixture_candidates(lower, upper)
+rows = list(cand.candidate_points)
+truth = (3.0, -2.0, 4.5, 6.0, -5.0, 1.5)
+pseudo = to_pseudo_components(rows, lower)
+response = [
+    sum(b * f for b, f in zip(truth, (*p, p[0] * p[1], p[0] * p[2], p[1] * p[2])))
+    for p in pseudo
+]
+fit = fit_scheffe_bounded(rows, response, lower, upper)
+
+latin, greek = graeco_latin_square(12)
+count = count_graeco_latin_pairs(latin, greek)
+
+rng = random.Random(4)
+design = williams_design(3, replicates=2)
+subject = [rng.gauss(0.0, 1.5) for _ in range(design.subjects)]
+y = [
+    [
+        10.0 + 0.5 * design.sequences[i][j] + subject[i] + rng.gauss(0.0, 1.0)
+        for j in range(design.periods)
+    ]
+    for i in range(design.subjects)
+]
+mixed = analyze_crossover_random_subjects(design, y)
+check = compare_with_fixed_subject_ls(design, y, mixed)
+carry = analyze_crossover_random_subjects(design, y, carryover=True)
+
+len(cand.vertices)  # 6
+cand.vertices_agree  # True
+cand.supports_model  # True
+fit.pseudo_fit.coefficients[3]  # 6.00000
+fit.mapped_coefficients[3]  # 16.6667
+fit.coefficient_discrepancy < 1e-9  # True
+count.distinct_pairs  # 144
+count.max_multiplicity  # 1
+mixed.subject_balanced  # True
+mixed.direct_difference(0, 1).estimate  # -0.67981
+mixed.direct_difference(0, 1).standard_error  # 0.400431
+check.max_direct_difference < 1e-9  # True
+float(subject_mean_spread(design, carryover=True))  # 0.666667
+carry.subject_balanced  # False
+```
+
+## 103. Probability boxes for quotients, minima and maxima, and what is known about the dependence
+
+`uq.interval_pbox` bounds a sum or a product of two inputs. A measurement
+function also divides, takes minima and maxima, and is often monotone in each
+input without being one of these. `uq.pbox_operations` supplies two things. For
+independent inputs, `pbox_monotone` pairs the cells of the two boxes and
+maps each pair to the interval between the values of the function at the two
+corners given by the direction of each argument (`pbox_quotient`,
+`pbox_minimum` and `pbox_maximum` are the named cases; the direction is the
+caller's claim, and a reversed cell image is refused). When nothing is known
+about the dependence, `dependency_bounds` applies the Frechet inequalities to
+the events `{X <= t, Y <= u}` and `{X > t, Y > u}` and needs only evaluations
+of the function, so any function that is monotone in each argument and
+continuous works (derived here; for the sum and the product it reproduces
+`frechet_cdf_bounds`).
+
+The result without dependence information is wide, and it is the right answer
+when nothing is known. If the pair is known to be positively quadrant
+dependent, `P(X <= t, Y <= u) >= F(t) G(u)`, the bounds of a product (and of
+any function that increases in both inputs) narrow; for a quotient the helping
+sign is negative quadrant dependence, and the opposite sign returns the
+dependence-free bounds. This is stronger than a known sign of a rank
+correlation, which is not enough by itself: the declared property is quadrant
+dependence, and the Farlie-Gumbel-Morgenstern copula with `theta >= 0` and any
+mixture of the comonotone and independent couplings have it. The tests check
+the bounds against every permutation and every joint table of a grid on three
+and four equal atoms, where they are attained, and against ten seeded
+copulas, whose empirical distribution functions stay inside. The cell
+ends must be finite (clip an unbounded law to a quantile range first).
+
+```python
+from probstat.distributions import Triangular, Uniform
+from probstat.uq import (
+    minmax_cdf_bounds,
+    pbox_from_law,
+    pbox_quotient,
+    product_dependency_bounds,
+    quotient_dependency_bounds,
+)
+
+x = pbox_from_law(Uniform(1.0, 2.0), 40)
+y = pbox_from_law(Triangular(0.5, 1.0, 1.5), 40)
+ratio = pbox_quotient(x, y, cells=400)
+ratio.cdf_bounds(1.5)[0]  # 0.4775
+ratio.cdf_bounds(1.5)[1]  # 0.525
+free = quotient_dependency_bounds(x, y, [1.5])
+free.lower[0]  # 0.05
+free.upper[0]  # 0.95
+neg = quotient_dependency_bounds(x, y, [1.5], dependence="nqd")
+neg.lower[0]  # 0.25
+neg.upper[0]  # 0.750625
+u = pbox_from_law(Uniform(0.0, 1.0), 60)
+product_dependency_bounds(u, u, [0.5]).upper[0]  # 1
+product_dependency_bounds(u, u, [0.5], dependence="pqd").upper[0]  # 0.915
+minmax_cdf_bounds(u, u, [0.5], operation="max").lower[0]  # 0.25
+minmax_cdf_bounds(u, u, [0.5], operation="max", dependence="any").upper[0]  # 0.516667
+```
+
+The quotient of the two laws has `P(X / Y <= 1.5)` between 0.4775 and 0.525
+for independent inputs, between 0.05 and 0.95 with no dependence information
+and between 0.25 and 0.7506 when the inputs are negatively quadrant dependent.
+The block above was run in this form (every comment is the printed value to
+six significant digits; 1.0 prints as 1).
+
+The operations, the dependence-free bounds, the minimum and maximum bounds
+and the quadrant-dependence bounds are recorded as [EQ-MEAS-GUM-050] to
+[EQ-MEAS-GUM-053].
+
+## 104. Interval-censored calibration records and a Brownian drift of the error
+
+An out-of-tolerance state is only found at a check. An instrument that was in
+tolerance at 1.0 and out of tolerance at 1.5 crossed the limit somewhere in
+`(1.0, 1.5]`; one that was still in tolerance at its last check has a crossing
+time beyond it. Treating the check time as the crossing time makes the fitted
+law too long. `interval_record_from_checks` turns the outcomes of the checks of
+one instrument into an `IntervalOotRecord` `(lower, upper]` (the upper bound is
+infinite when every check passed, and the lower bound is zero when the first
+check already failed), and `fit_interval_weibull` maximizes the Weibull
+likelihood with the term `S(L) - S(R)` per interval, `f(t)` per exact time and
+`S(L)` per right-censored record. With exact and right-censored records only it
+returns the fit of `fit_weibull_oot`, and intervals that shrink to points tend
+to the same fit in proportion to their width. `IntervalWeibullFit.to_oot_fit()`
+passes the law to `weibull_interval` and `cost_optimal_interval`.
+
+The error of an instrument can also be modelled as a Brownian motion with
+drift, `e(t) = e(0) + mu t + sigma W(t)`, read at calibrations without noise.
+`fit_brownian_drift` returns the maximum-likelihood drift (total change over
+total time) and diffusion from the increments of one or several histories, and
+`brownian_stay_probability` gives the probability that the error has stayed
+inside two limits at every moment up to a time (not only at the checks), from
+the first-passage law of a Brownian motion with drift through two barriers (a
+classical result, evaluated here by two series that are checked against each
+other and against simulation). `brownian_interval` finds the longest interval
+that keeps this probability at or above a target, with an optional lower
+confidence limit from the delta method. The confidence limits are asymptotic
+and slightly anti-conservative for small samples, and every interval is a
+recommendation for a person to review, never an expiry date.
+
+```python
+from probstat.measurement import (
+    DriftHistory,
+    brownian_interval,
+    brownian_stay_probability,
+    fit_brownian_drift,
+    fit_interval_weibull,
+    interval_record_from_checks,
+    weibull_interval,
+)
+
+checks = [0.5, 1.0, 1.5, 2.0, 2.5]
+records = [
+    interval_record_from_checks(checks, [False, True, True, True, True]),
+    interval_record_from_checks(checks, [False, False, True, True, True]),
+    interval_record_from_checks(checks, [False, False, True, True, True]),
+    interval_record_from_checks(checks, [False, False, False, True, True]),
+    interval_record_from_checks(checks, [True, True, True, True, True]),
+    interval_record_from_checks(checks, [False, False, False, False, True]),
+    interval_record_from_checks(checks, [False, False, False, False, False]),
+    interval_record_from_checks(checks, [False, False, False, False, False]),
+    interval_record_from_checks(checks, [False, False, False, True, True]),
+    interval_record_from_checks(checks, [False, True, True, True, True]),
+]
+fit = fit_interval_weibull(records)
+records[2].upper  # 1.5
+fit.eta  # 1.85738
+fit.beta  # 1.67425
+fit.loglik  # -17.5386
+weibull_interval(fit.to_oot_fit(), 0.9).point_interval  # 0.484353
+histories = [
+    DriftHistory((0.0, 0.5, 1.0, 1.5, 2.0), (0.0, 0.05, 0.12, 0.11, 0.2)),
+    DriftHistory((0.0, 0.5, 1.0, 2.0), (0.0, 0.02, 0.1, 0.15)),
+]
+drift = fit_brownian_drift(histories)
+drift.drift  # 0.0875
+drift.sigma  # 0.0488072
+brownian_stay_probability(1.0, drift.drift, drift.sigma, -0.2, 0.2)  # 0.984789
+brownian_stay_probability(4.0, drift.drift, drift.sigma, -0.2, 0.2)  # 0.0410743
+brownian_interval(drift, 0.9, -0.2, 0.2).point_interval  # 1.35339
+brownian_interval(drift, 0.9, -0.2, 0.2, confidence=0.95).interval  # 0.896725
+```
+
+The interval-censored likelihood, the Brownian fit, the stay probability
+and the interval are recorded as [EQ-MEAS-TRC-030] to [EQ-MEAS-TRC-033].
+
+## 105. Run length and detection delay of a chart when the readings are autocorrelated
+
+The average run length of `ewma_arl` and `cusum_arl` is exact for independent
+readings. Telemetry is rarely independent: with a lag-one autocorrelation `phi`
+the readings are a stationary AR(1) process, and the chart signals sooner (for
+`phi > 0`) or later (for `phi < 0`) than the independent theory says.
+`false_alarm_study` simulates that effect; `ewma_arl_ar1` and `cusum_arl_ar1`
+compute it. The statistic alone is not a Markov chain, but the pair of the
+statistic and the last noise value is, so the mean remaining run length
+`u(y, z)` solves an integral equation. The library solves it by a Nystroem
+method (derived here): Chebyshev nodes and Lagrange interpolation in both
+coordinates, Gauss-Legendre quadrature of the integral over the next noise
+value, and one dense linear solve. At `phi = 0` it reproduces the Brook-Evans
+chain, and the number of nodes `n_states` and `n_z` should be raised until the
+value stops changing (long run lengths and `|phi|` near one need more).
+
+`ewma_delay_ar1` and `cusum_delay_ar1` give the conditional expected delay
+`E[T - tau | T > tau]` of a sustained mean shift that starts after `tau`
+in-control readings, given that no signal came earlier; `tau = 0` is the
+zero-state run length of the shifted process. The residual charts
+`ewma_residual_delay` and `cusum_residual_delay` monitor the one-step
+prediction errors `(z_t - phi z_(t-1)) / sqrt(1 - phi^2)` for a known `phi`.
+They are independent in control, so the in-control run length is the
+independent value for every `phi`, but a persistent shift `delta` appears in
+them only as `delta (1 - phi) / sqrt(1 - phi^2)` after the first changed
+reading. The residual chart is therefore the slower detector of a persistent
+shift for `phi > 0` and the faster one for `phi < 0`. The two-sided CUSUM, an
+estimated `phi` and a steady-state delay are not implemented.
+
+```python
+from probstat.measurement import (
+    cusum_arl,
+    cusum_arl_ar1,
+    cusum_delay_ar1,
+    ewma_arl,
+    ewma_arl_ar1,
+    ewma_delay_ar1,
+    ewma_residual_delay,
+)
+
+grid = {"n_states": 16, "n_z": 14}
+independent = ewma_arl(0.2, 2.0)
+positive = ewma_arl_ar1(0.2, 2.0, phi=0.5, **grid)
+negative = ewma_arl_ar1(0.2, 2.0, phi=-0.5, n_states=18, n_z=16)
+reading = ewma_delay_ar1(0.2, 2.0, phi=0.5, shift=1.0, change_time=5, **grid)
+residual = ewma_residual_delay(0.2, 2.0, phi=0.5, shift=1.0, change_time=5)
+cusum_pos = cusum_arl_ar1(0.5, 2.5, phi=0.5, **grid)
+cusum_delay = cusum_delay_ar1(0.5, 2.5, phi=0.5, shift=1.0, change_time=5, **grid)
+
+independent  # 44.5245
+positive  # 17.7411
+negative  # 522.125
+positive / independent  # 0.398457
+reading  # 6.02581
+residual  # 9.66919
+cusum_arl(0.5, 2.5)  # 68.1843
+cusum_pos  # 34.2516
+cusum_delay  # 5.98261
+```
+
+The equations are recorded as [EQ-MEAS-QC-050] to [EQ-MEAS-QC-053].
+
+## 106. Noise parameters fitted from repeated readings and a stochastic aging rate
+
+The noise of a reading often grows with its level, and a variance of the form
+`v(x) = a + b x^2` (a floor plus a part that grows with the square of the
+level) is the simplest law that says so. `level_statistics` reduces repeated
+readings at several levels to their counts and mean squares (about the group
+mean, or about known means), and `fit_variance_function` maximizes the normal
+likelihood with `a, b >= 0`: the interior point by Fisher scoring, and the two
+boundary maxima (`b = 0`, `a = 0`) in closed form, the best of the three being
+the estimate. The fit reports which boundary it sits on, because a boundary
+estimate has no Wald interval. `wald_interval` gives `b_hat +- z sd` from the
+expected information, and `profile_slope_interval` the set of slopes whose
+likelihood ratio against the maximum stays under `z^2`, with the offset
+maximized out for each slope; the profile interval is not symmetric and is
+clipped at zero. `slope_interval_coverage` simulates records at a known truth
+with a fixed seed and reports the share of intervals that cover it with its
+Monte Carlo standard error: a diagnostic, not a guarantee. The readings are
+treated as real numbers, so the rounding of codes is not part of the
+likelihood, and with a free mean per level the maximum-likelihood variances
+are biased downward by `(n_i - 1) / n_i`.
+
+A sensitivity that ages is rarely a straight line in time. `AgingModel` takes
+the state `(s, r)`, the sensitivity and its aging rate, and lets each be a
+random walk or a mean-reverting process (`StateProcess`); readings are
+`y_k = x_k s_k + e_k` of a known reference `x_k`. `aging_filter` runs a Kalman
+filter and returns the sensitivity after each reading with its covariance and
+the log-likelihood of the innovations; `predict_aging` carries the last state
+to the date of the next use, where the uncertainty has grown with the process
+variance. With zero process variance the filter is the Bayesian linear
+regression of the readings on `(s_0, r)`, the deterministic linear aging of the
+response, and the tests check that to 1e-12; with process noise it equals the
+dense Gaussian conditioning of all states to 1e-10. The process variances and
+the noise standard deviation are inputs, not estimates, and a filter run with
+too small a process variance is too confident.
+
+```python
+import random
+
+from probstat.measurement import (
+    AgingModel,
+    StateProcess,
+    aging_filter,
+    fit_variance_function,
+    level_statistics,
+    predict_aging,
+    profile_slope_interval,
+    simulate_level_readings,
+    wald_interval,
+)
+
+levels = (1.0, 2.0, 3.0, 4.0, 5.0)
+readings = simulate_level_readings(levels, [20] * 5, 0.3, 0.05, random.Random(5))
+fit = fit_variance_function(level_statistics(levels, readings))
+wald = wald_interval(fit, "slope", 0.9)
+profile = profile_slope_interval(fit, 0.9)
+fit.offset  # 0.343796
+fit.slope  # 0.0653113
+fit.log_likelihood  # -137.321
+wald.lower  # 0.0336613
+wald.upper  # 0.0969612
+profile.lower  # 0.0394466
+profile.upper  # 0.100253
+
+model = AgingModel(StateProcess(0.002), StateProcess(0.0005), 0.05)
+times = (0.0, 0.7, 1.5, 2.0, 3.2, 4.1, 5.0)
+inputs = (1.0, 0.5, 2.0, 1.5, 0.8, 1.2, 1.0)
+codes = (1.02, 0.55, 2.1, 1.49, 0.9, 1.31, 1.18)
+state = aging_filter(times, inputs, codes, model, (1.0, 0.02), (0.04, 0.003, 0.01))
+now = predict_aging(state, 8.0)
+state.sensitivity  # 1.1579
+state.sensitivity_sd  # 0.04131
+now.sensitivity  # 1.26497
+now.sensitivity_sd  # 0.158778
+```
+
+The variance-function fit, its intervals and the aging filter are recorded
+as [EQ-MEAS-INST-020] to [EQ-MEAS-INST-023].
+
+## 107. Lot-level risks of several items and the requirement report
+
+A lot of `k` items is accepted when every reading falls in its acceptance
+interval and is conforming when every true value falls in its tolerance
+interval. With correlated true values and correlated errors (for example a
+shared calibration) the lot risks are not products of the single-item risks:
+`R_C = P(accept) - P(accept, conform)` and `R_P = P(conform) - P(accept,
+conform)`, where the three probabilities are rectangle probabilities of normal
+vectors, `y` over the acceptance box, `q` over the tolerance box and `(q, y)`
+over the product of the two. `LotModel` holds the means, standard deviations
+and correlation matrices of the true values and of the errors,
+`normal_box_probability` evaluates a rectangle probability by separation of
+variables along the Cholesky factor, and `lot_global_risks` assembles the risks.
+Items with no process and no error correlation to the others form independent
+blocks whose probabilities multiply, so independent items cost `k`
+two-dimensional problems and give the product of the single-item results. At
+`k = 2` the results equal `pair_global_risks`.
+
+Two deterministic rules integrate the outer levels. A tensor Gauss-Legendre rule
+on the Gaussian-weighted integrand converges geometrically and reports its
+difference to a rule with three quarters of the nodes; it is used while the node
+count stays within a budget (up to `k = 3`). Beyond that a fixed Korobov lattice
+with eight fixed shifts is used and the error estimate is the standard error of
+its copies, a heuristic and not a bound: about `1e-4` for `k = 5` at the default
+size. The lattice results are reproducible, since the points and shifts are
+fixed. For exchangeable non-negative correlations the lot probabilities also
+equal a two-factor integral of products of bivariate normal rectangles, which
+the tests use as an independent reference.
+
+A `RequirementReport` is the record of one decision: the specification, the
+decision rule and its guard band, the measured value and standard uncertainty,
+the decision, the specific risks (the conformance probability under a flat
+prior, `1 - P` for accepting and `P` for rejecting), the global risks for a
+normal process, the lot risks and the names of the methods. Its `render` is a
+fixed text and its `digest` the SHA-256 of that text, so two reports have the
+same digest exactly when every recorded field has the same printed form.
+
+```python
+from probstat.risk import LotModel, lot_global_risks, requirement_report
+
+single = LotModel((10.0,), (1.0,), ((1.0,),), (0.25,), ((1.0,),))
+one = lot_global_risks(
+    single, lower=8.0, upper=12.0, accept_lower=8.5, accept_upper=11.5
+)
+limits = {"lower": -1.5, "upper": 1.5, "accept_lower": -1.2, "accept_upper": 1.2}
+shared = {
+    "process_mean": 0.0,
+    "process_sd": 1.0,
+    "process_correlation": 0.5,
+    "error_sd": 0.4,
+    "error_correlation": 0.3,
+}
+lot3 = LotModel.exchangeable(3, **shared)
+lot5 = LotModel.exchangeable(5, **shared)
+apart3 = LotModel.exchangeable(
+    3, **{**shared, "process_correlation": 0.0, "error_correlation": 0.0}
+)
+risks3 = lot_global_risks(lot3, **limits)
+risks5 = lot_global_risks(lot5, **limits)
+apart = lot_global_risks(apart3, **limits)
+report = requirement_report(
+    "lot-3",
+    "resistance",
+    "ohm",
+    measured_value=11.0,
+    standard_uncertainty=0.25,
+    lower=8.0,
+    upper=12.0,
+    guard_band=0.5,
+    process=(10.0, 1.0),
+    lot=risks3,
+)
+
+one.consumer_risk  # 0.000194615
+one.producer_risk  # 0.100304
+risks3.consumer_risk  # 0.0152969
+risks3.producer_risk  # 0.260158
+apart.consumer_risk  # 0.0163093
+risks3.methods  # ('tensor',)
+risks5.consumer_risk  # 0.0150175
+risks5.methods  # ('lattice',)
+risks5.error_estimate  # 0.000115877
+apart.blocks  # ((0,), (1,), (2,))
+report.decision  # accept
+report.lot_items  # 3
+len(report.digest())  # 64
+report.digest()[:12]  # 37c2eab2727f
+```
+
+With the correlations set to zero the consumer's risk of the three items is 0.0163
+instead of 0.0153: the correlation changes the lot risk although it changes
+neither the single-item risks nor the marginal probabilities.
+
+The rectangle probability, the lot risks and the report are recorded as
+[EQ-MEAS-CONF-040] to [EQ-MEAS-CONF-042].
+
+## 108. Designs for a covariance that depends on the parameters, and a source likelihood as an inverse study
+
+When the noise of a reading grows with the signal, the covariance of the data
+depends on the parameters being estimated, and the information of a design is
+no longer `J' R^-1 J`. For `y ~ N(mu(theta), R(theta))` it is
+`I_ij = mu_i' R^-1 mu_j + 1/2 tr(R^-1 R_i R^-1 R_j)`: the information in the
+mean plus the information in the noise level. `ParameterGaussianModel` holds
+`mu(theta)` and `R(theta)` as functions (exact derivatives when given, central
+differences otherwise) and returns the two terms, the log-likelihood and the
+score `mu_i' R^-1 r + 1/2 (r' R^-1 R_i R^-1 r - tr(R^-1 R_i))`. The score is
+derived here; the tests check it against central differences of a dense normal
+density, check the information against the negative Hessian of the closed-form
+expected log-likelihood, and check by seeded simulation that the score has mean
+zero and covariance `I` within Monte Carlo standard errors. `rank_designs`
+orders candidate designs by the D criterion `ln det I` or the A criterion
+`tr(I^-1)` at one parameter value, and a design whose information is
+numerically singular never wins. The ranking is local: the information of a
+design depends on the parameter. `fixed_covariance_model` turns a
+`SourceLikelihood` into the same kind of model; its covariance term is zero
+and its information is the `J' Sigma^-1 J` of the likelihood.
+
+`source_inverse_problem` turns the same likelihood into the problem that
+`InverseStudy` runs: the mean model with its registered Jacobian is the
+forward map, the shared-reference covariance is the noise covariance (so
+readings of one reference stay correlated in the study), and the prior is
+independent Gaussian. The study's likelihood has no normalizing constant, so
+the wrapper adds it, and the log-Jacobian of a registered change of variables
+of the data, and its `log_likelihood` equals `SourceLikelihood.log_likelihood`
+at every parameter value. `run` performs the MAP stage and returns a
+`SourceInverseRun` that states the SHA-256 digest of the source graph record,
+the digest of the data, the prior, the seed and the MAP, with its own digest;
+reading it back refuses a document whose digest does not match. The graph is
+passed next to the likelihood because the likelihood does not expose it, and
+the wrapper refuses a pair with different covariances.
+
+```python
+import math
+from probstat.design import ParameterGaussianModel, fixed_covariance_model, rank_designs
+from probstat.uq import (
+    MeasurementSource,
+    SourceGraph,
+    SourceLikelihood,
+    SourceObservation,
+    SourceScope,
+    Transformation,
+)
+from probstat.workflow import SourceInverseRun, source_inverse_problem
+
+
+# Readings y_i ~ N(beta x_i, s^2 + 0.8 beta^2 x_i^2): the noise grows with the signal.
+def readings(points):
+    n = len(points)
+    return ParameterGaussianModel(
+        lambda th: tuple(th[0] * x for x in points),
+        lambda th: [
+            [
+                th[1] ** 2 + 0.8 * th[0] ** 2 * points[i] ** 2 if i == j else 0.0
+                for j in range(n)
+            ]
+            for i in range(n)
+        ],
+        2,
+    )
+
+
+theta = (1.2, 0.5)
+model = readings((0.2, 1.5, 2.2))
+parts = model.fisher(theta)
+candidates = {
+    "A": readings((0.2, 1.5, 2.2)),
+    "B": readings((0.6, 1.0, 1.5)),
+    "C": readings((1.0, 1.5, 2.2)),
+}
+ranked = rank_designs(candidates, theta, criterion="D")
+
+parts.mean_term[0][0]  # 1.75760
+parts.variance_term[0][0]  # 2.46117
+parts.total[0][0]  # 4.21877
+parts.total[1][1]  # 5.78027
+ranked[0].name  # A
+ranked[0].d_value  # 3.16446
+ranked[1].name  # B
+ranked[2].d_value  # 0.0862996
+rank_designs(candidates, theta, criterion="A")[0].a_value  # 0.422327
+
+# The same information from a source-graph likelihood with a fixed covariance.
+sources = [
+    MeasurementSource("ref", 0.3, scope=SourceScope.REFERENCE),
+    MeasurementSource("rep", 0.1, scope=SourceScope.OBSERVATION),
+]
+observations = [
+    SourceObservation("y1", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    SourceObservation("y2", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    SourceObservation("y3", {"ref": 1.0, "rep": 1.0}, {"reference": "R2"}),
+]
+graph = SourceGraph(sources, observations)
+times = (1.0, 2.0, 3.0)
+level = Transformation(
+    "level",
+    1,
+    lambda t: tuple(t[0] * math.exp(-t[1] * x) for x in times),
+    lambda t: tuple(
+        (math.exp(-t[1] * x), -t[0] * x * math.exp(-t[1] * x)) for x in times
+    ),
+    input_dim=2,
+    output_dim=3,
+)
+like = SourceLikelihood(graph, level)
+data = (1.6, 1.1, 0.7)
+fixed = fixed_covariance_model(like, 2)
+fixed.depends_on_parameters((2.0, 0.4))  # False
+abs(
+    fixed.information((2.0, 0.4))[0][0] - like.information((2.0, 0.4))[0][0]
+) < 1e-12  # True
+
+# The same likelihood as an inverse study, with a recorded run.
+wrapped = source_inverse_problem(
+    like,
+    graph,
+    data,
+    prior_mean=[1.5, 0.5],
+    prior_sd=[2.0, 1.0],
+    mean_model_id="level@1",
+)
+abs(
+    wrapped.log_likelihood((2.0, 0.4)) - like.log_likelihood((2.0, 0.4), data)
+) < 1e-12  # True
+run = wrapped.run(seed=3)
+run.converged  # True
+run.map_point[0]  # 2.28733
+run.map_point[1]  # 0.383187
+SourceInverseRun.from_json(run.canonical_json()) == run  # True
+run.matches(graph, data)  # True
+run.matches(graph, (1.6, 1.1, 0.71))  # False
+```
+
+The information, the score, the design ranking and the wrapper are
+recorded as [EQ-MEAS-SRC-020] to [EQ-MEAS-SRC-023].
+
+## 109. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -8266,3 +8886,74 @@ has not been made.
   size of an importance sampler means degenerate weights: read
   `effective_sample_size` before the estimate, and use the plain form when
   unbiasedness matters more than variance.
+- A crossover model with first-order carryover does not give the same estimates
+  with random and with fixed subject effects, not even in a Williams design: the
+  subject mean of the carryover columns depends on the last treatment of the
+  sequence, so the subjects carry information on carryover. The equality of
+  `analyze_crossover_random_subjects` and the fixed-subject least squares holds
+  when `subject_mean_spread` is zero (a design without carryover in which every
+  subject receives every treatment equally often); read `subject_balanced`
+  before treating the two as interchangeable.
+- A Graeco-Latin square of order 10 or 14 is refused because no construction is
+  implemented, not because the order was shown to have none (for order 6 none
+  exists); the direct product needs an orthogonal pair for every prime-power
+  factor and the factor 2 has none. The coefficient map of
+  `fit_scheffe_bounded` maps coefficients only: the standard errors of the fit
+  in pseudo-components are not those of the original coefficients.
+- **A sign of the correlation is not quadrant dependence.** The tighter
+  bounds of `dependence="pqd"` and `"nqd"` assume `P(X <= t, Y <= u)` is at
+  least (at most) `F(t) G(u)` everywhere. A positive Spearman coefficient
+  does not imply it (the tests hold a three-atom table with coefficient 0.125
+  that fails the condition), and the opposite sign (negative for a
+  product, positive for a quotient) gives no gain: the dependence-free bounds
+  come back.
+- **The function is the caller's claim.** `pbox_monotone` and
+  `dependency_bounds` check only the grid of cell ends and refuse a reversed
+  cell image; a function that is not monotone between the ends, or the wrong
+  `directions`, can still give invalid bounds. The cell ends must be finite, so
+  clip an unbounded law (for example with `pbox_from_quantile_bounds`) before
+  dividing, and a divisor must stay above zero.
+- A check at which an instrument was found out of tolerance bounds the
+  crossing time from above only; fitting the check time as an exact event time
+  makes the Weibull scale too long (on 400 simulated instruments checked every
+  0.5 units: 2.25 against 2.02 for the interval fit, true value 2). Use
+  `interval_record_from_checks` and `fit_interval_weibull`.
+- The stay probability of the Brownian model is the probability of no exit at
+  any time, which is lower than the probability of being inside at one time,
+  and it assumes errors read without noise: a reading with noise inflates the
+  fitted diffusion and shortens the interval.
+- The run length under autocorrelation is a property of the grid as well as of
+  the chart: raise `n_states` and `n_z` until `ewma_arl_ar1` and
+  `cusum_arl_ar1` stop changing, especially for a negative `phi` with wide
+  limits (EWMA `lambda = 0.2`, `L = 2`, `phi = -0.5` is 504 on the
+  (12, 10) grid and 522 on (18, 16)) and for `|phi|` near one.
+- A chart of prediction errors keeps the in-control run length of independent
+  data, but it hides part of a persistent shift when `phi > 0`: the shift seen
+  after the first changed reading is `delta (1 - phi) / sqrt(1 - phi^2)`, so
+  the residual chart can be much slower than the chart of the readings.
+- A variance function fitted from repeated readings treats the readings as real
+  numbers and, with a free mean per level, underestimates the variances by
+  `(n_i - 1) / n_i`; an estimate with `b = 0` or `a = 0` sits on the boundary,
+  has no Wald interval and gets a profile interval clipped at zero.
+- The aging filter takes the process variances and the noise standard deviation
+  as given; if they are too small it is too sure of the current sensitivity,
+  and a prediction to a later date widens only as fast as the process variance
+  says.
+- The error estimate of a lot risk with `k >= 4` comes from eight shifted copies
+  of a lattice rule: it is a standard error of a heuristic, not a bound, and the
+  default (about `1e-4` at `k = 5`) is far from the `1e-14` of the tensor rule at
+  `k = 2` (its own estimate is about `1e-6` at `k = 3`); raise `lattice_points` to 16381 or compare with the exact
+  exchangeable integral when a risk of the order `1e-4` matters.
+- A requirement report is a record, not a proof: its digest says that two
+  reports print the same fields, not that the risks were computed from the other
+  fields or that the model behind them was right; a lot risk copied from a
+  different limit set or model is accepted as given.
+- Using `J' R^-1 J` when the covariance depends on the parameters: it leaves
+  out the trace term, which for noise that grows with the signal is as large as
+  the mean term (in the guide example 2.46 against 1.76 for the first
+  parameter), and it can change which design is chosen. Use
+  `ParameterGaussianModel.information`, and remember that the ranking holds at
+  the parameter value where it was computed.
+- Reading the MAP of the wrapped study as the maximum-likelihood point: it
+  maximises likelihood times prior. A weak prior brings it close, never onto
+  it; maximise `SourceInverseProblem.log_likelihood` for the likelihood alone.

@@ -7,10 +7,10 @@
  "repository": {
   "licence": "BSD-3-Clause",
   "figure_text_floor_pt": 9.0,
-  "tests_floor": 9600,
-  "equations_floor": 2700,
+  "tests_floor": 9700,
+  "equations_floor": 2750,
   "references_floor": 1150,
-  "adrs_floor": 220,
+  "adrs_floor": 230,
   "questions": 8,
   "statistics_questions": 10,
   "packages": 36,

@@ -1024,6 +1024,113 @@ the mathematics re-derived.
   ratios; formulas derived here and checked against closed forms, brute force
   and seeded simulation, no novelty claim and no rate claim (EQ-MEAS-DES-036 to
   EQ-MEAS-DES-040).
+- **Bounded mixtures, a Graeco-Latin square of order 12 and crossover trials
+  with random subjects** (experimental, ADR-0230).
+  `design.bounded_mixture_crossover`: lower pseudo-components and Scheffe fits
+  on a mixture region with lower and upper bounds, equal to the fit in the
+  original components through an exact rational map of the coefficients
+  (`to_pseudo_components`, `from_pseudo_components`, `pseudo_coefficient_map`,
+  `fit_scheffe_bounded`, `BoundedScheffeFit`), a candidate set of extreme
+  vertices, facet centroids and the overall centroid checked against a
+  brute-force enumeration of every vertex from every choice of active bounds
+  (`enumerate_vertices_bruteforce`, `bounded_mixture_candidates`,
+  `BoundedMixtureCandidates`); Graeco-Latin squares of composite order by the
+  direct product of orthogonal pairs, order 12 as 3 x 4 with every one of the
+  144 symbol pairs counted once, and orders that are 2 modulo 4 (6, 10, 14)
+  refused with the reason (`graeco_latin_square`,
+  `graeco_latin_direct_product`, `prime_power_factors`,
+  `count_graeco_latin_pairs`, `GraecoLatinCount`); a crossover analysis with
+  random subject effects by REML, equal to the fixed-subject least squares of
+  the direct and period effects to 2.2e-16 when every subject has the same mean
+  of every coded effect column (a Williams design without carryover) and
+  different, with the exact spread reported, when carryover is modelled, with a
+  seeded type I error of 7 of 160 (`analyze_crossover_random_subjects`,
+  `RandomSubjectCrossoverFit`, `compare_with_fixed_subject_ls`,
+  `FixedSubjectComparison`, `subject_mean_spread`) (EQ-MEAS-DOE-060 to -064,
+  ADR-0230).
+- `uq.pbox_operations`: probability boxes of a function that is monotone in
+  each argument for independent inputs (`pbox_monotone`, with the named cases
+  `pbox_quotient`, `pbox_minimum` and `pbox_maximum`), distribution-function
+  bounds under any dependence from the Frechet inequalities with only
+  evaluations of the function (`dependency_bounds`, `quotient_dependency_bounds`,
+  `product_dependency_bounds`; equal to `frechet_cdf_bounds` for the sum and
+  the product), closed-form bounds of the minimum and the maximum
+  (`minmax_cdf_bounds`), and tighter bounds of a product under positive and of
+  a quotient under negative quadrant dependence; checked against the extremes
+  over every permutation and every joint table of a grid on discrete laws
+  (equal to 1e-12), the exact laws of the quotient, product (independent,
+  comonotone, Farlie-Gumbel-Morgenstern), minimum and maximum of uniform
+  variables, and ten seeded copulas; equations `EQ-MEAS-GUM-050` to
+  `EQ-MEAS-GUM-053` (ADR-0231).
+- Interval-censored calibration records and a Brownian drift of the error
+  (`measurement.oot_interval_brownian`, ADR-0232): a Weibull fit of the time to
+  out-of-tolerance from records that say the crossing lies between two checks
+  (`IntervalOotRecord`, `interval_record_from_checks`, `fit_interval_weibull`;
+  equal to `fit_weibull_oot` for exact and right-censored records, with a
+  covariance and a hand-off to `weibull_interval`), maximum-likelihood drift
+  and diffusion of an instrument error from calibration histories
+  (`fit_brownian_drift`), the probability of staying inside two tolerance
+  limits up to a time by the two-barrier first-passage law
+  (`brownian_stay_probability`, image and eigenfunction series) and the
+  interval that keeps it above a target with a delta-method lower limit
+  (`brownian_interval`), with EQ-MEAS-TRC-030 to EQ-MEAS-TRC-033.
+- **Detection delay of control charts under serial dependence** (experimental,
+  ADR-0233). New module `measurement.monitor_delay_ar1`:
+  `ewma_arl_ar1` and `cusum_arl_ar1` give the average run length of the
+  two-sided EWMA and the upper one-sided CUSUM when the readings are a
+  stationary Gaussian AR(1) process, `ewma_delay_ar1` and `cusum_delay_ar1` the
+  conditional expected delay `E[T - tau | T > tau]` of a sustained mean shift
+  that starts after `tau` in-control readings, and `ewma_residual_delay` and
+  `cusum_residual_delay` the same for a chart of the one-step prediction errors
+  for a known autocorrelation, whose in-control run length is the independent
+  one and which sees a persistent shift `delta` as `delta (1 - phi) /
+  sqrt(1 - phi^2)` after the first changed reading. The integral equation of the
+  pair (statistic, last noise value) is solved by a Nystroem method with
+  Chebyshev interpolation and Gauss-Legendre quadrature (derived here,
+  EQ-MEAS-QC-050 to 053); it equals the extrapolated Brook-Evans chain at zero
+  autocorrelation, a Simpson solution at `lambda = 1` and seeded simulations of
+  `EwmaMonitor` and `CusumMonitor` within the Monte Carlo error at positive and
+  negative autocorrelation. The two-sided CUSUM, an estimated autocorrelation
+  and a steady-state delay are not implemented.
+- Noise parameters as inference variables and a stochastic aging rate
+  (`measurement.instrument_chain_inference`, ADR-0234): `level_statistics` and
+  `fit_variance_function` maximize the likelihood of a variance function
+  `a + b x^2` from repeated readings at several levels (Fisher scoring in the
+  interior, closed-form boundary maxima for `a = 0` and `b = 0`, the boundary
+  reported), `wald_interval`, `profile_slope_interval` and
+  `slope_interval_coverage` give the Wald and profile-likelihood intervals of
+  the slope and a seeded coverage study; `StateProcess`, `AgingModel`,
+  `aging_filter`, `predict_aging` and `simulate_aging_record` filter a
+  sensitivity and aging rate that are random walks or mean-reverting processes
+  with a Kalman filter in Joseph form (the dense Gaussian conditioning to 1e-10
+  and, at zero process variance, the deterministic linear aging model to 1e-12)
+  and predict the sensitivity to a later date. EQ-MEAS-INST-020 to
+  EQ-MEAS-INST-023.
+- Lot-level conformity risks of several items and a requirement report
+  (`risk.conformity_lot`, `risk.conformity_report`, ADR-0235): the consumer's
+  and producer's risks of a lot of `k` items with correlated true values and
+  correlated measurement errors, from rectangle probabilities of normal vectors
+  by separation of variables along the Cholesky factor (a tensor
+  Gauss-Legendre rule with an error estimate while the dimension allows it, a
+  fixed Korobov lattice beyond), with independent items factorised into blocks;
+  equal to the two-item results at `k = 2` (differences below 3e-14), to the
+  single-item stored values at `k = 1` (FX-14-GLOBAL-RISK) and to the product of
+  single-item risks at zero correlation, checked at `k = 3` and `k = 5` against
+  a two-factor integral and by seeded simulation within four standard errors; and
+  a `RequirementReport` that records the specification, rule, guard band,
+  measured value, uncertainty, decision, specific, global and lot risks and
+  method names with a stable text and a SHA-256 digest, checked for determinism
+  and for sensitivity to every field (FX-14-SPECIFIC-RISK, FX-14-GLOBAL-RISK).
+- Added `design.ParameterGaussianModel` (the Fisher information, log-likelihood
+  and score of a Gaussian model whose covariance depends on the parameters, as
+  functions of the parameter), `design.fixed_covariance_model` (the model of a
+  `uq.SourceLikelihood`, equal to its information) and `design.rank_designs`
+  (D and A ranking of candidate designs), and `workflow.source_inverse_problem`
+  with `workflow.SourceInverseProblem`, `workflow.SourceForwardModel` and
+  `workflow.SourceInverseRun` (a source likelihood as the problem of an
+  `InverseStudy`, with a normalized log-likelihood equal to the source one and
+  a recorded MAP run that hashes the source graph record and the data),
+  EQ-MEAS-SRC-020 to 023, ADR-0236.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

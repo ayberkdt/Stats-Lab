@@ -507,7 +507,11 @@ betting without replacement and pure-error benchmarks (sections 88 to 94), and
 apparent sidereal time, total-variation reconstruction and order selection,
 initial sequence estimators and a fifth-degree rule, multilevel meta-analysis,
 cost-based stopping, nested and destructive gauge layouts and variance
-reduction for the gain study (sections 95 to 101).
+reduction for the gain study (sections 95 to 101), and bounded mixtures and
+crossover trials, probability boxes under dependence bounds, interval-censored
+records and Brownian drift, delay under autocorrelation, noise parameters and
+aging, lot risks and the requirement report, and covariance designs with a
+source likelihood as an inverse study (sections 102 to 108).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)
