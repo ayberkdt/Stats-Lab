@@ -5579,7 +5579,526 @@ The estimators, the interval and the permutation tests are recorded as
 [EQ-MEAS-INT-030] to [EQ-MEAS-INT-032], the boundary law and the reference
 uncertainty as [EQ-MEAS-CAL-040] and [EQ-MEAS-CAL-041].
 
-## 82. How the numbers in this guide are checked
+## 82. TDB, UT1, the Earth rotation angle and sidereal time
+
+`measurement.earth_time` supplies the time arguments of Earth-orientation
+formulas, on top of the shipped leap-second list
+(`measurement.leap_seconds`). `TDB - TT` is the seven-term series of eq. (2.6)
+of USNO Circular 179 (Kaplan 2005, read from the page image of PDF page 29);
+it is added to TT as a plain number of seconds, because the library's
+time-scale enumeration has no TDB. UT1 comes from UTC and a `Ut1UtcTable` that
+the caller fills with daily `UT1 - UTC` values (here the combined rows of IERS
+Bulletin A of 26 November 2026, MJD 61364 to 61370): linear interpolation
+between neighbouring days, a stored value returned exactly at its own
+midnight, and a refusal outside the table, between rows more than
+`max_gap_days` apart, across a leap second (and at 23:59:60) and on dates
+the leap-second list does not cover. The instant is kept as whole days and a
+fraction since J2000.0 UT1 (`Ut1Epoch`), so the Earth rotation angle of eqs.
+(2.10) and (2.11) keeps double precision, and Greenwich mean sidereal time
+follows eq. (2.12) with the angle from UT1 and the precession polynomial from
+TT. The circular prints constants (the rotation period 86164.0989036903511 s,
+the nominal angular velocity 7.292115e-5 rad/s) and bounds, and the tests
+reproduce them; it prints no worked angle or sidereal time, so those two
+formulas are checked against exact rational arithmetic instead.
+
+The standard uncertainty of `UT1 - UTC` reaches the angle to first order,
+`u(theta) = omega u(UT1 - UTC)` with `omega = 2 pi 1.00273781191135448 / 86400`
+rad/s (derived here from the printed rate; the map is linear). The printed
+errors of the bulletin are used as standard uncertainties of the rows, with
+zero correlation between neighbouring days by default: the text does not
+define the column or state a correlation, so both are the caller's
+assumptions. The bulletin also prints a prediction formula for `UT1 - UTC`
+(`bulletin_a_ut1_minus_utc`); the bulletin itself says the formula does not
+reproduce its predictions, and at six printed rows it misses by 0.012 to
+0.031 s, so it is an extension rule, not a model of the table. The equation of
+the equinoxes, apparent and local sidereal time and the longer `TDB - TT`
+series are not implemented.
+
+```python
+from datetime import date
+
+from probstat.measurement import (
+    Ut1Epoch,
+    Ut1UtcTable,
+    UtcCalendar,
+    bulletin_a_ut1_minus_utc,
+    earth_angular_velocity,
+    earth_rotation_angle,
+    earth_rotation_period_seconds,
+    greenwich_mean_sidereal_time,
+    tdb_minus_tt,
+    utc_to_earth_time,
+)
+
+rows = (  # IERS Bulletin A, 26 November 2026, MJD 61364 to 61370
+    (61364, -0.076561, 0.000010),
+    (61365, -0.078384, 0.000009),
+    (61366, -0.080119, 0.000010),
+    (61367, -0.081676, 0.000013),
+    (61368, -0.082975, 0.000012),
+    (61369, -0.084020, 0.000011),
+    (61370, -0.084960, 0.000017),
+)
+table = Ut1UtcTable(
+    tuple(r[0] for r in rows), tuple(r[1] for r in rows), tuple(r[2] for r in rows)
+)
+noon = UtcCalendar(date(2026, 11, 25), 12, 0, 0)
+chain = utc_to_earth_time(noon, table)
+j2000 = Ut1Epoch(0, 0.0)
+
+chain.ut1_minus_utc  # -0.0844900
+chain.tdb_minus_tt  # -0.00103553
+chain.delta_t  # 69.2685
+chain.era_rotations  # 0.678058
+chain.u_era_radians  # 7.38270e-10
+tdb_minus_tt(0.0)  # -9.57574e-05
+earth_rotation_angle(j2000)  # 0.779057
+greenwich_mean_sidereal_time(j2000, 0.0)  # 67310.5
+earth_rotation_period_seconds()  # 86164.1
+earth_angular_velocity()  # 7.29212e-05
+bulletin_a_ut1_minus_utc(61371.0)  # -0.116888
+```
+
+The time-scale differences, the interpolation, the rotation angle, the
+sidereal time and the propagated uncertainty are recorded as
+[EQ-MEAS-TIME-020] to [EQ-MEAS-TIME-026].
+
+## 83. Small-sample degrees of freedom and the likelihood-ratio test for multiple imputations
+
+Section 65 pooled a block of coefficients with `multivariate_wald_d1`, whose `F`
+reference law uses the large-sample denominator degrees of freedom `nu_1` of
+equation (5.4). When the complete data are small (the book advises a
+correction for `n < 100`) `nu_1` ignores the complete-data degrees of freedom
+`nu_com` and the test is liberal. `reiter_df` is the small-sample value of
+Reiter (2007) as the R package `mitml` evaluates it; it needs `nu_com`, is
+below `nu_1` for finite `nu_com` and tends to it as `nu_com` grows.
+`multivariate_wald_d1_reiter` applies it to a pooled vector estimate. For a
+scalar estimand `barnard_rubin_df` gives the Barnard-Rubin value in the form
+`1 / (1 / nu_m + 1 / nu_obs)` with `nu_obs = nu_com (nu_com + 1) / (nu_com + 3)
+/ (1 + r)`.
+
+`likelihood_ratio_d3` is the Meng-Rubin statistic of equations (5.10) to
+(5.14). The caller supplies the complete-data log-likelihood of the full and of
+the restricted model as functions of the imputation index and the parameter,
+and the per-imputation estimates; the function averages the likelihood-ratio
+statistics at the individual estimates (`d_hat`) and at the pooled estimates
+(`d_bar`), forms `r_3 = (m + 1) (d_hat - d_bar) / (k (m - 1))` and `D_3 = d_bar
+/ (k (1 + r_3))`, and refers it to `F`. It warns when `r_3 > 10` and when `D_3`
+is negative, the two signals the source gives for unreliable values. For a
+normal linear model with known variance the log-likelihood is quadratic and
+`D_3` equals `D_1` exactly (derived in the registry, EQ-MEAS-QC-043); the tests
+use this as a check. The book's printed `D1()` output for `nhanes2` (`k = 2`,
+`m = 10`, `nu_com = 21`, `r_1 = 0.63`) shows `df2 = 14.4`; the expression gives
+11.84 for those inputs and the difference is not explained.
+
+```python
+from probstat.measurement import (
+    barnard_rubin_df,
+    d1_degrees_of_freedom,
+    likelihood_ratio_d3,
+    multivariate_wald_d1,
+    multivariate_wald_d1_reiter,
+    reiter_df,
+    rubin_pool_vector,
+)
+
+reiter_df(2, 10, 0.63, 21)  # 11.8381
+d1_degrees_of_freedom(2, 10, 0.63)  # 85.3765
+reiter_df(2, 10, 0.63, 1.0e6)  # 85.3679
+barnard_rubin_df(10, 0.63, 21)  # 9.87424
+estimates = [(1.2, 0.4), (0.8, 0.9), (1.6, 0.2), (1.0, 0.7), (1.4, 0.5)] * 2
+covariance = ((0.25, 0.05), (0.05, 0.16))
+pooled = rubin_pool_vector(estimates, [covariance] * 10)
+large = multivariate_wald_d1(pooled)
+small = multivariate_wald_d1_reiter(pooled, 30.0)
+large.df_denominator  # 99.6452
+small.df_denominator  # 18.26
+large.p_value  # 0.134061
+small.p_value  # 0.157266
+a = (1.0, 2.0, 6.0)
+b = (0.0, 1.0, 2.0)
+full = lambda index, theta: -((theta[0] - a[index]) ** 2) / 2.0
+null = lambda index, theta: -((theta[0] - b[index]) ** 2) / 2.0
+unstable = likelihood_ratio_d3(full, null, [(v,) for v in a], [(v,) for v in b], 1)
+unstable.d_bar  # -4
+unstable.relative_increase  # 8
+unstable.statistic  # -0.444444
+unstable.p_value  # 1
+```
+
+The degrees of freedom and the likelihood-ratio statistic are recorded as
+[EQ-MEAS-QC-040] to [EQ-MEAS-QC-043].
+
+## 84. Laboratories 2 to 5 as recorded workflows
+
+Laboratory 1 runs through the experiment campaign: fixed stages, an
+append-only record, refusal of a stage out of order. Laboratories 2 to 5
+(thermal sensor lag, IMU tilt, a two-mass chain, a pixel row with common
+error) use the same contract through `LaboratoryWorkflow`: feasibility,
+protocol (a named person approves), plan, data, quality review, inference,
+validation, decision (a named person), next step and close. Each stage calls a
+function that already exists, so a workflow result equals the direct call. The
+record is a hash chain started from the hash of the laboratory, its version
+and its inputs; the fingerprint is the hash of that start and of the chain
+head, so two runs of the same inputs have one fingerprint and any change of an
+input, an approver or a result changes it. An invalid input is a blocked
+event and an error with the state unchanged; a failed quality or validation
+check is stored and the run goes on. Resuming from JSON replays every stage and
+refuses a record whose replay differs. The data are model values and the report
+says so.
+
+```python
+from probstat.workflow import LaboratoryWorkflow
+
+run = LaboratoryWorkflow(
+    "thermal",
+    {
+        "heat": 50.0,
+        "conductance": 5.0,
+        "capacitance": 500.0,
+        "tau_sensor": 10.0,
+        "times": [10.0, 50.0, 100.0, 300.0],
+        "energy_tolerance": 1e-12,
+        "ode_steps": [10.0, 5.0, 2.5],
+    },
+)
+feasibility = run.assess_feasibility()
+approval = run.register_protocol(approved_by="P. Approver")
+plan = run.issue_plan()
+data = run.ingest()
+quality = run.review_quality()
+inference = run.infer()
+validation = run.validate()
+decision = run.record_decision(decided_by="P. Approver", text="accept")
+proposal = run.propose_next()
+run.close("finished")
+resumed = LaboratoryWorkflow.from_json(run.to_json())
+tilt = LaboratoryWorkflow(
+    "imu",
+    {
+        "sigma": 0.01,
+        "g": 9.80665,
+        "roll_deg": 20.0,
+        "pitch_deg": [0.0, 60.0, 80.0, 90.0],
+        "norm_tolerance": 1e-12,
+        "angle_tolerance_deg": 1e-9,
+    },
+)
+tilt.assess_feasibility()
+tilt.register_protocol(approved_by="P. Approver")
+tilt.issue_plan()
+tilt.ingest()
+tilt.review_quality()
+tilt_inference = tilt.infer()
+pixels = LaboratoryWorkflow(
+    "remote_sensing",
+    {
+        "n": 10,
+        "sd_common": 0.1,
+        "sd_structured": 0.2,
+        "corr_length": 2.0,
+        "sd_independent": 0.3,
+        "masked": [],
+        "target_u": 0.15,
+    },
+)
+pixels.assess_feasibility()
+pixels.register_protocol(approved_by="P. Approver")
+pixels.issue_plan()
+pixels.ingest()
+pixels.review_quality()
+pixel_inference = pixels.infer()
+str(run.state)  # closed
+len(run.events)  # 10
+feasibility["lag_peak_time"]  # 25.5843
+feasibility["lag_peak"]  # 0.774264
+data["rows"][0][3]  # 0.596620
+data["rows"][1][3]  # 0.666436
+data["rows"][2][3]  # 0.408704
+quality["passed"]  # True
+validation["error_falls_with_step"]  # True
+proposal["reason"]  # the schedule brackets the lag peak
+resumed.fingerprint == run.fingerprint  # True
+tilt_inference["attitudes"][2]["u_roll"]  # 0.00587231
+tilt_inference["attitudes"][2]["roll_growth"]  # 5.75877
+tilt_inference["attitudes"][3]["first_order_valid"]  # False
+pixel_inference["u_mean"]  # 0.179496
+pixel_inference["u_mean_if_independent"]  # 0.118322
+pixel_inference["understatement_factor"]  # 1.51702
+```
+
+The recorded laboratory runs are recorded as [EQ-WF-LAB-010] to
+[EQ-WF-LAB-014].
+
+## 85. A likelihood from a source graph, a registry of transformations and hashed graph records
+
+A source graph states which latent errors each observation shares: a
+reference, a run, a campaign. Its covariance `Sigma = A Sigma_s A^T` is the
+covariance of the data, so the Gaussian log-likelihood of the measured vector
+uses that matrix and not a diagonal one: two readings of one reference are not
+two independent pieces of evidence. `SourceLikelihood` evaluates `log L`, its
+gradient `J^T Sigma^-1 r` and the information `J^T Sigma^-1 J` from one
+Cholesky factor. The mean model and an optional change of variables of the
+data (for a lognormal reading, `log`) are `Transformation` objects with their
+Jacobians, named `name@version` in a `TransformationRegistry`; the registry
+refuses a duplicate and an unknown identifier and never replaces a version. A
+`SourceGraphRecord` writes the graph as canonical JSON with one SHA-256 digest
+per node and one for the graph, and refuses a document whose digests do not
+match its content. A graph whose covariance is singular (two readings of one
+shared reference and nothing else) has no Gaussian density and is refused, and
+a rectangular source is refused unless the moment-matched Gaussian is asked
+for. The formulas are derived here (EQ-MEAS-SRC-012 to EQ-MEAS-SRC-014) and
+checked in the tests against a dense normal density, central differences and
+seeded simulation.
+
+```python
+import math
+from probstat.uq import (
+    MeasurementSource,
+    SourceGraph,
+    SourceObservation,
+    SourceScope,
+    SourceGraphRecord,
+    SourceLikelihood,
+    Transformation,
+    default_transformations,
+)
+
+sources = [
+    MeasurementSource("ref", 0.3, scope=SourceScope.REFERENCE),
+    MeasurementSource("rep", 0.1, scope=SourceScope.OBSERVATION),
+]
+observations = [
+    SourceObservation("y1", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    SourceObservation("y2", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    SourceObservation("y3", {"ref": 1.0, "rep": 1.0}, {"reference": "R2"}),
+]
+graph = SourceGraph(sources, observations)
+times = (1.0, 2.0, 3.0)
+level = Transformation(
+    "level",
+    1,
+    lambda t: tuple(t[0] * math.exp(-t[1] * x) for x in times),
+    lambda t: tuple(
+        (math.exp(-t[1] * x), -t[0] * x * math.exp(-t[1] * x)) for x in times
+    ),
+    input_dim=2,
+    output_dim=3,
+)
+like = SourceLikelihood(graph, level)
+data = (1.6, 1.1, 0.7)
+theta = (2.0, 0.4)
+like.noise_matrix()[0][1]  # 0.09
+like.log_likelihood(theta, data)  # 1.11636
+like.gradient(theta, data)[0]  # 2.29250
+like.gradient(theta, data)[1]  # -4.24361
+like.information(theta)[0][0]  # 6.64802
+registry = default_transformations()
+registry.get("polar_to_cartesian@1").jacobian_at((2.0, 0.5))[0][0]  # 0.877583
+len(registry)  # 8
+record = SourceGraphRecord.from_graph(graph)
+SourceGraphRecord.from_json(
+    record.canonical_json()
+).to_graph().covariance() == graph.covariance()  # True
+changed = SourceGraphRecord.from_graph(SourceGraph(sources, observations[:2]))
+changed.graph_digest == record.graph_digest  # False
+```
+
+The source likelihood, the transformations and the records are recorded
+as [EQ-MEAS-SRC-012] to [EQ-MEAS-SRC-014].
+
+## 86. Conformity with non-normal errors, several items and a vector retest
+
+The conformity results of the earlier sections assume a normal measurement
+error. `risk.conformity_nonnormal` keeps the normal prior and replaces the
+error by a Student-t, a rectangular or a scale-mixture law, each fixed by
+its standard deviation, so laws of the same `u` are comparable. The specific
+risks are the posterior mass of the tolerance interval, a ratio of two
+one-dimensional integrals [EQ-MEAS-CONF-020]; the global risks integrate the
+acceptance probability `F_e(A_U - q) - F_e(A_L - q)` over the conforming and
+nonconforming sets [EQ-MEAS-CONF-021]. With a normal error these are the
+existing results, and a Student-t error with many degrees of freedom
+approaches them like `1 / nu`. A rectangular error has bounded support: a
+guard band wider than its half-width `u sqrt(3)` leaves no consumer's risk
+at all, while a Student-t error with the same standard deviation gives a
+smaller consumer's risk than the normal one for this tolerance (0.00731
+against 0.00801).
+
+For `k` items whose posterior is jointly normal, `items_posterior`
+conditions on all readings and `all_conform_probability` returns the
+probability that every item conforms [EQ-MEAS-CONF-022]. An exchangeable
+positive correlation, as from one shared calibration, makes the items
+independent given a common factor, so the probability is one integral for
+any `k`; every other correlation uses a seeded simulation with its standard
+error. At `k = 2` it is the bivariate result of the pair functions. Here five
+items share an offset of variance 0.2: the probability that all conform is
+0.757, against 0.711 for the product of the single-item probabilities.
+
+For a vector specification, a box of tolerance intervals with independent
+components, `vector_best_retest` values every second reading of one or two
+components by its exact expected loss plus its cost and returns the
+cheapest, or none [EQ-MEAS-CONF-023]. The component near a limit is the one
+worth reading again; one at the centre of its interval is not.
+`vector_retest_value` averages this policy over the first readings. The
+rule of thumb that one reading may not pay while several would is the
+reason for `sequential_conformity_plan`: the one-step look-ahead rule
+continues while one more reading lowers the expected total cost, and
+backward induction on a grid of posterior means gives the optimum for the
+same chain, so the regret of the look-ahead rule is computed, not assumed
+[EQ-MEAS-CONF-024].
+
+```python
+from probstat.risk import (
+    TwoSidedSpec,
+    VectorSpec,
+    all_conform_probability,
+    global_risks_nonnormal,
+    items_posterior,
+    normal_error,
+    sequential_conformity_plan,
+    specific_risks_nonnormal,
+    student_t_error,
+    uniform_error,
+    vector_best_retest,
+    vector_retest_value,
+)
+
+normal = global_risks_nonnormal(10.0, 1.0, normal_error(0.25), lower=8.0, upper=12.0)
+heavy = global_risks_nonnormal(
+    10.0, 1.0, student_t_error(0.25, 5.0), lower=8.0, upper=12.0
+)
+limit = global_risks_nonnormal(
+    10.0, 1.0, student_t_error(0.25, 30000.0), lower=8.0, upper=12.0
+)
+box = global_risks_nonnormal(
+    10.0,
+    1.0,
+    uniform_error(0.25),
+    lower=8.0,
+    upper=12.0,
+    accept_lower=8.5,
+    accept_upper=11.5,
+)
+spec_t = specific_risks_nonnormal(
+    505.0, 500.0, 20.0, student_t_error(5.0, 4.0), lower=500.0, upper=530.0
+)
+spec_u = specific_risks_nonnormal(
+    505.0, 500.0, 20.0, uniform_error(5.0), lower=500.0, upper=530.0
+)
+prior = [[1.0 if i == j else 0.0 for j in range(5)] for i in range(5)]
+shared = [[0.04 if i == j else 0.0 for j in range(5)] for i in range(5)]
+shared = [[shared[i][j] + 0.2 for j in range(5)] for i in range(5)]
+post = items_posterior([0.0] * 5, prior, shared, [0.4, 0.9, -0.2, 0.5, 0.7])
+joint = all_conform_probability(post, lower=-1.0, upper=1.0)
+vspec = VectorSpec((0.0, 0.0), (2.0, 2.0), 10.0, 4.0, 0.05)
+choice = vector_best_retest([1.0, 0.05], [0.35, 0.35], [0.25, 0.25], vspec)
+value = vector_retest_value(
+    [1.0, 1.1], [0.6, 0.6], [0.5, 0.5], [0.3, 0.3], vspec, order=8
+)
+plan = sequential_conformity_plan(
+    1.0, 0.8, 0.6, TwoSidedSpec(0.0, 2.0, 10.0, 4.0, 0.02), 4
+)
+
+normal.consumer_risk  # 0.00800608
+heavy.consumer_risk  # 0.00730917
+limit.consumer_risk - normal.consumer_risk  # -7.73348e-08
+box.consumer_risk  # 0
+box.producer_risk  # 0.10017
+spec_t.conformance_probability  # 0.881398
+spec_u.conformance_probability  # 0.776808
+joint.probability  # 0.756952
+joint.independent_product  # 0.710777
+choice.components  # (1,)
+value.value_of_option  # 0.443736
+plan.optimal_cost  # 0.746422
+plan.lookahead_cost - plan.optimal_cost  # 0.0121974
+```
+
+## 87. Non-normal inputs, interval propagation and probability boxes
+
+The curve Monte Carlo of an earlier section draws normal inputs. Type B
+information is often a rectangle, a triangle or an arcsine law (JCGM 101
+clause 6.4), and Type A information with few readings is a scaled Student-t
+law. `rectangular_law`, `triangular_law` and `student_t_law` build these with
+the half-width or the standard deviation as the parameter (the arcsine law is
+`ArcsineLaw`), and `propagate_functional_laws` draws every input from its own
+stream and returns the same `FunctionalPropagation` record as the normal
+Monte Carlo. A curve that is linear in independent inputs has a closed-form
+mean and covariance, `linear_curve_moments`, which is the reference the draws
+are checked against with `check_against_moments`: the difference is expressed
+in Monte Carlo standard errors.
+
+When an input is known only to lie in an interval, an interval is the honest
+model, not a uniform law. `Interval` rounds every operation outward, so a
+function written with its operators and the `interval_*` functions has a
+natural extension, `natural_extension`, that encloses the range over a box. It
+can be wide when an input occurs twice (`x - x * x` on `[0, 1]` gives
+`[-1, 1]` for the true `[0, 0.25]`); `refine_range` bisects the box and prunes
+sub-boxes against the best point values, so the enclosure stays valid
+whenever it stops and `converged` says whether the tolerance was reached. A
+function that is monotone in every input needs only two evaluations,
+`monotone_range`, but the monotonicity is your claim; `monotonicity_violations`
+searches for a counterexample and cannot prove it. The `exp`, `log`, `sin` and
+`cos` enclosures widen by four units in the last place, a margin, not a
+proof.
+
+A probability box keeps distribution-function bounds instead of one law.
+`PBox` has `n` cells of equal probability built from the quantile functions of
+the smaller and larger bounding laws (`pbox_from_law`, `pbox_envelope` for a
+finite family of laws, `pbox_from_interval` when only bounds are known).
+`pbox_sum` and `pbox_product` bound the sum and the product of independent
+inputs by pairing the cells; `frechet_cdf_bounds` bounds them for any
+dependence and always contains the independence bounds. For two uniform laws
+on `[0, 1]` with 50 cells the sum bounds at `s = 0.51` are 0.12 and 0.1404
+around the exact 0.13005, and the product bounds at 0.5 are 0.8372 and 0.8568
+around the exact 0.846574.
+
+```python
+from probstat.distributions import Uniform
+from probstat.uq import (
+    frechet_cdf_bounds,
+    law_moments,
+    linear_curve_moments,
+    natural_extension,
+    pbox_from_interval,
+    pbox_from_law,
+    pbox_product,
+    pbox_sum,
+    propagate_functional_laws,
+    rectangular_law,
+    refine_range,
+    triangular_law,
+)
+
+rect = rectangular_law(1.0, 0.5)
+tri = triangular_law(2.0, 1.0)
+law_moments(rect)[1] ** 0.5  # 0.288675
+exact = linear_curve_moments([[1.0, 0.0], [1.0, 2.0]], [rect, tri])
+exact.mean  # (1.0, 5.0)
+exact.standard_uncertainties[1]  # 0.866025
+run = propagate_functional_laws(
+    lambda x, t: x[0] + x[1] * t, [rect, tri], (0.0, 2.0), 40000, 7
+)
+run.standard_uncertainties[1]  # 0.865933
+natural = natural_extension(lambda b: b[0] - b[0] * b[0], [(0.0, 1.0)])
+natural.upper  # 1
+refined = refine_range(lambda b: b[0] - b[0] * b[0], [(0.0, 1.0)], tolerance=1e-6)
+refined.upper  # 0.250001
+refined.converged  # True
+u = pbox_from_law(Uniform(0.0, 1.0), 50)
+both = pbox_sum(u, u)
+both.cdf_bounds(0.51)  # (0.12, 0.1404)
+pbox_product(u, u).cdf_bounds(0.5)  # (0.8372, 0.8568)
+frechet_cdf_bounds(u, u, [0.5, 1.5]).upper  # (0.52, 1.0)
+frechet_cdf_bounds(u, u, [0.5, 1.5]).lower  # (0.0, 0.5)
+vacuous = pbox_from_interval(0.0, 1.0, 10)
+pbox_sum(vacuous, vacuous).cdf_bounds(1.0)  # (0.0, 1.0)
+```
+
+The laws, the interval enclosures and the probability boxes are recorded
+as [EQ-MEAS-GUM-040] to [EQ-MEAS-GUM-045].
+
+## 88. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -6117,9 +6636,10 @@ has not been made.
   the null mean.
 - `multivariate_wald_d1` uses the large-sample `nu_1` of equation (5.4). For
   the book's own `nhanes2` example (`k = 2`, `m = 10`, `r_1 = 0.63`) that is
-  85.4 degrees of freedom, whereas the `mice` output prints 14.4 because it
-  applies Reiter's small-sample correction, which is not implemented here:
-  expect a smaller `p`-value than `mice` in small samples.
+  85.4 degrees of freedom, whereas the `mice` output prints 14.4; Reiter's
+  small-sample degrees of freedom (`measurement.imputation_lr`) give 11.84
+  for the same inputs, so neither formula reproduces the printed value. Use
+  the small-sample degrees of freedom when the sample is small.
 - `pool_chi_square_d2` can return a negative statistic (then `p = 1`) and is
   optimistic for large samples with fractions of missing information above
   0.3; prefer `multivariate_wald_d1` whenever the covariance matrices are
@@ -6267,3 +6787,64 @@ has not been made.
   ordinary p-value is twice too large. The boundary law is asymptotic; below
   ten results, and for the ordinary (unrestricted) statistic below a few
   hundred, the true size is visibly below the nominal one.
+- Do not use the prediction formula of a bulletin to rebuild its predicted
+  rows: the bulletin says it will not reproduce them (here 0.012 to 0.035 s
+  off), and the conversion of a date to Besselian years is not printed, so the
+  last digit of `bulletin_a_ut1_minus_utc` depends on a convention.
+- `UT1 - UTC` jumps by one second at a leap second; `Ut1UtcTable` refuses to
+  interpolate between the two days around one and at 23:59:60 rather than
+  joining the two sides, so a reading on a leap-second day needs a row at its
+  own midnight.
+- Reiter's expression needs `k (m - 1) > 4` and a complete-data size that is
+  large enough for the relative increase (`c_2 > 0`); `reiter_df` refuses
+  otherwise, and in a small-sample simulation about 1 % of the replicates
+  were refused. Do not expect it to reproduce the `df2 = 14.4` printed in the
+  book's `D1()` example: for the printed inputs it gives 11.84.
+- `likelihood_ratio_d3` can return a negative `D_3` (then `p = 1`) and a huge
+  `r_3`; both come with a warning and mean the statistic should not be trusted
+  (`D_1` is the better option below `n = 200`). It re-evaluates the supplied
+  log-likelihoods at the pooled estimates, so those must be the full
+  log-likelihoods of the completed data, constants included only if they are
+  the same for the full and restricted model.
+- Reading a passed workflow as a measurement: the data of laboratories 2 to 5
+  are closed-form model values, the report says "Synthetic run", and the
+  workflow wraps the library kernels, not the replicated simulations of the
+  example scripts.
+- Comparing fingerprints across machines: the fingerprint hashes every stored
+  number, so two platforms whose libm differs in the last place can disagree,
+  and a record from one is refused by the other; compare records produced on
+  one platform, and use the stage results (not the hash) across platforms.
+- Treating observations that share a reference as independent: the diagonal
+  likelihood overstates the information (for the test graph the shared source
+  changes the log-likelihood by more than 0.1); keep the graph covariance, and
+  expect a refusal when the graph has fewer independent latent instances than
+  observations.
+- Registering a corrected formula under an old identifier: the registry
+  refuses it; register a new version, because a stored record names
+  `name@version` and must keep its meaning.
+- The same standard deviation does not mean the same risk. At `u = 0.25` a
+  Student-t error with 5 degrees of freedom has a smaller consumer's risk
+  (0.00731) than the normal error (0.00801) for the tolerance `[8, 12]` and a
+  rectangular error a larger one (0.00883); a guard band wider than the
+  rectangular half-width `u sqrt(3)` removes the consumer's risk entirely, a
+  normal-theory guard band of the same width does not. State the error law
+  with the standard uncertainty.
+- The one-step look-ahead rule is not an optimal stopping rule. With cost
+  0.02 per reading and four readings allowed it costs 0.0122 more than
+  backward induction; where one noisy reading never pays but several do it
+  never reads at all. The expected cost of the vector retest policy is a
+  tensor quadrature over a decision surface with kinks: check it at a second
+  `order` (the option value moves by about 1e-3 between orders 8 and 16 for
+  two components), and treat the retest probabilities, which integrate an
+  indicator, as the roughest outputs.
+- A natural interval extension is only as tight as the expression is free of
+  repeated inputs: `x - x * x` on `[0, 1]` is `[-1, 1]`, not `[0, 0.25]`.
+  Rewrite the function with each input once, or use `refine_range`, and read
+  `converged` before quoting the result. `monotone_range` trusts the
+  directions you give it.
+- A p-box built with `pbox_envelope` is exact only for the laws in the list;
+  a parameter that varies over an interval needs a family fine enough for the
+  purpose. Independence bounds are valid only when the inputs are independent;
+  when they may be dependent use `frechet_cdf_bounds`, whose bounds are much
+  wider (a sum of two uniform variables on `[0, 1]` at `s = 1` is `[0, 1]`
+  against `[0.49, 0.53]` for independence with 50 cells).

@@ -781,6 +781,85 @@ the mathematics re-derived.
   calibration line and a seeded null study, and dark uncertainty with
   uncertain reference values (the reference variance added to each laboratory,
   equal to the existing fit at zero).
+- TDB, UT1, the Earth rotation angle and Greenwich mean sidereal time in
+  `measurement.earth_time` (work package 02, ADR-0210): `tdb_minus_tt` (the
+  seven-term series of eq. 2.6 of USNO Circular 179, EQ-MEAS-TIME-020),
+  `Ut1UtcTable` (linear interpolation of caller-supplied daily `UT1 - UTC`
+  values, refusing readings outside the table, across a leap second and past
+  the expiry of the leap-second list) with `ut1_epoch` and `delta_t_seconds`
+  (eqs. 2.7 to 2.9, EQ-MEAS-TIME-021), `bulletin_a_ut1_minus_utc` (the
+  prediction formula printed in IERS Bulletin A of 26 November 2026, which the
+  bulletin says does not reproduce its predictions, EQ-MEAS-TIME-022),
+  `earth_rotation_angle` (eqs. 2.10 and 2.11, with the printed rotation period
+  86164.0989036903511 s and angular velocity 7.292115e-5 rad/s reproduced,
+  EQ-MEAS-TIME-023), `greenwich_mean_sidereal_time` (eq. 2.12,
+  EQ-MEAS-TIME-024), the interpolation variance (EQ-MEAS-TIME-025) and
+  `utc_to_earth_time` with `u(theta) = omega u(UT1 - UTC)` checked against
+  central differences and a seeded simulation (EQ-MEAS-TIME-026).
+- Added `measurement.imputation_lr`: `reiter_df` and
+  `multivariate_wald_d1_reiter` (Reiter's small-sample denominator degrees of
+  freedom of the pooled Wald test `D_1`, written from the expression of the R
+  package `mitml`), `observed_data_df` and `barnard_rubin_df` (the observed-data
+  and Barnard-Rubin degrees of freedom in the `mitml` form), and
+  `likelihood_ratio_d3` with `LikelihoodRatioTest` (the Meng-Rubin `D_3` of
+  equations (5.10) to (5.14) of van Buuren from caller-supplied
+  log-likelihoods, with the warnings for `r_3 > 10` and a negative `D_3`);
+  registry records `EQ-MEAS-QC-040` to `EQ-MEAS-QC-043` (ADR-0211). `D_3` equals
+  `D_1` for a normal linear model with known variance (derived here); a seeded
+  small-sample simulation rejects a true null at nominal 0.05 in 0.084 of the
+  replicates with `nu_1` and 0.049 with Reiter's value. The printed `df2 =
+  14.4` of the book's `D1()` output is not reproduced (the expression gives
+  11.84).
+- Added `workflow.LaboratoryWorkflow` and the registry `workflow.LABORATORIES`:
+  laboratories 2 to 5 (thermal sensor lag, IMU tilt, two-mass chain, pixel-row
+  area mean) run under the campaign states with an append-only hash-chained
+  record, refusal of out-of-order stages, blocked events for invalid inputs,
+  named-person approvals, JSON resume by replay, a Markdown report and a
+  reproducibility fingerprint; every stage calls the existing laboratory
+  functions, EQ-WF-LAB-010 to 014, ADR-0212.
+- Added `uq.SourceLikelihood`, the Gaussian log-likelihood, gradient and
+  information of a measured vector whose covariance is the shared-reference
+  covariance of a `uq.SourceGraph` (with an optional registered change of
+  variables of the data and its log-Jacobian), `uq.TransformationRegistry`
+  with `uq.Transformation` and `uq.default_transformations` (named, versioned
+  maps with Jacobians that refuse duplicate and unknown identifiers), and
+  `uq.SourceGraphRecord` (canonical JSON of a source graph with per-node and
+  graph SHA-256 digests that are verified on reading), EQ-MEAS-SRC-012 to 014,
+  ADR-0213.
+- **Conformity with non-normal errors, many correlated items, a vector retest
+  and a stopping rule** (experimental, ADR-0214).
+  `risk.conformity_nonnormal` adds specific and global consumer's and
+  producer's risks when the measurement error is Student-t, rectangular or a
+  scale mixture of normals (a normal prior, one-dimensional integrals; the
+  normal error gives the existing results and a Student-t error with many
+  degrees of freedom approaches them like `1 / nu`), the joint posterior of
+  `k` items with correlated errors and the probability that all conform (one
+  integral for an exchangeable correlation, seeded simulation with a standard
+  error otherwise, equal to the bivariate result at `k = 2`), the retest value
+  for a box specification with independent components (exact expected loss
+  for one or two components read again, the component near a limit chosen,
+  expected cost of the policy) and a one-step look-ahead stopping rule for a
+  scalar two-sided decision with exhaustive backward induction on a grid as its
+  comparison. Checks: FX-14-SPECIFIC-RISK and FX-14-GLOBAL-RISK with a normal
+  error; closed forms for the rectangular and mixture errors, Simpson sums for
+  the Student-t error and seeded simulation within four standard errors for
+  every derived result; the retest against the scalar retest at one component
+  and against simulation of the second readings and of the policy; look-ahead
+  against backward induction at horizons one to six.
+- `uq.interval_pbox`: non-normal input laws for the curve Monte Carlo
+  (rectangular, triangular, Student-t and the existing arcsine law,
+  `propagate_functional_laws`, with the closed-form mean and covariance of a
+  linear curve, `linear_curve_moments`, and a standardized comparison,
+  `check_against_moments`), interval arithmetic with outward rounding
+  (`Interval`, `natural_extension`, exact `monotone_range`, branch-and-bound
+  `refine_range` and a seeded `monotonicity_violations` search), and
+  discretised probability boxes (`PBox`, `pbox_from_law`, `pbox_envelope`,
+  `pbox_from_interval`, `pbox_condense`) with sums and products of
+  independent inputs (`pbox_sum`, `pbox_product`) and the Frechet bounds for
+  any dependence (`frechet_cdf_bounds`), checked against FX-03-TYPEB, the
+  exact sum and product of two uniform variables, closed-form Makarov bounds
+  and seeded simulations; equations `EQ-MEAS-GUM-040` to `EQ-MEAS-GUM-045`
+  (ADR-0215).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
