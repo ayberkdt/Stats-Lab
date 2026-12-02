@@ -8489,3 +8489,55 @@ Association* 89(428), 1314-1328, 1994. DOI:
 [10.1080/01621459.1994.10476871](https://doi.org/10.1080/01621459.1994.10476871).
 Cited for the SIMEX method; only the abstract was seen and the extrapolant is
 checked against the closed-form curve. Metadata checked against Crossref.
+## REF-ILAC-G24-2022
+
+ILAC. *ILAC G24:2022, Guidelines for the determination of recalibration
+intervals of measuring equipment*. ILAC guidance series, 2022. Catalogue
+page: <https://ilac.org/publications-and-resources/ilac-guidance-series/>.
+Cited for the families of methods that set a recalibration interval; the
+document itself was not read, and the drift model and interval search here
+are derived from the stated assumptions, not taken from it.
+
+## REF-EHRLICH-RASBERRY-1998
+
+C. D. Ehrlich and S. D. Rasberry. "Metrological timelines in traceability."
+*Journal of Research of the National Institute of Standards and Technology*
+103(1), 93-105, 1998. DOI:
+[10.6028/jres.103.005](https://doi.org/10.6028/jres.103.005). Cited for the
+need to carry dates and validity, not only links, in a calibration chain;
+only the abstract was consulted. Metadata matched against Crossref.
+
+## REF-HACKEL-2021-DCC
+
+S. Hackel, S. Schoenhals, L. Doering, T. Engel and R. Baumann. "The
+fundamental architecture of the DCC." *Measurement: Sensors*, 2021. DOI:
+[10.1016/j.measen.2021.100354](https://doi.org/10.1016/j.measen.2021.100354).
+Cited for the digital calibration certificate as a structured record; only
+the abstract was consulted, and no certificate schema is parsed here.
+Metadata matched against Crossref.
+
+## REF-ISO-IEC-17025-2017
+
+ISO/IEC. *ISO/IEC 17025:2017, General requirements for the competence of
+testing and calibration laboratories*. ISO catalogue:
+<https://www.iso.org/standard/66912.html>. Cited for the laboratory context
+of certificates; the standard is licensed and was not read, and no
+compliance with it is claimed.
+
+## REF-FIDUCEO-FCDR
+
+FIDUCEO project. *Fidelity and uncertainty in climate data records from
+Earth observations: FCDR uncertainty theoretical basis*. University of
+Reading. <https://research.reading.ac.uk/fiduceo/fcdrs/>. Cited for the
+separation of independent, structured and common errors in satellite
+radiances; only a catalogue snippet was seen, and no FIDUCEO data are used
+(the pixel baseline is synthetic).
+
+## REF-MITTAZ-2019
+
+J. Mittaz, C. J. Merchant and E. R. Woolliams. "Applying principles of
+metrology to historical Earth observations from satellites." *Metrologia*
+56(3), 032002, 2019. DOI:
+[10.1088/1681-7575/ab1705](https://doi.org/10.1088/1681-7575/ab1705). Cited
+for the principle that errors common to many pixels do not average away;
+only the abstract was consulted. Metadata matched against Crossref.
