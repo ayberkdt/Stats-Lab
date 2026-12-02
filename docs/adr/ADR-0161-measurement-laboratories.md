@@ -364,3 +364,76 @@ without; the first-order prediction uncertainty against 3000 Laplace draws
 within four standard errors; mirror frequencies equal to 1e-12, weight 0.500
 from frequencies alone and a log-posterior gap of -74084 with shapes.
 `tests/test_workflow_studies.py` (17 tests): see ADR-0174.
+
+## Amendment: standalone laboratory 5
+
+Date: 2026-12-02.
+
+Decision 4. Laboratory 5 (remote sensing and correlated measurements, part G
+of work package 16) is added as a standalone script,
+`examples/remote_sensing_measurement_lab.py`, with five new equations
+[EQ-MEAS-LAB-111] to [EQ-MEAS-LAB-115]:
+
+- the covariance of a two-channel radiance grid from a common calibration
+  error, a spatially correlated structured error and independent detector
+  noise, with channel correlation of the first two [EQ-MEAS-LAB-111];
+- the inverse Planck law and the split-window derived quantity
+  [EQ-MEAS-LAB-112];
+- the area mean with the covariance kept, the independent-pixel value, the
+  effective number of pixels and the budget by source [EQ-MEAS-LAB-113];
+- the mean over valid pixels with the sub-covariance and the shift caused by
+  dropping saturated pixels [EQ-MEAS-LAB-114];
+- the processing operator `P` of filling and resampling and the covariance
+  `P Sigma P^T` [EQ-MEAS-LAB-115].
+
+No library module is added. The laboratory reuses `measurement.laboratories`
+(`pixel_covariance`, `pixel_mean_uncertainty`, the baseline of
+FX-16-LAB25-BASELINES), `measurement.quality.interpolate_with_covariance`
+(the weights and the validation of every fill and resample, and the
+fixture FX-09-INTERP-COV), `uq.propagate_gum` (autodiff Jacobian with the full
+covariance) and `uq.propagate_samples` (Monte Carlo of correlated draws from a
+Cholesky factor, `linalg.cholesky`). The scene is a declared temperature
+field on a 4 x 5 grid at 900 and 830 cm^-1; no satellite observation is used
+or invented and no dataset is read (the FIDUCEO option of the roadmap is not
+taken). The lab propagates the grid to the area mean of
+`T_11 + A (T_11 - T_12)`, shows the independent-pixel answer beside the
+covariance answer for the complete grid, the valid pixels, a gap-filled grid
+and a grid resampled to half-pixel centres, and judges both by the coverage of
+their 95 % interval over 2000 simulated error realizations. One figure goes
+through `save_figure`; its title is computed from the results.
+
+Consequences added. The laboratory is synthetic. The covariance is declared,
+not estimated; a real analysis needs a documented uncertainty model of the
+instrument, and the lab makes no claim about any real sensor, scene or data
+product. The derived quantity is smooth and nearly linear over the error
+range, so the vector GUM and the Monte Carlo agree to the simulation error;
+the lab does not exercise a strongly nonlinear derived quantity. Saturation is
+decided on the observed radiance and removes the warmest pixel, so the
+valid-pixel mean is shifted and the covariance does not account for the shift;
+the lab reports it instead of correcting it. Interpolation is linear along a
+row, with no extrapolation and a declared gap limit; rows with fewer than two
+valid pixels or wider gaps raise `ValueError`. Channel correlation lowers the
+uncertainty of this particular combination (0.376 K against 0.588 K without
+it), which is not a general rule: another combination can be raised by it.
+
+Verification evidence added. `tests/test_remote_sensing_measurement_lab.py`
+(38 tests): FX-16-LAB25-BASELINES u = 0.1795 and 0.11832 for independent
+pixels (stored values to half a unit, formulas at relative 1e-12), the vector
+GUM equal to the closed form at 1e-12, the Monte Carlo 0.1796 +/- 0.0006 and
+the stored 0.17973 within four standard errors, the one-row grid covariance
+equal to `pixel_covariance`; FX-09-INTERP-COV variance 0.158125, shared part
+0.04 and 0.095625 without correlation and shared term (stored values, formula
+at 1e-12, Monte Carlo 0.1577 +/- 0.0007, and through the processing operator);
+the grid covariance positive definite and equal to the sum of its three
+sources; the inverse Planck law round trip at 1e-12; the true area mean equal
+to the mean temperature plus 1.44 K; the sandwich recomputed from central
+differences to 1e-6; the operator covariance equal to the library
+`A Sigma A^T` at 1e-12 and the common term passing through unchanged;
+refusals of extrapolation, thin rows, wide gaps and bad sizes. Full run: area
+mean 291.612 K for truth 291.002 K, u = 0.3762 K by the vector GUM against
+0.3750 +/- 0.0019 K by 20000 draws, independent pixels 0.2089 K (6.2 effective
+pixels of 20), budget 0.2891 (calibration), 0.1899 (structured) and 0.1479 K
+(noise); coverage of the 95 % interval 0.956 against 0.728 for independent
+pixels, 0.909 against 0.687 for the 17 valid pixels (shift -0.228 K, -0.60
+standard uncertainties), 0.940 against 0.684 for the filled grid and 0.956
+against 0.688 for the resampled grid (binomial standard error 0.005).

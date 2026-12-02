@@ -33159,6 +33159,51 @@ With `d` the difference, `se` its standard error, `(L, U)` the equivalence margi
 - Code: `examples.structural_modal_measurement_lab.mirror_pair`, `examples.structural_modal_measurement_lab.mirror_study`.
 - Source: permutation symmetry of the stiffness and mass matrices, derived here; the posterior weights follow the Laplace evidence of [EQ-INV-MODAL-007]; the ambiguity with frequency-only data is the one noted in the module documentation of `inverse.modal_updating`.
 
+### EQ-MEAS-LAB-111 — Covariance of a two-channel radiance grid
+
+`Sigma[(a,i),(b,j)] = rho_c^[a != b] u_a u_b + rho_s^[a != b] s_a s_b exp(-d_ij / L) + n_a^2 [a = b][i = j]`
+
+- Domain: channels `a, b` in {1, 2}, pixels `i, j` of an `R x C` grid at centre distance `d_ij`; non-negative standard deviations `u` (common calibration), `s` (structured), `n` (detector noise); correlations in `[-1, 1]`; `L > 0`.
+- Meaning: the three sources add in covariance. The common term is the same for every pixel pair, the structured term decays with distance, the noise term is diagonal. For one channel in one row it is the pixel covariance of [EQ-MEAS-LAB-004] (difference 0); for the lab grid (4 x 5, `u = (0.25, 0.22)`, `s = (0.20, 0.20)`, `L = 2`, `n = (0.30, 0.35)`, `rho_c = 0.8`, `rho_s = 0.5`) it is positive definite.
+- Code: `examples.remote_sensing_measurement_lab.grid_covariance`, `examples.remote_sensing_measurement_lab.draw_errors`.
+- Source: variance and covariance of a sum of independent error terms [REF-JCGM-100-2008]; the separation into independent, structured and common errors follows [REF-FIDUCEO-FCDR] (catalogue snippet only) and [REF-MITTAZ-2019] (abstract only); synthetic values, derived here.
+
+### EQ-MEAS-LAB-112 — Brightness temperature and the split-window quantity
+
+`L = c1 nu^3 / (exp(c2 nu / T) - 1)`, `T = c2 nu / ln(1 + c1 nu^3 / L)`, `S = T_1 + A (T_1 - T_2)`
+
+- Domain: `T > 0`, `nu > 0`, `L > 0`; `c1`, `c2` the declared radiation constants of the lab (1.19104e-5 and 1.43878, rounded); `A = 1.8`.
+- Meaning: the inverse Planck law turns each radiance into a brightness temperature, and the split-window quantity combines the two channels; the round trip `T(L(T))` returns `T` to relative 1e-12. For the synthetic scene `S` equals the scene temperature plus `A` times the channel offset (1.44 K). Positively correlated channel errors partly cancel in `S`: here the area-mean uncertainty is 0.376 K with the channel correlation and 0.588 K without it.
+- Code: `examples.remote_sensing_measurement_lab.planck_radiance`, `examples.remote_sensing_measurement_lab.brightness_temperature`, `examples.remote_sensing_measurement_lab.split_window`, `examples.remote_sensing_measurement_lab.area_mean_model`.
+- Source: the Planck radiance in wavenumber form with the first and second radiation constants, taken here as declared constants of a synthetic instrument (no external source read); derived here.
+
+### EQ-MEAS-LAB-113 — Area mean with the covariance kept, and the independent-pixel value
+
+`u(S_bar)^2 = g^T Sigma g`, `u_ind(S_bar)^2 = sum_i g_i^2 Sigma_ii`, `n_eff = n (u_ind / u)^2`
+
+- Domain: `S_bar = (1/n) sum_k S_k` of `n` pixels, `g = dS_bar/dx` the sensitivities to the stacked radiances, `Sigma` a covariance of the radiances.
+- Meaning: the vector GUM of [EQ-MEAS-GUM-003] with the full covariance gives the correct uncertainty; dropping the off-diagonal entries gives the independent-pixel value, which is too small whenever the common and structured errors share a sign in the sensitivities. For the lab grid `u = 0.376 K`, independent `0.209 K`, `n_eff = 6.2` of 20 pixels; the independent 95 % interval covers 0.73 of the simulated realizations and the covariance interval 0.96. The source variances (calibration 0.289 K, structured 0.190 K, noise 0.148 K) add to the total.
+- Code: `examples.remote_sensing_measurement_lab.analyse_case`, `examples.remote_sensing_measurement_lab.area_mean_budget`, `examples.remote_sensing_measurement_lab.CaseResult`.
+- Source: first-order propagation of a vector measurand [REF-JCGM-100-2008]; the Monte Carlo check follows [REF-JCGM-101-2008]; the effective number of pixels is defined here.
+
+### EQ-MEAS-LAB-114 — Mean over valid pixels and the shift from dropping saturated pixels
+
+`S_bar,valid = (1/m) sum_(k in V) S_k`, `u^2 = g_V^T Sigma_VV g_V`, `shift = S_bar,valid(true) - S_bar,all(true)`
+
+- Domain: `V` the set of pixels that are neither saturated (observed radiance above the detector limit in either channel) nor masked; `m = |V| >= 1`.
+- Meaning: the uncertainty of the valid-pixel mean uses the sub-covariance of the valid pixels, which keeps their common and structured parts. Saturation removes the warmest pixels, so the valid-pixel mean is not an unbiased estimate of the full-area mean: for the lab grid the shift is -0.228 K (-0.60 standard uncertainties), and the covariance interval, which does not contain the shift, covers 0.91 of the realizations against 0.95 nominal.
+- Code: `examples.remote_sensing_measurement_lab.flag_pixels`, `examples.remote_sensing_measurement_lab.selection_operator`, `examples.remote_sensing_measurement_lab.selection_shift`.
+- Source: sub-vector of a covariance matrix and the definition of a selection bias, derived here; synthetic.
+
+### EQ-MEAS-LAB-115 — Processing operator and the covariance of filled and resampled pixels
+
+`z = P x`, `Cov(z) = P Sigma P^T`
+
+- Domain: `P` a matrix of non-negative weights of linear interpolation along each row of the valid pixels (rows of `P` sum to 1), no extrapolation, spacing of the valid pixels at most the declared gap; `Sigma` the stacked covariance of the two channels.
+- Meaning: filled and resampled pixels are linear combinations of native pixels, so they are dependent and their common error is unchanged (`P 1 = 1`). For two samples with standard deviations 0.4 and 0.3, correlation 0.5, shared term 0.2 and weight 0.25 the variance is 0.158125, of which 0.04 is shared, against 0.095625 without correlation and shared term (fixture FX-09-INTERP-COV). For the lab grid the half-pixel resampled mean has `u = 0.389 K`, independent-pixel value 0.199 K.
+- Code: `examples.remote_sensing_measurement_lab.interpolation_operator`, `examples.remote_sensing_measurement_lab.apply_operator`, `examples.remote_sensing_measurement_lab.operator_covariance`, `examples.remote_sensing_measurement_lab.interpolation_check`.
+- Source: covariance of a linear map [REF-JCGM-100-2008]; the interpolation covariance is [EQ-MEAS-QC-001], whose function supplies the weights; derived here.
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties
