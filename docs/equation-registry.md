@@ -32595,6 +32595,60 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Code: `design.measurement_design_eig.changeover_exchange_design`, `design.measurement_design_eig.enumerate_changeover_design`, `design.measurement_design_eig.ChangeoverDesignResult`.
 - Source: derived here from the Fedorov exchange; [REF-FEDOROV-1972] and [REF-ATKINSON-DONEV-TOBIAS-2007].
 
+### EQ-MEAS-DES-018 — Repeats and calibration with a shared nuisance: effective variance, gain and saturation
+
+`y_i = theta + a b + e_i` (`n` readings, `e_i ~ N(0, r)`), `c_j = h b + d_j` (`k` calibration readings, `d_j ~ N(0, r_c)`), `theta ~ N(m, v)`, `b ~ N(0, s)`; `r_eff = r / n + s_k`, `s_k = 1 / (1 / (a^2 s) + k h^2 / (a^2 r_c))`, `EIG = 1/2 ln(1 + v / r_eff)`, `Var(theta | data) = v r_eff / (v + r_eff)`, limit in `n` `1/2 ln(1 + v / s_k)`, the fewest repeats for a fraction `f` of it `ceil(r / (v / q - s_k))`, `q = (1 + v / s_k)^f - 1`.
+
+- Domain: `v, r > 0`, `s >= 0`, `r_c > 0` when `k > 0`, loadings `a, h != 0`, integers `n >= 1`, `k >= 0`, `0 < f < 1`; `s_k = 0` has no saturation limit.
+- Meaning: the calibration-corrected mean of the readings is sufficient for `theta` and has variance `r_eff`, so repeats cannot push it below the floor `s_k`; a gain error read at a known nominal signal `x` is the case `a = x`. The gain equals the `theta` block of the stacked joint covariance (`1/2 (ln det Cov(data) - ln det Cov(data | theta))`), the existing `calibration_information_gain` and, for `k = 0`, `1/2 ln(1 + v / (r / n + s))` of EQ-MEAS-DES-001 and the posterior variance of EQ-MEAS-DES-014 with `c = 1`. FX-12-EIG-SHARED-OFFSET gives 0.649641, 0.952119 and 1.05648 nats for 1, 5 and 20 repeats against the limit 1.09861.
+- Code: `design.measurement_research.SharedNuisanceModel`, `design.measurement_research.calibrated_offset_variance`, `design.measurement_research.design_effective_variance`, `design.measurement_research.design_information`, `design.measurement_research.DesignInformation`, `design.measurement_research.repeats_for_information_fraction`, `design.measurement_research.SaturationPoint`.
+- Source: derived here from Gaussian conditioning and checked against the stacked covariance; [REF-LINDLEY-1956] for the information gain and [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for the goal-oriented variance. No novelty is claimed.
+
+### EQ-MEAS-DES-019 — When a calibration beats one more repeat, and the optimal split under a linear cost
+
+One more repeat lowers `r_eff` by `r / (n (n + 1))`, one more calibration by `s_k - s_{k+1} = s_k s_{k+1} / r_cc` (`r_cc = r_c a^2 / h^2`); the calibration is preferred per unit cost exactly when `n (n + 1) > K = r c_c / (c_r (s_k - s_{k+1}))`, i.e. beyond the crossover `n = (-1 + sqrt(1 + 4 K)) / 2`. Minimizing `r_eff` over `c_r n + c_c k = B` with real `n, k` gives `n = rho (1 / f + k / r_cc)`, `rho = sqrt(r r_cc c_c / c_r)`, `f = a^2 s`, the critical budget `B* = sqrt(r r_cc c_r c_c) / f` and, for `B > B*`, `k = (B - B*) / (c_c + sqrt(r c_r c_c / r_cc))`; for `B <= B*` the optimum is `k = 0`, `n = B / c_r`.
+
+- Domain: `c_r, c_c > 0`, a budget of at least one repeat, calibration available with `f > 0` for a finite `B*`.
+- Meaning: the same split is optimal for the information gain, the posterior variance and the expected value of sample information, because each is monotone in `r_eff`. Up to `B*` the standard design with no calibration is optimal; beyond it the optimum buys a growing share of calibration. The integer optimum is the best over every `k` with `n = floor((B - c_c k) / c_r)`; it is checked against the exhaustive search and against a fine scan of the budget line. The crossover is a statement about the next purchase, not a global optimum (use the split).
+- Code: `design.measurement_research.compare_marginal_purchase`, `design.measurement_research.MarginalPurchase`, `design.measurement_research.optimal_budget_split`, `design.measurement_research.BudgetSplit`.
+- Source: derived here (a Lagrange condition on a one-dimensional budget line); [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the design setting. No novelty is claimed.
+
+### EQ-MEAS-DES-020 — Value of information of a repeats-and-calibration design
+
+`EVSI = tau phi(d / tau) + d Phi(d / tau) - max(d, 0)`, `d = m - c`, `tau^2 = v^2 / (v + r_eff)`, `net = EVSI - c_r n - c_c k`.
+
+- Domain: `v > 0`, `r_eff >= 0`; accepting is worth `theta - c`, rejecting zero.
+- Meaning: the preposterior law of the posterior mean is `N(m, tau^2)`; the form is that of EQ-MEAS-VOI-001 evaluated at the effective variance of EQ-MEAS-DES-018. FX-14-CAL-VS-REPEATS: ten repeats give `r_eff` 0.6, EVSI 0.187831 and net 0.167831; two repeats with one calibration give 0.545455, 0.192972 and 0.178972, so the calibration option wins. The grid search over `(n, k)` is exact on the grid.
+- Code: `design.measurement_research.normal_preposterior_evsi`, `design.measurement_research.evaluate_design_value`, `design.measurement_research.DesignValue`, `design.measurement_research.optimal_net_value_design`, `design.measurement_research.NetValueSearch`.
+- Source: [REF-RAIFFA-SCHLAIFER-1961] and [REF-HOWARD-1966] for EVSI; the effective-variance form is derived here and checked against the risk module, a quadrature and a seeded simulation of the joint model.
+
+### EQ-MEAS-DES-021 — Stacked Fisher information of a linear-Gaussian state-space model with a shared offset
+
+`z = J x_0 + b 1 + noise`, `J_t = h A^t` (first columns), `Cov(noise) = C = sigma^2 I + sum_j g_{t-j-1} Q g_{u-j-1}'`, `g_m = h A^m`; `I(x_0, b) = [J 1]' C^-1 [J 1]`; offset an unknown constant: `I_xx = J' C^-1 J - J' C^-1 1 (1' C^-1 1)^-1 1' C^-1 J`; offset `~ N(0, s)`: `I_xx = J' (C + s 1 1')^-1 J`.
+
+- Domain: known `A, h, Q (PSD), sigma^2 > 0`; unknown leading initial states; the rest zero.
+- Meaning: the mean is linear in the unknowns and `C` does not depend on them, so the information is exact (no Cramer-Rao approximation beyond the Gaussian model). The marginalized form tends to the Schur complement as `s` grows, the information is ordered no offset >= marginalized >= unknown constant, and the information equals the finite-difference Hessian of the negative log-likelihood. The covariance of the stacked readings is checked by hand for a scalar plant and by a seeded simulation for a two-state plant.
+- Code: `design.measurement_research.LinearStateSpaceModel`, `design.measurement_research.response_matrix`, `design.measurement_research.observation_covariance`, `design.measurement_research.state_space_fisher_information`, `design.measurement_research.StateSpaceFisher`, `design.measurement_research.state_space_negative_log_likelihood`.
+- Source: derived here from the Gaussian likelihood; [REF-PUKELSHEIM-2006] for Fisher information and design criteria and [REF-RAUE-ETAL-2009] for the profile-likelihood diagnostic. Parameters that enter the transition or the covariance are not covered (use `gaussian_fisher_information`). No novelty is claimed.
+
+### EQ-MEAS-DES-022 — First-order sensor lag as an augmented state, and the time-domain sampling criterion
+
+Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s_t + b + v_t`; augmented state `(x_t, s_{t-1})` with `A' = [[A, 0], [(1 - alpha) h, alpha]]`, row `((1 - alpha) h, alpha)`; a decaying mode `x_t = a^t p` gives `s_t = p (1 - alpha) (a^{t+1} - alpha^{t+1}) / (a - alpha)`. Time-domain losses of a schedule `T`: `-ln det I_xx(T)` (D), `tr I_xx(T)^-1` (A), `c' I_xx(T)^-1 c` (c).
+
+- Domain: `0 <= alpha < 1` (0 is the ideal sensor), sample indices strictly increasing, at most 20000 subsets for the exhaustive search; a schedule with singular information has infinite loss.
+- Meaning: the lagged model is an ordinary state-space model with one more state, so EQ-MEAS-DES-021 applies unchanged. The ideal system and the lagged one both have full observability rank, while the lag raises the condition number and the Cramer-Rao bound of the fast mode, and the best schedule of the ideal sensor is not the best schedule of the lagged one. The exhaustive D search equals a brute-force minimum over all schedules by an independent determinant formula.
+- Code: `design.measurement_research.with_first_order_sensor`, `design.measurement_research.sampling_loss`, `design.measurement_research.best_sampling_times`, `design.measurement_research.SamplingDesign`.
+- Source: derived here; [REF-PUKELSHEIM-2006] and [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for the criteria. No novelty is claimed.
+
+### EQ-MEAS-DES-023 — Infinite-horizon modal information through the sensor lag, in the time and the frequency domain
+
+`I_ac = (1 - alpha)^2 / (sigma^2 (a - alpha) (c - alpha)) [a c / (1 - a c) - a alpha / (1 - a alpha) - c alpha / (1 - c alpha) + alpha^2 / (1 - alpha^2)] = 1 / (2 pi sigma^2) integral Re(G_a conj(G_c)) dw`, `G_a(w) = (1 - alpha) / ((1 - a e^{-iw}) (1 - alpha e^{-iw}))`; sensor gain `|(1 - alpha) / (1 - alpha e^{-iw})|`, `1` at `w = 0` and `(1 - alpha) / (1 + alpha)` at the Nyquist frequency.
+
+- Domain: `|a|, |c| < 1`, `a, c != alpha`, `0 <= alpha < 1`, `sigma^2 > 0`, no offset (an offset removes a term of order `1 / T` for a decaying mode).
+- Meaning: the sum of the products of the lagged responses has a closed form (geometric series) that equals the Parseval integral of the squared transfer function, computed by the periodic trapezoid rule. The finite-horizon stacked information of EQ-MEAS-DES-021 tends to it (rel. 1e-6 at 110 samples). For modes `0.9` and `-0.9` with `alpha = 0.8` the fast mode keeps under 5 percent of its ideal-sensor information, which is how a finite bandwidth makes it practically unidentifiable. Criteria for a finite horizon with colored noise, a stationary input or a random initial state are not provided.
+- Code: `design.measurement_research.lagged_modal_information`, `design.measurement_research.lagged_modal_information_spectral`, `design.measurement_research.sensor_gain`.
+- Source: derived here (a geometric series and Parseval's identity for a causal filter); [REF-PUKELSHEIM-2006] for the information matrix. No novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
