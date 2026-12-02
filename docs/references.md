@@ -8741,3 +8741,28 @@ Series A* 172(1), 2009. Cited for the prediction interval of the effect in a
 new study, `mu +- t_(k-2) sqrt(tau^2 + u(mu)^2)`; the paper was not read
 here and is not in the measurement-roadmap reference ledger, so the DOI,
 pages and the form of the interval are recalled and not verified.
+
+## REF-STRONG-OAKLEY-BRENNAN-2014
+
+M. Strong, J. E. Oakley and A. Brennan. "Estimating multiparameter partial
+expected value of perfect information from a probabilistic sensitivity
+analysis sample: A nonparametric regression approach." *Medical Decision
+Making* 34(3), 311-326, 2014. Cited for the idea of estimating a partial EVPI
+from one sample of parameters and net benefits by regressing the net benefit
+on the parameter of interest. The roadmap ledger lists the entry as matching
+its Crossref record and as compared with the abstract only; the paper was
+not read here, and the polynomial basis, the degree choice and the bootstrap
+error in the code are derived independently and are not the authors'
+smoothers. DOI:
+[10.1177/0272989X13505910](https://doi.org/10.1177/0272989X13505910).
+
+## REF-RAINFORTH-2018
+
+T. Rainforth, R. Cornish, H. Yang, A. Warrington and F. Wood. "On nesting
+Monte Carlo estimators." *Proceedings of the 35th International Conference
+on Machine Learning*, PMLR 80, 4267-4276, 2018. Cited only because the
+roadmap names it for the bias of nested Monte Carlo estimators. The roadmap
+ledger lists the entry from a catalogue search snippet and marks it not
+read, and so it was not read here; the bias of the maximum of a noisy inner
+mean is derived in the equation record. URL:
+<https://proceedings.mlr.press/v80/rainforth18a.html>.

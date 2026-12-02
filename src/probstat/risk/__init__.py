@@ -247,6 +247,22 @@ from .value_of_information import (
     normal_prior_value_of_information,
     optimal_sample_size,
 )
+from .value_of_information_ext import (
+    ActionRegion,
+    NestedEvsi,
+    NestedEvsiBiasRow,
+    NestedEvsiExpectation,
+    RegressionEvpi,
+    ThreeActionDecision,
+    ThreeActionRegions,
+    ThreeActionSpec,
+    nested_evsi_bias_study,
+    nested_evsi_expectation,
+    nested_monte_carlo_evsi,
+    regression_partial_evpi,
+    three_action_decision,
+    three_action_regions,
+)
 
 __all__ = [
     "BanditRun",
@@ -392,4 +408,18 @@ __all__ = [
     "lognormal_value_of_information",
     "normal_prior_value_of_information",
     "optimal_sample_size",
+    "ActionRegion",
+    "NestedEvsi",
+    "NestedEvsiBiasRow",
+    "NestedEvsiExpectation",
+    "RegressionEvpi",
+    "ThreeActionDecision",
+    "ThreeActionRegions",
+    "ThreeActionSpec",
+    "nested_evsi_bias_study",
+    "nested_evsi_expectation",
+    "nested_monte_carlo_evsi",
+    "regression_partial_evpi",
+    "three_action_decision",
+    "three_action_regions",
 ]
