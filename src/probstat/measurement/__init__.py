@@ -175,6 +175,12 @@ from .allan_edf import (
     sp1065_edf,
     total_variance_edf,
 )
+from .arx import (
+    ArxFit,
+    arx_denominator_stable,
+    arx_fit,
+    arx_regression,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -720,6 +726,17 @@ from .spectral_ext import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from .theo1 import (
+    THEO1_MIN_PRINTED_M,
+    THEO1_TAU_FACTOR,
+    Theo1Estimate,
+    theo1_bias,
+    theo1_bias_corrected,
+    theo1_edf,
+    theo1_estimate,
+    theo1_from_frequency,
+    theo1_tau,
+)
 from .time_frames import (
     DEFAULT_SCALE_OFFSETS,
     FramedVector,
@@ -1173,6 +1190,19 @@ __all__ = [
     "modified_total_variance_edf",
     "sp1065_edf",
     "total_variance_edf",
+    "ArxFit",
+    "arx_denominator_stable",
+    "arx_fit",
+    "arx_regression",
+    "THEO1_MIN_PRINTED_M",
+    "THEO1_TAU_FACTOR",
+    "Theo1Estimate",
+    "theo1_bias",
+    "theo1_bias_corrected",
+    "theo1_edf",
+    "theo1_estimate",
+    "theo1_from_frequency",
+    "theo1_tau",
     "SlepianSpectrum",
     "SlepianTapers",
     "deviation_edf",

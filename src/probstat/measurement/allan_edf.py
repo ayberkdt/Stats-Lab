@@ -25,8 +25,8 @@ variances (p. 38 names it and plots results, p. 41 refers to its source; no
 steps are printed); the Hadamard limiting form ``1 / edf = (1 / p) (a0 - a1 /
 p)`` of Table 6 (p. 41), because the text defines neither ``p`` nor how the
 small-``m`` summation is evaluated; the ``MVAR`` rule of p. 41, which reuses
-that algorithm; and the Theo1 formulae of Table 9 (p. 42), which are outside
-this work package. Requesting any of them raises ``ValueError``.
+that algorithm; and Theo1, whose Table 3 formulae are in
+``measurement.theo1.theo1_edf``. Requesting any of them raises ``ValueError``.
 
 Conventions. ``alpha`` is the power-law exponent of the frequency noise
 (2 W PM, 1 F PM, 0 W FM, -1 F FM, -2 RW FM). ``record_over_tau`` is the ratio
@@ -255,7 +255,7 @@ def sp1065_edf(
         estimator: ``"oavar"`` (Table 5), ``"totvar"`` (Table 7 or the
             PM rule of p. 24) or ``"mtot"`` (Table 8). ``"avar"``,
             ``"mvar"``, ``"tvar"``, ``"hvar"`` and ``"theo1"`` are refused
-            because the handbook text does not define them completely.
+            here (Theo1 is ``measurement.theo1.theo1_edf``).
         alpha: Power-law exponent, one of 2, 1, 0, -1, -2.
         n_phase: Number of phase data ``N``; needed for ``oavar`` and for
             ``totvar`` with PM noise.

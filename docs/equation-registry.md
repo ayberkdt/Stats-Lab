@@ -34156,3 +34156,57 @@ State `s = (z, z')`, `A = [[0, 1], [-wn^2, -2 zeta wn]]`, `B = [0, K wn^2]`; `ex
 - Meaning: at `T / tau = 50` the five degrees of freedom are 92.9, 58.6, 53.8, 42.0 and 37.19; a record shorter than the offset allows is refused instead of returning a non-positive value.
 - Code: `measurement.allan_edf.modified_total_variance_edf`, `measurement.allan_edf.sp1065_edf`.
 - Source: [REF-RILEY-2008], Table 8 (p. 41).
+
+### EQ-MEAS-SIG-028 — Theo1 variance and deviation
+
+`Theo1(m, tau0, N) = sum_(i=1..N-m) sum_(delta=0..m/2-1) (1 / s) {(x_i - x_(i+s)) + (x_(i+m) - x_(i+m-s))}^2 / (0.75 (N - m) (m tau0)^2)` with `s = m / 2 - delta`, effective averaging time `tau = 0.75 m tau0`, deviation `sqrt(Theo1)`.
+
+- Domain: phase data `x_1 .. x_N` at interval `tau0`, even `m` with `2 <= m <= N - 1`; SP 1065 prints `m >= 10`, smaller even `m` are computed and flagged. A linear phase (constant frequency offset) cancels in every term.
+- Meaning: SP 1065 (Section 5.2.15, pp. 29 to 30) prints `N - m` outer sums, `m / 2` inner sums, every term scaled by its span `m / 2 - delta`, the averaging time `0.75 m tau0` and that Theo1 has the Allan variance as its expected value for white frequency noise; the printed equation is not legible in the text read, so the normalization `0.75 (N - m) (m tau0)^2` is the one fixed by that statement: for unit-variance white frequency noise each term, after division by its span, has expectation `2 tau0^2 sigma^2`, the sum over `delta` and `i` is `(N - m) m tau0^2 sigma^2`, and `E Theo1 = sigma^2 / (0.75 m)`, the Allan variance at `tau = 0.75 m tau0` (FX-10-ALLAN-WHITE: `sigma^2 / m'`). Hand series `x = (0, 1, 3, 2, 5)`, `tau0 = 1`: `Theo1(m = 2) = 26 / 9`, `Theo1(m = 4) = 0.375`; Figure 14 (`N = 11`, `m = 10`) has one outer sum of 5 terms.
+- Code: `measurement.theo1.theo1_estimate`, `measurement.theo1.theo1_from_frequency`, `measurement.theo1.theo1_tau`, `measurement.theo1.Theo1Estimate`.
+- Source: [REF-RILEY-2008], Section 5.2.15 (pp. 29 to 30); the bias factor and degrees of freedom are [EQ-MEAS-SIG-032] and [EQ-MEAS-SIG-033].
+
+### EQ-MEAS-SIG-029 — ARX least squares, residual variance and parameter covariance
+
+`y_t + a_1 y_(t-1) + .. + a_na y_(t-na) = b_1 u_(t-k) + .. + b_nb u_(t-k-nb+1) + e_t`; `phi_t = (-y_(t-1), .., -y_(t-na), u_(t-k), .., u_(t-k-nb+1))`; `theta_hat = (Phi^T Phi)^-1 Phi^T y`; `s^2 = RSS / (n - p)`; `Cov(theta_hat) = s^2 (Phi^T Phi)^-1`; interval `theta_j +- t_(n-p; (1+level)/2) s_j`.
+
+- Domain: white equation error, regression rows for `t >= max(na, k + nb - 1)` so that no initial condition enters, `p = na + nb`, `n > p`; ARX is consistent only for a white equation error, with a coloured disturbance the estimate is biased and the intervals do not cover.
+- Meaning: a noiseless ARX(2, 2) with `k = 1`, `a = (-1.5, 0.7)`, `b = (1.0, 0.5)` and 120 Gaussian input samples is recovered with errors below `5e-16` and `s^2 = 2e-30`; the estimate and covariance equal the normal-equation solution at `1e-8`; for ARX(1, 1) with `a = -0.7`, `b = 0.5`, `sigma = 0.3`, `n = 300` and 500 seeded replications the 95 % intervals cover 94.2 % (`a`) and 95.4 % (`b`).
+- Code: `measurement.arx.arx_fit`, `measurement.arx.arx_regression`, `measurement.arx.ArxFit`.
+- Source: ordinary least squares, [REF-GOLUB-VANLOAN-2013] (QR solve and `(R^T R)^-1`); the ARX regressor layout is written out here, not taken from an identification text.
+
+### EQ-MEAS-SIG-030 — Rank and persistent-excitation check of the ARX regressor
+
+`|R_jj| > tol ||phi_j||` for every column of the thin QR factor of `Phi`; a column that fails is numerically in the span of the preceding ones.
+
+- Domain: `tol = 1e-10` by default; the check is on the regression matrix of the given record, so it detects an input that is constant, periodic with too few frequencies, or zero, and a record too short for the orders.
+- Meaning: with a constant input `u = 1` the columns `b1` and `b2` of an ARX(1, 2) regressor coincide and the fit is refused with the message naming `b2`; no parameter covariance is reported for a rank-deficient regressor. This is a finite-record rank test, not a proof of excitation order.
+- Code: `measurement.arx.arx_fit`, `measurement.arx.ArxFit.min_relative_pivot`.
+- Source: [REF-GOLUB-VANLOAN-2013] (Householder QR, rank decision by the triangular factor); derived here for the ARX regressor.
+
+### EQ-MEAS-SIG-031 — Schur stability of the estimated ARX denominator
+
+All roots of `z^na + a_1 z^(na-1) + .. + a_na` lie strictly inside the unit circle exactly when all roots of `1 + a_1 w + .. + a_na w^na` lie outside it (`w = 1 / z`); the step-down recursion on `c_j = -a_j` must produce reflection coefficients of modulus below 1.
+
+- Domain: a root on the unit circle counts as unstable; the empty denominator (`na = 0`, a finite-impulse-response model) is stable; the verdict is for the point estimate and does not include the parameter uncertainty.
+- Meaning: `a = (-0.5)` is stable, `a = (-1.1)` and `a = (-1.5, 0.5)` (roots 1 and 0.5) are not, and on 400 random pairs `(a_1, a_2)` the verdict equals the comparison of the largest root modulus of the quadratic with 1 for all 400 away from the circle by more than `1e-9`.
+- Code: `measurement.arx.arx_denominator_stable`, `measurement.arx.ArxFit.stable`.
+- Source: [REF-BROCKWELL-DAVIS-2016] (step-down test used by `measurement.signal` for AR and MA stability); the mapping from `z` to `w` is written out here.
+
+### EQ-MEAS-SIG-032 — Theo1 bias factor
+
+`Theo1 bias = AVAR / E[Theo1] = a + b / m^c` (Eq. 53), with `(a, b, c)` = `(2.70, -1.53, 0.85)` for RW FM (`alpha = -2`), `(1.87, -1.05, 0.79)` for F FM (`-1`), `(1.00, 0.00, 0.00)` for W FM (`0`), `(0.14, 0.82, 0.30)` for F PM (`1`) and `(0.09, 0.74, 0.40)` for W PM (`2`) (Table 12); the bias-corrected estimate is `Theo1 x bias`, an estimate of the Allan variance at `tau = 0.75 m tau0`.
+
+- Domain: the dominant noise type is known to the caller; `m` a positive integer. The constants have two decimals and are an empirical fit of the handbook, so the factor is not exact for any noise type except white FM.
+- Meaning: for white FM the factor is exactly 1, and 300 seeded replications of white-FM Theo1 at `m = 12`, `N = 151` have bias-corrected mean 0.111765 against `1 / 9 = 0.111111` (MCSE 0.0011638, 0.56 MCSE; FX-10-ALLAN-WHITE); for white PM the exact expectation of Theo1 times the factor is within 10 % of the Allan variance `3 / tau^2` at `m = 10, 20, 40` (ratios 0.917, 0.933, 0.939).
+- Code: `measurement.theo1.theo1_bias`, `measurement.theo1.theo1_bias_corrected`.
+- Source: [REF-RILEY-2008], Section 5.13, Table 12 and Eq. (53) (p. 50), constants read from the page image.
+
+### EQ-MEAS-SIG-033 — Theo1 equivalent degrees of freedom
+
+With `r = 0.75 m` and `N` phase points, Table 3 (p. 31) prints: RW FM `((4.4N - 2) / (2.9 r)) ((4.4N - 1)^2 - 8.6 r (4.4N - 1) + 11.4 r^2) / (4.4N - 3)^2`; F FM `((2N^2 - 1.3 N r - 3.5 r) / (N r)) r^3 / (r^3 + 2.3)`; W FM `((4.1N + 0.8) / r - (3.1N + 6.5) / N) r^(3/2) / (r^(3/2) + 5.2)`; F PM `((4.798 N^2 - 6.374 N r + 12.387 r) / ((r + 36.6)^(1/2) (N - r))) r / (r + 0.3)`; W PM `(0.86 (N + 1) (N - 4r/3) / (N - r)) r / (r + 1.14)`.
+
+- Domain: `0.75 m < N`; the handbook adds the condition `tau0 <= T / 10` without defining `T`, and it is not enforced; a non-positive value is refused.
+- Meaning: `N = 100`, `m = 20` (`r = 15`) white FM gives 22.2317, `N = 500`, `m = 40` RW FM gives 22.3945; at `N = 1000`, `m = 40` the five noise types give 47.657 (RW FM), 65.358 (F FM), 129.489 (W FM), 576.239 (F PM) and 820.795 (W PM). These are empirical approximations of the handbook; the interval limits of [EQ-MEAS-SIG-013] apply to them only if the caller chooses to pass them as `edf`.
+- Code: `measurement.theo1.theo1_edf`.
+- Source: [REF-RILEY-2008], Table 3 (p. 31), read from the page image; the Table 9 (p. 42) restatement was not read from an image.
