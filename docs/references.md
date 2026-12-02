@@ -8237,3 +8237,51 @@ Working Group Note, 30 April 2013.
 Cited for the provenance vocabulary (entity, activity, agent) only; the page
 title and status were checked, the lineage format here is not a PROV
 serialization.
+
+## REF-COOLEY-TUKEY-1965
+
+J. W. Cooley and J. W. Tukey. "An algorithm for the machine calculation of
+complex Fourier series." *Mathematics of Computation* 19(90), 297–301, 1965.
+DOI:
+[10.1090/S0025-5718-1965-0178586-1](https://doi.org/10.1090/S0025-5718-1965-0178586-1).
+Cited for the radix-2 fast Fourier transform. Metadata matched against
+Crossref; only the abstract was consulted.
+
+## REF-HARRIS-1978
+
+F. J. Harris. "On the use of windows for harmonic analysis with the discrete
+Fourier transform." *Proceedings of the IEEE* 66(1), 51–83, 1978. DOI:
+[10.1109/PROC.1978.10837](https://doi.org/10.1109/PROC.1978.10837). Cited
+for window coherent gain and equivalent noise bandwidth as concepts; the
+closed forms for the periodic Hann window are derived here. Metadata matched
+against Crossref; only the abstract was consulted.
+
+## REF-WELCH-1967
+
+P. D. Welch. "The use of fast Fourier transform for the estimation of power
+spectra: A method based on time averaging over short, modified
+periodograms." *IEEE Transactions on Audio and Electroacoustics* 15(2),
+70–73, 1967. DOI:
+[10.1109/TAU.1967.1161901](https://doi.org/10.1109/TAU.1967.1161901). Cited
+for averaging windowed segment periodograms. Metadata matched against
+Crossref; only the abstract was consulted.
+
+## REF-ALLAN-1966
+
+D. W. Allan. "Statistics of atomic frequency standards." *Proceedings of the
+IEEE* 54(2), 221–230, 1966. DOI:
+[10.1109/PROC.1966.4634](https://doi.org/10.1109/PROC.1966.4634). Cited for
+the two-sample (Allan) variance. Metadata matched against Crossref; only the
+abstract was consulted.
+
+## REF-RILEY-2008
+
+W. J. Riley. *Handbook of Frequency Stability Analysis*. NIST Special
+Publication 1065, 2008. DOI:
+[10.6028/NIST.SP.1065](https://doi.org/10.6028/NIST.SP.1065). Its
+software-validation suites (the nine-point NBS data set and the 1000-point
+set from the generator `n_(i+1) = 16807 n_i mod 2147483647` with seed
+1234567890) supply the printed deviations reproduced here for the
+non-overlapping, overlapping and modified Allan, time, Hadamard and total
+deviations. Page and table numbers are not cited because they were not
+re-verified in this repository.

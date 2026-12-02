@@ -31734,3 +31734,77 @@ Affine `r = g q + b`, inverse `q = (r - b) / g` for `g != 0`; polynomial `r = su
 - Meaning: changing an input digest or a configuration value changes the lineage digest; a cycle, an unknown parent or an unknown schema version is refused explicitly.
 - Code: `measurement.quality.Lineage`, `measurement.quality.ProcessingStep`, `measurement.quality.content_digest`.
 - Source: vocabulary of [REF-W3C-PROV-2013] (entity, activity); the digest rule is a convention of this library.
+
+## Dynamic metrology and signal (ADR-0155)
+
+### EQ-MEAS-SIG-001 — Discrete Fourier transform, inverse and Parseval
+
+`X_k = sum_(n=0)^(N-1) x_n exp(-2 pi i k n / N)`; `x_n = (1/N) sum_k X_k exp(+2 pi i k n / N)`; `sum_n |x_n|^2 = (1/N) sum_k |X_k|^2`.
+
+- Domain: finite samples at a uniform interval; bin `k` is at `k fs / N` hertz; no scale factor in the forward direction.
+- Meaning: `1 + 3 cos(2 pi 5 n / 64)` gives `X_0 = 64` and `X_5 = X_59 = 96`, every other bin zero, and a Parseval residual of zero to rounding. A radix-2 decimation-in-time FFT is used for powers of two and the direct sum (exact index reduction of the angle) otherwise. The FFT is not valid for irregularly sampled data.
+- Code: `measurement.signal.dft`, `measurement.signal.idft`, `measurement.signal.rfft`, `measurement.signal.parseval_residual`.
+- Source: definition; radix-2 algorithm of [REF-COOLEY-TUKEY-1965].
+
+### EQ-MEAS-SIG-002 — Window coherent gain and equivalent noise bandwidth
+
+`CG = sum w / N`; `PG = sum w^2 / N`; `ENBW = N sum w^2 / (sum w)^2` (bins); periodic Hann `w_j = 0.5 - 0.5 cos(2 pi j / N)`.
+
+- Domain: window with a non-zero sum; the periodic form (denominator `N`) is the spectral-analysis window, the symmetric form (`N - 1`) is not.
+- Meaning: periodic Hann has `CG = 0.5`, `PG = 0.375` and `ENBW = 1.5` bins exactly; an on-bin sinusoid of amplitude `A` shows `|X_k| = A N CG / 2`.
+- Code: `measurement.signal.hann_window`, `measurement.signal.window_constants`, `measurement.signal.WindowConstants`.
+- Source: [REF-HARRIS-1978] (named for the definitions; the closed forms are derived here).
+
+### EQ-MEAS-SIG-003 — One-sided power spectral density by averaged periodograms
+
+`S_k = (1/K) sum_seg |X_k|^2 / (fs sum_j w_j^2)`, multiplied by 2 for `1 <= k <= (L-1)//2`; `integral S df = sum_k S_k fs / L`.
+
+- Domain: uniform sampling at `fs` hertz; segments of length `L` with optional overlap and per-segment mean removal; density in quantity squared per hertz.
+- Meaning: white noise of standard deviation 0.3 sampled at 100 Hz has an interior level `2 sigma^2 / fs = 0.0018` units^2/Hz and integrates to the variance 0.09; with a rectangular window and no detrending the integral equals the mean square exactly. Degrees of freedom `2K` are stated only for non-overlapping segments; with overlap none is claimed.
+- Code: `measurement.signal.welch_psd`, `measurement.signal.SpectralDensity`.
+- Source: [REF-WELCH-1967] for the averaging; the normalization is derived here from [EQ-MEAS-SIG-001].
+
+### EQ-MEAS-SIG-004 — Exact zero-order-hold first-order sensor
+
+`tau z' + z = x`; `z_(k+1) = a z_k + b x_k`, `a = exp(-dt / tau)`, `b = -expm1(-dt / tau) = 1 - a`; unit step from `z_0 = 0`: `z_k = 1 - a^k = 1 - exp(-k dt / tau)`.
+
+- Domain: `tau > 0`, `dt > 0`, input held over each interval; sample `z_k` is the state at `t = k dt`.
+- Meaning: `tau = 0.5`, `dt = 0.1` give `a = 0.8187307531` and, after ten steps, `z_10 = 0.8646647168`, the continuous response at 1 s. The `expm1` form keeps the gain exact when `dt << tau`.
+- Code: `measurement.signal.zoh_first_order`, `measurement.signal.first_order_step_response`, `measurement.signal.continuous_first_order_step`, `measurement.instruments.FirstOrderSensor.hold_gain`.
+- Source: derived here from the solution of the linear differential equation; see [EQ-MEAS-INST-004].
+
+### EQ-MEAS-SIG-005 — Allan-family variances from phase data
+
+With `x_0 = 0`, `x_(i+1) = x_i + tau0 y_i`, `tau = m tau0`, `N` frequency values: `AVAR = sum_i (x_((i+2)m) - 2 x_((i+1)m) + x_(im))^2 / (2 tau^2 (floor(N/m) - 1))`; `OAVAR`: all starts, divided by `2 tau^2 (N - 2m + 1)`; `MVAR = sum_j (sum_(i=j)^(j+m-1) D_i)^2 / (2 m^2 tau^2 (N - 3m + 2))` with `D_i = x_(i+2m) - 2 x_(i+m) + x_i`; `HVAR`, `OHVAR`: third differences `x_(i+3m) - 3 x_(i+2m) + 3 x_(i+m) - x_i` over `6 tau^2` times `floor(N/m) - 2` (non-overlapping) or `N - 3m + 1` (overlapping); `TDEV = tau MDEV / sqrt(3)`.
+
+- Domain: uniformly sampled fractional frequency averaged over `tau0`; the mean frequency is removed before the phase is formed (differences of order 2 and 3 do not depend on it).
+- Meaning: a drift of `d` per sample gives `d^2 m^2 / 2` for both Allan forms; white rate noise gives `sigma^2 / m`; at `m = 1` the non-overlapping and overlapping forms agree and at `m = 10` they differ (`0.09965736` against `0.09159953` for the 1000-point suite).
+- Code: `measurement.signal.stability_estimate`, `measurement.signal.stability_suite`, `measurement.signal.StabilityEstimate`.
+- Source: definitions and normalizations of [REF-RILEY-2008] (validated against its software-validation suites); [REF-ALLAN-1966] for the two-sample variance.
+
+### EQ-MEAS-SIG-006 — Total variance with reflected phase extension
+
+`TOTVAR = sum_(i=2)^(N_x - 1) (x*_(i-m) - 2 x*_i + x*_(i+m))^2 / (2 tau^2 (N_x - 2))`, `x*_(1-j) = 2 x_1 - x_(1+j)`, `x*_(N_x+j) = 2 x_(N_x) - x_(N_x-j)`.
+
+- Domain: `N_x = N + 1` phase points, `m < N_x - 1`; only the `m - 1` reflected points that the differences reach are formed.
+- Meaning: equals the non-overlapping Allan deviation at `m = 1`; `93.903791` for the nine-point set at `m = 2` and `0.034065303` for the 1000-point set at `m = 100`.
+- Code: `measurement.signal.stability_estimate` with estimator `totvar`.
+- Source: [REF-RILEY-2008]; the odd reflection is as stated there.
+
+### EQ-MEAS-SIG-007 — Exact Gaussian ARMA likelihood with a profiled mean
+
+`x ~ N(mu 1, sigma^2 R(phi, theta))`; `R` Toeplitz with `r(h) = sum_j psi_j psi_(j+h)`, `psi_j = theta_j + sum_i phi_i psi_(j-i)`; `mu = 1' R^-1 x / 1' R^-1 1`; `sigma^2 = (x - mu 1)' R^-1 (x - mu 1) / n`; `-2 log L = n log sigma^2 + log det R + n (1 + log 2 pi)`; `AICc = -2 log L + 2k + 2k(k+1)/(n - k - 1)`, `k = p + q + 2`.
+
+- Domain: stationary, invertible ARMA(p, q); the quadratic forms and `log det R` come from the Durbin-Levinson innovations in `O(n^2)`; non-stationary or non-invertible coefficients are refused (Schur-Cohn).
+- Meaning: the 100 thermal-bath readings of NIST TN 1900 example E20 give `mu = 50.10535`, `phi = 0.8574`, `theta = (-0.5114, 0.3369)` and `sigma = 0.00175` degC.
+- Code: `measurement.signal.arma_mean_fit`, `measurement.signal.ArmaMeanFit`.
+- Source: [REF-POSSOLO-2015] (the published estimates); [REF-BROCKWELL-DAVIS-2016] for the likelihood and the recursion.
+
+### EQ-MEAS-SIG-008 — Standard uncertainty of the mean of an autocorrelated record
+
+`u(mu) = sigma / sqrt(1' R^-1 1)`, conditional on the ARMA parameters; long-run form `u ~ sigma |1 + sum theta| / (|1 - sum phi| sqrt(n))`; naive `s / sqrt(n)`.
+
+- Domain: the uncertainty of the ARMA parameters and of the order selection is not included; the order must be recorded with the result.
+- Meaning: `u(mu) = 0.000953` degC against the naive `0.00029` degC, a ratio of 3.29; the long-run formula gives `0.00101` degC. An independent-sample formula understates the uncertainty by a factor of about 3.3 for these readings.
+- Code: `measurement.signal.arma_mean_fit`, `measurement.signal.long_run_mean_uncertainty`.
+- Source: generalized least squares; example and values of [REF-POSSOLO-2015].

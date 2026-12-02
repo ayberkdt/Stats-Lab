@@ -855,6 +855,21 @@ class FirstOrderSensor:
             raise ValueError("tau and dt must be positive")
         return math.exp(-self.dt / self.tau)
 
+    @property
+    def hold_gain(self) -> float:
+        """Return the input gain ``1 - a`` as ``-expm1(-dt / tau)``.
+
+        The ``expm1`` form keeps full precision when ``dt << tau``, where
+        ``1 - a`` cancels.
+
+        References:
+            [EQ-MEAS-INST-004], [EQ-MEAS-SIG-004].
+
+        """
+        if not (self.tau > 0.0 and self.dt > 0.0):
+            raise ValueError("tau and dt must be positive")
+        return -math.expm1(-self.dt / self.tau)
+
     def run(
         self, inputs: Sequence[float], *, resets: Sequence[int] = ()
     ) -> tuple[float, ...]:
@@ -873,6 +888,7 @@ class FirstOrderSensor:
 
         """
         a = self.pole
+        b = self.hold_gain
         reset_set = set(resets)
         s = self.initial_state
         out = []
@@ -880,7 +896,7 @@ class FirstOrderSensor:
             if k in reset_set:
                 s = self.initial_state
             out.append(s)
-            s = a * s + (1.0 - a) * q
+            s = a * s + b * q
         return tuple(out)
 
 
