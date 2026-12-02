@@ -1,7 +1,7 @@
 """Joint measurement-and-calibration design and dynamic observability.
 
-Two research directions of the measurement roadmap (R-A and R-B), restricted
-to the exactly solvable linear-Gaussian case. Each result is a closed form or
+Three research directions of the measurement roadmap (R-A, R-B and R-C),
+restricted to the exactly solvable linear-Gaussian case. Each result is a closed form or
 an exact stacked computation, checked against a brute-force route. Nothing
 here claims a new method: the pieces are textbook Bayesian linear-Gaussian
 design and Fisher information, put side by side so that the questions "when
@@ -41,6 +41,19 @@ small candidate set, and the infinite-horizon information of a decaying mode
 seen through the lag has a closed form that equals the frequency-domain
 (Parseval) integral of the squared transfer function.
 
+R-C, measured behaviour of gain estimators (EQ-MEAS-DES-024 to
+EQ-MEAS-DES-026). The nested Monte Carlo estimator of the expected information
+gain and the Laplace value of :mod:`probstat.design.measurement_design_eig`
+are run on a linear-Gaussian design whose gain is known exactly. Over seeded
+replications the bias, the variance, the mean squared error and the mean
+squared error times the forward-model evaluations (the cost-normalized
+error) are reported for several inner and outer budgets, a log-log slope
+describes how a measured quantity changes with a budget, and the probability
+that an estimator orders two designs as the closed forms do is estimated by
+replication. These are measurements at stated budgets and seeds. They are
+not rate theorems; a rate such as the order of the nested bias in the inner
+size is only quoted where a source that was read states it.
+
 Main entry points:
     ``SharedNuisanceModel``, ``design_information``: effective variance,
         gain and posterior variance of ``n`` repeats and ``k`` calibrations.
@@ -58,6 +71,11 @@ Main entry points:
     ``lagged_modal_information``, ``lagged_modal_information_spectral``:
         infinite-horizon information of a mode seen through the lag, in the
         time and the frequency domain.
+    ``eig_budget_study``: bias, variance, mean squared error and
+        cost-normalized error of the nested or Laplace gain estimate.
+    ``log_log_slope``: measured log-log slope of a quantity against a budget.
+    ``design_ranking_probability``: probability that an estimator ranks two
+        designs correctly.
 
 Assumptions:
     Scalar quantity of interest with a normal prior, a shared nuisance that
@@ -89,16 +107,21 @@ from __future__ import annotations
 
 import cmath
 import math
+import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 from statistics import NormalDist
 
+from probstat.design.classical import ExactDesign
 from probstat.design.measurement_design import (
+    MeasurementAwareDesignProblem,
     readings_for_information_fraction,
     shared_offset_information_gain,
 )
+from probstat.design.measurement_design_eig import estimate_design_information_gain
 from probstat.design.measurement_design_ext import schur_complement_information
+from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -121,9 +144,13 @@ __all__ = [
     "BudgetSplit",
     "DesignInformation",
     "DesignValue",
+    "EigBudgetRow",
+    "EigBudgetStudy",
     "LinearStateSpaceModel",
+    "LogLogSlope",
     "MarginalPurchase",
     "NetValueSearch",
+    "RankingStudy",
     "SamplingDesign",
     "SaturationPoint",
     "SharedNuisanceModel",
@@ -133,9 +160,12 @@ __all__ = [
     "compare_marginal_purchase",
     "design_effective_variance",
     "design_information",
+    "design_ranking_probability",
+    "eig_budget_study",
     "evaluate_design_value",
     "lagged_modal_information",
     "lagged_modal_information_spectral",
+    "log_log_slope",
     "normal_preposterior_evsi",
     "observation_covariance",
     "optimal_budget_split",
@@ -1841,3 +1871,411 @@ def lagged_modal_information_spectral(
         g_c = (1.0 - al) / ((1.0 - c * w) * (1.0 - al * w))
         total += (g_a * g_c.conjugate()).real
     return total / (n * sigma2)
+
+
+# ---------------------------------------------------------------------------
+# R-C: estimators of the expected information gain, measured not proved
+# ---------------------------------------------------------------------------
+
+_ESTIMATOR_METHODS = ("nested", "laplace")
+
+
+@dataclass(frozen=True, slots=True)
+class EigBudgetRow:
+    """Error of a gain estimator at one budget, over seeded replications.
+
+    Args:
+        outer: Outer (prior) samples ``N`` of one replication.
+        inner: Inner samples ``M`` per outer sample (0 for the Laplace value).
+        replications: Independent replications ``R``.
+        mean: Mean of the ``R`` estimates.
+        bias: ``mean - exact``.
+        bias_mcse: Standard deviation of the estimates over ``sqrt(R)``.
+        variance: Sample variance of the estimates (``R - 1`` divisor).
+        mse: ``(1 / R) sum (estimate - exact)^2``.
+        model_evaluations: Forward-model evaluations of one replication.
+        cost_normalized_mse: ``mse * model_evaluations``.
+
+    Equation:
+        [EQ-MEAS-DES-024].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+
+    """
+
+    outer: int
+    inner: int
+    replications: int
+    mean: float
+    bias: float
+    bias_mcse: float
+    variance: float
+    mse: float
+    model_evaluations: int
+    cost_normalized_mse: float
+
+
+@dataclass(frozen=True, slots=True)
+class EigBudgetStudy:
+    """Bias, variance and cost-normalized error of a gain estimator.
+
+    Args:
+        rows: One row per ``(outer, inner)`` budget, in the order given.
+        exact: Closed-form gain of the scored objective, in nats.
+        method: ``"nested"`` or ``"laplace"``.
+        objective: ``"physics-only"`` or ``"joint"``.
+
+    Equation:
+        [EQ-MEAS-DES-024].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+
+    """
+
+    rows: tuple[EigBudgetRow, ...]
+    exact: float
+    method: str
+    objective: str
+
+
+def eig_budget_study(
+    problem: MeasurementAwareDesignProblem,
+    design: Sequence[object] | ExactDesign,
+    prior_covariance: Sequence[Sequence[float]],
+    budgets: Sequence[tuple[int, int]],
+    *,
+    method: str = "nested",
+    objective: str = "physics-only",
+    offset_variance: float = 0.0,
+    replications: int = 30,
+    seed: int | RandomStream | None = 0,
+) -> EigBudgetStudy:
+    """Measure bias, variance and cost-normalized error of a gain estimator.
+
+    For each budget ``(N, M)`` the estimator is run ``R`` times on the stream
+    ``seed / "budget" / b / "replication" / r`` (independent across budgets
+    and replications) and compared with the closed form. The row reports the
+    mean, bias, sample variance, mean squared error about the closed form and
+    the mean squared error times the forward-model evaluations of one run,
+    the quantity that is comparable across budgets of different cost
+    (EQ-MEAS-DES-024). Nothing here states a rate: the numbers are
+    measurements at the stated budgets and seed.
+
+    Args:
+        problem: Candidates, basis and noise variance.
+        design: Run points or an exact design.
+        prior_covariance: SPD prior covariance.
+        budgets: Pairs ``(outer, inner)``; ``inner`` is ignored (stored as 0)
+            for the Laplace value.
+        method: ``"nested"`` or ``"laplace"``.
+        objective: ``"physics-only"`` or ``"joint"``.
+        offset_variance: Shared offset variance.
+        replications: Replications per budget (at least 2).
+        seed: Integer seed or stream.
+
+    Returns:
+        The rows and the closed form.
+
+    Raises:
+        ValueError: For an unknown method, an empty budget list, a budget
+            below ``outer >= 2`` or ``inner >= 1``, or fewer than two
+            replications.
+
+    Equation:
+        [EQ-MEAS-DES-024].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+
+    """
+    if method not in _ESTIMATOR_METHODS:
+        raise ValueError(f"method must be one of {_ESTIMATOR_METHODS}")
+    pairs = tuple(budgets)
+    if not pairs:
+        raise ValueError("budgets must not be empty")
+    reps = _count(replications, "replications", minimum=2)
+    root = resolve_stream(seed)
+    rows: list[EigBudgetRow] = []
+    exact = math.nan
+    for b, pair in enumerate(pairs):
+        outer = _count(pair[0], "outer", minimum=2)
+        inner = _count(pair[1], "inner", minimum=1 if method == "nested" else 0)
+        if method == "laplace":
+            inner = 0
+        values: list[float] = []
+        evaluations = 0
+        for r in range(reps):
+            estimate = estimate_design_information_gain(
+                problem,
+                design,
+                prior_covariance,
+                offset_variance=offset_variance,
+                objective=objective,
+                method=method,
+                samples=outer,
+                inner=max(inner, 1),
+                seed=root.child("budget", b, "replication", r),
+            )
+            values.append(estimate.value)
+            exact = estimate.exact
+            evaluations = estimate.model_evaluations
+        mean = math.fsum(values) / reps
+        variance = statistics.variance(values)
+        mse = math.fsum((v - exact) ** 2 for v in values) / reps
+        rows.append(
+            EigBudgetRow(
+                outer=outer,
+                inner=inner,
+                replications=reps,
+                mean=mean,
+                bias=mean - exact,
+                bias_mcse=math.sqrt(variance / reps),
+                variance=variance,
+                mse=mse,
+                model_evaluations=evaluations,
+                cost_normalized_mse=mse * evaluations,
+            )
+        )
+    return EigBudgetStudy(
+        rows=tuple(rows), exact=exact, method=method, objective=objective
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class LogLogSlope:
+    """Least-squares slope of ``log y`` against ``log x``.
+
+    Args:
+        slope: Fitted slope.
+        intercept: Fitted intercept of ``log y``.
+        standard_error: Standard error of the slope (``nan`` for two points).
+        points: Number of points used.
+
+    Equation:
+        [EQ-MEAS-DES-026].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018].
+
+    """
+
+    slope: float
+    intercept: float
+    standard_error: float
+    points: int
+
+
+def log_log_slope(x: Sequence[float], y: Sequence[float]) -> LogLogSlope:
+    """Fit ``log y = a + s log x`` by least squares and report ``s``.
+
+    This is a description of measured values, for example of the bias of the
+    nested estimator against the inner sample size. It is not evidence of a
+    rate: a rate claim needs a derivation, and the slope depends on the
+    range of budgets that was measured (EQ-MEAS-DES-026).
+
+    Args:
+        x: At least two distinct positive finite values.
+        y: Positive finite values, one per ``x``.
+
+    Returns:
+        The slope, intercept and the standard error of the slope.
+
+    Raises:
+        ValueError: For fewer than two points, a length mismatch, a value that
+            is not positive and finite, or a constant ``x``.
+
+    Equation:
+        [EQ-MEAS-DES-026].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018].
+
+    """
+    xs = tuple(_positive(v, "x") for v in x)
+    ys = tuple(_positive(v, "y") for v in y)
+    if len(xs) != len(ys):
+        raise ValueError("x and y must have the same length")
+    if len(xs) < 2:
+        raise ValueError("at least two points are needed")
+    lx = [math.log(v) for v in xs]
+    ly = [math.log(v) for v in ys]
+    n = len(lx)
+    mx = math.fsum(lx) / n
+    my = math.fsum(ly) / n
+    sxx = math.fsum((v - mx) ** 2 for v in lx)
+    if sxx <= 0.0:
+        raise ValueError("x must not be constant")
+    sxy = math.fsum((a - mx) * (b - my) for a, b in zip(lx, ly, strict=True))
+    slope = sxy / sxx
+    intercept = my - slope * mx
+    if n > 2:
+        rss = math.fsum(
+            (b - intercept - slope * a) ** 2 for a, b in zip(lx, ly, strict=True)
+        )
+        error = math.sqrt(rss / (n - 2) / sxx)
+    else:
+        error = math.nan
+    return LogLogSlope(slope, intercept, error, n)
+
+
+@dataclass(frozen=True, slots=True)
+class RankingStudy:
+    """Probability that a gain estimator orders two designs correctly.
+
+    Args:
+        exact_a: Closed-form gain of design ``a``.
+        exact_b: Closed-form gain of design ``b``.
+        better: ``"a"`` or ``"b"``, the design with the larger exact gain.
+        probability: Fraction of replications whose estimates order the two
+            designs as the closed forms do (a tie counts one half).
+        mcse: ``sqrt(p (1 - p) / R)``, the binomial standard error.
+        replications: Replications ``R``.
+        mean_difference: Mean of ``estimate_a - estimate_b``.
+        sd_difference: Sample standard deviation of that difference.
+        coupled: Whether both designs used the same stream in a replication.
+        method: ``"nested"`` or ``"laplace"``.
+        outer: Outer samples.
+        inner: Inner samples (0 for the Laplace value).
+        model_evaluations: Evaluations of one replication, both designs.
+
+    Equation:
+        [EQ-MEAS-DES-025].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+
+    """
+
+    exact_a: float
+    exact_b: float
+    better: str
+    probability: float
+    mcse: float
+    replications: int
+    mean_difference: float
+    sd_difference: float
+    coupled: bool
+    method: str
+    outer: int
+    inner: int
+    model_evaluations: int
+
+
+def design_ranking_probability(
+    problem: MeasurementAwareDesignProblem,
+    design_a: Sequence[object] | ExactDesign,
+    design_b: Sequence[object] | ExactDesign,
+    prior_covariance: Sequence[Sequence[float]],
+    *,
+    method: str = "nested",
+    outer: int = 100,
+    inner: int = 10,
+    objective: str = "physics-only",
+    offset_variance: float = 0.0,
+    replications: int = 100,
+    coupled: bool = False,
+    seed: int | RandomStream | None = 0,
+) -> RankingStudy:
+    """Estimate how often the estimator ranks two designs correctly.
+
+    Each replication estimates the gain of both designs and records whether
+    ``estimate_a > estimate_b`` agrees with ``exact_a > exact_b`` (a tie of
+    the estimates counts one half). Replication ``r`` uses the streams
+    ``seed / "a" / r`` and ``seed / "b" / r``, or the single stream
+    ``seed / "pair" / r`` for both designs when ``coupled`` is true (common
+    random numbers), which usually raises the probability because the
+    estimation errors then share their prior draws (EQ-MEAS-DES-025).
+
+    Args:
+        problem: Candidates, basis and noise variance.
+        design_a: First design.
+        design_b: Second design.
+        prior_covariance: SPD prior covariance.
+        method: ``"nested"`` or ``"laplace"``.
+        outer: Outer samples of one estimate.
+        inner: Inner samples of one nested estimate.
+        objective: ``"physics-only"`` or ``"joint"``.
+        offset_variance: Shared offset variance.
+        replications: Replications (at least 2).
+        coupled: Use common random numbers across the two designs.
+        seed: Integer seed or stream.
+
+    Returns:
+        The probability, its binomial standard error and the closed forms.
+
+    Raises:
+        ValueError: For an unknown method, fewer than two replications or
+            two designs whose closed-form gains are equal (no correct order).
+
+    Equation:
+        [EQ-MEAS-DES-025].
+
+    References:
+        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+
+    """
+    if method not in _ESTIMATOR_METHODS:
+        raise ValueError(f"method must be one of {_ESTIMATOR_METHODS}")
+    reps = _count(replications, "replications", minimum=2)
+    n_outer = _count(outer, "outer", minimum=2)
+    n_inner = _count(inner, "inner", minimum=1 if method == "nested" else 0)
+    root = resolve_stream(seed)
+
+    def run(
+        design: Sequence[object] | ExactDesign, stream: RandomStream
+    ) -> tuple[float, float, int]:
+        """Return one gain estimate, its closed form and its evaluations.
+
+        References:
+            [EQ-MEAS-DES-024].
+
+        """
+        estimate = estimate_design_information_gain(
+            problem,
+            design,
+            prior_covariance,
+            offset_variance=offset_variance,
+            objective=objective,
+            method=method,
+            samples=n_outer,
+            inner=max(n_inner, 1),
+            seed=stream,
+        )
+        return estimate.value, estimate.exact, estimate.model_evaluations
+
+    differences: list[float] = []
+    exact_a = exact_b = math.nan
+    evaluations = 0
+    for r in range(reps):
+        if coupled:
+            stream_a = stream_b = root.child("pair", r)
+        else:
+            stream_a, stream_b = root.child("a", r), root.child("b", r)
+        value_a, exact_a, evals_a = run(design_a, stream_a)
+        value_b, exact_b, evals_b = run(design_b, stream_b)
+        evaluations = evals_a + evals_b
+        differences.append(value_a - value_b)
+    if exact_a == exact_b:
+        raise ValueError("the two designs have equal closed-form gains")
+    sign = 1.0 if exact_a > exact_b else -1.0
+    correct = math.fsum(
+        1.0 if d * sign > 0.0 else (0.5 if d == 0.0 else 0.0) for d in differences
+    )
+    p = correct / reps
+    return RankingStudy(
+        exact_a=exact_a,
+        exact_b=exact_b,
+        better="a" if sign > 0.0 else "b",
+        probability=p,
+        mcse=math.sqrt(p * (1.0 - p) / reps),
+        replications=reps,
+        mean_difference=math.fsum(differences) / reps,
+        sd_difference=statistics.stdev(differences),
+        coupled=coupled,
+        method=method,
+        outer=n_outer,
+        inner=0 if method == "laplace" else n_inner,
+        model_evaluations=evaluations,
+    )

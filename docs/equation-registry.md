@@ -32685,6 +32685,33 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_research.lagged_modal_information`, `design.measurement_research.lagged_modal_information_spectral`, `design.measurement_research.sensor_gain`.
 - Source: derived here (a geometric series and Parseval's identity for a causal filter); [REF-PUKELSHEIM-2006] for the information matrix. No novelty is claimed.
 
+### EQ-MEAS-DES-024 — Bias, variance and cost-normalized error of a gain estimator over replications
+
+`EIG_hat = (1/N) sum_n [ln p(y_n | theta_n) - ln((1/M) sum_m p(y_n | theta_nm))]`; over `R` replications `bias = mean(EIG_hat) - EIG`, `var = (1/(R - 1)) sum (EIG_hat_r - mean)^2`, `mse = (1/R) sum (EIG_hat_r - EIG)^2 = bias^2 + var (R - 1) / R`, `cnmse = mse C` with `C` the forward-model evaluations of one run.
+
+- Domain: a linear-Gaussian design whose closed-form gain `EIG` is known; `N >= 2`, `M >= 1` (nested) or `M` unused (Laplace), `R >= 2`.
+- Meaning: FX-12-EIG-SHARED-OFFSET `n = 5` (exact 0.9521187263 nats), seed 7, 16 replications, nested estimator: `(N, M) = (40, 1)` bias 5.0721 (MCSE 0.2792), `(40, 4)` bias 0.7627 (0.1097), `(40, 16)` bias 0.1937 (0.0673), and `(160, 4)` bias 0.8401 (0.0574); the variance falls from 0.19256 to 0.05274 when the outer sample is quadrupled at `M = 4`. The mean squared error times the evaluations is 10758, 762.3, 358.2 and 3020.6 for the four budgets, so at these budgets the larger inner sample is the cheaper way to lower the error. The Laplace value of a linear model is the closed form to 1e-11. These are measurements at the stated budgets and seed, not rates.
+- Code: `design.measurement_research.eig_budget_study`, `design.measurement_research.EigBudgetStudy`, `design.measurement_research.EigBudgetRow`.
+- Source: the estimator is that of [REF-RYAN-2003] and [REF-RAINFORTH-ETAL-2018]; the reference ledger lists the latter as not read, so no rate in `N` or `M` is stated here. The cost normalization `mse * C` is a definition made here: if the error scales as `1 / C` it is independent of the budget. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-025 — Probability that an estimator ranks two designs correctly
+
+`P_hat = (1/R) sum_r [1(d_r s > 0) + (1/2) 1(d_r = 0)]`, `d_r = EIG_hat_a,r - EIG_hat_b,r`, `s = sign(EIG_a - EIG_b)`, `MCSE = sqrt(P_hat (1 - P_hat) / R)`.
+
+- Domain: two designs of the same problem with different closed-form gains; `R >= 2`; the two estimates use independent streams, or one stream when `coupled` is true.
+- Meaning: FX-12-EIG-SHARED-OFFSET, one repeat (0.6496414921) against five (0.9521187263), nested with `N = 40`, `M = 6`, seed 11, 60 replications: independent streams rank correctly with probability 0.9167 (MCSE 0.0357) and a standard deviation of the estimated difference of 0.4180; common random numbers give 0.9833 (0.0165) and 0.2975. The Laplace value of a linear model ranks them with probability 1. The probability is for these designs and budgets only.
+- Code: `design.measurement_research.design_ranking_probability`, `design.measurement_research.RankingStudy`.
+- Source: derived here; the estimators are those of EQ-MEAS-DES-024. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-026 — Measured log-log slope of an error against a budget
+
+`s = sum (a_i - mean(a))(b_i - mean(b)) / sum (a_i - mean(a))^2`, `a_i = ln x_i`, `b_i = ln y_i`; `se(s) = sqrt(rss / (n - 2) / sxx)`.
+
+- Domain: `n >= 2` points, `x` not constant, all values positive; the standard error needs `n >= 3`.
+- Meaning: a description of measured values. For the three nested biases of EQ-MEAS-DES-024 at `M = 1, 4, 16` the slope is -1.178 (standard error 0.109). It is not a rate theorem: it depends on the budgets measured, and the bias at a large inner size can lie below its own MCSE.
+- Code: `design.measurement_research.log_log_slope`, `design.measurement_research.LogLogSlope`.
+- Source: ordinary least squares on the logarithms; [REF-RAINFORTH-ETAL-2018] is cited for the estimator whose bias is measured, not for the value of the slope. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
@@ -32769,6 +32796,44 @@ For distinct rows `a, b, c` and distinct columns `p, q, r`: `y_aq = y_bp` and `y
 - Meaning: how many violations the declared noise produces from an exactly additive table; the observed count is compared with that distribution. A parametric bootstrap from a fit made on noisy data is slightly optimistic about additivity, and the result depends on the declared noise; a large p-value is consistent with additivity and does not establish it.
 - Code: `measurement.quantitative_structure.simulate_additive_violations`, `measurement.quantitative_structure.assess_additivity`, `measurement.quantitative_structure.additive_fit`, `measurement.quantitative_structure.NullViolations`, `measurement.quantitative_structure.AdditivityAssessment`, `measurement.quantitative_structure.AdditiveFit`.
 - Source: derived here; [REF-MICHELL-1997] (abstract only) for the framing of quantitative structure as a testable hypothesis.
+
+## Structured covariance of correlated functional measurements (ADR-0190, experimental)
+
+### EQ-MEAS-COV-001 — Diagonal plus low rank: Woodbury solve and matrix determinant lemma through one interface
+
+`Sigma = D + F W F^T`; `Sigma^-1 v = D^-1 v - D^-1 F (W^-1 + F^T D^-1 F)^-1 F^T D^-1 v`; `log det Sigma = sum_i log d_i + sum_k log w_k + log det(W^-1 + F^T D^-1 F)`.
+
+- Domain: `D` diagonal positive, `W` diagonal positive, `F` an `n x r` matrix, `r << n`.
+- Meaning: the same two identities as EQ-MEAS-OBS-002 and EQ-MEAS-OBS-003, reached through `diagonal_plus_low_rank` so that the three structures of this section are built alike. For a diagonal `(0.5, 1, 0.8, 1.3, 0.6, 0.9, 1.1)`, two factor columns and weights `(2, 0.5)` the solve, the log-determinant, the product and the diagonal equal a dense Cholesky of the same matrix to 1e-10.
+- Code: `measurement.structured_covariance.diagonal_plus_low_rank`, `linalg.covariance_like.LowRankPlusDiagonalCovariance`.
+- Source: EQ-MEAS-OBS-002 and EQ-MEAS-OBS-003, which cite [REF-GOLUB-VANLOAN-2013] without a section that was opened; verified numerically here against the dense factorization. Experimental, no novelty is claimed.
+
+### EQ-MEAS-COV-002 — Block-diagonal covariance
+
+`Sigma = diag(B_1, ..., B_k)`, `B_j = L_j L_j^T`; `Sigma^-1 v` is the blockwise Cholesky solve; `log det Sigma = sum_j log det B_j = sum_j 2 sum_i log (L_j)_ii`.
+
+- Domain: every block symmetric positive definite; blocks are independent groups of readings.
+- Meaning: solve, product and log-determinant cost the sum over blocks. For blocks of order 2, 3 and 1 they equal the dense Cholesky of the assembled 6 x 6 matrix to 1e-10, and the log-determinant equals the sum of the three block values.
+- Code: `measurement.structured_covariance.BlockDiagonalMatrix`.
+- Source: the Cholesky factorization of [REF-GOLUB-VANLOAN-2013] (section not opened in this work); the determinant of a block-diagonal matrix is the product of the block determinants. Experimental, no novelty is claimed.
+
+### EQ-MEAS-COV-003 — Symmetric Toeplitz covariance: Levinson solve and log-determinant
+
+`T_ij = t_|i-j|`, `r_k = t_k / t_0`; with reflection coefficients `a_k` of the Levinson-Durbin recursion, `v_0 = 1`, `v_k = v_{k-1} (1 - a_k^2)`; `log det T = n ln t_0 + sum_{k=1}^{n-1} ln v_k`. The solve of `T x = b` extends the order-`k` solution by `mu_k = (b_k / t_0 - sum_j r_j x_{k-j}) / v_k`.
+
+- Domain: `t_0 > 0` and a positive definite matrix; the recursion refuses the sequence when `|a_k|` reaches one.
+- Meaning: an `O(n^2)` solve and the determinant without forming the matrix. A damped cosine of order 9 matches the dense Cholesky to 1e-10 in the solve and the log-determinant. For an AR(1) series with innovation variance `sigma^2` and `rho = 0.6`, `n = 8`, the log-determinant equals `n ln(sigma^2 / (1 - rho^2)) + (n - 1) ln(1 - rho^2)` to 1e-12 and the inverse is `(1 / sigma^2)` times the tridiagonal matrix with `1 + rho^2` inside, 1 in the two corners and `-rho` beside the diagonal. The sequence `(1, 2, 0)` is refused.
+- Code: `measurement.structured_covariance.SymmetricToeplitz`.
+- Source: the Levinson and Durbin recursions as given in [REF-GOLUB-VANLOAN-2013] (section not opened in this work; the recursion is checked against the dense factorization and the AR(1) closed forms above). Experimental, no novelty is claimed.
+
+### EQ-MEAS-COV-004 — Variance of a linear goal through a structure, and the randomized trace with its standard error
+
+`Var(g^T y) = g^T Sigma g`; `tr(M) ~ (1/s) sum_k z_k^T M z_k`, `z_k` uniform on `{-1, 1}^n`, `se = sd(z_k^T M z_k) / sqrt(s)`, for `M = Sigma` (apply) or `M = Sigma^-1` (solve).
+
+- Domain: `g` of length `n`; `s >= 2` probes for a standard error; `Sigma` positive definite.
+- Meaning: the goal variance needs one product with the structure and equals the dense quadratic form to 1e-10 for the three structures. The mean of 12 AR(1) values (`rho = 0.7`) has variance `gamma_0 / n^2 (n + 2 sum_{k=1}^{n-1} (n - k) rho^k)`, matched to 1e-12. The probe variance of a symmetric `M` is `2 (||M||_F^2 - sum_i M_ii^2) / s` (EQ-LINALG-KRY-003); for a diagonal `M` it is zero. With `n = 40`, rank 2, 400 probes and seed 21 the estimate of `tr(Sigma)` is 105.704 (standard error 4.694) against the exact 104.270; for the precision of an AR(1) series (`n = 30`, `rho = 0.5`, 300 probes, seed 5) it is 37.08 (0.2768) against the exact 37. Over 200 seeded replications with 40 probes, 93 percent of the Student-t intervals cover the exact trace. The standard error covers the probe sampling only, not an approximation of the structure.
+- Code: `measurement.structured_covariance.goal_variance`, `measurement.structured_covariance.covariance_trace_estimate`, `measurement.structured_covariance.exact_trace`, `linalg.krylov.hutchinson_trace`.
+- Source: `g^T Sigma g` is the first-order propagation of [REF-JCGM-100-2008] for a linear functional of correlated readings; the estimator is [REF-HUTCHINSON-1989] through EQ-LINALG-KRY-003. Experimental, no novelty is claimed.
 
 ## Prospective planning: power, precision and sequential looks (ADR-0153)
 

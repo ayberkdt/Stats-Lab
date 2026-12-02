@@ -128,6 +128,15 @@ Main entry points:
         additive table under a declared noise model. A table that passes is
         evidence, not proof, of interval structure.
 
+    ``diagonal_plus_low_rank``, ``BlockDiagonalMatrix``,
+        ``SymmetricToeplitz``, ``goal_variance``,
+        ``covariance_trace_estimate`` and ``exact_trace`` (experimental,
+        research direction R-E): structured covariance with a Woodbury
+        solve and determinant lemma, blockwise Cholesky, and a Levinson
+        solve with its log-determinant, each checked against a dense
+        factorization; the variance of a linear goal through the structure;
+        and a randomized trace estimate with its sample standard error.
+
     The seeded run plan is ``probstat.design.randomized_run_order``; the
     campaign report is ``probstat.workflow.calibration_report``.
 
@@ -720,6 +729,15 @@ from .spectral_ext import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from .structured_covariance import (
+    BlockDiagonalMatrix,
+    StructuredCovariance,
+    SymmetricToeplitz,
+    covariance_trace_estimate,
+    diagonal_plus_low_rank,
+    exact_trace,
+    goal_variance,
+)
 from .time_frames import (
     DEFAULT_SCALE_OFFSETS,
     FramedVector,
@@ -1136,6 +1154,13 @@ __all__ = [
     "monotonicity_count",
     "simulate_additive_violations",
     "thomsen_count",
+    "BlockDiagonalMatrix",
+    "StructuredCovariance",
+    "SymmetricToeplitz",
+    "covariance_trace_estimate",
+    "diagonal_plus_low_rank",
+    "exact_trace",
+    "goal_variance",
     "ChartConstants",
     "ChartLimits",
     "NoninferiorityResult",

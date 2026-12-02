@@ -116,7 +116,12 @@ calibration beats one more repeat, the optimal split under a linear cost and the
 net value of a design; and for a linear Gaussian state-space model with a shared
 offset and a first-order sensor lag it gives the exact stacked Fisher
 information, an exact time-domain sampling design and the infinite-horizon
-modal information in the time and the frequency domain.
+modal information in the time and the frequency domain. Its research direction
+R-C part (``eig_budget_study``, ``log_log_slope``, ``design_ranking_probability``)
+measures the bias, variance and cost-normalized error of the nested and Laplace
+gain estimators against the closed form of a linear-Gaussian design, and the
+probability that they rank two designs correctly; the numbers are measurements,
+not rate theorems.
 
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
@@ -375,9 +380,13 @@ from .measurement_research import (
     BudgetSplit,
     DesignInformation,
     DesignValue,
+    EigBudgetRow,
+    EigBudgetStudy,
     LinearStateSpaceModel,
+    LogLogSlope,
     MarginalPurchase,
     NetValueSearch,
+    RankingStudy,
     SamplingDesign,
     SaturationPoint,
     SharedNuisanceModel,
@@ -387,9 +396,12 @@ from .measurement_research import (
     compare_marginal_purchase,
     design_effective_variance,
     design_information,
+    design_ranking_probability,
+    eig_budget_study,
     evaluate_design_value,
     lagged_modal_information,
     lagged_modal_information_spectral,
+    log_log_slope,
     normal_preposterior_evsi,
     observation_covariance,
     optimal_budget_split,
@@ -592,9 +604,13 @@ __all__ = [
     "BudgetSplit",
     "DesignInformation",
     "DesignValue",
+    "EigBudgetRow",
+    "EigBudgetStudy",
     "LinearStateSpaceModel",
+    "LogLogSlope",
     "MarginalPurchase",
     "NetValueSearch",
+    "RankingStudy",
     "SamplingDesign",
     "SaturationPoint",
     "SharedNuisanceModel",
@@ -604,9 +620,12 @@ __all__ = [
     "compare_marginal_purchase",
     "design_effective_variance",
     "design_information",
+    "design_ranking_probability",
+    "eig_budget_study",
     "evaluate_design_value",
     "lagged_modal_information",
     "lagged_modal_information_spectral",
+    "log_log_slope",
     "normal_preposterior_evsi",
     "observation_covariance",
     "optimal_budget_split",
