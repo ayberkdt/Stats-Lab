@@ -431,6 +431,13 @@ from .greenhall_edf import (
     greenhall_sz,
     stability_variance_edf,
 )
+from .fusion_student_t import (
+    StudentTFusion,
+    independent_blocks,
+    solve_dof_equation,
+    student_t_fusion,
+    student_t_log_likelihood,
+)
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
 from .imputation_vector import (
@@ -904,6 +911,11 @@ from .traceability_ext import (
     ParentLink,
     TraceabilityDag,
     fit_linear_drift,
+)
+from .unscented_smoother import (
+    UnscentedSmoothed,
+    unscented_rts_smoother,
+    unscented_weights,
 )
 
 __all__ = [
@@ -1538,4 +1550,12 @@ __all__ = [
     "structural_bootstrap",
     "structural_se_study",
     "structural_standard_errors",
+    "StudentTFusion",
+    "independent_blocks",
+    "solve_dof_equation",
+    "student_t_fusion",
+    "student_t_log_likelihood",
+    "UnscentedSmoothed",
+    "unscented_rts_smoother",
+    "unscented_weights",
 ]

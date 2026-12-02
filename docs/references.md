@@ -660,6 +660,18 @@ DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
 Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical
 Statistics Textbooks. Cambridge University Press, 2013.
 
+## REF-SARKKA-2012-BOOKLET
+
+Simo Särkkä. "Bayesian Estimation of Time-Varying Systems: Discrete-Time
+Systems." Course booklet, Aalto University, 2012.
+https://users.aalto.fi/~ssarkka/course_k2012/full_course_booklet_2012.pdf.
+Read from the text extraction of the PDF, and the pages with Equations
+(3.98)-(3.101) (printed page 54) and Algorithm 4.3 (printed page 102) from
+page images: the unscented transform and its weights, the additive-noise
+unscented Kalman filter (Algorithm 3.15, pages 57-58) and the unscented
+Rauch-Tung-Striebel smoother (Section 4.2.3, Algorithm 4.3, page 102). The
+booklet cites Särkkä (2008) for the smoother; that paper was not read.
+
 ## REF-SIMON-2006
 
 Dan Simon. *Optimal State Estimation: Kalman, H-infinity, and Nonlinear
