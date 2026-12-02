@@ -293,3 +293,87 @@ in the tests.
 References: [REF-JCGM-100-2008], [REF-JCGM-101-2008], [REF-MORE-1978],
 [REF-FIELLER-1954], [REF-SCHEFFE-1973], [REF-LIEBERMAN-MILLER-HAMILTON-1967],
 [REF-OSBORNE-1991], [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004].
+
+## Amendment: value of information beyond the normal case
+
+Status: accepted, 2026-12-02. Conformity decisions and the value of the next
+measurement live in `risk.conformity` (first decision of this record); this
+amendment adds `risk.value_of_information` and changes nothing decided above.
+
+### Context
+
+`risk.normal_value_of_information` gives EVPI and EVSI in closed form for a
+normal prior, a normal observation and a value linear in the measurand.
+Defect rates, positive quantities with a limit and decisions with a nonlinear
+value need other priors and other observation models, and the roadmap asks
+for the optimal sample size, not only the value of one given sample.
+
+### Decision
+
+8. **General normal-prior value of information.**
+   `normal_prior_value_of_information` takes any accept value `u(theta)`
+   (rejecting is worth zero), a normal prior and a normal observation, and
+   returns `ValueOfInformation` (prior value, EVPI, EVSI, cost, net value,
+   method). The three expectations are Gauss-Legendre quadrature of the
+   Gaussian-weighted integrand on plus or minus 12 standard deviations in
+   panels of width two; the kinks of `max(., 0)` are located by a sign-change
+   scan and Brent root finding and become panel edges. A clearly negative EVSI
+   (below `-1e-10`) raises `ArithmeticError`; a smaller negative rounding
+   value is kept, not clipped [EQ-MEAS-VOI-003].
+9. **Lognormal measurand.** `lognormal_value_of_information` handles
+   `q = exp(L)` with a normal measurement of `L` and the value `a (K - q)`,
+   by the exact put-type formula (default) or by the quadrature of decision 8
+   [EQ-MEAS-VOI-004].
+10. **Defect rate.** `beta_binomial_value_of_information` handles
+    `theta ~ Beta(a, b)` and a binomial sample by exact enumeration of the
+    `n + 1` outcomes with the beta-binomial law. A linear value gives closed
+    forms (incomplete beta for EVPI, posterior mean for EVSI); a callable
+    value uses quadrature for every expectation [EQ-MEAS-VOI-005].
+11. **Sample size.** `optimal_sample_size` enumerates `n = 0, ..., N` and
+    returns the table, the best `n` (smallest on ties; `0` when nothing pays)
+    and a flag when the best `n` is the largest searched.
+    `beta_binomial_optimal_sample_size` and
+    `lognormal_optimal_sample_size` (repeats of noise variance `r / n`) wrap
+    it [EQ-MEAS-VOI-006].
+
+### Consequences
+
+- The optimal size holds only under the stated prior, value, cost model and
+  search limit; it is a decision aid, not a certificate. The quadrature misses
+  a root of `u` outside the scanned range and does not handle a value that is
+  discontinuous between scan points.
+- Regression-based partial EVPI for many uncertain inputs, nested Monte Carlo
+  with its minimization bias, multi-action and sequential (stopping) problems,
+  a retest or redesign action and correlated or non-normal observation errors
+  are not started.
+- `risk.value_of_information` imports the Gauss-Legendre helper that
+  `risk.conformity` keeps private.
+
+### Verification evidence
+
+`tests/test_risk_value_of_information.py`. Stored values are compared within
+half a unit of their last digit; other numbers are formulas recomputed in the
+tests.
+
+- FX-14-EVPI-EVSI: EVPI 0.2667612421 and EVSI 0.1974780654 by quadrature;
+  equal to `normal_value_of_information` at relative 1e-8 on four parameter
+  sets (the differences are near 1e-15); perfect information gives
+  `EVSI = EVPI`, a useless observation zero; `0 <= EVSI <= EVPI`, decreasing in
+  the noise.
+- FX-14-CAL-VS-REPEATS: `r_eff` 0.6 and 0.5454545455, EVSI 0.1878311337 and
+  0.1929716729, net values 0.1678311337 and 0.1789716729 by quadrature.
+- Lognormal: closed form and quadrature agree at relative 1e-8 on four
+  parameter sets; a 150000-draw seeded simulation agrees within four standard
+  errors.
+- Beta-binomial: Beta(1, 1) with `c = 1/2`, `n = 1` gives EVPI 1/8 and EVSI
+  1/12; integer shapes equal exact `Fraction` arithmetic to 1e-12; closed and
+  quadrature paths agree to 1e-9; a nonlinear value `0.1 - theta^2` equals
+  exact moments (EVSI) and beta distribution functions (EVPI) to 1e-9; EVSI
+  does not decrease with `n` and its gap to EVPI shrinks from `n = 40` to
+  4000.
+- Sample size: the normal-case optimum equals brute force over the closed
+  form and the quadrature; a high cost gives `n = 0`; free sampling is flagged
+  at the upper bound; ties give the smaller `n`.
+
+References: [REF-HOWARD-1966], [REF-RAIFFA-SCHLAIFER-1961],
+[REF-ADES-LU-CLAXTON-2004], [REF-DAVIS-RABINOWITZ-1984].
