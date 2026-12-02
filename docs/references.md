@@ -618,6 +618,21 @@ Charles J. Geyer. "Practical Markov Chain Monte Carlo." *Statistical Science*
 7(4), 473-483, 1992.
 DOI: [10.1214/ss/1177011137](https://doi.org/10.1214/ss/1177011137).
 
+## REF-GEYER-2011-MCMC-HANDBOOK-CH1
+
+Charles J. Geyer. "Introduction to Markov Chain Monte Carlo." Chapter 1 of
+*Handbook of Markov Chain Monte Carlo*, edited by Steve Brooks, Andrew
+Gelman, Galin L. Jones and Xiao-Li Meng. Chapman & Hall/CRC, 2011.
+https://www.mcmchandbook.net/HandbookChapter1.pdf. Section 1.10.2 "Initial
+Sequence Methods" with Equations (1.18) and (1.19) (printed page 16) was read from the page
+image, because the Greek letters are garbled in the text extraction: the pair
+sums, the largest index with positive sums and the initial convex sequence
+estimator. Equations (1.9) and (1.10) of Section 1.8.2 were read from the text
+extraction only (page not checked). The chapter names the initial positive and initial monotone
+sequence estimators without printing them, and quotes Theorem 3.1 of
+[REF-GEYER-1992], which was not read; the other sections were not read in
+full. No DOI was verified.
+
 ## REF-VEHTARI-ETAL-2021
 
 Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian
