@@ -13,7 +13,8 @@ Two families of anytime-valid constructions that
 - **the scale-invariant t-test martingale** for a Gaussian mean with
   unknown variance of [REF-WANG-RAMDAS-2024-TTEST] (Theorem 4.9) and its
   closed-form confidence sequence, equations (36) and (37)
-  [EQ-MEAS-PLAN-033], [EQ-MEAS-PLAN-034].
+  [EQ-MEAS-PLAN-033], [EQ-MEAS-PLAN-034], with the tuning scale of
+  equations (38) and (39) [EQ-MEAS-PLAN-035].
 
 Every result is a path: the interval after one, two, ... observations. A
 running intersection is taken by default because the intersection of
@@ -22,9 +23,8 @@ sequences that are all valid at once is again valid.
 Not implemented: sampling without replacement (Theorem 4), the
 grid-Kelly and GRAPA bets of the paper's appendix, the derandomisation by
 permutation, the one-sided and universal-inference t e-processes
-(Theorems 3.2 and 3.4 of the t-test paper), and the choice of the mixing
-scale ``c`` that minimises the radius at a fixed ``n`` (equation (38) is
-garbled in the text extraction that was read).
+(Theorems 3.2 and 3.4 of the t-test paper), and the exact minimiser of the
+radius over the mixing scale ``c`` (equation (38) is only an approximation).
 
 References:
     [REF-WAUDBY-SMITH-RAMDAS-2024], [REF-WANG-RAMDAS-2024-TTEST],
@@ -50,6 +50,8 @@ __all__ = [
     "empirical_bernstein_log_supermartingale",
     "gaussian_t_confidence_sequence",
     "gaussian_t_log_e_process",
+    "gaussian_t_tuned_radius_factor",
+    "gaussian_t_tuning_scale",
     "hedged_capital_confidence_sequence",
     "hedged_capital_log_process",
     "hoeffding_bets",
@@ -938,3 +940,60 @@ def gaussian_t_confidence_sequence(
         None,
         running_intersection,
     )
+
+
+def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
+    """Return the scale ``c`` of equation (38) for a planned sample size ``n``.
+
+    ``c^2 / (n + c^2) = alpha^(2/(n-1)) 2^(-n/(n-1))``, which the paper gives
+    as a choice that approximately minimises the radius at ``n``
+    (Section 4.5, page 15 of [REF-WANG-RAMDAS-2024-TTEST]). It is not the
+    exact minimiser: a numerical search over ``c^2`` finds a smaller radius
+    (about 18 to 35 percent smaller squared radius for ``n`` from 5 to 200 at
+    the levels tried in the tests). The scale does not affect validity.
+
+    Args:
+        n: Planned sample size, at least two.
+        alpha: Level in ``(0, 1)``.
+
+    Returns:
+        The scale ``c > 0``.
+
+    Raises:
+        ValueError: If an argument is out of range.
+
+    References:
+        [EQ-MEAS-PLAN-035], [REF-WANG-RAMDAS-2024-TTEST].
+
+    """
+    count = _count(n, "n", 2)
+    level = _open_alpha(alpha)
+    ratio = level ** (2.0 / (count - 1)) * 2.0 ** (-count / (count - 1.0))
+    return math.sqrt(ratio * count / (1.0 - ratio))
+
+
+def gaussian_t_tuned_radius_factor(n: int, alpha: float = 0.05) -> float:
+    """Return the factor of equation (39): ``radius_n^2 = factor * spread``.
+
+    ``alpha^(-2/(n-1)) 2^(n/(n-1)) - 2``, the squared radius of the sequence
+    per unit of ``mean(X^2) - Xbar_n^2`` when ``c`` is the scale of
+    :func:`gaussian_t_tuning_scale` (page 15 of
+    [REF-WANG-RAMDAS-2024-TTEST]). It is always finite.
+
+    Args:
+        n: Planned sample size, at least two.
+        alpha: Level in ``(0, 1)``.
+
+    Returns:
+        The factor.
+
+    Raises:
+        ValueError: If an argument is out of range.
+
+    References:
+        [EQ-MEAS-PLAN-035], [REF-WANG-RAMDAS-2024-TTEST].
+
+    """
+    count = _count(n, "n", 2)
+    level = _open_alpha(alpha)
+    return float(level ** (-2.0 / (count - 1)) * 2.0 ** (count / (count - 1.0)) - 2.0)

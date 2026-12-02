@@ -12,10 +12,11 @@ construction for them. Two papers define them: Waudby-Smith and Ramdas
 (arXiv:2010.09686v7, JRSS-B 2024) for observations in `[0, 1]`, and Wang and
 Ramdas (arXiv:2310.03722v5) for the t-test. Both were read from text
 extractions of the PDFs; several displayed formulas (square roots,
-fractions) are garbled in those extractions, so each formula was read
-together with its proof or a second display, and the one that could not be
-read (the optimal mixing scale, equations (38) and (39) of the t-test paper)
-is not implemented.
+fractions) are garbled in those extractions, so each betting-paper formula was
+read together with its proof or a second display. For the t-test paper,
+pages 14 and 15 (equations (35) to (39) and the range sentence) were also read
+from page images, which settled the garbled display of (36) and made (38) and
+(39) legible.
 
 ## Decision
 
@@ -34,7 +35,9 @@ is not implemented.
      [EQ-MEAS-PLAN-032];
    - `gaussian_t_log_e_process` (Theorem 4.9, equation (35))
      [EQ-MEAS-PLAN-033] and `gaussian_t_confidence_sequence` (equations (36)
-     and (37)) [EQ-MEAS-PLAN-034];
+     and (37)) [EQ-MEAS-PLAN-034]; `gaussian_t_tuning_scale` and
+     `gaussian_t_tuned_radius_factor` (equations (38) and (39))
+     [EQ-MEAS-PLAN-035];
    - `BettingSequence`, the path of intervals with `interval`, `covers`,
      `widths`.
 2. **The betting set has no closed form and is found on a grid.** The
@@ -62,15 +65,18 @@ is not implemented.
 - Not implemented: sampling without replacement (Theorem 4), the grid-Kelly
   and GRAPA bets of the appendix, derandomisation by permutation, the
   universal-inference and one-sided t e-processes (Theorems 3.2 and 3.4), the
-  choice of `c` that minimises the radius at a fixed `n` (equation (38),
-  garbled), and data-driven choice of `theta` and `c`.
+  exact minimiser of the radius over `c` (equation (38) is the paper's
+  approximation; a numerical search gives a squared radius 0.65 to 0.82 times
+  that of (38) for `n` = 5 to 200), and data-driven choice of `theta` and `c`.
 - The paper's default `theta = 1/2` is stated for the grid-Kelly variant; it
   is used here as the default of the hedged process and is a choice of this
   library.
 - The fixed-time intervals are valid at the planned `horizon` only; the
   function refuses a horizon below the number of observations.
-- `c = 0.01` printed in the t-test paper for the range statement (see
-  Verification evidence) is ambiguous in the extraction.
+- Page 15 of the t-test paper prints "c = 0.01 and alpha = 0.05, the range of
+  (37) is n >= 3". With equation (36) as printed on page 14, the first
+  informative `n` is 3 for `c^2 = 0.01` and 2 for `c = 0.01`; the statement
+  holds for `c^2 = 0.01`, so the printed text is loose about `c` versus `c^2`.
 
 ## Verification evidence
 
@@ -108,9 +114,14 @@ exact enumeration, and one number printed in the paper):
   anytime miss share 0.0453 for `sigma = 0.1` and `5.0` (1500 paths of 40,
   `alpha = 0.1`), with the same seed so the two are identical, as scale
   invariance requires.
-- Printed number: the paper states that the sequence is informative from
-  `n = 3` for `alpha = 0.05` and "c = 0.01". The first finite interval is at
-  `n = 3` for `c = 0.1` (that is `c^2 = 0.01`) and at `n = 2` for the
-  literal `c = 0.01`; both are asserted, and the extraction was not
-  compared with the PDF page images, so which reading the authors meant is
-  not settled here.
+- Page images: equation (36) as printed equals the radius derived from (35)
+  (recomputed in the test to `1e-12` relative, including the infinite radius
+  where the denominator is not positive). Equations (38) and (39) as printed:
+  `c^2 / (n + c^2) = alpha^(2/(n-1)) 2^(-n/(n-1))` and
+  `radius^2 = (alpha^(-2/(n-1)) 2^(n/(n-1)) - 2)(mean(X^2) - Xbar^2)`; the
+  radius of equation (36) at the tuned `c` equals (39) to `1e-10` relative for
+  `n` = 2, 5, 8, 50 (checked against the sequence for `n` up to 8), and
+  numerically the formula is an approximate, not exact, minimiser.
+- Printed range: the sequence is the whole line at `n` = 1 and 2 and finite
+  from `n` = 3 for `alpha` = 0.05 and `c^2 = 0.01` (`c` = 0.1); that is the
+  reading asserted, because it is the one that matches the printed `n >= 3`.

@@ -5290,14 +5290,14 @@ proofs of Theorems 2 and 3. The journal pagination was not seen.
 Hongjian Wang and Aaditya Ramdas. "Anytime-valid t-tests and confidence
 sequences for Gaussian means with unknown variance." *Sequential Analysis*
 (to appear), 2024. [arXiv:2310.03722](https://arxiv.org/abs/2310.03722),
-version 5. Read from the text extraction of the PDF: Section 4.4,
-Theorem 4.9 (the scale-invariant t-test martingale, equations (35) to (37))
-and the discussion of its tuning scale; Theorems 3.2 and 3.4 (universal
-inference) were read but are not implemented. The extraction garbles the
-square root in (35), the fractions in (36) and equations (38) and (39); (35)
-was checked by `G_1 = 1` and by simulation, (36) was re-derived from (35),
-and (38) and (39) are not used. The journal pagination and a DOI were not
-seen.
+version 5. Read from the text extraction of the PDF, and pages 14 and 15
+(Theorem 4.9, equations (35) to (39), and the sentence on the range of the
+confidence sequence) also from page images rendered from the PDF, because the
+extraction garbles those formulas. Theorems 3.2 and 3.4 (universal inference)
+were read in the text extraction but are not implemented. The page images
+print "c = 0.01 and alpha = 0.05, the range of (37) is n >= 3"; with equation
+(36) as printed that holds for c^2 = 0.01, not for c = 0.01 (where the first
+informative n is 2). The journal pagination and a DOI were not seen.
 
 ## REF-HOWARD-ETAL-2021
 

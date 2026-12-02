@@ -22,6 +22,8 @@ from probstat.design import (
     empirical_bernstein_log_supermartingale,
     gaussian_t_confidence_sequence,
     gaussian_t_log_e_process,
+    gaussian_t_tuned_radius_factor,
+    gaussian_t_tuning_scale,
     hedged_capital_confidence_sequence,
     hedged_capital_log_process,
     hoeffding_bets,
@@ -335,23 +337,80 @@ class GaussianTTests(unittest.TestCase):
         self.assertLess(gaussian_t_log_e_process(x, up + 0.05, c=c)[-1] - target, 1)
         self.assertGreater(gaussian_t_log_e_process(x, up + 0.05, c=c)[-1], target)
 
+    def test_eq36_printed_radius_recomputed(self) -> None:
+        """Equation (36) as printed on page 14, written out in the test."""
+        x = (1.3, -0.4, 2.2, 0.9, 1.7, 0.1, 2.9, 1.1)
+        alpha, c = 0.05, 0.8
+        cs = gaussian_t_confidence_sequence(x, alpha, c=c, running_intersection=False)
+        for n in range(2, len(x) + 1):
+            xs = x[:n]
+            mean = sum(xs) / n
+            spread = sum(v * v for v in xs) / n - mean * mean
+            u = (alpha**2 * c**2 / (n + c**2)) ** (1 / n)
+            den = max(u * (n + c**2) - c**2, 0.0)
+            if den == 0.0:
+                self.assertEqual(cs.widths[n - 1], math.inf)
+                continue
+            radius = math.sqrt((n + c**2) * (1 - u) / den * spread)
+            self.assertAlmostEqual(cs.lower[n - 1] / (mean - radius), 1.0, delta=1e-12)
+            self.assertAlmostEqual(cs.upper[n - 1] / (mean + radius), 1.0, delta=1e-12)
+
     def test_printed_range_of_the_sequence(self) -> None:
-        """The paper says the sequence is informative from n = 3 for alpha = 0.05.
+        """Page 15: informative from n = 3 for alpha = 0.05 and 0.01.
 
-        The extraction prints ``c = 0.01``. The sequence is informative from
-        ``n = 3`` when ``c^2 = 0.01`` (``c = 0.1``) and from ``n = 2`` when
-        ``c = 0.01`` is read literally; both are asserted.
+        The page prints ``c = 0.01``. With equation (36) as printed, the
+        sequence is informative from ``n = 3`` when ``c^2 = 0.01`` and from
+        ``n = 2`` when ``c = 0.01``; only the reading that matches the printed
+        ``n >= 3`` is asserted, together with the whole line at ``n = 1``.
         """
+        x = [0.3, -1.1, 0.8, 0.5, -0.2, 1.4]
+        cs = gaussian_t_confidence_sequence(x, 0.05, c=0.1, running_intersection=False)
+        self.assertEqual(
+            [math.isfinite(w) for w in cs.widths[:4]], [False, False, True, True]
+        )
 
-        def first_finite(c: float) -> int:
-            x = [0.3, -1.1, 0.8, 0.5, -0.2, 1.4]
-            cs = gaussian_t_confidence_sequence(
-                x, 0.05, c=c, running_intersection=False
+    def test_eq38_eq39_tuning_scale(self) -> None:
+        """Equations (38) and (39): the tuned radius equals the printed one."""
+        x = (1.3, -0.4, 2.2, 0.9, 1.7, 0.1, 2.9, 1.1)
+        for n, alpha in ((2, 0.05), (5, 0.05), (8, 0.01), (50, 0.1)):
+            c = gaussian_t_tuning_scale(n, alpha)
+            ratio = c * c / (n + c * c)
+            want = alpha ** (2 / (n - 1)) * 2 ** (-n / (n - 1))
+            self.assertAlmostEqual(ratio / want, 1.0, delta=1e-12)
+            factor = gaussian_t_tuned_radius_factor(n, alpha)
+            printed = alpha ** (-2 / (n - 1)) * 2 ** (n / (n - 1)) - 2
+            self.assertAlmostEqual(factor / printed, 1.0, delta=1e-12)
+            # the sequence of equation (36) at this c has squared radius
+            # factor * spread (equation (39))
+            if n <= len(x):
+                cs = gaussian_t_confidence_sequence(
+                    x, alpha, c=c, running_intersection=False
+                )
+                xs = x[:n]
+                mean = sum(xs) / n
+                spread = sum(v * v for v in xs) / n - mean * mean
+                half = 0.5 * cs.widths[n - 1]
+                self.assertAlmostEqual(
+                    half * half / (factor * spread), 1.0, delta=1e-10
+                )
+
+    def test_tuning_scale_is_an_approximate_minimiser(self) -> None:
+        """Equation (38) is near but not at the numerical minimum of the radius."""
+        for n, alpha in ((5, 0.05), (20, 0.05), (50, 0.1)):
+            tuned = gaussian_t_tuned_radius_factor(n, alpha)
+
+            def factor(c2: float, n: int = n, alpha: float = alpha) -> float:
+                u = (alpha * alpha * c2 / (n + c2)) ** (1 / n)
+                return (1 - u) / (u - c2 / (n + c2))
+
+            best = min(
+                factor(10 ** (k / 100))
+                for k in range(-400, 400)
+                if (alpha**2 * 10 ** (k / 100) / (n + 10 ** (k / 100))) ** (1 / n)
+                > 10 ** (k / 100) / (n + 10 ** (k / 100))
             )
-            return next(t for t, w in enumerate(cs.widths, start=1) if math.isfinite(w))
-
-        self.assertEqual(first_finite(0.1), 3)
-        self.assertEqual(first_finite(0.01), 2)
+            self.assertLessEqual(best, tuned * (1 + 1e-12))
+            self.assertGreater(best, 0.5 * tuned)
 
     def test_null_expectation_of_the_process_is_one(self) -> None:
         """E[G_5(1)] = 1 under N(0, sigma^2): mean within 3 MCSE of one."""
@@ -407,6 +466,10 @@ class ValidationTests(unittest.TestCase):
             gaussian_t_log_e_process([1.0, 2.0], c=0.0)
         with self.assertRaises(ValueError):
             gaussian_t_confidence_sequence([])
+        with self.assertRaises(ValueError):
+            gaussian_t_tuning_scale(1)
+        with self.assertRaises(ValueError):
+            gaussian_t_tuned_radius_factor(5, 0.0)
 
     def test_result_accessors(self) -> None:
         """interval, covers, widths and n of the result type."""
