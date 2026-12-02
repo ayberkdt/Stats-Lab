@@ -103,6 +103,8 @@ GLMMMethod = Literal["laplace", "adaptive_quadrature"]
 
 _STANDARD_NORMAL = NormalDist()
 _KR_RATIO_TOLERANCE = 1e-11
+_KR_V0_TOLERANCE = 1e-10
+_KR_SCALING_WINDOW = 1e-2
 _SINGULAR_TOLERANCE = 1e-4
 _MAX_QUADRATURE_ORDER = 64
 _LOG_SQRT_PI = 0.5 * math.log(math.pi)
@@ -1889,8 +1891,8 @@ def kenward_roger_test(
     denominator degrees of freedom ``m`` come from matching the
     approximate mean ``E*`` and variance ``V*`` of ``F`` to those of an
     ``F(d, m)`` law, as Halekoh and Hojsgaard write them. The constants
-    ``c_1, c_2, c_3`` are the Kenward-Roger (1997) functions of ``A_1``,
-    ``A_2`` and ``d`` (see the registry entry).
+    ``c_1, c_2, c_3`` are not printed in the paper; they follow the
+    pbkrtest R source [REF-PBKRTEST-SOURCE] (see the registry entry).
 
     Args:
         fit: A REML fit from :func:`fit_linear_mixed_model`.
@@ -1909,7 +1911,8 @@ def kenward_roger_test(
         [EQ-LMM-009].
 
     References:
-        [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1, items 9-12 and A.2].
+        [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1, items 9-12 and A.2],
+        [REF-PBKRTEST-SOURCE].
 
     """
     p = len(fit.coefficients)
@@ -1960,6 +1963,7 @@ def kenward_roger_test(
     ratio_d = 1.0 - a2 / d
     expected = 1.0 / ratio_d if ratio_d != 0.0 else math.inf
     v0, v1, v2 = 1.0 + c1 * b, 1.0 - c2 * b, 1.0 - c3 * b
+    v0 = 0.0 if abs(v0) < _KR_V0_TOLERANCE else v0
     spread = v1 * v1 * v2
     variance_star = (2.0 / d) * v0 / spread if spread != 0.0 else math.inf
     degenerate = max(abs(ratio_d), abs(v1)) < _KR_RATIO_TOLERANCE
@@ -1972,12 +1976,12 @@ def kenward_roger_test(
         df = df if df > 0.0 else math.nan
     else:
         df = math.nan
-    if degenerate and math.isfinite(df) and df > 0.0:
-        scaling = 1.0
-    elif math.isfinite(df) and df > 2.0 and math.isfinite(expected):
-        scaling = df / (expected * (df - 2.0))
-    else:
+    if not math.isfinite(df):
         scaling = math.nan
+    elif abs(df - 2.0) < _KR_SCALING_WINDOW:
+        scaling = 1.0
+    else:
+        scaling = df * ratio_d / (df - 2.0)
     if math.isfinite(scaling) and scaling > 0.0:
         p_value = f_sf(scaling * statistic, d, df)
     else:

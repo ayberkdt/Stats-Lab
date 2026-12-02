@@ -14,10 +14,12 @@ joint test of several coefficients needs an F reference with its own
 denominator degrees of freedom. Work packages 06, 07 and 13 of the
 measurement roadmap name the Kenward-Roger approximation for this.
 
-The source read for this decision is the text extraction of Halekoh and
-Hojsgaard (2014, J. Stat. Softw. 59(9)), Appendix A.1 and A.2; its pages 30
-and 31, where the extraction garbles the equations, were also read on a
-rendering. Kenward and Roger (1997) itself was not read.
+The sources read for this decision are the text extraction of Halekoh and
+Hojsgaard (2014, J. Stat. Softw. 59(9)), Appendix A.1 and A.2 (its pages 30
+and 31, where the extraction garbles the equations, also on a rendering),
+and the files `KR_modcomp.R` and `KR_vcovAdj.R` of the pbkrtest R package
+(CRAN GitHub mirror, master branch). Kenward and Roger (1997) itself was not
+read.
 
 ## Decision
 
@@ -43,18 +45,24 @@ rendering. Kenward and Roger (1997) itself was not read.
 4. **Degenerate exact cases.** When `1 - A2/d` and `1 - c2 B` are both below
    `1e-11` the ratio is set to 1 (Appendix A.2) and the scaling is set to 1,
    the value of the exact test in the balanced cases where this occurs.
-5. **Two places where the source text was not followed literally.** (a) Its
-   `rho = (1/2)(D/V1)^2 V0/V2` in A.2 differs from items (f)-(g)
-   (`rho = V*/(2 E*^2)`) by the factor `d/2`; the code follows (f)-(g), and
-   the balanced split plot with `d = 1` (`m = 2` exactly) is reproduced only
-   with that form. (b) Item 8 of A.1 gives `W = 2 I_E^-1` while item 7 names
-   `M = 2 I_E`; the closed-form REML variances of the balanced one-way model
-   fix `W = 2 M^-1`.
-6. **The constants `c1, c2, c3`** are not printed in the source text ("simple
-   functions of `A1`, `A2` and `d`"). The code uses the Kenward-Roger (1997)
-   expressions recalled from that paper, which was not read in this work;
-   they are listed in [EQ-LMM-009] with that statement and are supported
-   only by the exact cases below, not by a printed value.
+5. **Places where the paper's text was not followed literally, settled with
+   the pbkrtest R source.** (a) The paper's `rho = (1/2)(D/V1)^2 V0/V2`
+   (A.2) differs from its items (f)-(g) by the factor `d/2`; the R source
+   (`KR_modcomp.R`, line 262) has `rho = (1/d)(D/V1)^2 V0/V2`, and the code
+   follows that (and the balanced split plot with `d = 1` gives `m = 2` only
+   with it). (b) Item 8 of A.1 gives `W = 2 I_E^-1` while item 7 names
+   `M = 2 I_E`; the R source (`KR_vcovAdj.R`, line 174) uses `W = 2 M^-1` and the
+   closed-form REML variances of the balanced one-way model require it.
+   (c) The scaling follows the source (`KR_modcomp.R`, line 268): 1 when
+   `|m - 2| < 0.01`, else `m (1 - A2/d)/(m - 2)`; `V0` is set to zero when
+   `|V0| < 1e-10` (line 254). (d) The source falls back to a pseudo-inverse
+   for a nearly singular `M`; the code refuses.
+6. **The constants `c1, c2, c3`** are not printed in the paper's text. They
+   are taken from the R source (`KR_modcomp.R`, lines 234-237, read) and
+   agree with the exact cases below. They are written in [EQ-LMM-009];
+   the original Kenward-Roger (1997) paper was not read. The ratio guard
+   `D/V1` follows the paper's A.2 rule because the source's helper
+   (`.divZero`) is not among the files read.
 
 ## Consequences
 
@@ -97,5 +105,6 @@ the oracle name replaces a fixture ID):
 - Refusals for ML fits, boundary fits, wrong-width, zero and mismatched
   `beta_h` inputs; dependent rows of `L` give the single-row result.
 
-References: [REF-HALEKOH-HOJSGAARD-2014], [REF-KUZNETSOVA-ETAL-2017],
+References: [REF-HALEKOH-HOJSGAARD-2014], [REF-PBKRTEST-SOURCE],
+[REF-KUZNETSOVA-ETAL-2017],
 [REF-SEARLE-CASELLA-MCCULLOCH-1992].

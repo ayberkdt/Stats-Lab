@@ -3983,6 +3983,17 @@ of pages 30-31 were also checked on a rendering of those two pages);
 the sugar-beet and random-coefficient data are not tabulated in it.
 DOI: [10.18637/jss.v059.i09](https://doi.org/10.18637/jss.v059.i09).
 
+## REF-PBKRTEST-SOURCE
+
+pbkrtest R package source files `KR_modcomp.R` (function `.KR_adjust`) and
+`KR_vcovAdj.R` (function `vcovAdj_internal`), as mirrored on the master branch
+of the CRAN GitHub mirror,
+<https://raw.githubusercontent.com/cran/pbkrtest/master/R/KR_modcomp.R> and
+<https://raw.githubusercontent.com/cran/pbkrtest/master/R/KR_vcovAdj.R>
+(package version of that branch not recorded; GPL licensed, so no code was
+copied). Read as text only; used to settle the constants `c1, c2, c3`, the
+factor in `rho`, the scaling rule and the form of the adjusted covariance.
+
 ## REF-PINHEIRO-BATES-1995
 
 José C. Pinheiro and Douglas M. Bates. "Approximations to the
