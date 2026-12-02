@@ -250,3 +250,140 @@ statistical evidence, and the `within 1.96 MCSE` shares rest on 5 to 10 pairs.
 Full mode was not rerun for this amendment (the earlier full run took 1657.6 s,
 more than ten minutes), so `benchmarks/results/measurement-full.json` still
 holds the 17-case run of the first six rows and has no new row.
+
+## Amendment 2026-12-02: benchmark rows M06, M15 and M16
+
+The three rows that the previous amendment left out are now in
+`benchmarks/measurement.py`: M06 (design of experiments), M15 (observed
+measurement data with stored digests) and M16 (the thermal, IMU and structural
+laboratories with holdouts). They follow the structure of the other rows
+(predeclared sizes in `BUDGETS`, a wall-time ceiling per row in
+`ROW_WALL_BUDGET_S` for quick and full, the error against the stored oracle
+with its resolution, MCSE for stochastic cases, evaluation counts) and run in
+quick mode in `tests/test_measurement_benchmark.py`. M13 (digital certificate)
+stays not run: it needs a pinned public PTB sample that is not in the
+repository.
+
+Changes to the harness: `Case` has a field `seed_key` that names the budget
+entry giving the number of seeds (default `seeds`); five budget entries are
+new (`samples`, `filter_runs`, `replicates`, `lab_seeds`, `modal_seeds`,
+see the comment above `BUDGETS`); a small per-run cache lets a negative case
+reuse the records of the case before it (its wall time is then 0, which its
+note says); the table column of the case name is 40 characters wide.
+
+Negative cases are separate cases whose name ends in `-negative`, so the
+headline error of a case is not the error of a deliberate trap. Their
+estimate is the result of the wrong procedure and their oracle is the true
+value; the test requires that they miss it (beyond the stored resolution, or
+beyond 2 MCSE in at least one seed for stochastic ones).
+
+M06, no downloads, deterministic, fixture then library entry points:
+
+- `eddy-factorial` (FX-07-NIST-EDDY; `design.two_level_effects`): eight
+  coefficients, seven high-minus-low effects and seven residual standard
+  deviations against the stored five or six digits; `-negative`: the
+  coefficient read as the effect (X1 1.55125 against 3.1025).
+- `fraction-2-4-1` (FX-07-FRAC-2-4-1; `design.fractional_factorial`):
+  I = ABCD, resolution 4, 7 of 7 alias pairs, refusal of A, AB, CD together;
+  `-negative`: the 2^(3-1) fraction C = AB reads a planted AB effect as the
+  main effect of C (4 against 0).
+- `plackett-burman-12` (FX-07-PB12): X^T X = 12 I and the AB correlation with
+  the other main effects -1/3 and 1/3; `-negative`: the interaction column is
+  not orthogonal to the mains (1/3).
+- `definitive-screening-6` (FX-07-DSD-6): 13 runs, C^T C = 5 I, the stored
+  design, and the three orthogonalities, all exactly 0; `-negative`: the
+  quadratic columns are mutually correlated (largest correlation 0.133).
+- `ccd-bbd-points` (FX-07-CCD-BBD): 8 factorial, 6 axial, alpha 1.681792831,
+  alpha 1 for the face-centred design, 12 Box-Behnken edge points, rotatability
+  gap 0; `-negative`: the face-centred design has gap 1.4.
+- `lenth-active-effects` (FX-07-LENTH): s0, PSE, df, ME, SME, gamma and the two
+  active effects; `-negative`: with eight of 15 contrasts active (seed 3) the
+  test finds none of the eight (0 against 8).
+
+Not covered in M06: pure error. The two-level design functions have no
+replicate-based error estimate (the only lack-of-fit code is in
+`measurement.calibration_nonlinear`), and none of the six fixtures has
+replicates, so there is nothing to score.
+
+M15, no downloads, files already in the repository, each SHA-256 digest
+checked against the fixture before any number is scored (a mismatch is a
+failed case):
+
+- `norris-observed`, `pontius-observed` (FX-05-STRD-NORRIS,
+  FX-05-STRD-PONTIUS; `measurement.polynomial_calibration`): log relative
+  error of coefficients, standard errors and residual standard deviation
+  against the certified values (minimum 12.5 and 12.7), the observation count,
+  the digest and the "Observed Data" mark in the file header.
+  `pontius-normal-unscaled` is the real-data limitation: normal equations
+  without column scaling lose half a digit (minimum 12.2).
+- `nist-nested-resistivity` (FX-06-NIST-NESTED; `measurement.nested_levels`,
+  `measurement.gauge_biases`): three levels of probe 2362 with their degrees
+  of freedom, ten biases, the digest, and the refusal of mixed probes;
+  `-negative`: the printed level-1 values 0.0658, 0.0758 and 0.071 are not
+  reproduced (relative difference 2.7 %), which the fixture records as an
+  open discrepancy.
+
+M16, laboratory library paths from `examples/`, loaded as modules and not run
+as reports; synthetic references with holdouts:
+
+- IMU: `imu-allan-white` (FX-10-ALLAN-WHITE; the overlapping Allan variance
+  against sigma^2/m at m = 1, 4, 16, 64, MCSE from the SP 1065 degrees of
+  freedom); `imu-sp1065` (FX-10-SP1065-SUITES; the laboratory's check of all
+  35 printed deviations below 5e-7, the generator mean and standard deviation
+  stored in the fixture text); `imu-gyro-held-out-filter` (Allan
+  characterization of a simulated gyro against the synthetic truth, then the
+  NEES of the fitted filter on held-out trajectories against its expectation
+  2); `-negative`: the set started at n_1 (mean 0.4893973 against 0.4897745),
+  ADEV used where OADEV is stored (m = 10), and the white-only filter.
+- Thermal: `thermal-sensor-lag-baselines` (FX-16-LAB25-BASELINES),
+  `thermal-shared-reference` (FX-02-SHARED-REF: the laboratory's
+  `build_graph` run with u(reference) = 2, u(noise) = 1 gives the stored
+  covariance, difference variance and mean variance) and
+  `thermal-held-out-replicates` (parameters, 95 % coverage and held-out
+  coverage of simulated sessions); `-negative`: the independent covariance
+  (2.5 for 4.5), the fit without the sensor lag, and the fit with independent
+  shared sources.
+- Structural: `modal-baseline-closed-form` and `modal-baseline-monte-carlo`
+  (FX-16-LAB-BASELINES: frequencies, first-order and Monte Carlo
+  uncertainty) and `modal-updating-held-out-mass` (the stiffness scalings
+  against the synthetic truth, and the frequencies of a held-out added mass);
+  `-negative`: the model that ignores the accelerometer mass.
+
+M16 scores two fixtures beyond the three named in Table 17.1
+(FX-16-LAB25-BASELINES and FX-16-LAB-BASELINES), because they are the stored
+oracles of the thermal and the structural laboratory. The synthetic truths of
+the gyro, the thermal network and the structural chain are the constants of
+the laboratory files, not stored fixture values.
+
+Quick mode, `benchmarks/results/measurement-quick.json` (79 cases, 0 failed to
+run, 0 rows over their ceiling, 44.8 s for the whole suite on the run
+recorded). Rows: M06 0.83 s (ceiling 15 s; the ceiling includes the one-off
+import of the design package), M15 0.10 s (5 s), M16 24.9 s (120 s). Median
+relative error of the worst quantity:
+
+- M06: eddy 1.7e-06 (stored digits), PB12 1.0e-06 (0.333333 stored), fraction,
+  screening 0, CCD and Box-Behnken 2.9e-10, Lenth 7.7e-11. Negative cases:
+  eddy 0.5 (relative), fraction 4 (absolute), PB12 0.333, screening 0.133,
+  face-centred rotatability gap 1.4, Lenth 0 found of 8 planted.
+- M15: Norris and Pontius 3.4e-13 and 2.2e-13 (minimum LRE 12.5 and 12.7),
+  Pontius normal equations 6.1e-13 (LRE 12.2), nested 1.0e-03 (within
+  the stored resolution), printed level 1 2.7e-02.
+- M16: Allan variance of white noise 8.1e-02 with median MCSE 3.5e-03
+  (absolute; 16384 samples, 100 % of 20 pairs within 1.96 MCSE); SP 1065
+  1.2e-07; gyro filter NEES mean error 0.50 (absolute) against MCSE 0.58 with
+  12 trajectories, 100 % within; white-only filter NEES error 297
+  (absolute, MCSE 0.58; 0 % within); thermal baselines 1.7e-04 (four stored digits), shared
+  reference 0, held-out replicates 95 % of 21 pairs within 1.96 MCSE (15
+  sessions per seed, 3 seeds); no sensor model 0 % within, independent fit
+  67 % of 3 pairs within; modal closed form 1.5e-04 (stored four digits),
+  Monte Carlo 5.3e-03 with MCSE 2.2e-05 (absolute), 100 % within; held-out
+  mass 75 % of 8 pairs within 1.96 MCSE (2 seeds); ignored sensor mass 12 %.
+
+The quick numbers are illustrative: 2 to 5 seeds, 12 trajectories and 15
+sessions are not strong statistical evidence, and the shares within 1.96 MCSE
+rest on 3 to 21 pairs. Full mode was not run for this amendment (its cost,
+dominated by the structural study at 5 seeds and the thermal study at 10 seeds
+of 150 sessions, is not justified here), so
+`benchmarks/results/measurement-full.json` has none of the new rows and the
+full-mode ceilings of M06, M15 and M16 (30 s, 20 s, 900 s) are declared and
+not yet measured.

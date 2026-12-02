@@ -4,7 +4,11 @@ The benchmark itself (``benchmarks/measurement.py``) is not a test; this
 module checks that the harness runs row M18 (consensus) end to end, records
 the fields work package 17 requires, and refuses unknown rows, and that every
 other row added for work package 17 (M02, M03, M05, M07, M09, M11, M12, M17,
-M19 to M23) runs in quick mode and reproduces its oracle. The numbers it
+M19 to M23) runs in quick mode and reproduces its oracle. The rows M06 (design of
+experiments), M15 (observed data with stored digests) and M16 (the thermal, IMU
+and structural laboratories with holdouts) are checked in a second class; their
+negative cases (names ending in ``-negative``) are required to show the
+documented failure, not to agree with the oracle. The numbers it
 compares are the oracle values of the fixture catalogue
 (``FX-06-PT-CONSENSUS`` for M18 and the fixtures named in each case for the
 other rows), within the resolution of the stored digits (half a unit in the
@@ -267,6 +271,275 @@ class MeasurementBenchmarkNewRowsTests(unittest.TestCase):
         self.assertLessEqual(
             set(NEW_ROWS) | {"M01", "M04", "M08", "M10", "M14", "M18"}, set(ids)
         )
+        self.assertLessEqual(set(LAB_ROWS), set(ids))
+        self.assertNotIn("M13", ids)  # no pinned public certificate sample
+
+
+LAB_ROWS = ("M06", "M15", "M16")
+#: Fixture IDs each of the rows M06, M15 and M16 must score.
+LAB_ROW_FIXTURES = {
+    "M06": {
+        "FX-07-NIST-EDDY",
+        "FX-07-FRAC-2-4-1",
+        "FX-07-PB12",
+        "FX-07-DSD-6",
+        "FX-07-CCD-BBD",
+        "FX-07-LENTH",
+    },
+    "M15": {"FX-05-STRD-NORRIS", "FX-05-STRD-PONTIUS", "FX-06-NIST-NESTED"},
+    "M16": {
+        "FX-10-ALLAN-WHITE",
+        "FX-10-SP1065-SUITES",
+        "FX-02-SHARED-REF",
+        "FX-16-LAB25-BASELINES",
+        "FX-16-LAB-BASELINES",
+    },
+}
+LAB_STOCHASTIC = {
+    "imu-allan-white",
+    "imu-gyro-held-out-filter",
+    "imu-white-only-filter-negative",
+    "thermal-held-out-replicates",
+    "thermal-no-sensor-model-negative",
+    "thermal-independent-fit-negative",
+    "modal-baseline-monte-carlo",
+    "modal-updating-held-out-mass",
+    "modal-ignored-sensor-mass-negative",
+}
+LAB_SEED_KEY = {
+    "imu-gyro-held-out-filter": "lab_seeds",
+    "imu-white-only-filter-negative": "lab_seeds",
+    "thermal-held-out-replicates": "lab_seeds",
+    "thermal-no-sensor-model-negative": "lab_seeds",
+    "thermal-independent-fit-negative": "lab_seeds",
+    "modal-updating-held-out-mass": "modal_seeds",
+    "modal-ignored-sensor-mass-negative": "modal_seeds",
+}
+
+
+def _is_negative(record: dict[str, object]) -> bool:
+    """Return whether a record belongs to a case that must show a failure."""
+    return str(record["case"]).endswith("-negative")
+
+
+class MeasurementBenchmarkLabRowsTests(unittest.TestCase):
+    """Rows M06, M15 and M16, run once in quick mode."""
+
+    records: list[dict[str, object]]
+    row_time: dict[str, float]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Run the three rows once in quick mode (shared by the tests below)."""
+        cls.records, cls.row_time = measurement.run_rows("quick", list(LAB_ROWS))
+
+    def _found(self, case: str, quantity: str) -> float:
+        """Return the estimate of one quantity of a deterministic case."""
+        (value,) = [
+            float(r["estimate"])  # type: ignore[arg-type]
+            for r in self.records
+            if r["case"] == case and r["quantity"] == quantity
+        ]
+        return value
+
+    def test_every_row_runs_and_scores_its_fixtures(self) -> None:
+        """Rows M06, M15 and M16 run without failure and score their fixtures."""
+        self.assertEqual(set(self.row_time), set(LAB_ROWS))
+        for row in LAB_ROWS:
+            rows = [r for r in self.records if r["row"] == row]
+            self.assertTrue(rows, row)
+            for record in rows:
+                self.assertEqual(record["status"], "ok", record)
+                self.assertTrue(REQUIRED <= set(record), REQUIRED - set(record))
+            self.assertEqual({r["fixture"] for r in rows}, LAB_ROW_FIXTURES[row], row)
+
+    def test_deterministic_positive_cases_agree_with_the_oracle(self) -> None:
+        """FX-07-*, FX-05-STRD-*, FX-06-NIST-NESTED: within the stored resolution."""
+        count = 0
+        for record in self.records:
+            if _is_negative(record) or record["case"] in LAB_STOCHASTIC:
+                continue
+            count += 1
+            limit = record["oracle_resolution_rel"] * abs(record["oracle"])
+            self.assertLessEqual(
+                record["abs_error"], limit + EXACT_SLACK, (record["case"], record)
+            )
+            self.assertIsNone(record["seed"])
+        self.assertGreater(count, 100)
+
+    def test_deterministic_negative_cases_show_their_failure(self) -> None:
+        """Each deterministic negative case misses the oracle beyond its resolution."""
+        names = {
+            r["case"]
+            for r in self.records
+            if _is_negative(r) and r["case"] not in LAB_STOCHASTIC
+        }
+        self.assertEqual(len(names), 9)
+        for name in names:
+            worst = max(
+                r["abs_error"] - r["oracle_resolution_rel"] * abs(r["oracle"])
+                for r in self.records
+                if r["case"] == name
+            )
+            self.assertGreater(worst, 1e-3, name)
+
+    def test_stochastic_positive_cases_are_within_four_mcse(self) -> None:
+        """Seeded laboratory quantities lie within 4 MCSE of their reference.
+
+        The seeds are fixed (1 to 5, or the laboratory seeds), so the outcome is
+        reproducible; the bound is a consistency check, not a coverage claim.
+        """
+        scored = [
+            r
+            for r in self.records
+            if r["case"] in LAB_STOCHASTIC and not _is_negative(r) and r["mcse"]
+        ]
+        self.assertEqual(
+            {r["case"] for r in scored},
+            {n for n in LAB_STOCHASTIC if not n.endswith("negative")},
+        )
+        for record in scored:
+            floor = record["oracle_resolution_rel"] * abs(record["oracle"])
+            self.assertLessEqual(
+                record["abs_error"],
+                4.0 * record["mcse"] + floor,
+                (record["case"], record["quantity"], record["seed"]),
+            )
+
+    def test_stochastic_negative_cases_exceed_two_mcse(self) -> None:
+        """The documented failures show in the numbers, in at least one seed."""
+        for name in sorted(n for n in LAB_STOCHASTIC if n.endswith("negative")):
+            zs = [
+                abs(float(r["z"]))  # type: ignore[arg-type]
+                for r in self.records
+                if r["case"] == name and r["z"] is not None
+            ]
+            self.assertTrue(zs, name)
+            self.assertGreater(max(zs), 2.0, name)
+
+    def test_seed_counts_follow_the_declared_budget(self) -> None:
+        """Laboratory cases run ``lab_seeds`` or ``modal_seeds`` seeds."""
+        budget = measurement.BUDGETS["quick"]
+        summary = measurement.summarize(self.records, self.row_time, "quick")
+        for item in summary:
+            if item["case"] not in LAB_STOCHASTIC:
+                self.assertFalse(item["stochastic"], item["case"])
+                continue
+            key = LAB_SEED_KEY.get(item["case"], "seeds")
+            self.assertEqual(item["seeds"], budget[key], item["case"])
+            self.assertIsNotNone(item["median_mcse"], item["case"])
+
+    def test_m15_observed_data_digests_and_accuracy(self) -> None:
+        """FX-05-STRD-*, FX-06-NIST-NESTED: digests match; LRE is at least 9."""
+        flags = {
+            (r["case"], r["quantity"]): r["estimate"]
+            for r in self.records
+            if r["row"] == "M15"
+        }
+        for case in ("norris-observed", "pontius-observed", "pontius-normal-unscaled"):
+            self.assertEqual(flags[(case, "digest_matches")], 1.0)
+            self.assertEqual(flags[(case, "marked_observed_data")], 1.0)
+        self.assertEqual(flags[("nist-nested-resistivity", "digest_matches")], 1.0)
+        self.assertEqual(
+            flags[("nist-nested-resistivity", "mixed_gauges_refused")], 1.0
+        )
+        summary = measurement.summarize(self.records, self.row_time, "quick")
+        for item in summary:
+            if item["row"] == "M15" and item["min_lre"] is not None:
+                self.assertGreaterEqual(item["min_lre"], 9.0, item["case"])
+        fixtures = measurement.load_fixtures()
+        broken = {
+            "inputs": {**fixtures["FX-05-STRD-NORRIS"]["inputs"], "sha256": "0" * 64}
+        }
+        with self.assertRaises(ValueError):
+            measurement._check_path_digest(
+                broken, measurement.STRD_FOLDER / "Norris.dat"
+            )
+
+    def test_negative_cases_carry_the_documented_values(self) -> None:
+        """The traps of the fixtures are visible numbers, each with its fixture ID."""
+        # FX-07-NIST-EDDY: the coefficient is half the high-minus-low effect.
+        self.assertAlmostEqual(
+            self._found(
+                "eddy-coefficient-as-effect-negative", "coefficient_as_effect[X1]"
+            )
+            / 3.1025,
+            0.5,
+            places=12,
+        )
+        # FX-07-FRAC-2-4-1: C = AB reads an AB interaction of size 2 as C = 4.
+        self.assertEqual(
+            self._found(
+                "fraction-main-effects-only-negative", "effect_C_main_effects_only"
+            ),
+            4.0,
+        )
+        # FX-07-PB12: interaction columns correlate 1/3 with main effects.
+        self.assertAlmostEqual(
+            self._found(
+                "plackett-burman-interactions-negative",
+                "max_abs_AB_correlation_with_mains",
+            ),
+            1.0 / 3.0,
+            places=12,
+        )
+        # FX-07-LENTH: fewer than the eight planted effects are found.
+        self.assertLess(
+            self._found("lenth-dense-effects-negative", "active_count_dense"), 8.0
+        )
+        # FX-07-CCD-BBD: the face-centred design is not rotatable.
+        self.assertGreater(
+            self._found("ccd-face-centred-negative", "rotatability_gap_face_centred"),
+            0.1,
+        )
+        self.assertLess(self._found("ccd-bbd-points", "rotatability_gap"), 1e-12)
+        # FX-02-SHARED-REF: independence claims 2.5 where the variance is 4.5.
+        self.assertAlmostEqual(
+            self._found(
+                "thermal-independent-covariance-negative", "var_mean_independent"
+            ),
+            2.5,
+            places=12,
+        )
+        # FX-06-NIST-NESTED: the printed level 1 is 0.974 times the computed one.
+        ratio = (
+            self._found(
+                "nist-nested-printed-level1-negative", "level1_pooled_vs_printed"
+            )
+            / 0.071
+        )
+        self.assertAlmostEqual(ratio, 1.0263, delta=5e-4)
+        # FX-10-SP1065-SUITES: the set from n_1 has mean 0.4893973.
+        self.assertAlmostEqual(
+            self._found("imu-sp1065-wrong-set-negative", "generator_mean_from_n1"),
+            0.4893973,
+            delta=0.5e-7,
+        )
+
+    def test_laboratory_cases_report_cost_and_budget(self) -> None:
+        """Each case of the three rows carries evaluations, n and the row ceiling."""
+        summary = measurement.summarize(self.records, self.row_time, "quick")
+        expected = sum(1 for case in measurement.CASES if case.row in LAB_ROWS)
+        self.assertEqual(len(summary), expected)
+        for item in summary:
+            self.assertEqual(item["status"], "ok", item)
+            self.assertGreaterEqual(item["evaluations"], 1)
+            self.assertGreaterEqual(item["n"], 2)
+            self.assertEqual(
+                item["row_wall_budget_s"],
+                measurement.ROW_WALL_BUDGET_S["quick"][item["row"]],
+            )
+            self.assertIsInstance(item["within_budget"], bool)
+
+    def test_laboratory_budgets_are_declared_before_any_run(self) -> None:
+        """The sizes of the M16 laboratory cases exist in both modes, quick smaller."""
+        for key in ("samples", "filter_runs", "replicates", "lab_seeds", "modal_seeds"):
+            self.assertLess(
+                measurement.BUDGETS["quick"][key], measurement.BUDGETS["full"][key], key
+            )
+        self.assertEqual(
+            measurement.BUDGETS["full"]["samples"], 65_536
+        )  # FX-10-ALLAN-WHITE
 
 
 if __name__ == "__main__":

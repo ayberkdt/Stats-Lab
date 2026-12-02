@@ -59,7 +59,11 @@ LRE_CAP = 15.0
 #: deterministic cases run once per repeat. ``repeats`` is the number of timed
 #: calls of a deterministic case (the median is recorded after one untimed
 #: warm-up call). ``boundaries`` is 1 when the slow group-sequential boundary
-#: searches of row M07 run and 0 when they are skipped.
+#: searches of row M07 run and 0 when they are skipped. The last five keys size
+#: the laboratory cases of row M16: ``samples`` of the white-noise record,
+#: ``filter_runs`` held-out trajectories per filter, ``replicates`` simulated
+#: thermal sessions, and the seeds of the gyro and thermal studies
+#: (``lab_seeds``) and of the slower structural study (``modal_seeds``).
 BUDGETS: dict[str, dict[str, int]] = {
     "quick": {
         "seeds": 5,
@@ -68,6 +72,11 @@ BUDGETS: dict[str, dict[str, int]] = {
         "inner": 40,
         "repeats": 1,
         "boundaries": 0,
+        "samples": 16_384,
+        "filter_runs": 12,
+        "replicates": 15,
+        "lab_seeds": 3,
+        "modal_seeds": 2,
     },
     "full": {
         "seeds": 30,
@@ -76,6 +85,11 @@ BUDGETS: dict[str, dict[str, int]] = {
         "inner": 200,
         "repeats": 5,
         "boundaries": 1,
+        "samples": 65_536,
+        "filter_runs": 30,
+        "replicates": 150,
+        "lab_seeds": 10,
+        "modal_seeds": 5,
     },
 }
 #: Wall-time ceiling in seconds for one whole row, per mode. A row that takes
@@ -87,6 +101,7 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M03": 10.0,
         "M04": 5.0,
         "M05": 5.0,
+        "M06": 15.0,
         "M07": 10.0,
         "M08": 10.0,
         "M09": 10.0,
@@ -94,6 +109,8 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M11": 5.0,
         "M12": 5.0,
         "M14": 10.0,
+        "M15": 5.0,
+        "M16": 120.0,
         "M17": 10.0,
         "M18": 5.0,
         "M19": 5.0,
@@ -108,6 +125,7 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M03": 60.0,
         "M04": 20.0,
         "M05": 20.0,
+        "M06": 30.0,
         "M07": 60.0,
         "M08": 30.0,
         "M09": 60.0,
@@ -115,6 +133,8 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M11": 20.0,
         "M12": 20.0,
         "M14": 30.0,
+        "M15": 20.0,
+        "M16": 900.0,
         "M17": 60.0,
         "M18": 10.0,
         "M19": 20.0,
@@ -273,6 +293,7 @@ class Case:
         method: Library entry point and its main option.
         stochastic: Whether the method draws random numbers.
         run: ``(seed, sizes) -> Outcome``.
+        seed_key: Key of :data:`BUDGETS` giving the number of seeds.
 
     """
 
@@ -282,6 +303,7 @@ class Case:
     method: str
     stochastic: bool
     run: Callable[[int, dict[str, int]], Outcome]
+    seed_key: str = "seeds"
 
 
 def _sample_sd_error(column: Sequence[float]) -> float:
@@ -1781,6 +1803,1039 @@ def _m23_drift(seed: int, sizes: dict[str, int]) -> Outcome:
     )
 
 
+# --- Helpers shared by the rows M06, M15 and M16 -----------------------------
+
+
+_SHARED: dict[Any, Any] = {}
+_LABS: dict[str, Any] = {}
+
+
+def _shared(key: Any, factory: Callable[[], Any]) -> Any:
+    """Return a value computed once per run, so a negative case reuses a record.
+
+    The cache is cleared at the start of :func:`run_rows`; only stochastic
+    cases use it, so the timed repeats of a deterministic case stay honest.
+    """
+    if key not in _SHARED:
+        _SHARED[key] = factory()
+    return _SHARED[key]
+
+
+def _lab(name: str) -> Any:
+    """Import ``examples/<name>.py`` as a module without running its report."""
+    import importlib.util
+
+    if name not in _LABS:
+        path = ROOT / "examples" / f"{name}.py"
+        spec = importlib.util.spec_from_file_location(f"_bench_{name}", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"cannot load {path}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        _LABS[name] = module
+    return _LABS[name]
+
+
+def _check_path_digest(fixture: dict[str, Any], path: Path) -> str:
+    """Refuse a data file whose SHA-256 differs from the fixture's; return it."""
+    expected = fixture["inputs"]["sha256"]
+    actual = file_digest(path)
+    if actual != expected:
+        raise ValueError(f"{path.name}: SHA-256 {actual} differs from fixture")
+    return actual
+
+
+def _text_stored(quantity: str, estimate: float, text: str) -> Measured:
+    """Return a quantity scored against a decimal printed as ``text``."""
+    decimals = len(text.split(".")[1]) if "." in text else 0
+    value = float(text)
+    return Measured(quantity, estimate, value, floor=0.5 * 10.0**-decimals / abs(value))
+
+
+def _dot(u: Sequence[float], v: Sequence[float]) -> float:
+    """Return the inner product of two equal-length sequences."""
+    return math.fsum(a * b for a, b in zip(u, v, strict=True))
+
+
+def _columns(rows: Sequence[Sequence[float]]) -> list[list[float]]:
+    """Return the columns of a row-major table."""
+    return [[row[j] for row in rows] for j in range(len(rows[0]))]
+
+
+# --- M06: DOE (FX-07-*) ------------------------------------------------------
+
+_EDDY_TERMS = {
+    "Mean": "I",
+    "X1": "A",
+    "X2": "B",
+    "X3": "C",
+    "X1*X2": "AB",
+    "X1*X3": "AC",
+    "X2*X3": "BC",
+    "X1*X2*X3": "ABC",
+}
+
+
+def _m06_eddy(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fit the NIST eddy-current 2^3 factorial: coefficients, effects, SDs."""
+    from probstat.design import full_factorial, two_level_effects
+
+    fixture = load_fixtures()["FX-07-NIST-EDDY"]
+    out = fixture["outputs"]
+    fit = two_level_effects(full_factorial(3), fixture["inputs"]["y_ohm"], "ABC")
+    measured = [
+        _stored(f"coefficient[{name}]", fit.coefficients[_EDDY_TERMS[name]], value)
+        for name, value in out["coefficients"].items()
+    ]
+    measured += [
+        _stored(f"effect[{name}]", fit.effects[_EDDY_TERMS[name]], value)
+        for name, value in out["effects_high_minus_low"].items()
+    ]
+    sequence = out["residual_sd_sequence"]
+    measured += [
+        _stored(f"residual_sd[{k + 1}]", fit.residual_sd_sequence[k], value)
+        for k, value in enumerate(sequence)
+    ]
+    return Outcome(8, 1, "fit", measured, "coefficient and effect are named apart")
+
+
+def _m06_eddy_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Read the regression coefficient as the high-minus-low effect (a trap)."""
+    from probstat.design import full_factorial, two_level_effects
+
+    fixture = load_fixtures()["FX-07-NIST-EDDY"]
+    effects = fixture["outputs"]["effects_high_minus_low"]
+    fit = two_level_effects(full_factorial(3), fixture["inputs"]["y_ohm"], "ABC")
+    measured = [
+        _stored(
+            f"coefficient_as_effect[{name}]", fit.coefficients[_EDDY_TERMS[name]], value
+        )
+        for name, value in effects.items()
+    ]
+    return Outcome(
+        8,
+        1,
+        "fit",
+        measured,
+        "negative case: the handbook table lists coefficients under an effect "
+        "heading; the effect is twice the coefficient",
+    )
+
+
+def _m06_fraction(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Build the 2^(4-1) design with D = ABC and check relation and aliases."""
+    from probstat.design import fractional_factorial, two_level_effects
+
+    out = load_fixtures()["FX-07-FRAC-2-4-1"]["outputs"]
+    design = fractional_factorial(3, {"D": "ABC"})
+    matching = sum(
+        design.aliases(effect) == ("+" + alias,)
+        for effect, alias in out["alias_pairs"].items()
+    )
+    refused = False
+    try:
+        two_level_effects(
+            design.rows, [float(i) for i in range(8)], design.factors, ["A", "AB", "CD"]
+        )
+    except ValueError:
+        refused = True
+    return Outcome(
+        len(design.rows),
+        1,
+        "design",
+        [
+            _exact("resolution", float(design.resolution), float(out["resolution"])),
+            _exact(
+                "alias_pairs_matching", float(matching), float(len(out["alias_pairs"]))
+            ),
+            _flag(
+                "defining_relation",
+                design.defining_relation() == out["defining_relation"],
+                True,
+            ),
+            _flag("aliased_terms_refused", refused, True),
+        ],
+    )
+
+
+def _m06_fraction_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Read a main effect from a resolution III half fraction (a trap)."""
+    from probstat.design import fractional_factorial, two_level_effects
+
+    design = fractional_factorial(2, {"C": "AB"})
+    response = [2.0 * row[0] * row[1] for row in design.rows]
+    fit = two_level_effects(design.rows, response, design.factors, ["A", "B", "C"])
+    return Outcome(
+        len(design.rows),
+        1,
+        "design",
+        [_exact("effect_C_main_effects_only", fit.effects["C"], 0.0)],
+        "negative case: a planted AB interaction of size 2 appears as the main "
+        "effect of C = AB (effect 4); the true effect of C is 0",
+    )
+
+
+def _m06_plackett_burman(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Check the 12-run Plackett-Burman design: orthogonality and aliasing."""
+    from probstat.design import plackett_burman_12
+
+    out = load_fixtures()["FX-07-PB12"]["outputs"]
+    rows = plackett_burman_12()
+    cols = _columns(rows)
+    gram = max(
+        abs(_dot(cols[i], cols[j]) - (12.0 if i == j else 0.0))
+        for i in range(11)
+        for j in range(11)
+    )
+    ab = [a * b for a, b in zip(cols[0], cols[1], strict=True)]
+    correlations = [_dot(ab, cols[j]) / 12.0 for j in range(2, 11)]
+    low, high = out["AB_correlation_with_other_main_effects"]
+    return Outcome(
+        len(rows),
+        1,
+        "design",
+        [
+            _exact("runs", float(len(rows)), 12.0),
+            _exact("max_abs_XtX_minus_12I", gram, 0.0),
+            _stored("AB_correlation_min", min(correlations), low),
+            _stored("AB_correlation_max", max(correlations), high),
+        ],
+    )
+
+
+def _m06_plackett_burman_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Treat the main-effect columns as orthogonal to interactions (a trap)."""
+    from probstat.design import plackett_burman_12
+
+    cols = _columns(plackett_burman_12())
+    ab = [a * b for a, b in zip(cols[0], cols[1], strict=True)]
+    worst = max(abs(_dot(ab, cols[j])) / 12.0 for j in range(2, 11))
+    return Outcome(
+        12,
+        1,
+        "design",
+        [_exact("max_abs_AB_correlation_with_mains", worst, 0.0)],
+        "negative case: main effects are orthogonal to each other and not to "
+        "two-factor interactions (correlation 1/3)",
+    )
+
+
+def _m06_definitive_screening(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Build the six-factor definitive screening design and check orthogonality."""
+    import itertools
+
+    from probstat.design import definitive_screening, paley_conference_matrix
+
+    out = load_fixtures()["FX-07-DSD-6"]["outputs"]
+    c = paley_conference_matrix(6)
+    deviation = max(
+        abs(sum(r[i] * r[j] for r in c) - (5 if i == j else 0))
+        for i in range(6)
+        for j in range(6)
+    )
+    rows = definitive_screening(6)
+    stored = max(
+        abs(a - b)
+        for row, ref in zip(rows, out["design"], strict=True)
+        for a, b in zip(row, ref, strict=True)
+    )
+    main = _columns(rows)
+    quad = [[v * v for v in col] for col in main]
+    inter = [
+        [a * b for a, b in zip(main[i], main[j], strict=True)]
+        for i, j in itertools.combinations(range(6), 2)
+    ]
+    return Outcome(
+        len(rows),
+        1,
+        "design",
+        [
+            _exact("runs", float(len(rows)), float(out["runs"])),
+            _exact("max_abs_CtC_minus_5I", float(deviation), 0.0),
+            _exact("max_abs_difference_from_fixture_design", float(stored), 0.0),
+            _exact(
+                "max_abs_main_main",
+                max(
+                    abs(_dot(main[i], main[j]))
+                    for i, j in itertools.combinations(range(6), 2)
+                ),
+                0.0,
+            ),
+            _exact(
+                "max_abs_main_quadratic",
+                max(abs(_dot(m, q)) for m in main for q in quad),
+                0.0,
+            ),
+            _exact(
+                "max_abs_main_interaction",
+                max(abs(_dot(m, t)) for m in main for t in inter),
+                0.0,
+            ),
+        ],
+    )
+
+
+def _m06_definitive_screening_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Treat the quadratic effects of the screening design as orthogonal."""
+    import itertools
+
+    from probstat.design import definitive_screening
+
+    rows = definitive_screening(6)
+    quad = [[v * v for v in col] for col in _columns(rows)]
+    centred = [[v - math.fsum(col) / len(col) for v in col] for col in quad]
+    worst = max(
+        abs(_dot(a, b)) / math.sqrt(_dot(a, a) * _dot(b, b))
+        for a, b in itertools.combinations(centred, 2)
+    )
+    return Outcome(
+        len(rows),
+        1,
+        "design",
+        [_exact("max_abs_correlation_quadratic_columns", worst, 0.0)],
+        "negative case: the design separates main effects from quadratic and "
+        "interaction effects, not the quadratic effects from each other",
+    )
+
+
+def _rotatability_gap(design: Sequence[Sequence[float]]) -> float:
+    """Return ``|sum x1^4 - 3 sum x1^2 x2^2| / sum x1^4`` of a design."""
+    m4 = math.fsum(r[0] ** 4 for r in design)
+    m22 = math.fsum(r[0] ** 2 * r[1] ** 2 for r in design)
+    return abs(m4 - 3.0 * m22) / m4
+
+
+def _m06_response_surface(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Count the points of central composite and Box-Behnken designs (k = 3)."""
+    from probstat.design import box_behnken, central_composite
+
+    out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
+    ccd = central_composite(3, center_points=0)
+    face = central_composite(3, alpha="face", center_points=2)
+    bbd = box_behnken(3, center_points=3)
+    axial = ccd[out["ccd_factorial"] :]
+    alpha = max(max(abs(v) for v in row) for row in axial)
+    return Outcome(
+        len(ccd),
+        1,
+        "design",
+        [
+            _exact(
+                "ccd_factorial",
+                float(len(ccd) - len(axial)),
+                float(out["ccd_factorial"]),
+            ),
+            _exact("ccd_axial", float(len(axial)), float(out["ccd_axial"])),
+            _stored("alpha_rotatable", alpha, out["alpha_rotatable"]),
+            _exact(
+                "alpha_face_centred",
+                max(max(abs(v) for v in row) for row in face),
+                float(out["alpha_face_centred"]),
+            ),
+            _exact(
+                "bbd_edge_points", float(len(bbd) - 3), float(out["bbd_edge_points"])
+            ),
+            Measured("rotatability_gap", _rotatability_gap(ccd), 0.0, floor=0.0),
+        ],
+        "rotatability gap is |sum x^4 - 3 sum x^2 y^2| / sum x^4",
+    )
+
+
+def _m06_response_surface_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Call the face-centred composite design rotatable (a trap)."""
+    from probstat.design import central_composite
+
+    face = central_composite(3, alpha="face", center_points=2)
+    return Outcome(
+        len(face),
+        1,
+        "design",
+        [_exact("rotatability_gap_face_centred", _rotatability_gap(face), 0.0)],
+        "negative case: alpha = 1 keeps the design inside the cube and loses "
+        "rotatability (the rotatable alpha is 8^(1/4))",
+    )
+
+
+def _m06_lenth(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute Lenth's pseudo standard error, margins and the active effects."""
+    from probstat.design import lenth_test
+
+    fixture = load_fixtures()["FX-07-LENTH"]
+    out = fixture["outputs"]
+    result = lenth_test(fixture["inputs"]["contrasts"])
+    return Outcome(
+        len(fixture["inputs"]["contrasts"]),
+        1,
+        "test",
+        [
+            _stored("s0", result.s0, out["s0"]),
+            _stored("PSE", result.pse, out["PSE"]),
+            _exact("df", result.dof, out["df"]),
+            _stored("ME", result.margin_of_error, out["ME"]),
+            _stored("SME", result.simultaneous_margin_of_error, out["SME"]),
+            _stored("gamma", result.gamma, out["gamma"]),
+            _exact(
+                "active_count",
+                float(len(result.active)),
+                float(len(out["active_by_SME"])),
+            ),
+        ],
+    )
+
+
+def _m06_lenth_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Run Lenth's test without effect sparsity: 8 of 15 contrasts active."""
+    from probstat.design import lenth_test
+
+    rng = random.Random(3)
+    contrasts = [5.0 + rng.gauss(0, 0.3) for _ in range(8)] + [
+        rng.gauss(0, 0.3) for _ in range(7)
+    ]
+    result = lenth_test(contrasts)
+    return Outcome(
+        15,
+        1,
+        "test",
+        [_exact("active_count_dense", float(len(result.active)), 8.0)],
+        "negative case: the pseudo standard error is inflated when half of the "
+        "contrasts are active, so fewer than the 8 planted effects are found",
+    )
+
+
+# --- M15: real measurement data (FX-05-STRD-*, FX-06-NIST-NESTED) -------------
+
+
+def _m15_strd(
+    fixture_id: str, name: str, method: str
+) -> Callable[[int, dict[str, int]], Outcome]:
+    """Return a case fitting an observed StRD data file, with its provenance."""
+
+    def run(seed: int, sizes: dict[str, int]) -> Outcome:
+        """Fit the data set (deterministic) and score provenance and accuracy."""
+        from probstat.measurement import least_squares_fit, polynomial_calibration
+
+        fixture = load_fixtures()[fixture_id]
+        digest = _check_path_digest(fixture, STRD_FOLDER / name)
+        text = (STRD_FOLDER / name).read_text(encoding="ascii")
+        x, y = read_strd(name)
+        degree = fixture["inputs"]["parameters"] - 1
+        if method == "polynomial":
+            fit = polynomial_calibration(x, y, degree)
+            how = f"polynomial_calibration degree {degree}"
+        else:
+            design = [[v**p for p in range(degree + 1)] for v in x]
+            fit = least_squares_fit(design, y, method="normal", scale_columns=False)
+            how = "normal equations, columns unscaled"
+        outcome = _strd_outcome(
+            fixture,
+            (fit.coefficients, fit.standard_errors, fit.residual_sd),
+            len(x),
+            1,
+            f"{how}; sha256 {digest[:16]}... matches the fixture; the file is "
+            "marked Observed Data",
+        )
+        outcome.measured += [
+            _exact(
+                "observations", float(len(x)), float(fixture["inputs"]["observations"])
+            ),
+            _flag("digest_matches", True, True),
+            _flag("marked_observed_data", "Observed Data" in text, True),
+        ]
+        return outcome
+
+    return run
+
+
+def _read_mpc61() -> list[Any]:
+    """Read the resistivity check-standard study as ``NestedReading`` records."""
+    from probstat.measurement import NestedReading
+
+    path = ROADMAP_DATA / "external" / "nist" / "MPC61.DAT"
+    readings = []
+    for number, line in enumerate(path.read_text(encoding="ascii").splitlines()):
+        fields = line.split()
+        if number < 50 or len(fields) != 9:
+            continue
+        run, wafer, probe = (int(float(v)) for v in fields[:3])
+        readings.append(
+            NestedReading(run, wafer, probe, float(fields[7]), float(fields[8]))
+        )
+    return readings
+
+
+def _m15_nested(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Compute the nested levels and probe biases of the NIST resistivity study."""
+    from probstat.measurement import gauge_biases, nested_levels
+
+    fixture = load_fixtures()["FX-06-NIST-NESTED"]
+    out = fixture["outputs"]
+    path = ROADMAP_DATA / "external" / "nist" / "MPC61.DAT"
+    digest = _check_path_digest(fixture, path)
+    readings = _read_mpc61()
+    probe = [r for r in readings if r.gauge == fixture["inputs"]["probe"]]
+    levels = nested_levels(probe, repetitions=fixture["inputs"]["repetitions"])
+    measured = [
+        _stored("level1_run1", levels.level1[1], out["level1_run1_computed"]),
+        _stored("level1_run2", levels.level1[2], out["level1_run2_computed"]),
+        _stored(
+            "level1_pooled", levels.level1["pooled"], out["level1_pooled_computed"]
+        ),
+        _exact("level1_df", float(levels.level1_dof), float(out["level1_df"])),
+        _stored("level2_run1", levels.level2[1], out["level2_run1"]),
+        _stored("level2_run2", levels.level2[2], out["level2_run2"]),
+        _stored("level2_pooled", levels.level2["pooled"], out["level2_pooled"]),
+        _exact("level2_df", float(levels.level2_dof), float(out["level2_df"])),
+        _stored("level3_pooled", levels.level3, out["level3_pooled"]),
+        _exact("level3_df", float(levels.level3_dof), float(out["level3_df"])),
+    ]
+    biases = gauge_biases(readings, fixture["inputs"]["probe"])
+    for key, value in out["bias_2362"].items():
+        wafer, run = key.split("_run")
+        measured.append(_stored(f"bias[{key}]", biases[(int(wafer), int(run))], value))
+    refused = False
+    try:
+        nested_levels(readings, repetitions=fixture["inputs"]["repetitions"])
+    except ValueError:
+        refused = True
+    measured += [
+        _exact("probe_readings", float(len(probe)), 60.0),
+        _flag("digest_matches", True, True),
+        _flag("mixed_gauges_refused", refused, True),
+    ]
+    return Outcome(
+        len(probe),
+        1,
+        "analysis",
+        measured,
+        f"sha256 {digest[:16]}... matches the fixture; the printed level-1 values "
+        "are not reproduced (see the negative case)",
+    )
+
+
+def _m15_nested_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Score the handbook's printed level-1 values, which the data do not give."""
+    from probstat.measurement import nested_levels
+
+    fixture = load_fixtures()["FX-06-NIST-NESTED"]
+    printed = fixture["outputs"]["level1_printed_not_reproduced"]
+    probe = [r for r in _read_mpc61() if r.gauge == fixture["inputs"]["probe"]]
+    levels = nested_levels(probe, repetitions=fixture["inputs"]["repetitions"])
+    return Outcome(
+        len(probe),
+        1,
+        "analysis",
+        [
+            _exact("level1_run1_vs_printed", levels.level1[1], printed["run1"]),
+            _exact("level1_run2_vs_printed", levels.level1[2], printed["run2"]),
+            _exact(
+                "level1_pooled_vs_printed", levels.level1["pooled"], printed["pooled"]
+            ),
+        ],
+        "negative case (open discrepancy, kept): the printed 0.0658, 0.0758 and "
+        "0.071 are about 0.974 times the root-mean-square values",
+    )
+
+
+# --- M16: thermal, IMU and modal laboratories ---------------------------------
+
+
+def _m16_allan_white(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Overlapping Allan variance of white rate noise against sigma^2 / m."""
+    from probstat.measurement import (
+        WhiteNoise,
+        allan_deviation_interval,
+        stability_estimate,
+    )
+
+    fixture = load_fixtures()["FX-10-ALLAN-WHITE"]
+    expected = fixture["outputs"]["expected"]
+    y = WhiteNoise(1.0).simulate(sizes["samples"], 1.0, random.Random(seed))
+    measured = []
+    for key, value in expected.items():
+        m = int(key)
+        interval = allan_deviation_interval(y, 1.0, m, alpha=0, confidence=0.95)
+        estimate = stability_estimate(y, 1.0, m, "oavar")
+        measured.append(
+            Measured(
+                f"AVAR(m={m})",
+                estimate.variance,
+                value,
+                value * math.sqrt(2.0 / interval.edf),
+            )
+        )
+    return Outcome(
+        len(y),
+        len(expected),
+        "variance estimate",
+        measured,
+        "MCSE is sigma^2/m times sqrt(2/edf) with the SP 1065 white-FM degrees "
+        "of freedom",
+    )
+
+
+def _m16_sp1065(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Run the IMU laboratory's SP 1065 check and generator on the fixture."""
+    import re
+
+    lab = _lab("imu_attitude_measurement_lab")
+    fixture = load_fixtures()["FX-10-SP1065-SUITES"]
+    deviation = lab.suite_deviation()
+    stated = re.search(
+        r"mean (\d\.\d+) and standard deviation (\d\.\d+)", fixture["independent_check"]
+    )
+    if stated is None:
+        raise ValueError("fixture text does not give the generator mean and sd")
+    data = lab.suite_generator()
+    mean = math.fsum(data) / len(data)
+    sd = math.sqrt(math.fsum((v - mean) ** 2 for v in data) / (len(data) - 1))
+    return Outcome(
+        len(data),
+        35,
+        "printed deviation",
+        [
+            _flag("max_relative_deviation_below_5e-7", deviation < 5e-7, True),
+            _text_stored("generator_mean", mean, stated.group(1)),
+            _text_stored("generator_sd", sd, stated.group(2)),
+        ],
+        f"largest relative difference from the 35 printed values {deviation:.3g}",
+    )
+
+
+def _m16_sp1065_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Start the generator at n_1, and use the wrong estimator at m = 10."""
+    import re
+
+    from probstat.measurement import stability_suite
+
+    fixture = load_fixtures()["FX-10-SP1065-SUITES"]
+    lab = _lab("imu_attitude_measurement_lab")
+    data = lab.suite_generator()
+    stated = re.search(r"mean (\d\.\d+) and standard", fixture["independent_check"])
+    if stated is None:
+        raise ValueError("fixture text does not give the generator mean")
+    n = 1234567890
+    shifted = []
+    for _ in range(1000):
+        n = 16807 * n % 2147483647
+        shifted.append(n / 2147483647)
+    suite = stability_suite(data, 1.0, 10)
+    printed = fixture["outputs"]["1000_m10"]
+    return Outcome(
+        len(data),
+        2,
+        "estimate",
+        [
+            _exact(
+                "generator_mean_from_n1",
+                math.fsum(shifted) / 1000.0,
+                float(stated.group(1)),
+            ),
+            _exact("ADEV_used_for_OADEV_m10", suite["ADEV"], printed["OADEV"]),
+        ],
+        "negative case: the 1000-point set starts with the seed n_0 (the mean "
+        "from n_1 is 0.4893973); non-overlapping ADEV differs from OADEV at m = 10",
+    )
+
+
+def _m16_imu_gyro(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Characterize a simulated gyro by Allan analysis, then test a held-out filter."""
+    from probstat.foundations import RandomStream
+
+    lab = _lab("imu_attitude_measurement_lab")
+
+    def build() -> tuple[Any, Any, Any]:
+        """Simulate the gyro, fit the noise model and run both filters."""
+        stream = RandomStream(seed)
+        record = lab.simulate_gyro(stream.child("gyro").generator())
+        gyro = lab.characterize_gyro(record)
+        sigma_n = lab.SIGMA_ACC / lab.GRAVITY
+        truth = lab.GyroStarTrackerModel(
+            lab.SIGMA_V, lab.SIGMA_U, sigma_n, lab.DT_FILTER
+        )
+        fitted = lab.GyroStarTrackerModel(
+            gyro.sigma_v, gyro.sigma_u, sigma_n, lab.DT_FILTER
+        )
+        white = lab.GyroStarTrackerModel(
+            gyro.sigma_v_white, lab.WHITE_ONLY_SIGMA_U, sigma_n, lab.DT_FILTER
+        )
+        runs = sizes["filter_runs"]
+        good = lab.run_filter("fitted", fitted, truth, stream.child("holdout"), runs)
+        bad = lab.run_filter("white only", white, truth, stream.child("holdout"), runs)
+        return gyro, good, bad
+
+    gyro, good, _ = _shared(("imu-gyro", seed, sizes["filter_runs"]), build)
+    runs = sizes["filter_runs"]
+    return Outcome(
+        lab.GYRO_SAMPLES,
+        3 + runs,
+        "record or trajectory",
+        [
+            Measured(
+                "sigma_v", gyro.sigma_v, gyro.sigma_v_expected, gyro.sigma_v_error
+            ),
+            Measured("sigma_u", gyro.sigma_u, lab.SIGMA_U, gyro.sigma_u_error),
+            Measured("NEES_mean_fitted", good.nees_mean, 2.0, 2.0 / math.sqrt(runs)),
+            _flag("held_out_consistent", good.consistent, True),
+        ],
+        "synthetic truth; held-out trajectories are independent of the record; "
+        "the NEES mean has variance 4/runs",
+    )
+
+
+def _m16_imu_white_only(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Filter with a white-only gyro model on the same held-out trajectories."""
+    runs = sizes["filter_runs"]
+    key = ("imu-gyro", seed, runs)
+    if key not in _SHARED:
+        _m16_imu_gyro(seed, sizes)
+    bad = _SHARED[key][2]
+    return Outcome(
+        _lab("imu_attitude_measurement_lab").GYRO_SAMPLES,
+        runs,
+        "trajectory",
+        [
+            Measured("NEES_mean_white_only", bad.nees_mean, 2.0, 2.0 / math.sqrt(runs)),
+            _flag("held_out_consistent", bad.consistent, True),
+        ],
+        "negative case: ignoring the bias drift makes the filter overconfident; "
+        "computed on the records of the preceding case, so its wall time is 0",
+    )
+
+
+def _m16_thermal_baselines(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Evaluate the single-node sensor-lag baselines of the thermal laboratory."""
+    lab = _lab("thermal_correlation_measurement_lab")
+    out = load_fixtures()["FX-16-LAB25-BASELINES"]["outputs"]
+    checks = lab.baseline_checks()
+    measured = [
+        _stored(f"sensor_lag_K[{k}]", checks.lags[k], value)
+        for k, value in enumerate(out["sensor_lag_K"])
+    ]
+    measured += [
+        _stored("lag_peak_time_s", checks.peak_time, out["lag_peak_time_s"]),
+        _stored("lag_peak_K", checks.peak_lag, out["lag_peak_K"]),
+        Measured(
+            "energy_balance_J",
+            math.fsum(checks.energy),
+            float(out["energy_balance_J"][0]),
+            floor=1e-14,
+        ),
+        Measured(
+            "zoh_step_vs_continuous", checks.zoh_step, checks.zoh_exact, floor=1e-14
+        ),
+    ]
+    return Outcome(4, 4, "closed-form evaluation", measured)
+
+
+def _m16_thermal_shared_reference(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Build the laboratory's source graph with the declared FX-02-SHARED-REF values."""
+    lab = _lab("thermal_correlation_measurement_lab")
+    out = load_fixtures()["FX-02-SHARED-REF"]["outputs"]
+    graph = _fixture_graph(lab)
+    cov = graph.covariance()
+    return Outcome(
+        2,
+        2,
+        "graph evaluation",
+        [
+            _exact("cov[0][0]", cov[0][0], out["cov"][0][0]),
+            _exact("cov[0][1]", cov[0][1], out["cov"][0][1]),
+            _exact(
+                "var_difference",
+                graph.combination_variance([1.0, -1.0]),
+                out["var_difference"],
+            ),
+            _exact("var_mean", graph.combination_variance([0.5, 0.5]), out["var_mean"]),
+        ],
+        "the laboratory's build_graph run with u(reference) = 2, u(noise) = 1 and "
+        "no offset or heater error, which is the model of the fixture",
+    )
+
+
+def _fixture_graph(lab: Any) -> Any:
+    """Return ``lab.build_graph`` of two readings with the fixture's variances."""
+    saved = (lab.U_NOISE, lab.U_OFFSET, lab.U_REFERENCE)
+    lab.U_NOISE, lab.U_OFFSET, lab.U_REFERENCE = 1.0, 0.0, 2.0
+    try:
+        plan = lab.Plan((0, 0), (10.0, 20.0), lab.TRAIN_POWER)
+        return lab.build_graph(plan, "s", lab.THETA_TRUE, lab.TAU_SENSOR, heater=0.0)
+    finally:
+        lab.U_NOISE, lab.U_OFFSET, lab.U_REFERENCE = saved
+
+
+def _m16_thermal_independent_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Treat the shared reference as independent errors (a trap)."""
+    lab = _lab("thermal_correlation_measurement_lab")
+    out = load_fixtures()["FX-02-SHARED-REF"]["outputs"]
+    graph = _fixture_graph(lab)
+    independent = lab.independent_covariance(graph.covariance())
+    variance = 0.25 * (independent[0][0] + independent[1][1])
+    return Outcome(
+        2,
+        2,
+        "graph evaluation",
+        [_exact("var_mean_independent", variance, out["var_mean"])],
+        "negative case: the independent covariance claims 2.5 for a quantity "
+        "whose variance is 4.5",
+    )
+
+
+def _thermal_study(seed: int, sizes: dict[str, int]) -> Any:
+    """Return the replicate study of the thermal laboratory for one seed."""
+    from probstat.foundations import RandomStream
+
+    lab = _lab("thermal_correlation_measurement_lab")
+
+    def build() -> Any:
+        """Simulate sessions, fit them three ways and test the held-out transient."""
+        plans = RandomStream(lab.SEED).child("plans").generator()
+        train = lab.make_plan(plans, lab.TRAIN_POWER, lab.READINGS_TRAIN, lab.TRAIN_END)
+        holdout = lab.make_plan(
+            plans, lab.HOLDOUT_POWER, lab.READINGS_HOLDOUT, lab.HOLDOUT_END
+        )
+        return lab.run_replicates(
+            train, holdout, sizes["replicates"], RandomStream(seed).child("replicates")
+        )
+
+    return _shared(("thermal", seed, sizes["replicates"]), build)
+
+
+def _m16_thermal_replicates(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fit simulated thermal sessions and test a held-out transient."""
+    lab = _lab("thermal_correlation_measurement_lab")
+    study = _thermal_study(seed, sizes)
+    r = sizes["replicates"]
+    nominal = lab.LEVEL
+    measured = []
+    for k, name in enumerate(("G_bp", "G_ps")):
+        measured.append(
+            Measured(
+                f"mean_{name}",
+                study.mean_with[k],
+                lab.THETA_TRUE[k],
+                study.sd_with[k] / math.sqrt(r),
+            )
+        )
+        measured.append(
+            Measured(
+                f"coverage_{name}",
+                study.coverage_with[k],
+                nominal,
+                _binomial_error(nominal, r),
+            )
+        )
+    for name, value in (
+        ("holdout_pass", study.holdout_pass),
+        ("holdout_point_coverage", study.holdout_point_coverage),
+        ("flight_coverage", study.flight_coverage),
+    ):
+        measured.append(Measured(name, value, nominal, _binomial_error(nominal, r)))
+    return Outcome(
+        r,
+        r * 3,
+        "fit",
+        measured,
+        "synthetic sessions from the source graph; the coverage MCSE is binomial "
+        "at the replicate level",
+    )
+
+
+def _m16_thermal_no_sensor_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fit the thermal sessions without the sensor lag model (a trap)."""
+    lab = _lab("thermal_correlation_measurement_lab")
+    study = _thermal_study(seed, sizes)
+    r = sizes["replicates"]
+    return Outcome(
+        r,
+        r,
+        "fit",
+        [
+            Measured(
+                "mean_G_bp_without_sensor",
+                study.mean_without[0],
+                lab.THETA_TRUE[0],
+                study.sd_without[0] / math.sqrt(r),
+            ),
+            Measured(
+                "coverage_G_bp_without_sensor",
+                study.coverage_without[0],
+                lab.LEVEL,
+                _binomial_error(lab.LEVEL, r),
+            ),
+        ],
+        "negative case (records of the preceding case, wall time 0): a model that "
+        "ignores the thermocouple lag is biased and "
+        "its intervals miss the truth",
+    )
+
+
+def _m16_thermal_independent_fit_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Fit with the shared sources treated as independent (a trap)."""
+    study = _thermal_study(seed, sizes)
+    r = sizes["replicates"]
+    return Outcome(
+        r,
+        r,
+        "fit",
+        [
+            Measured(
+                "claimed_sd_G_bp_independent",
+                study.claimed_independent[0],
+                study.sd_independent[0],
+                study.sd_independent[0] / math.sqrt(2.0 * (r - 1)),
+            )
+        ],
+        "negative case (records of the preceding case, wall time 0): the claimed "
+        "standard deviation understates the observed "
+        "spread of the fits",
+    )
+
+
+def _m16_modal_baseline(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Closed-form and library frequencies of the unit chain."""
+    lab = _lab("structural_modal_measurement_lab")
+    out = load_fixtures()["FX-16-LAB-BASELINES"]["outputs"]
+    check = lab.baseline_check(random.Random(1))
+    measured = [
+        _stored(f"omega_library[{k}]", check.omega_library[k], out["omega"][k])
+        for k in range(2)
+    ]
+    measured += [
+        _stored(f"omega_closed_form[{k}]", check.omega[k], out["omega"][k])
+        for k in range(2)
+    ]
+    measured += [
+        _stored(
+            f"u_first_order[{k}]", check.u_first_order[k], out["u_omega_first_order"][k]
+        )
+        for k in range(2)
+    ]
+    return Outcome(2, 2, "eigen-solve", measured)
+
+
+def _m16_modal_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Monte Carlo frequency uncertainty of the unit chain against first order."""
+    lab = _lab("structural_modal_measurement_lab")
+    out = load_fixtures()["FX-16-LAB-BASELINES"]["outputs"]
+    check = lab.baseline_check(random.Random(seed))
+    return Outcome(
+        lab.BASE_DRAWS,
+        lab.BASE_DRAWS,
+        "closed-form eigenvalue",
+        [
+            Measured(
+                f"u_omega_mc[{k}]",
+                check.u_monte_carlo[k],
+                out["u_omega_first_order"][k],
+                check.u_standard_error[k],
+            )
+            for k in range(2)
+        ],
+        "the first-order value is the oracle; its difference from the exact "
+        "propagation is of second order in the 1 % input uncertainty",
+    )
+
+
+def _modal_study(seed: int) -> tuple[Any, Any, Any, Any, Any]:
+    """Acquire records, update both models and measure the held-out condition."""
+    from probstat.foundations import RandomStream
+
+    lab = _lab("structural_modal_measurement_lab")
+
+    def build() -> tuple[Any, Any, Any, Any, Any]:
+        """Run steps 3 to 7 of the structural laboratory for one seed."""
+        stream = RandomStream(seed)
+        acq = lab.acquire(stream.child("acquisition"))
+        data, _, _ = lab.identified_data(acq)
+        full = lab.update(
+            "frequencies and shapes", lab.chain(sensors=True), data, lab.THETA_TRUE
+        )
+        ignored = lab.update(
+            "sensor mass ignored", lab.chain(sensors=False), data, lab.THETA_TRUE
+        )
+        measured, u_measured = lab.measure_held_out(stream.child("held-out"), acq)
+        ok = lab.predict_held_out(
+            "with sensor mass",
+            full,
+            lab.chain(sensors=True, added=lab.ADDED_MASS),
+            measured,
+            u_measured,
+        )
+        bad = lab.predict_held_out(
+            "sensor mass ignored",
+            ignored,
+            lab.chain(sensors=False, added=lab.ADDED_MASS),
+            measured,
+            u_measured,
+        )
+        return full, ignored, ok, bad, acq
+
+    return _shared(("modal", seed), build)  # type: ignore[no-any-return]
+
+
+def _m16_modal_updating(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Update the stiffness scalings from records and predict a held-out mass."""
+    lab = _lab("structural_modal_measurement_lab")
+    full, _, ok, _, _ = _modal_study(seed)
+    measured = [
+        Measured(f"theta[{k + 1}]", full.theta[k], lab.THETA_TRUE[k], full.sd[k])
+        for k in range(2)
+    ]
+    for k in range(2):
+        combined = math.hypot(ok.u_measured[k], ok.u_predicted[k])
+        measured.append(
+            Measured(
+                f"held_out_frequency_Hz[{k + 1}]",
+                ok.predicted[k],
+                ok.measured[k],
+                combined,
+            )
+        )
+    return Outcome(
+        lab.MOUNTINGS * lab.SUBRECORDS,
+        lab.MOUNTINGS * lab.SUBRECORDS + lab.HELD_RUNS,
+        "record",
+        measured,
+        "synthetic truth theta = (0.93, 1.07); the MCSE is the posterior "
+        "standard deviation, or the combined uncertainty for the held-out mass",
+    )
+
+
+def _m16_modal_ignored_mass(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Update with a model that ignores the accelerometer mass (a trap)."""
+    lab = _lab("structural_modal_measurement_lab")
+    _, ignored, _, bad, _ = _modal_study(seed)
+    measured = [
+        Measured(
+            f"theta[{k + 1}]_ignored_mass",
+            ignored.theta[k],
+            lab.THETA_TRUE[k],
+            ignored.sd[k],
+        )
+        for k in range(2)
+    ]
+    for k in range(2):
+        combined = math.hypot(bad.u_measured[k], bad.u_predicted[k])
+        measured.append(
+            Measured(
+                f"held_out_frequency_Hz[{k + 1}]_ignored_mass",
+                bad.predicted[k],
+                bad.measured[k],
+                combined,
+            )
+        )
+    return Outcome(
+        lab.MOUNTINGS * lab.SUBRECORDS,
+        2,
+        "update",
+        measured,
+        "negative case (records of the preceding case, wall time 0): the model "
+        "without the sensor mass fits the frequencies "
+        "and is biased; the held-out mass shows it",
+    )
+
+
 CASES: tuple[Case, ...] = (
     Case(
         "M01",
@@ -2159,6 +3214,269 @@ CASES: tuple[Case, ...] = (
         False,
         _m23_drift,
     ),
+    Case(
+        "M06",
+        "eddy-factorial",
+        "FX-07-NIST-EDDY",
+        "design.two_level_effects; design.full_factorial",
+        False,
+        _m06_eddy,
+    ),
+    Case(
+        "M06",
+        "eddy-coefficient-as-effect-negative",
+        "FX-07-NIST-EDDY",
+        "design.two_level_effects (coefficient read as effect)",
+        False,
+        _m06_eddy_negative,
+    ),
+    Case(
+        "M06",
+        "fraction-2-4-1",
+        "FX-07-FRAC-2-4-1",
+        "design.fractional_factorial; design.two_level_effects",
+        False,
+        _m06_fraction,
+    ),
+    Case(
+        "M06",
+        "fraction-main-effects-only-negative",
+        "FX-07-FRAC-2-4-1",
+        "design.fractional_factorial 2^(3-1) C = AB",
+        False,
+        _m06_fraction_negative,
+    ),
+    Case(
+        "M06",
+        "plackett-burman-12",
+        "FX-07-PB12",
+        "design.plackett_burman_12",
+        False,
+        _m06_plackett_burman,
+    ),
+    Case(
+        "M06",
+        "plackett-burman-interactions-negative",
+        "FX-07-PB12",
+        "design.plackett_burman_12 (interaction columns)",
+        False,
+        _m06_plackett_burman_negative,
+    ),
+    Case(
+        "M06",
+        "definitive-screening-6",
+        "FX-07-DSD-6",
+        "design.definitive_screening; design.paley_conference_matrix",
+        False,
+        _m06_definitive_screening,
+    ),
+    Case(
+        "M06",
+        "definitive-screening-quadratic-negative",
+        "FX-07-DSD-6",
+        "design.definitive_screening (quadratic columns)",
+        False,
+        _m06_definitive_screening_negative,
+    ),
+    Case(
+        "M06",
+        "ccd-bbd-points",
+        "FX-07-CCD-BBD",
+        "design.central_composite; design.box_behnken",
+        False,
+        _m06_response_surface,
+    ),
+    Case(
+        "M06",
+        "ccd-face-centred-negative",
+        "FX-07-CCD-BBD",
+        "design.central_composite alpha=face",
+        False,
+        _m06_response_surface_negative,
+    ),
+    Case(
+        "M06",
+        "lenth-active-effects",
+        "FX-07-LENTH",
+        "design.lenth_test",
+        False,
+        _m06_lenth,
+    ),
+    Case(
+        "M06",
+        "lenth-dense-effects-negative",
+        "FX-07-LENTH",
+        "design.lenth_test (eight active contrasts)",
+        False,
+        _m06_lenth_negative,
+    ),
+    Case(
+        "M15",
+        "norris-observed",
+        "FX-05-STRD-NORRIS",
+        "measurement.polynomial_calibration degree=1; sha256",
+        False,
+        _m15_strd("FX-05-STRD-NORRIS", "Norris.dat", "polynomial"),
+    ),
+    Case(
+        "M15",
+        "pontius-observed",
+        "FX-05-STRD-PONTIUS",
+        "measurement.polynomial_calibration degree=2; sha256",
+        False,
+        _m15_strd("FX-05-STRD-PONTIUS", "Pontius.dat", "polynomial"),
+    ),
+    Case(
+        "M15",
+        "pontius-normal-unscaled",
+        "FX-05-STRD-PONTIUS",
+        "measurement.least_squares_fit normal, unscaled",
+        False,
+        _m15_strd("FX-05-STRD-PONTIUS", "Pontius.dat", "normal"),
+    ),
+    Case(
+        "M15",
+        "nist-nested-resistivity",
+        "FX-06-NIST-NESTED",
+        "measurement.nested_levels; measurement.gauge_biases; sha256",
+        False,
+        _m15_nested,
+    ),
+    Case(
+        "M15",
+        "nist-nested-printed-level1-negative",
+        "FX-06-NIST-NESTED",
+        "measurement.nested_levels vs printed level 1",
+        False,
+        _m15_nested_negative,
+    ),
+    Case(
+        "M16",
+        "imu-allan-white",
+        "FX-10-ALLAN-WHITE",
+        "measurement.WhiteNoise; stability_estimate; allan_deviation_interval",
+        True,
+        _m16_allan_white,
+    ),
+    Case(
+        "M16",
+        "imu-sp1065",
+        "FX-10-SP1065-SUITES",
+        "examples/imu lab: suite_deviation; suite_generator",
+        False,
+        _m16_sp1065,
+    ),
+    Case(
+        "M16",
+        "imu-sp1065-wrong-set-negative",
+        "FX-10-SP1065-SUITES",
+        "measurement.stability_suite (shifted set; ADEV at m=10)",
+        False,
+        _m16_sp1065_negative,
+    ),
+    Case(
+        "M16",
+        "imu-gyro-held-out-filter",
+        "FX-10-ALLAN-WHITE",
+        "examples/imu lab: characterize_gyro; run_filter (fitted)",
+        True,
+        _m16_imu_gyro,
+        seed_key="lab_seeds",
+    ),
+    Case(
+        "M16",
+        "imu-white-only-filter-negative",
+        "FX-10-ALLAN-WHITE",
+        "examples/imu lab: run_filter (white-only model)",
+        True,
+        _m16_imu_white_only,
+        seed_key="lab_seeds",
+    ),
+    Case(
+        "M16",
+        "thermal-sensor-lag-baselines",
+        "FX-16-LAB25-BASELINES",
+        "examples/thermal lab: baseline_checks",
+        False,
+        _m16_thermal_baselines,
+    ),
+    Case(
+        "M16",
+        "thermal-shared-reference",
+        "FX-02-SHARED-REF",
+        "examples/thermal lab: build_graph (uq.SourceGraph)",
+        False,
+        _m16_thermal_shared_reference,
+    ),
+    Case(
+        "M16",
+        "thermal-independent-covariance-negative",
+        "FX-02-SHARED-REF",
+        "examples/thermal lab: independent_covariance",
+        False,
+        _m16_thermal_independent_negative,
+    ),
+    Case(
+        "M16",
+        "thermal-held-out-replicates",
+        "FX-02-SHARED-REF",
+        "examples/thermal lab: run_replicates (sensor model, full covariance)",
+        True,
+        _m16_thermal_replicates,
+        seed_key="lab_seeds",
+    ),
+    Case(
+        "M16",
+        "thermal-no-sensor-model-negative",
+        "FX-02-SHARED-REF",
+        "examples/thermal lab: run_replicates (no sensor lag)",
+        True,
+        _m16_thermal_no_sensor_negative,
+        seed_key="lab_seeds",
+    ),
+    Case(
+        "M16",
+        "thermal-independent-fit-negative",
+        "FX-02-SHARED-REF",
+        "examples/thermal lab: run_replicates (independent covariance)",
+        True,
+        _m16_thermal_independent_fit_negative,
+        seed_key="lab_seeds",
+    ),
+    Case(
+        "M16",
+        "modal-baseline-closed-form",
+        "FX-16-LAB-BASELINES",
+        "examples/modal lab: baseline_check; inverse.ModalStructure",
+        False,
+        _m16_modal_baseline,
+    ),
+    Case(
+        "M16",
+        "modal-baseline-monte-carlo",
+        "FX-16-LAB-BASELINES",
+        "examples/modal lab: baseline_check (Monte Carlo)",
+        True,
+        _m16_modal_monte_carlo,
+    ),
+    Case(
+        "M16",
+        "modal-updating-held-out-mass",
+        "FX-16-LAB-BASELINES",
+        "examples/modal lab: acquire; update; predict_held_out",
+        True,
+        _m16_modal_updating,
+        seed_key="modal_seeds",
+    ),
+    Case(
+        "M16",
+        "modal-ignored-sensor-mass-negative",
+        "FX-16-LAB-BASELINES",
+        "examples/modal lab: update (no sensor mass)",
+        True,
+        _m16_modal_ignored_mass,
+        seed_key="modal_seeds",
+    ),
 )
 
 ROW_TARGETS = {
@@ -2167,6 +3485,7 @@ ROW_TARGETS = {
     "M03": "Nonlinear and implicit",
     "M04": "Instrument calibration",
     "M05": "Gauge R&R",
+    "M06": "Design of experiments",
     "M07": "Power and sequential",
     "M08": "Dynamic sensor and stability",
     "M09": "DFT and spectral density",
@@ -2174,6 +3493,8 @@ ROW_TARGETS = {
     "M11": "Correlated fusion",
     "M12": "Conformity",
     "M14": "Statistical accuracy",
+    "M15": "Real measurement data",
+    "M16": "End-to-end thermal, IMU and modal",
     "M17": "Detection capability",
     "M18": "Proficiency testing and consensus",
     "M19": "Agreement and reliability",
@@ -2252,7 +3573,7 @@ def run_case(case: Case, sizes: dict[str, int], mode: str) -> list[Record]:
     records: list[Record] = []
     try:
         if case.stochastic:
-            for seed in range(1, sizes["seeds"] + 1):
+            for seed in range(1, sizes[case.seed_key] + 1):
                 start = time.perf_counter()
                 outcome = case.run(seed, sizes)
                 wall = time.perf_counter() - start
@@ -2309,6 +3630,7 @@ def run_rows(
     if unknown:
         raise ValueError(f"unknown row(s) {unknown}; known: {list(ROW_TARGETS)}")
     sizes = BUDGETS[mode]
+    _SHARED.clear()
     records: list[Record] = []
     row_time: dict[str, float] = {}
     for row in row_ids():
@@ -2420,14 +3742,14 @@ def summarize(
 def format_table(summary: Sequence[Record]) -> str:
     """Return a plain-text table of the summary."""
     head = (
-        f"{'row':<4} {'case':<26} {'seeds':>5} {'n':>7} {'rel.err':>10} "
+        f"{'row':<4} {'case':<40} {'seeds':>5} {'n':>7} {'rel.err':>10} "
         f"{'MCSE':>10} {'cov':>5} {'minLRE':>6} {'evals':>8} {'t/run s':>8}"
     )
     lines = [head, "-" * len(head)]
     for item in summary:
         if item["status"] != "ok":
             lines.append(
-                f"{item['row']:<4} {item['case']:<26} FAILED: {item['error_text']}"
+                f"{item['row']:<4} {item['case']:<40} FAILED: {item['error_text']}"
             )
             continue
         mcse = f"{item['median_mcse']:.2e}" if item["median_mcse"] is not None else "-"
@@ -2438,7 +3760,7 @@ def format_table(summary: Sequence[Record]) -> str:
         )
         lre = f"{item['min_lre']:.1f}" if item["min_lre"] is not None else "-"
         lines.append(
-            f"{item['row']:<4} {item['case']:<26} {item['seeds']:>5} {item['n']:>7} "
+            f"{item['row']:<4} {item['case']:<40} {item['seeds']:>5} {item['n']:>7} "
             f"{item['median_rel_error_worst_quantity']:>10.2e} {mcse:>10} {cov:>5} "
             f"{lre:>6} {item['evaluations']:>8} {item['wall_time_s_per_run']:>8.3f}"
         )
