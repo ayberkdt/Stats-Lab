@@ -32666,6 +32666,15 @@ Higher is better: `H0: Delta <= -M` against `H1: Delta > -M`; `T = (d + M) / se`
 - Code: `measurement.msa_ext.random_effects_meta`, `measurement.msa_ext.RandomEffectsMeta`.
 - Source: [REF-DERSIMONIAN-LAIRD-1986], [REF-HIGGINS-THOMPSON-2002] for `I^2`, [REF-KNAPP-HARTUNG-2003]; the prediction interval after [REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009] (not read here).
 
+### EQ-MEAS-INT-009 — Interpretation record: decision relation of an equivalence or noninferiority result
+
+With `d` the difference, `se` its standard error, `(L, U)` the equivalence margins and `(l, u) = (d - z se, d + z se)` the `1 - 2 alpha` interval: decision `supported` if `L < l` and `u < U`; `not-supported` if `u <= L` or `l >= U`; otherwise `inconclusive`. Noninferiority, higher is better: `supported` if the one-sided bound `b = d - z_(1 - alpha) se > -M`, otherwise `inconclusive`; the stored interval is `(b, open)`, level `1 - alpha`. Lower is better: `b = d + z_(1 - alpha) se < M`, interval `(open, b)`. Record digest `sha256(canonical_json(record))`.
+
+- Domain: the interval contains the effect; its open ends match `sides`; a two-sided TOST interval has level `1 - 2 alpha`; `0 < level < 1`; a randomized design names its experimental unit, an observational design states its causal assumptions; a post-hoc or exploratory objective is labelled exploratory; the label `validated` needs a run-level leakage report with no shared run, no shared record and no missing run identifier.
+- Meaning: the record fixes what a number may be read as: the effect with its interval kind, level, sides and reach (single, pointwise, joint, simultaneous), the decision rule and the decision it produced, the assumptions, valid scope, warnings, data identifiers and hash, and the alternative analyses. A failed noninferiority test is `inconclusive`, never "inferior"; a two-sided p-value above `alpha` is stored but is not equivalence (`d = 0.1`, `se = 0.3`, `M = 0.5` give `p = 0.738883` and the interval `(-0.393456, 0.593456)`: `inconclusive`). The Markdown report is generated from the record and contains no confirmation phrase.
+- Code: `measurement.interpretation_ext.ScientificObjective`, `measurement.interpretation_ext.InterpretationRecord`, `measurement.interpretation_ext.interpretation_from_equivalence`, `measurement.interpretation_ext.interpretation_from_noninferiority`, `measurement.interpretation_ext.interpretation_report`.
+- Source: [REF-SCHUIRMANN-1987] (abstract only) for the one-sided tests; [REF-NIST-FIPS-180-4] for the digest; the record fields follow the interpretation-record list of work package 13 D, the decision mapping is defined here.
+
 ## Measurement: measurand, unit expressions and time scales (ADR-0147)
 
 ### EQ-MEAS-UNIT-003 — Scale and dimension of a unit expression
