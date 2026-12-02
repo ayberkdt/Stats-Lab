@@ -31703,7 +31703,7 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 `y = mu 1 + Z_P P + Z_O O + Z_PO PO + e`, `V = sigma_P^2 Z_P Z_P' + sigma_O^2 Z_O Z_O' + sigma_PO^2 Z_PO Z_PO' + sigma_e^2 I`; REML maximizes the restricted likelihood over `sigma^2 >= 0`; `P = V^-1 - V^-1 1 (1' V^-1 1)^-1 1' V^-1`, information `F_kl = 1/2 tr(P Z_k Z_k' P Z_l Z_l') = 1/2 ||Z_k' P Z_l||_F^2`, `Cov(sigma_hat^2) = F^-1`; `nu_k = 2 sigma_hat_k^4 / Var(sigma_hat_k^2)`, interval `[nu s / chi2_(1 - a/2, nu), nu s / chi2_(a/2, nu)]`; the gauge variance `GRR = sigma_e^2 + sigma_O^2 + sigma_PO^2` has `Var = 1' F^-1 1` over its components.
 
 - Domain: at least two parts and two operators, at least one cell with two readings; cells may be missing or have unequal replicates. A component at the boundary (`sigma_hat^2 = 0`) is dropped from `F`, gets the lower limit zero and no upper limit.
-- Meaning: the estimates are the REML values of the library's mixed-model fit; in a balanced study without a negative moment estimate they equal the ANOVA components of EQ-MEAS-MSA-001, and `F^-1` then equals the variances of those moment estimators (`2 EMS^2 / df`, combined linearly), so the repeatability interval is the exact chi-square interval on `p o (r - 1)` degrees of freedom. With a negative moment estimate (the fixture FX-06-GRR-BALANCED has `sigma_PO^2 = -0.000791667`) REML puts that component at zero and the other components equal the ANOVA estimates of the model that pools `SS_PO` into `SS_E`. The interval is of Satterthwaite type: a Wald variance converted to a scaled chi-square; modified large-sample (Graybill-Wang), bootstrap and Bayesian intervals are not implemented. In a 200-run simulation of an unbalanced 8 x 4 design the component intervals covered 0.95 to 0.97 and the `GRR` interval 0.885, below the nominal level.
+- Meaning: the estimates are the REML values of the library's mixed-model fit; in a balanced study without a negative moment estimate they equal the ANOVA components of EQ-MEAS-MSA-001, and `F^-1` then equals the variances of those moment estimators (`2 EMS^2 / df`, combined linearly), so the repeatability interval is the exact chi-square interval on `p o (r - 1)` degrees of freedom. With a negative moment estimate (the fixture FX-06-GRR-BALANCED has `sigma_PO^2 = -0.000791667`) REML puts that component at zero and the other components equal the ANOVA estimates of the model that pools `SS_PO` into `SS_E`. The interval is of Satterthwaite type: a Wald variance converted to a scaled chi-square; modified large-sample (Graybill-Wang) and parametric bootstrap intervals exist for the balanced study only ([EQ-MEAS-MSA-011], [EQ-MEAS-MSA-012]); the unbalanced study has no such interval and no Bayesian interval is implemented. In a 200-run simulation of an unbalanced 8 x 4 design the component intervals covered 0.95 to 0.97 and the `GRR` interval 0.885, below the nominal level.
 - Code: `measurement.msa_ext.unbalanced_gauge_study`, `measurement.msa_ext.UnbalancedGaugeStudy`, `measurement.msa_ext.VarianceInterval`.
 - Source: [REF-SATTERTHWAITE-1946] (not read here; the construction is the scaled chi-square approximation); [REF-PATTERSON-THOMPSON-1971] for REML; the information matrix is derived here and checked against the REML score equations and the balanced ANOVA variances.
 
@@ -31742,6 +31742,42 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 - Meaning: the limits describe one paired difference of a new individual; the interval that treats all `N` differences as independent is returned for comparison and is too narrow when the individual effect is large. For a true value that is constant within the individual see EQ-MEAS-PT-006; the two estimate the same difference variance when the data come from the constant-truth model.
 - Code: `measurement.msa_ext.repeated_agreement_varying_truth`, `measurement.msa_ext.VaryingTruthAgreement`.
 - Source: model after [REF-BLAND-ALTMAN-2007] (abstract only); the moment estimators are derived here and verified by simulation, not compared with the paper's printed formulas.
+
+### EQ-MEAS-MSA-011 — Modified large-sample interval of a non-negative combination of mean squares
+
+`theta = sum c_i E_i` with `c_i >= 0`, `E_i = E(MS_i)`, `MS_i ~ E_i chi^2_(nu_i) / nu_i` independent; `theta_hat = sum c_i MS_i`; `G_i = 1 - nu_i / chi^2_(nu_i; 1 - a/2)`, `H_i = nu_i / chi^2_(nu_i; a/2) - 1` (`chi^2_(nu; q)` the quantile of probability `q`), `a = 1 - level`; interval `[theta_hat - sqrt(sum (c_i G_i MS_i)^2), theta_hat + sqrt(sum (c_i H_i MS_i)^2)]`, lower end cut at zero. Balanced crossed study with `p` parts, `o` operators, `r` replicates: `sigma_e^2 = MS_E`; `GRR = sigma_e^2 + sigma_O^2 + sigma_PO^2 = (r-1)/r MS_E + (p-1)/(p r) MS_PO + 1/(p r) MS_O`; `total = (r-1)/r MS_E + (o p - o - p)/(o p r) MS_PO + 1/(p r) MS_O + 1/(o r) MS_P`.
+
+- Domain: balanced crossed study with `p, o, r >= 2`; independent normal random effects; every coefficient non-negative (a single component `sigma_O^2`, `sigma_PO^2` or `sigma_P^2` is a difference of two mean squares and is refused).
+- Meaning: with one term it is the exact chi-square interval of the mean square. The `GRR` combination uses the unconstrained interaction and operator estimates, so with a negative moment estimate (FX-06-GRR-BALANCED: `sigma_PO^2 = -0.000791667`) its point estimate 0.0465 differs from the truncated `grr_variance` 0.0472917 of [EQ-MEAS-MSA-002]; both are reported. In 300 simulated 5 x 3 x 2 studies the repeatability interval covered 0.930 (MCSE 0.015), the `GRR` interval 0.963 (0.011) and the total-variance interval 0.963 (0.011).
+- Code: `measurement.msa_intervals.mls_interval`, `measurement.msa_intervals.crossed_mls_intervals`, `measurement.msa_intervals.CrossedMlsIntervals`, `measurement.msa_intervals.ComponentInterval`.
+- Source: [REF-GRAYBILL-WANG-1980] (abstract only), [REF-BURDICK-BORROR-MONTGOMERY-2005] (abstract only); the interval is derived here from the chi-square pivots and verified by simulation, not compared with the printed formulas.
+
+### EQ-MEAS-MSA-012 — Parametric bootstrap of the balanced crossed gauge study
+
+Fitted model: `sigma_e^2 = MS_E` and the other components cut at zero; `EMS_E = sigma_e^2`, `EMS_PO = sigma_e^2 + r sigma_PO^2`, `EMS_O = EMS_PO + p r sigma_O^2`, `EMS_P = EMS_PO + o r sigma_P^2`; replicate `MS*_k = EMS_k chi^2_(nu_k) / nu_k` independently; components, `GRR`, percent contribution, percent study variation and ndc of the replicate as in [EQ-MEAS-MSA-001] and [EQ-MEAS-MSA-002]; the interval is the percentile interval of the replicate values.
+
+- Domain: balanced crossed study; at least 100 replicates.
+- Meaning: in the balanced normal model the four mean squares are independent scaled chi-square variables, so drawing them is equivalent to simulating whole data sets and analysing them by ANOVA. Percentile intervals of variance components are not guaranteed to reach the nominal level: for the repeatability the coverage of the percentile interval on 15 degrees of freedom is `F(225 / q_0.025) - F(225 / q_0.975) = 0.914` and the simulation gave 0.867 (MCSE 0.020); the `GRR` variance 0.820 (0.022) and the part variance 0.857 (0.020) in 300 simulated 5 x 3 x 2 studies. The intervals are reported with their method and these properties, not as exact.
+- Code: `measurement.msa_intervals.crossed_parametric_bootstrap`, `measurement.msa_intervals.CrossedBootstrap`.
+- Source: [REF-EFRON-TIBSHIRANI-1993], [REF-BURDICK-BORROR-MONTGOMERY-2005] (abstract only); the fitted-model simulation is derived here and checked against the expected mean squares by full-data simulation.
+
+### EQ-MEAS-MSA-013 — Nested gauge layout: parts nested in operators
+
+`y_ijk = mu + O_i + P(O)_ij + e_ijk`, `i <= o` operators, `j <= b` parts of operator `i`, `k <= r` replicates; `SS_O = b r sum_i (ybar_i.. - ybar)^2`, `SS_P(O) = r sum_ij (ybar_ij. - ybar_i..)^2`, `SS_E = sum_ijk (y_ijk - ybar_ij.)^2` on `o - 1`, `o (b - 1)`, `o b (r - 1)` degrees of freedom; `E(MS_E) = sigma_e^2`, `E(MS_P(O)) = sigma_e^2 + r sigma_P(O)^2`, `E(MS_O) = sigma_e^2 + r sigma_P(O)^2 + b r sigma_O^2`; estimators `sigma_e^2 = MS_E`, `sigma_P(O)^2 = (MS_P(O) - MS_E) / r`, `sigma_O^2 = (MS_O - MS_P(O)) / (b r)`.
+
+- Domain: balanced layout, `o, b, r >= 2`, different parts for each operator; independent normal random effects.
+- Meaning: the three sums of squares are the quadratic forms of the projection matrices of the design and the expected mean squares are `tr(A_k Sigma) / df_k` (verified in the tests); a negative estimate is reported as computed, never clamped, and `total_variance` truncates negatives only in the sum.
+- Code: `measurement.msa_intervals.nested_gauge_study`, `measurement.msa_intervals.NestedGaugeStudy`.
+- Source: [REF-SEARLE-CASELLA-MCCULLOCH-1992] (not read for this record); the expected mean squares are derived and verified against explicit projection matrices.
+
+### EQ-MEAS-MSA-014 — Check-standard charts: fixed Phase I limits in Phase II, EWMA and CUSUM
+
+Phase I: `center = mean x`, `sigma_hat = MRbar / d2(w)`, limits `center +- k sigma_hat`, moving-range limit `MRbar + k d3(w) sigma_hat` (see [EQ-MEAS-MSA-008]); Phase II: the same `center`, `sigma_hat` and limits applied to new readings `x_t`, a signal when `x_t > UCL` or `x_t < LCL`; monitors: `z_t = (x_t - center) / sigma_hat`, EWMA `y_t = lambda z_t + (1 - lambda) y_(t-1)` with limit `L sqrt(lambda / (2 - lambda))`, CUSUM `C+_t = max(0, C+_(t-1) + z_t - k)`, `C-_t = max(0, C-_(t-1) - z_t - k)` with threshold `h` ([EQ-MEAS-QC-011]).
+
+- Domain: at least `w + 1` Phase I readings in time order without points beyond the limits (otherwise refused unless `allow_signals`), independent standardized readings; EWMA and CUSUM parameters are stated by the caller.
+- Meaning: Phase II never re-estimates the limits. The estimation uncertainty of `center` and `sigma_hat`, serial correlation of the baseline and the average run length of the monitors with an estimated baseline are not corrected for; the EWMA limit is the asymptotic one.
+- Code: `measurement.msa_intervals.phase_one_check_standard`, `measurement.msa_intervals.CheckStandardLimits`, `measurement.msa_intervals.phase_two_shewhart`, `measurement.msa_intervals.PhaseTwoResult`, `measurement.msa_intervals.check_standard_monitor`, `measurement.msa_intervals.MonitorTrace`.
+- Source: [REF-SHEWHART-1931], [REF-ROBERTS-1959], [REF-PAGE-1954]; closed forms recomputed in the tests (exponentially weighted sum, suffix-sum form of the CUSUM).
 
 ### EQ-MEAS-AGR-001 — Bland-Altman limits, trend and conversion
 
@@ -31886,6 +31922,24 @@ Replicate: `n* ~ Multinomial(N, p)`, `m_i = max(0, n*_i + e_i)` with `e_i ~ N(0,
 - Meaning: with two results the model, not the data, sets the uncertainty: the GUM route gives `u = 0.007` for the tin solution, the Knapp-Hartung route about ten times the interval width.
 - Code: `measurement.interlaboratory.combine_results`, `measurement.interlaboratory.ResultCombination`.
 - Source: [REF-JCGM-100-2008, Annex G.4], [REF-POSSOLO-2015, Example E12] (read).
+
+### EQ-MEAS-ILC-007 — Q-profile confidence interval for tau squared
+
+`Q(tau^2) = sum_i (x_i - mu(tau^2))^2 / (u_i^2 + tau^2)` with `mu(tau^2) = sum w_i x_i / sum w_i`, `w_i = 1 / (u_i^2 + tau^2)`; `Q` is strictly decreasing in `tau^2`; lower end: `Q(tau^2_L) = chi^2_((1 + level)/2; n - 1)` (zero when `Q(0)` is at most that quantile); upper end: `Q(tau^2_U) = chi^2_((1 - level)/2; n - 1)` (zero when `Q(0)` is at most that quantile).
+
+- Domain: `n >= 2` independent laboratory effects with known positive stated uncertainties; with `n = 2` the parameter is essentially unidentified and a note says so.
+- Meaning: at the true `tau^2` the statistic is chi-square with `n - 1` degrees of freedom, so the interval is exact for the model; the Paule-Mandel estimate solves `Q = n - 1` and lies inside. FX-06-PT-CONSENSUS: `Q(0) = 57.58350369`, 95 % interval 0.0204157 to 0.403080 for `tau^2` (tau 0.142883 to 0.634886), containing the DerSimonian-Laird 0.0456883, Paule-Mandel 0.0619061 and REML 0.0612155 values. A homogeneous sample puts the lower end, or both ends, at zero. In 400 seeded runs at `tau = 0.2` with the fixture's stated uncertainties the interval covered 0.9525 (MCSE 0.011).
+- Code: `measurement.msa_intervals.tau2_q_profile_interval`, `measurement.msa_intervals.TauSquaredInterval`.
+- Source: the generalized Q equation of [REF-PAULE-MANDEL-1982] (abstract only); the interval is derived here from the chi-square law of `Q` and verified by recomputing `Q` at the ends and by simulation.
+
+### EQ-MEAS-ILC-008 — Hierarchical Bayes consensus with dark uncertainty
+
+`x_i | mu, tau ~ N(mu, u_i^2 + tau^2)`, flat prior on `mu`, declared prior on `tau`: half-Cauchy `1 / (1 + (tau/s)^2)`, half-normal `exp(-tau^2 / (2 s^2))` or uniform on `[0, tau_max]`; `p(tau | x)` is proportional to `pi(tau) prod_i (u_i^2 + tau^2)^(-1/2) (sum_i w_i)^(-1/2) exp(-Q(tau^2) / 2)`; `mu | tau, x ~ N(mu(tau^2), 1 / sum w_i)`, so the posterior of `mu` is the mixture `sum_j p_j N(mu_j, 1 / W_j)` over the midpoint grid of `tau`.
+
+- Domain: `n >= 2` independent laboratory effects, positive stated uncertainties, a declared prior (the scale is an argument, never defaulted), at least 100 grid cells; for the half-Cauchy and half-normal priors the posterior mass in the last cell must be at most 1e-3 of the largest cell, otherwise `tau_max` is refused as too small.
+- Meaning: the mean is integrated out analytically and the standard deviation numerically; the quantiles of `mu` solve the mixture distribution function and those of `tau` interpolate the cell masses linearly. For FX-06-PT-CONSENSUS the half-Cauchy prior with scale 0.1 gives a posterior mean of `mu` of 10.2443 with standard deviation 0.118 and an equal-tailed 95 % interval 10.0127 to 10.4849, agreeing with a joint `(mu, tau)` grid to 2e-4. With two results the prior sets the answer and a note says so.
+- Code: `measurement.msa_intervals.hierarchical_consensus`, `measurement.msa_intervals.HierarchicalConsensus`.
+- Source: [REF-GELMAN-2006] (priors for variance parameters; the half-Cauchy family) and [REF-POSSOLO-2015]; the posterior is derived here and verified against an independent two-dimensional grid.
 
 ### EQ-MEAS-PT-001 — ISO 13528 Algorithm A robust mean and standard deviation
 

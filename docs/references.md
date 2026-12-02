@@ -8817,3 +8817,28 @@ Cited for the setting of deconvolution of a known sensor with regularization
 and its uncertainty. The roadmap ledger lists the entry (R123) as matching its
 Crossref record and as compared with the abstract only; the tutorial was not
 read here, and its deconvolution-filter design is not implemented.
+
+## REF-GRAYBILL-WANG-1980
+
+F. A. Graybill and C.-M. Wang. "Confidence intervals on nonnegative linear
+combinations of variances." *Journal of the American Statistical Association*
+75(372), 869-873, 1980. DOI:
+[10.1080/01621459.1980.10477565](https://doi.org/10.1080/01621459.1980.10477565).
+Cited for the modified large-sample interval of a non-negative linear
+combination of expected mean squares. The roadmap ledger (R98) lists the entry
+as matching its Crossref record and as compared with the abstract only; the
+paper was not read here, and the interval in the code is derived from the
+chi-square pivots of the individual mean squares and checked by simulation,
+not compared with the printed formulas.
+
+## REF-BURDICK-BORROR-MONTGOMERY-2005
+
+R. K. Burdick, C. M. Borror and D. C. Montgomery. *Design and Analysis of
+Gauge R&R Studies: Making Decisions with Confidence Intervals in Random and
+Mixed ANOVA Models*. SIAM and ASA, 2005. DOI:
+[10.1137/1.9780898718379](https://doi.org/10.1137/1.9780898718379). Cited for
+the use of modified large-sample intervals on gauge variance components and
+ratios. The roadmap ledger (R95) lists the entry as matching its Crossref
+record and as compared with the abstract only; the monograph was not read
+here, and its intervals for single components that are differences of mean
+squares and for ratios are not implemented.
