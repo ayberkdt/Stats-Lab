@@ -32256,6 +32256,60 @@ Affine `r = g q + b`, inverse `q = (r - b) / g` for `g != 0`; polynomial `r = su
 - Code: `measurement.instruments.affine_observation_covariance`, `measurement.instruments.GaussianQuantizedChain`, `measurement.instruments.LatentFit`.
 - Source: [REF-JCGM-GUM-6-2020]; derived here.
 
+### EQ-MEAS-NOISE-001 — White and first-order Gauss-Markov noise
+
+Gauss-Markov: `x_(k+1) = phi x_k + w_k`, `phi = exp(-dt / tau)`, `Var w = sigma^2 (1 - phi^2)`, `Cov(x_k, x_(k+l)) = sigma^2 phi^|l|`; one-sided PSD of the samples `S(f) = 2 dt sigma^2 (1 - phi^2) / (1 - 2 phi cos(2 pi f dt) + phi^2)`, of the continuous process `4 sigma^2 tau / (1 + (2 pi f tau)^2)`; white noise `S(f) = 2 sigma^2 dt`.
+
+- Domain: `sigma > 0`, `tau > 0`, `dt > 0`, `0 <= f <= 1 / (2 dt)`; the first sample is drawn from `N(0, sigma^2)` unless an explicit state is given at a reset boundary.
+- Meaning: the stationary variance is `sigma^2` for every `dt`; the PSD integrates to `sigma^2` over `[0, 1 / (2 dt)]` and has the units of the quantity squared per hertz (a variance has the units squared). The denominator is evaluated as `(1 - phi)^2 + 4 phi sin^2(pi f dt)` so that a short `dt` does not cancel. The normalization is that of [EQ-MEAS-SIG-003]. Whether an instrument follows this model is a question for its data.
+- Code: `measurement.noise_models.WhiteNoise`, `measurement.noise_models.GaussMarkov`.
+- Source: derived here from the autoregressive recursion; no reference was re-read for it.
+
+### EQ-MEAS-NOISE-002 — Random walk and linear drift
+
+Random walk: `x_(k+1) = x_k + w_k`, `Var w = q dt`, so `Var[x(t) - x(0)] = q t`; one-sided PSD of the samples `2 q dt^2 / (2 - 2 cos(2 pi f dt))`, of the continuous walk `q / (2 pi^2 f^2)`. Linear drift `d(t) = d_0 + a t`.
+
+- Domain: `q > 0`, `dt > 0`, `0 < f <= 1 / (2 dt)`; the density is infinite at `f = 0`.
+- Meaning: the variance grows linearly with elapsed time and the PSD falls with slope -2. A linear drift `D` of a fractional-frequency series has the Allan variance `D^2 tau^2 / 2` exactly, which separates a systematic drift from noise. The state at a reset boundary is an explicit input.
+- Code: `measurement.noise_models.RandomWalk`, `measurement.noise_models.LinearDrift`.
+- Source: derived here; the term drift is that of [REF-JCGM-200-2012] (no entry number cited); the Allan variance of the drift follows from [EQ-MEAS-SIG-005].
+
+### EQ-MEAS-NOISE-003 — Flicker noise as a sum of Gauss-Markov terms
+
+Terms with corners `f_i = f_0 r^i`, `r = 10^(1 / n_d)`, each of variance `sigma_i^2 = A ln r`, have the density sum `S(f) = sum_i 4 sigma_i^2 tau_i / (1 + (2 pi f tau_i)^2)`, `tau_i = 1 / (2 pi f_i)`; as the spacing tends to zero `S(f) -> A / f`, because `int_0^inf dtau / (1 + (2 pi f tau)^2) = 1 / (4 f)`. A flicker density `h / f` of a fractional-frequency series has the flat Allan variance `2 ln 2 h`, from `2 int_0^inf (h / f) sin^4(pi f tau) / (pi f tau)^2 df = 2 h int_0^inf sin^4(u) / u^3 du` and `int_0^inf sin^4(u) / u^3 du = ln 2`.
+
+- Domain: `A > 0`, a band `[f_low, f_high]` with corners extended `m` decades beyond it on each side (default `n_d = 2`, `m = 1.5`).
+- Meaning: the approximation has a ripple from the spacing and end effects from the truncation; `max_relative_error` computes the largest `|S(f) f / A - 1|` in the band: 1.0068 percent for the defaults on two decades (`f_low = 1e-3`, `f_high = 1e-1`) and 10.7 percent with `m = 0.5`. A sampled simulation is valid only for a band below `1 / (2 dt)`; corners above it alias. A simulated Allan variance follows the integral of the model density within a few standard errors and lies within 5 percent of `2 ln 2 A` for a band that covers the averaging times used.
+- Code: `measurement.noise_models.FlickerApproximation`.
+- Source: derived here; the two-sample variance is that of [REF-ALLAN-1966] (abstract only consulted); the integral `ln 2` was checked here by numerical quadrature (0.693147180559 against 0.693147180560).
+
+### EQ-MEAS-NOISE-004 — Timing jitter of the sampling instant
+
+Sample `x(t + e)`, `e ~ N(0, sigma_t^2)`: first order `Var[x(t + e) - x(t)] = (dx/dt)^2 sigma_t^2`. For `x = A sin(omega t + phi)` and a phase uniform over a period, `E[(x(t + e) - x(t))^2] = A^2 (1 - exp(-omega^2 sigma_t^2 / 2))`, from `E[sin(u + omega e)] = exp(-omega^2 sigma_t^2 / 2) sin u` and `E[sin^2(u + omega e)] = (1 - exp(-2 omega^2 sigma_t^2) cos 2u) / 2`. A clock offset `b` and scale `s` read `x(b + s t + e)`.
+
+- Domain: `sigma_t >= 0`, `s > 0`; the first-order form needs `|omega| sigma_t << 1`.
+- Meaning: the error grows with the slope of the signal, not with its level; for small `omega sigma_t` the phase-averaged value is `A^2 omega^2 sigma_t^2 / 2`, the phase average of the first-order variance, and for large `omega sigma_t` it tends to `A^2` (uncorrelated samples).
+- Code: `measurement.noise_models.jitter_variance_first_order`, `measurement.noise_models.sinusoid_jitter_mse`, `measurement.noise_models.sample_with_jitter`.
+- Source: derived here from the moments of a Gaussian argument.
+
+### EQ-MEAS-NOISE-005 — Dither and the quantization error
+
+Step `h`; dither `d`, rectangular (uniform on `[-h/2, h/2)`) or triangular (the sum of two such draws, support `(-h, h)`). Non-subtractive reading `Q(x + d)`: `P(k) = F(u_k - x) - F(l_k - x)` with the dither distribution function `F`; the mean error is `0` for both laws, the variance is `h^2 f (1 - f)` for rectangular dither (`f` the fractional position of `x` between adjacent codes) and `h^2 / 4` for triangular dither. Subtractive reading `Q(x + d) - d`: the error is uniform on `[-h/2, h/2)`, independent of `x`, with variance `h^2 / 12`.
+
+- Domain: a quantizer without clipping, a dither independent of the signal and of other noise, a constant step.
+- Meaning: without dither the mean of readings of a constant keeps its bias (`-0.3 h` for an input `0.3 h` above a code, [EQ-MEAS-INST-002]); dither removes the bias on average. Rectangular non-subtractive dither leaves a signal-dependent variance (0 at a code, `h^2 / 4` at a midpoint) and so does not restore the `h^2 / 12` model; triangular non-subtractive dither makes the variance `h^2 / 4`, independent of the signal; subtractive dither gives exactly `h^2 / 12`. A clipping quantizer is refused by `dither_moments`. The raw code and the dither value are kept.
+- Code: `measurement.noise_models.Dither`, `measurement.noise_models.dithered_reading`, `measurement.noise_models.dither_moments`, `measurement.instrument_chain.QuantizeStage`.
+- Source: derived here; the non-subtractive moments are finite sums over the codes the dither can reach.
+
+### EQ-MEAS-NOISE-006 — Instrument record, accuracy statement and the operator chain
+
+Accuracy `+/- a`: standard uncertainty `a / sqrt(3)` (uniform), `a / sqrt(6)` (triangular), `a / k` (normal with coverage factor `k`); a resolution `h` gives `h / sqrt(12)`. A chain applies declared stages in order, `z = Q(S_n(... S_1(q)))`; the latent prediction applies the deterministic stages only; the Jacobian of the latent map is the product of the stage derivatives. For a deterministic map to `mu_k`, one white Gaussian noise stage and a quantizer directly after it, `log L = sum_k log P(code_k | mu_k, sigma)` with the bin probabilities of [EQ-MEAS-INST-001].
+
+- Domain: an accuracy statement needs a distribution and a provenance, and a coverage factor if normal; a quantizer is the single, last stage; the likelihood is refused when the conditions above fail (coloured or random-walk noise, dither, a stage between the noise and the quantizer).
+- Meaning: a stated accuracy is not a standard uncertainty until its distribution and provenance are given; the order of the stages is declared and not assumed (clipping before and after noise differ); each stage draws from its own generator seeded in stage order from one seed; the derivative is `nan` with a warning at a clip bound and for a quantizer, and a warning is given outside a calibrated range. The adapter to `workflow.InverseStudy` is not provided because `workflow` is layer 7 and `measurement` is layer 5.
+- Code: `measurement.instrument_chain.AccuracyStatement`, `measurement.instrument_chain.InstrumentSpec`, `measurement.instrument_chain.MeasurementChain`, `measurement.instrument_chain.ResponseStage`, `measurement.instrument_chain.DriftStage`, `measurement.instrument_chain.NoiseStage`, `measurement.instrument_chain.ClipStage`, `measurement.instrument_chain.QuantizeStage`.
+- Source: the divisors `sqrt(3)`, `sqrt(6)` and `k` for a stated half-width follow [REF-JCGM-100-2008] (the clause was not re-read here); the chain is derived here from [EQ-MEAS-INST-006].
+
 ## Data quality, robust summaries and processing lineage (ADR-0154)
 
 ### EQ-MEAS-QC-001 — Covariance of linearly interpolated values
