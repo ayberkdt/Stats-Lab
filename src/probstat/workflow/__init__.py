@@ -21,6 +21,9 @@ Main entry points:
         plan) as an append-only, hash-chained record that resumes from JSON.
     ``MeasurementStudy``, ``ExperimentalStudy``: entry points over the campaign
         for a pure measurement study and for a designed experiment.
+    ``LaboratoryWorkflow``: laboratories 2 to 5 (thermal, IMU, structural,
+        remote sensing) under the campaign states, with a hash-chained record,
+        a report and a reproducibility fingerprint.
 
 Assumptions:
     One ``UQStudy`` owns one probabilistic model and one root stream; every
@@ -106,6 +109,11 @@ from .inverse_study import (
     SpectrumResult,
     StudyComparison,
 )
+from .laboratory_runs import (
+    LABORATORIES,
+    LaboratorySpec,
+    LaboratoryWorkflow,
+)
 from .likelihood_adapter import (
     CoverageStudy,
     LikelihoodAdapter,
@@ -155,6 +163,9 @@ __all__ = [
     "ExperimentCampaign",
     "ExperimentalDesign",
     "ExperimentalStudy",
+    "LABORATORIES",
+    "LaboratorySpec",
+    "LaboratoryWorkflow",
     "MeasurementStudy",
     "ModelReference",
     "ModelRegistry",
