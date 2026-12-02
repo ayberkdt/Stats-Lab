@@ -61,8 +61,9 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
     (
         "Backward analysis and validation",
-        "Calibration, filtering and data assimilation, and model validation.",
-        ("inverse", "filtering", "data_assimilation", "validation"),
+        "Calibration, filtering and data assimilation, model validation, and "
+        "physical measurement (calibration lines, inverse prediction, records).",
+        ("inverse", "filtering", "data_assimilation", "validation", "measurement"),
     ),
     (
         "Reliability and risk",

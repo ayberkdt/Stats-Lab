@@ -87,6 +87,15 @@ References:
 
 from .bandits import BanditRun, bernoulli_bandit
 from .best_arm import HalvingRound, SequentialHalvingResult, sequential_halving
+from .conformity import (
+    ConformityDecision,
+    ConformityResult,
+    NormalValueOfInformation,
+    conformance_probability,
+    decide_conformity,
+    effective_noise_variance,
+    normal_value_of_information,
+)
 from .consequences import (
     LOSS_KINDS,
     LossFunction,
@@ -342,4 +351,11 @@ __all__ = [
     "threshold_excesses",
     "threshold_stability",
     "value_at_risk",
+    "ConformityDecision",
+    "ConformityResult",
+    "NormalValueOfInformation",
+    "conformance_probability",
+    "decide_conformity",
+    "effective_noise_variance",
+    "normal_value_of_information",
 ]

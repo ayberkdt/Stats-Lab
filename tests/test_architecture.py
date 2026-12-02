@@ -30,6 +30,7 @@ LAYER = {
     "probstat.reliability": 5,
     "probstat.sensitivity": 5,
     "probstat.validation": 5,
+    "probstat.measurement": 5,
     "probstat.risk": 6,
     "probstat.systems": 6,
     "probstat.cost": 6,

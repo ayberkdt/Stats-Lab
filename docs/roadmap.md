@@ -455,3 +455,17 @@ are not commitments of the roadmap above.
 - Tabular reinforcement learning (ADR-0126); the verified sources of
   `research/literature-gaps-2026.md`, Section 4.
 - Translation of the text inside Matplotlib figures (ADR-0085).
+
+## Measurement and experimental-science track (experimental)
+
+The plan is in [research/measurement-roadmap](research/measurement-roadmap/00_START_HERE.md);
+the state of each work package is in the
+[progress ledger](research/measurement-expansion-progress.md).
+
+- [x] First vertical slice: units, scale types, scoped measurement sources,
+  seeded run order, CSV records, OLS, Deming and York calibration, inverse
+  prediction, held-out level, conformity decision, value of a calibration
+  against repeats, JSON and Markdown report (ADR-0146).
+- [ ] Remaining P0 work packages 01-09.
+- [ ] P1 work packages 10-16 and the release package 17.
+

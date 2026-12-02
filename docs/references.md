@@ -7873,3 +7873,102 @@ inertia identification of `probstat.inverse.inertia_identification` is posed;
 the book was not read for the implementation, whose relations are derived in
 the equation records. Metadata checked against Crossref (2026-11-27).
 DOI: [10.1007/978-1-4939-0802-8](https://doi.org/10.1007/978-1-4939-0802-8).
+
+## REF-JCGM-200-2012
+
+JCGM 200:2012. *International Vocabulary of Metrology — Basic and General
+Concepts and Associated Terms (VIM)*, 3rd edition. Joint Committee for Guides
+in Metrology, 2012. Entry numbers cited in the measurement modules were read
+from the vocabulary. DOI:
+[10.59161/JCGM200-2012](https://doi.org/10.59161/JCGM200-2012).
+
+## REF-BIPM-SI-2019
+
+Bureau International des Poids et Mesures. *The International System of
+Units (SI)*, 9th edition (SI Brochure). BIPM, 2019. Cited for the base
+dimensions and the convention that a unit conversion is an explicit linear
+map; the brochure was not read for the implementation.
+URL: <https://www.bipm.org/en/publications/si-brochure>.
+
+## REF-JCGM-106-2012
+
+JCGM 106:2012. *Evaluation of Measurement Data — The Role of Measurement
+Uncertainty in Conformity Assessment*. Joint Committee for Guides in
+Metrology, 2012. The terms of clause 3.3 were read. DOI:
+[10.59161/JCGM106-2012](https://doi.org/10.59161/JCGM106-2012).
+
+## REF-JCGM-GUM-6-2020
+
+JCGM GUM-6:2020. *Guide to the Expression of Uncertainty in Measurement —
+Part 6: Developing and Using Measurement Models*. Joint Committee for Guides
+in Metrology, 2020. Cited for measurement models with shared and scoped
+input quantities; only the abstract was checked. DOI:
+[10.59161/JCGMGUM-6-2020](https://doi.org/10.59161/JCGMGUM-6-2020).
+
+## REF-YORK-1966
+
+D. York. "Least-squares fitting of a straight line." *Canadian Journal of
+Physics* 44(5), 1079–1086, 1966. Metadata checked against Crossref.
+DOI: [10.1139/p66-090](https://doi.org/10.1139/p66-090).
+
+## REF-WILLIAMSON-1968
+
+J. H. Williamson. "Least-squares fitting of a straight line." *Canadian
+Journal of Physics* 46(16), 1845–1847, 1968. Metadata checked against
+Crossref. DOI: [10.1139/p68-523](https://doi.org/10.1139/p68-523).
+
+## REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004
+
+D. York, N. M. Evensen, M. L. Martinez and J. De Basabe Delgado. "Unified equations for the slope, intercept, and standard errors of
+the best straight line." *American Journal of Physics* 72(3), 367–375, 2004.
+The iteration of `probstat.measurement.york_line` follows this paper and is
+checked against the Pearson data with York's weights. DOI:
+[10.1119/1.1632486](https://doi.org/10.1119/1.1632486).
+
+## REF-CANTRELL-2008
+
+C. A. Cantrell. "Technical Note: Review of methods for linear least-squares
+fitting of data and application to atmospheric chemistry problems."
+*Atmospheric Chemistry and Physics* 8(17), 5477–5487, 2008. Tables 2 and 3
+and equations 5–9 were read; they give the York results for the Pearson data
+and the Deming slope. DOI:
+[10.5194/acp-8-5477-2008](https://doi.org/10.5194/acp-8-5477-2008).
+
+## REF-STEVENS-1946
+
+S. S. Stevens. "On the theory of scales of measurement." *Science*
+103(2684), 677–680, 1946. Metadata checked against Crossref. DOI:
+[10.1126/science.103.2684.677](https://doi.org/10.1126/science.103.2684.677).
+
+## REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971
+
+D. H. Krantz, R. D. Luce, P. Suppes and A. Tversky.
+*Foundations of Measurement, Volume I: Additive and Polynomial
+Representations*. Academic Press, 1971. Cited for the representational
+theory of measurement scales; the book was not read for the implementation.
+
+## REF-HAND-1996
+
+D. J. Hand. "Statistics and the theory of measurement." *Journal of the Royal
+Statistical Society Series A* 159(3), 445–492, 1996. Metadata checked
+against Crossref. DOI: [10.2307/2983326](https://doi.org/10.2307/2983326).
+
+## REF-VELLEMAN-WILKINSON-1993
+
+P. F. Velleman and L. Wilkinson. "Nominal, ordinal, interval, and ratio
+typologies are misleading." *The American Statistician* 47(1), 65–72, 1993.
+Cited for treating the scale table as a warning, not a prohibition. DOI:
+[10.1080/00031305.1993.10475938](https://doi.org/10.1080/00031305.1993.10475938).
+
+## REF-HOWARD-1966
+
+R. A. Howard. "Information value theory." *IEEE Transactions on Systems
+Science and Cybernetics* 2(1), 22–26, 1966. Metadata checked against
+Crossref. DOI: [10.1109/TSSC.1966.300074](https://doi.org/10.1109/TSSC.1966.300074).
+
+## REF-ADES-LU-CLAXTON-2004
+
+A. E. Ades, G. Lu and K. Claxton. "Expected value of sample information
+calculations in medical decision modeling." *Medical Decision Making* 24(2),
+207–227, 2004. Metadata checked against Crossref. DOI:
+[10.1177/0272989X04263162](https://doi.org/10.1177/0272989X04263162).

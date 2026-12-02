@@ -72,6 +72,11 @@ from .inverse_study import (
     SpectrumResult,
     StudyComparison,
 )
+from .measurement_report import (
+    CalibrationReport,
+    calibration_report,
+    round_to_uncertainty,
+)
 from .mission import (
     MissionAssessment,
     MissionAssessmentResult,
@@ -94,6 +99,9 @@ from .study import (
 )
 
 __all__ = [
+    "CalibrationReport",
+    "calibration_report",
+    "round_to_uncertainty",
     "InverseStudy",
     "InverseStageRecord",
     "ReportTable",

@@ -16,6 +16,22 @@ the mathematics re-derived.
 
 ### Added
 
+- **Physical measurement, first slice** (experimental, ADR-0146). Units and
+  dimensions as metadata with explicit affine conversion and kind checks
+  (`foundations.units`), scale types with a meaningfulness diagnostic
+  (`foundations.scales`), scoped measurement sources whose shared instances
+  give the observation covariance (`uq.MeasurementSource`, `uq.SourceGraph`),
+  and the new package `probstat.measurement` (layer 5): OLS, Deming and York
+  calibration lines with both York standard-error conventions, inverse
+  prediction with a covariance-aware budget and a Monte Carlo check of the
+  first-order gap, CSV indication records that keep missing and flagged rows,
+  and held-out reference checks. `design.randomized_run_order` gives seeded
+  replicated run plans; `risk.decide_conformity` needs explicit thresholds and
+  returns an inconclusive state; `risk.normal_value_of_information` and
+  `risk.effective_noise_variance` compare a calibration with repeats;
+  `workflow.calibration_report` writes the campaign to JSON and Markdown with
+  failed checks first. Every test number comes from a fixture of the
+  measurement roadmap.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

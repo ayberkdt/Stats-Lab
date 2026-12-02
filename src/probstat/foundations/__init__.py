@@ -85,7 +85,32 @@ from .protocols import (
     SurvivalFunction,
 )
 from .random_streams import RandomStream, derive_seed, resolve_stream, splitmix64
+from .scales import (
+    WEAKEST_SCALE,
+    Meaningfulness,
+    ScaleEvidence,
+    ScaleType,
+    is_admissible,
+    meaningfulness,
+)
 from .stability import PACKAGE_STABILITY, Stability, deprecated, package_stability
+from .units import (
+    BASE_DIMENSIONS,
+    TEMPERATURE,
+    TEMPERATURE_DIFFERENCE,
+    UNIT_REGISTRY,
+    Dimension,
+    QuantityValue,
+    Unit,
+    check_compatible,
+    conversion_map,
+    convert_covariance,
+    convert_value,
+    difference_unit,
+    quantity_difference,
+    quantity_sum,
+    unit,
+)
 from .validation import (
     coerce_finite_sample,
     require_finite_complex,
@@ -132,5 +157,25 @@ __all__ = [
     "require_probability",
     "resolve_stream",
     "splitmix64",
+    "WEAKEST_SCALE",
+    "Meaningfulness",
+    "ScaleEvidence",
+    "ScaleType",
+    "is_admissible",
+    "meaningfulness",
+    "BASE_DIMENSIONS",
+    "Dimension",
+    "QuantityValue",
+    "TEMPERATURE",
+    "TEMPERATURE_DIFFERENCE",
+    "UNIT_REGISTRY",
+    "Unit",
+    "check_compatible",
+    "conversion_map",
+    "convert_covariance",
+    "convert_value",
+    "difference_unit",
+    "quantity_difference",
+    "quantity_sum",
+    "unit",
 ]
-

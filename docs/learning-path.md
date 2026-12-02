@@ -28,10 +28,11 @@ requirements point only backwards, and that every named laboratory exists.
 1. [Mathematical prerequisites](#track-m--mathematical-prerequisites) (M1-M5)
 2. [Probability](#track-p--probability) (P1-P11): counting, measure-theoretic
    probability, limit theorems, stochastic processes.
-3. [Statistics](#track-s--statistics) (S1-S20): descriptive statistics,
+3. [Statistics](#track-s--statistics) (S1-S21): descriptive statistics,
    estimation, testing, Bayesian inference, modelling, model criticism,
    mixed models, count and categorical regression, robust and quantile
-   regression, smoothing, and multivariate analysis.
+   regression, smoothing, multivariate analysis, and measurement and
+   calibration.
 4. [Uncertainty quantification](#track-u--uncertainty-quantification) (U1-U18):
    the ATHENS verification, validation, and UQ sequence, then the integrated
    toolset on one model.
@@ -464,6 +465,19 @@ silhouette coefficient.
 - Requires: S7, P6, M2
 - Lab: none; numbers asserted in [`tests/test_multivariate_analysis.py`](../tests/test_multivariate_analysis.py)
 - Decision record: [ADR-0102](adr/ADR-0102-smoothing-and-multivariate-analysis.md)
+
+### S21 — Measurement, calibration and conformity
+
+[Measurement, calibration and conformity](foundations/measurement-and-calibration.md):
+units with explicit conversion, measurement sources with scoped
+covariance, OLS, Deming and York calibration lines and their standard-error
+conventions, inverse prediction, held-out reference levels, conformity
+decisions with an inconclusive state, and the value of a calibration against
+repeats.
+
+- Requires: S12, S7
+- Lab: none; numbers asserted in [`tests/test_measurement_slice0.py`](../tests/test_measurement_slice0.py)
+- Decision record: [ADR-0146](adr/ADR-0146-measurement-topology-and-first-slice.md)
 
 ## Track U — Uncertainty quantification
 

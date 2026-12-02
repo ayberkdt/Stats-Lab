@@ -180,6 +180,13 @@ from .nonlinear_optimal import (
     nested_monte_carlo_eig,
     source_location_model,
 )
+from .run_order import (
+    PlannedRun,
+    RunPlan,
+    order_level_correlation,
+    randomized_run_order,
+    standard_run_order,
+)
 
 __all__ = [
     "IHCPSensorCandidate",
@@ -265,4 +272,9 @@ __all__ = [
     "log_improvement_function",
     "probability_of_feasibility",
     "thompson_sample",
+    "PlannedRun",
+    "RunPlan",
+    "order_level_correlation",
+    "randomized_run_order",
+    "standard_run_order",
 ]

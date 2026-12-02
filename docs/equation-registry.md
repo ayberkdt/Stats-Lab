@@ -31198,3 +31198,113 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Meaning: the mean projected area of a randomly oriented convex body is a quarter of its surface area (Cauchy). For a sphere `A = pi d^2 / 4` and `R_n = d / 2`. Tumbling is represented only by this constant mean area and a constant `C_D`.
 - Code: `aerospace.reentry_casualty.Fragment`.
 - Source: [REF-ALLEN-EGGERS-1958] for the ballistic coefficient; the mean-projection relation is a standard geometric result used here as stated.
+
+## Measurement: units, scales, sources, calibration and conformity (ADR-0146)
+
+### EQ-MEAS-UNIT-001 — Affine unit conversion
+
+`x_SI = s x + o`, `x = (x_SI - o) / s`; between units `u` and `v` of one dimension and kind, `x_v = a x_u + b` with `a = s_u / s_v`, `b = (o_u - o_v) / s_v`.
+
+- Domain: `s > 0` scale and `o` offset of a unit relative to its coherent SI unit; `o` is non-zero only for an absolute temperature such as `degC` (`o = 273.15 K`). Units of a different dimension or of a different kind (absolute temperature and temperature difference, energy and torque) are not converted.
+- Meaning: a conversion is an explicit linear map; a temperature difference converts with the scale only.
+- Code: `foundations.units.Unit.to_si`, `foundations.units.conversion_map`, `foundations.units.convert_value`.
+- Source: [REF-JCGM-200-2012], [REF-BIPM-SI-2019].
+
+### EQ-MEAS-UNIT-002 — Covariance under a change of units
+
+`Sigma_v = D Sigma_u D^T`, `D = diag(a_1, ..., a_n)`.
+
+- Domain: `a_i` the scale factor of EQ-MEAS-UNIT-001 for component `i`; offsets do not enter.
+- Meaning: an affine change of units rescales standard uncertainties and leaves correlations unchanged.
+- Code: `foundations.units.convert_covariance`.
+- Source: linear propagation of [REF-JCGM-100-2008] applied to EQ-MEAS-UNIT-001.
+
+### EQ-MEAS-SCALE-001 — Weakest scale of a statistic
+
+A statistic is meaningful on a scale when its conclusions are invariant under every admissible transformation of that scale: permutations (nominal), strictly increasing maps (ordinal), `x -> a x + b` with `a > 0` (interval), `x -> a x` with `a > 0` (ratio), the identity (absolute).
+
+- Domain: the scales are ordered nominal < ordinal < interval < ratio < absolute; each statistic has a weakest scale on which its conclusions are invariant.
+- Meaning: the order of two means of ordinal codes can reverse under a monotone recoding; the check returns a warning (or raises in strict mode), never a silent result.
+- Code: `foundations.scales.meaningfulness`, `foundations.scales.is_admissible`.
+- Source: [REF-STEVENS-1946], [REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971], [REF-HAND-1996]; the warning-not-prohibition policy follows [REF-VELLEMAN-WILKINSON-1993].
+
+### EQ-MEAS-SRC-001 — Observation covariance from scoped sources
+
+`y = A s + ...`, `Cov(y) = A Sigma_s A^T`, `Var(w^T y) = w^T A Sigma_s A^T w`.
+
+- Domain: `s` the latent source instances (one per source and scope key), `Sigma_s = diag(u_j^2)`, `A[i, j]` the sensitivity of observation `i` to instance `j`, zero when the observation does not share that instance.
+- Meaning: a source scoped to a reference, run or campaign is shared by every observation with the same key and correlates them; a source scoped to the observation is independent per observation. For two readings with a shared reference of variance 4 and repeatability variance 1: `Cov = [[5, 4], [4, 5]]`, `Var(y_1 - y_2) = 2`, `Var((y_1 + y_2) / 2) = 4.5`.
+- Code: `uq.measurement_sources.SourceGraph.covariance`, `uq.measurement_sources.SourceGraph.combination_variance`.
+- Source: [REF-JCGM-100-2008], [REF-JCGM-GUM-6-2020].
+
+### EQ-MEAS-CAL-001 — Ordinary least-squares straight line
+
+`z = a x + b`; `a = S_xz / S_xx`, `b = z_bar - a x_bar`, `s^2 = sum r_i^2 / (n - 2)`, `Var(a) = s^2 / S_xx`, `Var(b) = s^2 (1/n + x_bar^2 / S_xx)`, `Cov(a, b) = -x_bar s^2 / S_xx`.
+
+- Domain: `n >= 3` points with at least two distinct `x`; `S_xx`, `S_xz` centred sums.
+- Meaning: errors only in `z`; the covariance is the residual-scale covariance of slope and intercept.
+- Code: `measurement.calibration.ols_line`, `measurement.calibration.StraightLineFit`.
+- Source: [REF-JCGM-100-2008, Section H.3].
+
+### EQ-MEAS-CAL-002 — Deming slope
+
+`a = (S_zz - lambda S_xx + sqrt((S_zz - lambda S_xx)^2 + 4 lambda S_xz^2)) / (2 S_xz)`, `b = z_bar - a x_bar` for `z = a x + b`.
+
+- Domain: `lambda = Var(e_z) / Var(e_x) > 0`, `S_xz != 0`; when the numerator suffers cancellation the conjugate form `a = 2 lambda S_xz / (lambda S_xx - S_zz + sqrt(...))` is used; `lambda -> inf` gives the ordinary least-squares slope.
+- Meaning: maximum likelihood line for errors in both variables with a known variance ratio; no standard error is returned.
+- Code: `measurement.calibration.deming_slope`, `measurement.calibration.deming_line`.
+- Source: [REF-CANTRELL-2008].
+
+### EQ-MEAS-CAL-003 — York straight line with correlated errors
+
+`W_i = w_x,i w_z,i / (w_x,i + b^2 w_z,i - 2 b r_i alpha_i)`, `alpha_i = sqrt(w_x,i w_z,i)`, `U_i = x_i - x_bar_W`, `V_i = z_i - z_bar_W`, `beta_i = W_i (U_i / w_z,i + b V_i / w_x,i - (b U_i + V_i) r_i / alpha_i)`, `b = sum W_i beta_i V_i / sum W_i beta_i U_i`, iterated to convergence; `a = z_bar_W - b x_bar_W`; `sigma_b^2 = 1 / sum W_i u_i^2`, `sigma_a^2 = 1 / sum W_i + x_bar_adj^2 sigma_b^2` with `u_i = x_i + beta_i - x_bar_adj`; `S = sum W_i (z_i - b x_i - a)^2`.
+
+- Domain: written in York's notation, `b` is the slope and `a` the intercept (the code's `slope` and `intercept`); `w_x,i = 1 / u_x,i^2`, `w_z,i = 1 / u_z,i^2` positive, `|r_i| < 1`, `n >= 3`.
+- Meaning: the standard errors are those for known input uncertainties; the alternative convention multiplies the covariance by `S / (n - 2)`. Both are returned and labelled.
+- Code: `measurement.calibration.york_line`.
+- Source: [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-YORK-1966], [REF-WILLIAMSON-1968], [REF-CANTRELL-2008].
+
+### EQ-MEAS-CAL-004 — Inverse prediction from a calibration line
+
+`x_hat = (z - b) / a` for `z = a x + b`, gradient `g = (1/a, -1/a, -(z - b)/a^2)` for `(z, b, a)`, `u^2(x_hat) = g Sigma g^T` with `Sigma` block-diagonal in `u_z^2` and `Cov(b, a)`.
+
+- Domain: `a != 0`; the Monte Carlo check draws `(a, b)` from the bivariate normal and `z` from `N(z, u_z^2)` and reports the relative gap to the first-order value.
+- Meaning: first-order uncertainty of the stimulus that produced an indication; the gap shows when the non-linearity of the ratio matters.
+- Code: `measurement.calibration.inverse_prediction`.
+- Source: [REF-JCGM-100-2008, Section 5.1.2], [REF-JCGM-101-2008].
+
+### EQ-MEAS-CONF-001 — Conformance probability
+
+`p_c = Phi((U - m) / s) - Phi((L - m) / s)`; specific consumer's risk `1 - p_c` on acceptance, specific producer's risk `p_c` on rejection.
+
+- Domain: normal state of knowledge `q ~ N(m, s^2)`, `s >= 0`, one or both limits; `s = 0` gives `1[L <= m <= U]`.
+- Meaning: probability that the measurand lies in the tolerance interval; the decision rule's thresholds are user inputs with an inconclusive region between them.
+- Code: `risk.conformity.conformance_probability`, `risk.conformity.decide_conformity`.
+- Source: [REF-JCGM-106-2012].
+
+### EQ-MEAS-VOI-001 — EVPI and EVSI for a normal accept/reject choice
+
+`E[max(Y, 0)] = mu Phi(mu/s) + s phi(mu/s)` for `Y ~ N(mu, s^2)`; `EVPI = E[max(q - c, 0)] - max(mu_0 - c, 0)` with `s^2 = v_0`; `EVSI` the same with `s^2 = v_0^2 / (v_0 + r)`.
+
+- Domain: prior `q ~ N(mu_0, v_0)`, `v_0 > 0`; observation noise variance `r >= 0`; accepting is worth `q - c`, rejecting zero.
+- Meaning: `0 <= EVSI <= EVPI`; the net value of a measurement is `EVSI - cost`.
+- Code: `risk.conformity.normal_value_of_information`.
+- Source: [REF-RAIFFA-SCHLAIFER-1961], [REF-HOWARD-1966], [REF-ADES-LU-CLAXTON-2004].
+
+### EQ-MEAS-VOI-002 — Effective noise of repeats with a shared offset
+
+`r_eff = sigma^2 / n + v_post`, `v_post = 1 / (1 / v_off + k / sigma_c^2)` (`v_post = v_off` when `k = 0`).
+
+- Domain: `n >= 1` repeats of variance `sigma^2`, a shared offset of variance `v_off >= 0`, `k >= 0` independent calibrations of the offset with variance `sigma_c^2 > 0`.
+- Meaning: repeats cannot reduce the shared offset; a calibration can. With `sigma^2 = 1` and `v_off = 0.5`, ten repeats give `r_eff = 0.6`, two repeats and one calibration with `sigma_c^2 = 0.05` give `0.5 + 1/22`.
+- Code: `risk.conformity.effective_noise_variance`.
+- Source: Gaussian conjugate update of [REF-RAIFFA-SCHLAIFER-1961] applied to the shared offset of [REF-JCGM-100-2008].
+
+### EQ-MEAS-HOLD-001 — Normalized error of a held-out reference level
+
+`e = (x_hat - x_ref) / sqrt(u^2(x_hat) + u^2(x_ref))`, accepted when `|e| <= limit`.
+
+- Domain: `x_hat` the inverse prediction (EQ-MEAS-CAL-004) of the mean held-out indication, whose standard uncertainty is `u_z / sqrt(n)` for `n` indications; `x_ref` the known reference value with standard uncertainty `u(x_ref) >= 0`; `limit > 0` chosen by the user.
+- Meaning: a calibration line is checked on a level it was not fitted to; a large `|e|` reveals curvature, drift or an understated uncertainty.
+- Code: `measurement.holdout.holdout_check`.
+- Source: combination of independent standard uncertainties of [REF-JCGM-100-2008] applied to the difference of prediction and reference.

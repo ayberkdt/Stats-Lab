@@ -116,6 +116,14 @@ from .experiment import (
     refinement_study,
     run_computational_experiment,
 )
+from .measurement_sources import (
+    EvaluationType,
+    MeasurementSource,
+    SourceGraph,
+    SourceLaw,
+    SourceObservation,
+    SourceScope,
+)
 from .taxonomy import (
     ForwardModel,
     QuantityOfInterest,
@@ -217,4 +225,10 @@ __all__ = [
     "sample_coverage_intervals",
     "select_outputs",
     "verify_solution",
+    "EvaluationType",
+    "MeasurementSource",
+    "SourceGraph",
+    "SourceLaw",
+    "SourceObservation",
+    "SourceScope",
 ]

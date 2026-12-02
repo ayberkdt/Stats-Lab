@@ -1,0 +1,206 @@
+# Measurement, Calibration and Conformity
+
+## 1. A measurement result is more than a number
+
+A recorded indication is what the instrument showed; a measurement result is
+the value attributed to the measurand together with its uncertainty
+([REF-JCGM-200-2012], entries 2.9 and 4.1). Between the two sit a unit, a
+calibration and a model of where the uncertainty comes from. The
+`probstat.measurement` package keeps these pieces apart: the raw indication is
+never overwritten, a missing cell stays missing, and every conversion or
+correction is an explicit step.
+
+## 2. Units are metadata with explicit conversion
+
+A unit has a dimension, a kind and an affine map to its coherent SI unit
+([EQ-MEAS-UNIT-001]). Two units of one dimension may still be different kinds:
+an absolute temperature and a temperature difference, or energy and torque.
+Conversion between kinds is refused.
+
+```python
+from probstat.foundations import convert_covariance, convert_value
+
+convert_value(20.0, "degC", "K")
+# 293.15
+cov = convert_covariance(((62500.0, 60000.0), (60000.0, 160000.0)), ["Pa", "Pa"], ["kPa", "kPa"])
+cov[0][1]
+# 0.06
+```
+
+A covariance changes with the scales only ([EQ-MEAS-UNIT-002]); an offset
+moves every realization by the same constant and leaves the variance alone.
+The correlation, `0.06 / sqrt(0.0625 * 0.16) = 0.6`, is the same in both units.
+
+## 3. Shared sources make readings correlated
+
+Two readings taken against the same reference standard share its error. With
+a reference of standard uncertainty 2 and a repeatability of 1 per reading,
+the covariance is `A Sigma_s A^T` ([EQ-MEAS-SRC-001]):
+
+```python
+from probstat.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
+
+graph = SourceGraph(
+    [
+        MeasurementSource("ref", 2.0, scope=SourceScope.REFERENCE),
+        MeasurementSource("rep", 1.0, scope=SourceScope.OBSERVATION),
+    ],
+    [
+        SourceObservation("y1", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+        SourceObservation("y2", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    ],
+)
+graph.covariance()
+# ((5.0, 4.0), (4.0, 5.0))
+graph.combination_variance([1.0, -1.0])
+# 2.0
+graph.combination_variance([0.5, 0.5])
+# 4.5
+```
+
+The difference of the two readings cancels the shared reference; their mean
+does not. Treating the readings as independent would report a variance of the
+mean of 2.5 instead of 4.5.
+
+## 4. Calibration lines
+
+Calibration relates reference values to indications ([REF-JCGM-200-2012],
+entry 2.39). The ladder in `probstat.measurement` goes from exact references
+(`ols_line`, [EQ-MEAS-CAL-001]) to errors in both variables with a known
+variance ratio (`deming_line`, [EQ-MEAS-CAL-002]) and to point-by-point
+uncertainties with optional correlation (`york_line`, [EQ-MEAS-CAL-003]).
+
+The York fit of Pearson's data with York's weights is the standard test case
+([REF-CANTRELL-2008]):
+
+```python
+import math
+from probstat.measurement import york_line
+
+x = [0.0, 0.9, 1.8, 2.6, 3.3, 4.4, 5.2, 6.1, 6.5, 7.4]
+z = [5.9, 5.4, 4.4, 4.6, 3.5, 3.7, 2.8, 2.8, 2.4, 1.5]
+w_x = [1000, 1000, 500, 800, 200, 80, 60, 20, 1.8, 1]
+w_z = [1, 1.8, 4, 8, 20, 20, 70, 70, 100, 500]
+fit = york_line(x, z, [1 / math.sqrt(w) for w in w_x], [1 / math.sqrt(w) for w in w_z])
+fit.slope
+# -0.480533
+fit.u_slope
+# 0.057985
+math.sqrt(fit.scaled_covariance[0][0])
+# 0.0706
+```
+
+Two standard-error conventions are in use. `fit.covariance` takes the stated
+uncertainties as known; `fit.scaled_covariance` multiplies it by the reduced
+chi-square `S / (n - 2)`, which is what Cantrell's Table 2 prints. A report
+must say which one it uses.
+
+## 5. Inverse prediction
+
+A calibrated instrument is used backwards: a new indication `z` gives the
+stimulus `x = (z - b) / a` ([EQ-MEAS-CAL-004]). The coefficients are
+correlated, so their covariance enters the budget:
+
+```python
+from probstat.measurement import inverse_prediction
+
+result = inverse_prediction(2.0, 1.0, ((0.01, -0.004), (-0.004, 0.0064)), 7.0, 0.05)
+result.x
+# 3.0
+result.u_first_order
+# 0.136839
+```
+
+The first-order result is low when `u(a) / a` is not small, because `1 / a`
+is curved. Passing `monte_carlo_draws` and a `seed` measures the gap; here it
+is about one per cent.
+
+A calibration that reproduces its own data proves little.
+`split_holdout` keeps one reference level out of the fit and `holdout_check`
+compares its inverse prediction with the known value, scaled by the combined
+uncertainty ([EQ-MEAS-HOLD-001]). The acceptance limit is the user's choice.
+
+## 6. Conformity and the value of the next measurement
+
+A specification is the acceptable set of the measurand; a decision rule is a
+region for the result ([REF-JCGM-106-2012]). For a normal state of knowledge
+with mean 505 and standard deviation 5 and a lower limit of 500, the specific
+probability of nonconformity is `Phi(-1)` ([EQ-MEAS-CONF-001]):
+
+```python
+from probstat.risk import conformance_probability, decide_conformity
+
+1 - conformance_probability(505.0, 5.0, lower=500.0)
+# 0.158655
+decide_conformity(505.0, 5.0, lower=500.0, accept_threshold=0.95, reject_threshold=0.05).decision
+# 'inconclusive'
+```
+
+The thresholds are required arguments: no universal acceptance probability is
+assumed, and the region between them is reported as inconclusive.
+
+Whether to measure again is a decision too. Repeats cannot reduce an offset
+that they share; an independent calibration can ([EQ-MEAS-VOI-002]). With a
+repeat variance of 1 and a shared offset of variance 0.5, ten repeats leave
+an effective noise variance of 0.6, while two repeats and one calibration of
+variance 0.05 leave `0.5 + 1/22`:
+
+```python
+from probstat.risk import effective_noise_variance, normal_value_of_information
+
+effective_noise_variance(10, 1.0, 0.5)
+# 0.6
+r_b = effective_noise_variance(2, 1.0, 0.5, calibrations=1, calibration_variance=0.05)
+normal_value_of_information(0.3, 1.0, r_b).evsi
+# 0.192972
+```
+
+The expected value of sample information ([EQ-MEAS-VOI-001]) is the gain of
+deciding after the measurement instead of now; subtract the cost of the
+measurement to compare options.
+
+## 7. Scales of measurement
+
+Not every number is a measurement on an interval or ratio scale. The order of
+two means of ordinal codes can reverse under a strictly increasing recoding,
+while the order of their medians cannot ([EQ-MEAS-SCALE-001],
+[REF-STEVENS-1946]). `probstat.foundations.meaningfulness` returns a warning,
+not a prohibition ([REF-VELLEMAN-WILKINSON-1993]):
+
+```python
+from probstat.foundations import meaningfulness
+
+meaningfulness("mean", "ordinal").meaningful
+# False
+meaningfulness("median", "ordinal").meaningful
+# True
+```
+
+## 8. One campaign, one report
+
+`probstat.design.randomized_run_order` gives a seeded, replicated run plan;
+`probstat.measurement.read_indications_csv` imports the indications with their
+source identifiers; `probstat.workflow.calibration_report` combines plan,
+records, fit, held-out check, conformity decision and value of information
+into one report. `to_json` keeps every number at full precision with content
+hashes of the inputs; `to_markdown` rounds estimates to the two significant
+digits of their uncertainty ([REF-JCGM-100-2008]). Failed checks are listed
+first, never dropped.
+
+## Common pitfalls
+
+- A standard run order confounds the levels with any drift in time; check
+  `order_level_correlation` and randomize with an explicit seed.
+- `degC` and `degC_diff` are different kinds. Adding two absolute
+  temperatures is refused; subtracting them gives a temperature difference.
+- Repeating a reading against the same reference does not reduce the
+  reference's uncertainty; declare the reference with `SourceScope.REFERENCE`
+  so the graph shares it.
+- York standard errors come in two conventions; compare a published table
+  with the convention it uses.
+- A Deming fit needs a known variance ratio; an arbitrary ratio moves the
+  slope.
+- First-order inverse uncertainty can be low; request the Monte Carlo check
+  before relying on it.
+- A conformance probability is a probability about the measurand under a
+  stated model, not a frequentist confidence level.

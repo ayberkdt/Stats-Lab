@@ -73,6 +73,7 @@ PACKAGE_GUIDES: dict[str, str] = {
     "inference": "foundations/hypothesis-testing-and-bootstrap.md",
     "information": "foundations/information-theory.md",
     "inverse": "foundations/inverse-problems-and-calibration.md",
+    "measurement": "foundations/measurement-and-calibration.md",
     "linalg": "prerequisites/linear-algebra.md",
     "methodlab": "foundations/method-development.md",
     "modeling": "foundations/probabilistic-modeling.md",

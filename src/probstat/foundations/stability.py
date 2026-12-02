@@ -63,6 +63,7 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "generative": "experimental",
         "methodlab": "experimental",
         "aerospace": "experimental",
+        "measurement": "experimental",
     }
 )
 
