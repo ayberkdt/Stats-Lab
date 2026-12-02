@@ -483,10 +483,12 @@ chains and design costs (sections 34 to 39), provenance records, extended
 instrument chains, functional measurands, dynamic calibration and structural
 modal updating (sections 41 to 45), and Bayesian and structural calibration,
 gauge and consensus intervals, e-processes, interpretation records and
-fitted-drift intervals (sections 46 to 50).
+fitted-drift intervals (sections 46 to 50), and remote sensing, SP 1065 degrees
+of freedom, time scales and frames, joint calibration design and one likelihood
+for inverse and design (sections 52 to 56).
 
 - Requires: S12, S7
-- Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py)
+- Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)
 - Decision record: [ADR-0146](adr/ADR-0146-measurement-topology-and-first-slice.md)
 
 ## Track U — Uncertainty quantification

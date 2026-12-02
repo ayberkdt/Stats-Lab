@@ -526,6 +526,69 @@ the mathematics re-derived.
   `risk.DecisionProblem` with the value of a retest recorded in classes; and
   the longest recalibration interval from the predictive law of a fitted
   censored linear drift with its covariance, with a held-out check of the fit.
+- Added laboratory 5, `examples/remote_sensing_measurement_lab.py`: a synthetic two-channel radiance grid with common calibration, spatially and channel-correlated structured and independent detector errors, propagated by the vector GUM and by correlated Monte Carlo draws to the area mean of a split-window quantity (inverse Planck law), with the independent-pixel answer beside the covariance answer (effective pixels, coverage over simulated realizations), the mean over valid pixels after saturation and masks, and gap filling and half-pixel resampling through a processing operator `P Sigma P^T` built on `interpolate_with_covariance`; reproduces FX-16-LAB25-BASELINES (u = 0.1795 against 0.11832 for independent pixels) and FX-09-INTERP-COV (0.158125); equations EQ-MEAS-LAB-111 to EQ-MEAS-LAB-115 (ADR-0161 amendment).
+- NIST SP 1065 equivalent degrees of freedom as a named option next to the
+  moment-matched value: `sp1065_edf`, `total_variance_edf` (Table 7 or the
+  three-decimal coefficients, Allan value plus 2 for white and flicker PM) and
+  `modified_total_variance_edf` (Table 8) in `measurement.allan_edf`; Greenhall's
+  algorithm and the Hadamard limiting form are refused with `ValueError`
+  (ADR-0182).
+- **Time scales, reference frames and source records** (experimental,
+  ADR-0183). `probstat.measurement.convert_scale` converts between TAI, GPS and
+  TT by documented fixed offsets (`ScaleOffsets`) and between UTC and the
+  atomic scales only through a caller-supplied `LeapSecondTable`; a missing
+  table, another epoch, a reading outside the table or inside an inserted
+  second and any conversion from or to a relative experiment clock raise
+  `ValueError` [EQ-MEAS-TIME-002], [EQ-MEAS-TIME-003]; `elapsed_converted`
+  subtracts on a named scale. `FramedVector` carries a frame label and
+  covariance, `add_framed` and `subtract_framed` refuse mixed frames, and
+  `FrameRotation` (orthonormality and determinant checked) is the only frame
+  change, with covariance `R S R^T` [EQ-MEAS-TIME-004].
+  `MeasurementSource.canonical_json`, `digest` and `from_json` give a versioned
+  canonical record that refuses unknown versions and fields [EQ-MEAS-SRC-002].
+- Added benchmark rows M06, M15 and M16 to `benchmarks/measurement.py`
+  (design of experiments: the NIST eddy-current factorial, the 2^(4-1)
+  aliases, the 12-run Plackett-Burman and six-factor definitive screening
+  designs, central composite and Box-Behnken counts and Lenth's margins;
+  observed data: the StRD Norris and Pontius files and the NIST resistivity
+  nested study, each refused unless its SHA-256 matches the fixture, with the
+  printed level-1 discrepancy kept; end-to-end laboratories: the IMU Allan and
+  SP 1065 checks and a held-out attitude filter, the thermal shared-reference
+  graph, sensor-lag baselines and held-out sessions, and the structural
+  baseline, stiffness update and held-out added mass), each with predeclared
+  budgets (new entries `samples`, `filter_runs`, `replicates`, `lab_seeds` and
+  `modal_seeds`) and wall-time ceilings, the error against the stored oracle
+  with its resolution, Monte Carlo standard errors and evaluation counts, and
+  thirteen negative cases (names ending in `-negative`) that must miss the
+  oracle; `Case` gained `seed_key`. Quick mode runs them in
+  `tests/test_measurement_benchmark.py`; M13 stays not run for want of a pinned
+  public certificate sample, and the full run of the new rows has not been made
+  (ADR-0162 amendment).
+- Added `design.measurement_research` (experimental, research directions R-A
+  and R-B, linear-Gaussian case, no novelty claim): the effective variance,
+  information gain and posterior variance of repeats and calibration readings
+  of a shared offset or gain, the saturation of repeats, the crossover at which
+  a calibration beats one more repeat, the optimal split of a budget under a
+  linear cost with the critical budget and the integer optimum, and the net
+  value of a design (FX-12-EIG-SHARED-OFFSET, FX-14-CAL-VS-REPEATS); the exact
+  stacked Fisher information of a linear Gaussian state-space model with a
+  shared offset and a first-order sensor lag, a time-domain sampling design by
+  exhaustive search, a likelihood for the profile-likelihood adapter, and the
+  infinite-horizon modal information in the time and the frequency domain
+  (EQ-MEAS-DES-018 to EQ-MEAS-DES-023, ADR-0184).
+- **Likelihood adapter, noise parameters and calibration coverage**
+  (experimental, ADR-0185). `workflow.LikelihoodAdapter` builds the inverse
+  problem and a `design.MeasurementAwareDesignProblem` from one measurement
+  chain, so both read the same Jacobian and covariance and the design's
+  expected information gain equals the information of the Laplace posterior in
+  the linear-Gaussian case [EQ-WF-CHAININV-002];
+  `workflow.NoiseInferenceProblem` takes noise parameters as inference
+  variables with the log-determinant of `Gamma(theta)`, a Newton MAP and the
+  Laplace covariance [EQ-WF-CHAININV-003]; `workflow.coverage_study` measures
+  the coverage of the Laplace intervals on seeded synthetic records with its
+  Monte Carlo standard error [EQ-WF-CHAININV-004]. Hysteresis and
+  heteroscedastic stages stay refused. `ChainForwardModel` gains `jacobian`
+  and `check_at`.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

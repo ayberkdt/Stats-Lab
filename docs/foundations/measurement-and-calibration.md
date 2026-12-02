@@ -3380,7 +3380,401 @@ check.mean_z  # 0.00570613
 check.rms_z  # 0.737548
 ```
 
-## 51. How the numbers in this guide are checked
+## 52. Remote sensing: an area average of correlated radiances
+
+The mean of many pixels is only as good as the errors are independent. The laboratory `examples/remote_sensing_measurement_lab.py` reads a synthetic two-channel radiance grid (4 rows by 5 columns, 900 and 830 cm^-1) whose errors have three sources: a calibration error common to every pixel, a structured error that decays with pixel distance (correlation length 2), and independent detector noise, with the calibration and structured errors correlated between the channels [EQ-MEAS-LAB-111]. Each radiance becomes a brightness temperature by the inverse Planck law and the derived quantity is the area mean of the split-window combination `T_1 + A (T_1 - T_2)` [EQ-MEAS-LAB-112]. The vector GUM with the full covariance and a Monte Carlo of correlated draws agree (0.3762 K and 0.3750 +/- 0.0019 K); an analysis that treats the pixels as independent reports 0.2089 K, which is 6.2 effective pixels of 20, and its 95 % interval covers 0.73 of simulated error realizations against 0.96 for the covariance answer [EQ-MEAS-LAB-113].
+
+The common term does not average away. For the baseline of ten pixels with common 0.10, structured 0.20 (length 2) and independent 0.30 errors the mean has `u = 0.1795`, against 0.11832 if the pixels were independent (fixture FX-16-LAB25-BASELINES, [EQ-MEAS-LAB-004]). Missing and saturated pixels are not random: dropping the warmest pixel moves the true valid-pixel mean by -0.228 K, 0.6 standard uncertainties, and the uncertainty of the valid-pixel mean uses the sub-covariance [EQ-MEAS-LAB-114]. Filling a gap or resampling to half-pixel centres is a linear map `P`, so the processed pixels have covariance `P Sigma P^T`, are dependent, and keep the common term unchanged; the variance of an interpolated value from correlated samples with a shared term is 0.158125, of which 0.04 is shared (fixture FX-09-INTERP-COV, [EQ-MEAS-QC-001], [EQ-MEAS-LAB-115]). The data are synthetic; no satellite observation is used.
+
+```python
+import math
+from probstat.measurement import (
+    interpolate_with_covariance,
+    pixel_covariance,
+    pixel_mean_uncertainty,
+)
+from probstat.numerics import admath
+from probstat.uq import propagate_gum
+
+baseline = pixel_mean_uncertainty(10, 0.1, 0.2, 2.0, 0.3)
+cov = pixel_covariance(6, 0.1, 0.2, 2.0, 0.3)
+c1, c2, nu = 1.19104e-5, 1.43878, 900.0
+radiance = [100.0 + 0.5 * k for k in range(6)]
+
+
+def mean_temperature(x):
+    return sum(c2 * nu / admath.log(1.0 + c1 * nu**3 / v) for v in x) / len(x)
+
+
+right = propagate_gum(mean_temperature, radiance, cov)
+diagonal = tuple(
+    tuple(cov[i][j] if i == j else 0.0 for j in range(6)) for i in range(6)
+)
+wrong = propagate_gum(mean_temperature, radiance, diagonal)
+n_eff = 6 * (wrong.standard_uncertainties[0] / right.standard_uncertainties[0]) ** 2
+pair = ((0.16, 0.06), (0.06, 0.09))
+shared = interpolate_with_covariance(
+    (0.0, 1.0), (0.0, 0.0), pair, (0.25,), shared_variance=0.04
+)
+plain = interpolate_with_covariance(
+    (0.0, 1.0), (0.0, 0.0), ((0.16, 0.0), (0.0, 0.09)), (0.25,)
+)
+
+baseline.u_mean  # 0.179496
+baseline.u_mean_if_independent  # 0.118322
+right.estimate[0]  # 290.135
+right.standard_uncertainties[0]  # 0.133051
+wrong.standard_uncertainties[0]  # 0.0969493
+n_eff  # 3.18567
+shared.covariance[0][0]  # 0.158125
+shared.shared_variance  # 0.04
+plain.covariance[0][0]  # 0.095625
+```
+
+## 53. Degrees of freedom of stability deviations from NIST SP 1065
+
+A chi-square interval of a stability deviation needs the equivalent degrees of
+freedom of the variance estimate. The library offers two sources and the
+caller chooses: the moment-matched value of `deviation_edf`, derived from the
+estimator for a stated noise covariance, and the formulae printed in NIST
+SP 1065, in `measurement.allan_edf`. The printed rules implemented exactly are
+Table 5 for the overlapping Allan variance, Table 7 (or the three-decimal
+coefficients of Section 5.2.11) for the total variance, Table 8 for the
+modified total variance, and, for white and flicker PM noise, the Allan value
+plus 2 for the total variance. The noise type and the ratio `T / tau` of record
+length to averaging time are the caller's input; nothing is guessed, and a
+record so short that `b T/tau - c` is not positive is refused. Greenhall's full
+algorithm for the modified Allan, time and Hadamard variances is not printed in
+the handbook text and is not implemented; asking for `"mvar"` or `"hvar"`
+raises `ValueError`. The two printed rules are recorded as
+[EQ-MEAS-SIG-026] and [EQ-MEAS-SIG-027].
+
+The 1000-point set of FX-10-SP1065-SUITES is white frequency noise with
+variance 1/12, so the Allan deviation at `m = 10` is 0.0912871. The total
+deviation 0.091347433 of that set on the 150 degrees of freedom of Table 7
+(`T / tau = 100`) has a 95 % interval that contains it.
+
+```python
+from probstat.measurement import (
+    allan_confidence_interval,
+    deviation_edf,
+    modified_total_variance_edf,
+    sp1065_edf,
+    total_variance_edf,
+)
+
+tot = sp1065_edf("totvar", 0, record_over_tau=100.0)
+lo, hi = allan_confidence_interval(0.091347433, tot.edf, 0.95)
+
+tot.edf  # 150
+tot.formula  # 'b (T / tau) - c, Table 7, p. 41'
+total_variance_edf(-1, record_over_tau=100.0)  # 116.78
+total_variance_edf(-1, coefficients="text", record_over_tau=100.0)  # 116.578
+total_variance_edf(1, n_phase=101, m=4)  # 42.3905
+modified_total_variance_edf(0, 50.0)  # 53.8
+sp1065_edf("oavar", 0, n_phase=1001, m=10).edf  # 146.177
+deviation_edf(60, 4, "oavar")  # 19.1251
+sp1065_edf("oavar", 0, n_phase=61, m=4).edf  # 19.0753
+lo  # 0.0820765
+hi  # 0.102998
+```
+
+The two sources agree to a few percent for white frequency noise and differ
+for other noise types, where the moment-matched value is only as good as the
+covariance supplied. Pass the chosen number as `edf=` to `deviation_interval`;
+the result labels it as supplied.
+
+## 54. Time scales, reference frames and a versioned source record
+
+A timestamp is a number with a scale and an epoch. TAI, GPS and TT differ by
+constants, so `convert_scale` moves a stamp between them exactly: with the
+defaults `GPS = TAI - 19 s` and `TT = TAI + 32.184 s` a GPS reading of 100 s
+is TAI 119 s and TT 151.184 s. The two offsets are parameters
+(`ScaleOffsets`) and were not re-read from a source in this repository, so
+state them if they matter. The epoch label is kept: it names the same
+calendar reading on whichever scale the stamp carries.
+
+UTC is not a constant away from TAI. The library ships no leap-second table;
+you pass a `LeapSecondTable` (thresholds, `TAI - UTC` after each, the last
+reading it covers, and its epoch). Without a table, with another epoch,
+outside the stated validity, for a TAI reading inside an inserted second, or
+for a relative experiment clock the call raises `ValueError`; subtraction of
+mixed scales is refused too and `elapsed_converted` first converts both stamps
+to the scale you name. The table below is synthetic.
+
+A `FramedVector` carries a frame label, a unit and an optional covariance.
+`add_framed` and `subtract_framed` refuse a different frame or unit and add
+the covariances (independent errors); a change of frame goes only through a
+`FrameRotation`, whose matrix is checked for `R R^T = I` and `det R = 1`, and
+the covariance becomes `R S R^T`, so a rotation moves variance between axes
+and keeps the trace. `MeasurementSource` has a canonical JSON record with a
+schema version and a SHA-256 digest; `from_json` refuses an unknown version. The conversions, the frame change and
+the record are recorded as [EQ-MEAS-TIME-002] to [EQ-MEAS-TIME-004] and
+[EQ-MEAS-SRC-002].
+
+```python
+import math
+from probstat.foundations.timescales import TimeScale, TimeStamp
+from probstat.measurement import (
+    FrameRotation,
+    FramedVector,
+    LeapSecondTable,
+    add_framed,
+    convert_scale,
+    elapsed_converted,
+)
+from probstat.uq import MeasurementSource, SourceScope
+
+gps = TimeStamp(100.0, TimeScale.GPS, "run-1 start")
+convert_scale(gps, TimeScale.TAI).seconds  # 119.0
+convert_scale(gps, TimeScale.TT).seconds  # 151.184
+table = LeapSecondTable("run-1 start", ((0.0, 10.0), (1000.0, 11.0)), 9000.0)
+utc = TimeStamp(1000.0, TimeScale.UTC, "run-1 start")
+convert_scale(utc, TimeScale.TAI, table=table).seconds  # 1011.0
+convert_scale(utc, TimeScale.GPS, table=table).seconds  # 992.0
+later = TimeStamp(150.0, TimeScale.TAI, "run-1 start")
+elapsed_converted(later, gps, TimeScale.GPS)  # 31.0
+
+cov = ((1.0, 0.0, 0.0), (0.0, 4.0, 0.0), (0.0, 0.0, 9.0))
+body = FramedVector((1.0, 2.0, 3.0), "body", "m", cov)
+c, s = math.cos(0.3), math.sin(0.3)
+rot = FrameRotation("body", "nav", ((c, -s, 0.0), (s, c, 0.0), (0.0, 0.0, 1.0)))
+nav = rot.apply(body)
+nav.values[0]  # 0.364296
+nav.covariance[0][0]  # 1.262
+sum(nav.covariance[i][i] for i in range(3))  # 14.0
+
+ref = MeasurementSource("ref-thermometer", 0.05, scope=SourceScope.REFERENCE, unit="K")
+ref.digest()[:15]  # sha256:5290e9a2
+MeasurementSource.from_json(ref.canonical_json()) == ref  # True
+```
+
+## 55. Joint calibration design and sensor-lag identifiability
+
+When every reading shares one nuisance, such as a sensor offset or a gain
+error read at a known nominal signal, repeated readings cannot average it
+away. With `n` repeats and `k` calibration readings the calibration-corrected
+mean has variance `r / n + s_k`, where `s_k` is the variance of the shared
+error left after the calibration. The expected information gain, the
+posterior variance of the quantity and the expected value of sample
+information are all monotone in this effective variance, so repeats saturate
+at the floor `s_k` and the same split of a budget is best for each of them.
+`design_information` gives the three, `repeats_for_information_fraction` the
+repeats needed for a fraction of the limit, and `compare_marginal_purchase`
+the closed-form crossover beyond which one more calibration lowers the
+effective variance by more, per unit cost, than one more repeat.
+`optimal_budget_split` returns the continuous optimum under a linear cost, the
+critical budget below which the standard design with no calibration is
+optimal, and the best integer purchase. These are textbook linear-Gaussian
+results derived and checked here (a stacked covariance, an exhaustive search
+and a fine scan of the budget line); no novelty is claimed. The formulas are recorded as
+[EQ-MEAS-DES-018] to [EQ-MEAS-DES-023].
+
+For a linear Gaussian state-space model with an unknown initial state and a
+shared offset, the stacked readings are Gaussian with a mean linear in the
+unknowns, so the Fisher information is exact: `state_space_fisher_information`
+stacks the readings, with the offset an unknown constant (a Schur complement)
+or marginalized. A first-order sensor lag is one more state
+(`with_first_order_sensor`), so the same function applies. A system can be
+observable for the ideal sensor and for the lagged one and still have a
+direction that the lag makes practically unidentifiable: the eigenvalues, the
+Cramer-Rao variance and the profile-likelihood classification show it while
+the rank does not. The infinite-horizon information of a decaying mode through
+the lag has a closed form that equals the frequency-domain (Parseval) integral
+of the squared transfer function; a time-domain criterion ranks sampling
+schedules exactly on a small candidate set (`best_sampling_times`).
+
+```python
+from probstat.design import (
+    LinearStateSpaceModel,
+    SharedNuisanceModel,
+    compare_marginal_purchase,
+    design_information,
+    evaluate_design_value,
+    lagged_modal_information,
+    lagged_modal_information_spectral,
+    optimal_budget_split,
+    repeats_for_information_fraction,
+    response_matrix,
+    state_space_fisher_information,
+    state_space_negative_log_likelihood,
+    with_first_order_sensor,
+)
+from probstat.measurement.inference_ext import profile_adapter
+
+# R-A: repeats saturate under a shared offset (FX-12-EIG-SHARED-OFFSET).
+fx12 = SharedNuisanceModel(4.0, 1.0, 0.5)
+design_information(fx12, 5).information_gain  # 0.952119
+design_information(fx12, 5).information_limit  # 1.09861
+
+# A calibration (noise variance 0.05) lowers the floor (FX-14-CAL-VS-REPEATS).
+fx14 = SharedNuisanceModel(1.0, 1.0, 0.5, 0.05)
+repeats_for_information_fraction(fx14, 0, 0.9).repeats  # 11
+compare_marginal_purchase(fx14, 2, 0).preferred  # 'calibration'
+compare_marginal_purchase(fx14, 1, 0).crossover_repeats  # 1.06525
+evaluate_design_value(
+    fx14, 0.3, 10, 0, cost_per_repeat=0.002, cost_per_calibration=0.01
+).net_value  # 0.167831
+evaluate_design_value(
+    fx14, 0.3, 2, 1, cost_per_repeat=0.002, cost_per_calibration=0.01
+).net_value  # 0.178972
+
+# Optimal split under a linear cost; a small offset keeps the standard design.
+small = SharedNuisanceModel(1.0, 1.0, 0.02, 0.5)
+optimal_budget_split(
+    small, 40.0, cost_per_repeat=1.0, cost_per_calibration=5.0
+).critical_budget  # 79.0569
+optimal_budget_split(
+    small, 40.0, cost_per_repeat=1.0, cost_per_calibration=5.0
+).calibrations  # 0
+optimal_budget_split(
+    small, 158.0, cost_per_repeat=1.0, cost_per_calibration=5.0
+).calibrations  # 10
+
+# R-B: two decaying modes seen through a first-order sensor lag of 0.8.
+ideal = LinearStateSpaceModel(((0.9, 0.0), (0.0, -0.9)), (1.0, 1.0), 0.25)
+lagged = with_first_order_sensor(ideal, 0.8)
+state_space_fisher_information(ideal, 40).covariance_bound[1][1]  # 0.0481539
+state_space_fisher_information(lagged, 40).covariance_bound[1][1]  # 2.94983
+state_space_fisher_information(lagged, 40).observability_rank  # 2
+lagged_modal_information(-0.9, -0.9, 0.8, 0.25) / lagged_modal_information(
+    -0.9, -0.9, 0.0, 0.25
+)  # 0.0180879
+lagged_modal_information_spectral(-0.9, -0.9, 0.8, 0.25)  # 0.380797
+
+# Profile likelihood of the fast-mode amplitude on a bounded grid.
+truth = (2.0, 1.0, 0.3)
+jac = response_matrix(lagged, 40)
+data = tuple(jac[t][0] * 2.0 + jac[t][1] * 1.0 + 0.3 for t in range(40))
+nll = state_space_negative_log_likelihood(lagged, data)
+profile_adapter(
+    nll, truth, 1, tuple(-1.0 + 0.5 * i for i in range(9))
+).classification  # 'practically_nonidentifiable'
+```
+
+Frequency-domain criteria for a finite horizon, colored noise or a stationary
+input, parameters that enter the transition or the covariance, nonlinear,
+heteroscedastic and quantized extensions of the split, and benchmarks of
+thermal, IMU and modal systems are not provided.
+
+## 56. One likelihood for the inverse study and the design
+
+A chain that simulates the data, an inverse study that fits it and a design
+that plans the next readings should read the same observation model. The
+`LikelihoodAdapter` is built once from a chain builder, the quantities, and a
+Gaussian prior; it hands over the pieces both sides use. `inverse_problem`
+is the problem `InverseStudy` consumes. `design_problem` is a
+`MeasurementAwareDesignProblem` whose candidates are the samples of the
+record, whose basis rows are the rows of the Jacobian at a chosen point and
+whose noise variances are the diagonal of the chain's noise covariance. The
+expected information gain of the design, the same gain with the full
+covariance (which also covers a cross-channel stage) and the gain read from
+the Laplace posterior of a study are one number for a response affine in the
+parameters, because the posterior covariance then does not depend on the data;
+for a nonlinear chain the design gain is local at the chosen point. The
+adapter, the noise likelihood and the coverage study are recorded as
+[EQ-WF-CHAININV-002] to [EQ-WF-CHAININV-004].
+
+Noise parameters are inference variables when the builder lets the noise stage
+depend on `theta`. `InverseStudy` keeps the covariance fixed, so
+`NoiseInferenceProblem` has its own normalized Gaussian likelihood with the
+log-determinant of `Gamma(theta)`, a damped Newton MAP and the Laplace
+covariance; without the log-determinant the likelihood would prefer an
+infinite noise. With a flat prior and an affine response the MAP is the
+least-squares fit with `s^2 = RSS / m` and the Laplace standard deviation of
+`log s` is `1 / sqrt(2 m)`. Use `exp` of a log standard deviation in the
+builder; a point where the chain is invalid counts as impossible in the line
+search.
+
+`coverage_study` repeats simulation, MAP and Laplace on seeded records and
+reports how often the interval `MAP +- z sd` holds the true parameter, with
+the binomial standard error. Drawing the truth from the prior gives a Bayesian
+check, whose nominal level holds on average over the prior; a fixed truth
+measures the frequentist coverage, which a prior centred elsewhere lowers. A
+departure of a few standard errors is Monte Carlo noise for 60 replications.
+A hysteresis or a heteroscedastic stage is refused: the heteroscedastic
+likelihood is exact, but its covariance depends on the latent value, and
+neither the study nor the design problem takes that as a fixed covariance.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    AffineResponse,
+    MeasurementChain,
+    NoiseStage,
+    ResponseStage,
+    WhiteNoise,
+)
+from probstat.workflow import (
+    LikelihoodAdapter,
+    NoiseInferenceProblem,
+    coverage_study,
+)
+
+
+def calibration_chain(theta):
+    return MeasurementChain(
+        [
+            ResponseStage(AffineResponse(theta[0], theta[1])),
+            NoiseStage(WhiteNoise(0.5)),
+        ]
+    )
+
+
+q = [-2.0, -1.0, 0.0, 1.0, 2.0, 3.0]
+adapter = LikelihoodAdapter(
+    calibration_chain, q, prior_mean=(1.8, 0.2), prior_sd=(0.5, 0.3), step=1e-3
+)
+data = adapter.simulate((2.0, 0.5), random.Random(17))
+study = adapter.inverse_problem(data).study(seed=1)
+_ = study.map()
+_ = study.laplace(threshold=1e-10)
+design = adapter.design_problem((1.7, 0.1))
+design.basis((5.0,))  # (3.00000, 1.00000)
+design.variance_at((5.0,))  # 0.25
+adapter.design_information_gain((1.7, 0.1))  # 2.04684
+adapter.laplace_information_gain(study)  # 2.04684
+abs(
+    adapter.laplace_information_gain(study) / adapter.design_information_gain() - 1
+) < 1e-10  # True
+
+
+def noisy_chain(theta):
+    return MeasurementChain(
+        [
+            ResponseStage(AffineResponse(theta[0], theta[1])),
+            NoiseStage(WhiteNoise(math.exp(theta[2]))),
+        ]
+    )
+
+
+q10 = [-2.0, -1.0, 0.0, 1.0, 2.0, 3.0, -1.5, 0.5, 2.5, 1.5]
+record = (
+    noisy_chain((2.0, 0.5, math.log(0.4))).simulate(q10, 1.0, random.Random(3)).output
+)
+problem = NoiseInferenceProblem(
+    noisy_chain,
+    q10,
+    record,
+    prior_mean=(1.0, 0.0, -0.7),
+    prior_sd=(1e6, 1e6, 1e6),
+    step=1e-3,
+)
+fit = problem.map()
+fit.theta  # (2.03412, 0.442573, -1.11513)
+math.exp(fit.theta[2])  # 0.327873
+fit.standard_deviations()  # (0.0638121, 0.110526, 0.223607)
+1.0 / math.sqrt(2 * len(q10))  # 0.223607
+cover = coverage_study(adapter, replications=60, level=0.9, seed=5)
+cover.coverage  # (0.883333, 0.916667)
+cover.nominal_mcse  # 0.0387298
+cover.z_scores  # (-0.430331, 0.430331)
+cover.mean_width  # (0.377607, 0.569984)
+```
+
+## 57. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -3398,14 +3792,11 @@ standard error for stochastic methods, the wall time and the evaluation
 count. Quick mode shows that every row runs; it is not statistical evidence,
 and the wall times make no claim about other tools.
 
-The measurement benchmark now runs rows M01, M02, M03, M04, M05, M07, M08,
-M09, M10, M11, M12, M14, M17, M18, M19, M20, M21, M22 and M23 of the
-validation matrix. Each row is compared with the oracle values stored in the
+The measurement benchmark now runs every row of the validation matrix
+except M13 (M01 to M12 and M14 to M23). Each row is compared with the oracle values stored in the
 fixture catalogue, so the benchmark answers "does the code still reproduce
-the stored number" and not "does it agree with another program". Rows M06
-(designs of experiments), M13 (digital certificate), M15 (real data beyond
-the StRD files already used by M04 and M14) and M16 (end-to-end workflows)
-are not run, and the external references that need other software (R,
+the stored number" and not "does it agree with another program". Row M13 (digital certificate) is not run,
+because it needs a pinned public PTB sample that is not in the repository, and the external references that need other software (R,
 PyDynamic, NIST Consensus Builder) were not run for any row. Deterministic
 rows print an error at or below the resolution of the stored digits, and
 analytic oracles agree to rounding; the seeded stochastic rows (the polar
@@ -3414,6 +3805,31 @@ simulated detection rates, the five-look simulation and the interpolation
 variance) print their Monte Carlo standard error beside the error. In quick
 mode the slow group-sequential boundary searches are skipped; full mode runs
 them.
+
+Rows M06, M15 and M16 follow the same rules and add the cases that fail on
+purpose. A case whose name ends in `-negative` runs the wrong procedure
+(reading a regression coefficient as the high-minus-low effect, reading a
+main effect from a resolution III half fraction, treating a shared reference
+as independent, fitting thermocouple readings without the sensor lag, using a
+white-only gyro model in the filter, updating a structure without the sensor
+mass) and is scored against the true value, so it is required to miss it; its
+error is the size of the trap, not a regression. The design row (M06)
+reproduces the stored coefficients, effects, aliases, orthogonalities, point
+counts and Lenth margins of the six DOE fixtures; it has no pure-error case,
+because the two-level design functions estimate none. The real-data row
+(M15) refuses any data file whose SHA-256 differs from the digest stored in
+the fixture, scores the StRD files marked Observed Data by log relative
+error and the NIST resistivity study by its three nested levels and ten
+probe biases, and keeps the printed level-1 values that the data do not
+reproduce as an open discrepancy. The laboratory row (M16) loads the thermal,
+IMU and structural laboratories as modules and scores their library paths
+against analytic or synthetic references: the Allan variance of white noise,
+the SP 1065 printed deviations, the shared-reference covariance, the
+sensor-lag baselines, the unit-chain frequencies, and held-out trajectories,
+sessions and an added mass. Their sizes (record length, trajectories,
+sessions and seeds) are predeclared for quick and full mode, quick mode runs
+two or three seeds and is illustrative only, and the full run of the new rows
+has not been made.
 
 ## Common pitfalls
 
@@ -3799,3 +4215,42 @@ them.
   the risk with the parameter uncertainty; compare both before shortening or
   extending an interval, and read `warnings` for a drift rate within one
   standard error of zero.
+- The mean of `n` pixels does not have `u / sqrt(n)` once the errors share a calibration or a structure: the independent-pixel value 0.209 K above is an effective sample of 6 pixels, not 20, and the shortfall grows with the grid because the common term is a floor. Propagate the full covariance, and check the answer by the coverage of its interval over simulated realizations, not by the agreement of two propagations that use the same covariance.
+- Filled and resampled pixels are not new measurements: they are linear combinations of native pixels with covariance `P Sigma P^T`, and they pass the common error through unchanged. Counting them as independent understates the uncertainty (0.199 K against 0.389 K for the half-pixel resampled mean). Saturation and masks remove pixels for a reason that depends on the value, so the valid-pixel mean is shifted (-0.228 K here); the covariance does not account for that shift.
+- `T / tau` is not derived from the number of data: SP 1065 says only "the
+  length of the data record", so pass the ratio in the sense you use and state
+  it; `N tau0 / tau` and `(N - 1) tau0 / tau` differ by one in the ratio.
+- The total-variance and modified-total-variance formulae are linear in
+  `T / tau` and become non-positive for short records; the function raises
+  instead of clipping. Use the Table 7 and Table 8 rules only for the noise type
+  you identified, and note that the Hadamard and modified Allan rules are not
+  available here.
+- A UTC conversion is only as good as the table you pass: `valid_until` is
+  your assertion that no leap second is missing before it, and a reading inside
+  an inserted second is refused rather than mapped to a neighbour. The 19 s and
+  32.184 s defaults are parameters that were not re-read from a source here.
+- Adding two `FramedVector` values adds their covariances, which is right only
+  for independent errors; vectors that share a source need a joint covariance.
+  Equal frame labels are a declaration, not a check that the axes agree.
+- A benchmark case named `...-negative` is meant to miss its oracle: its large
+  error shows that the trap is visible, and it must not be read as a
+  regression or averaged with the cases beside it. Conversely, a quick-mode
+  share of "within 1.96 MCSE" for a laboratory case rests on a handful of
+  pairs (3 to 21 in the recorded run); read the MCSE column and the seed count
+  before reading the share.
+- A split derived for a nuisance shared by every reading and independent of the
+  quantity does not carry over to a nuisance that also changes the sensitivity
+  of the readings to the quantity, or to calibration readings whose error is
+  shared with the readings: the effective variance changes. Use the stacked
+  covariance for such a design.
+- Full observability rank of the lagged system is not identifiability in
+  practice: read the eigenvalues of the information and the profile
+  likelihood on the grid of physically plausible values; a profile that rises
+  without crossing the threshold inside the grid is a practical, not a
+  structural, problem.
+- The design gain is the Laplace information only when the response is affine
+  in the parameters; for a nonlinear chain it is local at the point of
+  linearization and the posterior covariance depends on the data.
+- Without the log-determinant term a noise standard deviation among the
+  parameters is not identified; a Bayesian interval has its nominal coverage
+  averaged over the prior, not at every fixed truth.
