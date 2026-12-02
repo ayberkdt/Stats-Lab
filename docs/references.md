@@ -8429,3 +8429,30 @@ abilities." *British Journal of Psychology* 3(3), 296–322, 1910. DOI:
 [10.1111/j.2044-8295.1910.tb00207.x](https://doi.org/10.1111/j.2044-8295.1910.tb00207.x).
 Cited for the same projection; only the abstract was seen and it does not
 decide the attribution. Metadata checked against Crossref.
+
+## REF-LINDLEY-1956
+
+D. V. Lindley. "On a measure of the information provided by an experiment."
+*The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI:
+[10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for
+the expected information gain as a design criterion; only the abstract was
+seen. Metadata checked against Crossref.
+
+## REF-PUKELSHEIM-2006
+
+F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied
+Mathematics 50, 2006. DOI:
+[10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for
+the general equivalence theorem and the c-optimality criterion; the book was
+not read and the results used are checked numerically here. Metadata checked
+against Crossref.
+
+## REF-NEMHAUSER-WOLSEY-FISHER-1978
+
+G. L. Nemhauser, L. A. Wolsey and M. L. Fisher. "An analysis of
+approximations for maximizing submodular set functions - I." *Mathematical
+Programming* 14(1), 265-294, 1978. DOI:
+[10.1007/BF01588971](https://doi.org/10.1007/BF01588971). Cited for the
+greedy guarantee that requires a monotone submodular objective; the paper was
+not read, and the guarantee is not used here. Metadata checked against
+Crossref.

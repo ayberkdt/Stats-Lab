@@ -80,6 +80,13 @@ power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
 reported next to their exact power.
 
+``measurement_design`` (experimental) scores experiments with the
+observation chain: information saturation from a shared offset, Fisher
+information with parameter-dependent variance, D- and c-optimal approximate
+designs with condition-dependent noise and their equivalence-theorem
+certificates, rounding with the efficiency loss stated, and the split of a
+budget between calibration and repeated readings.
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -91,7 +98,9 @@ References:
     [REF-FRAZIER-POWELL-DAYANIK-2008], [REF-ALEXANDERIAN-2021] (linear
     optimal design), [REF-BOX-HUNTER-1961], [REF-NIST-SEMATECH-DOE]
     (factorial designs), [REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979]
-    (group-sequential boundaries).
+    (group-sequential boundaries), [REF-LINDLEY-1956], [REF-PUKELSHEIM-2006]
+    (information gain and optimal approximate designs with measurement
+    noise).
 
 """
 
@@ -202,6 +211,25 @@ from .linear_optimal_extended import (
     robust_linear_design,
     sequential_linear_design,
 )
+from .measurement_design import (
+    AllocationScore,
+    AllocationSearch,
+    COptimalResult,
+    GaussianFisherInformation,
+    MeasurementAwareDesignProblem,
+    RoundingReport,
+    c_optimal_design,
+    calibration_information_gain,
+    gaussian_fisher_information,
+    line_c_optimal_masses,
+    line_prediction_variance,
+    readings_for_information_fraction,
+    round_design_with_report,
+    search_calibration_allocation,
+    shared_offset_covariance,
+    shared_offset_information_gain,
+    shared_offset_information_limit,
+)
 from .nonlinear_optimal import (
     EIGEstimate,
     NonlinearDesignResult,
@@ -243,6 +271,23 @@ from .run_order import (
 )
 
 __all__ = [
+    "AllocationScore",
+    "AllocationSearch",
+    "COptimalResult",
+    "GaussianFisherInformation",
+    "MeasurementAwareDesignProblem",
+    "RoundingReport",
+    "c_optimal_design",
+    "calibration_information_gain",
+    "gaussian_fisher_information",
+    "line_c_optimal_masses",
+    "line_prediction_variance",
+    "readings_for_information_fraction",
+    "round_design_with_report",
+    "search_calibration_allocation",
+    "shared_offset_covariance",
+    "shared_offset_information_gain",
+    "shared_offset_information_limit",
     "IHCPSensorCandidate",
     "IHCPDesignProblem",
     "IHCPDesignEvaluation",

@@ -31680,6 +31680,62 @@ Paley construction for a prime `q = 1 (mod 4)`: `C = [[0, 1^T], [1, Q]]`, `Q[i][
 - Code: `design.factorial.lenth_test`.
 - Source: [REF-LENTH-1989]; the constants are the commonly quoted ones and were not confirmed against the paper.
 
+## Measurement-aware optimal design (ADR-0157)
+
+### EQ-MEAS-DES-001 — Information gain with a shared offset
+
+`EIG(n) = 1/2 ln(1 + v / (r / n + s))` for `y_i = theta + b + e_i`, `theta ~ N(m, v)`, `b ~ N(0, s)`, `e_i ~ N(0, r)`; limit `1/2 ln(1 + v / s)`; the fewest readings reaching a fraction `f` of the limit is `ceil(r / (v / q - s))` with `q = (1 + v / s)^f - 1`.
+
+- Domain: `v, r > 0`, `s >= 0` (`s > 0` for the limit), integer `n >= 1`, `0 < f < 1`.
+- Meaning: the mean of the readings is sufficient and has variance `r / n + s`; with `s = 0` the gain is `1/2 ln(1 + n v / r)`, with `s > 0` it saturates. The joint form `1/2 ln det(I + v 1' (r I + s 1 1')^-1 1)` gives the same value.
+- Code: `design.measurement_design.shared_offset_information_gain`, `design.measurement_design.shared_offset_information_limit`, `design.measurement_design.readings_for_information_fraction`, `design.measurement_design.shared_offset_covariance`.
+- Source: [REF-LINDLEY-1956] for the definition of the information gain; the closed form is derived here and checked against the joint log-determinant.
+
+### EQ-MEAS-DES-002 — Fisher information with parameter-dependent covariance
+
+`I_ij = mu_i' R^-1 mu_j + 1/2 tr(R^-1 R_i R^-1 R_j)`, `mu_i = d mu / d theta_i`, `R_i = d R / d theta_i`.
+
+- Domain: `z ~ N(mu(theta), R(theta))` with `R` symmetric positive definite and differentiable at the parameter.
+- Meaning: the first term is the information in the mean, the second the information in the noise level. For `z ~ N(theta, c theta^2)` the mean term is `1 / (c theta^2)` and the variance term `2 / theta^2`; at `theta = 2`, `c = 0.25` they are 1 and 0.5.
+- Code: `design.measurement_design.gaussian_fisher_information`, `design.measurement_design.GaussianFisherInformation`.
+- Source: derived here from the expected squared score of the Gaussian log-likelihood; checked by simulation.
+
+### EQ-MEAS-DES-003 — Information matrix and sensitivity function with condition-dependent noise
+
+`M(xi) = sum_i w_i f(x_i) f(x_i)' / s(x_i)`, `d(x, xi) = f(x)' M(xi)^-1 f(x) / s(x)`; `xi` is D-optimal on the design space iff `max_x d(x, xi) = p`, with equality at the support points.
+
+- Domain: a regression basis of `p` terms, noise variance `s(x) > 0` known on the candidates, nonsingular `M`.
+- Meaning: the classical Kiefer-Wolfowitz theorem for the scaled basis `f / sqrt(s)`. For quadratic regression on `[-1, 1]` with `s = 1` the design with mass 1/3 at -1, 0 and 1 has `det M = 4/27` and maximum sensitivity 3.
+- Code: `design.measurement_design.MeasurementAwareDesignProblem`, `design.measurement_design.MeasurementAwareDesignProblem.weighted_basis`, `design.measurement_design.MeasurementAwareDesignProblem.certificate`, `design.measurement_design.MeasurementAwareDesignProblem.d_optimal`, `design.measurement_design.round_design_with_report`.
+- Source: [REF-KIEFER-WOLFOWITZ-1960], [REF-PUKELSHEIM-2006]; the scaling is derived here.
+
+### EQ-MEAS-DES-004 — c-optimal approximate design and its certificate
+
+Minimize `c' M(xi)^-1 c`. A design with `c` in the range of `M` is c-optimal iff `(f(x)' M^- c)^2 <= c' M^- c` for every `x` in the design space, with equality at the support points. Iteration: `w_i <- w_i |f_i' M^-1 c| / sum_j w_j |f_j' M^-1 c|`.
+
+- Domain: nonzero contrast `c`, a finite candidate set whose uniform design has nonsingular `M`.
+- Meaning: the equivalence theorem for a linear function of the parameters; the iteration preserves positivity and the weight sum, and its fixed points make `|f_i' M^-1 c|` constant on the support. Convergence of the iteration is not proved here; the certificate is checked at the result. A c-optimal design is generally not unique on a fine grid.
+- Code: `design.measurement_design.c_optimal_design`, `design.measurement_design.COptimalResult`, `design.measurement_design.MeasurementAwareDesignProblem.c_optimal`.
+- Source: [REF-PUKELSHEIM-2006] for the theorem; the iteration is derived here.
+
+### EQ-MEAS-DES-005 — Straight-line c-optimal end-point masses
+
+`V(w, x0) = (1, x0) M^-1 (1, x0)' = (1 - 2 m1 x0 + x0^2) / (1 - m1^2)` with `m1 = 2 w - 1` for masses `w` at `+1` and `1 - w` at `-1`; the minimum over `m1` is at `m1 = x0`, masses `(1 +- x0) / 2`, and `V = 1`.
+
+- Domain: `E y = b0 + b1 x` on `[-1, 1]`, `|x0| < 1`.
+- Meaning: for `x0 = 0.6` equal masses give `V = 1.36` and the c-optimal masses 0.2 and 0.8 give 1, the bound `e1' M e1 = 1` valid for every design; `det M = 1 - x0^2 = 0.64` stays positive.
+- Code: `design.measurement_design.line_prediction_variance`, `design.measurement_design.line_c_optimal_masses`.
+- Source: derived here from the inverse of the `2 x 2` moment matrix.
+
+### EQ-MEAS-DES-006 — Information gain about theta with calibration readings
+
+Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b + d_k`, `d_k ~ N(0, r_c)` (`k` of them); precision of `(theta, b)` `P = [[1/v + n/r, n/r], [n/r, 1/s + n/r + k/r_c]]`, `Var(theta | data) = P_22 / det P`, `EIG_theta = 1/2 ln(v / Var(theta | data))`.
+
+- Domain: `v, s, r, r_c > 0`, integers `n, k >= 0`.
+- Meaning: the gain about `theta` after marginalizing the offset; `k = 0` gives EQ-MEAS-DES-001, `n = 0` gives 0. Calibration alone carries no information about `theta`, but adds to it once a reading exists, so the gain of a set of readings is not submodular here and an exhaustive search is used.
+- Code: `design.measurement_design.calibration_information_gain`, `design.measurement_design.search_calibration_allocation`, `design.measurement_design.AllocationScore`, `design.measurement_design.AllocationSearch`.
+- Source: derived here from the Gaussian posterior precision; [REF-LINDLEY-1956] for the information gain, [REF-NEMHAUSER-WOLSEY-FISHER-1978] for the submodularity setting.
+
 ## Prospective planning: power, precision and sequential looks (ADR-0153)
 
 ### EQ-MEAS-PLAN-001 — One-way ANOVA power from the noncentral F distribution
