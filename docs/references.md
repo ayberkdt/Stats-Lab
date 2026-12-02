@@ -9107,6 +9107,15 @@ extraction of the PDF, with pages 2 to 7 rendered because the symbol for the
 group-size ratio was lost in the extraction. The original Farrington and
 Manning (1990) paper was not read. A DOI was not checked.
 
+## REF-METAFOR-SOURCE-5-2-1
+
+R source of the metafor package, version 5.2-1 (GPL >= 2), file `R/rma.uni.r` of
+the CRAN mirror https://github.com/cran/metafor/blob/master/R/rma.uni.r,
+read as text only (never run): lines 1487-1494 (HE), 1499-1509 (DL), 1654-1672
+(SJ), 1725-1740 (PM) and 1785-1817 (ML and REML scoring) of the local copy
+`rma.uni.R`. Cited for the definitions of the heterogeneity estimators; the
+source of the 2010 paper's estimators.
+
 ## REF-VIECHTBAUER-2010
 
 Wolfgang Viechtbauer. "Conducting Meta-Analyses in R with the metafor
@@ -9117,3 +9126,12 @@ Knapp-Hartung tests, the omnibus statistic `QM`, the residual-heterogeneity
 statistic `QE`, and the BCG worked example; read from the text extraction of
 the PDF, with pages 17 to 20 rendered where table columns were scrambled. The
 paper names the estimators of `tau^2` and prints results, not their formulas.
+For the estimators of `tau^2` the passages read are Section 2.4 (the list of
+estimators) and Section 3.6 (closed forms against Fisher scoring); for the
+BCG example Section 3.4 (the REML results and `confint`, p. 14) and Section
+3.5 (`leave1out`, and the permutation tests on pp. 35 to 37 with the exact
+`p = 0.0015` and the approximate `p* = 0.0232`), all from the text extraction
+of the PDF (no page images rendered for these passages). The paper prints
+no formula for the Hedges, DerSimonian-Laird, Sidik-Jonkman and Paule-Mandel
+estimators and no value for them on the BCG data. The article address
+https://www.jstatsoft.org/article/view/v036i03 was not fetched here.
