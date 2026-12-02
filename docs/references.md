@@ -8429,3 +8429,12 @@ abilities." *British Journal of Psychology* 3(3), 296–322, 1910. DOI:
 [10.1111/j.2044-8295.1910.tb00207.x](https://doi.org/10.1111/j.2044-8295.1910.tb00207.x).
 Cited for the same projection; only the abstract was seen and it does not
 decide the attribution. Metadata checked against Crossref.
+
+## REF-JULIER-UHLMANN-1997
+
+Simon J. Julier and Jeffrey K. Uhlmann. "A non-divergent estimation algorithm
+in the presence of unknown correlations." *Proceedings of the 1997 American
+Control Conference* (Albuquerque), 2369-2373, 1997. DOI:
+[10.1109/ACC.1997.609105](https://doi.org/10.1109/ACC.1997.609105). Cited for
+covariance intersection; only the abstract was read, the consistency proof was
+not. Metadata checked against Crossref.

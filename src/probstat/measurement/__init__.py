@@ -58,6 +58,14 @@ Main entry points:
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
+    ``fuse_independent``, ``covariance_intersection`` and
+        ``random_walk_steady_state``: fusion of independent estimates, the
+        consistent fusion under unknown cross-correlation with the variance
+        that independence would wrongly claim, and the Kalman baseline;
+        ``identifiability_report`` gives the rank and null space of a
+        whitened Jacobian, and ``offset_intercept_jacobian`` the design that
+        needs a calibration anchor.
+
     The seeded run plan is ``probstat.design.randomized_run_order``; the
     campaign report is ``probstat.workflow.calibration_report``.
 
@@ -153,6 +161,21 @@ from .detection import (
     fieller_set,
     normal_detection_limits,
     poisson_critical_count,
+)
+from .fusion import (
+    CovarianceIntersection,
+    FusionResult,
+    IdentifiabilityReport,
+    RandomWalkSteadyState,
+    SimulatedFilterError,
+    covariance_intersection,
+    fisher_information,
+    fuse_independent,
+    identifiability_report,
+    offset_intercept_jacobian,
+    random_walk_riccati,
+    random_walk_steady_state,
+    simulate_random_walk_filter,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .instruments import (
@@ -285,6 +308,19 @@ from .signal import (
 
 __all__ = [
     "REQUIRED_COLUMNS",
+    "CovarianceIntersection",
+    "FusionResult",
+    "IdentifiabilityReport",
+    "RandomWalkSteadyState",
+    "SimulatedFilterError",
+    "covariance_intersection",
+    "fisher_information",
+    "fuse_independent",
+    "identifiability_report",
+    "offset_intercept_jacobian",
+    "random_walk_riccati",
+    "random_walk_steady_state",
+    "simulate_random_walk_filter",
     "HoldoutCheck",
     "HoldoutSplit",
     "IndicationRecord",

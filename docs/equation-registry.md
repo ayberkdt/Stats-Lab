@@ -31633,6 +31633,62 @@ Replicate: `n* ~ Multinomial(N, p)`, `m_i = max(0, n*_i + e_i)` with `e_i ~ N(0,
 - Code: `measurement.interlaboratory.combine_results`, `measurement.interlaboratory.ResultCombination`.
 - Source: [REF-JCGM-100-2008, Annex G.4], [REF-POSSOLO-2015, Example E12] (read).
 
+## Measurement fusion and identifiability (ADR-0156)
+
+### EQ-MEAS-FUS-001 — Fusion of independent estimates in information form
+
+`P = (sum_i P_i^-1)^-1`, `x = P sum_i P_i^-1 x_i`.
+
+- Domain: two or more estimates of the same vector with symmetric positive-definite covariances and independent errors.
+- Meaning: for `P1 = diag(1, 4)` and `P2 = diag(4, 1)` the result is `0.8 I`. When the errors share a calibration or a reference the claimed variance is too small; covariance intersection is the consistent alternative.
+- Code: `measurement.fusion.fuse_independent`, `measurement.fusion.FusionResult`.
+- Source: standard linear-Gaussian estimation, [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read); checked here against the closed form.
+
+### EQ-MEAS-FUS-002 — Covariance intersection
+
+`P^-1 = w P1^-1 + (1 - w) P2^-1`, `x = P (w P1^-1 x1 + (1 - w) P2^-1 x2)`, `0 <= w <= 1`.
+
+- Domain: two estimates of the same vector, covariances symmetric positive definite, cross-correlation unknown. The result is consistent for every cross-correlation under the assumptions of the source; it is not a general optimal Bayesian fusion.
+- Meaning: `P1 = diag(1, 4)`, `P2 = diag(4, 1)` give `w = 0.5` and `P = 1.6 I`, twice the `0.8 I` that independent fusion claims.
+- Code: `measurement.fusion.covariance_intersection`, `measurement.fusion.CovarianceIntersection`.
+- Source: [REF-JULIER-UHLMANN-1997] (abstract only read; the consistency proof was not read).
+
+### EQ-MEAS-FUS-003 — Optimal covariance-intersection weight
+
+With `A = P1^-1`, `B = P2^-1`, `M(w) = w A + (1 - w) B`: `d/dw tr(M^-1) = -tr(M^-1 (A - B) M^-1)` and `d/dw log det(M^-1) = -tr(M^-1 (A - B))`; the weight is the root of the derivative in `[0, 1]`, or the endpoint where it keeps one sign.
+
+- Domain: `A`, `B` symmetric positive definite. Both objectives are convex in `w` (the matrix inverse is operator convex and `log det` is concave), so the derivative is non-decreasing and bisection finds the global minimum; if the objective does not depend on `w` the weight `0.5` is returned.
+- Meaning: the trace objective is symmetric for the fixture and its minimum is at `w = 0.5`; a far more precise estimate takes the whole weight (`w = 1`).
+- Code: `measurement.fusion.covariance_intersection`.
+- Source: derived here from the matrix-derivative identity `d M^-1 = -M^-1 dM M^-1`; checked against a grid of 1001 weights in the tests.
+
+### EQ-MEAS-FUS-004 — Steady state of a random walk in white noise
+
+`x_k = x_(k-1) + w_k`, `z_k = x_k + v_k`, `Var w = q`, `Var v = r`: `P^2 - q P - q r = 0`, `P^- = (q + sqrt(q^2 + 4 q r)) / 2`, `K = P^- / (P^- + r)`, `P = (1 - K) P^-`.
+
+- Domain: `q > 0`, `r > 0`; the Riccati iteration `P_(k+1)^- = (1 - K_k) P_k^- + q` converges from any positive start.
+- Meaning: `q = 0.04`, `r = 1` give `P^- = 0.2209975124` and `K = P = 0.1809975124`; for `r = 1` the gain and the posterior variance coincide because `P = r K`.
+- Code: `measurement.fusion.random_walk_steady_state`, `measurement.fusion.random_walk_riccati`, `measurement.fusion.simulate_random_walk_filter`.
+- Source: scalar case of [EQ-FILT-KF-005]; [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read).
+
+### EQ-MEAS-FUS-005 — Whitened Jacobian rank and Fisher information
+
+`Sigma = L L'`, `J_w = L^-1 J diag(s)`, `J_w = U diag(sigma) V'`, rank `= #{sigma_k > tol sigma_1}`, null directions `= columns of V for the remaining sigma_k`, Fisher information `F = J' Sigma^-1 J` (unscaled).
+
+- Domain: Gaussian observation noise with covariance `Sigma`, parameter scales `s > 0`, a Jacobian evaluated at one parameter value. Full rank is local identifiability at that point; it does not prove global identifiability, and a nonzero singular value may still lie below the noise level.
+- Meaning: the default threshold is `max(m, n) 2^-52` relative to the largest singular value; a Jacobian with finite-difference error needs a threshold justified by its numerical scale.
+- Code: `measurement.fusion.identifiability_report`, `measurement.fusion.IdentifiabilityReport`, `measurement.fusion.fisher_information`.
+- Source: rank and null-space reading of structural and practical non-identifiability after [REF-RAUE-ETAL-2009] (abstract only read; the profile-likelihood method itself is not implemented here).
+
+### EQ-MEAS-FUS-006 — Offset and intercept confounding and the calibration anchor
+
+`z_i = c + b + e_i` (i = 1..n) gives rows `(1, 1)` of the Jacobian for `(c, b)`, rank 1 with null direction `(1, -1) / sqrt 2`; the anchor `z_cal = b + e` adds the row `(0, 1)`, `J'J = [[n, n], [n, n + 1]]`, rank 2.
+
+- Domain: the physical intercept `c` and the sensor offset `b` enter every reading only through `c + b`.
+- Meaning: for `n = 5` the singular values are `sqrt 10 = 3.16228` and zero without the anchor, and `3.24422`, `0.689248` with it (the eigenvalues of `J'J` are `(11 +- sqrt 101) / 2`). One independent calibration reading resolves one direction; it does not make a discrepancy term identifiable.
+- Code: `measurement.fusion.offset_intercept_jacobian`, `measurement.fusion.identifiability_report`.
+- Source: derived here; the confounding of a calibration parameter and a discrepancy is discussed in [REF-KENNEDY-OHAGAN-2001] and [REF-BRYNJARSDOTTIR-OHAGAN-2014] (abstracts only read).
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction
