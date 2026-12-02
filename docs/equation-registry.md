@@ -31489,6 +31489,42 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `uq.source_records.SourceGraphRecord.from_graph`, `uq.source_records.SourceGraphRecord.to_graph`, `uq.source_records.SourceGraphRecord.from_dict`, `uq.source_records.SourceGraphRecord.from_json`, `uq.source_records.SourceGraphRecord.canonical_json`.
 - Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest and [EQ-MEAS-SRC-002] for the source record; [REF-NIST-FIPS-180-4] for SHA-256.
 
+### EQ-MEAS-SRC-020 — Fisher information and score of a Gaussian model with a parameter-dependent covariance
+
+`y ~ N(mu(theta), R(theta))`, `I_ij = mu_i' R^-1 mu_j + 1/2 tr(R^-1 R_i R^-1 R_j)`, `s_i = mu_i' R^-1 r + 1/2 (r' R^-1 R_i R^-1 r - tr(R^-1 R_i))`, `r = y - mu`, `mu_i = d mu / d theta_i`, `R_i = d R / d theta_i`.
+
+- Domain: `R(theta)` symmetric positive definite and differentiable at the parameter; the mean and covariance derivatives are exact when given and central differences with step `h (1 + |theta_i|)` otherwise.
+- Meaning: the score has mean zero and covariance `I(theta)` at the true parameter, and `I(theta)` is the negative Hessian of the expected log-likelihood at that parameter. When `R` does not depend on `theta` every `R_i` is zero and `I = J' R^-1 J`, the information of [EQ-MEAS-SRC-012] (checked at relative 1e-12). For `n` independent readings `N(mu, s2)` with `theta = (mu, s2)` the matrix is `diag(n / s2, n / (2 s2^2))`.
+- Code: `design.covariance_design.ParameterGaussianModel`, `design.covariance_design.ParameterGaussianModel.information`, `design.covariance_design.ParameterGaussianModel.score`, `design.covariance_design.ParameterGaussianModel.log_likelihood`, `design.covariance_design.fixed_covariance_model`.
+- Source: the information is [EQ-MEAS-DES-002]; the score is derived here from the Gaussian log-density (derivative of `-1/2 ln det R - 1/2 r' R^-1 r`) and checked by central differences of a dense Gauss-Jordan log-density, the Hessian of the closed-form expected log-likelihood by Richardson-extrapolated differences, and seeded simulation within Monte Carlo standard errors. No external source was read for it.
+
+### EQ-MEAS-SRC-021 — D and A criteria of candidate designs with a parameter-dependent covariance
+
+`D = ln det I(theta0)` (larger is better), `A = tr(I(theta0)^-1)` (smaller is better).
+
+- Domain: candidate designs each given as a model of [EQ-MEAS-SRC-020], compared at one parameter value; an information matrix that is not positive definite, or whose squared Cholesky pivot is below 1e-12 of its diagonal entry, scores `D = -inf` and `A = inf`.
+- Meaning: the ranking is local, because the information of a design depends on the parameter through both the mean and the covariance; ties keep the input order. For readings `N(beta x, s^2 + kappa beta^2 x^2)` the ranking of the ten three-point subsets of a grid equals the ranking of the closed-form scalar sums, and the D-best subset differs from the one that maximises the product of the mean information of `beta` and the information of `s`, which drops the covariance term of `beta` and the cross term.
+- Code: `design.covariance_design.rank_designs`, `design.covariance_design.DesignScore`.
+- Source: the D and A criteria are the textbook ones ([REF-PUKELSHEIM-2006], [REF-ATKINSON-DONEV-TOBIAS-2007]); the ranking function is derived here and checked by brute force over all subsets.
+
+### EQ-MEAS-SRC-022 — Source-graph likelihood as the problem of an inverse study
+
+`G = m`, `Gamma = Sigma`, data `T(y)`, prior `theta_i ~ N(mean_i, sd_i^2)`, `log L(theta; y) = -1/2 ||Sigma^-1/2 (G(theta) - T(y))||^2 - 1/2 (n ln 2 pi + ln det Sigma) + ln |det dT/dy|`.
+
+- Domain: a `SourceLikelihood` and the `SourceGraph` it was built from (their covariances must be equal); the constant `ln |det dT/dy|` is read as the gap between the full log-density and the Gaussian part at the prior mean, which is valid because it does not depend on `theta`.
+- Meaning: the study's likelihood has no normalizing constant; the wrapper adds the constant and the Jacobian term, so that its `log_likelihood` equals `SourceLikelihood.log_likelihood` at every `theta` (checked at relative 1e-12, with and without a log change of variables) and its maximiser is the same point. The study's MAP maximises likelihood times prior and zeroes the source gradient plus the prior gradient.
+- Code: `workflow.source_inverse.source_inverse_problem`, `workflow.source_inverse.SourceInverseProblem`, `workflow.source_inverse.SourceForwardModel`.
+- Source: derived here from [EQ-MEAS-SRC-012] and the posterior of [EQ-INV-LAPX-001]; the adapter has the structure of [EQ-WF-CHAININV-001].
+
+### EQ-MEAS-SRC-023 — Recorded run of a source-likelihood inverse study
+
+`run digest = sha256(canonical_json({kind, schema_version, label, seed, graph_digest, data_digest, mean_model, data_transformation, prior_mean, prior_sd, map, log_likelihood_at_map, converged}))`, `data_digest = sha256(canonical_json({data: [y_1, ..., y_n]}))`.
+
+- Domain: a `SourceInverseProblem`; `graph_digest` is the digest of the `SourceGraphRecord` of [EQ-MEAS-SRC-014]; the identifiers of the mean model and of the data transformation are text the caller states and the callables are not hashed.
+- Meaning: equal inputs and seed give equal text and digest; a change of any field, of one source uncertainty (through the graph digest) or of one datum changes the run digest. `from_dict` and `from_json` refuse another kind, an unknown schema version, an unknown or missing field and a digest that differs from the content; `matches` tells whether a graph and a data vector are the recorded ones.
+- Code: `workflow.source_inverse.SourceInverseRun`, `workflow.source_inverse.SourceInverseProblem.run`.
+- Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest, [EQ-MEAS-SRC-014] for the graph digest and [REF-NIST-FIPS-180-4] for SHA-256.
+
 ### EQ-MEAS-CAL-001 — Ordinary least-squares straight line
 
 `z = a x + b`; `a = S_xz / S_xx`, `b = z_bar - a x_bar`, `s^2 = sum r_i^2 / (n - 2)`, `Var(a) = s^2 / S_xx`, `Var(b) = s^2 (1/n + x_bar^2 / S_xx)`, `Cov(a, b) = -x_bar s^2 / S_xx`.
