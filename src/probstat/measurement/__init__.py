@@ -369,6 +369,13 @@ from .consistency import (
     normalized_statistics_test,
     screen_inconsistent,
 )
+from .cubature_fifth_degree import (
+    FifthDegreeRule,
+    cubature5_expectation,
+    cubature5_kalman_filter,
+    cubature5_rts_smoother,
+    fifth_degree_rule,
+)
 from .cubature_smoother import (
     CubatureFiltered,
     CubatureSmoothed,
@@ -567,6 +574,13 @@ from .inference_vector import (
     power_scaled_normal_posterior,
     power_scaling_importance,
     vector_sbc,
+)
+from .initial_sequence import (
+    InitialSequence,
+    greatest_convex_minorant,
+    initial_sequence_estimates,
+    initial_sequence_thinned_sampler,
+    initial_sequence_thinning_rule,
 )
 from .instrument_chain import (
     AccuracyStatement,
@@ -1946,4 +1960,14 @@ __all__ = [
     "tv_objective",
     "tv_piecewise_constant_solution",
     "tv_reconstruction",
+    "FifthDegreeRule",
+    "InitialSequence",
+    "cubature5_expectation",
+    "cubature5_kalman_filter",
+    "cubature5_rts_smoother",
+    "fifth_degree_rule",
+    "greatest_convex_minorant",
+    "initial_sequence_estimates",
+    "initial_sequence_thinned_sampler",
+    "initial_sequence_thinning_rule",
 ]
