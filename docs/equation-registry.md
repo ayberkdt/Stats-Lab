@@ -32276,6 +32276,51 @@ Standardised units: `xbarbar = mu0 + sigma z`, `sigma_hat = sigma w`, process me
 - Code: `measurement.msa_bayes_arl.shewhart_conditional_arl`, `measurement.msa_bayes_arl.ewma_conditional_arl`, `measurement.msa_bayes_arl.shewhart_arl_estimated`, `measurement.msa_bayes_arl.ewma_arl_estimated`, `measurement.msa_bayes_arl.EstimatedBaselineArl`.
 - Source: derived here; the EWMA statistic is that of [REF-ROBERTS-1959] as used in [EQ-MEAS-QC-011]. Checked against the geometric run length, the Brook-Evans chain of [EQ-MEAS-QC-012], seeded simulations of whole charts with the reference samples drawn and a Monte Carlo average of the conditional run length, in `tests/test_measurement_msa_bayes_arl.py`.
 
+### EQ-MEAS-MSA-030 — Nested gauge layout: Satterthwaite intervals for components and shares
+
+With `MS_E`, `MS_P(O)`, `MS_O` on `nu_E = o b (r - 1)`, `nu_P = o (b - 1)`, `nu_O = o - 1` degrees of freedom and `E_E = sigma_e^2`, `E_P = E_E + r sigma_P(O)^2`, `E_O = E_P + b r sigma_O^2`, every combination `theta = a_e sigma_e^2 + a_P sigma_P(O)^2 + a_O sigma_O^2` equals `sum c_k E_k` with `c_E = a_e - a_P / r`, `c_P = a_P / r - a_O / (b r)`, `c_O = a_O / (b r)`; estimate `L = sum c_k MS_k`; `L approx theta chi^2_nu / nu` with `nu = (sum c_k E_k)^2 / sum (c_k E_k)^2 / nu_k` (the `E_k` replaced by `MS_k`); interval `nu L / chi^2_(nu, (1+p)/2)` to `nu L / chi^2_(nu, (1-p)/2)`. A share `theta = N / D` (`N = sum a_k E_k` contained in `D = sum b_k E_k`): for a trial `theta` let `d_k = a_k - theta b_k`, `T = sum d_k MS_k`, `se^2 = 2 sum d_k^2 MS_k^2 / nu_k`, `s_k = d_k^2 MS_k^2 / nu_k`, `nu_theta = (sum s_k)^2 / sum (s_k^2 / nu_k)`; the interval is the connected set of `theta` in `[0, 1]` containing the estimate with `|T| / se <= t_(nu_theta, (1+p)/2)`.
+
+- Domain: balanced nested layout, `o, b, r >= 2`; independent normal effects; positive estimate for the Satterthwaite pivot (otherwise the lower end is 0 and the upper end bounds the positive-coefficient part), positive denominator for a share.
+- Meaning: the moment matching is exact in its first two moments for the true `E_k` (checked against `2 E[L]^2 / Var(L)` with `Var(L) = 2 tr((M Sigma)^2)` of dense projection matrices); with one mean square (the repeatability) it is the exact chi-square interval. The other intervals are approximations: coverage at 0.95 in 250 seeded 4 x 5 x 2 studies with `sigma_e^2 = 1`, `sigma_P^2 = 2`, `sigma_O^2 = 1.5` was 0.948 (repeatability), 0.972 (part), 0.940 (operator), 0.968 (gauge `sigma_e^2 + sigma_O^2`), 0.920 (total) with Monte Carlo standard errors 0.010 to 0.017, and 0.992, 0.992 and 0.832 for the gauge, part and operator shares: the share intervals are conservative for two shares and too short for the operator share, which rests on 3 degrees of freedom.
+- Code: `measurement.msa_nested_destructive.satterthwaite_interval`, `measurement.msa_nested_destructive.share_interval`, `measurement.msa_nested_destructive.nested_gauge_intervals`, `measurement.msa_nested_destructive.NestedIntervals`.
+- Source: derived here; the method is named after [REF-SATTERTHWAITE-1946] (not read for this record). Checked against the expected mean squares and variances of explicit projection matrices, against `mls_interval` for one term and by the seeded simulation above, in `tests/test_measurement_msa_nested_consensus.py`.
+
+### EQ-MEAS-MSA-031 — Destructive gauge layout: batches as the sampling unit and what is not identified
+
+`y_ij = mu + B_i + w_ij`, `i <= m` batches, `j <= n` parts per batch read once; `w_ij` combines the part-to-part variation inside a batch `sigma_P^2` and the repeatability `sigma_e^2`; `MS_B = n sum_i (ybar_i - ybar)^2 / (m - 1)` and `MS_W = sum_ij (y_ij - ybar_i)^2 / (m (n - 1))`; `E(MS_W) = sigma_P^2 + sigma_e^2 = sigma_w^2`, `E(MS_B) = sigma_w^2 + n sigma_B^2`; estimators `sigma_w^2 = MS_W`, `sigma_B^2 = (MS_B - MS_W) / n`.
+
+- Domain: balanced layout, `m, n >= 2`; independent normal batch effects and within-batch deviations.
+- Meaning: the covariance of the readings depends on `sigma_P^2` and `sigma_e^2` only through their sum, so two parameter sets with equal `sigma_w^2` give the same distribution and the Fisher information of `(sigma_B^2, sigma_P^2, sigma_e^2)` has two identical rows (determinant 0, rank 2; verified with exact rational arithmetic for `m = n = 3`). The repeatability is bounded by `0 <= sigma_e^2 <= sigma_w^2`, never estimated, and the gauge share of the total variance is bounded, not estimated.
+- Code: `measurement.msa_nested_destructive.destructive_gauge_study`, `measurement.msa_nested_destructive.DestructiveGaugeStudy`.
+- Source: derived here; the sums of squares and expected mean squares are checked against dense projection matrices and `tr(A Sigma) / df`, in `tests/test_measurement_msa_nested_consensus.py`. [REF-SEARLE-CASELLA-MCCULLOCH-1992] (not read for this record).
+
+### EQ-MEAS-MSA-032 — Destructive gauge layout: intervals and identification by a separate repeated study
+
+Within: `nu_W MS_W / sigma_w^2 ~ chi^2_(nu_W)`, exact interval `nu_W MS_W / chi^2_(nu_W, (1+p)/2)` to `nu_W MS_W / chi^2_(nu_W, (1-p)/2)`; batch `sigma_B^2` and total `sigma_B^2 + sigma_w^2 = MS_B / n + (1 - 1/n) MS_W` by the Satterthwaite construction of [EQ-MEAS-MSA-030] with `c = (1/n, -1/n)` and `(1/n, 1 - 1/n)`; batch share `rho = lambda / (1 + lambda)`, `lambda = sigma_B^2 / sigma_w^2`, `F = MS_B / MS_W ~ (1 + n lambda) F(nu_B, nu_W)`, so `lambda in ((F / F_((1+p)/2) - 1) / n, (F / F_((1-p)/2) - 1) / n)` cut at 0 (exact). With a separate repeated study of the same gauge (`MS_R` on `nu_R`, independent): `sigma_e^2 = MS_R` (exact chi-square interval) and `sigma_P^2 = MS_W - MS_R` (Satterthwaite with `c = (0, 1, -1)`).
+
+- Domain: as [EQ-MEAS-MSA-031]; the repeated study measures the same gauge on a stable reference, so that its mean square estimates `sigma_e^2`.
+- Meaning: the within interval and the batch-share interval are exact and the batch and total intervals approximate. Coverage at 0.95 in 1000 seeded 6 x 4 studies with `sigma_B^2 = 2`, `sigma_w^2 = 1`: 0.946 (within), 0.953 (share), 0.961 (batch), 0.918 (total), Monte Carlo standard error 0.007 at 0.95. Without the repeated study `identifiable` is false and the repeatability bound is `[0, upper end of the within interval]`.
+- Code: `measurement.msa_nested_destructive.destructive_gauge_intervals`, `measurement.msa_nested_destructive.DestructiveIntervals`.
+- Source: derived here; the pivots are checked by evaluating the distribution quantiles at the interval ends and by the seeded simulation above, in `tests/test_measurement_msa_nested_consensus.py`.
+
+### EQ-MEAS-MSA-033 — Consensus value with correlated laboratory effects: generalized least squares
+
+`x = mu 1 + lambda + e`, `lambda ~ N(0, tau^2 C)`, `e ~ N(0, diag(u^2))`, `Sigma = tau^2 C + diag(u^2)`; `C` has unit diagonal, entry `rho` for two different laboratories of one group (or the stated pairwise correlations) and 0 elsewhere; `mu_hat = 1' Sigma^-1 x / 1' Sigma^-1 1`, weights `w = Sigma^-1 1 / 1' Sigma^-1 1` (sum 1, possibly negative), `Var(mu_hat) = 1 / 1' Sigma^-1 1`. With `tau^2` estimated by one of the estimators of [EQ-MEAS-ILC-001] using the same `C`.
+
+- Domain: `Sigma` positive definite; `tau^2` and `C` known or estimated as stated; at least two results.
+- Meaning: at `rho = 0` the fit equals the random-effects consensus of [EQ-MEAS-ILC-001] (mean and model-based uncertainty at 1e-12 for DL, PM, REML, FE; ML differs only in the reported uncertainty) and reproduces `mu_DL = 10.24341556` and `tau2_DL = 0.04568831717` of the laboratory example; the dense solution by exact rational arithmetic agrees at 1e-10; for one group with equal `u`, `Var = tau^2 rho + (tau^2 (1 - rho) + u^2) / n`. A negative weight means a laboratory strongly correlated with others serves to correct them.
+- Code: `measurement.consensus_correlated.correlated_consensus`, `measurement.consensus_correlated.group_effect_covariance`, `measurement.consensus_correlated.CorrelatedConsensus`.
+- Source: derived here (textbook generalized least squares for a known covariance); checked against the exact rational solution, the equicorrelated closed form, the stored fixture and the existing consensus fit, in `tests/test_measurement_msa_nested_consensus.py`.
+
+### EQ-MEAS-MSA-034 — Coverage of the consensus interval when the correlation is ignored
+
+An analyst who ignores the correlation uses `w0_i = (1 / (tau^2 + u_i^2)) / sum_j 1 / (tau^2 + u_j^2)`, states `u_0 = 1 / sqrt(sum_j 1 / (tau^2 + u_j^2))` and the interval `mu_0 +- z u_0`; the true standard deviation of `mu_0` is `u_true = sqrt(w0' Sigma w0)`, so the coverage is `2 Phi(z u_0 / u_true) - 1` (both estimators are unbiased); the design effect is `Var(mu_hat) / u_0^2`.
+
+- Domain: as [EQ-MEAS-MSA-033], `tau^2` known.
+- Meaning: for 8 laboratories in groups of 3, 3 and 2 with `tau^2 = 0.05` and `rho = 0.7` the stated uncertainty is 0.689 of the true one and the coverage of the nominal 0.95 interval is 0.823; the simulation of 4000 seeded data sets gave 0.835 (ignored, Monte Carlo standard error 0.006) and 0.954 (modelled, 0.003); with `tau^2` estimated by the DL estimator and the correlation modelled the coverage was 0.876, which shows the cost of estimating `tau^2` from 8 correlated results and is reported, not corrected.
+- Code: `measurement.consensus_correlated.CorrelatedConsensus` (fields `independent_mu`, `independent_u_stated`, `independent_u_true`, `coverage_ignoring`, `design_effect`).
+- Source: derived here; checked by the seeded simulation above, in `tests/test_measurement_msa_nested_consensus.py`.
+
 ### EQ-MEAS-AGR-001 — Bland-Altman limits, trend and conversion
 
 `d_i = a_i - b_i`, `A_i = (a_i + b_i) / 2`; limits `dbar +- k s_d`; bias interval `dbar +- t_(1 - alpha/2, n - 1) s_d / sqrt(n)`; trend `d = alpha + beta A` by least squares; conversion `a = alpha / (1 - beta/2) + b (1 + beta/2) / (1 - beta/2)` with residual `s_res / (1 - beta/2)`.
