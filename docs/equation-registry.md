@@ -31635,6 +31635,60 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 - Code: `measurement.calibration_eiv.calibrate_chain_response`, `measurement.calibration_eiv.ChainCalibration`, `measurement.calibration_eiv.CalibratedResponseStage`.
 - Source: [EQ-MEAS-INST-003] for the response, [EQ-MEAS-CAL-019] and [EQ-MEAS-CAL-020] for the fit; the replacement of the stage is derived here.
 
+### EQ-MEAS-CAL-024 — Structural straight line with normal true reference values
+
+`(x_i, z_i) ~ N((mu, a mu + b), Sigma)`, `Sigma = [[s + vx, a s], [a s, a^2 s + vz]]`; known ratio `vz = lam vx`: `a = Deming(Sxx, Szz, Sxz; lam)`, `vx = (Sxx - Sxz / a) / n`, `s = Sxz / (n a)`; known variances: `p = Sxx / (n vx)`, `q = Szz / (n vz)`, `c = Sxz / (n sqrt(vx vz))`, `r = (p + q) / 2 + sqrt((p - q)^2 / 4 + c^2)`, `a = sqrt(vz) (r - p) / (sqrt(vx) c)`, `s = (r - 1) / (1 / vx + a^2 / vz)`.
+
+- Domain: `n >= 3` pairs with distinct references and `Sxz != 0`; either a finite positive variance ratio `lam = vz / vx` (the scale of the errors is then estimated) or both error variances known and positive; for known variances `r > 1`.
+- Meaning: the true reference values `xi_i` are independent `N(mu, s)` (the structural model) and the observed pairs are bivariate normal, so the sample means are the ML means (`b = mean_z - a mean_x`) and the covariance is `D + s v v'`, `v = (1, a)`, `D = diag(vx, vz)`. With a known ratio the five moment equations are met exactly and give the Deming slope of [EQ-MEAS-CAL-002]; with known variances the profile in `s` is closed and the slope maximises `v' D^-1 T D^-1 v / v' D^-1 v`, `T = S / n`, i.e. the largest eigenvalue of `D^(-1/2) T D^(-1/2)`, which again gives the Deming slope for the ratio `vz / vx` (the stated variances additionally fix the scale). The structural and the functional (fixed `xi_i`, [EQ-MEAS-CAL-019]) models therefore share the slope; they differ in the error variance: the functional ML estimate is `R / (2 n)` and the structural one `R / n`, `R = sum (z - a x - b)^2 / (lam + a^2) = Sxx - Sxz / a`, exactly twice as large. The OLS slope is attenuated: `OLS = a s / (s + vx)`, the reliability ratio. The estimate is a boundary solution when the stated variances explain all the spread (`r <= 1`), which raises an error. Standard errors of the structural estimates are not given.
+- Code: `measurement.calibration_bayes.structural_line_fit`, `measurement.calibration_bayes.StructuralLineFit`.
+- Source: the functional and structural distinction as stated in the roadmap [REF-FULLER-1987], [REF-CARROLL-ET-AL-2006] and the Deming slope [EQ-MEAS-CAL-002]; the moment solution, the eigenvalue form of the known-variance case and the factor two are derived here.
+
+### EQ-MEAS-CAL-025 — Classical and inverse estimators of an unknown reference value
+
+`x_C = xbar + (z0 - zbar) Sxx / Sxz`, `x_I = xbar + (z0 - zbar) Sxz / Szz`, `x_I - xbar = r^2 (x_C - xbar)`, `r^2 = Sxz^2 / (Sxx Szz)`.
+
+- Domain: `n >= 3` calibration pairs with exact distinct references, indications not all equal and `Sxz != 0`; a new indication `z0` (the mean of its readings).
+- Meaning: the classical estimator inverts the regression of `z` on `x` ([EQ-MEAS-CAL-004]); the inverse (Krutchkoff-type) estimator regresses `x` on `z` and evaluates at `z0`. The inverse estimate is the classical one shrunk towards the mean reference value by the factor `r^2`, exactly, which is why it can have smaller mean squared error near the centre of the calibration range and is biased at the ends. The library offers the classical estimator by default and the inverse one as a labelled alternative, and compares them by a seeded paired simulation that reports bias, mean squared error and the Monte Carlo standard error of each mean squared error. No uncertainty statement is attached to the inverse estimator.
+- Code: `measurement.calibration_bayes.compare_inverse_estimators`, `measurement.calibration_bayes.InverseEstimatorComparison`, `measurement.calibration_bayes.estimator_error_study`, `measurement.calibration_bayes.EstimatorErrorStudy`, `measurement.calibration_bayes.EstimatorErrorRow`.
+- Source: the estimators as named in the roadmap and reviewed in [REF-OSBORNE-1991]; the shrinkage identity and the simulation design are derived here.
+
+### EQ-MEAS-CAL-026 — Posterior of an unknown reference value for a straight line
+
+`p(x0 | data) ~ prior(x0) Sxx_w^(-1/2) R^(-(n - 1) / 2)`, `Sxx_w = Sxx + k (x0 - xbar)^2`, `Sxz_w = Sxz + k (x0 - xbar)(z0 - zbar)`, `Szz_w = Szz + k (z0 - zbar)^2`, `k = n m / (n + m)`, `R = Szz_w - Sxz_w^2 / Sxx_w`.
+
+- Domain: `n >= 3` calibration pairs with exact distinct references, a new indication `z0` that is the mean of `m` readings, a proper prior on `x0` (uniform on `[lo, hi]` or normal), and `R > 0` on the grid.
+- Meaning: with `z_i ~ N(a x_i + b, s^2)`, `z0 ~ N(a x0 + b, s^2 / m)`, a flat prior on `(a, b)` and `p(s) ~ 1 / s`, integrating `(a, b, s)` out of the joint posterior gives the weighted regression of the `n` calibration points and one point of weight `m` at `(x0, z0)`, with `n + 1 - 2` degrees of freedom. The result is the posterior of `x0` up to a constant, evaluated on a grid and normalised by the trapezoid rule, with mean, standard deviation, median, mode and an equal-tailed credible interval by linear interpolation of the cumulative distribution. A flat improper prior on `x0` gives a tail that decays like `1 / x0` and no normalisable posterior, so a proper prior is a required, declared input and is stored with the result. For a diffuse prior the posterior mean equals the classical estimate of [EQ-MEAS-CAL-025] and the standard deviation exceeds the first-order uncertainty of [EQ-MEAS-CAL-004] by about `sqrt(nu / (nu - 2))`. The prior on `(a, b, s)` is a stated choice, not a statement from the roadmap.
+- Code: `measurement.calibration_bayes.bayesian_inverse_prediction`, `measurement.calibration_bayes.BayesianInversePrediction`, `measurement.calibration_bayes.InversePrior`.
+- Source: the posterior estimator of inverse linear regression [REF-HOADLEY-1970] as stated in the roadmap (the paper was not read here); the marginalisation, the merge of the weighted sums and the grid quadrature are derived here.
+
+### EQ-MEAS-CAL-027 — Dark uncertainty in a straight-line calibration: profile likelihood
+
+`z_i ~ N(a x_i + b, u_i^2 + tau^2)`, `w_i = 1 / (u_i^2 + tau^2)`, `l(tau^2) = -(k / 2) ln(2 pi) - (1/2) sum ln(u_i^2 + tau^2) - S / 2 [- (1/2) ln det(X' W X)]`, `S = sum w_i (z_i - a x_i - b)^2` at the weighted line, `k = n` (ML) or `n - 2` (REML, with the bracketed term); `dl / d(tau^2) = (1/2) (sum w_i^2 r_i^2 - sum w_i [+ sum w_i^2 h_i])`, `h_i = 1 / sum w + (x_i - xbar_w)^2 / Sxx_w`; covariance `(X' W X)^-1`.
+
+- Domain: `n >= 3` pairs with exact distinct references, stated standard uncertainties `u_i > 0` of the indications (scalar or per point), `tau^2 >= 0`.
+- Meaning: an extra variance between standards, justified when the indications disagree with the line beyond their stated uncertainties, estimated jointly with `(a, b)`. A shared offset of all standards is absorbed by the intercept and is not dark uncertainty. The estimate maximises `l` over `tau^2 >= 0` by a geometric scan, a bisection on the derivative inside the best cell and a comparison with the boundary `tau = 0`; no finite maximum in the search range raises an error. With equal stated uncertainties `u` the ML estimate is `RSS / n - u^2` and the REML estimate `RSS / (n - 2) - u^2`, zero when negative. The result keeps the stated-only line, covariance and chi-square beside the dark-uncertainty ones, so the two are reported separately, and gives the likelihood-ratio statistic against `tau = 0` without a reference distribution (the null lies on the boundary). Uncertain reference values are not combined with the dark term here.
+- Code: `measurement.calibration_bayes.dark_uncertainty_fit`, `measurement.calibration_bayes.DarkUncertaintyFit`.
+- Source: the notion of dark uncertainty and its use in errors-in-variables calibration [REF-THOMPSON-ELLISON-2011], [REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022] as stated in the roadmap (neither paper was read here); the profile and restricted likelihoods and the derivative are derived here.
+
+### EQ-MEAS-CAL-028 — Posterior of the dark standard deviation on a grid
+
+`p(tau | data) ~ exp(l_R(tau^2))` on `[0, tau_max]`, `l_R` the restricted criterion of [EQ-MEAS-CAL-027].
+
+- Domain: the data of [EQ-MEAS-CAL-027] and a declared `tau_max > 0`.
+- Meaning: with a flat prior on `(a, b)` the marginal likelihood of `tau` is `exp(l_R)`, so a uniform prior on `tau` over `[0, tau_max]` gives the posterior on a grid, normalised by the trapezoid rule, with mean, standard deviation, median, mode (equal to the REML estimate up to the grid step) and an equal-tailed interval. The bound is a declared part of the model; the density at the upper bound relative to the maximum is returned to show whether the bound shapes the result, and a sensitivity function returns the posterior for several bounds.
+- Code: `measurement.calibration_bayes.dark_uncertainty_posterior`, `measurement.calibration_bayes.dark_uncertainty_prior_sensitivity`, `measurement.calibration_bayes.DarkUncertaintyPosterior`.
+- Source: the criterion of [EQ-MEAS-CAL-027]; the prior-sensitivity study is the one called for in the roadmap, the posterior is derived here.
+
+### EQ-MEAS-CAL-029 — Coverage study of the inverse-prediction interval
+
+`p_hat = C / R`, `mcse = sqrt(p_hat (1 - p_hat) / R)`, `z = (p_hat - p0) / sqrt(p0 (1 - p0) / R)`, `C` the number of simulated calibrations whose interval contains the true `x0`.
+
+- Domain: a declared true line `(a, b)` with `a != 0`, true scale `sigma > 0`, calibration levels (at least three, not all equal), a true `x0`, `R >= 10` independent simulated calibrations from one seeded stream, and a single-use level or a multiple-use pair `(P, alpha)`.
+- Meaning: each replication draws `z_i = a x_i + b + sigma e_i` and the mean of `m` new readings at `x0`, builds the interval of [EQ-MEAS-CAL-017] and tests membership of `x0` in the exact set (rays and the whole line included, never a truncated set). The single-use interval has exact confidence, so the observed coverage differs from the level only by the binomial Monte Carlo error `mcse`; unbounded sets are counted and kept. For a multiple-use interval the guaranteed quantity is a proportion `P` of an unlimited number of intervals with confidence `1 - alpha`; the per-interval coverage is reported against `P` only as a check of conservatism. The seed that was used is returned.
+- Code: `measurement.calibration_bayes.calibration_coverage_study`, `measurement.calibration_bayes.CalibrationCoverageStudy`.
+- Source: the intervals of [EQ-MEAS-CAL-017]; the binomial standard error is textbook and the study design is derived here.
+
 ### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
 
 `h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.

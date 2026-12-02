@@ -8817,3 +8817,35 @@ Cited for the setting of deconvolution of a known sensor with regularization
 and its uncertainty. The roadmap ledger lists the entry (R123) as matching its
 Crossref record and as compared with the abstract only; the tutorial was not
 read here, and its deconvolution-filter design is not implemented.
+
+## REF-HOADLEY-1970
+
+B. Hoadley. "A Bayesian look at inverse linear regression." *Journal of the
+American Statistical Association* 65(329), 356-369, 1970. Cited for the
+posterior estimator of an unknown reference value in a straight-line
+calibration, which depends on a declared prior for that value. The roadmap
+ledger lists the entry (R65) as matching its Crossref record and as compared
+with the abstract only; the paper was not read here, and the posterior in
+`measurement.calibration_bayes` is derived independently under a stated prior.
+DOI: [10.1080/01621459.1970.10481085](https://doi.org/10.1080/01621459.1970.10481085).
+
+## REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022
+
+A. Possolo, A. Koepke, D. Newton and M. R. Winchester. "Errors-in-variables
+calibration with dark uncertainty." *Metrologia*, 2022. Cited for calibration
+that allows an extra variance when independent evidence disagrees beyond its
+stated uncertainties. The roadmap ledger lists the entry (R13) as matching its
+Crossref record and as compared with the abstract only; the paper was not
+read here, and the dark-uncertainty fit in `measurement.calibration_bayes` is
+derived independently for indications with exact references. DOI:
+[10.1088/1681-7575/ac711c](https://doi.org/10.1088/1681-7575/ac711c). Volume and
+pages are not recorded.
+
+## REF-THOMPSON-ELLISON-2011
+
+M. Thompson and S. L. R. Ellison. "Dark uncertainty." *Accreditation and
+Quality Assurance* 16(10), 483-487, 2011. Cited for the notion of dark
+uncertainty, extra variance between results that exceeds their stated
+uncertainties. The roadmap ledger lists the entry (R75) as matching its
+Crossref record and as not read; the paper was not read here. DOI:
+[10.1007/s00769-011-0803-0](https://doi.org/10.1007/s00769-011-0803-0).
