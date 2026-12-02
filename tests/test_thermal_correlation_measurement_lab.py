@@ -175,7 +175,7 @@ class TwoNodeTests(unittest.TestCase):
             )
 
     def test_single_node_limit_matches_the_laboratory_baseline(self) -> None:
-        """A very large ``G_bp`` merges the nodes into the FX-16-LAB25 form."""
+        """A large ``G_bp`` merges the nodes (single node of FX-16-LAB25-BASELINES)."""
         s = 1.0
         modal = lab.modal_response(1e5, s)
         for t in (10.0, 100.0, 500.0):

@@ -472,11 +472,13 @@ silhouette coefficient.
 units with explicit conversion, measurement sources with scoped
 covariance, OLS, Deming and York calibration lines and their standard-error
 conventions, inverse prediction, held-out reference levels, conformity
-decisions with an inconclusive state, and the value of a calibration against
-repeats.
+decisions with an inconclusive state, the value of a calibration against
+repeats, staged experiment campaigns (section 29), thermal correlation and
+IMU attitude measurement (section 30), Bayesian Type A evaluation and the
+value of information (section 31), and model discrimination (section 32).
 
 - Requires: S12, S7
-- Lab: none; numbers asserted in [`tests/test_measurement_slice0.py`](../tests/test_measurement_slice0.py)
+- Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py)
 - Decision record: [ADR-0146](adr/ADR-0146-measurement-topology-and-first-slice.md)
 
 ## Track U — Uncertainty quantification

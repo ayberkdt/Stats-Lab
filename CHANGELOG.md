@@ -275,6 +275,79 @@ the mathematics re-derived.
   with an estimability check, joint and physics-only information gain with a
   nuisance offset, `budgeted_exchange_design` with a cost record and the
   D-efficiency, and one-step-ahead sequential design with a seeded simulation.
+- Added `probstat.workflow.campaign` (`ExperimentCampaign`, `CampaignState`,
+  `TRANSITIONS`, `ModelRegistry`, `QCPolicy`, `CampaignBudget`: a staged
+  measurement campaign from feasibility to the next-measurement choice, as an
+  append-only hash-chained record with the failed, incomplete, aborted and
+  amendment transitions; a stage is refused only for invalid inputs, held-out
+  runs are never used for calibration unless reclassified, a plan counts as
+  performed only for ingested runs, and the record saves as deterministic JSON
+  and Markdown that resume with their configuration, evidence and chain hashes
+  checked; models are stored by identifier and version) and the laboratory
+  `examples/measurement_reference_calibration_lab.py` (a synthetic thermistor
+  calibration with randomized and confounded plans, raw records with a
+  saturated indication, an expired certificate, ordinary and York fits,
+  inverse prediction, held-out validation with an extrapolation warning, an
+  inconclusive tolerance decision, and the ranking of one calibration plus two
+  repeats against ten repeats; ADR-0161).
+- Added two measurement laboratories, `examples/thermal_correlation_measurement_lab.py`
+  and `examples/imu_attitude_measurement_lab.py`. The thermal laboratory
+  correlates the conductances of a two-node spacecraft network to thermocouple
+  readings (first-order lag, offsets, a shared cold-junction reference kept as
+  one source in a source graph, irregular acquisition), with and without the
+  sensor model, shows steady-state confounding and its remedies, tests a
+  held-out pulse and its coverage across seeds, propagates to the flight
+  temperature with the backward Euler error kept apart, and compares sensor
+  plans by Fisher and flight-temperature criteria. The IMU laboratory validates
+  the Allan-family estimators on the SP 1065 suites and on white noise,
+  characterizes a quantized gyro by its Allan deviation with intervals and noise
+  identification, checks the static tilt geometry, shows that a common
+  accelerometer scale error cancels from tilt, and tests a two-state attitude
+  filter by NEES on held-out trajectories, with a white-noise-only model as the
+  negative case. Equations EQ-MEAS-LAB-101 to 105; ADR-0161 amendment.
+- `probstat.uq.gum_bayes` (ADR-0148): the Bayesian reading of Type A
+  evaluation of JCGM 101 clause 6.4.9 as `bayesian_type_a`,
+  `reference_prior`, `credible_interval` and `bayesian_standard_uncertainty`
+  (the `t` posterior with `n - 1` degrees of freedom, `None` or a refusal where
+  the variance does not exist), the conjugate `NormalInverseGamma` update with
+  an informative prior (`normal_inverse_gamma_prior`,
+  `normal_inverse_gamma_update`, `mean_posterior`) and
+  `type_a_comparison_table` of `u_GUM` against `u_Bayes` for small `n`
+  (EQ-MEAS-GUM-020 to EQ-MEAS-GUM-022).
+- `probstat.risk.value_of_information` (ADR-0150): EVPI and EVSI beyond the
+  normal closed form: `normal_prior_value_of_information` (any accept value,
+  quadrature with located kinks), `lognormal_value_of_information` (closed form
+  or quadrature), `beta_binomial_value_of_information` (exact enumeration of a
+  defect rate with a binomial sample), and `optimal_sample_size` with its
+  beta-binomial and lognormal wrappers, which maximize EVSI minus cost over the
+  sample size (EQ-MEAS-VOI-003 to EQ-MEAS-VOI-006). The quadrature reproduces
+  `normal_value_of_information` and the FX-14 values to 1e-8 or better.
+- **Model discrimination and tests of quantitative structure** (experimental,
+  ADR-0163). `design.model_discrimination` scores a design by the expected KL
+  divergence between the predictive laws of two linear-Gaussian models, with
+  the sensor noise and a shared offset in the covariance, the T-optimality
+  criterion in closed form, the exact best design on a candidate grid, the
+  Bayes probability of correct selection (`Phi(d / 2)` for equal covariances,
+  a seeded simulation with its Monte Carlo standard error otherwise), and the
+  saturation of the divergence by a shared offset and its reduction by a
+  quantizer. `measurement.quantitative_structure` counts the violations of
+  independence, monotonicity, double cancellation and the Thomsen condition
+  on a two-factor table of ordinal responses and reports how many violations
+  a declared Gaussian noise model produces from an additive table, always
+  with the statement that passing is evidence and not proof of interval
+  structure. Formulas EQ-MEAS-DISC-001 to 005 and EQ-MEAS-QS-001 to 004. The
+  decision record sets the policy that no novelty claim is made without a
+  literature review; the other roadmap directions (R-A, R-B, R-C, R-E) are not
+  started.
+- Added `tests/test_measurement_fixture_coverage.py`, a contract test that
+  every fixture of the measurement oracle catalogue appears in a repository
+  test, that no test names an unknown fixture, and that the five trap
+  fixtures are exercised on the trap; and `benchmarks/measurement.py`
+  (`python benchmarks/run.py --suite measurement`), a quick and full
+  benchmark of rows M01, M04, M08, M10, M14 and M18 of the validation matrix
+  with predeclared budgets, errors against the oracle, Monte Carlo standard
+  errors, wall times and evaluation counts, with `ADR-0162` recording the
+  test tiers, fixture discipline, tolerance policy and release-gate results.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

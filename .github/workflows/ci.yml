@@ -27,6 +27,8 @@ jobs:
         run: python tools/ci_test_report.py
       - name: Benchmarks (quick)
         run: python benchmarks/run.py --quick
+      - name: Measurement benchmark (quick)
+        run: python benchmarks/run.py --suite measurement --quick
       - name: Examples run
         env:
           MPLBACKEND: Agg

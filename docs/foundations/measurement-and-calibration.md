@@ -1535,6 +1535,360 @@ run.total_gain  # 2.39973
 run.steps[-1].posterior_mean[0]  # 0.585958
 ```
 
+## 29. Experiment campaigns: staged measurement work as a record
+
+A calibration is rarely one function call: a target is checked against the
+precision floor, a protocol is approved, a plan is issued, data arrive, are
+reviewed, fitted, validated on runs that were held out, turned into a decision
+and into a recommendation for the next measurement. `ExperimentCampaign` keeps
+that sequence as an append-only record. Each stage is one method; each call
+appends an event that carries the previous event's SHA-256, and everything the
+campaign knows (plans, raw data, run roles, fits, counts, seeds) is replayed
+from those events. A stage is refused only for invalid inputs (an undeclared
+column, a run no plan issued, a plan above the budget); an unfavourable result
+(an infeasible target, a confounded run order, an expired certificate, a failed
+held-out check, an inconclusive decision) is stored and the campaign goes on,
+with the report listing it first. The campaign evaluates no new formula;
+its fit, inverse prediction and decision stages call the functions behind
+[EQ-MEAS-CAL-001], [EQ-MEAS-CAL-003] and [EQ-MEAS-CAL-004].
+
+Runs planned as held-out are never used by `calibrate`. Asking for them is
+refused until `reclassify` moves them, which keeps the raw records and the old
+events, discards the fit and validation from the current view and requests a
+new validation on independent runs. A plan counts as performed only for the
+runs whose data were ingested. The record saves as deterministic JSON (sorted
+keys, schema version, SHA-256 of the configuration, the evidence and the event
+chain) and resumes with those hashes checked; a model is stored as an
+identifier and version, never as code. Approvals, amendments, the decision and
+an abort take a named person as an argument and the campaign controls no
+hardware.
+
+```python
+import math
+from probstat.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
+
+def bench_csv(plan):
+    rows = ["record_id,run_id,reference,indication,unit,session"]
+    for run in plan["runs"]:
+        z = 1.01 * run["level"] + 0.3 + 0.4 * math.sin(7.0 * run["position"])
+        rows.append(
+            f"R{run['position']:03d},{run['run_id']},{run['level']:g},{z:.5f},degC,S1"
+        )
+    return "\n".join(rows) + "\n"
+
+campaign = ExperimentCampaign(
+    "bench", objective={"target_u": 0.25}, seed=2026,
+    budget=CampaignBudget(cost=0.1), unit="degC", reference_unit="degC",
+    synthetic=True,
+)
+feasibility = campaign.assess_feasibility(
+    sigma=1.0, shared_u=0.2, targets=(0.25, 0.20)
+)
+feasibility["targets"][0]["n"]  # 45
+campaign.register_protocol(approved_by="supervisor", description="bench calibration")
+plan = campaign.issue_plan(
+    (10, 20, 30, 40, 50), 3, validation_levels=(35,), validation_replicates=2,
+    cost_per_run=0.002,
+)
+len(plan["runs"])                                       # 17
+campaign.ledger().runs_performed                        # 0
+schema = ("record_id", "run_id", "reference", "indication", "unit", "session")
+ingested = campaign.ingest(bench_csv(plan), plan_id="P1", schema=schema)
+ingested["n_complete"]  # 17
+campaign.plan_status("P1") == "performed"               # True
+campaign.review_quality(QCPolicy())["passed"]           # True
+campaign.calibrate()["fit"]["slope"]                    # 1.01118
+campaign.infer(indication=30.6, u_indication=0.3)["x"]  # 30.0363
+validation = campaign.validate(limit=2.0, u_indication=0.4)
+validation["checks"][0]["passed"]  # True
+campaign.state.name                                     # 'VALIDATION_EVALUATED'
+held = [r["run_id"] for r in plan["runs"] if r["role"] == "validation"]
+moved = campaign.reclassify(held, to="calibration", reason="too few levels")
+moved["new_validation_requested"]  # True
+campaign.state.name                                     # 'QC_REVIEWED'
+resumed = ExperimentCampaign.from_json(campaign.to_json())
+resumed.head_sha256 == campaign.head_sha256             # True
+```
+
+The reference calibration laboratory (`examples/measurement_reference_calibration_lab.py`)
+runs one synthetic thermistor calibration through every stage, with a
+randomized plan, held-out levels (one outside the calibrated range, which
+carries an extrapolation warning), a saturated indication, an expired
+reference certificate, and the ranking of ten repeats against one independent
+calibration plus two repeats (net value 0.167831 against 0.178972: repeats
+cannot reduce the reference offset they share).
+
+## 30. Thermal correlation and IMU attitude laboratories
+
+Two laboratories (`examples/thermal_correlation_measurement_lab.py` and
+`examples/imu_attitude_measurement_lab.py`) follow a measurement from the
+sensor to a prediction and ask at each step whether the numbers can be
+trusted. Both are synthetic.
+
+In the thermal laboratory a two-node network (box and panel, a sink at a known
+temperature) is heated by a power step and read by two thermocouples with a
+first-order lag, an offset per channel, a cold-junction reference error shared
+by every channel of a session, white noise and an irregular schedule. The
+source graph keeps the shared reference as one latent error. Ignoring the lag
+biases the box-to-panel conductance by 11 percent (1.78 W/K against 2.00),
+and the bias is far outside its claimed band; treating the shared reference,
+offsets and heater error as independent errors of each reading claims a
+standard uncertainty three times too small for the panel conductance. Steady
+box readings alone cannot separate two conductances in series (the
+information matrix is singular); readings of both nodes in a transient, or an
+independent calibration of the panel link, can. A held-out pulse is predicted
+inside its bands at the stated rate, the flight temperature carries the
+delta-method uncertainty of the correlated parameters, and the integration
+error of the library backward Euler transient is reported apart from it.
+
+In the IMU laboratory a quantized gyro record (turn-on bias, white rate noise,
+a rate random walk) is characterized by its overlapping Allan deviation with
+chi-square intervals and the lag-1 noise identification, after the estimators
+have been checked on the SP 1065 test suites. The tilt of an accelerometer has
+the first-order uncertainty `sigma / g` for pitch and `sigma / (g cos pitch)`
+for roll; a scale error common to the three axes cancels from the tilt, while
+independent scale errors do not. A two-state filter with the fitted noise
+densities passes the NEES check on independent held-out trajectories; a model
+with white rate noise only, calibrated at the shortest averaging time,
+underestimates the angle drift after 600 s by a factor of 28 and fails it.
+The formulas are recorded as [EQ-MEAS-LAB-101] to [EQ-MEAS-LAB-105]. The
+two thermocouples below share one reference, so their mean is no better
+than 0.31 K; treated as independent they would claim 0.23 K. The last four
+lines are the Allan deviation of the two-noise model at 102.4 s, the
+white-only value at the same time, the 600 s angle standard deviation and
+the steady-state attitude knowledge of the filter.
+
+```python
+import math
+from probstat.aerospace import (
+    GyroStarTrackerModel,
+    allan_model_variance,
+    steady_state_attitude_closed_form,
+)
+from probstat.measurement import (
+    gls_fusion_from_source_graph,
+    heater_step_response,
+    stability_suite,
+    tilt_uncertainty,
+)
+from probstat.uq import (
+    EvaluationType,
+    MeasurementSource,
+    SourceGraph,
+    SourceObservation,
+    SourceScope,
+)
+
+lag = heater_step_response(10.0, 50.0, 5.0, 500.0, 10.0)
+lag.lag  # 0.59662
+nbs = [892.0, 809.0, 823.0, 798.0, 671.0, 644.0, 883.0, 903.0, 677.0]
+stability_suite(nbs, 1.0, 2)["OADEV"]  # 85.9529
+sources = (
+    MeasurementSource("noise", 0.05, EvaluationType.TYPE_A, SourceScope.OBSERVATION),
+    MeasurementSource("offset", 0.10, EvaluationType.TYPE_B, SourceScope.CHANNEL),
+    MeasurementSource("reference", 0.30, EvaluationType.TYPE_B, SourceScope.REFERENCE),
+)
+readings = [
+    SourceObservation(
+        f"T{k}",
+        {"noise": 1.0, "offset": 1.0, "reference": 1.0},
+        {"channel": f"T{k}", "reference": "block"},
+    )
+    for k in (1, 2)
+]
+graph = SourceGraph(sources, readings)
+fused = gls_fusion_from_source_graph(graph, [20.1, 19.9])
+math.sqrt(fused.covariance[0][0])  # 0.310242
+math.sqrt(fused.diagonal_claimed_covariance[0][0])  # 0.226385
+tilt_uncertainty(math.radians(80.0), 0.01).u_roll  # 0.00587231
+math.sqrt(allan_model_variance(1e-4, 8e-6, 0.1, 1024))  # 4.77723e-05
+1e-4 / math.sqrt(102.4)  # 9.88212e-06
+math.sqrt(1e-8 * 600.0 + 8e-6**2 * 600.0**3 / 3.0)  # 0.0679264
+model = GyroStarTrackerModel(1e-4, 8e-6, 0.01 / 9.80665, 1.0)
+steady_state_attitude_closed_form(model).attitude_std_filtered  # 0.000391015
+```
+
+## 31. Bayesian Type A evaluation and the value of information
+
+The GUM evaluates the mean of `n` readings with `s / sqrt(n)`. JCGM 101
+clause 6.4.9 treats the same readings as a scaled and shifted `t` law with
+`n - 1` degrees of freedom, whose standard deviation is larger by
+`sqrt((n - 1) / (n - 3))` and does not exist for `n <= 3`.
+`probstat.uq.bayesian_type_a` names the evaluation (the reference prior
+`p(mu, sigma) ~ 1 / sigma`), returns both numbers and their ratio, and holds
+`None` where the variance does not exist. The credible interval of the
+reference posterior is the GUM interval `mean +- t u`; only the number called
+standard uncertainty differs. `normal_inverse_gamma_prior` and
+`bayesian_type_a(readings, prior)` bring in prior knowledge by a conjugate
+update, which can give a finite variance for three readings.
+`type_a_comparison_table` lists the ratio for small `n`. The formulas are
+recorded as [EQ-MEAS-GUM-020] to [EQ-MEAS-GUM-022].
+
+The same package family also values the next measurement beyond the normal
+closed form. For a choice between accepting (worth `u(theta)`) and rejecting
+(worth zero), EVPI is the gain from knowing `theta` exactly and EVSI the gain
+from a proposed observation. `normal_prior_value_of_information` takes any
+accept value under a normal prior; `lognormal_value_of_information` is a
+positive measurand measured on the log scale; `beta_binomial_value_of_information`
+is a defect rate with a binomial sample, by exact enumeration of the outcomes.
+`beta_binomial_optimal_sample_size` and `lognormal_optimal_sample_size`
+maximize EVSI minus cost over the sample size and flag a best size at the
+search limit. The result holds only under the stated prior, value and cost.
+The formulas are recorded as [EQ-MEAS-VOI-003] to [EQ-MEAS-VOI-006].
+
+```python
+from probstat.risk import (
+    beta_binomial_optimal_sample_size,
+    beta_binomial_value_of_information,
+    lognormal_value_of_information,
+    normal_prior_value_of_information,
+)
+from probstat.uq import (
+    bayesian_type_a,
+    credible_interval,
+    normal_inverse_gamma_prior,
+    type_a_comparison_table,
+)
+
+readings = [10.03, 9.98, 10.05, 10.01, 9.96]
+typea = bayesian_type_a(readings)
+typea.u_gum  # 0.0163095
+typea.u_bayes  # 0.0230651
+typea.ratio  # 1.41421
+credible_interval(typea.posterior, 0.95)[1]  # 10.0513
+bayesian_type_a(readings[:3]).u_bayes  # None
+prior = normal_inverse_gamma_prior(10.0, 2.0, 0.05, 4.0)
+bayesian_type_a(readings[:3], prior).u_bayes  # 0.0228736
+rows = {row.n: row for row in type_a_comparison_table()}
+rows[4].ratio  # 1.73205
+rows[10].ratio  # 1.13389
+rows[5].coverage_factor  # 1.96324
+voi = normal_prior_value_of_information(0.3, 1.0, 0.5, lambda q: q)
+voi.evpi  # 0.266761
+voi.evsi  # 0.197478
+lognormal = lognormal_value_of_information(0.0, 0.25, 0.1, 1.2)
+lognormal.evpi  # 0.198351
+lognormal.evsi  # 0.163552
+defects = beta_binomial_value_of_information(2.0, 18.0, 20, break_even=0.15)
+defects.evpi  # 0.0107159
+defects.evsi  # 0.00504901
+search = beta_binomial_optimal_sample_size(
+    2.0, 18.0, max_n=100, cost_per_unit=0.00005, break_even=0.15
+)
+search.best_n  # 44
+search.best_net_value  # 0.00519477
+```
+
+## 32. Model discrimination and tests of quantitative structure (experimental)
+
+Two research directions are implemented as experimental, with no novelty
+claim: the criteria are the textbook T-optimality and expected
+Kullback-Leibler (KL) criteria, evaluated on the predictive law of the
+readings, and the structure checks are direct counts of conditions from the
+representational theory of measurement.
+
+To discriminate two linear-Gaussian models the readings are described by
+their predictive laws `N(F m, F S F' + R + tau^2 1 1')`, where `tau` is an
+offset shared by every reading and by both models. The expected KL
+divergence between the two laws is the expected log-likelihood ratio when
+one model is true. For known parameters the T criterion, the weighted
+least-squares distance from the true mean function to the best rival, is
+known in closed form: a line against `x^2` on `{-1, 0, 1}` fits `(2/3, 0)`
+and has `T = 2/9`. A shared offset caps what repeats can do: two models that
+differ by a constant `delta` have the divergence
+`n delta^2 / (2 (s^2 + n tau^2))`, which saturates at `delta^2 / (2 tau^2)`,
+and the preferred design changes with `tau`. A uniform quantizer never adds
+information and a single wide code discriminates nothing. With equal
+covariances the probability of selecting the true model under equal priors is
+`Phi(d / 2)`; otherwise `simulate_correct_selection` estimates it with its
+Monte Carlo standard error. The criterion scores discrimination only, not the
+precision of either model's parameters. The formulas are recorded as
+[EQ-MEAS-DISC-001] to [EQ-MEAS-DISC-005].
+
+A two-factor table of ordinal responses is compatible with an additive
+representation only if the order of the rows does not depend on the column
+(independence), and double cancellation holds: `y[a][q] >= y[b][p]` and
+`y[b][r] >= y[c][q]` imply `y[a][r] >= y[c][p]`, with the Thomsen condition
+as its equality form. The counts are exhaustive over distinct level triples.
+Real tables carry noise, so `assess_additivity` compares the observed counts
+with those produced by an additive table under a declared Gaussian noise
+model. A pass is evidence, not proof, of interval structure, and the result
+depends on the declared noise. The formulas are recorded as [EQ-MEAS-QS-001]
+to [EQ-MEAS-QS-004].
+
+```python
+from probstat.design import (
+    DiscriminationModel,
+    best_discriminating_design,
+    constant_shift_divergence,
+    discrimination_score,
+    gaussian_selection_probability,
+    quantized_discrimination,
+    simulate_correct_selection,
+    t_criterion,
+)
+from probstat.measurement import (
+    assess_additivity,
+    conjoint_report,
+    independence_count,
+    simulate_additive_violations,
+)
+
+quadratic = DiscriminationModel("quadratic", lambda x: (x * x,), (1.0,), ((0.0,),))
+slope = DiscriminationModel("slope", lambda x: (x,), (1.0,), ((0.0,),))
+t = t_criterion(lambda x: x * x, lambda x: (1.0, x), [-1, 0, 1], 1.0)
+t.value  # 0.222222
+t.parameters[0]  # 0.666667
+gap = discrimination_score(quadratic, slope, [-1.0, 0.5], 1.0)
+gap.kl_ab  # 2.03125
+grid = [-1.0, -0.5, 0.0, 0.5, 1.0]
+plain = best_discriminating_design(quadratic, slope, grid, 2, 1.0, criterion="ab")
+plain.points  # (-1.0, -1.0)
+offset = best_discriminating_design(
+    quadratic, slope, grid, 2, 1.0, shared_offset_sd=3.0, criterion="ab"
+)
+offset.points  # (-1.0, 0.5)
+constant_shift_divergence(1.0, 4, 1.0, 0.0)  # 2.0
+constant_shift_divergence(1.0, 4, 1.0, 1.0)  # 0.4
+constant_shift_divergence(1.0, 10**6, 1.0, 1.0)  # 0.5
+gaussian_selection_probability((0.0,), (1.0,), ((1.0,),))  # 0.691462
+shifted = DiscriminationModel("shifted", lambda x: (1.0,), (1.0,), ((0.0,),))
+origin = DiscriminationModel("origin", lambda x: (1.0,), (0.0,), ((0.0,),))
+selection = simulate_correct_selection(
+    origin, shifted, [0.0] * 4, 1.0, shared_offset_sd=1.0, seed=7
+)
+selection.probability  # 0.6745
+quantized_discrimination(0.0, 1.0, 1.0, 2.0).retained_fraction  # 0.750917
+quantized_discrimination(0.0, 1.0, 1.0, 1.0).quantized_correct_selection  # 0.691462
+table = [[0, 2, 3], [2, 4, 6], [4, 6, 8]]
+conjoint_report(table).double_cancellation.n_violations  # 1
+conjoint_report(table).thomsen.n_violations  # 2
+independence_count([[1, 1, 5], [2, 2, 2]]).row_reversals  # 2
+noise_only = simulate_additive_violations(
+    (0.0, 0.5), (0.0, 1.0), 1.0, n_replications=4000, seed=1
+)
+noise_only.mean_reversals  # 0.81725
+assess_additivity(table, 0.3, n_replications=300, seed=1).p_double_cancellation  # 0.119601
+```
+
+## 33. How the numbers in this guide are checked
+
+Every number the measurement guide quotes comes from a fixture of the oracle
+catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
+fails when a fixture loses its test or a test names a fixture that does not
+exist. Tests come in tiers. The fast tier holds closed forms, edge cases and
+invariances and runs on every commit. The scientific tier compares against
+independent oracles with predeclared seeds and tolerances based on the Monte
+Carlo standard error, never on the output that happened to come out. The slow
+tier holds nested simulations and large inverse problems and is run once per
+release candidate. The integration tier covers whole campaigns and the
+packaged wheel. `python benchmarks/run.py --suite measurement --quick` runs
+a representative subset of the benchmark matrix and prints, per row, the
+method, `n`, the seed count, the error against the oracle, the Monte Carlo
+standard error for stochastic methods, the wall time and the evaluation
+count. Quick mode shows that every row runs; it is not statistical evidence,
+and the wall times make no claim about other tools.
+
 ## Common pitfalls
 
 - Independent fusion of estimates that share a calibration or reference
@@ -1696,3 +2050,66 @@ run.steps[-1].posterior_mean[0]  # 0.585958
 - The efficiency of `budgeted_exchange_design` is against the unconstrained
   approximate optimum, so a value well below one can reflect the budget and
   the integer number of runs rather than a poor search.
+- A campaign refuses an input and records the refusal, but it does not refuse a
+  bad result: a failed held-out check, a plan confounded with time or an expired
+  certificate under the default `"flag"` policy leaves the campaign running, so
+  read the findings list of the report before using the numbers. In the lab the
+  confounded campaign passes its single held-out check although its slope is
+  biased; the order-level correlation flag is the evidence.
+- A held-out run is not free to use for calibration: `reclassify` keeps its raw
+  record but discards the fit, inferences and validation that depended on the
+  old roles, and a validation needs runs that were never reclassified. A plan
+  is "performed" only for runs that were ingested, so a plan issued and not
+  ingested is reported as not performed.
+- A thermocouple lag is a bias, not noise: fitting conductances with an
+  unlagged model on a heater step moves the box-to-panel conductance by
+  11 percent (first-order formula -0.245 W/K, simulated -0.219) and leaves
+  intervals that never cover the truth. The Birge ratio (2.86 against 0.83)
+  flags it; read it before quoting the conductance.
+- A reference shared by all channels is one source: treated as independent
+  readings it understates the spread of the panel conductance threefold
+  (claimed 0.011 W/K, observed 0.035). In the other direction it cancels from
+  every difference between channels, so the box-to-panel conductance barely
+  depends on it.
+- A white-noise model calibrated at the shortest Allan time predicts a drift
+  that falls as `tau^(-1/2)` forever; the rate random walk turns it around
+  (a factor 5.6 at 102 s, 28 in the angle after 600 s here). A filter built on
+  the white-only model is overconfident (mean NEES 410 against an upper bound
+  of 2.78).
+- A scale error common to the three accelerometer axes cancels from pitch and
+  roll (they are homogeneous of degree zero in the force); independent
+  per-axis scale errors do not, so declare which one a calibration certificate
+  gives.
+- A Bayesian Type A standard uncertainty is not the GUM one: under the
+  reference prior it is `sqrt((n - 1) / (n - 3))` times larger and does not
+  exist for three readings or fewer (`None`, or `ValueError` from
+  `bayesian_standard_uncertainty`). The 95 % interval is the same set in both
+  evaluations, so do not both widen the interval and switch to the larger
+  standard deviation. Name the evaluation in the report.
+- EVSI and the optimal sample size belong to the stated prior, accept value,
+  noise model, cost and search limit. `at_upper_bound` means a larger sample
+  was not searched; `best_n = 0` means no sample pays under those
+  assumptions, not that measurement is useless. A clearly negative EVSI raises
+  `ArithmeticError` instead of being clipped.
+- A shared offset is not averaged away in model discrimination either: two
+  models that differ by a constant are separated by at most `delta^2 / (2
+  tau^2)` nats however many readings are taken, and the best design with a
+  large offset mixes points whose gaps cancel; check `discrimination_score`
+  at the planned design, and do not read a divergence as a statement about
+  the precision of either model's parameters.
+- Passing double cancellation and independence on a finite table is evidence,
+  not proof, of interval structure, and the number of violations that noise
+  alone produces depends on the declared noise standard deviation:
+  `assess_additivity` with a noise level that is too large passes every table;
+  the Thomsen condition is vacuous on a table without ties.
+- A fixture ID in a test name is not enough for a fixture with a trap: the
+  test must exercise the trap (both York standard-error conventions, the raw
+  negative variance component, the first-order gap of an inverse prediction,
+  the normal rule at a Poisson background mean of 4, the non-PSD pairwise
+  matrix). `tests/test_measurement_fixture_coverage.py` checks this by text.
+- A benchmark error is measured against the oracle as stored. Oracle values
+  stored with 7 to 10 digits cannot be matched better than half a unit of
+  the last digit, so a relative error near 1e-8 for a seven-digit oracle is
+  agreement, not a defect; the benchmark output carries that resolution next
+  to each error. A Monte Carlo error is read against its MCSE, and the MCSE
+  of a biased estimator (nested Monte Carlo EIG) does not include the bias.

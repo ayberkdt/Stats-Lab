@@ -233,3 +233,58 @@ the test names:
 References: [REF-JCGM-100-2008], [REF-JCGM-106-2012],
 [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-CANTRELL-2008],
 [REF-ISO-IEC-17025-2017], [REF-RAIFFA-SCHLAIFER-1961].
+
+## Amendment: standalone laboratories 2 and 3
+
+Date: 2026-12-02.
+
+Decision 3. Two laboratories are added as standalone scripts that call library
+functions and do not use a workflow state machine (the orchestration classes
+remain open as stated under Consequences):
+
+- `examples/thermal_correlation_measurement_lab.py` (laboratory 2): a two-node
+  linear network with closed-form modal response, read by thermocouples with a
+  first-order lag [EQ-MEAS-LAB-101]; conductances by generalized least squares
+  with the covariance of a source graph (white noise, channel offsets, a
+  session-wide reference, a run-wide heater error); library calls are
+  `inverse.thermal_correlation` (backward Euler transient and energy residual),
+  `measurement.instruments.FirstOrderSensor`, `measurement.consistency.gls_fusion`,
+  `uq.SourceGraph` and `measurement.laboratories` (FX-16-LAB25-BASELINES). The
+  bias of a fit that omits the sensor lag has a first-order formula
+  [EQ-MEAS-LAB-102].
+- `examples/imu_attitude_measurement_lab.py` (laboratory 3): a quantized gyro
+  record characterized with `measurement.spectral.allan_deviation_interval`,
+  `identify_noise_lag1` and `aerospace.attitude_estimation.fit_allan_noise`
+  after validation on the SP 1065 suites; the angle drift of the gyro
+  [EQ-MEAS-LAB-103], the quantization-equivalent angle random walk
+  [EQ-MEAS-LAB-104], the cancellation of a common scale error in tilt
+  [EQ-MEAS-LAB-105], and a two-state filter checked by NEES on held-out
+  trajectories.
+
+Consequences added. Both laboratories are synthetic. The thermal laboratory
+uses a linear conduction network with a closed-form solution and reports the
+backward Euler error of the library transient separately; the covariance of
+the readings is rebuilt at the first-pass estimate because the heater column
+is the model rise. No discrepancy term, prior sensitivity, radiative
+nonlinearity, or goal-oriented design search is included. The IMU laboratory
+does not choose calibration orientations and has no quaternion convention
+check (the library has no quaternion code); flicker noise, misalignment,
+temperature effects and timing jitter are not simulated. The Allan intervals
+use the SP 1065 Table 5 approximation of the degrees of freedom. The
+laboratories register themselves in `tests/test_lab_contract.py` and run in
+CI with the other laboratories.
+
+Verification evidence added. `tests/test_thermal_correlation_measurement_lab.py`
+(25 tests): FX-16-LAB25-BASELINES lag 0.5966, 0.6664, 0.4087, 0.05532 K, peak
+0.7743 K at 25.58 s, energy 15000 J, RK4 error falling 24 and 20 times per
+step halving; FX-10-ZOH-FIRST-ORDER 0.8187307531 and 0.8646647168; two-node
+energy balance 1.6e-15, single-node limit, backward Euler error ratio 2.02 and
+2.01, graph covariance equal to the rank-one form, GLS agreement at 1e-8,
+steady box-only information singular, bias of the unlagged fit 229 standard
+errors, coverage 0.953 and 0.960 over 150 seeds, held-out pulse 0.940.
+`tests/test_imu_attitude_measurement_lab.py` (27 tests): FX-10-SP1065-SUITES
+35 deviations to 2.1e-8, FX-10-ALLAN-WHITE, FX-16-LAB-BASELINES (0.00102,
+0.002039, 0.005872; Monte Carlo within 4 standard errors), common scale
+cancellation `J . a = 2.7e-11`, rotation convention 1.1e-16 rad, analytic
+steady-state covariance to rounding, NEES consistent for the fitted model and
+failing (410 against 2.78) for white noise only.
