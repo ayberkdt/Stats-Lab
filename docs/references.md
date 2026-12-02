@@ -8374,7 +8374,8 @@ the IEEE* 70(9), 1055–1096, 1982. DOI:
 [10.1109/PROC.1982.12433](https://doi.org/10.1109/PROC.1982.12433). Cited for
 the multitaper idea of averaging spectra of several orthogonal tapers.
 Metadata matched against Crossref; only the abstract was consulted. The
-Slepian (DPSS) tapers of that paper are not implemented here.
+Slepian tapers are computed from the Percival-Walden tridiagonal matrix in
+`measurement.spectral_ext`; Thomson's adaptive weighting is not implemented.
 
 ## REF-PERCIVAL-WALDEN-1993
 
@@ -8382,7 +8383,10 @@ D. B. Percival and A. T. Walden. *Spectral Analysis for Physical
 Applications*. Cambridge University Press, 1993. DOI:
 [10.1017/CBO9780511622762](https://doi.org/10.1017/CBO9780511622762). Cited
 for multitaper spectral estimation. Metadata matched against Crossref; only
-the abstract was consulted.
+the abstract was consulted. The tridiagonal matrix of the Slepian tapers in
+`measurement.spectral_ext` is written from memory of the book and checked
+numerically against the band-limiting matrix; no page or equation number is
+cited.
 
 ## REF-DERSIMONIAN-LAIRD-1986
 

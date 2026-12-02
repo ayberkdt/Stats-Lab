@@ -273,6 +273,17 @@ from .fusion import (
     random_walk_steady_state,
     simulate_random_walk_filter,
 )
+from .fusion_ext import (
+    AsyncFusion,
+    Innovation,
+    SensorMeasurement,
+    SmoothedRun,
+    async_fusion,
+    batch_gls_smoother,
+    constant_velocity_discretization,
+    first_order_discretization,
+    rts_smoother,
+)
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
 from .instrument_chain import (
@@ -537,6 +548,16 @@ from .spectral import (
     multitaper_psd,
     sine_tapers,
     stft,
+)
+from .spectral_ext import (
+    DeviationInterval,
+    SlepianSpectrum,
+    SlepianTapers,
+    deviation_edf,
+    deviation_interval,
+    slepian_concentration,
+    slepian_multitaper_psd,
+    slepian_tapers,
 )
 from .traceability import (
     CalibrationCertificate,
@@ -901,4 +922,21 @@ __all__ = [
     "monotonicity_count",
     "simulate_additive_violations",
     "thomsen_count",
+    "AsyncFusion",
+    "Innovation",
+    "SensorMeasurement",
+    "SmoothedRun",
+    "async_fusion",
+    "batch_gls_smoother",
+    "constant_velocity_discretization",
+    "first_order_discretization",
+    "rts_smoother",
+    "DeviationInterval",
+    "SlepianSpectrum",
+    "SlepianTapers",
+    "deviation_edf",
+    "deviation_interval",
+    "slepian_concentration",
+    "slepian_multitaper_psd",
+    "slepian_tapers",
 ]
