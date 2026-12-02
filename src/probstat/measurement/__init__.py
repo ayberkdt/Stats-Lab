@@ -368,6 +368,13 @@ from .fusion_ext import (
     first_order_discretization,
     rts_smoother,
 )
+from .fusion_student_t import (
+    StudentTFusion,
+    independent_blocks,
+    solve_dof_equation,
+    student_t_fusion,
+    student_t_log_likelihood,
+)
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
 from .imputation_vector import VectorPooledEstimate, rubin_pool_vector
@@ -794,6 +801,11 @@ from .traceability_ext import (
     ParentLink,
     TraceabilityDag,
     fit_linear_drift,
+)
+from .unscented_smoother import (
+    UnscentedSmoothed,
+    unscented_rts_smoother,
+    unscented_weights,
 )
 
 __all__ = [
@@ -1339,4 +1351,12 @@ __all__ = [
     "convert_scale",
     "elapsed_converted",
     "subtract_framed",
+    "StudentTFusion",
+    "independent_blocks",
+    "solve_dof_equation",
+    "student_t_fusion",
+    "student_t_log_likelihood",
+    "UnscentedSmoothed",
+    "unscented_rts_smoother",
+    "unscented_weights",
 ]
