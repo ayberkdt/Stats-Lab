@@ -34356,3 +34356,48 @@ With `r = 0.75 m` and `N` phase points, Table 3 (p. 31) prints: RW FM `((4.4N - 
 - Meaning: `N = 100`, `m = 20` (`r = 15`) white FM gives 22.2317, `N = 500`, `m = 40` RW FM gives 22.3945; at `N = 1000`, `m = 40` the five noise types give 47.657 (RW FM), 65.358 (F FM), 129.489 (W FM), 576.239 (F PM) and 820.795 (W PM). These are empirical approximations of the handbook; the interval limits of [EQ-MEAS-SIG-013] apply to them only if the caller chooses to pass them as `edf`.
 - Code: `measurement.theo1.theo1_edf`.
 - Source: [REF-RILEY-2008], Table 3 (p. 31), read from the page image; the Table 9 (p. 42) restatement was not read from an image.
+
+### EQ-MEAS-DOE-030 — Williams crossover designs balanced for first-order carryover
+
+For `t` treatments the first sequence is `0, 1, t - 1, 2, t - 2, ...` and row `i` adds `i` to every entry modulo `t`, `i = 0 .. t - 1`. For odd `t` the `t` reversed sequences are appended. The count `N(a, b)` is the number of times `b` directly follows `a` in a sequence.
+
+- Domain: `t >= 2` treatments, `t` periods, `replicates >= 1` subjects per sequence.
+- Meaning: the successive differences of the first sequence are `1, -2, 3, -4, ...` modulo `t`, which for even `t` are all nonzero residues exactly once, so `N(a, b) = 1` for every ordered pair `a != b` and `N(a, a) = 0` (`t` sequences). For odd `t` the reversal supplies the opposite differences and `N(a, b) = 2` with `2 t` sequences. Every treatment occurs once in each period of each square. The count is done on the constructed design and the design is refused if it fails; one square of odd order is not balanced (tested for `t = 5`).
+- Code: `design.crossover.williams_design`, `design.crossover.carryover_balance`, `design.crossover.CarryoverBalance`, `design.crossover.CrossoverDesign`.
+- Source: derived here; the cyclic-sequence construction is the one named after Williams in the crossover-design literature (not read here), and correctness rests on the pair count, tested for `t = 2 .. 9` by enumeration.
+
+### EQ-MEAS-DOE-031 — Direct and carryover effects of the additive crossover model by least squares
+
+`y_ij = mu + s_i + p_j + tau_d(i,j) + lambda_d(i,j-1) + e_ij`, with `lambda` absent in period 1, `sum s = sum p = sum tau = sum lambda = 0` and `e ~ (0, sigma^2)`. With `X` the coded design matrix, `beta_hat = (X'X)^-1 X'y`, `Cov(beta_hat) = sigma^2 (X'X)^-1`, `sigma_hat^2 = RSS / (N - rank)`. For treatments `a, b`: `Var(tau_a - tau_b) = sigma^2 (F_aa + F_bb - 2 F_ab)` with `F` the completed block of `(X'X)^-1`.
+
+- Domain: sequences of equal length with labels `0 .. t - 1`, finite responses, `X'X` nonsingular. The residual degrees of freedom `N - rank` may be zero; then `sigma^2` is not estimated.
+- Meaning: `X'X` has integer entries and is inverted in rational arithmetic, so singularity is decided exactly and the variance factors are exact: the Williams design with `t = 3` (6 subjects) gives `Var(tau_a - tau_b) = 5/12 sigma^2` and `Var(lambda_a - lambda_b) = 3/4 sigma^2`; `t = 4` (4 subjects) gives `11/20` and `4/5`. Noise-free data are recovered to rounding error (compared with the centred true effects). The factors equal those of a reference-coded fit solved by Cholesky factors, and a seeded simulation agrees within four standard errors.
+- Code: `design.crossover.analyze_crossover`, `design.crossover.CrossoverFit`.
+- Source: derived here from the normal equations of ordinary least squares ([REF-MONTGOMERY-2017] for the general linear model, not re-read for crossover designs).
+
+### EQ-MEAS-DOE-032 — Finite fields GF(q) and complete sets of orthogonal Latin squares
+
+`GF(p)` is arithmetic modulo `p`. `GF(q)`, `q = p^k`, is `GF(p)[x]` modulo an irreducible monic polynomial: `x^2 + x + 1` over GF(2) for `q = 4`, `x^3 + x + 1` over GF(2) for `q = 8`, `x^2 + 1` over GF(3) for `q = 9`. For nonzero `c`: `L_c(i, j) = c i + j`, `c = 1 .. q - 1` (elements numbered by the base-`p` digits of the coefficients, constant term lowest).
+
+- Domain: `n` a prime or one of 4, 8, 9. Order 6 is refused (no pair of orthogonal Latin squares exists, Tarry's result as the task states it; it is not re-derived or searched here), orders 1 and 2 are refused (no pair), and order 10 and every other non-constructed order are refused as not constructed.
+- Meaning: each polynomial has degree 2 or 3 and no root in the base field, so it is irreducible and the quotient is a field; the tables are also checked (identity, inverses, commutativity, associativity, distributivity). `L_c` is Latin because `j -> c i + j` and `i -> c i + j` are bijections, and `L_c`, `L_d` with `c != d` are orthogonal because `c i + j = u` and `d i + j = w` give `(c - d) i = u - w`, one solution `(i, j)` for each pair `(u, w)`. The code counts the `n^2` distinct pairs for every pair of squares. For `n = 4` the squares `L_2, L_3` equal the pair of [EQ-MEAS-DOE-018], and for primes `L_1, L_2` equal it.
+- Code: `design.crossover.finite_field`, `design.crossover.FiniteField`, `design.crossover.mols`, `design.crossover.graeco_latin_pair`, `design.crossover.check_mols`, `design.crossover.MolsCheck`.
+- Source: derived here (the finite-field construction is standard and extends [EQ-MEAS-DOE-018]); verified by pair counting for `n = 3, 4, 5, 7, 8, 9` and a root check of the three polynomials.
+
+### EQ-MEAS-DOE-033 — Affine plane of order n from n - 1 orthogonal Latin squares
+
+Points are the cells `(i, j)` of an `n x n` grid, numbered `i n + j`. Lines: the `n` rows, the `n` columns, and for each square `L_c` the `n` cell sets `{(i, j) : L_c(i, j) = s}`.
+
+- Domain: `n` as for [EQ-MEAS-DOE-032].
+- Meaning: `v = n^2`, `k = n`, `b = n^2 + n`, `r = n + 1`, `lambda = 1`. Two cells in one row or one column lie on that line and on no symbol class (a Latin square never repeats a symbol in a row or column); two cells in different rows and columns lie in the same symbol class of `L_c` exactly for `c = (j' - j) / (i - i')`, one square. The code counts the lines through every pair of cells (`n = 4, 8, 9`). The `n + 1` classifications (rows, columns, `n - 1` squares) are the parallel classes.
+- Code: `design.crossover.affine_plane_from_mols`.
+- Source: derived here; complements the prime-order planes of [EQ-MEAS-DOE-015] and satisfies its parameter conditions.
+
+### EQ-MEAS-DOE-034 — Resolution of a block design into parallel classes
+
+A parallel class is a set of `v / k` blocks that covers every point exactly once. A resolution is a partition of the `b` blocks into `b k / v` parallel classes.
+
+- Domain: blocks of one size `k` on points `0 .. v - 1`; repeated blocks are allowed and counted separately.
+- Meaning: necessary conditions are `k | v` and `(v / k) | b`; beyond these the code enumerates every parallel class by exact cover and then covers the block indices exactly by disjoint classes. The search is exact and stops with an error when more than a stated number of parallel classes exist. The affine planes of order 3, 4, 5, 7, 8, 9 have `n + 1` parallel classes and are resolvable; the 2-(6, 3, 2) designs built from one triple of each complementary pair have no parallel class; the all-triples design on 6 points splits into 10 complementary pairs; the Fano plane fails `k | v`.
+- Code: `design.crossover.resolvability`, `design.crossover.Resolvability`, `design.crossover.check_resolution`.
+- Source: derived here; checked against a brute-force matching of blocks and against explicit partitions.
