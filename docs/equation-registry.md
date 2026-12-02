@@ -32134,6 +32134,42 @@ Linear `sum_i b_i x_i`; quadratic adds `sum_{i<j} b_ij x_i x_j`; special cubic a
 - Code: `design.factorial.randomization_test`, `design.factorial.column_randomization_test`, `design.split_plot.split_plot_randomization_test`, `design.factorial.RandomizationTest`.
 - Source: derived here from the assignment mechanism; the add-one sampled p-value is [REF-PHIPSON-SMYTH-2010].
 
+### EQ-MEAS-DOE-011 — Randomized complete block plan
+
+`y_ij = mu + tau_i + beta_j + e_ij`; every block `j = 1..b` receives each of the `t` treatments `r` times, and the `t r` runs of a block are put in order by a seeded Fisher-Yates shuffle (`i = n-1, ..., 1`: swap position `i` with a uniform position in `0..i`), with a child stream keyed by the block label.
+
+- Domain: `t >= 2` distinct treatment labels, `b >= 1` distinct block labels, `r >= 1`, an integer seed fixed before any outcome; blocks are run in the declared order (their own order is randomized separately when it matters).
+- Meaning: each of the `(t r)! / (r!)^t` distinct orders of a block is equally likely and the blocks are independent, so adding a block does not change the order of the others. For `t = 3` over 3000 blocks the six orders occur with frequency `1/6` within five Monte Carlo standard errors (a check, not an expected value). A plan whose block holds a treatment unequally often is not complete and `design.protocols.is_complete_block` refuses it.
+- Code: `design.protocols.randomized_complete_block`, `design.protocols.RandomizedBlockPlan`, `design.protocols.BlockRun`, `design.protocols.is_complete_block`.
+- Source: the shuffle follows the randomization principle of [REF-FISHER-1930] and the design of [REF-MONTGOMERY-2017] (neither re-read here); the algorithm is derived here.
+
+### EQ-MEAS-DOE-012 — Cyclic Latin square and its randomization
+
+`L(i, j) = (i + j) mod n`; randomized square `L'(i, j) = sigma(L(rho(i), gamma(j)))`, with independent uniform permutations `rho` of rows, `gamma` of columns and `sigma` of symbols.
+
+- Domain: `n >= 2` treatments; the permutations come from three child streams of the seed (`rows`, `columns`, `symbols`).
+- Meaning: the cyclic square is Latin (every row and column holds each symbol once) and so is every row, column and symbol permutation of it; the code checks the result. Only the squares isotopic to the cyclic one are reachable, so for large `n` this is not a uniform draw from all Latin squares; for `n = 3` the cyclic square is `ABC / BCA / CAB` up to relabelling.
+- Code: `design.protocols.cyclic_latin_square`, `design.protocols.is_latin_square`, `design.protocols.randomized_latin_square`, `design.protocols.LatinSquarePlan`.
+- Source: construction derived here; Latin squares as a restricted randomization are described in [REF-MONTGOMERY-2017] (not re-read).
+
+### EQ-MEAS-DOE-013 — Analysis of variance of a Latin square
+
+`y_ijk = mu + alpha_i + beta_j + tau_k + e`; `SS_R = n sum_i (ybar_i. - ybar)^2`, `SS_C = n sum_j (ybar_.j - ybar)^2`, `SS_Trt = n sum_k (ybar_k - ybar)^2`, `SS_T = sum (y - ybar)^2`, `SS_E = SS_T - SS_R - SS_C - SS_Trt` on `(n-1)(n-2)` degrees of freedom; `F = MS_Trt / MS_E` on `(n-1, (n-1)(n-2))`.
+
+- Domain: a Latin square of order `n >= 3` and an `n x n` finite response; additive row, column and treatment effects without interaction.
+- Meaning: the 3 x 3 example with responses `8 10 12 / 9 13 7 / 14 6 11` on `ABC / BCA / CAB` has row sums 30, 29, 31, column sums 31, 29, 30 and treatment sums 21, 30, 39, so `SS_R = SS_C = 2/3`, `SS_Trt = 54`, `SS_T = 60`, `SS_E = 14/3` on 2 degrees of freedom, `F = 81/7 = 11.5714` and, because `P(F(2,2) > f) = 1 / (1 + f)`, `p = 7/88 = 0.0795455`. A noiseless additive response leaves `SS_E = 0`. Order 2 has no error degrees of freedom and is refused.
+- Code: `design.protocols.analyze_latin_square`, `design.protocols.LatinSquareAnova`.
+- Source: standard decomposition [REF-MONTGOMERY-2017] (not re-read); the example is worked by hand in the test.
+
+### EQ-MEAS-DOE-014 — Randomization record digest and protocol fingerprint
+
+`digest = SHA-256(J)` with `J` the canonical JSON (keys sorted, separators `,` and `:`, no ASCII escaping, no non-finite numbers, UTF-8) of `{method, seed, parameters, order, schema_version}`; the fingerprint of a protocol is the SHA-256 of the canonical JSON of its factors, levels, blocking, restriction, response, analysis, version, amendment reason and randomization record.
+
+- Domain: a non-negative integer seed and JSON-compatible parameters; a registered `method` identifier.
+- Meaning: any change of the order, seed, parameters, a level, the declared analysis or the version changes the digest; the audit recomputes the digest and regenerates the order from `method`, `seed` and `parameters` through registered generators only (an unknown method is refused, nothing stored is executed). A matching digest shows that a stored record was not edited, not that the experiment was run in that order. An amended protocol (`version > 1`) must state its reason.
+- Code: `design.protocols.RandomizationRecord`, `design.protocols.audit_randomization`, `design.protocols.reproduce_randomization`, `design.protocols.ExperimentProtocol`, `design.protocols.ProtocolFactor`.
+- Source: SHA-256 as specified in [REF-NIST-FIPS-180-4]; the record layout is derived here and recomputed independently with `hashlib` in the test.
+
 ## Measurement-aware optimal design (ADR-0157)
 
 ### EQ-MEAS-DES-001 — Information gain with a shared offset
@@ -32588,6 +32624,24 @@ Higher is better: `H0: Delta <= -M` against `H1: Delta > -M`; `T = (d + M) / se`
 - Meaning: for the drift of [EQ-MEAS-TRC-002] and `alpha = 0.05`, `P(7) <= 0.05 < P(8)` and `T* = 7` months. The result never exceeds `T_max` and is a recommendation for a person to review, not an expiry date.
 - Code: `measurement.traceability.recalibration_interval`, `measurement.traceability.IntervalRecommendation`.
 - Source: derived here; a calibration interval is a laboratory policy and not an expiry date [REF-ILAC-G24-2022].
+
+### EQ-MEAS-TRC-004 — Uncertainty through a multi-parent calibration chain
+
+`x_n = sum_p c_np x_p + e_n`; total sensitivity `w_na = sum over directed paths a -> n of the product of the link sensitivities` (`w_nn = 1`); `Cov(n, m) = sum_a sum_b w_na w_mb Cov(e_a, e_b)`, which is `sum_a w_na w_ma u_a^2` for independent own errors, and `Var(sum_i g_i x_i) = sum_a sum_b (sum_i g_i w_ia) (sum_i g_i w_ib) Cov(e_a, e_b)`.
+
+- Domain: a directed acyclic graph whose parents all exist and share the unit of the node, constant sensitivities, own errors with standard uncertainty `u_a >= 0` that are independent unless a correlation in `[-1, 1]` is given, the correlation matrix being positive semidefinite.
+- Meaning: a shared ancestor enters once, with the sum of its path sensitivities, and not once per parent. For a standard `S` (`u = 0.01`) with two parents `P1`, `P2` (own 0.02 and 0.03) and `X = P1/2 + P2/2 + e_X` (own 0.01): `w_XS = 1`, `Var(X) = 1e-4 + 0.25 * 4e-4 + 0.25 * 9e-4 + 1e-4 = 5.25e-4` (`u = 0.0229129`), against `4.75e-4` (`0.0217945`) if the parents were taken as independent; the difference is `2 c_1 c_2 u_S^2`. With `c_1 = 1`, `c_2 = -1` the ancestor cancels. A tree chain reproduces [EQ-MEAS-TRC-001]: for the standard-laboratory-instrument chain of the roadmap the correlation is 0.391609, `u(y_A - y_B) = 0.0320156` and `u((y_A + y_B)/2) = 0.0241091`. Cycles, a missing parent and a unit that differs from a parent's are refused.
+- Code: `measurement.traceability_ext.TraceabilityDag`, `measurement.traceability_ext.DagNode`, `measurement.traceability_ext.ParentLink`.
+- Source: linear propagation of [REF-JCGM-100-2008] for correlated inputs; the chain structure follows [REF-JCGM-200-2012, entry 2.41]; the graph algebra is derived here.
+
+### EQ-MEAS-TRC-005 — Linear drift likelihood with interval-censored history
+
+`dev(t) = a + b t + eps`, `eps ~ N(0, sigma^2)`; `ell(a, b, s) = sum_exact [-s - z_i^2 / 2 - log sqrt(2 pi)] + sum_censored log(Phi(z_hi,i) - Phi(z_lo,i))` with `sigma = exp(s)`, `z = (value - a - b t_i) / sigma`; an exact entry is a density term, an interval entry `[lo, hi]` (an infinite end allowed, as `[L, inf)` for an out-of-tolerance entry above the tolerance) a probability term. Score for an interval entry: `d ell / d mu = (phi(z_lo) - phi(z_hi)) / (sigma D)`, `d ell / d s = -(z_hi phi(z_hi) - z_lo phi(z_lo)) / D`, `D = Phi(z_hi) - Phi(z_lo)`. Predictive law at `t`: `N(a + b t, sigma^2 + Var(a + b t))`, and `P(|dev| > L)` as in [EQ-MEAS-TRC-002].
+
+- Domain: at least three informative entries at two or more times, at least two of them exact; one side of an out-of-tolerance entry declared; time since the last adjustment.
+- Meaning: with no censoring the maximizer is the least-squares line with `sigma^2 = RSS / n`; intervals of vanishing width give the same fit; the censored fit is found by damped Newton iteration from a least-squares start and checked against an independent simplex maximization and a vanishing numerical score. Dropping the out-of-tolerance entries biases the drift rate downward, because only the smaller deviations remain. The covariance is the inverse observed information in `(a, b, log sigma)` and is asymptotic.
+- Code: `measurement.traceability_ext.fit_linear_drift`, `measurement.traceability_ext.LinearDriftFit`, `measurement.traceability_ext.DriftObservation`.
+- Source: the censored-normal likelihood is the standard one for interval-censored data ([REF-KLEIN-MOESCHBERGER-2003], not re-read); the model and the derivatives are derived here; the use of the fitted drift to plan intervals follows the families named in [REF-ILAC-G24-2022] (not read).
 
 ## Measurement laboratories (ADR-0161)
 
@@ -33100,6 +33154,24 @@ CUSUM: `C+_t = max(0, C+_{t-1} + z_t - k)`, `C-_t = max(0, C-_{t-1} - z_t - k)`,
 - Meaning: the ARL is the mean number of observations up to and including the signal; the approximation converges to the exact value as `N` grows (about like `1 / N^2` here); for `lambda = 1` the EWMA value is exactly `1 / P(|z| >= L)`, and with one cell the CUSUM value is exactly `1 / P(z >= h + k)`.
 - Code: `measurement.monitors.cusum_arl`, `measurement.monitors.ewma_arl`.
 - Source: [REF-BROOK-EVANS-1972] (the approach; discretization details as implemented here).
+
+### EQ-MEAS-QC-013 — Delta-adjusted pooled mean under MNAR
+
+For imputation `l` the completed data are the `n - k` observed values and the `k` imputed values shifted by `delta`: `Q_l(delta) = Q_l(0) + delta k / n`, `SS_l(delta) = SS_l(0) + 2 delta S1_l + delta^2 k (n - k) / n` with `S1_l = sum over the imputed values of (y - Q_l(0))`, `U_l(delta) = SS_l(delta) / (n (n - 1))`; the pair lists are pooled by [EQ-MEAS-QC-010], so `Q_bar(delta) = Q_bar(0) + delta k / n` and `B` does not depend on `delta`.
+
+- Domain: at least two observed values, `m >= 2` imputation vectors of one common length `k >= 1`, finite `delta` in the unit of the data; the imputations are held fixed while `delta` varies.
+- Meaning: pattern-mixture sensitivity: `delta` is the assumed mean difference between a missing value and the value the MAR imputation model would give. The completed-data variance changes with `delta` through the quadratic above, and the missing-data information `gamma` follows from the pooled `U_bar` and `B`. Delta zero reproduces `rubin_pool` of the completed data.
+- Code: `measurement.missing_sensitivity.delta_adjusted_estimate`, `measurement.missing_sensitivity.delta_analysis`, `measurement.missing_sensitivity.delta_sensitivity`, `measurement.missing_sensitivity.normal_imputations`, `measurement.missing_sensitivity.DeltaResult`.
+- Source: pooling [REF-RUBIN-1987]; the delta shift is the usual pattern-mixture device described in [REF-LITTLE-RUBIN-2019] (not re-read); the closed forms are derived here and recomputed in the test.
+
+### EQ-MEAS-QC-014 — Tipping-point delta of a declared conclusion
+
+`M(delta) = (Q_bar(delta) - mu_0) - t_nu(1 - alpha) sqrt(T(delta))` (claim `mu > mu_0`), `(mu_0 - Q_bar) - t sqrt(T)` (claim `mu < mu_0`) or `|Q_bar - mu_0| - t_nu(1 - alpha/2) sqrt(T)` (two-sided); the conclusion holds when `M > 0`; the tipping point is the `delta` nearest zero, on the declared side, with `M(delta) = 0`, found by a scan over `delta` and bisection; `nu` is the Barnard-Rubin degrees of freedom.
+
+- Domain: `0 < alpha < 1`, finite `mu_0`; a search side (`+1` or `-1`, chosen by default towards the boundary when the claim holds and towards the claim when it does not) and a range `max_abs_delta` (default 50 observed standard deviations).
+- Meaning: with identical imputations (`B = 0`, so `gamma = 0` and `nu = (nu_com + 1)/(nu_com + 3) nu_com`) the equation `(a + c delta)^2 = t^2 SS(delta) / (n (n - 1))` with `a = Q_bar(0) - mu_0`, `c = k / n` is a quadratic in `delta` and the tipping point is its root with `a + c delta > 0` nearest zero. A tipping point far from zero says that the conclusion survives a large departure from MAR; it does not show the data are MAR, and `found = False` means no change within the range.
+- Code: `measurement.missing_sensitivity.tipping_point`, `measurement.missing_sensitivity.TippingPoint`, `measurement.missing_sensitivity.MeanConclusion`.
+- Source: derived here from [EQ-MEAS-QC-013] and the Wald interval of [EQ-MEAS-QC-010].
 
 ## Dynamic metrology and signal (ADR-0155)
 

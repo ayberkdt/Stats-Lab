@@ -175,7 +175,6 @@ __all__ = [
     "ScalarSDE",
     "ScoreNetwork",
     "TrainedScore",
-
     "SemiMarkovAbsorption",
     "SemiMarkovEstimate",
     "SemiMarkovMonteCarlo",

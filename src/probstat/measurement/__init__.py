@@ -405,6 +405,16 @@ from .measurand import (
     VarianceShares,
     variance_shares,
 )
+from .missing_sensitivity import (
+    DeltaResult,
+    MeanConclusion,
+    TippingPoint,
+    delta_adjusted_estimate,
+    delta_analysis,
+    delta_sensitivity,
+    normal_imputations,
+    tipping_point,
+)
 from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
     CrossedGaugeStudy,
@@ -607,6 +617,14 @@ from .traceability import (
     TraceabilityState,
     ValidityAssessment,
     recalibration_interval,
+)
+from .traceability_ext import (
+    DagNode,
+    DriftObservation,
+    LinearDriftFit,
+    ParentLink,
+    TraceabilityDag,
+    fit_linear_drift,
 )
 
 __all__ = [
@@ -1011,4 +1029,18 @@ __all__ = [
     "slepian_concentration",
     "slepian_multitaper_psd",
     "slepian_tapers",
+    "DeltaResult",
+    "MeanConclusion",
+    "TippingPoint",
+    "delta_adjusted_estimate",
+    "delta_analysis",
+    "delta_sensitivity",
+    "normal_imputations",
+    "tipping_point",
+    "DagNode",
+    "DriftObservation",
+    "LinearDriftFit",
+    "ParentLink",
+    "TraceabilityDag",
+    "fit_linear_drift",
 ]
