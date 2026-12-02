@@ -32,6 +32,16 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Calibration functions, detection and global risks** (experimental;
+  ADR-0150, global risks from work package 14).
+  `measurement.polynomial_calibration` fits weighted polynomial calibration
+  functions by scaled QR and flags extrapolated predictions;
+  `measurement.normal_detection_limits` and `poisson_critical_count` give
+  decision levels and detection limits with the achieved false-positive
+  rate; `measurement.fieller_set` returns the exact shape of Fieller's set
+  for a ratio. `risk.global_conformity_risks` gives the joint consumer's and
+  producer's risks of an acceptance rule, with or without a guard band, and
+  `workflow.round_to_uncertainty` gains a round-up mode.
 - **Classical design of experiments** (experimental, ADR-0152). The module
   `design.factorial`: two-level full and fractional factorials by GF(2) word
   algebra with defining relation, resolution, word-length pattern and alias

@@ -187,6 +187,58 @@ hashes of the inputs; `to_markdown` rounds estimates to the two significant
 digits of their uncertainty ([REF-JCGM-100-2008]). Failed checks are listed
 first, never dropped.
 
+## 9. Curved calibrations, detection and ratios
+
+`polynomial_calibration` fits a calibration function of any degree in powers
+of `x - x_0` by QR on a column-scaled design, optionally with weights `1/u^2`
+([EQ-MEAS-CAL-005]). The GUM thermometer example (H.3) fits a straight line
+to eleven corrections around `t_0 = 20 degC`; a prediction at 30 degC lies
+outside the calibrated range and says so instead of being refused:
+
+```python
+from probstat.measurement import fieller_set, poisson_critical_count, polynomial_calibration
+from probstat.risk import global_conformity_risks
+
+t = [21.521, 22.012, 22.512, 23.003, 23.507, 23.999, 24.513, 25.002, 25.503, 26.01, 26.511]
+b = [-0.171, -0.169, -0.166, -0.159, -0.164, -0.165, -0.156, -0.157, -0.159, -0.161, -0.16]
+fit = polynomial_calibration(t, b, 1, center=20.0)
+fit.coefficients[1]                       # 0.0021827
+fit.correlation(0, 1)                     # -0.9304
+at_30 = fit.predict(30.0)
+at_30.value                               # -0.149377
+at_30.standard_uncertainty                # 0.004139
+at_30.extrapolated                        # True
+
+low = poisson_critical_count(4.0, 0.05)
+low.critical_count                        # 8
+low.false_positive                        # 0.0213634
+low.normal_rule_false_positive            # 0.0511336
+
+fieller_set(6.0, 0.15, 0.25, 0.01, 0.0, 1.959964).shape     # 'two_rays'
+
+guarded = global_conformity_risks(
+    10.0, 1.0, 0.25, lower=8.0, upper=12.0, accept_lower=8.5, accept_upper=11.5
+)
+guarded.consumer_risk                     # 0.000194615
+guarded.producer_risk                     # 0.100304
+```
+
+Detection is a decision about a count or a signal near zero
+([EQ-MEAS-DET-001], [EQ-MEAS-DET-002], [REF-CURRIE-1968]). With a known
+background of 4 counts the exact critical count is 8 and the achieved
+false-positive probability is 0.021; the normal rule `mu + 1.645 sqrt(mu)`
+would exceed the nominal 0.05.
+
+Every inverse prediction is a ratio. When the denominator is not clearly
+away from zero, Fieller's confidence set ([EQ-MEAS-DET-003],
+[REF-FIELLER-1954]) is two rays or the whole line, and `fieller_set` reports
+that shape rather than an interval that does not exist.
+
+Over a whole production run, the consumer's and producer's risks are joint
+probabilities ([EQ-MEAS-CONF-002]). Without a guard band the example above
+has a consumer's risk of 0.0080 and a producer's risk of 0.0149; the guard
+band of `2 u` lowers the first to 0.00019 and raises the second to 0.100.
+
 ## Common pitfalls
 
 - A standard run order confounds the levels with any drift in time; check
@@ -204,3 +256,8 @@ first, never dropped.
   before relying on it.
 - A conformance probability is a probability about the measurand under a
   stated model, not a frequentist confidence level.
+- A detection limit computed with the normal rule from a small Poisson
+  background exceeds its nominal false-positive rate; use
+  `poisson_critical_count`, which reports the achieved rate.
+- A guard band trades risks; report both global risks, not only the
+  consumer's.

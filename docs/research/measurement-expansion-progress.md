@@ -17,9 +17,9 @@ errors=0 warnings=0` (2026-12-02); the full report is
 | Slice 0 (vertical) | P0 | ADR-0146 | done | `tests/test_measurement_slice0.py`: FX-02-SHARED-REF, FX-02-UNIT-COV, FX-02-ORDINAL-FLIP, FX-05-YORK-PEARSON, FX-05-DEMING, FX-05-INVERSE, FX-14-SPECIFIC-RISK, FX-14-EVPI-EVSI, FX-14-CAL-VS-REPEATS, confounded run order, failed held-out level |
 | 01 Audit, architecture, contracts | P0 | ADR-0146 | partial | topology settled and `measurement` added to the layer map; observation-model protocols, `CovarianceLike` and the feature matrix not started |
 | 02 Measurands, units, scales, records, sources | P0 | ADR-0147 | partial | units, scales, source graph and CSV records in the slice; unit parser, reference frames, measurand records not started |
-| 03 GUM, vector, implicit, functional | P0 | ADR-0148 | not started | |
+| 03 GUM, vector, implicit, functional | P0 | ADR-0148 | partial | display rounding with nearest and round-up modes (`workflow.round_to_uncertainty`): FX-03-ROUND, FX-03-GUM-ROUNDING; vector, implicit and functional propagation not started |
 | 04 Instruments and observation chains | P0 | ADR-0149 | not started | |
-| 05 Calibration, errors-in-variables, detection | P0 | ADR-0150 | partial | OLS, Deming, York and inverse prediction in the slice; detection capability, nonlinear calibration not started |
+| 05 Calibration, errors-in-variables, detection | P0 | ADR-0150 | partial | OLS, Deming, York and inverse prediction in the slice; `tests/test_measurement_calibration_detection.py`: FX-05-GUM-H3, FX-05-STRD-NORRIS, FX-05-STRD-PONTIUS, FX-05-LOD-NORMAL, FX-05-LOD-POISSON, FX-05-FIELLER (weighted polynomial calibration with extrapolation flag, detection limits, Fieller sets); nonlinear and multichannel calibration, Bayesian errors-in-variables, calibration intervals not started |
 | 06 MSA, agreement, proficiency, reliability | P0 (A-D), P1 (E-G) | ADR-0151 | not started | |
 | 07 Classical DOE and randomization | P0 | ADR-0152 | partial | `tests/test_doe_factorial.py`: FX-07-FRAC-2-4-1, FX-07-NIST-EDDY, FX-07-PB12, FX-07-DSD-6, FX-07-CCD-BBD, FX-07-LENTH, treatment confounded with day, planted `AB` read as `C`; full and fractional factorials with alias algebra, screening and response-surface designs, Lenth's method in `design.factorial`; split-plot with REML, mixtures, minimum aberration, augmentation and permutation analysis not started |
 | 08 Power, precision, assurance, stopping | P0 | ADR-0153 | not started | |
@@ -28,7 +28,7 @@ errors=0 warnings=0` (2026-12-02); the full report is
 | 11 Fusion, inference, identifiability | P1 | ADR-0156 | not started | |
 | 12 Measurement-aware optimal design | P1 | ADR-0157 | not started | |
 | 13 Scientific interpretation and validation | P1 | ADR-0158 | not started | |
-| 14 Conformity, decision risk, value of information | P1 | ADR-0159 | partial | normal conformance probability, decision with an inconclusive state, normal EVPI and EVSI, calibration against repeats in the slice; guard bands, global risks not started |
+| 14 Conformity, decision risk, value of information | P1 | ADR-0159 | partial | normal conformance probability, decision with an inconclusive state, normal EVPI and EVSI, calibration against repeats in the slice; global consumer's and producer's risks with guard bands (FX-14-GLOBAL-RISK, FX-14-JCGM106); value of information beyond the normal case not started |
 | 15 Traceability and recalibration | P1 | ADR-0160 | not started | |
 | 16 Workflow and aerospace laboratories | P1 | ADR-0161 | partial | `workflow.calibration_report` (JSON and Markdown) in the slice; laboratories not started |
 | 17 Testing, benchmarks, documentation, release | All | ADR-0162 | partial | guide `docs/foundations/measurement-and-calibration.md`, learning-path step S21, regenerated API and mathematical references |

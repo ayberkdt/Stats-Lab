@@ -94,6 +94,7 @@ from .conformity import (
     conformance_probability,
     decide_conformity,
     effective_noise_variance,
+    global_conformity_risks,
     normal_value_of_information,
 )
 from .consequences import (
@@ -356,6 +357,7 @@ __all__ = [
     "NormalValueOfInformation",
     "conformance_probability",
     "decide_conformity",
+    "global_conformity_risks",
     "effective_noise_variance",
     "normal_value_of_information",
 ]

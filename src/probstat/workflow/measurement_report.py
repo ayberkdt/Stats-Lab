@@ -29,30 +29,47 @@ from probstat.risk import ConformityResult, NormalValueOfInformation
 from probstat.uq import SourceGraph
 
 
-def round_to_uncertainty(value: float, uncertainty: float) -> tuple[str, str]:
+def round_to_uncertainty(
+    value: float, uncertainty: float, *, mode: str = "nearest"
+) -> tuple[str, str]:
     """Round a standard uncertainty to two significant digits and the value alike.
 
     Args:
         value: Estimate.
         uncertainty: Non-negative standard uncertainty.
+        mode: ``"nearest"`` rounds the uncertainty to the nearest two-digit
+            value; ``"up"`` rounds it up, so the displayed uncertainty is
+            never below the computed one. The value is always rounded to the
+            nearest digit at the same position.
 
     Returns:
         The value and the uncertainty as text with the same number of
         decimals; a zero or non-finite uncertainty leaves the value at six
         significant digits.
 
+    Raises:
+        ValueError: If ``mode`` is not ``"nearest"`` or ``"up"``.
+
     References:
         [REF-JCGM-100-2008, Section 7.2.6]. No mathematical equation is
         evaluated.
 
     """
+    if mode not in ("nearest", "up"):
+        raise ValueError("mode must be 'nearest' or 'up'")
     if not math.isfinite(uncertainty) or uncertainty <= 0.0:
         return f"{value:.6g}", f"{uncertainty:g}"
     exponent = math.floor(math.log10(uncertainty))
     decimals = 1 - exponent
+    step = 10.0**-decimals
+    if mode == "up":
+        # Nine significant digits absorb the representation error of u / step.
+        uncertainty = math.ceil(round(uncertainty / step, 9)) * step
+        if uncertainty >= 100.0 * step:
+            decimals -= 1
+            step *= 10.0
     if decimals > 0:
         return f"{value:.{decimals}f}", f"{uncertainty:.{decimals}f}"
-    step = 10.0 ** (-decimals)
     return (
         f"{round(value / step) * step:.0f}",
         f"{round(uncertainty / step) * step:.0f}",

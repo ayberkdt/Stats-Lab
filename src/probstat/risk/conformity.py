@@ -31,6 +31,7 @@ from enum import StrEnum
 from statistics import NormalDist
 
 from probstat.foundations import require_finite_real, require_probability
+from probstat.numerics import integrate
 
 _STANDARD = NormalDist()
 
@@ -331,3 +332,119 @@ def effective_noise_variance(
         raise ValueError("calibration_variance must be positive")
     posterior = 0.0 if vo == 0.0 else 1.0 / (1.0 / vo + calibrations / sc)
     return s2 / repeats + posterior
+
+
+@dataclass(frozen=True)
+class GlobalConformityRisks:
+    """Global risks of an acceptance rule over a normal production process.
+
+    Args:
+        consumer_risk: ``P(accept and q outside the tolerance)``, a joint
+            probability.
+        producer_risk: ``P(reject and q inside the tolerance)``, a joint
+            probability.
+        probability_accept: ``P(accept)``.
+        probability_conforming: ``P(q inside the tolerance)``.
+        conditional_consumer_risk: ``consumer_risk / probability_accept``.
+
+    References:
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+
+    """
+
+    consumer_risk: float
+    producer_risk: float
+    probability_accept: float
+    probability_conforming: float
+    conditional_consumer_risk: float
+
+
+def global_conformity_risks(
+    process_mean: float,
+    process_sd: float,
+    measurement_sd: float,
+    *,
+    lower: float | None = None,
+    upper: float | None = None,
+    accept_lower: float | None = None,
+    accept_upper: float | None = None,
+) -> GlobalConformityRisks:
+    """Return the global consumer's and producer's risks of an acceptance rule.
+
+    Items have true values ``q ~ N(mu_p, s_p^2)``; a measured value is
+    ``q + e`` with ``e ~ N(0, u_m^2)``. An item is accepted when the measured
+    value lies in the acceptance interval. The risks integrate
+    ``P(accept | q)`` against the process density over the non-conforming
+    and conforming sets [EQ-MEAS-CONF-002]. A guard band narrows the
+    acceptance interval inside the tolerance: consumer risk falls, producer
+    risk rises.
+
+    Args:
+        process_mean: ``mu_p``.
+        process_sd: Positive ``s_p``.
+        measurement_sd: Positive ``u_m``.
+        lower: Lower tolerance limit or ``None``.
+        upper: Upper tolerance limit or ``None``.
+        accept_lower: Lower acceptance limit; defaults to ``lower``.
+        accept_upper: Upper acceptance limit; defaults to ``upper``.
+
+    Returns:
+        The joint risks, the acceptance and conformance probabilities and the
+        conditional consumer's risk.
+
+    Raises:
+        ValueError: If no tolerance limit is given, a limit pair is
+            reversed, or a standard deviation is not positive.
+
+    References:
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+
+    """
+    mu = require_finite_real(process_mean, name="process_mean")
+    sp = require_finite_real(process_sd, name="process_sd")
+    um = require_finite_real(measurement_sd, name="measurement_sd")
+    if sp <= 0.0 or um <= 0.0:
+        raise ValueError("process_sd and measurement_sd must be positive")
+    if lower is None and upper is None:
+        raise ValueError("at least one tolerance limit is required")
+    lo = -math.inf if lower is None else require_finite_real(lower, name="lower")
+    hi = math.inf if upper is None else require_finite_real(upper, name="upper")
+    alo = (
+        lo
+        if accept_lower is None
+        else require_finite_real(accept_lower, name="accept_lower")
+    )
+    ahi = (
+        hi
+        if accept_upper is None
+        else require_finite_real(accept_upper, name="accept_upper")
+    )
+    if lo >= hi or alo >= ahi:
+        raise ValueError("limits must satisfy lower < upper")
+
+    def accept(q: float) -> float:
+        p_hi = 1.0 if math.isinf(ahi) else _STANDARD.cdf((ahi - q) / um)
+        p_lo = 0.0 if math.isinf(alo) else _STANDARD.cdf((alo - q) / um)
+        return max(p_hi - p_lo, 0.0)
+
+    def density(q: float) -> float:
+        return _STANDARD.pdf((q - mu) / sp) / sp
+
+    def joint(a: float, b: float, reject: bool) -> float:
+        if not a < b:
+            return 0.0
+
+        def f(q: float) -> float:
+            p = accept(q)
+            return density(q) * ((1.0 - p) if reject else p)
+
+        return integrate(f, a, b, abs_tol=1e-15, rel_tol=1e-12).value
+
+    consumer = joint(-math.inf, lo, False) + joint(hi, math.inf, False)
+    producer = joint(lo, hi, True)
+    p_conf = (1.0 if math.isinf(hi) else _STANDARD.cdf((hi - mu) / sp)) - (
+        0.0 if math.isinf(lo) else _STANDARD.cdf((lo - mu) / sp)
+    )
+    p_acc = consumer + (p_conf - producer)
+    conditional = consumer / p_acc if p_acc > 0.0 else math.nan
+    return GlobalConformityRisks(consumer, producer, p_acc, p_conf, conditional)

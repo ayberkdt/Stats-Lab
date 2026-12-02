@@ -31309,6 +31309,51 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `measurement.holdout.holdout_check`.
 - Source: combination of independent standard uncertainties of [REF-JCGM-100-2008] applied to the difference of prediction and reference.
 
+### EQ-MEAS-CAL-005 — Polynomial calibration by scaled QR least squares
+
+`z_i = sum_{k=0}^{d} beta_k (x_i - x_0)^k + e_i`; with `W = diag(1/u_i^2)` (or `I`), `A_w = W^(1/2) A`, column scaling `D = diag(||a_k||)`, `A_w D^(-1) = Q R`, `beta = D^(-1) R^(-1) Q^T W^(1/2) z`, `Cov(beta) = c D^(-1) (R^T R)^(-1) D^(-1)` with `c = RSS_w / (n - d - 1)` (residual scale) or `c = 1` (stated uncertainties); `f(x) = g(x)^T beta`, `u^2(f(x)) = g(x)^T Cov(beta) g(x)`, `g(x) = (1, x - x_0, ..., (x - x_0)^d)`.
+
+- Domain: `n > d + 1` points; full column rank.
+- Meaning: the uncertainty is that of the fitted function, not of a new indication. A value of `x` outside the calibrated range is returned with this uncertainty and flagged as an extrapolation. Centring at the mean of `x` removes the correlation of a straight line's coefficients.
+- Code: `measurement.polynomial.polynomial_calibration`, `measurement.polynomial.PolynomialCalibration`.
+- Source: [REF-JCGM-100-2008, Section H.3] for the thermometer example; certified values [REF-NIST-STRD-LLS].
+
+### EQ-MEAS-DET-001 — Critical value and minimum detectable value (normal)
+
+`y_C = z_(1-alpha) s_0`, `y_D = (z_(1-alpha) + z_(1-beta)) s_0`, `x_C = y_C / b`, `x_D = y_D / b`.
+
+- Domain: net signal normal with known standard deviation `s_0 > 0` at zero and at `y_D`; calibration slope `b > 0`; `0 < alpha, beta < 0.5`.
+- Meaning: a detection is declared above `y_C` (false-positive probability `alpha`); a true value `x_D` is detected with probability `1 - beta`.
+- Code: `measurement.detection.normal_detection_limits`.
+- Source: [REF-CURRIE-1968]; derived here from the normal law.
+
+### EQ-MEAS-DET-002 — Exact Poisson critical count
+
+`c = min {c : P(N > c | mu_B) <= alpha}`, `N ~ Poisson(mu_B)`; normal rule `N > mu_B + z_(1-alpha) sqrt(mu_B)`.
+
+- Domain: known background mean `mu_B > 0`, `0 < alpha < 1`.
+- Meaning: the achieved false-positive probability `P(N > c)` is at most `alpha` and is reported; the normal rule can exceed `alpha` at small `mu_B`.
+- Code: `measurement.detection.poisson_critical_count`.
+- Source: [REF-CURRIE-1968]; derived here from the Poisson law.
+
+### EQ-MEAS-DET-003 — Fieller confidence set for a ratio
+
+`{x : (num - x den)^2 <= t^2 (v11 - 2 x v12 + x^2 v22)}` = `{x : A x^2 + B x + C <= 0}`, `A = den^2 - t^2 v22`, `B = -2 (num den - t^2 v12)`, `C = num^2 - t^2 v11`.
+
+- Domain: a positive semidefinite covariance of `(num, den)`, `t > 0`, `den != 0`.
+- Meaning: `A > 0` gives a bounded interval, `A = 0` a single ray, `A < 0` two rays when `B^2 - 4 A C > 0` and the whole line otherwise. The set always contains `num / den` and is never truncated.
+- Code: `measurement.detection.fieller_set`.
+- Source: [REF-FIELLER-1954].
+
+### EQ-MEAS-CONF-002 — Global consumer's and producer's risks
+
+`R_C = int_{q not in [L, U]} f(q) P_A(q) dq`, `R_P = int_{L}^{U} f(q) (1 - P_A(q)) dq`, `P_A(q) = Phi((A_U - q) / u_m) - Phi((A_L - q) / u_m)`, `f = N(mu_p, s_p^2)`.
+
+- Domain: normal process `s_p > 0`, normal measurement error `u_m > 0`, tolerance `[L, U]`, acceptance interval `[A_L, A_U]` (a guard band when narrower than the tolerance).
+- Meaning: both risks are joint probabilities over production; the conditional consumer's risk is `R_C / P(accept)`. A guard band lowers `R_C` and raises `R_P`.
+- Code: `risk.conformity.global_conformity_risks`.
+- Source: [REF-JCGM-106-2012]; integrated numerically.
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction

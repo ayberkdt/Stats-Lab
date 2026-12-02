@@ -16,6 +16,11 @@ Main entry points:
         measure of the first-order gap.
     ``read_indications_csv``: the import of recorded indications with
         their source identifiers; missing cells stay missing.
+    ``polynomial_calibration``: weighted polynomial calibration by scaled
+        QR; predictions carry their uncertainty and an extrapolation flag.
+    ``normal_detection_limits``, ``poisson_critical_count``: decision
+        levels and detection limits; ``fieller_set``: the exact confidence
+        set of a ratio, unbounded when the denominator is uncertain.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -33,6 +38,9 @@ Common pitfalls:
       scaled by the reduced chi-square.
     - A Deming fit needs a known variance ratio; an arbitrary ratio changes
       the slope.
+    - A ``fieller_set`` may be two rays or the whole line; it is never
+      truncated to an interval. ``PolynomialCalibration.predict`` returns
+      extrapolated values with ``extrapolated=True`` instead of refusing.
     - First-order inverse uncertainty is low when ``u(a) / a`` is not
       small; request the Monte Carlo check before trusting it.
 
@@ -40,7 +48,8 @@ Guide: docs/foundations/measurement-and-calibration.md
 
 References:
     [REF-JCGM-200-2012, entries 2.39 and 2.48],
-    [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-JCGM-100-2008].
+    [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-JCGM-100-2008],
+    [REF-CURRIE-1968], [REF-FIELLER-1954].
 
 """
 
@@ -53,7 +62,20 @@ from .calibration import (
     ols_line,
     york_line,
 )
+from .detection import (
+    FiellerSet,
+    NormalDetectionLimits,
+    PoissonCriticalCount,
+    fieller_set,
+    normal_detection_limits,
+    poisson_critical_count,
+)
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .polynomial import (
+    CalibrationPrediction,
+    PolynomialCalibration,
+    polynomial_calibration,
+)
 from .records import (
     REQUIRED_COLUMNS,
     IndicationRecord,
@@ -79,4 +101,13 @@ __all__ = [
     "inverse_prediction",
     "ols_line",
     "york_line",
+    "FiellerSet",
+    "NormalDetectionLimits",
+    "PoissonCriticalCount",
+    "fieller_set",
+    "normal_detection_limits",
+    "poisson_critical_count",
+    "CalibrationPrediction",
+    "PolynomialCalibration",
+    "polynomial_calibration",
 ]

@@ -8048,3 +8048,29 @@ level used in `probstat.design.lenth_test` are the commonly quoted ones and
 have not been confirmed against the paper. Metadata checked against
 Crossref. DOI:
 [10.1080/00401706.1989.10488595](https://doi.org/10.1080/00401706.1989.10488595).
+
+## REF-NIST-STRD-LLS
+
+National Institute of Standards and Technology. *Statistical Reference
+Datasets (StRD)*, linear least-squares regression.
+[https://www.itl.nist.gov/div898/strd/](https://www.itl.nist.gov/div898/strd/).
+The data blocks and certified values of `Norris.dat` and `Pontius.dat` were
+read; the tests reproduce every certified estimate, standard deviation and
+residual standard deviation to at least nine significant digits.
+
+## REF-CURRIE-1968
+
+L. A. Currie. "Limits for qualitative detection and quantitative
+determination. Application to radiochemistry." *Analytical Chemistry* 40(3),
+586–593, 1968. Cited for the decision level and the detection limit; the
+paper was not read, and the normal and Poisson formulas used here are
+derived in the equation records. Metadata checked against Crossref. DOI:
+[10.1021/ac60259a007](https://doi.org/10.1021/ac60259a007).
+
+## REF-FIELLER-1954
+
+E. C. Fieller. "Some problems in interval estimation." *Journal of the Royal
+Statistical Society Series B* 16(2), 175–185, 1954. Cited for confidence sets
+of a ratio; the quadratic inequality and its four shapes are derived in the
+equation record. Metadata checked against Crossref. DOI:
+[10.1111/j.2517-6161.1954.tb00159.x](https://doi.org/10.1111/j.2517-6161.1954.tb00159.x).
