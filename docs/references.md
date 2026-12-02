@@ -8309,6 +8309,23 @@ the normal-approximation and continuity-corrected sizes for a rise from 0.10
 to 0.20 are reproduced; the printed 8.567 uses rounded quantiles (exact
 quantiles give 8.5638).
 
+## REF-NIST-SEMATECH-SEQUENTIAL
+
+NIST/SEMATECH. *e-Handbook of Statistical Methods*, section 6.2.6, "What is a
+Sequential Sampling Plan?" National Institute of Standards and Technology.
+[https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc26.htm](https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc26.htm).
+Read from the text extraction of the page (the flattened table was checked
+against the saved HTML source). Used for the two limit lines `x_a = -h1 + s n`
+and `x_r = h2 + s n` with the printed definitions of `k`, `h1`, `h2` and `s`,
+the rule that the acceptance number is the next integer below `x_a` and the
+rejection number the next integer above `x_r`, the rule of thumb that a plan
+is truncated at three times the size of the single plan, the printed example
+(`p1 = 0.01`, `p2 = 0.10`, `alpha = 0.05`, `beta = 0.10`, lines
+`-0.939 + 0.04 n` and `1.205 + 0.04 n`) and its table for `n = 1` to `26`, all
+reproduced. The page's other plans, its single and double plans and the
+average sample number curve are not implemented. The page names no author or
+year for the method.
+
 ## REF-POCOCK-1977
 
 S. J. Pocock. "Group sequential methods in the design and analysis of

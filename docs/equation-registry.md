@@ -33296,6 +33296,51 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Code: `design.betting_sequences.gaussian_t_tuning_scale`, `design.betting_sequences.gaussian_t_tuned_radius_factor`.
 - Source: equations (38) and (39) of [REF-WANG-RAMDAS-2024-TTEST], page 15, read from the page image; substituting (38) into EQ-MEAS-PLAN-034 reproduces (39) algebraically and in the tests to 1e-10 relative.
 
+### EQ-MEAS-PLAN-040 — Item-by-item binomial sequential plan
+
+`k = ln[p2 (1 - p1) / (p1 (1 - p2))]`, `h1 = ln[(1 - alpha) / beta] / k`, `h2 = ln[(1 - beta) / alpha] / k`, `s = ln[(1 - p1) / (1 - p2)] / k`; `x_a = -h1 + s n`, `x_r = h2 + s n`; acceptance number `floor(x_a)` (impossible when negative), rejection number `ceil(x_r)` (impossible when above `n`).
+
+- Domain: `0 < p1 < p2 < 1`, `alpha` and `beta` in `(0, 1)` with `alpha + beta < 1` (a restriction of this library, so that the two log limits have opposite signs).
+- Meaning: after `n` items with `d` defectives the log-likelihood ratio of `p2` against `p1` is `d ln(p2/p1) + (n - d) ln[(1 - p2)/(1 - p1)] = k (d - s n)`; setting it equal to `ln A` and `ln B` with `A = (1 - beta)/alpha` and `B = beta/(1 - alpha)` gives the two parallel lines (derived here; the lines are the printed ones). A path on or below `x_a` accepts the lot and on or above `x_r` rejects it.
+- Code: `design.sequential_wald.binomial_sequential_plan`, `design.sequential_wald.BinomialSequentialPlan`, `design.sequential_wald.sequential_plan_table`, `design.sequential_wald.binomial_sequential_decide`.
+- Source: section 6.2.6 of [REF-NIST-SEMATECH-SEQUENTIAL], the four printed definitions and the example `p1 = 0.01`, `p2 = 0.10`, `alpha = 0.05`, `beta = 0.10`, read from the text extraction: `h1 = 0.93886`, `h2 = 1.20538`, `s = 0.039747` against the printed `-0.939 + 0.04 n` and `1.205 + 0.04 n`, and the printed table for `n = 1` to `26` is reproduced. The page also prints the rows `n = 49, 58, 74, 83, 100, 109` of "other sequential plans" without their parameters, and the single plan (52, 2) and double plan (21, 0), (21, 1); none of these is implemented.
+
+### EQ-MEAS-PLAN-041 — Exact outcome law of the truncated binomial sequential test
+
+`P_n(d) = (1 - p) P_{n-1}(d) + p P_{n-1}(d - 1)` on the continuing states `a_n < d < r_n` (`a_n = floor(x_a)`, `r_n = ceil(x_r)`); the mass that lands on `d <= a_n` is accepted at `n`, the mass on `d >= r_n` is rejected at `n`; `E[N] = sum_n n (accept_n + reject_n) + n_max * (mass still continuing at n_max)`. The mass still continuing at `n_max` is accepted when `d <= (x_a + x_r)/2` and rejected otherwise.
+
+- Domain: `p` in `(0, 1)`, a plan of EQ-MEAS-PLAN-040, a truncation size `n_max >= 1`.
+- Meaning: an enumeration of all item sequences by dynamic programming over `(n, d)`; the probabilities of acceptance and rejection add to one and `E[N]` is exact for the truncated test. The midline rule at truncation is a choice of this library (the handbook gives only the rule of thumb of three times the single-plan size). For every `p`, `A P_{p1}(reject at the boundary) <= P_{p2}(reject at the boundary)` and `P_{p2}(accept at the boundary) <= B P_{p1}(accept at the boundary)` (change of measure on the stopped event; checked in the tests).
+- Code: `design.sequential_wald.binomial_sequential_exact`, `design.sequential_wald.SequentialOutcome`.
+- Source: derived here and checked against the sum over all `2^n` sequences (`n = 14`) at 1e-12 and against seeded simulation within four MCSE.
+
+### EQ-MEAS-PLAN-042 — Wald's approximate operating characteristic and average sample number
+
+`L(theta) = (e^{h ln A} - 1) / (e^{h ln A} - e^{h ln B})`, `E[N] = (L ln B + (1 - L) ln A) / E[Z]`; for `h = 0`: `L = ln A / (ln A - ln B)` and `E[N] = -ln A ln B / E[Z^2]`. The exponent `h(theta) != 0` solves `E[exp(h Z)] = 1` for the increment `Z` of the log-likelihood ratio. Binomial: `Z = ln(p2/p1)` for a defective and `ln[(1 - p2)/(1 - p1)]` otherwise, `p = (1 - b^h)/(a^h - b^h)` with `a = p2/p1`, `b = (1 - p2)/(1 - p1)`, `h = 0` at `p = s`. Normal mean with known `sigma`: `Z = (mu1 - mu0)(x - (mu0 + mu1)/2) / sigma^2`, `h = (mu0 + mu1 - 2 mu)/(mu1 - mu0)`, `E[Z] = (mu1 - mu0)(mu - (mu0 + mu1)/2)/sigma^2`, `Var[Z] = (mu1 - mu0)^2/sigma^2`.
+
+- Domain: `A = (1 - beta)/alpha`, `B = beta/(1 - alpha)`, `alpha + beta < 1`; `E[Z] != 0` for the general formula.
+- Meaning: approximations that ignore the overshoot of the limits (derived here): if the log-likelihood ratio `S_N` stopped exactly on `ln A` or `ln B`, the martingale `exp(h S_n)` would give `P(accept) e^{h ln B} + P(reject) e^{h ln A} = 1`, hence `L`, and Wald's equation `E[S_N] = E[N] E[Z]` would give `E[N]`. At `theta = p1` or `mu0` the root is `h = 1` and `L = 1 - alpha`; at `p2` or `mu1` it is `h = -1` and `L = beta`. Because overshoot is ignored the approximate `E[N]` is below the exact one in every case tried (see EQ-MEAS-PLAN-041 and EQ-MEAS-PLAN-043); the approximate `L` is within 0.07 (binomial) and 0.045 (normal) of the exact value at the points tried in the tests.
+- Code: `design.sequential_wald.binomial_wald_approximation`, `design.sequential_wald.normal_wald_approximation`, `design.sequential_wald.WaldApproximation`.
+- Source: derived here; the identity roots are checked at 1e-10 (binomial) and 1e-12 (normal) and the curves are compared with the exact values of EQ-MEAS-PLAN-041 and EQ-MEAS-PLAN-043 in the tests. No source was read for these formulas.
+
+### EQ-MEAS-PLAN-043 — Exact outcome law of the truncated normal-mean sequential test
+
+`f_n(y) = int_{ln B}^{ln A} f_{n-1}(x) phi((y - x - m)/s) / s dx` with `f_0` the point mass at 0, `m = (mu1 - mu0)(mu - (mu0 + mu1)/2)/sigma^2`, `s = |mu1 - mu0|/sigma`; stop for acceptance at `n` with mass `int f_{n-1}(x) Phi((ln B - x - m)/s) dx` and for rejection with mass `int f_{n-1}(x) [1 - Phi((ln A - x - m)/s)] dx`. At `n_max` the continuing mass splits at `(ln A + ln B)/2`: below it accepts, above it rejects.
+
+- Domain: `mu` real, `mu0 != mu1`, `sigma > 0`, `alpha + beta < 1`, `n_max >= 1`.
+- Meaning: the log-likelihood ratio is a random walk with normal steps of mean `m` and standard deviation `s`; the integral over the continuation interval uses composite 24-node Gauss-Legendre panels and the stopping masses are normal-cdf tails, so no boundary is discretised. The integrand is smooth on the interval, so the rule is accurate when the panel width is of the order of `s` (the default takes about two panels per `s` across the interval; doubling the panels changes the results by less than 1e-9 in the tests).
+- Code: `design.sequential_wald.normal_sequential_exact`, `design.sequential_wald.normal_sequential_plan`, `design.sequential_wald.NormalSequentialPlan`, `design.sequential_wald.normal_sequential_decide`.
+- Source: derived here; checked against a fine Simpson integral for the second step (1e-12), the closed form for one reading, panel doubling, the likelihood-ratio bounds of EQ-MEAS-PLAN-041 on boundary exits, and seeded simulation within four MCSE.
+
+### EQ-MEAS-PLAN-044 — Conditional-power futility boundary of a one-sided group-sequential plan
+
+`CP_theta(B_k) = 1 - Phi((c_K - B_k - theta (1 - t_k)) / sqrt(1 - t_k))`; the plan stops for futility at look `k < K` when `CP_theta(B_k) <= gamma`, i.e. `B_k <= c_K - theta (1 - t_k) - z_{1-gamma} sqrt(1 - t_k)`, on the `Z` scale `a_k = (c_K - theta (1 - t_k) - z_{1-gamma} sqrt(1 - t_k)) / sqrt(t_k)`; `a_K = c_K`.
+
+- Domain: `B_k = sqrt(t_k) Z_k` the score at information fraction `t_k` in `(0, 1)`, `c_K` the critical value of the final look, drift `theta` per unit information, `gamma` in `(0, 1)`; each `a_k` must be below the efficacy boundary of the same look.
+- Meaning: the increment `B(1) - B(t_k)` is normal with mean `theta (1 - t_k)` and variance `1 - t_k` (derived here), so `CP` is the probability that the final look rejects given the current score; it counts the final look only, so with efficacy boundaries at interim looks the chance of rejecting later is at least `CP`. The exact stopping probabilities of the plan, its type I error, power and expected information come from the recursive integral of EQ-MEAS-PLAN-012. With no efficacy stop before the last look the power loss relative to the fixed-sample test is `E[CP; futility stop] <= gamma P(futility stop)` (checked in the tests against `1 - Phi(c_K - theta)`).
+- Code: `design.sequential_wald.conditional_power`, `design.sequential_wald.conditional_power_futility_boundaries`, `design.sequential_wald.one_sided_futility_plan`, `design.sequential_wald.FutilityPlan`.
+- Source: derived here; the conditional power at each boundary equals `gamma` at 1e-12 and a seeded conditional simulation (100000 draws per look) agrees within four MCSE; the exact stopping probabilities agree with a seeded simulation of the score process within four MCSE.
+
 ## Scientific interpretation and validation (ADR-0158)
 
 ### EQ-MEAS-INT-001 — Regression dilution and SIMEX extrapolation
