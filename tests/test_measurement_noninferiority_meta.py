@@ -1,9 +1,10 @@
 """Noninferiority for proportions and mixed-effects meta-regression.
 
-Fixture identifiers used here are the printed values of three sources read
-for this work package: FX-13-NIBINOM-TABLE4 (the three examples of the
-exact likelihood-score paper), FX-13-FMEXTREME (the closed forms and the
-cubic of the Farrington-Manning note) and FX-13-METAFOR-BCG (the BCG
+The roadmap catalogue has no fixture for this package; the oracle names
+used here are the printed values of three sources read for it:
+LAKKIS2022-T4 (the three examples of the exact likelihood-score paper),
+ANDERSON2022-FM (the closed forms and the
+cubic of the Farrington-Manning note) and VIECHTBAUER2010-BCG (the BCG
 meta-analysis of the metafor paper). Printed values are compared to within
 half a unit of the last printed digit.
 """
@@ -69,9 +70,9 @@ class StoredValueMixin(unittest.TestCase):
 
 
 class RestrictedProportionTests(StoredValueMixin):
-    """Constrained maximum-likelihood estimates (FX-13-FMEXTREME)."""
+    """Constrained maximum-likelihood estimates (ANDERSON2022-FM)."""
 
-    def test_fx_13_fmextreme_both_one(self) -> None:
+    def test_anderson2022_fm_both_one(self) -> None:
         """Table (6): both observed proportions equal one."""
         p1, p2 = restricted_proportions(40, 40, 60, 60, 0.1)
         self.assertAlmostEqual(p1, 1.0, delta=1e-12)
@@ -80,7 +81,7 @@ class RestrictedProportionTests(StoredValueMixin):
         self.assertAlmostEqual(p1, 0.9, delta=1e-12)
         self.assertAlmostEqual(p2, 1.0, delta=1e-12)
 
-    def test_fx_13_fmextreme_both_zero(self) -> None:
+    def test_anderson2022_fm_both_zero(self) -> None:
         """Table (9): both observed proportions equal zero."""
         p1, p2 = restricted_proportions(0, 40, 0, 60, 0.1)
         self.assertAlmostEqual(p1, 0.1, delta=1e-12)
@@ -89,27 +90,27 @@ class RestrictedProportionTests(StoredValueMixin):
         self.assertAlmostEqual(p1, 0.0, delta=1e-12)
         self.assertAlmostEqual(p2, 0.1, delta=1e-12)
 
-    def test_fx_13_fmextreme_zero_one_table_11(self) -> None:
+    def test_anderson2022_fm_zero_one_table_11(self) -> None:
         """Table (11) with the rounding case ``theta = 2``, ``s0 = 0.5``."""
         theta, s0 = 2.0, 0.5
         p1, p2 = restricted_proportions(0, 10, 20, 20, s0)
         self.assertAlmostEqual(p1, (theta + s0) / (1 + theta), delta=1e-12)
         self.assertAlmostEqual(p2, (theta - s0 * theta) / (1 + theta), delta=1e-12)
 
-    def test_fx_13_fmextreme_one_zero_table_12(self) -> None:
+    def test_anderson2022_fm_one_zero_table_12(self) -> None:
         """Table (12): ``1 - s0 theta > 0`` picks the middle root."""
         theta, s0 = 0.5, 0.5
         p1, p2 = restricted_proportions(20, 20, 0, 10, s0)
         self.assertAlmostEqual(p1, (1 + s0) / (1 + theta), delta=1e-12)
         self.assertAlmostEqual(p2, (1 - s0 * theta) / (1 + theta), delta=1e-12)
 
-    def test_fx_13_fmextreme_zero_difference_is_pooled(self) -> None:
+    def test_anderson2022_fm_zero_difference_is_pooled(self) -> None:
         """With ``s0 = 0`` the estimate is ``(r1 + r2) / (N1 + N2)``."""
         p1, p2 = restricted_proportions(13, 50, 29, 80, 0.0)
         self.assertAlmostEqual(p1, 42 / 130, delta=1e-12)
         self.assertAlmostEqual(p2, 42 / 130, delta=1e-12)
 
-    def test_fx_13_fmextreme_irreducible_cubic(self) -> None:
+    def test_anderson2022_fm_irreducible_cubic(self) -> None:
         """Equation (13): ``20 x^3 - 44 x^2 + 25 x - 3`` for 1/3, 1/2."""
         p1, p2 = restricted_proportions(1, 3, 1, 2, 0.5)
         cubic = ((20.0 * p1 - 44.0) * p1 + 25.0) * p1 - 3.0
@@ -174,7 +175,7 @@ class RestrictedProportionTests(StoredValueMixin):
 class ScoreTestTests(StoredValueMixin):
     """Farrington-Manning score test and the extreme-case closed forms."""
 
-    def test_fx_13_fmextreme_closed_form_statistic(self) -> None:
+    def test_anderson2022_fm_closed_form_statistic(self) -> None:
         """Section 3: ``z = sqrt(-N1 s0 / (1 + s0))`` for ``s0 < 0``."""
         n1, n2, margin = 50, 70, 0.1
         res = score_difference_test(n1, n1, n2, n2, margin)
@@ -185,7 +186,7 @@ class ScoreTestTests(StoredValueMixin):
         self.assertAlmostEqual(res.variance_null, -s0 * (1 + s0) / n1, delta=1e-15)
         self.assertIn("corner", " ".join(res.notes))
 
-    def test_fx_13_fmextreme_closed_form_interval(self) -> None:
+    def test_anderson2022_fm_closed_form_interval(self) -> None:
         """Section 3: limits ``-z^2 / (N1 + z^2)`` and ``z^2 / (N2 + z^2)``."""
         n1, n2 = 50, 70
         res = score_difference_test(n1, n1, n2, n2, 0.1)
@@ -193,7 +194,7 @@ class ScoreTestTests(StoredValueMixin):
         self.assertAlmostEqual(res.lower, -z2 / (n1 + z2), delta=1e-9)
         self.assertAlmostEqual(res.upper, z2 / (n2 + z2), delta=1e-9)
 
-    def test_fx_13_fmextreme_zero_margin_limit_is_chi_square(self) -> None:
+    def test_anderson2022_fm_zero_margin_limit_is_chi_square(self) -> None:
         """Section 4: at ``s0 = 0`` ``z^2`` is Pearson's chi-square."""
         x1, n1, x2, n2 = 13, 50, 29, 80
         # The public test needs a positive margin, so use the statistic at
@@ -212,7 +213,7 @@ class ScoreTestTests(StoredValueMixin):
         )
         self.assertAlmostEqual(z2, chi2, delta=1e-12 * chi2)
 
-    def test_fx_13_nibinom_table4_asymptotic_score(self) -> None:
+    def test_lakkis2022_t4_asymptotic_score(self) -> None:
         """Table 4, row ALS, three examples (p-values and 95 % intervals)."""
         cases = [
             (264, 328, 268, 317, 0.10, "0.0238", "-9.94", "1.83", 0.0003),
@@ -274,7 +275,7 @@ class IntervalMethodTests(StoredValueMixin):
         "newcombe-cc": [("-10.11", "2.06"), ("-10.20", "3.78"), ("-5.16", "0.83")],
     }
 
-    def test_fx_13_nibinom_table4_intervals(self) -> None:
+    def test_lakkis2022_t4_intervals(self) -> None:
         """Table 4, rows Wald, AC, HA, NC and NCC, all three examples."""
         for method, rows in self.PRINTED.items():
             for counts, (lo, hi) in zip(self.EXAMPLES, rows, strict=True):
@@ -328,9 +329,9 @@ class IntervalMethodTests(StoredValueMixin):
 
 
 class ExactScoreTests(StoredValueMixin):
-    """Exact likelihood-score test (FX-13-NIBINOM-TABLE4)."""
+    """Exact likelihood-score test (LAKKIS2022-T4)."""
 
-    def test_fx_13_nibinom_table4_els_example_1(self) -> None:
+    def test_lakkis2022_t4_els_example_1(self) -> None:
         """Example 1: p 0.0239, interval (-9.94, 1.84)."""
         res = exact_likelihood_score_test(264, 328, 268, 317, 0.10)
         self.assertStored(res.p_value, "0.0239")
@@ -340,7 +341,7 @@ class ExactScoreTests(StoredValueMixin):
         self.assertEqual(res.tables, 329 * 318)
         self.assertEqual(res.noninferior, res.lower > -0.10)
 
-    def test_fx_13_nibinom_table4_els_example_2(self) -> None:
+    def test_lakkis2022_t4_els_example_2(self) -> None:
         """Example 2: p 0.0281, interval (-10.14, 2.91), not significant."""
         res = exact_likelihood_score_test(285, 326, 99, 108, 0.10)
         self.assertStored(res.p_value, "0.0281")
@@ -349,7 +350,7 @@ class ExactScoreTests(StoredValueMixin):
         self.assertFalse(res.noninferior)
         self.assertEqual(res.noninferior, res.lower > -0.10)
 
-    def test_fx_13_nibinom_table4_els_example_3_p_value(self) -> None:
+    def test_lakkis2022_t4_els_example_3_p_value(self) -> None:
         """Example 3: p 0.0246 (the interval is left out for time)."""
         res = exact_likelihood_score_test(411, 435, 426, 441, 0.05, interval=False)
         self.assertStored(res.p_value, "0.0246")
@@ -418,20 +419,20 @@ VI = [
 
 
 class MetaRegressionTests(StoredValueMixin):
-    """Mixed-effects meta-regression (FX-13-METAFOR-BCG)."""
+    """Mixed-effects meta-regression (VIECHTBAUER2010-BCG)."""
 
     def setUp(self) -> None:
         """Compute the BCG log relative risks from the 2x2 tables."""
         self.y, self.v = log_risk_ratio_effects(TPOS, TNEG, CPOS, CNEG)
 
-    def test_fx_13_metafor_bcg_log_relative_risks(self) -> None:
+    def test_viechtbauer2010_bcg_log_relative_risks(self) -> None:
         """Printed ``yi`` and ``vi`` of all 13 trials."""
         for got, text in zip(self.y, YI, strict=True):
             self.assertStored(got, text)
         for got, text in zip(self.v, VI, strict=True):
             self.assertStored(got, text)
 
-    def test_fx_13_metafor_bcg_random_effects_reml(self) -> None:
+    def test_viechtbauer2010_bcg_random_effects_reml(self) -> None:
         """Section 3.4: random-effects model by REML."""
         fit = meta_regression(self.y, self.v)
         self.assertStored(fit.tau2, "0.3132")
@@ -446,7 +447,7 @@ class MetaRegressionTests(StoredValueMixin):
         self.assertStored(fit.ci_lower[0], "-1.0669")
         self.assertStored(fit.ci_upper[0], "-0.3622")
 
-    def test_fx_13_metafor_bcg_latitude_and_year(self) -> None:
+    def test_viechtbauer2010_bcg_latitude_and_year(self) -> None:
         """Mixed-effects model with ``ablat`` and ``year`` (REML)."""
         fit = meta_regression(self.y, self.v, [ABLAT, YEAR])
         self.assertStored(fit.tau2, "0.1108")
@@ -526,7 +527,7 @@ class MetaRegressionTests(StoredValueMixin):
         self.assertGreater(best, reml(fit.tau2 + 1e-5))
         self.assertGreater(best, reml(fit.tau2 - 1e-5))
 
-    def test_fx_13_metafor_bcg_allocation_factor(self) -> None:
+    def test_viechtbauer2010_bcg_allocation_factor(self) -> None:
         """Dummy-coded allocation: omnibus test and coefficients."""
         fit = meta_regression(self.y, self.v, [ALT, SYS])
         self.assertStored(fit.qm, "1.7675")
@@ -546,7 +547,7 @@ class MetaRegressionTests(StoredValueMixin):
         self.assertStored(fit.ci_lower[2], "-0.3184")
         self.assertStored(fit.ci_upper[2], "1.3921")
 
-    def test_fx_13_metafor_bcg_no_intercept(self) -> None:
+    def test_viechtbauer2010_bcg_no_intercept(self) -> None:
         """Separate effects per allocation level (no intercept)."""
         fit = meta_regression(self.y, self.v, [RND, ALT, SYS], intercept=False)
         for i, (b, se, z, p, lo, hi) in enumerate(
@@ -563,7 +564,7 @@ class MetaRegressionTests(StoredValueMixin):
             self.assertStored(fit.ci_lower[i], lo)
             self.assertStored(fit.ci_upper[i], hi)
 
-    def test_fx_13_metafor_bcg_knapp_hartung(self) -> None:
+    def test_viechtbauer2010_bcg_knapp_hartung(self) -> None:
         """Knapp-Hartung model with allocation and latitude (page 20)."""
         fit = meta_regression(self.y, self.v, [RND, SYS, ABLAT], knapp_hartung=True)
         self.assertStored(fit.tau2, "0.1446")
@@ -589,7 +590,7 @@ class MetaRegressionTests(StoredValueMixin):
             self.assertStored(fit.ci_lower[i], lo)
             self.assertStored(fit.ci_upper[i], hi)
 
-    def test_fx_13_metafor_bcg_predictions(self) -> None:
+    def test_viechtbauer2010_bcg_predictions(self) -> None:
         """Page 17: predicted relative risks at latitudes 10, 20 and 60."""
         fit = meta_regression(self.y, self.v, [ABLAT, YEAR])
         printed = {

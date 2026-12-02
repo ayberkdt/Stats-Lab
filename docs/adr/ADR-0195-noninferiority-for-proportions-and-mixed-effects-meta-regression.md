@@ -77,12 +77,12 @@ and 9, metafor paper pages 17 to 20).
 identifiers below name the printed values of the three sources; they are not
 entries of `fixtures.json`.
 
-- FX-13-FMEXTREME: corner tables (6), (9), (11) with `theta = 2`,
+- ANDERSON2022-FM: corner tables (6), (9), (11) with `theta = 2`,
   `s_0 = 0.5` (`p_1 = 5/6`, `p_2 = 1/3`) and (12), the pooled proportion at
   `s_0 = 0`, the irreducible cubic `20 x^3 - 44 x^2 + 25 x - 3` for 1/3
   against 1/2 (residual below `1e-12`), `z = sqrt(-n_1 s_0 / (1 + s_0))` and
   the limits `-z^2 / (n_1 + z^2)`, `z^2 / (n_2 + z^2)` at relative `1e-9`.
-- FX-13-NIBINOM-TABLE4: Wald, Agresti-Caffo, Hauck-Anderson, Newcombe and
+- LAKKIS2022-T4: Wald, Agresti-Caffo, Hauck-Anderson, Newcombe and
   Newcombe continuity-corrected limits for all three examples within half a
   unit; asymptotic score `p = 0.0238, 0.0246, 0.0260` and limits within half
   a unit except the lower limit of example 1 (computed `-9.9347`, printed
@@ -90,7 +90,7 @@ entries of `fixtures.json`.
   `p = 0.0239, 0.0281, 0.0246` and intervals `(-9.94, 1.84)`,
   `(-10.14, 2.91)` within half a unit (example 3 interval not run in the
   test for time; computed `(-4.99, 0.66)` in a separate run).
-- FX-13-METAFOR-BCG: the 13 `yi` and `vi` from the 2x2 tables to the
+- VIECHTBAUER2010-BCG: the 13 `yi` and `vi` from the 2x2 tables to the
   printed digits; random-effects REML `tau^2 = 0.3132` (SE 0.1664), mean
   `-0.7145` (SE 0.1798), `Q = 152.2330`; latitude and year `tau^2 = 0.1108`
   (SE 0.0845), `QE = 28.3251`, latitude coefficient and its test; allocation
