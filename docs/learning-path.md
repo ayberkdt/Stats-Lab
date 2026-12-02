@@ -477,10 +477,12 @@ repeats, staged experiment campaigns (section 29), thermal correlation and
 IMU attitude measurement (section 30), Bayesian Type A evaluation and the
 value of information (section 31), model discrimination (section 32), and
 errors in variables, gauge studies, stopping rules, smoothing, traceability
-chains and design costs (sections 34 to 39).
+chains and design costs (sections 34 to 39), and provenance records, extended
+instrument chains, functional measurands, dynamic calibration and structural
+modal updating (sections 41 to 45).
 
 - Requires: S12, S7
-- Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py)
+- Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py)
 - Decision record: [ADR-0146](adr/ADR-0146-measurement-topology-and-first-slice.md)
 
 ## Track U — Uncertainty quantification

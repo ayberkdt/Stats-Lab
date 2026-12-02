@@ -423,6 +423,66 @@ the mathematics re-derived.
   (`ChangeoverCosts`, `run_order_cost`, `best_run_order`,
   `changeover_exchange_design`, `enumerate_changeover_design`)
   (EQ-MEAS-DES-012 to EQ-MEAS-DES-017, ADR-0169).
+- Observation records and provenance (ADR-0170): `foundations.ObservationBatch`,
+  `DesignCandidate` and `ResultEvidence` with canonical JSON, SHA-256 digests
+  and exact restriction of aligned fields and covariance;
+  `foundations.SeedLineage` and `run_named_tasks` for deterministic seeds of
+  named parallel tasks; `measurement.ExperimentRun`, `ProvenanceNode` and
+  `ProvenanceGraph` whose digests change downstream with any input;
+  `check_run_leakage` for calibration and validation splits by run;
+  `rubin_pool_vector` for vector-valued multiple imputation;
+  `false_alarm_study` for the false-alarm rate of the CUSUM and EWMA monitors
+  under AR(1) data with Monte Carlo errors; and `read_indications_csv` now
+  takes `limits=ResourceLimits(...)` (default limits apply: 16 MB, 200 000
+  rows, 1 000 columns).
+- Added: `measurement.instrument_chain_ext` with `HeteroscedasticNoiseStage`, `OutlierMixtureNoiseStage` (closed-form moments and kurtosis, stable log density), `CrossChannelNoiseStage` (Cholesky covariance), `TemperatureResponseStage` (linearization in the quantity and the temperature), `HysteresisStage` (play operator with a declared initial memory) and `ExtendedMeasurementChain`, which reports the new capabilities and refuses a likelihood without a closed form (hysteresis with noise needs `path_known=True`, noise before a hysteresis is always refused); `workflow.chain_inverse` with `ChainForwardModel` and `chain_inverse_problem`, which turn a parameterized chain into the forward model, Gaussian noise covariance and prior of `InverseStudy`, checked against the closed-form linear-Gaussian posterior (ADR-0171).
+- `uq.gum_functional` adds first-order and Monte Carlo propagation of a curve
+  `y(t; x)` on a grid with its full covariance, sup-t simultaneous bands with
+  their Monte Carlo standard error, and a first-order versus Monte Carlo
+  comparison; `uq.gum_bayes_output` adds the predictive Student-t law of a
+  linear output for common-variance normal-inverse-gamma inputs and the
+  moments and seeded draws of independent t inputs; `measurement.inference_ext`
+  adds `profile_adapter` (likelihood-ratio and Wald intervals, flatness
+  classification), `robust_fusion` (Student-t and two-component mixture
+  by EM, with the generalized-least-squares result alongside) and
+  `simulation_based_calibration` / `conjugate_normal_sbc` (rank statistics,
+  chi-square uniformity test, tie handling). Equations
+  `EQ-MEAS-GUM-023` to `EQ-MEAS-GUM-026` and `EQ-MEAS-FUS-015` to
+  `EQ-MEAS-FUS-017` (ADR-0172).
+- Dynamic calibration, filter covariance and deconvolution
+  (`probstat.measurement.dynamic_calibration`, ADR-0173): the exact output
+  covariance of an FIR filter and of a first- or second-order IIR filter in
+  state-space form, with a full signal covariance, uncertain coefficients to
+  first order and an uncertain initial state; the natural frequency, damping
+  ratio and gain of a second-order sensor with their covariance from a step
+  response or from sinusoidal gain and phase; and Tikhonov deconvolution of a
+  known sensor with the discrepancy principle or generalized cross-validation,
+  reporting the sampling covariance, resolution matrix and regularization bias
+  separately, with the exact first-order inverse as the closed-form check.
+- Added `workflow.studies` with `MeasurementStudy` (levels measured in the
+  stated order, no design stage) and `ExperimentalStudy` (`design` checks a
+  candidate against the constraints and the budget, `randomize` issues it with
+  a randomized run order): facades over `ExperimentCampaign` that share its
+  record and JSON round trip (ADR-0174). Added laboratory 4,
+  `examples/structural_modal_measurement_lab.py`: periodic random excitation
+  of a synthetic two-mass chain, H1 estimates by Welch and cross spectra, a
+  two-mode modal fit weighted by the H1 random error, variance components of
+  the mounting effect, stiffness updating with and without mode shapes, a
+  held-out added-mass condition, and the negative cases of a model without the
+  accelerometer mass and of the mirror-symmetric chain; equations
+  EQ-MEAS-LAB-106 to EQ-MEAS-LAB-110 (ADR-0161 amendment).
+- Added benchmark rows M02, M03, M05, M07, M09, M11, M12, M17, M19, M20, M21,
+  M22 and M23 to `benchmarks/measurement.py` (multivariate and implicit GUM,
+  gauge R&R, power and group-sequential boundaries, DFT and spectral density,
+  covariance intersection and shared references, conformity risks, detection
+  limits with simulated alpha and beta, ICC and kappa, scale
+  meaningfulness and unit covariance, interpolation covariance and non-PSD
+  pairwise matrices, attenuation and equivalence, calibration value and drift
+  recalibration), each with predeclared budgets and wall-time ceilings, the
+  error against the stored oracle with its resolution, Monte Carlo standard
+  errors for the stochastic cases and evaluation counts; every new row runs
+  in quick mode in `tests/test_measurement_benchmark.py`, and `ADR-0162`
+  records the quick-run results in an amendment.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

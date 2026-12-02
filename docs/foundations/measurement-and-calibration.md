@@ -2473,7 +2473,429 @@ The first block reproduces the closed forms of FX-12-EIG-SHARED-OFFSET; the
 nested estimate sits above the closed form, and the study shows the bias
 falling roughly in proportion to the inverse inner size.
 
-## 40. How the numbers in this guide are checked
+## 41. Observation records, provenance and run-level checks
+
+Three plain records carry what an inverse problem, a design and a result
+report must share. An `ObservationBatch` holds aligned identifiers, values
+(`None` for a missing value, never zero), units, source identifiers, a
+censoring mask, a dense covariance and provenance identifiers; restricting or
+reordering it subsets every field and takes the principal submatrix of the
+covariance, the marginal of the kept observations. `DesignCandidate` keeps
+proposed factors apart from executed settings, and `ResultEvidence` stores the
+method, assumptions, scope, status, evaluation counts, data hash and seed
+lineage. Each has canonical JSON with a schema version and a SHA-256 digest,
+and `from_json` refuses an unknown version. The record digest and the seed of a named
+task are recorded as [EQ-MEAS-OBS-005] and [EQ-MEAS-OBS-006].
+
+`SeedLineage` gives each named parallel task the seed
+`derive_seed(root, stage, name)`, so a task's stream does not depend on
+worker order, and `run_named_tasks` returns results in the order of the names.
+`ProvenanceGraph` links data, transformation and result nodes; the digest of
+a node includes the digests of its parents, so changing an input changes every
+node downstream of it and no other. `check_run_leakage` reports a run that
+appears in both the calibration and the validation set, and records without a
+run identifier. `rubin_pool_vector` pools a vector estimand with the full
+between and within covariance; the multivariate degrees of freedom of Li,
+Raghunathan and Rubin are not implemented. `read_indications_csv` refuses
+files above its `ResourceLimits`. The monitors' average run length assumes
+independent data; `false_alarm_study` simulates AR(1) in-control data and
+shows how much sooner a CUSUM signals when the data are autocorrelated. The
+provenance digest, the leakage check, the vector pooling and the false-alarm
+rate are recorded as [EQ-MEAS-QC-015] to [EQ-MEAS-QC-018].
+
+```python
+from probstat.foundations import ObservationBatch, SeedLineage
+from probstat.measurement import (
+    CusumMonitor,
+    ExperimentRun,
+    ProvenanceGraph,
+    ProvenanceNode,
+    check_run_leakage,
+    cusum_arl,
+    false_alarm_study,
+    rubin_pool_vector,
+)
+
+batch = ObservationBatch(
+    "b1",
+    ("y1", "y2", "y3"),
+    (1.0, None, 2.0),
+    ("K", "K", "K"),
+    covariance=((5.0, 4.0, 1.0), (4.0, 5.0, 2.0), (1.0, 2.0, 3.0)),
+)
+sub = batch.restrict(["y3", "y1"])
+sub.covariance  # ((3.0, 1.0), (1.0, 5.0))
+batch.restrict(["y2"]).values  # (None,)
+ObservationBatch.from_json(batch.canonical_json()) == batch  # True
+seeds = SeedLineage(2024, "bootstrap")
+a = seeds.seed("chain-a")
+a == SeedLineage(2024, "bootstrap").seed("chain-a")  # True
+a == SeedLineage(2024, "bootstrap").seed("chain-b")  # False
+run = ExperimentRun("r1", "c1", "u1", {"T": 300.0}, {"T": 300.4}, ("a", "b"))
+graph = ProvenanceGraph().add(run.as_node("raw"))
+graph = graph.add(ProvenanceNode("clean", "transformation", "", "drop", {}, ("raw",)))
+graph = graph.add(ProvenanceNode("fit", "result", "sha256:fit", "", {}, ("clean",)))
+graph.descendants("raw")  # ('clean', 'fit')
+pooled = rubin_pool_vector([(1.0, 2.0), (3.0, 6.0)], [((1.0, 0.0), (0.0, 1.0))] * 2)
+pooled.estimate  # (2.0, 4.0)
+pooled.total  # ((4.0, 6.0), (6.0, 13.0))
+pooled.average_relative_increase  # 7.5
+report = check_run_leakage([("c1", "run1"), ("c2", "run2")], [("v1", "run2")])
+report.shared_runs  # ('run2',)
+report.clean  # False
+arl = cusum_arl(0.5, 3.0, n_states=120)
+arl  # 117.59
+study = false_alarm_study(
+    lambda: CusumMonitor(0.5, 3.0, two_sided=False),
+    phi=0.5,
+    horizon=1500,
+    replications=1500,
+    seed=7,
+    independent_arl=arl,
+)
+study.restricted_mean_run_length  # 44.7073
+study.restricted_mean_mcse  # 1.08221
+study.arl_ratio  # 0.380198
+```
+
+The last three lines show the cost of ignoring dependence: with a lag-one
+correlation of 0.5 the one-sided CUSUM signals after 44.7 observations on
+average (Monte Carlo standard error 1.08), 38 % of the independent value 117.59.
+
+## 42. Extended instrument chains and calibration through InverseStudy
+
+The chain of section 22 gains five stages that plug into the same protocol.
+`HeteroscedasticNoiseStage` has a standard deviation `a + b |x|` (or a
+function) evaluated at the noise-free value, `OutlierMixtureNoiseStage` is
+the contaminated normal `(1 - p) N(0, s^2) + p N(0, (k s)^2)` with closed
+moments and a stable log density, and `CrossChannelNoiseStage` draws and
+scores vector readings from a declared covariance through its Cholesky factor.
+`TemperatureResponseStage` has a gain and an offset that are linear in a
+declared temperature, and its `linearize` returns the derivative in the
+quantity and in the temperature, so a temperature uncertainty enters the
+budget. `HysteresisStage` is the play operator from a declared initial memory:
+the same input reached upward and downward gives outputs one width apart. The
+noise stages are recorded as [EQ-MEAS-NOISE-007] to [EQ-MEAS-NOISE-009] and the
+temperature, hysteresis and likelihood status as [EQ-MEAS-INST-007] to
+[EQ-MEAS-INST-009].
+
+`ExtendedMeasurementChain` reports the new capabilities and refuses a
+likelihood without a closed form. Noise before a hysteresis is refused; noise
+after it is refused unless `path_known=True` states that the input path is the
+actual one. `chain_inverse_problem` in `probstat.workflow` turns a chain
+whose response depends on parameters into the forward model, the Gaussian
+noise covariance and the prior that `InverseStudy` expects; the chain that
+simulates the data is the one the study consumes. For a response affine in
+the parameters the MAP and the Laplace variances equal the linear-Gaussian
+posterior. The adapter is recorded as [EQ-WF-CHAININV-001].
+
+```python
+import random
+from probstat.measurement import (
+    AffineResponse,
+    CrossChannelNoiseStage,
+    ExtendedMeasurementChain,
+    HeteroscedasticNoiseStage,
+    HysteresisStage,
+    MeasurementChain,
+    NoiseStage,
+    OutlierMixtureNoiseStage,
+    ResponseStage,
+    TemperatureResponseStage,
+    WhiteNoise,
+)
+from probstat.workflow import chain_inverse_problem
+
+HeteroscedasticNoiseStage(0.2, 0.1).sd(-2.0)  # 0.4
+OutlierMixtureNoiseStage(1.0, 0.1, 5.0).variance  # 3.4
+OutlierMixtureNoiseStage(1.0, 0.1, 5.0).excess_kurtosis  # 13.4533
+OutlierMixtureNoiseStage(1.0, 0.1, 5.0).outlier_probability(6.0)  # 0.999999
+cross = CrossChannelNoiseStage(((5.0, 4.0), (4.0, 5.0)))
+cross.log_det  # 2.19722
+cross.log_likelihood([1.0, 0.5], [0.0, 0.0])  # -3.06149
+temp = TemperatureResponseStage(2.0, 0.5, 0.01, -0.02, 20.0, 35.0)
+temp.apply_latent([3.0], 1.0)[0]  # 6.65
+temp.linearize([3.0]).d_temperature[0]  # 0.01
+loop = HysteresisStage(2.0, 0.0).apply_latent(
+    [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 4.0, 3.0], 1.0
+)
+loop[7] - loop[3]  # 2
+noisy = ExtendedMeasurementChain(
+    [HysteresisStage(2.0, 0.0), NoiseStage(WhiteNoise(0.5))]
+)
+noisy.capabilities["exact_likelihood"]  # False
+noisy.log_likelihood([0.1, -0.2, 1.2], [0.0, 1.0, 2.0], path_known=True)  # -0.857374
+
+
+def build(theta):
+    return MeasurementChain(
+        [ResponseStage(AffineResponse(theta[0], theta[1])), NoiseStage(WhiteNoise(0.5))]
+    )
+
+
+q = [-2.0, -1.0, 0.0, 1.0, 2.0, 3.0]
+data = list(build((2.0, 0.5)).simulate(q, 1.0, random.Random(17)).output)
+problem = chain_inverse_problem(
+    build, q, data, prior_mean=(1.8, 0.2), prior_sd=(0.5, 0.3), step=1e-3
+)
+study = problem.study(seed=1)
+study.map()
+study.latest("map").result.physical[0]  # 1.96798
+study.latest("map").result.physical[1]  # 0.612579
+```
+
+## 43. Curves, predictive laws, profiles, robust fusion and calibration of a posterior
+
+A measurand that is a curve has one covariance, not one uncertainty per point.
+`propagate_functional_gum` evaluates `y(t; x)` on a grid, differentiates with
+respect to the inputs and returns the full covariance `J S J^T`; the same
+curve by Monte Carlo (`propagate_functional_mc`) gives the sample covariance
+with Monte Carlo standard errors. A band that covers the whole curve at once
+uses the largest standardized deviation over the grid (`gaussian_band`,
+`simultaneous_band`): its factor is above the pointwise 1.95996 whenever the
+points are not perfectly correlated. For a linear model with normal inputs
+the first-order covariance is exact, which is how the Monte Carlo is
+checked. For Type A inputs with normal-inverse-gamma posteriors that share
+one variance parameter, `linear_output_posterior` returns the predictive
+Student-t law of `Y = c'X`; independent inputs with their own variances give a
+combination that is not a t law, whose variance exists only if every active
+input has more than two degrees of freedom (`linear_output_independent`). The curve
+covariance, the band and the two output laws are recorded as
+[EQ-MEAS-GUM-023] to [EQ-MEAS-GUM-026].
+`profile_adapter` profiles one parameter with the others re-optimized,
+reads the likelihood-ratio interval, returns the Wald interval beside it and
+labels the profile `identified`, `practically_nonidentifiable` or
+`flat_profile`. `robust_fusion` fuses laboratory estimates with a declared
+Student-t or two-component mixture error model, so that an outlying
+laboratory loses weight and the generalized-least-squares result is returned
+for comparison. `conjugate_normal_sbc` and `simulation_based_calibration`
+rank prior draws among posterior draws and test the ranks for uniformity. The
+profile, the robust fusion and the rank test are recorded as [EQ-MEAS-FUS-015]
+to [EQ-MEAS-FUS-017].
+
+```python
+from probstat.measurement import conjugate_normal_sbc, profile_adapter, robust_fusion
+from probstat.uq import (
+    common_variance_inputs,
+    gaussian_band,
+    linear_output_posterior,
+    normal_inverse_gamma_update,
+    propagate_functional_gum,
+    reference_prior,
+)
+
+curve = propagate_functional_gum(
+    lambda x, t: x[0] + x[1] * t, (1.0, 2.0), ((1.0, 0.5), (0.5, 2.0)), (0.0, 1.0, 2.0)
+)
+curve.standard_uncertainties[2]  # 3.31662
+curve.covariance[1][2]  # 6.50000
+band = gaussian_band(curve, 0.95, 20000, 11)
+band.pointwise_factor  # 1.95996
+band.simultaneous_factor > band.pointwise_factor  # True
+posterior = normal_inverse_gamma_update(
+    reference_prior(), (10.03, 9.98, 10.05, 10.01, 9.96)
+)
+law = linear_output_posterior((1.0,), common_variance_inputs([posterior]))
+law.scale  # 0.0163095
+law.standard_deviation  # 0.0230651
+fit = profile_adapter(
+    lambda th: (th[0] - 1.0) ** 2 / 2.0 + (th[1] - th[0]) ** 2 / 2.0,
+    (1.0, 1.0),
+    0,
+    [0.05 * k for k in range(-60, 61)],
+)
+fit.classification  # identified
+fit.lower  # -0.959863
+fit.wald_lower  # -0.959964
+robust = robust_fusion(
+    (10.02, 9.98, 10.05, 10.01, 10.6, 10.03), (0.03, 0.04, 0.05, 0.03, 0.04, 0.05)
+)
+robust.gls_estimate  # 10.1001
+robust.estimate  # 10.0171
+robust.weights[4]  # 0.0231108
+ok = conjugate_normal_sbc(
+    prior_mean=0.0,
+    prior_sd=2.0,
+    noise_sd=1.0,
+    observations=5,
+    replications=2000,
+    draws=63,
+    bins=16,
+    seed=20261202,
+)
+bad = conjugate_normal_sbc(
+    prior_mean=0.0,
+    prior_sd=2.0,
+    noise_sd=1.0,
+    observations=5,
+    replications=2000,
+    draws=63,
+    bins=16,
+    seed=20261202,
+    posterior_sd_factor=0.7,
+)
+ok.flagged  # False
+bad.flagged  # True
+bad.patterns  # ('overconfident',)
+```
+
+## 44. Filters, dynamic calibration and deconvolution with their covariance
+
+A digital filter turns a signal with a full covariance into an output with a
+full covariance. For an FIR filter `y = B x` the covariance is `B S_x B'`;
+`fir_filter_covariance` forms it exactly from the Toeplitz matrix of the taps
+and, when the taps are uncertain, adds `J S_b J'` with the signal as Jacobian
+(first order, the signal and the taps taken independent). `iir_filter_covariance`
+does the same for a first- or second-order recursive filter written as a
+state-space recursion: each state carries its row of dependence on the whole
+input, so no impulse response is needed, and the same pass gives the
+derivative with respect to every coefficient and the effect of an uncertain
+initial state. The signal before the first sample is zero, so the first outputs
+are a transient (`mode="valid"` drops them for an FIR filter); the poles and a
+`stable` flag are returned and an unstable filter is flagged, never altered.
+The dense matrix needs memory of order `N^2`, and `max_samples` refuses larger
+records. The two filter covariances are recorded as
+[EQ-MEAS-SIG-021] and [EQ-MEAS-SIG-022].
+
+`calibrate_second_order_step` and `calibrate_second_order_frequency` fit the
+natural frequency, the damping ratio and the static gain of a second-order
+sensor to a step response or to measured gain and phase, by
+Levenberg-Marquardt on `(ln omega_n, ln zeta, K)`, and return the covariance
+of the three parameters. The covariance is the Gauss-Newton one near the
+solution; read `converged`, and give a start when the default guess is far off.
+The input level, sample times and frequencies are taken exact. The fit is
+recorded as [EQ-MEAS-SIG-023].
+
+`tikhonov_deconvolution` estimates the input of a known sensor from its
+sampled output. The sampled output is taken at the end of each held-input
+interval, so the operator is square and lower triangular. The estimate is the
+Tikhonov solution in whitened units, with the parameter chosen by the
+discrepancy principle or generalized cross-validation. Three things are kept
+apart: the sampling covariance `G S G'`, the regularization bias `(R - I) x`
+through the resolution matrix `R` (`bias_at` for a reference input; the
+`bias_estimate` field uses the estimate itself and understates it), and the
+model error, which is not included. For the first-order sensor the
+unregularized inverse is the difference equation `x_n = (y_n - a y_(n-1)) / b`,
+available as `first_order_exact_inverse`, and its noise gain grows as the
+sampling gets faster than the time constant. The deconvolution and the exact
+inverse are recorded as [EQ-MEAS-SIG-024] and [EQ-MEAS-SIG-025].
+
+```python
+import math
+
+from probstat.measurement import (
+    SecondOrderSensor,
+    calibrate_second_order_step,
+    fir_filter_covariance,
+    first_order_exact_inverse,
+    iir_filter_covariance,
+    tikhonov_deconvolution,
+)
+
+taps = (0.25, 0.5, 0.25)
+signal = (1.0, 2.0, 3.0, 2.0, 1.0)
+cov = tuple(tuple(0.01 * 0.5 ** abs(i - j) for j in range(5)) for i in range(5))
+fir = fir_filter_covariance(taps, signal, cov, mode="valid")
+fir.output  # (2.0, 2.5, 2.0)
+fir.covariance[0][0]  # 0.0065625
+white = tuple(tuple(1e-4 if i == j else 0.0 for j in range(10)) for i in range(10))
+a = math.exp(-0.1 / 0.5)
+iir = iir_filter_covariance((1.0 - a,), (1.0, -a), (1.0,) * 10, white)
+iir.output[9]  # 0.864665
+iir.standard_uncertainties[9]  # 0.00312798
+iir.stable  # True
+sensor = SecondOrderSensor(2.0 * math.pi * 5.0, 0.35, 2.0)
+times = tuple(0.005 * i for i in range(1, 121))
+record = tuple(sensor.step_response(t, 0.5) for t in times)
+fit = calibrate_second_order_step(times, record, level=0.5, sigma=0.01)
+fit.omega_n  # 31.4159
+fit.zeta  # 0.35
+fit.standard_uncertainties[1]  # 0.00216775
+operator = tuple(
+    tuple((1.0 - a) * a ** (i - j) if i >= j else 0.0 for j in range(12))
+    for i in range(12)
+)
+truth = tuple(1.0 if 4 <= i < 8 else 0.0 for i in range(12))
+output = tuple(sum(r * x for r, x in zip(row, truth, strict=True)) for row in operator)
+exact = tikhonov_deconvolution(operator, output, sigma=0.01, regularization=0.0)
+exact.estimate[5]  # 1.0
+inverse, spread = first_order_exact_inverse(output, 0.5, 0.1, sigma=0.01)
+inverse[5]  # 1.0
+spread[5]  # 0.0712977
+smooth = tikhonov_deconvolution(operator, output, sigma=0.01, regularization=3.0)
+smooth.effective_dof  # 11.5018
+smooth.bias_at(truth)[5]  # -0.00135905
+```
+
+## 45. Structural vibration: from accelerometer records to updated stiffness, and the study entry points
+
+A two-mass chain read by accelerometers shows what a measurement chain has to
+get right before a stiffness can be quoted. The laboratory
+`examples/structural_modal_measurement_lab.py` excites a synthetic chain with
+periodic random force at the second mass, estimates the force-to-acceleration
+response `H1 = S_fa / S_ff` by Welch and cross spectra (one-sided density
+`2 sigma^2 / fs` for white noise), fits a two-mode modal sum to it with the
+random error of `H1` as the weight, and separates the within-record error from
+the run effect of five repeated mountings by a one-way analysis. The updating
+of the two stiffness scalings uses `inverse.modal_updating`: frequencies alone
+recover both scalings, and adding the mode shapes at both masses tightens
+them. The model must contain the accelerometer mass. A model without it still
+fits the frequencies, with stiffness 4 % low and 20 standard errors from the
+truth, and only a held-out condition (a known added mass) shows a symptom. The
+shape scale is the one quantity that a force-transducer gain error moves, by
+the factor `(1 + e)^(-1/2)`. A symmetric chain has two solutions with
+identical frequencies; one measured shape selects the true one. The modal sum, the H1
+error, the mass loading, the gain scaling of the shapes and the mirror
+symmetry are recorded as [EQ-MEAS-LAB-106] to [EQ-MEAS-LAB-110].
+
+`MeasurementStudy` and `ExperimentalStudy` are facades over
+`ExperimentCampaign`: the measurement study issues the given levels in the
+given order, the experimental study checks a design and then issues it with a
+randomized order. Both keep the campaign record and resume from its JSON.
+
+```python
+from probstat.measurement import TwoDofChain
+from probstat.inverse import (
+    ModalStructure,
+    ModalData,
+    ModalUpdatingProblem,
+    modal_laplace,
+)
+from probstat.workflow import ExperimentalStudy, MeasurementStudy
+
+chain = TwoDofChain()
+chain.modes().omega[0]  # 0.618034
+chain.modes().omega[1]  # 1.61803
+chain.omega_uncertainty(0.01, 0.01)[0]  # 0.00239364
+chain.omega_uncertainty(0.01, 0.01)[1]  # 0.00626662
+structure = ModalStructure.spring_mass_chain((1.04, 1.04), (4000.0, 4000.0))
+frequencies = structure.modes((0.93, 1.07)).frequencies_hz
+frequencies[0]  # 5.99033
+frequencies[1]  # 16.2237
+data = ModalData(frequencies, (0, 1), 1e-3)
+with_mass = modal_laplace(ModalUpdatingProblem(structure, data, prior_log_std=0.2))
+with_mass.theta_map[0]  # 0.930024
+with_mass.theta_map[1]  # 1.06997
+bare = ModalStructure.spring_mass_chain((1.0, 1.0), (4000.0, 4000.0))
+without_mass = modal_laplace(ModalUpdatingProblem(bare, data, prior_log_std=0.2))
+without_mass.theta_map[0]  # 0.894258
+without_mass.theta_map[1]  # 1.02882
+study = ExperimentalStudy("bench", objective={"measurand": "displacement"}, seed=1)
+design = study.design(
+    (1.0, 2.0, 3.0),
+    4,
+    validation_levels=(2.5,),
+    validation_replicates=2,
+    cost_per_run=0.1,
+)
+design.runs  # 14
+design.planned_cost  # 1.4
+MeasurementStudy(
+    "bench", objective={"measurand": "displacement"}, seed=1
+).state.value  # draft
+```
+
+## 46. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -2490,6 +2912,23 @@ method, `n`, the seed count, the error against the oracle, the Monte Carlo
 standard error for stochastic methods, the wall time and the evaluation
 count. Quick mode shows that every row runs; it is not statistical evidence,
 and the wall times make no claim about other tools.
+
+The measurement benchmark now runs rows M01, M02, M03, M04, M05, M07, M08,
+M09, M10, M11, M12, M14, M17, M18, M19, M20, M21, M22 and M23 of the
+validation matrix. Each row is compared with the oracle values stored in the
+fixture catalogue, so the benchmark answers "does the code still reproduce
+the stored number" and not "does it agree with another program". Rows M06
+(designs of experiments), M13 (digital certificate), M15 (real data beyond
+the StRD files already used by M04 and M14) and M16 (end-to-end workflows)
+are not run, and the external references that need other software (R,
+PyDynamic, NIST Consensus Builder) were not run for any row. Deterministic
+rows print an error at or below the resolution of the stored digits, and
+analytic oracles agree to rounding; the seeded stochastic rows (the polar
+Monte Carlo, the mass Monte Carlo, the white-noise spectral level, the
+simulated detection rates, the five-look simulation and the interpolation
+variance) print their Monte Carlo standard error beside the error. In quick
+mode the slow group-sequential boundary searches are skipped; full mode runs
+them.
 
 ## Common pitfalls
 
@@ -2779,3 +3218,59 @@ and the wall times make no claim about other tools.
   and read `converged`; with a flat prior a design that is singular in the
   full parameter vector has infinite variance even if the goal is estimable,
   so give a weak proper prior to search such designs.
+- A validation set drawn by random points from the runs used for calibration
+  passes a record-level check but not `check_run_leakage`: points of one run
+  share its conditions, so split by run or session.
+- The Brook-Evans average run length of a CUSUM or EWMA assumes independent
+  standardized observations; for AR(1) data with a lag-one correlation of 0.5
+  the simulated run length is 38 % of it (44.7 against 117.59). Check the
+  false-alarm rate on a held-out baseline with `false_alarm_study`.
+- A heteroscedastic stage evaluates its standard deviation at the stage input,
+  which is the noise-free value only when no noise stage comes before it. The
+  adapter refuses heteroscedastic and mixture noise because their covariance
+  depends on the parameters or is not Gaussian.
+- `path_known=True` is an assertion, not a fix: the likelihood of a hysteretic
+  sensor is conditional on the input path and the declared initial memory, and
+  a noisy input before the hysteresis has no closed form at all.
+- A pointwise 95 % band does not cover the whole curve 95 % of the time:
+  two independent points give 0.9025 (factor 1.95996 against 2.23648 for a
+  joint 95 %). Use the simultaneous factor when a statement is about the
+  curve as a whole, and never read a flat grid profile as a proof of
+  structural non-identifiability: the grid shows only the range it covers,
+  and the Jacobian rank is the check.
+- A robust fusion model is a declaration (`dof`, or `contamination` and
+  `inflation`), not something the data prove, and a passed rank test of
+  simulation-based calibration validates the sampler against the stated prior
+  and simulator only; a failed one names the direction (`overconfident`,
+  `underconfident`, `posterior_too_low`, `posterior_too_high`) but not the
+  cause. The predictive t law of a linear output holds only when the inputs
+  share one variance parameter; with separate variances the output is not a
+  t law and its variance may not exist.
+- A deconvolution estimate with a small `covariance` is not an estimate with a
+  small error: the covariance is the sampling part only. The regularization
+  bias `(R - I) x` is separate, and `bias_estimate` (computed from the estimate
+  itself) understates it; use `bias_at` with a hypothetical truth, or compare
+  `trace R` with the number of samples to see how much was smoothed away. The
+  discrepancy principle oversmooths a well-conditioned sensor.
+- The filter and the dynamic-calibration covariances are first order. The IIR
+  or FIR coefficient term omits the signal-by-coefficient product, and the
+  calibration covariance `(J'J)^-1` holds near the solution only: a start far
+  from the truth can end in a local minimum with a plausible covariance, so
+  check `converged` and refit from a second start.
+- A model that omits the accelerometer mass fits the frequencies as well as the
+  correct one (two parameters, two frequencies) and returns a confident,
+  biased stiffness; the first-order bias is `S^-1 d lambda` with
+  `d lambda_j = -lambda_j sum_i phi_ij^2 m_i`. Check it with a held-out
+  condition that changes the mass, not with the fit residual.
+- Frequencies alone cannot separate the two solutions of a symmetric structure
+  (`theta_1 <-> theta_3`); a local fit started at the mirror image of data with
+  shapes slides to the true branch, so judge the branches by the log posterior
+  at both images, not by two optimizer runs.
+- The H1 variance `S_nn / (K S_ff)` holds for the realized force spectrum;
+  averaged over force realizations the factor is `1 / (K - 1)`, which is 33 %
+  larger for four segments.
+- A benchmark row that reproduces its stored oracle says nothing about a
+  tool that was never run next to it: the matrix keeps its "external
+  reference" column open for the rows whose references need R, PyDynamic or
+  Consensus Builder, and a quick run (five seeds) is a consistency check of
+  the harness, not coverage evidence.

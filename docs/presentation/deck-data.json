@@ -7,15 +7,15 @@
  "repository": {
   "licence": "BSD-3-Clause",
   "figure_text_floor_pt": 9.0,
-  "tests_floor": 7800,
+  "tests_floor": 8000,
   "equations_floor": 2450,
   "references_floor": 1150,
-  "adrs_floor": 160,
+  "adrs_floor": 170,
   "questions": 8,
   "statistics_questions": 10,
   "packages": 36,
   "runtime_dependencies": 0,
-  "labs": 50,
+  "labs": 51,
   "ci_python_first": "3.11",
   "ci_python_last": "3.13",
   "ci_python_count": 3
