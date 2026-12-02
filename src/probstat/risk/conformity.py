@@ -423,18 +423,42 @@ def global_conformity_risks(
         raise ValueError("limits must satisfy lower < upper")
 
     def accept(q: float) -> float:
+        """Return the acceptance probability for a true value ``q``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
         p_hi = 1.0 if math.isinf(ahi) else _STANDARD.cdf((ahi - q) / um)
         p_lo = 0.0 if math.isinf(alo) else _STANDARD.cdf((alo - q) / um)
         return max(p_hi - p_lo, 0.0)
 
     def density(q: float) -> float:
+        """Return the normal process density at ``q``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
         return _STANDARD.pdf((q - mu) / sp) / sp
 
     def joint(a: float, b: float, reject: bool) -> float:
+        """Return the joint probability of a decision and a true value in ``(a, b)``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
         if not a < b:
             return 0.0
 
         def f(q: float) -> float:
+            """Return the integrand of the joint probability.
+
+            References:
+                [EQ-MEAS-CONF-002].
+
+            """
             p = accept(q)
             return density(q) * ((1.0 - p) if reject else p)
 

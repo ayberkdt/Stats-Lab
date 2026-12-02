@@ -624,6 +624,12 @@ def paley_conference_matrix(order: int) -> tuple[tuple[int, ...], ...]:
     squares = {(x * x) % q for x in range(1, q)}
 
     def chi(a: int) -> int:
+        """Return the quadratic character of ``a`` modulo ``q``.
+
+        References:
+            [EQ-MEAS-DOE-004]. Legendre symbol: 0, 1 for a nonzero square, -1 otherwise.
+
+        """
         a %= q
         return 0 if a == 0 else (1 if a in squares else -1)
 
