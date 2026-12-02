@@ -438,6 +438,13 @@ from .interpretation import (
     simex_slope,
     simultaneous_constant,
 )
+from .interpretation_ext import (
+    InterpretationRecord,
+    ScientificObjective,
+    interpretation_from_equivalence,
+    interpretation_from_noninferiority,
+    interpretation_report,
+)
 from .laboratories import (
     HeaterStepResponse,
     PixelMeanUncertainty,
@@ -990,6 +997,11 @@ __all__ = [
     "simex_sensitivity",
     "simex_slope",
     "simultaneous_constant",
+    "InterpretationRecord",
+    "ScientificObjective",
+    "interpretation_from_equivalence",
+    "interpretation_from_noninferiority",
+    "interpretation_report",
     "HeaterStepResponse",
     "PixelMeanUncertainty",
     "TiltUncertainty",
