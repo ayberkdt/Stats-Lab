@@ -31745,6 +31745,62 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
 - Code: `design.planning.normal_assurance`.
 - Source: [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the closed form is derived here.
 
+## Scientific interpretation and validation (ADR-0158)
+
+### EQ-MEAS-INT-001 — Regression dilution and SIMEX extrapolation
+
+`lambda_x = var_x / (var_x + var_u)`, `E[b_naive] = beta lambda_x`; with extra error `lam var_u`: `b(lam) = beta var_x / (var_x + (1 + lam) var_u)`; SIMEX fits a polynomial to `b(lam_j)` and evaluates it at `lam = -1`.
+
+- Domain: classical additive error `W = X + U`, `U` independent of `X` and of the response error, known `var_u`; straight-line regression with one error-prone regressor.
+- Meaning: the naive slope shrinks by the reliability ratio; at `lam = -1` the exact curve returns `beta`, but no polynomial does, so the extrapolant (quadratic: `1.941258741` for `beta = 2`, `var_x = 1`, `var_u = 0.25`) is a modelling choice and is reported for several degrees. Differential error and unknown `var_u` are outside the formula.
+- Code: `measurement.interpretation.reliability_ratio`, `measurement.interpretation.attenuated_slope`, `measurement.interpretation.simex_extrapolate`, `measurement.interpretation.simex_sensitivity`, `measurement.interpretation.simex_slope`.
+- Source: [REF-FULLER-1987], [REF-CARROLL-ET-AL-2006] for the attenuation factor; [REF-COOK-STEFANSKI-1994] for SIMEX; the rational curve and the polynomial fit by QR are derived here.
+
+### EQ-MEAS-INT-002 — Two one-sided tests from a difference and its standard error
+
+`p_two = 2 (1 - Phi(|d| / se))`; `p_lower = 1 - Phi((d - L) / se)`, `p_upper = Phi((d - U) / se)`, `p_TOST = max(p_lower, p_upper)`; interval `d +- z_(1-alpha) se` at level `1 - 2 alpha`; equivalent when the interval lies inside `(L, U)`.
+
+- Domain: normal estimate with known standard error, margins `L < U` fixed before the data are seen.
+- Meaning: a large `p_two` says only that zero is not excluded. Equivalence needs the `1 - 2 alpha` interval inside the margins; `d = 0.1`, `se = 0.3`, margin `0.5` gives `p_two = 0.738883` and an interval reaching `0.593456`, so it is not equivalent. Sample-based t versions are in `inference.hypothesis_tests.tost_equivalence_test`.
+- Code: `measurement.interpretation.equivalence_from_summary`.
+- Source: [REF-SCHUIRMANN-1987]; the summary-statistic form is derived here.
+
+### EQ-MEAS-INT-003 — Pointwise and max-statistic simultaneous bands
+
+Pointwise: `f(t) +- z_((1+p)/2) u(t)`. Simultaneous: `f(t) +- c u(t)` with `c` the `p` quantile of `max_t |Z(t)| / u(t)`, `Z` Gaussian with the full covariance; for independent points, `P(max |Z_i| <= c) = (2 Phi(c) - 1)^n`.
+
+- Domain: a Gaussian curve on a finite grid with a positive-semidefinite covariance; the covariance is factored by its eigen-decomposition and eigenvalues below `1e-12` of the largest are dropped.
+- Meaning: for 50 points of `exp(-(t - t')^2 / (2 0.1^2))` the constant `1.96` covers the whole curve about `57 %` of the time and the max-statistic constant (about `2.894`) `95 %`. The constant is a Monte Carlo estimate; its standard error and the validation standard error combine by a factor `sqrt(2)` when both samples have the same size.
+- Code: `measurement.interpretation.pointwise_constant`, `measurement.interpretation.simultaneous_constant`, `measurement.interpretation.joint_coverage`.
+- Source: derived here; the independent-point identity is elementary.
+
+### EQ-MEAS-INT-004 — Gaussian update and odds-ratio shrinkage
+
+`m_post = (m0 / s0^2 + b / se^2) / (1 / s0^2 + 1 / se^2)`, `s_post^2 = 1 / (1 / s0^2 + 1 / se^2)`, prior weight `w = (se / s0)^2`; `b = log(a d / (b c))`, `se^2 = 1/a + 1/b + 1/c + 1/d`; prior from a central reduction range `(lo, hi)`: `m0 = (log(1 - hi) + log(1 - lo)) / 2`, `s0 = (log(1 - lo) - log(1 - hi)) / (2 z_0.975)`; reduction `1 - exp(m +- z s)`.
+
+- Domain: a log odds ratio with positive counts in all four cells; Gaussian prior and Woolf standard error.
+- Meaning: for 13/150 against 23/125 the Wald reduction is `53 %` (`3 %` to `77 %`); a prior centred on a `23 %` reduction with a `0 %` to `40 %` range has `s0 = 0.1303`, carries about `7.95` times the weight of the data, and gives a `26.7 %` reduction with a credible interval of `6.8 %` to `42.4 %`. The posterior is barely narrower than the prior, so a report shows prior, likelihood and posterior together.
+- Code: `measurement.interpretation.gaussian_update`, `measurement.interpretation.prior_from_reduction_range`, `measurement.interpretation.sceptical_odds_ratio`.
+- Source: [REF-POSSOLO-2015] (E19) for the example; [REF-WOOLF-1955] for the variance; the conjugate update is standard and derived here.
+
+### EQ-MEAS-INT-005 — Difference of two measured values; two-isotope atomic weight
+
+`d = x1 - x2`, `u_d = sqrt(u1^2 + u2^2 - 2 r u1 u2)`, `z = d / u_d`, `p = 2 (1 - Phi(|z|))`; atomic weight `w = m_L + R / (1 + R) (m_H - m_L)`, `R = (1 - x_ref) / x_ref (1 + delta)`, with `u_w^2 = (dw/ddelta)^2 u_delta^2 + (dw/dx)^2 u_x^2`, `dw/dR = (m_H - m_L) / (1 + R)^2`.
+
+- Domain: normal errors with correlation `r` in `(-1, 1)`; delta as a fraction; atomic masses taken as exact; two isotopes.
+- Meaning: hydrogen in orange juice (`delta = +0.0162`) and tap water (`-0.0168`) with `u_delta = 0.0017` gives `1.0079843` and `1.0079791`, each with `u = 2.68e-7`, a difference of `5.17e-6` and `z = 13.7`; the sign of the effect is part of the result (a larger delta gives a larger weight). Treating the two as independent ignores the small shared reference fraction.
+- Code: `measurement.interpretation.difference_significance`, `measurement.interpretation.isotope_atomic_weight`, `measurement.interpretation.isotope_atomic_weight_uncertainty`.
+- Source: [REF-POSSOLO-2015] (E33) for the example, whose printed estimates are not reproduced; [REF-JCGM-100-2008] for the propagation; the closed forms are derived here.
+
+### EQ-MEAS-INT-006 — Least squares by scaled QR and the log relative error
+
+`A_s = A D^-1`, `D = diag(||a_j||)`, `A_s = Q R`, `b_s = R^-1 Q' y`, `b = D^-1 b_s`; `s^2 = RSS / (n - p)`, `se_j = s sqrt([(R'R)^-1]_jj) / D_jj`; `LRE = -log10(|c - q| / |q|)` for a computed `c` and a certified `q`, capped at `15`.
+
+- Domain: `n > p`, columns of nonzero norm, full numerical rank; the SVD route is `b = V Sigma^-1 U' y`.
+- Meaning: the normal equations `A'A b = A'y` square the condition number and lose about four more digits than QR on the Longley data (`7.0` against `11.4` correct digits for the coefficients), so they are kept only to show the loss. The LRE threshold is stated per problem, not fixed.
+- Code: `measurement.interpretation.least_squares_fit`, `measurement.interpretation.log_relative_error`.
+- Source: [REF-GOLUB-VANLOAN-2013] for QR and SVD least squares; [REF-NIST-STRD-LLS] for the certified values and the LRE; the column scaling and the standard errors are derived here.
+
 ## Measurement: measurand, unit expressions and time scales (ADR-0147)
 
 ### EQ-MEAS-UNIT-003 — Scale and dimension of a unit expression
