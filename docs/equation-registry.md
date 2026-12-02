@@ -31428,6 +31428,42 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `risk.value_of_information_ext.three_action_decision`, `risk.value_of_information_ext.three_action_regions`, `risk.value_of_information_ext.ThreeActionSpec`, `risk.value_of_information_ext.ThreeActionDecision`, `risk.value_of_information_ext.ThreeActionRegions`, `risk.value_of_information_ext.ActionRegion`.
 - Source: expected-loss decision of [REF-JCGM-106-2012] with the preposterior analysis of [REF-HOWARD-1966]; the retest expected loss and the closed-form perfect-retest regions are derived here.
 
+### EQ-MEAS-VOI-010 — Partial EVPI by regression on several parameters
+
+`g_d(phi) = E[NB_d | phi] ~ Q_p Q_p^T y_d` for the orthonormalized monomials of the standardized parameters `phi = (phi_1, ..., phi_k)` up to total degree `p` (`C(k + p, p)` terms; `p = 2` is the full quadratic basis `1, phi_i, phi_i phi_j` with `1 + k + k(k + 1)/2` terms); `EVPI_phi = (1/S) sum_s max_d g_d(phi_s) - max_d (1/S) sum_s g_d(phi_s)`; `PRESS_p = sum_d sum_i ((y_di - yhat_di) / (1 - h_ii))^2`; standard error by bootstrap of the draws.
+
+- Domain: `S` joint draws of the parameters of interest (each with positive spread) and the net benefit of `D >= 2` decisions, `S` at least the number of terms plus two; dependent columns (a parameter that copies another) are dropped from the basis.
+- Meaning: the same estimator as [EQ-MEAS-VOI-007] with a multivariate basis; for `k = 1` it equals it to 1e-12 relative. The estimate is not negative because the basis holds the constant, and a negative value would raise an error. The degree is the smallest within a relative tolerance of the smallest PRESS; `interactions=False` keeps the pure powers only and cannot represent a product, so for `NB = phi_1 phi_2 - c` only the full quadratic basis is unbiased. With `theta ~ N((0.3, 0.1, -0.2), I)`, `NB = theta_1 + 0.5 theta_2 + 0.7 theta_3 + noise` and `phi = (theta_1, theta_2)` the closed form of [EQ-MEAS-VOI-012] is 0.348876; 1500 draws with the quadratic basis (6 terms) gave 0.352541 with bootstrap standard error 0.0276534. The bootstrap error holds the basis fixed, and the regression bias of a wrong basis is not part of it.
+- Code: `risk.value_of_information_multi.multi_parameter_partial_evpi`, `risk.value_of_information_multi.RegressionValue`.
+- Source: regression idea of [REF-STRONG-OAKLEY-BRENNAN-2014] (the paper was not read); the multivariate monomial basis, its rank-revealing orthonormalization, the leave-one-out shortcut and the bootstrap are derived here.
+
+### EQ-MEAS-VOI-011 — EVSI by regression on a summary of simulated data
+
+`g_d(T) = E[NB_d | T] ~ Q_p Q_p^T y_d` for the orthonormalized monomials of the standardized summary statistics `T = (T_1, ..., T_m)`; `EVSI = (1/S) sum_s max_d g_d(T_s) - max_d (1/S) sum_s g_d(T_s)`, with `(theta_s, X_s)` drawn from the prior and the likelihood, `T_s = T(X_s)` and `NB_d` evaluated at `theta_s`.
+
+- Domain: `S` draws of the summaries (each with positive spread) and of the net benefit of `D >= 2` decisions at the sampled parameter; the degree, the PRESS choice and the bootstrap are those of [EQ-MEAS-VOI-010].
+- Meaning: the fitted values estimate the conditional expectation of the net benefit given the summary, so the estimate is the EVSI of the summary; it equals the EVSI of the full data when the summary is sufficient for the decision, and a coarser summary is worth less in expectation. For the fixture of [EQ-MEAS-VOI-001] (`mu_0 = 0.3`, `v_0 = 1`, `r = 0.5`, accept value `theta`) the conditional mean is linear in the reading and the exact EVSI is 0.1974781; 1500 draws gave 0.21272 with bootstrap standard error 0.0109554 (degree 1). Two readings used as two summaries reproduce the EVSI with noise variance 0.25. A negative estimate would raise an error and is never clipped.
+- Code: `risk.value_of_information_multi.regression_evsi`, `risk.value_of_information_multi.RegressionValue`.
+- Source: the same regression as [EQ-MEAS-VOI-010] with a summary of the data in place of the parameter, in the manner of [REF-STRONG-OAKLEY-BRENNAN-2014] and of the preposterior definition of [REF-ADES-LU-CLAXTON-2004]; the paper on EVSI by this route is not in the reference ledger and was not read, and the estimator is derived here.
+
+### EQ-MEAS-VOI-012 — Closed forms of the partial EVPI and EVSI for a linear accept value
+
+`u = c + sum_i a_i theta_i`, `theta_i ~ N(mu_i, v_i)` independent, `M = c + sum_i a_i mu_i`; `EVPPI(S) = E max(g, 0) - max(M, 0)` with `g ~ N(M, sum_{i in S} a_i^2 v_i)`; one reading `y = sum_i h_i theta_i + e`, `e ~ N(0, r)`: `EVSI = E max(g, 0) - max(M, 0)` with `g ~ N(M, (sum_i a_i h_i v_i)^2 / (sum_i h_i^2 v_i + r))`, and `E max(Y, 0) = m Phi(m/s) + s phi(m/s)` for `Y ~ N(m, s^2)`.
+
+- Domain: variances `v_i >= 0`, noise `r in [0, inf]`, a subset `S` of distinct indices (empty gives zero); rejecting is worth zero.
+- Meaning: conditioning a linear function of independent normals on a subset or on one linear reading gives a normal conditional mean, so the regression estimators of [EQ-MEAS-VOI-010] and [EQ-MEAS-VOI-011] have an exact reference. One parameter with `a = h = 1` is [EQ-MEAS-VOI-001] (EVPI 0.2667612, EVSI 0.1974781 for `mu_0 = 0.3`, `v_0 = 1`, `r = 0.5`, both to 1e-12 relative); `r = 0` with `h = a` is the EVPI of the sum; the effective noise variances 0.6 and 0.5454545 of [EQ-MEAS-VOI-002] give the EVSI 0.1878311 and 0.1929717. For the three-parameter example of [EQ-MEAS-VOI-010] the partial values are 0.302707 (`theta_1`), 0.348876 (`theta_1`, `theta_2`) and 0.427896 (all three).
+- Code: `risk.value_of_information_multi.linear_gaussian_partial_evpi`, `risk.value_of_information_multi.linear_gaussian_evsi`.
+- Source: Gaussian conditioning combined with the normal formula of [EQ-MEAS-VOI-001] ([REF-HOWARD-1966], [REF-ADES-LU-CLAXTON-2004]); derived here.
+
+### EQ-MEAS-VOI-013 — Conformity decision as a decision problem, with a classified retest
+
+States `conforming` and `nonconforming` with probabilities `(1 - p, p)`, `p = P(q beyond the limit)` for `q ~ N(m, s^2)`; decisions `accept` and `reject` with the loss matrix `[[0, k_a], [k_r, 0]]` minimized; `EVPI = min(k_a p, k_r (1 - p))`; a retest `y = q + e`, `e ~ N(0, r)`, recorded in the classes `(-inf, c_1], ..., (c_K, inf)`: `P(q <= T, y <= c) = Phi_2(h, k; rho)` with `h = (T - m)/s`, `k = (c - m)/sqrt(s^2 + r)`, `rho = s / sqrt(s^2 + r)`, class probabilities from differences, `P(class | state)` by the state probability, `EVSI = min(k_a p, k_r (1 - p)) - sum_j min(k_a P(non, j), k_r P(conf, j))`.
+
+- Domain: normal posterior, one limit (`side` upper or lower), positive losses; the classified retest needs `s > 0`, `0 < r < inf` and strictly increasing finite cuts; a posterior so certain that `p` underflows to 0 or 1 is refused.
+- Meaning: the expected losses and the EVPI of the decision problem equal those of [EQ-MEAS-VOI-009] (to 1e-12 relative), and the EVSI of the classes is computed by `DecisionProblem.preposterior`. A coarser record is never worth more: `0 <= EVSI(classes) <= value of the continuous retest <= EVPI`, and refining the classes tends to the continuous value (for `m = 9.6`, `s = 0.8`, `T = 10`, `k_a = 5`, `k_r = 1`, `r = 0.5`: 0.218521 with one cut at 9.8, 0.272139 with five cuts at 9.0 to 10.6, the continuous value 0.272139). The net value subtracts the retest cost. A decision aid under the stated losses and model, not a certification, and not to be applied when the calibration status is unknown or the model is invalid.
+- Code: `risk.value_of_information_multi.conformity_decision_problem`, `risk.value_of_information_multi.conformity_retest_value`, `risk.value_of_information_multi.ConformityRetestValue`.
+- Source: the two-state loss formulation of [EQ-MEAS-VOI-009] ([REF-JCGM-106-2012]) and the preposterior analysis of [REF-RAIFFA-SCHLAIFER-1961] for a discrete outcome; the bivariate normal distribution function is `reliability.bivariate_normal_cdf` ([REF-GENZ-2004]); the class likelihoods are derived here.
+
 ### EQ-MEAS-HOLD-001 — Normalized error of a held-out reference level
 
 `e = (x_hat - x_ref) / sqrt(u^2(x_hat) + u^2(x_ref))`, accepted when `|e| <= limit`.
@@ -32750,6 +32786,24 @@ Higher is better: `H0: Delta <= -M` against `H1: Delta > -M`; `T = (d + M) / se`
 - Meaning: with no censoring the maximizer is the least-squares line with `sigma^2 = RSS / n`; intervals of vanishing width give the same fit; the censored fit is found by damped Newton iteration from a least-squares start and checked against an independent simplex maximization and a vanishing numerical score. Dropping the out-of-tolerance entries biases the drift rate downward, because only the smaller deviations remain. The covariance is the inverse observed information in `(a, b, log sigma)` and is asymptotic.
 - Code: `measurement.traceability_ext.fit_linear_drift`, `measurement.traceability_ext.LinearDriftFit`, `measurement.traceability_ext.DriftObservation`.
 - Source: the censored-normal likelihood is the standard one for interval-censored data ([REF-KLEIN-MOESCHBERGER-2003], not re-read); the model and the derivatives are derived here; the use of the fitted drift to plan intervals follows the families named in [REF-ILAC-G24-2022] (not read).
+
+### EQ-MEAS-TRC-006 — Recalibration interval from a fitted drift and its covariance
+
+`dev(t) ~ N(a + b t, sigma^2 + C_aa + 2 t C_ab + t^2 C_bb)`, `P(t) = P(|dev(t)| > L) = Phi((-L - m)/s) + Phi((m - L)/s)` with `m = a + b t` and `s^2` the predictive variance; `T* = max { t_j : t_j <= T_max, P(t_i) <= alpha for all t_i <= t_j }` over the increasing candidates.
+
+- Domain: a converged fit of [EQ-MEAS-TRC-005] with its covariance `C` of `(a, b, log sigma)`, tolerance `L > 0`, `0 < alpha < 1`, positive candidates and policy maximum `T_max`; `t >= 0`. Without the covariance the risk is only available with `parameter_uncertainty=False` (plug-in, `sigma` alone); there is no silent fallback.
+- Meaning: the delta-method variance of `a + b t` keeps the cross term of the initial bias and the drift rate, which [EQ-MEAS-TRC-002] (independent `b_0` and `d`) cannot hold; with `C_aa = 0`, `C_ab = 0`, `C_bb = 0.01^2` and `sigma = 0.05` it is the model of [EQ-MEAS-TRC-002]: 1.92784e-05, 0.0105927, 0.121901, 0.322223 and 0.626166 at 3, 6, 9, 12 and 18 months and `T* = 7` months for `alpha = 0.05`, identical to `recalibration_interval` to 1e-12 relative. The predictive deviation includes the scatter `sigma` of an as-found reading. The result never exceeds `T_max`, is a recommendation for a person to review and not an expiry date, and the covariance is asymptotic.
+- Code: `measurement.drift_models.fitted_drift_risks`, `measurement.drift_models.recalibration_interval_from_fit`, `measurement.drift_models.FittedIntervalRecommendation`.
+- Source: the predictive law of [EQ-MEAS-TRC-005] with the interval rule of [EQ-MEAS-TRC-003]; the method families named in [REF-ILAC-G24-2022] (not read); derived here.
+
+### EQ-MEAS-TRC-007 — Held-out check of a fitted drift
+
+`z_i = (dev_i - a - b t_i) / sd_pred(t_i)` for an exact held-out entry, `sd_pred^2 = sigma^2 + C_aa + 2 t C_ab + t^2 C_bb`; `P_i = Phi((hi_i - m_i)/sd_i) - Phi((lo_i - m_i)/sd_i)` for an interval entry `[lo_i, hi_i]`; summaries `mean(z)` and `sqrt(mean(z^2))`.
+
+- Domain: a history split at a cutoff time, the entries up to it fitted by [EQ-MEAS-TRC-005] (at least three informative entries, two exact), at least one later entry.
+- Meaning: under a correct linear model the `z` values are approximately standard normal, so `mean(z)` is near 0 (about `1/sqrt(n)` for `n` exact entries) and the root mean square near 1; a drift that bends upward after the cutoff gives a clearly positive mean. The interval probability is small for a surprising entry. No threshold decides a pass or fail, and a fit without covariance or without convergence is refused. For a seeded linear history of 36 inspections (8 out-of-tolerance entries) cut at 6 months: 19 training and 17 held-out entries, `mean(z) = 0.00570613`, `rms(z) = 0.737548` (see the guide).
+- Code: `measurement.drift_models.holdout_drift_check`, `measurement.drift_models.HoldoutDriftCheck`.
+- Source: the predictive law of [EQ-MEAS-TRC-005]; held-out validation as requested in the roadmap work package 15 section C; derived here.
 
 ## Measurement laboratories (ADR-0161)
 
