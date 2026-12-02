@@ -90,3 +90,103 @@ exercise and the checks that sit in front of the existing engines.
   against `J v = 0`); the stored `null_direction` `(0.707107, 0.707107)` is
   the direction of the largest singular value, not of the null space, and
   disagrees with the independent check recorded in the same fixture.
+
+## Amendment 2026-12-02: GLS fusion, consistency checks, NIS/NEES and nuisance elimination
+
+### Context
+
+The first part of work package 11 fused independent estimates and reported
+the rank of a Jacobian. It left four items open: the best linear unbiased
+estimate from correlated measurements with its consistency statistic, the
+detection of a sensor that disagrees with the others, consistency tests of a
+Kalman filter, and the elimination of nuisance parameters from an
+information matrix.
+
+### Decision
+
+1. **New module `measurement.consistency` (layer 5)**, standard library,
+   `probstat.linalg`, `probstat.inference` (chi-square tail) and
+   `probstat.uq` (source graphs) only; `fusion.py` is not changed.
+   - `gls_fusion` and `gls_fusion_from_source_graph`: BLUE of one or several
+     quantities with a full covariance, given as a dense matrix or any
+     `CovarianceLike` (including `LowRankPlusDiagonalCovariance` and the
+     covariance of a source graph), with the weights, residuals, the
+     chi-square statistic with `n - p` degrees of freedom, its upper-tail
+     probability and the Birge ratio [EQ-MEAS-FUS-007]. The reported
+     covariance is the one of the model; the Birge-scaled covariance is a
+     separate field. The covariance that an estimator using only
+     `diag(S)` would claim, and its true covariance under `S`, are returned
+     so that a shared error is visible instead of averaged away. A singular
+     covariance or a non-estimable quantity raises `ValueError`.
+   - `screen_inconsistent`: normalized residuals and a leave-one-out
+     statistic, both standard normal under the model [EQ-MEAS-FUS-008]. The
+     decision threshold is an argument; the default is the two-sided
+     Bonferroni normal quantile for a stated `alpha`, and the result carries
+     the threshold and the rule that produced it. A shift shared by all
+     measurements is absorbed by the estimate and cannot be flagged.
+   - `linear_kalman_filter`, `nis_statistics`, `nees_statistics`,
+     `nis_test`, `nees_test`, `normalized_statistics_test`,
+     `chi_square_quantile`: a local time-invariant filter in Joseph form
+     (`filtering` is layer 6 and is not imported), the statistics, and the
+     two-sided chi-square bounds of their average [EQ-MEAS-FUS-009]. The
+     quantile is found by bisection on `inference.chi_square_sf`. The bounds
+     assume independent statistics; the lag-1 autocorrelation and an AR(1)
+     effective sample size are reported, and an effective sample size can be
+     passed, but it is never applied silently.
+   - `eliminate_nuisance`: the Schur complement of an information matrix,
+     the marginal covariance, its eigenvalues, and the discrepancy against
+     the corresponding block of the inverse of the full matrix
+     [EQ-MEAS-FUS-010]. A singular effective information returns no
+     marginal covariance; a singular nuisance block is refused.
+2. **Equation records** `EQ-MEAS-FUS-007` to `EQ-MEAS-FUS-010`.
+
+### Consequences
+
+- A shared reference or calibration stays one latent error: fifty readings
+  of one reference keep the shared variance and only the independent part
+  shrinks.
+- The NIS/NEES test is a necessary check, not a proof; the chi-square bounds
+  hold for Gaussian innovations of a linear filter with the true model, and
+  NEES needs the true state, so it applies to simulations and known
+  references. Nonlinear and multi-rate filters are not covered.
+- The leave-one-out check is not defined for a quantity that only one
+  measurement observes (reported as `nan`).
+- The Birge ratio is the square root of the chi-square statistic per degree
+  of freedom; the source (abstract only read) does not decide the attribution
+  of the name, and no rescaling of the covariance is applied unless the
+  caller reads the scaled field.
+- Not started: robust mixtures for outlying sensors, asynchronous and
+  dropout updates, state-dependent noise, smoothing, the posterior-sensitivity
+  and likelihood-informed-subspace items, and the thermal inverse adapter.
+
+### Verification evidence
+
+- FX-02-SHARED-REF (reused): covariance `[[5, 4], [4, 5]]` gives a BLUE
+  variance `4.5` (relative 1e-12), the diagonal-only claim `2.5`, the true
+  variance of the diagonal-only estimator `4.5`, the variance of the
+  difference `2` and `Q = 2`; the same fit from the source graph and from a
+  `LowRankPlusDiagonalCovariance`; fifty readings of the reference give
+  `4 + 1/50` (relative 1e-12).
+- Two correlated measurements: BLUE weights and variance equal the closed
+  forms at relative 1e-12; `S = I` equals the ordinary least squares line
+  (intercept, slope, slope variance, residual sum of squares) at relative
+  1e-12.
+- FX-11-OFFSET-CONFOUNDING: with the anchor, `J'J = [[5, 5], [5, 6]]`, the
+  Schur complement for the intercept is `5 - 25/6` and its variance `1.2`,
+  equal to the GLS variance of the same design (relative 1e-12); without
+  the anchor the effective information is below 1e-12 and no marginal
+  covariance is returned. A 4 x 4 positive-definite matrix with two kept
+  parameters: Schur marginal equals the inverse block at relative 1e-12.
+- FX-11-KF-STEADY: the local filter after 120 steps gives prior variance,
+  innovation variance `prior + 1` and posterior variance `0.1809975124` at
+  relative 1e-9 and 1e-10 against the closed form.
+- Seeded Monte Carlo (independent checks): 3000 runs of five measurements
+  with a shared error of variance 4 and noise variance 1 give a mean
+  chi-square of 3.9567 against 4 (MCSE 0.0516) and an estimator variance of
+  4.379 against the claimed 4.2; 400 independent runs of a correct scalar
+  filter give NEES means 1.061, 0.977 and 0.821 at steps 10, 20 and 40, all
+  inside the 99.9 % bounds `[0.784, 1.249]` (a separate 4000-run check at
+  step 40 gives 0.9969 with standard error 0.0224); the filter with the
+  process variance divided by 20 gives 7.93 and fails; the time-average NIS
+  of 3000 steps is 1.0105 inside `[0.917, 1.087]` for the correct filter
+  and 1.4466 outside for the mismatched one.
