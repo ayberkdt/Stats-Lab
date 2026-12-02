@@ -713,6 +713,17 @@ from .spectral_ext import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from .time_frames import (
+    DEFAULT_SCALE_OFFSETS,
+    FramedVector,
+    FrameRotation,
+    LeapSecondTable,
+    ScaleOffsets,
+    add_framed,
+    convert_scale,
+    elapsed_converted,
+    subtract_framed,
+)
 from .traceability import (
     CalibrationCertificate,
     CertificateStatus,
@@ -1234,4 +1245,13 @@ __all__ = [
     "phase_one_check_standard",
     "phase_two_shewhart",
     "tau2_q_profile_interval",
+    "DEFAULT_SCALE_OFFSETS",
+    "FrameRotation",
+    "FramedVector",
+    "LeapSecondTable",
+    "ScaleOffsets",
+    "add_framed",
+    "convert_scale",
+    "elapsed_converted",
+    "subtract_framed",
 ]

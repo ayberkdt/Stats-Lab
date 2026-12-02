@@ -31302,6 +31302,15 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `uq.measurement_sources.SourceGraph.covariance`, `uq.measurement_sources.SourceGraph.combination_variance`.
 - Source: [REF-JCGM-100-2008], [REF-JCGM-GUM-6-2020].
 
+### EQ-MEAS-SRC-002 — Canonical versioned record of a measurement source
+
+`record = {kind, schema_version, source_id, standard_uncertainty, evaluation, scope, law, unit, degrees_of_freedom, description}`, `digest = "sha256:" + SHA-256(canonical_json(record))`.
+
+- Domain: one `MeasurementSource`; infinite degrees of freedom are stored as `null`; the schema version is `RECORD_SCHEMA_VERSION` of the evidence records.
+- Meaning: equal sources give equal text and digest, and any changed field changes the digest. `from_json` refuses another kind, an unknown schema version (no migration is defined), an unknown field and a missing required field instead of guessing.
+- Code: `uq.measurement_sources.MeasurementSource.canonical_json`, `uq.measurement_sources.MeasurementSource.digest`, `uq.measurement_sources.MeasurementSource.from_json`.
+- Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest; [REF-NIST-FIPS-180-4] for SHA-256.
+
 ### EQ-MEAS-CAL-001 — Ordinary least-squares straight line
 
 `z = a x + b`; `a = S_xz / S_xx`, `b = z_bar - a x_bar`, `s^2 = sum r_i^2 / (n - 2)`, `Var(a) = s^2 / S_xx`, `Var(b) = s^2 (1/n + x_bar^2 / S_xx)`, `Cov(a, b) = -x_bar s^2 / S_xx`.
@@ -32947,6 +32956,33 @@ With `d` the difference, `se` its standard error, `(L, U)` the equivalence margi
 - Meaning: UTC differs from the atomic scales by leap seconds and a relative clock has no fixed relation to any of them; a conversion between scales is refused instead of returning a shifted value.
 - Code: `foundations.timescales.TimeStamp`, `foundations.timescales.elapsed_seconds`, `foundations.timescales.convert_timestamp`.
 - Source: [REF-BIPM-TIME-METROLOGY] for the leap seconds between UTC and TAI; the refusal to convert is a design rule of this library.
+
+### EQ-MEAS-TIME-002 — Fixed-offset conversion between TAI, GPS and TT
+
+`GPS = TAI + g`, `TT = TAI + c`; a stamp `(s, X, L)` converts to `(s + x_Y - x_X, Y, L)` with `x_TAI = 0`, `x_GPS = g`, `x_TT = c`.
+
+- Domain: TAI, GPS and TT stamps of one epoch label `L`, read as the same calendar reading on each scale; `g = -19 s` and `c = 32.184 s` are the defaults of `ScaleOffsets` and are parameters.
+- Meaning: the three scales differ by constants, so the conversion is exact and invertible. GPS 100 s is TAI 119 s and TT 151.184 s. The two defaults are the conventional definitional offsets; neither the roadmap files nor the reference list of this repository state them, and they were not re-read from a source here, so the caller can override them. A relative experiment clock has no fixed relation to an absolute scale and is refused.
+- Code: `measurement.time_frames.convert_scale`, `measurement.time_frames.ScaleOffsets`, `measurement.time_frames.elapsed_converted`.
+- Source: [EQ-MEAS-TIME-001] and [REF-BIPM-TIME-METROLOGY] for the distinction between the atomic scales and UTC; the offsets are documented parameters, not read from a reference.
+
+### EQ-MEAS-TIME-003 — UTC through a caller-supplied leap-second table
+
+`TAI = UTC + d_k` for `t_k <= UTC < t_{k+1}`; `UTC = TAI - d_k` for `t_k + d_k <= TAI < t_{k+1} + d_{k+1}`.
+
+- Domain: a table of strictly increasing UTC thresholds `t_k` (seconds since the table epoch, inserted seconds not counted) with non-decreasing offsets `d_k = TAI - UTC` and a stated `valid_until`; the stamp epoch equals the table epoch. The library ships no table.
+- Meaning: UTC differs from TAI by whole leap seconds. A reading before the first entry, after `valid_until`, or in the inserted second `[t_k + d_{k-1}, t_k + d_k)` on the TAI side (which a UTC reading without a seconds field 60 cannot represent) raises `ValueError`; so does a conversion without a table. With the synthetic table `d = 10, 11, 12` from `t = 0, 1000, 5000`, UTC 1000 s is TAI 1011 s and GPS 992 s, and TAI 1010.5 s is refused.
+- Code: `measurement.time_frames.LeapSecondTable`, `measurement.time_frames.convert_scale`.
+- Source: [REF-BIPM-TIME-METROLOGY] for UTC obtained from TAI by inserting leap seconds; the step function and the refusals are design rules of this library.
+
+### EQ-MEAS-TIME-004 — Frame-labelled vector and rotation of its covariance
+
+`x_B = R x_A`, `S_B = R S_A R^T`, with `R R^T = I` and `det R = 1`.
+
+- Domain: `x_A` in the declared frame `A`, `S_A` symmetric with a non-negative diagonal, `R` a caller-supplied matrix checked to be orthonormal (and proper unless a reflection is allowed) within a stated tolerance.
+- Meaning: two vectors are combined only when their frame labels and units agree; a different frame is never converted silently. A change of frame goes only through a `FrameRotation` whose source label equals the vector's frame, and the covariance is transformed with it: a rotation of 0.3 rad about the third axis of `diag(1, 4, 9)` gives `S_xx = cos^2 + 4 sin^2`, and the trace 14 is unchanged. The sum of two vectors adds their covariances and so assumes independent errors; exactly one covariance is refused.
+- Code: `measurement.time_frames.FramedVector`, `measurement.time_frames.FrameRotation`, `measurement.time_frames.add_framed`, `measurement.time_frames.subtract_framed`.
+- Source: [REF-JCGM-100-2008] for the propagation of a covariance through a linear map; the frame-compatibility rule follows the compatibility requirement of the measurement roadmap.
 
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
