@@ -8770,6 +8770,7 @@ ledger lists the entry from a catalogue search snippet and marks it not
 read, and so it was not read here; the bias of the maximum of a noisy inner
 mean is derived in the equation record. URL:
 <https://proceedings.mlr.press/v80/rainforth18a.html>.
+
 ## REF-ATTIA-ALEXANDERIAN-SAIBABA-2018
 
 A. Attia, A. Alexanderian and A. K. Saibaba. "Goal-oriented optimal design
