@@ -8172,9 +8172,9 @@ used are stated in the equation record. Metadata checked against Crossref.
 L. I.-K. Lin. "A concordance correlation coefficient to evaluate
 reproducibility." *Biometrics* 45(1), 255–268, 1989. DOI:
 [10.2307/2532051](https://doi.org/10.2307/2532051). Cited for the moment
-estimator of the concordance correlation (abstract read); its variance, as
-corrected in a later note, is not implemented. Metadata checked against
-Crossref.
+estimator of the concordance correlation (abstract read); the variance and
+interval used by `measurement.proficiency` are recalled and checked against
+the delta method, not read in the paper. Metadata checked against Crossref.
 
 ## REF-AIAG-MSA-2010
 
@@ -8388,9 +8388,10 @@ attribution and the paper was not read. Metadata checked against Crossref.
 ISO. *Statistical methods for use in proficiency testing by interlaboratory
 comparison*. ISO 13528:2022.
 [https://www.iso.org/standard/78879.html](https://www.iso.org/standard/78879.html).
-Cited for the performance scores `z`, `zeta` and `E_n`; only the catalogue
-record was seen, the standard was not read, and its robust Algorithm A and
-its other statistics are not implemented.
+Cited for the performance scores `z`, `z'`, `zeta` and `E_n` and for the
+robust Algorithm A; only the catalogue record was seen, the standard was not
+read, the constants and decision bands of Algorithm A and of the scores are
+recalled and not verified, and its other statistics are not implemented.
 
 ## REF-SHROUT-FLEISS-1979
 
@@ -8592,3 +8593,42 @@ average (EWMA) chart. Metadata taken from the measurement-roadmap reference
 ledger (entry R153, Crossref match); the paper itself was not read in full
 here (abstract only).
 DOI: [10.1080/00401706.1959.10489860](https://doi.org/10.1080/00401706.1959.10489860).
+
+## REF-LIN-2000
+
+L. I.-K. Lin (author not listed in the Crossref record). "Corrections."
+*Biometrics* 56(1), 324-325, 2000. DOI:
+[10.1111/j.0006-341X.2000.00324.x](https://doi.org/10.1111/j.0006-341X.2000.00324.x).
+Cited as the follow-up note on the variance of the concordance correlation;
+the note was not read and the attribution is unconfirmed. Metadata taken from
+the measurement-roadmap reference ledger (entry R88, Crossref match).
+
+## REF-GWET-2008
+
+K. L. Gwet. "Computing inter-rater reliability and its variance in the
+presence of high agreement." *British Journal of Mathematical and Statistical
+Psychology* 61(1), 29-48, 2008. DOI:
+[10.1348/000711006X126600](https://doi.org/10.1348/000711006X126600). Cited
+for the coefficient `AC1`; only the abstract was seen and the variance used
+in the code is derived by linearization, not taken from the paper. Metadata
+taken from the measurement-roadmap reference ledger (entry R84, Crossref
+match).
+
+## REF-MCDONALD-1999
+
+R. P. McDonald. *Test Theory: A Unified Treatment*. Lawrence Erlbaum
+Associates, 1999. ISBN 0805830758. Cited for omega, the reliability of a sum
+score under a factor model; only a catalogue snippet was seen and the book was
+not read. Metadata taken from the measurement-roadmap reference ledger (entry
+R48).
+
+## REF-BLAND-ALTMAN-2007
+
+J. M. Bland and D. G. Altman. "Agreement between methods of measurement with
+multiple observations per individual." *Journal of Biopharmaceutical
+Statistics* 17(4), 571-582, 2007. DOI:
+[10.1080/10543400701329422](https://doi.org/10.1080/10543400701329422). Cited
+for the repeated-measures limits of agreement; only the abstract was seen and
+the estimators in the code are moment estimators derived for the stated model,
+not the paper's printed formulas. Metadata taken from the measurement-roadmap
+reference ledger (entry R87, Crossref match).

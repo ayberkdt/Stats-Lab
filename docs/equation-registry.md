@@ -31671,6 +31671,60 @@ Replicate: `n* ~ Multinomial(N, p)`, `m_i = max(0, n*_i + e_i)` with `e_i ~ N(0,
 - Code: `measurement.interlaboratory.combine_results`, `measurement.interlaboratory.ResultCombination`.
 - Source: [REF-JCGM-100-2008, Annex G.4], [REF-POSSOLO-2015, Example E12] (read).
 
+### EQ-MEAS-PT-001 — ISO 13528 Algorithm A robust mean and standard deviation
+
+`x* = median(x)`, `s* = 1.483 MAD(x)`; repeat: `delta = 1.5 s*`, `x_i* = min(max(x_i, x* - delta), x* + delta)`, `x* <- mean(x_i*)`, `s* <- 1.134 sqrt(sum (x_i* - x*)^2 / (p - 1))` until both change by at most `tol s*`; attached uncertainty `u(x*) = 1.25 s* / sqrt(p)`.
+
+- Domain: `p >= 3` finite results with a nonzero median absolute deviation.
+- Meaning: a consensus that keeps outlying results with less weight; it is not the true value. The constants 1.5, 1.134, 1.483 and 1.25 are recalled from the standard, which was not read here, and are arguments of the code and recorded in the result; the stopping rule is stricter than the standard's.
+- Code: `measurement.proficiency.robust_algorithm_a`, `measurement.proficiency.AlgorithmAResult`.
+- Source: [REF-ISO-13528-2022] (catalogue record only; the constants were not verified against the text).
+
+### EQ-MEAS-PT-002 — Performance scores z, z' and zeta with decision bands
+
+`z = (x - x_pt) / sigma_pt`, `z' = (x - x_pt) / sqrt(sigma_pt^2 + u(x_pt)^2)`, `zeta = (x - x_pt) / sqrt(u(x)^2 + u(x_pt)^2)`; band: satisfactory for `|s| <= 2`, questionable for `2 < |s| < 3`, unsatisfactory for `|s| >= 3`.
+
+- Domain: `sigma_pt > 0`, nonnegative uncertainties with a positive denominator; the limits are arguments.
+- Meaning: `z` judges fitness for the scheme's purpose, `z'` widens the denominator by the uncertainty of the assigned value, `zeta` asks whether the participant's own uncertainty covers the deviation; the fixture case is satisfactory by `z` (1.4) and questionable by `zeta` (2.59973). The bands 2 and 3 are the usual convention, recalled and not verified in the standard.
+- Code: `measurement.proficiency.z_score`, `measurement.proficiency.z_prime_score`, `measurement.proficiency.zeta_score`, `measurement.proficiency.classify_score`, `measurement.proficiency.PerformanceScore`.
+- Source: [REF-ISO-13528-2022] (catalogue record only); the scores `z`, `zeta` and `E_n` with a covariance term are [EQ-MEAS-ILC-004].
+
+### EQ-MEAS-PT-003 — Concordance correlation with a Fisher-z interval
+
+`rho_c = 2 s_ab / (s_a^2 + s_b^2 + (abar - bbar)^2)`; `r` Pearson, `u^2 = (abar - bbar)^2 / (s_a s_b)`; `Var(rho_c) = [ (1 - r^2) rho_c^2 (1 - rho_c^2) / r^2 + 2 rho_c^3 (1 - rho_c) u^2 / r - rho_c^4 u^4 / (2 r^2) ] / (n - 2)`; `Z = atanh(rho_c)`, `se(Z) = se(rho_c) / (1 - rho_c^2)`; interval `tanh(Z +- q_(1 - alpha/2) se(Z))`.
+
+- Domain: `n >= 3` pairs, neither sample constant, `r > 0`; a perfect concordance gives a zero-width interval.
+- Meaning: the variance is the large-sample form used by common software, recalled and not read in the original paper or its corrections note; `(n - 2) Var(rho_c)` was checked here against the delta-method variance of the moment estimator under bivariate normality to relative 1e-9, and the coverage by simulation. Normality of the pairs is assumed.
+- Code: `measurement.proficiency.concordance_interval`, `measurement.proficiency.ConcordanceInterval`.
+- Source: [REF-LIN-1989] (abstract), [REF-LIN-2000] (not read), [REF-FISHER-1921].
+
+### EQ-MEAS-PT-004 — Gwet's AC1 for two raters
+
+`p_a = mean(1[a_l = b_l])`, `pi_k = (n_k(A) + n_k(B)) / (2 n)`, `p_e = sum_k pi_k (1 - pi_k) / (q - 1)`, `AC1 = (p_a - p_e) / (1 - p_e)`; influence `psi_l = [(a_l - p_a) - 2 (1 - AC1)(p_e,l - p_e)] / (1 - p_e)` with `p_e,l = sum_k pi_(k|l)(1 - pi_k) / (q - 1)` and `pi_(k|l)` the share of the two ratings of subject `l` in category `k`; `se^2 = sum psi_l^2 / (n (n - 1))`.
+
+- Domain: `n >= 2` subjects, `q >= 2` categories; the interval is normal and unclipped.
+- Meaning: a labelled alternative to Cohen's kappa that stays stable at high prevalence; it is not a replacement for reporting raw agreement. The standard error is the delta-method value derived here and checked against a jackknife, not Gwet's printed formula (the paper was not read).
+- Code: `measurement.proficiency.gwet_ac1`, `measurement.proficiency.GwetAc1`.
+- Source: [REF-GWET-2008] (abstract only).
+
+### EQ-MEAS-PT-005 — McDonald's omega from one-factor loadings
+
+`omega = (sum lambda_j)^2 / ((sum lambda_j)^2 + sum psi_j + 2 sum_(j<k) c_jk)`, with `psi_j = 1 - lambda_j^2` for standardized items and `c_jk` the optional error covariances.
+
+- Domain: at least two items, positive uniquenesses, standardized loadings of modulus below 1.
+- Meaning: reliability of the sum score under a one-factor model; it equals Cronbach's alpha for equal loadings and uncorrelated errors, exceeds alpha otherwise, and with correlated errors it gives the true reliability that alpha overstates (four loadings 0.7 with two error pairs of covariance 0.3: alpha 0.852, omega 0.708).
+- Code: `measurement.proficiency.mcdonald_omega`, `measurement.proficiency.McDonaldOmega`.
+- Source: [REF-MCDONALD-1999] (catalogue record only; the closed form is stated here and checked against the implied covariance matrix).
+
+### EQ-MEAS-PT-006 — Bland-Altman limits with repeated readings and a constant true value
+
+`y_kij = mu_i + a_k + b_ki + e_kij`; `D_i = ybar_1i - ybar_2i` with `Var(D_i) = sigma_B^2 + sigma_1w^2 / m_1i + sigma_2w^2 / m_2i`; `bias = mean(D_i)`; `sigma_kw^2` pooled within individuals; `sigma_B^2 = s_D^2 - mean_i(s_1w^2 / m_1i + s_2w^2 / m_2i)`; limits `bias +- k sqrt(max(sigma_B^2, 0) + s_1w^2 + s_2w^2)`; bias interval `bias +- t_(1 - alpha/2, N - 1) s_D / sqrt(N)`.
+
+- Domain: `N >= 3` individuals, at least one replicated individual per method; the true value is constant within an individual. The case of a true value that varies within an individual is not implemented.
+- Meaning: the limits describe the difference of two single readings of a new individual; pooling all pairs as independent narrows the bias interval and undercovers. A negative moment estimate of `sigma_B^2` is kept raw.
+- Code: `measurement.proficiency.repeated_bland_altman`, `measurement.proficiency.RepeatedBlandAltman`.
+- Source: model after [REF-BLAND-ALTMAN-2007] (abstract only); the moment estimators are derived here and verified by simulation, not compared with the paper's printed formulas.
+
 ## Measurement fusion and identifiability (ADR-0156)
 
 ### EQ-MEAS-FUS-001 — Fusion of independent estimates in information form

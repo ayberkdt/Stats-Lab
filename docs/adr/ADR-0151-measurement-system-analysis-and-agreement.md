@@ -192,3 +192,101 @@ References: [REF-SHROUT-FLEISS-1979], [REF-MCGRAW-WONG-1996],
 [REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972], [REF-DERSIMONIAN-LAIRD-1986],
 [REF-PAULE-MANDEL-1982], [REF-KNAPP-HARTUNG-2003], [REF-POSSOLO-2015],
 [REF-ISO-13528-2022].
+
+## Amendment: Algorithm A, proficiency scores, concordance interval, AC1, omega and repeated-measures limits
+
+### Context
+
+Work package 06 left open the robust consensus of ISO 13528, the score `z'`
+and the decision bands of the scores, an interval for Lin's concordance
+correlation, Gwet's `AC1`, McDonald's omega and the limits of agreement with
+several readings per individual. The roadmap names the sources but does not
+print the constants of Algorithm A and asks that they be taken from the
+licensed text. The standard, Lin's corrections note, Gwet's paper, McDonald's
+book and the Bland-Altman paper on multiple observations were not read in this
+work; the ledger lists them as catalogue records or abstracts only.
+
+### Decision
+
+1. **New module `measurement.proficiency` (layer 5)**, standard library only:
+   - `robust_algorithm_a` [EQ-MEAS-PT-001];
+   - `z_score`, `z_prime_score`, `zeta_score` and `classify_score`
+     [EQ-MEAS-PT-002];
+   - `concordance_interval` [EQ-MEAS-PT-003];
+   - `gwet_ac1` [EQ-MEAS-PT-004];
+   - `mcdonald_omega` [EQ-MEAS-PT-005];
+   - `repeated_bland_altman` [EQ-MEAS-PT-006].
+2. **Unverified constants are arguments.** The factor 1.5, the consistency
+   constant 1.134, the initial factor 1.483 and the decision bands 2 and 3 are
+   recalled from the standard and not checked against its text. They are
+   keyword arguments, recorded in `AlgorithmAResult` and `PerformanceScore`,
+   and the equation records and the reference entry say so. The stopping rule
+   is a relative change of `1e-9` in units of `s*`, stricter than the
+   standard's.
+3. **Formulas that were not read are verified another way.** The variance of
+   Lin's coefficient is checked against the delta-method variance of the
+   moment estimator under bivariate normality; the standard error of `AC1`
+   is a linearization derived here and compared with a jackknife; the moment
+   estimators of the repeated-measures model are derived for the stated model
+   and checked by simulation.
+4. **Scope of the repeated-measures limits.** Only the case of a true value
+   constant within an individual is implemented, with unequal numbers of
+   readings allowed. The case where the true value varies within an
+   individual, and confidence intervals for the limits themselves, are not.
+5. **The existing scores stay.** `interlaboratory.proficiency_scores`
+   (`z`, `zeta`, `E_n` with a covariance term) is unchanged; the new module
+   adds `z'`, the bands and a separate score object.
+
+### Consequences
+
+- Still open in work package 06: verification of the Algorithm A constants,
+  the uncertainty formula of the robust value and the bands against the
+  licensed text; the other statistics of ISO 13528; the hierarchical Bayes
+  consensus; general unbalanced variance-component models by REML; interval
+  estimates for variance components; control charts; the Bayesian homogeneity
+  model of GUM-5 Example 12; the true-value-varying repeated-measures case;
+  the sample size of a reliability study; agreement with a known standard.
+- `AC1` has a small finite-sample bias of order `1 / n`; at `n = 80` with
+  independent ratings the mean over 1500 replications was 0.0075 (Monte Carlo
+  standard error 0.0021).
+- The interval of the concordance correlation assumes bivariate normality and
+  a positive Pearson correlation.
+- No published numerical example of Algorithm A was available here, so its
+  tests establish the defining equations (fixed point, an independent
+  iteration, hand cases, invariances) and not agreement with the standard's
+  worked example.
+
+### Verification evidence
+
+`tests/test_measurement_proficiency.py`, fixture IDs in the test names:
+
+- FX-06-PT-CONSENSUS: `z` = 1.4 and `zeta` = 2.599734734 for
+  x = 10.48, u = 0.10, x_pt = 10.20, u_pt = 0.04, sigma_pt = 0.20, equal to
+  the values of `proficiency_scores`; `z'` = 1.37281 against the closed form;
+  satisfactory by `z`, questionable by `zeta`.
+- FX-06-CCC-BIAS: Pearson 1 and concordance 0.7391304348 (closed form
+  `2 s^2 / (2 s^2 + 1)`); interval 0.344818 to 0.911711 at 95 %.
+- No fixture: Algorithm A on 1..5 gives 3 and `1.134 sqrt(2.5)` in two steps;
+  on the seven results with one outlier 10.1232 and 0.292833, equal to a
+  separate 3000-step loop to 1e-9; on 3000 normal draws (seed 20261202) within
+  four standard errors of the mean and 4 % of the standard deviation.
+- No fixture: `(n - 2) se^2` of the concordance correlation equals the
+  delta-method variance to relative 1e-9; coverage 0.947 over 2000
+  replications at `n = 60` (Monte Carlo standard error 0.0049); the
+  coefficient never exceeds the absolute Pearson correlation.
+- No fixture: `AC1` of the table [[40, 5], [10, 45]] is 0.700748 (hand
+  computation), 1 for perfect agreement, the linearization standard error is
+  within 10 % of a jackknife, and independent ratings give coverage 0.947
+  over 1500 replications.
+- No fixture: omega equals alpha for equal loadings; the roadmap case of four
+  loadings 0.7 with two error pairs of covariance 0.3 gives alpha 0.852 and
+  omega 0.708 (7.84 / 11.08), recomputed from the implied covariance matrix.
+- No fixture: the repeated-measures limits on a three-individual hand case give
+  bias 13/3, within variances 4/3 and 2, raw interaction variance 32/3 and
+  single-reading difference variance 14; a negative raw estimate is kept raw;
+  simulation shows unbiased components, bias-interval coverage within four
+  standard errors of 0.95, and undercoverage of the naive pooled interval.
+
+References: [REF-ISO-13528-2022], [REF-LIN-1989], [REF-LIN-2000],
+[REF-GWET-2008], [REF-MCDONALD-1999], [REF-BLAND-ALTMAN-2007],
+[REF-FISHER-1921].

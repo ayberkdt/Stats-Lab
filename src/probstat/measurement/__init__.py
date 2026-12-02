@@ -67,6 +67,12 @@ Main entry points:
     ``intraclass_correlations``, ``cohen_kappa``, ``fleiss_kappa``,
         ``krippendorff_alpha`` and ``generalizability_study``: reliability
         of ratings, each coefficient named with its form.
+    ``robust_algorithm_a``, ``z_score``, ``z_prime_score``, ``zeta_score``,
+        ``concordance_interval``, ``gwet_ac1``, ``mcdonald_omega`` and
+        ``repeated_bland_altman``: the robust consensus of ISO 13528
+        Algorithm A, performance scores with decision bands, Lin's
+        concordance correlation with an interval, Gwet's AC1, omega of a
+        one-factor model and limits of agreement with repeated readings.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
     ``TraceabilityGraph``, ``CalibrationCertificate``, ``LinearDriftModel`` and
@@ -345,6 +351,23 @@ from .polynomial import (
     PolynomialCalibration,
     polynomial_calibration,
 )
+from .proficiency import (
+    AlgorithmAResult,
+    ConcordanceInterval,
+    GwetAc1,
+    McDonaldOmega,
+    PerformanceScore,
+    RepeatedBlandAltman,
+    classify_score,
+    concordance_interval,
+    gwet_ac1,
+    mcdonald_omega,
+    repeated_bland_altman,
+    robust_algorithm_a,
+    z_prime_score,
+    z_score,
+    zeta_score,
+)
 from .quality import (
     LINEAGE_SCHEMA_VERSION,
     ClockAlignment,
@@ -426,6 +449,21 @@ from .traceability import (
 )
 
 __all__ = [
+    "AlgorithmAResult",
+    "ConcordanceInterval",
+    "GwetAc1",
+    "McDonaldOmega",
+    "PerformanceScore",
+    "RepeatedBlandAltman",
+    "classify_score",
+    "concordance_interval",
+    "gwet_ac1",
+    "mcdonald_omega",
+    "repeated_bland_altman",
+    "robust_algorithm_a",
+    "z_prime_score",
+    "z_score",
+    "zeta_score",
     "DATASET_SCHEMA_VERSION",
     "ChannelSpec",
     "CovarianceSidecar",
