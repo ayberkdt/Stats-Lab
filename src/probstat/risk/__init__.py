@@ -102,6 +102,13 @@ from .conformity import (
     normal_value_of_information,
     specific_conformity_risks_relative_noise,
 )
+from .conformity_lot import (
+    BoxProbability,
+    LotGlobalRisks,
+    LotModel,
+    lot_global_risks,
+    normal_box_probability,
+)
 from .conformity_nonnormal import (
     AllConformance,
     GaussianItems,
@@ -132,6 +139,7 @@ from .conformity_nonnormal import (
     vector_retest_gain,
     vector_retest_value,
 )
+from .conformity_report import RequirementReport, requirement_report
 from .conformity_stopping import (
     DiscreteConformityProblem,
     DiscreteStoppingPlan,
@@ -492,6 +500,13 @@ __all__ = [
     "two_sided_decision",
     "two_sided_retest_gain",
     "two_sided_retest_value",
+    "BoxProbability",
+    "LotGlobalRisks",
+    "LotModel",
+    "RequirementReport",
+    "lot_global_risks",
+    "normal_box_probability",
+    "requirement_report",
     "AllConformance",
     "GaussianItems",
     "LookaheadDecision",
