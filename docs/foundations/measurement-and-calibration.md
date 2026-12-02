@@ -351,6 +351,78 @@ Marginal 95 % intervals of five independent outputs cover jointly only 77 %
 (`joint_box_coverage`); use `joint_box_halfwidth` or `chi_square_radius`
 when a statement concerns all outputs together.
 
+### Checking a first-order result
+
+The law of propagation is a first-order statement, and the worked examples of
+the GUM, JCGM 101, JCGM 102, GUM-5 and NIST TN 1900 show where it is not
+enough. `linearization_table` compares the model with its tangent at
+`-3 u ... +3 u` along one input ([EQ-MEAS-GUM-016]); for the decay-corrected
+activity of GUM-5 Example 14 the largest difference sits at `-3 u`, at 0.207592
+of the standard uncertainty. `monte_carlo_vector` draws the inputs, counts
+every rejected or failed draw and reports the output summary
+([EQ-MEAS-GUM-007]); when an input t law has two or fewer degrees of freedom
+the output has no mean or standard deviation, and the summary says so and
+keeps the median and the intervals. Exact oracles are available where they
+exist: the distribution of a sum of rectangles ([EQ-MEAS-GUM-010]), the Rice
+moments of a modulus ([EQ-MEAS-GUM-012]) and the Walsh-average interval of
+the centre of a symmetric sample ([EQ-MEAS-GUM-019]). A covariance or
+correlation matrix is classified from its eigenvalues
+([EQ-MEAS-GUM-018]); a correlation matrix rounded in print can be indefinite.
+
+```python
+import math
+
+from probstat.distributions import StudentT, Uniform
+from probstat.numerics import admath
+from probstat.uq import (
+    linearization_table,
+    matrix_definiteness,
+    monte_carlo_vector,
+    rice_moments,
+    signed_rank_interval,
+    uniform_sum_quantile,
+)
+
+def activity(x):
+    return x[0] * admath.exp(-2.73 * math.log(2.0) / x[1])
+
+t = linearization_table(activity, [11.45, 32.9], [0.05, 1.4], 1)
+t.largest_difference                      # 0.0112337
+t.largest_multiple                        # -3
+t.ratio                                   # 0.207592
+
+mean, sd = rice_moments(0.001, 0.01)
+mean                                      # 0.0125645
+sd                                        # 0.00656768
+
+uniform_sum_quantile([math.sqrt(3.0)] * 4, 0.975)   # 3.87941
+
+readings = [18.75, 28.25, 25.75, 28.0, 28.5, 20.75, 21.0, 22.75, 18.5,
+            27.25, 20.75, 26.5, 28.0, 23.25, 28.0, 21.75, 26.0, 26.5,
+            28.0, 33.25, 32.0, 29.5]
+w = signed_rank_interval(readings)
+w.lower                                   # 23.625
+w.upper                                   # 27.625
+w.achieved_coverage                       # 0.95384
+
+d = matrix_definiteness([[1.0, 0.9, 0.9], [0.9, 1.0, 0.993], [0.9, 0.993, 1.0]])
+d.state == "positive definite"           # True
+
+s = monte_carlo_vector(lambda z: z[0] + z[1],
+                       [StudentT(2, 0.0, 1.0), Uniform(-1.0, 1.0)],
+                       size=4000, seed=1)
+s.moments_exist                           # False
+s.outputs[0].mean                         # None
+s.outputs[0].standard_uncertainty         # None
+s.outputs[0].median                       # -0.0450962
+```
+
+A simulation is an independent check, not the answer: compare it with the
+analytic result within a few Monte Carlo standard errors, and take the error
+of an interval endpoint from batch scatter. When the first-order and
+simulated intervals differ by more than the numerical tolerance
+(`compare_intervals`, [EQ-MEAS-GUM-015]), report the simulated one.
+
 ## 12. From the quantity to the recorded code
 
 An indication passes through the instrument response, analog noise,
@@ -501,8 +573,133 @@ the container as one `SourceScope.REFERENCE` source with the same key on
 both weighings: the source graph gives `u = 0.0071 g` for the 50.284 g
 powder, against 0.0100 g if the two weighings were entered as unrelated.
 
+## 15. Spectra, Allan-family stability and dynamic uncertainty
+
+A measured series is not a list of independent readings. `probstat.measurement`
+therefore carries a few kernels for uniformly sampled records. The Fourier
+transform follows `X_k = sum_n x_n exp(-2 pi i k n / N)` with no forward scale
+factor, so bin `k` sits at `k fs / N` hertz and a unit-amplitude DC level gives
+`N` ([EQ-MEAS-SIG-001]). A one-sided power spectral density is reported in quantity squared per
+hertz and integrates to the mean square; the periodic Hann window keeps half
+of a sinusoid's amplitude and widens the noise bandwidth to 1.5 bins ([EQ-MEAS-SIG-002], [EQ-MEAS-SIG-003]).
+
+Frequency stability is measured by the Allan family. The seven deviations of
+NIST SP 1065 (non-overlapping, overlapping and modified Allan, time deviation,
+non-overlapping and overlapping Hadamard, total deviation) are reproduced from
+the printed validation suites ([EQ-MEAS-SIG-005], [EQ-MEAS-SIG-006]). The mean of an autocorrelated record is another
+matter: for the 100 thermal-bath readings of TN 1900 example E20 an ARMA(1,2)
+fit gives a standard uncertainty of the mean about 3.3 times the naive
+`s / sqrt(n)` (`arma_mean_fit`, [EQ-MEAS-SIG-007], [EQ-MEAS-SIG-008]). That value is conditional on the fitted coefficients, and the
+order was itself chosen by a criterion, so record `aicc` with the result.
+
+```python
+import math
+
+from probstat.measurement import (
+    dft,
+    first_order_step_response,
+    hann_window,
+    parseval_residual,
+    stability_suite,
+    window_constants,
+)
+
+x = [1 + 3 * math.cos(2 * math.pi * 5 * n / 64) for n in range(64)]
+spec = dft(x)
+spec[0].real                          # 64.0
+spec[5].real                          # 96.0
+abs(parseval_residual(x)) < 1e-12     # True
+wc = window_constants(hann_window(64))
+wc.coherent_gain                      # 0.5
+wc.enbw_bins                          # 1.5
+first_order_step_response(0.5, 0.1, 11)[10]  # 0.864665
+
+n, y = 1234567890, []
+for _ in range(1000):
+    y.append(n / 2147483647)
+    n = 16807 * n % 2147483647
+s = stability_suite(y, 1.0, 10)
+s["ADEV"]                             # 0.0996574
+s["OADEV"]                            # 0.0915995
+s["MDEV"]                             # 0.0617238
+```
+
+## 16. Reliability of ratings and consensus of laboratories
+
+Two questions recur when several people or laboratories measure the same
+thing. How much of the spread between ratings is real difference between the
+targets, and which agreement is meant? And when laboratories disagree by more
+than their stated uncertainties, what is the consensus value and how large is
+its uncertainty? `probstat.measurement` answers the first with named
+reliability coefficients and the second with a random-effects consensus whose
+estimator is part of the result.
+
+The six intraclass correlations of Shrout and Fleiss differ in what they call
+error: `ICC(2,1)` counts differences between judges as error (absolute
+agreement), `ICC(3,1)` does not (consistency), and the `k` forms are for the
+mean of `k` judges. Cronbach's alpha with judges as items is `ICC(3,k)` ([EQ-MEAS-REL-001] to [EQ-MEAS-REL-003]).
+Kappa, Fleiss' kappa and Krippendorff's alpha cover nominal and ordinal
+ratings; the quadratic weighted kappa equals the concordance correlation of
+integer scores. A generalizability study turns variance components into the
+number of raters a procedure needs ([EQ-MEAS-REL-007]).
+
+For laboratories the consensus fits `x_i = mu + lambda_i + e_i` with the stated
+`u_i`. DerSimonian-Laird, Paule-Mandel, maximum likelihood and REML estimate
+`tau^2` differently and disagree visibly; every fit and interval is labelled
+with its method ([EQ-MEAS-ILC-001], [EQ-MEAS-ILC-002]). The proficiency scores `z` and `zeta` answer different
+questions, and a result can pass one and fail the other ([EQ-MEAS-ILC-004]).
+
+```python
+from probstat.measurement import (
+    GeneralizabilityStudy,
+    consensus_value,
+    cronbach_alpha,
+    intraclass_correlations,
+    proficiency_scores,
+)
+
+ratings = [[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8],
+           [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]]
+icc = intraclass_correlations(ratings)
+icc.get("ICC(2,1)").estimate          # 0.289764
+icc.get("ICC(3,k)").estimate          # 0.909316
+cronbach_alpha(ratings)               # 0.909316
+
+x = [10.12, 10.31, 9.95, 10.48, 10.05, 10.62]
+u = [0.05, 0.08, 0.06, 0.1, 0.05, 0.09]
+consensus_value(x, u, method="DL").tau2      # 0.0456883
+consensus_value(x, u, method="PM").tau2      # 0.0619061
+consensus_value(x, u, method="REML").tau2    # 0.0612155
+consensus_value(x, u, method="DL").mu        # 10.2434
+
+score = proficiency_scores(10.48, 0.1, 10.2, 0.04, 0.2)
+score.z                               # 1.4
+score.zeta                            # 2.59973
+
+study = GeneralizabilityStudy("p x r", 0.5, 0.05, 0.2, ())
+study.d_study(4).generalizability     # 0.909091
+study.minimum_conditions(0.9)         # 4
+```
+
 ## Common pitfalls
 
+- The independent-sample `s / sqrt(n)` understates the uncertainty of the
+  mean of autocorrelated readings (a factor of 3.3 for the TN 1900 E20 bath);
+  the ARMA-based value is conditional on the model order, which is recorded.
+- An overlapping and a non-overlapping Allan deviation agree at an averaging
+  factor of 1 and differ at larger ones; check an implementation against a
+  published suite at more than one factor.
+- A simulated output has a mean and a standard deviation only when every
+  input t law has more than two degrees of freedom; with fewer, report the
+  median and the coverage intervals with the count of rejected draws.
+- A t law stated by its scale does not have that standard deviation; rescale
+  it with `scaled_student_t` when a source gives a standard uncertainty.
+- An intraclass correlation without its form is not a result: `ICC(2,1)` and
+  `ICC(3,1)` of the same data differ (0.289764 against 0.714841 in the
+  Shrout-Fleiss example).
+- The estimator belongs to the consensus: DerSimonian-Laird, Paule-Mandel and
+  REML give different `tau^2`, and with two results `tau` is essentially
+  unidentified.
 - A number without a defined measurand is not a measurement result. For a
   method-defined quantity, state the procedure and its version; a different
   version defines a different quantity.
