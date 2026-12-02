@@ -3774,7 +3774,444 @@ cover.z_scores  # (-0.430331, 0.430331)
 cover.mean_width  # (0.377607, 0.569984)
 ```
 
-## 57. How the numbers in this guide are checked
+## 58. Integrals and peaks of a measured curve
+
+A curve measured at `t_1 < .. < t_m` is a vector of correlated values, and
+two numbers are read from it most often: its integral and its peak. The
+integral by the trapezoid or Simpson rule is a linear functional `w^T y` of
+the samples, so with the full sample covariance `S` its variance is exactly
+`w^T S w`, two such integrals have covariance `w_1^T S w_2`, and an integral
+has covariance `S w` with the samples. Treating correlated samples as
+independent understates the result: the shared term of a common reference
+does not average out. The error of the quadrature rule itself (the trapezoid
+rule is exact for lines, Simpson for cubics) is a separate deterministic term
+and is not in the variance.
+
+The peak is the sample maximum, refined by the parabola through the maximum
+and its two neighbours. The vertex time and value are nonlinear in three
+samples; their first-order sensitivities are derived here and give a 2 x 2
+covariance of time and value from the 3 x 3 block of `S`. The result is
+conditional on the selected sample: when the noise is large enough to move the
+maximum to a neighbour, only the Monte Carlo check (`peak_monte_carlo`, which
+re-selects the maximum in every draw) shows it. The interpolation is refused,
+and the reason stated, for a tie of the maximum, a maximum at the end of the
+record and a triplet that is not concave; the sample maximum and its
+uncertainty are still returned.
+
+```python
+from probstat.uq import (
+    functional_cross_covariance,
+    integral_of_curve,
+    peak_of_curve,
+    simpson_weights,
+    trapezoid_weights,
+)
+
+t = [0.0, 0.5, 1.0, 1.5, 2.0]
+y = [1.0, 2.7, 3.1, 2.2, 0.4]
+S = [[0.04 * 0.5 ** abs(i - j) for j in range(5)] for i in range(5)]
+trap = integral_of_curve(t, y, S)
+simp = integral_of_curve(t, y, S, rule="simpson")
+cross = functional_cross_covariance(trapezoid_weights(t), simpson_weights(t), S)
+pk = peak_of_curve(t, y, S)
+tie = peak_of_curve([0.0, 1.0, 2.0, 3.0], [1.0, 3.0, 3.0, 1.0])
+edge = peak_of_curve([0.0, 1.0, 2.0], [1.0, 2.0, 3.0])
+trap.value  # 4.35
+trap.standard_uncertainty  # 0.278949
+simp.value  # 4.53333
+simp.standard_uncertainty  # 0.286986
+cross  # 0.079375
+pk.time  # 0.903846
+pk.value  # 3.12404
+pk.time_uncertainty  # 0.0525929
+pk.value_uncertainty  # 0.197762
+pk.covariance[0][1]  # 0.00171234
+tie.interpolated  # False
+edge.flags  # ('boundary',)
+```
+
+The integral weights, the cross-covariances and the parabolic peak are
+recorded as [EQ-MEAS-GUM-027] to [EQ-MEAS-GUM-029].
+
+## 59. Theo1 deviation and ARX identification
+
+Theo1 is a two-sample stability estimator that uses every phase triple of a
+record up to an averaging factor close to the record length; its effective
+averaging time is `0.75 m tau0`. `theo1_estimate` takes phase data,
+`theo1_from_frequency` takes fractional frequency data. The normalization is
+the one that gives white frequency noise the Allan variance as its expected
+value, which NIST SP 1065 (Section 5.2.15) prints as a property; the printed
+equation itself is not legible in the text read. An even `m` below 10 is
+computed but flagged. Theo1 is biased for every noise type except white FM;
+`theo1_bias(alpha, m)` is the handbook's empirical factor
+`AVAR / Theo1 = a + b / m^c` (Table 12, `alpha` = 2 W PM, 1 F PM, 0 W FM, -1 F
+FM, -2 RW FM) and `theo1_bias_corrected` applies it, which needs the noise
+type. `theo1_edf(alpha, N, m)` gives the handbook's empirical degrees of
+freedom (Table 3, `r = 0.75 m`); the caller may pass it as `edf` to the
+interval functions.
+
+`arx_fit` identifies `y_t + a_1 y_(t-1) + ... = b_1 u_(t-k) + ... + e_t` by
+linear least squares with a Householder QR, returns the parameter covariance
+`s^2 (Phi^T Phi)^-1`, Student-t intervals, and refuses a regression matrix of
+deficient rank with the names of the dependent columns. The verdict
+`fit.stable` is a Schur-Cohn test of the estimated denominator and concerns
+the point estimate only. The estimate is consistent only for a white
+equation error.
+
+```python
+import random
+from probstat.measurement import (
+    arx_fit,
+    theo1_bias,
+    theo1_bias_corrected,
+    theo1_edf,
+    theo1_estimate,
+    theo1_from_frequency,
+)
+
+phase = [0.0, 1.0, 3.0, 2.0, 5.0]
+rng = random.Random(1)
+u = [rng.gauss(0.0, 1.0) for _ in range(200)]
+y = []
+for t in range(200):
+    prev = y[t - 1] if t else 0.0
+    drive = u[t - 1] if t else 0.0
+    y.append(0.7 * prev + 0.5 * drive + rng.gauss(0.0, 0.1))
+fit = arx_fit(y, u, 1, 1, 1)
+freq = [rng.gauss(0.0, 1.0) for _ in range(400)]
+est = theo1_from_frequency(freq, 1.0, 20)
+
+theo1_estimate(phase, 1.0, 2).variance  # 2.88889
+theo1_estimate(phase, 1.0, 4).variance  # 0.375
+theo1_estimate(phase, 1.0, 4).tau  # 3
+est.variance  # 0.0749172
+theo1_bias(0, 20)  # 1
+theo1_bias(2, 20)  # 0.313265
+theo1_edf(0, 401, 20)  # 97.7907
+theo1_bias_corrected(est, 0)  # 0.0749172
+fit.a[0]  # -0.695347
+fit.b[0]  # 0.500486
+fit.standard_errors[0]  # 0.0100059
+fit.residual_variance  # 0.00862052
+fit.stable  # True
+fit.intervals(0.95)[1][0]  # 0.48707
+```
+
+The Theo1 statistic, its bias factor and degrees of freedom and the ARX
+fit are recorded as [EQ-MEAS-SIG-028] to [EQ-MEAS-SIG-033].
+
+## 60. Calibrating a vector posterior and measuring its dependence on the prior
+
+A posterior for several parameters can have correct marginals and a wrong
+joint law, for instance when a sampler ignores the correlation between two
+parameters. Simulation-based calibration for a vector parameter ranks every
+component of a prior draw among the posterior draws of that component and
+tests each rank sequence for uniformity; it also ranks a scalar test quantity
+such as the joint log density, which depends on the whole vector. The tests
+form one family, `d` components plus the quantity, and the family is
+corrected by Bonferroni: a test is flagged when `m p < alpha`, with `m` the
+family size stored in the result. `conjugate_mvn_sbc` runs this on a
+multivariate normal model whose exact posterior is known and can distort it
+on purpose (a scale on the standard deviations, a mean shift, the posterior
+correlation removed). Below, the correlation is removed: both marginal tests
+pass and the joint log density fails.
+
+Prior sensitivity is measured by power scaling: the posterior of
+`p(theta)^a p(y | theta)` for `a = 1` is the ordinary posterior, `a = 0` the
+likelihood alone. For a normal prior and normal readings it is normal in
+closed form, so its mean and standard deviation and their derivatives in `a`
+are exact (`power_scaled_normal_posterior`). From draws of the `a = 1`
+posterior, `power_scaling_importance` estimates the same derivatives through
+`d E[f] / d a = Cov(f, log p(theta))` and the moments at another power by
+importance weights `p(theta)^(a - 1)`, with Monte Carlo standard errors; the
+two agree within those errors. The identity is derived here, not taken from a
+published diagnostic.
+
+```python
+import random
+
+from probstat.measurement import (
+    conjugate_mvn_sbc,
+    power_scaled_normal_posterior,
+    power_scaling_importance,
+)
+
+sbc = conjugate_mvn_sbc(
+    prior_mean=(0.0, 0.0),
+    prior_cov=((4.0, 3.6), (3.6, 4.0)),
+    noise_cov=((4.0, 0.0), (0.0, 4.0)),
+    observations=1,
+    replications=800,
+    draws=31,
+    bins=16,
+    seed=20261202,
+)
+diag = conjugate_mvn_sbc(
+    prior_mean=(0.0, 0.0),
+    prior_cov=((4.0, 3.6), (3.6, 4.0)),
+    noise_cov=((4.0, 0.0), (0.0, 4.0)),
+    observations=1,
+    replications=800,
+    draws=31,
+    bins=16,
+    seed=20261202,
+    posterior_diagonal=True,
+)
+post = power_scaled_normal_posterior(
+    prior_mean=0.0, prior_sd=1.5, noise_sd=1.0, observations=3, data_mean=0.8
+)
+rng = random.Random(20261202)
+draws = [rng.gauss(post.mean, post.sd) for _ in range(40000)]
+est = power_scaling_importance(draws, lambda t: -0.5 * (t / 1.5) ** 2, power=1.0)
+sbc.family_size  # 3
+sbc.flagged  # False
+diag.flagged_tests  # (2,)
+diag.components[0].p_value  # 0.809557
+diag.quantity.p_value  # 2.20345e-35
+post.dmean  # -0.0899063
+est.dmean  # -0.088616
+est.dmean_mcse  # 0.000831471
+post.dsd  # -0.0347623
+est.dsd  # -0.0338968
+```
+
+The vector rank test and the power-scaled posterior are recorded as
+[EQ-MEAS-FUS-018] and [EQ-MEAS-FUS-019].
+
+## 61. Bayesian calibration and the next calibration level in the campaign
+
+Two stages of `ExperimentCampaign` read the straight-line calibration it
+already fits in a Bayesian way. `infer_bayesian` takes the calibration-role
+records (never the held-out ones), an explicit prior on
+`(intercept, slope)` with a noise variance, and stores the
+normal-inverse-gamma posterior with the prior in the event
+([EQ-WF-CAMPAIGN-001]). The posterior covariance is `b_n / (a_n - 1) V_n`; as
+the prior scale grows and the shape and rate shrink, the posterior mean tends to
+the least-squares line and the covariance to its residual-scale covariance, so
+the agreement with the frequentist fit is a number in the record (here the
+slope ratio of the covariances is 1 to the digits shown). An informative prior
+that disagrees with the data is stored with its weight (the trace of its
+precision relative to the data's) and is not refused.
+
+`search_design` ranks a finite set of candidate next levels on top of a stored
+posterior ([EQ-WF-CAMPAIGN-002]), by the information gain
+`1/2 log(1 + phi' V_n phi)` of one more run or by the posterior variance of a
+stated goal, with a plug-in noise variance that is recorded. An unaffordable
+candidate set gives "stop" and is recorded, as is a small gain; only invalid
+inputs (a candidate outside the approved range, a repeated candidate, a
+negative cost) are refused. Both stages are recomputed from their stored inputs
+when the record is resumed ([EQ-WF-CAMPAIGN-003]), so a posterior edited after
+the fact fails even with repaired hashes.
+
+```python
+import math
+from probstat.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
+
+
+def bench_csv(plan):
+    rows = ["record_id,run_id,reference,indication,unit,session"]
+    for run in plan["runs"]:
+        z = 1.01 * run["level"] + 0.3 + 0.4 * math.sin(7.0 * run["position"])
+        rows.append(
+            f"R{run['position']:03d},{run['run_id']},{run['level']:g},{z:.5f},degC,S1"
+        )
+    return "\n".join(rows) + "\n"
+
+
+campaign = ExperimentCampaign(
+    "bench",
+    objective={"target_u": 0.25},
+    seed=2026,
+    budget=CampaignBudget(cost=0.1),
+    unit="degC",
+    reference_unit="degC",
+    synthetic=True,
+)
+campaign.assess_feasibility(sigma=1.0, shared_u=0.2, targets=(0.25, 0.20))
+campaign.register_protocol(approved_by="supervisor", description="bench calibration")
+plan = campaign.issue_plan(
+    (10, 20, 30, 40, 50),
+    3,
+    validation_levels=(35,),
+    validation_replicates=2,
+    cost_per_run=0.002,
+)
+schema = ("record_id", "run_id", "reference", "indication", "unit", "session")
+campaign.ingest(bench_csv(plan), plan_id="P1", schema=schema)
+campaign.review_quality(QCPolicy())
+ols = campaign.calibrate()["fit"]
+flat = campaign.infer_bayesian(
+    prior_mean=(0.0, 0.0),
+    prior_scale=((1e8, 0.0), (0.0, 1e8)),
+    prior_shape=1e-8,
+    prior_rate=1e-8,
+    label="flat",
+)
+informative = campaign.infer_bayesian(
+    prior_mean=(0.0, 1.0),
+    prior_scale=((1.0, 0.0), (0.0, 0.01)),
+    prior_shape=3.0,
+    prior_rate=0.4,
+    label="informative",
+)
+ols["slope"]  # 1.01118
+flat["slope"]  # 1.01118
+flat["frequentist"]["covariance_ratio"][1][1]  # 1.00000
+informative["slope"]  # 1.01252
+informative["prior_weight"]  # 0.00611565
+search = campaign.search_design(candidates=(0.0, 30.0, 50.0, 80.0))
+search["chosen"]  # 80
+search["ranking"][0]["information_gain"]  # 0.278334
+goal = campaign.search_design(
+    candidates=(0.0, 30.0, 50.0, 80.0),
+    criterion="goal_variance",
+    goal=(1.0, 35.0),
+    cost_per_run=0.05,
+)
+goal["chosen"]  # 80
+goal["baseline_goal_variance"]  # 0.00776799
+goal["ranking"][0]["goal_variance"]  # 0.00637009
+resumed = ExperimentCampaign.from_json(campaign.to_json())
+resumed.head_sha256 == campaign.head_sha256  # True
+```
+
+The flat prior reproduces the least-squares slope and covariance; the tight
+prior pulls the slope to its centre at 6 per mille of the data's precision. The
+largest level is the most informative next run for the line and for the
+prediction at 35 degC, and the same record resumes to the same head hash.
+
+## 62. Gain-estimator studies and structured covariance
+
+Two experimental research directions, with no novelty claim. The first
+measures how well a Monte Carlo estimate of the expected information gain of a
+design behaves when the exact value is known. The model is linear-Gaussian
+with a shared offset. `eig_budget_study` runs the nested estimator, or the
+Laplace value, over seeded replications at each `(outer, inner)` budget. It
+reports the bias with its Monte Carlo standard error, the sample variance, the
+mean squared error about the closed form and that error times the forward-model
+evaluations of one run, the cost-normalized error. `log_log_slope` describes
+how a measured error changes with a budget, and `design_ranking_probability`
+estimates how often the estimate orders two designs as the closed forms do,
+with independent or common random numbers. The slopes and probabilities are
+measurements at the stated budgets and seed. They are not rate theorems. The
+nested-estimator paper (Rainforth et al. 2018, read from a text extraction of
+its main text) states a mean squared error of order `1 / N + 1 / M` for a
+Lipschitz function (Theorem 1, PDF page 3) and a bound with a `1 / M^2` term
+for twice continuously differentiable functions (Theorem 3, PDF page 4; its
+constants are garbled in the extraction and are not quoted). The `1 / M^2`
+term corresponds to a bias of order `1 / M`, a slope of -1; that reading is an
+inference, and the logarithm of the gain does not satisfy the theorem's
+assumptions on `(0, inf)`. The measured slope of the bias below, -1.178 with
+standard error 0.109 from three budgets, is 1.6 standard errors from -1: it
+does not contradict the stated order and does not confirm it. The Laplace value of a linear model is exact, so it is a
+useful comparator only for a nonlinear model.
+
+The second wraps three covariance structures behind one interface, with
+`apply`, `solve`, `log_det`, `diagonal` and `to_dense`. A diagonal plus low rank
+uses the Woodbury solve and the matrix determinant lemma. A block-diagonal
+matrix uses one Cholesky factor per block. A symmetric Toeplitz matrix uses the
+Levinson recursion, whose prediction-error variances also give the
+log-determinant. Each is checked against a dense Cholesky to 1e-10 on small
+cases. `goal_variance` gives `g' Sigma g` of a linear goal through the
+structure, and `covariance_trace_estimate` estimates `tr(Sigma)` or
+`tr(Sigma^-1)` with Rademacher probes and a sample standard error that covers
+the probe sampling only. A matrix that is not positive definite is refused, not
+regularized.
+
+```python
+from probstat.design import (
+    MeasurementAwareDesignProblem,
+    design_ranking_probability,
+    eig_budget_study,
+    log_log_slope,
+)
+from probstat.measurement import (
+    SymmetricToeplitz,
+    covariance_trace_estimate,
+    diagonal_plus_low_rank,
+    exact_trace,
+    goal_variance,
+)
+
+problem = MeasurementAwareDesignProblem(((0.0,),), lambda x: (1.0,))
+five = [(0.0,)] * 5
+study = eig_budget_study(
+    problem,
+    five,
+    ((4.0,),),
+    [(40, 1), (40, 4), (40, 16)],
+    offset_variance=0.5,
+    replications=16,
+    seed=7,
+)
+slope = log_log_slope([1.0, 4.0, 16.0], [row.bias for row in study.rows])
+ranking = design_ranking_probability(
+    problem,
+    [(0.0,)],
+    five,
+    ((4.0,),),
+    outer=40,
+    inner=6,
+    offset_variance=0.5,
+    replications=60,
+    seed=11,
+    coupled=True,
+)
+ar1 = SymmetricToeplitz([0.8 * 0.7**k / (1.0 - 0.49) for k in range(12)])
+shared = diagonal_plus_low_rank([1.0, 2.0, 3.0], [(1.0,), (1.0,), (1.0,)], [4.0])
+trace = covariance_trace_estimate(ar1, kind="precision", probes=300, seed=5)
+
+study.exact  # 0.952119
+study.rows[0].bias  # 5.07211
+study.rows[2].bias  # 0.193663
+study.rows[2].cost_normalized_mse  # 358.181
+slope.slope  # -1.17774
+ranking.probability  # 0.983333
+ar1.log_det()  # -2.00438
+goal_variance(ar1, [1.0 / 12.0] * 12)  # 0.573636
+goal_variance(shared, [1.0 / 3.0] * 3)  # 4.66667
+exact_trace(ar1, kind="precision")  # 21.125
+trace.estimate  # 21.0083
+```
+
+The estimator study is recorded as [EQ-MEAS-DES-024] to [EQ-MEAS-DES-026]
+and the structured covariances as [EQ-MEAS-COV-001] to [EQ-MEAS-COV-004].
+
+## 63. Assurance for posterior-probability, width and decision-loss criteria
+
+Assurance is the prior expectation of the probability of success. The z-test rejection is one success criterion; `design.assurance_criteria` adds three more for the mean of normal readings with known standard deviation, with the design prior (what the planner believes) kept apart from the analysis prior (what the analysis will use; an infinite standard deviation is the flat prior). Under the design prior the posterior mean is normal, so "the posterior probability of `theta > theta_0` exceeds `gamma`" is one normal probability. The width of a credible interval does not depend on the data when the standard deviation is known, so its assurance is zero or one and the sample size is a threshold; for an unknown standard deviation the width of the t interval is random through the sample variance, whose scaled law is chi-square, and the probability is evaluated at a planning value. For a two-action linear loss the expected loss of the action the analyst would choose is increasing then decreasing in the posterior mean, so success is two tails found by bisection. `NormalMeanPriors` carries both priors; each criterion has a seeded simulation of whole studies with a binomial standard error, and a sample-size search scans every size and reports whether the curve was monotone. The assurance is a probability averaged over the design prior; it is not the power at any one effect.
+
+```python
+from probstat.design import (
+    NormalMeanPriors,
+    decision_loss_assurance,
+    decision_loss_sample_size,
+    posterior_probability_assurance,
+    posterior_probability_sample_size,
+    unknown_variance_width_assurance,
+    unknown_variance_width_sample_size,
+    width_assurance,
+    width_sample_size,
+)
+
+priors = NormalMeanPriors(0.5, 0.3, 1.0, 0.0, 2.0)
+flat = NormalMeanPriors(0.0, 0.0, 2.0)
+posterior_probability_assurance(priors, 20, gamma=0.9)  # 0.714188
+decision_loss_assurance(priors, 20, max_loss=0.02, cost_false_go=2.0)  # 0.737145
+width_assurance(flat, 62, 1.0)  # 1
+width_assurance(flat, 61, 1.0)  # 0
+unknown_variance_width_assurance(1.0, 30, 0.8)  # 0.733325
+posterior_probability_sample_size(priors, 0.8, gamma=0.9).n  # 37
+decision_loss_sample_size(priors, 0.85, max_loss=0.02, cost_false_go=2.0).n  # 38
+width_sample_size(flat, 1.0, 0.8).n  # 62
+unknown_variance_width_sample_size(1.0, 0.8, 0.9, n_max=200).n  # 35
+unknown_variance_width_sample_size(1.0, 0.8, 0.9, n_max=200).monotone  # False
+```
+
+The three criteria and the sample-size scan are recorded as
+[EQ-MEAS-PLAN-018] to [EQ-MEAS-PLAN-021].
+
+## 64. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -4254,3 +4691,46 @@ has not been made.
 - Without the log-determinant term a noise standard deviation among the
   parameters is not identified; a Bayesian interval has its nominal coverage
   averaged over the prior, not at every fixed truth.
+- An integral or an average of a measured curve taken with a diagonal
+  covariance assumes independent samples; with a shared reference (FX-02-SHARED-REF,
+  `[[5, 4], [4, 5]]`) the two-point integral variance is 18, not 10.
+- The parabolic peak uncertainty is first order and conditional on the
+  selected sample; with noise comparable to the spacing between neighbouring
+  samples, check it with `peak_monte_carlo` (it reports how often the
+  maximum moves) and never read a refused interpolation (tie, boundary,
+  non-concave) as a peak time.
+- Theo1 at an averaging factor `m` belongs to `tau = 0.75 m tau0`, not `m tau0`;
+  comparing it with an Allan value at `m tau0` mixes two averaging times. It
+  is biased for every noise type except white FM; the bias factor needs the
+  noise type and, like the degrees of freedom, is an empirical fit with
+  two-decimal constants.
+- An ARX fit with an input that does not excite the model is refused; do not
+  work around it by lowering the rank tolerance. A good residual does not show
+  that the equation error is white: with coloured disturbance the ARX
+  parameters are biased and the printed intervals undercover.
+- A passed per-component SBC does not validate the joint posterior: removing
+  the posterior correlation leaves every marginal rank uniform. Add a joint
+  test quantity (the joint log density) to the family, and read the family
+  size in the result because the Bonferroni level is `alpha / m`.
+- Power-scaling derivatives and importance weights from autocorrelated chain
+  output have standard errors that are too small, and importance weights at a
+  power far from 1 collapse (check `ess`); thin or use independent draws.
+- A Bayesian posterior of the calibration line is not a posterior of an
+  inverted reference value: `infer_bayesian` stores coefficients and noise
+  variance, while `infer` still inverts the fitted line for a new indication.
+- The design ranking is conditional on one plug-in noise variance and scores one
+  more run at a time; a gain that is small is a result, and a candidate the
+  budget cannot pay for turns the recommendation into "stop", not an error.
+- Do not present the paper's orders as predictions of a measured number: the
+  theorems bound the mean squared error up to constants and require
+  assumptions that the logarithm of the gain does not meet.
+- A measured slope or ranking probability belongs to the budgets, seed and
+  designs that produced it. Do not quote the slope of the nested bias as a rate,
+  and note that at a large inner size the bias can fall below its own standard
+  error, which flattens the fit.
+- A Toeplitz sequence with a positive first entry can still define an indefinite
+  matrix; `solve` and `log_det` raise instead of repairing it. The Hutchinson
+  standard error covers probe sampling only and says nothing about whether the
+  chosen structure fits the true covariance.
+- Treating a Bayesian assurance as the power at the design mean: with a spread design prior the assurance differs from it (for `s_d = 0.5` against `0` at `n = 30` by more than 0.05); report both priors.
+- Assuming the assurance curve is monotone in `n`: under an informative analysis prior at odds with the design prior it falls, and the unknown-variance width probability falls for two to six readings. Use the scan flags `monotone` and `stays_above` instead of a bisection on `n`.

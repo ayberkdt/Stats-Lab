@@ -589,6 +589,33 @@ the mathematics re-derived.
   Monte Carlo standard error [EQ-WF-CHAININV-004]. Hysteresis and
   heteroscedastic stages stay refused. `ChainForwardModel` gains `jacobian`
   and `check_at`.
+- Integrated quantities and the peak of a sampled curve in `uq.gum_curve_functionals` (ADR-0186): trapezoid and Simpson integrals as linear functionals `w^T y` with variance `w^T S w` for a full sample covariance, cross-covariance of two functionals and of a functional with the samples (`integral_of_curve`, `trapezoid_weights`, `simpson_weights`, `functional_cross_covariance`, `functional_sample_covariance`); sample maximum and three-point parabolic peak (time and value) with first-order covariance from derived vertex sensitivities, flags and stated reasons for ties, boundary peaks and non-concave triplets, and the covariance of the peak with an integral (`peak_of_curve`, `peak_functional_covariance`); a seeded Monte Carlo that re-selects the maximum (`peak_monte_carlo`) and coverage studies on a known curve (`peak_coverage_study`, `integral_coverage_study`); EQ-MEAS-GUM-027 to EQ-MEAS-GUM-029.
+- Added `measurement.theo1` (Theo1 deviation of NIST SP 1065 Section 5.2.15 from phase or frequency data, with the effective averaging time `0.75 m tau0`, the Table 12 bias factor and the Table 3 degrees of freedom of SP 1065) and `measurement.arx` (ARX(na, nb) identification by Householder QR with residual variance, parameter covariance, Student-t intervals, a refusal of a rank-deficient regressor and a Schur-Cohn stability verdict of the estimated denominator) (ADR-0187, EQ-MEAS-SIG-028 to EQ-MEAS-SIG-033).
+- Vector simulation-based calibration and prior power scaling: `measurement.inference_vector` ranks each component of a vector parameter and a scalar test quantity (the joint log density) with a stated Bonferroni family (`vector_sbc`, `conjugate_mvn_sbc`; a posterior with the right marginals and no correlation passes every component test and fails the joint density), and gives the closed-form power-scaled normal posterior with its derivatives and an importance-sampling estimate with Monte Carlo standard errors (`power_scaled_normal_posterior`, `power_scaling_importance`); `inference_ext.sbc_from_ranks` is the shared rank summary (ADR-0188, EQ-MEAS-FUS-018 and EQ-MEAS-FUS-019).
+- Added `ExperimentCampaign.infer_bayesian` and `ExperimentCampaign.search_design`
+  (experimental, ADR-0189). The first stores the normal-inverse-gamma posterior
+  of the calibration line with an explicit prior in the event, the posterior
+  covariance, credible intervals and the difference from the least-squares line
+  as the prior goes flat; the second ranks candidate next calibration levels by
+  information gain or by the posterior variance of a goal, records the ranking
+  and the chosen level, and recommends to stop when none is affordable. Invalid
+  inputs are recorded refusals; an unfavourable result is not. A resumed record
+  recomputes both stages and refuses an edited number even when the event hashes
+  are repaired (EQ-WF-CAMPAIGN-001 to 003).
+- Experimental estimator studies and structured covariance for correlated
+  functional measurements (ADR-0190): `design.measurement_research` gains
+  `eig_budget_study` (bias, variance, mean squared error and cost-normalized
+  error of the nested and Laplace gain estimates over seeded replications),
+  `design_ranking_probability` (how often an estimate orders two designs as the
+  closed forms do) and `log_log_slope` (a measured slope, not a rate); and the
+  new `measurement.structured_covariance` offers diagonal-plus-low-rank (Woodbury
+  and determinant lemma), block-diagonal and symmetric Toeplitz (Levinson)
+  covariance with log-determinants checked against a dense Cholesky at 1e-10,
+  `goal_variance` for a linear goal and a Hutchinson trace estimate with its
+  sample standard error. The R-C study is set beside the orders of Theorems 1
+  and 3 of Rainforth et al. (2018) as a measurement, not a proof. No novelty
+  is claimed.
+- Added `design.assurance_criteria`: assurance under a posterior-probability criterion (`P(theta > theta_0 | data) > gamma`, closed form from the normal law of the posterior mean), a width criterion (deterministic for known variance, chi-square law for an unknown variance) and a decision-loss criterion (two-action linear loss, closed form up to two bisection roots), each with a seeded simulation and Monte Carlo standard error, `NormalMeanPriors` for separate design and analysis priors, and a sample-size scan returning the smallest `n` with monotonicity flags (EQ-MEAS-PLAN-018 to EQ-MEAS-PLAN-021, ADR-0191).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
