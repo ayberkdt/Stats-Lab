@@ -116,6 +116,13 @@ from .instruments import (
     rotation_matrix,
     small_angle_rotation,
 )
+from .measurand import (
+    Measurand,
+    MeasurandUndefinedError,
+    MeasurementProcedure,
+    VarianceShares,
+    variance_shares,
+)
 from .msa import (
     CrossedGaugeStudy,
     NestedLevels,
@@ -239,4 +246,9 @@ __all__ = [
     "pairwise_correlation",
     "quality_flags",
     "robust_scale",
+    "MeasurandUndefinedError",
+    "Measurand",
+    "MeasurementProcedure",
+    "VarianceShares",
+    "variance_shares",
 ]

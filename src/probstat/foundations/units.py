@@ -13,10 +13,17 @@ The degree Celsius has an offset; its difference unit does not. Covariances
 transform with the scales only, ``Sigma' = D Sigma D^T``, because an offset
 shifts every value by the same amount.
 
+:func:`parse_unit` reads a restricted grammar of SI prefixes, products,
+one quotient and integer powers, and refuses ambiguous text (``J/kg*K``),
+logarithmic units and affine units inside a compound; a compound needs an
+explicit kind [EQ-MEAS-UNIT-003]. Levels of power and amplitude ratios are
+separate functions, because ``20 log10`` assumes equal impedances
+[EQ-MEAS-UNIT-004].
+
 References:
     [REF-JCGM-200-2012, entries 1.1, 1.2, 1.9 and 1.19],
-    [REF-BIPM-SI-2019]. Equations [EQ-MEAS-UNIT-001]
-    and [EQ-MEAS-UNIT-002].
+    [REF-BIPM-SI-2019]. Equations [EQ-MEAS-UNIT-001] to
+    [EQ-MEAS-UNIT-004].
 
 """
 
@@ -691,3 +698,236 @@ def quantity_sum(first: QuantityValue, second: QuantityValue) -> QuantityValue:
     if b.kind in _POINT_KINDS:
         raise ValueError(f"cannot add {b.kind} to {a.kind}")
     return QuantityValue(first.value + second.to(a).value, a)
+
+
+SI_PREFIXES: Mapping[str, float] = {
+    "Q": 1e30,
+    "R": 1e27,
+    "Y": 1e24,
+    "Z": 1e21,
+    "E": 1e18,
+    "P": 1e15,
+    "T": 1e12,
+    "G": 1e9,
+    "M": 1e6,
+    "k": 1e3,
+    "h": 1e2,
+    "da": 1e1,
+    "d": 1e-1,
+    "c": 1e-2,
+    "m": 1e-3,
+    "u": 1e-6,
+    "n": 1e-9,
+    "p": 1e-12,
+    "f": 1e-15,
+    "a": 1e-18,
+    "z": 1e-21,
+    "y": 1e-24,
+    "r": 1e-27,
+    "q": 1e-30,
+}
+"""SI prefixes of [REF-BIPM-SI-PREFIXES] accepted by :func:`parse_unit`.
+
+``u`` stands for the micro sign.
+"""
+
+_PREFIXABLE = frozenset(
+    {
+        "m",
+        "g",
+        "s",
+        "A",
+        "K",
+        "mol",
+        "cd",
+        "Pa",
+        "J",
+        "N",
+        "W",
+        "Hz",
+        "V",
+        "ohm",
+        "Bq",
+        "rad",
+    }
+)
+_LOGARITHMIC = frozenset({"dB", "dBm", "dBW", "dBV", "B", "Np", "bel", "neper"})
+
+
+def _factor(token: str) -> tuple[float, Dimension, Unit | None]:
+    """Return the scale, dimension and atomic unit of one factor ``sym[^n]``.
+
+    Args:
+        token: A factor such as ``"km"``, ``"s^-2"`` or ``"kPa"``.
+
+    Returns:
+        ``(scale, dimension, atomic)``; ``atomic`` is the registered unit
+        when the factor is a registered symbol or a prefixed one with
+        exponent one, else ``None``.
+
+    Raises:
+        ValueError: If the factor is unknown, ambiguous, logarithmic or an
+            affine unit inside a compound.
+
+    References:
+        [EQ-MEAS-UNIT-003], [REF-BIPM-SI-PREFIXES].
+
+    """
+    symbol, _, exp_text = token.partition("^")
+    if not symbol:
+        raise ValueError(f"empty factor in unit {token!r}")
+    exponent = 1
+    if exp_text:
+        try:
+            exponent = int(exp_text)
+        except ValueError:
+            raise ValueError(f"exponent of {token!r} must be an integer") from None
+        if exponent == 0:
+            raise ValueError(f"zero exponent in {token!r}")
+    if symbol in _LOGARITHMIC:
+        raise ValueError(
+            f"logarithmic unit {symbol!r} is not supported; use power_level_db "
+            "or amplitude_level_db on the ratio"
+        )
+    readings: list[tuple[float, Unit]] = []
+    if symbol in UNIT_REGISTRY:
+        readings.append((1.0, UNIT_REGISTRY[symbol]))
+    for prefix, factor in SI_PREFIXES.items():
+        base = symbol[len(prefix) :]
+        if symbol.startswith(prefix) and base in _PREFIXABLE:
+            atom = UNIT_REGISTRY[base]
+            readings.append((factor, atom))
+    if not readings:
+        raise ValueError(f"unknown unit symbol {symbol!r}")
+    meanings = {
+        (round(f * u.scale, 12 - int(math.floor(math.log10(f * u.scale)))), u.kind)
+        for f, u in readings
+    }
+    if len(meanings) > 1:
+        raise ValueError(f"ambiguous unit symbol {symbol!r}")
+    factor, atom = readings[0]
+    if atom.is_affine and (factor != 1.0 or exponent != 1):
+        raise ValueError(f"affine unit {symbol!r} cannot be prefixed or raised")
+    if atom.symbol == "kg" and factor != 1.0:
+        raise ValueError("prefixes apply to 'g', not to 'kg'")
+    scale = (factor * atom.scale) ** exponent
+    single = atom if exponent == 1 else None
+    if single is not None and factor != 1.0:
+        single = Unit(symbol, atom.dimension, atom.kind, factor * atom.scale, 0.0)
+    return scale, atom.dimension.power(exponent), single
+
+
+def parse_unit(text: str, *, kind: str | None = None) -> Unit:
+    """Parse a restricted, unambiguous unit expression.
+
+    Grammar: factors ``symbol[^n]`` joined by ``*``; at most one ``/``,
+    followed by a single factor or by a parenthesized product. A symbol is a
+    registered unit or an SI prefix on a prefixable unit (``km``, ``mPa``,
+    ``uV``). ``J/kg*K`` is refused as ambiguous; write ``J/(kg*K)``.
+
+    Args:
+        text: Expression such as ``"kN*m"``, ``"m/s^2"`` or
+            ``"W/(m^2*K)"``.
+        kind: Quantity kind of the result. Required for a compound
+            expression: the dimension alone does not identify the kind
+            (torque and energy share one).
+
+    Returns:
+        The unit. A registered expression (``N*m``, ``rad/s``) and a single
+        factor keep the kind of their registered unit.
+
+    Raises:
+        ValueError: If the text is empty, ambiguous, unknown, logarithmic,
+            combines an affine unit, or a compound has no ``kind``.
+
+    References:
+        [EQ-MEAS-UNIT-003], [REF-BIPM-SI-PREFIXES].
+
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("a unit expression must be non-empty text")
+    s = text.strip()
+    if " " in s:
+        raise ValueError(f"spaces are not allowed in {text!r}; join factors with '*'")
+    if s.count("/") > 1:
+        raise ValueError(f"more than one '/' in {text!r} is ambiguous")
+    registered = UNIT_REGISTRY.get(s)
+    if registered is not None and (kind is None or kind == registered.kind):
+        return registered
+    numerator, slash, denominator = s.partition("/")
+    if slash and not denominator:
+        raise ValueError(f"missing denominator in {text!r}")
+    if slash and denominator.startswith("("):
+        if not denominator.endswith(")") or "(" in denominator[1:]:
+            raise ValueError(f"unbalanced parentheses in {text!r}")
+        denominator = denominator[1:-1]
+    elif slash and "*" in denominator:
+        raise ValueError(
+            f"{text!r} is ambiguous: put a product after '/' in parentheses"
+        )
+    if "(" in numerator or ")" in numerator or ")" in denominator:
+        raise ValueError(f"parentheses are allowed only after '/' in {text!r}")
+    tokens = [(t, 1) for t in numerator.split("*")]
+    if slash:
+        tokens += [(t, -1) for t in denominator.split("*")]
+    scale = 1.0
+    dim = Dimension.of()
+    singles = []
+    for token, sign in tokens:
+        f_scale, f_dim, single = _factor(token)
+        scale *= f_scale**sign
+        dim = dim.multiply(f_dim) if sign > 0 else dim.divide(f_dim)
+        singles.append(single)
+    if len(tokens) > 1 and any(u is not None and u.is_affine for u in singles):
+        raise ValueError(f"an affine unit cannot be combined in {text!r}")
+    if len(tokens) == 1 and singles[0] is not None:
+        atom = singles[0]
+        if kind is not None and kind != atom.kind:
+            raise ValueError(f"{text!r} is a unit of {atom.kind!r}, not {kind!r}")
+        return atom
+    if kind is None:
+        raise ValueError(
+            f"compound unit {text!r} (dimension {dim}) needs an explicit kind"
+        )
+    return Unit(s, dim, kind, scale, 0.0)
+
+
+def power_level_db(ratio: float) -> float:
+    """Return the level ``10 log10(P / P0)`` of a power ratio in decibels.
+
+    Args:
+        ratio: Positive power ratio ``P / P0``.
+
+    Returns:
+        The level in dB.
+
+    References:
+        [EQ-MEAS-UNIT-004].
+
+    """
+    r = require_finite_real(ratio, name="ratio")
+    if r <= 0.0:
+        raise ValueError("a power ratio must be positive")
+    return 10.0 * math.log10(r)
+
+
+def amplitude_level_db(ratio: float) -> float:
+    """Return the level ``20 log10(A / A0)`` of an amplitude ratio in decibels.
+
+    This equals the power level only when both amplitudes act on the same
+    impedance; the caller asserts that by choosing this function.
+
+    Args:
+        ratio: Positive amplitude ratio ``A / A0``.
+
+    Returns:
+        The level in dB.
+
+    References:
+        [EQ-MEAS-UNIT-004].
+
+    """
+    r = require_finite_real(ratio, name="ratio")
+    if r <= 0.0:
+        raise ValueError("an amplitude ratio must be positive")
+    return 20.0 * math.log10(r)

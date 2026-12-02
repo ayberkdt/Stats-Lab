@@ -7882,6 +7882,23 @@ in Metrology, 2012. Entry numbers cited in the measurement modules were read
 from the vocabulary. DOI:
 [10.59161/JCGM200-2012](https://doi.org/10.59161/JCGM200-2012).
 
+## REF-BIPM-SI-PREFIXES
+
+Bureau International des Poids et Mesures. *SI prefixes*. Web page listing
+the 24 SI prefixes, quetta (10^30) to quecto (10^-30), including the four
+added by CGPM Resolution 3 (2022). Read for the prefix symbols and factors of
+`parse_unit`; the page does not state the rules on compound prefixes or on
+the kilogram, which this library applies as its own restrictions.
+URL: <https://www.bipm.org/en/measurement-units/si-prefixes>.
+
+## REF-BIPM-TIME-METROLOGY
+
+Bureau International des Poids et Mesures. *Time metrology*. Web page of the
+BIPM time department. Read for the statement that UTC is obtained from TAI by
+the insertion of leap seconds on the advice of the IERS, the reason a
+conversion between UTC and an atomic scale needs a leap-second table.
+URL: <https://www.bipm.org/en/time-metrology>.
+
 ## REF-BIPM-SI-2019
 
 Bureau International des Poids et Mesures. *The International System of
@@ -8091,7 +8108,9 @@ expected values.
 
 A. Possolo. *Simple Guide for Evaluating and Expressing the Uncertainty of
 NIST Measurement Results*. NIST Technical Note 1900, 2015. DOI:
-[10.6028/NIST.TN.1900](https://doi.org/10.6028/NIST.TN.1900). Examples E28
+[10.6028/NIST.TN.1900](https://doi.org/10.6028/NIST.TN.1900). Examples E1
+(weighing with a shared reference container), E22 (copper, robust
+location), E28
 (ionization energies, a two-way layout) and E31 (milk fat, method agreement)
 are reproduced from their printed data.
 

@@ -94,19 +94,24 @@ from .scales import (
     meaningfulness,
 )
 from .stability import PACKAGE_STABILITY, Stability, deprecated, package_stability
+from .timescales import TimeScale, TimeStamp, convert_timestamp, elapsed_seconds
 from .units import (
     BASE_DIMENSIONS,
+    SI_PREFIXES,
     TEMPERATURE,
     TEMPERATURE_DIFFERENCE,
     UNIT_REGISTRY,
     Dimension,
     QuantityValue,
     Unit,
+    amplitude_level_db,
     check_compatible,
     conversion_map,
     convert_covariance,
     convert_value,
     difference_unit,
+    parse_unit,
+    power_level_db,
     quantity_difference,
     quantity_sum,
     unit,
@@ -178,4 +183,12 @@ __all__ = [
     "quantity_difference",
     "quantity_sum",
     "unit",
+    "SI_PREFIXES",
+    "amplitude_level_db",
+    "parse_unit",
+    "power_level_db",
+    "TimeScale",
+    "TimeStamp",
+    "convert_timestamp",
+    "elapsed_seconds",
 ]

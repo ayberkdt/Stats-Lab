@@ -443,8 +443,71 @@ never removes a value. `Lineage` records each processing step with its input
 and output digests; its canonical JSON and SHA-256 digest change whenever an
 input or a configuration changes ([EQ-MEAS-QC-006]).
 
+## 14. Defining the measurand, writing units and stamping time
+
+A value is a measurement result only when the quantity it estimates is
+defined. `Measurand` refuses an empty definition and names what is missing:
+the quantity, the object, the region, the time interval and the conditions.
+A nominal property is examined, not measured, and `is_measurement` says so.
+Some quantities exist only through a written procedure, Rockwell hardness
+for one; such a measurand needs its `MeasurementProcedure` and version, and
+the procedure names the source that carries the incompleteness of the
+definition.
+
+```python
+from probstat.foundations import TimeScale, TimeStamp, elapsed_seconds, parse_unit, power_level_db
+from probstat.measurement import MeasurementProcedure, variance_shares
+
+parse_unit("uV").scale                                         # 1e-06
+parse_unit("kN*mm", kind="torque").scale                       # 1.0
+power_level_db(2.0)                                            # 3.0103
+
+hardness = MeasurementProcedure("Rockwell C", "GUM H.6", definitional_source="national_standard")
+budget = {
+    "repeatability": 0.45**2 / 5,
+    "resolution": 0.1**2 / 12,
+    "standard_machine": 0.1**2 / 6,
+    "calibration_machine": 0.11**2 / 6,
+    "transfer_block": (0.015 * 36) ** 2 / 24,
+    "national_standard": 0.5**2,
+}
+shares = variance_shares(budget, procedure=hardness)
+shares.combined_uncertainty                                    # 0.554226
+shares.definitional_share                                      # 0.81389
+
+t0 = TimeStamp(10.5, TimeScale.TAI, "run-17 trigger")
+elapsed_seconds(TimeStamp(12.0, TimeScale.TAI, "run-17 trigger"), t0)  # 1.5
+```
+
+In the hardness budget of GUM H.6 the national standard machine, together
+with the incomplete definition of hardness, carries 81 % of the variance
+([EQ-MEAS-MND-001]). Averaging more indentations on the user's machine
+shrinks only the repeatability term; `irreducible_by_repetition` lists what
+it cannot reduce.
+
+`parse_unit` reads one unambiguous grammar ([EQ-MEAS-UNIT-003]): SI
+prefixes, products with `*`, integer powers with `^` and at most one `/`.
+`J/kg*K` is refused because it has two readings; write `J/(kg*K)`. A
+compound needs a declared kind, since torque and energy share a dimension.
+Decibels are not units that multiply: `power_level_db` and
+`amplitude_level_db` take the ratio ([EQ-MEAS-UNIT-004]). A `TimeStamp`
+carries its scale and epoch; subtraction across scales or epochs and every
+conversion between scales fail explicitly, because UTC differs from the
+atomic scales by leap seconds ([EQ-MEAS-TIME-001]).
+
+The two reference weighings of NIST TN 1900 Example 1 use the same
+container, so its mass enters once and cancels in their difference. Declare
+the container as one `SourceScope.REFERENCE` source with the same key on
+both weighings: the source graph gives `u = 0.0071 g` for the 50.284 g
+powder, against 0.0100 g if the two weighings were entered as unrelated.
+
 ## Common pitfalls
 
+- A number without a defined measurand is not a measurement result. For a
+  method-defined quantity, state the procedure and its version; a different
+  version defines a different quantity.
+- Two timestamps on different scales or from different epochs cannot be
+  subtracted; convert upstream with a leap-second table and record it.
 - A standard run order confounds the levels with any drift in time; check
   `order_level_correlation` and randomize with an explicit seed.
 - `degC` and `degC_diff` are different kinds. Adding two absolute

@@ -32,6 +32,18 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Measurands, unit expressions and time scales** (experimental, ADR-0147).
+  `foundations.parse_unit` reads a restricted unit grammar with SI prefixes,
+  products, integer powers and one quotient, refuses ambiguous, logarithmic
+  and affine compounds, and requires a kind for a compound;
+  `power_level_db` and `amplitude_level_db` compute levels from ratios.
+  `foundations.TimeStamp` carries its time scale and epoch and refuses
+  subtraction across them and every conversion between scales.
+  `measurement.Measurand` refuses an undefined measurand, requires a
+  procedure and version for a method-defined quantity, and
+  `variance_shares` reports which component dominates, including the
+  definitional one (GUM H.6 hardness: 81 %). NIST TN 1900 Example 1 is
+  reproduced through the source graph.
 - **Data quality and processing lineage** (experimental, ADR-0154).
   `measurement.quality`: interpolation with the full covariance and a shared
   calibration term, clock offset and drift with their correlation, scaled

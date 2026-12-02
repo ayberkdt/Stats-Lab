@@ -31529,6 +31529,44 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
 - Code: `design.planning.normal_assurance`.
 - Source: [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the closed form is derived here.
 
+## Measurement: measurand, unit expressions and time scales (ADR-0147)
+
+### EQ-MEAS-UNIT-003 — Scale and dimension of a unit expression
+
+`u = prod_i (p_i s_i)^(n_i)`, `dim(u) = prod_i dim_i^(n_i)`, with `n_i` positive in the numerator and negative after the single `/`.
+
+- Domain: each factor is a registered unit of scale `s_i` with an optional SI prefix `p_i` (only on a prefixable unit, never on `kg`, never on an affine unit) and an integer exponent `n_i != 0`. At most one `/`; a product after `/` is parenthesized, so `J/kg*K` is refused and `J/(kg*K)` accepted. An affine unit (`degC`) and a logarithmic unit (`dB`) do not enter a compound. A compound expression needs a declared kind; a registered expression (`N*m`, `rad/s`) and a single factor keep the kind of their registered unit.
+- Meaning: the grammar admits one reading of every accepted string. The dimension does not identify the kind (torque and energy share `L^2 M T^-2`), so the kind is stated, not inferred.
+- Code: `foundations.units.parse_unit`, `foundations.units.SI_PREFIXES`.
+- Source: prefix symbols and factors from [REF-BIPM-SI-PREFIXES]; the grammar, the refusal of compound prefixes and of a prefix on `kg`, and the explicit kind are restrictions of this library.
+
+### EQ-MEAS-UNIT-004 — Power and amplitude levels
+
+`L_P = 10 log10(P / P_0)` dB, `L_A = 20 log10(A / A_0)` dB.
+
+- Domain: positive ratios. `L_A = L_P` only when both amplitudes act on the same impedance; the caller asserts this by choosing the amplitude form.
+- Meaning: a level is a logarithm of a ratio, not a unit that multiplies; it is computed from the ratio and is not parsed as a unit symbol.
+- Code: `foundations.units.power_level_db`, `foundations.units.amplitude_level_db`.
+- Source: the definition of a level as ten (power) or twenty (amplitude) times the decimal logarithm of a ratio, implemented as stated; no reference was re-read for it.
+
+### EQ-MEAS-TIME-001 — Elapsed time between timestamps
+
+`Delta t = t_2 - t_1`, defined only when `scale(t_1) = scale(t_2)` and `epoch(t_1) = epoch(t_2)`.
+
+- Domain: seconds since a named epoch on one declared scale (UTC, TAI, GPS, TT or a relative clock).
+- Meaning: UTC differs from the atomic scales by leap seconds and a relative clock has no fixed relation to any of them; a conversion between scales is refused instead of returning a shifted value.
+- Code: `foundations.timescales.TimeStamp`, `foundations.timescales.elapsed_seconds`, `foundations.timescales.convert_timestamp`.
+- Source: [REF-BIPM-TIME-METROLOGY] for the leap seconds between UTC and TAI; the refusal to convert is a design rule of this library.
+
+### EQ-MEAS-MND-001 — Variance shares of independent components
+
+`u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
+
+- Domain: an additive model with unit sensitivities and independent components, `u_i^2 >= 0`, `u_c^2 > 0`.
+- Meaning: the share of a component is the fraction of the combined variance it carries. For the Rockwell C hardness of GUM H.6 the component of the national standard machine, which includes the incomplete definition of hardness, carries 0.25 of `u_c^2 = 0.30717`, a share of 0.814; repetition on the user's machine does not reduce it.
+- Code: `measurement.measurand.variance_shares`, `measurement.measurand.VarianceShares`.
+- Source: [REF-JCGM-100-2008, Annex H.6], [REF-JCGM-GUM-6-2020].
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties
