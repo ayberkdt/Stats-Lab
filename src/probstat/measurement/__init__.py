@@ -533,6 +533,12 @@ from .measurand import (
     VarianceShares,
     variance_shares,
 )
+from .meta_regression import (
+    MetaPrediction,
+    MetaRegression,
+    log_risk_ratio_effects,
+    meta_regression,
+)
 from .missing_sensitivity import (
     DeltaResult,
     MeanConclusion,
@@ -617,6 +623,15 @@ from .noise_models import (
     jitter_variance_first_order,
     sample_with_jitter,
     sinusoid_jitter_mse,
+)
+from .noninferiority_ext import (
+    DifferenceInterval,
+    ExactScoreResult,
+    ScoreDifferenceTest,
+    difference_interval,
+    exact_likelihood_score_test,
+    restricted_proportions,
+    score_difference_test,
 )
 from .polynomial import (
     CalibrationPrediction,
@@ -1370,4 +1385,15 @@ __all__ = [
     "convert_scale",
     "elapsed_converted",
     "subtract_framed",
+    "MetaPrediction",
+    "MetaRegression",
+    "log_risk_ratio_effects",
+    "meta_regression",
+    "DifferenceInterval",
+    "ExactScoreResult",
+    "ScoreDifferenceTest",
+    "difference_interval",
+    "exact_likelihood_score_test",
+    "restricted_proportions",
+    "score_difference_test",
 ]

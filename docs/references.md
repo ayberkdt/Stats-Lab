@@ -8954,3 +8954,38 @@ ratios. The roadmap ledger (R95) lists the entry as matching its Crossref
 record and as compared with the abstract only; the monograph was not read
 here, and its intervals for single components that are differences of mean
 squares and for ratios are not implemented.
+
+## REF-LAKKIS-LAKKIS-2022
+
+Hassan Lakkis and Andrew Lakkis. "Analysis of two Binomial Proportions in
+Non-inferiority Confirmatory Trials." arXiv:2207.04372, 2022.
+https://arxiv.org/abs/2207.04372. Cited for the asymptotic score test, the
+exact likelihood-score test and interval, the Wald, Agresti-Caffo,
+Hauck-Anderson and Newcombe intervals and the three worked examples of its
+Table 4; read from the text extraction of the PDF (pages 6 and 9 rendered to
+check equations). The printed Hauck-Anderson variance uses `n`, but its
+Table 4 matches `n - 1`; the printed lower limit of the asymptotic score
+interval in example 1 is `-9.94` against `-9.9347` computed here. The
+journal of publication and a DOI were not checked.
+
+## REF-ANDERSON-2022-FM
+
+William N. Anderson. "Farrington-Manning in the Extreme Case."
+arXiv:2205.03460, 2022. https://arxiv.org/abs/2205.03460. Cited for the
+cubic equation of the constrained maximum-likelihood proportions, its
+factorizations when both observed proportions are 0 or 1, and the closed form
+of the score statistic and interval in the both-one case; read from the text
+extraction of the PDF, with pages 2 to 7 rendered because the symbol for the
+group-size ratio was lost in the extraction. The original Farrington and
+Manning (1990) paper was not read. A DOI was not checked.
+
+## REF-VIECHTBAUER-2010
+
+Wolfgang Viechtbauer. "Conducting Meta-Analyses in R with the metafor
+Package." *Journal of Statistical Software* 36(3), 1-48, 2010.
+doi:10.18637/jss.v036.i03 (as given in the work-package text; not resolved
+here). Cited for the mixed-effects meta-regression model, the Wald and
+Knapp-Hartung tests, the omnibus statistic `QM`, the residual-heterogeneity
+statistic `QE`, and the BCG worked example; read from the text extraction of
+the PDF, with pages 17 to 20 rendered where table columns were scrambled. The
+paper names the estimators of `tau^2` and prints results, not their formulas.
