@@ -32317,6 +32317,51 @@ Pointwise: `f(t) +- z_((1+p)/2) u(t)`. Simultaneous: `f(t) +- c u(t)` with `c` t
 - Code: `measurement.laboratories.weibull_strength_summary`, `measurement.laboratories.WeibullStrengthSummary`.
 - Source: maximum likelihood and delta method as in [REF-POSSOLO-2015], Example E14; the bootstrap interval is reproduced within the tolerance of a simulation, not digit for digit.
 
+### EQ-MEAS-LAB-101 — Two-node network step response read by a first-order sensor
+
+`C x' = -K x + (Q, 0)`, `K = [[g, -g], [-g, g + s]]`, `A = -C^-1 K`; per watt `x(t) = x_ss + sum_k w_k e^(lambda_k t)` with `x_ss = (1/g + 1/s, 1/s)`, `w_k = c_k v_k`, `v_k = (g / C_1, lambda_k + g / C_1)`, `V c = -x_ss`; a sensor `tau z' + z = x` started at rest reads `z(t) = a (1 - e^(-t/tau)) + sum_k w_k (e^(lambda_k t) - e^(-t/tau)) / (1 + lambda_k tau)`; power steps superpose.
+
+- Domain: `g = G_bp`, `s = G_ps`, `C_1, C_2, tau > 0`, rest at `t = 0`; `A` is similar to a symmetric matrix, so both rates are real and negative; `1 + lambda_k tau = 0` uses the limit `(t / tau) e^(-t/tau)`; `tau = 0` is an instantaneous sensor.
+- Meaning: for `C = (150, 300) J/K`, `G_bp = 2 W/K` and `G_ps = 1 W/K` the rates are -0.0020924 and -0.021241 1/s (time constants 477.9 s and 47.08 s) and the steady rise is 1.5 K/W at the box and 1.0 K/W at the panel. The energy `C x + G_ps int x_panel dt` equals `Q t` to 1.6e-15 relative, and the library backward Euler transient of [EQ-INV-THERM-003] differs by 0.2212, 0.1097 and 0.05460 K at steps of 4, 2 and 1 s, so the numerical error halves with the step. For `G_bp -> infinity` the nodes merge and the sensor reading tends to the single-node form of [EQ-MEAS-LAB-003].
+- Code: `examples.thermal_correlation_measurement_lab.modal_response`, `examples.thermal_correlation_measurement_lab.unit_response`, `examples.thermal_correlation_measurement_lab.predict`.
+- Source: solution of a linear second-order system and a linear first-order filter, derived here; consistent with [EQ-MEAS-SIG-004] and [EQ-MEAS-LAB-003]; the single-node limit and the energy identity are tested; the network idealization follows [REF-BERGMAN-2011].
+
+### EQ-MEAS-LAB-102 — First-order bias of a conductance fit that omits the sensor lag
+
+`delta theta = (J^T S^-1 J)^-1 J^T S^-1 D`, `D = z(theta; tau_s) - z(theta; 0)`, `J = d z(theta; 0) / d theta`.
+
+- Domain: generalized least squares with the covariance `S` of the readings; small `D` relative to the curvature of the model (first order); the pseudo-true value of the misspecified model is `theta + delta theta`.
+- Meaning: for the laboratory network (`tau_s = 20 s`, two thermocouples, 16 irregular readings each) the formula gives `delta G_bp = -0.2448 W/K` and `delta G_ps = -0.0050 W/K`; the simulated mean of 150 sessions is 1.7810 W/K for `G_bp` (bias -0.219 W/K), so the first-order value is right in sign and within about 12 % in size. The fit that ignores the lag has a Birge ratio of 2.86 on the demonstration session, against 0.83 with the sensor model.
+- Code: `examples.thermal_correlation_measurement_lab.lag_bias_first_order`, `examples.thermal_correlation_measurement_lab.fit_conductances`.
+- Source: linearization of the normal equations of [EQ-MEAS-FUS-007] at the true parameters, derived here; a standard result for least squares under model misspecification; checked by Monte Carlo.
+
+### EQ-MEAS-LAB-103 — Angle drift of a gyro with white rate noise and a rate random walk
+
+`Var(theta_T) = sigma_v^2 T + sigma_u^2 T^3 / 3`; sampled with `N` readings of step `dt`: `sigma_v^2 N dt + sigma_u^2 dt^3 N (N + 1)(2 N + 1) / 6`; a model with white noise only claims `sigma_v^2 T`, so it understates the standard deviation by `sqrt(1 + sigma_u^2 T^2 / (3 sigma_v^2))`.
+
+- Domain: readings `g_k = b_k + n_k` with `n_k` white of variance `sigma_v^2 / dt` and `b_k` a random walk of step variance `sigma_u^2 dt`, independent; zero initial angle error.
+- Meaning: for `sigma_v = 1e-4 rad/sqrt(s)`, `sigma_u = 8e-6 rad/s/sqrt(s)` and 600 s, the angle standard deviation is 0.0680 rad against 0.00247 rad claimed by white noise only (a factor 27.6); 300 simulated runs give 0.0711 rad with standard error 0.0029.
+- Code: `examples.imu_attitude_measurement_lab.drift_variance`, `examples.imu_attitude_measurement_lab.drift_check`.
+- Source: variance of a sum of a random walk and white noise, derived here; the weights `(N - j + 1)` of the increments are those of the Allan model [EQ-AERO-ATT-005]; checked against an explicit sum and by simulation.
+
+### EQ-MEAS-LAB-104 — Angle random walk equivalent of white rate noise plus quantization
+
+`sigma_v,eff^2 = sigma_v^2 + dt Delta^2 / 12`.
+
+- Domain: a signal that spans many quantization steps `Delta` (white noise of a few steps), so that the rounding error is uniform and white with variance `Delta^2 / 12`.
+- Meaning: for `sigma_v = 1e-4`, `dt = 0.1 s` and `Delta = 1.5e-4 rad/s`, `sigma_v,eff = 1.0094e-4` (0.94 % above `sigma_v`); the Allan fit of the simulated quantized record gives 1.008e-4 with standard error 4.6e-7.
+- Code: `examples.imu_attitude_measurement_lab.effective_arw`.
+- Source: variance of a uniform quantization error [EQ-MEAS-INST-001]; added to the sampled white-rate variance `sigma_v^2 / dt` of [EQ-AERO-ATT-005].
+
+### EQ-MEAS-LAB-105 — A scale error common to the three axes cancels from tilt
+
+`p(lambda a) = p(a)`, `r(lambda a) = r(a)`, hence `grad p . a = 0`; a relative scale error `u_s` shared by the three axes adds `u_s^2 (grad p . a)^2 = 0` to `u(p)^2`, while independent scale errors add `u_s^2 sum_i (grad_i p a_i)^2`.
+
+- Domain: static specific force with the tilt formulas of [EQ-MEAS-LAB-001]; first order in the scale error.
+- Meaning: at pitch 30 degrees and roll 20 degrees with `sigma = 0.01 m/s^2` and `u_s = 0.2 %`, `u(p)` is 0.001020 rad with white noise only and with a common scale error (`grad p . a = 2.7e-11`), and 0.001544 rad with independent scale errors.
+- Code: `examples.imu_attitude_measurement_lab.scale_comparison`, `examples.imu_attitude_measurement_lab.scale_graph`, `examples.imu_attitude_measurement_lab.tilt_jacobian`.
+- Source: Euler's identity for functions homogeneous of degree zero; variances from the source graph of [EQ-MEAS-SRC-001] and the first-order propagation of [REF-JCGM-100-2008].
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties
