@@ -370,7 +370,15 @@ from .fusion_ext import (
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
-from .imputation_vector import VectorPooledEstimate, rubin_pool_vector
+from .imputation_vector import (
+    MultivariateWaldTest,
+    PooledStatisticTest,
+    VectorPooledEstimate,
+    d1_degrees_of_freedom,
+    multivariate_wald_d1,
+    pool_chi_square_d2,
+    rubin_pool_vector,
+)
 from .inference_ext import (
     ProfileAdapterResult,
     RobustFusion,
@@ -1281,10 +1289,15 @@ __all__ = [
     "FalseAlarmStudy",
     "ProvenanceGraph",
     "ProvenanceNode",
+    "MultivariateWaldTest",
+    "PooledStatisticTest",
     "RunLeakageReport",
     "VectorPooledEstimate",
     "check_run_leakage",
+    "d1_degrees_of_freedom",
     "false_alarm_study",
+    "multivariate_wald_d1",
+    "pool_chi_square_d2",
     "rubin_pool_vector",
     "CrossChannelNoiseStage",
     "ExtendedMeasurementChain",

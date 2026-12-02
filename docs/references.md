@@ -2175,6 +2175,17 @@ Roderick J. A. Little. "A Test of Missing Completely at Random for
 Multivariate Data with Missing Values." *Journal of the American Statistical
 Association* 83(404), 1198-1202, 1988. doi:10.2307/2290157.
 
+## REF-VAN-BUUREN-2018
+
+Stef van Buuren. *Flexible Imputation of Missing Data*, 2nd edition. Chapman
+and Hall/CRC, 2018. Online edition, section 5.3 "Multi-parameter inference":
+<https://stefvanbuuren.name/fimd/sec-multiparameter.html>. Read from the text
+extraction of the HTML page of section 5.3 only (equations 5.3 to 5.14 and the
+printed `D1()` and `D2()` outputs for the `nhanes2` data); the rest of the book
+and the print edition were not read. No DOI was checked. The page cites Li,
+Raghunathan and Rubin (1991), Reiter (2007) and Meng and Rubin (1992); those
+works were not read.
+
 ## REF-BARNARD-RUBIN-1999
 
 John Barnard and Donald B. Rubin. "Small-Sample Degrees of Freedom with
