@@ -747,8 +747,294 @@ study.d_study(4).generalizability     # 0.909091
 study.minimum_conditions(0.9)         # 4
 ```
 
+## 17. Fusion, unknown correlation and identifiability
+
+Two estimates of the same quantity are combined by adding information, and
+the variance that comes out is only as honest as the assumption that their
+errors are independent. `probstat.measurement` therefore offers both
+`fuse_independent` and `covariance_intersection`. For two diagonal
+covariances `diag(1, 4)` and `diag(4, 1)` independent fusion claims `0.8 I`;
+covariance intersection, which makes no assumption about the
+cross-correlation, takes the weight 0.5 that minimizes the trace and returns
+`1.6 I`, twice as large and consistent for every correlation. The Kalman
+baseline of a random walk in white noise (`q = 0.04`, `r = 1`) settles at a
+prior variance 0.2209975 and a gain and posterior variance 0.180998.
+
+Before an inverse problem is solved, ask whether its parameters can be
+separated at all. A sensor offset `b` and a physical intercept `c` that enter
+every reading as `c + b` give a Jacobian of rank 1 with null direction
+`(1, -1)/sqrt 2`; one calibration reading of `b` alone restores rank 2. The
+verdict is local and says nothing about signal size.
+
+```python
+from probstat.measurement import (
+    covariance_intersection, fuse_independent, identifiability_report,
+    offset_intercept_jacobian, random_walk_steady_state,
+)
+
+p1 = ((1.0, 0.0), (0.0, 4.0))
+p2 = ((4.0, 0.0), (0.0, 1.0))
+fit = covariance_intersection((0.0, 0.0), p1, (1.0, 1.0), p2)
+fit.weight  # 0.5
+fit.covariance[0][0]  # 1.6
+fuse_independent(((0.0, 0.0), (1.0, 1.0)), (p1, p2)).covariance[0][0]  # 0.8
+
+ss = random_walk_steady_state(0.04, 1.0)
+ss.prior_variance  # 0.220998
+ss.gain  # 0.180998
+
+bare = identifiability_report(offset_intercept_jacobian(5))
+bare.rank  # 1
+bare.singular_values[0]  # 3.16228
+anchored = identifiability_report(offset_intercept_jacobian(5, anchor=True))
+anchored.rank  # 2
+anchored.singular_values[1]  # 0.689248
+```
+
+The formulas are recorded as [EQ-MEAS-FUS-001] to [EQ-MEAS-FUS-006].
+
+## 18. Measurement-aware information and optimal designs
+
+A shared offset caps what repeated readings can deliver. For
+`y_i = theta + b + e_i` with prior variance 4 for `theta`, noise variance 1
+and offset variance 0.5, the expected information gain grows with the number
+of readings but never passes `1/2 ln(1 + v / s)`. Calibration readings of the
+offset carry no information about `theta` alone, yet raise the ceiling once
+a reading exists, so a budget is better split than spent on repeats.
+
+The Fisher information of a Gaussian model with parameter-dependent variance
+has a second term, the information in the noise level. Approximate designs
+with condition-dependent noise are classical designs for the scaled basis
+`f / sqrt(s)`, certified by the Kiefer-Wolfowitz sensitivity maximum `p`;
+c-optimal designs for one prediction point put mass `(1 +- x0) / 2` on the
+ends of a line.
+
+```python
+from probstat.design import (
+    ApproximateDesign,
+    MeasurementAwareDesignProblem,
+    calibration_information_gain,
+    gaussian_fisher_information,
+    line_c_optimal_masses,
+    line_prediction_variance,
+    polynomial_basis,
+    search_calibration_allocation,
+    shared_offset_information_gain,
+    shared_offset_information_limit,
+)
+
+one = shared_offset_information_gain(4.0, 1.0, 0.5, 1)
+five = shared_offset_information_gain(4.0, 1.0, 0.5, 5)
+limit = shared_offset_information_limit(4.0, 0.5)
+one  # 0.649641
+five  # 0.952119
+limit  # 1.09861
+fisher = gaussian_fisher_information([[1.0]], [[1.0]], [[[1.0]]])
+fisher.mean_term[0][0]  # 1.0
+fisher.variance_term[0][0]  # 0.5
+fisher.total[0][0]  # 1.5
+quadratic = MeasurementAwareDesignProblem(
+    tuple(-1.0 + i / 10 for i in range(21)), polynomial_basis(2)
+)
+thirds = ApproximateDesign(((-1.0,), (0.0,), (1.0,)), (1 / 3, 1 / 3, 1 / 3))
+quadratic.certificate(thirds).max_variance  # 3.0
+line_prediction_variance(0.5, 0.6)  # 1.36
+line_c_optimal_masses(0.6)  # (0.2, 0.8)
+plan = search_calibration_allocation(
+    40.0, 1.0, 2.0, prior_variance=4.0, offset_variance=0.5,
+    noise_variance=1.0, calibration_variance=1.0,
+)
+plan.best.readings  # 18
+plan.best.calibrations  # 11
+calibration_information_gain(4.0, 0.5, 1.0, 40, 1.0, 0)  # 1.07699
+plan.best.information_gain  # 1.72011
+```
+
+With a budget of 40 units, 40 readings give 1.07699 nats; 18 readings and 11
+calibration readings (cost 1 and 2) give 1.72011 nats, above the limit of
+1.09861 that no number of readings without calibration can pass.
+
+The formulas are recorded as [EQ-MEAS-DES-001] to [EQ-MEAS-DES-006].
+
+## 19. Scientific interpretation: dilution, equivalence, bands and priors
+
+A noisy regressor attenuates a slope by the reliability ratio
+`var(x) / (var(x) + var(u))` ([EQ-MEAS-INT-001]): with a true slope of 2, a
+regressor variance of 1 and an error variance of 0.25 the naive slope is 1.6.
+SIMEX extrapolates the slope back to zero error, but the extrapolant is a
+modelling choice: the exact curve is rational, so a quadratic recovers 1.94126
+and a line only 1.80753. Report the extrapolants for several degrees.
+
+A large p-value is not equivalence. A difference of 0.1 with a standard error
+of 0.3 has a two-sided p of 0.738883, yet its 90 % interval reaches 0.593456,
+beyond a margin of 0.5, so the two one-sided tests do not reject
+([EQ-MEAS-INT-002]). A prior can also dominate the data: the thrombolysis
+trial of NIST TN 1900 E19 shows a 53 % reduction in the odds of death, but a
+prior centred on a 23 % reduction carries about eight times the weight of the
+data, and the posterior reduction is 27 % ([EQ-MEAS-INT-004]); the prior,
+the likelihood and the posterior belong in one report. For hydrogen in orange
+juice and tap water (E33) the atomic weights differ by 5.17e-06 with a
+standard uncertainty of 3.78e-07, about 14 standard uncertainties
+([EQ-MEAS-INT-005]); the printed estimates of the example are not reproduced.
+
+```python
+from probstat.measurement import (
+    attenuated_slope,
+    difference_significance,
+    equivalence_from_summary,
+    isotope_atomic_weight,
+    isotope_atomic_weight_uncertainty,
+    reliability_ratio,
+    sceptical_odds_ratio,
+    simex_sensitivity,
+)
+
+lams = (0.0, 0.5, 1.0, 1.5, 2.0)
+curve = [attenuated_slope(2.0, 1.0, 0.25, lam) for lam in lams]
+extrapolants = simex_sensitivity(lams, curve, (1, 2, 3))
+reliability_ratio(1.0, 0.25)  # 0.8
+curve[0]  # 1.6
+extrapolants[1]  # 1.80753
+extrapolants[2]  # 1.94126
+extrapolants[3]  # 1.98154
+attenuated_slope(2.0, 1.0, 0.25, -1.0)  # 2
+test = equivalence_from_summary(0.1, 0.3, 0.5)
+test.p_two_sided  # 0.738883
+test.interval[1]  # 0.593456
+test.equivalent  # False
+trial = sceptical_odds_ratio((13, 150), (23, 125), (0.0, 0.4))
+trial.log_odds_ratio  # -0.752866
+trial.update.prior_weight_ratio  # 7.95359
+trial.posterior_reduction  # 0.267266
+trial.credible_reduction[0]  # 0.0678341
+trial.credible_reduction[1]  # 0.42403
+args = (0.99984426, 1.0078250322, 2.0141017781)
+juice = isotope_atomic_weight(0.0162, *args)
+water = isotope_atomic_weight(-0.0168, *args)
+u_juice = isotope_atomic_weight_uncertainty(0.0162, 0.0017, args[0], 2.5e-8, *args[1:])
+u_water = isotope_atomic_weight_uncertainty(-0.0168, 0.0017, args[0], 2.5e-8, *args[1:])
+gap = difference_significance(juice, u_juice, water, u_water)
+gap.difference  # 5.17087e-06
+gap.z  # 13.6654
+```
+
+Two more checks are in the same module. A pointwise 95 % band built on 1.96
+covers a whole smooth curve sampled at 50 points only about 57 % of the time;
+`simultaneous_constant` calibrates a constant near 2.894 that covers about
+95 % ([EQ-MEAS-INT-003]). And `least_squares_fit` reproduces the NIST StRD
+Longley regression by column-scaled Householder QR to 11.38 correct digits in
+the coefficients, while the normal equations reach 6.98 ([EQ-MEAS-INT-006]).
+
+## 20. Calibration chains, drift risk and laboratory baselines
+
+Traceability is a property of a measurement result, and software can only
+record and check the evidence for it. `TraceabilityGraph` holds a tree of
+standards and instruments, each traced to at most one parent, plus the
+certificate history, and reports `chain incomplete`, `metadata verified` or
+`external evidence required`; it never reports confirmed physical
+traceability. The same chain exports as a source graph in which a shared
+standard is one latent variable. Two instruments calibrated against one
+laboratory reference, itself traced to a national standard, are correlated
+(0.3916): the chain cancels in their difference (`u = 0.0320` against 0.0409
+if treated as independent) and does not cancel in their mean (0.0241 against
+0.0205).
+
+A calibration interval is a policy, not an expiry date. For a deviation
+`b_0 + d t` with a normal initial bias and drift rate, `LinearDriftModel`
+gives the probability of being out of tolerance at time `t`, and
+`recalibration_interval` returns the longest candidate whose risk stays
+within a limit, never beyond the mandated maximum, for a person to review.
+
+The laboratory baselines are closed forms against which a numerical or Monte
+Carlo pipeline is checked. Roll from gravity has `u = sigma / (g cos pitch)`,
+5.8 times its level value at 80 degrees and undefined at 90; a fixed-free
+two-mass chain has frequencies in the golden ratio squared; a sensor with a
+10 s time constant lags a heated node by up to 0.77 K; and the mean of ten
+pixels with a common error is far less certain than independent errors
+suggest. The alumina strength of NIST TN 1900 E14 names two measurands, the
+Weibull scale (characteristic strength) and the mean strength, 18 MPa apart.
+
+```python
+import math
+from datetime import date
+from probstat.measurement import (
+    LinearDriftModel, TraceabilityGraph, TraceabilityNode, TwoDofChain,
+    heater_step_response, lag_peak, pixel_mean_uncertainty,
+    recalibration_interval, tilt_uncertainty, weibull_strength_summary,
+)
+
+graph = TraceabilityGraph([
+    TraceabilityNode("national", 0.01, "mm"),
+    TraceabilityNode("lab_ref", 0.015, "mm", "national"),
+    TraceabilityNode("A", 0.02, "mm", "lab_ref"),
+    TraceabilityNode("B", 0.025, "mm", "lab_ref"),
+])
+sources = graph.source_graph(["A", "B"])
+cov = sources.covariance()
+cov[0][1] / math.sqrt(cov[0][0] * cov[1][1])            # 0.391609
+math.sqrt(sources.combination_variance([1, -1]))        # 0.0320156
+math.sqrt(sources.combination_variance([0.5, 0.5]))     # 0.0241091
+graph.assess("A", date(2026, 1, 1)).state.value         # chain incomplete
+
+drift = LinearDriftModel(0.05, 0.02, 0.01, 0.3)
+drift.out_of_tolerance_probability(12)                  # 0.322223
+rec = recalibration_interval(
+    drift, risk_limit=0.05, candidates=range(1, 25), policy_maximum=24
+)
+rec.interval                                            # 7.0
+
+tilt_uncertainty(math.radians(80), 0.01).u_roll         # 0.00587231
+TwoDofChain().modes().omega[1]                          # 1.61803
+heater_step_response(10, 50, 5, 500, 10).lag            # 0.59662
+lag_peak(50, 5, 500, 10)[1]                             # 0.774264
+pixel_mean_uncertainty(10, 0.1, 0.2, 2, 0.3).u_mean     # 0.179496
+
+E14 = [
+    265, 272, 283, 309, 311, 320, 323, 324, 326, 334, 337, 351, 361, 366,
+    375, 380, 384, 389, 390, 390, 391, 392, 396, 396, 396, 396, 398, 403,
+    404, 429, 430, 435,
+]
+strength = weibull_strength_summary(E14)
+strength.scale                                          # 383.492
+strength.mean_strength                                  # 364.944
+strength.profile_scale[0]                               # 369.037
+```
+
+(The graph has no certificates, so `assess` reports `chain incomplete`.)
+
+The formulas are recorded as [EQ-MEAS-TRC-001] to [EQ-MEAS-TRC-003] and [EQ-MEAS-LAB-001] to [EQ-MEAS-LAB-005].
+
 ## Common pitfalls
 
+- Independent fusion of estimates that share a calibration or reference
+  halves the claimed variance for the fixture (0.8 against 1.6); use
+  covariance intersection, or model the shared error, when the correlation is
+  unknown.
+- A sensor offset and a physical intercept are identifiable only through
+  their sum until an independent calibration reading is added; a full-rank
+  Jacobian is a local statement, not global identifiability or detectable
+  signal.
+- A shared offset is not averaged away: the information gain of `n` readings
+  saturates at `1/2 ln(1 + v / s)`; only an independent calibration changes the
+  ceiling, and the gain of calibration is not submodular, so a greedy choice
+  carries no guarantee (use `search_calibration_allocation`).
+- A c-optimal design is generally not unique on a fine grid, and a
+  rounded exact design is not D-optimal: read `RoundingReport.efficiency`.
+- A non-significant difference is not equivalence: use `equivalence_from_summary`
+  with margins fixed beforehand and read `equivalent`, not `not_different`.
+- A SIMEX extrapolant depends on the polynomial degree; one number without
+  `simex_sensitivity` hides a modelling choice that moves the slope by 0.2 on
+  this fixture. A pointwise band is not a simultaneous band, and the
+  max-statistic constant needs the full covariance, not only the variances.
+- Two instruments traced to one reference are not independent: treating them
+  so overstates the uncertainty of their difference (0.0409 against 0.0320)
+  and understates that of their mean (0.0205 against 0.0241). A missing
+  upstream link is refused by `source_graph`, never dropped.
+- A reported strength must say whether it is the Weibull scale
+  (characteristic strength, 383 MPa) or the mean strength (365 MPa), and
+  which interval method was used; profile-likelihood and Wald intervals
+  differ in the last digit. Roll from gravity has no first-order uncertainty
+  near a pitch of 90 degrees.
 - The independent-sample `s / sqrt(n)` understates the uncertainty of the
   mean of autocorrelated readings (a factor of 3.3 for the TN 1900 E20 bath);
   the ARMA-based value is conditional on the model order, which is recorded.

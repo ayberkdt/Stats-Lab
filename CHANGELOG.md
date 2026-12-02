@@ -32,6 +32,40 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Fusion, covariance intersection and identifiability** (experimental,
+  ADR-0156). `probstat.measurement.fusion`: independent fusion in information form,
+  covariance intersection with the trace or log-determinant weight and the
+  variance independent fusion would wrongly claim, the closed-form, Riccati
+  and simulated steady state of a random walk in white noise, and a
+  whitened, scaled Jacobian rank and null-space report with the
+  offset-versus-intercept design and its calibration anchor (ADR-0156).
+- **Measurement-aware information and optimal designs** (experimental,
+  ADR-0157). `design.measurement_design` (experimental, ADR-0157): information gain with
+  a shared offset and its saturation limit, Fisher information with
+  parameter-dependent covariance, D- and c-optimal approximate designs with
+  condition-dependent noise and their equivalence-theorem certificates,
+  rounding with the efficiency loss reported, and an exhaustive split of a
+  budget between calibration and repeated readings (EQ-MEAS-DES-001 to 006).
+- **Scientific interpretation checks** (experimental, ADR-0158). `measurement.interpretation` (experimental, ADR-0158): regression dilution
+  and SIMEX extrapolation with their sensitivity, equivalence versus
+  non-significance from a difference and its standard error, pointwise versus
+  max-statistic simultaneous bands, Gaussian shrinkage of an odds ratio with
+  the prior weight, difference of two measured values with its significance,
+  and linear least squares by scaled QR or SVD with the log relative error
+  against the NIST Longley certified values (EQ-MEAS-INT-001 to 006).
+- **Traceability chains, drift risk and laboratory baselines**
+  (experimental, ADR-0160, ADR-0161). `probstat.measurement.traceability` (`TraceabilityGraph`,
+  `TraceabilityNode`, `CalibrationCertificate`, `LinearDriftModel`,
+  `recalibration_interval`: a calibration chain whose shared standards are
+  one latent source, certificate selection by date, metadata states that
+  never claim physical traceability, and the out-of-tolerance risk of a
+  linear drift against a policy maximum; ADR-0160) and
+  `probstat.measurement.laboratories` (`tilt_uncertainty`, `TwoDofChain`,
+  `heater_step_response`, `pixel_mean_uncertainty` and
+  `weibull_strength_summary`: analytic baselines for tilt from gravity, a
+  two-mass chain, sensor lag after a heater step, a pixel average with
+  common and structured errors, and the TN 1900 E14 Weibull strength;
+  ADR-0161).
 - **Spectra, Allan-family stability and dynamic uncertainty** (experimental,
   ADR-0155). `measurement.signal`: `dft`, `idft`, `rfft` and
   `parseval_residual` with a stated convention; `hann_window` and
