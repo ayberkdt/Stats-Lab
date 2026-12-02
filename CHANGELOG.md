@@ -483,6 +483,49 @@ the mathematics re-derived.
   errors for the stochastic cases and evaluation counts; every new row runs
   in quick mode in `tests/test_measurement_benchmark.py`, and `ADR-0162`
   records the quick-run results in an amendment.
+- `probstat.measurement.calibration_bayes`: `structural_line_fit` (structural
+  errors-in-variables line with normal true reference values, by maximum
+  likelihood for a known variance ratio or known error variances, with the
+  functional Deming slope and the factor-two variance relation), the classical
+  and inverse estimators of an unknown reference value (`compare_inverse_estimators`,
+  `estimator_error_study`), `bayesian_inverse_prediction` with a declared
+  `InversePrior` (posterior mean, sd and interval on a grid),
+  `dark_uncertainty_fit` (ML or REML extra between-standard variance reported
+  beside the stated-only covariance) with `dark_uncertainty_posterior` and
+  `dark_uncertainty_prior_sensitivity`, and `calibration_coverage_study` (seeded
+  coverage of the inverse-prediction interval with its binomial Monte Carlo
+  standard error) (ADR-0175).
+- Added `measurement.msa_intervals` (ADR-0176): the Q-profile confidence
+  interval of the between-laboratory variance `tau^2` and a hierarchical
+  Bayes consensus with a declared half-Cauchy, half-normal or uniform prior on
+  `tau`; modified large-sample (Graybill-Wang type) intervals for the
+  repeatability, gauge and total variance and percentile parametric bootstrap
+  intervals for all components and gauge ratios of the balanced crossed gauge
+  study, with simulated coverage reported in the tests; the nested gauge
+  layout (parts nested in operators) with ANOVA components; and Phase I
+  limits of a check-standard chart fixed for Phase II, with EWMA and CUSUM
+  monitors started from the Phase I baseline.
+- `probstat.design.blocks_ext` (experimental) adds balanced incomplete block
+  designs (all `k`-subsets, cyclic difference sets, affine planes of prime
+  order, the BIBD check, a seeded randomization with a record, and the
+  intrablock analysis with adjusted means and the efficiency factor),
+  Graeco-Latin squares of prime order and order 4 (orders 2 and 6 refused)
+  with a randomization and the four-way analysis of variance, extreme
+  vertices and centroids of mixtures with lower and upper bounds in exact
+  arithmetic, and CSV and Markdown run sheets carrying the protocol
+  fingerprint. New equations EQ-MEAS-DOE-015 to EQ-MEAS-DOE-022, ADR-0177.
+- Added `design.confidence_sequences`: the normal-mixture e-process for a mean with known variance with Ville stopping, an anytime-valid p-value and a seeded type I error check (EQ-MEAS-PLAN-015), Monte Carlo assurance for normal-mixture and Student t design priors with MCSE and the exact mixture closed form (EQ-MEAS-PLAN-016), and a sequential plan (alpha-spending or constant Pocock and O'Brien-Fleming boundaries) written into the `ExperimentProtocol` analysis text so the fingerprint fixes it before data (EQ-MEAS-PLAN-017) (ADR-0178).
+- Added `measurement.interpretation_ext` (experimental, unreleased; ADR-0179): `ScientificObjective` and `InterpretationRecord` (canonical JSON, SHA-256 digest, a `ResultEvidence` for assumptions, scope, warnings and provenance, a validation label gated by `check_run_leakage`), `interpretation_from_equivalence` and `interpretation_from_noninferiority` (decision derived from the TOST or noninferiority result) and `interpretation_report` (Markdown); [EQ-MEAS-INT-009]. FX-13-NOT-EQUIVALENT carried through the record. Noninferiority and equivalence for a ratio of means or a difference of proportions, meta-regression and a leakage test beyond the run-level check are not started.
+- Multi-parameter value of information and recalibration intervals from a
+  fitted drift (`probstat.risk.value_of_information_multi`,
+  `probstat.measurement.drift_models`, ADR-0180): partial EVPI by regression on
+  several parameters (a full quadratic or higher basis with a leave-one-out
+  degree choice and a bootstrap error), EVSI by regression of the net benefit
+  on summaries of simulated data, closed forms of both for a linear net benefit
+  of independent normal inputs, a conformity decision as a
+  `risk.DecisionProblem` with the value of a retest recorded in classes; and
+  the longest recalibration interval from the predictive law of a fitted
+  censored linear drift with its covariance, with a held-out check of the fit.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

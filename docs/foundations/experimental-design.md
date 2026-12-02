@@ -620,7 +620,104 @@ protocol = ExperimentProtocol(
 len(protocol.fingerprint())  # 64
 ```
 
-## 14. Limitations
+## 14. Incomplete blocks, Graeco-Latin squares, bounded mixtures and run sheets (EQ-MEAS-DOE-015 to EQ-MEAS-DOE-022)
+
+When a block cannot hold every treatment, a balanced incomplete block design
+(BIBD) puts `k < v` treatments in each of `b` blocks so that every treatment
+appears `r` times and every pair `lambda` times; then `b k = v r` and
+`r (k - 1) = lambda (v - 1)`. `check_bibd` tests these conditions by
+enumeration and names the ones that fail. The exact constructions are all
+`k`-subsets (`all_subsets_bibd`), a cyclic base block developed modulo `v`
+(`cyclic_bibd`, `difference_set_bibd` for eight listed difference sets) and
+the affine plane of prime order (`affine_plane_bibd`). The analysis is
+intrablock: each treatment total is adjusted for the totals of the blocks it
+sat in, so differences are estimated within blocks, with variance
+`2 k sigma^2 / (lambda v)`; the efficiency factor `lambda v / (r k)` is the
+price of the incomplete blocks relative to complete blocks of the same
+replication. `randomized_bibd` permutes the blocks, relabels the treatments
+and shuffles the order inside each block from a seeded stream, and records
+the result like the other plans.
+
+A Graeco-Latin square superimposes two orthogonal Latin squares and blocks
+two nuisance factors while carrying two treatment factors.
+`orthogonal_latin_squares` builds them for odd prime orders and for order 4
+(over a field of four elements); orders 2 and 6 have no such pair and raise
+an error saying so, and other orders raise because no construction is
+provided. Mixtures with lower and upper bounds `L_i <= x_i <= U_i` are checked
+for feasibility (`sum L <= 1 <= sum U`), and `constrained_mixture_design`
+returns the extreme vertices, their average and the centroids of the facets,
+computed in exact rational arithmetic. A run sheet exports the randomized
+plan of an `ExperimentProtocol` as CSV or Markdown with the protocol
+fingerprint on every row, after auditing the record. The formulas are recorded as
+[EQ-MEAS-DOE-015] to [EQ-MEAS-DOE-022].
+
+The responses below are illustrative numbers, not data from a source.
+
+```python
+from probstat.design import (
+    ExperimentProtocol,
+    ProtocolFactor,
+    all_subsets_bibd,
+    analyze_bibd,
+    check_bibd,
+    constrained_mixture_design,
+    difference_set_bibd,
+    orthogonal_latin_squares,
+    randomized_bibd,
+    run_sheet_csv,
+)
+
+fano = difference_set_bibd(7, 3, 1)
+fano.blocks[0]  # (0, 1, 3)
+fano.efficiency  # 0.777778
+check_bibd(fano.blocks).is_bibd  # True
+check_bibd([[0, 1], [1, 2], [2, 3], [3, 0]]).is_bibd  # False
+design = all_subsets_bibd(4, 3)
+blocks = [["A", "B", "C"], ["A", "B", "D"], ["A", "C", "D"], ["B", "C", "D"]]
+y = [[73, 74, 71], [75, 67, 72], [73, 75, 68], [75, 72, 75]]
+fit = analyze_bibd(blocks, y)
+fit.efficiency  # 0.888889
+fit.treatment_effects  # (1.875, -0.75, -0.25, -0.875)
+fit.adjusted_means  # (74.375, 71.75, 72.25, 71.625)
+fit.unadjusted_means  # (73.6667, 72.0, 72.6667, 71.6667)
+fit.ss_treatments  # 13.0833
+fit.f_treatments  # 0.387654
+fit.p_value  # 0.767314
+fit.se_difference  # 2.90474
+latin, greek = orthogonal_latin_squares(4)
+latin[1]  # (2, 3, 0, 1)
+greek[1]  # (3, 2, 1, 0)
+mix = constrained_mixture_design([0, 0, 0], [0.6, 0.6, 0.6])
+len(mix.vertices)  # 6
+mix.vertices[0]  # (0.0, 0.4, 0.6)
+mix.overall_centroid  # (0.333333, 0.333333, 0.333333)
+mix.facet_centroids[0].centroid  # (0.0, 0.5, 0.5)
+plan = randomized_bibd(design, 2026, treatments=list("ABCD"))
+protocol = ExperimentProtocol(
+    "Catalyst study",
+    (
+        ProtocolFactor("treatment", tuple("ABCD")),
+        ProtocolFactor("block", plan.block_labels, role="block"),
+    ),
+    "yield (g)",
+    "intrablock analysis of variance",
+    blocking=("block",),
+    randomization_restriction="within blocks",
+    randomization=plan.record,
+)
+sheet = run_sheet_csv(protocol).splitlines()
+len(sheet)  # 13
+sheet[0]  # 'protocol_fingerprint,run,block,treatment,actual_setting,response,notes'
+sheet[1].split(",")[0] == protocol.fingerprint()  # True
+```
+
+Every treatment sits in three of the four blocks, so the raw treatment means
+(73.6667, 72.0, 72.6667, 71.6667) mix treatment and block effects; the adjusted
+means (74.375, 71.75, 72.25, 71.625) remove the block effects. With only 5 error degrees
+of freedom the F test (0.387654, p = 0.767314 on 3 and 5 degrees of freedom)
+has little power.
+
+## 15. Limitations
 
 - Classical designs assume homoscedastic, uncorrelated errors and a finite
   candidate grid; continuous refinement of support points is not provided.
@@ -633,15 +730,18 @@ len(protocol.fingerprint())  # 64
   data-generating parameter. Nested MC bias can dominate when the EIG is
   large.
 - Greedy selection is myopic and does not optimize batches jointly.
-- Confidence sequences cover a mean with known variance only, futility
+- Confidence sequences and the e-process cover a normal mean with known
+  variance only (no bounded-mean or betting constructions), futility
   boundaries cannot change the look times after the first look, and
   simulated power for unbalanced or non-Gaussian mixed models is not
   provided.
 - Split-plot analysis is exact for balanced plans only (no Kenward-Roger),
-  mixtures are constrained by lower bounds only, minimum aberration covers
+  Scheffe fits and pseudo-components take lower bounds only (bounded
+  mixtures give vertices and centroids), minimum aberration covers
   regular two-level fractions, definitive screening designs exist only
-  for Paley orders, and Latin squares are drawn among those isotopic to the
-  cyclic square (no incomplete blocks or Graeco-Latin squares).
+  for Paley orders, Latin squares are drawn among those isotopic to the
+  cyclic square, incomplete blocks come from three exact families, and
+  Graeco-Latin squares exist here for prime orders and order 4 only.
 - Bayesian optimization refits a GP at every iteration, so it suits budgets
   of tens of evaluations in a few dimensions. One point is proposed at a
   time (no batches), the objective is assumed deterministic or mildly noisy,
@@ -722,3 +822,14 @@ dispatch["method"].default             # 'laplace'
 - A matching `RandomizationRecord` digest proves the record was not edited,
   not that the experiment followed it; seed and record must be fixed before any
   outcome is seen, and a plan is never re-randomized afterwards.
+- **Raw means in an incomplete block design.** Each treatment meets a
+  different set of blocks, so unadjusted treatment means carry block effects;
+  report `adjusted_means` and the standard error of a difference
+  (`se_difference`) of `analyze_bibd`. A response that depends on the block
+  only has zero adjusted effects but unequal raw means.
+- **A run sheet is not a record of what happened.** `run_sheet_csv` and
+  `run_sheet_markdown` export the intended order and the protocol
+  fingerprint; fill `actual_setting` when the run differs from the plan and
+  amend the protocol (new version with a reason) instead of editing the plan.
+  `audit_randomization` reproduces these records like those of the other
+  plans.

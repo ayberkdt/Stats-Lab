@@ -366,7 +366,9 @@ unmeasured confounding.
 [Optimal and Bayesian experimental design](foundations/experimental-design.md):
 the information matrix, optimality criteria, the equivalence theorem,
 approximate and exact D-optimal designs, local designs for nonlinear models,
-expected information gain, and greedy sequential design.
+expected information gain, greedy sequential design, and blocks, Latin and
+Graeco-Latin squares, incomplete blocks and bounded mixtures (sections 13
+and 14).
 
 - Requires: S7
 - Lab: [`examples/experimental_design_lab.py`](../examples/experimental_design_lab.py)
@@ -477,9 +479,11 @@ repeats, staged experiment campaigns (section 29), thermal correlation and
 IMU attitude measurement (section 30), Bayesian Type A evaluation and the
 value of information (section 31), model discrimination (section 32), and
 errors in variables, gauge studies, stopping rules, smoothing, traceability
-chains and design costs (sections 34 to 39), and provenance records, extended
+chains and design costs (sections 34 to 39), provenance records, extended
 instrument chains, functional measurands, dynamic calibration and structural
-modal updating (sections 41 to 45).
+modal updating (sections 41 to 45), and Bayesian and structural calibration,
+gauge and consensus intervals, e-processes, interpretation records and
+fitted-drift intervals (sections 46 to 50).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py)

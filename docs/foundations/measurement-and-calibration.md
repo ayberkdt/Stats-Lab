@@ -2895,7 +2895,492 @@ MeasurementStudy(
 ).state.value  # draft
 ```
 
-## 46. How the numbers in this guide are checked
+## 46. Structural errors in variables, the classical and the inverse estimator, Bayesian inversion and dark uncertainty
+
+`structural_line_fit` is the structural errors-in-variables line: the true
+reference values are random with a normal law, so the observed pairs are
+bivariate normal and the maximum-likelihood line follows from the sample
+moments. Give a `variance_ratio` (the scale of the errors is then estimated) or
+both `u_x` and `u_z` (the error variances are known). Its relation to the
+functional (Deming) fit is explicit in the result: the slope is the Deming slope
+of the same ratio, `functional_slope`; the error variance is exactly twice the
+functional maximum-likelihood one, `functional_variance_x_error`; and the OLS
+slope is the structural slope times the `reliability` ratio.
+
+`compare_inverse_estimators` returns the classical estimate (invert the
+regression of the indication on the reference, the default) and the inverse
+estimate (regress the reference on the indication, a labelled alternative); the
+second is the first shrunk towards the mean reference by `r^2`, exactly.
+`estimator_error_study` compares their bias and mean squared error by a seeded
+paired simulation with Monte Carlo standard errors. `bayesian_inverse_prediction`
+gives the posterior of the unknown reference value for a declared proper prior
+(`InversePrior.uniform` or `.normal`) on a grid, with mean, standard deviation
+and an equal-tailed interval; with a diffuse prior its mean is the classical
+estimate. The prior is stored with the result.
+
+`dark_uncertainty_fit` adds one extra variance between standards to the stated
+indication uncertainties and estimates it jointly with the line (maximum
+likelihood, or `method="reml"`). The stated-only slope uncertainty is kept
+beside the one with the dark term, so the two are reported separately; a shared
+offset goes into the intercept and is not dark uncertainty.
+`dark_uncertainty_posterior` gives the posterior of the dark standard deviation
+for a declared bound, and `dark_uncertainty_prior_sensitivity` repeats it for
+several bounds. `calibration_coverage_study` simulates the coverage of the
+inverse-prediction interval for declared true parameters and reports it with its
+binomial Monte Carlo standard error; unbounded sets are counted, not truncated. The formulas are recorded as
+[EQ-MEAS-CAL-024] to [EQ-MEAS-CAL-029].
+The exact Lieberman-Miller-Hamilton interval and the Bayesian
+errors-in-variables posterior with latent reference values are not implemented.
+
+```python
+from probstat.measurement import (
+    InversePrior,
+    bayesian_inverse_prediction,
+    calibration_coverage_study,
+    compare_inverse_estimators,
+    dark_uncertainty_fit,
+    dark_uncertainty_posterior,
+    deming_line,
+    estimator_error_study,
+    structural_line_fit,
+)
+
+x = [1.0, 2.1, 2.9, 4.2, 5.1, 5.8, 7.2, 7.9]
+z = [1.3, 2.0, 3.2, 3.9, 5.3, 5.9, 6.8, 8.1]
+fit = structural_line_fit(x, z, variance_ratio=1.0)
+fit.slope  # 0.973055
+fit.intercept  # 0.159427
+deming_line(x, z, 1.0).slope  # 0.973055
+fit.variance_x_error  # 0.0305473
+fit.functional_variance_x_error  # 0.0152736
+fit.reliability  # 0.994119
+known = structural_line_fit(x, z, u_x=0.3, u_z=0.3)
+known.slope  # 0.973055
+known.variance_true  # 5.13329
+
+cmp = compare_inverse_estimators(x, z, 4.0)
+cmp.x_classical  # 3.9435
+cmp.x_inverse  # 3.95051
+cmp.shrinkage  # 0.987947
+post = bayesian_inverse_prediction(x, z, 4.0, InversePrior.uniform(0.0, 10.0))
+post.mean  # 3.93996
+post.sd  # 0.384771
+post.lower  # 3.16674
+post.upper  # 4.7
+study = estimator_error_study(
+    [float(v) for v in range(8)], 2.0, 1.0, 3.0, [0.0, 3.5], replications=1000, seed=11
+)
+study.rows[0].bias_inverse  # 0.791321
+study.rows[1].mse_inverse < study.rows[1].mse_classical  # True
+
+t = [
+    21.521,
+    22.012,
+    22.512,
+    23.003,
+    23.507,
+    23.999,
+    24.513,
+    25.002,
+    25.503,
+    26.01,
+    26.511,
+]
+b = [
+    -0.171,
+    -0.169,
+    -0.166,
+    -0.159,
+    -0.164,
+    -0.165,
+    -0.156,
+    -0.157,
+    -0.159,
+    -0.161,
+    -0.16,
+]
+dark = dark_uncertainty_fit(t, b, 0.002, method="reml")
+dark.tau  # 0.00286931
+dark.u_slope_stated  # 0.000381945
+dark.u_slope  # 0.000667939
+dark.lr_statistic  # 8.46359
+dtau = dark_uncertainty_posterior(t, b, 0.002, 0.05)
+dtau.mean  # 0.00338126
+dtau.upper  # 0.00663152
+cov = calibration_coverage_study(
+    [float(v) for v in range(8)], 2.0, 1.0, 0.5, 3.0, replications=1000, seed=7
+)
+cov.coverage  # 0.961
+cov.mcse  # 0.00612201
+```
+
+## 47. Intervals for gauge variances and consensus dark uncertainty, nested layouts, Phase II charts
+
+A point estimate of a variance component or of the between-laboratory
+variance `tau^2` says little without an interval, and the interval depends on
+the construction, so every result here names its method. For the consensus
+of laboratories, `tau2_q_profile_interval` inverts the generalized Cochran
+statistic `Q(tau^2)`, which falls with `tau^2` and is chi-square with `n - 1`
+degrees of freedom at the true value; an end that would be negative is set to
+zero and noted. `hierarchical_consensus` takes a declared prior on `tau`
+(half-Cauchy, half-normal, or uniform on a stated range), integrates the mean
+out analytically and `tau` on a grid, and returns the posterior of the
+consensus value as a mixture of normals; with two or three results the prior
+sets the width. The interval and the posterior are
+recorded as [EQ-MEAS-ILC-007] and [EQ-MEAS-ILC-008].
+
+For the balanced crossed gauge study, `crossed_mls_intervals` gives
+modified large-sample (Graybill-Wang type) intervals for the repeatability,
+the gauge variance and the total variance, which are non-negative
+combinations of mean squares; single components such as the operator variance
+are differences of mean squares and are refused. `crossed_parametric_bootstrap`
+covers every component and the gauge ratios by a percentile bootstrap that
+draws the four mean squares of the fitted model. The percentile intervals
+under-cover (about 0.82 to 0.87 at the 95 % level in the simulations of the
+tests), so they are reported with their method. `nested_gauge_study` handles
+parts nested in operators with the same raw reporting of negative components.
+A check-standard chart is built in two phases: `phase_one_check_standard`
+fixes the center and limits, and `phase_two_shewhart` and
+`check_standard_monitor` (EWMA or CUSUM) apply them, without re-estimating, to
+new readings. The gauge intervals, the nested
+layout and the charts are recorded as [EQ-MEAS-MSA-011] to [EQ-MEAS-MSA-014].
+
+```python
+from probstat.measurement import (
+    check_standard_monitor,
+    crossed_mls_intervals,
+    crossed_parametric_bootstrap,
+    hierarchical_consensus,
+    nested_gauge_study,
+    phase_one_check_standard,
+    phase_two_shewhart,
+    tau2_q_profile_interval,
+)
+
+x = [10.12, 10.31, 9.95, 10.48, 10.05, 10.62]
+u = [0.05, 0.08, 0.06, 0.10, 0.05, 0.09]
+q = tau2_q_profile_interval(x, u)
+q.q_at_zero  # 57.5835
+q.tau2_lower  # 0.0204157
+q.tau2_upper  # 0.40308
+hb = hierarchical_consensus(x, u, prior="half-cauchy", prior_scale=0.1)
+hb.mu_mean  # 10.2443
+hb.mu_lower  # 10.0127
+hb.mu_upper  # 10.4849
+hb.tau_median  # 0.238521
+
+grr = [
+    [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],
+    [[12.2, 12.0], [12.5, 12.6], [12.1, 12.2]],
+    [[9.4, 9.6], [9.9, 9.8], [9.5, 9.3]],
+    [[11.0, 11.2], [11.4, 11.3], [10.9, 11.1]],
+    [[13.1, 12.9], [13.4, 13.3], [13.0, 13.2]],
+]
+mls = crossed_mls_intervals(grr)
+mls.repeatability.lower  # 0.00763959
+mls.repeatability.upper  # 0.0335349
+mls.grr_variance.estimate  # 0.0465
+mls.grr_variance.lower  # 0.0209847
+mls.grr_variance.upper  # 1.37606
+boot = crossed_parametric_bootstrap(grr, replicates=999, seed=1)
+boot.intervals["percent_study_variation"].estimate  # 14.7045
+boot.intervals["percent_study_variation"].lower  # 6.05388
+boot.intervals["percent_study_variation"].upper  # 40.1712
+
+nested = [
+    [[10.1, 10.3], [12.2, 12.0], [9.4, 9.6]],
+    [[10.4, 10.2], [12.5, 12.6], [9.9, 9.8]],
+]
+nst = nested_gauge_study(nested)
+nst.components["repeatability"]  # 0.015
+nst.components["part"]  # 1.94375
+nst.components["operator"]  # -0.605417
+
+check = [10.02, 9.97, 10.05, 9.99, 10.01, 9.96, 10.04, 10.00, 9.98, 10.03]
+limits = phase_one_check_standard(check)
+limits.center  # 10.005
+limits.sigma_hat  # 0.0443113
+limits.ucl  # 10.1379
+later = [10.03, 10.06, 10.05, 10.08, 10.07, 10.09, 10.06, 10.10]
+phase_two_shewhart(limits, later).first_signal  # None
+ewma = check_standard_monitor(limits, later, chart="ewma", smoothing=0.2, width=3.0)
+ewma.first_signal  # 5
+cusum = check_standard_monitor(limits, later, chart="cusum", k=0.5, h=5.0)
+cusum.first_signal  # 6
+```
+
+The gauge variance interval of the fixture runs from 0.021 to 1.38 because
+the operator mean square has only two degrees of freedom; the nested example
+shows a negative operator component, reported as computed. The later readings
+sit about 1.5 standard deviations above the Phase I center: no point crosses
+the 3-sigma limit, while the EWMA and the CUSUM signal at the sixth and
+seventh reading.
+
+## 48. E-process, non-normal assurance and a sequential plan in the protocol
+
+A confidence sequence is read at any stopping time; its running e-value form
+for a normal mean with known variance is the mixture martingale
+`E_n = sqrt(m / (n + m)) exp(S_n^2 / (2 sigma^2 (n + m)))`. Stopping at the
+first `E_n >= 1/alpha` controls the type I error by Ville's inequality, and the
+stop is the first exclusion of the null mean by the confidence sequence of
+section 36. Assurance averages the power of the one-sided z test over a design
+prior; for a prior that is not normal (a normal mixture, a Student t) it is
+estimated by Monte Carlo with its standard error, and a single normal component
+or a very large number of degrees of freedom returns the closed form. A
+sequential plan (looks, rule, boundaries) is written into the analysis text of
+an `ExperimentProtocol`, so the protocol fingerprint changes with the plan and
+the plan is fixed before the first run. The formulas are recorded as
+[EQ-MEAS-PLAN-015] to [EQ-MEAS-PLAN-017]. Confidence sequences for bounded means
+(empirical-Bernstein, betting) and the unknown-variance e-process are not
+implemented.
+
+```python
+from probstat.design import (
+    ExperimentProtocol,
+    MixtureDesignPrior,
+    ProtocolFactor,
+    StudentTDesignPrior,
+    attach_sequential_plan,
+    mixture_assurance,
+    monte_carlo_assurance,
+    normal_assurance,
+    normal_mean_e_process,
+    sequential_plan,
+    sequential_plan_of,
+)
+
+data = [0.9, 1.4, 0.2, 1.1, 1.8, 0.7, 1.5, 1.2, 0.6, 1.9]
+proc = normal_mean_e_process(
+    data, null_mean=0.0, sigma=1.0, alpha=0.05, prior_count=4.0
+)
+mix = MixtureDesignPrior((0.7, 0.3), (0.3, 1.0), (0.2, 0.5))
+mc_mix = monte_carlo_assurance(mix, 1.0, 50, replications=20000, seed=1)
+mc_t = monte_carlo_assurance(
+    StudentTDesignPrior(0.4, 0.2, 5.0), 1.0, 50, replications=20000, seed=1
+)
+plan = sequential_plan([0.2, 0.4, 0.6, 0.8, 1.0], rule="pocock-constant")
+base = ExperimentProtocol(
+    "drift trial",
+    (ProtocolFactor("arm", ("control", "treated")),),
+    "offset / mV",
+    "two-sample z test",
+)
+fixed = attach_sequential_plan(base, plan)
+
+proc.stop_index  # 10
+proc.anytime_p_value  # 0.0195657
+mixture_assurance(mix, 1.0, 50)  # 0.704905
+mc_mix.assurance  # 0.705792
+mc_mix.mcse  # 0.00236371
+mc_t.assurance  # 0.737597
+normal_assurance(0.4, 0.2, 1.0, 50)  # 0.752803
+plan.boundaries[0]  # 2.41318
+sequential_plan_of(fixed) == plan  # True
+fixed.fingerprint() == base.fingerprint()  # False
+```
+
+## 49. Interpretation records: a claim with its estimand, interval and decision rule
+
+A number is not yet a scientific statement. `ScientificObjective` fixes what the claim is about before the analysis: the estimand and population, the response and contrast with units, the design (a randomized design names its experimental unit, an observational design states its causal assumptions), the minimum meaningful effect, the hypothesis family, the endpoint role, the margin and the prospective plan. `InterpretationRecord` holds the effect, the interval with its semantics (kind, level, one- or two-sided, single, pointwise, joint or simultaneous), the decision rule, the decision and the assumptions, valid scope, warnings, data identifiers and alternative analyses, the last group in a `ResultEvidence`. `interpretation_from_equivalence` and `interpretation_from_noninferiority` derive the decision from an existing TOST or noninferiority result instead of taking it as text. In the example the large two-sided p-value of the difference `0.1` with standard error `0.3` and margin `0.5` is stored, and the decision is `inconclusive`: the 90 % interval reaches `0.593456`, beyond the margin. The noninferiority bound `-0.393456` lies inside `-0.5`, so that claim is `supported`; neither says anything about superiority.
+
+The record has a canonical JSON form and a SHA-256 digest, and `interpretation_report` writes a Markdown report from it. A post-hoc or exploratory objective cannot be labelled confirmatory, and the label `validated` is refused unless a run-level leakage report (`check_run_leakage`) shows no shared run, no shared record and no missing run identifier. The report contains no confirmation phrase. The decision rule is recorded as [EQ-MEAS-INT-009].
+
+```python
+from probstat.measurement import (
+    InterpretationRecord,
+    ScientificObjective,
+    check_run_leakage,
+    equivalence_from_summary,
+    interpretation_from_equivalence,
+    interpretation_from_noninferiority,
+    interpretation_report,
+    noninferiority_test,
+)
+
+objective = ScientificObjective(
+    "mean difference, test minus reference",
+    "units of lot A",
+    "reading in mV",
+    "test minus reference",
+    units="mV",
+    experimental_unit="unit",
+    hypothesis_family="equivalence",
+    decision_margin=0.5,
+)
+common = dict(
+    protocol_id="protocol-3",
+    analysis_model="normal difference, known standard error",
+    assumptions=["normal sampling distribution of the difference"],
+    valid_scope="lot A at 20 degC",
+    data_ids=["run-1", "run-2"],
+)
+summary = equivalence_from_summary(0.1, 0.3, 0.5, alpha=0.05)
+record = interpretation_from_equivalence("claim-1", objective, summary, **common)
+margin_result = noninferiority_test(0.1, 0.3, 0.5, alpha=0.05)
+one_sided = interpretation_from_noninferiority(
+    "claim-2", objective, margin_result, **common
+)
+report = interpretation_report(record)
+rebuilt = InterpretationRecord.from_json(record.canonical_json())
+leak = check_run_leakage([("a", "r1")], [("b", "r1")])
+
+record.decision  # 'inconclusive'
+record.p_value  # 0.738883
+record.interval[0]  # -0.393456
+record.interval[1]  # 0.593456
+record.level  # 0.9
+one_sided.decision  # 'supported'
+one_sided.interval[0]  # -0.393456
+one_sided.level  # 0.95
+rebuilt.digest() == record.digest()  # True
+len(record.digest())  # 71
+report.splitlines()[0]  # '# Interpretation record claim-1'
+"not evidence of equivalence" in record.evidence.warnings[0]  # True
+leak.clean  # False
+leak.shared_runs  # ('r1',)
+```
+
+## 50. Several uncertain inputs, regression EVSI and intervals from a fitted drift
+
+A partial EVPI answers which uncertain inputs are worth learning before
+deciding. `multi_parameter_partial_evpi` takes joint draws of the inputs of
+interest and the net benefit of every decision, regresses each net benefit on
+the monomials of the standardized inputs, and reports
+`mean max_d g_d - max_d mean g_d` for the fitted conditional means `g_d`.
+`degree=2` is the full quadratic basis (constant, inputs, squares and all
+pairwise products); left to itself the function picks the smallest degree
+within a tolerance of the best leave-one-out residual sum, and the bootstrap
+standard error holds that basis fixed. The error it reports is therefore the
+sampling error: a basis that is too poor (an additive basis for a product of
+two inputs, say) is biased by more than the printed error. For a linear net
+benefit of independent normal inputs the exact value is available
+(`linear_gaussian_partial_evpi`), and the estimates below lie within their
+errors of it.
+
+`regression_evsi` is the same regression with a summary of simulated data in
+place of the input: draw the parameter from the prior, the data from its
+likelihood, keep a summary statistic (a mean, several statistics) and the
+net benefit at the sampled parameter. The fitted values estimate the
+conditional expectation of the net benefit given the summary, so the estimate
+is the EVSI of that summary, and a summary that is not sufficient for the
+decision is worth less than the data. For the fixture of one reading with
+noise variance 0.5 against a prior of mean 0.3 and variance 1 the exact EVSI
+is 0.197478.
+
+`conformity_decision_problem` states an accept-or-reject conformity decision
+as a `risk.DecisionProblem` with the states conforming and nonconforming and
+the loss matrix of the false-accept and false-reject losses, so the finite
+machinery (expected values, EVPI, preposterior analysis) applies unchanged.
+`conformity_retest_value` values a retest whose reading is recorded in
+classes between given cuts: the class likelihoods come from the bivariate
+normal distribution function, and the value rises with finer classes towards
+the continuous retest and never exceeds it. The retest cost is subtracted
+for the net value; none of this certifies a requirement. The
+value-of-information formulas are recorded as [EQ-MEAS-VOI-010] to
+[EQ-MEAS-VOI-013].
+
+The fitted drift of section 38 now feeds the interval rule. A linear drift
+fitted to a history with out-of-tolerance entries gives the predictive law
+`N(a + b t, sigma^2 + Var(a + b t))` with the covariance of the fit, cross
+term included, and `recalibration_interval_from_fit` returns the longest
+candidate whose risk stays within the limit, never beyond the policy maximum,
+beside the plug-in risks that ignore the parameter uncertainty. A fit that
+did not converge, or has no covariance when the covariance is requested, is
+refused. `holdout_drift_check` fits the early inspections and compares the
+later ones with the prediction (standardized residuals of exact entries,
+predicted probabilities of interval entries) without any pass or fail
+threshold. These two are recorded as [EQ-MEAS-TRC-006] and
+[EQ-MEAS-TRC-007].
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    DriftObservation,
+    fit_linear_drift,
+    fitted_drift_risks,
+    holdout_drift_check,
+    recalibration_interval_from_fit,
+)
+from probstat.risk import (
+    ThreeActionSpec,
+    conformity_decision_problem,
+    conformity_retest_value,
+    linear_gaussian_evsi,
+    linear_gaussian_partial_evpi,
+    multi_parameter_partial_evpi,
+    regression_evsi,
+)
+
+means, variances, coefficients = (0.3, 0.1, -0.2), (1.0, 1.0, 1.0), (1.0, 0.5, 0.7)
+linear_gaussian_partial_evpi(means, variances, coefficients, [0])  # 0.302707
+linear_gaussian_partial_evpi(means, variances, coefficients, [0, 1])  # 0.348876
+linear_gaussian_partial_evpi(means, variances, coefficients, [0, 1, 2])  # 0.427896
+rng = random.Random(1)
+n = 1500
+theta = [[rng.gauss(m, 1.0) for _ in range(n)] for m in means]
+noise = [rng.gauss(0.0, 1.0) for _ in range(n)]
+accept = [a + 0.5 * b + 0.7 * c + e for a, b, c, e in zip(*theta, noise, strict=True)]
+benefit = [accept, [0.0] * n]
+pair = multi_parameter_partial_evpi(theta[:2], benefit, degree=2, bootstrap=30, seed=2)
+pair.value  # 0.352541
+pair.standard_error  # 0.0276534
+pair.n_terms  # 6
+alone = multi_parameter_partial_evpi(theta[:1], benefit, degree=1, bootstrap=0)
+alone.value  # 0.311599
+linear_gaussian_evsi((0.3,), (1.0,), (1.0,), (1.0,), 0.5)  # 0.197478
+prior = [rng.gauss(0.3, 1.0) for _ in range(n)]
+reading = [t + rng.gauss(0.0, math.sqrt(0.5)) for t in prior]
+sample = regression_evsi([reading], [prior, [0.0] * n], bootstrap=30, seed=3)
+sample.value  # 0.21272
+sample.standard_error  # 0.0109554
+sample.degree  # 1
+spec = ThreeActionSpec(10.0, 5.0, 1.0, 0.05, 0.5)
+problem = conformity_decision_problem(9.6, 0.8, spec)
+problem.optimal_decision()  # reject
+problem.expected_value_of_perfect_information()  # 0.691462
+coarse = conformity_retest_value(9.6, 0.8, spec, [9.8])
+coarse.evsi  # 0.218521
+fine = conformity_retest_value(9.6, 0.8, spec, [9.0, 9.4, 9.8, 10.2, 10.6])
+fine.evsi  # 0.272139
+fine.continuous_evsi  # 0.272139
+fine.net_value  # 0.222139
+rng = random.Random(7)
+history = []
+for _ in range(36):
+    t = rng.uniform(0.0, 12.0)
+    d = 0.02 + 0.03 * t + rng.gauss(0.0, 0.05)
+    history.append(
+        DriftObservation.exact(t, d)
+        if d < 0.3
+        else DriftObservation.out_of_tolerance(t, 0.3)
+    )
+fit = fit_linear_drift(history)
+fit.slope  # 0.0304395
+fit.slope_standard_error  # 0.0031075
+fit.n_censored  # 8
+risks = fitted_drift_risks(fit, 0.3, [3.0, 6.0, 9.0, 12.0])
+risks[1]  # 0.0255425
+risks[3]  # 0.944861
+plan = recalibration_interval_from_fit(
+    fit,
+    tolerance=0.3,
+    risk_limit=0.05,
+    candidates=[float(k) for k in range(1, 25)],
+    policy_maximum=18.0,
+)
+plan.recommendation.interval  # 6.0
+plan.recommendation.risk_at_interval  # 0.0255425
+plan.plug_in_risks[5]  # 0.0235547
+check = holdout_drift_check(history, cutoff_time=6.0)
+check.n_train  # 19
+check.n_heldout  # 17
+check.mean_z  # 0.00570613
+check.rms_z  # 0.737548
+```
+
+## 51. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -3274,3 +3759,43 @@ them.
   reference" column open for the rows whose references need R, PyDynamic or
   Consensus Builder, and a quick run (five seeds) is a consistency check of
   the harness, not coverage evidence.
+- The structural and the functional errors-in-variables fits give the same
+  slope but not the same error variance: the functional maximum-likelihood
+  estimate is exactly half of the structural one (0.01527 against 0.03055 on the
+  Deming data). Compare variances only inside one model.
+- A flat improper prior on the unknown reference value gives no posterior (its
+  tail decays like `1 / x0`), so `bayesian_inverse_prediction` needs a proper
+  prior that you declare, and the result carries it. Likewise the posterior of
+  the dark standard deviation depends on the declared bound `tau_max`; check
+  `edge_density_ratio` and `dark_uncertainty_prior_sensitivity` before quoting
+  it. Maximum-likelihood dark variances are biased low in small samples; prefer
+  `method="reml"`.
+- A percentile parametric bootstrap interval for a variance component is not
+  a 95 % interval: in 300 simulated 5 x 3 x 2 studies it covered the gauge
+  variance in 82 % of runs, against 96 % for the modified large-sample
+  interval. Read the method name next to the interval.
+- Re-estimating the control limits from the data being monitored absorbs the
+  shift into the limits; Phase II uses the Phase I limits unchanged, and a
+  Phase I chart with points beyond its limits is refused until they are dealt
+  with.
+- An e-process stopped at `E_n >= 1/alpha` is valid only for the mixing count
+  `m` and the known `sigma` declared before the data; choosing `m` after
+  looking, or plugging in an estimated `sigma`, voids the guarantee.
+- Monte Carlo assurance with a heavy-tailed design prior differs from the
+  normal closed form with the same location and scale; report the prior family
+  next to the number, and the standard error with it.
+- A two-sided p-value above `alpha` is not equivalence: `interpretation_from_equivalence` stores it with a warning, and the decision comes from the `1 - 2 alpha` interval against the margins. A failed noninferiority test is `inconclusive`, never "inferior".
+- `validated` is not a free label. Without a clean run-level leakage report the record accepts only `none` or `calibrated`, and a record whose objective is post hoc or an exploratory endpoint must carry the exploratory status.
+- The standard error of a regression partial EVPI or EVSI is the bootstrap
+  error with the basis fixed. It does not contain the bias of a basis that
+  cannot represent the net benefit: with `interactions=False` or a degree that
+  is too low a product of inputs is missed by more than the printed error, so
+  compare degrees (`press_by_degree`) and, when a closed form exists, check
+  against it. A regression EVSI is the value of the summary, not of the data.
+- A recommended interval from a fit rests on the asymptotic covariance of a
+  maximum-likelihood fit, which is unreliable for a short history, and the
+  predictive deviation includes the scatter of an as-found reading. When the
+  mean deviation is still inside the tolerance the plug-in risk is lower than
+  the risk with the parameter uncertainty; compare both before shortening or
+  extending an interval, and read `warnings` for a drift rate within one
+  standard error of zero.
