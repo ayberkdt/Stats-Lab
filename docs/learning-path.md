@@ -494,7 +494,10 @@ meta-regression, Kenward-Roger tests and digital certificates (sections 64 to
 69), and leap seconds and rotations, structural standard errors and a Bayesian
 line, crossover designs and orthogonal squares, ARMAX and IIR cascades, the
 unscented smoother and Student-t fusion, and two-sided conformity (sections 70
-to 75).
+to 75), and quantized chains with influence quantities, a printed NIST fraction
+and inter-block information, regularized deconvolution, Wald sequential tests,
+the cubature smoother and correlated sensors, and heterogeneity estimators
+(sections 76 to 81).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

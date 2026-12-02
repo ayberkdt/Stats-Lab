@@ -716,6 +716,71 @@ the mathematics re-derived.
   the capability figures, FX-14-GLOBAL-RISK; the retest against quadrature
   and simulation, the pair against grid normalisation, quadrature and a
   simulation of lots.
+- `measurement.instrument_chain_influence` (the exact code law, moments and
+  log-likelihood of a quantized reading through noise with a standard deviation
+  `a + b |level|` or a mixture of shifted normal components, for the chains that
+  end in a heteroscedastic or contaminated-normal stage and a quantizer; the
+  play operator of half-width `h` with its state and time carried along a
+  scan, the up and down branches `2 h` apart and a stage that declares the path
+  so that the inverse adapters accept it; `y = g (1 + a (T - T0)) (1 + r t) x +
+  c z + b` with its sensitivities and first-order variance and record
+  covariance) and `workflow.chain_holdout` (`chain_holdout`: standardized
+  prediction errors and the Mahalanobis statistic of a second run after a fit
+  through the adapter; `noise_parameter_coverage`: seeded coverage of the
+  Laplace intervals of chain and noise parameters), with EQ-MEAS-INST-010 to
+  EQ-MEAS-INST-014 and ADR-0204.
+- **Sonoluminescent parity, fold-over aliasing and inter-block information**
+  (experimental, ADR-0205). `design.fractional_parity`: the handbook
+  numbering of effects (`nist_label`, `word_from_nist_label`), an alias-effect
+  table with the effect of every confounded word, the ranking and the
+  cumulative residual standard deviation (`alias_effect_table`), the
+  reproduction of NIST/SEMATECH section 5.6.2 (mean 110.60625, `X1*X3` 70.0125,
+  residual standard deviation 94.9 to 16.8, with the printed `X2` effect
+  -78.6126, `X3` = 63.5 and the `X1 X5` coefficient of the prediction equation
+  reported as not following from the data), the surviving and block-confounded
+  defining words of a fold-over checked against a column comparison
+  (`foldover_aliasing`, `empirical_alias_sets`; a full fold-over of the
+  sonoluminescent fraction repeats its 16 runs), and intra-block, inter-block
+  and weighted estimates of the treatment effects of a balanced incomplete
+  block design with estimated or supplied variances (`interblock_analysis`,
+  `interblock_weights`, `combined_contrast_variance`), equal to exact
+  generalized least squares at the true weights and checked by seeded
+  simulation.
+- `measurement.deconvolution_regularized`: Tikhonov deconvolution built from an impulse response with the regularization bias and the exact mean-squared-error decomposition for a known signal (`regularized_deconvolution`, `RegularizedDeconvolution`), the frequency-domain Wiener filter of stated signal and noise spectra for a circular convolution, equal to the Tikhonov estimate for white priors (`wiener_deconvolution`, `WienerDeconvolution`, `circulant_matrix`), and the first-order propagation of the impulse-response covariance into the deconvolved signal with the cross-covariance between the estimate and the coefficients (`uncertain_operator_deconvolution`, `UncertainOperatorDeconvolution`), checked against exact rational arithmetic, a dense Bayesian posterior, central differences and seeded Monte Carlo (ADR-0206, EQ-MEAS-SIG-060 to -063).
+- `design.sequential_wald`: the item-by-item binomial sequential sampling plan of the NIST/SEMATECH handbook with its printed example and table for `n = 1` to `26` (`binomial_sequential_plan`, `sequential_plan_table`, `binomial_sequential_decide`), Wald's sequential test for a binomial proportion and for a normal mean with known variance with the approximate operating characteristic and average sample number from `E[exp(h Z)] = 1` (`binomial_wald_approximation`, `normal_wald_approximation`) and the exact outcome law and average sample number of the truncated test by enumeration and by recursive integration (`binomial_sequential_exact`, `normal_sequential_exact`, `normal_sequential_plan`, `normal_sequential_decide`), and a one-sided group-sequential plan with a conditional-power futility boundary and exact stopping probabilities (`conditional_power`, `conditional_power_futility_boundaries`, `one_sided_futility_plan`); the approximations are checked against the exact values and seeded simulation (ADR-0207).
+- Added `measurement.cubature_smoother` (`cubature_rts_smoother`,
+  `cubature_kalman_filter`, `cubature_expectation`, `cubature_unit_points`,
+  `CubatureSmoothed`, `CubatureFiltered`: the third-order spherical
+  cubature rule, the additive cubature Kalman filter and the cubature
+  Rauch-Tung-Striebel smoother as printed in Algorithms 3.26, 3.27 and 4.8
+  of the Särkkä course booklet, equal to the linear smoother at 1e-10 on a
+  linear model and to the unscented smoother with `alpha = 1`, `beta = 0`,
+  `kappa = 0` on a pendulum), `measurement.sbc_thinning` (`thinning_rule`,
+  `thin_chain`, `thinned_posterior_sampler`, `ThinningRule`: thinning of
+  autocorrelated posterior draws by effective sample size for
+  `inference.simulation_based_calibration`, Algorithm 2 of Talts et al.
+  Section 5.1; an AR(1) chain targeting a known posterior is rejected by the
+  rank test without thinning, p = 1.3e-12, and not with it, p = 0.25) and
+  `measurement.fusion_correlated` (`common_mode_covariance`,
+  `assemble_block_covariance`, `correlated_gls_fusion`, `cholesky_t_fusion`,
+  `cholesky_t_log_likelihood`: generalized least squares with correlation
+  across sensors, and Student-t scale-mixture weights per whitened reading
+  inside a correlated block, checked against brute-force maximisation and
+  simulation), EQ-MEAS-FUS-040 to 045 and ADR-0208.
+- `measurement.meta_heterogeneity` and `measurement.dark_uncertainty_tests`
+  (experimental, ADR-0209, [EQ-MEAS-INT-030] to [EQ-MEAS-INT-032],
+  [EQ-MEAS-CAL-040], [EQ-MEAS-CAL-041]): the Hedges, DerSimonian-Laird,
+  Sidik-Jonkman, Paule-Mandel, ML and REML estimators of `tau^2` for the
+  random-effects model (the REML results, the Q-profile interval, the 13-row
+  leave-one-out table and the exact permutation `p = 0.0015` of the metafor BCG
+  example reproduced), the Q-profile interval linked to the model with the
+  limits of `I^2` and `H^2`, exact and sampled permutation tests of the mean
+  and of moderators, the reference law `(1/2) chi^2_0 + (1/2) chi^2_1` of the
+  likelihood-ratio statistic of a variance component on the boundary with a
+  test of dark uncertainty for a consensus of laboratories and for a
+  calibration line and a seeded null study, and dark uncertainty with
+  uncertain reference values (the reference variance added to each laboratory,
+  equal to the existing fit at zero).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

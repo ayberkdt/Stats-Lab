@@ -5014,7 +5014,572 @@ lot.producer_risk  # 0.181169
 indep.producer_risk  # 0.18142
 ```
 
-## 76. How the numbers in this guide are checked
+## 76. Quantized chains with mixed noise, play scans and influence quantities
+
+A quantizer that follows noisy electronics sees a level `mu` plus an error that
+is rarely one fixed normal. `measurement.instrument_chain_influence` gives the
+exact law of the reading when the standard deviation grows with the level,
+`s(mu) = a + b |mu|`, and when the error is a mixture of normal components with
+weights, shifts and their own `a`, `b` [EQ-MEAS-INST-010]. The probability of a
+code is the weighted sum of the normal-cdf differences over its bin, so one
+component and zero slope reproduce `Quantizer.code_probabilities` exactly; the
+mean and variance of the reading follow by summing over the codes, and the
+noise does not remove the quantization bias when it is a fraction of a step.
+`chain_quantized_log_likelihood` scores codes recorded through a chain that ends
+in a heteroscedastic or contaminated-normal stage and a quantizer, a case the
+base chain refuses; it equals the base chain at zero slope.
+
+Hysteresis enters as the play operator of half-width `h`: the output stays while
+the input moves inside the band and follows it at distance `h` otherwise
+[EQ-MEAS-INST-011]. `PlayScan` carries the state and the time of the last
+reading from one reading to the next and refuses a time that does not increase,
+because reordering a path changes the answer. On an ascending sweep the output
+is `x - h`, on the descending sweep `x + h`, so the gap is exactly `2 h` except
+in the last `2 h` below the top, where it is the remaining distance.
+`KnownPathPlayStage` states the path and the half-width inside a chain, which is
+what lets the inverse adapters accept it: for a fixed path the latent map is
+smooth in the gain and offset after the play.
+
+`InfluenceResponseStage` is `y = g (1 + a (T - T0)) (1 + r t) x + c z + b`, a
+temperature coefficient, a linear aging of the gain and a cross-sensitivity to a
+second input, with the sensitivities to all eight inputs and the first-order
+variance and record covariance [EQ-MEAS-INST-012]. The gain, the coefficients
+and the offset are one unknown for the whole record and so correlate the
+samples. Finally `chain_holdout` fits a chain on one run through the adapter and
+reports, for a second run, the standardized prediction errors with the
+predictive covariance `Gamma + J C J'` and the Mahalanobis statistic of the run
+[EQ-MEAS-INST-013]; `noise_parameter_coverage` reports how often the Laplace
+intervals of the noise parameters hold the truth [EQ-MEAS-INST-014].
+
+```python
+import random
+from probstat.measurement import (
+    AffineResponse,
+    HeteroscedasticNoiseStage,
+    InfluenceResponseStage,
+    KnownPathPlayStage,
+    MeasurementChain,
+    NoiseComponent,
+    NoiseStage,
+    PlayScan,
+    Quantizer,
+    QuantizeStage,
+    ResponseStage,
+    WhiteNoise,
+    chain_quantized_log_likelihood,
+    hysteresis_loop,
+    quantized_code_law,
+    quantized_law_moments,
+)
+from probstat.workflow import chain_holdout
+
+quant = Quantizer(1.0, 0.0, -5, 5)
+comps = [NoiseComponent(0.7, 0.3, 0.1), NoiseComponent(0.3, 1.2, 0.0, 0.4)]
+law = quantized_code_law(quant, 2.2, comps)
+mom = quantized_law_moments(quant, 2.2, comps)
+hetero = quantized_law_moments(quant, 2.3, [NoiseComponent(1.0, 0.2, 0.15)])
+chain = MeasurementChain(
+    [
+        ResponseStage(AffineResponse(1.0, 0.0)),
+        HeteroscedasticNoiseStage(0.2, 0.15),
+        QuantizeStage(quant),
+    ]
+)
+loop = hysteresis_loop(0.25, [0.5 * k for k in range(21)])
+scan = PlayScan(0.25, 0.0)
+stage = InfluenceResponseStage(
+    2.0,
+    0.0,
+    temperature_coefficient=0.004,
+    reference_temperature=20.0,
+    temperature=25.0,
+)
+prop = stage.propagate(
+    [1.0, 3.0], 1.0, {"T": 0.8, "gain": 0.05}, shared_temperature=True
+)
+
+
+def build(theta):
+    return MeasurementChain(
+        [
+            KnownPathPlayStage(0.2, -1.0),
+            ResponseStage(AffineResponse(theta[0], theta[1])),
+            NoiseStage(WhiteNoise(0.5)),
+        ]
+    )
+
+
+q_fit = [-1.0, 0.0, 1.0, 2.0, 3.0, 2.0, 1.0, 0.0, -1.0, -2.0] * 2
+q_new = [-1.5, -0.5, 0.5, 1.5, 2.5, 1.5, 0.5, -0.5]
+rng = random.Random(5)
+y_fit = list(build((2.0, 0.5)).simulate(q_fit, 1.0, rng).output)
+y_new = list(build((2.0, 0.5)).simulate(q_new, 1.0, rng).output)
+hold = chain_holdout(
+    build, q_fit, y_fit, q_new, y_new, prior_mean=(1.8, 0.2), prior_sd=(0.5, 0.3)
+)
+
+law[2]  # 0.526355
+mom.mean  # 2.31645
+mom.bias  # 0.116452
+mom.variance  # 0.720754
+hetero.variance  # 0.381490
+chain_quantized_log_likelihood(chain, [0, 2, 2], [0.3, 2.2, 2.3])  # -1.26762
+loop.gap[0]  # 0.5
+loop.gap[18]  # 0.5
+loop.gap[20]  # 0.0
+scan.run([0.0, 1.0, 2.0, 3.0], [1.0, 2.0, 1.0, 0.0])  # (0.75, 1.75, 1.25, 0.25)
+prop.variance[0]  # 0.00264196
+prop.covariance[0][1]  # 0.00792588
+hold.theta[0]  # 1.97028
+hold.mahalanobis  # 6.52705
+hold.p_value  # 0.588409
+```
+
+## 77. Reading a printed fraction, folding it over and recovering inter-block information
+
+The NIST/SEMATECH handbook analyses sonoluminescent light intensity with a
+16-run `2^(7-3)` fraction (generators `5 = 234`, `6 = 134`, `7 = 123`).
+`alias_effect_table` returns one effect per alias set, ranked by absolute
+size, with the effect of every member word and the cumulative residual
+standard deviation [EQ-MEAS-DOE-041]; `nist_label("BG")` is the handbook's
+`27` [EQ-MEAS-DOE-040]. On the handbook's data the mean is 110.60625, the
+largest effect is `X2` at -78.6125 (the page prints -78.6126), the third is
+the set `X1*X3 = X2*X7 = X4*X6` at 70.0125, and the residual standard
+deviation falls from 94.9 for the mean alone to 16.8 after seven sets. Two
+printed items do not follow from the data: the prediction equation's `X1 X5`
+coefficient -31.7313 is half the effect of `X2*X3 = X4*X5 = X1*X7` (the
+effect of `X1*X5` is -0.5625), and `X3` is printed as 63.5 where the data
+give 63.8125.
+
+`foldover_aliasing` derives what a fold-over does and checks it by comparing
+the columns of the combined runs [EQ-MEAS-DOE-042]. A defining word with an
+odd number of reversed letters becomes confounded with the block indicator of
+the two halves; one with an even number stays defining. All seven defining
+words of this fraction have four letters, so a full fold-over repeats the
+same 16 settings and adds nothing; folding on `X2` alone keeps three words
+and frees the interactions of `X2`.
+
+For a balanced incomplete block design with random block effects,
+`interblock_analysis` gives the within-block estimate of the treatment
+effects, the estimate from the block totals, and their combination with
+weights proportional to the inverse variances [EQ-MEAS-DOE-043],
+[EQ-MEAS-DOE-044]. The variances are estimated from the data unless they are
+supplied; the combined variance then treats the weights as known and is
+optimistic. With `sigma = 1` and `sigma_b = 0.5` on 5 treatments in 10 blocks
+of 3, a difference has variance 0.4 within blocks, 3.5 from block totals and
+0.358974 combined.
+
+```python
+from probstat.design import (
+    all_subsets_bibd,
+    alias_effect_table,
+    foldover_aliasing,
+    fractional_factorial,
+    interblock_analysis,
+    nist_label,
+)
+
+design = fractional_factorial(4, {"E": "BCD", "F": "ACD", "G": "ABC"})
+y = [
+    80.6,
+    66.1,
+    59.1,
+    68.9,
+    75.1,
+    373.8,
+    66.8,
+    79.6,
+    114.3,
+    84.1,
+    68.4,
+    88.1,
+    78.1,
+    327.2,
+    77.6,
+    61.9,
+]
+table = alias_effect_table(design, y)
+every = foldover_aliasing(design, None, max_order=4)
+on_x2 = foldover_aliasing(design, "B", max_order=4)
+
+blocks = [[str(t) for t in b] for b in all_subsets_bibd(5, 3).blocks]
+tau = [2.0, -1.0, 0.5, -0.5, -1.0]
+beta = [0.4, -0.3, 0.8, -0.6, 0.1, 0.5, -0.9, 0.2, 0.7, -0.4]
+data = [
+    [
+        10.0 + tau[int(t)] + beta[j] + ((3 * j + 7 * i) % 5 - 2) / 5.0
+        for i, t in enumerate(block)
+    ]
+    for j, block in enumerate(blocks)
+]
+fit = interblock_analysis(blocks, data)
+known = interblock_analysis(blocks, data, 1.0, 0.25)
+
+nist_label("BG")  # 27
+table.mean  # 110.606
+table.effects[0].effect  # -78.6125
+table.effects[2].effect  # 70.0125
+table.residual_sd[0]  # 94.9108
+table.residual_sd[7]  # 16.8176
+every.repeats_original_runs  # True
+len(on_x2.surviving_words)  # 3
+fit.intra_effects[0]  # 1.92
+fit.inter_effects[0]  # 2.6
+fit.combined_effects[0]  # 1.95092
+fit.sigma2  # 0.122222
+fit.sigma_b2  # 0.130333
+fit.intra_variance  # 0.0488889
+fit.combined_variance  # 0.0466662
+known.combined_variance  # 0.358974
+```
+
+## 78. Regularized deconvolution, the Wiener filter and an uncertain operator
+
+A sensor with a known impulse response `h` turns a signal `x` into `y = H x + e`, with the causal Toeplitz matrix `H[i][j] = h[i - j]`. `regularized_deconvolution` builds that matrix from the impulse response and calls the Tikhonov routine `tikhonov_deconvolution` of `measurement.dynamic_calibration`, with the parameter fixed, chosen by the discrepancy principle or by generalized cross-validation. When the true signal is known it adds the regularization bias `(R - I) x` and the exact decomposition `E ||x_hat - x||^2 = trace(G S G') + ||(R - I) x||^2` (EQ-MEAS-SIG-060). The sampling covariance and the bias stay separate quantities, as before; the model error is not in either.
+
+`wiener_deconvolution` is the frequency-domain filter for a circular (periodic) convolution with a stated signal spectrum and noise spectrum, `W_k = conj(H_k) S_x(k) / (|H_k|^2 S_x(k) + S_n(k))` (derived here, EQ-MEAS-SIG-061). A spectrum is the eigenvalues of a circulant covariance, so white noise of variance `s^2` has the flat spectrum `s^2`. With white priors the Wiener estimate is the Tikhonov estimate with `L = I` and `lambda = 1 / sigma_x` in whitened units for `circulant_matrix(h, n)`; the two agree to rounding. The causal zero-boundary matrix is not circulant, so that identity does not hold for it.
+
+`uncertain_operator_deconvolution` takes the covariance `U` of the impulse-response coefficients. It differentiates the estimate with respect to each coefficient at fixed data and fixed regularization parameter, `J = d x_hat / d h` (EQ-MEAS-SIG-062), and returns the noise part `G S G'`, the operator part `J U J'`, their sum, and the cross-covariance `Cov(x_hat, h_hat) = J U` (EQ-MEAS-SIG-063, derived here, first order, noise independent of the coefficients). A parameter chosen from the data is held fixed in this propagation and the result says so in its flags. In the example the coefficient uncertainty adds 5.8 % to the total variance (2.248 of 39.084) of the generalized cross-validation estimate, whose variance is dominated by the noise because that parameter is small.
+
+```python
+import random
+
+from probstat.measurement import (
+    circulant_matrix,
+    regularized_deconvolution,
+    tikhonov_deconvolution,
+    uncertain_operator_deconvolution,
+    wiener_deconvolution,
+)
+
+n = 20
+h = tuple(0.1 * 0.9**k for k in range(n))
+truth = tuple(1.0 if 5 <= i < 12 else 0.0 for i in range(n))
+rng = random.Random(7)
+clean = tuple(sum(h[i - j] * truth[j] for j in range(i + 1)) for i in range(n))
+data = tuple(c + rng.gauss(0.0, 0.2) for c in clean)
+fit = regularized_deconvolution(h, data, true_signal=truth, sigma=0.2)
+gcv = regularized_deconvolution(
+    h, data, true_signal=truth, sigma=0.2, method="generalized_cross_validation"
+)
+fit.deconvolution.regularization  # 2.25224
+fit.deconvolution.residual_norm  # 4.47214
+fit.sampling_variance  # 0.248883
+fit.squared_bias  # 2.56852
+fit.mean_squared_error  # 2.81740
+gcv.deconvolution.regularization  # 0.321214
+gcv.mean_squared_error  # 36.9794
+coefficient_cov = tuple(
+    tuple(1e-4 if i == j else 0.0 for j in range(n)) for i in range(n)
+)
+unc = uncertain_operator_deconvolution(
+    h,
+    coefficient_cov,
+    data,
+    sigma=0.2,
+    regularization=gcv.deconvolution.regularization,
+)
+sum(unc.noise_covariance[i][i] for i in range(n))  # 36.8363
+sum(unc.operator_covariance[i][i] for i in range(n))  # 2.24766
+unc.cross_covariance[10][3]  # 0.00186730
+unc.flags  # ()
+wien = wiener_deconvolution(h, data, 1.0, 0.04)
+wien.sampling_variance  # 0.109504
+wien.posterior_variance  # 0.780359
+tik = tikhonov_deconvolution(
+    circulant_matrix(h, n), data, sigma=0.2, regularization=1.0
+)
+gap = max(abs(a - b) for a, b in zip(wien.estimate, tik.estimate, strict=True))
+gap < 1e-12  # True
+```
+
+The regularized estimate, the Wiener filter and the uncertain operator
+are recorded as [EQ-MEAS-SIG-060] to [EQ-MEAS-SIG-063].
+
+## 79. Sequential sampling plans, Wald tests and a futility rule
+
+A lot is inspected item by item and the cumulative number of defectives `d`
+is compared with two parallel lines in `(n, d)`: accept on or below
+`x_a = -h1 + s n`, reject on or above `x_r = h2 + s n`. The handbook's
+section 6.2.6 prints the constants `k`, `h1`, `h2` and `s` from the two rates
+`p1` and `p2` and the two risks; with `p1 = 0.01`, `p2 = 0.10`, `alpha = 0.05`
+and `beta = 0.10` they give the printed lines `-0.939 + 0.04 n` and
+`1.205 + 0.04 n` (the exact slope is 0.0397474, printed rounded), and the
+table of acceptance and rejection numbers for `n = 1` to `26` is reproduced
+(`sequential_plan_table`) [EQ-MEAS-PLAN-040]. Acceptance is impossible before
+`n = 24`, where the acceptance number is 0 and the rejection number 3.
+
+The lines are Wald's sequential probability ratio test for a binomial
+proportion; `normal_sequential_plan` is the same test for a normal mean with
+known standard deviation. Wald's approximate operating characteristic and
+average sample number [EQ-MEAS-PLAN-042] come from the root of
+`E[exp(h Z)] = 1` and ignore how far the walk overshoots a limit. The exact
+curves of the test truncated at a stated size are computed by enumeration of
+all item sequences for the binomial [EQ-MEAS-PLAN-041] and by recursive
+integration of the log-likelihood walk for the normal mean
+[EQ-MEAS-PLAN-043]; a test still running at the truncation size is decided by
+the midline of the two limits, a choice of this library. For the printed
+example truncated at three times the single-plan size 52, the exact errors
+are 0.0220557 at `p1` and 0.0996376 at `p2`, below the nominal 0.05 and 0.10,
+and the exact average sample number at `p2` is 22.3665 where Wald's formula
+gives 16.4467: the approximation understates it because it ignores the
+overshoot. For a normal mean with a shift of one standard deviation, at the
+midpoint of the two hypotheses the exact value is 10.0909 against 6.50707.
+
+A one-sided group-sequential plan can stop early for futility when the
+conditional power of the final look, taken under the design drift, falls to
+a threshold `gamma` [EQ-MEAS-PLAN-044]. With four equally spaced looks, a
+one-sided level of 0.025 and power 0.9, a threshold of 0.2 puts the first
+futility boundary at `Z = -2.33606`, lowers the type I error from 0.025 to
+0.0245737 and the expected information under the null to 0.695584 of the
+maximum; the exact stopping probabilities come from the recursive integral of
+`group_sequential_operating_characteristics`.
+
+```python
+from probstat.design import (
+    binomial_sequential_exact,
+    binomial_sequential_plan,
+    binomial_wald_approximation,
+    futility_boundaries,
+    normal_sequential_exact,
+    normal_sequential_plan,
+    normal_wald_approximation,
+    one_sided_futility_plan,
+    sequential_plan_table,
+)
+
+plan = binomial_sequential_plan(0.01, 0.10, 0.05, 0.10)
+rows = sequential_plan_table(plan, 26)
+at_p1 = binomial_sequential_exact(plan, 0.01, 156)
+at_p2 = binomial_sequential_exact(plan, 0.10, 156)
+wald_p2 = binomial_wald_approximation(plan, 0.10)
+test = normal_sequential_plan(0.0, 1.0, 1.0, 0.05, 0.10)
+exact_mid = normal_sequential_exact(test, 0.5, 120)
+wald_mid = normal_wald_approximation(test, 0.5)
+base = futility_boundaries(
+    [0.25, 0.5, 0.75, 1.0], alpha=0.025, power=0.9, sides=1, futility_looks=[]
+)
+fut = one_sided_futility_plan(
+    base.efficacy_boundaries,
+    [0.25, 0.5, 0.75, 1.0],
+    drift=base.drift,
+    threshold=0.2,
+)
+
+plan.h1  # 0.938862
+plan.h2  # 1.20538
+plan.s  # 0.0397474
+rows[23].reject  # 3
+at_p1.p_reject  # 0.0220557
+at_p2.p_accept  # 0.0996376
+at_p2.expected_sample_size  # 22.3665
+wald_p2.expected_sample_size  # 16.4467
+exact_mid.expected_sample_size  # 10.0909
+wald_mid.expected_sample_size  # 6.50707
+fut.futility_boundaries[0]  # -2.33606
+fut.type_i_error  # 0.0245737
+fut.null.expected_information_fraction  # 0.695584
+```
+
+## 80. Cubature smoothing, thinned calibration draws and correlated sensors
+
+`cubature_rts_smoother` is the cubature counterpart of the unscented
+smoother of section 74. The third-order spherical rule replaces a Gaussian
+expectation by the mean over the `2n` points `m +- sqrt(n) sqrt(P) e_i`; it
+is exact up to degree three, has no centre point and equal positive weights,
+and it is the unscented transform with `alpha = 1`, `beta = 0`, `kappa = 0`.
+The filter (`cubature_kalman_filter`) and the backward pass follow the
+booklet of Sarkka (2012), Algorithms 3.27 and 4.8, for the additive model
+`x_k = f(x_(k-1)) + q_k`, `y_k = h(x_k) + r_k`. On a linear model it equals
+the Rauch-Tung-Striebel smoother; over 60 seeded runs of the pendulum of
+section 74 it cut the RMSE from 0.148 to 0.056, with coverage 0.94 and 0.96.
+
+Simulation-based calibration needs nearly independent posterior draws. A
+correct but autocorrelated chain makes the rank histogram look
+over-dispersed, so `thinned_posterior_sampler` follows Section 5.1 of Talts
+et al. (2018): estimate the effective sample size from the 19 equispaced
+quantile indicators, rerun the chain for `L` times the thinning step and keep
+every step-th state. On a stationary AR(1) chain with coefficient 0.9 that
+targets a known normal posterior (400 replicates, 64 draws) the rank test
+gave `p = 1.3e-12` without thinning and `p = 0.25` with it, and a chain aimed
+at a shifted mean was still rejected afterwards. The step is an estimate and
+some autocorrelation remains.
+
+Sensors that share a reference or an environment have errors that are
+correlated across blocks. `common_mode_covariance` builds the joint
+covariance of a model with a correlated systematic part per sensor,
+`assemble_block_covariance` takes any cross-covariance blocks, and
+`correlated_gls_fusion` returns the generalized-least-squares estimate with
+the covariance `(A' Sigma^-1 A)^-1`. Two sensors with standard uncertainty
+0.2 and correlation 0.7 average to a variance of `0.04 (1 + 0.7) / 2 =
+0.034`, not `0.02`. Inside a correlated block `cholesky_t_fusion` gives
+every whitened reading its own Student-t weight, so one bad reading can be
+down-weighted where the whole-block weights of `student_t_fusion` cannot. The
+weights belong to the decorrelated residuals, and a different order of the
+readings is a different Cholesky factor and a different model.
+
+```python
+from probstat.measurement import (
+    cholesky_t_fusion,
+    common_mode_covariance,
+    correlated_gls_fusion,
+    cubature_rts_smoother,
+    thinning_rule,
+    unscented_rts_smoother,
+)
+import math
+import random
+
+
+def pendulum(x):
+    return (x[0] + 0.1 * x[1], x[1] - 0.981 * math.sin(x[0]))
+
+
+def sine(x):
+    return (math.sin(x[0]),)
+
+
+y = [(0.85,), (0.77,), (0.70,), (0.46,), (0.21,), (-0.12,)]
+args = (
+    pendulum,
+    sine,
+    ((1e-5, 0.0), (0.0, 4e-4)),
+    ((0.01,),),
+    (1.0, 0.0),
+    ((0.01, 0.0), (0.0, 0.01)),
+    y,
+)
+cub = cubature_rts_smoother(*args)
+uns = unscented_rts_smoother(*args, alpha=1.0, beta=0.0, kappa=0.0)
+gen = random.Random(3)
+x, chain = 0.0, []
+for _ in range(5000):
+    chain.append(x)
+    x = 0.9 * x + math.sqrt(1.0 - 0.81) * gen.gauss(0.0, 1.0)
+rule = thinning_rule(chain)
+sigma = common_mode_covariance(
+    [((1e-12,),), ((1e-12,),)], (0.2, 0.2), ((1.0, 0.7), (0.7, 1.0))
+)
+two = correlated_gls_fusion([[1.2], [1.6]], sigma)
+blocks = [
+    [2.01, 2.12, 2.20],
+    [1.95, 2.02, 2.11],
+    [2.30, 8.40, 2.38],
+    [2.05, 2.10, 2.19],
+]
+cov = ((0.04, 0.02, 0.01), (0.02, 0.05, 0.02), (0.01, 0.02, 0.06))
+robust = cholesky_t_fusion(blocks, cov, dof=3.0, tolerance=1e-14)
+gaussian = cholesky_t_fusion(blocks, cov, dof=1e9, tolerance=1e-14)
+
+cub.smoothed_means[0][0]  # 0.996889
+cub.smoothed_means[6][0]  # -0.150525
+cub.smoothed_means[6][0] - uns.smoothed_means[6][0]  # 0.0
+cub.smoothed_covariances[0][0][0] < cub.filtered_covariances[0][0][0]  # True
+rule.stride  # 13
+rule.effective_size  # 372.538
+two.estimate[0]  # 1.4
+two.covariance[0][0]  # 0.034
+robust.estimate[0]  # 2.10239
+gaussian.estimate[0]  # 2.47621
+robust.weights[2][1]  # 0.00415097
+robust.weights[2][0]  # 1.00596
+```
+
+The smoother, the thinning and the correlated fusion are recorded as
+[EQ-MEAS-FUS-040] to [EQ-MEAS-FUS-045].
+
+## 81. Heterogeneity estimators, permutation tests and a boundary likelihood ratio
+
+The between-study variance `tau^2` of a random-effects meta-analysis has many
+estimators and they disagree: on the 13 BCG trials the Hedges, DerSimonian-Laird,
+Sidik-Jonkman, Paule-Mandel, maximum-likelihood and restricted maximum-likelihood
+values run from 0.280 to 0.346. `tau2_estimates` puts the six side by side, each
+with its pooled mean, `Q`, `I^2` and `H^2`; only the REML result is printed in
+the source paper and all of it reproduces (`tau^2 = 0.3132` with standard error
+0.1664, `I^2 = 92.2214 %`, `H^2 = 12.8558`, the thirteen leave-one-out rows). The
+other five are checked by independent routes: closed forms for equal variances,
+trace identities for the unbiasedness of the moment estimators, a brute-force
+maximization of the likelihood and the other fitters of the library. The
+Sidik-Jonkman estimator follows the metafor 5.2-1 R source (`rma.uni.R`, lines
+1654-1672), which also confirms the HE, DL, PM, ML and REML definitions. `heterogeneity_interval` links the Q-profile interval of
+`tau^2` to the model with the matching limits of `I^2` and `H^2`; two of the
+printed lower limits (81.9177 and 5.5303) differ from the exact root in the
+fourth digit, which the tests state instead of hiding.
+
+A permutation test replaces the normal reference law. `sign_permutation_test`
+refits the model for every sign vector (8192 for 13 trials, half of them fitted
+because reversing all signs only negates `z`) and gives the printed exact
+`p = 0.0015`; `moderator_permutation_test` permutes the rows of the moderators
+and uses `QM`, exactly for a handful of studies and by seeded sampling otherwise.
+
+A variance component on the boundary changes the likelihood-ratio law. The
+dark variance `tau^2` of interlaboratory results is tested against zero, which
+is the edge of the parameter space, so the statistic is `(1/2) chi^2_0 + (1/2)
+chi^2_1` and the 5 % critical value is 2.7055, not 3.8415; using the ordinary
+law doubles every p-value. The law is asymptotic: for equal uncertainties the
+exact size of the 5 % test is 4.2 % at 30 results and 4.95 % at 10000, and the
+restricted likelihood (the default) is much closer to the limit than the
+ordinary one. `boundary_lr_null_study` simulates the null for your own stated
+uncertainties. When the results are differences from reference values that are
+themselves uncertain, the reference variance is added to each laboratory's
+variance, and the dark variance is what remains; with zero reference
+uncertainty the fit is the existing one.
+
+```python
+from probstat.measurement import (
+    boundary_lr_critical_value,
+    boundary_lr_p_value,
+    consensus_with_reference_uncertainty,
+    dark_uncertainty_lr_test,
+    heterogeneity_interval,
+    log_risk_ratio_effects,
+    sign_permutation_test,
+    tau2_estimates,
+)
+
+y, v = log_risk_ratio_effects(
+    [4, 6, 3, 62, 33, 180, 8, 505, 29, 17, 186, 5, 27],
+    [119, 300, 228, 13536, 5036, 1361, 2537, 87886, 7470, 1699, 50448, 2493, 16886],
+    [11, 29, 11, 248, 47, 372, 10, 499, 45, 65, 141, 3, 29],
+    [128, 274, 209, 12619, 5761, 1079, 619, 87892, 7232, 1600, 27197, 2338, 17825],
+)
+fits = {e.method: e for e in tau2_estimates(y, v)}
+fits["HE"].tau2  # 0.328564
+fits["DL"].tau2  # 0.30876
+fits["SJ"].tau2  # 0.345516
+fits["PM"].tau2  # 0.318068
+fits["ML"].tau2  # 0.280028
+fits["REML"].tau2  # 0.313243
+fits["REML"].tau2_se  # 0.166426
+fits["REML"].mean  # -0.714532
+fits["REML"].h2  # 12.8558
+interval = heterogeneity_interval(y, v)
+interval.interval.tau2_lower  # 0.119718
+interval.interval.tau2_upper  # 1.11148
+interval.h2_upper  # 43.0677
+exact = sign_permutation_test(y, v)
+exact.permutations  # 8192
+exact.p_value  # 0.00146484
+boundary_lr_critical_value(0.05)  # 2.70554
+boundary_lr_p_value(2.0)  # 0.0786496
+x = [10.2, 9.1, 11.4, 10.0, 12.3, 8.7, 10.9]
+u = [0.3, 0.5, 0.4, 0.6, 0.45, 0.35, 0.5]
+test = dark_uncertainty_lr_test(x, u)
+test.statistic  # 36.8952
+test.tau  # 1.19995
+test.p_value  # 6.23273e-10
+test.p_value_chi2_1  # 1.24655e-09
+with_ref = dark_uncertainty_lr_test(x, u, reference_uncertainty=0.3)
+with_ref.statistic  # 19.6491
+with_ref.tau  # 1.16185
+consensus_with_reference_uncertainty(x, u, 0.3, method="DL").tau  # 1.17508
+```
+
+The estimators, the interval and the permutation tests are recorded as
+[EQ-MEAS-INT-030] to [EQ-MEAS-INT-032], the boundary law and the reference
+uncertainty as [EQ-MEAS-CAL-040] and [EQ-MEAS-CAL-041].
+
+## 82. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -5648,3 +6213,57 @@ has not been made.
   still changes the joint probability that both conform and the risks of a
   lot decision; multiplying single-item probabilities understates the joint
   conformance when the posterior correlation is positive.
+- The standard deviation `a + b |mu|` is a function of the noise-free level, not
+  of the quantized reading, and a quantizer with noise of a fraction of a step
+  still has a bias (0.116 steps at level 2.2 above): the law shows it, an
+  average of readings does not remove it.
+- `KnownPathPlayStage` is an assertion that the quantities are the actual path
+  from the declared initial memory, and the adapter does not check that the
+  half-width is fixed; a half-width that depends on the parameters makes the
+  latent map non-smooth. The standardized hold-out errors of one run are
+  correlated, so judge the run by its Mahalanobis statistic.
+- A defining word of even length survives every fold-over on all letters: the
+  sonoluminescent fraction has seven words of length four, so folding over all
+  seven factors repeats the same 16 runs. Fold on a subset of the letters, and
+  read `FoldoverAliasing.surviving_words` and `removed_words` before spending
+  runs.
+- `interblock_analysis` without supplied variances estimates the weights, and
+  `combined_variance` then ignores that estimation; with `b = v` there are no
+  degrees of freedom for the block-total variance and the call is refused, and
+  an estimated block-total variance below the within-block one is raised to it
+  (`truncated`), which turns the combination into the complete-block value
+  `2 sigma^2 / r`.
+- The two parameter rules answer different questions: in the example the discrepancy principle gives `lambda = 2.25` and a mean squared error 2.82 for the known boxcar, generalized cross-validation gives `lambda = 0.321` and 36.98. A square, well-conditioned operator can have its cross-validation minimum below the smallest singular value; the routine then flags `gcv_minimum_at_grid_boundary` and the parameter should not be trusted.
+- The first-order operator covariance holds the regularization parameter fixed and uses the measured data in the Jacobian; it does not include the bias, a model error beyond `U`, or a correlation between the coefficient estimate and this record. The Wiener identity with Tikhonov needs the circulant matrix and symmetric spectra; the causal zero-boundary matrix gives a different estimate near the ends of the record.
+- Wald's approximate operating characteristic and average sample number
+  ignore the overshoot of the limits: for the printed binomial example the
+  approximate sample number at `p2` is 16.4 against an exact 22.4 for the test
+  truncated at 156. Use `binomial_sequential_exact` or `normal_sequential_exact`
+  when the sample size drives a cost.
+- The nominal `alpha` and `beta` are not the error rates of the truncated test
+  that decides the undecided paths by the midline; read the exact rates
+  (0.0220557 and 0.0996376 in the printed example) from the exact functions
+  and report the share still undecided at truncation.
+- A cubature smoother is only third-order exact: a strongly skewed or
+  heavy-tailed filtering density, or a map with large fourth-order terms, is
+  poorly summarised by the `2n` points, and the unscented smoother with a
+  centre point is not the same method unless `alpha = 1`, `beta = 0`,
+  `kappa = 0`.
+- Thinning by effective sample size leaves some autocorrelation and the
+  effective sample size is itself an estimate from a short chain: a step
+  above `max_stride` is refused, and a thinned rank histogram that still
+  fails is evidence against the sampler, not a reason to thin harder
+  without looking at the chain.
+- Per-reading Student-t weights through a Cholesky factor act on decorrelated
+  residuals. A single bad reading in a correlated block also lowers the
+  weights of the later whitened components, and reordering the readings
+  changes the model; with a diagonal covariance the weights are per reading.
+- The six estimators of `tau^2` answer the same question differently (0.280 to
+  0.346 on the BCG trials); name the estimator next to the number, and do not
+  read a truncated zero of HE, DL or PM as "no heterogeneity" (the estimate is
+  on the boundary, `I^2` is then 0 and the interval still extends upward).
+- The likelihood-ratio test of a dark variance is not a chi-square test on one
+  degree of freedom: its reference law has half of its mass at zero, so the
+  ordinary p-value is twice too large. The boundary law is asymptotic; below
+  ten results, and for the ordinary (unrestricted) statistic below a few
+  hundred, the true size is visibly below the nominal one.
