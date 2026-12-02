@@ -31417,6 +31417,132 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `measurement.agreement.concordance_correlation`, `measurement.agreement.pearson_correlation`.
 - Source: [REF-LIN-1989].
 
+### EQ-MEAS-REL-001 — Intraclass correlations from the two-way mean squares
+
+`ICC(1,1) = (BMS - WMS) / (BMS + (k-1) WMS)`, `ICC(2,1) = (BMS - EMS) / (BMS + (k-1) EMS + k (JMS - EMS) / n)`, `ICC(3,1) = (BMS - EMS) / (BMS + (k-1) EMS)`, `ICC(1,k) = (BMS - WMS) / BMS`, `ICC(2,k) = (BMS - EMS) / (BMS + (JMS - EMS) / n)`, `ICC(3,k) = (BMS - EMS) / BMS`, with the between-target, between-judge, residual and within-target mean squares of the `n x k` matrix; `WMS = (SS_judges + SS_residual) / (n (k - 1))`.
+
+- Domain: complete matrix, `n >= 2` targets, `k >= 2` judges, `EMS > 0` and `WMS > 0`.
+- Meaning: case 1 has a different random set of judges for each target, case 2 the same random judges (their differences are error: absolute agreement), case 3 fixed judges (consistency). The `k` forms are for the mean of `k` judges. `ICC(2,1) = sigma_p^2 / (sigma_p^2 + sigma_j^2 + sigma_e^2)` with the ANOVA moment components; point estimates can be negative.
+- Code: `measurement.reliability.intraclass_correlations`, `measurement.reliability.IntraclassCorrelations`, `measurement.reliability.IccEstimate`.
+- Source: [REF-SHROUT-FLEISS-1979] (abstract only; the six forms are checked against the variance-component ratios and against the stored values of FX-06-ICC-SF1979, which were recalled, not read, in the source).
+
+### EQ-MEAS-REL-002 — F-distribution intervals for the intraclass correlations
+
+Cases 1 and 3: `F_L = F / F_(1-a/2)(d1, d2)`, `F_U = F F_(1-a/2)(d2, d1)`, single measure `(F_L - 1) / (F_L + k - 1)` to `(F_U - 1) / (F_U + k - 1)`, average measure `1 - 1/F_L` to `1 - 1/F_U`, with `F = BMS / WMS`, `(d1, d2) = (n-1, n(k-1))` for case 1 and `F = BMS / EMS`, `(d1, d2) = (n-1, (n-1)(k-1))` for case 3. Case 2: `L = n (BMS - F_L* EMS) / (F_L* (k JMS + (k n - k - n) EMS) + n BMS)`, `U = n (F_U* BMS - EMS) / (k JMS + (k n - k - n) EMS + n F_U* BMS)` with `F_L* = F_(1-a/2)(n-1, nu)`, `F_U* = F_(1-a/2)(nu, n-1)` and the Satterthwaite-type `nu` of the approximation; the average-measure limits are the Spearman-Brown projections of the single-measure limits.
+
+- Domain: as for [EQ-MEAS-REL-001], `0 < level < 1`.
+- Meaning: exact under normality for cases 1 and 3; an approximation for case 2. The method is named next to every interval; simulated coverage of the three single-measure intervals is checked in the tests.
+- Code: `measurement.reliability.intraclass_correlations`.
+- Source: [REF-SHROUT-FLEISS-1979] and [REF-MCGRAW-WONG-1996] (abstracts only; the case 2 expressions are recalled from the literature and validated by simulation, not read).
+
+### EQ-MEAS-REL-003 — Spearman-Brown projection, standard error of measurement and Cronbach's alpha
+
+`R_m = m R / (1 + (m - 1) R)`; `SEM = s sqrt(1 - R)`; `alpha = k/(k-1) (1 - sum_j s_j^2 / s_total^2)`.
+
+- Domain: `m > 0`; `0 <= R <= 1` for the SEM; a subjects-by-items matrix with `k >= 2` items and a total of positive variance.
+- Meaning: `alpha` with judges as items equals `ICC(3,k)` exactly; it is a lower bound to reliability when item errors are uncorrelated and need not be one when they are correlated.
+- Code: `measurement.reliability.spearman_brown`, `measurement.reliability.standard_error_of_measurement`, `measurement.reliability.cronbach_alpha`.
+- Source: [REF-SPEARMAN-1910] and [REF-BROWN-1910] (not read), [REF-CRONBACH-1951] (abstract only).
+
+### EQ-MEAS-REL-004 — Cohen's kappa, weighted kappa and its large-sample standard error
+
+`kappa_w = 1 - (sum_ij w_ij p_ij) / (sum_ij w_ij r_i c_j)` with `w_ij = 1 - delta_ij` (nominal), `|i - j| / (c - 1)` (linear) or `((i - j) / (c - 1))^2` (quadratic); `var(kappa_w) = (sum p_ij g_ij^2 - (sum p_ij g_ij)^2) / n` with `g_ij = d kappa_w / d p_ij`.
+
+- Domain: square table of non-negative counts, `c >= 2` ordered categories, positive chance disagreement.
+- Meaning: for equally spaced integer scores the quadratic weighted kappa equals the concordance correlation of the scores with divisor `n`. The standard error is the delta-method (multinomial) standard error; for unweighted kappa it equals the non-null variance of Fleiss, Cohen and Everitt, checked in the tests against the closed expression. Raw agreement and, for a 2 x 2 table, the prevalence index `|p_11 - p_22|`, the bias index `|p_12 - p_21|` and `2 p_o - 1` are returned next to kappa.
+- Code: `measurement.reliability.cohen_kappa`, `measurement.reliability.CohenKappa`.
+- Source: [REF-COHEN-1960] (not read) and [REF-COHEN-1968] (abstract only); the identity with the concordance correlation follows from the weighted disagreement `v_A + v_B + Delta^2 - 2c` and is verified numerically.
+
+### EQ-MEAS-REL-005 — Fleiss' kappa
+
+`P_i = (sum_j n_ij^2 - m) / (m (m - 1))`, `Pbar = mean_i P_i`, `p_j = sum_i n_ij / (N m)`, `P_e = sum_j p_j^2`, `kappa = (Pbar - P_e) / (1 - P_e)`.
+
+- Domain: `N >= 2` subjects, each rated by the same number `m >= 2` of raters into `c >= 2` categories, `P_e < 1`.
+- Meaning: chance-corrected mean pairwise agreement; `Pbar` equals the fraction of agreeing rater pairs (checked by explicit enumeration).
+- Code: `measurement.reliability.fleiss_kappa`, `measurement.reliability.FleissKappa`.
+- Source: [REF-FLEISS-1971] (not read; the table of FX-06-FLEISS is a widely reproduced teaching example used as a regression fixture).
+
+### EQ-MEAS-REL-006 — Krippendorff's alpha
+
+`o_ck = sum_u (number of ordered (c, k) pairs in unit u) / (m_u - 1)`, `n_c = sum_k o_ck`, `alpha = 1 - (n - 1) sum_ck o_ck delta^2_ck / sum_ck n_c n_k delta^2_ck`, with `delta^2_ck = 1 [c != k]` (nominal), `(sum_(g=c)^k n_g - (n_c + n_k)/2)^2` (ordinal), `(c - k)^2` (interval), `((c - k)/(c + k))^2` (ratio).
+
+- Domain: units with `m_u >= 2` values are used; missing ratings are `None`; not all values identical.
+- Meaning: one coefficient for any number of observers, any scale type and missing ratings; interval alpha for complete data equals one minus the ratio of the mean within-unit to the mean overall squared pair difference (checked by explicit pair sums).
+- Code: `measurement.reliability.krippendorff_alpha`, `measurement.reliability.KrippendorffAlpha`.
+- Source: [REF-KRIPPENDORFF-2018] (not read; the stored values of FX-06-KRIPPENDORFF were recalled from Krippendorff's computing note and are reproduced).
+
+### EQ-MEAS-REL-007 — Generalizability and dependability of a one-facet design
+
+`sigma_p^2 = (BMS - EMS) / k`, `sigma_r^2 = (JMS - EMS) / n`, `sigma_pr,e^2 = EMS`; `sigma_delta^2 = sigma_pr,e^2 / n'`, `sigma_Delta^2 = (sigma_r^2 + sigma_pr,e^2) / n'`; `E rho^2 = sigma_p^2 / (sigma_p^2 + sigma_delta^2)`, `Phi = sigma_p^2 / (sigma_p^2 + sigma_Delta^2)`. For the nested `r:p` design `sigma_p^2 = (BMS - WMS) / k` and the rater effect is part of the residual `WMS`.
+
+- Domain: `n' > 0`; negative moment components enter the coefficients as zero and are named in the result.
+- Meaning: `E rho^2` over `n'` raters is the Spearman-Brown projection of the single-rater value and, at `n' = k`, equals `ICC(3,k)`; `Phi` at `n' = k` equals `ICC(2,k)`. Transposing the matrix lets any facet be the object of measurement.
+- Code: `measurement.reliability.generalizability_study`, `measurement.reliability.GeneralizabilityStudy`, `measurement.reliability.GeneralizabilityStudy.d_study`, `measurement.reliability.GeneralizabilityStudy.minimum_conditions`, `measurement.reliability.DStudy`.
+- Source: [REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972] (not read; the coefficients are checked against the closed forms of FX-06-GTHEORY).
+
+### EQ-MEAS-REL-008 — Uncertainty of classification counts with a fixed total
+
+Replicate: `n* ~ Multinomial(N, p)`, `m_i = max(0, n*_i + e_i)` with `e_i ~ N(0, u_BE,i^2)`, `c_i = round(N m_i / sum_j m_j)`; interval and `U_95` from the 2.5 % and 97.5 % percentiles of `c_i`, `U_95 = (q_97.5 - q_2.5) / 2`.
+
+- Domain: non-negative integer counts with total `N >= 1`, non-negative examiner standard deviations.
+- Meaning: the counts cannot be negative and sum to `N`; a symmetric Gaussian interval would put 38 % of a single basophil below zero. An endpoint on a probability boundary (`P(count <= 29)` near 0.975) flips with the percentile definition and the seed, so endpoints are compared within one count.
+- Code: `measurement.reliability.constrained_count_uncertainty`, `measurement.reliability.ConstrainedCountUncertainty`.
+- Source: [REF-POSSOLO-2015, Example E24] (read).
+
+### EQ-MEAS-ILC-001 — Random-effects consensus model and the estimators of tau squared
+
+`x ~ N(mu 1, Sigma)`, `Sigma = tau^2 C + diag(u^2)`; `mu(tau^2) = 1' Sigma^-1 x / 1' Sigma^-1 1`; `Q(tau^2) = (x - mu 1)' Sigma^-1 (x - mu 1)`; DerSimonian-Laird `tau^2 = (Q_0 - (n - 1)) / tr(P C)` with `P = W - W 1 1' W / sum w`, `W = diag(1/u^2)` (truncated at zero, the raw value kept); Paule-Mandel: `Q(tau^2) = n - 1`; maximum likelihood: maximize `-(log det Sigma + Q) / 2` over `tau >= 0`; restricted maximum likelihood: add `-log(1' Sigma^-1 1) / 2`.
+
+- Domain: `n >= 2` results with positive stated uncertainties, `C` a correlation matrix of the laboratory effects (identity by default); with `n = 2` the parameter `tau` is essentially unidentified.
+- Meaning: the estimators disagree visibly (FX-06-PT-CONSENSUS) and the estimator is part of the result: every fit and interval is labelled with its method and a standard uncertainty is never printed with the interval of another estimator. The likelihood estimators search a grid and refine by golden section; the boundary `tau = 0` competes with the interior maximum.
+- Code: `measurement.interlaboratory.consensus_value`, `measurement.interlaboratory.ConsensusFit`, `measurement.interlaboratory.leave_one_out`.
+- Source: [REF-DERSIMONIAN-LAIRD-1986] and [REF-PAULE-MANDEL-1982] (not read; the Paule-Mandel root and the REML stationarity are checked directly), [REF-POSSOLO-2015, Examples E10, E21, E23 and E30] (read).
+
+### EQ-MEAS-ILC-002 — Heterogeneity statistics and the Knapp-Hartung standard uncertainty
+
+`Q = sum w_i (x_i - xbar_w)^2` with `w_i = 1/u_i^2`; `I^2 = max(0, (Q - (n - 1)) / Q)`; Birge ratio `sqrt(Q / (n - 1))`; `u_KH = sqrt(Q(tau^2) / ((n - 1) 1' Sigma^-1 1))`; interval `mu +- t_(1-a/2, n-1) u_KH`.
+
+- Domain: as for [EQ-MEAS-ILC-001].
+- Meaning: the Knapp-Hartung factor `Q(tau^2) / (n - 1)` is not clipped at one; for two results it is exactly 1 and changes only the quantile (`t` on one degree of freedom), which makes the interval about ten times wider than the GUM interval. The coverage of the t interval for few laboratories is a property to be shown by simulation, not assumed.
+- Code: `measurement.interlaboratory.ConsensusFit`, `measurement.interlaboratory.ConsensusFit.interval`, `measurement.interlaboratory.ConsensusInterval`.
+- Source: [REF-HIGGINS-THOMPSON-2002] (abstract only), [REF-BIRGE-1932] (abstract only; not decidable from the abstract), [REF-KNAPP-HARTUNG-2003] (abstract only; the intercept-only form is the one used in the TN 1900 examples).
+
+### EQ-MEAS-ILC-003 — Standard uncertainty of the maximum-likelihood consensus from the observed information
+
+`I_mumu = 1' Sigma^-1 1`, `I_mutheta = 1' Sigma^-1 C Sigma^-1 r`, `I_thetatheta = r' (Sigma^-1 C)^2 Sigma^-1 r - tr((Sigma^-1 C)^2) / 2` with `theta = tau^2`, `r = x - mu 1`; `u(mu) = sqrt(I_thetatheta / (I_mumu I_thetatheta - I_mutheta^2))`.
+
+- Domain: `tau > 0` at the maximum and a positive definite information matrix; otherwise `u(mu) = 1 / sqrt(I_mumu)`.
+- Meaning: the uncertainty of the mean includes the uncertainty of `tau`; the joint information is the same in `(mu, tau)` and `(mu, tau^2)` at a stationary point.
+- Code: `measurement.interlaboratory.consensus_value`.
+- Source: derived here from the Gaussian log-likelihood; checked against [REF-POSSOLO-2015, Example E21] (read).
+
+### EQ-MEAS-ILC-004 — Performance scores with the covariance of an own-result assigned value
+
+`z = (x - x_pt) / sigma_pt`; `zeta = (x - x_pt) / sqrt(u(x)^2 + u(x_pt)^2 - 2 cov)`; `E_n = (x - x_pt) / (k sqrt(u(x)^2 + u(x_pt)^2 - 2 cov))`; for a consensus `cov(x_i, mu) = w_i (u_i^2 + tau^2)` with the normalized weight `w_i`; degree of equivalence `d_i = x_i - mu` with `u^2(d_i) = u_i^2 + tau^2 - 2 cov + u(mu)^2`.
+
+- Domain: positive `u(x)`, `sigma_pt`, `k`; the variance in the denominator must be positive.
+- Meaning: `z` judges fitness for the scheme's purpose, `zeta` whether the participant's own uncertainty covers the deviation, `E_n` the same at expanded uncertainty (`zeta / k` for a common factor); a result can pass `z` and fail `zeta`, and both statements are reported. Leaving the covariance out of a consensus that includes the participant overstates the denominator.
+- Code: `measurement.interlaboratory.proficiency_scores`, `measurement.interlaboratory.ProficiencyScores`, `measurement.interlaboratory.participant_covariance`, `measurement.interlaboratory.degrees_of_equivalence`, `measurement.interlaboratory.DegreeOfEquivalence`.
+- Source: [REF-ISO-13528-2022] (catalogue record only; the three scores are those listed for work package 06 and are to be confirmed against the licensed text), [REF-COX-2002] (abstract not decisive).
+
+### EQ-MEAS-ILC-005 — Effective degrees of freedom of the stated uncertainties and the parametric Monte Carlo of the consensus
+
+`nu = 2 median(u)^4 / var(u^2)` (sample variance, or `(1.4826 MAD(u^2))^2` when robust); replicate: `tau*^2` from the Searle chi-square representation `max(0, (sum lambda_m chi^2_1,m - (n - 1)) / tr(P))` with `lambda` the eigenvalues of `Sigma^(1/2) P Sigma^(1/2)`, or a lognormal law with mean `tau^2` and given standard error; `u*_j = u_j sqrt(nu_j / chi^2_(nu_j))`; `x*_j ~ N(mu, tau*^2 + u*_j^2)`; DerSimonian-Laird consensus of `x*` with `u*`.
+
+- Domain: independent laboratory effects, DerSimonian-Laird fit, at least three results for `nu`.
+- Meaning: treats the stated uncertainties as estimates; raises `u` from 4.85 to about 5.0 days for the tritium half-life, and to 6.1 days at one degree of freedom. A Monte Carlo estimate with standard error of order `u / sqrt(2 R)`, never an expected value. The lognormal mean is `tau^2`; reading `tau` as `tau^2` gives `u = 0.061` instead of `0.018` for the W boson mass.
+- Code: `measurement.interlaboratory.uncertainty_degrees_of_freedom`, `measurement.interlaboratory.consensus_monte_carlo`, `measurement.interlaboratory.ConsensusMonteCarlo`.
+- Source: [REF-POSSOLO-2015, Examples E12, E23 and E30] (read); the Searle representation of a quadratic form follows [REF-SEARLE-CASELLA-MCCULLOCH-1992].
+
+### EQ-MEAS-ILC-006 — Average and weighted average of a few results with the GUM interval
+
+`xbar = mean x`, `u(xbar) = sqrt(sum u_i^2) / n`; `xbar_w = sum w_i x_i / sum w_i`, `u(xbar_w) = 1 / sqrt(sum w_i)`, `w_i = 1/u_i^2`; Welch-Satterthwaite `nu* = u(xbar)^4 / sum (u_i/n)^4 / nu_i`; interval `xbar +- t_(1-a/2, nu*) u(xbar)`.
+
+- Domain: `n >= 2` results, positive uncertainties; `nu_i > 0` optional.
+- Meaning: with two results the model, not the data, sets the uncertainty: the GUM route gives `u = 0.007` for the tin solution, the Knapp-Hartung route about ten times the interval width.
+- Code: `measurement.interlaboratory.combine_results`, `measurement.interlaboratory.ResultCombination`.
+- Source: [REF-JCGM-100-2008, Annex G.4], [REF-POSSOLO-2015, Example E12] (read).
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction

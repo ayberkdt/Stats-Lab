@@ -8112,7 +8112,9 @@ NIST Measurement Results*. NIST Technical Note 1900, 2015. DOI:
 (weighing with a shared reference container), E22 (copper, robust
 location), E28
 (ionization energies, a two-way layout) and E31 (milk fat, method agreement)
-are reproduced from their printed data.
+are reproduced from their printed data, as are E10 (PCB in sediment), E12 (tin
+solution), E21 (Newtonian constant of gravitation), E23 (tritium half-life),
+E24 (leukocyte counts) and E30 (W boson mass).
 
 ## REF-JCGM-GUM-5-2026
 
@@ -8285,3 +8287,145 @@ set from the generator `n_(i+1) = 16807 n_i mod 2147483647` with seed
 non-overlapping, overlapping and modified Allan, time, Hadamard and total
 deviations. Page and table numbers are not cited because they were not
 re-verified in this repository.
+## REF-DERSIMONIAN-LAIRD-1986
+
+R. DerSimonian and N. Laird. "Meta-analysis in clinical trials."
+*Controlled Clinical Trials* 7(3), 177–188, 1986. DOI:
+[10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456(86)90046-2).
+Cited for the moment estimator of the between-study variance; the paper was
+not read, and the estimator is stated in the equation record and checked
+against its moment identity and the published TN 1900 values. Metadata
+checked against Crossref.
+
+## REF-PAULE-MANDEL-1982
+
+R. C. Paule and J. Mandel. "Consensus values and weighting factors."
+*Journal of Research of the National Bureau of Standards* 87(5), 377–385,
+1982. DOI: [10.6028/jres.087.022](https://doi.org/10.6028/jres.087.022).
+Cited for the estimator that solves the generalized Q equation (abstract
+read); the root is verified directly against the equation. Metadata checked
+against Crossref.
+
+## REF-KNAPP-HARTUNG-2003
+
+G. Knapp and J. Hartung. "Improved tests for a random effects
+meta-regression with a single covariate." *Statistics in Medicine* 22(17),
+2693–2710, 2003. DOI:
+[10.1002/sim.1482](https://doi.org/10.1002/sim.1482). Cited for the
+variance estimator whose intercept-only form is used by TN 1900; the paper
+was not read (the abstract could not be used because it was recorded as
+misattributed, and only the printed TN 1900 results are relied on). Metadata checked
+against Crossref.
+
+## REF-BIRGE-1932
+
+R. T. Birge. "The calculation of errors by the method of least squares."
+*Physical Review* 40(2), 207–227, 1932. DOI:
+[10.1103/PhysRev.40.207](https://doi.org/10.1103/PhysRev.40.207). Cited for
+the ratio `sqrt(Q / (n - 1))`; only the abstract was seen and it does not
+decide the attribution. Metadata checked against Crossref.
+
+## REF-HIGGINS-THOMPSON-2002
+
+J. P. T. Higgins and S. G. Thompson. "Quantifying heterogeneity in a
+meta-analysis." *Statistics in Medicine* 21(11), 1539–1558, 2002. DOI:
+[10.1002/sim.1186](https://doi.org/10.1002/sim.1186). Cited for `I^2`
+(abstract read). Metadata checked against Crossref.
+
+## REF-COX-2002
+
+M. G. Cox. "The evaluation of key comparison data." *Metrologia* 39(6),
+589–595, 2002. DOI:
+[10.1088/0026-1394/39/6/10](https://doi.org/10.1088/0026-1394/39/6/10).
+Cited for the covariance of a participant with a reference value computed
+from the participants' own results; the abstract does not decide the
+attribution and the paper was not read. Metadata checked against Crossref.
+
+## REF-ISO-13528-2022
+
+ISO. *Statistical methods for use in proficiency testing by interlaboratory
+comparison*. ISO 13528:2022.
+[https://www.iso.org/standard/78879.html](https://www.iso.org/standard/78879.html).
+Cited for the performance scores `z`, `zeta` and `E_n`; only the catalogue
+record was seen, the standard was not read, and its robust Algorithm A and
+its other statistics are not implemented.
+
+## REF-SHROUT-FLEISS-1979
+
+P. E. Shrout and J. L. Fleiss. "Intraclass correlations: Uses in assessing
+rater reliability." *Psychological Bulletin* 86(2), 420–428, 1979. DOI:
+[10.1037/0033-2909.86.2.420](https://doi.org/10.1037/0033-2909.86.2.420).
+Cited for the six forms `ICC(1,1)` to `ICC(3,k)` (abstract read); the printed
+tables were not read and the stored two-decimal values were recalled, so the
+reproduction confirms internal consistency. Metadata checked against
+Crossref.
+
+## REF-MCGRAW-WONG-1996
+
+K. O. McGraw and S. P. Wong. "Forming inferences about some intraclass
+correlation coefficients." *Psychological Methods* 1(1), 30–46, 1996. DOI:
+[10.1037/1082-989X.1.1.30](https://doi.org/10.1037/1082-989X.1.1.30). Cited
+for the naming of the forms and the approximate interval of the two-way
+random single measure (abstract read; the expressions used are validated by
+simulation, not taken from the printed tables). Metadata checked against
+Crossref.
+
+## REF-COHEN-1960
+
+J. Cohen. "A coefficient of agreement for nominal scales." *Educational and
+Psychological Measurement* 20(1), 37–46, 1960. DOI:
+[10.1177/001316446002000104](https://doi.org/10.1177/001316446002000104).
+Cited for kappa; the paper was not read. Metadata checked against Crossref.
+
+## REF-COHEN-1968
+
+J. Cohen. "Weighted kappa: Nominal scale agreement provision for scaled
+disagreement or partial credit." *Psychological Bulletin* 70(4), 213–220,
+1968. DOI: [10.1037/h0026256](https://doi.org/10.1037/h0026256). Cited for
+weighted kappa (abstract read). Metadata checked against Crossref.
+
+## REF-FLEISS-1971
+
+J. L. Fleiss. "Measuring nominal scale agreement among many raters."
+*Psychological Bulletin* 76(5), 378–382, 1971. DOI:
+[10.1037/h0031619](https://doi.org/10.1037/h0031619). Cited for the kappa of
+several raters; the paper was not read. Metadata checked against Crossref.
+
+## REF-KRIPPENDORFF-2018
+
+K. Krippendorff. *Content Analysis: An Introduction to Its Methodology*, 4th
+edition. SAGE, 2018. ISBN 978-1-5063-9566-1. Cited for the coincidence
+matrix and the difference functions of alpha; the book was not read, and the
+stored values (three decimals) were recalled from the computing note of the
+same author.
+
+## REF-CRONBACH-1951
+
+L. J. Cronbach. "Coefficient alpha and the internal structure of tests."
+*Psychometrika* 16(3), 297–334, 1951. DOI:
+[10.1007/BF02310555](https://doi.org/10.1007/BF02310555). Cited for alpha
+(abstract read). Metadata checked against Crossref.
+
+## REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972
+
+L. J. Cronbach, G. C. Gleser, H. Nanda and N. Rajaratnam. *The Dependability
+of Behavioral Measurements: Theory of Generalizability for Scores and
+Profiles*. Wiley, 1972. Cited for the generalizability and dependability
+coefficients; the book was not read and the coefficients are checked against
+their closed forms. Catalogue record only, no DOI.
+
+## REF-SPEARMAN-1910
+
+C. Spearman. "Correlation calculated from faulty data." *British Journal of
+Psychology* 3(3), 271–295, 1910. DOI:
+[10.1111/j.2044-8295.1910.tb00206.x](https://doi.org/10.1111/j.2044-8295.1910.tb00206.x).
+Cited for the projection of reliability to a longer measurement; not read.
+Metadata checked against Crossref.
+
+## REF-BROWN-1910
+
+W. Brown. "Some experimental results in the correlation of mental
+abilities." *British Journal of Psychology* 3(3), 296–322, 1910. DOI:
+[10.1111/j.2044-8295.1910.tb00207.x](https://doi.org/10.1111/j.2044-8295.1910.tb00207.x).
+Cited for the same projection; only the abstract was seen and it does not
+decide the attribution. Metadata checked against Crossref.
