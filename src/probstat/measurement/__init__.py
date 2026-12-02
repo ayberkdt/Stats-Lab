@@ -350,6 +350,14 @@ from .consistency import (
     normalized_statistics_test,
     screen_inconsistent,
 )
+from .cubature_smoother import (
+    CubatureFiltered,
+    CubatureSmoothed,
+    cubature_expectation,
+    cubature_kalman_filter,
+    cubature_rts_smoother,
+    cubature_unit_points,
+)
 from .datasets import (
     DATASET_SCHEMA_VERSION,
     ChannelSpec,
@@ -409,6 +417,15 @@ from .fusion import (
     random_walk_riccati,
     random_walk_steady_state,
     simulate_random_walk_filter,
+)
+from .fusion_correlated import (
+    CholeskyTFusion,
+    CorrelatedGls,
+    assemble_block_covariance,
+    cholesky_t_fusion,
+    cholesky_t_log_likelihood,
+    common_mode_covariance,
+    correlated_gls_fusion,
 )
 from .fusion_ext import (
     AsyncFusion,
@@ -811,6 +828,12 @@ from .rotations import (
     skew,
 )
 from .run_leakage import RunLeakageReport, check_run_leakage
+from .sbc_thinning import (
+    ThinningRule,
+    thin_chain,
+    thinned_posterior_sampler,
+    thinning_rule,
+)
 from .signal import (
     ArmaMeanFit,
     SpectralDensity,
@@ -1558,4 +1581,21 @@ __all__ = [
     "UnscentedSmoothed",
     "unscented_rts_smoother",
     "unscented_weights",
+    "CubatureFiltered",
+    "CubatureSmoothed",
+    "cubature_expectation",
+    "cubature_kalman_filter",
+    "cubature_rts_smoother",
+    "cubature_unit_points",
+    "ThinningRule",
+    "thin_chain",
+    "thinned_posterior_sampler",
+    "thinning_rule",
+    "CholeskyTFusion",
+    "CorrelatedGls",
+    "assemble_block_covariance",
+    "cholesky_t_fusion",
+    "cholesky_t_log_likelihood",
+    "common_mode_covariance",
+    "correlated_gls_fusion",
 ]

@@ -671,6 +671,13 @@ page images: the unscented transform and its weights, the additive-noise
 unscented Kalman filter (Algorithm 3.15, pages 57-58) and the unscented
 Rauch-Tung-Striebel smoother (Section 4.2.3, Algorithm 4.3, page 102). The
 booklet cites Särkkä (2008) for the smoother; that paper was not read.
+The third-order spherical cubature rule (Section 3.3.5, Algorithm 3.26,
+pages 75-76), the cubature Kalman filter (Section 3.3.6, Algorithm 3.27,
+pages 77-78) and the cubature Rauch-Tung-Striebel smoother (Section 4.3.3,
+Algorithm 4.8, pages 106-107) were read from the text extraction, and pages
+77 and 107 from page images (the radicals are lost in the extraction). The
+cited work of Arasaratnam and Haykin (2009) and of Wu et al. (2006) was not
+read.
 
 ## REF-SIMON-2006
 
@@ -2750,6 +2757,11 @@ Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew
 Gelman. "Validating Bayesian Inference Algorithms with Simulation-Based
 Calibration." Preprint, 2018.
 [arXiv:1804.06788](https://arxiv.org/abs/1804.06788).
+Section 5.1 "Mitigating the Effect of Autocorrelation" and Algorithm 2
+(arXiv v2, pages 9-10), the thinning of a Markov chain by its effective
+sample size, was read from the text extraction of the PDF; the other
+sections were not read in full. The truncation rules of Geyer (1992) that
+the section mentions were not read.
 
 ## REF-SOBOL-KUCHERENKO-2009
 
