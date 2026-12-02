@@ -863,6 +863,7 @@ class HysteresisStage(ChainStage):
     """
 
     name = "hysteresis"
+    path_dependent = True
 
     def __init__(self, width: float, initial_output: float) -> None:
         """Store the play.
@@ -1135,7 +1136,9 @@ class ExtendedMeasurementChain(MeasurementChain):
         if len(codes) != len(q):
             raise ValueError("codes and q must have the same length")
         if self.quantize_stage is not None:
-            return super().log_likelihood([int(c) for c in codes], q, dt)
+            return super().log_likelihood(
+                [int(c) for c in codes], q, dt, path_known=path_known
+            )
         mean = self.predict_latent(q, dt)
         stage = self.stages[-1]
         if isinstance(stage, NoiseStage):

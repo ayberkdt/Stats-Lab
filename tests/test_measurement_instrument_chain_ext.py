@@ -472,6 +472,23 @@ class TestExtendedChainConsistency(unittest.TestCase):
             base.simulate(q, 1.0, random.Random(4)).codes,
         )
 
+    def test_base_chain_refuses_hysteresis_without_known_path(self) -> None:
+        """The base likelihood refuses a path-dependent stage unless declared."""
+        stages = [
+            HysteresisStage(2.0, 0.0),
+            NoiseStage(WhiteNoise(0.4)),
+            QuantizeStage(Quantizer(1.0, code_min=-3, code_max=3)),
+        ]
+        base = MeasurementChain(stages)
+        codes = [0, 1, 2, 1]
+        q = [0.0, 2.0, 3.0, 1.5]
+        with self.assertRaises(ValueError):
+            base.log_likelihood(codes, q)
+        declared = base.log_likelihood(codes, q, path_known=True)
+        ext = as_extended(base).log_likelihood(codes, q, path_known=True)
+        self.assertEqual(declared, ext)
+        self.assertTrue(math.isfinite(declared))
+
     def test_continuous_white_noise_likelihood_and_refusals(self) -> None:
         """White noise last is exact; a stage after the noise is refused."""
         chain = ExtendedMeasurementChain(
