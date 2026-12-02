@@ -32843,6 +32843,51 @@ Higher is better: `H0: Delta <= -M` against `H1: Delta > -M`; `T = (d + M) / se`
 - Code: `examples.imu_attitude_measurement_lab.scale_comparison`, `examples.imu_attitude_measurement_lab.scale_graph`, `examples.imu_attitude_measurement_lab.tilt_jacobian`.
 - Source: Euler's identity for functions homogeneous of degree zero; variances from the source graph of [EQ-MEAS-SRC-001] and the first-order propagation of [REF-JCGM-100-2008].
 
+### EQ-MEAS-LAB-106 — Modal sum of the accelerance and its value at resonance
+
+`A_id(w) = sum_j phi_ij phi_dj (-w^2) / (omega_j^2 - w^2 + 2 i zeta_j omega_j w)`; at `w = omega_j` an isolated mode contributes `i phi_ij phi_dj / (2 zeta_j)`; the fitted shape is `phi_j = s_j (cos a_j, sin a_j)`.
+
+- Domain: a linear structure with mass-normalized shapes `phi^T M phi = 1` and modal (proportional) damping; the sum over all modes is exact for the response of a lumped chain, so a two-mass chain has no residual terms; `w -> infinity` tends to `(M^-1)_id`.
+- Meaning: for the laboratory chain (stiffness scalings 0.93 and 1.07, accelerometer mass 0.04 kg on each mass, damping 0.012 and 0.010) the driving-point peak at mass 2 is 28.0 and 14.5 1/kg for the two modes, and 12.0 and 33.6 at mass 1, so mass 2 is the better excitation point (the weaker mode decides). The modal fit of the simulated records returns a chi-square per degree of freedom of 0.99 on average (0.91 to 1.08).
+- Code: `examples.structural_modal_measurement_lab.accelerance`, `examples.structural_modal_measurement_lab.peak_accelerance`, `examples.structural_modal_measurement_lab.fit_modes`.
+- Source: standard modal superposition of a damped linear structure, derived here for the chain; the high-frequency limit and the resonance value are tested; the generalized eigenproblem is [EQ-INV-MODAL-001].
+
+### EQ-MEAS-LAB-107 — Random error of the H1 frequency-response estimate
+
+`H1 = S_fa / S_ff`; given the realized force spectrum, for output noise of one-sided density `S_nn` and `K` averaged segments `E|H1 - H|^2 = S_nn / (K S_ff)`, so `Var(Re H1) = Var(Im H1) = S_nn / (2 K S_ff)`; with `gamma^2 = |H|^2 S_ff / (|H|^2 S_ff + S_nn)` this is `|H|^2 (1 - gamma^2) / (K gamma^2)`.
+
+- Domain: noise independent of the force and white; no force-channel noise (an input error biases `H1` low); leakage-free segments (periodic excitation with one period per segment). The conditional form uses the measured `S_ff`; averaged over force realizations the factor `1 / K` becomes `1 / (K - 1)`.
+- Meaning: for `sigma = 0.5 m/s^2` at 40 Hz the noise density is 0.0125 (m/s^2)^2/Hz, and four segments give the weights of the modal fit; 15 fits with these weights have chi-square per degree of freedom 0.99, and a direct regression simulation reproduces the variance within its Monte Carlo error.
+- Code: `examples.structural_modal_measurement_lab.frf_component_sd`, `examples.structural_modal_measurement_lab.noise_density`, `examples.structural_modal_measurement_lab.fit_modes`.
+- Source: linear regression of the output spectrum on the force spectrum, derived here; the noise density is [EQ-MEAS-SIG-003] and the cross spectrum [EQ-MEAS-SIG-010]; the (1 - gamma^2) form is the commonly quoted equivalent and was not checked against a source text in this work.
+
+### EQ-MEAS-LAB-108 — Mass loading of a point mass and the stiffness bias of a model that ignores it
+
+`d lambda_j = -lambda_j sum_i phi_ij^2 m_i`; a model without the masses matches the loaded frequencies with `S delta = d lambda`, `S_jq = d lambda_j / d theta_q = phi_j^T K_q phi_j`.
+
+- Domain: small added masses (first order in `m_i / M`), mass-normalized shapes of the model without them, simple eigenvalues.
+- Meaning: two accelerometers of 0.04 kg on 1.0 kg masses lower the eigenvalues by about 4 % and bias the updated stiffness scalings by -0.0372 and -0.0428 to first order; the update of the simulated records without the sensor mass gives -0.0358 and -0.0413 (over 20 posterior standard deviations from the truth), and a 0.5 kg added mass in the held-out condition exposes it at 3.6 predictive standard deviations.
+- Code: `examples.structural_modal_measurement_lab.mass_loading_shift`, `examples.structural_modal_measurement_lab.ignored_mass_bias`.
+- Source: Rayleigh-quotient perturbation of the generalized eigenproblem, derived here from [EQ-INV-MODAL-002]; the one-degree-of-freedom exact case `lambda = k / (m + dm)` and the loaded two-mass eigenvalues are tested.
+
+### EQ-MEAS-LAB-109 — A force-gain error scales the mass-normalized shapes
+
+`H' = H / (1 + e)`, residues `R' = R / (1 + e)`, hence `s' = s (1 + e)^(-1/2)`; `omega`, `zeta` and the shape angle `a` are unchanged.
+
+- Domain: a relative gain error `e` common to the force record; residues proportional to `s^2` (force at one mass, response at the same modal shape).
+- Meaning: a force transducer reading 1.5 % high lowers the identified shape norm by the factor 0.9926; the fitted norms are 0.9740 and 0.9732 against 0.9733 expected from a true norm of 0.9806, while the frequencies and the shape angle that the updating uses are unaffected.
+- Code: `examples.structural_modal_measurement_lab.force_gain_scale`.
+- Source: scaling of the modal residues in [EQ-MEAS-LAB-106], derived here.
+
+### EQ-MEAS-LAB-110 — Mirror symmetry of a symmetric chain
+
+`lambda(theta_1, theta_2, theta_3) = lambda(theta_3, theta_2, theta_1)` for `m_1 = m_2`; the shapes swap their components, `phi -> P phi`.
+
+- Domain: a chain wall - spring 1 - mass 1 - spring 2 - mass 2 - spring 3 - wall with equal masses; the two solutions coincide only when `theta_1 = theta_3`.
+- Meaning: for scalings 0.85 and 1.20 the two frequencies are equal to the rounding error (relative 1e-12), so frequencies alone give two solutions of equal posterior weight (0.500); a shape measured at both masses separates them (the log posterior at the mirror image is lower by more than 7e4 for a shape error of 6e-4 rad).
+- Code: `examples.structural_modal_measurement_lab.mirror_pair`, `examples.structural_modal_measurement_lab.mirror_study`.
+- Source: permutation symmetry of the stiffness and mass matrices, derived here; the posterior weights follow the Laplace evidence of [EQ-INV-MODAL-007]; the ambiguity with frequency-only data is the one noted in the module documentation of `inverse.modal_updating`.
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties

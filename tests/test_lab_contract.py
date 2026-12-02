@@ -161,6 +161,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "fit_lognormal_mle",
     ),
     "statistical_modeling_lab": ("test_timeseries.py", "fit_arima"),
+    "structural_modal_measurement_lab": (
+        "test_structural_modal_measurement_lab.py",
+        "ModalUpdatingProblem",
+    ),
     "surrogate_lab": ("test_surrogates.py", "fit_polynomial_chaos"),
     "thermal_correlation_measurement_lab": (
         "test_thermal_correlation_measurement_lab.py",

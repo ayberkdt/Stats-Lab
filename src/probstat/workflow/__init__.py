@@ -19,6 +19,8 @@ Main entry points:
         cost, and risk of a mission system.
     ``ExperimentCampaign``: staged measurement campaign (feasibility to next
         plan) as an append-only, hash-chained record that resumes from JSON.
+    ``MeasurementStudy``, ``ExperimentalStudy``: entry points over the campaign
+        for a pure measurement study and for a designed experiment.
 
 Assumptions:
     One ``UQStudy`` owns one probabilistic model and one root stream; every
@@ -111,6 +113,7 @@ from .mission import (
     MissionUncertainty,
     render_mission_report,
 )
+from .studies import ExperimentalDesign, ExperimentalStudy, MeasurementStudy
 from .study import (
     STAGE_STATUSES,
     DesignPointAnalysis,
@@ -137,6 +140,9 @@ __all__ = [
     "CampaignState",
     "CampaignTransitionError",
     "ExperimentCampaign",
+    "ExperimentalDesign",
+    "ExperimentalStudy",
+    "MeasurementStudy",
     "ModelReference",
     "ModelRegistry",
     "Observation",
