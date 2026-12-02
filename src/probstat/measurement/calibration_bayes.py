@@ -27,10 +27,12 @@ the reference value ``x``, ``z = a x + b``):
   inverse-prediction interval with its Monte Carlo standard error
   [EQ-MEAS-CAL-029].
 
-The exact Lieberman-Miller-Hamilton interval, standard errors of the structural
-estimates, dark uncertainty with uncertain references and the Bayesian
-errors-in-variables posterior are not implemented: the roadmap names them
-without giving their formulas.
+Standard errors of the structural estimates and the Bayesian
+errors-in-variables posterior are in
+:mod:`probstat.measurement.calibration_structural`. The exact
+Lieberman-Miller-Hamilton interval and dark uncertainty with uncertain
+references are not implemented: the roadmap names them without giving their
+formulas.
 
 The module is standard library only and sits in layer 5.
 
@@ -416,8 +418,8 @@ def structural_line_fit(
       Deming slope for ``ratio = vz / vx``; the stated variances additionally
       fix the scale.
 
-    Standard errors of the estimates are not given: the roadmap does not state
-    a formula for them.
+    Standard errors are given by
+    :func:`~probstat.measurement.calibration_structural.structural_standard_errors`.
 
     Args:
         x: Observed reference values.
