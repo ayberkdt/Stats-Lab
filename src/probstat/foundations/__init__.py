@@ -66,6 +66,14 @@ from .batch import (
     scalar_outputs,
     vector_outputs,
 )
+from .evidence_records import (
+    RECORD_SCHEMA_VERSION,
+    DesignCandidate,
+    ObservationBatch,
+    ResultEvidence,
+    canonical_json,
+    sha256_digest,
+)
 from .observation_protocols import (
     CapabilityDeclaring,
     CovarianceLike,
@@ -108,6 +116,7 @@ from .scales import (
     is_admissible,
     meaningfulness,
 )
+from .seed_lineage import SeedLineage, run_named_tasks
 from .stability import PACKAGE_STABILITY, Stability, deprecated, package_stability
 from .timescales import TimeScale, TimeStamp, convert_timestamp, elapsed_seconds
 from .units import (
@@ -190,6 +199,14 @@ __all__ = [
     "require_probability",
     "resolve_stream",
     "splitmix64",
+    "RECORD_SCHEMA_VERSION",
+    "DesignCandidate",
+    "ObservationBatch",
+    "ResultEvidence",
+    "SeedLineage",
+    "canonical_json",
+    "run_named_tasks",
+    "sha256_digest",
     "WEAKEST_SCALE",
     "Meaningfulness",
     "ScaleEvidence",

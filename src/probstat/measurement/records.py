@@ -23,12 +23,18 @@ import csv
 import hashlib
 import io
 import json
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from probstat.foundations import require_finite_real
 from probstat.foundations.units import unit as lookup_unit
+from probstat.measurement.limits import (
+    ResourceLimitError,
+    ResourceLimits,
+    read_text_limited,
+)
 
 REQUIRED_COLUMNS: tuple[str, ...] = (
     "record_id",
@@ -157,44 +163,57 @@ class IndicationTable:
 
 
 def read_indications_csv(
-    data: str | Path, *, source: str | None = None
+    data: str | Path,
+    *,
+    source: str | None = None,
+    limits: ResourceLimits | None = None,
 ) -> IndicationTable:
-    """Read an indication file.
+    """Read an indication file under resource limits.
 
     Args:
         data: A :class:`~pathlib.Path` to a UTF-8 CSV file, or the CSV text
             itself.
         source: Optional description stored with the table; defaults to the
             path or ``"<text>"``.
+        limits: Resource limits for the size in bytes, the number of rows
+            (header included), the number of columns and the length of a
+            field; ``None`` applies the default :class:`ResourceLimits`
+            [EQ-MEAS-QC-008]. A file is measured before it is read.
 
     Returns:
         The table, in file order.
 
     Raises:
+        ResourceLimitError: If the input exceeds a limit; reading stops at
+            the first violation.
         ValueError: If a required column is missing, a record ID repeats, a
             number is not finite, a reference is empty, or a unit is not
             registered.
 
     References:
-        [REF-JCGM-200-2012, entry 4.1]. No mathematical equation is
-        evaluated.
+        [REF-JCGM-200-2012, entry 4.1], [EQ-MEAS-QC-008]. No mathematical
+        equation is evaluated.
 
     """
-    if isinstance(data, Path):
-        text = data.read_text(encoding="utf-8")
-        where = source or str(data)
-    else:
-        text = data
-        where = source or "<text>"
-    reader = csv.DictReader(io.StringIO(text))
-    header = reader.fieldnames or []
+    bounds = limits or ResourceLimits()
+    text = read_text_limited(data, bounds)
+    where = source or (str(data) if isinstance(data, Path) else "<text>")
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    try:
+        header = reader.fieldnames or []
+    except csv.Error as error:
+        raise _limit_error(error, reader.line_num) from None
+    _check_columns(header, bounds, reader.line_num)
     missing = [c for c in REQUIRED_COLUMNS if c not in header]
     if missing:
         raise ValueError(f"missing required columns: {missing}")
     records: list[IndicationRecord] = []
     seen: set[str] = set()
-    for row in reader:
+    for count, row in enumerate(_limited_rows(reader), start=2):
+        if count > bounds.max_rows:
+            raise ResourceLimitError(f"more than {bounds.max_rows} rows")
         line = reader.line_num
+        _check_row(row, bounds, line)
         rid = (row["record_id"] or "").strip()
         if not rid:
             raise ValueError(f"line {line}: empty record_id")
@@ -235,6 +254,103 @@ def read_indications_csv(
             )
         )
     return IndicationTable(tuple(records), where)
+
+
+def _limit_error(error: csv.Error, line: int) -> Exception:
+    """Translate a CSV parser error into a limit error or ``ValueError``.
+
+    Args:
+        error: The error raised by the :mod:`csv` module.
+        line: Line number reached.
+
+    Returns:
+        :class:`ResourceLimitError` for the parser's own field-size limit,
+        otherwise :class:`ValueError`.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    if "field larger than field limit" in str(error):
+        return ResourceLimitError(f"line {line}: {error}")
+    return ValueError(f"line {line}: malformed CSV: {error}")
+
+
+def _limited_rows(reader: csv.DictReader[str]) -> Iterator[dict[str | Any, Any]]:
+    """Yield the rows of a reader, translating parser errors.
+
+    Args:
+        reader: The dictionary reader.
+
+    Yields:
+        The rows.
+
+    Raises:
+        ResourceLimitError: If the parser refuses an oversized field.
+        ValueError: If the CSV is malformed.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    iterator = iter(reader)
+    while True:
+        try:
+            row = next(iterator)
+        except StopIteration:
+            return
+        except csv.Error as error:
+            raise _limit_error(error, reader.line_num) from None
+        yield row
+
+
+def _check_columns(header: Sequence[str], limits: ResourceLimits, line: int) -> None:
+    """Refuse a header with too many or too long column names.
+
+    Args:
+        header: Column names.
+        limits: Resource limits.
+        line: Line number for the message.
+
+    Raises:
+        ResourceLimitError: If a limit is exceeded.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    if len(header) > limits.max_columns:
+        raise ResourceLimitError(
+            f"line {line}: {len(header)} columns, limit is {limits.max_columns}"
+        )
+    if any(len(name) > limits.max_field_length for name in header):
+        raise ResourceLimitError(f"line {line}: a column name exceeds the field limit")
+
+
+def _check_row(row: dict[Any, Any], limits: ResourceLimits, line: int) -> None:
+    """Refuse a row with too many cells or an overlong field.
+
+    Args:
+        row: One parsed row (extra cells sit under the ``None`` key).
+        limits: Resource limits.
+        line: Line number for the message.
+
+    Raises:
+        ResourceLimitError: If a limit is exceeded.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    extra = row.get(None) or []
+    if len(row) - (1 if None in row else 0) + len(extra) > limits.max_columns:
+        raise ResourceLimitError(f"line {line}: more than {limits.max_columns} columns")
+    for cell in [*row.values(), *extra]:
+        if isinstance(cell, str) and len(cell) > limits.max_field_length:
+            raise ResourceLimitError(
+                f"line {line}: a field of {len(cell)} characters, "
+                f"limit is {limits.max_field_length}"
+            )
 
 
 def records_to_csv(records: Sequence[IndicationRecord]) -> str:

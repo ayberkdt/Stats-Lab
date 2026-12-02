@@ -31237,6 +31237,24 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `linalg.covariance_like.DenseMatrixCovariance.subset`, `linalg.covariance_like.LowRankPlusDiagonalCovariance.subset`, `linalg.covariance_like.CovarianceFactorView.subset`, `uq.source_covariance.SourceGraphCovariance.subset_by_ids`.
 - Source: [REF-JCGM-100-2008] and [EQ-MEAS-SRC-001]; the marginal of a multivariate random vector is the corresponding block of its covariance.
 
+### EQ-MEAS-OBS-005 — Canonical record serialization and digest
+
+`canon(r) = JSON(r; sorted keys, separators (",", ":"), no NaN or infinity, schema version, record kind)`, `digest(r) = "sha256:" + hex SHA-256(UTF-8 bytes of canon(r))`.
+
+- Domain: plain finite JSON data; tuples are written as arrays and a missing value as `null`, never as zero; a callable or any other object is refused.
+- Meaning: two records with the same content have the same text and digest whatever the insertion order of their mappings, any change of a value, unit, source identifier, covariance entry, factor or setting changes the digest, and `from_json` refuses a document of another kind or schema version instead of migrating it silently. Restricting an `ObservationBatch` to identifiers `I` subsets every aligned field in the order of `I` and replaces the covariance by `Sigma[I, I]` as in [EQ-MEAS-OBS-004].
+- Code: `foundations.evidence_records.canonical_json`, `foundations.evidence_records.sha256_digest`, `foundations.evidence_records.ObservationBatch`, `foundations.evidence_records.DesignCandidate`, `foundations.evidence_records.ResultEvidence`.
+- Source: the digest is SHA-256 of [REF-NIST-FIPS-180-4]; the serialization rule is a convention of this library.
+
+### EQ-MEAS-OBS-006 — Seed of a named parallel task
+
+`s(task) = D(root, stage, name)`, with `D` the SplitMix64 path rule of EQ-RNG-SPLITMIX-001: `state_0 = mix(root)`, `state_k = mix(state_(k-1) xor key_k)`, `D = state_n`.
+
+- Domain: non-negative integer `root`, nonempty `stage` and `name` text; task names distinct within one claim.
+- Meaning: the seed of a task depends only on the root, the stage and the name, never on worker start order or on the salted `hash` of Python, so serial and parallel runs draw the same numbers and `run_named_tasks` returns results in the order of the names. Different names or stages give unrelated seeds; the `(stage/name, seed)` pairs are stored as the seed lineage of a result.
+- Code: `foundations.seed_lineage.SeedLineage`, `foundations.seed_lineage.run_named_tasks`.
+- Source: [REF-STEELE-LEA-FLOOD-2014] for SplitMix64; the naming of stage and task keys is a convention of this library.
+
 ## Measurement: units, scales, sources, calibration and conformity (ADR-0146)
 
 ### EQ-MEAS-UNIT-001 — Affine unit conversion
@@ -33226,6 +33244,42 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 - Meaning: with identical imputations (`B = 0`, so `gamma = 0` and `nu = (nu_com + 1)/(nu_com + 3) nu_com`) the equation `(a + c delta)^2 = t^2 SS(delta) / (n (n - 1))` with `a = Q_bar(0) - mu_0`, `c = k / n` is a quadratic in `delta` and the tipping point is its root with `a + c delta > 0` nearest zero. A tipping point far from zero says that the conclusion survives a large departure from MAR; it does not show the data are MAR, and `found = False` means no change within the range.
 - Code: `measurement.missing_sensitivity.tipping_point`, `measurement.missing_sensitivity.TippingPoint`, `measurement.missing_sensitivity.MeanConclusion`.
 - Source: derived here from [EQ-MEAS-QC-013] and the Wald interval of [EQ-MEAS-QC-010].
+
+### EQ-MEAS-QC-015 — Provenance node digest
+
+`d(v) = SHA-256(canon({id, kind, payload digest, transform, config, [(p, d(p)) for p in sorted parents]}))`; the graph digest is the SHA-256 of the canonical JSON of all nodes with their `d(v)`.
+
+- Domain: node kinds `data` (a payload digest, no parents), `transformation` (a registered transformation identifier and at least one parent) and `result` (at least one parent); plain finite JSON configuration; parents inserted before children.
+- Meaning: the digest of a node contains the digests of its parents, so a change of any input, configuration or upstream node changes the digest of every descendant and of no other node; independent nodes inserted in another order give the same canonical JSON; a cycle, an unknown parent, a digest that does not match its content and an unknown schema version are refused. `ExperimentRun` records the planned and the actual conditions of one run and enters the graph as a data node whose payload digest is the digest of the run.
+- Code: `measurement.provenance.ProvenanceGraph`, `measurement.provenance.ProvenanceNode`, `measurement.provenance.ExperimentRun`.
+- Source: the entity and activity vocabulary of [REF-W3C-PROV-2013]; the hash chain is a convention of this library, as in [EQ-MEAS-QC-006].
+
+### EQ-MEAS-QC-016 — Run-level leakage between calibration and validation
+
+`shared_runs = R_cal intersect R_val`, `shared_records = I_cal intersect I_val`, `missing = {i : run(i) is empty}`; the split is clean when all three sets are empty.
+
+- Domain: two lists of records with a record identifier and a run identifier; an empty or `None` run identifier is missing.
+- Meaning: points of one run share the run's conditions, so a run present on both sides makes the validation set dependent on the calibration set even when no single point repeats; the check reports the runs, the repeated records and the records whose run cannot be placed. It tests the split, not the quality of the model.
+- Code: `measurement.run_leakage.check_run_leakage`, `measurement.run_leakage.RunLeakageReport`.
+- Source: the separation of calibration, threshold tuning and validation by independent run or session follows the quality-control requirements of the measurement roadmap (work package 09, section C4); the set definitions are given here.
+
+### EQ-MEAS-QC-017 — Rubin's rules for a vector estimand
+
+`Q_bar = (1/m) sum Q_l`, `W = (1/m) sum U_l`, `B = (1/(m-1)) sum (Q_l - Q_bar)(Q_l - Q_bar)^T`, `T = W + (1 + 1/m) B`, `gamma_j = (1 + 1/m) B_jj / T_jj`, `r_bar = (1 + 1/m) trace(B W^-1) / p`.
+
+- Domain: `m >= 2` imputations of a `p`-vector with symmetric `p x p` matrices `U_l` with nonnegative diagonal and `T_jj > 0`; `r_bar` needs `W` positive definite and is `None` otherwise.
+- Meaning: the componentwise rules of [EQ-MEAS-QC-010] with the covariance between components kept: any contrast `c^T Q` pools to `c^T Q_bar` with variance `c^T T c`, equal to the scalar rules applied to `c^T Q_l` and `c^T U_l c`. The multivariate degrees of freedom and Wald reference distribution of Li, Raghunathan and Rubin are not implemented: the roadmap does not give them and the paper was not read.
+- Code: `measurement.imputation_vector.rubin_pool_vector`, `measurement.imputation_vector.VectorPooledEstimate`.
+- Source: [REF-RUBIN-1987] for the pooling of a vector estimand (the book was not re-read in this work); the average relative increase as the trace form is stated as commonly given and is checked here only against a hand-computed case.
+
+### EQ-MEAS-QC-018 — False-alarm rate of a monitor under AR(1) data
+
+`z_t = phi z_(t-1) + sqrt(1 - phi^2) e_t`, `z_1 ~ N(0, 1)`, `e_t ~ N(0, 1)` independent; `x_t = target + scale z_t`; `p_hat = S / R` with `S` the replications that signal within the horizon `H`, `MCSE(p_hat) = sqrt(p_hat (1 - p_hat) / R)`; `RL_bar = (1/R) sum min(RL_i, H)`, `MCSE(RL_bar) = s / sqrt(R)`.
+
+- Domain: `-1 < phi < 1`, horizon `H >= 1`, `R >= 2` replications, each with its own stream `derive_seed(seed, "false-alarm", i)`.
+- Meaning: the in-control data are stationary with unit marginal variance and lag-`k` correlation `phi^k`; with `phi = 0` the restricted mean run length estimates the Brook-Evans average run length of [EQ-MEAS-QC-012] up to the part of the run-length distribution beyond `H` (about `ARL exp(-H / ARL)`, negligible when `H` is several ARLs), and the study reports the censored fraction so a reader can see when that holds. For `phi > 0` the monitors signal sooner than the independent theory says; for `phi < 0` later. The simulation estimates the effect for one declared AR(1) model; it does not give a correction for other dependence structures.
+- Code: `measurement.monitor_dependence.false_alarm_study`, `measurement.monitor_dependence.FalseAlarmStudy`.
+- Source: [REF-BROOK-EVANS-1972] for the independent reference value; the AR(1) generator and the Monte Carlo errors are standard and derived here.
 
 ## Dynamic metrology and signal (ADR-0155)
 

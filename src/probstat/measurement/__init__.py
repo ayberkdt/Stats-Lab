@@ -300,6 +300,7 @@ from .fusion_ext import (
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
 from .imputation import PooledEstimate, rubin_pool
+from .imputation_vector import VectorPooledEstimate, rubin_pool_vector
 from .instrument_chain import (
     AccuracyStatement,
     ChainResult,
@@ -415,6 +416,7 @@ from .missing_sensitivity import (
     normal_imputations,
     tipping_point,
 )
+from .monitor_dependence import FalseAlarmStudy, false_alarm_study
 from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
     CrossedGaugeStudy,
@@ -491,6 +493,12 @@ from .proficiency import (
     z_score,
     zeta_score,
 )
+from .provenance import (
+    PROVENANCE_SCHEMA_VERSION,
+    ExperimentRun,
+    ProvenanceGraph,
+    ProvenanceNode,
+)
 from .quality import (
     LINEAGE_SCHEMA_VERSION,
     ClockAlignment,
@@ -556,6 +564,7 @@ from .reliability import (
     spearman_brown,
     standard_error_of_measurement,
 )
+from .run_leakage import RunLeakageReport, check_run_leakage
 from .signal import (
     ArmaMeanFit,
     SpectralDensity,
@@ -1043,4 +1052,14 @@ __all__ = [
     "ParentLink",
     "TraceabilityDag",
     "fit_linear_drift",
+    "PROVENANCE_SCHEMA_VERSION",
+    "ExperimentRun",
+    "FalseAlarmStudy",
+    "ProvenanceGraph",
+    "ProvenanceNode",
+    "RunLeakageReport",
+    "VectorPooledEstimate",
+    "check_run_leakage",
+    "false_alarm_study",
+    "rubin_pool_vector",
 ]
