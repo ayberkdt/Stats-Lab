@@ -28,6 +28,7 @@ import dataclasses
 import hashlib
 import math
 import random
+import sys
 import unittest
 import warnings
 from collections.abc import Callable
@@ -47,6 +48,16 @@ from probstat.sampling import designs as designs_module
 from probstat.sampling import latin_hypercube, monte_carlo_design, sobol
 from probstat.sensitivity import estimate_sobol_indices
 from probstat.uq import QuantityOfInterest
+
+# The golden digests hash ``float.hex`` of whole workloads run on Windows
+# (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
+# other libm functions may differ in the last bit under another C library,
+# which changes a digest; the in-run comparisons with the reference code hold
+# on every platform.
+recorded_platform_only = unittest.skipUnless(
+    sys.platform == "win32",
+    "golden digests were recorded with the Windows C runtime",
+)
 
 # ---------------------------------------------------------------- references
 
@@ -872,6 +883,7 @@ def _end_to_end() -> dict[str, str]:
 class EndToEndTests(unittest.TestCase):
     """Whole-workload digests equal those recorded from the original code."""
 
+    @recorded_platform_only
     def test_golden_digests(self) -> None:
         """Check golden digests against the original."""
         produced = _end_to_end()

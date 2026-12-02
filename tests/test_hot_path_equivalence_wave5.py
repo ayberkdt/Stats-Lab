@@ -34,6 +34,7 @@ import dataclasses
 import hashlib
 import math
 import random
+import sys
 import unittest
 from collections.abc import Callable, Sequence
 from decimal import Decimal
@@ -72,6 +73,16 @@ from probstat.linalg.krylov import (
     _sym_ortho,
 )
 from probstat.linalg.operators import _vector
+
+# The golden digests hash ``float.hex`` of whole workloads run on Windows
+# (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
+# other libm functions may differ in the last bit under another C library,
+# which changes a digest; the in-run comparisons with the reference code hold
+# on every platform.
+recorded_platform_only = unittest.skipUnless(
+    sys.platform == "win32",
+    "golden digests were recorded with the Windows C runtime",
+)
 
 # ---------------------------------------------------------------- references
 
@@ -984,6 +995,7 @@ GOLDEN: dict[str, str] = {
 class GoldenTests(unittest.TestCase):
     """Whole-solver digests recorded from the reference revision."""
 
+    @recorded_platform_only
     def test_solver_workloads(self) -> None:
         """Every solver run reproduces the digest of revision ``315d501``."""
         self.assertEqual(_golden_runs(), GOLDEN)

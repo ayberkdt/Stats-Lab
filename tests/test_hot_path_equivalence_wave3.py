@@ -33,6 +33,7 @@ import math
 import operator
 import random
 import statistics
+import sys
 import unittest
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from fractions import Fraction
@@ -64,6 +65,16 @@ from probstat.sensitivity._sobol_estimators import (
 from probstat.sensitivity.analysis import SobolResult
 from probstat.uq import QuantityOfInterest, select_outputs
 from probstat.uq.evaluation import FrozenMapping
+
+# The golden digests hash ``float.hex`` of whole workloads run on Windows
+# (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
+# other libm functions may differ in the last bit under another C library,
+# which changes a digest; the in-run comparisons with the reference code hold
+# on every platform.
+recorded_platform_only = unittest.skipUnless(
+    sys.platform == "win32",
+    "golden digests were recorded with the Windows C runtime",
+)
 
 krylov_module = importlib.import_module("probstat.linalg.krylov")
 svd_module = importlib.import_module("probstat.linalg.svd")
@@ -856,6 +867,7 @@ class JacobiEquivalenceTests(unittest.TestCase):
                         self.assertEqual(new, ref, label)
                         self.assertEqual(_hex(new_cols), _hex(ref_cols), label)
 
+    @recorded_platform_only
     def test_public_svd_digest(self) -> None:
         """Whole SVDs (and error texts) equal the digest of the original."""
         self.assertEqual(_golden_svd(), GOLDEN["svd"])
@@ -884,6 +896,7 @@ class AxpyEquivalenceTests(unittest.TestCase):
                         _outcome(lambda: _ref_axpy(alpha, x, y)),
                     )
 
+    @recorded_platform_only
     def test_lsqr_end_to_end(self) -> None:
         """Whole LSQR runs equal the recorded digests of the original."""
         self.assertEqual(_golden_lsqr(), GOLDEN["lsqr"])
@@ -975,6 +988,7 @@ GOLDEN: dict[str, Any] = {
 class GoldenTests(unittest.TestCase):
     """Whole-workload digests recorded from revision ``315d501``."""
 
+    @recorded_platform_only
     def test_sobol_studies(self) -> None:
         """Sobol studies of every estimator reproduce the recorded digests."""
         self.assertEqual(_golden_sobol(), GOLDEN["sobol"])
