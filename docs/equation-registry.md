@@ -31199,6 +31199,44 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `aerospace.reentry_casualty.Fragment`.
 - Source: [REF-ALLEN-EGGERS-1958] for the ballistic coefficient; the mean-projection relation is a standard geometric result used here as stated.
 
+## Observation models and covariance protocols (ADR-0146)
+
+### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal
+
+`Sigma = D + F W F^T`, `Sigma v = D v + F (W (F^T v))`, `Sigma_ii = d_i + sum_k w_k F_ik^2`.
+
+- Domain: `D = diag(d)` with `d_i >= 0`, `F` an `n x r` matrix, `W = diag(w)` with `w_k > 0`; `Sigma` is symmetric positive semidefinite for every such triple, and singular when some `d_i = 0` and the columns of `F` do not span the corresponding directions.
+- Meaning: independent errors enter `D` and every error shared by several observations is one column of `F` with its variance in `W`; the product costs `O(n r)` instead of `O(n^2)`. For `D = I`, `F = (1, 1)^T`, `W = 4` the matrix is `[[5, 4], [4, 5]]`, the shared-reference covariance of EQ-MEAS-SRC-001.
+- Code: `linalg.covariance_like.LowRankPlusDiagonalCovariance.apply`, `linalg.covariance_like.LowRankPlusDiagonalCovariance.diagonal`, `linalg.covariance_like.LowRankPlusDiagonalCovariance.to_dense`, `uq.source_covariance.source_graph_covariance`.
+- Source: [REF-JCGM-100-2008] for the covariance of shared error sources; the algebra is a direct expansion of the definition.
+
+### EQ-MEAS-OBS-002 — Woodbury solve for a low-rank-plus-diagonal covariance
+
+`Sigma^-1 = D^-1 - D^-1 F (W^-1 + F^T D^-1 F)^-1 F^T D^-1`.
+
+- Domain: `d_i > 0` for every `i`, `w_k > 0`; the `r x r` matrix `W^-1 + F^T D^-1 F` is then symmetric positive definite.
+- Meaning: `Sigma^-1 v` costs one `r x r` Cholesky solve plus `O(n r)` work. When some `d_i = 0` the code solves the dense matrix instead and raises `ValueError` if it is singular; no regularization is added. For `D = I`, `F = (1, 1)^T`, `W = 4` the inverse is `[[5, -4], [-4, 5]] / 9`.
+- Code: `linalg.covariance_like.LowRankPlusDiagonalCovariance.solve`.
+- Source: the Sherman-Morrison-Woodbury identity as given in standard matrix texts, for example [REF-GOLUB-VANLOAN-2013]; the section was not opened in this work, and the identity is verified numerically against the dense solve in `tests/test_measurement_protocols.py`.
+
+### EQ-MEAS-OBS-003 — Log-determinant by the matrix determinant lemma
+
+`log det Sigma = sum_i log d_i + sum_k log w_k + log det(W^-1 + F^T D^-1 F)`.
+
+- Domain: as EQ-MEAS-OBS-002.
+- Meaning: the log-determinant of the observation covariance in a Gaussian likelihood without forming the `n x n` matrix. For `D = I`, `F = (1, 1)^T`, `W = 4` it is `log 9 = 2.19722`.
+- Code: `linalg.covariance_like.LowRankPlusDiagonalCovariance.log_det`.
+- Source: the matrix determinant lemma as given in standard matrix texts, for example [REF-GOLUB-VANLOAN-2013]; the section was not opened in this work, and the identity is verified numerically against the dense Cholesky log-determinant in `tests/test_measurement_protocols.py`.
+
+### EQ-MEAS-OBS-004 — Covariance of a subset of observations
+
+`Cov(y_I) = Sigma[I, I] = D_I + F_I W F_I^T`.
+
+- Domain: `I` a list of distinct indices; the order of `I` is the order of the result.
+- Meaning: dropping or reordering observations takes the principal submatrix of the covariance, which equals the marginal covariance of the kept components; it is not the principal submatrix of the precision. Shared sources stay shared among the kept observations: for the shared-reference example the subset `{y_2}` has variance 5.
+- Code: `linalg.covariance_like.DenseMatrixCovariance.subset`, `linalg.covariance_like.LowRankPlusDiagonalCovariance.subset`, `linalg.covariance_like.CovarianceFactorView.subset`, `uq.source_covariance.SourceGraphCovariance.subset_by_ids`.
+- Source: [REF-JCGM-100-2008] and [EQ-MEAS-SRC-001]; the marginal of a multivariate random vector is the corresponding block of its covariance.
+
 ## Measurement: units, scales, sources, calibration and conformity (ADR-0146)
 
 ### EQ-MEAS-UNIT-001 — Affine unit conversion

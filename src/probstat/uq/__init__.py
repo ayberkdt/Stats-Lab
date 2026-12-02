@@ -183,6 +183,7 @@ from .measurement_sources import (
     SourceObservation,
     SourceScope,
 )
+from .source_covariance import SourceGraphCovariance, source_graph_covariance
 from .taxonomy import (
     ForwardModel,
     QuantityOfInterest,
@@ -320,6 +321,7 @@ __all__ = [
     "signed_rank_interval",
     "select_outputs",
     "smallest_degrees_of_freedom",
+    "source_graph_covariance",
     "type_a_vector_evaluation",
     "uniform_sum_cdf",
     "uniform_sum_quantile",
@@ -327,6 +329,7 @@ __all__ = [
     "EvaluationType",
     "MeasurementSource",
     "SourceGraph",
+    "SourceGraphCovariance",
     "SourceLaw",
     "SourceObservation",
     "SourceScope",

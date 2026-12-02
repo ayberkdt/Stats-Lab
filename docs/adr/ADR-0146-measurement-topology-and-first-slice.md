@@ -128,3 +128,102 @@ the measurement roadmap, with the fixture ID in the test name:
 
 References: [REF-JCGM-200-2012], [REF-JCGM-100-2008], [REF-JCGM-106-2012],
 [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004].
+
+## Amendment: observation-model protocols, CovarianceLike and the feature matrix
+
+- Status: Accepted (experimental APIs)
+- Date: 2026-12-02
+
+### Context
+
+The decision above left the shared contracts of the observation chain open.
+Observation laws of `inverse`, the instrument chain of `measurement`, the
+source graph of `uq` and the covariance factors of `linalg` each offer part
+of what a design criterion or a fusion routine needs (a likelihood, a
+simulator, a covariance that can be applied, solved or subset), under
+different argument lists, and none could be accepted without importing the
+concrete class. Error models of measurements are also often only positive
+semidefinite (a shared reference standard), while the existing covariance
+factors are positive definite by construction. The roadmap also asks for a
+table that maps each work package to code, tests and fixtures without a
+second hand-maintained copy.
+
+### Decision
+
+1. **Protocols at layer 0.** `foundations.observation_protocols` holds
+   `runtime_checkable` structural protocols that import only the standard
+   library: `CovarianceOperator` (`dimension`, `apply`), `CovarianceLike`
+   (plus `diagonal`, `to_dense`), `SolvableCovariance` (`solve`, `log_det`),
+   `SubsettableCovariance` (`subset`), `ObservationLikelihood`,
+   `ObservationSimulator`, `ObservationModel`, `ScoredObservationModel`
+   (`score`, `fisher_information`), `RestrictableObservation`,
+   `ObservationIdentifiers` and `CapabilityDeclaring`. They fix names and
+   roles, not argument lists: an inverse law is called with `(y, eta)` and a
+   quantized chain with `(codes, q)`. `covariance_capabilities` and
+   `observation_capabilities` report the flags, with the flags an object
+   declares itself (`exact_likelihood`, `differentiable`) as
+   `declared_<name>`, so that a caller refuses explicitly. Existing classes
+   are not changed: the covariance factors satisfy `CovarianceOperator` and
+   `SolvableCovariance`; the observation laws satisfy `ScoredObservationModel`
+   and `RestrictableObservation`; `GaussianQuantizedChain` satisfies
+   `ObservationModel` and `CapabilityDeclaring`; `SourceGraph` satisfies
+   `ObservationIdentifiers`.
+2. **Covariance adapters at layer 0 and 2.** `linalg.covariance_like` adds
+   `DenseMatrixCovariance` (positive semidefinite, symmetry and pivot
+   tolerance explicit), `LowRankPlusDiagonalCovariance` (`D + F W F^T`, with a
+   Woodbury solve and a determinant-lemma log-determinant when `D` is
+   positive and a dense fallback otherwise), `CovarianceFactorView` (diagonal,
+   dense form and subsetting of an existing factor) and `as_covariance_like`.
+   `uq.source_covariance.source_graph_covariance` keeps the structure of a
+   source graph: sources of observation scope enter `D`, every shared scope
+   one column of `F`, and subsetting by observation identifier is exact. A
+   singular covariance is never regularized: `solve` and `log_det` raise
+   `ValueError` and `is_positive_definite` tells beforehand. The formulas are
+   EQ-MEAS-OBS-001 to EQ-MEAS-OBS-004.
+3. **A generated feature matrix.** `tools/build_measurement_feature_matrix.py`
+   writes `docs/research/measurement-feature-matrix.md` from the progress
+   ledger (status, decision record, tests, open items), the fixture file
+   (covered and uncited fixtures per package) and the imported modules
+   (`__all__`, otherwise the names a module defines). A cited test file,
+   fixture, module or name that does not exist stops the build. A test
+   compares the committed file with a fresh rendering, as for the API
+   reference.
+
+### Consequences
+
+- A design or fusion routine at any layer can accept `CovarianceLike` or
+  `ObservationModel` without a concrete import; `design` still must not
+  import `measurement`.
+- Protocol conformance checks names only. Matching argument lists, and an
+  adapter that gives the inverse laws and the design criteria the same
+  likelihood on one linear-Gaussian fixture, are not done here.
+- Whenever the ledger changes the matrix must be regenerated; the test
+  names the command.
+- Still open from work package 01: `ObservationBatch`, `DesignCandidate`,
+  `ResultEvidence` and `MeasurementSource` as shared records with canonical
+  serialization, parallel-run seed lineage across serial and parallel
+  execution, optional-dependency paths, and the roadmap gate report attached
+  to the ledger.
+
+### Verification evidence
+
+`tests/test_measurement_protocols.py`:
+
+- Conformance tables of the covariance factors, the new covariance classes,
+  `GaussianLaw`, `PoissonLaw`, `GaussianQuantizedChain`, `Quantizer`,
+  `SourceGraph` and plain objects against each protocol.
+- FX-02-SHARED-REF: the covariance of the adapter equals `[[5, 4], [4, 5]]`;
+  `w^T Sigma w` by `apply` gives 2 for the difference and 4.5 for the mean;
+  the solve equals `[[5, -4], [-4, 5]] / 9` applied to the vector and the
+  log-determinant is `log 9`; dropping `y1` leaves the shared source in `y2`.
+- A four-observation graph with reference, run and observation scopes: the
+  adapter equals `SourceGraph.covariance` and every subset or reordering
+  equals the explicit principal submatrix, at relative 1e-12.
+- Woodbury solve and determinant lemma equal the dense Cholesky solve and
+  log-determinant on a 4 x 4 example at relative 1e-12; a rank-one shared
+  covariance reports `is_positive_definite` false and `solve` raises.
+- The committed feature matrix equals a fresh rendering of the ledger, and
+  unresolvable references stop the build.
+
+References: [REF-JCGM-100-2008], [REF-JCGM-GUM-6-2020],
+[REF-GOLUB-VANLOAN-2013].

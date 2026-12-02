@@ -80,6 +80,12 @@ from .backend import (
     set_backend,
     use_backend,
 )
+from .covariance_like import (
+    CovarianceFactorView,
+    DenseMatrixCovariance,
+    LowRankPlusDiagonalCovariance,
+    as_covariance_like,
+)
 from .covariance_operators import (
     BlockDiagonalCovariance,
     DenseCovariance,
@@ -180,7 +186,9 @@ __all__ = [
     "ComposedOperator",
     "Convolution1DOperator",
     "CountingOperator",
+    "CovarianceFactorView",
     "DenseCovariance",
+    "DenseMatrixCovariance",
     "DenseOperator",
     "DiagonalCovariance",
     "DiagonalOperator",
@@ -190,6 +198,7 @@ __all__ = [
     "IdentityOperator",
     "KrylovResult",
     "LanczosResult",
+    "LowRankPlusDiagonalCovariance",
     "LinearOperator",
     "OperatorBase",
     "OperatorCounts",
@@ -231,6 +240,7 @@ __all__ = [
     "SingularValueDecomposition",
     "Vector",
     "add",
+    "as_covariance_like",
     "as_matrix",
     "as_vector",
     "available_backends",
