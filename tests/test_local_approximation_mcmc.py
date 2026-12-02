@@ -250,7 +250,9 @@ class AdaptiveChain(unittest.TestCase):
         c = _chain(samples=150, burn_in=50, seed=6)
         self.assertEqual(a.samples, b.samples)
         self.assertEqual(a.store_points, b.store_points)
-        self.assertEqual(a.refinement_log, b.refinement_log)
+        # Events carry ``indicator=nan``; dataclass equality compares fields
+        # one by one on Python 3.13, so nan != nan there. The repr is exact.
+        self.assertEqual(repr(a.refinement_log), repr(b.refinement_log))
         self.assertNotEqual(a.samples, c.samples)
 
     def test_bad_surrogate_is_biased_and_refinement_fixes_it(self) -> None:
