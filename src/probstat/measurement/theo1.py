@@ -20,12 +20,15 @@ statement exact (see [EQ-MEAS-SIG-028]) and is checked that way, not read.
 Every term is invariant to a linear phase, so a constant frequency offset
 does not change the result.
 
-Not provided here: the Theo1 bias factor of Table 12 (p. 50) and the
-degrees of freedom of Table 9 (p. 42), because the printed tables are not
-legible in the text extraction used and the row assignment of their
-constants cannot be recovered; the bias-removed TheoBR and the hybrid TheoH;
-Greenhall's algorithm. The caller who needs a confidence interval must
-supply the degrees of freedom.
+The bias factor ``AVAR / Theo1 = a + b / m^c`` with the constants of Table
+12 (p. 50) and the equivalent degrees of freedom of Table 3 (p. 31) were read
+from page images of the handbook and are given by :func:`theo1_bias` and
+:func:`theo1_edf` [EQ-MEAS-SIG-032], [EQ-MEAS-SIG-033]. The Table 9 (p. 42)
+restatement of the degrees of freedom was not read from an image.
+
+Not provided here: the bias-removed TheoBR and NewTheo1 and the hybrid
+TheoH (they need Allan variances over a range of averaging factors);
+Greenhall's algorithm.
 
 Complexity: ``O(N m)`` time, ``O(N)`` memory.
 
@@ -46,6 +49,9 @@ __all__ = [
     "THEO1_MIN_PRINTED_M",
     "THEO1_TAU_FACTOR",
     "Theo1Estimate",
+    "theo1_bias",
+    "theo1_bias_corrected",
+    "theo1_edf",
     "theo1_estimate",
     "theo1_from_frequency",
     "theo1_tau",
@@ -53,6 +59,16 @@ __all__ = [
 
 THEO1_TAU_FACTOR = 0.75
 THEO1_MIN_PRINTED_M = 10
+
+# Table 12 (p. 50): alpha -> (a, b, c); bias = AVAR / Theo1 = a + b / m^c.
+_BIAS_TABLE = {
+    -2: (2.70, -1.53, 0.85),
+    -1: (1.87, -1.05, 0.79),
+    0: (1.00, 0.00, 0.00),
+    1: (0.14, 0.82, 0.30),
+    2: (0.09, 0.74, 0.40),
+}
+_NOISE = {-2: "RW FM", -1: "F FM", 0: "W FM", 1: "F PM", 2: "W PM"}
 
 
 @dataclass(frozen=True)
@@ -196,3 +212,143 @@ def theo1_from_frequency(y: Sequence[float], tau0: float, m: int) -> Theo1Estima
     for value in y:
         phase.append(phase[-1] + step * require_finite_real(value, name="y"))
     return theo1_estimate(phase, step, m)
+
+
+def _check_alpha(alpha: int) -> int:
+    """Return ``alpha`` after checking it is one of the five noise exponents.
+
+    Args:
+        alpha: Power-law exponent of the frequency noise.
+
+    Returns:
+        ``alpha`` unchanged.
+
+    Raises:
+        ValueError: If ``alpha`` is not an integer in ``-2 .. 2``.
+
+    References:
+        [EQ-MEAS-SIG-032]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(alpha, bool) or not isinstance(alpha, int) or alpha not in _NOISE:
+        raise ValueError("alpha must be one of -2, -1, 0, 1, 2")
+    return alpha
+
+
+def theo1_bias(alpha: int, m: int) -> float:
+    """Return the Theo1 bias factor ``AVAR / Theo1 = a + b / m^c``.
+
+    Args:
+        alpha: Power-law exponent of the frequency noise: 2 W PM, 1 F PM,
+            0 W FM, -1 F FM, -2 RW FM.
+        m: Averaging factor, a positive integer; the Allan variance is that
+            at ``tau = 0.75 m tau0``.
+
+    Returns:
+        The factor by which Theo1 is multiplied to estimate the Allan
+        variance; exactly 1 for white FM (``b = 0``).
+
+    Raises:
+        ValueError: If ``alpha`` or ``m`` is invalid.
+
+    Equation:
+        [EQ-MEAS-SIG-032].
+
+    References:
+        [REF-RILEY-2008, Section 5.13, Table 12].
+
+    """
+    _check_alpha(alpha)
+    if isinstance(m, bool) or not isinstance(m, int) or m < 1:
+        raise ValueError("m must be a positive integer")
+    a, b, c = _BIAS_TABLE[alpha]
+    return a + b / math.pow(m, c)
+
+
+def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
+    """Return the Theo1 variance multiplied by its bias factor.
+
+    Args:
+        estimate: A Theo1 estimate.
+        alpha: Power-law exponent of the frequency noise, known to the
+            caller; the handbook's factor depends on it.
+
+    Returns:
+        ``estimate.variance * theo1_bias(alpha, estimate.m)``, an estimate of
+        the Allan variance at ``estimate.tau``.
+
+    Raises:
+        ValueError: If ``alpha`` is invalid.
+
+    Equation:
+        [EQ-MEAS-SIG-032].
+
+    References:
+        [REF-RILEY-2008, Section 5.13].
+
+    """
+    return estimate.variance * theo1_bias(alpha, estimate.m)
+
+
+def theo1_edf(alpha: int, n_phase: int, m: int) -> float:
+    """Return the SP 1065 equivalent degrees of freedom of Theo1.
+
+    With ``r = 0.75 m`` and ``N`` phase points (Table 3, p. 31):
+
+    - RW FM: ``(4.4N - 2) / (2.9 r) * ((4.4N - 1)^2 - 8.6 r (4.4N - 1) +
+      11.4 r^2) / (4.4N - 3)^2``;
+    - F FM: ``(2N^2 - 1.3 N r - 3.5 r) / (N r) * r^3 / (r^3 + 2.3)``;
+    - W FM: ``((4.1N + 0.8) / r - (3.1N + 6.5) / N) * r^1.5 / (r^1.5 + 5.2)``;
+    - F PM: ``(4.798 N^2 - 6.374 N r + 12.387 r) / ((r + 36.6)^0.5 (N - r))
+      * r / (r + 0.3)``;
+    - W PM: ``0.86 (N + 1) (N - 4r/3) / (N - r) * r / (r + 1.14)``.
+
+    The handbook states the condition ``tau0 <= T / 10`` without defining
+    ``T``; it is not enforced here.
+
+    Args:
+        alpha: Power-law exponent, one of 2, 1, 0, -1, -2.
+        n_phase: Number of phase data ``N``.
+        m: Averaging factor, a positive integer.
+
+    Returns:
+        The degrees of freedom.
+
+    Raises:
+        ValueError: If an argument is invalid, ``r >= N`` or the formula is
+            not positive.
+
+    Equation:
+        [EQ-MEAS-SIG-033].
+
+    References:
+        [REF-RILEY-2008, Section 5.2.15, Table 3].
+
+    """
+    _check_alpha(alpha)
+    if isinstance(m, bool) or not isinstance(m, int) or m < 1:
+        raise ValueError("m must be a positive integer")
+    if isinstance(n_phase, bool) or not isinstance(n_phase, int) or n_phase < 2:
+        raise ValueError("n_phase must be an integer of at least 2")
+    n = float(n_phase)
+    r = THEO1_TAU_FACTOR * m
+    if r >= n:
+        raise ValueError("0.75 m must be smaller than N")
+    if alpha == -2:
+        k = 4.4 * n
+        edf = ((k - 2.0) / (2.9 * r)) * (
+            ((k - 1.0) ** 2 - 8.6 * r * (k - 1.0) + 11.4 * r * r) / (k - 3.0) ** 2
+        )
+    elif alpha == -1:
+        edf = ((2.0 * n * n - 1.3 * n * r - 3.5 * r) / (n * r)) * (r**3 / (r**3 + 2.3))
+    elif alpha == 0:
+        edf = ((4.1 * n + 0.8) / r - (3.1 * n + 6.5) / n) * (r**1.5 / (r**1.5 + 5.2))
+    elif alpha == 1:
+        edf = (
+            (4.798 * n * n - 6.374 * n * r + 12.387 * r) / ((r + 36.6) ** 0.5 * (n - r))
+        ) * (r / (r + 0.3))
+    else:
+        edf = (0.86 * (n + 1.0) * (n - 4.0 * r / 3.0) / (n - r)) * (r / (r + 1.14))
+    if not edf > 0.0:
+        raise ValueError("the printed formula is not positive for these arguments")
+    return edf

@@ -34137,7 +34137,7 @@ State `s = (z, z')`, `A = [[0, 1], [-wn^2, -2 zeta wn]]`, `B = [0, K wn^2]`; `ex
 - Domain: phase data `x_1 .. x_N` at interval `tau0`, even `m` with `2 <= m <= N - 1`; SP 1065 prints `m >= 10`, smaller even `m` are computed and flagged. A linear phase (constant frequency offset) cancels in every term.
 - Meaning: SP 1065 (Section 5.2.15, pp. 29 to 30) prints `N - m` outer sums, `m / 2` inner sums, every term scaled by its span `m / 2 - delta`, the averaging time `0.75 m tau0` and that Theo1 has the Allan variance as its expected value for white frequency noise; the printed equation is not legible in the text read, so the normalization `0.75 (N - m) (m tau0)^2` is the one fixed by that statement: for unit-variance white frequency noise each term, after division by its span, has expectation `2 tau0^2 sigma^2`, the sum over `delta` and `i` is `(N - m) m tau0^2 sigma^2`, and `E Theo1 = sigma^2 / (0.75 m)`, the Allan variance at `tau = 0.75 m tau0` (FX-10-ALLAN-WHITE: `sigma^2 / m'`). Hand series `x = (0, 1, 3, 2, 5)`, `tau0 = 1`: `Theo1(m = 2) = 26 / 9`, `Theo1(m = 4) = 0.375`; Figure 14 (`N = 11`, `m = 10`) has one outer sum of 5 terms.
 - Code: `measurement.theo1.theo1_estimate`, `measurement.theo1.theo1_from_frequency`, `measurement.theo1.theo1_tau`, `measurement.theo1.Theo1Estimate`.
-- Source: [REF-RILEY-2008], Section 5.2.15 (pp. 29 to 30); the bias factor of Table 12 (p. 50) and the degrees of freedom of Table 9 (p. 42) are not implemented because their printed constants cannot be assigned to rows in the text read.
+- Source: [REF-RILEY-2008], Section 5.2.15 (pp. 29 to 30); the bias factor and degrees of freedom are [EQ-MEAS-SIG-032] and [EQ-MEAS-SIG-033].
 
 ### EQ-MEAS-SIG-029 — ARX least squares, residual variance and parameter covariance
 
@@ -34165,3 +34165,21 @@ All roots of `z^na + a_1 z^(na-1) + .. + a_na` lie strictly inside the unit circ
 - Meaning: `a = (-0.5)` is stable, `a = (-1.1)` and `a = (-1.5, 0.5)` (roots 1 and 0.5) are not, and on 400 random pairs `(a_1, a_2)` the verdict equals the comparison of the largest root modulus of the quadratic with 1 for all 400 away from the circle by more than `1e-9`.
 - Code: `measurement.arx.arx_denominator_stable`, `measurement.arx.ArxFit.stable`.
 - Source: [REF-BROCKWELL-DAVIS-2016] (step-down test used by `measurement.signal` for AR and MA stability); the mapping from `z` to `w` is written out here.
+
+### EQ-MEAS-SIG-032 — Theo1 bias factor
+
+`Theo1 bias = AVAR / E[Theo1] = a + b / m^c` (Eq. 53), with `(a, b, c)` = `(2.70, -1.53, 0.85)` for RW FM (`alpha = -2`), `(1.87, -1.05, 0.79)` for F FM (`-1`), `(1.00, 0.00, 0.00)` for W FM (`0`), `(0.14, 0.82, 0.30)` for F PM (`1`) and `(0.09, 0.74, 0.40)` for W PM (`2`) (Table 12); the bias-corrected estimate is `Theo1 x bias`, an estimate of the Allan variance at `tau = 0.75 m tau0`.
+
+- Domain: the dominant noise type is known to the caller; `m` a positive integer. The constants have two decimals and are an empirical fit of the handbook, so the factor is not exact for any noise type except white FM.
+- Meaning: for white FM the factor is exactly 1, and 300 seeded replications of white-FM Theo1 at `m = 12`, `N = 151` have bias-corrected mean 0.111765 against `1 / 9 = 0.111111` (MCSE 0.0011638, 0.56 MCSE; FX-10-ALLAN-WHITE); for white PM the exact expectation of Theo1 times the factor is within 10 % of the Allan variance `3 / tau^2` at `m = 10, 20, 40` (ratios 0.917, 0.933, 0.939).
+- Code: `measurement.theo1.theo1_bias`, `measurement.theo1.theo1_bias_corrected`.
+- Source: [REF-RILEY-2008], Section 5.13, Table 12 and Eq. (53) (p. 50), constants read from the page image.
+
+### EQ-MEAS-SIG-033 — Theo1 equivalent degrees of freedom
+
+With `r = 0.75 m` and `N` phase points, Table 3 (p. 31) prints: RW FM `((4.4N - 2) / (2.9 r)) ((4.4N - 1)^2 - 8.6 r (4.4N - 1) + 11.4 r^2) / (4.4N - 3)^2`; F FM `((2N^2 - 1.3 N r - 3.5 r) / (N r)) r^3 / (r^3 + 2.3)`; W FM `((4.1N + 0.8) / r - (3.1N + 6.5) / N) r^(3/2) / (r^(3/2) + 5.2)`; F PM `((4.798 N^2 - 6.374 N r + 12.387 r) / ((r + 36.6)^(1/2) (N - r))) r / (r + 0.3)`; W PM `(0.86 (N + 1) (N - 4r/3) / (N - r)) r / (r + 1.14)`.
+
+- Domain: `0.75 m < N`; the handbook adds the condition `tau0 <= T / 10` without defining `T`, and it is not enforced; a non-positive value is refused.
+- Meaning: `N = 100`, `m = 20` (`r = 15`) white FM gives 22.2317, `N = 500`, `m = 40` RW FM gives 22.3945; at `N = 1000`, `m = 40` the five noise types give 47.657 (RW FM), 65.358 (F FM), 129.489 (W FM), 576.239 (F PM) and 820.795 (W PM). These are empirical approximations of the handbook; the interval limits of [EQ-MEAS-SIG-013] apply to them only if the caller chooses to pass them as `edf`.
+- Code: `measurement.theo1.theo1_edf`.
+- Source: [REF-RILEY-2008], Table 3 (p. 31), read from the page image; the Table 9 (p. 42) restatement was not read from an image.

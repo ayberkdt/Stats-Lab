@@ -10,8 +10,8 @@ the frequency-stability estimators and ARX models among the identification
 models "with rank, excitation and stability checks". ADR-0182 left Theo1
 out because its formulae had not been read. The text of NIST SP 1065 now
 available prints the structure of Theo1 (Section 5.2.15, pp. 29 to 30) but
-not legibly its equation, its bias constants (Table 12, p. 50) or its degrees
-of freedom (Table 9, p. 42).
+not legibly its equation. Its bias constants (Table 12, p. 50) and degrees of
+freedom (Table 3, p. 31) were read from page images of the handbook.
 
 ## Decision
 
@@ -24,10 +24,15 @@ of freedom (Table 9, p. 42).
    expected value as the Allan variance for white FM noise" exact; it is
    verified that way and not read from the equation. Even `m` from 2 to
    `N - 1` is accepted and `m < 10` (the printed lower limit) is flagged.
-2. **Not implemented, and refused rather than guessed:** the Theo1 bias
-   factor (Table 12) and degrees of freedom (Table 9), TheoBR, TheoH and
-   Greenhall's algorithm. The constants in the text read cannot be assigned
-   to rows; `sp1065_edf` keeps refusing `theo1`.
+2. **Bias factor and degrees of freedom** from the page images:
+   `theo1_bias(alpha, m) = a + b / m^c` with the constants of Table 12
+   (Eq. 53), `theo1_bias_corrected`, and `theo1_edf(alpha, n_phase, m)` with
+   the five formulae of Table 3 and `r = 0.75 m` [EQ-MEAS-SIG-032],
+   [EQ-MEAS-SIG-033]. `sp1065_edf` still refuses `theo1` (its estimator
+   list is unchanged); the Table 9 (p. 42) restatement was not read from an
+   image; the condition `tau0 <= T / 10` is not enforced because `T` is not
+   defined. TheoBR, NewTheo1, TheoH and Greenhall's algorithm are not
+   implemented.
 3. **New module `measurement.arx` (layer 5)**: `arx_regression`, `arx_fit`,
    `ArxFit`, `arx_denominator_stable`. The regression is solved by Householder
    QR, the covariance is `s^2 (Phi^T Phi)^-1` from the same factor
@@ -42,8 +47,9 @@ of freedom (Table 9, p. 42).
 ## Consequences
 
 - `measurement.signal` still computes the seven Allan-family deviations; Theo1
-  is a separate estimator whose confidence interval needs a caller-supplied
-  degrees of freedom.
+  is a separate estimator whose degrees of freedom `theo1_edf` can be passed
+  as `edf` to the interval functions by the caller. The bias factor and
+  degrees of freedom are the handbook's empirical fits.
 - An ARX fit is biased for coloured equation error; the module says so and
   does not test for it. The stability verdict concerns the point estimate.
 - The ARX rank check is a finite-record numerical test; it is not a proof of
@@ -51,7 +57,7 @@ of freedom (Table 9, p. 42).
 
 ## Verification evidence
 
-`tests/test_measurement_theo1_arx.py` (18 tests):
+`tests/test_measurement_theo1_arx.py` (25 tests):
 
 - Theo1, hand series `x = (0, 1, 3, 2, 5)`, `tau0 = 1`: `m = 2` gives
   `26 / 9 = 2.888889` and `m = 4` gives `0.375`, both at relative 1e-12;
@@ -68,3 +74,11 @@ of freedom (Table 9, p. 42).
   the quadratic in 400 of 400 random cases.
 - ARX(1, 1), `a = -0.7`, `b = 0.5`, `sigma = 0.3`, `n = 300`, 500 seeded
   replications: the 95 % intervals cover 94.2 % (`a`) and 95.4 % (`b`).
+- Theo1 bias (Table 12) and degrees of freedom (Table 3) recomputed from the
+  printed constants and formulae at relative 1e-12; the white-FM bias is
+  exactly 1; `N = 100`, `m = 20` white FM gives 22.2317 degrees of freedom.
+  Bias-corrected white-FM Theo1, `m = 12`, 300 replications: mean 0.111765
+  against `1 / 9 = 0.111111` (MCSE 0.0011638, 0.56 MCSE). For white PM the
+  exact expectation of Theo1 times the Table 12 factor is within 10 % of
+  `3 / tau^2` (ratios 0.917, 0.933, 0.939 at `m = 10, 20, 40`), an empirical
+  fit and not an identity.

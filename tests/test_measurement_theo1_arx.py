@@ -29,6 +29,9 @@ from probstat.measurement import (
     arx_denominator_stable,
     arx_fit,
     arx_regression,
+    theo1_bias,
+    theo1_bias_corrected,
+    theo1_edf,
     theo1_estimate,
     theo1_from_frequency,
     theo1_tau,
@@ -148,6 +151,104 @@ class Theo1Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             theo1_tau(0, 1.0)
         close(self, theo1_tau(10, 2.0), 15.0)
+
+
+class Theo1BiasEdfTests(unittest.TestCase):
+    """Table 12 (p. 50) and Table 3 (p. 31), read from page images."""
+
+    TABLE12 = {
+        -2: (2.70, -1.53, 0.85),
+        -1: (1.87, -1.05, 0.79),
+        0: (1.00, 0.00, 0.00),
+        1: (0.14, 0.82, 0.30),
+        2: (0.09, 0.74, 0.40),
+    }
+
+    def test_fx_10_theo1_bias_table12(self) -> None:
+        """``a + b / m^c`` recomputed from the printed constants at 1e-12."""
+        for alpha, (a, b, c) in self.TABLE12.items():
+            for m in (10, 16, 64, 1000):
+                close(self, theo1_bias(alpha, m), a + b * m ** (-c))
+
+    def test_fx_10_theo1_bias_white_fm_is_one(self) -> None:
+        """White FM has bias exactly 1 at every averaging factor."""
+        for m in (1, 2, 10, 777):
+            self.assertEqual(theo1_bias(0, m), 1.0)
+
+    def test_fx_10_theo1_edf_table3(self) -> None:
+        """Table 3 formulae recomputed term by term at relative 1e-12."""
+        n, m = 500, 40
+        r = 0.75 * m
+        k = 4.4 * n
+        expected = {
+            -2: (k - 2)
+            / (2.9 * r)
+            * ((k - 1) ** 2 - 8.6 * r * (k - 1) + 11.4 * r**2)
+            / (k - 3) ** 2,
+            -1: (2 * n**2 - 1.3 * n * r - 3.5 * r) / (n * r) * r**3 / (r**3 + 2.3),
+            0: ((4.1 * n + 0.8) / r - (3.1 * n + 6.5) / n) * r**1.5 / (r**1.5 + 5.2),
+            1: (4.798 * n**2 - 6.374 * n * r + 12.387 * r)
+            / (math.sqrt(r + 36.6) * (n - r))
+            * r
+            / (r + 0.3),
+            2: 0.86 * (n + 1) * (n - 4 * r / 3) / (n - r) * r / (r + 1.14),
+        }
+        for alpha, value in expected.items():
+            close(self, theo1_edf(alpha, n, m), value)
+            self.assertGreater(theo1_edf(alpha, n, m), 1.0)
+
+    def test_theo1_edf_hand_value_white_fm(self) -> None:
+        """``N = 100``, ``m = 20`` (``r = 15``) white FM, by hand."""
+        r = 15.0
+        first = (410.8) / r - (316.5) / 100.0
+        second = r**1.5 / (r**1.5 + 5.2)
+        close(self, theo1_edf(0, 100, 20), first * second)
+
+    def test_theo1_bias_edf_refuse_invalid(self) -> None:
+        """Unknown noise exponents and ``0.75 m >= N`` are refused."""
+        with self.assertRaises(ValueError):
+            theo1_bias(3, 10)
+        with self.assertRaises(ValueError):
+            theo1_bias(0, 0)
+        with self.assertRaises(ValueError):
+            theo1_edf(0, 12, 20)
+        with self.assertRaises(ValueError):
+            theo1_edf(5, 100, 20)
+
+    def test_fx_10_allan_white_bias_corrected_monte_carlo(self) -> None:
+        """Bias-corrected white-FM Theo1 has the Allan mean within 4 MCSE."""
+        rng = random.Random(20261204)
+        m, n_freq, reps = 12, 150, 300
+        values = [
+            theo1_bias_corrected(
+                theo1_from_frequency(
+                    [rng.gauss(0.0, 1.0) for _ in range(n_freq)], 1.0, m
+                ),
+                0,
+            )
+            for _ in range(reps)
+        ]
+        mean = sum(values) / reps
+        mcse = math.sqrt(sum((v - mean) ** 2 for v in values) / (reps - 1) / reps)
+        # FX-10-ALLAN-WHITE: sigma^2 / m' at m' = 0.75 m = 9.
+        self.assertLess(abs(mean - 1.0 / 9.0), 4.0 * mcse)
+
+    def test_white_pm_bias_is_an_empirical_fit(self) -> None:
+        """White PM: ``bias * E Theo1`` is within 10 % of ``3 / tau^2``.
+
+        Table 12 has two-decimal constants, so this is a tolerance check of
+        the table against the exact expectation (a trace over phase unit
+        vectors), not an identity.
+        """
+        n_phase = 121
+        for m in (10, 20, 40):
+            trace = 0.0
+            for k in range(n_phase):
+                unit = [0.0] * n_phase
+                unit[k] = 1.0
+                trace += theo1_estimate(unit, 1.0, m).variance
+            avar = 3.0 / (0.75 * m) ** 2
+            self.assertLess(abs(trace * theo1_bias(2, m) / avar - 1.0), 0.10)
 
 
 def simulate(
