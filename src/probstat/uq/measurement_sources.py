@@ -34,7 +34,28 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 
-from probstat.foundations import RandomStream, require_finite_real, resolve_stream
+from probstat.foundations import (
+    RECORD_SCHEMA_VERSION,
+    RandomStream,
+    canonical_json,
+    require_finite_real,
+    resolve_stream,
+    sha256_digest,
+)
+
+_RECORD_HEADER = frozenset({"kind", "schema_version"})
+_SOURCE_FIELDS = frozenset(
+    {
+        "source_id",
+        "standard_uncertainty",
+        "evaluation",
+        "scope",
+        "law",
+        "unit",
+        "degrees_of_freedom",
+        "description",
+    }
+)
 
 
 class EvaluationType(StrEnum):
@@ -196,6 +217,80 @@ class MeasurementSource:
             degrees_of_freedom=math.inf if dof is None else float(dof),  # type: ignore[arg-type]
             description=str(data.get("description", "")),
         )
+
+    def canonical_json(self) -> str:
+        """Return the canonical JSON text of the versioned source record.
+
+        The record is :meth:`to_dict` plus ``kind`` and ``schema_version``;
+        keys are sorted and no whitespace is written, so equal sources give
+        equal text.
+
+        Returns:
+            The canonical JSON text.
+
+        References:
+            [EQ-MEAS-SRC-002], [EQ-MEAS-OBS-005]. No mathematical equation is
+            evaluated.
+
+        """
+        record: dict[str, object] = {
+            "kind": "MeasurementSource",
+            "schema_version": RECORD_SCHEMA_VERSION,
+        }
+        record.update(self.to_dict())
+        return canonical_json(record)
+
+    def digest(self) -> str:
+        """Return ``"sha256:<hex>"`` of the canonical JSON text.
+
+        Returns:
+            The digest string.
+
+        References:
+            [EQ-MEAS-SRC-002], [REF-NIST-FIPS-180-4]. No mathematical equation
+            is evaluated.
+
+        """
+        return sha256_digest(self.canonical_json())
+
+    @classmethod
+    def from_json(cls, text: str) -> MeasurementSource:
+        """Rebuild a source from :meth:`canonical_json` text.
+
+        Args:
+            text: JSON text of a source record.
+
+        Returns:
+            The source.
+
+        Raises:
+            ValueError: If the kind, the schema version or the field set is
+                not the one this version writes; no migration is defined.
+
+        References:
+            [EQ-MEAS-SRC-002]. No mathematical equation is evaluated.
+
+        """
+        document = json.loads(text)
+        if not isinstance(document, dict) or document.get("kind") != (
+            "MeasurementSource"
+        ):
+            raise ValueError("document is not a MeasurementSource record")
+        version = document.get("schema_version")
+        if version != RECORD_SCHEMA_VERSION:
+            raise ValueError(
+                f"unknown MeasurementSource schema version {version!r}; "
+                "no migration is defined"
+            )
+        fields = {k: v for k, v in document.items() if k not in _RECORD_HEADER}
+        if set(fields) - _SOURCE_FIELDS:
+            raise ValueError(
+                f"unknown record fields: {sorted(set(fields) - _SOURCE_FIELDS)}"
+            )
+        missing = {"source_id", "standard_uncertainty", "evaluation", "scope", "law"}
+        if missing - set(fields):
+            raise ValueError(f"missing record fields: {sorted(missing - set(fields))}")
+        return cls.from_dict(fields)
 
 
 @dataclass(frozen=True)
