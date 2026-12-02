@@ -1,0 +1,149 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    16
+   ]
+  ],
+  "date-time": "2026-10-16T21:43:58Z",
+  "timestamp": 1792187038485,
+  "version": "4.4.0"
+ },
+ "reference-count": 0,
+ "publisher": "Institute of Mathematical Statistics",
+ "issue": "1",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Ann. Statist."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1973,
+    1,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:p>The kind of calibration problem considered may be roughly described as follows: There are two related quantities $\\mathscr{U}$ and $\\mathscr{V}$ such that $\\mathscr{U}$ is relatively easy to measure and $\\mathscr{V}$ relatively difficult, requiring more effort or expense; furthermore the error in a measurement of $\\mathscr{V}$ is negligible compared with that for $\\mathscr{U}$. A distinguishing feature of the problem is, that from a single calibration experiment, where measurements are made on a number of pairs $(\\mathscr{U}, \\mathscr{V})$, we wish subsequently to estimate the unknown values of $\\mathscr{V}$ corresponding to a very large number of measurements of $\\mathscr{U}$. The problem is solved by a procedure of interval estimation, whose operating characteristic is expressed in terms of a reformulation of the law of large numbers. Some idea of the contents of the article may be obtained from the table of contents.</jats:p>",
+ "DOI": "10.1214/aos/1193342379",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    12,
+    17
+   ]
+  ],
+  "date-time": "2007-12-17T15:00:52Z",
+  "timestamp": 1197903652000
+ },
+ "page": "1-37",
+ "source": "Crossref",
+ "is-referenced-by-count": 78,
+ "title": [
+  "A Statistical Theory of Calibration"
+ ],
+ "prefix": "10.1214",
+ "volume": "1",
+ "author": [
+  {
+   "given": "Henry",
+   "family": "Scheffe",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "108",
+ "container-title": [
+  "The Annals of Statistics"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://projecteuclid.org/download/pdf_1/euclid.aos/1193342379",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    16
+   ]
+  ],
+  "date-time": "2026-10-16T21:34:49Z",
+  "timestamp": 1792186489000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://projecteuclid.org/journals/annals-of-statistics/volume-1/issue-1/A-Statistical-Theory-of-Calibration/10.1214/aos/1193342379.full"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1973,
+    1,
+    1
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "1",
+  "published-online": {
+   "date-parts": [
+    [
+     1973,
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1214/aos/1193342379",
+ "relation": {},
+ "ISSN": [
+  "0090-5364",
+  "2168-8966"
+ ],
+ "issn-type": [
+  {
+   "value": "0090-5364",
+   "type": "print"
+  },
+  {
+   "value": "2168-8966",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1973,
+    1,
+    1
+   ]
+  ]
+ }
+}

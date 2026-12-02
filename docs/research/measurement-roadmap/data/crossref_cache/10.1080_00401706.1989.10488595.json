@@ -1,0 +1,189 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    28
+   ]
+  ],
+  "date-time": "2026-11-28T18:38:13Z",
+  "timestamp": 1795891093520,
+  "version": "4.11.3"
+ },
+ "reference-count": 6,
+ "publisher": "Informa UK Limited",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Technometrics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1989,
+    11
+   ]
+  ]
+ },
+ "DOI": "10.1080/00401706.1989.10488595",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2012,
+    4,
+    24
+   ]
+  ],
+  "date-time": "2012-04-24T20:52:00Z",
+  "timestamp": 1335300720000
+ },
+ "page": "469-473",
+ "source": "Crossref",
+ "is-referenced-by-count": 516,
+ "title": [
+  "Quick and Easy Analysis of Unreplicated Factorials"
+ ],
+ "prefix": "10.1080",
+ "volume": "31",
+ "author": [
+  {
+   "given": "Russell V.",
+   "family": "Lenth",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "reference": [
+  {
+   "key": "CIT0001",
+   "volume-title": "Statistics for Experimenters",
+   "author": "Box G. E. P.",
+   "year": "1978"
+  },
+  {
+   "key": "CIT0002",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1986.10488093"
+  },
+  {
+   "key": "CIT0003",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266715"
+  },
+  {
+   "key": "CIT0004",
+   "volume-title": "The Design and Analysis of Industrial Experiments",
+   "author": "Davies O. L.",
+   "year": "1954"
+  },
+  {
+   "key": "CIT0005",
+   "first-page": "101",
+   "volume": "24",
+   "author": "Ott E. R.",
+   "year": "1967",
+   "journal-title": "Industrial Quality Control"
+  },
+  {
+   "key": "CIT0006",
+   "volume-title": "Introduction to Off-Line Quality Control",
+   "author": "Taguchi G.",
+   "year": "1980"
+  }
+ ],
+ "container-title": [
+  "Technometrics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://www.tandfonline.com/doi/pdf/10.1080/00401706.1989.10488595",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2016,
+    12,
+    18
+   ]
+  ],
+  "date-time": "2016-12-18T08:52:09Z",
+  "timestamp": 1482051129000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://www.tandfonline.com/doi/abs/10.1080/00401706.1989.10488595"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1989,
+    11
+   ]
+  ]
+ },
+ "references-count": 6,
+ "aliases": [
+  "10.2307/1269997"
+ ],
+ "journal-issue": {
+  "issue": "4",
+  "published-print": {
+   "date-parts": [
+    [
+     1989,
+     11
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/00401706.1989.10488595"
+ ],
+ "URL": "https://doi.org/10.1080/00401706.1989.10488595",
+ "relation": {},
+ "ISSN": [
+  "0040-1706",
+  "1537-2723"
+ ],
+ "issn-type": [
+  {
+   "value": "0040-1706",
+   "type": "print"
+  },
+  {
+   "value": "1537-2723",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1989,
+    11
+   ]
+  ]
+ }
+}

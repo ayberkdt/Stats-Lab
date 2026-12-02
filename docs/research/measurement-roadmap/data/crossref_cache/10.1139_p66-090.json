@@ -1,0 +1,214 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    10
+   ]
+  ],
+  "date-time": "2026-11-10T14:39:50Z",
+  "timestamp": 1794321590188,
+  "version": "4.9.0"
+ },
+ "reference-count": 7,
+ "publisher": "Canadian Science Publishing",
+ "issue": "5",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1966,
+      5,
+      1
+     ]
+    ],
+    "date-time": "1966-05-01T00:00:00Z",
+    "timestamp": -115862400000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "http://www.nrcresearchpress.com/page/about/CorporateTextAndDataMining"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Can. J. Phys."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1966,
+    5,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:p>A detailed discussion of the calculation of the \"best straight line\" by the method of least squares is given. The most general solution is found and the conditions under which certain previously derived special solutions are valid are clearly stated. The \"best\" slope is shown to be given by the solution of the \"Least-Squares Cubic\". An example is given to illustrate the method. It is shown that the best slope is not necessarily bounded by values found from the regressions of x on y and y on x.</jats:p>",
+ "DOI": "10.1139/p66-090",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    24
+   ]
+  ],
+  "date-time": "2011-04-24T03:44:10Z",
+  "timestamp": 1303616650000
+ },
+ "page": "1079-1086",
+ "source": "Crossref",
+ "is-referenced-by-count": 1185,
+ "title": [
+  "LEAST-SQUARES FITTING OF A STRAIGHT LINE"
+ ],
+ "prefix": "10.1139",
+ "volume": "44",
+ "author": [
+  {
+   "given": "Derek",
+   "family": "York",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "155",
+ "reference": [
+  {
+   "key": "p_1/p_1_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "ADCOCK,R. J . 1878. Analyst, 5, 53.",
+   "DOI": "10.2307/2635758"
+  },
+  {
+   "key": "p_2/p_2_1",
+   "unstructured": "DEMING,W. E. 1943. Statistical adjustment of data (John Wiley and Sons, New York)."
+  },
+  {
+   "key": "p_3/p_3_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "JONES, H. E. 1937. Metron, 13 (No. l ) , 21.",
+   "DOI": "10.2307/140179"
+  },
+  {
+   "key": "p_4/p_4_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "KERMACK, K. A. and HALDANE, J. B. S. 1950. Biometrika, 37, 30.",
+   "DOI": "10.2307/2332144"
+  },
+  {
+   "key": "p_5/p_5_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "559",
+   "DOI": "10.1080/14786440109462720",
+   "volume": "2",
+   "year": "1901",
+   "journal-title": "Phil. Mag. (6)"
+  },
+  {
+   "key": "p_6/p_6_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "TEISSIER, G. 1948. Biometrics, 4 (No. I ) , 14.",
+   "DOI": "10.2307/3001695"
+  },
+  {
+   "key": "p_7/p_7_1",
+   "unstructured": "WORTHING, A. G. and GEFFNER,J. 1946. Treatment of experimental data (John Wiley and Sons, New Yorlr)."
+  }
+ ],
+ "container-title": [
+  "Canadian Journal of Physics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://cdnsciencepub.com/doi/pdf/10.1139/p66-090",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    7,
+    2
+   ]
+  ],
+  "date-time": "2025-07-02T10:53:05Z",
+  "timestamp": 1751453585000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://cdnsciencepub.com/doi/10.1139/p66-090"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1966,
+    5,
+    1
+   ]
+  ]
+ },
+ "references-count": 7,
+ "journal-issue": {
+  "issue": "5",
+  "published-print": {
+   "date-parts": [
+    [
+     1966,
+     5,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1139/p66-090"
+ ],
+ "URL": "https://doi.org/10.1139/p66-090",
+ "relation": {},
+ "ISSN": [
+  "0008-4204",
+  "1208-6045"
+ ],
+ "issn-type": [
+  {
+   "value": "0008-4204",
+   "type": "print"
+  },
+  {
+   "value": "1208-6045",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1966,
+    5,
+    1
+   ]
+  ]
+ }
+}

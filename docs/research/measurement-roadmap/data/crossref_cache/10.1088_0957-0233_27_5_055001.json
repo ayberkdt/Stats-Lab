@@ -1,0 +1,596 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    9,
+    5
+   ]
+  ],
+  "date-time": "2026-09-05T13:13:55Z",
+  "timestamp": 1788614035550,
+  "version": "build-2803163510"
+ },
+ "reference-count": 28,
+ "publisher": "IOP Publishing",
+ "issue": "5",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2016,
+      3,
+      22
+     ]
+    ],
+    "date-time": "2016-03-22T00:00:00Z",
+    "timestamp": 1458604800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://publishingsupport.iopscience.iop.org/iop-standard/v1"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2016,
+      3,
+      22
+     ]
+    ],
+    "date-time": "2016-03-22T00:00:00Z",
+    "timestamp": 1458604800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://iopscience.iop.org/info/page/text-and-data-mining"
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "iopscience.iop.org"
+  ],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Meas. Sci. Technol."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2016,
+    5,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>\n                    The Fourier transform and its counterpart for discrete time signals, the discrete Fourier transform (DFT), are common tools in measurement science and application. Although almost every scientific software package offers ready-to-use implementations of the DFT, the propagation of uncertainties in line with the\n                    <jats:italic>guide to the expression of uncertainty in measurement</jats:italic>\n                    (GUM) is typically neglected. This is of particular importance in dynamic metrology, when input estimation is carried out by deconvolution in the frequency domain. To this end, we present the new open-source software tool\n                    <jats:italic>GUM2DFT</jats:italic>\n                    , which utilizes closed formulas for the efficient propagation of uncertainties for the application of the DFT, inverse DFT and input estimation in the frequency domain. It handles different frequency domain representations, accounts for autocorrelation and takes advantage of the symmetry inherent in the DFT result for real-valued time domain signals. All tools are presented in terms of examples which form part of the software package.\n                    <jats:italic>GUM2DFT</jats:italic>\n                    will foster GUM-compliant evaluation of uncertainty in a DFT-based analysis and enable metrologists to include uncertainty evaluations in their routine work.\n                  </jats:p>",
+ "DOI": "10.1088/0957-0233/27/5/055001",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2016,
+    3,
+    22
+   ]
+  ],
+  "date-time": "2016-03-22T11:13:41Z",
+  "timestamp": 1458645221000
+ },
+ "page": "055001",
+ "update-policy": "https://doi.org/10.1088/crossmark-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 43,
+ "title": [
+  "GUM2DFT—a software tool for uncertainty evaluation of transient signals in the frequency domain"
+ ],
+ "prefix": "10.1088",
+ "volume": "27",
+ "author": [
+  {
+   "given": "S",
+   "family": "Eichstädt",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "Physikalisch-Technische Bundesanstalt"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "V",
+   "family": "Wilkens",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Physikalisch-Technische Bundesanstalt"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2016,
+    3,
+    22
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "mstaa1a3dbib001",
+   "doi-asserted-by": "publisher",
+   "first-page": "501",
+   "DOI": "10.1109/61.131103",
+   "type": "journal-article",
+   "article-title": "On correcting HV impulse measurements by means of adaptive filtering and deconvolution",
+   "volume": "6",
+   "author": "Younan",
+   "year": "1991",
+   "journal-title": "IEEE Trans. Power Deliv."
+  },
+  {
+   "key": "mstaa1a3dbib002",
+   "doi-asserted-by": "publisher",
+   "first-page": "1062",
+   "DOI": "10.1109/19.746557",
+   "type": "journal-article",
+   "article-title": "Uncertainty of signal reconstruction in the case of jittery and noisy measurements",
+   "volume": "47",
+   "author": "Dabóczi",
+   "year": "1998",
+   "journal-title": "IEEE Trans. Instrum. Meas."
+  },
+  {
+   "key": "mstaa1a3dbib003",
+   "doi-asserted-by": "publisher",
+   "first-page": "2683",
+   "DOI": "10.1016/j.ymssp.2011.03.003",
+   "type": "journal-article",
+   "article-title": "Improved (non-)parametric identification of dynamic systems excited by periodic signals",
+   "volume": "25",
+   "author": "Pintelon",
+   "year": "2011",
+   "journal-title": "Mech. Syst. Signal Process."
+  },
+  {
+   "key": "mstaa1a3dbib004",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0957-0233/23/2/025201",
+   "type": "journal-article",
+   "article-title": "Optoelectronic time-domain characterization of a 100 GHz sampling oscilloscope",
+   "volume": "23",
+   "author": "Füser",
+   "year": "2012",
+   "journal-title": "Meas. Sci. Technol."
+  },
+  {
+   "key": "mstaa1a3dbib005",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0957-0233/25/3/035001",
+   "type": "journal-article",
+   "article-title": "Analysis for dynamic metrology",
+   "volume": "25",
+   "author": "Dienstfrey",
+   "year": "2014",
+   "journal-title": "Meas. Sci. Technol."
+  },
+  {
+   "key": "mstaa1a3dbib006",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1109/TIM.2014.2340640",
+   "type": "journal-article",
+   "article-title": "Principal component compression method for covariance matrices used for uncertainty propagation",
+   "author": "Humphreys",
+   "year": "2015",
+   "journal-title": "IEEE Trans. Instrum. Meas."
+  },
+  {
+   "key": "mstaa1a3dbib007",
+   "article-title": "Evaluation of measurement data: guide to the expression of uncertainty in measurement Joint Committee for Guides in Metrology—JCGM 100:2008",
+   "author": "BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP and OIML",
+   "year": "2008",
+   "type": "other"
+  },
+  {
+   "key": "mstaa1a3dbib008",
+   "article-title": "Evaluation of measurement data—supplement 2 to the ‘Guide to the expression of uncertainty in measurement’—Extension to any number of output quantities Joint Committee for Guides in Metrology—JCGM 102:2011",
+   "author": "BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP and OIML",
+   "year": "2011",
+   "type": "other"
+  },
+  {
+   "key": "mstaa1a3dbib009",
+   "doi-asserted-by": "publisher",
+   "first-page": "231",
+   "DOI": "10.1016/s0263-2241(99)00068-8",
+   "type": "journal-article",
+   "article-title": "Propagation of uncertainty in a discrete Fourier transform algorithm",
+   "volume": "27",
+   "author": "Betta",
+   "year": "2000",
+   "journal-title": "Measurement"
+  },
+  {
+   "key": "mstaa1a3dbib010",
+   "first-page": "276",
+   "type": "journal-article",
+   "article-title": "Uncertainty on signal parameter estimation in frequency domain",
+   "author": "Liguori",
+   "year": "2001",
+   "journal-title": "Proc. 11th IMEKO TC"
+  },
+  {
+   "key": "mstaa1a3dbib011",
+   "type": "web-resource"
+  },
+  {
+   "key": "mstaa1a3dbib012",
+   "doi-asserted-by": "publisher",
+   "first-page": "464",
+   "DOI": "10.1088/0026-1394/45/4/013",
+   "type": "journal-article",
+   "article-title": "Uncertainty evaluation for dynamic measurements modelled by a linear time-invariant system",
+   "volume": "45",
+   "author": "Elster",
+   "year": "2008",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib013",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0957-0233/20/5/055104",
+   "type": "journal-article",
+   "article-title": "Uncertainty evaluation for IIR (infinite impulse response) filtering using a state-space approach",
+   "volume": "20",
+   "author": "Link",
+   "year": "2009",
+   "journal-title": "Meas. Sci. Technol."
+  },
+  {
+   "key": "mstaa1a3dbib014",
+   "doi-asserted-by": "publisher",
+   "first-page": "401",
+   "DOI": "10.1088/0026-1394/49/3/401",
+   "type": "journal-article",
+   "article-title": "Efficient implementation of a Monte Carlo method for uncertainty evaluation in dynamic measurements",
+   "volume": "49",
+   "author": "Eichstädt",
+   "year": "2012",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib015",
+   "doi-asserted-by": "publisher",
+   "first-page": "481",
+   "DOI": "10.1109/TMTT.2005.860492",
+   "type": "journal-article",
+   "article-title": "Covariance-based uncertainty analysis of the nist electro-optic sampling system",
+   "volume": "54",
+   "author": "Williams",
+   "year": "2006",
+   "journal-title": "IEEE Trans. Microw. Theory Tech."
+  },
+  {
+   "key": "mstaa1a3dbib016",
+   "doi-asserted-by": "publisher",
+   "first-page": "3554",
+   "DOI": "10.1109/TIM.2009.2018012",
+   "type": "journal-article",
+   "article-title": "Traceable waveform calibration with a covariance-based uncertainty analysis",
+   "volume": "58",
+   "author": "Hale",
+   "year": "2009",
+   "journal-title": "IEEE Trans. Instrum. Meas."
+  },
+  {
+   "key": "mstaa1a3dbib017",
+   "doi-asserted-by": "publisher",
+   "first-page": "1877",
+   "DOI": "10.1109/TMTT.2010.2049768",
+   "type": "journal-article",
+   "article-title": "Covariance-matrix vector-network-analyzer uncertainty analysis for time- and frequency-domain measurements",
+   "volume": "58",
+   "author": "Lewandowski",
+   "year": "2010",
+   "journal-title": "IEEE Trans. Microw. Theory Tech."
+  },
+  {
+   "key": "mstaa1a3dbib018",
+   "doi-asserted-by": "publisher",
+   "author": "Briggs",
+   "year": "1995",
+   "DOI": "10.1137/1.9781611971514",
+   "type": "book"
+  },
+  {
+   "key": "mstaa1a3dbib019",
+   "author": "Oppenheim",
+   "year": "1989",
+   "type": "book"
+  },
+  {
+   "key": "mstaa1a3dbib020",
+   "article-title": "Spectrum and spectral density estimation by the Discrete Fourier transform (DFT), including a comprehensive list of window functions and some new flat-top",
+   "author": "Heinzel",
+   "year": "2002",
+   "type": "web-resource"
+  },
+  {
+   "key": "mstaa1a3dbib021",
+   "doi-asserted-by": "publisher",
+   "first-page": "295",
+   "DOI": "10.1088/0026-1394/39/3/6",
+   "type": "journal-article",
+   "article-title": "An approach to the treatment of uncertainty in complex S-parameter measurements",
+   "volume": "39",
+   "author": "Ridler",
+   "year": "2002",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib022",
+   "doi-asserted-by": "publisher",
+   "first-page": "173",
+   "DOI": "10.1088/0026-1394/41/3/010",
+   "type": "journal-article",
+   "article-title": "On the propagation of uncertainty in complex-valued quantities",
+   "volume": "41",
+   "author": "Hall",
+   "year": "2004",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib023",
+   "doi-asserted-by": "publisher",
+   "first-page": "531",
+   "DOI": "10.1088/0026-1394/43/6/008",
+   "type": "journal-article",
+   "article-title": "Estimation of the modulus of a complex-valued quantity",
+   "volume": "43",
+   "author": "Oberto",
+   "year": "2006",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib024",
+   "doi-asserted-by": "publisher",
+   "first-page": "157",
+   "DOI": "10.1088/0026-1394/47/3/006",
+   "type": "journal-article",
+   "article-title": "Uncertainty evaluation for the estimate of a complex-valued quantity modulus",
+   "volume": "47",
+   "author": "Pennecchi",
+   "year": "2010",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "mstaa1a3dbib025",
+   "doi-asserted-by": "publisher",
+   "first-page": "2892",
+   "DOI": "10.1121/1.1707087",
+   "type": "journal-article",
+   "article-title": "Amplitude and phase calibration of hydrophones up to 70 MHz using broadband pulse excitation and an optical reference hydrophone",
+   "volume": "115",
+   "author": "Wilkens",
+   "year": "2004",
+   "journal-title": "J. Acoust. Soc. Am."
+  },
+  {
+   "key": "mstaa1a3dbib026",
+   "isbn-type": "print",
+   "type": "other",
+   "article-title": "Analysis of dynamic measurements: evaluation of dynamic measurement uncertainty",
+   "author": "Eichstädt",
+   "year": "2012",
+   "ISBN": "https://id.crossref.org/isbn/9783869182490"
+  },
+  {
+   "key": "mstaa1a3dbib027",
+   "year": "2013",
+   "type": "journal-article"
+  },
+  {
+   "key": "mstaa1a3dbib028",
+   "doi-asserted-by": "publisher",
+   "first-page": "365",
+   "DOI": "10.1088/0026-1394/44/5/013",
+   "type": "journal-article",
+   "article-title": "The area under a curve specified by measured values",
+   "volume": "44",
+   "author": "Cox",
+   "year": "2007",
+   "journal-title": "Metrologia"
+  }
+ ],
+ "container-title": [
+  "Measurement Science and Technology"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0957-0233/27/i=5/a=055001/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://stacks.iop.org/0957-0233/27/i=5/a=055001?key=crossref.c27f2e4e733254912506c1e1eb959d6e",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/0957-0233/27/5/055001",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/0957-0233/27/5/055001/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/0957-0233/27/5/055001/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "http://stacks.iop.org/0957-0233/27/i=5/a=055001/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/0957-0233/27/5/055001/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    9,
+    5
+   ]
+  ],
+  "date-time": "2026-09-05T12:50:27Z",
+  "timestamp": 1788612627000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0957-0233/27/5/055001"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2016,
+    3,
+    22
+   ]
+  ]
+ },
+ "references-count": 28,
+ "journal-issue": {
+  "issue": "5",
+  "published-online": {
+   "date-parts": [
+    [
+     2016,
+     3,
+     22
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2016,
+     5,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/0957-0233/27/5/055001",
+ "relation": {},
+ "ISSN": [
+  "0957-0233",
+  "1361-6501"
+ ],
+ "issn-type": [
+  {
+   "value": "0957-0233",
+   "type": "print"
+  },
+  {
+   "value": "1361-6501",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2016,
+    3,
+    22
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "GUM2DFT—a software tool for uncertainty evaluation of transient signals in the frequency domain",
+   "name": "article_title",
+   "label": "Article Title"
+  },
+  {
+   "value": "Measurement Science and Technology",
+   "name": "journal_title",
+   "label": "Journal Title"
+  },
+  {
+   "value": "paper",
+   "name": "article_type",
+   "label": "Article Type"
+  },
+  {
+   "value": "© 2016 IOP Publishing Ltd. All rights, including for text and data mining, AI training, and similar technologies, are reserved.",
+   "name": "copyright_information",
+   "label": "Copyright Information"
+  },
+  {
+   "value": "2015-10-30",
+   "name": "date_received",
+   "label": "Date Received",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2016-03-01",
+   "name": "date_accepted",
+   "label": "Date Accepted",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2016-03-22",
+   "name": "date_epub",
+   "label": "Online publication date",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  }
+ ]
+}

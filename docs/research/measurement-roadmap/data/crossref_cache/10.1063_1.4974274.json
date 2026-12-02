@@ -1,0 +1,1091 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    5
+   ]
+  ],
+  "date-time": "2026-11-05T06:02:03Z",
+  "timestamp": 1793858523096,
+  "version": "4.6.1"
+ },
+ "reference-count": 150,
+ "publisher": "AIP Publishing",
+ "issue": "1",
+ "content-domain": {
+  "domain": [
+   "aip.scitation.org"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [
+  "Review of Scientific Instruments"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2017,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1063/1.4974274",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2017,
+    1,
+    31
+   ]
+  ],
+  "date-time": "2017-01-31T10:59:43Z",
+  "timestamp": 1485860383000
+ },
+ "page": "011301",
+ "update-policy": "https://doi.org/10.1063/aip-crossmark-policy-page",
+ "source": "Crossref",
+ "is-referenced-by-count": 56,
+ "title": [
+  "Invited Article: Concepts and tools for the evaluation of measurement uncertainty"
+ ],
+ "prefix": "10.1063",
+ "volume": "88",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0002-8691-4190",
+   "authenticated-orcid": false,
+   "given": "Antonio",
+   "family": "Possolo",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Hari K.",
+   "family": "Iyer",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "317",
+ "reference": [
+  {
+   "key": "c1/c1_1",
+   "unstructured": "BEA, Final report on the accident on 1st June 2009 to the Airbus A330-203 registered F-GZCP operated by Air France flight AF 447 Rio de Janeiro–Paris, Technical Report No. F-GZCP (Bureau d’Enquêtes et d’Analyses pour la sécurité de l’aviation civile, Le Bourget, France, 2012)."
+  },
+  {
+   "key": "c3/c3_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/53/4/S107"
+  },
+  {
+   "key": "c4/c4_1",
+   "volume-title": "International Vocabulary of Metrology — Basic and General Concepts and Associated Terms (VIM)",
+   "author": "ISO/IEC",
+   "year": "2007",
+   "edition": "1"
+  },
+  {
+   "key": "c5/c5_1",
+   "volume-title": "NIST Quality Manual for Measurement Services — NIST QM-I",
+   "author": "NIST",
+   "year": "2015"
+  },
+  {
+   "key": "c6/c6_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.6028/NIST.TN.1297",
+   "volume-title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+   "author": "Taylor B. N.",
+   "year": "1994"
+  },
+  {
+   "key": "c7/c7_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.6028/NIST.TN.1900",
+   "volume-title": "Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+   "author": "Possolo A.",
+   "year": "2015"
+  },
+  {
+   "key": "c8/c8_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "277",
+   "DOI": "10.1785/BSSA0210040277",
+   "volume": "21",
+   "author": "Wood H. O.",
+   "year": "1931",
+   "journal-title": "Bull. Seismol. Soc. Am."
+  },
+  {
+   "key": "c9/c9_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/51/4/S145"
+  },
+  {
+   "key": "c10/c10_1",
+   "volume-title": "The International System of Units (SI)",
+   "author": "BIPM",
+   "year": "2006",
+   "edition": "8"
+  },
+  {
+   "key": "c11/c11_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/jres.106.002"
+  },
+  {
+   "key": "c12/c12_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/40/2/316"
+  },
+  {
+   "key": "c13/c13_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/jstqe.2003.819109"
+  },
+  {
+   "key": "c14/c14_1",
+   "first-page": "152",
+   "volume": "16",
+   "author": "Fischer I.",
+   "year": "1975",
+   "journal-title": "Q. J. R. Astron. Soc."
+  },
+  {
+   "key": "c15/c15_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rstl.1798.0022"
+  },
+  {
+   "key": "c16/c16_1",
+   "volume-title": "Longitude: The True Story of a Lone Genius Who Solved the Greatest Scientific Problem of His Time",
+   "author": "Sobel D.",
+   "year": "1995"
+  },
+  {
+   "key": "c17/c17_1",
+   "volume-title": "A History of Portugal and the Portuguese Empire",
+   "author": "Disney A. R.",
+   "year": "2009"
+  },
+  {
+   "key": "c20/c20_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/0470846151",
+   "volume-title": "Traceable Temperatures",
+   "author": "Nicholas J. V.",
+   "year": "2001",
+   "edition": "2"
+  },
+  {
+   "key": "c21/c21_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-011-0808-8"
+  },
+  {
+   "key": "c22/c22_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-010-0698-1"
+  },
+  {
+   "key": "c23/c23_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.2012.2193693"
+  },
+  {
+   "key": "c24/c24_1",
+   "volume-title": "The Principles of Mathematics",
+   "author": "Russell B.",
+   "year": "1903"
+  },
+  {
+   "key": "c25/c25_1",
+   "first-page": "413",
+   "volume-title": "Selected Scientific Works of Hans Christian Orsted",
+   "author": "Jelved K.",
+   "year": "1998"
+  },
+  {
+   "key": "c27/c27_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11229-009-9466-3"
+  },
+  {
+   "key": "c28/c28_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.4007/annals.2004.160.781"
+  },
+  {
+   "key": "c29/c29_1",
+   "volume-title": "Fire Dynamics Simulator—Technical Reference Guide",
+   "author": "McGrattan K.",
+   "year": "2015",
+   "edition": "6"
+  },
+  {
+   "key": "c30/c30_1",
+   "volume-title": "Fire Dynamics Simulator—Technical Reference Guide",
+   "author": "McGrattan K.",
+   "year": "2015",
+   "edition": "6"
+  },
+  {
+   "key": "c31/c31_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.6028/NIST.TN.1889v1",
+   "volume-title": "CFAST—Consolidated Fire and Smoke Transport (Version 7)—Volume 1: Technical Reference Guide",
+   "author": "Peacock R. D.",
+   "year": "2015"
+  },
+  {
+   "key": "c32/c32_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.6028/NIST.TN.1889v2",
+   "volume-title": "CFAST—Consolidated Fire and Smoke Transport (Version 7)—Volume 3: Verification and Validation Guide",
+   "author": "Peacock R. D.",
+   "year": "2015"
+  },
+  {
+   "key": "c33/c33_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/PhysRevLett.116.061102"
+  },
+  {
+   "key": "c34/c34_1",
+   "volume-title": "Statistics",
+   "author": "Freedman D.",
+   "year": "2007",
+   "edition": "4"
+  },
+  {
+   "key": "c35/c35_1",
+   "volume-title": "Probability and Statistics",
+   "author": "DeGroot M. H.",
+   "year": "2011",
+   "edition": "4"
+  },
+  {
+   "key": "c36/c36_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-0-387-21736-9",
+   "volume-title": "All of Statistics: A Concise Course in Statistical Inference",
+   "author": "Wasserman L.",
+   "year": "2004"
+  },
+  {
+   "key": "c37/c37_1",
+   "volume-title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+   "author": "NIST/SEMATECH",
+   "year": "2006"
+  },
+  {
+   "key": "c38/c38_1",
+   "volume-title": "Tutorial for Metrologists on the Probabilistic and Statistical Apparatus Underlying the GUM and Related Documents",
+   "author": "Possolo A.",
+   "year": "2011"
+  },
+  {
+   "key": "c39/c39_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1177013427"
+  },
+  {
+   "key": "c40/c40_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0263-2241(00)00036-1"
+  },
+  {
+   "key": "c41/c41_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.ins.2008.02.012"
+  },
+  {
+   "key": "c44/c44_1",
+   "volume-title": "Theory of Probability: A Critical Introductory Treatment",
+   "author": "de Finetti B.",
+   "year": "1990"
+  },
+  {
+   "key": "c45/c45_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1351/PAC-REP-13-03-02"
+  },
+  {
+   "key": "c46/c46_1",
+   "volume-title": "Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach",
+   "author": "Burnham K.",
+   "year": "2002",
+   "edition": "2"
+  },
+  {
+   "key": "c47/c47_1",
+   "volume-title": "Data Analysis and Regression",
+   "author": "Mosteller F.",
+   "year": "1977"
+  },
+  {
+   "key": "c48/c48_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2983440"
+  },
+  {
+   "key": "c49/c49_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/088342304000000035"
+  },
+  {
+   "key": "c50/c50_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9780470316771",
+   "volume-title": "Statistical Intervals: A Guide for Practitioners",
+   "author": "Hahn G. J.",
+   "year": "1991"
+  },
+  {
+   "key": "c51/c51_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4612-4250-5",
+   "volume-title": "Theory of Statistics",
+   "author": "Schervish M. J.",
+   "year": "1995"
+  },
+  {
+   "key": "c52/c52_1",
+   "volume-title": "Evaluation of measurement data—Supplement 1 to the “Guide to the expression of uncertainty in measurement” — Propagation of distributions using a Monte Carlo method",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2008"
+  },
+  {
+   "key": "c53/c53_1",
+   "volume-title": "Bayesian Inference in Statistical Analysis",
+   "author": "Box G. E. P.",
+   "year": "1973"
+  },
+  {
+   "key": "c54/c54_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4899-4541-9",
+   "volume-title": "An Introduction to the Bootstrap",
+   "author": "Efron B.",
+   "year": "1993"
+  },
+  {
+   "key": "c55/c55_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/b16018",
+   "volume-title": "Bayesian Data Analysis",
+   "author": "Gelman A.",
+   "year": "2013",
+   "edition": "3"
+  },
+  {
+   "key": "c56/c56_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00031305.2015.1089789"
+  },
+  {
+   "key": "c57/c57_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/an9891401693"
+  },
+  {
+   "key": "c59/c59_1",
+   "volume-title": "A Beginner’s Guide to Uncertainty of Measurement, Measurement Good Practice Guide No. 11 (Issue 2)",
+   "author": "Bell S.",
+   "year": "1999"
+  },
+  {
+   "key": "c60/c60_1",
+   "volume-title": "Standard Reference Material 972a, Vitamin D Metabolites in Frozen Human Serum",
+   "author": "Gonzales C. A.",
+   "year": "2013"
+  },
+  {
+   "key": "c61/c61_1",
+   "unstructured": "E. Tal, “The epistemology of measurement: A model-based account,” Ph.D. thesis, Department of Philosophy, University of Toronto, Toronto, Canada, 2012."
+  },
+  {
+   "key": "c62/c62_1",
+   "volume-title": "Evaluation of Measurement Data—Guide to the Expression of Uncertainty in Measurement",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2008"
+  },
+  {
+   "key": "c63/c63_1",
+   "volume-title": "Climate Change 2013: The Physical Science Basis. Contribution of Working Group I to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change",
+   "author": "IPCC",
+   "year": "2013"
+  },
+  {
+   "key": "c64/c64_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1086/288168"
+  },
+  {
+   "key": "c65/c65_1",
+   "volume-title": "The Stanford Encyclopedia of Philosophy",
+   "author": "Hájek A.",
+   "year": "2012",
+   "edition": "2012"
+  },
+  {
+   "key": "c66/c66_1",
+   "volume-title": "A Treatise on Probability",
+   "author": "Keynes J. M.",
+   "year": "1929"
+  },
+  {
+   "key": "c67/c67_1",
+   "volume-title": "Logical Foundations of Probability",
+   "author": "Carnap R.",
+   "year": "1962",
+   "edition": "2"
+  },
+  {
+   "key": "c68/c68_1",
+   "volume-title": "Theory of Probability",
+   "author": "Jeffreys H.",
+   "year": "1939"
+  },
+  {
+   "key": "c69/c69_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.56021/9780801869822",
+   "volume-title": "The Algebra of Probable Inference",
+   "author": "Cox R. T.",
+   "year": "1961"
+  },
+  {
+   "key": "c70/c70_1",
+   "volume-title": "Probability: A Philosophical Introduction",
+   "author": "Mellor D. H.",
+   "year": "2005"
+  },
+  {
+   "key": "c71/c71_1",
+   "volume-title": "The Foundations of Statistics",
+   "author": "Savage L. J.",
+   "year": "1972"
+  },
+  {
+   "key": "c72/c72_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/51/4/s237"
+  },
+  {
+   "key": "c73/c73_1",
+   "unstructured": "R. Willink and R. White, “Disentangling classical and Bayesian approaches to uncertainty analysis,” Technical Report No. CCT/12–07 (Bureau International des Poids et Mesures (BIPM), Sèvres, France, 2012), consultative Committee for Thermometry (CCT)—Working Documents, 26th Meeting."
+  },
+  {
+   "key": "c74/c74_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/RevModPhys.84.1527"
+  },
+  {
+   "key": "c75/c75_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "209",
+   "DOI": "10.1007/BF00276791",
+   "volume": "45",
+   "author": "Hájek A.",
+   "year": "1996",
+   "journal-title": "Erkenntnis"
+  },
+  {
+   "key": "c76/c76_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s10670-009-9154-1"
+  },
+  {
+   "key": "c77/c77_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1175/MWR-D-14-00277.1"
+  },
+  {
+   "key": "c78/c78_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177704873"
+  },
+  {
+   "key": "c79/c79_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1974.10480137"
+  },
+  {
+   "key": "c81/c81_1",
+   "volume-title": "Quantifying Uncertainty in Analytical Measurement",
+   "author": "Ellison S. L. R.",
+   "year": "2012",
+   "edition": "3"
+  },
+  {
+   "key": "c82/c82_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0957-0233/18/7/047"
+  },
+  {
+   "key": "c83/c83_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/53/3/965"
+  },
+  {
+   "key": "c84/c84_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1119/1.14703"
+  },
+  {
+   "key": "c85/c85_1",
+   "volume-title": "Aspects of Multivariate Statistical Theory",
+   "author": "Muirhead R. J.",
+   "year": "2005"
+  },
+  {
+   "key": "c86/c86_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/49/1/004"
+  },
+  {
+   "key": "c87/c87_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1351/pac198456060695"
+  },
+  {
+   "key": "c88/c88_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1351/pac200274101987"
+  },
+  {
+   "key": "c90/c90_1",
+   "volume-title": "R: A Language and Environment for Statistical Computing",
+   "author": "R Core Team",
+   "year": "2015"
+  },
+  {
+   "key": "c91/c91_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9781118619193",
+   "volume-title": "Time Series Analysis: Forecasting and Control",
+   "author": "Box G. E. P.",
+   "year": "2008",
+   "edition": "4"
+  },
+  {
+   "key": "c92/c92_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1973.10489013"
+  },
+  {
+   "key": "c93/c93_1",
+   "volume-title": "Statistical Models and Methods for Lifetime Data",
+   "author": "Lawless J. F.",
+   "year": "1982"
+  },
+  {
+   "key": "c94/c94_1",
+   "volume-title": "Statistical Methods for Reliability Data",
+   "author": "Meeker W.",
+   "year": "1998"
+  },
+  {
+   "key": "c95/c95_1",
+   "volume-title": "Continuous Univariate Distributions, Volume 1",
+   "author": "Johnson N. L.",
+   "year": "1994",
+   "edition": "2"
+  },
+  {
+   "key": "c96/c96_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "J. R. Whetstone, W. G. Cleveland, G. P. Baumgarten, S. Woo, and M. C. Croarkin, “Measurements of coefficients of discharge for concentric flange-tapped square-edged orifice meters in water over the reynolds number range 600 to 2 700 000,” NIST Technical Note 1264 (National Institute of Standards and Technology, U.S. Department of Commerce, Gaithersburg, MD, 1989).",
+   "DOI": "10.6028/NIST.TN.1264"
+  },
+  {
+   "key": "c97/c97_1",
+   "volume-title": "Gas Analysis—Comparison Methods for Determining and Checking the Composition of Calibration Gas Mixtures",
+   "author": "ISO",
+   "year": "2001"
+  },
+  {
+   "key": "c98/c98_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9780470316665",
+   "volume-title": "Measurement Error Models",
+   "author": "Fuller W. A.",
+   "year": "1987"
+  },
+  {
+   "key": "c99/c99_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/9781420010138",
+   "volume-title": "Measurement Error in Nonlinear Models—A Modern Perspective",
+   "author": "Carroll R. J.",
+   "year": "2006",
+   "edition": "2"
+  },
+  {
+   "key": "c100/c100_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00216-010-4379-z"
+  },
+  {
+   "key": "c101/c101_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2334448"
+  },
+  {
+   "key": "c104/c104_1",
+   "volume-title": "Encyclopedia of Mathematics",
+   "author": "Subbotin Y. N.",
+   "year": "2002"
+  },
+  {
+   "key": "c105/c105_1",
+   "volume-title": "A Practical Guide to Splines, Applied Mathematical Sciences No. 27",
+   "author": "de Boor C.",
+   "year": "2001"
+  },
+  {
+   "key": "c106/c106_1",
+   "volume-title": "Ballistic Resistance of Body Armor, NIJ Standard-0101.06",
+   "author": "OLES",
+   "year": "2008"
+  },
+  {
+   "key": "c107/c107_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "D. Mauchant, K. D. Rice, M. A. Riley, D. Leber, D. Samarov, and A. L. Forster, “Analysis of three different regression models to estimate the ballistic performance of new and environmentally conditioned body armor,” Technical Report No. NISTIR 7760 (National Institute of Standards and Technology, Gaithersburg, MD, 2011).",
+   "DOI": "10.6028/NIST.IR.7760"
+  },
+  {
+   "key": "c108/c108_1",
+   "volume-title": "Mutual Recognition of National Measurement Standards and of Calibration and Measurement Certificates Issued by National Metrology Institutes",
+   "author": "Comité International des Poids et Mesures (CIPM)",
+   "year": "1999"
+  },
+  {
+   "key": "c109/c109_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/41/1A/08001"
+  },
+  {
+   "key": "c110/c110_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.18637/jss.v036.i03"
+  },
+  {
+   "key": "c111/c111_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-011-0803-0"
+  },
+  {
+   "key": "c112/c112_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-009-0547-2"
+  },
+  {
+   "key": "c113/c113_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-010-0707-4"
+  },
+  {
+   "key": "c114/c114_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/jrsm.12"
+  },
+  {
+   "key": "c115/c115_1",
+   "volume-title": "Variance Components",
+   "author": "Searle S. R.",
+   "year": "2006"
+  },
+  {
+   "key": "c116/c116_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/10618600152628059"
+  },
+  {
+   "key": "c117/c117_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.csda.2010.11.016"
+  },
+  {
+   "key": "c118/c118_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0197-2456(86)90046-2"
+  },
+  {
+   "key": "c119/c119_1",
+   "first-page": "107",
+   "volume-title": "KBS in Government",
+   "author": "Evett I. W.",
+   "year": "1987"
+  },
+  {
+   "key": "c122/c122_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rspa.1969.0212"
+  },
+  {
+   "key": "c123/c123_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "155",
+   "DOI": "10.1111/j.2517-6161.1996.tb02073.x",
+   "volume": "58",
+   "author": "Hastie T.",
+   "year": "1996",
+   "journal-title": "J. R. Stat. Soc., Ser. B"
+  },
+  {
+   "key": "c124/c124_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-0-387-84858-7",
+   "volume-title": "The Elements of Statistical Learning: Data Mining, Inference, and Prediction",
+   "author": "Hastie T.",
+   "year": "2009",
+   "edition": "2"
+  },
+  {
+   "key": "c125/c125_1",
+   "volume-title": "The Handbook of Research Synthesis and Meta-Analysis",
+   "author": "Cooper H.",
+   "year": "2009",
+   "edition": "2"
+  },
+  {
+   "key": "c126/c126_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/jres.110.084"
+  },
+  {
+   "key": "c127/c127_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/51/3/339"
+  },
+  {
+   "key": "c128/c128_1",
+   "volume-title": "Statistical Inference",
+   "author": "Casella G.",
+   "year": "2002",
+   "edition": "2"
+  },
+  {
+   "key": "c129/c129_1",
+   "volume-title": "Uncertainty—A Guide to Dealing with Uncertainty in Quantitative Risk and Policy Analysis",
+   "author": "Morgan M. G.",
+   "year": "1992"
+  },
+  {
+   "key": "c130/c130_1",
+   "volume-title": "Evaluation of measurement data — Supplement 2 to the “Guide to the expression of uncertainty in measurement”—Extension to any number of output quantities",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2011"
+  },
+  {
+   "key": "c131/c131_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1117/1.3116703"
+  },
+  {
+   "key": "c132/c132_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2685263"
+  },
+  {
+   "key": "c133/c133_1",
+   "volume-title": "Werke, Band IV, Wahrscheinlichkeitsrechnung und Geometrie",
+   "author": "Gauss C.",
+   "year": "1823"
+  },
+  {
+   "key": "c134/c134_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "20",
+   "DOI": "10.1080/19315775.2015.11721732",
+   "volume": "10",
+   "author": "Lafarge T.",
+   "year": "2015",
+   "journal-title": "NCSLI Meas. J. Meas. Sci."
+  },
+  {
+   "key": "c135/c135_1",
+   "first-page": "3",
+   "volume": "75",
+   "author": "Kline S. J.",
+   "year": "1953",
+   "journal-title": "Mech. Eng."
+  },
+  {
+   "key": "c136/c136_1",
+   "volume-title": "The Statistical Analysis of Experimental Data",
+   "author": "Mandel J.",
+   "year": "1964"
+  },
+  {
+   "key": "c137/c137_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4757-4145-2",
+   "volume-title": "Monte Carlo Statistical Methods",
+   "author": "Robert C. P.",
+   "year": "2004",
+   "edition": "2"
+  },
+  {
+   "key": "c138/c138_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4899-3324-9",
+   "volume-title": "Density Estimation",
+   "author": "Silverman B. W.",
+   "year": "1986"
+  },
+  {
+   "key": "c139/c139_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-0-387-21706-2",
+   "volume-title": "Modern Applied Statistics with S",
+   "author": "Venables W. N.",
+   "year": "2002",
+   "edition": "4"
+  },
+  {
+   "key": "c140/c140_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/47/3/023"
+  },
+  {
+   "key": "c141/c141_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4612-1554-7",
+   "volume-title": "Subsampling",
+   "author": "Politis D. N.",
+   "year": "1999"
+  },
+  {
+   "key": "c142/c142_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/45/2/N01"
+  },
+  {
+   "key": "c143/c143_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/47/3/N03"
+  },
+  {
+   "key": "c144/c144_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/46/1/N01"
+  },
+  {
+   "key": "c145/c145_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1017/CBO9780511802843",
+   "volume-title": "Bootstrap Methods and their Applications",
+   "author": "Davison A. C.",
+   "year": "1997"
+  },
+  {
+   "key": "c146/c146_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177731788"
+  },
+  {
+   "key": "c147/c147_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "(3)",
+   "DOI": "10.1080/10691898.2000.12131297",
+   "volume": "8",
+   "author": "Preston S.",
+   "year": "2000",
+   "journal-title": "J. Stat. Educ."
+  },
+  {
+   "key": "c148/c148_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1515/EQC.2001.17"
+  },
+  {
+   "key": "c149/c149_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.18637/jss.v027.i03"
+  },
+  {
+   "key": "c152/c152_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0962280215583568"
+  },
+  {
+   "key": "c153/c153_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6632"
+  },
+  {
+   "key": "c154/c154_1",
+   "volume-title": "NIST Consensus Builder—User’s Manual",
+   "author": "Koepke A.",
+   "year": "2016"
+  },
+  {
+   "key": "c155/c155_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(19970415)16:7<753::AID-SIM494>3.0.CO;2-G"
+  },
+  {
+   "key": "c156/c156_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.3428"
+  },
+  {
+   "key": "c159/c159_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/06-BA117A"
+  },
+  {
+   "key": "c160/c160_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1017/CBO9780511815867",
+   "volume-title": "Statistical Models: Theory and Practice",
+   "author": "Freedman D. A.",
+   "year": "2009"
+  },
+  {
+   "key": "c161/c161_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/PhysRevC.82.025806"
+  },
+  {
+   "key": "c162/c162_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1674-1137/36/12/001"
+  },
+  {
+   "key": "c163/c163_1",
+   "first-page": "250",
+   "volume-title": "PHYSTAT2003: Statistical Problems in Particle Physics, Astrophysics and Cosmology",
+   "author": "Barlow R.",
+   "year": "2003"
+  },
+  {
+   "key": "c164/c164_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9781118575574",
+   "volume-title": "Multivariate Density Estimation: Theory, Practice, and Visualization",
+   "author": "Scott D. W.",
+   "year": "2015",
+   "edition": "2"
+  },
+  {
+   "key": "c166/c166_1",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-1-4899-3242-6",
+   "volume-title": "Generalized Linear Models",
+   "author": "McCullagh P.",
+   "year": "1989",
+   "edition": "2"
+  },
+  {
+   "key": "c167/c167_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1515/CCLM.2010.325"
+  },
+  {
+   "key": "c168/c168_1",
+   "volume-title": "Standard Reference Material 2374, DNA Sequence Library for External RNA Controls",
+   "author": "Plant A. L.",
+   "year": "2013"
+  }
+ ],
+ "container-title": [
+  "Review of Scientific Instruments"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://aip.scitation.org/doi/pdf/10.1063/1.4974274",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    6,
+    14
+   ]
+  ],
+  "date-time": "2025-06-14T18:07:46Z",
+  "timestamp": 1749924466000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://pubs.aip.org/aip/rsi/article/367890"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2017,
+    1
+   ]
+  ]
+ },
+ "references-count": 150,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     2017,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1063/1.4974274"
+ ],
+ "URL": "https://doi.org/10.1063/1.4974274",
+ "relation": {},
+ "ISSN": [
+  "0034-6748",
+  "1089-7623"
+ ],
+ "issn-type": [
+  {
+   "value": "0034-6748",
+   "type": "print"
+  },
+  {
+   "value": "1089-7623",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2017,
+    1
+   ]
+  ]
+ }
+}

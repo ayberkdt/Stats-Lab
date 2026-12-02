@@ -1,0 +1,496 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T09:46:18Z",
+  "timestamp": 1796118378240,
+  "version": "4.11.3"
+ },
+ "reference-count": 32,
+ "publisher": "Oxford University Press (OUP)",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1951,
+      1,
+      1
+     ]
+    ],
+    "date-time": "1951-01-01T00:00:00Z",
+    "timestamp": -599616000000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://academic.oup.com/journals/pages/open_access/funder_policies/chorus/standard_publication_model"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "published-print": {
+  "date-parts": [
+   [
+    1951,
+    1,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1111/j.2517-6161.1951.tb00067.x",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2018,
+    12,
+    7
+   ]
+  ],
+  "date-time": "2018-12-07T01:34:34Z",
+  "timestamp": 1544146474000
+ },
+ "page": "1-38",
+ "source": "Crossref",
+ "is-referenced-by-count": 4151,
+ "title": [
+  "On the Experimental Attainment of Optimum Conditions"
+ ],
+ "prefix": "10.1093",
+ "volume": "13",
+ "author": [
+  {
+   "given": "G. E. P.",
+   "family": "Box",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "Imperial Chemical Industries, Dyestuffs Division Headquarters , Blackley, Manchester"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "K. B.",
+   "family": "Wilson",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Imperial Chemical Industries, Dyestuffs Division Headquarters , Blackley, Manchester"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "286",
+ "published-online": {
+  "date-parts": [
+   [
+    2018,
+    12,
+    5
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "2024090920092025100_cit1",
+   "doi-asserted-by": "crossref",
+   "first-page": "42",
+   "DOI": "10.1017/S0370164600014346",
+   "volume": "55",
+   "author": "Aitken",
+   "year": "1935",
+   "journal-title": "Proc. Roy. Soc. Edin."
+  },
+  {
+   "key": "2024090920092025100_cit2",
+   "first-page": "269",
+   "volume": "57",
+   "author": "Aitken",
+   "year": "1937",
+   "journal-title": "ibid."
+  },
+  {
+   "key": "2024090920092025100_cit3",
+   "doi-asserted-by": "crossref",
+   "first-page": "300",
+   "DOI": "10.1214/aoms/1177730040",
+   "volume": "20",
+   "author": "Banerjee",
+   "year": "1949",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "2024090920092025100_cit4",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.2307/2983610",
+   "volume": "8",
+   "author": "Barnard",
+   "year": "1946",
+   "journal-title": "J.R. Statist. Soc. Suppl."
+  },
+  {
+   "key": "2024090920092025100_cit5",
+   "first-page": "237",
+   "volume": "1",
+   "author": "Booth",
+   "year": "1949",
+   "journal-title": "Quart. J. Appl. Math."
+  },
+  {
+   "key": "2024090920092025100_cit6",
+   "doi-asserted-by": "crossref",
+   "first-page": "268",
+   "DOI": "10.1093/biomet/35.3-4.268",
+   "volume": "35",
+   "author": "Brownlee",
+   "year": "1948",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "2024090920092025100_cit7",
+   "first-page": "105",
+   "volume": "2",
+   "author": "David",
+   "year": "1938",
+   "journal-title": "Statist. Res. Mem."
+  },
+  {
+   "key": "2024090920092025100_cit8",
+   "first-page": "6",
+   "volume-title": "Biometrics",
+   "author": "Davies",
+   "year": "1950"
+  },
+  {
+   "key": "2024090920092025100_cit9",
+   "doi-asserted-by": "crossref",
+   "first-page": "441",
+   "DOI": "10.1080/01621459.1942.10500646",
+   "volume": "37",
+   "author": "Dwyer",
+   "year": "1942",
+   "journal-title": "J. Amer. Statist. Assn."
+  },
+  {
+   "key": "2024090920092025100_cit10",
+   "doi-asserted-by": "crossref",
+   "first-page": "291",
+   "DOI": "10.1111/j.1469-1809.1943.tb02333.x",
+   "volume": "12",
+   "author": "Finney",
+   "year": "1945",
+   "journal-title": "Ann. Eugen. Lond."
+  },
+  {
+   "key": "2024090920092025100_cit11",
+   "volume-title": "The Design of Experiments.",
+   "author": "Fisher",
+   "year": "1935"
+  },
+  {
+   "key": "2024090920092025100_cit12",
+   "doi-asserted-by": "crossref",
+   "first-page": "341",
+   "DOI": "10.1111/j.1469-1809.1941.tb02298.x",
+   "volume": "11",
+   "author": "Fisher",
+   "year": "1942",
+   "journal-title": "Ann. Eugen. Lond."
+  },
+  {
+   "key": "2024090920092025100_cit13",
+   "doi-asserted-by": "crossref",
+   "first-page": "149",
+   "DOI": "10.1093/qjmam/1.1.149",
+   "volume": "1",
+   "author": "Fox",
+   "year": "1948",
+   "journal-title": "Quart. J. Mech. Appl. Math."
+  },
+  {
+   "key": "2024090920092025100_cit14",
+   "volume-title": "Selected Techniques of Statistical Analysis.",
+   "author": "Friedman",
+   "year": "1947"
+  },
+  {
+   "key": "2024090920092025100_cit15",
+   "volume-title": "Werke",
+   "author": "Gauss",
+   "year": "1821"
+  },
+  {
+   "key": "2024090920092025100_cit16",
+   "doi-asserted-by": "crossref",
+   "first-page": "20",
+   "DOI": "10.1214/aoms/1177731784",
+   "volume": "12",
+   "author": "Hotelling",
+   "year": "1941",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "2024090920092025100_cit17",
+   "first-page": "297",
+   "volume": "15",
+   "author": "Hotelling",
+   "year": "1944",
+   "journal-title": "ibid."
+  },
+  {
+   "key": "2024090920092025100_cit18",
+   "doi-asserted-by": "crossref",
+   "first-page": "255",
+   "DOI": "10.1093/biomet/34.3-4.255",
+   "volume": "34",
+   "author": "Kempthorne",
+   "year": "1947",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "2024090920092025100_cit19",
+   "doi-asserted-by": "crossref",
+   "first-page": "238",
+   "DOI": "10.1214/aoms/1177730248",
+   "volume": "19",
+   "author": "Kempthorne",
+   "year": "1948",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "2024090920092025100_cit20",
+   "volume-title": "The Advanced Theory of Statistics",
+   "author": "Kendall",
+   "year": "1946"
+  },
+  {
+   "key": "2024090920092025100_cit21",
+   "volume-title": "Wahrscheinlichkeitsrechnung.",
+   "author": "Markoff",
+   "year": "1912"
+  },
+  {
+   "key": "2024090920092025100_cit22",
+   "doi-asserted-by": "crossref",
+   "first-page": "305",
+   "DOI": "10.1093/biomet/33.4.305",
+   "volume": "33",
+   "author": "Plackett",
+   "year": "1946",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "2024090920092025100_cit23",
+   "doi-asserted-by": "crossref",
+   "first-page": "458",
+   "DOI": "10.1093/biomet/36.3-4.458",
+   "volume": "36",
+   "author": "Plackett",
+   "year": "1949",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "2024090920092025100_cit24",
+   "first-page": "149",
+   "volume": "37",
+   "author": "Plackett",
+   "year": "1950",
+   "journal-title": "ibid."
+  },
+  {
+   "key": "2024090920092025100_cit25",
+   "doi-asserted-by": "crossref",
+   "first-page": "128",
+   "DOI": "10.2307/2983576",
+   "volume": "9",
+   "author": "Rao",
+   "year": "1947",
+   "journal-title": "J.R. Statist. Soc., Suppl."
+  },
+  {
+   "key": "2024090920092025100_cit26",
+   "volume-title": "Relaxation Methods in Theoretical Physics.",
+   "author": "Southwell",
+   "year": "1946"
+  },
+  {
+   "key": "2024090920092025100_cit27",
+   "volume-title": "Relaxation Methods in Engineering Science.",
+   "author": "Southwell",
+   "year": "1940"
+  },
+  {
+   "key": "2024090920092025100_cit28",
+   "first-page": "237",
+   "volume": "1",
+   "author": "Synge",
+   "year": "1944",
+   "journal-title": "Quart. J. Appl. Math."
+  },
+  {
+   "key": "2024090920092025100_cit29",
+   "first-page": "476",
+   "volume": "169",
+   "author": "Temple",
+   "year": "1939",
+   "journal-title": "Proc. Roy. Soc., A"
+  },
+  {
+   "key": "2024090920092025100_cit30",
+   "doi-asserted-by": "crossref",
+   "first-page": "181",
+   "DOI": "10.2307/2983638",
+   "volume": "2",
+   "author": "Yates",
+   "year": "1935",
+   "journal-title": "J.R. Statist. Soc., Suppl."
+  },
+  {
+   "key": "2024090920092025100_cit31",
+   "volume-title": "Imp. Bur. Soil Sci. Tech. Comm.",
+   "author": "Yates",
+   "year": "1937"
+  },
+  {
+   "key": "2024090920092025100_cit32",
+   "doi-asserted-by": "crossref",
+   "first-page": "117",
+   "DOI": "10.1214/aoms/1177731118",
+   "volume": "16",
+   "author": "Wald",
+   "year": "1945",
+   "journal-title": "Ann. Math. Statist."
+  }
+ ],
+ "container-title": [
+  "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fj.2517-6161.1951.tb00067.x",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://academic.oup.com/jrsssb/article-pdf/13/1/1/49093871/jrsssb_13_1_1.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://academic.oup.com/jrsssb/article-pdf/13/1/1/49093871/jrsssb_13_1_1.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    9,
+    9
+   ]
+  ],
+  "date-time": "2024-09-09T16:17:47Z",
+  "timestamp": 1725898667000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://academic.oup.com/jrsssb/article/13/1/1/7026650"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1951,
+    1,
+    1
+   ]
+  ]
+ },
+ "references-count": 32,
+ "journal-issue": {
+  "issue": "1",
+  "published-online": {
+   "date-parts": [
+    [
+     2018,
+     12,
+     5
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     1951,
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1111/j.2517-6161.1951.tb00067.x",
+ "relation": {},
+ "ISSN": [
+  "1369-7412",
+  "1467-9868"
+ ],
+ "issn-type": [
+  {
+   "value": "1369-7412",
+   "type": "print"
+  },
+  {
+   "value": "1467-9868",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published-other": {
+  "date-parts": [
+   [
+    1951,
+    1
+   ]
+  ]
+ },
+ "published": {
+  "date-parts": [
+   [
+    1951,
+    1,
+    1
+   ]
+  ]
+ }
+}

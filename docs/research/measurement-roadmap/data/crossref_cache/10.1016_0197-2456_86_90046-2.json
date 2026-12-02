@@ -1,0 +1,386 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T21:24:33Z",
+  "timestamp": 1796160273607,
+  "version": "4.11.3"
+ },
+ "reference-count": 22,
+ "publisher": "Elsevier BV",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1986,
+      9,
+      1
+     ]
+    ],
+    "date-time": "1986-09-01T00:00:00Z",
+    "timestamp": 525916800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Controlled Clinical Trials"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1986,
+    9
+   ]
+  ]
+ },
+ "DOI": "10.1016/0197-2456(86)90046-2",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2002,
+    12,
+    13
+   ]
+  ],
+  "date-time": "2002-12-13T23:10:20Z",
+  "timestamp": 1039821020000
+ },
+ "page": "177-188",
+ "source": "Crossref",
+ "is-referenced-by-count": 34722,
+ "title": [
+  "Meta-analysis in clinical trials"
+ ],
+ "prefix": "10.1016",
+ "volume": "7",
+ "author": [
+  {
+   "given": "Rebecca",
+   "family": "DerSimonian",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Nan",
+   "family": "Laird",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "78",
+ "reference": [
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB1",
+   "doi-asserted-by": "crossref",
+   "first-page": "67",
+   "DOI": "10.1016/0197-2456(84)90151-X",
+   "article-title": "Controversies and achievements in clinical trials",
+   "volume": "5",
+   "author": "Armitage",
+   "year": "1984",
+   "journal-title": "Controlled Clin Trials"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB2",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.17763/haer.53.1.n06j5h5356217648",
+   "article-title": "Evaluating the effect of coaching on SAT Scores: a meta-analysis",
+   "volume": "53",
+   "author": "DerSimonian",
+   "year": "1983",
+   "journal-title": "Harvard Ed Rev"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB3",
+   "unstructured": "Halvorsen K: Combining results from independent investigations: meta-analysis in medical research. In: Medical Uses of Statistics, Bailar JC, Mosteller F, Eds. Boston: New England Journal of Medicine (in press)"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB4",
+   "doi-asserted-by": "crossref",
+   "first-page": "402",
+   "DOI": "10.1016/0016-5085(78)90771-0",
+   "article-title": "Cimetidine in the treatment of duodenal ulcer",
+   "volume": "74",
+   "author": "Winship",
+   "year": "1978",
+   "journal-title": "Gastroenterology"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB5",
+   "doi-asserted-by": "crossref",
+   "first-page": "319",
+   "DOI": "10.1016/0016-5085(78)90814-4",
+   "article-title": "Steroid treatment of alcoholic hepatitis",
+   "volume": "74",
+   "author": "Conn",
+   "year": "1978",
+   "journal-title": "Gastroenterology"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB6",
+   "series-title": "Costs, Risks, and Benefits of Surgery",
+   "first-page": "198",
+   "article-title": "Gastric freezing: an example of the evaluation of medical therapy by randomized clinical trials",
+   "author": "Miao",
+   "year": "1977"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB7",
+   "doi-asserted-by": "crossref",
+   "first-page": "855",
+   "DOI": "10.1016/S0140-6736(81)91116-8",
+   "article-title": "Lignocaine prophylaxis in acute myocardial infarction: An evaluation of randomized trials",
+   "volume": "ii",
+   "author": "DeSilva",
+   "year": "1981",
+   "journal-title": "Lancet"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB8",
+   "doi-asserted-by": "crossref",
+   "first-page": "1285",
+   "DOI": "10.1016/S0140-6736(74)90142-1",
+   "article-title": "Decreased survival related to irradiation post-operatively in early operable breast cancer",
+   "volume": "ii",
+   "author": "Stjernsward",
+   "year": "1974",
+   "journal-title": "Lancet"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB9",
+   "doi-asserted-by": "crossref",
+   "first-page": "795",
+   "DOI": "10.1056/NEJM198110013051404",
+   "article-title": "A survey of clinical trials of antibiotic prophylaxis in colon surgery: evidence against further use of no-treatment controls",
+   "volume": "305",
+   "author": "Baum",
+   "year": "1981",
+   "journal-title": "N Engl J Med"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB10",
+   "first-page": "1172",
+   "article-title": "Aspirin after myocardial infarction",
+   "volume": "i",
+   "author": "Peto",
+   "year": "1980",
+   "journal-title": "Lancet"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB11",
+   "doi-asserted-by": "crossref",
+   "first-page": "1091",
+   "DOI": "10.1056/NEJM197711172972004",
+   "article-title": "Evidence favoring the use of anticoagulants in the hospital phase of acute myocardial infarction",
+   "volume": "297",
+   "author": "Chalmers",
+   "year": "1977",
+   "journal-title": "N Engl J Med"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB12",
+   "doi-asserted-by": "crossref",
+   "first-page": "1180",
+   "DOI": "10.1056/NEJM198211043071904",
+   "article-title": "Effect of intravenous streptokinase on acute myocardial infarction: Pooled results from randomized trails",
+   "volume": "307",
+   "author": "Stampfer",
+   "year": "1982",
+   "journal-title": "N Eng J Med"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB13",
+   "first-page": "1159",
+   "volume": "i",
+   "year": "1982",
+   "journal-title": "Lancet"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB14",
+   "article-title": "Synthesis of results in controlled trials of coronary artery bypass graft surgery",
+   "author": "Wortman",
+   "year": "1983",
+   "journal-title": "Evaluation Studies Review Annual"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB15",
+   "series-title": "Costs, Risks, and Benefits of Surgery",
+   "first-page": "124",
+   "article-title": "Progress in surgery and anesthesia: benefits and risks of innovative therapy",
+   "author": "Gilbert",
+   "year": "1977"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB16",
+   "series-title": "Proceeding of the XIth International Biometric Conference",
+   "first-page": "91",
+   "article-title": "Issues in combining evidence from several comparative trials of clinical therapy",
+   "author": "Laird",
+   "year": "1982"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB17",
+   "first-page": "136",
+   "article-title": "Statistical methods in cancer research",
+   "author": "Breslow",
+   "year": "1980"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB18",
+   "first-page": "122",
+   "article-title": "Statistical methods for meta-analysis",
+   "author": "Hedges",
+   "year": "1985"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB19",
+   "series-title": "Planning and Analysis of Observational Studies",
+   "first-page": "102",
+   "article-title": "Adjusments in analysis",
+   "author": "Cochran",
+   "year": "1983"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB20",
+   "doi-asserted-by": "crossref",
+   "first-page": "89",
+   "DOI": "10.2307/2287050",
+   "article-title": "Estimators for the one-way random effects model with unequal error variances",
+   "volume": "76",
+   "author": "Rao",
+   "year": "1981",
+   "journal-title": "J Am Stat Assoc"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB21",
+   "doi-asserted-by": "crossref",
+   "first-page": "320",
+   "DOI": "10.2307/2286796",
+   "article-title": "Maximum likehood approaches to variance component estimation and to related problems",
+   "volume": "72",
+   "author": "Harville",
+   "year": "1977",
+   "journal-title": "J Am Stat Assoc"
+  },
+  {
+   "key": "10.1016/0197-2456(86)90046-2_BIB22",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1111/j.2517-6161.1977.tb01600.x",
+   "article-title": "Maximum likehood from incomplete data via the EM algorithm",
+   "volume": "39",
+   "author": "Dempster",
+   "year": "1977",
+   "journal-title": "J R Stat Soc B"
+  }
+ ],
+ "container-title": [
+  "Controlled Clinical Trials"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:0197245686900462?httpAccept=text/xml",
+   "content-type": "text/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:0197245686900462?httpAccept=text/plain",
+   "content-type": "text/plain",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    12,
+    11
+   ]
+  ],
+  "date-time": "2024-12-11T10:16:23Z",
+  "timestamp": 1733912183000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://linkinghub.elsevier.com/retrieve/pii/0197245686900462"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1986,
+    9
+   ]
+  ]
+ },
+ "references-count": 22,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1986,
+     9
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "0197245686900462"
+ ],
+ "URL": "https://doi.org/10.1016/0197-2456(86)90046-2",
+ "relation": {},
+ "ISSN": [
+  "0197-2456"
+ ],
+ "issn-type": [
+  {
+   "value": "0197-2456",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1986,
+    9
+   ]
+  ]
+ }
+}

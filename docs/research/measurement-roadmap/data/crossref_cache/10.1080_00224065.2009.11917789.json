@@ -1,0 +1,440 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    6,
+    4
+   ]
+  ],
+  "date-time": "2026-06-04T06:50:56Z",
+  "timestamp": 1780555856364,
+  "version": "3.54.1"
+ },
+ "reference-count": 30,
+ "publisher": "Informa UK Limited",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Quality Technology"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2009,
+    10
+   ]
+  ]
+ },
+ "DOI": "10.1080/00224065.2009.11917789",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2017,
+    11,
+    22
+   ]
+  ],
+  "date-time": "2017-11-22T06:25:35Z",
+  "timestamp": 1511331935000
+ },
+ "page": "323-339",
+ "source": "Crossref",
+ "is-referenced-by-count": 19,
+ "title": [
+  "A Multistep, Cluster-Based Multivariate Chart for Retrospective Monitoring of Individuals"
+ ],
+ "prefix": "10.1080",
+ "volume": "41",
+ "author": [
+  {
+   "given": "J. Marcus",
+   "family": "Jobe",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "Miami University, Oxford, Ohio 45056, USA"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Michael",
+   "family": "Pokojovy",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Universität Konstanz, D-78457 Konstanz, Germany"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "published-online": {
+  "date-parts": [
+   [
+    2017,
+    11,
+    21
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "CIT0001",
+   "volume-title": "Encyclopedia of Statistical Sciences 6",
+   "author": "Alt F. B.",
+   "year": "1985"
+  },
+  {
+   "key": "CIT0002",
+   "doi-asserted-by": "crossref",
+   "first-page": "829",
+   "DOI": "10.1080/01621459.1979.10481038",
+   "volume": "74",
+   "author": "Cleveland W. S.",
+   "year": "1979",
+   "journal-title": "Journal of American Statistical Association"
+  },
+  {
+   "key": "CIT0003",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1016/S0167-9473(99)00009-2",
+   "volume": "31",
+   "author": "Coleman D. A.",
+   "year": "1999",
+   "journal-title": "Computational Statistics # Data Analysis"
+  },
+  {
+   "key": "CIT0004",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10618600.2000.10474907"
+  },
+  {
+   "key": "CIT0005",
+   "doi-asserted-by": "crossref",
+   "first-page": "1269",
+   "DOI": "10.1214/aos/1176350505",
+   "volume": "15",
+   "author": "Davies P. L.",
+   "year": "1987",
+   "journal-title": "The Annals of Statistics"
+  },
+  {
+   "issue": "1",
+   "key": "CIT0006",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1111/j.2517-6161.1977.tb01600.x",
+   "volume": "39",
+   "author": "Dempster A. P.",
+   "year": "1977",
+   "journal-title": "Journal of Royal Statistical Society"
+  },
+  {
+   "key": "CIT0007",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/9781482273731",
+   "volume-title": "Multivariate Quality Control: Theory and Applications.",
+   "author": "Fuchs C.",
+   "year": "1998"
+  },
+  {
+   "key": "CIT0008",
+   "first-page": "26",
+   "volume-title": "Sonderforschungsbereich 373: Quantification and Simulation of Economic Processes",
+   "author": "Härdle W.",
+   "year": "1997"
+  },
+  {
+   "issue": "1",
+   "key": "CIT0009",
+   "doi-asserted-by": "crossref",
+   "first-page": "3",
+   "DOI": "10.1080/00224065.2009.11917756",
+   "volume": "41",
+   "author": "Harnish P.",
+   "year": "2009",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "key": "CIT0010",
+   "doi-asserted-by": "crossref",
+   "first-page": "615",
+   "DOI": "10.1002/qre.837",
+   "volume": "23",
+   "author": "Jensen W. A.",
+   "year": "2007",
+   "journal-title": "Quality and Reliability Engineering International"
+  },
+  {
+   "key": "CIT0011",
+   "first-page": "1687",
+   "volume": "8",
+   "author": "Li J.",
+   "year": "2007",
+   "journal-title": "Journal of Machine Learning Research"
+  },
+  {
+   "key": "CIT0012",
+   "volume-title": "Nonparametric Econometrics: Theory and Practice.",
+   "author": "Li Q.",
+   "year": "2007"
+  },
+  {
+   "key": "CIT0013",
+   "doi-asserted-by": "crossref",
+   "first-page": "229",
+   "DOI": "10.1214/aos/1176347978",
+   "volume": "19",
+   "author": "Lopuhaä H. P.",
+   "year": "1991",
+   "journal-title": "The Annals of Statistics"
+  },
+  {
+   "key": "CIT0014",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/004017004000000455"
+  },
+  {
+   "key": "CIT0015",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1137/1.9780898718461",
+   "volume-title": "Multivariate Statistical Process Control with Industrial Applications.",
+   "author": "Mason R. L.",
+   "year": "2002"
+  },
+  {
+   "key": "CIT0016",
+   "doi-asserted-by": "crossref",
+   "first-page": "1065",
+   "DOI": "10.1214/aoms/1177704472",
+   "volume": "33",
+   "author": "Parzen E.",
+   "year": "1962",
+   "journal-title": "Annals Mathematical Statistics"
+  },
+  {
+   "key": "CIT0017",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/08982110108918699"
+  },
+  {
+   "issue": "3",
+   "key": "CIT0018",
+   "first-page": "300",
+   "volume": "43",
+   "author": "Rocke D. M.",
+   "year": "2001",
+   "journal-title": "Technometrics"
+  },
+  {
+   "key": "CIT0019",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1984.10477105"
+  },
+  {
+   "key": "CIT0020",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/0471725382",
+   "volume-title": "Robust Regression and Outlier Detection.",
+   "author": "Rousseeuw P. J.",
+   "year": "1987"
+  },
+  {
+   "key": "CIT0021",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1990.10474920"
+  },
+  {
+   "key": "CIT0022",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1999.10485670"
+  },
+  {
+   "key": "CIT0023",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9780470316849",
+   "volume-title": "Multivariate Density Estimation: Theory, Practice and Visualization.",
+   "author": "Scott D. W.",
+   "year": "1992"
+  },
+  {
+   "key": "CIT0024",
+   "doi-asserted-by": "crossref",
+   "first-page": "398",
+   "DOI": "10.1080/00224065.1996.11979698",
+   "volume": "28",
+   "author": "Sullivan J. H.",
+   "year": "1996",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "key": "CIT0025",
+   "doi-asserted-by": "crossref",
+   "first-page": "371",
+   "DOI": "10.1080/00224065.2002.11980170",
+   "volume": "34",
+   "author": "Sullivan J. H.",
+   "year": "2002",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "key": "CIT0026",
+   "doi-asserted-by": "crossref",
+   "first-page": "88",
+   "DOI": "10.1080/00224065.1992.12015232",
+   "volume": "24",
+   "author": "Tracy N. D.",
+   "year": "1992",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "key": "CIT0027",
+   "doi-asserted-by": "crossref",
+   "first-page": "367",
+   "DOI": "10.1080/00224065.2003.11980234",
+   "volume": "35",
+   "author": "Vargas J. A.",
+   "year": "2003",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "key": "CIT0028",
+   "doi-asserted-by": "crossref",
+   "first-page": "147",
+   "DOI": "10.1111/j.1467-9574.1994.tb01439.x",
+   "volume": "48",
+   "author": "Wierda S. J.",
+   "year": "1994",
+   "journal-title": "Statistica Neerlandica"
+  },
+  {
+   "issue": "3",
+   "key": "CIT0029",
+   "doi-asserted-by": "crossref",
+   "first-page": "217",
+   "DOI": "10.1080/00224065.2006.11918611",
+   "volume": "38",
+   "author": "Williams J. D.",
+   "year": "2006",
+   "journal-title": "Journal of Quality Technology"
+  },
+  {
+   "issue": "1",
+   "key": "CIT0030",
+   "doi-asserted-by": "crossref",
+   "first-page": "95",
+   "DOI": "10.1214/aos/1176346060",
+   "volume": "11",
+   "author": "Wu C. F. J.",
+   "year": "1983",
+   "journal-title": "The Annals of Statistics"
+  }
+ ],
+ "container-title": [
+  "Journal of Quality Technology"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://www.tandfonline.com/doi/pdf/10.1080/00224065.2009.11917789",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    6,
+    28
+   ]
+  ],
+  "date-time": "2024-06-28T22:54:16Z",
+  "timestamp": 1719615256000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.tandfonline.com/doi/full/10.1080/00224065.2009.11917789"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2009,
+    10
+   ]
+  ]
+ },
+ "references-count": 30,
+ "journal-issue": {
+  "issue": "4",
+  "published-online": {
+   "date-parts": [
+    [
+     2017,
+     11,
+     21
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2009,
+     10
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/00224065.2009.11917789"
+ ],
+ "URL": "https://doi.org/10.1080/00224065.2009.11917789",
+ "relation": {},
+ "ISSN": [
+  "0022-4065",
+  "2575-6230"
+ ],
+ "issn-type": [
+  {
+   "value": "0022-4065",
+   "type": "print"
+  },
+  {
+   "value": "2575-6230",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2009,
+    10
+   ]
+  ]
+ }
+}

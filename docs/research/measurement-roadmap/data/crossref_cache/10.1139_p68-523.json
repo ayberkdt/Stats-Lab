@@ -1,0 +1,171 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    4
+   ]
+  ],
+  "date-time": "2026-10-04T11:49:49Z",
+  "timestamp": 1791114589678,
+  "version": "4.1.0"
+ },
+ "reference-count": 0,
+ "publisher": "Canadian Science Publishing",
+ "issue": "16",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1968,
+      8,
+      15
+     ]
+    ],
+    "date-time": "1968-08-15T00:00:00Z",
+    "timestamp": -43545600000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "http://www.nrcresearchpress.com/page/about/CorporateTextAndDataMining"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Can. J. Phys."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1968,
+    8,
+    15
+   ]
+  ]
+ },
+ "abstract": "<jats:p> An efficient method is given for computing the best straight line by least squares when there are statistical errors in both coordinates. Exact expressions are obtained for the variances of the slope and intercept. </jats:p>",
+ "DOI": "10.1139/p68-523",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    23
+   ]
+  ],
+  "date-time": "2011-04-23T19:50:03Z",
+  "timestamp": 1303588203000
+ },
+ "page": "1845-1847",
+ "source": "Crossref",
+ "is-referenced-by-count": 477,
+ "title": [
+  "Least-squares fitting of a straight line"
+ ],
+ "prefix": "10.1139",
+ "volume": "46",
+ "author": [
+  {
+   "given": "J. H.",
+   "family": "Williamson",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "155",
+ "container-title": [
+  "Canadian Journal of Physics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://cdnsciencepub.com/doi/pdf/10.1139/p68-523",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    7,
+    2
+   ]
+  ],
+  "date-time": "2025-07-02T14:21:04Z",
+  "timestamp": 1751466064000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://cdnsciencepub.com/doi/10.1139/p68-523"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1968,
+    8,
+    15
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "16",
+  "published-print": {
+   "date-parts": [
+    [
+     1968,
+     8,
+     15
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1139/p68-523"
+ ],
+ "URL": "https://doi.org/10.1139/p68-523",
+ "relation": {},
+ "ISSN": [
+  "0008-4204",
+  "1208-6045"
+ ],
+ "issn-type": [
+  {
+   "value": "0008-4204",
+   "type": "print"
+  },
+  {
+   "value": "1208-6045",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1968,
+    8,
+    15
+   ]
+  ]
+ }
+}

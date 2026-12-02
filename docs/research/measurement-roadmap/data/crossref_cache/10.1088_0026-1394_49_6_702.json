@@ -1,0 +1,360 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    10
+   ]
+  ],
+  "date-time": "2026-11-10T17:40:34Z",
+  "timestamp": 1794332434256,
+  "version": "4.9.0"
+ },
+ "reference-count": 7,
+ "publisher": "IOP Publishing",
+ "issue": "6",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2012,
+    12,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1088/0026-1394/49/6/702",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2012,
+    10,
+    5
+   ]
+  ],
+  "date-time": "2012-10-05T17:58:05Z",
+  "timestamp": 1349459885000
+ },
+ "page": "702-705",
+ "source": "Crossref",
+ "is-referenced-by-count": 102,
+ "title": [
+  "Revision of the ‘<i>Guide to the Expression of Uncertainty in Measurement</i>’"
+ ],
+ "prefix": "10.1088",
+ "volume": "49",
+ "author": [
+  {
+   "given": "Walter",
+   "family": "Bich",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Maurice G",
+   "family": "Cox",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "René",
+   "family": "Dybkaer",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Clemens",
+   "family": "Elster",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "W Tyler",
+   "family": "Estler",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Brynn",
+   "family": "Hibbert",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Hidetaka",
+   "family": "Imai",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Willem",
+   "family": "Kool",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Carine",
+   "family": "Michotte",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Lars",
+   "family": "Nielsen",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Leslie",
+   "family": "Pendrill",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Steve",
+   "family": "Sidney",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Adriaan M H van der",
+   "family": "Veen",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Wolfgang",
+   "family": "Wöger",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2012,
+    10,
+    5
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": "BIPM IEC IFCC ILAC ISO IUPAC IUPAP OIML",
+   "year": "2008"
+  },
+  {
+   "key": "2",
+   "author": "BIPM IEC IFCC ILAC ISO IUPAC IUPAP OIML",
+   "year": "2012"
+  },
+  {
+   "key": "3",
+   "author": "",
+   "year": "2006",
+   "journal-title": "Le Système International d'unités"
+  },
+  {
+   "key": "4",
+   "author": "BIPM IEC IFCC ILAC ISO IUPAC IUPAP OIML",
+   "year": "2008"
+  },
+  {
+   "key": "5",
+   "author": "BIPM IEC IFCC ILAC ISO IUPAC IUPAP OIML",
+   "year": "2011"
+  },
+  {
+   "key": "6",
+   "first-page": "81",
+   "author": "Bich W",
+   "year": "2007",
+   "journal-title": "Proc. Int. School of Physics ‘Enrico Fermi’ Course CLXVI ‘Metrology and Fundamental Constants’"
+  },
+  {
+   "key": "7",
+   "doi-asserted-by": "crossref",
+   "first-page": "233",
+   "DOI": "10.1088/0026-1394/48/5/001",
+   "volume": "48",
+   "author": "Elster C",
+   "year": "2011",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0026-1394/49/i=6/a=702/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    4,
+    11
+   ]
+  ],
+  "date-time": "2020-04-11T15:55:24Z",
+  "timestamp": 1586620524000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0026-1394/49/6/702"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2012,
+    10,
+    5
+   ]
+  ]
+ },
+ "references-count": 7,
+ "journal-issue": {
+  "issue": "6",
+  "published-print": {
+   "date-parts": [
+    [
+     2012,
+     12,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/0026-1394/49/6/702",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2012,
+    10,
+    5
+   ]
+  ]
+ }
+}

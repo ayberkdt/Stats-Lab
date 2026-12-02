@@ -1,0 +1,949 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    22
+   ]
+  ],
+  "date-time": "2026-11-22T23:23:53Z",
+  "timestamp": 1795389833511,
+  "version": "4.10.3"
+ },
+ "reference-count": 57,
+ "publisher": "IOP Publishing",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2019,
+      5,
+      21
+     ]
+    ],
+    "date-time": "2019-05-21T00:00:00Z",
+    "timestamp": 1558396800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2019,
+      5,
+      21
+     ]
+    ],
+    "date-time": "2019-05-21T00:00:00Z",
+    "timestamp": 1558396800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://iopscience.iop.org/info/page/text-and-data-mining"
+  }
+ ],
+ "funder": [
+  {
+   "name": "Euramet European Metrology Research Programme",
+   "award": [
+    "ENV55 532"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "ENV55 532"
+     ]
+    }
+   ]
+  },
+  {
+   "DOI": "10.13039/100010661",
+   "name": "Horizon 2020 Framework Programme",
+   "doi-asserted-by": "crossref",
+   "award": [
+    "638822"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "638822"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/100010661",
+     "id-type": "DOI",
+     "asserted-by": "crossref"
+    }
+   ]
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "iopscience.iop.org"
+  ],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2019,
+    6,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:title>Abstract</jats:title>\n               <jats:p>Approaches from metrology can assist earth observation (EO) practitioners to develop quantitative characterisation of uncertainty in EO data. This is necessary for the credibility of statements based on Earth observations in relation to topics of public concern, particularly climate and environmental change. This paper presents the application of metrological uncertainty analysis to historical Earth observations from satellites, and is intended to aid mutual understanding of metrology and EO. The nature of satellite observations is summarised for different EO data processing levels, and key metrological nomenclature and principles for uncertainty characterisation are reviewed. We then address metrological approaches to developing estimates of uncertainty that are traceable from the satellite sensor, through levels of data processing, to products describing the evolution of the geophysical state of the Earth. EO radiances have errors with complex error correlation structures that are significant when performing common higher-level transformations of EO imagery. Principles of measurement-function-centred uncertainty analysis are described that apply sequentially to each EO data processing level. Practical tools for organising and traceably documenting uncertainty analysis are presented. We illustrate these principles and tools with examples including some specific sources of error seen in EO satellite data as well as with an example of the estimation of sea surface temperature from satellite infra-red imagery. This includes a simulation-based estimate for the error distribution of clear-sky infra-red brightness temperature in which calibration uncertainty and digitisation are found to dominate. The propagation of these errors to sea surface temperature is then presented, illustrating the relevance of the approach to derivation of EO-based climate datasets. We conclude with a discussion arguing that there is broad scope and need for improvement in EO practice as a measurement science. EO practitioners and metrologists willing to extend and adapt their disciplinary knowledge to meet this need can make valuable contributions to EO.</jats:p>",
+ "DOI": "10.1088/1681-7575/ab1705",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2019,
+    4,
+    8
+   ]
+  ],
+  "date-time": "2019-04-08T22:16:28Z",
+  "timestamp": 1554761788000
+ },
+ "page": "032002",
+ "update-policy": "https://doi.org/10.1088/crossmark-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 90,
+ "title": [
+  "Applying principles of metrology to historical Earth observations from satellites"
+ ],
+ "prefix": "10.1088",
+ "volume": "56",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0001-9915-711X",
+   "authenticated-orcid": false,
+   "given": "Jonathan",
+   "family": "Mittaz",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0003-4687-9850",
+   "authenticated-orcid": false,
+   "given": "Christopher J",
+   "family": "Merchant",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0003-3517-1486",
+   "authenticated-orcid": false,
+   "given": "Emma R",
+   "family": "Woolliams",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2019,
+    5,
+    21
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "metab1705bib001",
+   "doi-asserted-by": "publisher",
+   "first-page": "221",
+   "DOI": "10.1109/PROC.1966.4634",
+   "article-title": "Statistics of atomic frequency standards",
+   "volume": "54",
+   "author": "Allan",
+   "year": "1966",
+   "journal-title": "Proc. IEEE"
+  },
+  {
+   "key": "metab1705bib003",
+   "doi-asserted-by": "publisher",
+   "first-page": "84",
+   "DOI": "10.1016/j.rse.2011.07.023",
+   "article-title": "ESA’s sentinel missions in support of Earth system science",
+   "volume": "120",
+   "author": "Berger",
+   "year": "2012",
+   "journal-title": "Remote Sens. Environ."
+  },
+  {
+   "key": "metab1705bib004",
+   "article-title": "HgCdTe detector responsivity and GOES instrument calibration",
+   "author": "Bicknell",
+   "year": "2000"
+  },
+  {
+   "key": "metab1705bib005",
+   "doi-asserted-by": "publisher",
+   "first-page": "123",
+   "DOI": "10.1175/BAMS-D-14-00072.1",
+   "article-title": "Reference upper-air observations for climate: from concept to reality",
+   "volume": "97",
+   "author": "Bodeker",
+   "year": "2016",
+   "journal-title": "Bull. Am. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib007",
+   "doi-asserted-by": "publisher",
+   "first-page": "287",
+   "DOI": "10.1016/j.rse.2016.02.021",
+   "article-title": "Sampling uncertainty in gridded sea surface temperature products and advanced very high resolution radiometer (AVHRR) global area coverage (GAC) data",
+   "volume": "117",
+   "author": "Bulgin",
+   "year": "2016",
+   "journal-title": "Remote Sens. Environ."
+  },
+  {
+   "key": "metab1705bib008",
+   "first-page": "975",
+   "article-title": "The effect of orbit drift on the calibration of the 3.7 µm channel of the AVHRR onboard NOAA-14 and its impact on night-time sea surface temperature retrievals",
+   "volume": "25",
+   "author": "Cao",
+   "year": "2004",
+   "journal-title": "IJRS"
+  },
+  {
+   "key": "metab1705bib009",
+   "doi-asserted-by": "publisher",
+   "first-page": "1071",
+   "DOI": "10.1126/science.343.6175.1071",
+   "article-title": "Europe’s copernicus offers a daily dose of Earth data",
+   "volume": "343",
+   "author": "Clery",
+   "year": "2014",
+   "journal-title": "Science"
+  },
+  {
+   "key": "metab1705bib010",
+   "author": "",
+   "year": "1999"
+  },
+  {
+   "key": "metab1705bib011",
+   "doi-asserted-by": "publisher",
+   "first-page": "1",
+   "DOI": "10.1002/qj.776",
+   "article-title": "The twentieth century reanalysis project",
+   "volume": "137",
+   "author": "Compo",
+   "year": "2011",
+   "journal-title": "Q. J. R. Meteorol."
+  },
+  {
+   "key": "metab1705bib012",
+   "doi-asserted-by": "publisher",
+   "first-page": "409",
+   "DOI": "10.1175/BAMS-85-3-409",
+   "article-title": "SEAFLUX",
+   "volume": "85",
+   "author": "Curry",
+   "year": "2004",
+   "journal-title": "Bull. Am. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib015",
+   "doi-asserted-by": "publisher",
+   "first-page": "553",
+   "DOI": "10.1002/qj.828",
+   "article-title": "The ERA-Interim reanalysis: configuration and performance of the data assimilation system",
+   "volume": "137",
+   "author": "Dee",
+   "year": "2011",
+   "journal-title": "Q. J. R. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib016",
+   "doi-asserted-by": "publisher",
+   "first-page": "1050",
+   "DOI": "10.1016/j.jqsrt.2010.11.009",
+   "article-title": "Validation of the community radiative transfer model",
+   "volume": "112",
+   "author": "Ding",
+   "year": "2011",
+   "journal-title": "J. Quant. Spectrosc. Radiat. Transfer"
+  },
+  {
+   "key": "metab1705bib017",
+   "author": "Embury",
+   "year": "2008",
+   "journal-title": "Refractive Indices (500–3500-) and Emissivity (600–3350 cm−1) of Pure Water and Seawater"
+  },
+  {
+   "key": "metab1705bib018",
+   "doi-asserted-by": "publisher",
+   "first-page": "4028",
+   "DOI": "10.1098/rsta.2011.0246",
+   "article-title": "Accurate radiometry from space: an essential tool for climate studies",
+   "volume": "369",
+   "author": "Fox",
+   "year": "2011",
+   "journal-title": "Phil. Trans. R. Soc. A"
+  },
+  {
+   "key": "metab1705bib019",
+   "doi-asserted-by": "publisher",
+   "first-page": "351",
+   "DOI": "10.1186/BF03351933",
+   "article-title": "SWARM: A constellation to study the Earth’s magnetic field",
+   "volume": "58",
+   "author": "Friis-Christensen",
+   "year": "2006",
+   "journal-title": "Earth Planets Space"
+  },
+  {
+   "key": "metab1705bib020",
+   "doi-asserted-by": "publisher",
+   "first-page": "1002",
+   "DOI": "10.3390/rs11091002",
+   "article-title": "A novel framework to harmonise satellite data series for climate applications",
+   "volume": "11",
+   "author": "Giering",
+   "year": "2019",
+   "journal-title": "Remote Sens."
+  },
+  {
+   "key": "metab1705bib021",
+   "author": "",
+   "year": "2010"
+  },
+  {
+   "key": "metab1705bib022",
+   "author": "",
+   "year": "2016"
+  },
+  {
+   "key": "metab1705bib023",
+   "doi-asserted-by": "publisher",
+   "first-page": "178",
+   "DOI": "10.3390/rs9020178",
+   "article-title": "A radiometric uncertainty tool for the sentinel 2 mission",
+   "volume": "9",
+   "author": "Gorroño",
+   "year": "2017",
+   "journal-title": "Remote Sens."
+  },
+  {
+   "key": "metab1705bib024",
+   "first-page": "p 100",
+   "author": "",
+   "year": "2008"
+  },
+  {
+   "key": "metab1705bib025",
+   "author": "",
+   "year": "2011"
+  },
+  {
+   "key": "metab1705bib026",
+   "doi-asserted-by": "publisher",
+   "first-page": "2350",
+   "DOI": "10.1002/qj.2528",
+   "article-title": "ERA-20CM: a twentieth-century atmospheric model ensemble",
+   "volume": "141",
+   "author": "Hersbach",
+   "year": "2015",
+   "journal-title": "Q. J. R. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib027",
+   "doi-asserted-by": "publisher",
+   "first-page": "1171",
+   "DOI": "10.1109/TGRS.2012.2236330",
+   "article-title": "An evaluation of the uncertainty of the GSICS SEVIRI-IASI inter-calibration products",
+   "volume": "51",
+   "author": "Hewison",
+   "year": "2013",
+   "journal-title": "IEEE Trans. Geosci. Remote Sens."
+  },
+  {
+   "key": "metab1705bib028",
+   "doi-asserted-by": "publisher",
+   "first-page": "1541",
+   "DOI": "10.1175/BAMS-D-11-00254.1",
+   "article-title": "The ESA climate change initiative: satellite data records for essential climate variables",
+   "volume": "94",
+   "author": "Hollmann",
+   "year": "2013",
+   "journal-title": "Bull. Am. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib029",
+   "doi-asserted-by": "publisher",
+   "first-page": "1217",
+   "DOI": "10.5194/amt-3-1217-2010",
+   "article-title": "Reference quality upper-air measurements: guidance for developing GRUAN data products",
+   "volume": "3",
+   "author": "Immler",
+   "year": "2010",
+   "journal-title": "Atmos. Meas. Tech."
+  },
+  {
+   "key": "metab1705bib030",
+   "doi-asserted-by": "publisher",
+   "first-page": "1734",
+   "DOI": "10.1175/JTECH1667.1",
+   "article-title": "Retrieval of sea surface temperature from space, based on modeling of infrared radiative transfer: capabilities and limitations",
+   "volume": "21",
+   "author": "Merchant",
+   "year": "2004",
+   "journal-title": "J. Atmos. Ocean. Technol."
+  },
+  {
+   "key": "metab1705bib031",
+   "doi-asserted-by": "publisher",
+   "first-page": "1205",
+   "DOI": "10.1256/qj.05.143",
+   "article-title": "Retrievals of sea surface temperature from infrared imagery: origin and form of systematic errors",
+   "volume": "132",
+   "author": "Merchant",
+   "year": "2006",
+   "journal-title": "Q. J. R. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib0001a",
+   "doi-asserted-by": "publisher",
+   "first-page": "2469",
+   "DOI": "10.1016/j.rse.2007.11.011",
+   "article-title": "Optimal estimation of sea surface temperature from split-window observations",
+   "volume": "112",
+   "author": "Merchant",
+   "year": "2008",
+   "journal-title": "Remote Sens. Environ."
+  },
+  {
+   "key": "metab1705bib032",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/2009GL039843",
+   "article-title": "Retrieval characteristics of non-linear sea surface temperature from the Advanced Very High Resolution Radiometer",
+   "volume": "36",
+   "author": "Merchant",
+   "year": "2009",
+   "journal-title": "Geophys. Res. Lett."
+  },
+  {
+   "key": "metab1705bib033",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/2012JC008400",
+   "article-title": "A 20 year independent record of sea surface temperature for climate from along-track scanning radiometers",
+   "volume": "117",
+   "author": "Merchant",
+   "year": "2012",
+   "journal-title": "J. Geophys. Res."
+  },
+  {
+   "key": "metab1705bib034",
+   "first-page": "287",
+   "article-title": "Thermal remote sensing of sea surface temperature",
+   "volume": "vol 17",
+   "author": "Merchant",
+   "year": "2013"
+  },
+  {
+   "key": "metab1705bib035",
+   "first-page": "489",
+   "article-title": "Simulation and inversion of satellite thermal measurements",
+   "volume": "vol 47",
+   "author": "Merchant",
+   "year": "2014"
+  },
+  {
+   "key": "metab1705bib036",
+   "doi-asserted-by": "publisher",
+   "first-page": "511",
+   "DOI": "10.5194/essd-9-511-2017",
+   "article-title": "Uncertainty information in climate data records from Earth observation",
+   "volume": "9",
+   "author": "Merchant",
+   "year": "2017",
+   "journal-title": "Earth Syst. Sci. Data"
+  },
+  {
+   "key": "metab1705bib037",
+   "doi-asserted-by": "publisher",
+   "first-page": "5692",
+   "DOI": "10.3390/rs6065692",
+   "article-title": "Calibration and verification of remote sensing instruments and observations",
+   "volume": "6",
+   "author": "Müller",
+   "year": "2014",
+   "journal-title": "Remote Sens."
+  },
+  {
+   "key": "metab1705bib038",
+   "doi-asserted-by": "publisher",
+   "first-page": "996",
+   "DOI": "10.1175/2008JTECHO636.1",
+   "article-title": "A physical method for the calibration of the AVHRR/3 thermal IR channels 1: the pre-launch calibration data",
+   "volume": "26",
+   "author": "Mittaz",
+   "year": "2009",
+   "journal-title": "J. Atmos. Ocean. Technol."
+  },
+  {
+   "key": "metab1705bib039",
+   "doi-asserted-by": "publisher",
+   "first-page": "1072",
+   "DOI": "10.1175/2011JTECHA1517.1",
+   "article-title": "A physical method for the calibration of the AVHRR/3 thermal IR channels. Part II: an in-orbit comparison of the AVHRR longwave thermal IR channels on board MetOp-A with IASI",
+   "volume": "28",
+   "author": "Mittaz",
+   "year": "2011",
+   "journal-title": "J. Atmos. Ocea. Technol."
+  },
+  {
+   "key": "metab1705bib040",
+   "doi-asserted-by": "publisher",
+   "first-page": "3701",
+   "DOI": "10.1364/AO.47.003701",
+   "article-title": "Emissivity and reflection model for calculating unpolarized isotropic water surface-leaving radiance in the infrared. I: Theoretical development and calculations",
+   "volume": "47",
+   "author": "Nalli",
+   "year": "2008",
+   "journal-title": "Appl. Opt."
+  },
+  {
+   "key": "metab1705bib042",
+   "doi-asserted-by": "publisher",
+   "first-page": "94",
+   "DOI": "10.3390/atmos7070094",
+   "article-title": "Evaluation of temperature and humidity profiles of unified model and ECMWF analyses using GRUAN radiosonde observations",
+   "volume": "7",
+   "author": "Noh",
+   "year": "2016",
+   "journal-title": "Atmosphere"
+  },
+  {
+   "key": "metab1705bib043",
+   "doi-asserted-by": "publisher",
+   "first-page": "9377",
+   "DOI": "10.1175/JCLI-D-14-00605.1",
+   "article-title": "Global sea ice coverage from satellite data: annual cycle and 35-Yr trends",
+   "volume": "27",
+   "author": "Parkinson",
+   "year": "2014",
+   "journal-title": "J. Clim."
+  },
+  {
+   "key": "metab1705bib044",
+   "doi-asserted-by": "publisher",
+   "first-page": "819",
+   "DOI": "10.1007/s00190-011-0467-x",
+   "article-title": "First GOCE gravity field models derived by three different approaches",
+   "volume": "85",
+   "author": "Pail",
+   "year": "2011",
+   "journal-title": "J. Geod."
+  },
+  {
+   "key": "metab1705bib046",
+   "doi-asserted-by": "publisher",
+   "first-page": "1609",
+   "DOI": "10.1175/1520-0442(2002)015<1609:AIISAS>2.0.CO;2",
+   "article-title": "An improved in situ and satellite SST analysis for climate",
+   "volume": "15",
+   "author": "Reynolds",
+   "year": "2002",
+   "journal-title": "J. Clim."
+  },
+  {
+   "key": "metab1705bib047",
+   "author": "Rogers",
+   "year": "2000"
+  },
+  {
+   "key": "metab1705bib048",
+   "doi-asserted-by": "publisher",
+   "first-page": "1407",
+   "DOI": "10.1002/qj.1999.49712555615",
+   "article-title": "An improved fast radiative transfer model for assimilation of satellite radiance observations",
+   "volume": "125",
+   "author": "Saunders",
+   "year": "1999",
+   "journal-title": "Q. J. R. Meteorol. Soc."
+  },
+  {
+   "key": "metab1705bib049",
+   "doi-asserted-by": "publisher",
+   "first-page": "1956",
+   "DOI": "10.1126/science.277.5334.1956",
+   "article-title": "Global sea floor topography from satellite altimetry and ship depth soundings",
+   "volume": "277",
+   "author": "Smith",
+   "year": "1997",
+   "journal-title": "Science"
+  },
+  {
+   "key": "metab1705bib050",
+   "first-page": "247",
+   "article-title": "The thermal radiation balance experiment on board explorer VII",
+   "volume": "vol III",
+   "author": "Suomi",
+   "year": "1961"
+  },
+  {
+   "key": "metab1705bib051",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/2004GL019920",
+   "article-title": "The gravity recovery and climate experiment: Mission overview and early results",
+   "volume": "31",
+   "author": "Tapley",
+   "year": "2004",
+   "journal-title": "Geophys. Res. Lett."
+  },
+  {
+   "key": "metab1705bib052",
+   "doi-asserted-by": "publisher",
+   "first-page": "66",
+   "DOI": "10.1002/wcc.80",
+   "article-title": "Tropospheric temperature trends: history of an ongoing controversy",
+   "volume": "2",
+   "author": "Thorne",
+   "year": "2011",
+   "journal-title": "Adv. Rev."
+  },
+  {
+   "key": "metab1705bib053",
+   "doi-asserted-by": "publisher",
+   "first-page": "2760",
+   "DOI": "10.1002/joc.5458",
+   "article-title": "Tpwards a global land surface climate fiducial reference measurements network",
+   "volume": "38",
+   "author": "Thorne",
+   "year": "2018",
+   "journal-title": "Int. J. Climatol."
+  },
+  {
+   "key": "metab1705bib054",
+   "doi-asserted-by": "publisher",
+   "first-page": "2864",
+   "DOI": "10.1002/2013JD020316",
+   "article-title": "The Met Office Hadley Centre sea ice and sea surface temperature data set, version 2: 1. Sea ice concentrations",
+   "volume": "119",
+   "author": "Titchner",
+   "year": "2014",
+   "journal-title": "J. Geophys. Res."
+  },
+  {
+   "key": "metab1705bib055",
+   "doi-asserted-by": "publisher",
+   "first-page": "15009",
+   "DOI": "10.1038/npjmgrav.2015.9",
+   "article-title": "Observational study: microgravity testing of a phase-change reference on the International Space Station",
+   "volume": "1",
+   "author": "Topham",
+   "year": "2015",
+   "journal-title": "Microgravity"
+  },
+  {
+   "key": "metab1705bib056",
+   "doi-asserted-by": "publisher",
+   "first-page": "4778",
+   "DOI": "10.1029/2002JD002353",
+   "article-title": "Trends and uncertainties in thermal calibration of AVHRR radiometers onboard NOAA-9 to NOAA-16",
+   "volume": "107",
+   "author": "Trishchenko",
+   "year": "2002",
+   "journal-title": "J. Geophys. Res."
+  },
+  {
+   "key": "metab1705bib057",
+   "doi-asserted-by": "publisher",
+   "first-page": "5039",
+   "DOI": "10.5194/amt-8-5039-2015",
+   "article-title": "Metrology of ground-based satellite validation: co-location mismatch and smoothing issues of total ozone comparisons",
+   "volume": "8",
+   "author": "Verhoelst",
+   "year": "2015",
+   "journal-title": "Atmos. Meas. Tech."
+  },
+  {
+   "key": "metab1705bib058",
+   "author": "",
+   "year": "2012",
+   "edition": "VIM 3rd edn"
+  },
+  {
+   "key": "metab1705bib059",
+   "doi-asserted-by": "publisher",
+   "first-page": "3323",
+   "DOI": "10.1029/97JC02018",
+   "article-title": "Corrections for detector nonlinearities and calibration inconsistencies for the infrared channels of the advanced very high resolution radiometer",
+   "volume": "103",
+   "author": "Walton",
+   "year": "1998",
+   "journal-title": "J. Geophys. Res."
+  },
+  {
+   "key": "metab1705bib060",
+   "doi-asserted-by": "publisher",
+   "first-page": "4005",
+   "DOI": "10.1109/TGRS.2008.2001062",
+   "article-title": "On-orbit calibration assessment of AVHRR longwave channels on MetOp-A using IASI",
+   "volume": "46",
+   "author": "Wang",
+   "year": "2008",
+   "journal-title": "IEEE Trans. Geosci. Remote Sens."
+  },
+  {
+   "key": "metab1705bib061",
+   "first-page": "1",
+   "article-title": "Harmonisation and Recalibration: A FIDUCEO perspective",
+   "volume": "10",
+   "author": "Woolliams",
+   "year": "2016",
+   "journal-title": "GSICS Q."
+  },
+  {
+   "key": "metab1705bib062",
+   "doi-asserted-by": "publisher",
+   "first-page": "725",
+   "DOI": "10.1029/RG018i004p00725",
+   "article-title": "On using satellite altimetry to determine the general circulation of the ocerans with application to geoid improvement",
+   "volume": "18",
+   "author": "Wunsch",
+   "year": "1980",
+   "journal-title": "Rev. Geophys."
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/ab1705",
+   "content-type": "text/html",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2021,
+    11,
+    18
+   ]
+  ],
+  "date-time": "2021-11-18T22:40:30Z",
+  "timestamp": 1637275230000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ab1705"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2019,
+    5,
+    21
+   ]
+  ]
+ },
+ "references-count": 57,
+ "journal-issue": {
+  "issue": "3",
+  "published-online": {
+   "date-parts": [
+    [
+     2019,
+     5,
+     21
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2019,
+     6,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/1681-7575/ab1705",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2019,
+    5,
+    21
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "Applying principles of metrology to historical Earth observations from satellites",
+   "name": "article_title",
+   "label": "Article Title"
+  },
+  {
+   "value": "Metrologia",
+   "name": "journal_title",
+   "label": "Journal Title"
+  },
+  {
+   "value": "paper",
+   "name": "article_type",
+   "label": "Article Type"
+  },
+  {
+   "value": "© 2019 BIPM & IOP Publishing Ltd",
+   "name": "copyright_information",
+   "label": "Copyright Information"
+  },
+  {
+   "value": "2018-10-02",
+   "name": "date_received",
+   "label": "Date Received",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2019-04-08",
+   "name": "date_accepted",
+   "label": "Date Accepted",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2019-05-21",
+   "name": "date_epub",
+   "label": "Online publication date",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  }
+ ]
+}

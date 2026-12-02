@@ -1,0 +1,166 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    9,
+    9
+   ]
+  ],
+  "date-time": "2026-09-09T05:07:45Z",
+  "timestamp": 1788930465293,
+  "version": "build-2803163510"
+ },
+ "reference-count": 0,
+ "publisher": "Oxford University Press (OUP)",
+ "issue": "1-2",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Biometrika"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1967
+   ]
+  ]
+ },
+ "DOI": "10.1093/biomet/54.1-2.133",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    1,
+    4
+   ]
+  ],
+  "date-time": "2007-01-04T03:47:44Z",
+  "timestamp": 1167882464000
+ },
+ "page": "133-145",
+ "source": "Crossref",
+ "is-referenced-by-count": 42,
+ "title": [
+  "Unlimited simultaneous discrimination intervals in regression"
+ ],
+ "prefix": "10.1093",
+ "volume": "54",
+ "author": [
+  {
+   "given": "G. J.",
+   "family": "LIEBERMAN",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "suffix": "JR.",
+   "given": "R. G.",
+   "family": "MILLER",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "M. A.",
+   "family": "HAMILTON",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "286",
+ "container-title": [
+  "Biometrika"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://academic.oup.com/biomet/article-pdf/54/1-2/133/947266/54-1-2-133.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2017,
+    8,
+    22
+   ]
+  ],
+  "date-time": "2017-08-22T16:37:48Z",
+  "timestamp": 1503419868000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://academic.oup.com/biomet/article-lookup/doi/10.1093/biomet/54.1-2.133"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1967
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "1-2",
+  "published-print": {
+   "date-parts": [
+    [
+     1967
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1093/biomet/54.1-2.133",
+ "relation": {},
+ "ISSN": [
+  "0006-3444",
+  "1464-3510"
+ ],
+ "issn-type": [
+  {
+   "value": "0006-3444",
+   "type": "print"
+  },
+  {
+   "value": "1464-3510",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1967
+   ]
+  ]
+ }
+}

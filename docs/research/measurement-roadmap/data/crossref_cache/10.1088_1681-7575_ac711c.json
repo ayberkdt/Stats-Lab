@@ -1,0 +1,752 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    28
+   ]
+  ],
+  "date-time": "2026-10-28T04:44:41Z",
+  "timestamp": 1793162681078,
+  "version": "4.5.0"
+ },
+ "reference-count": 44,
+ "publisher": "IOP Publishing",
+ "issue": "4",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2022,
+      6,
+      16
+     ]
+    ],
+    "date-time": "2022-06-16T00:00:00Z",
+    "timestamp": 1655337600000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://iopscience.iop.org/page/copyright"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2022,
+      6,
+      16
+     ]
+    ],
+    "date-time": "2022-06-16T00:00:00Z",
+    "timestamp": 1655337600000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://iopscience.iop.org/info/page/text-and-data-mining"
+  }
+ ],
+ "funder": [
+  {
+   "name": "Partnership for Clean Competition Research Collaborative",
+   "award": [
+    "20000R317"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "20000R317"
+     ]
+    }
+   ]
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "iopscience.iop.org"
+  ],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2022,
+    8,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:title>Abstract</jats:title>\n               <jats:p>A model for errors-in-variables regression is described that can be used to overcome the challenge posed by mutually inconsistent calibration data. The model and its implementation are illustrated in applications to the measurement of the amount fraction of oxygen in nitrogen from key comparison CCQM-K53, and of carbon isotope delta values in steroids from human urine. These two examples clearly demonstrate that inconsistencies in measurement results can be addressed similarly to how laboratory effects are often invoked to deal with mutually inconsistent results from interlaboratory studies involving scalar measurands. Bayesian versions of errors-in-variables regression, fitted via Markov Chain Monte Carlo sampling, are employed, which yield estimates of the key comparison reference function in one example, and of the analysis function in the other. The fitting procedures also characterize the uncertainty associated with these functions, while quantifying and propagating the ‘excess’ dispersion that was unrecognized in the uncertainty budgets for the individual measurements, and that therefore is missing from the reported uncertainties. We regard this ‘excess’ dispersion as an expression of <jats:italic>dark uncertainty</jats:italic>, which we take into account in the context of calibrations that involve regression models. In one variant of the model the estimate of dark uncertainty is the same for all the participants in the comparison, while in another variant different amounts of dark uncertainty are assigned to different participants. We compare these models with the conventional errors-in-variables model underlying the procedure that ISO 6143 recommends for building analysis functions. Applications of this procedure are often preceded by the selection of a subset of the measurement results deemed to be mutually consistent, while the more discrepant ones are set aside. This new model is more inclusive than the conventional model, in that it easily accommodates measurement results that are mutually inconsistent. It produces results that take into account contributions from all apparent sources of uncertainty, regardless of whether these sources are already understood and their contributions have been included in the reported uncertainties, or still require investigation after they will have been detected and quantified.</jats:p>",
+ "DOI": "10.1088/1681-7575/ac711c",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2022,
+    5,
+    18
+   ]
+  ],
+  "date-time": "2022-05-18T22:27:29Z",
+  "timestamp": 1652912849000
+ },
+ "page": "045002",
+ "update-policy": "https://doi.org/10.1088/crossmark-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 8,
+ "title": [
+  "Errors-in-variables calibration with dark uncertainty"
+ ],
+ "prefix": "10.1088",
+ "volume": "59",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0001-6782-3106",
+   "authenticated-orcid": true,
+   "given": "Christina E",
+   "family": "Cecelski",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Blaza",
+   "family": "Toman",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0002-6572-251X",
+   "authenticated-orcid": false,
+   "given": "Fong-Ha",
+   "family": "Liu",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0002-3349-5535",
+   "authenticated-orcid": true,
+   "given": "Juris",
+   "family": "Meija",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0002-8691-4190",
+   "authenticated-orcid": true,
+   "given": "Antonio",
+   "family": "Possolo",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2022,
+    6,
+    16
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "metac711cbib1",
+   "doi-asserted-by": "publisher",
+   "first-page": "1",
+   "DOI": "10.18637/jss.v076.i01",
+   "article-title": "Stan: a probabilistic programming language",
+   "volume": "76",
+   "author": "Carpenter",
+   "year": "2017",
+   "journal-title": "J. Stat. Softw."
+  },
+  {
+   "key": "metac711cbib2",
+   "author": "Carroll",
+   "year": "2006",
+   "edition": "2nd edn"
+  },
+  {
+   "key": "metac711cbib3",
+   "doi-asserted-by": "publisher",
+   "first-page": "379",
+   "DOI": "10.1016/j.steroids.2008.11.004",
+   "article-title": "Carbon isotope ratio (δ 13C) values of urinary steroids for doping control in sport",
+   "volume": "74",
+   "author": "Cawley",
+   "year": "2008",
+   "journal-title": "Steroids"
+  },
+  {
+   "key": "metac711cbib4",
+   "author": "Cooper",
+   "year": "2019",
+   "edition": "3rd edn"
+  },
+  {
+   "key": "metac711cbib5",
+   "doi-asserted-by": "publisher",
+   "first-page": "1203",
+   "DOI": "10.1515/pac-2016-0302",
+   "article-title": "Isotope-abundance variations and atomic weights of selected elements: 2016 (IUPAC Technical Report)",
+   "volume": "88",
+   "author": "Coplen",
+   "year": "2017",
+   "journal-title": "Pure Appl. Chem."
+  },
+  {
+   "key": "metac711cbib6",
+   "doi-asserted-by": "publisher",
+   "first-page": "437",
+   "DOI": "10.1088/0026-1394/49/4/437",
+   "article-title": "The evaluation of key comparison data using key comparison reference curves",
+   "volume": "49",
+   "author": "Cox",
+   "year": "2012",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib7",
+   "author": "Fuller",
+   "year": "1987"
+  },
+  {
+   "key": "metac711cbib8",
+   "author": "Gelman",
+   "year": "2003",
+   "edition": "2nd edn"
+  },
+  {
+   "key": "metac711cbib9",
+   "first-page": "169",
+   "article-title": "Evaluating the accuracy of sampling-based approaches to calculating posterior moments",
+   "author": "Geweke",
+   "year": "1992"
+  },
+  {
+   "key": "metac711cbib10",
+   "author": "Gröning",
+   "year": "2007"
+  },
+  {
+   "key": "metac711cbib11",
+   "author": "Gross",
+   "year": "2017",
+   "edition": "3rd edn"
+  },
+  {
+   "key": "metac711cbib12",
+   "doi-asserted-by": "publisher",
+   "first-page": "489",
+   "DOI": "10.1007/s00216-010-4379-z",
+   "article-title": "Calibration and uncertainty assessment for certified reference gas mixtures",
+   "volume": "399",
+   "author": "Guenther",
+   "year": "2011",
+   "journal-title": "Anal. Bioanal. Chem."
+  },
+  {
+   "key": "metac711cbib13",
+   "author": "Hartung",
+   "year": "2008"
+  },
+  {
+   "key": "metac711cbib14",
+   "doi-asserted-by": "publisher",
+   "first-page": "08005",
+   "DOI": "10.1088/0026-1394/50/1A/08005",
+   "article-title": "Final report on CCQM-K79: comparison of value-assigned CRMs and PT materials: ethanol in aqueous matrix",
+   "volume": "50",
+   "author": "Hein",
+   "year": "2013",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib15",
+   "doi-asserted-by": "publisher",
+   "first-page": "1539",
+   "DOI": "10.1002/sim.1186",
+   "article-title": "Quantifying heterogeneity in a meta-analysis",
+   "volume": "21",
+   "author": "Higgins",
+   "year": "2002",
+   "journal-title": "Stat. Med."
+  },
+  {
+   "key": "metac711cbib16",
+   "doi-asserted-by": "publisher",
+   "first-page": "557",
+   "DOI": "10.1136/bmj.327.7414.557",
+   "article-title": "Measuring inconsistency in meta-analyses",
+   "volume": "327",
+   "author": "Higgins",
+   "year": "2003",
+   "journal-title": "Br. Med. J."
+  },
+  {
+   "key": "metac711cbib17",
+   "author": "Higgins",
+   "year": "2019",
+   "edition": "2nd edn"
+  },
+  {
+   "key": "metac711cbib18",
+   "doi-asserted-by": "publisher",
+   "first-page": "10740",
+   "DOI": "10.1021/acs.analchem.1c02458",
+   "article-title": "Discontinuity in the realization of the Vienna Peedee Belemnite carbon isotope ratio scale",
+   "volume": "93",
+   "author": "Hélie",
+   "year": "2021",
+   "journal-title": "Anal. Chem."
+  },
+  {
+   "key": "metac711cbib19",
+   "doi-asserted-by": "publisher",
+   "first-page": "1",
+   "DOI": "10.18637/jss.v070.i09",
+   "article-title": "ggmcmc: analysis of MCMC samples and Bayesian inference",
+   "volume": "70",
+   "author": "Fernández i Marín",
+   "year": "2016",
+   "journal-title": "J. Stat. Softw."
+  },
+  {
+   "key": "metac711cbib20",
+   "author": "Iavetz",
+   "year": "2021"
+  },
+  {
+   "key": "metac711cbib21",
+   "author": "",
+   "year": "2001"
+  },
+  {
+   "key": "metac711cbib22",
+   "author": "",
+   "year": "2020"
+  },
+  {
+   "key": "metac711cbib23",
+   "doi-asserted-by": "publisher",
+   "first-page": "5675",
+   "DOI": "10.1016/j.chroma.2011.06.014",
+   "article-title": "External calibration in gas chromatography-combustion-isotope ratio mass spectrometry measurements of endogenous androgenic anabolic steroids in sports doping control",
+   "volume": "1218",
+   "author": "Kioussi",
+   "year": "2011",
+   "journal-title": "J. Chromatogr. A"
+  },
+  {
+   "key": "metac711cbib24",
+   "doi-asserted-by": "publisher",
+   "first-page": "S34",
+   "DOI": "10.1088/1681-7575/aa6c0e",
+   "article-title": "Consensus building for interlaboratory studies, key comparisons, and meta-analysis",
+   "volume": "54",
+   "author": "Koepke",
+   "year": "2017",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib25",
+   "doi-asserted-by": "publisher",
+   "first-page": "08005",
+   "DOI": "10.1088/0026-1394/47/1a/08005",
+   "article-title": "Final report on international key comparison CCQM-K53: oxygen in nitrogen",
+   "volume": "47",
+   "author": "Lee",
+   "year": "2010",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib26",
+   "doi-asserted-by": "publisher",
+   "first-page": "3049",
+   "DOI": "10.1002/sim.3680",
+   "article-title": "The BUGS project: evolution, critique and future directions",
+   "volume": "28",
+   "author": "Lunn",
+   "year": "2009",
+   "journal-title": "Stat. Med."
+  },
+  {
+   "key": "metac711cbib27",
+   "author": "Maechler",
+   "year": "2021"
+  },
+  {
+   "key": "metac711cbib28",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1681-7575/ac0ea2",
+   "article-title": "Interlaboratory consensus building",
+   "volume": "58",
+   "author": "Mana",
+   "year": "2021",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1681-7575/ab3365",
+   "article-title": "Shades of dark uncertainty and consensus value for the Newtonian constant of gravitation",
+   "volume": "56",
+   "author": "Merkatas",
+   "year": "2019",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib30",
+   "doi-asserted-by": "publisher",
+   "first-page": "928",
+   "DOI": "10.1002/dta.1366",
+   "article-title": "Certification of steroid carbon isotope ratios in a freeze-dried human urine reference material",
+   "volume": "4",
+   "author": "Munton",
+   "year": "2012",
+   "journal-title": "Drug Test. Anal."
+  },
+  {
+   "key": "metac711cbib31",
+   "author": "Possolo",
+   "year": "2015"
+  },
+  {
+   "key": "metac711cbib32",
+   "doi-asserted-by": "publisher",
+   "first-page": "395",
+   "DOI": "10.1515/pac-2016-0402",
+   "article-title": "Interpreting and propagating the uncertainty of the standard atomic weights (IUPAC Technical Report)",
+   "volume": "90",
+   "author": "Possolo",
+   "year": "2018",
+   "journal-title": "Pure Appl. Chem."
+  },
+  {
+   "key": "metac711cbib33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/jres.126.007",
+   "article-title": "Decision tree for key comparisons",
+   "volume": "126",
+   "author": "Possolo",
+   "year": "2021",
+   "journal-title": "J. Res. Natl. Inst. Stand."
+  },
+  {
+   "key": "metac711cbib34",
+   "author": "",
+   "year": "2021"
+  },
+  {
+   "key": "metac711cbib35",
+   "doi-asserted-by": "publisher",
+   "first-page": "375",
+   "DOI": "10.2307/1907835",
+   "article-title": "Identifiability of a linear relation between variables which are subject to error",
+   "volume": "18",
+   "author": "Reiersøl",
+   "year": "1950",
+   "journal-title": "Econometrica"
+  },
+  {
+   "key": "metac711cbib36",
+   "doi-asserted-by": "publisher",
+   "first-page": "1273",
+   "DOI": "10.1080/01621459.1993.10476408",
+   "article-title": "Alternatives to the median absolute deviation",
+   "volume": "88",
+   "author": "Rousseeuw",
+   "year": "1993",
+   "journal-title": "J. Am. Stat. Assoc."
+  },
+  {
+   "key": "metac711cbib37",
+   "first-page": "155",
+   "article-title": "Two procedures of meta-analysis in clinical trials and interlaboratory studies",
+   "volume": "26",
+   "author": "Rukhin",
+   "year": "2003",
+   "journal-title": "Tatra Mt. Math. Publ."
+  },
+  {
+   "key": "metac711cbib38",
+   "doi-asserted-by": "publisher",
+   "first-page": "323",
+   "DOI": "10.1088/0026-1394/46/3/021",
+   "article-title": "Weighted means statistics in interlaboratory studies",
+   "volume": "46",
+   "author": "Rukhin",
+   "year": "2009",
+   "journal-title": "Metrologia"
+  },
+  {
+   "key": "metac711cbib39",
+   "doi-asserted-by": "publisher",
+   "first-page": "451",
+   "DOI": "10.1111/j.1467-9868.2012.01047.x",
+   "article-title": "Estimating heterogeneity variance in meta-analysis",
+   "volume": "75",
+   "author": "Rukhin",
+   "year": "2013",
+   "journal-title": "J. R. Stat. Soc. B"
+  },
+  {
+   "key": "metac711cbib40",
+   "doi-asserted-by": "publisher",
+   "first-page": "483",
+   "DOI": "10.1007/s00769-011-0803-0",
+   "article-title": "Dark uncertainty",
+   "volume": "16",
+   "author": "Thompson",
+   "year": "2011",
+   "journal-title": "Accred. Qual. Assur."
+  },
+  {
+   "key": "metac711cbib41",
+   "doi-asserted-by": "publisher",
+   "first-page": "553",
+   "DOI": "10.1007/s00769-009-0547-2",
+   "article-title": "Laboratory effects models for interlaboratory comparisons",
+   "volume": "14",
+   "author": "Toman",
+   "year": "2009",
+   "journal-title": "Accred. Qual. Assur."
+  },
+  {
+   "key": "metac711cbib42",
+   "author": "",
+   "year": "2022"
+  },
+  {
+   "key": "metac711cbib43",
+   "author": "",
+   "year": "2021"
+  },
+  {
+   "key": "metac711cbib44",
+   "doi-asserted-by": "publisher",
+   "first-page": "08015",
+   "DOI": "10.1088/0026-1394/58/1A/08015",
+   "article-title": "Mass fraction assignment of bisphenol-A high purity material",
+   "volume": "58",
+   "author": "Westwood",
+   "year": "2021",
+   "journal-title": "Metrologia"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c",
+   "content-type": "text/html",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2022,
+    6,
+    21
+   ]
+  ],
+  "date-time": "2022-06-21T14:27:57Z",
+  "timestamp": 1655821677000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/ac711c"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2022,
+    6,
+    16
+   ]
+  ]
+ },
+ "references-count": 44,
+ "journal-issue": {
+  "issue": "4",
+  "published-online": {
+   "date-parts": [
+    [
+     2022,
+     6,
+     16
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2022,
+     8,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/1681-7575/ac711c",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2022,
+    6,
+    16
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "Errors-in-variables calibration with dark uncertainty",
+   "name": "article_title",
+   "label": "Article Title"
+  },
+  {
+   "value": "Metrologia",
+   "name": "journal_title",
+   "label": "Journal Title"
+  },
+  {
+   "value": "paper",
+   "name": "article_type",
+   "label": "Article Type"
+  },
+  {
+   "value": "© 2022 Commonwealth of Australia (National Measurement Institute) and Canadian Crown copyright. Contribution of National Institute of Standards and Technology not subject to copyright in the United States. Published by IOP Publishing Ltd.",
+   "name": "copyright_information",
+   "label": "Copyright Information"
+  },
+  {
+   "value": "2021-12-01",
+   "name": "date_received",
+   "label": "Date Received",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2022-05-18",
+   "name": "date_accepted",
+   "label": "Date Accepted",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2022-06-16",
+   "name": "date_epub",
+   "label": "Online publication date",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  }
+ ]
+}

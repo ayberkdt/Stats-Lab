@@ -1,0 +1,560 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    16
+   ]
+  ],
+  "date-time": "2026-11-16T18:38:35Z",
+  "timestamp": 1794854315315,
+  "version": "4.9.1"
+ },
+ "reference-count": 58,
+ "publisher": "Society for Industrial & Applied Mathematics (SIAM)",
+ "issue": "1",
+ "funder": [
+  {
+   "DOI": "10.13039/100006234",
+   "name": "Sandia National Laboratories",
+   "doi-asserted-by": "publisher",
+   "award": [
+    "DE-NA-0003525"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "DE-NA-0003525"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/100006234",
+     "id-type": "DOI",
+     "asserted-by": "publisher"
+    }
+   ]
+  },
+  {
+   "DOI": "10.13039/100006132",
+   "name": "Office of Science",
+   "doi-asserted-by": "publisher",
+   "award": [
+    "DE-SC0021397"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "DE-SC0021397"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/100006132",
+     "id-type": "DOI",
+     "asserted-by": "publisher"
+    }
+   ]
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "SIAM/ASA J. Uncertainty Quantification"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2026,
+    3,
+    31
+   ]
+  ]
+ },
+ "abstract": "<jats:p>Abstract.</jats:p>\n                  <jats:p>Optimal experimental design (OED) provides a systematic approach to quantify and maximize the value of experimental data. Under a Bayesian approach, conventional OED maximizes the expected information gain (EIG) on model parameters. However, we are often interested not in the parameters themselves but in predictive quantities of interest (QoIs) that depend on the parameters in a nonlinear manner. We present a computational framework of predictive goal-oriented OED (GO-OED) suitable for nonlinear observation and prediction models that seeks the experimental design providing the greatest EIG on the QoIs. In particular, we propose a nested Monte Carlo estimator for the QoI EIG, featuring Markov chain Monte Carlo for posterior sampling and kernel density estimation for evaluating the posterior-predictive density and its Kullback–Leibler divergence from the prior-predictive density. The GO-OED design is then found by maximizing the EIG over the design space using Bayesian optimization. We demonstrate the effectiveness of the overall nonlinear GO-OED method and illustrate its difference versus the conventional non-GO-OED through various test problems and an application of sensor placement for source inversion in a convection-diffusion field.</jats:p>",
+ "DOI": "10.1137/24m1649344",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2026,
+    1,
+    2
+   ]
+  ],
+  "date-time": "2026-01-02T08:10:21Z",
+  "timestamp": 1767341421000
+ },
+ "page": "19-47",
+ "source": "Crossref",
+ "is-referenced-by-count": 6,
+ "title": [
+  "Goal-Oriented Bayesian Optimal Experimental Design for Nonlinear Models Using Markov Chain Monte Carlo"
+ ],
+ "prefix": "10.1137",
+ "volume": "14",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0003-2643-853X",
+   "authenticated-orcid": true,
+   "given": "Shijie",
+   "family": "Zhong",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "PhD student, Department of Mechanical Engineering, Johns Hopkins University, Baltimore, MD 21218 USA."
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Wanggang",
+   "family": "Shen",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "PhD graduate, Department of Mechanical Engineering, University of Michigan, Ann Arbor, MI 48109 USA."
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Tommie",
+   "family": "Catanach",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Principal Member of the Technical Staff, Computational Data Science, Sandia National Laboratories, Livermore, CA 94551 USA."
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0001-6544-2764",
+   "authenticated-orcid": true,
+   "given": "Xun",
+   "family": "Huan",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Department of Mechanical Engineering, University of Michigan, Ann Arbor, MI 48109 USA."
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "351",
+ "published-online": {
+  "date-parts": [
+   [
+    2026,
+    1,
+    2
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "ref1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1361-6420/abe10c"
+  },
+  {
+   "key": "ref2",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1023/A:1020281327116"
+  },
+  {
+   "key": "ref3",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/oso/9780199296590.001.0001"
+  },
+  {
+   "key": "ref4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1361-6420/aad210"
+  },
+  {
+   "key": "ref5",
+   "first-page": "201",
+   "volume-title": "Advances in Neural Information Processing Systems 16",
+   "author": "Barber D.",
+   "year": "2003"
+  },
+  {
+   "key": "ref6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.cma.2018.01.053"
+  },
+  {
+   "key": "ref7",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aos/1176344689"
+  },
+  {
+   "key": "ref8",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1201/b10905"
+  },
+  {
+   "key": "ref9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/16M1087229"
+  },
+  {
+   "key": "ref10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/18M1181675"
+  },
+  {
+   "key": "ref11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jcp.2020.109518"
+  },
+  {
+   "key": "ref12",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0167-9473(92)00066-Z"
+  },
+  {
+   "key": "ref13",
+   "unstructured": "T. A. Catanach and J. L. Beck, Bayesian Updating and Uncertainty Quantification Using Sequential Tempered MCMC with the Rank-One Modified Metropolis Algorithm, preprint, arXiv:1804.08738, 2018."
+  },
+  {
+   "key": "ref14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1177009939"
+  },
+  {
+   "key": "ref15",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-3-030-47845-2"
+  },
+  {
+   "key": "ref16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1996.10476956"
+  },
+  {
+   "key": "ref17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1361-6420/ad04ec"
+  },
+  {
+   "key": "ref18",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/b509983h"
+  },
+  {
+   "key": "ref19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11222-022-10159-2"
+  },
+  {
+   "key": "ref20",
+   "volume-title": "Theory of Optimal Experiments",
+   "author": "Fedorov V. V.",
+   "year": "1972"
+  },
+  {
+   "key": "ref21",
+   "unstructured": "C. Feng and Y. M. Marzouk, A Layered Multiple Importance Sampling Scheme for Focused Optimal Bayesian Experimental Design, preprint, https://arxiv.org/abs/1903.11187, 2019."
+  },
+  {
+   "key": "ref22",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1086/670067"
+  },
+  {
+   "key": "ref23",
+   "first-page": "14036",
+   "volume-title": "Advances in Neural Information Processing Systems 32",
+   "author": "Foster A.",
+   "year": "2019"
+  },
+  {
+   "key": "ref24",
+   "doi-asserted-by": "crossref",
+   "unstructured": "P. I. Frazier, Bayesian Optimization, In Recent advances in optimization and modeling of contemporary problems, 2018, https://doi.org/10.1287/educ.2018.0188.",
+   "DOI": "10.1287/educ.2018.0188"
+  },
+  {
+   "key": "ref25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2140/camcos.2010.5.65"
+  },
+  {
+   "key": "ref26",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1201/9780367815493"
+  },
+  {
+   "key": "ref27",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/S0962492924000023"
+  },
+  {
+   "key": "ref28",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jcp.2012.08.013"
+  },
+  {
+   "key": "ref29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1615/Int.J.UncertaintyQuantification.2014006730"
+  },
+  {
+   "key": "ref30",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1023/A:1008306431147"
+  },
+  {
+   "key": "ref31",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1996.10476701"
+  },
+  {
+   "key": "ref32",
+   "unstructured": "S. Kleinegesse and M. U. Gutmann, Bayesian experimental design for implicit models by mutual information neural estimation, in Proceedings of the 37th International Conference on Machine Learning (ICML 2020), Proceedings of Machine Learning Research, H. Daumé and A. Singh, eds. PMLR, 2020, pp. 5316–5326."
+  },
+  {
+   "key": "ref33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11222-021-10042-6"
+  },
+  {
+   "key": "ref34",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0045-7825(79)90034-3"
+  },
+  {
+   "key": "ref35",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177728069"
+  },
+  {
+   "key": "ref36",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.cma.2013.02.017"
+  },
+  {
+   "key": "ref37",
+   "doi-asserted-by": "crossref",
+   "unstructured": "J. Močkus, On Bayesian methods for seeking the extremum, in Optimization Techniques IFIP Technical Conference, IFIP, 1974, pp. 400–404.",
+   "DOI": "10.1007/978-3-662-38527-2_55"
+  },
+  {
+   "key": "ref38",
+   "volume-title": "Numerical Optimization",
+   "author": "Nocedal J.",
+   "year": "2006"
+  },
+  {
+   "key": "ref39",
+   "unstructured": "F. Nogueira, Bayesian Optimization: Open Source Constrained Global Optimization Tool for Python, https://github.com/fmfn/BayesianOptimization, 2014."
+  },
+  {
+   "key": "ref40",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11222-017-9734-x"
+  },
+  {
+   "key": "ref41",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1990.10475307"
+  },
+  {
+   "key": "ref42",
+   "first-page": "310",
+   "volume": "25",
+   "author": "Paulin D.",
+   "year": "2019",
+   "journal-title": "Probability"
+  },
+  {
+   "key": "ref43",
+   "first-page": "2825",
+   "volume": "12",
+   "author": "Pedregosa F.",
+   "year": "2011",
+   "journal-title": "J. Mach. Learn. Res."
+  },
+  {
+   "key": "ref44",
+   "unstructured": "M. Pelikan, D. E. Goldberg, and E. Cantú-Paz, BOA: The Bayesian optimization algorithm, in GECCO’99: Proceedings of the First Annual Conference on Genetic and Evolutionary Computation, Volume 1, W. Bahnzaf and J. M. Daida, eds. Morgan Kaufmann, San Francisco, 1999, pp. 525–532."
+  },
+  {
+   "key": "ref45",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/19-AOS1916"
+  },
+  {
+   "key": "ref46",
+   "unstructured": "B. Poole, S. Ozair, A. Van Den Oord, A. Alemi, and G. Tucker, On variational bounds of mutual information, in Proceedings of the 36th International Conference on Machine Learning (ICML 2019), Proceedings of Machine Learning Research 97, K. Chaudhuri and R. Salakhutdinov, eds. ICML, 2019, pp. 5171–5180."
+  },
+  {
+   "key": "ref47",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/23-STS915"
+  },
+  {
+   "key": "ref48",
+   "volume-title": "Gaussian Processes for Machine Learning",
+   "author": "Rasmussen C. E.",
+   "year": "2006"
+  },
+  {
+   "key": "ref49",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-1-4757-4145-2"
+  },
+  {
+   "key": "ref50",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1146/annurev-statistics-031219-041300"
+  },
+  {
+   "key": "ref51",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/15-BA977"
+  },
+  {
+   "key": "ref52",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/insr.12107"
+  },
+  {
+   "key": "ref53",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/1061860032012"
+  },
+  {
+   "key": "ref54",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/JPROC.2015.2494218"
+  },
+  {
+   "key": "ref55",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1201/9781315117195"
+  },
+  {
+   "key": "ref56",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1145/3582078"
+  },
+  {
+   "key": "ref57",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/21M1466542"
+  },
+  {
+   "key": "ref58",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s10898-020-00923-x"
+  }
+ ],
+ "container-title": [
+  "SIAM/ASA Journal on Uncertainty Quantification"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://epubs.siam.org/doi/pdf/10.1137/24M1649344",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    8,
+    21
+   ]
+  ],
+  "date-time": "2026-08-21T18:24:07Z",
+  "timestamp": 1787336647000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://epubs.siam.org/doi/10.1137/24M1649344"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2026,
+    1,
+    2
+   ]
+  ]
+ },
+ "references-count": 58,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     2026,
+     3,
+     31
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1137/24M1649344"
+ ],
+ "URL": "https://doi.org/10.1137/24m1649344",
+ "relation": {},
+ "ISSN": [
+  "2166-2525"
+ ],
+ "issn-type": [
+  {
+   "value": "2166-2525",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2026,
+    1,
+    2
+   ]
+  ]
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:41:31Z",
+  "timestamp": 1796128891324,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "JSTOR",
+ "issue": "1",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Biometrics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1989,
+    3
+   ]
+  ]
+ },
+ "DOI": "10.2307/2532051",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    7,
+    5
+   ]
+  ],
+  "date-time": "2006-07-05T11:07:43Z",
+  "timestamp": 1152097663000
+ },
+ "page": "255",
+ "source": "Crossref",
+ "is-referenced-by-count": 7609,
+ "title": [
+  "A Concordance Correlation Coefficient to Evaluate Reproducibility"
+ ],
+ "prefix": "10.2307",
+ "volume": "45",
+ "author": [
+  {
+   "given": "Lawrence I-Kuei",
+   "family": "Lin",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "1121",
+ "container-title": [
+  "Biometrics"
+ ],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2018,
+    5,
+    8
+   ]
+  ],
+  "date-time": "2018-05-08T14:18:04Z",
+  "timestamp": 1525789084000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.jstor.org/stable/2532051?origin=crossref"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1989,
+    3
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     1989,
+     3
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.2307/2532051",
+ "relation": {},
+ "ISSN": [
+  "0006-341X"
+ ],
+ "issn-type": [
+  {
+   "value": "0006-341X",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1989,
+    3
+   ]
+  ]
+ }
+}

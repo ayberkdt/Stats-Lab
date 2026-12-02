@@ -1,0 +1,107 @@
+{
+ "institution": [
+  {
+   "name": "Bureau International des Poids et Measures",
+   "acronym": [
+    "BIPM"
+   ],
+   "place": [
+    "Sevres"
+   ]
+  }
+ ],
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    30
+   ]
+  ],
+  "date-time": "2026-11-30T20:50:02Z",
+  "timestamp": 1796071802582,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "Bureau International des Poids et Mesures",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "DOI": "10.59161/jcgmgum-6-2020",
+ "type": "report",
+ "created": {
+  "date-parts": [
+   [
+    2024,
+    5,
+    23
+   ]
+  ],
+  "date-time": "2024-05-23T10:43:07Z",
+  "timestamp": 1716460987000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 28,
+ "title": [
+  "Guide to the expression of uncertainty in measurement — Part 6: Developing and using  measurement models"
+ ],
+ "prefix": "10.59161",
+ "member": "38096",
+ "published-online": {
+  "date-parts": [
+   [
+    2020,
+    1,
+    1
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    5,
+    23
+   ]
+  ],
+  "date-time": "2024-05-23T10:43:10Z",
+  "timestamp": 1716460990000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.bipm.org/doi/10.59161/JCGMGUM-6-2020"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2020,
+    1,
+    1
+   ]
+  ]
+ },
+ "references-count": 0,
+ "alternative-id": [
+  "JCGM GUM-6:2020"
+ ],
+ "URL": "https://doi.org/10.59161/jcgmgum-6-2020",
+ "relation": {},
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2020,
+    1,
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T01:17:04Z",
+  "timestamp": 1795742224062,
+  "version": "4.11.3"
+ },
+ "reference-count": 17,
+ "publisher": "Elsevier BV",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1964,
+      1,
+      1
+     ]
+    ],
+    "date-time": "1964-01-01T00:00:00Z",
+    "timestamp": -189388800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Mathematical Psychology"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1964,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1016/0022-2496(64)90015-x",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    1,
+    4
+   ]
+  ],
+  "date-time": "2005-01-04T07:16:50Z",
+  "timestamp": 1104823010000
+ },
+ "page": "1-27",
+ "source": "Crossref",
+ "is-referenced-by-count": 1402,
+ "title": [
+  "Simultaneous conjoint measurement: A new type of fundamental measurement"
+ ],
+ "prefix": "10.1016",
+ "volume": "1",
+ "author": [
+  {
+   "given": "R.Duncan",
+   "family": "Luce",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "John W.",
+   "family": "Tukey",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "78",
+ "reference": [
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB1",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1002/bs.3830040102",
+   "article-title": "A model of riskless choice",
+   "volume": "4",
+   "author": "Adams",
+   "year": "1959",
+   "journal-title": "Behav. Sci"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB2_1",
+   "article-title": "Foundations of science: The philosophy of theory and experiment",
+   "volume": "Vol. 1",
+   "author": "Campbell",
+   "year": "1920"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB2_2",
+   "year": "1957"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB3",
+   "series-title": "An account of the principles of measurement and calculation",
+   "author": "Campbell",
+   "year": "1928"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB4",
+   "doi-asserted-by": "crossref",
+   "first-page": "139",
+   "DOI": "10.1016/0001-6918(62)90014-8",
+   "article-title": "The relational simplex theory of equal interval and absolute scaling",
+   "volume": "20",
+   "author": "Cattell",
+   "year": "1962",
+   "journal-title": "Acta Psychol"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB5",
+   "doi-asserted-by": "crossref",
+   "first-page": "264",
+   "DOI": "10.2307/1911631",
+   "article-title": "A finitistic axiomatization of subjective probability and utility",
+   "volume": "24",
+   "author": "Davidson",
+   "year": "1956",
+   "journal-title": "Econometrica"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB6",
+   "series-title": "Decision-making: An experimental approach",
+   "author": "Davidson",
+   "year": "1957"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB7",
+   "doi-asserted-by": "crossref",
+   "first-page": "174",
+   "DOI": "10.2307/2295745",
+   "article-title": "Cardinal utility for even-chance mixtures of pairs of sure prospects",
+   "volume": "26",
+   "author": "Debreu",
+   "year": "1959",
+   "journal-title": "Rev. Econ. Stud"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB8",
+   "series-title": "Mathematical methods in the social sciences, 1959",
+   "first-page": "16",
+   "article-title": "Topological methods in cardinal utility theory",
+   "author": "Debreu",
+   "year": "1960"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB9",
+   "first-page": "1",
+   "article-title": "Die Axiome der Quantität und die Lehre von mass",
+   "volume": "53",
+   "author": "Hölder",
+   "year": "1901",
+   "journal-title": "Ber. Säch., Gesellsch. Wiss., Math-Phy. Klasse"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB10",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1016/0022-2496(64)90003-3",
+   "article-title": "Conjoint measurement: The Luce-Tukey axiomatization and some extensions",
+   "volume": "1",
+   "author": "Krantz",
+   "year": "1964",
+   "journal-title": "J. Math. Psychol"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB11",
+   "doi-asserted-by": "crossref",
+   "first-page": "283",
+   "DOI": "10.1002/nav.3800060404",
+   "article-title": "A general theory of measurement applications to utility",
+   "volume": "6",
+   "author": "Pfanzagl",
+   "year": "1959",
+   "journal-title": "Naval Res. Logistics quart"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB12",
+   "article-title": "Die axiomatischen Grundlagen einer allgemeinen Theorie des Messens",
+   "author": "Pfanzagl",
+   "year": "1959",
+   "journal-title": "Schrift. d. Stat. Inst. d. Univ. Wien, Neue Folge Nr. 1"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_NEWBIB16",
+   "unstructured": "Roskies, R. Unpublished manuscript, 1963."
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB13",
+   "first-page": "163",
+   "article-title": "A set of independent axioms for extensive quantities",
+   "volume": "10",
+   "author": "Suppes",
+   "year": "1951",
+   "journal-title": "Portugaliae Mathematica"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB14",
+   "doi-asserted-by": "crossref",
+   "first-page": "259",
+   "DOI": "10.1287/mnsc.1.3-4.259",
+   "article-title": "An aximatization of utility based on the notion of utility differences",
+   "volume": "1",
+   "author": "Suppes",
+   "year": "1955",
+   "journal-title": "Mgmt. Sci"
+  },
+  {
+   "key": "10.1016/0022-2496(64)90015-X_BIB15",
+   "first-page": "1",
+   "article-title": "Basic measurement theory",
+   "volume": "Vol. 1",
+   "author": "Suppes",
+   "year": "1963"
+  }
+ ],
+ "container-title": [
+  "Journal of Mathematical Psychology"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:002224966490015X?httpAccept=text/xml",
+   "content-type": "text/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:002224966490015X?httpAccept=text/plain",
+   "content-type": "text/plain",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    30
+   ]
+  ],
+  "date-time": "2019-01-30T07:54:26Z",
+  "timestamp": 1548834866000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://linkinghub.elsevier.com/retrieve/pii/002224966490015X"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1964,
+    1
+   ]
+  ]
+ },
+ "references-count": 17,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     1964,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "002224966490015X"
+ ],
+ "URL": "https://doi.org/10.1016/0022-2496(64)90015-x",
+ "relation": {},
+ "ISSN": [
+  "0022-2496"
+ ],
+ "issn-type": [
+  {
+   "value": "0022-2496",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1964,
+    1
+   ]
+  ]
+ }
+}

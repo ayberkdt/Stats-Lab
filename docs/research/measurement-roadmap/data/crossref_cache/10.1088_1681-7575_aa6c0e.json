@@ -1,0 +1,1342 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    14
+   ]
+  ],
+  "date-time": "2026-11-14T22:01:57Z",
+  "timestamp": 1794693717452,
+  "version": "4.9.1"
+ },
+ "reference-count": 158,
+ "publisher": "IOP Publishing",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2017,
+      5,
+      11
+     ]
+    ],
+    "date-time": "2017-05-11T00:00:00Z",
+    "timestamp": 1494460800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "http://iopscience.iop.org/info/page/text-and-data-mining"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2017,
+      5,
+      11
+     ]
+    ],
+    "date-time": "2017-05-11T00:00:00Z",
+    "timestamp": 1494460800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "http://iopscience.iop.org/page/copyright"
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "iopscience.iop.org"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2017,
+    6,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1088/1681-7575/aa6c0e",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2017,
+    4,
+    7
+   ]
+  ],
+  "date-time": "2017-04-07T13:15:12Z",
+  "timestamp": 1491570912000
+ },
+ "page": "S34-S62",
+ "update-policy": "https://doi.org/10.1088/crossmark-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 84,
+ "title": [
+  "Consensus building for interlaboratory studies, key comparisons, and meta-analysis"
+ ],
+ "prefix": "10.1088",
+ "volume": "54",
+ "author": [
+  {
+   "given": "Amanda",
+   "family": "Koepke",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Thomas",
+   "family": "Lafarge",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Antonio",
+   "family": "Possolo",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Blaza",
+   "family": "Toman",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2017,
+    5,
+    11
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": "Alink A",
+   "year": "1999"
+  },
+  {
+   "key": "2",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1979.10481039"
+  },
+  {
+   "key": "3",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/jrsm.1065"
+  },
+  {
+   "key": "4",
+   "doi-asserted-by": "crossref",
+   "first-page": "289",
+   "DOI": "10.1111/j.2517-6161.1995.tb02031.x",
+   "volume": "57",
+   "author": "Benjamini Y",
+   "year": "1995",
+   "journal-title": "J. R. Stat. Soc.",
+   "ISSN": "https://id.crossref.org/issn/0035-9246",
+   "issn-type": "print"
+  },
+  {
+   "key": "5",
+   "author": "Benková M",
+   "year": "2014"
+  },
+  {
+   "key": "6",
+   "doi-asserted-by": "crossref",
+   "first-page": "113",
+   "DOI": "10.1111/j.2517-6161.1979.tb01066.x",
+   "volume": "41",
+   "author": "Bernardo J M",
+   "year": "1979",
+   "journal-title": "J. R. Stat. Soc.",
+   "ISSN": "https://id.crossref.org/issn/0035-9246",
+   "issn-type": "print"
+  },
+  {
+   "key": "7",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/b19822",
+   "volume": "I",
+   "author": "Bickel P J",
+   "year": "2015",
+   "journal-title": "Mathematical Statistics—Basic Ideas and Selected Topics"
+  },
+  {
+   "key": "8",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.3428"
+  },
+  {
+   "key": "9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(19970415)16:7&lt;753::AID-SIM494&gt;3.0.CO;2-G"
+  },
+  {
+   "key": "10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/PhysRev.40.207"
+  },
+  {
+   "key": "11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0140-6736(86)90837-8"
+  },
+  {
+   "key": "12",
+   "doi-asserted-by": "crossref",
+   "first-page": "516",
+   "DOI": "10.1088/0026-1394/51/5/516",
+   "volume": "51",
+   "author": "Bodnar O",
+   "year": "2014",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.7156"
+  },
+  {
+   "key": "14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/14-BA933"
+  },
+  {
+   "key": "15",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/jrsm.12"
+  },
+  {
+   "key": "16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00031305.2016.1165735"
+  },
+  {
+   "key": "17",
+   "author": "Burgess H",
+   "year": "2003",
+   "journal-title": "Beyond Intractability"
+  },
+  {
+   "key": "18",
+   "author": "Burnham K",
+   "year": "2002",
+   "journal-title": "Model Selection and Multimodel Inference: a Practical Information-Theoretic Approach"
+  },
+  {
+   "key": "19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(20000315)19:5&lt;753::AID-SIM427&gt;3.0.CO;2-F"
+  },
+  {
+   "key": "20",
+   "author": "Casella G",
+   "year": "2002",
+   "journal-title": "Statistical Inference"
+  },
+  {
+   "key": "21",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rstl.1798.0022"
+  },
+  {
+   "key": "22",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/CBO9780511611308.010"
+  },
+  {
+   "key": "23",
+   "first-page": "320",
+   "author": "Clyde M ed Press S J",
+   "year": "2003",
+   "journal-title": "Subjective and Objective Bayesian Statistics: Principles, Models, and Applications"
+  },
+  {
+   "key": "24",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2984123"
+  },
+  {
+   "key": "25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3001666"
+  },
+  {
+   "key": "26",
+   "author": "Comité International des Poids et Mesures (CIPM)",
+   "year": "1999"
+  },
+  {
+   "key": "27",
+   "author": "Consultative Committee for Amount of Substance",
+   "year": "2013"
+  },
+  {
+   "key": "28",
+   "author": "Cooper H",
+   "year": "2009",
+   "journal-title": "The Handbook of Research Synthesis and Meta-Analysis"
+  },
+  {
+   "key": "29",
+   "doi-asserted-by": "crossref",
+   "first-page": "589",
+   "DOI": "10.1088/0026-1394/39/6/10",
+   "volume": "39",
+   "author": "Cox M G",
+   "year": "2002",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "30",
+   "doi-asserted-by": "crossref",
+   "first-page": "187",
+   "DOI": "10.1088/0026-1394/44/3/005",
+   "volume": "44",
+   "author": "Cox M G",
+   "year": "2007",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "31",
+   "first-page": "409",
+   "volume": "41",
+   "author": "Crowder M",
+   "year": "1992",
+   "journal-title": "J. R. Stat. Soc.",
+   "ISSN": "https://id.crossref.org/issn/0952-8385",
+   "issn-type": "print"
+  },
+  {
+   "key": "32",
+   "author": "DeGroot M H",
+   "year": "2011",
+   "journal-title": "Probability and Statistics"
+  },
+  {
+   "key": "33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0197-2456(86)90046-2"
+  },
+  {
+   "key": "34",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2006.04.008"
+  },
+  {
+   "key": "35",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X12458724"
+  },
+  {
+   "key": "36",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X13487604"
+  },
+  {
+   "key": "37",
+   "author": "Down M",
+   "year": "2010",
+   "journal-title": "Measurement Systems Analysis—Reference Manual"
+  },
+  {
+   "key": "38",
+   "author": "Duewer D L",
+   "year": "2004"
+  },
+  {
+   "key": "39",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac981074k"
+  },
+  {
+   "key": "40",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-014-1076-1"
+  },
+  {
+   "key": "41",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-1-4899-4541-9"
+  },
+  {
+   "key": "42",
+   "doi-asserted-by": "crossref",
+   "first-page": "113",
+   "DOI": "10.1088/0026-1394/47/3/001",
+   "volume": "47",
+   "author": "Elster C",
+   "year": "2010",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "43",
+   "author": "Fairbairn H W",
+   "year": "1951",
+   "journal-title": "A Cooperative Investigation of Precision and Accuracy in Chemical, Spectrochemical and Modal Analysis of Silicate Rocks"
+  },
+  {
+   "key": "44",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.11613/BM.2015.020"
+  },
+  {
+   "key": "45",
+   "author": "EUROLAB Interlaboratory comparison: the views of laboratories"
+  },
+  {
+   "key": "46",
+   "author": "EUROLAB",
+   "year": "2006"
+  },
+  {
+   "key": "47",
+   "author": "EUROLAB",
+   "year": "2007"
+  },
+  {
+   "key": "48",
+   "first-page": "1",
+   "author": "Fairbairn H W ed Fairbairn H W",
+   "year": "1951",
+   "journal-title": "A Cooperative Investigation of Precision and Accuracy in Chemical, Spectrochemical and Modal Analysis of Silicate Rocks"
+  },
+  {
+   "key": "49",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1373/clinchem.2011.172155"
+  },
+  {
+   "key": "50",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/b103812p"
+  },
+  {
+   "key": "51",
+   "doi-asserted-by": "crossref",
+   "first-page": "1295",
+   "DOI": "10.1088/0026-1394/53/6/1295",
+   "volume": "53",
+   "author": "Forbes A B",
+   "year": "2016",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "52",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2011.05.007"
+  },
+  {
+   "key": "53",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-3-319-18539-2"
+  },
+  {
+   "key": "54",
+   "author": "Gaver D P",
+   "year": "1992",
+   "journal-title": "Combining Information: Statistical Issues and Opportunities for Research"
+  },
+  {
+   "key": "55",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/06-BA117A"
+  },
+  {
+   "key": "56",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/b16018",
+   "author": "Gelman A",
+   "year": "2013",
+   "journal-title": "Bayesian Data Analysis"
+  },
+  {
+   "key": "57",
+   "author": "Geweke J ed Bernado J M",
+   "year": "1998",
+   "journal-title": "Bayesian Statistics 4: Proc. of the 4th Valencia Int3 Meeting"
+  },
+  {
+   "key": "58",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3102/0013189X005010003"
+  },
+  {
+   "key": "59",
+   "author": "Gonzales C A",
+   "year": "2013",
+   "journal-title": "Standard Reference Material 3168a, Zinc (Zn) Standard Solution"
+  },
+  {
+   "key": "60",
+   "author": "Gonzales C A",
+   "year": "2013",
+   "journal-title": "Standard Reference Material 2685c: Bituminous Coal"
+  },
+  {
+   "key": "61",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aos/1176350823"
+  },
+  {
+   "key": "62",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/9780470386347"
+  },
+  {
+   "key": "63",
+   "author": "Hedges L V",
+   "year": "1985",
+   "journal-title": "Statistical Methods for Meta-Analysis"
+  },
+  {
+   "key": "64",
+   "author": "Higgins J P T",
+   "year": "2011"
+  },
+  {
+   "key": "65",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1186"
+  },
+  {
+   "key": "66",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1467-985X.2008.00552.x"
+  },
+  {
+   "key": "67",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6632"
+  },
+  {
+   "key": "68",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1009212519"
+  },
+  {
+   "key": "69",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0003-2670(00)01115-6"
+  },
+  {
+   "key": "70",
+   "author": "ISO",
+   "year": "1994",
+   "journal-title": "Accuracy (Trueness and Precision) of Measurement Methods and Results—Part 1: General Principles and Definitions"
+  },
+  {
+   "key": "71",
+   "author": "ISO",
+   "year": "2015",
+   "journal-title": "Statistical Methods for Use in Proficiency Testing by Interlaboratory Comparison"
+  },
+  {
+   "key": "72",
+   "doi-asserted-by": "crossref",
+   "first-page": "223",
+   "DOI": "10.1088/0026-1394/41/4/001",
+   "volume": "41",
+   "author": "Iyer H K",
+   "year": "2004",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "73",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/016214504000001682"
+  },
+  {
+   "key": "74",
+   "author": "Jewell N P",
+   "year": "2004",
+   "journal-title": "Statistics for Epidemiology"
+  },
+  {
+   "key": "75",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2008"
+  },
+  {
+   "key": "76",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2008",
+   "journal-title": "Evaluation of Measurement data—Supplement 1 to the ‘Guide to the Expression of Uncertainty in Measurement’—Propagation of Distributions using a Monte Carlo Method"
+  },
+  {
+   "key": "77",
+   "author": "Joint Committee for Guides in Metrology",
+   "year": "2012",
+   "journal-title": "International Vocabulary of Metrology—Basic and General Concepts and Associated Terms (VIM)"
+  },
+  {
+   "key": "78",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/tast.2011.10190"
+  },
+  {
+   "key": "79",
+   "doi-asserted-by": "crossref",
+   "first-page": "01001",
+   "DOI": "10.1088/0026-1394/52/1A/01001",
+   "volume": "52",
+   "author": "Judaschke R",
+   "year": "2015",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "80",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1996.10477003"
+  },
+  {
+   "key": "81",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1482"
+  },
+  {
+   "key": "82",
+   "author": "Koepke A",
+   "year": "2017",
+   "journal-title": "NIST Consensus Builder—User’s Manual"
+  },
+  {
+   "key": "83",
+   "author": "Koepke A A",
+   "year": "2016",
+   "journal-title": "Int. Society for Bayesian Analysis World Meeting"
+  },
+  {
+   "key": "84",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/NBS.SP.300v1"
+  },
+  {
+   "key": "85",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.2112"
+  },
+  {
+   "key": "86",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac50084a001"
+  },
+  {
+   "key": "87",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.athoracsur.2014.11.039"
+  },
+  {
+   "key": "88",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.apradiso.2003.11.028"
+  },
+  {
+   "key": "89",
+   "author": "Mandel J",
+   "year": "1964",
+   "journal-title": "The Statistical Analysis of Experimental Data"
+  },
+  {
+   "key": "90",
+   "doi-asserted-by": "crossref",
+   "first-page": "74",
+   "DOI": "10.1080/00224065.1972.11980520",
+   "volume": "4",
+   "author": "Mandel J",
+   "year": "1972",
+   "journal-title": "Journal of Quality Technology",
+   "ISSN": "https://id.crossref.org/issn/0022-4065",
+   "issn-type": "print"
+  },
+  {
+   "key": "91",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0169-7439(91)80058-X"
+  },
+  {
+   "key": "92",
+   "first-page": "53",
+   "volume": "239",
+   "author": "Mandel J",
+   "year": "1959",
+   "journal-title": "ASTM Bull.",
+   "ISSN": "https://id.crossref.org/issn/0365-7205",
+   "issn-type": "print"
+  },
+  {
+   "key": "93",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac60293a019"
+  },
+  {
+   "key": "94",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac60304a001"
+  },
+  {
+   "key": "95",
+   "author": "Mann I",
+   "year": "2011",
+   "journal-title": "Selection, Use and Interpretation of Proficiency Testing (PT) Schemes"
+  },
+  {
+   "key": "96",
+   "author": "Marchandise H",
+   "year": "1985",
+   "journal-title": "Technical Report EUR"
+  },
+  {
+   "key": "97",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF00488426"
+  },
+  {
+   "key": "98",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-1-4899-3242-6"
+  },
+  {
+   "key": "99",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1136/bmj.c467"
+  },
+  {
+   "key": "100",
+   "author": "Miller R G",
+   "year": "1986",
+   "journal-title": "Beyond ANOVA, Basics of Applied Statistics"
+  },
+  {
+   "key": "101",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/RevModPhys.84.1527"
+  },
+  {
+   "key": "102",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1103/RevModPhys.88.035009"
+  },
+  {
+   "key": "103",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0741-5214(98)70182-X"
+  },
+  {
+   "key": "104",
+   "doi-asserted-by": "crossref",
+   "first-page": "S237",
+   "DOI": "10.1088/0026-1394/51/4/S237",
+   "volume": "51",
+   "author": "O’Hagan A",
+   "year": "2014",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "105",
+   "volume": "38",
+   "author": "Olive K",
+   "journal-title": "Chin. Phys.",
+   "ISSN": "https://id.crossref.org/issn/1674-1137",
+   "issn-type": "print"
+  },
+  {
+   "key": "106",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/jres.087.022"
+  },
+  {
+   "key": "107",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/10618600152628059"
+  },
+  {
+   "key": "108",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/12-BA730"
+  },
+  {
+   "key": "109",
+   "doi-asserted-by": "crossref",
+   "first-page": "S200",
+   "DOI": "10.1088/0026-1394/52/3/S200",
+   "volume": "52",
+   "author": "Pommé S",
+   "year": "2015",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "110",
+   "doi-asserted-by": "crossref",
+   "first-page": "262",
+   "DOI": "10.1088/0026-1394/47/3/017",
+   "volume": "47",
+   "author": "Possolo A",
+   "year": "2010",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "111",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/asmb.1947"
+  },
+  {
+   "key": "112",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/NIST.TN.1900"
+  },
+  {
+   "key": "113",
+   "doi-asserted-by": "crossref",
+   "first-page": "464",
+   "DOI": "10.1088/0026-1394/44/6/005",
+   "volume": "44",
+   "author": "Possolo A",
+   "year": "2007",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "114",
+   "author": "Possolo A",
+   "year": "2011",
+   "journal-title": "Tutorial for Metrologists on the Probabilistic and Statistical Apparatus Underlying the GUM and Related Documents"
+  },
+  {
+   "key": "115",
+   "author": "Randa J",
+   "year": "2005"
+  },
+  {
+   "key": "116",
+   "doi-asserted-by": "crossref",
+   "first-page": "A46",
+   "DOI": "10.1088/0026-1394/53/5/A46",
+   "volume": "53",
+   "author": "Robinson I A",
+   "year": "2016",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "117",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/70.2.421"
+  },
+  {
+   "key": "118",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0378-3758(99)00098-1"
+  },
+  {
+   "key": "119",
+   "doi-asserted-by": "crossref",
+   "first-page": "323",
+   "DOI": "10.1088/0026-1394/46/3/021",
+   "volume": "46",
+   "author": "Rukhin A L",
+   "year": "2009",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "120",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1467-9868.2012.01047.x"
+  },
+  {
+   "key": "121",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3150/13-BEJ547"
+  },
+  {
+   "key": "122",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.csda.2010.11.016"
+  },
+  {
+   "key": "123",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1998.10474111"
+  },
+  {
+   "key": "124",
+   "doi-asserted-by": "crossref",
+   "first-page": "08001",
+   "DOI": "10.1088/0026-1394/41/1A/08001",
+   "volume": "41",
+   "author": "Schantz M",
+   "year": "2004",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "125",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac60059a014"
+  },
+  {
+   "key": "126",
+   "first-page": "7",
+   "author": "Schlecht W G",
+   "year": "1951",
+   "journal-title": "A Cooperative Investigation of Precision and Accuracy in Chemical, Spectrochemical and Modal Analysis of Silicate Rocks"
+  },
+  {
+   "key": "127",
+   "author": "Searle S R",
+   "year": "2006",
+   "journal-title": "Variance Components"
+  },
+  {
+   "key": "128",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/NIST.SP.260-181r1"
+  },
+  {
+   "key": "129",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1136/bmj.2.2288.1243"
+  },
+  {
+   "key": "130",
+   "doi-asserted-by": "crossref",
+   "first-page": "269",
+   "DOI": "10.1088/0026-1394/39/3/4",
+   "volume": "39",
+   "author": "Steele A G",
+   "year": "2002",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "131",
+   "author": "Steup M ed Zalta E N",
+   "year": "2014",
+   "journal-title": "The Stanford Encyclopedia of Philosophy"
+  },
+  {
+   "key": "132",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/07-STS249"
+  },
+  {
+   "key": "133",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177704873"
+  },
+  {
+   "key": "134",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ac9026862"
+  },
+  {
+   "key": "135",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.6028/NIST.TN.1297",
+   "author": "Taylor B N",
+   "year": "1994",
+   "journal-title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results"
+  },
+  {
+   "key": "136",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-011-0803-0"
+  },
+  {
+   "key": "137",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1351/pac200678010145"
+  },
+  {
+   "key": "138",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/004017006000000273"
+  },
+  {
+   "key": "139",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-009-0547-2"
+  },
+  {
+   "key": "140",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-010-0707-4"
+  },
+  {
+   "key": "141",
+   "doi-asserted-by": "crossref",
+   "first-page": "567",
+   "DOI": "10.1088/0026-1394/49/4/567",
+   "volume": "49",
+   "author": "Toman B",
+   "year": "2012",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "142",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1742-6596/575/1/012040"
+  },
+  {
+   "key": "143",
+   "doi-asserted-by": "crossref",
+   "first-page": "08013",
+   "DOI": "10.1088/0026-1394/47/1A/08013",
+   "volume": "47",
+   "author": "van der Veen A M H",
+   "year": "2010",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "144",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s007690000238"
+  },
+  {
+   "key": "145",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.1999.00129.x"
+  },
+  {
+   "key": "146",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3102/10769986030003261"
+  },
+  {
+   "key": "147",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.18637/jss.v036.i03"
+  },
+  {
+   "key": "148",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/jrsm.11"
+  },
+  {
+   "key": "149",
+   "doi-asserted-by": "crossref",
+   "first-page": "262",
+   "DOI": "10.1088/0026-1394/42/4/010",
+   "volume": "42",
+   "author": "Wang C M",
+   "year": "2005",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "150",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/978-0-387-21736-9",
+   "author": "Wasserman L",
+   "year": "2004",
+   "journal-title": "All of Statistics, a Concise Course in Statistical Inference"
+  },
+  {
+   "key": "151",
+   "author": "Werner L",
+   "year": "2014",
+   "journal-title": "Technical Report"
+  },
+  {
+   "key": "152",
+   "doi-asserted-by": "crossref",
+   "first-page": "S107",
+   "DOI": "10.1088/0026-1394/53/4/S107",
+   "volume": "53",
+   "author": "White D R",
+   "year": "2016",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "153",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/0470854200"
+  },
+  {
+   "key": "154",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.4780101105"
+  },
+  {
+   "key": "155",
+   "first-page": "133",
+   "volume": "25",
+   "author": "Youden W J",
+   "year": "1959",
+   "journal-title": "Ind. Qual. Control"
+  },
+  {
+   "key": "156",
+   "doi-asserted-by": "crossref",
+   "first-page": "390",
+   "DOI": "10.1088/0026-1394/49/3/390",
+   "volume": "49",
+   "author": "Zhang N F",
+   "year": "2012",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "157",
+   "doi-asserted-by": "crossref",
+   "first-page": "231",
+   "DOI": "10.1088/0026-1394/41/4/002",
+   "volume": "41",
+   "author": "Zhang N F",
+   "year": "2004",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "158",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.2003.811669"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/aa6c0e",
+   "content-type": "text/html",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/54/i=3/a=S34/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/54/i=3/a=S34?key=crossref.13862a31b7251215ab2f0f87330d38e9",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/aa6c0e/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/aa6c0e/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/54/i=3/a=S34?key=crossref.13862a31b7251215ab2f0f87330d38e9",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/54/i=3/a=S34/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "http://iopscience.iop.org/article/10.1088/1681-7575/aa6c0e/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2022,
+    7,
+    27
+   ]
+  ],
+  "date-time": "2022-07-27T08:50:15Z",
+  "timestamp": 1658911815000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/1681-7575/aa6c0e"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2017,
+    5,
+    11
+   ]
+  ]
+ },
+ "references-count": 158,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2017,
+     6,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/1681-7575/aa6c0e",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2017,
+    5,
+    11
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "Metrologia",
+   "name": "journal_title",
+   "label": "Journal title"
+  },
+  {
+   "value": "paper",
+   "name": "article_type",
+   "label": "Article type"
+  },
+  {
+   "value": "Consensus building for interlaboratory studies, key comparisons, and meta-analysis",
+   "name": "article_title",
+   "label": "Article title"
+  },
+  {
+   "value": "© 2017 Not subject to copyright in the USA. Contribution of NIST.",
+   "name": "copyright_information",
+   "label": "Copyright information"
+  },
+  {
+   "value": "2017-01-30",
+   "name": "date_received",
+   "label": "Date received",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2017-04-07",
+   "name": "date_accepted",
+   "label": "Date accepted",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2017-05-11",
+   "name": "date_epub",
+   "label": "Online publication date",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  }
+ ]
+}

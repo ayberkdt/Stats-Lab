@@ -1,0 +1,491 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    17
+   ]
+  ],
+  "date-time": "2026-11-17T01:02:27Z",
+  "timestamp": 1794877347969,
+  "version": "4.9.1"
+ },
+ "reference-count": 53,
+ "publisher": "Copernicus GmbH",
+ "issue": "17",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2008,
+      9,
+      12
+     ]
+    ],
+    "date-time": "2008-09-12T00:00:00Z",
+    "timestamp": 1221177600000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://creativecommons.org/licenses/by/3.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Atmos. Chem. Phys."
+ ],
+ "abstract": "<jats:p>Abstract. The representation of data, whether geophysical observations, numerical model output or laboratory results, by a best fit straight line is a routine practice in the geosciences and other fields. While the literature is full of detailed analyses of procedures for fitting straight lines to values with uncertainties, a surprising number of scientists blindly use the standard least-squares method, such as found on calculators and in spreadsheet programs, that assumes no uncertainties in the x values. Here, the available procedures for estimating the best fit straight line to data, including those applicable to situations for uncertainties present in both the x and y variables, are reviewed. Representative methods that are presented in the literature for bivariate weighted fits are compared using several sample data sets, and guidance is presented as to when the somewhat more involved iterative methods are required, or when the standard least-squares procedure would be expected to be satisfactory. A spreadsheet-based template is made available that employs one method for bivariate fitting.</jats:p>",
+ "DOI": "10.5194/acp-8-5477-2008",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2010,
+    4,
+    29
+   ]
+  ],
+  "date-time": "2010-04-29T10:04:47Z",
+  "timestamp": 1272535487000
+ },
+ "page": "5477-5487",
+ "source": "Crossref",
+ "is-referenced-by-count": 288,
+ "title": [
+  "Technical Note: Review of methods for linear least-squares fitting of data and application to atmospheric chemistry problems"
+ ],
+ "prefix": "10.5194",
+ "volume": "8",
+ "author": [
+  {
+   "given": "C. A.",
+   "family": "Cantrell",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "3145",
+ "published-online": {
+  "date-parts": [
+   [
+    2008,
+    9,
+    12
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "ref1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Barker, D. R. and Diana, L. M.: Simple method for fitting data when both variables have uncertainties, Am. J. Phys., 42, 224–227, 1974.",
+   "DOI": "10.1119/1.1987652"
+  },
+  {
+   "key": "ref2",
+   "unstructured": "Bevington, P. R.: Data reduction error analysis for the physical sciences, McGraw-Hill Book Company, New York, 1969."
+  },
+  {
+   "key": "ref3",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Borcherds, P. H. and Sheth, C. V.: Least squares fitting of a straight line to a set of data points, Eur. J. Phys. 16, 1, 204–210, 1995.",
+   "DOI": "10.1088/0143-0807/16/5/002"
+  },
+  {
+   "key": "ref4",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Brauers, T. and Finlayson-Pitts, B. J.: Analysis of relative rate measurements, Int. J. Chem. Kin., 29, 665–672, 1997.",
+   "DOI": "10.1002/(SICI)1097-4601(1997)29:9<665::AID-KIN3>3.0.CO;2-S"
+  },
+  {
+   "key": "ref5",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Bruzzone H. and Moreno, C.: When errors in both coordinates make a difference in the fitting of straight lines by least squares, Meas. Sci. Technol., 9, 2007–2011, 1998.",
+   "DOI": "10.1088/0957-0233/9/12/012"
+  },
+  {
+   "key": "ref6",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Cantrell, C. A., Edwards, G. D., Stephens, S., Mauldin, R. L., Zondlo, M. A., Kosciuch, E., Eisele, F. L., Shetter, R. E., Lefer, B. L., Hall, S., Flocke, F., Weinheimer, A. Fried, E. Apel, Y. Kondo, D. R. Blake, N. J. Blake, I. J. Simpson, A., Bandy, A. R., Thornton, D. C., Heikes, B. G., Singh, H. B., Brune, W. H., Harder, H., Martinez, M., Jacob, D. J., Avery, M. A., Barrick, J. D., Sachse, G. W., Olson, J. R., Crawford, J. H., and Clark, A. D.: Peroxy radical behavior during the Transport and Chemical Evolution over the Pacific (TRACE-P) campaign as measured aboard the NASA P-3B aircraft, J. Geophys. Res., 108(D20), 8797, https://doi.org/10.1029/2003JD003674, 2003.",
+   "DOI": "10.1029/2003JD003674"
+  },
+  {
+   "key": "ref7",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Cecchi, G. C.: Error analysis of the parameters of a least-squares determined curve when both variables have uncertainties, Meas. Sci. Technol., 2, 1127–1128, 1991.",
+   "DOI": "10.1088/0957-0233/2/12/001"
+  },
+  {
+   "key": "ref8",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Chong, D. P.: Comment on &quot;Linear least-squares fits with errors in both coordinates&quot; by B. C. Reed, Am. J. Phys. 57, 642–646, 1989, Am. J. Phys., 59, 472–474, 1991.",
+   "DOI": "10.1119/1.16826"
+  },
+  {
+   "key": "ref9",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Chong, D. P.: On the use of least squares to fit data in linear form, J. Chem. Ed., 71, 489–490, 1994.",
+   "DOI": "10.1021/ed071p489"
+  },
+  {
+   "key": "ref10",
+   "unstructured": "Christian, S. D. and Tucker, E. E.: Analysis with the microcomputer. 5. General least-squares with variable weighting, Am. Lab., 16(2), 18–18, 1984."
+  },
+  {
+   "key": "ref11",
+   "unstructured": "Christian, S. D., Tucker, E. E., and Enwall, E.: Least-squares analysis: A primer, Am. Lab., 18, 41–49, 1986."
+  },
+  {
+   "key": "ref12",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Crawford, J., Davis, D., Olson, J., Chen, G., Liu, S., Gregory, G., Barrick, J., Sachse, G., Sandholm, S., Heikes, B., Singh, H., and Blake, D.: Assessment of upper tropospheric HOx sources over the tropical Pacific based on NASA GTE/PEM data: Net effect on HOx and other photochemical parameters, J. Geophys. Res., 104(D13), 16 255–16 273, 1999.",
+   "DOI": "10.1029/1999JD900106"
+  },
+  {
+   "key": "ref13",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Dean, R. B. and Dixon, W. J.: Simplified statistics for small numbers of observations, Anal. Chem., 23, 636–638, https://doi.org/10.1021/ac60052a025, 1951.",
+   "DOI": "10.1021/ac60052a025"
+  },
+  {
+   "key": "ref14",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Faloona, I., Tan, D., Brune, W. H., Jaeglé, L., Jacob, D. J., Kondo, Y., Koike, M., Chatfield, R., Pueschel, R., Ferry, G., Sachse, G., Vay, S., Anderson, B., Hannon, J., and Fuelberg, H.: Observations of HOx and its relationship with NOx in the upper troposphere during SONEX, J. Geophys. Res., 105(D3), 3771–3783, 2000.",
+   "DOI": "10.1029/1999JD900914"
+  },
+  {
+   "key": "ref15",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Fried, A., Crawford, J., Olson, J., Walega, J., Potter, W., Wert, B., Jordan, C., Anderson, B., Shetter, R., Lefer, B., Blake, D., Blake, N., Meinardi, S., Heikes, B., O'Sullivan, D., Snow, J., Fuelberg, H., Kiley, C. M., Sandholm, S., Tan, D., Sachse, G., Singh, H., Faloona, I., Harward, C. N., and Carmichael, G. R.: Airborne tunable diode laser measurements of formaldehyde during TRACE-P: Distributions and box model comparisons, J. Geophys. Res., 108(D20), 8798, https://doi.org/10/1029/2003JD003451, 2003.",
+   "DOI": "10.1029/2003JD003451"
+  },
+  {
+   "key": "ref16",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Gonzalez, A. G., Marquez, A., and Fernandez Sanz, J.: An iterative algorithm for consistent and unbiased estimation of linear regression parameters when there are errors in both the $x$ and $y$ variables, Computers Chem., 16(1), 25–27, 1992.",
+   "DOI": "10.1016/0097-8485(92)85004-I"
+  },
+  {
+   "key": "ref17",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Irwin, J. A. and Quickenden, T. I.: Linear least squares treatement when there are errors in both $x$ and $y$, J. Chem. Ed., 60(5), 711–712, 1983.",
+   "DOI": "10.1021/ed060p711"
+  },
+  {
+   "key": "ref18",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Jones, T. A.: Fitting straight lines when both variables are subject to error. I. Maximum likelihood and least-squares estimation, Math. Geo., 11(1), 1–25, 1979.",
+   "DOI": "10.1007/BF01043243"
+  },
+  {
+   "key": "ref19",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Kalantar, A. H.: Weighted least squares evaluation of slope from data having errors in both axes, Trends in Anal. Chem., 9(1), 149–151, 1990.",
+   "DOI": "10.1016/0165-9936(90)87014-D"
+  },
+  {
+   "key": "ref20",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Kalantar, A. H.: Kerrich's method for \\\\textity=$\\\\alpha x$ data when both $y$ and $x$ are uncertain, J. Chem Ed., 68(1), 368–370, 1991.",
+   "DOI": "10.1021/ed068p368"
+  },
+  {
+   "key": "ref21",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Kalantar, A. H.: Straight-line parameters' errors propagated from the errors in both coordinates, Meas. Sci. Technol., 3, 1113–1113, 1992.",
+   "DOI": "10.1088/0957-0233/3/11/017"
+  },
+  {
+   "key": "ref22",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Kalantar, A. H., Gelb, R. I., and Alper, J. S.: Biases in summary statistics of slopes and intercepts in linear regression with errors in both variables, Talanta, 42(4), 597–603, 1995.",
+   "DOI": "10.1016/0039-9140(95)01453-I"
+  },
+  {
+   "key": "ref23",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Krane, K. S. and Schecter, L.: Regression line analysis, Am. J. Phys., 50(1), 82–84, 1982.",
+   "DOI": "10.1119/1.12991"
+  },
+  {
+   "key": "ref24",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Leduc, D. J.: A comparative analysis of the reduced major axis technique of fitting lines to bivariate data, Can. J. For. Res., 17, 654–659, 1987.",
+   "DOI": "10.1139/x87-107"
+  },
+  {
+   "key": "ref25",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Lybanon, M.: A better least-squares method when both variables have uncertainties, Am. J. Phys., 52(1), 22–26, 1984a.",
+   "DOI": "10.1119/1.13822"
+  },
+  {
+   "key": "ref26",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Lybanon, M.: Comment on &quot;Least squares when both variables have uncertainties&quot;, Am. J. Phys., 52(3), 276–278, 1984b.",
+   "DOI": "10.1119/1.13713"
+  },
+  {
+   "key": "ref27",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Lybanon, M.: A simple generalized least-squares algorithm, Comp. Geosci., 11, 501–508, 1985.",
+   "DOI": "10.1016/0098-3004(85)90032-9"
+  },
+  {
+   "key": "ref28",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Macdonald, J. R. and Thompson, W. J.: Least-squares fitting when both variables contain errors: Pitfalls and possibilities, Am. J. Phys., 60(1), 66–73, 1992.",
+   "DOI": "10.1119/1.17046"
+  },
+  {
+   "key": "ref29",
+   "doi-asserted-by": "crossref",
+   "unstructured": "MacTaggart, D. L. and Farwell, S. O.: Analytical use of linear regression, Part II: Statistical error in both variables, J. AOAC Intl., 75(4), 608–614, 1992.",
+   "DOI": "10.1093/jaoac/75.4.608"
+  },
+  {
+   "key": "ref30",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Markovsky, I. and Van Huffel, S.: Overview of total least-squares methods, Sig. Proc., 87, 2283–2302, 2007.",
+   "DOI": "10.1016/j.sigpro.2007.04.004"
+  },
+  {
+   "key": "ref31",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Moreno, C., and Bruzzone, H.: Parameters' variances of a least-squares determined straight line with errors in both coordinates, Meas. Sci. Technol., 4, 635–636, 1993.",
+   "DOI": "10.1088/0957-0233/4/5/016"
+  },
+  {
+   "key": "ref32",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Moreno, C.: A least-squares-based method for determining the ratio between two measured quantities, Meas. Sci. Technol., 7, 137–141,1996.",
+   "DOI": "10.1088/0957-0233/7/2/003"
+  },
+  {
+   "key": "ref33",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Neri, F., G. Saitta, and S. Chiofalo: An accurate and straightforward approach to line regression analysis of error-affected experimental data, J. Phys. E: Sci. Inst., 22, 215–217, 1989.",
+   "DOI": "10.1088/0022-3735/22/4/002"
+  },
+  {
+   "key": "ref34",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Neri, F., Patanè, S., and Saitta, G.: Error-affected experimental data analysis: application to fitting procedure, Meas. Sci. Technol., 1, 1007–1010, 1990.",
+   "DOI": "10.1088/0957-0233/1/10/003"
+  },
+  {
+   "key": "ref35",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Olson, J. R., Crawford, J. H., Chen, G., Fried, A., Evans, M. J., Jordan, C. E., Sandholm, S. T., Davis, D. D., Anderson, B. E., Avery, M. A., Barrick, J. D., Black, D. R., Brune, W. H., Eisele, F. L., Flocke, F., Harder, H., Jacob, D. J., Kondo, Y., Lefer, B. L., Martinez, M., Mauldin, R. L., Sachse, G. W., Shetter, R. E., Singh, H. B., Talbot, R. W., and Tan, D.: Testing fast photochemical theory during TRACE-P based on measurements of OH, HO2, and CH2O, J. Geophys. Res., 109, D15S10, https://doi.org/10.1029/2003JD004278, 2004.",
+   "DOI": "10.1029/2003JD004278"
+  },
+  {
+   "key": "ref36",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Olson, J. R., Crawford, J. H., Chen, G., Brune, W. H., Faloona, I. C., Tan, D., Harder, H., and Martinez, M.: A reevaluation of airborne HO$_x$ observations from NASA field campaigns, J. Geophys. Res., 111, D10301, https://doi.org/ 10.1029/2005/JD006617, 2006.",
+   "DOI": "10.1029/2005JD006617"
+  },
+  {
+   "key": "#cr-split#-ref37.1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Orear, J.: Least squares when both variables have uncertainties, Am. J. Phys., 50, 912-916, 1982",
+   "DOI": "10.1119/1.12972"
+  },
+  {
+   "key": "#cr-split#-ref37.2",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Erratum, Am. J. Phys., 52, 278-278, 1984.",
+   "DOI": "10.1093/camqtly/XIII.3.278-s"
+  },
+  {
+   "key": "ref38",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Pasachoff, J. M.: Applicability of least-squares formula, Am. J. Phys., 48(10), 800–800, 1980.",
+   "DOI": "10.1119/1.12226"
+  },
+  {
+   "key": "ref39",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Pearson, K.: On lines and planes of closet fit to systems of points in space, Philos. Mag., 2(2), 559–572, 1901.",
+   "DOI": "10.1080/14786440109462720"
+  },
+  {
+   "key": "ref40",
+   "unstructured": "Press, W. H., Teukolsky, S. A., Vetterling, W. T., and Flannery, B. P.: Numerical Recipes in C, 2nd ed., Cambridge University Press, 1992a."
+  },
+  {
+   "key": "ref41",
+   "unstructured": "Press, W. H., Teukolsky, S. A., Vetterling, W. T., and Flannery, B. P.: Numerical Recipes in Fortran, 2nd ed., Cambridge University Press, 1992b."
+  },
+  {
+   "key": "#cr-split#-ref42.1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Reed, B. C.: Linear least-squares fits with errors in both coordinates, Am. J. Phys., 57(3), 642-646, 1989",
+   "DOI": "10.1119/1.15963"
+  },
+  {
+   "key": "#cr-split#-ref42.2",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Erratum, Am J. Phys., 58(2), 189-189, 1990.",
+   "DOI": "10.1007/BF00033285"
+  },
+  {
+   "key": "ref43",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Reed, B. C.: Linear least-squares fits with errors in both coordinates. II: Comments on parameter variances, Am. J. Phys., 60(1), 59–62, 1992.",
+   "DOI": "10.1119/1.17044"
+  },
+  {
+   "key": "ref44",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Riu, J. and Rius, F. X.: Univariate regression models with errors in both axes, J. Chemometrics, 9, 343–362, 1995.",
+   "DOI": "10.1002/cem.1180090503"
+  },
+  {
+   "key": "ref45",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Sheth, C. V. A.: Ngwengwe, and P. H. Borcherds, Least squares fitting of a straight line to a set of data points: II: Parameter variances, Eur. J. Phys., 17(2), 322–326, 1996.",
+   "DOI": "10.1088/0143-0807/17/6/003"
+  },
+  {
+   "key": "ref46",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Squire, P. T.: Comment on &quot;Linear least-squares fits with errors in both coordinates&quot; by B. C. Reed, Am. J. Phys. 57, 642–646, 1989, Am. J. Phys., 58(12), 1209–1209, 1990.",
+   "DOI": "10.1119/1.16204"
+  },
+  {
+   "key": "ref47",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Titterington, D. M. and Halliday, A. N.: On the fitting of parallel isochrones and the method of maximum likelihood, Chem. Geol. 26, 183–195, 1979.",
+   "DOI": "10.1016/0009-2541(79)90045-7"
+  },
+  {
+   "key": "ref48",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Williamson, J. H.: Least-squares fitting of a straight line, Can. J. Phys., 46, 1845–1847, 1968.",
+   "DOI": "10.1139/p68-523"
+  },
+  {
+   "key": "ref49",
+   "doi-asserted-by": "crossref",
+   "unstructured": "York, D.: Least-squares fitting of a straight line, Can. J. Phys., 44, 1079–1086, 1966.",
+   "DOI": "10.1139/p66-090"
+  },
+  {
+   "key": "ref50",
+   "doi-asserted-by": "crossref",
+   "unstructured": "York, D.: Least squares fitting of a straight line with correlated errors, Earth and Planet. Sci. Lett., 5, 320–324, 1969.",
+   "DOI": "10.1016/S0012-821X(68)80059-7"
+  },
+  {
+   "key": "ref51",
+   "doi-asserted-by": "crossref",
+   "unstructured": "York, D., Evensen, N. M., López Martinez, M., and De Basabe Delgado, J.: Unified equations for the slope, intercept, and standard errors of the best straight line, Am J. Phys., 72(3), 367–375, 2004.",
+   "DOI": "10.1119/1.1632486"
+  }
+ ],
+ "container-title": [
+  "Atmospheric Chemistry and Physics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://acp.copernicus.org/articles/8/5477/2008/acp-8-5477-2008.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    2,
+    15
+   ]
+  ],
+  "date-time": "2025-02-15T22:38:25Z",
+  "timestamp": 1739659105000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://acp.copernicus.org/articles/8/5477/2008/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2008,
+    9,
+    12
+   ]
+  ]
+ },
+ "references-count": 53,
+ "journal-issue": {
+  "issue": "17",
+  "published-online": {
+   "date-parts": [
+    [
+     2008
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.5194/acp-8-5477-2008",
+ "relation": {
+  "has-preprint": [
+   {
+    "id-type": "doi",
+    "id": "10.5194/acpd-8-6409-2008",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "10.5194/acpd-8-6409-2008",
+    "asserted-by": "object"
+   }
+  ],
+  "has-part": [
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.5194/acp-8-5477-2008-supplement",
+    "asserted-by": "subject"
+   }
+  ]
+ },
+ "ISSN": [
+  "1680-7324"
+ ],
+ "issn-type": [
+  {
+   "value": "1680-7324",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2008,
+    9,
+    12
+   ]
+  ]
+ }
+}

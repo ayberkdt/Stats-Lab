@@ -1,0 +1,310 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T20:44:00Z",
+  "timestamp": 1796157840502,
+  "version": "4.11.3"
+ },
+ "reference-count": 26,
+ "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1978,
+      1,
+      1
+     ]
+    ],
+    "date-time": "1978-01-01T00:00:00Z",
+    "timestamp": 252460800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Proc. IEEE"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1978
+   ]
+  ]
+ },
+ "DOI": "10.1109/proc.1978.10837",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2008,
+    6,
+    12
+   ]
+  ],
+  "date-time": "2008-06-12T15:57:23Z",
+  "timestamp": 1213286243000
+ },
+ "page": "51-83",
+ "source": "Crossref",
+ "is-referenced-by-count": 5966,
+ "title": [
+  "On the use of windows for harmonic analysis with the discrete Fourier transform"
+ ],
+ "prefix": "10.1109",
+ "volume": "66",
+ "author": [
+  {
+   "given": "F.J.",
+   "family": "Harris",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "263",
+ "reference": [
+  {
+   "key": "ref10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0045-7906(76)90022-7"
+  },
+  {
+   "key": "ref11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266111"
+  },
+  {
+   "key": "ref12",
+   "first-page": "149",
+   "volume": "i",
+   "author": "barv",
+   "year": "1964",
+   "journal-title": "A Treatise on Trigonometric Series"
+  },
+  {
+   "key": "ref13",
+   "first-page": "25",
+   "author": "tukey",
+   "year": "1967",
+   "journal-title": "An introduction to the calculations of numerical spectrum analysis"
+  },
+  {
+   "key": "ref14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02592003"
+  },
+  {
+   "key": "ref15",
+   "first-page": "118",
+   "volume": "64",
+   "author": "akhiezer",
+   "year": "1956",
+   "journal-title": "Theory of Approximation"
+  },
+  {
+   "key": "ref16",
+   "first-page": "136",
+   "author": "franks",
+   "year": "1969",
+   "journal-title": "Signal Theory"
+  },
+  {
+   "key": "ref17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1971.1162156"
+  },
+  {
+   "key": "ref18",
+   "first-page": "232",
+   "author": "kuo",
+   "year": "1966",
+   "journal-title": "System Analysis by Digital Computer"
+  },
+  {
+   "key": "ref19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1961.tb03976.x"
+  },
+  {
+   "key": "ref4",
+   "first-page": "29",
+   "author": "lanczos",
+   "year": "1966",
+   "journal-title": "Discourse on Fourier Series"
+  },
+  {
+   "key": "ref3",
+   "first-page": "223",
+   "author": "wozencraft",
+   "year": "1965",
+   "journal-title": "Principles of Communication Engineering"
+  },
+  {
+   "key": "ref6",
+   "first-page": "124",
+   "volume": "i",
+   "author": "rice",
+   "year": "1964",
+   "journal-title": "The Approximation of Functions"
+  },
+  {
+   "key": "ref5",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1967.1161901"
+  },
+  {
+   "key": "ref8",
+   "first-page": "501",
+   "article-title": "Untersuchunger uber Fouriersche Reihen",
+   "volume": "58",
+   "author": "fejer",
+   "year": "1904",
+   "journal-title": "Maf Ann"
+  },
+  {
+   "key": "ref7",
+   "first-page": "95",
+   "author": "blackman",
+   "year": "1958",
+   "journal-title": "The Measurement of Power Spectra"
+  },
+  {
+   "key": "ref2",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1969.1162036"
+  },
+  {
+   "key": "ref9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1970.1162092"
+  },
+  {
+   "key": "ref1",
+   "first-page": "124",
+   "volume": "4",
+   "author": "helstrom",
+   "year": "1968",
+   "journal-title": "Statistical Theory of Signal Detection"
+  },
+  {
+   "key": "ref20",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1961.tb03977.x"
+  },
+  {
+   "key": "ref22",
+   "author": "blackman",
+   "year": "1965",
+   "journal-title": "Data Smoothing and Prediction"
+  },
+  {
+   "key": "ref21",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCT.1972.1083478"
+  },
+  {
+   "key": "ref24",
+   "author": "gingras",
+   "year": "1972",
+   "journal-title": "Time series windows for improving discrete spectra estimation"
+  },
+  {
+   "key": "ref23",
+   "author": "brillinger",
+   "year": "1975",
+   "journal-title": "Time Series Data Analysis and Theory"
+  },
+  {
+   "key": "ref26",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266110"
+  },
+  {
+   "key": "ref25",
+   "author": "harris",
+   "year": "1971",
+   "journal-title": "Digital Signal Processing"
+  }
+ ],
+ "container-title": [
+  "Proceedings of the IEEE"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://xplorestaging.ieee.org/ielx5/5/31261/01455106.pdf?arnumber=1455106",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2021,
+    11,
+    29
+   ]
+  ],
+  "date-time": "2021-11-29T15:34:36Z",
+  "timestamp": 1638200076000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://ieeexplore.ieee.org/document/1455106/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1978
+   ]
+  ]
+ },
+ "references-count": 26,
+ "journal-issue": {
+  "issue": "1"
+ },
+ "URL": "https://doi.org/10.1109/proc.1978.10837",
+ "relation": {},
+ "ISSN": [
+  "0018-9219"
+ ],
+ "issn-type": [
+  {
+   "value": "0018-9219",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1978
+   ]
+  ]
+ }
+}

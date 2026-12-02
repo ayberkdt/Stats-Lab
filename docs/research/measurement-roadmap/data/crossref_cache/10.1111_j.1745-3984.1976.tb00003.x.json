@@ -1,0 +1,235 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    7
+   ]
+  ],
+  "date-time": "2026-10-07T03:34:53Z",
+  "timestamp": 1791344093938,
+  "version": "4.3.1"
+ },
+ "reference-count": 2,
+ "publisher": "Wiley",
+ "issue": "2",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2005,
+      9,
+      12
+     ]
+    ],
+    "date-time": "2005-09-12T00:00:00Z",
+    "timestamp": 1126483200000
+   },
+   "content-version": "vor",
+   "delay-in-days": 10695,
+   "URL": "http://onlinelibrary.wiley.com/termsAndConditions#vor"
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "onlinelibrary.wiley.com"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [
+  "J Educational Measurement"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1976,
+    6
+   ]
+  ]
+ },
+ "DOI": "10.1111/j.1745-3984.1976.tb00003.x",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    9,
+    12
+   ]
+  ],
+  "date-time": "2005-09-12T10:43:40Z",
+  "timestamp": 1126521820000
+ },
+ "page": "119-135",
+ "update-policy": "https://doi.org/10.1002/crossmark_policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 95,
+ "title": [
+  "THE SYMMETRY OF GENERALIZABILITY THEORY: APPLICATIONS TO EDUCATIONAL MEASUREMENT"
+ ],
+ "prefix": "10.1111",
+ "volume": "13",
+ "author": [
+  {
+   "given": "JEAN",
+   "family": "CARDINET",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "WAN",
+   "family": "TOURNEUR",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "LINDA",
+   "family": "ALLAL",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "311",
+ "published-online": {
+  "date-parts": [
+   [
+    2005,
+    9,
+    12
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "e_1_2_1_2_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1126/science.176.4036.785"
+  },
+  {
+   "key": "e_1_2_1_3_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289270"
+  }
+ ],
+ "container-title": [
+  "Journal of Educational Measurement"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fj.1745-3984.1976.tb00003.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://onlinelibrary.wiley.com/doi/pdf/10.1111/j.1745-3984.1976.tb00003.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2023,
+    11,
+    7
+   ]
+  ],
+  "date-time": "2023-11-07T21:26:25Z",
+  "timestamp": 1699392385000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://onlinelibrary.wiley.com/doi/10.1111/j.1745-3984.1976.tb00003.x"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1976,
+    6
+   ]
+  ]
+ },
+ "references-count": 2,
+ "journal-issue": {
+  "issue": "2",
+  "published-print": {
+   "date-parts": [
+    [
+     1976,
+     6
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1111/j.1745-3984.1976.tb00003.x"
+ ],
+ "URL": "https://doi.org/10.1111/j.1745-3984.1976.tb00003.x",
+ "archive": [
+  "Portico"
+ ],
+ "relation": {},
+ "ISSN": [
+  "0022-0655",
+  "1745-3984"
+ ],
+ "issn-type": [
+  {
+   "value": "0022-0655",
+   "type": "print"
+  },
+  {
+   "value": "1745-3984",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1976,
+    6
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "2005-09-12",
+   "order": 2,
+   "name": "published",
+   "label": "Published",
+   "group": {
+    "name": "publication_history",
+    "label": "Publication History"
+   }
+  }
+ ]
+}

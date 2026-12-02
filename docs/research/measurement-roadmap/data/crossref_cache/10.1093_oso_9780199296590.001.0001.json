@@ -1,0 +1,308 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    25
+   ]
+  ],
+  "date-time": "2026-11-25T08:28:20Z",
+  "timestamp": 1795595300187,
+  "version": "4.11.0"
+ },
+ "reference-count": 0,
+ "publisher": "Oxford University PressOxford",
+ "isbn-type": [
+  {
+   "value": "9780199296590",
+   "type": "print"
+  },
+  {
+   "value": "9781383044034",
+   "type": "electronic"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "published-print": {
+  "date-parts": [
+   [
+    2007,
+    5,
+    24
+   ]
+  ]
+ },
+ "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>Experiments on patients, processes or plants all have random error, making statistical methods essential for their efficient design and analysis. This book presents the theory and methods of optimum experimental design, making them available through the use of SAS programs. Little previous statistical knowledge is assumed. The first part of the book stresses the importance of models in the analysis of data and introduces least squares fitting and simple optimum experimental designs. The second part presents a more detailed discussion of the general theory and of a wide variety of experiments. The book stresses the use of SAS to provide hands-on solutions for the construction of designs in both standard and non-standard situations. The mathematical theory of the designs is developed in parallel with their construction in SAS, so providing motivation for the development of the subject. Many chapters cover self-contained topics drawn from science, engineering and pharmaceutical investigations, such as response surface designs, blocking of experiments, designs for mixture experiments and for nonlinear and generalized linear models. Understanding is aided by the provision of “SAS tasks” after most chapters as well as by more traditional exercises and a fully supported website. The authors are leading experts in key fields and this book is ideal for statisticians and scientists in academia, research and the process and pharmaceutical industries.</jats:p>",
+ "DOI": "10.1093/oso/9780199296590.001.0001",
+ "type": "edited-book",
+ "created": {
+  "date-parts": [
+   [
+    2023,
+    11,
+    3
+   ]
+  ],
+  "date-time": "2023-11-03T03:38:56Z",
+  "timestamp": 1698982736000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 853,
+ "title": [
+  "Optimum Experimental Designs, with SAS"
+ ],
+ "prefix": "10.1093",
+ "author": [
+  {
+   "given": "A C",
+   "family": "Atkinson",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "A N",
+   "family": "Donev",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "R D",
+   "family": "Tobias",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "London School of Economics, AstraZeneca, SAS Institute Inc"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "286",
+ "published-online": {
+  "date-parts": [
+   [
+    2023,
+    10,
+    31
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "language": "en",
+ "deposited": {
+  "date-parts": [
+   [
+    2023,
+    11,
+    3
+   ]
+  ],
+  "date-time": "2023-11-03T03:38:58Z",
+  "timestamp": 1698982738000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://academic.oup.com/book/52852"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2007,
+    5,
+    24
+   ]
+  ]
+ },
+ "ISBN": [
+  "9780199296590",
+  "9781383044034"
+ ],
+ "references-count": 0,
+ "URL": "https://doi.org/10.1093/oso/9780199296590.001.0001",
+ "relation": {
+  "has-part": [
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0007",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0021",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0023",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0009",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.002.0002",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0003",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0014",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0026",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0020",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0011",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0019",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0008",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.002.0003",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0017",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0016",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0022",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0024",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0002",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0005",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.002.0001",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0018",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0001",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0010",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0013",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0015",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0012",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0006",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0025",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1093/oso/9780199296590.003.0004",
+    "asserted-by": "subject"
+   }
+  ]
+ },
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2007,
+    5,
+    24
+   ]
+  ]
+ }
+}

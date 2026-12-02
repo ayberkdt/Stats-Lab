@@ -1,0 +1,400 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T11:29:41Z",
+  "timestamp": 1796124581944,
+  "version": "4.11.3"
+ },
+ "reference-count": 44,
+ "publisher": "Cambridge University Press (CUP)",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2025,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2025-01-01T00:00:00Z",
+    "timestamp": 1735689600000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 5785,
+   "URL": "http://creativecommons.org/licenses/by-nc/2.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychometrika"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ },
+ "abstract": "<jats:p>This discussion paper argues that both the use of Cronbach’s alpha as a reliability estimate and as a measure of internal consistency suffer from major problems. First, alpha always has a value, which cannot be equal to the test score’s reliability given the interitem covariance matrix and the usual assumptions about measurement error. Second, in practice, alpha is used more often as a measure of the test’s internal consistency than as an estimate of reliability. However, it can be shown easily that alpha is unrelated to the internal structure of the test. It is further discussed that statistics based on a single test administration do not convey much information about the accuracy of individuals’ test performance. The paper ends with a list of conclusions about the usefulness of alpha.</jats:p>",
+ "DOI": "10.1007/s11336-008-9101-0",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2008,
+    12,
+    10
+   ]
+  ],
+  "date-time": "2008-12-10T15:02:53Z",
+  "timestamp": 1228921373000
+ },
+ "page": "107-120",
+ "source": "Crossref",
+ "is-referenced-by-count": 2223,
+ "title": [
+  "On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha"
+ ],
+ "prefix": "10.1017",
+ "volume": "74",
+ "author": [
+  {
+   "given": "Klaas",
+   "family": "Sijtsma",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "56",
+ "published-online": {
+  "date-parts": [
+   [
+    2025,
+    1,
+    1
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "S0033312300021724_CR9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/02699930600980874"
+  },
+  {
+   "key": "S0033312300021724_CR8",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0021-9010.78.1.98"
+  },
+  {
+   "key": "S0033312300021724_CR11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1082-989X.12.1.105"
+  },
+  {
+   "key": "S0033312300021724_CR20",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288391"
+  },
+  {
+   "key": "S0033312300021724_CR4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0048255"
+  },
+  {
+   "key": "S0033312300021724_CR25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289400"
+  },
+  {
+   "key": "S0033312300021724_CR30",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1040-3590.8.4.350"
+  },
+  {
+   "key": "S0033312300021724_CR43",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295980"
+  },
+  {
+   "key": "S0033312300021724_CR34",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1467-6494.1988.tb00905.x"
+  },
+  {
+   "key": "S0033312300021724_CR16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294609"
+  },
+  {
+   "key": "S0033312300021724_CR32",
+   "unstructured": "SPSS Inc. (2006). SPSS 14.0 for Windows (computer software). Chicago: Author."
+  },
+  {
+   "key": "S0033312300021724_CR10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294649"
+  },
+  {
+   "key": "S0033312300021724_CR42",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1038/171737a0"
+  },
+  {
+   "key": "S0033312300021724_CR36",
+   "unstructured": "Ten Berge, J. M. F. , & Kiers, H. A. L. (2003). The minimum rank factor analysis program MRFA (Internal report). Department of Psychology, University of Groningen, The Netherlands."
+  },
+  {
+   "key": "S0033312300021724_CR5",
+   "unstructured": "Cavalini, P. M. (1992). It’s an ill wind that brings no good. Studies on odour annoyance and the dispersion of odorant concentrations from industries. Ph.D. thesis, University of Groningen, The Netherlands."
+  },
+  {
+   "key": "S0033312300021724_CR21",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288936"
+  },
+  {
+   "key": "S0033312300021724_CR22",
+   "volume-title": "Statistical theories of mental test scores",
+   "author": "Lord",
+   "year": "1968"
+  },
+  {
+   "key": "S0033312300021724_CR7",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294194"
+  },
+  {
+   "key": "S0033312300021724_CR31",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02296154"
+  },
+  {
+   "key": "S0033312300021724_CR17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289270"
+  },
+  {
+   "key": "S0033312300021724_CR1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294079"
+  },
+  {
+   "key": "S0033312300021724_CR18",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295979"
+  },
+  {
+   "key": "S0033312300021724_CR35",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294464"
+  },
+  {
+   "key": "S0033312300021724_CR14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288892"
+  },
+  {
+   "key": "S0033312300021724_CR38",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02293815"
+  },
+  {
+   "key": "S0033312300021724_CR15",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11336-001-0888-1"
+  },
+  {
+   "key": "S0033312300021724_CR37",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289858"
+  },
+  {
+   "key": "S0033312300021724_CR44",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11336-003-0974-7"
+  },
+  {
+   "key": "S0033312300021724_CR27",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/01466216010251005"
+  },
+  {
+   "key": "S0033312300021724_CR33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294363"
+  },
+  {
+   "key": "S0033312300021724_CR39",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02293900"
+  },
+  {
+   "key": "S0033312300021724_CR26",
+   "volume-title": "Psychometric theory",
+   "author": "Nunnally",
+   "year": "1978"
+  },
+  {
+   "key": "S0033312300021724_CR41",
+   "unstructured": "Verhelst, N. D. (1998). Estimating the reliability of a test from a single test administration (Measurement and Research Department Report 98-2). Arnhem, The Netherlands, CITO National Institute for Educational Measurement."
+  },
+  {
+   "key": "S0033312300021724_CR29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1082-989X.11.3.306"
+  },
+  {
+   "key": "S0033312300021724_CR23",
+   "first-page": "201",
+   "article-title": "A manifesto on psychology as idiographic science: Bringing the person back into scientific psychology—This time forever",
+   "volume": "2",
+   "author": "Molenaar",
+   "year": "2004",
+   "journal-title": "Measurement"
+  },
+  {
+   "key": "S0033312300021724_CR3",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11336-006-1447-6"
+  },
+  {
+   "key": "S0033312300021724_CR2",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/CBO9780511490026"
+  },
+  {
+   "key": "S0033312300021724_CR19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295646"
+  },
+  {
+   "key": "S0033312300021724_CR6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02310555"
+  },
+  {
+   "key": "S0033312300021724_CR13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/001316447703700403"
+  },
+  {
+   "key": "S0033312300021724_CR28",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0022-3514.65.1.143"
+  },
+  {
+   "key": "S0033312300021724_CR12",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/014662168701100107"
+  },
+  {
+   "key": "S0033312300021724_CR40",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02296146"
+  },
+  {
+   "key": "S0033312300021724_CR24",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0022-2496(66)90002-2"
+  }
+ ],
+ "container-title": [
+  "Psychometrika"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0033312300021724",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    2,
+    17
+   ]
+  ],
+  "date-time": "2025-02-17T23:31:31Z",
+  "timestamp": 1739835091000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/S0033312300021724/type/journal_article"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ },
+ "references-count": 44,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     2009,
+     3
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0033312300021724"
+ ],
+ "URL": "https://doi.org/10.1007/s11336-008-9101-0",
+ "relation": {},
+ "ISSN": [
+  "0033-3123",
+  "1860-0980"
+ ],
+ "issn-type": [
+  {
+   "value": "0033-3123",
+   "type": "print"
+  },
+  {
+   "value": "1860-0980",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ }
+}

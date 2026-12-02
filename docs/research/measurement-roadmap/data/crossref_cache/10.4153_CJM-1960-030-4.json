@@ -1,0 +1,180 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    21
+   ]
+  ],
+  "date-time": "2026-11-21T03:19:49Z",
+  "timestamp": 1795231189170,
+  "version": "4.10.3"
+ },
+ "reference-count": 1,
+ "publisher": "Canadian Mathematical Society",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2018,
+      11,
+      20
+     ]
+    ],
+    "date-time": "2018-11-20T00:00:00Z",
+    "timestamp": 1542672000000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 21508,
+   "URL": "https://www.cambridge.org/core/terms"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Can. j. math."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1960
+   ]
+  ]
+ },
+ "abstract": "<jats:p>Let f<jats:sub>1</jats:sub> , …, <jats:italic>f<jats:sub>k</jats:sub></jats:italic> be linearly independent real functions on a space <jats:italic>X</jats:italic>, such that the range <jats:italic>R</jats:italic> of (f<jats:sub>1</jats:sub>, …, <jats:italic>f<jats:sub>k</jats:sub>)</jats:italic> is a compact set in <jats:italic>k</jats:italic> dimensional Euclidean space. (This will happen, for example, if the <jats:italic>f<jats:sub>i</jats:sub></jats:italic> are continuous and <jats:italic>X</jats:italic> is a compact topological space.) Let S be any Borel field of subsets of <jats:italic>X</jats:italic> which includes <jats:italic>X</jats:italic> and all sets which consist of a finite number of points, and let <jats:italic>C</jats:italic> = {ε} be any class of probability measures on S which includes all probability measures with finite support (that is, which assign probability one to a set consisting of a finite number of points), and which are such that</jats:p><jats:p><jats:disp-formula><jats:graphic xmlns:xlink=\"http://www.w3.org/1999/xlink\" orientation=\"portrait\" mime-subtype=\"gif\" mimetype=\"image\" position=\"float\" xlink:type=\"simple\" xlink:href=\"S0008414X00010002_eqn01\"/></jats:disp-formula></jats:p><jats:p>is defined. In all that follows we consider only probability measures ε which are in <jats:italic>C</jats:italic>.</jats:p>",
+ "DOI": "10.4153/cjm-1960-030-4",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2010,
+    12,
+    7
+   ]
+  ],
+  "date-time": "2010-12-07T23:24:44Z",
+  "timestamp": 1291764284000
+ },
+ "page": "363-366",
+ "source": "Crossref",
+ "is-referenced-by-count": 630,
+ "title": [
+  "The Equivalence of Two Extremum Problems"
+ ],
+ "prefix": "10.4153",
+ "volume": "12",
+ "author": [
+  {
+   "given": "J.",
+   "family": "Kiefer",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "J.",
+   "family": "Wolfowitz",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "2643",
+ "published-online": {
+  "date-parts": [
+   [
+    2018,
+    11,
+    20
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "S0008414X00010002_ref001",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177706252"
+  }
+ ],
+ "container-title": [
+  "Canadian Journal of Mathematics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00010002",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    6,
+    6
+   ]
+  ],
+  "date-time": "2019-06-06T17:34:42Z",
+  "timestamp": 1559842482000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/S0008414X00010002/type/journal_article"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1960
+   ]
+  ]
+ },
+ "references-count": 1,
+ "alternative-id": [
+  "S0008414X00010002"
+ ],
+ "URL": "https://doi.org/10.4153/cjm-1960-030-4",
+ "relation": {},
+ "ISSN": [
+  "0008-414X",
+  "1496-4279"
+ ],
+ "issn-type": [
+  {
+   "value": "0008-414X",
+   "type": "print"
+  },
+  {
+   "value": "1496-4279",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1960
+   ]
+  ]
+ }
+}

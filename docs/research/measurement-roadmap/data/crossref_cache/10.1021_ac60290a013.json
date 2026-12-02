@@ -1,0 +1,172 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    26
+   ]
+  ],
+  "date-time": "2026-11-26T09:56:18Z",
+  "timestamp": 1795686978564,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "American Chemical Society (ACS)",
+ "issue": "8",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Anal. Chem."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1970,
+    7,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1021/ac60290a013",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    3,
+    7
+   ]
+  ],
+  "date-time": "2005-03-07T20:13:32Z",
+  "timestamp": 1110226412000
+ },
+ "page": "849-855",
+ "source": "Crossref",
+ "is-referenced-by-count": 480,
+ "title": [
+  "Decision and detection limits for calibration curves"
+ ],
+ "prefix": "10.1021",
+ "volume": "42",
+ "author": [
+  {
+   "given": "Andre.",
+   "family": "Hubaux",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Gilbert.",
+   "family": "Vos",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "316",
+ "published-online": {
+  "date-parts": [
+   [
+    2002,
+    5,
+    1
+   ]
+  ]
+ },
+ "container-title": [
+  "Analytical Chemistry"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://pubs.acs.org/doi/pdf/10.1021/ac60290a013",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2023,
+    7,
+    3
+   ]
+  ],
+  "date-time": "2023-07-03T11:30:05Z",
+  "timestamp": 1688383805000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://pubs.acs.org/doi/abs/10.1021/ac60290a013"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1970,
+    7,
+    1
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "8",
+  "published-print": {
+   "date-parts": [
+    [
+     1970,
+     7
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1021/ac60290a013"
+ ],
+ "URL": "https://doi.org/10.1021/ac60290a013",
+ "relation": {},
+ "ISSN": [
+  "0003-2700",
+  "1520-6882"
+ ],
+ "issn-type": [
+  {
+   "value": "0003-2700",
+   "type": "print"
+  },
+  {
+   "value": "1520-6882",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1970,
+    7,
+    1
+   ]
+  ]
+ }
+}

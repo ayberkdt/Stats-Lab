@@ -1,0 +1,3150 @@
+[
+ {
+  "id": "R01",
+  "doi": "10.59161/JCGM200-2012",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "International Vocabulary of Metrology – Basic and general concepts and associated terms (VIM), 3rd edition",
+  "crossref_year": 2012,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 0.937
+ },
+ {
+  "id": "R182",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.ume.tubitak.gov.tr/sites/images/uluslararasi_metroloji_sozlugu.pdf",
+  "isbn": null
+ },
+ {
+  "id": "R02",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.bipm.org/en/publications/si-brochure",
+  "isbn": null
+ },
+ {
+  "id": "R03",
+  "doi": "10.59161/JCGM100-2008E",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of measurement data — Guide to the expression of uncertainty in measurement",
+  "crossref_year": 2008,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R04",
+  "doi": "10.59161/PPDI3267",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of measurement data — Guide to the expression of uncertainty in measurement. AMENDMENT 1: Nonlinearity in measurement models",
+  "crossref_year": 2026,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R05",
+  "doi": "10.59161/JCGM101-2008",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of measurement data — Supplement 1 to the “Guide to the expression of uncertainty in measurement” — Propagation of distributions using a Monte Carlo method",
+  "crossref_year": 2008,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 0.815
+ },
+ {
+  "id": "R06",
+  "doi": "10.59161/JCGM102-2011",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of measurement data – Supplement 2 to the “Guide to the expression of \nuncertainty in measurement” – Extension to any number of output quantities",
+  "crossref_year": 2011,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R07",
+  "doi": "10.59161/JCGM106-2012",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of measurement data – The role of measurement uncertainty in conformity assessment",
+  "crossref_year": 2012,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R08",
+  "doi": "10.59161/JCGMGUM-6-2020",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Guide to the expression of uncertainty in measurement — Part 6: Developing and using  measurement models",
+  "crossref_year": 2020,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R09",
+  "doi": "10.59161/JCGMGUM-1-2023",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Guide to the expression of uncertainty in measurement — Part 1: Introduction",
+  "crossref_year": 2023,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R09b",
+  "doi": "10.59161/YNLY8209",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Guide to the expression of uncertainty in measurement — Part 5: Examples",
+  "crossref_year": 2026,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Bureau International des Poids et Mesures",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R10",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873919-4",
+  "isbn": null
+ },
+ {
+  "id": "R11",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm",
+  "isbn": null
+ },
+ {
+  "id": "R12",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.nist.gov/publications/implementation-errors-variables-regression-and-monte-carlo-uncertainty-evaluation-force",
+  "isbn": null
+ },
+ {
+  "id": "R13",
+  "doi": "10.1088/1681-7575/ac711c",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Errors-in-variables calibration with dark uncertainty",
+  "crossref_year": 2022,
+  "crossref_volume": "59",
+  "crossref_issue": "4",
+  "crossref_page": "045002",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Cecelski",
+   "Toman",
+   "Liu",
+   "Meija",
+   "Possolo"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R14",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/69419.html",
+  "isbn": null
+ },
+ {
+  "id": "R14b",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/71615.html",
+  "isbn": null
+ },
+ {
+  "id": "R14c",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/66912.html",
+  "isbn": null
+ },
+ {
+  "id": "R15",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.itl.nist.gov/div898/handbook/pri/pri.htm",
+  "isbn": null
+ },
+ {
+  "id": "R16",
+  "doi": "10.1017/S0962492924000023",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Optimal experimental design: Formulations and computations",
+  "crossref_year": 2024,
+  "crossref_volume": "33",
+  "crossref_issue": null,
+  "crossref_page": "715-840",
+  "crossref_container": "Acta Numerica",
+  "crossref_publisher": "Cambridge University Press (CUP)",
+  "crossref_authors": [
+   "Huan",
+   "Jagalur",
+   "Marzouk"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R17",
+  "doi": "10.5194/jsss-6-97-2017",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Evaluation of dynamic measurement uncertainty – an open-source software package to bridge theory and practice",
+  "crossref_year": 2017,
+  "crossref_volume": "6",
+  "crossref_issue": "1",
+  "crossref_page": "97-105",
+  "crossref_container": "Journal of Sensors and Sensor Systems",
+  "crossref_publisher": "Copernicus GmbH",
+  "crossref_authors": [
+   "Eichstädt",
+   "Elster",
+   "Smith",
+   "Esward"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R18",
+  "doi": "10.1088/0026-1394/49/3/401",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Efficient implementation of a Monte Carlo method for uncertainty evaluation in dynamic measurements",
+  "crossref_year": 2012,
+  "crossref_volume": "49",
+  "crossref_issue": "3",
+  "crossref_page": "401-410",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Eichstädt",
+   "Link",
+   "Harris",
+   "Elster"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R19",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://research.reading.ac.uk/fiduceo/fcdrs/",
+  "isbn": null
+ },
+ {
+  "id": "R20",
+  "doi": "10.1016/j.measen.2021.100354",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The fundamental architecture of the DCC",
+  "crossref_year": 2021,
+  "crossref_volume": "18",
+  "crossref_issue": null,
+  "crossref_page": "100354",
+  "crossref_container": "Measurement: Sensors",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Hackel",
+   "Härtig",
+   "Schrader",
+   "Scheibner",
+   "Loewe",
+   "Doering",
+   "Gloger",
+   "Jagieniak",
+   "Hutzschenreuter",
+   "Söylev-Öktem"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R21",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "isbn": null
+ },
+ {
+  "id": "R21b",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "isbn": null
+ },
+ {
+  "id": "R22",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.itl.nist.gov/div898/strd/",
+  "isbn": null
+ },
+ {
+  "id": "R23",
+  "doi": "10.1119/1.1632486",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Unified equations for the slope, intercept, and standard errors of the best straight line",
+  "crossref_year": 2004,
+  "crossref_volume": "72",
+  "crossref_issue": "3",
+  "crossref_page": "367-375",
+  "crossref_container": "American Journal of Physics",
+  "crossref_publisher": "American Association of Physics Teachers (AAPT)",
+  "crossref_authors": [
+   "York",
+   "Evensen",
+   "Martı́nez",
+   "De Basabe Delgado"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R24a",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": "978-1-119-49244-3"
+ },
+ {
+  "id": "R24b",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": "978-0-471-71813-0"
+ },
+ {
+  "id": "R25",
+  "doi": "10.1080/00224065.2011.11917841",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Class of Three-Level Designs for Definitive Screening in the Presence of Second-Order Effects",
+  "crossref_year": 2011,
+  "crossref_volume": "43",
+  "crossref_issue": "1",
+  "crossref_page": "1-15",
+  "crossref_container": "Journal of Quality Technology",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Jones",
+   "Nachtsheim"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R26",
+  "doi": "10.1002/sim.8086",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Using simulation studies to evaluate statistical methods",
+  "crossref_year": 2019,
+  "crossref_volume": "38",
+  "crossref_issue": "11",
+  "crossref_page": "2074-2102",
+  "crossref_container": "Statistics in Medicine",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Morris",
+   "White",
+   "Crowther"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R27a",
+  "doi": "10.1007/BF01068419",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability",
+  "crossref_year": 1987,
+  "crossref_volume": "15",
+  "crossref_issue": "6",
+  "crossref_page": "657-680",
+  "crossref_container": "Journal of Pharmacokinetics and Biopharmaceutics",
+  "crossref_publisher": "Springer Science and Business Media LLC",
+  "crossref_authors": [
+   "Schuirmann"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R27b",
+  "doi": "10.1111/j.2517-6161.1954.tb00159.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Some Problems in Interval Estimation",
+  "crossref_year": 1954,
+  "crossref_volume": "16",
+  "crossref_issue": "2",
+  "crossref_page": "175-185",
+  "crossref_container": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Fieller"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R27c",
+  "doi": "10.1016/S0140-6736(86)90837-8",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "STATISTICAL METHODS FOR ASSESSING AGREEMENT BETWEEN TWO METHODS OF CLINICAL MEASUREMENT",
+  "crossref_year": 1986,
+  "crossref_volume": "327",
+  "crossref_issue": "8476",
+  "crossref_page": "307-310",
+  "crossref_container": "The Lancet",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Martin Bland",
+   "Altman"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R28",
+  "doi": "10.1214/20-AOS1991",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Time-uniform, nonparametric, nonasymptotic confidence sequences",
+  "crossref_year": 2021,
+  "crossref_volume": "49",
+  "crossref_issue": "2",
+  "crossref_page": "1055-1080",
+  "crossref_container": "The Annals of Statistics",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Howard",
+   "Ramdas",
+   "McAuliffe",
+   "Sekhon"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R29",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.w3.org/TR/prov-overview/",
+  "isbn": null
+ },
+ {
+  "id": "R30a",
+  "doi": "10.1088/1361-6420/aad210",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems",
+  "crossref_year": 2018,
+  "crossref_volume": "34",
+  "crossref_issue": "9",
+  "crossref_page": "095009",
+  "crossref_container": "Inverse Problems",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Attia",
+   "Alexanderian",
+   "Saibaba"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R30b",
+  "doi": "10.1137/24M1649344",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Goal-Oriented Bayesian Optimal Experimental Design for Nonlinear Models Using Markov Chain Monte Carlo",
+  "crossref_year": 2026,
+  "crossref_volume": "14",
+  "crossref_issue": "1",
+  "crossref_page": "19-47",
+  "crossref_container": "SIAM/ASA Journal on Uncertainty Quantification",
+  "crossref_publisher": "Society for Industrial & Applied Mathematics (SIAM)",
+  "crossref_authors": [
+   "Zhong",
+   "Shen",
+   "Catanach",
+   "Huan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R31",
+  "status": "no_doi",
+  "type": "proceedings",
+  "url": "https://proceedings.mlr.press/v139/foster21a.html",
+  "isbn": null
+ },
+ {
+  "id": "R32",
+  "doi": "10.6028/NIST.SP.1065",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Handbook of frequency stability analysis",
+  "crossref_year": 2008,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "National Institute of Standards and Technology",
+  "crossref_authors": [
+   "Riley",
+   "Riley"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R33",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://github.com/ayberkdt/Stats-Lab",
+  "isbn": null
+ },
+ {
+  "id": "R34",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.asme.org/codes-standards/find-codes-standards/test-uncertainty",
+  "isbn": null
+ },
+ {
+  "id": "R34b",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.asme.org/codes-standards/find-codes-standards/standard-for-verification-and-validation-in-computational-fluid-dynamics-and-heat-transfer",
+  "isbn": null
+ },
+ {
+  "id": "R35",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/90056.html",
+  "isbn": null
+ },
+ {
+  "id": "R36",
+  "doi": "10.1021/ac60259a007",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Limits for qualitative detection and quantitative determination.  Application to radiochemistry",
+  "crossref_year": 1968,
+  "crossref_volume": "40",
+  "crossref_issue": "3",
+  "crossref_page": "586-593",
+  "crossref_container": "Analytical Chemistry",
+  "crossref_publisher": "American Chemical Society (ACS)",
+  "crossref_authors": [
+   "Currie"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R37",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/78879.html",
+  "isbn": null
+ },
+ {
+  "id": "R38a",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": null
+ },
+ {
+  "id": "R38b",
+  "doi": "10.2307/2983326",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistics and the Theory of Measurement",
+  "crossref_year": 1996,
+  "crossref_volume": "159",
+  "crossref_issue": "3",
+  "crossref_page": "445",
+  "crossref_container": "Journal of the Royal Statistical Society. Series A (Statistics in Society)",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Hand"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R39a",
+  "doi": "10.1126/science.103.2684.677",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On the Theory of Scales of Measurement",
+  "crossref_year": 1946,
+  "crossref_volume": "103",
+  "crossref_issue": "2684",
+  "crossref_page": "677-680",
+  "crossref_container": "Science",
+  "crossref_publisher": "American Association for the Advancement of Science (AAAS)",
+  "crossref_authors": [
+   "Stevens"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R39b",
+  "doi": "10.1080/00031305.1993.10475938",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Nominal, Ordinal, Interval, and Ratio Typologies are Misleading",
+  "crossref_year": 1993,
+  "crossref_volume": "47",
+  "crossref_issue": "1",
+  "crossref_page": "65-72",
+  "crossref_container": "The American Statistician",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Velleman",
+   "Wilkinson"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R40",
+  "doi": "10.1016/0197-2456(86)90046-2",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Meta-analysis in clinical trials",
+  "crossref_year": 1986,
+  "crossref_volume": "7",
+  "crossref_issue": "3",
+  "crossref_page": "177-188",
+  "crossref_container": "Controlled Clinical Trials",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "DerSimonian",
+   "Laird"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R41",
+  "doi": "10.6028/jres.087.022",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Consensus Values and Weighting Factors",
+  "crossref_year": 1982,
+  "crossref_volume": "87",
+  "crossref_issue": "5",
+  "crossref_page": "377",
+  "crossref_container": "Journal of Research of the National Bureau of Standards",
+  "crossref_publisher": "National Institute of Standards and Technology (NIST)",
+  "crossref_authors": [
+   "Paule",
+   "Mandel"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R42a",
+  "doi": "10.1177/001316446002000104",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Coefficient of Agreement for Nominal Scales",
+  "crossref_year": 1960,
+  "crossref_volume": "20",
+  "crossref_issue": "1",
+  "crossref_page": "37-46",
+  "crossref_container": "Educational and Psychological Measurement",
+  "crossref_publisher": "SAGE Publications",
+  "crossref_authors": [
+   "Cohen"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R42b",
+  "doi": "10.1037/h0026256",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit.",
+  "crossref_year": 1968,
+  "crossref_volume": "70",
+  "crossref_issue": "4",
+  "crossref_page": "213-220",
+  "crossref_container": "Psychological Bulletin",
+  "crossref_publisher": "American Psychological Association (APA)",
+  "crossref_authors": [
+   "Cohen"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R43",
+  "doi": "10.1037/h0031619",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measuring nominal scale agreement among many raters.",
+  "crossref_year": 1971,
+  "crossref_volume": "76",
+  "crossref_issue": "5",
+  "crossref_page": "378-382",
+  "crossref_container": "Psychological Bulletin",
+  "crossref_publisher": "American Psychological Association (APA)",
+  "crossref_authors": [
+   "Fleiss"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R44a",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": "978-1-5063-9566-1"
+ },
+ {
+  "id": "R44b",
+  "doi": "10.1080/19312450709336664",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Answering the Call for a Standard Reliability Measure for Coding Data",
+  "crossref_year": 2007,
+  "crossref_volume": "1",
+  "crossref_issue": "1",
+  "crossref_page": "77-89",
+  "crossref_container": "Communication Methods and Measures",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Hayes",
+   "Krippendorff"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R45",
+  "doi": "10.1037/0033-2909.86.2.420",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Intraclass correlations: Uses in assessing rater reliability.",
+  "crossref_year": 1979,
+  "crossref_volume": "86",
+  "crossref_issue": "2",
+  "crossref_page": "420-428",
+  "crossref_container": "Psychological Bulletin",
+  "crossref_publisher": "American Psychological Association (APA)",
+  "crossref_authors": [
+   "Shrout",
+   "Fleiss"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R46",
+  "doi": "10.1037/1082-989X.1.1.30",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Forming inferences about some intraclass correlation coefficients.",
+  "crossref_year": 1996,
+  "crossref_volume": "1",
+  "crossref_issue": "1",
+  "crossref_page": "30-46",
+  "crossref_container": "Psychological Methods",
+  "crossref_publisher": "American Psychological Association (APA)",
+  "crossref_authors": [
+   "McGraw",
+   "Wong"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R47",
+  "doi": "10.1007/BF02310555",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Coefficient Alpha and the Internal Structure of Tests",
+  "crossref_year": 1951,
+  "crossref_volume": "16",
+  "crossref_issue": "3",
+  "crossref_page": "297-334",
+  "crossref_container": "Psychometrika",
+  "crossref_publisher": "Cambridge University Press (CUP)",
+  "crossref_authors": [
+   "Cronbach"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R48",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": "0805830758"
+ },
+ {
+  "id": "R49",
+  "doi": "10.2307/2532051",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Concordance Correlation Coefficient to Evaluate Reproducibility",
+  "crossref_year": 1989,
+  "crossref_volume": "45",
+  "crossref_issue": "1",
+  "crossref_page": "255",
+  "crossref_container": "Biometrics",
+  "crossref_publisher": "JSTOR",
+  "crossref_authors": [
+   "Lin"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R50",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": null
+ },
+ {
+  "id": "R51",
+  "doi": "10.1007/978-1-4757-3456-0",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Generalizability Theory",
+  "crossref_year": 2001,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Springer New York",
+  "crossref_authors": [
+   "Brennan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R52",
+  "doi": "10.1080/00401706.1989.10488595",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Quick and Easy Analysis of Unreplicated Factorials",
+  "crossref_year": 1989,
+  "crossref_volume": "31",
+  "crossref_issue": "4",
+  "crossref_page": "469-473",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Lenth"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R53",
+  "doi": "10.1139/p66-090",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "LEAST-SQUARES FITTING OF A STRAIGHT LINE",
+  "crossref_year": 1966,
+  "crossref_volume": "44",
+  "crossref_issue": "5",
+  "crossref_page": "1079-1086",
+  "crossref_container": "Canadian Journal of Physics",
+  "crossref_publisher": "Canadian Science Publishing",
+  "crossref_authors": [
+   "York"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R54",
+  "doi": "10.1139/p68-523",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Least-squares fitting of a straight line",
+  "crossref_year": 1968,
+  "crossref_volume": "46",
+  "crossref_issue": "16",
+  "crossref_page": "1845-1847",
+  "crossref_container": "Canadian Journal of Physics",
+  "crossref_publisher": "Canadian Science Publishing",
+  "crossref_authors": [
+   "Williamson"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R55",
+  "doi": "10.1080/14786440109462720",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "LIII.\n                    <i>On lines and planes of closest fit to systems of points in space</i>",
+  "crossref_year": 1901,
+  "crossref_volume": "2",
+  "crossref_issue": "11",
+  "crossref_page": "559-572",
+  "crossref_container": "The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Pearson"
+  ],
+  "title_ratio": 0.962
+ },
+ {
+  "id": "R56",
+  "doi": "10.5194/acp-8-5477-2008",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Technical Note: Review of methods for linear least-squares fitting of data and application to atmospheric chemistry problems",
+  "crossref_year": 2008,
+  "crossref_volume": "8",
+  "crossref_issue": "17",
+  "crossref_page": "5477-5487",
+  "crossref_container": "Atmospheric Chemistry and Physics",
+  "crossref_publisher": "Copernicus GmbH",
+  "crossref_authors": [
+   "Cantrell"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R57",
+  "doi": "10.5194/bg-14-17-2017",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The long-solved problem of the best-fit straight line: application to isotopic mixing lines",
+  "crossref_year": 2017,
+  "crossref_volume": "14",
+  "crossref_issue": "1",
+  "crossref_page": "17-29",
+  "crossref_container": "Biogeosciences",
+  "crossref_publisher": "Copernicus GmbH",
+  "crossref_authors": [
+   "Wehr",
+   "Saleska"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R58",
+  "doi": "10.1002/9780470316665",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measurement Error Models",
+  "crossref_year": 1987,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "Wiley Series in Probability and Statistics",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Fuller"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R59",
+  "doi": "10.1201/9781420010138",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measurement Error in Nonlinear Models",
+  "crossref_year": 2006,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Chapman and Hall/CRC",
+  "crossref_authors": [
+   "Carroll",
+   "Ruppert",
+   "Stefanski",
+   "Crainiceanu"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R60",
+  "doi": "10.1080/01621459.1994.10476871",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Simulation-Extrapolation Estimation in Parametric Measurement Error Models",
+  "crossref_year": 1994,
+  "crossref_volume": "89",
+  "crossref_issue": "428",
+  "crossref_page": "1314-1328",
+  "crossref_container": "Journal of the American Statistical Association",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Cook",
+   "Stefanski"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R61",
+  "doi": "10.1214/aos/1193342379",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Statistical Theory of Calibration",
+  "crossref_year": 1973,
+  "crossref_volume": "1",
+  "crossref_issue": "1",
+  "crossref_page": "1-37",
+  "crossref_container": "The Annals of Statistics",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Scheffe"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R62",
+  "doi": "10.1093/biomet/54.1-2.133",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Unlimited simultaneous discrimination intervals in regression",
+  "crossref_year": 1967,
+  "crossref_volume": "54",
+  "crossref_issue": "1-2",
+  "crossref_page": "133-145",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "LIEBERMAN",
+   "MILLER",
+   "HAMILTON"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R63",
+  "doi": "10.2307/1403690",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistical Calibration: A Review",
+  "crossref_year": 1991,
+  "crossref_volume": "59",
+  "crossref_issue": "3",
+  "crossref_page": "309",
+  "crossref_container": "International Statistical Review / Revue Internationale de Statistique",
+  "crossref_publisher": "JSTOR",
+  "crossref_authors": [
+   "Osborne"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R64",
+  "doi": "10.1214/aoms/1177732214",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Interpretation of Certain Regression Methods and Their Use in Biological and Industrial Research",
+  "crossref_year": 1939,
+  "crossref_volume": "10",
+  "crossref_issue": "2",
+  "crossref_page": "162-186",
+  "crossref_container": "The Annals of Mathematical Statistics",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Eisenhart"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R65",
+  "doi": "10.1080/01621459.1970.10481085",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Bayesian Look at Inverse Linear Regression",
+  "crossref_year": 1970,
+  "crossref_volume": "65",
+  "crossref_issue": "329",
+  "crossref_page": "356-369",
+  "crossref_container": "Journal of the American Statistical Association",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Hoadley"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R66",
+  "doi": "10.1214/aos/1176350597",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Nonexistence of 100$(1 - \\alpha)$% Confidence Sets of Finite Expected Diameter in Errors-in-Variables and Related Models",
+  "crossref_year": 1987,
+  "crossref_volume": "15",
+  "crossref_issue": "4",
+  "crossref_page": "1351-1362",
+  "crossref_container": "The Annals of Statistics",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Gleser",
+   "Hwang"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R67",
+  "doi": "10.1021/ac60290a013",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Decision and detection limits for calibration curves",
+  "crossref_year": 1970,
+  "crossref_volume": "42",
+  "crossref_issue": "8",
+  "crossref_page": "849-855",
+  "crossref_container": "Analytical Chemistry",
+  "crossref_publisher": "American Chemical Society (ACS)",
+  "crossref_authors": [
+   "Hubaux",
+   "Vos"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R68",
+  "doi": "10.1351/pac199567101699",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Nomenclature in evaluation of analytical methods including detection and quantification capabilities (IUPAC Recommendations 1995)",
+  "crossref_year": 1995,
+  "crossref_volume": "67",
+  "crossref_issue": "10",
+  "crossref_page": "1699-1723",
+  "crossref_container": "Pure and Applied Chemistry",
+  "crossref_publisher": "Walter de Gruyter GmbH",
+  "crossref_authors": [
+   "Currie"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R69",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/90839.html",
+  "isbn": null
+ },
+ {
+  "id": "R70",
+  "doi": "10.1002/9781118162729",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistics for Censored Environmental Data\n                    <i>Using Minitab® and R</i>: Helsel/Statistics for Environmental Data 2E",
+  "crossref_year": 2011,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "John Wiley & Sons, Inc.",
+  "crossref_authors": [
+   "Helsel"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R71",
+  "doi": "10.1080/01621459.1998.10474111",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Estimation of a Common Mean and Weighted Means Statistics",
+  "crossref_year": 1998,
+  "crossref_volume": "93",
+  "crossref_issue": "441",
+  "crossref_page": "303-308",
+  "crossref_container": "Journal of the American Statistical Association",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Rukhin",
+   "Vangel"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R72",
+  "doi": "10.1088/1681-7575/aa6c0e",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Consensus building for interlaboratory studies, key comparisons, and meta-analysis",
+  "crossref_year": 2017,
+  "crossref_volume": "54",
+  "crossref_issue": "3",
+  "crossref_page": "S34-S62",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Koepke",
+   "Lafarge",
+   "Possolo",
+   "Toman"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R73",
+  "doi": "10.1103/PhysRev.40.207",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Calculation of Errors by the Method of Least Squares",
+  "crossref_year": 1932,
+  "crossref_volume": "40",
+  "crossref_issue": "2",
+  "crossref_page": "207-227",
+  "crossref_container": "Physical Review",
+  "crossref_publisher": "American Physical Society (APS)",
+  "crossref_authors": [
+   "Birge"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R74",
+  "doi": "10.1088/0026-1394/39/6/10",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The evaluation of key comparison data",
+  "crossref_year": 2002,
+  "crossref_volume": "39",
+  "crossref_issue": "6",
+  "crossref_page": "589-595",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Cox"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R75",
+  "doi": "10.1007/s00769-011-0803-0",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Dark uncertainty",
+  "crossref_year": 2011,
+  "crossref_volume": "16",
+  "crossref_issue": "10",
+  "crossref_page": "483-487",
+  "crossref_container": "Accreditation and Quality Assurance",
+  "crossref_publisher": "Springer Science and Business Media LLC",
+  "crossref_authors": [
+   "Thompson",
+   "Ellison"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R76",
+  "doi": "10.1002/sim.1186",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Quantifying heterogeneity in a meta‐analysis",
+  "crossref_year": 2002,
+  "crossref_volume": "21",
+  "crossref_issue": "11",
+  "crossref_page": "1539-1558",
+  "crossref_container": "Statistics in Medicine",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Higgins",
+   "Thompson"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R77",
+  "doi": "10.3102/10769986030003261",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bias and Efficiency of Meta-Analytic Variance Estimators in the Random-Effects Model",
+  "crossref_year": 2005,
+  "crossref_volume": "30",
+  "crossref_issue": "3",
+  "crossref_page": "261-293",
+  "crossref_container": "Journal of Educational and Behavioral Statistics",
+  "crossref_publisher": "American Educational Research Association (AERA)",
+  "crossref_authors": [
+   "Viechtbauer"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R78",
+  "doi": "10.1002/sim.1482",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Improved tests for a random effects meta‐regression with a single covariate",
+  "crossref_year": 2003,
+  "crossref_volume": "22",
+  "crossref_issue": "17",
+  "crossref_page": "2693-2710",
+  "crossref_container": "Statistics in Medicine",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Knapp",
+   "Hartung"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R79",
+  "doi": "10.1039/AN9891401693",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Robust statistics–how not to reject outliers. Part 1. Basic concepts",
+  "crossref_year": 1989,
+  "crossref_volume": "114",
+  "crossref_issue": "12",
+  "crossref_page": "1693-1697",
+  "crossref_container": "The Analyst",
+  "crossref_publisher": "Royal Society of Chemistry (RSC)",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R80",
+  "doi": "10.1037/h0028106",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Large sample standard errors of kappa and weighted kappa.",
+  "crossref_year": 1969,
+  "crossref_volume": "72",
+  "crossref_issue": "5",
+  "crossref_page": "323-327",
+  "crossref_container": "Psychological Bulletin",
+  "crossref_publisher": "American Psychological Association (APA)",
+  "crossref_authors": [
+   "Fleiss",
+   "Cohen",
+   "Everitt"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R81",
+  "doi": "10.1177/001316447303300309",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Equivalence of Weighted Kappa and the Intraclass Correlation Coefficient as Measures of Reliability",
+  "crossref_year": 1973,
+  "crossref_volume": "33",
+  "crossref_issue": "3",
+  "crossref_page": "613-619",
+  "crossref_container": "Educational and Psychological Measurement",
+  "crossref_publisher": "SAGE Publications",
+  "crossref_authors": [
+   "Fleiss",
+   "Cohen"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R82",
+  "doi": "10.1016/0895-4356(93)90018-V",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bias, prevalence and kappa",
+  "crossref_year": 1993,
+  "crossref_volume": "46",
+  "crossref_issue": "5",
+  "crossref_page": "423-429",
+  "crossref_container": "Journal of Clinical Epidemiology",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Byrt",
+   "Bishop",
+   "Carlin"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R83",
+  "doi": "10.1016/0895-4356(90)90158-L",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "High agreement but low Kappa: I. the problems of two paradoxes",
+  "crossref_year": 1990,
+  "crossref_volume": "43",
+  "crossref_issue": "6",
+  "crossref_page": "543-549",
+  "crossref_container": "Journal of Clinical Epidemiology",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Feinstein",
+   "Cicchetti"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R84",
+  "doi": "10.1348/000711006X126600",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Computing inter‐rater reliability and its variance in the presence of high agreement",
+  "crossref_year": 2008,
+  "crossref_volume": "61",
+  "crossref_issue": "1",
+  "crossref_page": "29-48",
+  "crossref_container": "British Journal of Mathematical and Statistical Psychology",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Gwet"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R85",
+  "doi": "10.1111/j.1468-2958.2004.tb00738.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Reliability in Content Analysis.: Some Common Misconceptions and Recommendations",
+  "crossref_year": 2004,
+  "crossref_volume": "30",
+  "crossref_issue": "3",
+  "crossref_page": "411-433",
+  "crossref_container": "Human Communication Research",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Krippendorff"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R86",
+  "doi": "10.1177/096228029900800204",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measuring agreement in method comparison studies",
+  "crossref_year": 1999,
+  "crossref_volume": "8",
+  "crossref_issue": "2",
+  "crossref_page": "135-160",
+  "crossref_container": "Statistical Methods in Medical Research",
+  "crossref_publisher": "SAGE Publications",
+  "crossref_authors": [
+   "Bland",
+   "Altman"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R87",
+  "doi": "10.1080/10543400701329422",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Agreement Between Methods of Measurement with Multiple Observations Per Individual",
+  "crossref_year": 2007,
+  "crossref_volume": "17",
+  "crossref_issue": "4",
+  "crossref_page": "571-582",
+  "crossref_container": "Journal of Biopharmaceutical Statistics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Bland",
+   "Altman"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R88",
+  "doi": "10.1111/j.0006-341X.2000.00324.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Corrections",
+  "crossref_year": 2000,
+  "crossref_volume": "56",
+  "crossref_issue": "1",
+  "crossref_page": "324-325",
+  "crossref_container": "Biometrics",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R89",
+  "doi": "10.1080/10543400701376480",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "An Overview on Assessing Agreement with Continuous Measurements",
+  "crossref_year": 2007,
+  "crossref_volume": "17",
+  "crossref_issue": "4",
+  "crossref_page": "529-569",
+  "crossref_container": "Journal of Biopharmaceutical Statistics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Barnhart",
+   "Haber",
+   "Lin"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R90",
+  "doi": "10.1111/j.2044-8295.1910.tb00206.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "CORRELATION CALCULATED FROM FAULTY DATA",
+  "crossref_year": 1910,
+  "crossref_volume": "3",
+  "crossref_issue": "3",
+  "crossref_page": "271-295",
+  "crossref_container": "British Journal of Psychology, 1904-1920",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "SPEARMAN"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R91",
+  "doi": "10.1111/j.2044-8295.1910.tb00207.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "SOME EXPERIMENTAL RESULTS IN THE CORRELATION OF MENTAL ABILITIES\n                    <sup>1</sup>",
+  "crossref_year": 1910,
+  "crossref_volume": "3",
+  "crossref_issue": "3",
+  "crossref_page": "296-322",
+  "crossref_container": "British Journal of Psychology, 1904-1920",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "BROWN"
+  ],
+  "title_ratio": 0.985
+ },
+ {
+  "id": "R92",
+  "doi": "10.1007/s11336-008-9102-z",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Coefficients Alpha, Beta, Omega, and the glb: Comments on Sijtsma",
+  "crossref_year": 2009,
+  "crossref_volume": "74",
+  "crossref_issue": "1",
+  "crossref_page": "145-154",
+  "crossref_container": "Psychometrika",
+  "crossref_publisher": "Cambridge University Press (CUP)",
+  "crossref_authors": [
+   "Revelle",
+   "Zinbarg"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R93",
+  "doi": "10.1007/s11336-008-9101-0",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha",
+  "crossref_year": 2009,
+  "crossref_volume": "74",
+  "crossref_issue": "1",
+  "crossref_page": "107-120",
+  "crossref_container": "Psychometrika",
+  "crossref_publisher": "Cambridge University Press (CUP)",
+  "crossref_authors": [
+   "Sijtsma"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R94",
+  "doi": "10.1002/(SICI)1097-0258(19980115)17:1<101::AID-SIM727>3.0.CO;2-E",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Sample size and optimal designs for reliability studies",
+  "crossref_year": 1998,
+  "crossref_volume": "17",
+  "crossref_issue": "1",
+  "crossref_page": "101-110",
+  "crossref_container": "Statistics in Medicine",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Walter",
+   "Eliasziw",
+   "Donner"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R95",
+  "doi": "10.1137/1.9780898718379",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Design and Analysis of Gauge R&amp;R Studies: Making Decisions with Confidence Intervals in Random and Mixed ANOVA Models",
+  "crossref_year": 2005,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Society for Industrial and Applied Mathematics",
+  "crossref_authors": [
+   "Burdick",
+   "Borror",
+   "Montgomery"
+  ],
+  "title_ratio": 0.983
+ },
+ {
+  "id": "R96",
+  "doi": "10.2307/3002019",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "An Approximate Distribution of Estimates of Variance Components",
+  "crossref_year": 1946,
+  "crossref_volume": "2",
+  "crossref_issue": "6",
+  "crossref_page": "110",
+  "crossref_container": "Biometrics Bulletin",
+  "crossref_publisher": "JSTOR",
+  "crossref_authors": [
+   "Satterthwaite"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R97",
+  "doi": "10.1093/biomet/34.1-2.28",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "THE GENERALIZATION OF ‘STUDENT'S’ PROBLEM WHEN SEVERAL DIFFERENT POPULATION VARLANCES ARE INVOLVED",
+  "crossref_year": 1947,
+  "crossref_volume": "34",
+  "crossref_issue": "1-2",
+  "crossref_page": "28-35",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "WELCH"
+  ],
+  "title_ratio": 0.99
+ },
+ {
+  "id": "R98",
+  "doi": "10.1080/01621459.1980.10477565",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Confidence Intervals on Nonnegative Linear Combinations of Variances",
+  "crossref_year": 1980,
+  "crossref_volume": "75",
+  "crossref_issue": "372",
+  "crossref_page": "869-873",
+  "crossref_container": "Journal of the American Statistical Association",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Graybill",
+   "Wang"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R99",
+  "doi": "10.2307/2533558",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood",
+  "crossref_year": 1997,
+  "crossref_volume": "53",
+  "crossref_issue": "3",
+  "crossref_page": "983",
+  "crossref_container": "Biometrics",
+  "crossref_publisher": "JSTOR",
+  "crossref_authors": [
+   "Kenward",
+   "Roger"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R100",
+  "doi": "10.1080/00401706.1961.10489951",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The 2<sup><i>k</i></sup>—<sup><i>p</i></sup>Fractional Factorial Designs",
+  "crossref_year": 1961,
+  "crossref_volume": "3",
+  "crossref_issue": "3",
+  "crossref_page": "311-351",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Box",
+   "Hunter"
+  ],
+  "title_ratio": 0.916
+ },
+ {
+  "id": "R101",
+  "doi": "10.1093/biomet/33.4.305",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "THE DESIGN OF OPTIMUM MULTIFACTORIAL EXPERIMENTS",
+  "crossref_year": 1946,
+  "crossref_volume": "33",
+  "crossref_issue": "4",
+  "crossref_page": "305-325",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "PLACKETT",
+   "BURMAN"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R102",
+  "doi": "10.1111/j.2517-6161.1951.tb00067.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On the Experimental Attainment of Optimum Conditions",
+  "crossref_year": 1951,
+  "crossref_volume": "13",
+  "crossref_issue": "1",
+  "crossref_page": "1-38",
+  "crossref_container": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Box",
+   "Wilson"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R103",
+  "doi": "10.1080/00401706.1960.10489912",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Some New Three Level Designs for the Study of Quantitative Variables",
+  "crossref_year": 1960,
+  "crossref_volume": "2",
+  "crossref_issue": "4",
+  "crossref_page": "455-475",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Box",
+   "Behnken"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R104",
+  "doi": "10.1080/00401706.1980.10486210",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Minimum Aberration 2<sup><i>k</i>–<i>p</i></sup>Designs",
+  "crossref_year": 1980,
+  "crossref_volume": "22",
+  "crossref_issue": "4",
+  "crossref_page": "601-608",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Fries",
+   "Hunter"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R105",
+  "doi": "10.1080/00401706.1959.10489866",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Use of Half-Normal Plots in Interpreting Factorial Two-Level Experiments",
+  "crossref_year": 1959,
+  "crossref_volume": "1",
+  "crossref_issue": "4",
+  "crossref_page": "311-341",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Daniel"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R106",
+  "doi": "10.1080/00224065.2012.11917877",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Constructing Definitive Screening Designs Using Conference Matrices",
+  "crossref_year": 2012,
+  "crossref_volume": "44",
+  "crossref_issue": "1",
+  "crossref_page": "2-8",
+  "crossref_container": "Journal of Quality Technology",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Xiao",
+   "Lin",
+   "Bai"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R107",
+  "doi": "10.1111/j.2517-6161.1958.tb00299.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Experiments with Mixtures",
+  "crossref_year": 1958,
+  "crossref_volume": "20",
+  "crossref_issue": "2",
+  "crossref_page": "344-360",
+  "crossref_container": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Scheffé"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R108",
+  "doi": "10.1080/00224065.2009.11917790",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Split-Plot Designs: What, Why, and How",
+  "crossref_year": 2009,
+  "crossref_volume": "41",
+  "crossref_issue": "4",
+  "crossref_page": "340-361",
+  "crossref_container": "Journal of Quality Technology",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Jones",
+   "Nachtsheim"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R109",
+  "doi": "10.1198/000313001300339897",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Abuse of Power: The Pervasive Fallacy of Power Calculations for Data Analysis",
+  "crossref_year": 2001,
+  "crossref_volume": "55",
+  "crossref_issue": "1",
+  "crossref_page": "19-24",
+  "crossref_container": "The American Statistician",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Hoenig",
+   "Heisey"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R110",
+  "doi": "10.1198/000313001317098149",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Some Practical Guidelines for Effective Sample Size Determination",
+  "crossref_year": 2001,
+  "crossref_volume": "55",
+  "crossref_issue": "3",
+  "crossref_page": "187-193",
+  "crossref_container": "The American Statistician",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Lenth"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R111",
+  "doi": "10.1002/pst.175",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Assurance in clinical trial design",
+  "crossref_year": 2005,
+  "crossref_volume": "4",
+  "crossref_issue": "3",
+  "crossref_page": "187-201",
+  "crossref_container": "Pharmaceutical Statistics",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "O'Hagan",
+   "Stevens",
+   "Campbell"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R112",
+  "doi": "10.1093/biomet/70.3.659",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Discrete sequential boundaries for clinical trials",
+  "crossref_year": 1983,
+  "crossref_volume": "70",
+  "crossref_issue": "3",
+  "crossref_page": "659-663",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "GORDON LAN",
+   "DEMETS"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R113",
+  "doi": "10.2307/2530245",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A Multiple Testing Procedure for Clinical Trials",
+  "crossref_year": 1979,
+  "crossref_volume": "35",
+  "crossref_issue": "3",
+  "crossref_page": "549",
+  "crossref_container": "Biometrics",
+  "crossref_publisher": "JSTOR",
+  "crossref_authors": [
+   "O'Brien",
+   "Fleming"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R114",
+  "doi": "10.1093/biomet/64.2.191",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Group sequential methods in the design and analysis of clinical trials",
+  "crossref_year": 1977,
+  "crossref_volume": "64",
+  "crossref_issue": "2",
+  "crossref_page": "191-199",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "POCOCK"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R115",
+  "doi": "10.1214/23-STS894",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Game-Theoretic Statistics and Safe Anytime-Valid Inference",
+  "crossref_year": 2023,
+  "crossref_volume": "38",
+  "crossref_issue": "4",
+  "crossref_page": "576-601",
+  "crossref_container": "Statistical Science",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Ramdas",
+   "Grünwald",
+   "Vovk",
+   "Shafer"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R116",
+  "doi": "10.1109/PROC.1966.4634",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistics of atomic frequency standards",
+  "crossref_year": 1966,
+  "crossref_volume": "54",
+  "crossref_issue": "2",
+  "crossref_page": "221-230",
+  "crossref_container": "Proceedings of the IEEE",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "Allan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R117",
+  "doi": "10.1109/TIM.2007.908635",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Analysis and Modeling of Inertial Sensors Using Allan Variance",
+  "crossref_year": 2008,
+  "crossref_volume": "57",
+  "crossref_issue": "1",
+  "crossref_page": "140-149",
+  "crossref_container": "IEEE Transactions on Instrumentation and Measurement",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "El-Sheimy",
+   "Hou",
+   "Niu"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R118",
+  "doi": "10.1109/TAU.1967.1161901",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms",
+  "crossref_year": 1967,
+  "crossref_volume": "15",
+  "crossref_issue": "2",
+  "crossref_page": "70-73",
+  "crossref_container": "IEEE Transactions on Audio and Electroacoustics",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "Welch"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R119",
+  "doi": "10.1109/PROC.1978.10837",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On the use of windows for harmonic analysis with the discrete Fourier transform",
+  "crossref_year": 1978,
+  "crossref_volume": "66",
+  "crossref_issue": "1",
+  "crossref_page": "51-83",
+  "crossref_container": "Proceedings of the IEEE",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "Harris"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R120",
+  "doi": "10.1007/BF00648343",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Least-squares frequency analysis of unequally spaced data",
+  "crossref_year": 1976,
+  "crossref_volume": "39",
+  "crossref_issue": "2",
+  "crossref_page": "447-462",
+  "crossref_container": "Astrophysics and Space Science",
+  "crossref_publisher": "Springer Science and Business Media LLC",
+  "crossref_authors": [
+   "Lomb"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R121",
+  "doi": "10.1086/160554",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Studies in astronomical time series analysis. II - Statistical aspects of spectral analysis of unevenly spaced data",
+  "crossref_year": 1982,
+  "crossref_volume": "263",
+  "crossref_issue": null,
+  "crossref_page": "835",
+  "crossref_container": "The Astrophysical Journal",
+  "crossref_publisher": "American Astronomical Society",
+  "crossref_authors": [
+   "Scargle"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R122",
+  "doi": "10.1090/S0025-5718-1965-0178586-1",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "An algorithm for the machine calculation of complex Fourier series",
+  "crossref_year": 1965,
+  "crossref_volume": "19",
+  "crossref_issue": "90",
+  "crossref_page": "297-301",
+  "crossref_container": "Mathematics of Computation",
+  "crossref_publisher": "American Mathematical Society (AMS)",
+  "crossref_authors": [
+   "Cooley",
+   "Tukey"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R123",
+  "doi": "10.1088/0026-1394/47/5/003",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Deconvolution filters for the analysis of dynamic measurement processes: a tutorial",
+  "crossref_year": 2010,
+  "crossref_volume": "47",
+  "crossref_issue": "5",
+  "crossref_page": "522-533",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Eichstädt",
+   "Elster",
+   "Esward",
+   "Hessling"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R124",
+  "doi": "10.1088/0957-0233/27/5/055001",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "GUM2DFT—a software tool for uncertainty evaluation of transient signals in the frequency domain",
+  "crossref_year": 2016,
+  "crossref_volume": "27",
+  "crossref_issue": "5",
+  "crossref_page": "055001",
+  "crossref_container": "Measurement Science and Technology",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Eichstädt",
+   "Wilkens"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R125",
+  "doi": "10.1088/0026-1394/45/4/013",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Uncertainty evaluation for dynamic measurements modelled by a linear time-invariant system",
+  "crossref_year": 2008,
+  "crossref_volume": "45",
+  "crossref_issue": "4",
+  "crossref_page": "464-473",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Elster",
+   "Link"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R126",
+  "doi": "10.1088/0957-0233/20/5/055104",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Uncertainty evaluation for IIR (infinite impulse response) filtering using a state-space approach",
+  "crossref_year": 2009,
+  "crossref_volume": "20",
+  "crossref_issue": "5",
+  "crossref_page": "055104",
+  "crossref_container": "Measurement Science and Technology",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Link",
+   "Elster"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R127",
+  "doi": "10.1137/1.9780898718836",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Discrete Inverse Problems: Insight and Algorithms",
+  "crossref_year": 2010,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Society for Industrial and Applied Mathematics",
+  "crossref_authors": [
+   "Hansen"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R128",
+  "doi": "10.1017/CBO9780511622762",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Spectral Analysis for Physical Applications",
+  "crossref_year": 1993,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Cambridge University Press",
+  "crossref_authors": [
+   "Percival",
+   "Walden"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R129",
+  "doi": "10.1109/ACC.1997.609105",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A non-divergent estimation algorithm in the presence of unknown correlations",
+  "crossref_year": 1997,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": "2369-2373 vol.4",
+  "crossref_container": "Proceedings of the 1997 American Control Conference (Cat. No.97CH36041)",
+  "crossref_publisher": "IEEE",
+  "crossref_authors": [
+   "Julier",
+   "Uhlmann"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R130",
+  "doi": "10.1002/0471221279",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Estimation with Applications to Tracking and Navigation: Theory, Algorithms and Software",
+  "crossref_year": 2002,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Bar‐Shalom",
+   "Li",
+   "Kirubarajan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R131",
+  "doi": "10.1111/1467-9868.00294",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bayesian Calibration of Computer Models",
+  "crossref_year": 2001,
+  "crossref_volume": "63",
+  "crossref_issue": "3",
+  "crossref_page": "425-464",
+  "crossref_container": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Kennedy",
+   "O'Hagan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R132",
+  "doi": "10.1088/0266-5611/30/11/114007",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Learning about physical parameters: the importance of model discrepancy",
+  "crossref_year": 2014,
+  "crossref_volume": "30",
+  "crossref_issue": "11",
+  "crossref_page": "114007",
+  "crossref_container": "Inverse Problems",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Brynjarsdóttir",
+   "OʼHagan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R133",
+  "doi": "10.1093/bioinformatics/btp358",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood",
+  "crossref_year": 2009,
+  "crossref_volume": "25",
+  "crossref_issue": "15",
+  "crossref_page": "1923-1929",
+  "crossref_container": "Bioinformatics",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Raue",
+   "Kreutz",
+   "Maiwald",
+   "Bachmann",
+   "Schilling",
+   "Klingmüller",
+   "Timmer"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R134",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://arxiv.org/abs/1804.06788",
+  "isbn": null
+ },
+ {
+  "id": "R135",
+  "doi": "10.1007/b138659",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistical and Computational Inverse Problems",
+  "crossref_year": 2005,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "Applied Mathematical Sciences",
+  "crossref_publisher": "Springer New York",
+  "crossref_authors": [
+   "Kaipio",
+   "Somersalo"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R136",
+  "doi": "10.1137/1.9780898719109",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Optimal Design of Experiments",
+  "crossref_year": 2006,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Society for Industrial and Applied Mathematics",
+  "crossref_authors": [
+   "Pukelsheim"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R137",
+  "doi": "10.1214/ss/1177009939",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bayesian Experimental Design: A Review",
+  "crossref_year": 1995,
+  "crossref_volume": "10",
+  "crossref_issue": "3",
+  "crossref_page": "273-304",
+  "crossref_container": "Statistical Science",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Chaloner",
+   "Verdinelli"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R138",
+  "doi": "10.1214/aoms/1177728069",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On a Measure of the Information Provided by an Experiment",
+  "crossref_year": 1956,
+  "crossref_volume": "27",
+  "crossref_issue": "4",
+  "crossref_page": "986-1005",
+  "crossref_container": "The Annals of Mathematical Statistics",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Lindley"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R139",
+  "doi": "10.1198/1061860032012",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Estimating Expected Information Gains for Experimental Designs With Application to the Random Fatigue-Limit Model",
+  "crossref_year": 2003,
+  "crossref_volume": "12",
+  "crossref_issue": "3",
+  "crossref_page": "585-603",
+  "crossref_container": "Journal of Computational and Graphical Statistics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Ryan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R140",
+  "doi": "10.1214/23-STS915",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Modern Bayesian Experimental Design",
+  "crossref_year": 2024,
+  "crossref_volume": "39",
+  "crossref_issue": "1",
+  "crossref_page": "100-114",
+  "crossref_container": "Statistical Science",
+  "crossref_publisher": "Institute of Mathematical Statistics",
+  "crossref_authors": [
+   "Rainforth",
+   "Foster",
+   "Ivanova",
+   "Bickford Smith"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R141",
+  "doi": "10.4153/CJM-1960-030-4",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The Equivalence of Two Extremum Problems",
+  "crossref_year": 1960,
+  "crossref_volume": "12",
+  "crossref_issue": null,
+  "crossref_page": "363-366",
+  "crossref_container": "Canadian Journal of Mathematics",
+  "crossref_publisher": "Canadian Mathematical Society",
+  "crossref_authors": [
+   "Kiefer",
+   "Wolfowitz"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R142",
+  "doi": "10.1007/BF01588971",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "An analysis of approximations for maximizing submodular set functions—I",
+  "crossref_year": 1978,
+  "crossref_volume": "14",
+  "crossref_issue": "1",
+  "crossref_page": "265-294",
+  "crossref_container": "Mathematical Programming",
+  "crossref_publisher": "Springer Science and Business Media LLC",
+  "crossref_authors": [
+   "Nemhauser",
+   "Wolsey",
+   "Fisher"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R143",
+  "doi": "10.1109/TSSC.1966.300074",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Information Value Theory",
+  "crossref_year": 1966,
+  "crossref_volume": "2",
+  "crossref_issue": "1",
+  "crossref_page": "22-26",
+  "crossref_container": "IEEE Transactions on Systems Science and Cybernetics",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "Howard"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R144",
+  "doi": "10.1088/0026-1394/51/4/S206",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Using measurement uncertainty in decision-making and conformity assessment",
+  "crossref_year": 2014,
+  "crossref_volume": "51",
+  "crossref_issue": "4",
+  "crossref_page": "S206-S218",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Pendrill"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R145",
+  "doi": "10.1177/0272989X04263162",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Expected Value of Sample Information Calculations in Medical Decision Modeling",
+  "crossref_year": 2004,
+  "crossref_volume": "24",
+  "crossref_issue": "2",
+  "crossref_page": "207-227",
+  "crossref_container": "Medical Decision Making",
+  "crossref_publisher": "SAGE Publications",
+  "crossref_authors": [
+   "Ades",
+   "Lu",
+   "Claxton"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R146",
+  "status": "no_doi",
+  "type": "web",
+  "url": "https://www.eurachem.org/index.php/publications/guides/uncertcompliance",
+  "isbn": "978-0-948926-38-9"
+ },
+ {
+  "id": "R147",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://www.iso.org/standard/70137.html",
+  "isbn": null
+ },
+ {
+  "id": "R148",
+  "doi": "10.6028/jres.103.005",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Metrological timelines in traceability",
+  "crossref_year": 1998,
+  "crossref_volume": "103",
+  "crossref_issue": "1",
+  "crossref_page": "93",
+  "crossref_container": "Journal of Research of the National Institute of Standards and Technology",
+  "crossref_publisher": "National Institute of Standards and Technology (NIST)",
+  "crossref_authors": [
+   "Ehrlich",
+   "Rasberry"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R149",
+  "doi": "10.1038/sdata.2016.18",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "The FAIR Guiding Principles for scientific data management and stewardship",
+  "crossref_year": 2016,
+  "crossref_volume": "3",
+  "crossref_issue": "1",
+  "crossref_page": "160018",
+  "crossref_container": "Scientific Data",
+  "crossref_publisher": "Springer Science and Business Media LLC",
+  "crossref_authors": [
+   "Wilkinson",
+   "Dumontier",
+   "Aalbersberg",
+   "Appleton",
+   "Axton",
+   "Baak",
+   "Blomberg",
+   "Boiten",
+   "da Silva Santos",
+   "Bourne",
+   "Bouwman",
+   "Brookes",
+   "Clark",
+   "Crosas",
+   "Dillo",
+   "Dumon",
+   "Edmunds",
+   "Evelo",
+   "Finkers",
+   "Gonzalez-Beltran",
+   "Gray",
+   "Groth",
+   "Goble",
+   "Grethe",
+   "Heringa",
+   "’t Hoen",
+   "Hooft",
+   "Kuhn",
+   "Kok",
+   "Kok",
+   "Lusher",
+   "Martone",
+   "Mons",
+   "Packer",
+   "Persson",
+   "Rocca-Serra",
+   "Roos",
+   "van Schaik",
+   "Sansone",
+   "Schultes",
+   "Sengstag",
+   "Slater",
+   "Strawn",
+   "Swertz",
+   "Thompson",
+   "van der Lei",
+   "van Mulligen",
+   "Velterop",
+   "Waagmeester",
+   "Wittenburg",
+   "Wolstencroft",
+   "Zhao",
+   "Mons"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R150",
+  "doi": "10.1093/biomet/63.3.581",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Inference and missing data",
+  "crossref_year": 1976,
+  "crossref_volume": "63",
+  "crossref_issue": "3",
+  "crossref_page": "581-592",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "RUBIN"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R151",
+  "doi": "10.1002/9781119482260",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistical Analysis with Missing Data, Third Edition",
+  "crossref_year": 2019,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "Wiley Series in Probability and Statistics",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Little",
+   "Rubin"
+  ],
+  "title_ratio": 0.961
+ },
+ {
+  "id": "R152",
+  "doi": "10.1093/biomet/41.1-2.100",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "CONTINUOUS INSPECTION SCHEMES",
+  "crossref_year": 1954,
+  "crossref_volume": "41",
+  "crossref_issue": "1-2",
+  "crossref_page": "100-115",
+  "crossref_container": "Biometrika",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "PAGE"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R153",
+  "doi": "10.1080/00401706.1959.10489860",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Control Chart Tests Based on Geometric Moving Averages",
+  "crossref_year": 1959,
+  "crossref_volume": "1",
+  "crossref_issue": "3",
+  "crossref_page": "239-250",
+  "crossref_container": "Technometrics",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Roberts"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R154",
+  "doi": "10.1080/01621459.1993.10476408",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Alternatives to the Median Absolute Deviation",
+  "crossref_year": 1993,
+  "crossref_volume": "88",
+  "crossref_issue": "424",
+  "crossref_page": "1273-1283",
+  "crossref_container": "Journal of the American Statistical Association",
+  "crossref_publisher": "Informa UK Limited",
+  "crossref_authors": [
+   "Rousseeuw",
+   "Croux"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R155",
+  "doi": "10.1088/1681-7575/ab1705",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Applying principles of metrology to historical Earth observations from satellites",
+  "crossref_year": 2019,
+  "crossref_volume": "56",
+  "crossref_issue": "3",
+  "crossref_page": "032002",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Mittaz",
+   "Merchant",
+   "Woolliams"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R156",
+  "doi": "10.1016/0022-2496(64)90015-X",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Simultaneous conjoint measurement: A new type of fundamental measurement",
+  "crossref_year": 1964,
+  "crossref_volume": "1",
+  "crossref_issue": "1",
+  "crossref_page": "1-27",
+  "crossref_container": "Journal of Mathematical Psychology",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Luce",
+   "Tukey"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R157",
+  "doi": "10.1111/j.2044-8295.1997.tb02641.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Quantitative science and the definition of\n                    <i>measurement</i>\n                    in psychology",
+  "crossref_year": 1997,
+  "crossref_volume": "88",
+  "crossref_issue": "3",
+  "crossref_page": "355-383",
+  "crossref_container": "British Journal of Psychology",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Michell"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R158",
+  "doi": "10.1007/978-3-031-22448-5",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measurement Across the Sciences: Developing a Shared Concept System for Measurement",
+  "crossref_year": 2023,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "Springer Series in Measurement Science and Technology",
+  "crossref_publisher": "Springer International Publishing",
+  "crossref_authors": [
+   "Mari",
+   "Wilson",
+   "Maul"
+  ],
+  "title_ratio": 0.932
+ },
+ {
+  "id": "R159",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": null
+ },
+ {
+  "id": "R160",
+  "doi": "10.6028/NIST.TN.1900",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+  "crossref_year": 2015,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "National Institute of Standards and Technology",
+  "crossref_authors": [
+   "Possolo"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R161",
+  "doi": "10.1063/1.4974274",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Invited Article: Concepts and tools for the evaluation of measurement uncertainty",
+  "crossref_year": 2017,
+  "crossref_volume": "88",
+  "crossref_issue": "1",
+  "crossref_page": "011301",
+  "crossref_container": "Review of Scientific Instruments",
+  "crossref_publisher": "AIP Publishing",
+  "crossref_authors": [
+   "Possolo",
+   "Iyer"
+  ],
+  "title_ratio": 0.889
+ },
+ {
+  "id": "R162",
+  "doi": "10.1088/0026-1394/40/5/305",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On use of Bayesian statistics to make the<i>Guide to the Expression of Uncertainty in Measurement</i>consistent",
+  "crossref_year": 2003,
+  "crossref_volume": "40",
+  "crossref_issue": "5",
+  "crossref_page": "235-248",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Kacker",
+   "Jones"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R163",
+  "doi": "10.1088/0026-1394/51/4/S159",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bayesian uncertainty analysis compared with the application of the GUM and its supplements",
+  "crossref_year": 2014,
+  "crossref_volume": "51",
+  "crossref_issue": "4",
+  "crossref_page": "S159-S166",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Elster"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R164",
+  "doi": "10.1088/0026-1394/49/6/702",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Revision of the ‘<i>Guide to the Expression of Uncertainty in Measurement</i>’",
+  "crossref_year": 2012,
+  "crossref_volume": "49",
+  "crossref_issue": "6",
+  "crossref_page": "702-705",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Bich",
+   "Cox",
+   "Dybkaer",
+   "Elster",
+   "Estler",
+   "Hibbert",
+   "Imai",
+   "Kool",
+   "Michotte",
+   "Nielsen",
+   "Pendrill",
+   "Sidney",
+   "Veen",
+   "Wöger"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R165",
+  "doi": "10.1039/AN9941902161",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Tutorial review. Calculating standard deviations and confidence intervals with a universally applicable spreadsheet technique",
+  "crossref_year": 1994,
+  "crossref_volume": "119",
+  "crossref_issue": "10",
+  "crossref_page": "2161",
+  "crossref_container": "The Analyst",
+  "crossref_publisher": "Royal Society of Chemistry (RSC)",
+  "crossref_authors": [
+   "Kragten"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R166",
+  "doi": "10.1017/CBO9781139135085",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Measurement Uncertainty and Probability",
+  "crossref_year": 2013,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Cambridge University Press",
+  "crossref_authors": [
+   "Willink"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R167",
+  "doi": "10.1088/0026-1394/47/3/023",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "A two-stage procedure for determining the number of trials in the application of a Monte Carlo method for uncertainty evaluation",
+  "crossref_year": 2010,
+  "crossref_volume": "47",
+  "crossref_issue": "3",
+  "crossref_page": "317-324",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Wübbeler",
+   "Harris",
+   "Cox",
+   "Elster"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R168",
+  "doi": "10.1088/0026-1394/51/4/S176",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "On a Monte Carlo method for measurement uncertainty evaluation and its implementation",
+  "crossref_year": 2014,
+  "crossref_volume": "51",
+  "crossref_issue": "4",
+  "crossref_page": "S176-S182",
+  "crossref_container": "Metrologia",
+  "crossref_publisher": "IOP Publishing",
+  "crossref_authors": [
+   "Harris",
+   "Cox"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R169",
+  "doi": "10.6028/NIST.TN.1297",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Guidelines for evaluating and expressing the uncertainty of NIST measurement results",
+  "crossref_year": 1994,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "National Bureau of Standards",
+  "crossref_authors": [
+   "Taylor"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R170",
+  "doi": "10.1016/j.cam.2005.09.027",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Statistical inverse problems: Discretization, model reduction and inverse crimes",
+  "crossref_year": 2007,
+  "crossref_volume": "198",
+  "crossref_issue": "2",
+  "crossref_page": "493-504",
+  "crossref_container": "Journal of Computational and Applied Mathematics",
+  "crossref_publisher": "Elsevier BV",
+  "crossref_authors": [
+   "Kaipio",
+   "Somersalo"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R171",
+  "doi": "10.1093/rpd/ncl095",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Bayesian decision threshold, detection limit and confidence limits in ionising-radiation measurement",
+  "crossref_year": 2006,
+  "crossref_volume": "121",
+  "crossref_issue": "1",
+  "crossref_page": "52-63",
+  "crossref_container": "Radiation Protection Dosimetry",
+  "crossref_publisher": "Oxford University Press (OUP)",
+  "crossref_authors": [
+   "Weise",
+   "Hübel",
+   "Rose",
+   "Schläger",
+   "Schrammel",
+   "Täschner",
+   "Michel"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R172",
+  "doi": "10.1111/j.1745-3984.1976.tb00003.x",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "THE SYMMETRY OF GENERALIZABILITY THEORY: APPLICATIONS TO EDUCATIONAL MEASUREMENT",
+  "crossref_year": 1976,
+  "crossref_volume": "13",
+  "crossref_issue": "2",
+  "crossref_page": "119-135",
+  "crossref_container": "Journal of Educational Measurement",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "CARDINET",
+   "TOURNEUR",
+   "ALLAL"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R173",
+  "status": "no_doi",
+  "type": "book",
+  "url": null,
+  "isbn": "0803937458"
+ },
+ {
+  "id": "R174",
+  "doi": "10.1002/9781118204221",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Experiments with Mixtures: Designs, Models, and the Analysis of Mixture Data",
+  "crossref_year": 2002,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "Wiley Series in Probability and Statistics",
+  "crossref_publisher": "Wiley",
+  "crossref_authors": [
+   "Cornell"
+  ],
+  "title_ratio": 0.924
+ },
+ {
+  "id": "R175",
+  "doi": "10.1093/oso/9780199296590.001.0001",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Optimum Experimental Designs, with SAS",
+  "crossref_year": 2007,
+  "crossref_volume": null,
+  "crossref_issue": null,
+  "crossref_page": null,
+  "crossref_container": "",
+  "crossref_publisher": "Oxford University PressOxford",
+  "crossref_authors": [
+   "Atkinson",
+   "Donev",
+   "Tobias"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R176",
+  "doi": "10.1109/PROC.1982.12433",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Spectrum estimation and harmonic analysis",
+  "crossref_year": 1982,
+  "crossref_volume": "70",
+  "crossref_issue": "9",
+  "crossref_page": "1055-1096",
+  "crossref_container": "Proceedings of the IEEE",
+  "crossref_publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "crossref_authors": [
+   "Thomson"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R177",
+  "doi": "10.1177/0272989X13505910",
+  "status": "metadata_match",
+  "problems": [],
+  "crossref_title": "Estimating Multiparameter Partial Expected Value of Perfect Information from a Probabilistic Sensitivity Analysis Sample: A Nonparametric Regression Approach",
+  "crossref_year": 2014,
+  "crossref_volume": "34",
+  "crossref_issue": "3",
+  "crossref_page": "311-326",
+  "crossref_container": "Medical Decision Making",
+  "crossref_publisher": "SAGE Publications",
+  "crossref_authors": [
+   "Strong",
+   "Oakley",
+   "Brennan"
+  ],
+  "title_ratio": 1.0
+ },
+ {
+  "id": "R178",
+  "status": "no_doi",
+  "type": "article",
+  "url": "https://proceedings.mlr.press/v80/rainforth18a.html",
+  "isbn": null
+ },
+ {
+  "id": "R179",
+  "status": "no_doi",
+  "type": "article",
+  "url": "https://jmlr.org/papers/v9/krause08a.html",
+  "isbn": null
+ },
+ {
+  "id": "R180",
+  "status": "no_doi",
+  "type": "standard",
+  "url": "https://standards.ieee.org/ieee/1139/7585",
+  "isbn": null
+ },
+ {
+  "id": "R181",
+  "status": "no_doi",
+  "type": "standard",
+  "url": null,
+  "isbn": "978-1-60-534211-5"
+ }
+]

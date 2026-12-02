@@ -1,0 +1,305 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    26
+   ]
+  ],
+  "date-time": "2026-11-26T20:03:39Z",
+  "timestamp": 1795723419040,
+  "version": "4.11.3"
+ },
+ "reference-count": 20,
+ "publisher": "American Physical Society (APS)",
+ "issue": "2",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1932,
+      4,
+      15
+     ]
+    ],
+    "date-time": "1932-04-15T00:00:00Z",
+    "timestamp": -1190160000000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "http://link.aps.org/licenses/aps-default-license"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Phys. Rev."
+ ],
+ "DOI": "10.1103/physrev.40.207",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2002,
+    7,
+    27
+   ]
+  ],
+  "date-time": "2002-07-27T00:26:33Z",
+  "timestamp": 1027729593000
+ },
+ "page": "207-227",
+ "source": "Crossref",
+ "is-referenced-by-count": 410,
+ "title": [
+  "The Calculation of Errors by the Method of Least Squares"
+ ],
+ "prefix": "10.1103",
+ "volume": "40",
+ "author": [
+  {
+   "given": "Raymond T.",
+   "family": "Birge",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "16",
+ "published-online": {
+  "date-parts": [
+   [
+    1932,
+    4,
+    15
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "PhysRev.40.207Cc1R1",
+   "doi-asserted-by": "crossref",
+   "first-page": "665",
+   "DOI": "10.1073/pnas.15.8.665",
+   "volume": "15",
+   "author": "J. B. Scarborough",
+   "year": "1929",
+   "journal-title": "Proc. Nat. Acad. Sci."
+  },
+  {
+   "key": "PhysRev.40.207Cc1R2",
+   "volume-title": "Numerical Mathematical Analysis",
+   "author": "verbatim",
+   "year": "1930"
+  },
+  {
+   "key": "PhysRev.40.207Cc3R1",
+   "volume-title": "Method of Least Squares",
+   "author": "M. Merriman"
+  },
+  {
+   "key": "PhysRev.40.207Cc3R2",
+   "volume-title": "Calculus of Observations",
+   "author": "Whittaker"
+  },
+  {
+   "key": "PhysRev.40.207Cc4R1",
+   "doi-asserted-by": "crossref",
+   "volume-title": "Theory of Measurements",
+   "author": "Tuttle",
+   "DOI": "10.2307/3602048"
+  },
+  {
+   "key": "PhysRev.40.207Cc4R2",
+   "volume-title": "Method of Least Squares",
+   "author": "G. C. Comstock"
+  },
+  {
+   "key": "PhysRev.40.207Cc4R4",
+   "doi-asserted-by": "crossref",
+   "volume-title": "Numerical Mathematical Analysis",
+   "author": "Scarborough",
+   "DOI": "10.1063/1.3050614"
+  },
+  {
+   "key": "PhysRev.40.207Cc6R1",
+   "volume-title": "Probability and Its Engineering Uses",
+   "author": "T. C. Fry"
+  },
+  {
+   "key": "PhysRev.40.207Cc12R1",
+   "volume-title": "book \"Measurement and Calculation",
+   "author": "N. R. Campbell"
+  },
+  {
+   "key": "PhysRev.40.207Cc12R2",
+   "volume-title": "Handbook of Mathematical Statistics",
+   "author": "H. L. Rietz"
+  },
+  {
+   "key": "PhysRev.40.207Cc12R4",
+   "doi-asserted-by": "crossref",
+   "first-page": "177",
+   "DOI": "10.1080/14786440208636030",
+   "volume": "39",
+   "author": "N. R. Campbell",
+   "year": "1920",
+   "journal-title": "Phil. Mag."
+  },
+  {
+   "key": "PhysRev.40.207Cc12R5",
+   "doi-asserted-by": "crossref",
+   "first-page": "745",
+   "DOI": "10.1080/14786443009461626",
+   "volume": "10",
+   "author": "N. R. Campbell",
+   "year": "1930",
+   "journal-title": "Phil. Mag."
+  },
+  {
+   "key": "PhysRev.40.207Cc12R6",
+   "doi-asserted-by": "crossref",
+   "first-page": "816",
+   "DOI": "10.1080/14786442408565264",
+   "volume": "47",
+   "author": "N. R. Campbell",
+   "year": "1924",
+   "journal-title": "Phil. Mag."
+  },
+  {
+   "key": "PhysRev.40.207Cc18R1",
+   "doi-asserted-by": "crossref",
+   "volume-title": "Theory of Measurements",
+   "author": "A. Palmer",
+   "DOI": "10.1126/science.41.1066.828"
+  },
+  {
+   "key": "PhysRev.40.207Cc20R1",
+   "doi-asserted-by": "crossref",
+   "first-page": "146",
+   "DOI": "10.1080/14786443109461671",
+   "volume": "11",
+   "author": "A. Palmer",
+   "year": "1931",
+   "journal-title": "Phil. Mag."
+  },
+  {
+   "key": "PhysRev.40.207Cc27R1",
+   "volume-title": "A Redetermination of Atomic Weights",
+   "author": "F. W. Clarke",
+   "year": "1920"
+  },
+  {
+   "key": "PhysRev.40.207Cc27R2",
+   "volume": "16",
+   "author": "Memoirs",
+   "journal-title": "Nat. Acad. Science"
+  },
+  {
+   "key": "PhysRev.40.207Cc28R1",
+   "volume-title": "Reviews of Modern Physics",
+   "author": "R. T. Birge",
+   "year": "1929"
+  },
+  {
+   "key": "PhysRev.40.207Cc28R2",
+   "author": "R. T. Birge",
+   "year": "1929",
+   "journal-title": "G.C."
+  },
+  {
+   "key": "PhysRev.40.207Cc31R1",
+   "volume-title": "Adjustment of Observations",
+   "author": "Wright"
+  }
+ ],
+ "container-title": [
+  "Physical Review"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://link.aps.org/article/10.1103/PhysRev.40.207",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "http://harvest.aps.org/v2/journals/articles/10.1103/PhysRev.40.207/fulltext",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2017,
+    12,
+    10
+   ]
+  ],
+  "date-time": "2017-12-10T03:52:53Z",
+  "timestamp": 1512877973000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://link.aps.org/doi/10.1103/PhysRev.40.207"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1932,
+    4,
+    15
+   ]
+  ]
+ },
+ "references-count": 20,
+ "journal-issue": {
+  "issue": "2",
+  "published-print": {
+   "date-parts": [
+    [
+     1932,
+     4
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1103/physrev.40.207",
+ "relation": {},
+ "ISSN": [
+  "0031-899X"
+ ],
+ "issn-type": [
+  {
+   "value": "0031-899X",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1932,
+    4,
+    15
+   ]
+  ]
+ }
+}

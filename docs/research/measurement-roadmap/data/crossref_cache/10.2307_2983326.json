@@ -1,0 +1,127 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    10
+   ]
+  ],
+  "date-time": "2026-10-10T11:53:45Z",
+  "timestamp": 1791633225958,
+  "version": "4.3.4"
+ },
+ "reference-count": 0,
+ "publisher": "Oxford University Press (OUP)",
+ "issue": "3",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of the Royal Statistical Society. Series A (Statistics in Society)"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1996
+   ]
+  ]
+ },
+ "DOI": "10.2307/2983326",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    6,
+    18
+   ]
+  ],
+  "date-time": "2006-06-18T01:31:38Z",
+  "timestamp": 1150594298000
+ },
+ "page": "445",
+ "source": "Crossref",
+ "is-referenced-by-count": 173,
+ "title": [
+  "Statistics and the Theory of Measurement"
+ ],
+ "prefix": "10.1093",
+ "volume": "159",
+ "author": [
+  {
+   "given": "D. J.",
+   "family": "Hand",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "286",
+ "container-title": [
+  "Journal of the Royal Statistical Society. Series A (Statistics in Society)"
+ ],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    3,
+    20
+   ]
+  ],
+  "date-time": "2024-03-20T11:58:00Z",
+  "timestamp": 1710935880000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.jstor.org/stable/10.2307/2983326?origin=crossref"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1996
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1996
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.2307/2983326",
+ "relation": {},
+ "ISSN": [
+  "0964-1998"
+ ],
+ "issn-type": [
+  {
+   "value": "0964-1998",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1996
+   ]
+  ]
+ }
+}

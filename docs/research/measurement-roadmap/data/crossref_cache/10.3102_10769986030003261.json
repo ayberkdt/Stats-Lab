@@ -1,0 +1,365 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T09:08:56Z",
+  "timestamp": 1796116136778,
+  "version": "4.11.3"
+ },
+ "reference-count": 33,
+ "publisher": "American Educational Research Association (AERA)",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2005,
+      9,
+      1
+     ]
+    ],
+    "date-time": "2005-09-01T00:00:00Z",
+    "timestamp": 1125532800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://journals.sagepub.com/page/policies/text-and-data-mining-license"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Educational and Behavioral Statistics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2005,
+    9
+   ]
+  ]
+ },
+ "abstract": "<jats:p>The meta-analytic random effects model assumes that the variability in effect size estimates drawn from a set of studies can be decomposed into two parts: heterogeneity due to random population effects and sampling variance. In this context, the usual goal is to estimate the central tendency and the amount of heterogeneity in the population effect sizes. The amount of heterogeneity in a set of effect sizes has implications regarding the interpretation of the meta-analytic findings and often serves as an indicator for the presence of potential moderator variables. Five population heterogeneity estimators were compared in this article analytically and via Monte Carlo simulations with respect to their bias and efficiency.</jats:p>",
+ "DOI": "10.3102/10769986030003261",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    6,
+    21
+   ]
+  ],
+  "date-time": "2007-06-21T22:17:06Z",
+  "timestamp": 1182464226000
+ },
+ "page": "261-293",
+ "source": "Crossref",
+ "is-referenced-by-count": 1617,
+ "title": [
+  "Bias and Efficiency of Meta-Analytic Variance Estimators in the Random-Effects Model"
+ ],
+ "prefix": "10.3102",
+ "volume": "30",
+ "author": [
+  {
+   "given": "Wolfgang",
+   "family": "Viechtbauer",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "University of Maastricht"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "1604",
+ "published-online": {
+  "date-parts": [
+   [
+    2005,
+    9,
+    1
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "b1-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0003-066X.58.1.15"
+  },
+  {
+   "key": "b2-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0033-2909.99.3.388"
+  },
+  {
+   "key": "b3-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.4780140406"
+  },
+  {
+   "key": "b4-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0916069"
+  },
+  {
+   "key": "b5-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0163278702025001003"
+  },
+  {
+   "key": "b6-0300261",
+   "volume-title": "Statistical power analysis for the behavioral sciences",
+   "author": "Cohen J",
+   "year": "1988",
+   "edition": "2"
+  },
+  {
+   "key": "b7-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1267913"
+  },
+  {
+   "key": "b8-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0197-2456(86)90046-2"
+  },
+  {
+   "key": "b9-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1744-6570.1996.tb01801.x"
+  },
+  {
+   "key": "b10-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3102/10769986025001001"
+  },
+  {
+   "key": "b11-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1174772"
+  },
+  {
+   "key": "b12-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1977.10480998"
+  },
+  {
+   "key": "b13-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3102/10769986006002107"
+  },
+  {
+   "key": "b14-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0033-2909.93.2.388"
+  },
+  {
+   "key": "b15-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0021-9010.74.3.469"
+  },
+  {
+   "key": "b16-0300261",
+   "first-page": "285",
+   "volume-title": "The handbook of research synthesis",
+   "author": "Hedges LV",
+   "year": "1994"
+  },
+  {
+   "key": "b17-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/B978-0-08-057065-5.50010-5"
+  },
+  {
+   "key": "b18-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1082-989X.3.4.486"
+  },
+  {
+   "key": "b19-0300261",
+   "volume-title": "Methods of meta-analysis: Correcting error and bias in research findings",
+   "author": "Hunter JE",
+   "year": "1990"
+  },
+  {
+   "key": "b20-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/1468-2389.00156"
+  },
+  {
+   "key": "b21-0300261",
+   "volume-title": "Theory of point estimation",
+   "author": "Lehmann EL",
+   "year": "1998",
+   "edition": "2"
+  },
+  {
+   "key": "b22-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/03610929408831305"
+  },
+  {
+   "key": "b23-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1983.10477920"
+  },
+  {
+   "key": "b24-0300261",
+   "volume-title": "Combining information: Statistical issues and opportunities for research",
+   "author": "National Research Council",
+   "year": "1992"
+  },
+  {
+   "key": "b25-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/comjnl/7.4.308"
+  },
+  {
+   "key": "b26-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(19990215)18:3<321::AID-SIM28>3.0.CO;2-P"
+  },
+  {
+   "key": "b27-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1082-989X.3.3.354"
+  },
+  {
+   "key": "b28-0300261",
+   "first-page": "197",
+   "volume-title": "Proceedings of the 8th International Biometrics Conference",
+   "author": "Patterson HD",
+   "year": "1974"
+  },
+  {
+   "key": "b29-0300261",
+   "first-page": "301",
+   "volume-title": "The handbook of research synthesis",
+   "author": "Raudenbush SW",
+   "year": "1994"
+  },
+  {
+   "key": "b30-0300261",
+   "volume-title": "Linear models",
+   "author": "Searle SR",
+   "year": "1971"
+  },
+  {
+   "key": "b31-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/9780470316856"
+  },
+  {
+   "key": "b32-0300261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(19991030)18:20<2693::AID-SIM235>3.0.CO;2-V"
+  },
+  {
+   "key": "b33-0300261",
+   "unstructured": "ViechtbauerWBias of certain variance estimators in meta-analysis2002Unpublished manuscript, University of Illinois, Urbana-Champaign"
+  }
+ ],
+ "container-title": [
+  "Journal of Educational and Behavioral Statistics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.3102/10769986030003261",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.3102/10769986030003261",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    4,
+    29
+   ]
+  ],
+  "date-time": "2026-04-29T21:11:02Z",
+  "timestamp": 1777497062000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://journals.sagepub.com/doi/10.3102/10769986030003261"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2005,
+    9
+   ]
+  ]
+ },
+ "references-count": 33,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2005,
+     9
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.3102/10769986030003261"
+ ],
+ "URL": "https://doi.org/10.3102/10769986030003261",
+ "relation": {},
+ "ISSN": [
+  "1076-9986",
+  "1935-1054"
+ ],
+ "issn-type": [
+  {
+   "value": "1076-9986",
+   "type": "print"
+  },
+  {
+   "value": "1935-1054",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2005,
+    9
+   ]
+  ]
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    16
+   ]
+  ],
+  "date-time": "2026-11-16T20:05:40Z",
+  "timestamp": 1794859540937,
+  "version": "4.9.1"
+ },
+ "reference-count": 0,
+ "publisher": "Wiley",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2011,
+      4,
+      13
+     ]
+    ],
+    "date-time": "2011-04-13T00:00:00Z",
+    "timestamp": 1302652800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 5003,
+   "URL": "http://onlinelibrary.wiley.com/termsAndConditions#vor"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "British J of Psychology"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1997,
+    8
+   ]
+  ]
+ },
+ "abstract": "<jats:p>\n                    It is argued that establishing quantitative science involves two research tasks: the\n                    <jats:italic>scientific</jats:italic>\n                    one of showing that the relevant attribute is quantitative; and the\n                    <jats:italic>instrumental</jats:italic>\n                    one of constructing procedures for numerically estimating magnitudes. In proposing quantitative theories and claiming to measure the attributes involved, psychologists are logically committed to both tasks. However, they have adopted their own, special, definition of measurement, one that deflects attention away from the scientific task. It is argued that this is not accidental. From Fechner onwards, the dominant tradition in quantitative psychology ignored this task. Stevens' definition rationalized this neglect. The widespread acceptance of this definition within psychology made this neglect systemic, with the consequence that the implications of contemporary research in measurement theory for undertaking the scientific task are not appreciated. It is argued further that when the ideological support structures of a science sustain serious blind spots like this, then that science is in the grip of some kind of thought disorder.\n                  </jats:p>\n                  <jats:p>…unluckily our professors of psychology in general are not up to quantitative logic…</jats:p>\n                  <jats:p>E. L. Thorndike to J. McK. Cattell, 1904</jats:p>",
+ "DOI": "10.1111/j.2044-8295.1997.tb02641.x",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    13
+   ]
+  ],
+  "date-time": "2011-04-13T14:34:18Z",
+  "timestamp": 1302705258000
+ },
+ "page": "355-383",
+ "source": "Crossref",
+ "is-referenced-by-count": 312,
+ "title": [
+  "Quantitative science and the definition of\n                    <i>measurement</i>\n                    in psychology"
+ ],
+ "prefix": "10.1111",
+ "volume": "88",
+ "author": [
+  {
+   "given": "Joel",
+   "family": "Michell",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "311",
+ "published-online": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    13
+   ]
+  ]
+ },
+ "container-title": [
+  "British Journal of Psychology"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fj.2044-8295.1997.tb02641.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://bpspsychub.onlinelibrary.wiley.com/doi/pdf/10.1111/j.2044-8295.1997.tb02641.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    10,
+    29
+   ]
+  ],
+  "date-time": "2025-10-29T14:09:22Z",
+  "timestamp": 1761746962000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/j.2044-8295.1997.tb02641.x"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1997,
+    8
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1997,
+     8
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1111/j.2044-8295.1997.tb02641.x"
+ ],
+ "URL": "https://doi.org/10.1111/j.2044-8295.1997.tb02641.x",
+ "archive": [
+  "Portico"
+ ],
+ "relation": {},
+ "ISSN": [
+  "0007-1269",
+  "2044-8295"
+ ],
+ "issn-type": [
+  {
+   "value": "0007-1269",
+   "type": "print"
+  },
+  {
+   "value": "2044-8295",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1997,
+    8
+   ]
+  ]
+ }
+}

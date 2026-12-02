@@ -1,0 +1,216 @@
+[
+ {
+  "id": "R56",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Table 2 (p. 5479) and Table 3 (p. 5480); eqs. 5-9 (pp. 5480-5481)",
+  "finding": "Williamson-York on Pearson data with York weights: slope -0.48053 (s.e. 0.0706), intercept 5.4799 (s.e. 0.359); standard least squares y-x: slope -0.53958 (0.0421), intercept 5.7612 (0.189). Standard errors in eq. 6 are multiplied by sqrt(S/(n-2)). Williamson-York and Neri et al. agree exactly; Krane-Schecter effective variance differs by 3.6 % in slope.",
+  "used_by": [
+   "FX-05-YORK-PEARSON",
+   "05"
+  ]
+ },
+ {
+  "id": "R57",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Sections 3.1-3.2 and Tables 1-2 (pp. 20-23)",
+  "finding": "York's solution is the least biased of York, OLS, GMR, ODR and fitexy in Monte Carlo tests of Keeling and Miller-Tans plots; GMR strongly biased; York requires per-point sigma_x, sigma_y and r_i; about ten iterations suffice. The article page announces a published corrigendum that was not read.",
+  "used_by": [
+   "05"
+  ]
+ },
+ {
+  "id": "R22",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Norris.dat, Pontius.dat, Longley.dat (certified values and data blocks)",
+  "finding": "Norris: ozone monitor calibration, 36 obs, B0 -0.262323073774029, B1 1.00211681802045. Pontius: load cell calibration, 40 obs, quadratic. Longley: 16 obs, 7 parameters, ill-conditioned. Files stored with SHA-256 in data/external/strd/.",
+  "used_by": [
+   "FX-05-STRD-NORRIS",
+   "FX-05-STRD-PONTIUS",
+   "FX-13-STRD-LONGLEY"
+  ]
+ },
+ {
+  "id": "R160",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Examples E2 (document pp. 29-31) and E3 (p. 31); E20 thermal bath; E21 Newtonian constant of gravitation; E17 gas analysis; E7 thermistor calibration; E14 alumina strength; E22 copper in flour; E19 thrombolysis; E23 tritium half-life; E24 leukocytes; E25 yeast cells; E27 ballistic limit; E12 tin standard solution; E11 microwave step attenuator; E10 PCB in sediment; E4 Pitot tube; E26 refractive index; E1 weighing; E13 thermal expansion; E8 molecular weight of CO2; E9 cadmium standard; E15 voltage reflection coefficient; E16 oxygen isotopes; E30 mass of the W boson; E33 atomic weight of hydrogen; E31 milk fat; E28 atomic ionization energy; E18 sulfur dioxide in nitrogen",
+  "finding": "E2: 22 daily maxima, mean 25.59, s 4.1, u 0.872, k 2.08, interval (23.8, 27.4), Wilcoxon (23.6, 27.6) - all reproduced. E3: Monte Carlo mu_M 5.82, u 1.11, interval (4.05, 8.39), plug-in 5.69 - reproduced; the statement that the conventional formula also gives 1.11 was not reproduced (first order gives 1.03), and 5.82 is the Monte Carlo mean although a later paragraph calls it the median. E20: ARMA(1,2) estimates and u(mu) reproduced independently of R. E21: MLE 6.67381, tau 0.0010215 reproduced; the correlated pair is HUST-05/HUST-09, not HUST-07 as written. E17: slope, S, fitted true values and Monte Carlo uncertainty reproduced. E7: cubic coefficients, residual SD and roots reproduced (printed roots from rounded coefficients). E14: Weibull MLE, uncertainties, correlation, profile interval and bootstrap mean reproduced. E22: Huber estimate and standard error, mean and standard error reproduced (Bayesian part not reproduced). E19: odds ratio, posterior and credible interval reproduced; the printed Wald range 26-163 % is not. E23: DerSimonian-Laird, Knapp-Hartung u, I2, effective dof and Monte Carlo u reproduced. E24: Monte Carlo U95 and intervals reproduced (one endpoint on a percentile boundary). E25: gamma posterior reproduced. E27: logistic MLE, delta u and bootstrap MAD reproduced; printed interval 360-460 not reproduced; 95 % Fieller and profile sets unbounded. E12: AVE, WAVE, GUM, Monte Carlo and DL-KH reproduced; text u_w 0.011, nu* 51.76 and bootstrap 0.01283 not. E11: Monte Carlo mean, u, interval, coverage of +-u and +-2u, mismatch share and bimodal 68 % region reproduced. E10: DL consensus and u reproduced; the printed interval is the REML interval. E4: printed results reproduce only without the factor 2 of the stated equation. E26: n_G and u reproduced; angle SDs printed in degrees are radians. E1: m_P, u and interval reproduced. E13: estimate, u and the four intervals reproduced. E8: estimate, u (from rounded components) and exact trapezoid interval reproduced. E9: result and interval reproduced with u(V) = 0.07 mL; the text's 0.7 mL is a typo. E15: Cartesian estimates, uncertainties and correlation reproduced. E16: Deming and OLS slopes, bootstrap u and interval reproduced. E30: DL, Knapp-Hartung, nu = 5.64 and Monte Carlo interval reproduced; tau-hat printed as tau-hat^2. E33: u and z arithmetic reproduced; printed atomic weights not; the procedure swaps 1H/2H labels. E31: correlation, limits of agreement and the conversion equation reproduced. E28: tau 0.03 and sigma 0.021 reproduced; given in eV for dimensionless relative errors. E18: estimate, u, interval reproduced (outliers by the boxplot rule); the printed calibration-only u 0.12 is inconsistent.",
+  "used_by": [
+   "FX-03-TN1900-E2",
+   "FX-03-TN1900-E3",
+   "FX-10-TN1900-E20",
+   "FX-06-TN1900-E21",
+   "FX-05-TN1900-E17",
+   "FX-05-TN1900-E7",
+   "FX-16-TN1900-E14",
+   "FX-09-TN1900-E22",
+   "FX-13-TN1900-E19",
+   "FX-06-TN1900-E23",
+   "FX-06-TN1900-E24",
+   "FX-05-TN1900-E25",
+   "FX-05-TN1900-E27",
+   "FX-06-TN1900-E12",
+   "FX-03-TN1900-E11",
+   "FX-06-TN1900-E10",
+   "FX-03-TN1900-E4",
+   "FX-03-TN1900-E26",
+   "FX-02-TN1900-E1",
+   "FX-03-TN1900-E13",
+   "FX-03-TN1900-E8-E9",
+   "FX-03-TN1900-E15",
+   "FX-05-TN1900-E16",
+   "FX-06-TN1900-E30",
+   "FX-13-TN1900-E33",
+   "FX-06-TN1900-E31",
+   "FX-06-TN1900-E28",
+   "FX-05-TN1900-E18"
+  ]
+ },
+ {
+  "id": "R11",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Handbook 2.4 (gauge R&R overview), 2.4.4 (analysis of variability), 2.6.1.2 (resistivity probe case study analysis) and dataset MPC61.DAT; sample-size pages 7.2.2.2 and 7.2.4.2",
+  "finding": "Probe 2362: level-2 SDs 0.0333/0.0388 pooled 0.0362 (50 df), level-3 pooled 0.0197 (5 df) and probe biases reproduce from MPC61.DAT; printed level-1 0.0658/0.0758/0.0710 do not reproduce (RMS pooling gives 0.0675/0.0779/0.0729). Sample sizes 8.567 -> 9, 10.6 -> 11, 102 and 112 reproduced.",
+  "used_by": [
+   "FX-06-NIST-NESTED",
+   "FX-08-NIST-SAMPLESIZE"
+  ]
+ },
+ {
+  "id": "R03",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Clauses 4.1.4, 5.1.2 (with NOTE), 7.2.6; Annex H.1 (H.1.1-H.1.7); Annex H.2 (Tables H.2-H.5); Annex H.3 and H.5; H.4 (Tables H.7-H.8, H.4.3); H.6 (H.6.1-H.6.5, Table H.10)",
+  "finding": "7.2.6: at most two significant digits, rounding up optional with common sense, estimates consistent with uncertainty. 5.1.2 NOTE gives the higher-order variance terms including the linear-cubic term. H.1: u_c = 32 nm, nu_eff = 16, second-order terms 11.7 and 1.7 nm raise u_c to 34 nm. H.2: both approaches and the zero-correlation variant reproduced; u(X) prints 0.295 against 0.2955-0.2956 computed. H.3: calibration line, correlation -0.930, b(30) = -0.1494 (0.0041) reproduced. H.5: s_a 128, s_b 85, s_B 43 uV, u 13 or 18 uV reproduced; printed F = 2.25 from rounded intermediates (2.262 unrounded). H.4: Table H.8 and both approaches reproduced; approach-1 relative uncertainty prints 1.93e-2 against 1.94e-2. H.6: u_c = 0.55 reproduced; the variance (x z')^2/24 is labelled with its square root 0.11.",
+  "used_by": [
+   "FX-03-GUM-H1",
+   "FX-03-GUM-ROUNDING",
+   "03",
+   "FX-03-GUM-H2",
+   "FX-05-GUM-H3",
+   "FX-06-GUM-H5",
+   "FX-03-GUM-H4",
+   "FX-02-GUM-H6"
+  ]
+ },
+ {
+  "id": "R04",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Whole amendment (5 pages)",
+  "finding": "Adds NOTE 1 to GUM 4.1.4 (second-order mean term 0.5 sum f_ii u_i^2 for independent normal inputs; H.10 for correlated) and rewrites the first paragraph of H.1.7; adds JCGM 101 to the bibliography.",
+  "used_by": [
+   "03"
+  ]
+ },
+ {
+  "id": "R05",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Clauses 6.4.3.4, 6.4.9.1-6.4.9.5, 7.9.1-7.9.4; example 9.5 with Tables 10 and 11; 9.3 mass calibration (Tables 5-7); 9.4 comparison loss (Tables 8-9); 9.2 additive model (Tables 2-4)",
+  "finding": "u(x) = sqrt((n-1)/(n-3)) s/sqrt(n) for n > 3; adaptive stopping on twice the standard deviation of the average over h batches against delta = 0.5 10^l; gauge block MCM u = 36 nm against GUF 32 nm, shortest 99 % intervals [745, 932] and [745, 931]. 9.3: Table 6 reproduced (GUF1 0.0539, GUF2 0.0750, MCM 0.0754 mg; validation distances). 9.4: Tables 8-9 agree with GUM-5 Example 16; G2 intervals centre on the first-order estimate. 9.2: closed form 3.88 and Tables 3-4 agree with GUM-5 Example 6.",
+  "used_by": [
+   "FX-03-TYPEA-T",
+   "FX-03-JCGM101-GAUGE",
+   "FX-03-JCGM101-TOL",
+   "03",
+   "FX-03-JCGM101-MASS",
+   "FX-03-GUM5-EX16",
+   "FX-03-GUM5-EX6"
+  ]
+ },
+ {
+  "id": "R07",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Examples in 7.3, 7.4, 9.5.3 and 9.5.4; terms of clause 3.3",
+  "finding": "Zener 0.92, container 0.99, oil 0.66; resistors R_C 0.01, R_P 0.07; bearings non-conformance 0.042, r about 0.65 and A = 1.7 um for R_C = 0.1 %.",
+  "used_by": [
+   "FX-14-JCGM106",
+   "14"
+  ]
+ },
+ {
+  "id": "R09b",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Table of contents; Example 7 (7.1-7.4), Example 9 (9.1-9.7), Example 12 (12.1-12.5); Example 1 (1.4-1.10); Example 13 (13.1-13.3); Example 10 (10.1-10.7); Example 6 (6.1-6.4); Examples 3 (3.1-3.4) and 14 (14.1-14.4); Example 15 (15.1-15.6); Example 4 (4.1-4.4); Example 16 (16.1-16.4); Example 8 (8.1-8.5); Example 2 (2.1-2.6); Example 5 (5.1-5.6); Example 11 (11.1-11.7)",
+  "finding": "Ex. 7: u GUF1 0.0539, GUF2 0.0750, MCM 0.0755 mg; GUF2 estimate and variance form a consistent pair. Ex. 9: OLS 1.0107(15), WLS 1.0085(8), NI-Bayes 1.0092(11), Inf-Bayes 1.0091(9); printed WLS nu_eff 14 not reproduced (13.3). Ex. 12: ANOVA between component negative; Bayesian hierarchical posterior tau mean 0.00014, sigma mean 0.00069; eq. (12.5) omits within-bottle correlation; printed mode from a tabulation of continuous draws. Ex. 1: pH 7.0002 (u 0.0041) and 7.0043 reproduced; printed u = 0.0041 at 23.7 degC needs fully correlated certificate values (independent: 0.0032); printed final 7.0109 and the volt-unit resolution argument are inconsistent. Ex. 13: ten temperatures, standard uncertainties and the printed correlations reproduced; t6-t10 correlation 0.918 from shared calibration. Ex. 10: global risks 0.5 %/0.9 % at A_U = T_U, 0.002 %/5.8 % at 0.17, 1.7 % at 0.22, specific producer risk 11 % at 0.225 reproduced; exactly 0.1 % producer risk needs A_U about 0.221. Ex. 6: +-3.92, +-3.88 (B-spline), GUF +-19.9 against +-17.0, validation distances reproduced. Ex. 3: 180.1557, u 0.0038. Ex. 14: E 0.94411, A1 10.810 kBq, u 0.054 kBq and Table 14.1 reproduced; 14.3.4 swaps the sides of the two largest differences. Ex. 15: GUF 9.9 kN reproduced with s/sqrt(6); printed MCM 10.1 kN and [9986.0, 10025.3] reproduce only with the sample SD as t scale. Ex. 4: molar masses and correlations, seven of eight fractions and uncertainties, singular covariance reproduced; y(H2O), u(CO2) and three correlations not reproduced. Ex. 16: all six cases of Tables 16.1-16.2 reproduced. Ex. 8: Table 8.2 reproduced; the GUF row uses the H.1 standard uncertainties, the MCM row the CTrap of Table 8.1. Ex. 2: Tables 2.1-2.3 reproduced; the S matrix of 2.4.2.3 reproduces the Table 2.1 area uncertainties; printed U and width ratio use rounded factors. Ex. 5: Tables 5.2-5.3 and (5.6)-(5.9) reproduced with k = 1.96; Table 5.2 uses unrounded emission factors. Ex. 11: coordinates only in a figure; Table 11.1 criteria follow a per-coordinate convention, not the stated formulas; 11.6.1 repeats 65.4 as 65.0.",
+  "used_by": [
+   "FX-03-GUM5-EX7",
+   "FX-05-GUM5-EX9",
+   "FX-06-GUM5-EX12",
+   "FX-05-GUM5-EX1",
+   "FX-05-GUM5-EX13",
+   "FX-14-GUM5-EX10",
+   "FX-03-GUM5-EX6",
+   "FX-03-GUM5-EX3",
+   "FX-03-GUM5-EX14",
+   "FX-03-GUM5-EX15",
+   "FX-03-GUM5-EX4",
+   "FX-03-GUM5-EX16",
+   "FX-03-GUM5-EX8",
+   "FX-03-GUM5-EX2",
+   "FX-03-GUM5-EX5",
+   "FX-05-GUM5-EX11"
+  ]
+ },
+ {
+  "id": "R06",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Example 9.3 (co-ordinate system transformation), Tables 6 and 7, discussion 9.3.4; 9.2 additive model (Tables 3-5); 9.4 resistance and reactance (Tables 8-11); 9.5.2 single Celsius temperature (Tables 12-13)",
+  "finding": "MCM and analytic results for six cases reproduced; GUF fails near the origin (u(y2) 10 against 1.744); with r = 0.9 the angle is bimodal and ellipse/rectangle coverage regions are inappropriate. 9.2: kp and kq for the three cases reproduced; exact case-1 kq 2.21. 9.4: GUF, alternative GUF and Monte Carlo of Table 11 reproduced; the printed correlation matrix is positive definite, contrary to NOTE 2. 9.5.2: theta and u reproduced; the printed sensitivity 4.01 should be 4.01e4.",
+  "used_by": [
+   "FX-03-JCGM102-POLAR",
+   "FX-03-JCGM102-ADDITIVE",
+   "FX-03-JCGM102-RX",
+   "FX-05-GUM5-EX13"
+  ]
+ },
+ {
+  "id": "R01",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Entry numbers and terms of all 145 entries; notes to 2.1; 2.27 definitional uncertainty",
+  "finding": "65 glossary terms verified against the text; 1.26 ordinal quantity, 1.28 ordinal quantity-value scale, 1.30 nominal property; 2.1 NOTE 1: measurement does not apply to nominal properties.",
+  "used_by": [
+   "22",
+   "02"
+  ]
+ },
+ {
+  "id": "R32",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Section 12 (software validation, test suites), eq. (73), Tables 29-31",
+  "finding": "All 35 printed deviations of the NBS and 1000-point suites reproduced to seven significant digits; the 1000-point set is n_0..n_999 of the Park-Miller generator.",
+  "used_by": [
+   "FX-10-SP1065-SUITES"
+  ]
+ },
+ {
+  "id": "R15",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Case study 5.6.1 (eddy current probe sensitivity): 5.6.1.1, 5.6.1.2, 5.6.1.5, 5.6.1.6",
+  "finding": "2^3 data, eight least-squares coefficients and the residual standard deviation sequence reproduced; the 'Effect Estimate' table lists coefficients (half of the high-minus-low effects).",
+  "used_by": [
+   "FX-07-NIST-EDDY"
+  ]
+ },
+ {
+  "id": "R182",
+  "read_on": "2026-12-02",
+  "level": "relevant_full_text_read",
+  "what": "Title page and copyright notice; Turkish and English term lines of the 65 VIM entries of Table 22.1 (PDF pp. 28-130); NOT 1 to 2.3",
+  "finding": "The English terms printed in this 2008 edition equal the JCGM 200:2012 terms in all 65 entries, so the entry numbers align. Each entry was located by a script that requires the English term on the line after the entry heading. The UME preferred Turkish term differs from the earlier working translation in 26 of 65 rows (Table 22.2). The edition states that its only official version is the JCGM original.",
+  "used_by": [
+   "22"
+  ]
+ }
+]

@@ -1,0 +1,152 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    21
+   ]
+  ],
+  "date-time": "2026-11-21T10:45:08Z",
+  "timestamp": 1795257908834,
+  "version": "4.10.3"
+ },
+ "reference-count": 0,
+ "publisher": "Oxford University Press (OUP)",
+ "issue": "2",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Biometrika"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1977,
+    8,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1093/biomet/64.2.191",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    1,
+    4
+   ]
+  ],
+  "date-time": "2007-01-04T03:47:44Z",
+  "timestamp": 1167882464000
+ },
+ "page": "191-199",
+ "source": "Crossref",
+ "is-referenced-by-count": 1424,
+ "title": [
+  "Group sequential methods in the design and analysis of clinical trials"
+ ],
+ "prefix": "10.1093",
+ "volume": "64",
+ "author": [
+  {
+   "given": "S. J.",
+   "family": "POCOCK",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "286",
+ "container-title": [
+  "Biometrika"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://academic.oup.com/biomet/article-pdf/64/2/191/1089682/64-2-191.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2017,
+    8,
+    22
+   ]
+  ],
+  "date-time": "2017-08-22T16:25:43Z",
+  "timestamp": 1503419143000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://academic.oup.com/biomet/article-lookup/doi/10.1093/biomet/64.2.191"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1977,
+    8,
+    1
+   ]
+  ]
+ },
+ "references-count": 0,
+ "aliases": [
+  "10.2307/2335684"
+ ],
+ "journal-issue": {
+  "issue": "2",
+  "published-print": {
+   "date-parts": [
+    [
+     1977,
+     8,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1093/biomet/64.2.191",
+ "relation": {},
+ "ISSN": [
+  "0006-3444",
+  "1464-3510"
+ ],
+ "issn-type": [
+  {
+   "value": "0006-3444",
+   "type": "print"
+  },
+  {
+   "value": "1464-3510",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1977,
+    8,
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,343 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T22:58:57Z",
+  "timestamp": 1795820337037,
+  "version": "4.11.3"
+ },
+ "reference-count": 20,
+ "publisher": "SAGE Publications",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2013,
+      11,
+      18
+     ]
+    ],
+    "date-time": "2013-11-18T00:00:00Z",
+    "timestamp": 1384732800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://journals.sagepub.com/page/policies/text-and-data-mining-license"
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "journals.sagepub.com"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [
+  "Med Decis Making"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2014,
+    4
+   ]
+  ]
+ },
+ "abstract": "<jats:p>The partial expected value of perfect information (EVPI) quantifies the expected benefit of learning the values of uncertain parameters in a decision model. Partial EVPI is commonly estimated via a 2-level Monte Carlo procedure in which parameters of interest are sampled in an outer loop, and then conditional on these, the remaining parameters are sampled in an inner loop. This is computationally demanding and may be difficult if correlation between input parameters results in conditional distributions that are hard to sample from. We describe a novel nonparametric regression-based method for estimating partial EVPI that requires only the probabilistic sensitivity analysis sample (i.e., the set of samples drawn from the joint distribution of the parameters and the corresponding net benefits). The method is applicable in a model of any complexity and with any specification of input parameter distribution. We describe the implementation of the method via 2 nonparametric regression modeling approaches, the Generalized Additive Model and the Gaussian process. We demonstrate in 2 case studies the superior efficiency of the regression method over the 2-level Monte Carlo method. R code is made available to implement the method.</jats:p>",
+ "DOI": "10.1177/0272989x13505910",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2013,
+    11,
+    18
+   ]
+  ],
+  "date-time": "2013-11-18T23:54:41Z",
+  "timestamp": 1384818881000
+ },
+ "page": "311-326",
+ "update-policy": "https://doi.org/10.1177/sage-journals-update-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 245,
+ "title": [
+  "Estimating Multiparameter Partial Expected Value of Perfect Information from a Probabilistic Sensitivity Analysis Sample"
+ ],
+ "prefix": "10.1177",
+ "volume": "34",
+ "author": [
+  {
+   "given": "Mark",
+   "family": "Strong",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "School of Health and Related Research (ScHARR), University of Sheffield, Sheffield, UK (MS, AB)"
+    },
+    {
+     "name": "School of Mathematics and Statistics, University of Sheffield, Sheffield, UK (JEO)"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Jeremy E.",
+   "family": "Oakley",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "School of Health and Related Research (ScHARR), University of Sheffield, Sheffield, UK (MS, AB)"
+    },
+    {
+     "name": "School of Mathematics and Statistics, University of Sheffield, Sheffield, UK (JEO)"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Alan",
+   "family": "Brennan",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "School of Health and Related Research (ScHARR), University of Sheffield, Sheffield, UK (MS, AB)"
+    },
+    {
+     "name": "School of Mathematics and Statistics, University of Sheffield, Sheffield, UK (JEO)"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "179",
+ "published-online": {
+  "date-parts": [
+   [
+    2013,
+    11,
+    18
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "bibr1-0272989X13505910",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Raiffa H. Decision Analysis: Introductory Lectures on Choices Under Uncertainty. Reading, MA: Addison-Wesley; 1968.",
+   "DOI": "10.2307/2987280"
+  },
+  {
+   "key": "bibr2-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1099-1050(199611)5:6<513::AID-HEC237>3.0.CO;2-9"
+  },
+  {
+   "key": "bibr3-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X9801800117"
+  },
+  {
+   "key": "bibr4-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X03023001012"
+  },
+  {
+   "key": "bibr5-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X07302555"
+  },
+  {
+   "key": "bibr6-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/hec.1064"
+  },
+  {
+   "key": "bibr7-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X12465123"
+  },
+  {
+   "key": "bibr8-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jval.2012.10.018"
+  },
+  {
+   "key": "bibr9-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jhealeco.2010.03.006"
+  },
+  {
+   "key": "bibr10-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X11399920"
+  },
+  {
+   "key": "bibr11-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X04263162"
+  },
+  {
+   "key": "bibr12-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1177013604"
+  },
+  {
+   "key": "bibr13-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1201/9781420010404"
+  },
+  {
+   "key": "bibr14-0272989X13505910",
+   "unstructured": "R Development Core Team. R: A Language and Environment for Statistical Computing. Vienna, Austria; 2012. Available from: URL: http://www.R-project.org/"
+  },
+  {
+   "key": "bibr15-0272989X13505910",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Rasmussen CE, Williams CKI. Gaussian Processes for Machine Learning. Cambridge, MA: MIT Press; 2006.",
+   "DOI": "10.7551/mitpress/3206.001.0001"
+  },
+  {
+   "key": "bibr16-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0272989X03261561"
+  },
+  {
+   "key": "bibr17-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.3310/hta8270"
+  },
+  {
+   "key": "bibr18-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1524-4733.2007.00244.x"
+  },
+  {
+   "key": "bibr19-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.csda.2012.04.020"
+  },
+  {
+   "key": "bibr20-0272989X13505910",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11222-010-9224-x"
+  }
+ ],
+ "container-title": [
+  "Medical Decision Making"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.1177/0272989X13505910",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://journals.sagepub.com/doi/full-xml/10.1177/0272989X13505910",
+   "content-type": "application/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.1177/0272989X13505910",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    5,
+    1
+   ]
+  ],
+  "date-time": "2026-05-01T17:56:43Z",
+  "timestamp": 1777658203000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://journals.sagepub.com/doi/10.1177/0272989X13505910"
+  }
+ },
+ "subtitle": [
+  "A Nonparametric Regression Approach"
+ ],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2013,
+    11,
+    18
+   ]
+  ]
+ },
+ "references-count": 20,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2014,
+     4
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1177/0272989X13505910"
+ ],
+ "URL": "https://doi.org/10.1177/0272989x13505910",
+ "relation": {},
+ "ISSN": [
+  "0272-989X",
+  "1552-681X"
+ ],
+ "issn-type": [
+  {
+   "value": "0272-989X",
+   "type": "print"
+  },
+  {
+   "value": "1552-681X",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2013,
+    11,
+    18
+   ]
+  ]
+ }
+}

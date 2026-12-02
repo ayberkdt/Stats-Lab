@@ -1,0 +1,179 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    17
+   ]
+  ],
+  "date-time": "2026-11-17T18:00:28Z",
+  "timestamp": 1794938428856,
+  "version": "4.9.1"
+ },
+ "reference-count": 0,
+ "publisher": "Wiley",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2011,
+      4,
+      13
+     ]
+    ],
+    "date-time": "2011-04-13T00:00:00Z",
+    "timestamp": 1302652800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 36719,
+   "URL": "http://onlinelibrary.wiley.com/termsAndConditions#vor"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "British Journal of Psychology, 1904-1920"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1910,
+    10
+   ]
+  ]
+ },
+ "DOI": "10.1111/j.2044-8295.1910.tb00207.x",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    13
+   ]
+  ],
+  "date-time": "2011-04-13T18:57:44Z",
+  "timestamp": 1302721064000
+ },
+ "page": "296-322",
+ "source": "Crossref",
+ "is-referenced-by-count": 178,
+ "title": [
+  "SOME EXPERIMENTAL RESULTS IN THE CORRELATION OF MENTAL ABILITIES\n                    <sup>1</sup>"
+ ],
+ "prefix": "10.1111",
+ "volume": "3",
+ "author": [
+  {
+   "given": "WILLIAM",
+   "family": "BROWN",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "311",
+ "published-online": {
+  "date-parts": [
+   [
+    2011,
+    4,
+    13
+   ]
+  ]
+ },
+ "container-title": [
+  "British Journal of Psychology, 1904-1920"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1111%2Fj.2044-8295.1910.tb00207.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://bpspsychub.onlinelibrary.wiley.com/doi/pdf/10.1111/j.2044-8295.1910.tb00207.x",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    10,
+    29
+   ]
+  ],
+  "date-time": "2025-10-29T12:01:51Z",
+  "timestamp": 1761739311000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/j.2044-8295.1910.tb00207.x"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1910,
+    10
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1910,
+     10
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1111/j.2044-8295.1910.tb00207.x"
+ ],
+ "URL": "https://doi.org/10.1111/j.2044-8295.1910.tb00207.x",
+ "archive": [
+  "Portico"
+ ],
+ "relation": {},
+ "ISSN": [
+  "0950-5652"
+ ],
+ "issn-type": [
+  {
+   "value": "0950-5652",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1910,
+    10
+   ]
+  ]
+ }
+}

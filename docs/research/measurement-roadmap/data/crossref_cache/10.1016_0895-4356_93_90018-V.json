@@ -1,0 +1,343 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:42:43Z",
+  "timestamp": 1796128963623,
+  "version": "4.11.3"
+ },
+ "reference-count": 14,
+ "publisher": "Elsevier BV",
+ "issue": "5",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1993,
+      5,
+      1
+     ]
+    ],
+    "date-time": "1993-05-01T00:00:00Z",
+    "timestamp": 736214400000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Clinical Epidemiology"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1993,
+    5
+   ]
+  ]
+ },
+ "DOI": "10.1016/0895-4356(93)90018-v",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2004,
+    6,
+    28
+   ]
+  ],
+  "date-time": "2004-06-28T15:43:51Z",
+  "timestamp": 1088437431000
+ },
+ "page": "423-429",
+ "source": "Crossref",
+ "is-referenced-by-count": 1950,
+ "title": [
+  "Bias, prevalence and kappa"
+ ],
+ "prefix": "10.1016",
+ "volume": "46",
+ "author": [
+  {
+   "given": "Ted",
+   "family": "Byrt",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Janet",
+   "family": "Bishop",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "John B.",
+   "family": "Carlin",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "78",
+ "reference": [
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB1",
+   "doi-asserted-by": "crossref",
+   "first-page": "37",
+   "DOI": "10.1177/001316446002000104",
+   "article-title": "A coefficient of agreement for nominal scales",
+   "volume": "20",
+   "author": "Cohen",
+   "year": "1960",
+   "journal-title": "Educ Psychol Meas"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB2",
+   "doi-asserted-by": "crossref",
+   "first-page": "374",
+   "DOI": "10.1037/0033-2909.103.3.374",
+   "article-title": "Another look at interrater agreement",
+   "volume": "103",
+   "author": "Zwick",
+   "year": "1988",
+   "journal-title": "Psychol Bull"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB3",
+   "doi-asserted-by": "crossref",
+   "first-page": "303",
+   "DOI": "10.1086/266520",
+   "article-title": "Communications through limited response questioning",
+   "volume": "18",
+   "author": "Bennett",
+   "year": "1954",
+   "journal-title": "Public Opinion Q"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB4",
+   "doi-asserted-by": "crossref",
+   "first-page": "687",
+   "DOI": "10.1177/001316448104100307",
+   "article-title": "Coefficient kappa: Some uses, misuses, and alternatives",
+   "volume": "41",
+   "author": "Brennan",
+   "year": "1981",
+   "journal-title": "Educ Psychol Meas"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB5",
+   "doi-asserted-by": "crossref",
+   "first-page": "651",
+   "DOI": "10.1192/bjp.116.535.651",
+   "article-title": "Coefficients of agreement between observers and their interpretation",
+   "volume": "116",
+   "author": "Maxwell",
+   "year": "1977",
+   "journal-title": "Br J Psychiatry"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB6",
+   "doi-asserted-by": "crossref",
+   "first-page": "321",
+   "DOI": "10.1086/266577",
+   "article-title": "Reliability of content analysis: The case of nominal scale coding",
+   "volume": "19",
+   "author": "Scott",
+   "year": "1955",
+   "journal-title": "Public Opinion Q"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB7",
+   "first-page": "217",
+   "article-title": "Statistical Methods for Rates and Proportions",
+   "author": "Fleiss",
+   "year": "1981"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB8",
+   "doi-asserted-by": "crossref",
+   "first-page": "543",
+   "DOI": "10.1016/0895-4356(90)90158-L",
+   "article-title": "High agreement but low kappa: I. The Problems of Two Paradoxes",
+   "volume": "43",
+   "author": "Feinstein",
+   "year": "1990",
+   "journal-title": "J Clin Epidemiol"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB9",
+   "doi-asserted-by": "crossref",
+   "first-page": "551",
+   "DOI": "10.1016/0895-4356(90)90159-M",
+   "article-title": "High agreement but low kappa: II. Resolving the paradoxes",
+   "volume": "43",
+   "author": "Cicchetti",
+   "year": "1990",
+   "journal-title": "J Clin Epidemiol"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB10",
+   "doi-asserted-by": "crossref",
+   "first-page": "22",
+   "DOI": "10.1037/0003-066X.39.1.22",
+   "article-title": "Interrater agreement for journal manuscript reviews",
+   "volume": "39",
+   "author": "Whitehurst",
+   "year": "1984",
+   "journal-title": "Am Psychol"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB11",
+   "doi-asserted-by": "crossref",
+   "first-page": "161",
+   "DOI": "10.1093/aje/126.2.161",
+   "article-title": "Misinterpretation and misuse of the kappa statistic",
+   "volume": "126",
+   "author": "Maclure",
+   "year": "1987",
+   "journal-title": "Am J Epidemiol"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB12",
+   "doi-asserted-by": "crossref",
+   "first-page": "949",
+   "DOI": "10.1016/0895-4356(88)90031-5",
+   "article-title": "A reappraisal of the kappa coefficient",
+   "volume": "41",
+   "author": "Thompson",
+   "year": "1988",
+   "journal-title": "J Clin Epidemiol"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB13",
+   "doi-asserted-by": "crossref",
+   "first-page": "461",
+   "DOI": "10.1007/BF02296208",
+   "article-title": "Ramifications of a population model for kappa as a coefficient of reliability",
+   "volume": "44",
+   "author": "Kraemer",
+   "year": "1979",
+   "journal-title": "Psychometrika"
+  },
+  {
+   "key": "10.1016/0895-4356(93)90018-V_BIB14",
+   "doi-asserted-by": "crossref",
+   "first-page": "159",
+   "DOI": "10.2307/2529310",
+   "article-title": "The measurement of observer agreement for categorical data",
+   "volume": "33",
+   "author": "Landis",
+   "year": "1977",
+   "journal-title": "Biometrics"
+  }
+ ],
+ "container-title": [
+  "Journal of Clinical Epidemiology"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:089543569390018V?httpAccept=text/xml",
+   "content-type": "text/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:089543569390018V?httpAccept=text/plain",
+   "content-type": "text/plain",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    2,
+    6
+   ]
+  ],
+  "date-time": "2019-02-06T09:53:14Z",
+  "timestamp": 1549446794000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://linkinghub.elsevier.com/retrieve/pii/089543569390018V"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1993,
+    5
+   ]
+  ]
+ },
+ "references-count": 14,
+ "journal-issue": {
+  "issue": "5",
+  "published-print": {
+   "date-parts": [
+    [
+     1993,
+     5
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "089543569390018V"
+ ],
+ "URL": "https://doi.org/10.1016/0895-4356(93)90018-v",
+ "relation": {},
+ "ISSN": [
+  "0895-4356"
+ ],
+ "issn-type": [
+  {
+   "value": "0895-4356",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1993,
+    5
+   ]
+  ]
+ }
+}

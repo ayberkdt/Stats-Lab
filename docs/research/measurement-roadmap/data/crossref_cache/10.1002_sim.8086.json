@@ -1,0 +1,760 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:32:50Z",
+  "timestamp": 1796128370789,
+  "version": "4.11.3"
+ },
+ "reference-count": 76,
+ "publisher": "Wiley",
+ "issue": "11",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2019,
+      1,
+      16
+     ]
+    ],
+    "date-time": "2019-01-16T00:00:00Z",
+    "timestamp": 1547596800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "http://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "funder": [
+  {
+   "DOI": "10.13039/501100000265",
+   "name": "Medical Research Council",
+   "doi-asserted-by": "publisher",
+   "award": [
+    "MC_UU_12023/21"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "MC_UU_12023/21"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/501100000265",
+     "id-type": "DOI",
+     "asserted-by": "publisher"
+    }
+   ]
+  },
+  {
+   "DOI": "10.13039/501100000265",
+   "name": "Medical Research Council",
+   "doi-asserted-by": "publisher",
+   "award": [
+    "MC_UU_12023/29"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "MC_UU_12023/29"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/501100000265",
+     "id-type": "DOI",
+     "asserted-by": "publisher"
+    }
+   ]
+  },
+  {
+   "DOI": "10.13039/501100000265",
+   "name": "Medical Research Council",
+   "doi-asserted-by": "publisher",
+   "award": [
+    "MR/P015433/1"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "MR/P015433/1"
+     ]
+    }
+   ],
+   "id": [
+    {
+     "id": "10.13039/501100000265",
+     "id-type": "DOI",
+     "asserted-by": "publisher"
+    }
+   ]
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "onlinelibrary.wiley.com"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [
+  "Statistics in Medicine"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2019,
+    5,
+    20
+   ]
+  ]
+ },
+ "abstract": "<jats:p>\n                    Simulation studies are computer experiments that involve creating data by pseudo‐random sampling. A key strength of simulation studies is the ability to understand the behavior of statistical methods because some “truth” (usually some parameter/s of interest) is known from the process of generating the data. This allows us to consider properties of methods, such as bias. While widely used, simulation studies are often poorly designed, analyzed, and reported. This tutorial outlines the rationale for using simulation studies and offers guidance for design, execution, analysis, reporting, and presentation. In particular, this tutorial provides a structured approach for planning and reporting simulation studies, which involves defining aims, data‐generating mechanisms, estimands, methods, and performance measures (“ADEMP”); coherent terminology for simulation studies; guidance on coding simulation studies; a critical discussion of key performance measures and their estimation; guidance on structuring tabular and graphical presentation of results; and new graphical presentations. With a view to describing recent practice, we review 100 articles taken from Volume 34 of\n                    <jats:italic>Statistics in Medicine</jats:italic>\n                    , which included at least one simulation study and identify areas for improvement.\n                  </jats:p>",
+ "DOI": "10.1002/sim.8086",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    16
+   ]
+  ],
+  "date-time": "2019-01-16T23:59:32Z",
+  "timestamp": 1547683172000
+ },
+ "page": "2074-2102",
+ "update-policy": "https://doi.org/10.1002/crossmark_policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 1448,
+ "title": [
+  "Using simulation studies to evaluate statistical methods"
+ ],
+ "prefix": "10.1002",
+ "volume": "38",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0001-5850-3610",
+   "authenticated-orcid": false,
+   "given": "Tim P.",
+   "family": "Morris",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "London Hub for Trials Methodology Research MRC Clinical Trials Unit at UCL London United Kingdom"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0002-6718-7661",
+   "authenticated-orcid": false,
+   "given": "Ian R.",
+   "family": "White",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "London Hub for Trials Methodology Research MRC Clinical Trials Unit at UCL London United Kingdom"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0001-8378-8259",
+   "authenticated-orcid": false,
+   "given": "Michael J.",
+   "family": "Crowther",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Biostatistics Research Group, Department of Health Sciences University of Leicester Leicester United Kingdom"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "311",
+ "published-online": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    16
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "e_1_2_11_2_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/1536867X0200200201"
+  },
+  {
+   "key": "e_1_2_11_3_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aos/1176346785"
+  },
+  {
+   "key": "e_1_2_11_4_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/pst.1736"
+  },
+  {
+   "key": "e_1_2_11_5_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00031305.1975.10477393"
+  },
+  {
+   "issue": "3",
+   "key": "e_1_2_11_6_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "214",
+   "DOI": "10.1080/00031305.1984.10483206",
+   "article-title": "A survey regarding the reporting of simulation studies",
+   "volume": "38",
+   "author": "Hauck WW",
+   "year": "1984",
+   "journal-title": "Am Stat"
+  },
+  {
+   "key": "e_1_2_11_7_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/9780470316726"
+  },
+  {
+   "key": "e_1_2_11_8_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.2673"
+  },
+  {
+   "key": "e_1_2_11_9_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/tast.2009.0030"
+  },
+  {
+   "key": "e_1_2_11_10_1",
+   "volume-title": "Elements of Simulation",
+   "author": "Morgan BJT",
+   "year": "1995"
+  },
+  {
+   "key": "e_1_2_11_11_1",
+   "volume-title": "Monte Carlo Simulation for the Pharmaceutical Industry: Concepts, Algorithms, and Case Studies",
+   "author": "Chang M",
+   "year": "2011"
+  },
+  {
+   "key": "e_1_2_11_12_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00362-002-0124-9"
+  },
+  {
+   "key": "e_1_2_11_13_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/1536867X1001000305"
+  },
+  {
+   "key": "e_1_2_11_14_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0962280210378949"
+  },
+  {
+   "key": "e_1_2_11_15_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.5823"
+  },
+  {
+   "key": "e_1_2_11_16_1",
+   "unstructured": "HolfordNHG HaleM KoHC et al.Simulation in drug development: good practices. Draft Publication of the Center for Drug Development Science (CDDS).1999."
+  },
+  {
+   "key": "e_1_2_11_17_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/pst.1789"
+  },
+  {
+   "key": "e_1_2_11_18_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1287/ijoc.1070.0251"
+  },
+  {
+   "key": "e_1_2_11_19_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2533558"
+  },
+  {
+   "key": "e_1_2_11_20_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(19971130)16:22<2619::AID-SIM699>3.0.CO;2-X"
+  },
+  {
+   "key": "e_1_2_11_21_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1981"
+  },
+  {
+   "key": "e_1_2_11_22_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0962280214526216"
+  },
+  {
+   "key": "e_1_2_11_23_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1186/1471-2288-14-75"
+  },
+  {
+   "key": "e_1_2_11_24_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1207/S15327906MBR3502_1"
+  },
+  {
+   "key": "e_1_2_11_25_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "GravesN BarnettAG BurnE CookD.Smaller clinical trials for dec on making; using p‐values could be costly.London UK:F1000Research;2018;7.",
+   "DOI": "10.12688/f1000research.15522.1"
+  },
+  {
+   "key": "e_1_2_11_26_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.4780132110"
+  },
+  {
+   "key": "e_1_2_11_27_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6383"
+  },
+  {
+   "key": "e_1_2_11_28_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6334"
+  },
+  {
+   "key": "e_1_2_11_29_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6609"
+  },
+  {
+   "key": "e_1_2_11_30_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6448"
+  },
+  {
+   "key": "e_1_2_11_31_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6425"
+  },
+  {
+   "key": "e_1_2_11_32_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.5869"
+  },
+  {
+   "key": "e_1_2_11_33_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6021"
+  },
+  {
+   "key": "e_1_2_11_34_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/87.1.113"
+  },
+  {
+   "key": "e_1_2_11_35_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/asn042"
+  },
+  {
+   "key": "e_1_2_11_36_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0197-2456(97)00147-5"
+  },
+  {
+   "key": "e_1_2_11_37_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/03610920802200076"
+  },
+  {
+   "issue": "1",
+   "key": "e_1_2_11_38_1",
+   "article-title": "No rationale for 1 variable per 10 events criterion for binary logistic regression analysis",
+   "volume": "16",
+   "author": "Smeden M",
+   "year": "2016",
+   "journal-title": "BMC Med Res Methodol"
+  },
+  {
+   "key": "e_1_2_11_39_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6191"
+  },
+  {
+   "key": "e_1_2_11_40_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1186/1745-6215-12-81"
+  },
+  {
+   "key": "e_1_2_11_41_1",
+   "unstructured": "BartlettJW.Combining bootstrapping with multiple imputation.2016.http://thestatsgeek.com/2016/03/12/combining-bootstrapping-with-multiple-imputation/"
+  },
+  {
+   "key": "e_1_2_11_42_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/63.3.581"
+  },
+  {
+   "key": "e_1_2_11_43_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.3944"
+  },
+  {
+   "key": "e_1_2_11_44_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.3618"
+  },
+  {
+   "key": "e_1_2_11_45_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.2397-2335.1934.tb04184.x"
+  },
+  {
+   "key": "e_1_2_11_46_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1177010269"
+  },
+  {
+   "key": "e_1_2_11_47_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1996.10476908"
+  },
+  {
+   "key": "e_1_2_11_48_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jclinepi.2012.02.005"
+  },
+  {
+   "key": "e_1_2_11_49_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6506"
+  },
+  {
+   "key": "e_1_2_11_50_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6407"
+  },
+  {
+   "key": "e_1_2_11_51_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/CBO9781316576533"
+  },
+  {
+   "key": "e_1_2_11_52_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.5627"
+  },
+  {
+   "key": "e_1_2_11_53_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6329"
+  },
+  {
+   "key": "e_1_2_11_54_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6344"
+  },
+  {
+   "key": "e_1_2_11_55_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6418"
+  },
+  {
+   "key": "e_1_2_11_56_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.7842"
+  },
+  {
+   "key": "e_1_2_11_57_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.7589"
+  },
+  {
+   "key": "e_1_2_11_58_1",
+   "volume-title": "Mathematical Methods of Statistics",
+   "author": "Cramér H",
+   "year": "1946"
+  },
+  {
+   "key": "e_1_2_11_59_1",
+   "first-page": "81",
+   "article-title": "Information and accuracy attainable in the estimation of statistical parameters",
+   "volume": "37",
+   "author": "Rao CR",
+   "year": "1945",
+   "journal-title": "Bull Calcutta Math Soc"
+  },
+  {
+   "key": "e_1_2_11_60_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.5991"
+  },
+  {
+   "key": "e_1_2_11_61_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6356"
+  },
+  {
+   "key": "e_1_2_11_62_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6350"
+  },
+  {
+   "key": "e_1_2_11_63_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6534"
+  },
+  {
+   "key": "e_1_2_11_64_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6459"
+  },
+  {
+   "issue": "1",
+   "key": "e_1_2_11_65_1",
+   "doi-asserted-by": "crossref",
+   "first-page": "46",
+   "DOI": "10.1186/1471-2288-12-46",
+   "article-title": "Multiple imputation of missing covariates with non‐linear effects and interactions: an evaluation of statistical methods",
+   "volume": "12",
+   "author": "Seaman SR",
+   "year": "2012",
+   "journal-title": "BMC Med Res Methodol"
+  },
+  {
+   "key": "e_1_2_11_66_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1186/s12874-015-0057-3"
+  },
+  {
+   "key": "e_1_2_11_67_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1186/1471-2288-14-129"
+  },
+  {
+   "key": "e_1_2_11_68_1",
+   "doi-asserted-by": "crossref",
+   "unstructured": "GaspariniA WhiteIR.rsimsum: analysis of simulation studies including Monte Carlo error. R package version 0.3.1.2018.",
+   "DOI": "10.21105/joss.00739"
+  },
+  {
+   "key": "e_1_2_11_69_1",
+   "unstructured": "WicklinR.A zipper plot for visualizing coverage probability in simulation studies.Cary NC:SAS Institute Inc;2018."
+  },
+  {
+   "key": "e_1_2_11_70_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.6602"
+  },
+  {
+   "key": "e_1_2_11_71_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.7348"
+  },
+  {
+   "key": "e_1_2_11_72_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1136/bmjopen-2016-015397"
+  },
+  {
+   "key": "e_1_2_11_73_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.8004"
+  },
+  {
+   "key": "e_1_2_11_74_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/insr.12087"
+  },
+  {
+   "key": "e_1_2_11_75_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/18-STS646"
+  },
+  {
+   "key": "e_1_2_11_76_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/jrsm.1198"
+  },
+  {
+   "key": "e_1_2_11_77_1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1186/s12874-017-0417-2"
+  }
+ ],
+ "container-title": [
+  "Statistics in Medicine"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsim.8086",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/sim.8086",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://onlinelibrary.wiley.com/doi/full-xml/10.1002/sim.8086",
+   "content-type": "application/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/sim.8086",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    7,
+    14
+   ]
+  ],
+  "date-time": "2024-07-14T00:31:53Z",
+  "timestamp": 1720917113000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://onlinelibrary.wiley.com/doi/10.1002/sim.8086"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    16
+   ]
+  ]
+ },
+ "references-count": 76,
+ "journal-issue": {
+  "issue": "11",
+  "published-print": {
+   "date-parts": [
+    [
+     2019,
+     5,
+     20
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1002/sim.8086"
+ ],
+ "URL": "https://doi.org/10.1002/sim.8086",
+ "archive": [
+  "Portico"
+ ],
+ "relation": {
+  "has-review": [
+   {
+    "id-type": "doi",
+    "id": "10.3410/f.734877429.793573545",
+    "asserted-by": "object"
+   }
+  ]
+ },
+ "ISSN": [
+  "0277-6715",
+  "1097-0258"
+ ],
+ "issn-type": [
+  {
+   "value": "0277-6715",
+   "type": "print"
+  },
+  {
+   "value": "1097-0258",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    16
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "2017-11-29",
+   "order": 0,
+   "name": "received",
+   "label": "Received",
+   "group": {
+    "name": "publication_history",
+    "label": "Publication History"
+   }
+  },
+  {
+   "value": "2018-11-02",
+   "order": 1,
+   "name": "accepted",
+   "label": "Accepted",
+   "group": {
+    "name": "publication_history",
+    "label": "Publication History"
+   }
+  },
+  {
+   "value": "2019-01-16",
+   "order": 2,
+   "name": "published",
+   "label": "Published",
+   "group": {
+    "name": "publication_history",
+    "label": "Publication History"
+   }
+  }
+ ]
+}

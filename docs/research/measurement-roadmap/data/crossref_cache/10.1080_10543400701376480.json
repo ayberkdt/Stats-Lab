@@ -1,0 +1,911 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    17
+   ]
+  ],
+  "date-time": "2026-10-17T05:12:58Z",
+  "timestamp": 1792213978804,
+  "version": "4.4.0"
+ },
+ "reference-count": 115,
+ "publisher": "Informa UK Limited",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Biopharmaceutical Statistics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2007,
+    7,
+    2
+   ]
+  ]
+ },
+ "DOI": "10.1080/10543400701376480",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    7,
+    6
+   ]
+  ],
+  "date-time": "2007-07-06T10:09:34Z",
+  "timestamp": 1183716574000
+ },
+ "page": "529-569",
+ "source": "Crossref",
+ "is-referenced-by-count": 292,
+ "title": [
+  "An Overview on Assessing Agreement with Continuous Measurements"
+ ],
+ "prefix": "10.1080",
+ "volume": "17",
+ "author": [
+  {
+   "given": "Huiman X.",
+   "family": "Barnhart",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "a Department of Biostatistics and Bioinformatics and Duke Clinical Research Institute , Duke University , Durham, North Carolina, USA"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Michael J.",
+   "family": "Haber",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "b Department of Biostatistics, The Rollins School of Public Health , Emory University , Atlanta, Georgia, USA"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Lawrence I.",
+   "family": "Lin",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "c Division of Technical Resources , Baxter Healthcare Co. , Round Lake, Illinois, USA"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "published-online": {
+  "date-parts": [
+   [
+    2007,
+    7,
+    5
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "CIT0001",
+   "volume-title": "The Standards for Educational and Psychological Testing",
+   "year": "1999"
+  },
+  {
+   "key": "CIT0002",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF01062202"
+  },
+  {
+   "key": "CIT0003",
+   "first-page": "775",
+   "volume": "53",
+   "author": "Atkinson G.",
+   "year": "1997",
+   "journal-title": "Biometrics"
+  },
+  {
+   "key": "CIT0004",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.2001.00931.x"
+  },
+  {
+   "key": "CIT0005",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.2002.01020.x"
+  },
+  {
+   "key": "CIT0006",
+   "doi-asserted-by": "crossref",
+   "first-page": "1371",
+   "DOI": "10.1002/sim.2006",
+   "volume": "24",
+   "author": "Barnhart H. X.",
+   "year": "2005",
+   "journal-title": "Statistics in Medicine"
+  },
+  {
+   "key": "CIT0007",
+   "doi-asserted-by": "crossref",
+   "first-page": "3347",
+   "DOI": "10.1002/sim.2225",
+   "volume": "24",
+   "author": "Barnhart H. X.",
+   "year": "2005",
+   "journal-title": "Statistics in Medicine"
+  },
+  {
+   "issue": "4",
+   "key": "CIT0008",
+   "first-page": "xx",
+   "volume": "17",
+   "author": "Barnhart H. X.",
+   "year": "2007",
+   "journal-title": "Journal of Biopharmaceutical Statistics"
+  },
+  {
+   "issue": "4",
+   "key": "CIT0009",
+   "first-page": "xx",
+   "volume": "17",
+   "author": "Barnhart H. X.",
+   "year": "2007",
+   "journal-title": "Journal of Biopharmaceutical Statistics"
+  },
+  {
+   "key": "CIT0010",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2466/pr0.1966.19.1.3"
+  },
+  {
+   "key": "CIT0011",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2466/pr0.1974.34.2.418"
+  },
+  {
+   "key": "CIT0012",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0140-6736(86)90837-8"
+  },
+  {
+   "key": "CIT0013",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0010-4825(90)90013-F"
+  },
+  {
+   "key": "CIT0014",
+   "author": "Bland J. M.",
+   "year": "1992",
+   "journal-title": "Current Contents"
+  },
+  {
+   "key": "CIT0015",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0140-6736(95)91748-9"
+  },
+  {
+   "key": "CIT0016",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/096228029900800204"
+  },
+  {
+   "key": "CIT0017",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329422"
+  },
+  {
+   "key": "CIT0018",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-1-4757-3456-0"
+  },
+  {
+   "key": "CIT0019",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.2003.00099.x"
+  },
+  {
+   "key": "CIT0020",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1452"
+  },
+  {
+   "key": "CIT0021",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/bimj.200410151"
+  },
+  {
+   "key": "CIT0022",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.2397"
+  },
+  {
+   "key": "CIT0023",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329463"
+  },
+  {
+   "key": "CIT0024",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543409708835162"
+  },
+  {
+   "key": "CIT0025",
+   "unstructured": "Chen , C. Barnhart , H. X. ( 2007 ). Comparison of ICC and CCC for assessing agreement for data without and with replications . ENAR 2007 conference presentation in Atlanta, GA ."
+  },
+  {
+   "key": "CIT0026",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2533172"
+  },
+  {
+   "key": "CIT0027",
+   "author": "Choudhary P. K.",
+   "year": "2007",
+   "journal-title": "Journal of Statistical Planning and Inference"
+  },
+  {
+   "key": "CIT0028",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329430"
+  },
+  {
+   "key": "CIT0029",
+   "author": "Choudhary P. K.",
+   "year": "2007",
+   "journal-title": "Computational Statistics and Data Analysis"
+  },
+  {
+   "key": "CIT0030",
+   "first-page": "215",
+   "volume-title": "Advances in Ranking and Selection, Multiple Comparisons, and Reliability",
+   "author": "Choudhary P. K.",
+   "year": "2004"
+  },
+  {
+   "key": "CIT0031",
+   "doi-asserted-by": "crossref",
+   "first-page": "674",
+   "DOI": "10.1002/bimj.200410068",
+   "volume": "47",
+   "author": "Choudhary P. K.",
+   "year": "2005",
+   "journal-title": "Biometrical Journal"
+  },
+  {
+   "key": "CIT0032",
+   "doi-asserted-by": "crossref",
+   "first-page": "229",
+   "DOI": "10.1016/j.jspi.2004.06.049",
+   "volume": "129",
+   "author": "Choudhary P. K.",
+   "year": "2005",
+   "journal-title": "Journal of Statistical Planning and Inference"
+  },
+  {
+   "key": "CIT0033",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1081/SQA-200063273"
+  },
+  {
+   "key": "CIT0034",
+   "doi-asserted-by": "crossref",
+   "first-page": "288",
+   "DOI": "10.1111/j.1541-0420.2005.00422.x",
+   "volume": "62",
+   "author": "Choudhary P. K.",
+   "year": "2006",
+   "journal-title": "Biometrics"
+  },
+  {
+   "key": "CIT0035",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.jspi.2005.11.009"
+  },
+  {
+   "key": "CIT0036",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/001316446002000104"
+  },
+  {
+   "key": "CIT0037",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0026256"
+  },
+  {
+   "key": "CIT0038",
+   "volume-title": "The Dependability of Behavioral Measurements: Theory of Generalizability for Scores and Profiles",
+   "author": "Cronbach L. J.",
+   "year": "1972"
+  },
+  {
+   "key": "CIT0039",
+   "doi-asserted-by": "crossref",
+   "first-page": "1157",
+   "DOI": "10.1002/(SICI)1097-0258(19980530)17:10<1157::AID-SIM792>3.0.CO;2-W",
+   "volume": "17",
+   "author": "Donner A.",
+   "year": "1998",
+   "journal-title": "Statistics in Medicine"
+  },
+  {
+   "key": "CIT0040",
+   "volume-title": "Statistical Evaluation of Measurement Errors: Design and Analysis of Reliability Studies",
+   "author": "Dunn D.",
+   "year": "1989"
+  },
+  {
+   "key": "CIT0041",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/096228029200100202"
+  },
+  {
+   "key": "CIT0042",
+   "volume-title": "Statistical Evaluation of Measurement Errors: Design and Analysis of Reliability Studies",
+   "author": "Dunn D.",
+   "year": "2004"
+  },
+  {
+   "issue": "4",
+   "key": "CIT0043",
+   "first-page": "xx",
+   "volume": "17",
+   "author": "Dunn D.",
+   "year": "2007",
+   "journal-title": "Journal of Biopharma-ceutical Statistics"
+  },
+  {
+   "key": "CIT0044",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1191/096228099668524590"
+  },
+  {
+   "key": "CIT0045",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/ptj/74.8.777"
+  },
+  {
+   "key": "CIT0046",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294581"
+  },
+  {
+   "key": "CIT0047",
+   "doi-asserted-by": "crossref",
+   "first-page": "171",
+   "DOI": "10.1093/biostatistics/kxh027",
+   "volume": "6",
+   "author": "Fay M. P.",
+   "year": "2005",
+   "journal-title": "Biostatistics"
+  },
+  {
+   "key": "CIT0048",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/bimj.19710130623"
+  },
+  {
+   "key": "CIT0049",
+   "volume-title": "The Design and Analysis of Clinical Experiments",
+   "author": "Fleiss J. L.",
+   "year": "1986"
+  },
+  {
+   "key": "CIT0050",
+   "volume-title": "Guidance for Industry: Bioanalytical Method Validation",
+   "year": "2001"
+  },
+  {
+   "key": "CIT0051",
+   "doi-asserted-by": "crossref",
+   "first-page": "42",
+   "DOI": "10.1098/rspl.1886.0009",
+   "volume": "40",
+   "author": "Galton F.",
+   "year": "1886",
+   "journal-title": "Proceedings of the Royal Society"
+  },
+  {
+   "key": "CIT0052",
+   "doi-asserted-by": "crossref",
+   "first-page": "102",
+   "DOI": "10.3928/0148-4834-19970301-04",
+   "volume": "36",
+   "author": "Goodwin L. D.",
+   "year": "1997",
+   "journal-title": "Journal of Nursing Education"
+  },
+  {
+   "key": "CIT0053",
+   "doi-asserted-by": "crossref",
+   "first-page": "164",
+   "DOI": "10.1111/j.1541-0420.2006.00664.x",
+   "volume": "83",
+   "author": "Guo Y.",
+   "year": "2007",
+   "journal-title": "Biometrics"
+  },
+  {
+   "key": "CIT0054",
+   "first-page": "272",
+   "volume-title": "Encyclopedia of Statistical Sciences",
+   "volume": "9",
+   "author": "Guttman I.",
+   "year": "1988"
+  },
+  {
+   "key": "CIT0055",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1191/0962280206sm441oa",
+   "volume": "15",
+   "author": "Haber M.",
+   "year": "2006",
+   "journal-title": "Statistical Methods in Medical Research"
+  },
+  {
+   "key": "CIT0056",
+   "author": "Haber M.",
+   "year": "2007",
+   "journal-title": "Journal of Data Science"
+  },
+  {
+   "key": "CIT0057",
+   "doi-asserted-by": "crossref",
+   "first-page": "69",
+   "DOI": "10.6339/JDS.2005.03(1).181",
+   "volume": "3",
+   "author": "Haber M.",
+   "year": "2005",
+   "journal-title": "Journal of Data Science"
+  },
+  {
+   "key": "CIT0058",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329547"
+  },
+  {
+   "key": "CIT0059",
+   "volume-title": "Measurement Theory and Practice",
+   "author": "Hand D. J.",
+   "year": "2004"
+  },
+  {
+   "key": "CIT0060",
+   "doi-asserted-by": "crossref",
+   "first-page": "326",
+   "DOI": "10.1198/108571101317096541",
+   "volume": "6",
+   "author": "Harris I. R.",
+   "year": "2001",
+   "journal-title": "Journal of Agricultural, Biological, and Environmental Statistics"
+  },
+  {
+   "key": "CIT0061",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1013"
+  },
+  {
+   "key": "CIT0062",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1400649"
+  },
+  {
+   "key": "CIT0063",
+   "volume-title": "Accuracy (Trueness and Precision) of Measurement Methods and Results—Part 1: General Principles and Definitions (5725-1)",
+   "year": "1994"
+  },
+  {
+   "key": "CIT0064",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/00131640121971239"
+  },
+  {
+   "key": "CIT0065",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0013164403260195"
+  },
+  {
+   "key": "CIT0066",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2347471"
+  },
+  {
+   "key": "CIT0067",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.845"
+  },
+  {
+   "key": "CIT0068",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1081/BIP-100107651"
+  },
+  {
+   "key": "CIT0069",
+   "author": "King T. S.",
+   "year": "2007",
+   "journal-title": "Statistics in Medicine"
+  },
+  {
+   "key": "CIT0070",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329455"
+  },
+  {
+   "key": "CIT0071",
+   "first-page": "139",
+   "volume-title": "Social Methodology",
+   "author": "Krippendorff K.",
+   "year": "1970"
+  },
+  {
+   "key": "CIT0072",
+   "doi-asserted-by": "crossref",
+   "first-page": "649",
+   "DOI": "10.1111/j.2517-6161.1991.tb01854.x",
+   "volume": "53",
+   "author": "Konishi S.",
+   "year": "1991",
+   "journal-title": "Journal of the Royal Statistical Society Series B"
+  },
+  {
+   "key": "CIT0073",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.1180"
+  },
+  {
+   "key": "CIT0074",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0010-4825(89)90036-X"
+  },
+  {
+   "key": "CIT0075",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/pst.52"
+  },
+  {
+   "key": "CIT0076",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1081/BIP-200048810"
+  },
+  {
+   "key": "CIT0077",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2532051"
+  },
+  {
+   "key": "CIT0078",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2532314"
+  },
+  {
+   "key": "CIT0079",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.2000.00324.x"
+  },
+  {
+   "key": "CIT0080",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/(SICI)1097-0258(20000130)19:2<255::AID-SIM293>3.0.CO;2-8"
+  },
+  {
+   "key": "CIT0081",
+   "doi-asserted-by": "crossref",
+   "first-page": "561",
+   "DOI": "10.1201/b14760-83",
+   "volume-title": "Encyclopedia of Biopharmaceutical Statistics",
+   "author": "Lin L. I.",
+   "year": "2003"
+  },
+  {
+   "key": "CIT0082",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1198/016214502753479392"
+  },
+  {
+   "key": "CIT0083",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701376498"
+  },
+  {
+   "key": "CIT0084",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/03610929808832167"
+  },
+  {
+   "key": "CIT0085",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.2004"
+  },
+  {
+   "key": "CIT0086",
+   "volume-title": "Statistical Theories of Mental Test Scores",
+   "author": "Lord F. M.",
+   "year": "1968"
+  },
+  {
+   "key": "CIT0087",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/1082-989X.1.1.30"
+  },
+  {
+   "key": "CIT0088",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329448"
+  },
+  {
+   "key": "CIT0089",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/sim.4780132310"
+  },
+  {
+   "key": "CIT0090",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2533516"
+  },
+  {
+   "key": "CIT0091",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rsta.1896.0007"
+  },
+  {
+   "key": "CIT0092",
+   "doi-asserted-by": "crossref",
+   "first-page": "285",
+   "DOI": "10.1098/rsta.1901.0020",
+   "volume": "197",
+   "author": "Pearson K.",
+   "year": "1901",
+   "journal-title": "Philosophical Transactions of the Royal Society, Series A"
+  },
+  {
+   "key": "CIT0093",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rsta.1899.0006"
+  },
+  {
+   "key": "CIT0094",
+   "first-page": "245",
+   "volume-title": "Advances in Ranking and Selection, Multiple Comparisons and Reliability",
+   "author": "Raghavachari M.",
+   "year": "2004"
+  },
+  {
+   "key": "CIT0095",
+   "unstructured": "Robieson , W. (1999). On Weighted Kappa and Concordance Correlation Coefficient. Ph.D. thesis, University of Illinois in Chicago."
+  },
+  {
+   "key": "CIT0096",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2532835"
+  },
+  {
+   "key": "CIT0097",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400500265652"
+  },
+  {
+   "key": "CIT0098",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/02664760500079373"
+  },
+  {
+   "key": "CIT0099",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1081/BIP-120028515"
+  },
+  {
+   "key": "CIT0100",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.2044-8317.1981.tb00625.x"
+  },
+  {
+   "key": "CIT0101",
+   "volume-title": "Generalizability Theory: A Primer",
+   "author": "Shavelson R. J.",
+   "year": "1991"
+  },
+  {
+   "key": "CIT0102",
+   "first-page": "538",
+   "volume-title": "Encyclopedia of Education Research",
+   "volume": "2",
+   "author": "Shavelson R. J.",
+   "year": "1992"
+  },
+  {
+   "key": "CIT0103",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0003–066X.44.6.922"
+  },
+  {
+   "key": "CIT0104",
+   "first-page": "102",
+   "volume-title": "The Encyclopedia of Biostatistics",
+   "author": "Shoukri M. M.",
+   "year": "1998"
+  },
+  {
+   "key": "CIT0105",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1191/0962280204sm365ra"
+  },
+  {
+   "key": "CIT0106",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/096228029800700306"
+  },
+  {
+   "key": "CIT0107",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/0033-2909.86.2.420"
+  },
+  {
+   "key": "CIT0108",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3109761"
+  },
+  {
+   "key": "CIT0109",
+   "doi-asserted-by": "crossref",
+   "first-page": "341",
+   "DOI": "10.1037/0033-2909.106.2.341",
+   "volume": "106",
+   "author": "Stine W. W.",
+   "year": "1989",
+   "journal-title": "Psychological Bulletin"
+  },
+  {
+   "key": "CIT0110",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.cct.2003.08.009"
+  },
+  {
+   "key": "CIT0111",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.0006-341X.2005.031040.x"
+  },
+  {
+   "key": "CIT0112",
+   "doi-asserted-by": "crossref",
+   "first-page": "41",
+   "DOI": "10.1016/S0378-3758(01)00074-X",
+   "volume": "99",
+   "author": "Wang W.",
+   "year": "2001",
+   "journal-title": "Journal of Statistical Planning and Inference"
+  },
+  {
+   "key": "CIT0113",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/10543400701329471"
+  },
+  {
+   "key": "CIT0114",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1081/BIP-120017727"
+  },
+  {
+   "key": "CIT0115",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295594"
+  }
+ ],
+ "container-title": [
+  "Journal of Biopharmaceutical Statistics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://www.tandfonline.com/doi/pdf/10.1080/10543400701376480",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    1,
+    18
+   ]
+  ],
+  "date-time": "2025-01-18T02:42:53Z",
+  "timestamp": 1737168173000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.tandfonline.com/doi/full/10.1080/10543400701376480"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2007,
+    7,
+    2
+   ]
+  ]
+ },
+ "references-count": 115,
+ "journal-issue": {
+  "issue": "4",
+  "published-online": {
+   "date-parts": [
+    [
+     2007,
+     7,
+     5
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2007,
+     7,
+     2
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/10543400701376480"
+ ],
+ "URL": "https://doi.org/10.1080/10543400701376480",
+ "relation": {},
+ "ISSN": [
+  "1054-3406",
+  "1520-5711"
+ ],
+ "issn-type": [
+  {
+   "value": "1054-3406",
+   "type": "print"
+  },
+  {
+   "value": "1520-5711",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2007,
+    7,
+    2
+   ]
+  ]
+ }
+}

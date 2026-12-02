@@ -1,0 +1,2327 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T14:34:28Z",
+  "timestamp": 1795790068169,
+  "version": "4.11.3"
+ },
+ "reference-count": 363,
+ "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+ "issue": "9",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1982,
+      1,
+      1
+     ]
+    ],
+    "date-time": "1982-01-01T00:00:00Z",
+    "timestamp": 378691200000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Proc. IEEE"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1982
+   ]
+  ]
+ },
+ "DOI": "10.1109/proc.1982.12433",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2008,
+    6,
+    12
+   ]
+  ],
+  "date-time": "2008-06-12T15:57:23Z",
+  "timestamp": 1213286243000
+ },
+ "page": "1055-1096",
+ "source": "Crossref",
+ "is-referenced-by-count": 3752,
+ "title": [
+  "Spectrum estimation and harmonic analysis"
+ ],
+ "prefix": "10.1109",
+ "volume": "70",
+ "author": [
+  {
+   "given": "D.J.",
+   "family": "Thomson",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "263",
+ "reference": [
+  {
+   "key": "ref275",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162490"
+  },
+  {
+   "key": "ref274",
+   "first-page": "143",
+   "article-title": "On the Taylor distribution",
+   "volume": "ap 20",
+   "author": "rayleigh",
+   "year": "1972",
+   "journal-title": "IEEE Trans Antennas Propagai"
+  },
+  {
+   "key": "ref277",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1970.tb01766.x"
+  },
+  {
+   "key": "ref362",
+   "doi-asserted-by": "crossref",
+   "first-page": "596",
+   "DOI": "10.1109/TASSP.1980.1163452",
+   "article-title": "Spectral statistics for complex coloured discrete-time sequence",
+   "volume": "assp 28",
+   "author": "zrnic",
+   "year": "1980",
+   "journal-title": "IEEE Trans Acoust Speech Signal Processing"
+  },
+  {
+   "key": "ref276",
+   "doi-asserted-by": "crossref",
+   "first-page": "1389",
+   "DOI": "10.1002/j.1538-7305.1976.tb02941.x",
+   "article-title": "Multiple tone parameter estimation from discrete-time observations",
+   "volume": "55",
+   "author": "rife",
+   "year": "1976",
+   "journal-title": "Bell Syst Tech J"
+  },
+  {
+   "key": "ref361",
+   "first-page": "218",
+   "article-title": "Local properties of estimate of spectral function",
+   "volume": "14",
+   "author": "zhurbenko",
+   "year": "1976",
+   "journal-title": "Probl Inform Transm"
+  },
+  {
+   "key": "ref271",
+   "author": "rayleigh",
+   "year": "1964",
+   "journal-title": "Scientific Papers by Lord Rayleigh"
+  },
+  {
+   "key": "ref360",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1979.1163226"
+  },
+  {
+   "key": "ref270",
+   "author": "rayleigh",
+   "year": "1964",
+   "journal-title": "Scientific Papers by Lord Rayleigh"
+  },
+  {
+   "key": "ref170",
+   "author": "johnson",
+   "year": "1981",
+   "journal-title": "Minimum-cross-entropy spectrai analysis of multiple signals"
+  },
+  {
+   "key": "ref273",
+   "doi-asserted-by": "crossref",
+   "first-page": "351",
+   "DOI": "10.1073/pnas.67.1.351",
+   "article-title": "On a third kind of characteristic numbers of the spheroidal functions",
+   "volume": "67",
+   "author": "rayleigh",
+   "year": "1970",
+   "journal-title": "Proc Nat Acad Sci (USA)"
+  },
+  {
+   "key": "ref272",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.6028/jres.074B.018"
+  },
+  {
+   "key": "ref172",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/03461238.1962.10405942"
+  },
+  {
+   "key": "ref171",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0305-4470/3/5/002"
+  },
+  {
+   "key": "ref174",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177697722"
+  },
+  {
+   "key": "ref173",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266393"
+  },
+  {
+   "key": "ref176",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1966.tb01688.x"
+  },
+  {
+   "key": "ref175",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1976.10480354"
+  },
+  {
+   "key": "ref178",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAC.1968.1099019"
+  },
+  {
+   "key": "ref177",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1967.1054013"
+  },
+  {
+   "key": "ref168",
+   "author": "jenkins",
+   "year": "1968",
+   "journal-title": "Spectral Analysis and Its Applications"
+  },
+  {
+   "key": "ref169",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/cpa.3160130402"
+  },
+  {
+   "key": "ref39",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0024-3795(81)90142-7"
+  },
+  {
+   "key": "ref38",
+   "doi-asserted-by": "crossref",
+   "first-page": "61",
+   "DOI": "10.1111/j.2517-6161.1974.tb00986.x",
+   "article-title": "Asymptotic properties of the Wiener-Kolmogorov predictor",
+   "author": "bhansali",
+   "year": "1974",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aos/1176342709"
+  },
+  {
+   "key": "ref32",
+   "author": "berger",
+   "year": "1971",
+   "journal-title": "Rate Distortion Theory"
+  },
+  {
+   "key": "ref359",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.1978.4314605"
+  },
+  {
+   "key": "ref31",
+   "author": "bath",
+   "year": "1974",
+   "journal-title": "Spectral Analysis in Geophysics"
+  },
+  {
+   "key": "ref30",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/54.1-2.25"
+  },
+  {
+   "key": "ref357",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177698710"
+  },
+  {
+   "key": "ref267",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1968.tb00051.x"
+  },
+  {
+   "key": "ref37",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1973.10481395"
+  },
+  {
+   "key": "ref358",
+   "author": "wyner",
+   "year": "0",
+   "journal-title": "Applications of discrete prolate spheroidal sequences to digital filtering"
+  },
+  {
+   "key": "ref268",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.1968.4313683"
+  },
+  {
+   "key": "ref36",
+   "first-page": "181",
+   "author": "bertran-salvans",
+   "year": "1980",
+   "journal-title": "Signal Processing Theories and Applications"
+  },
+  {
+   "key": "ref355",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1121/1.382028"
+  },
+  {
+   "key": "ref269",
+   "author": "rao",
+   "year": "1965",
+   "journal-title": "Linear Statistical Inference and its Applications"
+  },
+  {
+   "key": "ref35",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/713820228"
+  },
+  {
+   "key": "ref356",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/JOSA.56.000167"
+  },
+  {
+   "key": "ref34",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1063/1.524103"
+  },
+  {
+   "key": "ref352",
+   "author": "wilkinson",
+   "year": "1965",
+   "journal-title": "The Algebraic Eigenvalue Problem"
+  },
+  {
+   "key": "ref288",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1978.11080"
+  },
+  {
+   "key": "ref351",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.7551/mitpress/2946.001.0001",
+   "author": "wiener",
+   "year": "1949",
+   "journal-title": "Extrapolation Interpolation and Smoothing of Stationary Time Series"
+  },
+  {
+   "key": "ref287",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/JOSA.58.000539"
+  },
+  {
+   "key": "ref354",
+   "doi-asserted-by": "crossref",
+   "first-page": "199",
+   "DOI": "10.1111/j.2517-6161.1967.tb00690.x",
+   "article-title": "The analysis of association among many variates, with discussion",
+   "volume": "b 29",
+   "author": "williams",
+   "year": "1967",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref286",
+   "author": "rozanov",
+   "year": "1967",
+   "journal-title": "Stationary and Stochastic Processes"
+  },
+  {
+   "key": "ref353",
+   "author": "wilks",
+   "year": "1962",
+   "journal-title": "Mathematical Statistics"
+  },
+  {
+   "key": "ref285",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1106042"
+  },
+  {
+   "key": "ref181",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAC.1968.1099019"
+  },
+  {
+   "key": "ref284",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1104027"
+  },
+  {
+   "key": "ref180",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1974.1055174"
+  },
+  {
+   "key": "ref283",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177699987"
+  },
+  {
+   "key": "ref350",
+   "author": "whittle",
+   "year": "1963",
+   "journal-title": "Prediction and Regulation by Linear Least Square Methods"
+  },
+  {
+   "key": "ref282",
+   "doi-asserted-by": "crossref",
+   "first-page": "387",
+   "DOI": "10.1090/qam/121867",
+   "article-title": "Some comments on narrow band-pass filters",
+   "volume": "18",
+   "author": "rosenblatt",
+   "year": "1961",
+   "journal-title": "Quart A?pl Math"
+  },
+  {
+   "key": "ref281",
+   "doi-asserted-by": "crossref",
+   "first-page": "1669",
+   "DOI": "10.1109/PROC.1963.2657",
+   "article-title": "the maximum likelihood estimator for a phase comparison angle measuring system",
+   "volume": "51",
+   "author": "ronen",
+   "year": "1963",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref185",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1981.12184"
+  },
+  {
+   "key": "ref280",
+   "author": "robin",
+   "year": "1957",
+   "journal-title": "Fonctions Sph�riques de Legendre et Fonctions Sph�roidales I-III"
+  },
+  {
+   "key": "ref184",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/AO.20.001866"
+  },
+  {
+   "key": "ref183",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1145/321607.321613"
+  },
+  {
+   "key": "ref182",
+   "first-page": "20",
+   "article-title": "Nonrecursive digital filter design using the I<subscript>0</subscript> - sinh window function",
+   "author": "kaiser",
+   "year": "0",
+   "journal-title": "Froc IEEE Int Symp Circ Sys"
+  },
+  {
+   "key": "ref189",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0009-2614(79)80261-4"
+  },
+  {
+   "key": "ref188",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177700274"
+  },
+  {
+   "key": "ref187",
+   "volume": "i iii",
+   "author": "kendall",
+   "year": "1963",
+   "journal-title": "The Advanced Theory of Statistics"
+  },
+  {
+   "key": "ref186",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0505051"
+  },
+  {
+   "key": "ref28",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2983611"
+  },
+  {
+   "key": "ref27",
+   "doi-asserted-by": "crossref",
+   "first-page": "72",
+   "DOI": "10.1111/j.2517-6161.1971.tb00857.x",
+   "article-title": "On the asymptotic properties of the maximum likelihood estimate obtained from dependent observations",
+   "volume": "b 33",
+   "author": "bar-shalom",
+   "year": "1971",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref179",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCOM.1967.1089532"
+  },
+  {
+   "key": "ref29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/37.1-2.1"
+  },
+  {
+   "key": "ref348",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF03002861"
+  },
+  {
+   "key": "ref20",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/T-VT.1979.23789"
+  },
+  {
+   "key": "ref349",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02590998"
+  },
+  {
+   "key": "ref22",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/comjnl/7.2.141"
+  },
+  {
+   "key": "ref21",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1976.1162862"
+  },
+  {
+   "key": "ref344",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/58.1.21"
+  },
+  {
+   "key": "ref24",
+   "doi-asserted-by": "crossref",
+   "first-page": "704",
+   "DOI": "10.1109/PROC.1965.3995",
+   "article-title": "short-term frequency stability: characterization, theory, and measurement",
+   "volume": "53",
+   "author": "baghdady",
+   "year": "1965",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref345",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02480312"
+  },
+  {
+   "key": "ref23",
+   "author": "baker",
+   "year": "1977",
+   "journal-title": "The Numerical Treatment of Integral Equations"
+  },
+  {
+   "key": "ref346",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1147/rd.52.0141"
+  },
+  {
+   "key": "ref278",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/SECON.1981.673597"
+  },
+  {
+   "key": "ref26",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/JOSA.56.000575"
+  },
+  {
+   "key": "ref347",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1967.1161901"
+  },
+  {
+   "key": "ref279",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF01397689"
+  },
+  {
+   "key": "ref25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1981.1163516"
+  },
+  {
+   "key": "ref293",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/TM003i001p00013"
+  },
+  {
+   "key": "ref50",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2332671"
+  },
+  {
+   "key": "ref292",
+   "author": "scheff�",
+   "year": "1959",
+   "journal-title": "The Analysis of Variance"
+  },
+  {
+   "key": "ref51",
+   "author": "box",
+   "year": "1970",
+   "journal-title": "Time Series Analysis Forecasting and Control"
+  },
+  {
+   "key": "ref295",
+   "doi-asserted-by": "crossref",
+   "first-page": "265",
+   "DOI": "10.1137/1105026",
+   "article-title": "Some problems in the spectral theory of higher-order moments I",
+   "volume": "v",
+   "author": "shiryaev",
+   "year": "1960",
+   "journal-title": "Theory Prob Appl"
+  },
+  {
+   "key": "ref294",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1948.tb01338.x"
+  },
+  {
+   "key": "ref297",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1958.1057440"
+  },
+  {
+   "key": "ref296",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1108049"
+  },
+  {
+   "key": "ref299",
+   "first-page": "76",
+   "article-title": "The role of statistical filtering in the geophysical inverse scattering problem",
+   "author": "silvia",
+   "year": "1981",
+   "journal-title": "Proc 35th Midwest Symp Circuits and Systems"
+  },
+  {
+   "key": "ref298",
+   "first-page": "429",
+   "article-title": "On higher order spectral measures of ergodic stationary processes",
+   "volume": "viii",
+   "author": "sinai",
+   "year": "1963",
+   "journal-title": "Theory Prob Appl"
+  },
+  {
+   "key": "ref154",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/JOSA.54.000931"
+  },
+  {
+   "key": "ref153",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1978.10837"
+  },
+  {
+   "key": "ref156",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/CBO9780511566189"
+  },
+  {
+   "key": "ref155",
+   "author": "haykin",
+   "year": "1979",
+   "journal-title": "Nonlinear Methods of Spectral Analysis"
+  },
+  {
+   "key": "ref150",
+   "author": "harrington",
+   "year": "1968",
+   "journal-title": "Field Computation by Moment Methods"
+  },
+  {
+   "key": "ref152",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0045-7906(76)90022-7"
+  },
+  {
+   "key": "ref291",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAP.1981.1142573"
+  },
+  {
+   "key": "ref151",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref290",
+   "first-page": "48",
+   "article-title": "Lower bound on the risk for spectral density estimates",
+   "volume": "13",
+   "author": "samarov",
+   "year": "1977",
+   "journal-title": "Probl Inform Transm"
+  },
+  {
+   "key": "ref146",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3211845"
+  },
+  {
+   "key": "ref147",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1981.1163616"
+  },
+  {
+   "key": "ref148",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/60.2.241"
+  },
+  {
+   "key": "ref149",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0708058"
+  },
+  {
+   "key": "ref289",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCS.1978.1084442"
+  },
+  {
+   "key": "ref59",
+   "first-page": "81",
+   "author": "brillinger",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref58",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1981.1163660"
+  },
+  {
+   "key": "ref57",
+   "author": "brillinger",
+   "year": "1975",
+   "journal-title": "Time Series Data Analysis and Theory"
+  },
+  {
+   "key": "ref56",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1974.9682"
+  },
+  {
+   "key": "ref55",
+   "first-page": "39",
+   "article-title": "The frequency analysis of relations between stationary spatial series",
+   "author": "brillinger",
+   "year": "1970",
+   "journal-title": "Proc 12th Bienn Seminar of the Canadian Math Congr"
+  },
+  {
+   "key": "ref54",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/56.2.375"
+  },
+  {
+   "key": "ref53",
+   "first-page": "81",
+   "author": "brillinger",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref52",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177699896"
+  },
+  {
+   "key": "ref40",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1967.1161895"
+  },
+  {
+   "key": "ref167",
+   "first-page": "36",
+   "article-title": "A statistical method for estimation of speech spectral density and formant frequencies",
+   "volume": "53 a",
+   "author": "itakura",
+   "year": "1970",
+   "journal-title": "Electr Commun Japan"
+  },
+  {
+   "key": "ref166",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1975.1162641"
+  },
+  {
+   "key": "ref165",
+   "author": "isaacson",
+   "year": "1966",
+   "journal-title": "Analysis of Numerical Methods"
+  },
+  {
+   "key": "ref164",
+   "first-page": "87",
+   "article-title": "An estimator of the spectral density of a stationary Gaussian process",
+   "volume": "17",
+   "author": "ibramhalilov",
+   "year": "1979",
+   "journal-title": "Mathematical Statistics and Probability Theory"
+  },
+  {
+   "key": "ref163",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1108044"
+  },
+  {
+   "key": "ref162",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177692459"
+  },
+  {
+   "key": "ref161",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2333955"
+  },
+  {
+   "key": "ref160",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCS.1981.1085016"
+  },
+  {
+   "key": "ref4",
+   "year": "1980",
+   "journal-title": "Directions in Time Series"
+  },
+  {
+   "key": "ref3",
+   "year": "1979",
+   "journal-title": "Proc RADC Spectrum Estimat Workshop"
+  },
+  {
+   "key": "ref6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/ICASSP.1980.1171073"
+  },
+  {
+   "key": "ref5",
+   "year": "1965",
+   "journal-title": "Handbook of Mathematical Functions"
+  },
+  {
+   "key": "ref159",
+   "author": "hirschman",
+   "year": "1955",
+   "journal-title": "The Convolution Transform"
+  },
+  {
+   "key": "ref8",
+   "first-page": "81",
+   "author": "akaike",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref7",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1017/S0370164600014346"
+  },
+  {
+   "key": "ref49",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0714026"
+  },
+  {
+   "key": "ref157",
+   "first-page": "103",
+   "article-title": "Recent developments in the theory of finite Toeplitz operators",
+   "volume": "1",
+   "author": "hirschman",
+   "year": "1971",
+   "journal-title": "Adv Prob and Related Topics"
+  },
+  {
+   "key": "ref158",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0506092"
+  },
+  {
+   "key": "ref9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02911624"
+  },
+  {
+   "key": "ref46",
+   "first-page": "209",
+   "author": "bogert",
+   "year": "1962",
+   "journal-title": "Time Series Analysis"
+  },
+  {
+   "key": "ref45",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177704013"
+  },
+  {
+   "key": "ref48",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1365-246X.1979.tb02574.x"
+  },
+  {
+   "key": "ref47",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.1976.6312308"
+  },
+  {
+   "key": "ref42",
+   "doi-asserted-by": "crossref",
+   "first-page": "438",
+   "DOI": "10.1109/PROC.1979.11264",
+   "article-title": "figures of merit of windows for power density spectrum estimation with the dft",
+   "volume": "67",
+   "author": "blomqvist",
+   "year": "1979",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref41",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1063/1.3056826"
+  },
+  {
+   "key": "ref44",
+   "author": "blum",
+   "year": "1972",
+   "journal-title": "Numerical Analysis and Computation Theory and Practice"
+  },
+  {
+   "key": "ref43",
+   "author": "bloomfield",
+   "year": "1976",
+   "journal-title": "Fourier Analysis of Time Series An Introduction"
+  },
+  {
+   "key": "ref320",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF01279027"
+  },
+  {
+   "key": "ref321",
+   "author": "szeg�",
+   "year": "1967",
+   "journal-title": "Orthogonal Polynomials"
+  },
+  {
+   "key": "ref73",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/JB079i020p03019"
+  },
+  {
+   "key": "ref72",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1980.11866"
+  },
+  {
+   "key": "ref71",
+   "author": "carter",
+   "year": "1971",
+   "journal-title": "Evaluation of the statistics of the estimate of magnitude-squared coherence"
+  },
+  {
+   "key": "ref70",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162487"
+  },
+  {
+   "key": "ref76",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1972.1162383"
+  },
+  {
+   "key": "ref318",
+   "author": "stroud",
+   "year": "1966",
+   "journal-title": "Gaussian Quadrature Formulas"
+  },
+  {
+   "key": "ref77",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1968.tb00069.x"
+  },
+  {
+   "key": "ref317",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0705025"
+  },
+  {
+   "key": "ref74",
+   "author": "childers",
+   "year": "1978",
+   "journal-title": "Modern Spectrum Analysis"
+  },
+  {
+   "key": "ref316",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177706359"
+  },
+  {
+   "key": "ref75",
+   "first-page": "133",
+   "volume": "6",
+   "author": "childers",
+   "year": "1981",
+   "journal-title": "Critical Reviews in Bioengineering"
+  },
+  {
+   "key": "ref315",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1023037"
+  },
+  {
+   "key": "ref314",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0019-9958(80)90857-8"
+  },
+  {
+   "key": "ref313",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1965.3521"
+  },
+  {
+   "key": "ref78",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1268347"
+  },
+  {
+   "key": "ref312",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1981.1163540"
+  },
+  {
+   "key": "ref79",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1090/S0025-5718-1965-0178586-1"
+  },
+  {
+   "key": "ref311",
+   "author": "smithies",
+   "year": "1962",
+   "journal-title": "Integral Equations"
+  },
+  {
+   "key": "ref319",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF01199955"
+  },
+  {
+   "key": "ref310",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1007/3-540-07546-1",
+   "volume": "6",
+   "author": "smith",
+   "year": "1976",
+   "journal-title": "Matrix Eigensystem Routines-Eispack Guide"
+  },
+  {
+   "key": "ref60",
+   "year": "1977",
+   "journal-title": "Altran User's Manual"
+  },
+  {
+   "key": "ref62",
+   "doi-asserted-by": "crossref",
+   "first-page": "375",
+   "DOI": "10.1190/1.1440265",
+   "article-title": "The relationship between maximum entropy spectra and maximum likelihood spectra",
+   "volume": "37",
+   "author": "burg",
+   "year": "1972",
+   "journal-title": "Geophysics"
+  },
+  {
+   "key": "ref61",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAP.1972.1140169"
+  },
+  {
+   "key": "ref305",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1976.10110"
+  },
+  {
+   "key": "ref63",
+   "doi-asserted-by": "crossref",
+   "first-page": "381",
+   "DOI": "10.1137/0718025",
+   "article-title": "Estimating solutions of first kind integral equations with nonnegative constraints and optimal smoothing",
+   "volume": "18",
+   "author": "butler",
+   "year": "1981",
+   "journal-title": "SIAM J Numer Anal"
+  },
+  {
+   "key": "ref304",
+   "doi-asserted-by": "crossref",
+   "first-page": "99",
+   "DOI": "10.1002/sapm196544199",
+   "article-title": "Some asymptotic expansions for prolate spheroidai wave functions",
+   "volume": "44",
+   "author": "slepian",
+   "year": "1965",
+   "journal-title": "J Math Phys"
+  },
+  {
+   "key": "ref64",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1979.1163187"
+  },
+  {
+   "key": "ref307",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1961.tb03976.x"
+  },
+  {
+   "key": "ref65",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1969.7278"
+  },
+  {
+   "key": "ref306",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1978.tb02104.x"
+  },
+  {
+   "key": "ref66",
+   "doi-asserted-by": "crossref",
+   "first-page": "155",
+   "DOI": "10.1007/3-540-12386-5_12",
+   "author": "capon",
+   "year": "1979",
+   "journal-title": "Nonlinear Methods of Spectral Analysis"
+  },
+  {
+   "key": "ref301",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/IREPGIT.1954.6373401"
+  },
+  {
+   "key": "ref67",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1972.8671"
+  },
+  {
+   "key": "ref300",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0029-554X(79)90141-1"
+  },
+  {
+   "key": "ref68",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1980.1163364"
+  },
+  {
+   "key": "ref303",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1964.tb01037.x"
+  },
+  {
+   "key": "ref69",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162496"
+  },
+  {
+   "key": "ref302",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1958.tb03873.x"
+  },
+  {
+   "key": "ref309",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0713061"
+  },
+  {
+   "key": "ref308",
+   "doi-asserted-by": "crossref",
+   "first-page": "1745",
+   "DOI": "10.1002/j.1538-7305.1965.tb04200.x",
+   "article-title": "Eigenvalues associated with prolate spheroidal wave functions of zero order",
+   "volume": "44",
+   "author": "slepian",
+   "year": "1965",
+   "journal-title": "Bell Syst Tech J"
+  },
+  {
+   "key": "ref197",
+   "author": "kullbach",
+   "year": "1959",
+   "journal-title": "Information Theory and Statistics"
+  },
+  {
+   "key": "ref198",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TEMC.1981.303896"
+  },
+  {
+   "key": "ref199",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1980.11867"
+  },
+  {
+   "key": "ref193",
+   "first-page": "1",
+   "article-title": "Stationary sequences in Hilbert space",
+   "volume": "2",
+   "author": "kolmogorov",
+   "year": "1941",
+   "journal-title": "Bull Math Univ Moscow"
+  },
+  {
+   "key": "ref194",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177703553"
+  },
+  {
+   "key": "ref195",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177700398"
+  },
+  {
+   "key": "ref196",
+   "author": "koopmans",
+   "year": "1974",
+   "journal-title": "The SpectralAnalysisofTimeSeries"
+  },
+  {
+   "key": "ref95",
+   "author": "doob",
+   "year": "1953",
+   "journal-title": "Stochastic Processes"
+  },
+  {
+   "key": "ref190",
+   "first-page": "386",
+   "article-title": "Three approaches towards making power spectra less vulnerable to outliers",
+   "author": "kleiner",
+   "year": "1976",
+   "journal-title": "Proc Amer Statistical Assoc Business and Economics Statistics Sec"
+  },
+  {
+   "key": "ref94",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177732184"
+  },
+  {
+   "key": "ref191",
+   "doi-asserted-by": "crossref",
+   "first-page": "313",
+   "DOI": "10.1111/j.2517-6161.1979.tb01087.x",
+   "article-title": "Robust estimates of spectra (with discussion)",
+   "volume": "b 41",
+   "author": "kleiner",
+   "year": "1979",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref192",
+   "first-page": "379",
+   "article-title": "Windowed sinusoidal waveforms analysis using the short time averaged cepstrum",
+   "author": "koleyni",
+   "year": "1981",
+   "journal-title": "Proc Southeastcon"
+  },
+  {
+   "key": "ref92",
+   "year": "1974",
+   "journal-title": "Numerical Solution of Integral Equations"
+  },
+  {
+   "key": "ref91",
+   "first-page": "77",
+   "article-title": "Moments of the bivariate envelope distribution",
+   "volume": "25",
+   "author": "davydov",
+   "year": "1970",
+   "journal-title": "Radio Eng"
+  },
+  {
+   "key": "ref342",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177698017"
+  },
+  {
+   "key": "ref90",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2283835"
+  },
+  {
+   "key": "ref343",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1980.10477441"
+  },
+  {
+   "key": "ref340",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177699269"
+  },
+  {
+   "key": "ref341",
+   "author": "van trees",
+   "year": "1968",
+   "journal-title": "Detection Estimation and Modulation Theory I"
+  },
+  {
+   "key": "ref336",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1977.1055799"
+  },
+  {
+   "key": "ref335",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1970.1162148"
+  },
+  {
+   "key": "ref334",
+   "author": "tricomi",
+   "year": "1957",
+   "journal-title": "Integral Equations"
+  },
+  {
+   "key": "ref333",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1979.1163200"
+  },
+  {
+   "key": "ref98",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1978.1163132"
+  },
+  {
+   "key": "ref99",
+   "author": "dym",
+   "year": "1976",
+   "journal-title": "Gaussian Processes Function Theory and the Inverse Spectral Problem"
+  },
+  {
+   "key": "ref339",
+   "author": "tukey",
+   "year": "1980",
+   "journal-title": "Directions in Time Series"
+  },
+  {
+   "key": "ref96",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF00900532"
+  },
+  {
+   "key": "ref338",
+   "author": "tukey",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref97",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF00895000"
+  },
+  {
+   "key": "ref337",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266112"
+  },
+  {
+   "key": "ref82",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1968827"
+  },
+  {
+   "key": "ref81",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1201/b14832",
+   "author": "cox",
+   "year": "1979",
+   "journal-title": "Theoretical Statistics"
+  },
+  {
+   "key": "ref84",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1980.1163353"
+  },
+  {
+   "key": "ref83",
+   "author": "cramer",
+   "year": "1946",
+   "journal-title": "Mathematical Methods of Statistics"
+  },
+  {
+   "key": "ref330",
+   "author": "titchmarsh",
+   "year": "1962",
+   "journal-title": "Eigenfunction Expansion I"
+  },
+  {
+   "key": "ref80",
+   "first-page": "5",
+   "volume": "19",
+   "author": "cooley",
+   "year": "1969",
+   "journal-title": "Proc Computers and Communications"
+  },
+  {
+   "key": "ref331",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1049/ip-f-1.1981.0024"
+  },
+  {
+   "key": "ref332",
+   "first-page": "376",
+   "article-title": "Construction of fast unitary transforms which are equivalent to Karhunen-Lo�ve spectral representations",
+   "author": "trachtenberg",
+   "year": "1980",
+   "journal-title": "Proc IEEE Int Symp Electro"
+  },
+  {
+   "key": "ref89",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/713820135"
+  },
+  {
+   "key": "ref323",
+   "author": "thomson",
+   "year": "1971",
+   "journal-title": "Spectral analysis ofshort series"
+  },
+  {
+   "key": "ref322",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAP.1981.1142559"
+  },
+  {
+   "key": "ref325",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-1-4613-9464-8_24"
+  },
+  {
+   "key": "ref324",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1977.tb00591.x"
+  },
+  {
+   "key": "ref85",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02788653"
+  },
+  {
+   "key": "ref327",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0031-9201(76)90050-9"
+  },
+  {
+   "key": "ref86",
+   "author": "dahlquist",
+   "year": "1974",
+   "journal-title": "Numerical Methods"
+  },
+  {
+   "key": "ref326",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1982.12433"
+  },
+  {
+   "key": "ref87",
+   "doi-asserted-by": "crossref",
+   "first-page": "185",
+   "DOI": "10.1111/j.2517-6161.1962.tb00453.x",
+   "article-title": "The estimation of spectral densities",
+   "volume": "b 24",
+   "author": "daniels",
+   "year": "1962",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref329",
+   "first-page": "133",
+   "author": "tick",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref88",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177699920"
+  },
+  {
+   "key": "ref328",
+   "first-page": "197",
+   "author": "tick",
+   "year": "1962",
+   "journal-title": "Time Series Analysis"
+  },
+  {
+   "key": "ref93b",
+   "first-page": "397",
+   "year": "1970",
+   "journal-title": "Tech Rep"
+  },
+  {
+   "key": "ref93a",
+   "article-title": "Increased spectral resolution from fixed length interferograms",
+   "author": "despain",
+   "year": "1970",
+   "journal-title": "Aspen International Conference on Fourier Spectroscopy"
+  },
+  {
+   "key": "ref200",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/CDC.1981.269434"
+  },
+  {
+   "key": "ref101",
+   "article-title": "Asymtotically efficient estimation of the spectrum parameters of stationary stochastic processes",
+   "volume": "1",
+   "author": "dzhaparidze",
+   "year": "1974",
+   "journal-title": "Proc Prague Symp Asymptotic Statistics"
+  },
+  {
+   "key": "ref100",
+   "first-page": "708",
+   "article-title": "Estimation of parameters of a spectral density with fixed zeroes",
+   "volume": "xxii",
+   "author": "dzhaparidze",
+   "year": "1977",
+   "journal-title": "Theory Prob and Appl"
+  },
+  {
+   "key": "ref209",
+   "first-page": "83",
+   "article-title": "Efficient estimators in spectral analysis",
+   "author": "leppink",
+   "year": "1970",
+   "journal-title": "Proc 12th Bienn Seminar of the Canadian Math Congr"
+  },
+  {
+   "key": "ref203",
+   "first-page": "385",
+   "article-title": "Time series analysis in Fourier spectroscopy",
+   "author": "larsen",
+   "year": "1970",
+   "journal-title": "Proc Aspen Int Conf on Fourier Spectroscopy 1970"
+  },
+  {
+   "key": "ref204",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1981.1163503"
+  },
+  {
+   "key": "ref201",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1961.tb03977.x"
+  },
+  {
+   "key": "ref202",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1962.tb03279.x"
+  },
+  {
+   "key": "ref207",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1981.10486257"
+  },
+  {
+   "key": "ref208",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1981.10486240"
+  },
+  {
+   "key": "ref205",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1104031"
+  },
+  {
+   "key": "ref206",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1105043"
+  },
+  {
+   "key": "ref211",
+   "first-page": "120",
+   "article-title": "Estimation of spectral functions",
+   "volume": "14",
+   "author": "levit",
+   "year": "1978",
+   "journal-title": "Probl Inform Transm"
+  },
+  {
+   "key": "ref210",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIM.1973.4314128"
+  },
+  {
+   "key": "ref212",
+   "doi-asserted-by": "crossref",
+   "first-page": "1652",
+   "DOI": "10.1109/PROC.1976.10408",
+   "article-title": "theory of oscillator instability based upon structure functions",
+   "volume": "64",
+   "author": "lindsey",
+   "year": "1976",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref213",
+   "author": "lo�ve",
+   "year": "1963",
+   "journal-title": "Probability Theory"
+  },
+  {
+   "key": "ref214",
+   "doi-asserted-by": "crossref",
+   "first-page": "13",
+   "DOI": "10.1111/j.2517-6161.1957.tb00241.x",
+   "article-title": "On estimating the spectral density function of a stochastic process",
+   "volume": "b 19",
+   "author": "lomnicki",
+   "year": "1957",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref215",
+   "doi-asserted-by": "crossref",
+   "first-page": "169",
+   "DOI": "10.1111/j.2517-6161.1959.tb00325.x",
+   "article-title": "Bandwidth and resolvability in statistical spectral analysis",
+   "volume": "b 21",
+   "author": "lomnicki",
+   "year": "1959",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref216",
+   "first-page": "403",
+   "article-title": "Asymptotic distribution of the sample coherence using overlap processing",
+   "author": "lugannani",
+   "year": "1978",
+   "journal-title": "Proc 16th Allerton Conf on Control and Computing"
+  },
+  {
+   "key": "ref217",
+   "first-page": "119",
+   "author": "lukacs",
+   "year": "0",
+   "journal-title": "Multivariate Analysis-IV"
+  },
+  {
+   "key": "ref218",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/61.1.57"
+  },
+  {
+   "key": "ref219",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/64.3.495"
+  },
+  {
+   "key": "ref220",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1063/1.1721567"
+  },
+  {
+   "key": "ref222",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3212026"
+  },
+  {
+   "key": "ref221",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/713820659"
+  },
+  {
+   "key": "ref229",
+   "first-page": "137",
+   "article-title": "Generalized Rayleigh processes",
+   "volume": "16",
+   "author": "miller",
+   "year": "1958",
+   "journal-title": "Quart J Math"
+  },
+  {
+   "key": "ref228",
+   "author": "miller",
+   "year": "1974",
+   "journal-title": "Complex Stochastic Processes"
+  },
+  {
+   "key": "ref227",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1015094"
+  },
+  {
+   "key": "ref226",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAC.1977.1101597"
+  },
+  {
+   "key": "ref225",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1121/1.1912351"
+  },
+  {
+   "key": "ref224",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1977.tb00517.x"
+  },
+  {
+   "key": "ref223",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162440"
+  },
+  {
+   "key": "ref127",
+   "first-page": "260",
+   "article-title": "Spectral analysis of multiple time series",
+   "author": "goodman",
+   "year": "1962",
+   "journal-title": "Proc Symp on Time Series Analysis"
+  },
+  {
+   "key": "ref126",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0016-0032(60)90660-8"
+  },
+  {
+   "key": "ref125",
+   "author": "goodman",
+   "year": "0",
+   "journal-title": "On the joint estimation of the spectra cospectrum of a two-dimensional stationary Gaussian process"
+  },
+  {
+   "key": "ref124",
+   "author": "gohberg",
+   "year": "1974",
+   "journal-title": "Convolution Equations and Projection Methods for Their Solution"
+  },
+  {
+   "key": "ref129",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0305-4470/8/11/005"
+  },
+  {
+   "key": "ref128",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177704250"
+  },
+  {
+   "key": "ref130",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1976.1162849"
+  },
+  {
+   "key": "ref133",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1980.1163421"
+  },
+  {
+   "key": "ref134",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1981.1056410"
+  },
+  {
+   "key": "ref131",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1975.1055422"
+  },
+  {
+   "key": "ref132",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aop/1176996402"
+  },
+  {
+   "key": "ref232",
+   "doi-asserted-by": "crossref",
+   "first-page": "395",
+   "DOI": "10.1090/qam/90936",
+   "article-title": "The rectification of non-Gaussian noise",
+   "volume": "15",
+   "author": "mullen",
+   "year": "1958",
+   "journal-title": "Quart Appl Math"
+  },
+  {
+   "key": "ref233",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0505095"
+  },
+  {
+   "key": "ref230",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1063/1.1666435"
+  },
+  {
+   "key": "ref231",
+   "first-page": "202",
+   "article-title": "Complex generalization of canonical correlation and its application ot a sea-level study",
+   "volume": "28",
+   "author": "miyata",
+   "year": "1970",
+   "journal-title": "J Marine Res"
+  },
+  {
+   "key": "ref239",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0019-9958(79)90147-5"
+  },
+  {
+   "key": "ref238",
+   "author": "otnes",
+   "year": "1972",
+   "journal-title": "Digital Time Series Analysis"
+  },
+  {
+   "key": "ref235",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1980.1163412"
+  },
+  {
+   "key": "ref234",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1090/S0002-9939-1980-0577753-2"
+  },
+  {
+   "key": "ref237",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1981.12022"
+  },
+  {
+   "key": "ref236",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aos/1176344314"
+  },
+  {
+   "key": "ref136",
+   "first-page": "112",
+   "article-title": "An extension of a theorem of G. Szeg� and its application to the study of stochastic processes",
+   "volume": "76",
+   "author": "grenander",
+   "year": "1954",
+   "journal-title": "Trans Amer Math Soc"
+  },
+  {
+   "key": "ref135",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/0107032"
+  },
+  {
+   "key": "ref138",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1525/9780520355408",
+   "author": "grenander",
+   "year": "1958",
+   "journal-title": "Toeplitz Forms and Their Applications"
+  },
+  {
+   "key": "ref137",
+   "author": "grenander",
+   "year": "1957",
+   "journal-title": "Statistical Analysis of Stationary Time Series"
+  },
+  {
+   "key": "ref139",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1967.1053993"
+  },
+  {
+   "key": "ref140",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TGE.1978.294568"
+  },
+  {
+   "key": "ref141",
+   "author": "hadarnard",
+   "year": "1923",
+   "journal-title": "Lectures on Cauchy's Problem in Linear Partial Differential Equations"
+  },
+  {
+   "key": "ref142",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCOM.1979.1094486"
+  },
+  {
+   "key": "ref143",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9780470316429",
+   "author": "hannan",
+   "year": "1970",
+   "journal-title": "Multiple Time Series"
+  },
+  {
+   "key": "ref144",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3212240"
+  },
+  {
+   "key": "ref2",
+   "year": "1978",
+   "journal-title": "Proc RADC Spectrum Estimation Workshop"
+  },
+  {
+   "key": "ref145",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3212772"
+  },
+  {
+   "key": "ref1",
+   "volume": "56",
+   "year": "1977",
+   "journal-title": "Bell Syst Tech J"
+  },
+  {
+   "key": "ref241",
+   "first-page": "109",
+   "author": "panofsky",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref242",
+   "author": "papoulis",
+   "year": "1965",
+   "journal-title": "Probability random variables and stochastic processes"
+  },
+  {
+   "key": "ref243",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TIT.1973.1054956"
+  },
+  {
+   "key": "ref244",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCS.1975.1084118"
+  },
+  {
+   "key": "ref240",
+   "first-page": "1243",
+   "article-title": "The asymptotics of the spectrum and eigenfunctions of convolution operators on a finite interval with a kernel with a homogeneous Fourier transform",
+   "volume": "15",
+   "author": "pal'cev",
+   "year": "1974",
+   "journal-title": "Sov Math -Dokl"
+  },
+  {
+   "key": "ref248",
+   "author": "parzen",
+   "year": "1967",
+   "journal-title": "Time Series Analysis Papers"
+  },
+  {
+   "key": "ref247",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1266111"
+  },
+  {
+   "key": "ref246",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177706962"
+  },
+  {
+   "key": "ref245",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TCT.1972.1083556"
+  },
+  {
+   "key": "ref249",
+   "first-page": "233",
+   "author": "parzen",
+   "year": "1967",
+   "journal-title": "Spectral Analysis of Time Series"
+  },
+  {
+   "key": "ref109",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1098/rspa.1929.0151"
+  },
+  {
+   "key": "ref108",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1090/S0025-5718-1965-0194620-7"
+  },
+  {
+   "key": "ref107",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF00534259"
+  },
+  {
+   "key": "ref106",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162493"
+  },
+  {
+   "key": "ref105",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/00401706.1981.10486258"
+  },
+  {
+   "key": "ref104",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1021092"
+  },
+  {
+   "key": "ref103",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TAU.1973.1162426"
+  },
+  {
+   "key": "ref102",
+   "first-page": "1077",
+   "article-title": "Applications of a moditied\"scoring method \" ot Fisher to the estimation of spectral parameters of random processes",
+   "volume": "15",
+   "author": "dzhaparidze",
+   "year": "1974",
+   "journal-title": "Sov MatK-Dokl"
+  },
+  {
+   "key": "ref111",
+   "author": "fisher",
+   "year": "1973",
+   "journal-title": "Statistical Methods and Scientific Inference"
+  },
+  {
+   "key": "ref112",
+   "author": "fisher",
+   "year": "1973",
+   "journal-title": "Statistical Methods for Research Workers"
+  },
+  {
+   "key": "ref110",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1469-1809.1940.tb02233.x"
+  },
+  {
+   "key": "ref250",
+   "first-page": "1",
+   "article-title": "Statistical inference on time series by RKHS methods",
+   "author": "parzen",
+   "year": "1970",
+   "journal-title": "Proc 12th Bienn Seminar of the Canadian Math Congr"
+  },
+  {
+   "key": "ref251",
+   "author": "parzen",
+   "year": "1980",
+   "journal-title": "Modern empirical statistical spectral analysis"
+  },
+  {
+   "key": "ref254",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1029/RS012i005p00637"
+  },
+  {
+   "key": "ref255",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1145/321105.321114"
+  },
+  {
+   "key": "ref252",
+   "author": "parzen",
+   "year": "1981",
+   "journal-title": "Autoregressive spectral estimation log spectral smoothing and entropy"
+  },
+  {
+   "key": "ref253",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1190/1.1440003"
+  },
+  {
+   "key": "ref257",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1365-246X.1972.tb06146.x"
+  },
+  {
+   "key": "ref256",
+   "author": "pinsker",
+   "year": "1964",
+   "journal-title": "Information and Information Stability of Random Variables and Processes"
+  },
+  {
+   "key": "ref259",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/AO.19.001833"
+  },
+  {
+   "key": "ref10",
+   "first-page": "30",
+   "article-title": "Calculation of spectra of stationary random processes on the basis of large samples",
+   "volume": "16",
+   "author": "alekseev",
+   "year": "1980",
+   "journal-title": "Probl Inform Transm"
+  },
+  {
+   "key": "ref258",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.1365-246X.1973.tb03424.x"
+  },
+  {
+   "key": "ref11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1137/1125035"
+  },
+  {
+   "key": "ref12",
+   "first-page": "401",
+   "author": "alkseev",
+   "year": "1980",
+   "journal-title": "Nonparametric and Parametric Spectrum Estimation Methods for Stationary Time Series"
+  },
+  {
+   "key": "ref13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.1538-7305.1979.tb02971.x"
+  },
+  {
+   "key": "ref14",
+   "author": "anderson",
+   "year": "1958",
+   "journal-title": "An Introduction to Multivariate Statistical Analysis"
+  },
+  {
+   "key": "ref15",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1974.10482994"
+  },
+  {
+   "key": "ref118",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/T-VT.1972.23495"
+  },
+  {
+   "key": "ref16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177730090"
+  },
+  {
+   "key": "ref117",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1364/JOSA.57.001013"
+  },
+  {
+   "key": "ref17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177729752"
+  },
+  {
+   "key": "ref18",
+   "first-page": "1640",
+   "article-title": "optimum estimation of the mean of a gaussian random process",
+   "volume": "53",
+   "author": "anderson",
+   "year": "1965",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref119",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/3-540-08254-9"
+  },
+  {
+   "key": "ref19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1090/S0002-9947-1950-0051437-7"
+  },
+  {
+   "key": "ref114",
+   "author": "flammer",
+   "year": "1967",
+   "journal-title": "Spheroidal Wave Functions"
+  },
+  {
+   "key": "ref113",
+   "first-page": "175",
+   "author": "fitzgerald",
+   "year": "1980",
+   "journal-title": "Signal Processing Theories and Applications"
+  },
+  {
+   "key": "ref116",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2005354"
+  },
+  {
+   "key": "ref115",
+   "year": "1977",
+   "journal-title": "Port Mathematical Subroutine Library"
+  },
+  {
+   "key": "ref120",
+   "first-page": "567",
+   "author": "ge�kinli",
+   "year": "1980",
+   "journal-title": "Signal Processing Theories and Applications"
+  },
+  {
+   "key": "ref121",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1978.1163153"
+  },
+  {
+   "key": "ref122",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/713818946"
+  },
+  {
+   "key": "ref123",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/01621459.1981.10477655"
+  },
+  {
+   "key": "ref260",
+   "first-page": "69",
+   "article-title": "Data windows in digital signal processing-? review",
+   "volume": "26",
+   "author": "prabhu",
+   "year": "1980",
+   "journal-title": "J Inst Electronic and Telecom Eng"
+  },
+  {
+   "key": "ref261",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1093/biomet/61.3.607"
+  },
+  {
+   "key": "ref262",
+   "doi-asserted-by": "crossref",
+   "first-page": "215",
+   "DOI": "10.1111/j.2517-6161.1962.tb00455.x",
+   "article-title": "The analysis of stationary processes with mixed spectra",
+   "volume": "b 24",
+   "author": "priestley",
+   "year": "1962",
+   "journal-title": "J Royal Statist Soc"
+  },
+  {
+   "key": "ref263",
+   "doi-asserted-by": "crossref",
+   "first-page": "123",
+   "DOI": "10.1111/j.2517-6161.1964.tb00547.x",
+   "article-title": "Estimation of the spectral density function in the presence of harmonic components",
+   "volume": "b 26",
+   "author": "priestley",
+   "year": "1964",
+   "journal-title": "J Roy Statist Soc"
+  },
+  {
+   "key": "ref264",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/2985353"
+  },
+  {
+   "key": "ref265",
+   "author": "priestley",
+   "year": "1981",
+   "journal-title": "Spectral Analysis and Time Series"
+  },
+  {
+   "key": "ref266",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/TASSP.1977.1163003"
+  }
+ ],
+ "container-title": [
+  "Proceedings of the IEEE"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://xplorestaging.ieee.org/ielx5/5/31317/01456701.pdf?arnumber=1456701",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    1,
+    30
+   ]
+  ],
+  "date-time": "2025-01-30T12:56:39Z",
+  "timestamp": 1738241799000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://ieeexplore.ieee.org/document/1456701/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1982
+   ]
+  ]
+ },
+ "references-count": 363,
+ "journal-issue": {
+  "issue": "9"
+ },
+ "URL": "https://doi.org/10.1109/proc.1982.12433",
+ "relation": {},
+ "ISSN": [
+  "0018-9219"
+ ],
+ "issn-type": [
+  {
+   "value": "0018-9219",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1982
+   ]
+  ]
+ }
+}

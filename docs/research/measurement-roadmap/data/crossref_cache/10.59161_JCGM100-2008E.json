@@ -1,0 +1,88 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T07:53:17Z",
+  "timestamp": 1796111597593,
+  "version": "4.11.3"
+ },
+ "posted": {
+  "date-parts": [
+   [
+    2008
+   ]
+  ]
+ },
+ "reference-count": 0,
+ "publisher": "Bureau International des Poids et Mesures",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "DOI": "10.59161/jcgm100-2008e",
+ "type": "posted-content",
+ "created": {
+  "date-parts": [
+   [
+    2024,
+    1,
+    24
+   ]
+  ],
+  "date-time": "2024-01-24T04:39:17Z",
+  "timestamp": 1706071157000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 248,
+ "title": [
+  "Evaluation of measurement data — Guide to the expression of uncertainty in measurement"
+ ],
+ "prefix": "10.59161",
+ "member": "38096",
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    1,
+    24
+   ]
+  ],
+  "date-time": "2024-01-24T04:39:17Z",
+  "timestamp": 1706071157000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.bipm.org/doi/10.59161/JCGM100-2008E"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2008
+   ]
+  ]
+ },
+ "references-count": 0,
+ "URL": "https://doi.org/10.59161/jcgm100-2008e",
+ "relation": {},
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2008
+   ]
+  ]
+ },
+ "subtype": "working_paper"
+}

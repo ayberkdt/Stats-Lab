@@ -1,0 +1,250 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    14
+   ]
+  ],
+  "date-time": "2026-11-14T23:48:06Z",
+  "timestamp": 1794700086935,
+  "version": "4.9.1"
+ },
+ "reference-count": 17,
+ "publisher": "Informa UK Limited",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Technometrics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1959,
+    11
+   ]
+  ]
+ },
+ "DOI": "10.1080/00401706.1959.10489866",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2012,
+    4,
+    30
+   ]
+  ],
+  "date-time": "2012-04-30T17:48:25Z",
+  "timestamp": 1335808105000
+ },
+ "page": "311-341",
+ "source": "Crossref",
+ "is-referenced-by-count": 673,
+ "title": [
+  "Use of Half-Normal Plots in Interpreting Factorial Two-Level Experiments"
+ ],
+ "prefix": "10.1080",
+ "volume": "1",
+ "author": [
+  {
+   "given": "Cuthbert",
+   "family": "Daniel",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "reference": [
+  {
+   "key": "CIT0001",
+   "volume-title": "Statistical Analysis in Chemistry and the Chemical Industry",
+   "author": "Bennett C. A.",
+   "year": "1954"
+  },
+  {
+   "key": "CIT0002",
+   "volume": "4",
+   "author": "Birnbaum A.",
+   "year": "1959",
+   "journal-title": "Technometrics, I"
+  },
+  {
+   "key": "CIT0003",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/3001663"
+  },
+  {
+   "key": "CIT0004",
+   "volume-title": "Experimental Designs",
+   "author": "Cochran W. G.",
+   "year": "1957"
+  },
+  {
+   "key": "CIT0005",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1021/ie50535a043"
+  },
+  {
+   "key": "CIT0006",
+   "unstructured": "Daniel, C. “Fractional replication in industrial research,”. Proceedings of Third Berkeley Symposium on Mathematical Statistics and Probability. Vol. V, pp.87–98. Berkeley and Los Angeles: University of California Press."
+  },
+  {
+   "key": "CIT0007",
+   "volume-title": "Editor: Design and Analysis of Industrial Experiments,",
+   "author": "Davies O. L.",
+   "year": "1956"
+  },
+  {
+   "key": "CIT0008",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.2307/2332898",
+   "volume-title": "Introduction to Statistical Analysis,",
+   "author": "Dixon W. J.",
+   "year": "1957"
+  },
+  {
+   "key": "CIT0009",
+   "volume-title": "Statistical Tables,",
+   "author": "Fisher R. A.",
+   "year": "1948"
+  },
+  {
+   "key": "CIT0010",
+   "volume-title": "Applied Research Laboratories",
+   "author": "Heger J. J."
+  },
+  {
+   "key": "CIT0011",
+   "volume-title": "Design and Analysis of Experiments",
+   "author": "Kempthorne O.",
+   "year": "1952"
+  },
+  {
+   "key": "CIT0012",
+   "volume-title": "Technical Communication No. 23",
+   "author": "Pearce S. C."
+  },
+  {
+   "key": "CIT0013",
+   "unstructured": "Scheffé, H. personal communication"
+  },
+  {
+   "key": "CIT0014",
+   "doi-asserted-by": "crossref",
+   "first-page": "670",
+   "DOI": "10.1214/aoms/1177728175",
+   "volume": "27",
+   "author": "Severo N. C.",
+   "year": "1956",
+   "journal-title": "Annals of Mathematical Statistics"
+  },
+  {
+   "key": "CIT0015",
+   "unstructured": "Truax, H. M. personal communication"
+  },
+  {
+   "key": "CIT0016",
+   "unstructured": "Tukey, J. W. personal communication"
+  },
+  {
+   "key": "CIT0017",
+   "volume-title": "Design and Analysis of Factorial Experiments",
+   "author": "Yates F.",
+   "year": "1937"
+  }
+ ],
+ "container-title": [
+  "Technometrics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://www.tandfonline.com/doi/pdf/10.1080/00401706.1959.10489866",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    6,
+    28
+   ]
+  ],
+  "date-time": "2019-06-28T03:14:32Z",
+  "timestamp": 1561691672000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://www.tandfonline.com/doi/abs/10.1080/00401706.1959.10489866"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1959,
+    11
+   ]
+  ]
+ },
+ "references-count": 17,
+ "aliases": [
+  "10.2307/1266715"
+ ],
+ "journal-issue": {
+  "issue": "4",
+  "published-print": {
+   "date-parts": [
+    [
+     1959,
+     11
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/00401706.1959.10489866"
+ ],
+ "URL": "https://doi.org/10.1080/00401706.1959.10489866",
+ "relation": {},
+ "ISSN": [
+  "0040-1706",
+  "1537-2723"
+ ],
+ "issn-type": [
+  {
+   "value": "0040-1706",
+   "type": "print"
+  },
+  {
+   "value": "1537-2723",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1959,
+    11
+   ]
+  ]
+ }
+}

@@ -1,0 +1,233 @@
+[
+ {
+  "id": "R10",
+  "checked": "2026-12-02",
+  "method": "page read by fetch agent",
+  "source": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873919-4",
+  "finding": "NASA-HDBK-8739.19-4 'Estimation and Evaluation of Measurement Decision Risk, NASA Measurement Quality Assurance Handbook - ANNEX 4', baseline 2010-07-13, revalidated 2018-03-01, status ACTIVE"
+ },
+ {
+  "id": "R21",
+  "checked": "2026-12-02",
+  "method": "page read by fetch agent",
+  "source": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "finding": "ILAC G8:09/2019 Guidelines on Decision Rules and Statements of Conformity (current)"
+ },
+ {
+  "id": "R21b",
+  "checked": "2026-12-02",
+  "method": "page read by fetch agent",
+  "source": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "finding": "ILAC G24:2022 Guidelines for the determination of recalibration intervals of measuring equipment (current)"
+ },
+ {
+  "id": "R146",
+  "checked": "2026-12-02",
+  "method": "page read by fetch agent",
+  "source": "https://www.eurachem.org/index.php/publications/guides/uncertcompliance",
+  "finding": "Eurachem/CITAC Guide 'Use of uncertainty information in compliance assessment', 2nd ed. 2021, ISBN 978-0-948926-38-9"
+ },
+ {
+  "id": "R37",
+  "checked": "2026-12-02",
+  "method": "web search catalogue snippet (iso.org returns 403 to automated fetch)",
+  "source": "https://www.iso.org/standard/78879.html",
+  "finding": "ISO 13528:2022, edition 3, 2022-08, replaces ISO 13528:2015; ISO 13528:2022/Amd 1:2026 listed. Amendment content not read."
+ },
+ {
+  "id": "R35",
+  "checked": "2026-12-02",
+  "method": "web search catalogue snippet",
+  "source": "https://www.iso.org/standard/90056.html",
+  "finding": "ISO 11843-6:2025, edition 3, 2025-10, 'Methodology for the determination of the critical value and the minimum detectable value in Poisson distributed measurements by normal approximations'; editions 2019 and 2013 withdrawn; Annex B compares the normal approximation with the exact Poisson distribution. Other parts and their editions not confirmed."
+ },
+ {
+  "id": "R14",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.iso.org/standard/69419.html",
+  "finding": "ISO 5725-2:2019 edition 2 (2019-12) replaced the 1994 edition; the ISO page now lists it as withdrawn, a reseller (iTeh) gives 2026-01-06 with no replacement, and older cached pages still show a draft revision ISO/DIS 5725-2"
+ },
+ {
+  "id": "R180",
+  "checked": "2026-12-02",
+  "method": "web search catalogue snippet",
+  "source": "https://standards.ieee.org/ieee/1139/7585",
+  "finding": "IEEE Std 1139-2022, active, published 2022-12-08, supersedes 1139-2008; errata sheet dated 2023-01 changes a table cell on page 20."
+ },
+ {
+  "id": "R180-url",
+  "checked": "2026-12-02",
+  "method": "page read by fetch agent",
+  "source": "https://standards.ieee.org/ieee/1139/7258/",
+  "finding": "This URL (used in an earlier draft) serves IEEE C37.300-2024, not 1139; do not use."
+ },
+ {
+  "id": "R69",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.iso.org/standard/90839.html",
+  "finding": "ISO 11929-1:2025, edition 3 (2025-12), published; the ISO record of ISO 11929-1:2019 (69579) lists it as withdrawn and replaced"
+ },
+ {
+  "id": "R147",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.iso.org/standard/70137.html",
+  "finding": "ISO 14253-1:2017, edition 3 (October 2017), replaces ISO 14253-1:2013 and applies ISO/IEC Guide 98-4; reviewed and confirmed in 2023"
+ },
+ {
+  "id": "books",
+  "checked": "2026-12-02",
+  "method": "Open Library search API",
+  "source": "https://openlibrary.org/search.json",
+  "finding": "Montgomery Design and Analysis of Experiments ISBN 9781119492443 (2019, Wiley) found; Box ISBN 9780471718130 found (Open Library lists first publication 1978 for the work; 2nd ed. 2005 per ISBN); Krippendorff ISBN 9781506395661 found; Krantz-Luce-Suppes-Tversky Foundations of Measurement 1971 Academic Press found; Cronbach et al. Dependability of Behavioral Measurements 1972 Wiley found; Roberts Measurement Theory 1979 Addison-Wesley found; McDonald Test Theory (1999) and Shavelson-Webb Primer (1991) not found in Open Library"
+ },
+ {
+  "id": "R34",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.asme.org/codes-standards/find-codes-standards/test-uncertainty",
+  "finding": "ASME PTC 19.1-2018 Test Uncertainty; the ASME page states it was reaffirmed in 2024 and remains in effect"
+ },
+ {
+  "id": "R34b",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.asme.org/codes-standards/find-codes-standards/standard-for-verification-and-validation-in-computational-fluid-dynamics-and-heat-transfer/2009/print-book",
+  "finding": "ASME V&V 20-2009; supplier and FDA records list the reaffirmation V&V 20-2009 (R2021)"
+ },
+ {
+  "id": "R182",
+  "checked": "2026-12-02",
+  "method": "page read (Internet Archive capture of 2022-08-15; the UME URL returned HTTP 404 on 2026-12-02)",
+  "source": "https://web.archive.org/web/20220815192507/https://www.ume.tubitak.gov.tr/sites/images/uluslararasi_metroloji_sozlugu.pdf",
+  "finding": "Title page: 'Uluslararası metroloji sözlüğü — Temel ve genel kavramlar, ilgili terimler (VIM)', JCGM 200:2008 (TR/EN/FR), TÜBİTAK UME © JCGM 2008; the notice states that the Turkish translation was made with the JCGM's permission and that the only official edition is the JCGM original in its original languages. 191 pages; PDF created 2010-02-03. The file matches the archive index digest 2Q4P62KWLEJC7UTCH7X5YCSFTBIGKERY; the 2024-06-14 capture is truncated at 1,048,576 of 4,599,276 bytes."
+ },
+ {
+  "id": "R31",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://proceedings.mlr.press/v139/foster21a.html",
+  "finding": "Foster, Ivanova, Malik, Rainforth; ICML 2021, PMLR 139:3384-3395 (matches the record)"
+ },
+ {
+  "id": "R134",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://arxiv.org/abs/1804.06788",
+  "finding": "Talts, Betancourt, Simpson, Vehtari, Gelman; arXiv:1804.06788, v1 18 April 2018, v2 21 October 2020"
+ },
+ {
+  "id": "R178",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://proceedings.mlr.press/v80/rainforth18a.html",
+  "finding": "Rainforth, Cornish, Yang, Warrington, Wood; ICML 2018, PMLR 80:4267-4276 (matches the record)"
+ },
+ {
+  "id": "R179",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.jmlr.org/papers/v9/krause08a.html",
+  "finding": "Krause, Singh, Guestrin; JMLR 9 (2008) 235-284 (matches the record)"
+ },
+ {
+  "id": "R181",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://webstore.ansi.org/standards/aiag/aiagmsa2010",
+  "finding": "AIAG MSA-4:2010, fourth edition dated June 2010, ISBN 978-1-60-534211-5; an AIAG page states that AIAG and VDA agreed in 2023 to revise the MSA manual, but no fifth edition was found on 2026-12-02"
+ },
+ {
+  "id": "R14b",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.iso.org/standard/71615.html",
+  "finding": "ISO 21748:2017, second edition; ISO lists it as reviewed and confirmed in 2022"
+ },
+ {
+  "id": "R14c",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.iso.org/standard/66912.html",
+  "finding": "ISO/IEC 17025:2017, edition 3 (November 2017, corrected March 2018); reviewed and confirmed in 2023"
+ },
+ {
+  "id": "R02",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.bipm.org/en/si-brochure-9",
+  "finding": "SI Brochure 9th edition, May 2019, CC BY 4.0; the BIPM page shows later minor revisions of the document"
+ },
+ {
+  "id": "R29",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.w3.org/TR/prov-overview/",
+  "finding": "W3C Working Group Note, 30 April 2013, editors P. Groth and L. Moreau"
+ },
+ {
+  "id": "R17",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://pypi.org/project/PyDynamic/",
+  "finding": "PTB/NPL package, LGPLv3 (misc module GPLv3); archived since May 2024 with no further patches; latest release found 2.5.1; usual citation Eichstaedt et al. 2017, J. Sens. Sens. Syst., doi 10.5194/jsss-6-97-2017"
+ },
+ {
+  "id": "R48",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.routledge.com/Test-Theory-A-Unified-Treatment/McDonald/p/book/9780805830750",
+  "finding": "McDonald, Test Theory: A Unified Treatment, L. Erlbaum, Mahwah NJ, 1999, ISBN 0805830758"
+ },
+ {
+  "id": "R173",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://collegepublishing.sagepub.com/products/3375",
+  "finding": "Shavelson and Webb, Generalizability Theory: A Primer, Sage, 1991, ISBN 0803937458 (paper), 080393744X (cloth)"
+ },
+ {
+  "id": "R12",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://www.nist.gov/publications/implementation-errors-variables-regression-and-monte-carlo-uncertainty-evaluation-force",
+  "finding": "T. Bartel, NIST Technical Note 1942 (2016), with the related Metrologia paper by Bartel, Stoudt and Possolo (2016)"
+ },
+ {
+  "id": "R19",
+  "checked": "2026-12-02",
+  "method": "web search snippet",
+  "source": "https://research.reading.ac.uk/fiduceo/",
+  "finding": "FIDUCEO Horizon 2020 project led by the University of Reading: four FCDRs with uncertainty information and five CDRs with traceable uncertainty"
+ },
+ {
+  "id": "R11",
+  "checked": "2026-12-02",
+  "method": "page read",
+  "source": "https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm",
+  "finding": "Chapter 2 pages and MPC61.DAT read for FX-06-NIST-NESTED (see data/source_reads.json)"
+ },
+ {
+  "id": "R15",
+  "checked": "2026-12-02",
+  "method": "page read",
+  "source": "https://www.itl.nist.gov/div898/handbook/pri/pri.htm",
+  "finding": "Chapter 5 eddy-current case study pages read for FX-07-NIST-EDDY (see data/source_reads.json)"
+ },
+ {
+  "id": "R22",
+  "checked": "2026-12-02",
+  "method": "page read",
+  "source": "https://www.itl.nist.gov/div898/strd/",
+  "finding": "Norris, Pontius and Longley certified-value files read (data/external/strd, SHA-256 recorded)"
+ },
+ {
+  "id": "R33",
+  "checked": "2026-12-02",
+  "method": "repository file check",
+  "source": "https://github.com/ayberkdt/Stats-Lab",
+  "finding": "docs/references.md and docs/equation-registry.md present in the local clone at commit d651331"
+ }
+]

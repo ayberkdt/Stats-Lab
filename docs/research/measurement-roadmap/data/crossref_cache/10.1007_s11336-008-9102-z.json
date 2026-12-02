@@ -1,0 +1,362 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T15:29:18Z",
+  "timestamp": 1796138958081,
+  "version": "4.11.3"
+ },
+ "reference-count": 30,
+ "publisher": "Cambridge University Press (CUP)",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2025,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2025-01-01T00:00:00Z",
+    "timestamp": 1735689600000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 5785,
+   "URL": "https://www.cambridge.org/core/terms"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychometrika"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ },
+ "abstract": "<jats:p>\n                    There are three fundamental problems in Sijtsma (Psychometrika, 2008): (1) contrary to the name, the glb is not the greatest lower bound of reliability but rather is systematically less than\n                    <jats:italic>ω</jats:italic>\n                    <jats:sub>\n                      <jats:italic>t</jats:italic>\n                    </jats:sub>\n                    (McDonald, Test theory: A unified treatment, Erlbaum, Hillsdale, 1999), (2) we agree with Sijtsma that when considering how well a test measures one concept,\n                    <jats:italic>α</jats:italic>\n                    is not appropriate, but recommend\n                    <jats:italic>ω</jats:italic>\n                    <jats:sub>\n                      <jats:italic>t</jats:italic>\n                    </jats:sub>\n                    rather than the glb, and (3) the end user needs procedures that are readily available in open source software.\n                  </jats:p>",
+ "DOI": "10.1007/s11336-008-9102-z",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2008,
+    12,
+    10
+   ]
+  ],
+  "date-time": "2008-12-10T14:12:35Z",
+  "timestamp": 1228918355000
+ },
+ "page": "145-154",
+ "source": "Crossref",
+ "is-referenced-by-count": 1240,
+ "title": [
+  "Coefficients Alpha, Beta, Omega, and the glb: Comments on Sijtsma"
+ ],
+ "prefix": "10.1017",
+ "volume": "74",
+ "author": [
+  {
+   "given": "William",
+   "family": "Revelle",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Richard E.",
+   "family": "Zinbarg",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "56",
+ "published-online": {
+  "date-parts": [
+   [
+    2025,
+    1,
+    1
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "S003331230002175X_CR25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02293815"
+  },
+  {
+   "key": "S003331230002175X_CR30",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0146621606291558"
+  },
+  {
+   "key": "S003331230002175X_CR27",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295980"
+  },
+  {
+   "key": "S003331230002175X_CR24",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289858"
+  },
+  {
+   "key": "S003331230002175X_CR7",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288892"
+  },
+  {
+   "key": "S003331230002175X_CR13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0060985"
+  },
+  {
+   "key": "S003331230002175X_CR28",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11336-003-0974-7"
+  },
+  {
+   "key": "S003331230002175X_CR21",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.2307/1412159"
+  },
+  {
+   "key": "S003331230002175X_CR2",
+   "first-page": "296",
+   "article-title": "Some experimental results in the correlation of mental abilities",
+   "volume": "3",
+   "author": "Brown",
+   "year": "1910",
+   "journal-title": "British Journal of Psychology"
+  },
+  {
+   "key": "S003331230002175X_CR18",
+   "unstructured": "Revelle, W. (2008). psych: Procedures for personality and psychological research (R package version 1.0-51)."
+  },
+  {
+   "key": "S003331230002175X_CR19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289209"
+  },
+  {
+   "key": "S003331230002175X_CR3",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02310555"
+  },
+  {
+   "key": "S003331230002175X_CR17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1207/s15327906mbr1401_4"
+  },
+  {
+   "key": "S003331230002175X_CR1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294079"
+  },
+  {
+   "key": "S003331230002175X_CR16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1207/S15328007SEM0902_3"
+  },
+  {
+   "key": "S003331230002175X_CR22",
+   "first-page": "271",
+   "article-title": "Correlation calculated from faulty data",
+   "volume": "3",
+   "author": "Spearman",
+   "year": "1910",
+   "journal-title": "British Journal of Psychology"
+  },
+  {
+   "key": "S003331230002175X_CR4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294194"
+  },
+  {
+   "key": "S003331230002175X_CR12",
+   "volume-title": "Test theory: A unified treatment",
+   "author": "McDonald",
+   "year": "1999"
+  },
+  {
+   "key": "S003331230002175X_CR9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288956"
+  },
+  {
+   "key": "S003331230002175X_CR20",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Sijtsma, K. (2008). On the use, the misuse, and the very limited usefulness of Cronbach’s alpha. Psychometrika.",
+   "DOI": "10.1007/s11336-008-9101-0"
+  },
+  {
+   "key": "S003331230002175X_CR26",
+   "volume-title": "Social class in America: a manual of procedure for the measurement of social status",
+   "author": "Warner",
+   "year": "1960"
+  },
+  {
+   "key": "S003331230002175X_CR10",
+   "volume-title": "Statistical theories of mental test scores",
+   "author": "Lord",
+   "year": "1968"
+  },
+  {
+   "key": "S003331230002175X_CR5",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0013164404266386"
+  },
+  {
+   "key": "S003331230002175X_CR8",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02295979"
+  },
+  {
+   "key": "S003331230002175X_CR29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/0146621605278814"
+  },
+  {
+   "key": "S003331230002175X_CR11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/001316447803800111"
+  },
+  {
+   "key": "S003331230002175X_CR14",
+   "unstructured": "R Development Core Team. (2008). R: A language and environment for statistical computing. Vienna, Austria (ISBN 3-900051-07-0)."
+  },
+  {
+   "key": "S003331230002175X_CR6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/0304-4076(83)90096-9"
+  },
+  {
+   "key": "S003331230002175X_CR15",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s11031-006-9004-2"
+  },
+  {
+   "key": "S003331230002175X_CR23",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02294321"
+  }
+ ],
+ "container-title": [
+  "Psychometrika"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://link.springer.com/content/pdf/10.1007/s11336-008-9102-z.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://link.springer.com/article/10.1007/s11336-008-9102-z/fulltext.html",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S003331230002175X",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    2,
+    17
+   ]
+  ],
+  "date-time": "2025-02-17T23:31:09Z",
+  "timestamp": 1739835069000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/S003331230002175X/type/journal_article"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ },
+ "references-count": 30,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     2009,
+     3
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S003331230002175X"
+ ],
+ "URL": "https://doi.org/10.1007/s11336-008-9102-z",
+ "relation": {},
+ "ISSN": [
+  "0033-3123",
+  "1860-0980"
+ ],
+ "issn-type": [
+  {
+   "value": "0033-3123",
+   "type": "print"
+  },
+  {
+   "value": "1860-0980",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2009,
+    3
+   ]
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+[19 ledger] rows=195 cols=6 findings=0
+[19 discrepancies] rows=29 cols=3 findings=1
+  - [BİLGİ] 'Fixture' alfabetik sıralı: anlamlı bir büyüklüğe göre sırala (Ehrenberg1977 kural 4)
+[20 fixtures] rows=128 cols=6 findings=1
+  - [BİLGİ] 'Independent check' alfabetik sıralı: anlamlı bir büyüklüğe göre sırala (Ehrenberg1977 kural 4)
+[21 traceability] rows=18 cols=6 findings=1
+  - [BİLGİ] 'WP' alfabetik sıralı: anlamlı bir büyüklüğe göre sırala (Ehrenberg1977 kural 4)
+[22 glossary] rows=75 cols=5 findings=0
+[22 glossary differences] rows=26 cols=4 findings=0
+[CHANGES published] rows=65 cols=4 findings=0

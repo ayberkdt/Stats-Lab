@@ -1,0 +1,126 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T10:29:01Z",
+  "timestamp": 1796120941829,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "American Astronomical Society",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "ApJ",
+  "ApJL"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1982,
+    12
+   ]
+  ]
+ },
+ "DOI": "10.1086/160554",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2002,
+    7,
+    26
+   ]
+  ],
+  "date-time": "2002-07-26T15:30:07Z",
+  "timestamp": 1027697407000
+ },
+ "page": "835",
+ "source": "Crossref",
+ "is-referenced-by-count": 6514,
+ "title": [
+  "Studies in astronomical time series analysis. II - Statistical aspects of spectral analysis of unevenly spaced data"
+ ],
+ "prefix": "10.3847",
+ "volume": "263",
+ "author": [
+  {
+   "given": "J. D.",
+   "family": "Scargle",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "2208",
+ "container-title": [
+  "The Astrophysical Journal"
+ ],
+ "original-title": [],
+ "language": "en",
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    11,
+    6
+   ]
+  ],
+  "date-time": "2020-11-06T16:49:03Z",
+  "timestamp": 1604681343000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://adsabs.harvard.edu/doi/10.1086/160554"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1982,
+    12
+   ]
+  ]
+ },
+ "references-count": 0,
+ "URL": "https://doi.org/10.1086/160554",
+ "relation": {},
+ "ISSN": [
+  "0004-637X",
+  "1538-4357"
+ ],
+ "issn-type": [
+  {
+   "value": "0004-637X",
+   "type": "print"
+  },
+  {
+   "value": "1538-4357",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1982,
+    12
+   ]
+  ]
+ }
+}

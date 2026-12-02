@@ -1,0 +1,118 @@
+{
+ "institution": [
+  {
+   "name": "National Institute of Standards and Technology",
+   "acronym": [
+    "NIST"
+   ],
+   "place": [
+    "Gaithersburg, MD"
+   ],
+   "department": [
+    "Information Technology Laboratory"
+   ]
+  }
+ ],
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T21:40:58Z",
+  "timestamp": 1795815658739,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "National Institute of Standards and Technology",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "DOI": "10.6028/nist.tn.1900",
+ "type": "report",
+ "created": {
+  "date-parts": [
+   [
+    2015,
+    11,
+    4
+   ]
+  ],
+  "date-time": "2015-11-04T21:19:45Z",
+  "timestamp": 1446671985000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 84,
+ "title": [
+  "Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results"
+ ],
+ "prefix": "10.6028",
+ "author": [
+  {
+   "given": "Antonio",
+   "family": "Possolo",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "4068",
+ "published-online": {
+  "date-parts": [
+   [
+    2015,
+    10
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    10,
+    11
+   ]
+  ],
+  "date-time": "2024-10-11T18:42:51Z",
+  "timestamp": 1728672171000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1900.pdf"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2015,
+    10
+   ]
+  ]
+ },
+ "references-count": 0,
+ "URL": "https://doi.org/10.6028/nist.tn.1900",
+ "relation": {},
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2015,
+    10
+   ]
+  ]
+ }
+}

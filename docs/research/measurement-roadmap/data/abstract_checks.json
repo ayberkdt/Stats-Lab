@@ -1,0 +1,772 @@
+[
+ {
+  "id": "R01",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R03",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R04",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R06",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R07",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R08",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R09",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R09b",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R13",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R16",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R17",
+  "checked": "2026-12-02",
+  "evidence": "Semantic Scholar abstract (api.semanticscholar.org/graph/v1/paper/DOI:<DOI>)",
+  "result": "supported",
+  "note": "The paper presents the open-source software package of project 14SIP08; 10 now cites it as the description of PyDynamic, with the documentation URL."
+ },
+ {
+  "id": "R18",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "Cited only for the memory-efficient Monte Carlo method (10)."
+ },
+ {
+  "id": "R20",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "The abstract covers the DCC prototype, not D-SI; 15 no longer attributes D-SI to R20."
+ },
+ {
+  "id": "R23",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R25",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R26",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R27a",
+  "checked": "2026-12-02",
+  "evidence": "Semantic Scholar abstract (api.semanticscholar.org/graph/v1/paper/DOI:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R27b",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R28",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R30a",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R30b",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R32",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R38b",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R39a",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R39b",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R41",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R42b",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "06 now cites it for general weights; linear and quadratic are named as the usual choices."
+ },
+ {
+  "id": "R44b",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R45",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R46",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R47",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R49",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R52",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R53",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R54",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R55",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R56",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R57",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R59",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R60",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R61",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "misattributed (rewritten)",
+  "note": "Not a review; the operating characteristic is stated through a law of large numbers. 05 rewritten together with R62."
+ },
+ {
+  "id": "R62",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "The guarantee is that at least 100P % of the intervals cover with confidence 1 - alpha; 05 no longer contrasts it with a 'proportion' guarantee and exposes multiple_use=(P, alpha)."
+ },
+ {
+  "id": "R63",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R65",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R66",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported",
+  "note": "Supported, scope narrowed to 'most' errors-in-variables models and the inverse regression problem, as in the abstract."
+ },
+ {
+  "id": "R68",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R71",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R72",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract",
+  "note": "The abstract does not name the NIST Consensus Builder; 06 now cites it as a pointer (\"see Koepke et al.\")."
+ },
+ {
+  "id": "R73",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R74",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R76",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R77",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R78",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "misattributed (rewritten)",
+  "note": "The paper concerns tests in random effects meta-regression with a covariate; 06 now describes it so and treats the intercept-only interval as an application whose small-k coverage must be simulated."
+ },
+ {
+  "id": "R79",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "'Huber-type' is not in the abstract; 06 now paraphrases the abstract."
+ },
+ {
+  "id": "R80",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R84",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R85",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R86",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R87",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R89",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R91",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R92",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "not decidable from the abstract",
+  "note": "Supports 'do not use alpha alone'; the overestimation under correlated errors is not in the abstract."
+ },
+ {
+  "id": "R93",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "not decidable from the abstract",
+  "note": "Supports 'do not use alpha alone'; the overestimation under correlated errors is not in the abstract."
+ },
+ {
+  "id": "R94",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "06 and 08 now describe an approximate sample-size method and the two-or-three-observations result."
+ },
+ {
+  "id": "R95",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R98",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "'Better coverage' replaced by 'improves on Satterthwaite's procedure' (06)."
+ },
+ {
+  "id": "R99",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R100",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R103",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R104",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R105",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "Half-normal plots only; 07 adjusted."
+ },
+ {
+  "id": "R106",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "The construction works only for an even number of factors; stated in 07."
+ },
+ {
+  "id": "R107",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R108",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R109",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R110",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R111",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "08 now quotes the abstract's definition; the design/analysis prior distinction is stated as roadmap guidance."
+ },
+ {
+  "id": "R112",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R113",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R114",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R115",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R116",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "Cited for the variance of frequency fluctuations; the overlapping form is cited to R180."
+ },
+ {
+  "id": "R117",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R118",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R119",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R121",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R122",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R123",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R124",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R125",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "Uncertain filter coefficients are now cited to R126 (IIR); R125 is cited for FIR filter design and dynamic uncertainty of LTI systems."
+ },
+ {
+  "id": "R126",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R128",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R129",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R131",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R132",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "06/11 now say the paper illustrates with a simple example and argues the general point."
+ },
+ {
+  "id": "R133",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R137",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R138",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R139",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "not decidable from the abstract",
+  "note": "Not a nested Monte Carlo paper: MCMC and Laplace estimators of expected information gain; 12 and 18 now cite R178 for nested Monte Carlo."
+ },
+ {
+  "id": "R140",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R141",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "not decidable from the abstract"
+ },
+ {
+  "id": "R143",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R144",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R145",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R148",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R149",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R150",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "MNAR terminology postdates the paper; 09 says 'in the framework of'."
+ },
+ {
+  "id": "R153",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R154",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R155",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported",
+  "note": "Supported as a metrology method paper; it is not itself FIDUCEO, so 09 and 16 no longer present it as the FIDUCEO data set."
+ },
+ {
+  "id": "R157",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R158",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R161",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R162",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "03 now states the inconsistency as frequentist Type A versus the Bayesian interpretation of the combined uncertainty."
+ },
+ {
+  "id": "R163",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "03 now cites it for comparing GUM supplement propagation with explicit Bayesian analysis."
+ },
+ {
+  "id": "R164",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported",
+  "note": "03 now cites it for the motivation and main changes of the GUM revision."
+ },
+ {
+  "id": "R165",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R166",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R167",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R168",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R171",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R175",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ },
+ {
+  "id": "R176",
+  "checked": "2026-12-02",
+  "evidence": "OpenAlex abstract (api.openalex.org/works/doi:<DOI>)",
+  "result": "supported"
+ },
+ {
+  "id": "R177",
+  "checked": "2026-12-02",
+  "evidence": "Crossref abstract (data/crossref_cache)",
+  "result": "supported"
+ }
+]

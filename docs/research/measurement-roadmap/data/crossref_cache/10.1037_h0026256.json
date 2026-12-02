@@ -1,0 +1,145 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T09:57:56Z",
+  "timestamp": 1796119076478,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "American Psychological Association (APA)",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychological Bulletin"
+ ],
+ "DOI": "10.1037/h0026256",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    6,
+    7
+   ]
+  ],
+  "date-time": "2006-06-07T19:25:21Z",
+  "timestamp": 1149708321000
+ },
+ "page": "213-220",
+ "source": "Crossref",
+ "is-referenced-by-count": 7192,
+ "title": [
+  "Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit."
+ ],
+ "prefix": "10.1037",
+ "volume": "70",
+ "author": [
+  {
+   "given": "Jacob",
+   "family": "Cohen",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "15",
+ "published-online": {
+  "date-parts": [
+   [
+    1968
+   ]
+  ]
+ },
+ "container-title": [
+  "Psychological Bulletin"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://psycnet.apa.org/journals/bul/70/4/213.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    6
+   ]
+  ],
+  "date-time": "2024-02-06T16:47:48Z",
+  "timestamp": 1707238068000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://doi.apa.org/doi/10.1037/h0026256"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1968
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "4",
+  "published-online": {
+   "date-parts": [
+    [
+     1968
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "1969-00069-001",
+  "19673146"
+ ],
+ "URL": "https://doi.org/10.1037/h0026256",
+ "relation": {},
+ "ISSN": [
+  "1939-1455",
+  "0033-2909"
+ ],
+ "issn-type": [
+  {
+   "value": "1939-1455",
+   "type": "electronic"
+  },
+  {
+   "value": "0033-2909",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1968
+   ]
+  ]
+ }
+}

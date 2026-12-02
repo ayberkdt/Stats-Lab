@@ -1,0 +1,438 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:47:33Z",
+  "timestamp": 1796129253741,
+  "version": "4.11.3"
+ },
+ "reference-count": 39,
+ "publisher": "Cambridge University Press (CUP)",
+ "issue": "3",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2025,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2025-01-01T00:00:00Z",
+    "timestamp": 1735689600000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 26786,
+   "URL": "https://www.cambridge.org/core/terms"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychometrika"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1951,
+    9
+   ]
+  ]
+ },
+ "abstract": "<jats:p>\n                    A general formula (\n                    <jats:italic>α</jats:italic>\n                    ) of which a special case is the Kuder-Richardson coefficient of equivalence is shown to be the mean of all split-half coefficients resulting from different splittings of a test.\n                    <jats:italic>α</jats:italic>\n                    is therefore an estimate of the correlation between two random samples of items from a universe of items like those in the test.\n                    <jats:italic>α</jats:italic>\n                    is found to be an appropriate index of equivalence and, except for very short tests, of the first-factor concentration in the test. Tests divisible into distinct subtests should be so divided before using the formula. The index\n                    <jats:inline-formula>\n                      <jats:alternatives>\n                        <jats:tex-math>\\documentclass[12pt]{minimal}\n\\usepackage{amsmath}\n\\usepackage{wasysym}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{amsbsy}\n\\usepackage{mathrsfs}\n\\usepackage{upgreek}\n\\setlength{\\oddsidemargin}{-69pt}\n\\begin{document}\n$$\\bar r_{ij} $$\n\\end{document}</jats:tex-math>\n                        <jats:inline-graphic xmlns:xlink=\"http://www.w3.org/1999/xlink\" mime-subtype=\"png\" xlink:href=\"S0033312300046494_IE1.png\"/>\n                      </jats:alternatives>\n                    </jats:inline-formula>\n                    , derived from\n                    <jats:italic>α</jats:italic>\n                    , is shown to be an index of inter-item homogeneity. Comparison is made to the Guttman and Loevinger approaches. Parallel split coefficients are shown to be unnecessary for tests of common types. In designing tests, maximum interpretability of scores is obtained by increasing the first-factor concentration in any separately-scored subtest and avoiding substantial group-factor clusters within a subtest. Scalability is not a requisite.\n                  </jats:p>",
+ "DOI": "10.1007/bf02310555",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    2,
+    14
+   ]
+  ],
+  "date-time": "2006-02-14T22:26:22Z",
+  "timestamp": 1139955982000
+ },
+ "page": "297-334",
+ "source": "Crossref",
+ "is-referenced-by-count": 31648,
+ "title": [
+  "Coefficient Alpha and the Internal Structure of Tests"
+ ],
+ "prefix": "10.1017",
+ "volume": "16",
+ "author": [
+  {
+   "given": "Lee J.",
+   "family": "Cronbach",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "56",
+ "published-online": {
+  "date-parts": [
+   [
+    2025,
+    1,
+    1
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "S0033312300046494_CR12",
+   "volume-title": "The reliability of mental tests",
+   "author": "Ferguson",
+   "year": "1941"
+  },
+  {
+   "key": "S0033312300046494_CR35",
+   "first-page": "37",
+   "volume-title": "Factorial studies of intelligence",
+   "author": "Thurstone",
+   "year": "1941"
+  },
+  {
+   "key": "S0033312300046494_CR13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0056039"
+  },
+  {
+   "key": "S0033312300046494_CR4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.2044-8317.1950.tb00288.x"
+  },
+  {
+   "key": "S0033312300046494_CR3",
+   "doi-asserted-by": "crossref",
+   "first-page": "204",
+   "DOI": "10.1080/00220973.1933.11009901",
+   "article-title": "On the accuracy with which reliability may be measured by correlating test halves",
+   "volume": "1",
+   "author": "Brownell",
+   "year": "1933",
+   "journal-title": "J. exper. Educ."
+  },
+  {
+   "key": "S0033312300046494_CR33",
+   "first-page": "271",
+   "article-title": "Correlation calculated with faulty data",
+   "volume": "3",
+   "author": "Spearman",
+   "year": "1910",
+   "journal-title": "Brit. J. Psychol."
+  },
+  {
+   "key": "S0033312300046494_CR38",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288707"
+  },
+  {
+   "key": "S0033312300046494_CR25",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288068"
+  },
+  {
+   "key": "S0033312300046494_CR6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/001316445001000103"
+  },
+  {
+   "key": "S0033312300046494_CR32",
+   "volume-title": "The mathematical theory of communication",
+   "author": "Shannon",
+   "year": "1949"
+  },
+  {
+   "key": "S0033312300046494_CR1",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02290130"
+  },
+  {
+   "key": "S0033312300046494_CR10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02287978"
+  },
+  {
+   "key": "S0033312300046494_CR30",
+   "first-page": "379",
+   "volume-title": "The prediction of personal adjustment",
+   "author": "Richardson",
+   "year": "1941"
+  },
+  {
+   "key": "S0033312300046494_CR34",
+   "volume-title": "Measurement and prediction",
+   "author": "Stouffer",
+   "year": "1950"
+  },
+  {
+   "key": "S0033312300046494_CR36",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288894"
+  },
+  {
+   "key": "S0033312300046494_CR24",
+   "volume-title": "Statistical method",
+   "author": "Kelley",
+   "year": "1924"
+  },
+  {
+   "key": "S0033312300046494_CR26",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288391"
+  },
+  {
+   "key": "S0033312300046494_CR8",
+   "doi-asserted-by": "crossref",
+   "first-page": "473",
+   "DOI": "10.1037/h0054328",
+   "article-title": "A case study of the split-half reliability coefficient",
+   "volume": "37",
+   "author": "Cronbach",
+   "year": "1946",
+   "journal-title": "J. educ. Psychol."
+  },
+  {
+   "key": "S0033312300046494_CR19",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288892"
+  },
+  {
+   "key": "S0033312300046494_CR27",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0093565"
+  },
+  {
+   "key": "S0033312300046494_CR39",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/j.2333-8504.1950.tb00475.x"
+  },
+  {
+   "key": "S0033312300046494_CR2",
+   "first-page": "296",
+   "article-title": "Some experimental results in the correlation of mental abilities",
+   "volume": "3",
+   "author": "Brown",
+   "year": "1910",
+   "journal-title": "Brit. J. Psychol."
+  },
+  {
+   "key": "S0033312300046494_CR20",
+   "doi-asserted-by": "crossref",
+   "first-page": "153",
+   "DOI": "10.1007/BF02289270",
+   "article-title": "Test reliability estimated by analysis of variance",
+   "volume": "6",
+   "author": "Hoyt",
+   "year": "1941",
+   "journal-title": "Psychometrika"
+  },
+  {
+   "key": "S0033312300046494_CR21",
+   "first-page": "245",
+   "article-title": "Test homogeneity and its measurement",
+   "volume": "4",
+   "author": "Humphreys",
+   "year": "1949",
+   "journal-title": "Amer. Psychologist"
+  },
+  {
+   "key": "S0033312300046494_CR5",
+   "first-page": "178",
+   "article-title": "Methods of splitting vs. samples as sources of instability in test-reliability coefficients",
+   "volume": "19",
+   "author": "Clark",
+   "year": "1949",
+   "journal-title": "Harvard educ. Rev."
+  },
+  {
+   "key": "S0033312300046494_CR28",
+   "doi-asserted-by": "crossref",
+   "first-page": "507",
+   "DOI": "10.1037/h0055827",
+   "article-title": "The technic of homogeneous tests compared with some aspects of “scale analysis” and factor analysis",
+   "volume": "45",
+   "author": "Loevinger",
+   "year": "1948",
+   "journal-title": "Psychol. Bull."
+  },
+  {
+   "key": "S0033312300046494_CR9",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289289"
+  },
+  {
+   "key": "S0033312300046494_CR14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0060444"
+  },
+  {
+   "key": "S0033312300046494_CR11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02288588"
+  },
+  {
+   "key": "S0033312300046494_CR29",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1177/001316444100100133"
+  },
+  {
+   "key": "S0033312300046494_CR31",
+   "first-page": "99",
+   "article-title": "A simplified procedure for determining the reliability of a test by split-halves",
+   "volume": "9",
+   "author": "Rulon",
+   "year": "1939",
+   "journal-title": "Harvard educ. Rev."
+  },
+  {
+   "key": "S0033312300046494_CR7",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0058608"
+  },
+  {
+   "key": "S0033312300046494_CR22",
+   "unstructured": "22. Jackson, R. W . and Ferguson, G. A .Studies on the reliability of tests. Bull. No. 12, Dept. of Educ. Res., University of Toronto, 1941."
+  },
+  {
+   "key": "S0033312300046494_CR23",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0072471"
+  },
+  {
+   "key": "S0033312300046494_CR17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/BF02289040"
+  },
+  {
+   "key": "S0033312300046494_CR18",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/13240-000"
+  },
+  {
+   "key": "S0033312300046494_CR15",
+   "volume-title": "Army Air Forces Aviation Psychology Program",
+   "author": "Guilford",
+   "year": "1947"
+  },
+  {
+   "key": "S0033312300046494_CR16",
+   "volume-title": "Fundamental statistics in psychology and education",
+   "author": "Guilford",
+   "year": "1950"
+  },
+  {
+   "key": "S0033312300046494_CR37",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1111/j.2044-8317.1950.tb00280.x"
+  }
+ ],
+ "container-title": [
+  "Psychometrika"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://link.springer.com/content/pdf/10.1007/BF02310555.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://link.springer.com/article/10.1007/BF02310555/fulltext.html",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0033312300046494",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2025,
+    4,
+    2
+   ]
+  ],
+  "date-time": "2025-04-02T23:53:37Z",
+  "timestamp": 1743638017000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/S0033312300046494/type/journal_article"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1951,
+    9
+   ]
+  ]
+ },
+ "references-count": 39,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1951,
+     9
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0033312300046494"
+ ],
+ "URL": "https://doi.org/10.1007/bf02310555",
+ "relation": {},
+ "ISSN": [
+  "0033-3123",
+  "1860-0980"
+ ],
+ "issn-type": [
+  {
+   "value": "0033-3123",
+   "type": "print"
+  },
+  {
+   "value": "1860-0980",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1951,
+    9
+   ]
+  ]
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    28
+   ]
+  ],
+  "date-time": "2026-11-28T14:50:31Z",
+  "timestamp": 1795877431569,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "Cambridge University Press (CUP)",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2024,
+      9,
+      4
+     ]
+    ],
+    "date-time": "2024-09-04T00:00:00Z",
+    "timestamp": 1725408000000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 65,
+   "URL": "http://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Acta Numerica"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2024,
+    7
+   ]
+  ]
+ },
+ "abstract": "<jats:p>Questions of ‘how best to acquire data’ are essential to modelling and prediction in the natural and social sciences, engineering applications, and beyond. Optimal experimental design (OED) formalizes these questions and creates computational methods to answer them. This article presents a systematic survey of modern OED, from its foundations in classical design theory to current research involving OED for complex models. We begin by reviewing criteria used to formulate an OED problem and thus to encode the goal of performing an experiment. We emphasize the flexibility of the Bayesian and decision-theoretic approach, which encompasses information-based criteria that are well-suited to nonlinear and non-Gaussian statistical models. We then discuss methods for estimating or bounding the values of these design criteria; this endeavour can be quite challenging due to strong nonlinearities, high parameter dimension, large per-sample costs, or settings where the model is implicit. A complementary set of computational issues involves optimization methods used to find a design; we discuss such methods in the discrete (combinatorial) setting of observation selection and in settings where an exact design can be continuously parametrized. Finally we present emerging methods for sequential OED that build non-myopic design policies, rather than explicit designs; these methods naturally adapt to the outcomes of past experiments in proposing new experiments, while seeking coordination among all experiments to be performed. Throughout, we highlight important open questions and challenges.</jats:p>",
+ "DOI": "10.1017/s0962492924000023",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2024,
+    9,
+    4
+   ]
+  ],
+  "date-time": "2024-09-04T12:36:28Z",
+  "timestamp": 1725453388000
+ },
+ "page": "715-840",
+ "source": "Crossref",
+ "is-referenced-by-count": 104,
+ "title": [
+  "Optimal experimental design: Formulations and computations"
+ ],
+ "prefix": "10.1017",
+ "volume": "33",
+ "author": [
+  {
+   "given": "Xun",
+   "family": "Huan",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Jayanth",
+   "family": "Jagalur",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "ORCID": "https://orcid.org/0000-0001-8242-3290",
+   "authenticated-orcid": false,
+   "given": "Youssef",
+   "family": "Marzouk",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "56",
+ "published-online": {
+  "date-parts": [
+   [
+    2024,
+    9,
+    4
+   ]
+  ]
+ },
+ "container-title": [
+  "Acta Numerica"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0962492924000023",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    9,
+    16
+   ]
+  ],
+  "date-time": "2024-09-16T08:20:07Z",
+  "timestamp": 1726474807000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/S0962492924000023/type/journal_article"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2024,
+    7
+   ]
+  ]
+ },
+ "references-count": 0,
+ "alternative-id": [
+  "S0962492924000023"
+ ],
+ "URL": "https://doi.org/10.1017/s0962492924000023",
+ "relation": {},
+ "ISSN": [
+  "0962-4929",
+  "1474-0508"
+ ],
+ "issn-type": [
+  {
+   "value": "0962-4929",
+   "type": "print"
+  },
+  {
+   "value": "1474-0508",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2024,
+    7
+   ]
+  ]
+ }
+}

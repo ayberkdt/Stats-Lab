@@ -1,0 +1,197 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T11:48:23Z",
+  "timestamp": 1796125703335,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "Wiley",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2015,
+      9,
+      1
+     ]
+    ],
+    "date-time": "2015-09-01T00:00:00Z",
+    "timestamp": 1441065600000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 6438,
+   "URL": "http://doi.wiley.com/10.1002/tdm_license_1.1"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Statist. Med."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1998,
+    1,
+    15
+   ]
+  ]
+ },
+ "DOI": "10.1002/(sici)1097-0258(19980115)17:1<101::aid-sim727>3.0.co;2-e",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2005-12-01T18:54:33Z",
+  "timestamp": 1133463273000
+ },
+ "page": "101-110",
+ "source": "Crossref",
+ "is-referenced-by-count": 13,
+ "title": [
+  "Sample size and optimal designs for reliability studies"
+ ],
+ "prefix": "10.1002",
+ "volume": "17",
+ "author": [
+  {
+   "given": "S. D.",
+   "family": "Walter",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "M.",
+   "family": "Eliasziw",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "A.",
+   "family": "Donner",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "311",
+ "container-title": [
+  "Statistics in Medicine"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2F(SICI)1097-0258(19980115)17:1%3C101::AID-SIM727%3E3.0.CO;2-E",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://onlinelibrary.wiley.com/doi/full/10.1002/(SICI)1097-0258(19980115)17:1%3C101::AID-SIM727%3E3.0.CO;2-E",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2021,
+    7,
+    1
+   ]
+  ],
+  "date-time": "2021-07-01T07:48:32Z",
+  "timestamp": 1625125712000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-0258(19980115)17:1<101::AID-SIM727>3.0.CO;2-E"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1998,
+    1,
+    15
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     1998,
+     1,
+     15
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1002/(sici)1097-0258(19980115)17:1<101::aid-sim727>3.0.co;2-e",
+ "relation": {},
+ "ISSN": [
+  "0277-6715",
+  "1097-0258"
+ ],
+ "issn-type": [
+  {
+   "value": "0277-6715",
+   "type": "print"
+  },
+  {
+   "value": "1097-0258",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1998,
+    1,
+    15
+   ]
+  ]
+ }
+}

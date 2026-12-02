@@ -1,0 +1,222 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:50:17Z",
+  "timestamp": 1796129417538,
+  "version": "4.11.3"
+ },
+ "reference-count": 6,
+ "publisher": "SAGE Publications",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1960,
+      4,
+      1
+     ]
+    ],
+    "date-time": "1960-04-01T00:00:00Z",
+    "timestamp": -307756800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://journals.sagepub.com/page/policies/text-and-data-mining-license"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Educational and Psychological Measurement"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1960,
+    4
+   ]
+  ]
+ },
+ "DOI": "10.1177/001316446002000104",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2007,
+    3,
+    11
+   ]
+  ],
+  "date-time": "2007-03-11T03:38:06Z",
+  "timestamp": 1173584286000
+ },
+ "page": "37-46",
+ "source": "Crossref",
+ "is-referenced-by-count": 34383,
+ "title": [
+  "A Coefficient of Agreement for Nominal Scales"
+ ],
+ "prefix": "10.1177",
+ "volume": "20",
+ "author": [
+  {
+   "given": "Jacob",
+   "family": "Cohen",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "New York University"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "179",
+ "published-online": {
+  "date-parts": [
+   [
+    1960,
+    4,
+    1
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "atypb1",
+   "first-page": "732",
+   "author": "Goodman, L. A.",
+   "year": "1954",
+   "journal-title": "Journal of the American Statistical Association"
+  },
+  {
+   "key": "atypb2",
+   "volume-title": "Fundamental Statistics in Psychology and Education",
+   "author": "Guilford, J. P.",
+   "year": "1950"
+  },
+  {
+   "key": "atypb3",
+   "volume-title": "An Outline of the Statistical Theory of Prediction",
+   "author": "Guttman, L.",
+   "year": "1941"
+  },
+  {
+   "key": "atypb4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1086/266577"
+  },
+  {
+   "key": "atypb5",
+   "volume-title": "Mathematics, Measurement and Psychophysics",
+   "author": "Stevens, S. S.",
+   "year": "1951"
+  },
+  {
+   "key": "atypb6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1037/h0044251"
+  }
+ ],
+ "container-title": [
+  "Educational and Psychological Measurement"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.1177/001316446002000104",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://journals.sagepub.com/doi/pdf/10.1177/001316446002000104",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    4,
+    28
+   ]
+  ],
+  "date-time": "2026-04-28T20:34:33Z",
+  "timestamp": 1777408473000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://journals.sagepub.com/doi/10.1177/001316446002000104"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1960,
+    4
+   ]
+  ]
+ },
+ "references-count": 6,
+ "journal-issue": {
+  "issue": "1",
+  "published-print": {
+   "date-parts": [
+    [
+     1960,
+     4
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1177/001316446002000104"
+ ],
+ "URL": "https://doi.org/10.1177/001316446002000104",
+ "relation": {},
+ "ISSN": [
+  "0013-1644",
+  "1552-3888"
+ ],
+ "issn-type": [
+  {
+   "value": "0013-1644",
+   "type": "print"
+  },
+  {
+   "value": "1552-3888",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1960,
+    4
+   ]
+  ]
+ }
+}

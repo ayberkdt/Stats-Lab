@@ -1,0 +1,577 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T21:41:14Z",
+  "timestamp": 1795815674694,
+  "version": "4.11.3"
+ },
+ "reference-count": 58,
+ "publisher": "IOP Publishing",
+ "issue": "4",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2014,
+      7,
+      11
+     ]
+    ],
+    "date-time": "2014-07-11T00:00:00Z",
+    "timestamp": 1405036800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "http://iopscience.iop.org/info/page/text-and-data-mining"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2014,
+      7,
+      11
+     ]
+    ],
+    "date-time": "2014-07-11T00:00:00Z",
+    "timestamp": 1405036800000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "http://creativecommons.org/licenses/by/3.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2014,
+    8,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1088/0026-1394/51/4/s206",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2014,
+    7,
+    11
+   ]
+  ],
+  "date-time": "2014-07-11T10:14:35Z",
+  "timestamp": 1405073675000
+ },
+ "page": "S206-S218",
+ "source": "Crossref",
+ "is-referenced-by-count": 135,
+ "title": [
+  "Using measurement uncertainty in decision-making and conformity assessment"
+ ],
+ "prefix": "10.1088",
+ "volume": "51",
+ "author": [
+  {
+   "given": "L R",
+   "family": "Pendrill",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2014,
+    7,
+    11
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": "AFNOR",
+   "year": "2004"
+  },
+  {
+   "key": "2",
+   "author": "Agresti A",
+   "year": "2013",
+   "journal-title": "Categorical Data Analysis"
+  },
+  {
+   "key": "3",
+   "author": "Automotive Industry Action Group (AIAG)",
+   "year": "2002"
+  },
+  {
+   "key": "4",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/08982110701334577"
+  },
+  {
+   "key": "5",
+   "first-page": "383",
+   "author": "Deaver D",
+   "year": "1994",
+   "journal-title": "Proc. NCSL Workshop & Symp."
+  },
+  {
+   "key": "6",
+   "author": "Deaver D",
+   "year": "1998",
+   "journal-title": "NCSL Int. Symp. & Workshop"
+  },
+  {
+   "key": "7",
+   "author": "EU Commission",
+   "year": "2004"
+  },
+  {
+   "key": "8",
+   "author": "EU Commission",
+   "year": "2006"
+  },
+  {
+   "key": "9",
+   "author": "EURACHEM/CITAC Guide",
+   "year": "2007"
+  },
+  {
+   "key": "10",
+   "author": ""
+  },
+  {
+   "key": "11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/b111465d"
+  },
+  {
+   "key": "12",
+   "first-page": "87",
+   "volume": "1",
+   "author": "Fisher W PJr",
+   "year": "1997",
+   "journal-title": "J. Outcome Meas.",
+   "ISSN": "https://id.crossref.org/issn/1090-655X",
+   "issn-type": "print"
+  },
+  {
+   "key": "13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2006.04.007"
+  },
+  {
+   "key": "14",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2011.10.030"
+  },
+  {
+   "key": "15",
+   "first-page": "15",
+   "volume": "10",
+   "author": "Grubbs F E",
+   "year": "1954",
+   "journal-title": "Indust. Quality Control"
+  },
+  {
+   "key": "16",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.ress.2005.11.017"
+  },
+  {
+   "key": "17",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-009-0619-3"
+  },
+  {
+   "key": "18",
+   "author": "ILAC",
+   "year": "1996"
+  },
+  {
+   "key": "19",
+   "author": "ISO 2859:1999"
+  },
+  {
+   "key": "20",
+   "author": "ISO 10576-1:2003(E)"
+  },
+  {
+   "key": "21",
+   "author": "ISO 3951-1:2005"
+  },
+  {
+   "key": "22",
+   "author": "ISO 3534-2:2006"
+  },
+  {
+   "key": "23",
+   "author": "ISO 14253-3:2011"
+  },
+  {
+   "key": "24",
+   "author": "ISO/FDIS 14253-1:2013(E)"
+  },
+  {
+   "key": "25",
+   "author": "ISO",
+   "year": "2013"
+  },
+  {
+   "key": "26",
+   "author": "JCGM",
+   "year": "2008"
+  },
+  {
+   "key": "27",
+   "author": "JCGM 106:2012"
+  },
+  {
+   "key": "28",
+   "author": "JCGM 200:2012"
+  },
+  {
+   "key": "29",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/0471721212",
+   "author": "Joglekar A M",
+   "year": "2003",
+   "journal-title": "Statistical Methods for Six Sigma in R&D and Manufacturing"
+  },
+  {
+   "key": "30",
+   "doi-asserted-by": "crossref",
+   "first-page": "433",
+   "DOI": "10.1088/0026-1394/33/5/2",
+   "volume": "33",
+   "author": "Kacker R",
+   "year": "1996",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "31",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-006-0163-3"
+  },
+  {
+   "key": "32",
+   "first-page": "15",
+   "volume": "47",
+   "author": "Källgren H",
+   "year": "2006",
+   "journal-title": "OIML Bull."
+  },
+  {
+   "key": "33",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-004-0773-6"
+  },
+  {
+   "key": "34",
+   "first-page": "85",
+   "volume": "3",
+   "author": "Linacre J M",
+   "year": "2002",
+   "journal-title": "J. Appl. Meas."
+  },
+  {
+   "key": "35",
+   "doi-asserted-by": "crossref",
+   "first-page": "397",
+   "DOI": "10.1088/0026-1394/36/5/1",
+   "volume": "36",
+   "author": "Lira I",
+   "year": "1999",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "36",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0026-1394/51/4/S219"
+  },
+  {
+   "key": "37",
+   "doi-asserted-by": "crossref",
+   "first-page": "756",
+   "DOI": "10.1088/0026-1394/49/6/756",
+   "volume": "49",
+   "author": "Mari L",
+   "year": "2012",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "38",
+   "doi-asserted-by": "crossref",
+   "first-page": "109",
+   "DOI": "10.1111/j.2517-6161.1980.tb01109.x",
+   "volume": "42",
+   "author": "McCullagh P",
+   "year": "1980",
+   "journal-title": "J. R. Stat. Soc.",
+   "ISSN": "https://id.crossref.org/issn/0035-9246",
+   "issn-type": "print"
+  },
+  {
+   "key": "39",
+   "author": "Montgomery D C",
+   "year": "1996",
+   "journal-title": "Introduction to Statistical Quality Control"
+  },
+  {
+   "key": "40",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-004-0894-y"
+  },
+  {
+   "key": "41",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2006.04.014"
+  },
+  {
+   "key": "42",
+   "doi-asserted-by": "crossref",
+   "first-page": "76",
+   "DOI": "10.1080/19315775.2007.11721376",
+   "volume": "2",
+   "author": "Pendrill L R",
+   "year": "2007",
+   "journal-title": "NCSLi Measure"
+  },
+  {
+   "key": "43",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/s00769-008-0438-y"
+  },
+  {
+   "key": "44",
+   "author": "Pendrill L R",
+   "year": "2009",
+   "journal-title": "Advanced Mathematical and Computational Tools in Metrology VIII"
+  },
+  {
+   "key": "45",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1051/ijmqe/2010020"
+  },
+  {
+   "key": "46",
+   "author": "Pendrill L R",
+   "year": "2011",
+   "journal-title": "AMCTM 2011 Int. Conf. on Advanced Mathematical and Computational Tools in Metrology and Testing"
+  },
+  {
+   "key": "47",
+   "doi-asserted-by": "crossref",
+   "first-page": "42",
+   "DOI": "10.1080/19315775.2010.11721515",
+   "volume": "5",
+   "author": "Pendrill L R",
+   "year": "2010",
+   "journal-title": "NCSLi Measure"
+  },
+  {
+   "key": "48",
+   "first-page": "370",
+   "volume": "51",
+   "author": "Pendrill L R",
+   "year": "2008",
+   "journal-title": "Izmerite'lnaya Tech. (Meas. Tech.)"
+  },
+  {
+   "key": "49",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/b104285h"
+  },
+  {
+   "key": "50",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/j.measurement.2005.10.011"
+  },
+  {
+   "key": "51",
+   "doi-asserted-by": "crossref",
+   "first-page": "49",
+   "DOI": "10.1088/0026-1394/50/1/49",
+   "volume": "50",
+   "author": "Rukhin A L",
+   "year": "2013",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "52",
+   "first-page": "19",
+   "volume": "43",
+   "author": "Sommer K-D",
+   "year": "2002",
+   "journal-title": "OIML Bull."
+  },
+  {
+   "key": "53",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1080/165019701300006542"
+  },
+  {
+   "key": "54",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1115/1.800288",
+   "author": "Taguchi G",
+   "year": "1993",
+   "journal-title": "Taguchi on Robust Technology"
+  },
+  {
+   "key": "55",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1086/224909"
+  },
+  {
+   "key": "56",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1039/an9962100275"
+  },
+  {
+   "key": "57",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1016/S0165-9936(04)00201-8"
+  },
+  {
+   "key": "58",
+   "author": "Williams E",
+   "year": "1993",
+   "journal-title": "Proc. 24th IEEE Int. Test Conf."
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0026-1394/51/i=4/a=S206/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/51/i=4/a=S206?key=crossref.7754fde82b5b8ea4e502f8f4d34f1ba3",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/51/i=4/a=S206/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/51/i=4/a=S206/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "http://stacks.iop.org/0026-1394/51/i=4/a=S206?key=crossref.7754fde82b5b8ea4e502f8f4d34f1ba3",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    4,
+    11
+   ]
+  ],
+  "date-time": "2020-04-11T11:59:01Z",
+  "timestamp": 1586606341000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0026-1394/51/4/S206"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2014,
+    7,
+    11
+   ]
+  ]
+ },
+ "references-count": 58,
+ "journal-issue": {
+  "issue": "4",
+  "published-print": {
+   "date-parts": [
+    [
+     2014,
+     8,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/0026-1394/51/4/s206",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2014,
+    7,
+    11
+   ]
+  ]
+ }
+}

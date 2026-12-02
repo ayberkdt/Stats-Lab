@@ -1,0 +1,172 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T17:25:00Z",
+  "timestamp": 1796145900264,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "American Psychological Association (APA)",
+ "issue": "5",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychological Bulletin"
+ ],
+ "DOI": "10.1037/h0028106",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    6,
+    7
+   ]
+  ],
+  "date-time": "2006-06-07T19:44:06Z",
+  "timestamp": 1149709446000
+ },
+ "page": "323-327",
+ "source": "Crossref",
+ "is-referenced-by-count": 1200,
+ "title": [
+  "Large sample standard errors of kappa and weighted kappa."
+ ],
+ "prefix": "10.1037",
+ "volume": "72",
+ "author": [
+  {
+   "given": "Joseph L.",
+   "family": "Fleiss",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Jacob",
+   "family": "Cohen",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "B. S.",
+   "family": "Everitt",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "15",
+ "published-online": {
+  "date-parts": [
+   [
+    1969,
+    11
+   ]
+  ]
+ },
+ "container-title": [
+  "Psychological Bulletin"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://psycnet.apa.org/journals/bul/72/5/323.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    6
+   ]
+  ],
+  "date-time": "2024-02-06T17:02:49Z",
+  "timestamp": 1707238969000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://doi.apa.org/doi/10.1037/h0028106"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1969,
+    11
+   ]
+  ]
+ },
+ "references-count": 0,
+ "journal-issue": {
+  "issue": "5",
+  "published-online": {
+   "date-parts": [
+    [
+     1969,
+     11
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "1970-01528-001"
+ ],
+ "URL": "https://doi.org/10.1037/h0028106",
+ "relation": {},
+ "ISSN": [
+  "1939-1455",
+  "0033-2909"
+ ],
+ "issn-type": [
+  {
+   "value": "1939-1455",
+   "type": "electronic"
+  },
+  {
+   "value": "0033-2909",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1969,
+    11
+   ]
+  ]
+ }
+}

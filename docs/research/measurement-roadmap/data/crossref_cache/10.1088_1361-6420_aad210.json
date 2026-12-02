@@ -1,0 +1,1057 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    28
+   ]
+  ],
+  "date-time": "2026-11-28T04:31:43Z",
+  "timestamp": 1795840303551,
+  "version": "4.11.3"
+ },
+ "reference-count": 65,
+ "publisher": "IOP Publishing",
+ "issue": "9",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2018,
+      7,
+      26
+     ]
+    ],
+    "date-time": "2018-07-26T00:00:00Z",
+    "timestamp": 1532563200000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://publishingsupport.iopscience.iop.org/iop-standard/v1"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2018,
+      7,
+      26
+     ]
+    ],
+    "date-time": "2018-07-26T00:00:00Z",
+    "timestamp": 1532563200000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://iopscience.iop.org/info/page/text-and-data-mining"
+  }
+ ],
+ "funder": [
+  {
+   "name": "National Science Foundation",
+   "award": [
+    "DMS-1127914"
+   ],
+   "award-info": [
+    {
+     "award-number": [
+      "DMS-1127914"
+     ]
+    }
+   ]
+  }
+ ],
+ "content-domain": {
+  "domain": [
+   "iopscience.iop.org"
+  ],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Inverse Problems"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2018,
+    9,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>\n                    We develop a framework for goal-oriented optimal design of experiments (GOODE) for large-scale Bayesian linear inverse problems governed by PDEs. This framework differs from classical Bayesian optimal design of experiments (ODE) in the following sense: we seek experimental designs that minimize the posterior uncertainty in the experiment end-goal, e.g. a quantity of interest (QoI), rather than the estimated parameter itself. This is suitable for scenarios in which the solution of an inverse problem is an intermediate step and the estimated parameter is then used to compute a QoI. In such problems, a GOODE approach has two benefits: the designs can avoid wastage of experimental resources by a targeted collection of data, and the resulting design criteria are computationally easier to evaluate due to the often low-dimensionality of the QoIs. We present two modified design criteria, A-GOODE and D-GOODE, which are natural analogues of classical Bayesian A- and D-optimal criteria. We analyze the connections to other ODE criteria, and provide interpretations for the GOODE criteria by using tools from information theory. Then, we develop an efficient gradient-based optimization framework for solving the GOODE optimization problems. Additionally, we present comprehensive numerical experiments testing the various aspects of the presented approach. The driving application is the optimal placement of sensors to identify the source of contaminants in a diffusion and transport problem. We enforce sparsity of the sensor placements using an\n                    <jats:inline-formula/>\n                    -norm penalty approach, and propose a practical strategy for specifying the associated penalty parameter.\n                  </jats:p>",
+ "DOI": "10.1088/1361-6420/aad210",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2018,
+    7,
+    9
+   ]
+  ],
+  "date-time": "2018-07-09T09:18:57Z",
+  "timestamp": 1531127937000
+ },
+ "page": "095009",
+ "update-policy": "https://doi.org/10.1088/crossmark-policy",
+ "source": "Crossref",
+ "is-referenced-by-count": 61,
+ "title": [
+  "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems"
+ ],
+ "prefix": "10.1088",
+ "volume": "34",
+ "author": [
+  {
+   "ORCID": "https://orcid.org/0000-0001-5940-9247",
+   "authenticated-orcid": false,
+   "given": "Ahmed",
+   "family": "Attia",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Alen",
+   "family": "Alexanderian",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Arvind K",
+   "family": "Saibaba",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2018,
+    7,
+    26
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "ipaad210bib001",
+   "author": "Atkinson",
+   "year": "1992",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib002",
+   "doi-asserted-by": "publisher",
+   "first-page": "273",
+   "DOI": "10.1214/ss/1177009939",
+   "type": "journal-article",
+   "article-title": "Bayesian experimental design: a review",
+   "volume": "10",
+   "author": "Chaloner",
+   "year": "1995",
+   "journal-title": "Stat. Sci."
+  },
+  {
+   "key": "ipaad210bib003",
+   "author": "Pukelsheim",
+   "year": "1993",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib004",
+   "author": "Uciński",
+   "year": "2005",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib005",
+   "author": "Pázman",
+   "year": "1986",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib006",
+   "doi-asserted-by": "publisher",
+   "first-page": "1",
+   "DOI": "10.1016/S0377-0427(00)00300-9",
+   "type": "journal-article",
+   "article-title": "Numerical methods for optimum experimental design in DAE systems",
+   "volume": "120",
+   "author": "Bauer",
+   "year": "2000",
+   "journal-title": "J. Comput. Appl. Math."
+  },
+  {
+   "key": "ipaad210bib007",
+   "doi-asserted-by": "publisher",
+   "first-page": "327",
+   "DOI": "10.1080/10556780410001683078",
+   "type": "journal-article",
+   "article-title": "Numerical methods for optimal control problems in design of robust optimal experiments for nonlinear dynamic processes",
+   "volume": "19",
+   "author": "Körkel",
+   "year": "2004",
+   "journal-title": "Optim. Methods Softw."
+  },
+  {
+   "key": "ipaad210bib008",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0266-5611/26/2/025002",
+   "type": "journal-article",
+   "article-title": "Numerical methods for the design of large-scale nonlinear discrete ill-posed inverse problems",
+   "volume": "26",
+   "author": "Haber",
+   "year": "2010",
+   "journal-title": "Inverse Problems"
+  },
+  {
+   "key": "ipaad210bib009",
+   "first-page": "273",
+   "author": "Horesh",
+   "year": "2010",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib010",
+   "doi-asserted-by": "publisher",
+   "first-page": "471",
+   "DOI": "10.1137/100791063",
+   "type": "journal-article",
+   "article-title": "Experimental design for biological systems",
+   "volume": "50",
+   "author": "Chung",
+   "year": "2012",
+   "journal-title": "SIAM J. Control Optim."
+  },
+  {
+   "key": "ipaad210bib011",
+   "doi-asserted-by": "publisher",
+   "first-page": "288",
+   "DOI": "10.1016/j.jcp.2012.08.013",
+   "type": "journal-article",
+   "article-title": "Simulation-based optimal Bayesian experimental design for nonlinear systems",
+   "volume": "232",
+   "author": "Huan",
+   "year": "2013",
+   "journal-title": "J. Comput. Phys."
+  },
+  {
+   "key": "ipaad210bib012",
+   "doi-asserted-by": "publisher",
+   "first-page": "24",
+   "DOI": "10.1016/j.cma.2013.02.017",
+   "type": "journal-article",
+   "article-title": "Fast estimation of expected information gains for Bayesian experimental designs based on Laplace approximations",
+   "volume": "259",
+   "author": "Long",
+   "year": "2013",
+   "journal-title": "Comput. Methods Appl. Mech. Eng."
+  },
+  {
+   "key": "ipaad210bib013",
+   "first-page": "1909",
+   "type": "other",
+   "article-title": "Dynamic sensor network configuration in infosymbiotic systems using model singular vectors",
+   "volume": "18",
+   "author": "Sandu",
+   "year": "2013"
+  },
+  {
+   "key": "ipaad210bib014",
+   "doi-asserted-by": "publisher",
+   "first-page": "479",
+   "DOI": "10.1615/Int.J.UncertaintyQuantification.2014006730",
+   "type": "journal-article",
+   "article-title": "Gradient-based stochastic optimization methods in Bayesian experimental design",
+   "volume": "4",
+   "author": "Huan",
+   "year": "2014",
+   "journal-title": "Int. J. Uncertain. Quantification"
+  },
+  {
+   "key": "ipaad210bib015",
+   "doi-asserted-by": "publisher",
+   "first-page": "A2122",
+   "DOI": "10.1137/130933381",
+   "type": "journal-article",
+   "article-title": "A-optimal design of experiments for infinite-dimensional Bayesian linear inverse problems with regularized ℓ0-sparsification",
+   "volume": "36",
+   "author": "Alexanderian",
+   "year": "2014",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib016",
+   "doi-asserted-by": "publisher",
+   "first-page": "123",
+   "DOI": "10.1016/j.cma.2015.03.021",
+   "type": "journal-article",
+   "article-title": "Fast Bayesian optimal experimental design for seismic source inversion",
+   "volume": "291",
+   "author": "Long",
+   "year": "2015",
+   "journal-title": "Comput. Methods Appl. Mech. Eng."
+  },
+  {
+   "key": "ipaad210bib017",
+   "doi-asserted-by": "publisher",
+   "first-page": "461",
+   "DOI": "10.1007/978-3-319-13881-7_51",
+   "type": "book",
+   "article-title": "An algorithm for construction of constrained D-optimum designs",
+   "author": "Uciński",
+   "year": "2015"
+  },
+  {
+   "key": "ipaad210bib018",
+   "doi-asserted-by": "publisher",
+   "first-page": "A243",
+   "DOI": "10.1137/140992564",
+   "type": "journal-article",
+   "article-title": "A fast and scalable method for A-optimal design of experiments for infinite-dimensional Bayesian nonlinear inverse problems",
+   "volume": "38",
+   "author": "Alexanderian",
+   "year": "2016",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib019",
+   "doi-asserted-by": "publisher",
+   "first-page": "671",
+   "DOI": "10.1214/15-BA969",
+   "type": "journal-article",
+   "article-title": "On Bayesian A-and D-optimal experimental designs in infinite dimensions",
+   "volume": "11",
+   "author": "Alexanderian",
+   "year": "2016",
+   "journal-title": "Bayesian Anal."
+  },
+  {
+   "key": "ipaad210bib020",
+   "doi-asserted-by": "publisher",
+   "first-page": "136",
+   "DOI": "10.1002/nme.5211",
+   "type": "journal-article",
+   "article-title": "Optimal Bayesian experimental design for priors of compact support with application to shock-tube experiments for combustion kinetics",
+   "volume": "108",
+   "author": "Bisetti",
+   "year": "2016",
+   "journal-title": "Int. J. Numer. Methods Eng."
+  },
+  {
+   "key": "ipaad210bib021",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/1361-6420/aa6d8e",
+   "type": "journal-article",
+   "article-title": "A-optimal encoding weights for nonlinear inverse problems, with application to the Helmholtz inverse problem",
+   "volume": "33",
+   "author": "Crestel",
+   "year": "2017",
+   "journal-title": "Inverse problems"
+  },
+  {
+   "key": "ipaad210bib022",
+   "doi-asserted-by": "publisher",
+   "first-page": "44",
+   "DOI": "10.1016/j.jprocont.2017.03.011",
+   "type": "journal-article",
+   "article-title": "A scalable design of experiments framework for optimal sensor placement",
+   "volume": "67",
+   "author": "Yu",
+   "year": "2018",
+   "journal-title": "J. Process Control"
+  },
+  {
+   "key": "ipaad210bib023",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1115/1.4037457",
+   "type": "journal-article",
+   "article-title": "Optimal experimental design using A consistent Bayesian approach",
+   "volume": "4",
+   "author": "Walsh",
+   "year": "2018",
+   "journal-title": "ASCE-ASME J. Risk Uncertain. Eng. Syst. B"
+  },
+  {
+   "key": "ipaad210bib024",
+   "article-title": "Optimal experimental design for constrained inverse problems submitted",
+   "author": "Ruthotto",
+   "year": "2017",
+   "type": "preprint"
+  },
+  {
+   "key": "ipaad210bib025",
+   "doi-asserted-by": "publisher",
+   "first-page": "125",
+   "DOI": "10.1088/0266-5611/24/5/055012",
+   "type": "journal-article",
+   "article-title": "Numerical methods for experimental design of large-scale linear ill-posed inverse problems",
+   "volume": "24",
+   "author": "Haber",
+   "year": "2008",
+   "journal-title": "Inverse Problems"
+  },
+  {
+   "key": "ipaad210bib026",
+   "doi-asserted-by": "publisher",
+   "first-page": "293",
+   "DOI": "10.1007/s10589-011-9404-4",
+   "type": "journal-article",
+   "article-title": "Numerical methods for A-optimal designs with a sparsity constraint for ill-posed inverse problems",
+   "volume": "52",
+   "author": "Haber",
+   "year": "2012",
+   "journal-title": "Comput. Optim. Appl."
+  },
+  {
+   "key": "ipaad210bib027",
+   "doi-asserted-by": "publisher",
+   "first-page": "481",
+   "DOI": "10.1177/1471082X13494613",
+   "type": "journal-article",
+   "article-title": "Experimental design in the context of Tikhonov regularized inverse problems",
+   "volume": "13",
+   "author": "Tenorio",
+   "year": "2013",
+   "journal-title": "Stat. Modelling"
+  },
+  {
+   "key": "ipaad210bib028",
+   "doi-asserted-by": "publisher",
+   "first-page": "523",
+   "DOI": "10.1016/j.cma.2018.01.053",
+   "type": "preprint",
+   "article-title": "Fast Bayesian experimental design: Laplace-based importance sampling for the expected information gain",
+   "volume": "334",
+   "author": "Beck",
+   "year": "2018"
+  },
+  {
+   "key": "ipaad210bib029",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1088/0266-5611/26/5/055008",
+   "type": "journal-article",
+   "article-title": "Guided Bayesian optimal experimental design",
+   "volume": "26",
+   "author": "Khodja",
+   "year": "2010",
+   "journal-title": "Inverse Problems"
+  },
+  {
+   "key": "ipaad210bib030",
+   "doi-asserted-by": "publisher",
+   "first-page": "R81",
+   "DOI": "10.1190/geo2011-0143.1",
+   "type": "journal-article",
+   "article-title": "Bayesian survey design to optimize resolution in waveform inversion",
+   "volume": "77",
+   "author": "Djikpesse",
+   "year": "2012",
+   "journal-title": "Geophysics"
+  },
+  {
+   "key": "ipaad210bib031",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1137/17M115712X",
+   "type": "journal-article",
+   "article-title": "Efficient D-optimal design of experiments for infinite-dimensional Bayesian linear inverse problems",
+   "author": "Alexanderian",
+   "year": "2018",
+   "journal-title": "SIAM J. Sci. Comput. SISC"
+  },
+  {
+   "key": "ipaad210bib032",
+   "doi-asserted-by": "publisher",
+   "first-page": "493",
+   "DOI": "10.1137/130913110",
+   "type": "journal-article",
+   "article-title": "Goal-oriented inference: approach, linear theory, and application to advection diffusion",
+   "volume": "55",
+   "author": "Lieberman",
+   "year": "2013",
+   "journal-title": "SIAM Rev."
+  },
+  {
+   "key": "ipaad210bib033",
+   "doi-asserted-by": "publisher",
+   "first-page": "B427",
+   "DOI": "10.1137/130928315",
+   "type": "journal-article",
+   "article-title": "Nonlinear goal-oriented Bayesian inference: application to carbon capture and storage",
+   "volume": "36",
+   "author": "Lieberman",
+   "year": "2014",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib034",
+   "doi-asserted-by": "publisher",
+   "first-page": "S167",
+   "DOI": "10.1137/16M1082123",
+   "type": "journal-article",
+   "article-title": "Goal-oriented optimal approximations of Bayesian linear inverse problems",
+   "volume": "39",
+   "author": "Spantini",
+   "year": "2017",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib035",
+   "doi-asserted-by": "publisher",
+   "first-page": "17",
+   "DOI": "10.1145/1944345.1944349",
+   "type": "journal-article",
+   "article-title": "Randomized algorithms for estimating the trace of an implicit symmetric positive semi-definite matrix",
+   "volume": "58",
+   "author": "Avron",
+   "year": "2011",
+   "journal-title": "J. ACM"
+  },
+  {
+   "key": "ipaad210bib036",
+   "doi-asserted-by": "publisher",
+   "first-page": "353",
+   "DOI": "10.1007/s00211-017-0880-z",
+   "type": "journal-article",
+   "article-title": "Randomized matrix-free trace and log-determinant estimators",
+   "volume": "137",
+   "author": "Saibaba",
+   "year": "2017",
+   "journal-title": "Numer. Math."
+  },
+  {
+   "key": "ipaad210bib037",
+   "doi-asserted-by": "publisher",
+   "first-page": "A2494",
+   "DOI": "10.1137/12089586X",
+   "type": "journal-article",
+   "article-title": "A computational framework for infinite-dimensional Bayesian inverse problems part I: the linearized case, with application to global seismic inversion",
+   "volume": "35",
+   "author": "Bui-Thanh",
+   "year": "2013",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib038",
+   "doi-asserted-by": "publisher",
+   "author": "Tarantola",
+   "year": "2005",
+   "DOI": "10.1137/1.9780898717921",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib039",
+   "doi-asserted-by": "publisher",
+   "first-page": "136",
+   "DOI": "10.1002/nme.5211",
+   "type": "journal-article",
+   "article-title": "Optimal Bayesian experimental design for priors of compact support with application to shock-tube experiments for combustion kinetics",
+   "volume": "108",
+   "author": "Bisetti",
+   "year": "2016",
+   "journal-title": "Int. J. Numer. Methods Eng."
+  },
+  {
+   "key": "ipaad210bib040",
+   "doi-asserted-by": "publisher",
+   "first-page": "849",
+   "DOI": "10.1016/j.cma.2014.12.008",
+   "type": "journal-article",
+   "article-title": "A Laplace method for under-determined Bayesian optimal experimental designs",
+   "volume": "285",
+   "author": "Long",
+   "year": "2015",
+   "journal-title": "Comput. Methods Appl. Mech. Eng."
+  },
+  {
+   "key": "ipaad210bib041",
+   "doi-asserted-by": "publisher",
+   "first-page": "686",
+   "DOI": "10.1214/aos/1176344689",
+   "type": "journal-article",
+   "article-title": "Expected information as expected utility",
+   "volume": "7",
+   "author": "Bernardo",
+   "year": "1979",
+   "journal-title": "Ann. Stat."
+  },
+  {
+   "key": "ipaad210bib042",
+   "article-title": "Choice of response surface design and alphabetic optimality",
+   "author": "George EP Box",
+   "year": "1982",
+   "type": "report"
+  },
+  {
+   "key": "ipaad210bib043",
+   "doi-asserted-by": "publisher",
+   "first-page": "1225",
+   "DOI": "10.1214/aos/1032526965",
+   "type": "journal-article",
+   "article-title": "A note on Bayesian c-and D-optimal designs in nonlinear regression models",
+   "volume": "24",
+   "author": "Dette",
+   "year": "1996",
+   "journal-title": "Ann. Stat."
+  },
+  {
+   "key": "ipaad210bib044",
+   "doi-asserted-by": "publisher",
+   "first-page": "255",
+   "DOI": "10.1214/aoms/1177729442",
+   "type": "journal-article",
+   "article-title": "Optimum allocation in linear regression theory",
+   "volume": "23",
+   "author": "Elfving",
+   "year": "1952",
+   "journal-title": "Ann. Math. Stat."
+  },
+  {
+   "key": "ipaad210bib045",
+   "doi-asserted-by": "publisher",
+   "first-page": "271",
+   "DOI": "10.1214/aoms/1177706252",
+   "type": "journal-article",
+   "article-title": "Optimum designs in regression problems",
+   "volume": "30",
+   "author": "Kiefer",
+   "year": "1959",
+   "journal-title": "Ann. Math. Stat."
+  },
+  {
+   "key": "ipaad210bib046",
+   "doi-asserted-by": "publisher",
+   "first-page": "986",
+   "DOI": "10.1214/aoms/1177728069",
+   "type": "journal-article",
+   "article-title": "On a measure of the information provided by an experiment",
+   "volume": "27",
+   "author": "Lindley",
+   "year": "1956",
+   "journal-title": "Ann. Math. Stat."
+  },
+  {
+   "key": "ipaad210bib047",
+   "doi-asserted-by": "publisher",
+   "first-page": "79",
+   "DOI": "10.1214/aoms/1177729694",
+   "type": "journal-article",
+   "article-title": "On information and sufficiency",
+   "volume": "22",
+   "author": "Kullback",
+   "year": "1951",
+   "journal-title": "Ann. Math. Stat."
+  },
+  {
+   "key": "ipaad210bib048",
+   "doi-asserted-by": "publisher",
+   "author": "Papalambros",
+   "year": "2000",
+   "DOI": "10.1017/CBO9780511626418",
+   "type": "book"
+  },
+  {
+   "key": "ipaad210bib049",
+   "first-page": "235",
+   "type": "journal-article",
+   "article-title": "Near-optimal sensor placements in Gaussian processes: theory, efficient algorithms and empirical studies",
+   "volume": "9",
+   "author": "Krause",
+   "year": "2008",
+   "journal-title": "J. Mach. Learn. Res."
+  },
+  {
+   "key": "ipaad210bib050",
+   "doi-asserted-by": "publisher",
+   "first-page": "215",
+   "DOI": "10.1007/978-3-319-25138-7_20",
+   "type": "book",
+   "article-title": "A sampling approach for four dimensional data assimilation",
+   "author": "Attia",
+   "year": "2015"
+  },
+  {
+   "key": "ipaad210bib051",
+   "doi-asserted-by": "publisher",
+   "first-page": "90",
+   "DOI": "10.1002/fld.4259",
+   "type": "journal-article",
+   "article-title": "A hybrid Monte-Carlo sampling smoother for four dimensional data assimilation",
+   "volume": "83",
+   "author": "Attia",
+   "year": "2017",
+   "journal-title": "Int. J. Numer. Methods Fluids"
+  },
+  {
+   "key": "ipaad210bib052",
+   "doi-asserted-by": "publisher",
+   "first-page": "21",
+   "DOI": "10.1007/978-3-540-71056-1_2",
+   "type": "book",
+   "article-title": "Data assimilation for numerical weather prediction: a review",
+   "author": "Navon",
+   "year": "2009"
+  },
+  {
+   "key": "ipaad210bib053",
+   "doi-asserted-by": "publisher",
+   "first-page": "348",
+   "DOI": "10.1016/j.jcp.2015.04.047",
+   "type": "journal-article",
+   "article-title": "Scalable and efficient algorithms for the propagation of uncertainty from data through inference to prediction for large-scale problems, with application to flow of the Antarctic ice sheet",
+   "volume": "296",
+   "author": "Isaac",
+   "year": "2015",
+   "journal-title": "J. Comput. Phys."
+  },
+  {
+   "key": "ipaad210bib054",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/SC.2005.25",
+   "type": "other",
+   "article-title": "Dynamic data-driven inversion for terascale simulations: real-time identification of airborne contaminants",
+   "author": "Akçelik",
+   "year": "2005"
+  },
+  {
+   "key": "ipaad210bib055",
+   "doi-asserted-by": "publisher",
+   "first-page": "407",
+   "DOI": "10.1137/090780717",
+   "type": "journal-article",
+   "article-title": "Fast algorithms for Bayesian uncertainty quantification in large-scale linear inverse problems based on low-rank partial Hessian approximations",
+   "volume": "33",
+   "author": "Flath",
+   "year": "2011",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib056",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.21236/ADA555315",
+   "type": "report",
+   "article-title": "Model variational inverse problems governed by partial differential equations",
+   "author": "Petra",
+   "year": "2011"
+  },
+  {
+   "key": "ipaad210bib057",
+   "article-title": "hIPPYlib: an extensible software framework for large-scale deterministic and linearized Bayesian inversion",
+   "author": "Villa",
+   "year": "2016",
+   "type": "web-resource"
+  },
+  {
+   "key": "ipaad210bib058",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1007/978-3-642-23099-8",
+   "type": "book",
+   "volume": "vol 48",
+   "author": "Logg",
+   "year": "2012"
+  },
+  {
+   "key": "ipaad210bib059",
+   "doi-asserted-by": "publisher",
+   "first-page": "550",
+   "DOI": "10.1145/279232.279236",
+   "type": "journal-article",
+   "article-title": "Algorithm 778: L-BFGS-B: fortran subroutines for large-scale bound-constrained optimization",
+   "volume": "23",
+   "author": "Zhu",
+   "year": "1997",
+   "journal-title": "ACM Trans. Math. Softw."
+  },
+  {
+   "key": "ipaad210bib060",
+   "doi-asserted-by": "publisher",
+   "first-page": "1190",
+   "DOI": "10.1137/0916069",
+   "type": "journal-article",
+   "article-title": "A limited memory algorithm for bound constrained optimization",
+   "volume": "16",
+   "author": "Byrd",
+   "year": "1995",
+   "journal-title": "SIAM J. Sci. Comput."
+  },
+  {
+   "key": "ipaad210bib061",
+   "doi-asserted-by": "publisher",
+   "first-page": "7",
+   "DOI": "10.1145/2049662.2049669",
+   "type": "journal-article",
+   "article-title": "Remark on ‘algorithm 778: L-BFGS-B: fortran subroutines for large-scale bound constrained optimization",
+   "volume": "38",
+   "author": "Morales",
+   "year": "2011",
+   "journal-title": "ACM Trans. Math. Softw."
+  },
+  {
+   "key": "ipaad210bib062",
+   "first-page": "119",
+   "type": "book",
+   "article-title": "The L-curve and its use in the numerical treatment of inverse probems",
+   "author": "Hansen",
+   "year": "2001"
+  },
+  {
+   "key": "ipaad210bib063",
+   "doi-asserted-by": "publisher",
+   "first-page": "84",
+   "DOI": "10.1145/321105.321114",
+   "type": "journal-article",
+   "article-title": "A technique for the numerical solution of certain integral equations of the first kind",
+   "volume": "9",
+   "author": "Phillips",
+   "year": "1962",
+   "journal-title": "J. ACM"
+  },
+  {
+   "key": "ipaad210bib064",
+   "first-page": "1035",
+   "type": "journal-article",
+   "article-title": "Solution of incorrectly formulated problems and the regularization method",
+   "volume": "4",
+   "author": "Tikhonov",
+   "year": "1963",
+   "journal-title": "Sov. Meth. Dokl."
+  },
+  {
+   "key": "ipaad210bib065",
+   "doi-asserted-by": "publisher",
+   "first-page": "28",
+   "DOI": "10.1002/fld.4255",
+   "type": "journal-article",
+   "article-title": "The reduced-order hybrid Monte Carlo sampling smoother",
+   "volume": "83",
+   "author": "Attia",
+   "year": "2017",
+   "journal-title": "Int. J. Numer. Methods Fluids"
+  }
+ ],
+ "container-title": [
+  "Inverse Problems"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210",
+   "content-type": "text/html",
+   "content-version": "am",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "am",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210/pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    4,
+    11
+   ]
+  ],
+  "date-time": "2026-04-11T13:49:30Z",
+  "timestamp": 1775915370000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/1361-6420/aad210"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2018,
+    7,
+    26
+   ]
+  ]
+ },
+ "references-count": 65,
+ "journal-issue": {
+  "issue": "9",
+  "published-online": {
+   "date-parts": [
+    [
+     2018,
+     7,
+     26
+    ]
+   ]
+  },
+  "published-print": {
+   "date-parts": [
+    [
+     2018,
+     9,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/1361-6420/aad210",
+ "relation": {},
+ "ISSN": [
+  "0266-5611",
+  "1361-6420"
+ ],
+ "issn-type": [
+  {
+   "value": "0266-5611",
+   "type": "print"
+  },
+  {
+   "value": "1361-6420",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2018,
+    7,
+    26
+   ]
+  ]
+ },
+ "assertion": [
+  {
+   "value": "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems",
+   "name": "article_title",
+   "label": "Article Title"
+  },
+  {
+   "value": "Inverse Problems",
+   "name": "journal_title",
+   "label": "Journal Title"
+  },
+  {
+   "value": "paper",
+   "name": "article_type",
+   "label": "Article Type"
+  },
+  {
+   "value": "© 2018 IOP Publishing Ltd. All rights, including for text and data mining, AI training, and similar technologies, are reserved.",
+   "name": "copyright_information",
+   "label": "Copyright Information"
+  },
+  {
+   "value": "2018-02-19",
+   "name": "date_received",
+   "label": "Date Received",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2018-07-09",
+   "name": "date_accepted",
+   "label": "Date Accepted",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  },
+  {
+   "value": "2018-07-26",
+   "name": "date_epub",
+   "label": "Online publication date",
+   "group": {
+    "name": "publication_dates",
+    "label": "Publication dates"
+   }
+  }
+ ]
+}

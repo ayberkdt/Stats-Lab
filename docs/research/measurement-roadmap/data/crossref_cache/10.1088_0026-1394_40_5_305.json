@@ -1,0 +1,299 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    9,
+    26
+   ]
+  ],
+  "date-time": "2026-09-26T10:29:55Z",
+  "timestamp": 1790418595943,
+  "version": "4.1.0"
+ },
+ "reference-count": 20,
+ "publisher": "IOP Publishing",
+ "issue": "5",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2003,
+    10
+   ]
+  ]
+ },
+ "DOI": "10.1088/0026-1394/40/5/305",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2004,
+    1,
+    9
+   ]
+  ],
+  "date-time": "2004-01-09T04:15:02Z",
+  "timestamp": 1073621702000
+ },
+ "page": "235-248",
+ "source": "Crossref",
+ "is-referenced-by-count": 152,
+ "title": [
+  "On use of Bayesian statistics to make the<i>Guide to the Expression of Uncertainty in Measurement</i>consistent"
+ ],
+ "prefix": "10.1088",
+ "volume": "40",
+ "author": [
+  {
+   "given": "R",
+   "family": "Kacker",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "A",
+   "family": "Jones",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2003,
+    9,
+    2
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": ""
+  },
+  {
+   "key": "2",
+   "author": "Ellison S L R",
+   "year": "2000"
+  },
+  {
+   "key": "3",
+   "author": ""
+  },
+  {
+   "key": "4",
+   "author": "Taylor B N",
+   "year": "1994"
+  },
+  {
+   "key": "5",
+   "author": "Taylor B N",
+   "year": "1998"
+  },
+  {
+   "key": "6",
+   "author": "Lee P M",
+   "year": "1997"
+  },
+  {
+   "key": "7",
+   "author": "Box G E P",
+   "year": "1973"
+  },
+  {
+   "key": "8",
+   "doi-asserted-by": "crossref",
+   "first-page": "1",
+   "DOI": "10.1088/0957-0233/3/1/001",
+   "volume": "3",
+   "author": "Weise K",
+   "year": "1992",
+   "journal-title": "Meas. Sci. Technol.",
+   "ISSN": "https://id.crossref.org/issn/0957-0233",
+   "issn-type": "print"
+  },
+  {
+   "key": "9",
+   "doi-asserted-by": "crossref",
+   "first-page": "611",
+   "DOI": "10.1016/S0007-8506(07)63238-7",
+   "volume": "48",
+   "author": "Estler W T",
+   "year": "1999",
+   "journal-title": "Ann. CIRP"
+  },
+  {
+   "key": "10",
+   "doi-asserted-by": "crossref",
+   "first-page": "1172",
+   "DOI": "10.1088/0957-0233/12/8/326",
+   "volume": "12",
+   "author": "Lira I",
+   "year": "2001",
+   "journal-title": "Meas. Sci. Technol.",
+   "ISSN": "https://id.crossref.org/issn/0957-0233",
+   "issn-type": "print"
+  },
+  {
+   "key": "11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/ss/1028905888"
+  },
+  {
+   "key": "12",
+   "author": "Hoel P G",
+   "year": "1971"
+  },
+  {
+   "key": "13",
+   "author": "Tribus M",
+   "year": "1969"
+  },
+  {
+   "key": "14",
+   "author": "Evans M",
+   "year": "2000"
+  },
+  {
+   "key": "15",
+   "author": "Mathai A M",
+   "year": "1977"
+  },
+  {
+   "key": "16",
+   "volume": "1",
+   "author": "Stuart A",
+   "year": "1987"
+  },
+  {
+   "key": "17",
+   "author": "Easterling R G",
+   "year": "2002"
+  },
+  {
+   "key": "18",
+   "author": "Taguchi G",
+   "year": "1987"
+  },
+  {
+   "key": "19",
+   "doi-asserted-by": "crossref",
+   "first-page": "176",
+   "DOI": "10.1080/00224065.1985.11978964",
+   "volume": "17",
+   "author": "Kackar R N",
+   "year": "1985",
+   "journal-title": "J. Quality Technol."
+  },
+  {
+   "key": "20",
+   "author": "Youden W J",
+   "year": "1962",
+   "journal-title": "ISA J.",
+   "ISSN": "https://id.crossref.org/issn/0096-0810",
+   "issn-type": "print"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0026-1394/40/i=5/a=305/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    4,
+    10
+   ]
+  ],
+  "date-time": "2020-04-10T22:15:25Z",
+  "timestamp": 1586556925000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0026-1394/40/5/305"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2003,
+    9,
+    2
+   ]
+  ]
+ },
+ "references-count": 20,
+ "journal-issue": {
+  "issue": "5",
+  "published-print": {
+   "date-parts": [
+    [
+     2003,
+     10,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0026-1394(03)66815-5"
+ ],
+ "URL": "https://doi.org/10.1088/0026-1394/40/5/305",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2003,
+    9,
+    2
+   ]
+  ]
+ }
+}

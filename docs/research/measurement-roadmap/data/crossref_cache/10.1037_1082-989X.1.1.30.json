@@ -1,0 +1,182 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T12:14:30Z",
+  "timestamp": 1796127270019,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "American Psychological Association (APA)",
+ "issue": "1",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Psychological Methods"
+ ],
+ "DOI": "10.1037/1082-989x.1.1.30",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    9,
+    22
+   ]
+  ],
+  "date-time": "2005-09-22T10:02:26Z",
+  "timestamp": 1127383346000
+ },
+ "page": "30-46",
+ "source": "Crossref",
+ "is-referenced-by-count": 5722,
+ "title": [
+  "Forming inferences about some intraclass correlation coefficients."
+ ],
+ "prefix": "10.1037",
+ "volume": "1",
+ "author": [
+  {
+   "given": "Kenneth O.",
+   "family": "McGraw",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "S. P.",
+   "family": "Wong",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "15",
+ "published-online": {
+  "date-parts": [
+   [
+    1996,
+    3
+   ]
+  ]
+ },
+ "updated-by": [
+  {
+   "DOI": "10.1037/1082-989x.1.4.390",
+   "type": "correction",
+   "label": "Correction",
+   "source": "publisher",
+   "updated": {
+    "date-parts": [
+     [
+      2006,
+      7,
+      10
+     ]
+    ],
+    "date-time": "2006-07-10T00:00:00Z",
+    "timestamp": 1152489600000
+   }
+  }
+ ],
+ "container-title": [
+  "Psychological Methods"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://psycnet.apa.org/journals/met/1/1/30.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    6
+   ]
+  ],
+  "date-time": "2024-02-06T15:37:41Z",
+  "timestamp": 1707233861000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://doi.apa.org/doi/10.1037/1082-989X.1.1.30"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1996,
+    3
+   ]
+  ]
+ },
+ "references-count": 0,
+ "aliases": [
+  "10.1037//1082-989x.1.1.30"
+ ],
+ "journal-issue": {
+  "issue": "1",
+  "published-online": {
+   "date-parts": [
+    [
+     1996,
+     3
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "1996-03170-003"
+ ],
+ "URL": "https://doi.org/10.1037/1082-989x.1.1.30",
+ "relation": {},
+ "ISSN": [
+  "1939-1463",
+  "1082-989X"
+ ],
+ "issn-type": [
+  {
+   "value": "1939-1463",
+   "type": "electronic"
+  },
+  {
+   "value": "1082-989X",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1996,
+    3
+   ]
+  ]
+ }
+}

@@ -1,0 +1,349 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    6
+   ]
+  ],
+  "date-time": "2026-10-06T21:03:55Z",
+  "timestamp": 1791320635605,
+  "version": "4.3.1"
+ },
+ "reference-count": 28,
+ "publisher": "Copernicus GmbH",
+ "issue": "1",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2017,
+      2,
+      14
+     ]
+    ],
+    "date-time": "2017-02-14T00:00:00Z",
+    "timestamp": 1487030400000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 0,
+   "URL": "https://creativecommons.org/licenses/by/3.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "J. Sens. Sens. Syst."
+ ],
+ "abstract": "<jats:p>Abstract. The analysis of dynamic measurements provides numerous challenges that significantly limit the use of existing calibration facilities and mathematical methodologies. For instance, dynamic measurement analysis requires the application of methods from digital signal processing, system and control theory, and multivariate statistics. The design of digital filters and the corresponding evaluation of measurement uncertainty for high-dimensional measurands are particularly challenging. Several international research projects involving national metrology institutes (NMIs), academia and industry have developed mathematical, statistical and technical methodologies for the treatment of dynamic measurements at NMI level. The aim of the European research project 14SIP08 is the development of guidelines and software to extend the applicability of those methodologies to a wider range of users. This paper outlines the required activities towards a traceability chain for dynamic measurements from NMIs to industrial applications. A key aspect is the development and provision of a new open-source software package. The software is freely available, open for non-commercial distribution, and contains the most important data analysis tools for dynamic measurements.\n                    </jats:p>",
+ "DOI": "10.5194/jsss-6-97-2017",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2017,
+    2,
+    14
+   ]
+  ],
+  "date-time": "2017-02-14T13:48:44Z",
+  "timestamp": 1487080124000
+ },
+ "page": "97-105",
+ "source": "Crossref",
+ "is-referenced-by-count": 29,
+ "title": [
+  "Evaluation of dynamic measurement uncertainty – an open-source software package to bridge theory and practice"
+ ],
+ "prefix": "10.5194",
+ "volume": "6",
+ "author": [
+  {
+   "given": "Sascha",
+   "family": "Eichstädt",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Clemens",
+   "family": "Elster",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Ian M.",
+   "family": "Smith",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Trevor J.",
+   "family": "Esward",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "3145",
+ "published-online": {
+  "date-parts": [
+   [
+    2017,
+    2,
+    14
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "ref1",
+   "unstructured": "BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP, and OIML: Evaluation of measurement data: Guide to the Expression of Uncertainty in Measurement, Joint Committee for Guides in Metrology, JCGM 100, 2008a."
+  },
+  {
+   "key": "ref2",
+   "unstructured": "BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP, and OIML: Evaluation of measurement data – Supplement 1 to the “1Guide to the Expression of Uncertainty in Measurement” – Propagation of distributions using a Monte Carlo method, Joint Committee to Guides in Metrology, JCGM 101, 2008b."
+  },
+  {
+   "key": "ref3",
+   "unstructured": "BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP, and OIML: Evaluation of measurement data: Supplement 2 to the “Guide to the expression of uncertainty in measurement” – Extension to any number of output quantities, Joint Committee for Guides in Metrology, JCGM 102, 2011."
+  },
+  {
+   "key": "ref4",
+   "unstructured": "CIE TC2-60:2013: Effect of Instrumental Bandpass Function and Measurement Interval on Spectral Quantities, Guideline, International Commission on Illumination, 2013."
+  },
+  {
+   "key": "ref5",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Dienstfrey, A. and Hale, P. D.: Analysis for dynamic metrology, Meas. Sci. Technol., 25, 1–12, 2014.",
+   "DOI": "10.1088/0957-0233/25/3/035001"
+  },
+  {
+   "key": "ref6",
+   "unstructured": "Eichstädt, S.: Analysis of Dynamic Measurements, PhD thesis, TU Berlin, 2012."
+  },
+  {
+   "key": "ref7",
+   "unstructured": "Eichstädt, S. and Smith, I.: PyDynamic – Python package for analysis of dynamic measurements, available at: https://github.com/eichstaedtPTB/PyDynamic/tree/master/examples (last access: 14 February 2017), 2016."
+  },
+  {
+   "key": "ref8",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Eichstädt, S. and Wilkens, V.: GUM2DFT – a software tool for uncertainty evaluation of transient signals in the frequency domain, Meas. Sci. Technol., 27, 1–12, 2016.",
+   "DOI": "10.1088/0957-0233/27/5/055001"
+  },
+  {
+   "key": "ref9",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Eichstädt, S., Elster, C., Esward, T. J., and Hessling, J. P.: Deconvolution filters for the analysis of dynamic measurement processes: a tutorial, Metrologia, 47, 522–533, 2010.",
+   "DOI": "10.1088/0026-1394/47/5/003"
+  },
+  {
+   "key": "ref10",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Eichstädt, S., Link, A., Harris, P., and Elster, C.: Efficient implementation of a Monte Carlo method for uncertainty evaluation in dynamic measurements, Metrologia, 49, 401–410, 2012.",
+   "DOI": "10.1088/0026-1394/49/3/401"
+  },
+  {
+   "key": "ref11",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Eichstädt, S., Schmähling, F., Wübbeler, G., Anhalt, K., Bünger, L., Krüger, U., and Elster, C.: Comparison of the Richardson-Lucy method and a classical approach for spectrometer bandpass correction, Metrologia, 50, 107–118, 2013.",
+   "DOI": "10.1088/0026-1394/50/2/107"
+  },
+  {
+   "key": "ref12",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Eichstädt, S., Wilkens, V., Dienstfrey, A., Hale, P. D., Hughes, B., and Jarvis, C.: On challenges in the uncertainty evaluation for time-dependent measurements, Metrologia, 53, S125–S135, 2016.",
+   "DOI": "10.1088/0026-1394/53/4/S125"
+  },
+  {
+   "key": "ref13",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Elster, C. and Link, A.: Uncertainty evaluation for dynamic measurements modelled by a linear time-invariant system, Metrologia, 45, 464–473, 2008.",
+   "DOI": "10.1088/0026-1394/45/4/013"
+  },
+  {
+   "key": "ref14",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Gardner, R. M.: Direct blood pressure measurement – dynamic response requirements, Anesthesiology, 54, 227–236, 1981.",
+   "DOI": "10.1097/00000542-198103000-00010"
+  },
+  {
+   "key": "ref15",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Hale, P. D., Dienstfrey, A., Wang, J., Williams, D. F., Lewandowski, A., Keenan, D. A., and Clement, T. S.: Traceable Waveform Calibration With a Covariance-Based Uncertainty Analysis, IEEE T. Instrum. Meas., 58, 3554–3568, 2009.",
+   "DOI": "10.1109/TIM.2009.2018012"
+  },
+  {
+   "key": "ref16",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Humphreys, D. A., Harris, P. M., Rodriguez-Higuero, M., Mubarak, F. A., Zhao, D., and Ojasalo, K.: Principal Component Compression Method for Covariance Matrices Used for Uncertainty Propagation, IEEE T. Instrum. Meas., 64, 356–365, 2015.",
+   "DOI": "10.1109/TIM.2014.2340640"
+  },
+  {
+   "key": "ref17",
+   "unstructured": "IEC 62127-1:2007-11: Ultrasonics – Hydrophones – Part 1: Measurement and characterization of medical ultrasonic fields up to 40 MHz, Standard, International Electrotechnical Commission, 2007."
+  },
+  {
+   "key": "ref18",
+   "unstructured": "ISO 16063-43:2015: Methods for the calibration of vibration and shock transducers – Part 43: Calibration of accelerometers by model-based parameter identification, Standard, International Organization for Standardization, Geneva, CH, 2015."
+  },
+  {
+   "key": "ref19",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Klaus, L., Arendacká, B., Kobusch, M., and Bruns, T.: Dynamic torque calibration by means of model parameter identification, Acta Imeko, 4, 39–44, 2015.",
+   "DOI": "10.21014/acta_imeko.v4i2.211"
+  },
+  {
+   "key": "ref20",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Kobusch, M., Eichstädt, S., Klaus, L., and Bruns, T.: Investigations for the model-based dynamic calibration of force transducers by using shock excitation, Acta Imeko, 4, 45–51, 2015.",
+   "DOI": "10.21014/acta_imeko.v4i2.214"
+  },
+  {
+   "key": "ref21",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Link, A. and Elster, C.: Uncertainty evaluation for IIR (infinite impulse response) filtering using a state-space approach, Meas. Sci. Technol., 20, 5 pp., 2009.",
+   "DOI": "10.1088/0957-0233/20/5/055104"
+  },
+  {
+   "key": "ref22",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Link, A., Wabinski, W., and von Martens, H. J.: Identifikation von Beschleunigungsaufnehmern mit hochintensiven Stößen (Accelerometer Identification by High Shock Intensities), Tech. Mess., 72, 153–160, 2005.",
+   "DOI": "10.1524/teme.72.3.153.60277"
+  },
+  {
+   "key": "ref23",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Matthews, C., Pennecchi, F., Eichstädt, S., Malengo, A., Esward, T., Smith, I., Elster, C., Knott, A., Arrhén, F., and Lakka, A.: Mathematical modelling to support traceable dynamic calibration of pressure sensors, Metrologia, 51, 326–338, 2014.",
+   "DOI": "10.1088/0026-1394/51/3/326"
+  },
+  {
+   "key": "ref24",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Ruhm, K. H.: Dynamics and stability – A proposal for related terms in Metrology from a mathematical point of view, Measurement, 79, 276–284, 2016.",
+   "DOI": "10.1016/j.measurement.2015.07.026"
+  },
+  {
+   "key": "ref25",
+   "unstructured": "Schäfer, A.: Dynamic Measurements as an Emerging Field in Industrial Metrology, in: PTB-Mitteilungen Traceable Dynamic Measurement of Mechanical Quantities, PTB-Mitteilungen, 2015."
+  },
+  {
+   "key": "ref26",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Schlegel, C., Kieckenap, G., Glöckner, B., Buß, A., and Kumme, R.: Traceable periodic force calibration, Metrologia, 49, 224–235, 2012.",
+   "DOI": "10.1088/0026-1394/49/3/224"
+  },
+  {
+   "key": "ref27",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Wilkens, V. and Koch, C.: Amplitude and phase calibration of hydrophones up to 70 MHz using broadband pulse excitation and an optical reference hydrophone, J. Acoust. Soc. Am., 115, 2892–2912, 2004.",
+   "DOI": "10.1121/1.1707087"
+  },
+  {
+   "key": "ref28",
+   "doi-asserted-by": "crossref",
+   "unstructured": "Younan, N. H., Kopp, A. B., and Miller, D. B.: On correcting HV impulse measurements by means of adaptive filtering and deconvolution, Power Delivery, 6, 501–506, 1991.",
+   "DOI": "10.1109/61.131103"
+  }
+ ],
+ "container-title": [
+  "Journal of Sensors and Sensor Systems"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://jsss.copernicus.org/articles/6/97/2017/jsss-6-97-2017.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    6,
+    5
+   ]
+  ],
+  "date-time": "2020-06-05T13:48:56Z",
+  "timestamp": 1591364936000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://jsss.copernicus.org/articles/6/97/2017/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2017,
+    2,
+    14
+   ]
+  ]
+ },
+ "references-count": 28,
+ "journal-issue": {
+  "issue": "1",
+  "published-online": {
+   "date-parts": [
+    [
+     2017
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.5194/jsss-6-97-2017",
+ "relation": {},
+ "ISSN": [
+  "2194-878X"
+ ],
+ "issn-type": [
+  {
+   "value": "2194-878X",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2017,
+    2,
+    14
+   ]
+  ]
+ }
+}

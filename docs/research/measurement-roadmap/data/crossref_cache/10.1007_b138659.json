@@ -1,0 +1,226 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T13:20:54Z",
+  "timestamp": 1795785654113,
+  "version": "4.11.3"
+ },
+ "publisher-location": "New York, NY",
+ "reference-count": 0,
+ "publisher": "Springer New York",
+ "isbn-type": [
+  {
+   "value": "9780387220734",
+   "type": "print"
+  },
+  {
+   "value": "9780387271323",
+   "type": "electronic"
+  }
+ ],
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2005,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2005-01-01T00:00:00Z",
+    "timestamp": 1104537600000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2005,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2005-01-01T00:00:00Z",
+    "timestamp": 1104537600000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "published-print": {
+  "date-parts": [
+   [
+    2005
+   ]
+  ]
+ },
+ "DOI": "10.1007/b138659",
+ "type": "book",
+ "created": {
+  "date-parts": [
+   [
+    2005,
+    9,
+    28
+   ]
+  ],
+  "date-time": "2005-09-28T07:22:20Z",
+  "timestamp": 1127892140000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 1275,
+ "title": [
+  "Statistical and Computational Inverse Problems"
+ ],
+ "prefix": "10.1007",
+ "author": [
+  {
+   "given": "Jari P.",
+   "family": "Kaipio",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Erkki",
+   "family": "Somersalo",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "297",
+ "container-title": [
+  "Applied Mathematical Sciences"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://link.springer.com/content/pdf/10.1007/b138659.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://link.springer.com/content/pdf/10.1007/b138659",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2023,
+    4,
+    5
+   ]
+  ],
+  "date-time": "2023-04-05T12:05:50Z",
+  "timestamp": 1680696350000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://link.springer.com/10.1007/b138659"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2005
+   ]
+  ]
+ },
+ "ISBN": [
+  "9780387220734",
+  "9780387271323"
+ ],
+ "references-count": 0,
+ "URL": "https://doi.org/10.1007/b138659",
+ "relation": {
+  "has-part": [
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_6",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_7",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_1",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_4",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_5",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_3",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1007/0-387-27132-5_2",
+    "asserted-by": "subject"
+   }
+  ]
+ },
+ "ISSN": [
+  "0066-5452"
+ ],
+ "issn-type": [
+  {
+   "value": "0066-5452",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2005
+   ]
+  ]
+ }
+}

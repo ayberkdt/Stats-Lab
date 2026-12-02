@@ -1,0 +1,196 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    5
+   ]
+  ],
+  "date-time": "2026-11-05T19:12:01Z",
+  "timestamp": 1793905921146,
+  "version": "4.8.0"
+ },
+ "reference-count": 7,
+ "publisher": "IOP Publishing",
+ "issue": "6",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2002,
+    12,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1088/0026-1394/39/6/10",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2003,
+    2,
+    19
+   ]
+  ],
+  "date-time": "2003-02-19T04:16:54Z",
+  "timestamp": 1045628214000
+ },
+ "page": "589-595",
+ "source": "Crossref",
+ "is-referenced-by-count": 336,
+ "title": [
+  "The evaluation of key comparison data"
+ ],
+ "prefix": "10.1088",
+ "volume": "39",
+ "author": [
+  {
+   "given": "M G",
+   "family": "Cox",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2003,
+    2,
+    18
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": "",
+   "year": "1999"
+  },
+  {
+   "key": "2",
+   "author": "",
+   "year": "1999"
+  },
+  {
+   "key": "3",
+   "doi-asserted-by": "crossref",
+   "first-page": "1649",
+   "DOI": "10.1088/0957-0233/11/12/301",
+   "volume": "11",
+   "author": "Weise K",
+   "year": "2000",
+   "journal-title": "Meas. Sci. Technol.",
+   "ISSN": "https://id.crossref.org/issn/0957-0233",
+   "issn-type": "print"
+  },
+  {
+   "key": "4",
+   "author": "Nielsen L",
+   "year": "2000"
+  },
+  {
+   "key": "5",
+   "author": "Cox M G",
+   "year": "2001"
+  },
+  {
+   "key": "6",
+   "author": "",
+   "year": "2002"
+  },
+  {
+   "key": "7",
+   "author": "",
+   "year": "1995"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0026-1394/39/i=6/a=10/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    4,
+    10
+   ]
+  ],
+  "date-time": "2020-04-10T22:13:29Z",
+  "timestamp": 1586556809000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0026-1394/39/6/10"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2002,
+    12,
+    1
+   ]
+  ]
+ },
+ "references-count": 7,
+ "journal-issue": {
+  "issue": "6",
+  "published-print": {
+   "date-parts": [
+    [
+     2002,
+     12,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1088/0026-1394/39/6/10",
+ "relation": {},
+ "ISSN": [
+  "0026-1394"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2002,
+    12,
+    1
+   ]
+  ]
+ }
+}

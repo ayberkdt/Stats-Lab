@@ -1,0 +1,255 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T10:28:59Z",
+  "timestamp": 1796120939235,
+  "version": "4.11.3"
+ },
+ "reference-count": 8,
+ "publisher": "Springer Science and Business Media LLC",
+ "issue": "2",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1976,
+      2,
+      1
+     ]
+    ],
+    "date-time": "1976-02-01T00:00:00Z",
+    "timestamp": 191980800000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "http://www.springer.com/tdm"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Astrophys Space Sci"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1976,
+    2
+   ]
+  ]
+ },
+ "DOI": "10.1007/bf00648343",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2004,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2004-12-01T02:59:36Z",
+  "timestamp": 1101869976000
+ },
+ "page": "447-462",
+ "source": "Crossref",
+ "is-referenced-by-count": 5154,
+ "title": [
+  "Least-squares frequency analysis of unequally spaced data"
+ ],
+ "prefix": "10.1007",
+ "volume": "39",
+ "author": [
+  {
+   "given": "N. R.",
+   "family": "Lomb",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "297",
+ "reference": [
+  {
+   "key": "CR1",
+   "volume-title": "Handbook of mathematical functions",
+   "author": "M. Abramowitz",
+   "year": "1964",
+   "unstructured": "Abramowitz, M. and Stegun, I. A.: 1964,Handbook of mathematical functions, National Bureau of Standards, Washington, D.C."
+  },
+  {
+   "key": "CR2",
+   "first-page": "22",
+   "volume": "17",
+   "author": "F. J. M. Barning",
+   "year": "1963",
+   "unstructured": "Barning, F. J. M.: 1963,Bull. Astron. Inst. Neth. 17, 22.",
+   "journal-title": "Bull. Astron. Inst. Neth."
+  },
+  {
+   "key": "CR3",
+   "doi-asserted-by": "crossref",
+   "first-page": "523",
+   "DOI": "10.1086/152068",
+   "volume": "181",
+   "author": "D. F. Gray",
+   "year": "1973",
+   "unstructured": "Gray, D. F. and Desikachary, K.: 1973,Astrophys. J. 181, 523.",
+   "journal-title": "Astrophys. J."
+  },
+  {
+   "key": "CR4",
+   "unstructured": "Lomb, N. R.: 1975,Monthly Notices Roy. Astron. Soc., in press."
+  },
+  {
+   "key": "CR5",
+   "doi-asserted-by": "crossref",
+   "first-page": "165",
+   "DOI": "10.1093/mnras/156.2.165",
+   "volume": "156",
+   "author": "R. R. Shobbrook",
+   "year": "1972",
+   "unstructured": "Shobbrook, R. R., Lomb, N. R., and Herbison-Evans, D.: 1972,Monthly Notices Roy. Astron. Soc. 156, 165.",
+   "journal-title": "Monthly Notices Roy. Astron. Soc."
+  },
+  {
+   "key": "CR6",
+   "doi-asserted-by": "crossref",
+   "first-page": "365",
+   "DOI": "10.1086/143610",
+   "volume": "80",
+   "author": "O. Struve",
+   "year": "1934",
+   "unstructured": "Struve, O. and Ebbighausen, E.: 1934,Astrophys. J. 80, 365.",
+   "journal-title": "Astrophys. J."
+  },
+  {
+   "key": "CR7",
+   "doi-asserted-by": "crossref",
+   "first-page": "10",
+   "DOI": "10.1007/BF00656134",
+   "volume": "12",
+   "author": "P. Vaní?ek",
+   "year": "1971",
+   "unstructured": "Vaní?ek, P.: 1971,Astrophys. Space Sci. 12, 10.",
+   "journal-title": "Astrophys. Space Sci."
+  },
+  {
+   "key": "CR8",
+   "doi-asserted-by": "crossref",
+   "first-page": "843",
+   "DOI": "10.1086/147820",
+   "volume": "139",
+   "author": "W. Wehlau",
+   "year": "1964",
+   "unstructured": "Wehlau, W. and Leung, K.-C.: 1964,Astrophys. J. 139, 843.",
+   "journal-title": "Astrophys. J."
+  }
+ ],
+ "container-title": [
+  "Astrophysics and Space Science"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://link.springer.com/content/pdf/10.1007/BF00648343.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://link.springer.com/article/10.1007/BF00648343/fulltext.html",
+   "content-type": "text/html",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "http://link.springer.com/content/pdf/10.1007/BF00648343",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    4,
+    5
+   ]
+  ],
+  "date-time": "2019-04-05T02:09:56Z",
+  "timestamp": 1554430196000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://link.springer.com/10.1007/BF00648343"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1976,
+    2
+   ]
+  ]
+ },
+ "references-count": 8,
+ "journal-issue": {
+  "issue": "2",
+  "published-print": {
+   "date-parts": [
+    [
+     1976,
+     2
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "BF00648343"
+ ],
+ "URL": "https://doi.org/10.1007/bf00648343",
+ "relation": {},
+ "ISSN": [
+  "0004-640X",
+  "1572-946X"
+ ],
+ "issn-type": [
+  {
+   "value": "0004-640X",
+   "type": "print"
+  },
+  {
+   "value": "1572-946X",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1976,
+    2
+   ]
+  ]
+ }
+}

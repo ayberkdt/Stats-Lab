@@ -1,0 +1,298 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T20:41:26Z",
+  "timestamp": 1796157686935,
+  "version": "4.11.3"
+ },
+ "reference-count": 13,
+ "publisher": "IOP Publishing",
+ "issue": "3",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Metrologia"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2010,
+    6
+   ]
+  ]
+ },
+ "DOI": "10.1088/0026-1394/47/3/023",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2010,
+    5,
+    5
+   ]
+  ],
+  "date-time": "2010-05-05T04:22:08Z",
+  "timestamp": 1273033328000
+ },
+ "page": "317-324",
+ "source": "Crossref",
+ "is-referenced-by-count": 38,
+ "title": [
+  "A two-stage procedure for determining the number of trials in the application of a Monte Carlo method for uncertainty evaluation"
+ ],
+ "prefix": "10.1088",
+ "volume": "47",
+ "author": [
+  {
+   "given": "Gerd",
+   "family": "Wübbeler",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Peter M",
+   "family": "Harris",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Maurice G",
+   "family": "Cox",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Clemens",
+   "family": "Elster",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "266",
+ "published-online": {
+  "date-parts": [
+   [
+    2010,
+    5,
+    4
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "1",
+   "author": "BIPM IEC IFCC ILAC ISO IUPAC IUPAP OIML",
+   "year": "2008"
+  },
+  {
+   "key": "2",
+   "author": "BIPM IEC IFCC ISO IUPAC IUPAP OIML",
+   "year": "1995"
+  },
+  {
+   "key": "3",
+   "doi-asserted-by": "crossref",
+   "first-page": "L31",
+   "DOI": "10.1088/0026-1394/44/3/N03",
+   "volume": "44",
+   "author": "Elster C",
+   "year": "2007",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "4",
+   "doi-asserted-by": "crossref",
+   "first-page": "261",
+   "DOI": "10.1088/0026-1394/46/3/013",
+   "volume": "46",
+   "author": "Elster C",
+   "year": "2009",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "5",
+   "doi-asserted-by": "crossref",
+   "first-page": "L1",
+   "DOI": "10.1088/0026-1394/46/1/N01",
+   "volume": "46",
+   "author": "Possolo A",
+   "year": "2009",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "6",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177731088"
+  },
+  {
+   "key": "7",
+   "doi-asserted-by": "crossref",
+   "first-page": "404",
+   "DOI": "10.1088/0026-1394/46/5/003",
+   "volume": "46",
+   "author": "Müller M",
+   "year": "2009",
+   "journal-title": "Metrologia",
+   "ISSN": "https://id.crossref.org/issn/0026-1394",
+   "issn-type": "print"
+  },
+  {
+   "key": "8",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177700156"
+  },
+  {
+   "key": "9",
+   "doi-asserted-by": "crossref",
+   "first-page": "1251",
+   "DOI": "10.1214/aos/1176346338",
+   "volume": "11",
+   "author": "Ramkaran B",
+   "year": "1983",
+   "journal-title": "Ann. Statist.",
+   "ISSN": "https://id.crossref.org/issn/0090-5364",
+   "issn-type": "print"
+  },
+  {
+   "key": "10",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177728919"
+  },
+  {
+   "key": "11",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1214/aoms/1177699596"
+  },
+  {
+   "key": "12",
+   "author": "Papoulis A",
+   "year": "2002",
+   "journal-title": "Probability, Random Variables and Stochastic Processes"
+  },
+  {
+   "key": "13",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1002/0471722162"
+  }
+ ],
+ "container-title": [
+  "Metrologia"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://stacks.iop.org/0026-1394/47/i=3/a=023/pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2020,
+    4,
+    11
+   ]
+  ],
+  "date-time": "2020-04-11T15:51:10Z",
+  "timestamp": 1586620270000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://iopscience.iop.org/article/10.1088/0026-1394/47/3/023"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2010,
+    5,
+    4
+   ]
+  ]
+ },
+ "references-count": 13,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2010,
+     6,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0026-1394(10)47084-X"
+ ],
+ "URL": "https://doi.org/10.1088/0026-1394/47/3/023",
+ "relation": {},
+ "ISSN": [
+  "0026-1394",
+  "1681-7575"
+ ],
+ "issn-type": [
+  {
+   "value": "0026-1394",
+   "type": "print"
+  },
+  {
+   "value": "1681-7575",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2010,
+    5,
+    4
+   ]
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "institution": [
+  {
+   "name": "Bureau International des Poids et Measures",
+   "acronym": [
+    "BIPM"
+   ],
+   "place": [
+    "Sevres"
+   ]
+  }
+ ],
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    5
+   ]
+  ],
+  "date-time": "2026-11-05T18:45:10Z",
+  "timestamp": 1793904310813,
+  "version": "4.8.0"
+ },
+ "reference-count": 0,
+ "publisher": "Bureau International des Poids et Mesures",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "DOI": "10.59161/ppdi3267",
+ "type": "report",
+ "created": {
+  "date-parts": [
+   [
+    2026,
+    7,
+    21
+   ]
+  ],
+  "date-time": "2026-07-21T10:48:53Z",
+  "timestamp": 1784630933000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 5,
+ "title": [
+  "Evaluation of measurement data — Guide to the expression of uncertainty in measurement. AMENDMENT 1: Nonlinearity in measurement models"
+ ],
+ "prefix": "10.59161",
+ "member": "38096",
+ "published-online": {
+  "date-parts": [
+   [
+    2026,
+    6,
+    30
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    8,
+    4
+   ]
+  ],
+  "date-time": "2026-08-04T08:41:23Z",
+  "timestamp": 1785832883000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.bipm.org/doi/10.59161/jcgm100-amd-2026"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2026,
+    6,
+    30
+   ]
+  ]
+ },
+ "references-count": 0,
+ "alternative-id": [
+  "JCGM 100:2008/Amd.1:2026"
+ ],
+ "URL": "https://doi.org/10.59161/ppdi3267",
+ "relation": {},
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2026,
+    6,
+    30
+   ]
+  ]
+ }
+}

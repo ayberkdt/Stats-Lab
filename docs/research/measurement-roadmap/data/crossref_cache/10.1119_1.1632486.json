@@ -1,0 +1,339 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    30
+   ]
+  ],
+  "date-time": "2026-11-30T20:50:16Z",
+  "timestamp": 1796071816815,
+  "version": "4.11.3"
+ },
+ "reference-count": 14,
+ "publisher": "American Association of Physics Teachers (AAPT)",
+ "issue": "3",
+ "content-domain": {
+  "domain": [
+   "pubs.aip.org"
+  ],
+  "crossmark-restriction": true
+ },
+ "short-container-title": [],
+ "published-print": {
+  "date-parts": [
+   [
+    2004,
+    3,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:p>It has long been recognized that the least-squares estimation method of fitting the best straight line to data points having normally distributed errors yields identical results for the slope and intercept of the line as does the method of maximum likelihood estimation. We show that, contrary to previous understanding, these two methods also give identical results for the standard errors in slope and intercept, provided that the least-squares estimation expressions are evaluated at the least-squares-adjusted points rather than at the observed points as has been done traditionally. This unification of standard errors holds when both x and y observations are subject to correlated errors that vary from point to point. All known correct regression solutions in the literature, including various special cases, can be derived from the original York equations. We present a compact set of equations for the slope, intercept, and newly unified standard errors.</jats:p>",
+ "DOI": "10.1119/1.1632486",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2004,
+    2,
+    12
+   ]
+  ],
+  "date-time": "2004-02-12T23:03:36Z",
+  "timestamp": 1076627016000
+ },
+ "page": "367-375",
+ "update-policy": "https://doi.org/10.1063/aip-crossmark-policy-page",
+ "source": "Crossref",
+ "is-referenced-by-count": 1033,
+ "title": [
+  "Unified equations for the slope, intercept, and standard errors of the best straight line"
+ ],
+ "prefix": "10.1119",
+ "volume": "72",
+ "author": [
+  {
+   "given": "Derek",
+   "family": "York",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "Department of Physics, University of Toronto, 60 Saint George St., Toronto, Ontario M5S 1A7, Canada"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Norman M.",
+   "family": "Evensen",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Department of Physics, University of Toronto, 60 Saint George St., Toronto, Ontario M5S 1A7, Canada"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Margarita López",
+   "family": "Martı́nez",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Departamento de Geologı́a, CICESE, km 107 Carr. Tijuana-Ensenada Ensenada, Baja California, México 22860"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Jonás",
+   "family": "De Basabe Delgado",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Departamento de Geologı́a, CICESE, km 107 Carr. Tijuana-Ensenada Ensenada, Baja California, México 22860"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "3",
+ "published-online": {
+  "date-parts": [
+   [
+    2004,
+    2,
+    12
+   ]
+  ]
+ },
+ "reference": [
+  {
+   "key": "2023080620530947900_r1"
+  },
+  {
+   "key": "2023080620530947900_r2",
+   "doi-asserted-by": "crossref",
+   "first-page": "1079",
+   "DOI": "10.1139/p66-090",
+   "article-title": "Least-squares fitting of a straight line",
+   "volume": "44",
+   "year": "1966",
+   "journal-title": "Can. J. Phys."
+  },
+  {
+   "key": "2023080620530947900_r3",
+   "doi-asserted-by": "crossref",
+   "first-page": "642",
+   "DOI": "10.1119/1.15963",
+   "article-title": "Linear least-squares fits with errors in both coordinates",
+   "volume": "57",
+   "year": "1989",
+   "journal-title": "Am. J. Phys."
+  },
+  {
+   "key": "2023080620530947900_r4",
+   "first-page": "320",
+   "article-title": "Least squares fitting of a straight line with correlated errors",
+   "volume": "5",
+   "year": "1969",
+   "journal-title": "Earth Planet. Sci. Lett."
+  },
+  {
+   "issue": "1/2",
+   "key": "2023080620530947900_r5",
+   "doi-asserted-by": "crossref",
+   "first-page": "30",
+   "DOI": "10.2307/2332144",
+   "article-title": "Organic correlation and allometry",
+   "volume": "37",
+   "year": "1950",
+   "journal-title": "Biometrika"
+  },
+  {
+   "issue": "6",
+   "key": "2023080620530947900_r6",
+   "first-page": "559",
+   "article-title": "On lines and planes of closest fit to systems of points in space",
+   "volume": "2",
+   "year": "1901",
+   "journal-title": "Philos. Mag."
+  },
+  {
+   "key": "2023080620530947900_r7",
+   "doi-asserted-by": "crossref",
+   "first-page": "6071",
+   "DOI": "10.1029/JB073i018p06071",
+   "article-title": "A two-error regression treatment and its application to Rb-Sr and initial Sr87/Sr86 ratios of younger Variscan granitic rocks from the Schwarzwald Massif, Southwest Germany",
+   "volume": "73",
+   "year": "1968",
+   "journal-title": "J. Geophys. Res."
+  },
+  {
+   "issue": "1",
+   "key": "2023080620530947900_r8",
+   "doi-asserted-by": "crossref",
+   "first-page": "59",
+   "DOI": "10.1119/1.17044",
+   "article-title": "Linear least-squares fits with errors in both coordinates. II. Comments on parameter variances",
+   "volume": "60",
+   "year": "1992",
+   "journal-title": "Am. J. Phys."
+  },
+  {
+   "key": "2023080620530947900_r9",
+   "doi-asserted-by": "crossref",
+   "first-page": "183",
+   "DOI": "10.1016/0009-2541(79)90045-7",
+   "article-title": "On the fitting of parallel isochrons and the method of maximum likelihood",
+   "volume": "26",
+   "year": "1979",
+   "journal-title": "Chem. Geol."
+  },
+  {
+   "key": "2023080620530947900_r10"
+  },
+  {
+   "key": "2023080620530947900_r11",
+   "doi-asserted-by": "crossref",
+   "first-page": "420",
+   "DOI": "10.1016/0012-821X(79)90081-5",
+   "article-title": "Rb87-87Sr chronology of enstatite meteorites",
+   "volume": "44",
+   "year": "1979",
+   "journal-title": "Earth Planet. Sci. Lett."
+  },
+  {
+   "key": "2023080620530947900_r12",
+   "doi-asserted-by": "crossref",
+   "first-page": "169",
+   "DOI": "10.1016/0012-821X(71)90161-0",
+   "article-title": "Ar40-39Ar ages from lunar maria",
+   "volume": "11",
+   "year": "1971",
+   "journal-title": "Earth Planet. Sci. Lett."
+  },
+  {
+   "key": "2023080620530947900_r13"
+  },
+  {
+   "key": "2023080620530947900_r14"
+  }
+ ],
+ "container-title": [
+  "American Journal of Physics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://pubs.aip.org/aapt/ajp/article-pdf/72/3/367/10126344/367_1_online.pdf",
+   "content-type": "application/pdf",
+   "content-version": "vor",
+   "intended-application": "syndication"
+  },
+  {
+   "URL": "https://pubs.aip.org/aapt/ajp/article-pdf/72/3/367/10126344/367_1_online.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2023,
+    8,
+    6
+   ]
+  ],
+  "date-time": "2023-08-06T20:53:19Z",
+  "timestamp": 1691355199000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://pubs.aip.org/ajp/article/72/3/367/1042020/Unified-equations-for-the-slope-intercept-and"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2004,
+    2,
+    12
+   ]
+  ]
+ },
+ "references-count": 14,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     2004,
+     3,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1119/1.1632486",
+ "relation": {},
+ "ISSN": [
+  "0002-9505",
+  "1943-2909"
+ ],
+ "issn-type": [
+  {
+   "value": "0002-9505",
+   "type": "print"
+  },
+  {
+   "value": "1943-2909",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published-other": {
+  "date-parts": [
+   [
+    2004,
+    3
+   ]
+  ]
+ },
+ "published": {
+  "date-parts": [
+   [
+    2004,
+    2,
+    12
+   ]
+  ]
+ }
+}

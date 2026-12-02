@@ -1,0 +1,2775 @@
+[
+ {
+  "id": "R01",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2012,
+  "title": "International vocabulary of metrology - Basic and general concepts and associated terms (VIM)",
+  "venue": "JCGM 200:2012",
+  "doi": "10.59161/JCGM200-2012",
+  "wp": [
+   "02",
+   "04",
+   "05",
+   "15"
+  ]
+ },
+ {
+  "id": "R182",
+  "type": "standard",
+  "authors": "JCGM; TÜBİTAK UME (translation)",
+  "year": 2008,
+  "title": "Uluslararası metroloji sözlüğü - Temel ve genel kavramlar, ilgili terimler (VIM), JCGM 200:2008, Turkish/English/French edition translated with the permission of the JCGM",
+  "venue": "TÜBİTAK Ulusal Metroloji Enstitüsü",
+  "url": "https://www.ume.tubitak.gov.tr/sites/images/uluslararasi_metroloji_sozlugu.pdf",
+  "wp": [
+   "02"
+  ],
+  "note": "The UME address returned HTTP 404 on 2026-12-02. Read from the Internet Archive capture of 2022-08-15 (https://web.archive.org/web/20220815192507/https://www.ume.tubitak.gov.tr/sites/images/uluslararasi_metroloji_sozlugu.pdf): 191 pages, 4,599,276 bytes, SHA-1 (base32) 2Q4P62KWLEJC7UTCH7X5YCSFTBIGKERY, the digest the archive index lists for its complete captures of 2014 to 2022. The capture of 2024-06-14 holds only the first 1,048,576 bytes."
+ },
+ {
+  "id": "R02",
+  "type": "web",
+  "authors": "BIPM",
+  "year": 2019,
+  "title": "The International System of Units (SI Brochure), 9th edition",
+  "venue": "BIPM",
+  "url": "https://www.bipm.org/en/publications/si-brochure",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R03",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2008,
+  "title": "Evaluation of measurement data - Guide to the expression of uncertainty in measurement",
+  "venue": "JCGM 100:2008",
+  "doi": "10.59161/JCGM100-2008E",
+  "wp": [
+   "03",
+   "05",
+   "06"
+  ]
+ },
+ {
+  "id": "R04",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2026,
+  "title": "Evaluation of measurement data - Guide to the expression of uncertainty in measurement. Amendment 1: Nonlinearity in measurement models",
+  "venue": "JCGM 100:2008/Amd.1:2026",
+  "doi": "10.59161/PPDI3267",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R05",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2008,
+  "title": "Evaluation of measurement data - Supplement 1 to the GUM - Propagation of distributions using a Monte Carlo method",
+  "venue": "JCGM 101:2008",
+  "doi": "10.59161/JCGM101-2008",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R06",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2011,
+  "title": "Evaluation of measurement data - Supplement 2 to the 'Guide to the expression of uncertainty in measurement' - Extension to any number of output quantities",
+  "venue": "JCGM 102:2011",
+  "doi": "10.59161/JCGM102-2011",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R07",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2012,
+  "title": "Evaluation of measurement data - The role of measurement uncertainty in conformity assessment",
+  "venue": "JCGM 106:2012",
+  "doi": "10.59161/JCGM106-2012",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R08",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2020,
+  "title": "Guide to the expression of uncertainty in measurement - Part 6: Developing and using measurement models",
+  "venue": "JCGM GUM-6:2020",
+  "doi": "10.59161/JCGMGUM-6-2020",
+  "wp": [
+   "02",
+   "03",
+   "04"
+  ]
+ },
+ {
+  "id": "R09",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2023,
+  "title": "Guide to the expression of uncertainty in measurement - Part 1: Introduction",
+  "venue": "JCGM GUM-1:2023",
+  "doi": "10.59161/JCGMGUM-1-2023",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R09b",
+  "type": "standard",
+  "authors": "JCGM",
+  "year": 2026,
+  "title": "Guide to the expression of uncertainty in measurement - Part 5: Examples",
+  "venue": "JCGM GUM-5:2026",
+  "doi": "10.59161/YNLY8209",
+  "wp": [
+   "03",
+   "17"
+  ]
+ },
+ {
+  "id": "R10",
+  "type": "web",
+  "authors": "NASA",
+  "year": 2010,
+  "title": "Estimation and Evaluation of Measurement Decision Risk, NASA Measurement Quality Assurance Handbook - Annex 4 (NASA-HDBK-8739.19-4)",
+  "venue": "NASA OSMA, revalidated 2018",
+  "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873919-4",
+  "wp": [
+   "13",
+   "14"
+  ]
+ },
+ {
+  "id": "R11",
+  "type": "web",
+  "authors": "NIST/SEMATECH",
+  "year": 2012,
+  "title": "e-Handbook of Statistical Methods, Chapter 2: Measurement Process Characterization",
+  "venue": "NIST",
+  "url": "https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm",
+  "wp": [
+   "05",
+   "06"
+  ]
+ },
+ {
+  "id": "R12",
+  "type": "web",
+  "authors": "Bartel, T.",
+  "year": 2016,
+  "title": "Implementation of errors-in-variables regression and Monte Carlo uncertainty evaluation into force calibration reporting at NIST",
+  "venue": "NIST Technical Note 1942",
+  "url": "https://www.nist.gov/publications/implementation-errors-variables-regression-and-monte-carlo-uncertainty-evaluation-force",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R13",
+  "type": "article",
+  "authors": "Possolo, A.; Koepke, A.; Newton, D.; Winchester, M. R.",
+  "year": 2022,
+  "title": "Errors-in-variables calibration with dark uncertainty",
+  "venue": "Metrologia",
+  "doi": "10.1088/1681-7575/ac711c",
+  "wp": [
+   "05",
+   "06"
+  ]
+ },
+ {
+  "id": "R14",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2019,
+  "title": "ISO 5725-2:2019 Accuracy (trueness and precision) of measurement methods and results - Part 2: Basic method for the determination of repeatability and reproducibility of a standard measurement method",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/69419.html",
+  "wp": [
+   "06",
+   "15"
+  ],
+  "note": "ISO's catalogue lists the 2019 edition as withdrawn; a reseller record gives 2026-01-06 and names no replacement. ISO 21748:2017 and ISO/IEC 17025:2017 are listed separately as R14b, R14c."
+ },
+ {
+  "id": "R14b",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2017,
+  "title": "ISO 21748:2017 Guidance for the use of repeatability, reproducibility and trueness estimates in measurement uncertainty evaluation",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/71615.html",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R14c",
+  "type": "standard",
+  "authors": "ISO/IEC",
+  "year": 2017,
+  "title": "ISO/IEC 17025:2017 General requirements for the competence of testing and calibration laboratories",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/66912.html",
+  "wp": [
+   "15"
+  ]
+ },
+ {
+  "id": "R15",
+  "type": "web",
+  "authors": "NIST/SEMATECH",
+  "year": 2012,
+  "title": "e-Handbook of Statistical Methods, Chapter 5: Process Improvement (DOE)",
+  "venue": "NIST",
+  "url": "https://www.itl.nist.gov/div898/handbook/pri/pri.htm",
+  "wp": [
+   "07",
+   "13"
+  ]
+ },
+ {
+  "id": "R16",
+  "type": "article",
+  "authors": "Huan, X.; Jagalur, J.; Marzouk, Y.",
+  "year": 2024,
+  "title": "Optimal experimental design: Formulations and computations",
+  "venue": "Acta Numerica",
+  "vol": "33",
+  "pages": "715-840",
+  "doi": "10.1017/S0962492924000023",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R17",
+  "type": "article",
+  "authors": "Eichstädt, S.; Elster, C.; Smith, I. M.; Esward, T. J.",
+  "year": 2017,
+  "title": "Evaluation of dynamic measurement uncertainty – an open-source software package to bridge theory and practice",
+  "venue": "Journal of Sensors and Sensor Systems",
+  "url": "https://pydynamic.readthedocs.io/",
+  "wp": [
+   "10"
+  ],
+  "doi": "10.5194/jsss-6-97-2017",
+  "vol": "6",
+  "issue": "1",
+  "pages": "97-105",
+  "note": "Describes PyDynamic (documentation: https://pydynamic.readthedocs.io/). The package is archived; see the R17 catalogue entry."
+ },
+ {
+  "id": "R18",
+  "type": "article",
+  "authors": "Eichstaedt, S.; Link, A.; Harris, P.; Elster, C.",
+  "year": 2012,
+  "title": "Efficient implementation of a Monte Carlo method for uncertainty evaluation in dynamic measurements",
+  "venue": "Metrologia",
+  "vol": "49",
+  "pages": "401-410",
+  "doi": "10.1088/0026-1394/49/3/401",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R19",
+  "type": "web",
+  "authors": "FIDUCEO project",
+  "year": null,
+  "title": "Fidelity and uncertainty in climate data records from Earth observations: FCDR uncertainty theoretical basis",
+  "venue": "University of Reading",
+  "url": "https://research.reading.ac.uk/fiduceo/fcdrs/",
+  "wp": [
+   "09",
+   "16"
+  ]
+ },
+ {
+  "id": "R20",
+  "type": "article",
+  "authors": "Hackel, S.; Schoenhals, S.; Doering, L.; Engel, T.; Baumann, R.",
+  "year": 2021,
+  "title": "The fundamental architecture of the DCC",
+  "venue": "Measurement: Sensors",
+  "doi": "10.1016/j.measen.2021.100354",
+  "wp": [
+   "15"
+  ]
+ },
+ {
+  "id": "R21",
+  "type": "web",
+  "authors": "ILAC",
+  "year": 2019,
+  "title": "ILAC G8:09/2019 Guidelines on Decision Rules and Statements of Conformity",
+  "venue": "ILAC guidance series",
+  "url": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R21b",
+  "type": "web",
+  "authors": "ILAC",
+  "year": 2022,
+  "title": "ILAC G24:2022 Guidelines for the determination of recalibration intervals of measuring equipment",
+  "venue": "ILAC guidance series",
+  "url": "https://ilac.org/publications-and-resources/ilac-guidance-series/",
+  "wp": [
+   "15"
+  ]
+ },
+ {
+  "id": "R22",
+  "type": "web",
+  "authors": "NIST",
+  "year": null,
+  "title": "Statistical Reference Datasets (StRD)",
+  "venue": "NIST ITL",
+  "url": "https://www.itl.nist.gov/div898/strd/",
+  "wp": [
+   "13",
+   "17"
+  ]
+ },
+ {
+  "id": "R23",
+  "type": "article",
+  "authors": "York, D.; Evensen, N. M.; Martinez, M. L.; De Basabe Delgado, J.",
+  "year": 2004,
+  "title": "Unified equations for the slope, intercept, and standard errors of the best straight line",
+  "venue": "American Journal of Physics",
+  "vol": "72",
+  "issue": "3",
+  "pages": "367-375",
+  "doi": "10.1119/1.1632486",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R24a",
+  "type": "book",
+  "authors": "Montgomery, D. C.",
+  "year": 2019,
+  "title": "Design and Analysis of Experiments, 10th edition",
+  "venue": "Wiley",
+  "isbn": "978-1-119-49244-3",
+  "wp": [
+   "07",
+   "08"
+  ]
+ },
+ {
+  "id": "R24b",
+  "type": "book",
+  "authors": "Box, G. E. P.; Hunter, J. S.; Hunter, W. G.",
+  "year": 2005,
+  "title": "Statistics for Experimenters: Design, Innovation, and Discovery, 2nd edition",
+  "venue": "Wiley",
+  "isbn": "978-0-471-71813-0",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R25",
+  "type": "article",
+  "authors": "Jones, B.; Nachtsheim, C. J.",
+  "year": 2011,
+  "title": "A class of three-level designs for definitive screening in the presence of second-order effects",
+  "venue": "Journal of Quality Technology",
+  "vol": "43",
+  "issue": "1",
+  "pages": "1-15",
+  "doi": "10.1080/00224065.2011.11917841",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R26",
+  "type": "article",
+  "authors": "Morris, T. P.; White, I. R.; Crowther, M. J.",
+  "year": 2019,
+  "title": "Using simulation studies to evaluate statistical methods",
+  "venue": "Statistics in Medicine",
+  "vol": "38",
+  "issue": "11",
+  "pages": "2074-2102",
+  "doi": "10.1002/sim.8086",
+  "wp": [
+   "08",
+   "17",
+   "18"
+  ]
+ },
+ {
+  "id": "R27a",
+  "type": "article",
+  "authors": "Schuirmann, D. J.",
+  "year": 1987,
+  "title": "A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability",
+  "venue": "Journal of Pharmacokinetics and Biopharmaceutics",
+  "vol": "15",
+  "issue": "6",
+  "pages": "657-680",
+  "doi": "10.1007/BF01068419",
+  "wp": [
+   "08",
+   "13"
+  ]
+ },
+ {
+  "id": "R27b",
+  "type": "article",
+  "authors": "Fieller, E. C.",
+  "year": 1954,
+  "title": "Some problems in interval estimation",
+  "venue": "Journal of the Royal Statistical Society Series B",
+  "vol": "16",
+  "issue": "2",
+  "pages": "175-185",
+  "doi": "10.1111/j.2517-6161.1954.tb00159.x",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R27c",
+  "type": "article",
+  "authors": "Bland, J. M.; Altman, D. G.",
+  "year": 1986,
+  "title": "Statistical methods for assessing agreement between two methods of clinical measurement",
+  "venue": "The Lancet",
+  "vol": "327",
+  "issue": "8476",
+  "pages": "307-310",
+  "doi": "10.1016/S0140-6736(86)90837-8",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R28",
+  "type": "article",
+  "authors": "Howard, S. R.; Ramdas, A.; McAuliffe, J.; Sekhon, J.",
+  "year": 2021,
+  "title": "Time-uniform, nonparametric, nonasymptotic confidence sequences",
+  "venue": "The Annals of Statistics",
+  "vol": "49",
+  "issue": "2",
+  "pages": "1055-1080",
+  "doi": "10.1214/20-AOS1991",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R29",
+  "type": "web",
+  "authors": "W3C",
+  "year": 2013,
+  "title": "PROV-Overview: An Overview of the PROV Family of Documents",
+  "venue": "W3C Working Group Note",
+  "url": "https://www.w3.org/TR/prov-overview/",
+  "wp": [
+   "09"
+  ]
+ },
+ {
+  "id": "R30a",
+  "type": "article",
+  "authors": "Attia, A.; Alexanderian, A.; Saibaba, A. K.",
+  "year": 2018,
+  "title": "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems",
+  "venue": "Inverse Problems",
+  "vol": "34",
+  "issue": "9",
+  "pages": "095009",
+  "doi": "10.1088/1361-6420/aad210",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R30b",
+  "type": "article",
+  "authors": "Zhong, S.; Shen, W.; Catanach, T.; Huan, X.",
+  "year": 2026,
+  "title": "Goal-oriented Bayesian optimal experimental design for nonlinear models using Markov chain Monte Carlo",
+  "venue": "SIAM/ASA Journal on Uncertainty Quantification",
+  "doi": "10.1137/24M1649344",
+  "wp": [
+   "12"
+  ],
+  "vol": "14",
+  "issue": "1",
+  "pages": "19-47"
+ },
+ {
+  "id": "R31",
+  "type": "proceedings",
+  "authors": "Foster, A.; Ivanova, D. R.; Malik, I.; Rainforth, T.",
+  "year": 2021,
+  "title": "Deep adaptive design: Amortizing sequential Bayesian experimental design",
+  "venue": "Proceedings of the 38th International Conference on Machine Learning, PMLR 139",
+  "pages": "3384-3395",
+  "url": "https://proceedings.mlr.press/v139/foster21a.html",
+  "wp": [
+   "12",
+   "18"
+  ]
+ },
+ {
+  "id": "R32",
+  "type": "report",
+  "authors": "Riley, W. J.",
+  "year": 2008,
+  "title": "Handbook of Frequency Stability Analysis",
+  "venue": "NIST Special Publication 1065",
+  "doi": "10.6028/NIST.SP.1065",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R33",
+  "type": "web",
+  "authors": "Stats-Lab",
+  "year": null,
+  "title": "Existing bibliography (docs/references.md) and equation registry (docs/equation-registry.md)",
+  "venue": "repository",
+  "url": "https://github.com/ayberkdt/Stats-Lab",
+  "wp": [
+   "17"
+  ]
+ },
+ {
+  "id": "R34",
+  "type": "standard",
+  "authors": "ASME",
+  "year": 2018,
+  "title": "ASME PTC 19.1-2018 Test Uncertainty",
+  "venue": "ASME (reaffirmed 2024)",
+  "url": "https://www.asme.org/codes-standards/find-codes-standards/test-uncertainty",
+  "wp": [
+   "13"
+  ]
+ },
+ {
+  "id": "R34b",
+  "type": "standard",
+  "authors": "ASME",
+  "year": 2009,
+  "title": "ASME V&V 20-2009 Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer",
+  "venue": "ASME (reaffirmed 2021)",
+  "url": "https://www.asme.org/codes-standards/find-codes-standards/standard-for-verification-and-validation-in-computational-fluid-dynamics-and-heat-transfer",
+  "wp": [
+   "13"
+  ]
+ },
+ {
+  "id": "R35",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2025,
+  "title": "ISO 11843 Capability of detection (series); Part 6:2025 Methodology for the determination of the critical value and the minimum detectable value in Poisson distributed measurements by normal approximations",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/90056.html",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R36",
+  "type": "article",
+  "authors": "Currie, L. A.",
+  "year": 1968,
+  "title": "Limits for qualitative detection and quantitative determination. Application to radiochemistry",
+  "venue": "Analytical Chemistry",
+  "vol": "40",
+  "issue": "3",
+  "pages": "586-593",
+  "doi": "10.1021/ac60259a007",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R37",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2022,
+  "title": "ISO 13528:2022 Statistical methods for use in proficiency testing by interlaboratory comparison",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/78879.html",
+  "wp": [
+   "06"
+  ],
+  "note": "Amendment ISO 13528:2022/Amd 1:2026 is listed in the catalogue; read it together with the base text."
+ },
+ {
+  "id": "R38a",
+  "type": "book",
+  "authors": "Krantz, D. H.; Luce, R. D.; Suppes, P.; Tversky, A.",
+  "year": 1971,
+  "title": "Foundations of Measurement, Volume I: Additive and Polynomial Representations",
+  "venue": "Academic Press",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R38b",
+  "type": "article",
+  "authors": "Hand, D. J.",
+  "year": 1996,
+  "title": "Statistics and the theory of measurement",
+  "venue": "Journal of the Royal Statistical Society Series A",
+  "vol": "159",
+  "issue": "3",
+  "pages": "445-492",
+  "doi": "10.2307/2983326",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R39a",
+  "type": "article",
+  "authors": "Stevens, S. S.",
+  "year": 1946,
+  "title": "On the theory of scales of measurement",
+  "venue": "Science",
+  "vol": "103",
+  "issue": "2684",
+  "pages": "677-680",
+  "doi": "10.1126/science.103.2684.677",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R39b",
+  "type": "article",
+  "authors": "Velleman, P. F.; Wilkinson, L.",
+  "year": 1993,
+  "title": "Nominal, ordinal, interval, and ratio typologies are misleading",
+  "venue": "The American Statistician",
+  "vol": "47",
+  "issue": "1",
+  "pages": "65-72",
+  "doi": "10.1080/00031305.1993.10475938",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R40",
+  "type": "article",
+  "authors": "DerSimonian, R.; Laird, N.",
+  "year": 1986,
+  "title": "Meta-analysis in clinical trials",
+  "venue": "Controlled Clinical Trials",
+  "vol": "7",
+  "issue": "3",
+  "pages": "177-188",
+  "doi": "10.1016/0197-2456(86)90046-2",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R41",
+  "type": "article",
+  "authors": "Paule, R. C.; Mandel, J.",
+  "year": 1982,
+  "title": "Consensus values and weighting factors",
+  "venue": "Journal of Research of the National Bureau of Standards",
+  "vol": "87",
+  "issue": "5",
+  "pages": "377-385",
+  "doi": "10.6028/jres.087.022",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R42a",
+  "type": "article",
+  "authors": "Cohen, J.",
+  "year": 1960,
+  "title": "A coefficient of agreement for nominal scales",
+  "venue": "Educational and Psychological Measurement",
+  "vol": "20",
+  "issue": "1",
+  "pages": "37-46",
+  "doi": "10.1177/001316446002000104",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R42b",
+  "type": "article",
+  "authors": "Cohen, J.",
+  "year": 1968,
+  "title": "Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit",
+  "venue": "Psychological Bulletin",
+  "vol": "70",
+  "issue": "4",
+  "pages": "213-220",
+  "doi": "10.1037/h0026256",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R43",
+  "type": "article",
+  "authors": "Fleiss, J. L.",
+  "year": 1971,
+  "title": "Measuring nominal scale agreement among many raters",
+  "venue": "Psychological Bulletin",
+  "vol": "76",
+  "issue": "5",
+  "pages": "378-382",
+  "doi": "10.1037/h0031619",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R44a",
+  "type": "book",
+  "authors": "Krippendorff, K.",
+  "year": 2018,
+  "title": "Content Analysis: An Introduction to Its Methodology, 4th edition",
+  "venue": "SAGE",
+  "isbn": "978-1-5063-9566-1",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R44b",
+  "type": "article",
+  "authors": "Hayes, A. F.; Krippendorff, K.",
+  "year": 2007,
+  "title": "Answering the call for a standard reliability measure for coding data",
+  "venue": "Communication Methods and Measures",
+  "vol": "1",
+  "issue": "1",
+  "pages": "77-89",
+  "doi": "10.1080/19312450709336664",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R45",
+  "type": "article",
+  "authors": "Shrout, P. E.; Fleiss, J. L.",
+  "year": 1979,
+  "title": "Intraclass correlations: Uses in assessing rater reliability",
+  "venue": "Psychological Bulletin",
+  "vol": "86",
+  "issue": "2",
+  "pages": "420-428",
+  "doi": "10.1037/0033-2909.86.2.420",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R46",
+  "type": "article",
+  "authors": "McGraw, K. O.; Wong, S. P.",
+  "year": 1996,
+  "title": "Forming inferences about some intraclass correlation coefficients",
+  "venue": "Psychological Methods",
+  "vol": "1",
+  "issue": "1",
+  "pages": "30-46",
+  "doi": "10.1037/1082-989X.1.1.30",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R47",
+  "type": "article",
+  "authors": "Cronbach, L. J.",
+  "year": 1951,
+  "title": "Coefficient alpha and the internal structure of tests",
+  "venue": "Psychometrika",
+  "vol": "16",
+  "issue": "3",
+  "pages": "297-334",
+  "doi": "10.1007/BF02310555",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R48",
+  "type": "book",
+  "authors": "McDonald, R. P.",
+  "year": 1999,
+  "title": "Test Theory: A Unified Treatment",
+  "venue": "Lawrence Erlbaum Associates",
+  "wp": [
+   "06"
+  ],
+  "isbn": "0805830758"
+ },
+ {
+  "id": "R49",
+  "type": "article",
+  "authors": "Lin, L. I.-K.",
+  "year": 1989,
+  "title": "A concordance correlation coefficient to evaluate reproducibility",
+  "venue": "Biometrics",
+  "vol": "45",
+  "issue": "1",
+  "pages": "255-268",
+  "doi": "10.2307/2532051",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R50",
+  "type": "book",
+  "authors": "Cronbach, L. J.; Gleser, G. C.; Nanda, H.; Rajaratnam, N.",
+  "year": 1972,
+  "title": "The Dependability of Behavioral Measurements: Theory of Generalizability for Scores and Profiles",
+  "venue": "Wiley",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R51",
+  "type": "book",
+  "authors": "Brennan, R. L.",
+  "year": 2001,
+  "title": "Generalizability Theory",
+  "venue": "Springer",
+  "doi": "10.1007/978-1-4757-3456-0",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R52",
+  "type": "article",
+  "authors": "Lenth, R. V.",
+  "year": 1989,
+  "title": "Quick and easy analysis of unreplicated factorials",
+  "venue": "Technometrics",
+  "vol": "31",
+  "issue": "4",
+  "pages": "469-473",
+  "doi": "10.1080/00401706.1989.10488595",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R53",
+  "type": "article",
+  "authors": "York, D.",
+  "year": 1966,
+  "title": "Least-squares fitting of a straight line",
+  "venue": "Canadian Journal of Physics",
+  "vol": "44",
+  "issue": "5",
+  "pages": "1079-1086",
+  "doi": "10.1139/p66-090",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R54",
+  "type": "article",
+  "authors": "Williamson, J. H.",
+  "year": 1968,
+  "title": "Least-squares fitting of a straight line",
+  "venue": "Canadian Journal of Physics",
+  "vol": "46",
+  "issue": "16",
+  "pages": "1845-1847",
+  "doi": "10.1139/p68-523",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R55",
+  "type": "article",
+  "authors": "Pearson, K.",
+  "year": 1901,
+  "title": "On lines and planes of closest fit to systems of points in space",
+  "venue": "The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science",
+  "vol": "2",
+  "issue": "11",
+  "pages": "559-572",
+  "doi": "10.1080/14786440109462720",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R56",
+  "type": "article",
+  "authors": "Cantrell, C. A.",
+  "year": 2008,
+  "title": "Technical Note: Review of methods for linear least-squares fitting of data and application to atmospheric chemistry problems",
+  "venue": "Atmospheric Chemistry and Physics",
+  "vol": "8",
+  "issue": "17",
+  "pages": "5477-5487",
+  "doi": "10.5194/acp-8-5477-2008",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R57",
+  "type": "article",
+  "authors": "Wehr, R.; Saleska, S. R.",
+  "year": 2017,
+  "title": "The long-solved problem of the best-fit straight line: application to isotopic mixing lines",
+  "venue": "Biogeosciences",
+  "vol": "14",
+  "issue": "1",
+  "pages": "17-29",
+  "doi": "10.5194/bg-14-17-2017",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R58",
+  "type": "book",
+  "authors": "Fuller, W. A.",
+  "year": 1987,
+  "title": "Measurement Error Models",
+  "venue": "Wiley",
+  "doi": "10.1002/9780470316665",
+  "wp": [
+   "05",
+   "13"
+  ]
+ },
+ {
+  "id": "R59",
+  "type": "book",
+  "authors": "Carroll, R. J.; Ruppert, D.; Stefanski, L. A.; Crainiceanu, C. M.",
+  "year": 2006,
+  "title": "Measurement Error in Nonlinear Models",
+  "venue": "Chapman and Hall/CRC",
+  "doi": "10.1201/9781420010138",
+  "wp": [
+   "05",
+   "13"
+  ],
+  "edition": "2nd edition (A Modern Perspective)"
+ },
+ {
+  "id": "R60",
+  "type": "article",
+  "authors": "Cook, J. R.; Stefanski, L. A.",
+  "year": 1994,
+  "title": "Simulation-extrapolation estimation in parametric measurement error models",
+  "venue": "Journal of the American Statistical Association",
+  "vol": "89",
+  "issue": "428",
+  "pages": "1314-1328",
+  "doi": "10.1080/01621459.1994.10476871",
+  "wp": [
+   "13"
+  ]
+ },
+ {
+  "id": "R61",
+  "type": "article",
+  "authors": "Scheffe, H.",
+  "year": 1973,
+  "title": "A statistical theory of calibration",
+  "venue": "The Annals of Statistics",
+  "vol": "1",
+  "issue": "1",
+  "pages": "1-37",
+  "doi": "10.1214/aos/1193342379",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R62",
+  "type": "article",
+  "authors": "Lieberman, G. J.; Miller, R. G.; Hamilton, M. A.",
+  "year": 1967,
+  "title": "Unlimited simultaneous discrimination intervals in regression",
+  "venue": "Biometrika",
+  "vol": "54",
+  "issue": "1-2",
+  "pages": "133-145",
+  "doi": "10.1093/biomet/54.1-2.133",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R63",
+  "type": "article",
+  "authors": "Osborne, C.",
+  "year": 1991,
+  "title": "Statistical calibration: A review",
+  "venue": "International Statistical Review",
+  "vol": "59",
+  "issue": "3",
+  "pages": "309-336",
+  "doi": "10.2307/1403690",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R64",
+  "type": "article",
+  "authors": "Eisenhart, C.",
+  "year": 1939,
+  "title": "The interpretation of certain regression methods and their use in biological and industrial research",
+  "venue": "The Annals of Mathematical Statistics",
+  "vol": "10",
+  "issue": "2",
+  "pages": "162-186",
+  "doi": "10.1214/aoms/1177732214",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R65",
+  "type": "article",
+  "authors": "Hoadley, B.",
+  "year": 1970,
+  "title": "A Bayesian look at inverse linear regression",
+  "venue": "Journal of the American Statistical Association",
+  "vol": "65",
+  "issue": "329",
+  "pages": "356-369",
+  "doi": "10.1080/01621459.1970.10481085",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R66",
+  "type": "article",
+  "authors": "Gleser, L. J.; Hwang, J. T.",
+  "year": 1987,
+  "title": "The nonexistence of 100(1-alpha)% confidence sets of finite expected diameter in errors-in-variables and related models",
+  "venue": "The Annals of Statistics",
+  "vol": "15",
+  "issue": "4",
+  "pages": "1351-1362",
+  "doi": "10.1214/aos/1176350597",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R67",
+  "type": "article",
+  "authors": "Hubaux, A.; Vos, G.",
+  "year": 1970,
+  "title": "Decision and detection limits for calibration curves",
+  "venue": "Analytical Chemistry",
+  "vol": "42",
+  "issue": "8",
+  "pages": "849-855",
+  "doi": "10.1021/ac60290a013",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R68",
+  "type": "article",
+  "authors": "Currie, L. A.",
+  "year": 1995,
+  "title": "Nomenclature in evaluation of analytical methods including detection and quantification capabilities (IUPAC Recommendations 1995)",
+  "venue": "Pure and Applied Chemistry",
+  "vol": "67",
+  "issue": "10",
+  "pages": "1699-1723",
+  "doi": "10.1351/pac199567101699",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R69",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2025,
+  "title": "ISO 11929-1:2025 Determination of the characteristic limits (decision threshold, detection limit and limits of the coverage interval) for measurements of ionizing radiation - Part 1: Elementary applications",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/90839.html",
+  "wp": [
+   "05"
+  ],
+  "edition": "3rd edition",
+  "note": "Third edition (December 2025); it replaces ISO 11929-1:2019 (https://www.iso.org/standard/69579.html). Its text was not read; the Bayesian basis of the characteristic limits is taken from R171."
+ },
+ {
+  "id": "R70",
+  "type": "book",
+  "authors": "Helsel, D. R.",
+  "year": 2011,
+  "title": "Statistics for Censored Environmental Data Using Minitab and R",
+  "venue": "Wiley",
+  "doi": "10.1002/9781118162729",
+  "wp": [
+   "05",
+   "09"
+  ],
+  "edition": "2nd edition"
+ },
+ {
+  "id": "R71",
+  "type": "article",
+  "authors": "Rukhin, A. L.; Vangel, M. G.",
+  "year": 1998,
+  "title": "Estimation of a common mean and weighted means statistics",
+  "venue": "Journal of the American Statistical Association",
+  "vol": "93",
+  "issue": "441",
+  "pages": "303-308",
+  "doi": "10.1080/01621459.1998.10474111",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R72",
+  "type": "article",
+  "authors": "Koepke, A.; Lafarge, T.; Possolo, A.; Toman, B.",
+  "year": 2017,
+  "title": "Consensus building for interlaboratory studies, key comparisons, and meta-analysis",
+  "venue": "Metrologia",
+  "vol": "54",
+  "issue": "3",
+  "pages": "S34-S62",
+  "doi": "10.1088/1681-7575/aa6c0e",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R73",
+  "type": "article",
+  "authors": "Birge, R. T.",
+  "year": 1932,
+  "title": "The calculation of errors by the method of least squares",
+  "venue": "Physical Review",
+  "vol": "40",
+  "issue": "2",
+  "pages": "207-227",
+  "doi": "10.1103/PhysRev.40.207",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R74",
+  "type": "article",
+  "authors": "Cox, M. G.",
+  "year": 2002,
+  "title": "The evaluation of key comparison data",
+  "venue": "Metrologia",
+  "vol": "39",
+  "issue": "6",
+  "pages": "589-595",
+  "doi": "10.1088/0026-1394/39/6/10",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R75",
+  "type": "article",
+  "authors": "Thompson, M.; Ellison, S. L. R.",
+  "year": 2011,
+  "title": "Dark uncertainty",
+  "venue": "Accreditation and Quality Assurance",
+  "vol": "16",
+  "issue": "10",
+  "pages": "483-487",
+  "doi": "10.1007/s00769-011-0803-0",
+  "wp": [
+   "05",
+   "06"
+  ]
+ },
+ {
+  "id": "R76",
+  "type": "article",
+  "authors": "Higgins, J. P. T.; Thompson, S. G.",
+  "year": 2002,
+  "title": "Quantifying heterogeneity in a meta-analysis",
+  "venue": "Statistics in Medicine",
+  "vol": "21",
+  "issue": "11",
+  "pages": "1539-1558",
+  "doi": "10.1002/sim.1186",
+  "wp": [
+   "06",
+   "13"
+  ]
+ },
+ {
+  "id": "R77",
+  "type": "article",
+  "authors": "Viechtbauer, W.",
+  "year": 2005,
+  "title": "Bias and efficiency of meta-analytic variance estimators in the random-effects model",
+  "venue": "Journal of Educational and Behavioral Statistics",
+  "vol": "30",
+  "issue": "3",
+  "pages": "261-293",
+  "doi": "10.3102/10769986030003261",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R78",
+  "type": "article",
+  "authors": "Knapp, G.; Hartung, J.",
+  "year": 2003,
+  "title": "Improved tests for a random effects meta-regression with a single covariate",
+  "venue": "Statistics in Medicine",
+  "vol": "22",
+  "issue": "17",
+  "pages": "2693-2710",
+  "doi": "10.1002/sim.1482",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R79",
+  "type": "article",
+  "authors": "Analytical Methods Committee",
+  "year": 1989,
+  "title": "Robust statistics - how not to reject outliers. Part 1. Basic concepts",
+  "venue": "The Analyst",
+  "vol": "114",
+  "issue": "12",
+  "pages": "1693-1697",
+  "doi": "10.1039/AN9891401693",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R80",
+  "type": "article",
+  "authors": "Fleiss, J. L.; Cohen, J.; Everitt, B. S.",
+  "year": 1969,
+  "title": "Large sample standard errors of kappa and weighted kappa",
+  "venue": "Psychological Bulletin",
+  "vol": "72",
+  "issue": "5",
+  "pages": "323-327",
+  "doi": "10.1037/h0028106",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R81",
+  "type": "article",
+  "authors": "Fleiss, J. L.; Cohen, J.",
+  "year": 1973,
+  "title": "The equivalence of weighted kappa and the intraclass correlation coefficient as measures of reliability",
+  "venue": "Educational and Psychological Measurement",
+  "vol": "33",
+  "issue": "3",
+  "pages": "613-619",
+  "doi": "10.1177/001316447303300309",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R82",
+  "type": "article",
+  "authors": "Byrt, T.; Bishop, J.; Carlin, J. B.",
+  "year": 1993,
+  "title": "Bias, prevalence and kappa",
+  "venue": "Journal of Clinical Epidemiology",
+  "vol": "46",
+  "issue": "5",
+  "pages": "423-429",
+  "doi": "10.1016/0895-4356(93)90018-V",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R83",
+  "type": "article",
+  "authors": "Feinstein, A. R.; Cicchetti, D. V.",
+  "year": 1990,
+  "title": "High agreement but low kappa: I. The problems of two paradoxes",
+  "venue": "Journal of Clinical Epidemiology",
+  "vol": "43",
+  "issue": "6",
+  "pages": "543-549",
+  "doi": "10.1016/0895-4356(90)90158-L",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R84",
+  "type": "article",
+  "authors": "Gwet, K. L.",
+  "year": 2008,
+  "title": "Computing inter-rater reliability and its variance in the presence of high agreement",
+  "venue": "British Journal of Mathematical and Statistical Psychology",
+  "vol": "61",
+  "issue": "1",
+  "pages": "29-48",
+  "doi": "10.1348/000711006X126600",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R85",
+  "type": "article",
+  "authors": "Krippendorff, K.",
+  "year": 2004,
+  "title": "Reliability in content analysis: Some common misconceptions and recommendations",
+  "venue": "Human Communication Research",
+  "vol": "30",
+  "issue": "3",
+  "pages": "411-433",
+  "doi": "10.1111/j.1468-2958.2004.tb00738.x",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R86",
+  "type": "article",
+  "authors": "Bland, J. M.; Altman, D. G.",
+  "year": 1999,
+  "title": "Measuring agreement in method comparison studies",
+  "venue": "Statistical Methods in Medical Research",
+  "vol": "8",
+  "issue": "2",
+  "pages": "135-160",
+  "doi": "10.1177/096228029900800204",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R87",
+  "type": "article",
+  "authors": "Bland, J. M.; Altman, D. G.",
+  "year": 2007,
+  "title": "Agreement between methods of measurement with multiple observations per individual",
+  "venue": "Journal of Biopharmaceutical Statistics",
+  "vol": "17",
+  "issue": "4",
+  "pages": "571-582",
+  "doi": "10.1080/10543400701329422",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R88",
+  "type": "article",
+  "authors": "Lin, L. I.-K. (author not listed in the Crossref record)",
+  "year": 2000,
+  "title": "Corrections",
+  "venue": "Biometrics",
+  "vol": "56",
+  "issue": "1",
+  "pages": "324-325",
+  "doi": "10.1111/j.0006-341X.2000.00324.x",
+  "wp": [
+   "06"
+  ],
+  "note": "Correction note to R49 (variance of the CCC estimate); Crossref indexes Biometrics 56(1):324-325 under the title 'Corrections' with no author field. Confirm attribution when reading."
+ },
+ {
+  "id": "R89",
+  "type": "article",
+  "authors": "Barnhart, H. X.; Haber, M. J.; Lin, L. I.",
+  "year": 2007,
+  "title": "An overview on assessing agreement with continuous measurements",
+  "venue": "Journal of Biopharmaceutical Statistics",
+  "vol": "17",
+  "issue": "4",
+  "pages": "529-569",
+  "doi": "10.1080/10543400701376480",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R90",
+  "type": "article",
+  "authors": "Spearman, C.",
+  "year": 1910,
+  "title": "Correlation calculated from faulty data",
+  "venue": "British Journal of Psychology",
+  "vol": "3",
+  "issue": "3",
+  "pages": "271-295",
+  "doi": "10.1111/j.2044-8295.1910.tb00206.x",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R91",
+  "type": "article",
+  "authors": "Brown, W.",
+  "year": 1910,
+  "title": "Some experimental results in the correlation of mental abilities",
+  "venue": "British Journal of Psychology",
+  "vol": "3",
+  "issue": "3",
+  "pages": "296-322",
+  "doi": "10.1111/j.2044-8295.1910.tb00207.x",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R92",
+  "type": "article",
+  "authors": "Revelle, W.; Zinbarg, R. E.",
+  "year": 2009,
+  "title": "Coefficients alpha, beta, omega, and the glb: Comments on Sijtsma",
+  "venue": "Psychometrika",
+  "vol": "74",
+  "issue": "1",
+  "pages": "145-154",
+  "doi": "10.1007/s11336-008-9102-z",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R93",
+  "type": "article",
+  "authors": "Sijtsma, K.",
+  "year": 2009,
+  "title": "On the use, the misuse, and the very limited usefulness of Cronbach's alpha",
+  "venue": "Psychometrika",
+  "vol": "74",
+  "issue": "1",
+  "pages": "107-120",
+  "doi": "10.1007/s11336-008-9101-0",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R94",
+  "type": "article",
+  "authors": "Walter, S. D.; Eliasziw, M.; Donner, A.",
+  "year": 1998,
+  "title": "Sample size and optimal designs for reliability studies",
+  "venue": "Statistics in Medicine",
+  "vol": "17",
+  "issue": "1",
+  "pages": "101-110",
+  "doi": "10.1002/(SICI)1097-0258(19980115)17:1<101::AID-SIM727>3.0.CO;2-E",
+  "wp": [
+   "06",
+   "08"
+  ]
+ },
+ {
+  "id": "R95",
+  "type": "book",
+  "authors": "Burdick, R. K.; Borror, C. M.; Montgomery, D. C.",
+  "year": 2005,
+  "title": "Design and Analysis of Gauge R&R Studies: Making Decisions with Confidence Intervals in Random and Mixed ANOVA Models",
+  "venue": "SIAM / ASA",
+  "doi": "10.1137/1.9780898718379",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R96",
+  "type": "article",
+  "authors": "Satterthwaite, F. E.",
+  "year": 1946,
+  "title": "An approximate distribution of estimates of variance components",
+  "venue": "Biometrics Bulletin",
+  "vol": "2",
+  "issue": "6",
+  "pages": "110-114",
+  "doi": "10.2307/3002019",
+  "wp": [
+   "03",
+   "06"
+  ]
+ },
+ {
+  "id": "R97",
+  "type": "article",
+  "authors": "Welch, B. L.",
+  "year": 1947,
+  "title": "The generalization of 'Student's' problem when several different population variances are involved",
+  "venue": "Biometrika",
+  "vol": "34",
+  "issue": "1-2",
+  "pages": "28-35",
+  "doi": "10.1093/biomet/34.1-2.28",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R98",
+  "type": "article",
+  "authors": "Graybill, F. A.; Wang, C.-M.",
+  "year": 1980,
+  "title": "Confidence intervals on nonnegative linear combinations of variances",
+  "venue": "Journal of the American Statistical Association",
+  "vol": "75",
+  "issue": "372",
+  "pages": "869-873",
+  "doi": "10.1080/01621459.1980.10477565",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R99",
+  "type": "article",
+  "authors": "Kenward, M. G.; Roger, J. H.",
+  "year": 1997,
+  "title": "Small sample inference for fixed effects from restricted maximum likelihood",
+  "venue": "Biometrics",
+  "vol": "53",
+  "issue": "3",
+  "pages": "983-997",
+  "doi": "10.2307/2533558",
+  "wp": [
+   "06",
+   "13"
+  ]
+ },
+ {
+  "id": "R100",
+  "type": "article",
+  "authors": "Box, G. E. P.; Hunter, J. S.",
+  "year": 1961,
+  "title": "The 2^(k-p) fractional factorial designs. Part I",
+  "venue": "Technometrics",
+  "vol": "3",
+  "issue": "3",
+  "pages": "311-351",
+  "doi": "10.1080/00401706.1961.10489951",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R101",
+  "type": "article",
+  "authors": "Plackett, R. L.; Burman, J. P.",
+  "year": 1946,
+  "title": "The design of optimum multifactorial experiments",
+  "venue": "Biometrika",
+  "vol": "33",
+  "issue": "4",
+  "pages": "305-325",
+  "doi": "10.1093/biomet/33.4.305",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R102",
+  "type": "article",
+  "authors": "Box, G. E. P.; Wilson, K. B.",
+  "year": 1951,
+  "title": "On the experimental attainment of optimum conditions",
+  "venue": "Journal of the Royal Statistical Society Series B",
+  "vol": "13",
+  "issue": "1",
+  "pages": "1-45",
+  "doi": "10.1111/j.2517-6161.1951.tb00067.x",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R103",
+  "type": "article",
+  "authors": "Box, G. E. P.; Behnken, D. W.",
+  "year": 1960,
+  "title": "Some new three level designs for the study of quantitative variables",
+  "venue": "Technometrics",
+  "vol": "2",
+  "issue": "4",
+  "pages": "455-475",
+  "doi": "10.1080/00401706.1960.10489912",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R104",
+  "type": "article",
+  "authors": "Fries, A.; Hunter, W. G.",
+  "year": 1980,
+  "title": "Minimum aberration 2^(k-p) designs",
+  "venue": "Technometrics",
+  "vol": "22",
+  "issue": "4",
+  "pages": "601-608",
+  "doi": "10.1080/00401706.1980.10486210",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R105",
+  "type": "article",
+  "authors": "Daniel, C.",
+  "year": 1959,
+  "title": "Use of half-normal plots in interpreting factorial two-level experiments",
+  "venue": "Technometrics",
+  "vol": "1",
+  "issue": "4",
+  "pages": "311-341",
+  "doi": "10.1080/00401706.1959.10489866",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R106",
+  "type": "article",
+  "authors": "Xiao, L.; Lin, D. K. J.; Bai, F.",
+  "year": 2012,
+  "title": "Constructing definitive screening designs using conference matrices",
+  "venue": "Journal of Quality Technology",
+  "vol": "44",
+  "issue": "1",
+  "pages": "2-8",
+  "doi": "10.1080/00224065.2012.11917877",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R107",
+  "type": "article",
+  "authors": "Scheffe, H.",
+  "year": 1958,
+  "title": "Experiments with mixtures",
+  "venue": "Journal of the Royal Statistical Society Series B",
+  "vol": "20",
+  "issue": "2",
+  "pages": "344-360",
+  "doi": "10.1111/j.2517-6161.1958.tb00299.x",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R108",
+  "type": "article",
+  "authors": "Jones, B.; Nachtsheim, C. J.",
+  "year": 2009,
+  "title": "Split-plot designs: What, why, and how",
+  "venue": "Journal of Quality Technology",
+  "vol": "41",
+  "issue": "4",
+  "pages": "340-361",
+  "doi": "10.1080/00224065.2009.11917790",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R109",
+  "type": "article",
+  "authors": "Hoenig, J. M.; Heisey, D. M.",
+  "year": 2001,
+  "title": "The abuse of power: The pervasive fallacy of power calculations for data analysis",
+  "venue": "The American Statistician",
+  "vol": "55",
+  "issue": "1",
+  "pages": "19-24",
+  "doi": "10.1198/000313001300339897",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R110",
+  "type": "article",
+  "authors": "Lenth, R. V.",
+  "year": 2001,
+  "title": "Some practical guidelines for effective sample size determination",
+  "venue": "The American Statistician",
+  "vol": "55",
+  "issue": "3",
+  "pages": "187-193",
+  "doi": "10.1198/000313001317098149",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R111",
+  "type": "article",
+  "authors": "O'Hagan, A.; Stevens, J. W.; Campbell, M. J.",
+  "year": 2005,
+  "title": "Assurance in clinical trial design",
+  "venue": "Pharmaceutical Statistics",
+  "vol": "4",
+  "issue": "3",
+  "pages": "187-201",
+  "doi": "10.1002/pst.175",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R112",
+  "type": "article",
+  "authors": "Lan, K. K. G.; DeMets, D. L.",
+  "year": 1983,
+  "title": "Discrete sequential boundaries for clinical trials",
+  "venue": "Biometrika",
+  "vol": "70",
+  "issue": "3",
+  "pages": "659-663",
+  "doi": "10.1093/biomet/70.3.659",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R113",
+  "type": "article",
+  "authors": "O'Brien, P. C.; Fleming, T. R.",
+  "year": 1979,
+  "title": "A multiple testing procedure for clinical trials",
+  "venue": "Biometrics",
+  "vol": "35",
+  "issue": "3",
+  "pages": "549-556",
+  "doi": "10.2307/2530245",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R114",
+  "type": "article",
+  "authors": "Pocock, S. J.",
+  "year": 1977,
+  "title": "Group sequential methods in the design and analysis of clinical trials",
+  "venue": "Biometrika",
+  "vol": "64",
+  "issue": "2",
+  "pages": "191-199",
+  "doi": "10.1093/biomet/64.2.191",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R115",
+  "type": "article",
+  "authors": "Ramdas, A.; Grunwald, P.; Vovk, V.; Shafer, G.",
+  "year": 2023,
+  "title": "Game-theoretic statistics and safe anytime-valid inference",
+  "venue": "Statistical Science",
+  "vol": "38",
+  "issue": "4",
+  "pages": "576-601",
+  "doi": "10.1214/23-STS894",
+  "wp": [
+   "08"
+  ]
+ },
+ {
+  "id": "R116",
+  "type": "article",
+  "authors": "Allan, D. W.",
+  "year": 1966,
+  "title": "Statistics of atomic frequency standards",
+  "venue": "Proceedings of the IEEE",
+  "vol": "54",
+  "issue": "2",
+  "pages": "221-230",
+  "doi": "10.1109/PROC.1966.4634",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R117",
+  "type": "article",
+  "authors": "El-Sheimy, N.; Hou, H.; Niu, X.",
+  "year": 2008,
+  "title": "Analysis and modeling of inertial sensors using Allan variance",
+  "venue": "IEEE Transactions on Instrumentation and Measurement",
+  "vol": "57",
+  "issue": "1",
+  "pages": "140-149",
+  "doi": "10.1109/TIM.2007.908635",
+  "wp": [
+   "10",
+   "16"
+  ]
+ },
+ {
+  "id": "R118",
+  "type": "article",
+  "authors": "Welch, P. D.",
+  "year": 1967,
+  "title": "The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms",
+  "venue": "IEEE Transactions on Audio and Electroacoustics",
+  "vol": "15",
+  "issue": "2",
+  "pages": "70-73",
+  "doi": "10.1109/TAU.1967.1161901",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R119",
+  "type": "article",
+  "authors": "Harris, F. J.",
+  "year": 1978,
+  "title": "On the use of windows for harmonic analysis with the discrete Fourier transform",
+  "venue": "Proceedings of the IEEE",
+  "vol": "66",
+  "issue": "1",
+  "pages": "51-83",
+  "doi": "10.1109/PROC.1978.10837",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R120",
+  "type": "article",
+  "authors": "Lomb, N. R.",
+  "year": 1976,
+  "title": "Least-squares frequency analysis of unequally spaced data",
+  "venue": "Astrophysics and Space Science",
+  "vol": "39",
+  "issue": "2",
+  "pages": "447-462",
+  "doi": "10.1007/BF00648343",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R121",
+  "type": "article",
+  "authors": "Scargle, J. D.",
+  "year": 1982,
+  "title": "Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data",
+  "venue": "The Astrophysical Journal",
+  "vol": "263",
+  "pages": "835-853",
+  "doi": "10.1086/160554",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R122",
+  "type": "article",
+  "authors": "Cooley, J. W.; Tukey, J. W.",
+  "year": 1965,
+  "title": "An algorithm for the machine calculation of complex Fourier series",
+  "venue": "Mathematics of Computation",
+  "vol": "19",
+  "issue": "90",
+  "pages": "297-301",
+  "doi": "10.1090/S0025-5718-1965-0178586-1",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R123",
+  "type": "article",
+  "authors": "Eichstaedt, S.; Elster, C.; Esward, T. J.; Hessling, J. P.",
+  "year": 2010,
+  "title": "Deconvolution filters for the analysis of dynamic measurement processes: a tutorial",
+  "venue": "Metrologia",
+  "vol": "47",
+  "issue": "5",
+  "pages": "522-533",
+  "doi": "10.1088/0026-1394/47/5/003",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R124",
+  "type": "article",
+  "authors": "Eichstaedt, S.; Wilkens, V.",
+  "year": 2016,
+  "title": "GUM2DFT - a software tool for uncertainty evaluation of transient signals in the frequency domain",
+  "venue": "Measurement Science and Technology",
+  "vol": "27",
+  "issue": "5",
+  "pages": "055001",
+  "doi": "10.1088/0957-0233/27/5/055001",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R125",
+  "type": "article",
+  "authors": "Elster, C.; Link, A.",
+  "year": 2008,
+  "title": "Uncertainty evaluation for dynamic measurements modelled by a linear time-invariant system",
+  "venue": "Metrologia",
+  "vol": "45",
+  "issue": "4",
+  "pages": "464-473",
+  "doi": "10.1088/0026-1394/45/4/013",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R126",
+  "type": "article",
+  "authors": "Link, A.; Elster, C.",
+  "year": 2009,
+  "title": "Uncertainty evaluation for IIR (infinite impulse response) filtering using a state-space approach",
+  "venue": "Measurement Science and Technology",
+  "vol": "20",
+  "issue": "5",
+  "pages": "055104",
+  "doi": "10.1088/0957-0233/20/5/055104",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R127",
+  "type": "book",
+  "authors": "Hansen, P. C.",
+  "year": 2010,
+  "title": "Discrete Inverse Problems: Insight and Algorithms",
+  "venue": "SIAM",
+  "doi": "10.1137/1.9780898718836",
+  "wp": [
+   "10",
+   "11"
+  ]
+ },
+ {
+  "id": "R128",
+  "type": "book",
+  "authors": "Percival, D. B.; Walden, A. T.",
+  "year": 1993,
+  "title": "Spectral Analysis for Physical Applications",
+  "venue": "Cambridge University Press",
+  "doi": "10.1017/CBO9780511622762",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R129",
+  "type": "proceedings",
+  "authors": "Julier, S. J.; Uhlmann, J. K.",
+  "year": 1997,
+  "title": "A non-divergent estimation algorithm in the presence of unknown correlations",
+  "venue": "Proceedings of the 1997 American Control Conference",
+  "pages": "2369-2373",
+  "doi": "10.1109/ACC.1997.609105",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R130",
+  "type": "book",
+  "authors": "Bar-Shalom, Y.; Li, X. R.; Kirubarajan, T.",
+  "year": 2002,
+  "title": "Estimation with Applications to Tracking and Navigation",
+  "venue": "Wiley",
+  "doi": "10.1002/0471221279",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R131",
+  "type": "article",
+  "authors": "Kennedy, M. C.; O'Hagan, A.",
+  "year": 2001,
+  "title": "Bayesian calibration of computer models",
+  "venue": "Journal of the Royal Statistical Society Series B",
+  "vol": "63",
+  "issue": "3",
+  "pages": "425-464",
+  "doi": "10.1111/1467-9868.00294",
+  "wp": [
+   "11",
+   "13"
+  ]
+ },
+ {
+  "id": "R132",
+  "type": "article",
+  "authors": "Brynjarsdottir, J.; O'Hagan, A.",
+  "year": 2014,
+  "title": "Learning about physical parameters: the importance of model discrepancy",
+  "venue": "Inverse Problems",
+  "vol": "30",
+  "issue": "11",
+  "pages": "114007",
+  "doi": "10.1088/0266-5611/30/11/114007",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R133",
+  "type": "article",
+  "authors": "Raue, A.; Kreutz, C.; Maiwald, T.; Bachmann, J.; Schilling, M.; Klingmueller, U.; Timmer, J.",
+  "year": 2009,
+  "title": "Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood",
+  "venue": "Bioinformatics",
+  "vol": "25",
+  "issue": "15",
+  "pages": "1923-1929",
+  "doi": "10.1093/bioinformatics/btp358",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R134",
+  "type": "web",
+  "authors": "Talts, S.; Betancourt, M.; Simpson, D.; Vehtari, A.; Gelman, A.",
+  "year": 2018,
+  "title": "Validating Bayesian inference algorithms with simulation-based calibration",
+  "venue": "arXiv:1804.06788",
+  "url": "https://arxiv.org/abs/1804.06788",
+  "wp": [
+   "11",
+   "17"
+  ]
+ },
+ {
+  "id": "R135",
+  "type": "book",
+  "authors": "Kaipio, J.; Somersalo, E.",
+  "year": 2005,
+  "title": "Statistical and Computational Inverse Problems",
+  "venue": "Springer",
+  "doi": "10.1007/b138659",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R136",
+  "type": "book",
+  "authors": "Pukelsheim, F.",
+  "year": 2006,
+  "title": "Optimal Design of Experiments",
+  "venue": "SIAM (Classics in Applied Mathematics 50)",
+  "doi": "10.1137/1.9780898719109",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R137",
+  "type": "article",
+  "authors": "Chaloner, K.; Verdinelli, I.",
+  "year": 1995,
+  "title": "Bayesian experimental design: A review",
+  "venue": "Statistical Science",
+  "vol": "10",
+  "issue": "3",
+  "pages": "273-304",
+  "doi": "10.1214/ss/1177009939",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R138",
+  "type": "article",
+  "authors": "Lindley, D. V.",
+  "year": 1956,
+  "title": "On a measure of the information provided by an experiment",
+  "venue": "The Annals of Mathematical Statistics",
+  "vol": "27",
+  "issue": "4",
+  "pages": "986-1005",
+  "doi": "10.1214/aoms/1177728069",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R139",
+  "type": "article",
+  "authors": "Ryan, K. J.",
+  "year": 2003,
+  "title": "Estimating expected information gains for experimental designs with application to the random fatigue-limit model",
+  "venue": "Journal of Computational and Graphical Statistics",
+  "vol": "12",
+  "issue": "3",
+  "pages": "585-603",
+  "doi": "10.1198/1061860032012",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R140",
+  "type": "article",
+  "authors": "Rainforth, T.; Foster, A.; Ivanova, D. R.; Bickford Smith, F.",
+  "year": 2024,
+  "title": "Modern Bayesian experimental design",
+  "venue": "Statistical Science",
+  "vol": "39",
+  "issue": "1",
+  "pages": "100-114",
+  "doi": "10.1214/23-STS915",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R141",
+  "type": "article",
+  "authors": "Kiefer, J.; Wolfowitz, J.",
+  "year": 1960,
+  "title": "The equivalence of two extremum problems",
+  "venue": "Canadian Journal of Mathematics",
+  "vol": "12",
+  "pages": "363-366",
+  "doi": "10.4153/CJM-1960-030-4",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R142",
+  "type": "article",
+  "authors": "Nemhauser, G. L.; Wolsey, L. A.; Fisher, M. L.",
+  "year": 1978,
+  "title": "An analysis of approximations for maximizing submodular set functions - I",
+  "venue": "Mathematical Programming",
+  "vol": "14",
+  "issue": "1",
+  "pages": "265-294",
+  "doi": "10.1007/BF01588971",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R143",
+  "type": "article",
+  "authors": "Howard, R. A.",
+  "year": 1966,
+  "title": "Information value theory",
+  "venue": "IEEE Transactions on Systems Science and Cybernetics",
+  "vol": "2",
+  "issue": "1",
+  "pages": "22-26",
+  "doi": "10.1109/TSSC.1966.300074",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R144",
+  "type": "article",
+  "authors": "Pendrill, L. R.",
+  "year": 2014,
+  "title": "Using measurement uncertainty in decision-making and conformity assessment",
+  "venue": "Metrologia",
+  "vol": "51",
+  "issue": "4",
+  "pages": "S206-S218",
+  "doi": "10.1088/0026-1394/51/4/S206",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R145",
+  "type": "article",
+  "authors": "Ades, A. E.; Lu, G.; Claxton, K.",
+  "year": 2004,
+  "title": "Expected value of sample information calculations in medical decision modeling",
+  "venue": "Medical Decision Making",
+  "vol": "24",
+  "issue": "2",
+  "pages": "207-227",
+  "doi": "10.1177/0272989X04263162",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R146",
+  "type": "web",
+  "authors": "Eurachem/CITAC",
+  "year": 2021,
+  "title": "Use of uncertainty information in compliance assessment, 2nd edition",
+  "venue": "Eurachem",
+  "url": "https://www.eurachem.org/index.php/publications/guides/uncertcompliance",
+  "wp": [
+   "14"
+  ],
+  "isbn": "978-0-948926-38-9"
+ },
+ {
+  "id": "R147",
+  "type": "standard",
+  "authors": "ISO",
+  "year": 2017,
+  "title": "ISO 14253-1:2017 Geometrical product specifications (GPS) - Inspection by measurement of workpieces and measuring equipment - Part 1: Decision rules for verifying conformity or nonconformity with specifications",
+  "venue": "ISO catalogue",
+  "url": "https://www.iso.org/standard/70137.html",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R148",
+  "type": "article",
+  "authors": "Ehrlich, C. D.; Rasberry, S. D.",
+  "year": 1998,
+  "title": "Metrological timelines in traceability",
+  "venue": "Journal of Research of the National Institute of Standards and Technology",
+  "vol": "103",
+  "issue": "1",
+  "pages": "93-105",
+  "doi": "10.6028/jres.103.005",
+  "wp": [
+   "15"
+  ]
+ },
+ {
+  "id": "R149",
+  "type": "article",
+  "authors": "Wilkinson, M. D. et al.",
+  "year": 2016,
+  "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+  "venue": "Scientific Data",
+  "vol": "3",
+  "pages": "160018",
+  "doi": "10.1038/sdata.2016.18",
+  "wp": [
+   "09"
+  ]
+ },
+ {
+  "id": "R150",
+  "type": "article",
+  "authors": "Rubin, D. B.",
+  "year": 1976,
+  "title": "Inference and missing data",
+  "venue": "Biometrika",
+  "vol": "63",
+  "issue": "3",
+  "pages": "581-592",
+  "doi": "10.1093/biomet/63.3.581",
+  "wp": [
+   "09"
+  ]
+ },
+ {
+  "id": "R151",
+  "type": "book",
+  "authors": "Little, R. J. A.; Rubin, D. B.",
+  "year": 2019,
+  "title": "Statistical Analysis with Missing Data, 3rd edition",
+  "venue": "Wiley",
+  "doi": "10.1002/9781119482260",
+  "wp": [
+   "09"
+  ]
+ },
+ {
+  "id": "R152",
+  "type": "article",
+  "authors": "Page, E. S.",
+  "year": 1954,
+  "title": "Continuous inspection schemes",
+  "venue": "Biometrika",
+  "vol": "41",
+  "issue": "1-2",
+  "pages": "100-115",
+  "doi": "10.1093/biomet/41.1-2.100",
+  "wp": [
+   "06",
+   "09"
+  ]
+ },
+ {
+  "id": "R153",
+  "type": "article",
+  "authors": "Roberts, S. W.",
+  "year": 1959,
+  "title": "Control chart tests based on geometric moving averages",
+  "venue": "Technometrics",
+  "vol": "1",
+  "issue": "3",
+  "pages": "239-250",
+  "doi": "10.1080/00401706.1959.10489860",
+  "wp": [
+   "06",
+   "09"
+  ]
+ },
+ {
+  "id": "R154",
+  "type": "article",
+  "authors": "Rousseeuw, P. J.; Croux, C.",
+  "year": 1993,
+  "title": "Alternatives to the median absolute deviation",
+  "venue": "Journal of the American Statistical Association",
+  "vol": "88",
+  "issue": "424",
+  "pages": "1273-1283",
+  "doi": "10.1080/01621459.1993.10476408",
+  "wp": [
+   "09"
+  ]
+ },
+ {
+  "id": "R155",
+  "type": "article",
+  "authors": "Mittaz, J.; Merchant, C. J.; Woolliams, E. R.",
+  "year": 2019,
+  "title": "Applying principles of metrology to historical Earth observations from satellites",
+  "venue": "Metrologia",
+  "vol": "56",
+  "issue": "3",
+  "pages": "032002",
+  "doi": "10.1088/1681-7575/ab1705",
+  "wp": [
+   "09",
+   "16"
+  ]
+ },
+ {
+  "id": "R156",
+  "type": "article",
+  "authors": "Luce, R. D.; Tukey, J. W.",
+  "year": 1964,
+  "title": "Simultaneous conjoint measurement: A new type of fundamental measurement",
+  "venue": "Journal of Mathematical Psychology",
+  "vol": "1",
+  "issue": "1",
+  "pages": "1-27",
+  "doi": "10.1016/0022-2496(64)90015-X",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R157",
+  "type": "article",
+  "authors": "Michell, J.",
+  "year": 1997,
+  "title": "Quantitative science and the definition of measurement in psychology",
+  "venue": "British Journal of Psychology",
+  "vol": "88",
+  "issue": "3",
+  "pages": "355-383",
+  "doi": "10.1111/j.2044-8295.1997.tb02641.x",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R158",
+  "type": "book",
+  "authors": "Mari, L.; Wilson, M.; Maul, A.",
+  "year": 2023,
+  "title": "Measurement Across the Sciences: Developing a Shared Concept System for Measurement, 2nd edition",
+  "venue": "Springer",
+  "doi": "10.1007/978-3-031-22448-5",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R159",
+  "type": "book",
+  "authors": "Roberts, F. S.",
+  "year": 1979,
+  "title": "Measurement Theory with Applications to Decisionmaking, Utility, and the Social Sciences",
+  "venue": "Addison-Wesley",
+  "wp": [
+   "02"
+  ]
+ },
+ {
+  "id": "R160",
+  "type": "report",
+  "authors": "Possolo, A.",
+  "year": 2015,
+  "title": "Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+  "venue": "NIST Technical Note 1900",
+  "doi": "10.6028/NIST.TN.1900",
+  "wp": [
+   "03",
+   "05"
+  ]
+ },
+ {
+  "id": "R161",
+  "type": "article",
+  "authors": "Possolo, A.; Iyer, H. K.",
+  "year": 2017,
+  "title": "Concepts and tools for the evaluation of measurement uncertainty",
+  "venue": "Review of Scientific Instruments",
+  "vol": "88",
+  "issue": "1",
+  "pages": "011301",
+  "doi": "10.1063/1.4974274",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R162",
+  "type": "article",
+  "authors": "Kacker, R.; Jones, A.",
+  "year": 2003,
+  "title": "On use of Bayesian statistics to make the Guide to the Expression of Uncertainty in Measurement consistent",
+  "venue": "Metrologia",
+  "vol": "40",
+  "issue": "5",
+  "pages": "235-248",
+  "doi": "10.1088/0026-1394/40/5/305",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R163",
+  "type": "article",
+  "authors": "Elster, C.",
+  "year": 2014,
+  "title": "Bayesian uncertainty analysis compared with the application of the GUM and its supplements",
+  "venue": "Metrologia",
+  "vol": "51",
+  "issue": "4",
+  "pages": "S159-S166",
+  "doi": "10.1088/0026-1394/51/4/S159",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R164",
+  "type": "article",
+  "authors": "Bich, W.; Cox, M. G.; Dybkaer, R.; Elster, C.; Estler, W. T.; Hibbert, B.; Imai, H.; Kool, W.; Michotte, C.; Nielsen, L.; Pendrill, L.; Sidney, S.; van der Veen, A. M. H.; Woeger, W.",
+  "year": 2012,
+  "title": "Revision of the 'Guide to the Expression of Uncertainty in Measurement'",
+  "venue": "Metrologia",
+  "vol": "49",
+  "issue": "6",
+  "pages": "702-705",
+  "doi": "10.1088/0026-1394/49/6/702",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R165",
+  "type": "article",
+  "authors": "Kragten, J.",
+  "year": 1994,
+  "title": "Tutorial review. Calculating standard deviations and confidence intervals with a universally applicable spreadsheet technique",
+  "venue": "The Analyst",
+  "vol": "119",
+  "issue": "10",
+  "pages": "2161-2165",
+  "doi": "10.1039/AN9941902161",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R166",
+  "type": "book",
+  "authors": "Willink, R.",
+  "year": 2013,
+  "title": "Measurement Uncertainty and Probability",
+  "venue": "Cambridge University Press",
+  "doi": "10.1017/CBO9781139135085",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R167",
+  "type": "article",
+  "authors": "Wuebbeler, G.; Harris, P. M.; Cox, M. G.; Elster, C.",
+  "year": 2010,
+  "title": "A two-stage procedure for determining the number of trials in the application of a Monte Carlo method for uncertainty evaluation",
+  "venue": "Metrologia",
+  "vol": "47",
+  "issue": "3",
+  "pages": "317-324",
+  "doi": "10.1088/0026-1394/47/3/023",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R168",
+  "type": "article",
+  "authors": "Harris, P. M.; Cox, M. G.",
+  "year": 2014,
+  "title": "On a Monte Carlo method for measurement uncertainty evaluation and its implementation",
+  "venue": "Metrologia",
+  "vol": "51",
+  "issue": "4",
+  "pages": "S176-S182",
+  "doi": "10.1088/0026-1394/51/4/S176",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R169",
+  "type": "report",
+  "authors": "Taylor, B. N.; Kuyatt, C. E.",
+  "year": 1994,
+  "title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+  "venue": "NIST Technical Note 1297",
+  "doi": "10.6028/NIST.TN.1297",
+  "wp": [
+   "03"
+  ]
+ },
+ {
+  "id": "R170",
+  "type": "article",
+  "authors": "Kaipio, J.; Somersalo, E.",
+  "year": 2007,
+  "title": "Statistical inverse problems: Discretization, model reduction and inverse crimes",
+  "venue": "Journal of Computational and Applied Mathematics",
+  "vol": "198",
+  "issue": "2",
+  "pages": "493-504",
+  "doi": "10.1016/j.cam.2005.09.027",
+  "wp": [
+   "11"
+  ]
+ },
+ {
+  "id": "R171",
+  "type": "article",
+  "authors": "Weise, K.; Huebel, K.; Rose, E.; Schlaeger, M.; Schrammel, D.; Taeschner, M.; Michel, R.",
+  "year": 2006,
+  "title": "Bayesian decision threshold, detection limit and confidence limits in ionising-radiation measurement",
+  "venue": "Radiation Protection Dosimetry",
+  "vol": "121",
+  "issue": "1",
+  "pages": "52-63",
+  "doi": "10.1093/rpd/ncl095",
+  "wp": [
+   "05"
+  ]
+ },
+ {
+  "id": "R172",
+  "type": "article",
+  "authors": "Cardinet, J.; Tourneur, Y.; Allal, L.",
+  "year": 1976,
+  "title": "The symmetry of generalizability theory: Applications to educational measurement",
+  "venue": "Journal of Educational Measurement",
+  "vol": "13",
+  "issue": "2",
+  "pages": "119-135",
+  "doi": "10.1111/j.1745-3984.1976.tb00003.x",
+  "wp": [
+   "06"
+  ]
+ },
+ {
+  "id": "R173",
+  "type": "book",
+  "authors": "Shavelson, R. J.; Webb, N. M.",
+  "year": 1991,
+  "title": "Generalizability Theory: A Primer",
+  "venue": "SAGE",
+  "wp": [
+   "06"
+  ],
+  "isbn": "0803937458"
+ },
+ {
+  "id": "R174",
+  "type": "book",
+  "authors": "Cornell, J. A.",
+  "year": 2002,
+  "title": "Experiments with Mixtures: Designs, Models, and the Analysis of Mixture Data, 3rd edition",
+  "venue": "Wiley",
+  "doi": "10.1002/9781118204221",
+  "wp": [
+   "07"
+  ]
+ },
+ {
+  "id": "R175",
+  "type": "book",
+  "authors": "Atkinson, A. C.; Donev, A. N.; Tobias, R. D.",
+  "year": 2007,
+  "title": "Optimum Experimental Designs, with SAS",
+  "venue": "Oxford University Press",
+  "doi": "10.1093/oso/9780199296590.001.0001",
+  "wp": [
+   "07",
+   "12"
+  ]
+ },
+ {
+  "id": "R176",
+  "type": "article",
+  "authors": "Thomson, D. J.",
+  "year": 1982,
+  "title": "Spectrum estimation and harmonic analysis",
+  "venue": "Proceedings of the IEEE",
+  "vol": "70",
+  "issue": "9",
+  "pages": "1055-1096",
+  "doi": "10.1109/PROC.1982.12433",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R177",
+  "type": "article",
+  "authors": "Strong, M.; Oakley, J. E.; Brennan, A.",
+  "year": 2014,
+  "title": "Estimating multiparameter partial expected value of perfect information from a probabilistic sensitivity analysis sample: A nonparametric regression approach",
+  "venue": "Medical Decision Making",
+  "vol": "34",
+  "issue": "3",
+  "pages": "311-326",
+  "doi": "10.1177/0272989X13505910",
+  "wp": [
+   "14"
+  ]
+ },
+ {
+  "id": "R178",
+  "type": "article",
+  "authors": "Rainforth, T.; Cornish, R.; Yang, H.; Warrington, A.; Wood, F.",
+  "year": 2018,
+  "title": "On nesting Monte Carlo estimators",
+  "venue": "Proceedings of the 35th International Conference on Machine Learning, PMLR 80",
+  "pages": "4267-4276",
+  "url": "https://proceedings.mlr.press/v80/rainforth18a.html",
+  "wp": [
+   "12",
+   "14"
+  ]
+ },
+ {
+  "id": "R179",
+  "type": "article",
+  "authors": "Krause, A.; Singh, A.; Guestrin, C.",
+  "year": 2008,
+  "title": "Near-optimal sensor placements in Gaussian processes: Theory, efficient algorithms and empirical studies",
+  "venue": "Journal of Machine Learning Research",
+  "vol": "9",
+  "pages": "235-284",
+  "url": "https://jmlr.org/papers/v9/krause08a.html",
+  "wp": [
+   "12"
+  ]
+ },
+ {
+  "id": "R180",
+  "type": "standard",
+  "authors": "IEEE",
+  "year": 2022,
+  "title": "IEEE Std 1139-2022 Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities",
+  "venue": "IEEE",
+  "url": "https://standards.ieee.org/ieee/1139/7585",
+  "wp": [
+   "10"
+  ]
+ },
+ {
+  "id": "R181",
+  "type": "standard",
+  "authors": "AIAG",
+  "year": 2010,
+  "title": "Measurement Systems Analysis Reference Manual, 4th edition",
+  "venue": "Automotive Industry Action Group",
+  "wp": [
+   "06"
+  ],
+  "isbn": "978-1-60-534211-5"
+ }
+]

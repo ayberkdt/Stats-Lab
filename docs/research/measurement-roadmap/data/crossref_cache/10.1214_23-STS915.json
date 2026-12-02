@@ -1,0 +1,1081 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T19:51:39Z",
+  "timestamp": 1795809099258,
+  "version": "4.11.3"
+ },
+ "reference-count": 171,
+ "publisher": "Institute of Mathematical Statistics",
+ "issue": "1",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Statist. Sci."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    1
+   ]
+  ]
+ },
+ "abstract": "<jats:p>Bayesian experimental design (BED) provides a powerful and general framework for optimizing the design of experiments. However, its deployment often poses substantial computational challenges that can undermine its practical use. In this review, we outline how recent advances have transformed our ability to overcome these challenges and thus utilize BED effectively, before discussing some areas for future development in the field.</jats:p>",
+ "DOI": "10.1214/23-sts915",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    19
+   ]
+  ],
+  "date-time": "2024-02-19T02:03:26Z",
+  "timestamp": 1708308206000
+ },
+ "page": "100-114",
+ "source": "Crossref",
+ "is-referenced-by-count": 122,
+ "title": [
+  "Modern Bayesian Experimental Design"
+ ],
+ "prefix": "10.1214",
+ "volume": "39",
+ "author": [
+  {
+   "given": "Tom",
+   "family": "Rainforth",
+   "sequence": "first",
+   "affiliation": [
+    {
+     "name": "Tom Rainforth is a Senior Researcher, Department of Statistics, University of Oxford, Oxford, UK"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Adam",
+   "family": "Foster",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Adam Foster is a Senior Researcher, Microsoft Research AI4Science, Cambridge, UK"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Desi R.",
+   "family": "Ivanova",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Desi R. Ivanova is a DPhil Student, University of Oxford, Oxford, UK"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Freddie",
+   "family": "Bickford Smith",
+   "sequence": "additional",
+   "affiliation": [
+    {
+     "name": "Freddie Bickford Smith is a DPhil Student, University of Oxford, Oxford, UK"
+    }
+   ],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "108",
+ "reference": [
+  {
+   "key": "82",
+   "unstructured": "<small>Kingma, D. P.</small> and <small>Welling, M.</small> (2014). Auto-encoding variational Bayes. In <i>International Conference on Learning Representations</i>."
+  },
+  {
+   "key": "2",
+   "unstructured": "<small>Atkinson, A. C.</small>, <small>Donev, A. N.</small> and <small>Tobias, R. D.</small> (2007). <i>Optimum Experimental Designs, with SAS</i>. <i>Oxford Statistical Science Series</i> <b>34</b>. Oxford Univ. Press, Oxford."
+  },
+  {
+   "key": "22",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Chaloner, K.</small> and <small>Larntz, K.</small> (1989). Optimal Bayesian design applied to logistic regression experiments. <i>J. Statist. Plann. Inference</i> <b>21</b> 191–208.",
+   "DOI": "10.1016/0378-3758(89)90004-9"
+  },
+  {
+   "key": "117",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Overstall, A. M.</small> and <small>Woods, D. C.</small> (2017). Bayesian design of experiments using approximate coordinate exchange. <i>Technometrics</i> <b>59</b> 458–470.",
+   "DOI": "10.1080/00401706.2016.1251495"
+  },
+  {
+   "key": "84",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Kleijn, B. J. K.</small> and <small>van der Vaart, A. W.</small> (2012). The Bernstein–Von-Mises theorem under misspecification. <i>Electron. J. Stat.</i> <b>6</b> 354–381.",
+   "DOI": "10.1214/12-EJS675"
+  },
+  {
+   "key": "17",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Brynjarsdóttir, J.</small> and <small>O’Hagan, A.</small> (2014). Learning about physical parameters: The importance of model discrepancy. <i>Inverse Probl.</i> <b>30</b> 114007, 24.",
+   "DOI": "10.1088/0266-5611/30/11/114007"
+  },
+  {
+   "key": "57",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GRÜNWALD, P.</small> and <small>VAN OMMEN, T.</small> (2017). Inconsistency of Bayesian inference for misspecified linear models, and a proposal for repairing it. <i>Bayesian Anal.</i> <b>12</b> 1069–1103.",
+   "DOI": "10.1214/17-BA1085"
+  },
+  {
+   "key": "50",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GILES, M. B.</small> and <small>SZPRUCH, L.</small> (2014). Antithetic multilevel Monte Carlo estimation for multi-dimensional SDEs without Lévy area simulation. <i>Ann. Appl. Probab.</i> <b>24</b> 1585–1620.",
+   "DOI": "10.1214/13-AAP957"
+  },
+  {
+   "key": "23",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>CHALONER, K.</small> and <small>VERDINELLI, I.</small> (1995). Bayesian experimental design: A review. <i>Statist. Sci.</i> <b>10</b> 273–304.",
+   "DOI": "10.1214/ss/1177009939"
+  },
+  {
+   "key": "34",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>ETZIONI, R.</small> and <small>KADANE, J. B.</small> (1993). Optimal experimental design for another’s analysis. <i>J. Amer. Statist. Assoc.</i> <b>88</b> 1404–1411.",
+   "DOI": "10.1080/01621459.1993.10476425"
+  },
+  {
+   "key": "10",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>BERNARDO, J.-M.</small> (1979). Expected information as expected utility. <i>Ann. Statist.</i> <b>7</b> 686–690.",
+   "DOI": "10.1214/aos/1176344689"
+  },
+  {
+   "key": "129",
+   "unstructured": "<small>REZENDE, D. J.</small>, <small>MOHAMED, S.</small> and <small>WIERSTRA, D.</small> (2014). Stochastic backpropagation and approximate inference in deep generative models. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "145",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>SHANNON, C. E.</small> (1948). A mathematical theory of communication. <i>Bell Syst. Tech. J.</i> <b>27</b> 379–423, 623–656.",
+   "DOI": "10.1002/j.1538-7305.1948.tb01338.x"
+  },
+  {
+   "key": "99",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LYNE, A.-M.</small>, <small>GIROLAMI, M.</small>, <small>ATCHADÉ, Y.</small>, <small>STRATHMANN, H.</small> and <small>SIMPSON, D.</small> (2015). On Russian roulette estimates for Bayesian inference with doubly-intractable likelihoods. <i>Statist. Sci.</i> <b>30</b> 443–467.",
+   "DOI": "10.1214/15-STS523"
+  },
+  {
+   "key": "135",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RYAN, E. G.</small>, <small>DROVANDI, C. C.</small>, <small>MCGREE, J. M.</small> and <small>PETTITT, A. N.</small> (2016). A review of modern computational algorithms for Bayesian optimal design. <i>Int. Stat. Rev.</i> <b>84</b> 128–154.",
+   "DOI": "10.1111/insr.12107"
+  },
+  {
+   "key": "131",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Robbins, H.</small> and <small>Monro, S.</small> (1951). A stochastic approximation method. <i>Ann. Math. Stat.</i> <b>22</b> 400–407.",
+   "DOI": "10.1214/aoms/1177729586"
+  },
+  {
+   "key": "14",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Blei, D. M.</small>, <small>Kucukelbir, A.</small> and <small>McAuliffe, J. D.</small> (2017). Variational inference: A review for statisticians. <i>J. Amer. Statist. Assoc.</i> <b>112</b> 859–877.",
+   "DOI": "10.1080/01621459.2017.1285773"
+  },
+  {
+   "key": "65",
+   "unstructured": "<small>Hoffman, M. D.</small>, <small>Blei, D. M.</small>, <small>Wang, C.</small> and <small>Paisley, J.</small> (2013). Stochastic variational inference. <i>J. Mach. Learn. Res.</i> <b>14</b> 1303–1347."
+  },
+  {
+   "key": "21",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Cavagnaro, D. R.</small>, <small>Myung, J. I.</small>, <small>Pitt, M. A.</small> and <small>Kujala, J. V.</small> (2010). Adaptive design optimization: A mutual information-based approach to model discrimination in cognitive science. <i>Neural Comput.</i> <b>22</b> 887–905.",
+   "DOI": "10.1162/neco.2009.02-09-959"
+  },
+  {
+   "key": "109",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Myung, J. I.</small>, <small>Cavagnaro, D. R.</small> and <small>Pitt, M. A.</small> (2013). A tutorial on adaptive design optimization. <i>J. Math. Psych.</i> <b>57</b> 53–67.",
+   "DOI": "10.1016/j.jmp.2013.05.005"
+  },
+  {
+   "key": "81",
+   "unstructured": "<small>Kingma, D. P.</small> and <small>Ba, J.</small> (2015). Adam: A method for stochastic optimization. In <i>International Conference on Learning Representations</i>."
+  },
+  {
+   "key": "94",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Lindley, D. V.</small> (1956). On a measure of the information provided by an experiment. <i>Ann. Math. Stat.</i> <b>27</b> 986–1005.",
+   "DOI": "10.1214/aoms/1177728069"
+  },
+  {
+   "key": "49",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Giles, M. B.</small> (2008). Multilevel Monte Carlo path simulation. <i>Oper. Res.</i> <b>56</b> 607–617.",
+   "DOI": "10.1287/opre.1070.0496"
+  },
+  {
+   "key": "63",
+   "unstructured": "<small>Hennig, P.</small> and <small>Schuler, C. J.</small> (2012). Entropy search for information-efficient global optimization. <i>J. Mach. Learn. Res.</i> <b>13</b> 1809–1837."
+  },
+  {
+   "key": "80",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>Kennedy, M. C.</small> and <small>O’Hagan, A.</small> (2001). Bayesian calibration of computer models. <i>J. R. Stat. Soc. Ser. B. Stat. Methodol.</i> <b>63</b> 425–464.",
+   "DOI": "10.1111/1467-9868.00294"
+  },
+  {
+   "key": "1",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>AMZAL, B.</small>, <small>BOIS, F. Y.</small>, <small>PARENT, E.</small> and <small>ROBERT, C. P.</small> (2006). Bayesian-optimal design via interacting particle systems. <i>J. Amer. Statist. Assoc.</i> <b>101</b> 773–785.",
+   "DOI": "10.1198/016214505000001159"
+  },
+  {
+   "key": "3",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>ATKINSON, A. C.</small> and <small>FEDOROV, V. V.</small> (1975). The design of experiments for discriminating between two rival models. <i>Biometrika</i> <b>62</b> 57–70.",
+   "DOI": "10.1093/biomet/62.1.57"
+  },
+  {
+   "key": "4",
+   "unstructured": "<small>BARBER, D.</small> and <small>AGAKOV, F.</small> (2003). The IM algorithm: A variational approach to information maximization. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "5",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>BARNARD, G. A.</small>, <small>JENKINS, G. M.</small> and <small>WINSTEN, C. B.</small> (1962). Likelihood inference and time series. <i>J. R. Stat. Soc</i>., <i>A</i>.",
+   "DOI": "10.2307/2982406"
+  },
+  {
+   "key": "6",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>BECK, J.</small>, <small>DIA, B. M.</small>, <small>ESPATH, L. F. R.</small>, <small>LONG, Q.</small> and <small>TEMPONE, R.</small> (2018). Fast Bayesian experimental design: Laplace-based importance sampling for the expected information gain. <i>Comput. Methods Appl. Mech. Engrg.</i> <b>334</b> 523–553.",
+   "DOI": "10.1016/j.cma.2018.01.053"
+  },
+  {
+   "key": "7",
+   "unstructured": "<small>BELGHAZI, M. I.</small>, <small>BARATIN, A.</small>, <small>RAJESHWAR, S.</small>, <small>OZAIR, S.</small>, <small>BENGIO, Y.</small>, <small>COURVILLE, A.</small> and <small>HJELM, D.</small> (2018). Mutual information neural estimation. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "8",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>BELUCH, W. H.</small>, <small>GENEWEIN, T.</small>, <small>NÜRNBERGER, A.</small> and <small>KÖHLER, J. M.</small> (2018). The power of ensembles for active learning in image classification. In <i>Conference on Computer Vision and Pattern Recognition</i>.",
+   "DOI": "10.1109/CVPR.2018.00976"
+  },
+  {
+   "key": "9",
+   "unstructured": "<small>BERGER, J. O.</small> and <small>WOLPERT, R. L.</small> (1984). <i>The Likelihood Principle</i>. <i>Institute of Mathematical Statistics Lecture Notes—Monograph Series</i> <b>6</b>. IMS, Hayward."
+  },
+  {
+   "key": "11",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>BHANOT, G.</small> and <small>KENNEDY, A. D.</small> (1984). Lattices, demons and the microcanonical ensemble. In <i>Progress in Gauge Field Theory</i> (<i>Cargèse</i>, 1983). <i>NATO Adv. Sci. Inst. Ser. B</i>: <i>Phys.</i> <b>115</b> 155–167. Plenum, New York.",
+   "DOI": "10.1007/978-1-4757-0280-4_6"
+  },
+  {
+   "key": "12",
+   "unstructured": "<small>BICKFORD SMITH, F.</small>, <small>KIRSCH, A.</small>, <small>FARQUHAR, S.</small>, <small>GAL, Y.</small>, <small>FOSTER, A.</small> and <small>RAINFORTH, T.</small> (2023). Prediction-oriented Bayesian active learning. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "13",
+   "unstructured": "<small>BLAU, T.</small>, <small>BONILLA, E. V.</small>, <small>CHADES, I.</small> and <small>DEZFOULI, A.</small> (2022). Optimizing sequential experimental design with deep reinforcement learning. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "15",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>BORTH, D. M.</small> (1975). A total entropy criterion for the dual problem of model discrimination and parameter estimation. <i>J. Roy. Statist. Soc. Ser. B</i> <b>37</b> 77–87.",
+   "DOI": "10.1111/j.2517-6161.1975.tb01032.x"
+  },
+  {
+   "key": "16",
+   "unstructured": "<small>BOX, G. E. P.</small> (1982). Choice of response surface design and alphabetic optimality. Technical Report, Univ. Wisconsin—Madison."
+  },
+  {
+   "key": "18",
+   "unstructured": "<small>BURDA, Y.</small>, <small>GROSSE, R.</small> and <small>SALAKHUTDINOV, R.</small> (2015). Importance weighted autoencoders. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:1509.00519\">arXiv:1509.00519</a>."
+  },
+  {
+   "key": "19",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>CARLIN, B. P.</small>, <small>KADANE, J. B.</small> and <small>GELFAND, A. E.</small> (1998). Approaches for optimal sequential decision analysis in clinical trials. <i>Biometrics</i>.",
+   "DOI": "10.2307/2533849"
+  },
+  {
+   "key": "20",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>CARLON, A. G.</small>, <small>DIA, B. M.</small>, <small>ESPATH, L.</small>, <small>LOPEZ, R. H.</small> and <small>TEMPONE, R.</small> (2020). Nesterov-aided stochastic gradient methods using Laplace approximation for Bayesian design optimization. <i>Comput. Methods Appl. Mech. Engrg.</i> <b>363</b> 112909, 27.",
+   "DOI": "10.1016/j.cma.2020.112909"
+  },
+  {
+   "key": "24",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>CHEN, R.-B.</small>, <small>CHANG, S.-P.</small>, <small>WANG, W.</small>, <small>TUNG, H.-C.</small> and <small>WONG, W. K.</small> (2015). Minimax optimal designs via particle swarm optimization methods. <i>Stat. Comput.</i> <b>25</b> 975–988.",
+   "DOI": "10.1007/s11222-014-9466-0"
+  },
+  {
+   "key": "25",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>CHENG, Y.</small> and <small>SHEN, Y.</small> (2005). Bayesian adaptive designs for clinical trials. <i>Biometrika</i> <b>92</b> 633–646.",
+   "DOI": "10.1093/biomet/92.3.633"
+  },
+  {
+   "key": "26",
+   "unstructured": "<small>CLYDE, M. A.</small>, <small>MÜLLER, P.</small> and <small>PARMIGIANI, G.</small> (1996). Exploring expected utility surfaces by Markov chains. Technical Report."
+  },
+  {
+   "key": "27",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>COOK, A. R.</small>, <small>GIBSON, G. J.</small> and <small>GILLIGAN, C. A.</small> (2008). Optimal observation times in experimental epidemic processes. <i>Biometrics</i> <b>64</b> 860–868.",
+   "DOI": "10.1111/j.1541-0420.2007.00931.x"
+  },
+  {
+   "key": "28",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>COVEY-CRUMP, P. A. K.</small> and <small>SILVEY, S. D.</small> (1970). Optimal regression designs with previous observations. <i>Biometrika</i> <b>57</b> 551–566.",
+   "DOI": "10.1093/biomet/57.3.551"
+  },
+  {
+   "key": "29",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>DEHIDENIYA, M. B.</small>, <small>DROVANDI, C. C.</small> and <small>MCGREE, J. M.</small> (2018). Optimal Bayesian design for discriminating between models with intractable likelihoods in epidemiology. <i>Comput. Statist. Data Anal.</i> <b>124</b> 277–297.",
+   "DOI": "10.1016/j.csda.2018.03.004"
+  },
+  {
+   "key": "30",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>DROVANDI, C. C.</small> and <small>PETTITT, A. N.</small> (2013). Bayesian experimental design for models with intractable likelihoods. <i>Biometrics</i> <b>69</b> 937–948.",
+   "DOI": "10.1111/biom.12081"
+  },
+  {
+   "key": "31",
+   "unstructured": "<small>DUFF, M. O.</small> (2002). Optimal learning: Computational procedures for Bayes-adaptive Markov decision processes. Ph.D. thesis, Univ. Massachusetts Amherst."
+  },
+  {
+   "key": "32",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>DUSHENKO, S.</small>, <small>AMBAL, K.</small> and <small>MCMICHAEL, R. D.</small> (2020). Sequential Bayesian experiment design for optically detected magnetic resonance of nitrogen-vacancy centers. <i>Appl. Phys. Rev.</i> <b>14</b>.",
+   "DOI": "10.1103/PhysRevApplied.14.054036"
+  },
+  {
+   "key": "33",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>ELFVING, G.</small> (1952). Optimum allocation in linear regression theory. <i>Ann. Math. Stat.</i> <b>23</b> 255–262.",
+   "DOI": "10.1214/aoms/1177729442"
+  },
+  {
+   "key": "35",
+   "unstructured": "<small>FANOURGAKIS, G. S.</small>, <small>KANAKIDOU, M.</small>, <small>NENES, A.</small>, <small>BAUER, S. E.</small>, <small>BERGMAN, T.</small>, <small>CARSLAW, K. S.</small>, <small>GRINI, A.</small>, <small>HAMILTON, D. S.</small>, <small>JOHNSON, J. S.</small> et al. (2019). Evaluation of global simulations of aerosol particle and cloud condensation nuclei number, with implications for cloud droplet formation. <i>Atmos. Chem. Phys.</i>"
+  },
+  {
+   "key": "36",
+   "unstructured": "<small>FARQUHAR, S.</small>, <small>GAL, Y.</small> and <small>RAINFORTH, T.</small> (2021). On statistical bias in active learning: How and when to fix it. In <i>International Conference on Learning Representations</i>."
+  },
+  {
+   "key": "37",
+   "unstructured": "<small>FENG, C.</small> (2015). Optimal Bayesian experimental design in the presence of model error. Master’s thesis, Massachusetts Institute of Technology."
+  },
+  {
+   "key": "38",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>FIRTH, D.</small> and <small>HINDE, J. P.</small> (1997). Parameter neutral optimum design for non-linear models. <i>J. Roy. Statist. Soc. Ser. B</i> <b>59</b> 799–811.",
+   "DOI": "10.1111/1467-9868.00097"
+  },
+  {
+   "key": "39",
+   "unstructured": "<small>FISHER, R. A.</small> (1926). The arrangement of field experiments. <i>J. Minist. Agric.</i>"
+  },
+  {
+   "key": "40",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>FISHER, R. A.</small> (1936). The design of experiments. <i>Br. Med. J.</i>",
+   "DOI": "10.2307/2300364"
+  },
+  {
+   "key": "41",
+   "unstructured": "<small>FOSTER, A.</small>, <small>IVANOVA, D. R.</small>, <small>MALIK, I.</small> and <small>RAINFORTH, T.</small> (2021). Deep adaptive design: Amortizing sequential Bayesian experimental design. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "42",
+   "unstructured": "<small>FOSTER, A.</small>, <small>JANKOWIAK, M.</small>, <small>BINGHAM, E.</small>, <small>HORSFALL, P.</small>, <small>TEH, Y. W.</small>, <small>RAINFORTH, T.</small> and <small>GOODMAN, N.</small> (2019). Variational Bayesian optimal experimental design. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "43",
+   "unstructured": "<small>FOSTER, A.</small>, <small>JANKOWIAK, M.</small>, <small>O’MEARA, M.</small>, <small>TEH, Y. W.</small> and <small>RAINFORTH, T.</small> (2020). A unified stochastic gradient approach to designing Bayesian-optimal experiments. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "44",
+   "unstructured": "<small>FOSTER, A. E.</small> (2021). Variational, Monte Carlo and policy-based approaches to Bayesian experimental design. Ph.D. thesis, Univ. Oxford."
+  },
+  {
+   "key": "45",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>FUDENBERG, D.</small>, <small>ROMANYUK, G.</small> and <small>STRACK, P.</small> (2017). Active learning with a misspecified prior. <i>Theor. Econ.</i> <b>12</b> 1155–1189.",
+   "DOI": "10.3982/te2480"
+  },
+  {
+   "key": "46",
+   "unstructured": "<small>GAL, Y.</small>, <small>ISLAM, R.</small> and <small>GHAHRAMANI, Z.</small> (2017). Deep Bayesian active learning with image data. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "47",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GELMAN, A.</small> (2008). Objections to Bayesian statistics. <i>Bayesian Anal.</i> <b>3</b> 445–449.",
+   "DOI": "10.1214/08-BA318"
+  },
+  {
+   "key": "48",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>GHAVAMZADEH, M.</small>, <small>MANNOR, S.</small>, <small>PINEAU, J.</small> and <small>TAMAR, A.</small> (2015). Bayesian reinforcement learning: A survey. <i>Found. Trends Mach. Learn.</i>",
+   "DOI": "10.1561/2200000049"
+  },
+  {
+   "key": "51",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GILLESPIE, C. S.</small> and <small>BOYS, R. J.</small> (2019). Efficient construction of Bayes optimal designs for stochastic process models. <i>Stat. Comput.</i> <b>29</b> 697–706.",
+   "DOI": "10.1007/s11222-018-9833-3"
+  },
+  {
+   "key": "52",
+   "unstructured": "<small>GO, J.</small> and <small>ISAAC, T.</small> (2022). Robust expected information gain for optimal Bayesian experimental design using ambiguity sets. In <i>Conference on Uncertainty in Artificial Intelligence</i>."
+  },
+  {
+   "key": "53",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GODA, T.</small>, <small>HIRONAKA, T.</small> and <small>IWAMOTO, T.</small> (2020). Multilevel Monte Carlo estimation of expected information gains. <i>Stoch. Anal. Appl.</i> <b>38</b> 581–600.",
+   "DOI": "10.1080/07362994.2019.1705168"
+  },
+  {
+   "key": "54",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>GODA, T.</small>, <small>HIRONAKA, T.</small>, <small>KITADE, W.</small> and <small>FOSTER, A.</small> (2022). Unbiased MLMC stochastic gradient-based optimization of Bayesian experimental designs. <i>SIAM J. Sci. Comput.</i> <b>44</b> A286–A311.",
+   "DOI": "10.1137/20M1338848"
+  },
+  {
+   "key": "55",
+   "unstructured": "<small>GOLOVIN, D.</small>, <small>KRAUSE, A.</small> and <small>RAY, D.</small> (2010). Near-optimal Bayesian active learning with noisy observations. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "56",
+   "unstructured": "<small>GONZÁLEZ, J.</small>, <small>OSBORNE, M.</small> and <small>LAWRENCE, N.</small> (2016). GLASSES: Relieving the myopia of Bayesian optimisation. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "58",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>GUEZ, A.</small>, <small>SILVER, D.</small> and <small>DAYAN, P.</small> (2012). Efficient Bayes-adaptive reinforcement learning using sample-based search. In <i>Conference on Neural Information Processing Systems</i>.",
+   "DOI": "10.1613/jair.4117"
+  },
+  {
+   "key": "59",
+   "unstructured": "<small>GUO, Q.</small>, <small>CHEN, J.</small>, <small>WANG, D.</small>, <small>YANG, Y.</small>, <small>DENG, X.</small>, <small>HUANG, J.</small>, <small>CARIN, L.</small>, <small>LI, F.</small> and <small>TAO, C.</small> (2022). Tight mutual information estimation with contrastive Fenchel–Legendre optimization. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "60",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>HAINY, M.</small>, <small>DROVANDI, C. C.</small> and <small>MCGREE, J. M.</small> (2016). Likelihood-free extensions for Bayesian sequentially designed experiments. In <i>mODa</i> 11<i>—Advances in Model-Oriented Design and Analysis</i>.",
+   "DOI": "10.1007/978-3-319-31266-8_18"
+  },
+  {
+   "key": "61",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>HAMADA, M.</small>, <small>MARTZ, H. F.</small>, <small>REESE, C. S.</small> and <small>WILSON, A. G.</small> (2001). Finding near-optimal Bayesian experimental designs via genetic algorithms. <i>Amer. Statist.</i> <b>55</b> 175–181.",
+   "DOI": "10.1198/000313001317098121"
+  },
+  {
+   "key": "62",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>HAN, C.</small> and <small>CHALONER, K.</small> (2004). Bayesian experimental design for nonlinear mixed-effects models with application to HIV dynamics. <i>Biometrics</i> <b>60</b> 25–33.",
+   "DOI": "10.1111/j.0006-341X.2004.00148.x"
+  },
+  {
+   "key": "64",
+   "unstructured": "<small>HERNÁNDEZ-LOBATO, D.</small>, <small>HERNÁNDEZ-LOBATO, J.</small>, <small>SHAH, A.</small> and <small>ADAMS, R.</small> (2016). Predictive entropy search for multi-objective Bayesian optimization. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "66",
+   "unstructured": "<small>HOULSBY, N.</small>, <small>HUSZÁR, F.</small> and <small>GHAHRAMANI, Z.</small> (2011). Bayesian active learning for classification and preference learning. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:1112.5745\">arXiv:1112.5745</a>."
+  },
+  {
+   "key": "67",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>HUAN, X.</small> and <small>MARZOUK, Y. M.</small> (2013). Simulation-based optimal Bayesian experimental design for nonlinear systems. <i>J. Comput. Phys.</i> <b>232</b> 288–317.",
+   "DOI": "10.1016/j.jcp.2012.08.013"
+  },
+  {
+   "key": "68",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>HUAN, X.</small> and <small>MARZOUK, Y. M.</small> (2014). Gradient-based stochastic optimization methods in Bayesian experimental design. <i>Int. J. Uncertain. Quantif.</i> <b>4</b> 479–510.",
+   "DOI": "10.1615/Int.J.UncertaintyQuantification.2014006730"
+  },
+  {
+   "key": "69",
+   "unstructured": "<small>HUAN, X.</small> and <small>MARZOUK, Y. M.</small> (2016). Sequential Bayesian optimal experimental design via approximate dynamic programming. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:1604.08320\">arXiv:1604.08320</a>."
+  },
+  {
+   "key": "70",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>HUGHES-OLIVER, J. M.</small> (1998). Optimal designs for nonlinear models with correlated errors. <i>IMS Lecture Notes Monogr. Ser.</i>",
+   "DOI": "10.1214/lnms/1215456195"
+  },
+  {
+   "key": "71",
+   "unstructured": "<small>IGL, M.</small>, <small>ZINTGRAF, L.</small>, <small>LE, T. A.</small>, <small>WOOD, F.</small> and <small>WHITESON, S.</small> (2018). Deep variational reinforcement learning for POMDPs. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "72",
+   "unstructured": "<small>IVANOVA, D. R.</small>, <small>FOSTER, A.</small>, <small>KLEINEGESSE, S.</small>, <small>GUTMANN, M. U.</small> and <small>RAINFORTH, T.</small> (2021). Implicit deep adaptive design: Policy-based experimental design without likelihoods. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "73",
+   "unstructured": "<small>IVANOVA, D. R.</small>, <small>JENNINGS, J.</small>, <small>RAINFORTH, T.</small>, <small>ZHANG, C.</small> and <small>FOSTER, A.</small> (2023). CO-BED: Information-theoretic contextual optimization via Bayesian experimental design. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "74",
+   "unstructured": "<small>JIANG, S.</small>, <small>CHAI, H.</small>, <small>GONZALEZ, J.</small> and <small>GARNETT, R.</small> (2020). BINOCULARS for efficient, nonmyopic sequential experimental design. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "75",
+   "unstructured": "<small>JÖRKE, M.</small>, <small>LEE, J.</small> and <small>BRUNSKILL, E.</small> (2022). Simple regret minimization for contextual bandits using Bayesian optimal experimental design. In <i>ICML Workshop on “Adaptive Experimental Design and Active Learning in the Real World”</i>."
+  },
+  {
+   "key": "76",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KAPOOR, A.</small>, <small>GRAUMAN, K.</small>, <small>URTASUN, R.</small> and <small>DARRELL, T.</small> (2007). Active learning with Gaussian processes for object categorization. In <i>International Conference on Computer Vision</i>.",
+   "DOI": "10.1109/ICCV.2007.4408844"
+  },
+  {
+   "key": "77",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>KASY, M.</small> and <small>SAUTMANN, A.</small> (2021). Adaptive treatment assignment in experiments for policy choice. <i>Econometrica</i> <b>89</b> 113–132.",
+   "DOI": "10.3982/ecta17527"
+  },
+  {
+   "key": "78",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KENNAMER, N.</small>, <small>WALTON, S.</small> and <small>IHLER, A.</small> (2023). Design amortization for Bayesian optimal experimental design. In <i>AAAI Conference on Artificial Intelligence</i>.",
+   "DOI": "10.1609/aaai.v37i7.25992"
+  },
+  {
+   "key": "79",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KENNEDY, A. D.</small> and <small>KUTI, J.</small> (1985). Noise without noise: A new Monte Carlo method. <i>Phys. Rev. Lett.</i>",
+   "DOI": "10.1103/PhysRevLett.54.2473"
+  },
+  {
+   "key": "83",
+   "unstructured": "<small>KIRSCH, A.</small>, <small>VAN AMERSFOORT, J.</small> and <small>GAL, Y.</small> (2019). BatchBALD: Efficient and diverse batch acquisition for deep Bayesian active learning. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "85",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>KLEINEGESSE, S.</small>, <small>DROVANDI, C.</small> and <small>GUTMANN, M. U.</small> (2021). Sequential Bayesian experimental design for implicit models via mutual information. <i>Bayesian Anal.</i> <b>16</b> 773–802.",
+   "DOI": "10.1214/20-BA1225"
+  },
+  {
+   "key": "86",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KLEINEGESSE, S.</small> and <small>GUTMANN, M.</small> (2020). Bayesian experimental design for implicit models by mutual information neural estimation. In <i>International Conference on Machine Learning</i>.",
+   "DOI": "10.1214/20-BA1225"
+  },
+  {
+   "key": "87",
+   "unstructured": "<small>KLEINEGESSE, S.</small> and <small>GUTMANN, M. U.</small> (2019). Efficient Bayesian experimental design for implicit models. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "88",
+   "unstructured": "<small>KOSSEN, J.</small>, <small>FARQUHAR, S.</small>, <small>GAL, Y.</small> and <small>RAINFORTH, T.</small> (2021). Active testing: Sample-efficient model evaluation. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "89",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KOSSEN, J.</small>, <small>FARQUHAR, S.</small>, <small>GAL, Y.</small> and <small>RAINFORTH, T.</small> (2022). Active surrogate estimators: An active learning approach to label-efficient model evaluation. In <i>Conference on Neural Information Processing Systems</i>.",
+   "DOI": "10.52202/068431-1783"
+  },
+  {
+   "key": "90",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KUCK, H.</small>, <small>DE FREITAS, N.</small> and <small>DOUCET, A.</small> (2006). SMC samplers for Bayesian optimal nonlinear design. In <i>IEEE Nonlinear Statistical Signal Processing Workshop</i>.",
+   "DOI": "10.1109/NSSPW.2006.4378829"
+  },
+  {
+   "key": "91",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>KUHFELD, W. F.</small>, <small>TOBIAS, R. D.</small> and <small>GARRATT, M.</small> (1994). Efficient experimental design with marketing research applications. <i>J. Mark. Res.</i>",
+   "DOI": "10.2307/3151882"
+  },
+  {
+   "key": "92",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LEWI, J.</small>, <small>BUTERA, R.</small> and <small>PANINSKI, L.</small> (2009). Sequential optimal design of neurophysiology experiments. <i>Neural Comput.</i> <b>21</b> 619–687.",
+   "DOI": "10.1162/neco.2008.08-07-594"
+  },
+  {
+   "key": "93",
+   "unstructured": "<small>LIM, V.</small>, <small>NOVOSELLER, E.</small>, <small>ICHNOWSKI, J.</small>, <small>HUANG, H.</small> and <small>GOLDBERG, K.</small> (2022). Policy-based Bayesian experimental design for non-differentiable implicit models. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:2203.04272\">arXiv:2203.04272</a>."
+  },
+  {
+   "key": "95",
+   "unstructured": "<small>LINDLEY, D. V.</small> (1971). <i>Bayesian Statistics, a Review</i>. <i>Conference Board of the Mathematical Sciences Regional Conference Series in Applied Mathematics</i> <b>2</b>. SIAM, Philadelphia."
+  },
+  {
+   "key": "96",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LONG, Q.</small> (2022). Multimodal information gain in Bayesian design of experiments. <i>Comput. Statist.</i> <b>37</b> 865–885.",
+   "DOI": "10.1007/s00180-021-01145-9"
+  },
+  {
+   "key": "97",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LONG, Q.</small>, <small>SCAVINO, M.</small>, <small>TEMPONE, R.</small> and <small>WANG, S.</small> (2013). Fast estimation of expected information gains for Bayesian experimental designs based on Laplace approximations. <i>Comput. Methods Appl. Mech. Engrg.</i> <b>259</b> 24–39.",
+   "DOI": "10.1016/j.cma.2013.02.017"
+  },
+  {
+   "key": "98",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LOREDO, T. J.</small> (2004). Bayesian adaptive exploration. <i>AIP Conf. Proc.</i> <b>707</b> 330–346.",
+   "DOI": "10.1063/1.1751377"
+  },
+  {
+   "key": "100",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>LYU, J.</small>, <small>WANG, S.</small>, <small>BALIUS, T. E.</small>, <small>SINGH, I.</small>, <small>LEVIT, A.</small>, <small>MOROZ, Y. S.</small>, <small>O’MEARA, M. J.</small>, <small>CHE, T.</small>, <small>ALGAA, E.</small> et al. (2019). Ultra-large library docking for discovering new chemotypes. <i>Nature</i> <b>566</b> 224–229.",
+   "DOI": "10.1038/s41586-019-0917-9"
+  },
+  {
+   "key": "101",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>MACKAY, D. J. C.</small> (1992). Information-based objective functions for active data selection. <i>Neural Comput.</i>",
+   "DOI": "10.1162/neco.1992.4.4.590"
+  },
+  {
+   "key": "102",
+   "unstructured": "<small>MARGATINA, K.</small>, <small>BARRAULT, L.</small> and <small>ALETRAS, N.</small> (2021). Bayesian active learning with pretrained language models. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:2104.08320\">arXiv:2104.08320</a>."
+  },
+  {
+   "key": "103",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>MCLEISH, D.</small> (2011). A general method for debiasing a Monte Carlo estimator. <i>Monte Carlo Methods Appl.</i> <b>17</b> 301–315.",
+   "DOI": "10.1515/mcma.2011.013"
+  },
+  {
+   "key": "104",
+   "unstructured": "<small>MEDICAL OUTREACH SUBTEAM OF THE DRUG INFORMATION ASSOCIATION BAYESIAN SCIENTIFIC WORKING GROUP</small>, <small>CLARK, J.</small>, <small>MUHLEMANN, N.</small>, <small>NATANEGARA, F.</small>, <small>HARTLEY, A.</small>, <small>WENKERT, D.</small>, <small>WANG, F.</small>, <small>HARRELL, F. E.</small> and <small>BRAY, R.</small> (2022). Why are not there more Bayesian clinical trials? Perceived barriers and educational preferences among medical researchers involved in drug development. <i>Ther. Innov. Regul. Sci.</i>"
+  },
+  {
+   "key": "105",
+   "unstructured": "<small>MELENDEZ, J. A.</small>, <small>FURNSTAHL, R. J.</small>, <small>GRIESSHAMMER, H. W.</small>, <small>MCGOVERN, J. A.</small>, <small>PHILLIPS, D. R.</small> and <small>PRATOLA, M. T.</small> (2021). Designing optimal experiments: An application to proton Compton scattering. <i>Eur. Phys. J. A</i>."
+  },
+  {
+   "key": "106",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>MEYER, R. K.</small> and <small>NACHTSHEIM, C. J.</small> (1995). The coordinate-exchange algorithm for constructing exact optimal experimental designs. <i>Technometrics</i> <b>37</b> 60–69.",
+   "DOI": "10.2307/1269153"
+  },
+  {
+   "key": "107",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>MÜLLER, P.</small> (2005). Simulation based optimal design. In <i>Bayesian Thinking</i>: <i>Modeling and Computation</i>. <i>Handbook of Statist.</i> <b>25</b> 509–518. Elsevier, Amsterdam.",
+   "DOI": "10.1016/S0169-7161(05)25017-4"
+  },
+  {
+   "key": "108",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>MÜLLER, P.</small>, <small>SANSÓ, B.</small> and <small>DE IORIO, M.</small> (2004). Optimal Bayesian design by inhomogeneous Markov chain simulation. <i>J. Amer. Statist. Assoc.</i> <b>99</b> 788–798.",
+   "DOI": "10.1198/016214504000001123"
+  },
+  {
+   "key": "110",
+   "unstructured": "<small>NEISWANGER, W.</small>, <small>WANG, K. A.</small> and <small>ERMON, S.</small> (2021). Bayesian algorithm execution: Estimating computable properties of black-box functions using mutual information. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "111",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>NGUYEN, X.</small>, <small>WAINWRIGHT, M. J.</small> and <small>JORDAN, M. I.</small> (2010). Estimating divergence functionals and the likelihood ratio by convex risk minimization. <i>IEEE Trans. Inf. Theory</i> <b>56</b> 5847–5861.",
+   "DOI": "10.1109/TIT.2010.2068870"
+  },
+  {
+   "key": "112",
+   "unstructured": "<small>OSBAND, I.</small>, <small>ASGHARI, S. M.</small>, <small>VAN ROY, B.</small>, <small>MCALEESE, N.</small>, <small>ASLANIDES, J.</small> and <small>IRVING, G.</small> (2023). Fine-tuning language models via epistemic neural networks. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:2211.01568\">arXiv:2211.01568</a>."
+  },
+  {
+   "key": "113",
+   "unstructured": "<small>OUYANG, L.</small>, <small>TESSLER, M. H.</small>, <small>LY, D.</small> and <small>GOODMAN, N.</small> (2016). Practical optimal experiment design with probabilistic programs. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "114",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>OVERSTALL, A.</small> and <small>MCGREE, J.</small> (2020). Bayesian design of experiments for intractable likelihood models using coupled auxiliary models and multivariate emulation. <i>Bayesian Anal.</i> <b>15</b> 103–131.",
+   "DOI": "10.1214/19-BA1144"
+  },
+  {
+   "key": "115",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>OVERSTALL, A.</small> and <small>MCGREE, J.</small> (2022). Bayesian decision-theoretic design of experiments under an alternative model. <i>Bayesian Anal.</i> <b>17</b> 1021–1041.",
+   "DOI": "10.1214/21-ba1286"
+  },
+  {
+   "key": "116",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>OVERSTALL, A. M.</small> (2022). Properties of Fisher information gain for Bayesian design of experiments. <i>J. Statist. Plann. Inference</i> <b>218</b> 138–146.",
+   "DOI": "10.1016/j.jspi.2021.10.006"
+  },
+  {
+   "key": "118",
+   "unstructured": "<small>PACHECO, J.</small> and <small>FISHER, J.</small> (2019). Variational information planning for sequential decision making. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "119",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PALLMANN, P.</small>, <small>BEDDING, A. W.</small>, <small>CHOODARI-OSKOOEI, B.</small>, <small>DIMAIRO, M.</small>, <small>FLIGHT, L.</small>, <small>HAMPSON, L. V.</small>, <small>HOLMES, J.</small>, <small>MANDER, A. P.</small>, <small>ODONDI, L.</small> et al. (2018). Adaptive designs in clinical trials: Why use them, and how to run and report them. <i>BMC Med.</i> <b>16</b> 29.",
+   "DOI": "10.1186/s12916-018-1017-7"
+  },
+  {
+   "key": "120",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PANINSKI, L.</small> (2005). Asymptotic theory of information-theoretic experimental design. <i>Neural Comput.</i> <b>17</b> 1480–1507.",
+   "DOI": "10.1162/0899766053723032"
+  },
+  {
+   "key": "121",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PAPADIMITRIOU, C.</small> (2004). Optimal sensor placement methodology for parametric identification of structural systems. <i>J. Sound Vib.</i> <b>278</b> 923–947.",
+   "DOI": "10.1016/j.jsv.2003.10.063"
+  },
+  {
+   "key": "122",
+   "unstructured": "<small>PINSLER</small>, <small>GORDON</small>, <small>NALISNICK</small> and <small>HERNÁNDEZ-LOBATO</small> (2019). Bayesian batch active learning as sparse subset approximation. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "123",
+   "unstructured": "<small>POOLE, B.</small>, <small>OZAIR, S.</small>, <small>VAN DEN OORD, A.</small> and <small>ALEMI, A.</small> (2019). On variational bounds of mutual information. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "124",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PRANGLE, D.</small>, <small>HARBISHER, S.</small> and <small>GILLESPIE, C. S.</small> (2023). Bayesian experimental design without posterior calculations: An adversarial approach. <i>Bayesian Anal.</i> <b>18</b> 133–163.",
+   "DOI": "10.1214/22-ba1306"
+  },
+  {
+   "key": "125",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PRICE, D. J.</small>, <small>BEAN, N. G.</small>, <small>ROSS, J. V.</small> and <small>TUKE, J.</small> (2016). On the efficient determination of optimal Bayesian experimental designs using ABC: A case study in optimal observation of epidemics. <i>J. Statist. Plann. Inference</i> <b>172</b> 1–15.",
+   "DOI": "10.1016/j.jspi.2015.12.008"
+  },
+  {
+   "key": "126",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>PRICE, D. J.</small>, <small>BEAN, N. G.</small>, <small>ROSS, J. V.</small> and <small>TUKE, J.</small> (2018). An induced natural selection heuristic for finding optimal Bayesian experimental designs. <i>Comput. Statist. Data Anal.</i> <b>126</b> 112–124.",
+   "DOI": "10.1016/j.csda.2018.04.011"
+  },
+  {
+   "key": "127",
+   "unstructured": "<small>RAINFORTH, T.</small> (2017). Automating inference, learning, and design using probabilistic programming. Ph.D. thesis, Univ. Oxford."
+  },
+  {
+   "key": "128",
+   "unstructured": "<small>RAINFORTH, T.</small>, <small>CORNISH, R.</small>, <small>YANG, H.</small> and <small>WARRINGTON, A.</small> (2018). On nesting Monte Carlo estimators. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "130",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RHEE, C.-H.</small> and <small>GLYNN, P. W.</small> (2015). Unbiased estimation with square root convergence for SDE models. <i>Oper. Res.</i> <b>63</b> 1026–1043.",
+   "DOI": "10.1287/opre.2015.1404"
+  },
+  {
+   "key": "132",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>ROBERTSON, D. S.</small>, <small>LEE, K. M.</small>, <small>LÓPEZ-KOLKOVSKA, B. C.</small> and <small>VILLAR, S. S.</small> (2023). Response-adaptive randomization in clinical trials: From myths to practical considerations. <i>Statist. Sci.</i> <b>38</b> 185–208.",
+   "DOI": "10.1214/22-sts865"
+  },
+  {
+   "key": "133",
+   "unstructured": "<small>ROSS, S.</small>, <small>CHAIB-DRAA, B.</small> and <small>PINEAU, J.</small> (2007). Bayes-adaptive POMDPs. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "134",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RUBERG, S. J.</small>, <small>BECKERS, F.</small>, <small>HEMMINGS, R.</small>, <small>HONIG, P.</small>, <small>IRONY, T.</small>, <small>LAVANGE, L.</small>, <small>LIEBERMAN, G.</small>, <small>MAYNE, J.</small> and <small>MOSCICKI, R.</small> (2023). Application of Bayesian approaches in drug development: Starting a virtuous cycle. <i>Nat. Rev. Drug Discov.</i> <b>22</b> 235–250.",
+   "DOI": "10.1038/s41573-023-00638-0"
+  },
+  {
+   "key": "136",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>RYAN, E. G.</small>, <small>DROVANDI, C. C.</small> and <small>PETTITT, A. N.</small> (2015). Fully Bayesian experimental design for pharmacokinetic studies. <i>Entropy</i>.",
+   "DOI": "10.3390/e17031063"
+  },
+  {
+   "key": "137",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RYAN, E. G.</small>, <small>DROVANDI, C. C.</small>, <small>THOMPSON, M. H.</small> and <small>PETTITT, A. N.</small> (2014). Towards Bayesian experimental design for nonlinear models that require a large number of sampling times. <i>Comput. Statist. Data Anal.</i> <b>70</b> 45–60.",
+   "DOI": "10.1016/j.csda.2013.08.017"
+  },
+  {
+   "key": "138",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RYAN, K. J.</small> (2003). Estimating expected information gains for experimental designs with application to the random fatigue-limit model. <i>J. Comput. Graph. Statist.</i> <b>12</b> 585–603.",
+   "DOI": "10.1198/1061860032012"
+  },
+  {
+   "key": "139",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>RYAN, T. P.</small> and <small>MORGAN, J. P.</small> (2007). Modern experimental design. <i>J. Stat. Theory Pract.</i>",
+   "DOI": "10.1002/0470074353"
+  },
+  {
+   "key": "140",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>SCHMIDHUBER, J.</small> (2010). Formal theory of creativity, fun, and intrinsic motivation (1990–2010). <i>IEEE Trans. Auton. Ment. Dev.</i>",
+   "DOI": "10.1109/TAMD.2010.2056368"
+  },
+  {
+   "key": "141",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>SEBASTIANI, P.</small> and <small>WYNN, H. P.</small> (2000). Maximum entropy sampling and optimal Bayesian experimental design. <i>J. R. Stat. Soc. Ser. B. Stat. Methodol.</i> <b>62</b> 145–157.",
+   "DOI": "10.1111/1467-9868.00225"
+  },
+  {
+   "key": "142",
+   "unstructured": "<small>SETTLES, B.</small> (2009). Active learning literature survey. Technical Report, Univ. Wisconsin—Madison."
+  },
+  {
+   "key": "143",
+   "unstructured": "<small>SHABABO, B.</small>, <small>PAIGE, B.</small>, <small>PAKMAN, A.</small> and <small>PANINSKI, L.</small> (2013). Bayesian inference and online experimental design for mapping neural microcircuits. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "144",
+   "unstructured": "<small>SHAHRIARI, B.</small>, <small>SWERSKY, K.</small>, <small>WANG, Z.</small>, <small>ADAMS, R. P.</small> and <small>DE FREITAS, N.</small> (2015). Taking the human out of the loop: A review of Bayesian optimization. <i>Proc. IEEE</i>."
+  },
+  {
+   "key": "146",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>SHEN, W.</small> and <small>HUAN, X.</small> (2023). Bayesian sequential optimal experimental design for nonlinear models using policy gradient reinforcement learning. <i>Comput. Methods Appl. Mech. Engrg.</i> <b>416</b> Paper No. 116304, 28.",
+   "DOI": "10.1016/j.cma.2023.116304"
+  },
+  {
+   "key": "147",
+   "unstructured": "<small>SHEN, Y.</small>, <small>YUN, H.</small>, <small>LIPTON, Z. C.</small>, <small>KRONROD, Y.</small> and <small>ANANDKUMAR, A.</small> (2018). Deep active learning for named entity recognition. In <i>International Conference on Learning Representations</i>."
+  },
+  {
+   "key": "148",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>SIDDHANT, A.</small> and <small>LIPTON, Z. C.</small> (2018). Deep Bayesian active learning for natural language processing: Results of a large-scale empirical study. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:1808.05697\">arXiv:1808.05697</a>.",
+   "DOI": "10.18653/v1/D18-1318"
+  },
+  {
+   "key": "149",
+   "unstructured": "<small>SLOMAN, S. J.</small>, <small>OPPENHEIMER, D. M.</small>, <small>BROOMELL, S. B.</small> and <small>SHALIZI, C. R.</small> (2022). Characterizing the robustness of Bayesian adaptive experimental designs to active learning bias. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:2205.13698\">arXiv:2205.13698</a>."
+  },
+  {
+   "key": "150",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>SMITH, K.</small> (1918). On the standard deviations of adjusted and interpolated values of an observed polynomial function and its constants and the guidance they give towards a proper choice of the distribution of observations. <i>Biometrika</i>.",
+   "DOI": "10.2307/2331929"
+  },
+  {
+   "key": "151",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>STROUD, J. R.</small>, <small>MÜLLER, P.</small> and <small>ROSNER, G. L.</small> (2001). Optimal sampling times in population pharmacokinetic studies. <i>J. R. Stat. Soc. Ser. C. Appl. Stat.</i> <b>50</b> 345–359.",
+   "DOI": "10.1111/1467-9876.00239"
+  },
+  {
+   "key": "152",
+   "unstructured": "<small>STUHLMÜLLER, A.</small>, <small>TAYLOR, J.</small> and <small>GOODMAN, N.</small> (2013). Learning stochastic inverses. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "153",
+   "unstructured": "<small>SUN, Y.</small>, <small>GOMEZ, F.</small> and <small>SCHMIDHUBER, J.</small> (2011). Planning to be surprised: Optimal Bayesian exploration in dynamic environments. In <i>International Conference on Artificial General Intelligence</i>."
+  },
+  {
+   "key": "154",
+   "unstructured": "<small>SUTTON, R. S.</small> and <small>BARTO, A. G.</small> (2018). <i>Reinforcement Learning</i>: <i>An Introduction</i>, 2nd ed. <i>Adaptive Computation and Machine Learning</i>. MIT Press, Cambridge."
+  },
+  {
+   "key": "155",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>SZEPESVÁRI, C.</small> (2010). <i>Algorithms for Reinforcement Learning</i>. <i>Synthesis Lectures on Artificial Intelligence and Machine Learning</i>. Springer, Cham.",
+   "DOI": "10.1007/978-3-031-01551-9"
+  },
+  {
+   "key": "156",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>THOMAS, O.</small>, <small>DUTTA, R.</small>, <small>CORANDER, J.</small>, <small>KASKI, S.</small> and <small>GUTMANN, M. U.</small> (2022). Likelihood-free inference by ratio estimation. <i>Bayesian Anal.</i> <b>17</b> 1–31.",
+   "DOI": "10.1214/20-ba1238"
+  },
+  {
+   "key": "157",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>TSUTAKAWA, R. K.</small> (1972). Design of experiment for bioassay. <i>J. Amer. Statist. Assoc.</i>",
+   "DOI": "10.1080/01621459.1972.10481253"
+  },
+  {
+   "key": "158",
+   "unstructured": "<small>US FOOD AND DRUG ADMINISTRATION</small> (2019). Adaptive designs for clinical trials of drugs and biologics: Guidance for industry."
+  },
+  {
+   "key": "159",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>VAN DEN BERG, J.</small>, <small>CURTIS, A.</small> and <small>TRAMPERT, J.</small> (2003). Optimal nonlinear Bayesian experimental design: An application to amplitude versus offset experiments. <i>Geophys. J. Int.</i>",
+   "DOI": "10.1046/j.1365-246X.2003.02048.x"
+  },
+  {
+   "key": "160",
+   "unstructured": "<small>VAN DEN OORD, A.</small>, <small>LI, Y.</small> and <small>VINYALS, O.</small> (2018). Representation learning with contrastive predictive coding. arXiv preprint. Available at <a href=\"https://arxiv.org/abs/arXiv:1807.03748\">arXiv:1807.03748</a>."
+  },
+  {
+   "key": "161",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>VANLIER, J.</small>, <small>TIEMANN, C. A.</small>, <small>HILBERS, P. A. J.</small> and <small>VAN RIEL, N. A. W.</small> (2012). A Bayesian approach to targeted experiment design. <i>Bioinformatics</i>.",
+   "DOI": "10.1093/bioinformatics/bts092"
+  },
+  {
+   "key": "162",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>VINCENT, B. T.</small> and <small>RAINFORTH, T.</small> (2017). The DARC Toolbox: Automated, flexible, and efficient delayed and risky choice experiments using Bayesian adaptive design. PsyArXiv preprint.",
+   "DOI": "10.31234/osf.io/yehjb"
+  },
+  {
+   "key": "163",
+   "unstructured": "<small>VON KÜGELGEN, J.</small>, <small>RUBENSTEIN, P. K.</small>, <small>SCHÖLKOPF, B.</small> and <small>WELLER, A.</small> (2019). Optimal experimental design via Bayesian optimization: Active causal structure learning for Gaussian process networks. In <i>NeurIPS Workshop on “Do the Right Thing</i>: <i>Machine Learning and Causal Inference for Improved Decision Making”</i>."
+  },
+  {
+   "key": "164",
+   "doi-asserted-by": "publisher",
+   "unstructured": "<small>WALKER, S. G.</small> (2016). Bayesian information in an experiment and the Fisher information distance. <i>Statist. Probab. Lett.</i> <b>112</b> 5–9.",
+   "DOI": "10.1016/j.spl.2016.01.014"
+  },
+  {
+   "key": "165",
+   "unstructured": "<small>WANG, Z.</small> and <small>JEGELKA, S.</small> (2017). Max-value entropy search for efficient Bayesian optimization. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "166",
+   "doi-asserted-by": "crossref",
+   "unstructured": "<small>WATSON, A. B.</small> (2017). QUEST<b>+</b>: A general multidimensional Bayesian adaptive psychometric method. <i>Int. J. Comput. Vis.</i>",
+   "DOI": "10.1167/17.3.10"
+  },
+  {
+   "key": "167",
+   "unstructured": "<small>WITTLER, N.</small>, <small>ROY, F.</small>, <small>PACK, K.</small>, <small>WERNINGHAUS, M.</small>, <small>ROY, A. S.</small>, <small>EGGER, D. J.</small>, <small>FILIPP, S.</small>, <small>WILHELM, F. K.</small> and <small>MACHNES, S.</small> (2021). Integrated tool set for control, calibration, and characterization of quantum devices applied to superconducting qubits. <i>Phys. Rev</i>., <i>A</i>."
+  },
+  {
+   "key": "168",
+   "unstructured": "<small>ZHANG, J.</small>, <small>BI, S.</small> and <small>ZHANG, G.</small> (2021). A scalable gradient-free method for Bayesian experimental design with implicit models. In <i>International Conference on Artificial Intelligence and Statistics</i>."
+  },
+  {
+   "key": "169",
+   "unstructured": "<small>ZHENG, S.</small>, <small>HAYDEN, D.</small>, <small>PACHECO, J.</small> and <small>FISHER, J. W. III</small> (2020). Sequential Bayesian experimental design with variable cost structure. In <i>Conference on Neural Information Processing Systems</i>."
+  },
+  {
+   "key": "170",
+   "unstructured": "<small>ZHENG, S.</small>, <small>PACHECO, J.</small> and <small>FISHER, J.</small> (2018). A robust approach to sequential information theoretic planning. In <i>International Conference on Machine Learning</i>."
+  },
+  {
+   "key": "171",
+   "unstructured": "<small>ZHOU, X.</small>, <small>LIU, S.</small>, <small>KIM, E. S.</small>, <small>HERBST, R. S.</small> and <small>LEE, J. J.</small> (2008). Bayesian adaptive design for targeted therapy development in lung cancer—a step toward personalized medicine. <i>Clin. Trials</i>."
+  }
+ ],
+ "container-title": [
+  "Statistical Science"
+ ],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    7
+   ]
+  ],
+  "date-time": "2026-10-07T17:56:05Z",
+  "timestamp": 1791395765000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://projecteuclid.org/journals/statistical-science/volume-39/issue-1/Modern-Bayesian-Experimental-Design/10.1214/23-STS915.full"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    1
+   ]
+  ]
+ },
+ "references-count": 171,
+ "journal-issue": {
+  "issue": "1",
+  "published-online": {
+   "date-parts": [
+    [
+     2024,
+     2,
+     1
+    ]
+   ]
+  }
+ },
+ "URL": "https://doi.org/10.1214/23-sts915",
+ "relation": {},
+ "ISSN": [
+  "0883-4237",
+  "2168-8745"
+ ],
+ "issn-type": [
+  {
+   "value": "0883-4237",
+   "type": "print"
+  },
+  {
+   "value": "2168-8745",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2024,
+    2,
+    1
+   ]
+  ]
+ }
+}

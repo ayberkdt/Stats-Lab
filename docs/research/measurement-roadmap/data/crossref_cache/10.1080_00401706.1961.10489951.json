@@ -1,0 +1,283 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    14
+   ]
+  ],
+  "date-time": "2026-10-14T11:51:32Z",
+  "timestamp": 1791978692711,
+  "version": "4.4.0"
+ },
+ "reference-count": 17,
+ "publisher": "Informa UK Limited",
+ "issue": "3",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Technometrics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1961,
+    8
+   ]
+  ]
+ },
+ "DOI": "10.1080/00401706.1961.10489951",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2012,
+    4,
+    30
+   ]
+  ],
+  "date-time": "2012-04-30T17:51:24Z",
+  "timestamp": 1335808284000
+ },
+ "page": "311-351",
+ "source": "Crossref",
+ "is-referenced-by-count": 129,
+ "title": [
+  "The 2<sup><i>k</i></sup>—<sup><i>p</i></sup>Fractional Factorial Designs"
+ ],
+ "prefix": "10.1080",
+ "volume": "3",
+ "author": [
+  {
+   "given": "G. E.P.",
+   "family": "Box",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "J. S.",
+   "family": "Hunter",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "reference": [
+  {
+   "key": "CIT0001",
+   "volume": "35",
+   "author": "Yates F.",
+   "year": "1937",
+   "journal-title": "Imper. Bur. Soil Sci. Tech. Comm."
+  },
+  {
+   "key": "CIT0002",
+   "volume": "11",
+   "author": "Fisher R. A.",
+   "year": "1942",
+   "journal-title": "Ann. Eugen."
+  },
+  {
+   "key": "CIT0003",
+   "author": "Daniel C.",
+   "year": "1956",
+   "journal-title": "Proc. 3rd Berkeley Symp. V."
+  },
+  {
+   "key": "CIT0004",
+   "volume": "12",
+   "author": "Finney D. J.",
+   "year": "1945",
+   "journal-title": "Ann. Eugen."
+  },
+  {
+   "key": "CIT0005",
+   "volume": "35",
+   "author": "Brownlce K. A.",
+   "year": "1948",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0006",
+   "volume": "33",
+   "author": "Plackett R. L.",
+   "year": "1946",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0007",
+   "author": "Clatworthy W. H.",
+   "year": "1957",
+   "journal-title": "U. S. Dept. Comm. Nat. Bur. of Stnds., Applied Math."
+  },
+  {
+   "key": "CIT0008",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1093/biomet/34.3-4.255",
+   "volume": "34",
+   "author": "Kempthorne O.",
+   "year": "1947",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0009",
+   "volume": "5",
+   "author": "Bose R. C.",
+   "year": "1940",
+   "journal-title": "Sankhya"
+  },
+  {
+   "key": "CIT0010",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1080/00401706.1959.10489849",
+   "volume": "1",
+   "author": "Dykstra O.",
+   "year": "1959",
+   "journal-title": "Technometrics"
+  },
+  {
+   "key": "CIT0011",
+   "volume": "33",
+   "author": "Plackett R. L.",
+   "year": "1946",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0012",
+   "volume-title": "The Design of Experiments",
+   "author": "Fisher R. A.",
+   "year": "1935"
+  },
+  {
+   "key": "CIT0013",
+   "volume": "39",
+   "author": "Box G. E. P.",
+   "year": "1951",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0014",
+   "volume": "13",
+   "author": "Box G. E. P.",
+   "year": "1951",
+   "journal-title": "J. Roy. Stat. Soc, B."
+  },
+  {
+   "key": "CIT0015",
+   "volume-title": "“Applications of Statistical Methods to the Control of Quality in Industrial Production”",
+   "author": "Tippett L. H. C.",
+   "year": "1934"
+  },
+  {
+   "key": "CIT0016",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.2307/2983638",
+   "volume": "2",
+   "author": "Yates F.",
+   "year": "1935",
+   "journal-title": "J. Roy. Stat. Soc., Suppl."
+  },
+  {
+   "key": "CIT0017",
+   "volume": "9",
+   "author": "Rao C. R.",
+   "year": "1947",
+   "journal-title": "J. Roy. Stat. Soc., Suppl."
+  }
+ ],
+ "container-title": [
+  "Technometrics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://www.tandfonline.com/doi/pdf/10.1080/00401706.1961.10489951",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2017,
+    6,
+    20
+   ]
+  ],
+  "date-time": "2017-06-20T18:04:28Z",
+  "timestamp": 1497981868000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://www.tandfonline.com/doi/abs/10.1080/00401706.1961.10489951"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1961,
+    8
+   ]
+  ]
+ },
+ "references-count": 17,
+ "journal-issue": {
+  "issue": "3",
+  "published-print": {
+   "date-parts": [
+    [
+     1961,
+     8
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/00401706.1961.10489951"
+ ],
+ "URL": "https://doi.org/10.1080/00401706.1961.10489951",
+ "relation": {},
+ "ISSN": [
+  "0040-1706",
+  "1537-2723"
+ ],
+ "issn-type": [
+  {
+   "value": "0040-1706",
+   "type": "print"
+  },
+  {
+   "value": "1537-2723",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1961,
+    8
+   ]
+  ]
+ }
+}

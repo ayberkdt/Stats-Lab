@@ -1,0 +1,183 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    12,
+    1
+   ]
+  ],
+  "date-time": "2026-12-01T10:29:00Z",
+  "timestamp": 1796120940269,
+  "version": "4.11.3"
+ },
+ "reference-count": 2,
+ "publisher": "American Mathematical Society (AMS)",
+ "issue": "90",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Math. Comp."
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1965
+   ]
+  ]
+ },
+ "DOI": "10.1090/s0025-5718-1965-0178586-1",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2010,
+    6,
+    30
+   ]
+  ],
+  "date-time": "2010-06-30T14:16:58Z",
+  "timestamp": 1277907418000
+ },
+ "page": "297-301",
+ "source": "Crossref",
+ "is-referenced-by-count": 11662,
+ "title": [
+  "An algorithm for the machine calculation of complex Fourier series"
+ ],
+ "prefix": "10.1090",
+ "volume": "19",
+ "author": [
+  {
+   "given": "James W.",
+   "family": "Cooley",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "John W.",
+   "family": "Tukey",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "14",
+ "reference": [
+  {
+   "key": "1",
+   "unstructured": "G. E. P. Box, L. R. Connor, W. R. Cousins, O. L. Davies (Ed.), F. R. Hirnsworth & G. P. Silitto, The Design and Analysis of Industrial Experiments, Oliver & Boyd, Edinburgh, 1954."
+  },
+  {
+   "key": "2",
+   "doi-asserted-by": "crossref",
+   "unstructured": "I. J. Good, \"The interaction algorithm and practical Fourier series,\" J. Roy. Statist. Soc. Ser. B., v. 20, 1958, p. 361–372; Addendum, v. 22, 1960, p. 372–375. MR 21 #1674; MR 23 #A4231.",
+   "DOI": "10.1111/j.2517-6161.1960.tb00384.x"
+  }
+ ],
+ "container-title": [
+  "Mathematics of Computation"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/S0025-5718-1965-0178586-1.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  },
+  {
+   "URL": "https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/S0025-5718-1965-0178586-1.pdf",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2026,
+    4,
+    20
+   ]
+  ],
+  "date-time": "2026-04-20T15:24:31Z",
+  "timestamp": 1776698671000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1965
+   ]
+  ]
+ },
+ "references-count": 2,
+ "aliases": [
+  "10.2307/2003354",
+  "10.2307/2003354",
+  "10.2307/2003354"
+ ],
+ "journal-issue": {
+  "issue": "90",
+  "published-print": {
+   "date-parts": [
+    [
+     1965
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0025-5718-1965-0178586-1"
+ ],
+ "URL": "https://doi.org/10.1090/s0025-5718-1965-0178586-1",
+ "archive": [
+  "CLOCKSS",
+  "Portico"
+ ],
+ "relation": {},
+ "ISSN": [
+  "1088-6842",
+  "0025-5718"
+ ],
+ "issn-type": [
+  {
+   "value": "1088-6842",
+   "type": "electronic"
+  },
+  {
+   "value": "0025-5718",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1965
+   ]
+  ]
+ }
+}

@@ -1,0 +1,240 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    27
+   ]
+  ],
+  "date-time": "2026-11-27T04:40:15Z",
+  "timestamp": 1795754415512,
+  "version": "4.11.3"
+ },
+ "edition-number": "1",
+ "reference-count": 0,
+ "publisher": "Cambridge University Press",
+ "isbn-type": [
+  {
+   "value": "9780521355322",
+   "type": "print"
+  },
+  {
+   "value": "9780521435413",
+   "type": "print"
+  },
+  {
+   "value": "9780511622762",
+   "type": "electronic"
+  }
+ ],
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2009,
+      12,
+      4
+     ]
+    ],
+    "date-time": "2009-12-04T00:00:00Z",
+    "timestamp": 1259884800000
+   },
+   "content-version": "unspecified",
+   "delay-in-days": 6028,
+   "URL": "https://www.cambridge.org/core/terms"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "published-print": {
+  "date-parts": [
+   [
+    1993,
+    6,
+    3
+   ]
+  ]
+ },
+ "abstract": "<jats:p>This book is an up-to-date introduction to univariate spectral analysis at the graduate level, which reflects a new scientific awareness of spectral complexity, as well as the widespread use of spectral analysis on digital computers with considerable computational power. The text provides theoretical and computational guidance on the available techniques, emphasizing those that work in practice. Spectral analysis finds extensive application in the analysis of data arising in many of the physical sciences, ranging from electrical engineering and physics to geophysics and oceanography. A valuable feature of the text is that many examples are given showing the application of spectral analysis to real data sets. Special emphasis is placed on the multitaper technique, because of its practical success in handling spectra with intricate structure, and its power to handle data with or without spectral lines. The text contains a large number of exercises, together with an extensive bibliography.</jats:p>",
+ "DOI": "10.1017/cbo9780511622762",
+ "type": "monograph",
+ "created": {
+  "date-parts": [
+   [
+    2009,
+    12,
+    24
+   ]
+  ],
+  "date-time": "2009-12-24T04:41:50Z",
+  "timestamp": 1261629710000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 1551,
+ "title": [
+  "Spectral Analysis for Physical Applications"
+ ],
+ "prefix": "10.1017",
+ "author": [
+  {
+   "given": "Donald B.",
+   "family": "Percival",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Andrew T.",
+   "family": "Walden",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "56",
+ "published-online": {
+  "date-parts": [
+   [
+    2009,
+    12,
+    4
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2022,
+    10,
+    14
+   ]
+  ],
+  "date-time": "2022-10-14T21:47:14Z",
+  "timestamp": 1665784034000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.cambridge.org/core/product/identifier/9780511622762/type/book"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1993,
+    6,
+    3
+   ]
+  ]
+ },
+ "ISBN": [
+  "9780521355322",
+  "9780521435413",
+  "9780511622762"
+ ],
+ "references-count": 0,
+ "URL": "https://doi.org/10.1017/cbo9780511622762",
+ "relation": {
+  "has-part": [
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.006",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.013",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.001",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.011",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.010",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.005",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.003",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.007",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.014",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.008",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.009",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.002",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.004",
+    "asserted-by": "subject"
+   },
+   {
+    "id-type": "doi",
+    "id": "https://doi.org/10.1017/cbo9780511622762.012",
+    "asserted-by": "subject"
+   }
+  ]
+ },
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1993,
+    6,
+    3
+   ]
+  ]
+ }
+}

@@ -1,0 +1,265 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    26
+   ]
+  ],
+  "date-time": "2026-11-26T02:03:17Z",
+  "timestamp": 1795658597900,
+  "version": "4.11.3"
+ },
+ "reference-count": 10,
+ "publisher": "Elsevier BV",
+ "issue": "2",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      2007,
+      1,
+      1
+     ]
+    ],
+    "date-time": "2007-01-01T00:00:00Z",
+    "timestamp": 1167609600000
+   },
+   "content-version": "tdm",
+   "delay-in-days": 0,
+   "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+  },
+  {
+   "start": {
+    "date-parts": [
+     [
+      2013,
+      7,
+      17
+     ]
+    ],
+    "date-time": "2013-07-17T00:00:00Z",
+    "timestamp": 1374019200000
+   },
+   "content-version": "vor",
+   "delay-in-days": 2389,
+   "URL": "https://www.elsevier.com/open-access/userlicense/1.0/"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Journal of Computational and Applied Mathematics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    2007,
+    1
+   ]
+  ]
+ },
+ "DOI": "10.1016/j.cam.2005.09.027",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2006,
+    1,
+    27
+   ]
+  ],
+  "date-time": "2006-01-27T09:54:49Z",
+  "timestamp": 1138355689000
+ },
+ "page": "493-504",
+ "source": "Crossref",
+ "is-referenced-by-count": 492,
+ "title": [
+  "Statistical inverse problems: Discretization, model reduction and inverse crimes"
+ ],
+ "prefix": "10.1016",
+ "volume": "198",
+ "author": [
+  {
+   "given": "Jari",
+   "family": "Kaipio",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "Erkki",
+   "family": "Somersalo",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "78",
+ "reference": [
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib1",
+   "unstructured": "D. Calvetti, J. Kaipio, E. Somersalo, Aristotelian prior boundary conditions, Int. J. Math. Comp. Sci. 1 (2006) in press."
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib2",
+   "volume": "vol. 4",
+   "author": "Gelfand",
+   "year": "1964"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib3",
+   "article-title": "Statistical and Computational Inverse Problems",
+   "volume": "vol. 160",
+   "author": "Kaipio",
+   "year": "2004"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib4",
+   "unstructured": "S. Lasanen, Discretizations of generalized random variables with applications to inverse problems, Ann. Acad. Sci. Fenn. Dissertationes 2002."
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib5",
+   "doi-asserted-by": "crossref",
+   "first-page": "1537",
+   "DOI": "10.1088/0266-5611/20/5/013",
+   "article-title": "Can one use total variation prior for edge-preserving Bayesian inversion?",
+   "volume": "20",
+   "author": "Lassas",
+   "year": "2004",
+   "journal-title": "Inverse Problems"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib6",
+   "doi-asserted-by": "crossref",
+   "first-page": "599",
+   "DOI": "10.1088/0266-5611/5/4/011",
+   "article-title": "Linear inverse problems for generalized random variables",
+   "volume": "5",
+   "author": "Lehtinen",
+   "year": "1989",
+   "journal-title": "Inverse Problems"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib7",
+   "doi-asserted-by": "crossref",
+   "first-page": "385",
+   "DOI": "10.1007/BF00533743",
+   "article-title": "Linear estimators and measurable linear transformations on a Hilbert space",
+   "volume": "65",
+   "author": "Mandelbaum",
+   "year": "1884",
+   "journal-title": "Z. Wahrsch. Verw. Gebiete"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib8",
+   "series-title": "Wavelets and Filter Banks",
+   "author": "Nguen",
+   "year": "1996"
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib9",
+   "unstructured": "H. Pikkarainen, A mathematical model for electrical impedance process tomography, Doctoral dissertation, Helsinki University of Technology, Espoo, Finland, 2005. ISBN 951-22-7651-8."
+  },
+  {
+   "key": "10.1016/j.cam.2005.09.027_bib10",
+   "unstructured": "Ju.A. Rozanov, Infinite-dimensional Gaussian Distributions, Proceedings of the Steklov Institute of Math 108 (1968) (English translation: AMS 1971)."
+  }
+ ],
+ "container-title": [
+  "Journal of Computational and Applied Mathematics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:S0377042705007296?httpAccept=text/xml",
+   "content-type": "text/xml",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  },
+  {
+   "URL": "https://api.elsevier.com/content/article/PII:S0377042705007296?httpAccept=text/plain",
+   "content-type": "text/plain",
+   "content-version": "vor",
+   "intended-application": "text-mining"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    1,
+    18
+   ]
+  ],
+  "date-time": "2019-01-18T15:59:21Z",
+  "timestamp": 1547827161000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://linkinghub.elsevier.com/retrieve/pii/S0377042705007296"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2007,
+    1
+   ]
+  ]
+ },
+ "references-count": 10,
+ "journal-issue": {
+  "issue": "2",
+  "published-print": {
+   "date-parts": [
+    [
+     2007,
+     1
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "S0377042705007296"
+ ],
+ "URL": "https://doi.org/10.1016/j.cam.2005.09.027",
+ "relation": {},
+ "ISSN": [
+  "0377-0427"
+ ],
+ "issn-type": [
+  {
+   "value": "0377-0427",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2007,
+    1
+   ]
+  ]
+ }
+}

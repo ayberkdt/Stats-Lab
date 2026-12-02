@@ -1,0 +1,262 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    28
+   ]
+  ],
+  "date-time": "2026-11-28T03:51:19Z",
+  "timestamp": 1795837879359,
+  "version": "4.11.3"
+ },
+ "reference-count": 19,
+ "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+ "issue": "2",
+ "license": [
+  {
+   "start": {
+    "date-parts": [
+     [
+      1966,
+      1,
+      1
+     ]
+    ],
+    "date-time": "1966-01-01T00:00:00Z",
+    "timestamp": -126230400000
+   },
+   "content-version": "vor",
+   "delay-in-days": 0,
+   "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+  }
+ ],
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Proc. IEEE"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1966
+   ]
+  ]
+ },
+ "DOI": "10.1109/proc.1966.4634",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2008,
+    6,
+    12
+   ]
+  ],
+  "date-time": "2008-06-12T11:15:51Z",
+  "timestamp": 1213269351000
+ },
+ "page": "221-230",
+ "source": "Crossref",
+ "is-referenced-by-count": 2281,
+ "title": [
+  "Statistics of atomic frequency standards"
+ ],
+ "prefix": "10.1109",
+ "volume": "54",
+ "author": [
+  {
+   "given": "D.W.",
+   "family": "Allan",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "263",
+ "reference": [
+  {
+   "key": "ref7s",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1016/S0065-2539(08)60931-2",
+   "article-title": "Atomic beam frequency standards",
+   "volume": "15",
+   "author": "mockler",
+   "year": "1961",
+   "journal-title": "Adv Electron Electron Phys"
+  },
+  {
+   "key": "ref11s",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/IRE-I.1962.5006587"
+  },
+  {
+   "key": "ref10s",
+   "author": "vuylsteke",
+   "year": "0",
+   "journal-title": "Elements of Maser Theory"
+  },
+  {
+   "key": "ref9sa",
+   "author": "kartaschoff",
+   "year": "0",
+   "journal-title": "Influence de l'Effect de Grenaille sur la Frequence d'un Oscillateur Asservi A un Etalon a Jet Atomique"
+  },
+  {
+   "key": "ref4",
+   "year": "0"
+  },
+  {
+   "key": "ref9sb",
+   "first-page": "303",
+   "article-title": "Shot-effect influence on the frequency of an oscillator locked to an atomic beam resonator",
+   "author": "kartaschoff",
+   "year": "0",
+   "journal-title": "1964 Proc Symp on the Definition and Measurement of Short-Term Frequency Stability"
+  },
+  {
+   "key": "ref3",
+   "year": "0"
+  },
+  {
+   "key": "ref6",
+   "year": "0"
+  },
+  {
+   "key": "ref4s",
+   "first-page": "273",
+   "article-title": "Computer-aided calculation of frequency stability",
+   "author": "searle",
+   "year": "0",
+   "journal-title": "1964 Proc Symp on the Definition and Measurement of Short-Term Frequency Stability"
+  },
+  {
+   "key": "ref5",
+   "year": "0"
+  },
+  {
+   "key": "ref5s",
+   "doi-asserted-by": "crossref",
+   "first-page": "379",
+   "DOI": "10.1109/PROC.1963.1796",
+   "article-title": "spectrum analysis of extremely low frequency variations of quartz oscillators",
+   "volume": "51",
+   "author": "attkinson",
+   "year": "1963",
+   "journal-title": "Proceedings of the IEEE"
+  },
+  {
+   "key": "ref8s",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/IRE-I.1962.5006636"
+  },
+  {
+   "key": "ref6s",
+   "doi-asserted-by": "publisher",
+   "DOI": "10.1109/PROC.1966.4627"
+  },
+  {
+   "key": "ref2",
+   "year": "0"
+  },
+  {
+   "key": "ref12s",
+   "first-page": "527",
+   "author": "wylie",
+   "year": "1951",
+   "journal-title": "Advanced Engineering Mathematics"
+  },
+  {
+   "key": "ref1",
+   "first-page": "136",
+   "author": "cutler",
+   "year": "0",
+   "journal-title": "Some aspects of the theory and measurements of frequency fluctuations in frequency standards"
+  },
+  {
+   "key": "ref2s",
+   "author": "barnes",
+   "year": "0",
+   "journal-title": "private communication"
+  },
+  {
+   "key": "ref3s",
+   "author": "lighthill",
+   "year": "1962",
+   "journal-title": "Introduction to Fourier Analysis and Generalized Functions"
+  },
+  {
+   "key": "ref1s",
+   "year": "0"
+  }
+ ],
+ "container-title": [
+  "Proceedings of the IEEE"
+ ],
+ "original-title": [],
+ "link": [
+  {
+   "URL": "http://xplorestaging.ieee.org/ielx5/5/31081/01446564.pdf?arnumber=1446564",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2021,
+    11,
+    29
+   ]
+  ],
+  "date-time": "2021-11-29T15:36:24Z",
+  "timestamp": 1638200184000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://ieeexplore.ieee.org/document/1446564/"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1966
+   ]
+  ]
+ },
+ "references-count": 19,
+ "journal-issue": {
+  "issue": "2"
+ },
+ "URL": "https://doi.org/10.1109/proc.1966.4634",
+ "relation": {},
+ "ISSN": [
+  "0018-9219"
+ ],
+ "issn-type": [
+  {
+   "value": "0018-9219",
+   "type": "print"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1966
+   ]
+  ]
+ }
+}

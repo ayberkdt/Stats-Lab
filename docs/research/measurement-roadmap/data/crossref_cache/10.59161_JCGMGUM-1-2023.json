@@ -1,0 +1,107 @@
+{
+ "institution": [
+  {
+   "name": "Bureau International des Poids et Measures",
+   "acronym": [
+    "BIPM"
+   ],
+   "place": [
+    "Sevres"
+   ]
+  }
+ ],
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    11,
+    30
+   ]
+  ],
+  "date-time": "2026-11-30T20:50:01Z",
+  "timestamp": 1796071801353,
+  "version": "4.11.3"
+ },
+ "reference-count": 0,
+ "publisher": "Bureau International des Poids et Mesures",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [],
+ "DOI": "10.59161/jcgmgum-1-2023",
+ "type": "report",
+ "created": {
+  "date-parts": [
+   [
+    2024,
+    5,
+    23
+   ]
+  ],
+  "date-time": "2024-05-23T14:41:18Z",
+  "timestamp": 1716475278000
+ },
+ "source": "Crossref",
+ "is-referenced-by-count": 35,
+ "title": [
+  "Guide to the expression of uncertainty in measurement — Part 1: Introduction"
+ ],
+ "prefix": "10.59161",
+ "member": "38096",
+ "published-online": {
+  "date-parts": [
+   [
+    2023,
+    1,
+    1
+   ]
+  ]
+ },
+ "container-title": [],
+ "original-title": [],
+ "deposited": {
+  "date-parts": [
+   [
+    2024,
+    5,
+    23
+   ]
+  ],
+  "date-time": "2024-05-23T14:41:23Z",
+  "timestamp": 1716475283000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "https://www.bipm.org/doi/10.59161/JCGMGUM-1-2023"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    2023,
+    1,
+    1
+   ]
+  ]
+ },
+ "references-count": 0,
+ "alternative-id": [
+  "JCGM GUM-1:2023"
+ ],
+ "URL": "https://doi.org/10.59161/jcgmgum-1-2023",
+ "relation": {},
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    2023,
+    1,
+    1
+   ]
+  ]
+ }
+}

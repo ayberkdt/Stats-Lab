@@ -1,0 +1,323 @@
+{
+ "indexed": {
+  "date-parts": [
+   [
+    2026,
+    10,
+    13
+   ]
+  ],
+  "date-time": "2026-10-13T10:58:28Z",
+  "timestamp": 1791889108006,
+  "version": "4.3.4"
+ },
+ "reference-count": 18,
+ "publisher": "Informa UK Limited",
+ "issue": "4",
+ "content-domain": {
+  "domain": [],
+  "crossmark-restriction": false
+ },
+ "short-container-title": [
+  "Technometrics"
+ ],
+ "published-print": {
+  "date-parts": [
+   [
+    1980,
+    11
+   ]
+  ]
+ },
+ "DOI": "10.1080/00401706.1980.10486210",
+ "type": "journal-article",
+ "created": {
+  "date-parts": [
+   [
+    2012,
+    4,
+    24
+   ]
+  ],
+  "date-time": "2012-04-24T20:41:05Z",
+  "timestamp": 1335300065000
+ },
+ "page": "601-608",
+ "source": "Crossref",
+ "is-referenced-by-count": 58,
+ "title": [
+  "Minimum Aberration 2<sup><i>k</i>–<i>p</i></sup>Designs"
+ ],
+ "prefix": "10.1080",
+ "volume": "22",
+ "author": [
+  {
+   "given": "Arthur",
+   "family": "Fries",
+   "sequence": "first",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  },
+  {
+   "given": "William G.",
+   "family": "Hunter",
+   "sequence": "additional",
+   "affiliation": [],
+   "role": [
+    {
+     "vocabulary": "crossref",
+     "role": "author"
+    }
+   ]
+  }
+ ],
+ "member": "301",
+ "reference": [
+  {
+   "key": "CIT0001",
+   "doi-asserted-by": "crossref",
+   "first-page": "477",
+   "DOI": "10.2307/1267021",
+   "volume": "11",
+   "author": "Addelman S.",
+   "year": "1969",
+   "journal-title": "Technometrics"
+  },
+  {
+   "key": "CIT0002",
+   "doi-asserted-by": "crossref",
+   "first-page": "311",
+   "DOI": "10.2307/1266725",
+   "volume": "3",
+   "author": "Box G. E. P.",
+   "year": "1961",
+   "journal-title": "Technometrics"
+  },
+  {
+   "key": "CIT0003",
+   "volume-title": "Statistics for Experimenters.",
+   "author": "Box G. E. P.",
+   "year": "1978"
+  },
+  {
+   "key": "CIT0004",
+   "doi-asserted-by": "crossref",
+   "first-page": "268",
+   "DOI": "10.1093/biomet/35.3-4.268",
+   "volume": "35",
+   "author": "Brownlee K. A.",
+   "year": "1948",
+   "journal-title": "Biometrika"
+  },
+  {
+   "key": "CIT0005",
+   "doi-asserted-by": "crossref",
+   "first-page": "762",
+   "DOI": "10.1214/aoms/1177706888",
+   "volume": "28",
+   "author": "Burton R. C.",
+   "year": "1957",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "CIT0006",
+   "volume-title": "Fractional factorial experimental designs for factors at two levels",
+   "author": "Connor W. S.",
+   "year": "1959"
+  },
+  {
+   "key": "CIT0007",
+   "doi-asserted-by": "crossref",
+   "DOI": "10.1002/9780470316467",
+   "volume-title": "Applications of Statistics to Industrial Experimentation.",
+   "author": "Daniel C.",
+   "year": "1976"
+  },
+  {
+   "key": "CIT0008",
+   "doi-asserted-by": "crossref",
+   "first-page": "246",
+   "DOI": "10.1214/aoms/1177698525",
+   "volume": "39",
+   "author": "Draper N. R.",
+   "year": "1968",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "CIT0009",
+   "doi-asserted-by": "crossref",
+   "first-page": "876",
+   "DOI": "10.1214/aoms/1177696965",
+   "volume": "41",
+   "author": "Draper N. R.",
+   "year": "1970",
+   "journal-title": "Ann. Math. Statist."
+  },
+  {
+   "key": "CIT0010",
+   "doi-asserted-by": "crossref",
+   "first-page": "662",
+   "DOI": "10.1214/aos/1176343476",
+   "volume": "4",
+   "author": "Fujii Y.",
+   "year": "1976",
+   "journal-title": "Ann. Statist."
+  },
+  {
+   "key": "CIT0011",
+   "doi-asserted-by": "crossref",
+   "first-page": "64",
+   "DOI": "10.2307/2346522",
+   "volume": "25",
+   "author": "Greenfield A. A.",
+   "year": "1976",
+   "journal-title": "Applied Statistics"
+  },
+  {
+   "key": "CIT0012",
+   "doi-asserted-by": "crossref",
+   "first-page": "78",
+   "DOI": "10.2307/2346232",
+   "volume": "27",
+   "author": "Greenfield A. A.",
+   "year": "1978",
+   "journal-title": "Applied Statistics"
+  },
+  {
+   "key": "CIT0013",
+   "doi-asserted-by": "crossref",
+   "first-page": "29",
+   "DOI": "10.2307/2343755",
+   "volume": "132",
+   "author": "Herzberg A. M.",
+   "year": "1969",
+   "journal-title": "J. Roy. Statist. Soc."
+  },
+  {
+   "key": "CIT0014",
+   "doi-asserted-by": "crossref",
+   "first-page": "1842",
+   "DOI": "10.1214/aoms/1177699179",
+   "volume": "37",
+   "author": "John P. W. M.",
+   "year": "1966",
+   "journal-title": "Ann. Stat."
+  },
+  {
+   "key": "CIT0015",
+   "volume-title": "Current Index to Statistics.",
+   "author": "Joiner B. L.",
+   "year": "1975"
+  },
+  {
+   "key": "CIT0016",
+   "first-page": "514",
+   "volume": "31",
+   "author": "Margolin B. H.",
+   "year": "1969",
+   "journal-title": "J. Roy. Statist. Soc."
+  },
+  {
+   "key": "CIT0017",
+   "series-title": "Instit. Statist. Mimeo Ser. 594",
+   "volume-title": "Combinatorial problems in the theory of factorial designs and error correcting codes",
+   "author": "Robillard P.",
+   "year": "1968"
+  },
+  {
+   "key": "CIT0018",
+   "doi-asserted-by": "crossref",
+   "first-page": "291",
+   "DOI": "10.2307/1267044",
+   "volume": "10",
+   "author": "Webb S. R.",
+   "year": "1968",
+   "journal-title": "Technometrics"
+  }
+ ],
+ "container-title": [
+  "Technometrics"
+ ],
+ "original-title": [],
+ "language": "en",
+ "link": [
+  {
+   "URL": "http://www.tandfonline.com/doi/pdf/10.1080/00401706.1980.10486210",
+   "content-type": "unspecified",
+   "content-version": "vor",
+   "intended-application": "similarity-checking"
+  }
+ ],
+ "deposited": {
+  "date-parts": [
+   [
+    2019,
+    6,
+    27
+   ]
+  ],
+  "date-time": "2019-06-27T21:21:48Z",
+  "timestamp": 1561670508000
+ },
+ "score": 1,
+ "resource": {
+  "primary": {
+   "URL": "http://www.tandfonline.com/doi/abs/10.1080/00401706.1980.10486210"
+  }
+ },
+ "subtitle": [],
+ "short-title": [],
+ "issued": {
+  "date-parts": [
+   [
+    1980,
+    11
+   ]
+  ]
+ },
+ "references-count": 18,
+ "journal-issue": {
+  "issue": "4",
+  "published-print": {
+   "date-parts": [
+    [
+     1980,
+     11
+    ]
+   ]
+  }
+ },
+ "alternative-id": [
+  "10.1080/00401706.1980.10486210"
+ ],
+ "URL": "https://doi.org/10.1080/00401706.1980.10486210",
+ "relation": {},
+ "ISSN": [
+  "0040-1706",
+  "1537-2723"
+ ],
+ "issn-type": [
+  {
+   "value": "0040-1706",
+   "type": "print"
+  },
+  {
+   "value": "1537-2723",
+   "type": "electronic"
+  }
+ ],
+ "subject": [],
+ "published": {
+  "date-parts": [
+   [
+    1980,
+    11
+   ]
+  ]
+ }
+}
