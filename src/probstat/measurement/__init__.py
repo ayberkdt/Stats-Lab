@@ -38,6 +38,13 @@ Main entry points:
         ``Lineage``: covariance through resampling and clock alignment,
         robust summaries without deletion, flags as evidence, and a
         processing lineage with digests.
+    ``consensus_value``: the random-effects consensus of interlaboratory
+        results by DerSimonian-Laird, Paule-Mandel, ML or REML, always named
+        with its estimator, with ``proficiency_scores`` (z, zeta, E_n) and
+        a Monte Carlo that treats the stated uncertainties as estimates.
+    ``intraclass_correlations``, ``cohen_kappa``, ``fleiss_kappa``,
+        ``krippendorff_alpha`` and ``generalizability_study``: reliability
+        of ratings, each coefficient named with its form.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -70,7 +77,8 @@ References:
     [REF-JCGM-200-2012, entries 2.39 and 2.48],
     [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-JCGM-100-2008],
     [REF-CURRIE-1968], [REF-FIELLER-1954], [REF-NIST-SEMATECH-MPC],
-    [REF-BLAND-ALTMAN-1986].
+    [REF-BLAND-ALTMAN-1986], [REF-SHROUT-FLEISS-1979],
+    [REF-DERSIMONIAN-LAIRD-1986].
 
 """
 
@@ -115,6 +123,22 @@ from .instruments import (
     resolution_assessment,
     rotation_matrix,
     small_angle_rotation,
+)
+from .interlaboratory import (
+    ConsensusFit,
+    ConsensusInterval,
+    ConsensusMonteCarlo,
+    DegreeOfEquivalence,
+    ProficiencyScores,
+    ResultCombination,
+    combine_results,
+    consensus_monte_carlo,
+    consensus_value,
+    degrees_of_equivalence,
+    leave_one_out,
+    participant_covariance,
+    proficiency_scores,
+    uncertainty_degrees_of_freedom,
 )
 from .measurand import (
     Measurand,
@@ -168,6 +192,25 @@ from .records import (
     IndicationTable,
     read_indications_csv,
     records_to_csv,
+)
+from .reliability import (
+    CohenKappa,
+    ConstrainedCountUncertainty,
+    DStudy,
+    FleissKappa,
+    GeneralizabilityStudy,
+    IccEstimate,
+    IntraclassCorrelations,
+    KrippendorffAlpha,
+    cohen_kappa,
+    constrained_count_uncertainty,
+    cronbach_alpha,
+    fleiss_kappa,
+    generalizability_study,
+    intraclass_correlations,
+    krippendorff_alpha,
+    spearman_brown,
+    standard_error_of_measurement,
 )
 
 __all__ = [
@@ -251,4 +294,35 @@ __all__ = [
     "MeasurementProcedure",
     "VarianceShares",
     "variance_shares",
+    "ConsensusFit",
+    "ConsensusInterval",
+    "ConsensusMonteCarlo",
+    "DegreeOfEquivalence",
+    "ProficiencyScores",
+    "ResultCombination",
+    "combine_results",
+    "consensus_monte_carlo",
+    "consensus_value",
+    "degrees_of_equivalence",
+    "leave_one_out",
+    "participant_covariance",
+    "proficiency_scores",
+    "uncertainty_degrees_of_freedom",
+    "CohenKappa",
+    "ConstrainedCountUncertainty",
+    "DStudy",
+    "FleissKappa",
+    "GeneralizabilityStudy",
+    "IccEstimate",
+    "IntraclassCorrelations",
+    "KrippendorffAlpha",
+    "cohen_kappa",
+    "constrained_count_uncertainty",
+    "cronbach_alpha",
+    "fleiss_kappa",
+    "generalizability_study",
+    "intraclass_correlations",
+    "krippendorff_alpha",
+    "spearman_brown",
+    "standard_error_of_measurement",
 ]
