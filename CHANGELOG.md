@@ -32,6 +32,14 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Instrument response and quantization** (experimental, ADR-0149).
+  `measurement.instruments`: a saturating quantizer with exact code
+  probabilities, the likelihood of codes and the Fisher information it
+  keeps; the bias that averaging cannot remove from a steady quantized input
+  and a resolution assessment that reports it; affine and polynomial
+  responses with guarded inverses, dead band, backlash, exact rotation, a
+  first-order sensor with resets, an exposure operator with its adjoint and
+  a Gaussian-quantized observation chain with an exact likelihood.
 - **GUM evaluation** (experimental, ADR-0148). `uq.gum`: Type A and Type B
   standard uncertainties, Welch-Satterthwaite degrees of freedom,
   `propagate_gum` for vector models with the full output covariance and the

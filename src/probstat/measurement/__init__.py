@@ -27,6 +27,12 @@ Main entry points:
         unreplicated layouts. Negative components are reported raw.
     ``bland_altman`` and ``concordance_correlation``: agreement of two
         methods, with the trend of the difference and its conversion.
+    ``Quantizer`` and ``GaussianQuantizedChain``: exact code probabilities
+        with saturated tails, the likelihood of codes and the information a
+        quantizer retains; ``resolution_assessment`` reports the resolution
+        bound when averaging cannot help. ``AffineResponse``,
+        ``PolynomialResponse``, ``Backlash``, ``FirstOrderSensor``,
+        ``ExposureOperator`` and ``rotation_matrix`` model the instrument.
     ``split_holdout`` and ``holdout_check``: keep one reference level out of
         the fit and test the inverse prediction against it.
 
@@ -87,6 +93,24 @@ from .detection import (
     poisson_critical_count,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .instruments import (
+    AffineResponse,
+    Backlash,
+    ExposureOperator,
+    FirstOrderSensor,
+    GaussianQuantizedChain,
+    LatentFit,
+    PolynomialResponse,
+    QuantizedReading,
+    Quantizer,
+    ReadingMoments,
+    ResolutionAssessment,
+    affine_observation_covariance,
+    dead_band,
+    resolution_assessment,
+    rotation_matrix,
+    small_angle_rotation,
+)
 from .msa import (
     CrossedGaugeStudy,
     NestedLevels,
@@ -154,4 +178,20 @@ __all__ = [
     "one_way_components",
     "one_way_from_summaries",
     "two_way_components",
+    "AffineResponse",
+    "Backlash",
+    "ExposureOperator",
+    "FirstOrderSensor",
+    "GaussianQuantizedChain",
+    "LatentFit",
+    "PolynomialResponse",
+    "QuantizedReading",
+    "Quantizer",
+    "ReadingMoments",
+    "ResolutionAssessment",
+    "affine_observation_covariance",
+    "dead_band",
+    "resolution_assessment",
+    "rotation_matrix",
+    "small_angle_rotation",
 ]

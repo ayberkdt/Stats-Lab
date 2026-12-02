@@ -351,6 +351,49 @@ Marginal 95 % intervals of five independent outputs cover jointly only 77 %
 (`joint_box_coverage`); use `joint_box_halfwidth` or `chi_square_radius`
 when a statement concerns all outputs together.
 
+## 12. From the quantity to the recorded code
+
+An indication passes through the instrument response, analog noise,
+clipping and quantization before it is recorded. `Quantizer` keeps the raw
+integer code with its saturation status and gives the exact probability of
+each code, the tails assigned to the end codes ([EQ-MEAS-INST-001]):
+
+```python
+from probstat.measurement import Quantizer, resolution_assessment
+
+adc = Quantizer(1.0, code_min=-2, code_max=2)
+adc.quantize(3.4).status                       # 'high_saturated'
+adc.code_probabilities(1.2, 0.6)[2]            # 0.308538
+adc.fisher_information(1.2, 0.6)               # 2.17134
+adc.reading_moments(1.2, 0.6).bias             # -0.0154416
+
+steady = Quantizer(1.0)
+steady.reading_moments(0.3, 0.0).bias          # -0.3
+resolution_assessment([0.0] * 20, 1.0).u_mean  # None
+```
+
+The analog reading carries information `1 / 0.6^2 = 2.78` about its mean;
+the five codes keep 2.17 of it. A saturated code says only that the value
+was beyond the last edge, so its likelihood is the whole tail mass; treating
+it as the end value biases the mean of the codes by `-0.015` here.
+`GaussianQuantizedChain` uses the exact likelihood and its maximum is not
+biased.
+
+Averaging does not remove quantization error from a constant input without
+noise: every reading of an input 0.3 steps above a code is that code, and
+the mean of any number of readings is off by `-0.3` with zero spread
+([EQ-MEAS-INST-002]). `resolution_assessment` then reports the resolution
+bound `step / sqrt(12)` and a possible bias of half a step, not
+`s / sqrt(n)`.
+
+`AffineResponse` and `PolynomialResponse` refuse a zero gain or an
+ambiguous inverse; `Backlash` needs its initial output, because the output
+depends on the path; `rotation_matrix` is the exact rotation of a misaligned
+axis ([EQ-MEAS-INST-003]). `FirstOrderSensor` is the exact discretization
+of a first-order lag ([EQ-MEAS-INST-004]), and `ExposureOperator` averages a
+fine signal over a window or a footprint and applies its adjoint
+([EQ-MEAS-INST-005]).
+
 ## Common pitfalls
 
 - A standard run order confounds the levels with any drift in time; check
@@ -384,3 +427,8 @@ when a statement concerns all outputs together.
   Check with `order=2` or the exact quadratic moments.
 - Marginal intervals of several outputs do not cover them jointly at the
   same probability.
+- Averaging readings of a steady input that never leave one code does not
+  reduce the uncertainty; check `resolution_assessment` before quoting
+  `s / sqrt(n)`.
+- A saturated code is not the end value. Use the code probabilities, which
+  give it the whole tail mass.

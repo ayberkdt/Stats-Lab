@@ -31584,3 +31584,59 @@ Box of `d` independent marginal intervals at `p`: coverage `p^d`; half-width for
 - Meaning: two marginal 95 % intervals cover jointly 0.9025; a joint 95 % box needs 2.2365 standard deviations. The quadratic-form moments are exact and serve as an oracle for second-order propagation, including correlated inputs.
 - Code: `uq.gum.joint_box_coverage`, `uq.gum.joint_box_halfwidth`, `uq.gum.chi_square_radius`, `uq.gum.gaussian_quadratic_moments`.
 - Source: derived here; the joint regions follow [REF-JCGM-102-2011].
+
+## Instrument response, quantization and observation chains (ADR-0149)
+
+### EQ-MEAS-INST-001 — Code probabilities, likelihood and information of a saturating quantizer
+
+Code `k` covers `[o + (k - 1/2) h, o + (k + 1/2) h)`, the end codes extended to `-inf` and `+inf`; for `x ~ N(mu, sigma^2)`, `P(k) = Phi((u_k - mu) / sigma) - Phi((l_k - mu) / sigma)`; `log L = sum_i log P(k_i)`; `I_q(mu) = sum_k (phi((l_k - mu) / sigma) - phi((u_k - mu) / sigma))^2 / (sigma^2 P(k))`.
+
+- Domain: step `h > 0`, `sigma > 0`; codes inside the range.
+- Meaning: a saturated code contributes its whole tail mass, never the density at the end value. The log-difference of upper tails (with the asymptotic Mills series beyond `z = 25`) keeps far-tail codes finite. `I_q <= 1 / sigma^2`: five codes of unit step at `mu = 1.2`, `sigma = 0.6` keep 2.1713 of 2.7778.
+- Code: `measurement.instruments.Quantizer.code_probabilities`, `measurement.instruments.Quantizer.log_likelihood`, `measurement.instruments.Quantizer.fisher_information`.
+- Source: derived here; terms from [REF-JCGM-200-2012, entry 4.14].
+
+### EQ-MEAS-INST-002 — Mean of quantized readings of a constant input
+
+`E[Q] = sum_k (o + k h) P(k)`, `Var[Q] = sum_k (o + k h - E[Q])^2 P(k)`, bias `E[Q] - mu`; uniform model `sigma^2 + h^2 / 12`; resolution bound `h / sqrt(12)`, possible bias up to `h / 2`.
+
+- Domain: Gaussian input noise `sigma >= 0` around a constant `mu`; the mean of `n` independent readings has the bias of one reading and variance `Var[Q] / n`.
+- Meaning: without noise every reading of `0.3` steps is the same code and the mean of any number of readings is biased by `-0.3`; noise of one step removes the bias (`-8.1e-10`) and makes the uniform model exact to `1e-8`. When fewer than `min_codes` distinct values occur, the resolution bound is reported instead of `s / sqrt(n)`; the default of three codes is a convention of this library.
+- Code: `measurement.instruments.Quantizer.reading_moments`, `measurement.instruments.resolution_assessment`.
+- Source: derived here.
+
+### EQ-MEAS-INST-003 — Static responses, play and rotation
+
+Affine `r = g q + b`, inverse `q = (r - b) / g` for `g != 0`; polynomial `r = sum_j c_j q^j` with the inverse searched on the calibrated range; dead band `D(x) = sign(x) max(|x| - w, 0)`; play `y_k = max(x_k - w / 2, min(x_k + w / 2, y_(k-1)))` from a declared `y_0`; rotation `R = c I + s [a]_x + (1 - c) a a^T` (Rodrigues), small-angle `I + [theta]_x`.
+
+- Domain: unit axis `a`, angle in radians, right-handed; the polynomial inverse requires exactly one sign change of `h(q) - r` on the grid.
+- Meaning: an ambiguous or missing inverse is refused. The play output depends on the path and on `y_0`. `R` preserves norms and has determinant one; `I + [theta]_x` stretches a vector perpendicular to `theta` by `sqrt(1 + |theta|^2)`.
+- Code: `measurement.instruments.AffineResponse`, `measurement.instruments.PolynomialResponse`, `measurement.instruments.dead_band`, `measurement.instruments.Backlash`, `measurement.instruments.rotation_matrix`, `measurement.instruments.small_angle_rotation`.
+- Source: [REF-JCGM-200-2012, entries 4.12 and 4.17]; the formulas are derived here.
+
+### EQ-MEAS-INST-004 — First-order sensor with zero-order hold
+
+`tau ds/dt = q - s`; with `q` held over `[t_k, t_k + dt)`: `s_(k+1) = a s_k + (1 - a) q_k`, `a = exp(-dt / tau)`, output `r_k = s_k`; a reset sets `s_k = s_0`.
+
+- Domain: `tau > 0`, `dt > 0`.
+- Meaning: the discretization is exact for held inputs; a unit step from `s_0 = 0` gives `r_k = 1 - a^k`. A reset changes the outputs that follow it.
+- Code: `measurement.instruments.FirstOrderSensor`.
+- Source: derived here from the solution of the linear differential equation.
+
+### EQ-MEAS-INST-005 — Exposure and footprint operator with its adjoint
+
+`(A x)_i = sum_j w_j x_(d + i s + j)`, `sum_j w_j = 1`; `(A^T y)_m = sum_i sum_j w_j y_i [m = d + i s + j]`.
+
+- Domain: non-negative weights, stride `s >= 1`, delay `d >= 0`, windows inside the input.
+- Meaning: a constant signal is kept; for equal weights a linear signal gives its value at the window midpoint. The adjoint is applied without forming the matrix and satisfies `<A x, y> = <x, A^T y>`.
+- Code: `measurement.instruments.ExposureOperator`.
+- Source: derived here.
+
+### EQ-MEAS-INST-006 — Affine sensors with a shared offset and the quantized chain
+
+`z = G q + b 1 + e`: `Cov(z) = G Sigma_q G + var_b 1 1^T + diag(var_e)`; chain `k = Q(g q + b + e)`, `e ~ N(0, sigma^2)`, likelihood of EQ-MEAS-INST-001 at `mu = g q + b`, Fisher information `g^2 I_q`.
+
+- Domain: `G = diag(g_i)`; `g != 0` for inference on `q`.
+- Meaning: two sensors with a shared offset of variance 4 and noise of variance 1 have covariance `[[5, 4], [4, 5]]`. The mean of saturated codes is biased; the maximum of the exact likelihood (log-concave in `q`) is not, and its standard error is `1 / sqrt(n g^2 I_q)`.
+- Code: `measurement.instruments.affine_observation_covariance`, `measurement.instruments.GaussianQuantizedChain`, `measurement.instruments.LatentFit`.
+- Source: [REF-JCGM-GUM-6-2020]; derived here.
