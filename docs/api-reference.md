@@ -3988,8 +3988,13 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `MultichannelCalibrationFit` | class | Joint calibration of several channels against shared standards. |
 | `multitaper_psd` | function | Return the sine-taper multitaper PSD of one uniformly sampled record. |
 | `MultitaperDensity` | class | Multitaper one-sided power spectral density. |
+| `multivariate_between_moment` | function | Return the unweighted moment estimate of the between-study matrix. |
+| `multivariate_gls` | function | Return the generalized least squares mean for a given ``T``. |
+| `multivariate_log_likelihood` | function | Return the profile log-likelihood of the multivariate model. |
+| `multivariate_meta` | function | Fit the multivariate random-effects meta-analysis. |
 | `multivariate_wald_d1` | function | Test ``Q = Q_0`` with the pooled multivariate Wald statistic ``D_1``. |
 | `multivariate_wald_d1_reiter` | function | Test ``Q = Q_0`` with ``D_1`` and Reiter's small-sample degrees of freedom. |
+| `MultivariateMeta` | class | A fitted multivariate random-effects meta-analysis. |
 | `MultivariateWaldTest` | class | Result of the pooled multivariate Wald test ``D_1``. |
 | `nees_statistics` | function | Return the normalized estimation error squared ``e' P^-1 e`` per step. |
 | `nees_test` | function | NEES consistency test of a filter against a known truth. |
@@ -4259,6 +4264,11 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `thinning_rule` | function | Return the thinning step of Section 5.1 for one scalar chain. |
 | `ThinningRule` | class | Effective sample size and thinning step of one chain. |
 | `thomsen_count` | function | Count the violations of the Thomsen condition. |
+| `three_level_fit` | function | Fit the three-level random-effects model by ML or REML. |
+| `three_level_gls` | function | Return the pooled mean and its standard error for given components. |
+| `three_level_log_likelihood` | function | Return the profile log-likelihood of the three-level model. |
+| `three_level_score` | function | Return the derivatives of the profile log-likelihood in both components. |
+| `ThreeLevelFit` | class | A fitted three-level random-effects model. |
 | `tikhonov_deconvolution` | function | Estimate the input of a known linear sensor by Tikhonov regularization. |
 | `tilt_from_gravity` | function | Return ``(pitch, roll)`` in radians from a static accelerometer triple. |
 | `tilt_uncertainty` | function | Return the first-order uncertainty of pitch and roll. |
