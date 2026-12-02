@@ -8347,7 +8347,12 @@ set from the generator `n_(i+1) = 16807 n_i mod 2147483647` with seed
 1234567890) supply the printed deviations reproduced here for the
 non-overlapping, overlapping and modified Allan, time, Hadamard and total
 deviations. Page and table numbers are not cited because they were not
-re-verified in this repository.
+re-verified in this repository for those suites. For the equivalent degrees of 
+freedom the following printed pages were read from the document: Section 5.2.11 
+(total variance, pp. 23-24), Table 5 (p. 40), Tables 6 to 8 (p. 41) and 
+Table 9 (p. 42). Greenhall's full algorithm is named on p. 38 and is not 
+printed there; the symbol `p` of the Hadamard limiting form of p. 41 is not 
+defined in the text, so neither is implemented.
 ## REF-LOMB-1976
 
 N. R. Lomb. "Least-squares frequency analysis of unequally spaced data."

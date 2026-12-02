@@ -168,6 +168,13 @@ from .agreement import (
     concordance_correlation,
     pearson_correlation,
 )
+from .allan_edf import (
+    SP1065_EDF_ESTIMATORS,
+    Sp1065Edf,
+    modified_total_variance_edf,
+    sp1065_edf,
+    total_variance_edf,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -1150,6 +1157,11 @@ __all__ = [
     "first_order_discretization",
     "rts_smoother",
     "DeviationInterval",
+    "SP1065_EDF_ESTIMATORS",
+    "Sp1065Edf",
+    "modified_total_variance_edf",
+    "sp1065_edf",
+    "total_variance_edf",
     "SlepianSpectrum",
     "SlepianTapers",
     "deviation_edf",
