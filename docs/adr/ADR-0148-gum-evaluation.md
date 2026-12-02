@@ -184,3 +184,80 @@ closed-form budgets only.
 References: [REF-JCGM-100-2008], [REF-JCGM-101-2008], [REF-JCGM-102-2011],
 [REF-JCGM-GUM-5-2026], [REF-POSSOLO-2015], [REF-WILCOXON-1945],
 [REF-RICE-1945].
+
+## Amendment: Bayesian Type A evaluation
+
+Status: accepted, 2026-12-02. This amendment replaces the sentence "Adaptive
+Monte Carlo and Bayesian Type A evaluation are unchanged" of the preceding
+amendment for the Bayesian part only; nothing else changes.
+
+### Context
+
+JCGM 101 clause 6.4.9 assigns a series of `n` indications a scaled and shifted
+`t` law with `n - 1` degrees of freedom. Its standard deviation is
+`sqrt((n - 1) / (n - 3))` times the GUM value `s / sqrt(n)` and does not exist
+for `n <= 3`. `type_a_evaluation` reports both numbers but gives the user no
+way to say what the prior was, to bring in prior knowledge or to see the
+difference for a small series at a glance.
+
+### Decision
+
+- New module `uq.gum_bayes` (layer 2), standard library only.
+- `reference_prior` and `bayesian_type_a` give the posterior of the mean under
+  the reference prior `p(mu, sigma) ~ 1 / sigma`: `t` with `n - 1` degrees of
+  freedom, location `xbar` and scale `s / sqrt(n)`. The result names its
+  evaluation, carries the GUM `u` next to the posterior standard deviation
+  and their ratio, and holds `None` for a standard deviation that does not
+  exist. `bayesian_standard_uncertainty` raises `ValueError` instead
+  [EQ-MEAS-GUM-020].
+- `NormalInverseGamma`, `normal_inverse_gamma_prior`,
+  `normal_inverse_gamma_update` and `mean_posterior` give the conjugate update
+  for an informative prior (a weight in readings on the mean and degrees of
+  freedom on the variance). The reference posterior is the limit
+  `kappa = 0`, `alpha = -1/2`, `beta = 0`. An informative prior can give a
+  finite variance for `n <= 3` [EQ-MEAS-GUM-021].
+- `type_a_comparison_table` tabulates `u_GUM`, `u_Bayes`, their ratio, the
+  interval half-width and the factor `k_B` that turns the posterior standard
+  deviation into the interval, for small `n` [EQ-MEAS-GUM-022].
+- `credible_interval` returns the equal-tail interval of the `t` posterior.
+  Under the reference prior it is the same set as the GUM interval
+  `xbar +- t u`; the two evaluations differ in the number called standard
+  uncertainty, not in the interval.
+
+### Consequences
+
+- A result that combines a Bayesian Type A component with other components in
+  the law of propagation uses the posterior standard deviation and must say
+  so; the library does not mix the two silently.
+- The prior `p(mu, sigma) ~ 1 / sigma` is one choice among reference priors;
+  the multi-parameter Jeffreys prior in `(mu, sigma)` gives different degrees
+  of freedom and is not offered. Priors other than normal-inverse-gamma,
+  non-normal readings, Bayesian propagation through the model (a posterior of
+  the output, not a standard deviation) and functional measurands remain open
+  in work package 03.
+- The roadmap mentions the frequentist and Bayesian readings of a Type A
+  component (Kacker and Jones, Elster); this amendment implements only the
+  `t` posterior of JCGM 101 and does not reproduce those papers, which were
+  not read.
+
+### Verification evidence
+
+`tests/test_uq_gum_bayes.py`. Stored values are compared within half a unit of
+their last digit; other numbers are formulas recomputed in the tests.
+
+- FX-03-TYPEA-T: five readings, mean 10.006, `u_GUM` 0.01630950643,
+  `u_t` 0.02306512519, ratio 1.414213562, 4 degrees of freedom; equal to
+  `type_a_evaluation` to 1e-12; the 95 % credible interval equals
+  `mean +- t u`; no variance for `n = 2, 3` (`None` and `ValueError`).
+- The marginal density of the mean equals the integral of the joint law over
+  `sigma` (ratios between three values of `mu`, relative 1e-8) for the
+  reference prior and for an informative prior.
+- Batch and sequential updates agree to 1e-12; the posterior `beta` equals the
+  sum-of-squares decomposition to 1e-12; a 60000-draw seeded simulation agrees
+  with the posterior mean, variance and 90 % interval within four standard
+  errors.
+- Table: `sqrt((n - 1) / (n - 3))` to 1e-12 (1.7321 at `n = 4`, 1.1339 at 10,
+  1.0364 at 30); half-widths for `n = 2` (tangent) and `n = 3` (closed form of
+  the `t` law with 2 degrees of freedom) to 1e-12.
+
+References: [REF-JCGM-100-2008], [REF-JCGM-101-2008].

@@ -31338,6 +31338,42 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `risk.conformity.effective_noise_variance`.
 - Source: Gaussian conjugate update of [REF-RAIFFA-SCHLAIFER-1961] applied to the shared offset of [REF-JCGM-100-2008].
 
+### EQ-MEAS-VOI-003 — EVPI and EVSI for a normal prior and any accept value
+
+`now = max(E u, 0)`, `EVPI = E max(u(theta), 0) - now`, `EVSI = E_m max(g(m), 0) - now`, `g(m) = E[u(theta) | m]`; `theta ~ N(mu_0, v_0)`, posterior `N(m, s^2)` with `s^2 = v_0 r / (v_0 + r)`, `m ~ N(mu_0, v_0 - s^2)`
+
+- Domain: `v_0 > 0`, noise variance `r >= 0` (`r = 0` perfect, `r = inf` useless), a measurable accept value `u`, rejection worth zero.
+- Meaning: the expectations are Gauss-Legendre quadrature of the Gaussian-weighted integrand on `+- 12` standard deviations; the kinks of `max(., 0)` are found by a sign-change scan and Brent root finding. With `u(theta) = theta - c` the result equals EQ-MEAS-VOI-001 to 1e-12 relative. A clearly negative EVSI raises an error and is never clipped.
+- Code: `risk.value_of_information.normal_prior_value_of_information`, `risk.value_of_information.ValueOfInformation`.
+- Source: [REF-HOWARD-1966], [REF-RAIFFA-SCHLAIFER-1961], [REF-ADES-LU-CLAXTON-2004].
+
+### EQ-MEAS-VOI-004 — Value of information for a lognormal measurand
+
+`E[max(K - e^Y, 0)] = K Phi(d) - e^{mu + sigma^2/2} Phi(d - sigma)`, `d = (ln K - mu) / sigma`, `Y ~ N(mu, sigma^2)`; `EVPI = a E[max(K - q, 0)] - now`; `EVSI = a e^{s^2/2} E[max(K e^{-s^2/2} - e^M, 0)] - now` with `M ~ N(m_0, v_0^2 / (v_0 + r))`
+
+- Domain: `q = e^L`, `L ~ N(m_0, v_0)`; one observation `z = L + e`, `e ~ N(0, r)` on the log scale, posterior variance `s^2 = v_0 r / (v_0 + r)`; accepting is worth `a (K - q)`, `K > 0`, `a > 0`.
+- Meaning: the posterior mean of `q` is `e^{m + s^2/2}`, so the preposterior value is a put-type function of the posterior mean of `L`; the closed form is the exact reference for the quadrature of EQ-MEAS-VOI-003.
+- Code: `risk.value_of_information.lognormal_value_of_information`, `risk.value_of_information.lognormal_optimal_sample_size`.
+- Source: lognormal partial expectation derived for this registry and checked against EQ-MEAS-VOI-003; decision structure of [REF-HOWARD-1966].
+
+### EQ-MEAS-VOI-005 — Value of information for a defect rate with a binomial sample
+
+`P(x) = C(n, x) B(a + x, b + n - x) / B(a, b)`; `EVSI = sum_x P(x) max(E[u | x], 0) - max(E u, 0)`; linear `u = k (c - theta)`: `E[u | x] = k (c - (a + x) / (a + b + n))`, `E[(c - theta)^+] = c F_{a,b}(c) - (a / (a + b)) F_{a+1,b}(c)`
+
+- Domain: `theta ~ Beta(a, b)`, `a, b > 0`; `x | theta ~ Binomial(n, theta)`, `n >= 0`; accepting is worth `u(theta)`, rejecting zero; `F` the beta distribution function.
+- Meaning: exact enumeration of the `n + 1` outcomes; with a general `u` the posterior expectations are quadrature of the beta density. `EVSI = 0` for `n = 0`, `0 <= EVSI <= EVPI`, and EVSI does not decrease with `n`.
+- Code: `risk.value_of_information.beta_binomial_value_of_information`, `risk.value_of_information.beta_binomial_pmf`, `risk.value_of_information.beta_binomial_optimal_sample_size`.
+- Source: [REF-RAIFFA-SCHLAIFER-1961], [REF-ADES-LU-CLAXTON-2004]; incomplete-beta identity derived for this registry.
+
+### EQ-MEAS-VOI-006 — Optimal sample size by net value
+
+`n*` = smallest `n` attaining `max_{0 <= n <= N} [EVSI(n) - C(n)]`, `C(0) = 0`, `C(n) = c_0 + c_1 n` for `n >= 1`
+
+- Domain: `EVSI(n)` supplied by a model, `0 <= n <= N`, costs `c_0, c_1 >= 0`.
+- Meaning: enumeration over all sizes, smallest `n` on ties; `n* = 0` means no sample pays for itself; `n* = N` is flagged as at the upper bound.
+- Code: `risk.value_of_information.optimal_sample_size`, `risk.value_of_information.SampleSizeSearch`, `risk.value_of_information.SampleSizeRow`.
+- Source: net value of [REF-ADES-LU-CLAXTON-2004].
+
 ### EQ-MEAS-HOLD-001 — Normalized error of a held-out reference level
 
 `e = (x_hat - x_ref) / sqrt(u^2(x_hat) + u^2(x_ref))`, accepted when `|e| <= limit`.
@@ -32534,6 +32570,33 @@ arcsine: `u^2 = a^2 / 2`, `Q(p) = c - a cos(pi p)`; CTrap: `u^2 = (b - a)^2 / 12
 - Meaning: the distribution-free interval for the centre of a symmetric law; the exactly achieved coverage is reported and is at least `p`.
 - Code: `uq.gum_monte_carlo.signed_rank_interval`, `uq.gum_monte_carlo.SignedRankInterval`.
 - Source: [REF-WILCOXON-1945]; checked against [REF-POSSOLO-2015] Example E2.
+
+### EQ-MEAS-GUM-020 — Posterior of a mean under the reference prior
+
+`mu | x ~ t_{n-1}(xbar, s^2 / n)` under `p(mu, sigma) ~ 1 / sigma`; `sd(mu | x) = sqrt((n - 1) / (n - 3)) s / sqrt(n)` for `n > 3`
+
+- Domain: `n >= 2` independent normal readings with mean `xbar` and experimental variance `s^2`; the standard deviation exists only for `n > 3` (the `t` law needs more than two degrees of freedom).
+- Meaning: the Bayesian reading of the Type A evaluation of JCGM 101 clause 6.4.9: its centred 95 % interval is the GUM interval `xbar +- t u`, but its standard deviation is `sqrt((n - 1) / (n - 3))` times the GUM `u = s / sqrt(n)` (five readings: ratio `sqrt(2)`). A variance that does not exist is returned as `None` or refused.
+- Code: `uq.gum_bayes.reference_prior`, `uq.gum_bayes.bayesian_type_a`, `uq.gum_bayes.bayesian_standard_uncertainty`, `uq.gum_bayes.credible_interval`, `uq.gum_bayes.BayesianTypeA`.
+- Source: [REF-JCGM-101-2008] clause 6.4.9 (the `t` law and its standard deviation); the prior is stated here as `p(mu, sigma) ~ 1 / sigma` and checked by numerical integration of the joint law over `sigma`.
+
+### EQ-MEAS-GUM-021 — Normal-inverse-gamma update of a mean and a variance
+
+`kappa_n = kappa_0 + n`, `m_n = (kappa_0 m_0 + n xbar) / kappa_n`, `alpha_n = alpha_0 + n / 2`, `beta_n = beta_0 + S / 2 + kappa_0 n (xbar - m_0)^2 / (2 kappa_n)`, `S = sum (x_i - xbar)^2`; `mu | x ~ t_{2 alpha_n}(m_n, beta_n / (alpha_n kappa_n))`
+
+- Domain: prior `mu | sigma^2 ~ N(m_0, sigma^2 / kappa_0)`, `sigma^2 ~ InvGamma(alpha_0, beta_0)`, `kappa_0 >= 0`, `alpha_0 >= -1/2`, `beta_0 >= 0`; the posterior must be proper (`kappa_n, alpha_n, beta_n > 0`).
+- Meaning: conjugate update with an informative prior (`kappa_0` readings of weight on the mean, `2 alpha_0` degrees of freedom on the variance). The limit `kappa_0 = 0`, `alpha_0 = -1/2`, `beta_0 = 0` is the reference posterior of EQ-MEAS-GUM-020. The posterior standard deviation `scale sqrt(2 alpha_n / (2 alpha_n - 2))` exists for `alpha_n > 1`.
+- Code: `uq.gum_bayes.NormalInverseGamma`, `uq.gum_bayes.normal_inverse_gamma_prior`, `uq.gum_bayes.normal_inverse_gamma_update`, `uq.gum_bayes.mean_posterior`, `uq.gum_bayes.MeanPosterior`.
+- Source: conjugate algebra derived for this registry and checked in the tests against numerical integration of the joint density and against a seeded simulation; limit case from [REF-JCGM-101-2008] clause 6.4.9.
+
+### EQ-MEAS-GUM-022 — GUM and Bayesian Type A uncertainty for small samples
+
+`u_B / u_A = sqrt((n - 1) / (n - 3))`, `n > 3`; `k_B = t_{(1+p)/2, n-1} / sqrt((n - 1) / (n - 3))`
+
+- Domain: `n >= 2`, `s > 0`, coverage `p` in `(0, 1)`; `u_A = s / sqrt(n)`.
+- Meaning: the ratio is 1.7321 at `n = 4`, 1.4142 at `n = 5`, 1.1339 at `n = 10` and 1.0364 at `n = 30`; the factor that multiplies the posterior standard deviation to reach the 95 % interval is below 2 for `n >= 5` (1.9632 at `n = 5`). Both evaluations give the same interval; only the number called standard uncertainty differs.
+- Code: `uq.gum_bayes.type_a_comparison_table`, `uq.gum_bayes.TypeAComparisonRow`.
+- Source: [REF-JCGM-101-2008] clause 6.4.9 and [REF-JCGM-100-2008] clause 4.2.
 
 ## Instrument response, quantization and observation chains (ADR-0149)
 

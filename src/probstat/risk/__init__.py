@@ -235,6 +235,18 @@ from .register import (
     WaterfallStep,
     register_from_rows,
 )
+from .value_of_information import (
+    SampleSizeRow,
+    SampleSizeSearch,
+    ValueOfInformation,
+    beta_binomial_optimal_sample_size,
+    beta_binomial_pmf,
+    beta_binomial_value_of_information,
+    lognormal_optimal_sample_size,
+    lognormal_value_of_information,
+    normal_prior_value_of_information,
+    optimal_sample_size,
+)
 
 __all__ = [
     "BanditRun",
@@ -370,4 +382,14 @@ __all__ = [
     "effective_noise_variance",
     "normal_value_of_information",
     "specific_conformity_risks_relative_noise",
+    "SampleSizeRow",
+    "SampleSizeSearch",
+    "ValueOfInformation",
+    "beta_binomial_optimal_sample_size",
+    "beta_binomial_pmf",
+    "beta_binomial_value_of_information",
+    "lognormal_optimal_sample_size",
+    "lognormal_value_of_information",
+    "normal_prior_value_of_information",
+    "optimal_sample_size",
 ]

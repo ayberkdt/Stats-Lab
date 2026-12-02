@@ -144,6 +144,20 @@ from .gum import (
     welch_satterthwaite,
     welch_satterthwaite_correlated,
 )
+from .gum_bayes import (
+    BayesianTypeA,
+    MeanPosterior,
+    NormalInverseGamma,
+    TypeAComparisonRow,
+    bayesian_standard_uncertainty,
+    bayesian_type_a,
+    credible_interval,
+    mean_posterior,
+    normal_inverse_gamma_prior,
+    normal_inverse_gamma_update,
+    reference_prior,
+    type_a_comparison_table,
+)
 from .gum_monte_carlo import (
     ArcsineLaw,
     CurvilinearTrapezoid,
@@ -348,4 +362,16 @@ __all__ = [
     "type_b_standard_uncertainty",
     "welch_satterthwaite",
     "welch_satterthwaite_correlated",
+    "BayesianTypeA",
+    "MeanPosterior",
+    "NormalInverseGamma",
+    "TypeAComparisonRow",
+    "bayesian_standard_uncertainty",
+    "bayesian_type_a",
+    "credible_interval",
+    "mean_posterior",
+    "normal_inverse_gamma_prior",
+    "normal_inverse_gamma_update",
+    "reference_prior",
+    "type_a_comparison_table",
 ]
