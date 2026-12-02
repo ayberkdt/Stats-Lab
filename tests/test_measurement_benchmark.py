@@ -354,7 +354,11 @@ class MeasurementBenchmarkLabRowsTests(unittest.TestCase):
             self.assertEqual({r["fixture"] for r in rows}, LAB_ROW_FIXTURES[row], row)
 
     def test_deterministic_positive_cases_agree_with_the_oracle(self) -> None:
-        """FX-07-*, FX-05-STRD-*, FX-06-NIST-NESTED: within the stored resolution."""
+        """Within the stored resolution.
+
+        Fixtures: the FX-07 DOE set, FX-05-STRD-NORRIS, FX-05-STRD-PONTIUS and
+        FX-06-NIST-NESTED.
+        """
         count = 0
         for record in self.records:
             if _is_negative(record) or record["case"] in LAB_STOCHASTIC:
@@ -430,7 +434,10 @@ class MeasurementBenchmarkLabRowsTests(unittest.TestCase):
             self.assertIsNotNone(item["median_mcse"], item["case"])
 
     def test_m15_observed_data_digests_and_accuracy(self) -> None:
-        """FX-05-STRD-*, FX-06-NIST-NESTED: digests match; LRE is at least 9."""
+        """Digests match and the LRE is at least 9.
+
+        Fixtures: FX-05-STRD-NORRIS, FX-05-STRD-PONTIUS, FX-06-NIST-NESTED.
+        """
         flags = {
             (r["case"], r["quantity"]): r["estimate"]
             for r in self.records
