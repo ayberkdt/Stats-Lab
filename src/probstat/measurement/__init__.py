@@ -745,6 +745,15 @@ from .spectral_ext import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from .structured_covariance import (
+    BlockDiagonalMatrix,
+    StructuredCovariance,
+    SymmetricToeplitz,
+    covariance_trace_estimate,
+    diagonal_plus_low_rank,
+    exact_trace,
+    goal_variance,
+)
 from .theo1 import (
     THEO1_MIN_PRINTED_M,
     THEO1_TAU_FACTOR,
@@ -755,15 +764,6 @@ from .theo1 import (
     theo1_estimate,
     theo1_from_frequency,
     theo1_tau,
-)
-from .structured_covariance import (
-    BlockDiagonalMatrix,
-    StructuredCovariance,
-    SymmetricToeplitz,
-    covariance_trace_estimate,
-    diagonal_plus_low_rank,
-    exact_trace,
-    goal_variance,
 )
 from .time_frames import (
     DEFAULT_SCALE_OFFSETS,

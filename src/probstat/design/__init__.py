@@ -155,6 +155,23 @@ References:
 
 """
 
+from .assurance_criteria import (
+    AssuranceSampleSize,
+    CriterionMonteCarlo,
+    NormalMeanPriors,
+    assurance_sample_size,
+    decision_loss_assurance,
+    decision_loss_sample_size,
+    monte_carlo_decision_loss_assurance,
+    monte_carlo_posterior_probability_assurance,
+    monte_carlo_unknown_variance_width_assurance,
+    posterior_probability_assurance,
+    posterior_probability_sample_size,
+    unknown_variance_width_assurance,
+    unknown_variance_width_sample_size,
+    width_assurance,
+    width_sample_size,
+)
 from .bayesian import (
     BayesianDesignProblem,
     Condition,
@@ -239,23 +256,6 @@ from .classical import (
     information_matrix,
     polynomial_basis,
     standardized_variances,
-)
-from .assurance_criteria import (
-    AssuranceSampleSize,
-    CriterionMonteCarlo,
-    NormalMeanPriors,
-    assurance_sample_size,
-    decision_loss_assurance,
-    decision_loss_sample_size,
-    monte_carlo_decision_loss_assurance,
-    monte_carlo_posterior_probability_assurance,
-    monte_carlo_unknown_variance_width_assurance,
-    posterior_probability_assurance,
-    posterior_probability_sample_size,
-    unknown_variance_width_assurance,
-    unknown_variance_width_sample_size,
-    width_assurance,
-    width_sample_size,
 )
 from .confidence_sequences import (
     EProcess,
