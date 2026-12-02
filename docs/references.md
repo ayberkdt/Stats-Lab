@@ -8668,3 +8668,32 @@ for the repeated-measures limits of agreement; only the abstract was seen and
 the estimators in the code are moment estimators derived for the stated model,
 not the paper's printed formulas. Metadata taken from the measurement-roadmap
 reference ledger (entry R87, Crossref match).
+## REF-SCHEFFE-1973
+
+H. Scheffe. "A statistical theory of calibration." *The Annals of Statistics*
+1(1), 1-37, 1973. Cited for calibration intervals that serve many future
+measurements and their operating characteristic. The roadmap ledger lists the
+entry as matching its Crossref record and as compared with the abstract only;
+the paper was not read here, and the multiple-use construction in the code is
+derived independently and is not Scheffe's procedure. DOI:
+[10.1214/aos/1193342379](https://doi.org/10.1214/aos/1193342379).
+
+## REF-LIEBERMAN-MILLER-HAMILTON-1967
+
+G. J. Lieberman, R. G. Miller Jr. and M. A. Hamilton. "Unlimited simultaneous
+discrimination intervals in regression." *Biometrika* 54(1-2), 133-145, 1967.
+Cited for the idea of intervals that cover at least a proportion of an
+unlimited number of future observations with a stated confidence. The
+roadmap ledger lists the entry as matching its Crossref record and as
+compared with the abstract only; the paper was not read here, and the
+interval in the code is a conservative construction of the same family, not
+theirs. DOI: [10.1093/biomet/54.1-2.133](https://doi.org/10.1093/biomet/54.1-2.133).
+
+## REF-OSBORNE-1991
+
+C. Osborne. "Statistical calibration: A review." *International Statistical
+Review* 59(3), 309-336, 1991. Cited for the classical and inverse calibration
+estimators and the inverse-prediction problem. The roadmap ledger lists the
+entry as matching its Crossref record and as compared with the abstract only;
+the review was not read here. DOI:
+[10.2307/1403690](https://doi.org/10.2307/1403690).

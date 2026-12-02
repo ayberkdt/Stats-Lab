@@ -60,6 +60,16 @@ Main entry points:
         ``invert_polynomial_in_range``: a line through the origin with its
         weighting named, a ratio measurand with its Fieller set, and the
         inversion of a calibration polynomial inside its calibrated range.
+    ``nonlinear_calibration_fit``, ``four_parameter_logistic``,
+        ``exponential_response`` and ``nonlinear_inverse_prediction``: a
+        non-polynomial calibration curve fitted by Levenberg-Marquardt, with
+        the exact inverse, its delta-method uncertainty and a Monte Carlo
+        check; ``gls_line`` and ``correlated_standards_study``: a line with
+        a full covariance of the standards and its effect on the inverse
+        uncertainty; ``calibration_inverse_interval``: the single-use
+        interval and the conservative multiple-use interval, each naming its
+        guarantee; ``line_calibration_design``: placement of the levels for
+        one target.
     ``consensus_value``: the random-effects consensus of interlaboratory
         results by DerSimonian-Laird, Paule-Mandel, ML or REML, always named
         with its estimator, with ``proficiency_scores`` (z, zeta, E_n) and
@@ -205,6 +215,24 @@ from .consistency import (
     nis_test,
     normalized_statistics_test,
     screen_inconsistent,
+)
+from .calibration_nonlinear import (
+    CalibrationInterval,
+    CorrelatedStandardsFit,
+    CorrelatedStandardsStudy,
+    LineCalibrationDesign,
+    NonlinearCalibrationFit,
+    NonlinearInversePrediction,
+    ResponseModel,
+    calibration_inverse_interval,
+    correlated_standards_study,
+    design_variance_factor,
+    exponential_response,
+    four_parameter_logistic,
+    gls_line,
+    line_calibration_design,
+    nonlinear_calibration_fit,
+    nonlinear_inverse_prediction,
 )
 from .datasets import (
     DATASET_SCHEMA_VERSION,
@@ -813,4 +841,20 @@ __all__ = [
     "jitter_variance_first_order",
     "sample_with_jitter",
     "sinusoid_jitter_mse",
+    "CalibrationInterval",
+    "CorrelatedStandardsFit",
+    "CorrelatedStandardsStudy",
+    "LineCalibrationDesign",
+    "NonlinearCalibrationFit",
+    "NonlinearInversePrediction",
+    "ResponseModel",
+    "calibration_inverse_interval",
+    "correlated_standards_study",
+    "design_variance_factor",
+    "exponential_response",
+    "four_parameter_logistic",
+    "gls_line",
+    "line_calibration_design",
+    "nonlinear_calibration_fit",
+    "nonlinear_inverse_prediction",
 ]

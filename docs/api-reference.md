@@ -3192,7 +3192,9 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `bootstrap_pairs` | function | Resample ``(x, z)`` pairs with replacement and recompute a statistic. |
 | `BootstrapSummary` | class | Summary of a pairs bootstrap. |
 | `boxplot_rule` | function | Split values by the boxplot rule with linearly interpolated quartiles. |
+| `calibration_inverse_interval` | function | Return a single-use or multiple-use inverse interval for a line. |
 | `CalibrationCertificate` | class | Metadata of one calibration certificate (not its signature). |
+| `CalibrationInterval` | class | An inverse-prediction interval for a straight-line calibration. |
 | `CalibrationInversionError` | class | The inversion has zero or several roots in the calibrated range. |
 | `CalibrationPrediction` | class | Value of a fitted calibration function at one reference value. |
 | `CertificateStatus` | class | Status of a calibration certificate. |
@@ -3201,7 +3203,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `ChannelSpec` | class | Declared meaning of one channel. |
 | `check_covariance` | function | Check that a matrix is symmetric and positive semidefinite. |
 | `chi_square_from_rmsr` | function | Return ``chi^2 = RMSR^2 (N - k)`` from a root-mean-square residual. |
-| `chi_square_quantile` | function | Return the chi-square quantile by bisection on the upper tail. |
 | `ClipStage` | class | Clipping to ``[lower, upper]`` (analog saturation). |
 | `ClockAlignment` | class | Offset and drift of a clock against a reference. |
 | `ClosedCurveArea` | class | Area enclosed by a closed boundary, with its orientation. |
@@ -3215,11 +3216,13 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `ConsensusFit` | class | A random-effects consensus value and its heterogeneity statistics. |
 | `ConsensusInterval` | class | Interval for a consensus value, labelled with its construction. |
 | `ConsensusMonteCarlo` | class | Parametric Monte Carlo of the consensus with uncertain ``u_j`` and ``tau``. |
-| `ConsistencyTest` | class | Two-sided chi-square bounds for an average NIS or NEES. |
 | `constrained_count_uncertainty` | function | Propagate multinomial and examiner scatter to a fixed-total count. |
 | `ConstrainedCountUncertainty` | class | Uncertainty of classification counts that sum to a fixed total. |
 | `content_digest` | function | Return the SHA-256 digest of raw content. |
 | `continuous_first_order_step` | function | Return the continuous step response ``level (1 - exp(-t / tau))``. |
+| `correlated_standards_study` | function | Compare inverse-prediction uncertainty with and without correlation. |
+| `CorrelatedStandardsFit` | class | A straight-line fit with correlated standards. |
+| `CorrelatedStandardsStudy` | class | Effect of correlated standards on the inverse-prediction uncertainty. |
 | `covariance_intersection` | function | Fuse two estimates whose cross-correlation is unknown. |
 | `CovarianceCheck` | class | Whether a symmetric matrix can serve as a covariance. |
 | `CovarianceIntersection` | class | Covariance intersection of two estimates. |
@@ -3235,6 +3238,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `degrees_of_equivalence` | function | Return each laboratory's deviation from its own consensus. |
 | `deming_line` | function | Fit ``z = a x + b`` by Deming regression with a known variance ratio. |
 | `deming_slope` | function | Return the Deming slope from centred sums. |
+| `design_variance_factor` | function | Return the first-order inverse-prediction variance factor of a design. |
 | `dft` | function | Return the discrete Fourier transform ``X_k = sum_n x_n e^(-2 pi i k n / N)``. |
 | `difference_significance` | function | Return the difference of two measured values with its significance. |
 | `DifferenceSignificance` | class | Difference of two measured values and its significance. |
@@ -3245,12 +3249,12 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `DitherMoments` | class | Mean and variance of the error of a dithered reading. |
 | `DriftStage` | class | Deterministic additive drift (the campaign starts at ``t = 0``). |
 | `DStudy` | class | Coefficients of a decision study for ``n_prime`` conditions of the facet. |
-| `eliminate_nuisance` | function | Eliminate nuisance parameters from an information matrix. |
 | `equivalence_from_summary` | function | Compare the two-sided test with TOST for a normal difference. |
 | `EquivalenceSummary` | class | Two-sided test and TOST from a difference and its standard error. |
 | `ewma_arl` | function | Average run length of the EWMA chart by the Brook-Evans Markov chain. |
 | `EwmaMonitor` | class | Exponentially weighted moving average chart on standardized data. |
 | `ExactRatioBootstrap` | class | Exact distribution of the ratio under the parametric bootstrap. |
+| `exponential_response` | function | Return the exponential calibration curve ``a + b exp(c x)``. |
 | `ExposureOperator` | class | Weighted window average of a finely sampled signal, with its adjoint. |
 | `fieller_set` | function | Return Fieller's confidence set for ``numerator / denominator``. |
 | `FiellerSet` | class | Exact confidence set for a ratio ``num / den``. |
@@ -3261,6 +3265,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `fleiss_kappa` | function | Compute Fleiss' kappa from a subjects-by-categories count table. |
 | `FleissKappa` | class | Fleiss' kappa for several raters. |
 | `FlickerApproximation` | class | Flicker noise ``S(f) = level / f`` by a sum of Gauss-Markov terms. |
+| `four_parameter_logistic` | function | Return the four-parameter logistic calibration curve. |
 | `fourier_curve_area` | function | Return the area enclosed by a closed Fourier curve. |
 | `fuse_independent` | function | Fuse estimates whose errors are independent. |
 | `FusionResult` | class | A fused estimate with its stated covariance. |
@@ -3271,9 +3276,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `GaussMarkov` | class | First-order Gauss-Markov process of standard deviation ``sigma``. |
 | `generalizability_study` | function | Estimate the variance components of a one-facet G-study. |
 | `GeneralizabilityStudy` | class | Variance components of a one-facet generalizability study. |
-| `gls_fusion` | function | Fuse correlated measurements by generalized least squares (BLUE). |
-| `gls_fusion_from_source_graph` | function | Fuse measurements whose errors come from a shared source graph. |
-| `GlsFusion` | class | Generalized least squares estimate with its consistency statistics. |
+| `gls_line` | function | Fit ``z = a x + b`` by generalised least squares with correlated standards. |
 | `guenther_possolo_fit` | function | Fit the Guenther-Possolo calibration criterion by BFGS. |
 | `guenther_possolo_monte_carlo` | function | Simulate the calibration around the fitted true values. |
 | `GuentherPossoloFit` | class | Calibration ``c = b_0 + b_1 rho`` with Student-t ratio terms. |
@@ -3290,7 +3293,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `identifiability_report` | function | Report the rank and null space of the whitened scaled Jacobian. |
 | `IdentifiabilityReport` | class | Local identifiability from a whitened, scaled Jacobian. |
 | `idft` | function | Return the inverse transform ``x_n = (1/N) sum_k X_k e^(+2 pi i k n / N)``. |
-| `InconsistencyScreen` | class | Result of the normalized-residual and leave-one-out checks. |
 | `IndicationRecord` | class | One recorded indication (VIM 4.1) against a reference value. |
 | `IndicationTable` | class | The records of one indication file, in file order. |
 | `information_criteria` | function | Return AIC, AICc and BIC for a Gaussian least-squares fit. |
@@ -3308,7 +3310,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `isotope_atomic_weight_uncertainty` | function | Return the first-order standard uncertainty of the atomic weight. |
 | `jitter_variance_first_order` | function | Return the first-order variance of the sample error from timing jitter. |
 | `joint_coverage` | function | Estimate how often ``constant * sd`` contains a whole curve. |
-| `KalmanRun` | class | Output of :func:`linear_kalman_filter`. |
 | `krippendorff_alpha` | function | Compute Krippendorff's alpha from observers-by-units data. |
 | `KrippendorffAlpha` | class | Krippendorff's alpha with the metric that defined it. |
 | `lag_peak` | function | Return the time and size of the largest sensor lag. |
@@ -3316,12 +3317,13 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `least_squares_fit` | function | Fit ``y = X b`` by least squares with a numerically stable solver. |
 | `LeastSquaresFit` | class | Least-squares fit with its covariance-based summaries. |
 | `leave_one_out` | function | Refit the consensus with each laboratory left out in turn. |
+| `line_calibration_design` | function | Place end-point calibration runs to minimise ``u(x0_hat)``. |
 | `Lineage` | class | Directed acyclic graph of processing steps. |
 | `LINEAGE_SCHEMA_VERSION` | constant |  |
-| `linear_kalman_filter` | function | Run a time-invariant linear Kalman filter (predict, then update). |
 | `LinearDrift` | class | Deterministic drift ``d(t) = initial + rate t``. |
 | `LinearDriftModel` | class | Deviation ``b0 + d t`` with a normal initial bias and drift rate. |
 | `Linearization` | class | Diagonal Jacobian of the latent map with warnings. |
+| `LineCalibrationDesign` | class | Placement of straight-line calibration levels for one target level. |
 | `load_json_limited` | function | Parse JSON under the limits, as plain data only. |
 | `load_jsonl_limited` | function | Parse JSON Lines under the limits, one value per non-blank line. |
 | `log_relative_error` | function | Return the number of correct digits of a computed value. |
@@ -3333,21 +3335,19 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `MeasurementChain` | class | Ordered stages from the quantity to the recorded data. |
 | `MeasurementDataset` | class | Immutable multichannel dataset with declared metadata. |
 | `MeasurementProcedure` | class | A written procedure that defines or realizes a quantity. |
-| `nees_statistics` | function | Return the normalized estimation error squared ``e' P^-1 e`` per step. |
-| `nees_test` | function | NEES consistency test of a filter against a known truth. |
 | `nested_levels` | function | Pool the standard deviations of a balanced run / item / day study. |
 | `NestedFTest` | class | Nested F test of a polynomial of degree ``d`` against degree ``d - 1``. |
 | `NestedLevels` | class | Pooled standard deviations per level of a nested study. |
 | `NestedReading` | class | One summarized reading of a nested check-standard study. |
-| `nis_statistics` | function | Return the normalized innovation squared ``v' S^-1 v`` per step. |
-| `nis_test` | function | Time-averaged NIS consistency test of a Kalman filter. |
 | `node_energy_balance` | function | Return stored and dissipated energy of the node at time ``t``. |
 | `NoiseModel` | class | A zero-mean additive noise process sampled at a fixed interval. |
 | `NoiseStage` | class | Additive zero-mean noise from a :class:`NoiseModel`. |
+| `nonlinear_calibration_fit` | function | Fit ``z = f(x, theta)`` by Levenberg-Marquardt. |
+| `nonlinear_inverse_prediction` | function | Invert a nonlinear calibration for a new indication. |
+| `NonlinearCalibrationFit` | class | A fitted nonlinear calibration curve. |
+| `NonlinearInversePrediction` | class | Inverse prediction from a nonlinear calibration curve. |
 | `normal_detection_limits` | function | Return the critical and minimum detectable values for a normal net signal. |
 | `NormalDetectionLimits` | class | Critical value and minimum detectable value for a known blank SD. |
-| `normalized_statistics_test` | function | Test the average of NIS or NEES values against chi-square bounds. |
-| `NuisanceElimination` | class | Schur-complement elimination of nuisance parameters. |
 | `OddsRatioShrinkage` | class | Odds ratio of two groups, Wald result and sceptical posterior. |
 | `offset_intercept_jacobian` | function | Return the Jacobian of ``z_i = c + b + e_i`` with respect to ``(c, b)``. |
 | `ols_line` | function | Fit ``z = a x + b`` by ordinary least squares with exact references. |
@@ -3411,6 +3411,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `ResolutionAssessment` | class | What the spread of quantized readings can say about their mean. |
 | `ResourceLimitError` | class | A file exceeded a declared resource limit. |
 | `ResourceLimits` | class | Upper bounds applied when reading an untrusted file. |
+| `ResponseModel` | class | A calibration response curve ``z = f(x, theta)`` with derivatives. |
 | `ResponseStage` | class | Static response ``r = h(q)``. |
 | `ResultCombination` | class | Average and weighted average of a few results with their GUM interval. |
 | `rfft` | function | Return the ``N // 2 + 1`` non-negative-frequency bins of a real signal. |
@@ -3421,7 +3422,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `sample_with_jitter` | function | Return ``signal`` sampled at jittered instants of a drifting clock. |
 | `ScalarPosterior` | class | Summary of a one-dimensional posterior computed by quadrature. |
 | `sceptical_odds_ratio` | function | Shrink the log odds ratio of a two-group trial toward a prior. |
-| `screen_inconsistent` | function | Flag measurements that disagree with the rest under the model. |
 | `simex_extrapolate` | function | Extrapolate a SIMEX curve to ``lambda = -1`` by a polynomial. |
 | `simex_sensitivity` | function | Return the SIMEX extrapolant for several polynomial degrees. |
 | `simex_slope` | function | Estimate a straight-line slope by simulation-extrapolation. |

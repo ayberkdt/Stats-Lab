@@ -31464,6 +31464,42 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `measurement.calibration_models.origin_line_posterior`, `measurement.calibration_models.ScalarPosterior`.
 - Source: normal-inverse-gamma marginalization, derived here; the example is [REF-JCGM-GUM-5-2026].
 
+### EQ-MEAS-CAL-015 — Nonlinear calibration curve fitted by Levenberg-Marquardt and inverted by the delta method
+
+`S(theta) = sum_i ((z_i - f(x_i, theta)) / sigma_i)^2`, `C = (J' J)^-1` (known `sigma`) or `C = (J' J)^-1 S_min / (n - p)`, `x = f^-1(z, theta)`, `dx/dz = 1 / f_x`, `dx/dtheta = -f_theta / f_x`, `u^2(x) = u_z^2 / f_x^2 + g' C g` with `g = dx/dtheta`.
+
+- Domain: a response curve `f(x, theta)` with `p` parameters, `n > p` points with finite indications and positive standard deviations (or equal weights), and an indication `z` for which `f(., theta)` has a unique inverse; for the four-parameter logistic `f = d + (a - d) / (1 + (x / c)^b)` with `x > 0` the inverse is `c ((a - d) / (z - d) - 1)^(1 / b)` for `z` strictly between `d` and `a`, and for the exponential `f = a + b exp(c x)` it is `ln((z - a) / b) / c`.
+- Meaning: the fit is in the physical direction (indication as a function of the reference value); the inverse is a separate operation that propagates the coefficient covariance and the independent uncertainty of the new indication by the implicit-function theorem. The first-order result is exact in the small-uncertainty limit and low when curvature of the inverse matters, so a Monte Carlo check over Gaussian draws of `theta` and `z` reports the relative gap. An inverse outside the calibrated reference range is flagged as extrapolated, a non-unique inverse in a search bracket raises an error, and a model without a closed inverse needs that bracket.
+- Code: `measurement.calibration_nonlinear.nonlinear_calibration_fit`, `measurement.calibration_nonlinear.nonlinear_inverse_prediction`, `measurement.calibration_nonlinear.four_parameter_logistic`, `measurement.calibration_nonlinear.exponential_response`, `measurement.calibration_nonlinear.ResponseModel`, `measurement.calibration_nonlinear.NonlinearCalibrationFit`, `measurement.calibration_nonlinear.NonlinearInversePrediction`.
+- Source: Levenberg-Marquardt through `optimization.least_squares` ([REF-MORE-1978]), the Gauss-Newton covariance of `optimization.gauss_newton_covariance`, the propagation law of [REF-JCGM-100-2008, Section 5.1.2] and [REF-JCGM-101-2008]; the inverse and its gradients are derived here.
+
+### EQ-MEAS-CAL-016 — Straight line with a full covariance of the standards
+
+`S(a, b) = r' (Sz + a^2 Sx)^-1 r` with `r = z - a x - b`; for a fixed `a` the minimising `(a, b)` solve the generalised least-squares system `X' Omega^-1 X beta = X' Omega^-1 z` with `X = [x, 1]` and `Omega = Sz + a^2 Sx`; reported covariance `(X' Omega^-1 X)^-1` at the fitted slope, and that times `S / (n - 2)` as the scaled convention.
+
+- Domain: reference values with a symmetric positive-semidefinite covariance `Sx` (a full matrix, so standards shared across levels are represented), indications with a symmetric positive-definite covariance `Sz`, no covariance between reference and indication errors, at least three distinct reference values.
+- Meaning: profiling the latent reference values out of the joint Mahalanobis distance leaves `S`. Without `Sx` the problem is linear and `Omega = Sz` (weighted least squares for a diagonal `Sz`). A fully shared reference error `Sx = u^2 1 1'` is absorbed by the intercept: the slope stays at the OLS value and `var(b)` grows by `a^2 u^2`, which enters the inverse prediction in full and does not average away with the number of levels. The covariance ignores the dependence of `Omega` on `a` and is exact when `Sx = 0`; it is the effective-variance covariance, not the Hessian of `S`.
+- Code: `measurement.calibration_nonlinear.gls_line`, `measurement.calibration_nonlinear.correlated_standards_study`, `measurement.calibration_nonlinear.CorrelatedStandardsFit`, `measurement.calibration_nonlinear.CorrelatedStandardsStudy`.
+- Source: [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004] for the effective-variance idea and the two covariance conventions; the profile objective and the shared-standard closed form are derived here.
+
+### EQ-MEAS-CAL-017 — Single-use and multiple-use inverse intervals for a straight line
+
+Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x0 - xbar)^2 / Sxx`, `t = t_(nu; (1 + level)/2)`, `nu = n - 2`, a Fieller set of `(z0 - ybar) / a`. Multiple use `(P, alpha)`: `{x0 : |z0 - yhat(x0)| <= s (c_band sqrt(h(x0)) + c_sigma)}` with `c_band = sqrt(2 F_(2, nu; 1 - alpha/2))`, `F_(2, nu; 1 - q) = (nu / 2)(q^(-2/nu) - 1)` and `c_sigma = z_((1 + P)/2) sqrt(nu / chi2_(nu; alpha/2)) / sqrt(m)`.
+
+- Domain: exact reference values, independent equal-variance Gaussian indications, `n >= 3` with distinct levels, a new indication that is the mean of `m` readings independent of the calibration data, `P` and `alpha` strictly between 0 and 1.
+- Meaning: the single-use interval has exact confidence for ONE future indication at a fixed unknown reference value; applying it to many indications gives no joint guarantee. The multiple-use interval combines a Working-Hotelling simultaneous band for the line (confidence `1 - alpha/2` for every `x0` at once) with a chi-square upper bound of confidence `1 - alpha/2` on the error standard deviation; by Bonferroni, with confidence at least `1 - alpha` over the calibration, at least a proportion `P` of an unlimited number of future intervals contain their reference values whatever their distribution, and nothing is promised about every interval. It is a conservative Scheffe-type construction in the family of Lieberman, Miller and Hamilton, not their exact interval. Both sets can be unbounded when the slope is not clearly non-zero; an unbounded multiple-use result is reported with limits `-inf` and `inf` (a superset), never truncated.
+- Code: `measurement.calibration_nonlinear.calibration_inverse_interval`, `measurement.calibration_nonlinear.CalibrationInterval`.
+- Source: [REF-FIELLER-1954] for the single-use set; [REF-SCHEFFE-1973], [REF-LIEBERMAN-MILLER-HAMILTON-1967] and [REF-OSBORNE-1991] for the setting and the operating characteristics, as stated in the roadmap; the Bonferroni combination and the equivalence of interval membership with the band condition are derived here.
+
+### EQ-MEAS-CAL-018 — Variance factor of a straight-line calibration design
+
+`u^2(x0_hat) = (sigma^2 / a^2) V`, `V = 1/m + 1/n + (x0 - xbar)^2 / Sxx`; for a design with mass `w` at the upper end of a range scaled to `[-1, 1]`, `m1 = 2 w - 1`, target `u0`: mean-prediction factor `F(m1) = 1 + (u0 - m1)^2 / (1 - m1^2)`, `V = 1/m + F / n`, determinant `1 - m1^2`.
+
+- Domain: a straight-line calibration with `n >= 2` runs at levels `x_i` (not all equal), a target `x0` inside the range, `m >= 1` new readings, first-order propagation with the coefficient covariance of ordinary least squares.
+- Meaning: `F` is minimised, with value 1, at `m1 = u0`, i.e. masses `(1 +- u0)/2` at the two ends (c-optimal for the prediction at `x0`); equal masses give `1 + u0^2`; the two-run design gives `V = 1/m + (1 + u0^2)/2`; for `n` runs the best integer split is found by enumeration. End-point-only designs cannot test linearity and leave `n - 2` degrees of freedom, so interior levels and replicates are added for lack of fit and pure error.
+- Code: `measurement.calibration_nonlinear.line_calibration_design`, `measurement.calibration_nonlinear.design_variance_factor`, `measurement.calibration_nonlinear.LineCalibrationDesign`.
+- Source: the first-order variance of [EQ-MEAS-CAL-004] with the OLS covariance of [EQ-MEAS-CAL-001], derived here; the c-optimal masses are the design of FX-12-COPT-CALIBRATION in the roadmap (05 D).
+
 ### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
 
 `h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.
