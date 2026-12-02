@@ -35256,6 +35256,42 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 - Code: `measurement.monitor_dependence.false_alarm_study`, `measurement.monitor_dependence.FalseAlarmStudy`.
 - Source: [REF-BROOK-EVANS-1972] for the independent reference value; the AR(1) generator and the Monte Carlo errors are standard and derived here.
 
+### EQ-MEAS-QC-050 — Run length of a chart with AR(1) readings, an integral equation in the statistic and the last noise value
+
+`u(y, z) = 1 + integral over {z' : no signal} of g(z' | z) u(f(y, z' + delta), z') dz'`, `g(. | z) = N(phi z, 1 - phi^2)`, `ARL = 1 + integral of N(0, 1)(z') 1{no signal} u(f(0, z' + delta), z') dz'`, with `f` the update of [EQ-MEAS-QC-011]: EWMA `f(y, r) = (1 - lambda) y + lambda r` (signal when `|f| >= H`, `H = L sqrt(lambda / (2 - lambda))`) and upper one-sided CUSUM `f(c, r) = max(0, c + r - k)` (signal when `f >= h`).
+
+- Domain: stationary Gaussian AR(1) noise `z_t = phi z_(t-1) + sqrt(1 - phi^2) e_t` with unit variance, `-1 < phi < 1`, a sustained mean shift `delta` of the readings `z_t + delta`, the chart started at statistic zero with `z_1 ~ N(0, 1)`. The two-sided CUSUM is not implemented.
+- Meaning: derived here. The pair (statistic, last noise value) is a Markov chain, so the mean number of further readings `u` solves a Fredholm equation of the second kind; `phi = 0` gives the equation behind [EQ-MEAS-QC-012]. With positive `phi` the in-control run length is shorter than the independent value and with negative `phi` longer (for example EWMA `lambda = 0.2`, `L = 2` has 44.5 for independent readings, 17.7 at `phi = 0.5` and 522 at `phi = -0.5`, the last two on grids (18, 16)).
+- Code: `measurement.monitor_delay_ar1.ewma_arl_ar1`, `measurement.monitor_delay_ar1.cusum_arl_ar1`.
+- Source: derived here; the chart statistics are those of [REF-PAGE-1954] and [REF-ROBERTS-1959] as used in [EQ-MEAS-QC-011]. Checked against the extrapolated Brook-Evans chain at `phi = 0`, the Shewhart closed form, a Simpson solution of the one-dimensional equation and seeded simulation of the library monitors in `tests/test_measurement_monitor_delay_ar1.py`.
+
+### EQ-MEAS-QC-051 — Nystroem solution with Chebyshev interpolation and Gauss-Legendre quadrature
+
+`(I - P) u = 1` for the values `u_(jb)` at the node pairs `(y_j, z_b)`; `P_((i a), (j b)) = sum over the pieces and quadrature points q of w_q g(z_q | phi z_a) L_j(y'_q) M_b(z_q)`, `y'_q = f(y_i, z_q + delta)`, `L_j` and `M_b` the barycentric Lagrange bases on Chebyshev nodes `cos((2 k + 1) pi / (2 n))`, with `L_k(x) = (b_k / (x - x_k)) / sum_m (b_m / (x - x_m))` and `b_k = (-1)^k sin((2 k + 1) pi / (2 n))`.
+
+- Domain: `n_states >= 1` nodes of the statistic on `[-H, H]` (EWMA) or `[0, h]` (CUSUM), `n_z >= 2` nodes of the last noise value on `[-z_span, z_span]`, `quad >= 2` Gauss-Legendre points per piece. The integral over `z'` is cut at the points where the update reaches a limit (EWMA) or the reflection at zero (CUSUM), and truncated at `+- z_span`; the mass beyond `z_span = 6` is about 2e-9.
+- Meaning: derived here (textbook Nystroem method with polynomial interpolation of the unknown, which is analytic inside the in-control region). The error falls geometrically with the node counts for moderate `|phi|`; it is larger when `|phi|` is near one (the conditional density is narrow) and when the run length is very long, so `n_states` and `n_z` should be raised until the value stops changing. At `phi = 0.5` for EWMA `lambda = 0.2`, `L = 2.7` the values 45.124, 41.880 and 41.894 for grids (8, 6), (12, 10) and (16, 14) show the convergence. A chart with `lambda = 1` has the statistic equal to the reading, and choosing `z_span = L` then loses nothing.
+- Code: `measurement.monitor_delay_ar1.ewma_arl_ar1`, `measurement.monitor_delay_ar1.cusum_arl_ar1`, `measurement.monitor_delay_ar1.ewma_delay_ar1`, `measurement.monitor_delay_ar1.cusum_delay_ar1`.
+- Source: derived here; the Lagrange form and the Gauss-Legendre rule are classical and were not read for this entry. Checked by convergence in the grid and by the independent routes of [EQ-MEAS-QC-050].
+
+### EQ-MEAS-QC-052 — Conditional expected detection delay after a change
+
+`CED(tau) = E[T - tau | T > tau] = (pi_0 P_0^(tau - 1) g) / (pi_0 P_0^(tau - 1) 1)` for `tau >= 1`, with `g = 1 + P_delta u_delta` (`g = u_delta` when the first changed reading has the same shift as later ones), `u_delta = (I - P_delta)^(-1) 1`, `P_0` the chain without shift and `pi_0` the law after the first reading; `CED(0) = ARL = 1 + pi_delta u_delta`.
+
+- Domain: a sustained mean shift `delta` of the readings that starts after `tau >= 0` in-control readings; the noise stays AR(1) across the change; the statistic and the last noise value at time `tau` follow the in-control chain restricted to no signal.
+- Meaning: derived here. `T` is the run length, so `CED(tau)` is the mean number of readings after the change up to and including the signal given no earlier signal; `tau = 0` is the zero-state average run length of the shifted process, and `delta = 0` with `tau = 0` is the in-control average run length. With independent readings (`phi = 0`) it is the usual conditional expected delay of a chart that started in control `tau` readings before.
+- Code: `measurement.monitor_delay_ar1.ewma_delay_ar1`, `measurement.monitor_delay_ar1.cusum_delay_ar1`, `measurement.monitor_delay_ar1.ewma_residual_delay`, `measurement.monitor_delay_ar1.cusum_residual_delay`.
+- Source: derived here; checked by seeded simulation that discards the replicates which signal before `tau`, with the Shewhart closed form `1 + (1 - p_a) / p_b` for the residual chart, in `tests/test_measurement_monitor_delay_ar1.py`.
+
+### EQ-MEAS-QC-053 — Chart of one-step prediction errors under a sustained shift
+
+`e_1 = z_1 + delta 1{tau = 0}`, `e_t = (r_t - phi r_(t-1)) / s`, `s = sqrt(1 - phi^2)`, `r_t = z_t + delta 1{t > tau}`: `e_t` is `N(0, 1)` and independent in control; after the change the first changed residual has mean `delta / s` (`delta` when `tau = 0`) and every later one has mean `delta (1 - phi) / s`.
+
+- Domain: known `phi`, `-1 < phi < 1`, the chart statistics of [EQ-MEAS-QC-011] on `e_t`, the in-control run length of [EQ-MEAS-QC-012] for any `phi`.
+- Meaning: derived here (`r_t - phi r_(t-1) = (z_t - phi z_(t-1)) + delta (1 - phi)` once both readings are shifted). A persistent shift is seen by the residual chart only through the factor `(1 - phi) / s`, which is below one for positive `phi` and above one for negative `phi`; the residual chart is the slower detector of a persistent shift for `phi > 0` and the faster one for `phi < 0` (EWMA `lambda = 0.2`, `L = 2`, `delta = 1`, `tau = 5`: 9.67 against 6.02 at `phi = 0.5` and 3.18 against 5.07 at `phi = -0.5`), while its false-alarm behaviour is that of independent data.
+- Code: `measurement.monitor_delay_ar1.ewma_residual_delay`, `measurement.monitor_delay_ar1.cusum_residual_delay`.
+- Source: derived here; the first-residual convention (the reading itself) is a choice of this implementation. Checked by the Shewhart closed form, by `phi = 0` equal to the reading chart and by seeded simulation of the library monitors fed with the prediction errors.
+
 ## Dynamic metrology and signal (ADR-0155)
 
 ### EQ-MEAS-QC-030 — Pooled multivariate Wald statistic D1 with the Li-Raghunathan-Rubin total variance

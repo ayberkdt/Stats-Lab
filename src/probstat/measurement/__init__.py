@@ -801,6 +801,14 @@ from .model_order import (
     select_armax_order,
     select_arx_order,
 )
+from .monitor_delay_ar1 import (
+    cusum_arl_ar1,
+    cusum_delay_ar1,
+    cusum_residual_delay,
+    ewma_arl_ar1,
+    ewma_delay_ar1,
+    ewma_residual_delay,
+)
 from .monitor_dependence import FalseAlarmStudy, false_alarm_study
 from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
@@ -1703,6 +1711,12 @@ __all__ = [
     "observed_data_df",
     "reiter_df",
     "false_alarm_study",
+    "cusum_arl_ar1",
+    "cusum_delay_ar1",
+    "cusum_residual_delay",
+    "ewma_arl_ar1",
+    "ewma_delay_ar1",
+    "ewma_residual_delay",
     "multivariate_wald_d1",
     "pool_chi_square_d2",
     "rubin_pool_vector",
