@@ -56,6 +56,14 @@ Main entry points:
         deviations, and the standard uncertainty of the mean of an
         autocorrelated record; ``zoh_first_order`` is the exact
         discretization of a first-order sensor.
+    ``fir_filter_covariance``, ``iir_filter_covariance``,
+        ``calibrate_second_order_step``, ``calibrate_second_order_frequency``
+        and ``tikhonov_deconvolution``: exact output covariance of an FIR or
+        a first- or second-order IIR filter with uncertain coefficients, the
+        natural frequency, damping and gain of a second-order sensor from a
+        step or sinusoidal record with their covariance, and a regularized
+        input estimate whose sampling covariance and regularization bias are
+        reported separately.
     ``origin_line_fit``, ``logistic_ratio_fit`` and
         ``invert_polynomial_in_range``: a line through the origin with its
         weighting named, a ratio measurand with its Fieller set, and the
@@ -271,6 +279,20 @@ from .detection import (
     fieller_set,
     normal_detection_limits,
     poisson_critical_count,
+)
+from .dynamic_calibration import (
+    Deconvolution,
+    DynamicCalibrationFit,
+    FilterCovariance,
+    calibrate_second_order_frequency,
+    calibrate_second_order_step,
+    convolution_matrix,
+    deconvolution_penalty,
+    filter_matrix,
+    fir_filter_covariance,
+    first_order_exact_inverse,
+    iir_filter_covariance,
+    tikhonov_deconvolution,
 )
 from .fusion import (
     CovarianceIntersection,
@@ -1029,6 +1051,18 @@ __all__ = [
     "slepian_concentration",
     "slepian_multitaper_psd",
     "slepian_tapers",
+    "Deconvolution",
+    "DynamicCalibrationFit",
+    "FilterCovariance",
+    "calibrate_second_order_frequency",
+    "calibrate_second_order_step",
+    "convolution_matrix",
+    "deconvolution_penalty",
+    "filter_matrix",
+    "fir_filter_covariance",
+    "first_order_exact_inverse",
+    "iir_filter_covariance",
+    "tikhonov_deconvolution",
     "DeltaResult",
     "MeanConclusion",
     "TippingPoint",
