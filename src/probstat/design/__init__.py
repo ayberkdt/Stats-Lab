@@ -103,6 +103,11 @@ designs with condition-dependent noise and their equivalence-theorem
 certificates, rounding with the efficiency loss stated, and the split of a
 budget between calibration and repeated readings.
 
+``covariance_design`` (experimental) gives the Fisher information of a Gaussian
+model whose covariance depends on the parameters as a function of ``theta`` (with
+the score and the log-likelihood), the model of a ``uq.SourceLikelihood`` with a
+fixed covariance, and the D and A ranking of candidate designs.
+
 ``measurement_design_ext`` (experimental) extends it with the Fisher
 information of a quantized Gaussian reading and its ratio to the analog
 information, the Schur complement for nuisance parameters with the joint
@@ -318,6 +323,12 @@ from .confidence_sequences import (
     sequential_plan,
     sequential_plan_of,
     simulate_e_process_type_i_error,
+)
+from .covariance_design import (
+    DesignScore,
+    ParameterGaussianModel,
+    fixed_covariance_model,
+    rank_designs,
 )
 from .crossover import (
     CarryoverBalance,
@@ -1107,6 +1118,10 @@ __all__ = [
     "wor_log_capital_from_bets",
     "CarryoverBalance",
     "CrossoverDesign",
+    "DesignScore",
+    "ParameterGaussianModel",
+    "fixed_covariance_model",
+    "rank_designs",
     "CrossoverFit",
     "FiniteField",
     "MolsCheck",

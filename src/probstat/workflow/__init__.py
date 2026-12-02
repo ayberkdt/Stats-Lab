@@ -134,6 +134,12 @@ from .mission import (
     MissionUncertainty,
     render_mission_report,
 )
+from .source_inverse import (
+    SourceForwardModel,
+    SourceInverseProblem,
+    SourceInverseRun,
+    source_inverse_problem,
+)
 from .studies import ExperimentalDesign, ExperimentalStudy, MeasurementStudy
 from .study import (
     STAGE_STATUSES,
@@ -207,6 +213,10 @@ __all__ = [
     "chain_noise_covariance",
     "CoverageStudy",
     "LikelihoodAdapter",
+    "SourceForwardModel",
+    "SourceInverseProblem",
+    "SourceInverseRun",
+    "source_inverse_problem",
     "NoiseInferenceProblem",
     "NoiseMapEstimate",
     "coverage_study",
