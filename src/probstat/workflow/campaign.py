@@ -35,9 +35,16 @@ Main entry points:
     ``ModelRegistry`` and ``ModelReference``: models by identifier and version.
     ``QCPolicy``: the quality policy declared before the data are reviewed.
 
+Two stages sit beside the frequentist ones: ``infer_bayesian`` (a
+normal-inverse-gamma posterior of the calibration line with the prior written
+into the event) and ``search_design`` (a ranking of candidate next calibration
+levels by information gain or by the posterior variance of a goal). Both are
+recomputed from their stored inputs when a record is resumed.
+
 References:
     [REF-JCGM-100-2008], [REF-JCGM-106-2012], [REF-MONTGOMERY-2017],
-    [REF-PROBSTAT-REPORTING].
+    [REF-PROBSTAT-REPORTING], [REF-GELMAN-ETAL-2013],
+    [REF-CHALONER-VERDINELLI-1995].
 
 """
 
@@ -56,12 +63,20 @@ from pathlib import Path
 from typing import Any, NoReturn, cast
 
 from probstat.design import (
+    MeasurementAwareDesignProblem,
+    goal_oriented_variance,
+    linear_gaussian_information_gain,
     randomized_run_order,
     shared_bias_sample_size,
     shared_offset_information_gain,
     standard_run_order,
 )
 from probstat.foundations import resolve_stream
+from probstat.inference import (
+    NormalInverseGamma,
+    condition_linear_normal_inverse_gamma,
+)
+from probstat.linalg import inverse_spd
 from probstat.measurement import (
     IndicationRecord,
     StraightLineFit,
@@ -758,6 +773,8 @@ class ExperimentCampaign:
         self._fits: dict[str, dict[str, Any]] = {}
         self._primary: str | None = None
         self._inferences: list[dict[str, Any]] = []
+        self._bayes: list[dict[str, Any]] = []
+        self._searches: list[dict[str, Any]] = []
         self._validation: dict[str, Any] | None = None
         self._conformity: dict[str, Any] | None = None
         self._decisions: list[dict[str, Any]] = []
@@ -801,6 +818,10 @@ class ExperimentCampaign:
                 self._primary = p["method"]
         elif kind == "infer":
             self._inferences.append(p)
+        elif kind == "bayes":
+            self._bayes.append(p)
+        elif kind == "design_search":
+            self._searches.append(p)
         elif kind == "validate":
             self._validation = p
             self._pending_validation = 0
@@ -817,6 +838,8 @@ class ExperimentCampaign:
             self._fits.clear()
             self._primary = None
             self._inferences.clear()
+            self._bayes.clear()
+            self._searches.clear()
             self._validation = None
             self._conformity = None
             self._pending_validation += 1
@@ -1142,7 +1165,8 @@ class ExperimentCampaign:
 
         Args:
             kind: ``"feasibility"``, ``"qc"``, ``"calibrate"`` (primary fit),
-                ``"infer"`` (list), ``"validate"``, ``"conformity"``,
+                ``"infer"`` (list), ``"bayes"`` (list), ``"design_search"``
+                (list), ``"validate"``, ``"conformity"``,
                 ``"decision"`` (list) or ``"proposal"`` (list).
 
         Returns:
@@ -1160,6 +1184,8 @@ class ExperimentCampaign:
             "qc": self._qc,
             "calibrate": None if self._primary is None else self._fits[self._primary],
             "infer": list(self._inferences),
+            "bayes": list(self._bayes),
+            "design_search": list(self._searches),
             "validate": self._validation,
             "conformity": self._conformity,
             "decision": list(self._decisions),
@@ -1914,6 +1940,402 @@ class ExperimentCampaign:
         self._commit("infer", payload, self._state)
         return payload
 
+    def infer_bayesian(
+        self,
+        *,
+        prior_mean: Sequence[float],
+        prior_scale: Sequence[Sequence[float]],
+        prior_shape: float,
+        prior_rate: float,
+        run_ids: Sequence[str] | None = None,
+        interval_probability: float = 0.95,
+        label: str = "",
+    ) -> dict[str, Any]:
+        """Infer the calibration line with a normal-inverse-gamma posterior.
+
+        The model is ``z = b + a x + e`` with ``e ~ N(0, sigma^2)`` for the
+        calibration-role records (the data of :meth:`calibrate`), with the
+        prior ``sigma^2 ~ InvGamma(shape, rate)`` and ``(b, a) | sigma^2 ~
+        N(prior_mean, sigma^2 prior_scale)``. The prior is an explicit
+        argument and is stored in the event with the numbers it produced;
+        nothing is defaulted. The stored posterior has the coefficient mean,
+        the covariance ``rate_n / (shape_n - 1) V_n`` of the Student-t
+        marginal, credible intervals, and the comparison with the ordinary
+        least-squares line fitted to the same records: as ``prior_scale``
+        grows and ``shape`` and ``rate`` shrink, the posterior mean tends to
+        the least-squares coefficients and the covariance to the
+        residual-scale covariance [EQ-WF-CAMPAIGN-001]. Held-out validation
+        runs are never used. A prior that disagrees with the data is a result
+        (see ``prior_weight``), not a refusal.
+
+        Args:
+            prior_mean: Prior mean ``(intercept, slope)``.
+            prior_scale: Symmetric positive-definite 2 by 2 matrix ``V_0``,
+                in units of ``sigma^2``.
+            prior_shape: Positive inverse-gamma shape of ``sigma^2``.
+            prior_rate: Positive inverse-gamma rate of ``sigma^2``.
+            run_ids: Restrict the data to these calibration runs.
+            interval_probability: Central probability of the credible
+                intervals, in ``(0, 1)``.
+            label: Name of the posterior.
+
+        Returns:
+            The stored posterior, with the prior under ``inputs``.
+
+        Raises:
+            CampaignInputError: If there is no calibration yet, the prior is
+                invalid, a requested run is not a calibration run, or the
+                data cannot determine a line.
+
+        References:
+            [EQ-WF-CAMPAIGN-001], [EQ-BAYES-NIG-001], [REF-GELMAN-ETAL-2013],
+            [REF-MURPHY-2012].
+
+        """
+        self._require(
+            "infer_bayesian", [_S.INFERENCE_COMPLETE, _S.VALIDATION_EVALUATED]
+        )
+        if self._primary is None:
+            self._block("infer_bayesian", "a calibration fit is required first")
+        index = len(self._bayes) + 1
+        inputs = {
+            "prior_mean": [float(v) for v in prior_mean],
+            "prior_scale": [[float(v) for v in row] for row in prior_scale],
+            "prior_shape": float(prior_shape),
+            "prior_rate": float(prior_rate),
+            "run_ids": None if run_ids is None else sorted(run_ids),
+            "interval_probability": float(interval_probability),
+        }
+        try:
+            body = self._bayes_posterior(inputs)
+        except (ValueError, TypeError, ArithmeticError) as error:
+            self._block("infer_bayesian", str(error))
+        payload = {
+            "label": label or f"posterior-{index}",
+            "index": index,
+            "inputs": inputs,
+            **body,
+            "summary": f"posterior intercept {body['intercept']:.6g}, "
+            f"slope {body['slope']:.6g}",
+        }
+        self._commit("bayes", payload)
+        return payload
+
+    def _bayes_posterior(self, inputs: Mapping[str, Any]) -> dict[str, Any]:
+        """Compute the posterior of the calibration line from stored inputs.
+
+        This is the one function that both the live stage and the replay
+        check call, so a resumed record is recomputed by the code that wrote
+        it.
+
+        Args:
+            inputs: The ``inputs`` mapping of a ``bayes`` event.
+
+        Returns:
+            The derived part of the payload (everything but the label, the
+            index, the inputs and the summary).
+
+        Raises:
+            ValueError: If the prior, the runs or the data are invalid.
+
+        References:
+            [EQ-WF-CAMPAIGN-001], [EQ-BAYES-NIG-001], [EQ-MEAS-CAL-001].
+
+        """
+        mean = [float(v) for v in inputs["prior_mean"]]
+        scale = [[float(v) for v in row] for row in inputs["prior_scale"]]
+        if len(mean) != 2 or len(scale) != 2 or any(len(r) != 2 for r in scale):
+            raise ValueError(
+                "the prior is for (intercept, slope): a mean of length 2 and "
+                "a 2 by 2 scale matrix"
+            )
+        probability = float(inputs["interval_probability"])
+        ids = inputs["run_ids"]
+        if ids is not None:
+            wrong = [r for r in ids if self._roles.get(r) != "calibration"]
+            if wrong:
+                raise ValueError(f"runs {wrong} are not calibration runs")
+        data = self._usable("calibration", ids)
+        xs = [o.record.reference for o in data]
+        zs = [
+            float(o.record.indication) for o in data if o.record.indication is not None
+        ]
+        if len(data) < 3 or len(set(xs)) < 2:
+            raise ValueError(
+                f"{len(data)} usable records at {len(set(xs))} levels cannot "
+                "determine a calibration line"
+            )
+        prior = NormalInverseGamma(
+            tuple(mean),
+            tuple(tuple(r) for r in scale),
+            float(inputs["prior_shape"]),
+            float(inputs["prior_rate"]),
+        )
+        design = [(1.0, x) for x in xs]
+        post = condition_linear_normal_inverse_gamma(prior, design, zs)
+        factor = post.rate / (post.shape - 1.0)
+        covariance = [[factor * v for v in row] for row in post.scale_matrix]
+        marginal = post.coefficient_marginal()
+        low_b, high_b = post.coefficient_interval(0, probability)
+        low_a, high_a = post.coefficient_interval(1, probability)
+        low_v, high_v = post.noise_variance_interval(probability)
+        ols = ols_line(xs, zs)
+        assert ols.covariance is not None
+        (va, cab), (_, vb) = ols.covariance
+        ols_cov = [[vb, cab], [cab, va]]
+        precision = inverse_spd(prior.scale_matrix)
+        gram_trace = len(xs) + math.fsum(x * x for x in xs)
+        return {
+            "n": len(data),
+            "run_ids_used": sorted({o.record.run_id for o in data}),
+            "levels_used": xs,
+            "intercept": post.mean[0],
+            "slope": post.mean[1],
+            "posterior": {
+                "mean": list(post.mean),
+                "scale_matrix": [list(r) for r in post.scale_matrix],
+                "shape": post.shape,
+                "rate": post.rate,
+            },
+            "covariance": covariance,
+            "marginal_scale": [list(r) for r in marginal.scale_matrix],
+            "degrees_of_freedom": post.degrees_of_freedom,
+            "noise_variance_mean": post.noise_variance_mean,
+            "interval_probability": probability,
+            "intercept_interval": [low_b, high_b],
+            "slope_interval": [low_a, high_a],
+            "noise_variance_interval": [low_v, high_v],
+            "prior_weight": (precision[0][0] + precision[1][1]) / gram_trace,
+            "frequentist": {
+                "method": "ols",
+                "intercept": ols.intercept,
+                "slope": ols.slope,
+                "covariance": ols_cov,
+                "intercept_difference": post.mean[0] - ols.intercept,
+                "slope_difference": post.mean[1] - ols.slope,
+                "covariance_ratio": [
+                    [covariance[i][j] / ols_cov[i][j] for j in range(2)]
+                    for i in range(2)
+                ],
+            },
+        }
+
+    def search_design(
+        self,
+        *,
+        candidates: Sequence[float],
+        criterion: str = "d_optimal",
+        goal: Sequence[float] | None = None,
+        noise_variance: float | None = None,
+        cost_per_run: float = 0.0,
+        posterior: int | None = None,
+        label: str = "",
+    ) -> dict[str, Any]:
+        """Rank candidate next calibration levels and choose one.
+
+        For every candidate level ``x`` the stage scores one additional run
+        at ``x`` on top of the runs behind the chosen Bayesian posterior:
+        ``"d_optimal"`` by the information gain ``1/2 log(1 + (1, x) V_n
+        (1, x)')`` in nats (larger is better) and ``"goal_variance"`` by the
+        posterior variance of the goal ``c' (intercept, slope)`` after the
+        run (smaller is better) [EQ-WF-CAMPAIGN-002]. Both use one plug-in
+        noise variance, recorded in the event: the posterior mean of
+        ``sigma^2`` unless given. Candidates are ordered by score (ties by
+        cost, then level); the chosen level is the best affordable one. When
+        no candidate is affordable the recommendation is to stop; that, like a
+        small gain, is a result and does not block the stage.
+
+        Args:
+            candidates: Finite, distinct candidate reference levels.
+            criterion: ``"d_optimal"`` or ``"goal_variance"``.
+            goal: Contrast ``c`` over ``(intercept, slope)`` (for the
+                prediction at ``x0`` use ``(1, x0)``); required by
+                ``"goal_variance"`` and, when given, reported for both.
+            noise_variance: Plug-in ``sigma^2``, or ``None`` for the
+                posterior mean.
+            cost_per_run: Cost of one run, finite and non-negative.
+            posterior: Index (from 1) of a stored Bayesian posterior (the
+                last by default).
+            label: Free text.
+
+        Returns:
+            The stored ranking and the chosen level (``None`` to stop).
+
+        Raises:
+            CampaignInputError: If there is no posterior, a candidate is not
+                finite, repeated or outside the approved reference range, or
+                an argument is invalid.
+
+        References:
+            [EQ-WF-CAMPAIGN-002], [EQ-OED-EIG-LIN-001], [EQ-MEAS-DES-014],
+            [REF-CHALONER-VERDINELLI-1995].
+
+        """
+        self._require(
+            "search_design",
+            [_S.INFERENCE_COMPLETE, _S.VALIDATION_EVALUATED, _S.DECISION_RECORDED],
+        )
+        if not self._bayes:
+            self._block("search_design", "a Bayesian posterior is required first")
+        index = len(self._searches) + 1
+        inputs = {
+            "posterior_index": len(self._bayes) if posterior is None else posterior,
+            "criterion": criterion,
+            "candidates": [float(v) for v in candidates],
+            "goal": None if goal is None else [float(v) for v in goal],
+            "noise_variance": None if noise_variance is None else float(noise_variance),
+            "cost_per_run": float(cost_per_run),
+        }
+        try:
+            body = self._search_ranking(inputs)
+        except (ValueError, TypeError, IndexError, ArithmeticError) as error:
+            self._block("search_design", str(error))
+        payload = {
+            "label": label or f"search-{index}",
+            "index": index,
+            "inputs": inputs,
+            **body,
+            "summary": "recommendation: "
+            + ("stop" if body["chosen"] is None else f"level {body['chosen']:g}"),
+        }
+        self._commit("design_search", payload)
+        return payload
+
+    def _search_ranking(self, inputs: Mapping[str, Any]) -> dict[str, Any]:
+        """Score and rank the candidate levels of a design search.
+
+        Args:
+            inputs: The ``inputs`` mapping of a ``design_search`` event.
+
+        Returns:
+            The derived part of the payload.
+
+        Raises:
+            ValueError: If an input is invalid.
+            IndexError: If the posterior index does not exist.
+
+        References:
+            [EQ-WF-CAMPAIGN-002], [EQ-OED-EIG-LIN-001], [EQ-MEAS-DES-014].
+
+        """
+        criterion = inputs["criterion"]
+        if criterion not in ("d_optimal", "goal_variance"):
+            raise ValueError(f"unknown criterion {criterion!r}")
+        position = int(inputs["posterior_index"])
+        if not 1 <= position <= len(self._bayes):
+            raise IndexError(f"no posterior number {position}")
+        stored = self._bayes[position - 1]
+        levels = [float(v) for v in inputs["candidates"]]
+        if not levels or len(set(levels)) != len(levels):
+            raise ValueError("candidates must be a non-empty set of distinct levels")
+        if any(not math.isfinite(v) for v in levels):
+            raise ValueError("candidates must be finite")
+        window = self._config["constraints"].get("reference_range")
+        if window is not None and any(
+            not float(window[0]) <= v <= float(window[1]) for v in levels
+        ):
+            raise ValueError(f"a candidate lies outside the approved range {window}")
+        cost = float(inputs["cost_per_run"])
+        if cost < 0.0 or not math.isfinite(cost):
+            raise ValueError("cost_per_run must be finite and non-negative")
+        goal = inputs["goal"]
+        if goal is not None:
+            goal = [float(v) for v in goal]
+            if len(goal) != 2 or not all(math.isfinite(v) for v in goal):
+                raise ValueError("goal is a finite contrast of length 2")
+            if not any(goal):
+                raise ValueError("goal must not be zero")
+        if criterion == "goal_variance" and goal is None:
+            raise ValueError("the goal_variance criterion needs a goal")
+        given = inputs["noise_variance"]
+        if given is not None and not (math.isfinite(given) and given > 0.0):
+            raise ValueError("noise_variance must be positive and finite")
+        s2 = float(stored["noise_variance_mean"] if given is None else given)
+        v_n = stored["posterior"]["scale_matrix"]
+        v_0 = stored["inputs"]["prior_scale"]
+        existing = [float(x) for x in stored["levels_used"]]
+
+        def basis(point: Sequence[float]) -> tuple[float, float]:
+            """Return the straight-line basis ``(1, x)`` of a design point.
+
+            References:
+                [EQ-WF-CAMPAIGN-002]. No other equation is evaluated.
+
+            """
+            return (1.0, float(point[0]))
+
+        def variance(point: Sequence[float]) -> float:
+            """Return the constant plug-in noise variance.
+
+            References:
+                [EQ-WF-CAMPAIGN-002]. No equation is evaluated.
+
+            """
+            return s2
+
+        problem = MeasurementAwareDesignProblem(
+            tuple((v,) for v in levels), basis, variance
+        )
+        prior_cov = tuple(tuple(s2 * v for v in row) for row in v_0)
+        posterior_cov = tuple(tuple(s2 * v for v in row) for row in v_n)
+
+        def goal_after(extra: Sequence[float]) -> float:
+            """Return the posterior variance of the goal after extra runs.
+
+            References:
+                [EQ-WF-CAMPAIGN-002], [EQ-MEAS-DES-014].
+
+            """
+            assert goal is not None
+            return goal_oriented_variance(
+                problem, [*existing, *extra], goal, prior_covariance=prior_cov
+            )
+
+        remaining = self.ledger().remaining_cost
+        affordable = remaining is None or cost <= remaining + 1e-12
+        baseline = None if goal is None else goal_after(())
+        rows: list[dict[str, Any]] = []
+        for level in levels:
+            gain = linear_gaussian_information_gain(
+                ((1.0, level),), posterior_cov, noise_variances=(s2,)
+            )
+            after = None if goal is None else goal_after((level,))
+            rows.append(
+                {
+                    "level": level,
+                    "information_gain": gain,
+                    "goal_variance": after,
+                    "goal_variance_reduction": (
+                        None if after is None or baseline is None else baseline - after
+                    ),
+                    "cost": cost,
+                    "affordable": affordable,
+                }
+            )
+        if criterion == "d_optimal":
+            rows.sort(key=lambda r: (-r["information_gain"], r["cost"], r["level"]))
+        else:
+            rows.sort(key=lambda r: (r["goal_variance"], r["cost"], r["level"]))
+        for rank, row in enumerate(rows, start=1):
+            row["rank"] = rank
+        usable = [r for r in rows if r["affordable"]]
+        chosen = usable[0]["level"] if usable else None
+        return {
+            "noise_variance_used": s2,
+            "noise_variance_source": (
+                "posterior mean of sigma^2" if given is None else "given"
+            ),
+            "baseline_goal_variance": baseline,
+            "ranking": rows,
+            "chosen": chosen,
+            "remaining_cost": remaining,
+            "reason": (
+                f"best of {len(rows)} candidates by {criterion}"
+                if usable
+                else "no candidate is affordable within the remaining budget"
+            ),
+        }
+
     def validate(
         self,
         *,
@@ -2656,8 +3078,41 @@ class ExperimentCampaign:
             raise CampaignIntegrityError(
                 f"event {event.sequence}: raw data hash mismatch"
             )
+        if event.kind in ("bayes", "design_search"):
+            self._verify_derived(event)
         self._events.append(event)
         self._apply(event)
+
+    def _verify_derived(self, event: CampaignEvent) -> None:
+        """Recompute a Bayesian or design-search event from its stored inputs.
+
+        Args:
+            event: The saved event, not yet applied.
+
+        Raises:
+            CampaignIntegrityError: If the inputs cannot be recomputed or a
+                stored number differs from the recomputed one by more than a
+                relative ``1e-9``.
+
+        References:
+            [EQ-WF-CAMPAIGN-003].
+
+        """
+        payload = event.payload
+        try:
+            if event.kind == "bayes":
+                again = self._bayes_posterior(payload["inputs"])
+            else:
+                again = self._search_ranking(payload["inputs"])
+        except (KeyError, IndexError, TypeError, ValueError) as error:
+            raise CampaignIntegrityError(
+                f"event {event.sequence}: {event.kind} cannot be recomputed: {error}"
+            ) from None
+        fresh = json.loads(canonical_json(again))
+        if not _same_numbers({k: payload.get(k) for k in fresh}, fresh):
+            raise CampaignIntegrityError(
+                f"event {event.sequence}: {event.kind} differs from its recomputation"
+            )
 
     # --------------------------------------------------------------- report
 
@@ -2732,6 +3187,7 @@ class ExperimentCampaign:
             lines += self._qc_lines()
         lines += self._fit_lines(unit, ref_unit)
         lines += self._result_lines(ref_unit)
+        lines += self._bayes_lines()
         if self._sources is not None:
             lines += self._source_lines()
         lines += [
@@ -2935,6 +3391,78 @@ class ExperimentCampaign:
             ]
         return lines
 
+    def _bayes_lines(self) -> list[str]:
+        """Return the Bayesian posterior and design-search sections.
+
+        References:
+            [EQ-WF-CAMPAIGN-001], [EQ-WF-CAMPAIGN-002].
+
+        """
+        lines: list[str] = []
+        for post in self._bayes:
+            p = post["posterior"]
+            f = post["frequentist"]
+            pr = post["inputs"]
+            level = f"{post['interval_probability']:.0%}"
+            lines += [
+                f"## Bayesian calibration: {post['label']}",
+                "",
+                f"Prior: mean ({pr['prior_mean'][0]:g}, {pr['prior_mean'][1]:g}), "
+                f"scale diagonal ({pr['prior_scale'][0][0]:g}, "
+                f"{pr['prior_scale'][1][1]:g}), noise-variance shape "
+                f"{pr['prior_shape']:g} and rate {pr['prior_rate']:g}; "
+                f"{post['n']} calibration records.",
+                "",
+                f"| Coefficient | Posterior mean | Posterior sd | {level} interval "
+                "| Least squares |",
+                "|---|---:|---:|---|---:|",
+            ]
+            for i, name in enumerate(("intercept", "slope")):
+                low, high = post[f"{name}_interval"]
+                lines.append(
+                    f"| {name} | {p['mean'][i]:.6g} | "
+                    f"{math.sqrt(post['covariance'][i][i]):.4g} | "
+                    f"[{low:.6g}, {high:.6g}] | {f[name]:.6g} |"
+                )
+            lines += [
+                "",
+                f"The prior carries {post['prior_weight']:.3g} of the data "
+                "precision (trace ratio); the posterior mean differs from "
+                f"least squares by {f['intercept_difference']:+.3g} and "
+                f"{f['slope_difference']:+.3g}.",
+                "",
+            ]
+        for found in self._searches:
+            lines += [
+                f"## Design search: {found['label']}",
+                "",
+                f"Criterion {found['inputs']['criterion']}; plug-in noise "
+                f"variance {found['noise_variance_used']:.4g} "
+                f"({found['noise_variance_source']}).",
+                "",
+                "| Rank | Level | Information gain (nats) | Goal variance | "
+                "Affordable |",
+                "|---:|---:|---:|---:|---|",
+            ]
+            for row in found["ranking"]:
+                goal_text = (
+                    "-"
+                    if row["goal_variance"] is None
+                    else f"{row['goal_variance']:.4g}"
+                )
+                lines.append(
+                    f"| {row['rank']} | {row['level']:g} | "
+                    f"{row['information_gain']:.4f} | {goal_text} | "
+                    f"{'yes' if row['affordable'] else 'no'} |"
+                )
+            choice = (
+                "stop (" + found["reason"] + ")"
+                if found["chosen"] is None
+                else f"level {found['chosen']:g}"
+            )
+            lines += ["", f"Chosen: **{choice}**.", ""]
+        return lines
+
     def _source_lines(self) -> list[str]:
         """Return the source table and covariance of the observation model.
 
@@ -2960,6 +3488,34 @@ class ExperimentCampaign:
         for name, row in zip(ids, cov, strict=True):
             lines.append(f"| {name} | " + " | ".join(f"{v:.4g}" for v in row) + " |")
         return [*lines, ""]
+
+
+def _same_numbers(a: Any, b: Any) -> bool:
+    """Return whether two JSON-like values agree to a relative ``1e-9``.
+
+    Args:
+        a: First value (mappings, lists, numbers, text, ``None``).
+        b: Second value.
+
+    Returns:
+        ``True`` if the structure is equal and every pair of numbers is
+        equal within ``rel_tol=1e-9`` and ``abs_tol=1e-12``.
+
+    References:
+        [EQ-WF-CAMPAIGN-003]. No other equation is evaluated.
+
+    """
+    if isinstance(a, Mapping) and isinstance(b, Mapping):
+        return a.keys() == b.keys() and all(_same_numbers(a[k], b[k]) for k in a)
+    if isinstance(a, list | tuple) and isinstance(b, list | tuple):
+        return len(a) == len(b) and all(
+            _same_numbers(x, y) for x, y in zip(a, b, strict=True)
+        )
+    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+        return bool(a == b)
+    if isinstance(a, int | float) and isinstance(b, int | float):
+        return bool(a == b or math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12))
+    return bool(a == b)
 
 
 def _pearson(a: Sequence[float], b: Sequence[float]) -> float:

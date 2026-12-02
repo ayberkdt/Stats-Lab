@@ -28499,6 +28499,33 @@ coordinate `i` passes iff
 - Code: `workflow.likelihood_adapter.coverage_study`, `workflow.likelihood_adapter.CoverageStudy`.
 - Source: [REF-KAIPIO-SOMERSALO-2007]; the Monte Carlo standard error of a proportion is the binomial one, recomputed in the tests.
 
+### EQ-WF-CAMPAIGN-001 — Normal-inverse-gamma posterior of the campaign's calibration line
+
+`z_i = b + a x_i + e_i`, `e_i ~ N(0, sigma^2)`, prior `sigma^2 ~ InvGamma(a_0, b_0)` and `(b, a) | sigma^2 ~ N(m_0, sigma^2 V_0)`. With the rows `phi_i = (1, x_i)` and `X'X = sum phi_i phi_i'`: `V_n = (V_0^-1 + X'X)^-1`, `m_n = V_n (V_0^-1 m_0 + X'z)`, `a_n = a_0 + n/2`, `b_n = b_0 + ((z - X m_n)'(z - X m_n) + (m_n - m_0)' V_0^-1 (m_n - m_0)) / 2`. The coefficient marginal is `t_{2 a_n}(m_n, (b_n / a_n) V_n)` with covariance `Cov(b, a) = b_n / (a_n - 1) V_n` and `E[sigma^2] = b_n / (a_n - 1)`. Flat limit (derived here): for `V_0 = v I`, `a_0 = b_0 = 1/v` and `v -> infinity`, `V_n -> (X'X)^-1`, `m_n -> (b_ols, a_ols)`, `a_n -> n/2` and `b_n -> RSS/2`, so `Cov(b, a) -> RSS / (n - 2) (X'X)^-1`, the residual-scale covariance of [EQ-MEAS-CAL-001].
+
+- Domain: `n >= 3` calibration-role records at two or more levels (the records [EQ-MEAS-CAL-001] fits), `V_0` symmetric positive definite 2 by 2, `a_0, b_0 > 0`. The prior is an argument of the stage and is written, with the data's run identifiers, into the event; nothing is defaulted. Held-out validation runs never enter. A prior that disagrees with the data is stored with `prior_weight = (tr V_0^-1) / tr(X'X)` and the differences from least squares, and is not refused. The stage gives a posterior for `(b, a)` and `sigma^2`; it is not a posterior for an inverted reference value ([EQ-MEAS-CAL-004]).
+- Meaning: the conjugate Bayesian reading of the straight-line calibration the campaign already fits, with the agreement with the frequentist line as a number in the record rather than a claim.
+- Code: `workflow.campaign.ExperimentCampaign.infer_bayesian`, `workflow.campaign.ExperimentCampaign._bayes_posterior` (the posterior itself is `inference.condition_linear_normal_inverse_gamma`, [EQ-BAYES-NIG-001]).
+- Source: [REF-GELMAN-ETAL-2013, Section 14.2] and [REF-MURPHY-2012, Section 7.6.3] for the update; the flat-limit identity and the stage are derived here from [EQ-BAYES-NIG-001] and [EQ-MEAS-CAL-001], and recomputed in the tests.
+
+### EQ-WF-CAMPAIGN-002 — Ranking of candidate next calibration levels
+
+For a candidate level `x`, `phi = (1, x)`, the posterior of [EQ-WF-CAMPAIGN-001] and a plug-in noise variance `s^2` (the posterior mean `b_n / (a_n - 1)` unless given): information gain of one more run `EIG(x) = 1/2 log(1 + phi' V_n phi)` in nats, which is `1/2 log det(I + Sigma J' R^-1 J)` of [EQ-OED-EIG-LIN-001] for `J = phi'`, `Sigma = s^2 V_n`, `R = s^2`; and for a goal `c' (b, a)` the posterior variance after the run `G(x) = s^2 c' (V_n^-1 + phi phi')^-1 c = s^2 (c' V_n c - (c' V_n phi)^2 / (1 + phi' V_n phi))` ([EQ-MEAS-DES-014] with the prior `s^2 V_0` and all earlier runs plus `x`). Candidates are ordered by decreasing `EIG` (criterion `d_optimal`) or increasing `G` (criterion `goal_variance`), ties by cost and then level; the chosen level is the best affordable one.
+
+- Domain: a finite set of distinct finite candidate levels inside the approved reference range, `cost_per_run` finite and non-negative, a goal contrast of length 2 that is not zero (required by `goal_variance`), at least one stored posterior. An unaffordable set (cost above the remaining budget) gives `chosen = None`, the recommendation to stop, and is recorded, not refused; so is a small gain. The score is conditional on the plug-in `s^2`, which is recorded, and treats one run at a time (it is a greedy step, not a joint design of several runs).
+- Meaning: which single further calibration level the posterior says is most informative, or lowers the uncertainty of the stated goal most, and whether it can be paid for.
+- Code: `workflow.campaign.ExperimentCampaign.search_design`, `workflow.campaign.ExperimentCampaign._search_ranking`, using `design.linear_gaussian_information_gain` and `design.goal_oriented_variance`.
+- Source: [REF-CHALONER-VERDINELLI-1995] for the gain of a linear-Gaussian experiment ([EQ-OED-EIG-LIN-001]); [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for goal-oriented variance as a criterion ([EQ-MEAS-DES-014]); the rank-one form of `G(x)` (Sherman-Morrison) and the stage are derived here, and the closed forms are recomputed in the tests.
+
+### EQ-WF-CAMPAIGN-003 — Recomputation of derived stages on resume
+
+For an event of kind `bayes` or `design_search`, the stored `inputs` determine every other number of the payload through [EQ-WF-CAMPAIGN-001] and [EQ-WF-CAMPAIGN-002] and the earlier events; on resume the stage is recomputed by the code that wrote it and each stored number `s` must satisfy `|s - r| <= max(1e-12, 1e-9 |r|)` against the recomputed `r` (structure and text equal), on top of the hash chain `h_k = SHA-256(k, kind, before, after, payload, h_{k-1})`.
+
+- Domain: a record whose chain verifies. The tolerance exists so that a record written on one platform resumes on another whose libm differs in the last place; on the same platform the numbers are equal and the replayed head hash equals the original.
+- Meaning: an edited posterior mean, prior or chosen level fails the resume even when the attacker recomputes every event hash, which the hash chain alone cannot detect.
+- Code: `workflow.campaign.ExperimentCampaign._verify_derived`, `workflow.campaign.ExperimentCampaign.from_json`.
+- Source: derived here from the event hash of the campaign record (`workflow.campaign._event_hash`); no literature source is claimed.
+
 ### EQ-INV-IHCP-001 — Slab conduction, finite-volume implicit-Euler forward model
 
 `rho c dx (T_i^k - T_i^(k-1)) / dt = G (T_(i-1)^k - 2 T_i^k + T_(i+1)^k)`,
