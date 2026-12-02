@@ -34867,3 +34867,39 @@ A parallel class is a set of `v / k` blocks that covers every point exactly once
 - Meaning: five zeros (one conjugate pair and three real) and six poles (two conjugate pairs and two real) with `g = 2.5` give three sections whose response equals `g prod / prod` at 0, 40, 200 and 499 Hz to `1e-12`; a lone complex root, an unmatched conjugate and a non-finite gain are refused.
 - Code: `measurement.armax.sections_from_zpk`.
 - Source: derived here (polynomial factorization into real quadratics).
+
+### EQ-MEAS-SIG-060 — Regularized deconvolution from an impulse response, bias and mean squared error
+
+`H[i][j] = h_(i-j)` (`0 <= i - j < p`), `y = H x + e`, `e ~ (0, S)`; `x_hat = G y` with `G = (H' S^-1 H + lambda^2 L'L)^-1 H' S^-1` of [EQ-MEAS-SIG-024]; for a true signal `x`: `E x_hat - x = (R - I) x`, `R = G H`, and `E ||x_hat - x||^2 = trace(G S G') + ||(R - I) x||^2`.
+
+- Domain: the record length is the data length, the operator is square lower triangular (`h_0 != 0` for an invertible one), the parameter is fixed or chosen by the discrepancy principle or by generalized cross-validation of [EQ-INV-REG-003] in whitened units; the decomposition holds for a fixed `lambda` and a known `x`. The generalized cross-validation minimum of a well-conditioned square operator can lie below the smallest singular value, outside the default grid; the routine then returns the grid end and the flag `gcv_minimum_at_grid_boundary`.
+- Meaning: for `h = (1, 1/2, 1/4)`, `sigma = 1/2`, `lambda = 7/10`, `x = (1, -1/2, 2)` and data `H x + (0.1, 0.2, 0.3)` the estimate, `G S G'` and `R` equal exact rational arithmetic (Gauss-Jordan on fractions) to a relative `2.2e-16` (estimate) and `6.7e-16` (covariance), the bias is `(-0.12527, 0.20415, -0.28130)`, the total sampling variance 0.63503 and `||bias||^2 = 0.13650`, so the mean squared error is 0.77153; for `h = (1, 0.8, 0.5, 0.2)`, `N = 6`, `sigma = 0.3`, `lambda = 1.2` 2500 seeded draws give the mean within 1.34 MCSE, the variances within 1.05 MCSE and a simulated squared error 0.67354 against 0.67414; for the first-order smoothing operator `h_k = 0.1 * 0.9^k`, `N = 20`, `sigma = 0.2` the generalized cross-validation parameter 0.32121 has the function value 0.036606 against the grid minimum 0.036607 (121 values from 0.01 to 100), and the discrepancy principle gives the residual norm 4.47214 = sqrt(20).
+- Code: `measurement.deconvolution_regularized.regularized_deconvolution`, `measurement.deconvolution_regularized.RegularizedDeconvolution`.
+- Source: derived here (the mean squared error is the trace of the covariance plus the squared norm of the mean error); the estimate, `G`, `R` and the parameter choices are those of [EQ-MEAS-SIG-024], [EQ-INV-REG-003] and [REF-HANSEN-2008].
+
+### EQ-MEAS-SIG-061 — Wiener deconvolution of a circular convolution and its Tikhonov equivalence
+
+`Y_k = H_k X_k + E_k` for the discrete Fourier transforms, `H_k = sum_j h_j exp(-2 pi i j k / N)`; for priors `x ~ (0, C_x)`, `e ~ (0, C_n)` with circulant covariances of eigenvalues `S_x(k)`, `S_n(k)`: `W_k = conj(H_k) S_x(k) / (|H_k|^2 S_x(k) + S_n(k))`, `X_hat_k = W_k Y_k`; response `W_k H_k`, sampling spectrum `|W_k|^2 S_n(k)`, posterior (error) spectrum `S_x S_n / (|H_k|^2 S_x + S_n)`; with `S_x = sigma_x^2` and `S_n = sigma^2` the estimate equals the Tikhonov estimate with `L = I` and `lambda = 1 / sigma_x` in whitened units for the circulant matrix.
+
+- Domain: a periodic record (circular convolution, `p <= N`), real signals so that the spectra are symmetric `S_k = S_(N-k)`, `S_x >= 0`, `S_n > 0`; the filter is the linear estimate of least mean squared error and, for Gaussian priors, the posterior mean with the posterior covariance above; the estimate is refused when its imaginary part exceeds `1e-9` of its size. The causal zero-boundary operator of [EQ-MEAS-SIG-060] is not circulant, so the identity holds for `circulant_matrix` only.
+- Meaning: for `h = (1, 0.7, 0.3)`, `sigma_x = 1.7`, `sigma = 0.4` and seeded data the Wiener estimate equals the Tikhonov estimate at `N = 8` and `N = 12` to `8.9e-16` and `1.8e-15` (required 1e-10), and the sampling and posterior variances equal the diagonals of `G S G'` and `(H'H / sigma^2 + I / sigma_x^2)^-1` to 1e-10; with coloured spectra (`N = 10`) the estimate equals the dense route `C_x H' (H C_x H' + C_n)^-1 y` to 1e-10 and the variances and the bias `(W H - 1) X` to 1e-12; 3000 seeded draws from the priors (`N = 8`, `h = (1, 0.6)`, `sigma_x = 1.5`, `sigma = 0.5`) give a mean squared error 2.3477 against `N` posterior variances 2.3743 (-0.92 MCSE).
+- Code: `measurement.deconvolution_regularized.wiener_deconvolution`, `measurement.deconvolution_regularized.WienerDeconvolution`, `measurement.deconvolution_regularized.circulant_matrix`.
+- Source: derived here (diagonalization of a circulant operator by the discrete Fourier transform of [EQ-MEAS-SIG-001]; Bayesian linear estimation with a Gaussian prior); no published form of the Wiener filter was read for this record.
+
+### EQ-MEAS-SIG-062 — Sensitivity of the regularized estimate to the impulse response
+
+`x_hat(h) = A^-1 H' W y`, `A = H' W H + lambda^2 L'L`, `W = S^-1`; `d x_hat / d h_k = A^-1 (T_k' W r - H' W T_k x_hat)` with `r = y - H x_hat` and `T_k = d H / d h_k`, the matrix with ones on the `k`-th subdiagonal (`(T_k v)_i = v_(i-k)`, `(T_k' u)_j = u_(j+k)`); `J = [d x_hat / d h_k]` is `N` by `p`.
+
+- Domain: derivative at fixed data, noise covariance and parameter `lambda` (a parameter chosen from the data is held fixed and the result carries the flag `regularization_held_fixed`), evaluated at the measured data and the nominal coefficients, so it is a plug-in sensitivity; `p <= N`.
+- Meaning: for `h = (1, 0.7, 0.4)`, `N = 8`, `sigma = 0.05`, `lambda = 0.4` and seeded data the columns of `J` equal central differences (step `1e-6`) of an independent dense solve to a relative `1e-7`; with a noise covariance `0.0025 * 0.5^|i-j|` and a first-difference penalty at `lambda = 0.8` to `1e-6`.
+- Code: `measurement.deconvolution_regularized.uncertain_operator_deconvolution`, `measurement.deconvolution_regularized.UncertainOperatorDeconvolution.jacobian`.
+- Source: derived here (differentiation of the normal equations with `d A^-1 = -A^-1 (dA) A^-1`).
+
+### EQ-MEAS-SIG-063 — Covariance of the deconvolved signal with an uncertain operator and its cross-covariance with the coefficients
+
+`h_hat` has covariance `U` and is independent of the noise; `Cov x_hat = G S G' + J U J'`, `Cov(x_hat, h_hat) = J U`, and for the pair `(x_hat, h_hat)` the block matrix `[[G S G' + J U J', J U], [U J', U]]`.
+
+- Domain: first order in the coefficient error (`x_hat` is not linear in `h`), `U` symmetric with correlations at most one (it may be singular), the noise independent of the coefficient error; the regularization bias and a model error beyond `U` are not included, and a correlation between `h_hat` and the data (a coefficient estimated from the same record) is not modelled.
+- Meaning: for `h = (1, 0.7, 0.4)`, `N = 8`, `sigma = 0.05`, `lambda = 0.4`, `U = 0.02^2 (1 if i = j else 0.5)` and 6000 seeded draws of coefficient and noise errors the simulated variances of the eight components are within 1.68 MCSE of `G S G' + J U J'` (z-values -0.97, -0.44, -0.66, -0.68, -0.77, -1.68, -0.20, -0.70) and the 24 cross-covariances with the coefficients are within 1.65 standard errors of `J U`; the operator part is 11.4 % of the total variance (0.00380 of 0.03342); `U = 0` gives the noise covariance of [EQ-MEAS-SIG-060] exactly.
+- Code: `measurement.deconvolution_regularized.uncertain_operator_deconvolution`, `measurement.deconvolution_regularized.UncertainOperatorDeconvolution`.
+- Source: derived here (law of propagation of uncertainty of [REF-JCGM-100-2008] applied to [EQ-MEAS-SIG-062], independent contributions added).
