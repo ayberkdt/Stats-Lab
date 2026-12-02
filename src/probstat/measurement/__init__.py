@@ -762,6 +762,14 @@ from .missing_sensitivity import (
     normal_imputations,
     tipping_point,
 )
+from .model_order import (
+    OrderCandidate,
+    OrderCriteria,
+    OrderSelection,
+    order_criteria,
+    select_armax_order,
+    select_arx_order,
+)
 from .monitor_dependence import FalseAlarmStudy, false_alarm_study
 from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
@@ -1106,6 +1114,14 @@ from .traceability_ext import (
     ParentLink,
     TraceabilityDag,
     fit_linear_drift,
+)
+from .tv_reconstruction import (
+    TvCertificate,
+    TvReconstruction,
+    tv_certificate,
+    tv_objective,
+    tv_piecewise_constant_solution,
+    tv_reconstruction,
 )
 from .unscented_smoother import (
     UnscentedSmoothed,
@@ -1918,4 +1934,16 @@ __all__ = [
     "weibull_cost_rate",
     "weibull_interval",
     "weibull_loglikelihood",
+    "OrderCandidate",
+    "OrderCriteria",
+    "OrderSelection",
+    "order_criteria",
+    "select_armax_order",
+    "select_arx_order",
+    "TvCertificate",
+    "TvReconstruction",
+    "tv_certificate",
+    "tv_objective",
+    "tv_piecewise_constant_solution",
+    "tv_reconstruction",
 ]
