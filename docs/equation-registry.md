@@ -32224,6 +32224,78 @@ Linear `sum_i b_i x_i`; quadratic adds `sum_{i<j} b_ij x_i x_j`; special cubic a
 - Code: `design.protocols.RandomizationRecord`, `design.protocols.audit_randomization`, `design.protocols.reproduce_randomization`, `design.protocols.ExperimentProtocol`, `design.protocols.ProtocolFactor`.
 - Source: SHA-256 as specified in [REF-NIST-FIPS-180-4]; the record layout is derived here and recomputed independently with `hashlib` in the test.
 
+### EQ-MEAS-DOE-015 — Balanced incomplete block design: conditions and constructions
+
+A BIBD has `v` treatments in `b` blocks of size `k < v`, no treatment twice in a block, every treatment in `r` blocks and every pair of treatments together in `lambda` blocks; then `b k = v r` and `r (k - 1) = lambda (v - 1)`, so `r = lambda (v - 1) / (k - 1)`, `b = v r / k` and Fisher's inequality `b >= v` hold. All `k`-subsets: `b = C(v, k)`, `r = C(v - 1, k - 1)`, `lambda = C(v - 2, k - 2)`. Cyclic: the `v` translates `D + i (mod v)` of a base block `D` form a BIBD exactly when every non-zero residue is a difference of two elements of `D` the same number `lambda` of times, which forces `lambda (v - 1) = k (k - 1)`. Affine plane of prime order `p`: points `Z_p x Z_p`, lines `y = m x + c` and `x = c`, giving `(v, b, r, k, lambda) = (p^2, p^2 + p, p + 1, p, 1)`.
+
+- Domain: `v >= 3`, `2 <= k < v`, `lambda >= 1`; `r` and `b` integers are necessary, not sufficient, for a design to exist. The cyclic table lists the base blocks of `(v, k, lambda)` = (7, 3, 1), (7, 4, 2), (11, 5, 2), (13, 4, 1), (15, 7, 3), (19, 9, 4), (21, 5, 1) and (23, 11, 5); the constructor refuses any base block whose translates are not a BIBD.
+- Meaning: `{0, 1, 3}` mod 7 is the Fano plane, `(7, 7, 3, 3, 1)`, every pair of its seven points once; the 3-subsets of 5 treatments give `(5, 10, 6, 3, 3)`; `(6, 3, 1)` fails (`r = 5/2`) and `(8, 3, 2)` fails (`b = 56/3`). The check by enumeration names which condition a block system violates (unequal pair counts, a repeated treatment, unequal sizes or replication, complete blocks).
+- Code: `design.blocks_ext.check_bibd`, `design.blocks_ext.bibd_parameters`, `design.blocks_ext.BalancedIncompleteBlockDesign`, `design.blocks_ext.all_subsets_bibd`, `design.blocks_ext.cyclic_bibd`, `design.blocks_ext.difference_set_bibd`, `design.blocks_ext.affine_plane_bibd`, `design.blocks_ext.DIFFERENCE_SETS`.
+- Source: [REF-MONTGOMERY-2017] for the definition (not re-read here); the constructions and the identities are derived here and every listed set is verified by counting differences and pairs in the test.
+
+### EQ-MEAS-DOE-016 — Randomization of a balanced incomplete block design
+
+Physical block `j` (declared order) runs standard block `pi(j)`; standard symbol `s` receives treatment label `sigma(s)`; the runs of each block are put in order by a seeded Fisher-Yates shuffle. `pi`, `sigma` and the within-block orders come from independent child streams of the seed (`blocks`, `treatments`, `order` keyed by the block label).
+
+- Domain: a BIBD on `0 .. v - 1`, `v` distinct treatment labels, `b` distinct block labels and a non-negative integer seed fixed before any outcome.
+- Meaning: relabelling treatments and permuting blocks maps pairs to pairs, so the plan has the same `(v, b, r, k, lambda)`; the plan reaches only designs isomorphic to the standard one, not every BIBD with those parameters. The record (method `balanced-incomplete-block/fisher-yates/v1`) carries the standard blocks, the labels and the order, and `audit_blocks_ext_randomization` regenerates the order from the seed; an edited order fails the digest or the audit.
+- Code: `design.blocks_ext.randomized_bibd`, `design.blocks_ext.BibdPlan`, `design.blocks_ext.BibdRun`, `design.blocks_ext.reproduce_blocks_ext_randomization`, `design.blocks_ext.audit_blocks_ext_randomization`.
+- Source: the shuffle follows the randomization principle of [REF-FISHER-1930]; the record layout is [EQ-MEAS-DOE-014]; the algorithm is derived here.
+
+### EQ-MEAS-DOE-017 — Intrablock analysis of a balanced incomplete block design
+
+`y_ij = mu + beta_j + tau_i + e_ij` with `sum tau_i = 0`. With treatment totals `T_i`, block totals `B_j`, incidence `n_ij` and `N = b k` runs: `Q_i = T_i - (1/k) sum_j n_ij B_j`, `tau_i = k Q_i / (lambda v)`, adjusted mean `ybar + tau_i`, `SS_Trt(adj) = k sum_i Q_i^2 / (lambda v)`, `SS_B = sum_j B_j^2 / k - G^2 / N`, `SS_E = SS_T - SS_B - SS_Trt(adj)` on `N - b - v + 1` degrees of freedom, `Var(tau_i - tau_i') = 2 k sigma^2 / (lambda v)` and efficiency factor `E = lambda v / (r k) = v (k - 1) / ((v - 1) k) < 1`.
+
+- Domain: a BIBD with at least one error degree of freedom, additive fixed block and treatment effects, independent equal-variance errors; inter-block information is not recovered.
+- Meaning: for the 3-subsets of four treatments `E = 8/9`; a response that depends on the block only gives `tau_i = 0` although the raw treatment means differ, because each treatment sits in different blocks; the adjusted sum of squares and `SS_E` equal the exact least-squares residuals of the full model with block and treatment indicators (rational arithmetic in the test). The standard error of a difference is `sqrt(2 k MS_E / (lambda v))`.
+- Code: `design.blocks_ext.analyze_bibd`, `design.blocks_ext.analyze_bibd_plan`, `design.blocks_ext.BibdAnova`, `design.blocks_ext.BalancedIncompleteBlockDesign.efficiency`.
+- Source: standard intrablock analysis [REF-MONTGOMERY-2017] (not re-read); derived here from the normal equations and checked against an exact fit.
+
+### EQ-MEAS-DOE-018 — Orthogonal Latin squares and Graeco-Latin randomization
+
+For an odd prime `n`: `L_1(i, j) = (i + j) mod n` and `L_2(i, j) = (2 i + j) mod n`. For `n = 4`: `L_c(i, j) = c i + j` in GF(4) = GF(2)[x] / (x^2 + x + 1), elements `0, 1, 2 = x, 3 = x + 1`, addition the bitwise exclusive or, with `c = 2` and `c = 3`. The squares are orthogonal when the `n^2` pairs `(L_1(i, j), L_2(i, j))` are all distinct. A randomized plan permutes rows, columns, Latin symbols and Greek symbols by four independent seeded shuffles.
+
+- Domain: `n` an odd prime or 4. `n = 2` and `n = 6` have no pair of orthogonal Latin squares and are refused with that message; every other order (1, 8, 9, 10, 12, ...) is refused as not constructed here.
+- Meaning: `2 i + j` is a bijection of `(i, j)` onto the pair of symbols exactly when 2 is invertible mod `n`, so `n = 2` fails; the order-4 pair is `0123 / 2301 / 3210 / 1032` and `0123 / 3210 / 1032 / 2301`, from `2 * 2 = 3`, `2 * 3 = 1`, `3 * 3 = 2` in GF(4). Permutations keep orthogonality and the code checks it. As for [EQ-MEAS-DOE-012], only squares isotopic to the standard pair are reachable.
+- Code: `design.blocks_ext.orthogonal_latin_squares`, `design.blocks_ext.is_graeco_latin_square`, `design.blocks_ext.randomized_graeco_latin`, `design.blocks_ext.GraecoLatinPlan`.
+- Source: construction derived here and verified by enumeration for `n = 3, 4, 5, 7, 11, 13`; the nonexistence for `n = 2` follows from the invertibility argument above, and for `n = 6` it is a known result that is not re-derived or tested by search here (the order is refused).
+
+### EQ-MEAS-DOE-019 — Analysis of variance of a Graeco-Latin square
+
+`y = mu + alpha_i + beta_j + tau_k + phi_l + e`; each of the four effects has `SS = n sum (group mean - ybar)^2` on `n - 1` degrees of freedom, `SS_T = sum (y - ybar)^2`, `SS_E = SS_T - SS_R - SS_C - SS_L - SS_G` on `(n - 1)(n - 3)` degrees of freedom, `F = MS_effect / MS_E`.
+
+- Domain: two orthogonal Latin squares of order `n >= 4` and an `n x n` finite response; additive effects without interaction. Order 3 has no error degrees of freedom and is refused.
+- Meaning: the sums of squares add up exactly because the four classifications are mutually orthogonal; `SS_E` equals the exact residual of the full model with row, column, Latin and Greek indicators (rational arithmetic, order 5, 8 error degrees of freedom).
+- Code: `design.blocks_ext.analyze_graeco_latin_square`, `design.blocks_ext.GraecoLatinAnova`.
+- Source: standard decomposition [REF-MONTGOMERY-2017] (not re-read); derived here and checked against an exact fit.
+
+### EQ-MEAS-DOE-020 — Feasibility and extreme vertices of a bounded mixture
+
+Region `R = {x : L_i <= x_i <= U_i, sum_i x_i = 1}`. `R` is not empty exactly when `sum L_i <= 1 <= sum U_i`; the tightened bounds are `max(L_i, 1 - sum_{j != i} U_j)` and `min(U_i, 1 - sum_{j != i} L_j)`. Extreme vertices: for each component `f` taken as free, set the other `q - 1` components to `L` or `U` in all `2^(q - 1)` ways, put `x_f = 1 - sum_{i != f} x_i`, and keep the point when `L_f <= x_f <= U_f`; the distinct kept points are the vertices.
+
+- Domain: `2 <= q <= 14` components, `0 <= L_i <= U_i <= 1`; arithmetic is exact (`Fraction`), a float being read as its shortest decimal, so `0.1 + 0.2 + 0.7 = 1` holds exactly. An empty region is refused with the violated condition.
+- Meaning: a vertex of `R` has `q - 1` components at a bound, so the enumeration is complete; the vertex set equals that from solving every choice of `q - 1` active bound constraints with `sum x = 1` (independent enumeration in the test). Bounds `[0, 0.5]` on three components give the three edge midpoints `(0.5, 0.5, 0)` of the simplex; `[0, 0.6]` gives the six permutations of `(0.6, 0.4, 0)`; lower bounds `0.1` give `(0.8, 0.1, 0.1)` and its permutations (the pseudo-component simplex of [EQ-MEAS-DOE-008]); `sum L = 1` leaves one point.
+- Code: `design.blocks_ext.constrained_mixture_feasibility`, `design.blocks_ext.MixtureFeasibility`, `design.blocks_ext.extreme_vertices`, `design.blocks_ext.constrained_mixture_design`, `design.blocks_ext.ConstrainedMixtureDesign`.
+- Source: the extreme-vertices construction usually credited to McLean and Anderson was not read here; [REF-CORNELL-2002] (not read) treats constrained mixture regions; the construction is derived and enumerated here.
+
+### EQ-MEAS-DOE-021 — Centroids of a constrained mixture region
+
+Overall centroid `c = (1/m) sum_v v` over the `m` extreme vertices; facet centroid of the facet `x_i = L_i` (or `x_i = U_i`): the average of the vertices on it. A facet is a set of vertices whose affine hull has dimension one below that of `R` (rank of the differences from one vertex, in exact arithmetic).
+
+- Domain: a feasible region; facets are generated only where the face has dimension `dim R - 1`, so a component with `L_i = U_i` yields none and a single point has none. Edge and lower-dimensional face centroids are not generated.
+- Meaning: the centroid is the average of the vertices, not the centre of mass of the region (they agree for symmetric regions such as the hexagon, where both are `(1/3, 1/3, 1/3)`). For bounds `[0, 0.6]` on three components the facet `x_1 = 0` has vertices `(0, 0.6, 0.4)` and `(0, 0.4, 0.6)` and centroid `(0, 0.5, 0.5)`, and the facet `x_1 = 0.6` has centroid `(0.6, 0.2, 0.2)`. The design points are the vertices, the facet centroids and the overall centroid.
+- Code: `design.blocks_ext.constrained_mixture_design`, `design.blocks_ext.ConstrainedMixtureDesign`, `design.blocks_ext.FaceCentroid`.
+- Source: derived here from the definition; [REF-CORNELL-2002] (not read) describes centroid points of constrained designs.
+
+### EQ-MEAS-DOE-022 — Run sheet of a protocol
+
+The run sheet is the table `(protocol_fingerprint, run, design columns, actual_setting, response, notes)` with one row per run of the protocol's randomization record, where `protocol_fingerprint = SHA-256(canonical JSON of the protocol)` [EQ-MEAS-DOE-014] is repeated on every row. Design columns: `block, treatment` for block plans (execution order), `row, column, treatment` for Latin squares (row-major), `row, column, latin, greek` for Graeco-Latin squares.
+
+- Domain: a protocol that carries a randomization record whose digest and regenerated order pass the audit; a missing record, an edited record, or a method without a layout is refused. CSV is written with the standard `csv` module (line feeds, quoted fields); Markdown carries the name, version, fingerprint, method, seed, digest, response and declared analysis, then the table with `|` escaped.
+- Meaning: the fingerprint column equals an independent SHA-256 of the canonical JSON; an amendment (a new version with its reason) changes the fingerprint and leaves the runs unchanged. The blank columns are filled in during the experiment; the sheet does not prove that the experiment followed the order.
+- Code: `design.blocks_ext.run_sheet_rows`, `design.blocks_ext.run_sheet_csv`, `design.blocks_ext.run_sheet_markdown`.
+- Source: derived here; the fingerprint and digest follow [REF-NIST-FIPS-180-4] through [EQ-MEAS-DOE-014].
+
 ## Measurement-aware optimal design (ADR-0157)
 
 ### EQ-MEAS-DES-001 — Information gain with a shared offset

@@ -115,6 +115,12 @@ the best design on a candidate grid, the probability of correct selection
 (closed form for equal covariances, seeded simulation otherwise), and how a
 shared offset or a quantizer reduces the divergence.
 
+``blocks_ext`` (experimental) adds balanced incomplete block designs (all
+``k``-subsets, cyclic difference sets, affine planes of prime order) with the
+BIBD check, a seeded randomization and the intrablock analysis, Graeco-Latin
+squares of prime order and order 4, extreme vertices and centroids of mixtures
+with lower and upper bounds, and run sheets of a protocol as CSV and Markdown.
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -161,6 +167,43 @@ from .bayesian_optimization import (
     log_improvement_function,
     probability_of_feasibility,
     thompson_sample,
+)
+from .blocks_ext import (
+    DIFFERENCE_SETS,
+    METHOD_BIBD,
+    METHOD_GRAECO_LATIN,
+    BalancedIncompleteBlockDesign,
+    BibdAnova,
+    BibdCheck,
+    BibdParameters,
+    BibdPlan,
+    BibdRun,
+    ConstrainedMixtureDesign,
+    FaceCentroid,
+    GraecoLatinAnova,
+    GraecoLatinPlan,
+    MixtureFeasibility,
+    affine_plane_bibd,
+    all_subsets_bibd,
+    analyze_bibd,
+    analyze_bibd_plan,
+    analyze_graeco_latin_square,
+    audit_blocks_ext_randomization,
+    bibd_parameters,
+    check_bibd,
+    constrained_mixture_design,
+    constrained_mixture_feasibility,
+    cyclic_bibd,
+    difference_set_bibd,
+    extreme_vertices,
+    is_graeco_latin_square,
+    orthogonal_latin_squares,
+    randomized_bibd,
+    randomized_graeco_latin,
+    reproduce_blocks_ext_randomization,
+    run_sheet_csv,
+    run_sheet_markdown,
+    run_sheet_rows,
 )
 from .classical import (
     ApproximateDesign,
@@ -572,6 +615,41 @@ __all__ = [
     "log_improvement_function",
     "probability_of_feasibility",
     "thompson_sample",
+    "DIFFERENCE_SETS",
+    "METHOD_BIBD",
+    "METHOD_GRAECO_LATIN",
+    "BalancedIncompleteBlockDesign",
+    "BibdAnova",
+    "BibdCheck",
+    "BibdParameters",
+    "BibdPlan",
+    "BibdRun",
+    "ConstrainedMixtureDesign",
+    "FaceCentroid",
+    "GraecoLatinAnova",
+    "GraecoLatinPlan",
+    "MixtureFeasibility",
+    "affine_plane_bibd",
+    "all_subsets_bibd",
+    "analyze_bibd",
+    "analyze_bibd_plan",
+    "analyze_graeco_latin_square",
+    "audit_blocks_ext_randomization",
+    "bibd_parameters",
+    "check_bibd",
+    "constrained_mixture_design",
+    "constrained_mixture_feasibility",
+    "cyclic_bibd",
+    "difference_set_bibd",
+    "extreme_vertices",
+    "is_graeco_latin_square",
+    "orthogonal_latin_squares",
+    "randomized_bibd",
+    "randomized_graeco_latin",
+    "reproduce_blocks_ext_randomization",
+    "run_sheet_csv",
+    "run_sheet_markdown",
+    "run_sheet_rows",
     "PlannedRun",
     "RunPlan",
     "order_level_correlation",
