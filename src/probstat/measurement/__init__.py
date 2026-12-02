@@ -204,6 +204,7 @@ from .fusion import (
     simulate_random_walk_filter,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .imputation import PooledEstimate, rubin_pool
 from .instrument_chain import (
     AccuracyStatement,
     ChainResult,
@@ -217,7 +218,6 @@ from .instrument_chain import (
     QuantizeStage,
     ResponseStage,
 )
-from .imputation import PooledEstimate, rubin_pool
 from .instruments import (
     AffineResponse,
     Backlash,

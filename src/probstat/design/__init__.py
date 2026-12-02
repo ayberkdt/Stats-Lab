@@ -301,15 +301,6 @@ from .run_order import (
     randomized_run_order,
     standard_run_order,
 )
-from .split_plot import (
-    SplitPlotAnalysis,
-    SplitPlotEffect,
-    SplitPlotPlan,
-    analyze_split_plot,
-    randomized_split_plot,
-    split_plot_randomization_test,
-    split_plot_reml,
-)
 from .spending_cost import (
     AlphaSpendingDesign,
     CostFrontierPoint,
@@ -328,6 +319,15 @@ from .spending_cost import (
     simulate_cluster_treatment_power,
     simulate_variance_component_power,
     variance_component_power,
+)
+from .split_plot import (
+    SplitPlotAnalysis,
+    SplitPlotEffect,
+    SplitPlotPlan,
+    analyze_split_plot,
+    randomized_split_plot,
+    split_plot_randomization_test,
+    split_plot_reml,
 )
 
 __all__ = [
