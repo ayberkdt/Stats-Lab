@@ -1707,6 +1707,18 @@ Physics* 232(1), 288-317, 2013.
 Tom Rainforth, Rob Cornish, Hongseok Yang, Andrew Warrington, and Frank
 Wood. "On Nesting Monte Carlo Estimators." *Proceedings of the 35th
 International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018.
+URL: <https://proceedings.mlr.press/v80/rainforth18a/rainforth18a.pdf>.
+Read from the text extraction of the PDF (main paper, 11 PDF pages; the
+supplement with Appendices A to I and their proofs is not part of the
+extraction and was not read). Used for Theorem 1 (mean squared error of the
+nested estimator of order `1/N + 1/M` when `f` is Lipschitz), Theorem 3 with
+its bounds (5) to (8) and the statement that the nested estimate is biased in
+general. In the two-column extraction the printed equations (5) to (8) are
+partly garbled (subscripts, hats and some constants are lost), so only their
+structure is quoted here, not their constants. The page numbers cited in this
+repository are PDF pages: Theorems 1, 2 and 3 start on PDF page 3 and Theorem 3
+continues on page 4. They correspond to PMLR pages 4269 and 4270 if the PDF
+starts at page 4267, which was not checked against a printed page number.
 
 ## REF-FOSTER-ETAL-2020
 
