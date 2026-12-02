@@ -8464,3 +8464,28 @@ Programming* 14(1), 265-294, 1978. DOI:
 greedy guarantee that requires a monotone submodular objective; the paper was
 not read, and the guarantee is not used here. Metadata checked against
 Crossref.
+## REF-FULLER-1987
+
+W. A. Fuller. *Measurement Error Models*. Wiley, 1987. DOI:
+[10.1002/9780470316665](https://doi.org/10.1002/9780470316665). Cited for the
+attenuation of a regression slope by the reliability ratio; the book was not
+read here and the factor is checked against its closed form and a simulation.
+Metadata checked against Crossref.
+
+## REF-CARROLL-ET-AL-2006
+
+R. J. Carroll, D. Ruppert, L. A. Stefanski and C. M. Crainiceanu.
+*Measurement Error in Nonlinear Models: A Modern Perspective*. 2nd edition.
+Chapman and Hall/CRC, 2006. DOI:
+[10.1201/9781420010138](https://doi.org/10.1201/9781420010138). Cited for
+measurement-error corrections; only the abstract was seen. Metadata checked
+against Crossref.
+
+## REF-COOK-STEFANSKI-1994
+
+J. R. Cook and L. A. Stefanski. "Simulation-extrapolation estimation in
+parametric measurement error models." *Journal of the American Statistical
+Association* 89(428), 1314-1328, 1994. DOI:
+[10.1080/01621459.1994.10476871](https://doi.org/10.1080/01621459.1994.10476871).
+Cited for the SIMEX method; only the abstract was seen and the extrapolant is
+checked against the closed-form curve. Metadata checked against Crossref.
