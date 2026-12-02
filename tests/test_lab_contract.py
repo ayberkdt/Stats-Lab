@@ -102,6 +102,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "KOHEmulatorCalibration",
     ),
     "information_lab": ("test_information_theory.py", "ksg_mutual_information"),
+    "imu_attitude_measurement_lab": (
+        "test_imu_attitude_measurement_lab.py",
+        "allan_deviation_interval",
+    ),
     "input_modeling_lab": (
         "test_input_modeling_lab.py",
         "parameter_uncertainty_band",
@@ -154,6 +158,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
     ),
     "statistical_modeling_lab": ("test_timeseries.py", "fit_arima"),
     "surrogate_lab": ("test_surrogates.py", "fit_polynomial_chaos"),
+    "thermal_correlation_measurement_lab": (
+        "test_thermal_correlation_measurement_lab.py",
+        "gls_fusion",
+    ),
     "uncertainty_visualization_lab": ("test_visualization_theme.py", "plot_fan_chart"),
     "uq_study_complete_lab": (
         "test_uq_study_integration_three.py",
