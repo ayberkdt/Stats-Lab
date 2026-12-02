@@ -8352,7 +8352,16 @@ freedom the following printed pages were read from the document: Section 5.2.11
 (total variance, pp. 23-24), Table 5 (p. 40), Tables 6 to 8 (p. 41) and 
 Table 9 (p. 42). Greenhall's full algorithm is named on p. 38 and is not 
 printed there; the symbol `p` of the Hadamard limiting form of p. 41 is not 
-defined in the text, so neither is implemented.
+defined in the text, so neither is implemented. For Theo1 the following
+printed pages were read from the text of the document: Section 5.2.15 (pp. 29
+to 30: outer and inner sums, span scaling, averaging time `0.75 m tau0`, same
+expected value as the Allan variance for white FM noise), Table 2 and
+Table 3 (pp. 30 to 31), Table 9 (p. 42) and Section 5.13 with Table 12
+(p. 50). The printed Theo1 equation and the constants of those tables are not
+legible in the text read; only the structure and the white-FM statement are
+used, and the bias factor and Theo1 degrees of freedom are not implemented.
+The Theo1 source paper (Howe and Tasset, 2004) is listed in the handbook and
+was not read.
 ## REF-LOMB-1976
 
 N. R. Lomb. "Least-squares frequency analysis of unequally spaced data."
