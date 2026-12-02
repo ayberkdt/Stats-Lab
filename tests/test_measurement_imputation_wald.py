@@ -74,8 +74,8 @@ class PrintedExampleTests(StoredValueMixin):
     def test_vb53_d1_equation_54_differs_from_printed_small_sample_df(self) -> None:
         """Equation (5.4) with k = 2, m = 10, r = 0.63 gives 85.38, not 14.4.
 
-        The printed df2 of 14.4 uses the small-sample degrees of freedom of
-        Reiter (dfcom = 21), whose formula the section does not print.
+        The printed df2 of 14.4 is not reproduced by Reiter's small-sample
+        formula either (11.84 with dfcom = 21, ADR-0211).
         """
         t = 2 * 9
         expected = 4.0 + (t - 4) * (1.0 + (1.0 - 2.0 / t) / 0.63) ** 2

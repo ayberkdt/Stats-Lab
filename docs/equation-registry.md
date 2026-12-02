@@ -34838,7 +34838,7 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 `t = k (m - 1)`; `nu_1 = 4 + (t - 4) [1 + (1 - 2/t) / r_1]^2` if `t > 4`, otherwise `nu_1 = t (1 + 1/k) (1 + 1/r_1)^2 / 2`.
 
 - Domain: `k >= 1`, `m >= 2`, `r_1 > 0`; `nu_1 = infinity` for `r_1 = 0`.
-- Meaning: the large-sample denominator degrees of freedom of the `F` law of [EQ-MEAS-QC-030] (equation 5.4 of the source). It does not use the sample size, so it is not the small-sample value of Reiter (2007), whose formula the section does not print; the `df2` of 14.4 in the book's printed `D1()` output (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is such a small-sample value, whereas equation (5.4) gives 85.4 for those inputs.
+- Meaning: the large-sample denominator degrees of freedom of the `F` law of [EQ-MEAS-QC-030] (equation 5.4 of the source). It does not use the sample size, so it is not the small-sample value of Reiter (2007), whose formula the section does not print (see [EQ-MEAS-QC-040]); the `df2` of 14.4 in the book's printed `D1()` output (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is not reproduced: equation (5.4) gives 85.4 and Reiter's formula gives 11.84 for those inputs.
 - Code: `measurement.imputation_vector.d1_degrees_of_freedom`.
 - Source: [REF-VAN-BUUREN-2018, Section 5.3.1].
 

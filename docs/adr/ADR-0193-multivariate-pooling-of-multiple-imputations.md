@@ -51,11 +51,15 @@ read; Li, Raghunathan and Rubin (1991), Reiter (2007) and Meng and Rubin
 
 - Tests of a block of coefficients on multiply imputed data are available
   with only the pooled output of `rubin_pool_vector`. For small samples
-  (`n < 100`) the book recommends the Reiter correction, which is not here;
+  (`n < 100`) the book recommends the Reiter correction, which is now in
+  `measurement.imputation_lr` (ADR-0211);
   the `D_1` `p`-value from `nu_1` is the large-sample one and is liberal
   compared with it. The printed `df2 = 14.4` of the book's `D1()` output
-  (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is such
-  a small-sample value; equation (5.4) gives 85.38 for the same inputs.
+  (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is not
+  reproduced: equation (5.4) gives 85.38 and Reiter's small-sample formula
+  (as written in the mitml 0.4-5 source, ADR-0211) gives 11.84 for the same
+  inputs. An earlier version of this record called 14.4 Reiter's value; that
+  was not checked and is wrong.
 - `D_2` needs `m > 20` imputations for adequate power and is optimistic for
   large samples with fractions of missing information above 0.3, as the
   source reports; the function does not warn.
@@ -72,7 +76,8 @@ relative 1e-12):
   `Pr[F_{2,14.4} > 4.23]` is 0.03588, printed 0.036; over the rounding box of
   the printed inputs it lies between 0.03569 and 0.03608.
 - Equation (5.4) for `k = 2`, `m = 10`, `r_1 = 0.63`: `nu_1 = 85.3765`,
-  recomputed at 1e-12, and different from the printed 14.4 (Reiter).
+  recomputed at 1e-12, and different from the printed 14.4, which Reiter's
+  formula (11.84, ADR-0211) does not give either.
 - Printed `D2()` output: statistics constructed to have `D_2 = 2.26` and
   `r_2 = 1.81` (both reproduced at 1e-12) give `nu_2 = 17.6193`, printed 17.6,
   and `p = 0.13378`, printed 0.134.

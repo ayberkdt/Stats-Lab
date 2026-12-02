@@ -17,11 +17,11 @@ and :func:`pool_chi_square_d2` (the ``D_2`` statistic that pools ``m``
 chi-square statistics). The reference degrees of freedom are those printed in
 that section, ``nu_1`` of equation (5.4) and ``nu_2`` of equation (5.9).
 
-Not implemented: the small-sample degrees of freedom of Reiter (2007), whose
-formula the section does not print, the Raghunathan (2015) correction, which
-refers to an equation outside the text that was read, and the likelihood
-ratio statistic ``D_3``. The paper of Li, Raghunathan and Rubin (1991) itself
-was not read; its results are used only as van Buuren reports them.
+The small-sample degrees of freedom of Reiter (2007), the observed-data
+degrees of freedom of Raghunathan (2015) and the likelihood ratio statistic
+``D_3`` are in :mod:`probstat.measurement.imputation_lr`. The paper of Li,
+Raghunathan and Rubin (1991) itself was not read; its results are used only
+as van Buuren reports them.
 
 Experimental (unreleased; ADR-0170, ADR-0193).
 
