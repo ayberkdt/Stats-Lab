@@ -75,6 +75,11 @@ with their alias structure, Plackett-Burman and definitive screening designs,
 central composite and Box-Behnken designs, and analyses unreplicated
 factorials (coefficients versus effects, Lenth's method).
 
+``planning`` (experimental) sizes a study before the data: exact ANOVA
+power, the precision floor of a shared bias, design effects, TOST power,
+Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
+reported next to their exact power.
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -85,7 +90,8 @@ References:
     [REF-SRINIVAS-ETAL-2010], [REF-GARDNER-ETAL-2014],
     [REF-FRAZIER-POWELL-DAYANIK-2008], [REF-ALEXANDERIAN-2021] (linear
     optimal design), [REF-BOX-HUNTER-1961], [REF-NIST-SEMATECH-DOE]
-    (factorial designs).
+    (factorial designs), [REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979]
+    (group-sequential boundaries).
 
 """
 
@@ -209,6 +215,25 @@ from .nonlinear_optimal import (
     nested_monte_carlo_eig,
     source_location_model,
 )
+from .planning import (
+    AnovaPower,
+    GroupSequentialDesign,
+    PrecisionPlan,
+    ProportionSampleSize,
+    ShiftSampleSize,
+    anova_power,
+    design_effect,
+    effective_sample_size,
+    exact_binomial_power,
+    group_sequential_boundaries,
+    noncentral_f_sf,
+    normal_assurance,
+    proportion_sample_size,
+    sequential_crossing_probability,
+    shared_bias_sample_size,
+    shift_sample_size,
+    tost_power,
+)
 from .run_order import (
     PlannedRun,
     RunPlan,
@@ -327,4 +352,21 @@ __all__ = [
     "plackett_burman_12",
     "randomize_rows",
     "two_level_effects",
+    "AnovaPower",
+    "GroupSequentialDesign",
+    "PrecisionPlan",
+    "ProportionSampleSize",
+    "ShiftSampleSize",
+    "anova_power",
+    "design_effect",
+    "effective_sample_size",
+    "exact_binomial_power",
+    "group_sequential_boundaries",
+    "noncentral_f_sf",
+    "normal_assurance",
+    "proportion_sample_size",
+    "sequential_crossing_probability",
+    "shared_bias_sample_size",
+    "shift_sample_size",
+    "tost_power",
 ]

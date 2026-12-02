@@ -348,7 +348,71 @@ Sources: [REF-BOX-HUNTER-1961] (fractions), [REF-FRIES-HUNTER-1980]
 [REF-JONES-NACHTSHEIM-2011] (screening), [REF-BOX-WILSON-1951] and
 [REF-BOX-BEHNKEN-1960] (response surfaces), [REF-LENTH-1989].
 
-## 11. Limitations
+## 11. Planning before the data (EQ-MEAS-PLAN-001 to EQ-MEAS-PLAN-007)
+
+A plan states what the study must detect or how precisely it must measure,
+then sizes it. `probstat.design.planning` keeps every approximation next to
+an exact check:
+
+- **ANOVA power.** `anova_power` evaluates the noncentral F distribution
+  exactly (EQ-MEAS-PLAN-001). Three groups of ten with means one standard
+  deviation apart in total have power below one half.
+- **Precision floors.** With a bias shared by every reading,
+  `u^2 = sigma^2 / n + u_b^2`; `shared_bias_sample_size` returns the
+  smallest `n` or reports that no `n` is enough (EQ-MEAS-PLAN-002).
+- **Clusters.** `design_effect(m, rho) = 1 + (m - 1) rho` for equal,
+  equicorrelated clusters only (EQ-MEAS-PLAN-003).
+- **Equivalence.** `tost_power` is the joint probability that both
+  one-sided tests reject (EQ-MEAS-PLAN-004).
+- **Repeated looks.** Testing at 1.96 at each of five looks rejects a true
+  null 14 % of the time. `group_sequential_boundaries` solves the Pocock and
+  O'Brien-Fleming boundaries by recursive integration of the crossing
+  probability (EQ-MEAS-PLAN-005).
+- **Sample sizes.** `shift_sample_size` and `proportion_sample_size` give
+  the handbook formulas with the exact noncentral-t or binomial power at
+  the chosen size (EQ-MEAS-PLAN-006).
+
+```python
+from probstat.design import (
+    anova_power,
+    group_sequential_boundaries,
+    proportion_sample_size,
+    sequential_crossing_probability,
+    shared_bias_sample_size,
+    shift_sample_size,
+)
+
+anova_power([0.0, 0.5, 1.0], 10, 1.0).power          # 0.457992
+shared_bias_sample_size(1.0, 0.2, 0.25).n             # 45
+shared_bias_sample_size(1.0, 0.2, 0.20).feasible      # False
+
+looks = [0.2, 0.4, 0.6, 0.8, 1.0]
+sequential_crossing_probability([1.96] * 5, looks)    # 0.1417
+group_sequential_boundaries(looks, kind="pocock").constant           # 2.41318
+group_sequential_boundaries(looks, kind="obrien-fleming").boundaries[0]  # 4.56174
+
+shift = shift_sample_size(1.0, alpha=0.05, beta=0.1)
+shift.t_history                                       # (9, 11, 11)
+shift.exact_power                                     # 0.9245
+defects = proportion_sample_size(0.1, 0.2)
+defects.n                                             # 102
+defects.exact_power                                   # 0.8901
+```
+
+The normal approximation for the proportion asks for 102 units, but the
+exact binomial power at 102 is 0.890, below the 0.90 target; exact power is
+not monotone in `n`, and the smallest size reaching 0.90 is 109. A plan
+reports the exact power at the size it proposes.
+
+Power is computed for planning only. Power evaluated at an observed effect
+is a function of the p-value and adds nothing to it
+([REF-HOENIG-HEISEY-2001]); report a confidence interval instead.
+
+Sources: [REF-NIST-SEMATECH-SAMPLE-SIZE], [REF-SCHUIRMANN-1987],
+[REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979],
+[REF-OHAGAN-STEVENS-CAMPBELL-2005].
+
+## 12. Limitations
 
 - Classical designs assume homoscedastic, uncorrelated errors and a finite
   candidate grid; continuous refinement of support points is not provided.
@@ -359,6 +423,8 @@ Sources: [REF-BOX-HUNTER-1961] (fractions), [REF-FRIES-HUNTER-1980]
   data-generating parameter. Nested MC bias can dominate when the EIG is
   large.
 - Greedy selection is myopic and does not optimize batches jointly.
+- Alpha-spending functions, futility boundaries and simulation-based power
+  for mixed models are not provided.
 - Split-plot, mixture and minimum-aberration designs are not provided;
   definitive screening designs exist only for Paley orders.
 - Bayesian optimization refits a GP at every iteration, so it suits budgets
@@ -390,6 +456,9 @@ Sources: [REF-BOX-HUNTER-1961] (fractions), [REF-FRIES-HUNTER-1980]
   of both effects. Read `alias_sets` before naming a cause, and check
   `check_estimability` when a nuisance factor such as the day changes with
   a treatment.
+- **Planned versus observed power.** The planning functions take assumed
+  effects. Feeding them the observed effect gives "observed power", which
+  only restates the p-value.
 - **Direction of optimization.** `bayesian_optimization` and the acquisition
   functions minimize unless `maximize=True`; `knowledge_gradient` alone
   defaults to `maximize=True`. `expected_improvement` returns exactly `0.0`

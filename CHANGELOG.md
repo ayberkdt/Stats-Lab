@@ -32,6 +32,12 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **Prospective planning** (experimental, ADR-0153). `design.planning`:
+  exact one-way ANOVA power from the noncentral F distribution, the
+  precision floor of a shared calibration bias, design effects, TOST power,
+  Pocock and O'Brien-Fleming boundaries by recursive integration of the
+  crossing probability, mean-shift and proportion sample sizes reported
+  with their exact power, and normal assurance.
 - **Measurement system analysis and method agreement** (experimental,
   ADR-0151). `measurement.crossed_gauge_study` gives the ANOVA table, raw
   variance components and the gauge ratios with the truncation stated;

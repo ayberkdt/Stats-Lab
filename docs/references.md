@@ -8128,3 +8128,48 @@ Automotive Industry Action Group. *Measurement Systems Analysis Reference
 Manual*, 4th edition, 2010. ISBN 978-1-60-534211-5. Cited only for the
 convention of the multiplier 1.41 in the number of distinct categories; the
 manual was not read, and no decision threshold is taken from it.
+
+## REF-NIST-SEMATECH-SAMPLE-SIZE
+
+NIST/SEMATECH. *e-Handbook of Statistical Methods*, sections 7.2.2.2
+("Sample sizes required" for a mean) and 7.2.4.2 (sample sizes for a
+proportion defective). National Institute of Standards and Technology.
+[https://www.itl.nist.gov/div898/handbook/](https://www.itl.nist.gov/div898/handbook/).
+The normal and iterated t sample sizes for a one-standard-deviation shift and
+the normal-approximation and continuity-corrected sizes for a rise from 0.10
+to 0.20 are reproduced; the printed 8.567 uses rounded quantiles (exact
+quantiles give 8.5638).
+
+## REF-POCOCK-1977
+
+S. J. Pocock. "Group sequential methods in the design and analysis of
+clinical trials." *Biometrika* 64(2), 191–199, 1977. DOI:
+[10.1093/biomet/64.2.191](https://doi.org/10.1093/biomet/64.2.191). Cited for
+the constant boundary (abstract read); the constant is computed here by
+recursive integration and checked by simulation. Metadata checked against
+Crossref.
+
+## REF-OBRIEN-FLEMING-1979
+
+P. C. O'Brien and T. R. Fleming. "A multiple testing procedure for clinical
+trials." *Biometrics* 35(3), 549–556, 1979. DOI:
+[10.2307/2530245](https://doi.org/10.2307/2530245). Cited for the boundary
+proportional to `1 / sqrt(t)` (abstract read); computed here as for Pocock's.
+Metadata checked against Crossref.
+
+## REF-OHAGAN-STEVENS-CAMPBELL-2005
+
+A. O'Hagan, J. W. Stevens and M. J. Campbell. "Assurance in clinical trial
+design." *Pharmaceutical Statistics* 4(3), 187–201, 2005. DOI:
+[10.1002/pst.175](https://doi.org/10.1002/pst.175). Cited for assurance as the
+prior expectation of the power (abstract read); the normal closed form is
+derived in the equation record. Metadata checked against Crossref.
+
+## REF-HOENIG-HEISEY-2001
+
+J. M. Hoenig and D. M. Heisey. "The abuse of power: the pervasive fallacy of
+power calculations for data analysis." *The American Statistician* 55(1),
+19–24, 2001. DOI:
+[10.1198/000313001300339897](https://doi.org/10.1198/000313001300339897).
+Cited for the point that observed power is a function of the p-value
+(abstract read). Metadata checked against Crossref.

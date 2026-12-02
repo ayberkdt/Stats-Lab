@@ -31463,3 +31463,68 @@ Paley construction for a prime `q = 1 (mod 4)`: `C = [[0, 1^T], [1, Q]]`, `Q[i][
 - Meaning: a screening rule under effect sparsity; contrasts beyond `SME` are called active. With many active effects `PSE` is inflated and the rule loses power.
 - Code: `design.factorial.lenth_test`.
 - Source: [REF-LENTH-1989]; the constants are the commonly quoted ones and were not confirmed against the paper.
+
+## Prospective planning: power, precision and sequential looks (ADR-0153)
+
+### EQ-MEAS-PLAN-001 — One-way ANOVA power from the noncentral F distribution
+
+`lambda = n sum_i (mu_i - mu_bar)^2 / sigma^2`; power `= P(F'(k - 1, k (n - 1), lambda) > F_(1-alpha)(k - 1, k (n - 1)))`; `P(F' > x) = sum_j Pois(j; lambda / 2) (1 - I_y(df1 / 2 + j, df2 / 2))`, `y = df1 x / (df1 x + df2)`.
+
+- Domain: `k >= 2` groups of `n >= 2`, normal errors with common `sigma`.
+- Meaning: the exact power of the F test for the stated means; equal means give `alpha`.
+- Code: `design.planning.anova_power`, `design.planning.noncentral_f_sf`.
+- Source: derived here from the Poisson mixture representation of the noncentral F law.
+
+### EQ-MEAS-PLAN-002 — Precision floor of a shared bias
+
+`u^2(mean) = sigma^2 / n + u_b^2`; the smallest `n` with `u(mean) <= u_target` is `ceil(sigma^2 / (u_target^2 - u_b^2))` when `u_target > u_b`, and no `n` exists otherwise.
+
+- Domain: independent noise `sigma > 0`, one bias shared by every reading.
+- Meaning: repeats cannot reduce a shared bias; reducing it needs an independent calibration.
+- Code: `design.planning.shared_bias_sample_size`, `design.planning.PrecisionPlan`.
+- Source: derived here.
+
+### EQ-MEAS-PLAN-003 — Design effect of equicorrelated clusters
+
+`deff = 1 + (m - 1) rho`, `n_eff = N / deff`.
+
+- Domain: equal clusters of `m`, common intracluster correlation `rho >= -1 / (m - 1)`.
+- Meaning: the variance of the mean relative to `N` independent observations; `rho = 0` gives 1 and `rho = 1` gives `m`. It does not hold for unequal clusters or other correlation structures.
+- Code: `design.planning.design_effect`, `design.planning.effective_sample_size`.
+- Source: derived here from `Var(mean) = sigma^2 (1 + (m - 1) rho) / N`.
+
+### EQ-MEAS-PLAN-004 — Power of two one-sided tests
+
+`P = Phi((Delta - z se - d) / se) - Phi((-Delta + z se - d) / se)`, `z = z_(1-alpha)`, clipped at zero.
+
+- Domain: known standard error `se`, margin `Delta > 0`.
+- Meaning: the joint probability that both one-sided tests reject, not the product of two separate powers.
+- Code: `design.planning.tost_power`.
+- Source: [REF-SCHUIRMANN-1987].
+
+### EQ-MEAS-PLAN-005 — Group-sequential crossing probability
+
+`Z_k = B(t_k) / sqrt(t_k)`, `B` a Brownian motion with drift `theta`; `f_1(b) = phi((b - theta t_1) / sqrt(t_1)) / sqrt(t_1)` on `|b| < c_1 sqrt(t_1)`, `f_k(b) = int f_(k-1)(u) phi((b - u - theta dt) / sqrt(dt)) / sqrt(dt) du`; crossing at look `k`: `int f_(k-1)(u) [Phi((-c_k sqrt(t_k) - u - theta dt) / sqrt(dt)) + 1 - Phi((c_k sqrt(t_k) - u - theta dt) / sqrt(dt))] du`. Pocock: `c_k = C`; O'Brien-Fleming: `c_k = C / sqrt(t_k)`.
+
+- Domain: increasing information fractions `0 < t_1 < ... < t_K = 1`; two-sided symmetric boundaries.
+- Meaning: the overall probability of rejecting at some look; `1.96` at five looks gives about `0.142` instead of `0.05`. The integrals are evaluated by composite Gauss-Legendre quadrature and the constants by bisection.
+- Code: `design.planning.sequential_crossing_probability`, `design.planning.group_sequential_boundaries`.
+- Source: [REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979]; the recursion is derived here from the independent increments of `B`.
+
+### EQ-MEAS-PLAN-006 — Sample sizes for a mean shift and a proportion
+
+Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil(((t_(1-alpha, n_i - 1) + t_(1-beta, n_i - 1)) / delta)^2)` from `ceil(n_z)`. Proportion: `n = ((z_(1-alpha) sqrt(p0 (1 - p0)) + z_(1-beta) sqrt(p1 (1 - p1))) / (p1 - p0))^2`, continuity correction `n_cc = ceil(n'/4 (1 + sqrt(1 + 2 / (n' (p1 - p0))))^2)` with `n' = ceil(n)`; exact binomial power `P(X >= c | p1)`, `c = min {c : P(X >= c | p0) <= alpha}`.
+
+- Domain: one-sided tests unless stated; `0 < p0 < p1 < 1`.
+- Meaning: the formulas are approximations; the exact noncentral-t or binomial power at the chosen `n` is reported beside them. Exact binomial power is not monotone in `n`.
+- Code: `design.planning.shift_sample_size`, `design.planning.proportion_sample_size`, `design.planning.exact_binomial_power`.
+- Source: [REF-NIST-SEMATECH-SAMPLE-SIZE].
+
+### EQ-MEAS-PLAN-007 — Assurance of a one-sided z test under a normal prior
+
+`A = E_theta[P(xbar > z_(1-alpha) sigma / sqrt(n) | theta)] = Phi((m - z_(1-alpha) sigma / sqrt(n)) / sqrt(v + sigma^2 / n))`, `theta ~ N(m, v)`.
+
+- Domain: known `sigma`, normal design prior.
+- Meaning: the prior probability of a significant result; it equals the power at `m` only when `v = 0`.
+- Code: `design.planning.normal_assurance`.
+- Source: [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the closed form is derived here.
