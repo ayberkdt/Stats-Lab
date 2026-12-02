@@ -108,6 +108,7 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M10": 60.0,
         "M11": 5.0,
         "M12": 5.0,
+        "M13": 10.0,
         "M14": 10.0,
         "M15": 5.0,
         "M16": 120.0,
@@ -132,6 +133,7 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
         "M10": 900.0,
         "M11": 20.0,
         "M12": 20.0,
+        "M13": 20.0,
         "M14": 30.0,
         "M15": 20.0,
         "M16": 900.0,
@@ -146,6 +148,15 @@ ROW_WALL_BUDGET_S: dict[str, dict[str, float]] = {
 }
 
 Record = dict[str, Any]
+
+#: Environment variable that names a copy of the public PTB example certificate
+#: used by row M13, and the SHA-256 digest that copy must have.
+DCC_SAMPLE_VARIABLE = "PROBSTAT_DCC_SAMPLE"
+DCC_SAMPLE_SHA256 = "dbb0db2a61586db263e5c63f6dc4771c0a0f23a8f9d1e731dedece84aa1ad226"
+
+
+class NotRun(Exception):  # noqa: N818 - a reported outcome, not an error
+    """A case that cannot run for a stated reason that is not a failure."""
 
 
 # ---------------------------------------------------------------------------
@@ -2203,6 +2214,75 @@ def _m06_lenth_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     )
 
 
+# --- M13: digital certificate (pinned public PTB sample) ----------------------
+
+
+def _m13_dcc_sample(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Read the pinned PTB mass-set certificate and score what was read.
+
+    The certificate has no licence statement and is not part of the
+    repository. The case runs only when ``PROBSTAT_DCC_SAMPLE`` names a copy
+    whose SHA-256 equals :data:`DCC_SAMPLE_SHA256`; the expected numbers are the
+    ones printed in that file (decimal text compared as written).
+    """
+    import os
+
+    from probstat.measurement import read_dcc, read_dcc_file, write_dcc
+
+    location = os.environ.get(DCC_SAMPLE_VARIABLE)
+    if not location:
+        raise NotRun(f"not run: sample not supplied ({DCC_SAMPLE_VARIABLE} is not set)")
+    path = Path(location)
+    if not path.is_file():
+        raise NotRun(f"not run: sample not supplied ({DCC_SAMPLE_VARIABLE} is no file)")
+    digest = file_digest(path)
+    if digest != DCC_SAMPLE_SHA256:
+        raise ValueError(f"{path.name}: SHA-256 {digest} differs from the pinned one")
+    document = read_dcc_file(path)
+    two = {q.ref_type: q for q in document.select(subject="weightABC1234")}
+    one = {q.ref_type: q for q in document.select(subject="weightABC5678")}
+    again = read_dcc(write_dcc(document.quantities)).quantities
+    measured = [
+        _exact("quantities", float(len(document.quantities)), 14.0),
+        _exact("skipped", float(document.skipped), 0.0),
+        _exact("mass_2kg", two["basic_measuredValue"].value, float("2.00000020")),
+        _exact(
+            "U_2kg",
+            two["basic_measuredValue"].expanded_uncertainty or math.nan,
+            float("0.00000053"),
+        ),
+        _exact("k_2kg", two["basic_measuredValue"].coverage_factor or math.nan, 2.0),
+        _exact(
+            "p_2kg",
+            two["basic_measuredValue"].coverage_probability or math.nan,
+            0.95,
+        ),
+        _exact("mass_1kg", one["basic_measuredValue"].value, float("1.00000012")),
+        _exact(
+            "U_1kg",
+            one["basic_measuredValue"].expanded_uncertainty or math.nan,
+            float("0.00000030"),
+        ),
+        _exact("error_2kg", two["basic_measurementError"].value, float("0.0000002")),
+        _exact("error_1kg", one["basic_measurementError"].value, float("0.0000001")),
+        _flag("digest_matches", True, True),
+        _flag(
+            "round_trip_equal",
+            [(q.value, q.expanded_uncertainty) for q in again]
+            == [(q.value, q.expanded_uncertainty) for q in document.quantities],
+            True,
+        ),
+    ]
+    return Outcome(
+        len(document.quantities),
+        1,
+        "certificate read",
+        measured,
+        f"sha256 {digest[:16]}... matches the pinned digest; schema "
+        f"{document.schema_version}; the file is not part of the repository",
+    )
+
+
 # --- M15: real measurement data (FX-05-STRD-*, FX-06-NIST-NESTED) -------------
 
 
@@ -3311,6 +3391,14 @@ CASES: tuple[Case, ...] = (
         _m06_lenth_negative,
     ),
     Case(
+        "M13",
+        "dcc-mass-set-sample",
+        "none (pinned PTB DCC sample, R20)",
+        "measurement.read_dcc_file; write_dcc; sha256",
+        False,
+        _m13_dcc_sample,
+    ),
+    Case(
         "M15",
         "norris-observed",
         "FX-05-STRD-NORRIS",
@@ -3492,6 +3580,7 @@ ROW_TARGETS = {
     "M10": "EIG and EVSI",
     "M11": "Correlated fusion",
     "M12": "Conformity",
+    "M13": "Digital certificate",
     "M14": "Statistical accuracy",
     "M15": "Real measurement data",
     "M16": "End-to-end thermal, IMU and modal",
@@ -3587,6 +3676,23 @@ def run_case(case: Case, sizes: dict[str, int], mode: str) -> list[Record]:
                 outcome = case.run(1, sizes)
                 walls.append(time.perf_counter() - start)
             records.extend(_scored(case, outcome, 1, statistics.median(walls), mode))
+    except NotRun as reason:
+        records.append(
+            {
+                "row": case.row,
+                "case": case.name,
+                "fixture": case.fixture,
+                "method": case.method,
+                "mode": mode,
+                "seed": None,
+                "n": None,
+                "quantity": None,
+                "status": "not_run",
+                "error_text": str(reason),
+                "evaluations": 0,
+                "wall_time_s": 0.0,
+            }
+        )
     except Exception as error:  # noqa: BLE001 - every failure is recorded
         records.append(
             {
@@ -3681,6 +3787,11 @@ def summarize(
             "fixture": first["fixture"],
             "method": first["method"],
         }
+        if any(item["status"] == "not_run" for item in items):
+            summary.append(
+                {**base, "status": "not_run", "error_text": items[0]["error_text"]}
+            )
+            continue
         if any(item["status"] == "failed" for item in items):
             failed = next(item for item in items if item["status"] == "failed")
             summary.append(
@@ -3747,6 +3858,9 @@ def format_table(summary: Sequence[Record]) -> str:
     )
     lines = [head, "-" * len(head)]
     for item in summary:
+        if item["status"] == "not_run":
+            lines.append(f"{item['row']:<4} {item['case']:<40} {item['error_text']}")
+            continue
         if item["status"] != "ok":
             lines.append(
                 f"{item['row']:<4} {item['case']:<40} FAILED: {item['error_text']}"
@@ -3828,10 +3942,12 @@ def run_cli(
         "records": records,
     }
     path.write_text(json.dumps(payload, indent=1, default=str) + "\n", "utf-8")
-    failed = [item for item in summary if item["status"] != "ok"]
+    failed = [item for item in summary if item["status"] not in ("ok", "not_run")]
+    not_run = [item for item in summary if item["status"] == "not_run"]
     over = [item for item in summary if item.get("within_budget") is False]
     print(
         f"Done in {elapsed:.1f} s: {len(summary)} cases, {len(failed)} failed to run, "
+        f"{len(not_run)} not run, "
         f"{len({i['row'] for i in over})} row(s) over the wall-time ceiling. "
         f"Wrote {path}.",
         flush=True,

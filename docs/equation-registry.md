@@ -33417,6 +33417,33 @@ Wald `d +- z sqrt(p^_T q^_T / n_T + p^_C q^_C / n_C)`; Agresti-Caffo with `p'_i 
 - Code: `measurement.drift_models.holdout_drift_check`, `measurement.drift_models.HoldoutDriftCheck`.
 - Source: the predictive law of [EQ-MEAS-TRC-005]; held-out validation as requested in the roadmap work package 15 section C; derived here.
 
+### EQ-MEAS-TRC-008 — Standard uncertainty of a stated certificate quantity
+
+`u = U / k`, stated value `y`, unit text, expanded uncertainty `U >= 0`, coverage factor `k > 0` and coverage probability `p` in `(0, 1)` read as written.
+
+- Domain: a quantity of a digital calibration certificate with an `si:real` value and, for `u`, both an `si:expandedUnc/si:uncertainty` and an `si:coverageFactor`; the units are kept as text and never converted.
+- Meaning: the reader returns the numbers exactly as written and forms `u = U / k` only when both are stated; the coverage probability is returned but not used, and no distribution is assumed. For the example certificate of a two-piece mass set (read with `PROBSTAT_DCC_SAMPLE`, SHA-256 `dbb0db2a...a1ad226`), the 2 kg piece has conventional mass 2.00000020 kg with `U = 0.00000053` kg, `k = 2`, `p = 0.95`, so `u = 2.65e-07` kg, and the 1 kg piece 1.00000012 kg with `U = 0.00000030` kg and `u = 1.5e-07` kg. The writer emits the same subset with `repr` numbers, so a write and read round trip returns the same values.
+- Code: `measurement.dcc_io.read_dcc`, `measurement.dcc_io.read_dcc_file`, `measurement.dcc_io.write_dcc`, `measurement.dcc_io.DccQuantity`, `measurement.dcc_io.DccDocument`.
+- Source: element names and values from one public example certificate ([REF-PTB-DCC-MASS-SET], read as text; the schema was not read); the relation of `U`, `k` and `u` is the definition of the expanded uncertainty in [REF-JCGM-100-2008] (not re-read; section not verified); the document architecture is described in [REF-HACKEL-2021-DCC] (abstract only).
+
+### EQ-MEAS-TRC-009 — Staircase review of a calibration interval
+
+`r = |e| / L`; `T' = T f_up` if `r <= c`, `T' = T f_down` if `r > 1`, `T' = T` otherwise; the result is clipped to `[T_min, T_max]`.
+
+- Domain: as-found error `e`, maximum permissible error `L > 0`, interval `T` within `[T_min, T_max]`, `f_up > 1`, `0 < f_down < 1`, threshold `0 < c <= 1` (the guide says "e.g. 80 %", so the default is 0.8).
+- Meaning: Method 1 of section 3 of the guide extends the interval when the instrument is found within 80 % of the maximum permissible error and reduces it when it is found outside; the guide gives no factors, says nothing about the band between 80 % and 100 %, and warns against taking an interval to extremes. The factors and bounds are therefore required arguments and the band keeps the interval, a reading of the text and not a quotation. The rule is unit-free, so the same function serves Method 3 with the interval in hours of use. The uncertainty of the calibration is not used, and the result is a recommendation for review.
+- Code: `measurement.calibration_intervals.staircase_step`, `measurement.calibration_intervals.staircase_history`, `measurement.calibration_intervals.StaircaseStep`.
+- Source: [REF-ILAC-G24-OIML-D10-2007], section 3, Method 1 (2007 English text only; the 2022 edition was not read); the clipping and the band are choices made here.
+
+### EQ-MEAS-TRC-010 — Usage-based return and in-service check trigger
+
+Usage: due if `h >= H`, remaining `H - h`. Check: triggered if `max_i |d_i| > L`, first index `min { i : |d_i| > L }`.
+
+- Domain: hours of use `h >= 0` and a specified value `H > 0`; check deviations `d_i` and maximum permissible error `L > 0`.
+- Meaning: Method 3 of the guide returns an instrument when its elapsed-time indicator reaches a specified value, and Method 4 returns it for a full calibration when a frequent check finds it outside the maximum permissible error. Both rules are one comparison. The guide's cautions (passive instruments, drift on the shelf, short on-off cycles, a parameter the check does not measure, a check standard that changes) are stated and cannot be tested from the numbers; no cost-based rule is given in the guide and none is implemented.
+- Code: `measurement.calibration_intervals.usage_status`, `measurement.calibration_intervals.UsageStatus`, `measurement.calibration_intervals.check_trigger`, `measurement.calibration_intervals.CheckTrigger`.
+- Source: [REF-ILAC-G24-OIML-D10-2007], section 3, Methods 3 and 4 (2007 English text only).
+
 ## Measurement laboratories (ADR-0161)
 
 ### EQ-MEAS-LAB-001 — Tilt from gravity and its first-order uncertainty

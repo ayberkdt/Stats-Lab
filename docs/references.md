@@ -8703,6 +8703,31 @@ Cited for the families of methods that set a recalibration interval; the
 document itself was not read, and the drift model and interval search here
 are derived from the stated assumptions, not taken from it.
 
+## REF-ILAC-G24-OIML-D10-2007
+
+ILAC and OIML. *ILAC-G24:2007 / OIML D 10:2007 (E), Guidelines for the
+determination of calibration intervals of measuring instruments*. Edition
+2007. <https://www.oiml.org/en/files/pdf_d/d010-e07.pdf>. Read from the text
+extraction of the PDF (eleven pages; section 3 with Methods 1 to 5 and
+Table 1 on printed pages 7 to 10). Cited for the staircase rule (Method 1),
+the in-use rule (Method 3) and the in-service check (Method 4); Methods 2 and
+5 state no formula and none is taken from them. Only this 2007 English text
+was read; the 2022 edition of ILAC G24 (see REF-ILAC-G24-2022) was not.
+
+## REF-PTB-DCC-MASS-SET
+
+PTB and DKD technical committee of mass and weighing instruments. *Example
+digital calibration certificate of a mass set of two weights (DKD-E 7-2,
+rev. 1; DCC schema version 3.2.1, example version V2.1 of 2024-01-15)*.
+<https://www.dmet.ptb.de/fileadmin/dcc-examples/weights_and_weight_sets/DKD-E_7-2_mass_set_rev1.xml>.
+SHA-256 `dbb0db2a61586db263e5c63f6dc4771c0a0f23a8f9d1e731dedece84aa1ad226`,
+20934 bytes. Read as text (the file was read as data; it was parsed only with
+the reader of this library). The file carries no licence statement, so it is
+not copied into the repository; tests and benchmark row M13 use it only when
+the environment variable `PROBSTAT_DCC_SAMPLE` points to a copy with this
+digest. Cited for the element names of `dcc:measurementResults` and the
+`si:real` quantities; the schema files themselves were not read.
+
 ## REF-EHRLICH-RASBERRY-1998
 
 C. D. Ehrlich and S. D. Rasberry. "Metrological timelines in traceability."

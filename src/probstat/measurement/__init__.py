@@ -232,6 +232,17 @@ from .calibration_eiv import (
     orthogonal_distance_regression,
     polynomial_model,
 )
+from .calibration_intervals import (
+    OIML_D10_METHODS,
+    CheckTrigger,
+    IntervalAction,
+    StaircaseStep,
+    UsageStatus,
+    check_trigger,
+    staircase_history,
+    staircase_step,
+    usage_status,
+)
 from .calibration_models import (
     BootstrapSummary,
     CalibrationInversionError,
@@ -312,6 +323,16 @@ from .datasets import (
     ChannelSpec,
     CovarianceSidecar,
     MeasurementDataset,
+)
+from .dcc_io import (
+    DCC_NAMESPACE,
+    DCC_SCHEMA_VERSION,
+    SI_NAMESPACE,
+    DccDocument,
+    DccQuantity,
+    read_dcc,
+    read_dcc_file,
+    write_dcc,
 )
 from .detection import (
     FiellerSet,
@@ -1317,6 +1338,23 @@ __all__ = [
     "fitted_drift_risks",
     "holdout_drift_check",
     "recalibration_interval_from_fit",
+    "OIML_D10_METHODS",
+    "CheckTrigger",
+    "IntervalAction",
+    "StaircaseStep",
+    "UsageStatus",
+    "check_trigger",
+    "staircase_history",
+    "staircase_step",
+    "usage_status",
+    "DCC_NAMESPACE",
+    "DCC_SCHEMA_VERSION",
+    "SI_NAMESPACE",
+    "DccDocument",
+    "DccQuantity",
+    "read_dcc",
+    "read_dcc_file",
+    "write_dcc",
     "PROVENANCE_SCHEMA_VERSION",
     "ExperimentRun",
     "FalseAlarmStudy",
