@@ -299,6 +299,13 @@ from .detection import (
     normal_detection_limits,
     poisson_critical_count,
 )
+from .drift_models import (
+    FittedIntervalRecommendation,
+    HoldoutDriftCheck,
+    fitted_drift_risks,
+    holdout_drift_check,
+    recalibration_interval_from_fit,
+)
 from .dynamic_calibration import (
     Deconvolution,
     DynamicCalibrationFit,
@@ -1176,6 +1183,11 @@ __all__ = [
     "ParentLink",
     "TraceabilityDag",
     "fit_linear_drift",
+    "FittedIntervalRecommendation",
+    "HoldoutDriftCheck",
+    "fitted_drift_risks",
+    "holdout_drift_check",
+    "recalibration_interval_from_fit",
     "PROVENANCE_SCHEMA_VERSION",
     "ExperimentRun",
     "FalseAlarmStudy",

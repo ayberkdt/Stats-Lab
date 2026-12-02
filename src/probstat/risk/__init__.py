@@ -263,6 +263,16 @@ from .value_of_information_ext import (
     three_action_decision,
     three_action_regions,
 )
+from .value_of_information_multi import (
+    ConformityRetestValue,
+    RegressionValue,
+    conformity_decision_problem,
+    conformity_retest_value,
+    linear_gaussian_evsi,
+    linear_gaussian_partial_evpi,
+    multi_parameter_partial_evpi,
+    regression_evsi,
+)
 
 __all__ = [
     "BanditRun",
@@ -422,4 +432,12 @@ __all__ = [
     "regression_partial_evpi",
     "three_action_decision",
     "three_action_regions",
+    "ConformityRetestValue",
+    "RegressionValue",
+    "conformity_decision_problem",
+    "conformity_retest_value",
+    "linear_gaussian_evsi",
+    "linear_gaussian_partial_evpi",
+    "multi_parameter_partial_evpi",
+    "regression_evsi",
 ]
