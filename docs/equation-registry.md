@@ -34859,6 +34859,51 @@ A parallel class is a set of `v / k` blocks that covers every point exactly once
 - Code: `design.crossover.resolvability`, `design.crossover.Resolvability`, `design.crossover.check_resolution`.
 - Source: derived here; checked against a brute-force matching of blocks and against explicit partitions.
 
+### EQ-MEAS-DOE-040 — Handbook numbering and the alias sets of the sonoluminescent 2^(7-3) fraction
+
+Factors `X1 .. X7` are the letters `A .. G` (the library skips `I`, so `X9` is `J`); the label of a word is the digits of its letters, `BG` is `27`. The fraction has the generators `E = BCD`, `F = ACD`, `G = ABC` (`5 = 234`, `6 = 134`, `7 = 123`), so `I = ABCG = ABEF = ACDF = ADEG = BCDE = BDFG = CEFG` (labels 1237, 1256, 1346, 1457, 2345, 2467, 3567). Two words are aliased when their product is a defining word.
+
+- Domain: a fraction from `design.fractional_factorial`; labels exist for the first nine factors.
+- Meaning: the word-length pattern is `(0, 7, 0, 0, 0)`, resolution IV: every main effect is aliased with four three-factor interactions and the 21 two-factor interactions fall into seven sets of three: 13+27+46, 17+23+45, 12+37+56, 16+25+34, 14+36+57, 24+35+67 and 15+26+47, all printed in section 5.6.2.6. The remaining three-factor interactions form one set of seven (124, 135, 167, 236, 257, 347, 456), which the handbook calls "other 3-factor interactions". The library's rows equal the 16 rows of `INN.DAT`.
+- Code: `design.fractional_parity.nist_label`, `design.fractional_parity.word_from_nist_label`, `design.fractional_parity.AliasedEffect`.
+- Source: [REF-NIST-SEMATECH-SONOLUMINESCENT], sections 5.6.2.1 (generators and data), 5.6.2.3 and 5.6.2.5 to 5.6.2.8 (alias sets); the alias algebra of [EQ-MEAS-DOE-001], checked here by comparing the data columns.
+
+### EQ-MEAS-DOE-041 — Effects of the alias sets, their ranking and the cumulative residual standard deviation
+
+For orthogonal `+-1` columns `x_s` the coefficient of an alias set is `c_s = x_s^T y / n` and the high-minus-low effect is `2 c_s`. With the sets added by decreasing `|c_s|`, the residual sum of squares after `j` of them is `RSS_j = sum (y - mean)^2 - n sum_(s <= j) c_s^2` and the residual standard deviation is `sqrt(RSS_j / (n - 1 - j))`.
+
+- Domain: `n` runs, one representative per alias set, the mean column excluded, `j <= n - 2`.
+- Meaning: for the 16 runs of `INN.DAT` the mean is 110.60625 (exact decimal), the effects are `X2` -78.6125, `X7` -78.1125, `X1*X3` 70.0125, `X1` 66.2125, `X3` 63.8125, `X2*X3` -63.4625, `X1*X2` -59.5625, `X3*X4` -16.3375, `X1*X4` -10.4875, `X6` -9.0375, `X5` 7.4875, `X1*X2*X4` 5.8375, `X4` 3.7125, `X2*X4` 1.6875 and `X1*X5` -0.5625, in the order the handbook ranks them; the residual standard deviation is 94.9108 for the mean alone and 16.8176 after seven sets. Not reproduced: the printed `X2` effect -78.6126 (the data give -78.6125, one unit of the last digit), the coefficient 33.106245 (the data give 33.10625), `X3` = 63.5 of section 5.6.2.10 (63.8125; 63.5 is the size of `X2*X3`) and the `X1 X5` term of the prediction equation (the printed -31.7313 is half the effect of the set `X2*X3 = X4*X5 = X1*X7`; read literally, the printed equation has residual standard deviation 65.38, and with `X2*X3` in place of `X1 X5` it has 16.82).
+- Code: `design.fractional_parity.alias_effect_table`, `design.fractional_parity.AliasEffectTable`.
+- Source: [REF-NIST-SEMATECH-SONOLUMINESCENT], sections 5.6.2.6 and 5.6.2.8; the identity for `RSS_j` is the orthogonality of the columns, checked against the residuals of the fitted model.
+
+### EQ-MEAS-DOE-042 — Aliasing after a fold-over and confounding with the block indicator
+
+A fold-over reverses the signs of the letters in `S` in a second half of runs. A defining word `W` has column `(-1)^|W cap S|` there: with an even count it stays `+1` on all runs and remains defining (set `R`); with an odd count it is `+1` on the first half and `-1` on the second, the block indicator up to sign (set `U`). Words `x, w` have equal columns up to sign exactly when `x w` is in `R`, and a word has the column of the block indicator exactly when it lies in `U R`.
+
+- Domain: a `2^(k-p)` fraction with signed defining words; `S` a set of its letters, all of them by default.
+- Meaning: for `C = AB` a full fold-over leaves no defining word, gives the `2^3` factorial and confounds `ABC` with blocks; for `D = ABC` folding on `A` removes `ABCD`, while folding on `A` and `B` keeps it and repeats the original runs. For the sonoluminescent fraction every defining word has even length, so a full fold-over keeps all seven words and repeats the same 16 settings (no new information); folding on `X2` keeps 1346, 1457 and 3567, sends 1237, 1256, 2345 and 2467 to the block indicator and leaves `X1*X2`, `X2*X3`, `X2*X4`, `X2*X5`, `X2*X6` and `X2*X7` unaliased with any other two-factor interaction. The algebra is compared with a direct comparison of the columns of the combined runs, up to order 4.
+- Code: `design.fractional_parity.foldover_aliasing`, `design.fractional_parity.FoldoverAliasing`, `design.fractional_parity.empirical_alias_sets`.
+- Source: derived here; the surviving-word rule is that of [EQ-MEAS-DOE-007] ([REF-BOX-HUNTER-1961] for the fold-over idea, not re-read for this record); the block-confounded words and the coset rule are derived here and verified on `2^(3-1)`, `2^(4-1)` and the sonoluminescent fraction.
+
+### EQ-MEAS-DOE-043 — Intra-block and inter-block estimates of treatment effects of a BIBD
+
+Model `y_ij = mu + tau_i + beta_j + e_ij`, `sum tau = 0`, `beta_j ~ (0, sigma_b^2)`, `e ~ (0, sigma^2)`, a BIBD with parameters `(v, b, r, k, lambda)`, block totals `B_j`, grand total `G`, `P_i` the sum of the totals of the blocks that contain treatment `i`. Within blocks: `tau_i = k Q_i / (lambda v)`, `Q_i = T_i - P_i / k`, with `Var(tau_i - tau_j) = 2 k sigma^2 / (lambda v)`. From block totals: `tau_i = (P_i - r G / b) / (r - lambda)`, with `Var(tau_i - tau_j) = 2 k (sigma^2 + k sigma_b^2) / (r - lambda)`.
+
+- Domain: `k < v`, `r > lambda`; estimating the variances needs `b > v` (degrees of freedom `b - v` for the block-total residual).
+- Meaning: `E[P_i] = r k mu + (r - lambda) tau_i` because treatment `i` shares `lambda` blocks with every other treatment and `sum tau = 0`, `Var P_i = r k (sigma^2 + k sigma_b^2)` and `Cov(P_i, P_j) = lambda k (sigma^2 + k sigma_b^2)`; the block totals follow `B = k mu 1 + N^T tau + error` with `N N^T = (r - lambda) I + lambda J`. The two estimates are uncorrelated (within-block contrasts are orthogonal to block totals). The inter-block estimates equal an exact ordinary-least-squares fit of the block totals on the treatment incidence, and the intra-block ones equal the fixed-block analysis of `design.blocks_ext.analyze_bibd`. Noise-free data are recovered exactly by both estimates.
+- Code: `design.fractional_parity.interblock_analysis`, `design.fractional_parity.InterblockFit`, `design.fractional_parity.interblock_weights`.
+- Source: derived here from the normal equations; no source on the recovery of inter-block information was read.
+
+### EQ-MEAS-DOE-044 — Combined estimator with estimated weights
+
+With precisions `w_intra = lambda v / (k sigma^2)` and `w_inter = (r - lambda) / (k (sigma^2 + k sigma_b^2))`, the combined estimate is `tau_i = (w_intra tau_i(intra) + w_inter tau_i(inter)) / (w_intra + w_inter)` and `Var(tau_i - tau_j) = 2 / (w_intra + w_inter)`. Estimated weights: `sigma^2` is the intra-block residual mean square on `b k - b - v + 1` degrees of freedom and `sigma_B^2 = sigma^2 + k sigma_b^2` is `[SS_B - (r - lambda) sum tau_i(inter)^2 / k] / (b - v)` with `SS_B = sum B_j^2 / k - G^2 / (b k)`, raised to `sigma^2` when smaller (then `sigma_b^2 = 0`).
+
+- Domain: as [EQ-MEAS-DOE-043]; `sigma^2 = 0` returns the intra-block estimate.
+- Meaning: with known variances the combined estimate equals generalized least squares of the random-block model (compared with an exact rational solution on the 5-treatment all-triples design and on the affine plane of order 3, estimate and variance to 1e-10). With `sigma_b^2 = 0` the combined variance is `2 sigma^2 / r`, the complete-block value; with `sigma_b^2 -> infinity` it tends to the intra-block variance. For the design `(5, 10, 6, 3, 3)` with `sigma = 1`, `sigma_b = 0.5` the variances of a difference are 0.4 (intra), 3.5 (inter) and 0.358974 (combined); a seeded simulation of 10 000 data sets gives mean squared errors 0.3992, 3.4894 and 0.3564, and 0.3644 with estimated weights. The variance given for estimated weights treats them as known and is optimistic.
+- Code: `design.fractional_parity.combined_contrast_variance`, `design.fractional_parity.interblock_analysis`.
+- Source: derived here (weights proportional to the precisions of two uncorrelated unbiased estimates); unbiasedness with estimated weights rests on the symmetry of the estimator and the simulation, not on a proof.
+
 ### EQ-MEAS-SIG-050 — ARMAX by extended least squares
 
 `A(q) y_t = q^-k B(q) u_t + C(q) e_t`; `phi_t(theta) = (-y_(t-1), .., -y_(t-na), u_(t-k), .., u_(t-k-nb+1), e_(t-1), .. , e_(t-nc))`; `e_t(theta) = y_t - phi_t(theta)^T theta` computed by the recursion `e_t = y_t + sum a_j y_(t-j) - sum b_j u_(t-k-j+1) - sum c_j e_(t-j)`; the iteration `theta^(i+1) = argmin sum (y_t - phi_t(theta^(i))^T theta)^2` starts at the ARX estimate with `c = 0` and stops when `max |theta^(i+1) - theta^(i)| <= tol`.

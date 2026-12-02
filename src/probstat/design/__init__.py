@@ -336,6 +336,20 @@ from .factorial import (
     randomize_rows,
     two_level_effects,
 )
+from .fractional_parity import (
+    AliasedEffect,
+    AliasEffectTable,
+    FoldoverAliasing,
+    InterblockFit,
+    alias_effect_table,
+    combined_contrast_variance,
+    empirical_alias_sets,
+    foldover_aliasing,
+    interblock_analysis,
+    interblock_weights,
+    nist_label,
+    word_from_nist_label,
+)
 from .ihcp_sensor_design import (
     IHCPDepthStudyRow,
     IHCPDesignEvaluation,
@@ -997,4 +1011,16 @@ __all__ = [
     "mols",
     "resolvability",
     "williams_design",
+    "AliasedEffect",
+    "AliasEffectTable",
+    "FoldoverAliasing",
+    "InterblockFit",
+    "alias_effect_table",
+    "combined_contrast_variance",
+    "empirical_alias_sets",
+    "foldover_aliasing",
+    "interblock_analysis",
+    "interblock_weights",
+    "nist_label",
+    "word_from_nist_label",
 ]
