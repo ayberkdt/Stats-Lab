@@ -19,9 +19,12 @@ standard errors for the seeded stochastic cases.
 from __future__ import annotations
 
 import json
+import math
 import os
+import random
 import sys
 import tempfile
+import tracemalloc
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -307,6 +310,7 @@ LAB_STOCHASTIC = {
     "modal-baseline-monte-carlo",
     "modal-updating-held-out-mass",
     "modal-ignored-sensor-mass-negative",
+    "pure-error-simulation",
 }
 LAB_SEED_KEY = {
     "imu-gyro-held-out-filter": "lab_seeds",
@@ -380,7 +384,7 @@ class MeasurementBenchmarkLabRowsTests(unittest.TestCase):
             for r in self.records
             if _is_negative(r) and r["case"] not in LAB_STOCHASTIC
         }
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 10)
         for name in names:
             worst = max(
                 r["abs_error"] - r["oracle_resolution_rel"] * abs(r["oracle"])
@@ -598,3 +602,282 @@ class CertificateRowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PureErrorTests(unittest.TestCase):
+    """Pure-error cases of row M06 (FX-07-NIST-EDDY and FX-07-CCD-BBD)."""
+
+    records: list[dict[str, object]]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Run row M06 once in quick mode."""
+        cls.records, _ = measurement.run_rows("quick", ["M06"])
+
+    def _found(self, case: str, quantity: str) -> dict[str, object]:
+        """Return the record of one deterministic quantity."""
+        (record,) = [
+            r for r in self.records if r["case"] == case and r["quantity"] == quantity
+        ]
+        return record
+
+    def _estimate(self, case: str, quantity: str) -> float:
+        """Return the estimate of one deterministic quantity."""
+        return float(self._found(case, quantity)["estimate"])  # type: ignore[arg-type]
+
+    def test_fx_07_nist_eddy_replicated_pure_error_and_lack_of_fit(self) -> None:
+        """Pure error 2 sum d^2 on 8 df; lack of fit 16 sum c^2 on 4 df.
+
+        The expected values are recomputed here from the constructed offsets
+        and from the stored handbook coefficients of FX-07-NIST-EDDY.
+        """
+        case = "pure-error-replicated-eddy"
+        fixture = measurement.load_fixtures()["FX-07-NIST-EDDY"]["outputs"]
+        coefficients = fixture["coefficients"]
+        sum_d2 = sum(d * d for d in measurement._EDDY_REPLICATE_OFFSETS)
+        dropped = sum(
+            coefficients[k] ** 2 for k in ("X1*X2", "X1*X3", "X2*X3", "X1*X2*X3")
+        )
+        expected = {
+            "ss_pure_error": 2.0 * sum_d2,
+            "df_pure_error": 8.0,
+            "ms_pure_error": sum_d2 / 4.0,
+            "ss_lack_of_fit": 16.0 * dropped,
+            "df_lack_of_fit": 4.0,
+            "f_lack_of_fit": 16.0 * dropped / sum_d2,
+        }
+        for quantity, value in expected.items():
+            self.assertAlmostEqual(
+                self._estimate(case, quantity),
+                value,
+                delta=1e-12 * max(1.0, abs(value)),
+                msg=quantity,
+            )
+        # Replication leaves the handbook coefficients unchanged (stored digits).
+        for name, value in coefficients.items():
+            record = self._found(case, f"coefficient[{name}]")
+            limit = float(record["oracle_resolution_rel"]) * abs(value)  # type: ignore[arg-type]
+            self.assertLessEqual(float(record["abs_error"]), limit + 1e-12, name)  # type: ignore[arg-type]
+
+    def test_unreplicated_eddy_has_no_pure_error(self) -> None:
+        """FX-07-NIST-EDDY: 0 df; the main-effects residual is far too large.
+
+        With 8 orthogonal runs the residual sum of squares of the main-effects
+        model is ``8 sum c^2`` over the four dropped coefficients ``c``, on 4
+        degrees of freedom: a mean square of ``2 sum c^2``, recomputed here.
+        """
+        case = "pure-error-unreplicated-negative"
+        coefficients = measurement.load_fixtures()["FX-07-NIST-EDDY"]["outputs"][
+            "coefficients"
+        ]
+        dropped = sum(
+            coefficients[k] ** 2 for k in ("X1*X2", "X1*X3", "X2*X3", "X1*X2*X3")
+        )
+        pure = sum(d * d for d in measurement._EDDY_REPLICATE_OFFSETS) / 4.0
+        self.assertEqual(self._estimate(case, "df_pure_error_unreplicated"), 0.0)
+        self.assertEqual(self._estimate(case, "ss_pure_error_unreplicated"), 0.0)
+        residual = self._estimate(case, "ms_residual_as_pure_error")
+        self.assertAlmostEqual(residual, 2.0 * dropped, delta=1e-12)
+        self.assertGreater(residual / pure, 40.0)
+
+    def test_fx_07_ccd_bbd_centre_runs_carry_the_pure_error(self) -> None:
+        """FX-07-CCD-BBD: 8 + 6 + 4 runs, 15 settings, 3 df, sum of squares 0.14."""
+        case = "pure-error-ccd-centre-points"
+        out = measurement.load_fixtures()["FX-07-CCD-BBD"]["outputs"]
+        points = out["ccd_factorial"] + out["ccd_axial"]
+        self.assertEqual(self._estimate(case, "runs"), points + 4)
+        self.assertEqual(self._estimate(case, "distinct_settings"), points + 1)
+        self.assertEqual(self._estimate(case, "df_pure_error"), 3.0)
+        self.assertAlmostEqual(
+            self._estimate(case, "ss_pure_error"),
+            0.3**2 + 0.1**2 + 0.2**2,
+            delta=1e-12,
+        )
+        self.assertEqual(self._estimate(case, "df_lack_of_fit_quadratic"), 5.0)
+
+    def test_pure_error_simulation_is_unbiased_and_chi_square(self) -> None:
+        """Seeded mean square within 4 MCSE of sigma^2 = 0.25; share near 0.95."""
+        scored = [r for r in self.records if r["case"] == "pure-error-simulation"]
+        self.assertEqual(
+            {r["quantity"] for r in scored},
+            {"mean_ms_pure_error", "share_below_chi2_95"},
+        )
+        self.assertEqual({r["seed"] for r in scored}, {1, 2, 3, 4, 5})
+        for record in scored:
+            self.assertLessEqual(
+                float(record["abs_error"]),  # type: ignore[arg-type]
+                4.0 * float(record["mcse"]),  # type: ignore[arg-type]
+                record,
+            )
+        self.assertEqual(
+            {r["oracle"] for r in scored if r["quantity"] == "mean_ms_pure_error"},
+            {0.25},
+        )
+
+    def test_pure_error_equals_the_pairwise_difference_formula(self) -> None:
+        """A group's sum of squares is the sum of squared pair differences over m.
+
+        Brute-force identity (derived here), on random groups of 1 to 4 runs.
+        """
+        rng = random.Random(11)
+        sizes = [1, 2, 2, 3, 4, 1, 3]
+        y = [rng.gauss(0.0, 1.0) for _ in range(sum(sizes))]
+        groups, start = [], 0
+        for size in sizes:
+            groups.append(list(range(start, start + size)))
+            start += size
+        sspe, dfpe = measurement._pure_error(groups, y)
+        brute = 0.0
+        for members in groups:
+            pairs = sum(
+                (y[i] - y[j]) ** 2
+                for a, i in enumerate(members)
+                for j in members[a + 1 :]
+            )
+            brute += pairs / len(members)
+        self.assertAlmostEqual(sspe, brute, delta=1e-12 * brute)
+        self.assertEqual(dfpe, sum(sizes) - len(sizes))
+
+    def test_chi_square_3_quantile_inverts_the_density_integral(self) -> None:
+        """The bisection quantile integrates back to 0.95 (Simpson on x = t^2)."""
+        q = measurement._chi2_3_quantile(0.95)
+        top, steps = math.sqrt(q), 4000
+        h = top / steps
+
+        def density(t: float) -> float:
+            return 2.0 * t * t * math.exp(-t * t / 2.0) / math.sqrt(2.0 * math.pi)
+
+        total = density(0.0) + density(top)
+        total += sum((4 if i % 2 else 2) * density(i * h) for i in range(1, steps))
+        self.assertAlmostEqual(total * h / 3.0, 0.95, delta=1e-12)
+        self.assertAlmostEqual(q, 7.814727903251179, delta=1e-9)
+
+
+class PeakMemoryTests(unittest.TestCase):
+    """Peak-memory recording of each benchmark row (tracemalloc)."""
+
+    def test_report_has_a_non_negative_peak_for_every_row_run(self) -> None:
+        """Rows M18 and M06 each carry an integer peak of at least 0 bytes."""
+        peak: dict[str, int] = {}
+        records, row_time = measurement.run_rows("quick", ["M18", "M06"], peak)
+        self.assertEqual(set(peak), set(row_time))
+        self.assertEqual(set(peak), {"M06", "M18"})
+        for row, value in peak.items():
+            self.assertIsInstance(value, int, row)
+            self.assertGreaterEqual(value, 0, row)
+        summary = measurement.summarize(records, row_time, "quick", peak)
+        for item in summary:
+            self.assertEqual(item["row_peak_memory_bytes"], peak[item["row"]])
+        report = measurement.format_row_report(row_time, peak)
+        for row in peak:
+            self.assertIn(row, report)
+        self.assertIn("peak KiB", report)
+
+    def test_no_peak_is_recorded_unless_requested(self) -> None:
+        """Without the dictionary the summary says None and tracing is off."""
+        records, row_time = measurement.run_rows("quick", ["M18"])
+        summary = measurement.summarize(records, row_time, "quick")
+        self.assertTrue(all(i["row_peak_memory_bytes"] is None for i in summary))
+        self.assertFalse(tracemalloc.is_tracing())
+
+    def test_peak_follows_the_allocation_of_a_case(self) -> None:
+        """A case that holds 2 MB shows at least 2 MB; a trivial one far less."""
+
+        def big(seed: int, sizes: dict[str, int]) -> measurement.Outcome:
+            block = bytearray(2_000_000)
+            return measurement.Outcome(len(block), 1, "call", [])
+
+        def small(seed: int, sizes: dict[str, int]) -> measurement.Outcome:
+            return measurement.Outcome(1, 1, "call", [])
+
+        sizes = measurement.BUDGETS["quick"]
+        heavy = measurement.Case("M99", "big", "none", "test", False, big)
+        light = measurement.Case("M99", "small", "none", "test", False, small)
+        self.assertGreaterEqual(
+            measurement.measure_peak_memory(heavy, sizes), 2_000_000
+        )
+        self.assertLess(measurement.measure_peak_memory(light, sizes), 100_000)
+        self.assertFalse(tracemalloc.is_tracing())
+
+    def test_command_line_writes_the_peak_beside_the_runtime(self) -> None:
+        """The JSON holds wall time and peak per row; ``memory=False`` skips it."""
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "m18.json"
+            self.assertEqual(
+                measurement.run_cli(quick=True, only="M18", json_path=str(target)), 0
+            )
+            payload = json.loads(target.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(payload["rows"]["M18"]["peak_memory_bytes"], 0)
+            self.assertGreaterEqual(payload["rows"]["M18"]["wall_time_s"], 0.0)
+            self.assertIn("tracemalloc", payload["meta"]["peak_memory"])
+            self.assertEqual(
+                measurement.run_cli(
+                    quick=True, only="M18", json_path=str(target), memory=False
+                ),
+                0,
+            )
+            payload = json.loads(target.read_text(encoding="utf-8"))
+            self.assertIsNone(payload["rows"]["M18"]["peak_memory_bytes"])
+
+
+class FullModeNewerRowsTests(unittest.TestCase):
+    """Full-size run of the rows added after the first full run."""
+
+    def test_newer_rows_are_the_rows_missing_from_the_first_full_run(self) -> None:
+        """The first full run held M01, M04, M08, M10, M14 and M18."""
+        first = {"M01", "M04", "M08", "M10", "M14", "M18"}
+        self.assertEqual(
+            set(measurement.NEWER_ROWS), set(measurement.row_ids()) - first
+        )
+        self.assertIn("M06", measurement.NEWER_ROWS)
+        self.assertIn("M16", measurement.NEWER_ROWS)
+
+    def test_full_mode_runs_a_single_row(self) -> None:
+        """Row M12 in full mode: sizes and ceiling are those of the full budget."""
+        peak: dict[str, int] = {}
+        records, row_time = measurement.run_rows("full", ["M12"], peak)
+        self.assertEqual(set(row_time), {"M12"})
+        self.assertTrue(records)
+        for record in records:
+            self.assertEqual(record["status"], "ok", record)
+            self.assertEqual(record["mode"], "full")
+            self.assertEqual(record["fixture"], "FX-14-JCGM106")
+        summary = measurement.summarize(records, row_time, "full", peak)
+        for item in summary:
+            self.assertEqual(
+                item["row_wall_budget_s"], measurement.ROW_WALL_BUDGET_S["full"]["M12"]
+            )
+            self.assertGreaterEqual(item["row_peak_memory_bytes"], 0)
+
+    def test_newer_flag_selects_the_newer_rows(self) -> None:
+        """``run_cli(newer=True)`` asks for the newer rows (not executed here)."""
+        calls: list[tuple[str, list[str]]] = []
+
+        def fake(
+            mode: str, only: list[str], peak: dict[str, int] | None = None
+        ) -> tuple[list[dict[str, object]], dict[str, float]]:
+            calls.append((mode, list(only)))
+            return [], {}
+
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "newer.json"
+            with mock.patch.object(measurement, "run_rows", fake):
+                status = measurement.run_cli(
+                    quick=False, newer=True, json_path=str(target)
+                )
+        self.assertEqual(status, 0)
+        self.assertEqual(calls, [("full", list(measurement.NEWER_ROWS))])
+
+    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    def test_full_mode_of_every_newer_row(self) -> None:
+        """Every newer row runs at full size (minutes; M13 needs its sample)."""
+        peak: dict[str, int] = {}
+        records, row_time = measurement.run_rows(
+            "full", list(measurement.NEWER_ROWS), peak
+        )
+        self.assertEqual(set(row_time), set(measurement.NEWER_ROWS))
+        self.assertEqual(set(peak), set(measurement.NEWER_ROWS))
+        for record in records:
+            self.assertIn(record["status"], ("ok", "not_run"), record)
+        for value in peak.values():
+            self.assertGreaterEqual(value, 0)

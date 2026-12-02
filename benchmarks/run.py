@@ -55,6 +55,16 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
         "(benchmarks/measurement.py; --only takes row IDs such as M01)",
     )
     parser.add_argument(
+        "--newer",
+        action="store_true",
+        help="measurement suite: also run the rows added since the first full run",
+    )
+    parser.add_argument(
+        "--no-memory",
+        action="store_true",
+        help="measurement suite: skip the peak-memory pass",
+    )
+    parser.add_argument(
         "--seeds", type=int, default=None, help="seeds per category (overrides mode)"
     )
     parser.add_argument(
@@ -160,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
             only=arguments.only,
             json_path=arguments.json,
             allow_failures=arguments.allow_failures,
+            newer=arguments.newer,
+            memory=not arguments.no_memory,
             command="python benchmarks/run.py "
             + " ".join(sys.argv[1:] if argv is None else argv),
         )

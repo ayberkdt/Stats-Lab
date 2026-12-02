@@ -13,13 +13,16 @@ Usage (from the repository root)::
     python benchmarks/measurement.py --quick       # illustrative sizes
     python benchmarks/measurement.py               # full sizes
     python benchmarks/measurement.py --quick --only M18
+    python benchmarks/measurement.py --newer       # full sizes, newer rows only
     python benchmarks/run.py --suite measurement --quick
 
 Quick mode uses few seeds and small samples; it shows that every row runs and
 that errors are of the expected order, and it is not strong statistical
 evidence. Budgets (seeds, draws, repeats and a wall-time ceiling per row) are
 declared in :data:`BUDGETS` and :data:`ROW_WALL_BUDGET_S` before any run, and
-the output records whether each row stayed within its ceiling. A row that
+the output records whether each row stayed within its ceiling. The peak
+Python memory of each row (``tracemalloc``, one extra untimed call per case)
+is reported beside its wall time. A row that
 exceeds it is reported, not hidden. Negative results are kept: the first-order
 GUM on ``y = x^2``, the nested Monte Carlo bias and the normal-equations
 solve of the Longley problem are rows of the output, not exclusions.
@@ -40,6 +43,7 @@ import random
 import statistics
 import sys
 import time
+import tracemalloc
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -2214,6 +2218,249 @@ def _m06_lenth_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     )
 
 
+# --- M06 pure error (FX-07-NIST-EDDY, FX-07-CCD-BBD) ---------------------------
+
+#: Constructed half-differences of the two replicates of the eddy-current
+#: factorial: replicate 1 is ``y + d`` and replicate 2 is ``y - d``, so every
+#: pair has mean ``y`` (the coefficients stay those of the handbook) and sum of
+#: squares ``2 d^2`` about its mean. This is constructed data, not a fixture.
+_EDDY_REPLICATE_OFFSETS = (0.02, -0.03, 0.05, -0.01, 0.04, -0.02, 0.03, -0.04)
+#: Constructed centre-run deviations of the replicated central composite design.
+_CCD_CENTRE_OFFSETS = (0.3, -0.1, -0.2, 0.0)
+#: Standard deviation of the simulated runs of the pure-error simulation.
+_PURE_ERROR_SIGMA = 0.5
+
+
+def _replicate_groups(rows: Sequence[Sequence[float]]) -> list[list[int]]:
+    """Return the run indices of each distinct setting, in order of appearance."""
+    groups: dict[tuple[float, ...], list[int]] = {}
+    for index, row in enumerate(rows):
+        groups.setdefault(tuple(float(v) for v in row), []).append(index)
+    return list(groups.values())
+
+
+def _pure_error(
+    groups: Sequence[Sequence[int]], y: Sequence[float]
+) -> tuple[float, int]:
+    """Return the pure-error sum of squares and degrees of freedom.
+
+    The sum of squares is that of the responses about the mean of their own
+    setting; the degrees of freedom are the runs minus the distinct settings.
+    An unreplicated design returns ``(0.0, 0)``: it has no pure error.
+    """
+    total = 0.0
+    for members in groups:
+        mean = math.fsum(y[i] for i in members) / len(members)
+        total += math.fsum((y[i] - mean) ** 2 for i in members)
+    return total, sum(len(members) for members in groups) - len(groups)
+
+
+def _main_effects_rss(rows: Sequence[Sequence[float]], y: Sequence[float]) -> float:
+    """Return the residual sum of squares of the main-effects model of a 2^3 design."""
+    from probstat.design import two_level_effects
+
+    fit = two_level_effects(rows, y, "ABC", ["A", "B", "C"])
+    return math.fsum(
+        (
+            y[i]
+            - fit.coefficients["I"]
+            - math.fsum(fit.coefficients[t] * rows[i][j] for j, t in enumerate("ABC"))
+        )
+        ** 2
+        for i in range(len(rows))
+    )
+
+
+def _m06_pure_error_replicated(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Split the residual of a replicated eddy-current 2^3 into pure error and fit.
+
+    The 16 runs are the handbook responses plus and minus constructed offsets,
+    so the pure error is known (``2 sum d^2`` on 8 degrees of freedom) and, for
+    the main-effects model, the lack of fit is ``16`` times the sum of squared
+    dropped handbook coefficients on 4 degrees of freedom (derived here:
+    orthogonal columns).
+    """
+    from probstat.design import full_factorial, two_level_effects
+
+    fixture = load_fixtures()["FX-07-NIST-EDDY"]
+    stored = fixture["outputs"]["coefficients"]
+    base = fixture["inputs"]["y_ohm"]
+    offsets = _EDDY_REPLICATE_OFFSETS
+    rows = full_factorial(3) * 2
+    y = [b + d for b, d in zip(base, offsets, strict=True)] + [
+        b - d for b, d in zip(base, offsets, strict=True)
+    ]
+    fit = two_level_effects(rows, y, "ABC")
+    measured = [
+        _stored(f"coefficient[{name}]", fit.coefficients[_EDDY_TERMS[name]], value)
+        for name, value in stored.items()
+    ]
+    sspe, dfpe = _pure_error(_replicate_groups(rows), y)
+    sslof = _main_effects_rss(rows, y) - sspe
+    dropped = [stored[name] for name in ("X1*X2", "X1*X3", "X2*X3", "X1*X2*X3")]
+    sum_sq = math.fsum(c * c for c in dropped)
+    sum_d2 = math.fsum(d * d for d in offsets)
+    floor = 2.0 * max(half_unit_relative(c) for c in dropped)
+    measured += [
+        _exact("ss_pure_error", sspe, 2.0 * sum_d2),
+        _exact("df_pure_error", float(dfpe), float(len(rows) - len(base))),
+        _exact("ms_pure_error", sspe / dfpe, sum_d2 / 4.0),
+        Measured("ss_lack_of_fit", sslof, 16.0 * sum_sq, floor=floor),
+        _exact("df_lack_of_fit", float(len(rows) - 1 - 3 - dfpe), 4.0),
+        Measured(
+            "f_lack_of_fit",
+            (sslof / 4.0) / (sspe / dfpe),
+            16.0 * sum_sq / sum_d2,
+            floor=floor,
+        ),
+    ]
+    return Outcome(
+        len(rows),
+        1,
+        "fit",
+        measured,
+        "constructed replicates; pure error, lack of fit and coefficients are "
+        "named apart",
+    )
+
+
+def _m06_pure_error_unreplicated_negative(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Read the residual of an unreplicated 2^3 main-effects model as pure error."""
+    from probstat.design import full_factorial
+
+    fixture = load_fixtures()["FX-07-NIST-EDDY"]
+    base = fixture["inputs"]["y_ohm"]
+    rows = full_factorial(3)
+    sspe, dfpe = _pure_error(_replicate_groups(rows), base)
+    residual_ms = _main_effects_rss(rows, base) / 4.0
+    return Outcome(
+        len(rows),
+        1,
+        "fit",
+        [
+            _exact("df_pure_error_unreplicated", float(dfpe), 0.0),
+            _exact("ss_pure_error_unreplicated", sspe, 0.0),
+            _exact(
+                "ms_residual_as_pure_error",
+                residual_ms,
+                math.fsum(d * d for d in _EDDY_REPLICATE_OFFSETS) / 4.0,
+            ),
+        ],
+        "negative case: an unreplicated design has no pure error (0 degrees of "
+        "freedom); the residual of the main-effects model is mostly interaction "
+        "(lack of fit) and far exceeds the pure error of the replicated runs",
+    )
+
+
+def _ccd_response(point: Sequence[float]) -> float:
+    """Return a constructed noise-free quadratic response surface."""
+    x1, x2, x3 = point
+    return (
+        10.0 + 2.0 * x1 - x2 + 0.5 * x3 + 1.5 * x1 * x1 - 0.5 * x2 * x3 + 0.25 * x3 * x3
+    )
+
+
+def _m06_pure_error_ccd_centre(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Count and score the pure error of a CCD with four centre runs.
+
+    The run counts are the fixture's (8 factorial plus 6 axial) plus the
+    centre runs; the pure error comes from the centre runs alone, with
+    ``sum e^2 - (sum e)^2 / 4`` on 3 degrees of freedom (derived here).
+    """
+    from probstat.design import central_composite
+
+    out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
+    centre = len(_CCD_CENTRE_OFFSETS)
+    rows = central_composite(3, "rotatable", center_points=centre)
+    y = [_ccd_response(r) for r in rows]
+    for index, offset in enumerate(_CCD_CENTRE_OFFSETS):
+        y[len(rows) - centre + index] += offset
+    groups = _replicate_groups(rows)
+    sspe, dfpe = _pure_error(groups, y)
+    offsets = _CCD_CENTRE_OFFSETS
+    expected_ss = math.fsum(e * e for e in offsets) - math.fsum(offsets) ** 2 / centre
+    points = out["ccd_factorial"] + out["ccd_axial"]
+    quadratic_terms = 1 + 3 + 3 + 3
+    return Outcome(
+        len(rows),
+        1,
+        "design",
+        [
+            _exact("runs", float(len(rows)), float(points + centre)),
+            _exact("distinct_settings", float(len(groups)), float(points + 1)),
+            _exact("df_pure_error", float(dfpe), float(centre - 1)),
+            _exact("ss_pure_error", sspe, expected_ss),
+            _exact("ms_pure_error", sspe / dfpe, expected_ss / (centre - 1)),
+            _exact(
+                "df_lack_of_fit_quadratic",
+                float(len(groups) - quadratic_terms),
+                float(len(rows) - quadratic_terms - (centre - 1)),
+            ),
+        ],
+        "constructed response; the centre runs carry the only pure error",
+    )
+
+
+def _chi2_3_quantile(probability: float) -> float:
+    """Return the chi-square(3) quantile by bisection on its closed-form cdf.
+
+    The distribution function is ``erf(sqrt(x / 2)) - sqrt(2 x / pi) exp(-x / 2)``
+    (derived here).
+    """
+
+    def cdf(x: float) -> float:
+        return math.erf(math.sqrt(x / 2.0)) - math.sqrt(2.0 * x / math.pi) * math.exp(
+            -x / 2.0
+        )
+
+    low, high = 0.0, 50.0
+    for _ in range(200):
+        mid = 0.5 * (low + high)
+        low, high = (mid, high) if cdf(mid) < probability else (low, mid)
+    return 0.5 * (low + high)
+
+
+def _m06_pure_error_simulation(seed: int, sizes: dict[str, int]) -> Outcome:
+    """Check that the pure-error mean square is unbiased for sigma^2 and chi-square.
+
+    Normal noise of standard deviation 0.5 is added to the 18 runs of the
+    central composite design with four centre runs; the mean square of the
+    pure error (3 degrees of freedom) averages ``sigma^2``, and
+    ``SSPE / sigma^2`` is below the 0.95 quantile of chi-square(3) with
+    probability 0.95.
+    """
+    from probstat.design import central_composite
+
+    rows = central_composite(3, "rotatable", center_points=4)
+    groups = [g for g in _replicate_groups(rows) if len(g) > 1]
+    runs = sizes["outer"]
+    rng = random.Random(seed)
+    sigma = _PURE_ERROR_SIGMA
+    quantile = _chi2_3_quantile(0.95)
+    values = []
+    below = 0
+    for _ in range(runs):
+        noise = [rng.gauss(0.0, sigma) for _ in rows]
+        sspe, dfpe = _pure_error(groups, noise)
+        values.append(sspe / dfpe)
+        below += sspe / sigma**2 <= quantile
+    mean = statistics.fmean(values)
+    mcse = statistics.stdev(values) / math.sqrt(runs)
+    rate = below / runs
+    return Outcome(
+        runs,
+        runs,
+        "replicate",
+        [
+            Measured("mean_ms_pure_error", mean, sigma**2, mcse=mcse),
+            Measured(
+                "share_below_chi2_95", rate, 0.95, mcse=_binomial_error(rate, runs)
+            ),
+        ],
+        "oracle sigma^2 = 0.25 and 0.95; the standard errors are empirical",
+    )
+
+
 # --- M13: digital certificate (pinned public PTB sample) ----------------------
 
 
@@ -3391,6 +3638,39 @@ CASES: tuple[Case, ...] = (
         _m06_lenth_negative,
     ),
     Case(
+        "M06",
+        "pure-error-replicated-eddy",
+        "FX-07-NIST-EDDY",
+        "design.two_level_effects; pure error by setting (replicated 2^3)",
+        False,
+        _m06_pure_error_replicated,
+    ),
+    Case(
+        "M06",
+        "pure-error-unreplicated-negative",
+        "FX-07-NIST-EDDY",
+        "design.two_level_effects (residual read as pure error)",
+        False,
+        _m06_pure_error_unreplicated_negative,
+    ),
+    Case(
+        "M06",
+        "pure-error-ccd-centre-points",
+        "FX-07-CCD-BBD",
+        "design.central_composite centre runs; pure error by setting",
+        False,
+        _m06_pure_error_ccd_centre,
+    ),
+    Case(
+        "M06",
+        "pure-error-simulation",
+        "FX-07-CCD-BBD",
+        "design.central_composite; pooled pure-error mean square",
+        True,
+        _m06_pure_error_simulation,
+        "seeds",
+    ),
+    Case(
         "M13",
         "dcc-mass-set-sample",
         "none (pinned PTB DCC sample, R20)",
@@ -3599,6 +3879,15 @@ def row_ids() -> tuple[str, ...]:
     return tuple(ROW_TARGETS)
 
 
+#: Rows whose full-size run was not part of the first full run, which held
+#: M01, M04, M08, M10, M14 and M18 only. ``--newer`` selects them; the full
+#: sizes of M16 take minutes, so the test suite runs them only with
+#: ``PROBSTAT_SLOW=1``.
+NEWER_ROWS: tuple[str, ...] = tuple(
+    row for row in ROW_TARGETS if row not in ("M01", "M04", "M08", "M10", "M14", "M18")
+)
+
+
 # ---------------------------------------------------------------------------
 # Execution
 # ---------------------------------------------------------------------------
@@ -3641,6 +3930,42 @@ def _scored(
             }
         )
     return records
+
+
+def measure_peak_memory(case: Case, sizes: dict[str, int]) -> int:
+    """Return the peak Python allocation of one extra call of a case, in bytes.
+
+    The call is made after, and apart from, the timed runs, because
+    ``tracemalloc`` slows execution several-fold and would distort the wall
+    times. It counts memory allocated by Python code during that call
+    (``tracemalloc`` peak minus the traced size at the start); objects built
+    earlier and kept in the shared caches are not counted again, and memory
+    held by extension modules outside the Python allocator is not seen. A case
+    that raises is measured up to the exception.
+
+    Args:
+        case: Case to run once with seed 1.
+        sizes: Budget of the mode.
+
+    Returns:
+        Non-negative peak in bytes.
+
+    """
+    owned = not tracemalloc.is_tracing()
+    if owned:
+        tracemalloc.start()
+    try:
+        tracemalloc.reset_peak()
+        start = tracemalloc.get_traced_memory()[0]
+        try:
+            case.run(1, sizes)
+        except Exception:  # noqa: BLE001 - run_case records the failure
+            pass
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        if owned:
+            tracemalloc.stop()
+    return max(0, peak - start)
 
 
 def run_case(case: Case, sizes: dict[str, int], mode: str) -> list[Record]:
@@ -3714,13 +4039,19 @@ def run_case(case: Case, sizes: dict[str, int], mode: str) -> list[Record]:
 
 
 def run_rows(
-    mode: str, only: Sequence[str] = ()
+    mode: str,
+    only: Sequence[str] = (),
+    peak_memory: dict[str, int] | None = None,
 ) -> tuple[list[Record], dict[str, float]]:
     """Run the selected rows of the benchmark.
 
     Args:
         mode: ``"quick"`` or ``"full"``.
         only: Row identifiers (``"M01"``); all rows when empty.
+        peak_memory: When given, filled with the peak allocation in bytes of
+            each row run (the largest over its cases, see
+            :func:`measure_peak_memory`). The memory pass is made after each
+            case and is not part of the row's wall time.
 
     Returns:
         Flat records and the wall time of each row in seconds.
@@ -3742,16 +4073,26 @@ def run_rows(
     for row in row_ids():
         if row not in wanted:
             continue
-        start = time.perf_counter()
+        elapsed = 0.0
         for case in CASES:
-            if case.row == row:
-                records.extend(run_case(case, sizes, mode))
-        row_time[row] = time.perf_counter() - start
+            if case.row != row:
+                continue
+            start = time.perf_counter()
+            records.extend(run_case(case, sizes, mode))
+            elapsed += time.perf_counter() - start
+            if peak_memory is not None:
+                peak_memory[row] = max(
+                    peak_memory.get(row, 0), measure_peak_memory(case, sizes)
+                )
+        row_time[row] = elapsed
     return records, row_time
 
 
 def summarize(
-    records: Sequence[Record], row_time: dict[str, float], mode: str
+    records: Sequence[Record],
+    row_time: dict[str, float],
+    mode: str,
+    peak_memory: dict[str, int] | None = None,
 ) -> list[Record]:
     """Summarize records per (row, case).
 
@@ -3764,6 +4105,7 @@ def summarize(
         records: Output of :func:`run_rows`.
         row_time: Wall time per row.
         mode: Mode name, selecting the row budgets.
+        peak_memory: Peak bytes per row from :func:`run_rows`, or ``None``.
 
     Returns:
         One summary dictionary per case, in run order.
@@ -3840,6 +4182,9 @@ def summarize(
                 "evaluation_unit": first["evaluation_unit"],
                 "wall_time_s_per_run": statistics.median(run_walls.values()),
                 "row_wall_time_s": row_time.get(key[0]),
+                "row_peak_memory_bytes": None
+                if peak_memory is None
+                else peak_memory.get(key[0]),
                 "row_wall_budget_s": budget,
                 "within_budget": None
                 if budget is None or key[0] not in row_time
@@ -3881,6 +4226,32 @@ def format_table(summary: Sequence[Record]) -> str:
     return "\n".join(lines)
 
 
+def format_row_report(
+    row_time: dict[str, float], peak_memory: dict[str, int] | None
+) -> str:
+    """Return a plain-text table of the wall time and peak memory of each row.
+
+    Args:
+        row_time: Wall time per row in seconds.
+        peak_memory: Peak allocation per row in bytes, or ``None`` when it was
+            not recorded.
+
+    Returns:
+        One line per row run.
+
+    """
+    head = f"{'row':<4} {'wall s':>9} {'peak KiB':>11}  target"
+    lines = [head, "-" * len(head)]
+    for row, seconds in row_time.items():
+        peak = (
+            "-"
+            if peak_memory is None or row not in peak_memory
+            else f"{peak_memory[row] / 1024.0:.1f}"
+        )
+        lines.append(f"{row:<4} {seconds:>9.2f} {peak:>11}  {ROW_TARGETS[row]}")
+    return "\n".join(lines)
+
+
 def environment(mode: str, command: str, elapsed: float) -> dict[str, Any]:
     """Return hardware, software and provenance metadata of a run."""
     import probstat
@@ -3898,7 +4269,8 @@ def environment(mode: str, command: str, elapsed: float) -> dict[str, Any]:
         "backend": "pure Python standard library (no optional backend)",
         "probstat_version": getattr(probstat, "__version__", "unknown"),
         "fixtures_sha256": file_digest(FIXTURES_PATH),
-        "peak_memory": "not recorded",
+        "peak_memory": "tracemalloc peak of one extra untimed call per case; "
+        "Python allocations only; the row value is the largest over its cases",
         "speed_claims": "none; wall times describe this machine and run only",
     }
 
@@ -3910,6 +4282,8 @@ def run_cli(
     json_path: str | None = None,
     allow_failures: bool = False,
     command: str = "python benchmarks/measurement.py",
+    newer: bool = False,
+    memory: bool = True,
 ) -> int:
     """Run the benchmark, print the table, write the JSON and return an exit status.
 
@@ -3919,6 +4293,11 @@ def run_cli(
         json_path: Output path (default ``benchmarks/results/measurement-<mode>.json``).
         allow_failures: Return 0 even if a case failed to run.
         command: Command line recorded in the output.
+        newer: Also select the rows of :data:`NEWER_ROWS`; with no ``only`` the
+            default output file is ``measurement-<mode>-newer.json`` so the
+            first full run is not overwritten.
+        memory: Record the peak memory of each row (see
+            :func:`measure_peak_memory`).
 
     Returns:
         ``1`` if a case failed to run and failures are not allowed, else ``0``.
@@ -3926,19 +4305,33 @@ def run_cli(
     """
     mode = "quick" if quick else "full"
     selected = [item.strip() for item in only.split(",") if item.strip()]
+    suffix = ""
+    if newer:
+        selected = [*dict.fromkeys([*selected, *NEWER_ROWS])]
+        suffix = "-newer" if only == "" else ""
     print(f"probstat measurement benchmark, {mode} mode", flush=True)
     start = time.perf_counter()
-    records, row_time = run_rows(mode, selected)
+    peak: dict[str, int] | None = {} if memory else None
+    records, row_time = run_rows(mode, selected, peak)
     elapsed = time.perf_counter() - start
-    summary = summarize(records, row_time, mode)
+    summary = summarize(records, row_time, mode, peak)
     print(format_table(summary), flush=True)
+    print(format_row_report(row_time, peak), flush=True)
     path = Path(
-        json_path or ROOT / "benchmarks" / "results" / f"measurement-{mode}.json"
+        json_path
+        or ROOT / "benchmarks" / "results" / f"measurement-{mode}{suffix}.json"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "meta": environment(mode, command, elapsed),
         "summary": summary,
+        "rows": {
+            row: {
+                "wall_time_s": seconds,
+                "peak_memory_bytes": None if peak is None else peak.get(row),
+            }
+            for row, seconds in row_time.items()
+        },
         "records": records,
     }
     path.write_text(json.dumps(payload, indent=1, default=str) + "\n", "utf-8")
@@ -3962,6 +4355,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", default="", help="rows such as 'M01,M18'")
     parser.add_argument("--json", default=None, help="results file")
     parser.add_argument("--allow-failures", action="store_true")
+    parser.add_argument(
+        "--newer",
+        action="store_true",
+        help="also run the rows added since the first full run (NEWER_ROWS)",
+    )
+    parser.add_argument(
+        "--no-memory", action="store_true", help="skip the peak-memory pass"
+    )
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -3974,6 +4375,8 @@ def main(argv: list[str] | None = None) -> int:
         only=arguments.only,
         json_path=arguments.json,
         allow_failures=arguments.allow_failures,
+        newer=arguments.newer,
+        memory=not arguments.no_memory,
         command="python benchmarks/measurement.py "
         + " ".join(sys.argv[1:] if argv is None else argv),
     )
