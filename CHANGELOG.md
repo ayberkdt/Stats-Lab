@@ -616,6 +616,54 @@ the mathematics re-derived.
   and 3 of Rainforth et al. (2018) as a measurement, not a proof. No novelty
   is claimed.
 - Added `design.assurance_criteria`: assurance under a posterior-probability criterion (`P(theta > theta_0 | data) > gamma`, closed form from the normal law of the posterior mean), a width criterion (deterministic for known variance, chi-square law for an unknown variance) and a decision-loss criterion (two-action linear loss, closed form up to two bisection roots), each with a seeded simulation and Monte Carlo standard error, `NormalMeanPriors` for separate design and analysis priors, and a sample-size scan returning the smallest `n` with monotonicity flags (EQ-MEAS-PLAN-018 to EQ-MEAS-PLAN-021, ADR-0191).
+- Betting and empirical-Bernstein confidence sequences and a t e-process
+  (ADR-0192): `design.betting_sequences` adds the predictable plug-in
+  Hoeffding and empirical-Bernstein confidence sequences and the fixed-time
+  empirical-Bernstein interval for readings in `[0, 1]`
+  (`hoeffding_confidence_sequence`, `empirical_bernstein_confidence_sequence`),
+  the hedged capital (betting) confidence sequence on a grid of candidate
+  means (`hedged_capital_confidence_sequence`, `hedged_capital_log_process`),
+  and the scale-invariant t-test martingale and its closed-form confidence
+  sequence for a Gaussian mean with unknown variance
+  (`gaussian_t_log_e_process`, `gaussian_t_confidence_sequence`) with the
+  paper's tuning scale for a planned sample size (`gaussian_t_tuning_scale`,
+  `gaussian_t_tuned_radius_factor`) [EQ-MEAS-PLAN-030 to EQ-MEAS-PLAN-035].
+- Added `multivariate_wald_d1`, `d1_degrees_of_freedom`, `MultivariateWaldTest`,
+  `pool_chi_square_d2` and `PooledStatisticTest` to
+  `probstat.measurement.imputation_vector`: the pooled multivariate Wald test
+  `D_1` with the Li-Raghunathan-Rubin total variance `(1 + r_1) U_bar` and its
+  `F` reference law with `nu_1` of equation (5.4), testable on a subset of the
+  components, and the pooling `D_2` of `m` chi-square statistics with `r_2` and
+  `nu_2` of equations (5.6) to (5.9), as printed in section 5.3 of van Buuren
+  (2018); registry records `EQ-MEAS-QC-030` to `EQ-MEAS-QC-032` (ADR-0193).
+  Reiter's small-sample degrees of freedom and the likelihood-ratio `D_3` are
+  not implemented.
+- `measurement.greenhall_edf`: the Greenhall-Riley algorithm for the equivalent
+  degrees of freedom of the first-difference, Allan, Hadamard, modified Allan,
+  time and modified Hadamard variances (overlapped and nonoverlapped, white PM
+  to random-walk FM), as the simplified truncated sum and as the full version
+  with Tables 1 to 3 and the white-PM closed form (`greenhall_riley_edf`,
+  `stability_variance_edf`, `greenhall_sw`, `greenhall_sx`, `greenhall_sz`,
+  `GreenhallEdf`), checked against the printed example of the paper and the 45
+  white-PM rows of NIST 1436 Table 4 (ADR-0194).
+- `measurement.noninferiority_ext` and `measurement.meta_regression`
+  (ADR-0195, [EQ-MEAS-INT-019] to [EQ-MEAS-INT-021]): the constrained
+  maximum-likelihood proportions and the Farrington-Manning score test of a
+  difference of proportions against a margin with its inverted interval,
+  the Wald, Agresti-Caffo, Hauck-Anderson and Newcombe intervals, the exact
+  likelihood-score test and interval (the three examples of arXiv:2207.04372
+  and the corner tables of arXiv:2205.03460 reproduced), and a
+  mixed-effects meta-regression with DerSimonian-Laird type, ML and REML
+  estimates of `tau^2`, `QE`, `QM`, the Knapp-Hartung adjustment and
+  predictions (the BCG results of Viechtbauer 2010 reproduced).
+- Kenward-Roger adjusted covariance, scaled F statistic and denominator
+  degrees of freedom for REML linear mixed models (`inference.kenward_roger_covariance`,
+  `inference.kenward_roger_test`, `inference.KenwardRogerTest`, EQ-LMM-009,
+  ADR-0196): covariance written as a sum of known matrices, restriction
+  matrices of any rank, exact on the balanced split plot, balanced one-way
+  and balanced random-coefficient (Hotelling) layouts; ML fits and boundary
+  fits are refused.
+- Digital calibration certificate reader and writer and the calibration-interval rules of ILAC-G24:2007 / OIML D 10:2007 (ADR-0197): `measurement.read_dcc`, `read_dcc_file` and `write_dcc` read and write the numerical results (`si:real` value, unit text, expanded uncertainty, coverage factor and probability) of `dcc:measurementResults`, refuse a DOCTYPE or entity declaration and an oversize document, and round-trip exactly [EQ-MEAS-TRC-008]; `staircase_step`, `staircase_history`, `usage_status` and `check_trigger` apply the staircase (Method 1), in-use time (Method 3) and in-service check (Method 4) rules with caller-supplied factors and bounds [EQ-MEAS-TRC-009], [EQ-MEAS-TRC-010]; the control-chart and statistical methods state no rule in the text and are listed as not implemented in `OIML_D10_METHODS`; benchmark row M13 reads the public PTB mass-set example when `PROBSTAT_DCC_SAMPLE` names a copy with the pinned SHA-256 and otherwise reports "not run: sample not supplied".
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

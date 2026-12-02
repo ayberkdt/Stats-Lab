@@ -4211,7 +4211,391 @@ unknown_variance_width_sample_size(1.0, 0.8, 0.9, n_max=200).monotone  # False
 The three criteria and the sample-size scan are recorded as
 [EQ-MEAS-PLAN-018] to [EQ-MEAS-PLAN-021].
 
-## 64. How the numbers in this guide are checked
+## 64. Betting and empirical-Bernstein confidence sequences, and a t e-process
+
+A confidence sequence is an interval after every observation that covers the
+parameter at all sample sizes at once, so it may be read after each new
+reading and at any stopping rule. For readings in `[0, 1]`
+(`probstat.design.betting_sequences`) three constructions are available, all
+from Waudby-Smith and Ramdas. The predictable plug-in Hoeffding sequence
+needs only the range. The predictable plug-in empirical-Bernstein sequence
+adapts to the spread of the data and has a closed form: the centre is the
+bet-weighted mean and the half-width is `(ln(2/alpha) + sum of penalties) /
+sum of bets`. The hedged capital sequence turns the question into a game: for
+each candidate mean `m` a bettor wins capital by wagering that the mean is
+above or below `m`, and `m` stays in the set while the capital is below
+`1/alpha`. That set has no closed form, so it is found on a grid of
+candidate means (default 1001 points, cost proportional to `n` times the grid
+size) and widened by one grid cell at each end, which keeps the coverage
+guarantee and costs at most `2/g` of width. All bets at step `t` use only the
+earlier readings. With `horizon = n` the same functions give the fixed-time
+interval, valid at the planned `n` only.
+
+For a Gaussian mean with unknown variance, `gaussian_t_log_e_process` is the
+scale-invariant t-test martingale of Wang and Ramdas (Theorem 4.9): it is a
+test martingale for every variance, on the filtration of the readings divided
+by the first reading, and `gaussian_t_confidence_sequence` is the set where it
+stays below `1/alpha`, in closed form. The sequence is the whole line at
+`n = 1` and for the first few readings when `c` is small. For a planned sample
+size, `gaussian_t_tuning_scale(n, alpha)` gives the closed-form scale `c` of the
+paper's equation (38), which approximately (not exactly) minimises the radius.
+
+```python
+from probstat.design import (
+    empirical_bernstein_confidence_sequence,
+    gaussian_t_confidence_sequence,
+    gaussian_t_log_e_process,
+    hedged_capital_confidence_sequence,
+    hoeffding_confidence_sequence,
+)
+
+x = [0.15 + 0.3 * ((37 * i) % 101) / 100 for i in range(200)]
+hoeff = hoeffding_confidence_sequence(x, 0.05)
+bernstein = empirical_bernstein_confidence_sequence(x, 0.05)
+hedged = hedged_capital_confidence_sequence(x, 0.05, grid_size=1000)
+y = [1.8, 2.6, 1.1, 3.4, 2.2, 0.9, 2.9, 1.7]
+tcs = gaussian_t_confidence_sequence(y, 0.05, c=1.0)
+hoeff.interval()  # (0.18345, 0.41296)
+bernstein.interval()  # (0.260013, 0.339812)
+hedged.interval()  # (0.28, 0.328)
+hoeff.widths[-1]  # 0.229509
+bernstein.widths[-1]  # 0.0797996
+hedged.widths[-1]  # 0.048
+sum(x) / len(x)  # 0.300135
+tcs.interval(1)  # (-inf, inf)
+tcs.interval()  # (0.77034, 3.37966)
+gaussian_t_log_e_process(y, 0.0, c=1.0)[-1]  # 4.79473
+gaussian_t_log_e_process(y, 2.0, c=1.0)[-1]  # -1.06842
+```
+
+The last two lines read the e-process at two null values: the first is above
+`ln(1/0.05) = 2.99573`, so the null mean 0 is rejected, the second is below
+it, so the mean 2 is kept; this is the same statement as the interval.
+(Block run in this session: every value above was printed by the harness that
+evaluates the bare expressions, `PYTHONPATH=src`.)
+
+The bets, the three confidence sequences, the t e-process and its tuning
+are recorded as [EQ-MEAS-PLAN-030] to [EQ-MEAS-PLAN-035].
+
+## 65. Joint tests on multiply imputed data
+
+`rubin_pool_vector` pools a vector estimand, but a block of coefficients (the
+dummy variables of one categorical predictor, say) needs a joint test.
+`multivariate_wald_d1` is the pooled multivariate Wald test of van Buuren
+(2018, section 5.3.1). Because the between-imputation covariance `B` is
+unstable for small `m` (and rank deficient for `m <= k`), it uses the
+proportional total variance of Li, Raghunathan and Rubin, `(1 + r_1) U_bar`
+with `r_1 = (1 + 1/m) trace(B U_bar^-1) / k`, so only `U_bar` is inverted. The
+statistic `D_1` is referred to an `F` law with `k` and `nu_1` degrees of
+freedom (equation 5.4). `components` tests a subset of the parameters. When
+only chi-square statistics from the repeated analyses are available,
+`pool_chi_square_d2` combines them (equations 5.6 to 5.9); it needs `m > 20`
+to have reasonable power. `nu_1` is the large-sample value: the small-sample
+correction of Reiter (2007), recommended for `n < 100`, is not implemented.
+
+```python
+from probstat.measurement import (
+    multivariate_wald_d1,
+    pool_chi_square_d2,
+    rubin_pool_vector,
+)
+
+estimates = [(1.2, 0.4), (0.8, 0.9), (1.6, 0.2), (1.0, 0.7), (1.4, 0.5)]
+identity = ((0.25, 0.05), (0.05, 0.16))
+pooled = rubin_pool_vector(estimates, [identity] * 5)
+wald = multivariate_wald_d1(pooled)
+pooled.estimate[0]  # 1.2
+wald.relative_increase  # 0.676
+wald.statistic  # 1.89737
+wald.df_denominator  # 21.7994
+wald.p_value  # 0.173913
+only_first = multivariate_wald_d1(pooled, components=(0,))
+only_first.statistic  # 3.89189
+only_first.p_value  # 0.055822
+chi_square = [7.1, 4.2, 9.8, 5.5, 6.9, 8.3, 3.9, 7.7, 6.1, 5.0]
+combined = pool_chi_square_d2(chi_square, 2)
+combined.statistic  # 2.64281
+combined.relative_increase  # 0.150629
+combined.df_denominator  # 426.567
+combined.p_value  # 0.0723258
+```
+
+The two pooled tests are recorded as [EQ-MEAS-QC-030] to
+[EQ-MEAS-QC-032].
+
+## 66. Greenhall degrees of freedom for stability variances
+
+The chi-square interval of an Allan-type deviation needs the equivalent degrees
+of freedom `edf = 2 (E V)^2 / var V` of its estimator `V`. SP 1065 prints
+approximations only for the overlapping Allan variance (Table 5), and the
+moment-matched value of an earlier section depends on the estimator's quadratic
+form. `greenhall_riley_edf` implements the algorithm of Greenhall and Riley
+(2004) for the first-difference, Allan, Hadamard, modified Allan (and, with the
+same edf, time) and modified Hadamard variances, for the overlapped and the
+nonoverlapped estimator, for the seven power-law noises (`alpha` = 2 white PM
+down to -4 random-walk FM). The caller chooses the noise type, as in the paper.
+
+The edf is computed from the autocovariance `s_z` of the d-th difference through
+`1 / edf = (1 / M) [1 + 2 sum (1 - j / M) s_z^2(j / S) / s_z^2(0)]`, where
+`M` is the number of summands (`M = 1 + floor(S (N - L) / m)`, `L = m / F + m d`),
+`F = 1` for a modified and `F = m` for an unmodified variance, and `S = m` for
+the overlapped estimator. `version="simplified"` truncates this sum at
+`(d + 1) S` terms; the default `version="full"` follows the paper's four cases:
+the sum when it has at most `j_max = 100` terms, otherwise the limiting forms
+`(1 / r)(a0 - a1 / r)` with the coefficient tables of the paper (`r = M / S`),
+and for unmodified white PM an exact closed form. The paper puts the accuracy
+of the table forms at a few percent; the tests find at most 2 % against the
+truncated sum. The result records `M`, `J` and the branch used.
+
+The new edf differs from the older ones at small averaging factors because the
+paper models the phase as a first difference of a power-law process: for
+overlapped Allan, white FM, `N = 1025` the algorithm gives 800.8 at `m = 1`
+against 681.8 from SP 1065 Table 5, and they agree to a few percent from
+`m = 64`. For white PM the two routes (the covariance of the filtered phase
+samples and the algorithm) agree to 1e-9, and the modified-Allan values of NIST
+1436 Table 4 (45 rows) are reproduced to the printed digits. Use the edf with
+`allan_confidence_interval(deviation, edf)`.
+
+```python
+from probstat.measurement import (
+    allan_confidence_interval,
+    allan_edf,
+    greenhall_riley_edf,
+    stability_variance_edf,
+)
+
+oavar = greenhall_riley_edf(0, 2, 8, 1025)
+oavar.edf  # 170.016
+oavar.n_terms  # 1009
+oavar.branch  # case 2: sum
+allan_edf(1025, 8, 0)  # 186.364
+greenhall_riley_edf(0, 2, 1, 1025).edf  # 800.813
+greenhall_riley_edf(0, 2, 64, 1025).branch  # case 2: table
+greenhall_riley_edf(0, 2, 8, 1025, version="simplified").edf  # 170.016
+greenhall_riley_edf(0, 2, 8, 1025, overlapped=False).edf  # 86.1307
+stability_variance_edf("mvar", 2, 1, 1025).edf  # 526.379
+stability_variance_edf("tvar", 2, 16, 1025).edf  # 78.9603
+stability_variance_edf("hvar", 0, 8, 1025).edf  # 143.123
+allan_confidence_interval(0.0912871, oavar.edf)  # (0.0867143, 0.0966689)
+```
+
+The algorithm and its special cases are recorded as [EQ-MEAS-SIG-040]
+to [EQ-MEAS-SIG-044].
+
+## 67. Noninferiority for proportions and meta-regression
+
+A noninferiority claim for a response rate compares a test and a control
+group against a margin fixed before the data: with higher better, the null
+is that the test proportion is lower than the control proportion by at
+least the margin. `score_difference_test` is the Farrington-Manning score
+test: the variance of the difference is evaluated at the maximum-likelihood
+proportions that satisfy the null (the root of a cubic, chosen by the
+likelihood; the tables with all responders or none have closed forms), and
+the interval inverts the same statistic, so the test and the interval
+always agree about the margin. `difference_interval` adds the Wald,
+Agresti-Caffo, Hauck-Anderson and Newcombe intervals, and
+`exact_likelihood_score_test` replaces the normal law of the score by exact
+binomial probabilities over all tables. A failed test is inconclusive, not
+evidence of inferiority. The exact test visits every table in pure Python,
+so it takes seconds for a few hundred patients per group. A ratio of
+proportions is not covered.
+
+`meta_regression` fits the mixed-effects model for study effects with known
+variances and moderators: the residual heterogeneity `tau^2` by a moment,
+maximum-likelihood or restricted maximum-likelihood estimate, the
+coefficients by weighted least squares, the residual-heterogeneity statistic
+`QE`, the omnibus test `QM` of the moderators and the Knapp-Hartung
+adjustment with `t` and `F` reference laws. The BCG vaccine trials show the
+use: latitude explains most of the heterogeneity of the log relative risk,
+and the `tau^2` that remains is still not zero.
+
+```python
+from probstat.measurement import (
+    difference_interval,
+    exact_likelihood_score_test,
+    log_risk_ratio_effects,
+    meta_regression,
+    restricted_proportions,
+    score_difference_test,
+)
+
+ni = score_difference_test(264, 328, 268, 317, 0.10)
+ni.z  # 1.98151
+ni.p_value  # 0.0237668
+ni.lower  # -0.0993471
+ni.upper  # 0.0183146
+ni.noninferior  # True
+wald = difference_interval(264, 328, 268, 317, method="wald")
+wald.lower  # -0.0990537
+els = exact_likelihood_score_test(264, 328, 268, 317, 0.10)
+els.p_value  # 0.0239269
+els.lower  # -0.0994374
+restricted_proportions(0, 10, 20, 20, 0.5)[0]  # 0.833333
+
+y, v = log_risk_ratio_effects(
+    [4, 6, 3, 62, 33, 180, 8, 505, 29, 17, 186, 5, 27],
+    [119, 300, 228, 13536, 5036, 1361, 2537, 87886, 7470, 1699, 50448, 2493, 16886],
+    [11, 29, 11, 248, 47, 372, 10, 499, 45, 65, 141, 3, 29],
+    [128, 274, 209, 12619, 5761, 1079, 619, 87892, 7232, 1600, 27197, 2338, 17825],
+)
+latitude = [44, 55, 42, 52, 13, 44, 19, 13, 27, 42, 18, 33, 33]
+year = [1948, 1949, 1960, 1977, 1973, 1953, 1973, 1980, 1968, 1961, 1974, 1969, 1976]
+pooled = meta_regression(y, v)
+pooled.tau2  # 0.313243
+pooled.coefficients[0]  # -0.714532
+mixed = meta_regression(y, v, [latitude, year])
+mixed.tau2  # 0.110785
+mixed.coefficients[1]  # -0.0280113
+mixed.qe  # 28.3251
+mixed.qm_p_value  # 0.00223784
+adjusted = meta_regression(y, v, [latitude], knapp_hartung=True)
+adjusted.p_values[1]  # 0.00456505
+```
+
+The tests and the meta-regression are recorded as [EQ-MEAS-INT-019] to
+[EQ-MEAS-INT-021].
+
+## 68. Kenward-Roger tests for small mixed-model studies
+
+Satterthwaite degrees of freedom (section on mixed models) treat one
+contrast at a time and use the unadjusted covariance
+`Phi = (X' Sigma^-1 X)^-1`. In a small unbalanced study `Phi`, evaluated at
+estimated variance components, is biased and too small. The Kenward-Roger
+adjustment (Halekoh and Hojsgaard 2014) replaces it by `Phi_A = Phi + 2
+Lambda`, scales the Wald F statistic by a factor `lambda` and takes the
+denominator degrees of freedom `m` from matching the approximate mean and
+variance of the statistic to an `F(d, m)` law. `kenward_roger_test` accepts
+one contrast row or a restriction matrix `L` (dependent rows are dropped) and
+an optional hypothesized coefficient vector. It needs a REML fit with every
+variance component in the interior and refuses ML and boundary fits. On
+balanced layouts it reproduces the classical exact test: the denominator
+degrees of freedom of a balanced split plot are the ANOVA ones, and a joint
+test in a balanced random-coefficient design is Hotelling's `T^2`. The cost
+is dense in the number of observations, so use it for the small studies it
+is meant for. The example below has five batches of unequal size.
+
+```python
+from probstat.inference import (
+    fit_linear_mixed_model,
+    kenward_roger_covariance,
+    kenward_roger_test,
+    random_effect,
+)
+
+batch = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4]
+dose = [
+    1.0,
+    2.0,
+    3.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    1.0,
+    3.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    2.0,
+    3.0,
+    5.0,
+]
+y = [
+    5.1,
+    5.9,
+    6.4,
+    4.2,
+    5.3,
+    5.8,
+    6.9,
+    5.6,
+    6.8,
+    4.8,
+    5.1,
+    6.2,
+    6.6,
+    7.7,
+    5.0,
+    5.9,
+    7.4,
+]
+rows = [[1.0, d] for d in dose]
+fit = fit_linear_mixed_model(
+    rows, y, random_effect(batch, name="batch"), column_names=["(Intercept)", "dose"]
+)
+kr = kenward_roger_test(fit, [0.0, 1.0])
+adjusted = kenward_roger_covariance(fit)
+fit.coefficients[1]  # 0.745265
+fit.degrees_of_freedom[1]  # 11.0816
+kr.denominator_df  # 11.2332
+kr.scaling  # 1
+kr.statistic  # 348.668
+kr.p_value  # 8.24299e-10
+adjusted[1][1] / fit.covariance[1][1]  # 1.01418
+fit.test_contrast([0.0, 1.0]).p_value  # 9.29623e-10
+```
+
+The adjusted covariance and the scaled F test are recorded as
+[EQ-LMM-009].
+
+## 69. Reading a digital calibration certificate and reviewing a calibration interval
+
+A digital calibration certificate is an XML file. `measurement.dcc_io` reads the numerical results of one (the `si:real` quantities under `dcc:measurementResults`: name or reference type, value, unit text, expanded uncertainty, coverage factor and coverage probability) and writes the same subset. It refuses any DOCTYPE or entity declaration, limits the size, keeps the unit as text and counts the quantities it does not read. The writer has no administrative data, so its output is a test input and not a certificate. The element names come from one public example certificate (schema version 3.2.1) read as text; the schema was not read.
+
+`measurement.calibration_intervals` implements the rules of ILAC-G24:2007 / OIML D 10:2007 section 3 that state a decision: the staircase of Method 1 (extend the interval when the as-found error is within about 80 % of the maximum permissible error, shorten it when it is outside), the same rule in hours of use and the return at a specified indicator value (Method 3), and a full calibration after an in-service check outside the error (Method 4). The guide gives no extension or reduction factor, so you supply them together with a minimum and a maximum interval; between 80 % and 100 % of the error the interval is kept, which is a reading of the text. The control-chart method (Method 2) and the statistical approaches (Method 5) are described without a formula and are not implemented; `OIML_D10_METHODS` says so. Only the 2007 English text was read. Every result is a recommendation for a person to review.
+
+```python
+from probstat.measurement import (
+    DccQuantity,
+    check_trigger,
+    read_dcc,
+    staircase_history,
+    usage_status,
+    write_dcc,
+)
+
+quantities = [
+    DccQuantity(
+        5.0004,
+        r"\gram",
+        ref_type="basic_measuredValue",
+        group_name="Conventional mass",
+        subject="item1",
+        expanded_uncertainty=0.0006,
+        coverage_factor=2.0,
+        coverage_probability=0.95,
+    )
+]
+text = write_dcc(quantities)
+doc = read_dcc(text)
+measured = doc.select(ref_type="basic_measuredValue")[0]
+measured.value  # 5.0004
+measured.expanded_uncertainty  # 0.0006
+measured.standard_uncertainty()  # 0.0003
+doc.quantities == tuple(quantities)  # True
+steps = staircase_history(
+    [0.3, 0.5, 0.7, 1.3, 0.9],
+    1.0,
+    12.0,
+    extend_factor=1.5,
+    shorten_factor=0.5,
+    minimum=3.0,
+    maximum=24.0,
+)
+[s.interval_after for s in steps]  # [18.0, 24.0, 24.0, 12.0, 12.0]
+[s.action.value for s in steps]  # ['extend', 'extend', 'extend', 'shorten', 'keep']
+usage_status(450.0, 500.0).remaining  # 50.0
+trigger = check_trigger([0.2, -0.5, 1.1, 0.4], 1.0, times=[0, 10, 30, 40])
+trigger.first_index  # 2
+trigger.largest_ratio  # 1.1
+```
+
+The certificate subset and the interval rules are recorded as
+[EQ-MEAS-TRC-008] to [EQ-MEAS-TRC-010].
+
+## 70. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -4230,10 +4614,12 @@ count. Quick mode shows that every row runs; it is not statistical evidence,
 and the wall times make no claim about other tools.
 
 The measurement benchmark now runs every row of the validation matrix
-except M13 (M01 to M12 and M14 to M23). Each row is compared with the oracle values stored in the
+(M01 to M23); row M13 runs only when the pinned public PTB sample is supplied. Each row is compared with the oracle values stored in the
 fixture catalogue, so the benchmark answers "does the code still reproduce
-the stored number" and not "does it agree with another program". Row M13 (digital certificate) is not run,
-because it needs a pinned public PTB sample that is not in the repository, and the external references that need other software (R,
+the stored number" and not "does it agree with another program". Row M13 (digital certificate) reads the public PTB mass-set example only
+when `PROBSTAT_DCC_SAMPLE` names it and its SHA-256 matches the pinned
+digest; the file carries no licence statement and is not in the repository,
+so the row reports "not run: sample not supplied" otherwise, and the external references that need other software (R,
 PyDynamic, NIST Consensus Builder) were not run for any row. Deterministic
 rows print an error at or below the resolution of the stored digits, and
 analytic oracles agree to rounding; the seeded stochastic rows (the polar
@@ -4734,3 +5120,53 @@ has not been made.
   chosen structure fits the true covariance.
 - Treating a Bayesian assurance as the power at the design mean: with a spread design prior the assurance differs from it (for `s_d = 0.5` against `0` at `n = 30` by more than 0.05); report both priors.
 - Assuming the assurance curve is monotone in `n`: under an informative analysis prior at odds with the design prior it falls, and the unknown-variance width probability falls for two to six readings. Use the scan flags `monotone` and `stays_above` instead of a bisection on `n`.
+- A confidence sequence is wider than the fixed-sample interval at the same
+  `n`, because it pays for being valid at every `n`. The fixed-time functions
+  (`horizon = n`) are valid at that `n` only; do not read their earlier
+  intervals or continue past `n`.
+- The betting set is computed on a grid. A coarse `grid_size` only widens the
+  interval (by at most `2/grid_size`) and never breaks coverage, but it can
+  hide the fact that the sequence is narrower than the grid; raise it when
+  the interval is of the order of `1/grid_size`. The t e-process is an
+  e-process for the filtration of readings divided by the first reading, not
+  for the filtration of the readings; it needs a first reading different from
+  the null mean.
+- `multivariate_wald_d1` uses the large-sample `nu_1` of equation (5.4). For
+  the book's own `nhanes2` example (`k = 2`, `m = 10`, `r_1 = 0.63`) that is
+  85.4 degrees of freedom, whereas the `mice` output prints 14.4 because it
+  applies Reiter's small-sample correction, which is not implemented here:
+  expect a smaller `p`-value than `mice` in small samples.
+- `pool_chi_square_d2` can return a negative statistic (then `p = 1`) and is
+  optimistic for large samples with fractions of missing information above
+  0.3; prefer `multivariate_wald_d1` whenever the covariance matrices are
+  available.
+- The degrees of freedom belong to one noise type, one variance and one
+  estimator: `alpha`, `d`, `modified` and `overlapped` all change them, and the
+  overlapped Allan edf from this algorithm is not the SP 1065 Table 5 value
+  (170.0 against 186.4 for white FM at `m = 8`, `N = 1025`). Choose the noise
+  type from the data before reading the interval.
+- `n_phase` is the number of phase data `N`, not of frequency values, and must be
+  at least `L = m / F + m d`; a modified variance needs `m + m d` points, an
+  unmodified one `1 + m d`. The nonoverlapped estimator has far fewer summands
+  (`M = 1 + floor((N - L) / m)`), hence smaller degrees of freedom.
+- A noninferiority p-value or interval depends on the direction (higher or
+  lower is better) and on the sign convention of the null difference: the
+  Farrington-Manning note takes `p_1 - p_2 = s_0` with a negative `s_0` for
+  "higher is better", other texts reverse the sign. The functions take a
+  positive margin and a direction, never a signed null.
+- A meta-regression coefficient is read together with the estimator of
+  `tau^2` that produced it, and the Knapp-Hartung `t` and `F` tests give
+  larger p-values than the `z` and chi-square tests; with 13 studies a
+  moderator tested without the adjustment can look significant when it is
+  not. A printed result from another program may differ in the last digits
+  because it stopped the `tau^2` iteration earlier.
+- Kenward-Roger needs a REML fit with all variance components in the interior:
+  an ML fit or a fit with a variance estimated at zero raises `ValueError`
+  rather than returning a pseudo-inverse result. Refit with fewer random
+  effects or use the Satterthwaite t test.
+- `lambda F`, not `F`, is referred to `F(d, m)`; `p_value` already does this.
+  For a single contrast the scaling is typically 1 and the test equals the
+  t test with Kenward-Roger standard error `sqrt(L Phi_A L')` and `m`
+  degrees of freedom.
+- A certificate file is untrusted input: `read_dcc` refuses any DOCTYPE or entity declaration and a size above 8 MiB, keeps the unit as text (no conversion, no dimension check) and reports the quantities without an `si:real` as skipped, so a count of skipped quantities that is not zero means part of the certificate was not read. `write_dcc` output has no administrative data and is not a certificate.
+- The staircase rule needs factors the guide does not give, and the guide warns against taking an interval to extremes; the factors and the bounds are required arguments. The uncertainty of the calibration is not used in the comparison with the error limit.
