@@ -9168,3 +9168,28 @@ predictions, `TAI-UTC = 37 s`, `TT = TAI + 32.184 s` and `DUT1 = -0.1 s`. The
 text does not define its "error" column and does not give the conversion of an
 MJD to Besselian years.
 URL: <https://datacenter.iers.org/data/latestVersion/bulletinA.txt>.
+
+## REF-MITML-0-4-5
+
+Simon Grund, Alexander Robitzsch and Oliver Luedtke. R package `mitml`
+("Tools for Multiple Imputation in Multilevel Modeling"), version 0.4-5 (date
+2023-03-08), licence GPL (>= 2): files `R/internal-pool.R` and
+`R/testModels.R` of the CRAN mirror
+<https://github.com/cran/mitml/blob/master/R/internal-pool.R>. Read as source
+files, text only and never run: `internal-pool.R` lines 19 to 23 (scalar
+Barnard-Rubin degrees of freedom), lines 51 to 99 (`D1` with Reiter's
+small-sample degrees of freedom, comment citing Li et al., 1991 and Reiter,
+2007) and lines 101 to 118 (`D2`); `testModels.R` lines 138 to 160 (`D3`). The
+expressions were used to write the implementation in
+`measurement.imputation_lr`; no code was copied. The cited papers were not read.
+
+## REF-MICE-3-20-0
+
+Stef van Buuren and Karin Groothuis-Oudshoorn. R package `mice`
+("Multivariate Imputation by Chained Equations"), version 3.20.0 (date
+2026-11-18), licence GPL (>= 2): <https://github.com/amices/mice>. Read as
+source files, text only and never run: `R/D1.R` (calls `mitml::testModels`
+with the complete-data degrees of freedom), `R/D3.R` lines 116 to 129
+(the `D3` arithmetic and the warning for a negative statistic) and
+`R/barnard.rubin.R` lines 1 to 9 (closed form of the Barnard-Rubin degrees of
+freedom). No code was copied.
