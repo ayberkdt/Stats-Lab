@@ -270,6 +270,16 @@ from .measurement_sources import (
     SourceObservation,
     SourceScope,
 )
+from .pbox_operations import (
+    dependency_bounds,
+    minmax_cdf_bounds,
+    pbox_maximum,
+    pbox_minimum,
+    pbox_monotone,
+    pbox_quotient,
+    product_dependency_bounds,
+    quotient_dependency_bounds,
+)
 from .source_covariance import SourceGraphCovariance, source_graph_covariance
 from .source_likelihood import SourceLikelihood
 from .source_records import SourceGraphRecord
@@ -385,6 +395,7 @@ __all__ = [
     "compare_with_law_of_propagation",
     "complex_product",
     "complex_quotient",
+    "dependency_bounds",
     "draw_independent",
     "draw_multivariate_normal",
     "draw_multivariate_t",
@@ -398,13 +409,20 @@ __all__ = [
     "least_squares_convergence",
     "linearization_table",
     "matrix_definiteness",
+    "minmax_cdf_bounds",
     "moments_exist",
     "monte_carlo_budget",
     "monte_carlo_vector",
     "numerical_tolerance",
     "observed_order_of_accuracy",
+    "pbox_maximum",
+    "pbox_minimum",
+    "pbox_monotone",
+    "pbox_quotient",
     "polar_to_rectangular",
+    "product_dependency_bounds",
     "propagate_samples",
+    "quotient_dependency_bounds",
     "refinement_study",
     "representative_spacing",
     "rice_moments",
