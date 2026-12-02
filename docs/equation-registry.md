@@ -31781,6 +31781,42 @@ With `A = P1^-1`, `B = P2^-1`, `M(w) = w A + (1 - w) B`: `d/dw tr(M^-1) = -tr(M^
 - Code: `measurement.fusion.offset_intercept_jacobian`, `measurement.fusion.identifiability_report`.
 - Source: derived here; the confounding of a calibration parameter and a discrepancy is discussed in [REF-KENNEDY-OHAGAN-2001] and [REF-BRYNJARSDOTTIR-OHAGAN-2014] (abstracts only read).
 
+### EQ-MEAS-FUS-007 — Generalized least squares (BLUE) with the chi-square and Birge statistics
+
+`z = A x + e`, `Var e = S = L L'`, `P = (A' S^-1 A)^-1`, `x_hat = P A' S^-1 z = W z`, `Q = r' S^-1 r = |L^-1 (z - A x_hat)|^2`, `nu = n - p`, `R_B = sqrt(Q / nu)`.
+
+- Domain: known symmetric positive-definite `S` (a singular covariance is refused), `A` of full column rank. `Q` is `chi2(nu)` when the model, the covariance included, holds and the errors are Gaussian; `E[Q] = nu` needs only the first two moments.
+- Meaning: for two measurements with covariance `[[5, 4], [4, 5]]` (FX-02-SHARED-REF) the BLUE of the mean has variance `4.5` while `diag(S)` alone claims `2.5`; a shared source is not averaged away (50 readings of one reference with `u = 2` keep `4 + 1/50`). The covariance is reported as modelled; the Birge-scaled one `P max(1, R_B^2)` is reported next to it, never instead.
+- Code: `measurement.consistency.gls_fusion`, `measurement.consistency.gls_fusion_from_source_graph`, `measurement.consistency.GlsFusion`.
+- Source: generalized least squares as in [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read); the ratio `sqrt(Q / nu)` after [REF-BIRGE-1932] (abstract only read); checked here against the closed form `w_1 = (s_2^2 - c) / (s_1^2 + s_2^2 - 2c)`, `Var = (s_1^2 s_2^2 - c^2) / (s_1^2 + s_2^2 - 2c)` and against ordinary least squares for `S = I`.
+
+### EQ-MEAS-FUS-008 — Normalized residuals and the leave-one-out statistic
+
+`C_r = S - A P A'`, `t_i = r_i / sqrt((C_r)_ii)`; `d_i = z_i - a_i x_hat_(-i) = c_i' z` where `c_i` has the entry 1 at `i` and `-a_i W_(-i)` at the other positions (`W_(-i)` the GLS weights without measurement `i`), `u_i = c_i' z / sqrt(c_i' S c_i)`; flagged when `|u_i| > tau`, with `tau = z_(1 - alpha / (2 n))` (Bonferroni) unless a threshold is supplied.
+
+- Domain: `u_i` and `t_i` are standard normal under the model with Gaussian errors; both need the covariance that includes the shared error. A shift common to all measurements is absorbed by the estimate and is not detectable. `u_i` is not defined where the other measurements do not determine every quantity (reported as `nan`).
+- Meaning: for independent errors `u_i = t_i`; for two measurements both equal `(z_1 - z_2) / sqrt(S_11 + S_22 - 2 S_12)` in absolute value.
+- Code: `measurement.consistency.screen_inconsistent`, `measurement.consistency.InconsistencyScreen`.
+- Source: derived here from the GLS weights of [EQ-MEAS-FUS-007]; normalized residuals as consistency checks are discussed in [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read).
+
+### EQ-MEAS-FUS-009 — NIS and NEES chi-square bounds of a Kalman filter
+
+`NIS_k = v_k' S_k^-1 v_k`, `NEES_k = (x_k - m_k)' P_k^-1 (x_k - m_k)`, each `chi2(d)` for a consistent filter (`d` the measurement or state length); for `N` independent statistics `N * mean ~ chi2(N d)` and the average lies in `[chi2_(alpha/2)(N d) / N, chi2_(1 - alpha/2)(N d) / N]` with probability `1 - alpha`.
+
+- Domain: Gaussian innovations (NIS) or errors (NEES) of a linear filter with the true model; NEES needs the true state. Independent runs at a fixed step give independent statistics; the statistics of one run are serially dependent (NEES always), so the bounds are too narrow unless an effective sample size is supplied; the lag-1 autocorrelation and the AR(1) value `N (1 - r) / (1 + r)` are reported for that decision. A passed test does not prove consistency, and for a nonlinear filter the chi-square law holds only to the accuracy of the linearization.
+- Meaning: a filter with the process variance underestimated twentyfold fails the NIS and NEES bounds; the correct one passes.
+- Code: `measurement.consistency.linear_kalman_filter`, `measurement.consistency.nis_statistics`, `measurement.consistency.nees_statistics`, `measurement.consistency.nis_test`, `measurement.consistency.nees_test`, `measurement.consistency.normalized_statistics_test`, `measurement.consistency.chi_square_quantile`.
+- Source: [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read); the filter is the Joseph-form case of [EQ-FILT-KF-001], [EQ-FILT-KF-002] and [EQ-FILT-KF-003], kept local because `filtering` is a higher layer.
+
+### EQ-MEAS-FUS-010 — Schur-complement elimination of nuisance parameters
+
+`I = [[I_kk, I_kn], [I_nk, I_nn]]`, `I_eff = I_kk - I_kn I_nn^-1 I_nk`, `Cov_k = I_eff^-1 = (I^-1)_kk`.
+
+- Domain: `I` symmetric positive semidefinite, `I_nn` positive definite. A singular `I_eff` means the parameters of interest are not estimable with the nuisance parameters unknown (no marginal covariance is returned); a singular `I_nn` is refused and needs an estimability and support check.
+- Meaning: for the offset and intercept design with five readings and the anchor, `J'J = [[5, 5], [5, 6]]` gives `I_eff = 5 - 25/6 = 5/6` and a variance `1.2` for the intercept, equal to the generalized least squares variance; without the anchor `I_eff = 0`.
+- Code: `measurement.consistency.eliminate_nuisance`, `measurement.consistency.NuisanceElimination`.
+- Source: block-matrix inverse identity, [REF-GOLUB-VANLOAN-2013] (catalogue entry only, not read); checked here against the inverse of the full matrix to relative 1e-12.
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction

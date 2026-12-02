@@ -92,6 +92,14 @@ Main entry points:
         whitened Jacobian, and ``offset_intercept_jacobian`` the design that
         needs a calibration anchor.
 
+    ``gls_fusion``, ``gls_fusion_from_source_graph`` and
+        ``screen_inconsistent``: BLUE of correlated measurements with the
+        chi-square statistic and Birge ratio, the shared source kept, and
+        normalized-residual and leave-one-out checks with an explicit
+        threshold; ``nis_test`` and ``nees_test`` give the time-averaged
+        chi-square bounds of a Kalman filter, and ``eliminate_nuisance`` the
+        Schur complement of an information matrix.
+
     The seeded run plan is ``probstat.design.randomized_run_order``; the
     campaign report is ``probstat.workflow.calibration_report``.
 
@@ -179,6 +187,24 @@ from .calibration_models import (
     proportional_eiv_fit,
     proportional_eiv_monte_carlo,
     real_polynomial_roots,
+)
+from .consistency import (
+    ConsistencyTest,
+    GlsFusion,
+    InconsistencyScreen,
+    KalmanRun,
+    NuisanceElimination,
+    chi_square_quantile,
+    eliminate_nuisance,
+    gls_fusion,
+    gls_fusion_from_source_graph,
+    linear_kalman_filter,
+    nees_statistics,
+    nees_test,
+    nis_statistics,
+    nis_test,
+    normalized_statistics_test,
+    screen_inconsistent,
 )
 from .datasets import (
     DATASET_SCHEMA_VERSION,
@@ -501,6 +527,22 @@ __all__ = [
     "cusum_arl",
     "ewma_arl",
     "REQUIRED_COLUMNS",
+    "ConsistencyTest",
+    "GlsFusion",
+    "InconsistencyScreen",
+    "KalmanRun",
+    "NuisanceElimination",
+    "chi_square_quantile",
+    "eliminate_nuisance",
+    "gls_fusion",
+    "gls_fusion_from_source_graph",
+    "linear_kalman_filter",
+    "nees_statistics",
+    "nees_test",
+    "nis_statistics",
+    "nis_test",
+    "normalized_statistics_test",
+    "screen_inconsistent",
     "CovarianceIntersection",
     "FusionResult",
     "IdentifiabilityReport",
