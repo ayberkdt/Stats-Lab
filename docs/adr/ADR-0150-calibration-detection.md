@@ -202,3 +202,94 @@ References: [REF-JCGM-GUM-5-2026], [REF-POSSOLO-2015], [REF-AKAIKE-1974],
 [REF-SCHWARZ-1978], [REF-HURVICH-TSAI-1989], [REF-FIELLER-1954],
 [REF-EFRON-1979], [REF-WELCH-1947], [REF-SATTERTHWAITE-1946],
 [REF-MCCULLAGH-NELDER-1989], [REF-JCGM-106-2012].
+
+## Amendment: nonlinear calibration, correlated standards, multiple-use intervals and design
+
+Date: 2026-12-02. The items that the preceding amendment left open in work
+package 05 are added in `measurement.calibration_nonlinear`; nothing in
+decisions 1 to 3 changes.
+
+### Decision
+
+4. **Nonlinear calibration.** `nonlinear_calibration_fit` fits a
+   `ResponseModel` (`four_parameter_logistic`, `exponential_response`, or a
+   user-built model with value, gradient, slope and optional closed-form
+   inverse) by Levenberg-Marquardt through `optimization.least_squares`, with
+   the Gauss-Newton covariance of `optimization.gauss_newton_covariance`
+   under a named convention (`known-sigma` or `residual-scale`).
+   `nonlinear_inverse_prediction` inverts by the closed form or a bracketed
+   root that must be unique (`CalibrationInversionError` otherwise), gives
+   the implicit-function delta-method uncertainty split into the indication
+   and coefficient parts, flags an extrapolated result and, on request, a
+   Monte Carlo over Gaussian draws of the coefficients and the indication
+   with its relative gap [EQ-MEAS-CAL-015].
+5. **Correlated standards.** `gls_line` minimises the profiled joint
+   Mahalanobis distance `r' (Sz + a^2 Sx)^-1 r` with a full covariance of the
+   reference values, through whitened Gram-Schmidt for fixed `a` and
+   Levenberg-Marquardt over `(a, b)` when `Sx` is non-zero. It reports the
+   effective-variance covariance and the one scaled by `S / (n - 2)`.
+   `correlated_standards_study` inverts the fit with and without the
+   correlation and returns the uncertainty ratio [EQ-MEAS-CAL-016]. Cross
+   covariance between reference and indication errors is not modelled.
+6. **Single-use and multiple-use intervals.** `calibration_inverse_interval`
+   returns the exact Fieller set for one future indication, or with
+   `multiple_use=(P, alpha)` a Working-Hotelling band plus a chi-square bound
+   on the error standard deviation, combined by Bonferroni. The result names
+   its procedure and guarantee: with confidence at least `1 - alpha` over the
+   calibration at least a proportion `P` of an unlimited number of future
+   intervals cover; it is conservative, in the Scheffe family, and is not the
+   exact interval of Lieberman, Miller and Hamilton [EQ-MEAS-CAL-017].
+   Unbounded sets are reported as unbounded, never truncated.
+7. **Design.** `line_calibration_design` and `design_variance_factor` give
+   the first-order variance factor of the inverse prediction for a
+   straight-line design, the c-optimal masses `(1 +- u0)/2` at the two ends,
+   the best integer split by enumeration and the equal-split and two-run
+   closed forms [EQ-MEAS-CAL-018].
+
+### Consequences
+
+- The multiple-use interval is wider than the exact interval would be; the
+  Bonferroni split of `alpha` is a choice, not an optimum. An exact
+  Lieberman-Miller-Hamilton interval, an inverse (Krutchkoff) estimator and a
+  Bayesian calibration estimator are not started.
+- The correlated-standards covariance ignores the dependence of the effective
+  covariance on the slope. A general nonlinear errors-in-variables fit
+  (orthogonal distance regression), a Bayesian errors-in-variables posterior
+  and dark uncertainty remain open in work package 05.
+- The logistic and exponential start heuristics can fail on unusual data; the
+  caller can pass `theta0`. A nonlinear model with several roots in the
+  bracket is refused, not resolved.
+- The Levenberg-Marquardt Jacobian of `gls_line` is by finite differences.
+
+### Verification evidence
+
+`tests/test_measurement_calibration_nonlinear.py`. Stored values are compared
+within half a unit of their last digit; other numbers are formulas recomputed
+in the tests.
+
+- FX-05-INVERSE: the nonlinear inverse with a linear model gives x = 3 and
+  u = 0.1368393218, gradient (0.5, -0.5, -1.5) in the fixture order, and a
+  Monte Carlo of 40000 draws within 4 standard errors of the full-size 0.1382
+  with a positive relative gap.
+- FX-12-COPT-CALIBRATION: equal-weight factor 1.36, c-optimal factor 1.0,
+  mass 0.8 at the upper end and determinant 0.64; the best integer split of
+  ten runs is eight at the upper end.
+- Four-parameter logistic: parameters recovered to 1e-9 relative and the
+  closed-form inverse equal to the formula to 1e-8 on noise-free data; the
+  closed form and the bracketed root agree to 1e-9; the delta method equals a
+  20000-draw Monte Carlo within 4 standard errors at small noise.
+- GLS: a diagonal covariance equals weighted least squares to 1e-12; a full
+  AR(1)-type indication covariance matches an exact rational dense solve to
+  1e-11; a fully shared reference error leaves the slope at the OLS value and
+  adds `a^2 u^2` to the intercept variance, which enters the inverse
+  prediction as the closed form to 1e-9.
+- Single-use limits satisfy the defining equation to 1e-9 and have coverage
+  0.946 against 0.95 in 3000 seeded simulations (4 standard errors allow
+  0.016). Multiple-use limits satisfy the band equation to 1e-9, the factors
+  satisfy `F`- and chi-square-tail identities to 1e-9, and in 2000 seeded
+  calibrations the population coverage reaches P = 0.95 at five reference
+  values in 0.988 of them, against 0.614 for pointwise single-use intervals.
+
+References: [REF-JCGM-100-2008], [REF-JCGM-101-2008], [REF-MORE-1978],
+[REF-FIELLER-1954], [REF-SCHEFFE-1973], [REF-LIEBERMAN-MILLER-HAMILTON-1967],
+[REF-OSBORNE-1991], [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004].
