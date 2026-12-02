@@ -110,6 +110,16 @@ Main entry points:
         chi-square bounds of a Kalman filter, and ``eliminate_nuisance`` the
         Schur complement of an information matrix.
 
+    ``conjoint_report``, ``independence_count``, ``monotonicity_count``,
+        ``double_cancellation_count``, ``thomsen_count``,
+        ``additive_fit``, ``simulate_additive_violations`` and
+        ``assess_additivity`` (experimental, research direction R-F): counts
+        of the violations of independence, monotonicity, double cancellation
+        and the Thomsen condition on a two-factor table of ordinal
+        responses, and how many violations noise alone produces from an
+        additive table under a declared noise model. A table that passes is
+        evidence, not proof, of interval structure.
+
     The seeded run plan is ``probstat.design.randomized_run_order``; the
     campaign report is ``probstat.workflow.calibration_report``.
 
@@ -442,6 +452,24 @@ from .quality import (
     pairwise_correlation,
     quality_flags,
     robust_scale,
+)
+from .quantitative_structure import (
+    INTERVAL_STRUCTURE_STATEMENT,
+    AdditiveFit,
+    AdditivityAssessment,
+    AxiomCount,
+    ConjointReport,
+    IndependenceReport,
+    MonotonicityReport,
+    NullViolations,
+    additive_fit,
+    assess_additivity,
+    conjoint_report,
+    double_cancellation_count,
+    independence_count,
+    monotonicity_count,
+    simulate_additive_violations,
+    thomsen_count,
 )
 from .records import (
     REQUIRED_COLUMNS,
@@ -857,4 +885,20 @@ __all__ = [
     "line_calibration_design",
     "nonlinear_calibration_fit",
     "nonlinear_inverse_prediction",
+    "INTERVAL_STRUCTURE_STATEMENT",
+    "AdditiveFit",
+    "AdditivityAssessment",
+    "AxiomCount",
+    "ConjointReport",
+    "IndependenceReport",
+    "MonotonicityReport",
+    "NullViolations",
+    "additive_fit",
+    "assess_additivity",
+    "conjoint_report",
+    "double_cancellation_count",
+    "independence_count",
+    "monotonicity_count",
+    "simulate_additive_violations",
+    "thomsen_count",
 ]

@@ -32082,6 +32082,91 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Code: `design.measurement_design_ext.next_measurement_choice`, `design.measurement_design_ext.linear_gaussian_posterior_update`, `design.measurement_design_ext.simulate_sequential_design`, `design.measurement_design_ext.SequentialChoice`, `design.measurement_design_ext.SequentialStep`, `design.measurement_design_ext.SequentialRun`.
 - Source: derived here from the Gaussian posterior update; [REF-LINDLEY-1956] for the information gain.
 
+## Measurement-aware model discrimination (ADR-0163, experimental)
+
+### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
+
+`y_k ~ N(F_k m_k, F_k S_k F_k' + R + tau^2 1 1')`; `D(N_a || N_b) = 1/2 [tr(C_b^-1 C_a) + (mu_b - mu_a)' C_b^-1 (mu_b - mu_a) - n + ln det C_b - ln det C_a]`.
+
+- Domain: features `F_k = [f_k(x_i)]`, prior `N(m_k, S_k)` with `S_k` symmetric positive semidefinite, `R = diag(s_i^2)`, `s_i > 0`, shared offset `tau >= 0`; the offset is the same in both models.
+- Meaning: the expected log-likelihood ratio in favour of the true model; for known means and equal covariances it is `1/2 sum_i (eta_a(x_i) - eta_b(x_i))^2 / s_i^2`. It scores discrimination only and says nothing about the precision of either model's parameters.
+- Code: `design.model_discrimination.predictive_law`, `design.model_discrimination.discrimination_score`, `design.model_discrimination.best_discriminating_design`, `design.model_discrimination.DiscriminationModel`, `design.model_discrimination.PredictiveLaw`, `design.model_discrimination.DiscriminationScore`, `design.model_discrimination.DiscriminationDesign`.
+- Source: derived here from the Gaussian KL formula (`information.kl_multivariate_normal`); [REF-COVER-THOMAS-2006] and [REF-LINDLEY-1956]. Experimental.
+
+### EQ-MEAS-DISC-002 — T-optimality criterion in closed form
+
+`T(xi) = min_theta sum_i w_i (eta(x_i) - f(x_i)' theta)^2 / s_i^2`, `theta* = (F' W F)^-1 F' W eta`, `W = diag(w_i / s_i^2)`, `sum_i w_i = 1`.
+
+- Domain: a rival model linear in `theta` and identifiable at the design points (`F' W F` positive definite).
+- Meaning: for `n` readings with equal weights the divergence of the true law from the best-fitting rival is `n T / 2`. For `eta(x) = x^2` against a line on `{-1, 0, 1}` the fit is `(2/3, 0)` and `T = 2/9`; on `{-1, -1/3, 1/3, 1}` the fit is `(5/9, 0)` and `T = 16/81`.
+- Code: `design.model_discrimination.t_criterion`, `design.model_discrimination.TCriterion`.
+- Source: derived here as weighted least squares; [REF-ATKINSON-DONEV-TOBIAS-2007] for the T-optimality criterion (the original Atkinson-Fedorov paper is not in the reference ledger and was not read).
+
+### EQ-MEAS-DISC-003 — A shared offset saturates discrimination
+
+`D = n delta^2 / (2 (s^2 + n tau^2))`, with limit `delta^2 / (2 tau^2)` as `n` grows; in general `1/2 d' C^-1 d` with `C^-1 = (I - tau^2 1 1' / (s^2 + n tau^2)) / s^2` for equal independent noise.
+
+- Domain: two models whose means differ by `delta` in each of `n` readings, independent noise `s > 0`, shared offset `tau >= 0`.
+- Meaning: repeats cannot discriminate what the shared offset can absorb; a nonzero `tau` also changes which design is best (readings whose gaps cancel in the sum are favoured).
+- Code: `design.model_discrimination.constant_shift_divergence`, `design.model_discrimination.discrimination_score`.
+- Source: derived here from the Sherman-Morrison formula; [REF-PUKELSHEIM-2006] for information saturation under a shared term.
+
+### EQ-MEAS-DISC-004 — Discrimination of a quantized reading
+
+`D_q = sum_k P_a(k) ln (P_a(k) / P_b(k)) <= D = (mu_a - mu_b)^2 / (2 s^2)`; Bayes probability of correct selection with equal priors `1/2 sum_k max(P_a(k), P_b(k)) <= Phi(|mu_a - mu_b| / (2 s))`.
+
+- Domain: code `k` covers `[o + (k - 1/2) h, o + (k + 1/2) h)`, `P_i(k) = Phi((u_k - mu_i) / s) - Phi((l_k - mu_i) / s)`, saturated end codes own their tails, equal noise `s` in both models.
+- Meaning: quantization never adds information (data processing); the retained fraction `D_q / D` tends to one as `h / s` tends to zero, and a single code discriminates nothing. When a code edge sits at the midpoint of the two means the selection probability equals the analog one.
+- Code: `design.model_discrimination.quantized_discrimination`, `design.model_discrimination.QuantizedDiscrimination`.
+- Source: derived here; [REF-COVER-THOMAS-2006] for the data-processing inequality. Reuses the code convention of EQ-MEAS-DES-007.
+
+### EQ-MEAS-DISC-005 — Probability of correct selection
+
+Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; in general the Bayes rule picks the larger marginal likelihood and `P = (P_a + P_b) / 2` is estimated by seeded simulation with `mcse = 1/2 sqrt((P_a (1 - P_a) + P_b (1 - P_b)) / N)`.
+
+- Domain: equal prior probabilities of the two models, SPD predictive covariances.
+- Meaning: the exact probability of choosing the true model for equal covariances; for unequal covariances a simulation estimate that is an independent check, not an expected value. With a shared offset the equal-covariance value falls as `tau` grows (`d^2 = 2 D`).
+- Code: `design.model_discrimination.gaussian_selection_probability`, `design.model_discrimination.simulate_correct_selection`, `design.model_discrimination.SelectionEstimate`.
+- Source: derived here; [REF-COVER-THOMAS-2006] for the likelihood-ratio rule.
+
+## Empirical tests of quantitative structure (ADR-0163, experimental)
+
+### EQ-MEAS-QS-001 — Independence and monotonicity counts on a two-factor table
+
+For rows `a < b` and columns `p < q`: a reversal is `sign(y_ap - y_bp) sign(y_aq - y_bq) = -1`, a tie mismatch is one sign zero and the other not; the column factor is treated alike. Monotonicity: pairs `i < k` with `sign(y_kj - y_ij)` against the declared direction.
+
+- Domain: a rectangular finite table with at least two rows and two columns, at most twelve levels per factor; ties by an absolute tolerance.
+- Meaning: independence is necessary for an additive representation `y_ij ~ phi_i + psi_j`; the counts are taken over `C(m,2) C(n,2)` instances per factor. They are diagnostics of compatibility, not proof of interval structure.
+- Code: `measurement.quantitative_structure.independence_count`, `measurement.quantitative_structure.monotonicity_count`, `measurement.quantitative_structure.conjoint_report`, `measurement.quantitative_structure.IndependenceReport`, `measurement.quantitative_structure.MonotonicityReport`, `measurement.quantitative_structure.ConjointReport`.
+- Source: derived here from the definitions named in the roadmap; [REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971] (not read for the implementation). Experimental.
+
+### EQ-MEAS-QS-002 — Double cancellation
+
+For distinct rows `a, b, c` and distinct columns `p, q, r`: `y_aq >= y_bp` and `y_br >= y_cq` imply `y_ar >= y_cp`.
+
+- Domain: a table with at least three rows and three columns; the enumeration is exhaustive, `m(m-1)(m-2) n(n-1)(n-2)` instances.
+- Meaning: a violation shows that no additive representation reproduces the order of the table. The table `[[0,2,3],[2,4,6],[4,6,8]]` satisfies independence and monotonicity and has exactly one violating instance, rows `(0,1,2)` and columns `(0,1,2)`: `y_01 = 2 >= y_10 = 2` and `y_12 = 6 >= y_21 = 6` but `y_02 = 3 < y_20 = 4`.
+- Code: `measurement.quantitative_structure.double_cancellation_count`, `measurement.quantitative_structure.AxiomCount`.
+- Source: derived here; [REF-LUCE-TUKEY-1964] and [REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971] (neither read for the implementation).
+
+### EQ-MEAS-QS-003 — Thomsen condition
+
+For distinct rows `a, b, c` and distinct columns `p, q, r`: `y_aq = y_bp` and `y_br = y_cq` imply `y_ar = y_cp`.
+
+- Domain: as for double cancellation; it has applicable instances only where the table has ties, so a table of distinct values passes it vacuously.
+- Meaning: the equality form of double cancellation. The table of EQ-MEAS-QS-002 has two applicable instances and two violations.
+- Code: `measurement.quantitative_structure.thomsen_count`, `measurement.quantitative_structure.AxiomCount`.
+- Source: derived here; [REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971] (not read for the implementation).
+
+### EQ-MEAS-QS-004 — Violations produced by noise alone
+
+`y_ij = phi_i + psi_j + e_ij`, `e_ij ~ N(0, s^2)` independent, optionally rounded to a multiple of a step `h`; `p = (1 + #{N_rep >= N_obs}) / (1 + N)`. For a 2 by 2 table with row gap `delta` the expected number of strict row reversals is `2 q (1 - q)` with `q = Phi(delta / (s sqrt 2))`.
+
+- Domain: declared noise standard deviation `s > 0` on the response scale, seeded generator, `N >= 1` replications; the additive fit `mu + phi_i + psi_j` is by least squares.
+- Meaning: how many violations the declared noise produces from an exactly additive table; the observed count is compared with that distribution. A parametric bootstrap from a fit made on noisy data is slightly optimistic about additivity, and the result depends on the declared noise; a large p-value is consistent with additivity and does not establish it.
+- Code: `measurement.quantitative_structure.simulate_additive_violations`, `measurement.quantitative_structure.assess_additivity`, `measurement.quantitative_structure.additive_fit`, `measurement.quantitative_structure.NullViolations`, `measurement.quantitative_structure.AdditivityAssessment`, `measurement.quantitative_structure.AdditiveFit`.
+- Source: derived here; [REF-MICHELL-1997] (abstract only) for the framing of quantitative structure as a testable hypothesis.
+
 ## Prospective planning: power, precision and sequential looks (ADR-0153)
 
 ### EQ-MEAS-PLAN-001 — One-way ANOVA power from the noncentral F distribution
