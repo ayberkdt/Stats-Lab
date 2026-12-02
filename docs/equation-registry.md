@@ -15758,6 +15758,49 @@ With `a` groups of size `m`, `N = a m`, `MSA = SSA/(a - 1)`,
   `tests/test_mixed_models.py::OneWayClosedFormTests`.
 - Source: [REF-SEARLE-CASELLA-MCCULLOCH-1992, Chapters 3-4].
 
+### EQ-LMM-009 — Kenward-Roger adjusted covariance and scaled F test
+
+`Sigma = sum_r gamma_r G_r` (the last `G` is `I`, `gamma` the REML estimates
+of the lower-triangle elements of every `Sigma_b,k` and of `sigma^2`),
+`Phi = (X' Sigma^-1 X)^-1`, `T = Sigma^-1 X`, `P_r = -T' G_r T`,
+`Q_rs = T' G_r Sigma^-1 G_s T`, `K_rs = tr(Sigma^-1 G_r Sigma^-1 G_s)`,
+`M_rs = K_rs - 2 tr(Phi Q_rs) + tr(Phi P_r Phi P_s)`, `W = 2 M^-1`,
+`U = sum_rs W_rs (Q_rs - P_r Phi P_s)`, `Phi_A = Phi + 2 Phi U Phi`,
+`F = (L(b - b_H))' (L Phi_A L')^-1 (L(b - b_H)) / d`. With
+`Theta = L' (L Phi L')^-1 L`, `N_r = Theta Phi P_r Phi`,
+`A1 = sum_rs W_rs tr(N_r) tr(N_s)`, `A2 = sum_rs W_rs tr(N_r N_s)`,
+`B = (A1 + 6 A2)/(2d)`, `E* = 1/(1 - A2/d)`,
+`V* = (2/d)(1 + c1 B)/((1 - c2 B)^2 (1 - c3 B))`, `rho = V*/(2 E*^2)`,
+`m = 4 + (d + 2)/(d rho - 1)`, `lambda = m/(E* (m - 2))`; the statistic
+`lambda F` is referred to `F(d, m)`.
+
+- Domain: REML fits of `inference.fit_linear_mixed_model` with every
+  variance component in the interior (the information matrix `M` must be
+  positive definite); the covariance is a sum of known matrices times
+  parameters, so no second derivatives of `Sigma^-1` are needed.
+- Meaning: `Phi` underestimates `Var(beta_hat)` and is itself biased; the
+  first-order correction is `2 Lambda`. The moments `E*`, `V*` of `F` are
+  matched to those of `F(d, m)`. On a balanced one-way layout, a balanced
+  split plot and Hotelling's `T^2` model the result is the classical exact
+  F test (`lambda = 1` except for Hotelling, where `lambda F` equals the
+  exact `F`). When `D = 1 - A2/d` and `1 - c2 B` are both below `1e-11` the
+  ratio `D/(1 - c2 B)` is set to 1 (Halekoh and Hojsgaard, Appendix A.2) and
+  `lambda` is set to 1, the exact-test limit; `E*` is infinite there.
+- Notes: the text of the source prints `c1, c2, c3` only as "simple
+  functions of `A1`, `A2` and `d`". The code uses
+  `g = ((d+1) A1 - (d+4) A2)/((d+2) A2)`, `c1 = g/(3d + 2(1-g))`,
+  `c2 = (d-g)/(3d + 2(1-g))`, `c3 = (d+2-g)/(3d + 2(1-g))` from Kenward and
+  Roger (1997, Biometrics 53(3), 983-997), which was not read in this work;
+  these constants are corroborated only by the exact cases above. Appendix
+  A.2 writes `rho = (1/2)(D/V1)^2 V0/V2`, which differs from items (f)-(g)
+  by the factor `d/2`; the code follows (f)-(g) (they agree for `d = 2`).
+  Item 8 of the source calls `W = 2 I_E^-1` with `I_E` the expected
+  information and also writes `2 I_E = M`; the closed forms of the balanced
+  one-way REML variances require `W = 2 M^-1`, which is used.
+- Code: `inference.kenward_roger_covariance`, `inference.kenward_roger_test`,
+  `inference.KenwardRogerTest`.
+- Source: [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1-A.2].
+
 ### EQ-GLMM-001 — Laplace approximation by penalized IRLS
 
 `h(u) = sum_i log p(y_i | eta_i) - ||u||^2/2`,
