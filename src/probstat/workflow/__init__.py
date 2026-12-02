@@ -17,6 +17,8 @@ Main entry points:
         of posterior draws for the next forward stage.
     ``MissionAssessment``: exact system reliability, epistemic uncertainty,
         cost, and risk of a mission system.
+    ``ExperimentCampaign``: staged measurement campaign (feasibility to next
+        plan) as an append-only, hash-chained record that resumes from JSON.
 
 Assumptions:
     One ``UQStudy`` owns one probabilistic model and one root stream; every
@@ -57,6 +59,24 @@ References:
 
 """
 
+from .campaign import (
+    SCHEMA_VERSION,
+    TRANSITIONS,
+    CampaignBudget,
+    CampaignBudgetError,
+    CampaignError,
+    CampaignEvent,
+    CampaignInputError,
+    CampaignIntegrityError,
+    CampaignLedger,
+    CampaignState,
+    CampaignTransitionError,
+    ExperimentCampaign,
+    ModelReference,
+    ModelRegistry,
+    Observation,
+    QCPolicy,
+)
 from .chaining import (
     POSTERIOR_METHODS,
     EmpiricalMarginal,
@@ -99,6 +119,22 @@ from .study import (
 )
 
 __all__ = [
+    "SCHEMA_VERSION",
+    "TRANSITIONS",
+    "CampaignBudget",
+    "CampaignBudgetError",
+    "CampaignError",
+    "CampaignEvent",
+    "CampaignInputError",
+    "CampaignIntegrityError",
+    "CampaignLedger",
+    "CampaignState",
+    "CampaignTransitionError",
+    "ExperimentCampaign",
+    "ModelReference",
+    "ModelRegistry",
+    "Observation",
+    "QCPolicy",
     "CalibrationReport",
     "calibration_report",
     "round_to_uncertainty",

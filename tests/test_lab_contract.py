@@ -116,6 +116,10 @@ LAB_REGRESSION_TESTS: dict[str, tuple[str, str]] = {
         "test_four_dimensional_variational.py",
         "four_dimensional_variational",
     ),
+    "measurement_reference_calibration_lab": (
+        "test_measurement_reference_calibration_lab.py",
+        "ExperimentCampaign",
+    ),
     "missing_data_lab": ("test_missing_data.py", "fit_incomplete_multivariate_normal"),
     "mission_systems_lab": ("test_mission_assessment.py", "LifeCycleCostModel"),
     "model_selection_lab": (
