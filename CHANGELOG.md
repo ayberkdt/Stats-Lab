@@ -32,6 +32,14 @@ the mathematics re-derived.
   `workflow.calibration_report` writes the campaign to JSON and Markdown with
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
+- **GUM evaluation** (experimental, ADR-0148). `uq.gum`: Type A and Type B
+  standard uncertainties, Welch-Satterthwaite degrees of freedom,
+  `propagate_gum` for vector models with the full output covariance and the
+  derivative method named (exact, symmetric or one-sided steps), the GUM
+  second-order terms for uncorrelated normal inputs, implicit models solved by
+  Newton's method, joint coverage of marginal intervals and exact moments of
+  Gaussian quadratic forms. Reproduces GUM H.2, JCGM 101 9.3, JCGM 102 9.5.2
+  and GUM-5 Examples 7, 13 and 16.
 - **Prospective planning** (experimental, ADR-0153). `design.planning`:
   exact one-way ANOVA power from the noncentral F distribution, the
   precision floor of a shared calibration bias, design effects, TOST power,

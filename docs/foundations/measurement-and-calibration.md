@@ -287,6 +287,70 @@ any bias, and `bland_altman` ([EQ-MEAS-AGR-001]) reports the bias, the limits
 of agreement with their multiplier, and the trend of the difference with the
 level, which reveals a proportional bias that the mean difference hides.
 
+## 11. Propagating uncertainty through the measurement model
+
+`probstat.uq` evaluates the inputs and propagates them through the model.
+Type A and Type B evaluations and the Welch-Satterthwaite degrees of freedom
+follow the GUM ([EQ-MEAS-GUM-001], [EQ-MEAS-GUM-002]). `propagate_gum`
+returns the full output covariance with the derivative method named
+([EQ-MEAS-GUM-003]): exact forward-mode derivatives by default, or steps of
+one standard uncertainty.
+
+```python
+import math
+
+from probstat.uq import (
+    implicit_propagation,
+    propagate_gum,
+    type_b_standard_uncertainty,
+    welch_satterthwaite,
+)
+
+def ratio(x):
+    return x[0] * x[1] / x[2]
+
+cov = [[0.02**2, 0.0, 0.0], [0.0, 0.06**2, 0.0], [0.0, 0.0, 0.01**2]]
+r = propagate_gum(ratio, [2.0, 3.0, 4.0], cov)
+r.standard_uncertainties[0]           # 0.03375
+r.contributions                       # (0.015, 0.03, -0.00375)
+one_sided = propagate_gum(ratio, [2.0, 3.0, 4.0], cov, derivatives="kragten")
+one_sided.standard_uncertainties[0]   # 0.0337490
+
+welch_satterthwaite([0.3, 0.4], [4, math.inf]).effective_dof  # 30.8642
+type_b_standard_uncertainty(0.5, "rectangular")               # 0.288675
+
+def loss(x):
+    return x[0] ** 2 + x[1] ** 2
+
+c = [[0.005**2, 0.0], [0.0, 0.005**2]]
+propagate_gum(loss, [0.0, 0.0], c).standard_uncertainties[0]   # 0.0
+second = propagate_gum(loss, [0.0, 0.0], c, order=2)
+second.estimate[0] * 1e6                  # 50.0
+second.standard_uncertainties[0] * 1e6    # 50.0
+
+root = implicit_propagation(lambda y, x: [y[0] * y[0] - x[0]], [1.5], [4.0], [[0.01]])
+root.standard_uncertainties[0]        # 0.025
+```
+
+The one-sided step is biased by a term of the order of `u`; the symmetric
+step and the exact derivative agree. At a stationary point, such as a
+comparison loss at its matched value, first order returns an uncertainty of
+zero. The second-order terms of the GUM ([EQ-MEAS-GUM-004]) apply to
+uncorrelated normal inputs and report the estimate and the variance of the
+same order; with correlated inputs `propagate_gum(..., order=2)` refuses,
+and `gaussian_quadratic_moments` gives the exact moments of a quadratic
+model ([EQ-MEAS-GUM-006]).
+
+An implicit model `F(y, x) = 0` is solved by Newton's method and propagated
+with linear solves ([EQ-MEAS-GUM-005]). The platinum resistance thermometer
+of GUM-5 Example 13 gives ten temperatures from shared calibration
+coefficients; two of them come from identical, independently measured
+ratios, yet correlate at 0.92 through the coefficients.
+
+Marginal 95 % intervals of five independent outputs cover jointly only 77 %
+(`joint_box_coverage`); use `joint_box_halfwidth` or `chi_square_radius`
+when a statement concerns all outputs together.
+
 ## Common pitfalls
 
 - A standard run order confounds the levels with any drift in time; check
@@ -313,3 +377,10 @@ level, which reveals a proportional bias that the mean difference hides.
   error. Report it raw; a ratio that truncates it says so in `truncation`.
 - A high correlation between two methods says nothing about their
   agreement; look at the bias, the limits and the trend.
+- A one-sided finite-difference step of one standard uncertainty is
+  biased; prefer the default exact derivatives or `derivatives="symmetric"`,
+  and report which was used.
+- First-order propagation at a stationary point reports zero uncertainty.
+  Check with `order=2` or the exact quadratic moments.
+- Marginal intervals of several outputs do not cover them jointly at the
+  same probability.

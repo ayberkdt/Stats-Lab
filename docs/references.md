@@ -8102,7 +8102,10 @@ Examples*. JCGM GUM-5:2026. DOI:
 [10.59161/YNLY8209](https://doi.org/10.59161/YNLY8209). Example 12 (bottle
 homogeneity, a negative ANOVA between-bottle component) is reproduced from
 its printed data; its Bayesian hierarchical alternative is not implemented
-here.
+here. Examples 7 (weight calibration, second-order terms), 13
+(platinum resistance thermometer, implicit model with ten correlated
+temperatures) and 16 (comparison loss, zero first-order uncertainty) are
+reproduced by the GUM evaluation module.
 
 ## REF-BLAND-ALTMAN-1986
 
@@ -8173,3 +8176,25 @@ power calculations for data analysis." *The American Statistician* 55(1),
 [10.1198/000313001300339897](https://doi.org/10.1198/000313001300339897).
 Cited for the point that observed power is a function of the p-value
 (abstract read). Metadata checked against Crossref.
+
+## REF-JCGM-102-2011
+
+JCGM 102:2011. *Evaluation of measurement data — Supplement 2 to the "Guide
+to the expression of uncertainty in measurement" — Extension to any number of
+output quantities*. Joint Committee for Guides in Metrology, 2011. DOI:
+[10.59161/JCGM102-2011](https://doi.org/10.59161/JCGM102-2011) (checked
+against Crossref). Cited for the
+vector law of propagation, the implicit model `J_y = -F_y^(-1) F_x`, joint
+coverage regions and the single Celsius temperature of example 9.5.2, whose
+value 20.0232 C with u = 0.0045 C is reproduced. Its printed sensitivity
+coefficient `R0 theta^2` reads 4.01 where 4.01e4 is meant (GUM-5 13.2.7
+prints 4.009e4).
+
+## REF-KRAGTEN-1994
+
+J. Kragten. "Tutorial review. Calculating standard deviations and confidence
+intervals with a universally applicable spreadsheet technique." *The Analyst*
+119(10), 2161, 1994. DOI:
+[10.1039/AN9941902161](https://doi.org/10.1039/AN9941902161). Cited for
+sensitivities from one-sided steps of one standard uncertainty; the `O(u)` bias of that step and the symmetric alternative are
+derived and measured here. Metadata checked against Crossref.

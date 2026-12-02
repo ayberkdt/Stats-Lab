@@ -31528,3 +31528,59 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
 - Meaning: the prior probability of a significant result; it equals the power at `m` only when `v = 0`.
 - Code: `design.planning.normal_assurance`.
 - Source: [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the closed form is derived here.
+
+## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
+
+### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties
+
+Type A: `u = s / sqrt(n)` with `n - 1` degrees of freedom; state of knowledge from a scaled and shifted `t_(n-1)`: `u_t = sqrt((n - 1) / (n - 3)) s / sqrt(n)` for `n > 3`. Type B from a half-width `a`: rectangular `a / sqrt(3)`, triangular `a / sqrt(6)`, arcsine `a / sqrt(2)`, normal `a / k` for a stated coverage factor `k`.
+
+- Domain: `n >= 2` independent readings; for `n <= 3` the variance of the t law does not exist and `u_t` is not returned. Type B laws are symmetric on `[-a, a]`.
+- Meaning: the two Type A values answer different questions (the GUM convention and the JCGM 101 state-of-knowledge law); their ratio is `sqrt((n - 1) / (n - 3))`, `sqrt(2)` for five readings.
+- Code: `uq.gum.type_a_evaluation`, `uq.gum.type_b_standard_uncertainty`.
+- Source: [REF-JCGM-100-2008, Sections 4.2-4.3], [REF-JCGM-101-2008, Section 6.4.9].
+
+### EQ-MEAS-GUM-002 — Welch-Satterthwaite effective degrees of freedom
+
+`nu_eff = u_c^4 / sum_i (u_i^4 / nu_i)`, `u_c^2 = sum_i u_i^2`, `k = t_((1 + p) / 2)(nu_eff)`, `U = k u_c`.
+
+- Domain: independent contributions `u_i >= 0` with `nu_i > 0`, infinite allowed; `nu_eff` is kept fractional and the t quantile is evaluated at it.
+- Meaning: `u = (0.3, 0.4)` with `nu = (4, inf)` give `u_c = 0.5`, `nu_eff = 2500 / 81` and `k = 2.0399`.
+- Code: `uq.gum.welch_satterthwaite`.
+- Source: [REF-JCGM-100-2008, Annex G.4].
+
+### EQ-MEAS-GUM-003 — Law of propagation for a vector model
+
+`Sigma_y = J Sigma_x J^T`, `J_ki = d f_k / d x_i` at the estimate; signed contributions `c_i u_i` and cross terms `2 c_i c_j Sigma_ij` for a scalar output. Finite steps of one standard uncertainty: one-sided `c_i = (f(x + u_i e_i) - f(x)) / u_i`, symmetric `c_i = (f(x + u_i e_i) - f(x - u_i e_i)) / (2 u_i)`.
+
+- Domain: `f` differentiable at `x`, `Sigma_x` symmetric positive semidefinite.
+- Meaning: the full output covariance and correlations are returned. The one-sided step of size `u_i` has an `O(u_i)` bias (0.0337490 instead of 0.03375 for `x1 x2 / x3`); the derivative method is part of the result.
+- Code: `uq.gum.propagate_gum`, `uq.gum.GumPropagation`.
+- Source: [REF-JCGM-100-2008, Section 5], [REF-JCGM-102-2011]; finite steps from [REF-KRAGTEN-1994].
+
+### EQ-MEAS-GUM-004 — Second-order terms for independent normal inputs
+
+`E[y] ~ f(x) + 0.5 sum_i f_ii u_i^2`, `u^2(y) = sum_i f_i^2 u_i^2 + sum_i sum_j (0.5 f_ij^2 + f_i f_ijj) u_i^2 u_j^2`.
+
+- Domain: scalar output, uncorrelated normal inputs, `f` three times differentiable; correlated inputs are refused.
+- Meaning: for `x^2` with `x ~ N(1, 0.25)` the mean is 1.25 and the variance 1.125, both exact; for `x1^2 + x2^2` at the origin first order gives 0 and 0, second order 50 and 50 (in `1e-6`). The estimate and the variance are of the same order.
+- Code: `uq.gum.propagate_gum` with `order=2`.
+- Source: [REF-JCGM-100-2008, Section 5.1.2 note], [REF-JCGM-GUM-5-2026, Section 7]; the mean correction is the expectation of the second-order Taylor expansion, derived here.
+
+### EQ-MEAS-GUM-005 — Implicit measurement model
+
+`F(y, x) = 0`, solved for `y` by Newton's method; `J_y = -F_y^(-1) F_x`, `Sigma_y = J_y Sigma_x J_y^T`.
+
+- Domain: `F_y` non-singular at the solution; the branch is fixed by the starting point.
+- Meaning: `J_y` is formed by linear solves with a QR factorization of `F_y`, never by an explicit inverse; a failed solve is reported unresolved with its residual norm instead of raising.
+- Code: `uq.gum.implicit_propagation`, `uq.gum.ImplicitPropagation`.
+- Source: [REF-JCGM-102-2011].
+
+### EQ-MEAS-GUM-006 — Joint coverage and Gaussian quadratic forms
+
+Box of `d` independent marginal intervals at `p`: coverage `p^d`; half-width for joint `p`: `z_((1 + p^(1/d)) / 2)`; ellipse radius `chi^2_(p)(d)`. For `y = x^T A x + b^T x + c` with `x ~ N(mu, Sigma)`, `A` symmetric: `E[y] = tr(A Sigma) + mu^T A mu + b^T mu + c`, `Var(y) = 2 tr((A Sigma)^2) + (2 A mu + b)^T Sigma (2 A mu + b)`.
+
+- Domain: independent Gaussian components for the box; any Gaussian input for the quadratic form.
+- Meaning: two marginal 95 % intervals cover jointly 0.9025; a joint 95 % box needs 2.2365 standard deviations. The quadratic-form moments are exact and serve as an oracle for second-order propagation, including correlated inputs.
+- Code: `uq.gum.joint_box_coverage`, `uq.gum.joint_box_halfwidth`, `uq.gum.chi_square_radius`, `uq.gum.gaussian_quadratic_moments`.
+- Source: derived here; the joint regions follow [REF-JCGM-102-2011].
