@@ -21,6 +21,13 @@ degrees of freedom, joint coverage of marginal intervals and the exact
 moments of a Gaussian quadratic form complete the toolkit
 [EQ-MEAS-GUM-001], [EQ-MEAS-GUM-002], [EQ-MEAS-GUM-006].
 
+The worked examples of GUM-5, JCGM 102 and NIST TN 1900 add the correlated
+Welch-Satterthwaite formula [EQ-MEAS-GUM-013], the Type A evaluation of a
+vector with its multivariate t covariance [EQ-MEAS-GUM-014], a linearization
+table [EQ-MEAS-GUM-016], complex quantities in polar form
+[EQ-MEAS-GUM-017] and the definiteness of a matrix as held
+[EQ-MEAS-GUM-018]; the Monte Carlo side is in :mod:`probstat.uq.gum_monte_carlo`.
+
 References:
     [REF-JCGM-100-2008], [REF-JCGM-101-2008], [REF-KRAGTEN-1994].
 
@@ -36,24 +43,36 @@ from typing import Any
 
 from probstat.distributions import ChiSquare, StudentT
 from probstat.foundations import require_finite_real, require_probability
-from probstat.linalg import householder_qr
-from probstat.numerics import hessian, jacobian
+from probstat.linalg import householder_qr, symmetric_eigen
+from probstat.numerics import admath, hessian, jacobian
 
 __all__ = [
     "GaussianQuadraticMoments",
     "GumPropagation",
     "ImplicitPropagation",
+    "LinearizationRow",
+    "LinearizationTable",
+    "MatrixDefiniteness",
     "TypeAEvaluation",
+    "VectorTypeAEvaluation",
     "WelchSatterthwaite",
     "chi_square_radius",
+    "complex_product",
+    "complex_quotient",
+    "flag_repeated_inputs",
     "gaussian_quadratic_moments",
     "implicit_propagation",
     "joint_box_coverage",
     "joint_box_halfwidth",
+    "linearization_table",
+    "matrix_definiteness",
+    "polar_to_rectangular",
     "propagate_gum",
     "type_a_evaluation",
+    "type_a_vector_evaluation",
     "type_b_standard_uncertainty",
     "welch_satterthwaite",
+    "welch_satterthwaite_correlated",
 ]
 
 _NORMAL = NormalDist()
@@ -825,3 +844,451 @@ def implicit_propagation(
         residual_norm,
         condition,
     )
+
+
+def welch_satterthwaite_correlated(
+    contributions: Sequence[float],
+    correlation: Sequence[Sequence[float]],
+    dofs: Sequence[float],
+    *,
+    probability: float = 0.95,
+) -> WelchSatterthwaite:
+    """Combine correlated signed contributions and their degrees of freedom.
+
+    With signed contributions ``s_i = c_i u(x_i)`` and the input correlation
+    ``R`` the variance is ``u^2 = sum_ij R_ij s_i s_j`` and the effective
+    degrees of freedom are ``u^4 / sum_i (1/nu_i) sum_j R_ij^2 s_i^2 s_j^2``,
+    the generalization GUM-5 gives for correlated inputs. For ``R = I`` it is
+    :func:`welch_satterthwaite`. The formula is an approximation; it is not a
+    validated coverage statement for strongly correlated inputs.
+
+    Args:
+        contributions: Signed contributions ``c_i u(x_i)``.
+        correlation: Correlation matrix of the inputs (unit diagonal).
+        dofs: Degrees of freedom ``nu_i > 0``; ``math.inf`` for exactly
+            known inputs.
+        probability: Coverage probability.
+
+    Returns:
+        ``u_c``, ``nu_eff``, ``k`` and ``U``.
+
+    Raises:
+        ValueError: If the shapes disagree, the correlation is not symmetric
+            with a unit diagonal, a degree of freedom is not positive, or the
+            combined variance is not positive.
+
+    References:
+        [EQ-MEAS-GUM-013], [REF-JCGM-GUM-5-2026].
+
+    """
+    s = [require_finite_real(v, name="contribution") for v in contributions]
+    n = len(s)
+    r = _square(correlation, n, "correlation")
+    if n == 0 or len(dofs) != n:
+        raise ValueError("one degree of freedom per contribution is required")
+    for i in range(n):
+        if abs(r[i][i] - 1.0) > 1e-12:
+            raise ValueError("correlation must have a unit diagonal")
+        for j in range(i):
+            if abs(r[i][j] - r[j][i]) > 1e-12:
+                raise ValueError("correlation must be symmetric")
+    nu = [float(v) for v in dofs]
+    if any(not v > 0.0 for v in nu):
+        raise ValueError("degrees of freedom must be positive")
+    p = require_probability(probability, name="probability")
+    variance = math.fsum(r[i][j] * s[i] * s[j] for i in range(n) for j in range(n))
+    if not variance > 0.0:
+        raise ValueError("the combined variance must be positive")
+    denominator = math.fsum(
+        r[i][j] ** 2 * s[i] ** 2 * s[j] ** 2 / nu[i]
+        for i in range(n)
+        for j in range(n)
+        if math.isfinite(nu[i])
+    )
+    nu_eff = math.inf if denominator == 0.0 else variance**2 / denominator
+    q = 0.5 + p / 2.0
+    k = (
+        _NORMAL.inv_cdf(q)
+        if math.isinf(nu_eff)
+        else float(StudentT(nu_eff).quantile(q))
+    )
+    uc = math.sqrt(variance)
+    return WelchSatterthwaite(uc, nu_eff, p, k, k * uc)
+
+
+@dataclass(frozen=True)
+class VectorTypeAEvaluation:
+    """Type A evaluation of ``n`` joint indications of ``N`` quantities.
+
+    Args:
+        n: Number of joint indications.
+        dimension: Number ``N`` of quantities.
+        mean: Component-wise mean.
+        scatter: Sum of squares and products about the mean, ``M``.
+        covariance_of_mean: ``M / (n (n - 1))``, the GUM covariance of the
+            means.
+        dof: ``n - N``, the degrees of freedom of the multivariate t
+            state-of-knowledge distribution of JCGM 102.
+        t_scale_matrix: ``M / (n (n - N))``, the scale matrix of that t.
+        t_covariance: ``M / (n (n - N - 2))``, the covariance of that t;
+            ``None`` unless ``n - N > 2``, where it does not exist. It is
+            ``(n - 1) / (n - N - 2)`` times ``covariance_of_mean``.
+
+    References:
+        [EQ-MEAS-GUM-014], [REF-JCGM-102-2011].
+
+    """
+
+    n: int
+    dimension: int
+    mean: tuple[float, ...]
+    scatter: Matrix
+    covariance_of_mean: Matrix
+    dof: int
+    t_scale_matrix: Matrix
+    t_covariance: Matrix | None
+
+
+def type_a_vector_evaluation(
+    rows: Sequence[Sequence[float]],
+) -> VectorTypeAEvaluation:
+    """Evaluate the means of jointly observed quantities and their covariance.
+
+    Args:
+        rows: ``n`` joint indications, each a vector of ``N`` values, with
+            ``n > N``.
+
+    Returns:
+        The means, the scatter matrix, the covariance of the means used by
+        the GUM, and the multivariate t quantities of JCGM 102.
+
+    Raises:
+        ValueError: If the rows are ragged, contain non-finite values, or
+            ``n <= N``.
+
+    References:
+        [EQ-MEAS-GUM-014], [REF-JCGM-102-2011], [REF-JCGM-100-2008,
+        Section H.2].
+
+    """
+    data = [[require_finite_real(v, name="indication") for v in row] for row in rows]
+    n = len(data)
+    if n < 2:
+        raise ValueError("at least two joint indications are required")
+    big_n = len(data[0])
+    if big_n < 1 or any(len(row) != big_n for row in data):
+        raise ValueError("every indication needs the same number of quantities")
+    if n <= big_n:
+        raise ValueError("more joint indications than quantities are required")
+    mean = [math.fsum(row[j] for row in data) / n for j in range(big_n)]
+    scatter = tuple(
+        tuple(
+            math.fsum((row[a] - mean[a]) * (row[b] - mean[b]) for row in data)
+            for b in range(big_n)
+        )
+        for a in range(big_n)
+    )
+    nu = n - big_n
+    scale = tuple(tuple(v / (n * nu) for v in row) for row in scatter)
+    t_cov = (
+        tuple(tuple(v / (n * (nu - 2)) for v in row) for row in scatter)
+        if nu > 2
+        else None
+    )
+    cov_mean = tuple(tuple(v / (n * (n - 1)) for v in row) for row in scatter)
+    return VectorTypeAEvaluation(
+        n, big_n, tuple(mean), scatter, cov_mean, nu, scale, t_cov
+    )
+
+
+@dataclass(frozen=True)
+class MatrixDefiniteness:
+    """Definiteness of a symmetric matrix from its own numbers.
+
+    Args:
+        smallest_eigenvalue: Smallest eigenvalue.
+        largest_eigenvalue: Largest eigenvalue.
+        tolerance: Absolute threshold ``relative_tolerance * |lambda_max|``.
+        state: ``"positive definite"``, ``"singular"`` (the smallest
+            eigenvalue is within ``tolerance`` of zero, a valid positive
+            semidefinite case) or ``"indefinite"``.
+
+    References:
+        [EQ-MEAS-GUM-018].
+
+    """
+
+    smallest_eigenvalue: float
+    largest_eigenvalue: float
+    tolerance: float
+    state: str
+
+
+def matrix_definiteness(
+    matrix: Sequence[Sequence[float]], *, relative_tolerance: float = 1e-10
+) -> MatrixDefiniteness:
+    """Classify a covariance or correlation matrix as held, not as printed.
+
+    Args:
+        matrix: Symmetric square matrix.
+        relative_tolerance: Eigenvalues within
+            ``relative_tolerance * |lambda_max|`` of zero count as
+            zero.
+
+    Returns:
+        The extreme eigenvalues and the state.
+
+    Raises:
+        ValueError: If the matrix is not square and symmetric.
+
+    References:
+        [EQ-MEAS-GUM-018], [REF-JCGM-102-2011].
+
+    """
+    n = len(matrix)
+    m = _square(matrix, n, "matrix")
+    scale = max(1.0, max(abs(v) for row in m for v in row)) if n else 1.0
+    for i in range(n):
+        for j in range(i):
+            if abs(m[i][j] - m[j][i]) > 1e-12 * scale:
+                raise ValueError("matrix must be symmetric")
+    values, _ = symmetric_eigen(tuple(tuple(row) for row in m))
+    low, high = float(values[0]), float(values[-1])
+    tol = relative_tolerance * abs(high)
+    state = (
+        "indefinite"
+        if low < -tol
+        else "singular"
+        if low <= tol
+        else "positive definite"
+    )
+    return MatrixDefiniteness(low, high, tol, state)
+
+
+@dataclass(frozen=True)
+class LinearizationRow:
+    """One row of a linearization table.
+
+    Args:
+        multiple: Offset of the input in standard uncertainties.
+        value: The input value ``x + multiple u(x)``.
+        exact: The model at that value.
+        linear: The first-order Taylor model at that value.
+        difference: ``linear - exact``.
+
+    References:
+        [EQ-MEAS-GUM-016].
+
+    """
+
+    multiple: float
+    value: float
+    exact: float
+    linear: float
+    difference: float
+
+
+@dataclass(frozen=True)
+class LinearizationTable:
+    """Comparison of a model with its linearization for one input.
+
+    Args:
+        rows: One row per multiple.
+        sensitivity: ``dy / dx_index`` at the estimate.
+        standard_uncertainty: First-order ``u(y)`` of all inputs.
+        largest_difference: Largest ``|difference|``.
+        largest_multiple: Multiple at which it occurs.
+        ratio: ``largest_difference / standard_uncertainty``.
+        accepted: Whether ``largest_difference <= tolerance``; ``None`` when
+            no tolerance was given, since the table is a report and not a
+            silent pass.
+
+    References:
+        [EQ-MEAS-GUM-016], [REF-JCGM-GUM-5-2026].
+
+    """
+
+    rows: tuple[LinearizationRow, ...]
+    sensitivity: float
+    standard_uncertainty: float
+    largest_difference: float
+    largest_multiple: float
+    ratio: float
+    accepted: bool | None
+
+
+def linearization_table(
+    model: Callable[[Sequence[Any]], Any],
+    x: Sequence[float],
+    standard_uncertainties: Sequence[float],
+    index: int,
+    *,
+    multiples: Sequence[float] = (-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0),
+    tolerance: float | None = None,
+) -> LinearizationTable:
+    """Compare a scalar model with its linearization along one input.
+
+    The input ``index`` is moved to ``x + k u`` for each multiple ``k`` while
+    the others stay at their estimates; the exact model and the first-order
+    Taylor model are tabulated (GUM-5 Example 14, Table 14.1).
+
+    Args:
+        model: Scalar model written with arithmetic operators and
+            :class:`probstat.numerics.admath` functions.
+        x: Input estimates.
+        standard_uncertainties: Standard uncertainties of all inputs.
+        index: Input to vary.
+        multiples: Offsets in standard uncertainties.
+        tolerance: Largest acceptable ``|difference|`` in the unit of the
+            output; ``None`` leaves the verdict open.
+
+    Returns:
+        The table, the sensitivity, the first-order ``u(y)`` and the largest
+        difference.
+
+    Raises:
+        ValueError: If the shapes disagree, the index is out of range or the
+            model is not scalar.
+
+    References:
+        [EQ-MEAS-GUM-016], [REF-JCGM-GUM-5-2026].
+
+    """
+    point = [require_finite_real(v, name="x") for v in x]
+    u = [
+        require_finite_real(v, name="standard uncertainty")
+        for v in standard_uncertainties
+    ]
+    n = len(point)
+    if len(u) != n or not 0 <= index < n:
+        raise ValueError("shapes disagree or index is out of range")
+    jac = jacobian(lambda z: _as_vector(model(z)), point)
+    if len(jac) != 1:
+        raise ValueError("the linearization table needs a scalar model")
+    base = float(_as_vector(model(point))[0])
+    c = jac[0][index]
+    u_y = math.sqrt(math.fsum((jac[0][i] * u[i]) ** 2 for i in range(n)))
+    rows = []
+    for k in multiples:
+        moved = list(point)
+        moved[index] = point[index] + k * u[index]
+        exact = float(_as_vector(model(moved))[0])
+        linear = base + c * (moved[index] - point[index])
+        rows.append(LinearizationRow(k, moved[index], exact, linear, linear - exact))
+    worst = max(rows, key=lambda row: abs(row.difference))
+    largest = abs(worst.difference)
+    ratio = largest / u_y if u_y > 0.0 else math.inf
+    accepted = None if tolerance is None else largest <= tolerance
+    return LinearizationTable(
+        tuple(rows), c, u_y, largest, worst.multiple, ratio, accepted
+    )
+
+
+def flag_repeated_inputs(
+    values: Sequence[float],
+    standard_uncertainties: Sequence[float],
+    *,
+    relative_tolerance: float = 1e-12,
+) -> tuple[tuple[int, ...], ...]:
+    """Flag inputs with the same value and the same standard uncertainty.
+
+    Repeated entries of this kind are a signal that they are one quantity
+    entered twice (GUM-5 Example 5): the caller should decide, not have them
+    treated as independent silently.
+
+    Args:
+        values: Input estimates.
+        standard_uncertainties: Their standard uncertainties.
+        relative_tolerance: Relative difference below which two values or
+            two uncertainties count as equal.
+
+    Returns:
+        Groups of at least two indices, in order of first appearance.
+
+    Raises:
+        ValueError: If the lengths differ.
+
+    References:
+        [REF-JCGM-GUM-5-2026]. No mathematical equation is evaluated beyond
+        an equality test.
+
+    """
+    v = [require_finite_real(a, name="value") for a in values]
+    s = [
+        require_finite_real(a, name="standard uncertainty")
+        for a in standard_uncertainties
+    ]
+    if len(v) != len(s):
+        raise ValueError("one standard uncertainty per value is required")
+
+    def same(a: float, b: float) -> bool:
+        """Return whether two numbers agree to the relative tolerance.
+
+        References:
+            [REF-JCGM-GUM-5-2026]. No mathematical equation is evaluated.
+
+        """
+        return abs(a - b) <= relative_tolerance * max(abs(a), abs(b))
+
+    groups: list[list[int]] = []
+    for i in range(len(v)):
+        for group in groups:
+            j = group[0]
+            if same(v[i], v[j]) and same(s[i], s[j]):
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+    return tuple(tuple(g) for g in groups if len(g) > 1)
+
+
+def polar_to_rectangular(modulus: Any, argument: Any) -> tuple[Any, Any]:
+    """Return the real and imaginary parts of ``modulus * exp(i argument)``.
+
+    Args:
+        modulus: Modulus (a number or an automatic-differentiation value).
+        argument: Argument in radians.
+
+    Returns:
+        ``(modulus cos(argument), modulus sin(argument))``.
+
+    References:
+        [EQ-MEAS-GUM-017], [REF-JCGM-102-2011].
+
+    """
+    return modulus * admath.cos(argument), modulus * admath.sin(argument)
+
+
+def complex_product(a: tuple[Any, Any], b: tuple[Any, Any]) -> tuple[Any, Any]:
+    """Return the product of two complex numbers given as real pairs.
+
+    Args:
+        a: ``(Re, Im)`` of the first factor.
+        b: ``(Re, Im)`` of the second factor.
+
+    Returns:
+        ``(a0 b0 - a1 b1, a0 b1 + a1 b0)``.
+
+    References:
+        [EQ-MEAS-GUM-017], [REF-JCGM-102-2011].
+
+    """
+    return a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]
+
+
+def complex_quotient(a: tuple[Any, Any], b: tuple[Any, Any]) -> tuple[Any, Any]:
+    """Return the quotient of two complex numbers given as real pairs.
+
+    Args:
+        a: ``(Re, Im)`` of the numerator.
+        b: ``(Re, Im)`` of the denominator.
+
+    Returns:
+        ``a / b`` as ``(Re, Im)``.
+
+    References:
+        [EQ-MEAS-GUM-017], [REF-JCGM-102-2011].
+
+    """
+    d = b[0] * b[0] + b[1] * b[1]
+    return (a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d
