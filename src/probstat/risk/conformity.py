@@ -26,12 +26,15 @@ References:
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import lru_cache
 from statistics import NormalDist
 
 from probstat.foundations import require_finite_real, require_probability
 from probstat.numerics import integrate
+from probstat.optimization import brent_root
 
 _STANDARD = NormalDist()
 
@@ -472,3 +475,317 @@ def global_conformity_risks(
     p_acc = consumer + (p_conf - producer)
     conditional = consumer / p_acc if p_acc > 0.0 else math.nan
     return GlobalConformityRisks(consumer, producer, p_acc, p_conf, conditional)
+
+
+@dataclass(frozen=True)
+class PriorConformityRisks:
+    """Global risks of an upper acceptance limit under a population prior.
+
+    Args:
+        consumer_risk: ``P(measured <= A_U and true value > T_U)``.
+        producer_risk: ``P(measured > A_U and true value <= T_U)``.
+        normalizing_constant: The constant ``C`` that normalizes the joint
+            density; it differs from one because the standard deviation of
+            the likelihood scales with the measured value.
+
+    References:
+        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026], [REF-JCGM-106-2012].
+
+    """
+
+    consumer_risk: float
+    producer_risk: float
+    normalizing_constant: float
+
+
+@lru_cache(maxsize=4)
+def _legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``.
+
+    Args:
+        order: Number of nodes.
+
+    Returns:
+        Nodes and weights, found by Newton iteration on ``P_n``.
+
+    References:
+        [REF-DAVIS-RABINOWITZ-1984, Section 2.7]. No mathematical equation of
+        the registry is evaluated.
+
+    """
+    nodes, weights = [], []
+    for i in range(order):
+        x = math.cos(math.pi * (i + 0.75) / (order + 0.5))
+        for _ in range(100):
+            p0, p1 = 1.0, x
+            for n in range(2, order + 1):
+                p0, p1 = p1, ((2 * n - 1) * x * p1 - (n - 1) * p0) / n
+            dp = order * (x * p1 - p0) / (x * x - 1.0)
+            step = p1 / dp
+            x -= step
+            if abs(step) < 1e-16:
+                break
+        nodes.append(x)
+        weights.append(2.0 / ((1.0 - x * x) * dp * dp))
+    return tuple(nodes), tuple(weights)
+
+
+def _noise_ratio_cdf(w: float, relative_sd: float) -> float:
+    """Return ``int_0^w exp(-(1 - s)^2 / (2 k^2)) / (k s sqrt(2 pi)) ds``.
+
+    With ``w = q / m`` the likelihood ``N(m; q, (k m)^2)`` of a measured value
+    ``m`` becomes this density of ``w`` whatever the true value ``q`` is, so
+    the mass of a range of ``m`` is a difference of this function at
+    ``q / m``. The integrand peaks at ``s = 1``; it is integrated by a
+    48-node Gauss-Legendre rule on each side of the peak, over
+    ``|s - 1| <= 12 k`` (the rest carries less than ``1e-30`` of the mass).
+
+    Args:
+        w: Upper limit, possibly ``math.inf``.
+        relative_sd: The relative standard deviation ``k``, at most ``0.08``
+            so that the integration range stays positive.
+
+    Returns:
+        The integral.
+
+    References:
+        [EQ-MEAS-CONF-003].
+
+    """
+    k = relative_sd
+    low, high = 1.0 - 12.0 * k, 1.0 + 12.0 * k
+    if w <= low:
+        return 0.0
+    nodes, weights = _legendre_rule(48)
+    norm = 1.0 / (k * math.sqrt(2.0 * math.pi))
+
+    def piece(a: float, b: float) -> float:
+        """Integrate the density of the ratio over ``[a, b]``.
+
+        References:
+            [EQ-MEAS-CONF-003].
+
+        """
+        half, mid = 0.5 * (b - a), 0.5 * (a + b)
+        return half * math.fsum(
+            wt * norm * math.exp(-0.5 * ((1.0 - s) / k) ** 2) / s
+            for wt, s in (
+                (wt, mid + half * x) for x, wt in zip(nodes, weights, strict=True)
+            )
+        )
+
+    total = piece(low, min(w, 1.0))
+    if w > 1.0:
+        total += piece(1.0, min(w, high))
+    return total
+
+
+def global_conformity_risks_relative_noise(
+    prior_density: Callable[[float], float],
+    relative_sd: float,
+    tolerance_upper: float,
+    acceptance_upper: float,
+    support_upper: float,
+) -> PriorConformityRisks:
+    """Return the global risks for a positive measurand with relative noise.
+
+    The population of true values has density ``f`` on ``(0, inf)``; a
+    measured value ``m`` has density ``N(m; q, (k m)^2)`` given the true value
+    ``q``, so the noise scale is proportional to the *measured* value. The
+    product ``f(q) N(m; q, (k m)^2)`` is not a normalized generative model in
+    ``m``; it is normalized numerically by ``C`` over both variables. The
+    consumer's risk is the mass with ``q > T_U`` and ``m <= A_U``, the
+    producer's risk the mass with ``q <= T_U`` and ``m > A_U``
+    [EQ-MEAS-CONF-003].
+
+    Args:
+        prior_density: Density of the true value on ``(0, inf)``.
+        relative_sd: Relative standard deviation ``k`` of the measurement.
+        tolerance_upper: Upper tolerance limit ``T_U > 0``.
+        acceptance_upper: Upper acceptance limit ``A_U > 0``.
+        support_upper: Largest true and measured value considered; the prior
+            mass above it is neglected and must be negligible.
+
+    Returns:
+        The two joint risks and the normalizing constant.
+
+    Raises:
+        ValueError: If a parameter is not positive.
+
+    References:
+        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026], [REF-JCGM-106-2012].
+
+    """
+    k = require_finite_real(relative_sd, name="relative_sd")
+    t_u = require_finite_real(tolerance_upper, name="tolerance_upper")
+    a_u = require_finite_real(acceptance_upper, name="acceptance_upper")
+    top = require_finite_real(support_upper, name="support_upper")
+    if not 0.0 < k <= 0.08 or t_u <= 0.0 or a_u <= 0.0 or top <= max(t_u, a_u):
+        raise ValueError(
+            "relative_sd must lie in (0, 0.08]; the limits must be positive and "
+            "below support_upper"
+        )
+
+    def mass(q_lo: float, q_hi: float, m_lo: float, m_hi: float) -> float:
+        """Return the unnormalised mass of a rectangle in ``(q, m)``.
+
+        References:
+            [EQ-MEAS-CONF-003].
+
+        """
+
+        def inner(q: float) -> float:
+            """Return ``f(q)`` times the likelihood mass over the m-range.
+
+            References:
+                [EQ-MEAS-CONF-003].
+
+            """
+            w_hi = math.inf if m_lo <= 0.0 else q / m_lo
+            return prior_density(q) * (
+                _noise_ratio_cdf(w_hi, k) - _noise_ratio_cdf(q / m_hi, k)
+            )
+
+        return integrate(inner, q_lo, q_hi, abs_tol=1e-16, rel_tol=1e-10).value
+
+    c = mass(0.0, top, 0.0, top)
+    consumer = mass(t_u, top, 0.0, a_u) / c
+    producer = mass(0.0, t_u, a_u, top) / c
+    return PriorConformityRisks(consumer, producer, c)
+
+
+@dataclass(frozen=True)
+class PriorSpecificRisks:
+    """Specific risks at one measured value under a population prior.
+
+    Args:
+        measured: The measured value ``m``.
+        consumer_risk: ``P(q > T_U | m)``, the risk of accepting.
+        producer_risk: ``P(q <= T_U | m)``, the risk of rejecting.
+
+    References:
+        [EQ-MEAS-CONF-003], [REF-JCGM-106-2012].
+
+    """
+
+    measured: float
+    consumer_risk: float
+    producer_risk: float
+
+
+def specific_conformity_risks_relative_noise(
+    prior_density: Callable[[float], float],
+    relative_sd: float,
+    tolerance_upper: float,
+    measured: float,
+    support_upper: float,
+) -> PriorSpecificRisks:
+    """Return the specific risks at a measured value with relative noise.
+
+    The posterior of the true value is proportional to
+    ``f(q) N(m; q, (k m)^2)`` for the fixed measured value ``m``
+    [EQ-MEAS-CONF-003].
+
+    Args:
+        prior_density: Density of the true value on ``(0, inf)``.
+        relative_sd: Relative standard deviation ``k``.
+        tolerance_upper: Upper tolerance limit ``T_U``.
+        measured: The measured value ``m > 0``.
+        support_upper: Largest true value considered.
+
+    Returns:
+        The probabilities of being above and at or below the limit.
+
+    Raises:
+        ValueError: If a parameter is not positive.
+
+    References:
+        [EQ-MEAS-CONF-003], [REF-JCGM-106-2012].
+
+    """
+    k = require_finite_real(relative_sd, name="relative_sd")
+    t_u = require_finite_real(tolerance_upper, name="tolerance_upper")
+    m = require_finite_real(measured, name="measured")
+    if k <= 0.0 or t_u <= 0.0 or m <= 0.0:
+        raise ValueError(
+            "relative_sd, the limit and the measured value must be positive"
+        )
+    s = k * m
+
+    def post(q: float) -> float:
+        """Return the unnormalised posterior density of the true value.
+
+        References:
+            [EQ-MEAS-CONF-003].
+
+        """
+        return prior_density(q) * math.exp(-0.5 * ((m - q) / s) ** 2)
+
+    def mass(a: float, b: float) -> float:
+        """Integrate the unnormalised posterior, split at the measured value.
+
+        References:
+            [EQ-MEAS-CONF-003].
+
+        """
+        cuts = [a, b]
+        if a < m < b:
+            cuts = [a, m, b]
+        return math.fsum(
+            integrate(post, lo, hi, abs_tol=1e-300, rel_tol=1e-11).value
+            for lo, hi in zip(cuts[:-1], cuts[1:], strict=True)
+        )
+
+    below = mass(0.0, t_u)
+    above = mass(t_u, require_finite_real(support_upper, name="support_upper"))
+    total = below + above
+    return PriorSpecificRisks(m, above / total, below / total)
+
+
+def acceptance_limit_for_producer_risk(
+    prior_density: Callable[[float], float],
+    relative_sd: float,
+    tolerance_upper: float,
+    target: float,
+    bracket: tuple[float, float],
+    support_upper: float,
+) -> float:
+    """Return the upper acceptance limit whose global producer risk is ``target``.
+
+    The producer's risk falls as ``A_U`` rises, so the limit is the root of
+    ``R_P(A_U) - target`` in a bracket.
+
+    Args:
+        prior_density: Density of the true value on ``(0, inf)``.
+        relative_sd: Relative standard deviation ``k``.
+        tolerance_upper: Upper tolerance limit ``T_U``.
+        target: Target producer risk in ``(0, 1)``.
+        bracket: ``(low, high)`` acceptance limits whose risks straddle it.
+        support_upper: Largest true and measured value considered.
+
+    Returns:
+        The acceptance limit.
+
+    Raises:
+        ValueError: If the target is invalid or the bracket does not
+            straddle it.
+
+    References:
+        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026].
+
+    """
+    goal = require_probability(target, name="target")
+
+    def gap(a_u: float) -> float:
+        """Return the producer risk minus the target at ``a_u``.
+
+        References:
+            [EQ-MEAS-CONF-003].
+
+        """
+        risks = global_conformity_risks_relative_noise(
+            prior_density, relative_sd, tolerance_upper, a_u, support_upper
+        )
+        return risks.producer_risk - goal
+
+    return brent_root(gap, bracket[0], bracket[1], tolerance=1e-10).root

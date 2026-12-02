@@ -31345,6 +31345,96 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `measurement.detection.fieller_set`.
 - Source: [REF-FIELLER-1954].
 
+### EQ-MEAS-CAL-006 — Information criteria of a Gaussian least-squares fit
+
+`chi2 = RMSR^2 (N - k)`, `AIC = chi2 + 2 k`, `AICc = AIC + 2 k (k + 1) / (N - k - 1)`, `BIC = chi2 + k ln N`.
+
+- Domain: `chi2 >= 0` weighted residual sum of squares, `N` scalar observations, `k` fitted parameters, `N > k + 1`.
+- Meaning: the criteria select a model order; the lowest value wins. Conventions differ by a factor of two between sources, so the formulas above are the ones applied and are printed here; a selection made by a criterion is reported with the residual sequence and never silently overrides the analyst.
+- Code: `measurement.calibration_models.information_criteria`, `measurement.calibration_models.chi_square_from_rmsr`, `measurement.calibration_models.InformationCriteria`.
+- Source: [REF-AKAIKE-1974], [REF-SCHWARZ-1978], [REF-HURVICH-TSAI-1989]; the substitutions for a Fourier curve (`N = 2 m` coordinates, `k = 4 n + 2` parameters) follow [REF-JCGM-GUM-5-2026].
+
+### EQ-MEAS-CAL-007 — Area enclosed by a closed boundary
+
+`A = (1/2) sum_i (x_i y_(i+1) - x_(i+1) y_i)` for a polygon; `A = pi sum_(k=1)^(n) k (a_k d_k - b_k c_k)` for `x(t) = a_0 + sum (a_k cos kt + b_k sin kt)`, `y(t) = c_0 + sum (c_k cos kt + d_k sin kt)`, `t` in `[0, 2 pi]`.
+
+- Domain: a closed, non-self-intersecting boundary; at least three vertices, or at least one Fourier harmonic.
+- Meaning: the sign is the orientation: positive for a counterclockwise boundary, negative for a clockwise one. The enclosed area is the absolute value; the orientation is part of the model, because a formula that returns the area with the opposite sign for a counterclockwise boundary is otherwise silently wrong.
+- Code: `measurement.calibration_models.polygon_area`, `measurement.calibration_models.fourier_curve_area`, `measurement.calibration_models.ClosedCurveArea`.
+- Source: Green's theorem applied to the boundary integral `(1/2) oint (x dy - y dx)`, derived here; the example is [REF-JCGM-GUM-5-2026].
+
+### EQ-MEAS-CAL-008 — Profiled errors-in-variables slope through the origin
+
+`S(beta) = sum_j (x_j - beta r_j)^2 / (u^2(x_j) + beta^2 u^2(r_j))`, `rho_j = (beta x_j / u^2(x_j) + r_j / u^2(r_j)) / (beta^2 / u^2(x_j) + 1 / u^2(r_j))`, `xi_j = beta rho_j`, `u^2(beta) = 2 / S''(beta)`.
+
+- Domain: `x_j` with positive uncertainties `u(x_j)`, positive responses `r_j` with positive uncertainties `u(r_j)`, `n >= 2` points, a model without intercept.
+- Meaning: minimizing `sum (x_j - beta rho_j)^2 / u^2(x_j) + (r_j - rho_j)^2 / u^2(r_j)` over the true responses `rho_j` leaves the one-dimensional criterion `S(beta)`. Dropping the intercept is a recorded model choice. The uncertainty from the curvature of `S` is a first-order value; a seeded Monte Carlo around the fitted true values is the check.
+- Code: `measurement.calibration_models.proportional_eiv_fit`, `measurement.calibration_models.ProportionalEIVFit`, `measurement.calibration_models.proportional_eiv_monte_carlo`.
+- Source: [REF-POSSOLO-2015] (gas analysis example); the profile is derived here from the stated criterion.
+
+### EQ-MEAS-CAL-009 — Degree tests and inversion of a calibration polynomial
+
+`F_d = (RSS_(d-1) - RSS_d) / (RSS_d / (n - d - 1))` against `F(1, n - d - 1)`; `t_k = beta_k / u(beta_k)` against `t(n - d - 1)`; `f(x) = z_0` solved for `x`, the answer being the unique real root in the calibrated range.
+
+- Domain: least-squares polynomial fits of degrees `d - 1` and `d` to the same `n > d + 1` points.
+- Meaning: the nested F test of the highest coefficient equals its squared t test. A polynomial of degree `d` has up to `d` real roots; the analysis function returns the root inside the calibrated range and fails explicitly when none or more than one lies there, listing all roots.
+- Code: `measurement.calibration_models.polynomial_degree_tests`, `measurement.calibration_models.polynomial_coefficient_tests`, `measurement.calibration_models.real_polynomial_roots`, `measurement.calibration_models.invert_polynomial_in_range`, `measurement.calibration_models.CalibrationInversionError`.
+- Source: standard linear-model theory, derived here; the example is [REF-POSSOLO-2015].
+
+### EQ-MEAS-CAL-010 — Poisson mean with a Jeffreys prior and its goodness of fit
+
+`lambda | counts ~ Gamma(s + 1/2, m)` with `s = sum k_i`, `m` regions, from the likelihood `prod lambda^(k_i) e^(-lambda)` and the prior `lambda^(-1/2)`; `chi2 = sum_c (O_c - E_c)^2 / E_c` with `E_c = m P(class c | lambda = s / m)`, `dof = classes - 2`.
+
+- Domain: non-negative integer counts per region, `m >= 1`; classes pooled until each expected count is at least five.
+- Meaning: the posterior is exact and needs no Monte Carlo; its mean is `(s + 1/2) / m`, its standard deviation `sqrt(s + 1/2) / m`. The open last class takes the observed frequency of the largest tabulated count.
+- Code: `measurement.calibration_models.poisson_jeffreys_posterior`, `measurement.calibration_models.poisson_goodness_of_fit`, `measurement.calibration_models.PoissonJeffreysPosterior`, `measurement.calibration_models.PoissonGoodnessOfFit`.
+- Source: conjugate gamma-Poisson update, derived here; the example is [REF-POSSOLO-2015].
+
+### EQ-MEAS-CAL-011 — Ratio of logistic-regression coefficients
+
+`logit p(x) = a + b x`, `v50 = -a / b`, `u^2(v50) = v_aa / b^2 + a^2 v_bb / b^4 - 2 a v_ab / b^3`, Fieller set of EQ-MEAS-DET-003 with `num = -a`, `den = b`, `v12 = -v_ab`; profile drop `D(v) = l(a, b) - max_c l(c (x - v))`; limit `D(infinity) = l(a, b) - l_0`.
+
+- Domain: zero-one outcomes with both values present and no separation; `l_0 = k ln(k / n) + (n - k) ln(1 - k / n)`.
+- Meaning: the 95 % Fieller set is unbounded when `b^2 < z^2 v_bb`, and the profile-likelihood set is unbounded when `D(infinity) < chi2_(1, 0.95) / 2`; the delta-method value describes curvature at the estimate, not a confidence statement. The parametric bootstrap over all `2^n` outcome patterns is exact; patterns without a finite maximum-likelihood estimate are counted and reported.
+- Code: `measurement.calibration_models.logistic_ratio_fit`, `measurement.calibration_models.LogisticRatioFit`, `measurement.calibration_models.ProfileRatioSet`, `measurement.calibration_models.ExactRatioBootstrap`.
+- Source: [REF-MCCULLAGH-NELDER-1989] for the logistic model, [REF-FIELLER-1954] for the set, [REF-EFRON-1979] for the bootstrap; applied as in [REF-POSSOLO-2015].
+
+### EQ-MEAS-CAL-012 — Guenther-Possolo calibration criterion
+
+`S(b_0, b_1, rho) = sum_i (c_i - b_0 - b_1 rho_i)^2 / u^2(c_i) + (nu + 1) ln(1 + (r_i - rho_i)^2 / (nu u^2(r_i)))`, assigned amount `c = b_0 + b_1 r`.
+
+- Domain: standards with amount fractions `c_i`, uncertainties `u(c_i) > 0`, mean ratios `r_i` with uncertainties `u(r_i) > 0` that have `nu` degrees of freedom; at least three standards.
+- Meaning: amounts are Gaussian and the ratio errors are Student-t, so a ratio whose uncertainty rests on few repeats is down-weighted less sharply than by a squared residual. Removing outlying ratios by the boxplot rule is part of the procedure and is returned with the result. The total uncertainty is evaluated by Monte Carlo with chi-square perturbed ratio uncertainties.
+- Code: `measurement.calibration_models.guenther_possolo_fit`, `measurement.calibration_models.GuentherPossoloFit`, `measurement.calibration_models.guenther_possolo_monte_carlo`, `measurement.calibration_models.boxplot_rule`.
+- Source: [REF-POSSOLO-2015] (sulfur dioxide standard example).
+
+### EQ-MEAS-CAL-013 — Line through the origin with propagated uncertainty
+
+`beta = sum w_i x_i ybar_i / sum w_i x_i^2`, `c_i = w_i x_i / sum w x^2`, `u^2(beta) = sum c_i^2 s_i^2 / n_i`, `nu_eff = u^4(beta) / sum (c_i^4 s_i^4 / n_i^2) / (n_i - 1)`, interval `beta -/+ t_(nu) u(beta)`.
+
+- Domain: exact reference values `x_i`, level means `ybar_i` of `n_i >= 2` indications with standard deviations `s_i > 0`; weights `w_i = n_i` (ordinary least squares on the individual indications) or `w_i = n_i / s_i^2` (inverse variance).
+- Meaning: the choice of weights is part of the measurement model and is recorded in the result; the two estimates can differ by more than their stated uncertainties. The Welch-Satterthwaite degrees of freedom are non-integer and a published interval may have used a rounded value, which the interval method accepts as an argument.
+- Code: `measurement.calibration_models.origin_line_fit`, `measurement.calibration_models.OriginLineFit`.
+- Source: [REF-JCGM-GUM-5-2026], with [REF-WELCH-1947] and [REF-SATTERTHWAITE-1946].
+
+### EQ-MEAS-CAL-014 — Marginal posterior of the slope with unknown level variances
+
+`p(beta | data) ~ N(beta; m_0, s_0^2) prod_i (b_i + Q_i / 2)^(-(a + n_i / 2))` with `Q_i = (n_i - 1) s_i^2 + n_i (ybar_i - beta x_i)^2`, and `p(beta | data) ~ N(beta; m_0, s_0^2) prod_i Q_i^(-n_i / 2)` for the prior `1 / sigma_i^2`.
+
+- Domain: levels as in EQ-MEAS-CAL-013, an inverse-gamma prior `(a, b_i)` on each variance or the non-informative prior, a normal prior of `beta`.
+- Meaning: integrating each level's variance out leaves a one-dimensional density that is normalized by quadrature; the posterior mean, standard deviation and equal-tailed interval follow. Taking `b_i` from the observed `s_i^2` uses the data twice and is available only to reproduce a published illustration.
+- Code: `measurement.calibration_models.origin_line_posterior`, `measurement.calibration_models.ScalarPosterior`.
+- Source: normal-inverse-gamma marginalization, derived here; the example is [REF-JCGM-GUM-5-2026].
+
+### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
+
+`h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.
+
+- Domain: a density `f` of the positive measurand, relative standard deviation `0 < k <= 0.08`, upper tolerance limit `T` and acceptance limit `A`, a finite upper bound of the support that carries negligible prior mass.
+- Meaning: the standard deviation of the likelihood scales with the measured value `m`, so `h` is not a normalized generative model in `m`; `C` differs from one (1.00497 for the lognormal prior of the air-quality example) and the risks are divided by it. With `w = q / m` the likelihood mass of a range of `m` is a difference of one function of `w` that does not depend on `q`, which makes the double integral a single quadrature. The acceptance limit for a target producer risk is found by root finding.
+- Code: `risk.conformity.global_conformity_risks_relative_noise`, `risk.conformity.specific_conformity_risks_relative_noise`, `risk.conformity.acceptance_limit_for_producer_risk`, `risk.conformity.PriorConformityRisks`, `risk.conformity.PriorSpecificRisks`.
+- Source: [REF-JCGM-GUM-5-2026] for the model, [REF-JCGM-106-2012] for the risk definitions; the substitution `w = q / m` is derived here.
+
 ### EQ-MEAS-CONF-002 — Global consumer's and producer's risks
 
 `R_C = int_{q not in [L, U]} f(q) P_A(q) dq`, `R_P = int_{L}^{U} f(q) (1 - P_A(q)) dq`, `P_A(q) = Phi((A_U - q) / u_m) - Phi((A_L - q) / u_m)`, `f = N(mu_p, s_p^2)`.
