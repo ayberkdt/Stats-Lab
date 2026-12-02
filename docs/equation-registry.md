@@ -32001,6 +32001,51 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Code: `design.measurement_design.calibration_information_gain`, `design.measurement_design.search_calibration_allocation`, `design.measurement_design.AllocationScore`, `design.measurement_design.AllocationSearch`.
 - Source: derived here from the Gaussian posterior precision; [REF-LINDLEY-1956] for the information gain, [REF-NEMHAUSER-WOLSEY-FISHER-1978] for the submodularity setting.
 
+### EQ-MEAS-DES-007 — Fisher information of a quantized Gaussian reading
+
+`I_q(mu) = sum_k (dP_k / dmu)^2 / P_k`, `P_k = Phi(b_k) - Phi(a_k)`, `a_k = (l_k - mu) / s`, `b_k = (u_k - mu) / s`, `dP_k / dmu = (phi(a_k) - phi(b_k)) / s`; ratio `I_q s^2`; for fine steps `1 - I_q s^2 ~ h^2 / (12 s^2)`.
+
+- Domain: step `h > 0`, `s > 0`; code `k` covers `[o + (k - 1/2) h, o + (k + 1/2) h)`, clipped end codes extend to infinity.
+- Meaning: the exact sum over codes; `I_q <= 1 / s^2` and the ratio tends to one as `h / s` tends to zero. Five saturating codes at `mu = 1.2`, `s = 0.6`, `h = 1` keep 2.171342 of 2.777778 (ratio 0.781683, FX-04-ADC).
+- Code: `design.measurement_design_ext.quantized_gaussian_fisher_information`, `design.measurement_design_ext.QuantizedFisherInformation`.
+- Source: derived here from the code probabilities of EQ-MEAS-INST-001; [REF-COVER-THOMAS-2006] for the data-processing inequality.
+
+### EQ-MEAS-DES-008 — Schur complement of the Fisher information for the parameters of interest
+
+`I_eff = I_tt - I_tp (I_pp + L)^-1 I_pt`, `I_eff^-1 = (I^-1)_tt` for `L = 0`; retained fraction `(det I_eff / det I_tt)^(1/q)`.
+
+- Domain: symmetric positive-definite `I` split into interest `t` (size `q`) and nuisance `p`; `L` an optional symmetric positive semi-definite prior precision of the nuisance block.
+- Meaning: the information about `t` when `p` is estimated too; a singular `I_pp` means the nuisance is not estimable and a prior precision is required. Runs at 0, 1, 2 of a straight line give slope information 5 if the intercept is known and 2 after eliminating it (retained fraction 0.4).
+- Code: `design.measurement_design_ext.schur_complement_information`, `design.measurement_design_ext.NuisanceElimination`.
+- Source: derived here from the block inverse; [REF-PUKELSHEIM-2006] for information matrices of parameter subsets.
+
+### EQ-MEAS-DES-009 — Joint versus physics-only information gain with a nuisance
+
+`y = A theta + B phi + e`; joint `EIG = 1/2 log det(I + S J' R^-1 J)`, `J = [A B]`, `S = diag(S_t, S_p)`; physics-only `EIG_t = 1/2 log det(I + S_t A' (R + B S_p B')^-1 A)`; chain rule `EIG = EIG_t + 1/2 log det(I + S_p B' R^-1 B)`. Shared offset (`A = B = 1`, `n` readings): joint `1/2 ln(1 + n (v + s) / r)`.
+
+- Domain: SPD `S_t`, `S_p`, diagonal `R`; `v, s, r > 0`, integer `n >= 0`.
+- Meaning: the joint gain also credits information about the nuisance and grows without bound in `n`, while the physics-only gain stops at `1/2 ln(1 + v / s)`. For `v = 4`, `r = 1`, `s = 0.5` and `n = 1` the joint gain is 0.852374 against 0.649641 about `theta` alone (FX-12-EIG-SHARED-OFFSET).
+- Code: `design.measurement_design_ext.nuisance_information_gain`, `design.measurement_design_ext.shared_offset_joint_information_gain`, `design.measurement_design_ext.NuisanceInformationGain`.
+- Source: derived here from the Gaussian log-determinant form; [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the expected information gain.
+
+### EQ-MEAS-DES-010 — Exact design under a cost budget by constrained exchange
+
+`max log det sum_i f(x_i) f(x_i)' / s(x_i)` over `n` runs with `sum_i c(x_i) <= B`; exchange of run `i` for candidate `x` is allowed when `C - c(x_i) + c(x) <= B`; efficiency `(det M / det M*)^(1/p)` against the unconstrained approximate optimum `M*`.
+
+- Domain: finite distinct candidates, costs `c >= 0`, `n c_min <= B`.
+- Meaning: the score never decreases along the search, the total cost stays within `B`, and the efficiency states how far the affordable exact design is from the unconstrained approximate optimum (an upper bound that ignores both the budget and integer runs).
+- Code: `design.measurement_design_ext.budgeted_exchange_design`, `design.measurement_design_ext.BudgetedExchangeResult`, `design.measurement_design_ext.CostLine`.
+- Source: derived here from the Fedorov exchange; [REF-FEDOROV-1972] and [REF-ATKINSON-DONEV-TOBIAS-2007].
+
+### EQ-MEAS-DES-011 — One-step-ahead sequential design for a linear-Gaussian model
+
+`gain(x) = 1/2 ln(1 + a(x)' S a(x) / s(x))`; `g = S a`, `c = s + a' S a`; `m' = m + g (y - a' m) / c`, `S' = S - g g' / c`; the step gains add up to `1/2 log det S_0 - 1/2 log det S_n`.
+
+- Domain: SPD `S`, `s(x) > 0`.
+- Meaning: the next reading maximizes the exact expected information gain on the current posterior; the gain does not depend on the posterior mean, so the points do not depend on the readings.
+- Code: `design.measurement_design_ext.next_measurement_choice`, `design.measurement_design_ext.linear_gaussian_posterior_update`, `design.measurement_design_ext.simulate_sequential_design`, `design.measurement_design_ext.SequentialChoice`, `design.measurement_design_ext.SequentialStep`, `design.measurement_design_ext.SequentialRun`.
+- Source: derived here from the Gaussian posterior update; [REF-LINDLEY-1956] for the information gain.
+
 ## Prospective planning: power, precision and sequential looks (ADR-0153)
 
 ### EQ-MEAS-PLAN-001 — One-way ANOVA power from the noncentral F distribution

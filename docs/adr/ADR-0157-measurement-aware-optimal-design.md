@@ -107,3 +107,108 @@ Old Gaussian APIs are unchanged.
 References: [REF-LINDLEY-1956], [REF-PUKELSHEIM-2006],
 [REF-KIEFER-WOLFOWITZ-1960], [REF-NEMHAUSER-WOLSEY-FISHER-1978],
 [REF-PUKELSHEIM-RIEDER-1992].
+
+## Amendment: quantized information, nuisance elimination, budgeted and sequential design
+
+- Date: 2026-12-02
+
+### Context
+
+The first implementation left four items of work package 12 open: the Fisher
+information of a quantized observation, the elimination of nuisance
+parameters, exact designs under a cost budget and adaptive choice of the
+next measurement.
+
+### Decision
+
+1. **New module `design.measurement_design_ext` (layer 5), standard library
+   only.** It reuses `design.bayesian.linear_gaussian_information_gain`,
+   `design.classical` (`ExactDesign`, `d_efficiency`),
+   `design.measurement_design.MeasurementAwareDesignProblem` and `linalg`.
+   As in the first decision, `measurement.*` is not imported: the quantized
+   information is computed from the code probabilities directly (the same sum
+   as `measurement.instruments.Quantizer.fisher_information`, which the
+   tests use as an independent check).
+2. **Quantized Fisher information** (EQ-MEAS-DES-007): the exact sum
+   `sum_k (dP_k / dmu)^2 / P_k` over the codes of a uniform quantizer with
+   optional saturation, and its ratio to `1 / sigma^2`. Without clipping the
+   sum covers `mu +- 40 sigma`; more than two million codes are refused.
+3. **Nuisance elimination** (EQ-MEAS-DES-008, EQ-MEAS-DES-009): the Schur
+   complement with an optional prior precision for a singular nuisance block
+   (a singular block without a prior is an estimability error, not a silent
+   pseudo-inverse), and the joint and physics-only information gain of a
+   linear-Gaussian model with the closed form `1/2 ln(1 + n (v + s) / r)` for
+   a shared offset.
+4. **Budgeted exchange** (EQ-MEAS-DES-010): `n` runs, a cost per candidate and
+   a budget. The start is a greedy forward construction that always leaves
+   enough budget for the remaining runs at the cheapest candidate, or a
+   user-supplied feasible exact design; best-improvement point exchange keeps
+   the cost within the budget. The result carries a cost record and the
+   D-efficiency against the unconstrained approximate optimum from
+   `MeasurementAwareDesignProblem.d_optimal`.
+5. **Sequential design** (EQ-MEAS-DES-011): the next point maximizes
+   `1/2 ln(1 + a' S a / s)` on the current posterior; the update is the
+   rank-one Kalman step; the simulation uses `random.Random(seed)` for the
+   readings only.
+
+### Consequences
+
+- The efficiency is measured against an optimum that ignores the budget and
+  integer runs, so it is a lower bound on how well the budget could be
+  spent, not the efficiency against the best affordable exact design. The
+  reference is computed to the tolerance of the multiplicative algorithm, so
+  the reported efficiency can exceed one by about `1e-6` (1.0000003 for the
+  quadratic model with an ample budget).
+- The exchange is a local search; on the five-point grid of the tests it
+  reaches the global optimum found by enumeration, which is not guaranteed in
+  general.
+- The sequential rule is myopic: it maximizes the gain of the next reading
+  only, scores all parameters together (no goal contrast) and, because the
+  posterior covariance does not depend on the readings, selects the same
+  points for every seed and truth in a linear-Gaussian model. Nonlinear
+  models, goal-oriented criteria and Monte Carlo estimators of the expected
+  information gain remain open in work package 12.
+- The quantized information is for Gaussian noise before a uniform
+  quantizer; other noise laws and non-uniform codes are not covered.
+
+### Verification evidence
+
+`tests/test_measurement_design_ext.py`, with fixture IDs in the test names:
+
+- FX-04-ADC: code probabilities 3.397673125e-06, 0.002299868459,
+  0.1193692384, 0.5697899567, 0.3085375387; quantized information
+  2.171342016 (computed 2.171342016), analog 2.777777778, ratio 0.7816831257
+  (computed 0.781683126); equal to `Quantizer.fisher_information` at relative
+  1e-12 and to a central-difference evaluation of the code probabilities
+  within 1e-6; the ratio stays at most one for several steps, offsets and
+  means; `1 - ratio` agrees with `h^2 / 12` within 1 percent for steps 0.1
+  and 0.01 and the ratio falls from 0.99999 (step 0.01) to 0.754 (step 2)
+  at `mu = 1.2`, `sigma = 1`.
+- FX-12-EIG-SHARED-OFFSET: physics-only gain with a nuisance offset
+  0.6496414921, 0.9521187263 and 1.056482117 for 1, 5 and 20 readings; the
+  joint gain `1/2 ln(1 + n (v + s) / r)` (0.852374, 1.578500, 2.255430)
+  equals the matrix formula at relative 1e-12, exceeds the limit
+  1.098612289 for large `n`; the chain rule joint = physics-only + gain about
+  the nuisance given theta holds for a two-by-two model.
+- Schur complement: inverse equals the block of `I^-1` at 1e-12 for four
+  interest sets of a 4 by 4 matrix; runs at 0, 1, 2 give slope information 5
+  reduced to 2 (fraction 0.4); a singular nuisance block is rejected and
+  accepted with a prior precision.
+- FX-12-DOPT-QUADRATIC: six runs with an ample budget give counts 2, 2, 2 at
+  -1, 0, 1 with `det M = 0.1481481481` (4/27) and efficiency 1 within 1e-5;
+  with costs `1 + 2 |x|` a budget of 9 gives efficiency 0.4127 and a budget
+  of 12 gives 0.9086; total cost never exceeds the budget; a poor feasible
+  start is improved and a converged design is a fixed point; enumeration on
+  a five-point grid gives the same optimum.
+- FX-12-EIG-SCALAR: the one-step gain with prior variance 4 and noise
+  variance 1 is 0.8047189562; the chosen point equals the brute-force argmax
+  of `linear_gaussian_information_gain` for three posteriors; the rank-one
+  posterior equals the batch posterior at 1e-10; the step gains add up to the
+  batch gain of the chosen rows at relative 1e-10; the same seed reproduces a
+  run and different seeds give the same points; 200 simulated readings give
+  a posterior mean within four posterior standard deviations of the truth.
+
+References: [REF-LINDLEY-1956], [REF-CHALONER-VERDINELLI-1995],
+[REF-FEDOROV-1972], [REF-ATKINSON-DONEV-TOBIAS-2007], [REF-PUKELSHEIM-2006],
+[REF-COVER-THOMAS-2006].
+

@@ -94,6 +94,12 @@ designs with condition-dependent noise and their equivalence-theorem
 certificates, rounding with the efficiency loss stated, and the split of a
 budget between calibration and repeated readings.
 
+``measurement_design_ext`` (experimental) extends it with the Fisher
+information of a quantized Gaussian reading and its ratio to the analog
+information, the Schur complement for nuisance parameters with the joint
+against physics-only information gain, an exact design under a cost budget
+by constrained exchange, and one-step-ahead sequential design.
+
 Guide: docs/foundations/experimental-design.md
 
 References:
@@ -245,6 +251,24 @@ from .measurement_design import (
     shared_offset_information_gain,
     shared_offset_information_limit,
 )
+from .measurement_design_ext import (
+    BudgetedExchangeResult,
+    CostLine,
+    NuisanceElimination,
+    NuisanceInformationGain,
+    QuantizedFisherInformation,
+    SequentialChoice,
+    SequentialRun,
+    SequentialStep,
+    budgeted_exchange_design,
+    linear_gaussian_posterior_update,
+    next_measurement_choice,
+    nuisance_information_gain,
+    quantized_gaussian_fisher_information,
+    schur_complement_information,
+    shared_offset_joint_information_gain,
+    simulate_sequential_design,
+)
 from .mixtures import (
     ScheffeFit,
     check_mixture,
@@ -348,6 +372,22 @@ __all__ = [
     "shared_offset_covariance",
     "shared_offset_information_gain",
     "shared_offset_information_limit",
+    "BudgetedExchangeResult",
+    "CostLine",
+    "NuisanceElimination",
+    "NuisanceInformationGain",
+    "QuantizedFisherInformation",
+    "SequentialChoice",
+    "SequentialRun",
+    "SequentialStep",
+    "budgeted_exchange_design",
+    "linear_gaussian_posterior_update",
+    "next_measurement_choice",
+    "nuisance_information_gain",
+    "quantized_gaussian_fisher_information",
+    "schur_complement_information",
+    "shared_offset_joint_information_gain",
+    "simulate_sequential_design",
     "IHCPSensorCandidate",
     "IHCPDesignProblem",
     "IHCPDesignEvaluation",
