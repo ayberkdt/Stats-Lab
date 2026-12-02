@@ -385,6 +385,15 @@ from .dcc_io import (
     read_dcc_file,
     write_dcc,
 )
+from .deconvolution_regularized import (
+    RegularizedDeconvolution,
+    UncertainOperatorDeconvolution,
+    WienerDeconvolution,
+    circulant_matrix,
+    regularized_deconvolution,
+    uncertain_operator_deconvolution,
+    wiener_deconvolution,
+)
 from .detection import (
     FiellerSet,
     NormalDetectionLimits,
@@ -399,15 +408,6 @@ from .drift_models import (
     fitted_drift_risks,
     holdout_drift_check,
     recalibration_interval_from_fit,
-)
-from .deconvolution_regularized import (
-    RegularizedDeconvolution,
-    UncertainOperatorDeconvolution,
-    WienerDeconvolution,
-    circulant_matrix,
-    regularized_deconvolution,
-    uncertain_operator_deconvolution,
-    wiener_deconvolution,
 )
 from .dynamic_calibration import (
     Deconvolution,
