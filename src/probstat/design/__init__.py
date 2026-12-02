@@ -82,6 +82,13 @@ designs with Scheffe models; ``factorial`` also searches for minimum
 aberration fractions, augments fractions with foldovers and gives
 randomization tests of factorial effects.
 
+``split_plot_kr`` (experimental) analyses unbalanced split-plot layouts with
+the REML cell-means model and Kenward-Roger tests of the whole-plot factor,
+the split-plot factor and their interaction (equal to the classical analysis
+of variance when the layout is balanced), and fits crossover models with
+direct, first- and second-order carryover effects in exact arithmetic, with
+extra-period and complete designs and pair counts at lag 1 and 2.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -636,6 +643,19 @@ from .split_plot import (
     split_plot_randomization_test,
     split_plot_reml,
 )
+from .split_plot_kr import (
+    ClassicalSplitPlotTest,
+    CrossoverCarryoverFit,
+    LagBalance,
+    SplitPlotEffectTest,
+    SplitPlotKRFit,
+    analyze_crossover_carryover,
+    analyze_split_plot_kr,
+    classical_split_plot_anova,
+    complete_permutation_design,
+    extra_period_design,
+    lag_balance,
+)
 
 __all__ = [
     "AllocationScore",
@@ -1063,4 +1083,15 @@ __all__ = [
     "normal_wald_approximation",
     "one_sided_futility_plan",
     "sequential_plan_table",
+    "ClassicalSplitPlotTest",
+    "CrossoverCarryoverFit",
+    "LagBalance",
+    "SplitPlotEffectTest",
+    "SplitPlotKRFit",
+    "analyze_crossover_carryover",
+    "analyze_split_plot_kr",
+    "classical_split_plot_anova",
+    "complete_permutation_design",
+    "extra_period_design",
+    "lag_balance",
 ]
