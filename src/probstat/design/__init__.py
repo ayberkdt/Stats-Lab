@@ -85,7 +85,9 @@ randomization tests of factorial effects.
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
-reported next to their exact power.
+reported next to their exact power. ``assurance_criteria`` adds assurance
+under posterior-probability, interval-width and decision-loss success
+criteria for a normal mean, with a sample-size search.
 
 ``measurement_design`` (experimental) scores experiments with the
 observation chain: information saturation from a shared offset, Fisher
@@ -232,6 +234,23 @@ from .classical import (
     information_matrix,
     polynomial_basis,
     standardized_variances,
+)
+from .assurance_criteria import (
+    AssuranceSampleSize,
+    CriterionMonteCarlo,
+    NormalMeanPriors,
+    assurance_sample_size,
+    decision_loss_assurance,
+    decision_loss_sample_size,
+    monte_carlo_decision_loss_assurance,
+    monte_carlo_posterior_probability_assurance,
+    monte_carlo_unknown_variance_width_assurance,
+    posterior_probability_assurance,
+    posterior_probability_sample_size,
+    unknown_variance_width_assurance,
+    unknown_variance_width_sample_size,
+    width_assurance,
+    width_sample_size,
 )
 from .confidence_sequences import (
     EProcess,
@@ -802,6 +821,21 @@ __all__ = [
     "shared_bias_sample_size",
     "shift_sample_size",
     "tost_power",
+    "AssuranceSampleSize",
+    "CriterionMonteCarlo",
+    "NormalMeanPriors",
+    "assurance_sample_size",
+    "decision_loss_assurance",
+    "decision_loss_sample_size",
+    "monte_carlo_decision_loss_assurance",
+    "monte_carlo_posterior_probability_assurance",
+    "monte_carlo_unknown_variance_width_assurance",
+    "posterior_probability_assurance",
+    "posterior_probability_sample_size",
+    "unknown_variance_width_assurance",
+    "unknown_variance_width_sample_size",
+    "width_assurance",
+    "width_sample_size",
     "PlanningAssumption",
     "PlanningReport",
     "PlanningResult",

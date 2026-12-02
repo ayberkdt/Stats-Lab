@@ -32957,7 +32957,7 @@ Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation 
 `assurance = E_pi[power(theta)] = int Phi(theta sqrt(n) / sigma - z_{1-alpha}) pi(d theta)`, estimated by `(1/R) sum_r power(theta_r)`, `theta_r ~ pi`, with `MCSE = sd(power(theta_r)) / sqrt(R)`; normal mixture `pi = sum_j w_j N(m_j, s_j^2)` gives `sum_j w_j Phi((m_j - z_{1-alpha} sigma / sqrt(n)) / sqrt(s_j^2 + sigma^2 / n))`; Student t prior `theta = loc + scale T_df`.
 
 - Domain: one-sided z test of level `alpha` in `(0, 1)` with known `sigma > 0` and `n >= 1` readings, design prior a normal mixture (weights summing to one, non-negative deviations) or a scaled Student t (`scale > 0`, `df > 0`), `2 <= R <= 2000000` draws.
-- Meaning: the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] with the frequentist rejection of the z test as success criterion; averaging the power over prior draws has less variance than averaging simulated rejections. A single mixture component equals EQ-MEAS-PLAN-007, a Student t prior with very many degrees of freedom tends to it, and the mixture closed form follows from the linearity of the expectation. The posterior-probability, width and decision-loss success criteria, prior sensitivity reports and inner-approximation diagnostics of the roadmap are not implemented.
+- Meaning: the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] with the frequentist rejection of the z test as success criterion; averaging the power over prior draws has less variance than averaging simulated rejections. A single mixture component equals EQ-MEAS-PLAN-007, a Student t prior with very many degrees of freedom tends to it, and the mixture closed form follows from the linearity of the expectation. The posterior-probability, width and decision-loss success criteria are EQ-MEAS-PLAN-018 to EQ-MEAS-PLAN-020; prior sensitivity reports and inner-approximation diagnostics of the roadmap are not implemented.
 - Code: `design.confidence_sequences.monte_carlo_assurance`, `design.confidence_sequences.MonteCarloAssurance`, `design.confidence_sequences.mixture_assurance`, `design.confidence_sequences.MixtureDesignPrior`, `design.confidence_sequences.StudentTDesignPrior`.
 - Source: prior expectation of the power as defined in [REF-OHAGAN-STEVENS-CAMPBELL-2005]; the Monte Carlo estimator and its error are the standard sample mean, checked against the closed form and against Simpson quadrature of the t prior.
 
@@ -32970,6 +32970,42 @@ Sequential plan: " + canonical JSON {alpha, boundaries, information_fractions, r
 - Meaning: attaching a plan to an `ExperimentProtocol` makes the looks, the rule and the boundaries part of the fingerprint of EQ-MEAS-DOE-014, so any change of the plan is a change of the protocol and an amendment. The declared boundaries must reproduce from the rule within 1e-6 before they are attached, and the plan is read back from the analysis text and checked to be canonical. Two-sided plans only; futility boundaries and one-sided plans are not part of the plan.
 - Code: `design.confidence_sequences.sequential_plan`, `design.confidence_sequences.SequentialPlan`, `design.confidence_sequences.attach_sequential_plan`, `design.confidence_sequences.sequential_plan_of`.
 - Source: boundaries of [REF-LAN-DEMETS-1983] (spending) and EQ-MEAS-PLAN-005 (constant families); the protocol fingerprint of EQ-MEAS-DOE-014; the link is a design decision of this library.
+
+### EQ-MEAS-PLAN-018 — Assurance under a posterior-probability criterion
+
+`success = {P(theta > theta_0 | data) > gamma} = {mu_n > theta_0 + z_gamma tau}`; `p = 1/s_a^2 + n/sigma^2`, `tau = p^(-1/2)`, `mu_n = (m_a/s_a^2 + n xbar/sigma^2)/p`; under the design prior `mu_n ~ N(M, V)` with `M = (m_a/s_a^2 + n m_d/sigma^2)/p`, `V = (n/(sigma^2 p))^2 (s_d^2 + sigma^2/n)`; `assurance = Phi((M - theta_0 - z_gamma tau) / sqrt(V))`.
+
+- Domain: readings `x_i ~ N(theta, sigma^2)` with known `sigma > 0`, design prior `theta ~ N(m_d, s_d^2)` with `s_d >= 0`, normal analysis prior `N(m_a, s_a^2)` with `s_a > 0` or the flat prior `s_a = inf`, `n >= 1`, `gamma` strictly in `(0, 1)`.
+- Meaning: the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] with a Bayesian success criterion; the design prior (what the planner believes) and the analysis prior (what the analysis uses) are separate arguments. The posterior sd does not depend on the data, so success is a half-line for the normal posterior mean `mu_n`. With the flat analysis prior `mu_n = xbar` and the assurance equals EQ-MEAS-PLAN-007 for design mean `m_d - theta_0` and level `1 - gamma`. The assurance is a probability averaged over the design prior and is not the power at any single effect. A simulation of studies (effect, sample mean, posterior) gives a binomial standard error.
+- Code: `design.assurance_criteria.posterior_probability_assurance`, `design.assurance_criteria.NormalMeanPriors`, `design.assurance_criteria.monte_carlo_posterior_probability_assurance`, `design.assurance_criteria.CriterionMonteCarlo`.
+- Source: the normal-normal conjugate update and the linearity of the normal law of `xbar` derived here; the success criterion is that of the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] (abstract read) with posterior probability instead of rejection.
+
+### EQ-MEAS-PLAN-019 — Assurance under a width criterion
+
+Known variance: `width = 2 z_{1-alpha/2} tau`, deterministic, `assurance = 1{width < w}`; unknown variance, confidence interval `xbar +- t_{1-alpha/2, n-1} S/sqrt(n)`: `assurance = P(S^2 < (w sqrt(n) / (2 t))^2) = P_chi2(n-1)((n-1) w^2 n / (4 t^2 sigma^2))`, the regularized lower incomplete gamma function `P((n-1)/2, x/2)` with `x` the argument.
+
+- Domain: `w > 0`, `alpha` strictly in `(0, 1)`; known variance as in EQ-MEAS-PLAN-018 (flat analysis prior: `2 z sigma/sqrt(n)`); unknown variance with planning value `sigma > 0` and `n >= 2`.
+- Meaning: with known `sigma` the posterior width does not depend on the data, so the assurance is zero or one and the smallest `n` is a deterministic threshold; with unknown `sigma` the width is random through the sample variance, whose scaled law `(n-1) S^2/sigma^2 ~ chi-square(n-1)` is exact for normal readings. The probability is evaluated at a planning value of `sigma`, not averaged over a prior for `sigma`. It need not be monotone in `n` for a handful of readings, because the t quantile is large there; the sample-size scan reports this.
+- Code: `design.assurance_criteria.width_assurance`, `design.assurance_criteria.unknown_variance_width_assurance`, `design.assurance_criteria.monte_carlo_unknown_variance_width_assurance`.
+- Source: the chi-square law of the sample variance of normal readings (standard result, derived here; checked by simulation); the width criterion is one of the success criteria named in the roadmap section B4.
+
+### EQ-MEAS-PLAN-020 — Assurance under a decision-loss criterion
+
+Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - theta_0)^+`; with posterior `N(mu, tau^2)` and `g(d) = d Phi(d) + phi(d)`, the expected losses are `tau c_go g((theta_0 - mu)/tau)` and `tau c_stop g((mu - theta_0)/tau)`; Bayes loss `l(mu) = tau min(...)`; success `l(mu_n) < L`. `l` increases up to `mu*` (where `c_stop g(u) = c_go g(-u)`, `u = (mu* - theta_0)/tau`) and decreases after it, so `assurance = Phi((a - M)/sqrt(V)) + 1 - Phi((b - M)/sqrt(V))` with `a < mu* < b` the roots of `l = L`, or one when `L >= l(mu*)`.
+
+- Domain: as EQ-MEAS-PLAN-018 with `c_go, c_stop, L > 0`.
+- Meaning: the expected loss of the action an analyst would choose after the data, below a threshold; roots are found by bisection of monotone functions (closed form up to that one-dimensional root search). The first-order loss `g` is evaluated from `erfc` and, below `-10`, by its asymptotic series (relative error under 1e-9); roots are sought within thirty posterior sds of `theta_0`. A simulation that evaluates the loss study by study checks the roots.
+- Code: `design.assurance_criteria.decision_loss_assurance`, `design.assurance_criteria.monte_carlo_decision_loss_assurance`.
+- Source: the two-action linear loss and the first-order normal loss function as in [REF-RAIFFA-SCHLAIFER-1961] (not read; the formulas are derived here from the definitions and checked by quadrature and simulation).
+
+### EQ-MEAS-PLAN-021 — Smallest sample size reaching a target assurance
+
+`n* = min {n in [n_min, n_max] : A(n) >= target}`, with `monotone = all_n (A(n+1) >= A(n) - 1e-12)` and `stays_above = all_{n >= n*} (A(n) >= target)` over the scanned range.
+
+- Domain: an assurance function of `n`, `target` in `(0, 1]`, `1 <= n_min <= n_max`, at most 1000000 sizes.
+- Meaning: every size in the range is evaluated, because the assurance under a posterior-probability or loss criterion, and the unknown-variance width probability for few readings, need not be monotone in `n`; the result states whether the scanned curve was monotone and whether the target stays met from `n*` on, and returns no size when the target is not reached. Wrappers are provided for the three criteria.
+- Code: `design.assurance_criteria.assurance_sample_size`, `design.assurance_criteria.AssuranceSampleSize`, `design.assurance_criteria.posterior_probability_sample_size`, `design.assurance_criteria.width_sample_size`, `design.assurance_criteria.unknown_variance_width_sample_size`, `design.assurance_criteria.decision_loss_sample_size`.
+- Source: exhaustive scan of the assurance curve; the caution against assuming monotone noisy curves is that of the roadmap section B3 for simulated power, applied here to computed curves.
 
 ## Scientific interpretation and validation (ADR-0158)
 
