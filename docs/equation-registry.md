@@ -33557,6 +33557,33 @@ arcsine: `u^2 = a^2 / 2`, `Q(p) = c - a cos(pi p)`; CTrap: `u^2 = (b - a)^2 / 12
 - Code: `uq.gum_bayes_output.linear_output_independent`, `uq.gum_bayes_output.IndependentTCombination`, `uq.gum_bayes_output.sample_independent_output`, `uq.gum_bayes_output.summarize_draws`, `uq.gum_bayes_output.DrawSummary`.
 - Source: moments of linear combinations of independent variables and the `t` variance `s^2 nu / (nu - 2)`; existence conditions as in [REF-JCGM-101-2008] clause 6.4.9 and [REF-JCGM-102-2011].
 
+### EQ-MEAS-GUM-027 — Integral of a sampled curve as a linear functional
+
+`I = w^T y`, `var I = w^T S w`, `cov(w_1^T y, w_2^T y) = w_1^T S w_2`, `cov(w^T y, y_j) = (S w)_j`
+
+- Domain: grid `t_1 < .. < t_m` (not necessarily equally spaced for the trapezoid rule), `S` a symmetric positive semidefinite sample covariance. Trapezoid weights `w_j = (t_{j+1} - t_{j-1}) / 2` with half a step at the ends; Simpson weights `(h/3)(1, 4, 2, 4, .., 2, 4, 1)` for an equally spaced grid with an even number of intervals (an even number of points is refused).
+- Meaning: a quadrature rule is linear in the samples, so the law of propagation of uncertainty is exact for the rule and the correlation of the samples enters through `S`. With the covariance `[[5, 4], [4, 5]]` of FX-02-SHARED-REF the two-point trapezoid integral on `[0, 2]` has variance `4 * 4.5 = 18`, four times the variance of the mean, because the shared term does not average out; for independent samples of variance `sigma^2` on a uniform grid of step `h` the trapezoid variance is `sigma^2 h^2 (m - 3/2)`. The quadrature error of the rule itself (the trapezoid rule is exact for lines, Simpson for cubics) is a separate, deterministic term that is not part of `w^T S w`.
+- Code: `uq.gum_curve_functionals.trapezoid_weights`, `uq.gum_curve_functionals.simpson_weights`, `uq.gum_curve_functionals.integral_of_curve`, `uq.gum_curve_functionals.functional_cross_covariance`, `uq.gum_curve_functionals.functional_sample_covariance`, `uq.gum_curve_functionals.IntegratedQuantity`.
+- Source: [REF-JCGM-100-2008] clause 5.2.2 (covariances in the law of propagation) and [REF-JCGM-102-2011]; the weights are the textbook composite rules, written here as functionals.
+
+### EQ-MEAS-GUM-028 — Peak value and time of a sampled curve by a three-point parabola
+
+`p(s) = y_k + b s + c s^2`, `s = t - t_k`; `c = (d_2 / h_2 - d_1 / h_1) / (h_1 + h_2)`, `b = d_1 / h_1 + c h_1`, `s* = -b / (2 c)`, `p* = y_k - b^2 / (4 c)`; `C = G S_3 G^T`
+
+- Domain: an interior sample `k` with `h_1 = t_k - t_{k-1}`, `h_2 = t_{k+1} - t_k`, `d_1 = y_k - y_{k-1}`, `d_2 = y_{k+1} - y_k` and `c < 0`. Derived here: with `dc = (1/h_1, -1/h_1 - 1/h_2, 1/h_2) / (h_1 + h_2)` and `db = (-1/h_1, 1/h_1, 0) + h_1 dc` the rows of `G` are `ds* = -db / (2c) + b dc / (2 c^2)` and `dp* = e_k - b db / (2c) + b^2 dc / (4 c^2)`; `S_3` is the 3 x 3 block of the sample covariance around `k`. The uncertainty is first order and conditional on the selected index `k`.
+- Meaning: on equally spaced samples `s* = h (y_{k-1} - y_{k+1}) / (2 (y_{k-1} - 2 y_k + y_{k+1}))` and `p* = y_k - (y_{k+1} - y_{k-1})^2 / (8 (y_{k-1} - 2 y_k + y_{k+1}))`; a parabola is recovered exactly. The interpolation is refused, with the reason in the result, for a tie of the maximum (the time is not identified), a maximum at either end of the record (the peak may lie outside it) and a triplet with `c >= 0` (a chosen valley or a flat triplet); the sample maximum and the uncertainty of `y_k` are still returned. The covariance of the peak with a functional `w^T y` is `G (S w)_{k-1..k+1}`.
+- Code: `uq.gum_curve_functionals.peak_of_curve`, `uq.gum_curve_functionals.peak_functional_covariance`, `uq.gum_curve_functionals.PeakEstimate`.
+- Source: derived here (divided differences of three samples and the first-order law of propagation of [REF-JCGM-100-2008] clause 5.1 and [REF-JCGM-102-2011] for two outputs).
+
+### EQ-MEAS-GUM-029 — Monte Carlo and coverage checks of the peak and integral
+
+`y* ~ N(y, S)`, `k* = argmax y*`, `(t*, p*)` from EQ-MEAS-GUM-028 per draw; coverage `= #{|est - truth| <= z u} / n`, `mcse = sqrt(level (1 - level) / n)`
+
+- Domain: `draws >= 2`, `level` in `(0, 1)`, `S` positive semidefinite. Every draw re-selects its maximum; draws with a refused interpolation are counted (`n_refused`) and left out of the vertex statistics only, never from `draws`.
+- Meaning: on the parabola `10 - 0.5 (t - 3.7)^2` sampled at `0, .., 8` with noise standard deviation 0.05 and correlation `0.5^|i-j|`, the first-order `u(t*) = 0.038730` and `u(p*) = 0.048704` agree with 20000 draws (0.039219 and 0.048819) and no draw changes the selected sample; with noise 0.4 the selected sample changes in 31 % of the draws and the Monte Carlo standard deviation of `t*` (0.2888) differs visibly from the conditional first-order value (0.3098). Seeded 95 % intervals over 3000 records cover the true peak time, peak value and the exact integral of a cubic (Simpson) at 0.9493, 0.9547 and 0.9567 (binomial standard error 0.0040).
+- Code: `uq.gum_curve_functionals.peak_monte_carlo`, `uq.gum_curve_functionals.peak_coverage_study`, `uq.gum_curve_functionals.integral_coverage_study`, `uq.gum_curve_functionals.PeakMonteCarlo`, `uq.gum_curve_functionals.CurveFunctionalCoverage`.
+- Source: [REF-JCGM-101-2008] (Monte Carlo propagation); the binomial standard error is the usual one; the check is the tool of EQ-MEAS-GUM-024 applied to the peak.
+
 ## Instrument response, quantization and observation chains (ADR-0149)
 
 ### EQ-MEAS-INST-001 — Code probabilities, likelihood and information of a saturating quantizer
