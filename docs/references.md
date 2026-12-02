@@ -8716,3 +8716,15 @@ estimators and the inverse-prediction problem. The roadmap ledger lists the
 entry as matching its Crossref record and as compared with the abstract only;
 the review was not read here. DOI:
 [10.2307/1403690](https://doi.org/10.2307/1403690).
+
+## REF-ATTIA-ALEXANDERIAN-SAIBABA-2018
+
+A. Attia, A. Alexanderian and A. K. Saibaba. "Goal-oriented optimal design
+of experiments for large-scale Bayesian linear inverse problems." *Inverse
+Problems* 34(9), 095009, 2018. Cited for choosing an experiment to minimize
+the posterior uncertainty of a goal quantity that is a linear function of the
+parameters. The roadmap ledger lists the entry as matching its Crossref record
+and as compared with the abstract only; the paper was not read here, and the
+variance criterion in the code is derived independently for the
+linear-Gaussian case. DOI:
+[10.1088/1361-6420/aad210](https://doi.org/10.1088/1361-6420/aad210).

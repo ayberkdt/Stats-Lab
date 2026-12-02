@@ -32082,6 +32082,60 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Code: `design.measurement_design_ext.next_measurement_choice`, `design.measurement_design_ext.linear_gaussian_posterior_update`, `design.measurement_design_ext.simulate_sequential_design`, `design.measurement_design_ext.SequentialChoice`, `design.measurement_design_ext.SequentialStep`, `design.measurement_design_ext.SequentialRun`.
 - Source: derived here from the Gaussian posterior update; [REF-LINDLEY-1956] for the information gain.
 
+### EQ-MEAS-DES-012 — Gain of a measurement-aware design by existing estimators, joint and offset-marginalized
+
+`y = F theta + b 1 + e`, `theta ~ N(m, S)`, `b ~ N(0, s)`, `e ~ N(0, R)`, `R = diag(r(x_i))`; joint `EIG = I(theta, b; y) = 1/2 log det(I + S_j J' R^-1 J)`, `J = [F 1]`, `S_j = diag(S, s)`; physics-only `EIG_t = I(theta; y)` with `y | theta ~ N(F theta, C)`, `C = R + s 1 1' = L L'`, scored as the model `z = L^-1 y ~ N(L^-1 F theta, I)`.
+
+- Domain: SPD `S`, `r(x) > 0`, `s >= 0`, at least one run; repeated runs allowed.
+- Meaning: the expected information gain is unchanged by an invertible linear map of the data, so the whitened model has the same gain about `theta` as the data with the offset marginalized, and the nested Monte Carlo, contrastive and Laplace estimators of `design.nonlinear_optimal` score it directly. The joint gain also credits information about `b`. Each estimate carries its Monte Carlo standard error, the declared bias direction (nested upward, contrastive downward, Laplace an approximation that is exact for a linear model) and the closed form. For one reading with `v = 4`, `r = 1` and no offset the closed form is `0.804719` nats; with `s = 0.5` the physics-only gain is `0.649641` for one reading and `0.952119` for five.
+- Code: `design.measurement_design_eig.exact_design_information_gain`, `design.measurement_design_eig.estimate_design_information_gain`, `design.measurement_design_eig.DesignGainEstimate`.
+- Source: derived here from the Gaussian data law and the invariance of mutual information under invertible maps; [REF-LINDLEY-1956], [REF-RYAN-2003] and [REF-FOSTER-ETAL-2020] for the estimators.
+
+### EQ-MEAS-DES-013 — Bias of the nested estimator against the inner sample size
+
+`bias(M) = mean_r EIG_hat_r(M) - EIG`, `mcse(M) = sd_r(EIG_hat_r(M)) / sqrt(R)`, with fresh inner samples `M`, outer samples `N` and common random numbers across `M`; `E[EIG_hat(M)] - EIG >= 0` and of order `1 / M`.
+
+- Domain: `M >= 1`, `N >= 2`, `R >= 2` replications.
+- Meaning: the inner log-mean of the evidence is biased low (Jensen), so the nested estimate is biased upward by an amount of order `1 / M` while its variance is of order `1 / N`. The study reports the mean, the standard error over replications and the bias against the closed form for each `M`, so the inner budget can be chosen from data rather than by rule. The reported per-run standard error omits the bias.
+- Code: `design.measurement_design_eig.inner_budget_study`, `design.measurement_design_eig.InnerBudgetStudy`, `design.measurement_design_eig.InnerBudgetRow`.
+- Source: [REF-RAINFORTH-ETAL-2018] for the rate (the paper was not read here); the study is derived here.
+
+### EQ-MEAS-DES-014 — Posterior variance of a linear quantity of interest
+
+`Var(c' theta | y) = c' (S^-1 + F' C^-1 F)^-1 c`, `C = R + s 1 1'`, `F' C^-1 F = sum_i a_i f_i f_i' - s g g' / (1 + s sum_i a_i)`, `a_i = 1 / r_i`, `g = sum_i a_i f_i`.
+
+- Domain: SPD `S` (or a flat prior with nonsingular `F' C^-1 F`), `r_i > 0`, `s >= 0`, `c != 0`.
+- Meaning: the exact goal-oriented criterion of the linear-Gaussian case, with the shared offset marginalized by the Sherman-Morrison form; it equals the `theta` block of the joint posterior covariance of `(theta, b)`. For `c = f(x0)` it is the posterior variance of the prediction at an untested condition `x0`. With a flat prior and `c = (1, x0)` on a straight line with the runs split between `-1` and `+1` it is the c-optimal variance factor, `1.36` for equal weights and `1` for the masses `(1 +- x0) / 2` at `x0 = 0.6`.
+- Code: `design.measurement_design_eig.goal_oriented_variance`.
+- Source: derived here from the Gaussian posterior; [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for goal-oriented design of linear Bayesian inverse problems and [REF-PUKELSHEIM-2006] for c-optimality.
+
+### EQ-MEAS-DES-015 — Goal-oriented exchange design
+
+`max over runs x_1..x_n in the candidates of -c' P(x_1..x_n)^-1 c`, `P = S^-1 + F' C^-1 F`; exchange of one run for another candidate when it lowers the variance; reference design from the same search on `log det P`.
+
+- Domain: finite distinct candidates, `n >= 1`; a singular `P` ranks below every nonsingular one (by a ridged value).
+- Meaning: the score never decreases along the search and the search is local, so it is checked against full enumeration on a small grid. The result reports the variance of `c' theta` under the goal-oriented and under the D-optimal exchange design, their ratio and the D-efficiency of the goal-oriented design, which shows that the two criteria select different points.
+- Code: `design.measurement_design_eig.goal_oriented_exchange_design`, `design.measurement_design_eig.GoalOrientedDesign`.
+- Source: derived here from the Fedorov exchange; [REF-FEDOROV-1972], [REF-ATKINSON-DONEV-TOBIAS-2007] and [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018].
+
+### EQ-MEAS-DES-016 — Cost of a run order with setup and changeover
+
+`T(pi) = c_0 + sum_i u(x_pi(i)) + sum_i sum_k w_k [x_pi(i),k != x_pi(i-1),k]`, with `x_pi(0)` the initial apparatus levels when known (no change cost for the first run otherwise); the cheapest order places identical runs together and orders the distinct points by `C(S, j) = min_i C(S minus j, i) + d(i, j)`, `d(i, j) = sum_k w_k [x_ik != x_jk]`.
+
+- Domain: `c_0, u, w_k >= 0`, at most 14 distinct points per design.
+- Meaning: `d` is a weighted Hamming metric, so a detour between identical points never lowers the cost and the order of the distinct points is the shortest open path, found exactly by dynamic programming over subsets. The cost record splits the total into setup, runs and changeovers and counts the level changes of each factor.
+- Code: `design.measurement_design_eig.ChangeoverCosts`, `design.measurement_design_eig.ChangeoverCostReport`, `design.measurement_design_eig.run_order_cost`, `design.measurement_design_eig.best_run_order`.
+- Source: derived here (an open travelling-salesman path on a metric, solved by subset dynamic programming); [REF-ATKINSON-DONEV-TOBIAS-2007] for the exact-design setting. No reference for the cost model was read.
+
+### EQ-MEAS-DES-017 — Exchange design with changeover cost and budget
+
+`max log det(M / n) - lambda T*(design)` subject to `T*(design) <= B`, `M = sum_i f(x_i) f(x_i)' / s(x_i)`, `T*` the cost of the cheapest run order (EQ-MEAS-DES-016); exchange of one run for another candidate.
+
+- Domain: `lambda >= 0`, optional `B`, finite distinct candidates; an infeasible design ranks below every feasible one (by its cost) and a singular design below every nonsingular one.
+- Meaning: the run order is part of the answer and its total cost is reported with the design; the score never decreases along the search. Full enumeration of every design of `n` runs (at most 200000) gives the optimum on a tiny grid and checks the exchange.
+- Code: `design.measurement_design_eig.changeover_exchange_design`, `design.measurement_design_eig.enumerate_changeover_design`, `design.measurement_design_eig.ChangeoverDesignResult`.
+- Source: derived here from the Fedorov exchange; [REF-FEDOROV-1972] and [REF-ATKINSON-DONEV-TOBIAS-2007].
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
