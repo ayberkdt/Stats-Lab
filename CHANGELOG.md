@@ -183,6 +183,60 @@ the mathematics re-derived.
   definitive screening designs from Paley conference matrices; central
   composite and Box-Behnken designs; coded-to-physical factor mapping, seeded
   randomization and an estimability check that reports confounded columns.
+- **Observation and covariance contracts** (experimental, ADR-0146).
+  Structural protocols `CovarianceOperator`, `CovarianceLike`,
+  `SolvableCovariance`, `SubsettableCovariance`, `ObservationLikelihood`,
+  `ObservationSimulator`, `ObservationModel`, `ScoredObservationModel`,
+  `RestrictableObservation`, `ObservationIdentifiers` and
+  `CapabilityDeclaring` with `covariance_capabilities` and
+  `observation_capabilities` in `foundations`; `linalg.DenseMatrixCovariance`,
+  `linalg.LowRankPlusDiagonalCovariance` (Woodbury solve and determinant-lemma
+  log-determinant, refusing singular inputs), `linalg.CovarianceFactorView`
+  and `linalg.as_covariance_like`; `uq.source_graph_covariance` and
+  `uq.SourceGraphCovariance` (exact subsetting by observation identifier);
+  and a generated `docs/research/measurement-feature-matrix.md`
+  (`tools/build_measurement_feature_matrix.py`) kept current by a test.
+- **Instrument noise, drift, jitter, dither and the instrument chain**
+  (experimental, ADR-0149). `measurement.noise_models`: `WhiteNoise`,
+  `GaussMarkov`, `RandomWalk`, `LinearDrift`, `FlickerApproximation` (a sum of
+  Gauss-Markov terms with a computed band accuracy), `sinusoid_jitter_mse`,
+  `sample_with_jitter` and `Dither` with `dither_moments` (exact error
+  moments, conditions declared). `measurement.instrument_chain`:
+  `InstrumentSpec`, `AccuracyStatement` and a composable `MeasurementChain`
+  (response, drift, noise, clipping, quantizer) with `simulate`,
+  `predict_latent`, an exact-or-refused `log_likelihood`, `linearize` and
+  capability flags.
+- **Split plots, mixtures, minimum aberration and randomization tests**
+  (experimental, ADR-0152). `design.split_plot`: restricted randomization of
+  whole plots and sub-plot runs, the two-stratum analysis with whole-plot and
+  sub-plot standard errors next to the pooled one, REML through the
+  mixed-model code, and a randomization test that follows the whole-plot
+  restriction. `design.mixtures`: simplex-lattice and simplex-centroid
+  designs, pseudo-components and Scheffe models up to the full cubic.
+  `design.factorial` gains `minimum_aberration`, `aberration_vector`,
+  `foldover_design` with the surviving defining words, and exact or sampled
+  `randomization_test` of a factorial effect, within blocks if given.
+- **Alpha spending, simulated power, cost curves and planning reports**
+  (experimental, ADR-0153). `design.alpha_spending_boundaries` solves
+  two-sided boundaries for Lan-DeMets O'Brien-Fleming-type and Pocock-type
+  spending functions, or any increasing callable, at arbitrary information
+  fractions, with the recomputed cumulative alpha; `cluster_treatment_power`
+  and `variance_component_power` give exact power for balanced
+  random-intercept designs and their `simulate_` counterparts report the
+  binomial MCSE, a Wilson interval and fit failures counted apart;
+  `optimal_cost_allocation`, `cost_by_replicates` and
+  `cost_precision_frontier` give the closed-form and integer cost-optimal runs
+  per setup with the shared-bias floor; `build_planning_report` renders
+  assumptions, results and Monte Carlo error as JSON or Markdown.
+- **Measurement datasets, untrusted files, imputation and monitors**
+  (experimental, ADR-0154). `MeasurementDataset` and `ChannelSpec` (unit,
+  scale type, time scale, epoch and source IDs; canonical JSON with a schema
+  version and digest), `CovarianceSidecar` (dense or low-rank plus diagonal,
+  validated and exactly restrictable), `ResourceLimits` and
+  `ResourceLimitError` for untrusted CSV, JSON and JSON Lines, `rubin_pool`
+  (Rubin's rules with the Barnard-Rubin degrees of freedom), and
+  `CusumMonitor`, `EwmaMonitor`, `cusum_arl` and `ewma_arl` (average run
+  length by the Brook-Evans Markov chain).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

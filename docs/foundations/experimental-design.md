@@ -348,7 +348,84 @@ Sources: [REF-BOX-HUNTER-1961] (fractions), [REF-FRIES-HUNTER-1980]
 [REF-JONES-NACHTSHEIM-2011] (screening), [REF-BOX-WILSON-1951] and
 [REF-BOX-BEHNKEN-1960] (response surfaces), [REF-LENTH-1989].
 
-## 11. Planning before the data (EQ-MEAS-PLAN-001 to EQ-MEAS-PLAN-007)
+## 11. Split plots, mixtures, minimum aberration and randomization tests (EQ-MEAS-DOE-006 to EQ-MEAS-DOE-010)
+
+When a factor is hard to change, its settings go on whole plots and the easy
+factors vary inside each whole plot. Randomization is then restricted: whole
+plots in random order, runs in random order within a whole plot. Two errors
+follow. Whole-plot effects are compared with the whole-plot error
+`sigma^2 + m sigma_w^2`, every other effect with `sigma^2`, so a single pooled
+error understates the standard error of a whole-plot effect and overstates the
+others. `analyze_split_plot` returns both standard errors and the stratum
+degrees of freedom; `split_plot_reml` fits the same model with a random
+whole-plot intercept and gives the same variance components in a balanced
+plan. A plan with one replicate has no whole-plot error and is refused.
+
+Among fractions of one size, the minimum-aberration fraction minimizes the
+number `A_3` of three-letter defining words, then `A_4`, and so on; the best
+`2^(7-2)` has `I = ABCF = ABDEG = CDEFG`. A foldover keeps a defining word only
+if an even number of its letters were reversed. Mixture experiments live on
+the simplex, so the Scheffe polynomials have no intercept. A randomization
+test permutes the effect column the way the assignment was randomized (all
+runs, within blocks, or across whole plots) and is exact for small designs.
+
+```python
+from probstat.design import (
+    analyze_split_plot,
+    fit_scheffe,
+    foldover_design,
+    fractional_factorial,
+    full_factorial,
+    minimum_aberration,
+    randomization_test,
+    randomized_split_plot,
+    simplex_centroid,
+)
+
+best = minimum_aberration(7, 2)
+best.design.generators["G"] == "ABDE"  # True
+best.aberration  # (0, 0, 0, 1, 2, 0, 0)
+best.design.resolution  # 4
+saturated = fractional_factorial(3, {"D": "AB", "E": "AC", "F": "BC", "G": "ABC"})
+folded = foldover_design(saturated)
+folded.resolution  # 4
+len(folded.rows)  # 16
+
+plan = randomized_split_plot(1, 1, 2, seed=21)
+s = (1.0, 1.0, -1.0, -1.0)
+y = [
+    10 + 1.5 * a - 0.75 * b + 0.25 * a * b + 3 * s[w] + s[w] * b
+    for (a, b), w in zip(plan.rows, plan.whole_plot, strict=True)
+]
+fit = analyze_split_plot(plan, y)
+fit.effect("A").standard_error  # 4.24264
+fit.effect("B").standard_error  # 1.41421
+fit.effect("A").naive_standard_error  # 3.16228
+fit.variance_whole  # 16
+
+rows = full_factorial(3)
+indicator = [1.0 if r[0] > 0 else 0.0 for r in rows]
+test = randomization_test(rows, indicator, "A")
+test.p_value  # 0.0285714
+test.n_arrangements  # 70
+
+centroid = simplex_centroid(3)
+yy = [2.0, -1.0, 0.5, 3.0, 1.0, -2.0, 4.0]
+mix = fit_scheffe(centroid, yy, "special_cubic")
+mix.coefficients[-1]  # 88.5
+```
+
+Kenward-Roger degrees of freedom are not computed: the stratum degrees of
+freedom are exact for balanced plans only. The tie count of
+`minimum_aberration` counts labelled generator sets, not non-isomorphic
+designs.
+
+Sources: [REF-JONES-NACHTSHEIM-2009] (split plots),
+[REF-PATTERSON-THOMPSON-1971] (REML), [REF-FRIES-HUNTER-1980] (minimum
+aberration), [REF-SCHEFFE-1958] and [REF-CORNELL-2002] (mixtures),
+[REF-PHIPSON-SMYTH-2010] (sampled permutation p-values).
+
+## 12. Planning before the data (EQ-MEAS-PLAN-001 to EQ-MEAS-PLAN-011)
 
 A plan states what the study must detect or how precisely it must measure,
 then sizes it. `probstat.design.planning` keeps every approximation next to
@@ -412,7 +489,72 @@ Sources: [REF-NIST-SEMATECH-SAMPLE-SIZE], [REF-SCHUIRMANN-1987],
 [REF-POCOCK-1977], [REF-OBRIEN-FLEMING-1979],
 [REF-OHAGAN-STEVENS-CAMPBELL-2005].
 
-## 12. Limitations
+### 12.1 Alpha spending, simulated power and cost (EQ-MEAS-PLAN-008 to EQ-MEAS-PLAN-011)
+
+Fixed look times are a luxury. An alpha-spending function `a(t)` says how much
+of the overall error may be used by information fraction `t`;
+`alpha_spending_boundaries` turns it into boundaries for any look times by
+solving, look by look, for the boundary whose first-crossing probability equals
+the increment `a(t_k) - a(t_(k-1))`. The O'Brien-Fleming-type and Pocock-type
+functions give boundaries close to, but not equal to, the classical constants
+of `group_sequential_boundaries`; the result carries the recomputed cumulative
+alpha so the spending can be checked at every look.
+
+For clustered data the balanced two-arm design has an exact power
+(`cluster_treatment_power`) and so does the random-intercept F test
+(`variance_component_power`). The simulations generate unit-level data and
+report the estimate with its binomial Monte Carlo standard error, a Wilson
+interval and the analyses that failed. With a cost per setup and a cost per
+run, the cheapest number of runs per setup has the closed form
+`m* = sqrt(c_s sigma_w^2 / (c_r sigma_b^2))`; the integer design is found by
+search, and a shared bias sets a floor that no cost can cross.
+`build_planning_report` collects assumptions, results, Monte Carlo error and
+the stop reason into JSON or Markdown.
+
+```python
+from probstat.design import (
+    PlanningAssumption,
+    alpha_spending_boundaries,
+    build_planning_report,
+    cluster_treatment_power,
+    cost_precision_frontier,
+    optimal_cost_allocation,
+    result_from_simulation,
+    simulate_cluster_treatment_power,
+)
+
+spent = alpha_spending_boundaries([0.2, 0.4, 0.6, 0.8, 1.0], panels=6)
+spent.boundaries[0]  # 4.38261
+spent.boundaries[-1]  # 2.0635
+spent.achieved_alpha  # 0.05
+cluster_treatment_power(10, 5, 1.0, 1.0, 1.5)  # 0.825142
+sim = simulate_cluster_treatment_power(
+    10, 5, 1.0, 1.0, 1.5, replications=4000, seed=1
+)
+sim.power  # 0.81925
+sim.mcse  # 0.00608439
+plan = optimal_cost_allocation(1.0, 2.0, 10.0, 1.0, 0.3)
+plan.continuous_replicates  # 6.32456
+plan.best.replicates  # 5
+plan.best.units  # 20
+plan.best.cost  # 300
+floor = cost_precision_frontier(1.0, 2.0, 10.0, 1.0, [0.2, 0.4], shared_bias_sd=0.2)
+floor[0].feasible  # False
+floor[1].design.cost  # 224
+report = build_planning_report(
+    "Cluster design",
+    "detect 1.5 units",
+    [PlanningAssumption("sigma_between", 1.0, "units", "pilot")],
+    [result_from_simulation(sim)],
+    stop_reason="target reached",
+)
+len(report.results)  # 1
+```
+
+The simulated power lies within one Monte Carlo standard error of the exact
+value 0.825142. Sources: [REF-LAN-DEMETS-1983].
+
+## 13. Limitations
 
 - Classical designs assume homoscedastic, uncorrelated errors and a finite
   candidate grid; continuous refinement of support points is not provided.
@@ -423,10 +565,12 @@ Sources: [REF-NIST-SEMATECH-SAMPLE-SIZE], [REF-SCHUIRMANN-1987],
   data-generating parameter. Nested MC bias can dominate when the EIG is
   large.
 - Greedy selection is myopic and does not optimize batches jointly.
-- Alpha-spending functions, futility boundaries and simulation-based power
-  for mixed models are not provided.
-- Split-plot, mixture and minimum-aberration designs are not provided;
-  definitive screening designs exist only for Paley orders.
+- Futility boundaries, confidence sequences and simulated power for
+  unbalanced or non-Gaussian mixed models are not provided.
+- Split-plot analysis is exact for balanced plans only (no Kenward-Roger),
+  mixtures are constrained by lower bounds only, minimum aberration covers
+  regular two-level fractions, and definitive screening designs exist only
+  for Paley orders.
 - Bayesian optimization refits a GP at every iteration, so it suits budgets
   of tens of evaluations in a few dimensions. One point is proposed at a
   time (no batches), the objective is assumed deterministic or mildly noisy,
@@ -483,3 +627,20 @@ dispatch = inspect.signature(expected_information_gain).parameters
 dispatch["reuse_samples"].default      # True
 dispatch["method"].default             # 'laplace'
 ```
+- **Pooled error in a split plot.** Analysing a split-plot experiment as a
+  completely randomized factorial gives the whole-plot factors a standard
+  error that is too small (3.16228 instead of 4.24264 in section 11) and the
+  sub-plot factors one that is too large; use `analyze_split_plot` or
+  `split_plot_reml`, with at least two replicates of the whole-plot factorial.
+- **Aberration is compared from the left.** A design with `A_4 = 0` but
+  `A_3 = 2` loses to one with `A_3 = 0` and `A_4 = 1`. A randomization test is
+  valid for the sharp null of no effect on any unit, and its sampled p-value is
+  `(1 + k) / (B + 1)`.
+- **Spending functions are not the classical boundaries.** Lan-DeMets
+  O'Brien-Fleming-type boundaries at five equal looks are 4.38261 ... 2.0635,
+  not 4.56174 ... 2.04007; spend the classical cumulative crossing
+  probabilities through a custom callable to recover the classics.
+- **Simulated power is an estimate.** Report it with its binomial standard
+  error; failed analyses count as non-rejections in the unconditional rate, so
+  read `failures` and `conditional_power` with it. A precision target at or
+  below the shared-bias standard deviation is infeasible for every design.

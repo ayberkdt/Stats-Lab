@@ -1004,6 +1004,212 @@ strength.profile_scale[0]                               # 369.037
 
 The formulas are recorded as [EQ-MEAS-TRC-001] to [EQ-MEAS-TRC-003] and [EQ-MEAS-LAB-001] to [EQ-MEAS-LAB-005].
 
+## 21. Covariance and observation contracts
+
+Observation chains, source graphs and covariance factors were written
+separately, so a routine that needs "a covariance" or "an observation model"
+used to import a concrete class. `probstat.foundations` now names the shared
+capabilities as structural protocols: `CovarianceOperator` (`dimension`,
+`apply`), `CovarianceLike` (plus `diagonal`, `to_dense`),
+`SolvableCovariance` (`solve`, `log_det`), `SubsettableCovariance`
+(`subset`), and for observations `ObservationLikelihood`,
+`ObservationSimulator`, `ObservationModel`, `ScoredObservationModel`,
+`RestrictableObservation`, `ObservationIdentifiers` and
+`CapabilityDeclaring`. A protocol check confirms that the member names exist,
+not their argument lists; `covariance_capabilities` and
+`observation_capabilities` list what an object has, so that a caller can
+refuse explicitly.
+
+A shared reference standard makes the error covariance positive
+semidefinite and often singular. `source_graph_covariance` keeps its
+structure, `D + F W F^T`: errors of observation scope enter the diagonal `D`,
+every shared source is a column of `F`. The product costs `O(n r)`, the solve
+uses the Woodbury identity and the log-determinant the matrix determinant
+lemma; a singular covariance raises instead of being regularized, and
+subsetting by observation identifier is the exact marginal covariance. The
+formulas are recorded as [EQ-MEAS-OBS-001] to [EQ-MEAS-OBS-004].
+
+```python
+from probstat.foundations import (
+    CovarianceLike,
+    covariance_capabilities,
+    observation_capabilities,
+)
+from probstat.linalg import DiagonalCovariance, LowRankPlusDiagonalCovariance
+from probstat.uq import (
+    MeasurementSource,
+    SourceGraph,
+    SourceObservation,
+    SourceScope,
+    source_graph_covariance,
+)
+
+graph = SourceGraph(
+    [
+        MeasurementSource("ref", 2.0, scope=SourceScope.REFERENCE, unit="K"),
+        MeasurementSource("rep", 1.0, scope=SourceScope.OBSERVATION, unit="K"),
+    ],
+    [
+        SourceObservation("y1", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+        SourceObservation("y2", {"ref": 1.0, "rep": 1.0}, {"reference": "R1"}),
+    ],
+)
+cov = source_graph_covariance(graph)
+cov.to_dense()  # ((5.0, 4.0), (4.0, 5.0))
+cov.rank  # 1
+cov.apply((1.0, -1.0))  # (1.0, -1.0)
+cov.solve((1.0, 2.0))  # (-0.333333, 0.666667)
+cov.log_det()  # 2.19722
+cov.subset_by_ids(["y2"]).to_dense()  # ((5.0,),)
+isinstance(cov, CovarianceLike)  # True
+isinstance(DiagonalCovariance([1.0, 2.0]), CovarianceLike)  # False
+covariance_capabilities(DiagonalCovariance([1.0, 2.0]))["solve"]  # True
+observation_capabilities(graph)["identifiers"]  # True
+LowRankPlusDiagonalCovariance(
+    (0.0, 0.0), ((1.0,), (1.0,)), (4.0,)
+).is_positive_definite  # False
+```
+
+The capabilities of every package of the measurement work are listed in the
+generated `docs/research/measurement-feature-matrix.md`
+(`tools/build_measurement_feature_matrix.py`).
+
+## 22. Instrument noise, dither and the observation chain
+
+An instrument adds noise that is rarely white. `GaussMarkov` is the
+first-order autoregressive process with stationary standard deviation
+`sigma` and correlation time `tau`; `RandomWalk` has a variance that grows as
+`q t`; `FlickerApproximation` builds `A / f` noise from a sum of
+Gauss-Markov terms and reports its own accuracy in the stated band. Noise
+PSDs are one-sided, in units squared per hertz, as in `welch_psd`; a variance
+has units squared. Timing jitter of the sampling instant adds an error of
+variance `(dx/dt)^2 sigma_t^2` to first order, and the exact phase-averaged
+mean-square error of a sinusoid is `A^2 (1 - exp(-omega^2 sigma_t^2 / 2))`.
+
+Averaging does not remove quantization error of an undithered constant.
+Dither does, under conditions the `Dither` record declares: rectangular
+non-subtractive dither is unbiased but its error variance depends on the
+signal, triangular dither makes it `h^2 / 4`, and subtractive dither gives
+the uniform `h^2 / 12`. A quantizer that clips is refused by
+`dither_moments`.
+
+`MeasurementChain` composes `ResponseStage`, `DriftStage`, `NoiseStage`,
+`ClipStage` and a last `QuantizeStage` in the order the hardware applies
+them. Its likelihood is exact only for deterministic stages, one white
+Gaussian noise stage and a quantizer directly after it; any other chain
+refuses to return one. A stated accuracy becomes a standard uncertainty only
+through an `AccuracyStatement` with a distribution and a provenance. The
+formulas are recorded as [EQ-MEAS-NOISE-001] to [EQ-MEAS-NOISE-006].
+
+```python
+from probstat.measurement import (
+    AffineResponse,
+    Dither,
+    DriftStage,
+    FlickerApproximation,
+    GaussMarkov,
+    InstrumentSpec,
+    LinearDrift,
+    MeasurementChain,
+    NoiseStage,
+    QuantizeStage,
+    Quantizer,
+    RandomWalk,
+    ResponseStage,
+    WhiteNoise,
+    dither_moments,
+    sinusoid_jitter_mse,
+)
+
+gm = GaussMarkov(sigma=2.0, tau=8.0)
+gm.autocovariance(5, 1.0)  # 2.14105
+gm.psd(0.1, 1.0)  # 5.04315
+RandomWalk(0.5).variance(40.0)  # 20
+flicker = FlickerApproximation(1.0, 1e-3, 1e-1)
+flicker.max_relative_error()  # 0.0100684
+sinusoid_jitter_mse(1.5, 2.0, 0.4)  # 0.616165
+quantizer = Quantizer(1.0)
+dither_moments(quantizer, 2.5, Dither("rectangular")).variance  # 0.25
+dither_moments(quantizer, 2.5, Dither("triangular")).variance  # 0.25
+subtractive = Dither("rectangular", subtractive=True)
+dither_moments(quantizer, 2.5, subtractive).variance  # 0.0833333
+
+chain = MeasurementChain([
+    ResponseStage(AffineResponse(2.0, 0.5)),
+    DriftStage(LinearDrift(0.1)),
+    NoiseStage(WhiteNoise(0.4)),
+    QuantizeStage(Quantizer(1.0, code_min=-3, code_max=3)),
+])
+chain.predict_latent([1.0, 1.0, 1.0], dt=2.0)  # (2.5, 2.7, 2.9)
+chain.capabilities["exact_likelihood"]  # True
+chain.log_likelihood([3, 3, 3], [1.0, 1.0, 1.0], dt=2.0)  # -1.23485
+chain.linearize([0.0, 1.0]).derivative  # (2.0, 2.0)
+adc = InstrumentSpec("ADC-1", (-3.0, 3.0), resolution=1.0)
+adc.resolution_standard_uncertainty  # 0.288675
+```
+
+## 23. Datasets, covariance sidecars, untrusted files, imputation and monitors
+
+A measurement file is more than a table of numbers. `MeasurementDataset`
+keeps one column per `ChannelSpec`, which declares the registered unit, the
+scale type, the time scale and epoch of the timestamps and the identifiers of
+the uncertainty sources; nothing is guessed, a missing value is `None` and
+never zero, and timestamps of different scales or epochs cannot be
+subtracted. The JSON form is canonical (sorted keys, no whitespace), carries a
+schema version and a SHA-256 digest, and a version the code does not know is
+refused instead of migrated. A `CovarianceSidecar` stores the covariance of
+the channels, dense or as `F F^T + diag(d)`, validated for symmetry and
+positive semidefiniteness.
+
+Files from outside the laboratory are read with `ResourceLimits` (bytes, rows,
+columns, field length, nesting depth); the first violation raises
+`ResourceLimitError` and the rest of the file is not read. Multiple
+imputations are combined with Rubin's rules: the total variance is
+`T = U + (1 + 1/m) B` and the Barnard-Rubin degrees of freedom never exceed
+those of the complete data. CUSUM and EWMA monitors watch standardized
+telemetry; their average run length comes from the Brook-Evans Markov chain,
+which converges as the number of cells grows and assumes independent
+observations, so check the false-alarm rate on a held-out baseline. The
+formulas are recorded as [EQ-MEAS-QC-007] to [EQ-MEAS-QC-012].
+
+```python
+from probstat.foundations import ScaleType
+from probstat.foundations.timescales import TimeScale
+from probstat.measurement import (
+    ChannelSpec,
+    CovarianceSidecar,
+    MeasurementDataset,
+    ResourceLimits,
+    cusum_arl,
+    ewma_arl,
+    rubin_pool,
+)
+
+temp = ChannelSpec(
+    "temp", "K", ScaleType.INTERVAL, TimeScale.UTC, "run-1", ("cal-7",)
+)
+side = CovarianceSidecar.low_rank_diagonal(("temp",), ((0.3,),), (0.04,))
+ds = MeasurementDataset(
+    "ds-1", (temp,), ("r1", "r2"), {"temp": (293.15, None)},
+    {"temp": (0.0, 1.5)}, side,
+)
+back = MeasurementDataset.from_json(ds.to_json())
+back == ds  # True
+back.values["temp"][1]  # None
+side.variance("temp")  # 0.13
+ResourceLimits().max_depth  # 32
+estimates = [1.0, 1.2, 0.9, 1.1, 1.3]
+variances = [0.04, 0.05, 0.045, 0.05, 0.04]
+pooled = rubin_pool(estimates, variances)
+pooled.estimate  # 1.1
+pooled.total  # 0.075
+pooled.missing_information  # 0.4
+rubin_pool(estimates, variances, complete_data_df=20.0).df_adjusted  # 7.6179
+cusum_arl(0.5, 4.0, n_states=200)  # 335.346
+ewma_arl(1.0, 3.0)  # 370.398
+ewma_arl(0.2, 2.8, shift=1.0, n_states=201)  # 9.39716
+```
+
 ## Common pitfalls
 
 - Independent fusion of estimates that share a calibration or reference
@@ -1103,3 +1309,28 @@ The formulas are recorded as [EQ-MEAS-TRC-001] to [EQ-MEAS-TRC-003] and [EQ-MEAS
   carry their covariance, including the shared calibration term.
 - A pairwise-complete correlation matrix may not be positive semidefinite;
   check it before using it as a covariance.
+- A `runtime_checkable` protocol checks only that the member names exist:
+  an inverse law is called `log_likelihood(y, eta)` and a quantized chain
+  `log_likelihood(codes, q)`, and both satisfy `ObservationLikelihood`.
+  Read the concrete signature before passing one where the other was meant.
+- A covariance with a shared source and no independent noise is singular:
+  `solve` and `log_det` raise `ValueError`, `is_positive_definite` is false.
+  Keep the singular model and work with `apply` or a projected form; do not
+  add a nugget to make it invertible.
+- A flicker (`1 / f`) model built from Gauss-Markov terms is accurate only
+  inside its band: read `FlickerApproximation.max_relative_error()` (1.0068
+  percent for the defaults on two decades, 10.7 percent with half a decade of
+  margin), and keep the band well below `1 / (2 dt)` or the corners alias.
+- `MeasurementChain.log_likelihood` raises for coloured or random-walk noise,
+  dither and any stage between the noise and the quantizer: a product of bin
+  probabilities would be wrong there. A stated accuracy `+/- a` is not a
+  standard uncertainty; give `AccuracyStatement` a distribution and a
+  provenance.
+- A Markov-chain ARL is an approximation: report the number of cells, and
+  check that it has converged (the one-sided CUSUM error falls roughly as
+  `1 / N^2`; the two-sided chain has `N^2` states, so keep `N` small there and
+  extrapolate). The value assumes independent standardized observations; an
+  autocorrelated stream has a shorter in-control run length than the table.
+- Rubin's rules pool the imputation uncertainty, not the bias of a wrong
+  missingness assumption: MCAR, MAR and MNAR cannot be told apart from the
+  data, and `m` of 3 to 5 gives a noisy `B`.
