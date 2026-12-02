@@ -108,6 +108,16 @@ runs that minimize the posterior variance of a declared quantity of interest
 (goal-oriented design), and finds exact designs with setup and changeover
 costs with the run order and total cost reported.
 
+``measurement_research`` (experimental, research directions R-A and R-B, linear-Gaussian
+case only, no novelty claim) splits a budget between repeated readings and
+calibration of a shared offset or gain: effective variance, information gain and
+posterior variance, the saturation of repeats, the crossover at which a
+calibration beats one more repeat, the optimal split under a linear cost and the
+net value of a design; and for a linear Gaussian state-space model with a shared
+offset and a first-order sensor lag it gives the exact stacked Fisher
+information, an exact time-domain sampling design and the infinite-horizon
+modal information in the time and the frequency domain.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -361,6 +371,37 @@ from .measurement_design_ext import (
     shared_offset_joint_information_gain,
     simulate_sequential_design,
 )
+from .measurement_research import (
+    BudgetSplit,
+    DesignInformation,
+    DesignValue,
+    LinearStateSpaceModel,
+    MarginalPurchase,
+    NetValueSearch,
+    SamplingDesign,
+    SaturationPoint,
+    SharedNuisanceModel,
+    StateSpaceFisher,
+    best_sampling_times,
+    calibrated_offset_variance,
+    compare_marginal_purchase,
+    design_effective_variance,
+    design_information,
+    evaluate_design_value,
+    lagged_modal_information,
+    lagged_modal_information_spectral,
+    normal_preposterior_evsi,
+    observation_covariance,
+    optimal_budget_split,
+    optimal_net_value_design,
+    repeats_for_information_fraction,
+    response_matrix,
+    sampling_loss,
+    sensor_gain,
+    state_space_fisher_information,
+    state_space_negative_log_likelihood,
+    with_first_order_sensor,
+)
 from .mixtures import (
     ScheffeFit,
     check_mixture,
@@ -548,6 +589,35 @@ __all__ = [
     "goal_oriented_variance",
     "inner_budget_study",
     "run_order_cost",
+    "BudgetSplit",
+    "DesignInformation",
+    "DesignValue",
+    "LinearStateSpaceModel",
+    "MarginalPurchase",
+    "NetValueSearch",
+    "SamplingDesign",
+    "SaturationPoint",
+    "SharedNuisanceModel",
+    "StateSpaceFisher",
+    "best_sampling_times",
+    "calibrated_offset_variance",
+    "compare_marginal_purchase",
+    "design_effective_variance",
+    "design_information",
+    "evaluate_design_value",
+    "lagged_modal_information",
+    "lagged_modal_information_spectral",
+    "normal_preposterior_evsi",
+    "observation_covariance",
+    "optimal_budget_split",
+    "optimal_net_value_design",
+    "repeats_for_information_fraction",
+    "response_matrix",
+    "sampling_loss",
+    "sensor_gain",
+    "state_space_fisher_information",
+    "state_space_negative_log_likelihood",
+    "with_first_order_sensor",
     "IHCPSensorCandidate",
     "IHCPDesignProblem",
     "IHCPDesignEvaluation",
