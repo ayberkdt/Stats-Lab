@@ -6,6 +6,8 @@ Usage (from the repository root)::
     python benchmarks/run.py              # full sizes and seed counts
     python benchmarks/run.py --quick --figures docs/figures/benchmarks
                                           # also performance-profile PNGs
+    python benchmarks/run.py --suite measurement --quick
+                                          # measurement rows of Table 17.1
 
 The exit status is 1 when a method run failed unexpectedly (every failure is
 recorded in both outputs; known limitations are listed in
@@ -44,6 +46,13 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--quick", action="store_true", help="CI-sized run (< 60 s); default is full"
+    )
+    parser.add_argument(
+        "--suite",
+        choices=("core", "measurement"),
+        default="core",
+        help="problem set: 'core' (default) or the measurement rows "
+        "(benchmarks/measurement.py; --only takes row IDs such as M01)",
     )
     parser.add_argument(
         "--seeds", type=int, default=None, help="seeds per category (overrides mode)"
@@ -143,6 +152,17 @@ def main(argv: list[str] | None = None) -> int:
     """Run the suite; return the process exit status."""
     arguments = parse_arguments(sys.argv[1:] if argv is None else argv)
     _prepare_path()
+    if arguments.suite == "measurement":
+        from benchmarks import measurement
+
+        return measurement.run_cli(
+            quick=arguments.quick,
+            only=arguments.only,
+            json_path=arguments.json,
+            allow_failures=arguments.allow_failures,
+            command="python benchmarks/run.py "
+            + " ".join(sys.argv[1:] if argv is None else argv),
+        )
     from benchmarks import harness, methods, problems, report
 
     mode = "quick" if arguments.quick else "full"
