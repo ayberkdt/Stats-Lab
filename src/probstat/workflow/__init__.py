@@ -79,6 +79,12 @@ from .campaign import (
     Observation,
     QCPolicy,
 )
+from .chain_holdout import (
+    ChainHoldout,
+    NoiseParameterCoverage,
+    chain_holdout,
+    noise_parameter_coverage,
+)
 from .chain_inverse import (
     ChainForwardModel,
     ChainInverseProblem,
@@ -193,4 +199,8 @@ __all__ = [
     "NoiseInferenceProblem",
     "NoiseMapEstimate",
     "coverage_study",
+    "ChainHoldout",
+    "NoiseParameterCoverage",
+    "chain_holdout",
+    "noise_parameter_coverage",
 ]
