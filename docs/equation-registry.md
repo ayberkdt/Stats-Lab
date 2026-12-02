@@ -15758,6 +15758,58 @@ With `a` groups of size `m`, `N = a m`, `MSA = SSA/(a - 1)`,
   `tests/test_mixed_models.py::OneWayClosedFormTests`.
 - Source: [REF-SEARLE-CASELLA-MCCULLOCH-1992, Chapters 3-4].
 
+### EQ-LMM-009 — Kenward-Roger adjusted covariance and scaled F test
+
+`Sigma = sum_r gamma_r G_r` (the last `G` is `I`, `gamma` the REML estimates
+of the lower-triangle elements of every `Sigma_b,k` and of `sigma^2`),
+`Phi = (X' Sigma^-1 X)^-1`, `T = Sigma^-1 X`, `P_r = -T' G_r T`,
+`Q_rs = T' G_r Sigma^-1 G_s T`, `K_rs = tr(Sigma^-1 G_r Sigma^-1 G_s)`,
+`M_rs = K_rs - 2 tr(Phi Q_rs) + tr(Phi P_r Phi P_s)`, `W = 2 M^-1`,
+`U = sum_rs W_rs (Q_rs - P_r Phi P_s)`, `Phi_A = Phi + 2 Phi U Phi`,
+`F = (L(b - b_H))' (L Phi_A L')^-1 (L(b - b_H)) / d`. With
+`Theta = L' (L Phi L')^-1 L`, `N_r = Theta Phi P_r Phi`,
+`A1 = sum_rs W_rs tr(N_r) tr(N_s)`, `A2 = sum_rs W_rs tr(N_r N_s)`,
+`B = (A1 + 6 A2)/(2d)`, `E* = 1/(1 - A2/d)`,
+`V* = (2/d)(1 + c1 B)/((1 - c2 B)^2 (1 - c3 B))`, `rho = V*/(2 E*^2)`,
+`m = 4 + (d + 2)/(d rho - 1)`, `lambda = m/(E* (m - 2))`; the statistic
+`lambda F` is referred to `F(d, m)`.
+
+- Domain: REML fits of `inference.fit_linear_mixed_model` with every
+  variance component in the interior (the information matrix `M` must be
+  positive definite); the covariance is a sum of known matrices times
+  parameters, so no second derivatives of `Sigma^-1` are needed.
+- Meaning: `Phi` underestimates `Var(beta_hat)` and is itself biased; the
+  first-order correction is `2 Lambda`. The moments `E*`, `V*` of `F` are
+  matched to those of `F(d, m)`. On a balanced one-way layout, a balanced
+  split plot and Hotelling's `T^2` model the result is the classical exact
+  F test (`lambda = 1` except for Hotelling, where `lambda F` equals the
+  exact `F`). When `D = 1 - A2/d` and `1 - c2 B` are both below `1e-11` the
+  ratio `D/(1 - c2 B)` is set to 1 (Halekoh and Hojsgaard, Appendix A.2) and
+  `lambda` is set to 1, the exact-test limit; `E*` is infinite there.
+- Notes: the text of the paper prints `c1, c2, c3` only as "simple
+  functions of `A1`, `A2` and `d`". The code uses
+  `g = ((d+1) A1 - (d+4) A2)/((d+2) A2)`, `c1 = g/(3d + 2(1-g))`,
+  `c2 = (d-g)/(3d + 2(1-g))`, `c3 = (d+2-g)/(3d + 2(1-g))`, read in the
+  pbkrtest R source (`KR_modcomp.R`, lines 234-237, function `.KR_adjust`,
+  [REF-PBKRTEST-SOURCE]); Kenward and Roger (1997, Biometrics 53(3),
+  983-997) was not read. In the same source `rho = (1/d)(D/V1)^2 V0/V2`
+  (line 262), which is items (f)-(g) of the paper; the factor `1/2` in the
+  paper's Appendix A.2 equals `1/d` only for `d = 2`, and the code uses
+  `1/d`. The source sets `lambda = 1` when `|m - 2| < 0.01` and otherwise
+  `lambda = m (1 - A2/d)/(m - 2)` (line 268), and sets `V0` to zero when
+  `|V0| < 1e-10` (line 254); the code does the same. The ratio `D/V1` is
+  guarded by the paper's rule (set to 1 when both are below `1e-11`); the
+  source's helper for it is not among the files read. The source computes
+  `W` as `2 M^-1` (`KR_vcovAdj.R`, line 174) and falls back to a
+  pseudo-inverse when `M` is nearly singular; the code refuses instead.
+  Item 8 of the paper writes `W = 2 I_E^-1` with `2 I_E = M`, which is
+  inconsistent; `W = 2 M^-1` is used, as in the source and as the
+  closed-form REML variances of the balanced one-way model require.
+- Code: `inference.kenward_roger_covariance`, `inference.kenward_roger_test`,
+  `inference.KenwardRogerTest`.
+- Source: [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1-A.2],
+  [REF-PBKRTEST-SOURCE].
+
 ### EQ-GLMM-001 — Laplace approximation by penalized IRLS
 
 `h(u) = sum_i log p(y_i | eta_i) - ||u||^2/2`,

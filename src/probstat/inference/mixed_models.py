@@ -25,7 +25,9 @@ Linear mixed model
     Satterthwaite denominator degrees of freedom for t tests (Kuznetsova et
     al. 2017) [EQ-LMM-006], and likelihood-ratio tests between nested models
     with chi-square, boundary-mixture, and parametric-bootstrap p-values
-    [EQ-LMM-007].
+    [EQ-LMM-007], and Kenward-Roger adjusted covariance, scaled F statistic
+    and denominator degrees of freedom for REML fits (Halekoh and Hojsgaard
+    2014) [EQ-LMM-009].
 
 Generalized linear mixed model
     Binomial (logit) and Poisson (log) responses with
@@ -63,6 +65,7 @@ from probstat.linalg import (
     as_vector,
     cholesky,
     inverse_spd,
+    matmul,
     solve_lower,
     solve_upper,
     symmetric_eigen,
@@ -88,6 +91,7 @@ from .linear_models import (
 )
 from .sampling_distributions import (
     chi_square_sf,
+    f_sf,
     standard_normal_sf,
     student_t_two_sided_p,
 )
@@ -98,6 +102,9 @@ OptimizerName = Literal["bfgs", "nelder-mead"]
 GLMMMethod = Literal["laplace", "adaptive_quadrature"]
 
 _STANDARD_NORMAL = NormalDist()
+_KR_RATIO_TOLERANCE = 1e-11
+_KR_V0_TOLERANCE = 1e-10
+_KR_SCALING_WINDOW = 1e-2
 _SINGULAR_TOLERANCE = 1e-4
 _MAX_QUADRATURE_ORDER = 64
 _LOG_SQRT_PI = 0.5 * math.log(math.pi)
@@ -1591,6 +1598,407 @@ def _satterthwaite_inputs(
     except ValueError:
         return (), gradients
     return tuple(tuple(2.0 * v for v in row) for row in inverse), gradients
+
+
+# ---------------------------------------------------------------------------
+# Kenward-Roger adjusted covariance and F test
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class KenwardRogerTest:
+    """F test of ``L (beta - beta_H) = 0`` with the Kenward-Roger adjustment.
+
+    Attributes:
+        statistic: ``F = (L (beta - beta_H))' (L Phi_A L')^-1
+            (L (beta - beta_H)) / d`` with the adjusted covariance
+            ``Phi_A``.
+        scaling: Scaling factor ``lambda`` of the statistic (``nan`` when
+            the moment matching has no solution).
+        scaled_statistic: ``lambda F``, referred to ``F(d, m)``.
+        numerator_df: ``d``, the rank of ``L``.
+        denominator_df: ``m`` from the moment matching (``nan`` when it
+            has no solution).
+        p_value: ``P(F(d, m) >= lambda F)`` (``nan`` unless ``m > 2``).
+        adjusted_covariance: ``Phi_A = Phi + 2 Lambda`` of the fixed effects.
+        a1: The Kenward-Roger quantity ``A_1``.
+        a2: The Kenward-Roger quantity ``A_2``.
+        expected: Approximate expectation ``E*`` of ``F``.
+        variance: Approximate variance ``V*`` of ``F``.
+
+    References:
+        [EQ-LMM-009], [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1].
+
+    """
+
+    statistic: float
+    scaling: float
+    scaled_statistic: float
+    numerator_df: int
+    denominator_df: float
+    p_value: float
+    adjusted_covariance: Matrix
+    a1: float
+    a2: float
+    expected: float
+    variance: float
+
+
+def _dense_zero(rows: int, columns: int) -> list[list[float]]:
+    """Return a ``rows x columns`` matrix of zeros.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No mathematical equation is
+        evaluated.
+
+    """
+    return [[0.0] * columns for _ in range(rows)]
+
+
+def _kr_components(
+    fit: LinearMixedModelResult,
+) -> list[tuple[list[list[float]], float]]:
+    """Return ``(G_r, gamma_r)`` with ``Sigma = sum_r gamma_r G_r``.
+
+    The covariance parameters are the lower-triangle elements of each
+    ``Sigma_b,k = sigma^2 T_k T_k'`` and, last, ``sigma^2`` with
+    ``G = I``; ``G_r = Z_k (I_g (x) E_ab) Z_k'`` for the element ``(a, b)``
+    of term ``k``, ``E_ab`` the symmetric incidence matrix.
+
+    References:
+        [EQ-LMM-009], [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1].
+
+    """
+    n = fit.n_observations
+    structure = _structure(fit.terms, n)
+    factors = _relative_factors(structure, fit.theta)
+    variance = fit.residual_variance
+    components: list[tuple[list[list[float]], float]] = []
+    for term, factor in zip(fit.terms, factors, strict=True):
+        r = term.size
+        for a in range(r):
+            for b in range(a + 1):
+                value = variance * math.fsum(
+                    factor[a][c] * factor[b][c] for c in range(r)
+                )
+                matrix = _dense_zero(n, n)
+                for i in range(n):
+                    xi = term.columns[i]
+                    for j in range(n):
+                        if term.level_index[i] != term.level_index[j]:
+                            continue
+                        xj = term.columns[j]
+                        matrix[i][j] = (
+                            xi[a] * xj[a] if a == b else xi[a] * xj[b] + xi[b] * xj[a]
+                        )
+                components.append((matrix, value))
+    identity_matrix = _dense_zero(n, n)
+    for i in range(n):
+        identity_matrix[i][i] = 1.0
+    components.append((identity_matrix, variance))
+    return components
+
+
+def _trace_of_product(left: Matrix, right: Matrix) -> float:
+    """Return ``tr(A B) = sum_ij A_ij B_ji`` of two square matrices.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
+
+    """
+    size = len(left)
+    return math.fsum(left[i][j] * right[j][i] for i in range(size) for j in range(size))
+
+
+def _as_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
+    """Return an immutable copy of a nested sequence.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No mathematical equation is
+        evaluated.
+
+    """
+    return tuple(tuple(float(v) for v in row) for row in rows)
+
+
+def _symmetrized(matrix: Matrix) -> Matrix:
+    """Return ``(A + A') / 2``.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No mathematical equation is
+        evaluated.
+
+    """
+    size = len(matrix)
+    return tuple(
+        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
+        for i in range(size)
+    )
+
+
+def _row_basis(rows: Sequence[Sequence[float]], p: int) -> Matrix:
+    """Return an orthonormal basis of the row space by Gram-Schmidt.
+
+    A row that is linearly dependent on the earlier ones (relative norm
+    below ``1e-10``) is dropped, as pbkrtest replaces a restriction matrix
+    that is not of full row rank.
+
+    References:
+        [REF-HALEKOH-HOJSGAARD-2014, Section 6.7].
+
+    """
+    basis: list[Vector] = []
+    for raw in rows:
+        row = as_vector(raw, name="contrast row")
+        if len(row) != p:
+            raise ValueError("every row of L must have one weight per coefficient")
+        norm = math.sqrt(math.fsum(v * v for v in row))
+        if norm == 0.0:
+            continue
+        work = list(row)
+        for _ in range(2):
+            for b in basis:
+                dot = math.fsum(u * v for u, v in zip(work, b, strict=True))
+                work = [u - dot * v for u, v in zip(work, b, strict=True)]
+        rest = math.sqrt(math.fsum(v * v for v in work))
+        if rest > 1e-10 * norm:
+            basis.append(tuple(v / rest for v in work))
+    if not basis:
+        raise ValueError("L must contain a nonzero row")
+    return tuple(basis)
+
+
+@dataclass(frozen=True, slots=True)
+class _KRQuantities:
+    """Matrices of the Kenward-Roger computation that do not depend on ``L``.
+
+    References:
+        [EQ-LMM-009], [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1].
+
+    """
+
+    phi: Matrix
+    adjusted: Matrix
+    p_matrices: tuple[Matrix, ...]
+    w: Matrix
+
+
+def _kr_quantities(fit: LinearMixedModelResult) -> _KRQuantities:
+    """Return ``Phi``, ``Phi_A``, the ``P_r`` and ``W`` of a REML fit.
+
+    References:
+        [EQ-LMM-009], [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1, items 1-10].
+
+    """
+    if fit.method != "REML":
+        raise ValueError("the Kenward-Roger adjustment is defined for REML fits")
+    if fit.singular:
+        raise ValueError(
+            "the fit has a variance component on the boundary; the "
+            "Kenward-Roger information matrix is not defined there"
+        )
+    n = fit.n_observations
+    x = fit.design
+    p = len(x[0])
+    components = _kr_components(fit)
+    m = len(components)
+    sigma = [[0.0] * n for _ in range(n)]
+    for matrix, value in components:
+        for i in range(n):
+            row, target = matrix[i], sigma[i]
+            for j in range(n):
+                target[j] += value * row[j]
+    inverse = inverse_spd(_as_matrix(sigma))
+    t = matmul(inverse, x)
+    phi = inverse_spd(_symmetrized(matmul(transpose(x), t)))
+    t_transpose = transpose(t)
+    g_matrices = [_as_matrix(g) for g, _ in components]
+    gt = [matmul(g, t) for g in g_matrices]
+    sgt = [matmul(inverse, g) for g in gt]
+    p_matrices = tuple(
+        tuple(tuple(-v for v in row) for row in matmul(t_transpose, g)) for g in gt
+    )
+    sg = [matmul(inverse, g) for g in g_matrices]
+    q = [[matmul(transpose(gt[r]), sgt[s]) for s in range(m)] for r in range(m)]
+    phi_p = [matmul(phi, p_matrices[r]) for r in range(m)]
+    information = [[0.0] * m for _ in range(m)]
+    for r in range(m):
+        for s in range(m):
+            k_rs = _trace_of_product(sg[r], sg[s])
+            tr_q = _trace_of_product(phi, q[r][s])
+            tr_pp = _trace_of_product(phi_p[r], phi_p[s])
+            information[r][s] = k_rs - 2.0 * tr_q + tr_pp
+    try:
+        w_inverse = inverse_spd(_symmetrized(_as_matrix(information)))
+    except ValueError as error:
+        raise ValueError(
+            "the Kenward-Roger information matrix is not positive definite"
+        ) from error
+    w = tuple(tuple(2.0 * v for v in row) for row in w_inverse)
+    u = _dense_zero(p, p)
+    for r in range(m):
+        for s in range(m):
+            php = matmul(matmul(p_matrices[r], phi), p_matrices[s])
+            for a in range(p):
+                for b in range(p):
+                    u[a][b] += w[r][s] * (q[r][s][a][b] - php[a][b])
+    lam = matmul(matmul(phi, _as_matrix(u)), phi)
+    adjusted = _symmetrized(
+        tuple(tuple(phi[a][b] + 2.0 * lam[a][b] for b in range(p)) for a in range(p))
+    )
+    return _KRQuantities(phi, adjusted, p_matrices, w)
+
+
+def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
+    """Return the Kenward-Roger adjusted covariance of the fixed effects.
+
+    ``Phi_A = Phi + 2 Lambda`` with ``Lambda = Phi U Phi`` corrects the
+    small-sample bias of ``Phi = (X' Sigma^-1 X)^-1`` evaluated at the
+    REML variance parameters.
+
+    Args:
+        fit: A REML fit from :func:`fit_linear_mixed_model`.
+
+    Returns:
+        The ``p x p`` matrix ``Phi_A``.
+
+    Raises:
+        ValueError: If the fit is not REML, has a variance component on
+            the boundary, or has a singular information matrix.
+
+    Equation:
+        [EQ-LMM-009].
+
+    References:
+        [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1, items 1-10].
+
+    """
+    return _kr_quantities(fit).adjusted
+
+
+def kenward_roger_test(
+    fit: LinearMixedModelResult,
+    restriction: Iterable[object],
+    *,
+    beta_h: Iterable[object] | None = None,
+) -> KenwardRogerTest:
+    """Test ``L (beta - beta_H) = 0`` by the Kenward-Roger F approximation.
+
+    ``restriction`` is a vector (one row, ``d = 1``) or a sequence of rows.
+    Rows that depend linearly on earlier rows are dropped after an
+    orthonormalization, so ``d`` is the rank of ``L``. The statistic uses the
+    adjusted covariance ``Phi_A``; the scaling ``lambda`` and the
+    denominator degrees of freedom ``m`` come from matching the
+    approximate mean ``E*`` and variance ``V*`` of ``F`` to those of an
+    ``F(d, m)`` law, as Halekoh and Hojsgaard write them. The constants
+    ``c_1, c_2, c_3`` are not printed in the paper; they follow the
+    pbkrtest R source [REF-PBKRTEST-SOURCE] (see the registry entry).
+
+    Args:
+        fit: A REML fit from :func:`fit_linear_mixed_model`.
+        restriction: The matrix ``L`` or a single row.
+        beta_h: Hypothesized coefficient vector ``beta_H`` (zeros if omitted).
+
+    Returns:
+        :class:`KenwardRogerTest`.
+
+    Raises:
+        ValueError: If the fit is not REML or lies on the boundary, ``L``
+            has a wrong width or no nonzero row, or ``L Phi L'`` is
+            singular.
+
+    Equation:
+        [EQ-LMM-009].
+
+    References:
+        [REF-HALEKOH-HOJSGAARD-2014, Appendix A.1, items 9-12 and A.2],
+        [REF-PBKRTEST-SOURCE].
+
+    """
+    p = len(fit.coefficients)
+    raw = list(restriction)
+    if raw and not isinstance(raw[0], Iterable):
+        raw = [raw]
+    rows = _row_basis([list(row) for row in raw], p)  # type: ignore[call-overload]
+    d = len(rows)
+    if beta_h is None:
+        offset: Vector = tuple(0.0 for _ in range(p))
+    else:
+        offset = as_vector(beta_h, name="beta_h")
+        if len(offset) != p:
+            raise ValueError("beta_h must have one value per coefficient")
+    quantities = _kr_quantities(fit)
+    phi, adjusted = quantities.phi, quantities.adjusted
+    lt = transpose(rows)
+    difference = tuple(b - h for b, h in zip(fit.coefficients, offset, strict=True))
+    ld = tuple(
+        math.fsum(a * v for a, v in zip(row, difference, strict=True)) for row in rows
+    )
+    try:
+        inverse_adjusted = inverse_spd(_symmetrized(matmul(matmul(rows, adjusted), lt)))
+        inverse_plain = inverse_spd(_symmetrized(matmul(matmul(rows, phi), lt)))
+    except ValueError as error:
+        raise ValueError("L Phi L' is singular") from error
+    statistic = _quadratic(inverse_adjusted, ld) / d
+    theta = matmul(matmul(lt, inverse_plain), rows)
+    theta_phi = matmul(theta, phi)
+    m = len(quantities.p_matrices)
+    n_matrices = [
+        matmul(matmul(theta_phi, quantities.p_matrices[r]), phi) for r in range(m)
+    ]
+    traces = [sum(row[i] for i, row in enumerate(matrix)) for matrix in n_matrices]
+    w = quantities.w
+    a1 = math.fsum(w[r][s] * traces[r] * traces[s] for r in range(m) for s in range(m))
+    a2 = math.fsum(
+        w[r][s] * _trace_of_product(n_matrices[r], n_matrices[s])
+        for r in range(m)
+        for s in range(m)
+    )
+    if not a2 > 0.0:
+        raise ValueError("the Kenward-Roger moments are undefined: A2 is not positive")
+    g = ((d + 1) * a1 - (d + 4) * a2) / ((d + 2) * a2)
+    denominator = 3.0 * d + 2.0 * (1.0 - g)
+    c1, c2, c3 = g / denominator, (d - g) / denominator, (d + 2.0 - g) / denominator
+    b = (a1 + 6.0 * a2) / (2.0 * d)
+    ratio_d = 1.0 - a2 / d
+    expected = 1.0 / ratio_d if ratio_d != 0.0 else math.inf
+    v0, v1, v2 = 1.0 + c1 * b, 1.0 - c2 * b, 1.0 - c3 * b
+    v0 = 0.0 if abs(v0) < _KR_V0_TOLERANCE else v0
+    spread = v1 * v1 * v2
+    variance_star = (2.0 / d) * v0 / spread if spread != 0.0 else math.inf
+    degenerate = max(abs(ratio_d), abs(v1)) < _KR_RATIO_TOLERANCE
+    ratio = 1.0 if degenerate else ratio_d / v1
+    rho = math.inf if v2 == 0.0 else ratio * ratio * v0 / (d * v2)
+    if math.isinf(rho):
+        df = 4.0
+    elif d * rho - 1.0 != 0.0:
+        df = 4.0 + (d + 2.0) / (d * rho - 1.0)
+        df = df if df > 0.0 else math.nan
+    else:
+        df = math.nan
+    if not math.isfinite(df):
+        scaling = math.nan
+    elif abs(df - 2.0) < _KR_SCALING_WINDOW:
+        scaling = 1.0
+    else:
+        scaling = df * ratio_d / (df - 2.0)
+    if math.isfinite(scaling) and scaling > 0.0:
+        p_value = f_sf(scaling * statistic, d, df)
+    else:
+        p_value = math.nan
+    return KenwardRogerTest(
+        statistic=statistic,
+        scaling=scaling,
+        scaled_statistic=scaling * statistic,
+        numerator_df=d,
+        denominator_df=df,
+        p_value=p_value,
+        adjusted_covariance=adjusted,
+        a1=a1,
+        a2=a2,
+        expected=expected,
+        variance=variance_star,
+    )
 
 
 # ---------------------------------------------------------------------------

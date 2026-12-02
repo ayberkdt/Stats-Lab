@@ -465,6 +465,7 @@ from .missing import (
 from .mixed_models import (
     ContrastTest,
     GeneralizedLinearMixedModelResult,
+    KenwardRogerTest,
     LinearMixedModelResult,
     MixedModelConvergenceWarning,
     MixedModelLikelihoodRatioTest,
@@ -474,6 +475,8 @@ from .mixed_models import (
     fit_generalized_linear_mixed_model,
     fit_linear_mixed_model,
     glmm_deviance,
+    kenward_roger_covariance,
+    kenward_roger_test,
     mixed_model_likelihood_ratio_test,
     random_effect,
 )
@@ -1017,6 +1020,7 @@ __all__ = [
     "uniform_knots",
     "ContrastTest",
     "GeneralizedLinearMixedModelResult",
+    "KenwardRogerTest",
     "LinearMixedModelResult",
     "MixedModelConvergenceWarning",
     "MixedModelLikelihoodRatioTest",
@@ -1026,6 +1030,8 @@ __all__ = [
     "fit_generalized_linear_mixed_model",
     "fit_linear_mixed_model",
     "glmm_deviance",
+    "kenward_roger_covariance",
+    "kenward_roger_test",
     "mixed_model_likelihood_ratio_test",
     "random_effect",
     "ClassicalTestResult",
