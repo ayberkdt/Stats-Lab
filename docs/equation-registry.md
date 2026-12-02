@@ -33872,7 +33872,7 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 `Q_bar = (1/m) sum Q_l`, `W = (1/m) sum U_l`, `B = (1/(m-1)) sum (Q_l - Q_bar)(Q_l - Q_bar)^T`, `T = W + (1 + 1/m) B`, `gamma_j = (1 + 1/m) B_jj / T_jj`, `r_bar = (1 + 1/m) trace(B W^-1) / p`.
 
 - Domain: `m >= 2` imputations of a `p`-vector with symmetric `p x p` matrices `U_l` with nonnegative diagonal and `T_jj > 0`; `r_bar` needs `W` positive definite and is `None` otherwise.
-- Meaning: the componentwise rules of [EQ-MEAS-QC-010] with the covariance between components kept: any contrast `c^T Q` pools to `c^T Q_bar` with variance `c^T T c`, equal to the scalar rules applied to `c^T Q_l` and `c^T U_l c`. The multivariate degrees of freedom and Wald reference distribution of Li, Raghunathan and Rubin are not implemented: the roadmap does not give them and the paper was not read.
+- Meaning: the componentwise rules of [EQ-MEAS-QC-010] with the covariance between components kept: any contrast `c^T Q` pools to `c^T Q_bar` with variance `c^T T c`, equal to the scalar rules applied to `c^T Q_l` and `c^T U_l c`. The joint Wald tests are in [EQ-MEAS-QC-030] and [EQ-MEAS-QC-032].
 - Code: `measurement.imputation_vector.rubin_pool_vector`, `measurement.imputation_vector.VectorPooledEstimate`.
 - Source: [REF-RUBIN-1987] for the pooling of a vector estimand (the book was not re-read in this work); the average relative increase as the trace form is stated as commonly given and is checked here only against a hand-computed case.
 
@@ -33886,6 +33886,33 @@ For imputation `l` the completed data are the `n - k` observed values and the `k
 - Source: [REF-BROOK-EVANS-1972] for the independent reference value; the AR(1) generator and the Monte Carlo errors are standard and derived here.
 
 ## Dynamic metrology and signal (ADR-0155)
+
+### EQ-MEAS-QC-030 — Pooled multivariate Wald statistic D1 with the Li-Raghunathan-Rubin total variance
+
+`r_1 = (1 + 1/m) trace(B U_bar^-1) / k`, `T~ = (1 + r_1) U_bar`, `D_1 = (Q_bar - Q_0)^T T~^-1 (Q_bar - Q_0) / k`, `P_1 = Pr[F_{k, nu_1} > D_1]`.
+
+- Domain: `m >= 2` imputations, `k >= 1` tested components with `U_bar` positive definite on them; `r_1 >= 0`. With `r_1 = 0` the reference law is the limit `nu_1 = infinity`, that is `k D_1 ~ chi-square_k`.
+- Meaning: the proportional form of the total variance replaces the unstable `T = U_bar + (1 + 1/m) B` of [EQ-MEAS-QC-017] when `m` is small or `m <= k`, because `B` is then poorly estimated or rank deficient. Equations (5.3) and (5.5) of the source. `D_1` is invariant under `Q -> A Q` for nonsingular `A` and, for `k = 1`, equals the squared scalar statistic `(Q_bar - Q_0)^2 / T` of [EQ-MEAS-QC-010]. The definition of `r_1` as `r_bar` of the book's equation (2.29) is not in the text that was read; it is the average relative increase of [EQ-MEAS-QC-017].
+- Code: `measurement.imputation_vector.multivariate_wald_d1`, `measurement.imputation_vector.MultivariateWaldTest`.
+- Source: [REF-VAN-BUUREN-2018, Section 5.3.1], reporting Li, Raghunathan and Rubin (1991), which was not read.
+
+### EQ-MEAS-QC-031 — Degrees of freedom nu_1 of the D1 reference law
+
+`t = k (m - 1)`; `nu_1 = 4 + (t - 4) [1 + (1 - 2/t) / r_1]^2` if `t > 4`, otherwise `nu_1 = t (1 + 1/k) (1 + 1/r_1)^2 / 2`.
+
+- Domain: `k >= 1`, `m >= 2`, `r_1 > 0`; `nu_1 = infinity` for `r_1 = 0`.
+- Meaning: the large-sample denominator degrees of freedom of the `F` law of [EQ-MEAS-QC-030] (equation 5.4 of the source). It does not use the sample size, so it is not the small-sample value of Reiter (2007), whose formula the section does not print; the `df2` of 14.4 in the book's printed `D1()` output (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is such a small-sample value, whereas equation (5.4) gives 85.4 for those inputs.
+- Code: `measurement.imputation_vector.d1_degrees_of_freedom`.
+- Source: [REF-VAN-BUUREN-2018, Section 5.3.1].
+
+### EQ-MEAS-QC-032 — Pooling of m chi-square statistics, D2
+
+`d_bar = (1/m) sum d_l`, `r_2 = (1 + 1/m) (m - 1)^-1 sum (sqrt(d_l) - mean sqrt(d))^2`, `D_2 = (d_bar / k - (m + 1) r_2 / (m - 1)) / (1 + r_2)`, `nu_2 = k^(-3/m) (m - 1) (1 + 1/r_2)^2`, `P_2 = Pr[F_{k, nu_2} > D_2]`.
+
+- Domain: `m >= 2` statistics `d_l >= 0`, each a `k`-degree-of-freedom chi-square statistic from the repeated analyses; `D_2` can be negative (then `P_2 = 1`); `r_2 = 0` gives `nu_2 = infinity` and the chi-square reference of `k D_2`.
+- Meaning: equations (5.6), (5.7), (5.8) and (5.9) of the source. The method assumes the square roots of the statistics are close to normal and the source advises `m > 20`; it is less powerful than [EQ-MEAS-QC-030] and optimistic for fractions of missing information above 0.3 in large samples, as the source reports. For the book's printed `D2()` output (`k = 2`, `m = 10`, `r_2 = 1.81`) equation (5.9) gives `nu_2 = 17.62`, printed as 17.6; the individual `d_l` are not printed.
+- Code: `measurement.imputation_vector.pool_chi_square_d2`, `measurement.imputation_vector.PooledStatisticTest`.
+- Source: [REF-VAN-BUUREN-2018, Section 5.3.2], reporting Rubin (1987) and Li, Raghunathan and Rubin (1991), neither of which was read for this entry.
 
 ### EQ-MEAS-SIG-001 — Discrete Fourier transform, inverse and Parseval
 
