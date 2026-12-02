@@ -9135,3 +9135,36 @@ of the PDF (no page images rendered for these passages). The paper prints
 no formula for the Hedges, DerSimonian-Laird, Sidik-Jonkman and Paule-Mandel
 estimators and no value for them on the BCG data. The article address
 https://www.jstatsoft.org/article/view/v036i03 was not fetched here.
+
+## REF-KAPLAN-USNO-C179-2005
+
+George H. Kaplan. *The IAU Resolutions on Astronomical Reference Systems,
+Time Scales, and Earth Rotation Models: Explanation and Implementation*.
+United States Naval Observatory Circular No. 179, 20 October 2005. US
+government work. Read from the text extraction of the PDF (the Greek letters
+of the extraction are lost) and, for equations (2.6) and (2.10) to (2.12), from
+rendered page images (PDF pages 29 and 30, printed pages 15 and 16). Cited for
+`TDB - TT` by the seven-term series of eq. (2.6), `UT1 = UTC + (UT1 - UTC)` and
+`dT` (eqs. 2.7 to 2.9), the Earth rotation angle (eqs. 2.10 and 2.11) with the
+printed rotation period 86164.0989036903511 s and nominal angular velocity
+7.292115e-5 rad/s (PDF pages 30 and 10), Greenwich mean sidereal time
+(eq. 2.12), the event JD 2443144.5003725 (PDF page 27) and the statement that
+AT is 32 s from 1999 through 2005 (PDF page 23). The equation of the
+equinoxes (eqs. 2.13 and 2.14) was read but is not implemented; the long
+series of Fairhead and Bretagnon and the Capitaine et al. precession paper
+were not read.
+URL: <https://aa.usno.navy.mil/downloads/Circular_179.pdf>.
+
+## REF-IERS-BULLETIN-A-2026-11-26
+
+International Earth Rotation and Reference Systems Service, Rapid
+Service/Prediction Centre. *IERS Bulletin A*, Vol. XXXIX No. 048,
+26 November 2026. Text file read as distributed (490 lines). Cited for the
+combined Earth orientation rows of MJD 61364 to 61370 (UT1-UTC and its
+printed error), the 365 predicted rows of MJD 61371 to 61735, the prediction
+formula for UT1-UTC and the series for UT2-UT1 (lines 12, 13 and 89), the
+statement in lines 84 and 85 that the formulas do not reproduce the printed
+predictions, `TAI-UTC = 37 s`, `TT = TAI + 32.184 s` and `DUT1 = -0.1 s`. The
+text does not define its "error" column and does not give the conversion of an
+MJD to Besselian years.
+URL: <https://datacenter.iers.org/data/latestVersion/bulletinA.txt>.

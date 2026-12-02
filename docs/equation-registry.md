@@ -33669,6 +33669,69 @@ With a small-angle error `theta` (covariance `S_theta`) in the target frame, `y 
 - Code: `measurement.rotations.rotate_with_attitude_uncertainty`.
 - Source: [REF-JCGM-100-2008] for first-order propagation of a covariance through a function; the Jacobians `-[y]x` and `-R [x]x` are derived here.
 
+### EQ-MEAS-TIME-020 — TDB minus TT by the truncated series of USNO Circular 179
+
+`TDB - TT = 0.001657 sin(628.3076 T + 6.2401) + 0.000022 sin(575.3385 T + 4.2970) + 0.000014 sin(1256.6152 T + 6.1969) + 0.000005 sin(606.9777 T + 4.0212) + 0.000005 sin(52.9691 T + 0.4444) + 0.000002 sin(21.3299 T + 5.5431) + 0.000010 T sin(628.3076 T + 4.2490)`, `T = (JD(TT) - 2451545.0) / 36525`.
+
+- Domain: `T` finite; coefficients in seconds, arguments in radians; `T` from a TT stamp on the NTP 1900-01-01 epoch of the shipped leap-second list (`JD = 2415020.5 + seconds / 86400`).
+- Meaning: the seven printed terms of eq. (2.6) (printed page 15, PDF page 29, read from the page image); the circular says the omitted terms belong to a longer series and that the truncated form has a maximum error of about 10 microseconds from 1600 to 2200, which was not checked here (the long series was not read). The value at `T = 0` is `-9.5757e-5` s; the maximum of `|TDB - TT|` on `T` from -4 to 2 is 1.6412e-3 s, below the printed "< 2 ms". The `TDB - TT` of the chain is added as a plain number of seconds because the time-scale enumeration has no TDB.
+- Code: `measurement.earth_time.tdb_minus_tt`, `measurement.earth_time.tdb_minus_tt_at`, `measurement.earth_time.julian_centuries_tt`, `measurement.earth_time.TDB_MINUS_TT_TERMS`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eq. (2.6) and the definition of `T` below it.
+
+### EQ-MEAS-TIME-021 — UT1 from UTC with a caller-supplied table; dT
+
+`UT1 = UTC + (UT1 - UTC)`, `dT = TT - UT1 = 32.184 + dAT - (UT1 - UTC)`, and between the rows `(m_k, x_k)` of a daily table `x = (1 - w) x_k + w x_(k+1)` with `w = (s + 86400 (m - m_k)) / (86400 (m_(k+1) - m_k))` at day `m` and `s` seconds.
+
+- Domain: integer modified Julian days strictly increasing; a reading inside the rows; the two rows around it at most `max_gap_days` (default 1) apart; no step of `TAI - UTC` of the leap-second table between the two rows; not the second 60.
+- Meaning: equations (2.7) and (2.9) of the circular give the sum and `dT` (printed page 16, PDF page 30); the interpolation and its refusals are derived here. A reading outside the table, between rows further apart than allowed, across a leap second (the rows of 2016-12-31 and 2017-01-01 enclose the 37th) or at 23:59:60, or on a date the leap-second list does not cover, raises `ValueError`. At a row's own date and 00:00:00 UTC the stored value is returned exactly. For the seven combined rows of IERS Bulletin A of 26 November 2026 (MJD 61364 to 61370) the interpolation reproduces them at their dates exactly and gives `-0.08449` s at noon of MJD 61369; with `AT = 37` that is `dT = 69.26849` s, and for MJD 61370 `dT = 69.26896` s.
+- Code: `measurement.earth_time.Ut1UtcTable`, `measurement.earth_time.ut1_epoch`, `measurement.earth_time.delta_t_seconds`, `measurement.earth_time.mjd_of_utc`.
+- Source: [REF-KAPLAN-USNO-C179-2005] (eqs. 2.7 to 2.9); [REF-IERS-BULLETIN-A-2026-11-26] for the rows and `TAI - UTC = 37 s`; the linear interpolation and the refusals are derived here.
+
+### EQ-MEAS-TIME-022 — Prediction formula for UT1 - UTC printed in IERS Bulletin A
+
+`UT1 - UTC = -0.1341 - 0.00052 (MJD - 61377) - (UT2 - UT1)`, `UT2 - UT1 = 0.022 sin(2 pi T) - 0.012 cos(2 pi T) - 0.006 sin(4 pi T) + 0.007 cos(4 pi T)`, `T` the date in Besselian years.
+
+- Domain: any finite MJD; only the fractional part of `T` enters.
+- Meaning: the bulletin of 26 November 2026 prints the formula (line 89 of the text file; `UT2 - UT1` at lines 12 and 13) and states in lines 84 and 85 that it "will not reproduce the predictions given below, but may be used to extend the predictions beyond the end of this table". It does not: at six of the printed predicted rows (MJD 61371, 61377, 61400, 61500, 61600, 61700) it differs by 0.031, 0.028, 0.025, 0.012, 0.025 and 0.021 s, and over all 365 printed predictions by up to 0.035 s; for MJD 61371 no `T` can reproduce the printed -0.08587 s because it would need `UT2 - UT1 = -0.04511` s while the series stays above -0.0343 s. The conversion of an MJD to Besselian years is not printed in the bulletin; the function uses `B = 1900.0 + (JD - 2415020.31352) / 365.242198781`, from general knowledge and not read in this repository, and another convention changes the result by under 1 ms.
+- Code: `measurement.earth_time.bulletin_a_ut1_minus_utc`, `measurement.earth_time.ut2_minus_ut1`, `measurement.earth_time.besselian_year`, `measurement.earth_time.BulletinAPrediction`.
+- Source: [REF-IERS-BULLETIN-A-2026-11-26].
+
+### EQ-MEAS-TIME-023 — Earth rotation angle
+
+`theta = 0.7790572732640 + 1.00273781191135448 D_U` (rotations), equivalently `theta = 0.7790572732640 + 0.00273781191135448 D_U + frac(JD(UT1))`, `D_U = JD(UT1) - 2451545.0`.
+
+- Domain: a UT1 instant carried as whole days and a fraction since J2000.0 UT1 (`Ut1Epoch`), the angle reduced to `[0, 1)` rotations.
+- Meaning: equations (2.10) and (2.11) of the circular (printed page 16, PDF page 30; the same relation appears in the note to resolution B1.8 of 2000 reproduced in it). Against exact rational arithmetic on the printed decimals the second form agrees to 2e-13 rotations over 300 seeded epochs and the first to 2e-11; at J2000.0 UT1 the angle is 0.7790572732640. The printed rotation period 86164.0989036903511 s equals `86400 / 1.00273781191135448` (exactly 86164.09890369035107, which rounds to the printed digits), the printed ratio 1.002738 is the rate to half a unit, and the printed nominal angular velocity 7.292115e-5 rad/s agrees with `2 pi 1.00273781191135448 / 86400 = 7.29211514670698e-5` to half a unit of its last digit. The circular prints no worked angle.
+- Code: `measurement.earth_time.earth_rotation_angle`, `measurement.earth_time.earth_rotation_period_seconds`, `measurement.earth_time.earth_angular_velocity`, `measurement.earth_time.Ut1Epoch`, `measurement.earth_time.EARTH_ROTATION_RATE`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eqs. (2.10) and (2.11) and the sentences after them.
+
+### EQ-MEAS-TIME-024 — Greenwich mean sidereal time
+
+`GMST = 86400 theta + (0.014506 + 4612.156534 T + 1.3915817 T^2 - 0.00000044 T^3 - 0.000029956 T^4 - 0.0000000368 T^5) / 15` seconds.
+
+- Domain: `theta` in rotations from UT1 and `T` in Julian centuries of TDB (equivalently TT) from J2000.0; the result is reduced to `[0, 86400)` s unless `wrap = False`.
+- Meaning: equation (2.12) of the circular (printed page 16, PDF page 30, coefficients read from the page image), the polynomial being the accumulated precession of the equinox in right ascension of Capitaine et al. (2003) as stated there. Two time scales enter: UT1 in the fast term and TT in the polynomial. At `T = 0` and `theta = 0.7790572732640` the value is 67310.54937707 s (exact rational evaluation); with `T` fixed a UT1 day adds `86400 x 0.00273781191135448 = 236.546949` s, derived here. The equation of the equinoxes (eqs. 2.13 and 2.14), apparent and local sidereal time are not implemented, and the circular prints no worked value of GMST.
+- Code: `measurement.earth_time.greenwich_mean_sidereal_time`.
+- Source: [REF-KAPLAN-USNO-C179-2005], eq. (2.12).
+
+### EQ-MEAS-TIME-025 — Variance of a linearly interpolated table value
+
+`u^2 = (1 - w)^2 u_k^2 + w^2 u_(k+1)^2 + 2 rho w (1 - w) u_k u_(k+1)`.
+
+- Domain: the table carries non-negative errors, `rho` in `[0, 1]` is the correlation of the errors of the two neighbouring rows, `w` in `(0, 1)` the weight of the later row.
+- Meaning: the variance of `(1 - w) e_k + w e_(k+1)`. The bulletin does not define its "error" column in the text read and states no correlation between days, so reading the errors as standard uncertainties and taking `rho = 0` by default are assumptions of the caller; `rho = 1` gives the linear interpolation of the errors. A seeded simulation of 200 000 correlated pairs (`rho = 0.6`, `w = 0.75`) agrees with the formula within four standard errors.
+- Code: `measurement.earth_time.Ut1UtcTable.ut1_minus_utc_uncertainty`.
+- Source: [REF-JCGM-100-2008] for the variance of a linear combination; the application to the interpolation is derived here.
+
+### EQ-MEAS-TIME-026 — Chain from UTC to the Earth rotation angle and its first-order uncertainty
+
+`u(theta) = omega u(UT1 - UTC)`, `omega = 2 pi 1.00273781191135448 / 86400` rad/s, with `UTC -> TAI` by the shipped leap-second list, `TT = TAI + 32.184 s`, `TDB = TT + (TDB - TT)` of [EQ-MEAS-TIME-020] and `UT1 = UTC + (UT1 - UTC)` of [EQ-MEAS-TIME-021].
+
+- Domain: a UTC reading inside the leap-second list and the UT1 table; the map from `UT1 - UTC` to the angle is exactly linear, so the first-order result holds for any size of the standard uncertainty.
+- Meaning: the angle changes by the printed rate of eq. (2.10) per UT1 day, that is `omega` per second of UT1; central differences reproduce `omega` to 1e-6, and a seeded simulation of 20 000 draws with `u = 1 ms` gives a standard deviation of the angle within four standard errors of `7.2921e-8` rad. For 2026-11-25 12:00:00 UTC with the Bulletin A rows the chain gives `TDB - TT = -1.0355e-3` s, `UT1 - UTC = -0.08449` s, `theta = 0.678058321750957` rotations (4.260366084636 rad) and `u(theta) = 7.3827e-10` rad from the printed errors taken as independent. The uncertainty of the `TDB - TT` series does not enter the angle, which depends on UT1 only.
+- Code: `measurement.earth_time.utc_to_earth_time`, `measurement.earth_time.EarthTimeChain`, `measurement.earth_time.earth_rotation_angle_uncertainty`.
+- Source: derived here from [EQ-MEAS-TIME-023] and the first-order propagation of [REF-JCGM-100-2008]; checked by central differences and by simulation.
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
