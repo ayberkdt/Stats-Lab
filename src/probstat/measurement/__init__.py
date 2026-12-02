@@ -43,6 +43,13 @@ Main entry points:
         ``Lineage``: covariance through resampling and clock alignment,
         robust summaries without deletion, flags as evidence, and a
         processing lineage with digests.
+    ``MeasurementDataset``, ``ChannelSpec`` and ``CovarianceSidecar``: a
+        versioned dataset with unit, scale type, time scale and source IDs
+        per channel and a validated covariance sidecar; ``ResourceLimits``
+        bound the reading of untrusted CSV and JSON; ``rubin_pool``
+        combines multiple imputations; ``CusumMonitor``, ``EwmaMonitor``,
+        ``cusum_arl`` and ``ewma_arl`` monitor telemetry with its exact
+        average run length.
     ``dft``, ``welch_psd``, ``stability_suite`` and ``arma_mean_fit``: the
         Fourier transform with a stated convention, one-sided PSD in
         units squared per hertz, the seven NIST SP 1065 stability
@@ -167,6 +174,12 @@ from .calibration_models import (
     proportional_eiv_monte_carlo,
     real_polynomial_roots,
 )
+from .datasets import (
+    DATASET_SCHEMA_VERSION,
+    ChannelSpec,
+    CovarianceSidecar,
+    MeasurementDataset,
+)
 from .detection import (
     FiellerSet,
     NormalDetectionLimits,
@@ -204,6 +217,7 @@ from .instrument_chain import (
     QuantizeStage,
     ResponseStage,
 )
+from .imputation import PooledEstimate, rubin_pool
 from .instruments import (
     AffineResponse,
     Backlash,
@@ -281,6 +295,14 @@ from .laboratories import (
     tilt_uncertainty,
     weibull_strength_summary,
 )
+from .limits import (
+    ResourceLimitError,
+    ResourceLimits,
+    load_json_limited,
+    load_jsonl_limited,
+    read_csv_rows_limited,
+    read_text_limited,
+)
 from .measurand import (
     Measurand,
     MeasurandUndefinedError,
@@ -288,6 +310,7 @@ from .measurand import (
     VarianceShares,
     variance_shares,
 )
+from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
     CrossedGaugeStudy,
     NestedLevels,
@@ -403,6 +426,22 @@ from .traceability import (
 )
 
 __all__ = [
+    "DATASET_SCHEMA_VERSION",
+    "ChannelSpec",
+    "CovarianceSidecar",
+    "MeasurementDataset",
+    "PooledEstimate",
+    "rubin_pool",
+    "ResourceLimitError",
+    "ResourceLimits",
+    "load_json_limited",
+    "load_jsonl_limited",
+    "read_csv_rows_limited",
+    "read_text_limited",
+    "CusumMonitor",
+    "EwmaMonitor",
+    "cusum_arl",
+    "ewma_arl",
     "REQUIRED_COLUMNS",
     "CovarianceIntersection",
     "FusionResult",

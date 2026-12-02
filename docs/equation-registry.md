@@ -32485,6 +32485,60 @@ Accuracy `+/- a`: standard uncertainty `a / sqrt(3)` (uniform), `a / sqrt(6)` (t
 - Code: `measurement.quality.Lineage`, `measurement.quality.ProcessingStep`, `measurement.quality.content_digest`.
 - Source: vocabulary of [REF-W3C-PROV-2013] (entity, activity); the digest rule is a convention of this library.
 
+### EQ-MEAS-QC-007 — Versioned measurement dataset
+
+`MeasurementDataset` = channels `(id, unit, scale type, time scale, epoch, source IDs)`, unique record IDs and one column of finite values per channel (`None` for a missing value); canonical JSON with keys sorted, no whitespace, `schema_version = 1`; `digest = SHA-256(canonical JSON)`.
+
+- Domain: registered unit symbols, declared scale types and time scales; timestamps non-decreasing per channel; no `NaN` or infinite value.
+- Meaning: units, scale and clock are declared and never guessed; elapsed time between two channels is allowed only when scale and epoch agree; an unknown schema version, a repeated record ID, a ragged column or a covariance key that is not a channel is refused, and a missing value is never replaced by zero.
+- Code: `measurement.datasets.MeasurementDataset`, `measurement.datasets.ChannelSpec`.
+- Source: vocabulary of [REF-W3C-PROV-2013] and [REF-JCGM-200-2012]; the schema is a convention of this library.
+
+### EQ-MEAS-QC-008 — Resource limits for untrusted files
+
+Accept an input only if `bytes <= B`, `rows <= R`, `columns <= C`, `length(field) <= F` and `depth <= D`; the byte limit is tested on the file size or after reading `B + 1` bytes, and the depth limit before the JSON parser runs.
+
+- Domain: UTF-8 CSV, JSON and JSON Lines; plain data only.
+- Meaning: an oversized or deeply nested file raises `ResourceLimitError` after at most `B + 1` bytes were read, instead of being read completely; `NaN`, `Infinity` and repeated object keys are refused; nothing is executed or constructed from the input.
+- Code: `measurement.limits.ResourceLimits`, `measurement.limits.ResourceLimitError`, `measurement.limits.read_text_limited`, `measurement.limits.read_csv_rows_limited`, `measurement.limits.load_json_limited`, `measurement.limits.load_jsonl_limited`.
+- Source: derived here.
+
+### EQ-MEAS-QC-009 — Covariance sidecar keyed to channel IDs
+
+`Sigma = S` (dense, `S = S^T`, `lambda_min(S) >= -tol max |lambda|`) or `Sigma = F F^T + diag(d)` with `F` of size `n x r` and `d >= 0`; restriction to an ordered key list `K` is `Sigma[K, K]`.
+
+- Domain: unique channel identifiers; finite entries; symmetry within `1e-12` of the largest entry; eigenvalues by cyclic Jacobi rotations.
+- Meaning: the low-rank form is positive semidefinite by construction and stores `n (r + 1)` numbers instead of `n^2`; restriction and reordering return exactly the selected entries; an asymmetric or indefinite dense matrix is refused with its smallest eigenvalue.
+- Code: `measurement.datasets.CovarianceSidecar`.
+- Source: derived here; the semidefinite check is [EQ-MEAS-QC-005].
+
+### EQ-MEAS-QC-010 — Rubin's rules and the Barnard-Rubin degrees of freedom
+
+`Q_bar = (1/m) sum Q_l`, `U_bar = (1/m) sum U_l`, `B = (1/(m-1)) sum (Q_l - Q_bar)^2`, `T = U_bar + (1 + 1/m) B`, `gamma = (1 + 1/m) B / T`, `nu_old = (m - 1) / gamma^2`; with complete-data degrees of freedom `nu_com`: `nu_obs = (nu_com + 1) / (nu_com + 3) nu_com (1 - gamma)` and `nu = 1 / (1 / nu_old + 1 / nu_obs)`.
+
+- Domain: `m >= 2` imputations of a scalar estimand with nonnegative variances and `T > 0`.
+- Meaning: `T` adds the imputation uncertainty `B` to the average sampling variance `U_bar`; `gamma` is the fraction of information lost to the missing data; `nu` never exceeds `nu_com`. The rules pool the imputations; they do not validate the missingness assumption (MCAR, MAR or MNAR).
+- Code: `measurement.imputation.rubin_pool`, `measurement.imputation.PooledEstimate`.
+- Source: [REF-RUBIN-1987]; [REF-BARNARD-RUBIN-1999] for the adjusted degrees of freedom (formulas as implemented; the papers were not re-read in this run).
+
+### EQ-MEAS-QC-011 — CUSUM and EWMA monitor statistics
+
+CUSUM: `C+_t = max(0, C+_{t-1} + z_t - k)`, `C-_t = max(0, C-_{t-1} - z_t - k)`, signal when `C+_t >= h` or `C-_t >= h`. EWMA: `y_t = lambda z_t + (1 - lambda) y_{t-1}`, `y_0 = 0`, signal when `|y_t| >= L sqrt(lambda / (2 - lambda))`; `z_t = (x_t - target) / scale`.
+
+- Domain: `k >= 0`, `h > 0`, `0 < lambda <= 1`, `L > 0`, a baseline `target` and `scale > 0` taken from held-out nominal data.
+- Meaning: a standardized baseline is needed; the limits are those of the asymptotic variance of `y_t`; for `lambda = 1` the EWMA is a Shewhart chart. Neither chart accounts for autocorrelation of the stream.
+- Code: `measurement.monitors.CusumMonitor`, `measurement.monitors.EwmaMonitor`.
+- Source: [REF-PAGE-1954] for the CUSUM, [REF-ROBERTS-1959] for the EWMA.
+
+### EQ-MEAS-QC-012 — Average run length by the Brook-Evans Markov chain
+
+`L = (I - P)^{-1} 1`, `ARL = L_0`, with `P_ij` the probability that the statistic moves from the representative of cell `i` into cell `j` without signalling, computed from the normal distribution function of `N(delta, 1)` observations; CUSUM cells `[0, w/2)`, `[(j - 1/2) w, (j + 1/2) w)` with `w = 2h / (2N - 1)`; EWMA cells of width `2H / N` on `(-H, H)`; the two-sided CUSUM uses `N^2` joint cells.
+
+- Domain: independent `N(delta, 1)` standardized observations; `N >= 1` cells (odd for the EWMA).
+- Meaning: the ARL is the mean number of observations up to and including the signal; the approximation converges to the exact value as `N` grows (about like `1 / N^2` here); for `lambda = 1` the EWMA value is exactly `1 / P(|z| >= L)`, and with one cell the CUSUM value is exactly `1 / P(z >= h + k)`.
+- Code: `measurement.monitors.cusum_arl`, `measurement.monitors.ewma_arl`.
+- Source: [REF-BROOK-EVANS-1972] (the approach; discretization details as implemented here).
+
 ## Dynamic metrology and signal (ADR-0155)
 
 ### EQ-MEAS-SIG-001 — Discrete Fourier transform, inverse and Parseval
