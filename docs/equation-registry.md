@@ -32006,6 +32006,42 @@ With `A = P1^-1`, `B = P2^-1`, `M(w) = w A + (1 - w) B`: `d/dw tr(M^-1) = -tr(M^
 - Code: `measurement.consistency.eliminate_nuisance`, `measurement.consistency.NuisanceElimination`.
 - Source: block-matrix inverse identity, [REF-GOLUB-VANLOAN-2013] (catalogue entry only, not read); checked here against the inverse of the full matrix to relative 1e-12.
 
+### EQ-MEAS-FUS-011 — Rauch-Tung-Striebel smoother
+
+`C_k = P_k F' (P_(k+1)^-)^-1`, `m_k^s = m_k + C_k (m_(k+1)^s - m_(k+1)^-)`, `P_k^s = P_k + C_k (P_(k+1)^s - P_(k+1)^-) C_k'`, started from `m_n^s = m_n`, `P_n^s = P_n`.
+
+- Domain: linear-Gaussian state space with predicted covariances positive definite, run by `linear_kalman_filter`; the state `x_0` (the prior) is smoothed too. Fixed-interval smoothing: the smoothed moments condition on all `n` observations, the filtered ones on the first `k` only.
+- Meaning: the smoothed means and covariances of all 16 states of a two-state run equal the batch solution of [EQ-MEAS-FUS-012] to 1e-11 (observed 8e-15 and 6e-15); a hand case (prior N(0, 1), unit random walk, datum 2, unit noise) gives `m_0^s = 2/3`, `P_0^s = 2/3`; at the stationary random walk of FX-11-KF-STEADY the interior smoothed variance is `P_f / (1 + P_f / P^-) = 0.099500` to 1e-10.
+- Code: `measurement.fusion_ext.rts_smoother`, `measurement.fusion_ext.SmoothedRun`.
+- Source: [REF-RAUCH-TUNG-STRIEBEL-1965] (catalogue entry only, not read); the recursion is the standard one and is checked here against [EQ-MEAS-FUS-012], which shares no code with it.
+
+### EQ-MEAS-FUS-012 — Batch generalized least squares of a linear-Gaussian state-space problem
+
+`Lambda = blkdiag(P_0^-1, 0, ...) + sum_k [I -F_k]' Q_k^-1 [I -F_k] + sum_blocks H' R^-1 H`, `eta = P_0^-1 m_0 + sum H' R^-1 z`, posterior mean `Lambda^-1 eta`, covariance blocks of `Lambda^-1`.
+
+- Domain: states `x_0 .. x_n` stacked, every process covariance positive definite, observation blocks attached to any state (several per state, or none). Dense: `O(((n + 1) d)^3)`.
+- Meaning: the posterior of the stacked unknowns is the Gaussian conditioned on the prior, the transitions and the data; its marginals are the smoothed moments of [EQ-MEAS-FUS-011] and [EQ-MEAS-FUS-014].
+- Code: `measurement.fusion_ext.batch_gls_smoother`.
+- Source: the information form of Gaussian conditioning, [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read); derived here.
+
+### EQ-MEAS-FUS-013 — Exact discretization of the constant-velocity and first-order models
+
+Constant velocity (`x' = v`, `v' = w`, spectral density `q`): `F = [[1, dt], [0, 1]]`, `Q = q [[dt^3 / 3, dt^2 / 2], [dt^2 / 2, dt]]`. First order (`x' = -x / tau + w`): `F = exp(-dt / tau)`, `Q = q tau (1 - exp(-2 dt / tau)) / 2`, computed with `expm1`. Both satisfy `F(a + b) = F(b) F(a)` and `Q(a + b) = F(b) Q(a) F(b)' + Q(b)`.
+
+- Domain: `dt >= 0`, `q >= 0`, `tau > 0`; the interval is the actual time between arrivals, so irregular sampling needs no approximation. `dt = 0` gives `F = I`, `Q = 0` (a singular process covariance, which the batch solution refuses).
+- Meaning: the constant-velocity matrices equal the Van Loan exponential of `[[-A, G q G'], [0, A']] dt` to 1e-13; the semigroup property holds to 1e-14 for both models; the first-order `Q` equals a Simpson integral of `q exp(-2 s / tau)` to 1e-12; `tau = 0.5`, `dt = 0.1` gives `F = 0.818731` as in FX-10-ZOH-FIRST-ORDER.
+- Code: `measurement.fusion_ext.constant_velocity_discretization`, `measurement.fusion_ext.first_order_discretization`.
+- Source: variation-of-constants formula and the Van Loan matrix-exponential identity, derived here; first-order transition as in [EQ-MEAS-SIG-004].
+
+### EQ-MEAS-FUS-014 — Asynchronous multi-rate fusion
+
+Distinct times `t_0 < t_1 < ...`; between them `m_k^- = F(t_k - t_(k-1)) m_(k-1)`, `P_k^- = F P_(k-1) F' + Q`; every measurement `(H, z, R)` at `t_k` then updates in turn (Joseph form) from the same predicted state; the backward pass is [EQ-MEAS-FUS-011] with the time-varying `F`.
+
+- Domain: sensors with their own times, observation matrices and noise covariances, independent of each other; equal times are processed one after another, which equals one joint update with a block-diagonal `R`; a time with no reading of a sensor simply omits its update (dropout needs no special case); measurements before the initial time are refused. Cross-correlated sensor errors, outliers and nonlinear models are not handled.
+- Meaning: for a position sensor and a velocity sensor (12 measurements at 9 distinct irregular times, with a velocity dropout) the smoothed means and covariances of all 10 states equal the batch solution of [EQ-MEAS-FUS-012] to 1e-10, as does a first-order model with three sensors of different noise to 1e-11; shuffling the input leaves the result unchanged to 1e-10; the empirical error variance of the smoothed state over 400 seeded runs is 0.0857 against the reported 0.0910 (-0.8 standard errors).
+- Code: `measurement.fusion_ext.async_fusion`, `measurement.fusion_ext.AsyncFusion`, `measurement.fusion_ext.SensorMeasurement`, `measurement.fusion_ext.Innovation`.
+- Source: sequential Kalman updating, [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001] (catalogue entry only, not read), and the exact discretization of [EQ-MEAS-FUS-013]; checked here against [EQ-MEAS-FUS-012].
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction
@@ -33219,3 +33255,30 @@ State `s = (z, z')`, `A = [[0, 1], [-wn^2, -2 zeta wn]]`, `B = [0, K wn^2]`; `ex
 - Meaning: with a held unit step from rest the samples equal the closed-form step response of [EQ-MEAS-SIG-015] at `t = k dt` to 1e-12 in the underdamped, critical and overdamped cases.
 - Code: `measurement.spectral.SecondOrderSensor.zoh`, `measurement.spectral.ZohSecondOrder`.
 - Source: derived here from the variation-of-constants formula; first-order case in [EQ-MEAS-SIG-004].
+
+### EQ-MEAS-SIG-018 — Slepian tapers from the tridiagonal commuting matrix
+
+`T_nn = ((N - 1 - 2 n) / 2)^2 cos(2 pi W)`, `T_(n,n-1) = T_(n-1,n) = n (N - n) / 2`, `T v_k = theta_k v_k` with `theta_0 > theta_1 > ...`; `A_mn = sin(2 pi W (m - n)) / (pi (m - n))`, `A_nn = 2 W`, `A v_k = lambda_k v_k`, `lambda_k = int_(-W)^W |V_k(f)|^2 df`, `W = NW / N`.
+
+- Domain: `N >= 4`, `0 < W < 1/4` (so that `cos(2 pi W) > 0`), unit-energy tapers; the largest `K` eigenvalues of `T` are found by Sturm bisection and the eigenvectors by inverse iteration with deflation, without a dense eigen solver. Even tapers are symmetric and odd tapers antisymmetric; the sign convention is stated in the docstring. `1 - lambda_k` below about `1e-12` is not resolved.
+- Meaning: for `N = 64`, `NW = 4` the seven tapers are orthonormal to 1e-15, `T v = theta v` has residual 1.1e-13, `A v = lambda v` holds to 3e-16 for the eigenvalues `lambda_0 = 0.9999999997` down to `lambda_6 = 0.937469`, the concentration equals a Simpson integral of the spectral window to 1e-9, and a dense Jacobi diagonalization of `T` for `N = 24` gives the same vectors (|dot| = 1 to 1e-10).
+- Code: `measurement.spectral_ext.slepian_tapers`, `measurement.spectral_ext.slepian_concentration`, `measurement.spectral_ext.SlepianTapers`.
+- Source: [REF-PERCIVAL-WALDEN-1993] (abstract only; the book was not read in this repository). The tridiagonal matrix is written from the recalled statement of its commutation with the band-limiting matrix `A` and is verified here only by the numerical checks above (eigenvectors of `A`, the order of `lambda_k`), not by a printed table.
+
+### EQ-MEAS-SIG-019 — Slepian multitaper power spectral density
+
+`S(f_j) = c_j sum_k w_k |sum_n v_k(n) x_n exp(-2 pi i j n / N)|^2 / fs`, `c_j = 2` for interior bins and 1 for DC and Nyquist, `w_k` proportional to 1 (equal) or to `lambda_k`, `sum_k w_k = 1`; resolution `2 W fs` Hz; nominal degrees of freedom `2 (sum w)^2 / sum w^2`.
+
+- Domain: uniformly sampled real record, tapers of [EQ-MEAS-SIG-018]; the mean is removed by default. The degrees of freedom are a label: the tapered spectra are only approximately independent and the weighted tapers leak. Thomson's adaptive weighting is not implemented.
+- Meaning: unit-energy tapers give `E S = 2 sigma^2 / fs` for white noise with any weights that sum to one; for `sigma = 0.3` and `fs = 100` (FX-10-PSD-WHITE, level 0.0018) the mean interior level over 120 seeded records of 256 samples is 0.0017814 (equal weights, 1.3 standard errors below) and 0.0017733 (eigenvalue weights, 1.9 below), and the integral is within 5 % of 0.09.
+- Code: `measurement.spectral_ext.slepian_multitaper_psd`, `measurement.spectral_ext.SlepianSpectrum`.
+- Source: [REF-THOMSON-1982] and [REF-PERCIVAL-WALDEN-1993] (abstracts only); the normalization is derived here from the orthonormality of the tapers and is the one of [EQ-MEAS-SIG-012].
+
+### EQ-MEAS-SIG-020 — Moment-matched degrees of freedom of a stability variance
+
+`V = y' Q y` (every variance of `stability_estimate` is a quadratic form of the frequency data, `Q_ij = (V(e_i + e_j) - V(e_i) - V(e_j)) / 2`), `y ~ N(0, S)`: `E V = tr(Q S)`, `Var V = 2 tr((Q S)^2)`, `edf = tr(Q S)^2 / tr((Q S)^2)`; interval `[s sqrt(edf / q_hi), s sqrt(edf / q_lo)]` with chi-square quantiles as in [EQ-MEAS-SIG-013].
+
+- Domain: modified, Hadamard and total Allan variances (and the Allan forms), `S` the identity (white FM) unless a covariance is supplied, `n <= 250` data; the interval assumes Gaussian noise of that covariance and data free of drift, outliers and gaps. This is a Satterthwaite matching derived from the estimator, not the degrees-of-freedom formulae of NIST SP 1065 for these estimators and not Greenhall's algorithm; neither is available in the repository and the handbook was not read for this record.
+- Meaning: for three data and `m = 1` the Allan variance has `Q = [[1, -1, 0], [-1, 2, -1], [0, -1, 1]] / 4` and `edf = 1 / 0.625 = 1.6`; for white FM the overlapping Allan value lies within 1.1 %, 0.3 % and 0.03 % of the SP 1065 Table 5 form of [EQ-MEAS-SIG-013] for `(n, m) = (60, 1), (60, 4), (100, 5)`; simulated variances of the modified, overlapping Hadamard and total estimators reproduce `2 mean^2 / var` within the standard error; the NBS set at `m = 2` gives modified deviation 74.788493 with `edf = 3.165` and a one-sigma interval 57.13 to 138.36.
+- Code: `measurement.spectral_ext.deviation_edf`, `measurement.spectral_ext.deviation_interval`, `measurement.spectral_ext.DeviationInterval`.
+- Source: [REF-SATTERTHWAITE-1946] (moment matching) and [REF-RILEY-2008] (estimator definitions of FX-10-SP1065-SUITES; page and table numbers not verified); derived here.
