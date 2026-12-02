@@ -31536,6 +31536,51 @@ Single use: `{x0 : |z0 - yhat(x0)| <= t s sqrt(1/m + h(x0))}`, `h(x0) = 1/n + (x
 - Code: `measurement.calibration_nonlinear.line_calibration_design`, `measurement.calibration_nonlinear.design_variance_factor`, `measurement.calibration_nonlinear.LineCalibrationDesign`.
 - Source: the first-order variance of [EQ-MEAS-CAL-004] with the OLS covariance of [EQ-MEAS-CAL-001], derived here; the c-optimal masses are the design of FX-12-COPT-CALIBRATION in the roadmap (05 D).
 
+### EQ-MEAS-CAL-019 — Orthogonal distance regression with latent reference values
+
+`S(beta, xi) = sum_i d_i' C_i^-1 d_i`, `d_i = (x_i - xi_i, y_i - f(xi_i, beta))`, `C_i = [[sx_i^2, r_i sx_i sy_i], [r_i sx_i sy_i, sy_i^2]]`; whitened with `C_i = L_i L_i'`, the residual vector is `L_i^-1 d_i` and its Jacobian has the entries `-1 / l11` for `xi_i` in the first row and `(-f_x + l21 / l11) / l22` for `xi_i` and `-f_beta / l22` for `beta` in the second.
+
+- Domain: a model `y = f(x, beta)` with `p` coefficients, `n >= p` points with finite observations, `sy_i > 0`, `sx_i >= 0`, `|r_i| < 1` (or one 2 by 2 covariance per point), no covariance between different points.
+- Meaning: the functional errors-in-variables model, in which the latent reference values `xi_i` are fixed unknowns estimated together with `beta`. A point with `sx_i = 0` keeps `xi_i = x_i` and contributes a weighted residual only, so all points exact is weighted nonlinear least squares. The augmented parameter set `(beta, xi)` is fitted by Levenberg-Marquardt and then polished by undamped Gauss-Newton steps accepted only when the cost does not increase; the first stage stops on a relative cost reduction, which alone leaves the parameters accurate to about the square root of the tolerance. For a straight line the minimiser is the York solution of [EQ-MEAS-CAL-003], and the same objective holds with correlated errors. Derivatives of the model are exact when supplied and central differences with relative step `6e-6` otherwise. A structural model (a distribution on `xi`) is a different estimator and is not fitted here.
+- Code: `measurement.calibration_eiv.orthogonal_distance_regression`, `measurement.calibration_eiv.OrthogonalDistanceFit`, `measurement.calibration_eiv.RegressionModel`, `measurement.calibration_eiv.polynomial_model`.
+- Source: [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004] for the straight-line case, the measurement-error monographs [REF-FULLER-1987] and [REF-CARROLL-ET-AL-2006] for the functional and structural distinction as stated in the roadmap, [REF-MORE-1978] for the iteration; the whitening and the Jacobian are derived here.
+
+### EQ-MEAS-CAL-020 — Coefficient covariance from the reduced normal equations
+
+`H = J' J = [[H_bb, H_bl], [H_lb, H_ll]]`, `M = H_bb - H_bl H_ll^-1 H_lb`, `cov(beta) = M^-1`, scaled convention `cov(beta) S_min / (n - p)`.
+
+- Domain: the whitened Jacobian `J` of [EQ-MEAS-CAL-019] at the minimiser, a positive-definite latent block `H_ll`, and a positive-definite reduced matrix `M`.
+- Meaning: eliminating the latent reference values from the Gauss-Newton matrix gives the information about `beta` alone, and its inverse equals the `beta` block of `H^-1`. The first covariance takes the stated uncertainties as known (the York convention); the second multiplies it by `S_min / (n - p)` (the convention printed by Cantrell for Pearson's data) and is `None` when `n - p <= 0`. Both are returned and named. The covariance is the first-order, linearised one; for a straight line it equals the York variances. Coefficients or latent values that the data do not identify raise an error rather than return an arbitrary matrix.
+- Code: `measurement.calibration_eiv.orthogonal_distance_regression`, `measurement.calibration_eiv.OrthogonalDistanceFit`.
+- Source: block elimination of a symmetric positive-definite matrix [REF-GOLUB-VANLOAN-2013], the York and Cantrell conventions [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-CANTRELL-2008]; the reduction of the augmented problem is derived here.
+
+### EQ-MEAS-CAL-021 — Joint straight-line calibration of several channels against shared standards
+
+`S = e' e + sum_(k, j) ((z_kj - a_k xi_j - b_k) / s_kj)^2`, `xi = x + F e`, `F F' = Sx`; the coefficients `(a_k, b_k)` of every channel and `e` are fitted together, and `cov(a, b)` is the Schur complement of [EQ-MEAS-CAL-020] over `e`.
+
+- Domain: `m` reference values `x_j` with a covariance `Sx` common to every channel (diagonal from `u_reference`, or a symmetric positive-semidefinite dense matrix, possibly rank-deficient or zero), `K` channels with independent readings `z_kj` of positive standard deviation `s_kj` (some readings may be missing), and at least two readings per channel at distinct references.
+- Meaning: the reference errors enter through the same `xi` in every channel, so the coefficients of different channels are correlated even when the readings are independent; the joint `2K` by `2K` covariance carries that. The parametrisation `xi = x + F e` with a standard-normal `e` handles a singular `Sx` (a fully shared offset `Sx = u^2 1 1'`, or standards with exact values) without inverting `Sx`. Exact references give `K` independent weighted least-squares lines. For a noise-free dataset the covariance equals the effective-variance form `(X' Omega^-1 X)^-1` with `Omega = S + A Sx A'`, `A = diag(a_k)` expanded over the readings (by the Woodbury identity); with noise the Jacobian is evaluated at the fitted `xi`. A single channel with independent reference errors is the York line of [EQ-MEAS-CAL-003].
+- Code: `measurement.calibration_eiv.multichannel_line_fit`, `measurement.calibration_eiv.MultichannelCalibrationFit`.
+- Source: the joint Mahalanobis distance of [EQ-MEAS-CAL-019] and the shared-standard covariance idea of [EQ-MEAS-CAL-016]; the multichannel parametrisation is derived here.
+
+### EQ-MEAS-CAL-022 — Inverse prediction of several channels with shared-reference covariance
+
+`x_k = (z_k - b_k) / a_k`, `g_k = (-(z_k - b_k) / a_k^2, -1 / a_k)`, `cov(x_k, x_l) = g_k' C_kl g_l + delta_kl u(z_k)^2 / a_k^2`, `C_kl` the 2 by 2 block of the joint coefficient covariance.
+
+- Domain: a joint fit of [EQ-MEAS-CAL-021], non-zero slopes, new indications that are independent of the calibration data and of each other with non-negative standard uncertainties.
+- Meaning: one channel inverts with its own block through [EQ-MEAS-CAL-004]; several channels read at the same time have predictions that covary through the shared standards, and treating them as independent drops the off-diagonal terms. The result is first order (see [EQ-MEAS-CAL-004] for the gap when `u(a) / a` is not small). The coefficient covariance is either the known-variance one or the `S / dof` scaled one.
+- Code: `measurement.calibration_eiv.multichannel_inverse_prediction`, `measurement.calibration_eiv.joint_inverse_prediction`, `measurement.calibration_eiv.JointInversePrediction`.
+- Source: the propagation law of [REF-JCGM-100-2008, Section 5.2] applied to the inverse of [EQ-MEAS-CAL-004]; the cross terms are derived here.
+
+### EQ-MEAS-CAL-023 — Calibration of the response stage of a measurement chain
+
+`r = h(q; c)`, `h(q; c) = sum_j c_j q^j`, `c = argmin S` of [EQ-MEAS-CAL-019] on the reference pairs, `cov(c)` from [EQ-MEAS-CAL-020]; the new chain replaces the response stage by `h(.; c_hat)` and keeps every other stage.
+
+- Domain: a chain with exactly one response stage (or a stage index), reference values and indications of that stage with their standard uncertainties, a polynomial degree `d >= 1` (an affine response for `d = 1`, a polynomial response otherwise).
+- Meaning: the fit is in the physical direction (indication as a function of the reference). The coefficient covariance is recorded on the new stage and in the result, in the known-variance or the `S / (n - p)` convention, so that downstream design uses the calibration's own uncertainty and does not add it to the original specification a second time; the calibrated range defaults to the reference span so that extrapolation is flagged. The original chain is not changed and its other stages are shared. For exact references and equal indication variances, with the scaled convention, the coefficients and covariance are those of ordinary least squares (GUM H.3).
+- Code: `measurement.calibration_eiv.calibrate_chain_response`, `measurement.calibration_eiv.ChainCalibration`, `measurement.calibration_eiv.CalibratedResponseStage`.
+- Source: [EQ-MEAS-INST-003] for the response, [EQ-MEAS-CAL-019] and [EQ-MEAS-CAL-020] for the fit; the replacement of the stage is derived here.
+
 ### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
 
 `h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.
