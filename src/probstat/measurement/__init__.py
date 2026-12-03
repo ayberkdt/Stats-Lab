@@ -351,6 +351,11 @@ from .calibration_structural import (
     structural_se_study,
     structural_standard_errors,
 )
+from .clock_model import (
+    ClockModel,
+    ConvertedTime,
+    fit_clock_model,
+)
 from .consensus_correlated import (
     CorrelatedConsensus,
     correlated_consensus,
@@ -1167,6 +1172,18 @@ from .theo1 import (
     theo1_from_frequency,
     theo1_tau,
 )
+from .time_calendar import (
+    OffsetReading,
+    WeekDate,
+    date_from_week,
+    format_iso8601_date,
+    iso_week_date,
+    offset_text_to_tai,
+    parse_iso8601,
+    parse_iso8601_date,
+    tai_to_offset_text,
+    weeks_in_iso_year,
+)
 from .time_frames import (
     DEFAULT_SCALE_OFFSETS,
     FramedVector,
@@ -1921,6 +1938,19 @@ __all__ = [
     "tai_to_utc_calendar",
     "utc_calendar_to_tai",
     "utc_text_to_tai",
+    "ClockModel",
+    "ConvertedTime",
+    "OffsetReading",
+    "WeekDate",
+    "date_from_week",
+    "fit_clock_model",
+    "format_iso8601_date",
+    "iso_week_date",
+    "offset_text_to_tai",
+    "parse_iso8601",
+    "parse_iso8601_date",
+    "tai_to_offset_text",
+    "weeks_in_iso_year",
     "BayesianEivPosterior",
     "ConditionalLaw",
     "EivCoverageStudy",

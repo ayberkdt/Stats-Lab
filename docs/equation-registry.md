@@ -34301,6 +34301,60 @@ With a small-angle error `theta` (covariance `S_theta`) in the target frame, `y 
 - Code: `measurement.sidereal_time.wobble_matrix`, `measurement.sidereal_time.tio_locator_arcsec`.
 - Source: [REF-KAPLAN-USNO-C179-2005], eqs. (6.12) to (6.15) and section 6.5.2.
 
+### EQ-MEAS-TIME-040 — ISO 8601 week dates
+
+`wd(D) = (ordinal(D) - 1) mod 7 + 1` (1 Monday .. 7 Sunday); the week-numbering year `Y` of `D` is the calendar year of the Thursday `D + 4 - wd(D)`, the week is `W = floor((Thursday - 1 January of Y) / 7 days) + 1`; the inverse is `D = Monday(week 1) + 7 (W - 1) + (d - 1)` with `Monday(week 1) = 4 January - (wd(4 January) - 1)`; a year has `W_max =` the week of 28 December (52 or 53) weeks.
+
+- Domain: dates of the proleptic Gregorian calendar in the years 1 to 9999 whose week stays inside those years; weeks `1 .. W_max`, weekdays 1 to 7.
+- Meaning: the rules (weeks begin on Monday, week 1 contains 4 January, equivalently the first Thursday) are the classical rules, written here from general knowledge and not read from the standard; the Thursday form and the 28 December rule are derived here (the Monday of week 1 of the next year lies between 29 December and 4 January, so the last week begins between 22 and 28 December). They are checked, not trusted: for each of the 73414 days from 1900-01-01 to 2100-12-31 the week-numbering year, week and weekday equal `date.isocalendar()`, the inverse equals `date.fromisocalendar`, and the 36 years of 53 weeks among 1901 to 2100 equal the years in which 1 January is a Thursday, or a Wednesday in a leap year. 2021-01-03 is 2020-W53-7; week 53 of 2021, weekday 0 or 8, and week 0 are refused.
+- Code: `measurement.time_calendar.iso_week_date`, `measurement.time_calendar.date_from_week`, `measurement.time_calendar.weeks_in_iso_year`, `measurement.time_calendar.WeekDate`.
+- Source: classical calendar rules, not read here; verified against the standard library `datetime`.
+
+### EQ-MEAS-TIME-041 — Extended and basic layouts of dates and times
+
+Extended: `YYYY-MM-DD`, `YYYY-Www-D`, `hh:mm:ss[.f]`, offset `Z`, `+hh`, `+hh:mm`; basic: `YYYYMMDD`, `YYYYWwwD`, `hhmmss[.f]`, offset `Z`, `+hh`, `+hhmm`; the date and time are joined by the letter `T`.
+
+- Domain: a string is wholly extended or wholly basic (the date decides, by the presence of `-`); the fraction has one or more digits after a point and is written with six digits; a time without an offset, hour 24, an offset `-00:00`, an offset of 24 hours or more, reduced-precision and ordinal dates are refused.
+- Meaning: the layouts are the library's own restriction and the standard that defines them was not read, so a layout it may allow is refused instead of guessed. Against the standard library, 20000 seeded instants between 1972 and mid-2027, each written in four layouts (extended, basic, week-extended, week-basic) at ten offsets from -1439 to +1439 minutes, parse to the UTC fields of `datetime.astimezone` and write back to the same string.
+- Code: `measurement.time_calendar.parse_iso8601_date`, `measurement.time_calendar.format_iso8601_date`, `measurement.time_calendar.parse_iso8601`, `measurement.time_calendar.OffsetReading.isoformat`.
+- Source: derived here as a restriction; checked against the standard library `datetime` formatting.
+
+### EQ-MEAS-TIME-042 — Time stamps with an offset and the second 60
+
+`UTC minute = local minute - offset (minutes)`, the second and fraction unchanged; the reading is accepted if it is a UTC reading of [EQ-MEAS-TIME-012]: a local second 60 is valid exactly when the shifted minute is 23:59 of a day with an inserted second.
+
+- Domain: offsets strictly within one day of UTC in whole minutes; leap seconds from a `LeapSecondTable`, by default the shipped IANA table up to its expiry.
+- Meaning: the offset is a whole number of minutes, so a shift moves only the minute and an inserted second keeps the label 60 in every zone: 2016-12-31T23:59:60Z is 2017-01-01T05:29:60+05:30, 2016-12-31T18:59:60-05:00 and `2016W526T185960-0500`, and all convert to the one TAI stamp that lies one second after 23:59:59Z and one second before 2017-01-01T00:00:00Z. For each of the 27 leap-second days of the printed list (all steps are +1 s) the three conversions and the way back were checked in four zones. 2017-01-01T05:30:60+05:30, which is 00:00:60Z, and a second 60 with a one-hour offset are refused. A synthetic negative leap second refuses 23:59:59 in any zone.
+- Code: `measurement.time_calendar.OffsetReading`, `measurement.time_calendar.offset_text_to_tai`, `measurement.time_calendar.tai_to_offset_text`.
+- Source: derived here from [EQ-MEAS-TIME-012] and [EQ-MEAS-TIME-010]; leap-second days from [REF-IANA-LEAP-SECONDS-LIST].
+
+### EQ-MEAS-TIME-043 — Clock model by weighted and generalised least squares
+
+`y_i = T_i - r_i = a + rho x_i + (c / 2) x_i^2 + e_i`, `x_i = r_i - r_0`, `Cov(e) = S`; `theta = (a, rho, c)`, `A_i = (1, x_i, x_i^2 / 2)`; `theta_hat = (A' S^-1 A)^-1 A' S^-1 y`, `Cov(theta_hat) = (A' S^-1 A)^-1`, `chi^2 = (y - A theta_hat)' S^-1 (y - A theta_hat)` with `n - p` degrees of freedom; `degree = 1` drops `c`.
+
+- Domain: `n >= p` comparisons (`p = 2` or 3) at distinct enough readings that `A' S^-1 A` is positive definite, `S` symmetric positive definite (diagonal from standard uncertainties, or dense). `a` is the offset of the absolute scale from the relative clock at `r_0`, `rho` the fractional rate offset (`dT/dr = 1 + rho + c x`), `c` the frequency drift in 1/s.
+- Meaning: derived here from the linear model. Fitting the difference `T - r` instead of `T` keeps the offset free of the large absolute reading. With seven comparisons over a day, the dense covariance `D + 0.5e-6 11' + 3e-7 vv'` and a quadratic model, the fit reproduces an exact rational generalised least-squares solution (`fractions.Fraction` from the same binary inputs): `a = 0.349697051040417`, `rho = 2.99349677767885e-06`, `c = 2.00499568033024e-10` agree to relative 4.8e-16, 2.8e-16 and 1.3e-16, the covariance to 4.3e-15 and `chi^2 = 2.82723271598167` to 4.4e-14. With equal standard uncertainties, `r_0 = 0` and `degree = 1`, it equals the closed form `measurement.quality.fit_clock` to relative 1e-12 [EQ-MEAS-QC-002].
+- Code: `measurement.clock_model.fit_clock_model`, `measurement.clock_model.ClockModel`.
+- Source: derived here (linear least squares); checked by an exact rational recomputation and by [EQ-MEAS-QC-002].
+
+### EQ-MEAS-TIME-044 — Propagated uncertainty of a converted time
+
+`T(r) = r + g' theta`, `g = (1, x, x^2 / 2)`, `u^2(T) = g' Cov(theta_hat) g + (1 + rho + c x)^2 u^2(r)`.
+
+- Domain: a reading `r` of the relative clock with a standard uncertainty `u(r) >= 0` independent of the comparisons; a reading outside the span of the comparisons is converted and flagged `extrapolated`, with the uncertainty of the fitted parameters only (a model error is not covered).
+- Meaning: the first-order propagation, exact for this model because `T` is linear in `theta`. Against the exact rational covariance the value and `u(T)` agree at relative 1e-12 for four readings with and without a reading uncertainty. Seeded coverage, 4000 refits with independent normal errors: the z-score `(T_hat - T) / u(T)` of a converted time inside the span has mean -0.0003 and variance 1.020, with 0.9485 inside +-1.96; at 140000 s (outside the span) the mean is -0.0098, the variance 0.996 and 0.9485 lie inside; the mean `chi^2` is 3.99 for 4 degrees of freedom; all within four Monte Carlo standard errors.
+- Code: `measurement.clock_model.ClockModel.to_absolute`, `measurement.clock_model.ConvertedTime`.
+- Source: derived here (first-order propagation, [REF-JCGM-100-2008] gives the general law); checked by the exact covariance and the simulation.
+
+### EQ-MEAS-TIME-045 — Inverse conversion and elapsed time between two readings
+
+Inverse: `x = 2 q / (b + sqrt(b^2 + 2 c q))`, `b = 1 + rho`, `q = T - r_0 - a`, the root of `(c / 2) x^2 + b x = q` that continues the linear one; `u^2(x) = (g' Cov g + u^2(T)) / (1 + rho + c x)^2`. Elapsed: `T_2 - T_1 = (r_2 - r_1) + (g_2 - g_1)' theta`, `u^2 = (g_2 - g_1)' Cov (g_2 - g_1) + s_1^2 u_1^2 + s_2^2 u_2^2`, `s_k = 1 + rho + c x_k`.
+
+- Domain: `b^2 + 2 c q >= 0` (otherwise no real root and `ValueError`); reading uncertainties independent of each other and of the fit.
+- Meaning: derived here (implicit function theorem for the inverse). The two conversions of an elapsed time share the fitted parameters, so `u(T_2 - T_1)` is not the root of the sum of the two converted variances; for readings 20000 s and 70000 s the two differ by more than 1e-5 s. Converting a reading and back returns it within 1e-9 s for readings from -30000 to 200000 s. The inverse variance equals `J C J'` with a central finite-difference Jacobian of the root to relative 1e-6, and the elapsed-time z-score in the 4000 refits has mean 0.0021, variance 0.983 and 0.9478 inside +-1.96.
+- Code: `measurement.clock_model.ClockModel.to_relative`, `measurement.clock_model.ClockModel.elapsed_absolute`.
+- Source: derived here; checked by finite differences, an exact rational covariance and the simulation.
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
