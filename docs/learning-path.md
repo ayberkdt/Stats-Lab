@@ -997,8 +997,11 @@ acceptance fixtures computed without the library, Jacobian- and
 Hessian-vector products with a strict policy at kinks, derivatives through
 linear and nonlinear solves with a certificate, exact sensitivities of
 fixed-step RK4 and of an event time, a one-sided exact binomial bound,
-two-phase importance sampling, and a linear Gaussian model with source-graph
-errors that never forms the dense covariance.
+two-phase importance sampling, a linear Gaussian model with source-graph
+errors that never forms the dense covariance, reuse of a dense factorization
+with a backward-error report, tail checks of distribution functions against
+stored high-precision references, a reproducible block executor, and coverage
+checks of Monte Carlo intervals.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

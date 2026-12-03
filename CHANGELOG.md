@@ -2307,7 +2307,7 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
-### Added (engineering infrastructure, ADR-0342 to ADR-0347)
+### Added (engineering infrastructure, ADR-0342 to ADR-0351)
 
 - **Independent acceptance fixtures** (ADR-0342).
   `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
@@ -2383,6 +2383,46 @@ the mathematics re-derived.
   - At n = 1000 the dense `SourceLikelihood` setup took 260 s, against
     0.034 s for the structured path (measured before the solve refinement was
     added).
+- **Factor reuse, backward error and an opt-in symmetry check** (ADR-0348).
+  `solve_many` on both retained Cholesky factorizations (the new
+  `linalg.ReusableCholeskyFactorization` protocol; the older protocol is
+  unchanged), `linalg.scaled_residual` and `linalg.ScaledResidual` (normwise
+  backward error in a declared norm, also as `factorization.scaled_residual`),
+  and an opt-in `symmetry_tolerance` on `linalg.cholesky`, `linalg.solve_spd`
+  and the `PythonBackend` and `NumPyBackend` methods `cholesky`, `factorize`
+  and `solve_spd`, declared on the new `linalg.SymmetryGuardedBackend`, with
+  `linalg.check_symmetric`. By default the lower triangle is still read
+  without a check. The fixed-accuracy benchmark `benchmarks/dense_perf.py`
+  stores its raw timings ([EQ-LINALG-FACT-001], [EQ-LINALG-FACT-002]).
+- **Tail parity of nine distribution families** (verification only,
+  ADR-0349). `tools/oracles/generate_distribution_tail_oracles.py` stores 1943
+  mpmath references (60 and 90 digits, a residual check on every continuous
+  inverse, SciPy beside them) for the density, distribution, survival,
+  logarithmic and inverse functions in the bulk and at tail masses down to
+  1e-1000. `tests/test_distribution_tail_parity.py` requires declared minimum
+  log relative errors. It found 103 `log_cdf` and `log_sf` values that fall
+  short (67 return `-inf` where the exact value is finite, 36 in the subnormal
+  band keep 5 to 9 digits); they are recorded as known shortfalls in
+  `docs/research/distribution-tail-parity.md`.
+- **Indexed block streams and a block executor** (ADR-0350).
+  `foundations.run_blocks` gives block `i` the stream
+  `derive_seed(root, "block", i)`, runs the blocks serially, on threads or in a
+  spawn-context process pool, returns the results in block order with a fixed
+  pairwise merge tree (`merge_tree`), and writes atomic JSON checkpoints that
+  are validated on resume (schema, seed, sizes, config digest, block digests),
+  so only missing blocks are rerun. Failures raise `BlockExecutionError` with
+  the block index ([EQ-RNG-BLOCK-001]).
+- **Stochastic calibration suite** (ADR-0351).
+  `benchmarks/stochastic_calibration.py` and
+  `docs/research/stochastic-calibration.md` check the coverage of the normal
+  mean interval, the Wilson and Wald intervals at `p = 1e-3`, importance
+  sampling of a normal tail and randomized QMC against analytic targets, with
+  a protocol whose numbers were fixed before the validation run (disjoint
+  development and validation seeds, a Wilson-interval acceptance rule, a bias
+  check in Monte Carlo standard errors) and two negative controls. The
+  recorded run (1000 replicates per case) reports two failed calibration cases
+  and keeps every replicate's output; `tests/test_stochastic_calibration.py` is
+  the fast regression test ([EQ-MLAB-MCSE-003] to [EQ-MLAB-MCSE-005]).
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
@@ -2395,6 +2435,13 @@ the mathematics re-derived.
   lost the allocation that fits within rounding, and could return a worse one.
   The ranges now use the same slack and reach the last count the cost test
   accepts (ADR-0347).
+- `linalg.lu_solve`: the singular-pivot threshold had an absolute floor
+  (`1e-14 * max(1, max|A|)`), so a well-conditioned system with small entries
+  such as `lu_solve(((1e-20,),), (1.0,))` was refused. The threshold is now
+  `1e-14 * max|A|`, as [EQ-LINALG-004] states. Systems built from
+  probabilities (Markov absorption and first passage, discounted policy
+  evaluation, the run-length chains of the monitors) keep the old floor, so
+  they refuse exactly what they refused before (ADR-0348).
 
 ### Changed (engineering infrastructure)
 

@@ -4,8 +4,10 @@ This guide covers the engineering layer under the statistical methods. It
 explains how to check a result against numbers the library did not produce,
 how to get derivatives without forming full Jacobians, how to differentiate
 through a solve or an event, and how to work with a structured Gaussian source
-model without building dense matrices. Every API it introduces is
-experimental. The progress of the work is recorded in the
+model without building dense matrices. It then covers reuse of a dense
+factorization, checks of distribution functions in the far tails, a
+reproducible block executor, and coverage checks of Monte Carlo intervals.
+Every API it introduces is experimental. The progress of the work is recorded in the
 [engineering-infrastructure ledger](../research/engineering-infrastructure-progress.md).
 
 Three limits apply throughout:
@@ -415,6 +417,111 @@ search_source_allocation(4, 1, 1, factory).best.calibrations  # 1
 search_source_allocation(4, 1, 1, factory).best.information_gain  # 0.578726
 ```
 
+## 7. Reusing a factorization: many right-hand sides, backward error and a symmetry guard
+
+A retained Cholesky factorization from a dense backend solves for one
+right-hand side per `solve` call. `solve_many` solves a list of columns against
+the same factor and returns one solution tuple per column. On the NumPy backend
+the columns are solved together, so the row-by-row triangular sweeps are paid
+for once. On the reference backend each column goes through the same
+operations as `solve`, so the answers are bit-identical and the only saving is
+one transposition of the factor. With a single column, `solve` is the faster
+call.
+
+`linalg.scaled_residual` reports how well a computed solution solves its
+system: the normwise backward error `||b - A x|| / (||A|| ||x|| + ||b||)` in a
+declared norm (`"inf"`, `"1"` or `"fro"`). A backward-stable solver gives a
+value near the unit roundoff `2^-53` whatever the conditioning of `A`, while
+the forward error of the same solution can be as large as the condition number
+times that. Values near `2^-53` are at the noise floor of the evaluation.
+
+`cholesky`, `solve_spd` and the backends accept `symmetry_tolerance`. By
+default nothing is checked and only the lower triangle is read, so an
+asymmetric matrix is factorized as if its upper triangle mirrored its lower
+one. Given a tolerance `tol`, a matrix with some `|a_ij - a_ji| > tol * max|a|`
+is refused before factorizing. A NaN or infinite entry is refused first, with
+its own message, on both backends.
+
+`lu_solve` calls a pivot singular when it is at most `1e-14 * max|A|`, so a
+system is accepted or refused regardless of the units of its entries. Systems
+built from transition probabilities (Markov absorption and first passage,
+policy evaluation, the CUSUM and EWMA run lengths) keep the earlier floor
+`1e-14 * max(1, max|A|)`. With the scale-free rule a state that is left with
+probability near the rounding error gave absorption probabilities above 1 and
+negative run lengths. The floor tests pivots, not leaving probabilities: a
+chain whose escape is spread over many states can still pass it with a large
+error, as before.
+
+```python
+from probstat.linalg import PythonBackend, cholesky, lu_solve, scaled_residual
+
+a = ((4.0, 1.0), (1.0, 3.0))
+factor = PythonBackend().factorize(a)
+columns = factor.solve_many(((1.0, 2.0), (1.0, 0.0), (0.0, 1.0)))
+
+columns[0]  # (0.0909091, 0.636364)
+columns[1]  # (0.272727, -0.0909091)
+columns[2]  # (-0.0909091, 0.363636)
+scaled_residual(a, (0.1, 0.6), (1.0, 2.0)).backward_error  # 0.02
+scaled_residual(a, (0.1, 0.6), (1.0, 2.0), norm="fro").backward_error  # 0.0185296
+cholesky(((4.0, 100.0), (1.0, 4.0)))[1][0]  # 0.5
+lu_solve(((1e-20,),), (1.0,))  # (1e+20,)
+```
+
+The three columns solve `A x = b` for `b = (1, 2)`, `(1, 0)` and `(0, 1)`; the
+last two are the columns of the inverse. The Cholesky call shows the default:
+the entry 100 above the diagonal is never read.
+
+## 8. Checking a distribution function in the far tail
+
+A tail probability of 1e-300 or a logarithm of -2302 is only trustworthy if it
+was compared with a value computed to many more digits than a double holds.
+`tests/data/distribution_tail_oracles.json` keeps such references for nine
+families: for each, three or four parameter regimes, and the density,
+distribution function, survival function, their logarithms and the two
+inverses, at points in the bulk and at tail masses of 1e-12, 1e-300, 1e-320,
+1e-400 and 1e-1000 on both sides.
+
+The values come from mpmath at 60 and at 90 digits. A record is kept only if
+the two agree to 45 digits, which shows stable arithmetic, not accuracy; each
+continuous inverse also stores the residual of its root. The generator does
+not import `probstat`, and SciPy's value is stored beside each record as a
+second opinion. The test measures the log relative error
+`-log10(|x - r| / |r|)`, capped at 15.95 (the score of a correctly rounded
+double), and requires 12 digits in the bulk, 10 in the tails and 8 for the most
+extreme inverses.
+
+Two facts follow from the numbers. In the upper tail the survival function
+must be used, because `1 - cdf` is exactly zero once the probability falls
+below about 1e-16. And a probability that underflows to zero is not a
+probability of zero: the logarithm of the underflowed value is still an
+ordinary double. The normal law keeps that logarithm (`log_sf(40.0)` is
+-804.608). The exponential, Weibull, gamma, lognormal, beta, Student t,
+binomial and Poisson laws return minus infinity there, or a value with only a
+few correct digits in the subnormal band. The test lists these as known
+shortfalls. A closed form such as `-rate * x` gives the right value in the
+exponential case.
+
+```python
+import math
+
+from probstat.distributions import Binomial, Exponential, Normal, Poisson
+
+Exponential(1.0).sf(40.0)  # 4.24835e-18
+math.exp(-40.0)  # 4.24835e-18
+1.0 - Exponential(1.0).cdf(40.0)  # 0.0
+Normal(0.0, 1.0).sf(10.0)  # 7.61985e-24
+1.0 - Normal(0.0, 1.0).cdf(10.0)  # 0.0
+Normal(0.0, 1.0).isf(1e-300)  # 37.0471
+Normal(0.0, 1.0).sf(40.0)  # 0.0
+Normal(0.0, 1.0).log_sf(40.0)  # -804.608
+Exponential(1.0).log_sf(1000.0)  # -inf
+Poisson(1000.0).log_pmf(0)  # -1000.0
+Poisson(1000.0).log_cdf(0)  # -inf
+Binomial(1000, 0.999).log_pmf(0)  # -6907.76
+Binomial(1000, 0.999).log_cdf(0)  # -inf
+```
+
 ## 9. Indexed block streams and a resumable block executor
 
 A study of `N` samples is cut into fixed logical blocks of `B` samples. Block
@@ -510,9 +617,20 @@ The coverages quoted above come from
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
-  triangle. The matrix `[[4, 1], [2, 3]]` is factored as `[[4, 2], [2, 3]]`
-  without an error, and `log_det_spd` returns ln 8 for it.
-  `DenseCovariance`, `MultivariateNormal` and `symmetrize` refuse it.
+  triangle unless `symmetry_tolerance` is given. The matrix `[[4, 1], [2, 3]]`
+  is factored as `[[4, 2], [2, 3]]` without an error, and `log_det_spd`
+  (which has no symmetry check) returns ln 8 for it. `DenseCovariance`,
+  `MultivariateNormal` and `symmetrize` refuse it. The tolerance is relative
+  to the largest entry, not to each pair; `symmetry_tolerance=0.0` demands
+  exact symmetry.
+- `solve_many` is not faster than `solve` for a single column. On the NumPy
+  backend it was slower at n = 32, 128 and 512 (median ratios 0.56, 0.52 and
+  0.51, each interval excluding 1) and not distinguishable at n = 2048. Its
+  gain is on the NumPy backend with many columns: 10 to 12 times at 32
+  columns on one machine. On the reference backend no gain over a loop of
+  `solve` calls was shown.
+- `scaled_residual` takes the matrix that was factorized, without the jitter;
+  the factorization adds its recorded shift itself.
 - `design.search_calibration_allocation` breaks utility ties by cost. With a
   wide `tie_tolerance` it can return a cheaper design that is not the maximum:
   budget 4 with tolerance 0.1 returns 3 readings and no calibration.
@@ -556,6 +674,11 @@ The coverages quoted above come from
   one-sided limit is 0.00299125. Neither shows that the probability is zero.
 - In a two-phase estimate the term without the factor `1/s` is biased: in the
   AF-13 fixture it gives 1/20 instead of 1/10.
+- Never compute an upper-tail probability as `1 - cdf(x)`: it is exactly zero
+  for tail masses below about 1e-16, while `sf(x)` keeps its digits.
+- A zero from `pdf`, `cdf` or `sf` may be underflow, not an exact zero. Ask
+  for the logarithm, and check it against a closed form or `log_pmf` where one
+  exists: several laws return minus infinity there (section 8).
 - A checkpoint of `run_blocks` is rewritten in full for every block, so its
   cost grows with the square of the block count: 250, 500, 1000 and 2000
   blocks took 0.54, 1.25, 4.35 and 14.28 s in one run. Keep it to a few

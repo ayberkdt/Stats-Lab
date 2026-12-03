@@ -46,19 +46,19 @@ A skip is recorded as absence of evidence, not as a pass.
 |---|---|---|
 | Q00 baseline audit | verified | the baseline section above |
 | Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. There is no registry beyond the test modules. |
-| Q02 dense factor reuse and batch likelihood | proposed | — |
+| Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348). The batch likelihood and the two designated benchmark environments are open. |
 | Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). The sparse and matrix-free solvers of the specification are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). There is no recorded campaign report with provenance. |
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). The chunked-reader tests of the specification are open. |
-| Q07 indexed seeds and deterministic executor | proposed | — |
+| Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350). Retry, cancellation, timeouts and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). The ODE sensitivity is forward (tangent) only; there is no reverse sweep or checkpointing. |
 | Q10 dynamic likelihood and quantization derivatives | proposed | — |
 | Q11 matrix-free posterior and goal design | proposed | — |
-| Q12 external SciPy, R, GTC, OpenTURNS parity | proposed | — |
+| Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of nine distribution families against stored mpmath references, with SciPy beside them (ADR-0349). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
-| Q14 stochastic calibration harness | proposed | — |
+| Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Sequential stopping, adaptive importance sampling, MCMC and multilevel estimators are open. |
 | Q15–Q18 real-data manifests and slices | deferred | each data set needs a download and a provenance record |
 | Q19–Q23 research tracks R1 to R4 | deferred | the prior-art gate needs literature reading first |
 | Q24 cross-platform release evidence | proposed | — |
@@ -160,13 +160,83 @@ on the parameters (AF-02, AF-03, AF-05, AF-10).
   - a singular covariance;
   - an accelerated backend.
 
+### Factor reuse, backward error and symmetry check (ADR-0348)
+
+Status: verified for `solve_many`, `scaled_residual`, the symmetry check and
+the `lu_solve` threshold; partial for the performance evidence (one machine,
+one BLAS, one well-conditioned family).
+
+- Covered:
+  - both backends (`solve_many`, the residual, the symmetry and non-finite
+    refusals);
+  - AF-01;
+  - Hilbert matrices of order 4 to 10 against exact rational solves;
+  - the scaled `lu_solve` case;
+  - the probability-scale callers: the helper refuses exactly what the old
+    rule refused on 1500 random matrices, and the Markov, policy-evaluation,
+    CUSUM and EWMA sites are pinned by tests (14 tests, 1510 subtests).
+- Benchmark (`benchmarks/dense_perf.py`, one thread, one machine):
+  `solve_many` against 32 `solve` calls on the NumPy backend 10.4 to 12.3
+  times; NumPy factorization over pure Python 38.2 times at n = 512.
+- Not covered:
+  - a symmetry check in `inverse_spd`, `log_det_spd` and
+    `cholesky_semidefinite`;
+  - `solve_many` for a general LU;
+  - condition estimates;
+  - a second machine;
+  - test pins for the `monitor_delay_ar1` and `health_monitoring` sites (no
+    input separating the two thresholds was found).
+
+### Tail parity of distribution functions (ADR-0349)
+
+Status: verified for the comparison; the shortfalls it found are open.
+
+- 1943 records in nine families, three or four regimes each, tail masses
+  1e-12, 1e-300, 1e-320, 1e-400 and 1e-1000, inverses at six levels with a
+  stored residual. The generator output is byte-identical between runs.
+- 103 records fall below their declared minimum, all `log_cdf` or `log_sf`
+  (67 `-inf`, 36 with 4.8 to 9.0 digits).
+- Not covered: the other families, further regimes, a repair.
+
+### Block executor (ADR-0350)
+
+Status: verified for the scope below.
+
+- Covered:
+  - serial, thread and process runs bitwise equal for 1, 2 and 4 workers;
+  - completion order and the in-flight cap do not change the samples;
+  - interrupted runs resumed (also a process failure resumed on threads);
+  - corrupt and mismatched manifests refused;
+  - a worker crash reported;
+  - a failed `os.replace` leaves the old manifest.
+- 34 tests; Windows (3.12 ten runs, 3.11 five runs) and Docker (3.11, 3.12,
+  ten runs each).
+- Not covered: retry, cancellation, timeouts, fork contexts, memory
+  benchmarks, cluster templates. The process speed-up was 2.62 times with 4
+  workers in one run and lower in others; it is noisy and unproven.
+
+### Stochastic calibration (ADR-0351)
+
+Status: verified for the cases listed; partial against the full scope.
+
+- Validation run, 1000 replicates per case: coverages 0.927 and 0.878 (two
+  failed calibration cases), 0.947, 0.941, 0.957 and 0.946 (passed), and the
+  negative controls 0.864 and 0.333 (detected).
+- Protocol digest `2872c5c5…`; every replicate's output is kept in
+  `benchmarks/results/`.
+- Not covered: sequential stopping, adaptive importance sampling, MCMC,
+  multilevel estimators, probabilities below 1e-3, more than one sample size.
+
 ## Findings in existing code
 
 | Finding | Status |
 |---|---|
 | `design.search_calibration_allocation` enumerated `floor(budget / cost)` while its cost test allows a relative slack of 1e-12, so budget 0.3 with costs 0.1 lost the best allocation | fixed (ADR-0347), regression tests |
-| `linalg.cholesky`, `solve_spd`, `log_det_spd` and the dense backends read only the lower triangle of an asymmetric matrix without an error | documented; open |
-| `linalg.lu_solve` refuses a well-conditioned scaled system (`((1e-20,),)`) because its pivot threshold has an absolute floor | open |
+| `linalg.cholesky`, `solve_spd`, `log_det_spd` and the dense backends read only the lower triangle of an asymmetric matrix without an error | opt-in `symmetry_tolerance` added (ADR-0348); the default and `log_det_spd` are unchanged |
+| `linalg.lu_solve` refuses a well-conditioned scaled system (`((1e-20,),)`) because its pivot threshold has an absolute floor | fixed (ADR-0348); the callers that solve probability systems keep the floor, because the scale-free rule gave absorption probabilities above 1 and negative run lengths there |
 | `design.design_information` refuses zero readings while `calibration_information_gain` accepts them | open |
 | The small-object collision probability is about 0.25 percent above the exact value in AF-11, and its reported error estimate equals that excess | recorded, not a defect of the documented approximation |
 | The Gaussian-process golden test in `tests/test_hot_path_equivalence.py` is pinned to the Windows C runtime of the recording interpreter; it skips on Linux and fails on Windows under the uv build of Python 3.11.15 at `724d313f` | open; GitHub CI (Linux) is unaffected |
+| `log_cdf` and `log_sf` return `-inf`, or lose most digits in the subnormal band, where the probability underflows but its logarithm is an ordinary double (103 records in nine families, the same defect in seven more) | open; known shortfalls in `tests/test_distribution_tail_parity.py` (ADR-0349) |
+| Markov absorption on a chain whose escape is spread over many transient states (100 states, each left with probability 1.6e-16) is accepted and returns 1.441 | documented (ADR-0348); the pivot floor does not detect it; unchanged from earlier versions |
+| `cusum_arl_ar1(0.5, 12.0, phi=0.3, n_states=2, n_z=2, quad=8)` returns a negative run length (-57.73) on a coarse grid it accepts | open (ADR-0348) |
