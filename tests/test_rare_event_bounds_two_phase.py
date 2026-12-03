@@ -18,6 +18,7 @@ import math
 import random
 import statistics
 import unittest
+from decimal import Decimal, getcontext
 from fractions import Fraction
 
 from probstat.inference import clopper_pearson_bound, clopper_pearson_interval
@@ -88,6 +89,25 @@ class ClopperPearsonBoundTests(unittest.TestCase):
                 alpha ** (1.0 / trials),
                 delta=1e-12,
             )
+
+    def test_af_12_closed_forms_at_very_large_n(self) -> None:
+        """The edge closed forms keep relative accuracy at n = 1e9 and 1e12."""
+        getcontext().prec = 60
+        alpha = Decimal(1) - Decimal("0.95")
+        for trials in (10**9, 10**12):
+            root = (alpha.ln() / trials).exp()
+            upper = float(1 - root)
+            lower = float(root)
+            got_upper = clopper_pearson_bound(0, trials)
+            got_lower = clopper_pearson_bound(trials, trials, side="lower")
+            self.assertLess(abs(got_upper - upper) / upper, 1e-12)
+            self.assertLess(abs(got_lower - lower) / lower, 1e-12)
+
+    def test_af_12_relation_needs_confidence_above_one_half(self) -> None:
+        """Below one half the bound exists and the interval of 2c - 1 does not."""
+        self.assertGreater(clopper_pearson_bound(3, 20, confidence=0.3), 0.0)
+        with self.assertRaises(ValueError):
+            clopper_pearson_interval(3, 20, confidence=2.0 * 0.3 - 1.0)
 
     def test_af_12_trivial_ends(self) -> None:
         """The upper limit at ``x = n`` and the lower limit at ``x = 0`` are trivial."""
@@ -211,6 +231,35 @@ def enumerate_outcomes(
         probability = Q[z] * (S[z] if b else 1 - S[z])
         term = weight * (low[z] + b * (H[z] - low[z]) / S[z])
         outcomes.append((probability, term))
+    return outcomes
+
+
+def library_outcomes(
+    low: tuple[Fraction, Fraction],
+) -> list[tuple[Fraction, Fraction]]:
+    """Enumerate ``(probability, term)`` with the term taken from the library.
+
+    The probabilities are exact fractions; the term of every outcome
+    ``(z, B)`` is the value of ``two_phase_contribution`` converted to an
+    exact fraction (it is a float, so comparisons use a tolerance).
+
+    Args:
+        low: Cheap-model values at ``z = 0`` and ``z = 1``.
+
+    Returns:
+        The four outcomes with library terms.
+
+    References:
+        [EQ-MC-IS-002]. The function under test is called per outcome.
+
+    """
+    outcomes = []
+    for z, b in itertools.product((0, 1), (0, 1)):
+        probability = Q[z] * (S[z] if b else 1 - S[z])
+        term = two_phase_contribution(
+            float(P[z] / Q[z]), float(low[z]), float(H[z]), bool(b), float(S[z])
+        )
+        outcomes.append((probability, Fraction(term)))
     return outcomes
 
 
@@ -390,6 +439,35 @@ class TwoPhaseExactTests(unittest.TestCase):
         nonzero = [(p, t) for p, t in outcomes if t != 0]
         self.assertEqual(nonzero, [(Fraction(1, 4), Fraction(2, 5))])
 
+    def test_af_13_library_terms_give_the_exact_moments(self) -> None:
+        """The library term on every outcome reproduces mean and variance."""
+        for low, variance in (
+            (L0, Fraction(3, 100)),
+            ((Fraction(1, 3), Fraction(1, 4)), None),
+        ):
+            mean, var = moments(library_outcomes(low))
+            exact_mean, exact_var = moments(enumerate_outcomes(low))
+            self.assertAlmostEqual(float(mean), 0.1, delta=1e-15)
+            self.assertAlmostEqual(float(var), float(exact_var), delta=1e-15)
+            if variance is not None:
+                self.assertAlmostEqual(float(var), float(variance), delta=1e-15)
+            self.assertAlmostEqual(float(exact_mean), 0.1, delta=1e-15)
+
+    def test_af_13_biased_variant_would_fail_the_library_check(self) -> None:
+        """Negative control: the term w (L if not B else H/s) has another mean."""
+        low = (Fraction(1, 3), Fraction(1, 4))
+        biased = sum(
+            Q[z]
+            * (S[z] if b else 1 - S[z])
+            * (P[z] / Q[z])
+            * (H[z] / S[z] if b else low[z])
+            for z, b in itertools.product((0, 1), (0, 1))
+        )
+        self.assertNotEqual(biased, Fraction(1, 10))
+        library_mean, _ = moments(library_outcomes(low))
+        self.assertAlmostEqual(float(library_mean), 0.1, delta=1e-15)
+        self.assertGreater(abs(float(biased) - float(library_mean)), 0.05)
+
     def test_af_13_uncorrected_term_is_biased(self) -> None:
         """Negative control: without the factor 1/s the mean is 1/20."""
         biased = sum(
@@ -547,7 +625,7 @@ class TwoPhaseEstimatorTests(unittest.TestCase):
         self.assertNotEqual(first.estimate.estimate, other.estimate.estimate)
 
     def test_af_13_full_selection_matches_plain_importance_sampling(self) -> None:
-        """With s = 1 the estimator is ordinary importance sampling of H."""
+        """With s = 1 every term is the weighted expensive value w H."""
         two_phase = estimate_two_phase_importance(
             low_zero,
             high_identity,
@@ -725,6 +803,122 @@ class TwoPhaseEstimatorTests(unittest.TestCase):
             )
         with self.assertRaises(TypeError):
             estimate_two_phase_importance(*common, sample_size=10.0)  # type: ignore[arg-type]
+
+
+def low_nonzero(z: float) -> float:
+    """Return the nonzero cheap model ``L = (1/3, 1/4)`` of the fixture.
+
+    Args:
+        z: Zero or one.
+
+    Returns:
+        ``1/3`` at zero and ``1/4`` at one.
+
+    References:
+        [EQ-MC-IS-002]. No mathematical equation is evaluated.
+
+    """
+    return 0.25 if z == 1.0 else 1.0 / 3.0
+
+
+class TwoPhaseNonzeroCheapModelTests(unittest.TestCase):
+    """The estimator with ``L != 0`` and ``s < 1`` against exact values."""
+
+    def test_af_13_nonzero_low_replicates(self) -> None:
+        """Seeded replicates: mean within 4 MCSE of 1/10 and variance exact."""
+        replicates, draws = 200, 400
+        results = [
+            estimate_two_phase_importance(
+                low_nonzero,
+                high_identity,
+                p_density,
+                q_density,
+                q_sampler,
+                selection,
+                sample_size=draws,
+                seed=77000 + index,
+            )
+            for index in range(replicates)
+        ]
+        estimates = [r.estimate.estimate for r in results]
+        mcse = statistics.stdev(estimates) / math.sqrt(replicates)
+        self.assertLess(abs(statistics.fmean(estimates) - 0.1), 4.0 * mcse)
+        exact_mean, exact_var = moments(
+            enumerate_outcomes((Fraction(1, 3), Fraction(1, 4)))
+        )
+        self.assertEqual(exact_mean, Fraction(1, 10))
+        pooled = statistics.fmean(r.estimate.sample_variance for r in results)
+        outcomes = enumerate_outcomes((Fraction(1, 3), Fraction(1, 4)))
+        mu4 = float(sum(p * (t - exact_mean) ** 4 for p, t in outcomes))
+        se = math.sqrt((mu4 - float(exact_var) ** 2) / (replicates * draws))
+        self.assertLess(abs(pooled - float(exact_var)), 4.0 * se)
+
+    def test_af_13_high_fidelity_called_only_when_selected(self) -> None:
+        """A counting wrapper sees one H call per selected draw, none else."""
+        calls: list[float] = []
+
+        def counting_high(z: float) -> float:
+            """Record the call and return ``H(z) = z``.
+
+            References:
+                [EQ-MC-IS-002]. No mathematical equation is evaluated.
+
+            """
+            calls.append(z)
+            return z
+
+        result = estimate_two_phase_importance(
+            low_nonzero,
+            counting_high,
+            p_density,
+            q_density,
+            q_sampler,
+            selection,
+            sample_size=500,
+            seed=9,
+        )
+        self.assertEqual(len(calls), result.selected_count)
+        self.assertLess(result.selected_count, 500)
+        self.assertEqual(result.expensive_evaluations, len(calls))
+
+    def test_af_13_cost_is_weighted(self) -> None:
+        """The cost method weights the two counts; evaluations stays unweighted."""
+        result = estimate_two_phase_importance(
+            low_zero,
+            high_identity,
+            p_density,
+            q_density,
+            q_sampler,
+            selection,
+            sample_size=100,
+            seed=2,
+        )
+        self.assertEqual(
+            result.estimate.evaluations,
+            result.cheap_evaluations + result.expensive_evaluations,
+        )
+        self.assertEqual(
+            result.cost(1.0, 100.0), 100.0 + 100.0 * result.expensive_evaluations
+        )
+        with self.assertRaises(ValueError):
+            result.cost(-1.0, 1.0)
+
+    def test_af_13_no_rare_draw_gives_a_degenerate_zero_error(self) -> None:
+        """When no term varies the standard error is 0: degenerate, not certain."""
+        result = estimate_two_phase_importance(
+            low_zero,
+            high_identity,
+            lambda z: 1.0,
+            lambda z: 1.0,
+            lambda g: 0.0,
+            lambda z: 0.5,
+            sample_size=50,
+            seed=1,
+        )
+        self.assertEqual(result.estimate.estimate, 0.0)
+        self.assertEqual(result.estimate.standard_error, 0.0)
+        self.assertEqual(result.estimate.confidence_interval.lower, 0.0)
+        self.assertEqual(result.estimate.confidence_interval.upper, 0.0)
 
 
 class DefensiveMixtureTests(unittest.TestCase):

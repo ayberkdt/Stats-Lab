@@ -307,9 +307,11 @@ def clopper_pearson_bound(
     The upper limit ``U`` satisfies ``P(X <= x; U) = 1 - confidence`` and the
     lower limit ``L`` satisfies ``P(X >= x; L) = 1 - confidence``, so
     ``P(p <= U) >= confidence`` and ``P(p >= L) >= confidence`` for every true
-    probability (conservative because the binomial law is discrete). The
-    bound is the endpoint of ``clopper_pearson_interval`` at the two-sided
-    level ``2 * confidence - 1``.
+    probability (conservative because the binomial law is discrete). For
+    ``confidence`` above one half the bound is the endpoint of
+    ``clopper_pearson_interval`` at the two-sided level
+    ``2 * confidence - 1``; at or below one half that interval does not exist
+    while the bound does.
 
     The statement holds for ``trials`` independent identically distributed
     Bernoulli draws. It is not valid for weighted (importance-sampling) draws
@@ -327,8 +329,11 @@ def clopper_pearson_bound(
         (``1`` at ``x = n``) or ``B(1 - confidence; x, n - x + 1)`` for
         ``"lower"`` (``0`` at ``x = 0``). With no successes the upper limit
         is ``1 - (1 - confidence)^(1 / n)``; with all successes the lower
-        limit is ``(1 - confidence)^(1 / n)``. The root search has an
-        absolute tolerance of ``1e-15`` on the probability scale.
+        limit is ``(1 - confidence)^(1 / n)``; these two closed forms are
+        returned directly (through ``expm1`` and ``log1p``), so they keep
+        full relative accuracy for very large ``n``. Other limits use a
+        root search with an absolute tolerance of ``1e-15`` on the
+        probability scale.
 
     Raises:
         TypeError: If counts or confidence have invalid types.
@@ -351,9 +356,12 @@ def clopper_pearson_bound(
         raise ValueError("trials must be positive")
     if checked_successes > checked_trials:
         raise ValueError("successes must not exceed trials")
+    log_alpha = math.log1p(-checked_confidence)
     if side == "upper":
         if checked_successes == checked_trials:
             return 1.0
+        if checked_successes == 0:
+            return -math.expm1(log_alpha / checked_trials)
         return _beta_quantile(
             checked_confidence,
             float(checked_successes + 1),
@@ -361,6 +369,8 @@ def clopper_pearson_bound(
         )
     if checked_successes == 0:
         return 0.0
+    if checked_successes == checked_trials:
+        return math.exp(log_alpha / checked_trials)
     return _beta_quantile(
         1.0 - checked_confidence,
         float(checked_successes),

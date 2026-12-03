@@ -33,10 +33,15 @@ method is implemented under it.
    `B(c; x + 1, n - x)` (`1` at `x = n`), the lower limit is
    `B(1 - c; x, n - x + 1)` (`0` at `x = 0`), with the existing private beta
    quantile (Brent root of the regularized incomplete beta, absolute
-   tolerance `1e-15`). `trials = 0`, `successes > trials`, a confidence
+   tolerance `1e-15`); the two closed forms at `x = 0` (upper,
+   `-expm1(log1p(-c)/n)`) and `x = n` (lower, `exp(log1p(-c)/n)`) are
+   returned directly because the root search has an absolute tolerance and
+   loses relative accuracy for very large `n` (a review measured a relative
+   error of 3.2e-5 at `n = 1e12`). `trials = 0`, `successes > trials`, a confidence
    outside `(0, 1)` and an unknown `side` raise `ValueError`. The docstring
    states that the limit is for independent identically distributed
-   Bernoulli draws and is not valid for weighted or dependent draws.
+   Bernoulli draws, that it equals the endpoint of the two-sided interval at
+   level `2c - 1` only for `c > 1/2` (the interval does not exist below), and is not valid for weighted or dependent draws.
    `clopper_pearson_interval` is unchanged.
 2. **New module `monte_carlo.two_phase_importance`**, standard library only,
    layer 3, labelled experimental in its docstring (the package label stays
@@ -51,7 +56,14 @@ method is implemented under it.
    `B = (u < s)`; term `Y = w (L + B (H - L) / s)`; `H` is called only when
    `B = 1`. The estimate is the mean of the terms, the standard error is the
    sample standard error of the terms (it contains the selection
-   randomness), and the result reports the cheap and expensive call counts.
+   randomness), and the result reports the cheap and expensive call counts
+   separately. `estimate.evaluations` is their unweighted sum (it must be at
+   least `sample_size`, so the expensive count alone cannot be used); it is a
+   call count and not a cost, and `TwoPhaseImportanceResult.cost(c_L, c_H)`
+   gives the weighted cost for a cost-normalized comparison. The standard
+   error is a plug-in value: it is 0 when every term is equal (no rare draw
+   occurred), which is degenerate and not a statement of certainty. `L` and
+   `H` must be deterministic; the declared-point check evaluates them once.
    The stream is the draw followed by `u` for every draw whatever `s` is, so
    a seed fixes the result.
 4. **Refusals.** `s` outside `[0, 1]` or not finite is refused. `s = 0` is
@@ -105,15 +117,20 @@ wherever `p > 0`.
 - The weight bound `1/alpha` bounds the weights and not the variance; the
   extra term of the variance can still be large where `s` is small and
   `H - L` is not.
+- The equation records sit directly after their anchors inside the existing
+  registry sections; no new section heading was added.
 - `PACKAGE_STABILITY` is unchanged; module-level labels live in the module
   docstring. A module-level label table would need a change of the stability
   test and is not proposed here.
 - `docs/math-reference` is generated from the registry and was not
   regenerated in this change.
+- Review round: a variant of the term, `w (L if not B else H/s)`, passed the
+  first 33 tests. Library-path tests with `L = (1/3, 1/4)` and `s < 1` now
+  catch it (the variant fails 3 tests and errors in 1 of the 41).
 
 ## Verification evidence
 
-`tests/test_rare_event_bounds_two_phase.py` (33 tests). Numbers come from the
+`tests/test_rare_event_bounds_two_phase.py` (41 tests). Numbers come from the
 commands run for this change.
 
 - AF-12: `clopper_pearson_bound(0, 1000)` equals `1 - 0.05**(1/1000)` to
@@ -146,9 +163,16 @@ commands run for this change.
   exact discrete laws; seeded mixture draws match the frequencies 0.5 and 0.7
   within 4 standard deviations; the estimator with the mixture proposal is
   unbiased within 4 MCSE over 100 replicates.
-- `python -m pytest tests/test_rare_event_bounds_two_phase.py` 33 passed
-  (about 9 s); the same module under Python 3.11.15 with `unittest` 33 passed
-  (about 4 s).
+- Added in the review round: closed forms at `n = 1e9` and `1e12` within
+  relative 1e-12 of a `decimal` evaluation; library-term enumeration of the
+  four outcomes for `L = 0` and `L = (1/3, 1/4)` (mean 1/10, exact
+  variances); a 200-replicate study with `L = (1/3, 1/4)` (seeds 77000 to
+  77199, mean within 4 MCSE of 1/10, pooled variance within 4 standard
+  errors of the exact value); a counting wrapper showing `H` is called once
+  per selected draw only; the zero-error degenerate case.
+- `python -m pytest tests/test_rare_event_bounds_two_phase.py` 41 passed
+  (about 7 s); the same module under Python 3.11.15 with `unittest` 41 passed
+  (about 3 s).
 - `python -m pytest tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py` 14 passed;
   `tests/test_api_reference.py` 2 passed after

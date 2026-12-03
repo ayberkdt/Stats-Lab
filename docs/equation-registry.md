@@ -172,8 +172,6 @@ finite variance `sigma^2`.
 - Code: `monte_carlo.estimate_importance_sampling`.
 - Source: [REF-OWEN-2013, Chapter 9].
 
-## Engineering infrastructure: two-phase importance sampling
-
 ### EQ-MC-IS-002 — Two-phase importance-sampling term
 
 `Y = w (L + B (H - L) / s)` with `w = p(z)/q(z)`, `z ~ q`, and
@@ -190,6 +188,9 @@ finite variance `sigma^2`.
   `E_q[w (L + s (H - L))]`, which differs from `E_p[H]` unless `s = 1`. The correction adds the
   variance `E[w^2 (H - L)^2 (1 - s) / s]` to that of `w H`, so it is not
   automatically better than running `H` on every draw.
+  `L` and `H` must be deterministic functions of `z`; the standard error of
+  the mean of the terms is a plug-in value and is `0` when every term is
+  equal.
 - Code: `monte_carlo.two_phase_contribution`,
   `monte_carlo.estimate_two_phase_importance`,
   `monte_carlo.check_selection_support`.
@@ -4331,8 +4332,6 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
 - Code: `inference.clopper_pearson_interval`, `inference.binomial_test`.
 - Source: [REF-CLOPPER-PEARSON-1934] and [REF-AGRESTI-2013, Chapter 1].
 
-## Engineering infrastructure: one-sided exact binomial bound
-
 ### EQ-INF-CI-CP-002 — One-sided Clopper-Pearson bound
 
 `U = B(c; x + 1, n - x)` and `L = B(1 - c; x, n - x + 1)` with beta quantiles
@@ -4346,7 +4345,7 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
 - Meaning: `U` solves `P(X <= x; U) = 1 - c`, so `P(p <= U) >= c` for every
   true probability (conservative because the binomial law is discrete). It is
   the upper endpoint of the two-sided interval of EQ-INF-CI-CP-001 at level
-  `2c - 1`. With no successes `U` is still positive: it bounds the
+  `2c - 1` when `c > 1/2` (below that the interval does not exist). With no successes `U` is still positive: it bounds the
   probability and does not show that it is zero.
 - Code: `inference.clopper_pearson_bound`.
 - Source: classical, not read: tail inversion of the exact binomial test

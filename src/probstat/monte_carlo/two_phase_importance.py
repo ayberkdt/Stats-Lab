@@ -18,21 +18,33 @@ Main entry points:
         weights satisfy ``w <= 1 / alpha``.
 
 Assumptions:
-    The draws are independent. The selection probability is a function of
-    the draw only (not of ``H``), the same function in every replicate, and
-    chosen before any ``H`` value is seen. The standard error is the sample
-    standard error of the terms and treats them as independent and
-    identically distributed; it includes the selection randomness.
+    The draws are independent. ``L`` and ``H`` are deterministic functions of
+    the draw (a stochastic simulator is not covered; in particular the check
+    of a declared zero-selection point evaluates both models once and then
+    uses ``w L`` at every later draw of that point). The selection
+    probability is a function of the draw only (not of ``H``), the same
+    function in every replicate, and chosen before any ``H`` value is seen.
+    The standard error is the plug-in sample standard error of the terms and
+    treats them as independent and identically distributed with a finite
+    second moment; it includes the selection randomness.
 
 Common pitfalls:
-    - Without the factor ``1 / s`` the term ``w B H`` has expectation
-      ``E_q[w s H]``, which is biased unless ``s`` is constant ``1``.
+    - Without the factor ``1 / s`` the term ``w (L + B (H - L))`` has
+      expectation ``E_q[w (L + s (H - L))]``, which differs from ``E_p[H]``
+      unless ``s = 1`` wherever ``p (H - L)`` is not zero.
     - A selection probability of zero where ``H`` differs from ``L`` cannot be
       corrected and is refused; a floor on ``s`` is the caller's choice.
     - The correction can increase the variance compared with running ``H`` on
       every draw; compare the cost-normalized efficiency before using it.
     - A weight-only effective sample size is not the uncertainty of the
-      estimate. The standard error here is the uncertainty.
+      estimate. The standard error here is a plug-in value: it is unreliable
+      with few non-zero terms and it is exactly 0 when every term is equal
+      (for example when no rare draw has occurred), which is a degenerate
+      value and not a statement that the uncertainty is zero.
+    - ``estimate.evaluations`` adds the cheap and the expensive calls with
+      equal weight; it is a call count, not a cost, and must not be used in
+      ``compare_efficiency`` against another method. Use
+      ``TwoPhaseImportanceResult.cost`` with unit costs of both models.
 
 References:
     [EQ-MC-IS-001], [EQ-MC-IS-002], [EQ-MC-IS-003], [REF-OWEN-2013,
@@ -66,8 +78,10 @@ class TwoPhaseImportanceResult:
 
     Args:
         estimate: Mean of the per-draw terms with variance, standard error
-            and normal interval. Its ``evaluations`` is the total number of
-            cheap and expensive calls, including the support check.
+            and normal interval. Its ``evaluations`` is the unweighted sum of
+            cheap and expensive calls, including the support check (it must
+            be at least ``sample_size``, which rules out the expensive count
+            alone); it is not a cost. Use :meth:`cost` for a weighted cost.
         cheap_evaluations: Calls of the cheap model (every draw plus the
             support-check points).
         expensive_evaluations: Calls of the expensive model (selected draws
@@ -124,6 +138,34 @@ class TwoPhaseImportanceResult:
         object.__setattr__(self, "selected_count", selected)
         object.__setattr__(self, "max_weight", max_weight)
         object.__setattr__(self, "min_selection_probability", floor)
+
+    def cost(self, cheap_unit_cost: float, expensive_unit_cost: float) -> float:
+        """Return the weighted cost of the run.
+
+        Args:
+            cheap_unit_cost: Non-negative cost of one cheap-model call.
+            expensive_unit_cost: Non-negative cost of one expensive call.
+
+        Returns:
+            ``cheap_unit_cost * cheap_evaluations + expensive_unit_cost *
+            expensive_evaluations``, for example the input of a
+            cost-normalized comparison ``standard_error**2 * cost``.
+
+        Raises:
+            TypeError: If a unit cost has an invalid type.
+            ValueError: If a unit cost is negative or not finite.
+
+        References:
+            [EQ-MC-IS-002]. The weighted sum of call counts is evaluated.
+
+        """
+        cheap = require_non_negative_finite_real(
+            cheap_unit_cost, name="cheap_unit_cost"
+        )
+        expensive = require_non_negative_finite_real(
+            expensive_unit_cost, name="expensive_unit_cost"
+        )
+        return cheap * self.cheap_evaluations + expensive * self.expensive_evaluations
 
 
 @dataclass(frozen=True, slots=True)
