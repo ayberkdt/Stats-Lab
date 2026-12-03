@@ -36,9 +36,12 @@ the paper's; the tests check them numerically rather than prove them.
 
 Derived here (not in the paper in this form): the Bayes risk of any matrix
 ``A`` in the whitened form ``tr[(I + B'B)((A~ B - I)(A~ B - I)' + A~ A~')]``,
-``A~ = L^-1 A S``, ``B = S^-1 G L``, which is the sum of squares equal to
+``A~ = L^-1 A S``, ``B = S^-1 G L``, which is a trace of a product of
+positive semidefinite matrices equal to
 ``tr[(H + Gamma^-1) (A C A' - A G Gamma - Gamma G' A' + Gamma)]`` with
-``C = G Gamma G' + Sigma`` [EQ-MEAS-FUS-142] and does not cancel; the optimal
+``C = G Gamma G' + Sigma`` [EQ-MEAS-FUS-142] and avoids the cancellation of
+that second form (the absolute error is about ``eps (1 + delta_1^2)``); the
+optimal
 map of Theorem 4.1 equals ``sum_(i <= r) (1 + delta_i^2)^-1 w_i w_i' G'
 Sigma^-1`` because ``B z_i = delta_i u_i`` gives ``Sigma^-1 G w_i = delta_i
 v_i``; and the triplets are taken from the singular value decomposition of
@@ -70,7 +73,7 @@ tall ``B`` is reduced by a QR factorization first, a wide one is transposed).
 The time of the pure-Python kernel is reported in ADR-0328.
 
 Tests: the closed risks equal the general risk of the constructed matrices at
-a relative 1e-9 (measured 1e-14), equal seeded Monte Carlo averages within
+a relative 1e-9 (measured 1.3e-15), equal seeded Monte Carlo averages within
 a few standard errors, no
 random or perturbed rank-``r`` map has a lower risk, full rank equals the
 exact posterior mean, and the eigenvalues and directions equal those of
@@ -466,8 +469,10 @@ class LowRankMeanBasis:
             ``E ||A (y - G m_0) - (x - m_0)||^2`` in the norm of
             ``Gamma_post^-1 = H + Gamma^-1``, from the whitened sum of
             squares ``tr[(I + B'B)((A~ B - I)(A~ B - I)' + A~ A~')]`` with
-            ``A~ = L^-1 A S``; every term is nonnegative, so the value is
-            not below ``n`` by cancellation.
+            ``A~ = L^-1 A S``. This is a trace of a product of two positive
+            semidefinite matrices, evaluated entrywise, so its absolute error
+            is about ``eps (1 + delta_1^2)`` and the value can fall below ``n``
+            (or below the closed risk of an optimal map) by that amount.
 
         Raises:
             ValueError: If the matrix has the wrong shape or is not finite.

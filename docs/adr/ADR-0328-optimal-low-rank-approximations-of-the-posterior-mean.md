@@ -56,8 +56,9 @@ the appendix proofs were not.
    v_i'`, not as `Gamma_r G' Sigma^-1`, which loses a relative `eps delta_1^2`.
 5. **Not provided:** a nonlinear forward map, a matrix-free operator and a
    non-Gaussian prior or noise law. The routines are dense: at most 200
-   parameters and 200 readings, cyclic Jacobi eigensolver, cost cubic in the
-   sizes. A non-zero prior mean is handled by centring the data.
+   parameters and 200 readings, one-sided Jacobi singular value decomposition,
+   cost cubic in the sizes (the factorizations of `Sigma` and `Gamma` are
+   cubic in `m` and `n`, the decomposition `O(max(m, n) min(m, n)^2)`). A non-zero prior mean is handled by centring the data.
 
 ## Consequences
 
@@ -76,12 +77,17 @@ the appendix proofs were not.
   a backward error of `max(m, n)` machine epsilons of `delta_1`; singular values
   smaller than that are rounding. A reported risk is below its minimum `n` by at
   most that amount (2.5e-10 relative at `delta_1 = 1e4` in the tests).
-- The pure-Python decomposition costs (one run each, this machine, `Sigma =
-  Gamma = I`, seeded Gaussian `G`): 0.11 s for 150 readings and 2 parameters,
-  0.09 s for 2 and 150, 0.28 s for 200 and 10, 1.2 s for 60 x 60, 8.2 s for
-  120 x 120 and 51 s for 200 x 200, the stated limit. The first version took
-  14.5 s for 150 x 2.
-- When two kept eigenvalues are equal the map of a rank that splits the tie
+- The pure-Python construction costs, in single runs whose machine load was not
+  controlled (so they are indicative, not benchmarks; `Sigma = Gamma = I`,
+  seeded Gaussian `G`): 0.11 s for 150 readings and 2 parameters, 0.09 s for 2
+  and 150, 0.28 s for 200 and 10, 1.2 s for 60 x 60, 8.2 s for 120 x 120 and 51 s
+  for 200 x 200, the stated limit. A repeat of 150 x 2 under full machine load
+  took 0.5 to 0.6 s, mostly in the validation and the Cholesky factorization of
+  `Sigma` (the decomposition itself 0.003 s). The first version took 14.5 s for
+  150 x 2. The decomposition costs `O(max(m, n) min(m, n)^2)`; the factorizations
+  of `Sigma` and `Gamma` and the `n` triangular solves of size `m` add `O(m^3)`,
+  `O(n^3)` and `O(n m^2)`.
+- When two computed `delta_i` are equal the map of a rank that splits the tie
   depends on the eigensolver; the risk does not.
 - A Bayes risk is an average over the prior and the noise of the model, not a
   guarantee for one data set, and it is in the norm of the posterior precision,
@@ -152,8 +158,9 @@ the test module).
   built map within 1e-10, the update 3.118378. With the same singular values
   rotated by exactly orthogonal rational matrices the maps of order 3 equal the
   rational exact map within 7.8e-12 (test tolerance 1e-9), the closed risk
-  is 3.58 within 3.7e-12 and the risk of the built map 3.580078 (test
-  tolerance relative 1e-4, the evaluation error `eps (1 + delta_1^2)`). A
+  is 3.58 within 3.7e-12 and `risk_of_matrix` returns 3.580078 for the order-1 map, whose exact risk
+  (rational arithmetic on the float `G`) is 3.58 + 1.1e-11 (test tolerance
+  relative 1e-4; the difference is evaluation error, about `eps (1 + delta_1^2)`). A
   six-parameter problem with `delta` = 1e4, 1e2, 1, 1e-2, 1e-7, 1e-9 and
   diagonal `Sigma` and `Gamma` of condition 10: the exact map has risk
   6.00000000044 and the maps of orders 1 and 4 of both kinds lie within 2.5e-10

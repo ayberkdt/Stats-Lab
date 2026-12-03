@@ -497,7 +497,7 @@ class FullRankTests(unittest.TestCase):
         Compared with the data-space mean of
         :func:`probstat.inverse.linear_gaussian.linear_gaussian_posterior`
         (a nonzero prior mean, seeded data) and with the normal-equation
-        map; also for the order ``kept``.
+        map; also for the order ``triplets``.
         """
         for name in ("a", "b", "c"):
             g, sigma, gamma = problem(name)
@@ -559,8 +559,9 @@ class SubspaceAgreementTests(unittest.TestCase):
     def test_wp11q_eigenpairs_equal_likelihood_informed_subspace(self) -> None:
         """``delta^2`` and ``w_i`` equal those of the existing function.
 
-        The module uses the ``m x m`` eigenproblem, the existing function the
-        ``n x n`` one; eigenvalues agree to 1e-10 (relative to the largest),
+        The module uses the singular value decomposition of ``B``, the existing
+        function the ``n x n`` Gram eigenproblem; eigenvalues agree to 1e-10
+        (relative to the largest),
         directions up to sign to 1e-8 (the eigenvalues are distinct), the
         orthonormality ``w' Gamma^-1 w`` and ``v' Sigma v`` to 1e-10 and the
         order-``r`` update covariance and mean equal ``posterior_covariance``
@@ -631,7 +632,7 @@ class RiskTableTests(unittest.TestCase):
 
         Every entry equals the risk of the built map from the decomposition
         (independent of the eigenpairs) at 1e-9; both columns fall with the
-        order, are at least ``n`` and equal ``n`` from the order ``kept``.
+        order, are at least ``n`` and equal ``n`` from the order ``triplets``.
         """
         g, sigma, gamma = problem("c")
         basis = posterior_mean_low_rank(g, sigma, gamma)
@@ -962,7 +963,8 @@ class IllConditionedTests(unittest.TestCase):
         The exact map is ``Q2 diag(d / (1 + d^2)) Q1'`` in rational
         arithmetic (``Sigma = Gamma = I``). The map of order 3 of either
         class equals it within 1e-9 (measured 7.8e-12; the entries of ``G`` are
-        rounded to floats, perturbing the small singular values by about 1e-10). The
+        rounded to floats, perturbing the small singular values by at most
+        about 2e-11). The
         reported risk at order 1 is within 1e-5 of 3.58 and the risk of the
         built map within a relative 1e-4: evaluating the risk of a map in the
         standard basis has an absolute error of about ``eps (1 + delta_1^2)``
