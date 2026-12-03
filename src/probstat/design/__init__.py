@@ -115,6 +115,17 @@ efficiency factors, and analyses any incomplete block design by the intra-block
 method and by the combined estimator that recovers inter-block information with
 the block variance estimated by REML.
 
+``three_class_blocks`` (experimental) adds association schemes with three
+classes (the rectangular scheme of an ``m x n`` grid and the cubic scheme of
+``s^3`` treatments, with the scheme axioms decided from the association
+matrices), the check that blocks are partially balanced on a scheme (a pair
+that deviates from the most common concurrence of its class is named), the
+three eigenvalues and efficiency factors of the
+information matrix and the variance of an elementary contrast of each class in
+exact arithmetic, and product constructions from two block designs (or one
+design used on three coordinates); the intrablock analysis is the one of
+``partially_balanced_blocks``.
+
 ``split_plot_optimal`` (experimental) gives the generalized-least-squares
 information of a split-plot design with a known whole-plot variance ratio, its
 D criterion (equal to the completely randomized one at ratio zero) and a
@@ -1099,6 +1110,23 @@ from .split_plot_optimal import (
     split_plot_information,
     split_plot_model_matrix,
 )
+from .three_class_blocks import (
+    AssociationScheme,
+    SchemeCheck,
+    SchemeEigenspace,
+    ThreeClassCheck,
+    ThreeClassDesign,
+    ThreeClassEfficiency,
+    ThreeClassParameters,
+    check_scheme_eigenstructure,
+    check_three_class,
+    cubic_product_design,
+    cubic_scheme,
+    product_blocks,
+    rectangular_product_design,
+    rectangular_scheme,
+    scheme_axioms,
+)
 from .universal_inference_one_sided import (
     BernoulliExactCrossing,
     OneSidedStudy,
@@ -1721,6 +1749,21 @@ __all__ = [
     "ibd_recovery_study",
     "ibd_reml_objective",
     "transversal_group_divisible",
+    "AssociationScheme",
+    "SchemeCheck",
+    "SchemeEigenspace",
+    "ThreeClassCheck",
+    "ThreeClassDesign",
+    "ThreeClassEfficiency",
+    "ThreeClassParameters",
+    "check_scheme_eigenstructure",
+    "check_three_class",
+    "cubic_product_design",
+    "cubic_scheme",
+    "product_blocks",
+    "rectangular_product_design",
+    "rectangular_scheme",
+    "scheme_axioms",
     "SplitPlotExchangeResult",
     "SplitPlotCriterionResult",
     "SplitSplitPlotFit",
