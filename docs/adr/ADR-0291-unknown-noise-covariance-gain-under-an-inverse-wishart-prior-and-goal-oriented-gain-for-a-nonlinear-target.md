@@ -1,7 +1,7 @@
 # ADR-0291: Gain with an unknown noise covariance matrix under an inverse-Wishart prior and a goal-oriented gain for a nonlinear target
 
 - Status: Accepted (experimental APIs)
-- Date: 2026-12-02
+- Date: 2026-12-03
 
 ## Context
 
