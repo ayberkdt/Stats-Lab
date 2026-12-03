@@ -38,17 +38,26 @@ of the design is a rule chosen here, not a result.
 What the tests check. Without a cubic term the fit equals
 ``quadratic_gain_fit`` to 1e-12 and the inverse equals
 ``quadratic_gain_inverse_prediction`` to 1e-10; noise-free cubic data are
-recovered exactly; the normal equations are solved a second time by a
+recovered to rounding; the normal equations are solved a second time by a
 Gaussian elimination written in the test; the coefficient covariance is
 compared with a seeded simulation within Monte Carlo standard errors; the
-Jacobians of the inverse prediction equal central differences of the Newton
-solution; the inverse covariance equals a seeded simulation within Monte
-Carlo standard errors; a one-channel non-monotone cubic with two roots and
-one with three roots in the calibrated range give the roots found by a
-closed form, and the refusals (a design with too few standards for its terms,
-a non-finite value, index triples out of range) raise. The tests do not
-prove that the scan finds every root: it finds the roots whose basins the
-grid separates, and a pair of roots closer than one grid cell can be missed.
+Jacobians of the inverse prediction equal central differences of a solution
+found by a Newton iteration on hand-written features that does not use this
+module; the inverse covariance equals a seeded simulation within Monte Carlo
+standard errors; a one-channel non-monotone cubic with two roots and one with
+three roots in the calibrated range give the roots found by a closed form;
+two channels with readings near 100 and different noise scales return the
+true root whatever the offset, mirror minima of equal objective are equal
+while a gap of 1e-5 in the objective is not, roots 0.005 of the range apart
+are kept apart, a root 0.01 of the range beyond the end is outside, and the
+results do not change with the units of ``x`` (1e-8, 1 and 1e4); ``unique`` is
+false for a reading with no root in the range, for a truncated list of grid
+basins, for an unconverged run, for a minimum with a non-zero residual when
+``p = q`` and for a grid of four points per quantity; and the refusals (a
+design with too few standards for its terms, a non-finite value, index triples
+out of range) raise. The tests do not prove that the scan finds every root: it
+finds the roots whose basins the grid separates, and a pair of roots closer
+than one grid cell can be missed.
 
 References:
     [EQ-MEAS-CAL-100], [EQ-MEAS-CAL-101], [EQ-MEAS-CAL-102],
@@ -59,6 +68,7 @@ References:
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -85,7 +95,10 @@ _FLOOR = 1e-7
 _MAX_GRID = 20000
 _ROOT_MERGE = 1e-6
 _RANGE_MARGIN = 1e-9
-_EQUAL_FIT = 1e-9
+_ROUNDING_TERMS = 16.0
+_EQUAL_FACTOR = 4.0
+_MIN_UNIQUE_POINTS = 5
+_MERGE_PER_TOLERANCE = 1e3
 
 
 def full_cubic_terms(q: int) -> tuple[tuple[int, int, int], ...]:
@@ -626,18 +639,28 @@ class CubicGainInverse(MatrixGainInverse):
 
     Attributes:
         iterations: Newton iterations of the run that gave the estimate.
-        step_size: Largest scaled change of ``x`` in the last iteration.
+        step_size: Largest change of ``x`` in the last iteration, in units of
+            the calibrated range of each quantity.
         converged: Whether that run converged.
         objective: The weighted squared residual ``r' W r`` at the estimate.
         in_range: Whether the estimate lies in the calibrated range.
         scanned: Whether the grid scan was run.
-        alternatives: Other roots in the calibrated range whose objective
-            equals that of the estimate by the rule of
+        alternatives: Other points in the calibrated range whose objective
+            equals that of the estimate to within the rounding-level slack of
             :func:`cubic_gain_inverse_prediction` (nearest the start first).
         worse_minima: Other local minima in the range with a larger
             objective (smallest objective first).
         scan_starts: Number of Newton runs started from grid basins.
         grid_points: Grid points per quantity (zero when not scanned).
+        reproduces_reading: Whether the residual at the estimate is at the
+            rounding level of its computation, that is whether the estimate is
+            a root of ``f(x) = y0`` and not only a local minimum of the
+            weighted residual.
+        grid_basins: Number of local minima of the objective on the grid
+            (zero when not scanned); Newton was started from the first
+            ``scan_starts`` of them.
+        unconverged_runs: Number of Newton runs (the first one and those from
+            the grid basins) that did not converge or failed.
 
     References:
         [EQ-MEAS-CAL-101], [EQ-MEAS-CAL-102].
@@ -654,20 +677,43 @@ class CubicGainInverse(MatrixGainInverse):
     worse_minima: tuple[Vector, ...]
     scan_starts: int
     grid_points: int
+    reproduces_reading: bool
+    grid_basins: int
+    unconverged_runs: int
 
     @property
     def unique(self) -> bool:
-        """Return whether the scan ran and found no other equally good root.
+        """Return whether the search found exactly one point and was complete.
+
+        It is true only when the scan ran, the estimate lies in the calibrated
+        range and its Newton run converged, no other equally good point was
+        found, Newton was started from every basin of the grid, every run
+        converged, the grid has at least five points per quantity, and the
+        estimate reproduces the reading (``p = q``) or is the least-squares
+        point (``p > q``). Otherwise it is false and ``note`` says why.
 
         References:
             [EQ-MEAS-CAL-102]. No other equation is evaluated.
 
         """
-        return self.scanned and not self.alternatives
+        return (
+            self.scanned
+            and self.in_range
+            and self.converged
+            and not self.alternatives
+            and self.grid_basins <= self.scan_starts
+            and self.unconverged_runs == 0
+            and self.grid_points >= _MIN_UNIQUE_POINTS
+            and (self.reproduces_reading or len(self.residual) > len(self.x))
+        )
 
     @property
     def note(self) -> str:
-        """Return a sentence stating which branch produced the estimate.
+        """Return sentences stating which branch produced the estimate.
+
+        The first sentence says what the estimate is; the others state every
+        condition that keeps ``unique`` false, and the last one the limit of
+        any scan.
 
         References:
             [EQ-MEAS-CAL-102]. No mathematical equation is evaluated.
@@ -678,21 +724,50 @@ class CubicGainInverse(MatrixGainInverse):
                 "no scan was run; the estimate is the Newton solution from the "
                 "start and other roots were not looked for"
             )
+        p, q = len(self.residual), len(self.x)
+        word = "roots" if self.reproduces_reading else "local minima"
+        parts: list[str] = []
         if not self.in_range:
-            return (
-                "no root in the calibrated range was found by the scan; the "
-                "estimate is the Newton solution from the start, outside the range"
+            parts.append(
+                "no root or local minimum of the residual in the calibrated "
+                "range was found by the scan; the estimate is the Newton "
+                "solution from the start, outside the range"
             )
-        if self.alternatives:
-            return (
-                f"{len(self.alternatives) + 1} roots with equal fit were found in "
-                "the calibrated range; the estimate is the one nearest the start "
-                "and the covariance is first order at that root only"
+        elif self.alternatives:
+            parts.append(
+                f"{len(self.alternatives) + 1} {word} with equal fit were found "
+                "in the calibrated range; the estimate is the one nearest the "
+                "start and the covariance is first order at that point only"
             )
-        return (
-            "one root in the calibrated range was found by the scan; roots "
-            "closer together than one grid cell can be missed"
-        )
+        elif self.reproduces_reading:
+            parts.append("one root in the calibrated range was found by the scan")
+        elif p == q:
+            parts.append(
+                "the estimate is a local minimum of the residual with a "
+                "non-zero residual: no exact root was found in the calibrated "
+                "range"
+            )
+        else:
+            parts.append(
+                "the estimate is the local minimum of the weighted residual "
+                "found by the scan"
+            )
+        if self.in_range and not self.converged:
+            parts.append("its Newton run did not converge")
+        if self.grid_basins > self.scan_starts:
+            parts.append(
+                f"the grid has {self.grid_basins} basins and Newton was started "
+                f"from {self.scan_starts}"
+            )
+        if self.unconverged_runs:
+            parts.append(f"{self.unconverged_runs} Newton runs did not converge")
+        if self.grid_points < _MIN_UNIQUE_POINTS:
+            parts.append(
+                f"the grid has {self.grid_points} points per quantity, fewer "
+                f"than {_MIN_UNIQUE_POINTS}"
+            )
+        parts.append("points closer together than one grid cell can be missed")
+        return "; ".join(parts)
 
 
 def _model_terms(
@@ -833,14 +908,21 @@ class _Run:
 
 
 def _newton(
-    fit: CubicGainFit, y0: Vector, w: Matrix, start: Vector, tol: float
+    fit: CubicGainFit,
+    y0: Vector,
+    w: Matrix,
+    start: Vector,
+    tol: float,
+    widths: Vector,
 ) -> _Run:
     """Run Newton's method on the stationarity condition from a start.
 
     The step is ``A^-1 J' W r`` (the Gauss-Newton matrix ``J' W J`` when
     ``A`` is not positive definite), halved until the objective does not
-    increase. The run is counted as converged when the scaled step is below
-    ``tol`` or has stopped shrinking below ``1e-7`` for three iterations (the
+    increase. The step is measured per quantity in units of the calibrated
+    width of that quantity, so the stopping rule does not depend on the units
+    of ``x``. The run is counted as converged when that step is below ``tol``
+    or has stopped shrinking below ``1e-7`` for three iterations (the
     rounding floor of an ill-conditioned problem) [EQ-MEAS-CAL-101].
 
     Args:
@@ -848,7 +930,9 @@ def _newton(
         y0: The new reading.
         w: Weight matrix.
         start: Starting vector.
-        tol: Scaled step at which the iteration stops.
+        tol: Step, in units of the calibrated widths, at which the iteration
+            stops.
+        widths: Calibrated width of every quantity.
 
     Returns:
         The run.
@@ -875,8 +959,10 @@ def _newton(
                 step = matvec(inverse_spd(matmul(jw, jac)), score)
             except ValueError as exc:
                 raise ValueError("the Jacobian must have full column rank") from exc
-        scale = max(1.0, max(abs(v) for v in x))
-        previous, step_size = step_size, max(abs(v) for v in step) / scale
+        previous, step_size = (
+            step_size,
+            max(abs(v) / wd for v, wd in zip(step, widths, strict=True)),
+        )
         iterations += 1
         if step_size < tol:
             x = tuple(a + s for a, s in zip(x, step, strict=True))
@@ -951,7 +1037,7 @@ def _scan_starts(
     w: Matrix,
     axes: tuple[tuple[float, ...], ...],
     n_starts: int,
-) -> list[Vector]:
+) -> tuple[int, list[Vector]]:
     """Return the grid points that are local minima of the objective.
 
     A grid point is a local minimum when its objective is not above that of
@@ -966,7 +1052,7 @@ def _scan_starts(
         n_starts: Number of basins to return at most.
 
     Returns:
-        The grid points.
+        The number of local minima of the grid and the chosen grid points.
 
     References:
         [EQ-MEAS-CAL-102].
@@ -996,7 +1082,7 @@ def _scan_starts(
         if not smaller:
             found.append((values[flat], flat))
     found.sort()
-    return [points[flat] for _, flat in found[:n_starts]]
+    return len(found), [points[flat] for _, flat in found[:n_starts]]
 
 
 def cubic_gain_inverse_prediction(
@@ -1025,29 +1111,38 @@ def cubic_gain_inverse_prediction(
     identity for ``p = q`` and ``Sigma_0^-1`` otherwise.
 
     A cubic in one channel can be non-monotone, so several ``x`` can fit the
-    reading equally well. With ``scan`` true the function (a) evaluates the
-    objective on a grid over the calibrated range of the fit
-    (``fit.x_range``) with ``grid_points`` per quantity (reduced so that the
-    grid has at most 20000 points; no scan is run when three points per
-    quantity already exceed that, that is for ``q > 9``), (b) starts Newton
-    from the ``n_starts`` grid points that are local minima of the objective
-    with the smallest values and from the linear start, (c) keeps the
-    converged runs at which ``A`` is positive definite, merges those closer
-    than 1e-6 of the range, and keeps the ones inside the calibrated range
-    (with a margin of 1e-9 of the range). Among them the roots whose
-    objective exceeds the smallest by at most 1e-9 times the sum of the
-    smallest objective and the weighted squares of the reading, of the
-    offset and of the linear response ``|G| max|x|`` over the range are the
-    equally good ones.
-    The returned estimate is the equally good root nearest, in units of the
-    range, to the start (the linear inverse of ``G`` and ``b``, or ``start``);
-    the others are in ``alternatives`` and the local minima with a larger
-    objective in ``worse_minima`` [EQ-MEAS-CAL-102]. When no root lies in the
-    range the estimate is the Newton solution from the start and
-    ``in_range`` is false. The result is only as complete as the grid and the
-    number of starts: roots closer together than one grid cell, or more
-    basins than ``n_starts``, can be missed, and ``unique`` means "the scan
-    found no other equally good root", not that none exists.
+    reading equally well. The Newton step is measured per quantity in units of
+    the calibrated width, so the stopping rule does not depend on the units of
+    ``x``. With ``scan`` true the function (a) evaluates the objective on a
+    grid over the calibrated range of the fit (``fit.x_range``) with
+    ``grid_points`` per quantity (reduced so that the grid has at most 20000
+    points; no scan is run when three points per quantity already exceed
+    that, that is for ``q > 9``), (b) starts Newton from the ``n_starts`` grid
+    points that are local minima of the objective with the smallest values
+    and from the linear start, (c) keeps the converged runs at which ``A`` is
+    positive definite, merges those closer than the larger of 1e-6 and 1e3
+    times ``tolerance`` of the range, and keeps the ones inside the
+    calibrated range (with a margin of 1e-9 of the range). A run reproduces
+    the reading when its objective is at most four times its rounding-level
+    error bound, which is ``2 |W r|' dr + dr' |W| dr`` with
+    ``dr_j = 16 eps (|y0_j| + sum_t |theta_jt phi_t|) + sum_a |J_ja| s width_a``
+    and ``s`` the last Newton step. Among the in-range runs two runs have equal fit when
+    their objectives differ by at most four times the sum of their error
+    bounds. The returned estimate is the equal-fit point nearest, in units of
+    the range, to the start (the linear inverse of ``G`` and ``b``, or
+    ``start``); the others are in ``alternatives`` and the other local minima
+    in ``worse_minima`` [EQ-MEAS-CAL-102]. When no run lies in the range the
+    estimate is the Newton solution from the start and ``in_range`` is false.
+    ``unique`` is true only when the scan ran, the estimate is in range and
+    converged, no alternative was found, Newton was started from every grid
+    basin (``grid_basins <= scan_starts``), every run converged, the grid has
+    at least five points per quantity (so not for ``q`` of 7 to 9), and the
+    estimate reproduces the reading for ``p = q``; the ``note`` states each
+    condition that fails. For ``p = q`` a minimum of the residual with a
+    non-zero residual is reported as such and not as a root. The search is
+    only as complete as the grid: points closer together than one grid cell
+    can be missed, and ``unique`` means "the scan found no other equal point",
+    not that none exists.
 
     Args:
         fit: The calibration fit.
@@ -1057,7 +1152,8 @@ def cubic_gain_inverse_prediction(
         weights: Optional symmetric positive-definite ``p`` by ``p`` weight
             matrix.
         start: Optional starting vector of ``q`` values.
-        tolerance: Scaled step at which the iteration stops.
+        tolerance: Step, in units of the calibrated width of each quantity, at
+            which the iteration stops.
         scan: Whether to scan for other roots.
         grid_points: Requested grid points per quantity (at least 3).
         n_starts: Number of grid basins to start Newton from (at least 1).
@@ -1120,7 +1216,7 @@ def cubic_gain_inverse_prediction(
         x_start = _vector(start, "start")
         if len(x_start) != q:
             raise ValueError("start must have one value per input")
-    widths = tuple(max(hi - lo, 1e-300) for lo, hi in fit.x_range)
+    widths = tuple(hi - lo if hi > lo else max(abs(hi), 1.0) for lo, hi in fit.x_range)
 
     def inside(point: Vector) -> bool:
         """Return whether a point lies in the calibrated range.
@@ -1156,11 +1252,64 @@ def cubic_gain_inverse_prediction(
         """
         return max(abs(u - v) / wd for u, v, wd in zip(a, b, widths, strict=True))
 
-    primary = _newton(fit, y0, w, x_start, tol)
+    def slack(run: _Run) -> float:
+        """Return the rounding-level uncertainty of the objective at a run.
+
+        The error of each residual component is
+        ``16 eps (|y0_j| + sum_t |theta_jt phi_t|)`` plus the effect of the
+        last Newton step, ``sum_a |J_ja| step width_a``; the objective then
+        has the error ``2 |W r|' dr + dr' |W| dr`` [EQ-MEAS-CAL-102].
+
+        Args:
+            run: A Newton run.
+
+        Returns:
+            The error bound of ``r' W r`` at the run.
+
+        References:
+            [EQ-MEAS-CAL-102].
+
+        """
+        mean, jac, _ = _model_terms(fit, run.x)
+        phi_run = _features(run.x, fit.monomials)
+        wr_run = matvec(w, tuple(a - b for a, b in zip(y0, mean, strict=True)))
+        step = min(run.step_size, 1.0)
+        dr = tuple(
+            _ROUNDING_TERMS
+            * sys.float_info.epsilon
+            * (
+                abs(y0[j])
+                + math.fsum(abs(c * f) for c, f in zip(row, phi_run, strict=True))
+            )
+            + math.fsum(abs(jac[j][a]) * step * widths[a] for a in range(q))
+            for j, row in enumerate(fit.coefficients)
+        )
+        return 2.0 * math.fsum(abs(wr_run[j]) * dr[j] for j in range(p)) + math.fsum(
+            abs(w[j][k]) * dr[j] * dr[k] for j in range(p) for k in range(p)
+        )
+
+    def exact(run: _Run) -> bool:
+        """Return whether the residual at a run is at the rounding level.
+
+        Args:
+            run: A Newton run.
+
+        Returns:
+            ``True`` when ``r' W r`` is at most four times its error bound.
+
+        References:
+            [EQ-MEAS-CAL-102].
+
+        """
+        return run.objective <= _EQUAL_FACTOR * slack(run)
+
+    primary = _newton(fit, y0, w, x_start, tol, widths)
     chosen = primary
     alternatives: tuple[Vector, ...] = ()
     worse: tuple[Vector, ...] = ()
     scan_starts = 0
+    basins = 0
+    unconverged = 0 if primary.converged else 1
     per = 0
     scanned = False
     axes = _grid_axes(fit, grid_points) if scan else ()
@@ -1168,39 +1317,38 @@ def cubic_gain_inverse_prediction(
         scanned = True
         per = len(axes[0])
         runs = [primary]
-        for point in _scan_starts(fit, y0, w, axes, n_starts):
+        basins, starts = _scan_starts(fit, y0, w, axes, n_starts)
+        for point in starts:
             scan_starts += 1
             try:
-                runs.append(_newton(fit, y0, w, point, tol))
+                run = _newton(fit, y0, w, point, tol, widths)
             except ValueError:
+                unconverged += 1
                 continue
+            unconverged += 0 if run.converged else 1
+            runs.append(run)
         good = sorted(
             (r for r in runs if r.converged and r.minimum), key=lambda r: r.objective
         )
+        merge = max(_ROOT_MERGE, _MERGE_PER_TOLERANCE * tol)
         distinct: list[_Run] = []
         for run in good:
-            if all(distance(run.x, other.x) > _ROOT_MERGE for other in distinct):
+            if all(distance(run.x, other.x) > merge for other in distinct):
                 distinct.append(run)
         inside_runs = [r for r in distinct if inside(r.x)]
         if inside_runs:
-            best = inside_runs[0].objective
-            reach = tuple(
-                math.fsum(
-                    abs(fit.gain[i][a]) * max(abs(lo), abs(hi))
-                    for a, (lo, hi) in enumerate(fit.x_range)
-                )
-                for i in range(p)
-            )
-            scale = math.fsum(
-                w[i][i] * (y0[i] ** 2 + fit.offset[i] ** 2 + reach[i] ** 2)
-                for i in range(p)
-            )
-            limit = best + _EQUAL_FIT * (best + scale) + 1e-300
-            equal = [r for r in inside_runs if r.objective <= limit]
+            best = inside_runs[0]
+            best_slack = slack(best)
+            equal = [
+                r
+                for r in inside_runs
+                if r.objective - best.objective
+                <= _EQUAL_FACTOR * (slack(r) + best_slack)
+            ]
             equal.sort(key=lambda r: distance(r.x, x_start))
             chosen = equal[0]
             alternatives = tuple(r.x for r in equal[1:])
-            worse = tuple(r.x for r in inside_runs if r.objective > limit)
+            worse = tuple(r.x for r in inside_runs if r not in equal)
     x = chosen.x
     _, wr, _, jw, a_mat, _ = _stationarity(fit, y0, w, x)
     try:
@@ -1245,4 +1393,7 @@ def cubic_gain_inverse_prediction(
         worse_minima=worse,
         scan_starts=scan_starts,
         grid_points=per,
+        reproduces_reading=exact(chosen),
+        grid_basins=basins,
+        unconverged_runs=unconverged,
     )

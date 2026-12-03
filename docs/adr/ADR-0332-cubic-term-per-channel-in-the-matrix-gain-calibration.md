@@ -47,34 +47,51 @@ of the design and the scan rules are choices made here, not results.
    condition with the Hessians of the quadratic and cubic monomials from one
    general formula, and the implicit-function covariance
    `Jt cov(theta) Jt' + M Se0 M'` at the returned root. The Newton loop and
-   its stopping rule (scaled step below the tolerance, or stalled below 1e-7
-   for three iterations) are those of the quadratic inverse, written again
-   here because that loop is bound to the quadratic fit class.
+   its stopping rule (step below the tolerance, or stalled below 1e-7 for three
+   iterations) are those of the quadratic inverse, written again here because
+   that loop is bound to the quadratic fit class, except that the step is
+   measured per quantity in units of the calibrated width (the quadratic
+   inverse divides by `max(1, |x|)`, which depends on the units of `x`).
 5. **Several roots** ([EQ-MEAS-CAL-102]): a grid over the calibrated range
    (41 points per quantity by default, reduced so that the grid has at most
    20000 points, no scan above nine quantities), Newton from the linear start
    and from the best six grid basins, the converged runs at which the matrix
-   `A` is positive definite, merged and restricted to the range. The roots of
-   equal fit are reported: the estimate is the one nearest the start (the
-   linear inverse, or a stated start), the others are `alternatives`, local
-   minima of larger objective are `worse_minima`, `unique` is true only if the
-   scan ran and found no other equally good root, `in_range` is false when no
-   root lies in the range, and `note` states the case.
+   `A` is positive definite, merged (within the larger of 1e-6 of the range
+   and 1e3 times the tolerance) and restricted to the range. Two runs have
+   equal fit when their objectives differ by at most four times the sum of
+   their rounding-level error bounds (the bound of the objective computed
+   from the rounding of each residual component and the last Newton step),
+   not by a fraction of the size of the readings, so a root worse by a
+   chi-square of 15.7 is never equal whatever the offset. The estimate is the
+   equal-fit point nearest the start (the linear inverse, or a stated start),
+   the others are `alternatives`, local minima of larger objective are
+   `worse_minima`, `reproduces_reading` says whether the residual is at the
+   rounding level (for `p = q` a minimum with a non-zero residual is not a
+   root), and `in_range` is false when no run lies in the range. `unique` is
+   true only when the scan ran, the estimate is in range and converged, there
+   is no alternative, Newton was started from every grid basin
+   (`grid_basins <= scan_starts`), every run converged, the grid has at least
+   five points per quantity (so never for `q` of 7 to 9) and the estimate
+   reproduces the reading for `p = q`; `note` states each condition that
+   fails.
 6. **No coverage-study function.** The simulation of the covariance is in the
    tests, with fixed seeds, and not in the public API.
 
 ## Consequences
 
-- The returned covariance is first order at the returned root and says
+- The returned covariance is first order at the returned point and says
   nothing about the other roots; when roots differ the uncertainty of the
   estimate is not that of a single normal variable, and the rule that picks
   the root nearest the linear start is a convention, not a claim that it is
   the true one. A caller who knows the intended branch passes `start`.
 - The scan finds the roots whose basins the grid separates. Two roots closer
-  than one grid cell, or more basins than `n_starts`, can be missed, and a
-  root outside the calibrated range is not searched for; `unique` reports the
-  outcome of the search, not a proof. The scan costs one evaluation of the
-  model per grid point (41 for one quantity, 1681 for two, 19683 at the
+  than one grid cell can be missed, and a root outside the calibrated range
+  is not searched for; `unique` reports the outcome of a search that was
+  complete in the listed senses (all basins started, all runs converged, at
+  least five grid points per quantity), not a proof. When the grid has more
+  basins than `n_starts` the result says so and `unique` is false. The
+  constants of the rules (16, 4, 5, 1e-6, 1e3, 1e-9) are choices made here.
+  The scan costs one evaluation of the model per grid point (41 for one quantity, 1681 for two, 19683 at the
   largest grid for three) plus up to seven Newton runs.
 - The rank threshold refuses designs whose smallest pivot is at or below
   1e-12, a rule chosen here (the Gram matrix of unit-norm columns then has a
@@ -84,6 +101,10 @@ of the design and the scan rules are choices made here, not results.
   standards from 10 to 11, accepted but poorly conditioned, and centring the
   reference vectors raises them. The pivot depends on the column order (gain,
   quadratic, cubic, offset).
+- The tolerance of the cubic inverse is in units of the calibrated width of
+  each quantity, and that of `quadratic_gain_inverse_prediction` is relative
+  to `max(1, |x|)`; the two agree to 1e-10 in the tests where the range is of
+  order one but a tolerance passed to both does not mean the same step.
 - `quadratic_gain_inverse_prediction` is unchanged and still returns the
   Newton root nearest the linear start without a scan; the new inverse
   reports more but costs more.
@@ -110,10 +131,13 @@ numbers were produced by the test module and its helper scripts in this run):
 - The coefficient covariance against 500 seeded replications (two channels,
   20 coefficients): largest standardised gap 1.99 for a mean, 1.76 for a
   variance and 2.67 for a covariance, asserted below 4.5.
-- Inverse prediction against central differences of the Newton solution:
-  parameter Jacobian 7.4e-10 and reading Jacobian 2.5e-12 (`p = q = 2`),
-  8.4e-10 and 7.6e-12 (`p = 3`, residual up to 0.0053), covariance 6.8e-11 and
-  2.1e-11; closed variance of a scalar cubic 5.4e-20 at 1.156e-4.
+- Inverse prediction against central differences (step 1e-5) of the solution
+  found by a solver written in the test (hand-written features, Newton on a
+  finite-difference Jacobian of the stationarity condition; the solution
+  agrees with the module's to 0.0 and 1.1e-16): parameter Jacobian 7.3e-10
+  and reading Jacobian 1.3e-11 (`p = q = 2`), 8.3e-10 and 7.6e-12 (`p = 3`,
+  residual up to 0.0053), covariance 4.7e-11 and 3.1e-11; closed variance of a
+  scalar cubic 5.4e-20 at 1.156e-4.
 - Inverse covariance against 500 seeded replications with the fit redrawn each
   time: mean errors 1.24 and 1.10 standard errors, sample variances 1.087 and
   0.907 times the mean predicted variances (standard error 0.063).
@@ -131,8 +155,31 @@ numbers were produced by the test module and its helper scripts in this run):
   readings, references, covariance, tolerance, start, weights and reading,
   rank thresholds outside (0, 1), index triples out of range, unordered,
   repeated, of the wrong length or not integers.
-- Eight injected defects (the cubic Hessian dropped, a doubled gradient, a
-  dropped last monomial, a wrong sign in the implicit-function column, the
-  farthest root returned, the reading covariance dropped, the rank check
-  disabled, a wrong factor in the coefficient covariance) each made at least
-  one test of the file fail.
+- Root-selection layer (second round, after the review): two channels with
+  readings near 100 and noise scales 1e-2 and 1e-3 return the true root
+  -1.17740 (error 4.8e-14) with the root at -0.81562, worse by a chi-square
+  above 15, in `worse_minima`, and the same with the offset moved to 0;
+  mirror minima of channels `x^3 - 3 x` and `x^2` at the reading (0, 2.2)
+  have objective 4709.356 and are equal, while a gap of 1.45e-5 between them
+  at the reading (1e-9, 2.2) makes the second a worse minimum; the roots
+  -1.00998 and -0.98998 (0.005 of the range apart) are both reported on a
+  grid of 1001 points (errors below 1.2e-14); a root 0.01 of the range beyond
+  the end is outside and one 0.01 inside is in; the curve in units of 1e-8, 1
+  and 1e4 gives the same roots (1e-9) and the same spread; `unique` is false
+  for a reading of 30 on a monotone cubic on [-2, 2] (root 3), for
+  `n_starts = 1` (3 grid basins, 1 started), for a run limited to one
+  iteration and for a grid of 4 points per quantity (`q = 7`), and for the
+  reading 2.001 (above the local maximum of `x^3 - 3 x`, residual 0.001, no
+  root).
+- Injected defects, each making at least one test of the file fail (the
+  failing test is named after the change): the cubic Hessian dropped, a
+  doubled gradient, a dropped last monomial, a wrong sign in the
+  implicit-function column, the farthest root returned, the reading
+  covariance dropped, the rank check disabled and a wrong factor in the
+  coefficient covariance (first round); the equal-fit factor 4 changed to
+  4e6 and to 1e-3, the rounding term 16 changed to 0, the merge threshold
+  1e-6 changed to 1e-2, the range margin 1e-9 changed to 0.2, the minimum
+  grid points 5 changed to 3, the step scale replaced by `max(1, |x|)`, and
+  each of the four conditions of `unique` removed in turn (second round).
+  Preferring the runs that reproduce the reading was a redundant rule (the
+  lowest objective is such a run whenever one exists) and was removed.

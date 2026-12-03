@@ -4,7 +4,8 @@ The cubic-term formulas are derived here and no roadmap fixture exists for
 them, so every expected number comes from an independent route written in
 this file: the mean function written out term by term, the normal equations
 solved by a Gaussian elimination, central differences of the fit and of the
-Newton solution, the existing quadratic fit and its inverse prediction (equal
+solution of the stationarity condition by a Newton iteration on explicit
+features written here, the existing quadratic fit and its inverse prediction (equal
 when no cubic term is present), closed-form roots of the scalar cubic
 ``x^3 - 3 x = y``, and seeded simulations compared with the predicted
 covariances within a few Monte Carlo standard errors. Monte Carlo is never an
@@ -21,8 +22,11 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from collections.abc import Callable
 from dataclasses import replace
+from unittest import mock
 
+import probstat.measurement.calibration_gain_cubic as cubic_module
 from probstat.linalg import cholesky_semidefinite
 from probstat.measurement import (
     CubicGainFit,
@@ -348,15 +352,58 @@ def bump(fit: CubicGainFit, j: int, t: int, delta: float) -> CubicGainFit:
     )
 
 
+def feats(x: list[float]) -> list[float]:
+    """Return the ten features of two quantities written out by hand.
+
+    Args:
+        x: Reference vector of two values.
+
+    Returns:
+        ``(a, b, a^2, a b, b^2, a^3, a^2 b, a b^2, b^3, 1)``, the order of
+        ``QTERMS`` and ``CTERMS``.
+
+    References:
+        [EQ-MEAS-CAL-101]. No other equation is evaluated.
+
+    """
+    a, b = x
+    return [a, b, a * a, a * b, b * b, a**3, a * a * b, a * b * b, b**3, 1.0]
+
+
+def dfeats(x: list[float]) -> tuple[list[float], list[float]]:
+    """Return the derivatives of the ten features written out by hand.
+
+    Args:
+        x: Reference vector of two values.
+
+    Returns:
+        The derivatives with respect to the first and the second quantity.
+
+    References:
+        [EQ-MEAS-CAL-101]. No other equation is evaluated.
+
+    """
+    a, b = x
+    return (
+        [1, 0, 2 * a, b, 0, 3 * a * a, 2 * a * b, b * b, 0, 0],
+        [0, 1, 0, a, 2 * b, 0, a * a, 2 * a * b, 3 * b * b, 0],
+    )
+
+
 def newton_x(
     fit: CubicGainFit, y0: tuple[float, ...], sigma0: list[list[float]]
 ) -> list[float]:
-    """Return the Newton solution without the scan, to a tight tolerance.
+    """Return the minimiser of ``r' W r`` found by a solver written here.
+
+    The stationarity condition ``J' W r = 0`` is written with the hand-made
+    features, its Jacobian is taken by central differences and the iteration
+    starts at ``X_TRUE``; nothing of the module under test is used.
 
     Args:
-        fit: The fit.
+        fit: The fit (only its coefficients are read).
         y0: The reading.
-        sigma0: Covariance of the reading.
+        sigma0: Covariance of the reading; ``W`` is the identity for two
+            channels and its inverse otherwise.
 
     Returns:
         The estimate.
@@ -365,8 +412,55 @@ def newton_x(
         [EQ-MEAS-CAL-101]. No other equation is evaluated.
 
     """
-    est = cubic_gain_inverse_prediction(fit, y0, sigma0, scan=False, tolerance=1e-13)
-    return list(est.x)
+    theta = [list(r) for r in fit.coefficients]
+    p = len(theta)
+    w = [[1.0, 0.0], [0.0, 1.0]] if p == 2 else inv([list(r) for r in sigma0])
+
+    def score(x: list[float]) -> list[float]:
+        """Return ``J' W r`` at a point.
+
+        Args:
+            x: Reference vector.
+
+        Returns:
+            The two components.
+
+        References:
+            [EQ-MEAS-CAL-101].
+
+        """
+        f, d0, d1 = feats(x), *dfeats(x)
+        r = [
+            y - sum(c * v for c, v in zip(row, f, strict=True))
+            for y, row in zip(y0, theta, strict=True)
+        ]
+        wr = [sum(w[i][k] * r[k] for k in range(p)) for i in range(p)]
+        jac = [
+            [sum(c * v for c, v in zip(row, d, strict=True)) for d in (d0, d1)]
+            for row in theta
+        ]
+        return [sum(jac[j][a] * wr[j] for j in range(p)) for a in range(2)]
+
+    x = list(X_TRUE)
+    for _ in range(100):
+        g = score(x)
+        h = 1e-6
+        cols = []
+        for a in range(2):
+            up, dn = list(x), list(x)
+            up[a] += h
+            dn[a] -= h
+            gu, gd = score(up), score(dn)
+            cols.append([(u - d) / (2 * h) for u, d in zip(gu, gd, strict=True)])
+        det = cols[0][0] * cols[1][1] - cols[1][0] * cols[0][1]
+        step = [
+            (cols[1][1] * g[0] - cols[1][0] * g[1]) / det,
+            (cols[0][0] * g[1] - cols[0][1] * g[0]) / det,
+        ]
+        x = [x[0] - step[0], x[1] - step[1]]
+        if max(abs(v) for v in step) < 1e-15:
+            break
+    return x
 
 
 class TermListTests(unittest.TestCase):
@@ -756,6 +850,8 @@ class CubicInverseTests(unittest.TestCase):
                 )
             )
             est = cubic_gain_inverse_prediction(fit, y0, sig0, scan=False)
+            for a, b in zip(est.x, newton_x(fit, y0, sig0), strict=True):
+                self.assertAlmostEqual(a, b, delta=1e-10)
             width = 2 + 3 + 4 + 1
             h = 1e-5
             cols = []
@@ -900,6 +996,40 @@ def scalar_fit(lo: float, hi: float, count: int) -> CubicGainFit:
     )
 
 
+def bisect_minima(
+    slope: Callable[[float], float], lo: float, hi: float, cells: int
+) -> list[float]:
+    """Return the minima of a function from the sign changes of its slope.
+
+    Args:
+        slope: Derivative of the function.
+        lo: Left end.
+        hi: Right end.
+        cells: Number of cells of the bracketing grid.
+
+    Returns:
+        The points where the slope goes from negative to non-negative, refined
+        by bisection.
+
+    References:
+        [EQ-MEAS-CAL-102]. No other equation is evaluated.
+
+    """
+    grid = [lo + (hi - lo) * i / cells for i in range(cells + 1)]
+    out = []
+    for a, b in zip(grid[:-1], grid[1:], strict=True):
+        if slope(a) < 0.0 <= slope(b):
+            left, right = a, b
+            for _ in range(80):
+                mid = 0.5 * (left + right)
+                if slope(mid) < 0.0:
+                    left = mid
+                else:
+                    right = mid
+            out.append(0.5 * (left + right))
+    return out
+
+
 class RootTests(unittest.TestCase):
     """Several roots of a non-monotone cubic."""
 
@@ -974,6 +1104,7 @@ class RootTests(unittest.TestCase):
         out = cubic_gain_inverse_prediction(fit, (3.0**3 + 3.0,), [[1e-4]])
         self.assertAlmostEqual(out.x[0], 3.0, delta=1e-8)
         self.assertFalse(out.in_range)
+        self.assertFalse(out.unique)
         self.assertEqual(out.alternatives, ())
         self.assertIn("outside the range", out.note)
 
@@ -1030,6 +1161,218 @@ class RootTests(unittest.TestCase):
         self.assertAlmostEqual(est.objective, objective(minima[0]), delta=1e-12)
         self.assertGreater(objective(minima[1]), 10 * objective(minima[0]))
         self.assertTrue(est.unique)
+
+    def test_equal_fit_is_judged_by_the_objective_not_by_the_readings(self) -> None:
+        """A root worse by chi-square 15.7 is not equal, whatever the offset."""
+        xs = [-2.0 + 3.2 * i / 12 for i in range(13)]
+        k, s1, s2 = 0.0109, 1e-2, 1e-3
+        sig = [[s1**2, 0.0], [0.0, s2**2]]
+        x_true = cubic_roots(1.9)[0]
+        for offset in (100.0, 0.0):
+            fit = cubic_gain_fit(
+                xs,
+                [(x**3 - 3 * x, offset + k * x) for x in xs],
+                cube_terms(1),
+                error_covariance=sig,
+            )
+            y0 = (1.9, offset + k * x_true)
+
+            def chi(
+                x: float, y0: tuple[float, float] = y0, off: float = offset
+            ) -> float:
+                return ((y0[0] - (x**3 - 3 * x)) / s1) ** 2 + (
+                    (y0[1] - off - k * x) / s2
+                ) ** 2
+
+            def slope(
+                x: float, y0: tuple[float, float] = y0, off: float = offset
+            ) -> float:
+                return (
+                    -(y0[0] - (x**3 - 3 * x)) * (3 * x * x - 3) / s1**2
+                    - (y0[1] - off - k * x) * k / s2**2
+                )
+
+            minima = bisect_minima(slope, -2.0, 1.2, 3200)
+            self.assertEqual(len(minima), 2)
+            minima.sort(key=chi)
+            est = cubic_gain_inverse_prediction(fit, y0, sig)
+            self.assertAlmostEqual(est.x[0], x_true, delta=1e-8)
+            self.assertAlmostEqual(minima[0], x_true, delta=1e-8)
+            self.assertEqual(est.alternatives, ())
+            self.assertEqual(len(est.worse_minima), 1)
+            self.assertAlmostEqual(est.worse_minima[0][0], minima[1], delta=1e-8)
+            self.assertGreater(chi(minima[1]), 15.0)
+            self.assertLess(est.objective, 1e-15)
+            self.assertTrue(est.reproduces_reading)
+            self.assertTrue(est.unique)
+
+    def test_rounding_level_ties_are_equal_and_small_gaps_are_not(self) -> None:
+        """Mirror minima of equal objective are equal; a gap of 1e-5 is not."""
+        xs = [-2.0 + 4.0 * i / 14 for i in range(15)]
+        sig = [[1e-4, 0.0], [0.0, 1e-4]]
+        fit = cubic_gain_fit(
+            xs,
+            [(x**3 - 3 * x, x * x) for x in xs],
+            cube_terms(1),
+            quadratic_terms=[(0, 0)],
+            error_covariance=sig,
+        )
+
+        def chi(x: float, y0: tuple[float, float]) -> float:
+            return ((y0[0] - (x**3 - 3 * x)) ** 2 + (y0[1] - x * x) ** 2) / 1e-4
+
+        def slope_for(y0: tuple[float, float]) -> Callable[[float], float]:
+            def slope(x: float) -> float:
+                return (
+                    -(y0[0] - (x**3 - 3 * x)) * (3 * x * x - 3)
+                    - (y0[1] - x * x) * 2 * x
+                )
+
+            return slope
+
+        tie = (0.0, 2.2)
+        minima = [m for m in bisect_minima(slope_for(tie), -2.0, 2.0, 4000) if m < -1]
+        est = cubic_gain_inverse_prediction(fit, tie, sig)
+        self.assertEqual(len(est.alternatives), 1)
+        self.assertAlmostEqual(abs(est.x[0]), abs(minima[0]), delta=1e-8)
+        self.assertAlmostEqual(est.x[0], -est.alternatives[0][0], delta=1e-8)
+        self.assertEqual(len(est.worse_minima), 1)
+        self.assertFalse(est.unique)
+        self.assertIn("2 local minima with equal fit", est.note)
+        gap = (1e-9, 2.2)
+        pair = sorted(
+            m for m in bisect_minima(slope_for(gap), -2.0, 2.0, 4000) if abs(m) > 1
+        )
+        pair.sort(key=lambda m: chi(m, gap))
+        self.assertGreater(chi(pair[1], gap) - chi(pair[0], gap), 1e-6)
+        self.assertLess(chi(pair[1], gap) - chi(pair[0], gap), 1e-3)
+        est2 = cubic_gain_inverse_prediction(fit, gap, sig)
+        self.assertAlmostEqual(est2.x[0], pair[0], delta=1e-8)
+        self.assertEqual(est2.alternatives, ())
+        self.assertEqual(len(est2.worse_minima), 2)
+        self.assertTrue(any(abs(m[0] - pair[1]) < 1e-8 for m in est2.worse_minima))
+
+    def test_close_roots_are_kept_apart(self) -> None:
+        """Roots 0.005 of the range apart are both reported on a fine grid."""
+        xs = [-2.0 + 4.0 * i / 14 for i in range(15)]
+        fit = cubic_gain_fit(
+            xs, [x**3 - 3 * x for x in xs], cube_terms(1), error_covariance=[[1e-4]]
+        )
+        y = 2.0 - 3e-4
+        est = cubic_gain_inverse_prediction(fit, (y,), [[1e-4]], grid_points=1001)
+        found = sorted([est.x[0], *(a[0] for a in est.alternatives)])
+        roots = cubic_roots(y)
+        self.assertEqual(len(found), 3)
+        self.assertAlmostEqual(roots[1] - roots[0], 0.02, delta=1e-3)
+        for a, b in zip(found, roots, strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-8)
+        self.assertEqual(est.grid_points, 1001)
+
+    def test_root_just_outside_the_range_is_outside(self) -> None:
+        """A root 0.01 of the range beyond the end is not in the range."""
+        xs = [-2.0 + 3.2 * i / 12 for i in range(13)]
+        fit = cubic_gain_fit(
+            xs, [x**3 + x for x in xs], cube_terms(1), error_covariance=[[1e-4]]
+        )
+        beyond = 1.2 + 0.01 * 3.2
+        est = cubic_gain_inverse_prediction(fit, (beyond**3 + beyond,), [[1e-4]])
+        self.assertAlmostEqual(est.x[0], beyond, delta=1e-8)
+        self.assertFalse(est.in_range)
+        self.assertFalse(est.unique)
+        inside = 1.2 - 0.01 * 3.2
+        est2 = cubic_gain_inverse_prediction(fit, (inside**3 + inside,), [[1e-4]])
+        self.assertAlmostEqual(est2.x[0], inside, delta=1e-8)
+        self.assertTrue(est2.in_range)
+        self.assertTrue(est2.unique)
+
+    def test_results_do_not_depend_on_the_units_of_x(self) -> None:
+        """The curve in units of 1e-8, 1 and 1e4 gives the same roots and spread."""
+        reference = None
+        for unit in (1e-8, 1.0, 1e4):
+            xs = [unit * (-2.0 + 3.2 * i / 12) for i in range(13)]
+            fit = cubic_gain_fit(
+                xs,
+                [(x / unit) ** 3 - 3 * (x / unit) for x in xs],
+                cube_terms(1),
+                error_covariance=[[1e-4]],
+            )
+            est = cubic_gain_inverse_prediction(fit, (1.9,), [[1e-4]])
+            near, far = (cubic_roots(1.9)[1], cubic_roots(1.9)[0])
+            self.assertAlmostEqual(est.x[0] / unit, near, delta=1e-9)
+            self.assertEqual(len(est.alternatives), 1)
+            self.assertAlmostEqual(est.alternatives[0][0] / unit, far, delta=1e-9)
+            self.assertEqual(est.worse_minima, ())
+            self.assertTrue(est.converged and not est.unique)
+            r = est.x[0] / unit
+            self.assertAlmostEqual(r**3 - 3 * r, 1.9, delta=1e-9)
+            spread = est.u_x[0] / unit
+            if reference is None:
+                reference = spread
+            self.assertAlmostEqual(spread, reference, delta=1e-9 * reference)
+
+    def test_unique_needs_a_complete_search(self) -> None:
+        """No root in range, a truncated start list and an unconverged run."""
+        mono = [-2.0 + 4.0 * i / 14 for i in range(15)]
+        mfit = cubic_gain_fit(
+            mono, [x**3 + x for x in mono], cube_terms(1), error_covariance=[[1e-4]]
+        )
+        out = cubic_gain_inverse_prediction(mfit, (30.0,), [[1e-4]])
+        self.assertFalse(out.in_range)
+        self.assertFalse(out.unique)
+        self.assertIn("outside the range", out.note)
+        fit = scalar_fit(-2.0, 1.2, 13)
+        one = cubic_gain_inverse_prediction(fit, (1.9,), [[1e-4]], n_starts=1)
+        self.assertEqual((one.grid_basins, one.scan_starts), (3, 1))
+        self.assertEqual(one.alternatives, ())
+        self.assertFalse(one.unique)
+        self.assertIn("the grid has 3 basins and Newton was started from 1", one.note)
+        two = cubic_gain_inverse_prediction(fit, (1.9,), [[1e-4]], n_starts=3)
+        self.assertEqual(len(two.alternatives), 1)
+        self.assertFalse(two.unique)
+        good = cubic_gain_inverse_prediction(mfit, (1.5**3 + 1.5,), [[1e-4]])
+        self.assertTrue(good.unique)
+        self.assertEqual((good.grid_basins, good.unconverged_runs), (1, 0))
+        with mock.patch.object(cubic_module, "_MAX_INVERSE_ITERATIONS", 1):
+            slow = cubic_gain_inverse_prediction(mfit, (1.5**3 + 1.5,), [[1e-4]])
+        self.assertGreaterEqual(slow.unconverged_runs, 1)
+        self.assertFalse(slow.unique)
+        self.assertIn("did not converge", slow.note)
+
+    def test_a_minimum_with_a_residual_is_not_called_a_root(self) -> None:
+        """A reading above the local maximum has no root for ``p = q``."""
+        fit = scalar_fit(-2.0, 1.2, 13)
+        est = cubic_gain_inverse_prediction(fit, (2.001,), [[1e-4]])
+        self.assertAlmostEqual(est.x[0], -1.0, delta=1e-6)
+        self.assertAlmostEqual(est.residual[0], 0.001, delta=1e-9)
+        self.assertFalse(est.reproduces_reading)
+        self.assertFalse(est.unique)
+        self.assertNotIn("one root", est.note)
+        self.assertIn("non-zero residual", est.note)
+        exact = cubic_gain_inverse_prediction(fit, (1.999,), [[1e-4]])
+        self.assertTrue(exact.reproduces_reading)
+
+    def test_coarse_grids_do_not_give_unique(self) -> None:
+        """Seven quantities leave four grid points each, below the minimum of five."""
+        rng = random.Random(4)
+        q = 7
+        xs = [tuple(rng.uniform(-1.0, 1.0) for _ in range(q)) for _ in range(24)]
+
+        def mean(x: tuple[float, ...]) -> tuple[float, ...]:
+            return tuple(x[j] + 0.1 * x[j] ** 3 for j in range(q))
+
+        ident = [[1e-4 * (i == j) for j in range(q)] for i in range(q)]
+        fit = cubic_gain_fit(
+            xs, [mean(x) for x in xs], cube_terms(q), error_covariance=ident
+        )
+        x_true = tuple(rng.uniform(-0.8, 0.8) for _ in range(q))
+        est = cubic_gain_inverse_prediction(fit, mean(x_true), ident)
+        self.assertEqual(est.grid_points, 4)
+        self.assertTrue(est.scanned and est.in_range and est.converged)
+        self.assertEqual(est.alternatives, ())
+        self.assertFalse(est.unique)
+        self.assertIn("4 points per quantity, fewer than 5", est.note)
+        for a, b in zip(est.x, x_true, strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-8)
 
     def test_grid_is_capped_and_skipped_for_many_quantities(self) -> None:
         """The grid has at most 20000 points and is skipped above nine quantities."""
