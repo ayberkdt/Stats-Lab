@@ -38641,6 +38641,51 @@ For fixed `phi`: `mu_hat = (x_1 + sum e_t / (1 + phi)) / (1 + (n-1)(1 - phi)/(1 
 - Code: `measurement.imputation_lr.likelihood_ratio_d3`.
 - Source: derived here; checked by the independent route of [EQ-MEAS-QC-030] computed from the pooled estimates and covariances.
 
+### EQ-MEAS-QC-100 — Stacked likelihood-ratio statistic and the odds of missing information
+
+`delta_L = (2/m) sum_l max_psi log f(X^(l) | psi)`; `delta_hat_L = (2/m) max_psi log f(X^(1:m) | psi)`; `d_hat_L = (2/m) {max_psi - max_(psi in H0)} log f(X^(1:m) | psi)`; `r_m = (m + 1) (delta_L - delta_hat_L) / (h (m - 1))`; `D = d_hat_L / (k (1 + r_m))`.
+
+- Domain: `m >= 2` completed data sets of `n` independent rows each, stacked into `m n` rows (the stacked log-likelihood is then the sum of the `m` completed-data log-likelihoods); `h` the dimension of `psi`, `k` the number of constraints of `H0`, `1 <= k <= h`; the three maxima are caller-supplied. By construction `delta_L >= delta_hat_L` and `d_hat_L >= 0`; a violation larger than `1e-9 (1 + |a| + |b|)` is refused as a non-maximum and a smaller one is set to zero with a note.
+- Meaning: Algorithm 1 of the source (the robust MI likelihood-ratio test, `LRT-3`, statistic `D_L^diamond`); equations (2.3), (2.7), (2.9), (2.10), (2.11), (3.1) and (3.2). The statistic uses only maximised log-likelihood values, so it is non-negative and does not change under a reparametrisation of `psi`; the source proves both and the tests check them on the worked model of [EQ-MEAS-QC-102] (a numerical maximisation in a precision parametrisation reproduces the closed-form maxima to 1e-7 relative, while `D_3` of [EQ-MEAS-QC-042] on the same imputations moves from 0.082 to -0.036 across three parametrisations). `r_m` estimates the finite-`m` odds `(1 + 1/m) r` under equal fractions of missing information in every component of `psi`; with `m` identical completed sets it is zero and `D` is the complete-data statistic over `k`. The source's second proposal `LRT-2` (Algorithm 2), the stacked variants for dependent data and the small-sample degrees of freedom of Barnard and Rubin are not implemented.
+- Code: `measurement.imputation_stacked_lr.stacked_lr_test`, `measurement.imputation_stacked_lr.stacked_lr_test_from_data`, `measurement.imputation_stacked_lr.StackedLikelihoodRatioTest`.
+- Source: [REF-CHAN-MENG-2021] (equations 2.3, 2.7, 2.9 to 2.11, 3.1, 3.2 and Algorithm 1, read as text).
+
+### EQ-MEAS-QC-101 — Reference law of the stacked statistic
+
+`D ~ F_(k, df)` with `df = h (m - 1) ((1 + r_m) / r_m)^2 = h (m - 1) / f_m^2`, `f_m = r_m / (1 + r_m)`; for `r_m = 0` the law is `chi^2_k / k`; `P = Pr[F_(k, df) > D]`.
+
+- Domain: `k >= 1`, `h >= k`, `m >= 2`, `r_m >= 0`. For `df > 1e9` the code uses the chi-square tail (the two agree to 2e-8 relative at that point, measured; the test asserts 1e-6); `D = 0` has `P = 1`.
+- Meaning: equation (2.15) of the source, a two-moment approximation of the limit law `D = (1 + r_m) M_1 / (1 + r_m M_3)` of Theorem 4 (equation 2.14), with `M_1 ~ chi^2_k / k` and `M_3 ~ chi^2_(h (m - 1)) / (h (m - 1))` independent, which is exact only as `n` tends to infinity with `r_m` known. With `r_m = 1.2`, `k = 1`, `h = 5` and 8000 seeded draws from the limit law the share of `F` p-values below 0.05 is 0.04925 for `m = 3` (a quadrature over `M_3` gives 0.04933, and 0.04983 for `m = 5`) (Monte Carlo error 0.0024). The estimate of `r_m` is plugged in, which the source notes ignores its uncertainty; seeded null simulations with `n = 40`, `m = 5` reject at 0.0533 (30 percent of the rows missing) and 0.0333 (50 percent), 300 replicates each, Monte Carlo error 0.0126 at the nominal rate.
+- Code: `measurement.imputation_stacked_lr.stacked_lr_test`.
+- Source: [REF-CHAN-MENG-2021] (Section 2.3, equations 2.12 to 2.15, Theorems 3 and 4, read as text); the numbers above are measured here.
+
+### EQ-MEAS-QC-102 — Common-mean test of a multivariate normal sample, closed-form maxima
+
+`l_1 = -(n/2) (p log 2 pi + log|S| + p)`, `S = (1/n) sum (x_i - x_bar)(x_i - x_bar)'`; `c = 1' S^-1 x_bar / 1' S^-1 1`; `q = (x_bar - c 1)' S^-1 (x_bar - c 1)`; `l_0 = -(n/2) (p log 2 pi + log|S| + log(1 + q) + p)`; `2 (l_1 - l_0) = n log(1 + q)`.
+
+- Domain: `n > p >= 2` rows with positive-definite `S` whose correlation matrix has a smallest squared Cholesky pivot above `1e-12` (otherwise `ValueError`); `H0: mu_1 = ... = mu_p`, so `k = p - 1` and `h = p + p (p + 1) / 2`.
+- Meaning: derived here. For fixed mean `c 1` the maximising covariance is `S + (x_bar - c 1)(x_bar - c 1)'`, whose log-determinant is `log|S| + log(1 + (x_bar - c 1)' S^-1 (x_bar - c 1))` (matrix determinant lemma, classical, not read), minimised over `c` at the value above; the restricted estimates are also printed in Appendix A.6 of the source. Checked in the tests against a row-by-row log-likelihood (1e-12), a golden-section search over `c` (1e-7 on `c`, 1e-11 relative on the maximum), 60 random perturbations and a Nelder-Mead maximisation in a precision parametrisation (1e-7 relative).
+- Code: `measurement.imputation_stacked_lr.fit_common_mean`, `measurement.imputation_stacked_lr.multivariate_normal_loglik`, `measurement.imputation_stacked_lr.common_mean_dimensions`, `measurement.imputation_stacked_lr.CommonMeanFit`.
+- Source: derived here; Section 4.1 and Appendix A.6 of [REF-CHAN-MENG-2021] for the model, the parameter count and the restricted estimates.
+
+### EQ-MEAS-QC-103 — Proper imputation of wholly missing rows of a normal sample under the Jeffreys prior
+
+`Sigma^-1 ~ Wishart_p(n_o - 1, A^-1)`, `mu | Sigma ~ N_p(x_bar, Sigma / n_o)`, imputed rows `~ N_p(mu, Sigma)`; `E Sigma = A / (n_o - p - 2)`; completed-data mean `mu_hat = x_bar + (n_m / n)(y_bar - x_bar)` with `Var(mu_hat_j) = n_m A_jj / (n n_o (n_o - p - 2))`; relative increase in variance `r = n_m / n_o`.
+
+- Domain: `n_o >= p + 1` observed complete rows with scatter matrix `A = sum (x_i - x_bar)(x_i - x_bar)'` positive definite and not singular to working precision (the smallest squared pivot of the correlation matrix is above `1e-12`, the one threshold of the module, also used by [EQ-MEAS-QC-102]), `n_m` wholly missing rows, `n = n_o + n_m`, prior density `|Sigma|^(-(p + 1) / 2)`; `n_o > p + 2` for the moments.
+- Meaning: derived here. Integrating the normal likelihood against the prior over `mu` leaves `|Sigma|^(-(n_o + p) / 2) exp(-tr(Sigma^-1 A) / 2)`, an inverse Wishart density with `n_o - 1` degrees of freedom and scale `A`; the draws are the posterior predictive law, hence proper imputations. The Bartlett decomposition (classical, not read) draws the Wishart matrix. The observed-data variance of the mean is `Sigma / n_o` against the complete-data `Sigma / n`, so the relative increase is `n / n_o - 1 = n_m / n_o` for the mean and, to leading order, for every component of `psi` (a large-sample argument, not proved here). Checked in the tests by 6000 Wishart draws (mean and variance of each entry within 4 standard errors) and 4000 imputations (mean and variance of the completed-data mean within 4 standard errors). The mean of the estimate `r_m` in [EQ-MEAS-QC-100] is 1.275 at `n = 100`, half of the rows missing and `m = 5` (150 replicates, Monte Carlo error 0.032) against `(1 + 1/m) r = 1.2`, and 1.482 (error 0.035) at `n = 40`, so the estimate is biased upward in small samples.
+- Code: `measurement.imputation_stacked_lr.impute_normal_rows`.
+- Source: derived here; the three steps of the draw are printed in Appendix A.6 of [REF-CHAN-MENG-2021], whose page 34 prints the Wishart scale as "scale matrix S_obs", which read literally under `E W = df * scale` is not the posterior; the scale `A^-1` derived here is used.
+
+### EQ-MEAS-QC-104 — Closed form of the gap `delta_L - delta_hat_L` for the normal model
+
+`delta_L - delta_hat_L = n (log|S_stack| - (1/m) sum_l log|S_l|)`, `S_stack = (1/m) sum_l S_l + (1/m) sum_l (mu_l - mu_bar)(mu_l - mu_bar)'`.
+
+- Domain: `m` completed samples of `n` rows each from the normal model of [EQ-MEAS-QC-102], with maximum-likelihood means `mu_l` and covariances `S_l`, `mu_bar` their average.
+- Meaning: derived here. The stacked sample has mean `mu_bar` and second moment `S_stack`, so `delta_hat_L = -n (p log 2 pi + log|S_stack| + p)` while `delta_L = -n (p log 2 pi + (1/m) sum_l log|S_l| + p)`. Since `S_stack` dominates the average `S_l` in the Loewner order and `log det` is concave, the gap is non-negative, which proves Theorem 2 (i) of the source for this model. Checked in the tests at relative 1e-10 against the statistic computed from log-likelihoods; over 200 seeded collections at `n = 20`, `m = 3` the smallest `D` is 6.2e-6 and the smallest `r_m` 0.265, while `D_3` is negative in 9 of the 200.
+- Code: `measurement.imputation_stacked_lr.stacked_lr_test` (the gap is the quantity it computes from the supplied maxima).
+- Source: derived here; checked by the independent route of [EQ-MEAS-QC-100] computed from log-likelihood values.
+
 ### EQ-MEAS-SIG-001 — Discrete Fourier transform, inverse and Parseval
 
 `X_k = sum_(n=0)^(N-1) x_n exp(-2 pi i k n / N)`; `x_n = (1/N) sum_k X_k exp(+2 pi i k n / N)`; `sum_n |x_n|^2 = (1/N) sum_k |X_k|^2`.

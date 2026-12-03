@@ -9257,3 +9257,21 @@ with the complete-data degrees of freedom), `R/D3.R` lines 116 to 129
 (the `D3` arithmetic and the warning for a negative statistic) and
 `R/barnard.rubin.R` lines 1 to 9 (closed form of the Barnard-Rubin degrees of
 freedom). No code was copied.
+
+## REF-CHAN-MENG-2021
+
+Kin Wai Chan and Xiao-Li Meng. "Multiple Improvements of Multiple Imputation
+Likelihood Ratio Tests." arXiv:1711.08822 [math.ST], version 3 of 30 December
+2021 (first submitted 23 November 2017): <https://arxiv.org/abs/1711.08822>.
+The arXiv comments field says "To appear in Statistica Sinica" and the page
+lists the related DOI 10.5705/ss.202019.0314. This entry cites the arXiv
+version 3 text (2021), which is the version read; the year, volume and pages of
+the journal version were not read and the DOI was not resolved. Read from the
+text extraction of the PDF only: Sections 1 to 4.1 (equations 1.1 to 1.10, 2.1
+to 2.15, 3.1 and 3.2, Theorems 1 to 4, Algorithms 1 and 2, Table 1), Appendix
+A.1 and A.4 and the imputation procedure of Appendix A.6. Cited for the stacked
+likelihood-ratio test of multiple imputations (Algorithm 1) and its reference
+law. The extraction garbles some symbols; the proofs, the real-data examples
+and the appendix tables were not read. The works the paper cites (Meng and
+Rubin 1992, Rubin 2004, Li et al. 1991, Barnard and Rubin 1999) were not read
+for this entry.
