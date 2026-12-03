@@ -661,6 +661,14 @@ from .measurement_research_reduction import (
     randomized_qmc_normal_mean,
     reduction_error_study,
 )
+from .mixed_power_informative import (
+    InformativeDropout,
+    InformativeDropoutRun,
+    RetainedSize,
+    expected_retained_size,
+    observation_probabilities,
+    simulate_informative_dropout_power,
+)
 from .mixed_power_unbalanced import (
     MarDropout,
     UnbalancedPowerRun,
@@ -885,6 +893,16 @@ from .split_plot_optimal import (
     split_plot_d_criterion,
     split_plot_information,
     split_plot_model_matrix,
+)
+from .universal_inference_t import (
+    UniversalTProcess,
+    UniversalTStudy,
+    predictable_normal_estimates,
+    simulate_universal_t_study,
+    universal_t_confidence_sequence,
+    universal_t_e_process,
+    universal_t_log_e_process,
+    universal_t_log_numerator,
 )
 
 __all__ = [
@@ -1468,9 +1486,23 @@ __all__ = [
     "srp_log_capital",
     "srp_log_capital_from_rule",
     "srp_weights",
+    "InformativeDropout",
+    "InformativeDropoutRun",
+    "RetainedSize",
+    "expected_retained_size",
+    "observation_probabilities",
+    "simulate_informative_dropout_power",
     "MarDropout",
     "UnbalancedPowerRun",
     "simulate_unbalanced_mixed_power",
     "unbalanced_contrast_variance",
     "unbalanced_known_variance_power",
+    "UniversalTProcess",
+    "UniversalTStudy",
+    "predictable_normal_estimates",
+    "simulate_universal_t_study",
+    "universal_t_confidence_sequence",
+    "universal_t_e_process",
+    "universal_t_log_e_process",
+    "universal_t_log_numerator",
 ]
