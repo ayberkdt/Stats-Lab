@@ -45,7 +45,7 @@ without a find after ``k`` checks); the failure time is never seen.
   count at which it was found, with the Weibull cell probabilities
   ``S((i - 1) tau) - S(i tau)`` [EQ-MEAS-TRC-112];
 - the maximum is found by a damped Newton iteration on central differences of
-  the log-likelihood from three starts (two for the fading model), with the
+  the log-likelihood from five starts (three for the fading model), with the
   inverse observed
   information as covariance; parameters that the histories cannot identify
   are refused [EQ-MEAS-TRC-112], [EQ-MEAS-TRC-113];
@@ -98,14 +98,15 @@ Common pitfalls:
       number of parameters allows.
     - With a detection probability that falls with the count a failure may
       never be found, so an age of infinity is refused when the held value is
-      zero.
+      below 1e-12.
     - The cost rate is not smooth in the age: it has a kink at every multiple
       of the check interval and its minimum can sit at a check.
     - The likelihood-ratio statistic of a constant against a fading
       probability has a boundary null (the fading factor is at its largest
       value); the p-value of :func:`detection_trend_test` uses the classical
       mixture law, which is asymptotic and is checked here only by a seeded
-      level study; the fading factor is searched up to 0.99909 and not 1, so
+      level study of 50 records (weak evidence: it cannot detect a level
+      below about 0.14); the fading factor is searched up to 0.99909 and not 1, so
       the statistic is floored at zero.
 
 References:
@@ -160,6 +161,10 @@ _LOGIT_LIMIT = 12.0
 _BOUNDARY_LOGIT = 9.0
 _RHO_LOGIT_LIMIT = 7.0
 _RHO_BOUNDARY_LOGIT = 6.0
+_LOG_ETA_BOUNDARY = 25.0
+_LOG_BETA_BOUNDARY = 3.5
+_MAX_FREE = 20
+_MIN_HELD = 1e-12
 
 Matrix = tuple[tuple[float, ...], ...]
 
@@ -498,7 +503,7 @@ def check_count_cycle(
 
     Args:
         age: Replacement age ``T``, positive; ``inf`` means run until the
-            failure is found (then the held probability must be positive).
+            failure is found (then the held probability must be at least 1e-12).
         interval: Time ``tau`` between checks, positive.
         detection: The detection probabilities by count.
         eta: Weibull scale of the time to failure.
@@ -522,8 +527,11 @@ def check_count_cycle(
     t = float(age)
     if math.isnan(t) or t <= 0.0:
         raise ValueError("age must be positive")
-    if math.isinf(t) and detection.last == 0.0:
-        raise ValueError("a failure is never found with a held probability of 0")
+    if math.isinf(t) and detection.last < _MIN_HELD:
+        raise ValueError(
+            "a failure is never found, or its expected time to be found "
+            "overflows, with a held probability below 1e-12; use a finite age"
+        )
     length_op, found = _operating(t, tau, detection.probabilities, scale, shape)
     fail = 1.0 if math.isinf(t) else -math.expm1(-((t / scale) ** shape))
     undetected = max(length_op - _mean_min(t, scale, shape), 0.0)
@@ -615,7 +623,7 @@ def optimal_check_count_age(
     The cost rate is evaluated on 300 ages with ``(T / eta)^beta`` log-spaced
     between ``1e-12`` and ``50`` (limited to 1500 checks) together with the
     multiples of the interval in that range, compared with the rate of running
-    until a failure is found (when the held probability is positive and the
+    until a failure is found (when the held probability is at least 1e-12 and the
     horizon needs at most 1500 checks), and the best point is refined between
     its neighbours by the multiples of the interval inside that bracket and a
     golden-section minimum on the cell around the best of them. The rate has a
@@ -667,7 +675,7 @@ def optimal_check_count_age(
         return check_count_cost_rate(t, tau, detection, scale, shape, costs)
 
     can_run = (
-        detection.last > 0.0
+        detection.last >= _MIN_HELD
         and _horizon_checks(tau, scale, shape, n_states) <= _GRID_CHECKS
     )
     rtf = rate(math.inf) if can_run else math.inf
@@ -1217,7 +1225,10 @@ def _newton(
         definite) when it is not positive definite, is clipped to the box and
         halved until the function does not fall, and no component moves by
         more than 3. It stops when the Newton decrement is below ``1e-9`` and
-        the free gradient below ``1e-4``, or when the step is below ``1e-9``,
+        the free gradient below ``gtol = max(1e-4, 1e-9 (1 + |f|))`` (the
+        noise floor of central differences of step ``1e-6`` is about
+        ``2e-10 |f|``, so the tolerance grows with the size of the
+        log-likelihood), or when the step is below ``1e-9``,
         or after 150 steps.
 
     References:
@@ -1253,6 +1264,7 @@ def _newton(
 
     converged = False
     for _ in range(150):
+        gtol = max(1e-4, 1e-9 * (1.0 + abs(fx)))
         g = _gradient(f, x, lower, upper)
         free = free_set(x, g)
         if not free:
@@ -1279,7 +1291,7 @@ def _newton(
         for k, i in enumerate(free):
             direction[i] = sol[k]
         decrement = sum(a * d for a, d in zip(g, direction, strict=True))
-        if 0.0 <= decrement < 1e-9 and max(abs(g[i]) for i in free) < 1e-4:
+        if 0.0 <= decrement < 1e-9 and max(abs(g[i]) for i in free) < gtol:
             converged = True
             break
         big = max(abs(d) for d in direction)
@@ -1300,14 +1312,14 @@ def _newton(
                 break
             step *= 0.5
         if not accepted:
-            converged = max(abs(g[i]) for i in free) < 1e-4
+            converged = max(abs(g[i]) for i in free) < gtol
             break
         moved = max(abs(a - b) for a, b in zip(cand, x, strict=True))
         x, fx = cand, fc
         if moved < 1e-9:
             g_now = _gradient(f, x, lower, upper)
             free_now = free_set(x, g_now)
-            converged = max((abs(g_now[i]) for i in free_now), default=0.0) < 1e-4
+            converged = max((abs(g_now[i]) for i in free_now), default=0.0) < gtol
             break
     g_end = _gradient(f, x, lower, upper)
     free_end = free_set(x, g_end)
@@ -1342,9 +1354,13 @@ class CheckCountFit:
         converged: Whether the iteration converged.
         gradient_norm: Largest absolute central-difference score at the
             solution.
-        at_boundary: Whether a detection probability has reached the edge of
-            the search range (a probability with a logit beyond 9 in magnitude or,
-            for the fading model, a logit of ``rho`` beyond 6).
+        at_boundary: Whether a parameter has reached the edge of the search
+            range: a probability with a logit beyond 9 in magnitude, for the
+            fading model a logit of ``rho`` beyond 6, ``|log eta|`` beyond 25
+            or ``|log beta|`` beyond 3.5 (a shape above about 33 or below
+            0.03, as for a lifetime that is nearly a point mass). The covariance is
+            then ``None``. The maximum is the best of a few local searches and
+            is not certified global.
 
     References:
         [EQ-MEAS-TRC-113]. No mathematical equation is evaluated.
@@ -1374,8 +1390,10 @@ def _require_identified(histories: Sequence[CheckHistory], n_parameters: int) ->
     (``M`` the largest number of checks) are the only distinct numbers the
     histories carry, because the probability of replacement without a find
     after ``m`` checks is ``1 - sum_{k<=m} f_k`` (derived here); a model with
-    more than ``M`` parameters is therefore not identified, and neither is one
-    with fewer finds than parameters. With one check per item only
+    more than ``M`` parameters is therefore not identified (a necessary
+    condition: a model that passes it may still be unidentified). Fewer finds
+    than parameters is not an identifiability condition but a minimum-sample
+    rule, applied here because the fit is then unstable. With one check per item only
     ``f_1 = F(tau) p_1`` is seen (the two cannot be separated) and with no
     find nothing is.
 
@@ -1406,7 +1424,9 @@ def _require_identified(histories: Sequence[CheckHistory], n_parameters: int) ->
         )
     if n_found < n_parameters:
         raise ValueError(
-            f"only {n_found} failures were found for {n_parameters} parameters"
+            f"too few finds for the number of parameters: only {n_found} "
+            f"failures were found for {n_parameters} parameters (a "
+            "minimum-sample rule)"
         )
 
 
@@ -1420,7 +1440,8 @@ def _starts(
         tau: Check interval.
 
     Returns:
-        Three starts built from the median check index of the finds.
+        Five starts built from the median check index of the finds, with shapes
+        1.5, 3, 2.2, 8 (a peaked lifetime) and 0.7 (a heavy one).
 
     References:
         [EQ-MEAS-TRC-113]. No mathematical equation is evaluated.
@@ -1430,7 +1451,7 @@ def _starts(
     med = idx[len(idx) // 2]
     eta0 = tau * (med + 0.5)
     out = []
-    for beta0, p0 in ((1.5, 0.5), (3.0, 0.85), (2.2, 0.7)):
+    for beta0, p0 in ((1.5, 0.5), (3.0, 0.85), (2.2, 0.7), (8.0, 0.3), (0.7, 0.6)):
         out.append((math.log(eta0), math.log(beta0), p0))
     return out
 
@@ -1501,15 +1522,18 @@ def _fit(
             return -math.inf
         if abs(theta[0]) > 30.0 or abs(theta[1]) > 8.0:
             return -math.inf
-        return _loglik(
-            tau,
-            math.exp(theta[0]),
-            math.exp(theta[1]),
-            table_of(theta),
-            found,
-            censored,
-            m_max,
-        )
+        try:
+            return _loglik(
+                tau,
+                math.exp(theta[0]),
+                math.exp(theta[1]),
+                table_of(theta),
+                found,
+                censored,
+                m_max,
+            )
+        except OverflowError:
+            return -math.inf
 
     lower = [-30.0, -8.0] + [-_LOGIT_LIMIT] * (1 if fading else n_free)
     upper = [30.0, 8.0] + [_LOGIT_LIMIT] * (1 if fading else n_free)
@@ -1519,7 +1543,7 @@ def _fit(
     best: tuple[list[float], float, float, bool] | None = None
     rho_starts = (0.9, 0.6)
     all_starts = _starts(histories, tau)
-    for k, (mu, rho_b, p0) in enumerate(all_starts[: 2 if fading else 3]):
+    for k, (mu, rho_b, p0) in enumerate(all_starts[: 3 if fading else 5]):
         r0 = rho_starts[k % 2]
         start = [mu, rho_b] + [_logit(p0)] * (1 if fading else n_free)
         if fading:
@@ -1533,13 +1557,16 @@ def _fit(
         raise ValueError("the likelihood cannot be evaluated at the starts")
     theta, ell, grad, ok = best
     at_boundary = any(abs(x) > _BOUNDARY_LOGIT for x in theta[2:])
+    if abs(theta[0]) > _LOG_ETA_BOUNDARY or abs(theta[1]) > _LOG_BETA_BOUNDARY:
+        at_boundary = True
     if fading and abs(theta[3]) > _RHO_BOUNDARY_LOGIT:
         at_boundary = True
     cov = None if at_boundary else _covariance(_hessian(objective, theta))
     if cov is None and not at_boundary:
         raise ValueError(
             "the observed information is singular: the parameters are not "
-            "identified from these histories"
+            "identified from these histories (or the lifetime shape is far "
+            "beyond the usual range, beta above about 33)"
         )
     eta_hat = math.exp(theta[0])
     beta_hat = math.exp(theta[1])
@@ -1581,22 +1608,29 @@ def fit_check_count_detection(
 
     The log-likelihood of :func:`check_history_loglikelihood` is maximized in
     ``(log eta, log beta, logit p_1, ..., logit p_J)`` with ``J = n_free`` by a
-    damped Newton iteration on central differences started from three points
-    (shape and probability 1.5 and 0.5, 3 and 0.85, 2.2 and 0.7, scale from
-    the median check index of the finds); the best end point is kept. The
+    damped Newton iteration on central differences started from five points
+    (shape and probability 1.5 and 0.5, 3 and 0.85, 2.2 and 0.7, 8 and 0.3,
+    0.7 and 0.6, scale from the median check index of the finds); the best end
+    point is kept and is not certified global. The
     probabilities are ``p_1, ..., p_J`` with ``p_J`` held for later counts, so
     ``n_free = 1`` is a constant probability. The covariance is the inverse
     of minus the matrix of second differences. Parameters that the histories
     cannot identify are refused: no find, fewer finds than parameters, or no
     item with at least as many checks as parameters (derived here, see
-    :func:`_require_identified`), and a singular information away from the
-    boundary [EQ-MEAS-TRC-112],
+    :func:`_require_identified`; the last is a necessary condition and the
+    finds rule is a minimum-sample rule, so passing them does not
+    guarantee identification), and a singular information away from the
+    boundary; a parameter at the edge of its search box (including the scale
+    and the shape) is reported with ``at_boundary`` and no covariance
+    [EQ-MEAS-TRC-112],
     [EQ-MEAS-TRC-113].
 
     Args:
         histories: The check histories.
         interval: Check interval, positive.
-        n_free: Number ``J`` of free probabilities, at least 1.
+        n_free: Number ``J`` of free probabilities, between 1 and 20 (the
+            second differences cost of the order ``J^2`` likelihood
+            evaluations per step).
 
     Returns:
         The fit.
@@ -1610,8 +1644,8 @@ def fit_check_count_detection(
 
     """
     tau = _positive(interval, "interval")
-    if n_free < 1:
-        raise ValueError("n_free must be at least 1")
+    if not 1 <= n_free <= _MAX_FREE:
+        raise ValueError(f"n_free must lie in [1, {_MAX_FREE}]")
     return _fit(histories, tau, "table", n_free)
 
 
@@ -1621,8 +1655,8 @@ def fit_fading_detection(
     """Fit a Weibull lifetime and a detection probability ``p_1 rho^(n-1)``.
 
     Four parameters ``(eta, beta, p_1, rho)`` with ``rho`` in ``(0, 1)``,
-    maximized as in :func:`fit_check_count_detection` (from two starts, with
-    ``rho`` 0.9 and 0.6) over ``(log eta, log beta, logit p_1, logit rho)``.
+    maximized as in :func:`fit_check_count_detection` (from three starts, with
+    ``rho`` 0.9, 0.6 and 0.9) over ``(log eta, log beta, logit p_1, logit rho)``.
     The constant model is the limit ``rho -> 1``, so a ``rho`` near 1 reports
     a constant probability (``rho`` is searched in ``[0.00091, 0.99909]``,
     the logit of ``rho`` within 7, and a logit beyond 6 is reported as

@@ -59,11 +59,17 @@ the tests. No published method is implemented under its name.
    whether the last found a failure; the failure time is never seen. The only
    numbers the histories carry are the probabilities `f_1, ..., f_M` of being
    found at the checks `1, ..., M` (`M` the largest number of checks). The fits
-   therefore refuse histories with no find, with fewer finds than parameters,
-   or with `M` below the number of parameters, and refuse a singular
-   information away from the boundary; a detection probability driven to 1 is
-   reported at the boundary with no covariance. With one check per item only
-   `F(tau) p_1` is identified. These are necessary conditions; the lifetime and
+   therefore refuse histories with no find, with `M` below the number of
+   parameters (a necessary condition of identifiability) and with too few
+   finds for the number of parameters (a minimum-sample rule, not an
+   identifiability condition), and refuse a singular information away from the
+   boundary. A parameter driven to the edge of its search box (a detection
+   probability to 0 or 1, `rho`, the scale or a lifetime shape above about 33
+   or below 0.03) is reported with `at_boundary` and no covariance. With one
+   check per item only `F(tau) p_1` is identified. Passing the refusals does
+   not guarantee identification; the maximum is the best of five local
+   searches (three for the fading model) and is not certified global; the
+   lifetime and
    the probabilities are separated only through the Weibull form and the shape
    of the distribution of the check index, so the covariance of a free table of
    two probabilities is wide.
@@ -73,8 +79,16 @@ the tests. No published method is implemented under its name.
    within 7), so the statistic is floored at zero; the level was measured by a
    seeded study and is not assumed.
 5. **Limits.** At most 20000 checks before an age (or before the horizon of an
-   infinite age), tables of at most 1500 values and at most 1500 checks per
-   history; the search for the optimal age uses at most 1500 checks.
+   infinite age), tables of at most 1500 values, at most 1500 checks per
+   history and at most 20 free probabilities in a fit (the second differences
+   cost of the order of the square of the number of parameters); the search
+   for the optimal age uses at most 1500 checks. An infinite age needs a held
+   probability of at least 1e-12 (a smaller one overflows the expected time to
+   find a failure and is refused).
+6. **Convergence.** The Newton iteration stops when the free gradient is below
+   `max(1e-4, 1e-9 (1 + |loglik|))`: central differences of step 1e-6 have a
+   noise floor of about `2e-10 |loglik|`, which exceeded a fixed 1e-4 at a
+   million items.
 
 ## Consequences
 
@@ -86,15 +100,18 @@ the tests. No published method is implemented under its name.
   not excluded.
 - The estimator is asymptotic and needs many items and many checks per item:
   with 600 items and 16 to 24 checks the three parameters of a constant
-  probability are determined, but with a short interval relative to the
-  lifetime (about five cells) or with a detection probability near 1 the
-  probability runs to the boundary in a visible share of records (10 of 60
-  seeded records of 600 items at tau = 0.5, p = 0.5, 14 to 22 checks, in an
-  exploration not kept in the tests), and a free table of two probabilities
-  has standard errors of 0.16 and 0.63.
-- The reported standard errors are slightly conservative in the study of the
-  tests: the ratio of the empirical SD to the root-mean-square standard error is
-  1.008, 0.877 and 0.811 for the scale, the shape and the probability.
+  probability are determined, but when the detection delay is short against
+  the spread of the lifetime the probability runs to the boundary in a visible
+  share of records: with seeds 1000 to 1059, 600 items, tau = 0.5, scale 4,
+  shape 2.5, p = 0.5 and 14, 18 or 22 checks, 10 of 60 records end at the
+  boundary (a mean delay of one check, 0.5, against a lifetime scale of 4; not
+  a test). A free table of two probabilities has standard errors of 0.16 and
+  0.63 (1500 items, seed 0, table (0.2, 0.5)).
+- In the study of the tests the ratio of the empirical SD to the
+  root-mean-square standard error is 1.008, 0.877 and 0.811 for the scale, the
+  shape and the probability. With 40 records the ratio has a relative standard
+  error of about 0.11, so these are consistent with 1 and no direction of bias
+  of the standard errors is established.
 - Part A is for a stated parametric family or a stated table. A nonparametric
   count dependence, a dependence on covariates, a detection probability that
   depends on both the count and the time since the failure, subspace or
@@ -104,16 +121,16 @@ the tests. No published method is implemented under its name.
 ## Verification evidence
 
 `tests/test_measurement_oot_check_count_detection.py` (no roadmap fixture;
-oracles recomputed in the tests; 29 tests, 14.2 s under pytest on Python 3.12
-and 8.6 s of test time under unittest on Python 3.11, each after the package
-import):
+oracles recomputed in the tests; 34 tests, 17.7 s under pytest on Python 3.12
+including the package import):
 
 - Constant table: for tables of one value or of four equal values, `p` = 0.3,
   0.7 and 1, shapes 0.7, 1.7 and 3, ages 0.9, 2.3, 5.5 and (for `p < 1`)
   infinity, interval 0.25 and scale 1.5, every field of the cycle and the cost
   rate equal those of `imperfect_checked_cycle` and
-  `imperfect_checked_cost_rate` (relative differences at most 1.2e-15, measured
-  by `.claude/tmp/wp15n_numbers.py`). The optimal age 0.689024 and the rate
+  `imperfect_checked_cost_rate` (relative differences at most 1.2e-15; the
+  cases are those of the test `test_cycle_and_cost_rate_equal_imperfect_policy`,
+  which asserts 1e-10). The optimal age 0.689024 and the rate
   2.802843 for the constant 0.6 equal those of `optimal_imperfect_checked_age`
   (3.7e-9 in the age, none in the rate).
 - Double sum: for three tables (0.2, 0.5, 0.8, 0.4), (0.9, 0.5, 0.3, 0.1) and
@@ -139,23 +156,35 @@ import):
   checks sum to one within 1e-13; simulated frequencies of 20000 histories
   are within 1.97 standard errors. With one check per item two parameter sets
   that keep `F(tau) p_1` have the same likelihood within 1e-12 and the fit
-  refuses them; no find, too few checks and too few finds are refused.
+  refuses them; no find, too few checks and too few finds (a minimum-sample
+  rule) are refused, as are more than 20 free probabilities and a held
+  probability below 1e-12 at an infinite age.
 - Fit: in 40 seeded records of 600 items (interval 0.5, scale 4, shape 2.5,
   probability 0.3, 16, 20 or 24 checks) every estimate is within 4 reported
   standard errors (40 of 40 for each, largest |z| 2.70, 1.68 and 2.46); the
   empirical SDs 0.2711, 0.1324 and 0.04725 are 1.008, 0.877 and 0.811 of the
   root-mean-square standard errors (asserted within 1 plus or minus
   `3 / sqrt(2 R)`); no point of a grid of 75 neighbours beats the fit; the
-  covariance times minus the Hessian of step 1e-3 is the identity within 2e-3.
+  covariance times minus the Hessian of step 1e-3 is the identity within 2e-3. The largest score of the 40 fits is 9.4e-6.
   A fading fit of 4000 items recovers all four parameters within 4 standard
   errors (3.909, 2.491, 0.543 and 0.839 for 4, 2.5, 0.6 and 0.8). Perfect
-  detection gives `p` at the boundary with no covariance.
+  detection gives `p` at the boundary with no covariance. All finds at check 4
+  with 70 replacements after 10 checks (the supremum is at an infinite shape)
+  and a lifetime of shape 60 (seeds 1 and 2, 400 items) are reported at the
+  boundary with no covariance; the first has the log-likelihood -114.696, at
+  the analytic supremum (-125.23 before the shape start was added, reported as
+  an interior fit). A million items at the expected counts converge, with the
+  gradient tolerance scaled, to the truth within 2e-4.
 - Likelihood-ratio test: the p-value equals `1 - Phi(sqrt(stat))` from the
   normal law (1e-12). Under a constant probability 0.3 (interval 1, scale 3.5,
   shape 2.5, 300 items of 9, 10 or 11 checks) it rejects at 0.05 in 3 of 50
   seeded records (0.06, Monte Carlo standard error 0.031, asserted within three
   of them of 0.05) with a mean statistic 0.578 (0.5 for the mixture law,
   asserted within four standard errors); under `p_n = 0.3 * 0.8^(n-1)` it
-  rejects in 10 of 10 records (asserted at least 8). A separate exploration of
-  200 records of the same configuration rejected 10 times (mean statistic
-  0.499); it is not in the tests.
+  rejects in 10 of 10 records (asserted at least 8). The level check is weak
+  evidence: 50 records cannot detect a level below about 0.14, so a
+  conservative test passes it. Seeds 5000 to 5199 of the same configuration
+  (including the 50 test seeds; not a test, it takes about 25 s) give 10
+  rejections (0.050, Monte Carlo standard error 0.015), 107 statistics at zero
+  and a mean statistic 0.499; the test also asserts that the share of positive
+  statistics is within four binomial standard errors of one half.

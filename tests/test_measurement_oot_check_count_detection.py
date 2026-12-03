@@ -387,6 +387,19 @@ class TestPolicyAgainstDoubleSum(unittest.TestCase):
         with self.assertRaises(ValueError):
             optimal_check_count_age(0.3, det, 1.5, 2.0, COSTS)
 
+    def test_tiny_held_probability_at_infinite_age_is_refused(self) -> None:
+        """A held probability of 1e-320 gave a NaN rate; now it is refused."""
+        for tiny in (1e-320, 1e-300, 1e-13):
+            det = CheckCountDetection((0.5, tiny))
+            with self.assertRaises(ValueError):
+                check_count_cost_rate(math.inf, 0.3, det, 1.5, 2.0, COSTS)
+            with self.assertRaises(ValueError):
+                check_count_cycle(math.inf, 0.3, det, 1.5, 2.0, COSTS)
+        ok = check_count_cost_rate(
+            math.inf, 0.3, CheckCountDetection((0.5, 1e-6)), 1.5, 2.0, COSTS
+        )
+        self.assertTrue(math.isfinite(ok))
+
 
 class TestOptimalAge(unittest.TestCase):
     """The optimal age against an exhaustive scan."""
@@ -633,6 +646,13 @@ class TestIdentifiability(unittest.TestCase):
             fit_check_count_detection(many, 1.0, n_free=5)  # 7 parameters, M = 6
         with self.assertRaises(ValueError):
             fit_check_count_detection(many, 1.0, n_free=0)
+        long_run = [CheckHistory(k, True) for k in range(1, 40)] * 3
+        with self.assertRaises(ValueError) as ctx:
+            fit_check_count_detection(long_run, 1.0, n_free=21)
+        self.assertIn("n_free must lie in [1, 20]", str(ctx.exception))
+        with self.assertRaises(ValueError) as ctx2:
+            fit_check_count_detection(few_finds, 1.0)
+        self.assertIn("minimum-sample rule", str(ctx2.exception))
         with self.assertRaises(ValueError):
             fit_fading_detection(two_checks, 1.0)  # 4 parameters, M = 2
 
@@ -645,6 +665,72 @@ class TestIdentifiability(unittest.TestCase):
         self.assertTrue(fit.at_boundary)
         self.assertIsNone(fit.covariance)
         self.assertGreater(fit.estimates[2], 0.9999)
+
+
+class TestBoundaryAndScale(unittest.TestCase):
+    """Search-box edges, the fading boundary and the gradient tolerance."""
+
+    def test_runaway_shape_is_reported_at_the_boundary(self) -> None:
+        """All finds at check 4: the supremum is at beta -> infinity."""
+        hist = [CheckHistory(4, True)] * 30 + [CheckHistory(10, False)] * 70
+        fit = fit_check_count_detection(hist, 1.0)
+        self.assertTrue(fit.at_boundary)
+        self.assertIsNone(fit.covariance)
+        self.assertGreater(fit.beta, 33.0)
+        # supremum 30 log p + 490 log (1 - p) at p = 30 / 520, analytic
+        p = 30.0 / 520.0
+        sup = 30.0 * math.log(p) + 490.0 * math.log(1.0 - p)
+        self.assertLessEqual(fit.loglik, sup + 1e-9)
+        self.assertGreater(fit.loglik, sup - 0.01)
+
+    def test_peaked_lifetime_is_reported_at_the_boundary(self) -> None:
+        """A lifetime with shape 60 (nearly a point mass) is at the boundary."""
+        for seed in (1, 2):
+            hist = simulate_check_histories(
+                400,
+                1.0,
+                CheckCountDetection.constant(0.5),
+                4.6,
+                60.0,
+                (10,),
+                seed=seed,
+            )
+            fit = fit_check_count_detection(hist, 1.0)
+            self.assertTrue(fit.at_boundary)
+            self.assertIsNone(fit.covariance)
+            self.assertGreater(fit.beta, 33.0)
+
+    def test_fading_fit_reports_rho_at_the_boundary(self) -> None:
+        """Under a constant probability ``rho`` runs to its upper edge."""
+        hist = simulate_check_histories(
+            300,
+            1.0,
+            CheckCountDetection.constant(0.3),
+            3.5,
+            2.5,
+            (9, 10, 11),
+            seed=5001,
+        )
+        fit = fit_fading_detection(hist, 1.0)
+        self.assertTrue(fit.at_boundary)
+        self.assertIsNone(fit.covariance)
+        self.assertGreater(fit.estimates[3], 0.99)
+
+    def test_gradient_tolerance_scales_with_the_log_likelihood(self) -> None:
+        """A million items at the expected counts converge to the truth."""
+        n, tau, m = 10**6, 0.5, 24
+        hist: list[CheckHistory] = []
+        for k in range(1, m + 1):
+            p_k = brute_history_probability(
+                CheckHistory(k, True), tau, (0.3,), 4.0, 2.5
+            )
+            hist += [CheckHistory(k, True)] * round(n * p_k)
+        hist += [CheckHistory(m, False)] * (n - len(hist))
+        fit = fit_check_count_detection(hist, tau)
+        self.assertTrue(fit.converged)
+        self.assertFalse(fit.at_boundary)
+        for value, truth in zip(fit.estimates, (4.0, 2.5, 0.3), strict=True):
+            self.assertAlmostEqual(value / truth, 1.0, delta=2e-4)
 
 
 class TestFit(unittest.TestCase):
@@ -830,6 +916,12 @@ class TestTrendTest(unittest.TestCase):
         # the mixture law (chi2_0 + chi2_1) / 2 has mean 1/2 and variance 5/4
         mean_stat = statistics.fmean(stats)
         self.assertLess(abs(mean_stat - 0.5), 4.0 * math.sqrt(1.25 / n_rec))
+        # not degenerate: the mixture puts mass 1/2 at zero, so a fair share
+        # of the statistics is positive and a fair share is zero (binomial
+        # window of four standard errors around 1/2)
+        positive = sum(1 for v in stats if v > 0.0)
+        self.assertLess(abs(positive / n_rec - 0.5), 4.0 * 0.5 / math.sqrt(n_rec))
+        self.assertGreater(max(stats), 2.0)
         fading = CheckCountDetection.fading(0.3, 0.8, 11)
         power = 0
         n_pow = 10
