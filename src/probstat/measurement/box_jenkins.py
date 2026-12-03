@@ -34,8 +34,11 @@ does not increase and ``F`` and ``D`` are stable and ``C`` is minimum phase
 (all roots inside the unit circle); a start or an ``initial`` vector that
 violates this is refused, and the iteration is refused when no step helps or
 when it has not converged. A step is accepted when the criterion does not
-increase (no relative slack) and convergence means that the largest step
-component is at most ``tolerance``. Measured, not assumed: on the 12
+increase (no relative slack) and convergence means that the largest component
+of the full, undamped Gauss-Newton step is at most ``tolerance``. When the
+admissibility test alone cuts a step to at most ``tolerance`` while the full
+step is larger, the iterate lies on the stability boundary, is not stationary
+and has no valid covariance, and the fit is refused. Measured, not assumed: on the 12
 candidates that carry ``C`` or ``D`` of a 16-candidate grid of one seeded
 record, an acceptance with a relative slack of ``1e-14`` left 4 candidates
 without convergence to ``tolerance = 1e-10`` in 200 iterations (the slack lets
@@ -654,37 +657,43 @@ def box_jenkins_fit(
     sse = criterion(theta)
     if not math.isfinite(sse):
         raise ValueError("the prediction errors of the start diverge")
-    iterations, change = 0, math.inf
-    while change > tolerance:
-        if iterations >= max_iter:
-            raise ValueError(
-                f"Gauss-Newton did not converge in {max_iter} iterations "
-                f"(last step {change:.3g})"
-            )
+    iterations = 0
+    while True:
         _, e, rows = _bj_evaluate(ys, us, theta, orders, delay, sensitivities=True)
         qr = householder_qr(
             tuple(tuple(r) for r in rows[discard:]), rank_tolerance=rank_tolerance
         )
         _check_rank(qr, names, "sensitivity matrix")
         delta = qr.solve(tuple(-e[t] for t in range(discard, len(ys))))
-        step = 1.0
+        change = max(abs(dx) for dx in delta)
+        if change <= tolerance:
+            break
+        if iterations >= max_iter:
+            raise ValueError(
+                f"Gauss-Newton did not converge in {max_iter} iterations "
+                f"(last full step {change:.3g})"
+            )
+        step, inadmissible = 1.0, False
         while True:
             cand = [x + step * dx for x, dx in zip(theta, delta, strict=True)]
             if _admissible(cand, orders):
                 cand_sse = criterion(cand)
                 if cand_sse <= sse:
                     break
+            else:
+                inadmissible = True
             step *= 0.5
             if step < 2.0**-30:
                 raise ValueError("no Gauss-Newton step decreases the criterion")
-        change = step * max(abs(dx) for dx in delta)
+        if inadmissible and step * change <= tolerance:
+            raise ValueError(
+                "the iteration stopped on the stability boundary of F, D or C "
+                "(the admissibility test, not the criterion, limits the step; "
+                f"full step {change:.3g}): the estimate is not stationary and "
+                "has no valid covariance"
+            )
         theta, sse = cand, cand_sse
         iterations += 1
-    _, e, rows = _bj_evaluate(ys, us, theta, orders, delay, sensitivities=True)
-    qr = householder_qr(
-        tuple(tuple(r) for r in rows[discard:]), rank_tolerance=rank_tolerance
-    )
-    _check_rank(qr, names, "sensitivity matrix")
     resid = tuple(e[discard:])
     dof = n - p
     s2 = math.fsum(r * r for r in resid) / dof

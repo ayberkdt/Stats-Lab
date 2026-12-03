@@ -553,6 +553,31 @@ class FitTests(unittest.TestCase):
             self.assertTrue(fit.f_stable and fit.d_stable and fit.minimum_phase)
             self.assertLessEqual(fit.last_change, 1e-10)
 
+    def test_stability_boundary_is_not_a_converged_fit(self) -> None:
+        """A step cut to nothing by the admissibility test is refused.
+
+        Record: seed 23, 200 samples of ``b = 1``, ``f = -0.7`` with white
+        innovations of standard deviation 0.5, fitted with ``(nb, nf, nc, nd) =
+        (1, 1, 2, 1)`` and ``tolerance = 1e-8``. A stopping rule on the halved
+        step returned this as a fit after 19 iterations with a root of ``D`` at
+        modulus ``0.9999999996``, a relative score ``||J^T e|| / (||J|| ||e||)``
+        of 0.119 and a covariance; the full Gauss-Newton step is 0.894. The fit
+        must now be refused and the message must name the stability boundary;
+        a well-posed fit of the same record (``nc = nd = 0``) still converges
+        with a last step at most the tolerance.
+
+        References:
+            [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
+
+        """
+        u, e = draw(23, 200, 0.5)
+        y = simulate_bj([1.0], [-0.7], [], [], u, e)
+        with self.assertRaises(ValueError) as caught:
+            box_jenkins_fit(y, u, 1, 1, 2, 1, tolerance=1e-8)
+        self.assertIn("stability boundary", str(caught.exception))
+        good = box_jenkins_fit(y, u, 1, 1, 0, 0, tolerance=1e-8)
+        self.assertLessEqual(good.last_change, 1e-8)
+
 
 class CoverageAndSelectionTests(unittest.TestCase):
     """Seeded Wald coverage and order selection."""
