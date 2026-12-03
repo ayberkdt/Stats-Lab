@@ -5393,7 +5393,12 @@ proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from t
 text extraction only, and the introduction of B.4 on page 40 from the text
 extraction. The sign of the update in Algorithm 1 as printed moves the bet
 against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and
-Orabona and of Fan et al. were not read.
+Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced
+portfolio, equation (48) and the martingale argument, printed pages 44 and 45)
+was read from rendered page images of PDF pages 44 and 45; page 45 prints the
+range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints
+[-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for
+theta_t^d (see EQ-MEAS-PLAN-070).
 
 ## REF-WANG-RAMDAS-2024-TTEST
 

@@ -268,6 +268,13 @@ from .betting_protocol import (
     betting_plan_of,
     run_betting_plan,
 )
+from .betting_rebalanced import (
+    srp_confidence_sequence,
+    srp_grid_log_capital,
+    srp_log_capital,
+    srp_log_capital_from_rule,
+    srp_weights,
+)
 from .betting_sequences import (
     BettingSequence,
     empirical_bernstein_bets,
@@ -611,6 +618,13 @@ from .measurement_research_reduction import (
     plain_normal_mean,
     randomized_qmc_normal_mean,
     reduction_error_study,
+)
+from .mixed_power_unbalanced import (
+    MarDropout,
+    UnbalancedPowerRun,
+    simulate_unbalanced_mixed_power,
+    unbalanced_contrast_variance,
+    unbalanced_known_variance_power,
 )
 from .mixtures import (
     ScheffeFit,
@@ -1357,4 +1371,14 @@ __all__ = [
     "j_characteristic",
     "minimum_aberration_index",
     "projection_aberration_ranking",
+    "srp_confidence_sequence",
+    "srp_grid_log_capital",
+    "srp_log_capital",
+    "srp_log_capital_from_rule",
+    "srp_weights",
+    "MarDropout",
+    "UnbalancedPowerRun",
+    "simulate_unbalanced_mixed_power",
+    "unbalanced_contrast_variance",
+    "unbalanced_known_variance_power",
 ]
