@@ -17,10 +17,12 @@ This module extends :mod:`probstat.design.sequential_ext` and
   changes with the plan and the plan is fixed before data
   [EQ-MEAS-PLAN-017].
 
-Not implemented, because the measurement roadmap gives no construction for
-them: confidence sequences for a bounded mean (empirical-Bernstein and
-betting constructions), the unknown-variance e-process, assurance with a
-posterior-probability, width or decision-loss success criterion, and prior
+Confidence sequences for a bounded mean (empirical-Bernstein and betting
+constructions) are in :mod:`probstat.design.betting_sequences`, the
+unknown-variance e-process is in :mod:`probstat.design.universal_inference_t`
+and assurance with a posterior-probability, width or decision-loss success
+criterion is in :mod:`probstat.design.assurance_criteria`. Not implemented,
+because the measurement roadmap gives no construction for it: prior
 sensitivity reports.
 
 References:
@@ -530,8 +532,9 @@ def monte_carlo_assurance(
     ``Phi(theta sqrt(n) / sigma - z_(1-alpha))``; the effect is drawn from
     the design prior and the power is averaged, which has less variance than
     averaging simulated rejections [EQ-MEAS-PLAN-016]. The success criterion
-    is the frequentist rejection of the z test; posterior-probability, width
-    and decision-loss criteria are not implemented.
+    is the frequentist rejection of the z test; the posterior-probability,
+    width and decision-loss criteria are in
+    :mod:`probstat.design.assurance_criteria`.
 
     Args:
         prior: Design prior (normal mixture or Student t).

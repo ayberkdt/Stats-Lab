@@ -25,8 +25,9 @@ Reading of the rule used here.
 * A step above ``max_stride`` is refused: the chain is not exploring the
   posterior and no thinning of reasonable cost repairs that.
 
-Not provided: the more conservative truncation rules of Geyer (1992), which
-the paper mentions and does not use, and a choice of ``L`` from a budget.
+Not provided: a choice of ``L`` from a budget. The more conservative
+truncation rules of Geyer (1992), which the paper mentions and does not use,
+are in :mod:`probstat.measurement.initial_sequence`.
 
 References:
     [EQ-MEAS-FUS-042], [REF-TALTS-ETAL-2018].

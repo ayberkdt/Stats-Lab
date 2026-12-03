@@ -26,9 +26,13 @@ frequency-stability data are fractional frequency values ``y_i`` averaged
 over ``tau0``; the phase (time-error) series is ``x_0 = 0``,
 ``x_(i+1) = x_i + tau0 y_i``.
 
-Not provided here: irregular sampling (Lomb-Scargle), multitaper
-estimates, cross-spectra, filters with covariance and deconvolution; do not
-apply the FFT to irregularly sampled data.
+Not provided here, but available in other modules: irregular sampling
+(Lomb-Scargle), cross-spectra and multitaper estimates are in
+:mod:`probstat.measurement.spectral` and
+:mod:`probstat.measurement.spectral_ext`; filters with covariance are in
+:mod:`probstat.measurement.dynamic_calibration` and deconvolution is in
+:mod:`probstat.measurement.deconvolution_regularized`. Do not apply the FFT
+to irregularly sampled data.
 
 References:
     [REF-COOLEY-TUKEY-1965], [REF-HARRIS-1978], [REF-WELCH-1967],

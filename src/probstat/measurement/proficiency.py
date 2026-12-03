@@ -788,7 +788,8 @@ def repeated_bland_altman(
 
     Implements the case where the true value of an individual is constant
     across its repeated readings (the true value varying within an
-    individual is not implemented). With
+    individual is in :mod:`probstat.measurement.msa_ext`, for paired
+    readings). With
     ``y_kij = mu_i + a_k + b_ki + e_kij`` for method ``k``, the difference of
     individual means has variance
     ``sigma_B^2 + sigma_1w^2 / m_1i + sigma_2w^2 / m_2i``; the within

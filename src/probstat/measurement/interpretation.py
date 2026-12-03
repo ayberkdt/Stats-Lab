@@ -26,7 +26,10 @@ certified value:
   route kept only to show what it loses [EQ-MEAS-INT-006].
 
 Functional analysis, mixed-model and meta-analysis estimands, model
-validation records and interpretation reports are not in this module.
+validation records and interpretation reports are not in this module;
+the records and reports are in
+:mod:`probstat.measurement.interpretation_ext` and meta-regression with
+moderators is in :mod:`probstat.measurement.meta_regression`.
 
 References:
     [REF-FULLER-1987], [REF-CARROLL-ET-AL-2006], [REF-COOK-STEFANSKI-1994],

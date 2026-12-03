@@ -23,9 +23,13 @@ that tie as plain data:
   exploratory claim carries an exploratory label that the record cannot
   drop.
 
-Not in this module: noninferiority and equivalence for a ratio of means or a
-difference of proportions, meta-regression with moderators, functional
-analysis and Kenward-Roger degrees of freedom.
+Not in this module: noninferiority and equivalence for a ratio of means,
+equivalence for a difference of proportions, and functional analysis.
+Noninferiority for a difference of two proportions is in
+:mod:`probstat.measurement.noninferiority_ext`, meta-regression with
+moderators in :mod:`probstat.measurement.meta_regression`, and
+Kenward-Roger degrees of freedom in
+:func:`probstat.inference.kenward_roger_test`.
 
 Experimental (unreleased; ADR-0179).
 

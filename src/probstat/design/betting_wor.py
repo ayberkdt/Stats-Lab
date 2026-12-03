@@ -28,9 +28,10 @@ candidate is rejected at once, which is consistent with the null being
 impossible.
 
 Not implemented: the Kaplan martingale (equation (31)), the Hoeffding and
-empirical-Bernstein supermartingales of equations (29) and (30), the LBOW,
-ONS-m, dKelly and ConBo bets, and the fixed-time interval's exact
-minimiser. GRAPA is solved by bisection (``O(t log)`` per bet), so a grid
+empirical-Bernstein supermartingales of equations (29) and (30), and the
+fixed-time interval's exact minimiser. The LBOW, ONS-m, dKelly and ConBo
+bets are in :mod:`probstat.design.betting_appendix_b`. GRAPA is solved by
+bisection (``O(t log)`` per bet), so a grid
 confidence sequence with GRAPA costs ``O(n^2 g)``.
 
 References:

@@ -20,11 +20,15 @@ Every result is a path: the interval after one, two, ... observations. A
 running intersection is taken by default because the intersection of
 sequences that are all valid at once is again valid.
 
-Not implemented: sampling without replacement (Theorem 4), the
-grid-Kelly and GRAPA bets of the paper's appendix, the derandomisation by
-permutation, the one-sided and universal-inference t e-processes
-(Theorems 3.2 and 3.4 of the t-test paper), and the exact minimiser of the
-radius over the mixing scale ``c`` (equation (38) is only an approximation).
+Not implemented: the derandomisation by permutation, the one-sided and
+universal-inference t e-processes of Theorems 3.2 and 3.4 of the t-test paper
+(related e-processes are in :mod:`probstat.design.universal_inference_t` and
+:mod:`probstat.design.universal_inference_one_sided`) and the exact minimiser
+of the radius over the mixing scale ``c`` (equation (38) is only an
+approximation). Sampling without replacement (Theorem 4) is in
+:mod:`probstat.design.betting_wor`; the grid-Kelly and GRAPA bets of the
+paper's appendix are in :mod:`probstat.design.betting_appendix_b` and
+:mod:`probstat.design.betting_wor`.
 
 References:
     [REF-WAUDBY-SMITH-RAMDAS-2024], [REF-WANG-RAMDAS-2024-TTEST],

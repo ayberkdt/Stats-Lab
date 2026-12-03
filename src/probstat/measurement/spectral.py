@@ -747,7 +747,8 @@ def allan_edf(n_phase: int, m: int, alpha: int) -> float:
     - RW FM: ``(N - 2) / m * ((N - 1)^2 - 3 m (N - 1) + 4 m^2) / (N - 3)^2``.
 
     SP 1065 states that these simple empirical forms are superseded by
-    Greenhall's full algorithm, which is not implemented here; they are the
+    Greenhall's full algorithm, which is in
+    :mod:`probstat.measurement.greenhall_edf`; they are the
     approximation the handbook says may still be used.
 
     Args:

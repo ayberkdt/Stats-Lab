@@ -20,11 +20,14 @@ Four extensions of the measurement-system analysis in
   the between-study variance, the prediction interval and ``I^2``
   [EQ-MEAS-INT-008], built on :func:`probstat.measurement.consensus_value`.
 
-Not implemented here: modified large-sample (Graybill-Wang) intervals,
-bootstrap and Bayesian intervals for the variance components, Kenward-Roger
-degrees of freedom, EWMA and CUSUM charts, charts with estimated-limit
-uncertainty (Phase II), and a confidence interval for the between-study
-variance.
+Not implemented here: Kenward-Roger degrees of freedom, and bootstrap and
+Bayesian intervals for the variance components of an unbalanced study.
+Modified large-sample (Graybill-Wang) intervals, a parametric bootstrap of
+the balanced crossed study, EWMA and CUSUM monitors, Phase II charts and a
+confidence interval for the between-study variance are in
+:mod:`probstat.measurement.msa_intervals`; Bayesian variance components and
+run lengths of charts with estimated limits are in
+:mod:`probstat.measurement.msa_bayes_arl`.
 
 References:
     [REF-SATTERTHWAITE-1946], [REF-PATTERSON-THOMPSON-1971],

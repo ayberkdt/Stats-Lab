@@ -20,9 +20,10 @@ and the ``k``-th observation belongs to ``x_k``; a run of ``T`` observations
 has the states ``x_0 .. x_T`` and the smoother returns all of them. An
 observation may be ``None``: the step is then prediction only.
 
-Not provided: non-additive noise, time-dependent maps (``f`` and ``h`` take
-the state only), the augmented unscented filter and a repair of an indefinite
-covariance. With a small ``alpha`` the zeroth covariance weight is negative,
+Not provided: time-dependent maps (``f`` and ``h`` take the state only) and
+a repair of an indefinite covariance. Non-additive noise and the augmented
+unscented filter are in :mod:`probstat.measurement.augmented_smoother`.
+With a small ``alpha`` the zeroth covariance weight is negative,
 and a covariance that loses positive definiteness is refused, not repaired.
 
 References:

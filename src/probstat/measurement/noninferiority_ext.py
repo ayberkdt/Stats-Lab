@@ -23,11 +23,11 @@ better with ``H0: p_T - p_C >= M``. This module computes
 A failed noninferiority test is inconclusive, never evidence of
 inferiority; the decision uses the interval bound against the margin.
 
-Not implemented here: the Miettinen-Nurminen bias factor, the score test of
-a ratio of proportions (neither source prints a ratio test), the exact
+Not implemented here: the Miettinen-Nurminen bias factor, the exact
 unconditional score (ES) test with a maximization over the nuisance
 proportion, stratified or covariate-adjusted analyses, and sample-size
-formulas.
+formulas. The score test of a ratio of proportions is in
+:mod:`probstat.measurement.noninferiority_ratio`.
 
 References:
     [REF-LAKKIS-LAKKIS-2022], [REF-ANDERSON-2022-FM], [REF-NEWCOMBE-1998],
