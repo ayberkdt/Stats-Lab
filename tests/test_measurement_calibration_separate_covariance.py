@@ -1,8 +1,10 @@
 """Tests for the matrix-gain calibration with a covariance for each standard.
 
 No roadmap fixture covers this package, so no ``FX-`` identifier is used; each
-oracle is named in the test. The formulas are derived here (the test of equal
-covariances is classical and was not read), so they are checked by independent
+oracle is named in the test. The formulas are derived here, except that the
+statistic of the test of equal covariances is the classical likelihood-ratio
+form with the divisors r_j - 1, which was not read (its Monte Carlo null law
+and affine invariance are derived here), so they are checked by independent
 routes: the existing equal-covariance fit of
 ``probstat.measurement.calibration_matrix_gain`` (relative 1e-12), noise-free
 recovery, a dense solve of the weighted normal equations written in this
@@ -31,6 +33,7 @@ from probstat.measurement import (
     equal_covariance_test,
     matrix_gain_fit,
     per_standard_gain_fit,
+    replicate_gain_fit,
     separate_covariance_coverage_study,
     separate_covariance_fit,
     separate_gain_inverse_prediction,
@@ -444,6 +447,22 @@ class TestAgainstPerStandardFit(unittest.TestCase):
         self.assertLess(close_matrix(fit.covariance, ref.covariance, 0.0), 1e-12)
 
 
+class TestAgainstReplicateFit(unittest.TestCase):
+    """Pooling reproduces the existing pooled replicate fit."""
+
+    def test_pool_matches_replicate_gain_fit_pooled(self) -> None:
+        """pool=True equals replicate_gain_fit(estimator='pooled'), relative 1e-12."""
+        reps = [4, 6, 5, 7, 5, 4]
+        xs, groups, _, _ = make_data(15, 2, 2, reps, [0.1, 0.3, 0.2, 0.05, 0.4, 0.2])
+        fit = separate_covariance_fit(xs, groups, pool=True)
+        ref = replicate_gain_fit(xs, groups, estimator="pooled")
+        for a in range(2):
+            for k in range(2):
+                self.assertLess(rel(fit.gain[a][k], ref.gain[a][k]), 1e-12)
+            self.assertLess(rel(fit.offset[a], ref.offset[a]), 1e-12)
+        self.assertLess(close_matrix(fit.covariance, ref.covariance, 0.0), 1e-12)
+
+
 class TestRefusals(unittest.TestCase):
     """Invalid, singular, ragged and non-finite inputs raise ValueError."""
 
@@ -538,6 +557,21 @@ class TestRefusals(unittest.TestCase):
             separate_covariance_fit(xs, tiny)
         with self.assertRaises(ValueError):
             equal_covariance_test(huge)
+
+    def test_overflowing_sums_raise_value_error_on_every_path(self) -> None:
+        """Readings near 1.5e308 and 1e300 give ValueError naming the scale."""
+        near = [[1.5e308, 1.35e308, 1.2e308], [1.5e308, 1.05e308, 1.425e308]]
+        for data in (near, [[1e300, 2e300, 3e300], [1.0, 2.0, 4.0]]):
+            with self.assertRaisesRegex(ValueError, "scale or overflow"):
+                equal_covariance_test(data, replications=19, seed=1)
+        xs, groups = self._base()
+        fit = separate_covariance_fit(xs, groups)
+        for new in ([1.5e308, 1.35e308, 1.2e308], [1e300, 2e300, 3e300]):
+            with self.assertRaisesRegex(ValueError, "scale or overflow"):
+                separate_gain_inverse_prediction(fit, new_readings=new)
+        huge = [[v * 1e300 for v in g] for g in groups]
+        with self.assertRaisesRegex(ValueError, "scale or overflow"):
+            separate_covariance_fit(xs, huge)
 
     def test_stated_covariance_checks_and_option_conflict(self) -> None:
         """Stated covariances must be symmetric, non-singular, of the right count."""
@@ -677,8 +711,8 @@ class TestEqualCovarianceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 res.rejects(lv)
 
-    def _level(self, p: int, n: int, r: int, reps: int, seed: int) -> float:
-        """Return the rejection rate at 0.05 for equal normal covariances.
+    def _pvalues(self, p: int, n: int, r: int, reps: int, seed: int) -> list[float]:
+        """Return the p-values (B = 19) for equal normal covariances.
 
         The common covariance is far from the identity used by the null law
         (scale 3 and 2, correlation 0.6), and the means differ by standard.
@@ -691,11 +725,11 @@ class TestEqualCovarianceTest(unittest.TestCase):
             seed: Seed.
 
         Returns:
-            The share of simulations with ``p_value <= 0.05``.
+            The p-value of each simulated data set.
 
         """
         rng = random.Random(seed)
-        hits = 0
+        out = []
         for k in range(reps):
             groups = []
             for j in range(n):
@@ -707,17 +741,27 @@ class TestEqualCovarianceTest(unittest.TestCase):
                         row.append(2.0 * (0.6 * z[0] + 0.8 * z[1]) - j)
                     rows.append(row)
                 groups.append(rows)
-            if equal_covariance_test(groups, replications=39, seed=k).rejects(0.05):
-                hits += 1
-        return hits / reps
+            out.append(equal_covariance_test(groups, replications=19, seed=k).p_value)
+        return out
 
-    def test_level_is_near_nominal_for_scalar_and_two_channel_cases(self) -> None:
-        """Measured level at 0.05 within 4 MCSE of nominal (seeded, B = 39)."""
-        reps = 300
-        mcse = math.sqrt(0.05 * 0.95 / reps)
-        for p, n, r in ((1, 4, 5), (2, 4, 6)):
-            level = self._level(p, n, r, reps, seed=100 + p)
-            self.assertLess(abs(level - 0.05), 4.0 * mcse, (p, n, r, level))
+    def test_p_values_are_uniform_under_equal_covariances(self) -> None:
+        """With B = 19 the p-value is uniform on {0.05, ..., 1}: three bins.
+
+        Bins p <= 0.05, 0.05 < p <= 0.5 and p > 0.5 have probabilities 0.05,
+        0.45 and 0.5 exactly; the chi-square statistic (2 df) must stay below
+        its 0.999 quantile. A level of 0.07 or more at 0.05 (a centring or
+        degrees-of-freedom error) gives at least 140 of 2000 in the first bin
+        against 100 expected and fails; the check is seeded.
+        """
+        reps = 2000
+        limit = float(ChiSquare(2).quantile(0.999))
+        expect = (0.05 * reps, 0.45 * reps, 0.5 * reps)
+        for p, n, r in ((2, 4, 6),):
+            counts = [0, 0, 0]
+            for v in self._pvalues(p, n, r, reps, seed=100 + p):
+                counts[0 if v <= 0.05 + 1e-9 else (1 if v <= 0.5 + 1e-9 else 2)] += 1
+            stat = sum((c - e) ** 2 / e for c, e in zip(counts, expect, strict=True))
+            self.assertLess(stat, limit, (p, n, r, counts))
 
 
 class TestInversePrediction(unittest.TestCase):
@@ -987,7 +1031,6 @@ class TestCoverage(unittest.TestCase):
         mid = self._study("estimated", 5, reps, 11)
         mcse = math.sqrt(0.5 * 0.5 / reps)
         self.assertLess(low.coefficient_coverage, 0.70)
-        self.assertLess(0.95 - low.coefficient_coverage, 1.0)
         self.assertGreater(0.95 - low.coefficient_coverage, 10.0 * mcse)
         self.assertGreater(low.variance_ratio[0], 2.0)
         self.assertLess(mid.coefficient_coverage, 0.88)

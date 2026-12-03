@@ -8,9 +8,17 @@ covariance ``Sigma_j / r_j``) and the sample covariance ``S_j`` of one
 reading (divisor ``r_j - 1``). The neighbouring module
 :mod:`probstat.measurement.calibration_gain_readings` fits stated per-standard
 covariances (``per_standard_gain_fit``) and a common covariance estimated from
-replicates (``replicate_gain_fit``); what is new here is a covariance
-*estimated* for each standard from its own replicates, with the consequences
-for the stated covariance measured below.
+replicates (``replicate_gain_fit``). Two of the three weightings here repeat
+those fits: ``covariances=`` reproduces ``per_standard_gain_fit`` on the means
+with covariances ``Sigma_j / r_j`` (checked at 1e-12), and ``pool=True``
+reproduces ``replicate_gain_fit(..., estimator="pooled")`` (checked at 1e-12;
+4e-16 in a review run). For a pooled fit, prefer
+``replicate_gain_inverse_prediction`` of that module for the inverse
+prediction: it has the ``N - n`` degrees of freedom and the first-order term of
+the estimated weight, while the inverse prediction here uses a chi-square
+reference with ``dof`` 0. What is new here is the default weighting, a
+covariance *estimated* for each standard from its own replicates, with the
+consequences for the stated covariance measured below.
 
 - :func:`separate_covariance_fit` fits ``G`` and ``b`` by generalized least
   squares on the standard means with the weights ``(S_j / r_j)^-1``
@@ -39,9 +47,12 @@ inputs and the study are derived here. The multivariate-normal facts used
 (sample mean and sample covariance of normal replicates are independent, the
 mean of a standard is normal with covariance ``Sigma_j / r_j``)
 are classical and were not read from a source. No source was read for this
-module. The test of equal covariances uses a likelihood-ratio statistic derived
-here with a Monte Carlo null law: the law is simulated, not taken from a
-reference distribution; the level of the resulting test at the small sample sizes tried
+module. The test of equal covariances uses the statistic ``M`` in the
+likelihood-ratio form written with the unbiased covariances (divisors
+``r_j - 1``); it is not the exact likelihood ratio, and this form is classical
+and was not read. Its Monte Carlo null law and the affine-invariance argument
+for it are derived here: the law is simulated, not taken from a reference
+distribution; the level of the resulting test at the small sample sizes tried
 was measured by simulation and is stated in the ADR, not assumed.
 
 Refusals. A standard whose ``S_j`` is not positive definite is refused. Fewer
@@ -95,6 +106,10 @@ Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]
 
 _PIVOT_RATIO = 1e-12
+_SCALE_MESSAGE = (
+    "the readings are too large for their sums of squares to be finite: "
+    "a scale or overflow problem, rescale the readings"
+)
 
 
 def _vector(values: Sequence[float], name: str) -> Vector:
@@ -250,14 +265,19 @@ def _mean_and_scatter(rows: Matrix) -> tuple[Vector, Matrix]:
 
     """
     r, p = len(rows), len(rows[0])
-    mean = tuple(math.fsum(row[c] for row in rows) / r for c in range(p))
-    scatter = tuple(
-        tuple(
-            math.fsum((row[a] - mean[a]) * (row[b] - mean[b]) for row in rows)
-            for b in range(p)
+    try:
+        mean = tuple(math.fsum(row[c] for row in rows) / r for c in range(p))
+        scatter = tuple(
+            tuple(
+                math.fsum((row[a] - mean[a]) * (row[b] - mean[b]) for row in rows)
+                for b in range(p)
+            )
+            for a in range(p)
         )
-        for a in range(p)
-    )
+    except OverflowError as exc:
+        raise ValueError(_SCALE_MESSAGE) from exc
+    if not (_all_finite(scatter) and all(math.isfinite(m) for m in mean)):
+        raise ValueError(_SCALE_MESSAGE)
     return mean, scatter
 
 
@@ -477,7 +497,11 @@ def separate_covariance_fit(
             ``sum (r_j - 1) S_j / sum (r_j - 1)`` (weights ``r_j S^-1``).
             Only the pooled matrix must then be positive definite. Not
             allowed together with ``covariances``. Whether pooling is
-            justified is for :func:`equal_covariance_test` or the user.
+            justified is for :func:`equal_covariance_test` or the user. The
+            result equals ``replicate_gain_fit(..., estimator="pooled")`` of
+            :mod:`probstat.measurement.calibration_gain_readings`, whose
+            ``replicate_gain_inverse_prediction`` gives a better inverse
+            prediction for it (``N - n`` degrees of freedom).
 
     Returns:
         The fit.
@@ -621,7 +645,7 @@ def _fit_core(
 
 @dataclass(frozen=True)
 class EqualCovarianceTest:
-    """Likelihood-ratio statistic for equal covariances, Monte Carlo null law.
+    """Likelihood-ratio-form statistic for equal covariances, Monte Carlo null law.
 
     Attributes:
         statistic: ``M = nu ln det S_p - sum nu_j ln det S_j``.
@@ -724,14 +748,17 @@ def equal_covariance_test(
 
     With ``nu_j = r_j - 1``, ``nu = sum nu_j`` and the pooled
     ``S_p = sum nu_j S_j / nu`` the statistic is
-    ``M = nu ln det S_p - sum nu_j ln det S_j``, the likelihood-ratio
-    statistic of equal against separate covariances for normal replicates
-    (derived here) [EQ-MEAS-CAL-113]. ``M`` is unchanged when every reading is
+    ``M = nu ln det S_p - sum nu_j ln det S_j``, the likelihood-ratio form
+    written with the unbiased covariances (divisors ``r_j - 1``); it is not
+    the exact likelihood ratio, which uses the divisors ``r_j`` and ``N``
+    (for equal ``r_j`` it is ``(r - 1) / r`` times minus twice the log of that
+    ratio). The form is classical and was not read [EQ-MEAS-CAL-113]. ``M`` is
+    unchanged when every reading is
     replaced by ``A y + c`` with ``A`` non-singular (each ``ln det`` moves by
     ``2 ln |det A|`` and the weights ``nu_j`` sum to ``nu``), so under equal
     covariances its law does not depend on the common covariance. The null law
-    is therefore simulated with covariance ``I``, the same ``r_j`` and the
-    same ``p``: ``B = replications`` null data sets give
+    is therefore simulated (derived here) with covariance ``I``, the same
+    ``r_j`` and the same ``p``: ``B = replications`` null data sets give
     ``p = (1 + #{M_b >= M}) / (B + 1)``. The p-value has Monte Carlo error
     ``sqrt(p (1 - p) / B)``, reported as ``mcse``; with the default
     ``B = 999`` a p-value near 0.05 is known to about 0.007. The readings are

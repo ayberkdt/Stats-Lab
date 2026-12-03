@@ -15,8 +15,11 @@ estimated separately for each standard among the things not started.
 
 No source was read for this change. The sample moments of normal replicates,
 and the weighted normal equations are classical and are labelled as not read.
-The likelihood-ratio statistic for equal covariances is derived here with a
-Monte Carlo null law (no published test is implemented). The
+The statistic of the test of equal covariances is the likelihood-ratio form
+written with the unbiased covariances (divisors `r_j - 1`), which is classical
+and not read and is not the exact likelihood ratio (for equal `r_j` it is
+`(r - 1) / r` times minus twice the log of that ratio); its Monte Carlo null
+law and the invariance argument are derived here. The
 generalized-least-squares form on the standard means, the coefficient
 covariance with the weights taken as known, the inverse prediction from the
 mean of several readings, the refusal rule for a singular covariance and the
@@ -35,9 +38,18 @@ tests.
      equations with `W_j = (S_j / r_j)^-1` [EQ-MEAS-CAL-110],
      [EQ-MEAS-CAL-111]. Options: stated covariances (known weights, one
      replicate allowed) and `pool` (every `S_j` replaced by the pooled
-     covariance);
-   - `equal_covariance_test` and `EqualCovarianceTest`: a likelihood-ratio
-     statistic derived here with a Monte Carlo null law (simulated with
+     covariance). Two of the three weightings repeat existing fits:
+     `pool=True` equals `replicate_gain_fit(estimator="pooled")` and
+     `covariances=` equals `per_standard_gain_fit` on the means with
+     `Sigma_j / r_j` (both checked at 1e-12 in the tests), and a single API
+     for the three weightings is the reason to keep them. For a pooled fit
+     `replicate_gain_inverse_prediction` of `calibration_gain_readings` is the
+     better inverse (it has the `N - n` degrees of freedom and the first-order
+     term of the estimated weight; the inverse here uses chi-square with `dof`
+     0);
+   - `equal_covariance_test` and `EqualCovarianceTest`: the likelihood-ratio
+     form with the divisors `r_j - 1` (classical, not read) with a Monte Carlo
+     null law derived here (simulated with
      covariance `I` because the statistic is invariant under a common affine
      change of the readings; `p = (1 + #{M_b >= M}) / (B + 1)`, `B` = 999 by
      default, error `sqrt(p (1 - p) / B)` reported) [EQ-MEAS-CAL-113];
@@ -69,8 +81,8 @@ tests.
   replicates (below). A correction of that covariance for the estimated
   weights, and a finite-sample reference for the region of the inverse
   prediction, are not provided.
-- Pooling with unequal true covariances is inconsistent: the stated
-  covariance is wrong at any replicate count (below). A non-rejection of the
+- Pooling with unequal true covariances keeps the estimate unbiased and
+  consistent but the stated covariance is wrong at any replicate count (below). A non-rejection of the
   equal-covariance test does not prove equality.
 - The test of equal covariances assumes normal replicates, and a Monte Carlo
   p-value has an error that shrinks only as `1 / sqrt(B)`. Its level was
@@ -102,8 +114,11 @@ No roadmap fixture covers this package. Tests in
 - the equal-covariance statistic against the scalar variance formula and 2 by 2
   determinants, its invariance under a common affine change of the readings,
   a zero statistic and p-value 1 for identical sample covariances, rejection
-  for spreads differing by a factor of 8 and the level within 4 Monte Carlo
-  standard errors of 0.05 (`B` = 39, 300 replications);
+  for spreads differing by a factor of 8 and the uniformity
+  of the p-value (`B` = 19, three bins, 2000 data sets at (2, 4, 6), chi-square
+  below its 0.999 quantile), which a level of 0.07 or more at 0.05 would fail;
+  pooling against `replicate_gain_fit(estimator="pooled")` (1e-12) and overflow
+  on every path with a message naming the scale;
 - refusals for fewer than `p + 1` replicates, a rank-one pair of channels,
   NaN, infinity, ragged rows, a count mismatch, a flat design, readings of
   1e300 and 1e-300, a singular pool and incompatible options.
@@ -120,7 +135,7 @@ Measured by seeded simulation (a scratch script calling
 | 10 | 0.9415 | 0.871 | 1.34 | 1.07 | 0.8385 |
 | 30 | 0.95 | 0.930 | 1.07 | 1.02 | 0.8615 |
 
-The Monte Carlo standard error is 0.005 to 0.011. The coverage of the region of
+The Monte Carlo standard error is 0.005 to 0.011. The slope variance ratio at `r` = 3 is heavy-tailed: an independent review run of 40 batches of 2000 replications gave mean 4.42, SD 0.24 and range 4.09 to 5.15, so 4.98 is about 2.4 batch SDs above the typical value. The coverage of the region of
 the inverse prediction with estimated weights is 0.825, 0.911, 0.942 and 0.958
 against 0.9445, 0.947, 0.948 and 0.96 with known weights. The known-weight
 coverage is anchored to the nominal level (the Wald region is exact) and is
@@ -132,7 +147,9 @@ common covariance far from `I` (scale 3 and 2, correlation 0.6, different
 means; `B` = 199, 500 replications, seed 7, standard error 0.0097; scratch
 script calling `equal_covariance_test`): 0.042 for `(p, n, r)` = (1, 4, 3),
 0.050 (1, 4, 5), 0.070 (2, 4, 6) and 0.054 (2, 6, 15); at 0.01 the rates were
-0.006, 0.016, 0.014 and 0.012. The 0.070 is 2.1 standard errors above 0.05 and
-is reported as measured. The null law is exact for normal data, so the
-nominal level holds up to the Monte Carlo error of `B` and of the 500
-replications.
+0.006, 0.016, 0.014 and 0.012. The 0.070 is noise: a larger check of the
+module's own test at (2, 4, 6) with `B` = 99 over 6000 data sets (a review
+run) gave 0.0508 at 0.05 (standard error 0.0028) and 0.0105 at 0.01 with
+uniform p-value deciles (chi-square p = 0.795). For a Monte Carlo test the
+level is exactly `k / (B + 1)`; the measured rates differ from it by the Monte
+Carlo error of the number of data sets.
