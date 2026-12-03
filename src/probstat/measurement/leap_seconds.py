@@ -271,7 +271,8 @@ class UtcCalendar:
 
         Returns:
             For example ``"2016-12-31T23:59:60Z"``; a non-zero fraction is
-            written with six digits.
+            written with six digits, rounded to the nearest microsecond and
+            held at ``.999999`` when it would round up to a whole second.
 
         References:
             [EQ-MEAS-TIME-012]. No mathematical equation is evaluated.
@@ -282,7 +283,8 @@ class UtcCalendar:
             f"{self.second:02d}"
         )
         if self.fraction:
-            text += f"{self.fraction:.6f}"[1:]
+            micro = min(round(self.fraction * 1e6), 999999)
+            text += f".{micro:06d}"
         return text + "Z"
 
 

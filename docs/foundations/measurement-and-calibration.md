@@ -7991,7 +7991,655 @@ run.matches(graph, (1.6, 1.1, 0.71))  # False
 The information, the score, the design ranking and the wrapper are
 recorded as [EQ-MEAS-SRC-020] to [EQ-MEAS-SRC-023].
 
-## 109. How the numbers in this guide are checked
+## 109. The other bets of Appendix B: LBOW, ONS-m, diversified and grid Kelly, and confidence-boundary bets
+
+The capital process `K_t(m) = prod (1 + lambda_i (X_i - m))` of a mean `m` of
+readings in `[0, 1]` is a test martingale for every bet `lambda_i` that is
+decided before the reading and lies in `(-1/(1 - m), 1/m)`; the bets of
+Appendix B of Waudby-Smith and Ramdas differ only in how they choose it.
+`BetSpec` names the strategy. LBOW maximises a quadratic lower bound of the
+log capital; with the empirical mean and variance of the previous readings
+its bet equals the hindsight bet of those readings (derived here) and is the
+aGRAPA bet divided by `1 + omega |g| / (sigma2 + g^2)`, so it is more cautious.
+ONS-m is the online Newton step of Algorithm 1. As printed, its update moves
+the bet against the readings (a descent step on `-log(1 - y lambda)`), so on
+the example below the printed capital loses while the ascent form, which
+changes the sign of the step and of `y` in the denominator (derived here),
+wins; both are valid martingales, and `convention="printed"` stays the default
+because it is the text of the paper. `dkelly_log_capital` averages the capitals
+of several strategies, `gkelly_log_capital` averages constant bets on a grid of
+`[-1/(1 - m), 1/m]`, and `hgkelly_log_capital` hedges a grid on each side of
+zero; the last is convex in `m`, so its confidence set is an interval.
+`conbo_confidence_sequence` bets against the ends of the previous confidence set
+(Algorithm 2), also giving an interval. Passing `population_size` replaces `m`
+by the conditional mean of the unseen elements, for sampling without
+replacement. Sets are found on a grid of candidate means and widened by one
+cell. The paper's remark that the number of strategies should grow with `t` and
+the portfolio of Appendix B.8 are not implemented.
+
+```python
+from probstat.design import (
+    BetSpec,
+    appendix_b_bets,
+    appendix_b_confidence_sequence,
+    appendix_b_log_capital,
+    conbo_confidence_sequence,
+    dkelly_log_capital,
+    hgkelly_log_capital,
+    lbow_bet,
+    lbow_hindsight_bet,
+)
+
+draws = [0.62, 0.71, 0.55, 0.68, 0.74, 0.59, 0.66, 0.70, 0.63, 0.77, 0.58, 0.69]
+lbow = BetSpec("lbow", regularised=False)
+printed = BetSpec("ons")
+ascent = BetSpec("ons", convention="ascent")
+lbow_bet(draws[:6], 0.5, regularised=False)  # 1.47327
+lbow_hindsight_bet(draws[:6], 0.5)  # 1.47327
+appendix_b_bets(draws[:4], 0.5, ascent)[1]  # 1.23503
+appendix_b_bets(draws[:4], 0.5, printed)[1]  # 0.702960
+appendix_b_log_capital(draws, 0.5, lbow)[-1]  # 2.35089
+appendix_b_log_capital(draws, 0.5, ascent)[-1]  # 2.44913
+appendix_b_log_capital(draws, 0.5, printed)[-1]  # -1.44348
+dkelly_log_capital(draws, 0.5, [lbow, ascent])[-1]  # 2.40122
+hgkelly_log_capital(draws, 0.5, 10)[-1]  # 1.59391
+single = appendix_b_confidence_sequence(draws, 0.05, "single", spec=lbow, grid_size=100)
+hedged = appendix_b_confidence_sequence(
+    draws, 0.05, "hgkelly", kelly_points=10, grid_size=100
+)
+boundary = conbo_confidence_sequence(draws, 0.05, lbow, grid_size=100)
+single.interval()  # (0.45, 0.79)
+hedged.interval()  # (0.43, 0.78)
+boundary.interval()  # (0.4, 0.82)
+```
+
+The bound, the bets, the Kelly capitals and the confidence-boundary bets
+are recorded as [EQ-MEAS-PLAN-060] to [EQ-MEAS-PLAN-064].
+
+## 110. Time-domain covariance of an uncertain IIR cascade, and timing error in a dynamic calibration
+
+A filter above second order runs as a cascade of second-order sections, and
+the coefficients of every section carry an uncertainty. The output record of a
+known input from rest is a smooth function of the coefficients, so the
+first-order law of propagation of uncertainty gives its covariance in the time
+domain. `cascade_sensitivity` computes the Jacobian `J = d y / d theta` by a
+recursion over the sections, derived here: the derivative with respect to the
+coefficients of section `s` is the tangent recursion of that section on its
+input, and the derivative with respect to the coefficients of an earlier
+section is the section filter applied to the derivative of the previous
+output. `cascade_covariance` then returns `J U J'` for a coefficient
+covariance `U`, the cross-covariance `Cov(y, theta) = J U` (so a later fit can
+use the correlation between the filtered signal and the filter), the
+joint covariance of the pair, and, for an input covariance `S_x` independent
+of the coefficients, `H S_x H'` as well, computed by filtering the columns and
+rows of `S_x` without forming the cascade matrix. The tests check the
+Jacobian against central differences of a direct-form recursion, the single
+section against `iir_filter_covariance`, the input part against a dense product
+of the section matrices, the steady state of a sinusoid against the response
+covariance of `cascade_frequency_response`, and the variances and
+cross-covariances against a seeded simulation of the coefficients. The result
+is first order: the output is not linear in the coefficients, and nothing is
+stabilized; with no coefficient covariance the covariance is exactly zero.
+
+A dynamic calibration also depends on the time base. If the sample recorded at
+`t` is `x(t + e)` with a timing error `e` of mean zero and standard deviation
+`s`, the first-order effect is `e x'(t)`: a delay common to all samples gives
+the rank-one covariance `s^2 x' x'^T`, independent jitter gives its diagonal,
+and the bias is zero. At second order (derived here, Gaussian moments) the
+bias is `s^2 x'' / 2` and the covariance gains terms in `s^4`.
+`timing_error_moments` takes the derivatives of the signal (from
+`sinusoid_samples` or from `spectral_derivative` for a periodic band-limited
+record) and returns them. For a sum of sinusoids the moments of a Gaussian
+error are exact: every component is attenuated by `exp(-omega^2 s^2 / 2)`,
+which is also the bias of an amplitude fitted by least squares to jittered
+samples, and `sinusoid_timing_moments` gives the exact covariance without
+losing digits at small `s`; a delay moves the phase of a component by
+`omega s`. `periodic_shift` shifts a periodic band-limited record exactly by
+a fraction of a sample through its Fourier transform, which is how the tests
+check the formulas against simulation; a record with content at the Nyquist
+bin is refused.
+
+```python
+import math
+from probstat.measurement import (
+    SecondOrderSection,
+    Sinusoid,
+    cascade_covariance,
+    delay_phase_uncertainty,
+    jitter_amplitude_factor,
+    periodic_shift,
+    sinusoid_samples,
+    sinusoid_timing_moments,
+    spectral_derivative,
+    timing_error_moments,
+)
+
+sections = (
+    SecondOrderSection(b=(0.3, 0.5, 0.2), a=(-0.9, 0.5)),
+    SecondOrderSection(b=(1.0, 0.4, -0.3), a=(-0.5, 0.3)),
+)
+step = [1.0] * 30
+sd = [0.002 * (1.0 + abs(v)) for s in sections for v in (*s.b, *s.a)]
+u = [[sd[i] * sd[j] * (1.0 if i == j else 0.0) for j in range(10)] for i in range(10)]
+study = cascade_covariance(sections, step, u)
+study.output[29]  # 2.29151
+study.standard_uncertainties[29]  # 0.0267729
+study.cross_covariance[29][0]  # 1.54917e-05
+study.stable  # True
+zero = cascade_covariance(sections, step)
+zero.standard_uncertainties[29]  # 0
+waves = [Sinusoid(1.0, 2.0, 0.3), Sinusoid(0.5, 5.0, -1.1)]
+times = [0.0, 0.4, 1.1]
+slope = sinusoid_samples(waves, times, 1)
+delay = timing_error_moments([slope], 0.01, correlation="common")
+delay.covariance[1][2]  # -0.000583461
+exact = sinusoid_timing_moments(waves, times, 0.01, correlation="common")
+exact.covariance[1][2]  # -0.000583276
+jitter = sinusoid_timing_moments(waves, times, 0.1)
+jitter.bias[1]  # -0.0636688
+jitter.variance[1]  # 0.0587301
+jitter_amplitude_factor(5.0, 0.1)  # 0.882497
+delay_phase_uncertainty(5.0, 0.01)  # 0.05
+n = 32
+tone = Sinusoid(1.0, 2.0 * math.pi * 3 / 3.2, 0.4)
+record = list(sinusoid_samples([tone], [0.1 * k for k in range(n)]))
+periodic_shift(record, 0.5)[0]  # 0.64002
+spectral_derivative(record, 0.1)[0]  # 5.4255
+```
+
+The sensitivity recursion, the output covariance and the timing moments
+are recorded as [EQ-MEAS-SIG-080] to [EQ-MEAS-SIG-084].
+
+## 111. Non-additive noise in the cubature and unscented smoothers, and correlation across readings
+
+The cubature, fifth-degree cubature and unscented smoothers of this library
+treat noise that enters additively. When the noise
+sits inside the map, `x_k = f(x_(k-1), q)` and `y_k = h(x_k, r)` with
+`q ~ N(0, Q)` and `r ~ N(0, R)`, the Gaussian moments needed by the filter are
+those of the augmented vector `(x, q)` pushed through `f`, and the noise
+covariance is not added afterwards. `non_additive_kalman_filter` and
+`non_additive_rts_smoother` do this for any of the three rules (`rule`
+`"cubature"`, `"unscented"` or `"cubature5"`) and return the same result
+classes as the additive smoothers. The booklet of Sarkka prints the augmented
+forms with one rule of dimension `n + n_q` on `diag(P, Q)` (`scheme="joint"`);
+that form does not give back the additive filter when the noise happens to be
+additive, because its points spread the state differently. The default
+`scheme="product"` is derived here: the state and the noise have a rule each
+and all pairs are used, with the covariance weight
+`Wc_i V_j + W_i Vc_j - s W_i V_j`. For `f(x, q) = f0(x) + q` every sum then
+splits into the additive state part plus `Q`, so the additive smoothers are
+reproduced for every nonlinear `f0` (differences below 1e-13), and a linear
+model gives the Kalman filter and the Rauch-Tung-Striebel smoother (below
+1e-14, also against a dense Gaussian conditioning). On a scalar model whose
+noise scales grow with the state the smoothed means and variances stay within
+0.07 and 30 % of an exact grid reference, whereas an additive smoother with the
+noise scale frozen at a typical state misstates the variances by 59 % or more.
+The Gaussian approximation is not exact for a strongly nonlinear model, and the
+unscented rule with `beta != 0` biases the variance of interaction terms such
+as `x q`.
+
+Correlation across readings other than the common-mode model comes from two
+builders. `exponential_decay_covariance` gives
+`sigma_i sigma_k exp(-d_ik / ell)` for readings at positions with Euclidean
+distance `d_ik`, and `ar1_index_covariance` gives `sigma_i sigma_k phi^|i - k|`
+in the reading index (gaps allowed through `indices`); both add an optional
+independent variance on the diagonal, check positive definiteness by a Cholesky
+factorization and refuse a matrix that fails (repeated positions need a
+nugget). The matrices are checked against a Markov recursion that evaluates no
+pairwise formula, and a seeded simulation of eight readings gives 95 %
+intervals of the generalized-least-squares fusion that cover in 0.954 and
+0.952 of 3000 replications (standard error 0.004), against about 0.65 when the
+correlation is ignored.
+
+```python
+import math
+from probstat.measurement import (
+    ar1_index_covariance,
+    correlated_gls_fusion,
+    exponential_decay_covariance,
+    non_additive_rts_smoother,
+)
+
+
+def drift(x, q):
+    return (0.8 * x[0] + 0.5 * math.sin(x[0]) + (0.25 + 0.1 * x[0] ** 2) * q[0],)
+
+
+def reading(x, r):
+    return (x[0] + 0.15 * x[0] ** 2 + (0.2 + 0.1 * x[0] ** 2) * r[0],)
+
+
+ys = [(0.694818,), (0.61362,), (1.324807,), (1.845043,), (2.116245,)]
+smooth = non_additive_rts_smoother(
+    drift, reading, ((1.0,),), ((1.0,),), (0.5,), ((0.09,),), ys
+)
+smooth.smoothed_means[5][0]  # 1.64765
+smooth.smoothed_covariances[5][0][0]  # 0.0811710
+smooth.log_likelihood  # -3.00753
+decay = exponential_decay_covariance(
+    [0.5] * 4, [0.0, 0.5, 1.0, 1.5], 3.0, independent_variances=[0.05] * 4
+)
+decay[0][1]  # 0.211620
+decay[0][3]  # 0.151633
+ar1 = ar1_index_covariance([0.5] * 4, 0.8, independent_variances=[0.05] * 4)
+ar1[0][2]  # 0.160000
+fit = correlated_gls_fusion([(2.1, 1.9, 2.3, 2.0)], ar1)
+fit.estimate[0]  # 2.06635
+fit.covariance[0][0]  # 0.202885
+```
+
+The augmented transforms and the two correlation builders are recorded as
+[EQ-MEAS-FUS-060] to [EQ-MEAS-FUS-063].
+
+## 112. Nonlinear models and correlated noise in the information gain, and level-dependent changeovers
+
+The expected information gain of a design for a model that is linear in the
+parameters with independent noise is the closed form already in the library.
+`gaussian_information_gain_general_noise` drops the independence: for
+`y = F theta + e` with `e ~ N(0, C)` for any symmetric positive-definite `C`
+the gain is `1/2 ln det(I + S F' C^-1 F)`, which equals the entropy of the
+marginal covariance of the data minus the entropy of the noise,
+`1/2 [ln det(F S F' + C) - ln det C]`. The two forms are the same number; the
+tests check the first against a dense determinant of the second at 1e-12, the
+shared-offset covariance `r I + s 1 1'` against the stored values of
+FX-12-EIG-SHARED-OFFSET, and two readings of one parameter against the hand
+formula `1/2 ln(1 + 2 v / (r (1 + rho)))`. Positive correlation between runs
+lowers the gain, negative correlation raises it, and a second reading with
+correlation near one adds almost nothing. `correlated_noise_covariance` builds
+`C = D P D + s 1 1'` from standard deviations, a correlation matrix and an
+offset variance, and `exact_correlated_design_gain` applies it to a
+`MeasurementAwareDesignProblem` (with the identity correlation it equals the
+physics-only gain of `exact_design_information_gain`).
+
+For a forward model `g(theta; x)` that is not linear there are three
+estimates with the same general `C`, all derived here. `linearized_correlated_gain`
+replaces `g` by its tangent at the prior mean and returns the closed form of
+that linear model; it is deterministic and exact for a linear `g`, but it is
+evaluated at one point. `laplace_correlated_gain` averages the same local gain
+over prior draws, the Gauss-Newton Laplace approximation, and reports the
+standard error of the average; it is exact for a linear model and an
+approximation otherwise. `nested_correlated_gain` is the nested Monte Carlo
+estimator of the definition, with the correlated noise handled by the
+Cholesky factor of `C`; it is biased upward by an amount of order one over the
+inner size, and its standard error omits that bias. With independent noise the
+Laplace and nested estimates equal those of `design.nonlinear_optimal` at the
+same seed. For a model with one parameter and two correlated readings the test
+computes the exact gain by Gauss-Hermite quadrature (1.56526, with the
+evidence of each data set integrated around its posterior mode): the
+linearized gain is 1.62216, the Laplace gain 1.56111 as an expectation, and the
+nested estimate lies within three standard errors of the exact value.
+
+`LevelChangeoverCosts` replaces the fixed cost per changed factor by a
+function `c_k(a, b)` of the level left and the level entered, for example
+`RampCost(up, down, fixed)`. It need not be symmetric, zero on the diagonal or
+metric. Identical runs then need not be adjacent, so `best_level_run_order`
+searches the orders of the multiset of runs by dynamic programming over the
+counts of each distinct point already run and the point run last; the tests
+compare it with enumeration of every distinct order on thirty random cost
+tables and with the weighted Hamming model of `best_run_order`.
+
+```python
+from probstat.design import (
+    LevelChangeoverCosts,
+    RampCost,
+    best_level_run_order,
+    correlated_noise_covariance,
+    gaussian_information_gain_general_noise,
+    laplace_correlated_gain,
+    level_run_order_cost,
+    linearized_correlated_gain,
+    nested_correlated_gain,
+)
+
+# Two readings of one parameter (prior variance 4, noise variance 1).
+rows = ((1.0,), (1.0,))
+prior = ((4.0,),)
+independent = gaussian_information_gain_general_noise(
+    rows, prior, ((1.0, 0.0), (0.0, 1.0))
+)
+positive = correlated_noise_covariance((1.0, 1.0), ((1.0, 0.8), (0.8, 1.0)))
+negative = correlated_noise_covariance((1.0, 1.0), ((1.0, -0.8), (-0.8, 1.0)))
+independent  # 1.09861
+gaussian_information_gain_general_noise(rows, prior, positive)  # 0.847298
+gaussian_information_gain_general_noise(rows, prior, negative)  # 1.85679
+
+
+# A model that curves: y_i = t x_i + 0.4 (t x_i)^2 at x = 1, 2, correlated noise.
+def curve(theta, run):
+    u = theta[0] * run[0]
+    return u + 0.4 * u * u
+
+
+runs = [(1.0,), (2.0,)]
+noise = correlated_noise_covariance((0.3, 0.3), ((1.0, 0.6), (0.6, 1.0)))
+args = (curve, runs, (0.5,), ((0.16,),), noise)
+linearized_correlated_gain(*args).value  # 1.62216
+laplace_correlated_gain(*args, samples=2000, seed=3).value  # 1.56277
+nested_correlated_gain(*args, samples=600, inner=150, seed=5).value  # 1.58046
+
+# Level-dependent changeovers: raising a level costs 5 per unit, lowering it 1.
+costs = LevelChangeoverCosts((RampCost(5.0, 1.0),))
+levels = [(0.0,), (1.0,), (2.0,)]
+level_run_order_cost(levels, costs).total_cost  # 10
+best = best_level_run_order(levels, costs)
+best.run_order  # ((2.0,), (1.0,), (0.0,))
+best.total_cost  # 2
+
+# A re-zeroing cost of 5 for staying at a level splits identical runs.
+table = {(0.0, 0.0): 5.0, (1.0, 1.0): 5.0, (0.0, 1.0): 1.0, (1.0, 0.0): 1.0}
+rezero = LevelChangeoverCosts((lambda a, b: table[(a, b)],))
+split = best_level_run_order([(0.0,), (0.0,), (1.0,)], rezero)
+split.run_order  # ((0.0,), (1.0,), (0.0,))
+split.total_cost  # 2
+level_run_order_cost([(0.0,), (0.0,), (1.0,)], rezero).total_cost  # 6
+```
+
+The first block shows the effect of the correlation between runs on the gain.
+In the second the nested estimate at this size has a standard error near 0.04
+and a bias that falls with the inner size, so it agrees with the Laplace value
+only within that error. The third shows that with unequal costs of raising
+and lowering the cheapest order descends, and that a cost for repeating a
+level separates identical runs.
+
+The general-noise gain, the nonlinear estimators and the changeover
+programme are recorded as [EQ-MEAS-DES-050] to [EQ-MEAS-DES-055].
+
+## 113. Noninferiority for a ratio of proportions and a permutation test for leakage between folds
+
+A noninferiority claim on a response ratio, `H0: p_T / p_C <= theta0` with
+`0 < theta0 <= 1` (higher is better) or `H0: p_T / p_C >= theta0` with
+`theta0 >= 1` (lower is better, for adverse events), is tested by a score
+statistic. Under `p_T = theta0 p_C` the likelihood has one free proportion, and
+setting its derivative to zero gives the quadratic
+`theta0 N p^2 - (x_T + n_C + theta0 (x_C + n_T)) p + X = 0` with
+`X = x_T + x_C` and `N = n_T + n_C` (derived here, and checked against
+bisection on the derivative and a likelihood search); `restricted_ratio_proportions`
+returns the root with the largest likelihood, the two end points of the
+admissible interval being tried as well. The statistic is
+`z = (p_T_hat - theta0 p_C_hat) / sqrt(v0)` with
+`v0 = p_T~ q_T~ / n_T + theta0^2 p_C~ q_C~ / n_C`, and `z^2` is the Rao score
+statistic of the two-binomial model (checked from the likelihood derivatives
+and from central differences). At `theta0 = 1` it is the pooled two-sample
+statistic and `z^2` is Pearson's chi-square. `ratio_noninferiority_test`
+carries the test; a failed test is inconclusive, not evidence of inferiority.
+No source read prints a ratio test, so every formula is derived here.
+
+The score test is asymptotic and `ratio_test_size` reports what it does in
+small samples: it enumerates the rejection region and sums the binomial
+probabilities over a grid of null proportions. At 12 patients per arm and
+`theta0 = 0.8` the nominal one-sided level is 0.025 and the largest size found
+is 0.0290; it is always on the boundary `p_T = theta0 p_C`, and the grid
+maximum is a lower bound of the supremum.
+
+A validation set can profit from the training data even when no run identifier
+is shared: a common reagent lot, a shared operator or a drifting condition
+makes records of the same group alike. `leakage_permutation_test` looks for the
+symptom. Each test group is reduced to the mean error of its records, groups
+with a record in the training folds are the seen side (within-group errors) and
+the others the unseen side (across-group errors), and the statistic is the mean
+seen error minus the mean unseen error; leakage makes it negative. The label is
+permuted over groups, not records, so the correlation within a group is kept;
+all `C(G, k)` assignments are enumerated up to `max_exact` (the p-value is then
+exact) and a seeded sample is used above it. The null hypothesis is
+exchangeability of the group errors with respect to the label, which is weaker
+than "the folds are independent": groups that differ in difficulty reject it
+without any leakage, and a large p-value is not a proof of independence. The
+statistic and the test are derived here; the tests check the exact p-value
+against enumeration and a subset-sum program, the exact size and power of a
+small discrete design by full enumeration, and seeded power on a leaky and a
+clean design within Monte Carlo standard errors.
+
+```python
+from probstat.measurement import (
+    leakage_permutation_test,
+    ratio_noninferiority_test,
+    ratio_test_size,
+    restricted_ratio_proportions,
+)
+
+# 41 of 50 responders on the test arm, 45 of 50 on the control, margin ratio 0.8.
+test = ratio_noninferiority_test(41, 50, 45, 50, 0.8)
+size = ratio_test_size(12, 12, 0.8, boundary_points=200, interior_grid=10)
+
+# Eight test groups (two records each); groups g1 to g4 also occur in training.
+errors = [
+    0.9,
+    1.1,
+    1.0,
+    1.4,
+    0.8,
+    1.0,
+    1.2,
+    1.0,
+    2.1,
+    2.4,
+    1.8,
+    2.2,
+    2.5,
+    1.9,
+    2.0,
+    2.6,
+]
+groups = ["g1", "g1", "g2", "g2", "g3", "g3", "g4", "g4"] + [
+    "g5",
+    "g5",
+    "g6",
+    "g6",
+    "g7",
+    "g7",
+    "g8",
+    "g8",
+]
+leak = leakage_permutation_test(errors, groups, ["g1", "g2", "g3", "g4"])
+
+restricted_ratio_proportions(41, 50, 45, 50, 0.8)[1]  # 0.923691
+test.z  # 1.44939
+test.p_value  # 0.0736143
+test.noninferior  # False
+size.size  # 0.0290394
+size.n_reject  # 52
+leak.statistic  # -1.13750
+leak.p_value  # 0.0142857
+leak.n_permutations  # 70
+```
+
+The constrained estimate, the score test and the leakage permutation test
+are recorded as [EQ-MEAS-INT-060] to [EQ-MEAS-INT-064].
+
+## 114. Week dates, the basic format, offsets and a clock model
+
+A time stamp is more than the extended UTC string of `parse_iso8601_utc`. `iso_week_date`
+gives the week-numbering year, week and weekday of a date, `date_from_week`
+inverts it and `weeks_in_iso_year` says whether the year has 52 or 53 weeks.
+The rules (weeks begin on Monday, week 1 is the week of 4 January) are the
+classical ones and were not read from the standard; the tests compare them
+with `date.isocalendar` over every day from 1900 to 2100. `parse_iso8601` reads
+`<date>T<time><offset>` in the extended layout (`2016-W52-7T05:29:59+05:30`)
+or the basic layout without separators (`2016W527T052959+0530`), never mixed,
+and refuses a time without an offset, an offset `-00:00`, hour 24 and every
+layout the library does not document. An `OffsetReading` converts to UTC by
+shifting the minute only, so the inserted second keeps the label `60` in every
+zone and is accepted exactly when the shifted minute is 23:59 of a leap-second
+day of the table; `offset_text_to_tai` and `tai_to_offset_text` go through the
+TAI stamp of `leap_seconds`, and the offsets are whole minutes of a fixed
+offset (no named zones, no daylight saving).
+
+A logger counts seconds from its start and drifts against the absolute
+scale. `fit_clock_model` fits `T - r = a + rho x + (c / 2) x^2` with
+`x = r - r_0` to comparison pairs by weighted least squares, or by
+generalised least squares when the comparisons have a covariance matrix (the
+tests compare it with an exact rational solution at 1e-12). `to_absolute`
+converts a reading with the uncertainty of the fitted parameters and of the
+reading itself, flags a reading outside the span of the comparisons, and
+`to_relative` and `elapsed_absolute` invert it and give the time between two
+readings, whose uncertainty uses the shared parameters. The uncertainty
+covers the fitted parameters only; it does not include a model error.
+
+```python
+from datetime import date
+
+from probstat.foundations.timescales import TimeScale, TimeStamp
+from probstat.measurement import (
+    fit_clock_model,
+    iso_week_date,
+    offset_text_to_tai,
+    parse_iso8601,
+    tai_to_offset_text,
+    weeks_in_iso_year,
+)
+
+week = iso_week_date(date(2021, 1, 3))
+local = parse_iso8601("2016W527T052960+0530")
+tai = offset_text_to_tai("2016-12-31T23:59:60Z")
+week.year  # 2020
+week.week  # 53
+weeks_in_iso_year(2021)  # 52
+local.to_utc().isoformat()  # 2016-12-31T23:59:60Z
+tai_to_offset_text(tai, 330)  # 2017-01-01T05:29:60+05:30
+tai_to_offset_text(tai, -300, basic=True, week=True)  # 2016W526T185960-0500
+
+readings = [0.0, 7200.0, 21600.0, 36000.0, 57600.0, 72000.0, 86400.0]
+noise = [0.0011, -0.0007, 0.0004, -0.0012, 0.0009, 0.0002, -0.0005]
+absolute = [
+    r + 0.35 + 3e-6 * (r - 43200.0) + e for r, e in zip(readings, noise, strict=True)
+]
+model = fit_clock_model(
+    readings,
+    absolute,
+    [0.001] * 7,
+    degree=1,
+    reference_reading=43200.0,
+    relative_epoch="logger",
+    absolute_scale=TimeScale.TAI,
+    absolute_epoch="run start on TAI",
+)
+model.parameters[0]  # 0.350017
+model.parameters[1]  # 2.99623e-06
+model.covariance[1][1] ** 0.5  # 1.23873e-08
+model.chi_squared  # 4.30156
+model.degrees_of_freedom  # 5
+reading = TimeStamp(50000.0, TimeScale.RELATIVE, "logger")
+converted = model.to_absolute(reading, 0.0005)
+converted.stamp.seconds - 50000.0  # 0.370391
+converted.standard_uncertainty  # 0.000638635
+converted.extrapolated  # False
+back, back_sd = model.to_relative(converted.stamp, converted.standard_uncertainty)
+back.seconds  # 50000.0
+back_sd  # 0.000752133
+```
+
+The week dates, the layouts, the offsets with the second 60 and the clock
+model are recorded as [EQ-MEAS-TIME-040] to [EQ-MEAS-TIME-045].
+
+## 115. A smoother and estimated variances of the aging model, and a variance fit from rounded readings
+
+The filter of section 106 gives the sensitivity as it is known after each
+reading. `aging_smoother` runs the Rauch-Tung-Striebel recursion backwards from
+that output and gives the state at every reading time given all the readings,
+so the sensitivity on the day of an early reading profits from the later ones:
+its standard deviation falls and the last state is unchanged. A predicted
+covariance that is singular (a rate that is known and has no noise) is handled
+by a pseudo-inverse, and the tests check the smoothed means and covariances
+against the dense Gaussian conditioning of all states to 1e-10 (the observed
+differences are below 1e-14).
+
+The process variances and the noise variance were inputs in section 106.
+`fit_aging_variances` estimates any subset of them by maximum likelihood: the
+objective is the sum of the log densities of the filter innovations, which is
+the log marginal likelihood of the readings, searched over the log variances
+by a simplex. A process variance whose estimate is zero is reported in
+`boundary` after a refit at zero shows that nothing is lost, and
+`aging_variance_intervals` gives Wald intervals of the others on the log scale
+from a finite-difference Hessian. A record of tens of readings separates the
+variance of the sensitivity from that of the rate only weakly: in a seeded
+study of 30 records of 60 readings the sensitivity variance was a zero estimate
+in 7 records and the rate variance in 2, and the intervals of a short record span orders of magnitude.
+
+Readings that are rounded to a code step are not real numbers. When the step
+is not small against the standard deviation, fitting the rounded values as if
+they were readings adds about `h^2 / 12` to every variance. `quantize_readings`
+maps readings to integer codes, `code_log_likelihood` is the likelihood of the
+codes under a normal error (the probability of each code's interval, with a
+free mean per level), and `fit_variance_from_codes` maximizes it over
+`(a, b)` of the variance function `a + b x^2`; as the step goes to zero it
+tends to the continuous fit of section 106. `quantization_bias_study` fits the
+unrounded readings, the codes and the rounded values on the same simulated
+records.
+
+```python
+import random
+
+from probstat.measurement import (
+    AgingModel,
+    StateProcess,
+    aging_filter,
+    aging_smoother,
+    aging_variance_intervals,
+    fit_aging_variances,
+    fit_variance_from_codes,
+    fit_variance_function,
+    level_statistics,
+    quantize_readings,
+    simulate_aging_record,
+    simulate_level_readings,
+)
+
+model = AgingModel(StateProcess(0.002), StateProcess(0.0005), 0.05)
+times = (0.0, 0.7, 1.5, 2.0, 3.2, 4.1, 5.0)
+inputs = (1.0, 0.5, 2.0, 1.5, 0.8, 1.2, 1.0)
+codes = (1.02, 0.55, 2.1, 1.49, 0.9, 1.31, 1.18)
+state = aging_filter(times, inputs, codes, model, (1.0, 0.02), (0.04, 0.003, 0.01))
+smooth = aging_smoother(state)
+state.means[2][0]  # 1.05183
+smooth.means[2][0]  # 1.03986
+state.covariances[2][0] ** 0.5  # 0.0245545
+smooth.sensitivity(2)[1]  # 0.0208491
+smooth.means[-1][0] == state.means[-1][0]  # True
+
+n_read = 40
+days = tuple(float(k) for k in range(n_read))
+refs = tuple(1.0 + 0.25 * (k % 4) for k in range(n_read))
+truth = AgingModel(StateProcess(4e-4), StateProcess(3e-5), 0.05)
+prior = ((1.0, 0.0), (0.01, 0.0, 1e-4))
+_, record = simulate_aging_record(
+    days, refs, truth, prior[0], prior[1], random.Random(3)
+)
+start = AgingModel(StateProcess(1e-3), StateProcess(1e-4), 0.1)
+fit = fit_aging_variances(days, refs, record, start, prior[0], prior[1])
+fit.sensitivity_variance  # 0.000540031
+fit.rate_variance  # 6.71269e-05
+fit.noise_variance  # 0.00332902
+fit.log_likelihood  # 40.6434
+fit.boundary  # ()
+intervals = aging_variance_intervals(fit, 0.9)
+intervals[0].lower  # 4.45633e-05
+intervals[0].upper  # 0.00654423
+intervals[2].lower  # 0.00173936
+intervals[2].upper  # 0.00637152
+
+levels = (0.5, 1.0, 1.5, 2.0, 2.5)
+raw = simulate_level_readings(levels, [12] * 5, 0.04, 0.02, random.Random(12))
+step = 0.4
+rounded = quantize_readings(raw, step)
+exact = fit_variance_from_codes(levels, rounded, step)
+naive = fit_variance_function(
+    level_statistics(levels, [[step * c for c in g] for g in rounded])
+)
+exact.offset  # 0.0244231
+exact.slope  # 0.0214392
+exact.log_likelihood  # -66.0597
+naive.offset  # 0.0350831
+naive.slope  # 0.0222093
+```
+
+The values above come from one record each, so they show the mechanism and not
+the size of an effect: the offset of the rounded values is larger than that of
+the code likelihood here by 0.0107, against the classical `h^2 / 12 = 0.0133`
+allowance, and the seeded study in the tests puts the same comparison over 24
+records. The smoother, the variance estimates and their intervals, and the
+likelihood of codes are recorded as [EQ-MEAS-INST-030] to [EQ-MEAS-INST-034].
+
+## 116. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -8957,3 +9605,83 @@ has not been made.
 - Reading the MAP of the wrapped study as the maximum-likelihood point: it
   maximises likelihood times prior. A weak prior brings it close, never onto
   it; maximise `SourceInverseProblem.log_likelihood` for the likelihood alone.
+- ONS-m as printed in Algorithm 1 is a valid test martingale but bets against the data; its confidence sequence on 25 draws from Beta(5, 3) has mean final width 0.995, against 0.235 for `convention="ascent"`. Choose the ascent form when power matters.
+- gKelly and the single-strategy bets (LBOW, ONS-m, aGRAPA) are not guaranteed to give an interval; the reported set is the grid hull of the passing candidates, widened by one cell. Only hgKelly and ConBo give intervals.
+- The covariance of a cascade output is first order in the coefficient error and
+  assumes the input and the coefficients are independent; a filter whose
+  coefficients were estimated from the same record has a correlation between
+  the output and the data that `cascade_covariance` does not model, and a
+  coefficient covariance that is large against the distance of a pole to the
+  unit circle is outside the reach of the formula (the output is then far from
+  linear in the coefficients). The dense `N` by `N` covariance needs `O(N^2)`
+  memory (`max_samples = 2000`).
+- A timing error is not an additive noise: the effect on a sample is
+  proportional to the slope, so a delay that is common to all samples gives a
+  fully correlated, rank-one effect and independent jitter an uncorrelated one,
+  and the first-order variance overstates the effect once `omega s` is no longer
+  small (the exact attenuation `exp(-omega^2 s^2 / 2)` saturates). The
+  spectral derivative and the exact shift apply to a periodic record with a
+  whole number of cycles and no content at the Nyquist bin; they are not an
+  interpolation of an arbitrary record.
+- Noise that sits inside the map is not the same as noise added to it:
+  adding `Q` after pushing the state through `f(x, q)` counts the noise twice.
+  Use `non_additive_rts_smoother`, whose default product scheme equals the
+  additive smoothers when `f = f0 + q`, and remember that the booklet's joint
+  scheme does not; the unscented rule with `beta != 0` also biases the variance
+  of interaction terms such as `x q`.
+- A distance-decay or AR(1) covariance has to be positive definite, and two
+  readings at one position or one index give a singular matrix: add an
+  independent variance. A correlation that is assumed but absent costs
+  coverage the other way: fused with the independence assumption the 95 %
+  interval of the example covers about 0.65.
+- The linearized gain is the gain at the prior mean only. For a model that
+  curves over the prior it can be far from the average local gain and from
+  the exact gain (1.62216 against 1.56526 in the curved example), and the
+  Laplace estimate is also an approximation with no known sign; check a
+  nonlinear design against a nested estimate with a large inner size, or a
+  quadrature when the parameter has one or two dimensions. The nested
+  estimate is biased upward and its reported standard error omits that bias,
+  and it can be erratic for a model whose predictions grow quickly in the
+  parameters, because few inner draws then fall near the posterior.
+- Readings with positive correlation carry less information than independent
+  readings and readings with negative correlation carry more, so a design
+  scored with a diagonal noise covariance can be ranked wrongly. A
+  correlation near one makes the covariance numerically singular and is
+  refused. With level-dependent changeover costs identical runs need not be
+  placed together; the search is exact but the number of states is the product
+  of one plus the replicate counts of the distinct points, and a larger design
+  is refused.
+- The score test of a ratio is not exact: with 12 to 30 subjects per arm its
+  size at a nominal 0.025 was 0.0290 to 0.0340 (0.0386 at a margin ratio of
+  0.5), and always on the null boundary. Run `ratio_test_size` for the sample
+  sizes at hand before relying on a borderline decision, and do not read a
+  non-rejection as inferiority.
+- A small p-value of `leakage_permutation_test` says that seen groups are
+  predicted better than unseen ones, not why; groups that are easier to predict
+  and also more often in training give the same signal. A large p-value does
+  not clear the split either: with few groups the exact p-value cannot go below
+  `1 / C(G, k)` (0.0143 for 8 groups with 4 seen), and tied errors make the
+  test conservative.
+- The second `60` of a leap-second day keeps its label in every zone: 23:59:60Z
+  is 05:29:60 at +05:30. A local `05:30:60+05:30` is 00:00:60Z and is refused,
+  as is a second 60 with a one-hour offset. Only fixed offsets in whole
+  minutes are read; a named zone or a daylight-saving rule is not.
+- The uncertainty of a converted time covers the fitted offset, rate and drift
+  and the reading's own uncertainty, not a clock that jumps or changes rate
+  outside the compared span; a reading outside it is flagged `extrapolated`
+  and its uncertainty grows quickly with the drift term. Two converted times
+  share the fitted parameters, so the uncertainty of their difference is not
+  the root of the sum of the two variances: use `elapsed_absolute`. Also, an
+  absolute stamp counted in seconds from 1900 (about 4e9 s) has a float
+  spacing of about 5e-7 s, which limits a round trip through it.
+- A zero estimate of a process variance is a boundary estimate, not a
+  measurement of "no drift": the sensitivity and the rate variances are weakly
+  separated by a short record (7 and 2 zero estimates in 30 simulated records
+  of 60 readings), the Wald intervals of 16 readings span two to three orders
+  of magnitude, and a coverage computed over the records that have an interval
+  is conditional on the estimate being off the boundary.
+- Fitting rounded values `h c` as continuous readings inflates the fitted
+  variance by about `h^2 / 12` when the step is not small against the standard
+  deviation; the code likelihood removes that, but its fit of the levels
+  `a + b x^2` is a separate function and does not extend to the aging filter,
+  which still treats readings as real numbers.

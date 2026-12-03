@@ -1131,6 +1131,100 @@ the mathematics re-derived.
   `InverseStudy`, with a normalized log-likelihood equal to the source one and
   a recorded MAP run that hashes the source graph record and the data),
   EQ-MEAS-SRC-020 to 023, ADR-0236.
+- The other bets of Appendix B of Waudby-Smith and Ramdas in `probstat.design.betting_appendix_b` (ADR-0237): the lower bound on the wealth (`lbow_bet`, `lbow_hindsight_bet`, `lbow_log_lower_bound`), the online Newton step as printed and with the ascent sign (`BetSpec`, `appendix_b_bets`, `appendix_b_log_capital`), diversified, grid and hedged grid Kelly capitals (`dkelly_log_capital`, `gkelly_log_capital`, `hgkelly_log_capital`), the confidence-boundary bets (`conbo_log_capital`, `conbo_confidence_sequence`) and their confidence sequences by grid inversion (`appendix_b_confidence_sequence`), each with or without replacement (EQ-MEAS-PLAN-060 to EQ-MEAS-PLAN-064). Every capital is a martingale by exact enumeration at 1e-14, the sets cover over all 720 orders of a six-point population, and the printed ONS-m update is reported as moving against the data.
+- **Time-domain covariance of an IIR cascade and timing uncertainty**
+  (experimental, ADR-0238). `measurement.iir_cascade_covariance`: the
+  sensitivity recursion of the output of a cascade of second-order sections to
+  the coefficients of every section (derived here), the time-domain output
+  covariance `J U J'` with an optional independent input covariance, the
+  cross-covariance with the coefficients and the joint covariance
+  (`cascade_sensitivity`, `cascade_covariance`, `CascadeCovariance`), checked
+  against central differences of a direct-form recursion, the response
+  covariance of `cascade_frequency_response`, dense products and a seeded
+  simulation. `measurement.timing_uncertainty`: first- and second-order bias
+  and covariance of a delay or of independent jitter from the signal
+  derivatives, the exact Gaussian-error moments of a sum of sinusoids with the
+  attenuation factor and the delay phase uncertainty, and the exact spectral
+  derivative and fractional shift of a periodic band-limited record
+  (`timing_error_moments`, `sinusoid_timing_moments`, `sinusoid_samples`,
+  `jitter_amplitude_factor`, `delay_phase_uncertainty`, `spectral_derivative`,
+  `periodic_shift`, `Sinusoid`, `TimingMoments`), checked against quadrature,
+  exact shifting and simulation.
+- Added `measurement.non_additive_kalman_filter` and
+  `measurement.non_additive_rts_smoother` (Gaussian filters and smoothers for
+  noise inside the transition and observation maps by state augmentation, with
+  the third-degree cubature, unscented or fifth-degree rule, as a product rule
+  that equals the additive smoothers when the noise is additive or the booklet's
+  joint rule), `measurement.augmented_transform`, `measurement.gaussian_rule`
+  with `measurement.GaussianRule`, and `measurement.exponential_decay_covariance`,
+  `measurement.exponential_correlation`, `measurement.ar1_index_covariance` and
+  `measurement.ar1_correlation` (exponential distance-decay and AR(1)-in-index
+  covariance across readings, checked to be positive definite and ready for
+  `correlated_gls_fusion`), EQ-MEAS-FUS-060 to 063, ADR-0239.
+- Added `design.measurement_design_nonlinear` (experimental): the expected
+  information gain of a linear model with a general noise covariance, a
+  covariance builder from standard deviations, a correlation matrix and a
+  shared offset, and the adapter for a measurement-aware problem
+  (`gaussian_information_gain_general_noise`, `correlated_noise_covariance`,
+  `exact_correlated_design_gain`); linearized, Gauss-Newton Laplace and nested
+  Monte Carlo gain of a nonlinear forward model with correlated noise, with
+  the standard error and the declared bias (`linearized_correlated_gain`,
+  `laplace_correlated_gain`, `nested_correlated_gain`,
+  `NonlinearGainEstimate`); and the exact cheapest run order under
+  level-dependent changeover costs by dynamic programming over the counts of
+  the distinct runs (`LevelChangeoverCosts`, `RampCost`,
+  `level_run_order_cost`, `best_level_run_order`) (EQ-MEAS-DES-050 to
+  EQ-MEAS-DES-055, ADR-0240).
+- `measurement.noninferiority_ratio` and `measurement.leakage_permutation`
+  (experimental, ADR-0241, [EQ-MEAS-INT-060], [EQ-MEAS-INT-061],
+  [EQ-MEAS-INT-062], [EQ-MEAS-INT-063], [EQ-MEAS-INT-064]): a score test of a
+  ratio of two proportions against a margin ratio (higher or lower is better)
+  with the null-restricted maximum-likelihood proportions from a quadratic
+  equation, equal to the Rao score statistic and, at a margin of 1, to the
+  pooled test of equal proportions, and the exact size of the test by
+  enumeration over a grid of null proportions (0.0290 at 12 and 12 subjects
+  with a margin ratio of 0.8, 1/8 for the 1 x 1 table by hand); and a
+  permutation test of the mean error of groups seen in training against groups
+  never seen, exact by full enumeration or seeded, to detect information
+  shared between training and test folds, with exact size and power by
+  enumeration of a small discrete design and seeded power on a leaky and a
+  clean design (all derived here and checked by independent routes).
+- ISO 8601 week dates, the basic format and time stamps with a UTC offset
+  (`measurement.time_calendar`, ADR-0242): `iso_week_date`, `date_from_week` and
+  `weeks_in_iso_year` equal `date.isocalendar` and `date.fromisocalendar` for
+  all 73414 days of 1900 to 2100; `parse_iso8601_date`, `format_iso8601_date`
+  and `parse_iso8601` read and write the extended and the basic layout (never
+  mixed) of calendar dates, week dates and times with an offset `Z`, `+hh`,
+  `+hh:mm` or `+hhmm`; an `OffsetReading` converts to UTC by shifting the
+  minute so that the second 60 of the 27 leap-second days of the shipped IANA
+  table is read and written in other zones (2016-12-31T23:59:60Z is
+  2017-01-01T05:29:60+05:30), with `offset_text_to_tai` and
+  `tai_to_offset_text` for round trips through TAI; the calendar rules are
+  classical and were not read, and layouts that were not read are refused.
+  And a clock model between a relative clock and an absolute scale
+  (`measurement.clock_model`, ADR-0242): `fit_clock_model` fits offset, rate
+  and drift by weighted or generalised least squares (equal to an exact
+  rational solution at 1e-12), `ClockModel.to_absolute` converts a reading
+  with the propagated uncertainty and an extrapolation flag, `to_relative`
+  inverts it and `elapsed_absolute` gives the time between two readings with
+  the shared parameters, checked by finite differences and a seeded coverage
+  simulation of 4000 refits. EQ-MEAS-TIME-040 to EQ-MEAS-TIME-045.
+- A smoother, estimated variances of the aging model and a variance fit from
+  rounded readings (`measurement.instrument_chain_estimation`, ADR-0243):
+  `aging_smoother` is the Rauch-Tung-Striebel recursion on the output of
+  `aging_filter` (the dense Gaussian conditioning to 1e-10, a pseudo-inverse
+  for a singular predicted covariance); `fit_aging_variances` maximizes the
+  innovations likelihood over the process variances of the sensitivity and the
+  rate and the noise variance (any subset, zero process variances reported as
+  boundary estimates) and `aging_variance_intervals` and
+  `aging_variance_study` give Wald intervals on the log scale and a seeded
+  study of bias and coverage; `quantize_readings`, `code_log_likelihood` and
+  `fit_variance_from_codes` fit the variance function `a + b x^2` from codes
+  with the interval probabilities of the rounding (the continuous fit as the
+  step goes to zero, a grid with golden-section level means) and
+  `quantization_bias_study` compares it with fitting the rounded values as
+  readings. EQ-MEAS-INST-030 to EQ-MEAS-INST-034. The aging model with
+  rounded readings is not implemented.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

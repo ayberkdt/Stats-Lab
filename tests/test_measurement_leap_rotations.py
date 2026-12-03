@@ -853,5 +853,33 @@ class AttitudeUncertainty(unittest.TestCase):
                     )
 
 
+class FractionRounding(unittest.TestCase):
+    """A fraction that rounds up to a whole second keeps the second it belongs to."""
+
+    def test_fraction_near_one_is_held_below_the_next_second(self) -> None:
+        """0.9999996 s is written .999999, not .000000."""
+        cal = UtcCalendar(date(2016, 12, 31), 23, 59, 60, 0.9999996)
+        self.assertEqual(cal.isoformat(), "2016-12-31T23:59:60.999999Z")
+        cal = UtcCalendar(date(2020, 1, 1), 1, 2, 3, 0.9999999999)
+        self.assertEqual(cal.isoformat(), "2020-01-01T01:02:03.999999Z")
+
+    def test_fraction_is_rounded_to_the_nearest_microsecond(self) -> None:
+        """Six digits, rounded to the nearest microsecond."""
+        cal = UtcCalendar(date(2020, 1, 1), 1, 2, 3, 0.1234565)
+        text = cal.isoformat()
+        self.assertTrue(text.startswith("2020-01-01T01:02:03.12345"))
+        self.assertEqual(len(text), len("2020-01-01T01:02:03.123456Z"))
+        cal = UtcCalendar(date(2020, 1, 1), 1, 2, 3, 0.25)
+        self.assertEqual(cal.isoformat(), "2020-01-01T01:02:03.250000Z")
+
+    def test_round_trip_of_six_digit_fractions(self) -> None:
+        """Parsing and writing six-digit fractions returns the text."""
+        rng = random.Random(20261203)
+        for _ in range(500):
+            micro = rng.randrange(1, 1000000)
+            text = f"2016-12-31T23:59:60.{micro:06d}Z"
+            self.assertEqual(parse_iso8601_utc(text).isoformat(), text)
+
+
 if __name__ == "__main__":
     unittest.main()

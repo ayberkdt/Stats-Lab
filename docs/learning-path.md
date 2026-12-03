@@ -511,7 +511,12 @@ reduction for the gain study (sections 95 to 101), and bounded mixtures and
 crossover trials, probability boxes under dependence bounds, interval-censored
 records and Brownian drift, delay under autocorrelation, noise parameters and
 aging, lot risks and the requirement report, and covariance designs with a
-source likelihood as an inverse study (sections 102 to 108).
+source likelihood as an inverse study (sections 102 to 108), and the other
+betting strategies, the covariance of an uncertain IIR cascade with timing
+uncertainty, non-additive smoothers and correlation builders, nonlinear gain
+and changeover costs, noninferiority for a ratio and a leakage test, week dates
+and a clock model, and an aging smoother with quantized codes (sections 109 to
+115).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)
