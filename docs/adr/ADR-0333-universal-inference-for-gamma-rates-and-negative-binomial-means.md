@@ -63,8 +63,16 @@ by independent routes in the tests.
   tests with non-integer shapes 0.7 and 2.5 would fail if that routine began
   to require integers.
 - The negative binomial sampler of the study inverts the cdf one probability
-  at a time and is capped at one million steps per draw; the true mean is
-  limited to 500.
+  at a time. It stops when the geometric bound on the remaining mass cannot
+  move the cdf, and raises `RuntimeError` when the probabilities lose mass or
+  a draw exceeds one million steps; the true mean is limited to 500.
+- The negative binomial denominator and plug-in numerator use `log1p` and the
+  mean form, so a size of 1e17 is finite; the mixture numerator uses `lgamma`
+  differences that cancel at huge sizes, so it is refused when size times
+  readings exceeds 1e8. A gamma shape whose product with the number of
+  readings overflows is refused, and non-finite log e-values raise.
+- A gamma draw that underflows to zero (shapes near 0.01) is replaced by the
+  smallest positive float in the study.
 
 ## Verification evidence
 
@@ -93,10 +101,10 @@ expected number is recomputed in the test file; Python 3.12 under pytest and
   (mixture) for the simple null and 0.894 and 0.812 for the null `lambda <=
   lambda_0`; for two readings the simple-null values equal 1 to three places.
   Exact enumeration of count paths (`r` 2, `mu_0` 1, counts up to 24, prior
-  (20, 10)): simple null 0.99999999998, 0.99999999977 (plug-in, `n` 1, 2),
-  0.99999969, 0.99999937, 0.99999906 (mixture, `n` 1, 2, 3), the deficit
-  being the omitted tail, and 0.7531, 0.7798 and 0.7491, 0.7764, 0.7893 for
-  the null `mu <= mu_0`.
+  (14, 10) with mean 0.583 against `p_0` 0.667): simple null 0.99999999513,
+  0.99999995292 (plug-in, `n` 1, 2), 0.99998620, 0.99997248, 0.99995883
+  (mixture, `n` 1, 2, 3), the deficit being the omitted tail, and 0.8110,
+  0.8576 and 0.8055, 0.8531, 0.8752 for the null `mu <= mu_0`.
 - Type I error (800 sequences of 40 readings, `alpha` 0.1, seed 17, crossing
   rate at most `alpha` plus 4 MCSE asserted): gamma `k` 2.5, rate 1 on the
   boundary 0.030 (plug-in) and 0.016 (mixture) for the null `lambda <= 1`,
@@ -125,9 +133,18 @@ expected number is recomputed in the test file; Python 3.12 under pytest and
   direction, an offset in the failure term, the size dropped from the plug-in
   or from the Beta mixture, the shape replaced by 1, a wrong `p_0`, a wrong
   gamma scale in the sampler and the one-sided denominator replaced by the
-  two-sided one. A wrong negative binomial recursion in the sampler made the
-  study run without end rather than fail an assertion, and was stopped by
-  hand.
+  two-sided one. A sampler recursion that loses mass first ran for a very long
+  time, bounded only at 10^6 steps per draw; it now raises `RuntimeError`
+  (checked on a copy of the recursion with `(x + r - 0.5)`) and the sampler
+  has its own test: mean within 4 MCSE and a binned chi-square within 4
+  standard deviations of its degrees of freedom at (`r`, `mu`) of (2, 3) and
+  (0.7, 2) with 20000 draws each, and a test that a start probability that is
+  too small raises.
+- Edge cases: a gamma shape of 0.01 runs, a size of 1e17 is finite (plug-in
+  values equal those at 1e14 within 1e-9 when the prior is scaled with the
+  size) and the mixture and a shape of 1e308 are refused with `ValueError`.
+  The type I tests bound the crossing rate by `alpha` plus 4 times
+  `sqrt(alpha (1 - alpha) / R)`.
 
 References: [EQ-MEAS-PLAN-120], [EQ-MEAS-PLAN-121], [EQ-MEAS-PLAN-122],
 [EQ-MEAS-PLAN-110], [EQ-MEAS-PLAN-091].

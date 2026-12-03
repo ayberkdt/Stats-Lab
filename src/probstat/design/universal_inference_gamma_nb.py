@@ -15,8 +15,9 @@ cancels between numerator and denominator, leaving the kernel ``lambda^k
 exp(-lambda x)``. This is the kernel ``lambda^(k_i) exp(-lambda t_i)`` of the
 Poisson and exponential module with ``(k_i, t_i) = (k, x_i)`` (the
 exponential reading is the case ``k = 1``). The kernel code of that module
-only ever multiplies and divides the event count and never requires it to be
-an integer, so it is called unchanged with the real count ``k`` per reading.
+uses the event count only in real arithmetic (products, quotients, sums,
+``lgamma(a + K_n)`` and ``x log y``) and never as an index or a factorial, so
+it is called unchanged with the real count ``k`` per reading.
 With ``K_n = k n`` and ``T_n = sum x_i`` the log e-value is
 
 ``log E_n = A_n - (K_n log q - q T_n)``,
@@ -106,7 +107,6 @@ from .universal_inference_one_sided import (
     UniversalProcess,
     _alternative,
     _process,
-    _xlogy,
 )
 from .universal_inference_rates import (
     _exponential_inputs,
@@ -131,6 +131,7 @@ _MODELS = ("gamma", "negative-binomial")
 _MAX_REPLICATIONS = 1_000_000
 _MAX_MEAN = 500.0
 _MAX_DRAW = 1_000_000
+_MAX_MIXTURE_MASS = 1.0e8
 _DEFAULT_LEVELS = (0.1, 0.25, 0.5, 0.75, 0.9)
 
 
@@ -167,14 +168,18 @@ def _gamma_inputs(waits: Sequence[float], shape: float) -> tuple[list[float], fl
 
     Raises:
         ValueError: If there are no readings, one is not positive and finite,
-            or the shape is not positive and finite.
+            the shape is not positive and finite, or the shape times the
+            number of readings overflows.
 
     References:
         [EQ-MEAS-PLAN-120]. No mathematical equation is evaluated.
 
     """
     times = _exponential_inputs(waits)[1]
-    return times, _positive(shape, "shape")
+    k = _positive(shape, "shape")
+    if not math.isfinite(k * len(times)):
+        raise ValueError("shape times the number of readings must be finite")
+    return times, k
 
 
 def _nb_inputs(counts: Sequence[float], size: float) -> tuple[list[int], float]:
@@ -224,8 +229,9 @@ def _gamma_numerator(
 def _shape_counts(shape: float, n: int) -> Sequence[int]:
     """Return the shape repeated as the event count of each reading.
 
-    The kernel code multiplies and divides the count and never needs an
-    integer, so a real count is passed under the integer annotation.
+    The kernel code uses the count only in real arithmetic (products,
+    quotients, sums, ``lgamma`` of a sum and ``x log y``) and never as an
+    index, so a real count is passed under the integer annotation.
 
     Args:
         shape: Known shape ``k``.
@@ -323,14 +329,16 @@ def gamma_rate_log_e_process(
     a = _positive(prior_shape, "prior_shape")
     b = _positive(prior_rate, "prior_rate")
     null = _positive(null_rate, "null_rate")
-    return _log_e_core(
-        _shape_counts(k, len(times)),
-        times,
-        null,
-        _alternative(alternative),
-        a,
-        b,
-        _numerator_kind(numerator),
+    return _finite_logs(
+        _log_e_core(
+            _shape_counts(k, len(times)),
+            times,
+            null,
+            _alternative(alternative),
+            a,
+            b,
+            _numerator_kind(numerator),
+        )
     )
 
 
@@ -382,6 +390,28 @@ def gamma_rate_e_process(
     return _process(logs, null_rate, side, level)
 
 
+def _finite_logs(values: Sequence[float]) -> tuple[float, ...]:
+    """Return the log e-values after checking that they are finite.
+
+    Args:
+        values: ``log E_n`` for each ``n``.
+
+    Returns:
+        The values as a tuple.
+
+    Raises:
+        ValueError: If a value is NaN or infinite (inputs too extreme).
+
+    References:
+        [EQ-MEAS-PLAN-120], [EQ-MEAS-PLAN-121]. No mathematical equation is
+        evaluated.
+
+    """
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError("the log e-value is not finite for these inputs")
+    return tuple(values)
+
+
 def _log_beta(x: float, y: float) -> float:
     """Return the log Beta function.
 
@@ -418,6 +448,11 @@ def _nb_numerator(
         [EQ-MEAS-PLAN-121].
 
     """
+    if kind == "mixture" and size * len(counts) > _MAX_MIXTURE_MASS:
+        raise ValueError(
+            "the mixture numerator needs size times readings of at most "
+            f"{_MAX_MIXTURE_MASS:g} (lgamma cancels); use the plug-in numerator"
+        )
     out: list[float] = []
     sums: list[int] = []
     acc = 0.0
@@ -427,8 +462,10 @@ def _nb_numerator(
         if kind == "plugin":
             successes = a + size * i
             failures = b + total
-            norm = math.log(successes + failures)
-            acc += size * (math.log(successes) - norm) + x * (math.log(failures) - norm)
+            whole = successes + failures
+            # log(successes / whole) through log1p keeps a huge size exact
+            acc += size * math.log1p(-failures / whole)
+            acc += x * math.log(failures / whole)
         total += x
         if kind == "mixture":
             acc = _log_beta(a + size * (i + 1), b + total) - log_prior
@@ -457,51 +494,42 @@ def _nb_prior(a: float, b: float) -> tuple[float, float]:
     return _positive(a, "prior_a"), _positive(b, "prior_b")
 
 
-def _success_probability(size: float, mean: float) -> float:
-    """Return the success probability of a negative binomial mean.
-
-    Args:
-        size: Known size ``r``.
-        mean: Mean ``mu``, positive.
-
-    Returns:
-        ``r / (r + mu)``.
-
-    References:
-        [EQ-MEAS-PLAN-121].
-
-    """
-    return size / (size + mean)
-
-
 def _nb_log_null_max(
-    n: int, total: int, size: float, p0: float, alternative: str
+    n: int, total: int, size: float, mu0: float, alternative: str
 ) -> float:
     """Return the log of the kernel maximised over the null.
+
+    The kernel ``r n log q + S_n log(1 - q)`` is evaluated from the mean
+    ``m`` of the maximiser through ``log q = -log1p(m / r)`` and ``log(1 - q)
+    = log m - log r - log1p(m / r)``, so a very large size stays finite.
 
     Args:
         n: Number of readings.
         total: Running sum ``S_n``.
         size: Known size ``r``.
-        p0: Success probability at the null mean.
+        mu0: Null mean boundary.
         alternative: The direction of the alternative.
 
     Returns:
-        ``r n log q + S_n log(1 - q)`` at ``q = p_0`` (two-sided),
-        ``max(r n / (r n + S_n), p_0)`` (``"greater"``, null mean at most
-        ``mu_0``) or ``min(r n / (r n + S_n), p_0)`` (``"less"``).
+        The kernel at the mean ``mu_0`` (two-sided), ``min(S_n / n, mu_0)``
+        (``"greater"``, null mean at most ``mu_0``) or ``max(S_n / n,
+        mu_0)`` (``"less"``); ``q = r / (r + m)`` is ``max(r n / (r n +
+        S_n), p_0)`` or ``min(...)`` in the success probability.
 
     References:
         [EQ-MEAS-PLAN-121].
 
     """
-    q = p0
-    free = size * n / (size * n + total)
+    m = mu0
     if alternative == "greater":
-        q = max(free, p0)
+        m = min(total / n, mu0)
     elif alternative == "less":
-        q = min(free, p0)
-    return _xlogy(size * n, q) + _xlogy(total, 1.0 - q)
+        m = max(total / n, mu0)
+    shift = math.log1p(m / size)
+    out = -size * n * shift
+    if total:
+        out += total * (math.log(m) - math.log(size) - shift)
+    return out
 
 
 def negative_binomial_log_numerator(
@@ -585,10 +613,11 @@ def negative_binomial_log_e_process(
     mu0 = _positive(null_mean, "null_mean")
     side = _alternative(alternative)
     nums, sums = _nb_numerator(events, r, a, b, _numerator_kind(numerator))
-    p0 = _success_probability(r, mu0)
-    return tuple(
-        a_n - _nb_log_null_max(n, s, r, p0, side)
-        for n, (a_n, s) in enumerate(zip(nums, sums, strict=True), start=1)
+    return _finite_logs(
+        [
+            a_n - _nb_log_null_max(n, s, r, mu0, side)
+            for n, (a_n, s) in enumerate(zip(nums, sums, strict=True), start=1)
+        ]
     )
 
 
@@ -774,6 +803,9 @@ def _checked_checkpoints(
 def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
     """Draw a negative binomial count by inversion of one uniform.
 
+    The loop stops once the geometric bound on the remaining mass cannot move
+    the cdf any more.
+
     Args:
         rng: Seeded generator.
         size: Size ``r``.
@@ -781,8 +813,11 @@ def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
         log_p0: ``r log p``, at least ``-500`` (the mean is at most 500).
 
     Returns:
-        The smallest ``x`` whose cdf reaches the uniform draw (capped at
-        1000000).
+        The smallest ``x`` whose cdf reaches the uniform draw.
+
+    Raises:
+        RuntimeError: If the probabilities do not add up to one (the cdf
+            stalls below one) or the draw exceeds 1000000.
 
     References:
         [EQ-MEAS-PLAN-122].
@@ -792,8 +827,17 @@ def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
     pk = math.exp(log_p0)
     cdf = pk
     x = 0
-    while u > cdf and x < _MAX_DRAW:
-        pk *= (x + size) / (x + 1.0) * (1.0 - p)
+    q = 1.0 - p
+    while u > cdf:
+        ratio = (x + size) / (x + 1.0) * q
+        bound = max(ratio, q)
+        if ratio < 1.0 and cdf + pk * bound / (1.0 - bound) == cdf:
+            if cdf < 1.0 - 1e-9:
+                raise RuntimeError("negative binomial probabilities lose mass")
+            break
+        if x >= _MAX_DRAW:
+            raise RuntimeError("negative binomial draw exceeded the step cap")
+        pk *= ratio
         x += 1
         cdf += pk
     return x
@@ -986,7 +1030,8 @@ def simulate_gamma_nb_study(
     stops: list[int | None] = []
     for _ in range(reps):
         if name == "gamma":
-            x = [rng.gammavariate(k, 1.0 / truth) for _ in range(n)]
+            # a tiny shape can underflow to 0.0; the kernel needs a positive reading
+            x = [max(rng.gammavariate(k, 1.0 / truth), math.ulp(0.0)) for _ in range(n)]
         else:
             x = [float(_nb_draw(rng, k, p_true, log_p0)) for _ in range(n)]
         logs = _record_log_e(name, x, k, null, side, prior, kind)

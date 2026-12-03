@@ -48,6 +48,7 @@ from probstat.design import (
     negative_binomial_log_numerator,
     simulate_gamma_nb_study,
 )
+from probstat.design.universal_inference_gamma_nb import _nb_draw
 
 REL = 1e-12
 SIDES = ("two-sided", "greater", "less")
@@ -570,7 +571,7 @@ class ExpectationOfTheEValue(unittest.TestCase):
                         size=r,
                         alternative=side,
                         numerator=kind,
-                        prior_a=20.0,
+                        prior_a=14.0,
                         prior_b=10.0,
                     )[-1]
                     for side in ("two-sided", "greater")
@@ -583,7 +584,8 @@ class ExpectationOfTheEValue(unittest.TestCase):
             self.assertGreater(math.fsum(prob), 1.0 - 1e-9)
             # simple null: expectation one up to the omitted paths
             self.assertLessEqual(two, 1.0 + 1e-12)
-            self.assertGreater(two, 1.0 - 1e-6)
+            # the mixture law has a polynomial tail beyond the cap (up to 5e-5)
+            self.assertGreater(two, 1.0 - 1e-4)
             # one-sided null: below the two-sided value, strictly below one
             self.assertLessEqual(one, two + 1e-12)
             self.assertLess(one, 1.0 - 1e-3)
@@ -678,7 +680,9 @@ class SimulationValidityAndPower(unittest.TestCase):
                 seed=17,
                 numerator=kind,
             )
-            self.assertLessEqual(study.rejection_rate, 0.1 + 4.0 * study.rejection_mcse)
+            # Monte Carlo error at the bound alpha, the scale under the null
+            mcse = math.sqrt(0.1 * 0.9 / BOUNDARY_REPS)
+            self.assertLessEqual(study.rejection_rate, 0.1 + 4.0 * mcse)
 
     def test_gamma_type_one_error(self) -> None:
         """At the boundary and inside the null of both one-sided nulls."""
@@ -735,9 +739,8 @@ class SimulationValidityAndPower(unittest.TestCase):
                 replications=200,
                 seed=23,
             )
-            self.assertLessEqual(
-                wrong.rejection_rate, 0.05 + 4.0 * wrong.rejection_mcse
-            )
+            mcse = math.sqrt(0.05 * 0.95 / 200)
+            self.assertLessEqual(wrong.rejection_rate, 0.05 + 4.0 * mcse)
 
     def replicate(
         self, model: str, known: float, truth: float, null: float, side: str
@@ -804,6 +807,86 @@ class SimulationValidityAndPower(unittest.TestCase):
         """The negative binomial study equals a recomputation from the same draws."""
         self.replicate("negative-binomial", 2.0, 5.0, 2.0, "greater")
         self.replicate("negative-binomial", 1.5, 0.6, 3.0, "less")
+
+
+class SamplerAndEdgeCases(unittest.TestCase):
+    """The negative binomial sampler and extreme arguments."""
+
+    def test_sampler_distribution(self) -> None:
+        """Mean and binned chi-square of 20000 draws against the pmf."""
+        for r, mu, seed in ((2.0, 3.0, 71), (0.7, 2.0, 72)):
+            p = r / (r + mu)
+            rng = random.Random(seed)
+            n = 20000
+            draws = [_nb_draw(rng, r, p, r * math.log(p)) for _ in range(n)]
+            mean = math.fsum(draws) / n
+            mcse = math.sqrt((mu + mu * mu / r) / n)
+            self.assertLess(abs(mean - mu), 4.0 * mcse)
+            probs: list[float] = []
+            while sum(probs) < 1.0 - 1e-3 and len(probs) < 60:
+                probs.append(math.exp(log_nb_pmf(len(probs), r, p)))
+            edge = len(probs)
+            probs.append(1.0 - math.fsum(probs))
+            counts = [0] * len(probs)
+            for d in draws:
+                counts[min(d, edge)] += 1
+            stat = math.fsum(
+                (c - n * q) ** 2 / (n * q)
+                for c, q in zip(counts, probs, strict=True)
+                if n * q >= 5.0
+            )
+            df = sum(1 for q in probs if n * q >= 5.0) - 1
+            self.assertLessEqual(abs(stat - df), 4.0 * math.sqrt(2.0 * df))
+
+    def test_sampler_fails_fast_when_mass_is_lost(self) -> None:
+        """A start probability that is too small raises instead of spinning."""
+        r, mu = 2.0, 3.0
+        p = r / (r + mu)
+        rng = random.Random(1)
+        lost = r * math.log(p) + math.log(0.5)
+        with self.assertRaises(RuntimeError):
+            for _ in range(200):
+                _nb_draw(rng, r, p, lost)
+
+    def test_small_gamma_shape_study_runs(self) -> None:
+        """A shape of 0.01 underflows some draws to zero and still runs."""
+        study = simulate_gamma_nb_study(
+            "gamma", 0.01, 0.5, 1.0, 50, replications=1000, seed=1
+        )
+        self.assertTrue(0.0 <= study.rejection_rate <= 1.0)
+        self.assertEqual(study.replications, 1000)
+
+    def test_huge_size_stays_finite_and_is_stable(self) -> None:
+        """A size of 1e17 gives finite values that agree with 1e14."""
+        counts = [1, 0, 2]
+        for side in SIDES:
+            got = [
+                negative_binomial_log_e_process(
+                    counts,
+                    2.0,
+                    size=r,
+                    alternative=side,
+                    prior_a=r,
+                    prior_b=1.0,
+                )
+                for r in (1e17, 1e14)
+            ]
+            for a, b in zip(got[0], got[1], strict=True):
+                self.assertTrue(math.isfinite(a))
+                self.assertLess(abs(a - b), 1e-9)
+            plain = negative_binomial_log_e_process(
+                counts, 2.0, size=1e17, alternative=side
+            )
+            self.assertTrue(all(math.isfinite(v) for v in plain))
+        with self.assertRaises(ValueError):
+            negative_binomial_log_e_process(counts, 2.0, size=1e17, numerator="mixture")
+
+    def test_huge_shape_is_refused(self) -> None:
+        """A shape whose product with the readings overflows is refused."""
+        with self.assertRaises(ValueError):
+            gamma_rate_log_e_process([1.0, 2.0], 1.0, shape=1e308)
+        with self.assertRaises(ValueError):
+            gamma_rate_log_numerator([1.0, 2.0], shape=1e308)
 
 
 class Refusals(unittest.TestCase):
