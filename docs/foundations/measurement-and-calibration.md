@@ -9647,7 +9647,500 @@ fit.cumulative_incidence(1, 2.0)  # 0.328325
 fit.cumulative_incidence(0, 2.0) + fit.cumulative_incidence(1, 2.0)  # 0.824954
 ```
 
-## 130. How the numbers in this guide are checked
+## 130. Ordinal and reduced-precision dates, a clock that was stepped, and the error of an extrapolated time
+
+A record may carry a date as the day of the year (`2024-366`, or `2024366`
+without the separator) or with less precision than a day: `2024-02` for a
+month, `2024` for a year, `20` for a century. `parse_ordinal_date` returns the
+calendar date [EQ-MEAS-TIME-060]; `parse_reduced_date` returns a `DayInterval`,
+the closed interval of days the text stands for, whose `days` counts both ends
+(29 for `2024-02`, 36525 for the century `20` because the year 2000 is a leap
+year) [EQ-MEAS-TIME-061]. `format_reduced_date` writes an interval back only
+when it is exactly one month, one year or one century. The calendar rules are
+classical and were not read from the standard; the library checks them against
+`datetime` and `calendar` for every day of 1900 to 2100 and refuses what it
+cannot place (`YYYYMM`, the century `00`, year 0, a day 366 in a common year).
+
+A relative clock that was set at a known reading has a separate offset after
+each step and the same rate: `fit_stepped_clock_model` fits one offset per
+segment and a common rate (and drift, `degree=2`) by weighted or generalised
+least squares [EQ-MEAS-TIME-062]. `step_size(j)` gives the size of the step
+and its uncertainty from the covariance of the two neighbouring offsets, so
+the correlation of the fit is respected. With no step epoch the fit is the
+fit of `fit_clock_model`.
+
+A fitted polynomial describes the clock on the span of the comparisons only.
+Beyond the last comparison, at a distance `h`, a frequency that follows a random
+walk of intensity `q` (the variance of the frequency change per second, in
+1/s) adds the variance `q h^3 / 3` to the uncertainty of the parameters
+[EQ-MEAS-TIME-063]. `to_absolute(stamp, frequency_walk=q)` returns the total and
+its two parts. The intensity is given, not estimated: the comparisons of one
+run cannot reveal how the frequency will wander after it.
+
+```python
+from datetime import date
+
+from probstat.foundations.timescales import TimeScale, TimeStamp
+from probstat.measurement import (
+    fit_stepped_clock_model,
+    format_ordinal_date,
+    format_reduced_date,
+    parse_ordinal_date,
+    parse_reduced_date,
+)
+
+parse_ordinal_date("2024-366").isoformat()  # 2024-12-31
+format_ordinal_date(date(2024, 3, 1), basic=True)  # 2024061
+february = parse_reduced_date("2024-02")
+february.days  # 29
+parse_reduced_date("20").days  # 36525
+format_reduced_date(february)  # 2024-02
+
+readings = [
+    0.0,
+    6000.0,
+    14000.0,
+    22000.0,
+    29000.0,
+    36000.0,
+    44000.0,
+    52000.0,
+    60000.0,
+    70000.0,
+    80000.0,
+]
+steps = (30000.0, 64000.0)
+offsets = (0.35, 0.80, 0.52)
+noise = [
+    0.0011,
+    -0.0007,
+    0.0004,
+    -0.0012,
+    0.0009,
+    0.0002,
+    -0.0005,
+    0.0008,
+    -0.0010,
+    0.0003,
+    0.0006,
+]
+absolute = [
+    r + offsets[sum(s <= r for s in steps)] + 3.0e-6 * (r - 40000.0) + e
+    for r, e in zip(readings, noise, strict=True)
+]
+model = fit_stepped_clock_model(
+    readings, absolute, steps, [0.001] * 11, degree=1, reference_reading=40000.0
+)
+model.parameters[0]  # 0.349715
+model.step_size(1)[0]  # 0.450279
+model.step_size(1)[1]  # 0.00130131
+model.step_size(2)[0]  # -0.279022
+model.degrees_of_freedom  # 7
+inside = model.to_absolute(
+    TimeStamp(50000.0, TimeScale.RELATIVE, "relative clock"), frequency_walk=1e-18
+)
+beyond = model.to_absolute(
+    TimeStamp(110000.0, TimeScale.RELATIVE, "relative clock"), frequency_walk=1e-18
+)
+inside.standard_uncertainty  # 0.000504335
+beyond.distance  # 30000
+beyond.parameter_uncertainty  # 0.00135398
+beyond.model_error  # 0.003
+beyond.standard_uncertainty  # 0.00329139
+```
+
+Inside the span only the parameters count (0.50 ms); 30000 s beyond it the
+parameters give 1.35 ms and the walk 3.00 ms, so the model error is the larger
+part and an interval built from the parameters alone would be too narrow by a
+factor of 2.4.
+
+## 131. Non-normal readings and correlated input posteriors
+
+The Bayesian evaluation of section 116 assumes normal readings and
+independent inputs. Two relaxations are provided. `location_posterior` takes
+readings `x_i = mu + sigma e_i` whose standardized error `e_i` follows a
+Student `t` law with known degrees of freedom (`student_t_errors(nu)`) or a
+Laplace law (`laplace_errors()`), with a known scale or one of the scale priors
+of section 116 (here `sigma` is a scale parameter, not the standard deviation)
+and a flat or normal prior of the location (`normal_location_prior(m, s)`)
+[EQ-MEAS-GUM-070]. The marginal posterior of the location has no closed form;
+it is a mixture over quadrature nodes of `log sigma`, tabulated on a grid and
+read through `mean`, `standard_deviation`, `cdf`, `quantile`, the shortest
+`interval` and `sample` [EQ-MEAS-GUM-071]. The marginal has a power tail, so a
+small `n` with a scale prior that falls slowly gives no variance (`None`) and,
+for `n + k - 1 <= 1`, no posterior. `rectangular_posterior` handles readings
+uniform on `[mu - a, mu + a]` exactly: given `a` the location is uniform on
+`c +- (a - R)` with `c` the midrange and `R` the half-range, and with a
+log-uniform prior on an unknown `a` the density is
+`(R + |mu - c|)^-n` up to a constant [EQ-MEAS-GUM-072]. As the degrees of
+freedom grow the `t` posterior tends to the normal-readings posterior with the
+same scale prior, here with a difference of about `0.014 / nu` in the standard
+deviation [EQ-MEAS-GUM-073].
+
+Inputs that share a calibration are correlated. `gaussian_joint_posterior`
+takes the means with a covariance, or with standard uncertainties and a
+correlation matrix; `straight_line_posterior` gives the joint posterior of the
+intercept and slope of a straight-line fit [EQ-MEAS-GUM-076], and
+`joint_posterior_from_samples` the Gaussian that matches joint draws.
+`propagate_correlated_quadrature` propagates it through a model of one to
+three inputs by a tensor Gauss-Hermite rule on `x = m + L z` and returns the
+mean, standard deviation and skewness [EQ-MEAS-GUM-074];
+`propagate_correlated_sampling` and `propagate_joint_samples` return a sampled
+summary with batch standard errors [EQ-MEAS-GUM-075]. With zero correlation
+the quadrature is the independent product rule, and for a linear model it is
+the law of propagation with correlation. The example inverts a calibration
+line: ignoring the correlation of the intercept and the slope (-0.899) triples
+the uncertainty of the abscissa read from an ordinate of 9.
+
+```python
+from probstat.uq import (
+    gaussian_joint_posterior,
+    laplace_errors,
+    location_posterior,
+    log_uniform_prior,
+    propagate_correlated_quadrature,
+    propagate_correlated_sampling,
+    rectangular_posterior,
+    straight_line_posterior,
+    student_t_errors,
+)
+
+readings = [10.2, 9.8, 10.5, 9.9, 10.1, 10.4, 9.7, 10.0]
+heavy = location_posterior(readings, student_t_errors(4.0), log_uniform_prior())
+laplace = location_posterior(readings, laplace_errors(), log_uniform_prior())
+box = rectangular_posterior(readings, log_uniform_prior())
+line = straight_line_posterior(
+    [1, 2, 3, 4, 5, 6], [2.1, 3.9, 6.2, 7.8, 10.1, 12.3], 0.25
+)
+inverse = lambda a, b: (9.0 - a) / b
+shared = propagate_correlated_quadrature(inverse, line)
+drawn = propagate_correlated_sampling(inverse, line, 20000, 3)
+alone = gaussian_joint_posterior(line.means, uncertainties=line.standard_uncertainties)
+split = propagate_correlated_quadrature(inverse, alone)
+
+heavy.mean  # 10.0628
+heavy.standard_deviation  # 0.120735
+heavy.interval(0.95)[0]  # 9.82629
+heavy.interval(0.95)[1]  # 10.3046
+laplace.standard_deviation  # 0.1213
+laplace.interval(0.95)[0]  # 9.80788
+laplace.interval(0.95)[1]  # 10.2921
+box.standard_deviation  # 0.10328
+box.interval(0.95)[0]  # 9.88635
+box.interval(0.95)[1]  # 10.3137
+line.correlation[0][1]  # -0.898717
+shared.mean  # 4.4512
+shared.standard_deviation  # 0.0575202
+drawn.mean  # 4.45071
+drawn.standard_deviation  # 0.0580167
+split.standard_deviation  # 0.174169
+```
+
+## 132. An estimated within-group correlation and intervals for the destructive layout with operators
+
+Section 100 took the correlation of laboratories that share a reference as known. `fit_group_correlation_consensus` estimates it. With `x ~ N(mu 1, tau^2 C(rho) + diag(u^2))`, where `C` has entry `rho` for two laboratories of one group, the restricted likelihood of the contrasts of `x` is written block by block with the Sherman-Morrison identity, so that no matrix is formed [EQ-MEAS-MSA-050]. It is maximized over `tau^2 >= 0` and `rho` between `-1/(m - 1)` (`m` the largest group) and 1; either parameter can be fixed. The consensus value, its standard uncertainty and its weights are those of `correlated_consensus` at the estimated pair [EQ-MEAS-MSA-051], so with `rho = 0` the fit is the REML consensus. The standard uncertainty is conditional on the pair: with only a few groups the estimates of `tau^2` and `rho` are poor and the interval is too short (0.83 coverage of a nominal 0.95 for five groups in the seeded study of the registry), and `lr_independent`, twice the log-likelihood gain over `rho = 0`, is a statistic whose null law is not chi-square. When `tau^2` is estimated as 0 the correlation is undetermined and `rho` is `nan`.
+
+For the destructive layout of section 117 (operators reading different parts of each batch) the moment estimators of the operator, batch and interaction components are differences of mean squares. `destructive_operator_intervals` gives Satterthwaite intervals for them, for the within component (exactly the chi-square interval of one mean square), for the variance of a reading and for the non-batch sum, and modified large-sample intervals for the sums, whose coefficients are all non-negative [EQ-MEAS-MSA-052]. For a difference the Satterthwaite interval is approximate, and when the estimate is not positive only `[0, U]` is given, `U` bounding the positive part. A component that is truly zero is covered only when its estimate is not positive, and the Satterthwaite interval of the non-batch sum covers 0.88 of seeded studies, so the modified large-sample interval is the one to use for it [EQ-MEAS-MSA-053].
+
+```python
+import random
+
+from probstat.measurement import (
+    correlated_consensus,
+    destructive_operator_intervals,
+    destructive_operator_study,
+    fit_group_correlation_consensus,
+)
+
+x = [10.1, 10.3, 9.8, 10.9, 11.0, 10.7, 10.2, 10.4]
+u = [0.1, 0.15, 0.12, 0.2, 0.1, 0.1, 0.15, 0.1]
+groups = ["A", "A", "A", "B", "B", "B", "C", "C"]
+fit = fit_group_correlation_consensus(x, u, groups)
+known = correlated_consensus(x, u, tau2=fit.tau2, groups=groups, rho=fit.rho)
+indep = fit_group_correlation_consensus(x, u, groups, rho=0.0)
+fit.rho  # 0.86599
+fit.tau2  # 0.181886
+fit.mu  # 10.4109
+fit.u_mu  # 0.240114
+known.mu  # 10.4109
+fit.lr_independent  # 5.3317
+indep.mu  # 10.4208
+indep.u_mu  # 0.146141
+
+rng = random.Random(3)
+effect_o = [rng.gauss(0.0, 1.0) for _ in range(4)]
+effect_b = [rng.gauss(0.0, 1.5) for _ in range(5)]
+y = [
+    [
+        [10.0 + effect_o[i] + effect_b[j] + rng.gauss(0.0, 0.8) for _ in range(3)]
+        for j in range(5)
+    ]
+    for i in range(4)
+]
+study = destructive_operator_study(y)
+iv = destructive_operator_intervals(study)
+iv.satterthwaite["within"].estimate  # 0.811253
+iv.satterthwaite["within"].lower  # 0.546835
+iv.satterthwaite["within"].upper  # 1.32812
+iv.satterthwaite["batch"].estimate  # 1.54769
+iv.satterthwaite["batch"].lower  # 0.543814
+iv.satterthwaite["batch"].upper  # 13.9948
+iv.satterthwaite["operator"].estimate  # 1.12045
+iv.satterthwaite["operator"].lower  # 0.350672
+iv.satterthwaite["operator"].upper  # 17.7926
+iv.satterthwaite["total"].estimate  # 3.38478
+iv.mls["total"].lower  # 2.08472
+iv.mls["total"].upper  # 22.2494
+iv.satterthwaite["operator_interaction_within"].upper  # 7.19604
+iv.mls["operator_interaction_within"].upper  # 16.7528
+```
+
+## 133. A rebalanced betting portfolio and the power of unbalanced designs
+
+A betting capital `K_t(m) = prod (1 + lambda_i (X_i - m))` bets the whole
+capital with one bet at every step. Appendix B.8 of Waudby-Smith and Ramdas
+lets the gambler split the capital among several portions at every step,
+bet each portion separately and add the results, the recursion (48)
+[EQ-MEAS-PLAN-070]. At the mean it is still a nonnegative martingale because
+the weights are predictable and sum to one, so inverting it gives a
+confidence sequence [EQ-MEAS-PLAN-071]. `srp_log_capital` takes the portions
+from bet strategies and the target weights `theta`; `tilt` is a choice made
+here for the weights, `theta_d (K_{t-1}^d)^eta` normalised, where `K^d` is
+the capital of portion `d` alone. With `tilt=0` the capital is brought back
+to `theta` at every step, with `tilt=1` it is never rebalanced and the
+process is the average `sum theta_d K_t^d` printed in the paper (dKelly for
+equal weights). `srp_log_capital_from_rule` takes any rule that returns
+weights and bets from the past.
+
+A planned design is usually not balanced either. `simulate_unbalanced_mixed_power`
+draws a two-arm design with a random intercept, unequal planned numbers of
+visits and a dropout whose logit depends on the last observed response
+(`MarDropout`, missing at random), and tests the arm contrast with the
+REML fit of the library [EQ-MEAS-PLAN-073]. With the variance components
+known the generalized least squares variance and the power of the z test are
+exact for a complete design [EQ-MEAS-PLAN-072], which is the reference the
+simulation is checked against; with dropout the likelihood analysis stays
+unbiased but loses power.
+
+```python
+from probstat.design import (
+    BetSpec,
+    MarDropout,
+    dkelly_log_capital,
+    simulate_unbalanced_mixed_power,
+    srp_log_capital,
+    srp_weights,
+    unbalanced_contrast_variance,
+    unbalanced_known_variance_power,
+)
+
+x = [0.1, 0.7, 0.3, 1.0, 0.0, 0.45, 0.8, 0.2]
+specs = [BetSpec("lbow"), BetSpec("ons", convention="ascent"), BetSpec("agrapa")]
+srp_log_capital(x, 0.4, specs, tilt=0.0)[-1]  # -0.685733
+srp_log_capital(x, 0.4, specs, tilt=0.5)[-1]  # -0.699114
+srp_log_capital(x, 0.4, specs, tilt=1.0)[-1]  # -0.712543
+dkelly_log_capital(x, 0.4, specs)[-1]  # -0.712543
+srp_weights(x, 0.4, specs, tilt=1.0)[-1][0]  # 0.369149
+
+control = (2, 3, 5, 4, 3, 2, 5)
+treated = (4, 2, 5, 3, 5, 3, 4)
+unbalanced_contrast_variance(control, treated, 1.0, 1.0)  # 0.372972
+unbalanced_known_variance_power(control, treated, 1.0, 1.0, 1.5)  # 0.690120
+dropout = MarDropout(-1.2, 0.6, 0.3)
+run = simulate_unbalanced_mixed_power(
+    control,
+    treated,
+    1.0,
+    1.0,
+    1.5,
+    trend=0.2,
+    dropout=dropout,
+    analysis="known",
+    replications=2000,
+    seed=1,
+)
+run.power.power  # 0.598500
+run.power.mcse  # 0.0109612
+run.mean_estimate  # 1.48831
+run.mean_observations  # 29.4370
+```
+
+Setting `analysis="reml"` replaces the known-variance test by the
+REML fit and is about thirty times slower (0.6 ms against 18 ms per data set).
+
+## 134. A line in coloured noise and jackknife intervals of the multitaper estimate
+
+The Slepian eigencoefficients `y_k(f) = sum_n v_k(n) x_n e^(-2 pi i f n)` of section 126 carry two more tools. Both are classical forms of Thomson (1982) and of Thomson and Chave (1991); neither paper was read for this library (only the abstract of the first), so the formulas are derived here and checked by independent routes, not attributed to a page.
+
+A sinusoid at `f0` gives `y_k(f0) = mu U_k` with the taper sum `U_k = sum_n v_k(n)`, which is zero for the odd tapers. The complex regression of the `K` eigencoefficients on the `U_k` through the origin has `mu_hat = sum U_k y_k / sum U_k^2` and a residual sum of squares `SSR`; with the noise eigencoefficients independent and circular, `F = (K - 1) |mu_hat|^2 sum U_k^2 / SSR` follows `F(2, 2K - 2)` under no line, whose upper tail is `(1 + F / (K - 1))^-(K - 1)` [EQ-MEAS-SIG-100]. The residual `SSR / (K - 1)` estimates the noise spectrum at `f0`, so the test needs no spectrum estimate and works in coloured noise. For a real sinusoid `a cos(2 pi f0 n + phi)` the amplitude is `2 |mu_hat|` and the phase `arg mu_hat` (`n` counted from zero), up to a mirror term at `-f0`. With a line of amplitude `a` the statistic is noncentral, `F(2, 2K - 2; delta)` with `delta = a^2 sum U_k^2 / (2 S(f0))`, and `harmonic_f_power` evaluates its tail as a Poisson mixture of binomial tails [EQ-MEAS-SIG-101]. The null law is approximate for a real record (the eigencoefficients have a pseudo-covariance and the spectrum is not flat inside the band): in 1000 seeded records of white and AR(1) noise the sizes at 0.01, 0.05 and 0.10 are within 1.6 Monte Carlo standard errors of the level, and the power of a sinusoid in AR(1) noise is 2.0 and 2.4 standard errors below the flat-spectrum prediction.
+
+The jackknife deletes one taper at a time: `S_(j)` is the weighted mean of the other eigenspectra, `l_J = K ln S - (K - 1) mean(ln S_(j))` is the bias-corrected log estimate and `Var_J = (K - 1) / K sum_j (ln S_(j) - mean)^2` its variance, which is the variance of the mean of the pseudo-values [EQ-MEAS-SIG-102]. The interval for the spectrum is `exp(l_J +- t sqrt(Var_J))` with the Student-t quantile of `K - 1` degrees of freedom, with no spectrum model. In 300 seeded records of 128 samples the 95 % interval of the true AR(1) and AR(2) spectra covers 0.93 to 0.94 of the time (Monte Carlo standard error 0.005), slightly liberal.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    ar_spectrum,
+    harmonic_f_critical,
+    harmonic_f_power,
+    harmonic_f_pvalue,
+    harmonic_f_test,
+    harmonic_noncentrality,
+    jackknife_log_estimate,
+    jackknife_multitaper_psd,
+    slepian_tapers,
+)
+
+rng = random.Random(2024)
+n, f0 = 128, 0.2137
+hist = [0.0]
+for _ in range(n + 300):
+    hist.append(rng.gauss(0.0, 1.0) + 0.5 * hist[-1])
+noise = hist[-n:]
+x = [v + 0.6 * math.cos(2 * math.pi * f0 * i + 0.7) for i, v in enumerate(noise)]
+basis = slepian_tapers(n, 4.0)
+line = harmonic_f_test(x, frequencies=[f0, 0.31], tapers=basis)
+delta = harmonic_noncentrality(0.6, line.taper_sums, ar_spectrum((0.5,), 1.0, f0))
+est = jackknife_log_estimate([1.0, 3.0])
+jk = jackknife_multitaper_psd(noise, 1.0, tapers=basis)
+line.f_statistic[0]  # 21.0416
+line.p_value[0]  # 0.000119319
+line.amplitude[0]  # 0.669548
+line.phase[0]  # 0.706359
+line.noise_level[0]  # 0.663676
+line.f_statistic[1]  # 1.00026
+line.p_value[1]  # 0.396481
+harmonic_f_critical(7, 0.05)  # 3.88529
+harmonic_f_pvalue(10.0, 7)  # 0.00278091
+delta  # 22.9646
+harmonic_f_power(7, delta, 0.05)  # 0.971102
+est.log_jackknife  # 0.836988
+est.log_variance  # 0.301737
+jk.lower[32]  # 0.438542
+jk.density[32]  # 1.32155
+jk.upper[32]  # 4.94876
+2 * ar_spectrum((0.5,), 1.0, 32 / 128)  # 1.6
+```
+
+## 135. Ellipsoidal tolerance regions in three components and whether to read again
+
+A position, an orientation error or a vector of coefficients has a tolerance region that is an ellipsoid, not a box. For a normal true value in `k` components the probability of the region is the distribution function of a quadratic form in normal variables: with the shape matrix `M = L L'` the map `u = L'(x - c)` turns the ellipsoid into a ball about the origin for a normal law of covariance `L' S L`, and a non-negative mixture of chi-square laws with a bounded truncation error gives its probability [EQ-MEAS-CONF-060]. `ellipsoid_probability` returns the value with the bound and the number of terms; at `k = 2` it equals the ellipse integral of section 120 and for a sphere with a centred isotropic law it is a chi-square distribution function. The series needs more terms for an elongated region and for a region far from the law, and `converged` is false when the term limit is reached first, so a far region is flagged and not returned as a silent zero. `ellipsoid_specific_risk` then gives the specific consumer's and producer's risks of one reading from the posterior of the true value, flat or with a normal prior [EQ-MEAS-CONF-061]; the acceptance ellipsoid only sets the flag `accepted`, and the global risks of an ellipsoidal acceptance region are not computed.
+
+The second question is scalar. After a first reading the item is accepted or rejected, or one more reading is bought and the decision is taken on the posterior after both; with a flat prior and equal noise levels that posterior mean is the mean of the two readings. The expected cost of reading again is one integral over the predictive law of the second reading, cut where the action changes [EQ-MEAS-CONF-062], and the first readings at which it pays, with the value of the option under a normal prior, follow from the gain [EQ-MEAS-CONF-063]. The specification may be open at one end. For a two-sided interval the results equal the bivariate normal closed form of `two_sided_retest_value` to rounding.
+
+```python
+from probstat.risk import (
+    Ellipsoid,
+    RetestProblem,
+    ellipsoid_probability,
+    ellipsoid_specific_risk,
+    retest_costs,
+    retest_region,
+    retest_value,
+)
+
+# tolerance: semi-axes 1.0, 0.8 and 0.5 mm about the nominal position
+tolerance = Ellipsoid(
+    (0.0, 0.0, 0.0),
+    ((1.0, 0.0, 0.0), (0.0, 1.5625, 0.0), (0.0, 0.0, 4.0)),
+)
+sigma = ((0.09, 0.02, 0.0), (0.02, 0.04, 0.01), (0.0, 0.01, 0.0225))
+inside = ellipsoid_probability(tolerance, (0.2, -0.1, 0.1), sigma)
+inside.probability  # 0.974124
+inside.terms  # 34
+risk = ellipsoid_specific_risk(
+    (0.4, 0.1, -0.1),
+    tolerance,
+    sigma,
+    prior_mean=(0.0, 0.0, 0.0),
+    prior_covariance=((0.25, 0.0, 0.0), (0.0, 0.25, 0.0), (0.0, 0.0, 0.25)),
+    acceptance=Ellipsoid.ball((0.0, 0.0, 0.0), 0.8),
+)
+risk.conform_probability  # 0.97695
+risk.consumer_risk  # 0.0230501
+risk.accepted  # True
+
+problem = RetestProblem(
+    9.0, 11.0, 5.0, 1.0, 0.6, 0.4, 0.02, prior_mean=10.2, prior_sd=0.9
+)
+retest_costs(9.3, problem).cost_now  # 0.630497
+retest_costs(9.3, problem).cost_with_retest  # 0.298599
+retest_costs(9.3, problem).gain  # 0.331898
+region = retest_region(problem)
+region.intervals[0][0]  # 7.92879
+region.intervals[0][1]  # 11.8934
+value = retest_value(problem)
+value.expected_cost_one_reading  # 0.473024
+value.expected_cost_optional_retest  # 0.285438
+value.value_of_option  # 0.187586
+value.probability_retest  # 0.9234
+```
+
+## 136. The information of a transfer function from a finite record, in time and in frequency
+
+A transfer function with known orders is identified from one record of
+length `T`. Two models are covered: the ARX model `A(q) y = B(q) u + w`, whose
+equation error `w` is stationary ARMA noise, and the output-error model
+`y = B(q)/F(q) u + v`, whose output noise `v` is stationary ARMA noise. The
+noise law is known and the unknowns are the coefficients of the denominator
+and the numerator; the input is a zero-mean stationary random signal that is
+independent of the noise and carries no parameter, and the record starts at
+rest. The exact Fisher information of the record is the expected information
+of `y` given `u` over the input law [EQ-MEAS-DES-071]: it needs only the
+autocovariance of the input and of the noise [EQ-MEAS-DES-070], so a
+random-phase multisine and a Gaussian input with the same covariance give the
+same matrix. The frequency-domain (Whittle-type) information per sample is
+the integral of the same sensitivities over the spectra, `Phi_u / Phi_w` for
+the part driven by the input and a spectrum-free term for the part driven by
+the noise in the ARX model [EQ-MEAS-DES-072]; it is evaluated from rational
+frequency responses and shares no step with the time-domain computation. The
+scaled exact information `I_T / T` approaches it with a gap that fell like
+`1 / T` in the cases tried [EQ-MEAS-DES-073], a measurement and not a proved
+rate. The score of one record comes from difference equations on the data
+[EQ-MEAS-DES-074], and candidate input spectra of equal power are ranked by
+the D and the A criterion of the exact or the asymptotic information
+[EQ-MEAS-DES-075]. The frequency-domain limit is derived here and checked
+numerically; the Toeplitz product limit it rests on is classical and was not
+read. The example ranks ten three-line multisines and one low-pass filtered
+noise: a short record prefers a multisine and a long record, like the limit,
+prefers the filtered noise.
+
+```python
+from probstat.design import (
+    ArmaNoise,
+    TransferFunctionModel,
+    arma_input,
+    convergence_gaps,
+    multisine_frequency_sets,
+    multisine_input,
+    rank_input_spectra,
+)
+
+model = TransferFunctionModel("oe", 1, 1, 1)
+theta = (-0.8, 1.0)
+noise = ArmaNoise(ar=(-0.5,), ma=(0.3,), variance=0.7)
+white = arma_input("white", 1.0)
+exact = model.information(theta, 48, white, noise)
+limit = model.asymptotic_information(theta, white, noise)
+gaps = convergence_gaps(model, theta, white, noise, (12, 24, 48))
+sets = multisine_frequency_sets((0.2, 0.7, 1.2, 1.9, 2.8), 3)
+lowpass = arma_input("lowpass", 1.0, ar=(-0.8,))
+candidates = [multisine_input(f"ms{i}", 1.0, s) for i, s in enumerate(sets)] + [lowpass]
+short = rank_input_spectra(model, theta, candidates, noise, 6)
+long_run = rank_input_spectra(model, theta, candidates, noise, 48)
+in_limit = rank_input_spectra(model, theta, candidates, noise, 1, asymptotic=True)
+exact[0][0] / 48  # 7.35769
+limit[0][0]  # 8.42939
+gaps[0].gap * 12  # 5.77224
+gaps[2].gap * 48  # 5.99229
+short[0].name  # 'ms2'
+short[0].d_value  # 4.89926
+long_run[0].name  # 'lowpass'
+in_limit[0].name  # 'lowpass'
+```
+
+## 137. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -10821,3 +11314,46 @@ has not been made.
   new curve.
 - The coefficient `gamma_j` is a log time ratio, not a hazard ratio unless the shape is one, and the intercept is the scale at `z = 0`: with a covariate far from zero (a temperature in kelvin) the intercept is an extrapolation that is strongly correlated with the coefficients, so centre the covariates; a constant or collinear column gives `covariance = None`.
 - The independence of the latent times of the failure modes cannot be tested from the records, only the cause-specific hazards are determined; the cumulative incidence of a mode is the probability of failing by that mode in the presence of the others, not the probability if the others were removed. A mode with a handful of events has a shape that is hardly determined, and a mode that no record names is reported with `eta = inf` and `beta = nan`, which is not a finding that it cannot happen.
+- A date such as `2024-02` is an interval of 29 days, not the first of the
+  month: comparing it with a day-precision record needs `contains` or the two
+  ends, and `YYYYMM` without a hyphen is refused because it reads like
+  `YYMMDD`.
+- The model error of an extrapolation is added for a `q` you supply and the
+  parameter uncertainty alone is too small beyond the comparisons (in the
+  seeded study 0.60 coverage for a 95 % interval); `q` is not fitted, and a
+  clock that wanders inside the span is not covered by either part.
+- The scale of a Student `t` or Laplace reading is not the standard deviation
+  (`sigma sqrt(nu / (nu - 2))` for the `t` law, `sigma sqrt(2)` for the
+  Laplace law), so a scale prior chosen for a standard deviation is a prior of
+  this scale instead. A moment that does not exist is `None`, never a number,
+  and the shortest interval of a skewed posterior is not symmetric.
+- A normal location prior far from the readings (many posterior widths) is
+  badly resolved by the grid, and a normal location prior with an unknown
+  rectangular half-width is refused. For correlated inputs the covariance must
+  be positive semidefinite (a correlation matrix with entries 0.8, -0.5 and 0.3
+  is not), the quadrature stops at three inputs, and sampling rows of a Markov
+  chain needs thinning first.
+- The standard uncertainty of `fit_group_correlation_consensus` is conditional on the estimated `(tau^2, rho)` and does not carry their estimation error; with a handful of groups the interval undercovers (0.83 for five groups in the registry study), and an estimated `rho` at the bound 1 or `tau^2 = 0` (`rho` is `nan`) says the data cannot tell the correlation from the between-laboratory variance.
+- Satterthwaite intervals of the operator, batch and interaction components of the destructive layout are approximate differences of mean squares and cover a component that is exactly zero only when its estimate is not positive; for the non-batch sum use the modified large-sample interval.
+- **Rebalancing changes the capital, not the guarantee.** `tilt=1` is the
+  closed-form average of the paper and equals dKelly for equal weights; any
+  smaller tilt rebalances and gives a different capital that is still a
+  martingale at the mean. The set `{m : K_t(m) < 1/alpha}` of a rebalanced
+  portfolio is reported as the hull of the grid points that pass, because the
+  paper does not say that it is an interval.
+- **Power with dropout is not the planned power.** The exact `unbalanced_known_variance_power`
+  is for complete data with the variances known. Dropout lowers it (0.690 to
+  0.599 for 29.4 of 50 planned observations kept), a REML analysis estimates
+  the variances and differs from it within Monte Carlo error, and a fit that
+  fails counts as a non-rejection; read `power.failures` and the Monte Carlo
+  standard error before comparing two designs.
+- The harmonic F-test assumes a single line inside the resolution band `2 W` and a noise spectrum that is nearly flat across it; two lines closer than the band, or a steep spectrum slope, inflate the residual or bias the amplitude, and a frequency near zero or the Nyquist frequency is refused or degraded because the eigencoefficients are almost real there. Testing every bin of a grid is a multiple test: the number of false lines at level `alpha` is about `alpha` times the number of independent bins (`N / (2 NW)`), not `alpha`.
+- The jackknife interval is for the spectrum value itself, but the multitaper estimate is biased by leakage where the spectrum falls steeply and by the resolution at a narrow peak, and the interval does not cover that bias; with `K = 7` tapers the interval is wide (in the example of the guide the estimate is 1.32 with the limits 0.44 and 4.95) and its seeded coverage is 0.93 to 0.94, below the nominal level.
+- The series behind `ellipsoid_probability` needs terms in proportion to the squared Mahalanobis offset of the region from the law: an interval 1,200 standard deviations from the reading, or any region very far out, exhausts `max_terms` and returns `converged = False` with a bound near one. Read `converged` and `error_bound` before using the probability, and centre the region on the law when a small tolerance sits far from the reading.
+- `retest_region` scans the gain on a grid (`grid_points`, 401 by default); a retest interval narrower than the grid spacing is missed, which can happen for a very narrow specification. With a zero retest cost the region is the whole line because a free reading never hurts.
+- The information of a multisine is that of random phases (its second moment
+  only). A record with fixed phases has a different information, and inputs of
+  unequal power are not comparable, so `rank_input_spectra` refuses them.
+- The input that is best for the frequency-domain limit need not be best for a
+  short record: rank by the exact information at the horizon you will use, and
+  by the limit only for long records.

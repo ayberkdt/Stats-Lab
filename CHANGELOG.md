@@ -1400,6 +1400,94 @@ the mathematics re-derived.
   `fit_competing_weibull`, `competing_loglikelihood`) with the cumulative
   incidence of each mode (`mode_cumulative_incidence`), with EQ-MEAS-TRC-050
   to EQ-MEAS-TRC-052.
+- Added `measurement.date_forms` with `parse_ordinal_date`,
+  `format_ordinal_date`, `ordinal_date`, `date_from_ordinal_date`,
+  `days_in_year` and `OrdinalDate` for ISO 8601 ordinal dates (`YYYY-DDD` and
+  `YYYYDDD`), and `parse_reduced_date`, `format_reduced_date`,
+  `month_interval`, `year_interval` and `DayInterval` for the reduced
+  precisions `YYYY-MM`, `YYYY` and the century `YY` as closed intervals of
+  days, checked against `datetime` and `calendar` over every day of 1900 to
+  2100; and `measurement.clock_steps` with `fit_stepped_clock_model`,
+  `SteppedClockModel` and `ExtrapolatedTime`, a clock model with a separate
+  offset after each known step and a shared rate and drift, with the size of
+  each step and a prediction error that adds `q h^3 / 3` of a random-walk
+  frequency to the parameter uncertainty beyond the comparisons. The fit
+  equals an exact rational GLS solution to 6.9e-15 in the parameters and
+  5.6e-14 in chi-squared, equals `fit_clock_model` without steps, and in 3000
+  seeded refits the extrapolation interval covers 0.9453 against 0.598 for
+  the parameter uncertainty alone (ADR-0258, EQ-MEAS-TIME-060 to 063).
+- Non-normal readings in the Bayesian evaluation and correlated input
+  posteriors (ADR-0259): `location_posterior`, `LocationPosterior`,
+  `rectangular_posterior`, `RectangularPosterior`, `ErrorLaw`,
+  `student_t_errors`, `laplace_errors`, `LocationPrior`, `flat_location_prior`
+  and `normal_location_prior` in `uq.gum_bayes_nonnormal` (the posterior of a
+  location from Student `t`, Laplace and rectangular readings with a known
+  scale or a scale prior and a flat or normal prior of the location, as a
+  mixture over quadrature nodes of `log sigma` with distribution function,
+  quantiles, shortest interval and sampling, moments reported as `None` when
+  they do not exist, the exact rectangular posterior with the closed form for
+  power priors of the half-width, and the normal limit of the `t` posterior)
+  and `gaussian_joint_posterior`, `joint_posterior_from_samples`,
+  `straight_line_posterior`, `GaussianJointPosterior`, `gauss_hermite_rule`,
+  `propagate_correlated_quadrature`, `CorrelatedOutput`,
+  `propagate_correlated_sampling` and `propagate_joint_samples` in
+  `uq.gum_bayes_correlated` (a Gaussian joint posterior from a covariance,
+  uncertainties with a correlation matrix, joint draws or a straight-line
+  calibration, propagated through a model by tensor Gauss-Hermite quadrature
+  for one to three inputs and by sampling) (EQ-MEAS-GUM-070 to 076), checked
+  against closed forms for one reading, an independent dense grid, the normal
+  limit, the lognormal and Isserlis moments, the law of propagation with
+  correlation and seeded samplers within Monte Carlo standard errors.
+- Estimated within-group correlation and intervals for the destructive layout with operators (`measurement.consensus_group_reml`, `measurement.msa_destructive_intervals`, ADR-0260): `fit_group_correlation_consensus` and `group_restricted_loglikelihood` estimate the between-laboratory variance and the within-group correlation of laboratories in groups by restricted maximum likelihood with the Sherman-Morrison block form (the restricted likelihood equal to the dense formula within 1.8e-15 and to the likelihood of explicit contrasts within 2.0e-15, the consensus equal to `correlated_consensus` at the estimated pair) and `destructive_operator_intervals` gives Satterthwaite and modified large-sample intervals for the components, the variance of a reading and the non-batch sum of operators crossed with batches (the within interval equal to the exact chi-square interval, seeded coverage 0.948 to 0.963 for the single components and 0.883 for the Satterthwaite interval of the non-batch sum).
+- **Rebalanced betting portfolio and power of unbalanced designs**
+  (experimental, ADR-0261). `design.betting_rebalanced`: the sequentially
+  rebalanced portfolio of Appendix B.8 of Waudby-Smith and Ramdas, equation
+  (48), with portions given by bet strategies (`srp_log_capital`), by the
+  constant-bet grid of gKelly (`srp_grid_log_capital`) or by a rule that
+  returns the weights and bets of every step (`srp_log_capital_from_rule`), a
+  tilt between full and no rebalancing, the predictable weights
+  (`srp_weights`) and its grid confidence sequence
+  (`srp_confidence_sequence`), with and without replacement
+  [EQ-MEAS-PLAN-070, EQ-MEAS-PLAN-071]. `design.mixed_power_unbalanced`: the
+  generalized least squares variance and exact known-variance power of the
+  treatment contrast of a two-arm random-intercept design with unequal
+  cluster sizes (`unbalanced_contrast_variance`,
+  `unbalanced_known_variance_power`) and its simulated power under a
+  missing-at-random dropout analysed by the REML fit, with the Monte Carlo
+  standard error, the mean estimate and the retained sample size
+  (`MarDropout`, `simulate_unbalanced_mixed_power`) [EQ-MEAS-PLAN-072,
+  EQ-MEAS-PLAN-073].
+- `measurement.multitaper_line_jackknife`: the harmonic F-test of a sinusoid in coloured noise from the Slepian eigencoefficients (statistic, `F(2, 2K - 2)` p-value in closed form, critical value, estimated amplitude, phase and noise level, `harmonic_f_test`, `harmonic_f_pvalue`, `harmonic_f_critical`, `HarmonicFTest`), the noncentral power with its noncentrality (`harmonic_f_power`, `harmonic_noncentrality`) and the delete-one-taper jackknife of the log multitaper estimate with Student-t intervals (`jackknife_log_estimate`, `jackknife_multitaper_psd`, `JackknifeEstimate`, `JackknifeSpectrum`), derived here as classical forms not read and checked by exact regression identities, closed forms, seeded size and power and seeded coverage of AR spectra (ADR-0262, EQ-MEAS-SIG-100 to -102).
+- Conformity risks of a measurand in three or more components with ellipsoidal
+  regions in `probstat.risk.conformity_ellipsoid` (`Ellipsoid`,
+  `ellipsoid_probability` by the map of the ellipsoid to a ball and the bounded
+  chi-square series of `multivariate.gaussian_ball_probability`, equal to the
+  ellipse integral at `k = 2` and to the chi-square law for a sphere and a
+  centred isotropic law, and `ellipsoid_specific_risk` for a flat or normal
+  prior) and the value of a retest of a scalar decision in
+  `probstat.risk.conformity_retest` (`RetestProblem`, `retest_costs`,
+  `retest_region`, `retest_value`: the expected cost of deciding now against
+  deciding on the posterior after one more reading, one integral over the
+  predictive law of the second reading, with the region of first readings where
+  it pays and the value of the option), checked against a section integral of
+  one dimension less at `k = 3` to `6`, the bivariate normal closed form of
+  `two_sided_retest_value`, nested integration and seeded simulation,
+  FX-14-SPECIFIC-RISK and FX-14-JCGM106 (ADR-0263, EQ-MEAS-CONF-060 to
+  EQ-MEAS-CONF-063). Global risks of an ellipsoidal acceptance region are not
+  provided.
+- `design.frequency_information` (experimental): the exact finite-horizon
+  Fisher information of the coefficients of an ARX or output-error transfer
+  function with stationary ARMA noise and a zero-mean stationary random input
+  (`TransferFunctionModel.information`, with `ArmaNoise`, `arma_input` and
+  `multisine_input`), the frequency-domain information per sample and the gap
+  of the scaled exact information to it (`asymptotic_information`,
+  `convergence_gaps`), the score and log-likelihood of one record, and the D
+  and A ranking of candidate input spectra with every frequency set of a
+  multisine (`rank_input_spectra`, `multisine_frequency_sets`); the exact
+  information equals the dense joint Gaussian information to 5.2e-15 on four
+  cases, and the best input at six samples (a three-line multisine) differs from
+  the best in the limit (low-pass filtered noise) in the example (ADR-0264,
+  derived here, no novelty claim).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

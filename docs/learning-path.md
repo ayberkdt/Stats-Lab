@@ -524,7 +524,12 @@ replacement, and the information of state-space parameters (sections 116 to
 functional prior, split-plot designs and non-regular aberration, adaptive
 multitaper weighting and timing errors, likelihood-informed subspaces and bias
 drift, a ratio interval and functional bands, and covariates and failure modes
-of interval-censored records (sections 123 to 129).
+of interval-censored records (sections 123 to 129), and ordinal dates and
+clock steps, non-normal readings and correlated input posteriors, an estimated
+within-group correlation and destructive-layout intervals, the rebalanced
+betting portfolio and unbalanced mixed-model power, the harmonic F-test and
+multitaper jackknife, ellipsoidal regions and the value of a retest, and
+finite-horizon transfer-function information (sections 130 to 136).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

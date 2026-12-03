@@ -41,8 +41,9 @@ Choices where the paper is silent or loose (each also stated at its place):
   validity; the without-replacement boundary bet uses the conditional means
   of the boundary null.
 
-Not implemented: the sequentially rebalanced portfolio (Appendix B.8), the
-Kaplan martingale, and a growing number of grid points over time.
+Not implemented: the Kaplan martingale and a growing number of grid points over
+time. The sequentially rebalanced portfolio (Appendix B.8) is in
+:mod:`probstat.design.betting_rebalanced`.
 
 References:
     [REF-WAUDBY-SMITH-RAMDAS-2024], [EQ-MEAS-PLAN-060], [EQ-MEAS-PLAN-061],
