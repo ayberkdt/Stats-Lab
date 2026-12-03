@@ -15,9 +15,10 @@ conforms when every item conforms. The module extends the single-item risks of
 
 *Correlation across items.* Only items that are independent of one another are
 supported: the pairs ``(q_i, e_i)`` of different items are independent. A
-process correlation between items (a shared batch effect) or a shared
-calibration error across items is not supported and no function here detects
-it; with such a dependence the products below are wrong.
+process correlation between items (a shared batch effect) is not supported
+and no function here detects it; with such a dependence the products below
+are wrong. A shared calibration error across items is provided by
+:func:`probstat.risk.polytope_lot_risks_shared_error`.
 
 *What is derived here.* With independent items the events ``{y_i in A_i}``,
 ``{q_i in T_i}`` and ``{y_i in A_i, q_i in T_i}`` are independent across ``i``,

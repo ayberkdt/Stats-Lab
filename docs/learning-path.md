@@ -578,7 +578,10 @@ with a shared error, and an inverse Gaussian frailty (sections 195 to 202),
 and a Gaussian copula on the sparse grid, a cubic gain calibration with
 several roots, e-processes for gamma rates and negative binomial means,
 quantile sensitivity, polytope lot risks, and a gamma frailty by quadrature
-for narrow intervals (sections 203 to 208).
+for narrow intervals (sections 203 to 208), and a covariance estimated for
+each standard in the gain calibration, polytope lot risks with a shared
+reading error, and a bootstrap test between two frailty laws (sections 209
+to 211).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

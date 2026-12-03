@@ -15622,7 +15622,135 @@ frailty_variance_slope(groups, 2.0, 1.8)  # 3593.17
 fit.survival(2.0)  # 0.451903
 ```
 
-## 209. How the numbers in this guide are checked
+## 209. A covariance estimated for each standard in the matrix-gain calibration
+
+Standards that are read several times often differ in spread, and one error covariance then weights them wrongly. `separate_covariance_fit` takes the `r_j` replicate readings of every standard, estimates the covariance of one reading of standard `j` by the sample covariance `S_j` (divisor `r_j - 1`) and fits the gain and offset by generalized least squares on the standard means with the weights `(S_j / r_j)^-1` [EQ-MEAS-CAL-110], [EQ-MEAS-CAL-111]. The weights are estimated, so this is a feasible generalized least squares, and the returned `covariance`, `(sum Z' W Z)^-1`, treats them as known. It understates the true variance when the `r_j` are small: on a line `y = 2 x + 0.5` with six standards whose standard deviations rise from 0.05 to 1.6, the Wald region of the two coefficients at the nominal 0.95 covered 0.95 with known weights and 0.532, 0.7465, 0.871 and 0.930 with estimated weights for 3, 5, 10 and 30 replicates (2000 replications, seed 11, Monte Carlo standard error 0.005 to 0.011), and the true variance of the slope was 4.98, 2.07, 1.34 and 1.07 times the stated one (at 3 replicates the ratio is heavy-tailed and varies by about 0.25 between batches of 2000 replications) [EQ-MEAS-CAL-114]. These numbers belong to that design and those replicate counts. No correction of the covariance for the estimated weights is derived here. A standard needs at least `p + 1` replicates for `p` channels, since fewer give a singular `S_j`, and a covariance whose squared Cholesky pivot is at most `1e-12` times the variance of its channel is refused as numerically singular.
+
+`pool=True` replaces every `S_j` by the pooled covariance (the same fit as `replicate_gain_fit(estimator="pooled")`, whose `replicate_gain_inverse_prediction` is the better inverse for it); the estimate stays unbiased, but its stated covariance is right only when the covariances are equal; with standard deviations that differ by a factor of 32 the pooled fit covered 0.775 to 0.86 for the same replicate counts and does not approach 0.95. `equal_covariance_test` uses `M = nu ln det S_p - sum nu_j ln det S_j`, the likelihood-ratio form written with the unbiased covariances (divisors `r_j - 1`); it is classical and was not read, and it is not the exact likelihood ratio [EQ-MEAS-CAL-113]. `M` is unchanged by a common affine change of the readings, so its null law is simulated (derived here) with covariance `I` and the same `r_j`, and the p-value is `(1 + #{M_b >= M}) / (B + 1)` with `B` = 999 by default and an error `sqrt(p (1 - p) / B)` reported. The level of such a test is exactly `k / (B + 1)`; measured rates for equal normal covariances were 0.042, 0.050, 0.070 and 0.054 at four sizes (`B` = 199, 500 data sets each, standard error 0.0097), and an independent review run at (2, 4, 6) over 6000 data sets gave 0.0508 (standard error 0.0028). The fit never pools by itself, and a failure to reject is not a proof of equality. `separate_gain_inverse_prediction` recovers `x` from a reading, or from the mean of `m` readings whose covariance is stated or estimated from them (`Sigma_0 / m`), with the implicit-function covariance of the existing inverse [EQ-MEAS-CAL-112]; its region uses the chi-square reference and inherits the understatement. In the example five standards are read four times, with the spread rising along the range.
+
+```python
+from probstat.measurement import (
+    equal_covariance_test,
+    separate_covariance_coverage_study,
+    separate_covariance_fit,
+    separate_gain_inverse_prediction,
+)
+
+standards = [0.0, 1.0, 2.0, 3.0, 4.0]
+readings = [
+    [0.02, -0.01, 0.03, -0.04],
+    [2.10, 1.85, 2.20, 1.97],
+    [3.90, 4.30, 4.05, 3.75],
+    [6.20, 5.60, 6.45, 5.95],
+    [8.50, 7.40, 8.90, 7.70],
+]
+fit = separate_covariance_fit(standards, readings)
+pooled = separate_covariance_fit(standards, readings, pool=True)
+fit.gain[0][0]  # 2.01587
+fit.offset[0]  # 0.000164510
+fit.covariance[0][0] ** 0.5  # 0.0348505
+pooled.covariance[0][0] ** 0.5  # 0.0588827
+test = equal_covariance_test(readings, seed=11)
+test.p_value  # 0.003
+test.replications  # 999
+inv = separate_gain_inverse_prediction(fit, [5.0], [[0.01]])
+inv.x[0]  # 2.48024
+inv.u_x[0]  # 0.0648624
+study = separate_covariance_coverage_study(
+    [[2.0]],
+    [0.5],
+    standards,
+    [2.5],
+    [[[0.01 * (1 + j) ** 2]] for j in range(5)],
+    3,
+    [[0.01]],
+    replications=400,
+    weights="estimated",
+    seed=7,
+)
+study.coefficient_coverage  # 0.49
+study.variance_ratio[0]  # 3.36347
+```
+
+## 210. Lot risks when every reading carries the same error
+
+The lot of section 207 treats the items as independent, so each reading has only its own error. A lot read with one instrument has more: the calibration error `u` of that instrument is added to every reading, `y_i = q_i + e_i + u`, with `u ~ N(0, Su)` in the same components as the items. Given `u` the items are independent again, and a reading is accepted exactly when `q_i + e_i` lies in the acceptance polytope moved by `-u`, so `P(accept) = E_u[prod_i pa_i(u)]` and `P(accept and conform) = E_u[prod_i pj_i(u)]`, while `P(conform)` does not depend on `u` [EQ-MEAS-CONF-140]. The expectation over `u` is not the product of expectations: adding the variance of `u` to each item's reading error gives different risks, and in the example below that shortcut understates the acceptance probability (0.45691 against 0.46149) and overstates the consumer's risk (0.014000 against 0.013399); the signs belong to this example and are not general.
+
+`polytope_lot_risks_shared_error` evaluates the expectation by a tensor Gauss-Hermite rule in the whitened `u` and calls the single-item routine of section 207 at each node [EQ-MEAS-CONF-141]. The rank of `Su` is limited to 3 and the number of calls to 1000 because the cost grows as `order**rank`; the number of components of the items is not limited by that. It runs the rule at `order` and at `order - 1` and reports the differences as quadrature errors, next to the lattice errors of the single-item routine. Both are estimates and neither is a bound, and a difference between two orders can be small where both are wrong. For `Su = 0` the result is that of `polytope_lot_risks`.
+
+```python
+from probstat.risk import (
+    Polyhedron,
+    PolytopeLotItem,
+    polytope_lot_risks,
+    polytope_lot_risks_shared_error,
+)
+
+item = PolytopeLotItem(
+    Polyhedron.box([9.0], [11.0]),
+    Polyhedron.box([9.2], [10.8]),
+    (10.0,),
+    ((0.25,),),
+    ((0.0625,),),
+    count=4,
+)
+shared = polytope_lot_risks_shared_error([item], ((0.04,),), order=8, lattice_copies=2)
+alone = polytope_lot_risks([item], lattice_copies=2)
+added = polytope_lot_risks(
+    [
+        PolytopeLotItem(
+            item.tolerance,
+            item.acceptance,
+            item.prior_mean,
+            item.prior_covariance,
+            ((0.1025,),),
+            count=4,
+        )
+    ],
+    lattice_copies=2,
+)
+
+shared.consumer_risk  # 0.013399
+shared.producer_risk  # 0.38196
+shared.probability_accept  # 0.46149
+alone.consumer_risk  # 0.010172
+added.consumer_risk  # 0.014000
+shared.quadrature_error_consumer < 1e-6  # True
+shared.rank  # 1
+```
+
+## 211. Is the frailty gamma or inverse Gaussian? A bootstrap test
+
+The gamma and the inverse Gaussian frailty of a group have the same mean (one) and variance `theta`, so the two Weibull models have the same number of parameters and their maximized log-likelihoods can be compared, but the models are not nested and the chi-square law of a likelihood ratio does not apply. `frailty_law_bootstrap_test` gives the difference `D = l_IG - l_gamma` a null distribution by a parametric bootstrap [EQ-MEAS-TRC-140]: the fitted gamma model simulates `B` data sets with the groups, the common check grid and the censoring of the data, both laws are refitted to each, and the p-value is `(1 + #{D_b >= D}) / (B + 1)`. The same is done with the roles swapped (null: inverse Gaussian, statistic `-D`), and the two results are reported side by side. They can both reject (neither law describes the data), both fail to reject (the records cannot tell the laws apart, the usual case for a small variance) or one can reject; a null that is not rejected is not shown to be true.
+
+A replicate whose refit fails (an error, a non-finite log-likelihood or a fit that reports `converged = False`) is counted and enters the p-value as an exceedance, so that within a direction the p-value is never smaller than with the failures dropped; `p_value_excluding_failed` gives the value without them [EQ-MEAS-TRC-141]. The records are simulated by inversion of the conditional survival, with the gamma law and, for the inverse Gaussian law, a transformation with two roots derived here (its selection probability follows from the Jacobian) [EQ-MEAS-TRC-142]. A finite interval must be one cell of the check grid (an interval over several checks is refused). The bootstrap size is at least 19, and each replicate fits two models (about 0.15 to 0.3 s for six to ten groups of three or four records), so `B = 99` takes 15 to 30 s per direction. If a fit to the observed records does not converge (for the inverse Gaussian law typically `theta` at the edge 1e3 of the search range) no direction is computed. Each direction reports `min_p_from_failures = (1 + n_failed) / (B + 1)`, the smallest p-value its failures allow.
+
+The size and power were measured in a scratch study with `frailty_law_level_study` [EQ-MEAS-TRC-143]: 10 groups of 3 records on the checks 1 to 4, `eta = 2`, `beta = 1.8`, `B = 39`, level 0.1, 60 data sets per truth. For gamma data with `theta` = 1 and 3 the gamma null was rejected in 8 and 3 of 60 data sets (0.133 and 0.050), and for inverse Gaussian data the inverse Gaussian null in 2 and 1 of 60 (0.033 and 0.017); the nominal standard error is 0.039, and only the last rate is clearly below 0.1. These figures were measured before the rule that a direction is not computed when a fit to the observed records does not converge; under the current rule 0, 15, 2 and 6 of the 60 data sets (gamma `theta` = 1 and 3, inverse Gaussian `theta` = 1 and 3) are not computed (an inverse Gaussian fit at the edge) and count as not rejected, which an independent re-evaluation of those 23 data sets with the same seeds puts at: size rates and both gamma-truth cells unchanged, power of the gamma null on inverse Gaussian data 7 of 60 and 9 of 60 (0.150), so the power is at most 0.15. The study was not re-run. How much of the low rates and of the low power comes from the failure rule was not measured: at `theta = 3` most failures are inverse Gaussian fits at the edge `theta = 1e3`, and in a small review sample the failures alone forbade a rejection at 0.1 in most gamma data sets. With the small data below, neither null is rejected.
+
+```python
+import random
+from probstat.measurement import (
+    IntervalOotRecord,
+    frailty_law_bootstrap_test,
+    simulate_frailty_groups,
+)
+
+checks = [2.0, 4.0]
+template = [[IntervalOotRecord(2.0, 4.0)] * 3 for _ in range(6)]
+groups = simulate_frailty_groups(
+    random.Random(21), template, checks, "gamma", 2.0, 1.8, 0.8
+)
+test = frailty_law_bootstrap_test(groups, checks, n_boot=19, seed=4)
+round(test.difference, 4)  # 0.1463
+test.gamma_null.p_value  # 0.2
+test.gamma_null.n_failed  # 1
+test.inverse_gaussian_null.p_value  # 0.95
+test.inverse_gaussian_null.n_failed  # 3
+round(test.gamma_null.null_theta, 3)  # 0.538
+test.outcome(0.1)  # 'neither rejected'
+```
+
+## 212. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -17468,3 +17596,9 @@ has not been made.
   of that kind.
 - A group of wide intervals converges slowly under the quadrature. Four intervals such as `(0, 6]`, `(1, 5]`, `(0, 3]` and `(2, 6]` need 128 nodes at `theta = 0.6` (a group of 12 narrow intervals needs 32, and the order grows with the number of intervals: 64 for 40, 128 for 80, 256 for 320, a refusal for 400), and two groups of two and three of them at `theta = 50` leave the error estimate at 1.43e-6 at 256 nodes, so the call is refused; for a few wide intervals the closed form of the shared gamma frailty is exact and cheaper. The error estimate is the difference of two orders, a heuristic about the lower rule that was larger than the true error in every case the tests examine, not a bound.
 - The score in `log theta` is a five-point difference of the quadrature log-likelihood, so a fit costs about five likelihood evaluations per score and about 3 s for 16 groups of 12 records on Python 3.12. A variance that runs to the upper edge of the search range (two groups of four identical records give `theta = 1e3`) is reported with `converged = False` and notes, not as an estimate; with groups of one record the variance is identified only through the shape of the marginal law (a Burr XII law for the Weibull baseline), weakly and by the parametric form, while groups of two or more records identify it through the dependence within a group. A tolerance below about 1e-13 cannot be met, because the estimate has a rounding floor of that size.
+- The `covariance` of `separate_covariance_fit` treats the estimated weights as known: with few replicates per standard it is too small (a slope variance 2 to 5 times too small at 3 to 5 replicates in the studied design), so its intervals undercover. Use many replicates per standard, or treat the intervals as optimistic.
+- Pooling the sample covariances is right only for equal covariances. `equal_covariance_test` helps but does not prove equality, and the covariance after pooling after a non-rejection is not corrected for that choice.
+- A shared reading error is not the same as a larger independent reading error: the lot of `n` items with the shared variance added to each item's error gives a different acceptance probability and consumer's risk (0.014000 against 0.013399 in section 210), because the expectation over `u` of a power is not the power of the expectation. Use `polytope_lot_risks_shared_error` when one instrument reads the whole lot.
+- The rank of the shared covariance, not the number of components, sets the cost: a rank 3 `Su` at order 8 needs 512 + 343 single-item calls per group, each of seconds in several components. A direction below `1e-12` of the largest variance counts as zero, so a matrix nearly singular at that level is decided by the threshold. The two reported quadrature errors are differences between orders and not bounds.
+- The bootstrap p-value is for the fitted null model with estimated parameters, and a replicate whose refit fails counts as an exceedance (`n_failed`; 24.3 % of the replicates, over both directions, failed for gamma data with `theta = 3` in the study, mostly inverse Gaussian fits at the edge `theta = 1e3`). At a large `theta` with few groups the failure rule, not the data, often decides the outcome: when `min_p_from_failures = (1 + n_failed) / (B + 1)` exceeds the level, no rejection is possible. With a small variance the two laws agree to first order in `theta` and neither null is rejected.
+- `B` is the size of each direction and the smallest p-value is `1 / (B + 1)`; a level of 0.05 needs `B >= 19` (the minimum accepted) and 0.01 needs 99. The two tests are separate: both can reject, both can fail to reject, and a null that is not rejected is not shown to be true.

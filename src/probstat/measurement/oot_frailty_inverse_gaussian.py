@@ -62,8 +62,8 @@ Common pitfalls:
     - The two laws have the same mean and variance, so the two fits and their
       survival curves are close for a small ``theta``; the likelihood
       difference of :func:`compare_frailty_laws` is descriptive. The two
-      models are not nested, and no null distribution for the difference is
-      given here.
+      models are not nested; a parametric bootstrap null distribution is
+      given by :func:`probstat.measurement.frailty_law_bootstrap_test`.
     - A group of records with finite intervals expands into ``2^m`` terms of
       alternating sign and loses digits. A group with more than sixteen finite
       intervals (a hard cap on the expansion), or whose terms cancel by more
@@ -1076,8 +1076,9 @@ class FrailtyLawComparison:
         loglik_inverse_gaussian: Log-likelihood of the inverse Gaussian fit.
         loglik_difference: ``loglik_inverse_gaussian - loglik_gamma``,
             descriptive only: the two models have the same number of
-            estimated parameters, are not nested and no null distribution of
-            the difference is given.
+            estimated parameters and are not nested; a parametric bootstrap
+            null distribution is given by
+            :func:`probstat.measurement.frailty_law_bootstrap_test`.
         times: The times at which the survival was evaluated.
         survival_none: Survival of a new instrument without frailty.
         survival_gamma: Marginal survival of a new instrument, gamma law.
