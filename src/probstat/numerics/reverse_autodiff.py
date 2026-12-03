@@ -58,7 +58,8 @@ from typing import cast
 
 from probstat.foundations.validation import require_finite_real
 
-from ._kink_policy import NonDifferentiableError, kink_refusal, strict_kinks_active
+from ._kink_policy import NonDifferentiableError as NonDifferentiableError
+from ._kink_policy import kink_refusal, strict_kinks_active
 from .autodiff import (
     _LOG_TEN,
     _LOG_TWO,

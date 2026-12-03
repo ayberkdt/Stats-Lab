@@ -990,6 +990,20 @@ selection, and pre-specified simulation studies with a protocol fingerprint.
 - Lab: none; numbers asserted in [`tests/test_methodlab.py`](../tests/test_methodlab.py)
 - Decision record: [ADR-0131](adr/ADR-0131-method-laboratory.md)
 
+### C7 — Engineering infrastructure: fixtures, derivatives and structured models
+
+[Engineering infrastructure](foundations/engineering-infrastructure.md):
+acceptance fixtures computed without the library, Jacobian- and
+Hessian-vector products with a strict policy at kinks, derivatives through
+linear and nonlinear solves with a certificate, exact sensitivities of
+fixed-step RK4 and of an event time, a one-sided exact binomial bound,
+two-phase importance sampling, and a linear Gaussian model with source-graph
+errors that never forms the dense covariance.
+
+- Requires: C6, C1
+- Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)
+- Decision record: [ADR-0342](adr/ADR-0342-independent-acceptance-fixture-harness-for-existing-capabilities.md)
+
 ## Status
 
 Completion and sequencing live in the [roadmap](roadmap.md). Topics remain on

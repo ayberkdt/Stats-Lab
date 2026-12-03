@@ -337,7 +337,79 @@ mixture.weight_bound  # 2.0
 mixture.density(0.0)  # 0.5
 ```
 
-<!-- SECTION 6 -->
+## 6. A linear model with source-graph errors: posterior, MAP and allocation
+
+`uq.LinearSourceModel` is the model `y = H theta + e`. The error `e` has the
+structured covariance of a source graph, and the parameters have a Gaussian
+prior. The model never forms the dense covariance: each use of `R^-1` is a
+Woodbury solve refined once, so the cost grows linearly in the number of
+readings. It gives:
+
+- the exact log likelihood, score and Fisher information;
+- the posterior and the log evidence;
+- the expected information gain of the parameters or of a linear goal;
+- the MAP point, by a Newton step or by gradient iterations. The gradient is
+  analytic, a central difference or reverse-mode differentiation, and the
+  result says which.
+
+Data carry observation identifiers (`SourceData`). The model refuses
+shuffled or mismatched identifiers, a reading with no independent error, and
+complex or non-finite data.
+
+In the example, two readings share one source of standard uncertainty 1. The
+direction `theta_2` has no design column, so it stays at its prior.
+
+The repeat-or-calibrate question is answered by `search_source_allocation`
+with `shared_offset_model`. It enumerates integer splits and does not assume
+that calibration readings add up.
+
+```python
+from probstat.uq import (
+    LinearSourceModel,
+    MeasurementSource,
+    SourceData,
+    SourceGraph,
+    SourceObservation,
+    SourceScope,
+    search_source_allocation,
+    shared_offset_model,
+)
+
+sources = (
+    MeasurementSource("shared", 1.0, scope=SourceScope.CAMPAIGN),
+    MeasurementSource("noise", 1.0, scope=SourceScope.OBSERVATION),
+)
+graph = SourceGraph(
+    sources,
+    [SourceObservation(f"o{i}", {"shared": 1.0, "noise": 1.0}) for i in (1, 2)],
+)
+model = LinearSourceModel(
+    graph, ((1, 0), (1, 0)), prior_mean=(0, 0), prior_covariance=((1, 0), (0, 1))
+)
+data = SourceData(("o1", "o2"), (1.0, 2.0))
+
+
+def factory(n, k):
+    return shared_offset_model(
+        n,
+        k,
+        prior_variance=1.0,
+        offset_uncertainty=0.5,
+        noise_uncertainty=1.0,
+        calibration_uncertainty=0.5,
+    )
+
+
+model.posterior(data).mean[0]  # 0.6
+model.posterior(data).covariance[1][1]  # 1
+model.log_likelihood(data, (0, 0))  # -3.38718
+model.expected_information_gain((1, 0)).expected_information_gain  # 0.255413
+model.expected_information_gain((0, 1)).expected_information_gain  # 0
+model.expected_information_gain((1, 1)).posterior_variances[0]  # 1.6
+model.map_estimate(data, method="gradient", gradient="reverse_ad").theta[0]  # 0.6
+search_source_allocation(4, 1, 1, factory).best.calibrations  # 1
+search_source_allocation(4, 1, 1, factory).best.information_gain  # 0.578726
+```
 
 ## Common pitfalls
 
@@ -370,6 +442,19 @@ mixture.density(0.0)  # 0.5
 - A touch of zero that RK4 cannot resolve at a coarse step is not detected.
   The run then returns a later root of `g` as the event, or goes to
   `max_steps`. Use a finer step.
+- `uq.LinearSourceModel` needs `SourceData` with the graph's observation
+  identifiers in the graph's order. It refuses a reordering instead of fixing
+  it, so a shuffled data frame cannot silently pair a reading with another
+  reading's error.
+- A reading whose independent error is zero, or below 1e-8 of its total
+  variance, is refused. Without refinement the Woodbury solve loses its
+  accuracy there.
+- A reading whose only error is shared, with no observation-scope source,
+  makes the covariance possibly singular. The model refuses it rather than
+  using the dense matrix.
+- `shared_offset_model` and `search_source_allocation` refuse noise or
+  calibration uncertainties of 1e-4 or less of the offset uncertainty;
+  `design.search_calibration_allocation` answers those inputs.
 - One-sided and two-sided limits differ. At zero events in 1000 trials the
   95 percent two-sided upper endpoint is 0.00368208 and the 95 percent
   one-sided limit is 0.00299125. Neither shows that the probability is zero.

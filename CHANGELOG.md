@@ -2307,6 +2307,102 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
+### Added (engineering infrastructure, ADR-0342 to ADR-0347)
+
+- **Independent acceptance fixtures** (ADR-0342).
+  `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
+  AF-05, AF-06, AF-09, AF-10, AF-11, AF-14 and AF-15 from exact fractions and
+  closed forms, without importing `probstat`.
+  `tests/test_engineering_acceptance_fixtures.py` compares the existing
+  linear algebra, source-graph, design, streaming, propagation, conjunction
+  and FIR APIs with them. `docs/research/engineering-acceptance-fixtures.md`
+  lists the status of AF-01 to AF-15.
+- **Derivative products and a strict policy at kinks** (experimental,
+  ADR-0343).
+  - `numerics.jacobian_vector_product` is one forward pass with a single dual
+    tangent.
+  - `numerics.value_and_vjp` and `numerics.value_and_hvp` return the existing
+    reverse products together with the value and the work done.
+  - `numerics.DerivativeProduct` is the result record.
+  - Inside the context manager `numerics.strict_kinks`, `abs` at 0 and
+    `hypot` at the origin raise `NonDifferentiableError` in forward and
+    reverse mode instead of returning the derivative 0. The default is
+    unchanged.
+- **Derivatives of an implicit solve** (experimental, ADR-0344).
+  - `numerics.linear_implicit_tangent`, `linear_implicit_adjoint`,
+    `residual_implicit_tangent` and `residual_implicit_adjoint` give the
+    tangent along a direction, and the adjoint gradient of a scalar goal,
+    through `A(theta) u = b(theta)` or `F(u, theta) = 0`. The adjoint takes
+    one transposed solve.
+  - Each result carries an `ImplicitCertificate` of scaled residuals and solve
+    counts.
+  - These cases are refused: a singular system, an unconverged primal point
+    (unless `allow_uncertified=True` flags it), and shape, finiteness, goal or
+    missing-derivative errors.
+  - `foundations.MODULE_STABILITY` labels single modules inside an older
+    package as experimental, and `package_stability` reads it.
+- **Exact sensitivities of fixed-step RK4 and of an event time**
+  (experimental, ADR-0345).
+  - `numerics.rk4_state_sensitivity` carries the exact derivative of the RK4
+    step map.
+  - `numerics.rk4_event_sensitivity` returns the event time, the event state
+    and their derivatives `dt*/dtheta = -(g_x S + g_theta)/(g_t + g_x v)`.
+    The sensitivity is interpolated on the Hermite step. By default the result
+    is the derivative of the located time; `event_derivative="flow"` gives the
+    continuous-event form.
+  - Touches and non-transversal crossings raise `NonTransversalEventError`.
+    A dip inside one step raises `UnresolvedEventError`.
+- **One-sided exact binomial bound** (experimental, ADR-0346).
+  - `inference.clopper_pearson_bound` returns the exact one-sided
+    Clopper-Pearson limit.
+  - With no successes the upper limit is `1 - (1 - confidence)^(1/n)`, given
+    in closed form and accurate at `n = 1e12`.
+  - It equals the endpoint of `clopper_pearson_interval` at the level
+    `2 * confidence - 1`, for `confidence > 1/2`.
+  - It is for independent identically distributed draws only.
+- **Two-phase importance sampling** (experimental, ADR-0346).
+  - `monte_carlo.estimate_two_phase_importance` runs a cheap model on every
+    importance draw. It runs the expensive model on a subset chosen with a
+    known probability `s(z)` and uses the unbiased term
+    `w (L + B (H - L) / s)`.
+  - `s = 0` is refused wherever `H` may differ from `L`.
+  - `result.cost(c_L, c_H)` gives the weighted cost.
+  - `monte_carlo.defensive_mixture` builds `q = alpha p + (1 - alpha) r`,
+    whose weights are bounded by `1/alpha`.
+- **Linear Gaussian model with source-graph errors** (experimental, ADR-0347).
+  - `uq.LinearSourceModel` and `uq.SourceData` use only the structured
+    (Woodbury) covariance. They give the exact log likelihood, score, Fisher
+    information, posterior and log evidence; the expected information gain of
+    the parameters or of a linear goal; and the MAP point by a Newton step or
+    by gradient iterations with an analytic, central-difference or reverse-mode
+    gradient.
+  - `uq.search_source_allocation` and `uq.shared_offset_model` score every
+    integer split of a budget between readings and calibration readings with
+    the model's own covariance. They agree with
+    `design.search_calibration_allocation` wherever both accept the input.
+  - At n = 1000 the dense `SourceLikelihood` setup took 260 s, against
+    0.034 s for the structured path (measured before the solve refinement was
+    added).
+- `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
+  progress ledger `docs/research/engineering-infrastructure-progress.md` and
+  the baseline record `docs/research/engineering-baseline.json`.
+
+### Fixed (engineering infrastructure)
+
+- `design.search_calibration_allocation` enumerated `floor(budget / cost)`
+  readings, while its cost test allows a relative slack of 1e-12. A budget
+  that is not an exact multiple of the costs (0.3 with costs 0.1) therefore
+  lost the allocation that fits within rounding, and could return a worse one.
+  The ranges now use the same slack and reach the last count the cost test
+  accepts (ADR-0347).
+
+### Changed (engineering infrastructure)
+
+- `uq.source_graph_covariance` builds the factor in one pass over the
+  sensitivities instead of through the dense `n x (n + s)` design matrix. The
+  covariance is bit-identical on 3000 random graphs.
+  `SourceGraphCovariance.independent_variances` returns the diagonal `D`.
+
 ### Changed
 
 - Hot paths of dense linear algebra, the GP likelihood, input transforms,
