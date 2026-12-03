@@ -22,7 +22,11 @@ is checked against a route that does not share the code under test:
 - a seeded Monte Carlo of the rotation error with correlated sample errors,
   compared within a few Monte Carlo standard errors.
 
-Analytic values are compared at relative 1e-12.
+Tolerances are absolute except where stated: 1e-15 to 1e-12 for exact
+identities and reductions, 1e-7 to 1e-5 for finite-difference Jacobians,
+velocities and their closed forms, and 4 for the largest Monte Carlo z-score;
+the covariance at a sample time is compared relative to the sample variance at
+1e-12.
 
 References:
     [EQ-MEAS-TIME-090], [EQ-MEAS-TIME-091], [EQ-MEAS-TIME-092],
@@ -572,6 +576,17 @@ class TestSquadCurve(unittest.TestCase):
                 angle_between(points[k], quats[k]), expected, delta=1e-13
             )
         self.assertGreater(expected, 0.1)
+        gap = 0.0
+        for i in range(401):
+            t = UNEQUAL[0] + (UNEQUAL[-1] - UNEQUAL[0]) * i / 400.0
+            gap = max(
+                gap,
+                same_rotation(
+                    squad_attitude(samples, t).quaternion,
+                    interpolate_attitude(samples, t).quaternion,
+                ),
+            )
+        self.assertGreater(gap, 1e-5)
 
     def test_end_rule(self) -> None:
         """The end control points are the end samples and the end tangent is slerp's."""
