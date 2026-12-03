@@ -1577,6 +1577,15 @@ from .posterior_mean_lowrank import (
     LowRankMeanRisk,
     posterior_mean_low_rank,
 )
+from .posterior_quantile_sensitivity import (
+    PowerScalingQuantileSensitivity,
+    QuantileSensitivity,
+    perturbed_quantile,
+    power_scaling_quantile_sensitivity,
+    quantile_bandwidth,
+    quantile_sensitivity,
+    weighted_quantile,
+)
 from .posterior_sensitivity import (
     PosteriorMoments,
     PosteriorSensitivity,
@@ -3319,6 +3328,13 @@ __all__ = [
     "power_scaling_sensitivity",
     "product_grid",
     "weighted_moments",
+    "PowerScalingQuantileSensitivity",
+    "QuantileSensitivity",
+    "perturbed_quantile",
+    "power_scaling_quantile_sensitivity",
+    "quantile_bandwidth",
+    "quantile_sensitivity",
+    "weighted_quantile",
     "Cubature7Moments",
     "SeventhDegreeRule",
     "cubature7_expectation",
