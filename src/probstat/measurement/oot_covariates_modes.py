@@ -178,7 +178,11 @@ def _maximize(
         Hessian of :func:`_central_hessian` when minus the Hessian is
         positive definite and a short gradient step otherwise; it is halved
         until the log-likelihood does not fall, and no component moves by more
-        than 3 in one step.
+        than 3 in one step. ``converged`` is true only if the largest score
+        is below ``1e-6`` when a step is refused or vanishes, or below
+        ``1e-8`` after a step below ``1e-10``; a step that vanishes against
+        a region where the log-likelihood cannot be evaluated is not
+        convergence.
 
     References:
         [EQ-MEAS-TRC-050], [EQ-MEAS-TRC-051]. Damped Newton iteration.
@@ -218,7 +222,7 @@ def _maximize(
         ell, grad = new
         scale_t = 1.0 + sum(abs(t) for t in theta)
         if moved < 1e-13 * scale_t:
-            converged = True
+            converged = max(abs(g) for g in grad) < 1e-6
             break
         if moved < 1e-10 and max(abs(g) for g in grad) < 1e-8:
             converged = True

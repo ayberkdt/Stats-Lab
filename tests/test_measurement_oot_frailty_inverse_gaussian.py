@@ -52,6 +52,7 @@ from probstat.measurement import (
     inverse_gaussian_frailty_moment,
     inverse_gaussian_frailty_scores,
 )
+from probstat.measurement import oot_frailty_inverse_gaussian as ig_module
 from probstat.numerics import integrate
 from probstat.optimization import minimize_nelder_mead
 
@@ -668,6 +669,35 @@ class InverseGaussianLikelihoodTests(unittest.TestCase):
             diff = (lu - ld) / 2e-6
             self.assertLess(abs(scores[i] - diff), 1e-6 * (1.0 + abs(diff)))
 
+    def test_groups_of_eight_interval_records_are_evaluated(self) -> None:
+        """Eight records on checks every 0.5 equal the integral over the frailty.
+
+        Five seeded groups of eight (truth ``eta = 2``, ``beta = 1.8``,
+        ``theta = 0.6``) were refused when the guard was ``1e-7``; at
+        ``1e-9`` they are evaluated and agree with the quadrature to 1e-6
+        absolute (the error at the guard is of the order of ``1e-8``).
+
+        References:
+            [EQ-MEAS-TRC-121].
+
+        """
+        rng = random.Random(8)
+        for _ in range(5):
+            groups = draw_groups(rng, 1, 8, 2.0, 1.8, 0.6)
+            got = inverse_gaussian_frailty_loglikelihood(groups, 2.0, 1.8, 0.6)
+            want = loglik_by_quadrature(groups, 2.0, 1.8, 0.6)
+            self.assertLess(abs(got - want), 1e-6)
+
+    def test_density_at_a_huge_argument_is_zero(self) -> None:
+        """The density of a point beyond ``1e100`` is zero and does not overflow.
+
+        References:
+            [EQ-MEAS-TRC-120].
+
+        """
+        self.assertEqual(inverse_gaussian_frailty_density(1e103, 0.5), 0.0)
+        self.assertEqual(inverse_gaussian_frailty_density(1e300, 0.5), 0.0)
+
     def test_refuses_what_it_cannot_evaluate(self) -> None:
         """Large groups, cancelling groups and bad input are refused.
 
@@ -873,6 +903,43 @@ class InverseGaussianFitTests(unittest.TestCase):
         # to the curvature times 1e-5
         self.assertLess(abs(fit.boundary_slope - quotient), 1e-3 * abs(quotient))
 
+        # an oracle that does not use the likelihood of the module: for any
+        # frailty of mean one and variance theta, E f(Z) = f(1) + theta f''(1)
+        # / 2 + O(theta^2), so the slope at zero is the sum over groups of
+        # f_g''(1) / (2 f_g(1)) for the product of the conditional terms,
+        # here with f'' by a central second difference
+        def product(group: list[IntervalOotRecord], z: float) -> float:
+            """Return the product of the conditional record terms at ``z``.
+
+            Args:
+                group: Records of one group.
+                z: Frailty value.
+
+            Returns:
+                The conditional likelihood of the group.
+
+            References:
+                [EQ-MEAS-TRC-121].
+
+            """
+            prod = 1.0
+            for r in group:
+                lo = z * cumulative_hazard(r.lower, fit.eta, fit.beta)
+                if math.isinf(r.upper):
+                    prod *= math.exp(-lo)
+                else:
+                    hi = z * cumulative_hazard(r.upper, fit.eta, fit.beta)
+                    prod *= math.exp(-lo) - math.exp(-hi)
+            return prod
+
+        h = 1e-3
+        direct = sum(
+            (product(g, 1.0 + h) - 2.0 * product(g, 1.0) + product(g, 1.0 - h))
+            / (2.0 * h * h * product(g, 1.0))
+            for g in groups
+        )
+        self.assertLess(abs(fit.boundary_slope - direct), 2e-3 * abs(direct))
+
     def test_no_convergence_is_claimed_at_the_edge_of_the_range(self) -> None:
         """Two groups that differ completely push the variance to the range limit.
 
@@ -898,6 +965,48 @@ class InverseGaussianFitTests(unittest.TestCase):
         self.assertTrue(any("upper edge" in n for n in fit.notes))
         self.assertTrue(any("did not converge" in n for n in fit.notes))
 
+    def test_identical_times_are_not_reported_as_converged(self) -> None:
+        """Six groups of three identical exact times end at the edge, unconverged.
+
+        The likelihood keeps rising with the variance. The inverse Gaussian
+        fit reports the edge, no convergence and a note that some starts
+        ended lower; the comparison also says that the gamma fit of the same
+        records did not converge (its largest score is above 1).
+
+        References:
+            [EQ-MEAS-TRC-122], [EQ-MEAS-TRC-123].
+
+        """
+        groups = [[R(t, t)] * 3 for t in (0.3, 1.0, 2.0, 3.0, 0.7, 1.5)]
+        fit = fit_inverse_gaussian_frailty(groups)
+        self.assertGreater(fit.theta, 0.99e3)
+        self.assertFalse(fit.converged)
+        self.assertEqual(fit.n_starts, 3)
+        self.assertLess(fit.n_agree, fit.n_starts)
+        self.assertTrue(any("smaller log-likelihood" in n for n in fit.notes))
+        cmp = compare_frailty_laws(groups, (1.0,))
+        self.assertFalse(cmp.gamma.converged and cmp.gamma.gradient_norm < 1e-6)
+        self.assertTrue(any("gamma fit did not converge" in n for n in cmp.notes))
+        self.assertTrue(
+            any("inverse Gaussian fit did not converge" in n for n in cmp.notes)
+        )
+
+    def test_boundary_with_an_unknown_slope_is_not_converged(self) -> None:
+        """A boundary whose slope cannot be evaluated is reported as unconfirmed.
+
+        References:
+            [EQ-MEAS-TRC-122].
+
+        """
+        groups = [[R(0.5, 1.0), R(1.0, 1.5)], [R(1.5, 2.0), R(2.0, math.inf)]]
+        base = fit_interval_weibull([r for g in groups for r in g])
+        fit = ig_module._boundary_fit(
+            base, ig_module._prepare(groups), False, None, 1, 1
+        )
+        self.assertTrue(fit.at_boundary)
+        self.assertFalse(fit.converged)
+        self.assertTrue(any("could not be evaluated" in n for n in fit.notes))
+
     def test_seeded_estimates_and_standard_errors(self) -> None:
         """Seeded records with a known inverse Gaussian frailty.
 
@@ -905,12 +1014,14 @@ class InverseGaussianFitTests(unittest.TestCase):
         2``, ``beta = 1.8``, ``theta = 0.6``) every estimate of ``log eta``
         and ``log beta`` lies within four standard errors of the truth, the
         mean errors are within four Monte Carlo standard errors of zero, and
-        the ratio of the standard deviation of the estimates to the mean
-        standard error is within four of its own Monte Carlo errors
-        (``1 / sqrt(2 (R - 1))`` times itself, normal approximation) of one.
-        The window for the ratio is wide with this few replications: it
-        catches a standard error that is wrong by a factor of about two, not
-        a ten percent error.
+        the ratio ``r`` of the standard deviation of the estimates to the mean
+        standard error has ``|log r|`` below two Monte Carlo errors of a log
+        standard deviation (``1 / sqrt(2 (R - 1))`` each, normal
+        approximation), that is ``r`` in (0.62, 1.60). The window is
+        symmetric on the log scale and narrower than a factor of two
+        (asserted), so a standard error that is wrong by a factor of two
+        in either direction is outside it when the true ratio is near one;
+        a ten percent error is not detected with 10 replications.
 
         References:
             [EQ-MEAS-TRC-122].
@@ -941,8 +1052,9 @@ class InverseGaussianFitTests(unittest.TestCase):
             sd = math.sqrt(math.fsum((e - mean) ** 2 for e in errors) / (reps - 1))
             self.assertLess(abs(mean), 4.0 * sd / math.sqrt(reps))
             ratio = sd / (math.fsum(ses[k]) / reps)
-            mcse = ratio / math.sqrt(2.0 * (reps - 1))
-            self.assertLess(abs(ratio - 1.0), 4.0 * mcse)
+            bound = 2.0 / math.sqrt(2.0 * (reps - 1))
+            self.assertLess(bound, math.log(2.0))
+            self.assertLess(abs(math.log(ratio)), bound)
 
 
 def gamma_average(h: float, theta: float) -> float:
@@ -1269,8 +1381,10 @@ class GammaCovariateTests(unittest.TestCase):
         """The slope of 0.9 is recovered within four standard errors.
 
         With 50 groups of four records the estimate of ``b`` and its standard
-        error are those of this seed; the test would fail for a slope with the
-        wrong sign or a standard error that is far too small.
+        error are those of this seed (one data set). The window ``|b - 0.9| <
+        4 SE`` is wide, about (-1.6, 3.4), so the sign is asserted separately;
+        the test fails for a slope that is negative or for a standard error
+        that is much too small, not for a moderate bias.
 
         References:
             [EQ-MEAS-TRC-124].
@@ -1279,9 +1393,37 @@ class GammaCovariateTests(unittest.TestCase):
         fit = fit_gamma_frailty_covariate(self.groups, self.x)
         assert fit.covariance is not None
         se_b = math.sqrt(fit.covariance[3][3])
+        self.assertGreater(fit.b, 0.0)
         self.assertLess(abs(fit.b - 0.9), 4.0 * se_b)
         se_a = math.sqrt(fit.covariance[2][2])
         self.assertLess(abs(fit.a - math.log(0.5)), 4.0 * se_a)
+
+    def test_boundary_of_the_covariate_model_has_a_zero_statistic(self) -> None:
+        """Antithetic pairs: the nested fit is the fit without frailty.
+
+        The slope statistic is then ``0`` and not ``None``.
+
+        References:
+            [EQ-MEAS-TRC-124].
+
+        """
+        rng = random.Random(1)
+        groups = []
+        for _ in range(30):
+            u = rng.random()
+            groups.append(
+                [
+                    interval_of(2.0 * (-math.log(1.0 - v)) ** (1.0 / 1.8))
+                    for v in (u, 1.0 - u)
+                ]
+            )
+        x = [(i % 5 - 2) * 0.5 for i in range(30)]
+        fit = fit_gamma_frailty_covariate(groups, x)
+        self.assertTrue(fit.at_boundary)
+        self.assertEqual(fit.loglik_b_zero, fit.loglik_no_frailty)
+        self.assertEqual(fit.lr_statistic_slope, 0.0)
+        held = fit_gamma_frailty_covariate(groups, x, b=0.5)
+        self.assertIsNone(held.lr_statistic_slope)
 
     def test_refuses_bad_covariates(self) -> None:
         """One covariate per group is required, and it must be finite.

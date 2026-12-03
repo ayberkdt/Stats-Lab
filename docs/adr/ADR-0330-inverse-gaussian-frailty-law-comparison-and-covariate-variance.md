@@ -77,6 +77,23 @@ independent routes in the tests.
    without frailty when nothing beats it), the likelihood-ratio statistic of the
    slope against the common-variance fit (not tested against a chi-square law
    here) and the same convergence rule.
+7. **The shared Newton iteration no longer calls a vanishing step convergence.**
+   `_maximize` of `measurement.oot_covariates_modes` set `converged = True` when a
+   step fell below `1e-13` of the scale, whatever the score; when the line search
+   runs into a region where the likelihood is refused the steps shrink to nothing
+   with the score unchanged (a one-dimensional rising function refused from 1 on
+   ended at 0.99999999999985 with score 1 and `converged = True`). The branch now
+   takes the same tolerance as the refused-step branch of the function, a largest
+   score below `1e-6`. `fit_frailty_weibull` also leaves the loop over its two
+   starts only if the score is small, so a false flag no longer skips the start at
+   `theta = 0.02`. `compare_frailty_laws` flags a gamma fit whose largest score is
+   not below `1e-6` or whose information is missing, whatever its flag. The
+   change reaches the six call sites in `oot_covariates_modes`, `oot_cure_checked`,
+   `oot_frailty_imperfect` and `oot_shape_replacement`; the test files of all four
+   pass on Python 3.12 (pytest) and 3.11 (unittest) without any assertion changed.
+8. **The cancellation guard is `1e-9`.** The signed sum of a group is refused if it
+   is below `1e-9` of the sum of the term magnitudes (the gamma module keeps
+   `1e-7`). The tests of EQ-MEAS-TRC-121 give the measured error at that guard.
 
 ## Consequences
 
@@ -91,21 +108,43 @@ independent routes in the tests.
 - The variance is weakly identified: in 10 seeded sets of 30 groups the standard
   deviation of the estimates of `log theta` was 1.40 times the mean standard error
   (Monte Carlo error 0.33), the mean error of `log theta` -0.068 (0.320) and in
-  an offline run of 80 sets (seed 77, 30 groups of four, one boundary fit
-  excluded) the mean error -0.199 with Monte Carlo error 0.083, so a bias of the
-  log variance of the order of 0.2 at this size is not excluded; the ratios of
-  spread to mean standard error in that run were 1.00, 0.87 and 1.02 (errors 0.08,
-  0.07 and 0.08) for `log eta`, `log beta` and `log theta`.
+  a longer run of the generator of `test_seeded_estimates_and_standard_errors`
+  (truth `eta = 2`, `beta = 1.8`, `theta = 0.6`, 30 groups of four records on
+  checks every 0.5 up to 4) for 80 sets drawn one after the other from one
+  `random.Random(77)`, with the one boundary fit excluded, the mean error was -0.199
+  with Monte Carlo error 0.083 (2.4 errors from zero), so a bias of the log variance
+  of the order of 0.2 at this size is not excluded; the ratios of spread to mean
+  standard error in that run were 1.00, 0.87 and 1.02 (errors 0.08, 0.07 and 0.08)
+  for `log eta`, `log beta` and `log theta`. The ratio window of the test is on the
+  log scale, `|log r| < 2 / sqrt(2 (R - 1))` = 0.471 for `R = 10`, narrower than a
+  factor of two.
+- A group is limited in practice not by the cap of sixteen interval records but by
+  the cancellation guard. On checks every 0.5 up to 4 with `eta = 2`, `beta = 1.8`,
+  `theta = 0.6` (groups drawn one at a time from one `random.Random(8)` with the
+  generator of the tests, 40 per size) all groups of 6 and 8 records were evaluated
+  (largest error against the integral over the frailty 3.1e-10 and 2.8e-8 absolute),
+  36 of 40 groups of 10 and 38 of 40 of 12 were refused, and at the former guard
+  `1e-7` 27 of 40 groups of 8 had been refused. The practical limit is about 8 to 9
+  interval records per group for the inverse Gaussian likelihood and about 7 for the
+  gamma one, so `compare_frailty_laws` needs groups of at most about 6 interval
+  records on such checks.
 - The shared-frailty variance is only identified from groups of two or more
   records, and in groups of one it is confounded with the shape through the
   marginal law; the fit of such data is poor and sometimes at an edge, which the
   convergence report says.
-- A defect of the gamma fit `fit_frailty_weibull` that this work met and did not
-  change: for six groups of three identical exact times (0.3, 1, 2, 3, 0.7 and
-  1.5) it reports `converged = True` with `theta = 69.9` and a largest score of
-  8.08. The inverse Gaussian fit of the
-  same records reports an edge and `converged = False`. The gamma module is
-  unchanged.
+- A defect that this work met in the gamma fit (six groups of three identical exact
+  times, 0.3, 1, 2, 3, 0.7 and 1.5, reported `converged = True` with `theta = 69.9`
+  and a largest score of 8.08) came from the shared iteration and is corrected by
+  decision 7; the fit now reports `converged = False` for those records.
+- The slope of the covariate model is biased upward at the size of the guide
+  example: over 100 sets of the generator of `GammaCovariateTests` (50 groups of
+  four records, covariates -1, -0.5, 0, 0.5, 1 repeated, truth `eta = 2`, `beta = 1.8`,
+  `theta_g = 0.5 exp(0.9 x_g)`, sets drawn one after the other from one
+  `random.Random(4242)`) the mean slope was 1.131 against 0.9 (Monte Carlo error
+  0.058, about 4 errors, an upward bias of about 0.23); the standard error is
+  calibrated (standard deviation of the estimates 0.576, mean standard error 0.559). The fit of the guide seed,
+  `b = 2.01` and `theta(1) = 2.31` against the truth 0.9 and 1.23, is 1.8 standard
+  errors from the truth.
 - A covariate variance model has `a` and `b` that are only separately identified
   when the covariate varies; with a constant covariate the fit reaches the gamma
   log-likelihood with an arbitrary split of `a + b x`.
@@ -119,7 +158,7 @@ independent routes in the tests.
 ## Verification evidence
 
 `tests/test_measurement_oot_frailty_inverse_gaussian.py` (no roadmap fixture;
-oracles recomputed in the tests; 30 tests):
+oracles recomputed in the tests; 35 tests):
 
 - Law: the Laplace transform equals the integral of the density for `theta` =
   0.05, 0.7, 3 and `s` = 0, 0.01, 0.3, 2, 25 to 2.1e-15 relative and the closed form
@@ -164,4 +203,21 @@ oracles recomputed in the tests; 30 tests):
   log-likelihood -393.9875, all four starts agreeing; the held `b = 0` fit
   equal to the gamma fit (-402.5872) and a likelihood-ratio statistic of the slope
   of 17.199; a constant covariate reaches the gamma log-likelihood to 9e-13.
-- Python 3.12 and 3.11: all 30 tests pass on both.
+- Added after review: five groups of eight records on checks every 0.5
+  (`random.Random(8)`) equal the integral over the frailty to at most 1.4e-8
+  absolute; the boundary slope -17.18541 equals the second difference of the
+  product of the conditional terms at `z = 1` (-17.18565, 1.4e-5 relative); six
+  groups of three identical exact times give `theta` at the upper edge, three
+  starts with fewer than three agreeing, `converged = False`, and a comparison
+  that flags both fits; a boundary with an unknown slope gives `converged = False`;
+  the density at 1e103 is 0; the covariate model at the boundary has
+  `loglik_b_zero` equal to the log-likelihood without frailty and a statistic 0.
+  The ratio window is `r` in (0.62, 1.60) and the observed ratios are 1.19, 1.31
+  and 1.40.
+- Shared iteration: `tests/test_measurement_oot_covariates_modes.py` (a
+  one-dimensional function refused from 1 on gives `converged = False` with score 1,
+  and a quadratic still converges) and `tests/test_measurement_oot_frailty_imperfect.py`
+  (the six identical-time groups give a largest score above 1 and
+  `converged = False`); the four test files of the modules that call `_maximize`
+  (26, 25, 23 and 22 tests) pass on Python 3.12 (pytest) and 3.11 (unittest).
+- Python 3.12 and 3.11: all 35 tests of the new file pass on both.

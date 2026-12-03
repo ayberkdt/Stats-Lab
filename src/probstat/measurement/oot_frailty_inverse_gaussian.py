@@ -36,8 +36,8 @@ each test checks:
 - :func:`fit_inverse_gaussian_frailty` maximizes the likelihood from three
   starts, reports the boundary ``theta = 0`` as in the gamma module and
   reports convergence only when every score is small, the information is
-  positive definite and no step was cut by the search range
-  [EQ-MEAS-TRC-122]. It says how many starts agree.
+  positive definite and the variance is not within 1e-3 (in the log) of an
+  edge of the search range [EQ-MEAS-TRC-122]. It says how many starts agree.
 - :func:`compare_frailty_laws` fits the gamma and the inverse Gaussian
   frailty to the same records and reports the log-likelihoods and the
   marginal survival of a new instrument under each, without a test between
@@ -64,10 +64,16 @@ Common pitfalls:
       difference of :func:`compare_frailty_laws` is descriptive. The two
       models are not nested, and no null distribution for the difference is
       given here.
-    - A small group of records with narrow intervals expands into ``2^m``
-      terms of alternating sign and loses digits; a group with more than
-      sixteen finite intervals, or whose terms cancel by more than seven
-      digits, is refused.
+    - A group of records with finite intervals expands into ``2^m`` terms of
+      alternating sign and loses digits. A group with more than sixteen finite
+      intervals (a hard cap on the expansion), or whose terms cancel by more
+      than nine digits, is refused. The second rule is the one that bites: on
+      checks every 0.5 up to 4 with ``eta = 2`` and ``beta = 1.8`` a group
+      of 8 records is evaluated (error against the integral over the frailty
+      at most 2.8e-8 absolute in 40 seeded groups) and a group of 10 is mostly
+      refused (36 of 40), so the practical limit is about 8 to 9 interval
+      records per group. :func:`compare_frailty_laws` also runs the gamma fit,
+      whose own guard (seven digits) refuses groups of about 7 or more.
     - A fit reports ``converged = False`` when a score is not small, the
       information is not positive definite, or the variance sits at an edge
       of the search range ``[1e-5, 1e3]``; the ``notes`` say which.
@@ -127,7 +133,7 @@ _BIG = 700.0
 _LAMBDA_LOW = math.log(1e-5)
 _LAMBDA_HIGH = math.log(1e3)
 _EDGE = 1e-3
-_CANCELLATION = 1e-7
+_CANCELLATION = 1e-9
 _SCORE_TOLERANCE = 1e-6
 _AGREE = 1e-6
 _SLOPE_THETA = 1e-5
@@ -296,7 +302,8 @@ def inverse_gaussian_frailty_density(z: float, theta: float) -> float:
     if x == 0.0:
         return 0.0
     return math.exp(
-        -0.5 * math.log(2.0 * math.pi * var * x**3) - (x - 1.0) ** 2 / (2.0 * var * x)
+        -0.5 * (math.log(2.0 * math.pi * var) + 3.0 * math.log(x))
+        - (x - 2.0 + 1.0 / x) / (2.0 * var)
     )
 
 
@@ -381,7 +388,7 @@ def _group_value_ig(
         ``(ell, d ell / d mu, d ell / d rho, d ell / d log theta)``.
 
     Raises:
-        _Cancellation: If the alternating sum has lost more than seven digits.
+        _Cancellation: If the alternating sum has lost more than nine digits.
 
     References:
         [EQ-MEAS-TRC-120], [EQ-MEAS-TRC-121].
@@ -397,7 +404,7 @@ def _group_value_ig(
     total = math.fsum(sg * m for sg, m in zip(signs, mags, strict=True))
     if total <= _CANCELLATION * math.fsum(mags):
         raise _Cancellation(
-            "the terms of a group cancel by more than seven digits; use wider "
+            "the terms of a group cancel by more than nine digits; use wider "
             "intervals or fewer interval records in the group"
         )
     t_mu = math.fsum(
@@ -478,7 +485,8 @@ def inverse_gaussian_frailty_loglikelihood(
     Raises:
         ValueError: If a parameter is invalid, a group is empty or has more
             than sixteen finite-interval records, or the terms of a group
-            cancel by more than seven digits.
+            cancel by more than nine digits (about 10 or more interval
+            records on checks every 0.5; see the module pitfalls).
 
     References:
         [EQ-MEAS-TRC-030], [EQ-MEAS-TRC-121].
@@ -676,9 +684,10 @@ class InverseGaussianFrailtyFit:
         gradient_norm: Largest absolute score at the solution (in the
             parameters that were estimated).
         converged: ``True`` only if every score is below ``1e-6``, the
-            information is positive definite and the variance is not at an
-            edge of the search range; at the boundary also if the slope of
-            the log-likelihood in ``theta`` at zero is not positive.
+            information is positive definite and the variance is not within
+            1e-3 (in the log) of an edge of the search range; at the boundary
+            also if the slope of the log-likelihood in ``theta`` at zero could
+            be evaluated and is not positive.
         n_starts: Number of starts that gave a finite log-likelihood.
         n_agree: Number of those starts that reached the best log-likelihood
             within ``1e-6``.
@@ -823,7 +832,13 @@ def _boundary_fit(
             "the maximum is at the boundary theta = 0: the data show no shared "
             "frailty; the parameters are those of the fit without frailty"
         )
-        if slope is not None and slope > 0.0:
+        if slope is None:
+            ok = False
+            notes.append(
+                "the slope of the log-likelihood in theta at zero could not be "
+                "evaluated, treat the boundary as unconfirmed"
+            )
+        elif slope > 0.0:
             ok = False
             notes.append(
                 "the slope of the log-likelihood in theta at zero is positive: "
@@ -910,7 +925,7 @@ def fit_inverse_gaussian_frailty(
 
     Raises:
         ValueError: If the groups are invalid, ``theta`` is negative, or the
-            terms of a group cancel by more than seven digits at every start.
+            terms of a group cancel by more than nine digits at every start.
 
     References:
         [EQ-MEAS-TRC-121], [EQ-MEAS-TRC-122].
@@ -1123,8 +1138,15 @@ def compare_frailty_laws(
         notes.append("both laws are at the boundary theta = 0: the fits coincide")
     elif gamma_fit.at_boundary != ig_fit.at_boundary:
         notes.append("only one of the two laws has an interior maximum")
-    if not gamma_fit.converged:
-        notes.append("the gamma fit did not converge")
+    if (
+        not gamma_fit.converged
+        or gamma_fit.gradient_norm >= _SCORE_TOLERANCE
+        or (gamma_fit.covariance is None and not gamma_fit.at_boundary)
+    ):
+        notes.append(
+            "the gamma fit did not converge (a score is not below 1e-6 or the "
+            "information is not positive definite)"
+        )
     if not ig_fit.converged:
         notes.append("the inverse Gaussian fit did not converge")
     notes.append(
@@ -1317,8 +1339,9 @@ class GammaFrailtyCovariateFit:
             when it is not positive definite or at the boundary.
         loglik_no_frailty: Log-likelihood of the fit without frailty.
         loglik_b_zero: Log-likelihood of the fit with a common variance
-            (``b = 0``), or ``None`` if ``b`` was held or it is at the
-            boundary.
+            (``b = 0``); when that fit is at the boundary it is the
+            log-likelihood without frailty, which is its maximum; ``None``
+            only if ``b`` was held.
         at_boundary: Whether no interior point beats the fit without frailty,
             in which case the parameters are those of that fit.
         b_held: Whether ``b`` was given and not estimated.
@@ -1363,8 +1386,8 @@ class GammaFrailtyCovariateFit:
         Returns:
             ``2 (loglik - loglik_b_zero)`` (never negative), to be compared
             with the chi-square law with one degree of freedom (classical,
-            not read); ``None`` if ``b`` was held or the fit is at the
-            boundary.
+            not read); ``None`` if ``b`` was held. If the common-variance fit
+            is at the boundary its log-likelihood is that without frailty.
 
         References:
             [EQ-MEAS-TRC-124]. No mathematical equation is evaluated.
@@ -1533,7 +1556,7 @@ def fit_gamma_frailty_covariate(
             loglik=base.loglik,
             covariance=None,
             loglik_no_frailty=base.loglik,
-            loglik_b_zero=None,
+            loglik_b_zero=base.loglik if held is None else None,
             at_boundary=True,
             b_held=held is not None,
             n_groups=len(preps),
@@ -1578,8 +1601,7 @@ def fit_gamma_frailty_covariate(
     ll_zero: float | None = None
     if held is None:
         common = fit_gamma_frailty_covariate(groups, covariates, b=0.0)
-        if not common.at_boundary:
-            ll_zero = common.loglik
+        ll_zero = common.loglik
     return GammaFrailtyCovariateFit(
         eta=math.exp(sol[0]),
         beta=math.exp(sol[1]),
