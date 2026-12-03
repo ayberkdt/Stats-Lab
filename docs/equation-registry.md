@@ -9435,47 +9435,57 @@ grid times `t_n = t_0 + n h` and stage times `t_n`, `t_n + h/2`, `t_n + h/2`,
 
 ### EQ-NUM-ODE-005 — Event-time and event-state sensitivity of a fixed-step RK4 flow
 
-With `G(t, theta) = g(t, x(t; theta), theta)` and a transversal root
-`G(t*, theta) = 0`, the implicit function theorem gives
-`dt*/dtheta = -(g_x S + g_theta) / (g_t + g_x f)` and the total derivative of
-the event state `d x(t*)/dtheta = S + f dt*/dtheta`, with `S = dx/dtheta` and
-`f = f(t*, x(t*), theta)` at the event. The pair `(x(t*), S(t*))` is the cubic
-Hermite interpolant over the last step of the grid values and slopes
-(`x'` = `f`, `S'` = `f_x S + f_theta`), evaluated at the root `t*` of `g` on
-the Hermite interpolant of the state ([EQ-NUM-ODE-002]).
+On the last step `[t_n, t_(n+1)]` let `x_h(t; theta)` be the cubic Hermite
+interpolant of [EQ-NUM-ODE-002] of the grid states and slopes, `S_h` the cubic
+Hermite interpolant of the sensitivities `S` with the slopes
+`S' = f_x S + f_theta` (so `S_h = d x_h / d theta` at fixed `t`), and `t*` the
+root of `G(t, theta) = g(t, x_h(t; theta), theta) = 0`. The implicit function
+theorem gives `dt*/dtheta = -(g_x S_h + g_theta) / (g_t + g_x v)` and the
+derivative of the event state `d x_h(t*)/dtheta = S_h + v dt*/dtheta`, every
+factor at `(t*, x_h(t*))`, with the time slope `v = d x_h/dt (t*)` of the
+interpolant (`event_derivative="locator"`, the derivative of the computed
+`t*`) or `v = f(t*, x_h(t*), theta)` (`"flow"`, the derivative of the
+continuous event equation under the discrete flow approximation).
 
 - Domain: `g` continuously differentiable and positive at the start; the
-  first grid step with `g_(n+1) <= 0` holds the event; `g_t + g_x f < 0`
-  at `t*` ([EQ-NUM-ODE-006]); one event, no reset.
-- Meaning: the derivative of the continuous event equation under the discrete
-  RK4 flow approximation, not the derivative of the output of the Hermite
-  locator with respect to `theta`; its error is the interpolation error
-  `O(h^4)` together with the global error of the flow. If `g` depends on the
-  state only through `x_k` (`g = x_k - c`) the total derivative of that
-  component is zero.
+  first grid step with `g_(n+1) <= 0` holds the event; `g_t + g_x v < 0` and
+  not small against its local scale ([EQ-NUM-ODE-006]); one event, no reset.
+- Meaning: `"locator"` is the exact derivative of the located time (up to the
+  root tolerance of the locator) and differs from the derivative of the exact
+  flow by `O(h^3)`, because the time slope of a cubic Hermite interpolant is
+  third-order accurate; `"flow"` is `O(h^4)` accurate against the exact flow
+  (interpolation and flow errors) and differs from `"locator"` by `O(h^3)`.
+  If `g = x_k - c` the derivative of that state component at the event is
+  zero in both modes.
 - Code: `numerics.rk4_event_sensitivity`, `numerics.EventSensitivity`.
 - Source: derived here (ADR-0345); the Hermite interpolant and the Illinois
   root are [EQ-NUM-ODE-002]; the implicit function theorem is classical and
   was not read in this work.
 
-### EQ-NUM-ODE-006 — Refusal rules for a non-transversal event
+### EQ-NUM-ODE-006 — Refusal rules for a non-transversal or unresolved event
 
-Let `r = g_t + g_x f` at `t*`, `c = |g_t| + sum_i |g_x,i f_i|` and
-`q = g(t_0)/max(t* - t_0, h)` (the closing rate of `g` from its start). The
-event time has no derivative and is refused unless `r < 0` and `-r > tol
-max(c, q)`. A step with `r_n < 0 <= r_(n+1)` and no sign change of `g` is
-refused when the minimum of its cubic Hermite interpolant
-`g(theta) = h00 g_n + h10 h r_n + h01 g_(n+1) + h11 h r_(n+1)` on `(0, 1)` is
-at most `tol_g g(t_0)`.
+Let `r = g_t + g_x v` at `t*`, `c = |g_t| + sum_i |g_x,i v_i|` and `r_n`,
+`r_(n+1)` the rates `g_t + g_x f` at the two ends of the step holding the
+crossing. The crossing is refused unless `r < 0` and `-r > tol max(c, |r_n|,
+|r_(n+1)|)`. On a step with `g_n, g_(n+1) > 0` and `r_n < 0 <= r_(n+1)` let
+`m` be the minimum on `(0, 1)` of the cubic Hermite interpolant
+`g(theta) = h00 g_n + h10 h r_n + h01 g_(n+1) + h11 h r_(n+1)`, and
+`b = tol_g max(g_n, g_(n+1))`: the step is refused as a touch if
+`-b <= m <= b` and as an unresolved dip (two crossings closer than the step,
+or a graze the step cannot resolve) if `m < -b`.
 
 - Domain: `g(t_0) > 0`; defaults `tol = tol_g = 1e-6`.
-- Meaning: the first rule refuses a crossing whose rate is small compared
-  with the cancellation scale of its terms and with the rate at which `g`
-  came down, where `1/|r|` would amplify any error in `dt*/dtheta`; the
-  second refuses a touch of zero (a double root, such as `g = (x - c)^2`)
-  and a pair of roots inside one step. Both are refusal thresholds, not
-  accuracy statements.
-- Code: `numerics.rk4_event_sensitivity`, `numerics.NonTransversalEventError`.
+- Meaning: the first rule refuses a rate that is not negative or is tiny
+  against the local size of its terms and of the neighbouring rates (where
+  `1/|r|` would amplify any error in `dt*/dtheta`); a slow exponential
+  approach, whose rate shrinks together with its terms, is accepted. The
+  second refuses a touch of zero (a double root such as `g = (x - c)^2`) and a
+  pair of roots inside one step. The touch is found only when the step's
+  discrete minimum falls inside the band; the amplitude loss of RK4 can lift it
+  out, and the integration then ends at `max_steps`. Both are refusal
+  thresholds, not accuracy statements.
+- Code: `numerics.rk4_event_sensitivity`, `numerics.NonTransversalEventError`,
+  `numerics.UnresolvedEventError`.
 - Source: derived here (ADR-0345); the cubic Hermite basis is that of
   [EQ-NUM-ODE-002].
 

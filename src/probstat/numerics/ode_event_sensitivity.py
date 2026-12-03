@@ -6,8 +6,10 @@ Runge-Kutta method with a fixed step (the arithmetic of
 state sensitivity ``S = dx/dtheta`` together with the state. The update of
 ``S`` is the exact derivative of the actual step map, stage by stage
 ([EQ-NUM-ODE-004]); it is not a Runge-Kutta step applied to a continuous
-adjoint or to a finite-difference Jacobian. The state it returns is the very
-state :func:`~probstat.numerics.integrate_fixed_step` returns, entry by entry.
+adjoint or to a finite-difference Jacobian. For a right-hand side written with
+arithmetic operators (where a dual evaluates the same floating-point
+operations as a float) the state it returns is the very state
+:func:`~probstat.numerics.integrate_fixed_step` returns, entry by entry.
 
 Two entry points:
 
@@ -18,34 +20,50 @@ Two entry points:
   derivative ``dt*/dtheta`` and the total derivative of the event state
   ([EQ-NUM-ODE-005]).
 
-What the event derivative is, and what it is not. The crossing is located
-inside the last step on the cubic Hermite interpolant of the state (the same
-locator as :func:`~probstat.numerics.integrate_to_event`), and the sensitivity
-``S`` is interpolated on the same step by the cubic Hermite interpolant of
-``S`` with the slopes ``S' = f_x S + f_theta``. The derivative ``dt*/dtheta``
-is then the implicit-function derivative of the *continuous* event equation
-``g(t, x(t; theta), theta) = 0``, evaluated with the discrete flow
-approximation (grid states and their exact discrete tangents, interpolated
-to ``t*``). It is not the derivative of the output of the Hermite locator
-with respect to ``theta``, and not the derivative of a root of the grid
-function alone: its error is the interpolation error ``O(h^4)`` plus the
-global error of the discrete flow, both reported by the convergence study in
-the tests, not by a bound here. Event detection resolution (which step holds
-the crossing) and integration error are different things; only the second
-shrinks the error of ``t*``.
+What the event derivative is. The crossing is located inside the last step
+on the cubic Hermite interpolant of the state (the same locator as
+:func:`~probstat.numerics.integrate_to_event`), and the sensitivity ``S`` is
+interpolated on the same step by the cubic Hermite interpolant of ``S`` with
+the slopes ``S' = f_x S + f_theta``. With ``event_derivative="locator"``
+(the default) ``dt*/dtheta`` is the implicit-function derivative of the
+equation the locator solves, ``g(t, x_h(t; theta), theta) = 0`` with the
+Hermite interpolant ``x_h`` of the grid values: its numerator uses the
+theta-derivative of ``x_h`` (the interpolated ``S``) and its denominator the
+time slope of ``x_h``. It is the derivative of the computed ``t*`` (up to the
+root tolerance of the locator), and differs from the derivative of the exact
+flow by ``O(h^3)``, because the time slope of a cubic Hermite interpolant is
+only third-order accurate. With ``event_derivative="flow"`` the denominator
+uses ``f(t*, x_h(t*), theta)`` instead: the implicit-function derivative of
+the continuous event equation under the discrete flow approximation, which
+is ``O(h^4)`` accurate against the exact flow but is not the derivative of the
+computed ``t*``; the two differ by ``O(h^3)``. Neither is a bound: the orders
+are those measured by the convergence studies in the tests. Which step holds
+the crossing (event detection) and how accurate the flow is are separate
+matters: the located time is a root of the interpolant to the locator
+tolerance, so its error is the integration and interpolation error, not a
+detection error.
 
-An event is refused, never reported as a zero derivative, when it is not a
-transversal crossing ([EQ-NUM-ODE-006]): when the rate ``dg/dt`` along the
-flow at ``t*`` is not clearly negative, or when ``g`` touches zero without
-crossing it (a grazing event, for example ``g = (x - c)^2``), which the
-interpolated minimum of ``g`` on a step reveals.
+An event is refused, never reported as a zero derivative, when the crossing
+is not clearly transversal ([EQ-NUM-ODE-006]): when the rate ``dg/dt`` at
+``t*`` is not negative or is tiny against the local scale of its terms and of
+the rates at the step ends. A step on which ``g`` comes within a tolerance of
+zero without a sign change at a grid point raises
+:class:`NonTransversalEventError` (a touch, for example ``g = (x - c)^2``),
+and a step on which ``g`` dips clearly below zero and returns raises
+:class:`UnresolvedEventError` (two crossings closer than the step, or a graze
+the step cannot resolve; reduce the step).
 
 Status and limits (ADR-0345, experimental inside a stable package)
     * Only RK4 with a fixed step. Other methods, adaptive steps, resets and
       several events are not provided; the first sign change of ``g`` from
-      positive to non-positive on the grid is the event (a pair of roots
-      inside one step is reported as a grazing event when the interpolated
-      minimum of ``g`` shows it).
+      positive to non-positive on the grid is the event.
+    * A touch of zero is detected only on a step where the rate of ``g``
+      changes sign and the interpolated minimum comes within the tolerance of
+      zero. At a coarse step the RK4 amplitude error can lift the discrete
+      minimum above that band; the touch is then missed and the integration
+      runs to ``max_steps`` and raises ``RuntimeError`` (no wrong derivative
+      is returned, but with the default ``max_steps`` it takes long: set
+      ``max_steps`` to the horizon you expect).
     * The right-hand side and the event must be written with arithmetic
       operators and :class:`~probstat.numerics.admath` functions for the
       automatic derivatives, or the caller supplies ``jacobian_y`` and
@@ -59,7 +77,8 @@ References:
     [EQ-NUM-ODE-004], [EQ-NUM-ODE-005], [EQ-NUM-ODE-006],
     [REF-HAIRER-NORSETT-WANNER-1993, Sections II.1 and II.6] (Runge-Kutta
     methods and dense output), [REF-GRIEWANK-WALTHER-2008, Chapter 3]
-    (derivatives of the discrete map).
+    (derivatives of the discrete map); both are cited as classical background
+    and were not read for this module, whose formulas are derived in ADR-0345.
 
 """
 
@@ -94,21 +113,40 @@ EventGradient = Callable[
 """``(t, x, theta) -> (dg/dt, dg/dx, dg/dtheta)``."""
 
 DEFAULT_TRANSVERSALITY_TOLERANCE = 1e-6
-"""Default refusal threshold of the event rate relative to its scale."""
+"""Default refusal threshold of the event rate relative to its local scale."""
 
 DEFAULT_GRAZING_TOLERANCE = 1e-6
-"""Default refusal threshold of the interpolated minimum of ``g``, relative to
-``g`` at the start."""
+"""Default band of the interpolated minimum of ``g`` on a step, relative to the
+larger value of ``g`` at the two ends of that step."""
+
+EVENT_DERIVATIVES = ("locator", "flow")
+"""Choices of ``event_derivative`` (see the module docstring)."""
 
 
 class NonTransversalEventError(ValueError):
-    """The event is not a transversal crossing, so its time has no derivative.
+    """The event is not clearly a transversal crossing; no derivative is given.
 
-    Raised by :func:`rk4_event_sensitivity` when the rate of the event
-    function along the flow at the crossing is not clearly negative, or when
-    the event function touches zero (or dips to it and returns) without a
-    clean sign change. The implicit-function derivative ``dt*/dtheta`` divides
-    by that rate, so nothing is returned instead of a misleading zero.
+    Raised by :func:`rk4_event_sensitivity` when the rate ``dg/dt`` along the
+    flow at the located crossing is not negative or is tiny against the
+    local scale of its terms and of the rates at the ends of the step (the
+    division by that rate would make the sensitivity ill-conditioned), and
+    when ``g`` comes within the tolerance band of zero on a step without
+    crossing it (a touch). Nothing is returned instead of a misleading zero.
+
+    References:
+        [EQ-NUM-ODE-006].
+
+    """
+
+
+class UnresolvedEventError(ValueError):
+    """``g`` dips below zero and returns within one step.
+
+    Raised by :func:`rk4_event_sensitivity` when the interpolated minimum of
+    ``g`` on a step is clearly negative while ``g`` is positive at both ends:
+    two crossings closer than the step (the first may well be transversal) or
+    a graze that the step cannot resolve. Reducing the step resolves the first
+    case.
 
     References:
         [EQ-NUM-ODE-006].
@@ -129,7 +167,8 @@ class FixedTimeSensitivity:
             continuous sensitivity.
         step: Step size ``h``.
         rhs_evaluations: Calls of the right-hand side.
-        jacobian_evaluations: Calls of the user Jacobians (zero when the
+        jacobian_evaluations: Evaluations of the user Jacobians, one call of
+            each of the two per count (zero when the
             derivatives came from forward-mode automatic differentiation, which
             evaluates the right-hand side once per stage).
         method: Always ``"rk4"``.
@@ -172,9 +211,8 @@ class FixedTimeSensitivity:
 class EventSensitivity:
     """Event time, event state and their derivatives with respect to ``theta``.
 
-    The derivatives are those of the continuous event equation under the
-    discrete flow approximation (see the module docstring), not of the
-    Hermite locator's output.
+    What is differentiated is stated by ``derivative_of`` (see the module
+    docstring and ``event_derivative``).
 
     Args:
         time: Event time ``t*`` located on the cubic Hermite interpolant.
@@ -182,17 +220,21 @@ class EventSensitivity:
         state_sensitivity: Fixed-time sensitivity ``S`` interpolated to
             ``t*`` (``n x p``), before the event-time correction.
         time_sensitivity: ``dt*/dtheta`` (length ``p``).
-        total_state_sensitivity: ``d x(t*)/dtheta = S + f dt*/dtheta``
-            (``n x p``).
-        event_rate: ``dg/dt = g_t + g_x . f`` along the flow at ``t*`` (the
-            denominator of ``dt*/dtheta``; negative for a downward crossing).
+        total_state_sensitivity: ``d x(t*)/dtheta = S + v dt*/dtheta``
+            (``n x p``), with ``v`` the time slope used in the denominator.
+        event_rate: ``dg/dt = g_t + g_x . v`` at ``t*`` (the denominator of
+            ``dt*/dtheta``; negative for a downward crossing), where ``v`` is
+            the time slope of the Hermite interpolant (``"locator"``) or the
+            flow ``f`` at ``t*`` (``"flow"``).
         steps: Number of steps taken (the last one holds the crossing).
         step: Step size ``h``.
         rhs_evaluations: Calls of the right-hand side.
-        jacobian_evaluations: Calls of the user Jacobians.
+        jacobian_evaluations: Evaluations of the user Jacobians (one count is
+            a call of ``jacobian_y`` together with a call of ``jacobian_theta``).
         event_evaluations: Calls of the event function (and of the user event
             gradient, which are made together).
         method: Always ``"rk4"``.
+        event_derivative: ``"locator"`` or ``"flow"``.
         derivative_of: States which derivative this is.
 
     References:
@@ -212,10 +254,10 @@ class EventSensitivity:
     jacobian_evaluations: int
     event_evaluations: int
     method: str = "rk4"
+    event_derivative: str = "locator"
     derivative_of: str = (
-        "continuous event equation under the discrete RK4 flow approximation "
-        "(cubic Hermite interpolation of state and sensitivity), not of the "
-        "Hermite locator"
+        "the equation solved by the Hermite locator: theta-derivative and time "
+        "slope of the cubic Hermite interpolant of the grid state"
     )
 
 
@@ -526,7 +568,10 @@ class _Model:
         """
         assert self.event is not None
         self.event_calls += 1
-        return float(self.event(t, list(y), self.theta))
+        value = float(self.event(t, list(y), self.theta))
+        if not math.isfinite(value):
+            raise ValueError(f"event function is not finite at t={t!r}")
+        return value
 
 
 def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]]:
@@ -808,16 +853,15 @@ def _interior_minimum(
     # d/dtheta = 3 a theta^2 + 2 b theta + c, a local minimum where it rises
     # through zero.
     candidates: list[float] = []
-    if a == 0.0:
-        if b > 0.0:
-            candidates.append(-c / (2.0 * b))
-    else:
-        disc = b * b - 3.0 * a * c
-        if disc > 0.0:
-            root = math.sqrt(disc)
-            for theta in ((-b - root) / (3.0 * a), (-b + root) / (3.0 * a)):
-                if 6.0 * a * theta + 2.0 * b > 0.0:
-                    candidates.append(theta)
+    disc = b * b - 3.0 * a * c
+    if disc >= 0.0:
+        # Stable roots of 3 a x^2 + 2 b x + c (no cancellation when a is tiny).
+        q = -(b + math.copysign(math.sqrt(disc), b))
+        if q != 0.0:
+            candidates.append(c / q)
+            if a != 0.0:
+                candidates.append(q / (3.0 * a))
+    candidates = [theta for theta in candidates if 6.0 * a * theta + 2.0 * b > 0.0]
     values = [
         ((a * theta + b) * theta + c) * theta + g0
         for theta in candidates
@@ -838,6 +882,7 @@ def rk4_event_sensitivity(
     jacobian_y: RhsJacobian | None = None,
     jacobian_theta: RhsJacobian | None = None,
     event_gradient: EventGradient | None = None,
+    event_derivative: str = "locator",
     transversality_tolerance: float = DEFAULT_TRANSVERSALITY_TOLERANCE,
     grazing_tolerance: float = DEFAULT_GRAZING_TOLERANCE,
     max_steps: int = 1_000_000,
@@ -849,13 +894,16 @@ def rk4_event_sensitivity(
     positive to non-positive, locates the crossing on the cubic Hermite
     interpolant of the state inside the last step, interpolates the
     sensitivity ``S`` to the located time with the cubic Hermite interpolant
-    of ``S``, and returns ``dt*/dtheta = -(g_x S + g_theta)/(g_t + g_x f)``
-    and ``d x(t*)/dtheta = S + f dt*/dtheta`` ([EQ-NUM-ODE-005]). All
-    derivatives are evaluated at the located ``t*`` and interpolated state.
-
-    The result is the derivative of the continuous event equation under the
-    discrete flow approximation; it is not the derivative of the Hermite
-    locator. A non-transversal event is refused ([EQ-NUM-ODE-006]).
+    of ``S``, and returns ``dt*/dtheta = -(g_x S + g_theta)/(g_t + g_x v)``
+    and ``d x(t*)/dtheta = S + v dt*/dtheta`` ([EQ-NUM-ODE-005]), where ``v``
+    is the time slope of the Hermite interpolant of the state at ``t*``
+    (``event_derivative="locator"``, the derivative of the computed ``t*``)
+    or the flow ``f(t*, x(t*), theta)`` (``"flow"``, the derivative of the
+    continuous event equation under the discrete flow; see the module
+    docstring for the orders of both). All derivatives are evaluated at the
+    located ``t*`` and the interpolated state. A crossing that is not clearly
+    transversal, a touch of zero and an unresolved pair of crossings are
+    refused ([EQ-NUM-ODE-006]).
 
     Args:
         rhs: ``f(t, x, theta)``; see :func:`rk4_state_sensitivity`.
@@ -870,15 +918,20 @@ def rk4_event_sensitivity(
         jacobian_y: Optional ``f_x``; supply both Jacobians or neither.
         jacobian_theta: Optional ``f_theta``.
         event_gradient: Optional ``(t, x, theta) -> (g_t, g_x, g_theta)``.
+        event_derivative: ``"locator"`` (default) or ``"flow"``.
         transversality_tolerance: The crossing is refused when
-            ``-dg/dt <= tol * R`` with ``R`` the larger of the cancellation
-            scale ``|g_t| + sum_i |g_x,i f_i|`` and the closing rate
-            ``g(t0)/(t* - t0)``. A refusal threshold, not an accuracy
-            statement: the sensitivity is amplified by about ``1/tol`` at it.
-        grazing_tolerance: A step on which the interpolated minimum of ``g``
-            is at most ``tol * g(t0)`` (including negative) without a clean
-            crossing is refused as a grazing event.
-        max_steps: Largest number of steps before giving up.
+            ``-dg/dt <= tol * R`` with ``R`` the largest of the local scale
+            ``|g_t| + sum_i |g_x,i v_i|`` of the terms of the rate at ``t*``
+            and the absolute rates at the two ends of the step holding the
+            crossing. A refusal threshold, not an accuracy statement.
+        grazing_tolerance: Relative band, in units of the larger of the two
+            values of ``g`` at the ends of a step, around zero for the
+            interpolated minimum of ``g`` on a step on which ``g`` does not
+            change sign: inside the band the step is refused as a touch;
+            below it as an unresolved pair of crossings.
+        max_steps: Largest number of steps before giving up. A touch that the
+            step does not resolve (module docstring) is not detected and
+            ends here with ``RuntimeError``.
 
     Returns:
         Event time and state, the sensitivities, and the work done.
@@ -888,8 +941,10 @@ def rk4_event_sensitivity(
             state, sensitivity or event value is not finite.
         TypeError: If an entry is not a real number or a function returns
             something that is not a number or dual.
-        NonTransversalEventError: If the crossing is not transversal or the
-            event function grazes zero.
+        NonTransversalEventError: If the crossing is not clearly transversal
+            or the event function touches zero.
+        UnresolvedEventError: If ``g`` dips below zero and returns inside one
+            step.
         RuntimeError: If no event occurs within ``max_steps`` steps.
 
     Equation:
@@ -905,6 +960,11 @@ def rk4_event_sensitivity(
     h = _positive(step, "step")
     tol = _positive(transversality_tolerance, "transversality_tolerance")
     graze = _positive(grazing_tolerance, "grazing_tolerance")
+    if event_derivative not in EVENT_DERIVATIVES:
+        raise ValueError(
+            f"event_derivative must be one of {EVENT_DERIVATIVES}, "
+            f"got {event_derivative!r}"
+        )
     if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:
         raise ValueError(f"max_steps must be a positive integer, got {max_steps!r}")
     model, y, s, start = _prepare(
@@ -923,7 +983,6 @@ def rk4_event_sensitivity(
     g, g_t, g_x, _ = model.event_data(t, y)
     if not (math.isfinite(g) and g > 0.0):
         raise ValueError(f"event function must be positive at the start, got {g!r}")
-    g_start = g
     rate = g_t + _dot(g_x, first[0])
     for steps in range(1, max_steps + 1):
         y_new, s_new = _rk4_step(model, t, y, s, first, h)
@@ -944,20 +1003,64 @@ def rk4_event_sensitivity(
                 (t, y, s, first),
                 (t_new, y_new, s_new, second),
                 (g, g_new),
+                (rate, rate_new),
                 steps,
-                (h, start, g_start, tol),
+                (h, tol, event_derivative),
             )
         if rate < 0.0 <= rate_new:
             low = _interior_minimum(h, g, g_new, rate, rate_new)
-            if low is not None and low <= graze * g_start:
+            band = graze * max(g, g_new)
+            if low is not None and low < -band:
+                raise UnresolvedEventError(
+                    f"g dips to {low!r} and returns inside one step "
+                    f"[{t!r}, {t_new!r}]: two crossings closer than the step, "
+                    "or a graze the step cannot resolve; reduce the step"
+                )
+            if low is not None and low <= band:
                 raise NonTransversalEventError(
-                    "the event function touches zero without a clean crossing: the "
-                    f"interpolated minimum {low!r} on [{t!r}, {t_new!r}] is at "
-                    f"most {graze!r} times g(t0)={g_start!r}; its time has no "
-                    "derivative"
+                    "the event function comes within the tolerance band of "
+                    f"zero without crossing it: the interpolated minimum {low!r} "
+                    f"on [{t!r}, {t_new!r}] is within {graze!r} times the larger "
+                    f"end value {max(g, g_new)!r} of zero; no derivative is given"
                 )
         t, y, s, first, g, rate = t_new, y_new, s_new, second, g_new, rate_new
     raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")
+
+
+def _hermite_slope(
+    fraction: float,
+    h: float,
+    start: Sequence[float],
+    start_slope: Sequence[float],
+    end: Sequence[float],
+    end_slope: Sequence[float],
+) -> list[float]:
+    """Return the time derivative of the cubic Hermite interpolant of one step.
+
+    Args:
+        fraction: Fraction of the step in ``[0, 1]``.
+        h: Step size.
+        start: ``x_n``.
+        start_slope: ``f(t_n, x_n)``.
+        end: ``x_(n+1)``.
+        end_slope: ``f(t_(n+1), x_(n+1))``.
+
+    Returns:
+        ``d/dt`` of the interpolant of [EQ-NUM-ODE-002] at ``t_n + fraction h``.
+
+    References:
+        [EQ-NUM-ODE-002], [EQ-NUM-ODE-005].
+
+    """
+    s2 = fraction * fraction
+    d00 = 6.0 * s2 - 6.0 * fraction
+    d10 = 3.0 * s2 - 4.0 * fraction + 1.0
+    d01 = -d00
+    d11 = 3.0 * s2 - 2.0 * fraction
+    return [
+        (d00 * a + d01 * b) / h + d10 * da + d11 * db
+        for a, da, b, db in zip(start, start_slope, end, end_slope, strict=True)
+    ]
 
 
 def _locate(
@@ -965,8 +1068,9 @@ def _locate(
     begin: tuple[float, list[float], Matrix, tuple[list[float], Matrix, Matrix]],
     end: tuple[float, list[float], Matrix, tuple[list[float], Matrix, Matrix]],
     values: tuple[float, float],
+    rates: tuple[float, float],
     steps: int,
-    scales: tuple[float, float, float, float],
+    settings: tuple[float, float, str],
 ) -> EventSensitivity:
     """Locate the crossing in the last step and differentiate it.
 
@@ -975,15 +1079,16 @@ def _locate(
         begin: ``(t_n, x_n, S_n, stage data)`` at the step start.
         end: The same at the step end.
         values: ``(g_n, g_(n+1))`` with ``g_n > 0 >= g_(n+1)``.
+        rates: ``dg/dt`` along the flow at the two ends of the step.
         steps: Number of steps taken.
-        scales: ``(h, t_0, g(t_0), tolerance)``.
+        settings: ``(h, tolerance, event_derivative)``.
 
     Returns:
         The event time, state and sensitivities.
 
     Raises:
-        NonTransversalEventError: If the rate along the flow at the located
-            crossing is not clearly negative.
+        NonTransversalEventError: If the rate at the located crossing is not
+            clearly negative against its local scale.
 
     References:
         [EQ-NUM-ODE-002], [EQ-NUM-ODE-005], [EQ-NUM-ODE-006],
@@ -992,7 +1097,7 @@ def _locate(
     """
     t, y, s, first = begin
     _, y_new, s_new, second = end
-    h, start, g_start, tol = scales
+    h, tol, mode = settings
     f_old, a_old, b_old = first
     f_new, a_new, b_new = second
     d_old = _tangent(a_old, s, b_old)
@@ -1012,17 +1117,19 @@ def _locate(
     time = t + fraction * h
     state = _hermite(fraction, h, y, f_old, y_new, f_new)
     sens = _interpolate_matrix(fraction, h, (s, d_old), (s_new, d_new))
-    flow = model.slope(time, state)
+    if mode == "locator":
+        flow = _hermite_slope(fraction, h, y, f_old, y_new, f_new)
+    else:
+        flow = model.slope(time, state)
     _, g_t, g_x, g_theta = model.event_data(time, state)
     rate = g_t + _dot(g_x, flow)
     scale = abs(g_t) + sum(abs(a * b) for a, b in zip(g_x, flow, strict=True))
-    closing = g_start / max(time - start, h)
-    reference = max(scale, closing)
+    reference = max(scale, abs(rates[0]), abs(rates[1]))
     if not (rate < 0.0 and -rate > tol * reference):
         raise NonTransversalEventError(
-            f"the crossing at t*={time!r} is not transversal: dg/dt={rate!r} along "
-            f"the flow is not below -{tol!r} times the scale {reference!r}; the "
-            "event time has no derivative"
+            f"the crossing at t*={time!r} is not clearly transversal: "
+            f"dg/dt={rate!r} is not below -{tol!r} times the local scale "
+            f"{reference!r}; no derivative is given"
         )
     count = model.parameters
     dt = [
@@ -1032,6 +1139,13 @@ def _locate(
     total = [
         [sens[i][j] + flow[i] * dt[j] for j in range(count)] for i in range(model.size)
     ]
+    label = (
+        "the equation solved by the Hermite locator: theta-derivative and time "
+        "slope of the cubic Hermite interpolant of the grid state"
+        if mode == "locator"
+        else "the continuous event equation under the discrete RK4 flow "
+        "approximation (f at the located point), not the Hermite locator"
+    )
     return EventSensitivity(
         time,
         tuple(state),
@@ -1044,4 +1158,7 @@ def _locate(
         model.rhs_calls,
         model.jacobian_calls,
         model.event_calls,
+        "rk4",
+        mode,
+        label,
     )

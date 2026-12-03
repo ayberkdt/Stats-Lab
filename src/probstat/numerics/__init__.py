@@ -31,7 +31,8 @@ Main entry points:
         parameters) carried along.
     ``rk4_event_sensitivity``: event time, event state and their
         derivatives with respect to the parameters for that RK4 flow; a
-        grazing or non-transversal event is refused, never reported as 0.
+        grazing, unresolved or non-transversal event is refused, never
+        reported as 0.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -102,6 +103,7 @@ from .ode_event_sensitivity import (
     EventSensitivity,
     FixedTimeSensitivity,
     NonTransversalEventError,
+    UnresolvedEventError,
     rk4_event_sensitivity,
     rk4_state_sensitivity,
 )
@@ -213,6 +215,7 @@ __all__ = [
     "EventSensitivity",
     "FixedTimeSensitivity",
     "NonTransversalEventError",
+    "UnresolvedEventError",
     "rk4_event_sensitivity",
     "rk4_state_sensitivity",
 ]
