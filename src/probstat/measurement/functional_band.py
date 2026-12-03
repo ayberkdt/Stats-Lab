@@ -23,10 +23,11 @@ have no standard error: they are left out of the maximum and of the
 Bonferroni count and their band has zero width (a note says so).
 
 Not implemented here: bands for a curve observed with measurement error on
-different grids, smoothing, functional principal components, scaled or
-adaptive bands, and bands for the difference of two groups of curves. No
-source read prints this band, so the formulas are derived here and checked
-by independent routes in the tests.
+different grids, smoothing, functional principal components, and scaled or
+adaptive bands; bands for the difference of two groups of curves are in
+:mod:`probstat.measurement.functional_two_sample`. No source read prints
+this band, so the formulas are derived here and checked by independent
+routes in the tests.
 
 Experimental (unreleased; ADR-0256).
 

@@ -11387,7 +11387,498 @@ study.row("halton").variance_ratio  # 0.0206297
 study.row("matched").log_ratio_se  # 0.353711
 ```
 
-## 151. How the numbers in this guide are checked
+## 151. P-boxes with unbounded cells, and a sparse grid for independent posteriors
+
+A p-box built from a normal or an exponential law has an unbounded first or last cell,
+and the finite-end operations of section 103 refused exactly those boxes for a quotient or a
+general monotone map. `pbox_monotone_infinite` maps every pair of cells through a function
+that is monotone in each argument (the directions are stated) and takes the function's value
+at `+-inf` as its limit [EQ-MEAS-GUM-080]; a pair of ends where that limit does not exist
+(`0 * inf`, `inf - inf`, `inf / inf`) is refused when a cell uses it, and a cell concentrated
+at an infinite value is refused outright. `pbox_monotone_unary` does the same for a function of
+one argument. With every end finite the result is the finite-end one, cell for cell.
+`pbox_quotient_infinite` divides cells as intervals for a divisor with every end positive or
+every end negative and a numerator of any sign [EQ-MEAS-GUM-081]; a divisor whose support
+contains or touches zero is refused with the support in the message, because the cell that
+reaches zero has an unbounded ratio and the box does not determine the law of the quotient.
+`pbox_extremum` gives the minimum or the maximum as a p-box, independent, under any dependence
+or under positive quadrant dependence [EQ-MEAS-GUM-082]. When nothing is known about the
+dependence, `dependency_free_cdf_bounds` combines the Frechet inequalities at the pairs of cell
+ends (the Williamson-Downs style construction, classical and not read; the derivation is in the
+record) with infinite ends allowed, and `dependency_free_pbox` discretises the bounds outward
+into a p-box [EQ-MEAS-GUM-083]; the dependence-free quotient needs a numerator of one sign.
+For the ratio of an exponential load (rate 0.8) and a uniform width on `[1, 2]` the exact
+value at 1.5 is 0.824603 and the 500-cell box gives 0.812 to 0.838; adding a normal offset
+to the load without dependence information gives 0.05 to 0.85 at 1.0 against 0.46 to 0.505
+under independence.
+
+When four to six independent input posteriors have to be propagated, the tensor rule of
+section 131 costs `n^m` evaluations. `sparse_grid_rule` builds the Smolyak combination of
+Gauss-Hermite (normal posterior) and Gauss-Legendre (uniform posterior) rules for a level `L`:
+it is the Gauss rule of `L + 1` points in one input and is exact for every polynomial of total
+degree at most `2 L + 1` [EQ-MEAS-GUM-084]. Its weights are partly negative, so the
+variance of a model the level does not resolve can come out negative, which
+`propagate_sparse_grid` reports as it is [EQ-MEAS-GUM-085]. It saves evaluations from four
+inputs on (389 nodes against 4096 for six inputs at level 3) but not for three, where the
+tensor rule is smaller from level 3 (69 against 64 nodes); the way to judge convergence is to
+compare two levels.
+
+```python
+import math
+
+from probstat.distributions import Exponential, Normal, Uniform
+from probstat.uq import (
+    NormalPosterior,
+    UniformPosterior,
+    dependency_free_cdf_bounds,
+    pbox_extremum,
+    pbox_from_law,
+    pbox_monotone_infinite,
+    pbox_quotient_infinite,
+    propagate_sparse_grid,
+    quotient_dependency_free_bounds,
+    sparse_grid_rule,
+)
+
+load = pbox_from_law(Exponential(0.8), 50)
+width = pbox_from_law(Uniform(1.0, 2.0), 40)
+ratio = pbox_quotient_infinite(load, width, cells=500)
+load.upper[-1]  # inf
+ratio.upper[-1]  # inf
+ratio.cdf_bounds(1.5)[0]  # 0.812
+ratio.cdf_bounds(1.5)[1]  # 0.838
+1 - (math.exp(-0.8 * 1.5) - math.exp(-1.6 * 1.5)) / (0.8 * 1.5)  # 0.824603
+offset = pbox_from_law(Normal(0.0, 1.0), 40)
+total = pbox_monotone_infinite(offset, load, lambda a, b: a + b, cells=200)
+total.lower[0]  # -inf
+total.cdf_bounds(1.0)[0]  # 0.46
+total.cdf_bounds(1.0)[1]  # 0.505
+lowest = pbox_extremum(load, offset, operation="min", dependence="any", cells=100)
+lowest.cdf_bounds(0.0)[0]  # 0.5
+lowest.cdf_bounds(0.0)[1]  # 0.55
+free = dependency_free_cdf_bounds(offset, load, [1.0], lambda a, b: a + b)
+free.lower[0]  # 0.05
+free.upper[0]  # 0.85
+quotient_dependency_free_bounds(load, width, [1.5]).lower[0]  # 0.68
+quotient_dependency_free_bounds(load, width, [1.5]).upper[0]  # 0.92
+inputs = [NormalPosterior(0.3, 0.7), UniformPosterior(0.5, 1.5)] * 3
+len(sparse_grid_rule(inputs, 3).nodes)  # 389
+len(sparse_grid_rule(inputs, 3).nodes) < 4**6  # True
+sparse_grid_rule(inputs, 3).terms  # 84
+linear = propagate_sparse_grid(lambda *x: 2.0 + sum(x), inputs, 2)
+linear.mean  # 5.9
+linear.variance  # 1.72
+model = lambda a, b, c, d, e, f: (
+    math.exp(0.2 * a) + b * c + math.sin(d) * e / (1.0 + 0.2 * f * f)
+)
+level3 = propagate_sparse_grid(model, inputs, 3)
+level5 = propagate_sparse_grid(model, inputs, 5)
+level3.mean  # 1.57303
+level5.mean  # 1.57303
+level5.standard_deviation  # 0.8902
+level5.evaluations  # 4541
+```
+
+## 152. A shared reference error and a quadratic term in the multichannel gain model
+
+Two limits of the multichannel calibration are lifted. First, the standards
+have reference vectors that are themselves measured, and their errors need not
+be independent: a reference material shared by several standards, or a common
+systematic error of the reference instrument, correlates them. Stack the
+reference errors of all `n` standards into one vector with a joint covariance
+`Sx` of order `n q`; any block of it, between a standard and itself or between
+two standards, is allowed. Eliminating the unknown true vectors leaves the
+profile `(1/2) r' S^-1 r` with `S = I kron Se + A Sx A'` and `A = I kron G`
+[EQ-MEAS-CAL-080]. It needs no inverse of `Sx`, so a standard with an exact
+reference is a zero block, and for a block-diagonal `Sx` it is the
+errors-in-variables fit with one reference covariance for each standard. The
+score and both informations are dense forms of the same two Schur complements
+[EQ-MEAS-CAL-081]. The effect of the correlation is on the uncertainty: for one
+quantity a shared error moves every reference by the same amount and the data
+cannot tell it from a change of the offset, so it is kept in the covariance of
+the coefficients and passed on to every inverse prediction [EQ-MEAS-CAL-082].
+Ignoring it keeps each standard's variance but loses the common part, and the
+region under-covers (0.70 against 0.96 in the seeded study of the registry).
+
+Second, a channel can bend. With `y = G x + Q(x) + b + e` and a stated list of
+products `x_k x_l` the model is linear in the gains, the quadratic coefficients
+and the offset, so the fit is least squares on the augmented design and the
+covariance is `Se kron (X'X)^-1` [EQ-MEAS-CAL-083]; with no products it is the
+linear fit, and for one channel it reproduces the certified values of the
+quadratic load-cell calibration of the NIST StRD collection to eleven digits.
+The reading is inverted by Newton iteration on the weighted least-squares
+condition from the linear solution, and the covariance follows from the
+implicit-function theorem, with one more term for the slope of the quadratic
+part [EQ-MEAS-CAL-084]. A linear fit of a curved channel is biased in the
+estimate by several standard errors while the quadratic fit is not
+[EQ-MEAS-CAL-085].
+
+```python
+from probstat.measurement import (
+    eiv_gain_fit,
+    joint_eiv_gain_fit,
+    joint_eiv_inverse_prediction,
+    joint_reference_covariance,
+    quadratic_gain_fit,
+    quadratic_gain_inverse_prediction,
+    square_terms,
+)
+
+x = [0.14, 1.2, 2.07, 3.18, 4.21, 5.4]
+y = [
+    (0.56, -0.37),
+    (2.13, -0.82),
+    (4.65, -1.51),
+    (6.08, -2.46),
+    (8.3, -2.79),
+    (10.3, -3.77),
+]
+se = ((0.04, 0.01), (0.01, 0.05))
+sx = joint_reference_covariance(0.02, 6, 1, shared=((0.05,),))
+joint = joint_eiv_gain_fit(x, y, sx, se)
+blocks = eiv_gain_fit(x, y, 0.07, se)
+inv = joint_eiv_inverse_prediction(joint, (3.1, -1.3), ((0.04, 0.0), (0.0, 0.05)))
+joint.gain[0][0]  # 1.8866
+joint.gain[1][0]  # -0.655496
+joint.covariance[1][1] ** 0.5  # 0.489141
+blocks.covariance[1][1] ** 0.5  # 0.399857
+inv.x[0]  # 1.53108
+inv.u_x[0]  # 0.259133
+
+xq = [float(i) for i in range(-4, 5)]
+yq = [-4.881, -3.871, -2.769, -1.236, 0.409, 2.295, 4.48, 6.926, 9.506]
+qfit = quadratic_gain_fit(xq, yq, square_terms(1))
+qinv = quadratic_gain_inverse_prediction(qfit, (4.0,), ((0.0025,),))
+qfit.quadratic[0][0]  # 0.120145
+qfit.gain[0][0]  # 1.79947
+qinv.x[0]  # 1.7848
+qinv.u_x[0]  # 0.0238188
+qinv.iterations  # 4
+```
+
+## 153. Mixed-level aberration and nonregular minimum-aberration designs
+
+The generalized word-length pattern of `design.nonregular_aberration` is defined for factors with two levels. `design.mixed_aberration` extends it to factors with two, three or more levels. Each factor with `s` levels gets `s - 1` orthonormal contrasts (mean zero, mean square one over the levels). For a set of factors, the sum over the runs of a product of one contrast per factor plays the part of the J-characteristic, and `A_s` is the total of the squared sums over all sets of `s` factors and all contrast choices, divided by `n^2` [EQ-MEAS-DOE-100]. For two levels the single contrast is `-1, +1` and the pattern is the one of the two-level module. The pattern does not depend on the contrasts or on how the levels are labelled: with `w_j = s_j [x_ij = x_i'j] - 1` for a pair of runs, `A_s` is `n^-2` times the sum over pairs of runs of the elementary symmetric polynomial of degree `s` of the `w_j`, which uses only which entries coincide (derived here, [EQ-MEAS-DOE-101]). The same form gives the exact fractions and the total identity `n^2 (1 + sum A_s) = (prod s_j) sum m_g^2`. For a regular `p`-level fraction `A_s` counts every nonzero word of the defining subgroup of length `s`, so it is `p - 1` times the ordinary count of words `{w, 2w, ...}`.
+
+The second part constructs nonregular two-level designs. A Hadamard matrix of order `N` (Sylvester doubling, the Paley constructions or a doubling of a smaller one, each verified by `H H' = N I`) with one column normalized to ones leaves `N - 1` balanced, orthogonal columns [EQ-MEAS-DOE-102]. Choosing `k` of them with the lexicographically smallest pattern `(A_1, ..., A_k)` gives a minimum-aberration design from that matrix. The product of columns is the XOR of their bit masks, so a subset costs `2^k` operations [EQ-MEAS-DOE-103]. When the subsets are too many a swap search with random restarts is used; it is a heuristic [EQ-MEAS-DOE-104]. The 16-run Sylvester matrix only gives regular fractions, so the nonregular designs come from orders such as 12, 20, 24, 28 and 36.
+
+```python
+from probstat.design import (
+    hadamard_matrix,
+    minimum_aberration_hadamard,
+    mixed_word_length_pattern,
+)
+
+l9 = [[a, b, (a + b) % 3, (a + 2 * b) % 3] for a in range(3) for b in range(3)]
+mixed = [
+    [a, b, c, (a + b + c) % 2] for a in range(2) for b in range(3) for c in range(2)
+]
+fit9 = mixed_word_length_pattern(l9, [3, 3, 3, 3])
+fit12 = mixed_word_length_pattern(mixed, [2, 3, 2, 2])
+fit9.strength  # 2
+float(fit9.exact_pattern[2])  # 8
+fit12.strength  # 2
+float(fit12.exact_pattern[3])  # 0.888889
+sum(fit12.pattern)  # 1
+best = minimum_aberration_hadamard(hadamard_matrix(12), 5)
+float(best.pattern[2])  # 1.11111
+float(best.pattern[3])  # 0.555556
+best.optimal_count  # 396
+len(best.distinct_patterns)  # 2
+sixteen = minimum_aberration_hadamard(hadamard_matrix(16), 8)
+float(sixteen.pattern[3])  # 14
+float(sixteen.pattern[7])  # 1
+swap = minimum_aberration_hadamard(hadamard_matrix(20), 6, method="exchange", seed=3)
+float(swap.pattern[3])  # 0.92
+swap.examined  # 3296
+```
+
+## 154. A sine fit with an unknown frequency and a clock error that is not white
+
+The sine fit of an earlier section knows the frequency and fits three linear
+parameters. When the frequency is itself uncertain, `fit_sine_unknown_frequency`
+fits `c + p sin(w t) + q cos(w t)` in four parameters. It starts from the
+three-parameter fit at a first guess of `w`, then takes Gauss-Newton steps
+`J' J delta = J' r`, halving a step that would raise the sum of squares
+[EQ-MEAS-SIG-120]. The guess has to lie within a fraction of the resolution
+`2 pi / (N dt)` of the record: the iteration refines a frequency, it does not
+search for one. `sine_fit_frequency_covariance` gives the Fisher information
+`J' J / s^2` and the covariance `s^2 (J' J)^-1`, together with the covariance
+of the same three amplitude parameters when `w` is known and the ratio of the
+two (the inflation, never below one), because not knowing the frequency costs
+the most in the phase term [EQ-MEAS-SIG-121]. In the record below the
+variance of the cosine term is 3.5 times the known-frequency value.
+
+The second question is a clock whose error is autocorrelated. If the samples
+are taken at `t_n + d_n` with `d` an AR(1) sequence of standard deviation `s_d`
+and coefficient `rho`, the samples move by `f'(t_n) d_n` to first order and the
+fitted parameters by `L D d`, so their covariance is `L D C D L'` with
+`C = s_d^2 rho^|i - j|` [EQ-MEAS-SIG-122]. `sine_fit_ar1_clock_effect` returns
+it for the three- or the four-parameter fit, with independent measurement
+noise added if asked, and it reduces to the white-jitter and the common-delay
+results of `sine_fit_timing_effect` at `rho = 0` and `rho = 1`. Correlation in
+the clock matters: the same 1 ms standard deviation gives a phase uncertainty
+2.5 times larger at `rho = 0.9` than for white jitter, and the frequency
+uncertainty more than doubles. At `rho = 1` the clock is one delay, which moves only the
+phase by `w d`. A linear drift of the instants is the opposite limit: the
+four-parameter fit returns `w (1 + r)` exactly, so a fitted frequency carries
+the clock rate along with the signal's [EQ-MEAS-SIG-123].
+
+```python
+import math
+from probstat.measurement import (
+    fit_sine_unknown_frequency,
+    sine_fit,
+    sine_fit_ar1_clock_effect,
+    sine_fit_frequency_covariance,
+)
+
+times = [0.01 * n for n in range(40)]
+omega = 2 * math.pi * 3.3 / 0.4
+y = [0.5 + 1.2 * math.sin(omega * t + 0.4) for t in times]
+fit = fit_sine_unknown_frequency(times, y, 1.03 * omega)
+fit.omega / omega  # 1
+fit.iterations  # 5
+fit.amplitude  # 1.2
+fit.phase  # 0.4
+unc = sine_fit_frequency_covariance(
+    times, 1.2 * math.cos(0.4), 1.2 * math.sin(0.4), omega, 0.2
+)
+unc.standard_deviations[3]  # 0.338725
+unc.inflation[2]  # 3.53485
+lin = sine_fit(times, y, [omega])
+lin.amplitudes[0]  # 1.2
+white = sine_fit_ar1_clock_effect(times, omega, 1.2, 0.4, 0.001, 0.0)
+red = sine_fit_ar1_clock_effect(times, omega, 1.2, 0.4, 0.001, 0.9)
+white.covariance_polar_timing[1][1] ** 0.5  # 0.0199748
+red.covariance_polar_timing[1][1] ** 0.5  # 0.0508765
+white.covariance_polar_timing[2][2] ** 0.5 / omega  # 0.00173630
+red.covariance_polar_timing[2][2] ** 0.5 / omega  # 0.00404659
+delay = sine_fit_ar1_clock_effect(times, omega, 1.2, 0.4, 0.001, 1.0)
+delay.covariance_polar_timing[1][1] ** 0.5  # 0.0518363
+(omega * 0.001)  # 0.0518363
+```
+
+## 155. A band for the difference of two groups of curves, and a global test of equal mean curves
+
+Section 128 gave a simultaneous band for the mean of one group of curves on a common grid. Two groups of curves, such as the response curves of an instrument before and after a repair, raise the next question: where does the difference of the two mean curves lie, and is there any difference at all? `mean_difference_band` answers the first. At each grid point it forms the difference of the group means and its Welch standard error, which allows unequal group sizes and unequal covariances, and it takes the band `d +- c se` [EQ-MEAS-INT-080]. The constant `c` is the quantile of the maximum over the grid of the studentized deviation, simulated by a seeded multiplier bootstrap with independent multipliers in the two groups, either studentized in every draw (the wild option) or as the maximum of a correlated normal vector [EQ-MEAS-INT-081]. The band is wider than the pointwise band, which covers the whole difference curve far less often than its nominal level (0.735 against 0.975 in the example of the registry), and the pointwise and Bonferroni constants come back beside it. If the second group is a known constant curve, passed as `reference`, the band is the one-sample band shifted by that curve and has the same constant for the same seed.
+
+`functional_permutation_test` asks whether the two mean curves are equal at all. It computes the Welch `t` at every grid point, summarizes the curve by its maximum absolute value and by the trapezoid integral of its square [EQ-MEAS-INT-082], and finds the p-value of each by permuting the group labels of the pooled curves: all assignments when there are at most `max_exact` of them, and a seeded sample otherwise [EQ-MEAS-INT-083]. The maximum is sharper against a narrow difference and the integrated statistic against a broad one; both are available from the same permutations, but choose one before looking at the data.
+
+```python
+import math
+import random
+from probstat.measurement import (
+    functional_permutation_test,
+    mean_difference_band,
+    simultaneous_mean_band,
+)
+
+rng = random.Random(7)
+
+
+def curves(n, sd, shift):
+    out = []
+    for _ in range(n):
+        a, b = rng.gauss(0, 1), rng.gauss(0, 1)
+        out.append(
+            [
+                shift[j]
+                + sd
+                * (
+                    0.6 * (a * math.cos(0.7 * j) + b * math.sin(0.4 * j))
+                    + 0.4 * rng.gauss(0, 1)
+                )
+                for j in range(6)
+            ]
+        )
+    return out
+
+
+before = curves(18, 1.0, [0.5 * math.sin(0.6 * j) for j in range(6)])
+after = curves(31, 2.4, [0.0] * 6)
+band = mean_difference_band(before, after, draws=1000, seed=3)
+one = simultaneous_mean_band(before, draws=1000, seed=3)
+ref = [0.1 * j for j in range(6)]
+against = mean_difference_band(before, reference=ref, draws=1000, seed=3)
+test = functional_permutation_test(before[:5], after[:6], grid=[0, 1, 2, 3, 4, 5])
+band.critical_value  # 2.54395
+max(band.pointwise_values)  # 2.0267
+band.bonferroni_value  # 2.78876
+band.difference[3]  # 0.0943567
+band.standard_error[3]  # 0.370019
+band.degrees_of_freedom[3]  # 38.135
+abs(against.critical_value - one.critical_value) < 1e-12  # True
+abs(against.difference[3] - (one.mean[3] - ref[3])) < 1e-12  # True
+test.max_statistic  # 1.71215
+test.integrated_statistic  # 5.50765
+test.p_max  # 0.443723
+test.p_integrated  # 0.422078
+test.n_permutations  # 462
+```
+
+## 156. A shared frailty for interval-censored records, and a checked policy with an imperfect check
+
+The interval-censored Weibull fit of section 104 treats the instruments as independent. Instruments of one lot, laboratory or site often go out of tolerance together more than that allows, and a multiplicative frailty `Z` shared by the instruments of a group expresses it: given `Z` the cumulative hazard is `Z (t / eta)^beta`, and `Z` has a gamma law of mean one and variance `theta`. The marginal likelihood of a group is the expectation of the product of its conditional record terms over `Z`. Writing every interval term as a difference of two exponentials and using the Laplace transform of the gamma law turns the expectation into a signed sum of `2^m` terms `(1 + theta s)^(-1/theta - k)`, `m` being the number of finite-interval records of the group and `k` the number of exact times [EQ-MEAS-TRC-070]. At `theta = 0` it is the ordinary interval-censored likelihood, and it tends to it linearly in `theta`. `fit_frailty_weibull` maximizes it in the logarithms of the scale, the shape and the variance with analytic scores [EQ-MEAS-TRC-071]; the scale and shape are conditional on the frailty, so the marginal survival of a new instrument is `fit.survival(t) = (1 + theta H(t))^(-1/theta)`. When the data show no shared frailty the maximum is at the boundary `theta = 0` and the fit is reported as that of the ordinary model with `at_boundary`. The sum loses digits when the intervals are narrow, so a group with more than sixteen interval records, or whose terms cancel by more than seven digits, is refused with a message.
+
+The checked policy of section 143 assumed that a check always finds a failure that has happened and that a replacement takes no time. With a probability `p` that a check finds a failure, independently at each check after it, and a downtime `d_d` after a detected failure and `d_p` after the replacement at the age, the recursion `G_j = (1 - p) G_{j-1} + S((j-1) tau) - S(j tau)` gives the probability that a failure is found at the check `j` as `p G_j`, and the expected operating length, the undetected time and the expected cost of a cycle follow [EQ-MEAS-TRC-072]. The cost rate is the expected cost over the expected length including the downtime, and `optimal_imperfect_checked_age` searches the age [EQ-MEAS-TRC-073]. At `p = 1` and no downtime the rate and the optimum are those of section 143. The rate has a kink at every multiple of the check interval, and when the two downtimes differ it also jumps there, because the check at the age counts as a check; the minimizer is then the limit from the left, which `at_check` flags. With `p = 0` nothing is gained by replacing early and the search is refused.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    ImperfectCheckCosts,
+    IntervalOotRecord,
+    fit_frailty_weibull,
+    fit_interval_weibull,
+    imperfect_checked_cost_rate,
+    imperfect_checked_cycle,
+    optimal_imperfect_checked_age,
+)
+
+rng = random.Random(5)
+checks = [0.5 * k for k in range(1, 9)]
+
+
+def bracket(t):
+    low = 0.0
+    for c in checks:
+        if t <= c:
+            return IntervalOotRecord(low, c)
+        low = c
+    return IntervalOotRecord(low, math.inf)
+
+
+# 40 sites of 3 instruments; each site has its own gamma frailty of variance 0.6
+groups = []
+for _ in range(40):
+    z = rng.gammavariate(1 / 0.6, 0.6)
+    groups.append(
+        [
+            bracket(2.0 * (-math.log(1.0 - rng.random()) / z) ** (1 / 1.8))
+            for _ in range(3)
+        ]
+    )
+fit = fit_frailty_weibull(groups)
+plain = fit_interval_weibull([r for g in groups for r in g])
+fit.theta  # 0.471107
+fit.beta  # 1.77536
+plain.beta  # 1.44357
+fit.lr_statistic  # 15.6622
+fit.survival(2.0)  # 0.430293
+costs = ImperfectCheckCosts(2.0, 10.0, 3.0, 0.2, 0.1, 4.0)
+imperfect_checked_cost_rate(0.9, 0.3, 1.0, 2.0, 2.5, costs)  # 3.78707
+imperfect_checked_cost_rate(0.9, 0.3, 0.6, 2.0, 2.5, costs)  # 3.78137
+imperfect_checked_cycle(0.9, 0.3, 0.6, 2.0, 2.5, costs).undetected  # 0.0227453
+best = optimal_imperfect_checked_age(0.3, 0.6, 2.0, 2.5, costs)
+best.age  # 0.9
+best.cost_rate  # 3.7801
+```
+
+## 157. Importance sampling for the nested inner loop, and the information of a noise that depends on the parameters
+
+The nested Monte Carlo estimate of the expected information gain draws, for each
+outer pair of a parameter and a reading, fresh parameters from the prior and
+averages the likelihood over them. When the reading is informative the
+likelihood sits in a small part of the prior, a few draws carry the whole mean,
+and the logarithm of that mean makes the estimate too large. `laplace_proposal`
+replaces the prior draws by draws from a Gaussian fitted to the posterior of the
+reading: damped Gauss-Newton steps on the negative log posterior kernel from the
+prior mean give the mode, and the covariance is the inverse of the prior
+precision plus `J' R^-1 J` at the mode [EQ-MEAS-DES-100]. The weights
+`L p / q` have the evidence as their exact mean for any proposal that depends on
+the reading only, so a poor fit costs efficiency and not bias; the effective
+sample size of the normalised weights shows how poor it is
+[EQ-MEAS-DES-101]. In a linear-Gaussian model the proposal is the posterior,
+every weight equals the evidence, and one inner draw is exact. With the prior as
+the proposal the estimate equals `nested_monte_carlo_eig` for the same seed
+[EQ-MEAS-DES-102]. The reduction is measured, not assumed:
+`importance_reduction_study` repeats each proposal over independent seeded
+streams and reports the bias against a reference gain, the variance and the
+ratio of variances with the standard error of its logarithm
+[EQ-MEAS-DES-103]. The Laplace loop costs more model evaluations per estimate,
+so compare the ratio at equal cost.
+
+The second question is the information of a measurement whose standard
+deviation depends on the parameters, as it does when the error is a fraction of
+the reading. For independent Gaussian readings each reading adds
+`g_mu g_mu' / sigma^2 + 2 g_sigma g_sigma' / sigma^2`, a mean part and a
+variance part, and the second is zero exactly when the spread does not depend on
+the parameters [EQ-MEAS-DES-104]. If the spread is a function of the mean, the
+mean part is multiplied by `1 + 2 s_mu^2` [EQ-MEAS-DES-105]. The information
+equals the dense information of the joint Gaussian density; the score has mean
+zero and covariance equal to the information [EQ-MEAS-DES-106]; and
+`best_heteroscedastic_design` picks the D or A optimal multiset of candidate
+points by exhaustive enumeration [EQ-MEAS-DES-107]. In the example a noise of
+20 percent of the reading moves the best four readings from `(0, 0, 2, 2)` to
+`(0, 0, 4, 4)`.
+
+```python
+import math
+from probstat.design import (
+    HeteroscedasticModel,
+    NonlinearExperimentModel,
+    best_heteroscedastic_design,
+    heteroscedastic_information,
+    importance_reduction_study,
+    laplace_proposal,
+    nested_eig_importance,
+    nested_monte_carlo_eig,
+    noise_of_mean,
+)
+
+decay = NonlinearExperimentModel(
+    lambda th, d: th[0] * math.exp(-th[1] * d),
+    (1.5, 0.5),
+    ((0.09, 0.0), (0.0, 0.0225)),
+    0.2,
+)
+design = (0.0, 1.0, 2.0)
+fit = laplace_proposal(decay, design, (1.45, 0.95, 0.55))
+plain = nested_monte_carlo_eig(decay, design, outer=40, inner=8, seed=5)
+prior = nested_eig_importance(
+    decay, design, outer=40, inner=8, proposal="prior", seed=5
+)
+laplace = nested_eig_importance(decay, design, outer=40, inner=8, seed=5)
+study = importance_reduction_study(
+    decay, design, outer=40, inner=4, repetitions=20, seed=3
+)
+cv_model = noise_of_mean(
+    lambda th, d: th[0] * math.exp(-th[1] * d),
+    lambda mu, phi, d: 0.2 * mu,
+    mean_parameters=2,
+)
+constant = HeteroscedasticModel(
+    lambda th, d: th[0] * math.exp(-th[1] * d), lambda th, d: 0.2, 2
+)
+points = (0.0, 0.5, 1.0, 2.5, 4.0)
+cv = heteroscedastic_information(cv_model, (1.3, 0.45), points)
+flat = heteroscedastic_information(constant, (1.3, 0.45), points)
+candidates = (0.0, 0.5, 1.0, 2.0, 3.0, 4.0)
+best_cv = best_heteroscedastic_design(cv_model, (1.3, 0.45), candidates, 4)
+best_flat = best_heteroscedastic_design(constant, (1.3, 0.45), candidates, 4)
+fit.mean[0]  # 1.47972
+fit.mean[1]  # 0.485897
+fit.converged  # True
+plain.value  # 1.18786
+prior.value  # 1.18786
+laplace.value  # 1.05028
+laplace.mean_effective_sample_size  # 7.76407
+study.rows[0].variance  # 0.157666
+study.rows[1].variance  # 0.0344245
+study.rows[1].variance_ratio  # 0.218338
+cv.mean_part[0][0]  # 73.9645
+cv.variance_part[0][0]  # 5.91716
+cv.total[0][0]  # 79.8817
+flat.total[0][0]  # 54.423
+best_cv.points  # (0.0, 0.0, 4.0, 4.0)
+best_cv.value  # 10.2258
+best_flat.points  # (0.0, 0.0, 2.0, 2.0)
+best_flat.value  # 7.93507
+```
+
+## 158. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -12725,3 +13216,46 @@ has not been made.
   Compare variance ratios at equal forward evaluations, counting the pilot
   sample, and report their standard errors, which are large for heavy-tailed
   estimates.
+- A p-box with an unbounded cell is not a bounded one: the ratio, the product and the
+  difference of boxes keep the unbounded cells, so a quantile near 0 or 1 of the output can be
+  infinite and `mean_bounds` is infinite. A divisor that is a normal law, or a uniform law that
+  includes zero, is refused and not truncated.
+- The sparse-grid variance is a weighted sum with negative weights, not a sum of squares: for
+  a model that the level does not resolve it is off by 2e-3 relative at level 2 in the
+  three-input example and can be negative (reported as NaN). Compare two levels, and for three inputs use the tensor rule.
+- A shared reference error is not removed by a better fit: for one quantity it
+  moves every reference together and is absorbed in the offset, so it appears
+  as a larger covariance of the offset and of every inverse prediction. A fit
+  that keeps each standard's variance but drops the correlation reports an
+  interval that is too narrow.
+- The inverse of a quadratic channel can have two roots, and the iteration
+  starts from the linear solution and stops at a root near it. Check the root
+  against the range of the standards, or pass a start, before quoting it.
+- A level that never appears in a column is still a level: pass `levels` to `mixed_word_length_pattern`, otherwise the number of levels is the largest code plus one and an unbalanced two-level column hides a third level. For three levels the pattern is twice the ordinary count of words `{w, 2w}` of a regular fraction.
+- `minimum_aberration_hadamard` searches the columns of the one Hadamard matrix it is given, and a swap search ("exchange") can miss the optimum. Orders 16 from the Sylvester matrix give only regular fractions, and Hadamard matrices of one order need not be equivalent, so pass another matrix to reach other designs.
+- The four-parameter fit refines a frequency; a first guess far from it (more
+  than a fraction of `2 pi / (N dt)`) can end in another minimum, so check
+  `converged` and the residual, and start from a periodogram peak when the
+  frequency is not known to a few percent.
+- A clock error with `rho` near one is mostly a delay and moves the phase, not
+  the frequency; with `rho` away from one the same marginal `s_d` moves both,
+  and white jitter understates the phase uncertainty. The covariance is first
+  order in `w s_d`, with no bias term.
+- A band for the difference of two mean curves is not a band for the difference of two new curves, and not a test of the same hypothesis as a pointwise comparison: the pointwise band covers the whole difference curve far less often than its level (0.735 against a target of 0.95 for 6 grid points), so reading "no point is outside the pointwise band" as "the curves agree" or "some point is outside" as "the curves differ" gives the wrong error rate. Use the simultaneous band, or the global permutation test, and decide beforehand whether the maximum or the integrated statistic is the one of interest.
+- The permutation p-value assumes that, under the null, the two groups have the same law of curves, not only the same mean curve: with very different spreads or correlation structures a significant result can come from the spread. The sampled p-value has resolution `1 / (B + 1)` and is never zero.
+- The variance of a shared frailty is identified only from groups of two or more records, and the scale and shape of the fit are conditional on the frailty, not those of the marginal law: a fit that ignores a frailty of variance 0.6 has a shape too small by a factor `exp(-0.22)` in the study of the ADR, while the fit with the frailty has errors within their standard errors. A maximum at `theta = 0` (`at_boundary`) says the data show no shared frailty. The group likelihood is an alternating sum, so a group of narrow intervals is refused, not evaluated with lost digits.
+- A policy with an imperfect check is not a perfect check at a longer interval: a missed check leaves the failed instrument in use and lengthens the cycle. At a fixed age the cost rate need not be higher for a worse check (here a lower detection probability lowers it, because fewer cycles end with the longer downtime after a detected failure), so two detection probabilities are two policies and not an improvement. When the downtimes differ the rate jumps at a multiple of the interval and the best age is a hair before the check.
+- The importance estimate of the evidence is unbiased, its logarithm is not: the
+  gain keeps an upward bias that shrinks as the proposal approaches the
+  posterior. A posterior with several modes or heavier tails than the Gaussian
+  gives weights of very large variance; read `mean_effective_sample_size` and
+  widen the proposal with `inflation`. The variance ratio is a measurement for
+  one model, design and budget, and the Laplace fits cost extra model
+  evaluations.
+- A design chosen for a constant noise level is not optimal when the noise
+  depends on the mean, and the variance part of the information, which a
+  linear-Gaussian criterion leaves out, is not a small correction: it is `2 c^2`
+  times the mean part for a proportional error `c` (8 percent at 20 percent
+  error) and several times the mean part for a noise with a floor. One reading
+  with `sigma` proportional to the mean has a singular information matrix for
+  two parameters of the mean.

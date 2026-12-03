@@ -1666,6 +1666,86 @@ the mathematics re-derived.
   draws and zero coefficient, exact in a linear model with the matched control,
   and with measured variance ratios of 0.215 and 0.053 on a decay model
   (ADR-0278, derived here, no novelty claim).
+- `uq.pbox_infinite` and `uq.sparse_grid_posteriors` (experimental): independent p-boxes
+  whose cells have infinite ends through a monotone map of one or two arguments, a quotient
+  with a divisor away from zero (a divisor that reaches zero is refused with the reason), a
+  minimum and a maximum, and the dependence-free Williamson-Downs style bounds of a
+  monotone map with infinite ends as distribution-function bounds or a p-box
+  (`pbox_monotone_unary`, `pbox_monotone_infinite`, `pbox_quotient_infinite`,
+  `pbox_extremum`, `dependency_free_cdf_bounds`, `dependency_free_pbox`,
+  `quotient_dependency_free_bounds`), equal to `uq.pbox_operations` when every end is finite,
+  to enumeration of every cell pair and every pair of ends (1.7e-16) and with the exact laws
+  of an exponential over a uniform variable and of the extremes of exponential variables
+  and seeded laws and couplings inside; and a Smolyak sparse-grid rule of independent normal
+  and uniform input posteriors (`sparse_grid_rule`, `propagate_sparse_grid`) exact for every
+  one of 2137 monomials of total degree `2 L + 1` (largest relative error 6.1e-15), equal to
+  the Gauss rule in one input, to closed forms for linear models and products, to tensor
+  quadrature for three inputs (2.4e-11 at level 7) and to seeded sampling for six inputs
+  (0.73 and -0.34 standard errors), with the finding that it has more nodes than the tensor
+  rule for three inputs from level 3 and fewer for four to six (ADR-0279, derived here, the
+  Smolyak and Williamson-Downs constructions classical and not read).
+- **Correlated reference errors and a quadratic term in the multichannel gain
+  model** (experimental, ADR-0280). The errors-in-variables matrix-gain fit
+  takes a joint covariance of the reference errors of all standards, with a
+  different block for each standard and correlation between standards
+  (`measurement.calibration_gain_extended.joint_reference_covariance`,
+  `measurement.calibration_gain_extended.joint_eiv_gain_fit`), with the
+  profile likelihood, score, expected and observed information, the inverse
+  prediction and a seeded coverage study; a quadratic term per channel is
+  fitted by least squares and inverted by Newton iteration with its first-order
+  covariance (`measurement.calibration_gain_extended.quadratic_gain_fit`,
+  `measurement.calibration_gain_extended.quadratic_gain_inverse_prediction`).
+  Equal to `eiv_gain_fit` for block-diagonal covariances and to the linear
+  matrix-gain result without quadratic terms (EQ-MEAS-CAL-080 to
+  EQ-MEAS-CAL-085).
+- Mixed-level generalized aberration and a search for nonregular minimum-aberration designs (`design.mixed_aberration`, ADR-0281): the generalized word-length pattern of designs with two, three or more levels per factor from orthonormal contrasts and in exact form from the coincidence of runs (invariant to the contrasts and to level labels, equal to `design.nonregular_aberration` for two levels and to the word counts of regular prime-level fractions), Sylvester and Paley Hadamard matrices, and an exhaustive and a swap search for the columns of a Hadamard matrix with the smallest pattern (`EQ-MEAS-DOE-100` to `-104`).
+- `measurement.sine_fit_frequency`: the four-parameter sine fit with an
+  unknown frequency by Gauss-Newton from the three-parameter fit, its Fisher
+  information and covariance with the inflation caused by the unknown
+  frequency and the covariance of amplitude, phase and frequency, and the
+  covariance of the three- and four-parameter fits when the sampling instants
+  carry a stationary AR(1) error, equal to the white-jitter and common-delay
+  results at `rho = 0` and `rho = 1`, with the exact limits of a constant delay
+  and a linear drift (`fit_sine_unknown_frequency`, `sine_fit_frequency_jacobian`,
+  `sine_fit_frequency_covariance`, `sine_fit_ar1_clock_effect`,
+  `ar1_covariance`, `FourParameterFit`, `FourParameterUncertainty`,
+  `ClockErrorEffect`), checked against exact recovery, a dense Gauss-Jordan
+  inverse, dense finite differences of the fit of exactly shifted samples and
+  seeded simulation (ADR-0282, EQ-MEAS-SIG-120 to -123).
+- `measurement.functional_two_sample` (experimental): a simultaneous band for the difference of the mean curves of two groups of curves on a common grid with unequal sizes and unequal covariances (`mean_difference_band`, `DifferenceBand`, Welch standard error and a seeded two-group multiplier-bootstrap or Gaussian-maximum constant, equal to the one-sample `simultaneous_mean_band` shifted by a known constant curve to 1e-12, whole-curve coverage 0.975 against 0.735 for the pointwise band on 200 data sets), and a global test of equal mean curves with the maximum and the integrated squared Welch `t` and permutation p-values, exact by enumeration for small groups and seeded Monte Carlo otherwise (`functional_permutation_test`, `PermutationTestResult`, equal to a second enumeration and to rational arithmetic with ties, size 0.070 and 0.0675 and power 0.947 and 0.960 against a local shift) (ADR-0283, derived here, no novelty claim).
+- A shared gamma frailty for interval-censored out-of-tolerance records and
+  age replacement with an imperfect check and downtime
+  (`measurement.oot_frailty_imperfect`, ADR-0284): the marginal interval
+  likelihood of a Weibull group with a frailty of mean one and variance
+  `theta` by the Laplace transform of the gamma law, its scores and the
+  maximum likelihood fit with the variance at the boundary when the data show
+  no shared frailty (`frailty_weibull_loglikelihood`,
+  `frailty_weibull_scores`, `fit_frailty_weibull`, `FrailtyWeibullFit`; equal
+  to `interval_weibull_loglikelihood` at `theta = 0` and tending to it as the
+  variance goes to zero), and the expected cycle, the cost rate and the
+  optimal age of replacement at an age or at a check that finds a failure with
+  probability `p`, with a downtime after a detected failure and after the
+  replacement at the age (`ImperfectCheckCosts`, `imperfect_checked_cycle`,
+  `imperfect_checked_cost_rate`, `optimal_imperfect_checked_age`,
+  `simulate_imperfect_checked_replacement`; equal to the perfect-check policy
+  at `p = 1` and no downtime), with EQ-MEAS-TRC-070 to EQ-MEAS-TRC-073.
+- `design.nested_importance` and `design.heteroscedastic_information`
+  (experimental): a Laplace (Gaussian) proposal fitted to the posterior of each
+  outer reading as the inner sampling law of the nested expected-information-gain
+  estimator, with the importance estimate of the evidence and its effective
+  sample size (`laplace_proposal`, `importance_evidence`,
+  `nested_eig_importance`, `importance_reduction_study`), exact in a
+  linear-Gaussian model, unbiased for the evidence of nonlinear models within
+  four standard errors and equal to `nested_monte_carlo_eig` for the prior
+  proposal, with a measured bias reduction from 1.19 to 0.046 and a variance
+  ratio of 0.061 on a decay model; and the exact Fisher information of a
+  Gaussian measurement model whose standard deviation depends on the
+  parameters or on the mean, split into its mean and variance parts, with the
+  score and an exhaustive D or A design (`HeteroscedasticModel`,
+  `noise_of_mean`, `heteroscedastic_information`, `heteroscedastic_score`,
+  `best_heteroscedastic_design`), equal to the dense joint-Gaussian information
+  to 5e-10 and to `J' R^-1 J` when the noise does not depend on the parameters
+  (ADR-0285, derived here, no novelty claim).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

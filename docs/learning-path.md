@@ -540,7 +540,13 @@ informative dropout and a universal-inference e-process, timing errors in
 transients and an estimated delay, global risks of ellipsoidal regions and
 non-normal lot risks, a degree-seven cubature rule and non-stationary
 correlation, and the information of observation and prior parameters with a
-controlled nested gain estimator (sections 144 to 150).
+controlled nested gain estimator (sections 144 to 150), and p-boxes with
+infinite cell ends and sparse grids, per-standard reference errors and a
+quadratic gain term, mixed-level aberration and a nonregular design search,
+a sine fit with an unknown frequency and a coloured clock error, two-sample
+functional bands, a shared frailty and an imperfect check, and importance
+sampling for the nested loop with heteroscedastic information (sections 151
+to 157).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)
