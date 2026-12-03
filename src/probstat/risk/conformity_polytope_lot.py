@@ -18,7 +18,8 @@ supported: the pairs ``(q_i, e_i)`` of different items are independent. A
 process correlation between items (a shared batch effect) is not supported
 and no function here detects it; with such a dependence the products below
 are wrong. A shared calibration error across items is provided by
-:func:`probstat.risk.polytope_lot_risks_shared_error`.
+:func:`probstat.risk.polytope_lot_risks_shared_error`, and a shared batch
+effect of the true values by :func:`probstat.risk.polytope_lot_risks_exchangeable`.
 
 *What is derived here.* With independent items the events ``{y_i in A_i}``,
 ``{q_i in T_i}`` and ``{y_i in A_i, q_i in T_i}`` are independent across ``i``,

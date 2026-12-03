@@ -15750,7 +15750,81 @@ round(test.gamma_null.null_theta, 3)  # 0.538
 test.outcome(0.1)  # 'neither rejected'
 ```
 
-## 212. How the numbers in this guide are checked
+## 212. How large is the variance when the weights are estimated? A bootstrap
+
+`separate_covariance_fit` weights every standard by `r_j S_j^-1` with `S_j` estimated from its own replicates, and the covariance it returns treats these weights as known. With few replicates the true variance of the coefficients is larger (the study of the separate-covariance fit measured the understatement). `separate_covariance_bootstrap` measures the variance directly [EQ-MEAS-CAL-115]: it fits the data, then `n_boot` times redraws `r_j` readings per standard from the fitted line with the covariance `S_j` of that standard, re-estimates every `S_j` from the redrawn readings, refits, and reports the covariance of the refitted coefficients. This estimates the variance of the feasible generalized least squares including the estimation of the weights. It is random, and reports the Monte Carlo error of each variance, which shrinks like `n_boot ** -0.5` (an asymptotic plug-in that understates the error at small `n_boot` when the coefficients are heavy-tailed, so treat it as a lower bound); the smallest `n_boot`, 50, is a floor chosen here.
+
+The bootstrap world is the fitted model, so the sampling error of the `S_j` themselves is inherited. In a seeded study on a line with standard deviations from 0.05 to 1.6 (500 replications, `n_boot = 100`, nominal 0.95), the Wald region built with the bootstrap covariance covered 0.696, 0.834, 0.892 and 0.942 for 3, 5, 10 and 30 replicates per standard, against 0.526, 0.772, 0.872 and 0.942 with the covariance that treats the weights as known [EQ-MEAS-CAL-116]. The bootstrap covers more than the covariance of the fit at 3 and 5 replicates (at 10 the difference, 0.02, has no paired error) but does not restore the nominal level at three to ten replicates. No analytic small-sample correction is provided.
+
+```python
+import random
+from probstat.measurement import separate_covariance_bootstrap
+
+design = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+sds = [0.05, 0.1, 0.2, 0.4, 0.8, 1.6]
+rng = random.Random(3)
+data = [
+    [2.0 * x + 0.5 + s * rng.gauss(0.0, 1.0) for _ in range(5)]
+    for x, s in zip(design, sds)
+]
+res = separate_covariance_bootstrap(design, data, n_boot=1000, seed=5)
+round(res.gain[0][0], 3)  # 1.949
+round(res.known_covariance[0][0] ** 0.5, 3)  # 0.022
+round(res.covariance[0][0] ** 0.5, 3)  # 0.026
+round(res.variance_ratio[0], 1)  # 1.3
+res.variance_mcse[0] / res.covariance[0][0] < 0.06  # True
+```
+
+## 213. Lot risks when the true values of the items move together
+
+A lot is often made in one batch, so the true values of its items share a
+common offset: `x_i = m + g + d_i` with one `g ~ N(0, Sg)` for the whole lot and
+the item deviations `d_i` independent of it. Given `g` the items are independent
+and the whole law of an item is shifted by `g`, so both the probability that an
+item conforms and the probability that it is accepted change with `g`
+[EQ-MEAS-CONF-142]. The lot probabilities are expectations over `g` of products
+of single-item probabilities, which is not the product of the expectations:
+treating the items as independent and adding `Sg` to the process variance keeps
+each item's marginal law but loses the correlation, and gives other risks. The
+expectation is evaluated by a tensor Gauss-Hermite rule in the whitened lot
+effect [EQ-MEAS-CONF-141], at two orders so that the difference between them is
+reported. `polytope_lot_risks_exchangeable` takes the groups and `Sg` (rank at
+most 3). Here four items with a process spread of 0.25 around 10.15 and a reading
+spread of 0.25, tolerance [9, 11], acceptance [9.2, 10.8], and a lot effect of
+standard deviation 0.3.
+
+```python
+from probstat.risk import (
+    Polyhedron,
+    PolytopeLotItem,
+    polytope_lot_risks,
+    polytope_lot_risks_exchangeable,
+)
+
+lot = [
+    PolytopeLotItem(
+        Polyhedron.box([9.0], [11.0]),
+        Polyhedron.box([9.2], [10.8]),
+        (10.15,),
+        ((0.0625,),),
+        ((0.0625,),),
+        count=4,
+    )
+]
+independent = polytope_lot_risks(lot, lattice_copies=2)
+effect = polytope_lot_risks_exchangeable(lot, ((0.09,),), order=9, lattice_copies=2)
+independent.consumer_risk  # 0.000184294
+effect.consumer_risk  # 0.00211116
+effect.probability_all_conforming  # 0.949271
+independent.probability_all_conforming  # 0.998645
+effect.rank  # 1
+```
+
+The common offset raises the chance that the whole lot is off target together,
+so the probability that every item conforms falls from 0.9986 to 0.9493 and the
+consumer's risk rises more than tenfold.
+
+## 214. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -17602,3 +17676,13 @@ has not been made.
 - The rank of the shared covariance, not the number of components, sets the cost: a rank 3 `Su` at order 8 needs 512 + 343 single-item calls per group, each of seconds in several components. A direction below `1e-12` of the largest variance counts as zero, so a matrix nearly singular at that level is decided by the threshold. The two reported quadrature errors are differences between orders and not bounds.
 - The bootstrap p-value is for the fitted null model with estimated parameters, and a replicate whose refit fails counts as an exceedance (`n_failed`; 24.3 % of the replicates, over both directions, failed for gamma data with `theta = 3` in the study, mostly inverse Gaussian fits at the edge `theta = 1e3`). At a large `theta` with few groups the failure rule, not the data, often decides the outcome: when `min_p_from_failures = (1 + n_failed) / (B + 1)` exceeds the level, no rejection is possible. With a small variance the two laws agree to first order in `theta` and neither null is rejected.
 - `B` is the size of each direction and the smallest p-value is `1 / (B + 1)`; a level of 0.05 needs `B >= 19` (the minimum accepted) and 0.01 needs 99. The two tests are separate: both can reject, both can fail to reject, and a null that is not rejected is not shown to be true.
+- The covariance returned by `separate_covariance_fit` treats the estimated weights as known and is too small at few replicates; `separate_covariance_bootstrap` gives a larger, random estimate whose own error is reported, but at three to ten replicates its region still covers below the nominal level.
+- A bootstrap covariance depends on `n_boot` and the seed: quote `variance_mcse` with it, and do not compare two runs with different seeds as if they were exact.
+- A correlation of the true values between items (a batch effect) is not the
+  same as a larger process variance: the independent-item lot with `Sg` added to
+  the process variance has the same item marginals but a different lot risk;
+  use `polytope_lot_risks_exchangeable` when the offset is common to the lot.
+- The rank of `Sg` is at most 3 and the rule costs `G (order**r + (order-1)**r)`
+  single-item calls; the reported quadrature error is the difference between two
+  orders, not a bound, and only a lot effect of one covariance for every group
+  is provided. When `Sg` is much larger than `Sq` the two-order estimate can understate the error (reviewer's case `Sq` = 0.01, `Sg` = 0.25, 5 items, order 20: true error 6.5e-4 against a reported 2.0e-4; order 30 covered it).

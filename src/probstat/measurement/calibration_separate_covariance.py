@@ -26,9 +26,11 @@ consequences for the stated covariance measured below.
   is a feasible generalized least squares. The returned coefficient
   covariance ``(sum_j Z_j' W_j Z_j)^-1`` is the one that treats the weights as
   known. It understates the true variance of the estimate when the
-  ``r_j`` are small (measured below); no finite-sample correction is derived
-  here. Options: stated covariances (then the weights are known and the
-  covariance is exact for the model), and pooling of the ``S_j``.
+  ``r_j`` are small (measured below); no analytic finite-sample correction is
+  derived here (a parametric bootstrap of the variance is in
+  :mod:`probstat.measurement.calibration_separate_bootstrap`). Options:
+  stated covariances (then the weights are known and the covariance is exact
+  for the model), and pooling of the ``S_j``.
 - :func:`equal_covariance_test` tests that the ``Sigma_j`` are equal, so that
   pooling is allowed [EQ-MEAS-CAL-113].
 - :func:`separate_gain_inverse_prediction` recovers ``x`` from a new reading
