@@ -37,13 +37,12 @@ What is derived and what is not. The weighted least-squares solution and its
 covariance (known weights), the weights ``r_j S_j^-1``, the inverse-prediction
 inputs and the study are derived here. The multivariate-normal facts used
 (sample mean and sample covariance of normal replicates are independent, the
-mean of a standard is normal with covariance ``Sigma_j / r_j``) and the
-likelihood-ratio statistic of the test of equal covariances with its
-correction factor and chi-square reference (Box's M, written down from
-memory) are classical and were not read from a source. No source was read for
-this module. The correction factor and the chi-square reference are
-asymptotic; the level of the test at the small sample sizes tried was measured
-by simulation and is stated in the ADR, not assumed.
+mean of a standard is normal with covariance ``Sigma_j / r_j``)
+are classical and were not read from a source. No source was read for this
+module. The test of equal covariances uses a likelihood-ratio statistic derived
+here with a Monte Carlo null law: the law is simulated, not taken from a
+reference distribution; the level of the resulting test at the small sample sizes tried
+was measured by simulation and is stated in the ADR, not assumed.
 
 Refusals. A standard whose ``S_j`` is not positive definite is refused. Fewer
 than ``p + 1`` replicates (``r_j - 1 < p``) always give a singular ``S_j``,
@@ -622,15 +621,14 @@ def _fit_core(
 
 @dataclass(frozen=True)
 class EqualCovarianceTest:
-    """Likelihood-ratio test that every standard has the same covariance.
+    """Likelihood-ratio statistic for equal covariances, Monte Carlo null law.
 
     Attributes:
-        statistic: ``nu ln det S_p - sum nu_j ln det S_j``.
-        correction: The factor ``c`` of the small-sample correction.
-        corrected_statistic: ``(1 - c) * statistic``.
-        df: Degrees of freedom ``(n - 1) p (p + 1) / 2`` of the chi-square
-            reference.
-        p_value: Upper tail of the chi-square law at the corrected statistic.
+        statistic: ``M = nu ln det S_p - sum nu_j ln det S_j``.
+        p_value: ``(1 + #{M_b >= M}) / (B + 1)`` over ``B`` null draws.
+        replications: The number ``B`` of null draws.
+        mcse: Monte Carlo standard error ``sqrt(p (1 - p) / B)`` of the
+            p-value (``p`` the p-value itself).
         n: Number of standards.
         degrees_of_freedom_total: ``nu = sum (r_j - 1)``.
 
@@ -640,10 +638,9 @@ class EqualCovarianceTest:
     """
 
     statistic: float
-    correction: float
-    corrected_statistic: float
-    df: int
     p_value: float
+    replications: int
+    mcse: float
     n: int
     degrees_of_freedom_total: int
 
@@ -669,37 +666,101 @@ class EqualCovarianceTest:
         return self.p_value <= lv
 
 
-def equal_covariance_test(readings: Sequence[Sequence[object]]) -> EqualCovarianceTest:
+def _lr_statistic(scatters: Sequence[Matrix], nus: Sequence[int], p: int) -> float:
+    """Return ``nu ln det S_p - sum nu_j ln det S_j`` from the scatters.
+
+    Args:
+        scatters: Sum of squares and products of each standard.
+        nus: Degrees of freedom ``r_j - 1`` of each standard.
+        p: Number of channels.
+
+    Returns:
+        The statistic, clipped at zero (it is non-negative in exact
+        arithmetic).
+
+    Raises:
+        ValueError: If a matrix is not positive definite.
+
+    References:
+        [EQ-MEAS-CAL-113].
+
+    """
+
+    def logdet(matrix: Matrix) -> float:
+        """Return ``ln det`` of a positive-definite matrix.
+
+        Args:
+            matrix: Covariance matrix.
+
+        Returns:
+            Twice the sum of the logarithms of the Cholesky diagonal.
+
+        References:
+            [EQ-MEAS-CAL-113]. No other equation is evaluated.
+
+        """
+        lower = cholesky(matrix)
+        return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(p))
+
+    nu = sum(nus)
+    pooled = tuple(
+        tuple(math.fsum(s[a][b] for s in scatters) / nu for b in range(p))
+        for a in range(p)
+    )
+    parts = [
+        nu_j * logdet(tuple(tuple(v / nu_j for v in row) for row in s))
+        for s, nu_j in zip(scatters, nus, strict=True)
+    ]
+    return max(nu * logdet(pooled) - math.fsum(parts), 0.0)
+
+
+def equal_covariance_test(
+    readings: Sequence[Sequence[object]],
+    *,
+    replications: int = 999,
+    seed: int | RandomStream | None = None,
+) -> EqualCovarianceTest:
     """Test that the covariance of one reading is equal for every standard.
 
     With ``nu_j = r_j - 1``, ``nu = sum nu_j`` and the pooled
     ``S_p = sum nu_j S_j / nu`` the statistic is
-    ``M = nu ln det S_p - sum nu_j ln det S_j``. It is multiplied by
-    ``1 - c`` with
-    ``c = (2 p^2 + 3 p - 1) (sum 1/nu_j - 1/nu) / (6 (p + 1) (n - 1))`` and
-    referred to a chi-square law with ``(n - 1) p (p + 1) / 2`` degrees of
-    freedom [EQ-MEAS-CAL-113]. The statistic, the correction and the
-    reference are classical and were written from memory, not read; the
-    reference is asymptotic, and the level at small ``r_j`` is a measured
-    quantity (see the ADR). The readings are assumed normal; the test is
-    sensitive to non-normality.
+    ``M = nu ln det S_p - sum nu_j ln det S_j``, the likelihood-ratio
+    statistic of equal against separate covariances for normal replicates
+    (derived here) [EQ-MEAS-CAL-113]. ``M`` is unchanged when every reading is
+    replaced by ``A y + c`` with ``A`` non-singular (each ``ln det`` moves by
+    ``2 ln |det A|`` and the weights ``nu_j`` sum to ``nu``), so under equal
+    covariances its law does not depend on the common covariance. The null law
+    is therefore simulated with covariance ``I``, the same ``r_j`` and the
+    same ``p``: ``B = replications`` null data sets give
+    ``p = (1 + #{M_b >= M}) / (B + 1)``. The p-value has Monte Carlo error
+    ``sqrt(p (1 - p) / B)``, reported as ``mcse``; with the default
+    ``B = 999`` a p-value near 0.05 is known to about 0.007. The readings are
+    assumed normal; the test is sensitive to non-normality, and a failure to
+    reject is not a proof of equality.
 
     Args:
         readings: For each standard its replicate readings, as for
             :func:`separate_covariance_fit`. Every ``S_j`` must be positive
             definite, so every standard needs at least ``p + 1`` readings,
             and at least two standards are needed.
+        replications: Number ``B`` of null draws, at least 19 (default 999).
+        seed: Seed of the null simulation.
 
     Returns:
         The test.
 
     Raises:
         ValueError: If the data are invalid or an ``S_j`` is singular.
+        TypeError: If ``replications`` is not an integer.
 
     References:
         [EQ-MEAS-CAL-113].
 
     """
+    if isinstance(replications, bool) or not isinstance(replications, int):
+        raise TypeError("replications must be an integer")
+    if replications < 19:
+        raise ValueError("replications must be at least 19")
     groups = tuple(_rows(item, "readings") for item in readings)
     if len(groups) < 2:
         raise ValueError("at least two standards are required")
@@ -717,40 +778,37 @@ def equal_covariance_test(readings: Sequence[Sequence[object]]) -> EqualCovarian
             )
         nus.append(len(g) - 1)
         scatters.append(_mean_and_scatter(g)[1])
+    nu = sum(nus)
     try:
-        logdets = []
         for j, (s, nu_j) in enumerate(zip(scatters, nus, strict=True)):
             sj = tuple(tuple(v / nu_j for v in row) for row in s)
-            lower = _checked_factor(sj, f"sample covariance of standard {j}")
-            logdets.append(2.0 * math.fsum(math.log(lower[i][i]) for i in range(p)))
-        nu = sum(nus)
+            _checked_factor(sj, f"sample covariance of standard {j}")
         pool_cov = tuple(
             tuple(math.fsum(s[a][b] for s in scatters) / nu for b in range(p))
             for a in range(p)
         )
-        lower_p = _checked_factor(pool_cov, "the pooled covariance")
-        logdet_p = 2.0 * math.fsum(math.log(lower_p[i][i]) for i in range(p))
+        _checked_factor(pool_cov, "the pooled covariance")
+        stat = _lr_statistic(scatters, nus, p)
     except (OverflowError, ZeroDivisionError) as exc:
         raise ValueError("the readings are too large or too small to test") from exc
-    n = len(groups)
-    stat = nu * logdet_p - math.fsum(
-        nu_j * ld for nu_j, ld in zip(nus, logdets, strict=True)
-    )
-    c = (
-        (2.0 * p * p + 3.0 * p - 1.0)
-        * (math.fsum(1.0 / nu_j for nu_j in nus) - 1.0 / nu)
-        / (6.0 * (p + 1.0) * (n - 1.0))
-    )
-    stat = max(stat, 0.0)
-    corrected = (1.0 - c) * stat
-    df = (n - 1) * p * (p + 1) // 2
+    rng = resolve_stream(seed).child("equal-covariance-null").generator()
+    exceed = 0
+    for _ in range(replications):
+        null_scatters = []
+        for nu_j in nus:
+            rows = tuple(
+                tuple(rng.gauss(0.0, 1.0) for _ in range(p)) for _ in range(nu_j + 1)
+            )
+            null_scatters.append(_mean_and_scatter(rows)[1])
+        if _lr_statistic(null_scatters, nus, p) >= stat:
+            exceed += 1
+    p_value = (1.0 + exceed) / (replications + 1.0)
     return EqualCovarianceTest(
         statistic=stat,
-        correction=c,
-        corrected_statistic=corrected,
-        df=df,
-        p_value=float(ChiSquare(df).sf(corrected)),
-        n=n,
+        p_value=p_value,
+        replications=replications,
+        mcse=math.sqrt(p_value * (1.0 - p_value) / replications),
+        n=len(groups),
         degrees_of_freedom_total=nu,
     )
 

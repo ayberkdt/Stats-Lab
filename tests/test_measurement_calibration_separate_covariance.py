@@ -561,16 +561,16 @@ class TestRefusals(unittest.TestCase):
 
 
 class TestEqualCovarianceTest(unittest.TestCase):
-    """The likelihood-ratio statistic, its reference and its measured level."""
+    """The likelihood-ratio statistic, its Monte Carlo null law and its level."""
 
     def test_p1_statistic_matches_variance_formula(self) -> None:
-        """Scalar case: M and c recomputed from the sample variances."""
+        """Scalar case: M recomputed from the sample variances."""
         groups = [
             [0.1, 0.5, -0.3, 0.2, 0.9],
             [1.2, -1.1, 0.7, 2.0, -0.4, 0.3],
             [0.0, 0.2, -0.1, 0.1],
         ]
-        res = equal_covariance_test(groups)
+        res = equal_covariance_test(groups, replications=19, seed=1)
         nus = [len(g) - 1 for g in groups]
         variances = [sample_cov([[v] for v in g])[0][0] for g in groups]
         nu = sum(nus)
@@ -578,18 +578,15 @@ class TestEqualCovarianceTest(unittest.TestCase):
         m = nu * math.log(sp) - sum(
             n * math.log(v) for n, v in zip(nus, variances, strict=True)
         )
-        c = (sum(1 / n for n in nus) - 1 / nu) / (3 * (len(groups) - 1))
         self.assertLess(rel(res.statistic, m), 1e-12)
-        self.assertLess(rel(res.correction, c), 1e-12)
-        self.assertLess(rel(res.corrected_statistic, (1 - c) * m), 1e-12)
-        self.assertEqual(res.df, 2)
-        self.assertLess(rel(res.p_value, float(ChiSquare(2).sf((1 - c) * m))), 1e-12)
         self.assertEqual(res.degrees_of_freedom_total, nu)
+        self.assertEqual(res.n, 3)
+        self.assertEqual(res.replications, 19)
 
     def test_p2_statistic_matches_explicit_determinants(self) -> None:
         """Two channels: log determinants from the 2 by 2 closed form."""
         _, groups, _, _ = make_data(33, 2, 1, [5, 6, 7], [0.2, 0.3, 0.5])
-        res = equal_covariance_test(groups)
+        res = equal_covariance_test(groups, replications=19, seed=1)
         covs = [sample_cov(g) for g in groups]
         nus = [len(g) - 1 for g in groups]
         nu = sum(nus)
@@ -608,35 +605,60 @@ class TestEqualCovarianceTest(unittest.TestCase):
         m = nu * math.log(det(pooled)) - sum(
             n * math.log(det(s)) for n, s in zip(nus, covs, strict=True)
         )
-        c = (
-            (2 * 4 + 6 - 1)
-            * (sum(1 / n for n in nus) - 1 / nu)
-            / (6 * 3 * (len(groups) - 1))
-        )
         self.assertLess(rel(res.statistic, m), 1e-10)
-        self.assertLess(rel(res.correction, c), 1e-12)
-        self.assertEqual(res.df, 6)
 
-    def test_equal_samples_give_zero_statistic_and_large_p_value(self) -> None:
-        """Identical sample covariances: M = 0 and p = 1 (to rounding)."""
+    def test_statistic_is_invariant_under_a_common_affine_change(self) -> None:
+        """Readings A y + c with a non-singular A give the same M and p-value."""
+        _, groups, _, _ = make_data(34, 2, 1, [5, 6, 7], [0.2, 0.5, 0.3])
+        a = ((2.0, 0.5), (-1.0, 3.0))
+        moved = [
+            [
+                [
+                    a[0][0] * r[0] + a[0][1] * r[1] + 7.0,
+                    a[1][0] * r[0] + a[1][1] * r[1] - 2.0,
+                ]
+                for r in g
+            ]
+            for g in groups
+        ]
+        one = equal_covariance_test(groups, replications=49, seed=5)
+        two = equal_covariance_test(moved, replications=49, seed=5)
+        self.assertLess(rel(one.statistic, two.statistic), 1e-9)
+        self.assertEqual(one.p_value, two.p_value)
+
+    def test_p_value_form_error_and_reproducibility(self) -> None:
+        """The p-value is (1 + k) / (B + 1) for integer k; mcse as stated; seeded."""
+        _, groups, _, _ = make_data(35, 2, 1, [5, 6, 7], [0.2, 0.5, 0.3])
+        res = equal_covariance_test(groups, replications=99, seed=3)
+        k = res.p_value * 100.0 - 1.0
+        self.assertLess(abs(k - round(k)), 1e-9)
+        self.assertTrue(0 <= round(k) <= 99)
+        self.assertLess(
+            rel(res.mcse, math.sqrt(res.p_value * (1 - res.p_value) / 99)), 1e-12
+        )
+        again = equal_covariance_test(groups, replications=99, seed=3)
+        self.assertEqual(res.p_value, again.p_value)
+
+    def test_equal_samples_give_zero_statistic_and_p_value_one(self) -> None:
+        """Identical sample covariances: M = 0, every null M_b >= 0, so p = 1."""
         groups = [[[2.0 * j + d[0], -j + d[1]] for d in DEV] for j in range(4)]
-        res = equal_covariance_test(groups)
+        res = equal_covariance_test(groups, replications=19, seed=1)
         self.assertLess(abs(res.statistic), 1e-12)
-        self.assertGreater(res.p_value, 1.0 - 1e-9)
+        self.assertEqual(res.p_value, 1.0)
         self.assertFalse(res.rejects(0.05))
 
     def test_unequal_covariances_are_rejected(self) -> None:
-        """Replicate spreads that differ by a factor of 8: rejection at 1e-3."""
+        """Replicate spreads that differ by a factor of 8: p at the grid minimum."""
         groups = [
             [[2.0 * j + s * d[0], -j + s * d[1]] for d in DEV]
             for j, s in enumerate([1.0, 8.0, 1.0, 8.0])
         ]
-        res = equal_covariance_test(groups)
-        self.assertLess(res.p_value, 1e-3)
-        self.assertTrue(res.rejects(0.001))
+        res = equal_covariance_test(groups, replications=199, seed=2)
+        self.assertLess(res.p_value, 0.01)
+        self.assertTrue(res.rejects(0.01))
 
     def test_refusals(self) -> None:
-        """One standard, too few replicates, non-finite values, bad level."""
+        """One standard, too few replicates, non-finite values, bad arguments."""
         with self.assertRaises(ValueError):
             equal_covariance_test([[1.0, 2.0, 3.0]])
         with self.assertRaises(ValueError):
@@ -645,13 +667,21 @@ class TestEqualCovarianceTest(unittest.TestCase):
             equal_covariance_test([[1.0, 2.0, float("nan")], [1.0, 2.0, 4.0]])
         with self.assertRaises(ValueError):
             equal_covariance_test([[1.0, 1.0, 1.0], [1.0, 2.0, 4.0]])
-        res = equal_covariance_test([[1.0, 2.0, 3.1], [1.0, 2.5, 4.0]])
+        ok = [[1.0, 2.0, 3.1], [1.0, 2.5, 4.0]]
+        with self.assertRaises(ValueError):
+            equal_covariance_test(ok, replications=5)
+        with self.assertRaises(TypeError):
+            equal_covariance_test(ok, replications=50.0)  # type: ignore[arg-type]
+        res = equal_covariance_test(ok, replications=19, seed=1)
         for lv in (0.0, 1.0, float("nan")):
             with self.assertRaises(ValueError):
                 res.rejects(lv)
 
     def _level(self, p: int, n: int, r: int, reps: int, seed: int) -> float:
         """Return the rejection rate at 0.05 for equal normal covariances.
+
+        The common covariance is far from the identity used by the null law
+        (scale 3 and 2, correlation 0.6), and the means differ by standard.
 
         Args:
             p: Channels.
@@ -666,23 +696,24 @@ class TestEqualCovarianceTest(unittest.TestCase):
         """
         rng = random.Random(seed)
         hits = 0
-        for _ in range(reps):
-            groups = [
-                [
-                    [rng.gauss(0, 1), 0.6 * rng.gauss(0, 1) + 0.8 * rng.gauss(0, 1)]
-                    if p == 2
-                    else [rng.gauss(0, 1)]
-                    for _ in range(r)
-                ]
-                for _ in range(n)
-            ]
-            if equal_covariance_test(groups).rejects(0.05):
+        for k in range(reps):
+            groups = []
+            for j in range(n):
+                rows = []
+                for _ in range(r):
+                    z = [rng.gauss(0, 1), rng.gauss(0, 1)]
+                    row = [3.0 * z[0] + j]
+                    if p == 2:
+                        row.append(2.0 * (0.6 * z[0] + 0.8 * z[1]) - j)
+                    rows.append(row)
+                groups.append(rows)
+            if equal_covariance_test(groups, replications=39, seed=k).rejects(0.05):
                 hits += 1
         return hits / reps
 
     def test_level_is_near_nominal_for_scalar_and_two_channel_cases(self) -> None:
-        """Measured level at 0.05 within 4 MCSE of nominal (seeded)."""
-        reps = 400
+        """Measured level at 0.05 within 4 MCSE of nominal (seeded, B = 39)."""
+        reps = 300
         mcse = math.sqrt(0.05 * 0.95 / reps)
         for p, n, r in ((1, 4, 5), (2, 4, 6)):
             level = self._level(p, n, r, reps, seed=100 + p)

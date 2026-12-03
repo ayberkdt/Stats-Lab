@@ -14,9 +14,9 @@ single `Sigma_e` then weights them wrongly. The ledger listed a covariance
 estimated separately for each standard among the things not started.
 
 No source was read for this change. The sample moments of normal replicates,
-the weighted normal equations and Box's likelihood-ratio statistic for equal
-covariances with its correction factor and chi-square reference (the last
-written from memory) are classical and are labelled as not read. The
+and the weighted normal equations are classical and are labelled as not read.
+The likelihood-ratio statistic for equal covariances is derived here with a
+Monte Carlo null law (no published test is implemented). The
 generalized-least-squares form on the standard means, the coefficient
 covariance with the weights taken as known, the inverse prediction from the
 mean of several readings, the refusal rule for a singular covariance and the
@@ -36,9 +36,11 @@ tests.
      [EQ-MEAS-CAL-111]. Options: stated covariances (known weights, one
      replicate allowed) and `pool` (every `S_j` replaced by the pooled
      covariance);
-   - `equal_covariance_test` and `EqualCovarianceTest`: the likelihood-ratio
-     statistic with its correction factor and chi-square reference
-     [EQ-MEAS-CAL-113];
+   - `equal_covariance_test` and `EqualCovarianceTest`: a likelihood-ratio
+     statistic derived here with a Monte Carlo null law (simulated with
+     covariance `I` because the statistic is invariant under a common affine
+     change of the readings; `p = (1 + #{M_b >= M}) / (B + 1)`, `B` = 999 by
+     default, error `sqrt(p (1 - p) / B)` reported) [EQ-MEAS-CAL-113];
    - `separate_gain_inverse_prediction`: the inverse prediction from one
      reading or the mean of `m` readings, with a stated or estimated
      covariance of the readings [EQ-MEAS-CAL-112];
@@ -70,13 +72,14 @@ tests.
 - Pooling with unequal true covariances is inconsistent: the stated
   covariance is wrong at any replicate count (below). A non-rejection of the
   equal-covariance test does not prove equality.
-- The test of equal covariances assumes normal replicates and its level was
+- The test of equal covariances assumes normal replicates, and a Monte Carlo
+  p-value has an error that shrinks only as `1 / sqrt(B)`. Its level was
   measured only at the sizes below.
 
 ## Verification evidence
 
 No roadmap fixture covers this package. Tests in
-`tests/test_measurement_calibration_separate_covariance.py` (34 tests):
+`tests/test_measurement_calibration_separate_covariance.py` (36 tests):
 
 - equal stated covariances (two channels, two quantities, nine standards, five
   replicates) against `matrix_gain_fit` with error covariance `S / r`, and
@@ -97,9 +100,10 @@ No roadmap fixture covers this package. Tests in
   the stated and the estimated covariance of `m = 5` readings against the
   direct call (relative 1e-10);
 - the equal-covariance statistic against the scalar variance formula and 2 by 2
-  determinants, a zero statistic for identical sample covariances, rejection
+  determinants, its invariance under a common affine change of the readings,
+  a zero statistic and p-value 1 for identical sample covariances, rejection
   for spreads differing by a factor of 8 and the level within 4 Monte Carlo
-  standard errors of 0.05;
+  standard errors of 0.05 (`B` = 39, 300 replications);
 - refusals for fewer than `p + 1` replicates, a rank-one pair of channels,
   NaN, infinity, ragged rows, a count mismatch, a flat design, readings of
   1e300 and 1e-300, a singular pool and incompatible options.
@@ -123,11 +127,12 @@ coverage is anchored to the nominal level (the Wald region is exact) and is
 checked in the test at 4 standard errors; the estimated-weight and pooled
 windows in the test are regression guards of the simulation, not theorems.
 
-Level of the equal-covariance test at 0.05 for equal normal covariances (2000
-replications, seed 5, standard error 0.0049; scratch script calling
-`equal_covariance_test`): 0.035 for `(p, n, r)` = (1, 4, 3), 0.0495 (1, 4, 5),
-0.0525 (1, 6, 10), 0.051 (2, 4, 4), 0.052 (2, 4, 6), 0.059 (2, 4, 10) and
-0.0545 (2, 6, 15); at 0.01 the rates were 0.0045, 0.008, 0.0095, 0.0145,
-0.0105, 0.012 and 0.0105. The rejection rate for standard deviations in the
-ratio 1 : 1.5 : 2 : 3 with `(p, n, r)` = (1, 4, 10) was 0.779 at 0.05 and
-0.543 at 0.01 (1000 replications, seed 6).
+Level of the equal-covariance test at 0.05 for equal normal covariances with a
+common covariance far from `I` (scale 3 and 2, correlation 0.6, different
+means; `B` = 199, 500 replications, seed 7, standard error 0.0097; scratch
+script calling `equal_covariance_test`): 0.042 for `(p, n, r)` = (1, 4, 3),
+0.050 (1, 4, 5), 0.070 (2, 4, 6) and 0.054 (2, 6, 15); at 0.01 the rates were
+0.006, 0.016, 0.014 and 0.012. The 0.070 is 2.1 standard errors above 0.05 and
+is reported as measured. The null law is exact for normal data, so the
+nominal level holds up to the Monte Carlo error of `B` and of the 500
+replications.
