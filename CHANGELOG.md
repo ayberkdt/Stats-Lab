@@ -2477,6 +2477,14 @@ release contained them.
   `accept_lower` or `accept_upper` now raises `ValueError` (infinite limits stay
   allowed as open ends).
 - The damped Newton iteration shared by the interval-censored Weibull fits of `measurement.oot_covariates_modes`, `oot_cure_checked`, `oot_frailty_imperfect` and `oot_shape_replacement` reported `converged = True` when a step vanished against a region where the likelihood is refused, whatever the score (a gamma frailty fit on six groups of three identical exact times reported convergence at `theta = 69.9` with a largest score of 8.08); a vanishing step now counts as convergence only if the largest score is below 1e-6, the frailty fit decides its early exit from the score too, and `compare_frailty_laws` flags a gamma fit whose score is not small (ADR-0330).
+- `measurement.state_space_fit` and `measurement.box_jenkins_fit` repeated the
+  same Gauss-Newton step until `max_iter` on Linux when the criterion could
+  no longer resolve it (full steps of 8.2e-10 and 4.7e-9 against a tolerance
+  of `1e-10`); a line search that ends on a step too small to change the
+  parameters, or finds no decrease, now stops the iteration as stationary to
+  rounding when the decrease predicted by the linearization is at most
+  `16 eps` times the criterion (ADR-0318). The documented refusal of
+  `detection_trend_test` covers a constant fit that is not identified.
 
 ### Known limitations
 
