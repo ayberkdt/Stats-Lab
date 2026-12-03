@@ -763,6 +763,16 @@ from .imputation_lr import (
     observed_data_df,
     reiter_df,
 )
+from .imputation_stacked_lr import (
+    CommonMeanFit,
+    StackedLikelihoodRatioTest,
+    common_mean_dimensions,
+    fit_common_mean,
+    impute_normal_rows,
+    multivariate_normal_loglik,
+    stacked_lr_test,
+    stacked_lr_test_from_data,
+)
 from .imputation_vector import (
     MultivariateWaldTest,
     PooledStatisticTest,
@@ -2456,6 +2466,14 @@ __all__ = [
     "multivariate_wald_d1_reiter",
     "observed_data_df",
     "reiter_df",
+    "CommonMeanFit",
+    "StackedLikelihoodRatioTest",
+    "common_mean_dimensions",
+    "fit_common_mean",
+    "impute_normal_rows",
+    "multivariate_normal_loglik",
+    "stacked_lr_test",
+    "stacked_lr_test_from_data",
     "false_alarm_study",
     "cusum_arl_ar1",
     "cusum_delay_ar1",
