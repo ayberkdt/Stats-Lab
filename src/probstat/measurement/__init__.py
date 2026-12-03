@@ -595,6 +595,12 @@ from .earth_time import (
     utc_to_earth_time,
 )
 from .functional_band import MeanBand, simultaneous_mean_band
+from .functional_two_sample import (
+    DifferenceBand,
+    PermutationTestResult,
+    functional_permutation_test,
+    mean_difference_band,
+)
 from .fusion import (
     CovarianceIntersection,
     FusionResult,
@@ -2729,6 +2735,10 @@ __all__ = [
     "ratio_score_statistic",
     "MeanBand",
     "simultaneous_mean_band",
+    "DifferenceBand",
+    "PermutationTestResult",
+    "functional_permutation_test",
+    "mean_difference_band",
     "CompetingWeibullFit",
     "CovariateWeibullFit",
     "ModeRecord",
