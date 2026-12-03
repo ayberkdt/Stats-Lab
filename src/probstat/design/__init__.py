@@ -133,6 +133,13 @@ model whose covariance depends on the parameters as a function of ``theta`` (wit
 the score and the log-likelihood), the model of a ``uq.SourceLikelihood`` with a
 fixed covariance, and the D and A ranking of candidate designs.
 
+``frequency_information`` (experimental) gives the exact finite-horizon Fisher
+information of the coefficients of an ARX or output-error transfer function
+with coloured ARMA noise and a zero-mean stationary random input, the
+Whittle-type frequency-domain information per sample and the gap between the
+two, the score and log-likelihood of one record, and the D and A ranking of
+candidate input spectra (random-phase multisines and filtered noise).
+
 ``measurement_design_ext`` (experimental) extends it with the Fisher
 information of a quantized Gaussian reading and its ratio to the analog
 information, the Schur complement for nuisance parameters with the joint
@@ -460,6 +467,17 @@ from .fractional_parity import (
     interblock_weights,
     nist_label,
     word_from_nist_label,
+)
+from .frequency_information import (
+    ArmaNoise,
+    InformationGap,
+    InputSpectrum,
+    TransferFunctionModel,
+    arma_input,
+    convergence_gaps,
+    multisine_frequency_sets,
+    multisine_input,
+    rank_input_spectra,
 )
 from .ihcp_sensor_design import (
     IHCPDepthStudyRow,
@@ -1268,6 +1286,15 @@ __all__ = [
     "ParameterGaussianModel",
     "fixed_covariance_model",
     "rank_designs",
+    "ArmaNoise",
+    "InformationGap",
+    "InputSpectrum",
+    "TransferFunctionModel",
+    "arma_input",
+    "convergence_gaps",
+    "multisine_frequency_sets",
+    "multisine_input",
+    "rank_input_spectra",
     "CrossoverFit",
     "FiniteField",
     "MolsCheck",

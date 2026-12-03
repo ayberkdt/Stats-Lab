@@ -33821,6 +33821,60 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `filtering.state_space_information.sampling_schedules`, `filtering.state_space_information.rank_state_space_designs`, `filtering.state_space_information.StateSpaceDesign`.
 - Source: derived here; the criteria are those of `design.rank_designs` (EQ-MEAS-SRC-021), [REF-PUKELSHEIM-2006] and [REF-ATKINSON-DONEV-TOBIAS-2007] not re-read for this entry. Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-070 — Autocovariance and spectrum of stationary noise and of the input
+
+`gamma_k = sigma^2 sum_j psi_j psi_(j+k)` with `psi` the impulse response of `C(q)/D(q)`; `Phi(omega) = sigma^2 |C(e^(i omega))|^2 / |D(e^(i omega))|^2`; a random-phase multisine of power `P` with lines `omega_1..omega_M` has `r_u(k) = (P / M) sum_m cos(omega_m k)` and the spectral measure of mass `P / (2M)` at `+-omega_m`.
+
+- Domain: `D = 1 + d_1 q^-1 + ...` and `C = 1 + c_1 q^-1 + ...` with all roots inside the unit circle (checked by the Schur-Cohn step-down), `sigma^2 > 0`; multisine lines distinct in `(0, pi)`; a zero-mean input independent of the noise.
+- Meaning: the second-order laws that the information of EQ-MEAS-DES-071 and EQ-MEAS-DES-072 needs. Filtered-noise inputs are scaled to a requested power. The AR(1) autocovariance `s2 phi^k / (1 - phi^2)` and the ARMA(1,1) values at lags 0 and 1 with their geometric tail are reproduced at relative 1e-12, and the grid average of `Phi e^(i omega k)` over 4096 points equals `gamma_k` to 1e-12 of `gamma_0` for an ARMA(2,1) noise. Seeded multisine records have the second moment `r_u(3)` within four standard errors (3000 records).
+- Code: `design.frequency_information.ArmaNoise`, `design.frequency_information.InputSpectrum`, `design.frequency_information.arma_input`, `design.frequency_information.multisine_input`.
+- Source: the moving-average representation of a causal ARMA process and the spectrum of a filtered white noise are classical and were not read for this entry ([REF-BROCKWELL-DAVIS-2016] named as a general reference only); the multisine second moment is derived here (independent uniform phases remove the cross terms). Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-071 — Exact finite-horizon information of an ARX or output-error transfer function
+
+`I_ij = tr(S_w^-1 M_j S_u M_i') + [ARX] tr(S_w^-1 N_j S_w N_i')`, with `S_u`, `S_w` the `T` by `T` Toeplitz covariances of the input and the noise and `M_i`, `N_i` lower-triangular Toeplitz matrices of impulse responses: ARX `A y = B u + w` has `M = q^-k B/A` for `a_k`, `M = -q^-(nk+j)` for `b_j`, `N = q^-k / A` for `a_k` and `N = 0` for `b_j`; output error `y = (B/F) u + v` has `M = -q^-k B / F^2` for `f_k`, `M = q^-(nk+j) / F` for `b_j` and `N = 0`.
+
+- Domain: known orders `(na, nb, nk)`, a record from rest of length `T`, zero-mean input independent of the noise and carrying no parameter, stationary Gaussian noise of known law, `S_w` positive definite.
+- Meaning: the Fisher information of `y` given `u`, averaged over the input law, equal to the information of the stacked `(u, y)`. The residual `eps = A y - B u` (ARX) or `y - (B/F) u` is linear in `theta` with unit Jacobian, so the information is `E[d_i eps' S_w^-1 d_j eps]`; the input and noise terms separate because they are independent. Against the dense joint Gaussian information (explicit shift matrices, column-wise LU inverse, product rule, `design.gaussian_fisher_information`) the largest relative difference is 4.8e-15 (ARX, ARMA(1,1) noise, AR(1) input, `T = 7`), 5.2e-15 (ARX, AR(1) noise, three-line multisine, `T = 6`), 2.5e-15 (output error, ARMA(1,1) noise, white input, `T = 7`) and 1.1e-15 (output error, AR(1) noise, four-line multisine, `T = 8`); the limit in the tests is 1e-10. For a one-parameter FIR model with AR(1) noise and white input of power `P` the information is `P (T (1 + phi^2) - 2 phi^2) / sigma^2` (minus `P / sigma^2` when the numerator is delayed by one sample), matched to 4.4e-16 relative at `T = 3, 9, 20`.
+- Code: `design.frequency_information.TransferFunctionModel`, `design.frequency_information.TransferFunctionModel.information`.
+- Source: derived here and checked by the dense joint route and the closed form above; no source was read for it. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-072 — Frequency-domain (Whittle-type) information per sample
+
+`I_inf,ij = (1/2 pi) int Re(M_i conj(M_j)) Phi_u / Phi_w d omega + [ARX] (1/2 pi) int Re(N_i conj(N_j)) d omega`, with `M_i(omega)`, `N_i(omega)` the frequency responses of EQ-MEAS-DES-071 at `z^-1 = e^(-i omega)`; for a multisine `(1/2 pi) int f Phi_u d omega` becomes `(P / M) sum_m f(omega_m)`.
+
+- Domain: `A` (or `F`) with all roots inside the unit circle and an invertible noise model (`Phi_w > 0`); the integrals are taken on a uniform grid of 2048 points over a full period.
+- Meaning: the per-sample limit of the exact information. It is evaluated from rational frequency responses, with no impulse response or Toeplitz matrix, so it is an independent route to the time-domain value. Doubling the grid from 1024 to 2048 changes the entries by at most 1.4e-16 relative in four cases, and the FIR example has `P (1 + phi^2) / sigma^2 = 2.428571428571` to 1e-12.
+- Code: `design.frequency_information.TransferFunctionModel.asymptotic_information`.
+- Source: derived here as the limit of EQ-MEAS-DES-071 divided by `T`; the Toeplitz product limit of Grenander and Szego and the Whittle approximation it rests on are classical and were not read, and the limit is checked numerically (EQ-MEAS-DES-073) rather than proved. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-073 — Gap between the scaled exact information and the frequency-domain limit
+
+`g(T) = ||I_T / T - I_inf||_F / ||I_inf||_F`.
+
+- Domain: as EQ-MEAS-DES-071 and EQ-MEAS-DES-072.
+- Meaning: the measured distance of the exact information per sample to its limit. At `T = 16, 32, 64` the product `g(T) T` is 1.792 (ARX, ARMA noise, AR input), 1.610 (ARX, AR noise, multisine) and 4.153 (output error, ARMA noise, white input) to the printed digits, and 1.728, 1.769, 1.748 for the output-error multisine case; `g(64)` is 0.0280, 0.0252, 0.0649 and 0.0273 in the four cases. The decay like `1 / T` is a measurement in these cases, not a proved rate.
+- Code: `design.frequency_information.convergence_gaps`, `design.frequency_information.InformationGap`.
+- Source: derived here; a measurement. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-074 — Score and conditional log-likelihood of one record
+
+`ell = -T/2 ln(2 pi) - 1/2 ln det S_w - 1/2 eps' S_w^-1 eps`, `d ell / d theta_i = -(d_i eps)' S_w^-1 eps`, with `d eps / d a_k = y_(t-k)` and `d eps / d b_j = -u_(t-nk-j)` (ARX) and `d eps / d f_k = (B / F^2) u_(t-k)`, `d eps / d b_j = -(1/F) u_(t-nk-j)` (output error).
+
+- Domain: as EQ-MEAS-DES-071; the record is simulated by the difference equation with the noise drawn by the Cholesky factor of `S_w`.
+- Meaning: the derivatives of the residual come from difference equations on the data, with no Toeplitz matrix, so the score is independent of the information formula. It equals central differences of `ell` (step 1e-5) to 1.2e-10, 1.5e-11, 2.1e-9 and 4.4e-9 absolute in the four cases (limit 1e-6). Over 2000 seeded records each of the ARX case (ARMA noise, AR input) and the output-error multisine case, the largest standardized mean is 1.91 (limit four) and the largest standardized deviation of a covariance entry from the exact information is 1.41 (limit four, from the sample of products).
+- Code: `design.frequency_information.TransferFunctionModel.score`, `design.frequency_information.TransferFunctionModel.log_likelihood`, `design.frequency_information.TransferFunctionModel.simulate`, `design.frequency_information.InputSpectrum.sample`.
+- Source: derived here; checked by finite differences and by seeded simulation. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-075 — D and A criteria of the information over input spectra
+
+`D = ln det I_T`, `A = tr(I_T^-1)` (or `I_inf`) for candidates of equal power; the multisines with `k` lines from a grid of `n` frequencies number `C(n, k)`.
+
+- Domain: `I_T` of EQ-MEAS-DES-071 or `I_inf` of EQ-MEAS-DES-072 at one parameter value; a singular matrix has `D = -inf` and `A = inf`.
+- Meaning: the exhaustive choice of an input spectrum by a function of the exact information. For the output-error model `(a, b) = (-0.8, 1.0)` with ARMA(1,1) noise, `T = 6` and ten three-line multisines from `{0.2, 0.7, 1.2, 1.9, 2.8}` plus white and two AR(1) inputs of power one, the order and the values equal the dense joint route in both criteria (largest value difference 3.2e-13): D-optimal is the multisine `(0.2, 0.7, 2.8)` with `ln det I = 4.8993`, the low-pass AR(1) input (`d_1 = -0.8`) has 4.730 and the high-pass AR(1) input (`d_1 = +0.8`) is worst with 3.291; A-optimal is the same multisine with `tr(I^-1) = 0.2084`. The best input depends on the horizon: at `T = 48` and in the limit per sample the best is the low-pass AR(1) input (`ln det I = 11.617` and `ln det I_inf = 4.1255`). For the ARX model with three parameters and ARMA noise at `T = 6` the best of four three-line multisines and white noise is the multisine `(1.0, 1.8, 2.6)` with 8.7278, equal to the dense route. One sample leaves `b_1` unidentified and gives `D = -inf`. The design is local in `theta`.
+- Code: `design.frequency_information.rank_input_spectra`, `design.frequency_information.multisine_frequency_sets`.
+- Source: derived here; the criteria are those of `design.rank_designs` (EQ-MEAS-SRC-021), [REF-PUKELSHEIM-2006] not re-read for this entry. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
