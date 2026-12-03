@@ -907,6 +907,12 @@ from .msa_bayes_arl import (
     shewhart_arl_estimated,
     shewhart_conditional_arl,
 )
+from .msa_destructive_operators import (
+    DestructiveOperatorSimulation,
+    DestructiveOperatorStudy,
+    destructive_operator_study,
+    simulate_destructive_operator_study,
+)
 from .msa_ext import (
     ChartConstants,
     ChartLimits,
@@ -960,6 +966,14 @@ from .msa_nested_destructive import (
     nested_gauge_intervals,
     satterthwaite_interval,
     share_interval,
+)
+from .msa_unbalanced_nested import (
+    NestedRemlFit,
+    NestedRemlStudy,
+    fit_nested_reml,
+    nested_reml_study,
+    nested_restricted_loglik,
+    nested_score_information,
 )
 from .noise_models import (
     Dither,
@@ -2198,6 +2212,16 @@ __all__ = [
     "nested_gauge_intervals",
     "satterthwaite_interval",
     "share_interval",
+    "DestructiveOperatorSimulation",
+    "DestructiveOperatorStudy",
+    "destructive_operator_study",
+    "simulate_destructive_operator_study",
+    "NestedRemlFit",
+    "NestedRemlStudy",
+    "fit_nested_reml",
+    "nested_reml_study",
+    "nested_restricted_loglik",
+    "nested_score_information",
     "CascadeCovariance",
     "Sinusoid",
     "TimingMoments",
