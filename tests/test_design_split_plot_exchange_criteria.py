@@ -22,9 +22,10 @@ elimination, all in plain floats written in this file.
   which the information does not depend on) and the best of the restarts is
   compared with the enumerated optimum.
 * ``test_continuous_*``: the continuous maximum of the prediction variance on
-  two designs against dense grids (the grid maximum may not exceed the
-  reported maximum by more than a stated tolerance), and on a ball against a
-  polar grid.
+  three designs against dense grids (the grid maximum may not exceed the
+  reported maximum by more than a stated tolerance), on balls against polar
+  grids, a singular design that Cholesky factorizes and the singularity
+  threshold.
 
 The Kiefer-Wolfowitz equivalence of the D and G criteria for approximate
 designs (classical, not read) is context only and is not asserted anywhere.
@@ -50,6 +51,7 @@ from probstat.design import (
     split_plot_g_criterion,
     split_plot_g_maximum,
 )
+from probstat.design.split_plot_exchange_criteria import _is_singular
 
 Mat = list[list[float]]
 GRID = (-1.0, 0.0, 1.0)
@@ -335,6 +337,48 @@ class NeverWorse(unittest.TestCase):
             self.assertEqual(res.start_values[0], math.inf)
             self.assertTrue(math.isfinite(res.value))
 
+    def test_singular_threshold_helper(self) -> None:
+        """Singular means smallest <= 1e-10 times largest, or no positive one."""
+        self.assertTrue(_is_singular((1.0, 1e-10)))
+        self.assertTrue(_is_singular((1.0, 0.5e-10)))
+        self.assertFalse(_is_singular((1.0, 1.0001e-10)))
+        self.assertFalse(_is_singular((7.0, 7.0)))
+        self.assertTrue(_is_singular((0.0, 0.0)))
+        self.assertFalse(_is_singular((1e8, 1.0001e-2)))
+        self.assertTrue(_is_singular((1e8, 1e-2)))
+
+    def test_singular_design_that_cholesky_factorizes(self) -> None:
+        """A rank-deficient design with Cholesky success is singular everywhere.
+
+        Here ``x1 = x2`` in every run (equal model columns) and the smallest
+        eigenvalue of the information, computed by the Jacobi routine of this
+        file, is below ``1e-10`` times the largest, yet the Cholesky inverse
+        of the library succeeds: the old rule returned 2^53 for the maximum.
+        """
+        plots = [
+            [(-1.0, -1.0), (1.0, 1.0), (0.5, 0.5)],
+            [(0.2, 0.2), (1.0, 1.0)],
+            [(-1.0, -1.0), (0.0, 0.0)],
+        ]
+        info = dense_information(plots, 0.3, "interactions")
+        self.assertLess(jacobi_min(info), 1e-10 * max(info[i][i] for i in range(4)))
+        res = split_plot_g_maximum(plots, 0.3, "interactions", seed=1, starts=3)
+        self.assertEqual(res.value, math.inf)
+        for criterion, contrast in (("g", None), ("c", (0.0, 1.0, 1.0, 0.5))):
+            got = split_plot_egc_improve(
+                plots, 0, 0.3, criterion, contrast=contrast, max_passes=1
+            )
+            self.assertEqual(got.start_values[0], math.inf)
+
+    def test_truncation_is_reported(self) -> None:
+        """A search cut short by ``max_passes`` says so, a converged one not."""
+        cut = split_plot_egc_exchange(
+            [2, 2, 2, 2], 1, 1, 1.0, "e", starts=8, seed=3, max_passes=1
+        )
+        full = split_plot_egc_exchange([2, 2, 2, 2], 1, 1, 1.0, "e", starts=8, seed=3)
+        self.assertGreaterEqual(cut.truncated_starts, 1)
+        self.assertEqual(full.truncated_starts, 0)
+
     def test_never_worse_seeded_and_deterministic(self) -> None:
         """The same seed gives the same design and record."""
         first = split_plot_egc_exchange([2, 2], 1, 1, 1.0, "e", starts=3, seed=9)
@@ -423,7 +467,7 @@ class Enumeration(unittest.TestCase):
                 criterion,
                 contrast=self.CONTRAST if criterion == "c" else None,
                 model=self.MODEL,
-                starts=60 if criterion == "g" else 12,
+                starts=150 if criterion == "g" else 12,
                 seed=2,
             )
             hits = sum(
@@ -475,7 +519,7 @@ class ContinuousRegion(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        """Find the two designs once: a G-optimal one and a three-factor one."""
+        """Find the three designs once: G-optimal, three-factor and quadratic."""
         d1 = split_plot_egc_exchange([2, 2, 2, 2], 1, 1, 1.0, "g", starts=5, seed=1)
         d2 = split_plot_egc_exchange(
             [3, 3, 3, 3], 1, 2, 2.0, "e", starts=4, seed=7, model="interactions"
@@ -490,7 +534,7 @@ class ContinuousRegion(unittest.TestCase):
         ]
 
     def _designs(self) -> list[tuple[str, tuple, int, float]]:
-        """Return the two designs, each as model, plots, factors and ratio."""
+        """Return the three designs, each as model, plots, factors and ratio."""
         return self.designs
 
     def test_continuous_box_against_dense_grid(self) -> None:
@@ -581,6 +625,45 @@ class ContinuousRegion(unittest.TestCase):
         self.assertLessEqual(math.hypot(*res.point), 1.2 * (1 + 1e-12))
         self.assertEqual(res.region, "ball")
 
+    def test_continuous_ball_local_maxima_off_the_axes(self) -> None:
+        """A quadratic design on a ball with its maximum off every vertex.
+
+        Ten runs in four whole plots with off-grid levels and ``eta = 0.7``;
+        the global maximum on the ball of radius 1.3 is near ``(-1.276,
+        -0.250)`` and the polar grid maximum may not exceed the reported one.
+        """
+        plots = [
+            [(-1.0, 0.3)],
+            [(0.5, -1.0), (0.5, 1.0), (0.5, 0.0)],
+            [(1.0, 1.0), (1.0, -0.6)],
+            [(-0.2, -1.0), (-0.2, 1.0), (-0.2, 0.4), (-0.2, -0.3)],
+        ]
+        res = split_plot_g_maximum(plots, 0.7, "quadratic", radius=1.3, seed=4)
+        inv = invert(dense_information(plots, 0.7, "quadratic"))
+        grid_max = max(
+            dense_variance(
+                inv,
+                (
+                    1.3 * r / 30.0 * math.cos(2 * math.pi * k / 240.0),
+                    1.3 * r / 30.0 * math.sin(2 * math.pi * k / 240.0),
+                ),
+                "quadratic",
+            )
+            for r in range(31)
+            for k in range(240)
+        )
+        self.assertLessEqual(grid_max, res.value * (1 + self.TOL))
+        self.assertLess(abs(res.value - 4.656467), 1e-5)
+        self.assertLess(abs(res.point[0] + 1.2757), 1e-3)
+        self.assertLess(abs(res.point[1] + 0.2501), 1e-3)
+        self.assertEqual(res.truncated_starts, 0)
+
+    def test_continuous_truncation_is_reported(self) -> None:
+        """A tiny evaluation limit stops every start and is reported."""
+        model, plots, _, eta = self._designs()[0]
+        res = split_plot_g_maximum(plots, eta, model, seed=4, max_evaluations=10)
+        self.assertEqual(res.truncated_starts, res.starts)
+
     def test_continuous_refusals(self) -> None:
         """Invalid regions, ratios and counts are refused."""
         model, plots, _, eta = self._designs()[0]
@@ -613,6 +696,12 @@ class Refusals(unittest.TestCase):
             {"criterion": "c", "contrast": (0.0, 0.0, 0.0, 0.0)},
             {"criterion": "e", "contrast": (1.0, 0.0, 0.0, 0.0)},
             {"criterion": "g", "region": []},
+            {"criterion": "e", "region": [(0.0, 0.0)]},
+            {
+                "criterion": "c",
+                "contrast": (0.0, 1.0, 1.0, 0.5),
+                "region": [(0.0, 0.0)],
+            },
             {"criterion": "g", "region": [(0.0,)]},
             {"criterion": "e", "levels": (1.0, 1.0)},
             {"criterion": "e", "starts": 0},

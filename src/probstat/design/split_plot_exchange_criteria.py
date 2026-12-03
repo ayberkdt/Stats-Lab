@@ -45,8 +45,10 @@ What the tests check (``tests/test_design_split_plot_exchange_criteria.py``):
 the reported value of the returned design against a dense ``n x n``
 covariance route at ratio zero and at positive ratios; a design never worse
 than its start; the best of the restarts against the enumeration of every
-design of a small case; the continuous maximum against a dense grid on two
-designs and against a polar grid on a ball; refusals and determinism by seed.
+design of a small case; the continuous maximum against a dense grid on three
+designs, on an asymmetric box and against a polar grid on balls, a singular
+design that Cholesky factorizes, and the singularity threshold; refusals and
+determinism by seed.
 
 Assumptions:
     The whole-plot and run errors are independent normal with a known
@@ -59,8 +61,11 @@ Common pitfalls:
     - Coordinate exchange does not prove optimality. Only an enumeration on a
       small case does; the best of several starts is returned.
     - The G value of the exchange is the maximum over the candidate region
-      points supplied; the continuous maximum is a separate routine and is
-      larger or equal on a region that contains those points.
+      points supplied; the continuous maximum is a separate routine. It is
+      guaranteed to be at least the value at the centre and the vertices of a
+      box with at most 8 factors, which are among its starts; for other
+      region points, for a ball and for more factors, being at least the grid
+      value is an empirical property of the multistart, not a guarantee.
     - The c criterion needs a contrast with one entry per model term, in the
       order of :func:`probstat.design.split_plot_model_matrix`.
     - A singular start is ranked by rank and then by the logarithm of the
@@ -106,6 +111,25 @@ _SINGULAR = 1e-10
 _CRITERIA = ("e", "g", "c")
 
 Score = tuple[int, float, float]
+
+
+def _is_singular(values: Sequence[float]) -> bool:
+    """Say whether an information with these eigenvalues counts as singular.
+
+    Args:
+        values: Eigenvalues of the information matrix.
+
+    Returns:
+        ``True`` when the largest is not positive or the smallest is at most
+        ``1e-10`` times the largest. This one rule decides singularity for
+        the exchange and for the continuous maximum.
+
+    References:
+        [EQ-MEAS-DOE-130]. No mathematical equation is evaluated.
+
+    """
+    top = max(values)
+    return top <= 0.0 or min(values) <= _SINGULAR * top
 
 
 def _tuple_matrix(info: Sequence[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
@@ -201,7 +225,7 @@ def _make_score(
         top = max(values)
         floor = _SINGULAR * top
         smallest = max(0.0, min(values))
-        if top <= 0.0 or min(values) <= floor:
+        if _is_singular(values):
             kept = [v for v in values if v > floor]
             natural = smallest if criterion == "e" else math.inf
             return (len(kept), math.fsum(math.log(v) for v in kept), natural)
@@ -261,6 +285,9 @@ class SplitPlotEGCResult:
         model: Model terms.
         contrast: The contrast of the c criterion, else ``None``.
         n_region_points: Number of region points of the G criterion, else 0.
+        truncated_starts: Number of starts that stopped because ``max_passes``
+            sweeps were used while a sweep still moved a coordinate (0 means
+            every start reached a fixed point).
 
     References:
         [EQ-MEAS-DOE-130], [REF-JONES-NACHTSHEIM-2009].
@@ -279,6 +306,7 @@ class SplitPlotEGCResult:
     model: str
     contrast: tuple[float, ...] | None
     n_region_points: int
+    truncated_starts: int
 
 
 def _prepare(
@@ -331,6 +359,8 @@ def _prepare(
             raise ValueError("contrast must not be zero")
     elif contrast is not None:
         raise ValueError("a contrast is only used by the c criterion")
+    if criterion != "g" and region is not None:
+        raise ValueError("a region is only used by the G criterion")
     rows: list[list[float]] = []
     if criterion == "g":
         points = (
@@ -355,7 +385,7 @@ def _exchange_once(
     levels: Sequence[float],
     score: Callable[[Plots], Score],
     max_passes: int,
-) -> tuple[Score, int]:
+) -> tuple[Score, int, bool]:
     """Run coordinate exchange on a design to a fixed point.
 
     The design is changed in place. Every hard-to-change coordinate of a whole
@@ -371,7 +401,9 @@ def _exchange_once(
         max_passes: Largest number of sweeps.
 
     Returns:
-        The final score and the number of evaluations.
+        The final score, the number of evaluations and whether the search
+        stopped because ``max_passes`` sweeps were used while the last sweep
+        still moved a coordinate.
 
     References:
         [EQ-MEAS-DOE-130]. The criteria of [EQ-MEAS-DOE-110] are evaluated.
@@ -413,8 +445,8 @@ def _exchange_once(
                     run[factor] = chosen
                     changed = changed or chosen != current
         if not changed:
-            break
-    return best, evaluations
+            return best, evaluations, False
+    return best, evaluations, True
 
 
 def _check_levels(levels: Sequence[float]) -> list[float]:
@@ -518,6 +550,7 @@ def split_plot_egc_exchange(
     first: list[float] = []
     last: list[float] = []
     total = 0
+    truncated = 0
     for _ in range(starts):
         plots: list[list[list[float]]] = []
         for size in plot_sizes:
@@ -529,8 +562,9 @@ def split_plot_egc_exchange(
                 ]
             )
         first.append(score(plots)[2])
-        value, count = _exchange_once(plots, n_hard, grid, score, max_passes)
+        value, count, cut = _exchange_once(plots, n_hard, grid, score, max_passes)
         total += count
+        truncated += int(cut)
         last.append(value[2])
         if best_plots is None or _improves(value, best_score):
             best_plots = [[run[:] for run in p] for p in plots]
@@ -549,6 +583,7 @@ def split_plot_egc_exchange(
         model=model,
         contrast=checked,
         n_region_points=len(rows),
+        truncated_starts=truncated,
     )
 
 
@@ -611,7 +646,7 @@ def split_plot_egc_improve(
     )
     work = [[list(run) for run in plot] for plot in plots]
     before = score(work)[2]
-    value, count = _exchange_once(work, n_hard, grid, score, max_passes)
+    value, count, cut = _exchange_once(work, n_hard, grid, score, max_passes)
     after = value[2]
     return SplitPlotEGCResult(
         plots=tuple(tuple(tuple(run) for run in plot) for plot in work),
@@ -626,6 +661,7 @@ def split_plot_egc_improve(
         model=model,
         contrast=checked,
         n_region_points=len(rows),
+        truncated_starts=int(cut),
     )
 
 
@@ -649,6 +685,8 @@ class SplitPlotGMaximum:
             deterministic ones).
         start_values: The local maximum reached from every start.
         evaluations: Number of evaluations of the prediction variance.
+        truncated_starts: Number of starts stopped by ``max_evaluations``
+            before the step fell below the tolerance.
 
     References:
         [EQ-MEAS-DOE-131], [REF-JONES-NACHTSHEIM-2009].
@@ -661,6 +699,7 @@ class SplitPlotGMaximum:
     starts: int
     start_values: tuple[float, ...]
     evaluations: int
+    truncated_starts: int
 
 
 def _project(
@@ -771,13 +810,13 @@ def split_plot_g_maximum(
         upper = [require_finite_real(b[1], name="upper bound") for b in bounds]
         if any(lo >= hi for lo, hi in zip(lower, upper, strict=True)):
             raise ValueError("every lower bound must be below its upper bound")
-    info = split_plot_information(plots, eta, model)
-    try:
-        inv = inverse_spd(_tuple_matrix(info))
-    except ValueError:
+    info = _tuple_matrix(split_plot_information(plots, eta, model))
+    values, _ = symmetric_eigen(info)
+    if _is_singular(values):
         return SplitPlotGMaximum(
-            math.inf, tuple([0.0] * q), "ball" if ball else "box", 0, (), 0
+            math.inf, tuple([0.0] * q), "ball" if ball else "box", 0, (), 0, 0
         )
+    inv = inverse_spd(info)
     count = [0]
 
     def variance(x: Sequence[float]) -> float:
@@ -820,6 +859,7 @@ def split_plot_g_maximum(
     best_value = -math.inf
     best_point: list[float] = begin[0]
     reached: list[float] = []
+    cut_short = 0
     for start in begin:
         point = _project(list(start), lower, upper, ball)
         current = variance(point)
@@ -841,6 +881,7 @@ def split_plot_g_maximum(
                 step /= 2.0
             else:
                 point, current = best_trial, best_trial_value
+        cut_short += int(step > tol * scale)
         reached.append(current)
         if current > best_value:
             best_value, best_point = current, point
@@ -851,4 +892,5 @@ def split_plot_g_maximum(
         starts=len(begin),
         start_values=tuple(reached),
         evaluations=count[0],
+        truncated_starts=cut_short,
     )

@@ -123,8 +123,8 @@ change):
   the dense `V_j` of each whole plot (equal to the full dense information of a
   sample design to `1e-12`), have 3897 nonsingular information matrices and
   optima E `2.666667`, G `1` and c `0.482143`. With seed 2 the best of 12 starts
-  (E, c) or 60 starts (G) equals the optimum to relative `1e-9` and 9, 4 and 11
-  starts reach it, no start passes it, and the returned design recomputed
+  (E, c) or 150 starts (G) equals the optimum to relative `1e-9` and 9, 5 and 11
+  starts reach it (4 of the first 60 for G, a per-start hit rate of about 4.75 percent), no start passes it, and the returned design recomputed
   densely has the optimal value. Other seeds (hits of the optimum): E 9, 7, 6
   and c 11, 12, 10 for seeds 20261203, 1 and 3 (12 starts), G 1, 3 and 0 (60
   starts, seed 3 returned `1.25`).
@@ -145,3 +145,19 @@ change):
   whole plot, and for the continuous maximum a wrong number of bounds,
   `lo >= hi`, a negative radius, both a box and a ball, zero starts and a zero
   tolerance.
+
+## Revision after review
+
+- The continuous maximum decided singularity by a failed Cholesky inverse and
+  returned `2^53` for a rank-deficient design (`x1 = x2` in every run,
+  `eta = 0.3`, smallest eigenvalue `3.6e-16`). It now uses the rule of the
+  exchange (`lambda_min <= 1e-10 lambda_max` is singular) and returns `inf`.
+  Tests: that design for the continuous maximum and the exchange, and the
+  threshold helper at `1e-10`.
+- Results report `truncated_starts` (starts stopped by `max_passes` or
+  `max_evaluations`), and a `region` is refused for the E and c criteria.
+- The G enumeration test uses 150 starts (seed 2, 5 hits) instead of 60.
+- EQ-MEAS-DOE-131 attributed the asymmetric box and ball values to the wrong
+  design: they belong to the 8-run G-optimal design. The module docstring now
+  says the continuous maximum is guaranteed to be at least the grid value only
+  at the centre and vertices of a box with at most 8 factors.
