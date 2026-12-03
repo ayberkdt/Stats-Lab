@@ -365,6 +365,14 @@ from .sparse_grid_beta_lognormal import (
     beta_rule_moment_error,
     propagate_beta_lognormal_sparse_grid,
 )
+from .sparse_grid_copula import (
+    copula_correlation_from_spearman,
+    copula_input_value,
+    copula_sparse_grid_rule,
+    copula_spearman_rho,
+    correlation_cholesky_factor,
+    propagate_copula_sparse_grid,
+)
 from .sparse_grid_extended import (
     GammaPosterior,
     StudentTPosterior,
@@ -720,4 +728,10 @@ __all__ = [
     "beta_recurrence",
     "beta_rule_moment_error",
     "propagate_beta_lognormal_sparse_grid",
+    "copula_correlation_from_spearman",
+    "copula_input_value",
+    "copula_sparse_grid_rule",
+    "copula_spearman_rho",
+    "correlation_cholesky_factor",
+    "propagate_copula_sparse_grid",
 ]
