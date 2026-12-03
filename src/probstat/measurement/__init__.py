@@ -251,6 +251,15 @@ from .bias_reversion_estimate import (
     reversion_score,
     simulate_bias_readings,
 )
+from .box_jenkins import (
+    BoxJenkinsCandidate,
+    BoxJenkinsFit,
+    BoxJenkinsOrderSelection,
+    box_jenkins_fit,
+    box_jenkins_prediction_errors,
+    box_jenkins_sensitivities,
+    select_box_jenkins_order,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -1797,6 +1806,13 @@ __all__ = [
     "output_error_criteria",
     "select_output_error_order",
     "selection_frequencies",
+    "BoxJenkinsCandidate",
+    "BoxJenkinsFit",
+    "BoxJenkinsOrderSelection",
+    "box_jenkins_fit",
+    "box_jenkins_prediction_errors",
+    "box_jenkins_sensitivities",
+    "select_box_jenkins_order",
     "KnownReferenceResponse",
     "ReferenceResponse",
     "SineReferenceResponse",
