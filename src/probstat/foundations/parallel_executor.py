@@ -14,15 +14,21 @@ serial loop, a thread pool or a spawn-context process pool, returns the results
 in block order, and optionally reduces them with a fixed pairwise merge tree
 (:func:`merge_tree`), so that a floating-point reduction does not depend on
 which block finished first. With a ``checkpoint`` path each completed block is
-recorded in a JSON manifest that is replaced atomically (temporary file in the
-same directory, ``fsync``, ``os.replace``); a later call with the same
-settings reruns only the blocks that are missing.
+recorded in a JSON manifest that is rewritten through a temporary file in the
+same directory (``fsync``, then ``os.replace``; the replace is atomic on POSIX,
+is not documented as atomic on Windows, and the directory is not ``fsync``-ed);
+a later call with the same settings reruns only the blocks that are missing.
+One checkpoint file must not be used by two concurrent runs.
 
 Limits stated here and not hidden: results must be plain JSON data when a
 checkpoint is used (``NaN`` and infinity are refused) and are then returned in
 their JSON-decoded form, tuples becoming lists, for computed and resumed blocks
-alike; there is no retry and no cancellation; the process mode needs a
-picklable top-level callable and never falls back to another executor.
+alike; the manifest is rewritten in full for every block, so the total cost of
+a checkpointed run grows quadratically with the number of blocks; there is no
+retry and no cancellation; the process mode needs a picklable callable that a
+spawned worker can import (a function defined in ``__main__`` under ``-c``, a
+REPL or a notebook is pickled but cannot be imported, and then the pool breaks)
+and never falls back to another executor.
 
 Experimental (unreleased; ADR-0350).
 
@@ -38,7 +44,9 @@ import json
 import multiprocessing
 import os
 import pickle
+import sys
 import tempfile
+import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import (
     FIRST_COMPLETED,
@@ -48,6 +56,7 @@ from concurrent.futures import (
     ThreadPoolExecutor,
     wait,
 )
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
@@ -73,17 +82,23 @@ T = TypeVar("T")
 CHECKPOINT_SCHEMA_VERSION = 1
 BLOCK_RNG_RULE = "splitmix64-derive_seed(root,'block',index)-v1"
 _EXECUTORS = ("serial", "thread", "process")
+_REPLACE_ATTEMPTS = 6
+_REPLACE_BACKOFF = 0.02
 
 
 class BlockExecutionError(RuntimeError):
-    """A block raised an exception.
+    """A block raised an exception, or the process pool broke.
 
     Attributes:
         block_index: Index of the failed block (lowest index if several
-            in-flight blocks failed).
+            blocks raised), or ``None`` if the process pool broke because a
+            worker died: then the crashing block cannot be identified and
+            ``in_flight`` lists the blocks that were running.
         completed: Results of the blocks that finished before the run
             stopped, keyed by block index; with a checkpoint these are also
             stored there.
+        in_flight: Blocks that were running when the pool broke (empty
+            otherwise); they are lost and not recorded.
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
@@ -91,31 +106,67 @@ class BlockExecutionError(RuntimeError):
     """
 
     def __init__(
-        self, block_index: int, message: str, completed: dict[int, Any]
+        self,
+        block_index: int | None,
+        message: str,
+        completed: dict[int, Any],
+        in_flight: tuple[int, ...] = (),
     ) -> None:
         """Store the failed index and the finished results.
 
         Args:
-            block_index: Index of the failed block.
+            block_index: Index of the failed block, or ``None`` for a broken
+                pool.
             message: Text of the underlying failure.
             completed: Results finished before the stop.
+            in_flight: Blocks running when a pool broke.
 
         References:
             No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
 
         """
-        super().__init__(f"block {block_index} failed: {message}")
+        if block_index is None:
+            text = (
+                f"process pool broke (a worker died); blocks in flight were "
+                f"{list(in_flight)} and the crashing block cannot be identified: "
+                f"{message}"
+            )
+        else:
+            text = f"block {block_index} failed: {message}"
+        super().__init__(text)
         self.block_index = block_index
         self.completed = completed
+        self.in_flight = in_flight
 
 
 class CheckpointError(ValueError):
-    """A checkpoint is corrupt or does not belong to this run.
+    """A checkpoint is damaged, belongs to another run, or cannot be written.
+
+    Attributes:
+        completed: For a failed write during a run, the results finished so
+            far, keyed by block index; empty when the error comes from
+            reading a checkpoint.
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
 
     """
+
+    completed: dict[int, Any]
+
+    def __init__(self, message: str, completed: dict[int, Any] | None = None) -> None:
+        """Store the message and any finished results.
+
+        Args:
+            message: Text of the failure.
+            completed: Results finished before the failure, if any.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        super().__init__(message)
+        self.completed = {} if completed is None else completed
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,13 +260,14 @@ def block_seed(root_seed: int, block_index: int) -> int:
 
     Args:
         root_seed: Non-negative root seed.
-        block_index: Non-negative block index.
+        block_index: Non-negative integer block index.
 
     Returns:
         ``derive_seed(root_seed, "block", block_index)``.
 
     Raises:
-        TypeError: If the root seed is not an integer.
+        TypeError: If the root seed or the block index is not an integer
+            (a text or boolean index would address no logical block).
         ValueError: If the root seed or the index is negative.
 
     Equation:
@@ -225,6 +277,8 @@ def block_seed(root_seed: int, block_index: int) -> int:
         [EQ-RNG-SPLITMIX-001], [REF-STEELE-LEA-FLOOD-2014].
 
     """
+    if isinstance(block_index, bool) or not isinstance(block_index, int):
+        raise TypeError("block_index must be an integer")
     return derive_seed(root_seed, "block", block_index)
 
 
@@ -332,24 +386,55 @@ def _jsonable(result: Any, index: int) -> Any:
 def _write_atomic(path: Path, text: str) -> None:
     """Replace ``path`` by ``text`` through a temporary file in its directory.
 
+    The temporary file is flushed and ``fsync``-ed, then ``os.replace`` swaps
+    it in; that swap is atomic on POSIX and not documented as atomic on
+    Windows, and the directory itself is not ``fsync``-ed, so after a power
+    loss the previous manifest may come back (it is still valid). On Windows
+    ``os.replace`` fails with ``PermissionError`` while another handle (a
+    reader, a scanner, a second run) holds the file; the swap is retried a few
+    times with a short backoff before the failure is reported.
+
     Args:
         path: Target file.
         text: UTF-8 content.
+
+    Raises:
+        CheckpointError: If the file cannot be written or replaced; the
+            message names the path.
 
     References:
         [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
 
     """
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    tmp = ""
     try:
+        fd, tmp = tempfile.mkstemp(
+            dir=path.parent, prefix=path.name + ".", suffix=".tmp"
+        )
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(tmp, path)
+        attempts = _REPLACE_ATTEMPTS if sys.platform == "win32" else 1
+        for attempt in range(attempts):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(_REPLACE_BACKOFF * 2**attempt)
+    except OSError as exc:
+        if tmp:
+            with contextlib.suppress(OSError):
+                os.unlink(tmp)
+        raise CheckpointError(
+            f"cannot write checkpoint {path}: {type(exc).__name__}: {exc}"
+        ) from exc
     except BaseException:
-        with contextlib.suppress(OSError):
-            os.unlink(tmp)
+        if tmp:
+            with contextlib.suppress(OSError):
+                os.unlink(tmp)
         raise
 
 
@@ -389,8 +474,9 @@ def _load_manifest(
         Mapping from block index to ``(digest, result)``.
 
     Raises:
-        CheckpointError: If the file is unreadable, malformed, tampered with
-            or belongs to a different run.
+        CheckpointError: If the file is unreadable, malformed, damaged
+            (digest mismatch; the digests are unkeyed, so they do not detect
+            a deliberate forgery) or belongs to a different run.
 
     References:
         [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
@@ -410,10 +496,11 @@ def _load_manifest(
     if claimed != actual:
         raise CheckpointError(f"checkpoint {path} fails its manifest digest")
     for key, expected in header.items():
-        if doc.get(key) != expected:
+        found = doc.get(key)
+        if found != expected or type(found) is not type(expected):
             raise CheckpointError(
                 f"checkpoint {path} differs in {key!r}: file has "
-                f"{doc.get(key)!r}, this run has {expected!r}"
+                f"{found!r}, this run has {expected!r}"
             )
     raw = doc.get("blocks")
     if not isinstance(raw, dict):
@@ -435,7 +522,13 @@ def _load_manifest(
 
 
 def _check_task_for_process(task: Callable[[int, RandomStream], Any]) -> None:
-    """Refuse a callable that a spawned worker cannot receive.
+    """Refuse a callable that cannot be pickled, before any block runs.
+
+    This is a test pickle: the callable is pickled again for every submitted
+    block, so large bound state is serialised once per block. A function
+    defined in ``__main__`` under ``-c``, a REPL or a notebook pickles fine
+    but cannot be imported by a spawned worker; that case is not detected here
+    and breaks the pool (reported as :class:`BlockExecutionError`).
 
     Args:
         task: The block task.
@@ -504,11 +597,31 @@ def run_blocks(
 
     Raises:
         ValueError: For invalid arguments or an empty reduction.
-        TypeError: In process mode, if the task cannot be pickled.
-        CheckpointError: If a checkpoint is corrupt or belongs to another run.
-        BlockExecutionError: If a block raised; the original exception is the
-            ``__cause__`` (or, for a process worker, its transmitted copy) and
-            the finished blocks stay in the checkpoint and in ``completed``.
+        TypeError: In process mode, if the task cannot be pickled (the test
+            is a pickle of the callable; a function defined in ``__main__``
+            under ``-c``, a REPL or a notebook passes it and then breaks the
+            pool).
+        CheckpointError: If a checkpoint is damaged or belongs to another run,
+            or if writing the manifest fails (on Windows after a few retries
+            of ``os.replace``); a failed write carries the finished results in
+            ``completed``. One checkpoint file must not be used by two
+            concurrent runs; the last writer wins and the other run's blocks
+            are recomputed.
+        BlockExecutionError: If a block raised an ``Exception``, or if its
+            result cannot be encoded as finite JSON for the checkpoint
+            (``__cause__`` is the original error); ``block_index`` is the
+            lowest failed block and ``completed`` holds the finished results,
+            which with a checkpoint are also stored there. If a worker
+            process dies the pool breaks: ``block_index`` is ``None`` and
+            ``in_flight`` lists the blocks that were running (the crashing
+            one cannot be identified and they are not recorded). After the
+            first failure no new block is submitted; blocks already running
+            finish and are recorded.
+
+    Note:
+        An exception that is not an ``Exception`` (``SystemExit``,
+        ``KeyboardInterrupt``) raised by a task is propagated unwrapped in
+        every executor.
 
     Equation:
         [EQ-RNG-BLOCK-001].
@@ -578,10 +691,19 @@ def run_blocks(
         if index in results:
             raise RuntimeError(f"block {index} finished twice")
         if path is not None:
-            plain = _jsonable(value, index)
+            try:
+                plain = _jsonable(value, index)
+            except (TypeError, ValueError) as exc:
+                raise fail(index, exc) from exc
             stored[index] = (sha256_digest(canonical_json(plain)), plain)
-            _write_atomic(path, _manifest_text(header, stored))
-            value = plain
+            results[index] = plain
+            computed.append(index)
+            try:
+                _write_atomic(path, _manifest_text(header, stored))
+            except CheckpointError as exc:
+                exc.completed = dict(sorted(results.items()))
+                raise
+            return
         results[index] = value
         computed.append(index)
 
@@ -620,26 +742,47 @@ def run_blocks(
             context = multiprocessing.get_context("spawn")
             pool = ProcessPoolExecutor(max_workers=workers, mp_context=context)
         failures: dict[int, BaseException] = {}
+        broken: BaseException | None = None
+        lost: set[int] = set()
         with pool:
             running: dict[Future[Any], int] = {}
             queue = list(pending)
             while queue or running:
-                while queue and not failures and len(running) < cap:
+                while queue and not failures and broken is None and len(running) < cap:
                     index = queue.pop(0)
-                    running[pool.submit(_call_block, task, index, root_seed)] = index
+                    try:
+                        running[pool.submit(_call_block, task, index, root_seed)] = (
+                            index
+                        )
+                    except (BrokenProcessPool, RuntimeError) as exc:
+                        broken = exc
                 if not running:
                     break
                 done, _ = wait(running, return_when=FIRST_COMPLETED)
                 for future in sorted(done, key=lambda f: running[f]):
                     index = running.pop(future)
                     raised = future.exception()
-                    if raised is not None:
+                    if isinstance(raised, BrokenProcessPool):
+                        broken = raised
+                        lost.add(index)
+                    elif raised is not None:
                         failures[index] = raised
                     else:
                         record(index, future.result())
+        for index in sorted(failures):
+            if not isinstance(failures[index], Exception):
+                raise failures[index]
         if failures:
             first = min(failures)
             raise fail(first, failures[first]) from failures[first]
+        if broken is not None:
+            err = BlockExecutionError(
+                None,
+                f"{type(broken).__name__}: {broken}",
+                dict(sorted(results.items())),
+                tuple(sorted(lost)),
+            )
+            raise err from broken
     ordered = tuple(results[i] for i in range(n_blocks))
     digests: tuple[str, ...] | None
     try:

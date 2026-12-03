@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 from probstat.foundations import RandomStream
+from probstat.statistics import RunningMoments
 
 BLOCK = 64
 
@@ -58,3 +59,37 @@ def cpu_block(index: int, stream: RandomStream) -> float:
     for _ in range(300_000):
         total += rng.random() ** 2
     return total
+
+
+def big_then_crash(index: int, stream: RandomStream) -> list[float]:
+    """Block 0 returns a large result late; block 1 kills its worker just after."""
+    if index == 0:
+        time.sleep(0.3)
+        return [float(i) / 7 for i in range(300_000)]
+    if index == 1:
+        time.sleep(0.32)
+        os._exit(5)
+    return [0.0]
+
+
+def slow_ok_then_crash(index: int, stream: RandomStream) -> list[float]:
+    """Block 1 finishes normally but late; block 2 kills its worker early."""
+    if index == 1:
+        time.sleep(1.0)
+        return [1.0]
+    if index == 2:
+        time.sleep(0.2)
+        os._exit(7)
+    return [0.0]
+
+
+def exit_block(index: int, stream: RandomStream) -> int:
+    """Raise ``SystemExit`` in block 1."""
+    if index == 1:
+        raise SystemExit(2)
+    return index
+
+
+def moments_block(index: int, stream: RandomStream) -> RunningMoments:
+    """Return the running moments of one block of draws."""
+    return RunningMoments(sample_block(index, stream))

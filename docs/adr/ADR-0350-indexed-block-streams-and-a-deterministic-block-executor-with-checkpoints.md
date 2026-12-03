@@ -33,40 +33,71 @@ the hashing, not proved.
    `RandomStream`, `SeedLineage` and `run_named_tasks` are not changed; their
    seeds are pinned by a test taken from the unchanged code.
 3. **Executors.** `serial`, `thread` and `process`. The process pool uses the
-   `spawn` context, the callable is pickled once up front, and a callable that
-   cannot be pickled raises `TypeError`; there is no switch to another
-   executor. `workers` must be 1 for `serial`. At most `max_in_flight`
-   (default `2 * workers`) blocks are submitted and unfinished. No retry and
-   no cancellation are provided.
+   `spawn` context. The callable is test-pickled up front, and one that cannot
+   be pickled raises `TypeError`; it is pickled again for every submitted
+   block, so large bound state is serialised once per block. A function
+   defined in `__main__` under `-c`, a REPL or a notebook pickles but cannot
+   be imported by a spawned worker; that is not detected and breaks the pool
+   (reported as in decision 6). There is no switch to another executor.
+   `workers` must be 1 for `serial`. At most `max_in_flight` (default
+   `2 * workers`) blocks are submitted and unfinished. No retry and no
+   cancellation are provided.
 4. **Order.** Results are returned in block order whatever the completion
    order. An optional `combine` is applied by `merge_tree`, a fixed pairwise
    tree (odd last item carried up), so a floating-point reduction depends on
    the block count only.
 5. **Checkpoint.** With `checkpoint=path` every completed block rewrites a JSON
-   manifest atomically (temporary file in the same directory, `fsync`,
-   `os.replace`; the temporary file is removed on failure). The manifest holds
-   the schema version, the stream rule name, root seed, block count, block
-   size, sample count, a caller-supplied non-empty `config_digest`, per block
-   the SHA-256 of the canonical JSON result and the result, and a digest of
-   the whole manifest. Resuming compares all settings, checks the manifest
-   digest, the block range and each block digest, refuses any mismatch or
-   damage with `CheckpointError`, and runs only the missing blocks. Results
-   must be plain finite JSON data (`canonical_json` of the library refuses
-   `NaN` and infinity); with a checkpoint every block result, computed or
-   resumed, is returned in its JSON-decoded form (tuples become lists).
-6. **Failure.** An exception in a block raises `BlockExecutionError` carrying
-   the block index (the lowest if several in-flight blocks failed), the
+   manifest through a temporary file in the same directory (flush, `fsync`,
+   `os.replace`; the temporary file is removed on failure). `os.replace` is
+   atomic on POSIX; it is not documented as atomic on Windows; the directory
+   is not `fsync`-ed, so after a power loss the previous (valid) manifest may
+   come back. On Windows `os.replace` fails with `PermissionError` while
+   another handle holds the file; it is retried up to 6 times with a backoff
+   of 20 ms doubling, then `CheckpointError` naming the path is raised with the
+   finished results in its `completed`. One checkpoint file must not be used
+   by two concurrent runs: the last writer wins, the blocks the other run
+   finished are lost from the file and recomputed, and nothing is duplicated
+   or corrupted. No lock file is taken. The manifest holds the schema
+   version, the stream rule name, root seed, block count, block size, sample
+   count, a caller-supplied non-empty `config_digest`, per block the SHA-256
+   of the canonical JSON result and the result, and a digest of the whole
+   manifest. Resuming compares all settings (value and type), checks the
+   manifest digest, the block range and each block digest, refuses any
+   mismatch or damage with `CheckpointError`, and runs only the missing
+   blocks. Results must be plain finite JSON data (`canonical_json` of the
+   library refuses `NaN` and infinity); a result that is not raises
+   `BlockExecutionError` for that block (cause `TypeError` or `ValueError`)
+   with the earlier blocks in `completed` and in the file. With a checkpoint
+   every block result, computed or resumed, is returned in its JSON-decoded
+   form (tuples become lists).
+6. **Failure.** An `Exception` in a block raises `BlockExecutionError`
+   carrying the block index (the lowest if several blocks raised), the
    finished results and the original exception as `__cause__`. After the first
-   failure no new block is submitted; in-flight blocks are finished and
-   recorded. A crashed worker process is reported the same way.
+   failure no new block is submitted; blocks already running are finished and
+   recorded. If a worker process dies, every running block fails with the same
+   `BrokenProcessPool`, and the crashing block cannot be told from the others:
+   `BlockExecutionError.block_index` is `None`, `in_flight` lists the blocks
+   that were running (lost, not recorded), and `completed` holds the finished
+   results. The same holds if the pool is found broken when the next block is
+   submitted. An exception that is not an `Exception` (`SystemExit`,
+   `KeyboardInterrupt`) raised by a task propagates unwrapped in every
+   executor.
+7. **Block index type.** `block_seed` and `block_stream` raise `TypeError` for
+   a non-integer or boolean block index (a text index would address no
+   logical block).
 
 ## Consequences
 
-- Rewriting the whole manifest per block costs time proportional to the number
-  of finished blocks, so blocks should be coarse enough that a block takes
-  much longer than a manifest write.
-- The manifest digest detects damage and mismatch, not malice (the digests are
-  not keyed).
+- The whole manifest is rewritten (and `fsync`-ed) for every block, so the
+  total cost of a checkpointed run is quadratic in the number of blocks. With
+  trivial integer results, serial, 250 / 500 / 1000 / 2000 blocks took
+  0.67 / 1.52 / 4.09 / 12.35 s (manifests of 26 / 52 / 104 / 210 kB; script
+  `.claude/tmp/eng/e10_ckpt_cost.py`). Keep the block count of a checkpointed
+  run to a few hundred, or make each block take seconds; an append-only
+  journal with compaction is the follow-up that would remove the quadratic
+  term and is not provided.
+- The digests are unkeyed SHA-256: they detect damage and mismatch, not
+  tampering; a forged manifest with recomputed digests is accepted.
 - `config_digest` is only compared as text; building it from the model, input
   and code version is the caller's job.
 - Pure-Python process speed-up includes spawn start-up (about a second per
@@ -74,16 +105,16 @@ the hashing, not proved.
 
 ## Verification evidence
 
-`tests/test_parallel_executor.py` (26 tests, 30 subtests; the helper tasks are
+`tests/test_parallel_executor.py` (32 tests, 44 subtests; the helper tasks are
 in `tests/parallel_executor_tasks.py`). Expected values come from an
 independent recomputation of the seed rule in the test, the generator
 re-seeded in the test, exact `Fraction` mean and sum of squared deviations,
 and hand-computed merge-tree shapes.
 
 - `python -m pytest tests/test_parallel_executor.py -q -p no:cacheprovider`:
-  26 passed, 30 subtests passed, 12.87 s.
-- Python 3.11.15 (`python -m unittest test_parallel_executor`): 26 tests OK,
-  8.17 s.
+  32 passed, 44 subtests passed, 15.16 s.
+- Python 3.11.15 (`python -m unittest test_parallel_executor`): 32 tests OK,
+  12.84 s.
 - Serial, thread (1, 2, 4 workers) and process (1, 2, 4 workers) block results
   are equal and have equal block digests.
 - Merged moments from 16 blocks of 64 samples agree with the exact value:
@@ -101,5 +132,11 @@ and hand-computed merge-tree shapes.
 - `ruff check`, `ruff format --check` and `mypy --strict` on the new source
   files: no findings.
 - `tests/test_documentation_contract.py`, `tests/test_architecture.py`,
-  `tests/test_stability.py`, `tests/test_api_reference.py`: passed together with
-  the new tests (42 passed, 30 subtests passed).
+  `tests/test_stability.py`, `tests/test_api_reference.py`: 16 passed
+  (110.72 s).
+- Regression tests for a pool that breaks after a finished block, a crash
+  attributed to the pool, a failed or retried manifest replace, unencodable
+  results, `SystemExit` in every executor, the in-flight cap (peak 4 and 2
+  observed), text block indices, and tampered manifests with a recomputed file
+  digest (each check reached and asserted by message) were run against the
+  previous source: 13 failures there, none after the fix.

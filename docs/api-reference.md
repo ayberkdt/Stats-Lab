@@ -32,13 +32,13 @@ Dependency-free validation and numerical foundation utilities.
 | `BLOCK_RNG_RULE` | constant |  |
 | `block_seed` | function | Return the seed of logical block ``block_index``. |
 | `block_stream` | function | Return the random stream of logical block ``block_index``. |
-| `BlockExecutionError` | class | A block raised an exception. |
+| `BlockExecutionError` | class | A block raised an exception, or the process pool broke. |
 | `BlockRun` | class | Outcome of :func:`run_blocks`. |
 | `canonical_json` | function | Return the canonical JSON text of plain data. |
 | `CapabilityDeclaring` | class | An object that declares what it supports as named flags. |
 | `check_compatible` | function | Require that two units measure the same kind of quantity. |
 | `CHECKPOINT_SCHEMA_VERSION` | constant |  |
-| `CheckpointError` | class | A checkpoint is corrupt or does not belong to this run. |
+| `CheckpointError` | class | A checkpoint is damaged, belongs to another run, or cannot be written. |
 | `coerce_finite_sample` | function | Materialize a non-empty iterable of finite real observations. |
 | `ContinuousProbabilityLaw` | class | A continuous univariate law with PDF, CDF, mean, and variance. |
 | `conversion_map` | function | Return ``(a, b)`` such that a value converts as ``x_target = a x + b``. |

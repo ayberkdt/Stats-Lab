@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
+import threading
+import time
 import unittest
 from collections.abc import Callable
+from concurrent.futures.process import BrokenProcessPool
 from fractions import Fraction
 from functools import partial
 from pathlib import Path
@@ -22,10 +26,12 @@ from probstat.foundations import (
     block_ranges,
     block_seed,
     block_stream,
+    canonical_json,
     derive_seed,
     merge_tree,
     run_blocks,
     run_named_tasks,
+    sha256_digest,
 )
 from probstat.statistics import RunningMoments
 
@@ -112,6 +118,12 @@ class BlockStreamTests(unittest.TestCase):
             block_seed(-1, 0)
         with self.assertRaises(TypeError):
             block_seed(1.5, 0)  # type: ignore[arg-type]
+        for bad in ("3", 3.0, True, None):
+            with self.subTest(index=bad):
+                with self.assertRaises(TypeError):
+                    block_seed(7, bad)  # type: ignore[arg-type]
+                with self.assertRaises(TypeError):
+                    block_stream(7, bad)  # type: ignore[arg-type]
 
 
 class MergeTreeTests(unittest.TestCase):
@@ -201,33 +213,49 @@ class RunBlocksEqualityTests(unittest.TestCase):
             self.assertEqual(values, reference, key)
 
     def test_reduction_is_bitwise_across_workers_and_matches_one_pass(self) -> None:
-        """Merged moments are fixed by the tree and agree with exact values."""
+        """RunningMoments.merge in the tree is fixed and agrees with exact values."""
         blocks = 16
         reduced = []
-        for executor, workers in (("serial", 1), ("thread", 2), ("thread", 4)):
+        for executor, workers in (
+            ("serial", 1),
+            ("thread", 2),
+            ("thread", 4),
+            ("process", 2),
+        ):
             run = run_blocks(
-                _block_summary,
+                tasks.moments_block,
                 blocks,
                 root_seed=31,
                 executor=executor,
                 workers=workers,
-                combine=_moments_combine,
+                combine=lambda a, b: a.merge(b),
             )
             reduced.append(run.reduced)
-        self.assertEqual(reduced[0], reduced[1])
-        self.assertEqual(reduced[0], reduced[2])
+        for other in reduced[1:]:
+            self.assertEqual(other.count, reduced[0].count)
+            self.assertEqual(other.mean, reduced[0].mean)
+            self.assertEqual(
+                other.sum_of_squared_deviations,
+                reduced[0].sum_of_squared_deviations,
+            )
         run = run_blocks(tasks.sample_block, blocks, root_seed=31)
         samples = _flat(run.results)
         n = len(samples)
         exact_mean = sum(Fraction(x) for x in samples) / n
         exact_m2 = sum((Fraction(x) - exact_mean) ** 2 for x in samples)
-        count, mean, m2 = reduced[0]
-        self.assertEqual(count, n)
-        self.assertLess(abs(mean - float(exact_mean)), 1e-15)
+        merged = reduced[0]
+        self.assertEqual(merged.count, n)
+        self.assertLess(abs(merged.mean - float(exact_mean)), 1e-15)
+        m2 = merged.sum_of_squared_deviations
         self.assertLess(abs(m2 - float(exact_m2)) / float(exact_m2), 1e-12)
         single = RunningMoments(samples)
-        self.assertLess(abs(single.mean - mean), 1e-15)
+        self.assertLess(abs(single.mean - merged.mean), 1e-15)
         self.assertLess(abs(single.sum_of_squared_deviations - m2) / m2, 1e-12)
+        # The hand-written pairwise formula agrees as an independent route.
+        summary = merge_tree(
+            [_summary(block) for block in run.results], _moments_combine
+        )
+        self.assertLess(abs(summary[2] - float(exact_m2)) / float(exact_m2), 1e-12)
 
     def test_process_reduction_matches_serial(self) -> None:
         """A process run reduces to the same bits as the serial run."""
@@ -322,14 +350,75 @@ class FailureTests(unittest.TestCase):
                     run_blocks(task, 10, root_seed=4, executor=executor, workers=2)
                 self.assertEqual(ctx.exception.block_index, 2)
                 self.assertNotIn(2, ctx.exception.completed)
-                self.assertLess(len(ctx.exception.completed), 10)
+                self.assertIn(0, ctx.exception.completed)
+                self.assertIn(1, ctx.exception.completed)
+                self.assertLessEqual(max(ctx.exception.completed), 2 + 4)
+                self.assertIsInstance(ctx.exception.__cause__, ValueError)
 
-    def test_worker_crash_is_an_error_not_a_gap(self) -> None:
-        """A process that dies raises BlockExecutionError."""
-        task = partial(tasks.crash_at, bad=1)
+    def test_worker_crash_reports_the_pool_not_one_block(self) -> None:
+        """A dead worker names the blocks in flight, not an innocent block."""
+        task = tasks.slow_ok_then_crash
         with self.assertRaises(BlockExecutionError) as ctx:
-            run_blocks(task, 4, root_seed=4, executor="process", workers=1)
-        self.assertGreaterEqual(ctx.exception.block_index, 1)
+            run_blocks(
+                task, 4, root_seed=4, executor="process", workers=2, max_in_flight=2
+            )
+        err = ctx.exception
+        self.assertIsNone(err.block_index)
+        self.assertIn(2, err.in_flight)
+        self.assertIn("pool broke", str(err))
+        self.assertIsInstance(err.__cause__, BrokenProcessPool)
+
+    def test_crash_after_a_finished_block_keeps_partial_results(self) -> None:
+        """A pool that breaks while a result is being recorded still reports."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.json"
+            with self.assertRaises(BlockExecutionError) as ctx:
+                run_blocks(
+                    tasks.big_then_crash,
+                    6,
+                    root_seed=1,
+                    executor="process",
+                    workers=2,
+                    max_in_flight=2,
+                    checkpoint=path,
+                    config_digest="c",
+                )
+            err = ctx.exception
+            self.assertIsNone(err.block_index)
+            self.assertLessEqual(set(err.completed), {0})
+            stored = []
+            if path.exists():
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                stored = sorted(int(k) for k in doc["blocks"])
+            self.assertEqual(stored, sorted(err.completed))
+
+    def test_exit_exceptions_propagate_unwrapped_in_every_mode(self) -> None:
+        """SystemExit from a task is not wrapped, serial, thread or process."""
+        for executor, workers in (("serial", 1), ("thread", 2), ("process", 2)):
+            with self.subTest(executor=executor), self.assertRaises(SystemExit):
+                run_blocks(
+                    tasks.exit_block, 3, root_seed=1, executor=executor, workers=workers
+                )
+
+    def test_in_flight_cap_is_respected(self) -> None:
+        """No more than max_in_flight blocks run at once."""
+        lock = threading.Lock()
+        state = {"now": 0, "peak": 0}
+
+        def task(index: int, stream: object) -> int:
+            with lock:
+                state["now"] += 1
+                state["peak"] = max(state["peak"], state["now"])
+            time.sleep(0.02)
+            with lock:
+                state["now"] -= 1
+            return index
+
+        run_blocks(task, 12, root_seed=1, executor="thread", workers=4, max_in_flight=4)
+        self.assertEqual(state["peak"], 4)
+        state.update(now=0, peak=0)
+        run_blocks(task, 12, root_seed=1, executor="thread", workers=2, max_in_flight=2)
+        self.assertEqual(state["peak"], 2)
 
 
 class CheckpointTests(unittest.TestCase):
@@ -404,10 +493,19 @@ class CheckpointTests(unittest.TestCase):
         self.assertTrue(doc["blocks"]["0"]["digest"].startswith("sha256:"))
         self.assertEqual(os.listdir(self.path.parent), ["run.json"])
 
-    def _edit(self, change: Callable[[dict[str, object]], None]) -> None:
-        """Rewrite the manifest after applying ``change`` (digest stale)."""
+    def _edit(
+        self, change: Callable[[dict[str, object]], None], *, redigest: bool
+    ) -> None:
+        """Rewrite the manifest after applying ``change``.
+
+        With ``redigest`` the whole-file digest is recomputed, so the check
+        under test is the one reached after the file digest has passed.
+        """
         doc = json.loads(self.path.read_text(encoding="utf-8"))
+        doc.pop("manifest_digest", None)
         change(doc)
+        if redigest:
+            doc["manifest_digest"] = sha256_digest(canonical_json(doc))
         self.path.write_text(json.dumps(doc), encoding="utf-8")
 
     def test_corrupt_and_mismatched_checkpoints_are_refused(self) -> None:
@@ -418,26 +516,51 @@ class CheckpointTests(unittest.TestCase):
         def tamper_result(d: dict[str, object]) -> None:
             d["blocks"]["2"]["result"][0] = 0.5  # type: ignore[index]
 
-        def drop_digest(d: dict[str, object]) -> None:
-            del d["manifest_digest"]
-
         def bad_key(d: dict[str, object]) -> None:
             d["blocks"]["9"] = d["blocks"]["0"]  # type: ignore[index]
+
+        def text_key(d: dict[str, object]) -> None:
+            d["blocks"]["x"] = d["blocks"]["0"]  # type: ignore[index]
+
+        def lone_entry(d: dict[str, object]) -> None:
+            d["blocks"]["1"] = {"digest": "x"}  # type: ignore[index]
 
         def version(d: dict[str, object]) -> None:
             d["schema_version"] = 2
 
-        for name, change in (
-            ("result", tamper_result),
-            ("no digest", drop_digest),
-            ("range", bad_key),
-            ("version", version),
-        ):
-            with self.subTest(name=name):
+        def float_seed(d: dict[str, object]) -> None:
+            d["root_seed"] = 77.0
+
+        def bool_version(d: dict[str, object]) -> None:
+            d["schema_version"] = True
+
+        def no_table(d: dict[str, object]) -> None:
+            d["blocks"] = []
+
+        cases = (
+            ("result", tamper_result, False, "manifest digest"),
+            ("result", tamper_result, True, "block 2 fails its digest"),
+            ("range", bad_key, True, "block '9' is out of range"),
+            ("key", text_key, True, "key 'x' invalid"),
+            ("entry", lone_entry, True, "block 1 is malformed"),
+            ("version", version, True, "differs in 'schema_version'"),
+            ("float seed", float_seed, True, "differs in 'root_seed'"),
+            ("bool version", bool_version, True, "differs in 'schema_version'"),
+            ("table", no_table, True, "no block table"),
+        )
+        for name, change, redigest, message in cases:
+            with self.subTest(name=name, redigest=redigest):
                 self.path.write_text(good, encoding="utf-8")
-                self._edit(change)
-                with self.assertRaises(CheckpointError):
+                self._edit(change, redigest=redigest)
+                with self.assertRaises(CheckpointError) as ctx:
                     self._run()
+                self.assertIn(message, str(ctx.exception))
+        self.path.write_text(good, encoding="utf-8")
+        doc = json.loads(good)
+        del doc["manifest_digest"]
+        self.path.write_text(json.dumps(doc), encoding="utf-8")
+        with self.assertRaises(CheckpointError):
+            self._run()
         self.path.write_text(good, encoding="utf-8")
         for name, kw in (
             ("seed", {"root_seed": 78}),
@@ -467,11 +590,13 @@ class CheckpointTests(unittest.TestCase):
 
     def test_results_must_be_plain_finite_json(self) -> None:
         """Checkpointing refuses NaN and non-JSON results, not silently."""
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BlockExecutionError) as ctx:
             self._run(tasks.nan_block, n_samples=None, block_size=None)
+        self.assertIsInstance(ctx.exception.__cause__, ValueError)
         self.assertFalse(self.path.exists())
-        with self.assertRaises(TypeError):
+        with self.assertRaises(BlockExecutionError) as ctx:
             self._run(tasks.object_block, n_samples=None, block_size=None)
+        self.assertIsInstance(ctx.exception.__cause__, TypeError)
         free = run_blocks(tasks.object_block, 2, root_seed=1)
         self.assertEqual(free.results, ({1, 2, 3}, {1, 2, 3}))
         self.assertIsNone(free.block_digests)
@@ -494,12 +619,86 @@ class CheckpointTests(unittest.TestCase):
         before = self.path.read_text(encoding="utf-8")
         with (
             mock.patch("os.replace", side_effect=OSError("disk full")),
-            self.assertRaises(OSError),
+            self.assertRaises(CheckpointError) as ctx,
         ):
             self._run()
+        self.assertIn(str(self.path), str(ctx.exception))
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertEqual(sorted(ctx.exception.completed), [0, 1, 2, 3])
         self.assertEqual(self.path.read_text(encoding="utf-8"), before)
         self.assertEqual(os.listdir(self.path.parent), ["run.json"])
         self.assertEqual(len(self._run().results), 8)
+
+    def test_permission_error_is_retried_on_windows_then_reported(self) -> None:
+        """A manifest held open is retried a few times, then named in the error."""
+        real = os.replace
+        failures = {"left": 2}
+
+        def flaky(src: str, dst: object) -> None:
+            if failures["left"] > 0:
+                failures["left"] -= 1
+                raise PermissionError("held open")
+            real(src, dst)  # type: ignore[arg-type]
+
+        with (
+            mock.patch("sys.platform", "win32"),
+            mock.patch("time.sleep") as sleeper,
+            mock.patch("os.replace", side_effect=flaky),
+        ):
+            run = self._run()
+        self.assertEqual(len(run.results), 8)
+        self.assertEqual(sleeper.call_count, 2)
+        failures["left"] = 10**6
+        self.path.unlink()
+        with (
+            mock.patch("sys.platform", "win32"),
+            mock.patch("time.sleep"),
+            mock.patch("os.replace", side_effect=flaky),
+            self.assertRaises(CheckpointError) as ctx,
+        ):
+            self._run()
+        self.assertIn(str(self.path), str(ctx.exception))
+        self.assertIn("PermissionError", str(ctx.exception))
+        self.assertEqual(sorted(ctx.exception.completed), [0])
+        self.assertEqual(os.listdir(self.path.parent), [])
+
+    @unittest.skipUnless(sys.platform == "win32", "needs Windows file locking")
+    def test_manifest_held_open_on_windows(self) -> None:
+        """A reader that keeps the manifest open makes the run fail clearly."""
+        with self.assertRaises(BlockExecutionError):
+            self._run(partial(tasks.fail_at, bad=7))
+        with (
+            open(self.path, encoding="utf-8"),
+            mock.patch("time.sleep"),
+            self.assertRaises(CheckpointError) as ctx,
+        ):
+            self._run()
+        self.assertIn(str(self.path), str(ctx.exception))
+        self.assertEqual(len(self._run().results), 8)
+
+    def test_unencodable_result_is_a_block_error_with_partial_state(self) -> None:
+        """A result that is not JSON stops the run and keeps earlier blocks."""
+
+        def task(index: int, stream: object) -> object:
+            return {1} if index == 2 else index
+
+        for executor, workers in (("serial", 1), ("thread", 2)):
+            self.path.unlink(missing_ok=True)
+            with self.subTest(executor=executor):
+                with self.assertRaises(BlockExecutionError) as ctx:
+                    self._run(
+                        task,
+                        executor=executor,
+                        workers=workers,
+                        block_size=None,
+                        n_samples=None,
+                    )
+                self.assertEqual(ctx.exception.block_index, 2)
+                self.assertIsInstance(ctx.exception.__cause__, TypeError)
+                self.assertIn(0, ctx.exception.completed)
+                doc = json.loads(self.path.read_text(encoding="utf-8"))
+                self.assertIn("0", doc["blocks"])
+                self.assertNotIn("2", doc["blocks"])
 
     def test_stale_temp_file_does_not_disturb_resume(self) -> None:
         """A temporary file from a killed writer is ignored."""
