@@ -10,8 +10,8 @@ gamma frailty of ADR-0284 and compared the two by their maximized
 log-likelihoods, saying that the difference is descriptive: the two laws have
 mean one and variance `theta`, so the models have the same number of parameters,
 are not nested, and the usual chi-square law of a likelihood ratio does not
-apply. A user who sees a log-likelihood difference of 0.15 cannot tell whether it
-is within what a gamma frailty produces by chance.
+apply. A user who sees a log-likelihood difference of 0.15 cannot tell whether
+it is within what a gamma frailty produces by chance.
 
 No source was read for this change. The construction is the classical parametric
 bootstrap (not read): the statistic of the data is compared with the statistics
@@ -109,10 +109,12 @@ implemented or named.
   replicates dropped, so how much of the low rates and of the low power comes
   from the failure rule was not measured; the failures at `theta = 3` were mostly
   inverse Gaussian fits at the edge `theta = 1e3` (see decision 3).
-- The power against the other law was at most 0.20 in this study: the gamma null
-  was rejected in 8 of 60 and 12 of 60 data sets from an inverse Gaussian
-  frailty with `theta` = 1 and 3, and the inverse Gaussian null in 8 of 60 and 3
-  of 60 data sets from a gamma frailty. Both nulls were never rejected together in
+- The power against the other law was at most 0.20 in the study as run: the
+  gamma null was rejected in 8 of 60 and 12 of 60 data sets from an inverse
+  Gaussian frailty with `theta` = 1 and 3, and the inverse Gaussian null in 8
+  of 60 and 3 of 60 data sets from a gamma frailty. Under the current rule
+  (below) the first two become 7 of 60 and 9 of 60 (0.150), so the power is at
+  most 0.15. Both nulls were never rejected together in
   the 240 data sets. At `theta = 3` the failure rule alone removed the
   possibility of a rejection in most gamma data sets of a small review sample, so
   low power at this size is not evidence about the size of data needed, and no
@@ -128,11 +130,24 @@ implemented or named.
   bootstrap: the test compares the mean of `D` over 4 data sets per law
   (inverse Gaussian against gamma data with `theta = 3`) with its standard
   error, which is an orientation check of the statistic and the sampler, not a
-  power check of the test. The size and power above come from the scratch study,
-  reproduced by calling `frailty_law_level_study` with the stated settings and
-  the seeds 7001, 7002 and 7003 (the template of the scratch run used the
-  records `(0, 4]`, which only supplied the horizon; the simulation is the same
-  with the one-cell template now required).
+  power check of the test. The size and power above come from a scratch run of
+  `frailty_law_level_study` (settings above, seeds 7001, 7002 and 7003; the
+  template of that run used the records `(0, 4]`, which only supplied the
+  horizon, and the simulated data are identical with the one-cell template now
+  required). They were measured with the code of c6d4cf13, before the rule that
+  an observed fit without convergence is not computed, and the current function
+  does not reproduce them for all cells: data sets whose observed inverse
+  Gaussian fit is at the edge `theta = 1e3` are now not computed and count as
+  not rejected, 0, 15, 2 and 6 of 60 for gamma `theta` = 1 and 3 and inverse
+  Gaussian `theta` = 1 and 3 (the gamma fit converged in all 240). An independent
+  review re-evaluated those 23 data sets with the old code on the same seeds,
+  assuming that the converged data sets are unchanged (the only change on that
+  path is the form of the root of the draw, about 4e-16): the size rates and
+  both gamma-truth cells are unchanged and the gamma-null power on inverse
+  Gaussian data is 7 of 60 and 9 of 60. The study was not re-run. Counting a
+  data set that is not computed as not rejected lowers both the size and the
+  power estimates (at gamma `theta = 3`, 15 of 60 data sets can never reject);
+  only a fit that raises leaves a data set out of the study.
 - Not provided: a test between the frailty laws that is not a parametric
   bootstrap, a test among more than two laws, a data set with exact times or
   with different check grids for different records, and a test that accounts for

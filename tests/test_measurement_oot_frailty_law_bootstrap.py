@@ -30,11 +30,11 @@ What each group of tests checks, and by which independent route:
   of each direction (including its sign convention) is a hand count;
 - the structure of one run of the public function (B = 19), its consistency
   with the two public fits, and the refusals;
-- the level-study code (rates, standard errors and counts consistent) and a
-  small separation check of the statistic on data from the two laws with a
-  large variance. These two are regression guards: with so few data sets the
-  windows are wide, and the size and power of the procedure are those of the
-  scratch study, not of these tests.
+- the level-study code: its rates, means and counts against stubbed
+  p-values exactly, and one small real run for the consistency of its counts;
+  and an orientation check of the statistic (the mean of ``D`` on data from
+  the two laws with a large variance, without a bootstrap). The size and
+  power of the procedure are those of the scratch study, not of these tests.
 
 References:
     [EQ-MEAS-TRC-120], [EQ-MEAS-TRC-123], [EQ-MEAS-TRC-140],
@@ -706,6 +706,8 @@ class PublicTestTests(unittest.TestCase):
         self.assertEqual(res.outcome(0.1), "not computed for at least one null")
         self.assertTrue(any("upper edge 1e3" in n for n in res.notes))
         self.assertFalse(any("not its maximum" in n for n in res.notes))
+        self.assertTrue(res.gamma_null.null_converged)
+        self.assertFalse(res.inverse_gaussian_null.null_converged)
 
     def test_note_when_failures_forbid_a_rejection(self) -> None:
         """A note says that the failures allow no p-value below 0.1.
@@ -819,7 +821,7 @@ class StudyTests(unittest.TestCase):
         n = s.n_used
         self.assertEqual(s.n_used + s.n_observed_failed, 2)
         self.assertGreaterEqual(n, 1)
-        self.assertEqual(s.n_replicates, 2 * 3 * n)
+        self.assertEqual(s.n_replicates, 3 * (2 * n - s.n_not_computed))
         self.assertLessEqual(s.n_failed_replicates, s.n_replicates)
         for rate, mcse in (
             (s.rate_gamma_null, s.mcse_gamma_null),
@@ -903,7 +905,7 @@ class StudyTests(unittest.TestCase):
         self.assertAlmostEqual(s.mean_p_inverse_gaussian_null, 0.275)
         self.assertEqual(s.n_not_computed, 1)
         self.assertEqual(s.n_failed_replicates, 1 + 2 + 3 + 4 + 1)
-        self.assertEqual(s.n_replicates, 4 * 2 * 19)
+        self.assertEqual(s.n_replicates, 7 * 19)
         self.assertAlmostEqual(s.mcse_nominal, math.sqrt(0.1 * 0.9 / 4))
         # a study in which every data set fails is refused, not rates of zero
         with mock.patch.object(

@@ -49,10 +49,10 @@ each test checks:
   smallest p-value its failures allow, and a note when that exceeds 0.1.
 - Derived here: if a fit to the observed records does not report convergence
   (for the inverse Gaussian law typically ``theta`` at the edge 1e3), the
-  statistic and the null model are not those of a maximum, and a direction
-  is then not computed (``computed = False``, p-value NaN) instead of being
-  simulated from the edge point; the same condition counts as a failure in a
-  replicate.
+  statistic, and the null model of that law, may not be those of a maximum,
+  and neither direction is then computed (``computed = False``, p-value NaN)
+  instead of being simulated from the edge point; the same condition counts
+  as a failure in a replicate.
 - Derived here: the simulator. Given a frailty ``Z`` (mean one, variance
   ``theta``) the crossing time of a record is ``T = eta (E / Z)^(1 / beta)``
   with ``E`` standard exponential, which has the conditional survival
@@ -755,6 +755,7 @@ def _not_computed(
     eta: float,
     beta: float,
     theta: float,
+    converged: bool,
     n_boot: int,
 ) -> FrailtyLawDirection:
     """Return a direction that was not simulated.
@@ -765,6 +766,7 @@ def _not_computed(
         eta: Scale of the fit.
         beta: Shape of the fit.
         theta: Variance of the fit.
+        converged: Whether that fit reported convergence.
         n_boot: The bootstrap size that was asked for.
 
     Returns:
@@ -785,7 +787,7 @@ def _not_computed(
         null_eta=eta,
         null_beta=beta,
         null_theta=theta,
-        null_converged=False,
+        null_converged=converged,
         replicates=(),
         min_p_from_failures=math.nan,
         computed=False,
@@ -859,7 +861,9 @@ def frailty_law_bootstrap_test(
             seed_value,
         )
         if usable
-        else _not_computed("gamma", diff, gamma.eta, gamma.beta, gamma.theta, boot)
+        else _not_computed(
+            "gamma", diff, gamma.eta, gamma.beta, gamma.theta, gamma.converged, boot
+        )
     )
     ig_null = (
         _direction(
@@ -875,7 +879,9 @@ def frailty_law_bootstrap_test(
             seed_value,
         )
         if usable
-        else _not_computed("inverse_gaussian", -diff, ig.eta, ig.beta, ig.theta, boot)
+        else _not_computed(
+            "inverse_gaussian", -diff, ig.eta, ig.beta, ig.theta, ig.converged, boot
+        )
     )
     notes = [
         "the two tests are separate: both can reject, both can fail to reject, "
@@ -884,8 +890,8 @@ def frailty_law_bootstrap_test(
     if not usable:
         notes.append(
             "no direction was computed: a fit to the observed records did not "
-            "report convergence, so the statistic and the null model are not "
-            "those of a maximum"
+            "report convergence, so the statistic, and the null model of that "
+            "law, may not be those of a maximum"
         )
         for name, fit in (("gamma", gamma), ("inverse_gaussian", ig)):
             if fit.converged:
@@ -947,8 +953,11 @@ class FrailtyLawStudy:
     Args:
         truth_law: The law that generated the data.
         n_data: Data sets requested.
-        n_used: Data sets whose observed fits succeeded (the others are
-            counted in ``n_observed_failed`` and left out of the rates).
+        n_used: Data sets whose fits to the observed records did not raise.
+            Only a fit that raises leaves a data set out (counted in
+            ``n_observed_failed``); a fit without convergence keeps it in,
+            with the directions concerned not computed and counted as not
+            rejected, which lowers both the size and the power estimates.
         n_boot: Bootstrap size of each test.
         alpha: Level.
         rate_gamma_null: Fraction of used data sets in which the gamma null
@@ -967,8 +976,8 @@ class FrailtyLawStudy:
         n_observed_failed: Data sets whose observed fit failed.
         n_failed_replicates: Replicates that failed, summed over both
             directions and all used data sets.
-        n_replicates: Replicates run, summed likewise (a direction that was
-            not computed runs none, so this counts the planned ones).
+        n_replicates: Replicates actually run, summed over the directions that
+            were computed (the denominator of the failure share).
         n_not_computed: Directions, summed over the used data sets, that were
             not computed because a fit to the observed records did not
             converge; they count as not rejected in the rates.
@@ -1020,8 +1029,10 @@ def frailty_law_level_study(
     ``truth_law = "gamma"`` the rate of ``rate_gamma_null`` estimates the size
     of the gamma null at ``alpha`` and ``rate_inverse_gaussian_null`` its
     power; for the inverse Gaussian truth the roles are swapped. A data set
-    whose fits to the observed records fail is counted and left out; if all
-    of them fail the study is refused.
+    whose fits to the observed records raise is counted and left out; if all
+    of them do the study is refused. A data set whose fit does not converge
+    stays in, both its directions are not computed and count as not rejected,
+    so the rates are lowered (the size and the power alike).
 
     Args:
         truth_law: ``"gamma"`` or ``"inverse_gaussian"``.
@@ -1090,7 +1101,9 @@ def frailty_law_level_study(
         rej_i += pi <= level
         both += (pg <= level) and (pi <= level)
         n_bad_rep += result.gamma_null.n_failed + result.inverse_gaussian_null.n_failed
-        n_rep += 2 * boot
+        n_rep += boot * (
+            int(result.gamma_null.computed) + int(result.inverse_gaussian_null.computed)
+        )
     if used == 0:
         raise ValueError(
             f"every one of the {n_d} data sets failed to fit: no rate can be given"
