@@ -209,6 +209,11 @@ from .augmented_smoother import (
     non_additive_kalman_filter,
     non_additive_rts_smoother,
 )
+from .bias_drift import (
+    BiasDriftFusion,
+    BiasDriftModel,
+    BiasDriftRecord,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -796,6 +801,11 @@ from .leap_seconds import (
     tai_to_utc_calendar,
     utc_calendar_to_tai,
     utc_text_to_tai,
+)
+from .likelihood_subspace import (
+    LikelihoodInformedSubspace,
+    SubspaceTruncationError,
+    likelihood_informed_subspace_linear,
 )
 from .limits import (
     ResourceLimitError,
@@ -2302,4 +2312,10 @@ __all__ = [
     "restricted_ratio_proportions",
     "LeakagePermutationResult",
     "leakage_permutation_test",
+    "BiasDriftFusion",
+    "BiasDriftModel",
+    "BiasDriftRecord",
+    "LikelihoodInformedSubspace",
+    "SubspaceTruncationError",
+    "likelihood_informed_subspace_linear",
 ]
