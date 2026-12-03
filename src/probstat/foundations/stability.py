@@ -73,6 +73,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.derivative_products": "experimental",
         "numerics.implicit_derivatives": "experimental",
         "numerics.ode_event_sensitivity": "experimental",
+        "uq.linear_source_model": "experimental",
     }
 )
 """Labels of single modules that are newer than their package.

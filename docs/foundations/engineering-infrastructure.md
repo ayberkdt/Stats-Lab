@@ -187,7 +187,84 @@ r.adjoint[0]  # 0.5
 r.adjoint[1]  # -0.166667
 ```
 
-<!-- SECTION 4 -->
+## 4. Derivatives of a fixed-step ODE flow and of an event time
+
+`numerics.rk4_state_sensitivity` integrates `x' = f(t, x, theta)` with the
+same fixed-step RK4 as `integrate_fixed_step` and carries `S = dx/dtheta`
+along. The update of `S` is the exact derivative of the actual step map,
+stage by stage. It is therefore the derivative of the discrete map, not of the
+exact flow; the two differ by the global error `O(h^4)`. The derivatives of
+`f` come either from dual numbers or from user `jacobian_y` and
+`jacobian_theta`. For dual numbers the right-hand side must use arithmetic
+operators and `admath`.
+
+`numerics.rk4_event_sensitivity` stops when an event function
+`g(t, x, theta)` goes from positive to non-positive. It locates the crossing
+on the cubic Hermite interpolant of the state, as `integrate_to_event` does,
+and interpolates `S` on the same step. It returns
+`dt*/dtheta = -(g_x S + g_theta)/(g_t + g_x v)` and the derivative of the
+event state, `S + v dt*/dtheta`. The choice of `v` gives two modes:
+
+- `event_derivative="locator"` (default): `v` is the time slope of the Hermite
+  interpolant. The result is the exact derivative of the computed `t*`, and it
+  differs from the derivative of the exact flow by `O(h^3)`.
+- `event_derivative="flow"`: `v` is `f` at the event. This is `O(h^4)`
+  accurate against the exact flow, but it is not the derivative of the
+  computed `t*`. The two modes differ by `O(h^3)`.
+
+Events the method cannot handle are refused:
+
+- `NonTransversalEventError` for a crossing whose rate is not clearly
+  negative against its local scale.
+- `NonTransversalEventError` for a touch: a step on which `g` comes within a
+  small band of zero without crossing, such as `g = (x - 1/2)^2`. The step is
+  refused when its interpolated minimum is within `grazing_tolerance` times
+  the larger end value of `g` on the step, or times `g(t0)`.
+- `UnresolvedEventError` for a step on which the interpolated `g` dips below
+  zero and returns. Reduce the step.
+
+A coarse step can miss a touch it does not resolve, for example `g = 1 + x`
+on the oscillator at `h = 0.2`. The integration then returns a later root of
+`g` if there is one, and otherwise runs to `max_steps`.
+
+```python
+import math
+
+from probstat.numerics import rk4_event_sensitivity, rk4_state_sensitivity
+
+
+def decay(t, x, theta):
+    return [-theta[0] * x[0]]
+
+
+def hit(t, x, th):
+    return x[0] - 0.5
+
+
+fixed = rk4_state_sensitivity(decay, [2.0], [1.0], step=0.05, steps=20)
+locator = rk4_event_sensitivity(decay, hit, [2.0], [1.0], step=0.05)
+flow = rk4_event_sensitivity(
+    decay, hit, [2.0], [1.0], step=0.05, event_derivative="flow"
+)
+
+fixed.final_state[0]  # 0.135336
+math.exp(-2)  # 0.135335
+fixed.final_sensitivity[0][0]  # -0.135335
+locator.time  # 0.346574
+math.log(2) / 2  # 0.346574
+locator.time_sensitivity[0]  # -0.173287
+flow.time_sensitivity[0]  # -0.173286
+-math.log(2) / 4  # -0.173287
+locator.total_state_sensitivity[0][0]  # 0
+locator.event_rate  # -0.999995
+locator.steps  # 7
+locator.rhs_evaluations  # 29
+flow.rhs_evaluations  # 30
+```
+
+The grazing event `g = (x - 1/2)^2` at the same step raises
+`UnresolvedEventError`, because the interpolated minimum is negative by the
+interpolation error.
 
 ## 5. Zero observed events and a cheap model on every importance draw
 
@@ -283,6 +360,16 @@ mixture.density(0.0)  # 0.5
   (`PrimalNotConvergedError`), not corrected. The test compares the Newton
   correction `|F_u^-1 F|` with `tolerance * max(|u|, u_floor)`, so a root at
   or near zero needs a `u_floor` in your units (default `1e-12`).
+- The default event derivative is the derivative of the computed (located)
+  time, which is `O(h^3)` accurate against the exact flow.
+  `event_derivative="flow"` is `O(h^4)` accurate against the exact flow but
+  differs from the derivative of the computed time by `O(h^3)`.
+- A right-hand side that calls `math.exp` (or `float`) on its arguments raises
+  `AutodiffUnsupportedError` under the default forward-mode derivatives. Use
+  `admath`, or pass `jacobian_y` and `jacobian_theta`.
+- A touch of zero that RK4 cannot resolve at a coarse step is not detected.
+  The run then returns a later root of `g` as the event, or goes to
+  `max_steps`. Use a finer step.
 - One-sided and two-sided limits differ. At zero events in 1000 trials the
   95 percent two-sided upper endpoint is 0.00368208 and the 95 percent
   one-sided limit is 0.00299125. Neither shows that the probability is zero.
