@@ -63,11 +63,23 @@ Bland's rule) is classical and was not read.
    found in review), refused a valid slab and failed on badly scaled normals.
    It is replaced by the Chebyshev-ball linear program: maximise `t` subject to
    `u_i . x + t <= beta_i` (unit normals by `math.hypot`, `beta_i = c_i /
-   |a_i|`), `t <= M = 1 + max |beta_i|`; the region has an interior when `t*`
-   exceeds `1e-12 M`, a threshold relative to the largest length of the
-   problem. The repository has no general linear-programming solver, so a small
+   |a_i|`). The repository has no general linear-programming solver, so a small
    dense simplex method with Bland's rule (classical, not read) is a private
-   helper; a shift makes the origin feasible, so no first phase is needed.
+   helper; a shift makes the origin feasible, so no first phase is needed, and
+   since the program is bounded by construction a pivot column without a
+   positive entry (rounding) ends it at the current value. Two passes decide
+   the interior (a re-review found that the first, `t > 1e-12 M` with `M = 1 +
+   max |beta_i|`, refused a unit box beyond 6e11 from the origin, `box([0, 0],
+   [1, 1e15])` and a unit box with a redundant face at 1e13): when pass 1
+   fails, the program is solved again around its own optimum (offsets
+   re-centred, cap 1) and the region has an interior when `t > 1e-14 (1 + max
+   |beta_i|)` over the faces within distance 4 of the centre, so that the
+   position of the region and far redundant faces do not set the scale. A unit
+   box up to about 1e13 from the origin is accepted; a box of side 1e-9 at 1e6
+   (about 8 ulps) and a unit box at 1e15 are refused with a message that says
+   the interior could not be confirmed at that scale, which also covers empty
+   and flat sets. An offset near 1e308 raises `ValueError`. The thresholds are
+   judgements of the rounding noise, not derived bounds.
    There is no limit on the number of faces. Fourier-Motzkin elimination
    remains only in the tests, as an oracle for small regions. A normal so
    small that its scaled offset overflows is refused with `ValueError`.
@@ -119,12 +131,15 @@ number below comes from the commands run for this change.
   the probabilities are exact products of one-dimensional normal terms (the
   joint term by Simpson's rule, 4000 intervals). A lot of three items in two
   components (rotation 0.6 rad) and two items in three components (`R_z(0.4)
-  R_x(0.9)`), 4093 points with 4 copies, differs from the exact products by
-  3.3e-5 (accept, reported error 1.3e-5), -5.9e-5 (conform, 2.9e-5), -3.1e-5
-  (joint, 1.8e-4), 6.4e-5 (consumer's risk 0.0150, error 1.9e-4) and -2.7e-5
-  (producer's risk 0.2608, error 2.1e-4); the test asserts four reported
-  errors. Scaling the lattice estimate of the joint probability by 0.999 makes
-  it fail.
+  R_x(0.9)`), 4093 points with 8 copies, differs from the exact products by
+  -8.7e-6 (accept, reported error 1.9e-5), -8.9e-6 (conform, 2.5e-5), -5.8e-5
+  (joint, 1.3e-4), 4.9e-5 (consumer's risk 0.0150, error 1.5e-4) and 4.9e-5
+  (producer's risk 0.2609, error 1.5e-4); with 4 copies the differences over
+  the reported errors were 2.57, -2.03, -0.18, 0.34 and -0.13. The test
+  asserts four reported errors. Scaling the single-item lattice estimate of the
+  joint probability by 0.999 makes it fail (the lot joint is then scaled by
+  0.999^5); a 0.1 % error in the lot joint alone would pass, because the window
+  is about 0.1 % of it.
 - A lot of one triangle item equals `polyhedron_global_risks` field by field
   (equal floats). Two unlike one-component groups (3 and 2 items) multiply as
   the products of the powers of single-item results at relative 1e-12 and
@@ -153,6 +168,13 @@ number below comes from the commands run for this change.
   against 16381 points with 8 copies, not asserted) the first-order error of
   the consumer's risk 0.00566 is 2.3e-6 against a difference of 1.1e-6, where
   the sum rule gave 1.6e-3.
+- Interior test, conditioning and scale: two almost identical half spaces in
+  three components and 200 random near-identical pairs are accepted (the first
+  version raised "unbounded program" on such pairs); unit boxes at 6e11 and
+  1e13 are accepted with probability 0.9753; `box([0, 0], [1, 1e15])` and a
+  redundant face at 1e13 are accepted; a unit box at 1e15, a box of side 1e-9
+  at 1e6 and a set flat at offsets of 1e12 are refused; offsets of 1e308 raise
+  `ValueError`.
 - Interior test: 26 hand cases (degenerate sets in 1 to 3 components,
   redundant rows, the slab `|y + 1e-11 x| <= 0.01`, a thin box, normals of
   1e-200, 1e160 and 1e200) agree between the program and Fourier-Motzkin

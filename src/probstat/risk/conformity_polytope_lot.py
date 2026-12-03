@@ -45,27 +45,41 @@ derivative of ``P`` with respect to ``p_j`` times the single-item error
 ignores the factor ``P / p_j``. The two risks are differences of such
 probabilities, and the error of a difference is taken as the sum of the two
 errors involved (the lattice errors of ``P(accept)`` and ``P(accept and
-conform)`` are not independent) [EQ-MEAS-CONF-131]. The result is a first-order
+conform)`` are not independent), so for one item ``error_consumer`` is
+``e_a + e_j`` whereas :func:`probstat.risk.polyhedron_global_risks` reports
+``hypot(e_a, e_j)`` for the same item [EQ-MEAS-CONF-131]. The result is a first-order
 standard error and not a bound: it is a linearisation, valid while
-``n_j e_j`` is small against ``p_j``, and the tests compare it with the
+``(n_j - 1) e_j`` is small against ``p_j`` (the second-order terms have
+relative size about ``(n_j - 1) e_j / (2 p_j)``), and the tests compare it with the
 difference to a finer lattice. A risk well below its error is not resolved.
 
 *Regions.* The probability of a polytope under a normal law does not need
 the polytope to be bounded, so an unbounded tolerance or acceptance region (a
 half space, a slab, a wedge) is allowed and a half space is checked against its
-closed form. What is refused is a region without an interior, whose probability
-is zero: when the group is built, every region is tested by the Chebyshev-ball
-linear program (derived here): with unit normals ``u_i`` and offsets
-``beta_i = c_i / |a_i|`` maximise ``t`` subject to ``u_i . x + t <= beta_i``,
-``x`` free and ``t`` at most ``M``, ``M = 1 + max |beta_i|``; the region has a
-non-empty interior exactly when the optimum exceeds ``1e-12 M`` (the radius of
-the largest ball inside it; the threshold is relative to the largest length of
-the problem, and a region whose inscribed radius is below it is treated as
-empty). The program is solved by a dense simplex method with Bland's rule
-(classical, not read) after the shift ``s = t + M``, which makes the origin
-feasible, so no first phase is needed; the number of faces is not limited by
-the method. A region is a convex polytope; a non-convex region is not
-provided.
+closed form. A region without an interior has probability zero; when the group
+is built every region is tested by the Chebyshev-ball linear program (derived
+here): with unit normals ``u_i`` and offsets ``beta_i = c_i / |a_i|`` maximise
+``t`` subject to ``u_i . x + t <= beta_i`` with ``x`` free and ``t`` at most a
+cap; ``t`` is the radius of the largest ball inside the region. The program is
+solved by a dense simplex method with Bland's rule (classical, not read) after
+the shift ``s = t + shift``, which makes the origin feasible, so no first
+phase is needed; the number of faces is not limited by the method. Two passes
+decide the interior. First ``shift = M = 1 + max |beta_i|`` with the cap
+``M``: the region has an interior when ``t > 1e-12 M``. If that fails, the
+program is solved again around its own optimum ``x*`` (``beta_i`` replaced by
+``beta_i - u_i . x*``, shift ``1 + max(0, -min beta_i)``, cap 1) so that the
+position of the region relative to the origin and redundant faces far away do
+not set the scale; the region then has an interior when ``t > 1e-14 (1 +
+max |beta_i|)``, the maximum over the faces within distance 4 of ``x*`` (the
+faces that can bind, whose rounding sets the noise). A unit box up to about
+1e13 from the origin, a box ``[0, 1] x [0, 1e15]`` and a redundant face at
+1e13 are therefore accepted; a region whose inscribed radius is below
+``1e-14`` times the offsets of its binding faces (a box of side 1e-9 at 1e6,
+about 8 ulps, is refused) is refused with a message that says the interior
+could not be confirmed at that scale, which covers an empty set, a flat set
+and a set too thin to resolve. An offset so large that the program overflows
+(about 1e308) is refused with ``ValueError``. A region is a convex polytope; a
+non-convex region is not provided.
 
 *What the tests check.* ``tests/test_risk_conformity_polytope_lot.py`` compares
 a lot of boxes with the lot of scalar items of
@@ -107,49 +121,47 @@ Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
 
 _TOLERANCE = 1e-12
+_SECOND_TOLERANCE = 1e-14
 _PIVOT = 1e-12
+_NEAR = 4.0
 
 
-def _chebyshev_radius(region: Polyhedron) -> float:
-    """Return the radius of the largest ball inside a polytope, relative.
+def _simplex(
+    units: Sequence[Sequence[float]], betas: Sequence[float], shift: float, cap: float
+) -> tuple[float, list[float]]:
+    """Maximise the inscribed radius ``t`` of ``u_i . x + t <= beta_i``.
 
-    Maximises ``t`` subject to ``u_i . x + t <= beta_i`` (unit normals
-    ``u_i``, ``beta_i = c_i / |a_i|``), with ``t`` at most ``M = 1 + max
-    |beta_i|``, by a dense simplex method with Bland's rule on the shifted
-    variable ``s = t + M`` and ``x = x_plus - x_minus`` (all variables
-    non-negative); every right-hand side ``beta_i + M`` is then at least one
-    and the slack basis is feasible.
+    The variable is ``s = t + shift`` with ``s <= shift + cap`` and
+    ``x = x_plus - x_minus`` (all variables non-negative); with
+    ``shift >= 1 - min beta_i`` every right-hand side ``beta_i + shift`` is at
+    least one and the slack basis is feasible. The program is bounded by
+    construction, so a pivot column without a positive entry can only come from
+    rounding and ends the iteration at the current (feasible) value.
 
     Args:
-        region: The polytope.
+        units: Unit normals ``u_i``.
+        betas: Offsets ``beta_i``.
+        shift: Shift of ``t``.
+        cap: Largest value of ``t``.
 
     Returns:
-        ``t_star / M``: the inscribed radius relative to the largest length
-        ``M`` of the problem (zero or negative for an empty set).
+        ``(t, x)``: the radius found and the centre of its ball.
 
     Raises:
-        ValueError: If a normal is too small to scale its offset or the
-            simplex method does not finish.
+        ValueError: If a right-hand side overflows or the simplex method does
+            not finish.
 
     References:
         [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
         evaluated beyond the linear program (classical, not read).
 
     """
-    k = region.dimension
-    units: list[list[float]] = []
-    betas: list[float] = []
-    for normal, b in zip(region.normals, region.offsets, strict=True):
-        norm = math.hypot(*normal)
-        beta = b / norm
-        if not math.isfinite(beta):
-            raise ValueError("a normal is too small to scale its offset")
-        units.append([v / norm for v in normal])
-        betas.append(beta)
-    big = 1.0 + max(abs(x) for x in betas)
+    k = len(units[0])
     cons = [[*u, *(-v for v in u), 1.0] for u in units]
     cons.append([0.0] * (2 * k) + [1.0])
-    rhs = [x + big for x in betas] + [2.0 * big]
+    rhs = [x + shift for x in betas] + [shift + cap]
+    if not all(math.isfinite(v) for v in rhs):
+        raise ValueError("an offset is too large to check the interior")
     m, nv = len(cons), 2 * k + 1
     tab = [
         row + [1.0 if j == i else 0.0 for j in range(m)] + [rhs[i]]
@@ -160,7 +172,7 @@ def _chebyshev_radius(region: Polyhedron) -> float:
     for _ in range(50_000):
         enter = next((j for j in range(nv + m) if obj[j] < -_PIVOT), -1)
         if enter < 0:
-            return (obj[-1] - big) / big
+            break
         leave = -1
         best = math.inf
         for i in range(m):
@@ -176,7 +188,7 @@ def _chebyshev_radius(region: Polyhedron) -> float:
                 ):
                     best, leave = ratio, i
         if leave < 0:
-            raise ValueError("the interior check found an unbounded program")
+            break
         piv = tab[leave][enter]
         tab[leave] = [v / piv for v in tab[leave]]
         for i in range(m):
@@ -186,28 +198,60 @@ def _chebyshev_radius(region: Polyhedron) -> float:
         f = obj[enter]
         obj = [v - f * w for v, w in zip(obj, tab[leave], strict=True)]
         basis[leave] = enter
-    raise ValueError("the interior check did not finish")
+    else:
+        raise ValueError("the interior check did not finish")
+    value = [0.0] * (nv + m)
+    for i, j in enumerate(basis):
+        value[j] = tab[i][-1]
+    centre = [value[j] - value[k + j] for j in range(k)]
+    return obj[-1] - shift, centre
 
 
 def _has_interior(region: Polyhedron) -> bool:
-    """Return whether a polytope has an interior, by a linear program.
+    """Return whether a polytope has an interior that can be confirmed.
+
+    Normalises the inequalities (norm by :func:`math.hypot`) and decides by two
+    passes of :func:`_simplex`: ``t > 1e-12 M`` with ``M = 1 + max |beta_i|``
+    and, when that fails, ``t > 1e-14 (1 + max |beta_i|)`` after re-centring
+    on the first optimum, the maximum taken over the faces within distance 4
+    of the centre (see the module docstring).
 
     Args:
         region: The polytope.
 
     Returns:
-        ``True`` when the inscribed radius exceeds ``1e-12`` times the largest
-        length of the problem.
+        ``True`` when an interior is confirmed.
 
     Raises:
-        ValueError: If the linear program cannot be formed or solved.
+        ValueError: If a normal is too small to scale its offset, an offset is
+            too large for the program, or the simplex method does not finish.
 
     References:
         [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
         evaluated beyond the linear program (classical, not read).
 
     """
-    return _chebyshev_radius(region) > _TOLERANCE
+    units: list[list[float]] = []
+    betas: list[float] = []
+    for normal, b in zip(region.normals, region.offsets, strict=True):
+        norm = math.hypot(*normal)
+        beta = b / norm
+        if not math.isfinite(beta):
+            raise ValueError("a normal is too small to scale its offset")
+        units.append([v / norm for v in normal])
+        betas.append(beta)
+    big = 1.0 + max(abs(x) for x in betas)
+    radius, centre = _simplex(units, betas, big, big)
+    if radius > _TOLERANCE * big:
+        return True
+    moved = [
+        beta - math.fsum(a * c for a, c in zip(u, centre, strict=True))
+        for u, beta in zip(units, betas, strict=True)
+    ]
+    shift = 1.0 + max(0.0, -min(moved))
+    radius, _ = _simplex(units, moved, shift, 1.0)
+    near = [abs(b) for b, d in zip(betas, moved, strict=True) if d <= _NEAR]
+    return radius > _SECOND_TOLERANCE * (1.0 + max(near, default=0.0))
 
 
 @dataclass(frozen=True)
@@ -228,8 +272,9 @@ class PolytopeLotItem:
 
     Raises:
         ValueError: If a region is not a :class:`probstat.risk.Polyhedron` or
-            has no interior, a size disagrees, a covariance is not symmetric
-            positive definite or ``count`` is not an integer of at least 1.
+            has no interior that can be confirmed, a size disagrees, a
+            covariance is not symmetric positive definite or ``count`` is not
+            an integer of at least 1.
 
     References:
         [EQ-MEAS-CONF-130].
@@ -261,9 +306,13 @@ class PolytopeLotItem:
         if self.acceptance.dimension != k:
             raise ValueError("tolerance and acceptance must have one dimension")
         if not _has_interior(self.tolerance):
-            raise ValueError("the tolerance polytope is empty or has no interior")
+            raise ValueError(
+                "the tolerance polytope has no interior that can be confirmed"
+            )
         if not _has_interior(self.acceptance):
-            raise ValueError("the acceptance polytope is empty or has no interior")
+            raise ValueError(
+                "the acceptance polytope has no interior that can be confirmed"
+            )
         object.__setattr__(
             self, "prior_mean", _vector(self.prior_mean, "prior_mean", k)
         )

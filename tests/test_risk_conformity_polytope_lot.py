@@ -718,7 +718,7 @@ class PolytopeLotRotatedBoxOracleTests(unittest.TestCase):
         n2, n3 = 3, 2
         g2 = rotated_box_item(rotation_2d(0.6), *spec2, n2)
         g3 = rotated_box_item(rotation_3d(0.4, 0.9), *spec3, n3)
-        got = polytope_lot_risks([g2, g3], lattice_copies=4)
+        got = polytope_lot_risks([g2, g3], lattice_copies=8)
         pa2, pc2, pj2 = box_oracle(*spec2)
         pa3, pc3, pj3 = box_oracle(*spec3)
         pa, pc, pj = pa2**n2 * pa3**n3, pc2**n2 * pc3**n3, pj2**n2 * pj3**n3
@@ -916,6 +916,58 @@ class PolytopeLotInteriorTests(unittest.TestCase):
             region = Polyhedron(tuple(rows_f), tuple(offs_f))
             self.assertEqual(_has_interior(region), expect, msg=label)
             self.assertEqual(_fm_has_interior(rows_f, offs_f), expect, msg=label)
+
+    def test_conditioning_scale_and_overflow_cases(self) -> None:
+        """Near-identical rows, far and long boxes, far redundant rows, overflow."""
+        # two almost identical half spaces: a region close to a half space
+        pair = Polyhedron(
+            ((1.0, 0.3, 0.3), (1.0 + 1e-9, 0.3 + 1e-6, 0.3 + 1e-6)), (0.0, 0.0)
+        )
+        self.assertTrue(_has_interior(pair))
+        rng = random.Random(20261204)
+        for _ in range(200):
+            v = [rng.gauss(0.0, 1.0) for _ in range(3)]
+            eps = 10.0 ** rng.uniform(-9.0, -4.0)
+            w = [x + eps * rng.gauss(0.0, 1.0) for x in v]
+            self.assertTrue(
+                _has_interior(Polyhedron((tuple(v), tuple(w)), (0.0, 0.0))),
+                msg=(v, w),
+            )
+        # unit boxes far from the origin, a long side, a far redundant row
+        cov = ((0.04, 0.0), (0.0, 0.04))
+        want = (2.0 * _PHI(2.5) - 1.0) ** 2
+        for x0 in (6e11, 1e13):
+            box = Polyhedron.box([x0, x0], [x0 + 1.0, x0 + 1.0])
+            self.assertTrue(_has_interior(box), msg=x0)
+            centre = (x0 + 0.5, x0 + 0.5)
+            got = polyhedron_probability(box, centre, cov).value
+            self.assertLess(abs(got - want), 1e-3, msg=x0)
+        self.assertTrue(_has_interior(Polyhedron.box([0.0, 0.0], [1.0, 1e15])))
+        redundant = Polyhedron(
+            ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0)),
+            (1.0, 0.0, 1.0, 0.0, 1e13),
+        )
+        self.assertTrue(_has_interior(redundant))
+        # what stays refused: a unit box at 1e15 (the interior cannot be
+        # resolved against offsets of 1e15), a box of side 1e-9 at 1e6, and
+        # sets that are flat at large offsets
+        self.assertFalse(
+            _has_interior(Polyhedron.box([1e15, 1e15], [1e15 + 2, 1e15 + 2]))
+        )
+        self.assertFalse(_has_interior(Polyhedron.box([1e6, 0.0], [1e6 + 1e-9, 1.0])))
+        flat = Polyhedron(
+            ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)), (1e12, -1e12, 1.0, 0.0)
+        )
+        self.assertFalse(_has_interior(flat))
+        with self.assertRaisesRegex(ValueError, "confirmed"):
+            PolytopeLotItem(flat, flat, (0.0, 0.0), _eye(2), _eye(2))
+        # offsets near the overflow limit raise ValueError and not NaN
+        for bad in (
+            Polyhedron(((1.0, 0.0), (0.0, 1.0)), (1e308, 1.0)),
+            Polyhedron.box([-1e308, 0.0], [1.0, 1.0]),
+        ):
+            with self.assertRaisesRegex(ValueError, "too large"):
+                _has_interior(bad)
 
     def test_random_small_regions_agree_with_elimination(self) -> None:
         """Random plane and space regions of 3 to 6 inequalities: program == oracle."""
