@@ -18035,6 +18035,51 @@ derivative through `x~ = x_0 + (g - g_0)` with `g = c sum_k L_ik u_k`
   `methodlab.summarize`, `methodlab.check_unbiasedness`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
 
+### EQ-MLAB-MCSE-003 — Variance of a Pareto law with finite variance
+
+`Var[X] = a / ((a - 1)^2 (a - 2))` for the Pareto law with scale 1 and shape
+`a > 2`, whose mean is `a / (a - 1)`; the fourth moment is infinite for
+`a <= 4`.
+
+- Domain: `a > 2`.
+- Meaning: the analytic spread of the heavy-tailed case of the stochastic
+  calibration suite (shape 3: mean `3/2`, variance `3/4`), against which the
+  empirical spread of the replicate means is compared; with an infinite
+  fourth moment the sample variance converges slowly, which is why a
+  normal-theory interval can undercover at small `n`.
+- Code: `benchmarks/stochastic_calibration.py::pareto_variance`.
+- Source: classical closed form, not read in a source.
+
+### EQ-MLAB-MCSE-004 — Variance of the mean of a stationary AR(1) chain
+
+`Var[X_bar] = (1 / n) (1 + 2 sum_(k=1)^(n-1) (1 - k / n) rho^k)` for unit
+marginal variance and autocovariance `rho^|k|`; for large `n` this is
+`(1 / n) (1 + rho) / (1 - rho)`.
+
+- Domain: `|rho| < 1`, `n >= 1`.
+- Meaning: the true variance of the sample mean of a dependent chain, about
+  nineteen times the IID value `1 / n` at `rho = 0.9`; the negative control
+  of the stochastic calibration suite reports the IID value and so
+  understates the spread by a factor of about four in standard deviation.
+- Code: `benchmarks/stochastic_calibration.py::ar1_mean_variance`.
+- Source: derived here by summing the autocovariances in
+  `Var[X_bar] = n^-2 sum_(i,j) rho^|i-j|`; checked in the tests against the
+  double sum.
+
+### EQ-MLAB-MCSE-005 — Exact coverage of a binomial interval procedure
+
+`C(p) = sum_(k=0)^n P(K = k) 1{l(k) <= p <= u(k)}` with `K` binomial `(n, p)`
+and `P(K = k) = binom(n, k) p^k (1 - p)^(n - k)`.
+
+- Domain: `n >= 1`, `0 < p < 1`, interval limits `l(k) <= u(k)` for each
+  count `k`.
+- Meaning: the coverage that an interval procedure for a binomial
+  probability actually has at one `p`, free of simulation error; the
+  stochastic calibration suite uses it to compare the empirical coverage of
+  the Wilson and Wald intervals at `p = 1e-3`, `n = 2000`.
+- Code: `benchmarks/stochastic_calibration.py::exact_binomial_coverage`.
+- Source: classical definition of coverage, not read in a source.
+
 ### EQ-MLAB-MCSE-002 — Standard error of a sample variance without normality
 
 `Var[S^2] = (mu_4 - (R - 3) / (R - 1) sigma^4) / R`, estimated with the
