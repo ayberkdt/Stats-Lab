@@ -141,6 +141,12 @@ combination) of a split-plot design, and a coordinate exchange for the D
 criterion over split-split-plot layouts with whole-plot, sub-plot and run
 factors.
 
+``split_plot_exchange_criteria`` (experimental) searches exact split-plot
+designs for the E, G and c criteria by a coordinate exchange that compares
+criterion values only (random restarts, never worse than the start), and
+maximizes the prediction variance over a box or a ball by a multistart
+compass search.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -1056,6 +1062,13 @@ from .split_plot_criteria import (
     split_split_plot_gls,
     split_split_plot_information,
 )
+from .split_plot_exchange_criteria import (
+    SplitPlotEGCResult,
+    SplitPlotGMaximum,
+    split_plot_egc_exchange,
+    split_plot_egc_improve,
+    split_plot_g_maximum,
+)
 from .split_plot_further_criteria import (
     SplitPlotGResult,
     SplitSplitPlotExchangeResult,
@@ -1720,6 +1733,8 @@ __all__ = [
     "split_split_plot_d_criterion",
     "split_split_plot_gls",
     "split_split_plot_information",
+    "SplitPlotEGCResult",
+    "SplitPlotGMaximum",
     "SplitPlotGResult",
     "SplitSplitPlotExchangeResult",
     "region_grid",
@@ -1727,6 +1742,9 @@ __all__ = [
     "split_plot_e_criterion",
     "split_plot_g_criterion",
     "split_split_plot_exchange",
+    "split_plot_egc_exchange",
+    "split_plot_egc_improve",
+    "split_plot_g_maximum",
     "split_plot_coordinate_exchange",
     "split_plot_d_criterion",
     "split_plot_information",
