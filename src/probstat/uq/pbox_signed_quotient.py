@@ -15,15 +15,24 @@ p-boxes, a lower and an upper bound of ``P(X / Y <= z)``.
   are the p-box bounds of ``X`` at 0 (no dependence enters).
 * ``z > 0``: ``X - z Y = X + V`` with ``V = -z Y``; ``z < 0``:
   ``X - z Y = X + V`` with ``V = |z| Y``. In both cases the event is
-  ``{X + V <= 0}`` and the p-box of ``V`` follows from that of ``Y`` by a
-  positive scaling (and a negation), the scaled ends being rounded outward
-  when the product is not exact, so the bounds stay valid in floating point.
-* The distribution function of the sum of two variables with given marginals
-  is bounded by the Frechet inequalities ``P(A and B) >= P(A) + P(B) - 1`` and
+  ``{X + V <= 0}``.
+* The Frechet inequalities ``P(A and B) >= P(A) + P(B) - 1`` and
   ``P(A or B) <= P(A) + P(B)`` applied to ``{X <= t, V <= -t}`` and its
-  complement. That routine already exists and is reused unchanged:
-  :func:`probstat.uq.interval_pbox.frechet_cdf_bounds` with
-  ``operation="sum"``, evaluated at the threshold 0.
+  complement give, for p-box marginals, the lower bound
+  ``sup_t max(0, F_lo(t) + G_lo(-t) - 1)`` and the upper bound
+  ``inf_t min(1, F_up(t) + G_up(-t))``. The supremum and the infimum are taken
+  exactly over the finitely many constant pieces of the step functions (the
+  breakpoints, the midpoints between them and a point beyond each end), as in
+  :func:`probstat.uq.interval_pbox.frechet_cdf_bounds` for a sum.
+* **Exact comparisons.** Every cell end and the threshold ``z`` are floats,
+  taken at their exact values: all comparisons ``x <= t`` and ``z y_j >= t``
+  are decided in rational arithmetic (``fractions.Fraction``), never on a
+  rounded product. Hence the bounds are valid and sharp at thresholds that lie
+  within an ulp of a ratio of two cell ends (``z = 1.0 / 3.0`` against the
+  ends 1 and 3 is below 1/3 and the event ``1 / 3 <= z`` is false). The cost
+  is that the routine of :mod:`probstat.uq.interval_pbox` is not called; the
+  tests compare the two (the new bounds are inside the float routine's and
+  equal to them away from ties).
 
 **Derived here** (EQ-MEAS-GUM-121): an explicit coupling that attains each
 bound for two discrete marginals of equal-weight atoms. With ``N`` the least
@@ -33,13 +42,12 @@ sub-atoms (a copula that is a piecewise measure-preserving map of the
 quantile levels). At a threshold ``t*`` chosen among the atoms the tail of
 one variable beyond ``t*`` is paired, countermonotonically, with the block of
 the other variable immediately below its threshold, and the remaining
-sub-atoms are paired in order; the probability of ``{X + V <= 0}`` of that
-coupling is meant to be the Frechet bound (lower bound: ``P(X <= t*) +
-P(V <= -t*) - 1``; upper bound: ``P(X <= t*) + P(V < -t*)``), which is a
-claim that the tests check and that is not proved here for every pair of
-laws. The tests construct these couplings and compare their probability with
-the bound, and also compare both bounds with the minimum and the maximum over
-all permutations for equal atom counts (a brute-force independent route).
+sub-atoms are paired in order. The record of EQ-MEAS-GUM-121 proves, in exact
+arithmetic, that the probability of ``{X + V <= 0}`` of that coupling is the
+bound; the tests recount it from the constructed pairs with exact rational
+comparisons, compare it with an independent optimum (a maximum bipartite
+matching written in the test) and with the minimum and the maximum over all
+permutations.
 
 **Classical and not read:** the Frechet inequalities; that the pointwise
 Frechet bounds of a sum are sharp for any marginals (Makarov, Ruschendorf) is
@@ -58,6 +66,10 @@ match the refusal of :mod:`probstat.uq.pbox_infinite`. The numerator may
 have any sign and cell ends of either infinity; the divisor's right ends may
 be ``+inf``. The thresholds must be finite. The bounds are valid only for the
 marginals stated; they say nothing about a joint law with other marginals.
+When the divisor's p-box reaches ``+inf`` the bounds jump at ``z = 0``: the
+last divisor cell may lie arbitrarily far out, so the quotient bound for
+``z`` just above 0 can exceed ``P(X <= 0)`` while the bound at ``z = 0`` is
+exactly that of ``X``; the bounds are still nondecreasing in ``z``.
 
 References:
     [EQ-MEAS-GUM-120], [EQ-MEAS-GUM-121], [EQ-MEAS-GUM-045],
@@ -73,7 +85,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .interval_pbox import CdfBounds, PBox, frechet_cdf_bounds, pbox_negate
+from .interval_pbox import CdfBounds, PBox
 
 __all__ = [
     "SignedQuotientCoupling",
@@ -82,6 +94,8 @@ __all__ = [
 ]
 
 _MAX_SUBATOMS = 2_000_000
+
+Key = Fraction | float
 
 
 def _require_positive_divisor(y: PBox) -> None:
@@ -108,52 +122,109 @@ def _require_positive_divisor(y: PBox) -> None:
         raise ValueError("a divisor cell concentrated at +inf is not allowed")
 
 
-def _scale(c: float, v: float, *, up: bool) -> float:
-    """Return ``c * v`` for ``c > 0`` and ``v > 0``, rounded outward if inexact.
+def _exact(values: Sequence[float], scale: Fraction | None = None) -> list[Key]:
+    """Return exact keys of float values, optionally multiplied by a scale.
 
     Args:
-        c: Positive scale.
-        v: Positive finite or ``+inf`` value.
-        up: Round up (for a right end) instead of down (for a left end).
+        values: Floats, possibly infinite.
+        scale: Positive rational multiplier or ``None`` for 1.
 
     Returns:
-        The float product when it is exact, otherwise its neighbour in the
-        requested direction; ``+inf`` for an infinite ``v``.
+        ``Fraction(v)`` (times the scale) for a finite value and the float
+        infinity itself otherwise; the order of the input is kept.
 
     References:
-        [EQ-MEAS-GUM-120]. The product is evaluated.
+        [EQ-MEAS-GUM-120]. The products are evaluated exactly.
 
     """
-    if math.isinf(v):
-        return v
-    q = c * v
-    if math.isinf(q):
-        return q if up else math.nextafter(q, 0.0)
-    if Fraction(q) == Fraction(c) * Fraction(v):
-        return q
-    return math.nextafter(q, math.inf if up else 0.0)
+    out: list[Key] = []
+    for v in values:
+        if math.isinf(v):
+            out.append(v)
+        else:
+            q = Fraction(v)
+            out.append(q if scale is None else q * scale)
+    return out
 
 
-def _scaled_term(y: PBox, z: float) -> PBox:
-    """Return the p-box of ``V`` with ``X - z Y = X + V``.
+def _candidates(breaks: Sequence[Key]) -> list[Fraction]:
+    """Return one exact point in every constant piece of step functions.
 
     Args:
+        breaks: Finite exact breakpoints.
+
+    Returns:
+        The breakpoints, the midpoints between neighbours and a point beyond
+        each end; ``[0]`` when there is no breakpoint.
+
+    References:
+        [EQ-MEAS-GUM-045]. No mathematical equation is evaluated.
+
+    """
+    pts = sorted({Fraction(b) for b in breaks if not isinstance(b, float)})
+    if not pts:
+        return [Fraction(0)]
+    out = list(pts)
+    out.extend((a + b) / 2 for a, b in zip(pts, pts[1:], strict=False))
+    out.append(pts[0] - 1)
+    out.append(pts[-1] + 1)
+    return out
+
+
+def _frechet_at_zero(x: PBox, y: PBox, z: float) -> tuple[float, float]:
+    """Return the Frechet bounds of ``P(X + V <= 0)`` with exact comparisons.
+
+    Args:
+        x: P-box of ``X``.
         y: P-box of the positive divisor.
-        z: Nonzero threshold.
+        z: Nonzero finite threshold; ``V = -z Y`` for ``z > 0`` and
+            ``V = |z| Y`` for ``z < 0``.
 
     Returns:
-        The p-box of ``-z Y`` for ``z > 0`` and of ``|z| Y`` for ``z < 0``.
+        ``(lower, upper)`` of ``P(X / Y <= z)``.
 
     References:
-        [EQ-MEAS-GUM-120]. The scaling is evaluated.
+        [EQ-MEAS-GUM-120]. The bounds are evaluated.
 
     """
-    c = abs(z)
-    scaled = PBox(
-        tuple(_scale(c, v, up=False) for v in y.lower),
-        tuple(_scale(c, v, up=True) for v in y.upper),
-    )
-    return pbox_negate(scaled) if z > 0.0 else scaled
+    nx, ny = x.n, y.n
+    c = Fraction(abs(z))
+    xu, xl = _exact(x.upper), _exact(x.lower)
+    zyl, zyu = _exact(y.lower, c), _exact(y.upper, c)
+    pos = z > 0.0
+
+    def finite(keys: Sequence[Key], sign: int) -> list[Key]:
+        """Return the finite keys times a sign.
+
+        Args:
+            keys: Exact keys, possibly infinite.
+            sign: ``1`` or ``-1``.
+
+        Returns:
+            The finite entries multiplied by the sign.
+
+        References:
+            [EQ-MEAS-GUM-120]. No mathematical equation is evaluated.
+
+        """
+        return [sign * v for v in keys if not isinstance(v, float)]
+
+    # Breakpoints in t: the ends of X, and the t at which P(V <= -t) changes
+    # (V = -z Y for z > 0, V = |z| Y for z < 0).
+    lower_breaks = finite(xu, 1) + (finite(zyl, 1) if pos else finite(zyu, -1))
+    upper_breaks = finite(xl, 1) + (finite(zyu, 1) if pos else finite(zyl, -1))
+    total = nx * ny
+    best_lower = 0
+    for t in _candidates(lower_breaks):
+        fx = bisect_right(xu, t)
+        g = ny - bisect_left(zyl, t) if pos else bisect_right(zyu, -t)
+        best_lower = max(best_lower, fx * ny + g * nx - total)
+    best_upper = total
+    for t in _candidates(upper_breaks):
+        fx = bisect_right(xl, t)
+        g = ny - bisect_left(zyu, t) if pos else bisect_right(zyl, -t)
+        best_upper = min(best_upper, fx * ny + g * nx)
+    return float(Fraction(best_lower, total)), float(Fraction(best_upper, total))
 
 
 def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> CdfBounds:
@@ -161,9 +232,10 @@ def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> Cdf
 
     ``Y > 0`` gives ``{X / Y <= z} = {X - z Y <= 0}``. For ``z = 0`` this is
     ``{X <= 0}``; otherwise it is ``{X + V <= 0}`` with ``V = -z Y`` (``z >
-    0``) or ``V = |z| Y`` (``z < 0``), and the Frechet bounds of a sum
-    (:func:`probstat.uq.frechet_cdf_bounds`, ``operation="sum"``) are taken at
-    the threshold 0 for the p-boxes of ``X`` and ``V``.
+    0``) or ``V = |z| Y`` (``z < 0``), and the Frechet bounds of a sum are
+    taken at the threshold 0 for the p-boxes of ``X`` and ``V``, with every
+    comparison decided exactly on the float values of the cell ends and of
+    ``z``.
 
     Args:
         x: P-box of ``X``; any sign, ends possibly infinite.
@@ -177,15 +249,14 @@ def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> Cdf
 
     Raises:
         ValueError: If the divisor's support reaches zero, a divisor cell is
-            concentrated at ``+inf``, a threshold is not finite or the
-            product of the cell counts is too large for the Frechet routine.
+            concentrated at ``+inf`` or a threshold is not finite.
 
     Equation:
         [EQ-MEAS-GUM-120].
 
     References:
-        [EQ-MEAS-GUM-120]; [EQ-MEAS-GUM-045] (Frechet bounds of a sum, reused);
-        derived here.
+        [EQ-MEAS-GUM-120]; [EQ-MEAS-GUM-045] (Frechet bounds of a sum, the
+        same pieces); derived here.
 
     """
     _require_positive_divisor(y)
@@ -198,8 +269,7 @@ def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> Cdf
         if z == 0.0:
             lo, up = x.cdf_bounds(0.0)
         else:
-            b = frechet_cdf_bounds(x, _scaled_term(y, z), [0.0], operation="sum")
-            lo, up = b.lower[0], b.upper[0]
+            lo, up = _frechet_at_zero(x, y, z)
         lower.append(lo)
         upper.append(up)
     return CdfBounds(pts, tuple(lower), tuple(upper))
@@ -213,9 +283,10 @@ class SignedQuotientCoupling:
         z: Threshold of the event ``{X / Y <= z}``.
         bound: ``"lower"`` or ``"upper"``.
         threshold: The point ``t*`` of the construction, a value of ``X`` or
-            the negative of a value of ``V = -z Y`` or ``|z| Y``.
+            the negative of a value of ``V = -z Y`` or ``|z| Y``, as a float
+            (``t*`` itself is rational; the float is its nearest value).
         pairs: The ``N`` equally likely pairs ``(x, y)``.
-        probability: Fraction of the pairs with ``x / y <= z``.
+        probability: Fraction of the pairs with ``x <= z y`` decided exactly.
 
     References:
         [EQ-MEAS-GUM-121]. No mathematical equation is evaluated.
@@ -263,9 +334,10 @@ def signed_quotient_extremal_coupling(
 
     ``X`` and ``Y`` are discrete with equal-weight atoms (``n`` and ``m`` of
     them, ``Y > 0``). With ``V = -z Y`` (``z > 0``) or ``|z| Y`` (``z < 0``)
-    and ``N = lcm(n, m)`` sub-atoms ordered by value, let ``cx`` count the
-    sub-atoms of ``X`` that are at most ``t`` and ``cv`` those of ``V`` at
-    most ``-t`` (lower bound) or below ``-t`` (upper bound).
+    and ``N = lcm(n, m)`` sub-atoms ordered by exact value, let ``cx`` count
+    the sub-atoms of ``X`` that are at most ``t`` and ``cv`` those of ``V`` at
+    most ``-t`` (lower bound) or below ``-t`` (upper bound). All comparisons
+    are exact on the float values.
 
     * Lower bound: ``t*`` maximises ``cx + cv - N``, which is at least 0
       (at ``t = max x`` it equals ``cv``); the bound is that value over
@@ -280,10 +352,9 @@ def signed_quotient_extremal_coupling(
       lowest of ``V`` with the ``cv`` of ``X`` just above the lowest ``cx``,
       and the rest in order.
 
-    Whether the pairs outside the lower (upper) bound's event really have a
-    sum above (at most) 0 is a property of the optimal ``t*`` that this
-    function does not assume: the returned probability is counted from the
-    constructed pairs, and the tests compare it with the bound.
+    The record of EQ-MEAS-GUM-121 proves that the probability of the
+    constructed coupling is the bound. The returned probability is counted
+    from the constructed pairs (exactly), not taken from the bound.
 
     Args:
         x_atoms: Equal-weight atoms of ``X`` (any sign).
@@ -318,33 +389,34 @@ def signed_quotient_extremal_coupling(
     if big > _MAX_SUBATOMS:
         raise ValueError(f"{big} sub-atoms exceed {_MAX_SUBATOMS}")
     sx, sv = big // n, big // m
-    c = abs(z)
-    vy = sorted((-c * v if z > 0.0 else c * v, v) for v in ys)
+    c = Fraction(abs(z))
+    xq = [Fraction(v) for v in xs]
+    vy = sorted(((-c * Fraction(v) if z > 0.0 else c * Fraction(v)), v) for v in ys)
     ws = [p[0] for p in vy]
-    candidates = sorted(set(xs) | {-w for w in ws})
+    candidates = sorted(set(xq) | {-w for w in ws})
     best_t = candidates[0]
-    best = None
+    best: int | None = None
     for t in candidates:
-        cx = bisect_right(xs, t) * sx
+        cx = bisect_right(xq, t) * sx
         cv = (bisect_right(ws, -t) if bound == "lower" else bisect_left(ws, -t)) * sv
         score = cx + cv - big if bound == "lower" else -(cx + cv)
         if best is None or score > best:
             best, best_t = score, t
-    cx = bisect_right(xs, best_t) * sx
+    cx = bisect_right(xq, best_t) * sx
+    perm = list(range(big))
     if bound == "lower":
         cv = bisect_right(ws, -best_t) * sv
-        perm = list(range(big))
         for i in range(big - cx):
             perm[cx + i] = cv - 1 - i
         for j in range(big - cv):
             perm[cx - 1 - j] = cv + j
     else:
         cv = bisect_left(ws, -best_t) * sv
-        perm = list(range(big))
         for i in range(cx):
             perm[i] = cv + cx - 1 - i
         for j in range(cv):
             perm[cx + j] = cv - 1 - j
     pairs = tuple((xs[k // sx], vy[perm[k] // sv][1]) for k in range(big))
-    hit = sum(1 for a, b in pairs if a / b <= z)
-    return SignedQuotientCoupling(z, bound, best_t, pairs, hit / big)
+    fz = Fraction(z)
+    hit = sum(1 for a, b in pairs if Fraction(a) <= fz * Fraction(b))
+    return SignedQuotientCoupling(z, bound, float(best_t), pairs, hit / big)

@@ -16,10 +16,13 @@ with ``FX-``. The oracles are:
   binomial standard errors. A simulation is never an expected value;
 * brute force written in this file: the minimum and the maximum of
   ``P(X / Y <= z)`` over every permutation (every coupling of two laws of
-  ``n`` equally likely atoms, by the Birkhoff-von Neumann theorem), and the
-  probability of the explicit extremal couplings of
-  :func:`probstat.uq.signed_quotient_extremal_coupling`;
-* exact point masses.
+  ``n`` equally likely atoms, by the Birkhoff-von Neumann theorem), and for
+  any atom counts a maximum bipartite matching on ``lcm(n, m)`` sub-atoms
+  with the event decided by ``Fraction`` comparisons, against which both the
+  bounds and the exact probability of the explicit extremal couplings of
+  :func:`probstat.uq.signed_quotient_extremal_coupling` are compared, also at
+  thresholds one ulp from a ratio of two atoms;
+* exact point masses, at representable and at inexact quotients.
 
 References:
     [EQ-MEAS-GUM-120], [EQ-MEAS-GUM-121], [EQ-MEAS-GUM-045],
@@ -34,6 +37,7 @@ import math
 import random
 import unittest
 from bisect import bisect_right
+from fractions import Fraction
 from statistics import NormalDist
 
 from probstat.distributions import Exponential, Normal, Uniform
@@ -102,6 +106,115 @@ def _close(a: float, b: float) -> bool:
     return abs(a - b) <= REL * max(1.0, abs(a), abs(b))
 
 
+def _event(x: float, y: float, z: float) -> bool:
+    """Decide ``x / y <= z`` for ``y > 0`` exactly on the float values.
+
+    Args:
+        x: Numerator value.
+        y: Positive divisor value.
+        z: Threshold.
+
+    Returns:
+        ``True`` if ``x <= z y`` in rational arithmetic.
+
+    References:
+        No mathematical equation is evaluated in the library; test oracle.
+
+    """
+    return Fraction(x) <= Fraction(z) * Fraction(y)
+
+
+def _max_matching(adj: list[list[int]], right: int) -> int:
+    """Return the size of a maximum bipartite matching (augmenting paths).
+
+    Args:
+        adj: ``adj[i]`` lists the right vertices joined to left vertex ``i``.
+        right: Number of right vertices.
+
+    Returns:
+        The matching size.
+
+    References:
+        No mathematical equation is evaluated in the library; test oracle.
+
+    """
+    match = [-1] * right
+
+    def try_vertex(u: int, seen: list[bool]) -> bool:
+        """Find an augmenting path from the left vertex ``u``.
+
+        Args:
+            u: Left vertex.
+            seen: Right vertices already tried in this search.
+
+        Returns:
+            ``True`` if the matching grew.
+
+        References:
+            No mathematical equation is evaluated in the library; test oracle.
+
+        """
+        for v in adj[u]:
+            if not seen[v]:
+                seen[v] = True
+                if match[v] < 0 or try_vertex(match[v], seen):
+                    match[v] = u
+                    return True
+        return False
+
+    return sum(1 for u in range(len(adj)) if try_vertex(u, [False] * right))
+
+
+def _exact_range(
+    xs: list[float], ys: list[float], z: float
+) -> tuple[Fraction, Fraction]:
+    """Return the exact minimum and maximum of ``P(X / Y <= z)`` over couplings.
+
+    The laws have equal-weight atoms. With ``N = lcm(n, m)`` sub-atoms a
+    coupling is a perfect matching of the complete bipartite graph, so the
+    maximum is the largest matching inside the event graph and the minimum is
+    ``(N - largest matching inside the complement) / N``.
+
+    Args:
+        xs: Atoms of the numerator.
+        ys: Positive atoms of the divisor.
+        z: Threshold.
+
+    Returns:
+        ``(minimum, maximum)`` as fractions.
+
+    References:
+        No mathematical equation is evaluated in the library; test oracle.
+
+    """
+    n, m = len(xs), len(ys)
+    big = n * m // math.gcd(n, m)
+    left = [xs[k // (big // n)] for k in range(big)]
+    right = [ys[k // (big // m)] for k in range(big)]
+    inside = [[j for j in range(big) if _event(a, right[j], z)] for a in left]
+    outside = [[j for j in range(big) if not _event(a, right[j], z)] for a in left]
+    top = _max_matching(inside, big)
+    low = big - _max_matching(outside, big)
+    return Fraction(low, big), Fraction(top, big)
+
+
+def _exact_probability(pairs: tuple[tuple[float, float], ...], z: float) -> Fraction:
+    """Return the exact fraction of pairs with ``x / y <= z``.
+
+    Args:
+        pairs: Equally likely pairs.
+        z: Threshold.
+
+    Returns:
+        The fraction.
+
+    References:
+        No mathematical equation is evaluated in the library; test oracle.
+
+    """
+    return Fraction(sum(1 for a, b in pairs if _event(a, b, z)), len(pairs))
+
+
 class NonnegativeNumeratorTests(unittest.TestCase):
     """The new bounds equal the existing routes when ``X >= 0``."""
 
@@ -137,7 +250,9 @@ class NonnegativeNumeratorTests(unittest.TestCase):
         y = _y_box(6)
         new = signed_quotient_cdf_bounds(x, y, [0.0])
         old = quotient_dependency_free_bounds(x, y, [0.0])
-        self.assertEqual((new.lower[0], new.upper[0]), x.cdf_bounds(0.0))
+        # Only the first left end of the exponential envelope is 0 and every
+        # right end is positive, so P(X <= 0) lies between 0 and 1/8.
+        self.assertEqual((new.lower[0], new.upper[0]), (0.0, 1.0 / 8.0))
         self.assertEqual(new.lower[0], old.lower[0])
         self.assertLess(new.upper[0], old.upper[0])
 
@@ -178,7 +293,40 @@ class IndependentInsideTests(unittest.TestCase):
         """``P(X / Y <= 0) = P(X <= 0)`` whatever the dependence."""
         x = pbox_envelope([Normal(-0.5, 0.8), Normal(0.4, 1.3)], 12)
         b = signed_quotient_cdf_bounds(x, _y_box(5), [0.0])
-        self.assertEqual((b.lower[0], b.upper[0]), x.cdf_bounds(0.0))
+        # The 12-cell envelope bounds F by floor(12 F_lo) / 12 and
+        # (floor(12 F_up) + 1) / 12 (pbox_from_quantile_bounds), with F_lo and
+        # F_up the smaller and larger of the two normal distribution
+        # functions at 0 (computed here with statistics.NormalDist).
+        f1 = NormalDist(-0.5, 0.8).cdf(0.0)
+        f2 = NormalDist(0.4, 1.3).cdf(0.0)
+        want = (
+            math.floor(12 * min(f1, f2)) / 12,
+            (math.floor(12 * max(f1, f2)) + 1) / 12,
+        )
+        self.assertEqual((b.lower[0], b.upper[0]), want)
+        # a hand count: atoms -1, 0, 2, 3 have P(X <= 0) = 1/2 and no
+        # dependence changes it
+        atoms = (-1.0, 0.0, 2.0, 3.0)
+        pt = signed_quotient_cdf_bounds(
+            PBox(atoms, atoms), PBox((1.0, 2.0), (1.0, 2.0)), [0.0]
+        )
+        self.assertEqual((pt.lower[0], pt.upper[0]), (0.5, 0.5))
+
+    def test_jump_at_zero_when_the_divisor_reaches_infinity(self) -> None:
+        """The bounds are nondecreasing but jump at ``z = 0`` for a divisor to ``+inf``.
+
+        The last divisor cell may lie arbitrarily far out, so for ``z`` just
+        above 0 the upper bound exceeds ``P(X <= 0)`` and just below 0 the
+        lower bound is below it (12 and 10 cells).
+        """
+        x = pbox_envelope([Normal(-0.5, 0.8), Normal(0.4, 1.3)], 12)
+        b = signed_quotient_cdf_bounds(x, _y_box(10), [-1e-300, 0.0, 1e-300])
+        self.assertLess(b.lower[0], b.lower[1])
+        self.assertLess(b.upper[1], b.upper[2])
+        self.assertLessEqual(b.lower[1], b.lower[2])
+        self.assertLessEqual(b.upper[0], b.upper[1])
+        self.assertAlmostEqual(b.lower[0], 28.0 / 120.0, places=12)
+        self.assertAlmostEqual(b.upper[2], 0.85, places=12)
 
 
 def _sample_pairs(
@@ -298,8 +446,9 @@ class SharpnessTests(unittest.TestCase):
             x, y = PBox(tuple(xs), tuple(xs)), PBox(tuple(ys), tuple(ys))
             b = signed_quotient_cdf_bounds(x, y, zs)
             for k, z in enumerate(zs):
+                ok = [[_event(xs[i], ys[j], z) for j in range(6)] for i in range(6)]
                 vals = [
-                    sum(1 for i in range(6) if xs[i] / ys[p[i]] <= z) / 6
+                    sum(1 for i in range(6) if ok[i][p[i]]) / 6
                     for p in itertools.permutations(range(6))
                 ]
                 self.assertTrue(_close(min(vals), b.lower[k]), msg=f"lower {z}")
@@ -308,7 +457,12 @@ class SharpnessTests(unittest.TestCase):
         self.assertEqual(checked, 64)
 
     def test_explicit_couplings_attain_both_bounds(self) -> None:
-        """The constructed couplings have exactly the bound as probability."""
+        """Couplings recounted exactly equal the bound and an independent optimum.
+
+        The independent optimum is the maximum bipartite matching of
+        ``_exact_range`` on ``lcm(n, m)`` sub-atoms, which exists for every
+        pair of atom counts.
+        """
         rng = random.Random(3)
         built = 0
         for n, m in ((12, 9), (7, 7), (10, 4), (5, 8)):
@@ -318,10 +472,13 @@ class SharpnessTests(unittest.TestCase):
             zs = [-2.1, -0.9, -0.3, 0.07, 0.2, 0.45, 0.9, 1.6, 3.0]
             b = signed_quotient_cdf_bounds(x, y, zs)
             for k, z in enumerate(zs):
-                for which, value in (("lower", b.lower[k]), ("upper", b.upper[k])):
+                low, top = _exact_range(xs, ys, z)
+                self.assertTrue(_close(b.lower[k], float(low)), msg=f"lower {z}")
+                self.assertTrue(_close(b.upper[k], float(top)), msg=f"upper {z}")
+                for which, value in (("lower", low), ("upper", top)):
                     c = signed_quotient_extremal_coupling(xs, ys, z, bound=which)
-                    self.assertTrue(_close(c.probability, value), msg=f"{which} {z}")
-                    # the coupling has the right marginals
+                    self.assertEqual(_exact_probability(c.pairs, z), value)
+                    self.assertTrue(_close(c.probability, float(value)))
                     big = len(c.pairs)
                     self.assertEqual(
                         sorted(a for a, _ in c.pairs),
@@ -332,7 +489,40 @@ class SharpnessTests(unittest.TestCase):
                         sorted(v for v in ys for _ in range(big // m)),
                     )
                     built += 1
-        self.assertGreater(built, 40)
+        self.assertEqual(built, 72)
+
+    def test_near_tie_thresholds_are_exact(self) -> None:
+        """Thresholds within an ulp of a ratio of two ends give the exact range.
+
+        Atoms are rounded to 0.01 so that ratios repeat, the thresholds are
+        the float ratios ``x_i / y_j`` and their float neighbours, and bounds
+        and couplings are compared with the exact optimum of ``_exact_range``
+        (Fraction comparisons and a maximum matching, both written here).
+        """
+        rng = random.Random(2026)
+        cases = 0
+        for _ in range(5):
+            xs = sorted(round(rng.gauss(0.2, 1.0), 2) for _ in range(6))
+            ys = sorted(round(1.0 + rng.expovariate(0.8), 2) for _ in range(4))
+            ratios = sorted({a / b for a in xs for b in ys})
+            zs = []
+            for r in ratios[:: max(1, len(ratios) // 4)]:
+                if r != 0.0:
+                    zs += [r, math.nextafter(r, math.inf), math.nextafter(r, -math.inf)]
+            x, y = PBox(tuple(xs), tuple(xs)), PBox(tuple(ys), tuple(ys))
+            b = signed_quotient_cdf_bounds(x, y, zs)
+            for k, z in enumerate(zs):
+                low, top = _exact_range(xs, ys, z)
+                self.assertTrue(_close(b.lower[k], float(low)), msg=f"lower {z!r}")
+                self.assertTrue(_close(b.upper[k], float(top)), msg=f"upper {z!r}")
+                for which, value in (("lower", low), ("upper", top)):
+                    c = signed_quotient_extremal_coupling(xs, ys, z, bound=which)
+                    self.assertEqual(
+                        _exact_probability(c.pairs, z), value, msg=f"{which} {z!r}"
+                    )
+                    self.assertTrue(_close(c.probability, float(value)))
+                cases += 1
+        self.assertGreaterEqual(cases, 50)
 
     def test_pbox_bounds_enclose_attained_within_two_over_n(self) -> None:
         """Continuous marginals: p-box bounds enclose the discretised ones.
@@ -360,10 +550,10 @@ class SharpnessTests(unittest.TestCase):
 
 
 class DegenerateTests(unittest.TestCase):
-    """Point masses give the exact quotient."""
+    """Point masses give the exact quotient, at exact and at inexact ties."""
 
     def test_point_masses_give_indicator(self) -> None:
-        """Both marginals point masses: bounds are the indicator of ``x0/y0 <= z``."""
+        """Both marginals point masses with exactly representable quotients."""
         for x0, y0 in ((3.0, 2.0), (-3.0, 2.0), (0.0, 5.0), (-1.0, 0.5), (2.5, 0.5)):
             x = PBox((x0,) * 4, (x0,) * 4)
             y = PBox((y0,) * 3, (y0,) * 3)
@@ -371,9 +561,38 @@ class DegenerateTests(unittest.TestCase):
             grid = [q - 1.0, q - 1e-3, q, q + 1e-3, q + 1.0, 0.0, 1.5, -1.5]
             b = signed_quotient_cdf_bounds(x, y, grid)
             for k, z in enumerate(grid):
-                want = 1.0 if q <= z else 0.0
+                want = 1.0 if _event(x0, y0, z) else 0.0
                 got = (b.lower[k], b.upper[k])
                 self.assertEqual(got, (want, want), msg=f"{x0} {y0} {z}")
+
+    def test_point_masses_at_inexact_ties(self) -> None:
+        """Quotients that are not floats: ``z = x0 / y0`` and its neighbours.
+
+        The indicator is decided with exact rational arithmetic on the float
+        values (``1.0 / 3.0`` is below 1/3, so ``1 <= (1.0 / 3.0) 3`` is
+        false), and the bounds are equal to it, not widened to ``(0, 1)``.
+        """
+        checked = 0
+        false_at_tie = 0
+        for x0 in (1.0, 0.1, 0.5, 1.7, 2.9, -0.1, -1.3):
+            for y0 in (0.3, 0.7, 1.1, 3.0, 7.0):
+                x = PBox((x0,) * 3, (x0,) * 3)
+                y = PBox((y0,) * 2, (y0,) * 2)
+                q = x0 / y0
+                grid = [q, math.nextafter(q, math.inf), math.nextafter(q, -math.inf)]
+                b = signed_quotient_cdf_bounds(x, y, grid)
+                for k, z in enumerate(grid):
+                    want = 1.0 if _event(x0, y0, z) else 0.0
+                    got = (b.lower[k], b.upper[k])
+                    self.assertEqual(got, (want, want), msg=f"{x0} {y0} {z!r}")
+                    checked += 1
+                    false_at_tie += k == 0 and want == 0.0
+        self.assertEqual(checked, 105)
+        self.assertGreater(false_at_tie, 0)
+        b = signed_quotient_cdf_bounds(
+            PBox((1.0,), (1.0,)), PBox((3.0,), (3.0,)), [1.0 / 3.0]
+        )
+        self.assertEqual((b.lower[0], b.upper[0]), (0.0, 0.0))
 
     def test_point_numerator_gives_exact_law_of_the_ratio(self) -> None:
         """A point-mass numerator leaves no dependence: bounds are equal."""
@@ -384,7 +603,7 @@ class DegenerateTests(unittest.TestCase):
             grid = [-3.0, -1.0, -0.1, 0.0, 0.2, 0.43, 0.7, 1.9]
             b = signed_quotient_cdf_bounds(x, y, grid)
             for k, z in enumerate(grid):
-                want = sum(1 for v in ys if x0 / v <= z) / len(ys)
+                want = sum(1 for v in ys if _event(x0, v, z)) / len(ys)
                 self.assertTrue(_close(b.lower[k], want), msg=f"{x0} {z}")
                 self.assertTrue(_close(b.upper[k], want), msg=f"{x0} {z}")
 
