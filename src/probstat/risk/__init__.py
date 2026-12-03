@@ -109,6 +109,13 @@ from .conformity_ellipsoid import (
     ellipsoid_probability,
     ellipsoid_specific_risk,
 )
+from .conformity_ellipsoid_global import (
+    EllipsoidGlobalRisks,
+    EllipsoidGuardBand,
+    ellipsoid_global_risks,
+    ellipsoid_guard_band,
+    scale_ellipsoid,
+)
 from .conformity_lot import (
     BoxProbability,
     LotGlobalRisks,
@@ -116,6 +123,7 @@ from .conformity_lot import (
     lot_global_risks,
     normal_box_probability,
 )
+from .conformity_lot_nonnormal import NonNormalLotRisks, lot_risks_nonnormal
 from .conformity_nonnormal import (
     AllConformance,
     GaussianItems,
@@ -554,6 +562,13 @@ __all__ = [
     "RequirementReport",
     "lot_global_risks",
     "normal_box_probability",
+    "EllipsoidGlobalRisks",
+    "EllipsoidGuardBand",
+    "ellipsoid_global_risks",
+    "ellipsoid_guard_band",
+    "scale_ellipsoid",
+    "NonNormalLotRisks",
+    "lot_risks_nonnormal",
     "requirement_report",
     "AllConformance",
     "GaussianItems",
