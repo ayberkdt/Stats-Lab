@@ -139,6 +139,17 @@ from .conformity_nonnormal import (
     vector_retest_gain,
     vector_retest_value,
 )
+from .conformity_regions import (
+    ConvexPolygon,
+    Ellipse,
+    GuardBandedRegion,
+    RegionGlobalRisks,
+    RegionSpecificRisk,
+    guard_banded_region,
+    region_global_risks,
+    region_probability,
+    region_specific_risk,
+)
 from .conformity_report import RequirementReport, requirement_report
 from .conformity_stopping import (
     DiscreteConformityProblem,
@@ -500,6 +511,15 @@ __all__ = [
     "two_sided_decision",
     "two_sided_retest_gain",
     "two_sided_retest_value",
+    "ConvexPolygon",
+    "Ellipse",
+    "GuardBandedRegion",
+    "RegionGlobalRisks",
+    "RegionSpecificRisk",
+    "guard_banded_region",
+    "region_global_risks",
+    "region_probability",
+    "region_specific_risk",
     "BoxProbability",
     "LotGlobalRisks",
     "LotModel",
