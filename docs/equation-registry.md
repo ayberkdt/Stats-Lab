@@ -36574,6 +36574,60 @@ Let `theta = (mu_i, rho_i)` be the log scale and log shape of the profile, `T*(t
 - Code: `examples.remote_sensing_measurement_lab.interpolation_operator`, `examples.remote_sensing_measurement_lab.apply_operator`, `examples.remote_sensing_measurement_lab.operator_covariance`, `examples.remote_sensing_measurement_lab.interpolation_check`.
 - Source: covariance of a linear map [REF-JCGM-100-2008]; the interpolation covariance is [EQ-MEAS-QC-001], whose function supplies the weights; derived here.
 
+### EQ-MEAS-LAB-120 — Fixed-free three-mass chain and its eigenproblem
+
+`K = [[k_1 + k_2, -k_2, 0], [-k_2, k_2 + k_3, -k_3], [0, -k_3, k_3]]`, `M = diag(m_1, m_2, m_3)`, `K phi = lambda M phi`, `phi^T M phi = 1`, `omega = sqrt(lambda)`; for the uniform chain `lambda_j = (4 k / m) sin^2((2 j - 1) pi / 14)`.
+
+- Domain: lumped masses on springs fixed at one end, positive masses and stiffnesses (all eigenvalues simple and positive); the uniform closed form is classical and was not read, it is used as an independent check.
+- Meaning: for unit masses and stiffnesses `lambda = 0.19806, 1.55496, 3.24698`; for masses 1.0, 0.8, 0.6 kg and stiffnesses scaled by 0.93, 1.07 and 1.02 on the nominal 1.0, 0.9 and 0.7 N/m the frequencies are 0.5041, 1.2474 and 1.8355 rad/s.
+- Code: `measurement.structural_chain.ThreeDofChain.modes`, `measurement.structural_chain.ThreeDofChain.stiffness_matrix`, `measurement.structural_chain.ThreeDofChain.mass_matrix`.
+- Source: generalized symmetric eigenproblem of [EQ-INV-MODAL-001], solved by the function it names; the two-mass case is [EQ-MEAS-LAB-002]; derived here for three masses.
+
+### EQ-MEAS-LAB-121 — Gradient of the eigenvalues and first-order covariance of the frequencies
+
+`d lambda_j = phi_j^T (dK - lambda_j dM) phi_j`, so `d lambda_j / d k_i = (phi_ij - phi_(i-1)j)^2` with `phi_0j = 0` and `d lambda_j / d m_i = -lambda_j phi_ij^2`; `d omega_j = d lambda_j / (2 omega_j)`, `Cov(omega) = J C J^T` for a parameter covariance `C`.
+
+- Domain: simple eigenvalues, first order in the relative parameter errors; the identities `sum_i k_i d lambda / d k_i = lambda` and `sum_i m_i d lambda / d m_i = -lambda` follow from homogeneity.
+- Meaning: for the uniform chain, 1 % independent errors on the three stiffnesses give `u(omega)` of 0.0014567, 0.0040817 and 0.0058982 rad/s, and 1 % on the three masses as well give 0.0020601, 0.0057724 and 0.0083414 rad/s; the Jacobian agrees with central differences at relative 1e-6 and a seeded simulation of 6000 draws agrees within four Monte Carlo standard errors.
+- Code: `measurement.structural_chain.ThreeDofChain.eigenvalue_gradient`, `measurement.structural_chain.ThreeDofChain.omega_jacobian`, `measurement.structural_chain.ThreeDofChain.omega_covariance`, `measurement.structural_chain.ThreeDofChain.omega_uncertainty`.
+- Source: Rayleigh-quotient perturbation derived here from [EQ-INV-MODAL-002] and [EQ-MEAS-LAB-108]; first-order propagation of [REF-JCGM-100-2008]; the two-mass case is [EQ-MEAS-LAB-002].
+
+### EQ-MEAS-LAB-122 — Rigid limits of the third mass and spring
+
+`omega_j(m_1, m_2, m_3, k_1, k_2, k_3) -> omega_j^(2)(m_1, m_2 + m_3, k_1, k_2)` for `k_3 -> infinity` (error of order `1 / k_3`), and `-> omega_j^(2)(m_1, m_2, k_1, k_2)` for `m_3 -> 0` (error of order `m_3`), `j = 1, 2`; the third frequency grows without bound in both limits.
+
+- Domain: the two lowest modes of a chain whose third mass is rigidly attached (stiff spring) or carries no force (negligible mass); the stated orders hold for fixed values of the other parameters.
+- Meaning: for the chain of the fixture `m_1 = m_2 = k_1 = k_2 = 1` the limit gives eigenvalues 0.3819660113 and 2.618033989 and the first-order frequency uncertainties 0.002394 and 0.006267 rad/s; the error against the two-mass chain falls by a factor 10 for each decade of `m_3` or of `1 / k_3`.
+- Code: `measurement.structural_chain.ThreeDofChain.two_mass_limit`, `measurement.laboratories.TwoDofChain`.
+- Source: limit of the characteristic equation of [EQ-MEAS-LAB-120] against [EQ-MEAS-LAB-002], derived here; the numerical orders are tested.
+
+### EQ-MEAS-LAB-123 — Rayleigh damping, its modal ratios and the coefficients from two modes
+
+`C = alpha M + beta K`, `phi_i^T C phi_j = (alpha + beta lambda_j) delta_ij = 2 zeta_j omega_j delta_ij`, so `zeta_j = alpha / (2 omega_j) + beta omega_j / 2`; two ratios `zeta_a, zeta_b` at `omega_a, omega_b` give `alpha = 2 omega_a omega_b (zeta_a omega_b - zeta_b omega_a) / (omega_b^2 - omega_a^2)` and `beta = 2 (zeta_b omega_b - zeta_a omega_a) / (omega_b^2 - omega_a^2)`.
+
+- Domain: mass-normalized shapes of [EQ-MEAS-LAB-120], undamped frequencies, damping light enough that the modal ratios are those of the undamped modes (modal damping, not the complex eigenproblem); `omega_a != omega_b`; a coefficient can be negative if the two ratios are far from the shape `alpha / (2 omega) + beta omega / 2`.
+- Meaning: ratios 0.02 and 0.03 at the first and third mode of the test chain give `alpha = 0.012824 1/s`, `beta = 0.028882 s` and 0.02315 for the second mode; the projection of `alpha M + beta K` on the shapes is diagonal to 1e-12.
+- Code: `measurement.structural_chain.rayleigh_damping_ratios`, `measurement.structural_chain.rayleigh_coefficients`, `measurement.structural_chain.ThreeDofChain.rayleigh_damping_ratios`.
+- Source: orthogonality of the shapes of [EQ-INV-MODAL-001] with respect to `M` and `K`, derived here; the damping of the laboratory chain in [EQ-MEAS-LAB-106] is the modal ratio of the same form.
+
+### EQ-MEAS-LAB-124 — Modal calibration with an additive discrepancy, marginalised and linearised
+
+`y = h(p) + delta + e`, `e ~ N(0, R)`, `delta ~ N(0, D)`, `R` and `D` diagonal; marginally `y ~ N(h(p), S)` with `S = R + D`; the posterior mode minimises `(y - h)^T S^-1 (y - h) + (p - p_0)^T P_0^-1 (p - p_0)` and `Cov(p | y) = (P_0^-1 + J^T S^-1 J)^-1` with `J = dh / dp`; the data `y` are three frequencies and three damping ratios, the parameters `p` are the stiffness scalings `theta_i` with `k_i = k_i^nom theta_i` and optionally `alpha`, `beta`.
+
+- Domain: `h` differentiable at the mode and nearly linear over the posterior spread (linearization), known masses, independent reading errors and discrepancies; a flat prior needs `J^T S^-1 J` positive definite; `D = 0` is the fit without a discrepancy and the posterior is continuous in `D` at zero.
+- Meaning: for exact data with reading standard deviations 0.005 rad/s and 0.002 the posterior standard deviations of the three stiffness scalings are 0.0304, 0.0186 and 0.0270 without a discrepancy and 0.0679, 0.0415 and 0.0605 with discrepancy scales 0.01 rad/s and 0.003; 300 seeded replicates with the stated discrepancy cover the true scalings at 0.960, 0.950 and 0.967 for a nominal 0.95, and the fit that ignores it covers at 0.687, 0.683 and 0.653.
+- Code: `measurement.structural_chain.calibrate_chain_modal`, `measurement.structural_chain.ChainModalCalibration`.
+- Source: linear Gaussian marginalization of the discrepancy and Gauss-Newton with Levenberg damping, derived here; the Jacobian uses [EQ-MEAS-LAB-121] and [EQ-MEAS-LAB-123]; first-order propagation of [REF-JCGM-100-2008]; the dense joint Gaussian of parameters and discrepancies is the independent check.
+
+### EQ-MEAS-LAB-125 — Posterior of the discrepancy terms
+
+`E[delta | y] = D S^-1 r`, `Cov(delta | y) = D - D S^-1 D + D S^-1 J P J^T S^-1 D` with `r = y - h(p_hat)` and `P = Cov(p | y)`; as `D -> 0` the mean and covariance tend to zero and `p_hat`, `P` tend to the fit without a discrepancy with a change of order `D^2`.
+
+- Domain: the linearization of [EQ-MEAS-LAB-124] at the mode, `D` diagonal and nonnegative; where `D_ii = 0` the discrepancy of that datum is exactly zero.
+- Meaning: a datum whose reading error is large against its discrepancy scale returns a small share of its residual (`D_ii / S_ii`) to the discrepancy; the means and standard deviations agree with the dense joint Gaussian posterior of parameters and discrepancies at relative 1e-6, and the change in the stiffness scalings between scales `s` and `s / 10` falls by a factor 100.
+- Code: `measurement.structural_chain.calibrate_chain_modal`, `measurement.structural_chain.ChainModalCalibration`.
+- Source: conditional of a linear Gaussian model, derived here from the law of total expectation and variance over the parameters; checked against the dense joint precision matrix.
+
 ## GUM evaluation: inputs, vector, implicit and second-order propagation (ADR-0148)
 
 ### EQ-MEAS-GUM-001 — Type A and Type B standard uncertainties

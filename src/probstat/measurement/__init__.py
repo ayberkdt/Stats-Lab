@@ -1649,6 +1649,14 @@ from .spectral_ext import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from .structural_chain import (
+    ChainModalCalibration,
+    ThreeDofChain,
+    ThreeDofModes,
+    calibrate_chain_modal,
+    rayleigh_coefficients,
+    rayleigh_damping_ratios,
+)
 from .structured_covariance import (
     BlockDiagonalMatrix,
     StructuredCovariance,
@@ -3085,4 +3093,10 @@ __all__ = [
     "sine_fit_ar1_clock_effect",
     "sine_fit_frequency_covariance",
     "sine_fit_frequency_jacobian",
+    "ChainModalCalibration",
+    "ThreeDofChain",
+    "ThreeDofModes",
+    "calibrate_chain_modal",
+    "rayleigh_coefficients",
+    "rayleigh_damping_ratios",
 ]
