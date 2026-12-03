@@ -707,6 +707,7 @@ from .fusion_student_t import (
     student_t_fusion,
     student_t_log_likelihood,
 )
+from .gibbs_matern import gibbs_matern_correlation, gibbs_matern_covariance
 from .greenhall_edf import (
     GREENHALL_ALPHAS,
     GREENHALL_KINDS,
@@ -1536,6 +1537,11 @@ from .reliability import (
     krippendorff_alpha,
     spearman_brown,
     standard_error_of_measurement,
+)
+from .reverting_trend_bias import (
+    RevertingTrendBiasModel,
+    RevertingTrendFusion,
+    RevertingTrendRecord,
 )
 from .rotation_uncertainty import (
     PropagatedPoint,
@@ -3056,6 +3062,11 @@ __all__ = [
     "squared_exponential_correlation",
     "warped_correlation",
     "warped_covariance",
+    "gibbs_matern_correlation",
+    "gibbs_matern_covariance",
+    "RevertingTrendBiasModel",
+    "RevertingTrendFusion",
+    "RevertingTrendRecord",
     "JointEivCoverageStudy",
     "JointEivGainFit",
     "QuadraticGainCoverageStudy",
