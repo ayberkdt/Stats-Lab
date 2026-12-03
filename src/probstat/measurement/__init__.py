@@ -230,6 +230,16 @@ from .bias_dynamics import (
     TrendingBiasModel,
     bias_misspecification_study,
 )
+from .bias_reversion_estimate import (
+    ReversionFit,
+    ReversionStudy,
+    bias_reversion_study,
+    fit_bias_reversion,
+    reversion_log_likelihood,
+    reversion_model,
+    reversion_score,
+    simulate_bias_readings,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -492,6 +502,10 @@ from .cubature_seventh_degree import (
     cubature7_expectation,
     cubature7_transform,
     seventh_degree_rule,
+)
+from .cubature_seventh_filter import (
+    cubature7_kalman_filter,
+    cubature7_rts_smoother,
 )
 from .cubature_smoother import (
     CubatureFiltered,
@@ -2844,6 +2858,16 @@ __all__ = [
     "cubature7_expectation",
     "cubature7_transform",
     "seventh_degree_rule",
+    "cubature7_kalman_filter",
+    "cubature7_rts_smoother",
+    "ReversionFit",
+    "ReversionStudy",
+    "bias_reversion_study",
+    "fit_bias_reversion",
+    "reversion_log_likelihood",
+    "reversion_model",
+    "reversion_score",
+    "simulate_bias_readings",
     "FieldPosterior",
     "gaussian_field_posterior",
     "gibbs_correlation",
