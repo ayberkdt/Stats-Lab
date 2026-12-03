@@ -214,6 +214,12 @@ from .bias_drift import (
     BiasDriftModel,
     BiasDriftRecord,
 )
+from .bias_dynamics import (
+    BiasModelScore,
+    MeanRevertingBiasModel,
+    TrendingBiasModel,
+    bias_misspecification_study,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -1201,6 +1207,19 @@ from .polynomial import (
     CalibrationPrediction,
     PolynomialCalibration,
     polynomial_calibration,
+)
+from .posterior_sensitivity import (
+    PosteriorMoments,
+    PosteriorSensitivity,
+    PowerScalingSensitivity,
+    contaminated_moments,
+    contamination_sensitivity,
+    perturbation_sensitivity,
+    perturbed_moments,
+    power_scaled_moments,
+    power_scaling_sensitivity,
+    product_grid,
+    weighted_moments,
 )
 from .proficiency import (
     AlgorithmAResult,
@@ -2605,4 +2624,19 @@ __all__ = [
     "harmonic_noncentrality",
     "jackknife_log_estimate",
     "jackknife_multitaper_psd",
+    "BiasModelScore",
+    "MeanRevertingBiasModel",
+    "TrendingBiasModel",
+    "bias_misspecification_study",
+    "PosteriorMoments",
+    "PosteriorSensitivity",
+    "PowerScalingSensitivity",
+    "contaminated_moments",
+    "contamination_sensitivity",
+    "perturbation_sensitivity",
+    "perturbed_moments",
+    "power_scaled_moments",
+    "power_scaling_sensitivity",
+    "product_grid",
+    "weighted_moments",
 ]
