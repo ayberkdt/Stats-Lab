@@ -1127,6 +1127,16 @@ from .three_class_blocks import (
     rectangular_scheme,
     scheme_axioms,
 )
+from .universal_inference_gamma_nb import (
+    GammaNbStudy,
+    gamma_rate_e_process,
+    gamma_rate_log_e_process,
+    gamma_rate_log_numerator,
+    negative_binomial_e_process,
+    negative_binomial_log_e_process,
+    negative_binomial_log_numerator,
+    simulate_gamma_nb_study,
+)
 from .universal_inference_one_sided import (
     BernoulliExactCrossing,
     OneSidedStudy,
@@ -1928,4 +1938,12 @@ __all__ = [
     "laplace_proposal",
     "nested_eig_importance",
     "prior_proposal",
+    "GammaNbStudy",
+    "gamma_rate_e_process",
+    "gamma_rate_log_e_process",
+    "gamma_rate_log_numerator",
+    "negative_binomial_e_process",
+    "negative_binomial_log_e_process",
+    "negative_binomial_log_numerator",
+    "simulate_gamma_nb_study",
 ]
