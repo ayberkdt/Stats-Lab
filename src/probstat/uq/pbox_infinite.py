@@ -1042,7 +1042,8 @@ def _quotient_directions(x: PBox, y: PBox) -> tuple[int, int]:
         return sy, 1
     raise ValueError(
         "a dependence-free quotient needs a numerator of one sign (the ratio "
-        "is not monotone in the divisor when the numerator changes sign)"
+        "is not monotone in the divisor when the numerator changes sign); "
+        "signed_quotient_cdf_bounds bounds such a quotient"
     )
 
 
@@ -1057,7 +1058,9 @@ def quotient_dependency_free_bounds(
 
     The numerator has one sign and the divisor stays away from zero (the ends
     of either may be infinite); the directions follow from the signs and the
-    bounds are those of :func:`dependency_free_cdf_bounds`.
+    bounds are those of :func:`dependency_free_cdf_bounds`. A numerator that
+    changes sign is handled by
+    :func:`probstat.uq.pbox_signed_quotient.signed_quotient_cdf_bounds`.
 
     Args:
         x: P-box of ``X``, all ends nonnegative or all nonpositive.

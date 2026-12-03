@@ -40,8 +40,9 @@ next step refuses as in the other filters). Conventions are those of
 for a prediction-only step, and the result types are its dataclasses.
 
 Not provided: non-additive noise (see
-:mod:`probstat.measurement.augmented_smoother`), rules of degree nine or more
-and a free choice of the family parameter of the rule.
+:mod:`probstat.measurement.augmented_smoother`), rules of degree ten or more
+(a degree-nine rule is in :mod:`probstat.measurement.cubature_ninth_degree`,
+without a filter) and a free choice of the family parameter of the rule.
 
 References:
     [EQ-MEAS-FUS-100], [EQ-MEAS-FUS-101], [EQ-MEAS-FUS-090],

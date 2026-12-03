@@ -11408,7 +11408,8 @@ or under positive quadrant dependence [EQ-MEAS-GUM-082]. When nothing is known a
 dependence, `dependency_free_cdf_bounds` combines the Frechet inequalities at the pairs of cell
 ends (the Williamson-Downs style construction, classical and not read; the derivation is in the
 record) with infinite ends allowed, and `dependency_free_pbox` discretises the bounds outward
-into a p-box [EQ-MEAS-GUM-083]; the dependence-free quotient needs a numerator of one sign.
+into a p-box [EQ-MEAS-GUM-083]; the dependence-free quotient needs a numerator of one sign, and section 188
+bounds one whose numerator changes sign.
 For the ratio of an exponential load (rate 0.8) and a uniform width on `[1, 2]` the exact
 value at 1.5 is 0.824603 and the 500-cell box gives 0.812 to 0.838; adding a normal offset
 to the load without dependence information gives 0.05 to 0.85 at 1.0 against 0.46 to 0.505
@@ -14234,7 +14235,455 @@ test.statistic  # 23.1623
 test.p_value  # 0.0500000
 ```
 
-## 187. How the numbers in this guide are checked
+## 187. The second order of an interpolated attitude
+
+The first-order covariance of an interpolated attitude (section 158) treats the
+error of the interpolation as a linear function of the errors of the two
+samples. The error is not linear: it is the rotation vector of the true
+interpolated attitude relative to the nominal one, a smooth function of the
+stacked sample errors, so for errors that are not small the covariance has a
+relative error of the order of the square of the error scale and the mean of
+the error is not zero. `interpolate_attitude_second_order` expands that
+function to degree three in the Gaussian sample errors [EQ-MEAS-TIME-110] and
+gives the mean shift and the covariance to second order [EQ-MEAS-TIME-111], by
+the rule of [EQ-MEAS-TIME-082] and [EQ-MEAS-TIME-083]: with `L`, `Q` and `C` the
+parts of degree one, two and three, the mean is `E[Q]` and the covariance is
+`Cov(L) + Cov(Q) + Cov(L, C) + Cov(C, L)`, the neglected terms being of degree
+four for the mean and of degree six for the covariance. The convention is that of `SampledAttitude`: errors in the target frame are
+left errors, `exp(theta) q`, errors in the source frame are right errors, `q
+exp(theta)`, and the error of the result is in the same frame. The polynomial is
+built by truncated series of the quaternion exponential and logarithm (the
+exponential from its entire series in `|c|^2`, the logarithm by three
+corrections with the left Jacobian inverse), a construction derived for this
+module, and the tests check it against central differences of the exact error
+map made with the library's own `slerp`; the series, the Jacobian and Isserlis'
+theorem are classical and were not read.
+
+`squad_attitude_second_order` does the same for squad with a window of up to
+four samples [EQ-MEAS-TIME-112]. `SecondOrderAttitude.hessians` returns the
+second derivatives of the error, `error` evaluates the polynomial, and
+`curvature_ratio` is the relative size of the correction (it is not a
+diagnostic of range, see the pitfalls). The expansion is an asymptotic
+series: for samples at a relative rotation of 1.19 rad the second-order
+covariance agrees with a simulation of the exact map at a root-mean-square
+error standard deviation of 0.33 rad, and a quadrature of the exact map differs
+from it by 17 percent at 0.56 rad (the 20 percent point lies between 0.56 and
+0.67 rad; measured for that record only). Near a relative angle of pi the
+expansion fails without warning (see the pitfalls).
+In the block the sample errors have a standard deviation of 0.3 rad per
+component.
+
+```python
+from probstat.measurement import (
+    Quaternion,
+    SampledAttitude,
+    interpolate_attitude,
+    interpolate_attitude_second_order,
+)
+
+first = Quaternion.from_euler_zyx(0.2, -0.3, 0.1)
+second = Quaternion.from_rotation_vector((0.9, -0.6, 0.5)) * first
+sigma = 0.3
+cov = tuple(tuple(sigma**2 if i == j else 0.0 for j in range(6)) for i in range(6))
+record = SampledAttitude("body", "ned", (0.0, 1.0), (first, second), cov)
+plain = interpolate_attitude(record, 0.4)
+more = interpolate_attitude_second_order(record, 0.4)
+exact_samples = SampledAttitude("body", "ned", (0.0, 1.0), (first, second))
+shape = interpolate_attitude_second_order(exact_samples, 0.4)
+plain.covariance[0][0]  # 0.0485698
+more.first_order_covariance[0][0]  # 0.0485698
+more.covariance[0][0]  # 0.0492684
+more.mean[0]  # 0.000593517
+more.curvature_ratio  # 0.0143123
+shape.hessians()[0][0][0]  # -0.000526627
+shape.mean  # (0.0, 0.0, 0.0)
+```
+
+## 188. Dependence-free bounds of a quotient with a numerator of either sign
+
+The dependence-free bounds of a ratio in section 151 need a numerator of one sign, because the ratio is then monotone in the divisor. For a divisor above zero and a numerator `X` of either sign there is a different route: `X / Y <= z` is the event `X - z Y <= 0`, which is a sum of `X` and `V = -z Y` (for `z > 0`) or `V = |z| Y` (for `z < 0`) bounded by 0, and for `z = 0` it is `X <= 0` whatever the dependence [EQ-MEAS-GUM-120]. `signed_quotient_cdf_bounds(x, y, points)` applies the Frechet bounds of a sum at the threshold 0 to the p-boxes of `X` and `V`, taking the supremum and the infimum over the constant pieces of the step functions as `frechet_cdf_bounds` does, with every comparison decided exactly on the float values of the ends and of `z` (rational arithmetic), so that a threshold within an ulp of a ratio of two ends is handled correctly (point masses 1 and 3 at `z = 1.0 / 3.0` give exactly 0). The numerator may have infinite ends and the divisor's right ends may be `+inf`; a divisor whose support reaches or crosses zero is refused with its smallest left end in the message, because the box then admits a zero divisor. When the divisor's box reaches `+inf` the bounds jump at `z = 0` (0.2333 at `z = -1e-300`, 0.3333 at 0 for the lower bound, and 0.75 at 0 against 0.85 at `z = 1e-300` for the upper bound in the example below with 12 and 10 cells). For a nonnegative numerator the result equals `quotient_dependency_bounds` and `quotient_dependency_free_bounds`, which decompose the event differently; at `z = 0` with a divisor that reaches `+inf` it is smaller, because the event is exactly `X <= 0`.
+
+The bounds hold for every joint law with the stated marginals and are wide: below, a normal numerator and a `1 + Exp(1)` divisor (120 cells each) give 0.575 to 1 at `z = 0.6`, against 0.7466 to 0.7584 for independence. For discrete laws of equal-weight atoms `signed_quotient_extremal_coupling` builds a coupling (a permutation of the sub-atoms) whose probability of the event is counted exactly from its pairs and equals the bound; the record proves this in exact arithmetic [EQ-MEAS-GUM-121]. The tests compare it with the minimum and the maximum over all permutations of six atoms and, for any atom counts, with a maximum bipartite matching on the sub-atoms; the sharpness of the Frechet bounds for arbitrary marginals is classical and was not read, and it is not asserted.
+
+```python
+import math
+from probstat.distributions import Normal
+from probstat.uq import (
+    PBox,
+    pbox_from_law,
+    pbox_from_quantile_bounds,
+    pbox_quotient_infinite,
+    signed_quotient_cdf_bounds,
+    signed_quotient_extremal_coupling,
+)
+
+
+def one_plus_exponential(p):
+    return math.inf if p >= 1.0 else 1.0 - math.log(1.0 - p)
+
+
+load = pbox_from_law(Normal(0.4, 1.0), 120)
+width = pbox_from_quantile_bounds(one_plus_exponential, one_plus_exponential, 120)
+bounds = signed_quotient_cdf_bounds(load, width, [-0.5, 0.1, 0.6, 1.0])
+bounds.lower[0]  # 0
+bounds.upper[0]  # 0.191667
+bounds.lower[1]  # 0.375
+bounds.upper[1]  # 0.55
+bounds.lower[2]  # 0.575
+bounds.upper[2]  # 1
+independent = pbox_quotient_infinite(load, width).cdf_table([0.6])
+independent.lower[0]  # 0.746597
+independent.upper[0]  # 0.758403
+xs = [-1.2, -0.3, 0.4, 0.9, 1.7, 2.2]
+ys = [1.1, 1.6, 2.3]
+small = signed_quotient_cdf_bounds(
+    PBox(tuple(xs), tuple(xs)), PBox(tuple(ys), tuple(ys)), [0.5]
+)
+small.lower[0]  # 0.5
+small.upper[0]  # 0.666667
+worst = signed_quotient_extremal_coupling(xs, ys, 0.5, bound="lower")
+best = signed_quotient_extremal_coupling(xs, ys, 0.5, bound="upper")
+worst.probability  # 0.5
+best.probability  # 0.666667
+len(worst.pairs)  # 6
+signed_quotient_cdf_bounds(load, width, [0.0]).upper[0]  # 0.35
+```
+
+## 189. Searching split-plot designs for the E, G and c criteria
+
+The criteria of [EQ-MEAS-DOE-110] only score a design that is already given. `split_plot_egc_exchange` searches for one: from random starts it visits every hard-to-change setting of a whole plot and every easy-to-change setting of a run, moves it to the candidate level with the best criterion and repeats until nothing moves [EQ-MEAS-DOE-130]. It compares criterion values only, with no gradient, so a tie of eigenvalues (E) or a largest prediction variance that jumps between region points (G) needs no special case, and a design is never worse than its start. A design with a singular information has no finite G or c value; it is ranked below every nonsingular design and by its rank among the singular ones, so a start can leave the singular set. The search is a heuristic: on a small case the G search reaches the enumerated optimum from only a few of 60 starts, so use many starts or several seeds. `split_plot_g_maximum` replaces the candidate grid of the G criterion by a box or a ball and returns the largest prediction variance found by a multistart compass search [EQ-MEAS-DOE-131]; the value is attained at the reported point, so it is a lower bound of the supremum. In the block below the three optima are those of 4 whole plots of 2 runs, one hard-to-change and one easy-to-change factor, at a variance ratio of 1; the last three lines take a one-factor quadratic model whose prediction variance peaks inside the interval, where the grid `{-1, 0, 1}` misses the maximum.
+
+```python
+from probstat.design import (
+    split_plot_egc_exchange,
+    split_plot_g_criterion,
+    split_plot_g_maximum,
+)
+
+e_best = split_plot_egc_exchange([2, 2, 2, 2], 1, 1, 1.0, "e", starts=12, seed=2)
+g_best = split_plot_egc_exchange([2, 2, 2, 2], 1, 1, 1.0, "g", starts=60, seed=2)
+c_best = split_plot_egc_exchange(
+    [2, 2, 2, 2], 1, 1, 1.0, "c", contrast=(0.0, 1.0, 1.0, 0.5), starts=12, seed=2
+)
+one_factor = (
+    ((-1.0,), (0.0,), (1.0,)),
+    ((-1.0,), (1.0,), (-1.0,)),
+    ((1.0,), (0.0,), (-1.0,)),
+)
+box = split_plot_g_maximum(one_factor, 1.0, "quadratic", seed=4)
+
+e_best.value  # 2.66667
+g_best.value  # 1.00000
+c_best.value  # 0.482143
+split_plot_g_criterion(one_factor, 1.0, "quadratic").value  # 0.880952
+box.value  # 0.881098
+box.point[0]  # 0.0122755
+```
+
+## 190. State-space identification by prediction error and order selection
+
+ARMAX and Box-Jenkins models describe a record by polynomials; a state-space
+model describes it by a state of dimension `n`. `state_space_fit` identifies the
+innovations form `x+ = A x + B u + K e`, `y = C x + D u + e` of a scalar input
+and output in the observer canonical form: `A` has the first column `-a` and
+ones on the superdiagonal, `C = (1, 0, .., 0)`, so the free parameters are
+`(a, B, K)` and, on request, `D` [EQ-MEAS-SIG-150]. Substituting the state
+equations into the first one gives the ARMAX equation with `c = a + K`,
+`b_0 = D` and `b_i = B_i + D a_i`; `state_space_to_armax` and
+`armax_to_state_space` convert between the two. The one-step prediction error
+comes from the steady-state predictor started at zero, and a predictor
+`A - K C` with an eigenvalue on or outside the unit circle is refused
+[EQ-MEAS-SIG-151]. The Jacobian is obtained by three scalar filters through
+`1 / Cn(q)` and equals the derivative of the state recursion and central
+differences [EQ-MEAS-SIG-152]. The fit is Gauss-Newton with step halving on the
+sum of squares, started from the ARX fit (`K = -a`); the covariance is
+`s^2 (J^T J)^-1` with Student-t intervals, and a rank-deficient Jacobian
+(a common factor of the three polynomials) is refused [EQ-MEAS-SIG-153].
+`select_state_space_order` scores `n = 1 .. n_max` by AIC, AICc and BIC on
+a common sample [EQ-MEAS-SIG-154]. Subspace methods (N4SID, MOESP) are not
+provided. The estimate is a local minimizer. In the record below, simulated
+from a second-order model, the fit recovers the two denominator coefficients
+within 0.63 and 0.44 reported standard errors and BIC selects `n = 2` on the grid 1 to 3.
+
+```python
+import random
+from probstat.measurement import (
+    select_state_space_order,
+    state_space_fit,
+    state_space_predictor_stable,
+    state_space_prediction_errors,
+    state_space_to_armax,
+)
+
+a_true, b_true, k_true = [-1.2, 0.52], [1.0, 0.5], [0.7, -0.32]
+rng = random.Random(7)
+u = [rng.gauss(0, 1) for _ in range(400)]
+e = [0.5 * rng.gauss(0, 1) for _ in range(400)]
+x = [0.0, 0.0]
+y = []
+for t in range(400):
+    y.append(x[0] + e[t])
+    x = [
+        -a_true[0] * x[0] + x[1] + b_true[0] * u[t] + k_true[0] * e[t],
+        -a_true[1] * x[0] + b_true[1] * u[t] + k_true[1] * e[t],
+    ]
+errors = state_space_prediction_errors(y, u, a_true, b_true, k_true)
+max(abs(p - q) for p, q in zip(errors, e)) < 1e-12  # True
+fit = state_space_fit(y, u, 2)
+fit.a[0]  # -1.18883
+fit.a[1]  # 0.512942
+fit.standard_errors[0]  # 0.0177770
+fit.residual_variance  # 0.237695
+fit.predictor_stable  # True
+state_space_predictor_stable([-1.2, 0.52], [0.7, -0.32])  # True
+state_space_predictor_stable([-0.7], [-0.8])  # False
+state_space_to_armax(a_true, b_true, k_true)[2]  # (-0.5, 0.2)
+sel = select_state_space_order(y, u, 3, tolerance=1e-4)
+sel.selected("bic")  # 2
+```
+
+## 191. Cubature rules of degree nine
+
+The degree-seven rule of section 149 integrates a map of degree three exactly in the
+covariance but not a map whose covariance involves products of degree eight or nine.
+`ninth_degree_rule` returns a fully symmetric rule that is exact for every monomial of
+total degree at most nine for `n = 1` to `6` [EQ-MEAS-FUS-130]. It is a union of orbits of
+the signed permutations of a few generators: the origin, `(r, 0, ...)`, `(r, r, 0, ...)`,
+`(r, r, r, 0, ...)`, `(r, ..., r)` and a mixed orbit `(r, s, 0, ...)`. The even monomials
+give one equation per partition of `k = 0 .. 4` into at most `n` parts (5, 9, 11, 12, 12
+and 12 equations), the radii and weights are found by a seeded multistart of Newton steps
+and stored with the residual of every equation, which is below 1e-14 relative. The rules
+have 5, 20, 57, 137, 253 and 429 points; in one dimension the rule is the five-point
+Gauss-Hermite rule. A rule with all weights positive was found for `n = 1` and `n = 2`
+only: from `n = 3` there is a negative weight, and `negative_mass` is its total size.
+A negative weight does not matter for a polynomial, but the covariance of a propagated map
+is then not guaranteed positive semidefinite: `cubature9_transform` returns the flag
+`covariance_psd` for it. From `n = 5` the origin weight is negative (-0.0501 at `n = 5`,
+-0.0309 at `n = 6`), so an ordinary positive bump `exp(-c |x|^2)` of a standard normal
+vector gets a negative variance, and for `c = 1` at `n = 6` even a negative mean (-0.0025
+against the true 0.0370, variance -0.0296 against 0.00663); the degree-seven rule is
+closer there, so degree nine is not uniformly more accurate than degree seven for maps
+that are not polynomials. The flag does not detect a negative mean.
+`cubature9_expectation` and `cubature9_transform` use the rule for the mean, covariance
+and cross-covariance of a map of a Gaussian [EQ-MEAS-FUS-131]. For `exp(0.8 x_1 + 0.6 x_2)`
+at `n = 3` the error of the expectation is 8.9e-6 against 2.1e-4 for degree seven and
+5.9e-3 for degree five. Dimensions above six are refused: no search was made there.
+
+```python
+import math
+
+from probstat.measurement import (
+    cubature5_expectation,
+    cubature7_expectation,
+    cubature9_expectation,
+    ninth_degree_rule,
+)
+
+rule = ninth_degree_rule(3)
+len(rule.points)  # 57
+len(ninth_degree_rule(6).points)  # 429
+ninth_degree_rule(2).has_negative_weight  # False
+rule.has_negative_weight  # True
+rule.negative_mass  # 0.000228509
+max(abs(v) for v in rule.residuals) < 1e-14  # True
+mean = [0.3, -0.2, 0.1]
+cov = [[0.8, 0.2, -0.1], [0.2, 0.6, 0.15], [-0.1, 0.15, 0.5]]
+variance = 0.8**2 * cov[0][0] + 2 * 0.8 * 0.6 * cov[0][1] + 0.6**2 * cov[1][1]
+exact = math.exp(0.8 * mean[0] + 0.6 * mean[1] + 0.5 * variance)
+g = lambda x: [math.exp(0.8 * x[0] + 0.6 * x[1])]
+exact  # 1.78604
+abs(cubature9_expectation(g, mean, cov)[0] - exact)  # 8.87816e-06
+abs(cubature7_expectation(g, mean, cov)[0] - exact)  # 0.000205345
+abs(cubature5_expectation(g, mean, cov)[0] - exact)  # 0.00589453
+```
+
+## 192. A permutation test of two mean curves and components for a weighted inner product
+
+Two groups of curves on one grid can be compared by the distance between their mean curves. With `d = ybar1 - ybar2` the sup-norm statistic is `max |d_j|` and the integrated statistic is the trapezoid integral of `d^2` [EQ-MEAS-INT-100]; neither is divided by a standard error, so the distance is in the units of the measurand, groups of two curves are allowed, and a grid point with a near-zero spread causes no trouble. If the two groups have the same distribution, every assignment of the pooled curves to the two labels is equally likely, and the p-value is the share of assignments with a statistic at least as large; all `C(N, n1)` assignments are enumerated when there are at most `max_exact` of them, otherwise the p-value is `(1 + #{T* >= T}) / (1 + B)` over `B` seeded random assignments [EQ-MEAS-INT-101]. The null is exchangeability, which is stronger than equal means: with unequal covariances and unequal sizes the level for equal means can be far from nominal, and the studentized test `functional_permutation_test` is less distorted there but not valid either.
+
+The principal components of the curves are the eigenfunctions of the covariance operator for an inner product `<f, g> = sum w_j f_j g_j`. With `W = diag(w)` and the sample covariance `S` the eigenproblem is `S W phi = lambda phi`, solved through the symmetric matrix `W^(1/2) S W^(1/2)` and mapped back by `phi = W^(-1/2) u` [EQ-MEAS-INT-102]. `functional_pca` uses the trapezoid weights of the grid unless you give `weights`. The scores are `<y_i - ybar, phi_k>`, the fractions are `lambda_k / sum lambda`, the mean squared error of a reconstruction from `K` components is the variance of the discarded ones, and `components_for` gives the smallest number of components reaching a target fraction (it refuses a target that the retained components miss by more than 1e-9) [EQ-MEAS-INT-103].
+
+```python
+import math
+
+from probstat.measurement import functional_pca, mean_curve_permutation_test
+
+grid = [0.0, 0.1, 0.3, 0.45, 0.6, 0.65, 0.9, 1.0]
+pairs_a = [(-1.2, 0.3), (0.4, -0.5), (0.9, 0.8), (-0.3, 0.1), (1.1, -0.2), (0.5, 0.6)]
+pairs_b = [(0.2, 0.4), (-0.8, -0.1), (1.0, 0.7), (-0.6, -0.4), (0.7, 0.2), (-0.4, 0.5)]
+bump = [0.8 * math.exp(-(((t - 0.5) / 0.25) ** 2)) for t in grid]
+
+
+def curve(a, b, shift):
+    return [
+        a * math.cos(math.pi * t / 2) + b * math.sin(math.pi * t) + 0.3 * t + s
+        for t, s in zip(grid, shift, strict=True)
+    ]
+
+
+first = [curve(a, b, bump) for a, b in pairs_a]
+second = [curve(a, b, [0.0] * 8) for a, b in pairs_b]
+test = mean_curve_permutation_test(first, second, grid=grid)
+sampled = mean_curve_permutation_test(
+    first, second, grid=grid, permutations=999, max_exact=1, seed=7
+)
+pca = functional_pca(first + second, grid=grid)
+flat = functional_pca(first + second, weights=[1.0] * 8)
+back = pca.reconstruct()
+test.sup_statistic  # 0.900463
+test.l2_statistic  # 0.318841
+test.n_permutations  # 924
+test.exact  # True
+test.p_sup  # 0.119048
+test.p_l2  # 0.179654
+sampled.exact  # False
+sampled.p_sup  # 0.124
+len(pca.eigenvalues)  # 3
+pca.eigenvalues[0]  # 0.513681
+pca.fractions[0]  # 0.949082
+pca.cumulative_fractions[1]  # 0.997522
+pca.components_for(0.99)  # 2
+pca.truncation_error(2)  # 0.00134126
+flat.eigenvalues[0]  # 3.79987
+abs(back[0][3] - (first[0][3])) < 1e-10  # True
+```
+
+## 193. Lot risks and a guard band for elliptical and ellipsoidal acceptance regions
+
+A lot of items is accepted when every reading lies in its acceptance region, and it conforms when every true value lies in its tolerance region. When the regions are ellipses or ellipsoids in `k` components instead of boxes, the risks of a single item are those of `ellipsoid_global_risks` ([EQ-MEAS-CONF-070]), whose probabilities are a chi-square mixture and a polar cubature. For items whose true values and reading errors are independent of those of the other items (the components of one item may be correlated in any way), the events of different items are independent, so the lot's `P(accept)`, `P(conform)` and `P(accept and conform)` are products of the single-item values, and the consumer's risk is `P(accept) - P(accept and conform)` and the producer's `P(conform) - P(accept and conform)` [EQ-MEAS-CONF-110]. Items of one specification are given once with a `count`, so a lot of identical items costs one single-item evaluation. A correlation between items, such as a shared batch effect or a shared calibration error, is not supported and is not detected: with such a dependence the products are wrong. The risks are differences of products, so their accuracy is absolute, and the cubature error of a lot risk can be up to `count` times that of a single item (summed over groups); raise the orders until the `cubature_error` indicator, which repeats the rule with a lower order (so it needs orders of at least 3), is small against the risk of interest.
+
+The acceptance regions can be shrunk by a common factor `g` on the semi-axes. The accepted set grows with `g`, so the lot's consumer's risk is non-decreasing in `g` and the producer's falls; `ellipsoid_lot_guard_band` finds the `g` that gives a target consumer's risk by bracketing from `g = 1` and Brent's method [EQ-MEAS-CONF-111]. The scale is a ratio and does not depend on the unit of length. A target at or above `1 - P(conform)`, the risk of accepting every lot, cannot be met and is refused before any search. A target close to that ceiling needs regions far wider than the reading law, where a fixed-order cubature is inaccurate; the search then refuses when the cubature indicator exceeds 10 % of the distance of the target to 0 and to the ceiling, and the remedy is higher orders. In the example three plane items have a tilted elliptical tolerance region and a shifted acceptance ellipse of the same shape, correlated true values and correlated reading errors; shrinking the acceptance region to 0.825 of its semi-axes brings the lot's consumer's risk from 0.0491 down to 0.02 and raises the producer's risk from 0.254 to 0.384.
+
+```python
+from probstat.risk import (
+    Ellipsoid,
+    LotEllipsoidItem,
+    ellipsoid_global_risks,
+    ellipsoid_lot_guard_band,
+    ellipsoid_lot_risks,
+)
+
+shape = ((2.0, 0.8), (0.8, 1.0))
+item = LotEllipsoidItem(
+    Ellipsoid((0.0, 0.0), shape, 1.5),
+    Ellipsoid((0.1, 0.0), shape, 1.2),
+    (0.2, -0.1),
+    ((0.20, 0.06), (0.06, 0.15)),
+    ((0.05, 0.03), (0.03, 0.06)),
+    count=3,
+)
+lot = ellipsoid_lot_risks([item], radial_order=16, angular_order=10)
+one = ellipsoid_global_risks(
+    item.tolerance,
+    item.acceptance,
+    item.prior_mean,
+    item.prior_covariance,
+    item.error_covariance,
+)
+band = ellipsoid_lot_guard_band([item], 0.02, radial_order=12, angular_order=8)
+lot.consumer_risk  # 0.0491136
+lot.producer_risk  # 0.253992
+lot.probability_accept  # 0.448232
+one.probability_accept**3  # 0.448232
+lot.conditional_consumer_risk  # 0.109572
+one.consumer_risk  # 0.02904
+band.scale  # 0.824976
+band.risks.consumer_risk  # 0.02
+band.risks.producer_risk  # 0.383873
+```
+
+## 194. A detection probability that depends on the number of earlier checks
+
+A periodic check does not always find a failure that has already happened, and
+the chance of finding it can change with every check the failure survives. The
+model here counts checks from the first check after the failure: it is found at
+its `n`-th check with probability `p_n`, a table `p_1, ..., p_J` whose last
+value is held. `CheckCountDetection.rising` gives `1 - (1 - p_1) rho^(n-1)` (a
+miss becomes less likely), `CheckCountDetection.fading` gives `p_1 rho^(n-1)`
+(a miss becomes more likely) and `CheckCountDetection.constant` the constant
+probability of the earlier policy. `check_count_cycle` returns the expected
+operating length, undetected time, detection probability and cost of an age
+replacement cycle by a recursion over the checks whose state is the number of
+checks the undetected failures have passed; for equal probabilities it is the
+cycle of `imperfect_checked_cycle`. `check_count_cost_rate` and
+`optimal_check_count_age` follow by the renewal-reward theorem
+[EQ-MEAS-TRC-110], [EQ-MEAS-TRC-111]. A falling probability leaves more failures
+undetected than the constant probability of its first value, and the age and
+the cost rate change with it.
+
+The estimation uses only what the checks show: for each item the number of
+checks and whether the last one found a failure, never the failure time.
+`check_history_loglikelihood` sums, over the cell of the failure and the count
+at which it was found, the Weibull cell probability times the probability of
+missing the earlier counts and finding the next [EQ-MEAS-TRC-112].
+`fit_check_count_detection` maximizes it for the scale, the shape and a table of
+detection probabilities, and `fit_fading_detection` for `p_1` and `rho`; both
+give standard errors from the inverse of second differences
+[EQ-MEAS-TRC-113]. The histories carry only the probabilities of being found at
+the checks `1, ..., M`, so a model with more parameters than the largest number
+of checks (a necessary condition of identifiability), no find, or too few finds
+for the number of parameters (a minimum-sample rule, not an identifiability
+condition) is refused, and with one check per item only `F(tau) p_1` is
+identified. Passing the refusals does not guarantee identification, and a
+parameter at the edge of its search box (a probability at 0 or 1, the scale, or
+a lifetime shape above about 33) is reported with `at_boundary` and no
+covariance. Even when it is identified, the
+lifetime and the detection are separated only through the Weibull form, so the
+standard error of the probability below is large and a free table of two
+probabilities is worse. `detection_trend_test` compares a constant probability
+with the fading one by the likelihood-ratio statistic, whose null law has the
+boundary mixture `(chi2_0 + chi2_1) / 2` [EQ-MEAS-TRC-113]; a 50-record level
+check is weak evidence, since it cannot detect a level below about 0.14.
+
+```python
+from probstat.measurement import (
+    CheckCountDetection,
+    ImperfectCheckCosts,
+    check_count_cost_rate,
+    check_count_cycle,
+    detection_trend_test,
+    fit_check_count_detection,
+    optimal_check_count_age,
+    simulate_check_histories,
+)
+
+costs = ImperfectCheckCosts(
+    replacement_cost=1.0,
+    failure_cost=5.0,
+    undetected_cost_rate=2.0,
+    downtime_detected=0.2,
+    downtime_preventive=0.1,
+    downtime_cost_rate=3.0,
+)
+falling = CheckCountDetection.fading(0.8, 0.7, 6)
+constant = CheckCountDetection.constant(0.8)
+cycle = check_count_cycle(2.0, 0.3, falling, 1.5, 2.0, costs)
+same = check_count_cycle(2.0, 0.3, constant, 1.5, 2.0, costs)
+best = optimal_check_count_age(0.3, falling, 1.5, 2.0, costs)
+histories = simulate_check_histories(
+    600, 0.5, CheckCountDetection.constant(0.3), 4.0, 2.5, (16, 20, 24), seed=1000
+)
+fit = fit_check_count_detection(histories, 0.5)
+declining = simulate_check_histories(
+    400, 1.0, CheckCountDetection.fading(0.6, 0.8, 24), 3.5, 2.5, (9, 10, 11), seed=4
+)
+trend = detection_trend_test(declining, 1.0)
+
+cycle.detected_probability  # 0.703268
+same.detected_probability  # 0.728858
+cycle.undetected  # 0.187982
+same.undetected  # 0.169914
+check_count_cost_rate(2.0, 0.3, falling, 1.5, 2.0, costs)  # 3.75562
+best.age  # 0.692934
+best.cost_rate  # 2.99418
+fit.eta  # 4.69090
+fit.estimates[2]  # 0.422289
+fit.standard_errors[2]  # 0.1619
+trend.statistic  # 7.10538
+trend.p_value  # 0.00384264
+```
+
+## 195. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -15710,7 +16159,7 @@ has not been made.
   trusting a selection.
 - The principal components of a covariance matrix on an unequally spaced grid
   are not the components of the curves: the inner product needs the quadrature
-  weights, and `functional_pca` uses the trapezoid rule. Components of rough
+  weights, and `functional_pca` uses the trapezoid rule by default (or the given `weights`). Components of rough
   curves are those of the discretized covariance. The sign of a component is
   arbitrary in general, so compare components only after the stated sign
   convention (largest entry positive) and never average them across data sets
@@ -15877,3 +16326,66 @@ has not been made.
   several maxima and kinks at the reading times, and a single Fisher-scoring
   run of the two-piece fit can end at a lower stationary point when an
   increment straddles the break. The bootstrap draws readings without noise.
+- The second-order result is an expansion in the error scale, not a bound: with
+  samples 1.19 rad apart it agrees with a simulation up to a root-mean-square
+  error of 0.33 rad per component, differs from a quadrature of the exact map by
+  17.2 to 17.4 percent at 0.56 rad (the scale factor 0.5 of the test record) and
+  by 28 to 31 percent in simulations at 0.67 rad, so the 20 percent point lies
+  between 0.56 and 0.67 rad (one record).
+- `curvature_ratio` is not a range diagnostic. It does not see a relative angle
+  of the samples near pi: for samples 3.0 rad apart with errors of 0.1 rad it is
+  0.0018 while the trace of the simulated covariance is 1.63 against 0.030 for
+  the polynomial, because the shorter-arc logarithm flips within a few standard
+  deviations of pi. Keep pi minus the relative angle well above a few standard
+  deviations of the sample errors; the module has no guard.
+- The mean of the interpolated error is not zero for errors that are not small
+  and a covariance alone hides it: for the record above the mean shift is of the
+  order of 1e-3 rad at 0.33 rad error, which the first-order result reports as
+  zero. A plain simulation of the covariance cannot see the second-order
+  correction at moderate sample sizes (its relative standard error is about 2
+  percent while the correction is 0.2 to 2 percent), so compare the mean and
+  the covariance minus the linear part instead.
+- A numerator that changes sign needs the sum route, not the cell-end route of `quotient_dependency_free_bounds`, which refuses it. The bounds cover every dependence and may be far wider than the independent quotient (0.575 to 1 against 0.7466 to 0.7584 at `z = 0.6` in the example); they are not an uncertainty statement for the independent case, which `pbox_quotient_infinite` gives.
+- The divisor must stay above zero: a p-box built from a lognormal or an exponential law has first left end 0 and is refused, so shift or truncate the divisor on purpose. At `z = 0` the answer is `P(X <= 0)` for every dependence; do not expect it to equal the cell-end routes when the divisor reaches `+inf`, and expect a jump of the bounds across 0 in that case (0.3333 at 0 against 0.2333 at `z = -1e-300` for the lower bound in the example). A threshold that is a float ratio `x0 / y0` is not the exact ratio: the event is decided on the float values, so `z = 1.0 / 3.0` with the ends 1 and 3 is just below 1/3 and the probability is 0, not 1.
+- The exchange is a local search of a discrete problem and the G criterion in particular is rugged: on a small enumerable case (8 runs, 4 whole plots, a 3 x 3 candidate grid) the optimum was reached from 4, 1, 3 and 0 of 60 starts for four seeds, so one run can return a design 25 percent worse than the optimum; use many starts and several seeds, and keep the enumeration check for small cases.
+- A design whose information is singular is never returned as G- or c-optimal, even when the linear combination of the c criterion is estimable from it, and the continuous maximum of the prediction variance is a value attained at a point (a lower bound of the supremum), not a certified upper bound; compare it with a dense grid.
+- The order above the true one is not a nested model in the canonical form: it
+  has a common factor in `A`, `Bn` and `Cn`, so its Jacobian is nearly rank
+  deficient and its fit can be refused or poorly conditioned (in the study of
+  the ADR it was fitted on 38 of 40 records and refused on the stability
+  boundary of the predictor on two, and two order-1 fits did not converge in
+  150 iterations; at the default tolerance of 1e-10 and `max_iter` of 100 an
+  underfitted order is often listed in `failures` rather than scored). Look at `failures`, `last_change` and `min_relative_pivot`
+  before trusting a candidate, and read AIC with care: it chose `n = 3` in 5 of
+  40 records where BIC chose `n = 2` every time.
+- The predictor `A - K C` must be stable, but `A` need not be: `a_stable` reports
+  the plant. The prediction errors start from a zero state, so a record that
+  does not start at rest carries a transient (`discard` leaves it out of the
+  criterion, not out of the recursion). The ARX start is biased for coloured
+  noise; pass `initial` if it is refused.
+- A cubature rule of degree nine with a negative weight (every stored rule from three
+  dimensions on) integrates polynomials exactly, but the covariance of a propagated map
+  can come out indefinite. From five dimensions the origin weight is negative, so even a
+  positive bump at the mean can get a negative variance (`exp(-|x|^2)` at six dimensions:
+  mean -0.0025 against 0.0370, variance -0.0296 against 0.00663) and the degree-seven
+  rule is closer; check `has_negative_weight` and `covariance_psd` before a filter uses it.
+- The stored rules are one member of a family of solutions (one or two free parameters
+  from `n = 3`); an exact degree is a property of the moments, not of the accuracy on a
+  non-polynomial map, and the outermost points lie far out (largest coordinate 2.9 to 4.9
+  standard deviations, largest distance from the mean up to 5.7 at four dimensions), so a map that grows quickly in the tails is evaluated far from the mean.
+- The permutation test of two mean curves is exact (up to the relative 1e-9 tie tolerance) for the null that the two groups have the same distribution, not for equal means alone: with unequal covariances and unequal group sizes its level for equal means can be far from nominal (rejection rate 0.30 at 0.05 for 4 curves of standard deviation 2.0 against 10 of 0.5 in a seeded simulation of the review), and the studentized statistics of `functional_permutation_test` were less distorted (0.18) but not valid either. With equal sizes a relabelling and its complement have the same statistic, so exact p-values are multiples of `2 / C(N, n1)`; the smallest p-value is 1/3 for 2 + 2 curves and 0.1 for 3 + 3, so such groups cannot reject at 0.05.
+- The sup-norm and the integrated statistic answer different alternatives (in 200 seeded records of 5 + 5 curves the sup-norm rejected a local shift 0.735 of the time against 0.495 for the integrated statistic, and a broad shift 0.530 against 0.690); choose one before looking at the data, because taking the smaller of the two p-values has no adjustment here. The `weights` of `functional_pca` must be strictly positive and are part of the answer: other weights give other components, and the components are those of the discretized covariance operator, not a smoothed one. `components_for` raises when the retained components (`n_components` below the rank, or eigenvalues dropped by a large `tolerance`) miss the target by more than 1e-9.
+- Lot risks of ellipsoidal regions assume the items are independent of one another. A shared batch effect in the true values or a shared calibration error across items is not detected, and the products `P(accept) = prod pa^n` are then wrong. For boxes with an exchangeable correlation use `risk.lot_global_risks`.
+- The lot risks are differences of products of single-item probabilities, so a risk far below the cubature error (the `cubature_error` indicator with `estimate_error=True`) is not resolved, and a narrow reading error against the region needs higher orders: for the three plane items of the guide example the risks at orders (12, 8) and (16, 10) differ by 4.7e-6, and the lot error can be several times the single-item error (orders (6, 4): 9.13e-3 for one item, 1.50e-2 for three).
+- The lot guard band is computed on the computed risk. Near `1 - P(conform)` the cubature of a wide acceptance region can overshoot the ceiling, so a scale found there would be wrong; the function refuses with a message to raise the orders (configuration A at orders (8, 5), target 0.99 of the ceiling) instead of returning one.
+- The count is the number of checks since the failure, not the index of the
+  check in the instrument's life and not the time since the failure; a failure
+  in the cell `i` meets the counts `1, 2, ...` at the checks `i, i + 1, ...`.
+  The age-dependent model of `aged_checked_cycle` is a different model.
+- The detection probability and the lifetime law are separated from check
+  histories only through the parametric lifetime and the shape of the
+  distribution of the check index. With few checks per item, a short lifetime
+  relative to the interval, a detection delay that is short against the spread
+  of the lifetime, or a probability near 1 the maximum can run to the boundary
+  (reported, with no covariance) and the standard errors of a free table are
+  wide; the parameters are refused when the order condition fails.

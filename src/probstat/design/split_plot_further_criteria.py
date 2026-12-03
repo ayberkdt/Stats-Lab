@@ -33,7 +33,9 @@ Assumptions:
     known variance ratios; the model terms are the intercept, the main
     effects and, on request, the two-factor products and squares. The G
     criterion is a maximum over the candidate points given, not over a
-    continuous region.
+    continuous region; a maximum over a box or a ball and an exchange
+    search for the E, G and c criteria are in
+    :mod:`probstat.design.split_plot_exchange_criteria`.
 
 Common pitfalls:
     - The E criterion is the smallest eigenvalue, so it depends on the scale

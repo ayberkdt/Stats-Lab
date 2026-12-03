@@ -565,7 +565,12 @@ and smooth attitude curves, a Graeco-Latin square of order 10 by a search,
 e-processes for rates, an EWMA limit with an estimated baseline, Box-Jenkins
 identification, a profile-likelihood interval of a reversion time, a guard
 band of a polyhedron, and the uncertainty of a stay probability with an
-estimated break time (sections 179 to 186).
+estimated break time (sections 179 to 186),
+and the second-order covariance of an interpolated attitude, bounds of a
+quotient whose numerator changes sign, an exchange search for split-plot
+criteria, state-space identification, cubature of degree nine, permutation
+tests and principal components of curves, lot risks for ellipsoids, and a
+detection probability by the number of checks (sections 187 to 194).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

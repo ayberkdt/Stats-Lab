@@ -33,8 +33,9 @@ coloured disturbance (an output-error or ARMAX structure) the parameters are
 biased and the intervals do not cover. The data are used as given: no
 differencing, detrending or filtering is applied.
 
-Not provided here: state-space identification and a confidence region for
-the poles. ARMAX and output-error identification are in
+Not provided here: a confidence region for the poles. State-space
+identification is in :mod:`probstat.measurement.state_space_id`, ARMAX and
+output-error identification are in
 :mod:`probstat.measurement.armax`, and order selection for output-error
 models is in :mod:`probstat.measurement.output_error_order`.
 
