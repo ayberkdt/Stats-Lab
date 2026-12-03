@@ -26,6 +26,12 @@ Main entry points:
     ``integrate_fixed_step``: the same fixed-step methods over a fixed
         horizon, returning the grid trajectory; written as plain
         arithmetic so automatic differentiation passes through it.
+    ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
+        derivative of the discrete step map (state sensitivity to the
+        parameters) carried along.
+    ``rk4_event_sensitivity``: event time, event state and their
+        derivatives with respect to the parameters for that RK4 flow; a
+        grazing or non-transversal event is refused, never reported as 0.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -91,6 +97,13 @@ from .ode import (
     FixedStepTrajectory,
     integrate_fixed_step,
     integrate_to_event,
+)
+from .ode_event_sensitivity import (
+    EventSensitivity,
+    FixedTimeSensitivity,
+    NonTransversalEventError,
+    rk4_event_sensitivity,
+    rk4_state_sensitivity,
 )
 from .profiles import (
     DataProfile,
@@ -197,4 +210,9 @@ __all__ = [
     "FixedStepTrajectory",
     "integrate_fixed_step",
     "integrate_to_event",
+    "EventSensitivity",
+    "FixedTimeSensitivity",
+    "NonTransversalEventError",
+    "rk4_event_sensitivity",
+    "rk4_state_sensitivity",
 ]

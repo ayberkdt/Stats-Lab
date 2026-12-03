@@ -9404,6 +9404,81 @@ with decay rate `r` of `|f phi'|` there.
   `numerics.sinh_sinh`, `numerics.integrate`.
 - Source: [REF-TAKAHASI-MORI-1974], [REF-MORI-SUGIHARA-2001].
 
+## Engineering infrastructure: ODE event sensitivity
+
+### EQ-NUM-ODE-004 — Exact tangent of one fixed-step RK4 step
+
+With `k_i = f(t_i, y_i, theta)` and the stage states `y_1 = x_n`,
+`y_2 = x_n + (h/2) k_1`, `y_3 = x_n + (h/2) k_2`, `y_4 = x_n + h k_3` of
+[EQ-NUM-ODE-001], let `S_n = dx_n/dtheta` and define the stage derivatives
+`Y_1 = S_n`, `Y_2 = S_n + (h/2) K_1`, `Y_3 = S_n + (h/2) K_2`,
+`Y_4 = S_n + h K_3`, `K_i = f_x(t_i, y_i, theta) Y_i + f_theta(t_i, y_i, theta)`.
+Then `S_(n+1) = S_n + (h/6) (K_1 + 2 K_2 + 2 K_3 + K_4)`, with the same
+grid times `t_n = t_0 + n h` and stage times `t_n`, `t_n + h/2`, `t_n + h/2`,
+`t_n + h`.
+
+- Domain: `f` continuously differentiable in `x` and `theta` on the stage
+  states; `theta` constant over the integration; `S_0 = dx_0/dtheta` is zero
+  unless supplied.
+- Meaning: `S_(n+1)` is the derivative of the map `x_n -> x_(n+1)` of the
+  actual RK4 step, obtained by the chain rule through each stage. It differs
+  from the continuous sensitivity by the global error `O(h^4)` and equals a
+  finite difference of the same discrete map up to the difference-quotient
+  error. For `x' = -theta x` it reproduces `x_N = R^N` and
+  `dx_N/dtheta = -h N R^(N-1) R'(z)` with `R(z) = 1 + z + z^2/2 + z^3/6 +
+  z^4/24`, `z = -theta h`.
+- Code: `numerics.rk4_state_sensitivity`, `numerics.FixedTimeSensitivity`.
+- Source: derived here (ADR-0345); the step is [EQ-NUM-ODE-001]
+  ([REF-HAIRER-NORSETT-WANNER-1993, Section II.1], classical, not read in
+  this work) and the differentiation of a fixed program is the chain rule
+  ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read in this work).
+
+### EQ-NUM-ODE-005 — Event-time and event-state sensitivity of a fixed-step RK4 flow
+
+With `G(t, theta) = g(t, x(t; theta), theta)` and a transversal root
+`G(t*, theta) = 0`, the implicit function theorem gives
+`dt*/dtheta = -(g_x S + g_theta) / (g_t + g_x f)` and the total derivative of
+the event state `d x(t*)/dtheta = S + f dt*/dtheta`, with `S = dx/dtheta` and
+`f = f(t*, x(t*), theta)` at the event. The pair `(x(t*), S(t*))` is the cubic
+Hermite interpolant over the last step of the grid values and slopes
+(`x'` = `f`, `S'` = `f_x S + f_theta`), evaluated at the root `t*` of `g` on
+the Hermite interpolant of the state ([EQ-NUM-ODE-002]).
+
+- Domain: `g` continuously differentiable and positive at the start; the
+  first grid step with `g_(n+1) <= 0` holds the event; `g_t + g_x f < 0`
+  at `t*` ([EQ-NUM-ODE-006]); one event, no reset.
+- Meaning: the derivative of the continuous event equation under the discrete
+  RK4 flow approximation, not the derivative of the output of the Hermite
+  locator with respect to `theta`; its error is the interpolation error
+  `O(h^4)` together with the global error of the flow. If `g` depends on the
+  state only through `x_k` (`g = x_k - c`) the total derivative of that
+  component is zero.
+- Code: `numerics.rk4_event_sensitivity`, `numerics.EventSensitivity`.
+- Source: derived here (ADR-0345); the Hermite interpolant and the Illinois
+  root are [EQ-NUM-ODE-002]; the implicit function theorem is classical and
+  was not read in this work.
+
+### EQ-NUM-ODE-006 — Refusal rules for a non-transversal event
+
+Let `r = g_t + g_x f` at `t*`, `c = |g_t| + sum_i |g_x,i f_i|` and
+`q = g(t_0)/max(t* - t_0, h)` (the closing rate of `g` from its start). The
+event time has no derivative and is refused unless `r < 0` and `-r > tol
+max(c, q)`. A step with `r_n < 0 <= r_(n+1)` and no sign change of `g` is
+refused when the minimum of its cubic Hermite interpolant
+`g(theta) = h00 g_n + h10 h r_n + h01 g_(n+1) + h11 h r_(n+1)` on `(0, 1)` is
+at most `tol_g g(t_0)`.
+
+- Domain: `g(t_0) > 0`; defaults `tol = tol_g = 1e-6`.
+- Meaning: the first rule refuses a crossing whose rate is small compared
+  with the cancellation scale of its terms and with the rate at which `g`
+  came down, where `1/|r|` would amplify any error in `dt*/dtheta`; the
+  second refuses a touch of zero (a double root, such as `g = (x - c)^2`)
+  and a pair of roots inside one step. Both are refusal thresholds, not
+  accuracy statements.
+- Code: `numerics.rk4_event_sensitivity`, `numerics.NonTransversalEventError`.
+- Source: derived here (ADR-0345); the cubic Hermite basis is that of
+  [EQ-NUM-ODE-002].
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant
