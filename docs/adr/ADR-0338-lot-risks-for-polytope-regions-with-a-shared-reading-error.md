@@ -42,8 +42,8 @@ here. The pivoted Cholesky factorisation is classical and was not read.
    group with the moved acceptance polytope [EQ-MEAS-CONF-141]. The integrands
    are smooth and not polynomial, so the rule is not exact and no bound is
    claimed.
-4. **Limits.** The rank of `Su` is at most 3 and `order**r + (order - 1)**r` is
-   at most 1000 single-item calls, because the cost of a tensor rule grows as
+4. **Limits.** The rank of `Su` is at most 3 and the number of single-item
+   calls, `G (order**r + (order - 1)**r)` for `G` groups, is at most 1000, because the cost of a tensor rule grows as
    `order**r` and each call costs from a fraction of a second to seconds; the
    dimension `k` of the items is not limited by this. `order` is 2 to 30.
    Refusals are `ValueError` with a message that says what was refused. With
@@ -59,8 +59,7 @@ here. The pivoted Cholesky factorisation is classical and was not read.
 
 ## Consequences
 
-- The cost is `order**r + (order - 1)**r` times the cost of the independent-item
-  routine, which is seconds to minutes for two or three components; the lattice
+- The cost is `G (order**r + (order - 1)**r)` single-item evaluations (`G` groups), which is seconds to minutes for two or three components; the lattice
   parameters are those of the single-item routine.
 - A shared error with a different law, a correlation of the true values between
   items (an exchangeable correlation with polytope regions) and non-convex
@@ -88,17 +87,24 @@ numbers below come from the commands run for this change.
   above its true difference to order 8 and below 20 times it; at order 8 the
   estimates of the four quantities are below 1e-6.
 - Rotated boxes in two components against one-dimensional normal terms with
-  the test's own Simpson rule: a shared error of rank one along 0.4 rad with
-  the items rotated by 0.6 rad (3 items, order 3), and a full rank `Su`
-  rotated with the boxes (2 items, order 3), 4093 points with 2 copies. The
-  window is 1.5e-4 plus twice the reported quadrature error of the risk (a
-  lattice of two copies on rotated boxes was measured at 5.1e-5 for the joint
-  probability of one item without a shared error, against a reported error of
-  1.0e-5, for an earlier parameter set of the rotated item); the shared error moves `P(accept)` by 0.015 and 0.037 in the two
-  cases, more than ten and five windows.
-- A seeded simulation of 60000 whole lots (seed 20261203) agrees with order 8
+  the test's own Simpson rule (120 panels over the shared error, the result
+  equal to 360 panels to 1e-15 in the case tried), 4093 points with 2 copies:
+  a shared error of rank one along 0.4 rad with the items rotated by 0.6 rad
+  (3 items, order 5), and a full rank `Su` rotated with the boxes (2 items,
+  order 4). The window of each quantity is `4 * reported lattice error + 2 *
+  reported quadrature error + 1e-6`. In both cases the added-variance
+  shortcut's `P(accept)` is asserted to lie outside the window of `P(accept)`;
+  in the full rank case the order
+  4 window is 2.8e-4 and the shortcut is further from the exact value than
+  that (the reviewer measured 4.5e-4) and the module is 4e-6 from the exact value (at order 3
+  the window was 1.8e-3, wider than the shortcut's offset, which is why the
+  order was raised). The lattice of 2 copies on rotated boxes is noisy: the
+  joint probability of one rotated item without a shared error was measured
+  off its exact value by 9.3e-5 against a reported error of 1.06e-4.
+- A seeded simulation of 25000 whole lots (seed 20261203) agrees with order 8
   within four Monte Carlo standard errors for `P(accept)`, `P(conform)` and the
   consumer's risk.
+- A shared variance of 1e300 and of 1.7e308 (order 2) gives rank 1 and `P(accept)` below 1e-12, not the result for no shared error; a matrix is divided by its largest absolute entry before the symmetry test, so `((1e-12, 9e-13), (0, 1e-12))`, `((1e-8, 9e-13), (0, 1e-8))` and `((1e12, 9e11), (0, 1e12))` are refused as not symmetric. Seventeen groups at order 30 in one direction (1003 calls) are refused.
 - Refusals: a matrix of the wrong size, not symmetric, not positive
   semidefinite, with `nan` or infinite entries or a boolean, an order outside
   2 to 30, a rank of 4, order 10 and 11 in three directions, unlike dimensions,

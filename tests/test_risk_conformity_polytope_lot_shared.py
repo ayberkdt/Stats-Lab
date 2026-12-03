@@ -10,8 +10,9 @@ rotated by an orthogonal matrix, with the shared error rotated with them and
 with it along an arbitrary direction), a seeded simulation of whole lots (a
 check within four Monte Carlo standard errors, never an expected value) and a
 quadrature of much higher order. The lattice uses the minimum of two copies
-to keep the file near 20 seconds, so the lattice errors are those of two
-copies and are only compared as reported.
+to keep the file short (the reviewer measured 28 s wall on a quiet machine,
+of which 7.7 s is the import), so the lattice errors are those of two copies
+and the windows are built from the reported errors.
 
 References:
     [EQ-MEAS-CONF-140], [EQ-MEAS-CONF-141], [EQ-MEAS-CONF-131],
@@ -42,7 +43,6 @@ _COPIES = 2
 
 # one component: process N(10, 0.5^2), reading error 0.25, shared error 0.2
 N1, S1, W1, U1 = 4, 0.5, 0.25, 0.2
-LATTICE_WINDOW = 1.5e-4
 
 
 def item_1d(count: int = N1, reading: float = W1) -> PolytopeLotItem:
@@ -235,6 +235,63 @@ def rotated_matrix(axes, variances) -> tuple[tuple[float, float], ...]:
     )
 
 
+def windows(got: SharedErrorPolytopeLotRisks) -> dict[str, float]:
+    """Return the test window of each quantity from the reported errors.
+
+    Args:
+        got: A result of the shared-error routine.
+
+    Returns:
+        ``4 * lattice error + 2 * quadrature error + 1e-6`` for the
+        acceptance probability, the joint probability, the conformity
+        probability and the two risks; the floor of 1e-6 is the largest
+        disagreement measured with the closed forms of these cases when both
+        reported errors were below it.
+
+    References:
+        [EQ-MEAS-CONF-141]. No mathematical equation is evaluated.
+
+    """
+    floor = 1e-6
+    return {
+        "acc": 4 * got.error_accept + 2 * got.quadrature_error_accept + floor,
+        "joint": 4 * got.error_joint + 2 * got.quadrature_error_joint + floor,
+        "conf": 4 * got.error_conform + floor,
+        "consumer": 4 * got.error_consumer + 2 * got.quadrature_error_consumer + floor,
+        "producer": 4 * got.error_producer + 2 * got.quadrature_error_producer + floor,
+    }
+
+
+def assert_rotated(
+    case: unittest.TestCase,
+    got: SharedErrorPolytopeLotRisks,
+    exact: tuple[float, float, float],
+    shortcut_accept: float,
+) -> None:
+    """Compare a result with the exact probabilities and exclude the shortcut.
+
+    Args:
+        case: The test case that reports failures.
+        got: The result of the routine.
+        exact: Exact ``P(accept)``, ``P(accept and conform)`` and
+            ``P(conform)``.
+        shortcut_accept: ``P(accept)`` of independent items with the shared
+            variance added to the reading error.
+
+    References:
+        [EQ-MEAS-CONF-141]. No mathematical equation is evaluated.
+
+    """
+    p_acc, p_joint, p_conf = exact
+    w = windows(got)
+    case.assertAlmostEqual(got.probability_accept, p_acc, delta=w["acc"])
+    case.assertAlmostEqual(got.accept_and_all_conforming, p_joint, delta=w["joint"])
+    case.assertAlmostEqual(got.probability_all_conforming, p_conf, delta=w["conf"])
+    case.assertAlmostEqual(got.consumer_risk, p_acc - p_joint, delta=w["consumer"])
+    case.assertAlmostEqual(got.producer_risk, p_conf - p_joint, delta=w["producer"])
+    case.assertGreater(abs(shortcut_accept - p_acc), w["acc"])
+
+
 class ShapesCase(unittest.TestCase):
     """Check the result type and the rank-zero delegation."""
 
@@ -281,7 +338,7 @@ class ShapesCase(unittest.TestCase):
         group = item_1d()
         base = polytope_lot_risks([group], lattice_copies=_COPIES)
         tiny = polytope_lot_risks_shared_error(
-            [group], ((1e-14,),), lattice_copies=_COPIES
+            [group], ((1e-14,),), order=2, lattice_copies=_COPIES
         )
         self.assertEqual(tiny.rank, 1)
         zero = polytope_lot_risks_shared_error(
@@ -371,7 +428,7 @@ class OneComponentCase(unittest.TestCase):
     def test_simulation_of_whole_lots_within_four_mcse(self) -> None:
         """Seeded lots with one shared error agree within four MCSE."""
         rng = random.Random(20261203)
-        runs = 60000
+        runs = 25000
         counts = [0, 0, 0]
         for _ in range(runs):
             u = rng.gauss(0.0, U1)
@@ -396,7 +453,7 @@ class RotatedBoxesCase(unittest.TestCase):
     """Rotated boxes in two components against one-dimensional terms."""
 
     def test_shared_error_along_an_arbitrary_direction(self) -> None:
-        """A rank one ``Sigma_u`` at 0.4 rad, items at 0.6 rad, order 3."""
+        """A rank one ``Sigma_u`` at 0.4 rad, items at 0.6 rad, order 5."""
         angle, theta, n, v = 0.6, 0.4, 3, 0.12**2
         t, a = (0.7, 0.6), (0.85, 0.75)
         sq, se = (0.3**2, 0.3**2), (0.15**2, 0.2**2)
@@ -405,7 +462,7 @@ class RotatedBoxesCase(unittest.TestCase):
         got = polytope_lot_risks_shared_error(
             [group],
             ((v * d[0] * d[0], v * d[0] * d[1]), (v * d[0] * d[1], v * d[1] * d[1])),
-            order=3,
+            order=5,
             lattice_copies=_COPIES,
         )
         c, s = math.cos(angle), math.sin(angle)
@@ -424,30 +481,39 @@ class RotatedBoxesCase(unittest.TestCase):
 
         def expect(f) -> float:
             """Return ``E[f(sd Z)]``."""
-            return simpson(lambda z: normal_pdf(z, 1.0) * f(sd * z), -9.0, 9.0, 360)
+            return simpson(lambda z: normal_pdf(z, 1.0) * f(sd * z), -9.0, 9.0, 120)
 
         p_acc, p_joint = expect(accept), expect(joint)
         p_conf = math.prod(
             (_PHI(t[i] / math.sqrt(sq[i])) * 2.0 - 1.0) for i in range(2)
         )
         p_conf **= n
-        # the lattice of two copies on rotated boxes is good to about 5e-5
-        window = LATTICE_WINDOW + 2.0 * got.quadrature_error_consumer
-        self.assertAlmostEqual(got.probability_accept, p_acc, delta=window)
-        self.assertAlmostEqual(got.accept_and_all_conforming, p_joint, delta=window)
-        self.assertAlmostEqual(got.probability_all_conforming, p_conf, delta=window)
-        self.assertAlmostEqual(got.consumer_risk, p_acc - p_joint, delta=2 * window)
-        self.assertAlmostEqual(got.producer_risk, p_conf - p_joint, delta=2 * window)
-        # the shared error moves the answer by far more than the window
-        pa0 = math.prod(terms[i][0](0.0) for i in range(2)) ** n
-        self.assertGreater(abs(p_acc - pa0), 10.0 * window)
-        # the risks are not at the noise level of the test windows
+        added = polytope_lot_risks(
+            [
+                PolytopeLotItem(
+                    group.tolerance,
+                    group.acceptance,
+                    group.prior_mean,
+                    group.prior_covariance,
+                    tuple(
+                        tuple(
+                            group.error_covariance[i][j] + v * d[i] * d[j]
+                            for j in range(2)
+                        )
+                        for i in range(2)
+                    ),
+                    count=n,
+                )
+            ],
+            lattice_copies=_COPIES,
+        )
+        assert_rotated(self, got, (p_acc, p_joint, p_conf), added.probability_accept)
         self.assertGreater(got.consumer_risk, 5e-3)
         self.assertGreater(got.producer_risk, 5e-2)
-        self.assertEqual((got.rank, got.nodes), (1, 3))
+        self.assertEqual((got.rank, got.nodes), (1, 5))
 
     def test_two_components_of_shared_error_aligned_with_the_items(self) -> None:
-        """A full rank ``Sigma_u`` rotated with the boxes, order 3."""
+        """A full rank ``Sigma_u`` rotated with the boxes, order 4."""
         angle, n = -0.5, 2
         t, a = (0.7, 0.6), (0.85, 0.75)
         sq, se, vu = (0.3**2, 0.3**2), (0.15**2, 0.2**2), (0.15**2, 0.12**2)
@@ -461,7 +527,7 @@ class RotatedBoxesCase(unittest.TestCase):
                 ),
                 vu,
             ),
-            order=3,
+            order=4,
             lattice_copies=_COPIES,
         )
         p_acc = p_joint = p_conf = 1.0
@@ -471,23 +537,36 @@ class RotatedBoxesCase(unittest.TestCase):
 
             def expect(f, sd=sd) -> float:
                 """Return ``E[f(sd Z)]``."""
-                return simpson(lambda z: normal_pdf(z, 1.0) * f(sd * z), -9.0, 9.0, 360)
+                return simpson(lambda z: normal_pdf(z, 1.0) * f(sd * z), -9.0, 9.0, 120)
 
             p_acc *= expect(lambda u, pa=pa: pa(u) ** n)
             p_joint *= expect(lambda u, pj=pj: pj(u) ** n)
             p_conf *= (_PHI(t[i] / math.sqrt(sq[i])) * 2.0 - 1.0) ** n
-        # order 3 is a coarse rule: the window is the reported estimate plus
-        # a floor, and the risks are far above it
-        window = LATTICE_WINDOW + 2.0 * got.quadrature_error_consumer
-        self.assertAlmostEqual(got.probability_accept, p_acc, delta=window)
-        self.assertAlmostEqual(got.consumer_risk, p_acc - p_joint, delta=window)
-        self.assertAlmostEqual(got.producer_risk, p_conf - p_joint, delta=window)
-        pa0 = math.prod(
-            one_dim_terms(t[i], a[i], sq[i], se[i])[0](0.0) for i in range(2)
+        rows = rotated_matrix(
+            ((math.cos(angle), math.sin(angle)), (-math.sin(angle), math.cos(angle))),
+            vu,
         )
-        self.assertGreater(abs(p_acc - pa0**n), 5.0 * window)
+        added = polytope_lot_risks(
+            [
+                PolytopeLotItem(
+                    group.tolerance,
+                    group.acceptance,
+                    group.prior_mean,
+                    group.prior_covariance,
+                    tuple(
+                        tuple(
+                            group.error_covariance[i][j] + rows[i][j] for j in range(2)
+                        )
+                        for i in range(2)
+                    ),
+                    count=n,
+                )
+            ],
+            lattice_copies=_COPIES,
+        )
+        assert_rotated(self, got, (p_acc, p_joint, p_conf), added.probability_accept)
         self.assertGreater(got.consumer_risk, 1e-2)
-        self.assertEqual((got.rank, got.nodes), (2, 9))
+        self.assertEqual((got.rank, got.nodes), (2, 16))
 
 
 class RefusalCase(unittest.TestCase):
@@ -522,6 +601,10 @@ class RefusalCase(unittest.TestCase):
         self.refused([two], ((1.0, 0.0), (0.0, 1.0), (0.0, 0.0)))
         self.refused([two], ((1.0, 0.5), (0.0, 1.0)))
         self.refused([two], ((1.0, 2.0), (2.0, 1.0)))
+        # asymmetry is judged against the scale of the matrix, not against 1
+        self.refused([two], ((1e-12, 9e-13), (0.0, 1e-12)))
+        self.refused([two], ((1e-8, 9e-13), (0.0, 1e-8)))
+        self.refused([two], ((1e12, 9e11), (0.0, 1e12)))
         self.refused([two], ((-1.0, 0.0), (0.0, 1.0)))
         self.refused([two], ((0.0, 1.0), (1.0, 0.0)))
         self.refused([two], ((1.0, 0.0), (0.0, -1e-3)))
@@ -568,17 +651,26 @@ class RefusalCase(unittest.TestCase):
         self.refused([self.one], ((0.04,),), lattice_copies=1)
         self.refused([self.one], ((0.04,),), lattice_points=100)
 
-    def test_extreme_variance_does_not_overflow(self) -> None:
-        """A huge finite variance gives a value or ``ValueError``, no overflow."""
+    def test_extreme_variance_is_not_taken_for_zero(self) -> None:
+        """A variance near the largest float is a huge shared error, not none."""
+        base = polytope_lot_risks([self.one], lattice_copies=_COPIES)
+        self.assertGreater(base.probability_accept, 0.5)
         for value in (1e300, 1.7e308):
-            try:
-                r = polytope_lot_risks_shared_error(
-                    [self.one], ((value,),), order=2, lattice_copies=_COPIES
-                )
-            except ValueError:
-                continue
-            self.assertTrue(math.isfinite(r.consumer_risk))
-            self.assertTrue(math.isfinite(r.probability_accept))
+            r = polytope_lot_risks_shared_error(
+                [self.one], ((value,),), order=2, lattice_copies=_COPIES
+            )
+            self.assertEqual(r.rank, 1)
+            self.assertLess(r.probability_accept, 1e-12)
+            self.assertLess(abs(r.consumer_risk), 1e-12)
+
+    def test_call_budget_counts_the_groups(self) -> None:
+        """Seventeen groups at order 30 need 1003 calls and are refused."""
+        with self.assertRaises(ValueError) as caught:
+            polytope_lot_risks_shared_error(
+                [self.one] * 17, ((0.04,),), order=30, lattice_copies=_COPIES
+            )
+        self.assertIn("1003 single-item calls", str(caught.exception))
+        self.assertIn("17 groups", str(caught.exception))
 
 
 if __name__ == "__main__":

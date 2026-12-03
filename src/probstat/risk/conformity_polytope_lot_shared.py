@@ -55,11 +55,11 @@ degree at most ``2 order - 1`` in each direction. The functions
 exact; the expectation of a non-polynomial function is approximated and no
 bound of the error is claimed. At each node the single-item routine
 :func:`probstat.risk.polyhedron_global_risks` is called for each group with
-the moved acceptance polytope. The number of single-item calls is
-``order**r`` and each costs from a fraction of a second to several seconds
-(more with more components, a larger ``lattice_copies`` or a larger
-``lattice_points``), so ``r`` is limited to 3 and ``order**r + (order -
-1)**r`` to ``1000`` calls: the cost of a tensor rule grows as ``order**r`` and
+the moved acceptance polytope. The number of single-item calls is ``G
+(order**r + (order - 1)**r)`` for ``G`` groups and each costs from a fraction
+of a second to several seconds (more with more components, a larger
+``lattice_copies`` or a larger ``lattice_points``), so ``r`` is limited to 3
+and that number to ``1000``: the cost of a tensor rule grows as ``order**r`` and
 a larger dimension needs a different rule, which is not provided. The number
 of components ``k`` of the items is not limited by this; only the rank of
 ``Sigma_u`` is. For ``Sigma_u = 0`` the rank is zero and the result is that of
@@ -77,10 +77,12 @@ the lower order; it is a heuristic indication of the error of the returned
 value, which is expected to be smaller, and it can be small by accident (two
 orders can agree where both are wrong). (2) The lattice error: the first-order
 propagated standard errors of [EQ-MEAS-CONF-131] of each node are averaged
-with the quadrature weights, ``E = sum_nodes w_node E_node`` (derived here: the
-expectation of a linear first-order perturbation; the node errors are not
-combined in quadrature because the lattice copies of different nodes are
-correlated). The reported lattice errors are those of the returned order. The
+with the quadrature weights, ``E = sum_nodes w_node E_node`` (derived here:
+this weighted sum equals the standard deviation of the weighted sum of the node
+probabilities if the node errors are perfectly correlated and bounds it
+otherwise, by the triangle inequality; the lattice shifts are the same at every
+node, so the node errors are strongly correlated and they are not combined in
+quadrature). The reported lattice errors are those of the returned order. The
 probability of conformity is the same at every node and its lattice error is
 that of one node. The risks are differences of probabilities, so their errors
 are sums, as in [EQ-MEAS-CONF-131].
@@ -220,8 +222,9 @@ def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
 
     Raises:
         ValueError: If the matrix is not ``size`` by ``size`` with finite
-            entries, is not symmetric (relative ``1e-12``) or is not positive
-            semidefinite at the threshold of the module.
+            entries, is not symmetric (to ``1e-12`` times its largest absolute
+            entry) or is not positive semidefinite at the threshold of the
+            module.
 
     References:
         [EQ-MEAS-CONF-140]. No mathematical equation of the registry is
@@ -244,14 +247,19 @@ def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
                 raise ValueError("error_covariance_shared must hold real numbers")
             if not math.isfinite(v):
                 raise ValueError("error_covariance_shared must be finite")
-    sym = symmetrize(matrix, name="error_covariance_shared")
+    # work on the matrix divided by its largest absolute entry, so that the
+    # symmetry test is relative to the scale of the matrix and an entry near
+    # the largest float cannot overflow in the averaging
+    big = max(abs(v) for row in matrix for v in row)
+    if big == 0.0:
+        return []
+    sym = symmetrize(
+        [[v / big for v in row] for row in matrix], name="error_covariance_shared"
+    )
     work = [list(r) for r in sym]
     scale = max(abs(work[i][i]) for i in range(size))
-    largest = max(abs(v) for r in work for v in r)
     if scale == 0.0:
-        if largest > 0.0:
-            raise ValueError("error_covariance_shared must be positive semidefinite")
-        return []
+        raise ValueError("error_covariance_shared must be positive semidefinite")
     tol = _RANK_TOLERANCE * scale
     columns: list[list[float]] = []
     for _ in range(size):
@@ -267,7 +275,8 @@ def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
         columns.append(col)
     if max(abs(v) for r in work for v in r) > tol:
         raise ValueError("error_covariance_shared must be positive semidefinite")
-    return columns
+    root_big = math.sqrt(big)
+    return [[v * root_big for v in col] for col in columns]
 
 
 def _nodes(
@@ -435,7 +444,8 @@ def polytope_lot_risks_shared_error(
             differ in dimension, ``error_covariance_shared`` is not a finite
             symmetric positive semidefinite ``k`` by ``k`` matrix of rank at
             most 3, ``order`` is out of range, the rule would need more than
-            1000 single-item calls, or a lattice parameter is out of range.
+            1000 single-item calls (groups times nodes), or a lattice
+            parameter is out of range.
 
     References:
         [EQ-MEAS-CONF-140], [EQ-MEAS-CONF-141], [EQ-MEAS-CONF-131],
@@ -457,10 +467,11 @@ def polytope_lot_risks_shared_error(
             f"the shared error must have rank at most {_MAX_RANK}: a tensor rule "
             "needs order**rank single-item calls"
         )
-    if rank and order**rank + (order - 1) ** rank > _MAX_CALLS:
+    calls = len(groups) * (order**rank + (order - 1) ** rank) if rank else 0
+    if calls > _MAX_CALLS:
         raise ValueError(
-            f"order {order} in {rank} directions needs more than {_MAX_CALLS} "
-            "single-item calls"
+            f"{len(groups)} groups at order {order} in {rank} directions need "
+            f"{calls} single-item calls, more than {_MAX_CALLS}"
         )
     if rank == 0:
         base = polytope_lot_risks(
