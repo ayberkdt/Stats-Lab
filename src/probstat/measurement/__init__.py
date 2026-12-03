@@ -736,6 +736,17 @@ from .instrument_chain_influence import (
     quantized_log_likelihood,
     simulate_quantized_codes,
 )
+from .instrument_chain_rounded_aging import (
+    AgingLeastSquares,
+    RoundedAgingFit,
+    RoundedAgingStudy,
+    RoundedAgingSummary,
+    fit_rounded_aging,
+    least_squares_aging,
+    rounded_aging_derivatives,
+    rounded_aging_log_likelihood,
+    rounded_aging_study,
+)
 from .instruments import (
     AffineResponse,
     Backlash,
@@ -2081,6 +2092,15 @@ __all__ = [
     "quantize_readings",
     "code_log_likelihood",
     "code_profile_log_likelihood",
+    "AgingLeastSquares",
+    "RoundedAgingFit",
+    "RoundedAgingStudy",
+    "RoundedAgingSummary",
+    "fit_rounded_aging",
+    "least_squares_aging",
+    "rounded_aging_derivatives",
+    "rounded_aging_log_likelihood",
+    "rounded_aging_study",
     "ProfileAdapterResult",
     "RobustFusion",
     "SbcResult",

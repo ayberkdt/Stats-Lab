@@ -94,6 +94,16 @@ from .chain_inverse import (
     chain_inverse_problem,
     chain_noise_covariance,
 )
+from .chain_inverse_inputs import (
+    ChainInputInverse,
+    InputMonteCarlo,
+    InputPropagation,
+    InputReplicationStudy,
+    UncertainInput,
+    chain_input_inverse,
+    input_noise_covariance,
+    input_sensitivities,
+)
 from .chaining import (
     POSTERIOR_METHODS,
     EmpiricalMarginal,
@@ -224,4 +234,12 @@ __all__ = [
     "NoiseParameterCoverage",
     "chain_holdout",
     "noise_parameter_coverage",
+    "ChainInputInverse",
+    "InputMonteCarlo",
+    "InputPropagation",
+    "InputReplicationStudy",
+    "UncertainInput",
+    "chain_input_inverse",
+    "input_noise_covariance",
+    "input_sensitivities",
 ]
