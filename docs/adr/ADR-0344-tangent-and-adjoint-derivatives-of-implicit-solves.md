@@ -81,8 +81,13 @@ general key `REF-GRIEWANK-WALTHER-2008` (not read for this change).
    singularity check runs before the primal check, so a point with `F_u = 0`
    reports the singular system. The tolerances are `1e-10` (linear) and `1e-8`
    (residual); the scalings are conventions of this module, not error bounds.
-5. **Known limits.** No condition number is estimated, so an ill-conditioned
-   but pivot-passing matrix is accepted (a test records this). The pivot test is
+5. **Known limits.** No condition number is estimated, so for the linear form
+   an ill-conditioned but pivot-passing matrix is accepted (a test records
+   this). The residual form's Newton-correction test is stricter in that case:
+   it can refuse an accurate root when `F_u` is badly conditioned (about
+   `4e9`) or when `F` is written with cancellation (`exp(u) - 1 - theta` at
+   small `theta` instead of `expm1`), because rounding in `F` is amplified by
+   `F_u^-1`. The pivot test is
    not scale free: it treats entries below about `1e-14` as zero when all
    entries are small, so the system should be scaled to order one. Each
    linear solve factorizes again (`lu_solve` does not expose a factorization);
@@ -160,7 +165,7 @@ elimination in the test file, and central differences of an independent exact
   re-solve with exact rational linear solves. Scan of the step for the
   tangent (largest component difference): `1.8e-10` at `h = 1e-4`, `8.3e-11`
   at `3e-5`, `5.4e-11` at `1e-5`, `1.2e-9` at `1e-6` (roundoff); plain central
-  differences at `3e-5` differ by `9e-7`, so the system is stiff. The test uses
+  differences at `3e-5` differ by `9e-7` (large higher derivatives). The test uses
   `h = 3e-5` and the bound `5e-10`. A transposed `F_theta` is refused by
   shape; the automatic Jacobians agree with the explicit ones to `1e-12`.
 - Refusals tested: exactly singular, `1 + 1e-15` near-singular, `F_u = 0` at a

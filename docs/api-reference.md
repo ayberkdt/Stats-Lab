@@ -143,20 +143,20 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `GradientEvaluator` | class | Value-and-gradient oracle: analytic, autodiff, or finite differences. |
 | `hessian` | function | Return the exact Hessian of a scalar function (forward over forward). |
 | `hessian_vector_product` | function | Return ``H(x) v`` from one forward-over-reverse sweep. |
-| `IMPLICIT_RESIDUAL_TOLERANCE` | constant |  |
-| `IMPLICIT_TOLERANCE` | constant |  |
-| `IMPLICIT_U_FLOOR` | constant |  |
-| `ImplicitAdjoint` | class | Solution, adjoint vector and gradient of a scalar goal. |
-| `ImplicitCertificate` | class | Residuals and counts that qualify one implicit derivative. |
-| `ImplicitDerivativeError` | class | An implicit derivative was refused instead of returned. |
-| `ImplicitTangent` | class | Solution and tangent of an implicit solve for one direction. |
+| `IMPLICIT_RESIDUAL_TOLERANCE` | constant | *experimental.* |
+| `IMPLICIT_TOLERANCE` | constant | *experimental.* |
+| `IMPLICIT_U_FLOOR` | constant | *experimental.* |
+| `ImplicitAdjoint` | class | *experimental.* Solution, adjoint vector and gradient of a scalar goal. |
+| `ImplicitCertificate` | class | *experimental.* Residuals and counts that qualify one implicit derivative. |
+| `ImplicitDerivativeError` | class | *experimental.* An implicit derivative was refused instead of returned. |
+| `ImplicitTangent` | class | *experimental.* Solution and tangent of an implicit solve for one direction. |
 | `integrate` | function | Integrate ``f`` over ``[lower, upper]``, either limit possibly infinite. |
 | `integrate_fixed_step` | function | Integrate ``y' = f(t, y)`` over ``steps`` fixed steps and keep every state. |
 | `integrate_to_event` | function | Integrate ``y' = f(t, y)`` with a fixed step until ``g(t, y)`` reaches zero. |
 | `IntegrationResult` | class | An integral estimate with its error estimate and convergence evidence. |
 | `jacobian` | function | Return the Jacobian ``J_ij = d f_i / d x_j`` of a vector function. |
-| `linear_implicit_adjoint` | function | Return the gradient of ``q(u, theta)`` through ``A(theta) u = b(theta)``. |
-| `linear_implicit_tangent` | function | Return ``u`` and ``du = A^-1 (db - dA u)`` for ``A(theta) u = b(theta)``. |
+| `linear_implicit_adjoint` | function | *experimental.* Return the gradient of ``q(u, theta)`` through ``A(theta) u = b(theta)``. |
+| `linear_implicit_tangent` | function | *experimental.* Return ``u`` and ``du = A^-1 (db - dA u)`` for ``A(theta) u = b(theta)``. |
 | `log_minus_digamma` | function | Return ``log x - psi(x)`` without cancellation for large ``x``. |
 | `METHOD_ORDERS` | constant |  |
 | `MLP` | class | Multilayer perceptron with a flat parameter vector. |
@@ -165,7 +165,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `performance_profile` | function | Build Dolan-Moré performance profiles from a cost table. |
 | `performance_ratios` | function | Return the performance ratios ``r_(p,s) = t_(p,s) / min_s t_(p,s)``. |
 | `PerformanceProfile` | class | Dolan-Moré performance profiles of several solvers on one problem set. |
-| `PrimalNotConvergedError` | class | The primal point does not satisfy its equation to the tolerance. |
+| `PrimalNotConvergedError` | class | *experimental.* The primal point does not satisfy its equation to the tolerance. |
 | `QuadratureResult` | class | A finite quadrature estimate and its deterministic work count. |
 | `reference_erf` | function | Return the error function ``erf x`` rounded to ``digits`` digits. |
 | `reference_erfc` | function | Return the complementary error function ``erfc x`` to ``digits`` digits. |
@@ -179,15 +179,15 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `reference_regularized_gamma_p` | function | Return the regularized lower incomplete gamma ``P(a, x)``. |
 | `reference_regularized_gamma_q` | function | Return the regularized upper incomplete gamma ``Q(a, x) = 1 - P(a, x)``. |
 | `ReferenceComparison` | class | Errors of a float implementation against a multiple-precision reference. |
-| `residual_implicit_adjoint` | function | Return the gradient ``q_theta - F_theta' lambda`` with ``F_u' lambda = q_u``. |
-| `residual_implicit_tangent` | function | Return ``du = -F_u^-1 F_theta d`` at a converged root of ``F(u, theta)``. |
+| `residual_implicit_adjoint` | function | *experimental.* Return the gradient ``q_theta - F_theta' lambda`` with ``F_u' lambda = q_u``. |
+| `residual_implicit_tangent` | function | *experimental.* Return ``du = -F_u^-1 F_theta d`` at a converged root of ``F(u, theta)``. |
 | `reverse_gradient` | function | Return the exact gradient of a scalar function by reverse mode. |
 | `reverse_hessian` | function | Return the exact Hessian of a scalar function (forward over reverse). |
 | `reverse_jacobian` | function | Return the Jacobian ``J_ij = d f_i / d x_j`` from one recording. |
 | `reverse_value_and_gradient` | function | Return ``f(x)`` and ``grad f(x)`` from one recording and one sweep. |
 | `reverse_value_gradient_and_hessian` | function | Return ``f(x)``, its gradient and its Hessian by forward over reverse. |
 | `ReverseVariable` | class | A scalar recorded on a reverse-mode tape. |
-| `SingularSystemError` | class | The system matrix or ``F_u`` is singular or numerically singular. |
+| `SingularSystemError` | class | *experimental.* The system matrix or ``F_u`` is singular or numerically singular. |
 | `sinh_sinh` | function | Integrate over the whole real line by sinh-sinh quadrature. |
 | `tanh_sinh` | function | Integrate ``g(u)`` over ``(lower, upper)`` with ``0 <= lower < upper <= 1``. |
 | `tanh_sinh_interval` | function | Integrate ``f`` over a finite ``[lower, upper]`` by tanh-sinh quadrature. |

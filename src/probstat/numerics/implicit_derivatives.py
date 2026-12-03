@@ -60,6 +60,11 @@ Common pitfalls:
     - ``u`` that is only close to a root is refused, not corrected: refine it
       first or pass ``solver`` and a looser ``tolerance`` you can defend. A
       root at (or within ``u_floor`` of) zero needs a suitable ``u_floor``.
+    - The Newton-correction test refuses an accurate root when ``F_u`` is
+      badly conditioned (condition about 4e9) or when ``F`` is written with
+      cancellation (``exp(u) - 1 - theta`` at small ``theta``; use
+      ``expm1``): the rounding in ``F`` is amplified by ``F_u^-1``. Rewrite
+      ``F`` or loosen ``tolerance`` for such a problem.
     - A pole of a function in the goal or residual (``admath.sqrt`` at 0)
       raises the error of :mod:`probstat.numerics.autodiff` unchanged.
     - A scalar system ``theta u - 4 = 0`` at ``theta = 0`` has no regular
@@ -573,8 +578,10 @@ def _primal_gate(
     if allow_uncertified:
         return False
     raise PrimalNotConvergedError(
-        f"the primal residual of {label} is {scaled:.3e} (scaled), above the "
-        f"tolerance {tolerance:.3e}; the derivative is not certified"
+        f"the Newton correction of the primal point for {label} is "
+        f"{scaled:.3e} relative to max(|u|, u_floor), above the tolerance "
+        f"{tolerance:.3e}; the derivative is not certified. For a root near "
+        "zero pass a u_floor in the units of u"
     )
 
 

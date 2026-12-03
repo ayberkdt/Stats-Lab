@@ -580,6 +580,14 @@ class ScaleInvarianceTests(unittest.TestCase):
                 self.assertTrue(result.certificate.certified)
                 self.assertAlmostEqual(result.tangent[0], -4e-9, delta=1e-20)
 
+    def test_refusal_message_describes_the_newton_correction(self) -> None:
+        """The message names the relative Newton correction and u_floor."""
+        with self.assertRaises(PrimalNotConvergedError) as caught:
+            residual_implicit_tangent(self.make(1.0), (1.0,), (1.0,), u=(0.0,))
+        text = str(caught.exception)
+        self.assertIn("Newton correction", text)
+        self.assertIn("u_floor", text)
+
     def test_flagged_value_shows_the_error(self) -> None:
         """With the opt-in, u = 0 is flagged and its tangent is wrong (0)."""
         result = residual_implicit_tangent(
@@ -704,8 +712,8 @@ class RectangularJacobianTests(unittest.TestCase):
         )
 
         # Richardson-extrapolated central differences, (4 D(h) - D(2h)) / 3 with
-        # h = 3e-5. The system is stiff (plain central differences are off by
-        # 1e-6 at h = 3e-5); scanning h gave 1.8e-10 at 1e-4, 8.3e-11 at 3e-5
+        # h = 3e-5. The higher derivatives are large (plain central differences
+        # are off by 1e-6 at h = 3e-5); scanning h gave 1.8e-10 at 1e-4, 8.3e-11 at 3e-5
         # and 5.4e-11 at 1e-5, a floor set by roundoff of the re-solves over h.
         # The comparison bound 5e-10 is that floor with a margin of 6.
         def richardson(function, direction_vector):
