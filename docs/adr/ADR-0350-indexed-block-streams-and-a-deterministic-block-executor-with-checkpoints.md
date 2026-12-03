@@ -52,9 +52,10 @@ the hashing, not proved.
    atomic on POSIX; it is not documented as atomic on Windows; the directory
    is not `fsync`-ed, so after a power loss the previous (valid) manifest may
    come back. On Windows `os.replace` fails with `PermissionError` while
-   another handle holds the file; it is retried up to 6 times with a backoff
-   of 20 ms doubling, then `CheckpointError` naming the path is raised with the
-   finished results in its `completed`. One checkpoint file must not be used
+   another handle holds the file; it is tried up to 6 times (5 retries, sleeps
+   of 20, 40, 80, 160 and 320 ms, 0.62 s in all), then `CheckpointError` naming the path is raised with the
+   results that are in the file in its `completed` (the block whose write
+   failed is not included). One checkpoint file must not be used
    by two concurrent runs: the last writer wins, the blocks the other run
    finished are lost from the file and recomputed, and nothing is duplicated
    or corrupted. No lock file is taken. The manifest holds the schema
@@ -74,7 +75,8 @@ the hashing, not proved.
    carrying the block index (the lowest if several blocks raised), the
    finished results and the original exception as `__cause__`. After the first
    failure no new block is submitted; blocks already running are finished and
-   recorded. If a worker process dies, every running block fails with the same
+   recorded, also after a block result that cannot be encoded. After a failed
+   manifest write the later results are not recorded. If a worker process dies, every running block fails with the same
    `BrokenProcessPool`, and the crashing block cannot be told from the others:
    `BlockExecutionError.block_index` is `None`, `in_flight` lists the blocks
    that were running (lost, not recorded), and `completed` holds the finished
@@ -90,8 +92,10 @@ the hashing, not proved.
 
 - The whole manifest is rewritten (and `fsync`-ed) for every block, so the
   total cost of a checkpointed run is quadratic in the number of blocks. With
-  trivial integer results, serial, 250 / 500 / 1000 / 2000 blocks took
-  0.67 / 1.52 / 4.09 / 12.35 s (manifests of 26 / 52 / 104 / 210 kB; script
+  trivial integer results, serial, one run on one machine (other runs there
+  gave 0.67 / 1.52 / 4.09 / 12.35 s, and a reviewer's machine 0.86 / 1.84 /
+  5.68 / 15.34 s), 250 / 500 / 1000 / 2000 blocks took
+  0.54 / 1.25 / 4.35 / 14.28 s (manifests of 26 / 52 / 104 / 210 kB; script
   `.claude/tmp/eng/e10_ckpt_cost.py`). Keep the block count of a checkpointed
   run to a few hundred, or make each block take seconds; an append-only
   journal with compaction is the follow-up that would remove the quadratic
@@ -100,21 +104,28 @@ the hashing, not proved.
   tampering; a forged manifest with recomputed digests is accepted.
 - `config_digest` is only compared as text; building it from the model, input
   and code version is the caller's job.
-- Pure-Python process speed-up includes spawn start-up (about a second per
-  pool on this machine) and is not promised for cheap tasks.
+- Pure-Python process speed-up includes spawn start-up (0.96 to 1.10 s for a
+  2-worker pool with trivial blocks in one run here, about 0.55 s on a
+  reviewer's machine, `e10_startup_out.txt`) and is not promised for cheap
+  tasks. All timings in this ADR are single-machine numbers.
+- Header integers are stored as plain `int`, so `int` subclasses such as
+  `IntEnum` resume their own checkpoints.
 
 ## Verification evidence
 
-`tests/test_parallel_executor.py` (32 tests, 44 subtests; the helper tasks are
+`tests/test_parallel_executor.py` (34 tests, 46 subtests; the helper tasks are
 in `tests/parallel_executor_tasks.py`). Expected values come from an
 independent recomputation of the seed rule in the test, the generator
 re-seeded in the test, exact `Fraction` mean and sum of squared deviations,
 and hand-computed merge-tree shapes.
 
 - `python -m pytest tests/test_parallel_executor.py -q -p no:cacheprovider`:
-  32 passed, 44 subtests passed, 15.16 s.
-- Python 3.11.15 (`python -m unittest test_parallel_executor`): 32 tests OK,
-  12.84 s.
+  34 passed, 46 subtests passed (10 runs on Windows 3.12: 10 of 10 passed,
+  12.5 to 18.9 s each).
+- Python 3.11.15 (`python -m unittest test_parallel_executor`): 34 tests OK in 5
+  of 5 runs (13.2 to 14.8 s); 10 of 10 runs in each of python:3.11-slim and
+  python:3.12-slim containers (one Windows-only test skipped, 30.5 to 34.8 s
+  each, 2 CPUs not capped).
 - Serial, thread (1, 2, 4 workers) and process (1, 2, 4 workers) block results
   are equal and have equal block digests.
 - Merged moments from 16 blocks of 64 samples agree with the exact value:
@@ -133,7 +144,7 @@ and hand-computed merge-tree shapes.
   files: no findings.
 - `tests/test_documentation_contract.py`, `tests/test_architecture.py`,
   `tests/test_stability.py`, `tests/test_api_reference.py`: 16 passed
-  (110.72 s).
+  (110.76 s).
 - Regression tests for a pool that breaks after a finished block, a crash
   attributed to the pool, a failed or retried manifest replace, unencodable
   results, `SystemExit` in every executor, the in-flight cap (peak 4 and 2

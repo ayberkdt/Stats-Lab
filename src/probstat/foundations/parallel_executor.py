@@ -143,9 +143,10 @@ class CheckpointError(ValueError):
     """A checkpoint is damaged, belongs to another run, or cannot be written.
 
     Attributes:
-        completed: For a failed write during a run, the results finished so
-            far, keyed by block index; empty when the error comes from
-            reading a checkpoint.
+        completed: For a failed write during a run, the results that are in
+            the file (the block whose write failed is not included), keyed by
+            block index; empty when the error comes from reading a
+            checkpoint.
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
@@ -616,7 +617,8 @@ def run_blocks(
             ``in_flight`` lists the blocks that were running (the crashing
             one cannot be identified and they are not recorded). After the
             first failure no new block is submitted; blocks already running
-            finish and are recorded.
+            finish and are recorded, except after a failed manifest write,
+            when later results are not recorded.
 
     Note:
         An exception that is not an ``Exception`` (``SystemExit``,
@@ -664,10 +666,10 @@ def run_blocks(
         header = {
             "schema_version": CHECKPOINT_SCHEMA_VERSION,
             "rng_rule": BLOCK_RNG_RULE,
-            "root_seed": root_seed,
-            "n_blocks": n_blocks,
-            "block_size": block_size,
-            "n_samples": n_samples,
+            "root_seed": int(root_seed),
+            "n_blocks": int(n_blocks),
+            "block_size": None if block_size is None else int(block_size),
+            "n_samples": None if n_samples is None else int(n_samples),
             "config_digest": config_digest,
         }
         if path.exists():
@@ -696,13 +698,14 @@ def run_blocks(
             except (TypeError, ValueError) as exc:
                 raise fail(index, exc) from exc
             stored[index] = (sha256_digest(canonical_json(plain)), plain)
-            results[index] = plain
-            computed.append(index)
             try:
                 _write_atomic(path, _manifest_text(header, stored))
             except CheckpointError as exc:
+                del stored[index]
                 exc.completed = dict(sorted(results.items()))
                 raise
+            results[index] = plain
+            computed.append(index)
             return
         results[index] = value
         computed.append(index)
@@ -742,13 +745,20 @@ def run_blocks(
             context = multiprocessing.get_context("spawn")
             pool = ProcessPoolExecutor(max_workers=workers, mp_context=context)
         failures: dict[int, BaseException] = {}
+        write_error: CheckpointError | None = None
         broken: BaseException | None = None
         lost: set[int] = set()
         with pool:
             running: dict[Future[Any], int] = {}
             queue = list(pending)
             while queue or running:
-                while queue and not failures and broken is None and len(running) < cap:
+                while (
+                    queue
+                    and not failures
+                    and broken is None
+                    and write_error is None
+                    and len(running) < cap
+                ):
                     index = queue.pop(0)
                     try:
                         running[pool.submit(_call_block, task, index, root_seed)] = (
@@ -767,8 +777,15 @@ def run_blocks(
                         lost.add(index)
                     elif raised is not None:
                         failures[index] = raised
-                    else:
-                        record(index, future.result())
+                    elif write_error is None:
+                        try:
+                            record(index, future.result())
+                        except CheckpointError as exc:
+                            write_error = exc
+                        except BlockExecutionError as exc:
+                            failures[index] = exc.__cause__ or exc
+        if write_error is not None:
+            raise write_error
         for index in sorted(failures):
             if not isinstance(failures[index], Exception):
                 raise failures[index]

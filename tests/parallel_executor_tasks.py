@@ -61,24 +61,33 @@ def cpu_block(index: int, stream: RandomStream) -> float:
     return total
 
 
-def big_then_crash(index: int, stream: RandomStream) -> list[float]:
-    """Block 0 returns a large result late; block 1 kills its worker just after."""
-    if index == 0:
-        time.sleep(0.3)
-        return [float(i) / 7 for i in range(300_000)]
+def _wait_for(path: str) -> None:
+    """Poll until ``path`` exists (the gate that orders the processes)."""
+    end = time.monotonic() + 60.0
+    while not os.path.exists(path):
+        if time.monotonic() > end:
+            raise TimeoutError(path)
+        time.sleep(0.005)
+
+
+def gated_crash_after_finish(index: int, stream: RandomStream, *, gate: str) -> Any:
+    """Block 0 returns at once; block 1 dies only after ``gate`` exists."""
     if index == 1:
-        time.sleep(0.32)
+        _wait_for(gate)
         os._exit(5)
-    return [0.0]
+    return [float(index)]
 
 
-def slow_ok_then_crash(index: int, stream: RandomStream) -> list[float]:
-    """Block 1 finishes normally but late; block 2 kills its worker early."""
+def gated_attribution(
+    index: int, stream: RandomStream, *, started: str, never: str
+) -> Any:
+    """Block 1 announces itself and waits; block 2 dies once block 1 runs."""
     if index == 1:
-        time.sleep(1.0)
+        open(started, "w").close()
+        _wait_for(never)
         return [1.0]
     if index == 2:
-        time.sleep(0.2)
+        _wait_for(started)
         os._exit(7)
     return [0.0]
 

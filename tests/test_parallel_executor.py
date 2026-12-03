@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import enum
 import json
 import os
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from fractions import Fraction
 from functools import partial
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import parallel_executor_tasks as tasks
@@ -29,6 +31,7 @@ from probstat.foundations import (
     canonical_json,
     derive_seed,
     merge_tree,
+    parallel_executor,
     run_blocks,
     run_named_tasks,
     sha256_digest,
@@ -73,11 +76,6 @@ def _summary(samples: list[float]) -> list[float]:
     """Return ``[count, mean, m2]`` of one block through RunningMoments."""
     m = RunningMoments(samples)
     return [float(m.count), m.mean, m.sum_of_squared_deviations]
-
-
-def _block_summary(index: int, stream: object) -> list[float]:
-    """Top-level-free helper used only by thread and serial runs."""
-    return _summary(tasks.sample_block(index, stream))  # type: ignore[arg-type]
 
 
 class BlockStreamTests(unittest.TestCase):
@@ -342,39 +340,108 @@ class FailureTests(unittest.TestCase):
         self.assertIn("block 3", str(err))
 
     def test_thread_and_process_failure_report_lowest_failed_index(self) -> None:
-        """Parallel runs raise for the failing block and stop submitting."""
-        task = partial(tasks.fail_at, bad=2)
+        """A failure stops submission and every other submitted block is kept."""
         for executor in ("thread", "process"):
             with self.subTest(executor=executor):
-                with self.assertRaises(BlockExecutionError) as ctx:
-                    run_blocks(task, 10, root_seed=4, executor=executor, workers=2)
-                self.assertEqual(ctx.exception.block_index, 2)
-                self.assertNotIn(2, ctx.exception.completed)
-                self.assertIn(0, ctx.exception.completed)
-                self.assertIn(1, ctx.exception.completed)
-                self.assertLessEqual(max(ctx.exception.completed), 2 + 4)
-                self.assertIsInstance(ctx.exception.__cause__, ValueError)
+                self._check_stop_submitting(executor)
+
+    def _check_stop_submitting(self, executor: str) -> None:
+        """Run 10 blocks with block 2 failing and check the submit invariant."""
+        log: dict[str, Any] = {"seen": False, "submitted": [], "late": []}
+        pool_name = (
+            "ThreadPoolExecutor" if executor == "thread" else "ProcessPoolExecutor"
+        )
+        base = getattr(parallel_executor, pool_name)
+        real_wait = parallel_executor.wait
+
+        class Logging(base):  # type: ignore[misc]
+            """Pool that records every submitted block index."""
+
+            def submit(self, fn, /, *args, **kwargs):  # type: ignore[no-untyped-def]
+                log["submitted"].append(args[1])
+                if log["seen"]:
+                    log["late"].append(args[1])
+                return super().submit(fn, *args, **kwargs)
+
+        def spying_wait(futures, **kw):  # type: ignore[no-untyped-def]
+            done, rest = real_wait(futures, **kw)
+            if any(f.exception() is not None for f in done):
+                log["seen"] = True
+            return done, rest
+
+        with (
+            mock.patch.object(parallel_executor, pool_name, Logging),
+            mock.patch.object(parallel_executor, "wait", spying_wait),
+            self.assertRaises(BlockExecutionError) as ctx,
+        ):
+            run_blocks(
+                partial(tasks.fail_at, bad=2),
+                10,
+                root_seed=4,
+                executor=executor,
+                workers=2,
+            )
+        err = ctx.exception
+        self.assertEqual(err.block_index, 2)
+        self.assertIsInstance(err.__cause__, ValueError)
+        self.assertEqual(log["late"], [])
+        self.assertEqual(set(err.completed), set(log["submitted"]) - {2})
+        self.assertLessEqual({0, 1}, set(err.completed))
 
     def test_worker_crash_reports_the_pool_not_one_block(self) -> None:
         """A dead worker names the blocks in flight, not an innocent block."""
-        task = tasks.slow_ok_then_crash
-        with self.assertRaises(BlockExecutionError) as ctx:
-            run_blocks(
-                task, 4, root_seed=4, executor="process", workers=2, max_in_flight=2
+        with tempfile.TemporaryDirectory() as tmp:
+            task = partial(
+                tasks.gated_attribution,
+                started=os.path.join(tmp, "started"),
+                never=os.path.join(tmp, "never"),
             )
+            with self.assertRaises(BlockExecutionError) as ctx:
+                run_blocks(
+                    task, 4, root_seed=4, executor="process", workers=2, max_in_flight=2
+                )
         err = ctx.exception
         self.assertIsNone(err.block_index)
-        self.assertIn(2, err.in_flight)
+        self.assertEqual(err.in_flight, (1, 2))
+        self.assertEqual(sorted(err.completed), [0])
         self.assertIn("pool broke", str(err))
         self.assertIsInstance(err.__cause__, BrokenProcessPool)
 
     def test_crash_after_a_finished_block_keeps_partial_results(self) -> None:
-        """A pool that breaks while a result is being recorded still reports."""
+        """A pool found broken at the next submit still reports its state.
+
+        Block 1 dies only after block 0's manifest write has finished, and the
+        write waits until the pool is marked broken, so the next ``submit``
+        raises ``BrokenProcessPool`` in every run.
+        """
+        captured: list[Any] = []
+
+        class Capturing(ProcessPoolExecutor):
+            def submit(self, fn, /, *args, **kwargs):  # type: ignore[no-untyped-def]
+                future = super().submit(fn, *args, **kwargs)
+                captured.append(future)
+                return future
+
+        real_write = parallel_executor._write_atomic
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "m.json"
-            with self.assertRaises(BlockExecutionError) as ctx:
+            gate = os.path.join(tmp, "gate")
+
+            def write_then_open_gate(target: Path, text: str) -> None:
+                real_write(target, text)
+                if not os.path.exists(gate):
+                    open(gate, "w").close()
+                    captured[1].exception(timeout=60)
+
+            with (
+                mock.patch.object(
+                    parallel_executor, "_write_atomic", write_then_open_gate
+                ),
+                mock.patch.object(parallel_executor, "ProcessPoolExecutor", Capturing),
+                self.assertRaises(BlockExecutionError) as ctx,
+            ):
                 run_blocks(
-                    tasks.big_then_crash,
+                    partial(tasks.gated_crash_after_finish, gate=gate),
                     6,
                     root_seed=1,
                     executor="process",
@@ -385,12 +452,11 @@ class FailureTests(unittest.TestCase):
                 )
             err = ctx.exception
             self.assertIsNone(err.block_index)
-            self.assertLessEqual(set(err.completed), {0})
-            stored = []
-            if path.exists():
-                doc = json.loads(path.read_text(encoding="utf-8"))
-                stored = sorted(int(k) for k in doc["blocks"])
-            self.assertEqual(stored, sorted(err.completed))
+            self.assertEqual(sorted(err.completed), [0])
+            self.assertEqual(err.in_flight, (1,))
+            self.assertIsInstance(err.__cause__, BrokenProcessPool)
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(sorted(int(k) for k in doc["blocks"]), [0])
 
     def test_exit_exceptions_propagate_unwrapped_in_every_mode(self) -> None:
         """SystemExit from a task is not wrapped, serial, thread or process."""
@@ -401,24 +467,30 @@ class FailureTests(unittest.TestCase):
                 )
 
     def test_in_flight_cap_is_respected(self) -> None:
-        """No more than max_in_flight blocks run at once."""
+        """Exactly max_in_flight blocks run at once, never more."""
+        for cap in (4, 2):
+            with self.subTest(cap=cap):
+                self.assertEqual(self._peak_concurrency(cap), cap)
+
+    def _peak_concurrency(self, cap: int) -> int:
+        """Return the peak number of blocks running together under ``cap``."""
         lock = threading.Lock()
         state = {"now": 0, "peak": 0}
+        barrier = threading.Barrier(cap)
 
         def task(index: int, stream: object) -> int:
             with lock:
                 state["now"] += 1
                 state["peak"] = max(state["peak"], state["now"])
-            time.sleep(0.02)
+            barrier.wait(timeout=30)
             with lock:
                 state["now"] -= 1
             return index
 
-        run_blocks(task, 12, root_seed=1, executor="thread", workers=4, max_in_flight=4)
-        self.assertEqual(state["peak"], 4)
-        state.update(now=0, peak=0)
-        run_blocks(task, 12, root_seed=1, executor="thread", workers=2, max_in_flight=2)
-        self.assertEqual(state["peak"], 2)
+        run_blocks(
+            task, 12, root_seed=1, executor="thread", workers=cap, max_in_flight=cap
+        )
+        return state["peak"]
 
 
 class CheckpointTests(unittest.TestCase):
@@ -624,7 +696,7 @@ class CheckpointTests(unittest.TestCase):
             self._run()
         self.assertIn(str(self.path), str(ctx.exception))
         self.assertIn("disk full", str(ctx.exception))
-        self.assertEqual(sorted(ctx.exception.completed), [0, 1, 2, 3])
+        self.assertEqual(sorted(ctx.exception.completed), [0, 1, 2])
         self.assertEqual(self.path.read_text(encoding="utf-8"), before)
         self.assertEqual(os.listdir(self.path.parent), ["run.json"])
         self.assertEqual(len(self._run().results), 8)
@@ -659,7 +731,7 @@ class CheckpointTests(unittest.TestCase):
             self._run()
         self.assertIn(str(self.path), str(ctx.exception))
         self.assertIn("PermissionError", str(ctx.exception))
-        self.assertEqual(sorted(ctx.exception.completed), [0])
+        self.assertEqual(sorted(ctx.exception.completed), [])
         self.assertEqual(os.listdir(self.path.parent), [])
 
     @unittest.skipUnless(sys.platform == "win32", "needs Windows file locking")
@@ -699,6 +771,51 @@ class CheckpointTests(unittest.TestCase):
                 doc = json.loads(self.path.read_text(encoding="utf-8"))
                 self.assertIn("0", doc["blocks"])
                 self.assertNotIn("2", doc["blocks"])
+
+    def test_blocks_still_running_are_recorded_after_an_encoding_failure(self) -> None:
+        """A block that finishes after another block's bad result is kept."""
+        seen = threading.Event()
+        real = parallel_executor._jsonable
+
+        def spying(result: Any, index: int) -> Any:
+            try:
+                return real(result, index)
+            finally:
+                if index == 1:
+                    seen.set()
+
+        def task(index: int, stream: object) -> object:
+            if index == 1:
+                return {1}
+            if index == 0:
+                seen.wait(timeout=30)
+            return index
+
+        with (
+            mock.patch.object(parallel_executor, "_jsonable", spying),
+            self.assertRaises(BlockExecutionError) as ctx,
+        ):
+            self._run(
+                task, executor="thread", workers=2, block_size=None, n_samples=None
+            )
+        self.assertEqual(ctx.exception.block_index, 1)
+        completed = sorted(ctx.exception.completed)
+        self.assertIn(0, completed)
+        self.assertNotIn(1, completed)
+        doc = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(int(k) for k in doc["blocks"]), completed)
+
+    def test_int_subclass_arguments_resume(self) -> None:
+        """An IntEnum seed gives a header that its own checkpoint matches."""
+
+        class Seed(enum.IntEnum):
+            A = 77
+
+        first = self._run(root_seed=Seed.A)
+        second = self._run(root_seed=Seed.A)
+        self.assertEqual(second.resumed, tuple(range(8)))
+        self.assertEqual(second.results, first.results)
+        self.assertEqual(self._run(root_seed=77).computed, ())
 
     def test_stale_temp_file_does_not_disturb_resume(self) -> None:
         """A temporary file from a killed writer is ignored."""
