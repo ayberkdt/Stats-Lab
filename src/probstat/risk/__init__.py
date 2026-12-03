@@ -116,6 +116,13 @@ from .conformity_ellipsoid_global import (
     ellipsoid_guard_band,
     scale_ellipsoid,
 )
+from .conformity_ellipsoid_lot import (
+    EllipsoidLotGuardBand,
+    EllipsoidLotRisks,
+    LotEllipsoidItem,
+    ellipsoid_lot_guard_band,
+    ellipsoid_lot_risks,
+)
 from .conformity_lot import (
     BoxProbability,
     LotGlobalRisks,
@@ -644,6 +651,11 @@ __all__ = [
     "EllipsoidGuardBand",
     "ellipsoid_global_risks",
     "ellipsoid_guard_band",
+    "EllipsoidLotGuardBand",
+    "EllipsoidLotRisks",
+    "LotEllipsoidItem",
+    "ellipsoid_lot_guard_band",
+    "ellipsoid_lot_risks",
     "scale_ellipsoid",
     "NonNormalLotRisks",
     "lot_risks_nonnormal",
