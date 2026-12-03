@@ -18058,9 +18058,10 @@ marginal variance and autocovariance `rho^|k|`; for large `n` this is
 
 - Domain: `|rho| < 1`, `n >= 1`.
 - Meaning: the true variance of the sample mean of a dependent chain, about
-  nineteen times the IID value `1 / n` at `rho = 0.9`; the negative control
-  of the stochastic calibration suite reports the IID value and so
-  understates the spread by a factor of about four in standard deviation.
+  18.1 times the IID value `1 / n` at `rho = 0.9` and `n = 200` (19 in the
+  limit of large `n`); the negative control of the stochastic calibration
+  suite reports the IID value and so understates the spread by a factor of
+  about four in standard deviation.
 - Code: `benchmarks/stochastic_calibration.py::ar1_mean_variance`.
 - Source: derived here by summing the autocovariances in
   `Var[X_bar] = n^-2 sum_(i,j) rho^|i-j|`; checked in the tests against the

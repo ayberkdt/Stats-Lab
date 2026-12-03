@@ -9,8 +9,9 @@ installed package, and it is not a test: the fast regression test
 ``tests/test_stochastic_calibration.py`` runs the same cases with few
 replicates and asserts only robust properties.
 
-PREREGISTERED PROTOCOL (fixed before any run of this file)
-==========================================================
+PREREGISTERED PROTOCOL (numbers fixed before the validation run)
+================================================================
+(The paragraphs headed "Disclosure" were added after the validation run.)
 
 Design
 ------
@@ -70,15 +71,25 @@ number 3, so that they see the same data. The development partition has
 ``base = 1000000`` and the validation partition ``base = 5000000``; with at
 most 10000 replicates per case the seed blocks of different cases and of the
 two partitions are disjoint, and ``assert_disjoint_partitions`` refuses an
-overlap. Development seeds were used while the code was written and
-debugged; the recorded numbers come from the validation seeds. No case,
-size or rule was changed after a validation result was seen. One
-implementation defect was corrected after the first validation run, and is
-disclosed in ``docs/research/stochastic-calibration.md``: the Wald case had
-been given its own seed block, contrary to the text above ("same
-replicates"), which a regression test caught; the suite was then rerun on
-the validation seeds and every other case reproduced its first result
-exactly.
+overlap. Two different cases may share a case number only if the pair is
+declared in ``PAIRED_CASES``. Development seeds were used while the code was
+written and debugged; the recorded numbers come from the validation seeds.
+
+Disclosure (added after the validation run). No target, sample size,
+estimator, nominal level, replicate count or acceptance rule was changed
+after a validation result was seen. One case number was corrected: the
+Wald case had been given its own seed block, contrary to the text above
+("same replicates"), which a regression test caught; the suite was then
+rerun on the validation seeds and every other case reproduced its first
+result exactly. The case number is part of the hashed protocol, so the
+digest changed; the digest of the table before that correction was not
+recorded in a committed file. A second, later change was a harness fix that
+leaves every seed, size and estimator as it was: the generators now read
+their sample sizes from ``CASES``, the declaration of the paired cases and
+the remaining constants were added to the digest, and a rerun of the
+validation partition reproduced the recorded per-replicate outputs
+exactly. Details and both digests are in
+``docs/research/stochastic-calibration.md``.
 
 Primary endpoint and acceptance rule
 ------------------------------------
@@ -104,9 +115,9 @@ failures are expected by chance alone. A failed calibration case is
 reported as a failure and is not rerun with another seed.
 
 Metrics recorded per case: bias and its MCSE, empirical SD, RMSE, empirical
-coverage with the Wilson interval, mean and median interval width, mean
-reported standard error against the empirical SD (with the Monte Carlo
-standard error of that comparison), the SD of the standardized errors
+coverage with the Wilson interval, mean and median interval width, the root
+mean square of the reported standard error against the empirical SD (with
+the Monte Carlo standard error of that comparison), the SD of the standardized errors
 ``(estimate - target) / reported_se``, the failure fraction and the wall
 time. Peak memory is not measured. Per-replicate outputs are kept.
 
@@ -122,7 +133,8 @@ control is not detected, so a failure cannot be missed in a script.
 
 References:
     [REF-MORRIS-WHITE-CROWTHER-2019, Table 6] (performance measures and
-    their Monte Carlo standard errors), [REF-WILSON-1927],
+    their Monte Carlo standard errors, as cited in ``docs/references.md``;
+    the paper itself was not read for this script), [REF-WILSON-1927],
     [REF-OWEN-2013], [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023].
 
 """
@@ -131,6 +143,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import platform
@@ -249,6 +262,12 @@ AR1_RHO = 0.9
 PARETO_SHAPE = 3.0
 RARE_P = 1e-3
 RARE_N = 2000
+#: Randomizations of the RQMC cases (the ``R`` of the estimator).
+RQMC_RANDOMIZATIONS = 10
+#: Cases that share one seed block on purpose (same replicates, two intervals).
+PAIRED_CASES: tuple[tuple[str, str], ...] = (
+    ("C3-rare-event-wilson", "C3-rare-event-wald"),
+)
 
 CASES: tuple[CaseSpec, ...] = (
     CaseSpec(
@@ -328,6 +347,19 @@ CASES: tuple[CaseSpec, ...] = (
         200,
     ),
 )
+
+SPECS: dict[str, CaseSpec] = {spec.name: spec for spec in CASES}
+
+
+def _size(name: str) -> int:
+    """Return the declared sample size of a case.
+
+    References:
+        [REF-MORRIS-WHITE-CROWTHER-2019, Table 6]. No mathematical equation
+        is evaluated.
+
+    """
+    return SPECS[name].sample_size
 
 
 def pareto_variance() -> float:
@@ -470,7 +502,9 @@ def replicate_skewed_bounded(seed: int) -> Replicate:
 
     """
     rng = random.Random(seed)
-    return _from_mean(seed, [rng.random() ** 8 for _ in range(100)])
+    return _from_mean(
+        seed, [rng.random() ** 8 for _ in range(_size("C1-skewed-bounded-mean"))]
+    )
 
 
 def replicate_pareto(seed: int) -> Replicate:
@@ -490,12 +524,16 @@ def replicate_pareto(seed: int) -> Replicate:
     """
     rng = random.Random(seed)
     return _from_mean(
-        seed, [(1.0 - rng.random()) ** (-1.0 / PARETO_SHAPE) for _ in range(50)]
+        seed,
+        [
+            (1.0 - rng.random()) ** (-1.0 / PARETO_SHAPE)
+            for _ in range(_size("C2-pareto-mean-small-n"))
+        ],
     )
 
 
 def _rare_events(seed: int) -> tuple[int, float]:
-    """Return the event count of ``RARE_N`` trials and the plug-in error.
+    """Return the event count of the declared trials and the plug-in error.
 
     References:
         [REF-ROBERT-CASELLA-2004, Chapter 3].
@@ -503,7 +541,8 @@ def _rare_events(seed: int) -> tuple[int, float]:
     """
     rng = random.Random(seed)
     estimate = estimate_probability(
-        (rng.random() < RARE_P for _ in range(RARE_N)), confidence=0.95
+        (rng.random() < RARE_P for _ in range(_size("C3-rare-event-wilson"))),
+        confidence=0.95,
     )
     return estimate.successes, estimate.standard_error
 
@@ -522,8 +561,9 @@ def replicate_rare_wilson(seed: int) -> Replicate:
 
     """
     count, error = _rare_events(seed)
-    lower, upper = _wilson(count, RARE_N)
-    return Replicate(seed, count / RARE_N, error, lower, upper, False)
+    n = _size("C3-rare-event-wilson")
+    lower, upper = _wilson(count, n)
+    return Replicate(seed, count / n, error, lower, upper, False)
 
 
 def replicate_rare_wald(seed: int) -> Replicate:
@@ -541,8 +581,9 @@ def replicate_rare_wald(seed: int) -> Replicate:
 
     """
     count, error = _rare_events(seed)
-    lower, upper = _wald(count, RARE_N)
-    return Replicate(seed, count / RARE_N, error, lower, upper, False)
+    n = _size("C3-rare-event-wald")
+    lower, upper = _wald(count, n)
+    return Replicate(seed, count / n, error, lower, upper, False)
 
 
 def replicate_importance_tail(seed: int) -> Replicate:
@@ -571,7 +612,12 @@ def replicate_importance_tail(seed: int) -> Replicate:
         return 1.0 if point[0] > 4.0 else 0.0
 
     result = importance_sampling_normal_mean(
-        indicator, 1, 2000, shift=4.0, scale=1.0, seed=seed
+        indicator,
+        1,
+        _size("C4-importance-normal-tail"),
+        shift=4.0,
+        scale=1.0,
+        seed=seed,
     )
     half = Z95 * result.plain_standard_error
     return Replicate(
@@ -584,14 +630,23 @@ def replicate_importance_tail(seed: int) -> Replicate:
     )
 
 
-def _rqmc(seed: int, function: Callable[[Sequence[float]], float]) -> Replicate:
+def _rqmc(
+    seed: int, function: Callable[[Sequence[float]], float], size: int
+) -> Replicate:
     """Return the replicate of an RQMC mean over the 3-cube.
 
     References:
         [REF-OWEN-1995], [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023].
 
     """
-    result = rqmc_mean(function, 3, 64, replicates=10, method="sobol-owen", seed=seed)
+    result = rqmc_mean(
+        function,
+        3,
+        size,
+        replicates=RQMC_RANDOMIZATIONS,
+        method="sobol-owen",
+        seed=seed,
+    )
     if result.interval is None or result.standard_error is None:
         raise ValueError("the mean estimator must report an interval")
     return Replicate(
@@ -628,7 +683,7 @@ def replicate_rqmc_smooth(seed: int) -> Replicate:
         """
         return math.exp(point[0] + point[1] + point[2])
 
-    return _rqmc(seed, integrand)
+    return _rqmc(seed, integrand, _size("C5-rqmc-smooth"))
 
 
 def replicate_rqmc_discontinuous(seed: int) -> Replicate:
@@ -655,7 +710,7 @@ def replicate_rqmc_discontinuous(seed: int) -> Replicate:
         """
         return 1.0 if point[0] + point[1] + point[2] < 1.5 else 0.0
 
-    return _rqmc(seed, integrand)
+    return _rqmc(seed, integrand, _size("C5-rqmc-discontinuous"))
 
 
 def replicate_ar1_as_iid(seed: int) -> Replicate:
@@ -677,7 +732,7 @@ def replicate_ar1_as_iid(seed: int) -> Replicate:
     innovation = math.sqrt(1.0 - AR1_RHO**2)
     value = rng.gauss(0.0, 1.0)
     chain = [value]
-    for _ in range(199):
+    for _ in range(_size("C6-ar1-treated-as-iid") - 1):
         value = AR1_RHO * value + innovation * rng.gauss(0.0, 1.0)
         chain.append(value)
     return _from_mean(seed, chain)
@@ -716,8 +771,8 @@ def seed_block(spec: CaseSpec, partition: str, replicates: int) -> range:
             ``[2, BLOCK]``.
 
     References:
-        [REF-MORRIS-WHITE-CROWTHER-2019] (separate design from evaluation).
-        No mathematical equation is evaluated.
+        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        equation is evaluated.
 
     """
     if partition not in PARTITION_BASE:
@@ -733,7 +788,12 @@ def assert_disjoint_partitions(
     replicates: int = BLOCK,
     bases: dict[str, int] | None = None,
 ) -> None:
-    """Refuse a design whose development and validation seeds overlap.
+    """Refuse a design in which two different seed blocks share a seed.
+
+    Two cases with the same case number have the same block, so they are
+    refused unless the pair is declared in ``PAIRED_CASES``. Blocks of
+    different numbers, and blocks of the two partitions, are compared as
+    ranges of ``replicates`` seeds.
 
     Args:
         cases: Cases whose seed blocks are checked.
@@ -742,27 +802,31 @@ def assert_disjoint_partitions(
             default.
 
     Raises:
-        ValueError: If any two blocks share a seed, within or across the
-            partitions.
+        ValueError: If two undeclared cases share a number, or if any two
+            blocks of different numbers or of different partitions overlap.
 
     References:
-        [REF-MORRIS-WHITE-CROWTHER-2019] (separate design from evaluation).
-        No mathematical equation is evaluated.
+        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        equation is evaluated.
 
     """
     table = PARTITION_BASE if bases is None else bases
-    # The Wilson and Wald cases share one block on purpose (paired replicates),
-    # so equal spans are merged within a partition and never across partitions.
+    owner: dict[int, str] = {}
+    for spec in cases:
+        other = owner.setdefault(spec.number, spec.name)
+        if other != spec.name and not any(
+            {other, spec.name} == set(pair) for pair in PAIRED_CASES
+        ):
+            raise ValueError(
+                f"cases {other} and {spec.name} share the number {spec.number} "
+                "but are not a declared pair"
+            )
     spans = sorted(
-        {
-            (base + spec.number * BLOCK, base + spec.number * BLOCK + replicates, name)
-            for name, base in table.items()
-            for spec in cases
-        }
+        (base + number * BLOCK, base + number * BLOCK + replicates, name)
+        for name, base in table.items()
+        for number in owner
     )
-    for (_, stop, _), (start, _, _) in zip(spans, spans[1:], strict=False):
-        if start < stop:
-            raise ValueError("seed blocks of two cases or partitions overlap")
+    for (_, stop, _), (start, _, _) in itertools.pairwise(spans):
         if start < stop:
             raise ValueError("seed blocks of two cases or partitions overlap")
 
@@ -833,12 +897,25 @@ def summarize_case(
     coverage_verdict = interval_verdict(
         coverage_interval.lower, coverage_interval.upper, spec.nominal, None
     )
-    measures = performance_measures(
-        [r.estimate for r in good],
-        spec.target,
-        standard_errors=[r.standard_error for r in good],
-        intervals=[(r.lower, r.upper) for r in good],
-    )
+    nan = math.nan
+    sorted_good = sorted(good, key=lambda r: r.standard_error)
+    quarter = sorted_good[: len(sorted_good) // 4]
+    if len(good) >= 2:
+        measures = performance_measures(
+            [r.estimate for r in good],
+            spec.target,
+            standard_errors=[r.standard_error for r in good],
+            intervals=[(r.lower, r.upper) for r in good],
+        )
+    else:
+        # Fewer than two usable replicates: coverage counts the failures as
+        # misses, and every other measure is undefined.
+        measures = {
+            "bias": (nan, nan),
+            "empirical_se": (nan, nan),
+            "mse": (nan, nan),
+            "relative_error_model_se": (nan, nan),
+        }
     bias, mcse = measures["bias"]
     empirical_sd = measures["empirical_se"][0]
     z_scores = [
@@ -847,7 +924,7 @@ def summarize_case(
         if r.standard_error > 0.0
     ]
     widths = [r.upper - r.lower for r in good]
-    bias_ok = abs(bias) <= BIAS_LIMIT_MCSE * mcse
+    bias_ok = len(good) >= 2 and abs(bias) <= BIAS_LIMIT_MCSE * mcse
     rule_pass = coverage_verdict == "not refuted" and bias_ok
     summary: dict[str, Any] = {
         "case": spec.name,
@@ -863,26 +940,38 @@ def summarize_case(
         "coverage_wilson_lower": coverage_interval.lower,
         "coverage_wilson_upper": coverage_interval.upper,
         "coverage_verdict": coverage_verdict,
+        "misses_below": sum(1 for r in good if r.upper < spec.target),
+        "misses_above": sum(1 for r in good if r.lower > spec.target),
+        "coverage_lowest_se_quartile": (
+            sum(1 for r in quarter if r.covers(spec.target)) / len(quarter)
+            if quarter
+            else nan
+        ),
         "bias": bias,
         "bias_mcse": mcse,
-        "bias_in_mcse": bias / mcse if mcse > 0.0 else math.nan,
+        "bias_in_mcse": bias / mcse if mcse > 0.0 else nan,
         "bias_ok": bias_ok,
         "empirical_sd": empirical_sd,
-        "rmse": math.sqrt(measures["mse"][0]),
-        "mean_reported_se": math.sqrt(
-            math.fsum(r.standard_error**2 for r in good) / len(good)
+        "rmse": math.sqrt(measures["mse"][0]) if good else nan,
+        "rms_reported_se": (
+            math.sqrt(math.fsum(r.standard_error**2 for r in good) / len(good))
+            if good
+            else nan
         ),
         "model_se_relative_error": measures["relative_error_model_se"][0],
         "model_se_relative_error_mcse": measures["relative_error_model_se"][1],
+        "standardized_error_count": len(z_scores),
         "standardized_error_sd": statistics.stdev(z_scores)
         if len(z_scores) > 1
-        else math.nan,
-        "mean_width": math.fsum(widths) / len(widths),
+        else nan,
+        "mean_width": math.fsum(widths) / len(widths) if widths else nan,
         "median_width": _median(widths),
         "wall_time_s": wall_time_s,
         "rule": "pass" if rule_pass else "fail",
     }
-    if spec.kind == "negative-control":
+    if len(good) < 2:
+        summary["outcome"] = "FAIL"
+    elif spec.kind == "negative-control":
         summary["outcome"] = "detected" if not rule_pass else "NOT DETECTED"
     else:
         summary["outcome"] = "pass" if rule_pass else "FAIL"
@@ -898,13 +987,23 @@ def _analytic_figures(spec: CaseSpec) -> dict[str, float]:
 
     """
     if spec.name == "C2-pareto-mean-small-n":
-        return {"analytic_sd_of_estimate": math.sqrt(pareto_variance() / 50.0)}
+        return {
+            "analytic_sd_of_estimate": math.sqrt(pareto_variance() / spec.sample_size)
+        }
     if spec.name == "C3-rare-event-wilson":
-        return {"exact_coverage": exact_binomial_coverage(_wilson, RARE_N, RARE_P)}
+        return {
+            "exact_coverage": exact_binomial_coverage(_wilson, spec.sample_size, RARE_P)
+        }
     if spec.name == "C3-rare-event-wald":
-        return {"exact_coverage": exact_binomial_coverage(_wald, RARE_N, RARE_P)}
+        return {
+            "exact_coverage": exact_binomial_coverage(_wald, spec.sample_size, RARE_P)
+        }
     if spec.name == "C6-ar1-treated-as-iid":
-        return {"analytic_sd_of_estimate": math.sqrt(ar1_mean_variance(AR1_RHO, 200))}
+        return {
+            "analytic_sd_of_estimate": math.sqrt(
+                ar1_mean_variance(AR1_RHO, spec.sample_size)
+            )
+        }
     return {}
 
 
@@ -915,9 +1014,10 @@ def protocol_fingerprint(replicates: int = RECORDED_REPLICATES) -> str:
         replicates: Replicate count of the recorded run.
 
     Returns:
-        Hex digest of the case table, seed bases, block size, rule constants
-        and replicate count, so that a recorded result can be tied to the
-        protocol it was run under.
+        Hex digest of the case table (whose sample sizes the generators
+        read), the seed bases, block size, rule constants, replicate count,
+        paired cases and the constants of the generators, so that a recorded
+        result can be tied to the protocol it was run under.
 
     References:
         No mathematical equation is evaluated.
@@ -929,6 +1029,11 @@ def protocol_fingerprint(replicates: int = RECORDED_REPLICATES) -> str:
         "block": BLOCK,
         "bias_limit_mcse": BIAS_LIMIT_MCSE,
         "replicates": replicates,
+        "paired_cases": [list(pair) for pair in PAIRED_CASES],
+        "rqmc_randomizations": RQMC_RANDOMIZATIONS,
+        "rare_event_probability": RARE_P,
+        "ar1_rho": AR1_RHO,
+        "pareto_shape": PARETO_SHAPE,
     }
     text = json.dumps(payload, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -993,7 +1098,7 @@ def format_table(summaries: Sequence[dict[str, Any]]) -> str:
     )
     lines = [head]
     for s in summaries:
-        ratio = s["mean_reported_se"] / s["empirical_sd"]
+        ratio = s["rms_reported_se"] / s["empirical_sd"]
         low, high = s["coverage_wilson_lower"], s["coverage_wilson_upper"]
         band = f"[{low:.3f}, {high:.3f}]"
         lines.append(

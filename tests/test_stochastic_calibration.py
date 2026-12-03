@@ -19,6 +19,7 @@ References:
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import io
 import json
 import math
@@ -28,6 +29,7 @@ import unittest
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -121,6 +123,22 @@ class SeedPartitionTests(unittest.TestCase):
                 bases={DEV: 1_000_000, "validation": 1_000_000}
             )
 
+    def test_duplicated_case_number_is_refused_unless_declared(self) -> None:
+        """Two undeclared cases with one number share a block and are refused."""
+        smooth = BY_NAME["C5-rqmc-smooth"]
+        duplicate = dataclasses.replace(
+            BY_NAME["C5-rqmc-discontinuous"], number=smooth.number
+        )
+        cases = [c for c in sc.CASES if c.name != duplicate.name] + [duplicate]
+        with self.assertRaises(ValueError):
+            sc.assert_disjoint_partitions(cases=cases)
+        # The declared pair shares a number and is accepted.
+        self.assertEqual(
+            BY_NAME["C3-rare-event-wilson"].number,
+            BY_NAME["C3-rare-event-wald"].number,
+        )
+        sc.assert_disjoint_partitions()
+
     def test_unknown_partition_and_bad_count_are_refused(self) -> None:
         """An unknown partition or a block overflow raises ValueError."""
         spec = sc.CASES[0]
@@ -140,8 +158,9 @@ class AnalyticFigureTests(unittest.TestCase):
         rho, n = sc.AR1_RHO, 200
         double = math.fsum(rho ** abs(i - j) for i in range(n) for j in range(n)) / n**2
         self.assertAlmostEqual(sc.ar1_mean_variance(rho, n) / double, 1.0, places=12)
-        # About nineteen times the IID variance 1/n: the reason the control fails.
-        self.assertGreater(sc.ar1_mean_variance(rho, n) * n, 17.0)
+        # About 18.1 times the IID variance 1/n at n = 200 (19 in the limit):
+        # the reason the control fails.
+        self.assertAlmostEqual(sc.ar1_mean_variance(rho, n) * n, 18.1, places=6)
 
     def test_pareto_variance_and_tail_target(self) -> None:
         """Pareto(3, 1) variance is 3/4; the normal tail matches quadrature."""
@@ -219,7 +238,7 @@ class CaseRunTests(unittest.TestCase):
         self.assertLess(summary["coverage"], 0.80)
         self.assertEqual(summary["outcome"], "detected")
         # The reported standard error is about a quarter of the true spread.
-        self.assertLess(summary["mean_reported_se"] / summary["empirical_sd"], 0.5)
+        self.assertLess(summary["rms_reported_se"] / summary["empirical_sd"], 0.5)
 
     def test_wilson_covers_at_least_as_often_as_wald_for_a_rare_event(self) -> None:
         """On the same replicates the Wilson count of hits is not smaller."""
@@ -263,6 +282,119 @@ class CaseRunTests(unittest.TestCase):
                 )
             )
             self.assertEqual(summary["protocol_sha256"], sc.protocol_fingerprint())
+
+
+class ProtocolBindingTests(unittest.TestCase):
+    """The digest, the generators and the committed records agree."""
+
+    def test_generators_use_the_declared_sample_sizes(self) -> None:
+        """Each generator draws the number of values its case declares."""
+        seen: dict[str, int] = {}
+
+        def spy(label: str, index: int, original):  # type: ignore[no-untyped-def]
+            def wrapper(*args, **kwargs):  # type: ignore[no-untyped-def]
+                value = args[index]
+                seen[label] = value if isinstance(value, int) else len(list(value))
+                return original(*args, **kwargs)
+
+            return wrapper
+
+        patches = [
+            mock.patch.object(sc, "estimate_mean", spy("mean", 0, sc.estimate_mean)),
+            mock.patch.object(
+                sc,
+                "importance_sampling_normal_mean",
+                spy("is", 2, sc.importance_sampling_normal_mean),
+            ),
+            mock.patch.object(sc, "rqmc_mean", spy("rqmc", 2, sc.rqmc_mean)),
+        ]
+        expected = {
+            "C1-skewed-bounded-mean": "mean",
+            "C2-pareto-mean-small-n": "mean",
+            "C6-ar1-treated-as-iid": "mean",
+            "C4-importance-normal-tail": "is",
+            "C5-rqmc-smooth": "rqmc",
+            "C5-rqmc-discontinuous": "rqmc",
+        }
+        with patches[0], patches[1], patches[2]:
+            for name, label in expected.items():
+                seen.clear()
+                sc.GENERATORS[name](1)
+                self.assertEqual(seen[label], BY_NAME[name].sample_size, name)
+        # Rare events: the count cannot exceed the declared trials, and the
+        # interval is built for that many trials.
+        wilson = sc.GENERATORS["C3-rare-event-wilson"](1)
+        n = BY_NAME["C3-rare-event-wilson"].sample_size
+        self.assertAlmostEqual(wilson.estimate * n, round(wilson.estimate * n))
+        self.assertEqual(BY_NAME["C3-rare-event-wald"].sample_size, n)
+
+    def test_committed_summaries_carry_the_current_digest(self) -> None:
+        """A change to the protocol makes the recorded results stale, loudly."""
+        folder = ROOT / "benchmarks" / "results"
+        for partition, count in (("validation", 1000), ("development", 200)):
+            path = folder / f"stochastic-calibration-{partition}-summary.json"
+            record = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(record["protocol_sha256"], sc.protocol_fingerprint())
+            self.assertEqual(record["replicates"], count)
+
+    def test_digest_covers_pairing_and_generator_constants(self) -> None:
+        """Dropping the declared pair changes the digest."""
+        before = sc.protocol_fingerprint()
+        with mock.patch.object(sc, "PAIRED_CASES", ()):
+            self.assertNotEqual(sc.protocol_fingerprint(), before)
+        with mock.patch.object(sc, "RQMC_RANDOMIZATIONS", 11):
+            self.assertNotEqual(sc.protocol_fingerprint(), before)
+
+
+class FailedReplicateTests(unittest.TestCase):
+    """An estimator that raises is reported, not allowed to crash the run."""
+
+    def test_always_failing_estimator_is_counted_as_misses(self) -> None:
+        """All replicates fail: coverage 0, outcome FAIL, files written."""
+
+        def raiser(seed: int) -> sc.Replicate:
+            raise ValueError("estimator failed")
+
+        name = "C1-skewed-bounded-mean"
+        with mock.patch.dict(sc.GENERATORS, {name: raiser}):
+            summaries, raw = sc.run_suite(DEV, 5, only=[name])
+            summary = summaries[0]
+            self.assertEqual(summary["failures"], 5)
+            self.assertEqual(summary["coverage"], 0.0)
+            self.assertEqual(summary["outcome"], "FAIL")
+            self.assertTrue(math.isnan(summary["bias"]))
+            self.assertTrue(all(r.failed for r in raw[name]))
+            with tempfile.TemporaryDirectory() as folder:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = sc.main(
+                        [
+                            "--partition",
+                            DEV,
+                            "--replicates",
+                            "5",
+                            "--only",
+                            name,
+                            "--out-dir",
+                            folder,
+                        ]
+                    )
+                self.assertEqual(code, 1)
+                files = sorted(p.name for p in Path(folder).iterdir())
+                self.assertEqual(len(files), 2)
+
+    def test_a_single_good_replicate_is_not_enough_for_the_rule(self) -> None:
+        """One success among failures: misses counted, measures undefined."""
+        spec = BY_NAME["C6-ar1-treated-as-iid"]
+        records = [
+            sc.Replicate(i, math.nan, math.nan, math.nan, math.nan, True)
+            for i in range(4)
+        ]
+        records.append(sc.Replicate(9, 0.0, 0.1, -0.2, 0.2, False))
+        summary = sc.summarize_case(spec, records, 0.0)
+        self.assertEqual(summary["failures"], 4)
+        self.assertEqual(summary["coverage"], 0.2)
+        self.assertEqual(summary["outcome"], "FAIL")
+        self.assertFalse(summary["bias_ok"])
 
 
 class AcceptanceRuleTests(unittest.TestCase):

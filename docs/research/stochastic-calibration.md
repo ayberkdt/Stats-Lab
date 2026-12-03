@@ -29,13 +29,14 @@ general; each row describes one estimator, one sample size and one estimand.
   produce about 0.3 failures by chance alone.
 - Peak memory is not measured. Wall times are for this machine and run.
 - Protocol digest (SHA-256 of the case table, seed bases, block size, rule
-  constants and replicate count):
-  `388aa8a3f49a69ff2edd4ecc51f09b0ef25120020bc76fba4d30a3dbad527015`.
+  constants, replicate count, the declared pair of cases and the constants
+  of the generators): `2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9`.
+  See "Digests" below for the digest of the run as first recorded.
 
 ## Result (validation seeds, M = 1000)
 
-Recorded 2026-12-03 (UTC 20:07), Python 3.12.1, Windows 11, AMD64, one
-process. The sum of the case times is 42 s. Per-replicate outputs (seed,
+Recorded 2026-12-03 (UTC 20:26, rerun after the harness fix), Python 3.12.1, Windows 11, AMD64, one
+process. The sum of the case times is 40 s. Per-replicate outputs (seed,
 estimate, reported standard error, limits, failure flag) are in
 `benchmarks/results/stochastic-calibration-validation-replicates.json`
 (about 0.76 MB); the summaries are in
@@ -57,18 +58,38 @@ failures and were not rerun with other seeds or sizes.
 
 - **C1 (skewed bounded integrand, n = 100).** Coverage 0.927 with the
   Wilson interval [0.909, 0.942], which excludes 0.95. The estimator is
-  unbiased (bias -0.67 MCSE) and the reported standard error is right on
-  average (ratio 0.993), so the shortfall is consistent with the skewed shape of
-  the law of the standardized mean rather than with a biased variance
-  estimate (this was not tested separately). The development run
-  (200 replicates, coverage 0.900) points the same way.
+  unbiased (bias -0.67 MCSE) and the root mean square of the reported
+  standard error matches the empirical SD (ratio 0.993). The misses are
+  one-sided: 59 intervals lie entirely below the target and 14 entirely
+  above. Coverage by quartile of the reported standard error is 0.764 in the
+  lowest quartile (committed replicate file, quartiles of 250 by reported
+  standard error, ties in sample order; the field
+  `coverage_lowest_se_quartile` of the summary). The replicates that miss are
+  therefore those with a small sample SD and a small sample mean, as expected
+  when the sample mean and sample SD are positively correlated under right
+  skew. **The FAIL is fragile.** Independent simulation by the reviewer of
+  this work (40000 replicates, own code and seeds, not rerun here) gives a
+  true coverage of about 0.9355 (95% interval [0.9331, 0.9379]) for this
+  case. For a true coverage of 0.9355 the preregistered rule fails at
+  `M = 1000` with probability 0.544 (exact binomial sum over the Wilson
+  verdict, computed for this report; 0.4202 and 0.6611 at the ends of that
+  interval), so about half of alternative seed sets would have passed C1.
+  The shortfall is real but small, and a pass or a FAIL of C1 at `M = 1000`
+  is close to a coin flip. The development run (200 replicates, coverage
+  0.900) points the same way.
 - **C2 (Pareto shape 3, n = 50).** Coverage 0.878, interval [0.856, 0.897].
-  The mean is finite and the variance finite, but the fourth moment is
-  infinite: the empirical SD of the estimate (0.115) is below the analytic
-  0.1225 and the standardized errors have SD 1.31, which is consistent with intervals that are too short in
-  the replicates whose sample variance happens to be small (not tested
-  separately). This is the
-  undercoverage at small `n` that the protocol anticipated.
+  The misses are almost all on one side: 120 intervals lie below the target
+  and 2 above, and the coverage in the lowest quartile of the reported
+  standard error is 0.544. The reviewer's 40000-replicate simulation gives a
+  true coverage of about 0.8804 (95% interval [0.8772, 0.8835]), at which the
+  rule fails with certainty. The standardized errors have SD 1.31. The
+  analytic SD of the sample mean is 0.1225 and the empirical SD of the 1000
+  replicate means is 0.115, but the fourth moment is infinite, so the
+  empirical SD has no valid Monte Carlo standard error and the comparison is
+  a figure, not a check; the same holds for the Monte Carlo standard error of
+  the relative difference of the standard errors, which needs the variance
+  of `se^2`. This is the undercoverage at small `n` that the protocol
+  anticipated.
 
 Cases that passed did so within the resolution of the design. C3 with
 Wilson has coverage 0.947, against an exact coverage of 0.9474 obtained by
@@ -81,7 +102,8 @@ band of plus or minus 0.014; they are not shown to be better than 0.93.
   below nominal. The empirical SD of the mean (0.304) agrees with the exact
   value 0.3008 from the closed sum of autocovariances; the IID formula
   reports 0.068, a ratio of 0.225, so the interval is about 4.4 times too
-  short. The harness detects it by the coverage rule.
+  short (the variance of the mean is 18.1 times the IID value at `n = 200`;
+  19 is the limit for large `n`). The harness detects it by the coverage rule.
 - **C3 with the Wald interval** on the same replicates as the Wilson case.
   Coverage 0.864 against an exact 0.8637. The Wald interval is the
   point `0` when no event is seen (probability 0.135 at `np = 2`), and that
@@ -89,12 +111,15 @@ band of plus or minus 0.014; they are not shown to be better than 0.93.
 
 ### Other measured quantities
 
-The mean reported standard error against the empirical SD, with the Monte
-Carlo standard error of the relative difference, is within two such standard
-errors of zero for C1, C3, C4 and both RQMC cases, and is -0.775 (standard
+The root mean square of the reported standard error (`sqrt(mean se^2)`)
+against the empirical SD, with the Monte Carlo standard error of the
+relative difference, is within two such standard
+errors of zero for C1, C3, C4 and both RQMC cases (C2 is left out because
+that standard error does not exist for it), and is -0.775 (standard
 error 0.005) for C6. C5 smooth is 0.035 above (standard error 0.024). The
 standard deviation of the standardized errors is 1.08 (C1), 1.31 (C2), 0.81
-(C3), 1.02 (C4), 1.11 and 1.14 (RQMC), 4.69 (C6). Mean interval widths and
+(C3, conditional on at least one event: the 135 replicates with zero events
+have a reported standard error of 0 and are left out), 1.02 (C4), 1.11 and 1.14 (RQMC), 4.69 (C6). Mean interval widths and
 failure counts (all zero) are in the summary file.
 
 ## Development run (200 replicates, seeds disjoint from the validation seeds)
@@ -115,16 +140,60 @@ The summary is in
 200-replicate run has a Wilson half-width near 0.035 and cannot separate 0.93
 from 0.95; it was used to find faults in the code, not to set any number.
 
-## A defect found in the script and how it was handled
+## Corrections to the harness after the validation run
 
-The first validation run gave the Wald case its own seed block, although the
-protocol says that it uses the same replicates as the Wilson case. The
-regression test that compares the two on identical counts failed. The seed
-number of the Wald case was set to that of the Wilson case and the suite was
-run again on the validation seeds. Every other case reproduced its first
-result exactly (same coverage, bias, SD and widths); only the Wald row
-changed, from coverage 0.871 (interval [0.849, 0.890]) to 0.864 ([0.841,
-0.884]). The comparison is a paired one only in the second run.
+Protocol numbers (targets, sample sizes, estimators, nominal level, replicate
+count, acceptance rule) were fixed before the validation run and were not
+changed after a validation result was seen. The text of the protocol in the
+script was extended afterwards by a paragraph headed "Disclosure". Two
+corrections were made to the harness.
+
+1. **Wald case number.** The first validation run gave the Wald case its own
+   seed block, although the protocol says that it uses the same replicates as
+   the Wilson case. The regression test that compares the two on identical
+   counts failed. The case number of the Wald case was set to that of the
+   Wilson case and the suite was run again on the validation seeds. Every
+   other case reproduced its first result exactly; only the Wald row
+   changed, from coverage 0.871 (interval [0.849, 0.890]) to 0.864 ([0.841,
+   0.884]). Both fail the rule, so the verdict is the same. The case number
+   is part of the hashed protocol, so the digest changed. The digest of the
+   table before that correction was not recorded in a committed file (the
+   summary of the first run, kept outside the repository, shows
+   `65019e732d917c71b033d3e05aa40fab0872dd3f6677e02142a7def0bb38d923`).
+   The comparison with the Wilson case is paired only from the second run.
+2. **Digest coverage (harness fix, same seeds, sizes and estimators).** A
+   review found that the digest hashed the sample sizes of the case table
+   while the generators carried their own copies of those numbers, that the
+   check of the seed blocks accepted two different cases with the same
+   number, and that fewer than two successful replicates would have stopped
+   the run before any file was written. The generators now read their sample
+   sizes from the case table (and the table's sizes equal the old
+   constants), the check refuses a duplicated number unless the pair is
+   declared in `PAIRED_CASES`, and a case with fewer than two successful
+   replicates is reported as a failure with its misses counted. The summary
+   gained the fields `misses_below`, `misses_above`,
+   `coverage_lowest_se_quartile` and `standardized_error_count`, and the key
+   `mean_reported_se` was renamed `rms_reported_se`, which is what it
+   always was. The digest now also covers the declared pair and the
+   constants used by the generators.
+
+### Digests
+
+| Run | Digest |
+|---|---|
+| Table before the Wald case-number correction | `65019e732d917c71b033d3e05aa40fab0872dd3f6677e02142a7def0bb38d923` (first-run summary, not committed) |
+| Recorded validation run as first committed (after the Wald correction) | `388aa8a3f49a69ff2edd4ecc51f09b0ef25120020bc76fba4d30a3dbad527015` |
+| Current protocol, validation rerun after the harness fix | `2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9` |
+
+The validation partition was rerun after the harness fix. The
+`replicates_by_case` content (seeds, estimates, standard errors, limits and
+failure flags of all 8000 replicates) is identical to the content committed
+with the first record (Python equality of the parsed JSON; the files differ
+in the stamp, which holds the digest and the finish time). The summary is
+identical in every pre-existing field except wall time, and the added fields
+are in the committed summary. The committed development summary was
+regenerated after the validation run, with the current digest; it is not a
+record of what was seen while developing.
 
 ## What this run does not cover
 
@@ -140,10 +209,12 @@ changed, from coverage 0.871 (interval [0.849, 0.890]) to 0.864 ([0.841,
   indicator are.
 - The RQMC interval is the library's Student t over ten replicate means;
   that this interval covers here is no guarantee for other integrands.
-- The analytic cross-checks (exact binomial coverage, AR(1) variance of the
-  mean, Pareto variance, normal tail) are classical or derived formulas
-  recorded as EQ-MLAB-MCSE-003 to EQ-MLAB-MCSE-005; none was taken from a
-  source read for this report.
+- The analytic figures for the Pareto variance, the AR(1) variance of the
+  mean and the exact binomial coverage are classical or derived formulas
+  recorded as EQ-MLAB-MCSE-003 to EQ-MLAB-MCSE-005; the normal tail
+  `erfc(4 / sqrt 2) / 2` has no record and is checked against Simpson
+  quadrature in the test. None was taken from a source read for this
+  report.
 
 ## Reproducing
 
