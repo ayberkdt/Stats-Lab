@@ -266,6 +266,10 @@ The grazing event `g = (x - 1/2)^2` at the same step raises
 `UnresolvedEventError`, because the interpolated minimum is negative by the
 interpolation error.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/engineering-event-derivative-orders-dark.png"><img alt="Error of the event-time derivative against the step size on logarithmic axes for the locator and flow modes of the RK4 event sensitivity, with a fitted slope for each" src="../images/guides/engineering-event-derivative-orders.png"></picture>
+
+*The decay example above at 20 step sizes from 0.01 to 0.2: against the exact derivative -ln 2 / 4, the default locator mode has a fitted log-log slope of 3.2 and the flow mode 4.2, the one-order gap stated above. The locator error is not monotone in the step.*
+
 ## 5. Zero observed events and a cheap model on every importance draw
 
 Zero failures in `n` independent trials do not show that the failure

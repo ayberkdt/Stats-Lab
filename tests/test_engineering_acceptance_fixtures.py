@@ -1864,7 +1864,12 @@ class FixtureRegistryTest(unittest.TestCase):
                     f"{identifier}: unknown test {name}",
                 )
         for identifier in NOT_COVERED:
-            self.assertIn("not covered here", rows[identifier], identifier)
+            # Reproduced by the consumer test module that the row names.
+            self.assertIn("in the consumer test", rows[identifier], identifier)
+            self.assertIn("reproduced", rows[identifier], identifier)
+            modules = re.findall(r"`(tests/test_\w+\.py)`", rows[identifier])
+            self.assertEqual(len(modules), 1, identifier)
+            self.assertTrue((REPOSITORY / modules[0]).is_file(), identifier)
 
 
 if __name__ == "__main__":

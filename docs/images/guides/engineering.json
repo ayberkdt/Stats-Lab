@@ -1,0 +1,13 @@
+{
+  "engineering-event-derivative-orders": {
+    "guide": "engineering-infrastructure",
+    "alt": "Error of the event-time derivative against the step size on logarithmic axes for the locator and flow modes of the RK4 event sensitivity, with a fitted slope for each",
+    "facts": {
+      "locator": "3.2",
+      "flow": "4.2",
+      "count": "20",
+      "smallest": "0.01",
+      "largest": "0.2"
+    }
+  }
+}
