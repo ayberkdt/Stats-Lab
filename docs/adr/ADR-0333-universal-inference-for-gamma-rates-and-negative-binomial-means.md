@@ -27,10 +27,11 @@ by independent routes in the tests.
    - `gamma_rate_log_numerator`, `gamma_rate_log_e_process` and
      `gamma_rate_e_process` [EQ-MEAS-PLAN-120]. The gamma density has the
      kernel `lambda^k exp(-lambda x)`, which is the kernel of the Poisson and
-     exponential module with `(k_i, t_i) = (k, x_i)`; the kernel routine of
+     exponential module with `(k_i, t_i) = (k, x_i)`; the numerator routine of
      `design.universal_inference_rates` is called unchanged with the real
      event count `k` per reading (it never needs an integer), so shape 1 is
-     the exponential process by construction. Numerators: the plug-in
+     the exponential process; the denominator is coded in the new module,
+     in log form where `k n / T_n` would overflow. Numerators: the plug-in
      product at the Gamma posterior-mean rate `(a + k j) / (b + T_j)`, and the
      Gamma mixture (compound-gamma predictive densities).
    - `negative_binomial_log_numerator`, `negative_binomial_log_e_process` and
@@ -57,7 +58,7 @@ by independent routes in the tests.
   depends only on `(n, S_n)`), a confidence sequence by inversion, an unknown
   shape or size and a projection of the plug-in onto the alternative side
   remain open.
-- The gamma code path relies on the kernel routine of
+- The gamma numerator relies on the numerator routine of
   `design.universal_inference_rates` accepting a real event count; the type
   annotation of that routine says `int`, so the call goes through a cast; the
   tests with non-integer shapes 0.7 and 2.5 would fail if that routine began
@@ -66,13 +67,24 @@ by independent routes in the tests.
   at a time. It stops when the geometric bound on the remaining mass cannot
   move the cdf, and raises `RuntimeError` when the probabilities lose mass or
   a draw exceeds one million steps; the true mean is limited to 500.
-- The negative binomial denominator and plug-in numerator use `log1p` and the
-  mean form, so a size of 1e17 is finite; the mixture numerator uses `lgamma`
+- The negative binomial denominator uses `log1p` and the mean form and the
+  plug-in numerator uses `-log1p(f / s)` and `-log1p(s / f)`, so a size of
+  1e17 is finite and the numerator is accurate for any Beta prior (a first
+  version used `log1p(-f / w)` and lost up to 1.2 in a log e-value at prior
+  (1e-12, 1e4)); the mixture numerator uses `lgamma`
   differences that cancel at huge sizes, so it is refused when size times
   readings exceeds 1e8. A gamma shape whose product with the number of
   readings overflows is refused, and non-finite log e-values raise.
 - A gamma draw that underflows to zero (shapes near 0.01) is replaced by the
-  smallest positive float in the study.
+  smallest positive float in the study. For the null `lambda >= lambda_0` the
+  restricted maximum then involves `log T_n`, so the gamma denominator is
+  written as `K (log K - log T) - K` when `K / T` exceeds `lambda_0` (the
+  rates routine would overflow `K / T` and give a NaN).
+- The study forms the failure probability as `mu / (r + mu)` and `log p^r` as
+  `-r log1p(mu / r)`, so the sampled law is right at sizes up to 1e17 (the
+  first version formed `1 - r / (r + mu)` and drew from the wrong law above
+  about 1e13); a size below 0.01 is refused because a draw would exceed the
+  step cap with non-negligible probability at a mean of 500.
 
 ## Verification evidence
 
@@ -91,11 +103,11 @@ expected number is recomputed in the test file; Python 3.12 under pytest and
   exceeded by 20001-point (gamma) and 4001-point (negative binomial) grids
   over the null; the one-sided process never exceeds the two-sided one and
   equals it on the alternative side.
-- Shape 1 reproduces `exponential_log_e_process` (difference 0); shape 3 with
+- Shape 1 reproduces `exponential_log_e_process` (largest difference 3.6e-15); shape 3 with
   the mixture numerator on block sums equals the exponential process on the 36
   pieces at the block ends (1.4e-14); size 1 with the mixture numerator equals
   `bernoulli_log_e_process` on the unrolled trials at the block ends with the
-  alternative reversed (5.3e-15).
+  alternative reversed (7.1e-15).
 - Expectation of the e-value: for one reading, `k` 2, `lambda_0` 1, prior (4,
   4), quadrature gives 0.99999999999965 (plug-in) and 0.99999999999957
   (mixture) for the simple null and 0.894 and 0.812 for the null `lambda <=
@@ -140,11 +152,19 @@ expected number is recomputed in the test file; Python 3.12 under pytest and
   standard deviations of its degrees of freedom at (`r`, `mu`) of (2, 3) and
   (0.7, 2) with 20000 draws each, and a test that a start probability that is
   too small raises.
-- Edge cases: a gamma shape of 0.01 runs, a size of 1e17 is finite (plug-in
-  values equal those at 1e14 within 1e-9 when the prior is scaled with the
-  size) and the mixture and a shape of 1e308 are refused with `ValueError`.
+- Edge cases: a gamma shape of 0.01 runs for all three directions (a first
+  reading of 5e-311 with `"less"` gives a finite value) and a size of 1e17 is
+  finite (plug-in values equal those at 1e14 within 1e-9 when the prior is
+  scaled with the size). The sampler's mean at size 1e17 is 3 within 4 MCSE
+  and the studies at sizes 1e6 and 1e17 reject at rates within 0.05 of each
+  other. The plug-in numerator equals a 60-digit sum to 1e-12 at priors (1e-8,
+  1), (1e-8, 1e4), (1e-12, 1e4) and (1e-4, 1e4). The mixture at size 1e17,
+  a shape of 1e308 and a size below 0.01 in the study are refused with
+  `ValueError`.
   The type I tests bound the crossing rate by `alpha` plus 4 times
-  `sqrt(alpha (1 - alpha) / R)`.
+  `sqrt(alpha (1 - alpha) / R)`. The simple-null expectation by enumeration is
+  required to exceed `1 - n * tail - 1e-9` for the mixture (`tail` the omitted
+  mass of the beta negative binomial law) and `1 - 1e-7` for the plug-in.
 
 References: [EQ-MEAS-PLAN-120], [EQ-MEAS-PLAN-121], [EQ-MEAS-PLAN-122],
 [EQ-MEAS-PLAN-110], [EQ-MEAS-PLAN-091].

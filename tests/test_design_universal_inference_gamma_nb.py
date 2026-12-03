@@ -35,6 +35,7 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from decimal import Decimal, getcontext
 from itertools import product
 
 from probstat.design import (
@@ -557,6 +558,11 @@ class ExpectationOfTheEValue(unittest.TestCase):
         p0 = r / (r + mu0)
         pmf = [math.exp(log_nb_pmf(x, r, p0)) for x in range(cap + 1)]
         self.assertGreater(math.fsum(pmf), 1.0 - 1e-10)
+        # omitted mass of the beta negative binomial law beyond the cap; by
+        # exchangeability each of n readings has this marginal under the mixture
+        tail = 1.0 - math.fsum(
+            math.exp(log_nb_predictive(x, r, 14.0, 10.0)) for x in range(cap + 1)
+        )
         cases = ((1, "plugin"), (1, "mixture"), (2, "plugin"), (2, "mixture"))
         for n, kind in (*cases, (3, "mixture")):
             parts_two: list[float] = []
@@ -584,8 +590,9 @@ class ExpectationOfTheEValue(unittest.TestCase):
             self.assertGreater(math.fsum(prob), 1.0 - 1e-9)
             # simple null: expectation one up to the omitted paths
             self.assertLessEqual(two, 1.0 + 1e-12)
-            # the mixture law has a polynomial tail beyond the cap (up to 5e-5)
-            self.assertGreater(two, 1.0 - 1e-4)
+            # the plug-in tail is geometric, the mixture tail polynomial
+            floor = 1.0 - n * tail - 1e-9 if kind == "mixture" else 1.0 - 1e-7
+            self.assertGreater(two, floor)
             # one-sided null: below the two-sided value, strictly below one
             self.assertLessEqual(one, two + 1e-12)
             self.assertLess(one, 1.0 - 1e-3)
@@ -818,7 +825,10 @@ class SamplerAndEdgeCases(unittest.TestCase):
             p = r / (r + mu)
             rng = random.Random(seed)
             n = 20000
-            draws = [_nb_draw(rng, r, p, r * math.log(p)) for _ in range(n)]
+            draws = [
+                _nb_draw(rng, r, mu / (r + mu), -r * math.log1p(mu / r))
+                for _ in range(n)
+            ]
             mean = math.fsum(draws) / n
             mcse = math.sqrt((mu + mu * mu / r) / n)
             self.assertLess(abs(mean - mu), 4.0 * mcse)
@@ -841,12 +851,11 @@ class SamplerAndEdgeCases(unittest.TestCase):
     def test_sampler_fails_fast_when_mass_is_lost(self) -> None:
         """A start probability that is too small raises instead of spinning."""
         r, mu = 2.0, 3.0
-        p = r / (r + mu)
         rng = random.Random(1)
-        lost = r * math.log(p) + math.log(0.5)
+        lost = -r * math.log1p(mu / r) + math.log(0.5)
         with self.assertRaises(RuntimeError):
             for _ in range(200):
-                _nb_draw(rng, r, p, lost)
+                _nb_draw(rng, r, mu / (r + mu), lost)
 
     def test_small_gamma_shape_study_runs(self) -> None:
         """A shape of 0.01 underflows some draws to zero and still runs."""
@@ -880,6 +889,77 @@ class SamplerAndEdgeCases(unittest.TestCase):
             self.assertTrue(all(math.isfinite(v) for v in plain))
         with self.assertRaises(ValueError):
             negative_binomial_log_e_process(counts, 2.0, size=1e17, numerator="mixture")
+
+    def test_plugin_numerator_against_decimal(self) -> None:
+        """The plug-in numerator equals a 60-digit sum at extreme priors."""
+        getcontext().prec = 60
+        counts = [3, 0, 5, 2]
+        r = 2.0
+        for a, b in ((1e-8, 1.0), (1e-8, 1e4), (1e-12, 1e4), (1e-4, 1e4)):
+            got = negative_binomial_log_numerator(counts, size=r, prior_a=a, prior_b=b)
+            total = Decimal(0)
+            running = 0
+            want: list[float] = []
+            for i, x in enumerate(counts):
+                succ = Decimal(a) + Decimal(r) * i
+                fail = Decimal(b) + running
+                whole = succ + fail
+                total += Decimal(r) * (succ / whole).ln()
+                total += Decimal(x) * (fail / whole).ln()
+                running += x
+                want.append(float(total))
+            for g, w in zip(got, want, strict=True):
+                self.assertLessEqual(abs(g - w), 1e-12 * max(1.0, abs(w)))
+
+    def test_less_alternative_with_underflowing_reading(self) -> None:
+        """A first reading near the smallest float no longer overflows k / T."""
+        got = gamma_rate_log_e_process(
+            [5e-311, 1.0], 1.0, shape=0.01, alternative="less"
+        )
+        self.assertTrue(all(math.isfinite(v) for v in got))
+        # the log form agrees with the direct form where both are finite
+        direct = gamma_rate_log_e_process(
+            [1e-300, 1.0], 1.0, shape=0.01, alternative="less"
+        )
+        q = 0.01 / 1e-300
+        num = gamma_rate_log_numerator([1e-300], shape=0.01)[0]
+        want = num - (0.01 * math.log(q) - q * 1e-300)
+        self.assertTrue(close(direct[0], want, 1e-12))
+        study = simulate_gamma_nb_study(
+            "gamma", 0.01, 1.0, 1.0, 50, alternative="less", replications=1000, seed=1
+        )
+        self.assertEqual(study.replications, 1000)
+
+    def test_study_sampler_at_huge_size(self) -> None:
+        """Draws at size 1e17 have the mean 3 and the study matches size 1e6."""
+        r, mu, n = 1e17, 3.0, 20000
+        rng = random.Random(81)
+        draws = [
+            _nb_draw(rng, r, mu / (r + mu), -r * math.log1p(mu / r)) for _ in range(n)
+        ]
+        mean = math.fsum(draws) / n
+        self.assertLess(abs(mean - mu), 4.0 * math.sqrt(mu / n))
+        rates = []
+        for size in (1e6, 1e17):
+            study = simulate_gamma_nb_study(
+                "negative-binomial",
+                size,
+                3.0,
+                2.0,
+                60,
+                replications=200,
+                seed=5,
+                prior_a=size,
+                prior_b=1.0,
+            )
+            rates.append(study.rejection_rate)
+        self.assertLess(abs(rates[0] - rates[1]), 0.05)
+        self.assertGreater(rates[1], 0.3)
+
+    def test_tiny_negative_binomial_size_is_refused(self) -> None:
+        """A size below 0.01 is refused by the study with a ValueError."""
+        with self.assertRaises(ValueError):
+            simulate_gamma_nb_study("negative-binomial", 1e-3, 5.0, 4.0, 20)
 
     def test_huge_shape_is_refused(self) -> None:
         """A shape whose product with the readings overflows is refused."""

@@ -17,7 +17,8 @@ Poisson and exponential module with ``(k_i, t_i) = (k, x_i)`` (the
 exponential reading is the case ``k = 1``). The kernel code of that module
 uses the event count only in real arithmetic (products, quotients, sums,
 ``lgamma(a + K_n)`` and ``x log y``) and never as an index or a factorial, so
-it is called unchanged with the real count ``k`` per reading.
+its numerator routine is called unchanged with the real count ``k`` per
+reading; the denominator is coded here in a form that cannot overflow.
 With ``K_n = k n`` and ``T_n = sum x_i`` the log e-value is
 
 ``log E_n = A_n - (K_n log q - q T_n)``,
@@ -107,10 +108,10 @@ from .universal_inference_one_sided import (
     UniversalProcess,
     _alternative,
     _process,
+    _xlogy,
 )
 from .universal_inference_rates import (
     _exponential_inputs,
-    _log_e_core,
     _log_numerator_core,
     _numerator_kind,
     _poisson_inputs,
@@ -132,6 +133,7 @@ _MAX_REPLICATIONS = 1_000_000
 _MAX_MEAN = 500.0
 _MAX_DRAW = 1_000_000
 _MAX_MIXTURE_MASS = 1.0e8
+_MIN_SIZE = 0.01
 _DEFAULT_LEVELS = (0.1, 0.25, 0.5, 0.75, 0.9)
 
 
@@ -247,6 +249,35 @@ def _shape_counts(shape: float, n: int) -> Sequence[int]:
     return cast("Sequence[int]", [shape] * n)
 
 
+def _gamma_log_null_max(
+    k_total: float, t_total: float, null: float, side: str
+) -> float:
+    """Return the log of the gamma kernel maximised over the null.
+
+    Args:
+        k_total: ``K_n = k n``.
+        t_total: ``T_n``, positive.
+        null: Null rate boundary.
+        side: The direction of the alternative.
+
+    Returns:
+        ``K log q - q T`` at ``q = lambda_0`` (two-sided), ``min(K / T,
+        lambda_0)`` (``"greater"``) or ``max(K / T, lambda_0)`` (``"less"``).
+        When ``K / T`` exceeds ``lambda_0`` for ``"less"`` the value is
+        written as ``K (log K - log T) - K`` so that a ``T`` near the
+        smallest float does not overflow ``K / T``.
+
+    References:
+        [EQ-MEAS-PLAN-120].
+
+    """
+    ratio = k_total / t_total
+    if side == "less" and ratio > null:
+        return k_total * (math.log(k_total) - math.log(t_total)) - k_total
+    q = min(ratio, null) if side == "greater" else null
+    return _xlogy(k_total, q) - q * t_total
+
+
 def gamma_rate_log_numerator(
     waiting_times: Sequence[float],
     *,
@@ -274,7 +305,9 @@ def gamma_rate_log_numerator(
         ``A_1, ..., A_n``.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the shape
+            times the number of readings overflows or a log e-value is not
+            finite.
 
     References:
         [EQ-MEAS-PLAN-120].
@@ -302,9 +335,11 @@ def gamma_rate_log_e_process(
     readings and ``q = lambda_0`` (``"two-sided"``), ``min(k n / T_n,
     lambda_0)`` (``"greater"``, null ``lambda <= lambda_0``) or ``max(k n /
     T_n, lambda_0)`` (``"less"``, null ``lambda >= lambda_0``)
-    [EQ-MEAS-PLAN-120] (derived here). The computation is the kernel routine
+    [EQ-MEAS-PLAN-120] (derived here). The numerator is the numerator routine
     of :func:`probstat.design.poisson_log_e_process` with the real event
-    count ``k`` per reading, so shape 1 gives the exponential process.
+    count ``k`` per reading, so shape 1 gives the exponential process; the
+    denominator is the same kernel maximised over the null, written in log
+    form where ``k n / T_n`` would overflow.
 
     Args:
         waiting_times: Positive readings, at least one.
@@ -319,7 +354,9 @@ def gamma_rate_log_e_process(
         ``log E_1, ..., log E_n``.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the shape
+            times the number of readings overflows or a log e-value is not
+            finite.
 
     References:
         [EQ-MEAS-PLAN-120].
@@ -329,16 +366,15 @@ def gamma_rate_log_e_process(
     a = _positive(prior_shape, "prior_shape")
     b = _positive(prior_rate, "prior_rate")
     null = _positive(null_rate, "null_rate")
+    side = _alternative(alternative)
+    nums, totals_k, totals_t = _log_numerator_core(
+        _shape_counts(k, len(times)), times, a, b, _numerator_kind(numerator)
+    )
     return _finite_logs(
-        _log_e_core(
-            _shape_counts(k, len(times)),
-            times,
-            null,
-            _alternative(alternative),
-            a,
-            b,
-            _numerator_kind(numerator),
-        )
+        [
+            a_n - _gamma_log_null_max(float(kn), tn, null, side)
+            for a_n, kn, tn in zip(nums, totals_k, totals_t, strict=True)
+        ]
     )
 
 
@@ -370,7 +406,9 @@ def gamma_rate_e_process(
         The log e-values, the stopping index and the anytime p-value.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the shape
+            times the number of readings overflows or a log e-value is not
+            finite.
 
     References:
         [EQ-MEAS-PLAN-120].
@@ -462,10 +500,10 @@ def _nb_numerator(
         if kind == "plugin":
             successes = a + size * i
             failures = b + total
-            whole = successes + failures
-            # log(successes / whole) through log1p keeps a huge size exact
-            acc += size * math.log1p(-failures / whole)
-            acc += x * math.log(failures / whole)
+            # log(s / w) = -log1p(f / s) and log(f / w) = -log1p(s / f) are
+            # accurate for any ratio of the two Beta parameters
+            acc -= size * math.log1p(failures / successes)
+            acc -= x * math.log1p(successes / failures)
         total += x
         if kind == "mixture":
             acc = _log_beta(a + size * (i + 1), b + total) - log_prior
@@ -560,7 +598,9 @@ def negative_binomial_log_numerator(
         ``A_1, ..., A_n``.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the mixture
+            numerator is asked for with size times the number of readings
+            above 1e8 (the ``lgamma`` differences cancel; use the plug-in).
 
     References:
         [EQ-MEAS-PLAN-121].
@@ -602,7 +642,9 @@ def negative_binomial_log_e_process(
         ``log E_1, ..., log E_n``.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the mixture
+            numerator is asked for with size times the number of readings
+            above 1e8 (the ``lgamma`` differences cancel; use the plug-in).
 
     References:
         [EQ-MEAS-PLAN-121].
@@ -650,7 +692,9 @@ def negative_binomial_e_process(
         The log e-values, the stopping index and the anytime p-value.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or if the mixture
+            numerator is asked for with size times the number of readings
+            above 1e8 (the ``lgamma`` differences cancel; use the plug-in).
 
     References:
         [EQ-MEAS-PLAN-121].
@@ -800,7 +844,7 @@ def _checked_checkpoints(
     return out
 
 
-def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
+def _nb_draw(rng: random.Random, size: float, q: float, log_p0: float) -> int:
     """Draw a negative binomial count by inversion of one uniform.
 
     The loop stops once the geometric bound on the remaining mass cannot move
@@ -809,8 +853,10 @@ def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
     Args:
         rng: Seeded generator.
         size: Size ``r``.
-        p: Success probability.
-        log_p0: ``r log p``, at least ``-500`` (the mean is at most 500).
+        q: Failure probability ``1 - p = mu / (r + mu)``, formed from the mean
+            so that a huge size keeps its accuracy.
+        log_p0: ``r log p = -r log1p(mu / r)``, at least ``-500`` (the mean
+            is at most 500).
 
     Returns:
         The smallest ``x`` whose cdf reaches the uniform draw.
@@ -827,7 +873,6 @@ def _nb_draw(rng: random.Random, size: float, p: float, log_p0: float) -> int:
     pk = math.exp(log_p0)
     cdf = pk
     x = 0
-    q = 1.0 - p
     while u > cdf:
         ratio = (x + size) / (x + 1.0) * q
         bound = max(ratio, q)
@@ -860,7 +905,8 @@ def _study_parameters(
     Raises:
         ValueError: If one is not positive, or the true negative binomial
             mean exceeds 500 (so that ``p^r >= exp(-500)`` does not
-            underflow).
+            underflow) or the negative binomial size is below 0.01 (the
+            draw would exceed the step cap with non-negligible probability).
 
     References:
         [EQ-MEAS-PLAN-122]. No mathematical equation is evaluated.
@@ -872,6 +918,8 @@ def _study_parameters(
     if name == "negative-binomial":
         if lam > _MAX_MEAN:
             raise ValueError(f"the negative binomial mean must be at most {_MAX_MEAN}")
+        if k < _MIN_SIZE:
+            raise ValueError(f"the negative binomial size must be at least {_MIN_SIZE}")
     return k, lam, null_value
 
 
@@ -1007,7 +1055,12 @@ def simulate_gamma_nb_study(
         distribution.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, including a
+            negative binomial size below 0.01 or a mean above 500, or a
+            mixture numerator with size times horizon above 1e8.
+        RuntimeError: If a negative binomial draw fails to terminate (the
+            probabilities lose mass or the draw exceeds 1000000), which
+            indicates a defect rather than bad input.
 
     References:
         [EQ-MEAS-PLAN-122], [EQ-MEAS-PLAN-120], [EQ-MEAS-PLAN-121].
@@ -1025,15 +1078,15 @@ def simulate_gamma_nb_study(
     shares = _checked_levels(levels)
     threshold = math.log(1.0 / level)
     rng = random.Random(seed)
-    p_true = k / (k + truth)
-    log_p0 = k * math.log(p_true)
+    q_true = truth / (k + truth)
+    log_p0 = -k * math.log1p(truth / k)
     stops: list[int | None] = []
     for _ in range(reps):
         if name == "gamma":
             # a tiny shape can underflow to 0.0; the kernel needs a positive reading
             x = [max(rng.gammavariate(k, 1.0 / truth), math.ulp(0.0)) for _ in range(n)]
         else:
-            x = [float(_nb_draw(rng, k, p_true, log_p0)) for _ in range(n)]
+            x = [float(_nb_draw(rng, k, q_true, log_p0)) for _ in range(n)]
         logs = _record_log_e(name, x, k, null, side, prior, kind)
         stops.append(next((j for j, v in enumerate(logs, 1) if v >= threshold), None))
     hits = [s for s in stops if s is not None]
