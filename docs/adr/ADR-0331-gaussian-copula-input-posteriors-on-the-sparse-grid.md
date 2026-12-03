@@ -34,7 +34,9 @@ copula with a correlation matrix `R`.
      variables (Gauss-Hermite in each `w_j`) mapped as above, with the weights of
      the rule in `w`.
    - `copula_spearman_rho` and `copula_correlation_from_spearman`
-     [EQ-MEAS-GUM-142]: `rho_S = (6 / pi) asin(r / 2)` and its inverse.
+     [EQ-MEAS-GUM-142]: `rho_S = (6 / pi) asin(r / 2)` and its inverse, classical
+     and already EQ-MOD-COPULA-FIT-001, re-derived here from the orthant
+     probability.
 2. **What the rule is exact for.** Every polynomial in `w` of total degree at
    most `2 L + 1` is integrated exactly, hence every polynomial in `z`. A model
    that is a polynomial in the inputs is therefore integrated exactly **only when
@@ -42,9 +44,13 @@ copula with a correlation matrix `R`.
    polynomial in `z` (a normal distribution function for the uniform input,
    inverse distribution functions for the gamma, beta and Student t inputs, an
    exponential for the lognormal input), so the rule is an approximation whose
-   error falls with the level; the independent modules, which integrate the
-   native variable of each family, are exact for polynomial models and this one
-   is not.
+   error falls with the level. The independent modules, which integrate the
+   native variable of each family, are exact for polynomial models of uniform,
+   gamma and beta inputs and this rule is not. For a Student t input both are
+   approximations (the independent rule is a scale mixture in two dimensions,
+   this one is one dimension), and the lognormal input is the same rule in both.
+   The copula keeps every marginal law exactly; the rule approximates its
+   moments.
 3. **Student t inputs need more than two degrees of freedom** (a finite
    variance) and take one dimension here (the inverse CDF), not the two of the
    scale mixture of the independent module.
@@ -55,9 +61,10 @@ copula with a correlation matrix `R`.
 
 - With `R = I` the rule equals the independent rules of the existing modules
   for normal and lognormal marginals (the same rule) and **differs** from them
-  for the uniform, gamma, beta and Student t marginals, where the existing
-  modules are exact for polynomial models and this rule converges to the same
-  integral with the level. The roadmap check "with `R = I` the result equals the
+  for the uniform, gamma, beta and Student t marginals. For uniform, gamma and
+  beta the existing modules are exact for polynomial models and this rule
+  converges to the same integral with the level; for Student t both are
+  approximations of the same integral. The roadmap check "with `R = I` the result equals the
   independent propagation within 1e-12" therefore holds for normal and lognormal
   marginals only; for the others the difference is measured (below), not
   asserted to be zero.
@@ -68,13 +75,36 @@ copula with a correlation matrix `R`.
   largest level of the family. The error of a given model is not known in
   advance: compare two or three levels, as for the lognormal input.
 - A near-singular correlation matrix is decided by the pivot threshold `1e-10`
-  and by rounding near it; no test uses a matrix near the threshold.
+  and by rounding near it. The tests pin the threshold at a factor of 100 on each
+  side (a squared pivot of 1e-8 accepted, 1e-12 refused) and the symmetry
+  tolerance `1e-12` at a factor of 1e3 and 10 (an asymmetry of 1e-9 refused,
+  1e-13 accepted); they do not rely on a matrix at the threshold itself.
+- A Student t input with `2 < nu <= 4` has a finite variance but no finite
+  moment of order `nu` and above, and the rule still returns a number: use a
+  model whose moments exist.
+- The Student t refusal at `nu <= 2` is this module's choice (a finite variance
+  is required); the quantile functions accept any positive `nu`.
 - The Cholesky ordering of the inputs does not change the marginals but changes
   the nodes, so the result for a non-polynomial model differs between orderings
   by the quadrature error (not tested).
 - A copula fixes the dependence of the normal scores, not the Pearson
   correlation of the inputs, which depends on the marginals (not given in
-  closed form here); the rank correlation is the quantity the matrix controls.
+  closed form here): for gamma `(3, 0.5)` and beta `(2, 5)` on `[0, 4]` at
+  `r = 0.6` it is 0.584608 (a tensor Gauss-Hermite rule of order 16 built from
+  the distribution classes, asserted in the tests). The rank correlation is the
+  quantity the matrix controls.
+- `copula_spearman_rho` and `copula_correlation_from_spearman` duplicate
+  `modeling.spearman_to_latent_correlation` (EQ-MOD-COPULA-FIT-001): `uq` is
+  layer 2 and `modeling` layer 3, so `uq` cannot import it, and a test checks
+  that the two agree to 1e-15.
+- A hybrid construction (native one-dimensional rules for inputs with a zero row
+  of `R`, Hermite scores for the correlated ones) would meet the `R = I`
+  equality for every marginal, but the result would jump by the quadrature error
+  when an off-diagonal entry moves from zero to a tiny value, and a Student t
+  input would change between one and two dimensions. It was not built.
+- The `isf` branch keeps the relative accuracy of the upper tail for the gamma
+  and Student t inputs; near the end of a beta or uniform range only absolute
+  accuracy is possible in doubles, which does not matter for the moments.
 
 ## Verification evidence
 
@@ -117,7 +147,8 @@ identifier). Every number below is from a command run for this record.
   `statistics.NormalDist`) and shares no code with the module.
 - Error by level for non-polynomial maps (one input): the mean of the gamma
   `(2, 1.5)` input 1.9e-3, 1.0e-4, 1.4e-6, 4.7e-9 and 1.9e-11 at levels 1, 2, 4,
-  6 and 12 (not monotone), its second moment 5.3e-4, 9.3e-8 and 1.3e-11 at
+  6 and 12 (not monotone: 5.5e-7 at level 3 against 1.4e-6 at level 4, and
+  4.7e-9 at level 6 against 8.2e-9 at level 7), its second moment 5.3e-4, 9.3e-8 and 1.3e-11 at
   levels 2, 6 and 12, and the variances of the gamma, beta, uniform and Student
   t `(1, 0.5, 8)` inputs at levels 1, 2, 4, 6, 8 and 12:
   gamma 1.6e-1, 2.0e-3, 9.0e-7, 3.0e-7, 6.2e-9, 3.5e-11; beta 8.4e-2, 6.7e-3,
@@ -152,7 +183,7 @@ identifier). Every number below is from a command run for this record.
   `R_ij`, which changes the factor by at most the stated symmetry tolerance
   `1e-12` (an equivalent edit within the tolerance). The beta in the round-trip
   test is on `[-1, 3]` so that an edit of its range is seen.
-- Time of the test file: 27 tests in 21.8 s under pytest 3.12 (the package
-  import is about 4 s of it), 11.2 s under Python 3.11 and 11.5 s under 3.13
+- Time of the test file: 30 tests in 12.0 s under pytest 3.12 (the package
+  import is about 4 s of it), 7.0 s under Python 3.11 and 6.9 s under 3.13
   with unittest.
 

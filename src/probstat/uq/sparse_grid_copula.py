@@ -6,8 +6,14 @@ inputs of the normal, uniform, gamma, Student-t, beta and lognormal kinds, and
 :func:`probstat.uq.correlated_sparse_grid_rule` propagates correlated
 **Gaussian** inputs. This module joins the two: inputs with the marginal
 posteriors of those six kinds and a dependence given by a Gaussian copula
-with a correlation matrix ``R``. It leaves the three modules unchanged and
-reuses their classes and the Smolyak rule.
+with a correlation matrix ``R``. ``R`` is the correlation of the **normal
+scores** ``z``. It equals the Pearson correlation of the inputs only for
+normal inputs: for a gamma (3, 0.5) and a beta (2, 5) on ``[0, 4]`` input at
+``r = 0.6`` the inputs have Pearson correlation 0.585 (measured by a tensor
+Gauss-Hermite rule of order 40 with the library quantiles). The rank
+correlation is the quantity ``R`` controls (EQ-MEAS-GUM-142). The module
+leaves the three modules unchanged and reuses their classes and the Smolyak
+rule.
 
 * **The copula map** [EQ-MEAS-GUM-140]. With ``w ~ N(0, I)`` and ``L`` the
   lower Cholesky factor of ``R`` (``L L' = R``, unit diagonal), ``z = L w``
@@ -18,7 +24,9 @@ reuses their classes and the Smolyak rule.
   and for a lognormal input ``exp(m + s z)``, both written directly; for the
   uniform, gamma, beta and Student-t inputs the inverse CDF is the
   ``quantile`` (``z <= 0``) or ``isf`` (``z > 0``, at ``Phi(-z)``, so that
-  the upper tail keeps its relative accuracy) of the existing
+  the upper tail of a gamma or Student-t input keeps its relative accuracy;
+  near the end of a beta or uniform range only absolute accuracy is possible
+  in doubles) of the existing
   :mod:`probstat.distributions` classes, and the round trip
   ``F(x) = Phi(z)`` is tested.
 * **Refused correlation matrices** [EQ-MEAS-GUM-140]. A matrix is refused if
@@ -41,11 +49,16 @@ reuses their classes and the Smolyak rule.
   inputs are inverse distribution functions, the lognormal input is
   ``exp``), so the rule is an approximation whose error falls with the level
   and which is **not** exact for a polynomial model in the inputs, unlike the
-  rules of the three independent modules. The error is measured by level,
+  independent rules for uniform, gamma and beta inputs (the independent rules
+  for a Student-t input, a scale mixture in two dimensions, and for a
+  lognormal input are approximations too). The error is measured by level,
   against closed forms of the marginal moments, in the tests and in
   ADR-0331. A Student-t input takes one dimension here (its inverse CDF), not
   the two of the scale mixture of the independent module, and must have more
-  than two degrees of freedom (a finite variance). The mean and the variance
+  than two degrees of freedom, because its variance must be finite (the
+  quantile functions accept any positive value; the refusal is this module's
+  own). With ``2 < nu <= 4`` moments of order ``nu`` and above of a model do
+  not exist, yet the rule still returns a number. The mean and the variance
   are the weighted sums of EQ-MEAS-GUM-085 (a negative weighted variance is
   reported as it is, with a NaN standard deviation).
 * **Rank correlation of the copula** [EQ-MEAS-GUM-142]. For the Gaussian
@@ -54,15 +67,20 @@ reuses their classes and the Smolyak rule.
   relation does not depend on the marginals, because a rank correlation is
   invariant under increasing maps. It follows from
   ``rho_S = 12 E[F_1(X_1) F_2(X_2)] - 3`` and the orthant probability of a
-  bivariate normal law with correlation ``r / 2`` (derived here, checked by
-  simulation and by the sparse-grid rule applied to ``F_1(x_1) F_2(x_2)``).
+  bivariate normal law with correlation ``r / 2`` (classical, EQ-MOD-COPULA-FIT-001,
+  re-derived here and checked by simulation and by the sparse-grid rule
+  applied to ``F_1(x_1) F_2(x_2)``). The two functions duplicate
+  ``probstat.modeling.spearman_to_latent_correlation``: ``uq`` is layer 2 and
+  ``modeling`` layer 3, so ``uq`` cannot import it; a test checks that the
+  two agree.
 
 What is derived here, what is classical and not read, what was read: the
 Gaussian copula, the Cholesky factor, the orthant probability of a bivariate
 normal law and the Smolyak combination are classical and were not read; the
 composition of the maps, the exactness statement for polynomials in ``w``
-and its failure for non-normal marginals, the thresholds and the Spearman
-relation are derived here; no source was read for this module. Only the
+and its failure for non-normal marginals and the thresholds are derived here,
+the Spearman relation is classical (EQ-MOD-COPULA-FIT-001) and re-derived
+here; no source was read for this module. Only the
 Gaussian copula is provided: other dependence structures (Student-t, Clayton,
 Gumbel and vine copulas, and any tail dependence) are not.
 
@@ -81,7 +99,8 @@ and the refusals.
 
 References:
     [EQ-MEAS-GUM-140], [EQ-MEAS-GUM-141], [EQ-MEAS-GUM-142],
-    [EQ-MEAS-GUM-084], [EQ-MEAS-GUM-085], [EQ-MEAS-GUM-090].
+    [EQ-MEAS-GUM-084], [EQ-MEAS-GUM-085], [EQ-MEAS-GUM-090],
+    [EQ-MOD-COPULA-FIT-001].
 
 """
 
@@ -138,7 +157,9 @@ def correlation_cholesky_factor(
     recursion.
 
     Args:
-        correlation: Square matrix ``R`` given as a sequence of rows.
+        correlation: Square matrix ``R`` given as a sequence of rows: the
+            correlation of the normal scores, not the Pearson correlation of
+            the inputs.
         size: Required number of rows (the number of inputs), or ``None`` to
             accept any size from one to ten.
 
@@ -373,8 +394,10 @@ def copula_sparse_grid_rule(
             :class:`UniformPosterior`, :class:`GammaPosterior`,
             :class:`StudentTPosterior` with more than two degrees of
             freedom, :class:`BetaPosterior` or :class:`LognormalPosterior`).
-        correlation: The correlation matrix ``R`` of the Gaussian copula
-            (see :func:`correlation_cholesky_factor` for what is refused).
+        correlation: The correlation matrix ``R`` of the Gaussian copula, that
+            is of the normal scores, not the Pearson correlation of the
+            inputs (see :func:`correlation_cholesky_factor` for what is
+            refused).
         level: Level ``L`` from 0 to 12. The rule is exact for polynomials
             in ``w`` of total degree at most ``2 L + 1``, hence for a
             polynomial model of normal inputs; for any other marginal it is an
@@ -425,7 +448,8 @@ def propagate_copula_sparse_grid(
         model: Function of ``len(inputs)`` real arguments.
         inputs: One to ten marginal posteriors, as in
             :func:`copula_sparse_grid_rule`.
-        correlation: The correlation matrix of the Gaussian copula.
+        correlation: The correlation matrix of the Gaussian copula, that is of
+            the normal scores, not the Pearson correlation of the inputs.
         level: Level ``L``, 0 to 12.
 
     Returns:
@@ -468,7 +492,7 @@ def copula_spearman_rho(correlation: float) -> float:
         [EQ-MEAS-GUM-142].
 
     References:
-        [EQ-MEAS-GUM-142].
+        [EQ-MEAS-GUM-142], [EQ-MOD-COPULA-FIT-001].
 
     """
     r = require_finite_real(correlation, name="correlation")
@@ -494,7 +518,7 @@ def copula_correlation_from_spearman(rho: float) -> float:
         [EQ-MEAS-GUM-142].
 
     References:
-        [EQ-MEAS-GUM-142].
+        [EQ-MEAS-GUM-142], [EQ-MOD-COPULA-FIT-001].
 
     """
     value = require_finite_real(rho, name="rho")

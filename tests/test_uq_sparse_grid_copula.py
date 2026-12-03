@@ -16,7 +16,8 @@ with ``FX-``. The oracles are:
 * the round trip ``F(F^-1(Phi(z))) = Phi(z)`` against the distribution
   classes, and a seeded sampler written here with ``random.Random`` and
   ``statistics.NormalDist`` (it shares no code with the module);
-* a tensor Gauss-Hermite rule of order 40 for two inputs;
+* a tensor Gauss-Hermite rule of order 16 for two inputs, built from the
+  distribution classes only;
 * seeded Monte Carlo, compared within four standard errors and never used as
   an expected value.
 
@@ -34,6 +35,7 @@ import unittest
 from collections.abc import Callable, Sequence
 
 from probstat.distributions import Beta, Gamma, Normal, StudentT
+from probstat.modeling import spearman_to_latent_correlation
 from probstat.uq import (
     BetaPosterior,
     GammaPosterior,
@@ -671,19 +673,55 @@ class NonGaussianTests(unittest.TestCase):
         self.assertLess(gamma_errors[2], 1e-8)
 
     def test_bivariate_level_error_against_a_tensor_rule(self) -> None:
-        """The error of ``E[x1 x2]`` falls with the level (order-16 tensor rule)."""
+        """The error of ``E[x1 x2]`` falls with the level (order-16 tensor rule).
+
+        The oracle uses the ``quantile`` and ``isf`` of the distribution
+        classes and ``statistics.NormalDist`` directly, not the map of the
+        module. It also gives the Pearson correlation of the two inputs, which
+        is not the correlation 0.6 of the scores.
+        """
         posts = [GammaPosterior(3.0, 0.5), BetaPosterior(2.0, 5.0, 0.0, 4.0)]
         r = 0.6
         matrix = [[1.0, r], [r, 1.0]]
+        gamma = Gamma(3.0, 2.0)
+        beta = Beta(2.0, 5.0)
+        phi = statistics.NormalDist().cdf
+
+        def x_of(law: Gamma | Beta, z: float) -> float:
+            """Return ``F^-1(Phi(z))`` by the quantile or the isf.
+
+            Args:
+                law: The standard marginal law.
+                z: The score.
+
+            Returns:
+                The value.
+
+            References:
+                [EQ-MEAS-GUM-140]. No mathematical equation is evaluated.
+
+            """
+            return law.quantile(phi(z)) if z <= 0.0 else law.isf(phi(-z))
+
         nodes, weights = gauss_hermite_rule(16)
         low = cholesky(matrix)
-        total = 0.0
+        sums = dict.fromkeys(("1", "2", "11", "22", "12"), 0.0)
         for w1, u1 in zip(nodes, weights, strict=True):
-            z1 = w1
-            x1 = copula_input_value(posts[0], z1)
+            x1 = x_of(gamma, w1)
             for w2, u2 in zip(nodes, weights, strict=True):
-                z2 = low[1][0] * w1 + low[1][1] * w2
-                total += u1 * u2 * x1 * copula_input_value(posts[1], z2)
+                x2 = 4.0 * x_of(beta, low[1][0] * w1 + low[1][1] * w2)
+                u = u1 * u2
+                sums["1"] += u * x1
+                sums["2"] += u * x2
+                sums["11"] += u * x1 * x1
+                sums["22"] += u * x2 * x2
+                sums["12"] += u * x1 * x2
+        total = sums["12"]
+        self.assertAlmostEqual(total, 2.037739724683, places=9)
+        pearson_x = (total - sums["1"] * sums["2"]) / math.sqrt(
+            (sums["11"] - sums["1"] ** 2) * (sums["22"] - sums["2"] ** 2)
+        )
+        self.assertAlmostEqual(pearson_x, 0.584608, places=5)
         errors = {}
         for level in (2, 4, 6, 8):
             out = propagate_copula_sparse_grid(lambda a, b: a * b, posts, matrix, level)
@@ -726,6 +764,25 @@ class SpearmanTests(unittest.TestCase):
             back = copula_correlation_from_spearman(copula_spearman_rho(r))
             self.assertAlmostEqual(back, r, places=12)
         self.assertAlmostEqual(copula_correlation_from_spearman(1.0), 1.0, places=15)
+
+    def test_agrees_with_the_modeling_functions(self) -> None:
+        """The relation equals ``modeling.spearman_to_latent_correlation`` to 1e-15.
+
+        The two live in different layers (``uq`` cannot import ``modeling``),
+        so this test, which can import both, keeps them together.
+        """
+        for k in range(-20, 21):
+            rho = k / 20.0
+            self.assertAlmostEqual(
+                copula_correlation_from_spearman(rho),
+                spearman_to_latent_correlation(rho),
+                delta=1e-15,
+            )
+            self.assertAlmostEqual(
+                copula_spearman_rho(rho),
+                6.0 / math.pi * math.asin(rho / 2.0),
+                delta=1e-15,
+            )
 
     def test_simulated_spearman_of_two_outputs(self) -> None:
         """Ten batches of 6000 draws give the relation within four standard errors.
@@ -861,6 +918,24 @@ class RefusalTests(unittest.TestCase):
         """An asymmetric matrix is refused."""
         with self.assertRaisesRegex(ValueError, "symmetric"):
             self.run_with([[1.0, 0.2], [0.3, 1.0]])
+
+    def test_symmetry_tolerance_is_pinned(self) -> None:
+        """An asymmetry of 1e-9 is refused, one of 1e-13 accepted."""
+        with self.assertRaisesRegex(ValueError, "symmetric"):
+            self.run_with([[1.0, 0.2], [0.2 + 1e-9, 1.0]])
+        self.run_with([[1.0, 0.2], [0.2 + 1e-13, 1.0]])
+
+    def test_pivot_threshold_is_pinned(self) -> None:
+        """A squared pivot of 1e-8 is accepted, one of 1e-12 refused."""
+        for gap, accepted in ((1e-8, True), (1e-12, False)):
+            r = math.sqrt(1.0 - gap)
+            matrix = [[1.0, r], [r, 1.0]]
+            if accepted:
+                factor = correlation_cholesky_factor(matrix)
+                self.assertAlmostEqual(factor[1][1] ** 2, gap, delta=1e-12)
+            else:
+                with self.assertRaisesRegex(ValueError, "positive definite"):
+                    correlation_cholesky_factor(matrix)
 
     def test_not_positive_definite(self) -> None:
         """A singular and an indefinite matrix are refused."""
