@@ -32240,6 +32240,42 @@ State `s = (m, kappa, a, b)` after `n` readings; stop loss `l(s) = min(c_A (1 - 
 - Code: `risk.conformity_report.RequirementReport`, `risk.conformity_report.requirement_report`.
 - Source: derived here (a record and a rendering; the probability of conformity under a flat prior is [EQ-MEAS-CONF-001] and the specific risks follow [REF-JCGM-106-2012]). Checked against the printed FX-14-SPECIFIC-RISK and FX-14-GLOBAL-RISK values, against a literal expected text and a digest recomputed with `hashlib`, for determinism and for a change of the digest under a change of each of the 21 fields.
 
+### EQ-MEAS-CONF-050 — Probability of a bivariate normal vector in a convex polygon or an ellipse
+
+`X ~ N(m, S)`, `beta = S_12 / S_11`, `s_c^2 = S_22 - S_12^2 / S_11`; for a convex region `R` with section `[y_lo(x), y_hi(x)]` at abscissa `x`: `P(X in R) = int phi((x - m_1) / s_1) / s_1 * [Phi((y_hi(x) - m_2 - beta (x - m_1)) / s_c) - Phi((y_lo(x) - m_2 - beta (x - m_1)) / s_c)] dx`. A polygon is cut at its vertex abscissae into slabs where `y_lo` and `y_hi` are linear. An ellipse `(p - c)' B (p - c) <= 1`, `B = [[b11, b12], [b12, b22]]`, is parametrised by `x = c_1 + a sin(theta)`, `a^2 = b22 / det B`, `theta` in `[-pi/2, pi/2]`, with `y_{lo,hi} = c_2 + (-b12 a sin(theta) -+ sqrt(b22) cos(theta)) / b22` and `dx = a cos(theta) dtheta`.
+
+- Domain: `S` symmetric positive definite; a polygon with at least three vertices, convex and of positive area; an ellipse with positive semi-axes.
+- Meaning: the conformance probability of a bivariate true value for an elliptical or polygonal tolerance region and the acceptance probability of a reading for such an acceptance region. For a rectangle it is the box probability of [EQ-MEAS-CONF-040] in two dimensions. The integration range is cut at 8 standard deviations of `x` (omitted mass at most `1.3e-15`) and covered by composite Gauss-Legendre panels of 12 nodes, as many as keep the abscissa within 2.5 standard deviations and the argument of the distribution function within 2.5 per panel.
+- Code: `risk.conformity_regions.region_probability`, `risk.conformity_regions.ConvexPolygon`, `risk.conformity_regions.Ellipse`.
+- Source: derived here (conditioning on the first coordinate and the sine substitution that removes the square-root ends of the sections of an ellipse). Checked against the closed form `1 - exp(-r^2 / (2 s^2))` for centred circles and an isotropic law (1.5e-15), the box rule of [EQ-MEAS-CONF-040] for rectangles (2.2e-16), a triangle fan about the vertex mean for a pentagon and a triangle and polar coordinates about the centre for two ellipses (8e-16, each with a correlated law), doubling the panels and raising the order (1.2e-16), a rotation of region, mean and covariance (1e-12) and 200,000 seeded draws within four standard errors.
+
+### EQ-MEAS-CONF-051 — Specific consumer's and producer's risks for a shaped tolerance region
+
+`q ~ N(mu, Sigma_q)`, `y = q + e`, `e ~ N(0, Sigma_e)`; the posterior of `q` given `y` is `N(K y + b, S)` with `S = (Sigma_q^-1 + Sigma_e^-1)^-1`, `K = S Sigma_e^-1`, `b = S Sigma_q^-1 mu` (flat prior: `N(y, Sigma_e)`); `P(q in T | y)` by [EQ-MEAS-CONF-050]; specific consumer's risk of accepting `y`: `1 - P(q in T | y)`; specific producer's risk of rejecting `y`: `P(q in T | y)`.
+
+- Domain: positive definite `Sigma_q`, `Sigma_e`; a polygon or an ellipse as tolerance region.
+- Meaning: the decision-relevant conformance probability of one reading, equal to the scalar results of [EQ-MEAS-CONF-001] when the region is a strip.
+- Code: `risk.conformity_regions.region_specific_risk`, `risk.conformity_regions.RegionSpecificRisk`.
+- Source: definitions from [REF-JCGM-106-2012, Section 9.4]; the posterior in precision form is the standard conjugate update, stated here and checked against the conditional law `m = mu + Sigma_q (Sigma_q + Sigma_e)^-1 (y - mu)`, `S = Sigma_q - Sigma_q (Sigma_q + Sigma_e)^-1 Sigma_q` (1e-13); the probability of the posterior is checked against a radial integral of the whitened region about the posterior mean (derived here: `P = (1 / 2 pi) int (1 - exp(-r(phi)^2 / 2)) dphi` for a region star-shaped about the mean) for a pentagon, a tilted ellipse and a rectangle (1e-12), and against the stored value of FX-14-SPECIFIC-RISK (a rectangle open in the second coordinate, 0.1586552539 within half a unit).
+
+### EQ-MEAS-CONF-052 — Global consumer's and producer's risks of a shaped acceptance region
+
+`P(accept) = P_{N(mu, Sigma_q + Sigma_e)}(A)`, `P(conform) = P_{N(mu, Sigma_q)}(T)` by [EQ-MEAS-CONF-050]; `P(accept, conform) = int_A f_y(y) P(q in T | y) dy` with `f_y` the density of `N(mu, Sigma_q + Sigma_e)` and `P(q in T | y)` of [EQ-MEAS-CONF-051], integrated by slices of `A` with the conditional density of the second coordinate in the inner rule; `R_C = P(accept) - P(accept, conform)`, `R_P = P(conform) - P(accept, conform)`.
+
+- Domain: positive definite covariances, polygons or ellipses for `T` and `A`.
+- Meaning: the consumer's and producer's risks of the rule "accept when the reading is in `A`" for the true value conforming in `T`; for two rectangles they equal `risk.conformity_lot.lot_global_risks` at `k = 2`.
+- Code: `risk.conformity_regions.region_global_risks`, `risk.conformity_regions.RegionGlobalRisks`.
+- Source: derived here (total probability over the reading). Checked against `risk.conformity_lot.lot_global_risks` for rectangles (all five probabilities within 1.8e-14), the stored scalar values of FX-14-GLOBAL-RISK squared for two independent components (differences 8.3e-13 and 2.4e-12 against a propagated half-unit tolerance of 2.1e-11), a nested fan or polar quadrature for a pentagon with an ellipse and a circle with a triangle (1.5e-11 and 8.7e-11), the identity `P(accept, conform) = P(conform)` when `A` holds the whole plane (3e-16), doubling the panels (1e-16) and 100,000 seeded simulated items within four standard errors. Definitions of the risks from [REF-JCGM-106-2012, Sections 9.5.2 to 9.5.4].
+
+### EQ-MEAS-CONF-053 — Guard-banded acceptance region of a shaped tolerance region
+
+`A_s = r + s (T - r)` (homothety about a reference point `r`, the centroid of a polygon or the centre of an ellipse), `0 < s <= 1`; `R(s) = max_{y in boundary of A_s} [1 - P(q in T | y)]`; the guard-banded region is `A_{s*}` with `s* = sup {s <= 1 : R(s) <= alpha}`, found by bisection on `R(s) - alpha`; `s* = 1` when `R(1) <= alpha`.
+
+- Domain: target `alpha` in `(0, 1)`, at least 8 boundary samples; `R(1e-6) <= alpha` is required (the risk at the reference point is the limit of `R` as `s` falls).
+- Meaning: the acceptance region whose worst specific consumer's risk on its boundary equals the target. `R` is assumed to fall as `s` falls; this is verified at the end points and by the tests, not proved. The maximum over the boundary is the best of `samples` equally spaced boundary points refined by a golden-section search, so it is a numerical maximum and not a bound, and the guard band is one scale for all directions, not a per-direction band (a rectangle is shrunk by one factor, not by one band per component).
+- Code: `risk.conformity_regions.guard_banded_region`, `risk.conformity_regions.GuardBandedRegion`.
+- Source: derived here (the one-parameter family and the boundary criterion; the criterion for a scalar interval is the guard band of [REF-JCGM-106-2012, Section 9.5]). Checked by evaluating the specific risk on the boundary of the returned region with the radial rule of [EQ-MEAS-CONF-051] on 90 points: the maximum of the library equals the target within 4e-12 for a tilted ellipse (0.02, scale 0.7555) and a pentagon (0.01, scale 0.6965), no sampled point exceeds the target, the risk at the reported worst point is recomputed independently (equal within 1e-14), a region larger by 0.001 in scale has a boundary risk of 0.02029 (above the target), the scale falls from 0.786 to 0.663 as the target falls from 0.05 to 0.005 for the pentagon, and a target above the risk of `T` returns `T`.
+
 ### EQ-MEAS-MSA-001 — Crossed gauge study: ANOVA estimators
 
 `y_ijk = mu + P_i + O_j + PO_ij + e_ijk`, `i <= p`, `j <= o`, `k <= r`; `SS_P = o r sum_i (ybar_i.. - ybar)^2`, `SS_O = p r sum_j (ybar_.j. - ybar)^2`, `SS_PO = r sum_ij (ybar_ij. - ybar_i.. - ybar_.j. + ybar)^2`, `SS_E = sum_ijk (y_ijk - ybar_ij.)^2`; `sigma_e^2 = MS_E`, `sigma_PO^2 = (MS_PO - MS_E) / r`, `sigma_O^2 = (MS_O - MS_PO) / (p r)`, `sigma_P^2 = (MS_P - MS_PO) / (o r)`.
