@@ -106,6 +106,14 @@ efficiency factors, and analyses any incomplete block design by the intra-block
 method and by the combined estimator that recovers inter-block information with
 the block variance estimated by REML.
 
+``split_plot_optimal`` (experimental) gives the generalized-least-squares
+information of a split-plot design with a known whole-plot variance ratio, its
+D criterion (equal to the completely randomized one at ratio zero) and a
+coordinate exchange over hard-to-change and easy-to-change factors;
+``nonregular_aberration`` computes the J-characteristics, the generalized
+word-length pattern, the generalized resolution and the minimum aberration
+ranking of two-level designs, regular or not, and of their projections.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -644,6 +652,15 @@ from .nonlinear_optimal import (
     nested_monte_carlo_eig,
     source_location_model,
 )
+from .nonregular_aberration import (
+    GeneralizedWordLength,
+    ProjectionAberration,
+    compare_aberration,
+    generalized_word_length_pattern,
+    j_characteristic,
+    minimum_aberration_index,
+    projection_aberration_ranking,
+)
 from .partially_balanced_blocks import (
     CombinedIncompleteBlockFit,
     GroupDivisibleCheck,
@@ -791,6 +808,13 @@ from .split_plot_kr import (
     complete_permutation_design,
     extra_period_design,
     lag_balance,
+)
+from .split_plot_optimal import (
+    SplitPlotExchangeResult,
+    split_plot_coordinate_exchange,
+    split_plot_d_criterion,
+    split_plot_information,
+    split_plot_model_matrix,
 )
 
 __all__ = [
@@ -1321,4 +1345,16 @@ __all__ = [
     "ibd_recovery_study",
     "ibd_reml_objective",
     "transversal_group_divisible",
+    "SplitPlotExchangeResult",
+    "split_plot_coordinate_exchange",
+    "split_plot_d_criterion",
+    "split_plot_information",
+    "split_plot_model_matrix",
+    "GeneralizedWordLength",
+    "ProjectionAberration",
+    "compare_aberration",
+    "generalized_word_length_pattern",
+    "j_characteristic",
+    "minimum_aberration_index",
+    "projection_aberration_ranking",
 ]

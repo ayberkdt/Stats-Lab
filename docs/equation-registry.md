@@ -36643,6 +36643,60 @@ For a contrast `c` (`sum c_i = 0`), the intra-block estimate has variance `sigma
 - Code: `design.partially_balanced_blocks.ibd_recovery_study`, `design.partially_balanced_blocks.IncompleteBlockStudy`.
 - Source: derived here; the exact variances are the independent route and the simulation is only a check within its Monte Carlo error.
 
+### EQ-MEAS-DOE-080 — Generalized-least-squares information of a split-plot design
+
+`y = X beta + W gamma + e`, `gamma_j ~ N(0, sigma_w^2)`, `e ~ N(0, sigma^2)`, `eta = sigma_w^2 / sigma^2`, `V = I + eta Z Z'` (`Z` the whole-plot indicator); `V^-1 = I - Z diag(eta / (1 + k_j eta)) Z'` for whole plots of `k_j` runs, so `M(eta) = X' V^-1 X = X'X - sum_j (eta / (1 + k_j eta)) s_j s_j'` with `s_j` the column sums of `X` over whole plot `j`; `Cov(beta_hat) = sigma^2 M^-1`.
+
+- Domain: `eta >= 0` finite and known, at least one run per whole plot, finite factor levels; the model terms are the intercept and main effects, optionally the two-factor products and the squares. `M` is singular when the runs are too few or aliased.
+- Meaning: the information of the fixed-effect coefficients when the whole-plot variance ratio is known. For a block of `k` runs `(I + eta 1 1')^-1 = I - eta / (1 + k eta) 1 1'` (Sherman-Morrison), which gives the closed form without forming the `n x n` matrix. Check against the dense `X' V^-1 X` with `V` built as an `n x n` matrix and inverted by Gauss-Jordan elimination written in the test, 45 layouts (plot sizes (4, 4, 4), (2, 3, 5, 1) and (3, 3, 3, 3, 2), three models, five ratios 0 to 250, random three-level settings, seed 20261203): largest elementwise gap relative to the largest entry `6.4e-15` (limit `1e-12`).
+- Code: `design.split_plot_optimal.split_plot_information`, `design.split_plot_optimal.split_plot_model_matrix`.
+- Source: derived here (generalized least squares with a block-diagonal covariance); the dense route is the independent check. The split-plot structure is that described by [REF-JONES-NACHTSHEIM-2009], whose formulas were not read.
+
+### EQ-MEAS-DOE-081 — D criterion of a split-plot design and its reduction to the completely randomized criterion
+
+`Phi(D; eta) = log det M(eta)`, `M` of [EQ-MEAS-DOE-080]; `Phi(D; 0) = log det X'X`. The design `D` is D-optimal at `eta` when it maximizes `Phi`.
+
+- Domain: `eta >= 0` finite; a singular `M` has `Phi = -inf`. `M(eta)` is nonincreasing in `eta` in the Loewner order (each subtracted term is positive semidefinite), so `Phi` is nonincreasing in `eta` for a fixed design.
+- Meaning: at a whole-plot variance of zero every run is an independent observation and the criterion is that of a completely randomized design with the same runs. Checks: the criterion at `eta = 0` equals `log det X'X` by elimination for three models (relative `1e-12`); the decrease over `eta = 0, 0.1, 1, 10`; the enumerated optimum at `eta = 0` of three whole plots of two runs, one hard and one easy factor, levels `-1, 0, 1`, model with interaction, is `6.9314718056 = log 1024`, attained by 72 of the 19683 designs, and the exchange finds `6.9314718056` from all 12 starts.
+- Code: `design.split_plot_optimal.split_plot_d_criterion`.
+- Source: derived here; the pooled determinant by elimination in the test is the independent route.
+
+### EQ-MEAS-DOE-082 — Coordinate exchange over hard-to-change and easy-to-change factors
+
+Start: draw each hard-to-change setting once per whole plot and each easy-to-change setting once per run from the candidate levels. Sweep: for every whole plot and hard factor, replace the setting in all runs of the plot by each candidate level and keep the level with the largest `Phi` of [EQ-MEAS-DOE-081] if it exceeds the current value by more than `1e-12`; do the same for every easy factor of every run; stop when a sweep changes nothing or after `max_passes` sweeps. Return the best of the starts.
+
+- Domain: at least two distinct finite candidate levels, `starts >= 1`, `eta >= 0`; hard factors are the leading columns and stay constant within a whole plot at every step. A start whose information is singular and stays singular reports `-inf`.
+- Meaning: a local search of a discrete problem, so the result is the best of the starts and is not proved optimal. Checks against enumeration of every design on the grid. Three whole plots of two runs, one hard and one easy factor, levels `-1, 0, 1`, model with interaction, 19683 designs: `eta = 0.5` optimum `5.5451774445` (48 designs attain it; criterion of each design from the dense route), exchange `5.5451774445`; `eta = 2` optimum `3.7125959808` (48 designs; enumeration with the criterion of [EQ-MEAS-DOE-081]), exchange `3.7125959808`; `eta = 0` optimum `6.9314718056`, exchange `6.9314718056`. Two hard and one easy two-level factor, main-effects model, 4096 designs, `eta = 1`: optimum `3.3479528671` (192 designs, dense route), exchange `3.3479528671`. With 12 starts, one start at `eta = 0.5`, one at `eta = 2` and two in the two-hard-factor case ended singular (`-inf`) and all others reached the optimum. A 16-run second-order case (four whole plots of four runs, one hard and two easy factors, `eta = 1`, seed 1, 5 starts) reaches `14.8485271696` from two starts, `14.7303` and `14.7017` from two others and `-inf` from one, so the best of several starts is needed.
+- Code: `design.split_plot_optimal.split_plot_coordinate_exchange`, `design.split_plot_optimal.SplitPlotExchangeResult`.
+- Source: derived here as a coordinate-exchange heuristic for the criterion of [EQ-MEAS-DOE-081]; enumeration is the independent route and exists only for small cases.
+
+### EQ-MEAS-DOE-083 — J-characteristics of a two-level design
+
+For a design `d` of `n` runs and `k` columns with entries `+-1` and a set `S` of columns, `J_S(d) = sum_{i=1..n} prod_{j in S} d_ij`, an integer with `|J_S| <= n`, `J_empty = n`; `J_S` changes sign when a column of `S` is negated and is unchanged by a permutation of the runs.
+
+- Domain: entries exactly `-1` or `+1`; the enumeration of all subsets costs `2^k n k` operations and is limited to 16 columns by default.
+- Meaning: for a regular fraction `|J_S| = n` when `S` is a word of the defining relation and `J_S = 0` otherwise; for a nonregular design values in between occur. The 12-run Plackett-Burman design of `FX-07-PB12` has `J_S = 0` for `|S| = 1, 2` (strength 2) and `|J_S| = 4` for all 165 triples, which is 12 times the `+-1/3` correlation of an interaction column with a third main effect (checked for every triple); the maxima of `|J_S|` for sizes 3 to 11 are 4, 4, 8, 8, 4, 4, 0, 0, 12.
+- Code: `design.nonregular_aberration.j_characteristic`.
+- Source: classical definition, not read for this record; checked by direct enumeration of column products in the test.
+
+### EQ-MEAS-DOE-084 — Generalized word-length pattern, generalized resolution and aberration
+
+`A_s = sum_{|S| = s} (J_S / n)^2` for `s = 1 .. k`; the pattern is `(A_1, ..., A_k)`. The generalized resolution is `R = r + 1 - max_{|S| = r} |J_S| / n` for the smallest `r` with some `J_S != 0` (infinite if none); the strength is `r - 1`. Design `d_1` has less aberration than `d_2` when the pattern of `d_1` is lexicographically smaller.
+
+- Domain: designs with the same number of columns for a comparison; the patterns are exact rationals with denominator `n^2` (compared as fractions, no tolerance).
+- Meaning: the generalized resolution lies in `[r, r + 1)` and equals the ordinary resolution `r` when `max |J| = n`. For the 12-run Plackett-Burman design of `FX-07-PB12`: `(A_1, ..., A_11) = (0, 0, 18.3333, 36.6667, 29.3333, 29.3333, 36.6667, 18.3333, 0, 0, 1)` and `R = 3 + 1 - 4/12 = 11/3 = 3.66667`, equal to the exact fractions of a direct enumeration of every column product (all 2047 subsets). Projections onto `m` columns by direct enumeration: all 165 projections onto 3 columns have `A = (0, 0, 1/9)` and `R = 11/3`; all 330 onto 4 columns have `A = (0, 0, 4/9, 1/9)` and `R = 11/3`; the 462 onto 5 columns split into 396 with `A = (0, 0, 10/9, 5/9, 0)` and 66 with `A = (0, 0, 10/9, 5/9, 4/9)`, `R = 11/3` for both; the counts of the ranking equal those of the independent enumeration for 3 to 6 columns. A twelve-run design with the fourth column set to the product of three Plackett-Burman columns has an unbalanced column (`|J_1| = 4`), `R = 1 + 1 - 4/12 = 5/3`, and more aberration than the Plackett-Burman projection.
+- Code: `design.nonregular_aberration.generalized_word_length_pattern`, `design.nonregular_aberration.GeneralizedWordLength`, `design.nonregular_aberration.compare_aberration`, `design.nonregular_aberration.minimum_aberration_index`.
+- Source: classical definitions of the generalized word-length pattern and generalized resolution, not read for this record and checked by direct enumeration in the test; the regular case reduces to the word-length vector of [REF-FRIES-HUNTER-1980] as stated in [EQ-MEAS-DOE-085].
+
+### EQ-MEAS-DOE-085 — Regular fractions, the total of the pattern and the ranking of projections
+
+For a regular fraction, `A_s` is the number of words of length `s` of the defining relation. For any two-level design, `sum_S J_S^2 = 2^k sum_g m_g^2` over all subsets including the empty set, where `m_g` is the multiplicity of the `g`th distinct run, so `n^2 (1 + sum_s A_s) = 2^k sum_g m_g^2`. The projections onto `m` columns are ranked by the pattern of [EQ-MEAS-DOE-084].
+
+- Domain: as [EQ-MEAS-DOE-083]; the ranking enumerates `C(k, m)` projections, limited to 5000 by default.
+- Meaning: the identity follows from `sum_S prod_{j in S} d_ij d_i'j = prod_j (1 + d_ij d_i'j)`, which is `2^k` when rows `i` and `i'` are equal and `0` otherwise (derived here). Checks: it holds exactly for the 12-run Plackett-Burman design (24576), a six-run design with repeated rows and a `2^(7-3)` fraction; the pattern equals `design.factorial.aberration_vector` and the resolution equals `FractionalFactorial.resolution` for seven regular fractions (generators `D = ABC`, `D = -ABC`, `E = ABCD`, `(E, F) = (ABC, ABD)`, `(F, G) = (ABC, ABDE)`, `(E, F) = (AB, -CD)` and `(E, F, G) = (ABC, ABD, ACD)`); among the six `2^(5-2)` fractions on base `A, B, C` the minimum of the ordinary vectors equals that of `design.factorial.minimum_aberration(5, 2)`.
+- Code: `design.nonregular_aberration.projection_aberration_ranking`, `design.nonregular_aberration.ProjectionAberration`.
+- Source: derived here (the identity) and classical (the regular reduction); the existing regular-fraction code and an itertools enumeration are the independent routes.
+
 ### EQ-MEAS-SIG-050 — ARMAX by extended least squares
 
 `A(q) y_t = q^-k B(q) u_t + C(q) e_t`; `phi_t(theta) = (-y_(t-1), .., -y_(t-na), u_(t-k), .., u_(t-k-nb+1), e_(t-1), .. , e_(t-nc))`; `e_t(theta) = y_t - phi_t(theta)^T theta` computed by the recursion `e_t = y_t + sum a_j y_(t-j) - sum b_j u_(t-k-j+1) - sum c_j e_(t-j)`; the iteration `theta^(i+1) = argmin sum (y_t - phi_t(theta^(i))^T theta)^2` starts at the ARX estimate with `c = 0` and stops when `max |theta^(i+1) - theta^(i)| <= tol`.
