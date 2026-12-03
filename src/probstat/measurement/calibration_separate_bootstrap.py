@@ -17,7 +17,12 @@ module measures that variance directly instead of correcting it.
   Monte Carlo relative standard error ``sqrt((k - 1) / B)`` with ``k`` the
   sample kurtosis of that coefficient (about ``sqrt(2 / B)`` when the
   coefficient is near normal), reported per coefficient; it shrinks like
-  ``B^-1/2``. It does not remove the sampling error of ``S_j`` themselves:
+  ``B^-1/2``. This is an asymptotic plug-in approximation: with few
+  replicates the coefficients are heavy-tailed, the sample kurtosis is then
+  too low at small ``B``, and the reported error understates the seed-to-seed
+  spread of the variance (a review run measured the spread at 1.13 times the
+  reported error at ``B`` = 100 and 1.31 times at ``B`` = 400, which is
+  likely but not settled). It does not remove the sampling error of ``S_j`` themselves:
   with few replicates the fitted ``S_j`` can be far from ``Sigma_j``, and the
   bootstrap then inherits that error, so it need not reach the true variance.
 - :func:`separate_bootstrap_coverage_study` repeats the whole procedure on
@@ -26,10 +31,9 @@ module measures that variance directly instead of correcting it.
   covariance returned by the fit [EQ-MEAS-CAL-116].
 
 What is derived and what is not. The bootstrap scheme, the Monte Carlo error
-of a bootstrap variance and the study are derived here. That the sample mean
-and covariance of normal replicates are independent and that the sample
-covariance is positive definite with probability one when ``r_j - 1 >= p``
-are classical and not read. No source was read for this module, and no
+of a bootstrap variance and the study are derived here. That the sample
+covariance of normal replicates is positive definite with probability one
+when ``r_j - 1 >= p`` is classical and not read. No source was read for this module, and no
 published small-sample correction of the covariance is implemented under its
 name: an analytic correction remains not started. Only the separate weighting
 of the fit is bootstrapped (not the pooled or the stated one: with stated
@@ -38,15 +42,16 @@ exact).
 
 Refusals. As for the fit: fewer than ``p + 1`` replicates for a standard,
 NaN, infinite and ragged readings, a singular ``S_j``. ``B`` below 50 and a
-non-integer ``B`` are refused (50 is the smallest size at which a covariance of
-two coefficients is not dominated by its own Monte Carlo error; it is a stated
-convention, not a theorem). A bootstrap covariance that is not positive
+non-integer ``B`` are refused (50 is a floor chosen here, not a theorem; at
+50 the relative error of a variance can still be 0.4 or more for heavy-tailed
+coefficients). A bootstrap covariance that is not positive
 definite is refused in the Wald region of the study.
 
 Tests check: reproducibility with a seed, the bootstrap draws against a dense
 simulation written in the test (explicit closed forms for a line, another
 generator), the approach to the known-weights covariance for very large
-``r_j`` within a window from the Monte Carlo error, the refusals, and a
+``r_j`` (a regression guard with a window about 0.37 wide, which a scale
+error of 0.8 or 1.25 in the ``S_j`` passes), the refusals, and a
 coverage study labelled as a regression guard of the simulation.
 
 References:
@@ -97,7 +102,9 @@ class SeparateCovarianceBootstrap:
         variance_ratio: Bootstrap variance over the known-weights variance for
             each coefficient (above 1 when the stated covariance understates).
         variance_mcse: Monte Carlo standard error of each bootstrap variance,
-            ``var * sqrt((k - 1) / B)`` with ``k`` the sample kurtosis.
+            ``var * sqrt((k - 1) / B)`` with ``k`` the sample kurtosis. An
+            approximation that understates the error at small ``B`` for
+            heavy-tailed coefficients.
         bias: Mean of the bootstrap coefficients minus the fitted ones.
         n_boot: ``B``.
         replicates: ``r_j`` of each standard.
@@ -177,7 +184,14 @@ def _bootstrap_thetas(
             )
             for mu, f, r in zip(centres, factors, fit.replicates, strict=True)
         )
-        refit = separate_covariance_fit(xs, data)
+        try:
+            refit = separate_covariance_fit(xs, data)
+        except ValueError as exc:
+            raise ValueError(
+                "a bootstrap replicate was singular (its redrawn sample "
+                f"covariance was refused: {exc}); the data themselves were "
+                "accepted, try more replicates per standard"
+            ) from exc
         out.append(_flatten(refit.gain, refit.offset))
     return out
 

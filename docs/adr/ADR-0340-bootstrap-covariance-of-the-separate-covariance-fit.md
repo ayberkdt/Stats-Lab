@@ -14,9 +14,9 @@ ledger listed a correction of that covariance among the things not started.
 No source was read. No published small-sample correction is implemented under
 its name; an analytic correction stays not started. What is built is a
 parametric bootstrap of the variance of the feasible generalized least squares,
-derived here. The classical facts used (the sample mean and covariance of
-normal replicates are independent, the sample covariance is positive definite
-almost surely for `r_j - 1 >= p`) were not read.
+derived here. The classical fact used (the sample covariance of normal
+replicates is positive definite almost surely for `r_j - 1 >= p`) was not
+read.
 
 ## Decision
 
@@ -31,7 +31,14 @@ almost surely for `r_j - 1 >= p`) were not read.
      variance ratio, the bias of the bootstrap mean, and for each variance the
      Monte Carlo standard error `var * sqrt((k - 1) / B)` with `k` the sample
      kurtosis [EQ-MEAS-CAL-115]. It is random and its error shrinks like
-     `B^-1/2`.
+     `B^-1/2`. The reported error is an asymptotic plug-in approximation that
+     understates the error at small `B` when the coefficients are heavy-tailed
+     (review measurement, likely but not settled: the seed-to-seed spread was
+     1.13 times the reported error at `B` = 100 and 1.31 times at `B` = 400).
+     `B` = 50 is a floor chosen here, not a threshold derived (relative errors
+     of 0.37 and 0.55 were seen at 50 for a slope and an offset). A refit
+     refused as singular raises a `ValueError` saying a bootstrap replicate
+     was singular.
    - `separate_bootstrap_coverage_study` and `SeparateBootstrapCoverageStudy`:
      seeded coverage of the Wald region with the bootstrap covariance and with
      the known-weights covariance, from the same fits [EQ-MEAS-CAL-116].
@@ -69,7 +76,9 @@ No roadmap fixture covers this package. Tests in
   (the expected factor is 4);
 - 250 replicates per standard: bootstrap variance against the analytic
   known-weights variance with the true standard deviations, and the variance
-  ratio near 1, within 4 relative Monte Carlo errors plus 0.05;
+  ratio near 1, within 4 relative Monte Carlo errors plus 0.05 (a window about
+  0.37 wide, a regression guard: an inflation of the `S_j` by 1.3 fails it and
+  one by 0.8 or 1.25 passes);
 - refusals: `B` = 49, a float and a boolean `B`, one replicate, NaN, infinity,
   a count mismatch, too few replicates for two channels, ragged readings; the
   study refuses level 1 and NaN, 19 replications, a float count, `B` = 10, one
