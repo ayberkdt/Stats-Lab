@@ -18,7 +18,10 @@ interpolated attitude as not started.
 
 1. **New module `measurement.attitude_second_order` (layer 5)**, standard
    library only, which does not edit the two existing modules and reuses their
-   Gaussian moment routine, the left Jacobian inverse, `slerp` and `squad_attitude`:
+   Gaussian moment routine, the left Jacobian inverse, `rotation_vector_of` and
+   `squad_attitude` (it rebuilds the interpolation from `rotation_vector_of`
+   and `Quaternion.from_rotation_vector` and does not import `slerp`; the
+   tests use `slerp`):
    - `interpolate_attitude_second_order` and `squad_attitude_second_order`
      returning a `SecondOrderAttitude` with the nominal quaternion, the Taylor
      polynomial of the error to degree three in the stacked sample errors, the
@@ -48,7 +51,8 @@ interpolated attitude as not started.
    existed (1.4 to 1.6 s per evaluation of a four-sample window on the
    development machine, measured under load), so squad is included.
 4. **What is classical and was not read.** The series of the exponential, the
-   identity `log q = 2 acos(w) v / |v|`, the left Jacobian and its inverse
+   angle `2 atan(|v| / w)` of a unit quaternion with its series (equivalent to
+   `log q = 2 acos(w) v / |v|`), the left Jacobian and its inverse
    (as in ADR-0286), Isserlis' theorem, the slerp and squad curves. Each is
    checked by a route that shares no code with the jets (finite differences of
    the exact map built from the library's own `slerp`, `squad` and
@@ -57,13 +61,19 @@ interpolated attitude as not started.
    tests assert that the covariance of a simulation differs from the
    second-order one by more than 20 percent at the error scale 0.8 for a
    record with a relative rotation of 1.19 rad (root-mean-square standard
-   deviation 0.89 rad). The measured scan (not asserted) puts the limit near
-   0.5 rad for that record; see the verification evidence. The range depends
+   deviation 0.89 rad). The measured values (not asserted) are in the
+   verification evidence: at the scale factor 0.5 (root-mean-square standard
+   deviation 0.56 rad, the factor of `scaled_lower`, not radians) a six-node
+   Gauss-Hermite quadrature of the exact map gives a relative gap of 0.174
+   (five nodes 0.172), so the 20 percent point lies between the scale factors
+   0.5 and 0.6; the second-order mean is no better than zero at 0.5. The range depends
    on the relative angle between the samples and on the evaluation fraction
    and was measured for slerp only.
 6. **Not provided.** Non-Gaussian or non-rotation-vector error laws, errors of
    the sample times, extrapolation, and a higher-order covariance (the
-   neglected terms are of degree six).
+   neglected terms are of degree four for the mean and of degree six for the
+   covariance). A guard against a relative angle near `pi` is not provided
+   (see Consequences).
 
 ## Consequences
 
@@ -75,9 +85,15 @@ interpolated attitude as not started.
   0.33 rad, relative rotation 1.19 rad) the second-order covariance has a
   relative error of 1.6e-3 against a quadrature of the exact map, the
   first-order covariance 1.9e-2.
-- For errors small enough, `curvature_ratio` is the cheap diagnostic of whether
-  the first-order covariance is sufficient: it was 2.0e-5, 2.0e-3 and 1.8e-2
-  for the three scales below.
+- `curvature_ratio` measures the size of the second-order correction (2.0e-5,
+  2.0e-3 and 1.8e-2 for the three scales below). It is not a diagnostic of
+  range: it does not detect a relative angle of the samples near `pi`. For two
+  samples 3.0 rad apart with errors of 0.1 rad it is 0.0018, while the trace
+  of the covariance of the exact map is 1.63 against 0.030 for the polynomial
+  (1500 antithetic pairs, a test documents this). The shorter-arc logarithm
+  is discontinuous within a few standard deviations of `pi` and a local
+  polynomial cannot know it. At 2.5 rad the gap was 0.054. Keep `pi` minus the
+  relative angle well above a few standard deviations of the sample errors.
 - A relative rotation of angle `pi` between two samples is refused (the
   logarithm on the shorter arc is not smooth there).
 - Evaluating a squad window costs 1.4 to 1.6 s (jets of up to 12 variables);
@@ -125,12 +141,12 @@ bound):
   the last row is known to about that much). The test uses four nodes at scale
   0.3 and asserts first order above 1e-2, second order below 3e-3 and at
   least eight times smaller (measured 1.88e-2 and 1.54e-3);
-- seeded Monte Carlo of the exact map (antithetic pairs, 1000 pairs, seed
-  20261203, plain and with the first-order covariance as control variate):
+- seeded Monte Carlo of the exact map (antithetic pairs, 1000 pairs, seeds
+  20261203, 20261204 and 20261205 for the three scales, plain and with the first-order covariance as control variate):
   largest absolute z-score of the three means, nine covariance entries and
   nine entries of `Cov - J S J^T` for the second-order result 0.43, 1.22,
-  1.42 (scale 0.01), 0.43, 1.23, 1.42 (0.1) and 0.45, 1.25, 1.43 (0.3), against
-  3.37 and 13.9, 3.36 and 13.8, 3.30 and 13.6 for the first-order result
+  1.42 (scale 0.01), 1.83, 2.14, 2.05 (0.1) and 0.46, 1.69, 1.72 (0.3), against
+  3.37 and 13.9, 3.61 and 13.1, 3.65 and 13.3 for the first-order result
   (mean, `Cov - J S J^T`); source frame, scale 0.3, 1200 pairs, seed 99: 0.83
   and 1.38 against 3.38 and 13.7; squad, scale 0.2, 600 pairs, seed 99,
   target frame: 0.78 and 2.69 against 4.22 and 10.1. The tests assert below 4
@@ -149,12 +165,20 @@ bound):
   (0.89) 0.358, 0.367, 0.366; from scale 0.4 to 0.8 the first-order gap is
   larger than the second-order one by 0.02 to 0.07 in every run, and at 0.3
   the two are not separated by the Monte Carlo error. The test at scale 0.8 (1500 pairs, seed 5) measures 0.350
-  against the asserted 0.2;
+  against the asserted 0.2. The deterministic reference at scale 0.5 (script
+  `wp02n_fix_numbers.py`, tensor Gauss-Hermite of the exact map) is a
+  relative covariance gap of 0.172 (five nodes) and 0.174 (six nodes) for the
+  second-order result and 0.206 and 0.207 for the first-order result, and a
+  mean error of 1.08e-2 and 1.46e-2 (second order) against 7.6e-3 and 1.13e-2
+  (zero, first order): the mean is not improved at that scale;
+- blind spot (test): two samples 3.0 rad apart, scale factor 0.1, time 0.5,
+  1500 pairs, seed 3: `curvature_ratio` 0.0018, trace of the simulated
+  covariance 1.63, of the polynomial 0.030 (asserted ratio above 10);
 - squad of two samples against slerp: the polynomials differ by 1.3e-17
   (largest coefficient) and the covariances by 4.0e-19 relative;
 - refusals: a time outside the record, a relative rotation of angle `pi`,
   a wrong number of stacked errors.
 
-Test runs (this work package): `python -m pytest` under Python 3.12 passed 15
-tests (23 sub-tests) and `python -m unittest` under Python 3.11 passed 15
+Test runs (this work package): `python -m pytest` under Python 3.12 passed 16
+tests (23 sub-tests) and `python -m unittest` under Python 3.11 and 3.13 passed 16
 tests; times in the hand-back message.

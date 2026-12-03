@@ -747,7 +747,7 @@ class AttitudeSecondOrderTests(unittest.TestCase):
         return worst
 
     def test_second_derivatives_equal_central_differences(self) -> None:
-        """All entries of the three Hessians, slerp and squad, both frames."""
+        """Hessians against differences: all entries (slerp), a subset (squad)."""
         for kind in ("slerp", "squad"):
             for frame in ("target", "source"):
                 with self.subTest(kind=kind, frame=frame):
@@ -906,10 +906,10 @@ class AttitudeSecondOrderTests(unittest.TestCase):
         correction at second order, so it separates the two where the plain
         covariance cannot.
         """
-        for scale in SCALES:
+        for seed, scale in enumerate(SCALES, start=20261203):
             samples = slerp_record("target", scale)
             res = expansion("slerp", "target", scale)
-            mc = monte_carlo(exact_map(samples, "slerp", 0.4), res, 1000, 20261203)
+            mc = monte_carlo(exact_map(samples, "slerp", 0.4), res, 1000, seed)
             with self.subTest(scale=scale):
                 mean_z = max(
                     abs(mc.mean[a] - res.mean[a]) / mc.mean_se[a] for a in range(3)
@@ -994,13 +994,37 @@ class AttitudeSecondOrderTests(unittest.TestCase):
         self.assertLess(mean_second, mean_first / 8.0)
 
     def test_expansion_is_useless_at_a_large_error_scale(self) -> None:
-        """At scale 0.8 the simulated covariance differs by more than 20 percent."""
+        """The simulated covariance is more than 20 percent off at scale 0.8.
+
+        This is a check of the stated limit (a claim about range), not of the
+        formula, which the derivative and quadrature tests check.
+        """
         scale = 0.8
         samples = slerp_record("target", scale)
         res = interpolate_attitude_second_order(samples, 0.4)
         mc = monte_carlo(exact_map(samples, "slerp", 0.4), res, 1500, 5)
         gap = rms_diff(res.covariance, mc.covariance) / frob(mc.covariance)
         self.assertGreater(gap, 0.2)
+
+    def test_closeness_to_pi_is_not_detected(self) -> None:
+        """Blind spot: at a relative angle of 3.0 rad the ratio stays small.
+
+        With errors of about 0.1 rad the shorter-arc logarithm flips for a
+        sizeable share of the draws, so the simulated covariance is many times
+        the polynomial one while ``curvature_ratio`` is as small as for a safe
+        record. The module does not guard against this; the test documents it.
+        """
+        first = Quaternion.from_euler_zyx(0.2, -0.3, 0.1)
+        second = Quaternion.from_rotation_vector((3.0, 0.0, 0.0)) * first
+        samples = SampledAttitude(
+            "a", "b", (0.0, 1.0), (first, second), scaled_lower(6, 0.1)
+        )
+        res = interpolate_attitude_second_order(samples, 0.5)
+        mc = monte_carlo(exact_map(samples, "slerp", 0.5), res, 1500, 3)
+        trace_mc = sum(mc.covariance[i][i] for i in range(3))
+        trace_poly = sum(res.covariance[i][i] for i in range(3))
+        self.assertLess(res.curvature_ratio, 0.01)
+        self.assertGreater(trace_mc, 10.0 * trace_poly)
 
     def test_squad_of_two_samples_equals_the_slerp_expansion(self) -> None:
         """With two samples both control points are the samples: squad is slerp."""

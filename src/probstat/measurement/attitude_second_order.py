@@ -42,7 +42,8 @@ What is derived here, what is classical and not read, and what the tests check:
    ``Cov(L) + Cov(Q) + Cov(L, C) + Cov(C, L)``, the same rule and the same
    Gaussian moment routine (Isserlis' theorem, classical, not read) as
    [EQ-MEAS-TIME-082] and [EQ-MEAS-TIME-083]. The neglected terms are of
-   degree six in the errors. The tests check the moment routine against
+   degree four in the errors for the mean and of degree six for the
+   covariance. The tests check the moment routine against
    tensor Gauss-Hermite quadrature of the parts ``L``, ``Q`` and ``C`` (one
    record), the moments against a seeded Monte Carlo of the exact error map
    within a few Monte Carlo standard errors for the error scales 0.01, 0.1 and
@@ -62,7 +63,12 @@ the errors are Gaussian rotation vectors, so a Monte Carlo of the exact map
 agrees with the expansion only while the sample errors rarely move a relative
 angle through ``pi``. The expansion is an asymptotic series in the error scale
 and is not claimed for large errors; a measured range is in the tests and in
-the decision record. Mixed Gaussian and non-Gaussian errors are not provided.
+the decision record. Closeness of a relative angle to ``pi`` is not detected:
+the polynomial is local and the ratio ``curvature_ratio`` stays small while
+the exact covariance is far off (a relative angle of 3.0 rad with errors of
+0.1 rad; a test documents it), so keep ``pi`` minus the relative angle well
+above a few standard deviations of the sample errors. Mixed Gaussian and
+non-Gaussian errors are not provided.
 
 References:
     [EQ-MEAS-TIME-110], [EQ-MEAS-TIME-111], [EQ-MEAS-TIME-112],
@@ -671,7 +677,11 @@ class SecondOrderAttitude:
         Returns:
             The Frobenius norm of ``covariance - first_order_covariance``
             divided by that of ``first_order_covariance`` (zero if the latter
-            is zero). It is of the order of the square of the error scale.
+            is zero). It is of the order of the square of the error scale. It is not a
+            diagnostic of range: it does not detect a relative angle of the
+            samples near ``pi``, where the shorter-arc logarithm is
+            discontinuous within a few standard deviations and the exact
+            covariance is far from the polynomial one.
 
         References:
             [EQ-MEAS-TIME-111].
