@@ -16,12 +16,18 @@ taken from the code under test would prove nothing, so the producer of the
 targets and the consumer that compares them must be separate, and the
 producer must not depend on the library.
 
-No source was read for this change. Every target is derived in the producer
+No literature source was read for this change; the library code was read to
+find the APIs and their documented behaviour (tie-break order, search space,
+default quadrature tolerance). Every target is derived in the producer
 docstrings from definitions (determinants, Sherman-Morrison, Gaussian
-posterior precision, Isserlis pairings, the Rice density) and no published
-method is implemented under its name. The off-centre isotropic collision
-target uses a Simpson sum of the Rice radial density, an algorithm that
-shares nothing with the series or polar integrals of the library.
+posterior precision, the Rice density). No statistical method from the
+literature is implemented under its name. Two classical tools are used and
+labelled "classical, not read": the Gauss-Legendre iteration for pi (checked
+through the AF-05 log-likelihood against the float formula to 1e-14) and the
+Isserlis pairing identity (checked against closed forms; no reference key
+exists for it). The off-centre isotropic collision target uses a Simpson sum
+of the Rice radial density, an algorithm that shares nothing with the series
+or polar integrals of the library.
 
 ## Decision
 
@@ -30,8 +36,8 @@ shares nothing with the series or polar integrals of the library.
    irrational targets are rounded once from 60-digit `decimal` values. Every
    fixture function verifies its own algebra with assertions. A registry
    `FIXTURES` maps the ten identifiers to producer functions.
-2. **Consumer** `tests/test_engineering_acceptance_fixtures.py`: 74 tests
-   named `test_af_NN_...`, comparing the existing APIs with the producer.
+2. **Consumer** `tests/test_engineering_acceptance_fixtures.py`: 74 tests (68
+   fixture tests named `test_af_NN_...` and 6 meta-tests), comparing the existing APIs with the producer.
    Tolerance: relative 1e-12 of the target, exact where the inputs and results
    are exact binary numbers, four Monte Carlo standard errors with fixed seeds
    for simulated checks. NumPy and SciPy are optional comparators guarded by
@@ -54,9 +60,13 @@ shares nothing with the series or polar integrals of the library.
 - A later change that makes `linalg.cholesky` refuse asymmetric input, or that
   alters any covered numerical result, is visible as a deliberate edit of a
   named test.
-- The harness covers the dense and structured-covariance routes only.
-  Matrix-free, automatic-differentiation, accelerated-backend and
-  maximum-a-posteriori routes for AF-05 are not covered here.
+- The harness covers the dense route (AF-05) and the structured-covariance
+  route (AF-02) only; the no-dense-path test guards the named dense entry
+  points and bounds the order of every matrix given to the dense solvers, it
+  is not a proof for code that builds a dense matrix by another route. The
+  matrix-free, automatic-differentiation, accelerated-backend and
+  maximum-a-posteriori routes for AF-05, the goal-oriented approximation of
+  AF-09 and the PyDynamic comparison of AF-15 are not covered here.
 - AF-04, AF-07, AF-08, AF-12 and AF-13 have no producer or consumer here; they
   need capabilities that other changes add.
 - The producer is the sole source of truth for these targets; a refresh is an
@@ -91,3 +101,13 @@ Commands run in the worktree on Python 3.12.1 (NumPy 2.2.6, SciPy 1.14.1) with
   `E[x^2] - E[x]^2` on the AF-06 data returns 0.0 against 5/4; dropping the
   covariance derivative in AF-14 gives information 1 and score 2 against 3
   and 5.
+
+## Revision after review
+
+The log-likelihood of AF-14 is now also checked off the fixture point (where
+`ln det R` is not zero); the no-dense test also blocks `design_matrix` and
+bounds the order of every matrix given to the dense helpers; the producer
+derives the rejected count of the allocation search from a stated grid; the
+AF-11 tolerances are 1e-12 for the series and 1e-10 for the quadrature
+methods (their default stopping tolerance is 1e-11); the two Monte Carlo
+checks of AF-09 and AF-11 are labelled producer self-checks.

@@ -1,4 +1,4 @@
-"""Consumer of the independent acceptance fixtures AF-01 .. AF-15 (part one).
+"""Consumer of the independent acceptance fixtures AF-01 .. AF-15.
 
 The expected values come from ``tests/engineering_oracles.py``, which computes
 them from the definitions (exact fractions, closed forms, enumeration) and
@@ -38,6 +38,7 @@ import engineering_oracles as oracle
 
 from probstat import aerospace, design, inverse, linalg, measurement, uq
 from probstat import statistics as pstat
+from probstat.linalg import covariance_like
 from probstat.multivariate import MultivariateNormal
 
 TESTS_DIR = Path(__file__).resolve().parent
@@ -253,6 +254,11 @@ class Af01SpdFactorisationTest(ScaledCase):
                 self.close_matrix(
                     backend.factorize(bad).lower, reading["cholesky_lower"], scale=1.0
                 )  # type: ignore[index]
+        # log_det_spd also accepts it and returns ln det [[4, 2], [2, 3]] = ln 8.
+        self.close(linalg.log_det_spd(bad), reading["logdet"])  # type: ignore[index]
+        # MultivariateNormal refuses the asymmetric covariance.
+        with self.assertRaises(ValueError):
+            MultivariateNormal((0.0, 0.0), bad)
         # The solution is that of the lower-triangle matrix, not of A.
         solved = linalg.solve_spd(bad, self.b)
         lower_matrix = ((4.0, 2.0), (2.0, 3.0))
@@ -372,22 +378,59 @@ class Af02SharedCalibrationCovarianceTest(ScaledCase):
         self.close_vector(structured.apply(probe), direct.apply(probe), scale=1.0)
 
     def test_af_02_structured_route_never_forms_the_dense_matrix(self) -> None:
-        """No dense path: solve, logdet, apply and subset avoid dense assembly."""
+        """No dense path, checked on every dense entry point of the structured route.
+
+        After the structured covariance is built, assembling the dense graph
+        covariance, the design matrix or ``to_dense`` raises, and every matrix
+        handed to the dense Cholesky and SPD-solve helpers used by
+        ``probstat.linalg.covariance_like`` is recorded: the largest must not
+        exceed the rank of the shared part (here 1), far below the 4 readings.
+        This guards the entry points named here; it is not a proof for code
+        that builds a dense matrix by another route.
+        """
+        structured = uq.source_graph_covariance(self.graph)
+        sizes: list[int] = []
 
         def refuse(*_args: object, **_kwargs: object) -> None:
             """Fail if a dense matrix is assembled."""
             raise AssertionError("a dense covariance was assembled")
 
+        def recording(function: object) -> object:
+            """Wrap a dense helper so that the order of its matrix is recorded."""
+
+            def wrapper(
+                matrix: Sequence[Sequence[float]], *args: object, **kw: object
+            ) -> object:
+                """Record ``len(matrix)`` and call the helper."""
+                sizes.append(len(matrix))
+                return function(matrix, *args, **kw)  # type: ignore[operator]
+
+            return wrapper
+
         with (
             mock.patch.object(uq.SourceGraph, "covariance", refuse),
+            mock.patch.object(uq.SourceGraph, "design_matrix", refuse),
             mock.patch.object(linalg.LowRankPlusDiagonalCovariance, "to_dense", refuse),
+            mock.patch.object(
+                covariance_like, "solve_spd", recording(covariance_like.solve_spd)
+            ),
+            mock.patch.object(
+                covariance_like, "cholesky", recording(covariance_like.cholesky)
+            ),
+            mock.patch.object(
+                covariance_like,
+                "cholesky_semidefinite",
+                recording(covariance_like.cholesky_semidefinite),
+            ),
         ):
-            structured = uq.source_graph_covariance(self.graph)
             self.close_vector(structured.solve(self.ones), self.fx["solve_ones"])  # type: ignore[arg-type]
             self.close(structured.log_det(), self.fx["logdet"])
             self.close_vector(structured.apply(self.ones), [17.0] * 4)
             part = structured.subset([3, 0])
             self.close(part.log_det(), oracle.log_fraction(Fraction(9)))
+            self.close_vector(part.solve((1.0, 1.0)), [Fraction(1, 9)] * 2)
+        self.assertTrue(sizes, "the guard recorded no dense helper call")
+        self.assertLessEqual(max(sizes), structured.rank)
 
     def test_af_02_variance_of_the_mean(self) -> None:
         """Var(mean) is 17/4, and the diagonal-only model is wrong (5/4)."""
@@ -488,9 +531,8 @@ class Af02SharedCalibrationCovarianceTest(ScaledCase):
         wrong = as_float(self.fx["diagonal_only_variance_of_mean"])
         self.assertGreater(abs(estimate - wrong), 50.0 * mcse)
         cross = math.fsum(d[0] * d[1] for d in draws) / n
-        mcse_cross = math.sqrt((25.0 * 25.0 + 16.0) / n)
-        self.assertLess(abs(cross - 4.0), 4.0 * math.sqrt((25.0 + 16.0) / n))
-        self.assertGreater(mcse_cross, 0.0)
+        # Var(X0 X1) = 5 * 5 + 4 ** 2 = 41 for a zero-mean bivariate normal.
+        self.assertLess(abs(cross - 4.0), 4.0 * math.sqrt(41.0 / n))
 
 
 # ---------------------------------------------------------------------------
@@ -680,6 +722,11 @@ class Af10CostAwareAllocationTest(ScaledCase):
         self.assertEqual((best.readings, best.calibrations), self.fx["best"])
         self.assertEqual(best.cost, 4.0)
         self.close(best.information_gain, self.fx["best_gain"])
+        # Documented search space: n in 1..4 and k in 0..4 (caps budget / cost),
+        # 20 pairs of which those above the budget are counted as rejected.
+        self.assertEqual(
+            self.fx["search_grid"], [(n, k) for n in range(1, 5) for k in range(5)]
+        )  # type: ignore[arg-type]
         self.assertEqual(self.search.rejected, self.fx["rejected_count"])
         self.assertEqual(len(self.search.scored), self.fx["feasible_count"])
         self.assertEqual(
@@ -1233,7 +1280,12 @@ class Af09SecondOrderGaussianTest(ScaledCase):
                 self.close(result.covariance[0][0], self.scalar[name]["variance"])  # type: ignore[index]
 
     def test_af_09_independent_replicates_show_the_first_order_bias(self) -> None:
-        """40 replicates of 5000 draws: exact moments inside, first order outside."""
+        """Producer self-check: 40 replicates of 5000 draws, exact moments inside.
+
+        The draws use only the standard library and exercise no probstat API;
+        this cross-checks the exact moments of the fixture and shows the size
+        of the first-order bias. The library calls are in the tests above.
+        """
         for name, shift in (("x_squared", 0.0), ("x_plus_2_squared", 2.0)):
             with self.subTest(case=name):
                 means, variances = draw_quadratic_replicates(shift, 40, 5000, 20261204)
@@ -1333,7 +1385,13 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
         for method in ("exact", "foster", "chan"):
             with self.subTest(method=method):
                 result = aerospace.collision_probability(geometry, method=method)
-                self.close(result.probability, expected)
+                # Observed 4.4e-16. The quadrature methods stop at a default
+                # relative tolerance of 1e-11, which bounds what may be claimed.
+                self.close(
+                    result.probability,
+                    expected,
+                    rtol=1e-12 if method == "chan" else 1e-10,
+                )
 
     def test_af_11_small_probability_keeps_its_relative_accuracy(self) -> None:
         """For R / sigma = 1e-3 the result 5e-7 is correct to 1e-10 relative."""
@@ -1349,7 +1407,7 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
         self.close(
             aerospace.collision_probability(geometry).probability,
             tiny["probability"],
-            rtol=1e-10,
+            rtol=1e-10,  # quadrature default tolerance 1e-11; observed 1.5e-14
         )  # type: ignore[index]
 
     def test_af_11_scaling_sigma_and_radius_together_changes_nothing(self) -> None:
@@ -1394,7 +1452,7 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
                     rotate(angle, miss), rotate_covariance(angle, cov), 25.0
                 )
                 self.close(
-                    aerospace.collision_probability(moved).probability, base, rtol=1e-8
+                    aerospace.collision_probability(moved).probability, base, rtol=1e-10
                 )
 
     def test_af_11_off_centre_isotropic_case_against_rice_quadrature(self) -> None:
@@ -1405,7 +1463,7 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
             case["sigma"],
             case["hard_body_radius"],  # type: ignore[index]
         )
-        self.close(chan.probability, case["probability"], rtol=1e-11)  # type: ignore[index]
+        self.close(chan.probability, case["probability"], rtol=1e-12)  # type: ignore[index]
         geometry = isotropic_geometry(
             case["sigma"],
             case["hard_body_radius"],
@@ -1414,11 +1472,15 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
         self.close(
             aerospace.collision_probability(geometry).probability,
             case["probability"],
-            rtol=1e-9,
+            rtol=1e-10,
         )  # type: ignore[index]
 
     def test_af_11_monte_carlo_within_binomial_uncertainty(self) -> None:
-        """200000 draws: the hit count is within four binomial standard errors."""
+        """Producer self-check: 200000 draws, hits within four binomial errors.
+
+        Standard library only; it checks the closed-form target and exercises
+        no probstat API.
+        """
         n = 200000
         p = as_float(self.fx["probability"])
         rng = random.Random(20261203)
@@ -1546,7 +1608,8 @@ class Af14ParameterDependentGaussianTest(ScaledCase):
         independent = oracle.central_difference_score(0.0, 2.0)
         self.close(independent, self.fx["score"], rtol=1e-8)
         self.close(model.score(self.theta, self.y)[0], independent, rtol=1e-8)
-        # The normalised log-likelihood itself, derivative of logdet included.
+        # The normalised log-likelihood at the fixture point (ln det R = 0
+        # there, so the log-determinant is tested off this point below).
         self.close(model.log_likelihood(self.theta, self.y), self.fx["log_likelihood"])
         self.close(
             -model.score(self.theta, self.y)[0],
@@ -1557,6 +1620,12 @@ class Af14ParameterDependentGaussianTest(ScaledCase):
             with self.subTest(theta=theta, y=y):
                 numeric = oracle.central_difference_score(theta, y)
                 self.close(model.score((theta,), (y,))[0], numeric, rtol=1e-8)
+                # ln det R = 2 theta is nonzero here, so a dropped log-determinant
+                # term changes this value.
+                self.close(
+                    model.log_likelihood((theta,), (y,)),
+                    oracle.log_density_af_14(theta, y),
+                )
 
     def test_af_14_simulated_scores_have_mean_zero_and_second_moment_I(self) -> None:
         """20000 simulated scores: mean 0 and mean square 3 within four MCSE."""

@@ -273,7 +273,7 @@ def half_log_two_pi() -> Decimal:
 
 
 def _decimal_pi() -> Decimal:
-    """Return pi at 60 digits by the Gauss-Legendre iteration.
+    """Return pi at 60 digits by the Gauss-Legendre iteration (classical, not read).
 
     Returns:
         The constant as a ``Decimal``.
@@ -394,6 +394,8 @@ def af_01() -> dict[str, object]:
             "l10": Q(1),
             "l11_squared": Q(2),
             "cholesky_lower": ((2.0, 0.0), (1.0, sqrt_fraction(Q(2)))),
+            "determinant": Q(8),
+            "logdet": log_fraction(Q(8)),
         },
     }
 
@@ -793,6 +795,13 @@ def af_10() -> dict[str, object]:
             "pick": (pick["readings"], pick["calibrations"]),
         }
 
+    # Search space of the allocation search as documented: every pair with
+    # n >= 1 and k >= 0 up to the per-item caps floor(budget / cost), each
+    # pair priced n * c_reading + k * c_calibration; a pair above the budget is
+    # rejected. Here both costs are 1, so the caps are 4 and 4.
+    grid = [(n, k) for n in range(1, budget + 1) for k in range(0, budget + 1)]
+    rejected = sum(1 for n, k in grid if n * 1 + k * 1 > budget)
+    assert len(grid) - rejected == len(table)
     return {
         "id": "AF-10",
         "budget": budget,
@@ -811,7 +820,8 @@ def af_10() -> dict[str, object]:
         "ties_tolerance_0_1": tie_set(0.1),
         "infeasible_budget": 0.5,
         "feasible_count": len(table),
-        "rejected_count": 20 - len(table),
+        "search_grid": grid,
+        "rejected_count": rejected,
     }
 
 
@@ -993,7 +1003,7 @@ def af_06() -> dict[str, object]:
     (replicated-sample) variance ``10 / 9``. The naive formula
     ``E[x^2] - E[x]^2`` is the negative control of the consumer: in binary64 the
     squares are near ``10^24``, where one unit in the last place is
-    ``2^28``, so the subtraction of two ``10^24`` quantities has no digit of
+    ``2^27``, so the subtraction of two ``10^24`` quantities has no digit of
     the variance.
 
     Returns:
@@ -1079,7 +1089,8 @@ def _standard_normal_moment(power: int) -> Fraction:
         The exact moment.
 
     References:
-        Isserlis (Wick) pairing count; the number of perfect matchings of
+        Isserlis (Wick) pairing count (classical, not read); the number of
+        perfect matchings of
         ``p`` points is ``(p - 1)!!``.
 
     """
@@ -1145,7 +1156,8 @@ def _quadratic_moments_by_pairings(sigma: Mat) -> tuple[Fraction, Fraction]:
         The exact mean and variance.
 
     References:
-        Isserlis (1918) pairing identity, stated in this docstring.
+        Isserlis pairing identity (classical, not read), stated in this
+        docstring.
 
     """
     n = len(sigma)
