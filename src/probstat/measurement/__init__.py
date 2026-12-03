@@ -466,6 +466,13 @@ from .cubature_fifth_degree import (
     cubature5_rts_smoother,
     fifth_degree_rule,
 )
+from .cubature_seventh_degree import (
+    Cubature7Moments,
+    SeventhDegreeRule,
+    cubature7_expectation,
+    cubature7_transform,
+    seventh_degree_rule,
+)
 from .cubature_smoother import (
     CubatureFiltered,
     CubatureSmoothed,
@@ -1174,6 +1181,15 @@ from .noninferiority_ratio import (
     ratio_noninferiority_test,
     ratio_test_size,
     restricted_ratio_proportions,
+)
+from .nonstationary_correlation import (
+    FieldPosterior,
+    gaussian_field_posterior,
+    gibbs_correlation,
+    gibbs_covariance,
+    squared_exponential_correlation,
+    warped_correlation,
+    warped_covariance,
 )
 from .oot_covariates_modes import (
     CompetingWeibullFit,
@@ -2759,4 +2775,16 @@ __all__ = [
     "power_scaling_sensitivity",
     "product_grid",
     "weighted_moments",
+    "Cubature7Moments",
+    "SeventhDegreeRule",
+    "cubature7_expectation",
+    "cubature7_transform",
+    "seventh_degree_rule",
+    "FieldPosterior",
+    "gaussian_field_posterior",
+    "gibbs_correlation",
+    "gibbs_covariance",
+    "squared_exponential_correlation",
+    "warped_correlation",
+    "warped_covariance",
 ]
