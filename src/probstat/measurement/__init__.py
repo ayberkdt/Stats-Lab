@@ -1155,6 +1155,12 @@ from .reliability import (
     spearman_brown,
     standard_error_of_measurement,
 )
+from .rotation_uncertainty import (
+    PropagatedPoint,
+    UncertainLink,
+    propagate_through_links,
+    rotate_with_attitude_uncertainty_second_order,
+)
 from .rotations import (
     FrameGraph,
     Quaternion,
@@ -1334,13 +1340,17 @@ __all__ = [
     "GwetAc1",
     "McDonaldOmega",
     "PerformanceScore",
+    "PropagatedPoint",
     "RepeatedBlandAltman",
+    "UncertainLink",
     "classify_score",
     "concordance_interval",
     "gwet_ac1",
     "mcdonald_omega",
+    "propagate_through_links",
     "repeated_bland_altman",
     "robust_algorithm_a",
+    "rotate_with_attitude_uncertainty_second_order",
     "z_prime_score",
     "z_score",
     "zeta_score",

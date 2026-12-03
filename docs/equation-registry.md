@@ -34661,6 +34661,42 @@ Inverse: `x = 2 q / (b + sqrt(b^2 + 2 c q))`, `b = 1 + rho`, `q = T - r_0 - a`, 
 - Code: `measurement.clock_model.ClockModel.to_relative`, `measurement.clock_model.ClockModel.elapsed_absolute`.
 - Source: derived here; checked by finite differences, an exact rational covariance and the simulation.
 
+### EQ-MEAS-TIME-050 — Second-order expansion and mean of a rotated vector with uncertain angles
+
+`exp([t]x) y = y + t x y + (1/2) t x (t x y) + (1/6) t x (t x (t x y)) + ...`, `t ~ N(0, S)`, `E[t t^T] = S`, `E[[t]x^2] = S - tr(S) I`; mean `E[exp([t]x) y] = y + (1/2) (S - tr(S) I) y + O(|t|^4)`.
+
+- Domain: `t` centred Gaussian with a symmetric 3 x 3 covariance `S`, `y` a three-vector; for `t` in the target frame `y = R x`, for `t` in the source frame the same expansion is applied to `x` and the result is rotated by `R`.
+- Meaning: the mean is shorter than the nominal vector, by `(tr(S) I - S) y / 2`; for `S = s^2 I` the mean is `(1 - s^2) y` (analytic, checked at relative 1e-12). The identity `t x (t x y) = t (t.y) - |t|^2 y` gives the quadratic term and `t x (t x (t x y)) = -|t|^2 (t x y)` the cubic one. With the angle variances `0.04`, `0.025`, `0.03` and correlations of order `0.3` (the test matrix) the mean shift is `(-0.0416, 0.0213, -0.0150)`; against exact Gauss-Hermite quadrature (nine nodes per angle) the largest mean error is 4.1e-2 at first order and 5.7e-4 at second order, and halving every angle cuts the first-order shift error by a factor 4 and the second-order error by 16.
+- Code: `measurement.rotation_uncertainty.rotate_with_attitude_uncertainty_second_order`, `measurement.rotation_uncertainty.PropagatedPoint`.
+- Source: derived here (Taylor series of the matrix exponential of a skew matrix and Gaussian second moments); checked by quadrature and a seeded simulation; the first-order part is [EQ-MEAS-TIME-016].
+
+### EQ-MEAS-TIME-051 — Covariance of a rotated vector to second order
+
+`Cov(y) = [y]x S [y]x^T + (1/2) tr(B_a S B_b S) - (1/3) A (tr(S) S + 2 S^2) A^T`, `A = -[y]x`, `B_a_ij = (1/2) (delta_ai y_j + delta_aj y_i) - delta_ij y_a`; with a vector covariance `P` independent of `t` the term `P + sum_ij S_ij [e_i]x P [e_j]x^T + (1/2) ((S - tr(S) I) P + P (S - tr(S) I)^T)` is added.
+
+- Domain: as [EQ-MEAS-TIME-050]; the terms are those of total degree up to four in the errors (angles and vector error counted together), so the neglected terms are of degree six.
+- Meaning: the quadratic part `Q_a = (1/2) t^T B_a t` has covariance `(1/2) tr(B_a S B_b S)` for a Gaussian `t`, and the linear part `L = A t` with the cubic part `C = -(1/6) |t|^2 A t` has the cross covariance `-(1/6) A (tr(S) S + 2 S^2) A^T` twice (from `E[t_i t_j |t|^2] = S_ij tr(S) + 2 (S^2)_ij`). Against nine-node quadrature the largest covariance error falls from 2.9e-3 (first order) to 9.2e-5 (second order) for `S` alone; halving the angles gives ratios 15.6 and 62.9 (the powers 4 and 6 predict 16 and 64). With a vector covariance the errors are 3.2e-3 and 9.6e-5 (target frame) and 4.1e-3 and 1.4e-4 (source frame); the relative size of the correction `|S_2 - S_1|_F / |S_1|_F` is 0.044 and 0.051. The two angle conventions give identical results when `S_target = R S_source R^T`, because `exp([t]x) R = R exp([R^T t]x)`.
+- Code: `measurement.rotation_uncertainty.rotate_with_attitude_uncertainty_second_order`, `measurement.rotation_uncertainty.PropagatedPoint.covariance_correction`, `measurement.rotation_uncertainty.PropagatedPoint.relative_covariance_correction`.
+- Source: derived here from the Gaussian moments of order two and four (Isserlis); checked by quadrature, by a seeded simulation (8000 draws, angle covariance twice the test matrix: the largest absolute z-score is 1.8 for the second-order result and 52.8 for the first-order one) and by the polynomial route of [EQ-MEAS-TIME-053].
+
+### EQ-MEAS-TIME-052 — A chain of uncertain frame links
+
+`p_k = G_k R_k p_(k-1) + t_k + tau_k` (angle error in the target frame) or `p_k = R_k G_k p_(k-1) + t_k + tau_k` (source frame), `G_k = exp([theta_k]x)`, `p_0 = x + e`; the errors `(theta_k, tau_k)` for `k = 1 .. n` and `e` have a joint centred Gaussian distribution, block diagonal for independent links and a full `6 n x 6 n` matrix for correlated links.
+
+- Domain: `R_k` proper rotations that chain frame labels (the target of a link is the source of the next); `t_k` nominal translations in the target frame; the point error independent of the links; a covariance may be singular.
+- Meaning: without errors the chain is `R_n ... R_1 x` plus the rotated translations, equal to the composition of `measurement.rotations.FrameGraph` for the rotation part. A link whose only error is the translation adds `S_tau` and no mean shift, exactly (1e-14). A chain of one link with no translation error equals the single-rotation result of [EQ-MEAS-TIME-051] to 1e-13 in both conventions.
+- Code: `measurement.rotation_uncertainty.UncertainLink`, `measurement.rotation_uncertainty.propagate_through_links`.
+- Source: derived here; the nominal composition is checked against [EQ-MEAS-TIME-015].
+
+### EQ-MEAS-TIME-053 — Moments of a chain by truncated polynomials and Gaussian moments
+
+The output is a polynomial `P_a = c_a + sum_i l_ai w_i + sum_ij q_aij w_i w_j + sum_ijk r_aijk w_i w_j w_k` in the errors `w` (the matrix exponential truncated at degree three); `E[P_a] = c_a + sum_ij q_aij Sigma_ij`, `Cov_ab = l_a Sigma l_b^T + sum_(ij,kl) q_aij q_bkl (E[w_i w_j w_k w_l] - Sigma_ij Sigma_kl) + sum l_ai r_bjkm E[w_i w_j w_k w_m] + (a <-> b)`, `E[w_i w_j w_k w_m] = Sigma_ij Sigma_km + Sigma_ik Sigma_jm + Sigma_im Sigma_jk`.
+
+- Domain: `Sigma` a joint covariance of the errors (symmetric, non-negative diagonal); order one keeps `l Sigma l^T` and the nominal mean, order two adds the other terms (total degree four in the covariance, two in the mean).
+- Meaning: an error that has zero variance is dropped from the polynomial, so the cost depends on the number of uncertain parameters only. Two links with a rank-four correlated covariance of the six angle and six translation errors (angle standard deviations near 0.2 rad) against quadrature with seven nodes per dimension: the mean error falls from 0.083 to 0.0041 (target frame) and from 0.063 to 0.0030 (source frame), the covariance error from 0.0216 to 0.0024 and from 0.0247 to 0.0025; three independent links with a rank-one angle error each (nine nodes per dimension): the covariance error falls from 1.06e-3 to 2.2e-5 and the mean error from 0.0191 to 1.4e-4. Two independent links with translation errors, angle-translation correlation and a point covariance against a seeded simulation of 8000 chains: largest absolute z-score 2.1 for the second-order result, 24.1 for the first-order one (the mean shift is `(-0.055, 0.080, -0.006)` and the covariance correction 8.0 percent in Frobenius norm).
+- Code: `measurement.rotation_uncertainty.propagate_through_links`, `measurement.rotation_uncertainty.PropagatedPoint`.
+- Source: derived here (Isserlis' theorem for the Gaussian fourth moment, a classical identity not read here and checked by the quadrature above).
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
