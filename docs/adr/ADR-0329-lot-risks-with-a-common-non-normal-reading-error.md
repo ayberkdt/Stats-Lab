@@ -53,7 +53,10 @@ normal variable.
    value is shared by all `u` and the Gaussian kernel is computed once per
    factor node. The mass of the common error outside its grid bounds the
    truncation error of every probability (the integrand is a probability) and
-   is reported [EQ-MEAS-CONF-122].
+   is reported [EQ-MEAS-CONF-122]. It bounds only the truncation: for a
+   heavy-tailed common error the quadrature error of the geometric tail panels
+   on the default grid (about 1e-10 in a review case with 2.5 degrees of
+   freedom) is larger, and `halving=True` reports it.
 4. **A discretisation estimate.** `halving=True` repeats the computation with
    every panel width halved, returns the finer result and reports the largest
    absolute difference of the five probabilities. It is an estimate, not a
@@ -65,20 +68,22 @@ normal variable.
    pair of `pair_global_risks` at `k = 2`, and, at `k = 3`, an assembly that
    integrates `lot_risks_nonnormal` with the acceptance limits moved by `-u`
    over `u`; every probability is linear in the law of `u`.
-6. **AR(1) true values are not implemented.** With true values that follow an
-   AR(1) chain along the lot the items are not independent given `(c, u)` or
-   given any finite number of factors, so the reduction does not apply. Given
-   `u` the lot is a hidden chain whose acceptance and conformity probabilities
-   need a recursion over a grid of true values with the transition kernel, a
-   cost of the square of the grid size per item and per node of `u`; it is not
-   started.
+6. **AR(1) true values are not implemented.** AR(1) true values are not
+   exchangeable, so they are not independent given one common factor (nor
+   given any fixed number of factors that does not grow with `k`) and the
+   reduction does not apply. A reduction exists: given `u` the items form a
+   chain, and a forward recursion over a grid of true values with the
+   transition kernel gives the probabilities at a cost of the square of the
+   grid size per item and per node of `u`. It is not implemented.
 
 ## Consequences
 
 - The cost is the product of the numbers of nodes over `u`, `c` and `q`. With
-  a normal item error, the default order 12 and a common error of 0.3 the grid
-  has 60 nodes over `u`, 408 over `c` and 1,032 over `q` and the call takes
-  about a second; a Student-t item error costs one distribution function per
+  a normal item error 0.3, `k = 3`, `rho = 0.5` and the default order 12, a
+  normal common error 0.3 gives 96 nodes over `u`, 204 over `c` and 516 over
+  `q` in 0.77 s; with a rectangular common error 0.4 and `halving=True` the
+  finer grid has 60, 408 and 1,032 nodes (2.3 s) and with a normal one 180,
+  408 and 1,032 (5.5 s) (measured at hand-back, the machine's load unknown); a Student-t item error costs one distribution function per
   node of `q` and of `u` (seconds); a rectangular item error rebuilds the grid
   over `q` for each `u`. A grid larger than `max_nodes` raises `ValueError`.
 - The mass of a heavy-tailed common error beyond its grid is 1e-13 by
@@ -91,8 +96,10 @@ normal variable.
   error with a non-zero mean (which is a shift of the acceptance limits) are
   not.
 - `risk.lot_global_risks` for the equivalent exchangeable normal lot differed
-  from this rule by 9.1e-5 in the consumer's risk at `k = 3` in a comparison
-  made at development time (its own error estimate was 7.4e-3); the tests
+  from this rule by 9.1e-5 in the consumer's risk at `k = 3`, `rho = 0.5`,
+  `s_u = 0.15`, `s_w = 0.2` in a comparison made at development time (its
+  default consumer's risk 0.00027802 against 0.00036881 here, a 25 % relative
+  error that its own error estimate of 7.4e-3 covers); the tests
   therefore compare at `k = 3` with an assembly that uses the existing lot with
   moved limits, and at `k = 2` with the pair rule.
 
@@ -154,7 +161,16 @@ number below comes from the commands run for this change.
   158 nodes (order 6). With an upper tolerance 11.5 and acceptance 11.0 only,
   P(accept) is 0.5977705936048104, P(conform) 0.830489482063782 and
   P(accept and conform) 0.5911383593998394.
-- The test file has 16 tests (37 subtests): `pytest` on Python 3.12 reported
-  16 passed, 37 subtests passed in 20.94 s (24 s wall including the package
-  import), and `unittest` on Python 3.11.15 ran 16 tests in 12.6 s, all
-  passing.
+- The test file has 17 tests. After the review fixes, `pytest` on Python 3.12
+  ran it together with `tests/test_risk_conformity_lot_nonnormal.py` (30
+  passed, 89 subtests passed in 39.4 s), and `unittest` ran the same two files
+  on Python 3.11.15 (30 tests, 35.3 s) and 3.13.14 (30 tests, 29.0 s), all
+  passing; the test file alone took 21.5 s on 3.12 (a machine of unknown
+  load). A NaN acceptance limit now raises `ValueError` in both lot modules.
+- Review additions: a rectangular item error with a Student-t common error at
+  `k = 5`, `rho = 0.6` against a route that integrates over the item error
+  (P(accept) differs by 1.9e-12 on the default grid, the other two probabilities
+  by at most 3e-14; the test window is 4e-12 because the 1e-12 grid of the
+  halved run takes 40 s), a heavy-tailed case at order 6 where the grid error
+  (3.2e-7) is covered by the halving difference while the tail mass is 1e-13,
+  and the one-sided values quoted above asserted to 1e-12.

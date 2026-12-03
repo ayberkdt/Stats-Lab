@@ -200,6 +200,8 @@ def lot_risks_nonnormal(
     hi = math.inf if upper is None else float(require_finite_real(upper, name="upper"))
     alo = lo if accept_lower is None else float(accept_lower)
     ahi = hi if accept_upper is None else float(accept_upper)
+    if math.isnan(alo) or math.isnan(ahi):
+        raise ValueError("acceptance limits must not be NaN")
     if lo >= hi or alo >= ahi:
         raise ValueError("limits must satisfy lower < upper")
     s_w = sd * math.sqrt(1.0 - rho)

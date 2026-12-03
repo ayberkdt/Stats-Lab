@@ -580,6 +580,8 @@ class Validation(unittest.TestCase):
             {"lower": None, "upper": None, "accept_lower": None, "accept_upper": None},
             {"lower": 12.0, "upper": 8.0},
             {"max_nodes": 10},
+            {"accept_lower": float("nan")},
+            {"accept_upper": float("nan")},
         )
         for change in bad:
             args = {

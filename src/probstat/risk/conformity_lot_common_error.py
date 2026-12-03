@@ -69,19 +69,30 @@ assembly that integrates the existing lot with moved acceptance limits over
 the common error. For a rectangular item error a closed form (the piecewise
 linear ``P_w`` against a normal density) integrated by an adaptive rule over
 ``u`` at ``rho = 0`` and by fixed rules at ``rho > 0`` is the reference, for a
-rectangular, normal or Student-t common error. A scale-mixture common error
+rectangular, normal or Student-t common error at ``rho = 0`` and for a
+rectangular one at ``rho > 0``; a rectangular item error with a Student-t
+common error at ``rho = 0.6`` is checked by a stdlib route that integrates
+over the item error instead of the true value. A scale-mixture common error
 equals the mixture of the lots of its normal components. A seeded simulation
 of whole lots with a rectangular common error and Student-t item errors
 agrees within four standard errors for the five probabilities and rejects the
 lot of independent errors with the same total variance. The halving
 difference is small on a fine grid and large on a coarse one, and the mass of a
-heavy-tailed common error left out of its grid is reported.
+heavy-tailed common error left out of its grid is reported. That mass bounds
+only the truncation of the integral over ``u``: for a heavy-tailed ``u`` the
+quadrature error of the geometric tail panels on the default grid (about 1e-10
+in the cases measured, a Student-t ``u`` of 2.5 degrees of freedom) exceeds it
+by a factor of about 1000, and the halving difference, which a test compares
+with the actual error, is the honest estimate.
 
 *An AR(1) structure of the true values (not implemented).* With true values
-that follow an AR(1) chain along the lot the items are not independent given a
-finite number of factors, so the reduction above does not apply; given ``u``
-the chain of weighted transition kernels would need a recursion over a grid of
-true values for each node of ``u``, which is not started.
+that follow an AR(1) chain along the lot the true values are not exchangeable,
+so they are not independent given one common factor (nor given any fixed
+number of factors that does not grow with ``k``) and the reduction above does
+not apply. A reduction exists but is not implemented: given ``u`` the items
+form a chain, and a forward recursion over a grid of true values with the
+transition kernel gives the probabilities at a cost of the square of the grid
+size per item and per node of ``u``.
 
 References:
     [EQ-MEAS-CONF-120], [EQ-MEAS-CONF-121], [EQ-MEAS-CONF-122],
@@ -131,7 +142,10 @@ class CommonErrorLotRisks:
             for one value of the common error.
         common_tail_mass: Mass of the common error outside the range of the
             grid, an upper bound of the truncation error of every probability
-            (0 for a rectangular or absent common error).
+            (0 for a rectangular or absent common error). It bounds only the
+            truncation: for a heavy-tailed common error the panel quadrature
+            error of the default grid (about 1e-10 in the measured cases)
+            can be larger; ``halving=True`` reports it.
         halving_difference: Largest absolute difference of the five
             probabilities between the grid and the grid with every panel
             width halved (``nan`` when it was not requested); the reported
@@ -510,6 +524,8 @@ def lot_risks_common_error(
     hi = math.inf if upper is None else float(require_finite_real(upper, name="upper"))
     alo = lo if accept_lower is None else float(accept_lower)
     ahi = hi if accept_upper is None else float(accept_upper)
+    if math.isnan(alo) or math.isnan(ahi):
+        raise ValueError("acceptance limits must not be NaN")
     if lo >= hi or alo >= ahi:
         raise ValueError("limits must satisfy lower < upper")
     limits = (lo, hi, alo, ahi)

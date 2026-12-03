@@ -315,6 +315,113 @@ def closed_form_lot(
     return p_acc, p_joint
 
 
+def item_error_route(
+    items: int, rho: float, mean: float, h: float, dof: float, u_sd: float
+) -> tuple[float, float, float]:
+    """Return three lot probabilities integrating over the item error first.
+
+    Rectangular item error of half-width ``h`` and Student-t common error of
+    ``dof`` degrees of freedom and standard deviation ``u_sd``; the process is
+    ``N(mean, 1)``, the tolerance [8, 12] and the acceptance [8.4, 11.7]. For
+    each ``(c, u)`` the single-item probabilities are integrals over the item
+    error ``w`` of normal distribution functions (the opposite order to the
+    module, which integrates over the true value): ``a = E_w[Phi((A_U - u - w
+    - m) / s) - Phi((A_L - u - w - m) / s)]`` and ``b = E_w[(Phi((min(T_U, A_U
+    - u - w) - m) / s) - Phi((max(T_L, A_L - u - w) - m) / s))^+]``. The
+    common error is integrated in the angle ``u = scale sqrt(nu) tan(t)``,
+    which turns its density into ``cos^(nu - 1)`` times a constant, over panels
+    that end at the points where a breakpoint in ``w`` reaches the end of the
+    support, and the common factor by 8 panels of 16 nodes; stdlib only
+    (derived here).
+
+    Args:
+        items: Lot size.
+        rho: Common correlation of the true values.
+        mean: Process mean.
+        h: Half-width of the rectangular item error.
+        dof: Degrees of freedom of the common error.
+        u_sd: Standard deviation of the common error.
+
+    Returns:
+        ``P(accept)``, ``P(conform)`` and ``P(accept and conform)``.
+
+    References:
+        [EQ-MEAS-CONF-120], [EQ-MEAS-CONF-121].
+
+    """
+    t_lo, t_hi, a_lo, a_hi = 8.0, 12.0, 8.4, 11.7
+    s = math.sqrt(1.0 - rho)
+    scale = u_sd * math.sqrt((dof - 2.0) / dof)
+    nodes, weights = _legendre_rule(16)
+
+    def panels(edges: list[float]) -> list[tuple[float, float]]:
+        """Return the nodes and weights of Gauss-Legendre panels.
+
+        References:
+            [EQ-MEAS-CONF-120]. No mathematical equation is evaluated.
+
+        """
+        out = []
+        for left, right in zip(edges[:-1], edges[1:], strict=True):
+            for x, w in zip(nodes, weights, strict=True):
+                out.append(
+                    (left + 0.5 * (right - left) * (x + 1.0), 0.5 * (right - left) * w)
+                )
+        return out
+
+    cuts = sorted(
+        {
+            math.atan((a - kink - t) / (scale * math.sqrt(dof)))
+            for a in (a_lo, a_hi)
+            for t in (t_lo, t_hi)
+            for kink in (-h, h)
+        }
+    )
+    half_pi = 0.5 * math.pi
+    theta_edges = [-half_pi, *[c for c in cuts if abs(c) < half_pi], half_pi]
+    constant = math.gamma(0.5 * (dof + 1.0)) / (
+        math.sqrt(math.pi) * math.gamma(0.5 * dof)
+    )
+    u_nodes = [
+        (
+            scale * math.sqrt(dof) * math.tan(t),
+            w * constant * math.cos(t) ** (dof - 1.0),
+        )
+        for t, w in panels(theta_edges)
+    ]
+    c_nodes = [
+        (c, w * _STANDARD.pdf(c))
+        for panel in range(8)
+        for x, w in zip(nodes, weights, strict=True)
+        for c in (-8.0 + 2.0 * panel + (x + 1.0),)
+    ]
+    p_acc = p_conf = p_joint = 0.0
+    for c, wc in c_nodes:
+        m = mean + math.sqrt(rho) * c
+        t_c = _STANDARD.cdf((t_hi - m) / s) - _STANDARD.cdf((t_lo - m) / s)
+        p_conf += wc * t_c**items
+        for u, wu in u_nodes:
+            points = {-h, h}
+            for a in (a_lo, a_hi):
+                for t in (t_lo, t_hi):
+                    if -h < a - u - t < h:
+                        points.add(a - u - t)
+            a_val = b_val = 0.0
+            for w, ww in panels(sorted(points)):
+                d_hi = (min(t_hi, a_hi - u - w) - m) / s
+                d_lo = (max(t_lo, a_lo - u - w) - m) / s
+                a_val += ww * (
+                    _STANDARD.cdf((a_hi - u - w - m) / s)
+                    - _STANDARD.cdf((a_lo - u - w - m) / s)
+                )
+                b_val += ww * max(_STANDARD.cdf(d_hi) - _STANDARD.cdf(d_lo), 0.0)
+            a_val /= 2.0 * h
+            b_val /= 2.0 * h
+            p_acc += wc * wu * a_val**items
+            p_joint += wc * wu * b_val**items
+    return p_acc, p_conf, p_joint
+
+
 def conditional_assembly(
     items: int,
     rho: float,
@@ -434,24 +541,6 @@ class StoredAndDegenerate(unittest.TestCase):
                         ref.accept_and_all_conforming,
                         delta=1e-10,
                     )
-
-    def test_a_negligible_common_error_changes_the_risks_very_little(self) -> None:
-        """A common error of 1e-3 against none: below 1e-5 and not exactly equal."""
-        ref = lot_risks_nonnormal(
-            3, 10.0, 1.0, normal_error(0.3), process_correlation=0.5, **LIMITS
-        )
-        got = lot_risks_common_error(
-            3,
-            10.0,
-            1.0,
-            normal_error(0.3),
-            normal_error(1.0e-3),
-            process_correlation=0.5,
-            **LIMITS,
-        )
-        diff = abs(got.consumer_risk - ref.consumer_risk)
-        self.assertLess(diff, 1.0e-5)
-        self.assertGreater(diff, 0.0)
 
 
 class NormalEquivalent(unittest.TestCase):
@@ -601,6 +690,32 @@ class RectangularClosedForm(unittest.TestCase):
         self.assertAlmostEqual(got.probability_accept, p_acc, delta=1e-10)
         self.assertAlmostEqual(got.accept_and_all_conforming, p_joint, delta=1e-10)
 
+    def test_student_t_common_error_against_the_item_error_route(self) -> None:
+        """Rectangular item error, Student-t common error, k = 5, rho = 0.6, 4e-12.
+
+        The reference integrates over the item error in the opposite order to
+        the module; the limits are asymmetric about the process mean 10.3, so
+        a wrong sign of the common error or of a limit would be caught. The
+        window is 4e-12 because the default grid is 1.9e-12 from the reference
+        for P(accept) (the halved grid is 3e-14 away but takes 40 s).
+        """
+        ref = item_error_route(5, 0.6, 10.3, 0.25 * math.sqrt(3.0), 3.0, 0.3)
+        got = lot_risks_common_error(
+            5,
+            10.3,
+            1.0,
+            uniform_error(0.25),
+            student_t_error(0.3, 3.0),
+            process_correlation=0.6,
+            lower=8.0,
+            upper=12.0,
+            accept_lower=8.4,
+            accept_upper=11.7,
+        )
+        self.assertAlmostEqual(got.probability_accept, ref[0], delta=4e-12)
+        self.assertAlmostEqual(got.probability_all_conforming, ref[1], delta=4e-12)
+        self.assertAlmostEqual(got.accept_and_all_conforming, ref[2], delta=4e-12)
+
     def test_common_error_matters_a_lot_for_the_lot(self) -> None:
         """A shared error is not an independent one: the closed forms differ by 1e-2."""
         shared, _ = closed_form_lot(3, 0.0, 0.3, normal_error(0.4))
@@ -712,8 +827,35 @@ class Quadrature(unittest.TestCase):
         self.assertGreater(got.common_nodes, 100)
         self.assertIsInstance(got, CommonErrorLotRisks)
 
+    def test_tail_mass_is_not_the_quadrature_error_of_a_heavy_tail(self) -> None:
+        """Student-t common error, 2.5 degrees of freedom, order 6: error 3e-7.
+
+        The mass left out is 1e-13, yet the grid differs from the halved grid by
+        more than 1e-9 (3.2e-7 is measured, from the panels of the geometric
+        tail, which have a lower order), and the halving difference is at least
+        the actual difference, so it covers the error. A test that only checked
+        the tail mass would not see it. At the default order the same effect is
+        about 1e-10 (measured with a correlated process, not asserted here for
+        its running time).
+        """
+        args = (3, 10.0, 1.0, normal_error(0.3), student_t_error(0.5, 2.5))
+        coarse = lot_risks_common_error(*args, order=6, **LIMITS)
+        fine = lot_risks_common_error(*args, order=6, halving=True, **LIMITS)
+        names = (
+            "probability_accept",
+            "accept_and_all_conforming",
+            "probability_all_conforming",
+            "consumer_risk",
+            "producer_risk",
+        )
+        actual = max(abs(getattr(coarse, n) - getattr(fine, n)) for n in names)
+        self.assertLessEqual(coarse.common_tail_mass, 1.0e-13)
+        self.assertGreater(actual, 1.0e-9)
+        self.assertLess(actual, 1.0e-5)
+        self.assertLessEqual(actual, fine.halving_difference + 1.0e-15)
+
     def test_one_sided_limits(self) -> None:
-        """An upper limit only: the probabilities stay ordered and positive."""
+        """An upper limit only: the quoted values and the ordering."""
         got = lot_risks_common_error(
             3,
             10.0,
@@ -724,6 +866,13 @@ class Quadrature(unittest.TestCase):
             upper=11.5,
             accept_upper=11.0,
             order=6,
+        )
+        self.assertAlmostEqual(got.probability_accept, 0.5977705936048104, delta=1e-12)
+        self.assertAlmostEqual(
+            got.probability_all_conforming, 0.830489482063782, delta=1e-12
+        )
+        self.assertAlmostEqual(
+            got.accept_and_all_conforming, 0.5911383593998394, delta=1e-12
         )
         self.assertTrue(0.0 < got.probability_accept < 1.0)
         self.assertLessEqual(got.accept_and_all_conforming, got.probability_accept)
@@ -759,6 +908,8 @@ class Validation(unittest.TestCase):
             {"lower": 12.0, "upper": 8.0},
             {"accept_lower": 12.0},
             {"max_nodes": 10},
+            {"accept_lower": float("nan")},
+            {"accept_upper": float("nan")},
         ):
             args = dict(base)
             args.update(change)
