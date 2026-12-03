@@ -1,0 +1,1248 @@
+"""A cubic term per channel in the matrix-gain calibration.
+
+The multichannel calibration of
+:mod:`probstat.measurement.calibration_matrix_gain` and its quadratic
+extension in :mod:`probstat.measurement.calibration_gain_extended` are carried
+one order further. The model is
+
+``y = G x + Q(x) + C(x) + b + e``,  ``e ~ N(0, Sigma_e)``,
+
+with ``Q_j(x) = sum_t c_jt x_k(t) x_l(t)`` over a stated list of index pairs
+and ``C_j(x) = sum_s d_js x_a(s) x_b(s) x_c(s)`` over a stated list of index
+triples ``(a, b, c)``, ``a <= b <= c``. Both lists are the same for every
+channel and the coefficients ``c`` and ``d`` are unknown and differ by
+channel. The model is linear in ``(G, c, d, b)``.
+
+- :func:`full_cubic_terms` and :func:`cube_terms` list every cubic monomial
+  and the pure cubes ``x_k^3`` of ``q`` quantities.
+- :func:`cubic_gain_fit` is the least-squares fit on the augmented design
+  ``(x, monomials, 1)`` with covariance ``Sigma_e kron (X'X)^-1``
+  [EQ-MEAS-CAL-100]. It refuses a design whose columns are not independent
+  beyond a stated rank threshold, and with no cubic terms it equals
+  :func:`~probstat.measurement.calibration_gain_extended.quadratic_gain_fit`.
+- :func:`cubic_gain_inverse_prediction` recovers ``x`` from a new reading by
+  Newton iteration on the weighted least-squares condition, with the
+  first-order covariance by the implicit-function theorem [EQ-MEAS-CAL-101].
+  A cubic of one channel can be non-monotone, so the inverse problem can have
+  several roots in the calibrated range: the function scans a grid over the
+  range, starts Newton from the best grid basins, and reports the roots that
+  fit equally well, the estimate it returns and the rule it used
+  [EQ-MEAS-CAL-102].
+
+What is derived, what is classical, what was read. Every formula is derived
+here; no published source was read for this module. Ordinary least squares on
+an augmented design, Newton's method on a stationarity condition and the
+implicit-function theorem are classical and were not read. The rank threshold
+of the design is a rule chosen here, not a result.
+
+What the tests check. Without a cubic term the fit equals
+``quadratic_gain_fit`` to 1e-12 and the inverse equals
+``quadratic_gain_inverse_prediction`` to 1e-10; noise-free cubic data are
+recovered exactly; the normal equations are solved a second time by a
+Gaussian elimination written in the test; the coefficient covariance is
+compared with a seeded simulation within Monte Carlo standard errors; the
+Jacobians of the inverse prediction equal central differences of the Newton
+solution; the inverse covariance equals a seeded simulation within Monte
+Carlo standard errors; a one-channel non-monotone cubic with two roots and
+one with three roots in the calibrated range give the roots found by a
+closed form, and the refusals (a design with too few standards for its terms,
+a non-finite value, index triples out of range) raise. The tests do not
+prove that the scan finds every root: it finds the roots whose basins the
+grid separates, and a pair of roots closer than one grid cell can be missed.
+
+References:
+    [EQ-MEAS-CAL-100], [EQ-MEAS-CAL-101], [EQ-MEAS-CAL-102],
+    [REF-JCGM-100-2008].
+
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from probstat.foundations import require_finite_real
+from probstat.linalg import inverse_spd, matmul, matvec, transpose
+
+from .calibration_gain_extended import (
+    QuadraticGainFit,
+    _check_terms,
+    _freeze,
+    _rows,
+    _symmetric,
+    _vector,
+    _zeros,
+)
+from .calibration_matrix_gain import MatrixGainInverse
+
+Matrix = tuple[tuple[float, ...], ...]
+Vector = tuple[float, ...]
+Terms = tuple[tuple[int, ...], ...]
+
+_MAX_INVERSE_ITERATIONS = 100
+_FLOOR = 1e-7
+_MAX_GRID = 20000
+_ROOT_MERGE = 1e-6
+_RANGE_MARGIN = 1e-9
+_EQUAL_FIT = 1e-9
+
+
+def full_cubic_terms(q: int) -> tuple[tuple[int, int, int], ...]:
+    """Return every product ``x_a x_b x_c`` with ``a <= b <= c``.
+
+    Args:
+        q: Number of quantities.
+
+    Returns:
+        The index triples in lexicographic order; there are
+        ``q (q + 1) (q + 2) / 6`` of them.
+
+    Raises:
+        ValueError: If ``q`` is not a positive integer.
+
+    References:
+        [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(q, bool) or not isinstance(q, int) or q < 1:
+        raise ValueError("q must be a positive integer")
+    return tuple((a, b, c) for a in range(q) for b in range(a, q) for c in range(b, q))
+
+
+def cube_terms(q: int) -> tuple[tuple[int, int, int], ...]:
+    """Return the cubes ``x_k^3`` of ``q`` quantities (no mixed products).
+
+    Args:
+        q: Number of quantities.
+
+    Returns:
+        The index triples ``(k, k, k)``.
+
+    Raises:
+        ValueError: If ``q`` is not a positive integer.
+
+    References:
+        [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(q, bool) or not isinstance(q, int) or q < 1:
+        raise ValueError("q must be a positive integer")
+    return tuple((k, k, k) for k in range(q))
+
+
+def _check_triples(
+    terms: Sequence[Sequence[int]], q: int
+) -> tuple[tuple[int, int, int], ...]:
+    """Validate the index triples of the cubic terms.
+
+    Args:
+        terms: Index triples ``(a, b, c)`` with ``a <= b <= c``.
+        q: Number of quantities.
+
+    Returns:
+        The triples as tuples.
+
+    Raises:
+        ValueError: If a triple is malformed, out of range or repeated.
+
+    References:
+        [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+    """
+    out: list[tuple[int, int, int]] = []
+    for triple in terms:
+        if isinstance(triple, str) or not isinstance(triple, Sequence):
+            raise ValueError("every cubic term is a triple of indices")
+        if len(triple) != 3:
+            raise ValueError("every cubic term is a triple of indices")
+        a, b, c = triple
+        for value in (a, b, c):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError("term indices must be integers")
+        if not 0 <= a <= b <= c < q:
+            raise ValueError("cubic term indices must satisfy 0 <= a <= b <= c < q")
+        out.append((a, b, c))
+    if len(set(out)) != len(out):
+        raise ValueError("cubic terms must not repeat")
+    return tuple(out)
+
+
+def _features(x: Vector, monomials: Terms) -> Vector:
+    """Return ``(x, monomials of x, 1)``.
+
+    Args:
+        x: Reference vector.
+        monomials: Index tuples of the quadratic and cubic terms.
+
+    Returns:
+        The feature vector of length ``q + len(monomials) + 1``.
+
+    References:
+        [EQ-MEAS-CAL-100].
+
+    """
+    return (*x, *(math.prod(x[i] for i in term) for term in monomials), 1.0)
+
+
+def _monomial_derivatives(
+    x: Vector, term: tuple[int, ...]
+) -> tuple[float, Vector, Matrix]:
+    """Return a monomial, its gradient and its Hessian.
+
+    For ``m(x) = prod_i x_(t_i)`` the derivative with respect to ``x_u`` is
+    the sum, over the positions ``i`` with ``t_i = u``, of the product of the
+    other factors, and the second derivative with respect to ``x_u`` and
+    ``x_v`` is the sum, over the ordered pairs of distinct positions
+    ``(i, j)`` with ``t_i = u`` and ``t_j = v``, of the product of the
+    remaining factors [EQ-MEAS-CAL-101].
+
+    Args:
+        x: Reference vector.
+        term: Index tuple of the monomial.
+
+    Returns:
+        The value, the gradient (length ``q``) and the Hessian (``q`` by ``q``).
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    q = len(x)
+    d = len(term)
+    grad = [0.0] * q
+    hess = _zeros(q, q)
+    for i in range(d):
+        grad[term[i]] += math.prod(x[term[c]] for c in range(d) if c != i)
+        for j in range(d):
+            if j != i:
+                hess[term[i]][term[j]] += math.prod(
+                    x[term[c]] for c in range(d) if c not in (i, j)
+                )
+    return math.prod(x[i] for i in term), tuple(grad), _freeze(hess)
+
+
+def _feature_gradient(x: Vector, monomials: Terms) -> Matrix:
+    """Return the derivative of the features with respect to ``x``.
+
+    Args:
+        x: Reference vector.
+        monomials: Index tuples of the quadratic and cubic terms.
+
+    Returns:
+        The ``(q + len(monomials) + 1)`` by ``q`` matrix whose row ``t`` is
+        ``d phi_t / d x``.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    q = len(x)
+    rows: list[Vector] = [
+        tuple(1.0 if a == k else 0.0 for a in range(q)) for k in range(q)
+    ]
+    for term in monomials:
+        rows.append(_monomial_derivatives(x, term)[1])
+    rows.append((0.0,) * q)
+    return tuple(rows)
+
+
+@dataclass(frozen=True)
+class CubicGainFit:
+    """Least-squares gain, quadratic, cubic coefficients and offset.
+
+    The model is ``y_j = sum_k G_jk x_k + sum_t c_jt x_k(t) x_l(t) +
+    sum_s d_js x_a(s) x_b(s) x_c(s) + b_j``. The stacked coefficient vector
+    orders the channels one after the other, each as its ``q`` gains, its
+    ``m`` quadratic coefficients, its ``r`` cubic coefficients and its offset,
+    so the entry of channel ``j`` and feature ``t`` is at
+    ``j (q + m + r + 1) + t``.
+
+    Attributes:
+        gain: The ``p`` by ``q`` gain matrix ``G``.
+        quadratic: The ``p`` by ``m`` quadratic coefficients ``c``.
+        cubic: The ``p`` by ``r`` cubic coefficients ``d``.
+        offset: The offsets ``b``.
+        quadratic_terms: The index pairs of the quadratic terms.
+        cubic_terms: The index triples of the cubic terms.
+        covariance: Covariance of the stacked coefficients,
+            ``Sigma_e kron (X'X)^-1``.
+        error_covariance: ``Sigma_e``, stated or estimated from the residuals.
+        error_known: Whether ``Sigma_e`` was stated.
+        design_inverse: ``(X'X)^-1`` for the augmented design.
+        n: Number of reference standards.
+        dof: ``n - q - m - r - 1``.
+        x_range: The smallest and largest reference value of each quantity,
+            the calibrated range.
+        min_pivot: The smallest pivot of the rank check (see
+            :func:`cubic_gain_fit`).
+
+    References:
+        [EQ-MEAS-CAL-100].
+
+    """
+
+    gain: Matrix
+    quadratic: Matrix
+    cubic: Matrix
+    offset: Vector
+    quadratic_terms: tuple[tuple[int, int], ...]
+    cubic_terms: tuple[tuple[int, int, int], ...]
+    covariance: Matrix
+    error_covariance: Matrix
+    error_known: bool
+    design_inverse: Matrix
+    n: int
+    dof: int
+    x_range: tuple[tuple[float, float], ...]
+    min_pivot: float
+
+    @property
+    def n_channels(self) -> int:
+        """Return the number of indications ``p``.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return len(self.gain)
+
+    @property
+    def n_inputs(self) -> int:
+        """Return the number of quantities ``q``.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return len(self.gain[0])
+
+    @property
+    def n_quadratic(self) -> int:
+        """Return the number of quadratic terms ``m``.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return len(self.quadratic_terms)
+
+    @property
+    def n_cubic(self) -> int:
+        """Return the number of cubic terms ``r``.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return len(self.cubic_terms)
+
+    @property
+    def monomials(self) -> Terms:
+        """Return the quadratic index pairs followed by the cubic triples.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return (*self.quadratic_terms, *self.cubic_terms)
+
+    @property
+    def coefficients(self) -> Matrix:
+        """Return the coefficients of every channel as ``(G_j, c_j, d_j, b_j)``.
+
+        References:
+            [EQ-MEAS-CAL-100]. No mathematical equation is evaluated.
+
+        """
+        return tuple(
+            (*self.gain[j], *self.quadratic[j], *self.cubic[j], self.offset[j])
+            for j in range(self.n_channels)
+        )
+
+    def predict(self, x: Sequence[float]) -> Vector:
+        """Return the indications ``G x + Q(x) + C(x) + b`` for a vector.
+
+        Args:
+            x: Reference vector of ``q`` values.
+
+        Returns:
+            The ``p`` fitted indications.
+
+        Raises:
+            ValueError: If ``x`` has the wrong length or is not finite.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        xs = _vector(x, "x")
+        if len(xs) != self.n_inputs:
+            raise ValueError("x must have one value per input")
+        phi = _features(xs, self.monomials)
+        return tuple(
+            math.fsum(c * f for c, f in zip(row, phi, strict=True))
+            for row in self.coefficients
+        )
+
+    def jacobian(self, x: Sequence[float]) -> Matrix:
+        """Return ``d f / d x = G + dQ/dx + dC/dx`` at a reference vector.
+
+        Args:
+            x: Reference vector of ``q`` values.
+
+        Returns:
+            The ``p`` by ``q`` matrix.
+
+        Raises:
+            ValueError: If ``x`` has the wrong length or is not finite.
+
+        References:
+            [EQ-MEAS-CAL-101].
+
+        """
+        xs = _vector(x, "x")
+        if len(xs) != self.n_inputs:
+            raise ValueError("x must have one value per input")
+        grad = _feature_gradient(xs, self.monomials)
+        return tuple(
+            tuple(
+                math.fsum(row[t] * grad[t][a] for t in range(len(row)))
+                for a in range(len(xs))
+            )
+            for row in self.coefficients
+        )
+
+    def as_quadratic_fit(self) -> QuadraticGainFit:
+        """Return the fit as a :class:`QuadraticGainFit` when it has no cubic term.
+
+        Returns:
+            The quadratic fit with the same coefficients and covariance.
+
+        Raises:
+            ValueError: If the model has cubic terms.
+
+        References:
+            [EQ-MEAS-CAL-100].
+
+        """
+        if self.cubic_terms:
+            raise ValueError("a model with cubic terms is not a quadratic fit")
+        return QuadraticGainFit(
+            gain=self.gain,
+            quadratic=self.quadratic,
+            offset=self.offset,
+            terms=self.quadratic_terms,
+            covariance=self.covariance,
+            error_covariance=self.error_covariance,
+            error_known=self.error_known,
+            design_inverse=self.design_inverse,
+            n=self.n,
+            dof=self.dof,
+        )
+
+
+def _rank_check(gram: Matrix, tolerance: float) -> float:
+    """Return the smallest pivot of a unit-diagonal Gram matrix.
+
+    The Cholesky pivot of column ``t`` of a Gram matrix with unit diagonal is
+    the squared sine of the angle between that column and the span of the
+    earlier columns, ``1 - R_t^2``. A pivot at or below ``tolerance`` means
+    the column is numerically in that span.
+
+    Args:
+        gram: Gram matrix of the unit-norm design columns.
+        tolerance: Pivot at or below which the design is refused.
+
+    Returns:
+        The smallest pivot.
+
+    Raises:
+        ValueError: If a pivot is at or below ``tolerance`` or not finite.
+
+    References:
+        [EQ-MEAS-CAL-100].
+
+    """
+    w = len(gram)
+    lower = _zeros(w, w)
+    smallest = math.inf
+    for t in range(w):
+        for s in range(t + 1):
+            acc = gram[t][s] - math.fsum(lower[t][k] * lower[s][k] for k in range(s))
+            if s == t:
+                if not acc > tolerance:
+                    raise ValueError(
+                        "the reference vectors do not span the design: "
+                        f"column {t} has pivot {acc:.3g}, not above the rank "
+                        f"threshold {tolerance:.3g}"
+                    )
+                smallest = min(smallest, acc)
+                lower[t][t] = math.sqrt(acc)
+            else:
+                lower[t][s] = acc / lower[s][s]
+    return smallest
+
+
+def cubic_gain_fit(
+    x: Sequence[object],
+    y: Sequence[object],
+    cubic_terms: Sequence[Sequence[int]],
+    *,
+    quadratic_terms: Sequence[Sequence[int]] = (),
+    error_covariance: Sequence[Sequence[float]] | None = None,
+    rank_tolerance: float = 1e-12,
+) -> CubicGainFit:
+    """Fit ``y = G x + Q(x) + C(x) + b`` to reference standards by least squares.
+
+    With the augmented design rows ``phi(x_i) = (x_i, monomials, 1)``
+    collected in ``X`` the coefficients of every channel are
+    ``(X'X)^-1 X' y_j`` and ``cov(vec B) = Sigma_e kron (X'X)^-1``; without a
+    stated ``Sigma_e`` it is estimated by ``R'R / (n - q - m - r - 1)``
+    [EQ-MEAS-CAL-100]. The columns are scaled to unit Euclidean norm before
+    the normal equations are formed, which does not change the result. The
+    Cholesky pivot ``1 - R_t^2`` of the scaled Gram matrix is the squared sine
+    of the angle between column ``t`` and the span of the earlier columns; the
+    design is refused when a pivot is not above ``rank_tolerance`` (default
+    1e-12, a rule chosen here: at that pivot the Gram matrix has a condition
+    number of at least 1e12). With empty ``cubic_terms`` the fit is
+    :func:`~probstat.measurement.calibration_gain_extended.quadratic_gain_fit`.
+
+    Args:
+        x: ``n`` exact reference vectors of ``q`` values (scalars allowed
+            for ``q = 1``).
+        y: ``n`` reading vectors of ``p`` values (scalars allowed).
+        cubic_terms: Index triples ``(a, b, c)``, ``0 <= a <= b <= c < q``,
+            of the cubic terms present in every channel (empty for none);
+            see :func:`full_cubic_terms` and :func:`cube_terms`.
+        quadratic_terms: Index pairs ``(k, l)``, ``0 <= k <= l < q``, of the
+            quadratic terms present in every channel.
+        error_covariance: Stated ``p`` by ``p`` covariance of the errors;
+            estimated from the residuals when omitted.
+        rank_tolerance: Pivot threshold of the rank check, in ``(0, 1)``.
+
+    Returns:
+        The fit.
+
+    Raises:
+        ValueError: If the data are invalid or not finite, the index lists
+            are invalid, there are too few standards for the terms, or the
+            design is singular by the rank threshold.
+
+    References:
+        [EQ-MEAS-CAL-100].
+
+    """
+    xs, ys = _rows(x, "x"), _rows(y, "y")
+    if len(xs) != len(ys):
+        raise ValueError("x and y must have the same number of standards")
+    tol = require_finite_real(rank_tolerance, name="rank_tolerance")
+    if not 0.0 < tol < 1.0:
+        raise ValueError("rank_tolerance must be in (0, 1)")
+    n, q, p = len(xs), len(xs[0]), len(ys[0])
+    qt = _check_terms(quadratic_terms, q)
+    ct = _check_triples(cubic_terms, q)
+    mono: Terms = (*qt, *ct)
+    width = q + len(mono) + 1
+    need = width if error_covariance is not None else width + 1
+    if n < need:
+        raise ValueError(
+            f"at least {need} reference standards are required for {width} "
+            "coefficients per channel"
+        )
+    design = tuple(_features(row, mono) for row in xs)
+    norms = tuple(
+        math.sqrt(math.fsum(row[t] * row[t] for row in design)) for t in range(width)
+    )
+    if any(s == 0.0 for s in norms):
+        raise ValueError("the reference vectors do not span the design")
+    scaled = tuple(tuple(row[t] / norms[t] for t in range(width)) for row in design)
+    st = transpose(scaled)
+    gram = matmul(st, scaled)
+    pivot = _rank_check(gram, tol)
+    try:
+        c_scaled = inverse_spd(gram)
+    except ValueError as exc:
+        raise ValueError("the reference vectors do not span the design") from exc
+    c_inv = tuple(
+        tuple(c_scaled[a][b] / (norms[a] * norms[b]) for b in range(width))
+        for a in range(width)
+    )
+    ycols = transpose(ys)
+    coef = tuple(
+        tuple(
+            v / s for v, s in zip(matvec(c_scaled, matvec(st, col)), norms, strict=True)
+        )
+        for col in ycols
+    )
+    fitted = tuple(matvec(design, c) for c in coef)
+    resid = tuple(tuple(ycols[j][i] - fitted[j][i] for i in range(n)) for j in range(p))
+    dof = n - width
+    if error_covariance is None:
+        sigma = tuple(
+            tuple(
+                math.fsum(resid[j][i] * resid[m][i] for i in range(n)) / dof
+                for m in range(p)
+            )
+            for j in range(p)
+        )
+    else:
+        sigma = _symmetric(error_covariance, p, "error_covariance")
+    cov = tuple(
+        tuple(sigma[j][m] * c_inv[k][s] for m in range(p) for s in range(width))
+        for j in range(p)
+        for k in range(width)
+    )
+    mq, mc = len(qt), len(ct)
+    return CubicGainFit(
+        gain=tuple(tuple(c[:q]) for c in coef),
+        quadratic=tuple(tuple(c[q : q + mq]) for c in coef),
+        cubic=tuple(tuple(c[q + mq : q + mq + mc]) for c in coef),
+        offset=tuple(c[q + mq + mc] for c in coef),
+        quadratic_terms=qt,
+        cubic_terms=ct,
+        covariance=cov,
+        error_covariance=sigma,
+        error_known=error_covariance is not None,
+        design_inverse=c_inv,
+        n=n,
+        dof=dof,
+        x_range=tuple(
+            (min(row[a] for row in xs), max(row[a] for row in xs)) for a in range(q)
+        ),
+        min_pivot=pivot,
+    )
+
+
+@dataclass(frozen=True)
+class CubicGainInverse(MatrixGainInverse):
+    """Inverse prediction of ``x`` with a cubic term, by Newton iteration.
+
+    It has the fields and methods of
+    :class:`~probstat.measurement.calibration_matrix_gain.MatrixGainInverse`;
+    ``parameter_jacobian`` has ``p (q + m + r + 1)`` columns in the order of
+    :class:`CubicGainFit`. The covariance is first order at the returned
+    root and says nothing about the other roots.
+
+    Attributes:
+        iterations: Newton iterations of the run that gave the estimate.
+        step_size: Largest scaled change of ``x`` in the last iteration.
+        converged: Whether that run converged.
+        objective: The weighted squared residual ``r' W r`` at the estimate.
+        in_range: Whether the estimate lies in the calibrated range.
+        scanned: Whether the grid scan was run.
+        alternatives: Other roots in the calibrated range whose objective
+            equals that of the estimate by the rule of
+            :func:`cubic_gain_inverse_prediction` (nearest the start first).
+        worse_minima: Other local minima in the range with a larger
+            objective (smallest objective first).
+        scan_starts: Number of Newton runs started from grid basins.
+        grid_points: Grid points per quantity (zero when not scanned).
+
+    References:
+        [EQ-MEAS-CAL-101], [EQ-MEAS-CAL-102].
+
+    """
+
+    iterations: int
+    step_size: float
+    converged: bool
+    objective: float
+    in_range: bool
+    scanned: bool
+    alternatives: tuple[Vector, ...]
+    worse_minima: tuple[Vector, ...]
+    scan_starts: int
+    grid_points: int
+
+    @property
+    def unique(self) -> bool:
+        """Return whether the scan ran and found no other equally good root.
+
+        References:
+            [EQ-MEAS-CAL-102]. No other equation is evaluated.
+
+        """
+        return self.scanned and not self.alternatives
+
+    @property
+    def note(self) -> str:
+        """Return a sentence stating which branch produced the estimate.
+
+        References:
+            [EQ-MEAS-CAL-102]. No mathematical equation is evaluated.
+
+        """
+        if not self.scanned:
+            return (
+                "no scan was run; the estimate is the Newton solution from the "
+                "start and other roots were not looked for"
+            )
+        if not self.in_range:
+            return (
+                "no root in the calibrated range was found by the scan; the "
+                "estimate is the Newton solution from the start, outside the range"
+            )
+        if self.alternatives:
+            return (
+                f"{len(self.alternatives) + 1} roots with equal fit were found in "
+                "the calibrated range; the estimate is the one nearest the start "
+                "and the covariance is first order at that root only"
+            )
+        return (
+            "one root in the calibrated range was found by the scan; roots "
+            "closer together than one grid cell can be missed"
+        )
+
+
+def _model_terms(
+    fit: CubicGainFit, x: Vector
+) -> tuple[Vector, Matrix, tuple[Matrix, ...]]:
+    """Return the mean, its Jacobian and the Hessians of every channel.
+
+    Args:
+        fit: The calibration fit.
+        x: Reference vector.
+
+    Returns:
+        ``f(x)``, ``d f / d x`` and, for every channel, ``d^2 f_j / d x d x'``.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    q = len(x)
+    mono = fit.monomials
+    derivs = [_monomial_derivatives(x, term) for term in mono]
+    mean: list[float] = []
+    jac: list[Vector] = []
+    hess: list[Matrix] = []
+    for row in fit.coefficients:
+        mean.append(
+            math.fsum(
+                [row[k] * x[k] for k in range(q)]
+                + [row[q + t] * derivs[t][0] for t in range(len(mono))]
+                + [row[q + len(mono)]]
+            )
+        )
+        jac.append(
+            tuple(
+                math.fsum(
+                    [row[a]] + [row[q + t] * derivs[t][1][a] for t in range(len(mono))]
+                )
+                for a in range(q)
+            )
+        )
+        hess.append(
+            _freeze(
+                [
+                    [
+                        math.fsum(
+                            row[q + t] * derivs[t][2][a][b] for t in range(len(mono))
+                        )
+                        for b in range(q)
+                    ]
+                    for a in range(q)
+                ]
+            )
+        )
+    return tuple(mean), tuple(jac), tuple(hess)
+
+
+def _objective(fit: CubicGainFit, y0: Vector, w: Matrix, x: Vector) -> float:
+    """Return the weighted squared residual ``r' W r`` at a point.
+
+    Args:
+        fit: The calibration fit.
+        y0: The new reading.
+        w: Weight matrix.
+        x: Reference vector.
+
+    Returns:
+        ``(y0 - f(x))' W (y0 - f(x))``.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    r = tuple(a - b for a, b in zip(y0, fit.predict(x), strict=True))
+    wr = matvec(w, r)
+    return math.fsum(a * b for a, b in zip(r, wr, strict=True))
+
+
+def _stationarity(
+    fit: CubicGainFit, y0: Vector, w: Matrix, x: Vector
+) -> tuple[Vector, Vector, Matrix, Matrix, Matrix, Vector]:
+    """Return the residual, its weighting, the Jacobian and ``A`` at a point.
+
+    Args:
+        fit: The calibration fit.
+        y0: The new reading.
+        w: Weight matrix.
+        x: Reference vector.
+
+    Returns:
+        The residual ``r``, ``W r``, the Jacobian ``J``, ``J' W``, the matrix
+        ``A = J' W J - sum_a (W r)_a H_a`` and the score ``J' W r``.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    p, q = fit.n_channels, len(x)
+    mean, jac, hess = _model_terms(fit, x)
+    r = tuple(a - b for a, b in zip(y0, mean, strict=True))
+    wr = matvec(w, r)
+    jw = matmul(transpose(jac), w)
+    gauss = matmul(jw, jac)
+    full = _freeze(
+        [
+            [
+                gauss[a][b] - math.fsum(wr[c] * hess[c][a][b] for c in range(p))
+                for b in range(q)
+            ]
+            for a in range(q)
+        ]
+    )
+    return r, wr, jac, jw, full, matvec(jw, r)
+
+
+@dataclass(frozen=True)
+class _Run:
+    """One Newton run.
+
+    Attributes:
+        x: The point reached.
+        iterations: Iterations performed.
+        step_size: Largest scaled step of the last iteration.
+        converged: Whether the stopping rule was met.
+        objective: ``r' W r`` at ``x``.
+        minimum: Whether ``A`` is positive definite at ``x``.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+
+    x: Vector
+    iterations: int
+    step_size: float
+    converged: bool
+    objective: float
+    minimum: bool
+
+
+def _newton(
+    fit: CubicGainFit, y0: Vector, w: Matrix, start: Vector, tol: float
+) -> _Run:
+    """Run Newton's method on the stationarity condition from a start.
+
+    The step is ``A^-1 J' W r`` (the Gauss-Newton matrix ``J' W J`` when
+    ``A`` is not positive definite), halved until the objective does not
+    increase. The run is counted as converged when the scaled step is below
+    ``tol`` or has stopped shrinking below ``1e-7`` for three iterations (the
+    rounding floor of an ill-conditioned problem) [EQ-MEAS-CAL-101].
+
+    Args:
+        fit: The calibration fit.
+        y0: The new reading.
+        w: Weight matrix.
+        start: Starting vector.
+        tol: Scaled step at which the iteration stops.
+
+    Returns:
+        The run.
+
+    Raises:
+        ValueError: If neither ``A`` nor ``J' W J`` is positive definite.
+
+    References:
+        [EQ-MEAS-CAL-101].
+
+    """
+    x = start
+    iterations = 0
+    step_size = math.inf
+    stalled = 0
+    settled = False
+    done = False
+    for _ in range(_MAX_INVERSE_ITERATIONS):
+        _, _, jac, jw, full, score = _stationarity(fit, y0, w, x)
+        try:
+            step = matvec(inverse_spd(full), score)
+        except ValueError:
+            try:
+                step = matvec(inverse_spd(matmul(jw, jac)), score)
+            except ValueError as exc:
+                raise ValueError("the Jacobian must have full column rank") from exc
+        scale = max(1.0, max(abs(v) for v in x))
+        previous, step_size = step_size, max(abs(v) for v in step) / scale
+        iterations += 1
+        if step_size < tol:
+            x = tuple(a + s for a, s in zip(x, step, strict=True))
+            done = True
+            break
+        stalled = stalled + 1 if _FLOOR > step_size > 0.5 * previous else 0
+        if stalled >= 3:
+            x = tuple(a + s for a, s in zip(x, step, strict=True))
+            settled = True
+            break
+        base = _objective(fit, y0, w, x)
+        factor = 1.0
+        moved = False
+        for _ in range(40):
+            trial = tuple(a + factor * s for a, s in zip(x, step, strict=True))
+            if _objective(fit, y0, w, trial) <= base * (1.0 + 1e-14):
+                x = trial
+                moved = True
+                break
+            factor *= 0.5
+        if not moved:
+            break
+    full = _stationarity(fit, y0, w, x)[4]
+    try:
+        inverse_spd(full)
+        minimum = True
+    except ValueError:
+        minimum = False
+    return _Run(
+        x=x,
+        iterations=iterations,
+        step_size=step_size,
+        converged=done or settled,
+        objective=_objective(fit, y0, w, x),
+        minimum=minimum,
+    )
+
+
+def _grid_axes(fit: CubicGainFit, grid_points: int) -> tuple[tuple[float, ...], ...]:
+    """Return the grid values of every quantity over the calibrated range.
+
+    The number of points per quantity is ``grid_points`` reduced so that the
+    whole grid has at most 20000 points, but at least three.
+
+    Args:
+        fit: The calibration fit.
+        grid_points: Requested points per quantity.
+
+    Returns:
+        One tuple of equally spaced values per quantity, or an empty tuple
+        when even three points per quantity exceed the cap.
+
+    References:
+        [EQ-MEAS-CAL-102].
+
+    """
+    q = fit.n_inputs
+    if 3**q > _MAX_GRID:
+        return ()
+    per = grid_points
+    while per > 3 and per**q > _MAX_GRID:
+        per -= 1
+    return tuple(
+        tuple(lo + (hi - lo) * i / (per - 1) for i in range(per))
+        for lo, hi in fit.x_range
+    )
+
+
+def _scan_starts(
+    fit: CubicGainFit,
+    y0: Vector,
+    w: Matrix,
+    axes: tuple[tuple[float, ...], ...],
+    n_starts: int,
+) -> list[Vector]:
+    """Return the grid points that are local minima of the objective.
+
+    A grid point is a local minimum when its objective is not above that of
+    any of its ``2 q`` axis neighbours; the ``n_starts`` with the smallest
+    objective are returned, smallest first [EQ-MEAS-CAL-102].
+
+    Args:
+        fit: The calibration fit.
+        y0: The new reading.
+        w: Weight matrix.
+        axes: Grid values of every quantity.
+        n_starts: Number of basins to return at most.
+
+    Returns:
+        The grid points.
+
+    References:
+        [EQ-MEAS-CAL-102].
+
+    """
+    q = len(axes)
+    per = len(axes[0])
+    total = per**q
+    strides = [per ** (q - 1 - d) for d in range(q)]
+    points: list[Vector] = []
+    values: list[float] = []
+    for flat in range(total):
+        digits = [(flat // strides[d]) % per for d in range(q)]
+        point = tuple(axes[d][digits[d]] for d in range(q))
+        points.append(point)
+        values.append(_objective(fit, y0, w, point))
+    found: list[tuple[float, int]] = []
+    for flat in range(total):
+        digits = [(flat // strides[d]) % per for d in range(q)]
+        smaller = False
+        for d in range(q):
+            for step in (-1, 1):
+                if 0 <= digits[d] + step < per:
+                    other = flat + step * strides[d]
+                    if values[other] < values[flat]:
+                        smaller = True
+        if not smaller:
+            found.append((values[flat], flat))
+    found.sort()
+    return [points[flat] for _, flat in found[:n_starts]]
+
+
+def cubic_gain_inverse_prediction(
+    fit: CubicGainFit,
+    y_new: Sequence[float],
+    new_covariance: Sequence[Sequence[float]],
+    *,
+    weights: Sequence[Sequence[float]] | None = None,
+    start: Sequence[float] | None = None,
+    tolerance: float = 1e-11,
+    scan: bool = True,
+    grid_points: int = 41,
+    n_starts: int = 6,
+) -> CubicGainInverse:
+    """Invert a cubic calibration for a new reading and report the roots.
+
+    ``x`` minimises ``(y0 - f(x))' W (y0 - f(x))`` with
+    ``f(x) = G x + Q(x) + C(x) + b``. With ``J = d f / d x``, ``r = y0 - f``
+    and ``A = J'WJ - sum_a (W r)_a H_a`` (``H_a`` the Hessian of channel
+    ``a``), Newton's method on ``J' W r = 0`` is run as in
+    :func:`~probstat.measurement.calibration_gain_extended.quadratic_gain_inverse_prediction`
+    [EQ-MEAS-CAL-101]. By the implicit-function theorem
+    ``dx/d theta_(j, t) = A^-1 ((d phi_t / d x) (W r)_j - J'W_{.j} phi_t)``,
+    ``dx/dy0 = A^-1 J'W`` and
+    ``cov(x) = Jt cov(theta) Jt' + M Sigma_0 M'``. The default weight is the
+    identity for ``p = q`` and ``Sigma_0^-1`` otherwise.
+
+    A cubic in one channel can be non-monotone, so several ``x`` can fit the
+    reading equally well. With ``scan`` true the function (a) evaluates the
+    objective on a grid over the calibrated range of the fit
+    (``fit.x_range``) with ``grid_points`` per quantity (reduced so that the
+    grid has at most 20000 points; no scan is run when three points per
+    quantity already exceed that, that is for ``q > 9``), (b) starts Newton
+    from the ``n_starts`` grid points that are local minima of the objective
+    with the smallest values and from the linear start, (c) keeps the
+    converged runs at which ``A`` is positive definite, merges those closer
+    than 1e-6 of the range, and keeps the ones inside the calibrated range
+    (with a margin of 1e-9 of the range). Among them the roots whose
+    objective exceeds the smallest by at most 1e-9 times the sum of the
+    smallest objective and the weighted squares of the reading, of the
+    offset and of the linear response ``|G| max|x|`` over the range are the
+    equally good ones.
+    The returned estimate is the equally good root nearest, in units of the
+    range, to the start (the linear inverse of ``G`` and ``b``, or ``start``);
+    the others are in ``alternatives`` and the local minima with a larger
+    objective in ``worse_minima`` [EQ-MEAS-CAL-102]. When no root lies in the
+    range the estimate is the Newton solution from the start and
+    ``in_range`` is false. The result is only as complete as the grid and the
+    number of starts: roots closer together than one grid cell, or more
+    basins than ``n_starts``, can be missed, and ``unique`` means "the scan
+    found no other equally good root", not that none exists.
+
+    Args:
+        fit: The calibration fit.
+        y_new: The new reading, ``p`` values.
+        new_covariance: ``p`` by ``p`` covariance of the new reading,
+            independent of the calibration.
+        weights: Optional symmetric positive-definite ``p`` by ``p`` weight
+            matrix.
+        start: Optional starting vector of ``q`` values.
+        tolerance: Scaled step at which the iteration stops.
+        scan: Whether to scan for other roots.
+        grid_points: Requested grid points per quantity (at least 3).
+        n_starts: Number of grid basins to start Newton from (at least 1).
+
+    Returns:
+        The estimate, its covariance, the Jacobians, the iteration record
+        and the roots found.
+
+    Raises:
+        ValueError: If the shapes disagree, a value is not finite, the
+            Jacobian has less than full column rank at the estimate, or the
+            weights are not positive definite.
+
+    References:
+        [EQ-MEAS-CAL-101], [EQ-MEAS-CAL-102], [REF-JCGM-100-2008].
+
+    """
+    p, q = fit.n_channels, fit.n_inputs
+    width = q + len(fit.monomials) + 1
+    y0 = _vector(y_new, "y_new")
+    if len(y0) != p:
+        raise ValueError("y_new must have one value per channel")
+    tol = require_finite_real(tolerance, name="tolerance")
+    if tol <= 0.0:
+        raise ValueError("tolerance must be positive")
+    for name, value, least in (
+        ("grid_points", grid_points, 3),
+        ("n_starts", n_starts, 1),
+    ):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"{name} must be an integer")
+        if value < least:
+            raise ValueError(f"{name} must be at least {least}")
+    sigma0 = _symmetric(new_covariance, p, "new_covariance")
+    if weights is not None:
+        w = _symmetric(weights, p, "weights")
+        try:
+            inverse_spd(w)
+        except ValueError as exc:
+            raise ValueError("weights must be positive definite") from exc
+    elif p == q:
+        w = tuple(tuple(1.0 if i == j else 0.0 for j in range(p)) for i in range(p))
+    else:
+        try:
+            w = inverse_spd(sigma0)
+        except ValueError as exc:
+            raise ValueError(
+                "new_covariance must be positive definite when p > q and no "
+                "weights are given"
+            ) from exc
+    if start is None:
+        gw0 = matmul(transpose(fit.gain), w)
+        try:
+            a0 = inverse_spd(matmul(gw0, fit.gain))
+        except ValueError as exc:
+            raise ValueError("the gain matrix must have full column rank") from exc
+        s0 = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
+        x_start = matvec(a0, matvec(gw0, s0))
+    else:
+        x_start = _vector(start, "start")
+        if len(x_start) != q:
+            raise ValueError("start must have one value per input")
+    widths = tuple(max(hi - lo, 1e-300) for lo, hi in fit.x_range)
+
+    def inside(point: Vector) -> bool:
+        """Return whether a point lies in the calibrated range.
+
+        Args:
+            point: Reference vector.
+
+        Returns:
+            ``True`` when every component is within the range and the margin.
+
+        References:
+            [EQ-MEAS-CAL-102].
+
+        """
+        return all(
+            lo - _RANGE_MARGIN * wd <= v <= hi + _RANGE_MARGIN * wd
+            for v, (lo, hi), wd in zip(point, fit.x_range, widths, strict=True)
+        )
+
+    def distance(a: Vector, b: Vector) -> float:
+        """Return the largest component difference in units of the range.
+
+        Args:
+            a: First vector.
+            b: Second vector.
+
+        Returns:
+            ``max_i |a_i - b_i| / width_i``.
+
+        References:
+            [EQ-MEAS-CAL-102].
+
+        """
+        return max(abs(u - v) / wd for u, v, wd in zip(a, b, widths, strict=True))
+
+    primary = _newton(fit, y0, w, x_start, tol)
+    chosen = primary
+    alternatives: tuple[Vector, ...] = ()
+    worse: tuple[Vector, ...] = ()
+    scan_starts = 0
+    per = 0
+    scanned = False
+    axes = _grid_axes(fit, grid_points) if scan else ()
+    if axes:
+        scanned = True
+        per = len(axes[0])
+        runs = [primary]
+        for point in _scan_starts(fit, y0, w, axes, n_starts):
+            scan_starts += 1
+            try:
+                runs.append(_newton(fit, y0, w, point, tol))
+            except ValueError:
+                continue
+        good = sorted(
+            (r for r in runs if r.converged and r.minimum), key=lambda r: r.objective
+        )
+        distinct: list[_Run] = []
+        for run in good:
+            if all(distance(run.x, other.x) > _ROOT_MERGE for other in distinct):
+                distinct.append(run)
+        inside_runs = [r for r in distinct if inside(r.x)]
+        if inside_runs:
+            best = inside_runs[0].objective
+            reach = tuple(
+                math.fsum(
+                    abs(fit.gain[i][a]) * max(abs(lo), abs(hi))
+                    for a, (lo, hi) in enumerate(fit.x_range)
+                )
+                for i in range(p)
+            )
+            scale = math.fsum(
+                w[i][i] * (y0[i] ** 2 + fit.offset[i] ** 2 + reach[i] ** 2)
+                for i in range(p)
+            )
+            limit = best + _EQUAL_FIT * (best + scale) + 1e-300
+            equal = [r for r in inside_runs if r.objective <= limit]
+            equal.sort(key=lambda r: distance(r.x, x_start))
+            chosen = equal[0]
+            alternatives = tuple(r.x for r in equal[1:])
+            worse = tuple(r.x for r in inside_runs if r.objective > limit)
+    x = chosen.x
+    _, wr, _, jw, a_mat, _ = _stationarity(fit, y0, w, x)
+    try:
+        a_inv = inverse_spd(a_mat)
+    except ValueError as exc:
+        raise ValueError("the Jacobian must have full column rank") from exc
+    phi = _features(x, fit.monomials)
+    dphi = _feature_gradient(x, fit.monomials)
+    cols: list[Vector] = []
+    for j in range(p):
+        for t in range(width):
+            v = tuple(dphi[t][a] * wr[j] - jw[a][j] * phi[t] for a in range(q))
+            cols.append(matvec(a_inv, v))
+    pjac = transpose(tuple(cols))
+    reading = matmul(a_inv, jw)
+    cov_theta = matmul(matmul(pjac, fit.covariance), transpose(pjac))
+    cov_y = matmul(matmul(reading, sigma0), transpose(reading))
+    cov = tuple(
+        tuple(
+            0.5 * (cov_theta[i][k] + cov_theta[k][i] + cov_y[i][k] + cov_y[k][i])
+            for k in range(q)
+        )
+        for i in range(q)
+    )
+    residual = tuple(a - b for a, b in zip(y0, fit.predict(x), strict=True))
+    return CubicGainInverse(
+        x=x,
+        covariance=cov,
+        parameter_jacobian=pjac,
+        reading_jacobian=reading,
+        residual=residual,
+        weights=w,
+        error_known=fit.error_known,
+        dof=fit.dof,
+        iterations=chosen.iterations,
+        step_size=chosen.step_size,
+        converged=chosen.converged,
+        objective=chosen.objective,
+        in_range=inside(x),
+        scanned=scanned,
+        alternatives=alternatives,
+        worse_minima=worse,
+        scan_starts=scan_starts,
+        grid_points=per,
+    )
