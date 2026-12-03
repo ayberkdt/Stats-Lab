@@ -1351,6 +1351,69 @@ class RootTests(unittest.TestCase):
         exact = cubic_gain_inverse_prediction(fit, (1.999,), [[1e-4]])
         self.assertTrue(exact.reproduces_reading)
 
+    def test_a_loose_tolerance_does_not_return_a_non_root(self) -> None:
+        """The step term of the bound is second order: tolerance 1e-6 is safe."""
+        fit = scalar_fit(-2.0, 2.2, 15)
+        delta = 1e-6
+        est = cubic_gain_inverse_prediction(
+            fit, (2.0 + delta,), [[1e-16]], tolerance=1e-6
+        )
+        self.assertAlmostEqual(est.x[0], 2.0 + delta / 9.0, delta=1e-8)
+        self.assertEqual(est.alternatives, ())
+        self.assertEqual(len(est.worse_minima), 1)
+        self.assertAlmostEqual(est.worse_minima[0][0], -1.0, delta=1e-6)
+        self.assertTrue(est.reproduces_reading)
+
+    def test_a_loose_tolerance_with_two_channels_keeps_the_better_root(self) -> None:
+        """Two channels, tolerance 1e-5: the root of chi-square 0 beats the one of 1."""
+        xs = [-2.0 + 3.2 * i / 12 for i in range(13)]
+        roots = sorted(cubic_roots(1.9))
+        u_low, u_high = roots[0], roots[1]
+        s1, s2 = 1e-6, 1e-3
+        k = s2 / abs(u_high - u_low)
+        sig = [[s1**2, 0.0], [0.0, s2**2]]
+        fit = cubic_gain_fit(
+            xs,
+            [(x**3 - 3 * x, 100.0 + k * x) for x in xs],
+            cube_terms(1),
+            error_covariance=sig,
+        )
+        y0 = (1.9, 100.0 + k * u_low)
+        for tol in (1e-11, 1e-5):
+            est = cubic_gain_inverse_prediction(fit, y0, sig, tolerance=tol)
+            self.assertAlmostEqual(est.x[0], u_low, delta=1e-6)
+            self.assertEqual(est.alternatives, ())
+            self.assertEqual(len(est.worse_minima), 1)
+            self.assertAlmostEqual(est.worse_minima[0][0], u_high, delta=1e-6)
+
+    def test_runs_that_reproduce_the_reading_are_preferred(self) -> None:
+        """Among equal-fit runs the one that reproduces the reading is chosen."""
+        fit = scalar_fit(-2.0, 2.2, 15)
+        # with the rounding bound inflated, the minimum at -1 (residual 1.3e-8,
+        # nearer the start) is within the equal window of the root near 2,
+        # but it does not reproduce the reading
+        with mock.patch.object(cubic_module, "_ROUNDING_TERMS", 1e6):
+            est = cubic_gain_inverse_prediction(
+                fit, (2.0 + 1.3e-8,), [[1e-16]], start=(-0.9,)
+            )
+        self.assertAlmostEqual(est.x[0], 2.0 + 1.3e-8 / 9.0, delta=1e-9)
+        self.assertEqual(est.alternatives, ())
+        self.assertEqual(len(est.worse_minima), 1)
+        self.assertAlmostEqual(est.worse_minima[0][0], -1.0, delta=1e-6)
+        self.assertTrue(est.reproduces_reading)
+
+    def test_an_unconverged_run_does_not_reproduce_the_reading(self) -> None:
+        """A run stopped by the iteration cap is not an exact solution."""
+        fit = scalar_fit(-2.0, 1.2, 13)
+        with mock.patch.object(cubic_module, "_MAX_INVERSE_ITERATIONS", 1):
+            for reading in (5.0, 1.9):
+                est = cubic_gain_inverse_prediction(
+                    fit, (reading,), [[1e-4]], scan=False
+                )
+                self.assertFalse(est.converged)
+                self.assertFalse(est.reproduces_reading)
+                self.assertFalse(est.unique)
+
     def test_coarse_grids_do_not_give_unique(self) -> None:
         """Seven quantities leave four grid points each, below the minimum of five."""
         rng = random.Random(4)

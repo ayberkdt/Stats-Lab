@@ -646,16 +646,17 @@ class CubicGainInverse(MatrixGainInverse):
         in_range: Whether the estimate lies in the calibrated range.
         scanned: Whether the grid scan was run.
         alternatives: Other points in the calibrated range whose objective
-            equals that of the estimate to within the rounding-level slack of
+            equals that of the estimate to within the error bound of
             :func:`cubic_gain_inverse_prediction` (nearest the start first).
         worse_minima: Other local minima in the range with a larger
             objective (smallest objective first).
         scan_starts: Number of Newton runs started from grid basins.
         grid_points: Grid points per quantity (zero when not scanned).
-        reproduces_reading: Whether the residual at the estimate is at the
-            rounding level of its computation, that is whether the estimate is
-            a root of ``f(x) = y0`` and not only a local minimum of the
-            weighted residual.
+        reproduces_reading: Whether the run converged and its residual is
+            within the error bound of its computation (rounding of the
+            residual plus the remaining error of the Newton step), that is
+            whether the estimate is a root of ``f(x) = y0`` and not only a
+            local minimum of the weighted residual.
         grid_basins: Number of local minima of the objective on the grid
             (zero when not scanned); Newton was started from the first
             ``scan_starts`` of them.
@@ -739,6 +740,8 @@ class CubicGainInverse(MatrixGainInverse):
                 "in the calibrated range; the estimate is the one nearest the "
                 "start and the covariance is first order at that point only"
             )
+        elif not self.converged:
+            parts.append("the estimate is the last iterate of a Newton run")
         elif self.reproduces_reading:
             parts.append("one root in the calibrated range was found by the scan")
         elif p == q:
@@ -752,7 +755,7 @@ class CubicGainInverse(MatrixGainInverse):
                 "the estimate is the local minimum of the weighted residual "
                 "found by the scan"
             )
-        if self.in_range and not self.converged:
+        if not self.converged:
             parts.append("its Newton run did not converge")
         if self.grid_basins > self.scan_starts:
             parts.append(
@@ -893,6 +896,8 @@ class _Run:
         converged: Whether the stopping rule was met.
         objective: ``r' W r`` at ``x``.
         minimum: Whether ``A`` is positive definite at ``x``.
+        settled: Whether the run stopped through the stall rule and not
+            through the tolerance.
 
     References:
         [EQ-MEAS-CAL-101].
@@ -905,6 +910,7 @@ class _Run:
     converged: bool
     objective: float
     minimum: bool
+    settled: bool
 
 
 def _newton(
@@ -998,6 +1004,7 @@ def _newton(
         converged=done or settled,
         objective=_objective(fit, y0, w, x),
         minimum=minimum,
+        settled=settled,
     )
 
 
@@ -1123,12 +1130,20 @@ def cubic_gain_inverse_prediction(
     positive definite, merges those closer than the larger of 1e-6 and 1e3
     times ``tolerance`` of the range, and keeps the ones inside the
     calibrated range (with a margin of 1e-9 of the range). A run reproduces
-    the reading when its objective is at most four times its rounding-level
-    error bound, which is ``2 |W r|' dr + dr' |W| dr`` with
-    ``dr_j = 16 eps (|y0_j| + sum_t |theta_jt phi_t|) + sum_a |J_ja| s width_a``
-    and ``s`` the last Newton step. Among the in-range runs two runs have equal fit when
-    their objectives differ by at most four times the sum of their error
-    bounds. The returned estimate is the equal-fit point nearest, in units of
+    the reading when it converged and its objective is at most four times
+    its error bound ``2 |W r|' dr + dr' |W| dr``, with
+    ``dr_j = 16 eps (|y0_j| + sum_t |theta_jt phi_t|) + sum_a |J_ja| e width_a``,
+    where ``e`` is the last scaled step for a run that stopped through the
+    stall rule and the square of the last scaled step for a run that stopped
+    through ``tolerance`` (the remaining error of a Newton step, assuming
+    quadratic convergence). The bound is therefore at the rounding level for
+    the default ``tolerance`` and grows as ``tolerance`` squared when it is
+    loosened; the Gauss-Newton fallback converges only linearly, and a run
+    that uses it near a singular ``A`` can have a larger error than the bound
+    says. Among the in-range runs two runs have equal fit when their
+    objectives differ by at most four times the sum of their error bounds;
+    runs that reproduce the reading are preferred to those that do not.
+    The returned estimate is the equal-fit point nearest, in units of
     the range, to the start (the linear inverse of ``G`` and ``b``, or
     ``start``); the others are in ``alternatives`` and the other local minima
     in ``worse_minima`` [EQ-MEAS-CAL-102]. When no run lies in the range the
@@ -1253,12 +1268,16 @@ def cubic_gain_inverse_prediction(
         return max(abs(u - v) / wd for u, v, wd in zip(a, b, widths, strict=True))
 
     def slack(run: _Run) -> float:
-        """Return the rounding-level uncertainty of the objective at a run.
+        """Return the uncertainty of the objective at a run.
 
         The error of each residual component is
-        ``16 eps (|y0_j| + sum_t |theta_jt phi_t|)`` plus the effect of the
-        last Newton step, ``sum_a |J_ja| step width_a``; the objective then
-        has the error ``2 |W r|' dr + dr' |W| dr`` [EQ-MEAS-CAL-102].
+        ``16 eps (|y0_j| + sum_t |theta_jt phi_t|)`` plus the error of the
+        point, ``sum_a |J_ja| e_a width_a``, with ``e`` the last scaled step
+        for a run that stopped through the stall rule (the step is then the
+        noise floor) and ``e`` the square of the last scaled step for a run
+        that stopped through the tolerance (the remaining error of a Newton
+        step, taken as quadratic); the objective then has the error
+        ``2 |W r|' dr + dr' |W| dr`` [EQ-MEAS-CAL-102].
 
         Args:
             run: A Newton run.
@@ -1273,7 +1292,11 @@ def cubic_gain_inverse_prediction(
         mean, jac, _ = _model_terms(fit, run.x)
         phi_run = _features(run.x, fit.monomials)
         wr_run = matvec(w, tuple(a - b for a, b in zip(y0, mean, strict=True)))
-        step = min(run.step_size, 1.0)
+        step = (
+            run.step_size**2
+            if run.converged and not run.settled
+            else min(run.step_size, 1.0)
+        )
         dr = tuple(
             _ROUNDING_TERMS
             * sys.float_info.epsilon
@@ -1289,19 +1312,20 @@ def cubic_gain_inverse_prediction(
         )
 
     def exact(run: _Run) -> bool:
-        """Return whether the residual at a run is at the rounding level.
+        """Return whether a converged run has a residual within its error bound.
 
         Args:
             run: A Newton run.
 
         Returns:
-            ``True`` when ``r' W r`` is at most four times its error bound.
+            ``True`` when the run converged and ``r' W r`` is at most four
+            times its error bound.
 
         References:
             [EQ-MEAS-CAL-102].
 
         """
-        return run.objective <= _EQUAL_FACTOR * slack(run)
+        return run.converged and run.objective <= _EQUAL_FACTOR * slack(run)
 
     primary = _newton(fit, y0, w, x_start, tol, widths)
     chosen = primary
@@ -1345,16 +1369,22 @@ def cubic_gain_inverse_prediction(
                 if r.objective - best.objective
                 <= _EQUAL_FACTOR * (slack(r) + best_slack)
             ]
-            equal.sort(key=lambda r: distance(r.x, x_start))
-            chosen = equal[0]
-            alternatives = tuple(r.x for r in equal[1:])
-            worse = tuple(r.x for r in inside_runs if r not in equal)
+            reproducing = [r for r in equal if exact(r)]
+            cand = reproducing or equal
+            cand.sort(key=lambda r: distance(r.x, x_start))
+            chosen = cand[0]
+            alternatives = tuple(r.x for r in cand[1:])
+            worse = tuple(r.x for r in inside_runs if r not in cand)
     x = chosen.x
     _, wr, _, jw, a_mat, _ = _stationarity(fit, y0, w, x)
     try:
         a_inv = inverse_spd(a_mat)
     except ValueError as exc:
-        raise ValueError("the Jacobian must have full column rank") from exc
+        raise ValueError(
+            "the matrix J'WJ - sum (W r) H is not positive definite at the "
+            "estimate: the Jacobian is singular there or the point is not a "
+            "local minimum of the weighted residual"
+        ) from exc
     phi = _features(x, fit.monomials)
     dphi = _feature_gradient(x, fit.monomials)
     cols: list[Vector] = []

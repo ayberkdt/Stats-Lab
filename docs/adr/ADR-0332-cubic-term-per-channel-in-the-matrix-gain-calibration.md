@@ -59,14 +59,18 @@ of the design and the scan rules are choices made here, not results.
    `A` is positive definite, merged (within the larger of 1e-6 of the range
    and 1e3 times the tolerance) and restricted to the range. Two runs have
    equal fit when their objectives differ by at most four times the sum of
-   their rounding-level error bounds (the bound of the objective computed
-   from the rounding of each residual component and the last Newton step),
+   their error bounds (the bound of the objective computed from the rounding
+   of each residual component and the remaining error of the last Newton
+   step: the square of the last scaled step, assuming quadratic convergence,
+   so the bound is at rounding level for the default tolerance and grows as
+   the tolerance squared when it is loosened),
    not by a fraction of the size of the readings, so a root worse by a
    chi-square of 15.7 is never equal whatever the offset. The estimate is the
    equal-fit point nearest the start (the linear inverse, or a stated start),
    the others are `alternatives`, local minima of larger objective are
-   `worse_minima`, `reproduces_reading` says whether the residual is at the
-   rounding level (for `p = q` a minimum with a non-zero residual is not a
+   `worse_minima`, among equal-fit runs those that reproduce the reading are
+   preferred, `reproduces_reading` says whether a converged run has a residual
+   within its error bound (for `p = q` a minimum with a non-zero residual is not a
    root), and `in_range` is false when no run lies in the range. `unique` is
    true only when the scan ran, the estimate is in range and converged, there
    is no alternative, Newton was started from every grid basin
@@ -181,5 +185,9 @@ numbers were produced by the test module and its helper scripts in this run):
   1e-6 changed to 1e-2, the range margin 1e-9 changed to 0.2, the minimum
   grid points 5 changed to 3, the step scale replaced by `max(1, |x|)`, and
   each of the four conditions of `unique` removed in turn (second round).
-  Preferring the runs that reproduce the reading was a redundant rule (the
-  lowest objective is such a run whenever one exists) and was removed.
+  Third round: the step term of the bound was first order, so a loose
+  tolerance returned a non-root; it is now second order (tests at
+  tolerance 1e-6 with `p = q` and 1e-5 with two channels). The preference for
+  runs that reproduce the reading was restored (it was not redundant once
+  the bound depends on the run; a test with an inflated rounding term kills
+  its removal), and an unconverged run no longer reproduces the reading.
