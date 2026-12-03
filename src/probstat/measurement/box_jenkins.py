@@ -33,25 +33,28 @@ solves ``J delta = -e`` by Householder QR and is halved until the criterion
 does not increase and ``F`` and ``D`` are stable and ``C`` is minimum phase
 (all roots inside the unit circle); a start or an ``initial`` vector that
 violates this is refused, and the iteration is refused when no step helps or
-when it has not converged. Convergence means that the last step is at most
-``tolerance`` or that a full step changed the criterion by a relative
-``1e-15`` or less (``stopped_on = "criterion"``): in a trial of 16 candidates
-(a larger grid than the test uses) the 12 fits that carry ``C`` or ``D``
-had a last step between ``1e-9`` and ``1e-7`` and never reached the default
-``tolerance`` while the criterion was already flat to rounding (the cause,
-rounding of the QR step on an ill-conditioned sensitivity matrix, was not
-isolated). The covariance is ``s^2 (J^T J)^-1`` with ``s^2 = SSE / (n - p)``
-at the final estimate, and the intervals use Student's t on ``n - p`` degrees
-of freedom as a finite-sample convention, as in the other
-fits of this package [EQ-MEAS-SIG-142].
+when it has not converged. A step is accepted when the criterion does not
+increase (no relative slack) and convergence means that the largest step
+component is at most ``tolerance``. Measured, not assumed: on the 12
+candidates that carry ``C`` or ``D`` of a 16-candidate grid of one seeded
+record, an acceptance with a relative slack of ``1e-14`` left 4 candidates
+without convergence to ``tolerance = 1e-10`` in 200 iterations (the slack lets
+overshoots through), whereas acceptance without slack reached it for all 12
+in 8 to 84 iterations (procedure in ADR-0311). The cause of the
+overshoot was not analysed beyond that switch. The covariance
+is ``s^2 (J^T J)^-1`` with ``s^2 = SSE / (n - p)`` at the final estimate, and
+the intervals use Student's t on ``n - p`` degrees of freedom as a
+finite-sample convention, as in the other fits of this package
+[EQ-MEAS-SIG-142].
 
 **Start.** Unless ``initial`` is given, ``(b, f)`` is the output-error fit
 ``OE(nb, nf)`` of the same record and sample range, ``c`` is zero, and ``d``
-is the least-squares AR(nd) fit of the output-error residual ``v``
+is the least-squares AR(nd) fit of the output-error residual ``v`` over the
+whole record
 (``v_t = -sum d_j v_(t-j) + e_t`` for ``t >= nd``) [EQ-MEAS-SIG-142]. With
 ``nc = nd = 0`` this start is already the output-error solution, so the
-Gauss-Newton loop stops at once; the tests also start from a displaced vector
-to run the iteration itself.
+Gauss-Newton loop takes one step that moves it by rounding only; the tests
+also start from a displaced vector to run the iteration itself.
 
 **Order selection.** :func:`select_box_jenkins_order` fits every ``(nb, nc,
 nd, nf)`` of a grid and scores AIC, AICc and BIC with
@@ -117,7 +120,6 @@ __all__ = [
 ]
 
 _DIVERGED = 1e100
-_FLAT = 1e-15
 
 
 @dataclass(frozen=True)
@@ -147,10 +149,6 @@ class BoxJenkinsFit:
         min_relative_pivot: Smallest ``|R_jj| / ||J_j||`` of the last QR.
         names: Parameter names ``b1 ..``, ``f1 ..``, ``c1 ..``, ``d1 ..``.
         start: The starting vector ``(b, f, c, d)``.
-        stopped_on: ``"step"`` when the last step was at most the tolerance,
-            ``"criterion"`` when a full step changed the criterion by a
-            relative ``1e-13`` or less (a flat criterion, reached before the
-            step tolerance when the sensitivity matrix is ill conditioned).
 
     References:
         [EQ-MEAS-SIG-142].
@@ -179,7 +177,6 @@ class BoxJenkinsFit:
     min_relative_pivot: float
     names: tuple[str, ...]
     start: tuple[float, ...]
-    stopped_on: str
 
     @property
     def theta(self) -> tuple[float, ...]:
@@ -402,8 +399,8 @@ def _check_series(
     ys, us = _series(y, "y"), _series(u, "u")
     if len(ys) != len(us):
         raise ValueError("y and u must have the same length")
-    if delay < 0:
-        raise ValueError("delay must be non-negative")
+    if isinstance(delay, bool) or not isinstance(delay, int) or delay < 0:
+        raise ValueError("delay must be a non-negative integer")
     return ys, us
 
 
@@ -657,7 +654,7 @@ def box_jenkins_fit(
     sse = criterion(theta)
     if not math.isfinite(sse):
         raise ValueError("the prediction errors of the start diverge")
-    iterations, change, stopped = 0, math.inf, "step"
+    iterations, change = 0, math.inf
     while change > tolerance:
         if iterations >= max_iter:
             raise ValueError(
@@ -675,18 +672,14 @@ def box_jenkins_fit(
             cand = [x + step * dx for x, dx in zip(theta, delta, strict=True)]
             if _admissible(cand, orders):
                 cand_sse = criterion(cand)
-                if cand_sse <= sse * (1.0 + 1e-14):
+                if cand_sse <= sse:
                     break
             step *= 0.5
             if step < 2.0**-30:
                 raise ValueError("no Gauss-Newton step decreases the criterion")
         change = step * max(abs(dx) for dx in delta)
-        flat = step == 1.0 and abs(sse - cand_sse) <= _FLAT * cand_sse
         theta, sse = cand, cand_sse
         iterations += 1
-        if flat and change > tolerance:
-            stopped = "criterion"
-            break
     _, e, rows = _bj_evaluate(ys, us, theta, orders, delay, sensitivities=True)
     qr = householder_qr(
         tuple(tuple(r) for r in rows[discard:]), rank_tolerance=rank_tolerance
@@ -724,7 +717,6 @@ def box_jenkins_fit(
         min_relative_pivot=min(pivots),
         names=names,
         start=start,
-        stopped_on=stopped,
     )
 
 

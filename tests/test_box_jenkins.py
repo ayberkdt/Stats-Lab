@@ -283,7 +283,7 @@ class PredictionErrorTests(unittest.TestCase):
         self.assertLess(worst, 1e-6 * scale)
 
     def test_refusals_of_the_recursion(self) -> None:
-        """A non-minimum-phase ``C`` diverges and an empty ``b`` is refused.
+        """A diverging ``C``, an empty ``b`` and a bad delay are refused.
 
         References:
             [EQ-MEAS-SIG-140]. No mathematical equation is evaluated.
@@ -297,6 +297,11 @@ class PredictionErrorTests(unittest.TestCase):
             box_jenkins_prediction_errors(y, u, [], [], [], [])
         with self.assertRaises(ValueError):
             box_jenkins_prediction_errors(y, u[:-1], [1.0], [], [], [])
+        for bad in (1.5, True, -1):
+            with self.assertRaises(ValueError):
+                box_jenkins_prediction_errors(y, u, [1.0], [], [], [], bad)  # type: ignore[arg-type]
+            with self.assertRaises(ValueError):
+                box_jenkins_sensitivities(y, u, [1.0], [], [], [], bad)  # type: ignore[arg-type]
 
 
 class FitTests(unittest.TestCase):
@@ -413,8 +418,10 @@ class FitTests(unittest.TestCase):
 
         At the estimate ``J^T e = 0`` relative to ``||J|| ||e||``, the
         criterion is smaller than at every coordinate perturbation of size
-        ``1e-3``, and the covariance equals ``s^2 (J^T J)^-1`` with ``J``
-        from central differences of the errors and a dense inverse.
+        ``1e-3``, and the covariance equals ``s^2 (J^T J)^-1`` with ``J`` from
+        ``box_jenkins_sensitivities`` (itself checked against central
+        differences in ``test_sensitivities_equal_central_differences``) and a
+        dense inverse.
 
         References:
             [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
@@ -435,7 +442,7 @@ class FitTests(unittest.TestCase):
         norm = math.sqrt(sse(errors)) * math.sqrt(
             math.fsum(v * v for row in jac for v in row)
         )
-        self.assertLess(max(abs(g) for g in grad) / norm, 1e-6)
+        self.assertLess(max(abs(g) for g in grad) / norm, 1e-8)
         base = sse(errors)
         bounds = (0, 2, 3, 4, 5)
 
@@ -544,22 +551,26 @@ class FitTests(unittest.TestCase):
             fit = box_jenkins_fit(y, u, 1, 1, 1, 1)
             self.assertIsInstance(fit, BoxJenkinsFit)
             self.assertTrue(fit.f_stable and fit.d_stable and fit.minimum_phase)
-            self.assertIn(fit.stopped_on, ("step", "criterion"))
-            if fit.stopped_on == "step":
-                self.assertLessEqual(fit.last_change, 1e-10)
+            self.assertLessEqual(fit.last_change, 1e-10)
 
 
 class CoverageAndSelectionTests(unittest.TestCase):
     """Seeded Wald coverage and order selection."""
 
-    def test_wald_coverage(self) -> None:
-        """Student-t intervals cover within four Monte Carlo errors of 95 %.
+    def test_wald_coverage_and_standard_errors(self) -> None:
+        """Intervals cover near 95 % and the reported errors match the spread.
 
         50 seeded records of 150 samples of ``b = 1``, ``f = -0.7``, ``c =
-        0.5``, ``d = -0.6`` with innovations of standard deviation 0.5. The
-        coverage of each of the four parameters is compared with 0.95 with
-        the Monte Carlo standard error ``sqrt(0.95 * 0.05 / 50)``; no fit may
-        be refused.
+        0.5``, ``d = -0.6`` with innovations of standard deviation 0.5; no fit
+        may be refused. One-sided check: the coverage of each parameter is
+        within four Monte Carlo errors ``sqrt(0.95 * 0.05 / 50)`` of 0.95.
+        Two-sided check: the standard deviation of the 50 estimates divided by
+        the root mean square of the 50 reported standard errors lies in ``[0.6,
+        1.4]``; the standard deviation of 50 Gaussian estimates has a relative
+        error of about ``1 / sqrt(2 * 49) = 0.10``, so the band is four such
+        errors wide, and a covariance that is too large or too small by a
+        factor of 1.5 or more fails (a factor of 2 in the standard error,
+        such as an omitted ``s^2`` of 0.25, gives a ratio near 2 or 0.5).
 
         References:
             [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
@@ -569,24 +580,118 @@ class CoverageAndSelectionTests(unittest.TestCase):
         truth = b + f + c + d
         records = 50
         hits = [0] * 4
+        estimates: list[list[float]] = [[] for _ in range(4)]
+        errors: list[list[float]] = [[] for _ in range(4)]
         for rep in range(records):
             u, e = draw(1000 + rep, 150, 0.5)
             y = simulate_bj(b, f, c, d, u, e)
             fit = box_jenkins_fit(y, u, 1, 1, 1, 1, tolerance=1e-7)
             for j, (low, high) in enumerate(fit.intervals(0.95)):
                 hits[j] += low <= truth[j] <= high
+                estimates[j].append(fit.theta[j])
+                errors[j].append(fit.standard_errors[j])
         mcse = math.sqrt(0.95 * 0.05 / records)
         for count in hits:
             self.assertLess(abs(count / records - 0.95), 4.0 * mcse)
+        for est, err in zip(estimates, errors, strict=True):
+            mean = math.fsum(est) / records
+            spread = math.sqrt(math.fsum((x - mean) ** 2 for x in est) / (records - 1))
+            rms = math.sqrt(math.fsum(x * x for x in err) / records)
+            self.assertGreater(spread / rms, 0.6)
+            self.assertLess(spread / rms, 1.4)
 
-    def test_order_selection_recovers_the_orders(self) -> None:
-        """BIC selects the generating orders, AIC and AICc do not underfit.
+    def test_ma_noise_matches_scalar_profile(self) -> None:
+        """A static gain with MA(1) noise equals a scalar profile over ``c``.
+
+        For ``nb = 1``, ``nf = nd = 0``, ``nc = 1`` and delay 1 the error
+        satisfies ``e_t = Y_t - b U_t`` with ``Y = y / (1 + c q^-1)`` and ``U =
+        u_(t-1) / (1 + c q^-1)`` filtered here by a direct recursion; for fixed
+        ``c`` the best ``b`` is ``sum Y U / sum U U`` and the profile of the sum
+        of squares is minimized over ``c`` by golden section, independently of
+        Gauss-Newton and of the module's sensitivities.
+
+        References:
+            [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
+
+        """
+        u, e = draw(27, 300, 0.5)
+        y = simulate_bj([1.5], [], [0.5], [], u, e)
+        n = len(y)
+        lagged = [u[t - 1] if t >= 1 else 0.0 for t in range(n)]
+
+        def inverse(series: Sequence[float], c: float) -> list[float]:
+            """Return ``series / (1 + c q^-1)`` from a zero state.
+
+            Args:
+                series: The input series.
+                c: The MA coefficient.
+
+            Returns:
+                The recursive filter output.
+
+            References:
+                [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
+
+            """
+            out: list[float] = []
+            for t, value in enumerate(series):
+                out.append(value - (c * out[t - 1] if t >= 1 else 0.0))
+            return out
+
+        def parts(c: float) -> tuple[float, float, float]:
+            """Return ``sum Y^2``, ``sum Y U`` and ``sum U^2`` at ``c``.
+
+            Args:
+                c: The MA coefficient.
+
+            Returns:
+                The three sums.
+
+            References:
+                [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
+
+            """
+            yy, uu = inverse(y, c), inverse(lagged, c)
+            return (
+                math.fsum(a * a for a in yy),
+                math.fsum(a * b for a, b in zip(yy, uu, strict=True)),
+                math.fsum(b * b for b in uu),
+            )
+
+        def profile(c: float) -> float:
+            """Return the sum of squares minimized over the gain.
+
+            Args:
+                c: The MA coefficient.
+
+            Returns:
+                ``sum Y^2 - (sum Y U)^2 / sum U^2``.
+
+            References:
+                [EQ-MEAS-SIG-142]. No mathematical equation is evaluated.
+
+            """
+            syy, syu, suu = parts(c)
+            return syy - syu * syu / suu
+
+        c_star = golden_minimum(profile, -0.95, 0.95)
+        _, syu, suu = parts(c_star)
+        fit = box_jenkins_fit(y, u, 1, 0, 1, 0, 1)
+        self.assertLess(abs(fit.c[0] - c_star), 1e-6)
+        self.assertLess(abs(fit.b[0] - syu / suu), 1e-6)
+        self.assertLess(
+            abs(sse(fit.residuals) - profile(c_star)), 1e-9 * profile(c_star)
+        )
+
+    def test_order_selection_on_a_grid_above_the_truth(self) -> None:
+        """BIC selects the generating orders on a grid that extends above them.
 
         Orders ``(nb, nc, nd, nf) = (2, 1, 1, 1)`` of 300 samples; the grid is
-        ``nb`` in 1..2, ``nc`` and ``nd`` in 0..1 and ``nf = 1``. AIC and AICc
-        may pick a larger model (they do on this record, which is one record and
-        not a rate); the test only requires that none of the four orders is
-        below the generating one.
+        ``nb`` in 2..3, ``nc`` and ``nd`` in 0..1 and ``nf = 1``, so ``nb`` has
+        a candidate above the truth (``nc``, ``nd`` and ``nf`` end at their true
+        values). BIC must select the generating orders, and AIC and AICc must
+        not select a model with any order below the generating one. This is one
+        record, not a selection rate.
 
         References:
             [EQ-MEAS-SIG-143]. No mathematical equation is evaluated.
@@ -594,7 +699,7 @@ class CoverageAndSelectionTests(unittest.TestCase):
         """
         u, e = draw(41, 300, 0.5)
         y = simulate_bj(B0, F0, C0, D0, u, e)
-        sel = select_box_jenkins_order(y, u, 2, 1, 1, 1, nb_min=1, nf_min=1)
+        sel = select_box_jenkins_order(y, u, 3, 1, 1, 1, nb_min=2, nf_min=1)
         self.assertEqual(len(sel.candidates) + len(sel.failures), 8)
         self.assertEqual(sel.failures, ())
         self.assertEqual(sel.selected("bic"), (2, 1, 1, 1))
