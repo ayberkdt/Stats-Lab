@@ -759,7 +759,9 @@ class SimulationTests(unittest.TestCase):
         a = simulate_rate_study("poisson", 2.0, 1.0, 10, replications=50, seed=1)
         b = simulate_rate_study("poisson", 2.0, 1.0, 10, replications=50, seed=1)
         c = simulate_rate_study("poisson", 2.0, 1.0, 10, replications=50, seed=2)
-        self.assertEqual(a, b)
+        # exact_rejection is nan here; dataclass equality treats nan as
+        # unequal on Python 3.13, so the records are compared by repr.
+        self.assertEqual(repr(a), repr(b))
         self.assertNotEqual(a.mean_stop, c.mean_stop)
 
 
