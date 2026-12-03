@@ -9548,6 +9548,90 @@ with decay rate `r` of `|f phi'|` there.
   `numerics.sinh_sinh`, `numerics.integrate`.
 - Source: [REF-TAKAHASI-MORI-1974], [REF-MORI-SUGIHARA-2001].
 
+### EQ-NUM-ODE-004 — Exact tangent of one fixed-step RK4 step
+
+With `k_i = f(t_i, y_i, theta)` and the stage states `y_1 = x_n`,
+`y_2 = x_n + (h/2) k_1`, `y_3 = x_n + (h/2) k_2`, `y_4 = x_n + h k_3` of
+[EQ-NUM-ODE-001], let `S_n = dx_n/dtheta` and define the stage derivatives
+`Y_1 = S_n`, `Y_2 = S_n + (h/2) K_1`, `Y_3 = S_n + (h/2) K_2`,
+`Y_4 = S_n + h K_3`, `K_i = f_x(t_i, y_i, theta) Y_i + f_theta(t_i, y_i, theta)`.
+Then `S_(n+1) = S_n + (h/6) (K_1 + 2 K_2 + 2 K_3 + K_4)`, with the same
+grid times `t_n = t_0 + n h` and stage times `t_n`, `t_n + h/2`, `t_n + h/2`,
+`t_n + h`.
+
+- Domain: `f` continuously differentiable in `x` and `theta` on the stage
+  states; `theta` constant over the integration; `S_0 = dx_0/dtheta` is zero
+  unless supplied.
+- Meaning: `S_(n+1)` is the derivative of the map `x_n -> x_(n+1)` of the
+  actual RK4 step, obtained by the chain rule through each stage. It differs
+  from the continuous sensitivity by the global error `O(h^4)` and equals a
+  finite difference of the same discrete map up to the difference-quotient
+  error. For `x' = -theta x` it reproduces `x_N = R^N` and
+  `dx_N/dtheta = -h N R^(N-1) R'(z)` with `R(z) = 1 + z + z^2/2 + z^3/6 +
+  z^4/24`, `z = -theta h`.
+- Code: `numerics.rk4_state_sensitivity`, `numerics.FixedTimeSensitivity`.
+- Source: derived here (ADR-0345); the step is [EQ-NUM-ODE-001]
+  ([REF-HAIRER-NORSETT-WANNER-1993, Section II.1], classical, not read in
+  this work) and the differentiation of a fixed program is the chain rule
+  ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read in this work).
+
+### EQ-NUM-ODE-005 — Event-time and event-state sensitivity of a fixed-step RK4 flow
+
+On the last step `[t_n, t_(n+1)]` let `x_h(t; theta)` be the cubic Hermite
+interpolant of [EQ-NUM-ODE-002] of the grid states and slopes, `S_h` the cubic
+Hermite interpolant of the sensitivities `S` with the slopes
+`S' = f_x S + f_theta` (so `S_h = d x_h / d theta` at fixed `t`), and `t*` the
+root of `G(t, theta) = g(t, x_h(t; theta), theta) = 0`. The implicit function
+theorem gives `dt*/dtheta = -(g_x S_h + g_theta) / (g_t + g_x v)` and the
+derivative of the event state `d x_h(t*)/dtheta = S_h + v dt*/dtheta`, every
+factor at `(t*, x_h(t*))`, with the time slope `v = d x_h/dt (t*)` of the
+interpolant (`event_derivative="locator"`, the derivative of the computed
+`t*`) or `v = f(t*, x_h(t*), theta)` (`"flow"`, the derivative of the
+continuous event equation under the discrete flow approximation).
+
+- Domain: `g` continuously differentiable and positive at the start; the
+  first grid step with `g_(n+1) <= 0` holds the event; `g_t + g_x v < 0` and
+  not small against its local scale ([EQ-NUM-ODE-006]); one event, no reset.
+- Meaning: `"locator"` is the exact derivative of the located time (up to the
+  root tolerance of the locator) and differs from the derivative of the exact
+  flow by `O(h^3)`, because the time slope of a cubic Hermite interpolant is
+  third-order accurate; `"flow"` is `O(h^4)` accurate against the exact flow
+  (interpolation and flow errors) and differs from `"locator"` by `O(h^3)`.
+  If `g = x_k - c` the derivative of that state component at the event is
+  zero in both modes.
+- Code: `numerics.rk4_event_sensitivity`, `numerics.EventSensitivity`.
+- Source: derived here (ADR-0345); the Hermite interpolant and the Illinois
+  root are [EQ-NUM-ODE-002]; the implicit function theorem is classical and
+  was not read in this work.
+
+### EQ-NUM-ODE-006 — Refusal rules for a non-transversal or unresolved event
+
+Let `r = g_t + g_x v` at `t*`, `c = |g_t| + sum_i |g_x,i v_i|` and `r_n`,
+`r_(n+1)` the rates `g_t + g_x f` at the two ends of the step holding the
+crossing. The crossing is refused unless `r < 0` and `-r > tol max(c, |r_n|,
+|r_(n+1)|)`. On a step with `g_n, g_(n+1) > 0` and `r_n < 0 <= r_(n+1)` let
+`m` be the minimum on `(0, 1)` of the cubic Hermite interpolant
+`g(theta) = h00 g_n + h10 h r_n + h01 g_(n+1) + h11 h r_(n+1)`, and
+`b = tol_g max(g_n, g_(n+1))` and `B = tol_g g(t_0)`: the step is refused as
+an unresolved dip (two crossings closer than the step, or a graze the step
+cannot resolve) if `m < -b`, and as a touch if `-b <= m <= max(b, B)`.
+
+- Domain: `g(t_0) > 0`; defaults `tol = tol_g = 1e-6`.
+- Meaning: the first rule refuses a rate that is not negative or is tiny
+  against the local size of its terms and of the neighbouring rates (where
+  `1/|r|` would amplify any error in `dt*/dtheta`); a slow exponential
+  approach, whose rate shrinks together with its terms, is accepted. The
+  second refuses a touch of zero (a double root such as `g = (x - c)^2`) and a
+  pair of roots inside one step. The touch is found only when the step's
+  discrete minimum falls inside the larger band; the amplitude loss of RK4 can
+  lift it out (coarse steps), and the integration then returns a later root of
+  `g` if there is one and otherwise ends at `max_steps`. Both are refusal
+  thresholds, not accuracy statements.
+- Code: `numerics.rk4_event_sensitivity`, `numerics.NonTransversalEventError`,
+  `numerics.UnresolvedEventError`.
+- Source: derived here (ADR-0345); the cubic Hermite basis is that of
+  [EQ-NUM-ODE-002].
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant

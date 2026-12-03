@@ -36,6 +36,13 @@ Main entry points:
         ``residual_implicit_tangent`` give the tangent for one direction.
         Every result carries a certificate, and a singular system or an
         unconverged primal point is refused.
+    ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
+        derivative of the discrete step map (state sensitivity to the
+        parameters) carried along.
+    ``rk4_event_sensitivity``: event time, event state and their
+        derivatives with respect to the parameters for that RK4 flow; a
+        grazing, unresolved or non-transversal event is refused, never
+        reported as 0.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -123,6 +130,14 @@ from .ode import (
     FixedStepTrajectory,
     integrate_fixed_step,
     integrate_to_event,
+)
+from .ode_event_sensitivity import (
+    EventSensitivity,
+    FixedTimeSensitivity,
+    NonTransversalEventError,
+    UnresolvedEventError,
+    rk4_event_sensitivity,
+    rk4_state_sensitivity,
 )
 from .profiles import (
     DataProfile,
@@ -247,4 +262,10 @@ __all__ = [
     "FixedStepTrajectory",
     "integrate_fixed_step",
     "integrate_to_event",
+    "EventSensitivity",
+    "FixedTimeSensitivity",
+    "NonTransversalEventError",
+    "UnresolvedEventError",
+    "rk4_event_sensitivity",
+    "rk4_state_sensitivity",
 ]
