@@ -308,9 +308,12 @@ def clopper_pearson_bound(
     lower limit ``L`` satisfies ``P(X >= x; L) = 1 - confidence``, so
     ``P(p <= U) >= confidence`` and ``P(p >= L) >= confidence`` for every true
     probability (conservative because the binomial law is discrete). For
-    ``confidence`` above one half the bound is the endpoint of
+    ``confidence`` above one half the bound equals the endpoint of
     ``clopper_pearson_interval`` at the two-sided level
-    ``2 * confidence - 1``; at or below one half that interval does not exist
+    ``2 * confidence - 1`` up to the root-search tolerance of the interval
+    (the interval still uses the root search at the edges, so the relative
+    gap there is about 9.7e-9 at ``n = 1e9`` and 3.2e-5 at ``n = 1e12``;
+    the bound is the accurate one); at or below one half that interval does not exist
     while the bound does.
 
     The statement holds for ``trials`` independent identically distributed

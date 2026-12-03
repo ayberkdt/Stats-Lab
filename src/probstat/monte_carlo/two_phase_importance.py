@@ -30,8 +30,9 @@ Assumptions:
 
 Common pitfalls:
     - Without the factor ``1 / s`` the term ``w (L + B (H - L))`` has
-      expectation ``E_q[w (L + s (H - L))]``, which differs from ``E_p[H]``
-      unless ``s = 1`` wherever ``p (H - L)`` is not zero.
+      expectation ``E_q[w (L + s (H - L))]``, which is biased
+      in general and unbiased when ``s = 1`` wherever ``p (H - L)`` is not
+      zero.
     - A selection probability of zero where ``H`` differs from ``L`` cannot be
       corrected and is refused; a floor on ``s`` is the caller's choice.
     - The correction can increase the variance compared with running ``H`` on

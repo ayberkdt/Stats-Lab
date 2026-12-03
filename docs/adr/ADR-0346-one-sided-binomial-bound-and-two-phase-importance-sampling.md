@@ -41,7 +41,9 @@ method is implemented under it.
    outside `(0, 1)` and an unknown `side` raise `ValueError`. The docstring
    states that the limit is for independent identically distributed
    Bernoulli draws, that it equals the endpoint of the two-sided interval at
-   level `2c - 1` only for `c > 1/2` (the interval does not exist below), and is not valid for weighted or dependent draws.
+   level `2c - 1` only for `c > 1/2` (the interval does not exist below) and only up to the
+   interval's root-search tolerance (relative gap about 9.7e-9 at `n = 1e9` and 3.2e-5 at `n = 1e12` at zero or all
+   successes; the interval keeps the root search and is unchanged), and is not valid for weighted or dependent draws.
    `clopper_pearson_interval` is unchanged.
 2. **New module `monte_carlo.two_phase_importance`**, standard library only,
    layer 3, labelled experimental in its docstring (the package label stays
@@ -99,7 +101,7 @@ correction cannot lower the variance of full high-fidelity importance
 sampling; it saves expensive calls, and whether the cost-normalized
 efficiency improves depends on `s` and on how well `L` predicts `H`.
 Without the factor `1/s` the term `w (L + B (H - L))` has mean
-`E_q[w (L + s (H - L))]`, which is `E_p[H]` only if `s = 1` or `H = L`.
+`E_q[w (L + s (H - L))]`, which is biased in general and unbiased when `s = 1` wherever `p (H - L) != 0`.
 
 Defensive mixture: `q = alpha p + (1 - alpha) r >= alpha p`, so `p/q <= 1/alpha`
 wherever `p > 0`.
@@ -126,7 +128,10 @@ wherever `p > 0`.
   regenerated in this change.
 - Review round: a variant of the term, `w (L if not B else H/s)`, passed the
   first 33 tests. Library-path tests with `L = (1/3, 1/4)` and `s < 1` now
-  catch it (the variant fails 3 tests and errors in 1 of the 41).
+  catch it: with `two_phase_contribution` replaced by
+  `lambda w, L, H, B, s: w * (L if not B else H / s)` the variant is killed by
+  3 tests (a fourth test, the refusal test, also errors because the
+  replacement lacks the validation).
 
 ## Verification evidence
 

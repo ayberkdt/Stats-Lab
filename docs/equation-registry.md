@@ -185,7 +185,8 @@ finite variance `sigma^2`.
 - Meaning: the cheap model is run on every draw and the expensive model only
   where `B = 1`. Averaging over `B` returns `w H`, so `E[Y] = E_p[H]`. Without
   the factor `1 / s` the term `w (L + B (H - L))` has mean
-  `E_q[w (L + s (H - L))]`, which differs from `E_p[H]` unless `s = 1`. The correction adds the
+  `E_q[w (L + s (H - L))]`, which is biased in general and unbiased when `s = 1` wherever
+  `p (H - L) != 0`. The correction adds the
   variance `E[w^2 (H - L)^2 (1 - s) / s]` to that of `w H`, so it is not
   automatically better than running `H` on every draw.
   `L` and `H` must be deterministic functions of `z`; the standard error of
@@ -4345,7 +4346,9 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
 - Meaning: `U` solves `P(X <= x; U) = 1 - c`, so `P(p <= U) >= c` for every
   true probability (conservative because the binomial law is discrete). It is
   the upper endpoint of the two-sided interval of EQ-INF-CI-CP-001 at level
-  `2c - 1` when `c > 1/2` (below that the interval does not exist). With no successes `U` is still positive: it bounds the
+  `2c - 1` when `c > 1/2` (below that the interval does not exist), equal up
+  to the root-search tolerance of the interval (relative gap about 9.7e-9 at
+  `n = 1e9` and 3.2e-5 at `n = 1e12` at zero or all successes). With no successes `U` is still positive: it bounds the
   probability and does not show that it is zero.
 - Code: `inference.clopper_pearson_bound`.
 - Source: classical, not read: tail inversion of the exact binomial test
