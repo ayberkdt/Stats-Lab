@@ -8817,7 +8817,9 @@ design from the lines `a + g c` of a plane of prime order `n` (`lambda_1 = 0`,
 develops base blocks modulo `m n` and keeps the result only if the counting
 check passes. The information matrix has two nonzero eigenvalues, so there are
 two efficiency factors, one for contrasts within groups and one for contrasts
-between groups; the harmonic mean over all contrasts is `design.efficiency.average`.
+between groups; the harmonic mean over all contrasts is the `average` field of the
+`design.GroupDivisibleEfficiency` returned by the `efficiency` property of a
+`GroupDivisibleDesign`.
 With `lambda_1 = lambda_2` both equal `lambda v / (r k)` and the results are
 those of a balanced design [EQ-MEAS-DOE-070] to [EQ-MEAS-DOE-072].
 
