@@ -8,12 +8,12 @@ records). Here the likelihood of a group is computed as the expectation over
 the frailty
 ``L_g = E_Z[ prod_j (S(a_j | Z) - S(b_j | Z)) ]`` of the product of the
 conditional record terms, by a Gauss quadrature for the gamma law, so that
-no signed sum is formed and the size of a group is limited only by the
-quadrature. Given a gamma frailty ``Z`` of mean one and variance ``theta``
-the times of a group are independent Weibull with the cumulative hazard
-``Z H(t)``, ``H(t) = (t / eta)^beta``. A record says that the crossing lies
-in ``(L, R]`` (``R = inf``: still in tolerance at ``L``; ``L = R``: an exactly
-known time).
+no signed sum is formed, and the size of a group is limited by the order
+of the quadrature, which grows with the number of finite intervals. Given a
+gamma frailty ``Z`` of mean one and variance ``theta`` the times of a group
+are independent Weibull with the cumulative hazard ``Z H(t)``, ``H(t) =
+(t / eta)^beta``. A record says that the crossing lies in ``(L, R]``
+(``R = inf``: still in tolerance at ``L``; ``L = R``: an exactly known time).
 
 What is derived here (and checked), what is classical and not read, and what
 each test checks:
@@ -42,8 +42,11 @@ each test checks:
   E[G(Z')]`` with ``G(z) = prod_j (1 - exp(-z delta_j))`` over the finite
   intervals and ``Z'`` of that gamma law. Only ``G`` is integrated, by the rule
   of that shape scaled to the group (a scaled variable, ``z = u (1 + n theta)
-  / (1 + theta s)``), which is why a group of many narrow intervals, whose
-  posterior frailty is much more concentrated than the prior, needs few nodes
+  / (1 + theta s)``). The factors of the finite intervals are not absorbed:
+  each behaves like ``z delta_j``, so ``G`` is close to a polynomial of
+  degree equal to the number of finite intervals and the order needed grows
+  with it (16 to 32 nodes for 8 to 20 narrow intervals, 64 for 40, 128 for
+  80, 256 for 320 and a refusal at the default ``max_order`` for 400)
   [EQ-MEAS-TRC-131]. Tests: the closed form
   :func:`probstat.measurement.oot_frailty_imperfect.frailty_weibull_loglikelihood`
   on groups that it accepts (largest difference against the error estimate),
@@ -93,9 +96,11 @@ Assumptions:
     :mod:`probstat.measurement.oot_frailty_imperfect`.
 
 Common pitfalls:
-    - The error estimate is the difference of two orders. A group of narrow
-      intervals needs few nodes (orders 16 to 32 for groups of 8 to 20 in the
-      tests), but wide intervals converge slowly: a group of four such as ``(0,
+    - The error estimate is the difference of two orders. The order
+      needed grows with the number of finite intervals (orders 16 to 32 for
+      groups of 8 to 20 narrow intervals in the tests, 64 for 40, 128 for 80,
+      256 for 320; a group of 400 is refused at the default ``max_order``),
+      and wide intervals converge slowly: a group of four such as ``(0,
       6]`` and ``(1, 5]`` at ``theta = 0.6`` needs 128 nodes, and two groups
       of two and three of them at ``theta = 50`` leave the estimate above
       ``1e-10`` at 256 nodes, so the function refuses; the closed form of
@@ -110,9 +115,12 @@ Common pitfalls:
       reports the estimate and does not converge.
     - The shape and scale are conditional on the frailty, as in
       :mod:`probstat.measurement.oot_frailty_imperfect`.
-    - The variance is only identified from groups of two or more records, and
-      a boundary maximum ``theta = 0`` says that the data show no shared
-      frailty, not that the fit failed.
+    - With groups of one record the variance is identified only through the
+      shape of the marginal law (a Burr XII law for the Weibull baseline),
+      weakly and by the parametric form; groups of two or more records
+      identify it through the dependence within a group. A boundary maximum
+      ``theta = 0`` says that the data show no shared frailty, not that the
+      fit failed.
 
 References:
     [REF-KLEIN-MOESCHBERGER-2003], [EQ-MEAS-TRC-030], [EQ-MEAS-TRC-070],
@@ -249,7 +257,9 @@ class GammaFrailtyRule:
 
     Args:
         theta: Variance of the frailty.
-        order: Number of nodes.
+        order: Number of nodes kept: the requested number, less the nodes
+            whose weight underflows to zero (about 239 of 256 at ``theta =
+            1``).
         nodes: Positive nodes ``z_i`` in increasing order.
         weights: Weights ``w_i`` that sum to one, so that ``sum w_i f(z_i)``
             approximates ``E f(Z)``; exact for polynomials of degree up to
@@ -315,7 +325,9 @@ def gamma_frailty_rule(theta: float, order: int) -> GammaFrailtyRule:
 
     Args:
         theta: Positive, finite variance of the frailty.
-        order: Number of nodes, from 1 to 2000.
+        order: Requested number of nodes, from 1 to 2000; nodes whose weight
+            underflows to zero are dropped and ``order`` of the result is the
+            number kept.
 
     Returns:
         The rule, with nodes in increasing order and weights summing to one.
@@ -334,7 +346,7 @@ def gamma_frailty_rule(theta: float, order: int) -> GammaFrailtyRule:
     if not 1 <= order <= 2000:
         raise ValueError("order must lie in 1..2000")
     nodes, weights = _unit_rule(1.0 / var, order)
-    return GammaFrailtyRule(var, order, nodes, weights)
+    return GammaFrailtyRule(var, len(nodes), nodes, weights)
 
 
 # --------------------------------------------------------------- groups
@@ -703,7 +715,9 @@ def _adaptive(
         beta: Shape.
         theta: Variance.
         tolerance: Largest accepted error estimate.
-        max_order: Largest number of nodes of the rule that is returned.
+        max_order: Largest number of nodes of the rule that is returned,
+            at least ``2 start_order``; the returned order is ``16 2^j``
+            and never above it.
         start_order: Smallest order ``m`` of the first pair ``(m, 2m)``.
 
     Returns:
@@ -718,7 +732,7 @@ def _adaptive(
     m = start_order
     while True:
         logs, estimate = _pair(groups, mu, beta, theta, m)
-        if estimate <= tolerance or 2 * m >= max_order:
+        if estimate <= tolerance or 4 * m > max_order:
             return logs, estimate, 2 * m
         m *= 2
 
@@ -735,7 +749,9 @@ def _check_options(tolerance: float, max_order: int) -> tuple[float, int]:
 
     Raises:
         ValueError: If the tolerance is not positive and finite or the
-            largest order is not an integer from 16 to 2000.
+            largest order is not an integer from 16 to 2000. A largest order
+            that is not ``16 2^j`` is rounded down to the largest such value
+            (100 gives 64).
 
     References:
         [EQ-MEAS-TRC-131]. No mathematical equation is evaluated.
@@ -801,7 +817,8 @@ def quadrature_frailty_loglikelihood(
             and is not accepted here).
         tolerance: Largest accepted error estimate, default ``1e-10``.
         max_order: Largest order of the rule that is returned, from 16 to
-            2000 (default 256).
+            2000 (default 256), rounded down to ``16 2^j`` (100 gives 64,
+            so the returned order is never above ``max_order``).
 
     Returns:
         The log-likelihood, its error estimate and the order.
@@ -1410,7 +1427,7 @@ def fit_quadrature_frailty(
         fixed = held
         order = 2 * _FIRST_ORDER
         notes: list[str] = []
-        for _ in range(_ESCALATIONS + 1):
+        for attempt in range(_ESCALATIONS + 1):
             run = _evaluator_held(prepared, fixed, order)
             (sol, ell, grad, _), n_run, n_agree = _multistart(run, [[mu0, rho0]])
             _, estimate = _pair(prepared, sol[0], math.exp(sol[1]), fixed, order // 2)
@@ -1418,6 +1435,7 @@ def fit_quadrature_frailty(
                 estimate <= tol
                 or max(abs(g) for g in grad) >= _SCORE_TOLERANCE
                 or 2 * order > top
+                or attempt == _ESCALATIONS
             ):
                 break
             order *= 2
@@ -1476,7 +1494,7 @@ def fit_quadrature_frailty(
             max(abs(g) for g in best[2]) < _SCORE_TOLERANCE
             and _LAMBDA_LOW + _EDGE < sol[2] < _LAMBDA_HIGH - _EDGE
         )
-        if estimate <= tol or not sound or 2 * order > top:
+        if estimate <= tol or not sound or 2 * order > top or attempt == _ESCALATIONS:
             break
         order *= 2
         starts = [list(sol)]

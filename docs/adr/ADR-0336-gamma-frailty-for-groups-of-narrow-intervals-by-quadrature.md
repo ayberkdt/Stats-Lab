@@ -59,7 +59,10 @@ the tests.
    narrow intervals (checks every 0.1, `theta = 0.6`) that rule left an error
    estimate of 0.0218 at 256 nodes (a development run, not kept), because the
    likelihood of a large group is carried by a frailty far more concentrated than
-   the prior. With the reduction the same kind of group needs 16 to 32 nodes.
+   the prior. With the reduction the same kind of group needs 16 to 32 nodes. The interval
+   factors themselves are not absorbed (each behaves like `z delta_j`), so the
+   order needed still grows with the number of finite intervals (see
+   Consequences).
 3. **The error estimate is the difference of two orders, and the function
    refuses when it is large.** The order `m` starts at 8, doubles until the
    summed difference of the group log-likelihoods of the rules of `m` and `2m`
@@ -74,8 +77,8 @@ the tests.
    variance moves the shape of the law, and no analytic route was found that a
    Gauss rule integrates without a logarithm of the frailty. The score is the
    five-point difference of the quadrature log-likelihood in `log theta` with step
-   0.005 at a fixed order; it is the exact derivative of the approximation, with
-   truncation error `h^4 l^(5) / 30`, and the tests compare it with the analytic
+   0.005 at a fixed order; it approximates the derivative of the approximation, with
+   truncation error `h^4 l^(5) / 30` and rounding of about 1e-10 here, and the tests compare it with the analytic
    scores of the closed form and with central differences of the public
    likelihood.
 5. **The fit decides `converged` from the scores, not from the stopping rule.**
@@ -100,6 +103,11 @@ the tests.
 
 ## Consequences
 
+- The order needed grows with the number of finite intervals: on single groups
+  of narrow intervals (checks every 0.05) 40 intervals need 64 nodes, 80 need
+  128, 320 need 256 and 400 are refused at the default largest order of 256.
+  The largest order is rounded down to `16 2^j`, so the order returned never
+  exceeds it, and the order reported by a fit is that of its last run.
 - A group of 8 to 20 narrow intervals is evaluated at 16 to 32 nodes in the tests,
   where the closed form refuses it, and agrees with an independent adaptive
   integral to 1e-13.
@@ -159,7 +167,7 @@ recomputed in the tests; 23 tests):
   `fit_frailty_weibull` in the log-likelihood to 1.5e-13; a held `theta` of 1e-6
   agrees with the fit without frailty and the slope; five antithetic pairs give the
   boundary with `converged = True`; two groups of four identical records give
-  `theta = 999.999999999996`, `converged = False` and notes; a tolerance of 1e-17
+  a `theta` within 1e-3 (in the log) of the upper edge, `converged = False` and notes; a tolerance of 1e-17
   gives `converged = False` with a note.
 - Python 3.12 (pytest) and 3.11 and 3.13 (unittest): all 23 tests pass on the three
   interpreters.
