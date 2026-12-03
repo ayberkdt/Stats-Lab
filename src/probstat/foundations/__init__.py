@@ -117,7 +117,13 @@ from .scales import (
     meaningfulness,
 )
 from .seed_lineage import SeedLineage, run_named_tasks
-from .stability import PACKAGE_STABILITY, Stability, deprecated, package_stability
+from .stability import (
+    MODULE_STABILITY,
+    PACKAGE_STABILITY,
+    Stability,
+    deprecated,
+    package_stability,
+)
 from .timescales import TimeScale, TimeStamp, convert_timestamp, elapsed_seconds
 from .units import (
     BASE_DIMENSIONS,
@@ -182,6 +188,7 @@ __all__ = [
     "HasMeanAndVariance",
     "LogProbabilityDensity",
     "LogProbabilityMassFunction",
+    "MODULE_STABILITY",
     "PACKAGE_STABILITY",
     "ProbabilityDensity",
     "ProbabilityMassFunction",

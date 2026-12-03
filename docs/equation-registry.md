@@ -608,6 +608,92 @@ remaining pivot magnitude before subtracting multiples of it.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 1.1] and
   [REF-BISHOP-2006, Section 3.3].
 
+## Engineering infrastructure: implicit-solve derivatives
+
+### EQ-IMPL-LIN-001 — Tangent of a linear implicit solve
+
+`A du = db - dA u` with `u = A^-1 b`, `db = sum_j d_j db/dtheta_j` and
+`dA = sum_j d_j dA/dtheta_j`, for a parameter direction `d`.
+
+- Domain: finite square `A(theta)` that is nonsingular at `theta`, with
+  differentiable `A` and `b`.
+- Meaning: derivative of the solution of `A(theta) u = b(theta)` along `d`
+  without differentiating the solver.
+- Code: `numerics.implicit_derivatives.linear_implicit_tangent`,
+  `numerics.implicit_derivatives.ImplicitTangent`.
+- Source: derived here (differentiate `A(theta) u(theta) = b(theta)` and
+  solve for `du`; the derivation is in ADR-0344). The result is classical and
+  was not read in this work, so it is checked against exact fractions and
+  central differences, with [REF-GRIEWANK-WALTHER-2008] as the general
+  reference.
+
+### EQ-IMPL-LIN-002 — Adjoint gradient of a goal through a linear solve
+
+`A' lambda = q_u` and
+`dq/dtheta_j = q_theta_j + lambda' (db/dtheta_j - dA/dtheta_j u)`.
+
+- Domain: as for [EQ-IMPL-LIN-001], with a scalar goal `q(u, theta)`
+  differentiable in both arguments.
+- Meaning: the whole gradient of the goal from one solve with the transposed
+  matrix; `A'` is the transpose, so a nonsymmetric `A` needs the transposed
+  system and the solve with `A` itself gives a different vector.
+- Code: `numerics.implicit_derivatives.linear_implicit_adjoint`,
+  `numerics.implicit_derivatives.ImplicitAdjoint`.
+- Source: derived here (`dq = q_u du + q_theta d` with `du` from
+  [EQ-IMPL-LIN-001], then move `A^-1` onto `q_u` by transposition; ADR-0344).
+  The identity is classical and was not read in this work, so it is checked
+  against the tangent route, exact fractions and central differences, with
+  [REF-GRIEWANK-WALTHER-2008] as the general reference.
+
+### EQ-IMPL-RES-001 — Tangent of a residual implicit solve
+
+`F_u du = -F_theta d` for `F(u(theta), theta) = 0`.
+
+- Domain: `F` differentiable near a root `u` with nonsingular `F_u`.
+- Meaning: derivative of a converged root along `d` from the Jacobians at the
+  root, without the solver's iterations.
+- Code: `numerics.implicit_derivatives.residual_implicit_tangent`.
+- Source: derived here (chain rule applied to `F(u(theta), theta) = 0`;
+  ADR-0344). The implicit function formula is classical and was not read in
+  this work, so it is checked against exact values and central differences,
+  with [REF-GRIEWANK-WALTHER-2008] as the general reference.
+
+### EQ-IMPL-RES-002 — Adjoint gradient of a goal through a residual solve
+
+`F_u' lambda = q_u` and `dq/dtheta = q_theta - F_theta' lambda`.
+
+- Domain: as for [EQ-IMPL-RES-001], with a scalar goal `q(u, theta)`.
+- Meaning: the whole gradient of a goal from one transposed solve with `F_u`.
+- Code: `numerics.implicit_derivatives.residual_implicit_adjoint`.
+- Source: derived here (transposing [EQ-IMPL-RES-001] inside
+  `dq = q_u du + q_theta d`; ADR-0344). The identity is classical and was not
+  read in this work, so it is checked against the tangent route, exact values
+  and central differences, with [REF-GRIEWANK-WALTHER-2008] as the general
+  reference.
+
+### EQ-IMPL-CERT-001 — Residuals that certify an implicit derivative
+
+`|delta|_inf <= tol max(|u|_inf, u_floor)` with `delta = F_u^-1 F(u, theta)`
+for a residual solve; `|rhs - M x|_inf / (|M|_inf |x|_inf + |rhs|_inf) <= tol`
+for every linear solve (the primal solve of a linear system included); the
+tangent equation `A du + dA u - db` (`F_u du + F_theta d`) and the adjoint
+equation `sum_i lambda_i M[i][j] - q_u[j]` are recomputed from the unsolved
+inputs and scaled the same way.
+
+- Domain: finite inputs; a scale of zero returns the unscaled norm.
+- Meaning: the derivative is certified only if each quantity is at most the
+  tolerance and the pivot test of [EQ-LINALG-004] passes; otherwise the call
+  is refused. The Newton correction does not change when `F` is multiplied
+  by a constant. The scalings are conventions chosen here, not a bound on the
+  derivative error.
+- Code: `numerics.implicit_derivatives.ImplicitCertificate`,
+  `numerics.implicit_derivatives.SingularSystemError`,
+  `numerics.implicit_derivatives.PrimalNotConvergedError`.
+- Source: derived here (the normwise backward error of a linear solve is
+  classical and was not read in this work; the use as a refusal rule and the
+  Newton-correction test for a residual solve are conventions of this module,
+  ADR-0344).
+
 ## UQ-1 estimation and goodness of fit
 
 ### EQ-INF-MLE-NORM-001 — Normal maximum-likelihood estimators

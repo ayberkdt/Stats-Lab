@@ -127,6 +127,30 @@ def _summary(value: object) -> str:
     return first.replace("|", "\\|")
 
 
+def _module_labels(dotted: str, label: str) -> dict[str, str]:
+    """Return labels of exported names defined in a differently labelled module.
+
+    A module listed in ``MODULE_STABILITY`` can carry a label other than its
+    package's; the names it exports through the package ``__all__`` are
+    returned with that label.
+
+    References:
+        Project documentation tooling. No equation is evaluated.
+
+    """
+    from probstat.foundations.stability import MODULE_STABILITY
+
+    own = dotted.removeprefix("probstat.")
+    found: dict[str, str] = {}
+    for module_name, module_label in MODULE_STABILITY.items():
+        if module_label == label or not module_name.startswith(own + "."):
+            continue
+        module = importlib.import_module(f"probstat.{module_name}")
+        for item in getattr(module, "__all__", ()):
+            found[item] = module_label
+    return found
+
+
 def _public_modules(name: str) -> list[ModuleType]:
     """Return a package and its public subpackages that define ``__all__``.
 
@@ -197,9 +221,13 @@ def render() -> str:
                 if doc:
                     sections.append(f"{doc[0]}\n")
                 sections.append("| Name | Kind | Summary |\n|---|---|---|")
+                overrides = _module_labels(dotted, label)
                 for item in exported:
                     value = getattr(module, item)
-                    row = f"| `{item}` | {_kind(value)} | {_summary(value)} |"
+                    summary = _summary(value)
+                    if item in overrides:
+                        summary = f"*{overrides[item]}.* {summary}".rstrip()
+                    row = f"| `{item}` | {_kind(value)} | {summary} |"
                     sections.append(row)
                 sections.append("")
     contents = "\n".join(f"- [{title}](#{_anchor(title)})" for title, _, _ in GROUPS)
