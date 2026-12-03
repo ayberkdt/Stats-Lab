@@ -31525,6 +31525,55 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Code: `workflow.source_inverse.SourceInverseRun`, `workflow.source_inverse.SourceInverseProblem.run`.
 - Source: [EQ-MEAS-OBS-005] for the canonical JSON and digest, [EQ-MEAS-SRC-014] for the graph digest and [REF-NIST-FIPS-180-4] for SHA-256.
 
+## Engineering infrastructure: linear Gaussian model with source-graph errors
+
+### EQ-MEAS-SRC-024 — Log-likelihood, score and Fisher information of a linear model with structured errors
+
+`ell(theta) = -1/2 (n ln 2 pi + ln det R + r^T R^-1 r)`, `r = y - H theta`; `score = H^T R^-1 r`; `I = H^T R^-1 H`, with `R = D + F W F^T` solved and factored through the Woodbury identity and the determinant lemma.
+
+- Domain: `H` is `n x p`, finite; `R` is the structured covariance of a source graph with every `D` entry positive (a zero entry is refused, so the structured solve never falls back to the dense matrix); data are finite real numbers matched to the graph by observation identifier and order.
+- Meaning: the same quantities as `SourceLikelihood` for a linear mean (EQ-MEAS-SRC-012), computed in `O(n r^2)` per solve and with no `n x n` object. `R^-1` enters only through solves.
+- Code: `uq.linear_source_model.LinearSourceModel.log_likelihood`, `uq.linear_source_model.LinearSourceModel.score`, `uq.linear_source_model.LinearSourceModel.fisher_information`, `uq.linear_source_model.SourceData`.
+- Source: derived here from [EQ-MEAS-SRC-012], [EQ-MEAS-OBS-002] and [EQ-MEAS-OBS-003]; the Gaussian density is classical and was not read for this entry.
+
+### EQ-MEAS-SRC-025 — Exact posterior in the parameter space and its log evidence
+
+`Q = S0^-1 + H^T R^-1 H`, `S = Q^-1`, `m = S (S0^-1 m0 + H^T R^-1 y)`, `ln p(y) = ln p(y | m) + ln p(m) - ln N(m; m, S)`.
+
+- Domain: `S0` symmetric positive definite; `Q` is formed in the parameter dimension `p` only.
+- Meaning: the posterior of `theta` for `y = H theta + e`, `e ~ N(0, R)`, equal to that of `inverse.linear_gaussian_posterior` with a dense noise covariance (checked at relative 1e-12), and `p(y)` the density of `N(H m0, R + H S0 H^T)`.
+- Code: `uq.linear_source_model.LinearSourceModel.posterior`, `uq.linear_source_model.LinearSourceModel.posterior_precision`, `uq.linear_source_model.LinearSourceModel.log_prior`, `uq.linear_source_model.LinearSourceModel.log_posterior`.
+- Source: classical, not read for this entry; the same result is registered as [EQ-INV-LG-001] to [EQ-INV-LG-004]. The evidence identity is the usual rearrangement of Bayes' rule at one point.
+
+### EQ-MEAS-SRC-026 — Expected information gain about the parameters or a linear goal
+
+`EIG(C) = 1/2 (ln det C S0 C^T - ln det C S C^T)`, goal `g = C theta`.
+
+- Domain: `C` is `q x p` with `C S0 C^T` positive definite (a zero or redundant goal direction is refused).
+- Meaning: the mutual information between `g` and `y` in nats; for a linear Gaussian model it does not depend on `y`. A goal direction with no data information (for example `theta_2` in a model whose design column is zero) has gain 0 and keeps its prior variance.
+- Code: `uq.linear_source_model.LinearSourceModel.expected_information_gain`, `uq.linear_source_model.GoalInformation`.
+- Source: derived here from [EQ-MEAS-SRC-025]; the scalar case is [EQ-MEAS-DES-006] and the criterion is that of [REF-LINDLEY-1956], not re-read for this entry.
+
+### EQ-MEAS-SRC-027 — Maximum a posteriori point by Newton and by gradient iterations
+
+`grad = H^T R^-1 (y - H theta) - S0^-1 (theta - m0)`; Newton `theta <- theta + Q^-1 grad`; gradient `theta <- theta + grad / L`, `L = max_i sum_j |Q_ij| >= lambda_max(Q)`.
+
+- Domain: stop when `||grad|| <= tol max(1, ||grad_0||)`; the result carries `converged`, the method and the gradient source (analytic, central differences with `h = 1e-5 max(1, |theta_j|)`, or reverse-mode differentiation of the theta-dependent log posterior with `R^-1 r` assembled from solves done before recording).
+- Meaning: the log posterior is quadratic, so one Newton step from any point lands on the maximum, which is the posterior mean of [EQ-MEAS-SRC-025]; the fixed step `1/L` makes the gradient iteration a monotone descent on a quadratic.
+- Code: `uq.linear_source_model.LinearSourceModel.map_estimate`, `uq.linear_source_model.LinearSourceModel.gradient`, `uq.linear_source_model.MapEstimate`.
+- Source: derived here; the reverse-mode gradient is [EQ-AD-REVERSE-001]. The fixed-step descent on a quadratic is classical and was not read for this entry.
+
+### EQ-MEAS-SRC-028 — Allocation of a budget between readings and calibration readings with the model's own covariance
+
+`(n*, k*) = argmax EIG(model(n, k))` over integers `n >= 1`, `k >= 0` with `n c_r + k c_c <= B`, where `model(n, k)` has `n` readings `y = theta + b + e` and `k` calibration readings `c = b + d` sharing the offset source `b`.
+
+- Domain: exhaustive enumeration (the gain is not submodular in the calibration readings: calibration alone has gain 0 and adds gain after a reading); ties within a tolerance are reported and resolved by lower cost, then fewer calibrations.
+- Meaning: the same score as [EQ-MEAS-DES-006], obtained from the structured covariance of the source graph instead of the closed form (agreement checked at 1e-12 over five budgets).
+- Code: `uq.linear_source_model.search_source_allocation`, `uq.linear_source_model.shared_offset_model`, `uq.linear_source_model.SourceAllocation`, `uq.linear_source_model.SourceAllocationSearch`.
+- Source: derived here from [EQ-MEAS-SRC-026] and compared with [EQ-MEAS-DES-006].
+
+## Measurement: units, scales, sources, calibration and conformity (continued)
+
 ### EQ-MEAS-CAL-001 — Ordinary least-squares straight line
 
 `z = a x + b`; `a = S_xz / S_xx`, `b = z_bar - a x_bar`, `s^2 = sum r_i^2 / (n - 2)`, `Var(a) = s^2 / S_xx`, `Var(b) = s^2 (1/n + x_bar^2 / S_xx)`, `Cov(a, b) = -x_bar s^2 / S_xx`.

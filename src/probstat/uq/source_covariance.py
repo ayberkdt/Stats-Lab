@@ -78,6 +78,24 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         """
         return self._ids
 
+    @property
+    def independent_variances(self) -> tuple[float, ...]:
+        """Return the diagonal ``D`` of the observation-scope sources.
+
+        A zero entry means that the observation has no independent error,
+        so that ``Sigma`` may be singular and ``solve`` would leave the
+        Woodbury route for the dense matrix; callers that must stay
+        structured read this before solving.
+
+        Returns:
+            The entries of ``D`` in component order.
+
+        References:
+            [EQ-MEAS-OBS-001]. No mathematical equation is evaluated.
+
+        """
+        return self._d
+
     def subset(self, indices: Sequence[int]) -> SourceGraphCovariance:
         """Return the covariance of the listed components, ids included.
 
@@ -134,24 +152,49 @@ def source_graph_covariance(graph: SourceGraph) -> SourceGraphCovariance:
 
     """
     by_id = {s.source_id: s for s in graph.sources}
-    instances, a = graph.design_matrix()
-    n = len(a)
-    diagonal = [0.0] * n
-    columns: list[int] = []
+    n = len(graph.observations)
+    # One pass over the sensitivities: the dense design matrix of
+    # ``graph.design_matrix()`` has one column per observation-scope source
+    # instance and costs O(n^2) memory, which the structured form avoids.
+    # The coefficients, their accumulation order and the column order are
+    # those of that matrix, so the result is unchanged.
+    column_of: dict[str, int] = {}
     weights: list[float] = []
-    for j, key in enumerate(instances):
+    row_coefficients: list[dict[str, float]] = []
+    for obs in graph.observations:
+        coefficients: dict[str, float] = {}
+        for source_id, sensitivity in obs.sensitivities.items():
+            key = graph._instance(obs, by_id[source_id])
+            coefficients[key] = coefficients.get(key, 0.0) + sensitivity
+            if key not in column_of:
+                column_of[key] = len(column_of)
+        row_coefficients.append(coefficients)
+    diagonal = [0.0] * n
+    shared: dict[str, int] = {}
+    for key in column_of:
         source_id, scope, _ = key.split("|", 2)
         variance = by_id[source_id].standard_uncertainty ** 2
-        if variance == 0.0:
+        if variance == 0.0 or scope == SourceScope.OBSERVATION.value:
             continue
-        if scope == SourceScope.OBSERVATION.value:
-            for i in range(n):
-                diagonal[i] += variance * a[i][j] ** 2
-        else:
-            columns.append(j)
-            weights.append(variance)
-    factor = tuple(tuple(a[i][j] for j in columns) for i in range(n))
-    return SourceGraphCovariance(graph.observation_ids, diagonal, factor, weights)
+        shared[key] = len(shared)
+        weights.append(variance)
+    for i, coefficients in enumerate(row_coefficients):
+        for key, coefficient in coefficients.items():
+            source_id, scope, _ = key.split("|", 2)
+            variance = by_id[source_id].standard_uncertainty ** 2
+            if variance != 0.0 and scope == SourceScope.OBSERVATION.value:
+                diagonal[i] += variance * coefficient**2
+    rank = len(shared)
+    factor = []
+    for coefficients in row_coefficients:
+        row = [0.0] * rank
+        for key, coefficient in coefficients.items():
+            if key in shared:
+                row[shared[key]] = coefficient
+        factor.append(tuple(row))
+    return SourceGraphCovariance(
+        graph.observation_ids, diagonal, tuple(factor), weights
+    )
 
 
 __all__ = ["SourceGraphCovariance", "source_graph_covariance"]
