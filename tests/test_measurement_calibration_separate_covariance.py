@@ -595,7 +595,7 @@ class TestRefusals(unittest.TestCase):
 
 
 class TestEqualCovarianceTest(unittest.TestCase):
-    """The likelihood-ratio statistic, its Monte Carlo null law and its level."""
+    """The likelihood-ratio-form statistic, its null law and p-value uniformity."""
 
     def test_p1_statistic_matches_variance_formula(self) -> None:
         """Scalar case: M recomputed from the sample variances."""
@@ -749,9 +749,10 @@ class TestEqualCovarianceTest(unittest.TestCase):
 
         Bins p <= 0.05, 0.05 < p <= 0.5 and p > 0.5 have probabilities 0.05,
         0.45 and 0.5 exactly; the chi-square statistic (2 df) must stay below
-        its 0.999 quantile. A level of 0.07 or more at 0.05 (a centring or
-        degrees-of-freedom error) gives at least 140 of 2000 in the first bin
-        against 100 expected and fails; the check is seeded.
+        its 0.999 quantile. A level of 0.08 or more at 0.05 (a centring or
+        degrees-of-freedom error) fails on about 98% of seeds (a multinomial
+        simulation by the reviewer: 0.07 fails on 0.67, 0.075 on 0.90, 0.08 on
+        0.98 of seeds); this check is seeded and has that power only.
         """
         reps = 2000
         limit = float(ChiSquare(2).quantile(0.999))
@@ -1046,7 +1047,7 @@ class TestCoverage(unittest.TestCase):
         for v in st.variance_ratio:
             self.assertLess(abs(v - 1.0), 0.35)
 
-    def test_pooling_unequal_covariances_is_inconsistent(self) -> None:
+    def test_pooling_unequal_covariances_undercovers(self) -> None:
         """Regression guard: pooling spreads that differ by 32 times undercovers."""
         st = self._study("pooled", 10, 300, 11)
         self.assertLess(st.coefficient_coverage, 0.93)

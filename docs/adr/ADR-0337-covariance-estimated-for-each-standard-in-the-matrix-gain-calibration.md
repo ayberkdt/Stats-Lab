@@ -72,8 +72,8 @@ tests.
    numerically singular. With `pool` only the pooled matrix must be positive
    definite. NaN, infinite, ragged and overflowing inputs raise `ValueError`.
 4. **Pooling is the user's decision, with a test offered.** `equal_covariance_test`
-   is provided because its arithmetic is checked independently and its level
-   was measured; the fit never pools by itself.
+   is provided because its arithmetic is checked independently and its p-value
+   uniformity was checked; the fit never pools by itself.
 
 ## Consequences
 
@@ -82,7 +82,8 @@ tests.
   weights, and a finite-sample reference for the region of the inverse
   prediction, are not provided.
 - Pooling with unequal true covariances keeps the estimate unbiased and
-  consistent but the stated covariance is wrong at any replicate count (below). A non-rejection of the
+  consistent but the stated covariance is wrong at any replicate count (below). A non-
+  rejection of the
   equal-covariance test does not prove equality.
 - The test of equal covariances assumes normal replicates, and a Monte Carlo
   p-value has an error that shrinks only as `1 / sqrt(B)`. Its level was
@@ -91,7 +92,7 @@ tests.
 ## Verification evidence
 
 No roadmap fixture covers this package. Tests in
-`tests/test_measurement_calibration_separate_covariance.py` (36 tests):
+`tests/test_measurement_calibration_separate_covariance.py` (38 tests):
 
 - equal stated covariances (two channels, two quantities, nine standards, five
   replicates) against `matrix_gain_fit` with error covariance `S / r`, and
@@ -116,7 +117,9 @@ No roadmap fixture covers this package. Tests in
   a zero statistic and p-value 1 for identical sample covariances, rejection
   for spreads differing by a factor of 8 and the uniformity
   of the p-value (`B` = 19, three bins, 2000 data sets at (2, 4, 6), chi-square
-  below its 0.999 quantile), which a level of 0.07 or more at 0.05 would fail;
+  below its 0.999 quantile), which a level of 0.08 or more at 0.05 fails on about 98% of
+  seeds
+  (the reviewer's multinomial simulation; 0.07 fails on about 67%);
   pooling against `replicate_gain_fit(estimator="pooled")` (1e-12) and overflow
   on every path with a message naming the scale;
 - refusals for fewer than `p + 1` replicates, a rank-one pair of channels,
@@ -135,7 +138,10 @@ Measured by seeded simulation (a scratch script calling
 | 10 | 0.9415 | 0.871 | 1.34 | 1.07 | 0.8385 |
 | 30 | 0.95 | 0.930 | 1.07 | 1.02 | 0.8615 |
 
-The Monte Carlo standard error is 0.005 to 0.011. The slope variance ratio at `r` = 3 is heavy-tailed: an independent review run of 40 batches of 2000 replications gave mean 4.42, SD 0.24 and range 4.09 to 5.15, so 4.98 is about 2.4 batch SDs above the typical value. The coverage of the region of
+The Monte Carlo standard error is 0.005 to 0.011. The slope variance ratio at `r` = 3 is
+heavy-tailed: an independent review run of 40 batches of 2000 replications gave mean
+4.42, SD 0.24 and range 4.09 to 5.15, so 4.98 is about 2.3 batch SDs above the typical
+value. The coverage of the region of
 the inverse prediction with estimated weights is 0.825, 0.911, 0.942 and 0.958
 against 0.9445, 0.947, 0.948 and 0.96 with known weights. The known-weight
 coverage is anchored to the nominal level (the Wald region is exact) and is

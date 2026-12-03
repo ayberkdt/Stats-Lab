@@ -70,7 +70,7 @@ and the covariance against a dense solve written in the test, the
 coverage of the stated covariance with known weights (anchored to the nominal
 level within a few Monte Carlo standard errors), the understatement with
 estimated weights (a regression guard of the simulation, not a theorem), the
-level of the equal-covariance test (measured), and the inverse prediction
+uniformity of the equal-covariance p-value, and the inverse prediction
 against central differences of an independent solver.
 
 References:
