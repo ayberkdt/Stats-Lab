@@ -52,10 +52,20 @@ checked by independent routes in the tests.
 3. **Admissibility.** The predictor `A - K C` must be stable at the start and
    at every accepted iterate (its characteristic polynomial is `z^n + sum
    c_i z^(n-i)` with `c = a + K`, tested by the Schur-Cohn recursion); `A`
-   itself may be unstable. An unstable predictor is refused, never evaluated.
+   itself may be unstable. An unstable predictor is refused, never evaluated,
+   up to rounding (the Schur-Cohn test acts on floating-point coefficients).
 4. **Acceptance and convergence** follow `measurement.box_jenkins`: a step is
-   accepted when the criterion does not increase (no relative slack), and the
-   loop stops when the largest step component is at most `tolerance`.
+   accepted when the criterion does not increase (no relative slack). Unlike
+   the first version of both modules, convergence is tested on the full,
+   undamped Gauss-Newton step (largest component at most `tolerance`), not on
+   the halved step: when the stability test cuts the step to at most
+   `tolerance` while the full step is larger, the iterate is on the stability
+   boundary, is not stationary and has no valid covariance, and the fit is
+   refused with a message that says so (found by review: seeds 106 and 117 of
+   the order-3 candidates below returned a fit with a relative score of about
+   `2e-2`). The same rule is applied to `measurement.box_jenkins`, whose
+   earlier rule returned a fit with a relative score of 0.119 for seed 23,
+   orders `(1, 1, 2, 1)`.
 5. **Step by normal equations.** The step solves `J^T J delta = -J^T e` by
    Cholesky and falls back to the Householder QR of `J` when `J^T J` is not
    positive definite in floating point; the rank test and the covariance at the
@@ -73,14 +83,22 @@ checked by independent routes in the tests.
 ## Consequences
 
 - The estimate is a local minimizer from the ARX start. An order above the
-  true one is expected to be poorly conditioned; in the order-selection study
-  the order-3 candidate converged on all 40 records.
+  true one is expected to be poorly conditioned: in the order-selection study
+  the order-3 candidate was fitted on 38 of 40 records and refused on the
+  stability boundary on two (seeds 106 and 117).
+- The ARX start can itself be refused (for example a single-sinusoid input and
+  `n = 3`); the message says that the start came from the ARX fit and asks for
+  `initial`.
+- At the default `tolerance = 1e-10` and `max_iter = 100` a too-small order
+  often does not converge and is listed in `failures` rather than scored (the
+  reviewer saw 6 of 12 order-1 fits on seeds 100 to 111 unconverged in 150
+  iterations); pass a looser `tolerance` or a larger `max_iter`.
 - A misspecified (too small) order can converge slowly: two of the 40 order-1
-  fits were refused for not converging in 150 iterations and are listed in
-  `failures`.
-- One fit of 400 samples took 0.21 s for `n = 2` (16 iterations) on the
+  fits (seeds 112 and 117) were refused for not converging in 150 iterations
+  and are listed in `failures`.
+- One fit of 400 samples took 0.12 s for `n = 2` (17 iterations) on the
   development machine; a selection over `n = 1 .. 3` at `tolerance = 1e-4`,
-  `max_iter = 150` took 6.0 s for 12 records and 24.0 s for 40.
+  `max_iter = 150` took 3.7 s for 12 records and 18.5 s for 40.
 - Not provided: the items of decision 6.
 
 ## Verification evidence
@@ -108,35 +126,42 @@ without the `FX-` prefix):
   written in the test at relative `1.8e-16` (`n = 2` with `D`) and `2.0e-16`
   (`n = 3`), and central differences of step `1e-6` at relative `1.1e-10` and
   `1.4e-10`.
-- `n1-armax` (check 1): `n = 1`, `D = 0`, 300 samples: the fit (13
+- `n1-armax` (check 1): `n = 1`, `D = 0`, 300 samples: the fit (12
   iterations) and an independent ARMAX(1, 1, 1) minimization with
   central-difference Jacobians (16 iterations, started elsewhere) agree on the
-  mapped parameters within `3.4e-11`, on the sum of squares (73.6445), on the
-  fitted predictions within `8.2e-11`; the fitted errors equal the
-  `box_jenkins` recursion with `F = D = A` at `8.9e-16`; the mapped covariance
-  equals `s^2 (J^T J)^-1` of the ARMAX Jacobian at relative `1.6e-10`. The
+  mapped parameters within `5.9e-11`, on the sum of squares (73.6445), on the
+  fitted predictions within `1.4e-10`; the fitted errors equal the
+  `box_jenkins` recursion with `F = D = A` at `7.8e-16`; the mapped covariance
+  equals `s^2 (J^T J)^-1` of the ARMAX Jacobian at relative `1.7e-10`. The
   extended-least-squares `armax_fit` is a different estimator (largest
   parameter difference `0.0152` here) and is not asserted equal.
-- `stationarity`: `n = 2`, seed 101: 16 iterations, `J^T e` is `1.4e-11` of
+- `stationarity`: `n = 2`, seed 101: 17 iterations, `J^T e` is `3.2e-12` of
   `||J|| ||e||`, the criterion is larger at all 12 displacements of `1e-3`
   (smallest increase `1.14e-4` on `105.578`), the covariance equals `s^2` times
-  a dense inverse at relative `7.4e-15`; with `D = 0.7` and `discard = 10` the
+  a dense inverse at relative `8.4e-15`; with `D = 0.7` and `discard = 10` the
   seven estimates lie within `1.07` standard errors of the truth.
 - `wald-study` (check 2): 40 seeded records of 400 samples of the second-order
   model (`tolerance = 1e-7`): all six estimates within 4 reported standard
   errors in 40 of 40 records (largest `3.21`), coverage of the 95 % intervals
-  `0.95`, `0.90`, `0.925`, `0.925`, `1.0`, `0.975` (required within four Monte
-  Carlo errors `0.034` of 0.95, two-sided), spread over root mean square
+  `0.95`, `0.90`, `0.925`, `0.925`, `1.0`, `0.975` (the test requires only the lower
+  side, at least 0.95 minus four Monte Carlo errors `0.034`, because the upper
+  side exceeds 1 and cannot fail), spread over root mean square
   reported standard error `0.991`, `1.096`, `0.970`, `1.098`, `0.888`, `1.011`
-  (required in `[0.6, 1.4]`, two-sided).
+  (required in `[0.6, 1.4]`, two-sided; with all reported errors multiplied by
+  1.5 the ratios would be `0.661`, `0.730`, `0.646`, `0.732`, `0.592`, `0.674`,
+  so a factor of 1.5 is detected on these seeds only through the fifth
+  parameter, and a factor above about 1.67 too large or 1.4 too small is
+  detected in expectation).
 - `selection-study` (check 3): grid `n = 1 .. 3` (a candidate above the true
   order 2). On all 40 records (`tolerance = 1e-4`, `max_iter = 150`; the test
   runs the first 12 for time): BIC selects `n = 2` in 40 of 40, AIC and AICc in
   35 of 40 (the other 5 select `n = 3`), none selects `n = 1`, the order-3
-  candidate was fitted on 40 of 40 records and two order-1 fits were refused
+  candidate was fitted on 38 of 40 records (refused on the stability boundary
+  on seeds 106 and 117) and two order-1 fits (seeds 112 and 117) were refused
   for non-convergence. In the 12 records of the test all three criteria select
-  `n = 2` in 12 of 12 and `RSS(3) / RSS(2) - 1` lies between `-0.0149` and
-  `-0.00047`. The criteria are recomputed from the residuals at relative
+  `n = 2` in 12 of 12, the order-3 candidate is fitted on 11 (refused on seed
+  106), every fitted candidate has a relative score below `1e-3` (largest
+  `1.3e-4`) and `RSS(3) / RSS(2) - 1` lies between `-0.0149` and `-0.00047`. The criteria are recomputed from the residuals at relative
   `1e-12`.
 - `refusals` (check 4): an unstable predictor (`c = -1.5`) is refused by the
   errors, the sensitivities and a fit start; `c = -1` is refused as a start;
@@ -147,3 +172,12 @@ without the `FX-` prefix):
   the module restored): a flipped sign of the `K` columns, `c = a - K` in the
   map, a missing `a_i` term in the `D` column, and reported standard errors
   scaled by 1.5 or by 0.6 (the last two by the Wald study).
+- `boundary`: seed 106 fitted with `n = 3` is refused with a message that names
+  the stability boundary, the selection lists order 3 in `failures` with that
+  message, and the order-2 fit of the same record has a relative score below
+  `1e-9`. `measurement.box_jenkins` has the same test (seed 23, 200 samples,
+  orders `(1, 1, 2, 1)`, `tolerance = 1e-8`), where the earlier rule returned a
+  fit with a root of `D` at modulus `0.9999999996` and a relative score of
+  0.119.
+- A refused ARX start (single-sinusoid input, `n = 3`) names the ARX fit and
+  asks for `initial`.

@@ -31,6 +31,7 @@ from collections.abc import Sequence
 
 from probstat.linalg import determinant, inverse_spd, solve_spd
 from probstat.measurement import (
+    StateSpaceFit,
     armax_to_state_space,
     box_jenkins_prediction_errors,
     canonical_state_space,
@@ -255,6 +256,36 @@ def sse(errors: Sequence[float], discard: int = 0) -> float:
 
     """
     return math.fsum(v * v for v in errors[discard:])
+
+
+def relative_score(y: Sequence[float], u: Sequence[float], fit: StateSpaceFit) -> float:
+    """Return ``||J^T e|| / (||J|| ||e||)`` of a fit with ``D = 0``.
+
+    ``J`` and ``e`` come from the public sensitivities and prediction errors at
+    the fitted parameters over all samples.
+
+    Args:
+        y: Output samples.
+        u: Input samples.
+        fit: A fit without feedthrough.
+
+    Returns:
+        The relative score.
+
+    References:
+        [EQ-MEAS-SIG-153]. No mathematical equation is evaluated.
+
+    """
+    p = 3 * fit.order
+    jac = [r[:p] for r in state_space_sensitivities(y, u, fit.a, fit.b, fit.k, 0.0)]
+    err = state_space_prediction_errors(y, u, fit.a, fit.b, fit.k, 0.0)
+    score = [
+        math.fsum(r[j] * v for r, v in zip(jac, err, strict=True)) for j in range(p)
+    ]
+    jn = math.sqrt(math.fsum(v * v for r in jac for v in r))
+    return math.sqrt(math.fsum(v * v for v in score)) / (
+        jn * math.sqrt(math.fsum(v * v for v in err))
+    )
 
 
 def matmul(left: list[list[float]], right: list[list[float]]) -> list[list[float]]:
@@ -789,7 +820,7 @@ class FitTests(unittest.TestCase):
             for j in range(6):
                 want = s2 * dense[i][j]
                 self.assertLessEqual(
-                    abs(fit.covariance[i][j] - want), 1e-9 * abs(want) + 1e-15
+                    abs(fit.covariance[i][j] - want), 1e-12 * abs(want) + 1e-15
                 )
 
     def test_feedthrough_and_discard(self) -> None:
@@ -926,14 +957,21 @@ class StudyTests(unittest.TestCase):
         deviation 0.5, seeds ``100 .. 139``, ``tolerance = 1e-7``. Required: no
         fit refused; at least 38 of the 40 records have all six estimates
         within 4 reported standard errors of the truth; the 95 % Student-t
-        intervals of each parameter cover within four Monte Carlo errors
-        ``sqrt(0.95 * 0.05 / 40)`` of 0.95 (two-sided); and the standard
+        intervals of each parameter cover at least ``0.95`` minus four Monte
+        Carlo errors ``sqrt(0.95 * 0.05 / 40)`` (a lower check only: the upper
+        side ``0.95 + 0.138`` exceeds 1 and cannot fail, so over-coverage is
+        caught by the spread ratio below, not here); and the standard
         deviation of the 40 estimates of each parameter divided by the root
         mean square of its 40 reported standard errors lies in ``[0.6, 1.4]``
         (a standard deviation of 40 Gaussian estimates has a relative error
         of about ``1 / sqrt(2 * 39) = 0.11``, so the band is about 3.6 such
-        errors wide on each side of 1; a reported standard error wrong by a
-        factor of 1.5 or more, too large or too small, fails).
+        errors wide on each side of 1; it rejects, in expectation, a reported
+        standard error that is too
+        small by a factor above about 1.4 (ratio above 1.4) or too large by a
+        factor above about 1.67 (ratio below 0.6); with the ratios of these
+        seeds a factor of 1.5 too large is caught only through one parameter
+        whose ratio 0.888 becomes 0.592, so it is not a guaranteed detection.
+        The ``within 4`` criterion is loose and adds little).
 
         References:
             [EQ-MEAS-SIG-153]. No mathematical equation is evaluated.
@@ -960,7 +998,7 @@ class StudyTests(unittest.TestCase):
         self.assertGreaterEqual(within, 38)
         mcse = math.sqrt(0.95 * 0.05 / records)
         for count in hits:
-            self.assertLess(abs(count / records - 0.95), 4.0 * mcse)
+            self.assertGreater(count / records, 0.95 - 4.0 * mcse)
         for est, err in zip(estimates, errors, strict=True):
             mean = math.fsum(est) / records
             spread = math.sqrt(math.fsum((x - mean) ** 2 for x in est) / (records - 1))
@@ -974,7 +1012,10 @@ class StudyTests(unittest.TestCase):
         The grid has a candidate above the true order 2. On the first 12 of the
         records of the Wald study (seeds ``100 .. 111``, ``tolerance = 1e-4``,
         ``max_iter = 150``): the order-3 candidate is fitted (not refused) on
-        at least 10 records, BIC selects ``n = 2`` on at least 10 of the 12,
+        at least 10 records (it is refused on the stability boundary on seed
+        106), every fitted candidate has a relative score ``||J^T e|| / (||J||
+        ||e||)`` below ``1e-3`` (the boundary points of the old stopping rule
+        had ``2e-2``), BIC selects ``n = 2`` on at least 10 of the 12,
         and no criterion selects ``n = 1``; where both ``n = 2`` and ``n = 3``
         are fitted the order-3 sum of squares is at most that of order 2 times
         ``1 + 1e-3`` (the order-2 model is a limit of the order-3 family, so a
@@ -999,6 +1040,8 @@ class StudyTests(unittest.TestCase):
             for name in ("aic", "aicc", "bic"):
                 self.assertNotEqual(sel.selected(name), 1)
             bic_two += sel.selected("bic") == 2
+            for cand in sel.candidates:
+                self.assertLess(relative_score(y, u, cand.fit), 1e-3)
             by_order = {c.order: c for c in sel.candidates}
             with_three += 3 in by_order
             if 2 in by_order and 3 in by_order:
@@ -1022,6 +1065,53 @@ class StudyTests(unittest.TestCase):
                         self.assertLessEqual(abs(got - value), 1e-12 * abs(value))
         self.assertGreaterEqual(with_three, 10)
         self.assertGreaterEqual(bic_two, 10)
+
+    def test_stability_boundary_is_not_a_converged_fit(self) -> None:
+        """Oracle ``boundary``: a step cut by the stability test is refused.
+
+        Seed 106 (order-2 truth, 400 samples) fitted with ``n = 3``: the full
+        Gauss-Newton step leaves the stable region and the halved step falls to
+        about ``1e-11``, which a stopping rule on the halved step reports as
+        convergence (relative score ``2e-2``, a root of ``Cn`` at modulus
+        ``1 - 1e-12``, a Wald covariance returned). The fit must be refused with
+        a message that names the stability boundary, the same record in the
+        order selection must list order 3 in ``failures`` with that message and
+        not among the candidates, and starting from a stationary order-2
+        estimate with the same stopping rule still converges.
+
+        References:
+            [EQ-MEAS-SIG-153]. No mathematical equation is evaluated.
+
+        """
+        y, u, _ = record(106)
+        with self.assertRaises(ValueError) as caught:
+            state_space_fit(y, u, 3)
+        self.assertIn("stability boundary", str(caught.exception))
+        sel = select_state_space_order(y, u, 3, tolerance=1e-4, max_iter=150)
+        self.assertEqual([c.order for c in sel.candidates], [1, 2])
+        self.assertEqual([o for o, _ in sel.failures], [3])
+        self.assertIn("stability boundary", sel.failures[0][1])
+        good = state_space_fit(y, u, 2)
+        self.assertLessEqual(good.last_change, 1e-10)
+        self.assertLess(relative_score(y, u, good), 1e-9)
+
+    def test_arx_start_refusal_is_named(self) -> None:
+        """Oracle ``refusals``: a refused ARX start says so.
+
+        A single-sinusoid input cannot excite an order-3 ARX regression; the
+        error names the ARX fit that provides the start and asks for ``initial``.
+
+        References:
+            [EQ-MEAS-SIG-153]. No mathematical equation is evaluated.
+
+        """
+        u = [math.sin(0.3 * t) for t in range(300)]
+        e = [0.1 * math.sin(1.7 * t * t) for t in range(300)]
+        y = simulate_ss(A2, B2, K2, 0.0, u, e)
+        with self.assertRaises(ValueError) as caught:
+            state_space_fit(y, u, 3)
+        self.assertIn("ARX fit that provides the start", str(caught.exception))
+        self.assertIn("initial", str(caught.exception))
 
     def test_selection_validation(self) -> None:
         """Bad bounds, resolution and discard are refused by the selection.

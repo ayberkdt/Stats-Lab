@@ -46,7 +46,11 @@ recursion with every sample before ``k = 0`` equal to zero (checked in the
 tests to rounding against an ARMAX recursion and against
 :func:`probstat.measurement.box_jenkins.box_jenkins_prediction_errors` with
 ``F = D = A``). A parameter vector whose ``A - K C`` has an eigenvalue on or
-outside the unit circle is refused, never evaluated [EQ-MEAS-SIG-151].
+outside the unit circle is refused, never evaluated, up to rounding: the test
+is the Schur-Cohn recursion on the floating-point coefficients of ``z^n + sum
+c_i z^(n-i)``, and coefficients built from a root exactly on the circle can
+land just inside (measured by the reviewer on 5576 of 20000 such polynomials)
+[EQ-MEAS-SIG-151].
 
 **Sensitivities** (derived here, two ways). Differentiating the predictor
 with ``F = A - K C`` and ``G = B - K D`` gives ``d x^_(k+1) / d theta_j = F d
@@ -66,21 +70,30 @@ separately, at relative ``1e-11`` and with central differences
 
 **Fit.** Gauss-Newton with step halving on ``sum e_k^2``: each step solves ``J
 delta = -e`` and is halved until the criterion does not increase (no relative
-slack) and the predictor is stable; the loop stops when the largest step
-component is at most ``tolerance`` and is refused when no step helps, when ``J``
-is rank deficient or when it has not converged. The step is computed from the
-normal equations ``J^T J delta = -J^T e`` by Cholesky (much cheaper than a QR
-factorization of the ``N x p`` matrix); when ``J^T J`` is not positive
-definite in floating point the Householder QR of ``J`` is used instead and
-refuses a rank-deficient ``J``.
-The rank test and the
-covariance at the final estimate always use the QR. The start is the ARX fit of
-the same record (``c = 0``, i.e. ``K = -a``, for which ``A - K C`` is nilpotent
-and the start is always admissible) mapped by :func:`armax_to_state_space`,
-unless ``initial`` is given; it is biased for coloured disturbance and is only
-a start. The covariance is ``s^2 (J^T J)^-1`` with ``s^2 = SSE / (n_rows -
-p)`` and Student-t intervals on ``n_rows - p`` degrees of freedom, as in
-:func:`probstat.measurement.box_jenkins.box_jenkins_fit` [EQ-MEAS-SIG-153].
+slack) and the predictor is stable. Convergence means that the full, undamped
+step has largest component at most ``tolerance`` (testing the halved step would
+report convergence when the stability test shrinks the step to nothing). When
+the stability test cuts an iteration's step to at most ``tolerance`` while the
+full step is larger, the iterate is on the stability boundary of ``A - K C``,
+is not stationary and has no valid Wald covariance: the fit is refused with a
+message that says so (an order above the true one tends to do this, as the
+roots of ``Cn`` pile up on the unit circle). The fit is also refused when no
+step of at least ``2^-30`` of the full step decreases the criterion, when ``J``
+is rank deficient at the estimate or when ``max_iter`` is reached. The step is
+computed from the normal equations ``J^T J delta = -J^T e`` by Cholesky (much
+cheaper than a QR factorization of the ``N x p`` matrix); when ``J^T J`` is not
+positive definite in floating point the Householder QR of ``J`` is used instead
+and refuses a rank-deficient ``J``. The rank test and the covariance at the
+final estimate always use the QR. The start is the ARX fit of the same record
+(``c = 0``, i.e. ``K = -a``, for which ``A - K C`` is nilpotent, so the
+predictor of the start is stable) mapped by :func:`armax_to_state_space`,
+unless ``initial`` is given; the ARX regression itself can be refused (for
+example a rank-deficient regression for a single-sinusoid input), and the fit
+then raises a ``ValueError`` that says the start came from the ARX fit. The
+start is biased for coloured disturbance and is only a start. The covariance is
+``s^2 (J^T J)^-1`` with ``s^2 = SSE / (n_rows - p)`` and Student-t intervals on
+``n_rows - p`` degrees of freedom, as in :func:`probstat.measurement.
+box_jenkins.box_jenkins_fit` [EQ-MEAS-SIG-153].
 
 **Order selection.** :func:`select_state_space_order` fits ``n = n_min ..
 n_max`` on one common sample and scores AIC, AICc and BIC with :func:`probstat.
@@ -109,9 +122,10 @@ differences), the ``n = 1``, ``D = 0`` fit (an independent ARMAX(1, 1, 1)
 minimization with finite-difference Jacobians, equal estimates, sums of
 squares, predictions and covariance), stationarity, the dense covariance and
 the local minimum, the fit with ``D`` and ``discard``, 40 seeded records of a
-second-order model (estimates within 4 reported standard errors, two-sided
-coverage, two-sided ratio of the spread to the reported errors), 12 seeded
-records of order selection on a grid with a candidate above the true order,
+second-order model (estimates within 4 reported standard errors, a lower
+bound on the coverage, two-sided ratio of the spread to the reported errors), 12 seeded
+records of order selection on a grid with a candidate above the true order
+(score of every fitted candidate, and the boundary case that must be refused),
 and the refusals (unstable predictor, bad integers, short or unexcited
 records, non-convergence).
 
@@ -120,8 +134,10 @@ identifiability of the canonical form, the prediction-error method. Derived
 here and tested by independent routes: the ARMAX map, the predictor, the
 sensitivities, the start and the use of the criteria.
 
-Complexity: ``O(iterations N p n)`` time for the filtering and ``O(N p^2)`` for
-the QR of one iteration, ``O(N p)`` memory.
+Complexity: per iteration ``O(N n)`` for the three scalar filters and the
+state recursion, ``O(N p)`` to build the Jacobian and ``O(N p^2)`` for the Gram
+matrix of the normal equations; one Householder QR (``O(N p^2)``) at the
+estimate, ``O(N p)`` memory.
 
 References:
     [EQ-MEAS-SIG-050], [EQ-MEAS-SIG-133], [EQ-MEAS-SIG-142],
@@ -792,15 +808,25 @@ def _arx_start(
         The starting vector.
 
     Raises:
-        ValueError: If the ARX regression is refused.
+        ValueError: If the ARX regression is refused (the message says so).
 
     References:
         [EQ-MEAS-SIG-029], [EQ-MEAS-SIG-150], [EQ-MEAS-SIG-153].
 
     """
-    arx = arx_fit(
-        ys, us, n, n + 1 if feed else n, 0 if feed else 1, rank_tolerance=rank_tolerance
-    )
+    try:
+        arx = arx_fit(
+            ys,
+            us,
+            n,
+            n + 1 if feed else n,
+            0 if feed else 1,
+            rank_tolerance=rank_tolerance,
+        )
+    except ValueError as exc:
+        raise ValueError(
+            f"the ARX fit that provides the start was refused ({exc}); pass `initial`"
+        ) from exc
     a, bk, kk, d = armax_to_state_space(arx.a, arx.b, [0.0] * n, 0 if feed else 1)
     return [*a, *bk, *kk, d] if feed else [*a, *bk, *kk]
 
@@ -869,11 +895,16 @@ def state_space_fit(
 ) -> StateSpaceFit:
     """Fit a canonical innovations-form state-space model by prediction error.
 
-    Each Gauss-Newton step solves ``J delta = -e`` by Householder QR with the
-    sensitivities of :func:`state_space_sensitivities` and is halved until the
-    criterion ``sum e_k^2`` (over ``k >= discard``) does not increase and
-    ``A - K C`` is stable. The start is the mapped ARX fit unless ``initial`` is
-    given. The covariance is ``s^2 (J^T J)^-1`` [EQ-MEAS-SIG-153].
+    Each Gauss-Newton step solves ``J delta = -e`` for the sensitivities of
+    :func:`state_space_sensitivities` (normal equations by Cholesky, Householder
+    QR if they are not positive definite) and is halved until the criterion
+    ``sum e_k^2`` (over ``k >= discard``) does not increase and ``A - K C`` is
+    stable. Convergence means that the full, undamped step has largest component
+    at most ``tolerance``; an iteration whose step is cut to at most
+    ``tolerance`` by the stability test while the full step is larger is refused
+    as stopped on the stability boundary. The start is the mapped ARX fit unless
+    ``initial`` is given. The covariance is ``s^2 (J^T J)^-1``
+    [EQ-MEAS-SIG-153].
 
     Args:
         y: Output samples.
@@ -893,8 +924,9 @@ def state_space_fit(
         ValueError: If an argument is invalid (a bool or non-integer count, a
             negative count), the record is too short, the start (or the ARX fit
             that provides it) is refused or has an unstable predictor, the
-            sensitivity matrix is rank deficient, no step decreases the
-            criterion, or the iteration has not converged.
+            sensitivity matrix is rank deficient, no step (of at least 2^-30 of
+            the full step) decreases the criterion, the iteration stops on the
+            stability boundary of ``A - K C``, or it has not converged.
 
     Equation:
         [EQ-MEAS-SIG-151], [EQ-MEAS-SIG-152], [EQ-MEAS-SIG-153].
@@ -948,31 +980,41 @@ def state_space_fit(
     sse = criterion(theta)
     if not math.isfinite(sse):
         raise ValueError("the prediction errors of the start diverge")
-    iterations, change = 0, math.inf
-    while change > tolerance:
-        if iterations >= max_iter:
-            raise ValueError(
-                f"Gauss-Newton did not converge in {max_iter} iterations "
-                f"(last step {change:.3g})"
-            )
+    iterations = 0
+    while True:
         e, cols = _evaluate(ys, us, theta, n, feedthrough, sensitivities=True)
         delta = _gauss_newton_step(
             [c[discard:] for c in cols], e[discard:], names, rank_tolerance
         )
-        step = 1.0
+        change = max(abs(dx) for dx in delta)
+        if change <= tolerance:
+            break
+        if iterations >= max_iter:
+            raise ValueError(
+                f"Gauss-Newton did not converge in {max_iter} iterations "
+                f"(last full step {change:.3g})"
+            )
+        step, unstable = 1.0, False
         while True:
             cand = [x + step * dx for x, dx in zip(theta, delta, strict=True)]
             if state_space_predictor_stable(cand[:n], cand[2 * n : 3 * n]):
                 cand_sse = criterion(cand)
                 if cand_sse <= sse:
                     break
+            else:
+                unstable = True
             step *= 0.5
             if step < 2.0**-30:
                 raise ValueError("no Gauss-Newton step decreases the criterion")
-        change = step * max(abs(dx) for dx in delta)
+        if unstable and step * change <= tolerance:
+            raise ValueError(
+                "the iteration stopped on the stability boundary of the "
+                "predictor A - K C (the stability test, not the criterion, "
+                f"limits the step; full step {change:.3g}): the estimate is "
+                "not stationary and has no valid covariance; try a smaller order"
+            )
         theta, sse = cand, cand_sse
         iterations += 1
-    e, cols = _evaluate(ys, us, theta, n, feedthrough, sensitivities=True)
     qr = householder_qr(
         tuple(zip(*[c[discard:] for c in cols], strict=True)),
         rank_tolerance=rank_tolerance,
