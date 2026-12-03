@@ -1851,6 +1851,32 @@ child seed is the mix of the parent seed XOR the mixed key.
   `foundations.RandomStream`.
 - Source: [REF-STEELE-LEA-FLOOD-2014].
 
+### EQ-RNG-BLOCK-001 — Indexed block streams and canonical merge tree
+
+`s_i = D(root, "block", i)` for logical block `i = 0, ..., K - 1`, with `D` the
+path rule of EQ-RNG-SPLITMIX-001; `K = ceil(N / B)` blocks cover `N` samples in
+half-open ranges `[iB, min((i + 1)B, N))`; the reduction of block results
+`r_0, ..., r_(K-1)` is the pairwise tree `L_0 = (r_i)`,
+`L_(j+1)[m] = c(L_j[2m], L_j[2m + 1])` with an odd last entry carried up.
+
+- Domain: non-negative integer `root`, `N >= 0`, `B >= 1`, `K >= 0`; `c` any
+  binary function of two block results.
+- Meaning: the seed, and hence the draws, of a block depend on the root and
+  the block index only, so the samples are identical under any worker count,
+  executor and completion order; the association of a floating-point
+  reduction depends only on `K`. The rule is derived here as a use of the
+  seed path rule (versioned name `splitmix64-derive_seed(root,'block',index)-v1`)
+  and is a convention of this library; it is not claimed to reproduce any
+  published parallel generator, and the block streams are independent by
+  construction of the hashing, not by a proof.
+- Code: `foundations.parallel_executor.block_seed`,
+  `foundations.parallel_executor.block_stream`,
+  `foundations.parallel_executor.block_ranges`,
+  `foundations.parallel_executor.merge_tree`,
+  `foundations.parallel_executor.run_blocks`.
+- Source: derived here from [EQ-RNG-SPLITMIX-001]; SplitMix64 itself from
+  [REF-STEELE-LEA-FLOOD-2014].
+
 ### EQ-SAMP-INV-001 — Inverse-transform sampling
 
 `X = F^-1(U)` with `U ~ Uniform(0,1)` has CDF `F`.
