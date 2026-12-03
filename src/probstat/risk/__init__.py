@@ -194,6 +194,10 @@ from .conformity_polytope_lot import (
     PolytopeLotRisks,
     polytope_lot_risks,
 )
+from .conformity_polytope_lot_exchangeable import (
+    ExchangeablePolytopeLotRisks,
+    polytope_lot_risks_exchangeable,
+)
 from .conformity_polytope_lot_shared import (
     SharedErrorPolytopeLotRisks,
     polytope_lot_risks_shared_error,
@@ -473,6 +477,8 @@ __all__ = [
     "polytope_lot_risks",
     "SharedErrorPolytopeLotRisks",
     "polytope_lot_risks_shared_error",
+    "ExchangeablePolytopeLotRisks",
+    "polytope_lot_risks_exchangeable",
     "BanditRun",
     "bernoulli_bandit",
     "HalvingRound",
