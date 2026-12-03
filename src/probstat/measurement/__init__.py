@@ -507,6 +507,7 @@ from .earth_time import (
     ut2_minus_ut1,
     utc_to_earth_time,
 )
+from .functional_band import MeanBand, simultaneous_mean_band
 from .fusion import (
     CovarianceIntersection,
     FusionResult,
@@ -1128,6 +1129,13 @@ from .quantitative_structure import (
     monotonicity_count,
     simulate_additive_violations,
     thomsen_count,
+)
+from .ratio_interval import (
+    RatioConfidenceInterval,
+    RatioCoverage,
+    ratio_interval_coverage,
+    ratio_score_interval,
+    ratio_score_statistic,
 )
 from .records import (
     REQUIRED_COLUMNS,
@@ -2302,4 +2310,11 @@ __all__ = [
     "restricted_ratio_proportions",
     "LeakagePermutationResult",
     "leakage_permutation_test",
+    "RatioConfidenceInterval",
+    "RatioCoverage",
+    "ratio_interval_coverage",
+    "ratio_score_interval",
+    "ratio_score_statistic",
+    "MeanBand",
+    "simultaneous_mean_band",
 ]
