@@ -1354,6 +1354,16 @@ from .oot_survival import (
     weibull_interval,
     weibull_loglikelihood,
 )
+from .output_error_order import (
+    OutputErrorCandidate,
+    OutputErrorCriteria,
+    OutputErrorOrderSelection,
+    SelectionFrequency,
+    asymptotic_overfit_probability,
+    output_error_criteria,
+    select_output_error_order,
+    selection_frequencies,
+)
 from .polynomial import (
     CalibrationPrediction,
     PolynomialCalibration,
@@ -1470,6 +1480,14 @@ from .records import (
     IndicationTable,
     read_indications_csv,
     records_to_csv,
+)
+from .reference_response import (
+    KnownReferenceResponse,
+    ReferenceResponse,
+    SineReferenceResponse,
+    known_reference_response,
+    reference_response,
+    sine_reference_response,
 )
 from .reliability import (
     CohenKappa,
@@ -1717,6 +1735,20 @@ from .unscented_smoother import (
 )
 
 __all__ = [
+    "OutputErrorCandidate",
+    "OutputErrorCriteria",
+    "OutputErrorOrderSelection",
+    "SelectionFrequency",
+    "asymptotic_overfit_probability",
+    "output_error_criteria",
+    "select_output_error_order",
+    "selection_frequencies",
+    "KnownReferenceResponse",
+    "ReferenceResponse",
+    "SineReferenceResponse",
+    "known_reference_response",
+    "reference_response",
+    "sine_reference_response",
     "ExtrapolatedTime",
     "SteppedClockModel",
     "fit_stepped_clock_model",
