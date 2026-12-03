@@ -36,7 +36,9 @@ Programs and errors
     :class:`NonDifferentiableError` (a ``ValueError``, which the samplers read
     as "outside the support"). Kinks with bounded one-sided derivatives use
     the forward-mode convention: derivative 0 at ``abs(0)`` and at
-    ``hypot(0, ..., 0)`` (an element of the subdifferential).
+    ``hypot(0, ..., 0)`` (an element of the subdifferential); inside
+    :func:`~probstat.numerics.strict_kinks` those two raise
+    :class:`NonDifferentiableError` instead (ADR-0343).
 
 Implementation notes
     Nodes store parent *indices*, never references to other variables, and
@@ -56,6 +58,7 @@ from typing import cast
 
 from probstat.foundations.validation import require_finite_real
 
+from ._kink_policy import NonDifferentiableError, kink_refusal, strict_kinks_active
 from .autodiff import (
     _LOG_TEN,
     _LOG_TWO,
@@ -101,20 +104,6 @@ _ONE: tuple[Scalar, ...] = (1.0,)
 _MINUS_ONE: tuple[Scalar, ...] = (-1.0,)
 _ONE_ONE: tuple[Scalar, ...] = (1.0, 1.0)
 _ONE_MINUS_ONE: tuple[Scalar, ...] = (1.0, -1.0)
-
-
-class NonDifferentiableError(ValueError):
-    """A reverse-mode operation was evaluated where its derivative is unbounded.
-
-    Raised during the recording pass, for example by ``admath.sqrt(v)`` at
-    ``v = 0``. It subclasses ``ValueError`` so that code mapping numerical
-    domain errors to ``-inf`` (the HMC/NUTS targets, the PPL log-density)
-    treats the point as outside the support.
-
-    References:
-        [REF-GRIEWANK-WALTHER-2008, Chapter 14].
-
-    """
 
 
 def _not_differentiable(operation: str, point: object) -> NonDifferentiableError:
@@ -565,6 +554,8 @@ class ReverseVariable(_TapeOperand):
             return self
         if primal < 0.0:
             return -self
+        if strict_kinks_active():
+            raise kink_refusal("abs", primal)
         return self._unary(cast(Scalar, abs(self.value)), 0.0)
 
     def __add__(self, other: float | ReverseVariable) -> ReverseVariable:
@@ -1094,6 +1085,8 @@ def _record_hypot(coordinates: Sequence[object]) -> ReverseVariable:
     value = _hypot(*values)
     parents = tuple(index for _, index in variables)
     if _primal(value) == 0.0:
+        if strict_kinks_active():
+            raise kink_refusal("hypot", _primal(value))
         zero: tuple[Scalar, ...] = tuple(0.0 for _ in variables)
         return tape.push(value, parents, zero)
     partials = tuple(values[position] / value for position, _ in variables)

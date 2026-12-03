@@ -17,6 +17,10 @@ Main entry points:
     ``derivative``: exact forward-mode derivative of a scalar function.
     ``reverse_gradient``: reverse-mode gradient whose cost does not grow
         with the dimension.
+    ``jacobian_vector_product``: ``J v`` from one forward pass, with
+        ``value_and_vjp`` and ``value_and_hvp`` for the reverse products and
+        ``strict_kinks`` to make ``abs`` at 0 raise instead of returning 0
+        (experimental; ADR-0343).
     ``GradientEvaluator``: value-and-gradient oracle that chooses between
         the differentiation modes.
     ``integrate_to_event``: fixed-step explicit Euler, Heun, or RK4
@@ -77,6 +81,13 @@ from .autodiff import (
     value_gradient_and_hessian,
 )
 from .de_transforms import exp_sinh, sinh_sinh, tanh_sinh_interval
+from .derivative_products import (
+    DerivativeProduct,
+    jacobian_vector_product,
+    strict_kinks,
+    value_and_hvp,
+    value_and_vjp,
+)
 from .double_exponential import DEQuadrature, tanh_sinh
 from .gauss_kronrod import gauss_kronrod
 from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
@@ -134,6 +145,7 @@ from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
 __all__ = [
     "AutodiffUnsupportedError",
     "DEQuadrature",
+    "DerivativeProduct",
     "EULER_GAMMA",
     "Dual",
     "GRADIENT_OPTIONS",
@@ -156,6 +168,7 @@ __all__ = [
     "hessian_vector_product",
     "integrate",
     "jacobian",
+    "jacobian_vector_product",
     "log_minus_digamma",
     "reverse_gradient",
     "reverse_hessian",
@@ -163,10 +176,13 @@ __all__ = [
     "reverse_value_and_gradient",
     "reverse_value_gradient_and_hessian",
     "sinh_sinh",
+    "strict_kinks",
     "tanh_sinh",
     "tanh_sinh_interval",
     "trigamma",
     "value_and_gradient",
+    "value_and_hvp",
+    "value_and_vjp",
     "value_gradient_and_hessian",
     "vector_jacobian_product",
     "DataProfile",

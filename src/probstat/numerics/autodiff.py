@@ -27,8 +27,10 @@ Status and limits (ADR-0065, experimental inside a stable package)
     * Comparisons and ``bool`` use the (innermost) value, so branches select
       a piece of a piecewise function and the derivative of that piece is
       returned. At a kink (``abs`` at 0, ``hypot`` at the origin) the
-      derivative is defined as 0; at a pole the float operation raises
-      (``ZeroDivisionError``, ``ValueError``) as it does in :mod:`math`.
+      derivative is defined as 0 (``strict_kinks`` makes those two raise
+      ``NonDifferentiableError`` instead; ADR-0343); at a pole the float
+      operation raises (``ZeroDivisionError``, ``ValueError``) as it does in
+      :mod:`math`.
     * ``digamma`` of a dual needs ``trigamma``; ``trigamma`` of a dual (a third
       derivative of ``lgamma``) is not available and raises.
     * Cost: a vector-tangent evaluation costs about ``d`` times one float
@@ -55,6 +57,7 @@ from typing import cast
 
 from probstat.foundations.validation import require_finite_real
 
+from ._kink_policy import kink_refusal, strict_kinks_active
 from .special import digamma as _float_digamma
 from .special import trigamma as _float_trigamma
 
@@ -488,6 +491,8 @@ class Dual:
             return self
         if primal < 0.0:  # type: ignore[operator]
             return -self
+        if strict_kinks_active():
+            raise kink_refusal("abs", primal)
         zero = tuple([0.0 * t for t in self.tangent])
         magnitude = cast("float | Dual", abs(self.value))
         return _new(magnitude, zero, self.order)
@@ -1106,6 +1111,8 @@ def _hypot(*coordinates: float | Dual) -> float | Dual:
     value = _hypot(*(v for v, _ in parts))
     template = next(t for _, t in parts if t is not None)
     tangent: list[float | Dual] = [0.0 * t for t in template]
+    if _primal(value) == 0.0 and strict_kinks_active():
+        raise kink_refusal("hypot", _primal(value))
     if _primal(value) != 0.0:
         for coordinate_value, coordinate_tangent in parts:
             if coordinate_tangent is None:
