@@ -38172,6 +38172,42 @@ For fixed `phi`: `mu_hat = (x_1 + sum e_t / (1 + phi)) / (1 + (n-1)(1 - phi)/(1 
 - Code: `measurement.monitor_ewma_baseline.ewma_limit_estimated_baseline`, `measurement.monitor_ewma_baseline.ewma_arl_estimated_baseline`.
 - Source: derived here. Checked in `tests/test_measurement_monitor_ewma_baseline.py` against finite-difference constants.
 
+### EQ-MEAS-QC-090 — Variance of the EWMA statistic of a stationary AR(1) process
+
+`Var(y_t) = lambda^2 sum_{i,j<t} a^(i+j) phi^|i-j|` with `a = 1 - lambda`; recursion `c_s = lambda + a phi c_{s-1}`, `V_s = lambda^2 + 2 lambda a phi c_{s-1} + a^2 V_{s-1}` (`c_0 = V_0 = 0`, `c_s = Cov(y_s, z_s)`); limit `lambda / (2 - lambda) * (1 + a phi) / (1 - a phi)`.
+
+- Domain: `0 < lambda <= 1`, `|phi| < 1`; `z_t` a stationary Gaussian AR(1) sequence with unit variance and correlations `phi^k`, `y_0 = 0`.
+- Meaning: derived here. `y_t = lambda sum_{k=1..t} a^(t-k) z_k` gives the double sum; the recursion follows from `y_s = a y_{s-1} + lambda z_s` and `Cov(y_{s-1}, z_s) = phi c_{s-1}`; the limit sums the geometric series in `a phi`. At `phi = 0` it is the `lambda / (2 - lambda)` of the monitor limit, at `lambda = 1` it is one. The recursion equals the double sum and a covariance recursion of the state `(y_t, z_t)` at 1e-12 relative (`lambda` in 0.05 to 1, `phi` in -0.7 to 0.9, `t` in 1 to 60), the limit equals the recursion at `t = 3000` at 1e-12, and the simulated variances of `y_5` and `y_80` of 6000 seeded paths are within four standard errors.
+- Code: `measurement.monitor_ewma_baseline_ar1.ewma_ar1_variance`, `measurement.monitor_ewma_baseline_ar1.EstimatedEwmaChart.ar1_width`.
+- Source: derived here (no source read); the chart is that of [REF-ROBERTS-1959]. Checked in `tests/test_measurement_monitor_ewma_baseline_ar1.py`.
+
+### EQ-MEAS-QC-091 — Peak of the EWMA statistic, false-alarm probability within a horizon and run length for known parameters
+
+`signal within T  <=>  max_{t <= T} |y_t| >= h`; `h_alpha = (1 - alpha)` quantile of `max_{t <= T} |y_t|` for standardized AR(1) paths; `P_T(h) = P(max_{t <= T} |y_t| >= h)`; run length `N = min{t : |y_t| >= h}`.
+
+- Domain: `0 < lambda <= 1`, `|phi| < 1`, known mean, variance and `phi`, `h > 0`, `T >= 1`, `0 < alpha < 1`.
+- Meaning: derived here. The path of `y` up to the first signal does not depend on `h`, so the chart with limit `h` has signalled within `T` readings exactly when the peak reaches `h`; the limit is a simulated quantile with a fixed seed, and the probability and the mean run length are simulated with their Monte Carlo standard errors. At `phi = 0` the probability equals an independent Brook-Evans chain iterated over the horizon (the chain probability at the simulated limit for `T = 60` is 0.0486 against `alpha = 0.05`, quantile error 0.0034, and the simulated probability 0.0959 against the chain 0.0962 at `h = 1`), the mean run length equals `ewma_arl` and the width of `ewma_width_for_arl` for a run length of 100 gives a simulated mean of 99.65 (standard error 1.73); at `phi = 0.5` the mean run length equals `ewma_arl_ar1`, which solves an integral equation by a Nystroem method (17.88 with standard error 0.30 against 17.74); the signalling rule equals that of `EwmaMonitor` on 200 seeded paths.
+- Code: `measurement.monitor_ewma_baseline_ar1.ewma_peak`, `measurement.monitor_ewma_baseline_ar1.known_parameter_ewma_limit`, `measurement.monitor_ewma_baseline_ar1.known_ewma_limit_table`, `measurement.monitor_ewma_baseline_ar1.ewma_false_alarm_probability`, `measurement.monitor_ewma_baseline_ar1.ewma_run_length_study`, `measurement.monitor_ewma_baseline_ar1.EwmaRunLengthStudy`.
+- Source: derived here (no source read); the chart is that of [REF-ROBERTS-1959], the monitor comparison is with `measurement.monitors.EwmaMonitor`. Checked in `tests/test_measurement_monitor_ewma_baseline_ar1.py`.
+
+### EQ-MEAS-QC-092 — Bootstrap multiplier of the EWMA limit for a baseline estimated from `m` readings
+
+`h = lambda_m H(phi_hat)` with `lambda_m = (1 - alpha)` quantile of `M_b / H(phi*_b)` over bootstrap worlds `b`; `M_b = max_{t <= T} |y_t|` of a Phase II path of the fitted model standardized with the re-estimate `(mu*_b, v*_b)`, `phi*_b` the re-estimated coefficient, `H` the tabulated known-parameter limit interpolated linearly in its logarithm.
+
+- Domain: `m >= 10`, a stationary Gaussian AR(1) baseline fitted by `monitor_baseline_ar1.fit_ar1`, `|phi_hat| < 0.999`; worlds whose re-estimate has no interior maximum are redrawn.
+- Meaning: derived here, by the route of the CUSUM module (`monitor_baseline_ar1`), chosen because the limit has to depend on the estimate and a direct calibration needs the unknown true coefficient. By location and scale invariance the multiplier depends on the data only through `m` and `phi_hat`, so it is tabulated on a grid of `phi` and interpolated. It calibrates the false-alarm probability averaged over Phase I records of the fitted model to first order in `1 / m`; it is not a guarantee for one record and carries Monte Carlo noise. Seeded values (`lambda = 0.2`, `T = 100`, `alpha = 0.05`, true `phi = 0.5`): the multiplier at `phi = 0.5` is 1.567, 1.176 and 1.063 for `m` = 30, 100 and 250; the averaged false-alarm rate (1500 replications) is 0.135 with the plug-in limit and 0.065 with the corrected limit at `m = 100` (standard errors 0.009 and 0.006), and 0.350 and 0.128 at `m = 30`, so a remainder is left at short records.
+- Code: `measurement.monitor_ewma_baseline_ar1.ewma_bootstrap_limit_multiplier`, `measurement.monitor_ewma_baseline_ar1.ewma_limit_curve`, `measurement.monitor_ewma_baseline_ar1.EwmaLimitCurve`, `measurement.monitor_ewma_baseline_ar1.estimated_ewma_chart`, `measurement.monitor_ewma_baseline_ar1.EstimatedEwmaChart`, `measurement.monitor_ewma_baseline_ar1.estimated_ewma_false_alarm_study`, `measurement.monitor_ewma_baseline_ar1.EstimatedEwmaStudy`.
+- Source: derived here (no source read). Checked in `tests/test_measurement_monitor_ewma_baseline_ar1.py`.
+
+### EQ-MEAS-QC-093 — Direct calibration of a constant EWMA limit for estimated parameters and its trend in `m`
+
+`h_m(phi) = (1 - alpha)` quantile of `max_{t <= T} |y_t|` over worlds that draw a Phase I record of `m` readings of the AR(1) model with coefficient `phi`, estimate `(mu, v, phi)` from it and standardize an independent Phase II path with `(mu_hat, v_hat)`; `h_m(phi) -> H(phi)` as `m -> infinity`.
+
+- Domain: `m >= 10`, true `phi` given; the limit is constant over records and does not use `phi_hat`.
+- Meaning: derived here. The limit holds the false-alarm probability averaged over Phase I records at `alpha` for that coefficient (fresh worlds with the limit for `m = 60` signal with frequency 0.046, standard error 0.006) and falls with `m` towards the known-parameter limit: 2.61, 1.97 and 1.79 for `m` = 20, 60 and 150 against the known-parameter limit 1.66 (`lambda = 0.2`, `T = 100`, `alpha = 0.05`, `phi = 0.5`). It needs the true coefficient, so it is a benchmark of the bootstrap rule and not a rule for a record whose coefficient is unknown.
+- Code: `measurement.monitor_ewma_baseline_ar1.ewma_direct_limit`.
+- Source: derived here (no source read). Checked in `tests/test_measurement_monitor_ewma_baseline_ar1.py`.
+
 ## Dynamic metrology and signal (ADR-0155)
 
 ### EQ-MEAS-QC-030 — Pooled multivariate Wald statistic D1 with the Li-Raghunathan-Rubin total variance
