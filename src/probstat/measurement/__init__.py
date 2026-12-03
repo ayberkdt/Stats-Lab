@@ -1021,6 +1021,16 @@ from .noninferiority_ratio import (
     ratio_test_size,
     restricted_ratio_proportions,
 )
+from .oot_covariates_modes import (
+    CompetingWeibullFit,
+    CovariateWeibullFit,
+    ModeRecord,
+    competing_loglikelihood,
+    covariate_weibull_loglikelihood,
+    fit_competing_weibull,
+    fit_covariate_weibull,
+    mode_cumulative_incidence,
+)
 from .oot_interval_brownian import (
     BrownianDriftFit,
     BrownianIntervalRecommendation,
@@ -2302,4 +2312,12 @@ __all__ = [
     "restricted_ratio_proportions",
     "LeakagePermutationResult",
     "leakage_permutation_test",
+    "CompetingWeibullFit",
+    "CovariateWeibullFit",
+    "ModeRecord",
+    "competing_loglikelihood",
+    "covariate_weibull_loglikelihood",
+    "fit_competing_weibull",
+    "fit_covariate_weibull",
+    "mode_cumulative_incidence",
 ]
