@@ -34,7 +34,7 @@ here and checked by independent routes in the tests.
    - `poisson_exact_crossing` and `PoissonExactCrossing`
      [EQ-MEAS-PLAN-111]: the exact crossing probability over a horizon for
      unit exposures and the mixture numerator, by a recursion over the running
-     sum with a truncated count law and the omitted mass reported.
+     sum with a truncated count law, pruned states, a work limit and the omitted mass reported.
    - `rate_confidence_sequence`, `RateConfidenceSequence` and
      `rate_log_grid` [EQ-MEAS-PLAN-112]: the confidence sequence by inverting
      the simple-null process over a grid, ends refined by bisection, clipped
@@ -59,6 +59,7 @@ here and checked by independent routes in the tests.
   the exponential model remain open.
 - The grid of the confidence sequence must contain the sets; a narrower grid
   is reported as clipped or empty, never silently shrunk.
+- The exact recursion drops states of negligible mass and refuses calls over `max_work` pairs; the dropped mass is added to `omitted_mass`. The exact probability in `simulate_rate_study` is computed only with `exact=True`. An empty running intersection of the confidence sequence is returned as `nan` with `running_empty` set.
 - The exact probability counts only the retained paths. The true probability
   lies between it and it plus `omitted_mass`; the default `tail_mass` of 1e-12
   keeps that mass below the Monte Carlo errors of any study.

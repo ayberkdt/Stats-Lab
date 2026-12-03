@@ -474,6 +474,46 @@ class EProcessPropertyTests(unittest.TestCase):
             self.assertGreater(abs(g1[-1] - g2[-1]), 0.1)
 
 
+class ExponentialExpectationTests(unittest.TestCase):
+    """``E[E_n]`` of the exponential mixture process by numerical integration."""
+
+    def expectation(self, rate: float, null: float, side: str, n: int) -> float:
+        """Integrate ``E_n`` against the Gamma law of the total waiting time.
+
+        The mixture value depends on the waiting times only through ``n`` and
+        their sum ``T``, which is Gamma(n, rate); the integral runs over
+        ``log T`` by Simpson's rule on 8000 intervals from 1e-9 to 1e9.
+        """
+        points = 8000
+        lo, hi = math.log(1e-9), math.log(1e9)
+        step = (hi - lo) / points
+        total = 0.0
+        for j in range(points + 1):
+            t = math.exp(lo + j * step)
+            log_pdf = (
+                n * math.log(rate) + (n - 1) * math.log(t) - rate * t - math.lgamma(n)
+            )
+            log_e = exponential_log_e_process(
+                [t / n] * n, null, alternative=side, numerator="mixture"
+            )[-1]
+            weight = 1.0 if j in (0, points) else (4.0 if j % 2 else 2.0)
+            total += weight * math.exp(log_pdf + log_e + lo + j * step)
+        return total * step / 3.0
+
+    def test_simple_null_expectation_is_one(self) -> None:
+        """``E[E_n] = 1`` at the null rate."""
+        for n in (1, 3):
+            self.assertAlmostEqual(self.expectation(1.7, 1.7, "two-sided", n), 1.0, 5)
+
+    def test_one_sided_expectation_at_most_one(self) -> None:
+        """``E[E_3] <= 1`` on the boundary and inside either null."""
+        for rate in (1.7, 1.0):
+            self.assertLessEqual(self.expectation(rate, 1.7, "greater", 3), 1.0 + 1e-6)
+        for rate in (1.7, 2.6):
+            self.assertLessEqual(self.expectation(rate, 1.7, "less", 3), 1.0 + 1e-6)
+        self.assertLess(self.expectation(1.0, 1.7, "greater", 3), 0.95)
+
+
 class ExactCrossingTests(unittest.TestCase):
     """The recursion over the running sum against enumeration."""
 
@@ -529,6 +569,46 @@ class ExactCrossingTests(unittest.TestCase):
             fine.crossing_probability - coarse.crossing_probability,
             coarse.omitted_mass + fine.omitted_mass,
         )
+
+    def test_pruning_keeps_the_bracket(self) -> None:
+        """Coarse cuts and pruned states still bracket the enumeration."""
+        for mean, null, side, alpha in self.CONFIGS:
+            brute, omitted = brute_crossing(mean, null, side, alpha, 4, 15, 1.3, 0.8)
+            for tail in (0.1, 1e-2, 1e-4):
+                coarse = poisson_exact_crossing(
+                    mean,
+                    null,
+                    4,
+                    alternative=side,
+                    alpha=alpha,
+                    prior_shape=1.3,
+                    prior_rate=0.8,
+                    tail_mass=tail,
+                )
+                self.assertLessEqual(coarse.crossing_probability, brute[-1] + 1e-13)
+                self.assertGreaterEqual(
+                    coarse.crossing_probability + coarse.omitted_mass + omitted,
+                    brute[-1] - 1e-13,
+                )
+        fine = poisson_exact_crossing(2.0, 1.0, 14, alpha=0.1, tail_mass=1e-14)
+        for tail in (0.1, 1e-3):
+            coarse = poisson_exact_crossing(2.0, 1.0, 14, alpha=0.1, tail_mass=tail)
+            self.assertLessEqual(coarse.crossing_probability, fine.crossing_probability)
+            self.assertGreaterEqual(
+                coarse.crossing_probability + coarse.omitted_mass + fine.omitted_mass,
+                fine.crossing_probability,
+            )
+            self.assertGreater(coarse.omitted_mass, fine.omitted_mass)
+
+    def test_work_limit_and_pruned_cost(self) -> None:
+        """A call over the limit is refused, and a large mean is affordable."""
+        with self.assertRaises(ValueError):
+            poisson_exact_crossing(50.0, 50.0, 30, max_work=1000)
+        with self.assertRaises(ValueError):
+            poisson_exact_crossing(1.0, 1.0, 5, max_work=0)
+        res = poisson_exact_crossing(100.0, 100.0, 20, alpha=0.05)
+        self.assertLess(res.crossing_probability + res.omitted_mass, 0.05)
+        self.assertLess(res.omitted_mass, 1e-9)
 
     def test_type_i_error_exact_below_alpha(self) -> None:
         """At the boundary and inside the null the exact crossing is below alpha."""
@@ -590,6 +670,22 @@ class SimulationTests(unittest.TestCase):
         )
         self.assertLess(study_e.rejection_rate, 0.02)
 
+    def test_type_i_error_inside_the_null_less(self) -> None:
+        """For the null ``lambda >= lambda_0`` a rate above it rarely crosses."""
+        for model in ("poisson", "exponential"):
+            study = simulate_rate_study(
+                model,
+                4.0,
+                2.0,
+                40,
+                alternative="less",
+                alpha=0.1,
+                replications=1000,
+                seed=6,
+            )
+            self.assertLess(study.rejection_rate, 0.02)
+            self.assertGreater(study.two_sided_rejection_rate, 0.5)
+
     def test_exposures_in_the_poisson_study(self) -> None:
         """Unequal exposures keep the type I error below alpha."""
         exposures = [0.5 + 0.1 * (i % 7) for i in range(30)]
@@ -618,6 +714,7 @@ class SimulationTests(unittest.TestCase):
                 replications=1500,
                 seed=3,
                 numerator="mixture",
+                exact=True,
             )
             exact = poisson_exact_crossing(mean, 2.0, 25, alternative=side, alpha=0.1)
             self.assertAlmostEqual(study.exact_rejection, exact.crossing_probability)
@@ -625,8 +722,16 @@ class SimulationTests(unittest.TestCase):
                 abs(study.rejection_rate - exact.crossing_probability),
                 4.0 * max(study.rejection_mcse, 0.005),
             )
-        plug = simulate_rate_study("poisson", 2.0, 2.0, 5, replications=10)
+        plug = simulate_rate_study("poisson", 2.0, 2.0, 5, replications=10, exact=True)
         self.assertTrue(math.isnan(plug.exact_rejection))
+        off = simulate_rate_study(
+            "poisson", 2.0, 2.0, 5, replications=10, numerator="mixture"
+        )
+        self.assertTrue(math.isnan(off.exact_rejection))
+        long = simulate_rate_study(
+            "poisson", 2.0, 2.0, 401, replications=10, numerator="mixture", exact=True
+        )
+        self.assertTrue(math.isnan(long.exact_rejection))
 
     def test_power(self) -> None:
         """A rate above the null is detected."""
@@ -728,6 +833,32 @@ class ConfidenceSequenceTests(unittest.TestCase):
         self.assertTrue(all(math.isnan(v) for v in far.lower))
         self.assertTrue(all(math.isnan(v) for v in far.running_upper))
 
+    def test_empty_running_intersection_is_flagged(self) -> None:
+        """Sets that stop overlapping give ``nan`` and ``running_empty``."""
+        grid = rate_log_grid(0.01, 1000.0, 50)
+        seq = rate_confidence_sequence(
+            "poisson", [0] * 15 + [12] * 15, grid, alpha=0.05, numerator="mixture"
+        )
+        first = seq.running_empty.index(True)
+        self.assertGreater(first, 0)
+        self.assertFalse(any(seq.running_empty[:first]))
+        self.assertTrue(all(seq.running_empty[first:]))
+        for n in range(30):
+            if n < first:
+                self.assertLessEqual(seq.running_lower[n], seq.running_upper[n])
+            else:
+                self.assertTrue(math.isnan(seq.running_lower[n]))
+                self.assertTrue(math.isnan(seq.running_upper[n]))
+        self.assertTrue(
+            all(lo < hi for lo, hi in zip(seq.lower, seq.upper, strict=True))
+        )
+        self.assertTrue(
+            seq.upper[first] < seq.running_lower[first - 1]
+            or seq.lower[first] > seq.running_upper[first - 1]
+        )
+        ok = rate_confidence_sequence("poisson", [3, 4, 2, 5], grid, alpha=0.05)
+        self.assertFalse(any(ok.running_empty))
+
     def test_exposures_enter_the_sequence(self) -> None:
         """Doubling every exposure halves the estimated rate."""
         a = rate_confidence_sequence(
@@ -763,7 +894,7 @@ class ConfidenceSequenceTests(unittest.TestCase):
                 study.coverage, 1.0 - alpha - 4.0 * max(study.coverage_mcse, 0.005)
             )
             self.assertEqual(study.empty_sets, 0)
-            self.assertLessEqual(study.running_coverage, study.coverage + 1e-12)
+            self.assertEqual(study.running_coverage, study.coverage)
             self.assertGreater(study.mean_width, 0.0)
             # the direct event on a separately coded stream of the same seed
             rng = random.Random(9)

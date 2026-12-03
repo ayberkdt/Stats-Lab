@@ -692,18 +692,19 @@ class PoissonExactCrossing:
     mean_stop: float
 
 
-def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], float]:
-    """Return the Poisson pmf up to the first point with a small upper tail.
+def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], int, float]:
+    """Return the central part of the Poisson pmf and the mass cut away.
 
     Args:
         mean: Poisson mean, positive.
-        tail: Largest allowed upper tail mass.
+        tail: Largest mass allowed to be cut from each end.
 
     Returns:
-        The pmf at ``0, ..., K`` with ``K`` the smallest point whose upper
-        tail ``P(X > K)`` is at most ``tail`` (computed from the pmf up to
-        ``mean + 40 sqrt(mean) + 60``, beyond which the mass is far below
-        ``1e-100``), and that upper tail.
+        The pmf at ``lo, ..., hi``, the offset ``lo`` and the mass cut from
+        both ends. ``lo`` is the largest point with ``P(X < lo) <= tail`` and
+        ``hi`` the smallest point at or above ``lo`` with ``P(X > hi) <=
+        tail``; the pmf is evaluated up to ``mean + 40 sqrt(mean) + 60``,
+        beyond which the mass is far below ``1e-100``.
 
     References:
         [EQ-MEAS-PLAN-111].
@@ -714,11 +715,17 @@ def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], float]:
     pmf = [
         math.exp(k * log_mean - mean - math.lgamma(k + 1.0)) for k in range(k_max + 1)
     ]
-    for k in range(k_max + 1):
-        upper = math.fsum(pmf[k + 1 :])
-        if upper <= tail:
-            return tuple(pmf[: k + 1]), upper
-    return tuple(pmf), 0.0
+    lo = 0
+    lower = 0.0
+    while lo < k_max and lower + pmf[lo] <= tail:
+        lower += pmf[lo]
+        lo += 1
+    upper = 0.0
+    hi = k_max
+    while hi > lo and upper + pmf[hi] <= tail:
+        upper += pmf[hi]
+        hi -= 1
+    return tuple(pmf[lo : hi + 1]), lo, lower + upper
 
 
 def poisson_exact_crossing(
@@ -731,15 +738,22 @@ def poisson_exact_crossing(
     prior_shape: float = 1.0,
     prior_rate: float = 1.0,
     tail_mass: float = 1e-12,
+    max_work: int = 20_000_000,
 ) -> PoissonExactCrossing:
     """Return the exact crossing probability by recursion over the sum.
 
     With unit exposures and the mixture numerator ``E_n`` is a function of
     ``(n, S_n)``. The mass of the paths that have not crossed is carried over
-    the values of ``S_n`` and updated by one Poisson step; each step's pmf is
-    cut at the first point whose upper tail is at most ``tail_mass /
-    horizon``, and the alive mass times that tail is added to
-    ``omitted_mass`` [EQ-MEAS-PLAN-111] (derived here).
+    the values of ``S_n`` and updated by one Poisson step. Each step's pmf is
+    cut at both ends where the mass cut from an end is at most ``tail_mass /
+    horizon``, and the alive mass times the mass cut is added to
+    ``omitted_mass``. After each step the states whose mass is below
+    ``tail_mass / (1e4 horizon)`` are dropped and their mass is also added to
+    ``omitted_mass``, so the bracket ``[crossing_probability,
+    crossing_probability + omitted_mass]`` holds with the pruning
+    [EQ-MEAS-PLAN-111] (derived here). The work is the number of (state,
+    count) pairs visited; a call that would exceed ``max_work`` is refused
+    before the step that would exceed it.
 
     Args:
         true_rate: Mean of each count, positive and at most 500.
@@ -750,12 +764,15 @@ def poisson_exact_crossing(
         prior_shape: Gamma prior shape ``a``, positive.
         prior_rate: Gamma prior rate ``b``, positive.
         tail_mass: Total tail mass allowed to be cut, in ``(0, 0.1]``.
+        max_work: Largest number of (state, count) pairs to visit, at least
+            1.
 
     Returns:
         The probabilities with the bound on the omitted mass.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain or the work would
+            exceed ``max_work``.
 
     References:
         [EQ-MEAS-PLAN-111].
@@ -774,8 +791,11 @@ def poisson_exact_crossing(
     cut = _positive(tail_mass, "tail_mass")
     if cut > 0.1:
         raise ValueError("tail_mass must be at most 0.1")
+    budget = _count(max_work, "max_work", 1)
     threshold = math.log(1.0 / level)
-    pmf, tail = _poisson_pmf(mu, cut / n_max)
+    pmf, offset, cut_mass = _poisson_pmf(mu, cut / n_max)
+    state_cut = cut / (1e4 * n_max)
+    work = 0
     constant = a * math.log(b) - math.lgamma(a)
 
     def _log_e(n: int, s: int) -> float:
@@ -801,12 +821,19 @@ def poisson_exact_crossing(
     omitted = 0.0
     by_time: list[float] = []
     for n in range(1, n_max + 1):
-        omitted += math.fsum(alive.values()) * tail
+        work += len(alive) * len(pmf)
+        if work > budget:
+            raise ValueError(
+                f"the recursion needs more than max_work={budget} "
+                f"(state, count) pairs by reading {n}; reduce horizon or "
+                "true_rate, raise tail_mass or raise max_work"
+            )
+        omitted += math.fsum(alive.values()) * cut_mass
         crossed = 0.0
         nxt: dict[int, float] = {}
         seen: dict[int, bool] = {}
         for s, mass in alive.items():
-            for x, p_x in enumerate(pmf):
+            for x, p_x in enumerate(pmf, start=offset):
                 s2 = s + x
                 if s2 not in seen:
                     seen[s2] = _log_e(n, s2) >= threshold
@@ -814,7 +841,8 @@ def poisson_exact_crossing(
                     crossed += mass * p_x
                 else:
                     nxt[s2] = nxt.get(s2, 0.0) + mass * p_x
-        alive = nxt
+        alive = {s: m for s, m in nxt.items() if m >= state_cut}
+        omitted += math.fsum(m for m in nxt.values() if m < state_cut)
         cumulative += crossed
         weighted += n * crossed
         by_time.append(cumulative)
@@ -871,6 +899,11 @@ class RateConfidenceSequence:
         upper_clipped: ``True`` where the set reaches the last grid point.
         running_lower: Running maximum of ``lower``.
         running_upper: Running minimum of ``upper``.
+        running_empty: ``True`` from the first ``n`` at which the running
+            intersection is empty (``running_lower > running_upper``, so no
+            rate is accepted at every ``n``) or undefined because an earlier
+            set was empty on the grid; ``running_lower`` and
+            ``running_upper`` are ``nan`` there and stay ``nan``.
 
     References:
         [EQ-MEAS-PLAN-112].
@@ -886,6 +919,7 @@ class RateConfidenceSequence:
     upper_clipped: tuple[bool, ...]
     running_lower: tuple[float, ...]
     running_upper: tuple[float, ...]
+    running_empty: tuple[bool, ...]
 
 
 def _bisect_edge(
@@ -997,7 +1031,7 @@ def _confidence_arrays(
 
 def _running(
     lows: Sequence[float], highs: Sequence[float]
-) -> tuple[tuple[float, ...], tuple[float, ...]]:
+) -> tuple[tuple[float, ...], tuple[float, ...], tuple[bool, ...]]:
     """Return the running intersection of the intervals.
 
     Args:
@@ -1005,8 +1039,9 @@ def _running(
         highs: Upper ends.
 
     Returns:
-        The running maximum of the lower ends and the running minimum of the
-        upper ends, ``nan`` from the first empty set on.
+        The running maximum of the lower ends, the running minimum of the
+        upper ends and the flag that the intersection is empty or undefined;
+        the ends are ``nan`` from the first empty or undefined one on.
 
     References:
         [EQ-MEAS-PLAN-112]. No mathematical equation is evaluated.
@@ -1014,6 +1049,7 @@ def _running(
     """
     run_lo: list[float] = []
     run_hi: list[float] = []
+    empty: list[bool] = []
     lo = -math.inf
     hi = math.inf
     for low, high in zip(lows, highs, strict=True):
@@ -1022,9 +1058,12 @@ def _running(
         else:
             lo = max(lo, low)
             hi = min(hi, high)
+            if lo > hi:
+                lo = hi = math.nan
         run_lo.append(lo)
         run_hi.append(hi)
-    return tuple(run_lo), tuple(run_hi)
+        empty.append(math.isnan(lo))
+    return tuple(run_lo), tuple(run_hi), tuple(empty)
 
 
 def rate_confidence_sequence(
@@ -1084,7 +1123,7 @@ def rate_confidence_sequence(
         raise ValueError("grid must be strictly increasing with two points")
     nums, ks, ts = _log_numerator_core(events, times, a, b, kind)
     lows, highs, low_clip, high_clip = _confidence_arrays(nums, ks, ts, points, level)
-    run_lo, run_hi = _running(lows, highs)
+    run_lo, run_hi, run_empty = _running(lows, highs)
     return RateConfidenceSequence(
         name,
         level,
@@ -1095,6 +1134,7 @@ def rate_confidence_sequence(
         tuple(high_clip),
         run_lo,
         run_hi,
+        run_empty,
     )
 
 
@@ -1121,8 +1161,10 @@ class RateStudy:
         two_sided_rejection_rate: The same rate for the two-sided process on
             the same draws.
         exact_rejection: The exact probability of
-            :func:`poisson_exact_crossing` (retained paths) for unit-exposure
-            Poisson readings with the mixture numerator, otherwise ``nan``.
+            :func:`poisson_exact_crossing` (retained paths), computed only
+            when ``exact=True`` was requested, the readings are Poisson with
+            unit exposures and the mixture numerator, and the horizon is at
+            most 400; otherwise ``nan``.
 
     References:
         [EQ-MEAS-PLAN-113].
@@ -1271,6 +1313,7 @@ def simulate_rate_study(
     prior_shape: float = 1.0,
     prior_rate: float = 1.0,
     numerator: str = "plugin",
+    exact: bool = False,
 ) -> RateStudy:
     """Simulate a rate e-process against a given true rate.
 
@@ -1294,6 +1337,11 @@ def simulate_rate_study(
         prior_shape: Gamma prior shape ``a``, positive.
         prior_rate: Gamma prior rate ``b``, positive.
         numerator: ``"plugin"`` or ``"mixture"``.
+        exact: Also compute ``exact_rejection`` by
+            :func:`poisson_exact_crossing` with its default work limit
+            (Poisson, unit exposures, mixture numerator, horizon at most 400
+            only; otherwise it stays ``nan``). Off by default because the
+            recursion can cost far more than the simulation.
 
     Returns:
         The rejection rate with its standard error and the comparator.
@@ -1305,6 +1353,7 @@ def simulate_rate_study(
         [EQ-MEAS-PLAN-113], [EQ-MEAS-PLAN-110].
 
     """
+    exact_probability = exact
     name = _model_name(model)
     lam = _positive_rate(true_rate, "true_rate")
     null = _positive_rate(null_rate, "null_rate")
@@ -1330,9 +1379,15 @@ def simulate_rate_study(
         both = _log_e_core(events, times, null, "two-sided", a, b, kind)
         two_sided += any(v >= threshold for v in both)
     rate, mcse, mean_stop, cmp_rate = _summary(stops, two_sided, reps)
-    exact = math.nan
-    if name == "poisson" and scale is None and kind == "mixture" and n <= _MAX_HORIZON:
-        exact = poisson_exact_crossing(
+    exact_value = math.nan
+    if (
+        exact_probability
+        and name == "poisson"
+        and scale is None
+        and kind == "mixture"
+        and n <= _MAX_HORIZON
+    ):
+        exact_value = poisson_exact_crossing(
             lam,
             null,
             n,
@@ -1355,7 +1410,7 @@ def simulate_rate_study(
         mcse,
         mean_stop,
         cmp_rate,
-        exact,
+        exact_value,
     )
 
 
