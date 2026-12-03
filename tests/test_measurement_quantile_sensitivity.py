@@ -19,6 +19,7 @@ import math
 import random
 import unittest
 from collections.abc import Callable, Sequence
+from fractions import Fraction
 
 from probstat.distributions import Gamma, Normal
 from probstat.measurement import (
@@ -423,15 +424,19 @@ def calibrate(
 class CalibrationTests(unittest.TestCase):
     """Calibration of the delta-method standard error, by simulation.
 
-    The windows are four Monte Carlo standard errors of the measurement around
-    the values measured in a run of 2000 replications (plain draws, 1000 per
-    replication: coverage 0.933 and ratio 1.017, Monte Carlo standard errors
-    0.006 and 0.016; weighted draws, 800 per replication: 0.932 and 1.002,
-    0.006 and 0.016). They are wide enough not to depend on the seeds. A
-    standard error that is too large or too small by 15% or more, or that
-    lacks the density term, fails (measured by editing the module); one
-    without the term of the sample quantile (about 5% lower) does not, and is
-    not claimed to: that term is pinned by ``ReferenceTests``.
+    The ratio of the mean standard error to the spread of the estimates should
+    be 1, and it is asserted within four Monte Carlo standard errors of 1. The
+    coverage window is different: it is centred on a reference run of this
+    module itself (2000 replications, plain draws of 1000: coverage 0.933;
+    weighted draws of 800: 0.9315, Monte Carlo standard error 0.006) and so
+    guards against regressions, it does not show a nominal level. The
+    interval under-covers (about 0.93 against 0.95, see the module docstring);
+    the ratio window contains 1 and the coverage window contains 0.95 only
+    because four Monte Carlo standard errors of 300 to 500 replications are
+    wide. A standard error 15% too small or 15% too large fails the ratio
+    window (measured by editing the module); one that lacks the term of the
+    sample quantile (about 5% low) or the density term is not guaranteed to
+    fail here: ``ReferenceTests`` pins the terms.
     """
 
     def exact(self) -> float:
@@ -462,7 +467,7 @@ class CalibrationTests(unittest.TestCase):
         reps = 500
         cov, ratio, cov_se, ratio_se = calibrate(reps, 1000, self.exact(), sample)
         self.assertLessEqual(abs(cov - 0.933), 4.0 * cov_se)
-        self.assertLessEqual(abs(ratio - 1.017), 4.0 * ratio_se)
+        self.assertLessEqual(abs(ratio - 1.0), 4.0 * ratio_se)
 
     def test_standard_error_calibration_weighted_draws(self) -> None:
         """The same with importance weights of effective size about 0.72 n."""
@@ -485,7 +490,7 @@ class CalibrationTests(unittest.TestCase):
         reps = 300
         cov, ratio, cov_se, ratio_se = calibrate(reps, 5000, self.exact(), sample)
         self.assertLessEqual(abs(cov - 0.932), 4.0 * cov_se)
-        self.assertLessEqual(abs(ratio - 1.002), 4.0 * ratio_se)
+        self.assertLessEqual(abs(ratio - 1.0), 4.0 * ratio_se)
 
 
 def reference_sensitivity(
@@ -662,6 +667,51 @@ class InputTests(unittest.TestCase):
         self.assertEqual(weighted_quantile(pts[:20], 0.125, w), 1.0)
         self.assertEqual(weighted_quantile(pts[:20], 0.25, w), 2.0)
         self.assertEqual(weighted_quantile(pts[:20], 0.5, w), 3.0)
+
+    def test_quantile_edges_where_k_over_n_times_n_is_not_k(self) -> None:
+        """Levels ``k / n`` with ``fl(fl(k / n) * n) != k`` still return draw k.
+
+        The first four pairs have a product below ``k``, the last four above
+        ``k`` (the latter fail a plain ``cum >= p * total`` comparison); with
+        the allowance of 8 machine epsilons all return draw ``k``, and 32 ulps
+        above the level the next draw is returned (an upper pin on the
+        allowance).
+        """
+        below = ((15, 22), (13, 23), (31, 39), (1, 49))
+        above_pairs = ((7, 25), (14, 25), (15, 29), (29, 35))
+        for k, n in below:
+            self.assertLess((k / n) * n, k)
+        for k, n in above_pairs:
+            self.assertGreater((k / n) * n, k)
+        for k, n in below + above_pairs:
+            level = k / n
+            pts = [float(i) for i in range(1, n + 1)]
+            self.assertEqual(weighted_quantile(pts, level), float(k))
+            above = level
+            for _ in range(32):
+                above = math.nextafter(above, 1.0)
+            self.assertEqual(weighted_quantile(pts, above), float(k + 1))
+
+    def test_compensated_cumulative_sum_with_tiny_weights(self) -> None:
+        """Weights 1 and then 1e-16 each: the tiny ones are not lost.
+
+        A plain running sum stays at 1.0 (each 1e-16 is below half an ulp of
+        1) and returns the last draw; the compensated sum reaches the level
+        after about 9e4 draws, to within the allowance of 8 machine epsilons
+        (about 18 draws of weight 1e-16).
+        """
+        n = 100001
+        pts = [float(i) for i in range(1, n + 1)]
+        w = [1.0] + [1e-16] * (n - 1)
+        level = 1.0 - 1e-12
+        tiny = Fraction(1e-16)
+        total = 1 + (n - 1) * tiny
+        target = Fraction(level) * total
+        exact = 1 + math.ceil((target - 1) / tiny)
+        got = int(weighted_quantile(pts, level, w))
+        self.assertLessEqual(got, exact)
+        self.assertGreaterEqual(got, exact - 20)
+        self.assertLess(got, n)
 
     def test_distribution_function_derivative_is_exact_on_a_small_sample(self) -> None:
         """``dcdf`` equals the covariance of the inclusive indicator with u.

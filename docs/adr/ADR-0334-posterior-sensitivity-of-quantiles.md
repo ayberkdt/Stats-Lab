@@ -44,7 +44,16 @@ function, so its derivative needs the posterior density at the quantile.
    [EQ-MEAS-FUS-151]. It is stated as an approximation: it assumes
    independent draws, ignores the kernel bias, and its calibration is
    measured by simulation, not proved. The code is also compared with a
-   second computation that differentiates smoothed functions numerically.
+   second implementation that differentiates smoothed functions numerically.
+   The interval `estimate +- 1.96 se` **under-covers**: 0.9285 (Monte Carlo
+   standard error 0.0058, 3.7 standard errors below 0.95) with 1500 plain
+   draws, 0.933 (0.0056) with 1000, 0.9315 (0.0056) with importance weights
+   of effective size 0.72 n and 800 draws. With 1500 plain draws removing the
+   bias raises the coverage only to 0.9405 and using the true spread instead
+   of the estimated error to 0.9425, so about half the shortfall is the bias
+   and the rest is the run-to-run variation of the estimated error
+   (coefficient of variation 0.14); with weights the bias is the main part
+   (0.9485 after centring).
 4. **Autocorrelated draws are not covered**; thin the chain first, as the
    existing module says.
 5. The module is named `posterior_quantile_sensitivity` and not
@@ -61,10 +70,12 @@ function, so its derivative needs the posterior density at the quantile.
   `measurement.posterior_sensitivity` is now out of date; the module is not
   edited here.
 - The kernel bias of the density at the quantile is not part of the
-  standard error. For a normal posterior it is `(h^2 / 2)(z^2 - 1) / sd^2`
-  in relative terms: +1.30% at the 0.9 quantile and -2.10% at the median for
-  1500 draws, +0.69% and -1.09% for 8000, +0.10% and -0.16% for a million.
-  It falls like `n^(-2/5)` and is large only far in the tails. In the
+  standard error. For a normal posterior the second-order formula is
+  `(h^2 / 2)(z^2 - 1) / sd^2` in relative terms: +1.40% at the 0.9 quantile
+  and -2.17% at the median for 1500 draws, +0.71% and -1.11% for 8000. The
+  exact smoothed-normal values at the rule's bandwidth are +1.30% and
+  -2.10% for 1500 draws, +0.69% and -1.09% for 8000, +0.10% and -0.16% for a
+  million. It falls like `n^(-2/5)` and is large only far in the tails. In the
   calibration run of 2000 replications of 1500 draws the mean estimate of
   the 0.9 quantile derivative lies 0.00177 (Monte Carlo standard error
   0.00026) above the exact -0.126201, which is 15% of one standard error of a
@@ -72,12 +83,15 @@ function, so its derivative needs the posterior density at the quantile.
 - The quantile is resolved only to the spacing of the draws, so quadrature
   nodes (with weights `h_i pi_i`) give a coarse quantile and a standard error
   that is not statistical.
-- The calibration tests have a modest power: with 500 and 300 replications
-  the Monte Carlo standard error of the ratio of mean standard error to
-  spread is 0.03 to 0.04, so they reject a standard error that is wrong by
-  about 15% or more, or that lacks the density term, but not one that lacks
-  the sample-quantile term (about 5% low). That term is pinned by the
-  independent recomputation, not by the simulation.
+- The calibration tests have a modest power and a limited meaning. The
+  ratio of mean standard error to spread is asserted within four Monte
+  Carlo standard errors of 1 (0.03 to 0.04 with 500 and 300 replications), so
+  a standard error 15% too small fails; the coverage is asserted within four
+  of the values of a 2000-replication reference run of this module (0.933
+  and 0.9315), which makes that assertion a regression guard against changes
+  of the code, not a check of the nominal level (the interval under-covers,
+  see Decision 3). The terms of the influence function are pinned by the
+  second implementation in `ReferenceTests`, not by the simulation.
 - Vector parameters, contamination directions with a worked closed form and
   autocorrelated draws remain open.
 
@@ -117,14 +131,19 @@ draws (15000 per case):
   second-order term (0.00107), and the estimated derivative is within 4
   standard errors times the step of the second-order prediction;
 - exact edges: `p = k / n` returns the `k`-th draw for `n = 100` and for
-  15000 draws; the indicator is inclusive (a 40-draw sample with the
+  15000 draws, and for the pairs (15, 22), (13, 23), (31, 39), (1, 49)
+  where `fl(fl(k / n) n) < k` and (7, 25), (14, 25), (15, 29), (29, 35) where
+  it is above `k`; 32 ulps above the level the next draw is returned; weights
+  1 and then 100000 of 1e-16 reach the level to within 20 draws of the exact
+  cumulative sum (a plain running sum would stay at 1); the indicator is inclusive (a 40-draw sample with the
   distribution-function derivative recomputed by hand); the weighted
   bandwidth uses the effective sample size (recomputed in the test);
 - calibration of the standard error (500 replications of 1000 plain draws,
-  300 replications of 800 weighted draws): coverage and ratio within four
-  Monte Carlo standard errors of the values of a 2000-replication run
-  (coverage 0.933 and 0.9315, ratio 1.017 and 1.0015, standard errors 0.006
-  and 0.016);
+  300 replications of 800 weighted draws): the ratio within four Monte Carlo
+  standard errors of 1, the coverage within four of the 2000-replication
+  reference values of this code (0.933 and 0.9315, standard error 0.006),
+  a regression guard (the measured coverage of 0.9285 to 0.933 is below the
+  nominal 0.95);
 - refusals: `p` of 0, 1, below 0, above 1, NaN, infinite; negative, NaN,
   infinite, zero-sum and wrong-length weights; fewer than 20 draws, NaN or
   oversized draws or directions, constant draws, non-positive and NaN

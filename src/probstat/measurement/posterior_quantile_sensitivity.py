@@ -32,10 +32,12 @@ whole density, not tuned for one tail quantile, so a ``bandwidth`` argument
 overrides it. The kernel estimate has a relative bias of about
 ``(h^2 / 2) f''(q) / f(q)`` (second order, classical); for a normal posterior
 this is ``-h^2 / (2 sd^2)`` at the median and ``+0.32 h^2 / sd^2`` at the 0.9
-quantile, and it falls like ``n^(-2/5)`` with the rule above (about +1.3% at
-the 0.9 quantile of a normal posterior with 1500 draws, +0.7% with 8000 and
-+0.1% with a million, from the formula, checked by computation). It is part
-of neither the estimate nor the standard error.
+quantile, and it falls like ``n^(-2/5)`` with the rule above. At the rule's
+bandwidth the exact smoothed normal density is +1.30% (0.9 quantile) and
+-2.10% (median) off with 1500 draws, +0.69% and -1.09% with 8000, +0.10% and
+-0.16% with a million; the second-order formula gives +1.40% and -2.17% with
+1500 draws and +0.71% and -1.11% with 8000. It is part of neither the
+estimate nor the standard error.
 
 The standard error is a first-order delta-method approximation derived here
 ([EQ-MEAS-FUS-151]). It is the standard deviation of the linearized
@@ -44,10 +46,20 @@ estimated covariance above, and it includes the variability of the covariance
 at a fixed ``q``, of the kernel density at a fixed ``q``, and of the sample
 quantile itself, which moves both ``C`` and ``f``. The conditional mean of
 ``u`` at ``q`` that the last term needs is a kernel regression with the same
-bandwidth. The error is an approximation: the tests measure its coverage
-and its size against the spread of the estimates by simulation, with windows
-set from the Monte Carlo error of those measurements, and do not assert more
-than that. The kernel bias is ignored.
+bandwidth. The error is an approximation and the interval ``estimate +- 1.96 se``
+under-covers: for the 0.9 quantile of a normal posterior it covers 0.9285
+(Monte Carlo standard error 0.0058, 3.7 standard errors below the nominal
+0.95) with 1500 draws, 0.933 (0.0056) with 1000, and 0.9315 (0.0056) with
+importance weights of effective size 0.72 n and 800 draws. With 1500 plain
+draws removing the bias (centring on the mean estimate) raises the coverage
+only to 0.9405 and using the true spread in place of the estimated error to
+0.9425; the rest of the shortfall is the run-to-run variation of the estimated
+error (coefficient of variation 0.14), which the delta method does not
+account for. With weights the bias is the main part (0.9485 after centring).
+The ratio of the mean error to the spread of the estimates is 1.017 (0.016).
+The tests compare the coverage with a reference run of this code and the
+ratio with 1; they guard against regressions and do not show that the
+interval has its nominal level.
 
 What the tests check (``tests/test_measurement_quantile_sensitivity.py``): the
 derivatives for a normal model under power scaling of the prior and of the
@@ -350,8 +362,8 @@ def quantile_bandwidth(
         The bandwidth.
 
     Raises:
-        ValueError: If the draws or the weights are invalid or the draws
-            have no spread.
+        ValueError: If the draws or the weights are invalid, a draw has a
+            magnitude above 1e150, or the draws have no spread.
 
     Equation:
         [EQ-MEAS-FUS-151].
@@ -382,7 +394,8 @@ def weighted_quantile(
         The weighted quantile.
 
     Raises:
-        ValueError: If ``p``, the draws or the weights are invalid.
+        ValueError: If ``p``, the draws or the weights are invalid, or a draw
+            has a magnitude above 1e150.
 
     Equation:
         [EQ-MEAS-FUS-150].
@@ -432,8 +445,10 @@ def quantile_sensitivity(
         The :class:`QuantileSensitivity`.
 
     Raises:
-        ValueError: If an input is invalid, the bandwidth is not positive,
-            or the density estimate at the quantile is not positive and finite.
+        ValueError: If an input is invalid, a draw or a direction value has a
+            magnitude above 1e150, the bandwidth is not positive, a sum
+            overflows, or the density estimate at the quantile is not positive
+            and finite.
 
     Equation:
         [EQ-MEAS-FUS-150], [EQ-MEAS-FUS-151].
@@ -548,7 +563,8 @@ def power_scaling_quantile_sensitivity(
         The :class:`PowerScalingQuantileSensitivity`.
 
     Raises:
-        ValueError: If an input is invalid.
+        ValueError: If an input is invalid or a draw or a log density has a
+            magnitude above 1e150 (see :func:`quantile_sensitivity`).
 
     Equation:
         [EQ-MEAS-FUS-150].
@@ -590,7 +606,8 @@ def perturbed_quantile(
         The weighted quantile of the reweighted draws.
 
     Raises:
-        ValueError: If an input is invalid or a factor is negative.
+        ValueError: If an input is invalid (a draw above 1e150 in magnitude
+            included) or a factor is negative.
 
     Equation:
         [EQ-MEAS-FUS-150].
