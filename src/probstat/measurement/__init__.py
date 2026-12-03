@@ -1381,6 +1381,15 @@ from .oot_shape_replacement import (
     shape_covariate_weibull_loglikelihood,
     shape_covariate_weibull_scores,
 )
+from .oot_stay_uncertainty_break import (
+    BreakLikelihoodRatioTest,
+    BreakTimeFit,
+    StayProbabilityUncertainty,
+    break_likelihood_ratio_test,
+    fit_at_break_time,
+    fit_break_time,
+    stay_probability_uncertainty,
+)
 from .oot_survival import (
     CostModel,
     CostOptimalInterval,
@@ -3130,4 +3139,11 @@ __all__ = [
     "calibrate_chain_modal",
     "rayleigh_coefficients",
     "rayleigh_damping_ratios",
+    "BreakLikelihoodRatioTest",
+    "BreakTimeFit",
+    "StayProbabilityUncertainty",
+    "break_likelihood_ratio_test",
+    "fit_at_break_time",
+    "fit_break_time",
+    "stay_probability_uncertainty",
 ]
