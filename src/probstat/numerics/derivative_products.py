@@ -23,13 +23,20 @@ Strict kink policy
     and ``hypot`` at the origin raise
     :class:`~probstat.numerics.NonDifferentiableError` in forward mode and in
     reverse mode, instead of returning the convention "derivative 0"
-    [EQ-AD-PROD-002]. The switch is a context variable: local to the thread
-    (and asynchronous task) that entered the context, restored on exit even
-    after an exception, and never a global flag. Outside the context nothing
-    changes. The two modules contain no other kink primitive (there is no
-    ``max``, ``min``, ``sign`` or clipping function in ``admath`` or on the
-    variables; a comparison such as ``if v > 0`` selects a branch and
-    differentiates the branch taken, which this policy cannot see).
+    [EQ-AD-PROD-002]. The switch is a context variable, never a global flag,
+    and it is restored on exit even after an exception. A thread started
+    inside the block starts with an empty context and does not see it (unless
+    the interpreter copies the context into new threads); an ``asyncio`` task
+    created inside the block inherits it; a generator suspended inside the
+    block keeps it on while the caller runs; leaving the block from a
+    different context raises ``ValueError`` and leaves it on. Outside the
+    context nothing changes. ``admath`` and the variables define no ``max``,
+    ``min``, ``sign`` or clipping function, so ``abs`` and ``hypot`` are the
+    only primitives the policy covers. Not detected: Python's built-in
+    ``max`` and ``min`` (``max(x, -x)`` is ``|x|`` and returns a tie
+    convention at 0), a comparison such as ``if v > 0`` (which selects a
+    branch and differentiates the branch taken), and ``0.0 ** v`` at
+    ``v = 0`` (discontinuous; both modes return 0).
 
 Assumptions:
     The function is written with arithmetic operators, comparisons, ``abs``
@@ -43,9 +50,11 @@ Common pitfalls:
     - ``function_evaluations`` counts calls of the user function, not
       elementary operations; a reverse sweep is counted separately in
       ``backward_sweeps``.
-    - Under ``strict_kinks`` only primitives that sit exactly at a kink
-      raise; a function that is non-smooth elsewhere (a branch on a
-      comparison) is not detected.
+    - Under ``strict_kinks`` only ``abs`` and ``hypot`` at exactly the kink
+      raise; the built-in ``max``/``min``, branches on comparisons and
+      ``0.0 ** v`` at 0 are not detected, and a NaN argument is not a kink.
+    - ``strict_kinks`` is a context variable: a ``with`` block that contains
+      ``yield`` in a generator keeps the policy on in the caller.
 
 Experimental (unreleased; ADR-0343).
 
@@ -97,7 +106,8 @@ class DerivativeProduct:
             ``"vjp"`` and ``"hvp"``, the number of outputs for ``"jvp"``).
         function_evaluations: Calls of the user function.
         backward_sweeps: Reverse sweeps over the recorded tape (0 for the
-            forward product).
+            forward product, and for a scalar function whose output does not
+            depend on ``x``; the vector-Jacobian driver always sweeps once).
 
     References:
         [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No mathematical equation is
@@ -170,6 +180,8 @@ def jacobian_vector_product(
         ValueError: If ``direction`` has the wrong length or is not finite.
         TypeError: If the function does not return a sequence of numbers.
         AutodiffUnsupportedError: If the function does not support duals.
+        NonDifferentiableError: Under :func:`strict_kinks`, at ``abs`` or
+            ``hypot`` at a kink.
 
     Equation:
         [EQ-AD-PROD-001].
@@ -223,6 +235,9 @@ def value_and_vjp(
         TypeError: If the function does not return a sequence.
         AutodiffUnsupportedError: If the function does not support reverse
             variables.
+        NonDifferentiableError: At a point with an unbounded derivative
+            (``sqrt(0)``) in any mode, and at a kink under
+            :func:`strict_kinks`.
 
     Equation:
         [EQ-AD-REVERSE-001].
@@ -281,6 +296,9 @@ def value_and_hvp(
         ValueError: If ``direction`` has the wrong length or is not finite.
         AutodiffUnsupportedError: If the function does not support reverse
             variables.
+        NonDifferentiableError: At a point with an unbounded derivative
+            (``sqrt(0)``) in any mode, and at a kink under
+            :func:`strict_kinks`.
 
     Equation:
         [EQ-AD-FOR-001].
@@ -309,7 +327,8 @@ def value_and_hvp(
         value=float(cast(float, _primal(seen[0]))),
         product=product,
         function_evaluations=len(seen),
-        backward_sweeps=1,
+        # the driver sweeps only when the output depends on the inputs
+        backward_sweeps=1 if isinstance(seen[0], ReverseVariable) else 0,
     )
 
 
@@ -323,8 +342,13 @@ def strict_kinks() -> Iterator[None]:
     evaluated at exactly 0 or ``hypot`` at all-zero coordinates, where the
     default policy returns the convention "derivative 0". The previous policy
     is restored when the block ends, also after an exception, and blocks may
-    be nested. The switch is a context variable, so another thread (or task)
-    is not affected.
+    be nested. The switch is a context variable: a thread started inside the
+    block starts with an empty context and does not see it (unless the
+    interpreter copies the context into new threads), an ``asyncio`` task
+    created inside the block inherits it, a generator suspended inside the
+    block keeps it on in the caller, and leaving the block from a different
+    context raises ``ValueError`` and leaves it on. A NaN argument is not a
+    kink and does not raise.
 
     Yields:
         ``None``.

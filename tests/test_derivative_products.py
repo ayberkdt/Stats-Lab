@@ -8,8 +8,11 @@ Taylor ladder) use closed-form derivatives recomputed here.
 
 from __future__ import annotations
 
+import asyncio
 import math
+import pickle
 import random
+import sys
 import threading
 import unittest
 from dataclasses import FrozenInstanceError
@@ -22,12 +25,14 @@ from probstat.numerics import (
     admath,
     derivative,
     gradient,
+    hessian,
     hessian_vector_product,
     jacobian_vector_product,
     reverse_gradient,
     strict_kinks,
     value_and_hvp,
     value_and_vjp,
+    value_gradient_and_hessian,
 )
 from probstat.numerics._kink_policy import strict_kinks_active
 
@@ -588,6 +593,133 @@ class RecordAndShapeTests(unittest.TestCase):
         result = value_and_vjp(lambda p: (5.0, p[0]), (1.0,), (2.0, 3.0))
         self.assertEqual(result.value, (5.0, 1.0))
         self.assertEqual(result.product, (3.0,))
+
+
+class ReviewFixTests(unittest.TestCase):
+    """NaN is not a kink, sweeps are counted, contexts follow ContextVar rules."""
+
+    def test_nan_is_not_a_kink_in_strict_mode(self):
+        """Abs of NaN gives the same result inside and outside strict mode."""
+        nan = math.nan
+
+        def forward():
+            """Return value and tangent of abs of a NaN dual.
+
+            References:
+                [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+            """
+            result = abs(Dual(nan, (1.0,)))
+            return repr(result.value), result.tangent
+
+        def reverse():
+            """Return the reverse gradient of abs of a NaN product.
+
+            References:
+                [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+            """
+            return repr(reverse_gradient(lambda p: abs(p[0] * math.inf), (0.0,)))
+
+        outside = (forward(), reverse())
+        with strict_kinks():
+            inside = (forward(), reverse())
+        self.assertEqual(inside, outside)
+        self.assertEqual(outside[0], ("nan", (0.0,)))
+
+    def test_backward_sweeps_are_counted(self):
+        """A constant scalar output makes no sweep; a variable output makes one."""
+        constant = value_and_hvp(lambda p: 3.0, (1.0,), (1.0,))
+        self.assertEqual(constant.value, 3.0)
+        self.assertEqual(constant.product, (0.0,))
+        self.assertEqual(constant.backward_sweeps, 0)
+        self.assertEqual(constant.function_evaluations, 1)
+        self.assertEqual(
+            value_and_hvp(af04_scalar, (2.0, 0.0), (1.0, 1.0)).backward_sweeps, 1
+        )
+        # the vector-Jacobian driver always sweeps once, also for constants
+        self.assertEqual(
+            value_and_vjp(lambda p: (5.0,), (1.0,), (2.0,)).backward_sweeps, 1
+        )
+
+    def test_thread_started_inside_the_block_starts_with_the_default(self):
+        """A new thread has an empty context unless the interpreter copies it."""
+        if getattr(sys.flags, "thread_inherit_context", 0):
+            self.skipTest("this interpreter copies the context into new threads")
+        seen = []
+
+        def worker():
+            """Record the policy seen by a thread started inside the block.
+
+            References:
+                [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+            """
+            seen.append(strict_kinks_active())
+
+        with strict_kinks():
+            thread = threading.Thread(target=worker)
+            thread.start()
+            thread.join(10)
+        self.assertEqual(seen, [False])
+
+    def test_asyncio_task_created_inside_the_block_inherits_it(self):
+        """Documented ContextVar behaviour: a task copies the current context."""
+
+        async def probe():
+            """Return the policy seen inside a task.
+
+            References:
+                [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+            """
+            return strict_kinks_active()
+
+        with strict_kinks():
+            inherited = asyncio.run(probe())
+        self.assertTrue(inherited)
+        self.assertFalse(asyncio.run(probe()))
+
+    def test_strict_mode_on_nested_forward_drivers(self):
+        """Hessian and value_gradient_and_hessian refuse abs(0) when strict."""
+        point = (0.0, 3.0)
+        self.assertEqual(hessian(abs_at_zero, point), ((0.0, 0.0), (0.0, 2.0)))
+        self.assertEqual(value_gradient_and_hessian(abs_at_zero, point)[1], (0.0, 6.0))
+        with strict_kinks():
+            with self.assertRaises(NonDifferentiableError):
+                hessian(abs_at_zero, point)
+            with self.assertRaises(NonDifferentiableError):
+                value_gradient_and_hessian(abs_at_zero, point)
+            with self.assertRaises(NonDifferentiableError):
+                hessian(hypot_at_origin, (0.0, 0.0))
+
+    def test_error_class_pickles_by_its_public_path(self):
+        """The class and an instance round-trip through pickle."""
+        self.assertIs(
+            pickle.loads(pickle.dumps(NonDifferentiableError)), NonDifferentiableError
+        )
+        error = pickle.loads(pickle.dumps(NonDifferentiableError("kink")))
+        self.assertIs(type(error), NonDifferentiableError)
+        self.assertEqual(error.args, ("kink",))
+
+    def test_hvp_seeds_carry_one_tangent_per_input(self):
+        """Large case: every input of the HVP recording has a length-1 tangent."""
+        n = 1000
+        lengths = []
+
+        def energy(p):
+            """Record the tangent length of each input and return a sum of squares.
+
+            References:
+                [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+            """
+            lengths.extend(len(v.value.tangent) for v in p)
+            return sum(v * v for v in p)
+
+        result = value_and_hvp(energy, [0.5] * n, [1.0] * n)
+        self.assertEqual(lengths, [1] * n)
+        self.assertEqual(result.product, (2.0,) * n)
 
 
 if __name__ == "__main__":

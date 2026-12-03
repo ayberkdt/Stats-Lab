@@ -52,8 +52,15 @@ re-read in this change.
    Hessian-vector product). The variable is reset with its token in a
    `finally` block, so the previous policy returns after an exception and
    blocks nest. It is context-local: another thread keeps the default.
-   The check runs only on the branch that already handles the kink value, so
-   the path of a non-kink value is unchanged.
+   The check runs only inside the branch that handles the exact kink value
+   (`primal == 0.0`); a NaN argument is not a kink and does not raise. In the
+   forward `hypot` the check sits in the `else` of the existing
+   `!= 0` test, so no added work runs for a non-kink value. The
+   `contextvars` rules apply as usual: a thread started inside the block
+   starts with an empty context, an `asyncio` task created inside it
+   inherits the policy, a generator suspended inside the block keeps it on in
+   the caller, and leaving the block from a different context raises
+   `ValueError` and leaves it on.
 6. **The error class moves, its identity does not.** `Dual` (in `autodiff`)
    must raise the class that `reverse_autodiff` defined, and `reverse_autodiff`
    imports `autodiff`, so the class was moved to `numerics._kink_policy` and
@@ -66,9 +73,14 @@ re-read in this change.
    and `hypot`. The modules have no `max`, `min`, `sign` or clipping
    function, so ties of those do not exist here; `if v > 0` on a variable
    selects a branch and differentiates the branch taken, which the policy
-   cannot see, and the module docstring says so. `0.0 ** v`, `v ** 0` and
-   `atan2` at the origin are not changed: the first two have the exact
-   derivative the code returns, and `atan2` already fails.
+   cannot see, and the module docstring says so. Python's built-in `max` and
+   `min` work on the variables through comparisons and return a tie
+   convention silently (`max(x, -x)` at 0 gives derivative 1); they are not
+   detected, as are branches. `v ** 0` has the exact derivative 0 and `atan2`
+   at the origin already fails. `0.0 ** v` at `v = 0` is discontinuous (0 for
+   `v > 0`, 1 at 0) and both modes return 0 there; it is a convention that
+   the strict policy does **not** refuse (decision: it is not treated as a
+   kink primitive).
 8. **No change** to `GradientEvaluator`, to the defaults of any driver, or to
    any numerical output or seed stream.
 
@@ -109,8 +121,16 @@ from the commands run for this change.
   (`reverse_gradient` of `abs(x0) + x1^2` at `(0, 3)` is `(0.0, 6.0)`); away
   from a kink the results inside and outside are equal; the policy is
   restored after an exception and after nesting; a thread running while
-  another is strict sees the default, and a strict block in a worker is not
-  visible in the main thread.
+  another is strict sees the default, a thread started inside the block sees
+  the default (skipped on interpreters that copy the context into new
+  threads), an `asyncio` task created inside the block inherits strict mode,
+  and a strict block in a worker is not visible in the main thread. A NaN
+  argument gives the same result inside and outside the block. The nested
+  forward drivers `hessian` and `value_gradient_and_hessian` also raise.
+  `backward_sweeps` is 0 for a scalar function with a constant output and 1
+  otherwise. `NonDifferentiableError` and an instance survive a pickle round
+  trip, and the Hessian-vector recording carries one tangent per input
+  (n = 1000).
 - Large analogue `n = 1000` (`F_i = x_i x_{i+1} + sin x_i`): the function is
   called once, every seed carries a tangent of length 1 (1000 entries in
   total, where the Jacobian route needs `n * n = 10^6`), and the product

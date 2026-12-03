@@ -8,9 +8,11 @@ unchanged. This private module holds the switch that makes the same sites
 raise :class:`NonDifferentiableError` instead; the public context manager
 that sets it is :func:`probstat.numerics.strict_kinks`.
 
-The switch is a :class:`contextvars.ContextVar`, so it is local to the thread
-and the asynchronous task that entered the context, it is restored on exit
-even after an exception, and no module-level flag is mutated.
+The switch is a :class:`contextvars.ContextVar`: it is restored on exit even
+after an exception and no module-level flag is mutated. It follows the usual
+context-variable rules: a new thread starts with an empty context, an
+``asyncio`` task created inside the block inherits it, and a generator
+suspended inside the block keeps it on in the caller.
 
 Experimental (unreleased; ADR-0343).
 

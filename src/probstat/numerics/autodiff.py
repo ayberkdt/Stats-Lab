@@ -491,7 +491,7 @@ class Dual:
             return self
         if primal < 0.0:  # type: ignore[operator]
             return -self
-        if strict_kinks_active():
+        if primal == 0.0 and strict_kinks_active():
             raise kink_refusal("abs", primal)
         zero = tuple([0.0 * t for t in self.tangent])
         magnitude = cast("float | Dual", abs(self.value))
@@ -1111,9 +1111,10 @@ def _hypot(*coordinates: float | Dual) -> float | Dual:
     value = _hypot(*(v for v, _ in parts))
     template = next(t for _, t in parts if t is not None)
     tangent: list[float | Dual] = [0.0 * t for t in template]
-    if _primal(value) == 0.0 and strict_kinks_active():
-        raise kink_refusal("hypot", _primal(value))
-    if _primal(value) != 0.0:
+    if _primal(value) == 0.0:
+        if strict_kinks_active():
+            raise kink_refusal("hypot", _primal(value))
+    else:
         for coordinate_value, coordinate_tangent in parts:
             if coordinate_tangent is None:
                 continue

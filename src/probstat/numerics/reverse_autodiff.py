@@ -554,7 +554,7 @@ class ReverseVariable(_TapeOperand):
             return self
         if primal < 0.0:
             return -self
-        if strict_kinks_active():
+        if primal == 0.0 and strict_kinks_active():
             raise kink_refusal("abs", primal)
         return self._unary(cast(Scalar, abs(self.value)), 0.0)
 
