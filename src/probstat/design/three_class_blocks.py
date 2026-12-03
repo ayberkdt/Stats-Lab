@@ -16,8 +16,8 @@ with three classes and the designs that are partially balanced on them:
   ``j``-th associates of ``y`` for a pair ``(x, y)`` of class ``k``), found
   here by matrix products [EQ-MEAS-DOE-140];
 * the check that a list of blocks is partially balanced on a scheme: equal
-  block size and replication, and one concurrence for every class, with the
-  a pair whose concurrence differs from the most common one of its class named
+  block size and replication, and one concurrence for every class, with a
+  pair whose concurrence differs from the most common one of its class named
   when a class has two values [EQ-MEAS-DOE-142];
 * for such a design, the three nonzero eigenvalues of the information matrix
   from the eigenvalues of the scheme, the three efficiency factors and the
@@ -133,6 +133,16 @@ class SchemeEigenspace:
     multiplicity: int
     eigenvalues: tuple[int, int, int]
 
+    def __post_init__(self) -> None:
+        """Store the eigenvalues as a tuple (so the scheme is hashable).
+
+        References:
+            [EQ-MEAS-DOE-141]. No mathematical equation is evaluated.
+
+        """
+        e = self.eigenvalues
+        object.__setattr__(self, "eigenvalues", (e[0], e[1], e[2]))
+
 
 @dataclass(frozen=True, slots=True)
 class AssociationScheme:
@@ -183,6 +193,10 @@ class AssociationScheme:
             evaluated beyond the stated identities.
 
         """
+        object.__setattr__(self, "classes", tuple(tuple(r) for r in self.classes))
+        object.__setattr__(self, "class_names", tuple(self.class_names))
+        object.__setattr__(self, "valencies", tuple(self.valencies))
+        object.__setattr__(self, "eigenspaces", tuple(self.eigenspaces))
         v = self.v
         if len(self.classes) != v or any(len(row) != v for row in self.classes):
             raise ValueError("the class matrix must be v x v")
@@ -594,8 +608,11 @@ def check_three_class(
     pair of the class that concurs differently is reported with the first
     pair that has the reference value. When the design was obtained by
     changing a few blocks of a partially balanced one and the class keeps a
-    majority of unchanged pairs, the reported pair is a changed pair; with no
-    majority the rule cannot tell which side was changed.
+    majority of unchanged pairs, the reported pair of that class is a changed
+    pair; with no majority the rule cannot tell which side was changed. The
+    ``offending_pair`` of the result is the smallest deviating pair over all
+    classes, so it can come from a class without a majority while another
+    class has one; the message of each class is listed in ``violations``.
 
     Args:
         blocks: Treatments of each block.
@@ -702,9 +719,12 @@ def _verify_table(scheme: AssociationScheme) -> None:
     each eigenspace must give a character of the algebra, ``P_e(i) P_e(j) =
     sum_k p^k_ij P_e(k) + delta_ij n_i``, the three tuples must differ from
     each other and from the valencies, and the traces were checked at
-    construction. A commutative algebra of dimension 4 has exactly four
-    characters, so distinct characters with the trace identities fix the
-    table, including the multiplicities [EQ-MEAS-DOE-141].
+    construction. The Bose-Mesner algebra (commutative and semisimple, being
+    closed under transpose) of dimension 4 has exactly four characters
+    (classical, not read), so distinct characters with the trace identities
+    fix the table, including the multiplicities [EQ-MEAS-DOE-141]. Only
+    integer tables can be represented, because the checks are exact integer
+    arithmetic.
 
     Args:
         scheme: The scheme.
@@ -746,9 +766,12 @@ class ThreeClassDesign:
         name: Short description of the construction.
 
     Raises:
-        ValueError: If the counting check of :func:`check_three_class` fails;
-            the message names a pair that deviates from the most common
-            concurrence of its class.
+        ValueError: If the counting check of :func:`check_three_class` fails
+            (the message names a pair that deviates from the most common
+            concurrence of its class), if the class matrix is not an
+            association scheme, or if the stored eigenvalue table is wrong
+            (an eigenspace is not a character of the algebra, or the tuples
+            repeat).
 
     References:
         [EQ-MEAS-DOE-142].
@@ -1023,9 +1046,9 @@ def product_blocks(
         The blocks as sorted tuples, the first factor varying slowest.
 
     Raises:
-        ValueError: If there is no factor, a ``v`` or a treatment is not an
-            integer, a block is empty, repeats a treatment or leaves
-            ``0 .. v - 1``.
+        ValueError: If there is no factor, a ``v`` is not an integer of at
+            least 1, a treatment is not an integer, a block is empty,
+            repeats a treatment or leaves ``0 .. v - 1``.
 
     References:
         [EQ-MEAS-DOE-145].
@@ -1035,7 +1058,9 @@ def product_blocks(
         raise ValueError("need at least one factor")
     radices = [v for _, v in factors]
     if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in radices):
-        raise ValueError("the number of treatments of a factor must be an integer")
+        raise ValueError(
+            "the number of treatments of a factor must be an integer of at least 1"
+        )
     cleaned: list[list[tuple[int, ...]]] = []
     for (blocks, _), v in zip(factors, radices, strict=True):
         rows = [tuple(block) for block in blocks]

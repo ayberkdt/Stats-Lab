@@ -67,9 +67,10 @@ idempotents built from them.
    `ThreeClassDesign` then verifies in exact integer arithmetic that the
    axioms hold, that each eigenspace gives a character of the algebra
    (`P_e(i) P_e(j) = sum_k p^k_ij P_e(k) + delta_ij n_i`) and that the three
-   tuples differ from each other and from the valencies; since the algebra
-   has exactly four characters, these conditions with the traces fix the
-   table and the multiplicities. `check_scheme_eigenstructure` remains as a
+   tuples differ from each other and from the valencies; since the Bose-Mesner algebra (commutative and semisimple) has exactly four
+   characters (classical, not read), these conditions with the traces fix the
+   table and the multiplicities. Only integer tables can be represented, the
+   checks being exact integer arithmetic. `check_scheme_eigenstructure` remains as a
    residual check on the idempotents.
 
 ## Consequences
@@ -91,7 +92,7 @@ idempotents built from them.
 
 ## Verification evidence
 
-Test file `tests/test_design_three_class_blocks.py` (30 tests, no roadmap
+Test file `tests/test_design_three_class_blocks.py` (31 tests, no roadmap
 fixture; no test name carries an `FX-` identifier). Python 3.12 under pytest
 and Python 3.11.15 and 3.13.14 under unittest all pass.
 

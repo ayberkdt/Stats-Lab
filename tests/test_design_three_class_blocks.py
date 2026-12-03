@@ -754,6 +754,24 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(sq.parameters.lambdas, (1, 2, 1))
         self.assertEqual(moved.parameters.lambdas, (2, 1, 1))
 
+    def test_a_scheme_given_as_lists_is_accepted(self) -> None:
+        """List fields are stored as tuples, so a design on the scheme works."""
+        good = rectangular_scheme(3, 4)
+        listed = AssociationScheme(
+            good.name,
+            good.v,
+            [list(row) for row in good.classes],  # type: ignore[arg-type]
+            list(good.class_names),  # type: ignore[arg-type]
+            list(good.valencies),  # type: ignore[arg-type]
+            [  # type: ignore[arg-type]
+                SchemeEigenspace(e.name, e.multiplicity, list(e.eigenvalues))  # type: ignore[arg-type]
+                for e in good.eigenspaces
+            ],
+        )
+        design = ThreeClassDesign(listed, _design("3x4").blocks)
+        self.assertEqual(design.parameters.lambdas, (2, 3, 1))
+        self.assertEqual(listed, good)
+
     def test_zero_valency_or_multiplicity_is_refused(self) -> None:
         """A class with no pairs, or an eigenspace of dimension 0."""
         base = rectangular_scheme(2, 2)
@@ -843,6 +861,7 @@ class RefusalTests(unittest.TestCase):
             [([(0, 1.5)], 3), ([(0,)], 2)],
             [([(0, 1)], 2.9), ([(0,)], 2)],
             [([(0, 1)], True), ([(0,)], 2)],
+            [([(0,)], 0), ([(0,)], 2)],
         ):
             with self.assertRaises(ValueError):
                 product_blocks(bad)  # type: ignore[arg-type]
