@@ -32114,6 +32114,78 @@ Conditionals: `xi_i | . ~ N(m_i, 1 / P_i)`, `P_i = m_i / vx + a^2 k_i / vz + 1 /
 - Code: `measurement.calibration_functional_prior.functional_prior_study`, `measurement.calibration_functional_prior.FunctionalPriorStudy`, `measurement.calibration_functional_prior.functional_calibration_posterior`.
 - Source: derived here; checked against `ols_line` and `inverse_prediction` at 1e-12 and by seeded simulation within the stated Monte Carlo standard errors; no published source was read for it.
 
+### EQ-MEAS-CAL-070 — Errors-in-variables likelihood of the matrix-gain model with the true reference vectors eliminated
+
+`x_i = xi_i + d_i`, `d_i ~ N(0, Sx_i)`, `y_i = G xi_i + b + e_i`, `e_i ~ N(0, Se)`; joint negative log-likelihood `J = (1/2) sum_i [(y_i - G xi_i - b)' Se^-1 (y_i - G xi_i - b) + (x_i - xi_i)' Sx_i^-1 (x_i - xi_i)]`; minimising over `xi_i`: `r_i = y_i - G x_i - b`, `S_i = Se + G Sx_i G'`, `w_i = S_i^-1 r_i`, `xi_hat_i = x_i + Sx_i G' w_i`, `L(G, b) = (1/2) sum_i r_i' S_i^-1 r_i`.
+
+- Domain: `n >= q + 2` standards with measured vectors `x_i` of `q` quantities and readings `y_i` of `p` channels, a positive-definite `Se` and known symmetric non-negative-definite `Sx_i` (zero allowed), independent errors; the true vectors are unknown parameters (functional model).
+- Meaning: the joint maximum-likelihood estimate of `G`, `b` and the true vectors; the minimum over `xi_i` of the quadratic form is attained at `xi_hat_i` and equals `r_i' S_i^-1 r_i` (the Woodbury identity, classical, not read, and checked against the dense joint objective). The determinant term of an integrated likelihood is not part of the functional likelihood. For `Sx_i = 0` it is the generalised least-squares objective of [EQ-MEAS-CAL-060].
+- Code: `measurement.calibration_gain_eiv.eiv_gain_negative_log_likelihood`, `measurement.calibration_gain_eiv.eiv_gain_fit`, `measurement.calibration_gain_eiv.EivGainFit`.
+- Source: derived here; checked by a dense joint objective written in the test (the profile value equals the joint value at the fitted true vectors to 2.1e-16 relative) and by the Deming fixture FX-05-DEMING; no published source was read for it.
+
+### EQ-MEAS-CAL-071 — Score, information and solution of the errors-in-variables gain fit
+
+`dL/dG_jk = -sum_i w_ij xi_hat_ik`, `dL/db_j = -sum_i w_ij`; expected information `I = sum_i S_i^-1 kron (xi_hat_i, 1)(xi_hat_i, 1)'`; observed information `H = sum_i [Se^-1 kron xt xt' - D' V D]` with `xt = (xi_hat_i, 1)`, `D[l, (j, k)] = (G' Se^-1)[l][j] xt_k - w_j [k = l]` (the second term only for `k < q`), `V = Sx - Sx G' S^-1 G Sx`; `cov(vec [G b]) = I^-1`.
+
+- Domain: the model of [EQ-MEAS-CAL-070]; the stacked coefficients are ordered channel by channel, each as its `q` gains followed by its offset.
+- Meaning: at a zero of the score the coefficients are the regression of every channel on `(xi_hat, 1)`, because `y_i - G xi_hat_i - b = Se w_i`; the solver alternates this regression with the exact update of `xi_hat` until the scaled change is below 1e-3 and then takes Newton steps with `H` (Fisher scoring with `I` when `H` is not positive definite), accepting a step only if `L` does not increase. `I` is the Schur complement over the true vectors of the Gauss-Newton information of the joint likelihood, that is the Fisher information at the true vectors; `H` is the Schur complement of the exact joint Hessian and differs from `I` by up to 1.2 percent in the test case. For `Sx = 0`, `I^-1 = Se kron (X'X)^-1` of [EQ-MEAS-CAL-060]. The covariance is first order and asymptotic in the number of standards.
+- Code: `measurement.calibration_gain_eiv.eiv_gain_gradient`, `measurement.calibration_gain_eiv.eiv_gain_expected_information`, `measurement.calibration_gain_eiv.eiv_gain_observed_information`, `measurement.calibration_gain_eiv.eiv_gain_fit`, `measurement.calibration_gain_eiv.EivGainFit`.
+- Source: derived here; the gradient equals central differences of `L` (largest scaled gap 1.7e-9 at an arbitrary point), `H` equals the central-difference Hessian of `L` (3.5e-7 relative) and the Schur complement of a dense central-difference Hessian of the joint objective in the coefficients and the true vectors (2.5e-10 relative), `I` equals the Schur complement of a dense Gauss-Newton matrix (5.2e-16); no published source was read for it.
+
+### EQ-MEAS-CAL-072 — Inverse prediction with the errors-in-variables coefficients
+
+`x = (G'WG)^-1 G'W (y0 - b)`, `cov(x) = J cov(vec [G b]) J' + M Se0 M'` with `J` and `M` of [EQ-MEAS-CAL-061] and `cov(vec [G b]) = I^-1` of [EQ-MEAS-CAL-071]; region `(x - x_hat)' C^-1 (x - x_hat) <= chi2_q(level)`.
+
+- Domain: a gain matrix of full column rank, a new reading with independent error covariance `Se0`, first-order errors of the coefficients small against the quantities; `Se` is stated, so the chi-square radius is used.
+- Meaning: the differential of the weighted least-squares inverse is that of [EQ-MEAS-CAL-061]; only the covariance of the coefficients changes, and the uncertainty of the true reference vectors of the standards enters through it. For one channel and one quantity `u^2 = (u_z^2 + var b + 2 x cov(a, b) + x^2 var a) / a^2` of [EQ-MEAS-CAL-004].
+- Code: `measurement.calibration_gain_eiv.eiv_gain_inverse_prediction`, `measurement.calibration_matrix_gain.matrix_gain_inverse_prediction`.
+- Source: derived here from [EQ-MEAS-CAL-061]; checked by a dense central-difference Jacobian sandwich (1.2e-10 relative) and by the scalar budget (1e-11 limit in the test); no published source was read for it.
+
+### EQ-MEAS-CAL-073 — Reductions of the errors-in-variables fit and the simulated coverage
+
+`Sx = 0`: `eiv_gain_fit = matrix_gain_fit` with the stated `Se` (coefficients, covariance, inverse prediction); `p = q = 1`, `Sx_i = u_x,i^2`, `Se = u_z^2`: `eiv_gain_fit = york_line` with `W_i = 1 / (u_z^2 + a^2 u_x,i^2)`, and for a common `Sx` the Deming line with ratio `u_z^2 / u_x^2`; `coverage = C / R`, `mcse = sqrt(C (1 - C) / R)`.
+
+- Domain: the model of [EQ-MEAS-CAL-070] with a common `Se`; the York comparison needs a common `u_z`; `R >= 20` replications for the study.
+- Meaning: for `p = q = 1` the weight `S_i^-1` is the York weight of [EQ-MEAS-CAL-003] and `I^-1` is the York covariance with the adjusted points. The study keeps the true vectors fixed, draws the measured vectors and the readings, fits the errors-in-variables calibration and the naive least-squares calibration on `(x_i, y_i)`, inverts a new reading at the true `x` and records whether each joint region contains it. Test run (`p = 2`, `q = 2`, 10 standards, reference variances 0.15 and 0.18, 100 replications, seed 21): coverage 0.94 (Monte Carlo standard error 0.024) for the errors-in-variables fit against 0.62 (0.049) for the naive one, biases of `x_hat` of 0.023 and -0.018 against 0.094 and -0.138 (standard errors 0.02 to 0.03), mean predicted variances 0.0457 and 0.0645 against sample variances 0.0467 and 0.0714. A larger run outside the test (`p = 3`, `q = 2`, 12 standards, reference variances 0.08 and 0.10, 300 replications, seed 21) gives 0.933 (0.014) against 0.743 (0.025).
+- Code: `measurement.calibration_gain_eiv.eiv_gain_coverage_study`, `measurement.calibration_gain_eiv.EivGainCoverageStudy`, `measurement.calibration_gain_eiv.eiv_gain_fit`.
+- Source: the scalar equations are [EQ-MEAS-CAL-002] and [EQ-MEAS-CAL-003], the reductions are derived here; checked against `matrix_gain_fit` (4.6e-16 on the gain, 7.5e-16 on the covariance, 1.8e-15 on the inverse covariance), `york_line` (slope equal, covariance 8.4e-16), `deming_line` (slope equal, intercept 5.8e-15), the fixture FX-05-DEMING (slope within 2.5e-11 of the stored 0.9730548324, intercept within 4.9e-12 of 0.1594268835, error-free references within 3.1e-11 of 0.967332451) and seeded simulation within the stated Monte Carlo standard errors.
+
+### EQ-MEAS-CAL-074 — Marginal likelihood of the deviation scales of the functional prior
+
+`Sigma = K + diag(sigma^2)`, `K_ij = tau^2 exp(-(x_i - x_j)^2 / (2 ell^2))`; line prior `N(m0, P)`: `z ~ N(H m0, Sigma + H P H')`, `l = -(1/2) (r' C^-1 r + log |C| + n log 2 pi)` with `C = Sigma + H P H'`, `r = z - H m0`; flat prior: `Pi = Sigma^-1 - Sigma^-1 H (H' Sigma^-1 H)^-1 H' Sigma^-1`, `l = -(1/2) (z' Pi z + log |Sigma| + log |H' Sigma^-1 H| + n log 2 pi)`.
+
+- Domain: `n >= 4` standards not all equal, known positive `sigma_i`, `tau^2 > 0`, `ell > 0`; for the Gaussian case a positive-definite 2 by 2 `P`.
+- Meaning: the likelihood of the indications with the deviation and the line integrated out, the quantity maximised to estimate the scales of [EQ-MEAS-CAL-064]. The flat-prior form is the restricted likelihood: it is the limit of the Gaussian one plus `log kappa` for `P = kappa I`, `kappa -> infinity` (a Gaussian-integral identity, classical, not read, checked numerically). The scales are weakly identified by a few standards: the likelihood can be flat along a ridge or largest on a bound.
+- Code: `measurement.calibration_functional_scales.functional_log_marginal_likelihood`.
+- Source: derived here (marginalisation of a Gaussian law); checked against a dense Gaussian density with its own elimination (2.6e-13 absolute) and against the wide-prior limit (gaps 5.7e-7 at `kappa = 1e6`, limit in the test 2e-5); no published source was read for it.
+
+### EQ-MEAS-CAL-075 — Gradient of the marginal likelihood in the log scales
+
+`dl/d log tau^2` with `dK = K` and `dl/d log ell` with `dK_ij = K_ij (x_i - x_j)^2 / ell^2`; Gaussian prior: `dl = (1/2) (a' dK a - tr(C^-1 dK))`, `a = C^-1 r`; flat prior: `dl = (1/2) ((Pi z)' dK (Pi z) - tr(Pi dK))` with `tr(Pi dK) = tr(Sigma^-1 dK) - tr((H' Sigma^-1 H)^-1 H' Sigma^-1 dK Sigma^-1 H)`.
+
+- Domain: as [EQ-MEAS-CAL-074].
+- Meaning: the derivative of the log determinant is `tr(C^-1 dC)` and of the quadratic form `-a' dC a`; the flat-prior form uses `d Pi = -Pi dK Pi` and the same two identities for `log |H' Sigma^-1 H|` (the restricted-likelihood score is classical and was not read). At the true scales the expected score of data drawn from the prior is zero.
+- Code: `measurement.calibration_functional_scales.functional_log_marginal_gradient`.
+- Source: derived here; checked by central differences in both prior types at three scale pairs (largest scaled gap 4.8e-7) and by the score identity over 400 prior draws (mean scores -0.036 and 0.114 with standard deviations 0.79 and 2.12, standardised -0.92 and 1.07); no published source was read for it.
+
+### EQ-MEAS-CAL-076 — Estimation of the scales and the observed information
+
+`(log tau^2, log ell)_hat = argmax l` on a box, found from a grid start and a projected BFGS search with the gradient of [EQ-MEAS-CAL-075]; observed information `-d^2 l / d u d u'` by central differences of the analytic gradient, `se(u_k) = sqrt((I^-1)_kk)`.
+
+- Domain: the data of [EQ-MEAS-CAL-074], bounds `0 < low < high` for each scale (default: `[1e-4, 1e4]` times the mean error variance for `tau^2`, a fifth of the mean spacing to five times the range for `ell`), at least 2 grid points per axis.
+- Meaning: a point of the box, not a proof of a global maximum; an estimate on a bound is reported in `at_bound`. In the test the estimate is `tau^2` 0.1392 and `ell` 1.901 (flat prior) and 0.1442 and 1.923 (Gaussian prior) for data drawn with `tau^2 = 0.09`, `ell = 2.5`, with log likelihood -2.3221 and -3.2273 against -2.3362 and -3.2387 at the best point of a 17 by 17 log grid, gradients below 3e-8, and a noisy exact line puts `tau^2` on its lower bound.
+- Code: `measurement.calibration_functional_scales.estimate_functional_scales`, `measurement.calibration_functional_scales.FunctionalScaleFit`.
+- Source: derived here; checked against the grid, the vanishing gradient and the finite-difference gradient; no published source was read for it.
+
+### EQ-MEAS-CAL-077 — Inverse prediction with estimated scales and the coverage lost by plugging them in
+
+`x_hat` solves `m_hat(x) = z_new` for the posterior mean curve at the estimated scales, `u^2 = (var_hat f(x_hat) + u_z^2) / m_hat'(x_hat)^2` as in [EQ-MEAS-CAL-065]; with stated scales the result is the known-scale inverse prediction; coverage of `f(x*) in m_hat +- z sd` and of `x* in x_hat +- z u` over data drawn from the prior, with the true and with the estimated scales.
+
+- Domain: the model of [EQ-MEAS-CAL-064] with a Gaussian line prior, `R >= 20`; the uncertainty of the estimated scales is not propagated.
+- Meaning: the curve interval with the true scales is exact for data from the prior; the interval with estimated scales under-covers because the variance of the curve is evaluated at estimated scales. In the test (8 standards at `0..7`, `tau^2 = 0.09`, `ell = 2.5`, noise 0.1, 250 replications, seed 3) the curve interval covers 0.980 with the true scales and 0.920 with the estimated ones, 15 draws being covered only with the true scales and none only with the estimated (a sign-test statistic of 3.9), the inverse intervals 0.960 and 0.960, and 52 of 250 estimates sit on a bound. With 700 replications and a 4 by 4 start grid (seeds 3 and 4, run outside the test) the curve coverage is 0.957 and 0.950 with the true scales against 0.880 and 0.891 with the estimated ones, and the inverse coverage 0.956 and 0.944 against 0.947 and 0.944.
+- Code: `measurement.calibration_functional_scales.functional_inverse_with_estimated_scales`, `measurement.calibration_functional_scales.ScalePlugInInverse`, `measurement.calibration_functional_scales.functional_scale_study`, `measurement.calibration_functional_scales.FunctionalScaleStudy`.
+- Source: derived here from [EQ-MEAS-CAL-064] and [EQ-MEAS-CAL-065]; checked by the identity of the stated-scale result with the known-scale inverse prediction, the nominal coverage with the true scales and the simulated loss; no published source was read for it.
+
 ### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
 
 `h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.
