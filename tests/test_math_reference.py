@@ -106,6 +106,28 @@ class MathReferenceTests(unittest.TestCase):
         repeated = sorted(key for key, count in found.items() if count != 1)
         self.assertEqual(repeated, [])
 
+    def test_every_registry_heading_is_a_record(self) -> None:
+        """Each ``### EQ-`` heading of the registry is parsed as a record.
+
+        A heading whose dash is mis-encoded is otherwise skipped silently and
+        its record is missing from the generated pages.
+
+        References:
+            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+
+        """
+        registry = self.generator.REGISTRY.read_text(encoding="utf-8")
+        headings = [
+            line.rstrip("\r")
+            for line in registry.split("\n")
+            if line.startswith("### EQ-")
+        ]
+        unparsed = [
+            line for line in headings if not self.generator.RECORD_HEADING.match(line)
+        ]
+        self.assertEqual(unparsed, [])
+        self.assertEqual(len(headings), len(self.records))
+
     def test_every_code_target_resolves(self) -> None:
         """Every record has a target and every target imports or exists.
 

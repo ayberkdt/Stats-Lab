@@ -39354,7 +39354,7 @@ For candidate orders `(na, nb)` (ARX) or `(na, nb, nc)` (ARMAX) with delay `k` t
 - Code: `measurement.model_order.select_arx_order`, `measurement.model_order.select_armax_order`, `measurement.model_order.OrderSelection`, `measurement.model_order.OrderCandidate`.
 - Source: derived here (restriction of the regression to common rows); no published selection procedure was read for this record.
 
-### EQ-MEAS-SIG-080 â€” Sensitivity recursion of an IIR cascade output to the section coefficients
+### EQ-MEAS-SIG-080 — Sensitivity recursion of an IIR cascade output to the section coefficients
 
 `y^(0) = x`, `y^(s) = F_s(theta_s) y^(s-1)` with `F_s` the second-order section of `theta_s = (b_0, b_1, b_2, a_1, a_2)` run from rest; then `d y^(s) / d theta_s = T_s(theta_s; y^(s-1))`, the tangent recursion of the section on its input, and `d y^(s) / d theta_k = F_s (d y^(s-1) / d theta_k)` for `k < s`; the output is `y = y^(S)` and `J = d y / d theta` is `N` by `5 S` with `theta` ordered section by section.
 
@@ -39363,7 +39363,7 @@ For candidate orders `(na, nb)` (ARX) or `(na, nb, nc)` (ARMAX) with delay `k` t
 - Code: `measurement.iir_cascade_covariance.cascade_sensitivity`.
 - Source: derived here (chain rule through the linear section filter; tangent recursion of [EQ-MEAS-SIG-022] for the section's own coefficients); checked by central differences of a direct-form I recursion; the state-space recursion is that of [REF-LINK-ELSTER-2009], which was not read for this record.
 
-### EQ-MEAS-SIG-081 â€” Time-domain covariance of an uncertain IIR cascade and its cross-covariance with the coefficients
+### EQ-MEAS-SIG-081 — Time-domain covariance of an uncertain IIR cascade and its cross-covariance with the coefficients
 
 `Cov y = J U J' + H S_x H'`, `Cov(y, theta) = J U`, and for the pair `(y, theta)` the block matrix `[[J U J' + H S_x H', J U], [U J', U]]`, with `U` the covariance of the coefficients, `S_x` the covariance of the input, `H = H_S ... H_1` the product of the section matrices and the coefficient error independent of the input error.
 
@@ -39372,7 +39372,7 @@ For candidate orders `(na, nb)` (ARX) or `(na, nb, nc)` (ARMAX) with delay `k` t
 - Code: `measurement.iir_cascade_covariance.cascade_covariance`, `measurement.iir_cascade_covariance.CascadeCovariance`.
 - Source: derived here (law of propagation of uncertainty of [REF-JCGM-100-2008] applied to [EQ-MEAS-SIG-080], independent contributions added); no published form of the cascade covariance was read for this record.
 
-### EQ-MEAS-SIG-082 â€” First- and second-order effect of a timing error: delay and jitter
+### EQ-MEAS-SIG-082 — First- and second-order effect of a timing error: delay and jitter
 
 Sample `x(t_n + e)` with `e` of mean zero and variance `s^2` (Gaussian moments `E e^4 = 3 s^4`, `E e^6 = 15 s^6`). First order: `x(t + e) - x(t) ~ e x'(t)`, covariance `s^2 x'_i x'_j` for one error common to all samples (delay) and `s^2 x'_i^2` on the diagonal for independent errors (jitter), bias zero, phase of a component `omega e`. Second order: bias `s^2 x'' / 2`, covariance `s^2 x'_i x'_j + s^4 (x''_i x''_j / 2 + (x'_i x'''_j + x'''_i x'_j) / 2)` (the diagonal only for jitter) and `Cov(x(t + e), e) = s^2 x' + s^4 x''' / 2`.
 
@@ -39381,7 +39381,7 @@ Sample `x(t_n + e)` with `e` of mean zero and variance `s^2` (Gaussian moments `
 - Code: `measurement.timing_uncertainty.timing_error_moments`, `measurement.timing_uncertainty.TimingMoments`, `measurement.timing_uncertainty.delay_phase_uncertainty`.
 - Source: derived here (Taylor expansion of `x(t + e)` and Gaussian moments); the first-order variance `x'^2 s^2` of jitter is that of [EQ-MEAS-NOISE-004]; checked against the exact moments of [EQ-MEAS-SIG-083] and by seeded simulation with exact shifting.
 
-### EQ-MEAS-SIG-083 â€” Exact Gaussian-error moments of a sum of sinusoids
+### EQ-MEAS-SIG-083 — Exact Gaussian-error moments of a sum of sinusoids
 
 For `x(t) = sum_k A_k sin(omega_k t + phi_k)` and `e ~ N(0, s^2)`: `E x(t + e) = sum_k A_k exp(-omega_k^2 s^2 / 2) sin(omega_k t + phi_k)`; with `alpha = omega_k t + phi_k`, `beta = omega_l t' + phi_l`, `Cov(x(t + e), x(t' + e)) = sum_(k,l) (A_k A_l / 2) exp(-(omega_k^2 + omega_l^2) s^2 / 2) [cos(alpha - beta) expm1(omega_k omega_l s^2) - cos(alpha + beta) expm1(-omega_k omega_l s^2)]` for one common error (only `t = t'` for independent errors) and `Cov(x(t + e), e) = s^2 sum_k A_k omega_k exp(-omega_k^2 s^2 / 2) cos(omega_k t + phi_k)`; a least-squares sine coefficient is attenuated by `exp(-omega^2 s^2 / 2)`.
 
@@ -39390,7 +39390,7 @@ For `x(t) = sum_k A_k sin(omega_k t + phi_k)` and `e ~ N(0, s^2)`: `E x(t + e) =
 - Code: `measurement.timing_uncertainty.sinusoid_timing_moments`, `measurement.timing_uncertainty.sinusoid_samples`, `measurement.timing_uncertainty.Sinusoid`, `measurement.timing_uncertainty.jitter_amplitude_factor`.
 - Source: derived here (characteristic function of a normal error, product-to-sum identities, the normal-error identity above); checked by quadrature, by the phase average of [EQ-MEAS-NOISE-004] and by simulation.
 
-### EQ-MEAS-SIG-084 â€” Spectral derivative and exact fractional shift of a periodic band-limited record
+### EQ-MEAS-SIG-084 — Spectral derivative and exact fractional shift of a periodic band-limited record
 
 For `N` samples with discrete Fourier transform `X_k` (bin `k` at signed index `m_k = k` for `k <= N / 2`, `k - N` otherwise): `x^(p)_n = (1/N) sum_k X_k (2 pi i m_k / (N dt))^p exp(2 pi i k n / N)` and `x(t_n + d dt) = (1/N) sum_k X_k exp(2 pi i m_k d / N) exp(2 pi i k n / N)`.
 
