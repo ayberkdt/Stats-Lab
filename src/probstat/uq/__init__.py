@@ -158,6 +158,17 @@ from .gum_bayes import (
     reference_prior,
     type_a_comparison_table,
 )
+from .gum_bayes_correlated import (
+    CorrelatedOutput,
+    GaussianJointPosterior,
+    gauss_hermite_rule,
+    gaussian_joint_posterior,
+    joint_posterior_from_samples,
+    propagate_correlated_quadrature,
+    propagate_correlated_sampling,
+    propagate_joint_samples,
+    straight_line_posterior,
+)
 from .gum_bayes_nonlinear import (
     CoverageStudy,
     OutputPosterior,
@@ -167,6 +178,18 @@ from .gum_bayes_nonlinear import (
     propagate_quadrature,
     propagate_sampling,
     shortest_interval,
+)
+from .gum_bayes_nonnormal import (
+    ErrorLaw,
+    LocationPosterior,
+    LocationPrior,
+    RectangularPosterior,
+    flat_location_prior,
+    laplace_errors,
+    location_posterior,
+    normal_location_prior,
+    rectangular_posterior,
+    student_t_errors,
 )
 from .gum_bayes_output import (
     DrawSummary,
@@ -580,4 +603,23 @@ __all__ = [
     "scale_prior_posterior",
     "shortest_interval",
     "uniform_prior",
+    "CorrelatedOutput",
+    "GaussianJointPosterior",
+    "gauss_hermite_rule",
+    "gaussian_joint_posterior",
+    "joint_posterior_from_samples",
+    "propagate_correlated_quadrature",
+    "propagate_correlated_sampling",
+    "propagate_joint_samples",
+    "straight_line_posterior",
+    "ErrorLaw",
+    "LocationPosterior",
+    "LocationPrior",
+    "RectangularPosterior",
+    "flat_location_prior",
+    "laplace_errors",
+    "location_posterior",
+    "normal_location_prior",
+    "rectangular_posterior",
+    "student_t_errors",
 ]
