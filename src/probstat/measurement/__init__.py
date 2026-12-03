@@ -1044,6 +1044,18 @@ from .msa_unbalanced_nested import (
     nested_restricted_loglik,
     nested_score_information,
 )
+from .multitaper_line_jackknife import (
+    HarmonicFTest,
+    JackknifeEstimate,
+    JackknifeSpectrum,
+    harmonic_f_critical,
+    harmonic_f_power,
+    harmonic_f_pvalue,
+    harmonic_f_test,
+    harmonic_noncentrality,
+    jackknife_log_estimate,
+    jackknife_multitaper_psd,
+)
 from .noise_models import (
     Dither,
     DitheredReading,
@@ -2477,4 +2489,14 @@ __all__ = [
     "fit_competing_weibull",
     "fit_covariate_weibull",
     "mode_cumulative_incidence",
+    "HarmonicFTest",
+    "JackknifeEstimate",
+    "JackknifeSpectrum",
+    "harmonic_f_critical",
+    "harmonic_f_power",
+    "harmonic_f_pvalue",
+    "harmonic_f_test",
+    "harmonic_noncentrality",
+    "jackknife_log_estimate",
+    "jackknife_multitaper_psd",
 ]

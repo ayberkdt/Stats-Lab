@@ -8606,7 +8606,9 @@ Slepian tapers are computed from the Percival-Walden tridiagonal matrix in
 `measurement.spectral_ext`. The adaptive weighting of the tapers in
 `measurement.spectral_adaptive` is the classical form stated from memory and
 not read from the paper; it is checked by exact properties and by simulation,
-and no page or equation number is cited.
+and no page or equation number is cited. The harmonic F-test and the delete-one-taper jackknife of the log estimate in
+`measurement.multitaper_line_jackknife` are likewise classical forms derived
+and checked there, not read from the paper.
 
 ## REF-PERCIVAL-WALDEN-1993
 

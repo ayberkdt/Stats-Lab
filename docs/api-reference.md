@@ -4088,6 +4088,12 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `gwet_ac1` | function | Compute Gwet's ``AC1`` for two raters on nominal categories. |
 | `GwetAc1` | class | Gwet's ``AC1`` for two raters. |
 | `hann_window` | function | Return the Hann window ``0.5 - 0.5 cos(2 pi j / D)``. |
+| `harmonic_f_critical` | function | Return the ``F`` value whose upper tail equals ``level``. |
+| `harmonic_f_power` | function | Return ``P(F' > c)`` for the noncentral ``F'(2, 2K - 2; delta)``. |
+| `harmonic_f_pvalue` | function | Return the upper tail of ``F(2, 2K - 2)`` in closed form. |
+| `harmonic_f_test` | function | Return the harmonic F-test of a record at given frequencies. |
+| `harmonic_noncentrality` | function | Return ``delta = 2 \|mu\|^2 sum_k U_k^2 / S`` for a real sinusoid. |
+| `HarmonicFTest` | class | The harmonic F-test of one record at a set of frequencies. |
 | `heater_step_response` | function | Return the closed-form node and sensor rises at time ``t``. |
 | `HeaterStepResponse` | class | Node and sensor rises after a heater power step. |
 | `heterogeneity_interval` | function | Link the Q-profile interval of ``tau^2`` to the random-effects model. |
@@ -4162,6 +4168,10 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `isotope_atomic_weight` | function | Return the atomic weight of a two-isotope element from a delta value. |
 | `isotope_atomic_weight_uncertainty` | function | Return the first-order standard uncertainty of the atomic weight. |
 | `J2000_JD` | constant |  |
+| `jackknife_log_estimate` | function | Return the delete-one-taper jackknife of ``ln sum_k w_k y_k``. |
+| `jackknife_multitaper_psd` | function | Return the multitaper density with delete-one-taper jackknife limits. |
+| `JackknifeEstimate` | class | Delete-one-taper jackknife of the log of one weighted estimate. |
+| `JackknifeSpectrum` | class | Multitaper one-sided density with jackknife confidence intervals. |
 | `jitter_amplitude_factor` | function | Return the factor ``exp(-omega^2 s^2 / 2)`` on the mean of a sinusoid. |
 | `jitter_variance_first_order` | function | Return the first-order variance of the sample error from timing jitter. |
 | `joint_coverage` | function | Estimate how often ``constant * sd`` contains a whole curve. |
