@@ -33,7 +33,8 @@ module measures that variance directly instead of correcting it.
 What is derived and what is not. The bootstrap scheme, the Monte Carlo error
 of a bootstrap variance and the study are derived here. That the sample
 covariance of normal replicates is positive definite with probability one
-when ``r_j - 1 >= p`` is classical and not read. No source was read for this module, and no
+when ``r_j - 1 >= p`` is classical and not read. No source was read for this
+module, and no
 published small-sample correction of the covariance is implemented under its
 name: an analytic correction remains not started. Only the separate weighting
 of the fit is bootstrapped (not the pooled or the stated one: with stated
