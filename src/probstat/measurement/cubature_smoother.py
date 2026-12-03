@@ -20,9 +20,11 @@ The rule has no centre point. It is the unscented transform with
 (the booklet says so after Equation (3.187)); the tests use that identity as
 an independent route.
 
-Not provided: non-additive noise (Algorithm 4.9 of the booklet), time-
-dependent maps, higher-order cubature rules, and a repair of an indefinite
-covariance (it is refused).
+Not provided: time-dependent maps and a repair of an indefinite covariance
+(it is refused). Non-additive noise (Algorithm 4.9 of the booklet) is in
+:mod:`probstat.measurement.augmented_smoother`, and higher-order cubature
+rules are in :mod:`probstat.measurement.cubature_fifth_degree` and
+:mod:`probstat.measurement.cubature_seventh_filter`.
 
 References:
     [EQ-MEAS-FUS-040], [EQ-MEAS-FUS-041], [REF-SARKKA-2012-BOOKLET],

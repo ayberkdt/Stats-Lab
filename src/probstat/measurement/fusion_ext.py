@@ -24,10 +24,13 @@ step. Measurements that share a time are processed one after another from the
 same predicted state, which for independent sensor errors equals one joint
 update; measurements before the initial time are refused.
 
-Not provided: nonlinear or non-Gaussian smoothers, state-dependent noise,
-correlated errors between sensors, and an automatic treatment of outliers or
-dropout beyond the fact that a sensor with no measurement at a time simply
-does not update. A singular process covariance (a zero interval) is handled
+Not provided: non-Gaussian smoothers, state-dependent noise, correlated
+errors between sensors, and an automatic treatment of outliers or dropout
+beyond the fact that a sensor with no measurement at a time simply does not
+update. Nonlinear Gaussian smoothers are in
+:mod:`probstat.measurement.unscented_smoother` and
+:mod:`probstat.measurement.cubature_smoother`. A singular process
+covariance (a zero interval) is handled
 by merging measurements at equal times, and the batch solution requires every
 step to have a positive-definite process covariance.
 

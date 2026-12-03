@@ -36,8 +36,9 @@ for a prediction-only step) and the results use its dataclasses. On a linear
 model the rule is exact, so the moments equal those of the third-degree
 filter and of the Kalman filter.
 
-Not provided: non-additive noise and a free choice of the family parameter; a
-rule of degree seven is in :mod:`probstat.measurement.cubature_seventh_degree`.
+Not provided: a free choice of the family parameter. Non-additive noise is in
+:mod:`probstat.measurement.augmented_smoother`; a rule of degree seven is in
+:mod:`probstat.measurement.cubature_seventh_degree`.
 
 References:
     [EQ-MEAS-FUS-052], [EQ-MEAS-FUS-053], [REF-SARKKA-2012-BOOKLET].

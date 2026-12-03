@@ -19,14 +19,17 @@ printed on the pages):
 - modified total variance, ``edf = b (T / tau) - c`` with Table 8 (p. 41)
   [EQ-MEAS-SIG-027].
 
-Not implemented, because the handbook does not give enough to compute them:
 Greenhall's full algorithm for the Allan, modified Allan, time and Hadamard
 variances (p. 38 names it and plots results, p. 41 refers to its source; no
-steps are printed); the Hadamard limiting form ``1 / edf = (1 / p) (a0 - a1 /
-p)`` of Table 6 (p. 41), because the text defines neither ``p`` nor how the
-small-``m`` summation is evaluated; the ``MVAR`` rule of p. 41, which reuses
-that algorithm; and Theo1, whose Table 3 formulae are in
-``measurement.theo1.theo1_edf``. Requesting any of them raises ``ValueError``.
+steps are printed) and the ``MVAR`` rule of p. 41, which reuses it, are not
+computed from the handbook here; they are in
+:mod:`probstat.measurement.greenhall_edf`. Also not implemented here,
+because the handbook does not give enough to compute them: the Hadamard
+limiting form ``1 / edf = (1 / p) (a0 - a1 / p)`` of Table 6 (p. 41),
+because the text defines neither ``p`` nor how the small-``m`` summation is
+evaluated; and Theo1, whose Table 3 formulae are in
+``measurement.theo1.theo1_edf``. Requesting any of them here raises
+``ValueError``.
 
 Conventions. ``alpha`` is the power-law exponent of the frequency noise
 (2 W PM, 1 F PM, 0 W FM, -1 F FM, -2 RW FM). ``record_over_tau`` is the ratio
@@ -282,7 +285,8 @@ def sp1065_edf(
     if estimator not in SP1065_EDF_ESTIMATORS:
         raise ValueError(
             f"estimator must be one of {SP1065_EDF_ESTIMATORS}; Greenhall's "
-            "algorithm and the Hadamard form are not implemented"
+            "algorithm is in probstat.measurement.greenhall_edf and the "
+            "Hadamard form is not implemented"
         )
     _check_alpha(alpha, (2, 1, 0, -1, -2))
     noise = _NOISE_NAMES[alpha]

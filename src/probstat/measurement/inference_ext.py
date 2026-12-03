@@ -23,9 +23,11 @@ and its covariance (work package 11):
   is correct; a chi-square test of the binned ranks and two standardized
   moment statistics flag a wrong one [EQ-MEAS-FUS-017].
 
-Not provided: a robust model with an estimated degrees-of-freedom
-parameter, correlated laboratory errors, and the rank-based SBC diagnostics
-for vector parameters.
+Not provided: correlated laboratory errors. A robust model with an
+estimated degrees-of-freedom parameter is in
+:mod:`probstat.measurement.fusion_student_t` and the rank-based SBC
+diagnostics for vector parameters are in
+:mod:`probstat.measurement.inference_vector`.
 
 References:
     [EQ-MEAS-FUS-015], [EQ-MEAS-FUS-016], [EQ-MEAS-FUS-017],

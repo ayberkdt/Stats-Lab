@@ -17,7 +17,7 @@ itself for a stated noise covariance (white frequency noise by default) and
 are not SP 1065 values. The SP 1065 formulae that can be implemented exactly
 (total and modified total variance, overlapping Allan) are in
 :mod:`probstat.measurement.allan_edf` as a separate option; Greenhall's
-algorithm is not implemented.
+algorithm is in :mod:`probstat.measurement.greenhall_edf`.
 Thomson's adaptive weighting of the tapers is in
 :mod:`probstat.measurement.spectral_adaptive`.
 

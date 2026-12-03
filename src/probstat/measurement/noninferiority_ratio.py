@@ -19,9 +19,11 @@ This module computes
 At ``theta0 = 1`` the statistic is the pooled two-sample score statistic of a
 test of equal proportions.
 
-Not implemented here: a confidence interval for the ratio, a continuity or
-small-sample correction, a Miettinen-Nurminen bias factor, stratified
-analyses and sample-size formulas. No source read prints a ratio test, so
+Not implemented here: a continuity or small-sample correction, a
+Miettinen-Nurminen bias factor, stratified analyses and sample-size formulas
+(the confidence interval for the ratio is in
+:mod:`probstat.measurement.ratio_interval`). No source read prints a ratio
+test, so
 every formula is derived here and checked by independent routes in the tests.
 
 Experimental (unreleased; ADR-0241).
