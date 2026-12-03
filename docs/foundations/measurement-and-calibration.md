@@ -11878,7 +11878,695 @@ best_flat.points  # (0.0, 0.0, 2.0, 2.0)
 best_flat.value  # 7.93507
 ```
 
-## 158. How the numbers in this guide are checked
+## 158. An attitude between sampled quaternions, and the second order for errors that are not small
+
+A frame is often known only at sample times, as unit quaternions with small
+errors, and the attitude between two samples is the spherical linear
+interpolation `exp(s log(q_2 q_1^-1)) q_1`, a rotation at constant angular rate
+along the shorter arc [EQ-MEAS-TIME-080]. `SampledAttitude` holds the
+quaternions, the times and the joint covariance of the small-angle errors of
+all samples, so neighbouring samples may be correlated, and
+`interpolate_attitude` returns the interpolated quaternion and the covariance of
+its error to first order [EQ-MEAS-TIME-081]. The error of the interpolated
+attitude is a linear map `A_1 theta_1 + A_2 theta_2` of the errors of the two
+neighbouring samples, built from the left and right Jacobians of the rotation
+group. At a sample time the map is the identity on that sample, so the
+covariance equals the sample covariance, and for a constant-rate rotation whose
+errors keep it a constant-rate rotation it equals the covariance of the
+polynomial attitude of `attitude_trajectory`, given by
+`attitude_error_covariance`. An uncertain pitch or roll rate bends the path and
+the two models then differ, as they should. `rotate_interpolated` passes the
+covariance to the static first-order function.
+
+When the errors are not small the first-order covariance is too small or too
+large by a relative amount of the order of the square of the angle standard
+deviations. `rotate_at_time_second_order` expands the rotated vector of a
+polynomial attitude as a polynomial of degree three in the Gaussian errors of
+the Z-Y-X angles (and of the vector) and keeps the mean to degree two and the
+covariance to degree four [EQ-MEAS-TIME-082]; the correction has a mean shift
+that the first order lacks. `compose_attitude_uncertainty` does the same for the
+rotation-vector error of two composed uncertain rotations, with the series of
+the group for `log(exp a exp b)`, and gives the mean `E[a x b] / 2` that appears
+when the two links are correlated [EQ-MEAS-TIME-083]. The second-order
+covariance of an interpolated attitude is not provided, and the composition
+gives the error of the rotation, not of a vector rotated through it; use
+`propagate_through_links` for the vector.
+
+```python
+from probstat.measurement import (
+    AttitudePolynomial,
+    FramedVector,
+    Quaternion,
+    SampledAttitude,
+    compose_attitude_uncertainty,
+    interpolate_attitude,
+    rotate_at_time_second_order,
+    rotate_interpolated,
+    slerp,
+)
+
+q0 = Quaternion.from_euler_zyx(0.3, -0.2, 0.5)
+q1 = Quaternion.from_euler_zyx(1.1, 0.4, -0.3)
+sigma = 0.01
+errors = tuple(
+    tuple(sigma**2 * (1.0 if i == j else 0.0) * (1.0 + i) for j in range(3))
+    for i in range(3)
+)
+samples = SampledAttitude.independent(
+    "body", "ned", (0.0, 2.0), (q0, q1), (errors, errors)
+)
+mid = interpolate_attitude(samples, 1.0)
+node = interpolate_attitude(samples, 2.0)
+tip = rotate_interpolated(samples, FramedVector((1.2, -0.7, 0.5), "body", "m"), 1.0)
+attitude = AttitudePolynomial(
+    "body",
+    "ned",
+    ((0.4, 0.15), (0.3, -0.1), (-0.5, 0.2)),
+    tuple(
+        tuple(0.12**2 * (1.0 if i == j else 0.0) for j in range(6)) for i in range(6)
+    ),
+    1.0,
+)
+second = rotate_at_time_second_order(
+    attitude, FramedVector((1.2, -0.7, 0.5), "body", "m"), 2.5
+)
+link = tuple(
+    tuple(0.2**2 * (1.0 if i == j else 0.0) for j in range(6)) for i in range(6)
+)
+chain = compose_attitude_uncertainty(q0, q1, link)
+
+slerp(q0, q1, 0.5).w  # 0.928907
+mid.fraction  # 0.5
+mid.covariance[0][0]  # 5.45238e-05
+mid.covariance[2][2]  # 0.00015693
+node.covariance[2][2]  # 0.0003
+tip.covariance[0][0]  # 3.72076e-05
+second.mean_shift[0]  # -0.06645
+second.first_order_covariance[0][0]  # 0.0136592
+second.covariance[0][0]  # 0.0167842
+second.relative_covariance_correction  # 0.0837677
+chain.first_order_covariance[0][0]  # 0.08
+chain.covariance[0][0]  # 0.0797333
+```
+
+## 159. Scores with correlated stated uncertainties, and nested layouts of any depth
+
+Laboratories that calibrate against one reference standard report results whose
+stated uncertainties are not independent: the joint covariance `U` of the results
+has off-diagonal entries. `stated_covariance` builds `U = D R D` from stated
+correlations and `shared_standard_covariance` from standards shared by groups of
+laboratories, in which the shared part appears in every laboratory of the group
+[EQ-MEAS-MSA-070]. The generalized-least-squares consensus of `S = U + tau^2 I`
+has variance `1 / 1' S^-1 1`, weights `S^-1 1 / 1' S^-1 1` that may be negative,
+and, for every laboratory, a covariance with the consensus equal to that same
+variance. The correlation therefore changes the uncertainty of the consensus a
+great deal (here 0.0458 against 0.0262 for the analyst who treats the stated
+uncertainties as independent) and its value (10.251 against 10.156), but it drops
+out of the difference between a laboratory and the consensus it helped form:
+`Var(x_i - mu) = U_ii - 1 / 1' S^-1 1`, so a standard shared by all laboratories
+does not enter the denominator of `zeta` and `E_n` at all [EQ-MEAS-MSA-071].
+`joint_scores` returns `z`, `zeta` and `E_n` of every laboratory with the
+covariance and the variance it used, against the consensus, against a linear
+consensus with other weights, or against an external value with stated
+covariances; with a diagonal `U` the scores are those of `proficiency_scores` fed
+with `participant_covariance`. `include_dark=True` adds `tau^2` to the variance of
+the laboratory's own result, which is the exact variance of the deviation under
+the model; the default is the stated-uncertainty convention, and a laboratory
+whose variance is then not positive gets `nan` and a note. With the true
+covariance `zeta` is standard normal for every laboratory; the seeded study shows
+it, and shows that the formula that ignores the covariance is conservative
+(coverage 0.993 for laboratory 3 against the nominal 0.95)
+[EQ-MEAS-MSA-072].
+
+The second part is a gauge study with more than three stages, for example a day,
+a run, a part and a reading, with any number of children per unit.
+`fit_nested_depth_reml` takes nested lists of any depth `s >= 2` and fits the `s`
+variances by restricted maximum likelihood. The restricted likelihood is evaluated
+in one pass over the tree [EQ-MEAS-MSA-073], the score and the expected
+information from the unit sums of the inverse of one group block
+[EQ-MEAS-MSA-074], and the variances by Fisher scoring on the log scale with the
+boundary rule of the three-stage fit; the Wald intervals are on the log scale and
+the covariance of the estimates is returned [EQ-MEAS-MSA-075]. A layout in which
+every unit of a stage has one child cannot separate that stage from the next, the
+information is singular, and the fit says so instead of giving an interval. At
+two and three stages the fit equals `fit_nested_reml`; for a balanced layout with
+interior estimates it equals the moment estimators; `nested_depth_reml_study`
+measures bias and coverage by seeded simulation [EQ-MEAS-MSA-076].
+
+```python
+from probstat.measurement import (
+    fit_nested_depth_reml,
+    joint_consensus,
+    joint_score_study,
+    joint_scores,
+    shared_standard_covariance,
+    stated_covariance,
+)
+
+x = [10.12, 10.31, 9.95, 10.48, 10.05, 10.62]
+u_own = [0.05, 0.08, 0.06, 0.10, 0.05, 0.09]
+groups = ["A", "A", "A", "B", "B", None]
+cov = shared_standard_covariance(u_own, {"A": 0.08, "B": 0.05}, groups)
+independent = joint_consensus(x, stated_covariance(u_own))
+shared = joint_consensus(x, cov)
+scores = joint_scores(x, cov, 0.2)
+study = joint_score_study(cov, replications=4000, seed=3)
+data = [
+    [[[12.33, 9.8], [8.39, 8.86]], [[8.07, 6.73], [8.92]]],
+    [[[10.41, 10.26, 9.98], [13.01, 14.04]], [[10.81, 11.08], [10.2, 10.2]]],
+    [[[10.92, 13.57], [13.43, 13.48, 14.87]], [[14.23], [16.08, 14.22]]],
+    [[[10.51, 10.15], [8.9, 7.43]], [[9.67, 9.69, 9.5], [12.41]]],
+]
+layout = fit_nested_depth_reml(data)
+independent.mu  # 10.1558
+independent.u_mu  # 0.0261938
+shared.mu  # 10.2510
+shared.u_mu  # 0.0457736
+shared.weights[4]  # 0.372485
+scores.scores[2].variance  # 0.00790477
+scores.scores[2].zeta  # -3.38536
+scores.scores[5].zeta  # 4.76203
+scores.scores[5].zeta_decision  # 'unsatisfactory'
+study.coverage_joint[2]  # 0.95375
+study.coverage_independent[2]  # 0.993
+layout.n_readings  # 32
+layout.estimates[0]  # 3.80111
+layout.estimates[1]  # 0.0544964
+layout.estimates[2]  # 1.84536
+layout.estimates[3]  # 0.790774
+layout.boundary  # ()
+layout.lower[2]  # 0.544180
+layout.upper[2]  # 6.25780
+layout.mean  # 11.0322
+layout.converged  # True
+```
+
+## 160. One-sided and Bernoulli e-processes, and random slopes in the unbalanced power simulation
+
+The universal-inference e-process of a normal mean with unknown variance tests
+the simple null `mu = mu_0`. It is not valid for the composite null `mu <= mu_0`:
+below the boundary it rejects, and in the example below it crossed `1/alpha` in
+281 of 300 sequences drawn from `N(-1, 1)`. `one_sided_t_e_process` maximises
+the likelihood over the whole one-sided null in the denominator, which gives the
+closed form `log E_n = A_n + (n/2) log(2 pi e V_n / n)` with `V_n = SS_n + n
+max(xbar_n - mu_0, 0)^2` [EQ-MEAS-PLAN-090]. The value is bounded by the
+likelihood-ratio martingale at every law of the null, so the time-uniform type I
+error is at most `alpha` over the composite null, and it never exceeds the
+two-sided value; it equals it while the running mean is on the alternative side,
+so the anytime p-value of the example is the same for both. The one-sided process
+pays nothing in power in that case and gains validity. The Bernoulli process
+`bernoulli_e_process` uses the posterior mean of a Beta prior as the predictable
+rate, so its numerator is the Beta-binomial marginal of the path and the e-value
+depends on the readings only through the count and the number of successes
+[EQ-MEAS-PLAN-091]. That makes the time-uniform crossing probability, the first
+crossing time and the exact power against a shifted rate a recursion over the
+number of successes [EQ-MEAS-PLAN-092]; the tests check it against the sum over
+all `2^12` paths and the seeded studies against it within four standard errors.
+In the example a rate of 0.75 against the null `p <= 0.5` is detected by horizon
+60 with probability 0.891 and a mean crossing time of 28.3 readings, and the
+simple null has a type I error of 0.082 at horizon 12 and `alpha` 0.2 with
+`E[E_12] = 1`.
+
+The unbalanced mixed-model power simulation gains a random slope on the visit
+index and separate variance components in each arm. `ArmVariance` holds the
+standard deviations of the intercept, the slope and the residual and the
+correlation of the intercept and the slope; the information of the generalised
+least squares fit uses the Woodbury identity written so that a zero slope
+variance is allowed [EQ-MEAS-PLAN-093]. With zero slope variance and equal arms
+the contrast variance is that of the random-intercept design, and the simulation
+reproduces `simulate_unbalanced_mixed_power` with `analysis="known"` draw for
+draw. The exact power of the Wald test and its simulation with a missing-at-random
+dropout follow [EQ-MEAS-PLAN-094]; the analysis uses the true variance components,
+so a REML analysis with estimated slope variances is a separate question. A slope
+variance raises the variance of the contrast, which the first expression below
+shows against the same design without a slope.
+
+```python
+from probstat.design import (
+    ArmVariance,
+    MarDropout,
+    bernoulli_e_process,
+    bernoulli_exact_crossing,
+    one_sided_t_e_process,
+    random_slope_contrast_variance,
+    random_slope_known_variance_power,
+    simulate_bernoulli_study,
+    simulate_one_sided_t_study,
+    simulate_random_slope_power,
+    universal_t_e_process,
+)
+
+readings = [0.8, 1.4, 0.3, 1.9, 1.1, 1.6, 0.9, 1.7, 1.2, 1.5]
+pooled = one_sided_t_e_process(readings, null_mean=0.0, alternative="greater")
+two_sided = universal_t_e_process(readings, null_mean=0.0)
+pooled.stop_index  # 7
+pooled.anytime_p_value  # 0.00112802
+pooled.anytime_p_value == two_sided.anytime_p_value  # True
+below = simulate_one_sided_t_study(-1.0, 0.0, 1.0, 40, replications=300, seed=2)
+below.rejection_rate  # 0.0
+below.two_sided_rejection_rate  # 0.936667
+shifted = simulate_one_sided_t_study(0.6, 0.0, 1.0, 60, replications=600, seed=4)
+shifted.rejection_rate  # 0.695
+shifted.mean_stop  # 33.4101
+
+wins = [1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1]
+bern = bernoulli_e_process(wins, null_rate=0.5, alternative="greater")
+bern.stop_index  # 16
+bern.anytime_p_value  # 0.00301600
+exact = bernoulli_exact_crossing(0.75, 0.5, 60, alternative="greater")
+exact.crossing_probability  # 0.891253
+exact.mean_stop  # 28.3376
+null = bernoulli_exact_crossing(0.5, 0.5, 12, alpha=0.2)
+null.crossing_probability  # 0.0820312
+null.expected_e_value  # 1
+study = simulate_bernoulli_study(0.75, 0.5, 60, replications=800, seed=5)
+study.rejection_rate  # 0.87875
+
+control = ArmVariance(
+    sigma_between=0.9, sigma_within=1.2, sigma_slope=0.5, correlation=0.4
+)
+treated = ArmVariance(
+    sigma_between=1.4, sigma_within=0.8, sigma_slope=0.7, correlation=-0.3
+)
+sizes_control = [3, 5, 4, 2, 6]
+sizes_treated = [4, 4, 5, 3, 6, 2]
+random_slope_contrast_variance(
+    sizes_control, sizes_treated, control, treated
+)  # 0.681347
+random_slope_contrast_variance(
+    sizes_control, sizes_treated, ArmVariance(0.9, 1.2)
+)  # 0.441112
+random_slope_known_variance_power(
+    sizes_control, sizes_treated, control, treated, 1.1
+)  # 0.265715
+run = simulate_random_slope_power(
+    sizes_control,
+    sizes_treated,
+    control,
+    treated,
+    1.1,
+    trend=-0.2,
+    replications=2000,
+    seed=47,
+)
+run.power.power  # 0.267
+run.mean_estimate  # 1.08983
+dropped = simulate_random_slope_power(
+    sizes_control,
+    sizes_treated,
+    control,
+    treated,
+    0.0,
+    trend=0.3,
+    dropout=MarDropout(-1.2, 0.4, 0.3),
+    replications=1500,
+    seed=31,
+)
+dropped.power.power  # 0.052
+dropped.mean_observations  # 27.3407
+```
+
+## 161. A two-sided CUSUM under autocorrelated readings, and an EWMA limit that allows for the baseline it was estimated from
+
+The two-sided CUSUM keeps an upper and a lower statistic, and under AR(1)
+readings the pair is not a Markov chain: it needs the last reading too, so the
+state has three coordinates. When the readings live on the integers as a finite
+Markov chain that state is finite and the run length is exact. The lattice
+analogue of an AR(1) process repeats the last reading with probability `phi`
+and draws a fresh one otherwise (a classical construction, not read here; its
+correlation `phi^t` at lag `t` is checked as exact fractions), and
+`cusum_lattice_dar1_arl` solves the chain in rational arithmetic
+[EQ-MEAS-QC-080]. The run length is not monotone in `phi` for every law, so do
+not assume that more dependence always shortens it; `cusum_lattice_dar1_limit`
+returns the smallest integer threshold that reaches a target. For Gaussian
+readings `cusum_two_sided_arl_ar1` follows the two statistics on the cells of
+`cusum_two_sided_arl` together with equal-width cells of the last reading,
+every cell edge cutting the next reading, so each interval between cuts goes to
+one successor cell [EQ-MEAS-QC-081]. At `phi = 0` it equals the independent
+chain to rounding. For `phi != 0` it is an approximation that converges with
+the grids and is a few percent off at small grids, so refine the grids until the
+result stops moving and compare with `cusum_two_sided_run_length_study`, which
+simulates the chart on the readings or on the residuals of a fitted AR(1).
+
+For a known coefficient the residuals `e_t = (z_t - phi z_{t-1}) / sqrt(1 -
+phi^2)` are independent, so the in-control run length of the chart of residuals
+is the independent one whatever `phi` is, and a persistent shift is seen first
+as `delta` and afterwards only as `delta (1 - phi) / sqrt(1 - phi^2)`;
+`cusum_two_sided_residual_arl` is the two-stage independent chain
+[EQ-MEAS-QC-082]. A coefficient that is wrong has no formula and is simulated.
+`cusum_two_sided_limit_ar1` finds the threshold for a target run length by a
+root search on the grid chain [EQ-MEAS-QC-083].
+
+An EWMA chart standardizes with a mean and a standard deviation from `m`
+in-control readings. Given them the chart behaves as the known-baseline chart
+with the width multiplied by `s / sigma` and the readings shifted by
+`(mu - xbar) / sigma`, so the conditional run length is `ewma_arl` at those two
+numbers (`ewma_baseline_conditional_arl`) and the run length averaged over the
+baseline is a two-dimensional integral over independent `Z` and `W`
+(`ewma_arl_estimated_baseline`) [EQ-MEAS-QC-084]. When the scale is estimated
+the mean is dominated by baselines with a large `s` and can be enormous for a
+short baseline, so the harmonic average is reported with it. The limit that
+makes the conditional run length reach a target with a stated probability is
+one root solve when the scale is known and a root of a sum of chi-square
+survival functions when it is estimated (`ewma_limit_estimated_baseline`)
+[EQ-MEAS-QC-085]. Estimating the scale needs the wider limit, and the limit
+tends to the known one at the rate `1 / m` with the scale known but only at the
+rate `m^-1/2` with the scale estimated; the averaged run length tends at `1 / m`
+[EQ-MEAS-QC-086]. The numbers use the cells of `ewma_arl`, so compare at the
+same `n_states`.
+
+```python
+from fractions import Fraction
+from probstat.measurement import (
+    cusum_lattice_dar1_arl,
+    cusum_lattice_dar1_limit,
+    cusum_two_sided_arl,
+    cusum_two_sided_arl_ar1,
+    cusum_two_sided_limit_ar1,
+    cusum_two_sided_residual_arl,
+    cusum_two_sided_run_length_study,
+    ewma_arl,
+    ewma_arl_estimated_baseline,
+    ewma_baseline_conditional_arl,
+    ewma_limit_estimated_baseline,
+    ewma_width_for_arl,
+)
+
+law = [(-1, Fraction(1, 4)), (0, Fraction(1, 2)), (1, Fraction(1, 4))]
+lattice_0 = cusum_lattice_dar1_arl(law, 0, 0, 3)
+lattice_half = cusum_lattice_dar1_arl(law, Fraction(1, 2), 0, 3)
+lattice_limit = cusum_lattice_dar1_limit(law, Fraction(1, 2), 0, 12, side="upper")
+grid_zero = cusum_two_sided_arl_ar1(0.5, 3.0, phi=0.0, n_states=5, n_z=6)
+independent = cusum_two_sided_arl(0.5, 3.0, n_states=5)
+grid = cusum_two_sided_arl_ar1(0.5, 3.0, phi=0.5, n_states=5, n_z=16)
+grid_shifted = cusum_two_sided_arl_ar1(0.5, 3.0, phi=0.5, shift=1.0, n_states=5, n_z=16)
+residual = cusum_two_sided_residual_arl(0.5, 3.0, phi=0.5, shift=1.0)
+study = cusum_two_sided_run_length_study(0.5, 3.0, phi=0.5, n_runs=4000, seed=5)
+limit = cusum_two_sided_limit_ar1(100.0, 0.5, phi=0.5, n_states=4, n_z=6)
+known = ewma_arl(0.2, 2.86, n_states=41)
+offset = ewma_baseline_conditional_arl(
+    0.2, 2.86, baseline_offset=0.1, scale_ratio=0.95, n_states=41
+)
+mean_only = ewma_arl_estimated_baseline(
+    0.2, 2.86, 100, estimate_scale=False, n_states=41
+)
+both = ewma_arl_estimated_baseline(0.2, 2.86, 100, n_states=41)
+width_known = ewma_width_for_arl(0.2, 370.0, n_states=41)
+width_mean = ewma_limit_estimated_baseline(
+    0.2, 100, 370.0, 0.9, estimate_scale=False, n_states=41
+)
+width_both = ewma_limit_estimated_baseline(0.2, 100, 370.0, 0.9, n_states=41)
+
+lattice_0  # 12
+lattice_half  # 9
+lattice_limit[0]  # 2
+lattice_limit[1]  # 12.3333
+grid_zero / independent - 1.0 < 1e-12  # True
+grid  # 21.1216
+grid_shifted  # 7.27326
+residual  # 13.4236
+study.mean  # 21.3605
+study.standard_error  # 0.304522
+limit  # 6.29693
+known  # 367.563
+offset  # 195.224
+mean_only.arl  # 300.861
+both.arl  # 353.556
+both.harmonic_arl  # 244.585
+width_known  # 2.86232
+width_mean.width  # 3.11094
+width_both.width  # 3.29506
+```
+
+## 162. A cubature filter on the degree-seven rule, and the reversion time of a sensor bias from data
+
+The cubature filters of the earlier sections differ only in the points and weights
+that evaluate three Gaussian moments of a map: the mean, the covariance and the
+cross-covariance with the argument. `cubature7_kalman_filter` and
+`cubature7_rts_smoother` run the same recursion on the degree-seven rule of
+`seventh_degree_rule` [EQ-MEAS-FUS-100], [EQ-MEAS-FUS-101]. The prediction is the
+image mean and covariance plus `Q`; the update uses the innovation covariance
+`S + R`, the gain `C (S + R)^-1` and the log density of the reading; the smoother
+repeats the prediction from every filtered moment and corrects backwards. The rule
+integrates the covariance of a map of degree three and the cross-covariance of a map
+of degree six exactly, so for polynomial maps up to those degrees the filter is the
+Gaussian filter with exact integrals: with the cubic maps in the example every
+filtered and smoothed moment equals the filter with dense trapezoidal quadrature to
+3e-16, while the third-degree smoother is off in the second digit. On a linear model
+every rule is exact and the filter equals the Kalman filter, so the higher degree
+only costs points there (12 for two states, 72 for four, 244 for six). It is not a
+claim of better accuracy for every nonlinear model: on a mildly nonlinear pendulum
+the third- and seventh-degree smoothers differ by 7e-4 and have the same error. The
+rule has real nodes up to six states, and from six states the pair weight is
+negative, so a covariance can lose positive semidefiniteness, which the next
+Cholesky factorization refuses.
+
+The second question is how fast a sensor bias returns to its level. When the sensor
+is read against a known reference, the differences `z_k = y_k - r_k` are
+`mu + d_k + e_k`, with `d` a stationary Ornstein-Uhlenbeck process of standard
+deviation `sigma` and reversion time `tau` and `e_k` an error of known variance. The
+exact transition over any gap is `phi d + w`, `phi = exp(-dt / tau)`,
+`Var w = sigma^2 (1 - phi^2)`, so the log density of the record is the scalar Kalman
+likelihood on an irregular grid [EQ-MEAS-FUS-102]; it equals the dense Gaussian
+density and the likelihood of `MeanRevertingBiasModel` (`reversion_model` builds it)
+with the diffusion rate `2 sigma^2 / tau`. `fit_bias_reversion` maximizes it over
+`(mu, log tau, log sigma)` with an exact score obtained by carrying a gradient
+through the recursion [EQ-MEAS-FUS-103], takes the observed information from the
+Jacobian of that score, and gives Wald intervals: the level on its own scale, `tau`,
+`sigma` and the diffusion rate on the log scale [EQ-MEAS-FUS-104]. Holding
+`reversion_time` at a value reproduces the fixed-reversion model, whose likelihood at
+the estimates the example repeats. The interval of `tau` is wide because 80 readings
+cover only twenty reversion times; with a record that is short against `tau` the
+interval runs from zero to infinity, which is the honest answer.
+
+```python
+import math
+
+from probstat.measurement import (
+    cubature7_kalman_filter,
+    cubature7_rts_smoother,
+    cubature_rts_smoother,
+    fit_bias_reversion,
+    reversion_log_likelihood,
+    reversion_model,
+    simulate_bias_readings,
+)
+
+
+def drift(x):
+    return (0.7 * x[0] + 0.15 * x[0] ** 3,)
+
+
+def reading(x):
+    return (x[0] + 0.2 * x[0] ** 3,)
+
+
+data = [(0.62,), (0.41,), (0.77,), (1.05,), (0.58,), (0.33,)]
+args = (drift, reading, ((0.05,),), ((0.1,),), (0.4,), ((0.3,),), data)
+seventh = cubature7_rts_smoother(*args)
+third = cubature_rts_smoother(*args)
+filtered = cubature7_kalman_filter(*args)
+times = tuple(float(k) for k in range(1, 81))
+record = simulate_bias_readings(times, 0.25, 0.4, 4.0, 1.2, 21)
+fit = fit_bias_reversion(times, record[0], 0.25, confidence=0.9)
+held = fit_bias_reversion(times, record[0], 0.25, reversion_time=4.0)
+model = reversion_model(times[0], 0.25, held.level, 4.0, held.stationary_sd)
+seventh.smoothed_means[0][0]  # 0.589963
+third.smoothed_means[0][0]  # 0.621987
+seventh.smoothed_covariances[0][0][0]  # 0.0917618
+third.smoothed_covariances[0][0][0]  # 0.101944
+seventh.log_likelihood  # -3.05804
+third.log_likelihood  # -2.84567
+filtered.filtered_means[6][0]  # 0.351955
+fit.reversion_time  # 4.13621
+fit.reversion_time_interval[0]  # 1.9629
+fit.reversion_time_interval[1]  # 8.7158
+fit.stationary_sd  # 1.01863
+fit.stationary_sd_interval[0]  # 0.771873
+fit.stationary_sd_interval[1]  # 1.34428
+fit.level  # 0.74881
+fit.diffusion_rate  # 0.501723
+fit.diffusion_rate_interval[0]  # 0.272101
+fit.diffusion_rate_interval[1]  # 0.925119
+fit.log_likelihood  # -105.229
+held.level  # 0.748817
+held.stationary_sd  # 1.0113
+held.log_likelihood  # -105.232
+model.fuse(times, record[0], [], []).log_likelihood  # -105.232
+reversion_log_likelihood(
+    times, record[0], 0.25, held.level, 4.0, held.stationary_sd
+)  # -105.232
+```
+
+## 163. A gain with an unknown noise covariance matrix, and a gain about a nonlinear target
+
+When each run returns several responses, the noise covariance is a `d` by `d`
+matrix `Sigma` and not a scale. With the conjugate prior `Sigma ~
+InverseWishart(Psi, nu)` and coefficients `B | Sigma` whose covariance across
+the coefficients is `V` and across the responses is `Sigma`, the covariance can
+be integrated out: the data follow a matrix-t law, and given `B` alone a matrix-t
+law with `p` more degrees of freedom [EQ-MEAS-DES-110]. The expected `ln det` of
+such a variable is a sum of digamma differences, so the expected information
+gain about `B`, and the gains about `Sigma` and about the pair, are closed forms
+[EQ-MEAS-DES-111] (derived here; the Wishart facts used are classical and were
+not read). The gain about `B` is `d` times the known-covariance gain
+`1/2 ln det(I + V F' R^-1 F)` plus a term that depends only on the number of
+runs, coefficients, responses and `nu`, so designs of one size rank as under
+known covariance. For one response it equals `unknown_scale_information_gain`
+with shape `nu / 2`, and as `nu` grows the gain tends to the known-covariance
+gain from above with the excess `n p d (d + 1) / (4 nu^2)` [EQ-MEAS-DES-112]
+(the coefficient was found numerically and is tested, not proved). The gain
+about `Sigma` does not depend on the design points. `nested_wishart_noise_gain`
+estimates the gain about `B` from Gaussian densities only [EQ-MEAS-DES-113]
+and its standard error omits the inner-sample bias; when the prior of `B` is
+independent of `Sigma` the marginal law has no closed form and
+`independent_prior_noise_gain` simulates it [EQ-MEAS-DES-114].
+
+A mission quantity is often a function `g(theta)`, and the best runs for it are
+not the D-optimal runs for `theta`. For `y = F theta + e` and `theta ~ N(m, V)`
+the gain about a linear target `G theta` (observed with noise `h`) is
+`1/2 [ln det(G V G' + h^2 I) - ln det(G V_post G' + h^2 I)]`, and the linearised
+gain of a nonlinear target uses the Jacobian at the prior mean in place of `G`
+[EQ-MEAS-DES-115]; it is exact for a linear `g` and misses the curvature
+otherwise. `nested_goal_gain` estimates the gain of the smoothed target
+`g(theta) + h xi` without linearisation [EQ-MEAS-DES-116], and
+`best_goal_design` and `rank_goal_designs` choose among candidate points and
+designs [EQ-MEAS-DES-117].
+
+```python
+from probstat.design import (
+    MeasurementAwareDesignProblem,
+    best_goal_design,
+    linear_target_information_gain,
+    linearized_goal_gain,
+    nested_goal_gain,
+    nested_wishart_noise_gain,
+    wishart_excess_leading_term,
+    wishart_noise_information_gain,
+)
+
+problem = MeasurementAwareDesignProblem(
+    candidates=(-1.0, -0.5, 0.0, 0.5, 1.0),
+    basis=lambda x: (1.0, x[0]),
+    noise_variance=lambda x: 0.4 + 0.5 * x[0] ** 2,
+)
+prior = ((1.0, 0.2), (0.2, 0.5))
+scale = ((2.0, 0.3), (0.3, 1.5))
+runs = [-1.0, 0.0, 1.0]
+gain = wishart_noise_information_gain(problem, runs, prior, scale, 5.0)
+gain.theta  # 2.72392
+gain.known_noise  # 2.45621
+gain.penalty  # -0.267715
+gain.covariance  # 0.914195
+gain.joint  # 3.3704
+large = wishart_noise_information_gain(problem, runs, prior, scale, 1000.0)
+large.theta - large.known_noise  # 8.98106e-06
+wishart_excess_leading_term(3, 2, 2, 1000.0)  # 9e-06
+single = wishart_noise_information_gain(problem, runs, prior, ((2.0,),), 5.0)
+single.theta  # 1.29515
+flat = MeasurementAwareDesignProblem(
+    candidates=(0.0, 1.0), basis=lambda x: (1.0,), noise_variance=lambda x: 1.0 + x[0]
+)
+exact = wishart_noise_information_gain(flat, [0.0, 1.0], ((1.0,),), scale, 4.0)
+exact.theta  # 1.11045
+estimate = nested_wishart_noise_gain(
+    flat, [0.0, 1.0], ((1.0,),), scale, 4.0, outer=200, inner=150, seed=5
+)
+estimate.value  # 1.0603
+estimate.standard_error  # 0.132614
+target = lambda theta: (theta[0] + 0.5 * theta[1],)
+mean = (0.0, 1.0)
+linear = linear_target_information_gain(
+    problem, runs, prior, ((1.0, 0.5),), target_noise=0.3
+)
+linear  # 0.716113
+linearized_goal_gain(
+    problem, runs, mean, prior, target, target_noise=0.3
+).gain  # 0.716113
+smoothed = nested_goal_gain(
+    problem, runs, mean, prior, target, target_noise=0.3, outer=200, inner=250, seed=2
+)
+smoothed.value  # 0.739204
+smoothed.standard_error  # 0.0536608
+best = best_goal_design(problem, 3, mean, prior, target)
+best.design  # ((0.5,), (0.5,), (0.5,))
+best.gain  # 1.07422
+best.evaluated  # 35
+```
+
+## 164. Global risks of polyhedral acceptance regions in three or more components, and a stopping rule for a lot
+
+The regions of sections 107, 120, 135 and 148 are boxes, polygons, ellipses and ellipsoids. A specification on a sum or a difference of components, or a region bounded by several oblique planes, is a polyhedron `{x : a_i' x <= b_i}`, and it has no closed form for a normal vector in three or more components. With `X = m + C z` and `S = C C'` each inequality becomes `g_i' z <= h_i` with `g_i = C' a_i`, and because `C` is lower triangular an inequality whose last non-zero component is `l` bounds `z_l` given the earlier ones. Each level is drawn from the standard normal law truncated to the interval its inequalities leave, the product of the interval masses is integrated over the first `k - 1` levels on a shifted lattice and the last level is exact [EQ-MEAS-CONF-080]. For a box every inequality ends at its own level and this is the rectangle rule of section 107. `polyhedron_probability` returns the value with the standard error of the shifted copies, which is a statistical estimate and not a bound; the default rule of 4093 points reaches about 1e-5 for the probability in three components, and `lattice_points=16381` reduces the error by about an order of magnitude. The specific risks of a reading use the Gaussian posterior and the same probability [EQ-MEAS-CONF-081]. The global risks are `P(accept) - P(accept and conform)` and `P(conform) - P(accept and conform)`, the joint probability being that of the polyhedron `{(y, q) : A_A y <= b_A, A_T q <= b_T}` of the six-vector of reading and true value [EQ-MEAS-CONF-082]; `Polyhedron.scaled` shrinks the acceptance region about a point as a guard band, and the consumer's risk falls as the producer's rises. At one component the risks are the scalar ones, at two components those of the polygon integral of section 120, and for an oblique cube under isotropic laws they are products of scalar risks.
+
+A lot of `N` items is inspected one at a time. Its nonconforming fraction has a beta prior, the lot conforms when it holds at most `c` nonconforming items, and a measurement flags a nonconforming item with probability `s` and a conforming one with probability `f < s` (for a Gaussian reading these are probabilities of falling outside the acceptance interval, computed by the caller). After `n` items with `j` flags the number of nonconforming items among those read has a posterior through a beta-binomial prior and a convolution of two binomial laws, the unread items hold a beta-binomial number given it, and `lot_conformance_probability` is the probability that the total is at most `c` [EQ-MEAS-CONF-083]. The rule accepts the lot when this probability reaches an upper bound, rejects it when it falls to a lower bound, and after `n_max` items accepts when it is at least a cutoff; without early bounds it is the fixed-sample rule of `n_max` items. The probability depends on `(n, j)` only, so the walk of `(n, j)` is a Markov chain and `lot_stopping_analysis` gives the probabilities of acceptance and rejection, the expected number of items and the exact consumer's and producer's risks by one forward recursion, and `lot_stopping_operating_characteristic` gives the acceptance probability and expected items at a fixed nonconforming fraction [EQ-MEAS-CONF-084]. The bounds are posterior probabilities of conformity, not likelihood ratios as in section 79.
+
+```python
+from probstat.risk import (
+    LotInspectionModel,
+    LotStoppingPlan,
+    Polyhedron,
+    lot_conformance_probability,
+    lot_stopping_analysis,
+    lot_stopping_operating_characteristic,
+    polyhedron_global_risks,
+    polyhedron_probability,
+    polyhedron_specific_risk,
+)
+
+# three components, a tolerance region bounded by six oblique planes
+faces = (
+    (1.0, 1.0, 1.0),
+    (1.0, -1.0, 0.0),
+    (-1.0, 0.5, 0.0),
+    (0.0, -1.0, -1.0),
+    (0.3, 0.0, -1.0),
+    (-1.0, -1.0, 1.0),
+)
+tolerance = Polyhedron(faces, (3.0, 2.0, 2.0, 2.5, 1.5, 2.0))
+guarded = tolerance.scaled(0.9, [0.3, 0.0, 0.0])
+mean = [0.1, 0.0, 0.1]
+process = [[1.0, 0.3, 0.2], [0.3, 1.5, 0.1], [0.2, 0.1, 0.8]]
+error = [[0.2, 0.05, 0.0], [0.05, 0.1, 0.02], [0.0, 0.02, 0.15]]
+tolerance.contains([0.5, 0.0, 0.0])  # True
+tolerance.contains([2.0, 0.0, 2.0])  # False
+conform = polyhedron_probability(tolerance, mean, process)
+conform.value  # 0.653194
+conform.error_estimate  # 5.0839e-06
+risks = polyhedron_global_risks(tolerance, guarded, mean, process, error)
+risks.probability_accept  # 0.515273
+risks.consumer_risk  # 0.0317102
+risks.producer_risk  # 0.169632
+risks.conditional_consumer_risk  # 0.0615406
+wide = polyhedron_global_risks(tolerance, tolerance, mean, process, error)
+wide.consumer_risk  # 0.0545557
+wide.producer_risk  # 0.109538
+reading = polyhedron_specific_risk(
+    [0.4, 0.2, -0.1], tolerance, error, prior_mean=mean, prior_covariance=process
+)
+reading.conformance_probability  # 0.999618
+
+# a lot of 40 items, at most 4 nonconforming, flags with detection 0.9 and false alarm 0.05
+model = LotInspectionModel(40, 4, 1.0, 9.0, 0.9, 0.05)
+lot_conformance_probability(model, 0, 0)  # 0.65493
+lot_conformance_probability(model, 10, 1)  # 0.756018
+lot_conformance_probability(model, 10, 3)  # 0.263505
+sequential = LotStoppingPlan(model, 25, 0.95, 0.05, 0.5)
+fixed = LotStoppingPlan(model, 25, final_cutoff=0.5)
+early = lot_stopping_analysis(sequential)
+once = lot_stopping_analysis(fixed)
+early.expected_items  # 21.0387
+once.expected_items  # 25
+early.consumer_risk  # 0.115982
+once.consumer_risk  # 0.115315
+early.producer_risk  # 0.0385053
+once.producer_risk  # 0.0386955
+early.probability_early  # 0.456784
+lot_stopping_operating_characteristic(sequential, 0.02)[0]  # 0.9769
+lot_stopping_operating_characteristic(sequential, 0.10)[0]  # 0.759017
+lot_stopping_operating_characteristic(sequential, 0.25)[0]  # 0.177157
+```
+
+## 165. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -13259,3 +13947,58 @@ has not been made.
   error) and several times the mean part for a noise with a floor. One reading
   with `sigma` proportional to the mean has a singular information matrix for
   two parameters of the mean.
+- Interpolated errors equal the polynomial ones only for errors that keep a
+  constant-rate rotation a constant-rate rotation (yaw, yaw rate, constant
+  pitch and roll offsets); an uncertain pitch or roll rate bends the path, so
+  compare the two models only for such errors, and never extrapolate outside
+  the sampled interval (`interpolate_attitude` refuses it).
+- The second order of `rotate_at_time_second_order` is in Z-Y-X angle errors,
+  while `rotate_with_attitude_uncertainty_second_order` is in a Gaussian
+  rotation vector: the same standard deviations in the two parameterisations
+  are different physical errors, so do not mix their covariances.
+- A shared reference standard changes the uncertainty and the value of the
+  consensus but cancels from `Var(x_i - mu)`: do not add the shared uncertainty
+  to the denominator of `zeta` or `E_n` of a laboratory against a consensus it
+  helped form, and do not leave the covariance term out either (the independent
+  formula covered 0.973 to 0.995 of the sets in the six-laboratory study).
+  Declare `tau^2` and `include_dark` together: with `tau^2` above most stated
+  `u_i^2` the stated convention gives a non-positive variance for those
+  laboratories, and the score is `nan`, not zero.
+- A nested layout in which every unit of a stage has one child (a single day per
+  operator, a single part per day) cannot separate that stage from its child;
+  `fit_nested_depth_reml` reports the singular information and gives no
+  interval. The Wald intervals of a layout with a few dozen readings are
+  conservative for the upper stages (coverage 1.000 in the 60-set study with eight
+  groups) and variances on the boundary are fixed at zero, so the other
+  intervals are conditional on them.
+- A two-sided universal-inference e-process is valid only for the simple null; for
+  a directional hypothesis use the one-sided process, which is never larger and
+  keeps the type I error below `alpha` over the whole null. The exact crossing
+  probability of the Bernoulli process holds only without `restrict_estimate`.
+- The random-slope simulation tests the contrast with the true variance
+  components, so its size is exact and its power ignores the cost of estimating
+  the slope variance; do not read it as the power of a REML fit.
+- Reading the grid run length of `cusum_two_sided_arl_ar1` as exact: it is the
+  run length of a discretized chain and sits a few percent from seeded runs at
+  small grids. Raise `n_states` and `n_z` until it stops moving, and keep the
+  lattice functions for readings that really are integers.
+- Using the asymptotic EWMA limit with a baseline of a few dozen readings: with
+  the scale and mean estimated from `m = 100` readings the average run length
+  of an `L = 2.86` chart is 354 against 368, and its harmonic average is 245,
+  so a large share of baselines raise false alarms much sooner. Choose the width
+  with `ewma_limit_estimated_baseline` and a stated probability, and remember
+  that its distance from the known width shrinks only like `m^-1/2` when the
+  scale is estimated.
+- The degree-seven filter is exact where the products of the map's components have degree at most seven, not for every smooth map. For `x + 0.6 sin x` and `exp(0.4 x)` its smoothed mean is off by 9.5e-5 against dense quadrature (1.5e-2 for the third-degree rule), but on a mildly nonlinear pendulum the two rules differ by 7e-4 and have the same error, and on a linear model there is nothing to gain; from six states the pair weight is negative and a covariance can become indefinite.
+- The reversion time needs a record that is long against it. Sixty unit-spaced readings from a bias with `tau = 5` gave the estimate 16.4 (true value 5), 150 readings with `tau = 6` gave `log tau` bias -0.055 (standard error 0.035) and a `sigma` interval that covered 0.887 of 80 seeded records; eight readings against `tau = 200` give an interval from 0 to infinity. The noise variance is an input, not an estimate.
+- The prior covariance `V` of the unknown-covariance gain is relative to the
+  noise covariance (given `Sigma` the covariance of a response column of `B` is
+  `V` times the matching entry of `Sigma`), the gain depends on `Psi` and the
+  prior mean through nothing but `d`, and the nested estimates carry an
+  inner-sample bias of order `1/M` that the reported standard error omits.
+- A target that is flat at the prior mean (`g = theta^2` with `m = 0`) has no
+  linearised gain, the nested goal gain is the gain of the smoothed target
+  `g + h xi` and needs a large inner sample when `h` is small, and the best
+  design for a target is generally not the D-optimal design for `theta`.
+- The standard error of `polyhedron_probability` and of the global risks is the spread of eight shifted copies of one lattice. It is a statistical estimate, not a bound: for a region with many oblique faces it can be several times smaller than the true error, and the risks of the order of 1e-4 are not resolved by the default 4093 points. Use `lattice_points=16381` and compare the two results.
+- The stopping rule treats the detection and false alarm probabilities as given constants of the measurement. They must be computed from the reading model for the same acceptance interval (and for the nonconforming items they depend on how far the item is from the limit), and the consumer's risk of the rule is then conditional on that simplification.

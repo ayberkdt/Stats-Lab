@@ -239,11 +239,11 @@
      },
      {
       "ad": "Register",
-      "cumle": "3,000+ equations, each with symbols, a source, and its code location."
+      "cumle": "3,050+ equations, each with symbols, a source, and its code location."
      },
      {
       "ad": "Test",
-      "cumle": "11,100+ tests against closed forms, enumeration, and Monte Carlo error bounds."
+      "cumle": "11,300+ tests against closed forms, enumeration, and Monte Carlo error bounds."
      },
      {
       "ad": "Audit figures",

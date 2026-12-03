@@ -30,8 +30,8 @@ one-step prediction errors ``e_t = z_t - phi z_{t-1}``, standardized by
 a persistent shift ``delta`` of the readings is seen by it first as
 ``delta / sqrt(1 - phi^2)`` and afterwards only as
 ``delta (1 - phi) / sqrt(1 - phi^2)`` [EQ-MEAS-QC-053]. The charts are the
-upper one-sided CUSUM and the two-sided EWMA; the two-sided CUSUM is not
-implemented because its joint grid with the last reading is too large.
+upper one-sided CUSUM and the two-sided EWMA; the two-sided CUSUM under
+AR(1) readings is in :mod:`probstat.measurement.monitor_two_sided_ar1`.
 
 Experimental (unreleased; ADR-0233).
 

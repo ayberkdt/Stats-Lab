@@ -1746,6 +1746,78 @@ the mathematics re-derived.
   `best_heteroscedastic_design`), equal to the dense joint-Gaussian information
   to 5e-10 and to `J' R^-1 J` when the noise does not depend on the parameters
   (ADR-0285, derived here, no novelty claim).
+- **Attitude between sampled quaternions and the second order for errors that
+  are not small** (experimental, ADR-0286). `measurement.attitude_interpolation`
+  adds `SampledAttitude` (unit quaternions at increasing times with a joint
+  covariance of the small-angle errors, in the target or the source frame),
+  `slerp` and `rotation_vector_of`, `interpolate_attitude` and `rotate_interpolated`
+  with the first-order covariance of the interpolated attitude (equal to the
+  sample covariance at a sample time and to the polynomial result for a
+  constant-rate rotation), `rotate_at_time_second_order` with the mean and the
+  covariance of a rotated vector to second order in the errors of a polynomial
+  attitude, and `compose_attitude_uncertainty` with those of two composed
+  uncertain rotations, correlated or not.
+- `measurement.proficiency_correlated` and `measurement.nested_reml_depth`
+  (experimental): the generalized-least-squares consensus of results with a joint
+  covariance of the stated uncertainties, built from stated correlations or from
+  reference standards shared by groups of laboratories, whose covariance with
+  every result equals its variance, and `z`, `zeta` and `E_n` of every laboratory
+  with the covariance with the consensus, a linear consensus or an external value
+  (`stated_covariance`, `shared_standard_covariance`, `joint_consensus`,
+  `joint_scores`, `joint_score_study`), equal to `proficiency_scores` with
+  `participant_covariance` for a diagonal covariance (2.2e-16), to the exact
+  rational solution (8.3e-17) and with a seeded coverage of `zeta` from 0.9492 to
+  0.9516 over 20000 sets; and the restricted likelihood, score, expected
+  information and REML fit with Wald intervals and covariance of an unbalanced
+  nested layout of any depth (`nested_depth_restricted_loglik`,
+  `nested_depth_score_information`, `fit_nested_depth_reml`,
+  `nested_depth_reml_study`), equal to the dense likelihood and `P`-matrix
+  expressions (5.7e-15), to `fit_nested_reml` at three stages (2.0e-12), to the
+  moment estimators of balanced layouts (3.1e-13) and to a separate maximisation
+  of the dense likelihood (7e-13), reproducing the FX-06-NIST-NESTED level-2
+  standard deviation 0.03617 (ADR-0287, derived here, no novelty claim).
+- One-sided and Bernoulli universal-inference e-processes and random slopes in the unbalanced power simulation: `design.one_sided_t_e_process`, `design.bernoulli_e_process` and `design.bernoulli_exact_crossing` (module `design.universal_inference_one_sided`) give the normal e-process for the null `mu <= mu_0` or `mu >= mu_0` with the likelihood maximised over the whole null, the Bernoulli process with a Beta plug-in (one- and two-sided), their exact time-uniform crossing probability by a recursion over the successes, and seeded rejection rates against a shifted law; `design.ArmVariance`, `design.random_slope_contrast_variance`, `design.random_slope_known_variance_power` and `design.simulate_random_slope_power` (module `design.mixed_power_random_slope`) give the generalised least squares Wald test of the arm contrast with a random intercept and slope and unequal arm variances, equal to the random-intercept result when the slope variance is zero (ADR-0288).
+- `measurement.monitor_two_sided_ar1` and `measurement.monitor_ewma_baseline`
+  (experimental): the two-sided CUSUM under autocorrelated readings, as an exact
+  rational chain on `(C+, C-, last reading)` for integer readings that are a
+  finite Markov chain, with the repeat-or-redraw lattice AR(1) and an integer
+  threshold search (`cusum_markov_lattice_arl`, `cusum_lattice_dar1_arl`,
+  `cusum_lattice_dar1_signal_probabilities`, `cusum_lattice_dar1_limit`,
+  `dar1_chain`), a joint grid of both statistics and the last reading for
+  Gaussian AR(1) readings that equals the independent chain at `phi = 0` and
+  converges to the one-sided Nystroem solution and to seeded runs
+  (`cusum_two_sided_arl_ar1`, `cusum_two_sided_signal_probabilities_ar1`), the
+  chart of prediction errors with a known coefficient
+  (`cusum_two_sided_residual_arl`), and seeded run lengths on readings or
+  residuals with a wrong filter coefficient with a threshold search
+  (`cusum_two_sided_run_length_study`, `cusum_two_sided_limit_ar1`); and an
+  EWMA whose run length is averaged over a baseline estimated from `m` readings
+  and a width that makes the conditional run length reach a target with a
+  stated probability, with the rates `1 / m` and `m^-1/2` at which they tend to
+  the known-baseline values (`ewma_baseline_conditional_arl`,
+  `ewma_arl_estimated_baseline`, `ewma_exceedance_probability`,
+  `ewma_limit_estimated_baseline`, `ewma_width_for_arl`,
+  `ewma_estimated_baseline_study`), EQ-MEAS-QC-080 to 086 (ADR-0289, derived
+  here, no novelty claim).
+- `measurement.cubature_seventh_filter` and `measurement.bias_reversion_estimate`: the additive-noise cubature Kalman filter and Rauch-Tung-Striebel smoother on the degree-seven rule (equal to the linear Kalman filter and smoother to 1e-15 on a linear model with three states and to the filter with six states, and to the Gaussian filter with dense trapezoidal quadrature to 3e-16 on cubic scalar maps where the third-degree smoother is off by 0.082, error 9.5e-5 against 1.5e-2 on non-polynomial maps), and the maximum-likelihood level, reversion time and stationary standard deviation of a mean-reverting sensor bias read against a known reference, with the log density of an irregular record equal to the dense Gaussian density to 9e-16 and to `MeanRevertingBiasModel` to 1e-10, an exact score by forward-mode differentiation (8e-11 against central differences), the observed information, Wald intervals on the log scale, a held reversion time that reproduces the fixed-reversion fit, and a seeded study of 80 records (coverage 0.938, 0.950 and 0.887, ADR-0290).
+- Gain with an unknown noise covariance matrix and goal-oriented gain for a
+  nonlinear target (`design.measurement_design_wishart`,
+  `design.measurement_design_goal`, ADR-0291, experimental): the expected
+  information gain of a linear-Gaussian measurement with several responses
+  whose noise covariance has an inverse-Wishart prior, in closed form from the
+  matrix-t laws (`wishart_noise_information_gain` with the gains about the
+  coefficients, the covariance and both, `matrix_t_log_density`), equal to the
+  unknown-scale gain for one response and tending to the known-covariance gain
+  with the excess `n p d (d + 1) / (4 nu^2)` (`wishart_excess_leading_term`),
+  a nested Monte Carlo estimate (`nested_wishart_noise_gain`) and a simulated
+  gain for a prior of the coefficients independent of the covariance
+  (`independent_prior_noise_gain`); and the gain about a linear or nonlinear
+  target of a linear Gaussian model, exact for a linear target and linearised
+  at the prior mean otherwise (`linear_target_information_gain`,
+  `linearized_goal_gain`, `numerical_target_jacobian`), a nested estimate for
+  the smoothed target (`nested_goal_gain`), and the exhaustive choice or
+  ranking of designs (`best_goal_design`, `rank_goal_designs`).
+- `risk.conformity_polyhedron` and `risk.conformity_lot_sequential` (ADR-0292): the probability, the specific risks of a reading and the global consumer's and producer's risks of a polyhedral tolerance and acceptance region in any number of components for a Gaussian process and error (`polyhedron_probability`, `polyhedron_specific_risk`, `polyhedron_global_risks`, `Polyhedron` with `box` and `scaled`), by separation of variables along the Cholesky factor with truncated sampling of each level, a shifted Korobov lattice over the first `k - 1` levels and the last level exact, equal to the box rule for a box, to the polygon integrals for two components and to the scalar risks and the stored values of FX-14-GLOBAL-RISK at one component, and checked against exact products for oblique cubes, the trivariate orthant formula and seeded simulation; and a sequential stopping rule for a lot with a beta prior on the nonconforming fraction and flags with detection and false alarm probabilities (`LotInspectionModel`, `lot_conformance_probability`, `LotStoppingPlan`, `lot_stopping_analysis`, `lot_stopping_operating_characteristic`, `lot_stopping_table`) with the exact acceptance and rejection probabilities, expected sample size, consumer's and producer's risks and operating characteristic by a forward recursion, equal to the fixed-sample rule when no bound is crossed early and checked against exact enumeration of every status vector and flag path, quadrature over the prior and seeded simulation.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

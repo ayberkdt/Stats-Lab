@@ -30,7 +30,8 @@ the examples tried, so the gain with an unknown scale is the larger one, as
 the prior of ``theta`` has heavier tails): a design ranks the same as under
 known noise when the run count is fixed, and the term vanishes as ``a``
 grows. The gain about ``(theta, s)`` jointly is
-also given. A Wishart prior for a covariance matrix is not covered.
+also given. A Wishart prior for a covariance matrix is not covered here; see
+:mod:`probstat.design.measurement_design_wishart`.
 
 A nested Monte Carlo estimate (EQ-MEAS-DES-082) simulates from the prior and
 estimates both densities of the definition by inner simulation, using only the

@@ -53,8 +53,9 @@ Counts of points: 4, 12, 32, 72, 100 and 244 for ``n = 1 .. 6``. A rule of
 degree seven is exact for monomials up to degree seven; the tests show that it
 is not exact at degree eight.
 
-Not provided: a Kalman filter or smoother built on the rule, rules of degree
-nine or more, and a free choice of the family parameter.
+Not provided: rules of degree nine or more and a free choice of the family
+parameter; a filter and smoother on the rule are in
+:mod:`probstat.measurement.cubature_seventh_filter`.
 
 References:
     [EQ-MEAS-FUS-090], [EQ-MEAS-FUS-091], [EQ-MEAS-FUS-052],

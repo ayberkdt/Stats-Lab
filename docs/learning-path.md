@@ -546,7 +546,12 @@ quadratic gain term, mixed-level aberration and a nonregular design search,
 a sine fit with an unknown frequency and a coloured clock error, two-sample
 functional bands, a shared frailty and an imperfect check, and importance
 sampling for the nested loop with heteroscedastic information (sections 151
-to 157).
+to 157), and interpolated attitudes, correlated proficiency scores and deep
+nested REML, one-sided universal inference and random-slope power, an AR(1)
+CUSUM and an EWMA for an estimated baseline, a degree-seven cubature filter
+and an estimated bias reversion time, an inverse-Wishart noise prior and
+goal-oriented gains, and polyhedral acceptance regions with a stopping
+rule for lots (sections 158 to 164).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

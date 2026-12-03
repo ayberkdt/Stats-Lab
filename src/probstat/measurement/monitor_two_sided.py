@@ -25,7 +25,8 @@ independent ``N(delta, 1)`` readings:
 The joint chain is an approximation that converges as the number of cells
 grows; the lattice chain has no approximation. Nothing here covers
 autocorrelated readings: the two-sided chart under AR(1) readings needs a
-joint grid with the last reading and is not provided.
+joint grid with the last reading and is in
+:mod:`probstat.measurement.monitor_two_sided_ar1`.
 
 Experimental (unreleased; ADR-0268).
 
