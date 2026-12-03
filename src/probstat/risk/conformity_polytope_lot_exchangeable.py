@@ -26,7 +26,7 @@ probabilities of [EQ-MEAS-CONF-082] with the mean ``m_j + g``)
 pc_j(g)^(n_j)]``, ``P(accept and conform) = E_g[prod_j pj_j(g)^(n_j)]``
 
 and the consumer's and producer's risks are the differences of these
-[EQ-MEAS-CONF-142]. Each expectation differs from the product of the
+[EQ-MEAS-CONF-142]. Each expectation in general differs from the product of the
 expectations, so ignoring the lot effect (``Sigma_g`` added to ``Sq``, which
 keeps each item's marginal law but makes them independent) gives other
 probabilities. With ``Sigma_g = 0`` the result is that of
@@ -51,7 +51,8 @@ the lattice errors of the single-item routine, propagated to first order over
 the groups [EQ-MEAS-CONF-131] and averaged with the quadrature weights (derived
 here: the weighted sum bounds the standard deviation of the weighted sum of the
 node probabilities by the triangle inequality, and equals it if the node errors
-are perfectly correlated, as they are with shifts shared by all nodes). Unlike
+are perfectly correlated; that holds only when the lattice shifts are the same
+at every node). Unlike
 the shared reading error, the probability of conformity depends on ``g`` and has
 its own quadrature error.
 
@@ -273,7 +274,12 @@ def polytope_lot_risks_exchangeable(
         raise ValueError("order must be an integer")
     if not 2 <= order <= _MAX_ORDER:
         raise ValueError(f"order must lie between 2 and {_MAX_ORDER}")
-    columns = _factor(lot_covariance, size)
+    try:
+        columns = _factor(lot_covariance, size)
+    except ValueError as exc:
+        raise ValueError(
+            str(exc).replace("error_covariance_shared", "lot_covariance")
+        ) from None
     rank = len(columns)
     if rank > _MAX_RANK:
         raise ValueError(

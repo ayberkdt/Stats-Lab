@@ -342,6 +342,12 @@ class RefusalCase(unittest.TestCase):
         ):
             self.refused([self.one], bad)
 
+    def test_covariance_message_names_lot_covariance(self) -> None:
+        """A refused matrix is reported under the name of this argument."""
+        for bad in (((math.nan,),), ((-1.0,),), ((1.0, 0.0), (0.0, 1.0))):
+            with self.assertRaisesRegex(ValueError, "lot_covariance"):
+                polytope_lot_risks_exchangeable([self.one], bad)
+
     def test_order_group_and_lattice_refusals(self) -> None:
         """Bad orders, empty lots, unlike dimensions and lattices are refused."""
         for order in (1, 0, 31, 2.5, True, math.nan):
