@@ -1006,7 +1006,10 @@ class NestedDepthFitTests(StoredValueMixin):
             a = fit_nested_depth_reml(y)
             b = fit_nested_reml(y)
             for p, q in zip(a.estimates, b.estimates, strict=True):
-                self.assertLess(rel(p, q), 1e-10, (a.estimates, b.estimates))
+                # Both fits stop on a criterion that is flat to about 1e-13, so
+                # the estimates agree only to about its square root; 1e-10
+                # failed on Linux (1.4e-10) while the log-likelihoods agree.
+                self.assertLess(rel(p, q), 1e-7, (a.estimates, b.estimates))
             self.assertLess(rel(a.loglik, b.loglik), 1e-10)
             self.assertLess(rel(a.total, b.total), 1e-10)
             self.assertEqual(len(a.boundary), len(b.boundary))
