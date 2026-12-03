@@ -1326,6 +1326,80 @@ the mathematics re-derived.
   sensor (`sampling_schedules`, `rank_state_space_designs`) checked against
   brute force over all 20 schedules of three readings among six steps
   (ADR-0250).
+- Added `measurement.rotation_uncertainty` with
+  `rotate_with_attitude_uncertainty_second_order`, which gives the mean shift
+  `(S - tr(S) I) y / 2` and the covariance of a rotated vector with Gaussian
+  angle errors to second order (the terms of degree four from the Gaussian
+  fourth moments, in the target or source frame, with an optional vector
+  covariance) together with the first-order covariance and the size of its
+  error; `UncertainLink` and `propagate_through_links`, which carry a point
+  through a chain of frame links, each a rotation and a translation with
+  uncertain parts, independent or correlated between links, to first and to
+  second order by truncated polynomials and exact Gaussian moments; and
+  `PropagatedPoint`. Checked against nine- and seven-node Gauss-Hermite
+  quadrature of the exact rotation (second-order covariance error 9.2e-5
+  against 2.9e-3 at first order, ratios 62.9 and 15.6 when the angles are
+  halved), a seeded simulation and the first-order function (ADR-0251,
+  EQ-MEAS-TIME-050 to 053).
+- Matrix-gain multichannel calibration in `measurement.calibration_matrix_gain`
+  (`matrix_gain_fit`, `matrix_gain_inverse_prediction`,
+  `matrix_gain_coverage_study`): least-squares gain matrix and offset with the
+  Kronecker covariance, the weighted inverse prediction of several quantities
+  with first-order uncertainty including that of the gain and offset and a joint
+  ellipsoidal region, equal to the scalar calibration for one channel at 1e-13,
+  checked against a dense central-difference Jacobian (5.9e-9) and a seeded
+  coverage study (0.948 with MCSE 0.0070), and a functional prior for the
+  calibration line in `measurement.calibration_functional_prior`
+  (`functional_calibration_posterior`, `functional_prior_study`): the line plus a
+  squared-exponential Gaussian-process deviation integrated out, with the
+  posterior of the curve and the inverse prediction, equal to the Bayesian line
+  at zero deviation variance (1e-14), checked against dense Gaussian
+  conditioning (2.6e-11) and by draws from the prior (ADR-0252).
+- Split-plot optimal design in `design.split_plot_optimal` (the
+  generalized-least-squares information with a known whole-plot variance ratio,
+  equal to the dense computation to 6.4e-15 and to the completely randomized
+  criterion at ratio zero, and a coordinate exchange over hard-to-change and
+  easy-to-change factors that reached the enumerated optimum of all 19683 and
+  4096 designs of two small cases) and the generalized word-length pattern,
+  generalized resolution and minimum aberration of nonregular two-level designs
+  in `design.nonregular_aberration` (equal to the ordinary word-length vector
+  of regular fractions, and to direct enumeration of column products for the
+  12-run Plackett-Burman design, resolution 11/3, and its projections)
+  (ADR-0253, EQ-MEAS-DOE-080 to -085).
+- `measurement.spectral_adaptive` and `measurement.timing_calibration`: the Thomson adaptive weighting of the multitaper estimate with its fixed-point iteration and effective degrees of freedom (classical form, not read from the paper), the exact expected eigenspectrum of a stationary process with the autocovariance and spectrum of an autoregression, and a sine fit with known frequencies with the first- and second-order bias and covariance of its coefficients, amplitudes and phases under a delay or jitter, carried to the gain, phase, static gain and time constant of a first-order system from an input and an output record (`adaptive_combine`, `adaptive_multitaper_psd`, `adaptive_weight_squares`, `eigenspectrum_expectation`, `ar_autocovariance`, `ar_spectrum`, `sine_fit`, `sine_fit_timing_effect`, `dynamic_calibration_timing_effect`, `AdaptiveSpectrum`, `SineFitTimingEffect`, `DynamicCalibrationTimingEffect`), checked against FX-10-PSD-WHITE, the existing multitaper, `timeseries.arma_autocovariance`, exact shifting, quadrature over the delay and seeded simulation (ADR-0254, EQ-MEAS-SIG-090 to -094).
+- `measurement.likelihood_subspace` and `measurement.bias_drift`: the
+  likelihood-informed subspace of a linear-Gaussian problem (the generalized
+  eigenproblem of the data-misfit Hessian against the prior by a Jacobi
+  eigensolver, the low-rank posterior covariance equal to the dense posterior
+  at 1e-10 when every direction is kept, the trace, relative Loewner and
+  Foerstner error of the truncated covariance as a function of the rank checked
+  against dense pencils, the averaging kernel and resolution of each
+  parameter) and a fast sensor with a random-walk bias fused with a slow
+  reference by an augmented-state Kalman filter (equal to the dense Gaussian
+  conditioning of all states at 1e-10, seeded coverage 0.963 of the bias
+  interval and 0.313 when the drift is ignored) (ADR-0255).
+- Score confidence interval for a ratio of two proportions in
+  `measurement.ratio_interval` (`ratio_score_interval`): the set of ratios not
+  rejected by the constrained-estimate score test, with the zero-count tables
+  in closed form and the statistic at both ends equal to the critical value at
+  1e-9, and exact coverage over a grid of proportions by enumeration
+  (`ratio_interval_coverage`, minimum 0.9275 and mean 0.9528 at 12 per group);
+  and a simultaneous band for the mean of curves on a common grid in
+  `measurement.functional_band` (`simultaneous_mean_band`) with the critical
+  value from a seeded studentized wild bootstrap or the Gaussian maximum, whole
+  curve coverage 0.956 against 0.95 and the pointwise band 0.769 over 160
+  seeded data sets (ADR-0256).
+- Covariates and several failure modes for interval-censored out-of-tolerance
+  records (`measurement.oot_covariates_modes`, ADR-0257): an
+  accelerated-failure-time Weibull fit with a log-linear covariate effect on
+  the scale, held coefficients and a covariance
+  (`fit_covariate_weibull`, `covariate_weibull_loglikelihood`; equal to
+  `fit_interval_weibull` when every coefficient is held at zero), and
+  independent latent Weibull failure modes from cause-specific interval
+  likelihoods with the mode known or not (`ModeRecord`,
+  `fit_competing_weibull`, `competing_loglikelihood`) with the cumulative
+  incidence of each mode (`mode_cumulative_incidence`), with EQ-MEAS-TRC-050
+  to EQ-MEAS-TRC-052.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

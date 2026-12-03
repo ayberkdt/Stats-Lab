@@ -520,7 +520,11 @@ and a clock model, and an aging smoother with quantized codes (sections 109 to
 gauge layouts, partially balanced blocks, the steady-state delay under
 autocorrelation, shaped conformity regions, noisy Brownian drift with age
 replacement, and the information of state-space parameters (sections 116 to
-122).
+122), and second-order rotation uncertainty, matrix-gain calibration with a
+functional prior, split-plot designs and non-regular aberration, adaptive
+multitaper weighting and timing errors, likelihood-informed subspaces and bias
+drift, a ratio interval and functional bands, and covariates and failure modes
+of interval-censored records (sections 123 to 129).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

@@ -9186,7 +9186,468 @@ len(candidates)  # 20
 The differentiated recursion, the information, the score and the design
 ranking are recorded as [EQ-MEAS-DES-060] to [EQ-MEAS-DES-064].
 
-## 123. How the numbers in this guide are checked
+## 123. Rotations with uncertain angles beyond first order, and chains of uncertain links
+
+The first-order covariance of a rotated vector, `[y]x S [y]x^T`, treats the
+angle error as small enough that the rotation is linear in it. It leaves the
+mean at the nominal vector and gives no measure of its own error.
+`rotate_with_attitude_uncertainty_second_order` keeps the next terms of the
+expansion `exp([t]x) y = y + t x y + (1/2) t x (t x y) + (1/6) t x (t x (t x y))`
+for a Gaussian error `t` with covariance `S`: the mean moves to
+`y + (S - tr(S) I) y / 2` [EQ-MEAS-TIME-050], so the rotated vector is
+shorter on average, and the covariance gains the terms of degree four in
+the angles, from the Gaussian fourth moments, as the quadratic term's
+covariance and the cross covariance of the linear and the cubic term
+[EQ-MEAS-TIME-051]. The result is a `PropagatedPoint` that also carries the
+first-order covariance, the nominal value, the mean shift and the covariance
+correction with its relative size, so the error of the first-order result
+is reported with every call. The angle may be expressed in the target or in
+the source frame, with an optional covariance of the vector itself.
+
+A frame link is a rotation followed by a translation, and both can be
+uncertain. `UncertainLink` holds the nominal `FrameRotation`, the nominal
+translation and the covariance of `(theta, tau)`; `propagate_through_links`
+carries a point through a chain, with the link covariances independent or
+with one joint covariance for correlated links [EQ-MEAS-TIME-052]. The
+output is expanded as a polynomial of degree three in all errors and the
+Gaussian moments are evaluated exactly [EQ-MEAS-TIME-053]; `order=1` returns
+`J S J^T` and the nominal mean. A chain of one link equals the single
+rotation. The order is counted in all small errors together, the mean to
+degree two and the covariance to degree four, so the truncation error is of
+degree six: the result is accurate for angle standard deviations up to about
+0.2 rad and degrades beyond that, where a simulation or quadrature should be
+used.
+
+```python
+from probstat.measurement import (
+    FramedVector,
+    Quaternion,
+    UncertainLink,
+    propagate_through_links,
+    rotate_with_attitude_uncertainty_second_order,
+)
+
+q = Quaternion.from_axis_angle((0.0, 0.0, 1.0), 0.5)
+point = FramedVector((1.0, 0.0, 0.0), "sensor", "m")
+angles = ((0.04, 0.0, 0.0), (0.0, 0.04, 0.0), (0.0, 0.0, 0.04))
+one = rotate_with_attitude_uncertainty_second_order(q, point, angles, "body")
+one.mean[0]  # 0.842479
+one.mean_shift[0]  # -0.0351033
+one.covariance[0][0]  # 0.00990521
+one.first_order_covariance[0][0]  # 0.00919395
+one.relative_covariance_correction  # 0.0633333
+link_cov = tuple(
+    tuple(angles[i][j] if i < 3 and j < 3 else 0.0 for j in range(6)) for i in range(6)
+)
+link = UncertainLink(q.to_frame_rotation("sensor", "body"), (0.0, 0.0, 0.0), link_cov)
+chain = propagate_through_links(point, [link])
+chain.mean[1]  # 0.460249
+chain.covariance[0][0]  # 0.00990521
+chain.order  # 2
+```
+
+## 124. A gain matrix for several channels and a smooth deviation from the calibration line
+
+A multichannel instrument whose channels each respond to several quantities is
+`y = G x + b + e` with a gain matrix `G`, offsets `b` and error covariance
+`Sigma_e`. `matrix_gain_fit` estimates `G` and `b` from reference vectors and
+readings by least squares, with `cov(vec [G b]) = Sigma_e kron (X'X)^-1`
+[EQ-MEAS-CAL-060]; `Sigma_e` is stated or estimated from the residuals.
+`matrix_gain_inverse_prediction` then recovers an unknown `x` from a new reading
+by weighted least squares and returns a covariance that includes the uncertainty
+of `G` and `b` and of the reading, through the Jacobian of `(G'WG)^-1 G'W (y0 - b)`
+[EQ-MEAS-CAL-061]. With as many channels as quantities the weights drop out; with
+more channels the residual of the reading enters the Jacobian. The ellipsoid
+`(x - x_hat)' C^-1 (x - x_hat) <= c` is a joint region whose coverage
+`matrix_gain_coverage_study` simulates [EQ-MEAS-CAL-062]; for one channel the
+result equals the scalar calibration [EQ-MEAS-CAL-063]. The inversion is first
+order: it is low when the relative uncertainty of `G` is not small.
+
+When the straight line is only an approximation, `functional_calibration_posterior`
+adds a Gaussian-process deviation with a squared-exponential covariance of
+known variance and length scale and integrates it out [EQ-MEAS-CAL-064]. The
+posterior of the curve has mean `h' beta + k' Sigma^-1 (z - H beta)` and
+a variance with an extra term for the line coefficients, and the inverse
+prediction solves the posterior mean curve for the new indication with
+`u^2 = (var f + u_z^2) / m'^2` [EQ-MEAS-CAL-065]. A zero deviation variance gives
+the Bayesian line with known error scale and the scalar result
+[EQ-MEAS-CAL-066]. The deviation scales are inputs, not estimates, and the
+uncertainty of the inverse prediction grows with the variance of the deviation
+(0.188 for the line, 0.226 for the curve below).
+
+```python
+from math import sin
+
+from probstat.measurement import (
+    functional_calibration_posterior,
+    matrix_gain_fit,
+    matrix_gain_inverse_prediction,
+)
+
+x = [
+    (-1.0, -2.0),
+    (0.0, 1.0),
+    (1.0, -1.0),
+    (2.0, 0.0),
+    (-0.5, 2.0),
+    (1.5, 1.5),
+    (0.5, -2.0),
+    (-1.5, 0.5),
+]
+g = ((2.0, 0.5), (-0.4, 1.5), (0.7, 0.9))
+b = (0.3, -0.2, 0.1)
+bump = (
+    (0.05, -0.03, 0.02),
+    (-0.04, 0.06, -0.02),
+    (0.03, 0.01, -0.05),
+    (-0.02, -0.04, 0.04),
+    (0.06, 0.02, -0.03),
+    (-0.05, 0.03, 0.01),
+    (0.02, -0.06, 0.05),
+    (0.04, 0.05, -0.04),
+)
+y = [
+    tuple(sum(g[j][k] * xi[k] for k in range(2)) + b[j] + bump[i][j] for j in range(3))
+    for i, xi in enumerate(x)
+]
+fit = matrix_gain_fit(x, y)
+fit.gain[0][0]  # 1.97777
+fit.offset[1]  # -0.191893
+fit.covariance[0][0]  # 0.000115036
+reading_cov = ((0.01, 0.0, 0.0), (0.0, 0.01, 0.0), (0.0, 0.0, 0.01))
+inv = matrix_gain_inverse_prediction(fit, (1.1, 0.4, 1.3), reading_cov)
+inv.x[0]  # 0.342623
+inv.u_x[0]  # 0.0487843
+inv.u_x[1]  # 0.056656
+inv.region_radius_squared(0.95)  # 11.5723
+xs = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]
+zs = [1.0 + 1.5 * t + 0.6 * sin(0.9 * t) + 0.05 * (-1) ** i for i, t in enumerate(xs)]
+line = functional_calibration_posterior(xs, zs, 0.2, 0.0, 1.8)
+curved = functional_calibration_posterior(xs, zs, 0.2, 0.5, 1.8)
+line.inverse_prediction(7.5, 0.25).u  # 0.187636
+curved.inverse_prediction(7.5, 0.25).u  # 0.225519
+curved.inverse_prediction(7.5, 0.25).x  # 4.65668
+curved.variance(3.5)  # 0.0197971
+```
+
+## 125. Split-plot optimal design and the aberration of nonregular designs
+
+A split-plot experiment keeps the hard-to-change factors fixed within a whole
+plot and varies the easy-to-change factors from run to run, so the runs of one
+whole plot share a random effect. With the variance ratio
+`eta = sigma_w^2 / sigma^2` of whole plots to runs taken as known, the
+information of the model coefficients is `X' V^-1 X` with
+`V = I + eta Z Z'`; the inverse of `V` is block diagonal and
+`split_plot_information` evaluates `X'X - sum_j eta / (1 + k_j eta) s_j s_j'`
+from the column sums `s_j` of each whole plot, without forming an `n x n`
+matrix [EQ-MEAS-DOE-080]. The D criterion is its log-determinant. It never
+increases with `eta`, and at `eta = 0` it is the criterion of a completely
+randomized design [EQ-MEAS-DOE-081]. `split_plot_coordinate_exchange` searches
+a design by changing one hard setting of a whole plot or one easy setting of a
+run at a time over candidate levels, from several random starts
+[EQ-MEAS-DOE-082]. It is a local search: on the small cases enumerated in the
+tests every design on the grid was compared and the exchange reached the
+optimum, but a start can end singular when there are few runs, and no proof of
+optimality is given for larger layouts. The optimum depends on `eta`, so the
+ratio must come from earlier data or a stated range.
+
+For two-level designs that are not regular fractions, the J-characteristic
+`J_S` of a set of columns is the sum over runs of the product of those
+columns, `j_characteristic`. The generalized word-length pattern
+`A_s = sum_{|S| = s} (J_S / n)^2` replaces the count of defining words, the
+generalized resolution is `r + 1 - max |J_S| / n` at the smallest length `r`
+with a nonzero `J_S`, and a design has less aberration when its pattern is
+lexicographically smaller [EQ-MEAS-DOE-083], [EQ-MEAS-DOE-084]. For a regular
+fraction the pattern is the ordinary word-length vector. The 12-run
+Plackett-Burman design has generalized resolution 11/3, strength 2, and every
+triple of columns has `|J| = 4`, which is the `+-1/3` correlation of an
+interaction with a third main effect. `projection_aberration_ranking` ranks
+the projections onto some columns; all 330 projections onto four columns have
+the same pattern, while those onto five columns fall into two classes
+[EQ-MEAS-DOE-085].
+
+```python
+from probstat.design import (
+    generalized_word_length_pattern,
+    projection_aberration_ranking,
+    split_plot_coordinate_exchange,
+    split_plot_d_criterion,
+    split_plot_information,
+)
+from probstat.design.factorial import plackett_burman_12
+
+pb = plackett_burman_12()
+gwlp = generalized_word_length_pattern(pb)
+best4 = projection_aberration_ranking(pb, 4)[0]
+
+found = split_plot_coordinate_exchange([2, 2, 2], 1, 1, 0.5, starts=12, seed=20261203)
+pooled = split_plot_coordinate_exchange([2, 2, 2], 1, 1, 0.0, starts=12, seed=11)
+info = split_plot_information(found.plots, 0.5)
+crd = split_plot_d_criterion(found.plots, 0.0)
+at_two = split_plot_d_criterion(found.plots, 2.0)
+
+gwlp.resolution  # 3.66667
+gwlp.strength  # 2
+gwlp.pattern[2]  # 18.3333
+best4.pattern.pattern  # (0.0, 0.0, 0.444444, 0.111111)
+found.log_det  # 5.54518
+pooled.log_det  # 6.93147
+info[0][0]  # 3.0
+crd  # 6.93147
+at_two  # 3.71260
+```
+
+## 126. Adaptive multitaper weights and the effect of a timing error on a fitted calibration
+
+The multitaper density of an earlier section averages the eigenspectra of the Slepian tapers with fixed weights. The higher tapers leak, so where the spectrum sits far below the level of the rest of the record their eigenspectra are biased upward. `adaptive_combine` and `adaptive_multitaper_psd` let the weights follow the local level: `d_k^2 = lambda_k S^2 / (lambda_k S + (1 - lambda_k) sigma^2)^2`, the estimate is `S = sum d_k^2 y_k / sum d_k^2`, and the two are iterated to a fixed point, with effective degrees of freedom `2 (sum d^2)^2 / sum d^4` [EQ-MEAS-SIG-090], [EQ-MEAS-SIG-091]. These are the classical formulas, stated here and not read from the paper. For white noise the weights are the eigenvalues exactly, so the converged estimate is the eigenvalue-weighted average. The estimate is a data-dependent average and is not unbiased, and it does not repair the resolution bias at a narrow peak. `eigenspectrum_expectation`, `ar_autocovariance` and `ar_spectrum` give the exact expected eigenspectra of an autoregression [EQ-MEAS-SIG-092], so the fixed point of the population can be compared with the true spectrum without simulation; for an AR(2) with a spectral range of 4e4 the adaptive estimate is 1.5 % above the true spectrum at bin 48 of 128 where the eigenvalue-weighted average is 52 % above it.
+
+A timing error moves the parameters of a fit through the linear map `theta = L y`. `sine_fit_timing_effect` carries the bias and covariance of the samples of [EQ-MEAS-SIG-082] to the coefficients, amplitudes and phases of a sine fit with known frequencies [EQ-MEAS-SIG-093]. A delay common to all samples leaves the amplitude unchanged and moves the phase by `omega d` (standard deviation `omega s`), with no bias; independent jitter attenuates the amplitude by about `exp(-omega^2 s^2 / 2)` and adds a variance. `dynamic_calibration_timing_effect` then reads gain, phase and the parameters of `g / (1 + j omega tau)` from an input and an output record and gives their covariance and, at order two, their bias for a delay or jitter in either record [EQ-MEAS-SIG-094]. The delta method fails when the phase approaches `-pi / 2`, because `tan` is steep there, so check `omega tau` before using the covariance.
+
+```python
+import math
+from probstat.measurement import (
+    Sinusoid,
+    adaptive_combine,
+    ar_autocovariance,
+    ar_spectrum,
+    dynamic_calibration_timing_effect,
+    eigenspectrum_expectation,
+    sine_fit_timing_effect,
+    slepian_tapers,
+)
+
+basis = slepian_tapers(128, 4.0)
+gamma = ar_autocovariance((1.8, -0.95), 1.0, 128)
+freq = 48 / 128
+truth = ar_spectrum((1.8, -0.95), 1.0, freq)
+y = [eigenspectrum_expectation(gamma, v, freq) for v in basis.tapers]
+adaptive = adaptive_combine(y, basis.eigenvalues, gamma[0])
+fixed = sum(a * b for a, b in zip(basis.eigenvalues, y, strict=True)) / sum(
+    basis.eigenvalues
+)
+adaptive.estimate / truth  # 1.01504
+fixed / truth  # 1.52186
+adaptive.dof  # 9.66781
+adaptive.iterations  # 6
+times = [0.01 * n for n in range(40)]
+omega = 2 * math.pi * 4 / 0.4
+tone = Sinusoid(1.0, omega, 0.3)
+delay = sine_fit_timing_effect(times, [tone], 2e-3, correlation="common")
+delay.covariance_polar[1][1] ** 0.5  # 0.125664
+jitter = sine_fit_timing_effect(times, [tone], 2e-3, correlation="independent", order=2)
+jitter.bias_polar[0]  # -0.0075996
+effect = dynamic_calibration_timing_effect(times, [omega], 2.0, 0.01, sd_output=1e-3)
+effect.standard_deviation[1]  # 0.0628319
+effect.standard_deviation[2]  # 0.0789568
+effect.standard_deviation[3]  # 0.00139478
+```
+
+## 127. Which directions the data inform, and a fast sensor with a drifting bias
+
+A linear-Gaussian problem `y = G x + e` with a prior `x ~ N(m_0, Gamma)` has the
+posterior covariance `(G' Sigma^-1 G + Gamma^-1)^-1`. The directions in which the
+data add to the prior are those of the generalized eigenproblem
+`H v = lambda Gamma^-1 v` of the data-misfit Hessian `H` against the prior, and
+`likelihood_informed_subspace_linear` solves it through the symmetric
+eigenproblem of the prior-preconditioned Hessian (a Jacobi eigensolver in pure
+Python, at most 200 parameters) [EQ-MEAS-FUS-070]. An eigenvalue `lambda_i`
+multiplies the prior precision along `v_i` by `1 + lambda_i`, and the posterior
+covariance is the prior covariance minus
+`lambda_i / (1 + lambda_i) v_i v_i'` summed over the directions, so keeping the
+`r` leading directions gives a low-rank covariance that equals the full one when
+all `n` are kept (to 4.4e-16 against a direct inverse in the example).
+`truncation_error(r)` gives the size of what is dropped from the discarded
+eigenvalues alone: the trace, the largest relative eigenvalue and the
+Foerstner-Moonen distance [EQ-MEAS-FUS-071], and `rank_for_forstner` picks the
+smallest rank under a tolerance. `averaging_kernel` is `I - Gamma_r Gamma^-1`:
+row `j` shows how the posterior mean of parameter `j` responds to the true
+parameter vector and its diagonal entry is the resolution of the parameter
+[EQ-MEAS-FUS-072]. The example has a 3 x 4 forward map, so the fourth
+eigenvalue is a rounding zero (the null direction), and two directions are
+enough for a Foerstner distance under 0.01. This is the linear case in the
+layer of `measurement`; for a nonlinear map use the averaged Gauss-Newton
+subspace of `inverse`. The mean computed with a truncated covariance is a plain
+substitution in the gain and is not claimed to be optimal.
+
+The second scenario is a fast sensor `y = x + b + e` whose bias `b` drifts as a
+random walk, read together with a reference `z = x + r` that is read every few
+fast ticks. The sensor alone cannot separate the quantity from its bias; with the
+bias in the state, `BiasDriftModel.fuse` is the Kalman filter and smoother of
+`async_fusion` on `(x, b)`, equal to the dense Gaussian conditioning of all states
+on all readings to 1e-10 [EQ-MEAS-FUS-073]. The reference is what limits the
+bias variance (0.0114 at the last tick with a reference every ten ticks, 0.220
+without it, in the tests), and `ignoring_drift()` is the same model with a
+constant bias: it is overconfident (below, a variance of 0.0018 against 0.0122)
+and over 300 seeded records its 95 % interval for the final bias covers in 0.313
+against 0.963 for the model with the drift.
+
+```python
+from probstat.measurement import (
+    BiasDriftModel,
+    likelihood_informed_subspace_linear,
+)
+
+forward = ((1.0, 0.5, 0.2, 0.1), (0.0, 1.0, 0.4, 0.3), (0.2, 0.1, 0.05, 0.02))
+noise = ((0.04, 0.01, 0.0), (0.01, 0.09, 0.0), (0.0, 0.0, 0.0625))
+prior = tuple(
+    tuple(0.8 ** abs(i - j) * (1.5 if i == j == 2 else 1.0) for j in range(4))
+    for i in range(4)
+)
+lis = likelihood_informed_subspace_linear(forward, noise, prior)
+lis.eigenvalues[0]  # 83.5431
+lis.eigenvalues[1]  # 3.88362
+lis.eigenvalues[2]  # 0.000623205
+lis.truncation_error(1).forstner  # 1.58589
+lis.truncation_error(2).trace  # 0.00028538
+lis.rank_for_forstner(0.01)  # 2
+lis.resolution()[0]  # 0.869034
+lis.resolution(1)[0]  # 0.426053
+lis.posterior_covariance()[0][0]  # 0.0414586
+
+model = BiasDriftModel(0.0004, 0.004, 0.04, 0.0025, 0.0, 1.0, 0.0, 0.25)
+record = model.simulate(40, 1.0, 10, 17)
+readings = (
+    record.fast_times,
+    record.fast_values,
+    record.reference_times,
+    record.reference_values,
+)
+fused = model.fuse(*readings)
+naive = model.ignoring_drift().fuse(*readings)
+record.true_bias[-1]  # 0.12682
+fused.filtered_bias_mean[-1]  # 0.159425
+fused.filtered_bias_variance[-1]  # 0.0122123
+naive.filtered_bias_mean[-1]  # 0.120499
+naive.filtered_bias_variance[-1]  # 0.00175825
+fused.log_likelihood  # -4.09344
+naive.log_likelihood  # -6.06642
+```
+
+## 128. A confidence interval for a ratio of proportions and a band for the mean of curves
+
+The score test of a ratio of two proportions can be inverted: the interval for
+`p1 / p2` is the set of ratios that the two-sided score test does not reject,
+with the constrained maximum-likelihood estimates at each hypothesized ratio
+[EQ-MEAS-INT-070]. `ratio_score_interval(x1, n1, x2, n2)` finds the two ends
+by bracketing and bisection and returns the statistic at both ends, which
+equals plus and minus the critical value. Zero counts are closed forms, named
+in `notes`: no responders in the first group gives a lower end of 0, none in
+the second an infinite upper end, none in both `[0, inf)`. Swapping the groups
+gives the reciprocal interval. `ratio_interval_coverage` enumerates every
+table and returns the exact coverage over a grid of true proportions, with its
+minimum and mean [EQ-MEAS-INT-071]; the interval is not conservative, and at
+12 observations per group the grid minimum is 0.9275 against a mean of 0.9528.
+
+For curves observed on a common grid, `simultaneous_mean_band(curves)` returns
+`mean +- c * se` where `c` is the seeded simulated quantile of the largest
+absolute studentized deviation over the grid [EQ-MEAS-INT-072]. The default
+is a studentized wild bootstrap; `method="gaussian_max"` simulates the maximum
+of a correlated normal vector with the sample correlation [EQ-MEAS-INT-073].
+The pointwise and the Bonferroni constants are returned beside `c`: a band
+that covers the whole curve is wider than the pointwise band, whose joint
+coverage is only about 0.77 on eight grid points, and no wider than the
+Bonferroni band in expectation.
+
+```python
+from probstat.measurement import (
+    ratio_interval_coverage,
+    ratio_score_interval,
+    simultaneous_mean_band,
+)
+
+iv = ratio_score_interval(10, 40, 5, 40)
+iv.estimate  # 2
+iv.lower  # 0.788557
+iv.upper  # 5.21960
+ratio_score_interval(0, 20, 5, 20).lower  # 0
+ratio_score_interval(3, 20, 0, 20).upper  # inf
+grid = [i / 20 for i in range(1, 20)]
+cov = ratio_interval_coverage(12, 12, grid, grid)
+cov.minimum  # 0.927508
+cov.mean  # 0.952770
+curves = [
+    [0.2 * j + ((i * 7 + j * 13 + i * j * 3) % 11) / 10 for j in range(6)]
+    for i in range(1, 31)
+]
+band = simultaneous_mean_band(curves, draws=500, seed=3)
+band.mean[0]  # 0.510000
+band.critical_value  # 2.73470
+band.pointwise_value  # 2.04523
+band.bonferroni_value  # 2.75639
+band.upper[0] - band.lower[0]  # 0.318325
+```
+
+## 129. Covariates and several failure modes for interval-censored records
+
+The interval-censored Weibull fit of section 104 gives one law to every instrument and one way of going out of tolerance. Two extensions keep the same records, a crossing in `(L, R]` between two checks. With covariates `z_i` (an operating temperature, a load, a site) `fit_covariate_weibull` fits an accelerated-failure-time model: the scale of instrument `i` is `eta_i = exp(mu + z_i' gamma)`, so a unit change of `z_j` multiplies every quantile of the time to out-of-tolerance by `exp(gamma_j)`, and the shape is common [EQ-MEAS-TRC-050]. The log-likelihood uses the terms of the common fit with `mu` replaced by `mu + z_i' gamma`, and the scores follow through the linear predictor. A coefficient can be held at a value with `fixed=`; with all of them at zero the fit is `fit_interval_weibull`, and the likelihood-ratio statistic of two fits tests the held effects. The intercept is the log scale at `z = 0`, so centre the covariates; collinear covariates give no covariance.
+
+When an instrument can go out of tolerance in several ways (drift, a contaminated element, a damaged connector) and the check reports which, `ModeRecord` carries the mode with the interval, or `None` when it is not known. `fit_competing_weibull` fits independent latent Weibull times, one law per mode, from the cause-specific interval likelihood `P(L < T <= R, mode = m) = integral h_m S dt`, which has no closed form for different shapes and is integrated in log time [EQ-MEAS-TRC-051]. `mode_cumulative_incidence`, or `fit.cumulative_incidence(m, t)`, is the probability of having gone out of tolerance by mode `m` by time `t` in the presence of the others; the incidences add up to `1 - S(t)` [EQ-MEAS-TRC-052]. A mode that no record names has zero hazard in the fit (`eta = inf`, `beta = nan`), and with one mode left the fit is the common interval-censored fit.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    IntervalOotRecord,
+    ModeRecord,
+    fit_competing_weibull,
+    fit_covariate_weibull,
+    fit_interval_weibull,
+)
+
+rng = random.Random(7)
+checks = [0.5 * k for k in range(1, 7)]
+
+
+def draw(eta, beta):
+    return eta * (-math.log(1.0 - rng.random())) ** (1.0 / beta)
+
+
+def bracket(t):
+    low = 0.0
+    for c in checks:
+        if t <= c:
+            return low, c
+        low = c
+    return low, math.inf
+
+
+# covariate: centred operating temperature, scale eta = 2 exp(0.4 z)
+z = [(rng.gauss(0.0, 1.0),) for _ in range(120)]
+records = [
+    IntervalOotRecord(*bracket(draw(2.0 * math.exp(0.4 * v[0]), 1.6))) for v in z
+]
+free = fit_covariate_weibull(records, z)
+held = fit_covariate_weibull(records, z, fixed=[0.0])
+common = fit_interval_weibull(records)
+free.coefficients[0]  # 0.368512
+free.standard_errors()[0]  # 0.0841669
+free.beta  # 1.31177
+2.0 * (free.loglik - held.loglik)  # 19.1622
+held.loglik  # -226.8
+common.loglik  # -226.8
+free.survival(2.0, [1.0])  # 0.548525
+free.survival(2.0, [-1.0])  # 0.206163
+
+# two failure modes: wear-out (shape 1.8) and a sudden mode (shape 1.1)
+modes = []
+for _ in range(200):
+    x = [draw(2.0, 1.8), draw(3.0, 1.1)]
+    t = min(x)
+    low, high = bracket(t)
+    modes.append(ModeRecord(low, high, None if math.isinf(high) else x.index(t)))
+fit = fit_competing_weibull(modes, 2)
+fit.etas[0]  # 1.8578
+fit.betas[0]  # 1.68797
+fit.etas[1]  # 3.18229
+fit.betas[1]  # 1.0638
+fit.cumulative_incidence(0, 2.0)  # 0.496628
+fit.cumulative_incidence(1, 2.0)  # 0.328325
+1.0 - fit.survival(2.0)  # 0.824954
+fit.cumulative_incidence(0, 2.0) + fit.cumulative_incidence(1, 2.0)  # 0.824954
+```
+
+## 130. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -10306,3 +10767,57 @@ has not been made.
 - `H`, the prior mean and the prior covariance are known: a parameter in `H`
   is handled by ranking candidate sensors, and a record with too few readings
   gives a singular matrix (`-inf` for D, `inf` for A) rather than an error.
+- The first-order covariance of a rotated vector does not grow with the
+  neglected terms, but its error does: at angle standard deviations near
+  0.2 rad the covariance was 3 to 15 percent off in the test cases and the
+  first-order mean is too long by `(tr(S) I - S) y / 2`. Check
+  `relative_covariance_correction` and use a simulation when it is not small.
+- The second-order result is a truncation, not a bound. Beyond angle standard
+  deviations of about 0.5 rad it can be worse than a simulation; and a joint
+  covariance must cover all `6 n` link parameters in the order
+  `(theta_1, tau_1, ..., theta_n, tau_n)`, each as three angles then three
+  translation errors.
+- The gain-matrix inversion is first order and treats the new reading as
+  independent of the calibration; with an estimated error covariance the F-based
+  region radius is a small-sample rule (conservative, 0.985 against 0.95 in the
+  simulated case), and a gain that is nearly rank deficient makes `G'WG`
+  ill-conditioned and the covariance large.
+- The deviation variance and length scale of the functional prior are inputs:
+  the posterior is conditional on them, a long length scale makes the matrix
+  badly conditioned, and the mean curve must be monotone on the search interval
+  or the inverse prediction raises an error.
+- A split-plot design that is optimal at one variance ratio is not optimal at
+  another, and the coordinate exchange returns only the best of its random
+  starts; with few runs a start can stay singular, so use several starts and
+  check the result against the information of a second ratio.
+- The generalized word-length pattern includes the words of length one and two,
+  so an unbalanced column shows as aberration and lowers the generalized
+  resolution below 2; reading only `A_3` onward, as the ordinary pattern of a
+  regular fraction does, would hide it. Equal patterns do not make two
+  nonregular designs equivalent.
+- The adaptive weights need the variance `sigma^2` of the process as the broadband level. By default it is the mean square of the detrended record, which includes the peak you are trying to resolve, and the effective degrees of freedom are a label for smooth spectra: near a steep part of the spectrum the simulated variance is larger than `2 / nu`.
+- The covariance of the calibration parameters from a timing error is first order. It is reliable while `omega s` is small and the phase stays well away from `-pi / 2`; for a first-order system with `omega tau` near 1.6 the delta-method variance of `tau` and `g` can be several times too small. A delay and jitter in the same record are different structures (`correlation="common"` or `"independent"`), and the two records' errors are taken as independent of each other.
+- The truncated posterior covariance is only as good as the eigenvalue gap: the
+  Foerstner distance is the root of the sum of `ln^2(1 + lambda_i)` over the
+  dropped directions, so a dropped direction with `lambda = 0.5` costs 0.41 and
+  dropping three of them costs 0.70, which is not small. The mean computed with
+  the truncated covariance is not an optimal low-rank mean, and the preconditioned
+  Hessian squares the conditioning of the whitened forward map, so eigenvalues
+  near 1e-15 of the largest are rounding zeros, not information.
+- A constant-bias model fitted to a drifting sensor is overconfident, not just
+  biased: in the tests the 95 % interval for the final bias covers in 0.313 of
+  300 records and the root mean squared bias error doubles (0.210 against 0.105).
+  The drift rate has to come from the sensor's stability data, since the
+  filter takes the rates and noise variances as known; with a wrong rate the
+  coverage is wrong in either direction.
+- The score interval for a ratio is not conservative: its exact coverage
+  dips below the nominal level for small groups (minimum 0.9275 at 12 per
+  group on a grid of 361 proportions), and a table with no responders in the
+  second group has an infinite upper end that no continuity correction fixes.
+- The simulated constant of a band is itself random and is only close to the
+  Bonferroni constant when the grid points are nearly independent and the
+  number of curves is small (the example above has 2.7347 against 2.7564);
+  use enough draws and fix the seed, and do not read the band as a band for a
+  new curve.
+- The coefficient `gamma_j` is a log time ratio, not a hazard ratio unless the shape is one, and the intercept is the scale at `z = 0`: with a covariate far from zero (a temperature in kelvin) the intercept is an extrapolation that is strongly correlated with the coefficients, so centre the covariates; a constant or collinear column gives `covariance = None`.
+- The independence of the latent times of the failure modes cannot be tested from the records, only the cause-specific hazards are determined; the cumulative incidence of a mode is the probability of failing by that mode in the presence of the others, not the probability if the others were removed. A mode with a handful of events has a shape that is hardly determined, and a mode that no record names is reported with `eta = inf` and `beta = nan`, which is not a finding that it cannot happen.

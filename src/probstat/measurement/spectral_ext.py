@@ -18,7 +18,8 @@ are not SP 1065 values. The SP 1065 formulae that can be implemented exactly
 (total and modified total variance, overlapping Allan) are in
 :mod:`probstat.measurement.allan_edf` as a separate option; Greenhall's
 algorithm is not implemented.
-Thomson's adaptive weighting of the tapers is not implemented either.
+Thomson's adaptive weighting of the tapers is in
+:mod:`probstat.measurement.spectral_adaptive`.
 
 Conventions. ``NW`` is the time-half-bandwidth product, ``W = NW / N``
 the half bandwidth in cycles per sample, so the resolution bandwidth is
