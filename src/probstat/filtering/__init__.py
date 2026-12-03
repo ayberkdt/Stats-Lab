@@ -31,6 +31,10 @@ Main entry points:
     ``linear_gaussian_em``: Shumway-Stoffer EM for linear-Gaussian models.
     ``particle_marginal_metropolis_hastings``: exact-posterior MCMC with a
     particle likelihood estimate.
+    ``StateSpaceParameterModel``: exact Fisher information, score and
+    log-likelihood of parameters in the transition, the process covariance
+    or the noise covariance (``rank_state_space_designs`` orders sampling
+    schedules and sensors by D or A optimality of that information).
     ``nees_test``, ``nis_test``, ``innovation_whiteness_test``: chi-square
     consistency checks of a filter's covariance against its errors and
     innovations (``nees_test_from_filters`` and ``nis_test_from_filter``
@@ -181,6 +185,12 @@ from .state_space import (
     StateSpaceSimulation,
     simulate,
 )
+from .state_space_information import (
+    StateSpaceDesign,
+    StateSpaceParameterModel,
+    rank_state_space_designs,
+    sampling_schedules,
+)
 
 __all__ = [
     "LORENZ63_STEP",
@@ -199,8 +209,10 @@ __all__ = [
     "ParticleFilterResult",
     "ParticleSmootherResult",
     "SmootherResult",
+    "StateSpaceDesign",
     "StateSpaceFit",
     "StateSpaceModel",
+    "StateSpaceParameterModel",
     "StateSpaceSimulation",
     "SteadyStateKalman",
     "UnivariateSplitting",
@@ -239,7 +251,9 @@ __all__ = [
     "particle_marginal_metropolis_hastings",
     "propagate_gaussian_mixture",
     "propagate_gaussian_mixture_procedure",
+    "rank_state_space_designs",
     "rts_smoother",
+    "sampling_schedules",
     "simulate",
     "smoothed_lag_one_covariances",
     "split_gaussian",
