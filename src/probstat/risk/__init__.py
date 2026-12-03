@@ -190,7 +190,6 @@ from .conformity_polyhedron_guard import (
     polyhedron_vertices,
 )
 from .conformity_polytope_lot import (
-    MAX_ELIMINATION_ROWS,
     PolytopeLotItem,
     PolytopeLotRisks,
     polytope_lot_risks,
@@ -444,7 +443,6 @@ from .value_of_information_multi import (
 )
 
 __all__ = [
-    "MAX_ELIMINATION_ROWS",
     "LotInspectionModel",
     "LotStoppingOutcome",
     "LotStoppingPlan",

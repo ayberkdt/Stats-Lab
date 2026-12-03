@@ -40,6 +40,7 @@ from probstat.risk import (
     polyhedron_probability,
     polytope_lot_risks,
 )
+from probstat.risk.conformity_polytope_lot import _has_interior
 
 _PHI = NormalDist().cdf
 
@@ -388,41 +389,61 @@ class PolytopeLotSingleItemTests(unittest.TestCase):
             got.error_consumer, got.error_accept + got.error_joint, delta=1e-18
         )
 
-    def test_unlike_groups_are_products_of_single_item_powers(self) -> None:
-        """Two unlike groups give the products of the powers of single items."""
-        g1 = triangle_item(count=2, widen=1.1)
-        g2 = PolytopeLotItem(
-            Polyhedron.box([0.0, 0.0], [1.5, 1.5]),
-            Polyhedron.box([0.05, 0.05], [1.4, 1.45]),
-            (0.7, 0.8),
-            ((0.04, -0.01), (-0.01, 0.05)),
-            ((0.01, 0.0), (0.0, 0.02)),
+    def test_bookkeeping_of_unlike_groups_and_their_first_order_errors(self) -> None:
+        """Bookkeeping only: unlike groups multiply and the errors follow the formula.
+
+        This test recomputes the module's own product formula from the same
+        single-item calls; it checks counts, grouping and the first-order
+        error of [EQ-MEAS-CONF-131], not values (the values are checked
+        against exact products in the rotated-box test).
+        """
+        g1 = PolytopeLotItem(
+            Polyhedron.box([8.0], [12.0]),
+            Polyhedron.box([8.5], [11.5]),
+            (10.0,),
+            ((1.0,),),
+            ((0.0625,),),
             count=3,
         )
+        g2 = PolytopeLotItem(
+            Polyhedron.box([0.0], [1.5]),
+            Polyhedron.box([0.05], [1.4]),
+            (0.7,),
+            ((0.04,),),
+            ((0.01,),),
+            count=2,
+        )
         got = polytope_lot_risks([g1, g2], lattice_copies=2)
-        parts = [
-            (
-                g.count,
-                polyhedron_global_risks(
-                    g.tolerance,
-                    g.acceptance,
-                    g.prior_mean,
-                    g.prior_covariance,
-                    g.error_covariance,
-                    lattice_copies=2,
-                ),
+        singles = [
+            polyhedron_global_risks(
+                g.tolerance,
+                g.acceptance,
+                g.prior_mean,
+                g.prior_covariance,
+                g.error_covariance,
+                lattice_copies=2,
             )
             for g in (g1, g2)
         ]
-        pa = math.prod(r.probability_accept**c for c, r in parts)
-        pc = math.prod(r.probability_conform**c for c, r in parts)
-        pj = math.prod(r.accept_and_conform**c for c, r in parts)
+        n1, n2 = g1.count, g2.count
+        pa1, pa2 = (r.probability_accept for r in singles)
+        pc1, pc2 = (r.probability_conform for r in singles)
+        pj1, pj2 = (r.accept_and_conform for r in singles)
+        pa, pc, pj = pa1**n1 * pa2**n2, pc1**n1 * pc2**n2, pj1**n1 * pj2**n2
         self.assertAlmostEqual(got.probability_accept / pa, 1.0, delta=1e-12)
         self.assertAlmostEqual(got.probability_all_conforming / pc, 1.0, delta=1e-12)
         self.assertAlmostEqual(got.accept_and_all_conforming / pj, 1.0, delta=1e-12)
         self.assertAlmostEqual(got.consumer_risk, pa - pj, delta=1e-14)
         self.assertAlmostEqual(got.producer_risk, pc - pj, delta=1e-14)
         self.assertEqual((got.items, got.groups), (5, 2))
+        # first-order error: sum_j n_j p_j^(n_j - 1) prod_(i != j) p_i^n_i e_j
+        e1, e2 = singles[0].error_joint, singles[1].error_joint
+        want = n1 * pj1 ** (n1 - 1) * pj2**n2 * e1 + n2 * pj2 ** (n2 - 1) * pj1**n1 * e2
+        self.assertAlmostEqual(got.error_joint / want, 1.0, delta=1e-12)
+        self.assertGreater(want, 0.0)
+        self.assertAlmostEqual(
+            got.error_consumer, got.error_accept + got.error_joint, delta=1e-18
+        )
 
     def test_risks_move_with_the_acceptance_region(self) -> None:
         """A narrower acceptance polytope lowers the consumer risk, raises the other."""
@@ -481,8 +502,8 @@ class PolytopeLotSimulationAndErrorTests(unittest.TestCase):
             self.assertLess(4.0 * se, 0.017, msg=key)
 
     def test_propagated_error_covers_the_difference_to_a_finer_lattice(self) -> None:
-        """The propagated error of the lattice at 4093 points covers 16381 points."""
-        item = triangle_item(count=3)
+        """The first-order error at 4093 points covers 16381 points (12 items)."""
+        item = triangle_item(count=12)
         coarse = polytope_lot_risks([item], lattice_points=4093, lattice_copies=3)
         fine = polytope_lot_risks([item], lattice_points=16381, lattice_copies=4)
         for name, err in (
@@ -495,18 +516,468 @@ class PolytopeLotSimulationAndErrorTests(unittest.TestCase):
             diff = abs(getattr(coarse, name) - getattr(fine, name))
             bound = 2.0 * (getattr(coarse, err) + getattr(fine, err))
             self.assertLess(diff, bound, msg=name)
-        # the error is real (not zero) and is reduced by the finer lattice
-        self.assertGreater(coarse.error_consumer, 1e-6)
+            # the error is not far above the difference either (the sum of
+            # the single-item errors would be of the order of n times more)
+            self.assertLess(bound, 30.0 * diff + 1e-9, msg=name)
+        self.assertGreater(coarse.error_consumer, 1e-7)
         self.assertLess(fine.error_consumer, coarse.error_consumer)
-        # the measured difference is of the size of the error and not far below
-        self.assertGreater(abs(coarse.consumer_risk - fine.consumer_risk), 1e-8)
 
-    def test_error_grows_with_the_number_of_items_by_the_sum_rule(self) -> None:
-        """The error of a lot of n items is n times that of one for the same group."""
+    def test_error_of_a_lot_is_the_first_order_propagation(self) -> None:
+        """The error of n items is n p^(n-1) times that of one item."""
         one = polytope_lot_risks([triangle_item(count=1)], lattice_copies=2)
-        four = polytope_lot_risks([triangle_item(count=4)], lattice_copies=2)
-        self.assertAlmostEqual(four.error_joint / one.error_joint, 4.0, delta=1e-12)
-        self.assertAlmostEqual(four.error_accept / one.error_accept, 4.0, delta=1e-6)
+        n = 6
+        six = polytope_lot_risks([triangle_item(count=n)], lattice_copies=2)
+        pairs = (
+            (six.error_accept, one.probability_accept, one.error_accept),
+            (six.error_conform, one.probability_all_conforming, one.error_conform),
+            (six.error_joint, one.accept_and_all_conforming, one.error_joint),
+        )
+        for got, p, e in pairs:
+            self.assertAlmostEqual(got / (n * p ** (n - 1) * e), 1.0, delta=1e-12)
+        # far below the sum n e that ignores the factor p^(n-1)
+        self.assertLess(six.error_joint, 0.5 * n * one.error_joint)
+
+
+def rotation_2d(angle: float) -> list[list[float]]:
+    """Return the rotation of the plane by an angle.
+
+    Args:
+        angle: Angle in radians.
+
+    Returns:
+        The orthogonal matrix as rows.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
+        evaluated.
+
+    """
+    c, s = math.cos(angle), math.sin(angle)
+    return [[c, -s], [s, c]]
+
+
+def rotation_3d(about_z: float, about_x: float) -> list[list[float]]:
+    """Return ``R_z(about_z) R_x(about_x)`` of three components.
+
+    Args:
+        about_z: Angle about the third axis in radians.
+        about_x: Angle about the first axis in radians.
+
+    Returns:
+        The orthogonal matrix as rows.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
+        evaluated.
+
+    """
+    cz, sz = math.cos(about_z), math.sin(about_z)
+    cx, sx = math.cos(about_x), math.sin(about_x)
+    rz = [[cz, -sz, 0.0], [sz, cz, 0.0], [0.0, 0.0, 1.0]]
+    rx = [[1.0, 0.0, 0.0], [0.0, cx, -sx], [0.0, sx, cx]]
+    return [
+        [sum(rz[i][m] * rx[m][j] for m in range(3)) for j in range(3)] for i in range(3)
+    ]
+
+
+def rotated_box_item(
+    rot: list[list[float]],
+    mean_u: tuple[float, ...],
+    sd_q: tuple[float, ...],
+    sd_e: tuple[float, ...],
+    tolerance: tuple[tuple[float, float], ...],
+    acceptance: tuple[tuple[float, float], ...],
+    count: int,
+) -> PolytopeLotItem:
+    """Return an item whose regions are a box rotated by an orthogonal matrix.
+
+    With ``u = R' x`` the item is a box in independent coordinates ``u``:
+    the true value is ``x = R u`` with ``u ~ N(mean_u, diag(sd_q^2))`` and the
+    error is ``R w`` with ``w ~ N(0, diag(sd_e^2))``; the regions are the
+    oblique polytopes ``lo_i <= r_i . x <= hi_i`` with ``r_i`` the columns of
+    ``R``.
+
+    Args:
+        rot: Orthogonal matrix ``R``.
+        mean_u: Mean of ``u``.
+        sd_q: Standard deviations of the true ``u``.
+        sd_e: Standard deviations of the error in ``u``.
+        tolerance: ``(lo, hi)`` per coordinate of ``u``.
+        acceptance: ``(lo, hi)`` per coordinate of ``u``.
+        count: Number of items.
+
+    Returns:
+        The group.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation is evaluated.
+
+    """
+    k = len(mean_u)
+    cols = [tuple(rot[j][i] for j in range(k)) for i in range(k)]
+
+    def region(limits: tuple[tuple[float, float], ...]) -> Polyhedron:
+        rows = []
+        offs = []
+        for col, (lo, hi) in zip(cols, limits, strict=True):
+            rows += [col, tuple(-v for v in col)]
+            offs += [hi, -lo]
+        return Polyhedron(tuple(rows), tuple(offs))
+
+    def covariance(sd: tuple[float, ...]) -> tuple[tuple[float, ...], ...]:
+        return tuple(
+            tuple(
+                math.fsum(rot[i][m] * sd[m] ** 2 * rot[j][m] for m in range(k))
+                for j in range(k)
+            )
+            for i in range(k)
+        )
+
+    centre = tuple(math.fsum(rot[i][m] * mean_u[m] for m in range(k)) for i in range(k))
+    return PolytopeLotItem(
+        region(tolerance),
+        region(acceptance),
+        centre,
+        covariance(sd_q),
+        covariance(sd_e),
+        count,
+    )
+
+
+def box_oracle(
+    mean_u: tuple[float, ...],
+    sd_q: tuple[float, ...],
+    sd_e: tuple[float, ...],
+    tolerance: tuple[tuple[float, float], ...],
+    acceptance: tuple[tuple[float, float], ...],
+) -> tuple[float, float, float]:
+    """Return exact ``(pa, pc, pj)`` of one rotated-box item.
+
+    In the coordinates ``u`` the components are independent, so each
+    probability is a product of one-dimensional terms: ``pa`` and ``pc`` from
+    the normal distribution function, ``pj`` from the integral over the
+    tolerance interval of the normal density times the probability that the
+    reading falls in the acceptance interval, by composite Simpson's rule
+    with 4000 intervals (error far below the lattice error tested).
+
+    Args:
+        mean_u: Mean of ``u``.
+        sd_q: Standard deviations of the true ``u``.
+        sd_e: Standard deviations of the error.
+        tolerance: ``(lo, hi)`` per coordinate.
+        acceptance: ``(lo, hi)`` per coordinate.
+
+    Returns:
+        ``(P(accept), P(conform), P(accept and conform))`` of one item.
+
+    References:
+        [EQ-MEAS-CONF-130]. Classical normal integrals, written here as an
+        independent route.
+
+    """
+    pa = pc = pj = 1.0
+    for m, sq, se, (tl, tu), (al, au) in zip(
+        mean_u, sd_q, sd_e, tolerance, acceptance, strict=True
+    ):
+        sy = math.hypot(sq, se)
+        pa *= _PHI((au - m) / sy) - _PHI((al - m) / sy)
+        pc *= _PHI((tu - m) / sq) - _PHI((tl - m) / sq)
+        n = 4000
+        h = (tu - tl) / n
+        total = 0.0
+        for i in range(n + 1):
+            q = tl + i * h
+            dens = math.exp(-0.5 * ((q - m) / sq) ** 2) / (sq * math.sqrt(2 * math.pi))
+            val = dens * (_PHI((au - q) / se) - _PHI((al - q) / se))
+            total += val * (1 if i in (0, n) else 4 if i % 2 else 2)
+        pj *= total * h / 3.0
+    return pa, pc, pj
+
+
+class PolytopeLotRotatedBoxOracleTests(unittest.TestCase):
+    """Rotated boxes: exact products of one-dimensional normal terms."""
+
+    def test_rotated_boxes_in_two_and_three_components_equal_exact_products(
+        self,
+    ) -> None:
+        """A lot of oblique polytopes in 2 and 3 components against exact products."""
+        spec2 = (
+            (0.1, -0.05),
+            (0.5, 0.4),
+            (0.15, 0.2),
+            ((-1.0, 1.2), (-0.8, 1.0)),
+            ((-0.9, 1.1), (-0.7, 0.9)),
+        )
+        spec3 = (
+            (0.0, 0.1, -0.1),
+            (0.5, 0.4, 0.45),
+            (0.12, 0.15, 0.1),
+            ((-1.1, 1.0), (-0.9, 1.1), (-1.0, 0.9)),
+            ((-1.0, 0.9), (-0.8, 1.0), (-0.9, 0.8)),
+        )
+        n2, n3 = 3, 2
+        g2 = rotated_box_item(rotation_2d(0.6), *spec2, n2)
+        g3 = rotated_box_item(rotation_3d(0.4, 0.9), *spec3, n3)
+        got = polytope_lot_risks([g2, g3], lattice_copies=4)
+        pa2, pc2, pj2 = box_oracle(*spec2)
+        pa3, pc3, pj3 = box_oracle(*spec3)
+        pa, pc, pj = pa2**n2 * pa3**n3, pc2**n2 * pc3**n3, pj2**n2 * pj3**n3
+        want = (
+            (got.probability_accept, pa, got.error_accept, "accept"),
+            (got.probability_all_conforming, pc, got.error_conform, "conform"),
+            (got.accept_and_all_conforming, pj, got.error_joint, "joint"),
+            (got.consumer_risk, pa - pj, got.error_consumer, "consumer"),
+            (got.producer_risk, pc - pj, got.error_producer, "producer"),
+        )
+        for value, exact, err, name in want:
+            self.assertLess(abs(value - exact), 4.0 * err + 1e-9, msg=name)
+            # the window is narrow: far below the 0.016 of the simulation
+            self.assertLess(4.0 * err, 2e-3, msg=name)
+        self.assertGreater(got.error_joint, 0.0)
+        self.assertGreater(pa - pj, 1e-3)
+
+
+def _fm_has_interior(rows: list[tuple[float, ...]], offs: list[float]) -> bool:
+    """Return whether a polytope has an interior by Fourier-Motzkin elimination.
+
+    An independent oracle for small cases: unit normals, components
+    eliminated one at a time with every positive row added to every negative
+    row, and an interior exactly when every remaining ``0 <= b`` has ``b``
+    above ``1e-12 (1 + max |b|)``. It keeps every derived row, so it is used
+    only for a few inequalities.
+
+    Args:
+        rows: Normals.
+        offs: Offsets.
+
+    Returns:
+        ``True`` when the polytope has a non-empty interior.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
+        evaluated (classical, not read).
+
+    """
+    k = len(rows[0])
+    work = []
+    for r, b in zip(rows, offs, strict=True):
+        nrm = math.hypot(*r)
+        work.append(([v / nrm for v in r], b / nrm))
+    scale = 1.0 + max(abs(b) for _, b in work)
+    for j in range(k):
+        plus = [w for w in work if w[0][j] > 1e-12]
+        minus = [w for w in work if w[0][j] < -1e-12]
+        keep = [w for w in work if abs(w[0][j]) <= 1e-12]
+        work = keep
+        for ap, bp in plus:
+            for am, bm in minus:
+                wp, wm = -am[j], ap[j]
+                coef = [
+                    (wp * x + wm * y) / max(wp, wm) for x, y in zip(ap, am, strict=True)
+                ]
+                coef[j] = 0.0
+                b = (wp * bp + wm * bm) / max(wp, wm)
+                nrm = math.hypot(*coef)
+                if nrm > 1e-12:
+                    coef = [v / nrm for v in coef]
+                    b /= nrm
+                work.append((coef, b))
+    return all(b > 1e-12 * scale for _, b in work)
+
+
+def tangent_polytope(k: int, faces: int, seed: int) -> Polyhedron:
+    """Return ``faces`` planes tangent to the unit sphere in ``k`` components.
+
+    Args:
+        k: Number of components.
+        faces: Number of faces.
+        seed: Seed of the generator.
+
+    Returns:
+        The polytope with random unit normals and offset 1; it contains the
+        origin in its interior.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation is evaluated.
+
+    """
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(faces):
+        v = [rng.gauss(0.0, 1.0) for _ in range(k)]
+        nrm = math.hypot(*v)
+        rows.append(tuple(x / nrm for x in v))
+    return Polyhedron(tuple(rows), (1.0,) * faces)
+
+
+class PolytopeLotInteriorTests(unittest.TestCase):
+    """The interior test (a linear program) against Fourier-Motzkin elimination."""
+
+    HAND = (
+        ("1D interval", [(1,), (-1,)], [1, 0], True),
+        ("1D point", [(1,), (-1,)], [1, -1], False),
+        ("1D empty", [(1,), (-1,)], [0, -1], False),
+        ("1D half line", [(1,)], [3], True),
+        ("1D redundant rows", [(1,), (2,), (-1,), (-3,)], [1, 4, 0, 0], True),
+        (
+            "1D point by redundant rows",
+            [(1,), (2,), (-1,), (-3,)],
+            [1, 2, -1, -3],
+            False,
+        ),
+        ("1D unnormalised point", [(2,), (-3,)], [2, -3], False),
+        (
+            "2D square, duplicated rows",
+            [(1, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0, -1)],
+            [1, 1, 0, 1, 0, 0],
+            True,
+        ),
+        (
+            "2D square, dominated rows",
+            [(1, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)],
+            [1, 5, 0, 1, 0, 10],
+            True,
+        ),
+        (
+            "2D redundant row makes a point",
+            [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)],
+            [1, 0, 1, 0, 0],
+            False,
+        ),
+        ("2D segment", [(1, 0), (-1, 0), (0, 1), (0, -1)], [0, 0, 1, 0], False),
+        (
+            "2D oblique segment",
+            [(1, 1), (-1, -1), (1, 0), (-1, 0)],
+            [1, -1, 1, 0],
+            False,
+        ),
+        ("2D line", [(1, -1), (-1, 1)], [0, 0], False),
+        (
+            "3D piece of a plane",
+            [(0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)],
+            [0.5, -0.5, 1, 0, 1, 0],
+            False,
+        ),
+        (
+            "3D point",
+            [(-1, 0, 0), (0, -1, 0), (0, 0, -1), (1, 1, 1)],
+            [0, 0, 0, 0],
+            False,
+        ),
+        (
+            "3D segment",
+            [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)],
+            [0, 0, 0, 0, 1, 0],
+            False,
+        ),
+        (
+            "3D tetrahedron",
+            [(-1, 0, 0), (0, -1, 0), (0, 0, -1), (1, 1, 1)],
+            [0, 0, 0, 1],
+            True,
+        ),
+        ("3D wedge", [(-1, 0, 0), (0, -1, 0)], [0, 0], True),
+        ("thin box 1e-6", [(1, 0), (-1, 0), (0, 1), (0, -1)], [1e-6, 0, 1, 0], True),
+        (
+            "far thin box (1e6, width 1e-5)",
+            [(1, 0), (-1, 0), (0, 1), (0, -1)],
+            [1e6 + 1e-5, -1e6, 1, 0],
+            True,
+        ),
+        ("slab, leading 1e-6", [(1e-6, 1.0), (-1e-6, -1.0)], [0.01, 0.01], True),
+        (
+            "slab, leading 1e-11 (D2)",
+            [(1e-11, 1.0), (-1e-11, -1.0)],
+            [0.01, 0.01],
+            True,
+        ),
+        (
+            "slab, width 2, leading 1e-11",
+            [(1e-11, 1.0), (-1e-11, -1.0)],
+            [1.0, 1.0],
+            True,
+        ),
+        ("tiny normal 1e-200 (D3)", [(1e-200, 0.0), (0.0, 1.0)], [1e-200, 1.0], True),
+        ("huge normal 1e200 (D3)", [(1e200, 0.0)], [1e200], True),
+        (
+            "huge normals 1e160, box",
+            [(1e160, 0.0), (-1e160, 0.0), (0.0, 1.0), (0.0, -1.0)],
+            [1e160, 0.0, 1.0, 0.0],
+            True,
+        ),
+    )
+
+    def test_hand_cases_by_the_program_and_by_elimination(self) -> None:
+        """26 cases with a known answer, including degenerate and badly scaled ones."""
+        self.assertEqual(len(self.HAND), 26)
+        for label, rows, offs, expect in self.HAND:
+            rows_f = [tuple(float(v) for v in r) for r in rows]
+            offs_f = [float(v) for v in offs]
+            region = Polyhedron(tuple(rows_f), tuple(offs_f))
+            self.assertEqual(_has_interior(region), expect, msg=label)
+            self.assertEqual(_fm_has_interior(rows_f, offs_f), expect, msg=label)
+
+    def test_random_small_regions_agree_with_elimination(self) -> None:
+        """Random plane and space regions of 3 to 6 inequalities: program == oracle."""
+        rng = random.Random(20261203)
+        counts = {True: 0, False: 0}
+        for k, trials in ((2, 150), (3, 100)):
+            for _ in range(trials):
+                m = rng.randint(k + 1, 6)
+                rows = []
+                for _ in range(m):
+                    v = [rng.gauss(0.0, 1.0) for _ in range(k)]
+                    nrm = math.hypot(*v)
+                    rows.append(tuple(x / nrm for x in v))
+                offs = [rng.uniform(-0.5, 1.0) for _ in range(m)]
+                want = _fm_has_interior(rows, offs)
+                counts[want] += 1
+                self.assertEqual(
+                    _has_interior(Polyhedron(tuple(rows), tuple(offs))), want
+                )
+        # both answers occur, so the comparison can fail either way
+        self.assertGreater(counts[True], 20)
+        self.assertGreater(counts[False], 20)
+
+    def test_polytopes_with_many_faces_are_accepted(self) -> None:
+        """3-D regions with 20 and 40 faces and 4-D regions with 12 and 16 faces."""
+        for k, faces in ((3, 20), (3, 40), (4, 12), (4, 16)):
+            for seed in range(3):
+                region = tangent_polytope(k, faces, 100 * faces + seed)
+                self.assertTrue(_has_interior(region), msg=(k, faces, seed))
+                item = PolytopeLotItem(
+                    region, region, (0.0,) * k, _eye(k), _eye(k), count=2
+                )
+                self.assertEqual(item.tolerance.dimension, k)
+        # the same normals with every offset negative have no common point
+        base = tangent_polytope(3, 20, 7)
+        inward = Polyhedron(base.normals, (-0.5,) * 20)
+        self.assertFalse(_has_interior(inward))
+
+    def test_badly_scaled_normals_are_accepted_and_give_the_same_probability(
+        self,
+    ) -> None:
+        """Normals of 1e-200, 1e160 and 1e200 give the probability of unit normals."""
+        cov = ((1.0, 0.3), (0.3, 1.0))
+        unit = Polyhedron(((1.0, 0.0), (0.0, 1.0), (-1.0, -1.0)), (1.0, 1.0, 1.5))
+        want = polyhedron_probability(unit, (0.0, 0.0), cov, lattice_copies=2).value
+        for scale in (1e-200, 1e160, 1e200):
+            region = Polyhedron(
+                tuple(tuple(scale * v for v in r) for r in unit.normals),
+                tuple(scale * b for b in unit.offsets),
+            )
+            item = PolytopeLotItem(region, region, (0.0, 0.0), cov, cov)
+            self.assertEqual(item.tolerance.dimension, 2)
+            got = polyhedron_probability(
+                region, (0.0, 0.0), cov, lattice_copies=2
+            ).value
+            self.assertLess(abs(got - want), 1e-12, msg=scale)
+
+    def test_an_offset_that_cannot_be_scaled_is_refused_with_value_error(self) -> None:
+        """A normal so small that its scaled offset overflows raises ValueError."""
+        region = Polyhedron(((1e-320, 0.0), (0.0, 1.0)), (1.0, 1.0))
+        with self.assertRaisesRegex(ValueError, "too small"):
+            PolytopeLotItem(region, region, (0.0, 0.0), _eye(2), _eye(2))
 
 
 class PolytopeLotRefusalTests(unittest.TestCase):
@@ -559,25 +1030,6 @@ class PolytopeLotRefusalTests(unittest.TestCase):
         PolytopeLotItem(ok, ok, (0.0,) * 3, _eye(3), _eye(3))
         wedge = Polyhedron(((-1.0, 0.0), (0.0, -1.0)), (0.0, 0.0))
         self.item(tolerance=wedge, acceptance=wedge)
-
-    def test_a_region_too_large_to_check_is_refused(self) -> None:
-        """Too many inequalities for the emptiness check give a refusal."""
-        k = 5
-        rows = []
-        offs = []
-        rng = random.Random(7)
-        for _ in range(400):
-            v = [rng.gauss(0.0, 1.0) for _ in range(k)]
-            rows.append(tuple(v))
-            offs.append(1.0)
-        with self.assertRaisesRegex(ValueError, "too many inequalities"):
-            PolytopeLotItem(
-                Polyhedron(tuple(rows), tuple(offs)),
-                TRIANGLE if k == 2 else Polyhedron.box([-1.0] * k, [1.0] * k),
-                (0.0,) * k,
-                _eye(k),
-                _eye(k),
-            )
 
     def test_nan_and_infinity_are_refused(self) -> None:
         """NaN or infinity in a region, a mean or a covariance is refused."""

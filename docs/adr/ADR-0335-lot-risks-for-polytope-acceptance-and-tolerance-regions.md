@@ -19,8 +19,9 @@ covered: `conformity_lot` declines every region that is not a box and
 No source was read for this change. The single-item probabilities are those
 already in `risk.conformity_polyhedron` and are called unchanged. The products
 over independent items, the propagation of the lattice errors and the test for
-a region with an empty interior are derived here; the Fourier-Motzkin
-elimination used for that test is classical and was not read.
+a region with an empty interior are derived here; the linear
+program of the interior test is derived here and its simplex solver (with
+Bland's rule) is classical and was not read.
 
 ## Decision
 
@@ -30,8 +31,7 @@ elimination used for that test is classical and was not read.
    `PolytopeLotItem` (a group of `count` identical items with tolerance and
    acceptance polytopes, prior mean, process covariance and reading error
    covariance, the components of an item possibly correlated),
-   `polytope_lot_risks`, `PolytopeLotRisks` [EQ-MEAS-CONF-130] and the constant
-   `MAX_ELIMINATION_ROWS` that bounds the emptiness check.
+   `polytope_lot_risks` and `PolytopeLotRisks` [EQ-MEAS-CONF-130].
 2. **Independent items only.** The events `{y_i in A_i}`, `{q_i in T_i}` and
    `{y_i in A_i, q_i in T_i}` are independent across items, so the three lot
    probabilities are products of the single-item probabilities (powers for a
@@ -39,23 +39,39 @@ elimination used for that test is classical and was not read.
    inclusion and exclusion over the items is not needed. A correlation of the
    true values between items or a shared calibration error is not supported and
    not detected, as in `conformity_ellipsoid_lot`.
-3. **The propagated error is a standard error.** `polyhedron_global_risks`
+3. **The propagated error is first order.** `polyhedron_global_risks`
    reports the standard errors of the shifted lattice copies, which are not
-   bounds. Because every factor is at most one, the error of a product is at
-   most the sum of the errors of its factors, so `sum n_j e_j` propagates them
-   [EQ-MEAS-CONF-131]; the single-item errors of the acceptance and the
-   conformance probability are recovered from the two reported errors of the
-   risks (`hypot` relations), which loses at most about `1.5e-8` of the joint
-   error. The sum overstates the error of independent runs and is named an
-   error and not a bound.
-4. **Regions need an interior, not boundedness.** The probability of a
-   polyhedron does not need a bounded region, so unbounded tolerance and
-   acceptance regions are allowed (a half space is tested against its closed
-   form). A region that is empty or has an empty interior has probability
-   zero, and is refused when the group is built, by Fourier-Motzkin
-   elimination; a region whose elimination holds more than 20,000 inequalities
-   is refused as too large to check, and not silently accepted. Non-convex
-   regions are not provided.
+   bounds. The error of a lot probability `P = prod p_j^(n_j)` is propagated by
+   the delta method, `sum_j n_j p_j^(n_j - 1) prod_(i != j) p_i^(n_i) e_j`
+   [EQ-MEAS-CONF-131]; a risk, a difference of two such probabilities, carries
+   the sum of their two errors. The first version summed `n_j e_j`, a valid
+   bound of the telescoping inequality that drops the factor `P / p_j` and
+   overstated the error by orders of magnitude for a large lot (found in
+   review: 40 triangle items, 1.6e-3 against 2.3e-6). The single-item errors
+   of the acceptance and the conformance probability are recovered from the
+   two reported errors of the risks (`hypot` relations), which loses at most
+   about `1.5e-8` of the joint error. The result is a linearisation, valid
+   while `(n_j - 1) e_j` is small against `p_j`, and is called an error and not
+   a bound.
+4. **Regions need an interior, not boundedness, and the test is a linear
+   program.** The probability of a polyhedron does not need a bounded region,
+   so unbounded tolerance and acceptance regions are allowed (a half space is
+   tested against its closed form). A region that is empty or has an empty
+   interior has probability zero and is refused when the group is built. The
+   first version used Fourier-Motzkin elimination without pruning, which
+   refused ordinary polytopes (3-D with 13 or more faces, 4-D with 9 or more,
+   found in review), refused a valid slab and failed on badly scaled normals.
+   It is replaced by the Chebyshev-ball linear program: maximise `t` subject to
+   `u_i . x + t <= beta_i` (unit normals by `math.hypot`, `beta_i = c_i /
+   |a_i|`), `t <= M = 1 + max |beta_i|`; the region has an interior when `t*`
+   exceeds `1e-12 M`, a threshold relative to the largest length of the
+   problem. The repository has no general linear-programming solver, so a small
+   dense simplex method with Bland's rule (classical, not read) is a private
+   helper; a shift makes the origin feasible, so no first phase is needed.
+   There is no limit on the number of faces. Fourier-Motzkin elimination
+   remains only in the tests, as an oracle for small regions. A normal so
+   small that its scaled offset overflows is refused with `ValueError`.
+   Non-convex regions are not provided.
 5. **No guard band.** A common scale of the acceptance polytopes that meets a
    target lot risk is not offered here; `risk.conformity_polyhedron_guard`
    gives the guard band of one item.
@@ -63,12 +79,13 @@ elimination used for that test is classical and was not read.
 ## Consequences
 
 - The lot risks are differences of products, so their accuracy is absolute and
-  they are not clamped at zero: a risk below its propagated error is not
+  they are not clamped at zero: a risk well below its first-order error is not
   resolved. The cost is one single-item evaluation per group, not per item.
-- The error is proportional to the lot size: a lot of four items has exactly
-  four times the error of one for the same lattice.
-- The emptiness check can grow quickly with the number of inequalities and the
-  components; its limit is `MAX_ELIMINATION_ROWS`.
+- The error of a lot of `n` identical items is `n p^(n-1)` times that of one
+  item, so it shrinks relative to the sum rule as the lot grows; it is a
+  linearisation and is not valid when `(n - 1) e` is not small against `p`.
+- The interior test costs a few milliseconds for a region of 40 faces in three
+  components (a dense tableau of about 40 rows).
 - Not started: a correlation between items (shared batch effect or calibration
   error) for polytope regions, a lot guard band for polytope regions, non-convex
   regions, and non-normal errors with polytope regions.
@@ -97,9 +114,22 @@ number below comes from the commands run for this change.
   probabilities 4.3e-8 (reported error of the risk 1.1e-7); two items with
   correlation 0.5 between true values and -0.3 between errors, largest
   difference 1.3e-7 (reported error 1.5e-6).
+- Exact oracle for oblique polytopes: a box rotated by an orthogonal matrix
+  (true values `R u`, errors `R w`, independent normal `u` and `w`), so that
+  the probabilities are exact products of one-dimensional normal terms (the
+  joint term by Simpson's rule, 4000 intervals). A lot of three items in two
+  components (rotation 0.6 rad) and two items in three components (`R_z(0.4)
+  R_x(0.9)`), 4093 points with 4 copies, differs from the exact products by
+  3.3e-5 (accept, reported error 1.3e-5), -5.9e-5 (conform, 2.9e-5), -3.1e-5
+  (joint, 1.8e-4), 6.4e-5 (consumer's risk 0.0150, error 1.9e-4) and -2.7e-5
+  (producer's risk 0.2608, error 2.1e-4); the test asserts four reported
+  errors. Scaling the lattice estimate of the joint probability by 0.999 makes
+  it fail.
 - A lot of one triangle item equals `polyhedron_global_risks` field by field
-  (equal floats). Two unlike groups (2 triangle items, 3 box items) equal the
-  products of the powers of single-item results at relative 1e-12.
+  (equal floats). Two unlike one-component groups (3 and 2 items) multiply as
+  the products of the powers of single-item results at relative 1e-12 and
+  their errors follow the formula at 1e-12; this is a bookkeeping test and
+  not a value check.
 - A half space `x1 + 2 x2 <= 2` (tolerance) and `<= 1.8` (acceptance), four
   items, against powers of normal distribution functions: relative differences
   3.3e-8 and 3.0e-10 (reported errors 1.2e-7 and 2.8e-7).
@@ -112,19 +142,30 @@ number below comes from the commands run for this change.
   of the Monte Carlo error); the test asserts four standard errors plus the
   propagated error, and that four standard errors are below 0.017 so that the
   check can fail.
-- Propagated error against a finer lattice (the same lot, 4093 points with 3
-  copies against 16381 points with 2 copies): differences 6.6e-8, 3.8e-8,
-  6.3e-5, 6.3e-5, 6.3e-5 against sums of the two propagated errors 6.3e-7,
-  3.7e-7, 1.7e-4, 1.7e-4, 1.7e-4; the ratio is 0.10, 0.10, 0.38, 0.38, 0.38
-  and the test asserts at most 2. The errors of a lot of four items are 4.0
-  times those of one item.
+- First-order error against a finer lattice (12 triangle items, `P(accept)`
+  0.2244, consumer's risk 0.0910; 4093 points with 3 copies against 16381
+  points with 4 copies, the settings the test runs): differences 8.4e-8,
+  5.3e-8, 3.6e-5, 3.6e-5, 3.6e-5 against sums of the two propagated errors
+  6.5e-7, 4.3e-7, 1.0e-4, 1.0e-4, 1.0e-4; the ratio is 0.13, 0.12, 0.35, 0.35,
+  0.35, the test asserts at most 2, and that twice the sum is below 30 times
+  the difference. The error of 6 items is 0.432 of the sum rule `6 e` of one
+  item and equals `6 p^5 e` to relative 1e-12. For 40 items (scratch run, 4093
+  against 16381 points with 8 copies, not asserted) the first-order error of
+  the consumer's risk 0.00566 is 2.3e-6 against a difference of 1.1e-6, where
+  the sum rule gave 1.6e-3.
+- Interior test: 26 hand cases (degenerate sets in 1 to 3 components,
+  redundant rows, the slab `|y + 1e-11 x| <= 0.01`, a thin box, normals of
+  1e-200, 1e160 and 1e200) agree between the program and Fourier-Motzkin
+  elimination in the test; 250 random regions agree, with at least 20 of each
+  answer; tangent polytopes with 20 and 40 faces in three components and 12 and
+  16 faces in four components are accepted.
 - Widening the acceptance triangle by 1.1 gives consumer's risk 0.0839 and
   producer's 0.1056, narrowing it by 0.9 gives 0.0340 and 0.2479 (4093 points,
   2 copies). Multiplying all lengths by 1000 changes the five probabilities by
   at most 3.3e-16.
 - Refusals: contradictory and flat regions in the plane, a tetrahedron empty
-  only through all four inequalities, a region of 400 random inequalities in 5
-  components (elimination limit), NaN and infinity in offsets, normals, mean
-  and covariances, a covariance that is not positive definite, counts 0, -3,
-  2.5, `True` and NaN, an empty lot, a wrong entry, a dimension mismatch and a
+  only through all four inequalities, a 20-face region with every offset
+  negative, a normal of 1e-320, NaN and infinity in offsets, normals, mean and
+  covariances, a covariance that is not positive definite, counts 0, -3, 2.5,
+  `True` and NaN, an empty lot, a wrong entry, a dimension mismatch and a
   lattice size or copy count refused by the single-item routine.

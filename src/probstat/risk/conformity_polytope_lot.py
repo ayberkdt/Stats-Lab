@@ -37,36 +37,49 @@ single-item evaluation. The single-item probabilities are those of
 the Cholesky factor, a shifted Korobov lattice over the first ``k - 1`` levels
 and the last level exact, [EQ-MEAS-CONF-080]); nothing about them is new here.
 That routine gives each probability with the standard error of its shifted
-lattice copies, which is a statistical estimate and not a bound. Because
-every probability is at most one, the error of a product is at most the sum
-of the errors of its factors (telescoping), so ``sum n_j e_j`` over the groups
-propagates the single-item standard errors to the lot probabilities, and the
-two risks, which are differences, carry the sum of the two errors involved
-[EQ-MEAS-CONF-131]. The result is a propagated standard error and not a
-bound; the tests use a multiple of it to cover the measured difference to a
-finer lattice. A risk below that error is not resolved.
+lattice copies, which is a statistical estimate and not a bound. The lot
+probability ``P = prod p_j^(n_j)`` has the first-order (delta-method) error
+``sum_j n_j p_j^(n_j - 1) prod_(i != j) p_i^(n_i) e_j`` (derived here), the
+derivative of ``P`` with respect to ``p_j`` times the single-item error
+``e_j``; for a lot of many items this is far below ``sum n_j e_j``, which
+ignores the factor ``P / p_j``. The two risks are differences of such
+probabilities, and the error of a difference is taken as the sum of the two
+errors involved (the lattice errors of ``P(accept)`` and ``P(accept and
+conform)`` are not independent) [EQ-MEAS-CONF-131]. The result is a first-order
+standard error and not a bound: it is a linearisation, valid while
+``n_j e_j`` is small against ``p_j``, and the tests compare it with the
+difference to a finer lattice. A risk well below its error is not resolved.
 
 *Regions.* The probability of a polytope under a normal law does not need
 the polytope to be bounded, so an unbounded tolerance or acceptance region (a
 half space, a slab, a wedge) is allowed and a half space is checked against its
-closed form. What is refused is a region without an interior: every region is
-checked by Fourier-Motzkin elimination of its inequalities (classical, not
-read) and an empty set or a set with an empty interior, whose probability is
-zero, is refused when the group is built. The elimination can multiply the
-number of inequalities, so a region whose elimination exceeds
-:data:`MAX_ELIMINATION_ROWS` inequalities is refused as too large to check.
-A region is a convex polytope; a non-convex region is not provided.
+closed form. What is refused is a region without an interior, whose probability
+is zero: when the group is built, every region is tested by the Chebyshev-ball
+linear program (derived here): with unit normals ``u_i`` and offsets
+``beta_i = c_i / |a_i|`` maximise ``t`` subject to ``u_i . x + t <= beta_i``,
+``x`` free and ``t`` at most ``M``, ``M = 1 + max |beta_i|``; the region has a
+non-empty interior exactly when the optimum exceeds ``1e-12 M`` (the radius of
+the largest ball inside it; the threshold is relative to the largest length of
+the problem, and a region whose inscribed radius is below it is treated as
+empty). The program is solved by a dense simplex method with Bland's rule
+(classical, not read) after the shift ``s = t + M``, which makes the origin
+feasible, so no first phase is needed; the number of faces is not limited by
+the method. A region is a convex polytope; a non-convex region is not
+provided.
 
 *What the tests check.* ``tests/test_risk_conformity_polytope_lot.py`` compares
 a lot of boxes with the lot of scalar items of
 :func:`probstat.risk.lot_global_risks` (``n`` items of two components as ``2n``
 scalar items, with and without a correlation between the two components), a
 lot of one item with :func:`probstat.risk.polyhedron_global_risks`, the
-independence products with the powers of single-item results, a half space
-with its closed form, a two-dimensional triangle with a seeded simulation of
-whole lots within four Monte Carlo standard errors, the propagated error with
-the difference to a lattice of four times the points, the invariance of the
-risks to the unit of length and the refusals. Nothing here is verified
+independence bookkeeping of unlike groups, a half space with its closed form,
+rotated boxes in two and three components with exact products of
+one-dimensional normal terms, a two-dimensional triangle with a seeded
+simulation of whole lots within four Monte Carlo standard errors, the
+propagated error with the difference to a lattice of four times the points and
+with its first-order formula, the interior test against Fourier-Motzkin
+elimination, polytopes with 20 and 12 faces and badly scaled normals, the
+invariance of the risks to the unit of length and the refusals. Nothing here is verified
 against a published table.
 
 References:
@@ -85,7 +98,6 @@ from .conformity_ellipsoid import _spd, _vector
 from .conformity_polyhedron import Polyhedron, polyhedron_global_risks
 
 __all__ = [
-    "MAX_ELIMINATION_ROWS",
     "PolytopeLotItem",
     "PolytopeLotRisks",
     "polytope_lot_risks",
@@ -94,67 +106,108 @@ __all__ = [
 Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
 
-MAX_ELIMINATION_ROWS = 20_000
-"""Largest number of inequalities the emptiness check may hold at once."""
-
-_ZERO_ROW = 1e-12
-_INTERIOR = 1e-12
+_TOLERANCE = 1e-12
+_PIVOT = 1e-12
 
 
-def _has_interior(region: Polyhedron) -> bool:
-    """Return whether a polytope has an interior, by Fourier-Motzkin elimination.
+def _chebyshev_radius(region: Polyhedron) -> float:
+    """Return the radius of the largest ball inside a polytope, relative.
 
-    The normals are scaled to unit length; the components are eliminated one
-    at a time, every inequality with a positive coefficient of the component
-    being added to every one with a negative coefficient after division by
-    the absolute coefficients, so that the component cancels. What remains
-    is a set of inequalities ``0 <= b``, which has a solution with all
-    inequalities strict exactly when every ``b`` exceeds zero; a ``b`` not
-    above ``1e-12 (1 + max |offset|)`` is counted as zero.
+    Maximises ``t`` subject to ``u_i . x + t <= beta_i`` (unit normals
+    ``u_i``, ``beta_i = c_i / |a_i|``), with ``t`` at most ``M = 1 + max
+    |beta_i|``, by a dense simplex method with Bland's rule on the shifted
+    variable ``s = t + M`` and ``x = x_plus - x_minus`` (all variables
+    non-negative); every right-hand side ``beta_i + M`` is then at least one
+    and the slack basis is feasible.
 
     Args:
         region: The polytope.
 
     Returns:
-        ``True`` when the polytope has a non-empty interior.
+        ``t_star / M``: the inscribed radius relative to the largest length
+        ``M`` of the problem (zero or negative for an empty set).
 
     Raises:
-        ValueError: If the elimination holds more than
-            :data:`MAX_ELIMINATION_ROWS` inequalities.
+        ValueError: If a normal is too small to scale its offset or the
+            simplex method does not finish.
 
     References:
         [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
-        evaluated beyond the elimination (classical, not read).
+        evaluated beyond the linear program (classical, not read).
 
     """
     k = region.dimension
-    rows: list[tuple[list[float], float]] = []
+    units: list[list[float]] = []
+    betas: list[float] = []
     for normal, b in zip(region.normals, region.offsets, strict=True):
-        norm = math.sqrt(math.fsum(v * v for v in normal))
-        rows.append(([v / norm for v in normal], b / norm))
-    scale = 1.0 + max(abs(b) for _, b in rows)
-    for j in range(k):
-        plus = [r for r in rows if r[0][j] > _ZERO_ROW]
-        minus = [r for r in rows if r[0][j] < -_ZERO_ROW]
-        rest = [r for r in rows if abs(r[0][j]) <= _ZERO_ROW]
-        if len(plus) * len(minus) + len(rest) > MAX_ELIMINATION_ROWS:
-            raise ValueError(
-                "too many inequalities to check that a region has an interior; "
-                "remove redundant inequalities"
-            )
-        rows = rest
-        for ap, bp in plus:
-            for am, bm in minus:
-                wp, wm = -am[j], ap[j]
-                coef = [wp * x + wm * y for x, y in zip(ap, am, strict=True)]
-                coef[j] = 0.0
-                b = wp * bp + wm * bm
-                norm = math.sqrt(math.fsum(v * v for v in coef))
-                if norm > _ZERO_ROW:
-                    coef = [v / norm for v in coef]
-                    b /= norm
-                rows.append((coef, b))
-    return all(b > _INTERIOR * scale for _, b in rows)
+        norm = math.hypot(*normal)
+        beta = b / norm
+        if not math.isfinite(beta):
+            raise ValueError("a normal is too small to scale its offset")
+        units.append([v / norm for v in normal])
+        betas.append(beta)
+    big = 1.0 + max(abs(x) for x in betas)
+    cons = [[*u, *(-v for v in u), 1.0] for u in units]
+    cons.append([0.0] * (2 * k) + [1.0])
+    rhs = [x + big for x in betas] + [2.0 * big]
+    m, nv = len(cons), 2 * k + 1
+    tab = [
+        row + [1.0 if j == i else 0.0 for j in range(m)] + [rhs[i]]
+        for i, row in enumerate(cons)
+    ]
+    obj = [0.0] * (2 * k) + [-1.0] + [0.0] * (m + 1)
+    basis = [nv + i for i in range(m)]
+    for _ in range(50_000):
+        enter = next((j for j in range(nv + m) if obj[j] < -_PIVOT), -1)
+        if enter < 0:
+            return (obj[-1] - big) / big
+        leave = -1
+        best = math.inf
+        for i in range(m):
+            if tab[i][enter] > _PIVOT:
+                ratio = tab[i][-1] / tab[i][enter]
+                if (
+                    leave < 0
+                    or ratio < best - 1e-15 * (1.0 + best)
+                    or (
+                        abs(ratio - best) <= 1e-15 * (1.0 + best)
+                        and basis[i] < basis[leave]
+                    )
+                ):
+                    best, leave = ratio, i
+        if leave < 0:
+            raise ValueError("the interior check found an unbounded program")
+        piv = tab[leave][enter]
+        tab[leave] = [v / piv for v in tab[leave]]
+        for i in range(m):
+            if i != leave and tab[i][enter] != 0.0:
+                f = tab[i][enter]
+                tab[i] = [v - f * w for v, w in zip(tab[i], tab[leave], strict=True)]
+        f = obj[enter]
+        obj = [v - f * w for v, w in zip(obj, tab[leave], strict=True)]
+        basis[leave] = enter
+    raise ValueError("the interior check did not finish")
+
+
+def _has_interior(region: Polyhedron) -> bool:
+    """Return whether a polytope has an interior, by a linear program.
+
+    Args:
+        region: The polytope.
+
+    Returns:
+        ``True`` when the inscribed radius exceeds ``1e-12`` times the largest
+        length of the problem.
+
+    Raises:
+        ValueError: If the linear program cannot be formed or solved.
+
+    References:
+        [EQ-MEAS-CONF-130]. No mathematical equation of the registry is
+        evaluated beyond the linear program (classical, not read).
+
+    """
+    return _chebyshev_radius(region) > _TOLERANCE
 
 
 @dataclass(frozen=True)
@@ -244,9 +297,10 @@ class PolytopeLotRisks:
         accept_and_all_conforming: ``P(accept lot and all conform)``.
         conditional_consumer_risk: ``consumer_risk / probability_accept``
             (``nan`` when the lot is never accepted).
-        error_accept: ``sum n_j e_j`` of the standard errors of the
-            single-item acceptance probabilities, propagated to
-            ``probability_accept``.
+        error_accept: First-order error of ``probability_accept``,
+            ``sum_j n_j p_j^(n_j - 1) prod_(i != j) p_i^(n_i) e_j`` with the
+            standard errors ``e_j`` of the single-item acceptance
+            probabilities.
         error_conform: The same for ``probability_all_conforming``.
         error_joint: The same for ``accept_and_all_conforming``.
         error_consumer: ``error_accept + error_joint``, propagated to
@@ -304,6 +358,38 @@ def _groups(items: Sequence[PolytopeLotItem]) -> tuple[PolytopeLotItem, ...]:
     return groups
 
 
+def _lot_probability(
+    probabilities: Sequence[float], counts: Sequence[int], errors: Sequence[float]
+) -> tuple[float, float]:
+    """Return a lot probability and its first-order error.
+
+    Args:
+        probabilities: Single-item probability of each group.
+        counts: Number of items of each group.
+        errors: Standard error of each single-item probability.
+
+    Returns:
+        ``P = prod p_j^n_j`` and ``sum_j n_j p_j^(n_j - 1) prod_(i != j)
+        p_i^n_i e_j``, the derivative of ``P`` with respect to ``p_j`` times
+        the error (no division by ``p_j``, so a zero probability is allowed).
+
+    References:
+        [EQ-MEAS-CONF-131].
+
+    """
+    total = 1.0
+    for p, n in zip(probabilities, counts, strict=True):
+        total *= p**n
+    error = 0.0
+    for j, (n, e) in enumerate(zip(counts, errors, strict=True)):
+        weight = n * probabilities[j] ** (n - 1)
+        for i, (p, m) in enumerate(zip(probabilities, counts, strict=True)):
+            if i != j:
+                weight *= p**m
+        error += weight * e
+    return total, error
+
+
 def polytope_lot_risks(
     items: Sequence[PolytopeLotItem],
     *,
@@ -320,8 +406,10 @@ def polytope_lot_risks(
     P(accept and conform)`` [EQ-MEAS-CONF-130]. The standard errors of the
     single-item probabilities, recovered from the two errors that routine
     reports per risk (``e_accept = sqrt(e_consumer^2 - e_joint^2)``, the
-    same for the conformance probability), are propagated by
-    ``sum n_j e_j`` [EQ-MEAS-CONF-131]. A group of a single item gives
+    same for the conformance probability), are propagated to first order by
+    ``sum_j n_j p_j^(n_j - 1) prod_(i != j) p_i^(n_i) e_j`` for each of the
+    three probabilities, and the error of a risk is the sum of the errors of
+    its two probabilities [EQ-MEAS-CONF-131]. A group of a single item gives
     the risks of the single-item routine unchanged.
 
     Args:
@@ -344,10 +432,8 @@ def polytope_lot_risks(
 
     """
     groups = _groups(items)
-    p_acc = p_conf = p_joint = 1.0
-    e_acc = e_conf = e_joint = 0.0
-    for g in groups:
-        r = polyhedron_global_risks(
+    singles = [
+        polyhedron_global_risks(
             g.tolerance,
             g.acceptance,
             g.prior_mean,
@@ -356,12 +442,18 @@ def polytope_lot_risks(
             lattice_points=lattice_points,
             lattice_copies=lattice_copies,
         )
-        p_acc *= r.probability_accept**g.count
-        p_conf *= r.probability_conform**g.count
-        p_joint *= r.accept_and_conform**g.count
-        e_acc += g.count * math.sqrt(max(r.error_consumer**2 - r.error_joint**2, 0.0))
-        e_conf += g.count * math.sqrt(max(r.error_producer**2 - r.error_joint**2, 0.0))
-        e_joint += g.count * r.error_joint
+        for g in groups
+    ]
+    counts = [g.count for g in groups]
+    pa = [r.probability_accept for r in singles]
+    pc = [r.probability_conform for r in singles]
+    pj = [r.accept_and_conform for r in singles]
+    ea = [math.sqrt(max(r.error_consumer**2 - r.error_joint**2, 0.0)) for r in singles]
+    ec = [math.sqrt(max(r.error_producer**2 - r.error_joint**2, 0.0)) for r in singles]
+    ej = [r.error_joint for r in singles]
+    p_acc, e_acc = _lot_probability(pa, counts, ea)
+    p_conf, e_conf = _lot_probability(pc, counts, ec)
+    p_joint, e_joint = _lot_probability(pj, counts, ej)
     return PolytopeLotRisks(
         p_acc - p_joint,
         p_conf - p_joint,
