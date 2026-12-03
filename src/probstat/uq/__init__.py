@@ -158,6 +158,16 @@ from .gum_bayes import (
     reference_prior,
     type_a_comparison_table,
 )
+from .gum_bayes_nonlinear import (
+    CoverageStudy,
+    OutputPosterior,
+    PiecewiseLinearCdf,
+    SampledOutput,
+    coverage_study,
+    propagate_quadrature,
+    propagate_sampling,
+    shortest_interval,
+)
 from .gum_bayes_output import (
     DrawSummary,
     IndependentTCombination,
@@ -168,6 +178,17 @@ from .gum_bayes_output import (
     sample_common_variance_output,
     sample_independent_output,
     summarize_draws,
+)
+from .gum_bayes_scale_priors import (
+    ScaleMixturePosterior,
+    ScalePrior,
+    gauss_legendre_rule,
+    half_cauchy_prior,
+    half_normal_prior,
+    log_uniform_prior,
+    power_prior_posterior,
+    scale_prior_posterior,
+    uniform_prior,
 )
 from .gum_curve_functionals import (
     CurveFunctionalCoverage,
@@ -542,4 +563,21 @@ __all__ = [
     "refine_range",
     "student_t_law",
     "triangular_law",
+    "CoverageStudy",
+    "OutputPosterior",
+    "PiecewiseLinearCdf",
+    "SampledOutput",
+    "ScaleMixturePosterior",
+    "ScalePrior",
+    "coverage_study",
+    "gauss_legendre_rule",
+    "half_cauchy_prior",
+    "half_normal_prior",
+    "log_uniform_prior",
+    "power_prior_posterior",
+    "propagate_quadrature",
+    "propagate_sampling",
+    "scale_prior_posterior",
+    "shortest_interval",
+    "uniform_prior",
 ]
