@@ -8614,7 +8614,7 @@ fit.noise_variance  # 0.00332902
 fit.log_likelihood  # 40.6434
 fit.boundary  # ()
 intervals = aging_variance_intervals(fit, 0.9)
-intervals[0].lower  # 4.45633e-05
+intervals[0].lower  # 4.4563e-05
 intervals[0].upper  # 0.00654423
 intervals[2].lower  # 0.00173936
 intervals[2].upper  # 0.00637152
