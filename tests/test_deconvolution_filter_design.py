@@ -963,8 +963,10 @@ class TestIllPosedInverse(unittest.TestCase):
         monotone, the grid does not resolve the peak) and on 1200 midpoints
         5.994, 13.22 and 16.10 (rising); the relative residual at 0.999 is
         0.891 and 0.973; with the low-pass (cutoff 0.8, exponent 8) the noise
-        gain is 0.0205, 0.01708 and 0.01677 on both grids. Each value is
-        within 1e-3 relative of the number printed here; a change of the
+        gain is 0.0205, 0.01708 and 0.01677 on both grids. The noise
+        gains without a low-pass are within 1e-3 relative of the number printed
+        here, the relative residuals within 1e-2 and the low-pass noise gains
+        within 2e-2; a change of the
         design would move them. A zero exactly on the circle at an angle
         between grid points (``r = 1``) is accepted and gives a residual
         above 0.8.
@@ -1107,7 +1109,7 @@ class TestValidation(unittest.TestCase):
         ``ValueError`` with messages that say "finite"; an infinite value is not
         reported as a vanishing response. The covariance
         ``[[1, 2, 0], [2, 1, 0], [0, 0, 1]]`` (eigenvalue -1) is refused, a
-        covariance with a rounding-sized negative eigenvalue is accepted, a
+        singular positive semi-definite covariance (eigenvalue 0) is accepted, a
         negative tap variance is not clamped away, and log-derivatives on
         another grid of the same length are refused.
         """
