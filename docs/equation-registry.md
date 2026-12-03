@@ -12995,6 +12995,46 @@ symmetrized, `(H + H')/2`.
   `numerics.hessian_vector_product`, `inference.laplace_approximation`.
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapter 5], [REF-PEARLMUTTER-1994].
 
+## Engineering infrastructure: derivative products
+
+### EQ-AD-PROD-001 — Jacobian-vector product by one forward tangent
+
+`J(x) v = d/dt F(x + t v) |_(t=0)`. Evaluating `F` once on the dual inputs
+`x_i + v_i eps` (one tangent) returns `F(x) + (J(x) v) eps`; the tangent of
+output `k` is `(J v)_k`. For the transpose product `J' w` and the
+Hessian-vector product see EQ-AD-REVERSE-001 and EQ-AD-FOR-001; the three
+satisfy the dot identity `w' (J v) = v' (J' w)` and, for a scalar `f`,
+`u' (H v) = v' (H u)`.
+
+- Domain: `F` differentiable at `x` along `v` and written with operations
+  that accept duals; at a kink the result is the convention of
+  EQ-AD-PROD-002.
+- Meaning: the directional derivative of a vector function at the cost of one
+  evaluation on dual numbers, without building `J`; the dot identity and the
+  symmetry of `H` are the tests of the products.
+- Code: `numerics.jacobian_vector_product`, `numerics.value_and_vjp`,
+  `numerics.value_and_hvp`.
+- Source: classical, not read: the directional derivative as the chain rule
+  along the line `x + t v`, evaluated by the dual-number rule of
+  EQ-AD-DUAL-001. The dot identity is the definition of the transpose.
+
+### EQ-AD-PROD-002 — Convention and strict refusal at a kink
+
+At a kink `abs(x)` at `x = 0` has the one-sided derivatives `-1` and `+1` and
+no derivative; the subdifferential is `[-1, 1]` and `hypot(x)` at the origin
+has the subdifferential of the unit ball. The default policy returns the
+element `0` (EQ-AD-DUAL-001, EQ-AD-REVERSE-001); the strict policy raises
+`NonDifferentiableError` when the primal value is exactly the kink point.
+
+- Domain: `abs` at exactly 0 and `hypot` at all-zero coordinates; a branch on
+  a comparison is not detected.
+- Meaning: a derivative that is a convention is reported as an error on
+  request instead of being passed on silently as a gradient.
+- Code: `numerics.strict_kinks`, `numerics.Dual`,
+  `numerics.ReverseVariable`.
+- Source: the subdifferential of the absolute value and of the Euclidean
+  norm is classical, not read; the policy is derived here.
+
 ## Neural building blocks and stochastic optimization
 
 ### EQ-NN-MLP-001 — Multilayer perceptron
