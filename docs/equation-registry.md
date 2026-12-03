@@ -172,6 +172,41 @@ finite variance `sigma^2`.
 - Code: `monte_carlo.estimate_importance_sampling`.
 - Source: [REF-OWEN-2013, Chapter 9].
 
+## Engineering infrastructure: two-phase importance sampling
+
+### EQ-MC-IS-002 — Two-phase importance-sampling term
+
+`Y = w (L + B (H - L) / s)` with `w = p(z)/q(z)`, `z ~ q`, and
+`B | z ~ Bernoulli(s(z))`; `E[Y | z] = w H(z)` and
+`Var(Y | z) = w^2 (H - L)^2 (1 - s) / s`.
+
+- Domain: `q > 0` where `p > 0`, a known selection probability `s(z)` in
+  `[0, 1]` chosen without looking at `H`, and `s(z) > 0` wherever
+  `H(z) != L(z)` and `w(z) > 0`; finite second moment of `Y` for the
+  standard error.
+- Meaning: the cheap model is run on every draw and the expensive model only
+  where `B = 1`. Averaging over `B` returns `w H`, so `E[Y] = E_p[H]`. Without
+  the factor `1 / s` the term `w (L + B (H - L))` has mean
+  `E_q[w (L + s (H - L))]`, which differs from `E_p[H]` unless `s = 1`. The correction adds the
+  variance `E[w^2 (H - L)^2 (1 - s) / s]` to that of `w H`, so it is not
+  automatically better than running `H` on every draw.
+- Code: `monte_carlo.two_phase_contribution`,
+  `monte_carlo.estimate_two_phase_importance`,
+  `monte_carlo.check_selection_support`.
+- Source: derived here (ADR-0346); the weight identity is EQ-MC-IS-001.
+
+### EQ-MC-IS-003 — Defensive-mixture weight bound
+
+`q = alpha p + (1 - alpha) r` gives `w = p / q <= 1 / alpha` wherever
+`p > 0`.
+
+- Domain: normalized densities `p` and `r`, `alpha` in `(0, 1]`.
+- Meaning: the mixture dominates `alpha p`, so no weight exceeds `1 / alpha`
+  whatever `r` is. The bound is on the weights; it is not a bound on the
+  variance of the estimate.
+- Code: `monte_carlo.defensive_mixture`.
+- Source: derived here (ADR-0346), a one-line consequence of `q >= alpha p`.
+
 ### EQ-MC-ESS-001 — Weight-only effective sample size diagnostic
 
 `ESS_w=(sum_i w_i)^2/(sum_i w_i^2)`.
@@ -4295,6 +4330,29 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
   `1 - alpha` (conservative).
 - Code: `inference.clopper_pearson_interval`, `inference.binomial_test`.
 - Source: [REF-CLOPPER-PEARSON-1934] and [REF-AGRESTI-2013, Chapter 1].
+
+## Engineering infrastructure: one-sided exact binomial bound
+
+### EQ-INF-CI-CP-002 — One-sided Clopper-Pearson bound
+
+`U = B(c; x + 1, n - x)` and `L = B(1 - c; x, n - x + 1)` with beta quantiles
+`B`, `U = 1` at `x = n` and `L = 0` at `x = 0`. At `x = 0` the upper limit is
+`U = 1 - (1 - c)^(1/n)`; at `x = n` the lower limit is `L = (1 - c)^(1/n)`.
+
+- Domain: integers `0 <= x <= n`, `n >= 1`, one-sided confidence `c` in
+  `(0, 1)`, and `n` independent identically distributed Bernoulli trials. The
+  statement does not hold for importance-sampling weights or for dependent
+  draws such as the levels of a subset simulation.
+- Meaning: `U` solves `P(X <= x; U) = 1 - c`, so `P(p <= U) >= c` for every
+  true probability (conservative because the binomial law is discrete). It is
+  the upper endpoint of the two-sided interval of EQ-INF-CI-CP-001 at level
+  `2c - 1`. With no successes `U` is still positive: it bounds the
+  probability and does not show that it is zero.
+- Code: `inference.clopper_pearson_bound`.
+- Source: classical, not read: tail inversion of the exact binomial test
+  [REF-CLOPPER-PEARSON-1934]. The closed forms at `x = 0` and `x = n` follow
+  from `I_t(1, n) = 1 - (1 - t)^n` and `I_t(n, 1) = t^n` and are derived
+  here (ADR-0346).
 
 ### EQ-INF-T-001 — One-sample and paired t statistic
 

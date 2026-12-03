@@ -7,6 +7,7 @@ import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
 from statistics import NormalDist
+from typing import Literal
 
 from probstat.distributions._special import regularized_beta
 from probstat.foundations import coerce_finite_sample
@@ -291,6 +292,79 @@ def clopper_pearson_interval(
         )
     return ConfidenceInterval(
         lower, max(lower, upper), checked_confidence, "Clopper-Pearson exact interval"
+    )
+
+
+def clopper_pearson_bound(
+    successes: int,
+    trials: int,
+    *,
+    confidence: float = 0.95,
+    side: Literal["upper", "lower"] = "upper",
+) -> float:
+    """Return the exact one-sided Clopper-Pearson limit of a binomial probability.
+
+    The upper limit ``U`` satisfies ``P(X <= x; U) = 1 - confidence`` and the
+    lower limit ``L`` satisfies ``P(X >= x; L) = 1 - confidence``, so
+    ``P(p <= U) >= confidence`` and ``P(p >= L) >= confidence`` for every true
+    probability (conservative because the binomial law is discrete). The
+    bound is the endpoint of ``clopper_pearson_interval`` at the two-sided
+    level ``2 * confidence - 1``.
+
+    The statement holds for ``trials`` independent identically distributed
+    Bernoulli draws. It is not valid for weighted (importance-sampling) draws
+    or for dependent draws such as the levels of a subset simulation.
+
+    Args:
+        successes: Observed successes from zero through ``trials``.
+        trials: Positive number of Bernoulli trials.
+        confidence: One-sided confidence level in ``(0, 1)``.
+        side: ``"upper"`` for a limit that the probability stays below, or
+            ``"lower"`` for a limit that it stays above.
+
+    Returns:
+        The beta quantile ``B(confidence; x + 1, n - x)`` for ``"upper"``
+        (``1`` at ``x = n``) or ``B(1 - confidence; x, n - x + 1)`` for
+        ``"lower"`` (``0`` at ``x = 0``). With no successes the upper limit
+        is ``1 - (1 - confidence)^(1 / n)``; with all successes the lower
+        limit is ``(1 - confidence)^(1 / n)``. The root search has an
+        absolute tolerance of ``1e-15`` on the probability scale.
+
+    Raises:
+        TypeError: If counts or confidence have invalid types.
+        ValueError: If count or confidence domains are invalid, ``trials`` is
+            zero, or ``side`` is not ``"upper"`` or ``"lower"``.
+
+    Equation:
+        [EQ-INF-CI-CP-002], [EQ-NUM-BETA-001].
+
+    References:
+        [REF-CLOPPER-PEARSON-1934], [REF-AGRESTI-2013, Chapter 1].
+
+    """
+    checked_successes = require_non_negative_integer(successes, name="successes")
+    checked_trials = require_non_negative_integer(trials, name="trials")
+    checked_confidence = _confidence_level(confidence)
+    if side not in ("upper", "lower"):
+        raise ValueError("side must be 'upper' or 'lower'")
+    if checked_trials == 0:
+        raise ValueError("trials must be positive")
+    if checked_successes > checked_trials:
+        raise ValueError("successes must not exceed trials")
+    if side == "upper":
+        if checked_successes == checked_trials:
+            return 1.0
+        return _beta_quantile(
+            checked_confidence,
+            float(checked_successes + 1),
+            float(checked_trials - checked_successes),
+        )
+    if checked_successes == 0:
+        return 0.0
+    return _beta_quantile(
+        1.0 - checked_confidence,
+        float(checked_successes),
+        float(checked_trials - checked_successes + 1),
     )
 
 

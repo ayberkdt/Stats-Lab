@@ -205,6 +205,7 @@ from .classical_tests import (
 from .clustering import KMeansResult, kmeans, silhouette_samples, silhouette_score
 from .confidence import (
     ConfidenceInterval,
+    clopper_pearson_bound,
     clopper_pearson_interval,
     normal_mean_confidence_interval,
     student_t_mean_confidence_interval,
@@ -840,6 +841,7 @@ __all__ = [
     "two_by_two_measures",
     "TwoByTwoMeasures",
     "chi_square_sf",
+    "clopper_pearson_bound",
     "clopper_pearson_interval",
     "cohens_d",
     "condition_linear_gaussian",
