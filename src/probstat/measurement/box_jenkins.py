@@ -35,10 +35,18 @@ does not increase and ``F`` and ``D`` are stable and ``C`` is minimum phase
 violates this is refused, and the iteration is refused when no step helps or
 when it has not converged. A step is accepted when the criterion does not
 increase (no relative slack) and convergence means that the largest component
-of the full, undamped Gauss-Newton step is at most ``tolerance``. When the
-admissibility test alone cuts a step to at most ``tolerance`` while the full
-step is larger, the iterate lies on the stability boundary, is not stationary
-and has no valid covariance, and the fit is refused. Measured, not assumed: on the 12
+of the full, undamped Gauss-Newton step is at most ``tolerance``, or that the
+decrease predicted by the linearization, ``||J delta||^2``, is at most
+``16 eps`` times the criterion while the line search ends on a step too small
+to change the parameters in floating point or finds no decrease down to
+``2^-30`` (the
+criterion cannot resolve the step: the
+iterate is stationary to rounding and the last full step may exceed
+``tolerance``; measured on Linux at 4.7e-9 for an over-parametrized
+candidate). When the admissibility test alone cuts a step to at most
+``tolerance`` while the full step is larger, the iterate lies on the stability
+boundary, is not stationary and has no valid covariance, and the fit is
+refused. Measured, not assumed: on the 12
 candidates that carry ``C`` or ``D`` of a 16-candidate grid of one seeded
 record, an acceptance with a relative slack of ``1e-14`` left 4 candidates
 without convergence to ``tolerance = 1e-10`` in 200 iterations (the slack lets
@@ -224,6 +232,10 @@ class BoxJenkinsFit:
 
         """
         return _intervals(self.theta, self.standard_errors, self.dof, level)
+
+
+_ROUNDING_DECREASE = 16.0 * 2.0**-52
+"""Relative decrease of the criterion below which a step is rounding noise."""
 
 
 def _split(
@@ -673,18 +685,32 @@ def box_jenkins_fit(
                 f"Gauss-Newton did not converge in {max_iter} iterations "
                 f"(last full step {change:.3g})"
             )
-        step, inadmissible = 1.0, False
+        used = rows[discard:]
+        predicted = math.fsum(
+            math.fsum(r * dx for r, dx in zip(row, delta, strict=True)) ** 2
+            for row in used
+        )
+        step, inadmissible, stalled = 1.0, False, False
         while True:
             cand = [x + step * dx for x, dx in zip(theta, delta, strict=True)]
             if _admissible(cand, orders):
                 cand_sse = criterion(cand)
                 if cand_sse <= sse:
+                    stalled = (
+                        tuple(cand) == tuple(theta)
+                        and predicted <= _ROUNDING_DECREASE * sse
+                    )
                     break
             else:
                 inadmissible = True
             step *= 0.5
             if step < 2.0**-30:
+                if predicted <= _ROUNDING_DECREASE * sse:
+                    stalled = True
+                    break
                 raise ValueError("no Gauss-Newton step decreases the criterion")
+        if stalled:
+            break
         if inadmissible and step * change <= tolerance:
             raise ValueError(
                 "the iteration stopped on the stability boundary of F, D or C "

@@ -72,7 +72,14 @@ separately, at relative ``1e-11`` and with central differences
 delta = -e`` and is halved until the criterion does not increase (no relative
 slack) and the predictor is stable. Convergence means that the full, undamped
 step has largest component at most ``tolerance`` (testing the halved step would
-report convergence when the stability test shrinks the step to nothing). When
+report convergence when the stability test shrinks the step to nothing), or
+that the decrease predicted by the linearization, ``||J delta||^2``, is at most
+``16 eps`` times the criterion while the line search ends on a step too small
+to change the parameters in floating point or finds no decrease down to
+``2^-30``: the
+criterion can then no longer resolve a step, the iterate is stationary to
+rounding and ``last_change`` may exceed ``tolerance`` (measured on Linux: 8.2e-10
+for an order-2 fit whose steps reach 2.6e-11 on Windows). When
 the stability test cuts an iteration's step to at most ``tolerance`` while the
 full step is larger, the iterate is on the stability boundary of ``A - K C``,
 is not stationary and has no valid Wald covariance: the fit is refused with a
@@ -176,6 +183,10 @@ __all__ = [
 ]
 
 _DIVERGED = 1e100
+
+
+_ROUNDING_DECREASE = 16.0 * 2.0**-52
+"""Relative decrease of the criterion below which a step is rounding noise."""
 
 
 def _check_int(value: int, name: str, low: int) -> None:
@@ -900,11 +911,15 @@ def state_space_fit(
     QR if they are not positive definite) and is halved until the criterion
     ``sum e_k^2`` (over ``k >= discard``) does not increase and ``A - K C`` is
     stable. Convergence means that the full, undamped step has largest component
-    at most ``tolerance``; an iteration whose step is cut to at most
-    ``tolerance`` by the stability test while the full step is larger is refused
-    as stopped on the stability boundary. The start is the mapped ARX fit unless
-    ``initial`` is given. The covariance is ``s^2 (J^T J)^-1``
-    [EQ-MEAS-SIG-153].
+    at most ``tolerance``, or that the decrease predicted by the linearization
+    is at most ``16 eps`` times the criterion while the line search ends on a
+    step too small to change the parameters or finds no decrease
+    (stationary to rounding; ``last_change`` is then the full step, which may
+    exceed ``tolerance``); an iteration whose
+    step is cut to at most ``tolerance`` by the stability test while the full
+    step is larger is refused as stopped on the stability boundary. The start
+    is the mapped ARX fit unless ``initial`` is given. The covariance is
+    ``s^2 (J^T J)^-1`` [EQ-MEAS-SIG-153].
 
     Args:
         y: Output samples.
@@ -994,18 +1009,32 @@ def state_space_fit(
                 f"Gauss-Newton did not converge in {max_iter} iterations "
                 f"(last full step {change:.3g})"
             )
-        step, unstable = 1.0, False
+        used = [c[discard:] for c in cols]
+        predicted = math.fsum(
+            math.fsum(col[k] * dx for col, dx in zip(used, delta, strict=True)) ** 2
+            for k in range(len(used[0]))
+        )
+        step, unstable, stalled = 1.0, False, False
         while True:
             cand = [x + step * dx for x, dx in zip(theta, delta, strict=True)]
             if state_space_predictor_stable(cand[:n], cand[2 * n : 3 * n]):
                 cand_sse = criterion(cand)
                 if cand_sse <= sse:
+                    stalled = (
+                        tuple(cand) == tuple(theta)
+                        and predicted <= _ROUNDING_DECREASE * sse
+                    )
                     break
             else:
                 unstable = True
             step *= 0.5
             if step < 2.0**-30:
+                if predicted <= _ROUNDING_DECREASE * sse:
+                    stalled = True
+                    break
                 raise ValueError("no Gauss-Newton step decreases the criterion")
+        if stalled:
+            break
         if unstable and step * change <= tolerance:
             raise ValueError(
                 "the iteration stopped on the stability boundary of the "

@@ -65,7 +65,18 @@ checked by independent routes in the tests.
    the order-3 candidates below returned a fit with a relative score of about
    `2e-2`). The same rule is applied to `measurement.box_jenkins`, whose
    earlier rule returned a fit with a relative score of 0.119 for seed 23,
-   orders `(1, 1, 2, 1)`.
+   orders `(1, 1, 2, 1)`. A second stopping case was added after the
+   continuous-integration runs on Linux: when the decrease predicted by the
+   linearization, `||J delta||^2`, is at most `16 eps` times the criterion and
+   the line search ends on a step too small to change the parameters in
+   floating point (or finds no decrease down to `2^-30`), the iterate is
+   stationary to
+   rounding and the fit converges with the full step as `last_change`. Any
+   accepted step that moves the parameters is still taken and the iteration
+   goes on, so the Windows results are unchanged. On Linux the order-2 fit of seed 106
+   stalled with a full step of 8.2e-10 (predicted relative decrease 9e-19) and
+   the Box-Jenkins candidate `(2, 1, 0, 1)` with 4.7e-9, both repeating the
+   same step until `max_iter`, while on Windows the steps fell below `1e-10`.
 5. **Step by normal equations.** The step solves `J^T J delta = -J^T e` by
    Cholesky and falls back to the Householder QR of `J` when `J^T J` is not
    positive definite in floating point; the rank test and the covariance at the

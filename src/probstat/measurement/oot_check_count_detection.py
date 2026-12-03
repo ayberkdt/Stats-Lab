@@ -1731,8 +1731,12 @@ def detection_trend_test(
         The two fits, the statistic and the p-value.
 
     Raises:
-        ValueError: If an argument is invalid or the four-parameter model is
-            not identified from the histories.
+        ValueError: If an argument is invalid or either model is not
+            identified from the histories (the constant model can sit on a
+            flat ridge of the lifetime law: a seeded record with a shape of
+            about 21 has a smallest curvature near ``2e-4`` there, and its
+            observed information is positive definite on one platform and not
+            on another).
 
     References:
         [EQ-MEAS-TRC-113].
