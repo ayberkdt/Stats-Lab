@@ -43,6 +43,7 @@ from probstat.measurement import (
 from probstat.measurement.oot_covariates_modes import (
     _competing_eval,
     _group_modes,
+    _maximize,
 )
 from probstat.numerics import integrate
 from probstat.optimization import minimize_nelder_mead
@@ -686,6 +687,73 @@ def mixed_modes() -> list[ModeRecord]:
         ModeRecord(0.9, 0.9, 1),
         ModeRecord(1.0, math.inf),
     ]
+
+
+class MaximizeStoppingTests(unittest.TestCase):
+    """The damped Newton iteration shared by the interval-censored fits."""
+
+    def test_vanishing_step_at_a_wall_is_not_convergence(self) -> None:
+        """A step that vanishes against a refused region is not convergence.
+
+        The log-likelihood ``v`` with score 1 is evaluated only for ``v < 1``;
+        beyond the wall every evaluation is refused, so the steps shrink to
+        nothing while the score stays 1. The flag must be false (it was true
+        when a vanishing step alone was taken as convergence).
+
+        References:
+            [EQ-MEAS-TRC-050].
+
+        """
+
+        def wall(v: list[float]) -> tuple[float, list[float]]:
+            """Return a rising log-likelihood that is refused from 1 on.
+
+            Args:
+                v: One parameter.
+
+            Returns:
+                ``(v, [1])`` below the wall and ``(-inf, [0])`` from it on.
+
+            References:
+                [EQ-MEAS-TRC-050].
+
+            """
+            if v[0] < 1.0:
+                return v[0], [1.0]
+            return -math.inf, [0.0]
+
+        x, _, grad, converged = _maximize(wall, [0.0])
+        self.assertFalse(converged)
+        self.assertEqual(grad, [1.0])
+        self.assertLess(abs(x[0] - 1.0), 1e-9)
+
+    def test_smooth_maximum_is_still_convergence(self) -> None:
+        """A quadratic with a maximum at 0.3 converges with a zero score.
+
+        References:
+            [EQ-MEAS-TRC-050].
+
+        """
+
+        def quad(v: list[float]) -> tuple[float, list[float]]:
+            """Return ``-(v - 0.3)^2`` and its score.
+
+            Args:
+                v: One parameter.
+
+            Returns:
+                The value and the score.
+
+            References:
+                [EQ-MEAS-TRC-050].
+
+            """
+            return -((v[0] - 0.3) ** 2), [-2.0 * (v[0] - 0.3)]
+
+        x, _, grad, converged = _maximize(quad, [2.0])
+        self.assertTrue(converged)
+        self.assertLess(abs(x[0] - 0.3), 1e-9)
+        self.assertLess(abs(grad[0]), 1e-6)
 
 
 class CompetingModesTests(unittest.TestCase):

@@ -780,7 +780,12 @@ def fit_frailty_weibull(
         cand = _maximize(evaluate_full, [mu0, rho0, math.log(theta_start)])
         if math.isfinite(cand[1]) and (best is None or cand[1] > best[1]):
             best = cand
-        if best is not None and best[3] and best[1] > base.loglik + 1e-9:
+        if (
+            best is not None
+            and best[3]
+            and max(abs(g) for g in best[2]) < 1e-6
+            and best[1] > base.loglik + 1e-9
+        ):
             break
     if best is None:
         raise ValueError("the likelihood cannot be evaluated at the start")

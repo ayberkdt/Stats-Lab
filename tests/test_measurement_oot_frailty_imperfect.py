@@ -368,6 +368,24 @@ class FrailtyLikelihoodTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fit_frailty_weibull(GROUPS, theta=-1.0)
 
+    def test_identical_times_do_not_claim_convergence_with_a_large_score(self) -> None:
+        """Six groups of three identical exact times: no false convergence.
+
+        The likelihood keeps rising with the variance and the evaluation is
+        refused beyond about ``theta = 70`` (the terms of a group underflow).
+        An earlier rule reported ``theta = 69.8862`` as converged with a
+        largest score of 8.07697; the flag must now follow the score.
+
+        References:
+            [EQ-MEAS-TRC-071].
+
+        """
+        groups = [[R(t, t)] * 3 for t in (0.3, 1.0, 2.0, 3.0, 0.7, 1.5)]
+        fit = fit_frailty_weibull(groups)
+        self.assertGreater(fit.gradient_norm, 1.0)
+        self.assertFalse(fit.converged)
+        self.assertFalse(fit.at_boundary)
+
 
 class FrailtyFitTests(unittest.TestCase):
     """Maximum-likelihood fit with the frailty variance."""
