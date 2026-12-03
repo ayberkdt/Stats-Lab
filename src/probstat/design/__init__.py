@@ -126,6 +126,13 @@ with three variance strata: the generalized-least-squares information, D
 criterion and fit in closed form and the expected mean squares of the balanced
 three-way layout.
 
+``split_plot_further_criteria`` (experimental) adds the E criterion (smallest
+eigenvalue of the information), the G criterion (largest prediction variance
+over a candidate region) and the c criterion (variance of a stated linear
+combination) of a split-plot design, and a coordinate exchange for the D
+criterion over split-split-plot layouts with whole-plot, sub-plot and run
+factors.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -975,6 +982,15 @@ from .split_plot_criteria import (
     split_split_plot_gls,
     split_split_plot_information,
 )
+from .split_plot_further_criteria import (
+    SplitPlotGResult,
+    SplitSplitPlotExchangeResult,
+    region_grid,
+    split_plot_c_criterion,
+    split_plot_e_criterion,
+    split_plot_g_criterion,
+    split_split_plot_exchange,
+)
 from .split_plot_kr import (
     ClassicalSplitPlotTest,
     CrossoverCarryoverFit,
@@ -1601,6 +1617,13 @@ __all__ = [
     "split_split_plot_d_criterion",
     "split_split_plot_gls",
     "split_split_plot_information",
+    "SplitPlotGResult",
+    "SplitSplitPlotExchangeResult",
+    "region_grid",
+    "split_plot_c_criterion",
+    "split_plot_e_criterion",
+    "split_plot_g_criterion",
+    "split_split_plot_exchange",
     "split_plot_coordinate_exchange",
     "split_plot_d_criterion",
     "split_plot_information",
