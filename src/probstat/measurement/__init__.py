@@ -383,6 +383,11 @@ from .clock_model import (
     ConvertedTime,
     fit_clock_model,
 )
+from .clock_steps import (
+    ExtrapolatedTime,
+    SteppedClockModel,
+    fit_stepped_clock_model,
+)
 from .consensus_correlated import (
     CorrelatedConsensus,
     correlated_consensus,
@@ -443,6 +448,19 @@ from .datasets import (
     ChannelSpec,
     CovarianceSidecar,
     MeasurementDataset,
+)
+from .date_forms import (
+    DayInterval,
+    OrdinalDate,
+    date_from_ordinal_date,
+    days_in_year,
+    format_ordinal_date,
+    format_reduced_date,
+    month_interval,
+    ordinal_date,
+    parse_ordinal_date,
+    parse_reduced_date,
+    year_interval,
 )
 from .dcc_io import (
     DCC_NAMESPACE,
@@ -1400,6 +1418,20 @@ from .unscented_smoother import (
 )
 
 __all__ = [
+    "ExtrapolatedTime",
+    "SteppedClockModel",
+    "fit_stepped_clock_model",
+    "DayInterval",
+    "OrdinalDate",
+    "date_from_ordinal_date",
+    "days_in_year",
+    "format_ordinal_date",
+    "format_reduced_date",
+    "month_interval",
+    "ordinal_date",
+    "parse_ordinal_date",
+    "parse_reduced_date",
+    "year_interval",
     "AlgorithmAResult",
     "ConcordanceInterval",
     "GwetAc1",

@@ -34832,6 +34832,42 @@ The output is a polynomial `P_a = c_a + sum_i l_ai w_i + sum_ij q_aij w_i w_j + 
 - Code: `measurement.rotation_uncertainty.propagate_through_links`, `measurement.rotation_uncertainty.PropagatedPoint`.
 - Source: derived here (Isserlis' theorem for the Gaussian fourth moment, a classical identity not read here and checked by the quadrature above).
 
+### EQ-MEAS-TIME-060 — ISO 8601 ordinal dates
+
+`doy(D) = (D - 1 January of Y) / 1 day + 1` for a date `D` of the year `Y`; the inverse is `D = 1 January of Y + (doy - 1) days`; the length of a year is `L(Y) = 366` if `4 | Y` and (`100 does not divide Y` or `400 | Y`), otherwise 365. Written as `YYYY-DDD` (extended) or `YYYYDDD` (basic) with the year in four digits and the day in three.
+
+- Domain: dates of the proleptic Gregorian calendar in the years 1 to 9999; `1 <= doy <= L(Y)`; the two layouts are never mixed and signs, spaces, other digit lengths and non-ASCII digits are refused.
+- Meaning: the calendar rules are classical and were written here from general knowledge, not read from the standard. They are checked exhaustively: for each of the 73414 days of 1900 to 2100 the year and day equal `date.timetuple().tm_yday` and the written text equals `strftime('%j')` in both layouts, reading it back and rebuilding the date from year and day return the day, the year length equals the distance of two 1 January dates for every year 1 to 9998 (and 365 for 9999), and day `L(Y)` is 31 December of every year 1 to 9999 while day `L(Y) + 1` is refused. Day 366 of 2023, day 000, day 367 and year 0000 are refused.
+- Code: `measurement.date_forms.ordinal_date`, `measurement.date_forms.date_from_ordinal_date`, `measurement.date_forms.parse_ordinal_date`, `measurement.date_forms.format_ordinal_date`, `measurement.date_forms.days_in_year`, `measurement.date_forms.OrdinalDate`.
+- Source: classical calendar rules, not read here; verified against the standard library `datetime`.
+
+### EQ-MEAS-TIME-061 — Dates of reduced precision as intervals of days
+
+`YYYY-MM` is the interval from the first to the last day of the month, `YYYY` from 1 January to 31 December of the year, and `YY` (a century) from 1 January of the year `100 YY` to 31 December of the year `100 YY + 99`; the number of days of the closed interval is `last - first + 1`.
+
+- Domain: months 01 to 12, years 0001 to 9999, centuries 01 to 99; the century 00 and the year 0000 are refused because they contain the year 0, and the basic layout `YYYYMM` is refused (it reads like `YYMMDD`). An interval has a reduced form only if it is exactly one month, one year or one century.
+- Meaning: the rules were written here from general knowledge and not read from the standard. Checked against `calendar.monthrange` for all 2412 months of 1900 to 2100 (first day, last day and length), the days of each year equal the sum of its twelve months, the centuries 19, 20 and 21 have 36524, 36525 and 36524 days (the year 2000 is a leap year, 1900 and 2100 are not) and their total equals the distance of their end dates, every sampled day of 1900 to 2100 lies in exactly its month, year and century interval, and writing an interval returns the text it was read from. A partial month, two months and one day are refused when written.
+- Code: `measurement.date_forms.parse_reduced_date`, `measurement.date_forms.format_reduced_date`, `measurement.date_forms.month_interval`, `measurement.date_forms.year_interval`, `measurement.date_forms.DayInterval`.
+- Source: classical calendar rules, not read here; verified against the standard library `calendar` and `datetime`.
+
+### EQ-MEAS-TIME-062 — Clock model with step adjustments
+
+`y(r) = T - r = a_k + rho x + (c / 2) x^2`, `x = r - r_0`, `k = #{s_j <= r}`; `theta = (a_0, ..., a_K, rho, c)`, `A_i = (e_(k(r_i)), x_i, x_i^2 / 2)`, `theta_hat = (A' S^-1 A)^-1 A' S^-1 y`, `Cov(theta_hat) = (A' S^-1 A)^-1`; the size of the step `j` is `a_j - a_(j-1)` with variance `C_jj + C_(j-1)(j-1) - 2 C_j(j-1)`.
+
+- Domain: strictly increasing step epochs `s_1 < ... < s_K` in readings of the relative clock, at least one comparison in every segment (a comparison at a step epoch belongs to the new segment), at least `K + 1 + degree` comparisons, `S` symmetric positive definite; rate and drift shared by all segments, so a step changes the offset only.
+- Meaning: derived here (the linear model with one indicator column per segment). With two steps (at 30000 s and 63500 s) and 14 comparisons the weighted and the generalised fit with a dense covariance, of degree 1 and 2, equal an exact rational solution (`fractions.Fraction`, explicit indicator design) to relative 5.9e-15 to 6.9e-15 for the parameters, 1.4e-14 for the covariance and 5.6e-14 for chi-squared. Exact data return the offsets, rate and drift to 1e-9 and the two step sizes `0.45` and `-0.28` s; the step-size uncertainty equals the exact difference variance at 1e-12. With no step epoch the fit equals `measurement.clock_model.fit_clock_model` (difference 0 in the parameters and the covariance, degrees 1 and 2). In 3000 seeded refits the z-score of the first step size has mean 0.0078, variance 1.017 and 0.9483 inside +-1.96.
+- Code: `measurement.clock_steps.fit_stepped_clock_model`, `measurement.clock_steps.SteppedClockModel`.
+- Source: derived here; checked by an exact rational solution, the existing clock model and the simulation.
+
+### EQ-MEAS-TIME-063 — Prediction error of an extrapolated time with a random-walk frequency
+
+`T* = r* + g*' theta_hat + E`, `Var(T* - r* - y(r*)) = g*' C g* + q h^3 / 3 + (1 + rho + c x*)^2 u_r^2`, `h = max(r_min - r*, r* - r_max, 0)`; the model error `E = integral_0^h B(s) ds` with `B` a random walk of intensity `q` (`Var B(s) = q s`) started at the frequency of the model at the nearest comparison, and `Var E = q integral_0^h integral_0^h min(s, t) ds dt = q h^3 / 3`.
+
+- Domain: `q >= 0` in 1/s (the variance of the frequency change per second); the future increments of the walk independent of the comparison errors; inside the span of the comparisons `h = 0` and the result is the parameter uncertainty alone. The model is that the polynomial holds on the span and the frequency departs from it by a random walk beyond the nearest comparison; the walk is not fitted from the data.
+- Meaning: derived here. The double integral of `min(s, t)` equals `h^3 / 3`; the exact variance of the trapezoid integral of a random walk on `n` steps is `q h^3 / 3 (1 - 1 / (4 n^2))` (rational arithmetic for `n = 8, 32, 128`). The parameter part equals `g' C g` of the exact dense GLS covariance at 1e-12, inside and beyond the span and in each segment, and the three parts add in quadrature to the total. In 3000 seeded refits (14 comparisons, two steps, `q = 3e-18` 1/s, a reading 40000 s beyond the last comparison with `u_par = 3.88 ms` and `u_model = 8.00 ms`) the z-score has mean 0.0095, variance 1.016 and covers 0.9453 against 0.95 (Monte Carlo standard error 0.0040); with the parameter uncertainty alone the variance is 5.33 and the coverage 0.598.
+- Code: `measurement.clock_steps.SteppedClockModel.to_absolute`, `measurement.clock_steps.ExtrapolatedTime`.
+- Source: derived here (the covariance of an integrated random walk, a classical identity not read here and checked by the exact discretisation and the simulation).
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
