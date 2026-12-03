@@ -102,6 +102,13 @@ from .conformity import (
     normal_value_of_information,
     specific_conformity_risks_relative_noise,
 )
+from .conformity_ellipsoid import (
+    Ellipsoid,
+    EllipsoidProbability,
+    EllipsoidSpecificRisk,
+    ellipsoid_probability,
+    ellipsoid_specific_risk,
+)
 from .conformity_lot import (
     BoxProbability,
     LotGlobalRisks,
@@ -151,6 +158,15 @@ from .conformity_regions import (
     region_specific_risk,
 )
 from .conformity_report import RequirementReport, requirement_report
+from .conformity_retest import (
+    RetestCosts,
+    RetestProblem,
+    RetestRegion,
+    RetestValue,
+    retest_costs,
+    retest_region,
+    retest_value,
+)
 from .conformity_stopping import (
     DiscreteConformityProblem,
     DiscreteStoppingPlan,
@@ -520,6 +536,18 @@ __all__ = [
     "region_global_risks",
     "region_probability",
     "region_specific_risk",
+    "Ellipsoid",
+    "EllipsoidProbability",
+    "EllipsoidSpecificRisk",
+    "ellipsoid_probability",
+    "ellipsoid_specific_risk",
+    "RetestCosts",
+    "RetestProblem",
+    "RetestRegion",
+    "RetestValue",
+    "retest_costs",
+    "retest_region",
+    "retest_value",
     "BoxProbability",
     "LotGlobalRisks",
     "LotModel",
