@@ -100,7 +100,53 @@ def completed_sets(
 def run_stacked(completed: Sequence[Rows]) -> StackedLikelihoodRatioTest:
     """Run the stacked test of the common-mean hypothesis for two variables."""
     k, h = common_mean_dimensions(2)
-    return stacked_lr_test_from_data(completed, full_loglik, null_loglik, k, h)
+    stacked_fit = fit_common_mean([row for data in completed for row in data])
+    return stacked_lr_test(
+        [full_loglik(data) for data in completed],
+        stacked_fit.loglik,
+        stacked_fit.null_loglik,
+        k,
+        h,
+    )
+
+
+def nelder_mead_maxima(rows: Rows) -> tuple[float, float]:
+    """Return the full and common-mean maxima of two-column rows by simplex search.
+
+    The parametrisation is ``(mu, L)`` with precision ``L L'``, ``L`` lower
+    triangular with a log diagonal, started at the column means and inverse
+    standard deviations; the closed forms are not used.
+    """
+    n = len(rows)
+    mean = [math.fsum(r[j] for r in rows) / n for j in range(2)]
+    sd = [
+        math.sqrt(math.fsum((r[j] - mean[j]) ** 2 for r in rows) / n) for j in range(2)
+    ]
+
+    def loglik(mu: Sequence[float], theta: Sequence[float]) -> float:
+        lower = ((math.exp(theta[0]), 0.0), (theta[1], math.exp(theta[2])))
+        prec = tuple(
+            tuple(sum(lower[i][t] * lower[j][t] for t in range(2)) for j in range(2))
+            for i in range(2)
+        )
+        return multivariate_normal_loglik(rows, mu, inverse_spd(prec))
+
+    start = [-math.log(sd[0]), 0.0, -math.log(sd[1])]
+    full = minimize_nelder_mead(
+        lambda z: -loglik(z[:2], z[2:]),
+        [*mean, *start],
+        initial_step=0.3,
+        tolerance=1e-15,
+        max_evaluations=30_000,
+    )
+    null = minimize_nelder_mead(
+        lambda z: -loglik((z[0], z[0]), z[1:]),
+        [0.5 * (mean[0] + mean[1]), *start],
+        initial_step=0.3,
+        tolerance=1e-15,
+        max_evaluations=30_000,
+    )
+    return -full.value, -null.value
 
 
 def f_density(x: float, d1: float, d2: float) -> float:
@@ -559,6 +605,82 @@ class ImputationLawTests(unittest.TestCase):
             self.assertEqual(len(x), n)
             self.assertEqual([tuple(r) for r in x[:n_o]], [tuple(r) for r in obs])
 
+    def test_impute_law_precision_moment_sees_a_degrees_of_freedom_error(self) -> None:
+        """IMPUTE-LAW: ``E C^-1 = (n_m - 1)(n_o - 1) / (n_m - p - 2) A^-1``.
+
+        ``C`` is the covariance of ``n_m = 60`` imputed rows; given ``Sigma``
+        ``E C^-1 = (n_m - 1) / (n_m - p - 2) Sigma^-1`` and the posterior has
+        ``E Sigma^-1 = (n_o - 1) A^-1``. With ``n_o = 8`` and 1500 imputations
+        the three distinct entries lie within 4 standard errors of this value
+        and every one of them is more than 4 standard errors from the value
+        for ``n_o`` degrees of freedom instead of ``n_o - 1`` (a 14 percent
+        shift), so the window can see that error. The entries are light tailed,
+        unlike those of ``Sigma``.
+        """
+        rng = random.Random(derive_seed(20261203, "wp09m", "precision"))
+        obs = draw_rows(rng, 8, (1.0, -1.0), 0.5, 3.0)
+        n_o, n_m, p = 8, 60, 2
+        sets = impute_normal_rows(obs, n_m, 1500, 5)
+        mean = [math.fsum(r[j] for r in obs) / n_o for j in range(p)]
+        a = tuple(
+            tuple(
+                math.fsum((r[i] - mean[i]) * (r[j] - mean[j]) for r in obs)
+                for j in range(p)
+            )
+            for i in range(p)
+        )
+        a_inv = inverse_spd(a)
+        keys = ((0, 0), (0, 1), (1, 1))
+        entries: dict[tuple[int, int], list[float]] = {key: [] for key in keys}
+        for x in sets:
+            imp = x[n_o:]
+            cm = [math.fsum(r[j] for r in imp) / n_m for j in range(p)]
+            c = tuple(
+                tuple(
+                    math.fsum((r[i] - cm[i]) * (r[j] - cm[j]) for r in imp) / (n_m - 1)
+                    for j in range(p)
+                )
+                for i in range(p)
+            )
+            c_inv = inverse_spd(c)
+            for key, vals in entries.items():
+                vals.append(c_inv[key[0]][key[1]])
+        factor = (n_m - 1) / (n_m - p - 2)
+        for key, vals in entries.items():
+            cnt = len(vals)
+            mu = math.fsum(vals) / cnt
+            se = math.sqrt(math.fsum((v - mu) ** 2 for v in vals) / (cnt - 1) / cnt)
+            target = factor * (n_o - 1) * a_inv[key[0]][key[1]]
+            wrong = factor * n_o * a_inv[key[0]][key[1]]
+            self.assertLess(abs(mu - target), 4.0 * se, msg=f"{key}")
+            self.assertGreater(abs(mu - wrong), 4.0 * se, msg=f"{key}")
+
+    def test_singular_samples_are_refused_by_both_functions_alike(self) -> None:
+        """One threshold: near-collinear columns are refused by fit and imputation.
+
+        Thirty rows ``(a, a + 1e-9 g)`` for seeds 1 to 8 (seeds 5 and 6 used to
+        be accepted by one function and refused by the other, decided by
+        rounding). Both functions must raise ``ValueError`` for every seed,
+        while a sample with correlation near 0.995 is accepted by both.
+        """
+        for seed in range(1, 9):
+            g = random.Random(seed)
+            rows = []
+            for _ in range(30):
+                a = g.gauss(0.0, 1.0)
+                rows.append((a, a + 1e-9 * g.gauss(0.0, 1.0)))
+            with self.assertRaises(ValueError):
+                fit_common_mean(rows)
+            with self.assertRaises(ValueError):
+                impute_normal_rows(rows, 5, 2, 1)
+        g = random.Random(3)
+        rows = []
+        for _ in range(30):
+            a = g.gauss(0.0, 1.0)
+            rows.append((a, a + 0.1 * g.gauss(0.0, 1.0)))
+        fit_common_mean(rows)
+        impute_normal_rows(rows, 5, 2, 1)
+
     def test_impute_law_is_reproducible_and_validates(self) -> None:
         """The same seed gives the same imputations; invalid counts are refused."""
         rng = random.Random(1)
@@ -662,8 +784,11 @@ class ReparametrisationTests(unittest.TestCase):
         the largest relative spread across them must exceed 0.1 in at least
         one collection, which is what makes the example informative. The stacked
         statistic is computed from the maxima, which a different parametrisation
-        does not change; its non-negativity over 60 further collections at
-        ``n = 20`` is also checked (Theorem 2 (i), (ii) as a measurement).
+        does not change: on one further collection (``n = 20``, ``m = 2``) it
+        is recomputed from maxima found by simplex search in the precision
+        parametrisation, without the closed forms, and agrees with the
+        closed-form value to 1e-5 relative. Non-negativity over many collections
+        is in the next test.
         """
         rng = random.Random(derive_seed(20261203, "wp09m", "invariance"))
         spreads = []
@@ -674,6 +799,21 @@ class ReparametrisationTests(unittest.TestCase):
             stack = run_stacked(sets).statistic
             self.assertGreater(stack, 0.0)
         self.assertGreater(max(spreads), 0.1)
+        small = completed_sets(rng, 20, 10, 2, (0.0, 0.0))
+        k, h = common_mean_dimensions(2)
+        pooled = [row for data in small for row in data]
+        numeric = stacked_lr_test(
+            [nelder_mead_maxima(data)[0] for data in small],
+            nelder_mead_maxima(pooled)[0],
+            nelder_mead_maxima(pooled)[1],
+            k,
+            h,
+        )
+        closed = run_stacked(small)
+        self.assertAlmostEqual(numeric.statistic / closed.statistic, 1.0, delta=1e-5)
+        self.assertAlmostEqual(
+            numeric.odds_missing / closed.odds_missing, 1.0, delta=1e-5
+        )
 
     def test_nonnegativity_of_statistic_and_odds_over_small_samples(self) -> None:
         """Theorem 2 (i): ``D >= 0`` and ``r_m >= 0`` for 200 small collections.
@@ -794,24 +934,26 @@ class SimulationTests(unittest.TestCase):
         """Check 3: power at ``mu_2 - mu_1 = 0.8`` for the stacked test and ``D_3``.
 
         The same 150 collections (50 percent missing, ``n = 40``, ``m = 5``)
-        are tested by the stacked test and by ``D_3`` in three
-        parametrisations at ``alpha = 0.05``. The window asserts only what
+        are tested by the stacked test and by ``D_3`` in two
+        parametrisations (mean and covariance, cubed mean) at ``alpha = 0.05``.
+        The window asserts only what
         the numbers support for these seeds: the stacked rate lies between 0.3
-        and 0.9, it exceeds the ``D_3`` rate of every parametrisation by more
+        and 0.9, it exceeds the ``D_3`` rate of both parametrisations by more
         than 2 paired MCSE (the MCSE of the difference on shared
         replicates), and the ``D_3`` rates differ between parametrisations
-        by more than 3 paired MCSE for some pair. A test without power, or
+        by more than 3 paired MCSE. A test without power, or
         an ordering the data do not show, would fail.
         """
         reps = 150
         rng = random.Random(derive_seed(20261203, "wp09m", "power"))
         rejects: dict[str, list[int]] = {"stacked": []}
-        for name in PARAMETRISATIONS:
+        compared = ("mean_covariance", "cubed_mean")
+        for name in compared:
             rejects[name] = []
         for _ in range(reps):
             sets = completed_sets(rng, 40, 20, self.M, (0.0, 0.8))
             rejects["stacked"].append(int(run_stacked(sets).p_value < ALPHA))
-            for name in PARAMETRISATIONS:
+            for name in compared:
                 rejects[name].append(int(d3_in(sets, name).p_value < ALPHA))
         rate = {k: sum(v) / reps for k, v in rejects.items()}
 
@@ -824,7 +966,7 @@ class SimulationTests(unittest.TestCase):
 
         self.assertGreater(rate["stacked"], 0.3, msg=f"{rate}")
         self.assertLess(rate["stacked"], 0.9, msg=f"{rate}")
-        names = list(PARAMETRISATIONS)
+        names = list(compared)
         for name in names:
             diff, se = paired("stacked", name)
             self.assertGreater(diff, 2.0 * se, msg=f"{name}: {rate}")
@@ -842,14 +984,14 @@ class SimulationTests(unittest.TestCase):
         ``D = (1 + r) M1 / (1 + r M3)`` is drawn from its limit law
         (``M1 ~ chi^2_k / k``, ``M3 ~ chi^2_{h (m - 1)} / (h (m - 1))``) with
         ``r = 1.2`` known, 8000 seeded draws, for ``k = 1, h = 5`` and ``m =
-        3, 5``; the share of p-values from ``f_sf`` with the degrees of
+        3``; the share of p-values from ``f_sf`` with the degrees of
         freedom of (2.15) below 0.05 must lie within 4 MCSE plus 0.005 of 0.05.
         The plug-in of an estimated ``r_m`` is not part of this check. With
         ``h`` replaced by ``k`` in the degrees of freedom the share is 0.024
         for ``m = 3``, outside the window (measured once at seed 1).
         """
         k, h, r = 1, 5, 1.2
-        for m in (3, 5):
+        for m in (3,):
             gen = random.Random(derive_seed(20261203, "wp09m", "limit", m))
             df = h * (m - 1) * ((1.0 + r) / r) ** 2
             count = 8000

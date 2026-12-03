@@ -59,8 +59,15 @@ independent routes in the tests.
 5. **The statistic is not named `D_4`.** The paper calls it `LRT-3` with the
    statistic `D_L^diamond` (the "robust MI LRT"); no source read here equates
    it with another label.
-6. **The worked model refuses singular samples.** `fit_common_mean` needs more
-   rows than columns and a positive-definite sample covariance.
+6. **The worked model refuses singular samples by one threshold.**
+   `fit_common_mean` needs more rows than columns, and both it and
+   `impute_normal_rows` scale the sample covariance to its correlation matrix
+   and raise `ValueError` when a variance is not positive or the smallest
+   squared Cholesky pivot is at most `1e-12`. The decision does not depend on
+   the scale or divisor, so the two functions agree: thirty rows
+   `(a, a + 1e-9 g)` for seeds 1 to 8 were decided by rounding before (seeds 5
+   and 6 were accepted by one function and refused by the other) and are all
+   refused by both now.
 
 ## Consequences
 
@@ -70,6 +77,18 @@ independent routes in the tests.
 - The odds of missing information `r_m` is estimated from all of `psi` under
   equal fractions of missing information, and its estimate is biased upward
   in small samples in the worked model (below).
+- Appendix A.6 of the paper prints the Wishart draw with "scale matrix S_obs"
+  (PDF page 34), which read literally under `E W = df * scale` is not the
+  posterior; the module uses the derived posterior scale `A^-1` and checks it
+  by moments (including the precision moment `E C^-1`, which would see a wrong
+  degrees of freedom).
+- The test is conservative at half missing in a larger independent run: a
+  reviewer's 3000-replicate simulation (own code, not in the repository) at
+  `n = 40`, `m = 5` rejected 0.038 (error 0.0035) of true nulls at nominal 0.05
+  with 50 percent missing, and 0.046 with 30 percent. The 300-replicate rates
+  of this ADR cannot resolve that. The upward bias of `r_m` at small `n` is
+  consistent with it: that run gave a mean `r_m` of 1.41 at `n = 40` against
+  1.2, and this ADR's own run 1.48.
 - The reference law is an approximation that ignores the uncertainty of the
   estimated `r_m`; the null rejection rates below are measured, not
   guaranteed.
@@ -80,7 +99,7 @@ independent routes in the tests.
 
 ## Verification evidence
 
-All numbers are from `tests/test_measurement_imputation_stacked_lr.py` (24
+All numbers are from `tests/test_measurement_imputation_stacked_lr.py` (26
 tests) or from running the test helpers with the same seeds; no roadmap
 fixture covers this test. Python 3.12 and 3.11 both pass.
 
@@ -115,7 +134,10 @@ fixture covers this test. Python 3.12 and 3.11 both pass.
   the rows missing and `m = 3`, `D_3` is 0.0821, -0.0361 and 0.0787 with the
   estimates averaged as mean and covariance, as cubed mean and covariance, and
   as mean and precision matrix, while the stacked statistic, which depends on the
-  maxima only, is 0.0912.
+  maxima only, is 0.0912. On a further collection (`n = 20`, `m = 2`) the
+  statistic and `r_m` recomputed from simplex maxima in the precision
+  parametrisation, without the closed forms, equal the closed-form values to
+  1.3e-14 and 2.6e-14 relative (the test asserts 1e-5).
 - **Agreement with `D_3` (check 2)**: the relative difference `|D / D_3 - 1|`
   at `n = 150`, `m = 20`, six seeded collections each, has mean 0.0076 and
   maximum 0.0188 at 4 percent missing, mean 0.0368 and maximum 0.0929 at 20
@@ -127,11 +149,13 @@ fixture covers this test. Python 3.12 and 3.11 both pass.
   percent of the rows missing and 0.0333 with 50 percent. Referring `d_hat`
   to `chi^2_1` without the factor `1 + r_m` rejects 0.120 and 0.163 of the
   time on the same replicates, so the window can fail. Both rates are within
-  1.3 Monte Carlo errors of nominal; the second is below it, and no claim is
+  1.32 Monte Carlo errors of nominal; the second is below it, and no claim is
   made about its direction.
-- **Limit law**: draws from the limit law of Theorem 4 with `r_m = 1.2`, `k = 1`,
-  `h = 5` (8000 each, error 0.0024) give a share of `F` p-values below 0.05 of
-  0.04925 for `m = 3` and 0.04800 for `m = 5`.
+- **Limit law**: 8000 draws from the limit law of Theorem 4 with `r_m = 1.2`,
+  `k = 1`, `h = 5`, `m = 3` (error 0.0024) give a share of `F` p-values below
+  0.05 of 0.04925 (the test uses `m = 3` only; with `h` replaced by `k` the
+  share is 0.024). A reviewer's quadrature over `M_3` gives 0.04933 for
+  `m = 3` and 0.04983 for `m = 5`.
 - **Odds of missing information**: for wholly missing rows the derived value
   is `r = n_mis / n_obs`, so `(1 + 1/m) r = 1.2` at half missing and `m = 5`.
   The mean estimate is 1.275 at `n = 100` (150 replicates, error 0.032) and 1.482
@@ -139,10 +163,15 @@ fixture covers this test. Python 3.12 and 3.11 both pass.
 - **Power (check 3)**: against `mu_2 - mu_1 = 0.8` at `n = 40`, half of the rows
   missing, `m = 5` and `alpha = 0.05` (150 shared collections), the stacked test
   rejects 0.480 (Monte Carlo error 0.041), `D_3` 0.367 (0.039) with mean and
-  covariance averaged, 0.233 (0.035) with the mean cubed and 0.380 (0.040) with
-  the precision matrix. The stacked rate exceeds them by 0.113, 0.247 and 0.100
-  with paired errors 0.031, 0.037 and 0.032; the `D_3` rates differ by 0.133 with
+  covariance averaged and 0.233 (0.035) with the mean cubed (the precision
+  parametrisation, 0.380 in an earlier version, is no longer in the test). The
+  stacked rate exceeds them by 0.113 and 0.247 with paired errors 0.031 and
+  0.037; the `D_3` rates differ by 0.133 with
   paired error 0.031 between the cubed-mean and the mean parametrisations.
-  This is one alternative at one size; no general ordering is claimed.
+  This is one alternative at one size; no general ordering is claimed. The
+  power is not size-adjusted: a reviewer's 600-collection null run (own code)
+  gave rejection rates of 0.037 for the stacked test and 0.050, 0.053 and 0.018
+  for `D_3` (mean and covariance, precision, cubed mean), so the stacked test
+  is the more conservative of the first three and still has more power.
 - Run time of the test file: see the hand-back (it depends on the load of the
   machine).

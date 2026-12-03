@@ -9263,8 +9263,10 @@ freedom). No code was copied.
 Kin Wai Chan and Xiao-Li Meng. "Multiple Improvements of Multiple Imputation
 Likelihood Ratio Tests." arXiv:1711.08822 [math.ST], version 3 of 30 December
 2021 (first submitted 23 November 2017): <https://arxiv.org/abs/1711.08822>.
-The arXiv page lists the related DOI 10.5705/ss.202019.0314 and does not name
-the journal; neither the DOI nor the publication was checked. Read from the
+The arXiv comments field says "To appear in Statistica Sinica" and the page
+lists the related DOI 10.5705/ss.202019.0314. This entry cites the arXiv
+version 3 text (2021), which is the version read; the year, volume and pages of
+the journal version were not read and the DOI was not resolved. Read from the
 text extraction of the PDF only: Sections 1 to 4.1 (equations 1.1 to 1.10, 2.1
 to 2.15, 3.1 and 3.2, Theorems 1 to 4, Algorithms 1 and 2, Table 1), Appendix
 A.1 and A.4 and the imputation procedure of Appendix A.6. Cited for the stacked

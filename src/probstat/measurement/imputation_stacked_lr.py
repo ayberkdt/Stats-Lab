@@ -23,9 +23,9 @@ the paper:
   degrees of freedom (2.15), the chi-square law over ``k`` when
   ``r_m = 0``, and the p-value ``1 - F(D)`` of Algorithm 1.
 
-The paper proves that the statistic is non-negative and invariant to a
-reparametrisation of ``psi`` (Theorem 1 and Theorem 2) and that ``r_m``
-is non-negative (Theorem 2(i)); those properties follow because only
+The paper states (Theorems 1 and 2, proofs not read) that the statistic is
+non-negative and invariant to a reparametrisation of ``psi`` and that
+``r_m`` is non-negative (Theorem 2(i)); those properties follow because only
 maximised log-likelihood values enter. Here they are checked on the worked
 model, not re-proved. The limit law of Theorem 4 and the choice of the
 approximation (2.15) are the paper's results, read in its Section 2.3; the
@@ -45,7 +45,9 @@ model and the odds ``r = n_mis / n_obs`` of its missing information. Each is
 checked in ``tests/test_measurement_imputation_stacked_lr.py`` by an
 independent route (a golden-section search of the profile likelihood, a
 random-perturbation search for the maximum, seeded moments of the draws, and
-the stacked log-likelihood evaluated row by row). The test of non-negativity,
+and the row-by-row log-likelihood of one sample; the odds
+``r = n_mis / n_obs`` is checked only by the mean of its estimate, which is
+biased upward at small ``n``). The test of non-negativity,
 of the agreement with ``D_3``, of the special cases and of the rejection
 rates are listed with their numbers in the ADR.
 
@@ -80,6 +82,7 @@ __all__ = [
 ]
 
 _ROUNDING_TOLERANCE = 1e-9
+_SINGULAR_TOLERANCE = 1e-12
 _LARGE_DF = 1e9
 
 Rows = Sequence[Sequence[float]]
@@ -108,7 +111,8 @@ class StackedLikelihoodRatioTest:
         df_denominator: ``h (m - 1) / f_m^2``, equation (2.15); ``inf`` for
             ``r_m = 0``.
         p_value: ``Pr[F_{k, df} > D]``, or ``Pr[chi^2_k > k D]`` for
-            ``r_m = 0``; one for ``D = 0``.
+            ``r_m = 0`` and also when ``df`` exceeds ``1e9`` (the limit of
+            ``F``, within 2e-8 relative at that point); one for ``D = 0``.
         notes: Messages about values clamped at zero for rounding.
 
     References:
@@ -464,6 +468,45 @@ def _normal_max_loglik(n: int, p: int, log_det: float) -> float:
     return -0.5 * n * (p * math.log(2.0 * math.pi) + log_det + p)
 
 
+def _require_well_conditioned(cov: tuple[tuple[float, ...], ...], name: str) -> None:
+    """Refuse a covariance matrix that is singular to working precision.
+
+    One threshold serves the whole module: the matrix is scaled to its
+    correlation form ``R = D^(-1/2) S D^(-1/2)``, and it is refused when a
+    diagonal entry of ``S`` is not positive or when the smallest squared
+    pivot of the Cholesky factor of ``R`` is at most ``1e-12``. The decision
+    does not depend on the scale of the columns or on the divisor of ``S``.
+
+    Args:
+        cov: Symmetric covariance or scatter matrix.
+        name: Label for messages.
+
+    Raises:
+        ValueError: If the matrix is not positive definite or its smallest
+            squared correlation pivot is at most ``1e-12``.
+
+    References:
+        [EQ-MEAS-QC-102]. No mathematical equation is evaluated.
+
+    """
+    p = len(cov)
+    if any(cov[i][i] <= 0.0 for i in range(p)):
+        raise ValueError(f"{name} has a non-positive variance")
+    corr = tuple(
+        tuple(cov[i][j] / math.sqrt(cov[i][i] * cov[j][j]) for j in range(p))
+        for i in range(p)
+    )
+    try:
+        lower = cholesky(corr)
+    except ValueError as exc:
+        raise ValueError(f"{name} is not positive definite") from exc
+    if min(lower[i][i] ** 2 for i in range(p)) <= _SINGULAR_TOLERANCE:
+        raise ValueError(
+            f"{name} is singular: a squared correlation pivot is at most "
+            f"{_SINGULAR_TOLERANCE:g}"
+        )
+
+
 def fit_common_mean(rows: Rows) -> CommonMeanFit:
     """Fit a multivariate normal sample, with and without a common mean.
 
@@ -486,7 +529,9 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
     Raises:
         ValueError: If the data are not rectangular, have fewer than two
             columns or no more rows than columns, or the sample covariance
-            is not positive definite.
+            is singular: not positive definite, or with a smallest squared
+            correlation pivot of at most ``1e-12`` (the one threshold of the
+            module, shared with :func:`impute_normal_rows`).
 
     References:
         [EQ-MEAS-QC-102]. Derived here and checked in the tests by a search
@@ -498,6 +543,7 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
     if p < 2 or n <= p:
         raise ValueError("need p >= 2 columns and more rows than columns")
     mean, cov = _mean_and_scatter(data)
+    _require_well_conditioned(cov, "sample covariance")
     precision = inverse_spd(cov)
     ones_p = [sum(precision[i][j] for j in range(p)) for i in range(p)]
     denominator = math.fsum(ones_p)
@@ -606,8 +652,9 @@ def impute_normal_rows(
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:
     """Draw ``m`` proper imputations of wholly missing rows of a normal sample.
 
-    The model is ``x_i ~ N_p(mu, Sigma)`` with the Jeffreys prior ``|Sigma|^
-    -(p+1)/2``. With ``A = sum (x_i - x_bar)(x_i - x_bar)'`` of the ``n_o``
+    The model is ``x_i ~ N_p(mu, Sigma)`` with the prior ``|Sigma|^
+    -(p+1)/2``, which the paper calls the multivariate Jeffreys prior.
+    With ``A = sum (x_i - x_bar)(x_i - x_bar)'`` of the ``n_o``
     observed rows, the posterior is ``Sigma^-1 ~ Wishart_p(n_o - 1, A^-1)``
     (so ``Sigma`` is inverse Wishart with mean ``A / (n_o - p - 2)``) and
     ``mu | Sigma ~ N_p(x_bar, Sigma / n_o)`` (derived here). For each draw the
@@ -626,15 +673,19 @@ def impute_normal_rows(
         ``m`` completed data sets of ``n_o + n_missing`` rows each.
 
     Raises:
-        ValueError: If a count is invalid or the scatter matrix is not
-            positive definite.
+        ValueError: If a count is invalid or the covariance of the observed
+            rows is singular by the threshold of
+            :func:`fit_common_mean` (smallest squared correlation pivot at
+            most ``1e-12``).
 
     References:
         [REF-CHAN-MENG-2021, Appendix A.6], [EQ-MEAS-QC-103]. The paper
         prints the three steps (a Wishart draw, a normal draw of the mean and
-        normal draws of the rows); the scale matrix of the Wishart law is
-        derived here because the extracted text does not fix its
-        parametrisation.
+        normal draws of the rows). PDF page 34 prints the Wishart law with
+        ``n_obs - 1`` degrees of freedom and "scale matrix S_obs", with
+        ``S_obs`` the sample covariance; read literally under ``E W = df *
+        scale`` that is not the posterior, so the scale ``A^-1`` derived here
+        is used instead.
 
     """
     data = _as_rows(observed, "observed")
@@ -644,6 +695,7 @@ def impute_normal_rows(
     if n_obs < p + 1:
         raise ValueError("need at least p + 1 observed rows")
     mean, cov = _mean_and_scatter(data)
+    _require_well_conditioned(cov, "observed-row covariance")
     scatter = tuple(tuple(n_obs * v for v in row) for row in cov)
     scale = inverse_spd(scatter)
     stream = RandomStream(seed)
