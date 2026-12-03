@@ -78,20 +78,31 @@ derivative and the refusal rules are derived here.
    second check runs on every step on which `g` stays positive at both ends and
    the rate goes from negative to non-negative: the minimum `m` of the cubic
    Hermite interpolant of `g` (values and rates at both ends) is compared with
-   the band `b = grazing_tolerance max(g_n, g_(n+1))`; `|m| <= b` raises
-   `NonTransversalEventError` (a touch), and `m < -b` raises the new
+   the local band `b = grazing_tolerance max(g_n, g_(n+1))` and the global band
+   `B = grazing_tolerance g(t_0)`; `m < -b` raises the new
    `UnresolvedEventError` (two crossings closer than the step, or a graze the
-   step cannot resolve; the message says to reduce the step). A positive
-   minimum far from zero against the local values of `g` is not refused. The
+   step cannot resolve; the message says to reduce the step), and
+   `m <= max(b, B)` raises `NonTransversalEventError` (a touch). The global band
+   was added after a second review: the local band alone is about
+   `1e-6 h^2` on a trough step, far below the lift of the discrete minimum by
+   the RK4 amplitude loss, and then touches were missed and a later root was
+   returned silently. A positive minimum far from zero against both scales is
+   not refused (`g = 1.05 + x`, minimum 2.4% of `g(t_0)`: no event). The cost of
+   the global band: `g = 1e7 (x + 1) + 1/2` (minimum `2.5e-8` of `g(t_0)`) is
+   refused as a touch. The
    stationary points of the cubic are computed with the cancellation-free
    quadratic formula. A non-finite event value at a probe of the locator is
    reported as the event function's. Limits, documented in the module: a touch
    is detected only when the discrete minimum of the step falls inside the
-   band, and the amplitude loss of RK4 can lift it above (oscillator,
-   `g = 1 + x`, no detection at `h = 0.2` or `0.05`); the integration then ends
-   with `RuntimeError` at `max_steps` and no derivative is returned; with the
-   default `max_steps` this takes long, so set `max_steps` to the expected
-   horizon. Neither threshold is an accuracy statement.
+   larger of the two bands, and the amplitude loss of RK4 can lift it above
+   (oscillator, `g = 1 + x`, no detection at `h = 0.2` and coarser). A missed
+   touch then either ends with `RuntimeError` at `max_steps` (no later root;
+   with the default `max_steps` this takes long, so set `max_steps` to the
+   expected horizon) or, when `g` has a later crossing, **returns that later
+   root as the event** (`g = 1 + x - 1e-9 (t/pi)^20` at `h = 0.2`: `t*` near
+   `8.476`, the touch is near `pi`). Use a finer step. Neither threshold is an
+   accuracy statement; at the transversality threshold the sensitivity is
+   amplified by about `1/tol`.
 5. **Fixed-time sensitivity** `rk4_state_sensitivity` returns the grid states
    and the exact tangent of the discrete map at every grid point, with
    `initial_sensitivity` for a state that depends on `theta`. The record counts
@@ -123,7 +134,7 @@ derivative and the refusal rules are derived here.
 
 ## Verification evidence
 
-`tests/test_ode_event_sensitivity.py` (47 tests, AF-08 and further analytic
+`tests/test_ode_event_sensitivity.py` (49 tests, AF-08 and further analytic
 cases). Numbers come from the commands run for this change.
 
 - Exact discrete closed form (AF-08): for `x' = -theta x`, `theta = 2`,
@@ -185,8 +196,8 @@ cases). Numbers come from the commands run for this change.
   of transversal roots inside one step (`x'' = -x`, `g = x + 1 - 1e-3`,
   `h = 0.2`) gives the unresolved error and the message says to reduce the step;
   at `h = 0.05` the first root `t* = pi - acos(0.999)` is accepted. A positive
-  minimum far from zero (`g = 1e7 (x + 1) + 1/2`) is not refused (no event,
-  `RuntimeError`). Negative control: `g = x + 1.1 - 0.02 t` on `x'' = -x` dips
+  minimum far from zero (`g = 1.05 + x`) is not refused (no event,
+  `RuntimeError`), whereas `g = 1e7 (x + 1) + 1/2` is refused as a touch. Negative control: `g = x + 1.1 - 0.02 t` on `x'' = -x` dips
   to `0.037` near `pi` and crosses near `9.021`; it is accepted and
   `t*` agrees with bisection to `1e-7` (RK4 error `1.2e-8`) and `dt*/dtheta`
   with the implicit-function value to `1e-6`. A user event gradient with a zero
@@ -199,9 +210,15 @@ cases). Numbers come from the commands run for this change.
   `x' = -theta (x - a)`, `a = 0.5 - 1e-9`, `h = 0.05`, `"flow"`:
   `-5.00751113062797` against `-t*/theta = -5.007529664596617` (relative error
   `-3.7e-6`), rate `-2.0e-9`.
-- Documented limit: `g = 1 + x` on `x'' = -x` (a touch at `x = -1`) is not
-  detected at `h = 0.2` or `0.05` (RK4 lifts the discrete minimum above the
-  band); the run ends with `RuntimeError` at `max_steps` (tested with 300).
+- Touches. `g = 1 + x` on `x'' = -x` (a touch at `x = -1`) is refused at
+  `h = 0.1, 0.07, 0.05, 0.03` (the local band alone missed all four, and
+  returned the later root `8.4758` for `g = 1 + x - 1e-9 (t/pi)^20` at
+  `h = 0.1` and `0.05`, and `9.1508` for `g = 1 + x - 1e-7 (t/pi)^12` at
+  `h = 0.1`; all three are now refused, the second one at `h = 0.05` as an
+  unresolved dip). Documented limit: at `h = 0.2` the same `g = 1 + x` ends in
+  `RuntimeError` at `max_steps` (tested with 300) and the `-1e-9 (t/pi)^20`
+  variant returns a root above `8` (tested). The slow crossings below are
+  unaffected, since a monotone `g` has no trough step.
 - Second analytic case, `x'' = -theta x` from `(1, 0)`, `theta = 1.3`: the
   fixed-time sensitivity at `t = 2` converges with slopes in (3.6, 4.6)
   (the leading error coefficient of `dv/dtheta` passes through zero near

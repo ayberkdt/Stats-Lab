@@ -58,12 +58,14 @@ Status and limits (ADR-0345, experimental inside a stable package)
       several events are not provided; the first sign change of ``g`` from
       positive to non-positive on the grid is the event.
     * A touch of zero is detected only on a step where the rate of ``g``
-      changes sign and the interpolated minimum comes within the tolerance of
-      zero. At a coarse step the RK4 amplitude error can lift the discrete
-      minimum above that band; the touch is then missed and the integration
-      runs to ``max_steps`` and raises ``RuntimeError`` (no wrong derivative
-      is returned, but with the default ``max_steps`` it takes long: set
-      ``max_steps`` to the horizon you expect).
+      changes sign and the interpolated minimum comes within a band of zero:
+      ``grazing_tolerance`` times the larger end value of ``g`` on the step,
+      or times ``g(t0)``, whichever is larger. A touch whose discrete minimum
+      the RK4 amplitude error lifts above both is missed. If ``g`` has a later
+      crossing, that later root is then returned as the event (a wrong event,
+      with the derivative of that root); if there is none, the integration
+      runs to ``max_steps`` and raises ``RuntimeError`` (with the default
+      ``max_steps`` this takes long: set it to the horizon you expect).
     * The right-hand side and the event must be written with arithmetic
       operators and :class:`~probstat.numerics.admath` functions for the
       automatic derivatives, or the caller supplies ``jacobian_y`` and
@@ -923,15 +925,20 @@ def rk4_event_sensitivity(
             ``-dg/dt <= tol * R`` with ``R`` the largest of the local scale
             ``|g_t| + sum_i |g_x,i v_i|`` of the terms of the rate at ``t*``
             and the absolute rates at the two ends of the step holding the
-            crossing. A refusal threshold, not an accuracy statement.
-        grazing_tolerance: Relative band, in units of the larger of the two
-            values of ``g`` at the ends of a step, around zero for the
+            crossing. A refusal threshold, not an accuracy statement: the
+            sensitivity is amplified by about ``1/tol`` at it (a transversal
+            crossing with a very small rate can be accepted with a very large
+            derivative).
+        grazing_tolerance: Half-width of the band around zero for the
             interpolated minimum of ``g`` on a step on which ``g`` does not
-            change sign: inside the band the step is refused as a touch;
-            below it as an unresolved pair of crossings.
+            change sign, in units of the larger of ``g(t0)`` and the larger
+            of the two end values of ``g`` on the step: inside the band the
+            step is refused as a touch; below it as an unresolved pair of
+            crossings.
         max_steps: Largest number of steps before giving up. A touch that the
-            step does not resolve (module docstring) is not detected and
-            ends here with ``RuntimeError``.
+            step does not resolve (module docstring) is not detected: a later
+            root of ``g`` is returned, or the integration ends here with
+            ``RuntimeError``.
 
     Returns:
         Event time and state, the sensitivities, and the work done.
@@ -983,6 +990,7 @@ def rk4_event_sensitivity(
     g, g_t, g_x, _ = model.event_data(t, y)
     if not (math.isfinite(g) and g > 0.0):
         raise ValueError(f"event function must be positive at the start, got {g!r}")
+    g_start = g
     rate = g_t + _dot(g_x, first[0])
     for steps in range(1, max_steps + 1):
         y_new, s_new = _rk4_step(model, t, y, s, first, h)
@@ -1010,18 +1018,20 @@ def rk4_event_sensitivity(
         if rate < 0.0 <= rate_new:
             low = _interior_minimum(h, g, g_new, rate, rate_new)
             band = graze * max(g, g_new)
+            global_band = graze * g_start
             if low is not None and low < -band:
                 raise UnresolvedEventError(
-                    f"g dips to {low!r} and returns inside one step "
+                    f"the interpolated g dips to {low!r} and returns inside one step "
                     f"[{t!r}, {t_new!r}]: two crossings closer than the step, "
                     "or a graze the step cannot resolve; reduce the step"
                 )
-            if low is not None and low <= band:
+            if low is not None and low <= max(band, global_band):
                 raise NonTransversalEventError(
                     "the event function comes within the tolerance band of "
                     f"zero without crossing it: the interpolated minimum {low!r} "
                     f"on [{t!r}, {t_new!r}] is within {graze!r} times the larger "
-                    f"end value {max(g, g_new)!r} of zero; no derivative is given"
+                    f"end value {max(g, g_new)!r} of the step, or times g(t0)="
+                    f"{g_start!r}, of zero; no derivative is given"
                 )
         t, y, s, first, g, rate = t_new, y_new, s_new, second, g_new, rate_new
     raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")

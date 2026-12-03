@@ -646,13 +646,24 @@ class Af08EventTests(unittest.TestCase):
         self.assertAlmostEqual(result.time_sensitivity[0], expected, delta=2e-3)
 
     def test_a_positive_minimum_far_from_zero_is_not_a_graze(self) -> None:
-        """``g = 1e7 (x + 1) + 1/2`` has minimum ``1/2``: no event, no refusal.
+        """``g = 1 + x + 0.05`` has minimum ``0.05`` (2.4% of ``g(t0)``).
 
-        The minimum is far from zero relative to the local values of ``g``, so
-        the integration just finds no event (``RuntimeError``), instead of a
-        message about touching zero.
+        Far from zero against both the local values of ``g`` and ``g(t0)``, it
+        is not refused: the integration just finds no event (``RuntimeError``).
+        By contrast ``g = 1e7 (x + 1) + 1/2`` (minimum ``0.5``, ``2.5e-8`` of
+        ``g(t0)``) is within ``1e-6 g(t0)`` of zero and is refused as a touch;
+        the global band trades that case for the detection of real touches.
         """
         with self.assertRaises(RuntimeError):
+            rk4_event_sensitivity(
+                oscillator_rhs,
+                lambda t, x, th: 1.05 + x[0],
+                [1.0],
+                [1.0, 0.0],
+                step=0.05,
+                max_steps=400,
+            )
+        with self.assertRaises(NonTransversalEventError):
             rk4_event_sensitivity(
                 oscillator_rhs,
                 lambda t, x, th: 1e7 * (x[0] + 1.0) + 0.5,
@@ -699,24 +710,76 @@ class Af08EventTests(unittest.TestCase):
         self.assertAlmostEqual(result.time, t_star, delta=1e-7)  # RK4 error 1.2e-8
         self.assertAlmostEqual(result.time_sensitivity[0], -f_theta / f_t, delta=1e-6)
 
-    def test_an_unresolved_touch_runs_to_max_steps(self) -> None:
-        """Documented limit: a touch the step does not resolve is not detected.
+    def test_a_touch_of_a_resolvable_step_is_refused(self) -> None:
+        """``g = 1 + x`` on ``x'' = -x`` touches zero at ``x = -1``.
 
-        ``g = 1 + x`` on ``x'' = -x`` touches zero at ``x = -1``, but the RK4
-        amplitude loss lifts the discrete minimum above the tolerance band, so
-        the integration ends with ``RuntimeError`` at ``max_steps`` (no wrong
-        derivative is returned).
+        The RK4 amplitude loss lifts the discrete minimum by far more than
+        ``1e-6`` of the local values of ``g``, but not above ``1e-6 g(t0)``:
+        the touch is refused at these steps.
         """
-        for h in (0.2, 0.05):
-            with self.assertRaises(RuntimeError):
+        for h in (0.1, 0.07, 0.05, 0.03):
+            with self.assertRaises(NonTransversalEventError):
                 rk4_event_sensitivity(
                     oscillator_rhs,
                     lambda t, x, th: 1.0 + x[0],
                     [1.0],
                     [1.0, 0.0],
                     step=h,
-                    max_steps=300,
+                    max_steps=400,
                 )
+
+    def test_a_touch_before_a_later_crossing_is_not_skipped(self) -> None:
+        """A near-touch near ``pi`` must not be passed over for a later root.
+
+        ``g = 1 + x - 1e-9 (t/pi)^20`` is positive near ``pi`` (minimum about
+        ``1e-9`` there) and crosses only near ``8.476``; at ``h = 0.1`` and
+        ``0.05`` the step minimum is within ``1e-6 g(t0)`` and the touch is
+        refused instead of returning the later root. With
+        ``-1e-7 (t/pi)^12`` the dip is real at ``h = 0.1``.
+        """
+
+        def late(t: float, x: Sequence[float], th: Sequence[float]) -> float:
+            """Return ``1 + x - 1e-9 (t/pi)^20``."""
+            return 1.0 + x[0] - 1e-9 * (t / math.pi) ** 20  # type: ignore[no-any-return]
+
+        def deep(t: float, x: Sequence[float], th: Sequence[float]) -> float:
+            """Return ``1 + x - 1e-7 (t/pi)^12``."""
+            return 1.0 + x[0] - 1e-7 * (t / math.pi) ** 12  # type: ignore[no-any-return]
+
+        for h in (0.1, 0.05):
+            with self.assertRaises(NonTransversalEventError):
+                rk4_event_sensitivity(
+                    oscillator_rhs, late, [1.0], [1.0, 0.0], step=h, max_steps=400
+                )
+        with self.assertRaises(NonTransversalEventError):
+            rk4_event_sensitivity(
+                oscillator_rhs, deep, [1.0], [1.0, 0.0], step=0.1, max_steps=400
+            )
+
+    def test_a_touch_that_a_coarse_step_cannot_resolve_is_missed(self) -> None:
+        """Documented limit, at ``h = 0.2``: the discrete minimum is too high.
+
+        ``g = 1 + x`` ends in ``RuntimeError`` at ``max_steps``; with a later
+        crossing (``-1e-9 (t/pi)^20``) the later root, near ``8.476``, is
+        returned although the touch is near ``pi``. Use a finer step.
+        """
+        with self.assertRaises(RuntimeError):
+            rk4_event_sensitivity(
+                oscillator_rhs,
+                lambda t, x, th: 1.0 + x[0],
+                [1.0],
+                [1.0, 0.0],
+                step=0.2,
+                max_steps=300,
+            )
+        result = rk4_event_sensitivity(
+            oscillator_rhs,
+            lambda t, x, th: 1.0 + x[0] - 1e-9 * (t / math.pi) ** 20,
+            [1.0],
+            [1.0, 0.0],
+            step=0.2,
+        )
+        self.assertGreater(result.time, 8.0)
 
     def test_a_non_finite_event_value_is_blamed_on_the_event(self) -> None:
         """NaN from ``g`` inside the located step names the event function."""

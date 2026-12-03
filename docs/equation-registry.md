@@ -9470,9 +9470,9 @@ crossing. The crossing is refused unless `r < 0` and `-r > tol max(c, |r_n|,
 |r_(n+1)|)`. On a step with `g_n, g_(n+1) > 0` and `r_n < 0 <= r_(n+1)` let
 `m` be the minimum on `(0, 1)` of the cubic Hermite interpolant
 `g(theta) = h00 g_n + h10 h r_n + h01 g_(n+1) + h11 h r_(n+1)`, and
-`b = tol_g max(g_n, g_(n+1))`: the step is refused as a touch if
-`-b <= m <= b` and as an unresolved dip (two crossings closer than the step,
-or a graze the step cannot resolve) if `m < -b`.
+`b = tol_g max(g_n, g_(n+1))` and `B = tol_g g(t_0)`: the step is refused as
+an unresolved dip (two crossings closer than the step, or a graze the step
+cannot resolve) if `m < -b`, and as a touch if `-b <= m <= max(b, B)`.
 
 - Domain: `g(t_0) > 0`; defaults `tol = tol_g = 1e-6`.
 - Meaning: the first rule refuses a rate that is not negative or is tiny
@@ -9481,8 +9481,9 @@ or a graze the step cannot resolve) if `m < -b`.
   approach, whose rate shrinks together with its terms, is accepted. The
   second refuses a touch of zero (a double root such as `g = (x - c)^2`) and a
   pair of roots inside one step. The touch is found only when the step's
-  discrete minimum falls inside the band; the amplitude loss of RK4 can lift it
-  out, and the integration then ends at `max_steps`. Both are refusal
+  discrete minimum falls inside the larger band; the amplitude loss of RK4 can
+  lift it out (coarse steps), and the integration then returns a later root of
+  `g` if there is one and otherwise ends at `max_steps`. Both are refusal
   thresholds, not accuracy statements.
 - Code: `numerics.rk4_event_sensitivity`, `numerics.NonTransversalEventError`,
   `numerics.UnresolvedEventError`.
