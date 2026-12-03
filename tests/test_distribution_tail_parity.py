@@ -14,13 +14,19 @@ record with the ``probstat`` function and measures the log relative error
 with the absolute error ``-log10(|x - r|)`` used when ``|r|`` is zero or below
 the smallest normal double (a relative error is not meaningful there).
 
-The minimum LRE per function and region is declared in ``MINIMUM_LRE`` below,
-fixed before the first comparison was run. A record that falls short is not
-tuned away: it is listed in ``KNOWN_SHORTFALLS`` with the LRE measured on the
-first run, and the test asserts that it still falls short (so an improvement
-is noticed and the entry must be removed) and that it is not worse than the
-recorded value by more than half a digit (so a regression is noticed). The
-discrete ``ppf``/``isf`` values are integers and must match exactly.
+The minimum LRE per function and region is declared in ``MINIMUM_LRE`` below.
+The values were written into the first version of this file before any
+comparison was run and have not been changed since; the repository history
+cannot show that (the file entered in a single commit), so it is a statement,
+not evidence. A record that falls short is not tuned away: it is listed in
+``KNOWN_SHORTFALLS`` (keyed by family, function, parameters and argument, so
+that regenerating the data cannot shift it) with the LRE measured when it was
+found. The test asserts that it still falls short, so an improvement is
+noticed and the entry must be removed, and that its LRE stays within half a
+digit of the recorded value in either direction, so a partial repair that
+returns a finite but wrong value is noticed too. The discrete ``ppf``/``isf``
+values are integers and must match exactly. Every continuous inverse record
+also carries the residual of its stored root, which the test requires.
 
 References:
     [REF-NIST-DLMF-GAMMA], [REF-NIST-DLMF-BETA]. No new equation; each record
@@ -52,7 +58,8 @@ GENERATOR = (
 LRE_CAP = 15.95
 SMALLEST_NORMAL = 2.2250738585072014e-308
 
-# Minimum LRE per (function group, region). Declared before the first run.
+# Minimum LRE per (function group, region). Written before any comparison was
+# run (see the module docstring for what that claim can and cannot show).
 # Regions of an evaluation point: ``bulk`` when the smaller tail mass is at
 # least 1e-3, ``tail`` down to 1e-100, ``far`` below that. Regions of a
 # probability level p: ``bulk`` when min(p, 1-p) > 1e-6, ``tail`` when it is in
@@ -99,43 +106,119 @@ METHODS = {
     "isf": "isf",
 }
 
-# Records that fall short of their declared minimum: family, function and the
-# LRE measured on the first run (see the module docstring). All of them are
-# logcdf/logsf values whose probability underflows to zero in double precision
-# while its logarithm (about -2302.6 or a binomial/Poisson count) does not; the
-# generic ``log_cdf``/``log_sf`` of the families take the logarithm of the
-# underflowed probability and return minus infinity. The normal law is not
-# listed: it overrides both with a direct tail evaluation.
-KNOWN_SHORTFALLS: dict[str, tuple[str, str, float]] = {
-    "DT-0197": ("lognormal", "logcdf", 0.0),
-    "DT-0204": ("lognormal", "logsf", 0.0),
-    "DT-0251": ("lognormal", "logcdf", 0.0),
-    "DT-0258": ("lognormal", "logsf", 0.0),
-    "DT-0306": ("lognormal", "logsf", 0.0),
-    "DT-0348": ("gamma", "logsf", 0.0),
-    "DT-0395": ("gamma", "logsf", 0.0),
-    "DT-0442": ("gamma", "logcdf", 0.0),
-    "DT-0449": ("gamma", "logsf", 0.0),
-    "DT-0551": ("beta", "logcdf", 0.0),
-    "DT-0558": ("beta", "logsf", 0.0),
-    "DT-0647": ("student_t", "logcdf", 0.0),
-    "DT-0654": ("student_t", "logsf", 0.0),
-    "DT-0701": ("student_t", "logcdf", 0.0),
-    "DT-0708": ("student_t", "logsf", 0.0),
-    "DT-0750": ("weibull", "logsf", 0.0),
-    "DT-0797": ("weibull", "logsf", 0.0),
-    "DT-0844": ("weibull", "logcdf", 0.0),
-    "DT-0851": ("weibull", "logsf", 0.0),
-    "DT-0899": ("exponential", "logsf", 0.0),
-    "DT-0947": ("exponential", "logsf", 0.0),
-    "DT-0995": ("exponential", "logsf", 0.0),
-    "DT-1144": ("binomial", "logcdf", 0.0),
-    "DT-1150": ("binomial", "logcdf", 0.0),
-    "DT-1211": ("poisson", "logsf", 0.0),
-    "DT-1259": ("poisson", "logsf", 0.0),
-    "DT-1313": ("poisson", "logsf", 0.0),
-    "DT-1330": ("poisson", "logcdf", 0.0),
-    "DT-1373": ("poisson", "logsf", 0.0),
+# Records that fall short of their declared minimum, keyed by ``stable_key``,
+# with the LRE measured when they were found (see the module docstring). All
+# are ``logcdf``/``logsf`` values. LRE 0.0 means ``-inf`` where the exact value
+# is finite: the probability underflows to zero in double precision while its
+# logarithm does not. A positive LRE below the minimum is a point in or near the
+# subnormal band, where the probability keeps only a few digits and so does its
+# logarithm. The generic ``log_cdf``/``log_sf`` of the families take the logarithm
+# of the (underflowed or subnormal) probability. The normal law is not listed:
+# it overrides both with a direct tail evaluation.
+KNOWN_SHORTFALLS: dict[str, float] = {
+    "lognormal/logcdf/0.0,1.0/3.639576006810799e-30": 0.0,
+    "lognormal/logsf/0.0,1.0/2.747572789052031e+29": 0.0,
+    "lognormal/logcdf/0.0,1.0/2.3984472014847067e-17": 7.82,
+    "lognormal/logsf/0.0,1.0/4.169364242752443e+16": 7.82,
+    "lognormal/logcdf/0.0,1.0/2.557140291010708e-19": 0.0,
+    "lognormal/logsf/0.0,1.0/3.9106184495053676e+18": 0.0,
+    "lognormal/logcdf/2.0,0.25/3.227391583863675e-07": 0.0,
+    "lognormal/logsf/2.0,0.25/169171135.92947406": 0.0,
+    "lognormal/logcdf/2.0,0.25/0.0005170963883183191": 7.82,
+    "lognormal/logsf/2.0,0.25/105586.02083976303": 7.82,
+    "lognormal/logcdf/2.0,0.25/0.0001661604281522652": 0.0,
+    "lognormal/logsf/2.0,0.25/328586.96044711606": 0.0,
+    "lognormal/logcdf/-5.0,3.0/3.248478304353991e-91": 0.0,
+    "lognormal/logsf/-5.0,3.0/1.3975752801437692e+86": 0.0,
+    "lognormal/logcdf/-5.0,3.0/9.296470125600448e-53": 7.82,
+    "lognormal/logsf/-5.0,3.0/4.8835664665304905e+47": 7.82,
+    "lognormal/logcdf/-5.0,3.0/1.1266557977587842e-58": 0.0,
+    "lognormal/logsf/-5.0,3.0/4.029618438284106e+53": 0.0,
+    "gamma/logsf/0.1,1.0/2293.367989075904": 0.0,
+    "gamma/logsf/0.1,1.0/728.6412210663334": 7.82,
+    "gamma/logsf/0.1,1.0/912.6456270662438": 0.0,
+    "gamma/logsf/2.5,0.5/4627.842213047133": 0.0,
+    "gamma/logcdf/2.5,0.5/3.233407780583128e-128": 7.82,
+    "gamma/logsf/2.5,0.5/1492.9351679322076": 7.82,
+    "gamma/logcdf/2.5,0.5/3.233407780583128e-160": 0.0,
+    "gamma/logsf/2.5,0.5/1862.0107252230391": 0.0,
+    "gamma/logcdf/1000.0,8.0/4.799233925637274": 0.0,
+    "gamma/logsf/1000.0,8.0/610.3145074074904": 0.0,
+    "gamma/logcdf/1000.0,8.0/27.55029175755282": 7.82,
+    "gamma/logsf/1000.0,8.0/342.4719676423075": 7.82,
+    "gamma/logcdf/1000.0,8.0/21.904608957365443": 0.0,
+    "gamma/logsf/1000.0,8.0/377.7266972858018": 0.0,
+    "beta/logcdf/2.0,5.0/2.5819888974716112e-161": 7.82,
+    "beta/logcdf/2.0,5.0/2.5819888974716113e-201": 0.0,
+    "beta/logcdf/100.0,150.0/1.92482652231599e-11": 0.0,
+    "beta/logsf/100.0,150.0/0.9999999279830002": 0.0,
+    "beta/logcdf/100.0,150.0/0.00012147010970557664": 7.82,
+    "beta/logsf/100.0,150.0/0.9975369654244481": 7.82,
+    "beta/logcdf/100.0,150.0/1.92488118239136e-05": 0.0,
+    "beta/logsf/100.0,150.0/0.9992794896346849": 0.0,
+    "student_t/logcdf/1.5,0.0,1.0/-1.1245005997832135e+213": 7.82,
+    "student_t/logsf/1.5,0.0,1.0/1.1245005997832135e+213": 7.82,
+    "student_t/logcdf/1.5,0.0,1.0/-2.422663101134615e+266": 0.0,
+    "student_t/logsf/1.5,0.0,1.0/2.422663101134615e+266": 0.0,
+    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993376e+200": 0.0,
+    "student_t/logsf/5.0,0.0,1.0/1.5683925590993376e+200": 0.0,
+    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993378e+64": 7.82,
+    "student_t/logsf/5.0,0.0,1.0/1.5683925590993378e+64": 7.82,
+    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993377e+80": 0.0,
+    "student_t/logsf/5.0,0.0,1.0/1.5683925590993377e+80": 0.0,
+    "student_t/logcdf/30.0,2.0,0.5/-5.405323172652564e+33": 0.0,
+    "student_t/logsf/30.0,2.0,0.5/5.405323172652564e+33": 0.0,
+    "student_t/logcdf/30.0,2.0,0.5/-116454157537.95885": 7.82,
+    "student_t/logsf/30.0,2.0,0.5/116454157541.95885": 7.82,
+    "student_t/logcdf/30.0,2.0,0.5/-54053231726523.64": 0.0,
+    "student_t/logsf/30.0,2.0,0.5/54053231726527.64": 0.0,
+    "weibull/logsf/0.5,1.0/5301898.110478398": 0.0,
+    "weibull/logsf/0.5,1.0/542914.366512988": 7.82,
+    "weibull/logsf/0.5,1.0/848303.6976765437": 0.0,
+    "weibull/logsf/2.0,3.0/143.95577736564243": 0.0,
+    "weibull/logcdf/2.0,3.0/3e-160": 7.82,
+    "weibull/logsf/2.0,3.0/81.43368509298134": 7.82,
+    "weibull/logcdf/2.0,3.0/3e-200": 0.0,
+    "weibull/logsf/2.0,3.0/91.04562776310878": 0.0,
+    "weibull/logcdf/10.0,0.5/5e-101": 0.0,
+    "weibull/logsf/10.0,0.5/1.0844051544047668": 0.0,
+    "weibull/logcdf/10.0,0.5/5e-33": 7.82,
+    "weibull/logsf/10.0,0.5/0.9676238649779796": 7.82,
+    "weibull/logcdf/10.0,0.5/5e-41": 0.0,
+    "weibull/logsf/10.0,0.5/0.9894584741440777": 0.0,
+    "exponential/logsf/1.0/2302.5850929940457": 0.0,
+    "exponential/logsf/1.0/736.8272297580946": 7.82,
+    "exponential/logsf/1.0/921.0340371976183": 0.0,
+    "exponential/logsf/0.25/9210.340371976183": 0.0,
+    "exponential/logsf/0.25/2947.3089190323785": 7.82,
+    "exponential/logsf/0.25/3684.1361487904733": 0.0,
+    "exponential/logsf/1024.0/2.2486182548769977": 0.0,
+    "exponential/logsf/1024.0/0.7195578415606393": 7.82,
+    "exponential/logsf/1024.0/0.8994473019507991": 0.0,
+    "exponential/logsf/1.3064201766302604e-200/1.762514950537018e+203": 0.0,
+    "exponential/logcdf/1.3064201766302604e-200/7.6545051729020975e-121": 7.82,
+    "exponential/logsf/1.3064201766302604e-200/5.640047841718458e+202": 7.82,
+    "exponential/logcdf/1.3064201766302604e-200/7.654505172902097e-201": 0.0,
+    "exponential/logsf/1.3064201766302604e-200/7.050059802148072e+202": 0.0,
+    "binomial/logcdf/1000,0.999/0": 0.0,
+    "binomial/logcdf/1000,0.999/569": 0.0,
+    "binomial/logcdf/1000,0.999/794": 0.0,
+    "binomial/logcdf/1000,0.999/828": 8.98,
+    "poisson/logsf/0.01/90": 4.8,
+    "poisson/logsf/0.01/110": 0.0,
+    "poisson/logsf/0.01/251": 0.0,
+    "poisson/logsf/3.5/229": 5.41,
+    "poisson/logsf/3.5/272": 0.0,
+    "poisson/logsf/3.5/562": 0.0,
+    "poisson/logsf/100.0/684": 6.36,
+    "poisson/logsf/100.0/777": 0.0,
+    "poisson/logsf/100.0/1363": 0.0,
+    "poisson/logcdf/1000.0/0": 0.0,
+    "poisson/logcdf/1000.0/16": 0.0,
+    "poisson/logcdf/1000.0/74": 7.05,
+    "poisson/logsf/1000.0/2435": 6.34,
+    "poisson/logsf/1000.0/2633": 0.0,
+    "poisson/logsf/1000.0/3818": 0.0,
 }
 
 # Records on which the probstat function raised, with the exception name.
@@ -206,6 +289,18 @@ def evaluate(record: dict[str, Any]) -> float:
     if "k" in record:
         return float(method(record["k"]))
     return float(method(record["p"]))
+
+
+def stable_key(record: dict[str, Any]) -> str:
+    """Return a key of a record that does not depend on its position.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    argument = record.get("x", record.get("k", record.get("p")))
+    values = ",".join(repr(value) for value in record["params"].values())
+    return f"{record['family']}/{record['function']}/{values}/{argument!r}"
 
 
 def point_key(record: dict[str, Any]) -> tuple[str, str, str]:
@@ -291,6 +386,7 @@ def measure_all() -> list[dict[str, Any]]:
     for record in records:
         row: dict[str, Any] = {
             "id": record["id"],
+            "key": stable_key(record),
             "family": record["family"],
             "function": record["function"],
             "region": region(record, masses),
@@ -368,6 +464,11 @@ class DistributionTailParityTests(unittest.TestCase):
         self.assertGreaterEqual(meta["min_agreement_digits"], 45)
         for record in records:
             self.assertGreaterEqual(record["agree_digits"], 45, record["id"])
+            if record["function"] in INVERSE_FUNCTIONS and (
+                record["family"] not in DISCRETE_FAMILIES
+            ):
+                # Residual of the stored root, independent of the iteration.
+                self.assertGreaterEqual(record["residual_log10"], 37, record["id"])
             self.assertEqual(record["digits"], meta["primary_digits"])
             self.assertIn(record["family"], CONSTRUCTORS)
             self.assertIn("scipy", record)
@@ -409,25 +510,29 @@ class DistributionTailParityTests(unittest.TestCase):
         unexpected: list[str] = []
         for row in self.rows:
             if "error" in row:
-                if KNOWN_ERRORS.get(row["id"]) != row["error"]:
+                if KNOWN_ERRORS.get(row["key"]) != row["error"]:
                     unexpected.append(f"{row['id']} raised {row['error']}")
                 continue
             need = threshold(row)
             if row["lre"] >= need:
-                if row["id"] in KNOWN_SHORTFALLS:
+                if row["key"] in KNOWN_SHORTFALLS:
                     unexpected.append(f"{row['id']} now meets {need}; remove it")
-            elif row["id"] not in KNOWN_SHORTFALLS:
+            elif row["key"] not in KNOWN_SHORTFALLS:
                 unexpected.append(
                     f"{row['id']} {row['family']} {row['function']} "
                     f"{row['region']}: LRE {row['lre']:.2f} < {need}"
                 )
             else:
-                family, function, measured = KNOWN_SHORTFALLS[row["id"]]
-                if (family, function) != (row["family"], row["function"]):
-                    unexpected.append(f"{row['id']} is not {family} {function}")
-                elif row["lre"] < measured - 0.5:
+                measured = KNOWN_SHORTFALLS[row["key"]]
+                if row["lre"] < measured - 0.5:
                     unexpected.append(
                         f"{row['id']} worsened: {row['lre']:.2f} < {measured:.2f}"
+                    )
+                elif row["lre"] > measured + 0.5:
+                    unexpected.append(
+                        f"{row['id']} changed to {row['lre']:.2f} from "
+                        f"{measured:.2f} but is still below {need}: a partial "
+                        "repair; update the entry"
                     )
         self.assertEqual(unexpected, [])
 
@@ -438,9 +543,9 @@ class DistributionTailParityTests(unittest.TestCase):
             [REF-NIST-DLMF-GAMMA]. No mathematical equation is evaluated.
 
         """
-        ids = {row["id"] for row in self.rows}
-        self.assertLessEqual(set(KNOWN_SHORTFALLS), ids)
-        self.assertLessEqual(set(KNOWN_ERRORS), ids)
+        keys = {row["key"] for row in self.rows}
+        self.assertLessEqual(set(KNOWN_SHORTFALLS), keys)
+        self.assertLessEqual(set(KNOWN_ERRORS), keys)
 
     def test_survival_function_is_not_one_minus_cdf_in_the_upper_tail(self) -> None:
         """The upper tail comes from ``sf``; ``1 - cdf`` would lose it.
@@ -536,7 +641,7 @@ class DistributionTailParityTests(unittest.TestCase):
                 if (
                     ref is not None
                     and ref < -700
-                    and record["id"] not in KNOWN_SHORTFALLS
+                    and row["key"] not in KNOWN_SHORTFALLS
                 ):
                     finite += 1
                     self.assertTrue(math.isfinite(row["value"]), record["id"])

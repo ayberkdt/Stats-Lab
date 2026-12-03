@@ -7,27 +7,35 @@ Run offline from the repository root::
 The script writes ``tests/data/distribution_tail_oracles.json``. The primary
 value of every record comes from mpmath evaluated at two working precisions
 (60 and 90 decimal digits); a record is kept only if the two precisions agree
-to at least 45 significant digits. SciPy is stored as a second, independent
-library value; it never decides a primary value.
+to at least 45 significant digits. That is precision stability, not proof of
+accuracy: two runs that follow the same path agree even when both are wrong.
+Every stored inverse therefore also carries a residual check, ``|T(x) - p| / p``
+evaluated at 90 digits at the stored (rounded) root, which must be below
+1e-42 plus the effect of that rounding.
+SciPy is stored as a second, independent library value; it never decides a
+primary value.
 
 The module imports nothing from ``probstat``. Parameter conventions are those
 of the ``probstat`` classes (read from their docstrings), mapped to the
 formulas below and to the SciPy keyword names recorded in each record.
 Quantiles are found by a bisection and a Newton polish written here, and the
-cumulative functions of the continuous families are cross-checked by
-integrating the density with mpmath quadrature (the smallest agreement is
-stored in the file header).
+``cdf`` and ``sf`` records of the continuous families (only those) are
+cross-checked by integrating the density with mpmath quadrature (the smallest
+agreement, at least 5 digits, is stored in the file header; it checks the
+formulas, not the precision). ``--output PATH`` writes elsewhere than the
+fixture, so the run can be repeated without touching the repository.
 
 References:
-    [REF-NIST-DLMF-BETA, Section 8.17], [REF-NIST-DLMF-GAMMA],
-    [REF-NIST-DLMF]. The formulas are standard closed forms written out in
-    the functions below; the precision sweep and the integration cross-check
-    are the independent evidence for them.
+    [REF-NIST-DLMF-BETA], [REF-NIST-DLMF-GAMMA], [REF-NIST-DLMF]. The
+    formulas are classical closed forms, not read from these sources, written
+    out in the functions below; the precision sweep, the residual check and the
+    integration cross-check are the evidence for them.
 
 """
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import math
@@ -51,6 +59,7 @@ MIN_AGREEMENT = 45
 STORED_DIGITS = 50
 OUTPUT = Path(__file__).resolve().parents[2] / "tests" / "data"
 OUTPUT = OUTPUT / "distribution_tail_oracles.json"
+RESIDUAL_LIMIT = mpf(10) ** -42
 
 PROBABILITY_GRID = (1e-300, 1e-12, 1e-6, 0.5, 1 - 1e-6, 1 - 1e-12)
 POINT_LEVELS = (
@@ -63,6 +72,13 @@ POINT_LEVELS = (
     # (about -2302.6) does not. Given as text because no double holds it.
     ("lower", "1e-1000"),
     ("upper", "1e-1000"),
+    # In and just above the subnormal band (logarithms lose digits there
+    # without reaching minus infinity) and where a squared or higher-order
+    # lower tail underflows although its argument does not.
+    ("lower", "1e-320"),
+    ("upper", "1e-320"),
+    ("lower", "1e-400"),
+    ("upper", "1e-400"),
 )
 FLOAT_MIN_NORMAL = 2.2250738585072014e-308
 
@@ -160,9 +176,11 @@ def _beta(a: Any, b: Any) -> Fns:
     """Return the beta law on ``(0, 1)``.
 
     References:
-        [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates the regularized
+        [REF-NIST-DLMF-BETA]. Evaluates the regularized
         incomplete beta function ``I_x(a, b)`` and, for the survival
-        function, ``I_(1-x)(b, a)`` (``1 - x`` is exact in mpmath), because the
+        function, ``I_(1-x)(b, a)`` (a classical identity, not read; ``1 - x`` is
+        rounded to the working precision, so it is 1 below about 1e-60 and
+        the survival function is then 1 to that precision), because the
         upper-limit form of the mpmath routine loses all digits in some tails.
 
     """
@@ -171,7 +189,7 @@ def _beta(a: Any, b: Any) -> Fns:
         """Return the log density.
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates ``(a-1) log x +
+            [REF-NIST-DLMF-BETA]. Evaluates ``(a-1) log x +
             (b-1) log(1-x) - log B(a, b)``.
 
         """
@@ -193,7 +211,7 @@ def _student_t(nu: Any, mu: Any, sigma: Any) -> Fns:
     """Return the location-scale Student t law with ``nu`` degrees of freedom.
 
     References:
-        [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates
+        [REF-NIST-DLMF-BETA]. Evaluates
         ``F(z) = I_{nu/(nu+z^2)}(nu/2, 1/2)/2`` for ``z <= 0``.
 
     """
@@ -218,8 +236,9 @@ def _student_t(nu: Any, mu: Any, sigma: Any) -> Fns:
         """Return ``P(T <= z)`` for ``z <= 0`` through the beta function.
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17]. See the factory; for an
-        argument above one half the complementary form (8.17.4) is used.
+            [REF-NIST-DLMF-BETA]. See the factory; for an
+        argument above one half the complementary form is used (a classical
+        identity, not read).
 
         """
         argument = nu / (nu + z * z)
@@ -234,7 +253,7 @@ def _student_t(nu: Any, mu: Any, sigma: Any) -> Fns:
         """Return the distribution function.
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17]. Symmetry about ``mu``.
+            [REF-NIST-DLMF-BETA]. Symmetry about ``mu``.
 
         """
         z = (x - mu) / sigma
@@ -244,7 +263,7 @@ def _student_t(nu: Any, mu: Any, sigma: Any) -> Fns:
         """Return the survival function.
 
         References:
-            [REF-NIST-DLMF-BETA, Section 8.17]. Symmetry about ``mu``.
+            [REF-NIST-DLMF-BETA]. Symmetry about ``mu``.
 
         """
         z = (x - mu) / sigma
@@ -315,7 +334,7 @@ FAMILIES: list[dict[str, Any]] = [
         "family": "lognormal",
         "factory": lambda p: _lognormal(p["mu"], p["sigma"]),
         "support": "positive",
-        "reach": 200,
+        "reach": 746,
         "regimes": [
             {"mu": 0.0, "sigma": 1.0},
             {"mu": 2.0, "sigma": 0.25},
@@ -328,7 +347,7 @@ FAMILIES: list[dict[str, Any]] = [
         "family": "gamma",
         "factory": lambda p: _gamma(p["shape"], p["rate"]),
         "support": "positive",
-        "reach": 1500,
+        "reach": 746,
         "regimes": [
             {"shape": 0.1, "rate": 1.0},
             {"shape": 2.5, "rate": 0.5},
@@ -341,7 +360,7 @@ FAMILIES: list[dict[str, Any]] = [
         "family": "beta",
         "factory": lambda p: _beta(p["alpha"], p["beta"]),
         "support": "unit",
-        "reach": 1500,
+        "reach": 746,
         "regimes": [
             {"alpha": 0.5, "beta": 0.5},
             {"alpha": 2.0, "beta": 5.0},
@@ -371,7 +390,7 @@ FAMILIES: list[dict[str, Any]] = [
         "family": "weibull",
         "factory": lambda p: _weibull(p["shape"], p["scale"]),
         "support": "positive",
-        "reach": 1500,
+        "reach": 746,
         "regimes": [
             {"shape": 0.5, "scale": 1.0},
             {"shape": 2.0, "scale": 3.0},
@@ -384,8 +403,13 @@ FAMILIES: list[dict[str, Any]] = [
         "family": "exponential",
         "factory": lambda p: _exponential(p["rate"]),
         "support": "positive",
-        "reach": 1500,
-        "regimes": [{"rate": 1.0}, {"rate": 0.25}, {"rate": 1024.0}],
+        "reach": 746,
+        "regimes": [
+            {"rate": 1.0},
+            {"rate": 0.25},
+            {"rate": 1024.0},
+            {"rate": 2.0**-664},
+        ],
         "scipy": lambda p: st.expon(scale=1.0 / p["rate"]),
         "scipy_params": lambda p: {"scale": 1.0 / p["rate"]},
     },
@@ -411,8 +435,10 @@ def _tail_solve(
     method with the exact density polishes it to the working precision, and a
     perturbation of 1e-30 on either side must straddle the mass. ``None`` is
     returned when the root lies outside the search range (the point is then
-    skipped; ``reach`` is chosen so that this happens only for roots that no
-    double can represent).
+    skipped; ``reach`` is 746 for the positive and unit supports, which spans
+    ``exp(-746)`` to ``exp(746)`` and so every normal or subnormal double, and
+    is wide enough for the real-line families, so that this happens only for
+    roots that no double can represent).
 
     References:
         [REF-NIST-DLMF]. Root finding on a monotone function; the caller
@@ -457,7 +483,9 @@ def _tail_solve(
         x -= step
         if support == "unit" and x > edge:
             return None
-        if abs(step) <= tol * abs(x) or abs(x) <= mpf(10) ** (-(digits + 20)):
+        if abs(step) <= tol * abs(x):
+            break
+        if support == "real" and abs(x) <= mpf(10) ** (-(digits + 20)):
             break
     else:
         if support == "unit":
@@ -487,6 +515,38 @@ def _inside(x: Any, support: str) -> bool:
     return bool(x > 0) and (support == "positive" or bool(x < 1))
 
 
+def _inverse_residual(make: Callable[[], Fns], text: str, p: float, upper: bool) -> int:
+    """Return ``-log10`` of the relative residual of a stored inverse.
+
+    The stored (rounded) root ``x`` is evaluated at 90 digits and the tail
+    function ``T`` of the smaller side is compared with its mass:
+    ``|T(x) - m| / m``. A root of zero is judged by the absolute residual.
+    Raises ``RuntimeError`` when the residual exceeds ``RESIDUAL_LIMIT`` plus
+    the effect of rounding the root to ``STORED_DIGITS`` digits.
+
+    References:
+        [REF-NIST-DLMF]. A residual test independent of how the iteration
+        stopped.
+
+    """
+    with mpmath.workdps(CHECK_DIGITS):
+        fns = make()
+        x = mpf(text)
+        exact = mpf(p)
+        small = exact <= mpf(1) / 2
+        mass = exact if small else 1 - exact
+        use_sf = upper if small else not upper
+        value = fns["sf" if use_sf else "cdf"](x)
+        residual = abs(value - mass) / (mass if x != 0 else 1)
+        # Rounding the root to 50 digits moves T by about 1e-50 * x f(x) / m
+        # (relative to the mass), so that sensitivity is allowed for.
+        sensitivity = abs(x) * mp.exp(fns["logpdf"](x)) / mass if x != 0 else 0
+        allowed = RESIDUAL_LIMIT + mpf(2) * mpf(10) ** -50 * sensitivity
+        if residual > allowed:
+            raise RuntimeError(f"inverse residual {residual} at {text} for p={p}")
+        return 999 if residual == 0 else int(-mp.log10(residual))
+
+
 def _quantile(
     fns: Fns, support: str, p: float | str, digits: int, reach: int, *, upper: bool
 ) -> Any:
@@ -494,7 +554,8 @@ def _quantile(
 
     References:
         [REF-NIST-DLMF]. Solves in the smaller tail so that no mass is lost
-        to cancellation; ``1 - p`` of a double is exact in mpmath.
+        to cancellation; for ``p`` above one half ``1 - p`` of a double is exact
+        in mpmath, and for ``p`` at most one half ``p`` itself is used.
 
     """
     exact = mpf(p)
@@ -739,6 +800,7 @@ def continuous_records(
                     )
                 if root is None or not _representable(float(root), support):
                     continue
+                before = len(collector.records)
                 collector.add(
                     function,
                     "p",
@@ -748,6 +810,11 @@ def continuous_records(
                     ),
                     getattr(frozen, function)(p),
                 )
+                if len(collector.records) > before:
+                    record = collector.records[-1]
+                    record["residual_log10"] = _inverse_residual(
+                        make, record["mpmath"], p, upper
+                    )
         quad_min = min(quad_min, _quad_check(spec, params, points))
         out.extend(collector.records)
         dropped += collector.dropped_items
@@ -994,9 +1061,9 @@ def discrete_records(case: dict[str, Any]) -> tuple[list[dict[str, Any]], list[s
     _, cdf, sf = _tables(case, PRIMARY_DIGITS)
     ks = {0}
     with mpmath.workdps(PRIMARY_DIGITS):
-        for level in ("1e-1000", 1e-300, 1e-12, 0.3, 0.7):
+        for level in ("1e-1000", "1e-400", "1e-320", 1e-300, 1e-12, 0.3, 0.7):
             ks.add(_first(cdf, lambda v, lv=level: v >= mpf(lv)))
-        for level in (1e-12, 1e-300, "1e-1000"):
+        for level in (1e-12, 1e-300, "1e-320", "1e-400", "1e-1000"):
             ks.add(_first(sf, lambda v, lv=level: v <= mpf(lv)))
     ks.discard(-1)
     for k in sorted(ks):
@@ -1052,13 +1119,20 @@ def discrete_records(case: dict[str, Any]) -> tuple[list[dict[str, Any]], list[s
     return collector.records, collector.dropped_items
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Generate the data file and print a one-line summary.
+
+    Args:
+        argv: Command-line arguments; ``--output PATH`` selects the file to
+            write (default: the fixture under ``tests/data``).
 
     References:
         No mathematical equation is evaluated.
 
     """
+    parser = argparse.ArgumentParser(description="Generate tail oracle data.")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    output = parser.parse_args(argv).output
     mp.dps = PRIMARY_DIGITS
     records: list[dict[str, Any]] = []
     dropped: list[str] = []
@@ -1091,15 +1165,18 @@ def main() -> None:
         "conventions": {
             "ppf": "continuous: Q(p); discrete: smallest k with F(k) >= p",
             "isf": "continuous: S^-1(q); discrete: smallest k with S(k) <= q",
-            "levels": "p and q are exact doubles; 1 - p is exact",
+            "levels": "p and q are exact doubles; 1 - p is exact for p above one half",
+            "inverse_residual": (
+                "every continuous inverse: |T(x)-p|/p < 1e-42 at 90 digits"
+            ),
         },
     }
     lines = [json.dumps(record, separators=(",", ":")) for record in records]
     text = '{"meta":' + json.dumps(meta, separators=(",", ":")) + ',"records":[\n'
     text += ",\n".join(lines) + "\n]}\n"
-    OUTPUT.write_text(text, encoding="utf-8", newline="\n")
+    output.write_text(text, encoding="utf-8", newline="\n")
     sys.stdout.write(
-        f"wrote {len(records)} records to {OUTPUT} "
+        f"wrote {len(records)} records to {output} "
         f"(dropped {len(dropped)}, quadrature check >= {quad_min} digits)\n"
     )
 
