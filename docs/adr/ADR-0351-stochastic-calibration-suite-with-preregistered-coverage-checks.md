@@ -78,8 +78,11 @@ test checks it by Simpson quadrature. The AR(1) formula is derived below.
 8. **Harness corrections after the validation run** (no seed, size,
    estimator, nominal level, `M` or rule changed): the generators read their
    sample sizes from the case table, so the digest binds the sizes that run;
-   the digest also covers the declared pair and the constants of the
-   generators; the seed check refuses an undeclared duplicated case number;
+   the digest also covers the declared pair and four generator constants
+   (RQMC randomizations, rare-event probability, AR(1) coefficient, Pareto
+   shape), but not the normal quantile, the confidence level, the
+   importance-sampling proposal and threshold, the RQMC method name or the
+   estimator code, which the git commit pins; the seed check refuses an undeclared duplicated case number;
    fewer than two successful replicates give a reported failure, with the
    misses counted, instead of an exception before any file is written; the
    summary gained misses below and above, the coverage of the lowest quartile
@@ -117,7 +120,7 @@ test checks it by Simpson quadrature. The AR(1) formula is derived below.
 - C1's FAIL is fragile: the reviewer's independent 40000-replicate simulation
   gives a true coverage near 0.9355, at which the rule fails at `M = 1000`
   with probability 0.544 (computed for this record). C2 (true coverage near
-  0.8804) fails with certainty. See the report.
+  0.8804) passes with probability 1.5e-9 (computed for this record). See the report.
 
 ## Verification evidence
 
@@ -135,7 +138,7 @@ Commands run in the worktree on Python 3.12.1 (Windows) unless stated.
   empirical 0.115 are a figure only: the fourth moment is infinite, so the
   empirical SD has no valid Monte Carlo standard error.
 - `python -m pytest tests/test_stochastic_calibration.py -q -p no:cacheprovider`:
-  14 passed (about 15 s).
+  20 passed (about 10 s); Python 3.11.15 `unittest`: 20 OK.
 - Lint and types: `python -m ruff check` and `ruff format` on the script and
   the test; `MYPYPATH=src python -m mypy --strict
   benchmarks/stochastic_calibration.py`: no issues.

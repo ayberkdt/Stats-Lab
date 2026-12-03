@@ -86,7 +86,10 @@ digest changed; the digest of the table before that correction was not
 recorded in a committed file. A second, later change was a harness fix that
 leaves every seed, size and estimator as it was: the generators now read
 their sample sizes from ``CASES``, the declaration of the paired cases and
-the remaining constants were added to the digest, and a rerun of the
+four generator constants were added to the digest (not hashed: the normal
+quantile, the confidence level, the importance-sampling proposal and
+threshold, the RQMC method name and the estimator code, which the git
+commit pins), and a rerun of the
 validation partition reproduced the recorded per-replicate outputs
 exactly. Details and both digests are in
 ``docs/research/stochastic-calibration.md``.
@@ -802,7 +805,8 @@ def assert_disjoint_partitions(
             default.
 
     Raises:
-        ValueError: If two undeclared cases share a number, or if any two
+        ValueError: If two cases share a name, a declared pair has different
+            numbers, two undeclared cases share a number, or if any two
             blocks of different numbers or of different partitions overlap.
 
     References:
@@ -811,6 +815,17 @@ def assert_disjoint_partitions(
 
     """
     table = PARTITION_BASE if bases is None else bases
+    names = [spec.name for spec in cases]
+    if len(set(names)) != len(names):
+        raise ValueError("two cases have the same name")
+    by_name = {spec.name: spec for spec in cases}
+    for first, second in PAIRED_CASES:
+        if (
+            first in by_name
+            and second in by_name
+            and by_name[first].number != by_name[second].number
+        ):
+            raise ValueError(f"declared pair {first}, {second} must share a number")
     owner: dict[int, str] = {}
     for spec in cases:
         other = owner.setdefault(spec.number, spec.name)
@@ -854,7 +869,7 @@ def run_replicates(spec: CaseSpec, partition: str, replicates: int) -> list[Repl
     for seed in seed_block(spec, partition, replicates):
         try:
             records.append(generator(seed))
-        except (ValueError, ArithmeticError):
+        except Exception:  # noqa: BLE001 - any raise is a failure, per protocol
             nan = math.nan
             records.append(Replicate(seed, nan, nan, nan, nan, True))
     return records
@@ -1016,8 +1031,11 @@ def protocol_fingerprint(replicates: int = RECORDED_REPLICATES) -> str:
     Returns:
         Hex digest of the case table (whose sample sizes the generators
         read), the seed bases, block size, rule constants, replicate count,
-        paired cases and the constants of the generators, so that a recorded
-        result can be tied to the protocol it was run under.
+        paired cases and four generator constants (RQMC randomizations,
+        rare-event probability, AR(1) coefficient, Pareto shape). The
+        normal quantile, the confidence level, the importance-sampling
+        proposal and threshold, the RQMC method name and the estimator code
+        are not hashed; the git commit pins them.
 
     References:
         No mathematical equation is evaluated.

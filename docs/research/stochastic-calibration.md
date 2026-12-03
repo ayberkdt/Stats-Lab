@@ -1,8 +1,9 @@
 # Stochastic calibration of Monte Carlo and quasi-Monte Carlo intervals
 
 This report records one run of `benchmarks/stochastic_calibration.py` on the
-validation seeds, under a protocol that is written at the top of that file
-before any run. The question for each case is narrow: when an estimator of
+validation seeds, under a protocol written at the top of that file. Its
+numbers were fixed before the validation run; a disclosure paragraph was
+added afterwards (see "Corrections to the harness"). The question for each case is narrow: when an estimator of
 the library reports a 95 percent interval for a quantity whose true value is
 known, how often does the interval contain it, and is the estimate unbiased
 within its Monte Carlo standard error? Nothing here certifies a method in
@@ -72,7 +73,7 @@ failures and were not rerun with other seeds or sizes.
   true coverage of about 0.9355 (95% interval [0.9331, 0.9379]) for this
   case. For a true coverage of 0.9355 the preregistered rule fails at
   `M = 1000` with probability 0.544 (exact binomial sum over the Wilson
-  verdict, computed for this report; 0.4202 and 0.6611 at the ends of that
+  verdict, computed for this report; 0.6611 and 0.4202 at the lower and upper ends of that
   interval), so about half of alternative seed sets would have passed C1.
   The shortfall is real but small, and a pass or a FAIL of C1 at `M = 1000`
   is close to a coin flip. The development run (200 replicates, coverage
@@ -82,7 +83,8 @@ failures and were not rerun with other seeds or sizes.
   and 2 above, and the coverage in the lowest quartile of the reported
   standard error is 0.544. The reviewer's 40000-replicate simulation gives a
   true coverage of about 0.8804 (95% interval [0.8772, 0.8835]), at which the
-  rule fails with certainty. The standardized errors have SD 1.31. The
+  rule passes with probability 1.5e-9 (computed for this report), that is,
+  it fails with probability above 1 - 1e-8. The standardized errors have SD 1.31. The
   analytic SD of the sample mean is 0.1225 and the empirical SD of the 1000
   replicate means is 0.115, but the fourth moment is infinite, so the
   empirical SD has no valid Monte Carlo standard error and the comparison is
@@ -174,8 +176,12 @@ corrections were made to the harness.
    gained the fields `misses_below`, `misses_above`,
    `coverage_lowest_se_quartile` and `standardized_error_count`, and the key
    `mean_reported_se` was renamed `rms_reported_se`, which is what it
-   always was. The digest now also covers the declared pair and the
-   constants used by the generators.
+   always was. The digest now also covers the declared pair and four generator
+   constants (RQMC randomizations, the rare-event probability, the AR(1)
+   coefficient and the Pareto shape). It does not hash the normal quantile,
+   the confidence level 0.95 (the generators do not read `nominal`), the
+   importance-sampling proposal and threshold, the RQMC method name or the
+   estimator code; the estimator code is pinned by the git commit.
 
 ### Digests
 

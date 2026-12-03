@@ -139,6 +139,16 @@ class SeedPartitionTests(unittest.TestCase):
         )
         sc.assert_disjoint_partitions()
 
+    def test_duplicate_names_and_split_pairs_are_refused(self) -> None:
+        """A repeated case name, or a declared pair with two numbers, raises."""
+        wald = BY_NAME["C3-rare-event-wald"]
+        with self.assertRaises(ValueError):
+            sc.assert_disjoint_partitions(cases=[*sc.CASES, sc.CASES[0]])
+        moved = dataclasses.replace(wald, number=99)
+        cases = [c for c in sc.CASES if c.name != wald.name] + [moved]
+        with self.assertRaises(ValueError):
+            sc.assert_disjoint_partitions(cases=cases)
+
     def test_unknown_partition_and_bad_count_are_refused(self) -> None:
         """An unknown partition or a block overflow raises ValueError."""
         spec = sc.CASES[0]
@@ -353,7 +363,7 @@ class FailedReplicateTests(unittest.TestCase):
         """All replicates fail: coverage 0, outcome FAIL, files written."""
 
         def raiser(seed: int) -> sc.Replicate:
-            raise ValueError("estimator failed")
+            raise RuntimeError("estimator failed")
 
         name = "C1-skewed-bounded-mean"
         with mock.patch.dict(sc.GENERATORS, {name: raiser}):
