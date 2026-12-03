@@ -183,7 +183,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `trigamma` | function | Return ``psi'(x)`` for ``x > 0``. |
 | `ulp_error` | function | Return ``\|value - reference\|`` in units in the last place of the reference. |
 | `value_and_gradient` | function | Return ``f(x)`` and ``grad f(x)`` from one vector-tangent evaluation. |
-| `value_and_hvp` | function | Return ``f(x)`` and ``H(x) v`` of a scalar function from one sweep. |
+| `value_and_hvp` | function | Return ``f(x)`` and ``H(x) v`` of a scalar function (at most one sweep). |
 | `value_and_vjp` | function | Return ``F(x)`` and ``J(x)' w`` from one recording and one sweep. |
 | `value_gradient_and_hessian` | function | Return ``f(x)``, its gradient and its Hessian by nested forward mode. |
 | `vector_jacobian_product` | function | Return ``w' J(x)`` of a vector function from one sweep. |

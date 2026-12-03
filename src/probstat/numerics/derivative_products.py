@@ -277,7 +277,7 @@ def value_and_hvp(
     x: Sequence[float],
     direction: Sequence[float],
 ) -> DerivativeProduct:
-    """Return ``f(x)`` and ``H(x) v`` of a scalar function from one sweep.
+    """Return ``f(x)`` and ``H(x) v`` of a scalar function (at most one sweep).
 
     A thin wrapper of :func:`~probstat.numerics.hessian_vector_product`,
     called unchanged; the wrapper reads the primal value of the output the
@@ -290,15 +290,17 @@ def value_and_hvp(
 
     Returns:
         A :class:`DerivativeProduct` with ``kind="hvp"``, ``value = f(x)``
-        and ``product = H v``; one function evaluation and one sweep.
+        and ``product = H v``; one function evaluation and at most one
+        sweep (none when the output does not depend on ``x``).
 
     Raises:
         ValueError: If ``direction`` has the wrong length or is not finite.
         AutodiffUnsupportedError: If the function does not support reverse
             variables.
         NonDifferentiableError: At a point with an unbounded derivative
-            (``sqrt(0)``) in any mode, and at a kink under
-            :func:`strict_kinks`.
+            (``x ** 0.5`` at 0), and at a kink under :func:`strict_kinks`.
+            ``admath.sqrt`` at 0 raises ``ZeroDivisionError`` here, because
+            the recording runs on duals.
 
     Equation:
         [EQ-AD-FOR-001].
@@ -323,7 +325,7 @@ def value_and_hvp(
     product = hessian_vector_product(recorded, x, direction)
     return DerivativeProduct(
         kind="hvp",
-        method="forward over reverse, one recording and one sweep",
+        method="forward over reverse, one recording and at most one sweep",
         value=float(cast(float, _primal(seen[0]))),
         product=product,
         function_evaluations=len(seen),
