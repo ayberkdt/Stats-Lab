@@ -852,19 +852,6 @@ from .split_plot import (
     split_plot_randomization_test,
     split_plot_reml,
 )
-from .split_plot_kr import (
-    ClassicalSplitPlotTest,
-    CrossoverCarryoverFit,
-    LagBalance,
-    SplitPlotEffectTest,
-    SplitPlotKRFit,
-    analyze_crossover_carryover,
-    analyze_split_plot_kr,
-    classical_split_plot_anova,
-    complete_permutation_design,
-    extra_period_design,
-    lag_balance,
-)
 from .split_plot_criteria import (
     SplitPlotCriterionResult,
     SplitSplitPlotFit,
@@ -878,6 +865,19 @@ from .split_plot_criteria import (
     split_split_plot_d_criterion,
     split_split_plot_gls,
     split_split_plot_information,
+)
+from .split_plot_kr import (
+    ClassicalSplitPlotTest,
+    CrossoverCarryoverFit,
+    LagBalance,
+    SplitPlotEffectTest,
+    SplitPlotKRFit,
+    analyze_crossover_carryover,
+    analyze_split_plot_kr,
+    classical_split_plot_anova,
+    complete_permutation_design,
+    extra_period_design,
+    lag_balance,
 )
 from .split_plot_optimal import (
     SplitPlotExchangeResult,
