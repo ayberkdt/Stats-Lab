@@ -492,6 +492,15 @@ from .calibration_nonlinear import (
     nonlinear_calibration_fit,
     nonlinear_inverse_prediction,
 )
+from .calibration_separate_covariance import (
+    EqualCovarianceTest,
+    SeparateCovarianceCoverageStudy,
+    SeparateCovarianceFit,
+    equal_covariance_test,
+    separate_covariance_coverage_study,
+    separate_covariance_fit,
+    separate_gain_inverse_prediction,
+)
 from .calibration_structural import (
     BayesianEivPosterior,
     ConditionalLaw,
@@ -3228,6 +3237,13 @@ __all__ = [
     "MatrixGainCoverageStudy",
     "MatrixGainFit",
     "MatrixGainInverse",
+    "EqualCovarianceTest",
+    "SeparateCovarianceCoverageStudy",
+    "SeparateCovarianceFit",
+    "equal_covariance_test",
+    "separate_covariance_coverage_study",
+    "separate_covariance_fit",
+    "separate_gain_inverse_prediction",
     "matrix_gain_coverage_study",
     "matrix_gain_fit",
     "matrix_gain_inverse_prediction",
