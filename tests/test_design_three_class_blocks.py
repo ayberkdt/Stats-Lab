@@ -15,7 +15,8 @@ independent of the code under test:
   purpose must be caught;
 * the eigenvalues of the information matrix and the efficiency factors are
   compared with the Jacobi eigenvalues of the dense matrix returned by
-  ``ibd_information_matrix`` on five designs, and with hand values;
+  ``ibd_information_matrix`` on seven designs (five products and two that
+  are not products, with unequal concurrences), and with hand values;
 * the variances of elementary contrasts of each class are compared with the
   quadratic form ``d' C^+ d`` of a Moore-Penrose inverse built from the Jacobi
   decomposition of the dense matrix, for every pair of treatments;
@@ -112,6 +113,30 @@ def _design(name: str) -> ThreeClassDesign:
         return rectangular_product_design([(0,), (1,)], 2, [(0, 1, 2)], 3)
     if name == "cube3":
         return cubic_product_design(_pairs(3, 2), 3)
+    if name == "3x4-lines":
+        # blocks of two cells: every pair in one row and every pair in one
+        # column, so lambda = (1, 1, 0) and the design is not a product
+        scheme = rectangular_scheme(3, 4)
+        pairs = [
+            (a, b)
+            for a, b in itertools.combinations(range(12), 2)
+            if scheme.classes[a][b] in (1, 2)
+        ]
+        return ThreeClassDesign(scheme, tuple(pairs), "3x4 lines")
+    if name == "cube3-lines":
+        # the 27 lines of the 3 x 3 x 3 cube, lambda = (1, 0, 0), not a product
+        lines = []
+        for fixed in itertools.product(range(3), repeat=2):
+            lines.append(
+                tuple(sorted(9 * t + 3 * fixed[0] + fixed[1] for t in range(3)))
+            )
+            lines.append(
+                tuple(sorted(9 * fixed[0] + 3 * t + fixed[1] for t in range(3)))
+            )
+            lines.append(
+                tuple(sorted(9 * fixed[0] + 3 * fixed[1] + t for t in range(3)))
+            )
+        return ThreeClassDesign(cubic_scheme(3), tuple(lines), "cube lines")
     raise KeyError(name)
 
 
@@ -406,8 +431,16 @@ class EfficiencyTests(unittest.TestCase):
         self.assertEqual(p.lambdas, (4, 2, 1))
 
     def test_information_eigenvalues_equal_the_jacobi_eigenvalues(self) -> None:
-        """Five designs, to 1e-12, with the multiplicities."""
-        for name in ("4x5", "3x4", "3x3", "2x3-rows", "cube3"):
+        """Seven designs, to 1e-12, with the multiplicities."""
+        for name in (
+            "4x5",
+            "3x4",
+            "3x3",
+            "2x3-rows",
+            "cube3",
+            "3x4-lines",
+            "cube3-lines",
+        ):
             design = _design(name)
             c = ibd_information_matrix(design.blocks, range(design.scheme.v))
             values, _ = _dense_eigen(c)
@@ -435,6 +468,18 @@ class EfficiencyTests(unittest.TestCase):
         # columns 2 - (2 - 1 + 4 - 2) / 6 = 3/2, interaction 2 - (2 - 1 - 2 + 1) / 6
         eff = _design("3x3").efficiency
         for got, want in zip(eff.factors, (1.0, 0.75, 1.0), strict=True):
+            self.assertAlmostEqual(got, want, delta=1e-15)
+        # non-product 3x4 lines, r = 5, k = 2, lambdas (1, 1, 0):
+        # rows 5 - (5 + 3 - 1) / 2 = 3/2, columns 5 - (5 - 1 + 2) / 2 = 2,
+        # interaction 5 - (5 - 1 - 1) / 2 = 7/2, over r = 5
+        eff = _design("3x4-lines").efficiency
+        for got, want in zip(eff.factors, (0.3, 0.4, 0.7), strict=True):
+            self.assertAlmostEqual(got, want, delta=1e-15)
+        # the 27 lines of the cube, r = k = 3, lambdas (1, 0, 0), s = 3:
+        # Krawtchouk eigenvalues of A_1 are 3, 0, -3 on one, two, three
+        # coordinates, so theta = 3 - (3 + (3, 0, -3)) / 3 = (1, 2, 3)
+        eff = _design("cube3-lines").efficiency
+        for got, want in zip(eff.factors, (1 / 3, 2 / 3, 1.0), strict=True):
             self.assertAlmostEqual(got, want, delta=1e-15)
         # harmonic mean over the v - 1 = 8 contrasts of the 4x5 design
         mean = 19 / (3 / (12 / 18) + 4 / (15 / 18) + 12 / (17 / 18))
@@ -474,8 +519,16 @@ class ContrastVarianceTests(unittest.TestCase):
     """Variances of elementary contrasts against a generalized inverse."""
 
     def test_every_pair_equals_the_pseudo_inverse_quadratic_form(self) -> None:
-        """Five designs, all pairs, relative 1e-12 (infinite when lost)."""
-        for name in ("4x5", "3x4", "3x3", "2x3-rows", "cube3"):
+        """Seven designs, all pairs, relative 1e-12 (infinite when lost)."""
+        for name in (
+            "4x5",
+            "3x4",
+            "3x3",
+            "2x3-rows",
+            "cube3",
+            "3x4-lines",
+            "cube3-lines",
+        ):
             design = _design(name)
             v = design.scheme.v
             c = ibd_information_matrix(design.blocks, range(v))
@@ -520,7 +573,7 @@ class ContrastVarianceTests(unittest.TestCase):
     def test_variance_factor_refusals(self) -> None:
         """Equal and out-of-range treatments raise ValueError."""
         design = _design("3x4")
-        for pair in ((1, 1), (-1, 2), (0, 12)):
+        for pair in ((1, 1), (-1, 2), (0, 12), (True, 2), (1.0, 2)):
             with self.assertRaises(ValueError):
                 design.variance_factor(*pair)
 
@@ -576,50 +629,82 @@ class RefusalTests(unittest.TestCase):
     """Designs that are not partially balanced, with the pair named."""
 
     @staticmethod
-    def _first_offending_pair(
-        blocks: list[tuple[int, ...]], scheme: AssociationScheme
-    ) -> tuple[tuple[int, int], tuple[int, int]]:
-        """Return the first pair that concurs unlike its class's first pair.
+    def _pair_counts(blocks: object) -> Counter[tuple[int, int]]:
+        """Count the concurrence of every pair in a list of blocks.
 
         Args:
-            blocks: The blocks.
-            scheme: The scheme.
+            blocks: Iterable of blocks.
 
         Returns:
-            The offending pair and the first pair of its class.
+            The concurrence of each pair ``(a, b)``, ``a < b``.
 
         References:
             [EQ-MEAS-DOE-142]. No mathematical equation is evaluated.
 
         """
         count: Counter[tuple[int, int]] = Counter()
-        for block in blocks:
+        for block in blocks:  # type: ignore[attr-defined]
             for a, b in itertools.combinations(sorted(block), 2):
                 count[(a, b)] += 1
-        first: dict[int, tuple[int, int]] = {}
-        for pair in itertools.combinations(range(scheme.v), 2):
-            cls = scheme.classes[pair[0]][pair[1]]
-            if cls not in first:
-                first[cls] = pair
-            elif count[pair] != count[first[cls]]:
-                return pair, first[cls]
-        raise AssertionError("no offending pair")
+        return count
 
-    def test_a_swapped_treatment_names_the_pair(self) -> None:
-        """Replace one treatment of one block; the named pair is the first."""
+    def _assert_names_a_changed_pair(
+        self,
+        original: ThreeClassDesign,
+        changed_blocks: list[tuple[int, ...]],
+    ) -> tuple[int, int]:
+        """Assert the check names a pair whose concurrence was really changed.
+
+        The oracle knows the original partially balanced design: the changed
+        pairs are those whose concurrence differs from the original one.
+        The offending pair must be one of them and the reference pair must
+        not (it carries the unchanged value of its class).
+
+        Args:
+            original: The partially balanced design that was perturbed.
+            changed_blocks: The perturbed blocks.
+
+        Returns:
+            The offending pair.
+
+        References:
+            [EQ-MEAS-DOE-142]. No mathematical equation is evaluated.
+
+        """
+        before = self._pair_counts(original.blocks)
+        after = self._pair_counts(changed_blocks)
+        pairs = itertools.combinations(range(original.scheme.v), 2)
+        changed = {p for p in pairs if before[p] != after[p]}
+        self.assertTrue(changed)
+        check = check_three_class(changed_blocks, original.scheme)
+        self.assertFalse(check.is_partially_balanced)
+        self.assertIsNone(check.parameters)
+        assert check.offending_pair is not None
+        assert check.reference_pair is not None
+        self.assertIn(check.offending_pair, changed)
+        self.assertNotIn(check.reference_pair, changed)
+        cls = original.scheme.classes
+        self.assertEqual(
+            cls[check.offending_pair[0]][check.offending_pair[1]],
+            cls[check.reference_pair[0]][check.reference_pair[1]],
+        )
+        return check.offending_pair
+
+    def test_a_swapped_treatment_names_a_changed_pair(self) -> None:
+        """Replace one treatment of one block, with the first pair broken too."""
         design = _design("3x4")
         blocks = [list(b) for b in design.blocks]
         # block 0 is the product of (0, 1) and (0, 1): cells 0, 1, 4, 5;
-        # replace cell 5 by cell 11, which the block did not hold
+        # replace cell 5 by cell 11, which the block did not hold. The pair
+        # (0, 5), the first of class 3, loses a concurrence, so a scan that
+        # compares with the first pair of the class would name an untouched
+        # pair.
         self.assertEqual(blocks[0], [0, 1, 4, 5])
         blocks[0][3] = 11
         rows = [tuple(b) for b in blocks]
+        pair = self._assert_names_a_changed_pair(design, rows)
         check = check_three_class(rows, design.scheme)
-        self.assertFalse(check.is_partially_balanced)
-        self.assertIsNone(check.parameters)
-        pair, ref = self._first_offending_pair(rows, design.scheme)
-        self.assertEqual(check.offending_pair, pair)
-        self.assertEqual(check.reference_pair, ref)
+        self.assertEqual(check.reference_pair is not None, True)
         self.assertTrue(
             any(f"treatments {pair[0]} and {pair[1]}" in m for m in check.violations)
         )
@@ -627,15 +712,98 @@ class RefusalTests(unittest.TestCase):
             ThreeClassDesign(design.scheme, tuple(rows))
         self.assertIn(f"treatments {pair[0]} and {pair[1]}", str(caught.exception))
 
+    def test_guide_example_names_a_changed_pair(self) -> None:
+        """The 4x5 design with cell 0 of block 0 replaced by cell 19."""
+        design = _design("4x5")
+        blocks = [list(b) for b in design.blocks]
+        self.assertEqual(blocks[0], [0, 1, 2, 5, 6, 7])
+        blocks[0][0] = 19
+        pair = self._assert_names_a_changed_pair(design, [tuple(b) for b in blocks])
+        self.assertEqual(pair, (0, 1))
+
+    def test_a_deviation_away_from_the_first_pair_is_named(self) -> None:
+        """A change that leaves the first pair of every class alone."""
+        design = _design("3x4")
+        blocks = [list(b) for b in design.blocks]
+        # the last block holds the cells of rows 1, 2 and columns 2, 3
+        self.assertEqual(blocks[-1], [6, 7, 10, 11])
+        blocks[-1][0] = 0
+        self._assert_names_a_changed_pair(design, [tuple(b) for b in blocks])
+
     def test_relabelled_treatments_fail_the_scheme(self) -> None:
         """Exchanging two labels of the 3x4 design moves pairs between classes."""
         design = _design("3x4")
         swap = {1: 4, 4: 1}
         blocks = [tuple(swap.get(t, t) for t in b) for b in design.blocks]
-        check = check_three_class(blocks, design.scheme)
-        self.assertFalse(check.is_partially_balanced)
-        pair, _ = self._first_offending_pair(blocks, design.scheme)
-        self.assertEqual(check.offending_pair, pair)
+        self._assert_names_a_changed_pair(design, blocks)
+
+    def test_relabelling_by_a_scheme_symmetry_is_accepted(self) -> None:
+        """Exchanging rows 0 and 1 of the grid keeps the design and the classes."""
+        design = _design("3x4")
+        swap = {t: (t + 4) % 8 if t < 8 else t for t in range(12)}
+        blocks = tuple(tuple(swap[t] for t in b) for b in design.blocks)
+        again = ThreeClassDesign(design.scheme, blocks)
+        self.assertEqual(again.parameters, design.parameters)
+        self.assertEqual(again.variance_factors, design.variance_factors)
+        # the transposition of a 3x3 grid exchanges classes 1 and 2
+        sq = _design("3x3")
+        swap3 = {3 * i + j: 3 * j + i for i in range(3) for j in range(3)}
+        moved = ThreeClassDesign(
+            sq.scheme, tuple(tuple(swap3[t] for t in b) for b in sq.blocks)
+        )
+        self.assertEqual(sq.parameters.lambdas, (1, 2, 1))
+        self.assertEqual(moved.parameters.lambdas, (2, 1, 1))
+
+    def test_zero_valency_or_multiplicity_is_refused(self) -> None:
+        """A class with no pairs, or an eigenspace of dimension 0."""
+        base = rectangular_scheme(2, 2)
+        merged = tuple(tuple(1 if c == 3 else c for c in row) for row in base.classes)
+        spaces = (
+            SchemeEigenspace("a", 1, (0, -1, 0)),
+            SchemeEigenspace("b", 1, (0, 1, 0)),
+            SchemeEigenspace("c", 1, (-2, -1, 0)),
+        )
+        with self.assertRaises(ValueError):
+            AssociationScheme(
+                "empty class", 4, merged, base.class_names, (2, 1, 0), spaces
+            )
+        zero = (
+            SchemeEigenspace("a", 0, (1, -1, -1)),
+            SchemeEigenspace("b", 2, (-1, 1, -1)),
+            SchemeEigenspace("c", 1, (-1, -1, 1)),
+        )
+        with self.assertRaises(ValueError):
+            AssociationScheme(
+                "zero multiplicity",
+                4,
+                base.classes,
+                base.class_names,
+                base.valencies,
+                zero,
+            )
+
+    def test_a_wrong_table_is_refused_by_the_design(self) -> None:
+        """A table with correct traces but wrong eigenvalues cannot be used."""
+        good = rectangular_scheme(3, 3)
+        rows, cols, inter = good.eigenspaces
+        wrong = AssociationScheme(
+            "wrong",
+            9,
+            good.classes,
+            good.class_names,
+            good.valencies,
+            (
+                SchemeEigenspace(rows.name, 2, (1, -1, -2)),
+                SchemeEigenspace(cols.name, 2, (0, 2, -2)),
+                inter,
+            ),
+        )
+        blocks = _design("3x3").blocks
+        with self.assertRaises(ValueError) as caught:
+            ThreeClassDesign(wrong, blocks)
+        self.assertIn("table", str(caught.exception))
+        # the correct table still works
+        self.assertEqual(ThreeClassDesign(good, blocks).parameters.lambdas, (1, 2, 1))
 
     def test_structural_refusals(self) -> None:
         """Unequal sizes, repeats, range errors, unequal replication."""
@@ -672,6 +840,9 @@ class RefusalTests(unittest.TestCase):
             [([(0, 0)], 3)],
             [([(0, 3)], 3)],
             [([()], 3)],
+            [([(0, 1.5)], 3), ([(0,)], 2)],
+            [([(0, 1)], 2.9), ([(0,)], 2)],
+            [([(0, 1)], True), ([(0,)], 2)],
         ):
             with self.assertRaises(ValueError):
                 product_blocks(bad)  # type: ignore[arg-type]

@@ -17,7 +17,8 @@ with three classes and the designs that are partially balanced on them:
   here by matrix products [EQ-MEAS-DOE-140];
 * the check that a list of blocks is partially balanced on a scheme: equal
   block size and replication, and one concurrence for every class, with the
-  first offending pair named when a class has two [EQ-MEAS-DOE-142];
+  a pair whose concurrence differs from the most common one of its class named
+  when a class has two values [EQ-MEAS-DOE-142];
 * for such a design, the three nonzero eigenvalues of the information matrix
   from the eigenvalues of the scheme, the three efficiency factors and the
   variance of an elementary contrast of each class, in exact rational
@@ -27,9 +28,10 @@ with three classes and the designs that are partially balanced on them:
   used on all three coordinates [EQ-MEAS-DOE-145].
 
 What is derived here: the intersection numbers of the rectangular scheme
-(Kronecker products of the one-dimensional relations), the eigenvalue
-formulas, the idempotent form of the projection of an elementary contrast on
-an eigenspace, the efficiency factors and the contrast variances, and the
+(Kronecker products of the one-dimensional relations), the eigenvalues of the
+rectangular scheme and of the information matrix, the idempotent form of the
+projection of an elementary contrast on an eigenspace, the efficiency
+factors and the contrast variances, and the
 concurrences of a product design. What is classical and was not read: the
 Bose-Mesner algebra of a commutative association scheme, the Krawtchouk form
 of the eigenvalues of the Hamming scheme (the cubic scheme), and the notion of
@@ -77,9 +79,11 @@ from __future__ import annotations
 
 import itertools
 import math
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import cache
 
 from .partially_balanced_blocks import (
     IntrablockFit,
@@ -151,7 +155,10 @@ class AssociationScheme:
             the number of treatments of that class in every row, or if the
             multiplicities or the traces of the eigenvalue table are
             inconsistent (``1 + sum m_e = v`` and ``n_i + sum m_e P_e(i) =
-            0``).
+            0``), or if a valency or a multiplicity is below 1. The table is
+            not otherwise checked here: a :class:`ThreeClassDesign` verifies
+            it exactly, and :func:`check_scheme_eigenstructure` returns a
+            residual.
 
     References:
         [EQ-MEAS-DOE-140], [EQ-MEAS-DOE-141].
@@ -196,6 +203,10 @@ class AssociationScheme:
                     != (self.valencies[i - 1])
                 ):
                     raise ValueError(f"treatment {x} does not have the valency")
+        if any(n < 1 for n in self.valencies) or any(
+            e.multiplicity < 1 for e in self.eigenspaces
+        ):
+            raise ValueError("valencies and multiplicities must be at least 1")
         if 1 + sum(e.multiplicity for e in self.eigenspaces) != v:
             raise ValueError("the multiplicities must add up to v - 1")
         for i in (1, 2, 3):
@@ -551,11 +562,11 @@ class ThreeClassCheck:
         is_partially_balanced: Whether every condition holds.
         parameters: The parameters, or ``None`` when a condition fails.
         violations: One message per failed condition.
-        offending_pair: The first pair (in lexicographic order) whose
-            concurrence differs from the first pair of its class, or
-            ``None``.
-        reference_pair: The first pair of that class, with which the
-            offending pair is compared, or ``None``.
+        offending_pair: The first pair (in lexicographic order) of the first
+            class (by its first deviating pair) whose concurrence differs
+            from the most common concurrence of its class, or ``None``.
+        reference_pair: The first pair of that class with the most common
+            concurrence, or ``None``.
 
     References:
         [EQ-MEAS-DOE-142].
@@ -578,8 +589,13 @@ def check_three_class(
     partially balanced when every block has the same size ``k`` without
     repeated treatments, every treatment is replicated ``r`` times and the
     pairs of each class concur in one number ``lambda_i`` of blocks
-    [EQ-MEAS-DOE-142]. When two pairs of one class concur differently, the
-    first such pair is named together with the first pair of the class.
+    [EQ-MEAS-DOE-142]. For each class the reference value is the most common
+    concurrence among its pairs (ties go to the smallest value); the first
+    pair of the class that concurs differently is reported with the first
+    pair that has the reference value. When the design was obtained by
+    changing a few blocks of a partially balanced one and the class keeps a
+    majority of unchanged pairs, the reported pair is a changed pair; with no
+    majority the rule cannot tell which side was changed.
 
     Args:
         blocks: Treatments of each block.
@@ -620,29 +636,33 @@ def check_three_class(
     reps = {counts[i][i] for i in range(v)}
     if len(reps) != 1:
         violations.append(f"replications differ: {sorted(reps)}")
-    first: dict[int, tuple[int, int]] = {}
+    by_class: dict[int, list[tuple[int, int]]] = {1: [], 2: [], 3: []}
+    for pair in itertools.combinations(range(v), 2):
+        by_class[scheme.classes[pair[0]][pair[1]]].append(pair)
+    lam: list[int] = []
     offending: tuple[int, int] | None = None
     reference: tuple[int, int] | None = None
-    flagged: set[int] = set()
-    for a, c in itertools.combinations(range(v), 2):
-        cls = scheme.classes[a][c]
-        if cls not in first:
-            first[cls] = (a, c)
-        elif counts[a][c] != counts[first[cls][0]][first[cls][1]] and cls not in (
-            flagged
-        ):
-            flagged.add(cls)
-            ref = first[cls]
+    for cls in (1, 2, 3):
+        pairs = by_class[cls]
+        tally = Counter(counts[a][c] for a, c in pairs)
+        top = max(tally.values())
+        mode = min(value for value, n in tally.items() if n == top)
+        lam.append(mode)
+        if len(tally) > 1:
+            ref = next(p for p in pairs if counts[p[0]][p[1]] == mode)
+            bad = next(p for p in pairs if counts[p[0]][p[1]] != mode)
+            n_bad = sum(n for value, n in tally.items() if value != mode)
             violations.append(
-                f"treatments {a} and {c} ({scheme.class_names[cls - 1]}) concur "
-                f"in {counts[a][c]} blocks but treatments {ref[0]} and {ref[1]} "
-                f"of the same class concur in {counts[ref[0]][ref[1]]}"
+                f"treatments {bad[0]} and {bad[1]} "
+                f"({scheme.class_names[cls - 1]}) concur in "
+                f"{counts[bad[0]][bad[1]]} blocks, but the most common "
+                f"concurrence of the class is {mode} (treatments {ref[0]} and "
+                f"{ref[1]}); {n_bad} of {len(pairs)} pairs of the class differ"
             )
-            if offending is None:
-                offending, reference = (a, c), ref
+            if offending is None or bad < offending:
+                offending, reference = bad, ref
     if violations:
         return ThreeClassCheck(False, None, tuple(violations), offending, reference)
-    lam = [counts[first[i][0]][first[i][1]] for i in (1, 2, 3)]
     params = ThreeClassParameters(v, len(rows), reps.pop(), k, (lam[0], lam[1], lam[2]))
     return ThreeClassCheck(True, params, (), None, None)
 
@@ -674,6 +694,48 @@ class ThreeClassEfficiency:
     connected: bool
 
 
+@cache
+def _verify_table(scheme: AssociationScheme) -> None:
+    """Refuse a scheme whose stored eigenvalue table is wrong.
+
+    In exact integer arithmetic: the axioms must hold (``scheme_axioms``),
+    each eigenspace must give a character of the algebra, ``P_e(i) P_e(j) =
+    sum_k p^k_ij P_e(k) + delta_ij n_i``, the three tuples must differ from
+    each other and from the valencies, and the traces were checked at
+    construction. A commutative algebra of dimension 4 has exactly four
+    characters, so distinct characters with the trace identities fix the
+    table, including the multiplicities [EQ-MEAS-DOE-141].
+
+    Args:
+        scheme: The scheme.
+
+    Raises:
+        ValueError: If a condition fails.
+
+    References:
+        [EQ-MEAS-DOE-141].
+
+    """
+    axioms = scheme_axioms(scheme)
+    if not axioms.is_scheme or axioms.intersection_numbers is None:
+        raise ValueError("the class matrix is not an association scheme")
+    p = axioms.intersection_numbers
+    tuples = [space.eigenvalues for space in scheme.eigenspaces]
+    if len({*tuples, scheme.valencies}) != 4:
+        raise ValueError("the eigenvalue table repeats a character")
+    for chi in tuples:
+        for i in (1, 2, 3):
+            for j in (1, 2, 3):
+                rhs = sum(p[i - 1][j - 1][k - 1] * chi[k - 1] for k in (1, 2, 3))
+                if i == j:
+                    rhs += scheme.valencies[i - 1]
+                if chi[i - 1] * chi[j - 1] != rhs:
+                    raise ValueError(
+                        "the eigenvalue table of the scheme is wrong: an "
+                        "eigenspace does not give a character of the algebra"
+                    )
+
+
 @dataclass(frozen=True, slots=True)
 class ThreeClassDesign:
     """A block design that is partially balanced on a three-class scheme.
@@ -685,7 +747,8 @@ class ThreeClassDesign:
 
     Raises:
         ValueError: If the counting check of :func:`check_three_class` fails;
-            the message names the offending pair.
+            the message names a pair that deviates from the most common
+            concurrence of its class.
 
     References:
         [EQ-MEAS-DOE-142].
@@ -700,12 +763,15 @@ class ThreeClassDesign:
         """Validate and normalise the design.
 
         Raises:
-            ValueError: If a condition of :func:`check_three_class` fails.
+            ValueError: If a condition of :func:`check_three_class` fails or
+                the eigenvalue table of the scheme is not a set of characters
+                of its algebra (see :func:`_verify_table`).
 
         References:
             [EQ-MEAS-DOE-142]. No mathematical equation is evaluated.
 
         """
+        _verify_table(self.scheme)
         blocks = tuple(tuple(sorted(b)) for b in self.blocks)
         found = check_three_class(blocks, self.scheme)
         if not found.is_partially_balanced:
@@ -907,8 +973,12 @@ class ThreeClassDesign:
 
         """
         v = self.scheme.v
-        if not (0 <= first < v and 0 <= second < v) or first == second:
-            raise ValueError("need two different treatments in 0 .. v - 1")
+        if (
+            any(isinstance(t, bool) or not isinstance(t, int) for t in (first, second))
+            or not (0 <= first < v and 0 <= second < v)
+            or first == second
+        ):
+            raise ValueError("need two different integer treatments in 0 .. v - 1")
         return self.variance_factors[self.scheme.classes[first][second] - 1]
 
     def analyze_intrablock(self, response: Sequence[Sequence[float]]) -> IntrablockFit:
@@ -953,8 +1023,9 @@ def product_blocks(
         The blocks as sorted tuples, the first factor varying slowest.
 
     Raises:
-        ValueError: If there is no factor, a block is empty, repeats a
-            treatment or leaves ``0 .. v - 1``.
+        ValueError: If there is no factor, a ``v`` or a treatment is not an
+            integer, a block is empty, repeats a treatment or leaves
+            ``0 .. v - 1``.
 
     References:
         [EQ-MEAS-DOE-145].
@@ -962,14 +1033,19 @@ def product_blocks(
     """
     if not factors:
         raise ValueError("need at least one factor")
-    radices = [int(v) for _, v in factors]
+    radices = [v for _, v in factors]
+    if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in radices):
+        raise ValueError("the number of treatments of a factor must be an integer")
     cleaned: list[list[tuple[int, ...]]] = []
     for (blocks, _), v in zip(factors, radices, strict=True):
         rows = [tuple(block) for block in blocks]
         if not rows or any(
             len(block) == 0
             or len(set(block)) != len(block)
-            or any(isinstance(t, bool) or not 0 <= t < v for t in block)
+            or any(
+                isinstance(t, bool) or not isinstance(t, int) or not 0 <= t < v
+                for t in block
+            )
             for block in rows
         ):
             raise ValueError(

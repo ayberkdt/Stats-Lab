@@ -40,8 +40,10 @@ idempotents built from them.
      identities built from a stored table [EQ-MEAS-DOE-140],
      [EQ-MEAS-DOE-141];
    - `check_three_class`, `ThreeClassCheck`, `ThreeClassParameters`: the
-     counting check of partial balance with the first offending pair and its
-     reference pair named [EQ-MEAS-DOE-142];
+     counting check of partial balance. For each class the reference is the
+     most common concurrence (ties to the smallest value), and the first pair
+     of the class that differs from it is named with a reference pair
+     [EQ-MEAS-DOE-142];
    - `ThreeClassDesign`: validation at construction, the information matrix,
      the three eigenvalues and efficiency factors (`ThreeClassEfficiency`),
      the variance of an elementary contrast of each class, and
@@ -59,11 +61,16 @@ idempotents built from them.
    finite variance.
 3. **Equal block size and replication are required.** Blocks of unequal size
    are refused by the check; the efficiency formulas use `C = r I - N N' / k`.
-4. **The eigenvalue table is validated only by necessary identities at
-   construction** (multiplicities add up to `v - 1`, the trace of each `A_i`
-   is zero). A table supplied by a user must be confirmed with
-   `check_scheme_eigenstructure`; the two built-in schemes are confirmed in the
-   tests.
+4. **The eigenvalue table is validated in two steps.** `AssociationScheme`
+   checks necessary identities (valencies and multiplicities at least 1,
+   multiplicities add up to `v - 1`, the trace of each `A_i` is zero).
+   `ThreeClassDesign` then verifies in exact integer arithmetic that the
+   axioms hold, that each eigenspace gives a character of the algebra
+   (`P_e(i) P_e(j) = sum_k p^k_ij P_e(k) + delta_ij n_i`) and that the three
+   tuples differ from each other and from the valencies; since the algebra
+   has exactly four characters, these conditions with the traces fix the
+   table and the multiplicities. `check_scheme_eigenstructure` remains as a
+   residual check on the idempotents.
 
 ## Consequences
 
@@ -84,9 +91,9 @@ idempotents built from them.
 
 ## Verification evidence
 
-Test file `tests/test_design_three_class_blocks.py` (25 tests, no roadmap
+Test file `tests/test_design_three_class_blocks.py` (30 tests, no roadmap
 fixture; no test name carries an `FX-` identifier). Python 3.12 under pytest
-and Python 3.11.15 under unittest both pass.
+and Python 3.11.15 and 3.13.14 under unittest all pass.
 
 - Intersection numbers: the matrix products of `scheme_axioms` equal a count
   over all triples of treatments on the rectangular schemes 2x2, 2x3, 3x4 and
@@ -110,13 +117,17 @@ and Python 3.11.15 under unittest both pass.
   and the cubic design from pairs of 3 treatments (`(4, 2, 1)`, factors 0.75,
   0.9375, 0.984375), the Jacobi eigenvalues of the dense `ibd_information_matrix`
   equal the three `theta_e` with multiplicities and a zero, to 1e-12 (largest
-  differences 6.0e-14, 2.2e-14, 2.2e-15, 2.2e-16, 5.8e-14 in a run); with all
+  differences 6.0e-14, 2.2e-14, 2.2e-15, 2.2e-16, 5.8e-14 in a run); two
+  further designs that are not products (the 30 pairs of cells in one row or
+  column of the 3x4 grid, `lambda = (1, 1, 0)`, factors 0.3, 0.4, 0.7; the 27
+  lines of the 3^3 cube, `lambda = (1, 0, 0)`, factors 1/3, 2/3, 1; hand
+  values) agree too, with differences 1.1e-14 and 2.3e-14; with all
   three concurrences equal (all 3-subsets of 6 treatments on 2x3, all 3-subsets
   of 8 on the cube of 2 levels) every factor equals `lambda v / (r k)` to 1e-15.
-- Contrast variances (2): for every pair of treatments of the five designs the
+- Contrast variances (2): for every pair of treatments of the seven designs the
   variance factor equals `d' C^+ d` with a Moore-Penrose inverse built from the
   Jacobi decomposition of the dense matrix (largest relative differences 2.0e-15,
-  1.1e-15, 8.9e-16, 0, 5.1e-15 in a run), and the pairs of the 2x3 rows-as-blocks
+  1.1e-15, 8.9e-16, 0, 5.1e-15, 6.7e-15, 2.4e-15 in a run), and the pairs of the 2x3 rows-as-blocks
   design that load the null space are infinite; the three values of the 4x5
   design are 0.121569, 0.127451 and 0.131373 and equal the hand formulas at
   relative 1e-13.
@@ -126,9 +137,20 @@ and Python 3.11.15 under unittest both pass.
   1e-12, with error degrees of freedom 4 x 18 - 18 - 12 + 1; for treatment
   effects in the row or column eigenspace of the 4x5 design, the adjusted
   treatment sum of squares equals `theta_e |tau|^2` at relative 1e-12.
-- Refusals (4): replacing one treatment of one block of the 3x4 design names
-  the pair found by an independent scan of the pair counts and its reference
-  pair; exchanging two labels (cells (0, 1) and (1, 0)) is refused; unequal
+- Refusals (4): an oracle that knows the original design, and so which
+  pairs changed their concurrence, shows that the named pair is a changed pair
+  and the reference pair is not, after replacing one treatment of one block of
+  the 3x4 design (cell 5 by cell 11, which breaks the first pair of class 3),
+  of the 4x5 design (cell 0 by cell 19 in block 0, the named pair is (0, 1)),
+  after a change that leaves the first pair of every class alone, and after
+  exchanging two labels (cells (0, 1) and (1, 0)); exchanging two rows of the
+  3x4 grid is accepted with the same parameters and variances, and the
+  transposition of the 3x3 grid is accepted with the concurrences of classes
+  1 and 2 exchanged. A class with no pair, an eigenspace of dimension 0 and a
+  table with correct traces but wrong eigenvalues (refused when a design is
+  built) raise `ValueError`; non-integer treatments or counts in
+  `product_blocks` and a boolean treatment in `variance_factor` are refused;
+  unequal
   block size, a repeated treatment, a treatment outside the range, unequal
   replication and an empty design are refused with their own messages; a
   factor design with unequal pair counts gives no product design.

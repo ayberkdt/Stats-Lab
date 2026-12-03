@@ -118,8 +118,9 @@ the block variance estimated by REML.
 ``three_class_blocks`` (experimental) adds association schemes with three
 classes (the rectangular scheme of an ``m x n`` grid and the cubic scheme of
 ``s^3`` treatments, with the scheme axioms decided from the association
-matrices), the check that blocks are partially balanced on a scheme with the
-offending pair named, the three eigenvalues and efficiency factors of the
+matrices), the check that blocks are partially balanced on a scheme (a pair
+that deviates from the most common concurrence of its class is named), the
+three eigenvalues and efficiency factors of the
 information matrix and the variance of an elementary contrast of each class in
 exact arithmetic, and product constructions from two block designs (or one
 design used on three coordinates); the intrablock analysis is the one of
