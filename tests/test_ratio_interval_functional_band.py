@@ -248,8 +248,9 @@ class RatioIntervalTest(unittest.TestCase):
             exact = ratio_interval_coverage(n1, n2, [p1], [p2]).coverage[0]
             hit = 0
             for _ in range(reps):
-                x1 = rng.binomialvariate(n1, p1)
-                x2 = rng.binomialvariate(n2, p2)
+                # Bernoulli sums: ``random.binomialvariate`` needs Python 3.12.
+                x1 = sum(rng.random() < p1 for _ in range(n1))
+                x2 = sum(rng.random() < p2 for _ in range(n2))
                 iv = ratio_score_interval(x1, n1, x2, n2)
                 hit += iv.lower <= p1 / p2 <= iv.upper
             mcse = math.sqrt(exact * (1 - exact) / reps)
