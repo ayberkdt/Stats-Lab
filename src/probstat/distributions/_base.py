@@ -34,7 +34,9 @@ from typing import Any, cast
 from probstat.foundations.validation import require_probability
 from probstat.numerics.double_exponential import tanh_sinh, tanh_sinh_pieces
 
+from ._autodiff import is_variable
 from ._continuous import safe_log
+from ._log_tails import LOG_TAIL_SWITCH
 
 _MOMENT_TOLERANCE = 1e-10
 _CONTINUOUS_LIMITS: dict[str, tuple[float, float]] = {
@@ -308,6 +310,10 @@ class ContinuousDistribution:
         value = self._call("cdf", x)
         if value > 0.5:
             return math.log1p(-self._call("sf", x))
+        if value < LOG_TAIL_SWITCH and not is_variable(x):
+            point = float(x)
+            if math.isfinite(point):
+                return self._log_cdf_deep(point, value)
         return safe_log(value)
 
     def log_sf(self, x: float) -> float:
@@ -329,6 +335,56 @@ class ContinuousDistribution:
         value = self._call("sf", x)
         if value > 0.5:
             return math.log1p(-self._call("cdf", x))
+        if value < LOG_TAIL_SWITCH and not is_variable(x):
+            point = float(x)
+            if math.isfinite(point):
+                return self._log_sf_deep(point, value)
+        return safe_log(value)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` where ``F(x) = value`` is below the switch point.
+
+        The default takes the logarithm of ``value``, as the generic
+        ``log_cdf`` always did. A family whose ``cdf`` underflows although
+        ``log F`` is an ordinary double overrides this with a log-space
+        evaluation (see ``probstat.distributions._log_tails``).
+
+        Args:
+            x: Finite real point, not an autodiff variable.
+            value: The family's ``cdf(x)``, below ``1e-280`` (possibly zero).
+
+        Returns:
+            ``log F(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Chapter 1].
+
+        """
+        return safe_log(value)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` where ``S(x) = value`` is below the switch point.
+
+        The default takes the logarithm of ``value``; families override it as
+        :meth:`_log_cdf_deep` describes.
+
+        Args:
+            x: Finite real point, not an autodiff variable.
+            value: The family's ``sf(x)``, below ``1e-280`` (possibly zero).
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Chapter 1].
+
+        """
         return safe_log(value)
 
     def isf(self, probability: float) -> float:
@@ -508,6 +564,10 @@ class DiscreteDistribution:
         value = self._call("cdf", x)
         if value > 0.5:
             return math.log1p(-self._call("sf", x))
+        if value < LOG_TAIL_SWITCH and not is_variable(x):
+            point = float(x)
+            if math.isfinite(point):
+                return self._log_cdf_deep(point, value)
         return safe_log(value)
 
     def log_sf(self, x: float) -> float:
@@ -523,6 +583,56 @@ class DiscreteDistribution:
         value = self._call("sf", x)
         if value > 0.5:
             return math.log1p(-self._call("cdf", x))
+        if value < LOG_TAIL_SWITCH and not is_variable(x):
+            point = float(x)
+            if math.isfinite(point):
+                return self._log_sf_deep(point, value)
+        return safe_log(value)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` where ``F(x) = value`` is below the switch point.
+
+        The default takes the logarithm of ``value``, as the generic
+        ``log_cdf`` always did. A family whose ``cdf`` underflows although
+        ``log F`` is an ordinary double overrides this with a log-space
+        evaluation (see ``probstat.distributions._log_tails``).
+
+        Args:
+            x: Finite real point, not an autodiff variable.
+            value: The family's ``cdf(x)``, below ``1e-280`` (possibly zero).
+
+        Returns:
+            ``log F(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Chapter 1].
+
+        """
+        return safe_log(value)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` where ``S(x) = value`` is below the switch point.
+
+        The default takes the logarithm of ``value``; families override it as
+        :meth:`_log_cdf_deep` describes.
+
+        Args:
+            x: Finite real point, not an autodiff variable.
+            value: The family's ``sf(x)``, below ``1e-280`` (possibly zero).
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Chapter 1].
+
+        """
         return safe_log(value)
 
     def isf(self, probability: float) -> float:

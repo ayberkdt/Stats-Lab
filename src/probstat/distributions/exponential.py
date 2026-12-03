@@ -156,6 +156,53 @@ class Exponential(ContinuousDistribution):
             return 1.0
         return math.exp(-self.rate * point)
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log(1 - exp(-rate x))`` as ``log(rate) + log(x)``.
+
+        Used where ``cdf`` is below ``1e-280``. Then ``rate x`` is below the
+        same bound and ``1 - exp(-rate x) = rate x`` to double precision, but
+        the product itself may underflow while its logarithm does not.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-ROSS-2019, Chapter 5].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        return math.log(self.rate) + math.log(x)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x) = -rate x`` without forming ``S``.
+
+        Used where ``sf`` is below ``1e-280`` (``S`` underflows near
+        ``rate x = 745``; ``log S`` is exact for every finite ``rate x``).
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-ROSS-2019, Chapter 5].
+
+        """
+        return -self.rate * x
+
     def quantile(self, probability: float) -> float:
         """Return the closed-form generalized inverse CDF.
 
@@ -230,6 +277,8 @@ class Exponential(ContinuousDistribution):
         q = require_probability(probability, name="probability")
         if q == 0.0:
             return math.inf
+        if q == 1.0:
+            return 0.0
         return -math.log(q) / self.rate
 
     @property

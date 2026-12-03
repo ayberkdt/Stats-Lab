@@ -24,6 +24,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
+from ._log_tails import log1pexp, log_beta_tail
 from ._special import (
     LARGE_SHAPE,
     log_beta_function,
@@ -296,6 +297,71 @@ class FisherF(ContinuousDistribution):
             minimum=LOG_MIN,
             maximum=LOG_MAX,
         )
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_y(nu1/2, nu2/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        With ``t = log(nu1 x/nu2)``, ``log y = t - softplus(t)`` and
+        ``log(1 - y) = -softplus(t)`` are formed without cancellation or
+        underflow, then passed to
+        :func:`~probstat.distributions._log_tails.log_beta_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        result = log_beta_tail(
+            0.5 * self.nu1, 0.5 * self.nu2, log_ratio - log_softplus, -log_softplus
+        )
+        return safe_log(value) if math.isnan(result) else result
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_(1-y)(nu2/2, nu1/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return safe_log(value)
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        result = log_beta_tail(
+            0.5 * self.nu2, 0.5 * self.nu1, -log_softplus, log_ratio - log_softplus
+        )
+        return safe_log(value) if math.isnan(result) else result
 
     def quantile(self, probability: float) -> float:
         """Return the F quantile by tail-aware numerical inversion.

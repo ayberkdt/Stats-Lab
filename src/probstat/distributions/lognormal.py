@@ -17,6 +17,7 @@ from ._autodiff import admath, real_argument
 from ._base import ContinuousDistribution
 from ._continuous import density_from_log
 from .constraints import FINITE_REAL, POSITIVE_FINITE
+from .normal import Normal
 from .support import RealSupport
 
 _STANDARD_NORMAL = NormalDist()
@@ -172,6 +173,51 @@ class LogNormal(ContinuousDistribution):
             return 1.0
         z = (math.log(point) - self.mu) / (self.sigma * math.sqrt(2.0))
         return 0.5 * math.erfc(z)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` from the normal law of ``log x``.
+
+        ``F(x) = Phi((log x - mu)/sigma)``; the accurate log tail of the
+        normal law (which does not underflow) is used.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-NIST-DLMF, Equation 7.2.2].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        return Normal(self.mu, self.sigma).log_cdf(math.log(x))
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` from the normal law of ``log x``.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-NIST-DLMF, Equation 7.2.2].
+
+        """
+        return Normal(self.mu, self.sigma).log_sf(math.log(x))
 
     def quantile(self, probability: float) -> float:
         """Return the lognormal generalized inverse CDF.

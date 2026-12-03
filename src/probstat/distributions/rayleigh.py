@@ -149,6 +149,31 @@ class Rayleigh(ContinuousDistribution):
         """
         return -self._half_square(x)
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log(1 - exp(-h))`` as ``log h`` for ``h = x^2/(2 s^2)``.
+
+        Used where ``cdf`` is below ``1e-280``. The cumulative hazard ``h``
+        may underflow while ``log h = 2 (log x - log s) - log 2`` does not.
+        ``log_sf`` is already ``-h`` and needs no deep route.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 18].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        return 2.0 * (math.log(x) - math.log(self.scale)) - math.log(2.0)
+
     def quantile(self, probability: float) -> float:
         """Return ``s sqrt(-2 log(1 - p))``.
 
@@ -177,6 +202,8 @@ class Rayleigh(ContinuousDistribution):
         q = require_probability(probability, name="probability")
         if q == 0.0:
             return math.inf
+        if q == 1.0:
+            return 0.0
         return self.scale * math.sqrt(-2.0 * math.log(q))
 
     @property

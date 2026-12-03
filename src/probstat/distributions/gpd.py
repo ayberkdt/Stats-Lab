@@ -339,6 +339,33 @@ class GeneralizedPareto(ContinuousDistribution):
         end = self.upper_endpoint
         return min(result, end) if end is not None else result
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` as ``log(x - mu) - log(sigma)``.
+
+        Used where ``cdf`` is below ``1e-280``. Then the reduced variate
+        ``y = log1p(xi z)/xi`` equals ``z = (x - mu)/sigma`` to double
+        precision, and ``F = 1 - exp(-y) = y``; the two logarithms are
+        subtracted so that ``z`` may underflow (an extreme scale).
+        ``log_sf`` is already ``-y`` and needs no deep route.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-COLES-2001, Section 4.2].
+
+        """
+        if x <= self.mu:
+            return -math.inf
+        return math.log(x - self.mu) - math.log(self.sigma)
+
     def quantile(self, probability: float) -> float:
         """Return the closed-form GPD quantile with ``L = -log1p(-p)``.
 

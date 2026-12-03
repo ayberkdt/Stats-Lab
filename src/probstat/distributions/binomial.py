@@ -14,6 +14,8 @@ from probstat.foundations.validation import (
 
 from ._autodiff import admath
 from ._base import DiscreteDistribution
+from ._continuous import safe_log
+from ._log_tails import log_tail_sum
 from ._special import regularized_beta_pair
 from .constraints import NON_NEGATIVE_INTEGER, PROBABILITY
 from .support import IntegerSupport
@@ -217,6 +219,88 @@ class Binomial(DiscreteDistribution):
         return regularized_beta_pair(
             self.p, 1.0 - self.p, cutoff + 1.0, float(self.n - cutoff)
         )
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` as the log of the sum of the masses up to ``floor(x)``.
+
+        Used where ``cdf`` is below ``1e-280``. Going down from ``k``, each
+        mass is ``j (1-p)/((n-j+1) p)`` times the previous one; see
+        :func:`~probstat.distributions._log_tails.log_tail_sum`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` below the support.
+
+        Raises:
+            ArithmeticError: If the tail sum is not settled within 100000 terms.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.3].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or cutoff >= self.n or self.p in (0.0, 1.0):
+            return safe_log(value)
+        n, odds = self.n, (1.0 - self.p) / self.p
+
+        def ratio(j: int) -> float:
+            """Return ``pmf(j-1)/pmf(j) = j (1-p)/((n-j+1) p)``.
+
+            References:
+                [EQ-DIST-BASE-007]. No new equation.
+
+            """
+            return j * odds / (n - j + 1)
+
+        return log_tail_sum(self.log_pmf(cutoff), cutoff, -1, ratio, ratio)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` as the log of the sum of the masses above ``floor(x)``.
+
+        Used where ``sf`` is below ``1e-280``. Going up from ``k + 1``, each
+        mass is ``(n-j) p/((j+1)(1-p))`` times the previous one; see
+        :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``; ``-inf`` at the top of the support.
+
+        Raises:
+            ArithmeticError: If the tail sum is not settled within 100000 terms.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.3].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or self.p == 1.0:
+            return safe_log(value)
+        if cutoff >= self.n or self.p == 0.0:
+            return -math.inf
+        n, odds = self.n, self.p / (1.0 - self.p)
+
+        def ratio(j: int) -> float:
+            """Return ``pmf(j+1)/pmf(j) = (n-j) p/((j+1)(1-p))``.
+
+            References:
+                [EQ-DIST-BASE-007]. No new equation.
+
+            """
+            return (n - j) * odds / (j + 1)
+
+        return log_tail_sum(self.log_pmf(cutoff + 1), cutoff + 1, 1, ratio, ratio)
 
     def quantile(self, probability: float) -> float:
         """Return the binomial generalized inverse CDF by binary search.

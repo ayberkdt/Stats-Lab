@@ -1349,6 +1349,51 @@ with `k = floor(x)` and support clipping; `S(x) = I_p(k+1, n-k)`.
 - Code: `distributions._special.regularized_beta`.
 - Source: [REF-NIST-DLMF-BETA, Equations 8.17.2, 8.17.4, and 8.17.22].
 
+### EQ-NUM-LOGTAIL-001 — Logarithms of incomplete-gamma tails
+
+`log P(a,y) = a log y - y - log Gamma(a) + log S(a,y)` with
+`S = sum_(n>=0) y^n / (a (a+1) ... (a+n))`, and
+`log Q(a,y) = a log y - y - log Gamma(a) + log K(a,y)` with `K` the modified
+Lentz continued fraction of `Q`.
+
+- Domain: finite `a > 0`, finite `y = rate x > 0`; the lower form for `y` well
+  below `a + 1`, the upper form for `y` above it.
+- Meaning: the prefactor is formed as a logarithm
+  (`distributions._special.log_gamma_kernel`, which uses a Stirling difference
+  for large shapes) and the series and fraction are the ones of
+  [EQ-NUM-GAMMA-001] without the prefactor, so a probability below `1e-308`
+  keeps its digits. Used by `log_cdf` and `log_sf` of the gamma and
+  chi-square laws below the switch of [EQ-DIST-BASE-006].
+- Code: `distributions._log_tails.log_gamma_lower_tail`,
+  `distributions._log_tails.log_gamma_upper_tail`,
+  `distributions._special.gamma_series_sum`,
+  `distributions._special.gamma_continued_fraction`.
+- Source: classical, not read in a source for this record (the series and the
+  fraction are those of [REF-NIST-DLMF-GAMMA, Sections 8.2 and 8.9] as used in
+  [EQ-NUM-GAMMA-001]); compared with 50-digit references in
+  `tests/test_distribution_tail_parity.py`.
+
+### EQ-NUM-LOGTAIL-002 — Logarithm of the incomplete-beta tail
+
+`log I_x(a,b) = log Gamma(a+b) - log Gamma(a) - log Gamma(b) + a log x +
+b log(1-x) - log a + log K(a,b,x)` for `x < (a+1)/(a+b+2)`, with `K` the
+continued fraction of [EQ-NUM-BETA-001].
+
+- Domain: finite `a > 0`, `b > 0`; `x` given through `log x` and `log(1-x)`
+  (`log_unit_pair`), so a point below `1e-308` is valid.
+- Meaning: the small tail of the beta law, of the `F` law (through
+  `y = nu1 x / (nu1 x + nu2)`) and of Student's `t` law (through
+  `w = nu / (nu + z^2)`, with `log w = log nu - 2 log |z| - log1p(nu / z^2)`
+  so that `w` need not be a double). The result is `nan` when `x` is not below
+  the split point, and the caller then uses the other tail.
+- Code: `distributions._log_tails.log_beta_tail`,
+  `distributions._log_tails.log_unit_pair`,
+  `distributions._special.beta_continued_fraction`.
+- Source: classical, not read in a source for this record (the fraction is
+  that of [REF-NIST-DLMF-BETA, Equations 8.17.2, 8.17.4, and 8.17.22] as used
+  in [EQ-NUM-BETA-001]); compared with 50-digit references in
+  `tests/test_distribution_tail_parity.py`.
+
 ### EQ-DIST-BER-005 — Bernoulli quantile
 
 `Q(u)=0` for `u<=1-p`, and `Q(u)=1` otherwise.
@@ -11721,7 +11766,9 @@ used for `E[(X - mu)^k]` and `H = -E[log f(X)]` by tanh-sinh quadrature;
 for `log S(x)`.
 
 - Domain: any univariate law with `cdf` and `sf`; accuracy limited by the
-  smaller tail's own accuracy (underflow below `1e-308` unless overridden).
+  smaller tail's own accuracy (underflow below `1e-308` unless overridden);
+  below `1e-280` the family's log-space hook of [EQ-DIST-BASE-006] runs
+  instead.
 - Meaning: default `log_cdf` and `log_sf`.
 - Code: `distributions.ContinuousDistribution`,
   `distributions.DiscreteDistribution`.
@@ -14533,6 +14580,60 @@ subnormal).
 - Code: `distributions._continuous.density_from_log`, the `pdf` methods of the
   continuous families.
 - Source: [REF-HIGHAM-2002, Section 2.1], [REF-PYTHON-MATH].
+
+### EQ-DIST-BASE-006 — Log tails below the switch probability
+
+For a finite argument `x` with `F(x) < 1e-280` (or `S(x) < 1e-280`) the
+logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
+`log(F(x))`. With `H` the cumulative hazard, `log S = -H(x)` and
+`log F = log(-expm1(-H))`, which is `log H` when `H < exp(-700)`; `log H` is
+formed directly (exponential `log(rate x)`, Weibull `k (log x - log scale)`,
+Rayleigh `2 (log x - log s) - log 2`, Pareto `log shape + log log1p((x - x_m)
+/ x_m)`, GPD `log(x - mu) - log(sigma)`, geometric
+`log(k+1) + log(-log1p(-p))`). Gumbel maximum `log F = -exp(-w)`; Gumbel
+minimum `log F = -w - exp(-w)/2` (`w` the reflected standardized point);
+logistic `log F = -softplus(-z)` (no clamp); Cauchy `log F = -log(pi) -
+log|x - loc| + log(scale)`; lognormal `log F = log Phi((log x - mu)/sigma)`
+through the normal law.
+
+- Domain: the argument is finite and not an automatic-differentiation
+  variable; otherwise the generic code runs unchanged, and so it does for
+  every probability at or above the switch (outputs there are bit-identical to
+  `log(cdf)` and `log(sf)`).
+- Meaning: below the switch `cdf` or `sf` has lost digits to underflow while
+  its logarithm is an ordinary double; each family returns that logarithm
+  without forming the probability. The default hook is `safe_log` of the
+  probability, so a family without a log-space formula keeps its old values.
+- Code: `distributions.ContinuousDistribution.log_cdf`,
+  `distributions.ContinuousDistribution.log_sf`,
+  `distributions.DiscreteDistribution.log_cdf`,
+  `distributions.DiscreteDistribution.log_sf`,
+  `distributions._log_tails.log1pexp`,
+  `distributions._log_tails.log_one_minus_exp_neg`.
+- Source: classical, not read in a source for this record; compared with
+  50-digit references in `tests/test_distribution_tail_parity.py`.
+
+### EQ-DIST-BASE-007 — Log of a discrete tail as a scaled sum
+
+`log sum_(i>=0) t_i = log t_0 + log sum_(i>=0) r_0 r_1 ... r_(i-1)` with
+`r_j = t_(j+1)/t_j` the mass ratio, summed from the boundary mass `t_0`; the
+loop ends when `t b / (1 - b) <= 1e-17 * total` for the last relative term `t`
+and `b` an upper bound of the ratios from there on (`b < 1`).
+
+- Domain: Poisson, binomial and negative binomial `log_cdf` and `log_sf`
+  below the switch of [EQ-DIST-BASE-006]; at most `MAX_TAIL_TERMS = 100000`
+  terms.
+- Meaning: the geometric remainder bound makes the truncation error at most
+  `1e-17` of the sum. If the bound is not met within the cap, an
+  `ArithmeticError` is raised: the work is capped, and a result is either
+  accurate or an error. The terms are relative to `t_0` and rescaled when the
+  total exceeds `1e200`, so nothing underflows.
+- Code: `distributions._log_tails.log_tail_sum`, the `_log_cdf_deep` and
+  `_log_sf_deep` methods of `distributions.Poisson`, `distributions.Binomial`
+  and `distributions.NegativeBinomial`.
+- Source: classical, not read in a source for this record
+  ([REF-ROSS-2019, Chapter 4] for the masses); compared with exact rational
+  and 50-digit references in `tests/test_distribution_tail_parity.py`.
 
 ### EQ-DIST-EMPIRICAL-003 — Entropy of the interpolated empirical law
 
