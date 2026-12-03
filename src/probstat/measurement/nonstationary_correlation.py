@@ -33,8 +33,9 @@ The warped form is positive semidefinite because a stationary correlation of
 the warped points is a correlation of points; this is likewise checked rather
 than relied on.
 
-Not provided: a length scale that is itself random, a Gibbs kernel for the
-Matern family, and a warp with estimated parameters.
+Not provided: a length scale that is itself random and a warp with estimated
+parameters. A Gibbs kernel for the Matern family is in
+:mod:`probstat.measurement.gibbs_matern`.
 
 References:
     [EQ-MEAS-FUS-092], [EQ-MEAS-FUS-093], [EQ-MEAS-FUS-094],

@@ -556,7 +556,11 @@ non-normal posteriors, an estimated reading covariance in the gain model,
 further split-plot criteria and a split-split-plot search, an uncertain
 reference and output-error order selection, functional principal components
 and concurrent regression bands, a covariate effect on the Weibull shape,
-and a three-mass modal chain with damping (sections 165 to 171).
+and a three-mass modal chain with damping (sections 165 to 171), and triangular and arcsine
+readings, power for binary and count readings with a cluster effect, a bias
+that reverts to a trend, tail-event design for a nonlinear model, a retest
+rule for two-dimensional regions, age-dependent detection with a piecewise
+drift, and quantized readings with autoregressive noise (sections 172 to 178).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

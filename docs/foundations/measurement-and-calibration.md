@@ -5022,7 +5022,8 @@ exact law of the reading when the standard deviation grows with the level,
 `s(mu) = a + b |mu|`, and when the error is a mixture of normal components with
 weights, shifts and their own `a`, `b` [EQ-MEAS-INST-010]. The probability of a
 code is the weighted sum of the normal-cdf differences over its bin, so one
-component and zero slope reproduce `Quantizer.code_probabilities` exactly; the
+component and zero slope reproduce `measurement.Quantizer.code_probabilities`
+exactly; the
 mean and variance of the reading follow by summing over the codes, and the
 noise does not remove the quantization bias when it is a fraction of a step.
 `chain_quantized_log_likelihood` scores codes recorded through a chain that ends
@@ -13125,7 +13126,550 @@ wide.discrepancy_sd[0]  # 0.00999635
 
 The linearization needs reading errors and discrepancies small against the frequencies; the posterior is then checked against the dense joint Gaussian of the parameters and the discrepancies (agreement to 3e-9 in the covariance) and, in a seeded study of 300 replicates with the stated scales, the 95 % intervals cover the three stiffness scalings at 0.960, 0.950 and 0.967, against 0.687, 0.683 and 0.653 for the fit that ignores the discrepancy. The scales are a statement about the model that three modes cannot check, so they are reported with the result and not tuned until the fit passes.
 
-## 172. How the numbers in this guide are checked
+## 172. Triangular and arcsine readings and a Student t prior of the location
+
+Readings that follow the triangular law (the sum of two rectangular errors) or the arcsine law (a sine of random phase) with a known half-width `a` constrain the location to the intersection of the supports, `(max x - a, min x + a)`, the same interval as for rectangular readings in section 131 and as wide as `2 (a - R)` for the half-range `R`. Inside it `triangular_posterior(readings, a)` is a polynomial of degree `n` between consecutive readings, a product of `1 - |x_i - mu| / a` [EQ-MEAS-GUM-100], and `arcsine_posterior(readings, a)` has an inverse-square-root singularity at each end, which the substitution `mu = lo + 2 (a - R) sin^2(theta / 2)` removes exactly [EQ-MEAS-GUM-101]. Both return a `ReadingPosterior` with the mean, the standard deviation, `pdf`, `cdf`, `quantile` and the shortest credible interval `interval(P)`, computed by adaptive Gauss-Legendre panels [EQ-MEAS-GUM-104]. The two laws have the support of the rectangular posterior, and the mean of the rectangular posterior (the midrange) for two readings and for readings symmetric about their midrange; they do not tend to it as `a` grows, because the posterior is a function of `mu / a`. The shortest interval of a U-shaped posterior is not symmetric: one arcsine reading has its shortest 95 % interval at an end of the support, shorter than the central one. Two readings equal to the largest value give a posterior that is not integrable and are rejected.
+
+`reading_posterior(readings, law, scale, prior)` serves the same laws and the Student t, Laplace and rectangular laws of section 131 with a known scale, and accepts a Student t prior of the location, `student_t_location_prior(mean, scale, df)`, besides the flat and normal priors [EQ-MEAS-GUM-102]. The prior has the tail exponent `df + 1`: Laplace readings with a t prior of 3 degrees of freedom have a posterior with tail exponent 4, whose mean and standard deviation exist, and a moment that does not exist is `None`. The prior tends to the flat prior as its scale grows, with differences in the mean and the standard deviation of order `s^-2` (coefficient `-(nu + 1) / (2 nu) Cov(mu, (mu - m)^2)` under the flat posterior for the mean), and to the normal prior with the same location and scale as its degrees of freedom grow, with differences of order `1 / nu` (coefficient `Cov(mu, z^4 / 4 - z^2 / 2)` under the normal-prior posterior, `z = (mu - m) / s`) [EQ-MEAS-GUM-103]. The half-width or scale is known here; an unknown half-width of the triangular or arcsine law is not covered.
+
+```python
+from probstat.uq import (
+    arcsine_posterior,
+    laplace_reading_law,
+    normal_location_prior,
+    reading_posterior,
+    rectangular_posterior,
+    rectangular_reading_law,
+    student_t_location_prior,
+    student_t_reading_law,
+    triangular_posterior,
+)
+
+readings = [0.2, 0.9, 1.4, 2.1, 1.7]
+rect = rectangular_posterior(readings, 1.5)
+tri = triangular_posterior(readings, 1.5)
+arc = arcsine_posterior(readings, 1.5)
+rect.mean  # 1.15
+tri.mean  # 1.20568
+arc.mean  # 1.09607
+rect.standard_deviation  # 0.317543
+tri.standard_deviation  # 0.223146
+arc.standard_deviation  # 0.400733
+tri.support[0]  # 0.6
+arc.support[1]  # 1.7
+tri.interval(0.9)[0]  # 0.8455
+tri.interval(0.9)[1]  # 1.57375
+arc.interval(0.9)[0]  # 0.6
+arc.interval(0.9)[1]  # 1.66984
+tri.cdf(1.2)  # 0.474948
+arc.cdf(1.2)  # 0.584369
+one = arcsine_posterior([1.0], 2.0)
+one.interval(0.95)[1] - one.interval(0.95)[0]  # 3.97538
+heavy = student_t_location_prior(1.0, 0.3, 3.0)
+laplace = reading_posterior(readings, laplace_reading_law(), 0.4)
+laplace_t = reading_posterior(readings, laplace_reading_law(), 0.4, heavy)
+laplace_n = reading_posterior(
+    readings, laplace_reading_law(), 0.4, normal_location_prior(1.0, 0.3)
+)
+laplace.mean  # 1.35463
+laplace_t.mean  # 1.20348
+laplace_n.mean  # 1.18864
+laplace_t.tail_exponent  # 4
+laplace_t.standard_deviation  # 0.233286
+laplace_n.standard_deviation  # 0.217771
+wide = reading_posterior(
+    readings, laplace_reading_law(), 0.4, student_t_location_prior(1.0, 100.0, 3.0)
+)
+wide.mean - laplace.mean  # -3.48731e-06
+near = reading_posterior(
+    readings, laplace_reading_law(), 0.4, student_t_location_prior(1.0, 0.3, 1000.0)
+)
+near.mean - laplace_n.mean  # 7.47459e-05
+cauchy = reading_posterior([0.0], student_t_reading_law(1.0), 1.0)
+cauchy.mean  # None
+reading_posterior(readings, rectangular_reading_law(), 1.5, heavy).mean  # 1.05555
+```
+
+## 173. Power for binary and count readings with a random cluster effect
+
+Readings that pass or fail, or that count events, come in clusters (a
+laboratory, a batch, a device) whose own level varies on the logit or log
+scale. A binary cluster of `m` readings has the event probability
+`expit(b0 + b1 arm + u)` with `u ~ N(0, tau^2)` and a binomial total; a count
+cluster has the rate `exp(b0 + b1 arm + u)` per reading and a Poisson total
+with mean `m` times the rate [EQ-MEAS-PLAN-100]. The cluster summary is the
+proportion or the rate, and the usual analysis tests the difference of the
+arm means of the summaries with a pooled t test or a Wald test with unpooled
+variances [EQ-MEAS-PLAN-101]. The treatment effect `b1` is on the link
+scale, but the tested difference is that of the marginal means, which
+`cluster_summary_moments` gives with the variance of a summary, the sum of the
+variance of the cluster value and the mean reading variance over `m`; the
+integrals over `u` are Gauss-Hermite sums, and the count case also has the
+log-normal closed forms. `cluster_summary_distribution` returns the
+probabilities of the cluster total, which a small cluster lets one enumerate.
+
+`cluster_summary_power` treats the summaries as normal with those exact
+moments and gives the noncentral-t or normal power at once; it is an
+approximation, because the summaries are skewed and the sample variance moves
+with the mean, so `simulate_cluster_response_power` is the reference. It draws
+the cluster effect, the binomial or Poisson total by exact inversion, and
+both tests, and reports the rejection rate with its Monte Carlo error, the
+estimated arm difference and the moments of the simulated summaries [EQ-MEAS-PLAN-102]. With
+no effect the rate is the size: the t test keeps its level with 20 clusters
+per arm, while the normal reference of the Wald test rejects too often with 8.
+When `tau` is small and `m` large the summary is nearly normal and the power
+tends to the Gaussian random-intercept power of `cluster_treatment_power`,
+which `gaussian_limit_power` evaluates at the delta-method components; the
+gap falls like `tau^2` [EQ-MEAS-PLAN-103].
+
+```python
+from probstat.design import (
+    cluster_summary_moments,
+    cluster_summary_power,
+    gaussian_limit_power,
+    simulate_cluster_response_power,
+)
+
+control = cluster_summary_moments("binary", -0.5, 0.7, 12)
+treated = cluster_summary_moments("binary", 0.3, 0.7, 12)
+control.mean  # 0.389202
+control.variance  # 0.040809
+treated.mean - control.mean  # 0.177934
+cluster_summary_power("binary", -0.5, 0.8, 0.7, 12, 15)  # 0.63431
+cluster_summary_power("binary", -0.5, 0.8, 0.7, 12, 15, test="wald")  # 0.664822
+run = simulate_cluster_response_power(
+    "binary", -0.5, 0.8, 0.7, 12, 15, replications=1000, seed=11
+)
+run.power.power  # 0.627
+run.power.mcse  # 0.0152928
+run.mean_difference  # 0.1749
+counts = cluster_summary_moments("count", 0.2, 0.6, 8)
+counts.mean  # 1.46228
+counts.variance  # 1.10936
+gaussian_limit_power("binary", -0.5, 0.035, 0.05, 1600, 15)  # 0.252114
+cluster_summary_power("binary", -0.5, 0.035, 0.05, 1600, 15)  # 0.252052
+```
+
+## 174. A bias that reverts to a trend, and a Matern correlation with a varying length
+
+The bias models of the earlier sections have either a level to which the bias returns
+or a line along which it drifts. A sensor can do both: its bias is
+`b(t) = mu + c (t - t0) + d(t)`, a line with an uncertain rate `c` plus an
+Ornstein-Uhlenbeck deviation `d` that returns to the line with reversion time `tau`
+[EQ-MEAS-FUS-110]. The state `(x, d, c)` is linear-Gaussian, the transition is
+`diag(1, phi, 1)` with `phi = exp(-dt / tau)` and the deviation's exact process variance,
+and the trend enters only through the observation row `(1, 1, t - t0)` of the fast
+sensor, so `RevertingTrendBiasModel.fuse` is the augmented-state filter and smoother of
+the earlier models with a time-dependent row, and its log-likelihood is the sum over the
+innovations [EQ-MEAS-FUS-111]. It equals the dense Gaussian density of the stacked
+readings to 6e-16 relative. The two limits are exact: with the rate held (a prior variance
+of zero) it is `MeanRevertingBiasModel` on the readings minus the known line, and
+with `tau` infinite and a constant rate it is `TrendingBiasModel`. The rate is one constant
+for the whole record, so a rate that changes belongs to the trending model. In the example
+a record of 48 ticks from `tau = 8` gives the rate -0.109 with standard deviation 0.043
+against the simulated -0.095, and a log-likelihood 0.82 above that of the model that holds
+the rate at zero. That gain is one record's, not a rule: over 150 seeded records with a
+rate of standard deviation 0.5 the 95 % interval of the rate covers 0.953 of them, while the
+model that ignores the rate covers the bias at the last time in 0.713.
+
+The correlation of `nonstationary_correlation.gibbs_correlation` is squared-exponential.
+`gibbs_matern_correlation` gives the Matern family for smoothness 1/2, 3/2 and 5/2 with the
+same length-scale function [EQ-MEAS-FUS-112]: the Matern profile of
+`r^2 = sum_d 2 (x_d - y_d)^2 / (l_d(x)^2 + l_d(y)^2)` times the prefactor of the Gibbs form.
+For a constant length it is the stationary Matern correlation (2.8e-16 from
+`processes.CovarianceKernel`). The construction is classical and was not read, and positive
+semidefiniteness is checked rather than assumed: the smallest eigenvalue of 54 random
+matrices is positive for all three smoothness values, and the covariance builder refuses a
+matrix that is not positive definite. The profile changes the correlation of the same pair:
+in the example the points 0 and 0.4 have 0.426 for smoothness 5/2 and 0.307 for 1/2.
+
+```python
+import math
+
+from probstat.measurement import (
+    RevertingTrendBiasModel,
+    gibbs_matern_correlation,
+)
+
+
+def build(rate_variance):
+    return RevertingTrendBiasModel(
+        quantity_rate=0.05,
+        drift_rate=0.3,
+        reversion_time=8.0,
+        fast_variance=0.05,
+        reference_variance=0.02,
+        quantity_prior_mean=0.0,
+        quantity_prior_variance=0.5,
+        bias_prior_variance=0.4,
+        rate_prior_variance=rate_variance,
+    )
+
+
+model = build(0.25)
+record = model.simulate(48, 0.5, 4, 1003)
+args = (
+    record.fast_times,
+    record.fast_values,
+    record.reference_times,
+    record.reference_values,
+)
+fit = model.fuse(*args)
+plain = model.to_mean_reverting().fuse(*args)
+held = build(0.0).fuse(*args)
+
+
+def width(x):
+    return 0.3 + 0.5 * x[0] ** 2
+
+
+points = [0.0, 0.4, 1.0, 1.5]
+smooth = gibbs_matern_correlation(points, width, 2.5)
+rough = gibbs_matern_correlation(points, width, 0.5)
+record.true_rate  # -0.0950064
+fit.rate_mean[-1]  # -0.109294
+math.sqrt(fit.rate_variance[-1])  # 0.04263
+fit.bias_mean[-1]  # -2.93787
+record.true_bias[-1]  # -3.03724
+math.sqrt(fit.bias_variance[-1])  # 0.234504
+plain.bias_mean[-1]  # -2.85379
+math.sqrt(plain.bias_variance[-1])  # 0.2322
+fit.log_likelihood  # -47.0737
+plain.log_likelihood  # -47.8981
+held.log_likelihood  # -47.8981
+held.rate_variance[-1]  # 0
+smooth[0][1]  # 0.425887
+smooth[1][2]  # 0.482842
+rough[0][1]  # 0.306587
+rough[1][2]  # 0.337752
+```
+
+## 175. The gain about a tail event and an exchange search for a nonlinear forward model
+
+A mission question is often a yes-or-no event, "does the quantity `a' theta +
+b` exceed `c`?". For linear-Gaussian readings the posterior of the quantity is
+normal with a variance `s^2` that does not depend on the data, and its mean
+varies over the data with variance `tau^2 = a' V a - s^2`, so the probability
+of the event given the data is `Phi((mu - c) / s)` and the expected gain about
+the binary event is `H(p0) - E H(Phi((mu - c) / s))`, a one-dimensional
+quadrature however many parameters there are [EQ-MEAS-DES-120].
+`tail_event_information_gain` returns it with its parts; it lies between 0 and
+`ln 2`. For a target of any shape `nested_tail_event_gain` averages the log of
+the ratio of two inner averages of the likelihood [EQ-MEAS-DES-121], and
+`best_tail_event_design` picks the multiset of candidate points with the
+largest gain [EQ-MEAS-DES-122]. For the straight line the best three runs for
+the event "the prediction at `x = 0.5` exceeds 0.5" are (0.5, 1, 1), not the
+spread design (-1, 0, 1) that serves the parameters.
+
+When the reading is a nonlinear function of the parameters, `eta(x, theta)`,
+the information matrix `M(theta) = sum_i J_i J_i' / s_i` depends on `theta`.
+`local_design_criterion` is `ln det(M(theta_0) + V^-1)` at a guess and
+`pseudo_bayesian_design_criterion` its mean over fixed draws of the prior
+[EQ-MEAS-DES-123]; `nonlinear_exchange_design` runs the exchange search on
+either, and `enumerate_nonlinear_design` scans all multisets of a small
+candidate set. For a response linear in the parameters both criteria equal the
+posterior log determinant and the search returns the D design of
+`goal_oriented_exchange_design`. For an exponential decay the locally optimal
+design moves with the guess of the rate.
+
+```python
+import math
+
+from probstat.design import (
+    MeasurementAwareDesignProblem,
+    NonlinearForwardProblem,
+    best_tail_event_design,
+    enumerate_nonlinear_design,
+    nested_tail_event_gain,
+    nonlinear_exchange_design,
+    tail_event_information_gain,
+)
+
+line = MeasurementAwareDesignProblem(
+    candidates=[-1, -0.5, 0, 0.5, 1], basis=lambda p: (1.0, p[0])
+)
+prior = ((1.0, 0.2), (0.2, 0.5))
+spread = tail_event_information_gain(
+    line, (-1, 0, 1), (0.0, 1.0), prior, (1.0, 0.5), 0.5
+)
+centre = tail_event_information_gain(
+    line, (0.5, 0.5, 0.5), (0.0, 1.0), prior, (1.0, 0.5), 0.5
+)
+best = best_tail_event_design(line, 3, (0.0, 1.0), prior, (1.0, 0.5), 0.5)
+nested = nested_tail_event_gain(
+    line,
+    (-1, 0, 1),
+    (0.0, 1.0),
+    prior,
+    lambda t: t[0] + 0.5 * t[1],
+    0.5,
+    outer=400,
+    inner=200,
+    seed=2,
+)
+decay = NonlinearForwardProblem(
+    candidates=[0.2 * k for k in range(1, 9)],
+    response=lambda x, t: t[0] * math.exp(-t[1] * x[0]),
+    noise_variance=lambda x: 0.05 + 0.02 * x[0],
+)
+slow = enumerate_nonlinear_design(decay, 3, guess=(1.0, 0.2))
+fast = enumerate_nonlinear_design(decay, 3, guess=(1.0, 3.0))
+found = nonlinear_exchange_design(decay, 3, guess=(1.0, 0.2), restarts=4)
+robust = nonlinear_exchange_design(
+    decay,
+    4,
+    criterion="pseudo_bayesian",
+    prior_mean=(1.0, 1.0),
+    prior_covariance=((0.04, 0.0), (0.0, 0.09)),
+    draws=12,
+    seed=3,
+    restarts=4,
+)
+spread.gain  # 0.334855
+centre.gain  # 0.372472
+best.design  # ((0.5,), (1.0,), (1.0,))
+best.gain  # 0.385587
+nested.value  # 0.352682
+slow.indices  # (0, 0, 7)
+slow.criterion  # 6.06590
+fast.indices  # (0, 0, 2)
+found.criterion  # 6.06590
+robust.design.points  # ((0.2,), (1.0,))
+robust.criterion  # 6.85313
+```
+
+## 176. A retest rule for shaped regions and stopping with a heavy-tailed reading error
+
+A bivariate item whose first reading falls close to the boundary of its
+acceptance region can be measured again. `region_retest_risks` accepts at once
+when the first reading is in a shrunk copy of the acceptance region, rejects at
+once outside an enlarged copy, and otherwise reads again and decides on the
+mean of the two readings in the nominal region [EQ-MEAS-CONF-090]. The risks
+use that the mean reading and half the difference of the two readings are
+independent, so one nested rule over the mean reading gives the probability of
+accepting, the consumer's and producer's risks and the expected number of
+readings [EQ-MEAS-CONF-091]; with an empty doubt zone they are the
+single-reading risks of `region_global_risks`.
+
+For a scalar reading with a Student-t or Laplace error the posterior of the
+true value has no sufficient statistic, so `stopping_rule_risks` keeps the
+posterior on a grid. The rule reads until the posterior probability of
+conformity reaches an acceptance bound or falls to a rejection bound, or the
+largest count is reached [EQ-MEAS-CONF-092]; `stopping_operating_characteristic`
+gives the acceptance probability and the expected count at a fixed true value
+[EQ-MEAS-CONF-093]. As the degrees of freedom of the Student-t error grow, with
+its standard deviation fixed, the results tend to those of the normal error.
+The stopping indicator is integrated to first order only, so check a result by
+doubling `reading_panels`.
+
+```python
+from probstat.risk import (
+    Ellipse,
+    laplace_reading_error,
+    normal_reading_error,
+    region_retest_risks,
+    stopping_operating_characteristic,
+    stopping_rule_risks,
+    student_t_reading_error,
+)
+
+tol = Ellipse((0.0, 0.0), 1.0, 0.7, 0.3)
+acc = Ellipse((0.0, 0.0), 0.9, 0.63, 0.3)
+sq = ((0.25, 0.05), (0.05, 0.16))
+se = ((0.04, 0.01), (0.01, 0.03))
+once = region_retest_risks(tol, acc, (0.0, 0.0), sq, se, order=8)
+twice = region_retest_risks(
+    tol, acc, (0.0, 0.0), sq, se, inner_scale=0.8, outer_scale=1.2, order=8
+)
+rule = dict(accept_bound=0.9, reject_bound=0.1, max_readings=3)
+t5 = stopping_rule_risks(0.0, 1.0, student_t_reading_error(1.0, 5.0), -1.0, 1.5, **rule)
+lap = stopping_rule_risks(0.0, 1.0, laplace_reading_error(1.0), -1.0, 1.5, **rule)
+nrm = stopping_rule_risks(0.0, 1.0, normal_reading_error(1.0), -1.0, 1.5, **rule)
+oc = stopping_operating_characteristic(
+    0.4, 0.0, 1.0, student_t_reading_error(1.0, 5.0), -1.0, 1.5, **rule
+)
+
+once.consumer_risk  # 0.0173575
+twice.consumer_risk  # 0.0110499
+once.producer_risk  # 0.140108
+twice.producer_risk  # 0.111142
+twice.expected_readings  # 1.28346
+t5.consumer_risk  # 0.0969520
+t5.expected_readings  # 2.01986
+lap.consumer_risk  # 0.0907312
+lap.expected_readings  # 2.03604
+nrm.consumer_risk  # 0.105407
+nrm.expected_readings  # 2.14722
+oc.probability_accept  # 0.994862
+oc.expected_readings  # 1.62703
+```
+
+## 177. Checks that find a failure by its age, and a Brownian drift in pieces
+
+A check does not find every failure with the same probability: a failure that
+happened just before the check is easier to miss than one that has been present
+for a while. `AgeDetection` states the probability as a function of the time
+since the failure, `p(a) = p_inf - (p_inf - p_0) exp(-a / s)`, rising from `p_0`
+to `p_inf` [EQ-MEAS-TRC-090]. With it the probability that the failure at `x` is
+found at the check `j tau` depends on `x`, so the expected cycle of age
+replacement is an integral over the time of the failure of a sum over the checks
+after it, which `aged_checked_cycle` evaluates with prefix sums and Gauss-Legendre
+rules [EQ-MEAS-TRC-090]. With `p_0 = p_inf` it is the policy of
+`imperfect_checked_cycle`, and with a rising function its detection probability
+and undetected time lie between those of the constant policies at `p_0` and at
+`p_inf`. The cost rate by the renewal-reward theorem and its minimizer over the
+age follow [EQ-MEAS-TRC-091]; the rate is not smooth at the multiples of the
+interval and it is not ordered by the detection probability, because earlier
+detection also brings the replacement and its downtime forward.
+
+The second model lets the drift and the diffusion of the error change at known
+times (a change of use, of site or of a component). The increments of a history
+are Gaussian with the mean and the variance added over the pieces they cover
+[EQ-MEAS-TRC-092]; `fit_piecewise_brownian` maximizes the likelihood by Fisher
+scoring, with the drift errors from the inverse information and the diffusion
+errors by the delta method, and equals `fit_brownian_drift` for one piece
+[EQ-MEAS-TRC-093]. An increment that straddles a break informs both pieces, so
+the pieces are fitted together. The probability that the error stays inside the
+limits is `piecewise_brownian_stay_probability`, a recursion of the killed
+density over the pieces that equals `brownian_stay_probability` for one piece or
+for pieces with equal parameters [EQ-MEAS-TRC-094].
+
+```python
+from probstat.measurement import (
+    AgeDetection,
+    DriftHistory,
+    ImperfectCheckCosts,
+    aged_checked_cost_rate,
+    aged_checked_cycle,
+    fit_piecewise_brownian,
+    imperfect_checked_cost_rate,
+    optimal_aged_checked_age,
+    piecewise_brownian_stay_probability,
+)
+
+costs = ImperfectCheckCosts(
+    replacement_cost=1.0,
+    failure_cost=5.0,
+    undetected_cost_rate=2.0,
+    downtime_detected=0.2,
+    downtime_preventive=0.1,
+    downtime_cost_rate=3.0,
+)
+rising = AgeDetection(initial=0.2, limit=0.9, time_constant=0.4)
+cycle = aged_checked_cycle(1.4, 0.3, rising, 1.5, 2.0, costs)
+flat_low = imperfect_checked_cost_rate(1.4, 0.3, 0.2, 1.5, 2.0, costs)
+flat_high = imperfect_checked_cost_rate(1.4, 0.3, 0.9, 1.5, 2.0, costs)
+best = optimal_aged_checked_age(0.3, rising, 1.5, 2.2, costs)
+histories = [
+    DriftHistory((0.0, 1.0, 2.5, 4.0, 5.5), (0.0, 0.4, 1.3, 0.9, 0.2)),
+    DriftHistory((0.0, 0.8, 2.2, 3.1, 5.0), (0.0, 0.3, 0.9, 0.5, -0.2)),
+    DriftHistory((0.0, 1.4, 1.9, 3.6, 5.8), (0.0, 0.8, 0.9, 0.5, -0.1)),
+    DriftHistory((0.0, 0.6, 2.8, 4.4, 5.2), (0.0, 0.2, 1.4, 1.0, 0.7)),
+]
+fit = fit_piecewise_brownian(histories, [2.0])
+stay = piecewise_brownian_stay_probability(
+    3.0, [2.0], fit.drifts, fit.sigmas, -2.0, 2.0, 0.0
+)
+cycle.detected_probability  # 0.334444
+cycle.undetected  # 0.171009
+aged_checked_cost_rate(1.4, 0.3, rising, 1.5, 2.0, costs)  # 3.35638
+flat_low  # 3.29005
+flat_high  # 3.43557
+best.age  # 0.692682
+best.cost_rate  # 2.79787
+fit.drifts[0]  # 0.626827
+fit.drifts[1]  # -0.327009
+fit.sigmas[0]  # 0.28001
+fit.sigmas[1]  # 0.0961799
+fit.se_drifts[1]  # 0.0284001
+stay  # 0.961396
+fit.stay_probability(3.0, -2.0, 2.0)  # 0.961396
+```
+
+## 178. The information of quantized readings and of readings correlated in time
+
+A digital instrument reports the bin of a uniform quantizer of step `q`, not
+the analogue reading `y ~ N(mu, sigma^2)`. The parameters then enter only
+through the bin probabilities, and the Fisher information is the multinomial
+one, `sum_k grad p_k grad p_k' / p_k` [EQ-MEAS-DES-130].
+`quantized_point_information` returns it in `(mu, sigma)` and
+`quantized_information` maps it to the parameter vector of a
+`HeteroscedasticModel` and a design, beside the unquantized information. A
+uniform dither added before the quantizer and not removed changes the bin law
+to the Gaussian smoothed by the box, whose bin probabilities have a closed
+form [EQ-MEAS-DES-131]; a dither that is subtracted afterwards leaves the
+reading plus an independent uniform error, a continuous reading whose
+information is a quadrature and does not depend on `mu` [EQ-MEAS-DES-132].
+As `q` goes to zero all three tend to `1 / sigma^2` and `2 / sigma^2`; the
+loss of the information of `mu` is measured to be `x / (1 + x)` with `x = q^2
+/ (12 sigma^2)` (twice `x` for the non-subtractive dither of width `q`), a
+log-log slope of 2 [EQ-MEAS-DES-133]. With a step coarser than the noise the
+undithered information depends on where the mean sits in its bin: 0.0176 at a
+bin centre and 3.98 at an edge in the block below, while a subtractive dither
+gives 1.51 at every offset and a non-subtractive one lies between.
+`best_quantized_design` picks the D or A multiset of design points and
+`best_dither_width` the width on a grid, both by exhaustion, and
+`quantized_score` with `simulate_quantized_readings` give the score whose mean
+is zero and whose covariance is the information [EQ-MEAS-DES-134].
+
+For a linear model `y = F theta + e` with an AR(1) error the information is
+`F' Sigma^-1 F`, and the exact inverse of the AR(1) covariance is tridiagonal:
+`ar1_information` adds the first row and each later row after removing the
+part predicted by its predecessor, `(f_{i+1} - r_i f_i) / sqrt(1 - r_i^2)`,
+with `r_i = rho^(t_{i+1} - t_i)`, and needs no inversion [EQ-MEAS-DES-135]. At
+`rho = 0` it is `F'F / sigma^2`. `best_ar1_ordering` tries every ordering of a
+set of rows in time and `best_ar1_spacing` every subset of candidate times
+[EQ-MEAS-DES-136]; with `rho = 0.8` the best four of the times 0 to 9 for a
+straight line are not the two ends and the two next to them that serve
+independent readings (0, 1, 8, 9) but the evenly spread 0, 3, 6, 9.
+
+```python
+from probstat.design import (
+    HeteroscedasticModel,
+    Quantizer,
+    ar1_information,
+    best_ar1_spacing,
+    best_dither_width,
+    quantized_point_information,
+    relative_information_loss,
+)
+
+fine = quantized_point_information(0.0, 0.4, Quantizer(0.001))[0][0]
+centre = quantized_point_information(0.0, 0.4, Quantizer(3.0))[0][0]
+edge = quantized_point_information(1.5, 0.4, Quantizer(3.0))[0][0]
+dithered = quantized_point_information(0.0, 0.4, Quantizer(3.0, "non_subtractive"))[0][
+    0
+]
+subtracted = quantized_point_information(0.0, 0.4, Quantizer(3.0, "subtractive"))[0][0]
+loss = relative_information_loss(0.13, 1.0, Quantizer(0.2))[0]
+level_model = HeteroscedasticModel(
+    lambda th, d: th[0],
+    lambda th, d: 0.4,
+    1,
+    mean_gradient=lambda th, d: (1.0,),
+    noise_gradient=lambda th, d: (0.0,),
+)
+width = best_dither_width(level_model, (0.0,), (0.0,), 3.0, (0.0, 1.0, 2.0, 3.0, 4.0))
+correlated = ar1_information([(1.0,)] * 5, 0.8, 1.0)[0][0]
+independent = ar1_information([(1.0,)] * 5, 0.0, 1.0)[0][0]
+spacing = best_ar1_spacing(
+    [(float(t), (1.0, float(t))) for t in range(10)], 4, 0.8, 1.0
+)
+fine  # 6.25000
+centre  # 0.0175763
+edge  # 3.97887
+dithered  # 1.04443
+subtracted  # 1.50533
+loss  # 0.00332226
+width[0]  # 3.00000
+width[1]  # 0.0434698
+correlated  # 1.44444
+independent  # 5.00000
+spacing.times  # (0.0, 3.0, 6.0, 9.0)
+spacing.value  # 4.52673
+```
+
+## 179. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -14615,3 +15159,61 @@ has not been made.
 - The standard error of an optimal replacement age is first order in the parameter covariance and takes the costs as known. A profile whose shape is near one (and, without a failure-consequence cost, one) can lie on either side of the boundary between a finite age and run to failure within the uncertainty of the fit: the age is then infinite or finite from fit to fit and the standard error is `None`. Report the profile's shape and its interval with the age, and do not read the standard error of a flat minimum as a confidence interval for the age.
 - The posterior of `calibrate_chain_modal` is a linearization at the mode: with reading errors and discrepancies that are a large fraction of the frequencies it understates the nonlinear spread, and the first undamped Gauss-Newton step from the nominal scalings can leave the region where the linearization holds (it did for one of 300 seeded replicates), so the iteration is damped and `converged` and `iterations` should be read.
 - A discrepancy scale is an assumption and not an estimate: setting it to zero when the model is wrong gives intervals that cover far less than their stated level (0.65 to 0.69 against 0.95 in the seeded study), and a scale larger than the model error only widens the intervals.
+- Triangular and arcsine readings: the half-width must exceed the half-range of the readings, two readings equal to the largest (or the smallest) value make the arcsine posterior improper and are rejected, and the posterior is a function of `mu / a`, so it does not approach the rectangular posterior as `a` grows (the standard-deviation ratio is 0.33 and 1.68 for the triangular and arcsine law at `a = 1000`); use the shortest `interval`, not a symmetric one, for the arcsine law, whose density is U-shaped.
+- Student t prior of the location: a heavy-tailed prior is not the same as a wide normal one. The posterior tail exponent is `df + 1` for Laplace readings (and `n (nu + 1) + df + 1` for t readings), so the standard deviation exists only for `df > 2` with Laplace readings, and the differences from the flat and normal priors fall as `s^-2` and `1 / df`, slowly for a small `df`.
+- The effect `b1` of a binary or count model is on the logit or log scale, but
+  the cluster-level test compares marginal means: the difference of the arm
+  means (0.1779 for `b1` 0.8, `b0` -0.5, `tau` 0.7) is not the difference at
+  `u = 0`, and the arm variances differ (0.0408 and 0.0426 here, 1.11 and 2.82
+  for counts), so a Gaussian power with one common variance is only a limit.
+- The normal-theory power is an approximation for skewed summaries and few
+  clusters (for counts with 12 clusters per arm the simulated Wald power is
+  0.42 against 0.38), and a Wald test with a normal reference rejects 6.6 %
+  of the data sets at no effect with 8 clusters per arm: simulate before
+  fixing the number of clusters, and prefer the t test.
+- A rate held at zero variance is not filtered: the singular state covariance is refused by the smoother, so `fuse` subtracts the known line and fuses the two-state model. A tiny positive variance (1e-12) gives the same answer to 3.5e-10 in the log-likelihood but is the filtered path. The rate is also one constant for the record: if the drift itself wanders, use `TrendingBiasModel`.
+- The Gibbs-Matern correlation takes only smoothness 0.5, 1.5 and 2.5 and refuses other values instead of interpolating. Its positive semidefiniteness is the classical result for this construction, which was not read here, so the builder keeps the Cholesky check and two readings at one position need an independent variance.
+- The nested tail estimate includes the outer draw in its inner sample and
+  takes the log of an average, so it carries a bias of order `1 / inner` that
+  its standard error omits, and its standard error is wide (0.027 for 400
+  outer draws here): use the exact gain whenever the quantity is linear and
+  the nested one only to check or for a target that is not.
+- The locally optimal criterion is only as good as its guess, and the
+  exchange search is local: the optimal design for a decay rate of 0.2 differs
+  from that for 3.0. Use the pseudo-Bayesian criterion for a spread of
+  plausible values and check a small candidate set against the enumeration;
+  tied designs (two multisets with the same determinant) are returned in
+  search order.
+- A doubt zone lowers the consumer's risk by sending more items to a second
+  reading and raises the producer's risk less; the scales must satisfy
+  `inner_scale <= 1 <= outer_scale` and the scaling point must lie inside the
+  acceptance region, otherwise the shrunk and enlarged copies are not nested
+  and the risks are not those of the rule.
+- The stopping rule of `stopping_rule_risks` is a bound on the posterior
+  probability of conformity, not the cost-based rule of
+  `risk.conformity_stopping`; the stopping indicator is integrated to first
+  order in the node spacing (about 1e-2 to 3e-2 at the defaults), so compare
+  a result at `reading_panels` and twice that value before relying on a digit.
+- A rising detection function is not a constant probability with the mean
+  detection of the cycle: a failure just before a check is found with `p_0`
+  there, so the first check after a failure is the weakest and the undetected
+  time is longer than the mean would give. The cost rate of the policy has a
+  kink at every multiple of the check interval and is not ordered by the
+  detection probability, so read the optimal age with its `at_check` flag.
+- The break times of the piecewise drift are known and not estimated; a wrong
+  break biases both neighbouring pieces, and a piece that few increments overlap
+  has a standard error that is too small (about 8 percent for the last piece in
+  the seeded study). Pieces much shorter than the band are refused by the stay
+  probability instead of being evaluated on a coarse grid.
+- A quantizer coarser than the noise makes the information of the mean depend
+  on the offset of the mean within its bin, from nearly nothing at a bin
+  centre to several times the unquantized value at an edge: a design or a
+  report that uses one offset is not a statement about the instrument. A
+  subtractive dither removes the dependence, a non-subtractive one only
+  narrows it and adds variance that is not undone, and the information of the
+  spread `sigma` is lost about twice as fast as that of the mean.
+- Positive correlation between readings lowers the information of a level
+  (five readings at `rho = 0.8` carry 1.44 against 5 independent ones), and
+  the best ordering or spacing of the design points differs from the
+  independent one (0, 3, 6, 9 against 0, 1, 8, 9 here); `rho` is a
+  correlation per unit time, so a change of time unit raises it to a power.

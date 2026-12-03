@@ -28,9 +28,11 @@ estimate [EQ-MEAS-FUS-084].
 
 Derived here; no source is cited for the models.
 
-Not provided: unknown noise variances, several sensors and a bias that is both
-mean-reverting and trending; the reversion time is estimated from data in
-:mod:`probstat.measurement.bias_reversion_estimate`.
+Not provided: unknown noise variances and several sensors. The reversion
+time is estimated from data in
+:mod:`probstat.measurement.bias_reversion_estimate`, and a bias that is both
+mean-reverting and trending is in
+:mod:`probstat.measurement.reverting_trend_bias`.
 
 References:
     [EQ-MEAS-FUS-082], [EQ-MEAS-FUS-083], [EQ-MEAS-FUS-084],

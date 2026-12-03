@@ -1889,6 +1889,71 @@ the mathematics re-derived.
   `optimal_replacement_age` for the profile scale and shape), with
   EQ-MEAS-TRC-080 to EQ-MEAS-TRC-083.
 - `measurement.structural_chain` (ADR-0299): a fixed-free chain of three masses (`ThreeDofChain`) with natural frequencies and mass-normalized shapes from the generalized symmetric eigenproblem (equal to the closed form of the uniform chain at 3e-16 and to the stored two-mass eigenvalues, frequencies and first-order uncertainties of FX-16-LAB-BASELINES in both rigid limits, with errors that fall by a factor 10 per decade of the third mass or of the inverse third stiffness), eigenvalue gradients with respect to the three stiffnesses and the three masses (1.7e-9 against central differences) and the first-order covariance of the frequencies (seeded simulation of 6000 draws within 1 %); Rayleigh modal damping (`rayleigh_damping_ratios`, `rayleigh_coefficients`) checked against the dense projection of `alpha M + beta K`; and `calibrate_chain_modal`, the calibration of the stiffness scalings and optionally the Rayleigh coefficients from measured frequencies and damping ratios with an additive Gaussian discrepancy of stated scale per datum, marginalized and linearized, equal to the dense joint Gaussian posterior of parameters and discrepancies (3e-9), to the fit without a discrepancy as the scales go to zero (change falling by 100 per decade) and covering the true scalings at 0.960, 0.950 and 0.967 in a seeded study of 300 replicates. The laboratory 4 script and its outputs are unchanged.
+- Posterior of a location from triangular and arcsine readings of known half-width in `probstat.uq.gum_bayes_reading_laws`: `triangular_posterior` and `arcsine_posterior` give the posterior on the intersection of the supports with its mean, standard deviation, distribution function, quantiles and shortest credible interval [EQ-MEAS-GUM-100], [EQ-MEAS-GUM-101], and `reading_posterior` with `student_t_location_prior` gives a Student t prior of the location for Student t, Laplace, rectangular, triangular and arcsine readings by adaptive quadrature [EQ-MEAS-GUM-102], with the limits to the flat and normal priors and their rates [EQ-MEAS-GUM-103] and the quadrature and interval search of [EQ-MEAS-GUM-104] (ADR-0300).
+- `design.cluster_summary_moments` and `design.simulate_cluster_response_power`:
+  the power of cluster-level t and Wald tests for binary readings with a
+  logit-normal cluster effect and count readings with a log-normal Poisson
+  cluster effect, with the marginal mean and variance of a cluster
+  proportion or rate by Gauss-Hermite quadrature (log-normal closed forms for
+  counts) checked against a fine trapezoid sum and exact enumeration of small
+  clusters, exact inversion samplers, the size and power within Monte Carlo
+  error of the seeded simulation, the normal-theory power, and the limit in
+  the Gaussian random-intercept power of `design.cluster_treatment_power`
+  with a gap that falls like the square of the cluster standard deviation
+  (ADR-0301, experimental, derived here).
+- `measurement.reverting_trend_bias` and `measurement.gibbs_matern`: a sensor bias that reverts to a linear trend with an uncertain rate (an Ornstein-Uhlenbeck deviation around `mu + c (t - t0)` as a three-state linear Gaussian model with the exact discretization, its Kalman filter, smoother and log-likelihood equal to the dense Gaussian density to 6e-16 relative, equal to `MeanRevertingBiasModel` when the rate is held at zero and to `TrendingBiasModel` when there is no reversion, seeded coverage of the rate 0.953 and of the bias 0.980 over 150 records against 0.713 for the model that ignores the rate), and the Matern correlation of smoothness 1/2, 3/2 and 5/2 with an input-dependent length scale of Gibbs type (equal to the stationary Matern correlation to 2.8e-16 for a constant length, smallest eigenvalue positive on 54 random layouts, ADR-0302).
+- Gain about a tail event and exchange search for a nonlinear forward model
+  (`design.measurement_design_tail`, ADR-0303, experimental): the expected
+  information gain about the event that a linear quantity exceeds a threshold,
+  as a one-dimensional quadrature for any number of parameters
+  (`tail_event_information_gain`), equal to a joint dense quadrature of the
+  data and the event in one parameter (6.5e-9) and two (2.5e-4) and to an
+  independent posterior algebra with a trapezoid sum over all 125 ordered
+  three-run designs (1.9e-15), a nested Monte Carlo estimate for a target of
+  any shape (`nested_tail_event_gain`, z = 0.67 against the exact gain), the
+  exhaustive best design (`best_tail_event_design`, the c-optimal design of
+  FX-12-COPT-CALIBRATION with `n` times the variance 0.999999998 and 1.36); the
+  locally optimal and pseudo-Bayesian criteria and the exchange search of a
+  nonlinear forward model (`NonlinearForwardProblem`, `local_design_criterion`,
+  `pseudo_bayesian_design_criterion`, `nonlinear_exchange_design`,
+  `enumerate_nonlinear_design`), equal to the D-criterion exchange search of a
+  linear model (same design, criterion within 1e-12), 0.8047189562 from the
+  criterion for FX-12-EIG-SCALAR, and equal to a scan of all ordered designs of
+  an exponential-decay model (EQ-MEAS-DES-120 to 123, derived here, no novelty
+  claim).
+- `risk.conformity_retest_stopping`: a retest rule for an elliptical or
+  polygonal acceptance region with a shrunk and an enlarged copy as the doubt
+  zone (`region_retest_risks`, global risks and expected readings by a nested
+  rule over the mean reading, equal to `region_global_risks` for an empty doubt
+  zone, with `simulate_region_retest`), and a stopping rule on the posterior
+  probability of conformity for a scalar reading with a Student-t or Laplace
+  error (`stopping_rule_risks`, `stopping_operating_characteristic`,
+  `simulate_stopping_rule`, the error laws `student_t_reading_error`,
+  `laplace_reading_error` and `normal_reading_error`), tending to the
+  normal-error rule as the degrees of freedom grow (ADR-0304).
+- `measurement.oot_age_detection_piecewise` (experimental): age replacement
+  with periodic checks whose detection probability rises with the time since the
+  failure (`AgeDetection`, `aged_checked_cycle`, `aged_checked_cost_rate`,
+  `optimal_aged_checked_age`, `simulate_aged_checked_replacement`), equal to the
+  constant-probability policy of `oot_frailty_imperfect` for a constant function
+  at 1.6e-14 and checked against a double sum, an exhaustive scan and seeded
+  renewal simulations, and a Brownian drift and diffusion that change at known
+  times (`piecewise_brownian_loglikelihood`, `fit_piecewise_brownian`,
+  `piecewise_brownian_stay_probability`), equal to the dense Gaussian likelihood
+  of the readings at 2.2e-16, to the constant-drift fit for one piece at 1e-16
+  and to the one-piece stay probability for equal pieces at 6e-16, with seeded
+  coverage and bridge simulations (ADR-0305, derived here, no novelty claim).
+- `design.quantized_information` and `design.ar1_information`: the Fisher
+  information of Gaussian readings seen through a uniform quantizer with no
+  dither, a non-subtractive dither in closed form and a subtractive dither by
+  quadrature, equal to the dense differences of the multinomial
+  log-likelihood, tending to the unquantized information with a measured loss
+  of order `q^2`, with the score checked against differences and by seeded
+  simulation and exhaustive D and A choices of design points and of the
+  dither width; the information of a linear Gaussian model with AR(1)
+  readings through the exact tridiagonal inverse, equal to a dense inverse
+  and to the independent result at a zero coefficient, with exhaustive D and A
+  orderings and spacings (ADR-0306, experimental, derived here).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
