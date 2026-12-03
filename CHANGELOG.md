@@ -1954,6 +1954,74 @@ the mathematics re-derived.
   readings through the exact tridiagonal inverse, equal to a dense inverse
   and to the independent result at a zero coefficient, with exhaustive D and A
   orderings and spacings (ADR-0306, experimental, derived here).
+- `measurement.attitude_squad`: spherical quadrangle interpolation (squad) of
+  sampled attitudes with the classical control point from the two neighbours
+  and the end samples as their own control points, equal to the nested sine
+  formula and, for equally spaced samples of a constant-rate rotation, to the
+  spherical linear curve, with an angular velocity that is continuous across
+  interior samples (checked by one-sided differences, where the spherical
+  linear rule jumps) and a first-order covariance with a four-block Jacobian
+  equal to central differences of the exact curve and to a seeded simulation of
+  correlated sample errors (ADR-0307, experimental, curve classical and not
+  read, Jacobian derived here).
+- A search for an orthogonal mate of a Latin square and Graeco-Latin squares of
+  orders 2 modulo 4: `design.orthogonal_mate_search` lists the transversals of
+  a Latin square by backtracking and chooses `n` disjoint ones by an
+  exact-cover search with a node budget (`found`, `no_mate` when exhaustive, or
+  `not_found_within_budget`, never an exception that looks like
+  non-existence), starts from a seeded walk of cycle switches, stores a
+  Graeco-Latin square of order 10 found from seed 0 and reports no mate for
+  every square of order 6 tried, while order 14 is not found within the budget
+  (ADR-0308, experimental, derived here).
+- **Universal-inference e-processes for Poisson and exponential rates**
+  (experimental, ADR-0309). In `probstat.design.universal_inference_rates`:
+  `poisson_log_e_process`, `poisson_e_process`, `exponential_log_e_process`
+  and `exponential_e_process` with a simple or one-sided null, a plug-in or a
+  Gamma-mixture numerator and given exposures; `poisson_exact_crossing`, the
+  exact crossing probability over a horizon by a recursion over the running sum
+  with the omitted tail mass reported and a work limit; `rate_confidence_sequence` and
+  `rate_log_grid`, the confidence sequence by inverting the e-process over a
+  grid; `simulate_rate_study` and `simulate_rate_coverage`, seeded type I error,
+  power and coverage. Not provided: an exact recursion for the plug-in
+  numerator or non-unit exposures, and a projection of the plug-in rate.
+- `measurement.monitor_ewma_baseline_ar1`: the variance of the EWMA statistic
+  of a stationary AR(1) process in closed form (equal to the double sum and a
+  state-covariance recursion at 1e-12 and to seeded simulation), the
+  peak rule, the known-parameter limit, false-alarm probability within a
+  horizon and run length by seeded simulation (equal to a Brook-Evans chain
+  iterated over the horizon, `ewma_arl` and `ewma_arl_ar1` within their
+  standard errors), and the limit for readings standardized by a mean,
+  variance and coefficient estimated from a Phase I record, by a
+  parametric-bootstrap multiplier of the known-parameter limit with a seeded
+  study of its averaged false-alarm rate and a direct-calibration benchmark
+  whose limit falls with the record length towards the known limit (ADR-0310,
+  experimental, derived here).
+- `measurement.box_jenkins`: Box-Jenkins identification `y = q^-k B / F u + C / D e` by minimizing the squared one-step prediction error with Gauss-Newton and step halving, the sensitivities of the prediction error by filtering through `1 / C`, the covariance `s^2 (J^T J)^-1` with Student-t intervals, a start from the output-error fit and an AR fit of its residual, refusals for an unstable `F` or `D`, a non-minimum-phase `C`, a rank-deficient sensitivity matrix and non-convergence, and AIC, AICc and BIC order selection over `(nb, nc, nd, nf)` on a common sample (`box_jenkins_fit`, `box_jenkins_prediction_errors`, `box_jenkins_sensitivities`, `select_box_jenkins_order`, `BoxJenkinsFit`, `BoxJenkinsCandidate`, `BoxJenkinsOrderSelection`), checked against a hand recursion, the exact recovery of the innovations, central differences, the output-error fit for `nc = nd = 0`, a scalar profile minimization, a dense covariance and seeded coverage (ADR-0311)
+- `measurement.bias_reversion_profile`: a profile-likelihood interval of the reversion time of a mean-reverting bias (the level maximized in closed form by the linearity of the Kalman innovations in the level, the spread by a one-dimensional search, the profile maximum equal to `fit_bias_reversion` to 1.8e-14 and to a brute-force dense maximization to 1.1e-14 including records where the likelihood in the spread has two maxima, likelihood-ratio ends by bracketed root search with the deviance at the closed ends equal to the chi-square threshold by brute force, open ends reported as such, seeded coverage 0.9167 against 0.8333 for the Wald interval over 24 records), and an unknown noise variance as a fourth parameter (the likelihood for any `R >= 0` equal to the existing one at 2.2e-16 relative, the identification rule that `R` and `sigma` separate only through the correlation, the boundary estimate `R = 0` reported as such, the covariance equal to the block of the inverse dense Hessian, `identified` also requiring a condition number of the information of at most 1e3, ADR-0312).
+- `risk.conformity_polyhedron_guard`: the acceptance polyhedron as the
+  tolerance polyhedron moved inward by a common distance (`inset_polyhedron`)
+  or shrunk by a factor, the factor or distance at which the global consumer's
+  risk of the lattice rule equals a target with the producer's risk, the
+  standard error and the parameter error at the root (`polyhedron_guard_band`,
+  `PolyhedronGuardBand`), and the same for a target on the largest specific
+  consumer's risk, attained at a vertex of a bounded region
+  (`polyhedron_specific_guard_band`, `PolyhedronSpecificGuardBand`,
+  `polyhedron_vertices`), equal to the box results of `risk.lot_global_risks`
+  and to the plane results of `risk.region_global_risks` and
+  `risk.guard_banded_region` (ADR-0313).
+- `measurement.oot_stay_uncertainty_break`: the first-order standard error of
+  the filtered stay probability from the observed information of the
+  noisy-Brownian fit, equal to closed forms for zero noise, to dense Gaussian
+  second differences and to a chain rule through the state density, with the
+  probability averaged over the asymptotic normal law of the parameters by a
+  Gauss-Hermite rule checked against normal moments, a higher order and a
+  seeded antithetic sample, and seeded simulated futures for short histories;
+  one break time of a two-piece Brownian drift estimated by a scan over the
+  reading times and golden-section searches with a multistart inner fit,
+  checked against a test-local simplex maximization, a fine and a dense grid
+  and the held-break fit, with a likelihood-ratio test of no break by a seeded
+  parametric bootstrap whose statistic is pivotal under the null (ADR-0314,
+  experimental, derived here).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

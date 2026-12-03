@@ -16,7 +16,8 @@ measurement roadmap:
   direct product of orthogonal pairs, in particular order 12 = 3 x 4
   [EQ-MEAS-DOE-063]. Orders that are 2 modulo 4 (6, 10, 14, ...) are refused
   with the reason: the direct product needs a pair for every factor and order
-  2 has none;
+  2 has none (a square of order 10 found by a search is returned by
+  :func:`probstat.design.graeco_latin_square_search`);
 * a crossover analysis with random subject effects by the REML mixed model of
   :mod:`probstat.inference.mixed_models`, compared with the fixed-subject
   least-squares estimates of :mod:`probstat.design.split_plot_kr`. The two
@@ -44,8 +45,9 @@ Common pitfalls:
       then gives the original-scale coefficients from the better-conditioned
       fit.
     - Order 6 has no Graeco-Latin square, and orders 10, 14, ... are refused
-      because no construction for them is implemented here, not because
-      none exists.
+      here because the direct product does not apply, not because none
+      exists; order 10 is returned by the search of
+      :mod:`probstat.design.orthogonal_mate_search`.
 
 References:
     [EQ-MEAS-DOE-060], [EQ-MEAS-DOE-061], [EQ-MEAS-DOE-062],
@@ -870,7 +872,8 @@ def graeco_latin_square(order: int) -> tuple[Square, Square]:
         raise ValueError(
             f"order {order} is not constructed here: it has the prime-power "
             "factor 2, which has no orthogonal pair, so the direct product "
-            f"does not apply and no other construction is implemented{extra}"
+            f"does not apply and no other construction is implemented{extra}; "
+            "graeco_latin_square_search searches the orders 2 modulo 4 above 6"
         )
     pairs = [graeco_latin_pair(f) for f in sorted(factors)]
     result = pairs[0]

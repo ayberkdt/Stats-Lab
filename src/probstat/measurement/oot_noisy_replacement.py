@@ -51,9 +51,10 @@ Common pitfalls:
       separated by a few increments: the profile likelihood of the variance
       ratio is flat, the estimate of the noise variance is often zero (a
       boundary estimate, reported as such) and its sampling spread is large.
-    - The filtered stay probability is conditional on the fitted parameters;
-      the uncertainty of the parameters is not propagated, so it is too
-      confident for short histories.
+    - The filtered stay probability is conditional on the fitted parameters,
+      so it is too confident for short histories; a first-order standard
+      error and an average over the asymptotic law of the parameters are in
+      :mod:`probstat.measurement.oot_stay_uncertainty_break`.
     - A filtered state that is partly outside the tolerance contributes zero
       for that part: the probability is that of staying inside all the time,
       starting from a state that may already be outside.

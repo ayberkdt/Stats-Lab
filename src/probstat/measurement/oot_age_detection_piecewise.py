@@ -63,8 +63,9 @@ Common pitfalls:
     - The recursion over the pieces uses a grid in the band; pieces so short
       that their spread is much smaller than the band need many grid panels
       and are refused beyond eighty panels instead of evaluated coarsely.
-    - The break times are taken as known; estimating them is not done here and
-      a fit with a wrong break is biased in both neighbouring pieces.
+    - The break times are taken as known here, and a fit with a wrong break is
+      biased in both neighbouring pieces; one break time of two pieces is
+      estimated in :mod:`probstat.measurement.oot_stay_uncertainty_break`.
 
 References:
     [EQ-MEAS-TRC-031], [EQ-MEAS-TRC-032], [EQ-MEAS-TRC-072],

@@ -560,7 +560,12 @@ and a three-mass modal chain with damping (sections 165 to 171), and triangular 
 readings, power for binary and count readings with a cluster effect, a bias
 that reverts to a trend, tail-event design for a nonlinear model, a retest
 rule for two-dimensional regions, age-dependent detection with a piecewise
-drift, and quantized readings with autoregressive noise (sections 172 to 178).
+drift, and quantized readings with autoregressive noise (sections 172 to 178),
+and smooth attitude curves, a Graeco-Latin square of order 10 by a search,
+e-processes for rates, an EWMA limit with an estimated baseline, Box-Jenkins
+identification, a profile-likelihood interval of a reversion time, a guard
+band of a polyhedron, and the uncertainty of a stay probability with an
+estimated break time (sections 179 to 186).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

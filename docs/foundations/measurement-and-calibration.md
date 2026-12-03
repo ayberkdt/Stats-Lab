@@ -4733,7 +4733,8 @@ fits the additive model with fixed subject and period effects and returns
 effects that sum to zero, with exact variance factors (`Var = sigma^2 * factor`);
 the estimates are exact for noise-free data. The same module builds complete
 sets of mutually orthogonal Latin squares over GF(q) for the orders 3, 4, 5, 7,
-8 and 9 (order 6 is refused, order 10 is not constructed), turns them into
+8 and 9 (order 6 is refused, order 10 is not constructed by a finite field;
+section 180 finds one by a search), turns them into
 affine planes, and decides exactly whether a block design splits into
 parallel classes.
 
@@ -13669,7 +13670,571 @@ spacing.times  # (0.0, 3.0, 6.0, 9.0)
 spacing.value  # 4.52673
 ```
 
-## 179. How the numbers in this guide are checked
+## 179. A smooth attitude between samples: squad
+
+The spherical linear rule of section 158 turns at a constant rate between two
+samples and changes rate at the next one, so the angular velocity of the
+interpolated attitude jumps at every interior sample. Squad removes the jump.
+Between `q_i` and `q_(i+1)` it interpolates the spherical linear curve of the
+samples with the spherical linear curve of two inner control points, with the
+weight `2 s (1 - s)`, and the control point of an interior sample is the sample
+turned by minus a quarter of the sum of the rotation vectors to its two
+neighbours [EQ-MEAS-TIME-090]. The curve and the control point are classical
+and were not read; the tests compare them with a nested sine formula and with
+the right-sided form of the control point. The first and last sample are their
+own control points. With equally spaced samples of a constant-rate rotation the
+control points are the samples and squad is the spherical linear curve. The
+angular velocity with respect to the interval fraction is `(D_i - B_i) / 2` on
+both sides of an interior sample, with `D_i` and `B_i` the rotation vectors to
+the next and the previous sample, where the spherical linear rule has `D_i` and
+`-B_i` [EQ-MEAS-TIME-091]. In time this is continuous for equal spacing only:
+with unequal intervals the velocity in time jumps by the ratio of their lengths.
+
+`squad_attitude` returns the attitude with the first-order covariance of its
+error from the joint covariance of the sample errors [EQ-MEAS-TIME-092]. Squad
+depends on the two neighbouring samples and on the one before and the one after
+them, so the Jacobian has up to four 3 x 3 blocks (three or two at the ends of
+the record), and the window of samples it spans is `first_sample` and the number
+of blocks. In the block below the squad velocity at `t = 2` agrees on both sides
+within the step while the spherical linear rule jumps by 0.583 rad per unit
+time, and at the sample time the covariance is the sample covariance.
+
+```python
+from probstat.measurement import (
+    Quaternion,
+    SampledAttitude,
+    interpolate_attitude,
+    rotation_vector_of,
+    squad_attitude,
+    squad_control_points,
+)
+
+times = (0.0, 1.0, 2.0, 3.0, 4.0)
+quats = tuple(
+    Quaternion.from_euler_zyx(0.5 * k, 0.3 * (k % 2), 0.1 * k * k) for k in range(5)
+)
+cov = tuple(tuple(1e-4 if i == j else 0.0 for j in range(15)) for i in range(15))
+record = SampledAttitude("body", "ned", times, quats, cov)
+points = squad_control_points(record)
+shift = rotation_vector_of(points[2] * quats[2].inverse())
+step = 1e-6
+left = rotation_vector_of(
+    squad_attitude(record, 2.0).quaternion
+    * squad_attitude(record, 2.0 - step).quaternion.inverse()
+)
+right = rotation_vector_of(
+    squad_attitude(record, 2.0 + step).quaternion
+    * squad_attitude(record, 2.0).quaternion.inverse()
+)
+lin_left = rotation_vector_of(
+    interpolate_attitude(record, 2.0).quaternion
+    * interpolate_attitude(record, 2.0 - step).quaternion.inverse()
+)
+lin_right = rotation_vector_of(
+    interpolate_attitude(record, 2.0 + step).quaternion
+    * interpolate_attitude(record, 2.0).quaternion.inverse()
+)
+jump_squad = max(abs(a - b) for a, b in zip(right, left, strict=True)) / step
+jump_slerp = max(abs(a - b) for a, b in zip(lin_right, lin_left, strict=True)) / step
+mid = squad_attitude(record, 1.5)
+end = squad_attitude(record, 3.5)
+shift[0]  # 0.136871
+jump_squad < 1e-5  # True
+jump_slerp  # 0.582526
+mid.first_sample  # 0
+len(mid.jacobian[0]) // 3  # 4
+len(end.jacobian[0]) // 3  # 3
+mid.covariance[0][0]  # 6.41039e-05
+squad_attitude(record, 2.0).covariance[0][0]  # 0.000100000
+```
+
+## 180. A Graeco-Latin square of order 10 by a search for an orthogonal mate
+
+`graeco_latin_square` builds a Graeco-Latin square only when every prime-power
+factor of the order is at least 3, so it refuses the orders 6, 10, 14 and
+every other order that is 2 modulo 4. `find_orthogonal_mate` goes the other
+way: it takes a Latin square and searches for a Latin square orthogonal to it.
+A mate is the same thing as a partition of the `n^2` cells into `n` disjoint
+transversals, sets of `n` cells with one cell in each row and column and `n`
+distinct symbols, and the symbol of the mate in a cell is the number of the
+transversal through it [EQ-MEAS-DOE-120]. The search lists the transversals
+(`enumerate_transversals`) and then chooses `n` disjoint ones that cover every
+cell by an exact-cover search, always branching on the uncovered cell that lies
+on the fewest remaining transversals [EQ-MEAS-DOE-121]. It returns one of three
+results: `found` with the mate, `no_mate` when the whole tree was explored (the
+cyclic square of even order has no transversal at all, so it ends at once), or
+`not_found_within_budget` when the node budget stopped it; the last says nothing
+about whether a mate exists and is a status, never an exception. For order 6
+the search over the transversals is exhaustive and finds no mate for every
+square tried, which agrees with Tarry's result, quoted and not re-derived; a
+list of squares proves nothing about the others.
+
+For order 10, `search_graeco_latin_square` tries the squares of a seeded
+sequence, each the cyclic square after 200 random cycle switches of two rows
+(a step that keeps a Latin square [EQ-MEAS-DOE-122]; the walk is not claimed to
+be uniform). From seed 0 the first square has 796 transversals and no mate, and
+the second has 844 and a mate, which is stored so that
+`graeco_latin_square_search(10)` returns it at once. The pair has all 100
+ordered symbol pairs exactly once. A square of order 14 has so many
+transversals that the pure Python listing does not finish within a test budget,
+so the search returns `not_found_within_budget` there.
+
+```python
+from probstat.design import (
+    count_graeco_latin_pairs,
+    enumerate_transversals,
+    find_orthogonal_mate,
+    graeco_latin_square_search,
+    random_latin_square,
+    search_graeco_latin_square,
+)
+
+cyclic7 = tuple(tuple((i + j) % 7 for j in range(7)) for i in range(7))
+cyclic8 = tuple(tuple((i + j) % 8 for j in range(8)) for i in range(8))
+six = random_latin_square(6, seed=0)
+ten = search_graeco_latin_square(10, seed=0)
+latin, greek = graeco_latin_square_search(10)
+
+enumerate_transversals(cyclic7).count  # 133
+enumerate_transversals(cyclic8).count  # 0
+find_orthogonal_mate(cyclic8).status  # 'no_mate'
+find_orthogonal_mate(six).transversal_count  # 8
+find_orthogonal_mate(six).status  # 'no_mate'
+find_orthogonal_mate(six).exhaustive  # True
+find_orthogonal_mate(latin, node_budget=50).status  # 'not_found_within_budget'
+ten.status  # 'found'
+ten.square_index  # 1
+ten.transversal_counts  # (796, 844)
+ten.outcomes  # ('no_mate', 'found')
+count_graeco_latin_pairs(latin, greek).distinct_pairs  # 100
+count_graeco_latin_pairs(latin, greek).exactly_once  # True
+```
+
+## 181. Universal-inference e-processes for Poisson and exponential rates
+
+A rate measured by counts over given exposures (events per unit time, defects
+per area) or by waiting times between events is tested with the running
+likelihood ratio of universal inference. The Poisson count `x` over exposure
+`t` and the exponential waiting time `x` share the kernel `lambda^k
+exp(-lambda t)`, with `(k, t) = (x, t)` and `(1, x)`, so one routine serves
+both [EQ-MEAS-PLAN-110]. The denominator is that kernel maximised over the
+null, at `K_n / T_n` clipped to the null side for a one-sided null; the
+numerator is a predictable product, either the Poisson or exponential density
+at the plug-in rate `(a + K) / (b + T)` of a Gamma(`a`, `b`) posterior mean
+(`numerator="plugin"`, the default) or the Gamma mixture, the product of the
+posterior predictive laws (`numerator="mixture"`). Whichever is used,
+Ville's inequality bounds the chance that the process ever reaches `1 / alpha`
+by `alpha` at every rate of the null; the guide and the tests treat this bound
+as checked by simulation and by exact recursion, not as proved here.
+`poisson_e_process` and `exponential_e_process` give the log e-values, the
+first crossing and the anytime p-value, and the one-sided value is never above
+the two-sided one.
+
+Only the mixture depends on the readings through `(n, S_n)`, because the
+Poisson density at the posterior-mean rate is not the predictive law. For unit
+exposures `poisson_exact_crossing` therefore carries the probability of not
+having crossed over the running sum and returns the crossing probability by
+every horizon, with the omitted tail mass reported
+[EQ-MEAS-PLAN-111]. `rate_confidence_sequence` inverts the simple-null
+process over a grid of rates: the set is an interval, its ends are refined by
+bisection and clipped ends are flagged, and its running intersection keeps the
+time-uniform guarantee [EQ-MEAS-PLAN-112]. `simulate_rate_study` and
+`simulate_rate_coverage` give seeded type I error, power and coverage with
+their standard errors [EQ-MEAS-PLAN-113].
+
+```python
+from probstat.design import (
+    exponential_e_process,
+    poisson_e_process,
+    poisson_exact_crossing,
+    poisson_log_e_process,
+    rate_confidence_sequence,
+    rate_log_grid,
+    simulate_rate_study,
+)
+
+counts = [4, 7, 3, 6, 8, 5, 9, 6]
+waits = [0.31, 0.12, 0.45, 0.22, 0.08, 0.37, 0.15, 0.26]
+alt = poisson_e_process(counts, null_rate=3.0, alternative="greater")
+alt.stop_index  # None
+alt.anytime_p_value  # 0.053528
+alt.log_e_values[-1]  # 2.92755
+two = poisson_e_process(counts, null_rate=3.0)
+two.log_e_values[-1] - alt.log_e_values[-1]  # 0
+below = poisson_e_process(counts, null_rate=8.0, alternative="greater")
+below.rejects  # False
+below.log_e_values[-1]  # -6.34351
+exposure = [2.0, 1.0, 0.5, 1.5, 3.0, 1.0, 2.5, 1.5]
+poisson_e_process(counts, null_rate=3.0, exposures=exposure).log_e_values[
+    -1
+]  # -2.88756
+wait = exponential_e_process(waits, null_rate=2.0, alternative="greater")
+wait.rejects  # False
+wait.log_e_values[-1]  # -0.0264623
+mixture = poisson_log_e_process(counts, 3.0, alternative="greater", numerator="mixture")
+mixture[-1]  # 4.27653
+exact = poisson_exact_crossing(3.0, 3.0, 40, alternative="greater", alpha=0.05)
+exact.crossing_probability  # 0.000500853
+exact.omitted_mass < 1e-11  # True
+power = poisson_exact_crossing(4.5, 3.0, 40, alternative="greater", alpha=0.05)
+power.crossing_probability  # 0.907845
+power.mean_stop  # 20.806
+grid = rate_log_grid(0.5, 30.0, 80)
+seq = rate_confidence_sequence("poisson", counts, grid, alpha=0.05)
+seq.lower[-1]  # 2.9915
+seq.upper[-1]  # 10.5584
+seq.running_lower[-1]  # 2.9915
+seq.upper[0]  # 14.7647
+study = simulate_rate_study("poisson", 3.0, 3.0, 40, replications=400, seed=7)
+study.rejection_rate  # 0
+study.two_sided_rejection_rate  # 0.02
+```
+
+## 182. An EWMA limit for readings standardized by an estimated AR(1) baseline
+
+The EWMA chart of [EQ-MEAS-QC-011] standardizes its readings with a mean and a
+scale and, with independent readings, signals at `L sqrt(lambda / (2 -
+lambda))`. When the readings are a stationary AR(1) process the variance of the
+statistic changes: for unit marginal variance and `a = 1 - lambda` it is
+`lambda / (2 - lambda) * (1 + a phi) / (1 - a phi)` in the limit, and
+`ewma_ar1_variance` gives it at any number of readings by a two-term recursion
+[EQ-MEAS-QC-090]. As for the CUSUM, a chart with limit `h` has signalled
+within a horizon `T` exactly when the peak of `|y_t|` reaches `h`, so for known
+parameters the limit with false-alarm probability `alpha` is the `1 - alpha`
+quantile of the peak of a standardized AR(1) path (`known_parameter_ewma_limit`),
+and `ewma_false_alarm_probability` and `ewma_run_length_study` simulate the
+probability and the run length with their standard errors [EQ-MEAS-QC-091].
+The limit of the independent-reading chart is far too small for correlated
+readings: in the block below it is applied at `phi = 0.5` and signals in about
+61 percent of the paths.
+
+When the mean, scale and `phi` come from a Phase I record of `m` readings, the
+plug-in limit signals too often, because the estimates are wrong and the
+estimated `phi` moves the limit. `estimated_ewma_chart` fits the record with
+`fit_ar1` and uses `h = lambda_m H(phi_hat)` with a parametric-bootstrap
+multiplier of the whole procedure, the route of the CUSUM module: a direct
+calibration would need the unknown true coefficient, and by location and scale
+invariance the multiplier depends on the data only through `m` and `phi_hat`
+[EQ-MEAS-QC-092]. `EstimatedEwmaChart.monitor` returns the `EwmaMonitor` with
+the fitted target and scale. `ewma_direct_limit` is the constant limit that
+holds the averaged false-alarm probability at `alpha` for a given true
+coefficient [EQ-MEAS-QC-093]; it falls with the record length towards the
+known-parameter limit, 2.59 at 20 readings and 1.77 at 150 in the block below
+against 1.64.
+
+```python
+import random
+
+from probstat.measurement import (
+    ar1_simulate,
+    estimated_ewma_chart,
+    ewma_ar1_variance,
+    ewma_direct_limit,
+    ewma_false_alarm_probability,
+    fit_ar1,
+    known_parameter_ewma_limit,
+)
+
+record = ar1_simulate(60, 10.0, 4.0, 0.5, random.Random(7))
+fit = fit_ar1(record, errors=False)
+chart = estimated_ewma_chart(
+    record, 0.2, 100, 0.05, n_boot=300, known_paths=500, seed=1
+)
+independent = ewma_ar1_variance(0.2, 0.0)
+correlated = ewma_ar1_variance(0.2, 0.5)
+first_five = ewma_ar1_variance(0.2, 0.5, 5)
+known_iid = known_parameter_ewma_limit(0.0, 0.2, 100, 0.05, n_paths=2000, seed=1)
+known_ar1 = known_parameter_ewma_limit(0.5, 0.2, 100, 0.05, n_paths=2000, seed=1)
+reused = ewma_false_alarm_probability(0.5, 0.2, known_iid, 100, n_paths=2000, seed=2)
+short = ewma_direct_limit(0.5, 20, 0.2, 100, 0.05, n_worlds=800, seed=3)
+long = ewma_direct_limit(0.5, 150, 0.2, 100, 0.05, n_worlds=800, seed=3)
+independent  # 0.111111
+correlated  # 0.259259
+first_five  # 0.209836
+known_iid  # 1.1297
+known_ar1  # 1.64479
+reused[0]  # 0.611
+short  # 2.59471
+long  # 1.77049
+fit.phi  # 0.488154
+chart.plug_in_limit  # 1.66603
+chart.multiplier  # 1.33676
+chart.corrected_limit  # 2.22709
+chart.ar1_width()  # 4.42332
+```
+
+## 183. Box-Jenkins identification by prediction error
+
+The output-error model of an earlier section treats the disturbance as white at
+the output, and ARMAX forces the transfer function and the noise to share one
+denominator. The Box-Jenkins model `y = q^-k B / F u + C / D e` gives them
+separate dynamics: `B / F` for the input path and `C / D` for the noise.
+`box_jenkins_prediction_errors` computes the one-step prediction error `e = (D
+/ C) (y - q^-k B / F u)` from zero initial states [EQ-MEAS-SIG-140]; for a
+record generated from rest by the model it returns the generating innovations
+at the true parameters up to rounding. `box_jenkins_fit` minimizes the sum of
+squared prediction errors by Gauss-Newton with step halving, with the
+sensitivities obtained by filtering through `1 / C` [EQ-MEAS-SIG-141]. The
+start is the output-error fit of `(nb, nf)`, `c = 0` and an AR(nd) fit of the
+output-error residual for `d`; an unstable `F` or `D`, a non-minimum-phase `C`,
+a rank-deficient sensitivity matrix and a lack of convergence are refused. The
+covariance is `s^2 (J^T J)^-1` and the intervals use Student's t on `n - p`
+degrees of freedom [EQ-MEAS-SIG-142]. A step is accepted when the criterion
+does not increase, and the fit stops when the largest step is below
+`tolerance`. With `nc = nd = 0` the fit is the output-error fit.
+`select_box_jenkins_order` fits a grid of `(nb, nc, nd, nf)` and scores AIC,
+AICc and BIC on the prediction-error sum of squares of a common sample with the
+conventions of the output-error selection [EQ-MEAS-SIG-143]. The estimate is a
+local minimizer from the stated start. In the record below the output-error fit
+still finds a denominator coefficient near the generating value, but its
+residual variance (1.94655) is about eight times the innovation variance 0.25
+because it counts the coloured noise as error, while the Box-Jenkins residual
+variance is 0.249091.
+
+```python
+import random
+from probstat.measurement import (
+    box_jenkins_fit,
+    box_jenkins_prediction_errors,
+    output_error_fit,
+    select_box_jenkins_order,
+)
+
+rng = random.Random(7)
+n = 300
+u = [rng.gauss(0, 1) for _ in range(n)]
+e = [0.5 * rng.gauss(0, 1) for _ in range(n)]
+w = []
+v = []
+for t in range(n):
+    w.append(
+        (u[t - 1] if t >= 1 else 0.0)
+        + 0.5 * (u[t - 2] if t >= 2 else 0.0)
+        + 0.7 * (w[t - 1] if t >= 1 else 0.0)
+    )
+    v.append(
+        e[t] + 0.5 * (e[t - 1] if t >= 1 else 0.0) + 0.8 * (v[t - 1] if t >= 1 else 0.0)
+    )
+y = [a + b for a, b in zip(w, v)]
+errors = box_jenkins_prediction_errors(y, u, [1.0, 0.5], [-0.7], [0.5], [-0.8])
+max(abs(a - b) for a, b in zip(errors, e)) < 1e-12  # True
+fit = box_jenkins_fit(y, u, 2, 1, 1, 1)
+fit.b[0]  # 0.994472
+fit.f[0]  # -0.710815
+fit.c[0]  # 0.552792
+fit.d[0]  # -0.848072
+fit.standard_errors[0]  # 0.0285638
+fit.residual_variance  # 0.249091
+oe = output_error_fit(y, u, 2, 1)
+oe.f[0]  # -0.718057
+oe.residual_variance  # 1.94655
+sel = select_box_jenkins_order(y, u, 2, 1, 1, 1, nf_min=1)
+sel.selected("bic")  # (2, 1, 1, 1)
+```
+
+## 184. A likelihood-ratio interval of the reversion time and a bias with an unknown noise variance
+
+The maximum-likelihood fit of a mean-reverting bias gives a Wald interval of the reversion time `tau` on the log scale, and it takes the noise variance `R` of a reading as known. Two things go wrong in practice: a record that is short against `tau` has a likelihood that is flat in `tau` on one side, so a symmetric interval on the log scale is a poor description of it, and the noise variance of a sensor is often not known. The profile log-likelihood of `tau` is the maximum of the log-likelihood over the level and the stationary spread for each `tau` [EQ-MEAS-FUS-120]. The level is closed: the Kalman innovations of the readings minus the level are linear in the level and their variances do not depend on it, so the log-likelihood is a quadratic in the level and its maximum is the generalised least squares level, with variance `1 / sum x_k^2 / S_k`. The spread is found by a one-dimensional search over a function of `log sigma` that can have two maxima (the white-noise limit `sigma -> 0` and an interior one), so every local maximum of a grid is refined and the best kept, and the grid is extended upward when the best point is the last. The maximum of the profile over `tau` is the maximum of `fit_bias_reversion`. The likelihood-ratio interval is the set of `tau` whose profile is within `q / 2` of the maximum, with `q` the chi-square quantile with one degree of freedom (the squared normal quantile) [EQ-MEAS-FUS-121]. Its ends are roots found on `log tau` from a search in steps of a factor four, and an end the profile does not reach inside the search limits is returned open (`0` or `inf`) with a flag, which is what a record that is short against `tau` produces. A dip of the profile that begins and ends between two steps is not seen, and `ends_verified` reports that the excess at each closed end is small. No nominal coverage is claimed: on 40 unit-spaced readings with `tau = 5` the likelihood-ratio interval covered 0.9167 of 24 seeded records and the Wald interval 0.8333, and larger runs gave 0.9333 against 0.8667 (60 records) and 0.9333 against 0.8500 (120 records); the Wald interval falls short of 0.95 there, while 0.9333 over 120 records is 0.84 standard errors (0.020) below 0.95, which is no evidence of a shortfall.
+
+With `R` unknown the likelihood is the same recursion evaluated for any `R >= 0` [EQ-MEAS-FUS-122]. `R` and the stationary variance `sigma^2` are separated only by the correlation of neighbouring readings: when `tau` is small against the gaps every reading is an independent draw with variance `sigma^2 + R` and any split of that sum has the same likelihood, so the fit cannot identify `R`; the fit often reports the boundary, and it reports `identified = False` when the condition number of the information exceeds 1e3 (a threshold chosen here), but a few records of such a design still pass it. `fit_bias_reversion_unknown_noise` maximizes the level-profiled likelihood over `log tau`, `log sigma` and `log R`, compares it with the maximum at the boundary `R = 0`, and reports the boundary when the interior is not larger by more than `1e-8` (`boundary` is true and `R` has no interval); the covariance of the log parameters is the inverse Hessian of the profile, which is the corresponding block of the inverse full information [EQ-MEAS-FUS-123]. The level interval uses the standard error given the covariance parameters and ignores their estimation. In the example below 60 readings give an estimate of `R` of 0.067 (true 0.25) with a very wide interval, and the interval of the level covers 0.85 of 80 seeded records (built at the true parameters it covers 0.9875, so the plug-in variance, too small because `tau` is estimated low, is the cause), so the example is a warning about how little 60 readings say about `R` and not a recommendation of the fit.
+
+```python
+from probstat.measurement import (
+    fit_bias_reversion,
+    fit_bias_reversion_unknown_noise,
+    noisy_reversion_log_likelihood,
+    reversion_profile_interval,
+    reversion_profile_log_likelihood,
+    simulate_bias_readings,
+)
+
+times = [0.5 * k for k in range(1, 61)]
+readings, bias = simulate_bias_readings(times, 0.25, 0.4, 3.0, 1.0, 500)
+fit = fit_bias_reversion(times, readings, 0.25)
+interval = reversion_profile_interval(times, readings, 0.25)
+at_three = reversion_profile_log_likelihood(times, readings, 0.25, 3.0)
+free = fit_bias_reversion_unknown_noise(times, readings)
+white = [1.0 * k for k in range(1, 21)]
+split_a = noisy_reversion_log_likelihood(white, readings[:20], 0.25, 0.0, 0.001, 1.0)
+split_b = noisy_reversion_log_likelihood(white, readings[:20], 1.0, 0.0, 0.001, 0.5)
+fit.reversion_time  # 3.13522
+fit.reversion_time_interval[0]  # 1.12445
+fit.reversion_time_interval[1]  # 8.74171
+interval.lower  # 1.36412
+interval.upper  # 18.8565
+interval.threshold  # 3.84146
+interval.upper_open  # False
+at_three.log_likelihood  # -68.4438
+fit.log_likelihood  # -68.4401
+free.reversion_time  # 2.31777
+free.stationary_sd  # 1.10482
+free.noise_variance  # 0.0670487
+free.log_likelihood  # -66.6961
+free.noise_variance_interval[0]  # 0.00461972
+free.noise_variance_interval[1]  # 0.973118
+free.boundary  # False
+abs(split_a - split_b) < 1e-12  # True
+```
+
+## 185. A guard band of a polyhedron that meets a target risk
+
+A polyhedral acceptance region is usually the tolerance polyhedron made
+smaller, either by a common factor about a centre inside it or by moving every
+face inward by a common distance [EQ-MEAS-CONF-100]. `polyhedron_guard_band`
+finds the factor or the distance at which the global consumer's risk equals a
+target. The consumer's risk does not fall when the region grows, so the root is
+bracketed from the neutral value (factor 1, distance 0) and solved by Brent's
+method [EQ-MEAS-CONF-101]. The risk is that of the shifted lattice rule of
+`polyhedron_global_risks`, which has fixed shifts and is therefore the same
+function on every call: the root is the root of the rule, and the result
+carries the standard error that the rule reports for the consumer's risk, the
+slope of the risk at the root, the parameter error (that standard error over
+the slope, a heuristic and not a bound) and the producer's risk the guard band
+costs. A target above the risk of the base region widens it.
+
+`polyhedron_specific_guard_band` does the same for a target on the largest
+specific consumer's risk over the acceptance region [EQ-MEAS-CONF-102]. The
+conformance probability given a reading is log-concave in the reading, so
+the largest risk over a bounded polyhedron is attained at a vertex and
+`polyhedron_vertices` lists them; no search over the boundary is involved. An
+unbounded acceptance region is refused, and a base region that already meets
+the target is returned unchanged.
+
+```python
+from probstat.risk import (
+    Polyhedron,
+    inset_polyhedron,
+    polyhedron_guard_band,
+    polyhedron_specific_guard_band,
+    polyhedron_vertices,
+)
+
+tol = Polyhedron(
+    ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0)),
+    (2.0, 2.0, 2.0, 2.0, 3.0),
+)
+sq = ((1.0, 0.4), (0.4, 1.2))
+se = ((0.2, 0.05), (0.05, 0.1))
+rule = dict(lattice_copies=2)
+factor = polyhedron_guard_band(tol, (0.0, 0.0), sq, se, 0.01, centre=(0.0, 0.0), **rule)
+distance = polyhedron_guard_band(tol, (0.0, 0.0), sq, se, 0.01, mode="distance", **rule)
+worst = polyhedron_specific_guard_band(
+    tol, se, 0.05, prior_mean=(0.0, 0.0), prior_covariance=sq, **rule
+)
+
+len(polyhedron_vertices(tol))  # 5
+len(polyhedron_vertices(inset_polyhedron(tol, 0.5)))  # 5
+factor.parameter  # 0.884891
+factor.risks.consumer_risk  # 0.0100000
+factor.producer_risk  # 0.112012
+distance.parameter  # 0.232872
+distance.producer_risk  # 0.112168
+worst.parameter  # 0.698460
+worst.boundary_risk  # 0.0500000
+worst.worst_vertex[0]  # 0.758768
+```
+
+## 186. Parameter uncertainty in the stay probability and an estimated break time
+
+The probability that the error of an instrument stays inside its tolerance for
+a horizon, given the filtered state at the last reading, is computed at the
+fitted drift, variance rate and noise variance as if they were known. Give the
+estimator its asymptotic normal law on the scale `(mu, log s2, log r)`, with
+the inverse of the observed information (second differences of the
+log-likelihood at the fit) as covariance [EQ-MEAS-TRC-100].
+`stay_probability_uncertainty` then returns the plug-in probability, its
+first-order standard error `sqrt(g' Sigma g)` with the gradient `g` of the
+whole map from the parameters to the probability, and the probability averaged
+over that law by a tensor Gauss-Hermite rule of `order` nodes per parameter
+[EQ-MEAS-TRC-101]. When the noise variance is given or estimated as zero it is
+held and the parameters are `(mu, log s2)`. The average is not a posterior: it
+has no prior and no coverage claim, and for a few readings the normal law is a
+rough approximation. In the block below the average is 0.109 against the
+plug-in 0.102, and the standard error 0.072 shows how little three short
+histories say about a probability of staying for five time units.
+
+When the drift changes at an unknown time, `fit_break_time` maximizes the
+profile likelihood of one break between two pieces [EQ-MEAS-TRC-102]. The
+overlaps of an increment with the pieces are continuous in the break, so the
+likelihood is continuous with a possible kink at each reading time. When an
+increment straddles the break the likelihood in the pieces' parameters is not
+concave, so the inner fit is the best of several Fisher-scoring runs (the
+straddling increments dropped, given to either piece, and the neighbouring
+break time's estimate); it is the best point found, not a proved global
+maximum. The search evaluates every reading time in the admissible range (a
+break must leave `min_increments` whole increments on each side) and at least
+`inner` interior points of every cell (more in long cells), then refines by
+golden section around the three best scan points. It is a scan with local
+refinements, not a proof of a global maximum, and it gives no interval for the
+break time.
+`break_likelihood_ratio_test` compares the best break with no break. The break
+time is not identified under the null, so the statistic has no chi-square law;
+its null law is that of the same statistic on a seeded parametric bootstrap
+from the one-piece fit, and for given reading times it does not depend on the
+drift and diffusion of that fit, so the draws reproduce it up to Monte Carlo
+error for readings without noise (with noisy readings it is not calibrated)
+[EQ-MEAS-TRC-103]. The p-value `(1 + #{T* >= T}) / (1 + B)` cannot be
+below `1 / (B + 1)`.
+
+```python
+from probstat.measurement import (
+    DriftHistory,
+    break_likelihood_ratio_test,
+    fit_break_time,
+    fit_noisy_brownian,
+    stay_probability_uncertainty,
+)
+
+times = (0.0, 0.8, 2.0, 3.1, 4.0, 5.2, 6.0, 7.5)
+histories = [
+    DriftHistory(times, (-0.369, -0.317, 0.199, -0.947, -1.254, -0.795, 0.547, 0.988)),
+    DriftHistory(times, (-0.405, 0.065, -0.625, -0.906, 0.788, 1.802, 1.857, 2.492)),
+    DriftHistory(times, (0.307, -0.570, 0.843, 1.678, 1.368, 1.810, 1.951, 1.639)),
+]
+fit = fit_noisy_brownian(histories, noise_variance=0.095)
+risk = stay_probability_uncertainty(
+    histories, fit, 5.0, -1.5, 1.5, order=4, panel_order=8
+)
+readings = DriftHistory(
+    tuple(float(t) for t in range(17)),
+    (
+        0.0,
+        0.433,
+        1.346,
+        2.445,
+        3.091,
+        3.492,
+        4.272,
+        5.216,
+        6.345,
+        5.611,
+        3.776,
+        3.541,
+        3.12,
+        3.547,
+        3.533,
+        2.652,
+        1.632,
+    ),
+)
+found = fit_break_time([readings], min_increments=4, inner=1)
+test = break_likelihood_ratio_test(
+    [readings], n_bootstrap=19, seed=3, min_increments=4, inner=1
+)
+fit.drift  # 0.258036
+fit.sigma2  # 0.362297
+risk.plug_in  # 0.101801
+risk.standard_error  # 0.0718607
+risk.averaged  # 0.109292
+risk.parameters  # ('drift', 'log_sigma2')
+found.break_time  # 8.00000
+found.fit.drifts  # (0.793125, -0.589125)
+found.fit.sigmas  # (0.261910, 0.648169)
+test.statistic  # 23.1623
+test.p_value  # 0.0500000
+```
+
+## 187. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -14572,10 +15137,11 @@ has not been made.
   when `subject_mean_spread` is zero (a design without carryover in which every
   subject receives every treatment equally often); read `subject_balanced`
   before treating the two as interchangeable.
-- A Graeco-Latin square of order 10 or 14 is refused because no construction is
-  implemented, not because the order was shown to have none (for order 6 none
-  exists); the direct product needs an orthogonal pair for every prime-power
-  factor and the factor 2 has none. The coefficient map of
+- A Graeco-Latin square of order 10 or 14 is refused by the direct product, not
+  because the order was shown to have none (for order 6 none exists); the
+  direct product needs an orthogonal pair for every prime-power factor and the
+  factor 2 has none. Order 10 is found by the search of section 180; order 14
+  was not found within its budget. The coefficient map of
   `fit_scheffe_bounded` maps coefficients only: the standard errors of the fit
   in pseudo-components are not those of the original coefficients.
 - **A sign of the correlation is not quadrant dependence.** The tighter
@@ -15217,3 +15783,97 @@ has not been made.
   the best ordering or spacing of the design points differs from the
   independent one (0, 3, 6, 9 against 0, 1, 8, 9 here); `rho` is a
   correlation per unit time, so a change of time unit raises it to a power.
+- Squad is smooth in time only for equally spaced samples. With unequal
+  intervals the control point of a constant-rate record is displaced by
+  `|Delta_i - Delta_(i-1)| |w| / 4` and the angular velocity in time jumps by
+  the ratio of the two interval lengths, so a record with gaps is better
+  resampled or interpolated by the spherical linear rule (whose jump is then
+  at least a known one).
+- The covariance of a squad attitude depends on up to four samples, and
+  the errors of those samples are not interpolated away: at the same time its
+  variances are 1.27 to 1.29 times those of the spherical linear rule for one
+  record (author's check script `wp02m_numbers.py`, not asserted in the test).
+  Most of the increase comes from the control points of the two interval end
+  samples; the two outer samples add only 0.13 to 2.1 percent
+  (`wp02m_outer.py`). Sample errors must be passed as a joint covariance when
+  they are correlated.
+- `"not_found_within_budget"` is a limit of the search and `"no_mate"` is the
+  only status that says a square has no mate; a seeded list of order-6 squares
+  without a mate is not Tarry's result, and a mate of one square says nothing
+  about squares that are not isotopic to it.
+- Randomising the rows, columns and symbols of a Latin square does not change
+  whether it has a mate; to try other squares change them by cycle switches
+  (`random_latin_square`), not by relabelling; at a prime order the walk stays
+  in the isotopy class of the cyclic square, so it is meant for the even
+  orders 10, 14, ...
+- The plug-in numerator of the Poisson and exponential e-processes depends on
+  the whole path, not on `(n, S_n)`; only `numerator="mixture"` allows the
+  exact crossing recursion, and the two numerators give different e-values for
+  the same readings (4.28 against 2.93 in section 181), so choose one before
+  looking at the data.
+- A confidence sequence from a grid narrower than the set is clipped at the
+  grid end (`lower_clipped`, `upper_clipped`) and is `nan` where no grid point
+  is accepted; widen the grid before reading such an end as a bound.
+- An empty running intersection (`running_empty`) means no rate on the grid is
+  accepted at every n so far; its ends are `nan`, which is not a bound.
+- The limit of an EWMA designed for independent readings (`L sqrt(lambda / (2
+  - lambda))`, here 1.13 for 5 percent in 100 readings) is not a limit for
+  AR(1) readings: at `phi = 0.5` the same limit signals in 61 percent of
+  simulated paths (known parameters), and the variance of the statistic is
+  larger by the factor `(1 + a phi) / (1 - a phi)`, 2.33 at `lambda = 0.2`.
+- With a Phase I record of 100 readings and `phi = 0.5` the averaged
+  false-alarm rate within 100 later readings is 0.162 with the plug-in limit
+  and 0.056 with the corrected limit against a target of 0.05 (well-resolved
+  curve, five runs), and with 30 readings 0.380 and 0.093: the correction
+  removes most of the excess and leaves a remainder of about +0.006 at 100
+  readings and more at 30. The standard error of the study is conditional on
+  the limit curve; a coarse curve (few grid points, few bootstrap worlds) adds
+  noise of the same size, so tabulate on ten or more grid points with
+  thousands of worlds. `monitor_steady_ar1` corrects the width for an
+  estimated coefficient alone by an additive constant under a run-length
+  criterion, which can be negative, so its sign need not agree with this
+  multiplier.
+- A Box-Jenkins fit is a local minimizer found from the output-error start:
+  with a short record, a pole-zero cancellation between `B` and `F` or between
+  `C` and `D`, or a poor start, the iteration can be refused or can stop at a
+  poor point. Check `last_change`, `f_stable`, `d_stable` and `minimum_phase`,
+  and compare the residual variance with that of a smaller model; pass
+  `initial` to start elsewhere.
+- The prediction errors start from rest, as the simulated output does: the
+  first samples of a record that does not start at rest carry a transient, and
+  `discard` leaves them out of the criterion but not out of the recursion. The
+  AIC, AICc and BIC of `select_box_jenkins_order` compare candidates on one
+  common sample and, for a small grid on one record, can pick a larger model
+  than the generating one (BIC is the cautious criterion).
+- The likelihood-ratio interval of the reversion time can be open: a record that is short against `tau` (or readings that are independent noise) has a profile that never falls by `q / 2`, and the end is returned as `0` or `inf` with `lower_open` or `upper_open` set, as it is when the end lies beyond the search limit (default 0.02 times the smallest gap and 1000 times the span). Read the flags before using an end as a number. The ends come from a search in steps of a factor four, so a dip between two steps is not seen (`ends_verified` checks the excess at each closed end), and the coverage is not nominal on short records (0.92 against 0.95 for 24 seeded records of 40 readings, with the Wald interval at 0.83).
+- With `R` unknown, the noise variance and the stationary variance are separated only by the correlation of neighbouring readings. Readings far apart against `tau` fix `sigma^2 + R` and nothing else: the fit often returns `boundary = True` (`R = 0`) and `identified = False` (also when the information has a condition number above 1e3), though not for every record, and `total_variance` is the quantity to use. Even an interior, identified fit of 60 readings gave an interval of `R` from 0.0046 to 0.97 for a true 0.25, and `log R` was estimated low (mean -0.19 over 80 seeded records), so treat `R` from the data as weakly determined unless the readings are dense against `tau`.
+- The guard band is the root of the lattice rule of `polyhedron_global_risks`
+  at the lattice size and number of copies used, not of the exact risk: the
+  reported standard error is the spread of the shifted copies and is not a
+  bound, and with 2 copies roots were found 3 to 6.3 times it from another assembly or
+  from an exact quadrature, so it is an order of magnitude only. Repeat the search with 16381 points and 8
+  copies before relying on more than the first two digits of the parameter, and
+  read `parameter_error` as a heuristic. Each risk is an integral in
+  `2k - 1` levels, so a search in three components takes tens of seconds at 8
+  copies.
+- The factor needs a centre inside the base region (the prior mean by default,
+  which is refused when it lies outside); the distance is measured
+  perpendicular to the faces in the units of the coordinates, so it is the same
+  for all faces whatever the length of their normals. A negative distance is the inset of the faces as given (a redundant face that
+  touches the region cuts the widened region), not the dilation. The specific
+  guard band needs a bounded acceptance region and never widens it: when the base region
+  already meets the target it is returned with `binding` false.
+- A standard error of a probability is a first-order scale, symmetric and not
+  confined to the unit interval, and the averaged probability is a plug-in
+  average over a normal approximation, not a posterior: for a few readings,
+  and when the noise variance is only weakly identified, neither is a
+  calibrated interval. With a noise estimate on its boundary the information
+  holds the noise variance, so its uncertainty is not in the result.
+- The statistic that compares a break with no break has no chi-square law,
+  because the break time is not identified under the null. In 300 seeded null
+  histories of one design 11.7 percent exceeded the chi-square(4) 95 percent
+  point. Use the bootstrap p-value, which cannot be below `1 / (B + 1)`, and do
+  not read the estimated break time as an interval: the profile can have
+  several maxima and kinks at the reading times, and a single Fisher-scoring
+  run of the two-piece fit can end at a lower stationary point when an
+  increment straddles the break. The bootstrap draws readings without noise.

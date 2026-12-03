@@ -13,7 +13,9 @@ designs of :mod:`probstat.design.blocks_ext`:
   power orders 2, 3, 4, 5, 7, 8 and 9 from arithmetic in a finite field
   ``GF(p^k)`` with a stated irreducible polynomial [EQ-MEAS-DOE-032], so that
   Graeco-Latin squares of orders 3, 4, 5, 7, 8 and 9 are available; order 6
-  is refused with its reason and order 10 as not constructed;
+  is refused with its reason and order 10 as not constructed by a finite
+  field (a Graeco-Latin square of order 10 found by a search is returned by
+  :func:`probstat.design.graeco_latin_square_search`);
 * the affine plane of order ``n`` built from a complete set of MOLS
   [EQ-MEAS-DOE-033] and an exact search for a resolution (a partition of the
   blocks into parallel classes) of any equireplicate block design

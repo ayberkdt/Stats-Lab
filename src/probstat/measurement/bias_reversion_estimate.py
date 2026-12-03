@@ -39,8 +39,10 @@ information matrix is not positive definite (a likelihood that is flat in
 some direction, as for a record much shorter than the reversion time) the
 intervals are not computed (``nan``) and ``identified`` is false.
 
-Not provided: an unknown noise variance (it is a known input here), several
-sensors, a trending bias, an unknown reference and a non-stationary start.
+Not provided here: several sensors, a trending bias, an unknown reference and
+a non-stationary start. An unknown noise variance and a profile-likelihood
+interval of the reversion time are in
+:mod:`probstat.measurement.bias_reversion_profile`.
 
 References:
     [EQ-MEAS-FUS-102], [EQ-MEAS-FUS-103], [EQ-MEAS-FUS-104],

@@ -94,7 +94,8 @@ mixture regions with lower and upper bounds through lower pseudo-components
 (equal to the fit in the original components by an exact linear map of the
 coefficients, with the extreme vertices checked by a brute-force enumeration),
 builds a Graeco-Latin square of order 12 as the direct product of orthogonal
-pairs of orders 3 and 4 (order 10 stays refused: no construction), and fits
+pairs of orders 3 and 4 (order 10 is refused by the direct product and
+found by the search of ``orthogonal_mate_search``), and fits
 crossover trials with random subject effects by REML, equal to the
 fixed-subject least squares when every subject has the same mean of every
 coded effect column.
