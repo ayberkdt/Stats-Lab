@@ -751,7 +751,7 @@ class SelectionRates(unittest.TestCase):
         self.assertAlmostEqual(rows[0].frequency, 0.6, delta=1e-15)
         self.assertAlmostEqual(rows[0].mcse, math.sqrt(0.6 * 0.4 / 10), delta=1e-15)
         self.assertEqual([r.count for r in rows], [6, 3, 1])
-        self.assertEqual(sum(r.frequency for r in rows), 1.0)
+        self.assertEqual(math.fsum(r.frequency for r in rows), 1.0)
         with self.assertRaises(ValueError):
             selection_frequencies([])
 
