@@ -1505,6 +1505,7 @@ Optimal and Bayesian experimental design.
 | `best_level_run_order` | function | Return the cheapest order of a multiset of runs and its cost record. |
 | `best_run_order` | function | Return the cheapest order of a set of runs and its cost record. |
 | `best_sampling_times` | function | Return the sampling schedule of ``count`` samples that minimizes the loss. |
+| `best_whole_plot_order` | function | Return the cheapest order of a set of runs and its cost record. |
 | `BetSpec` | class | A bet sequence: the strategy and its settings. |
 | `betting_plan` | function | Return a betting plan, optionally with a one-sided futility plan. |
 | `betting_plan_of` | function | Read the betting plan declared in a protocol. |
@@ -1631,6 +1632,7 @@ Optimal and Bayesian experimental design.
 | `empirical_bernstein_log_supermartingale` | function | Return ``log M_t^{PrPl-EB}(m)`` after each observation. |
 | `enumerate_changeover_design` | function | Return the best design of ``runs`` runs by full enumeration. |
 | `enumerate_vertices_bruteforce` | function | List every vertex of ``{L <= x <= U, sum x = 1}`` by active constraints. |
+| `enumerate_whole_plot_design` | function | Return the best design of ``runs`` runs by full enumeration. |
 | `EProcess` | class | Running e-process of a normal-mean null with its stopping decision. |
 | `EProcessTypeIError` | class | Seeded null simulation of the e-process stopping rule. |
 | `equivalence_check` | function | Check the Kiefer-Wolfowitz equivalence theorem on a candidate set. |
@@ -1806,9 +1808,11 @@ Optimal and Bayesian experimental design.
 | `multiply_words` | function | Multiply two effect words in GF(2). |
 | `multisine_frequency_sets` | function | Enumerate every set of multisine frequencies from a grid. |
 | `multisine_input` | function | Return a random-phase multisine of equal-amplitude lines. |
+| `multivariate_t_entropy` | function | Return the differential entropy (nats) of a multivariate t law. |
 | `nested_correlated_gain` | function | Estimate the gain by nested Monte Carlo with correlated noise. |
 | `nested_monte_carlo_eig` | function | Estimate the EIG by nested Monte Carlo with fresh inner samples. |
 | `nested_monte_carlo_information_gain` | function | Estimate the EIG by nested Monte Carlo. |
+| `nested_unknown_scale_gain` | function | Estimate the gain about ``theta`` by nested Monte Carlo. |
 | `NetValueSearch` | class | The best design by net value over a grid of repeats and calibrations. |
 | `next_measurement_choice` | function | Choose the reading that maximizes the one-step information gain. |
 | `nist_label` | function | Return the handbook label of an effect word, for example ``"27"``. |
@@ -1897,6 +1901,8 @@ Optimal and Bayesian experimental design.
 | `RandomSubjectCrossoverFit` | class | Crossover fit with a random intercept for every subject. |
 | `rank_designs` | function | Order candidate designs by the D or the A criterion at ``theta``. |
 | `rank_input_spectra` | function | Order candidate input spectra by a criterion of the information. |
+| `rank_unknown_scale_designs` | function | Rank candidate designs by gain minus a cost per run. |
+| `RankedScaleDesign` | class | One design of a ranking by gain with an unknown noise scale. |
 | `RankingStudy` | class | Probability that a gain estimator orders two designs correctly. |
 | `readings_for_information_fraction` | function | Return the fewest readings that reach a fraction of the limit. |
 | `reduction_error_study` | function | Measure the error of named estimators against an exact value over seeds. |
@@ -1998,10 +2004,19 @@ Optimal and Bayesian experimental design.
 | `unbalanced_contrast_variance` | function | Return the GLS variance of the arm contrast of a complete design. |
 | `unbalanced_known_variance_power` | function | Return the exact power of the known-variance z test of the contrast. |
 | `UnbalancedPowerRun` | class | The result of a simulated unbalanced-design power study. |
+| `unknown_scale_gain_quadrature` | function | Return the gain about ``theta`` by quadrature over the beta-prime law. |
+| `unknown_scale_information_gain` | function | Return the closed-form gain of a design with an unknown noise scale. |
 | `unknown_variance_width_assurance` | function | Return ``P(t interval narrower than w)`` for an unknown variance. |
 | `unknown_variance_width_sample_size` | function | Return the smallest ``n`` for the unknown-variance width assurance. |
+| `UnknownScaleGain` | class | Expected information gain of a design with an unknown noise scale. |
+| `UnknownScaleGainEstimate` | class | Nested Monte Carlo estimate of the gain with an unknown noise scale. |
 | `variance_component_power` | function | Return the exact power of the F test for a random intercept. |
 | `WaldApproximation` | class | Wald's approximate operating characteristic and sample number. |
+| `whole_plot_exchange_design` | function | Find an exact design maximizing a criterion minus the changeover cost. |
+| `whole_plot_order_cost` | function | Return the cost record of a given run order. |
+| `WholePlotCostReport` | class | Cost record of an ordered run sequence under whole-plot costs. |
+| `WholePlotCosts` | class | Cost model of the hard-to-change factors of a run order. |
+| `WholePlotDesignResult` | class | Exact design, its run order and its cost under whole-plot costs. |
 | `width_assurance` | function | Return the assurance of an equal-tailed interval narrower than ``w``. |
 | `width_sample_size` | function | Return the smallest ``n`` whose credible interval is narrower than ``w``. |
 | `williams_design` | function | Return a Williams design for ``t`` treatments in ``t`` periods. |
@@ -3734,11 +3749,9 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `BayesianInversePrediction` | class | Posterior of an unknown reference value from a new indication. |
 | `BayesianVarianceComponents` | class | Credible intervals of the variance components from the Gibbs sampler. |
 | `besselian_year` | function | Return the Besselian year of a modified Julian date. |
-| `bias_misspecification_study` | function | Fuse seeded records of the true model with each assumed model. |
 | `BiasDriftFusion` | class | Result of fusing a record with the augmented bias model. |
 | `BiasDriftModel` | class | The augmented quantity-and-bias model and its noise levels. |
 | `BiasDriftRecord` | class | A simulated record of the scenario. |
-| `BiasModelScore` | class | Accuracy of one assumed bias model against simulated truth. |
 | `bland_altman` | function | Analyze the agreement of two methods measured on the same items. |
 | `BlandAltman` | class | Bland-Altman analysis of paired differences ``d = a - b``. |
 | `BlockDiagonalMatrix` | class | Block-diagonal covariance ``diag(B_1, ..., B_k)`` of independent groups. |
@@ -3833,8 +3846,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `constant_velocity_discretization` | function | Return the exact transition and process covariance of a CV model. |
 | `constrained_count_uncertainty` | function | Propagate multinomial and examiner scatter to a fixed-total count. |
 | `ConstrainedCountUncertainty` | class | Uncertainty of classification counts that sum to a fixed total. |
-| `contaminated_moments` | function | Return the moments of the posterior under an epsilon contamination. |
-| `contamination_sensitivity` | function | Return the derivative at ``e = 0`` of an epsilon contamination. |
 | `content_digest` | function | Return the SHA-256 digest of raw content. |
 | `continuous_first_order_step` | function | Return the continuous step response ``level (1 - exp(-t / tau))``. |
 | `convert_scale` | function | Convert a timestamp to another scale where the conversion is exact. |
@@ -4263,7 +4274,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `MEAN_OBLIQUITY_J2000_ARCSEC` | constant |  |
 | `MeanBand` | class | Simultaneous band for the mean curve. |
 | `MeanConclusion` | class | A declared conclusion about a mean. |
-| `MeanRevertingBiasModel` | class | The quantity and a mean-reverting (Ornstein-Uhlenbeck) bias. |
 | `Measurand` | class | The quantity intended to be measured (VIM 2.3), defined operationally. |
 | `MeasurandUndefinedError` | class | Raised when a measurand is not defined well enough to be measured. |
 | `MeasurementChain` | class | Ordered stages from the quantity to the recorded data. |
@@ -4383,8 +4393,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `PerformanceScore` | class | A performance score with its statistic name and decision band. |
 | `periodic_shift` | function | Return ``x(t_n + shift)`` of a periodic band-limited record, exactly. |
 | `PermutationTest` | class | Result of a permutation test in the meta-analysis model. |
-| `perturbation_sensitivity` | function | Return the derivative of the posterior moments along a direction. |
-| `perturbed_moments` | function | Return the moments of the baseline posterior reweighted by a factor. |
 | `phase_one_check_standard` | function | Estimate the limits of a check-standard chart in Phase I. |
 | `phase_two_shewhart` | function | Apply Phase I Shewhart limits to new check-standard readings. |
 | `PhaseTwoResult` | class | Phase II signals against limits fixed in Phase I. |
@@ -4413,20 +4421,14 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `pool_chi_square_d2` | function | Pool ``m`` chi-square statistics of ``k`` degrees of freedom with ``D_2``. |
 | `PooledEstimate` | class | Result of Rubin's rules for a scalar estimand. |
 | `PooledStatisticTest` | class | Result of pooling ``m`` chi-square statistics with ``D_2``. |
-| `PosteriorMoments` | class | Mean and covariance of a weighted sample. |
-| `PosteriorSensitivity` | class | First-order sensitivity of the posterior moments along one direction. |
 | `PosteriorSummary` | class | Summary of the draws of one scalar. |
-| `power_scaled_moments` | function | Return the moments of the posterior of ``p^a L^c`` by reweighting. |
 | `power_scaled_normal_posterior` | function | Return the posterior of ``p(theta)^a p(y \| theta)`` in closed form. |
 | `power_scaling_importance` | function | Estimate power-scaled posterior moments from baseline posterior draws. |
-| `power_scaling_sensitivity` | function | Return the sensitivity to power scaling of the prior and likelihood. |
 | `PowerScaledNormal` | class | Closed-form posterior of a power-scaled normal prior. |
 | `PowerScalingEstimate` | class | Importance-sampling estimate of the power-scaled posterior moments. |
-| `PowerScalingSensitivity` | class | Sensitivity to power scaling of the prior and of the likelihood. |
 | `predict_aging` | function | Propagate the last filtered state to a later time. |
 | `prior_from_reduction_range` | function | Return the log-odds-ratio prior implied by a range of reductions. |
 | `ProcessingStep` | class | One step of a processing lineage. |
-| `product_grid` | function | Return the nodes and trapezoid weights of a tensor grid on a box. |
 | `proficiency_scores` | function | Compute ``z``, ``zeta`` and ``E_n`` for one participant. |
 | `ProficiencyScores` | class | Performance of one participant against an assigned value. |
 | `profile_adapter` | function | Profile one parameter and report the interval and identifiability. |
@@ -4670,7 +4672,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `TraceabilityGraph` | class | Calibration chain with its certificate history. |
 | `TraceabilityNode` | class | One standard or instrument in a calibration chain. |
 | `TraceabilityState` | class | Outcome of a metadata check of a calibration chain. |
-| `TrendingBiasModel` | class | The quantity and a bias that trends linearly with time. |
 | `tv_certificate` | function | Return the subgradient certificate of a candidate solution. |
 | `tv_objective` | function | Return ``(1/2) \|\|y - H x\|\|^2 + weight \|\|D x\|\|_1``. |
 | `tv_piecewise_constant_solution` | function | Return the closed-form denoising solution for piecewise-constant data. |
@@ -4724,7 +4725,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `WeibullIntervalRecommendation` | class | Interval that keeps the in-tolerance probability above a target. |
 | `WeibullOotFit` | class | Maximum-likelihood Weibull fit of the time to out-of-tolerance. |
 | `WeibullStrengthSummary` | class | Weibull fit of rupture stresses with two named measurands. |
-| `weighted_moments` | function | Return the mean and covariance of weighted points. |
 | `welch_psd` | function | Return the one-sided PSD by Welch's average of modified periodograms. |
 | `western_electric_signals` | function | Apply run rules of Western Electric type to a sequence of points. |
 | `WhiteNoise` | class | Independent samples of variance ``sigma^2``. |
