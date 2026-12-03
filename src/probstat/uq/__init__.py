@@ -314,6 +314,15 @@ from .measurement_sources import (
     SourceObservation,
     SourceScope,
 )
+from .pbox_infinite import (
+    dependency_free_cdf_bounds,
+    dependency_free_pbox,
+    pbox_extremum,
+    pbox_monotone_infinite,
+    pbox_monotone_unary,
+    pbox_quotient_infinite,
+    quotient_dependency_free_bounds,
+)
 from .pbox_operations import (
     dependency_bounds,
     minmax_cdf_bounds,
@@ -327,6 +336,14 @@ from .pbox_operations import (
 from .source_covariance import SourceGraphCovariance, source_graph_covariance
 from .source_likelihood import SourceLikelihood
 from .source_records import SourceGraphRecord
+from .sparse_grid_posteriors import (
+    NormalPosterior,
+    SparseGridOutput,
+    SparseGridRule,
+    UniformPosterior,
+    propagate_sparse_grid,
+    sparse_grid_rule,
+)
 from .taxonomy import (
     ForwardModel,
     QuantityOfInterest,
@@ -622,4 +639,17 @@ __all__ = [
     "normal_location_prior",
     "rectangular_posterior",
     "student_t_errors",
+    "dependency_free_cdf_bounds",
+    "dependency_free_pbox",
+    "pbox_extremum",
+    "pbox_monotone_infinite",
+    "pbox_monotone_unary",
+    "pbox_quotient_infinite",
+    "quotient_dependency_free_bounds",
+    "NormalPosterior",
+    "SparseGridOutput",
+    "SparseGridRule",
+    "UniformPosterior",
+    "propagate_sparse_grid",
+    "sparse_grid_rule",
 ]
