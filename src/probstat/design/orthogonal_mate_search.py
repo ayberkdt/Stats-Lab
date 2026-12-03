@@ -19,7 +19,7 @@ checks:
   partition of the ``n^2`` cells into ``n`` disjoint transversals, and the
   symbol of ``M`` in a cell is the index of the transversal through it. The
   tests check the equivalence in both directions on the Graeco-Latin squares
-  of orders 4 and 5 built by :func:`probstat.design.mols` and on the found
+  of orders 5 and 7 built by :func:`probstat.design.mols` and on the found
   order-10 pair.
 * **Search** [EQ-MEAS-DOE-121]. The transversals are listed by backtracking
   over the rows with the columns and symbols already used held in bit masks.
@@ -36,8 +36,13 @@ checks:
   here only confirmed by the enumeration for the orders tried), has no mate.
   The tests check the transversal counts of cyclic squares of orders 3 to 8
   against an independent enumeration over permutations, every found mate with
-  :func:`probstat.design.check_mols`, the finite-field squares of orders 3, 5 and 7
-  (the search finds a mate that passes the pair count), and the budget result.
+  :func:`probstat.design.check_mols` or
+  :func:`probstat.design.is_graeco_latin_square`, the finite-field squares of
+  orders 3, 5 and 7 (the search finds a mate that passes the pair count), and
+  the budget result. Mate existence is compared with an independent row-by-row
+  search on squares of orders 4, 5 (randomly filled, outside the cyclic class)
+  and 6, including one square of order 6 with 32 transversals and no mate that
+  needs backtracking.
 * **Starting squares** [EQ-MEAS-DOE-122] (derived here). A cycle switch of two
   rows (swap the entries of two rows along one cycle of the permutation that
   takes a column of the first row to the column of the second row holding the
@@ -63,16 +68,22 @@ checks:
 Assumptions:
     Latin squares are given with any hashable symbols; they are relabelled
     ``0 .. n - 1`` in the order of the first row. The node budget counts
-    recursive calls and is a limit on work, not on time.
+    recursive calls and is a limit on recursive calls, not on time or on work
+    (the work of a cover node grows with the number of candidates).
 
 Common pitfalls:
     - ``"not_found_within_budget"`` is not a proof of non-existence, and a
       list of squares without a mate is not a proof that no orthogonal pair
-      exists: a mate of one square says nothing about the others, since
-      isotopic squares have mates together but non-isotopic ones do not.
+      exists: having a mate is an isotopy invariant, and it says nothing about
+      a non-isotopic square.
     - Randomising the rows, columns and symbols of a square does not change
       whether it has a mate; the starting squares are therefore changed by
-      cycle switches, which can leave the isotopy class.
+      cycle switches. At a prime order this does not help: every cycle of two
+      rows of a square isotopic to the cyclic square is a full row, so the
+      walk of :func:`random_latin_square` stays in the isotopy class of the
+      cyclic square. The search is meant for even orders (10, 14, ...), where
+      the walk leaves the class (the cyclic square of even order has no
+      transversal, the squares of the walk of order 10 have 796 and 844).
     - The number of transversals of a square of order 14 is so large that the
       pure Python enumeration does not finish within a test budget; order 14 is
       reported through the budget result, not found here.
@@ -576,7 +587,11 @@ def random_latin_square(
     applies ``steps`` cycle switches (see :func:`latin_cycle_switch`) with
     two distinct rows and a column drawn from ``random.Random(seed)``
     [EQ-MEAS-DOE-122]. The walk is not claimed to be uniform on the Latin
-    squares.
+    squares. For a prime order every cycle switch of two rows of a square
+    isotopic to the cyclic square swaps two whole rows (the row permutation is
+    one ``n``-cycle), so the walk never leaves the isotopy class of the cyclic
+    square; at a prime order use another generator. At even orders it leaves
+    the class.
 
     Args:
         order: Order, at least 2.

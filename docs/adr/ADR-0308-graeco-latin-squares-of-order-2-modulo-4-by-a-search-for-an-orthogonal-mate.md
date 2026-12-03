@@ -13,7 +13,11 @@ square exists (Tarry's result, quoted in the repository and not re-derived),
 but orders 10 and 14 have them, and no construction for those was available.
 
 No source was read for this change. Every statement the module makes about
-mates is derived here and checked by an independent route in the tests. The
+mates is derived here, and each is checked by an independent route in the tests
+except the `no_mate` verdict of the order-10 square 0 (22191 cover nodes),
+which rests on the module alone; the only `no_mate` verdict that needs
+backtracking and has an independent oracle is that of a randomly filled square
+of order 6 with 32 transversals. The
 exact-cover idea of Knuth's algorithm X, the equivalence between a mate and a
 partition into transversals, cycle switching of Latin squares and the absence
 of transversals of the cyclic square of even order are classical and were not
@@ -62,7 +66,8 @@ read; each is checked in the tests as stated below.
   than a pure Python listing handles, and the exact-cover step has not been
   reached for it. Orders 18 and above are likewise not searched in practice.
 - The walk of cycle switches is not claimed to sample Latin squares
-  uniformly, and the number of squares with a mate is not estimated; the
+  uniformly, and at a prime order it stays in the isotopy class of the cyclic
+  square (it is meant for the even orders 10, 14, ...); the number of squares with a mate is not estimated; the
   sequence from seed 0 is one reproducible sequence, and its second square has
   a mate.
 - The existing refusals in `graeco_latin_square`, `mols` and
@@ -86,9 +91,11 @@ run under Python 3.12 (pytest) and Python 3.11 (unittest).
 - Mates: the finite-field squares of orders 3, 5 and 7 get a mate that
   passes `check_mols` with `n^2` distinct pairs; each Greek class of the
   pairs of orders 5 and 7 is in the listing of the transversals; the mate
-  existence of seeded squares of orders 4 (12 squares), 5 (6) and 6 (3) equals
-  a row-by-row search over permutations of the symbols that uses no
-  transversals.
+  existence of seeded squares of orders 4 (12 squares), 5 (12 randomly filled
+  squares, outside the isotopy class of the cyclic square, with and without a
+  mate) and 6 (3) equals a row-by-row search over permutations of the symbols
+  that uses no transversals; so does a randomly filled square of order 6 with
+  32 transversals, 8 cover nodes and no mate.
 - Order 6: 30 seeded squares all give `no_mate` with the exhaustive flag.
 - Budget: 50 nodes, and 100 nodes beyond the enumeration of the order-10
   square (93786 nodes, 844 transversals), give `not_found_within_budget`; a

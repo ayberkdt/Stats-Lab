@@ -67,6 +67,59 @@ def cyclic(n: int) -> tuple[tuple[int, ...], ...]:
     return tuple(tuple((i + j) % n for j in range(n)) for i in range(n))
 
 
+def random_fill(n: int, seed: int) -> tuple[tuple[int, ...], ...]:
+    """Fill a Latin square cell by cell with randomized backtracking.
+
+    This generator is independent of the walk of the module: it reaches
+    squares outside the isotopy class of the cyclic square at prime orders.
+
+    Args:
+        n: The order.
+        seed: Seed of ``random.Random``.
+
+    Returns:
+        A Latin square with symbols ``0 .. n - 1``.
+
+    References:
+        [EQ-MEAS-DOE-122]. No other equation is evaluated.
+
+    """
+    rng = random.Random(seed)
+    rows: list[list[int]] = [[-1] * n for _ in range(n)]
+
+    def fill(k: int) -> bool:
+        """Fill the cells from number ``k`` on.
+
+        Args:
+            k: Row-major index of the next cell.
+
+        Returns:
+            Whether the square could be completed.
+
+        References:
+            [EQ-MEAS-DOE-122]. No other equation is evaluated.
+
+        """
+        if k == n * n:
+            return True
+        r, c = divmod(k, n)
+        options = [
+            s
+            for s in range(n)
+            if s not in rows[r][:c] and all(rows[i][c] != s for i in range(r))
+        ]
+        rng.shuffle(options)
+        for s in options:
+            rows[r][c] = s
+            if fill(k + 1):
+                return True
+        rows[r][c] = -1
+        return False
+
+    fill(0)
+    return tuple(tuple(row) for row in rows)
+
+
 def brute_transversals(square: tuple[tuple[int, ...], ...]) -> set[tuple[int, ...]]:
     """List the transversals through all permutations of the columns.
 
@@ -165,10 +218,10 @@ class TransversalTests(unittest.TestCase):
             self.assertGreater(counts[n], 0)
 
     def test_random_squares_against_permutations(self) -> None:
-        """Seeded walk squares of orders 5 to 7 equal the permutation count."""
+        """Randomly filled squares of orders 5 to 7 equal the permutation count."""
         for n in (5, 6, 7):
             for seed in range(4):
-                square = random_latin_square(n, seed=seed)
+                square = random_fill(n, seed)
                 listing = enumerate_transversals(square)
                 self.assertEqual(set(listing.transversals), brute_transversals(square))
 
@@ -179,9 +232,9 @@ class TransversalTests(unittest.TestCase):
         self.assertEqual(listing.nodes, 41)
 
     def test_symbols_may_be_any_hashable(self) -> None:
-        """Letters as symbols give the same mate cells as integers."""
+        """Letters in a first row out of sorted order give the same cells."""
         square = mols(5)[0]
-        letters = tuple(tuple("abcde"[s] for s in row) for row in square)
+        letters = tuple(tuple("ceadb"[s] for s in row) for row in square)
         self.assertEqual(
             enumerate_transversals(letters).transversals,
             enumerate_transversals(square).transversals,
@@ -240,12 +293,16 @@ class MateTests(unittest.TestCase):
         """Existence of a mate equals the row-by-row search on seeded squares."""
         for n, sample, with_mate_expected in (
             (4, 12, None),
-            (5, 6, None),
+            (5, 12, None),
             (6, 3, False),
         ):
             statuses = Counter()
             for seed in range(sample):
-                square = random_latin_square(n, seed=seed, steps=60)
+                square = (
+                    random_latin_square(n, seed=seed, steps=60)
+                    if n != 5
+                    else random_fill(n, seed)
+                )
                 result = find_orthogonal_mate(square)
                 self.assertIn(result.status, (STATUS_FOUND, STATUS_NO_MATE))
                 self.assertEqual(
@@ -263,6 +320,18 @@ class MateTests(unittest.TestCase):
                 self.assertEqual(statuses[STATUS_FOUND], 0)
             else:
                 self.assertGreater(statuses[STATUS_FOUND], 0)
+            if n == 5:
+                self.assertGreater(statuses[STATUS_NO_MATE], 0)
+
+    def test_backtracked_no_mate_against_row_search(self) -> None:
+        """A square with 32 transversals and no mate needs backtracking."""
+        square = random_fill(6, 74)
+        result = find_orthogonal_mate(square)
+        self.assertEqual(result.transversal_count, 32)
+        self.assertGreater(result.cover_nodes, 1)
+        self.assertEqual(result.status, STATUS_NO_MATE)
+        self.assertTrue(result.exhaustive)
+        self.assertFalse(brute_has_mate(square))
 
     def test_even_cyclic_squares_have_no_mate(self) -> None:
         """The cyclic squares of even order 2 to 10 have no transversal and no mate."""
@@ -416,7 +485,7 @@ class OrderSixAndFourteenTests(unittest.TestCase):
     """Order 6 is exhaustive without a mate, order 14 is reported by its budget."""
 
     def test_order_six_squares_have_no_mate(self) -> None:
-        """Thirty seeded squares and the cyclic one: exhaustive, no mate."""
+        """Thirty seeded squares: exhaustive, no mate."""
         with_transversals = 0
         for seed in range(30):
             square = random_latin_square(6, seed=seed)
