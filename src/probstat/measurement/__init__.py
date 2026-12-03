@@ -492,6 +492,12 @@ from .calibration_nonlinear import (
     nonlinear_calibration_fit,
     nonlinear_inverse_prediction,
 )
+from .calibration_separate_bootstrap import (
+    SeparateBootstrapCoverageStudy,
+    SeparateCovarianceBootstrap,
+    separate_bootstrap_coverage_study,
+    separate_covariance_bootstrap,
+)
 from .calibration_separate_covariance import (
     EqualCovarianceTest,
     SeparateCovarianceCoverageStudy,
@@ -3259,6 +3265,10 @@ __all__ = [
     "SeparateCovarianceCoverageStudy",
     "SeparateCovarianceFit",
     "equal_covariance_test",
+    "SeparateBootstrapCoverageStudy",
+    "SeparateCovarianceBootstrap",
+    "separate_bootstrap_coverage_study",
+    "separate_covariance_bootstrap",
     "separate_covariance_coverage_study",
     "separate_covariance_fit",
     "separate_gain_inverse_prediction",
