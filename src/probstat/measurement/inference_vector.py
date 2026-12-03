@@ -23,8 +23,9 @@ normal models whose exact answers are known:
   errors [EQ-MEAS-FUS-019].
 
 Not provided: SBC for non-conjugate samplers with autocorrelated draws
-(thinning is the caller's duty), and a power-scaling diagnostic for the
-likelihood or for a vector parameter.
+(thinning is the caller's duty); a power-scaling diagnostic for the
+likelihood or for a vector parameter is in
+:mod:`probstat.measurement.posterior_sensitivity`.
 
 References:
     [EQ-MEAS-FUS-017], [EQ-MEAS-FUS-018], [EQ-MEAS-FUS-019],

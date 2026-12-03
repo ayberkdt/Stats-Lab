@@ -7642,8 +7642,10 @@ They are independent in control, so the in-control run length is the
 independent value for every `phi`, but a persistent shift `delta` appears in
 them only as `delta (1 - phi) / sqrt(1 - phi^2)` after the first changed
 reading. The residual chart is therefore the slower detector of a persistent
-shift for `phi > 0` and the faster one for `phi < 0`. The two-sided CUSUM, an
-estimated `phi` and a steady-state delay are not implemented.
+shift for `phi > 0` and the faster one for `phi < 0`. The two-sided CUSUM of
+autocorrelated readings is not implemented; for independent readings it is in
+section 140, and the estimated `phi` and the steady-state delay are in the
+sections that follow.
 
 ```python
 from probstat.measurement import (
@@ -9273,7 +9275,7 @@ a variance with an extra term for the line coefficients, and the inverse
 prediction solves the posterior mean curve for the new indication with
 `u^2 = (var f + u_z^2) / m'^2` [EQ-MEAS-CAL-065]. A zero deviation variance gives
 the Bayesian line with known error scale and the scalar result
-[EQ-MEAS-CAL-066]. The deviation scales are inputs, not estimates, and the
+[EQ-MEAS-CAL-066]. The deviation scales are inputs here (section 138 estimates them), and the
 uncertainty of the inverse prediction grows with the variance of the deviation
 (0.188 for the line, 0.226 for the curve below).
 
@@ -10142,7 +10144,669 @@ long_run[0].name  # 'lowpass'
 in_limit[0].name  # 'lowpass'
 ```
 
-## 137. How the numbers in this guide are checked
+## 137. Uncertain influence inputs through the inverse study and an aging model fitted from rounded readings
+
+The inverse study of a chain takes the influence inputs of the chain (temperature, pressure, loading) as known, although the stage that models them propagates their uncertainty to the readings to first order. `chain_input_inverse` closes that gap for the parameters of the chain. Each input is an `UncertainInput` with a nominal value, a standard uncertainty and, optionally, a sensitivity (a vector per reading, or a function of the parameters; otherwise central differences of the chain). The inputs are independent and each is one unknown value for the whole record, so a shared temperature correlates the readings. `propagate` runs the plain study at the nominal inputs and returns three covariances of the parameters [EQ-MEAS-INST-040]: `C0`, the covariance of the study; `C0 + A U A'`, where `A = -C0 J_theta' R^-1 J_w` is the derivative of the MAP in the inputs and `U` the input variances (the law of propagation through the inverse map); and the covariance of a second `InverseStudy` whose noise is `R + J_w U J_w'`, which treats the inputs as nuisance quantities. The second is never larger in the trace and equals the first when an input is confounded with a parameter, as a pressure that adds a constant is with the offset. With every uncertainty zero all three are the plain study. `monte_carlo` draws the inputs and solves the MAP of the same data again for every draw, and `replication_study` draws an input for every simulated record and counts how often the three intervals cover the truth [EQ-MEAS-INST-041]: ignoring the inputs under-covers, and the propagated intervals do not. The first order needs small relative uncertainties, and `A` omits the residual times the second derivative of the response, so it is exact at zero residual only.
+
+When the instrument reports a code of step `h`, each reading is known only to lie in a cell of width `h`. `fit_rounded_aging` maximizes the interval likelihood of the codes under the linear aging model `y = x (s0 + r t) + e` (the stochastic aging model of the aging filter at zero process variance) and reports standard errors from the analytic observed information [EQ-MEAS-INST-042], [EQ-MEAS-INST-043]. `least_squares_aging` is the unrounded fit, and applied to `h c` it is the naive fit that ignores the rounding. As the step goes to zero the interval fit tends to the least squares of `h c`: the gaps of the gain and the rate fall like `h^4`, because the `h^2` term of the likelihood has zero score at the least-squares point, and that of the noise like `h^2`. `rounded_aging_study` compares the three fits on the same simulated records [EQ-MEAS-INST-044]: with a step of one and a noise of 0.3 the naive noise is too large by about `h^2 / 12` in variance (here 0.10 in standard deviation) and its Wald interval almost never covers it, while the interval fit has only the downward bias of maximum likelihood; the naive gain and rate carry a small bias as well.
+
+```python
+import random
+
+from probstat.measurement import (
+    InfluenceResponseStage,
+    MeasurementChain,
+    NoiseStage,
+    WhiteNoise,
+    fit_rounded_aging,
+    least_squares_aging,
+    quantize_readings,
+    rounded_aging_study,
+)
+from probstat.workflow import UncertainInput, chain_input_inverse
+
+# a gain and an offset measured at an uncertain temperature and pressure
+q = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
+
+
+def build(theta, w):
+    temperature, pressure = w
+    return MeasurementChain(
+        [
+            InfluenceResponseStage(
+                theta[0],
+                theta[1],
+                temperature_coefficient=0.004,
+                reference_temperature=20.0,
+                temperature=temperature,
+                cross_coefficient=0.3,
+                cross_input=pressure,
+            ),
+            NoiseStage(WhiteNoise(0.05)),
+        ]
+    )
+
+
+inputs = [
+    UncertainInput("temperature", 25.0, 2.0),
+    UncertainInput("pressure", 1.0, 0.1),
+]
+data = build((2.0, 0.5), (25.0, 1.0)).simulate(q, 1.0, random.Random(3)).output
+study = chain_input_inverse(
+    build, inputs, q, data, prior_mean=(1.8, 0.2), prior_sd=(1.0, 1.0)
+)
+result = study.propagate()
+result.theta_hat[0]  # 2.00743
+result.theta_hat[1]  # 0.471054
+result.plain_covariance[0][0] ** 0.5  # 0.0151169
+result.propagated_covariance[0][0] ** 0.5  # 0.0218243
+result.propagated_covariance[1][1] ** 0.5  # 0.0491178
+result.contributions["temperature"][0]  # 0.000247777
+result.contributions["pressure"][1]  # 0.000897275
+result.marginal_covariance[1][1] ** 0.5  # 0.0491096
+study.monte_carlo(400, seed=1).covariance[0][0]  # 0.000229358
+result.input_covariance[0][0]  # 0.000247777
+
+# an aging record rounded to a step of one
+times = [0.5 * k for k in range(40)]
+refs = [1.0 + 0.37 * ((7 * k) % 11) for k in range(40)]
+rng = random.Random(1)
+raw = [
+    x * (2.0 - 0.01 * t) + 0.3 * rng.gauss(0.0, 1.0)
+    for x, t in zip(refs, times, strict=True)
+]
+codes = quantize_readings([raw], 1.0)[0]
+fit = fit_rounded_aging(times, refs, codes, 1.0)
+naive = least_squares_aging(times, refs, [float(c) for c in codes])
+unrounded = least_squares_aging(times, refs, raw)
+fit.rate  # -0.00525379
+fit.standard_errors[1]  # 0.00286351
+fit.sd  # 0.18034
+naive.sd  # 0.322763
+unrounded.sd  # 0.247424
+sim = rounded_aging_study(times, refs, (2.0, -0.01, 0.3), 1.0, 100, seed=5)
+sim.summaries[1].bias[2]  # 0.10097
+sim.summaries[2].bias[2]  # -0.0230756
+sim.summaries[1].coverage[2]  # 0.28
+sim.summaries[2].coverage[2]  # 0.76
+```
+
+## 138. Errors in the reference vectors of a gain matrix, and estimated scales of the functional prior
+
+The gain matrix of section 124 is fitted by least squares, which treats the
+reference vectors of the standards as exact. When they are measured, `x_i =
+xi_i + d_i` with errors of known covariance `Sx_i`, the least-squares gain is
+attenuated and its covariance is too small. `eiv_gain_fit` maximises the joint
+likelihood of `G`, `b` and the true vectors `xi_i`. Eliminating each `xi_i`
+leaves `(1/2) sum r' S^-1 r` with `r = y - G x - b` and `S = Sigma_e + G Sx G'`,
+and the true vectors are recovered as `x + Sx G' S^-1 r`
+[EQ-MEAS-CAL-070]. The solver alternates that update with a per-channel
+regression and finishes with Newton steps on the observed information; the
+covariance is the inverse of the expected information `sum S^-1 kron (xi, 1)
+(xi, 1)'` and both information matrices are returned
+[EQ-MEAS-CAL-071]. `eiv_gain_inverse_prediction` inverts a new reading with that
+covariance in the Jacobian of section 124 [EQ-MEAS-CAL-072]. With
+`Sx = 0` the fit is `matrix_gain_fit` with a stated `Sigma_e`, and for one
+channel it is the York line (a common reading uncertainty) and the Deming line
+(a common reference variance) [EQ-MEAS-CAL-073]. The reading covariance must be
+stated: with errors in the references the residuals do not identify it.
+`eiv_gain_coverage_study` compares the joint region with that of the naive fit
+by simulation.
+
+The deviation scales of section 124 were inputs. `estimate_functional_scales`
+maximises the marginal likelihood of the indications with the deviation and the
+line integrated out, a Gaussian one for a stated line prior and the restricted
+one for a flat prior [EQ-MEAS-CAL-074], with its analytic gradient in the log
+scales [EQ-MEAS-CAL-075], from a grid start by a projected quasi-Newton search
+[EQ-MEAS-CAL-076]. A few standards identify the scales weakly: the estimate can
+sit on a bound of the search box (`at_bound`), and in the seeded study of
+[EQ-MEAS-CAL-077] the curve interval at the estimated scales covers 0.920 where
+the one at the true scales covers 0.980 (250 draws). The inverse interval lost
+much less (0.960 and 0.960). The uncertainty of the scales is not propagated.
+
+```python
+from math import sin
+
+from probstat.measurement import (
+    eiv_gain_fit,
+    eiv_gain_inverse_prediction,
+    estimate_functional_scales,
+    functional_inverse_with_estimated_scales,
+    matrix_gain_fit,
+    matrix_gain_inverse_prediction,
+)
+
+x_true = [
+    (-1.0, -2.0),
+    (0.0, 1.0),
+    (1.0, -1.0),
+    (2.0, 0.0),
+    (-0.5, 2.0),
+    (1.5, 1.5),
+    (0.5, -2.0),
+    (-1.5, 0.5),
+    (1.0, 2.0),
+    (-2.0, -0.5),
+]
+dx = [
+    (0.22, -0.15),
+    (-0.18, 0.2),
+    (0.1, 0.25),
+    (-0.2, -0.12),
+    (0.15, -0.22),
+    (-0.25, 0.1),
+    (0.2, 0.18),
+    (-0.1, -0.2),
+    (0.12, -0.1),
+    (-0.15, 0.14),
+]
+x_meas = [(a + d[0], c + d[1]) for (a, c), d in zip(x_true, dx, strict=True)]
+g = ((2.0, 0.5), (-0.4, 1.5), (0.7, 0.9))
+b = (0.3, -0.2, 0.1)
+wiggle = [0.03, -0.04, 0.05, -0.02, 0.04, -0.05, 0.02, -0.03, 0.06, -0.06]
+y = [
+    tuple(
+        sum(g[j][k] * xi[k] for k in range(2)) + b[j] + wiggle[(i + 3 * j) % 10]
+        for j in range(3)
+    )
+    for i, xi in enumerate(x_true)
+]
+se = ((0.0016, 0.0, 0.0), (0.0, 0.0016, 0.0), (0.0, 0.0, 0.0016))
+sx = ((0.03, 0.0), (0.0, 0.03))
+naive = matrix_gain_fit(x_meas, y, error_covariance=se)
+fit = eiv_gain_fit(x_meas, y, sx, se)
+naive.gain[0][0]  # 1.97837
+fit.gain[0][0]  # 1.99982
+fit.gain[1][1]  # 1.5576
+fit.covariance[0][0]  # 0.0088424
+fit.converged  # True
+reading = (1.1, 0.4, 1.3)
+reading_cov = ((0.01, 0.0, 0.0), (0.0, 0.01, 0.0), (0.0, 0.0, 0.01))
+inv = eiv_gain_inverse_prediction(fit, reading, reading_cov)
+inv_naive = matrix_gain_inverse_prediction(naive, reading, reading_cov)
+inv.x[0]  # 0.307584
+inv_naive.x[0]  # 0.308332
+inv.u_x[0]  # 0.0756419
+inv_naive.u_x[0]  # 0.0492322
+xs = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+zs = [1.0 + 1.5 * t + 0.6 * sin(0.9 * t) + 0.05 * (-1) ** i for i, t in enumerate(xs)]
+scales = estimate_functional_scales(xs, zs, 0.1)
+scales.deviation_variance  # 0.618944
+scales.length_scale  # 2.20667
+scales.at_bound  # ()
+scales.log_likelihood  # -3.70152
+plug = functional_inverse_with_estimated_scales(xs, zs, 0.1, 7.5, 0.25)
+stated = functional_inverse_with_estimated_scales(
+    xs, zs, 0.1, 7.5, 0.25, known_scales=(0.5, 1.8)
+)
+plug.inverse.x  # 4.68105
+plug.inverse.u  # 0.209033
+stated.inverse.x  # 4.68175
+stated.inverse.u  # 0.210129
+```
+
+## 139. A- and I-optimal split-plot designs and three error strata
+
+The D criterion of a split-plot design says how well the coefficients are
+determined jointly. Two other questions are asked as often. The A criterion
+adds up the variances of the coefficients, `tr M^-1` with `M` the
+generalized-least-squares information of [EQ-MEAS-DOE-080]. The I criterion
+averages the prediction variance of the fitted surface over the design region,
+`tr(M^-1 R)` [EQ-MEAS-DOE-090]; for a polynomial model and a box region the
+moment matrix `R` of the model terms is exact, a product of one-dimensional
+moments [EQ-MEAS-DOE-091]. Both are those of a completely randomized design when
+the whole-plot variance ratio is zero, and both grow with the ratio. A
+coordinate exchange searches the hard-to-change settings of each whole plot and
+the easy-to-change settings of each run for the design that minimizes either
+(or maximizes D) [EQ-MEAS-DOE-092]; it is a local search, so use several starts.
+
+The criteria need not agree. With three whole plots of two runs, one hard and
+one easy factor at levels -1, 0, 1 and a ratio of 0.5, the enumeration of every
+design gives the smallest average prediction variance 7/12 (0.583333), reached by
+three designs, and the smallest trace 9/8 (1.125), reached by two. A design with
+the hard factor at -1, 0 and 1 reaches the same average prediction variance
+but has `A = 1.25`; the I criterion cannot tell it from the A-optimal design,
+which the A criterion can.
+
+A split-split-plot layout adds a third stratum: subplots inside whole plots
+and runs inside subplots, with two known ratios `eta_w` and `eta_s`. The
+information, its D criterion and the generalized-least-squares fit have a
+closed form that needs only column sums over the subplots and the whole plots
+[EQ-MEAS-DOE-093], [EQ-MEAS-DOE-094]. With `eta_s = 0` it is the split-plot
+information, and with one run per subplot the subplot and run errors cannot be
+told apart, so it is the split-plot information at `eta_w / (1 + eta_s)`
+divided by `1 + eta_s`. For the balanced three-way layout the expected mean
+squares of the three error strata are `sigma^2 (1 + r eta_s + s r eta_w)`,
+`sigma^2 (1 + r eta_s)` and `sigma^2`, and a main-effect mean square adds a
+noncentrality to the error mean square of its own stratum [EQ-MEAS-DOE-095].
+
+```python
+from probstat.design import (
+    balanced_three_stratum_mean_squares,
+    split_plot_a_criterion,
+    split_plot_criterion_exchange,
+    split_plot_d_criterion,
+    split_plot_i_criterion,
+    split_split_plot_d_criterion,
+    split_split_plot_information,
+)
+
+plots = [
+    [[-1.0, -1.0], [-1.0, 1.0]],
+    [[0.0, -1.0], [0.0, 1.0]],
+    [[1.0, -1.0], [1.0, 1.0]],
+]
+best_a = split_plot_criterion_exchange(
+    (2, 2, 2), 1, 1, 0.5, criterion="A", starts=12, seed=20261203
+)
+best_i = split_plot_criterion_exchange(
+    (2, 2, 2), 1, 1, 0.5, criterion="I", starts=12, seed=20261203
+)
+layout = [
+    [[[-1.0, -1.0], [-1.0, 1.0]], [[-1.0, 0.0]]],
+    [[[1.0, -1.0], [1.0, 1.0]], [[1.0, 0.0], [1.0, 0.0]]],
+    [[[0.0, -1.0]], [[0.0, 1.0], [0.0, 0.0]]],
+]
+ems = balanced_three_stratum_mean_squares(
+    2, 2, 2, 2, sigma2=2.5, ratio_whole=0.8, ratio_sub=0.3
+)
+split_plot_a_criterion(plots, 0.5)  # 1.25000
+split_plot_i_criterion(plots, 0.5)  # 0.583333
+split_plot_d_criterion(plots, 0.5)  # 4.96981
+best_a.value  # 1.12500
+best_i.value  # 0.583333
+split_split_plot_d_criterion(layout, 1.0, 0.5, "main")  # 2.59300
+split_split_plot_information(layout, 1.0, 0.5, "main")[0][0]  # 1.91667
+ems.ems_whole  # 12.0000
+ems.ems_sub  # 4.00000
+ems.ems_run  # 2.50000
+```
+
+## 140. The two-sided CUSUM and a baseline estimated with its autocorrelation
+
+The two-sided CUSUM keeps an upper statistic `C+` and a lower statistic `C-` and signals when either reaches its threshold. `cusum_two_sided_arl` follows the pair jointly for independent readings (the Brook-Evans cells of `cusum_arl` with a second statistic), with its own allowance and threshold for each side, or for one side alone with `side="upper"` or `side="lower"`; `cusum_signal_probabilities` gives `P(RL <= t)` from the same chain [EQ-MEAS-QC-070]. The classical rule `1 / ARL = 1 / ARL_upper + 1 / ARL_lower` (`combine_one_sided_arls`, `cusum_two_sided_arl_combined`, classical and not read) is checked here and not assumed [EQ-MEAS-QC-071]: with equal cell counts it equals the joint chain to rounding in the cases tried and it is exactly right for several lattice charts, but it is wrong by up to 6.7 percent in a seeded sweep when one threshold is small, and it is not proved here. For readings on an integer lattice `cusum_lattice_arl` and `cusum_lattice_signal_probabilities` solve the chain in rational arithmetic, so there is no discretization error [EQ-MEAS-QC-072].
+
+When the readings are autocorrelated and the baseline is estimated, the chart limit has to allow for the estimate. `fit_ar1` maximizes the exact Gaussian likelihood of a stationary AR(1) record jointly in the mean, the marginal variance and the coefficient, with standard errors from the observed information [EQ-MEAS-QC-073], [EQ-MEAS-QC-074]. A chart with threshold `h` has signalled within `T` readings exactly when the peak of its statistic reaches `h`, so the limit for a false-alarm probability `alpha` within the horizon is a quantile of the peak; for known parameters it is `H(phi)` (`known_parameter_cusum_limit`) [EQ-MEAS-QC-075]. When mean, scale and `phi` are estimated from `n` readings the same limit gives a much larger false-alarm probability, and the rule `h = lambda H(phi_hat)` with a bootstrap multiplier `lambda` (`bootstrap_limit_multiplier`, `estimated_baseline_chart`) calibrates the whole procedure to first order in `1 / n`; `estimated_baseline_false_alarm_study` measures the unconditional rate by seeded simulation [EQ-MEAS-QC-076]. At 40 baseline readings the corrected limit still leaves a rate above the target, and the multiplier is Monte Carlo noisy, so it needs a few hundred worlds.
+
+```python
+import random
+from fractions import Fraction
+
+from probstat.measurement import (
+    ar1_simulate,
+    combine_one_sided_arls,
+    cusum_arl,
+    cusum_lattice_arl,
+    cusum_signal_probabilities,
+    cusum_two_sided_arl,
+    cusum_two_sided_arl_combined,
+    estimated_baseline_chart,
+    fit_ar1,
+)
+
+# two-sided chart, k = 0.5, h = 3, independent readings
+cusum_two_sided_arl(0.5, 3.0, n_states=14)  # 58.5578
+cusum_two_sided_arl(0.5, 3.0, shift=1.0, n_states=14)  # 6.40991
+cusum_two_sided_arl(0.5, 3.0, side="upper", n_states=14)  # 117.116
+cusum_arl(0.5, 3.0, n_states=14)  # 117.116
+cusum_two_sided_arl_combined(0.5, 3.0, n_states=14)  # 58.5578
+combine_one_sided_arls(200.0, 300.0)  # 120
+cusum_signal_probabilities(0.5, 3.0, 50, n_states=14)[-1]  # 0.574263
+
+# the same chart on an integer lattice, in exact arithmetic
+law = [(-1, Fraction(1, 4)), (0, Fraction(1, 2)), (1, Fraction(1, 4))]
+cusum_lattice_arl(law, 0, 3)  # 12
+cusum_lattice_arl(law, 0, 3, side="upper")  # 24
+
+# a Phase I record with autocorrelation 0.5
+baseline = ar1_simulate(80, 10.0, 4.0, 0.5, random.Random(11))
+fit = fit_ar1(baseline)
+fit.mean  # 10.5534
+fit.variance  # 3.31936
+fit.phi  # 0.482756
+fit.std_errors[2]  # 0.0994085
+chart = estimated_baseline_chart(
+    baseline, 0.5, 100, 0.1, n_boot=600, known_paths=800, seed=3
+)
+chart.plug_in_limit  # 12.3421
+chart.corrected_limit  # 19.7461
+chart.multiplier  # 1.5999
+```
+
+## 141. How much the posterior moves with the prior and the likelihood, and a bias that reverts or trends
+
+A posterior `pi = p L / Z` of a vector parameter changes smoothly when the prior or
+the likelihood is perturbed, and to first order the change of any expectation is a
+covariance under the posterior itself. For a direction `u(theta)` the perturbed
+density is `pi (1 + e (u - E u))`, so `d E[f] / d e = Cov(f, u)` and
+`d Cov(f, g) / d e = E[(f - E f)(g - E g)(u - E u)]` [EQ-MEAS-FUS-080]. The
+direction is `log p` for a power on the prior, `log L` for a power on the
+likelihood and `q / p` for an epsilon contamination of the prior by a density `q`
+(`L_q / L` for the likelihood) [EQ-MEAS-FUS-081]. `perturbation_sensitivity`,
+`power_scaling_sensitivity` and `contamination_sensitivity` compute these from
+points with weights: draws of the posterior (equal weights), importance-weighted
+draws, or the nodes of a quadrature with weights `h_i pi_i` (`product_grid` builds a
+trapezoid grid on a box, practical for one to three dimensions). The derivative of
+the mean is returned as a vector and that of the covariance as a matrix, with
+first-order standard errors for independent draws; `dsd()` gives the derivative of
+each marginal standard deviation and `standardized_dmean()` the shift of the mean in
+posterior standard deviations per unit of the perturbation. In one dimension the
+mean and standard-deviation derivatives are exactly those of
+`power_scaling_importance` on the same draws, and for a normal model they are the
+closed form of `power_scaled_normal_posterior`. A finite change is evaluated by
+reweighting (`power_scaled_moments`, `contaminated_moments`, `perturbed_moments`).
+The example uses a Student t likelihood with three degrees of freedom, which has no
+conjugate prior. Per unit of power the prior moves the posterior mean by -0.0394 and
+the likelihood by +0.0212, and the likelihood power changes the spread far more
+(-0.239 against -0.0163 for the standard deviation); a prior of power 2 moves the
+mean from 0.963 to 0.926, and a Student t (2 degrees) contamination of the prior with
+weight 0.35 moves it to 1.031. For a normal posterior the two mean derivatives are
+equal and opposite, because `Cov(f, log pi) = 0`; here they sum to -0.0181.
+
+Section 127 had a fast sensor whose bias is a random walk. Two other bias laws are
+linear-Gaussian too and fit the same augmented-state filter. A mean-reverting bias
+`d b = -(b - mu) / tau dt + sqrt(q_b) dW` has the exact transition
+`b_k - mu = exp(-dt / tau) (b_(k-1) - mu) + w_k` with
+`Var w_k = (q_b tau / 2)(1 - exp(-2 dt / tau))` [EQ-MEAS-FUS-082];
+`MeanRevertingBiasModel` keeps the diffusion `q_b` of the random walk, so
+`reversion_time = math.inf` is the random-walk bias exactly and a long `tau` differs
+from it by a gap of order `1 / tau` (7.07e-3 in the bias mean at `tau = 100`, 7.04e-7
+at `10^6` in the tests). A trending bias has the level driven by a random slope, with
+the exact integrated-random-walk transition [EQ-MEAS-FUS-083];
+`TrendingBiasModel.slope_estimate` returns the slope. Both equal the dense Gaussian
+conditioning of all states at 1e-12 or better, with the dense covariance written from
+the continuous-time law. What it costs to assume the wrong bias model is measured by
+`bias_misspecification_study`, which fuses the same seeded records with each assumed
+model [EQ-MEAS-FUS-084]: with a mean-reverting truth the random walk of the same
+diffusion covers as well as the true model (0.95 in both, 60 records) but gives a
+lower log density of the readings (-3.30 against -2.15); in the tests a constant bias
+covers in 0.305 of 200 records against 0.915 for the true model, and with a trending
+truth the random walk covers in 0.530 and the constant bias in 0.055. The rates, the
+reversion time and the noise variances are taken as known.
+
+```python
+import math
+
+from probstat.measurement import (
+    MeanRevertingBiasModel,
+    TrendingBiasModel,
+    bias_misspecification_study,
+    contaminated_moments,
+    contamination_sensitivity,
+    power_scaled_moments,
+    power_scaling_sensitivity,
+    product_grid,
+    weighted_moments,
+)
+
+readings = (0.4, 1.7, 0.9, -0.2, 2.6)
+nodes, step = product_grid([-12.0], [14.0], [6001])
+theta = [p[0] for p in nodes]
+log_prior = [-0.5 * (t - 0.3) ** 2 / 4.0 for t in theta]
+log_like = [
+    sum(-2.0 * math.log1p(((y - t) / 0.8) ** 2 / 3.0) for y in readings) for t in theta
+]
+weights = [h * math.exp(a + b) for h, a, b in zip(step, log_prior, log_like)]
+base = weighted_moments(nodes, weights)
+sens = power_scaling_sensitivity(nodes, log_prior, log_like, weights)
+base.mean[0]  # 0.963413
+base.covariance[0][0]  # 0.230776
+sens.prior.dmean[0]  # -0.0393512
+sens.likelihood.dmean[0]  # 0.0212437
+sens.prior.dsd()[0]  # -0.0163194
+sens.likelihood.dsd()[0]  # -0.239479
+sens.likelihood.standardized_dmean()[0]  # 0.0442216
+power_scaled_moments(nodes, log_prior, log_like, prior_power=2.0, weights=weights).mean[
+    0
+]  # 0.926482
+
+norm = math.exp(math.lgamma(1.5) - 0.5 * math.log(2.0 * math.pi) - math.log(1.2))
+q_over_p = [
+    norm
+    * (1.0 + ((t - 2.5) / 1.2) ** 2 / 2.0) ** -1.5
+    / (math.exp(a) / math.sqrt(2.0 * math.pi * 4.0))
+    for t, a in zip(theta, log_prior)
+]
+heavy = contamination_sensitivity(nodes, q_over_p, weights)
+heavy.dmean[0]  # 0.173577
+contaminated_moments(nodes, q_over_p, 0.35, weights).mean[0]  # 1.03055
+
+truth = MeanRevertingBiasModel(
+    4e-4, 0.02, 6.0, 0.04, 0.0025, 0.0, 1.0, bias_prior_variance=0.06
+)
+record = truth.simulate(30, 1.0, 10, 17)
+readings_in = (
+    record.fast_times,
+    record.fast_values,
+    record.reference_times,
+    record.reference_values,
+)
+fused = truth.fuse(*readings_in)
+walk = truth.to_random_walk().fuse(*readings_in)
+record.true_bias[-1]  # 0.229028
+fused.filtered_bias_mean[-1]  # 0.00500388
+fused.filtered_bias_variance[-1]  # 0.0179103
+walk.filtered_bias_mean[-1]  # 0.0158137
+walk.filtered_bias_variance[-1]  # 0.0216138
+fused.log_likelihood  # -11.9426
+walk.log_likelihood  # -12.8946
+study = bias_misspecification_study(
+    truth,
+    {"true": truth, "walk": truth.to_random_walk()},
+    n_fast=30,
+    fast_period=1.0,
+    reference_every=10,
+    records=60,
+    seed=100,
+)
+study["true"].coverage  # 0.95
+study["walk"].coverage  # 0.95
+study["true"].mean_log_likelihood  # -2.15257
+study["walk"].mean_log_likelihood  # -3.30131
+
+trend = TrendingBiasModel(
+    4e-4,
+    0.04,
+    0.0025,
+    0.0,
+    1.0,
+    level_rate=2e-3,
+    slope_rate=1e-5,
+    bias_prior_variance=0.1,
+    slope_prior_mean=0.04,
+    slope_prior_variance=4e-4,
+)
+rec2 = trend.simulate(30, 1.0, 10, 5)
+fit2 = trend.fuse(
+    rec2.fast_times, rec2.fast_values, rec2.reference_times, rec2.reference_values
+)
+slope, slope_var = trend.slope_estimate(fit2)
+slope[-1]  # 0.0536965
+slope_var[-1]  # 0.000187989
+rec2.true_bias[-1]  # 1.2379
+fit2.bias_mean[-1]  # 1.29414
+```
+
+## 142. A gain with an unknown noise scale, and changeover costs for hard-to-change factors
+
+Often the noise of a measurement is known only up to a scale: the relative
+variances of the readings are known, the overall level is not. With the
+conjugate prior `s ~ InvGamma(a, b)` for the scale and `theta | s ~ N(m, s V)`
+for the parameters, the scale can be integrated out, the data follow a
+multivariate Student t law with `2a` degrees of freedom, and the data given
+`theta` follow a t law with `2a + p` degrees whose scale depends on `theta`
+only through a logarithm [EQ-MEAS-DES-080]. The expected information gain
+about `theta` is therefore the known-noise gain `1/2 ln det(I + V F' R^-1 F)`
+plus a digamma expression that depends only on the number of runs `n`, the
+number of parameters `p` and the shape `a` [EQ-MEAS-DES-081]
+(derived here; the entropy of a t law is classical and was not read, and the
+tests check it by numerical integration and simulation). Two things follow.
+The term does not depend on the design, so designs of the same size rank
+exactly as under known noise, and only designs of different sizes can rank
+differently once a cost per run is charged. And the term vanishes as `a`
+grows, of order `1/a^2`, so a concentrated prior gives back the known-noise
+gain. `unknown_scale_gain_quadrature` computes the same gain by a quadrature
+over the beta-prime law of the prior quadratic form, which does not use the
+digamma identity, and `nested_unknown_scale_gain` estimates it by nested Monte
+Carlo from Gaussian densities only [EQ-MEAS-DES-082]; its standard error omits
+the inner-sample bias. A Wishart prior for a full covariance matrix is not
+covered. In the examples tried the gain with an unknown scale is the larger
+one (the prior of `theta` has heavier tails); this is an observation, not a
+theorem.
+
+When some factors are hard to change, the cost of a run order is paid only
+when a hard factor changes between consecutive runs [EQ-MEAS-DES-083]. Runs
+with the same hard-factor levels form a whole plot and are placed together
+(the weighted Hamming distance is a metric, so splitting a whole plot never
+helps); the cheapest order of the whole plots is a shortest open path, found
+by dynamic programming over the distinct hard settings (derived here).
+`whole_plot_exchange_design` maximizes the D criterion `ln det(M/n)` or the A
+criterion `-tr((M/n)^-1)` minus a trade-off times that cost, optionally under
+a budget on the cost and a budget on the number of whole-plot transitions
+[EQ-MEAS-DES-084]. The count budget limits the number of distinct hard
+settings, not the number of level changes of a factor. With zero cost the
+search returns the design of the existing changeover search, and
+`enumerate_whole_plot_design` checks it on a small grid. The criterion treats
+the runs as independent readings; a whole-plot variance component is in
+`design.split_plot_optimal`.
+
+```python
+from probstat.design import (
+    MeasurementAwareDesignProblem,
+    WholePlotCosts,
+    best_whole_plot_order,
+    enumerate_whole_plot_design,
+    rank_unknown_scale_designs,
+    unknown_scale_information_gain,
+    whole_plot_exchange_design,
+)
+
+line = MeasurementAwareDesignProblem(
+    candidates=[(-1.0,), (0.0,), (1.0,)], basis=lambda x: (1.0, x[0])
+)
+prior = [[2.0, 0.0], [0.0, 1.0]]
+design = [(-1.0,), (1.0,)]
+g = unknown_scale_information_gain(line, design, prior, 3.0)
+g.known_noise  # 1.35403
+g.theta  # 1.39171
+g.penalty  # -0.0376821
+g.joint  # 1.51153
+unknown_scale_information_gain(line, design, prior, 300.0).penalty  # -5.53096e-06
+ranked = rank_unknown_scale_designs(
+    line,
+    [[(-1.0,), (1.0,)], [(0.0,), (0.0,)], [(-1.0,), (1.0,), (0.0,)]],
+    prior,
+    3.0,
+    run_cost=0.2,
+)
+ranked[0].design  # ((-1.0,), (1.0,))
+ranked[0].score  # 0.991707
+
+grid = MeasurementAwareDesignProblem(
+    candidates=[
+        (a, b, e) for a in (-1.0, 1.0) for b in (-1.0, 1.0) for e in (-1.0, 1.0)
+    ],
+    basis=lambda x: (1.0, x[0], x[1], x[2]),
+)
+costs = WholePlotCosts(hard_factors=(0, 1), change_costs=(5.0, 1.0))
+cheap = best_whole_plot_order(
+    grid, [(1.0, 1.0, -1.0), (-1.0, -1.0, 1.0), (1.0, -1.0, 1.0)], costs
+)
+cheap.changeover_cost  # 6
+cheap.transitions  # 2
+low = enumerate_whole_plot_design(grid, 6, costs, tradeoff=0.1)
+low.cost.changeover_cost  # 7
+low.criterion  # -0.235566
+high = whole_plot_exchange_design(grid, 6, costs, tradeoff=0.3, restarts=2)
+high.cost.changeover_cost  # 6
+high.criterion  # -0.523248
+capped = enumerate_whole_plot_design(grid, 6, costs, max_changes=2)
+capped.cost.transitions  # 2
+```
+
+## 143. Time-varying covariates, a cure fraction and replacement found at a check
+
+The covariate model of section 129 gives every instrument one covariate vector for its whole life. When the operating temperature or the load class changes at a known time, `CovariatePath` holds the vector of each segment `(s_{k-1}, s_k]`, and the model puts the covariate on the hazard: with the Weibull baseline `H_0(t) = (t / eta)^beta` the cumulative hazard is the sum over the segments of `exp(z_k' gamma)` times the baseline increment, and the in-tolerance probability is `exp(-H(t))` [EQ-MEAS-TRC-060]. The coefficients are log hazard ratios at every age. For covariates that do not change in time the model is the accelerated-failure-time model with `gamma_AFT = -gamma / beta`, and with the coefficients held at zero it is `fit_interval_weibull`; the likelihood treats interval, exact and right-censored records as before and its scores are analytic. A share `pi` of the instruments can be cured, that is never go out of tolerance; with `cure=True` the logit of `pi` is estimated (constant, or linear in `cure_covariates`) and the population survival is `pi + (1 - pi) S(t)` [EQ-MEAS-TRC-061]. The cure fraction is identified only by instruments that were followed much longer than the susceptible ones fail; a fit that ignores it explains the long tail of survivors by a larger scale.
+
+When a failure is not seen when it happens but at the next periodic check, a replacement at the age `T` or at the first check after the failure has the expected cycle length `tau sum_{k<m} S(k tau) + (T - m tau) S(m tau)` with `m = floor(T / tau)` and an expected time `E[U]` of use out of tolerance equal to the length minus `E[min(X, T)]` [EQ-MEAS-TRC-062]. With a renewal cost, a failure cost and a cost per unit time of undetected use the long-run cost rate is the expected cost of a cycle over its expected length [EQ-MEAS-TRC-063]. The rate has a kink at every multiple of the check interval and its minimum over the age can sit at a check; with `interval = 0` it is the classical age replacement.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    CheckedReplacementCosts,
+    CovariatePath,
+    IntervalOotRecord,
+    checked_age_replacement_cost_rate,
+    fit_tv_cure_weibull,
+    optimal_checked_age,
+)
+
+rng = random.Random(11)
+checks = [0.5 * k for k in range(1, 9)]
+
+
+def bracket(t):
+    low = 0.0
+    for c in checks:
+        if t <= c:
+            return IntervalOotRecord(low, c)
+        low = c
+    return IntervalOotRecord(low, math.inf)
+
+
+def draw(path, eta=2.0, beta=1.6, gamma=0.5):
+    # invert the cumulative hazard segment by segment in a = (t / eta)^beta
+    e = -math.log(1.0 - rng.random())
+    a_lo, used = 0.0, 0.0
+    bounds = [*path.change_times, math.inf]
+    for z, hi in zip(path.values, bounds):
+        r = math.exp(gamma * z[0])
+        a_hi = (hi / eta) ** beta
+        if used + r * (a_hi - a_lo) >= e:
+            return eta * (a_lo + (e - used) / r) ** (1.0 / beta)
+        used += r * (a_hi - a_lo)
+        a_lo = a_hi
+
+
+# temperature that steps at a known time (centred), 30 % of the instruments are cured
+paths, records = [], []
+for _ in range(250):
+    path = CovariatePath(
+        (1.0 + 1.5 * rng.random(),), ((rng.gauss(0, 1),), (rng.gauss(0, 1),))
+    )
+    t = math.inf if rng.random() < 0.3 else draw(path)
+    paths.append(path)
+    records.append(bracket(t))
+fit = fit_tv_cure_weibull(records, paths, cure=True)
+naive = fit_tv_cure_weibull(records, paths)
+fit.coefficients[0]  # 0.618502
+fit.standard_errors()[1]  # 0.0952298
+fit.eta  # 1.93413
+fit.beta  # 1.86669
+fit.cure_probability()  # 0.343549
+fit.loglik - naive.loglik  # 19.974
+naive.eta  # 3.84376
+fit.population_survival(8.0, paths[0])  # 0.343728
+fit.survival(2.0, CovariatePath.constant((1.0,)))  # 0.13864
+fit.survival(2.0, CovariatePath.constant((-1.0,)))  # 0.563548
+fit.survival(2.0, CovariatePath((1.0,), ((-1.0,), (1.0,))))  # 0.203652
+
+# a failure is found only at the next check: 0.5 time units between checks
+costs = CheckedReplacementCosts(2.0, 10.0, 3.0)
+checked_age_replacement_cost_rate(1.5, 0.5, 2.0, 2.5, costs)  # 4.35568
+checked_age_replacement_cost_rate(1.5, 0.0, 2.0, 2.5, costs)  # 4.44396
+best = optimal_checked_age(0.5, 2.0, 2.5, costs)
+best.age  # 0.910926
+best.cost_rate  # 3.75549
+best.failure_probability  # 0.130643
+best.run_to_detection_rate  # 6.29798
+best.at_check  # False
+optimal_checked_age(0.0, 2.0, 2.5, costs).age  # 0.900166
+```
+
+## 144. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -11359,3 +12023,55 @@ has not been made.
 - The input that is best for the frequency-domain limit need not be best for a
   short record: rank by the exact information at the horizon you will use, and
   by the limit only for long records.
+- The propagated covariance `C0 + A U A'` and the marginal covariance of the study with the inputs in the noise answer two questions: the first carries the input uncertainty through the fixed estimator, the second lets the data say something about the inputs. They coincide only when an input cannot be told apart from a parameter. The derivative `A` is Gauss-Newton: exact at a point of zero residual, and it drops the residual times the curvature of the response otherwise.
+- Fitting the codes `h c` as readings inflates the noise by about `h^2 / 12` in variance, makes the standard errors of every parameter too large and biases the gain and the rate a little when the noise is below one step. When every cell contains the fitted line the interval likelihood has no maximum in the noise: the fit reports `boundary = "noise"` and no standard errors, and the asymptotic Wald interval of the noise under-covers with a few tens of readings.
+- A multichannel calibration fitted by `matrix_gain_fit` to measured reference
+  vectors shrinks the gain toward zero and reports a covariance that ignores
+  the reference errors (in the example the first gain is 1.97837 against the
+  true 2.0 and the standard uncertainty of the first estimate 0.0492 against
+  0.0756 with the errors accounted for): pass the reference covariance to
+  `eiv_gain_fit`, and state the reading covariance, which the fit does not
+  estimate.
+- `estimate_functional_scales` returns a point of a search box, and a few
+  standards leave the scales weakly identified: check `at_bound` and the
+  `standard_errors` of the log scales, and do not read the interval of the
+  curve at the estimated scales as having its nominal level (0.920 against
+  0.980 in 250 seeded draws), because the uncertainty of the scales is not in
+  it.
+- A, I and D are optimal at one variance ratio each; a design chosen at the
+  wrong ratio can be clearly worse at the true one, and the exchange is a local
+  search, so run several starts (in the enumerated cases 10 of 12 starts reached
+  the optimum at ratio 0.5).
+- The I criterion is the variance of the mean response over a box, and its
+  value depends on the region (by default the box spanned by the smallest and
+  largest candidate level); a design is not I-optimal for a different region
+  or for the prediction of a new observation.
+- In a split-split-plot layout with one run per subplot the subplot and run
+  variances are not separately identified; only the combination
+  `eta_w / (1 + eta_s)` matters, so do not try to estimate both from such data.
+- A limit designed from a Phase I mean, standard deviation and autocorrelation that are treated as the truth gives a false-alarm probability several times the target when the baseline is short (0.42 against 0.1 at 40 readings with autocorrelation 0.5, 0.20 at 200): use `estimated_baseline_chart`, whose limit is larger, and check its false-alarm rate with `estimated_baseline_false_alarm_study`; at 40 readings it still leaves 0.14.
+- `1 / ARL = 1 / ARL_upper + 1 / ARL_lower` is not an identity for the two-sided CUSUM: it held exactly or to rounding in most of the cases tried but was off by up to 6.7 percent when one threshold is small, so use `cusum_two_sided_arl` (or `cusum_lattice_arl` for integer readings) when the thresholds are short or unequal.
+- The standard errors of a sensitivity are for independent draws and are first
+  order. They are optimistic for a few hundred draws (the mean square of the
+  standardized error of a covariance derivative was 1.40 at 500 draws and 1.08 at
+  2000 in the tests), and they are meaningless for quadrature weights or for the
+  autocorrelated draws of a chain: thin the chain, or use a grid. A contamination
+  density `q` with heavier tails than the posterior makes the ratio `q / p`
+  unbounded under the baseline and the derivative noisy; check the effective sample
+  size of the reweighted points before trusting a finite contamination.
+- A random-walk bias model fitted to a mean-reverting sensor is not detected by its
+  coverage: with the same diffusion it covered in 0.950 of the records against 0.915
+  for the true model, and the loss shows only in the likelihood of the readings
+  (-3.44 against -2.31) and in the bias variance, which grows without bound. A
+  trending bias treated as a random walk is detected (coverage 0.530). The reversion
+  time and the rates are inputs: a wrong `tau` is a misspecification of the kind the
+  study measures, not something the filter estimates.
+- The prior covariance of the unknown-scale gain is relative to the noise scale
+  (`theta | s ~ N(m, s V)`), so it is not the prior covariance of the
+  known-noise functions; the gain also does not depend on the prior mean or on
+  the scale parameter `b`.
+- A budget on the number of whole-plot transitions limits the number of
+  distinct hard-factor settings of the design, not the number of level changes
+  of each factor; with unequal costs it differs from a budget on the cost.
+- A coefficient of the time-varying model is a log hazard ratio at every age, not a log time ratio: for a covariate that is constant in time the accelerated-failure-time coefficient is `-gamma / beta`. A cure fraction needs follow-up well beyond the failure times of the susceptible instruments; with short follow-up it is confounded with the scale (the fit then has a covariance of `None` or a logit that runs off) and a fit that ignores a real cure fraction overstates the scale (in the study of the ADR by a factor `exp(0.61)`).
+- The cost rate of replacement with checks counts the time of use out of tolerance at a given rate and assumes a perfect check; it can be lower than the classical rate at the same age because the cycle is longer, so the two are not one policy measured two ways. Its minimum can be at a multiple of the check interval, where the derivative jumps.

@@ -529,7 +529,12 @@ clock steps, non-normal readings and correlated input posteriors, an estimated
 within-group correlation and destructive-layout intervals, the rebalanced
 betting portfolio and unbalanced mixed-model power, the harmonic F-test and
 multitaper jackknife, ellipsoidal regions and the value of a retest, and
-finite-horizon transfer-function information (sections 130 to 136).
+finite-horizon transfer-function information (sections 130 to 136), and uncertain inputs
+through the inverse study and rounded aging readings, errors in gain-matrix
+references and estimated prior scales, A- and I-optimal split plots and three
+strata, the two-sided CUSUM and an AR(1) baseline, posterior sensitivity and
+bias dynamics, a gain with an unknown noise scale and changeover costs, and a
+cure fraction with checked replacement (sections 137 to 143).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

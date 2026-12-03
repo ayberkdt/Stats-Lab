@@ -1488,6 +1488,102 @@ the mathematics re-derived.
   cases, and the best input at six samples (a three-line multisine) differs from
   the best in the limit (low-pass filtered noise) in the example (ADR-0264,
   derived here, no novelty claim).
+- Uncertain influence inputs through the inverse study of a chain and an aging
+  model fitted from rounded readings (`workflow.chain_inverse_inputs`,
+  `measurement.instrument_chain_rounded_aging`, ADR-0265): `UncertainInput`,
+  `input_sensitivities` and `input_noise_covariance` name temperature,
+  pressure or loading with a standard uncertainty and a given or differenced
+  sensitivity; `chain_input_inverse` returns the plain `InverseStudy`, the
+  derivative of its MAP in the inputs, the propagated covariance
+  `C0 + A U A'`, a second study with the input covariance in the noise (the
+  marginal covariance, equal to the closed-form Gaussian posterior for a
+  linear response) and the variance share of each input, with a seeded Monte
+  Carlo that re-solves the MAP for every draw and a seeded replication study
+  of the plain, propagated and marginal intervals;
+  `rounded_aging_log_likelihood` and `rounded_aging_derivatives` give the
+  interval likelihood of codes of a step under the linear aging model with its
+  analytic score and Hessian, `fit_rounded_aging` its maximum with standard
+  errors (or with a given noise), `least_squares_aging` the unrounded and the
+  naive fit, and `rounded_aging_study` a seeded comparison of bias and
+  coverage. EQ-MEAS-INST-040 to EQ-MEAS-INST-044. Inputs that vary from
+  reading to reading, correlated inputs and a stochastic aging state with
+  rounded readings are not implemented.
+- Errors in the reference vectors of the multichannel gain model and estimated
+  scales of the functional calibration prior (ADR-0266, experimental):
+  `measurement.calibration_gain_eiv` (`eiv_gain_fit`, `EivGainFit`,
+  `eiv_gain_negative_log_likelihood`, `eiv_gain_gradient`,
+  `eiv_gain_expected_information`, `eiv_gain_observed_information`,
+  `eiv_gain_inverse_prediction`, `eiv_gain_coverage_study`,
+  `EivGainCoverageStudy`) fits `y = G xi + b + e` with measured reference
+  vectors `x = xi + d` of known covariance by the joint likelihood of the
+  gain, the offset and the true vectors (`(1/2) sum r' S^-1 r` with `S =
+  Sigma_e + G Sx G'`, Newton solver, closed-form gradient and observed and
+  expected information, inverse prediction with the errors-in-variables
+  covariance); it equals `matrix_gain_fit` at zero reference covariance
+  (7.5e-16) and the York and Deming lines for one channel, reproduces
+  FX-05-DEMING (within 2.5e-11) and matches a dense joint Hessian (2.5e-10);
+  `measurement.calibration_functional_scales`
+  (`functional_log_marginal_likelihood`, `functional_log_marginal_gradient`,
+  `estimate_functional_scales`, `FunctionalScaleFit`,
+  `functional_inverse_with_estimated_scales`, `ScalePlugInInverse`,
+  `functional_scale_study`, `FunctionalScaleStudy`) estimates the variance and
+  length scale of the squared-exponential deviation by the marginal likelihood
+  (Gaussian or restricted, gradient checked by finite differences at 4.8e-7,
+  optimum checked against a grid) and measures by seeded simulation the
+  coverage lost by plugging them in (curve interval 0.920 against 0.980 in 250
+  draws); [EQ-MEAS-CAL-070] to [EQ-MEAS-CAL-077].
+- `design.split_plot_criteria` (experimental): the A criterion and the I
+  criterion (the exact average prediction variance over a box region, from the
+  moment matrix of the polynomial model terms) of a split-plot design with a
+  known whole-plot variance ratio, equal to a dense generalized-least-squares
+  computation to 1.5e-13 and to the completely randomized values at ratio zero,
+  a coordinate exchange for A, I or D checked against the enumerated optima of
+  two small cases, split-split-plot layouts with three variance strata (closed
+  form information, D criterion and generalized-least-squares fit equal to the
+  dense matrices to 1e-15, with the split-plot results as the reductions), the
+  expected mean squares of the balanced three-way layout checked against dense
+  quadratic-form expectations, and a seeded simulation of the variance of the
+  fixed-effect estimates (ADR-0267, EQ-MEAS-DOE-090 to -095).
+- **Two-sided CUSUM run lengths and a joint AR(1) baseline with an estimation-aware limit** (experimental, ADR-0268). New module `measurement.monitor_two_sided`: `cusum_two_sided_arl` and `cusum_signal_probabilities` follow the pair of one-sided statistics jointly for independent readings with separate allowances and thresholds, or one side alone, and give the run length and `P(RL <= t)`; `combine_one_sided_arls` and `cusum_two_sided_arl_combined` check the classical combination of the two one-sided run lengths (not read), which equals the joint chain to rounding in most cases tried and is off by up to 6.7 percent in a seeded sweep of lattice charts with a small threshold; `cusum_lattice_arl` and `cusum_lattice_signal_probabilities` solve integer-reading charts exactly in rational arithmetic and equal an exhaustive walk over every path (`3^9` and `5^7` paths). The joint chain equals the library's symmetric chain and one-sided chains to 1e-12 and agrees with seeded runs of `CusumMonitor` within the Monte Carlo error. New module `measurement.monitor_baseline_ar1`: `fit_ar1` estimates the mean, marginal variance and coefficient of a stationary AR(1) record jointly by the exact Gaussian likelihood (closed-form profile, analytic score, standard errors from the observed information), equal to the dense Cholesky likelihood to 1.4e-15 and to a likelihood grid, and `known_parameter_cusum_limit`, `bootstrap_limit_multiplier`, `cusum_limit_curve` and `estimated_baseline_chart` design the Phase II limit for a false-alarm probability within a horizon, with a bootstrap multiplier that allows for the estimated baseline, and `estimated_baseline_false_alarm_study` gives the seeded unconditional rate (at 40 baseline readings 0.4205 for the plug-in limit and 0.1365 for the corrected limit against 0.1; at 200 readings 0.1967 and 0.0927). The two-sided CUSUM under AR(1) readings and an EWMA limit that depends on the estimated baseline are not implemented (derived here, no novelty claim; EQ-MEAS-QC-070 to 076).
+- `measurement.posterior_sensitivity` and `measurement.bias_dynamics`: the local
+  sensitivity of the posterior mean and covariance of a vector parameter to a power
+  on the prior or the likelihood and to an epsilon contamination (the derivatives
+  `Cov(f, u)` and `E[(f - m)(g - m)(u - ubar)]` from weighted draws or quadrature
+  nodes with influence-function standard errors, equal to the closed-form
+  derivatives of a conjugate normal model at 1e-12 and to differences of directly
+  evaluated Student t posteriors, equal to the existing scalar results in one
+  dimension, with finite reweighting checked against the exact mixture posterior)
+  and a mean-reverting (Ornstein-Uhlenbeck) or linearly trending sensor bias in the
+  multi-rate fusion by an augmented-state filter with the exact discretization
+  (equal to the dense Gaussian conditioning of all readings at 1e-12, to the
+  random-walk bias model when the reversion time is infinite, with a seeded study of
+  the cost of a misspecified bias model, coverage 0.915 against 0.305 for a constant
+  bias) (ADR-0269).
+- Gain with an unknown noise scale and whole-plot changeover costs
+  (`design.measurement_design_scale`, ADR-0270, experimental): the expected
+  information gain of a linear-Gaussian measurement whose noise covariance is
+  known up to a scale with an inverse-gamma prior, in closed form from the
+  multivariate t predictive law, by one-dimensional quadrature and by nested
+  Monte Carlo, with the ranking of designs by gain minus a cost per run, and
+  an exchange and an exhaustive search for D- and A-optimal designs whose
+  run order pays a cost when a hard-to-change factor changes, under a budget
+  on the cost and on the number of whole-plot transitions.
+- Time-varying covariates and a cure fraction for interval-censored
+  out-of-tolerance records and age replacement when a failure is found at a
+  periodic check (`measurement.oot_cure_checked`, ADR-0271): a Weibull
+  proportional-hazards fit with a covariate that is constant between known
+  change times, interval, exact and right-censored records and an optional
+  constant or logistic cure fraction (`CovariatePath`,
+  `covariate_path_hazard`, `tv_cure_weibull_loglikelihood`,
+  `tv_cure_weibull_scores`, `fit_tv_cure_weibull`; equal to
+  `fit_interval_weibull` with the coefficients held at zero and to
+  `fit_covariate_weibull` for covariates that do not change in time), and
+  the expected cycle, the cost rate and the optimal age of replacement at an
+  age or at the first check after a failure (`CheckedReplacementCosts`,
+  `checked_expected_cycle`, `checked_age_replacement_cost_rate`,
+  `optimal_checked_age`, `simulate_checked_age_replacement`; equal to the
+  classical age replacement for continuous checks), with EQ-MEAS-TRC-060 to
+  EQ-MEAS-TRC-063.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

@@ -22,9 +22,10 @@ coverage and error against a drifting truth are what
 
 Derived here; no source is cited for the model.
 
-Not provided: a bias that is mean-reverting or has a deterministic trend
-(see :mod:`probstat.measurement.drift_models`), unknown noise variances,
-several sensors and time-varying noise levels.
+Not provided here: a bias that is mean-reverting or has a deterministic trend
+(see :mod:`probstat.measurement.bias_dynamics` and
+:mod:`probstat.measurement.drift_models`), unknown noise variances, several
+sensors and time-varying noise levels.
 
 References:
     [EQ-MEAS-FUS-073], [EQ-MEAS-FUS-014], [EQ-MEAS-FUS-011],
