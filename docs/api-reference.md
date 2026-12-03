@@ -3690,7 +3690,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `aging_variance_intervals` | function | Return Wald intervals of the variances that are not on the boundary. |
 | `aging_variance_study` | function | Simulate records, fit the variances and summarize bias and coverage. |
 | `AgingFilterResult` | class | Kalman-filter output for an aging record. |
-| `AgingLeastSquares` | class | Least-squares (normal-likelihood) fit of the linear aging model. |
 | `AgingModel` | class | Linear Gaussian state ``(s, r)``: sensitivity and aging rate. |
 | `AgingPrediction` | class | Predicted sensitivity at a later time. |
 | `AgingSmootherResult` | class | Smoothed aging state at every reading time. |
@@ -3964,11 +3963,20 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `effective_uncertainties` | function | Add the reference uncertainty to the variance of every laboratory. |
 | `eigenspectrum_expectation` | function | Return ``E y(f)`` of one eigenspectrum of a stationary process. |
 | `eiv_full_conditional` | function | Return the full conditional law of one block of the sampler. |
+| `eiv_gain_coverage_study` | function | Simulate the inverse prediction when the standards are measured. |
+| `eiv_gain_expected_information` | function | Return the expected information at given coefficients. |
+| `eiv_gain_fit` | function | Fit ``y = G xi + b`` when the reference vectors carry known errors. |
+| `eiv_gain_gradient` | function | Return the gradient of the profile negative log-likelihood. |
+| `eiv_gain_inverse_prediction` | function | Invert an errors-in-variables calibration for a new reading. |
+| `eiv_gain_negative_log_likelihood` | function | Return the profile negative log-likelihood at given coefficients. |
+| `eiv_gain_observed_information` | function | Return the Hessian of the profile negative log-likelihood. |
 | `eiv_log_joint` | function | Return the unnormalised log joint density of data and parameters. |
 | `eiv_replicate_coverage_study` | function | Simulate the coverage of the credible intervals at a declared truth. |
 | `eiv_replicate_full_conditional` | function | Return the full conditional law of one block of the sampler. |
 | `eiv_replicate_log_joint` | function | Return the unnormalised log joint density with unknown variances. |
 | `EivCoverageStudy` | class | Simulated coverage of the credible interval of the slope. |
+| `EivGainCoverageStudy` | class | Seeded coverage of the inverse prediction with errors in the standards. |
+| `EivGainFit` | class | Errors-in-variables fit of the gain matrix and the offset. |
 | `EivPrior` | class | Declared proper prior of the Bayesian errors-in-variables line. |
 | `EivReplicateCoverageStudy` | class | Simulated coverage of the credible intervals with unknown variances. |
 | `EivReplicateState` | class | One point of the parameter space with unknown error variances. |
@@ -3982,6 +3990,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `equation_of_equinoxes_seconds` | function | Return ``E / 15``, the equation of the equinoxes in seconds of time. |
 | `equivalence_from_summary` | function | Compare the two-sided test with TOST for a normal difference. |
 | `EquivalenceSummary` | class | Two-sided test and TOST from a difference and its standard error. |
+| `estimate_functional_scales` | function | Estimate ``tau^2`` and ``ell`` by maximising the marginal likelihood. |
 | `EstimatedBaselineArl` | class | Average run length of a chart whose baseline is estimated. |
 | `EstimatedLimitStudy` | class | In-control run length when the limit is designed with an estimated phi. |
 | `estimator_error_study` | function | Simulate the bias and mean squared error of both estimators. |
@@ -4048,7 +4057,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `fit_linear_drift` | function | Fit ``dev(t) = a + b t + eps`` by maximum likelihood with censoring. |
 | `fit_nested_reml` | function | Fit an unbalanced two-stage or three-stage nested layout by REML. |
 | `fit_noisy_brownian` | function | Fit drift, diffusion and noise variance by maximum likelihood. |
-| `fit_rounded_aging` | function | Maximize the interval likelihood of rounded readings. |
 | `fit_stepped_clock_model` | function | Fit a clock with an offset after each step and a common rate and drift. |
 | `fit_variance_from_codes` | function | Fit ``a + b x^2`` from codes with a free mean per level. |
 | `fit_variance_function` | function | Fit ``v(x) = a + b x^2`` by maximum likelihood with ``a, b >= 0``. |
@@ -4068,10 +4076,16 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `FrameRotation` | class | A caller-supplied orthogonal map from one frame to another. |
 | `full_conditional_laws` | function | State every full conditional law at a parameter point. |
 | `functional_calibration_posterior` | function | Return the posterior of ``f = a x + b + g`` with the deviation integrated out. |
+| `functional_inverse_with_estimated_scales` | function | Invert the posterior mean curve with estimated deviation scales. |
+| `functional_log_marginal_gradient` | function | Return the gradient of the log marginal likelihood in the log scales. |
+| `functional_log_marginal_likelihood` | function | Return the log marginal likelihood of the indications. |
 | `functional_prior_study` | function | Check the posterior and the inverse prediction by drawing from the prior. |
+| `functional_scale_study` | function | Measure the coverage lost by plugging in estimated scales. |
 | `FunctionalCalibrationPosterior` | class | Posterior of a line plus a Gaussian-process deviation. |
 | `FunctionalInversePrediction` | class | Inverse prediction from a calibration curve with a deviation. |
 | `FunctionalPriorStudy` | class | Seeded check of the posterior with data drawn from the prior. |
+| `FunctionalScaleFit` | class | Maximum marginal-likelihood scales of the functional prior. |
+| `FunctionalScaleStudy` | class | Seeded coverage with the true and the estimated deviation scales. |
 | `fuse_independent` | function | Fuse estimates whose errors are independent. |
 | `FusionResult` | class | A fused estimate with its stated covariance. |
 | `gauge_biases` | function | Return a gauge's bias against the mean of all gauges, per item and run. |
@@ -4216,7 +4230,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `LEAP_LIST_LAST_UPDATE_NTP` | constant |  |
 | `LEAP_LIST_PRINTED_HASH` | constant |  |
 | `LeapSecondTable` | class | A caller-supplied table of ``TAI - UTC`` as a step function of UTC. |
-| `least_squares_aging` | function | Fit ``y = x (s0 + r t) + e`` by least squares from real readings. |
 | `least_squares_fit` | function | Fit ``y = X b`` by least squares with a numerically stable solver. |
 | `LeastSquaresFit` | class | Least-squares fit with its covariance-based summaries. |
 | `leave_one_out` | function | Refit the consensus with each laboratory left out in turn. |
@@ -4502,12 +4515,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `rotate_with_attitude_uncertainty_second_order` | function | Rotate a vector whose rotation has a small-angle error, to second order. |
 | `rotation_matrix` | function | Return the exact right-handed rotation about ``axis`` by ``angle``. |
 | `rotation_to_quaternion` | function | Return the unit quaternion of a proper rotation matrix. |
-| `rounded_aging_derivatives` | function | Return the score and the Hessian of the log-likelihood in ``(s0, r, sd)``. |
-| `rounded_aging_log_likelihood` | function | Return the log-likelihood of rounded readings of the aging model. |
-| `rounded_aging_study` | function | Simulate rounded aging records and compare three fits. |
-| `RoundedAgingFit` | class | Maximum-likelihood fit of the aging model from rounded readings. |
-| `RoundedAgingStudy` | class | The study of rounded readings of an aging record. |
-| `RoundedAgingSummary` | class | Bias and coverage of one estimator over the simulated records. |
 | `rts_smoother` | function | Smooth the output of ``linear_kalman_filter`` backwards in time. |
 | `rubin_pool` | function | Combine ``m`` imputed-data estimates with Rubin's rules. |
 | `rubin_pool_vector` | function | Combine ``m`` vector estimates and covariances with Rubin's rules. |
@@ -4519,6 +4526,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `SbcResult` | class | Rank statistics of a simulation-based calibration run. |
 | `ScalarPosterior` | class | Summary of a one-dimensional posterior computed by quadrature. |
 | `ScaleOffsets` | class | Fixed offsets of GPS and TT relative to TAI, in seconds. |
+| `ScalePlugInInverse` | class | Inverse prediction with the deviation scales plugged in. |
 | `sceptical_odds_ratio` | function | Shrink the log odds ratio of a two-group trial toward a prior. |
 | `ScientificObjective` | class | What a scientific claim is about, fixed before the analysis. |
 | `score_difference_test` | function | Run the Farrington-Manning score test against a margin. |
@@ -5831,12 +5839,10 @@ Integrated studies: UQ on one probabilistic model, and mission assessment.
 | `CampaignState` | class | States of a campaign. |
 | `CampaignTransitionError` | class | A call is not allowed in the current state. |
 | `chain_holdout` | function | Fit a chain on one run and report the prediction errors of another. |
-| `chain_input_inverse` | function | Return the inverse study of a chain with uncertain named inputs. |
 | `chain_inverse_problem` | function | Turn a parameterized chain into the problem ``InverseStudy`` expects. |
 | `chain_noise_covariance` | function | Return the Gaussian noise covariance factor of a chain's record. |
 | `ChainForwardModel` | class | The latent prediction of a parameterized chain as a forward model. |
 | `ChainHoldout` | class | Prediction of a second run from parameters fitted on a first run. |
-| `ChainInputInverse` | class | The inverse study of a chain whose influence inputs are uncertain. |
 | `ChainInverseProblem` | class | The pieces of an inverse study built from a chain. |
 | `coverage_study` | function | Measure the coverage of the Laplace intervals on synthetic data. |
 | `CoverageStudy` | class | Coverage of Laplace intervals on repeated synthetic data. |
@@ -5850,11 +5856,6 @@ Integrated studies: UQ on one probabilistic model, and mission assessment.
 | `ExperimentCampaign` | class | One measurement objective carried through staged, recorded work. |
 | `InformationSensitivity` | class | Mutual information between each input and one QoI. |
 | `input_law_hash` | function | Return a stable 12-hex-digit hash of a joint input law. |
-| `input_noise_covariance` | function | Return the record covariance ``J_w diag(u^2) J_w'`` of the inputs. |
-| `input_sensitivities` | function | Return ``dy_k / dw_j`` as a matrix with one column per input. |
-| `InputMonteCarlo` | class | Monte Carlo over the inputs with the MAP solved again for each draw. |
-| `InputPropagation` | class | The estimate with its first-order input uncertainty. |
-| `InputReplicationStudy` | class | Seeded replications with an input drawn for every record. |
 | `InverseStageRecord` | class | One stage run of an :class:`InverseStudy`, with cost and provenance. |
 | `InverseStudy` | class | Run the inverse-problem stages on one problem and write one report. |
 | `LABORATORIES` | constant |  |
@@ -5894,7 +5895,6 @@ Integrated studies: UQ on one probabilistic model, and mission assessment.
 | `TailAnalysis` | class | Peaks-over-threshold analysis of one QoI tail, in QoI units. |
 | `TargetedPropagation` | class | Monte Carlo propagation of one QoI sized by a relative-error target. |
 | `TRANSITIONS` | constant |  |
-| `UncertainInput` | class | An influence input of the chain with its standard uncertainty. |
 | `UQStudy` | class | Run propagation, sensitivity, reliability, and risk on one model. |
 
 ### `probstat.visualization` · provisional
