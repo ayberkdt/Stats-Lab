@@ -34650,6 +34650,42 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_design_goal.best_goal_design`, `design.measurement_design_goal.rank_goal_designs`, `design.measurement_design_goal.GoalDesignResult`, `design.measurement_design_goal.RankedGoalDesign`.
 - Source: derived here from EQ-MEAS-DES-115 and EQ-MEAS-DES-116; the equivalence with the c-optimal design for a flat prior is the stored fixture FX-12-COPT-CALIBRATION. Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-120 — Expected information gain about a tail event of a linear quantity
+
+`I(y; Z) = H(p0) - E_mu H(Phi((mu - c) / s))`, `Z = 1{a' theta + b > c}`, `mu ~ N(mu_0, tau^2)`, `mu_0 = a' m + b`, `s^2 = a' V_post a`, `tau^2 = a' V a - s^2`, `p0 = Phi((mu_0 - c) / sqrt(a' V a))`, `H(p) = -p ln p - (1 - p) ln(1 - p)`.
+
+- Domain: `y = F theta + e`, `e ~ N(0, R)`, `theta ~ N(m, V)`, a coefficient vector `a != 0`, any threshold `c`; the gain does not depend on the data and lies between 0 and `ln 2`. The expectation is a composite Simpson quadrature of 2000 panels over the intersection of `mu_0 +- 10 tau` and `c +- 10 s`.
+- Meaning: given the data the quantity is normal with variance `s^2` and a mean that varies over the data with variance `tau^2`, so `P(Z = 1 | y) = Phi((mu_y - c) / s)` and the mutual information of the data and the event is a one-dimensional integral whatever the number of parameters. For one reading (`x = 1.5`, noise variance 0.8, prior N(0.3, 1.44), `c = 0.9`) the gain 0.336484 differs from a joint quadrature over `(theta, y)` by 6.5e-9; for two parameters, one reading (noise variance 0.9, prior mean (0.2, 0.7), covariance ((1, 0.3), (0.3, 0.6)), `a = (1, 0.5)`, `c = 0.9`) the gain 0.281016 differs from a 110 by 110 midpoint grid over `theta` and a 100-panel grid over `y` by 2.5e-4 (the indicator limits the grid accuracy). For the straight line with candidate points -1, -0.5, 0, 0.5, 1, prior `((1, 0.2), (0.2, 0.5))` mean (0, 1), `a = (1, 0.5)` and `c = 0.5` all 125 ordered three-run designs agree with an independently coded posterior variance and a trapezoid quadrature to 1.9e-15.
+- Code: `design.measurement_design_tail.tail_event_information_gain`, `design.measurement_design_tail.TailEventGain`.
+- Source: derived here; the binary entropy and the Gaussian posterior are classical and were not read. [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] are cited for the definition of the gain and were not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-121 — Nested Monte Carlo gain about a tail event of any target
+
+`gain_hat = mean_i ln [ mean_(j: Z_j = Z_i) L_ij / mean_j L_ij ]`, `L_ij = N(y_i; F theta_ij, R)`, `Z_j = 1{g(theta_ij) > c}`, the inner sample of the outer draw `i` being `theta_i` and `M` fresh prior draws.
+
+- Domain: any target `g`, `M >= 1` inner draws for each of at least two outer draws; the outer draw belongs to its own inner sample so the class of the event is never empty.
+- Meaning: the ratio of the two inner averages estimates `P(Z | y) / P(Z)`, so the mean of its logarithm estimates the gain; both averages carry a bias of order `1 / M` that the standard error omits. For the linear target `theta_0 + 0.5 theta_1` (straight line, runs -1, 0, 1, prior as in EQ-MEAS-DES-120, `c = 0.5`) 400 outer and 200 inner draws (seed 2) give 0.35268 with standard error 0.02668 against the exact 0.334855 (z = 0.67). For the nonlinear target `theta_1^2 + 0.3 theta_0` at `c = 1` 200 outer and 100 inner draws (seed 5) give 0.27464 (0.03449), positive and below `ln 2`.
+- Code: `design.measurement_design_tail.nested_tail_event_gain`, `design.measurement_design_tail.TailGainEstimate`.
+- Source: derived here from EQ-MEAS-DES-116. [REF-RYAN-2003] is cited for the nested estimator and was not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-122 — Choice of a design for a tail event by exhaustive search
+
+`d* = argmax over multisets of n candidate points of the tail gain of EQ-MEAS-DES-120` (first multiset in index order wins a tie within a relative 1e-12).
+
+- Domain: `comb(C + n - 1, n) <= 200000` multisets of `C` candidate points.
+- Meaning: for the straight line with five candidate points, three runs, `a = (1, 0.5)` and `c = 0.5` the best multiset is (0.5, 1, 1) with gain 0.385587 among 35 multisets, equal to the best of the scan of all 125 ordered designs; the design (-1, 0, 1) gives 0.334855 and (0.5, 0.5, 0.5) gives 0.372472. For FX-12-COPT-CALIBRATION (straight line on candidates -1 and 1, prediction at `x_0 = 0.6`, `c` at the prior mean, five runs, prior variance 1e8, unit noise) the best multiset has one run at -1 and four at +1, as the c-optimal design, with `n` times the posterior variance 0.999999998 (stored 1.0) and gain 0.693120 against 0.693111 for the equal-weight four-run design (`n` times the variance 1.3599999966, stored 1.36), the gain being a decreasing function of the posterior variance at a fixed prior.
+- Code: `design.measurement_design_tail.best_tail_event_design`, `design.measurement_design_tail.TailDesignResult`.
+- Source: derived here from EQ-MEAS-DES-120; the equivalence with the c-optimal design for a flat prior is the stored fixture FX-12-COPT-CALIBRATION. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-123 — Locally optimal and pseudo-Bayesian criteria and the exchange search for a nonlinear forward model
+
+`Phi_loc(d) = ln det(M_d(theta_0) + V^-1)`, `Phi_pb(d) = (1/K) sum_k ln det(M_d(theta_k) + V^-1)`, `theta_k ~ N(m, V)`, `M_d(theta) = sum_(i in d) J_i(theta) J_i(theta)' / s_i`, `J_i = d eta(x_i, theta) / d theta`.
+
+- Domain: readings `y_i = eta(x_i, theta) + e_i`, `e_i ~ N(0, s_i)`, a response differentiable in `theta`, a proper prior for the pseudo-Bayesian criterion (a flat prior drops `V^-1` in the local one); the draws are fixed by the seed and shared by all designs. The gradient is analytic when given and otherwise the five-point difference with step `max(1, |theta_k|) / 64`. The exchange search is the greedy start and best-improvement exchange of EQ-MEAS-DES-015 with a ridge tier for singular matrices.
+- Meaning: the Gaussian-linearised expected gain about `theta` is `1/2 [ln det(M + V^-1) + ln det V]`, so `Phi` ranks designs by it; for a response linear in `theta` the gradient does not depend on `theta`, both criteria equal the log determinant of the posterior precision and the search returns the D-criterion design of `goal_oriented_exchange_design`. For a straight line with noise variance `0.5 + x^2`, prior ((1.5, 0.3), (0.3, 0.8)) and four runs the search equals that design with the analytic gradient (criterion difference from the dense determinant below 1e-12) and with differences (below 1e-8), at any guess. For one reading `y = x theta` (FX-12-EIG-SCALAR, prior variance 4, noise 1) `1/2 [Phi + ln 4]` is 0.8047189562 for both criteria. For the response `theta_0 exp(-theta_1 x)` with noise variance `0.05 + 0.02 x`, eight candidates 0.2 to 1.6 and three runs the enumeration of 120 multisets at the guess (1.2, 0.9) agrees with a scan of all 512 ordered designs (value 4.060252, a tie between (0.2, 0.2, 1.2) and (0.2, 1.2, 1.2)) and the exchange search with four restarts reaches it; the locally optimal design is (0.2, 0.2, 1.6) at the guess (1, 0.2) and a different one at (1, 3). The pseudo-Bayesian criterion with 12 draws (prior mean (1, 1), variances 0.04 and 0.09, four runs, 330 multisets) is 6.853131 for the enumeration and the exchange search, the design (0.2, 0.2, 0.2, 1.0).
+- Code: `design.measurement_design_tail.NonlinearForwardProblem`, `design.measurement_design_tail.local_design_criterion`, `design.measurement_design_tail.pseudo_bayesian_design_criterion`, `design.measurement_design_tail.nonlinear_exchange_design`, `design.measurement_design_tail.enumerate_nonlinear_design`, `design.measurement_design_tail.NonlinearExchangeResult`.
+- Source: derived here from EQ-MEAS-DES-015 and EQ-MEAS-DES-014; the information matrix of a nonlinear regression and the locally optimal criterion are classical ([REF-FEDOROV-1972]) and the pseudo-Bayesian average is the usual one ([REF-CHALONER-VERDINELLI-1995]); neither was re-read for this entry. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
