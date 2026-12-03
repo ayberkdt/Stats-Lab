@@ -22,6 +22,21 @@ by default, never chosen or enlarged by the backend [EQ-LINALG-010]. A
 matrix that is not positive definite after the requested shift raises
 ``ValueError`` in both backends.
 
+Both factorizations read only the lower triangle. An opt-in
+``symmetry_tolerance`` keyword on ``cholesky``, ``factorize`` and
+``solve_spd`` refuses an asymmetric matrix before factorizing
+[EQ-LINALG-FACT-002]; the default ``None`` keeps the lower-triangle
+behaviour that existing callers rely on. The keyword is on the concrete
+backends and on :class:`SymmetryGuardedBackend`, not on :class:`DenseBackend`,
+so that a backend written against the older protocol still conforms to it
+statically. A retained factorization also
+offers ``solve_many`` (``k`` right-hand sides against one factor) and
+``scaled_residual`` (the normwise backward error of a computed solution,
+[EQ-LINALG-FACT-001]); both are declared by
+:class:`ReusableCholeskyFactorization`, which extends
+:class:`CholeskyFactorization` without changing it, so a factorization object
+written against the older protocol stays valid.
+
 The active backend is process-wide state. :func:`use_backend` restores the
 previous backend on exit, also when the body raises; it does not isolate
 threads that run concurrently.
@@ -38,7 +53,7 @@ from typing import Any, Protocol, runtime_checkable
 from probstat.foundations.validation import require_finite_real
 
 from . import dense
-from .dense import Matrix, Vector
+from .dense import Matrix, ScaledResidual, Vector
 
 PYTHON_BACKEND = "python"
 """Name of the dependency-free reference backend (the default)."""
@@ -123,6 +138,31 @@ def _lower_times(lower: Matrix, vector: Vector) -> Vector:
     )
 
 
+def _check_columns(rhs_columns: Sequence[Vector], size: int) -> tuple[Vector, ...]:
+    """Return the right-hand-side columns as tuples after a shape check.
+
+    Args:
+        rhs_columns: Sequence of ``k >= 1`` columns, each of length ``size``.
+        size: Order ``n`` of the factorized matrix.
+
+    Returns:
+        The columns as a tuple of tuples.
+
+    Raises:
+        ValueError: If there is no column or a column has the wrong length.
+
+    References:
+        [EQ-LINALG-002]. No further equation is evaluated.
+
+    """
+    columns = tuple(tuple(column) for column in rhs_columns)
+    if not columns:
+        raise ValueError("at least one right-hand-side column is required")
+    if any(len(column) != size for column in columns):
+        raise ValueError("every right-hand-side column must match the matrix")
+    return columns
+
+
 @runtime_checkable
 class CholeskyFactorization(Protocol):
     """A retained factorization ``A + delta I = L L'`` and its solves.
@@ -197,6 +237,46 @@ class CholeskyFactorization(Protocol):
 
         References:
             [EQ-LINALG-011], [REF-HIGHAM-2002, Chapter 14].
+
+        """
+        ...
+
+
+@runtime_checkable
+class ReusableCholeskyFactorization(CholeskyFactorization, Protocol):
+    """A :class:`CholeskyFactorization` that also solves many columns at once.
+
+    This is a separate protocol so that factorization objects written
+    against :class:`CholeskyFactorization` alone remain valid instances of
+    it. Both factorizations returned by :class:`PythonBackend` and
+    :class:`NumPyBackend` satisfy this one.
+
+    References:
+        [EQ-LINALG-FACT-001], [EQ-LINALG-002], [EQ-LINALG-003].
+
+    """
+
+    def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
+        """Return ``(L L')^-1 b_j`` for every column ``b_j``.
+
+        References:
+            [EQ-LINALG-002], [EQ-LINALG-003].
+
+        """
+        ...
+
+    def scaled_residual(
+        self,
+        matrix: Matrix,
+        solution: Vector,
+        right_hand_side: Vector,
+        *,
+        norm: str = "inf",
+    ) -> ScaledResidual:
+        """Return the normwise backward error of ``solution``.
+
+        References:
+            [EQ-LINALG-FACT-001].
 
         """
         ...
@@ -330,6 +410,68 @@ class DenseBackend(Protocol):
         ...
 
 
+class SymmetryGuardedBackend(DenseBackend, Protocol):
+    """A :class:`DenseBackend` whose factorizations accept ``symmetry_tolerance``.
+
+    This is a separate protocol so that a backend written against
+    :class:`DenseBackend` before the keyword existed still conforms to
+    :class:`DenseBackend` under static checking. ``isinstance`` accepts it (the
+    runtime check is inherited from :class:`DenseBackend`) but tests method
+    names only, so it returns ``True`` for any :class:`DenseBackend` and cannot
+    tell whether the keyword is accepted; only a type checker can.
+    :class:`PythonBackend` and :class:`NumPyBackend` conform to it.
+
+    References:
+        [EQ-LINALG-FACT-002].
+
+    """
+
+    def cholesky(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> Matrix:
+        """Return the lower factor, refusing an asymmetric matrix on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
+
+        """
+        ...
+
+    def factorize(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> CholeskyFactorization:
+        """Return a retained factorization, refusing asymmetry on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
+
+        """
+        ...
+
+    def solve_spd(
+        self,
+        matrix: Matrix,
+        right_hand_side: Vector,
+        *,
+        symmetry_tolerance: float | None = None,
+    ) -> Vector:
+        """Solve ``A x = b``, refusing an asymmetric matrix on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
+
+        """
+        ...
+
+
 class _PythonCholesky:
     """Reference factorization holding a tuple factor.
 
@@ -391,6 +533,69 @@ class _PythonCholesky:
 
         """
         return dense.cholesky_solve(self._lower, right_hand_side)
+
+    def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
+        """Return ``(L L')^-1 b_j`` for each column, transposing ``L`` once.
+
+        Every column goes through the same forward and back substitution as
+        :meth:`solve`, so column ``j`` equals ``solve(b_j)`` bit for bit; the
+        saving over ``k`` calls of :meth:`solve` is the ``k - 1`` repeated
+        transposes of ``L``.
+
+        Args:
+            rhs_columns: ``k >= 1`` columns, each of length ``n``.
+
+        Returns:
+            ``k`` solution vectors, in the order of the columns.
+
+        Raises:
+            ValueError: If there is no column or a length is wrong.
+
+        Equation:
+            [EQ-LINALG-002], [EQ-LINALG-003].
+
+        References:
+            [REF-GOLUB-VANLOAN-2013, Section 3.1].
+
+        """
+        columns = _check_columns(rhs_columns, len(self._lower))
+        upper = dense.transpose(self._lower)
+        return tuple(
+            dense.solve_upper(upper, dense.solve_lower(self._lower, column))
+            for column in columns
+        )
+
+    def scaled_residual(
+        self,
+        matrix: Matrix,
+        solution: Vector,
+        right_hand_side: Vector,
+        *,
+        norm: str = "inf",
+    ) -> ScaledResidual:
+        """Return the backward error of ``solution`` for ``A + delta I``.
+
+        Args:
+            matrix: The matrix that was factorized (without the shift).
+            solution: Computed solution.
+            right_hand_side: Right-hand side.
+            norm: ``"inf"``, ``"1"`` or ``"fro"``.
+
+        Returns:
+            The :class:`~probstat.linalg.ScaledResidual` of
+            :func:`probstat.linalg.scaled_residual` with this factorization's
+            recorded shift.
+
+        Equation:
+            [EQ-LINALG-FACT-001].
+
+        References:
+            [EQ-LINALG-FACT-001].
+
+        """
+        return dense.scaled_residual(
+            matrix, solution, right_hand_side, jitter=self._jitter, norm=norm
+        )
 
     def multiply_lower(self, vector: Vector) -> Vector:
         """Return ``L z`` over the lower triangle with ``math.fsum`` sums.
@@ -456,54 +661,78 @@ class PythonBackend:
         """
         return "PythonBackend()"
 
-    def cholesky(self, matrix: Matrix, *, jitter: float = 0.0) -> Matrix:
+    def cholesky(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> Matrix:
         """Return the lower factor of ``A + delta I`` via :func:`linalg.cholesky`.
 
         Args:
             matrix: Symmetric positive-definite matrix (lower triangle read).
             jitter: Explicit diagonal shift ``delta >= 0``.
+            symmetry_tolerance: ``None`` (default) reads the lower triangle
+                without a check; a finite ``tol >= 0`` refuses a matrix with
+                some ``|a_ij - a_ji| > tol * max|a|``, before the shift is
+                added and before factorizing.
 
         Returns:
             Lower factor as a tuple matrix.
 
         Raises:
-            ValueError: If ``A + delta I`` is not positive definite or the
-                shift is negative.
+            ValueError: If ``A + delta I`` is not positive definite, the
+                shift is negative, or the matrix is asymmetric beyond a
+                requested tolerance.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-010].
+            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002].
 
         References:
             [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
         shift = _check_jitter(jitter)
+        if symmetry_tolerance is not None:
+            dense.check_symmetric(matrix, symmetry_tolerance)
         return dense.cholesky(_shifted(matrix, shift) if shift else matrix)
 
     def factorize(
-        self, matrix: Matrix, *, jitter: float = 0.0
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
     ) -> CholeskyFactorization:
         """Return a retained reference factorization of ``A + delta I``.
 
         Args:
             matrix: Symmetric positive-definite matrix.
             jitter: Explicit diagonal shift ``delta >= 0``.
+            symmetry_tolerance: As in :meth:`cholesky`.
 
         Returns:
-            Factorization with tuple results.
+            Factorization with tuple results; it also provides
+            ``solve_many`` and ``scaled_residual``
+            (:class:`ReusableCholeskyFactorization`).
 
         Raises:
-            ValueError: If ``A + delta I`` is not positive definite.
+            ValueError: If ``A + delta I`` is not positive definite or the
+                matrix is asymmetric beyond a requested tolerance.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-010].
+            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002].
 
         References:
             [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
         shift = _check_jitter(jitter)
-        return _PythonCholesky(self.cholesky(matrix, jitter=shift), shift)
+        lower = self.cholesky(
+            matrix, jitter=shift, symmetry_tolerance=symmetry_tolerance
+        )
+        return _PythonCholesky(lower, shift)
 
     def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L x = b`` via :func:`probstat.linalg.solve_lower`.
@@ -541,17 +770,26 @@ class PythonBackend:
         """
         return dense.cholesky_solve(lower, right_hand_side)
 
-    def solve_spd(self, matrix: Matrix, right_hand_side: Vector) -> Vector:
+    def solve_spd(
+        self,
+        matrix: Matrix,
+        right_hand_side: Vector,
+        *,
+        symmetry_tolerance: float | None = None,
+    ) -> Vector:
         """Solve ``A x = b`` via :func:`probstat.linalg.solve_spd`.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003].
+            [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003],
+            [EQ-LINALG-FACT-002].
 
         References:
             [REF-GOLUB-VANLOAN-2013, Sections 3.1 and 4.2].
 
         """
-        return dense.solve_spd(matrix, right_hand_side)
+        return dense.solve_spd(
+            matrix, right_hand_side, symmetry_tolerance=symmetry_tolerance
+        )
 
     def log_det_spd(self, matrix: Matrix) -> float:
         """Return ``log det A`` via :func:`probstat.linalg.log_det_spd`.
@@ -697,15 +935,52 @@ class _NumPyKernels:
             raise ValueError("right-hand side length must match the matrix")
         return array
 
-    def cholesky(self, matrix: Matrix, shift: float) -> Any:
+    def check_symmetric(self, array: Any, tolerance: float) -> None:
+        """Refuse a square array with ``|a_ij - a_ji| > tol * max|a|`` anywhere.
+
+        An array with a non-finite entry is refused first, with the message
+        of :func:`probstat.linalg.check_symmetric`, so the outcome does not
+        depend on the backend. The array is only read.
+
+        Raises:
+            TypeError: If ``tolerance`` is not a real number.
+            ValueError: If ``tolerance`` is negative or non-finite, the array
+                has a non-finite entry, or it is asymmetric beyond the
+                allowance.
+
+        Equation:
+            [EQ-LINALG-FACT-002].
+
+        References:
+            [EQ-LINALG-FACT-002], [REF-HARRIS-ETAL-2020].
+
+        """
+        np = self.np
+        bound = require_finite_real(tolerance, name="symmetry_tolerance")
+        if bound < 0.0:
+            raise ValueError("symmetry_tolerance must be non-negative")
+        if not bool(np.isfinite(array).all()):
+            raise ValueError(dense.SYMMETRY_NONFINITE_MESSAGE)
+        limit = bound * float(np.abs(array).max())
+        with np.errstate(over="ignore"):
+            difference = np.abs(array - array.T)
+        if not bool((difference <= limit).all()):
+            raise ValueError(dense.SYMMETRY_ASYMMETRIC_MESSAGE)
+
+    def cholesky(
+        self,
+        matrix: Matrix,
+        shift: float,
+        symmetry_tolerance: float | None = None,
+    ) -> Any:
         """Return the LAPACK lower factor of ``A + delta I`` as an array.
 
         Raises:
-            ValueError: If the shifted matrix is not positive definite or the
-                factor is not finite.
+            ValueError: If the shifted matrix is not positive definite, the
+                factor is not finite, or a requested symmetry check fails.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-010].
+            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002].
 
         References:
             [REF-LAPACK-1999, Chapter 2], [REF-HIGHAM-2002, Chapter 10].
@@ -713,6 +988,8 @@ class _NumPyKernels:
         """
         np = self.np
         array = self.square(matrix)
+        if symmetry_tolerance is not None:
+            self.check_symmetric(array, symmetry_tolerance)
         if shift:
             array = array + shift * np.eye(array.shape[0])
         try:
@@ -869,6 +1146,62 @@ class _NumPyCholesky:
         forward = kernels.forward(self._array, target)
         return _vector_from(kernels.backward(self._array.T, forward))
 
+    def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
+        """Return ``(L L')^-1 b_j`` for all columns in one pair of sweeps.
+
+        The ``k`` columns are stacked into an ``n x k`` array, so the ``n``
+        interpreter steps of the forward sweep and of the back sweep are paid
+        once, each step being a matrix product that handles all columns.
+
+        Args:
+            rhs_columns: ``k >= 1`` columns, each of length ``n``.
+
+        Returns:
+            ``k`` solution vectors, in the order of the columns.
+
+        Raises:
+            ValueError: If there is no column or a length is wrong.
+
+        Equation:
+            [EQ-LINALG-002], [EQ-LINALG-003].
+
+        References:
+            [REF-HIGHAM-2002, Chapter 8].
+
+        """
+        kernels = self._kernels
+        np = kernels.np
+        columns = _check_columns(rhs_columns, self._array.shape[0])
+        block = np.ascontiguousarray(np.asarray(columns, dtype=np.float64).T)
+        forward = kernels.forward(self._array, block)
+        solution = kernels.backward(self._array.T, forward)
+        return _matrix_from(solution.T)
+
+    def scaled_residual(
+        self,
+        matrix: Matrix,
+        solution: Vector,
+        right_hand_side: Vector,
+        *,
+        norm: str = "inf",
+    ) -> ScaledResidual:
+        """Return the backward error of ``solution`` for ``A + delta I``.
+
+        The residual is evaluated by the reference routine
+        :func:`probstat.linalg.scaled_residual`, not by NumPy, so that both
+        backends report the same quantity.
+
+        Equation:
+            [EQ-LINALG-FACT-001].
+
+        References:
+            [EQ-LINALG-FACT-001].
+
+        """
+        return dense.scaled_residual(
+            matrix, solution, right_hand_side, jitter=self._jitter, norm=norm
+        )
+
     def multiply_lower(self, vector: Vector) -> Vector:
         """Return ``L z`` by one BLAS matrix-vector product.
 
@@ -877,9 +1210,7 @@ class _NumPyCholesky:
 
         """
         kernels = self._kernels
-        return _vector_from(
-            self._array @ kernels.vector(vector, self._array.shape[0])
-        )
+        return _vector_from(self._array @ kernels.vector(vector, self._array.shape[0]))
 
     def log_det(self) -> float:
         """Return ``2 sum_i log L_ii``.
@@ -955,47 +1286,65 @@ class NumPyBackend:
         """
         return "NumPyBackend()"
 
-    def cholesky(self, matrix: Matrix, *, jitter: float = 0.0) -> Matrix:
+    def cholesky(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> Matrix:
         """Return the lower factor of ``A + delta I`` via LAPACK.
 
         Args:
             matrix: Symmetric positive-definite matrix (lower triangle read).
             jitter: Explicit diagonal shift ``delta >= 0``.
+            symmetry_tolerance: ``None`` (default) reads the lower triangle
+                without a check; a finite ``tol >= 0`` refuses a matrix with
+                some ``|a_ij - a_ji| > tol * max|a|`` before factorizing.
 
         Returns:
             Lower factor as a tuple matrix.
 
         Raises:
             ValueError: If ``A + delta I`` is not positive definite, the
-                matrix is not square, or the shift is negative.
+                matrix is not square, the shift is negative, or the matrix
+                is asymmetric beyond a requested tolerance.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-010].
+            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002].
 
         References:
             [REF-LAPACK-1999, Chapter 2].
 
         """
         shift = _check_jitter(jitter)
-        return _matrix_from(self._kernels.cholesky(matrix, shift))
+        return _matrix_from(self._kernels.cholesky(matrix, shift, symmetry_tolerance))
 
     def factorize(
-        self, matrix: Matrix, *, jitter: float = 0.0
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
     ) -> CholeskyFactorization:
         """Return a retained LAPACK factorization of ``A + delta I``.
 
         Args:
             matrix: Symmetric positive-definite matrix.
             jitter: Explicit diagonal shift ``delta >= 0``.
+            symmetry_tolerance: As in :meth:`cholesky`.
 
         Returns:
-            Factorization that keeps the array factor.
+            Factorization that keeps the array factor; it also provides
+            ``solve_many`` and ``scaled_residual``
+            (:class:`ReusableCholeskyFactorization`).
 
         Raises:
-            ValueError: If ``A + delta I`` is not positive definite.
+            ValueError: If ``A + delta I`` is not positive definite or the
+                matrix is asymmetric beyond a requested tolerance.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-010].
+            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002].
 
         References:
             [REF-LAPACK-1999, Chapter 2].
@@ -1003,7 +1352,9 @@ class NumPyBackend:
         """
         shift = _check_jitter(jitter)
         kernels = self._kernels
-        return _NumPyCholesky(kernels, kernels.cholesky(matrix, shift), shift)
+        return _NumPyCholesky(
+            kernels, kernels.cholesky(matrix, shift, symmetry_tolerance), shift
+        )
 
     def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L x = b`` by row-wise forward substitution.
@@ -1048,24 +1399,32 @@ class NumPyBackend:
         kernels = self._kernels
         array = kernels.np.tril(kernels.square(lower))
         target = kernels.vector(right_hand_side, array.shape[0])
-        return _vector_from(
-            kernels.backward(array.T, kernels.forward(array, target))
-        )
+        return _vector_from(kernels.backward(array.T, kernels.forward(array, target)))
 
-    def solve_spd(self, matrix: Matrix, right_hand_side: Vector) -> Vector:
+    def solve_spd(
+        self,
+        matrix: Matrix,
+        right_hand_side: Vector,
+        *,
+        symmetry_tolerance: float | None = None,
+    ) -> Vector:
         """Solve ``A x = b`` through a LAPACK Cholesky factor.
 
         Raises:
-            ValueError: If the matrix is not positive definite.
+            ValueError: If the matrix is not positive definite, or is
+                asymmetric beyond a requested ``symmetry_tolerance``.
 
         Equation:
-            [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003].
+            [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003],
+            [EQ-LINALG-FACT-002].
 
         References:
             [REF-LAPACK-1999, Chapter 2], [REF-HIGHAM-2002, Chapter 10].
 
         """
-        return self.factorize(matrix).solve(right_hand_side)
+        return self.factorize(matrix, symmetry_tolerance=symmetry_tolerance).solve(
+            right_hand_side
+        )
 
     def log_det_spd(self, matrix: Matrix) -> float:
         """Return ``log det A`` from a LAPACK Cholesky factor.

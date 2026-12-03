@@ -49,7 +49,8 @@ from probstat.foundations.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-from probstat.linalg import Matrix, Vector, lu_solve
+from probstat.linalg import Matrix, Vector
+from probstat.linalg.dense import lu_solve_probability_scale
 
 _ROW_SUM_TOLERANCE = 1e-9
 _IMPROVEMENT_TOLERANCE = 1e-12
@@ -483,7 +484,7 @@ def policy_evaluation(mdp: FiniteMDP, policy: Policy) -> Vector:
                 for a in range(problem.n_actions)
             )
         )
-    return lu_solve(tuple(system), tuple(right))
+    return lu_solve_probability_scale(tuple(system), tuple(right))
 
 
 def action_values(mdp: FiniteMDP, values: Iterable[object]) -> Matrix:

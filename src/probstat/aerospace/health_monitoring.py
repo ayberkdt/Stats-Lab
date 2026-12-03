@@ -98,7 +98,8 @@ from probstat.filtering import (
 )
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import require_finite_real
-from probstat.linalg import Matrix, Vector, lu_solve
+from probstat.linalg import Matrix, Vector
+from probstat.linalg.dense import lu_solve_probability_scale
 
 __all__ = [
     "DISCRETE_MONITORING_SHIFT",
@@ -1157,7 +1158,7 @@ def cusum_arl_numerical(
             d = nodes[j + 1] - u + k - mu
             row[j + 1] = width * math.exp(-0.5 * d * d) / root
         matrix.append([(1.0 if i == c else 0.0) - row[c] for c in range(n + 1)])
-    solution = lu_solve(
+    solution = lu_solve_probability_scale(
         tuple(tuple(r) for r in matrix), tuple(1.0 for _ in range(n + 1))
     )
     return float(solution[0])

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from dataclasses import dataclass
 from operator import mul
 
 from probstat.foundations.validation import require_finite_real
@@ -332,25 +333,236 @@ def sandwich(design: Matrix, covariance: Matrix) -> Matrix:
     )
 
 
-def cholesky(matrix: Matrix) -> Matrix:
+SYMMETRY_NONFINITE_MESSAGE = (
+    "matrix must have only finite entries to be checked for symmetry"
+)
+"""Message of the refusal of a non-finite entry by the symmetry check."""
+
+SYMMETRY_ASYMMETRIC_MESSAGE = (
+    "matrix is not symmetric: some |a_ij - a_ji| exceeds symmetry_tolerance * max|a|"
+)
+"""Message of the refusal of an asymmetric matrix (same on every backend)."""
+
+
+def check_symmetric(matrix: Matrix, tolerance: float) -> None:
+    """Refuse a matrix whose mirror entries differ by more than a tolerance.
+
+    The test is ``|a_ij - a_ji| <= tolerance * max|a|`` for every pair, with
+    ``max|a|`` the largest magnitude over all entries, the diagonal included
+    [EQ-LINALG-FACT-002]. A matrix with a NaN or infinite entry is refused
+    first, with its own message, before asymmetry is measured. The routine only
+    reads the matrix.
+
+    Args:
+        matrix: Square matrix as a sequence of row sequences.
+        tolerance: Finite ``tol >= 0``; ``0`` demands exact symmetry.
+
+    Raises:
+        TypeError: If ``tolerance`` is not a real number.
+        ValueError: If ``tolerance`` is negative or non-finite, the matrix is
+            not square, has a non-finite entry, or some pair differs by more
+            than the allowance.
+
+    Equation:
+        [EQ-LINALG-FACT-002].
+
+    References:
+        [EQ-LINALG-FACT-002], [REF-GOLUB-VANLOAN-2013, Section 4.2].
+
+    """
+    bound = require_finite_real(tolerance, name="symmetry_tolerance")
+    if bound < 0.0:
+        raise ValueError("symmetry_tolerance must be non-negative")
+    size = len(matrix)
+    if any(len(row) != size for row in matrix):
+        raise ValueError("matrix must be square")
+    if not all(math.isfinite(value) for row in matrix for value in row):
+        raise ValueError(SYMMETRY_NONFINITE_MESSAGE)
+    largest = max((abs(value) for row in matrix for value in row), default=0.0)
+    limit = bound * largest
+    for row in range(size):
+        values = matrix[row]
+        for column in range(row):
+            if not abs(values[column] - matrix[column][row]) <= limit:
+                raise ValueError(SYMMETRY_ASYMMETRIC_MESSAGE)
+
+
+@dataclass(frozen=True, slots=True)
+class ScaledResidual:
+    """Normwise backward error of a computed solution, with its ingredients.
+
+    Attributes:
+        norm: The declared norm family, ``"inf"``, ``"1"`` or ``"fro"``.
+        residual_norm: ``||b - A x||`` in the vector norm.
+        matrix_norm: ``||A||`` in the matrix norm of the same family.
+        solution_norm: ``||x||`` in the vector norm.
+        rhs_norm: ``||b||`` in the vector norm.
+        backward_error: ``||b - A x|| / (||A|| ||x|| + ||b||)``
+            [EQ-LINALG-FACT-001].
+
+    References:
+        [EQ-LINALG-FACT-001].
+
+    """
+
+    norm: str
+    residual_norm: float
+    matrix_norm: float
+    solution_norm: float
+    rhs_norm: float
+    backward_error: float
+
+
+_RESIDUAL_NORMS = ("inf", "1", "fro")
+
+
+def _vector_norm(values: Vector, kind: str) -> float:
+    """Return the vector norm ``kind`` (``"inf"``, ``"1"`` or Euclidean).
+
+    References:
+        [EQ-LINALG-FACT-001]. No further equation is evaluated.
+
+    """
+    if kind == "inf":
+        return max((abs(value) for value in values), default=0.0)
+    if kind == "1":
+        return math.fsum(abs(value) for value in values)
+    return math.hypot(*values)
+
+
+def _matrix_norm(matrix: Matrix, kind: str) -> float:
+    """Return the matrix norm compatible with the vector norm ``kind``.
+
+    ``"inf"`` is the largest absolute row sum, ``"1"`` the largest absolute
+    column sum and ``"fro"`` the Frobenius norm (compatible with the
+    Euclidean vector norm).
+
+    References:
+        [EQ-LINALG-FACT-001]. No further equation is evaluated.
+
+    """
+    if kind == "inf":
+        return max(math.fsum(abs(value) for value in row) for row in matrix)
+    if kind == "1":
+        return max(
+            math.fsum(abs(value) for value in column)
+            for column in zip(*matrix, strict=True)
+        )
+    return math.hypot(*(value for row in matrix for value in row))
+
+
+def scaled_residual(
+    matrix: Matrix,
+    solution: Vector,
+    right_hand_side: Vector,
+    *,
+    jitter: float = 0.0,
+    norm: str = "inf",
+) -> ScaledResidual:
+    """Return the normwise backward error of ``x`` for ``(A + delta I) x = b``.
+
+    The value is ``eta = ||b - A x|| / (||A|| ||x|| + ||b||)`` with all
+    norms in the declared family: ``"inf"`` (vector maximum, matrix row
+    sum, the default), ``"1"`` (vector sum, matrix column sum) or ``"fro"``
+    (Euclidean vector norm, Frobenius matrix norm). Classically it is the
+    relative size of the smallest perturbation of ``A`` and ``b`` for which
+    ``x`` is exact (stated, not re-derived here) [EQ-LINALG-FACT-001]. The
+    residual is evaluated in binary64 with an exactly rounded sum of rounded
+    products, so it resolves ``eta`` only down
+    to about the unit roundoff ``2^-53``; a smaller value is at the noise
+    floor of the evaluation, not a certified zero. The denominator vanishes
+    only when ``A x = b = 0``, and the value is then ``0.0``.
+
+    Args:
+        matrix: Square matrix ``A`` (every entry is read; the lower-triangle
+            convention of the Cholesky routines does not apply here).
+        solution: Computed solution ``x``.
+        right_hand_side: Right-hand side ``b``.
+        jitter: The explicit diagonal shift ``delta >= 0`` that was added
+            before factorizing; ``A + delta I`` is then the matrix measured.
+        norm: ``"inf"``, ``"1"`` or ``"fro"``.
+
+    Returns:
+        A :class:`ScaledResidual` holding ``eta`` and the four norms.
+
+    Raises:
+        TypeError: If an entry is not a real number.
+        ValueError: If the shapes disagree, an entry is non-finite, the shift
+            is negative, or ``norm`` is not one of the three families.
+
+    Equation:
+        [EQ-LINALG-FACT-001].
+
+    References:
+        [EQ-LINALG-FACT-001].
+
+    """
+    if norm not in _RESIDUAL_NORMS:
+        raise ValueError(f"norm must be one of {_RESIDUAL_NORMS}")
+    shift = require_finite_real(jitter, name="jitter")
+    if shift < 0.0:
+        raise ValueError("jitter must be non-negative")
+    checked = as_matrix(matrix, name="matrix", square=True)
+    size = len(checked)
+    x = as_vector(solution, name="solution")
+    b = as_vector(right_hand_side, name="right_hand_side")
+    if len(x) != size or len(b) != size:
+        raise ValueError("solution and right-hand side must match the matrix")
+    if shift:
+        checked = tuple(
+            tuple(
+                value + shift if row == column else value
+                for column, value in enumerate(values)
+            )
+            for row, values in enumerate(checked)
+        )
+    residual = tuple(
+        math.fsum([target, *(-a * c for a, c in zip(values, x, strict=True))])
+        for target, values in zip(b, checked, strict=True)
+    )
+    residual_norm = _vector_norm(residual, norm)
+    matrix_norm = _matrix_norm(checked, norm)
+    solution_norm = _vector_norm(x, norm)
+    rhs_norm = _vector_norm(b, norm)
+    denominator = matrix_norm * solution_norm + rhs_norm
+    # A zero denominator forces A x = b = 0, hence a zero residual.
+    error = residual_norm / denominator if denominator > 0.0 else 0.0
+    return ScaledResidual(
+        norm, residual_norm, matrix_norm, solution_norm, rhs_norm, error
+    )
+
+
+def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matrix:
     """Return the lower Cholesky factor of a positive-definite matrix.
+
+    Only the lower triangle is read. By default the upper triangle is
+    ignored without a check, so an asymmetric input is factorized as if it
+    were the symmetric matrix built from its lower triangle; pass
+    ``symmetry_tolerance`` to refuse such an input instead.
 
     Args:
         matrix: Finite symmetric square matrix.
+        symmetry_tolerance: ``None`` (default) keeps the lower-triangle
+            behaviour. A finite value ``tol >= 0`` raises ``ValueError``
+            before factorizing when some ``|a_ij - a_ji|`` exceeds
+            ``tol * max|a|`` [EQ-LINALG-FACT-002].
 
     Returns:
         Lower triangular ``L`` with positive diagonal and ``A = L L'``.
 
     Raises:
-        ValueError: If the matrix is not positive definite.
+        ValueError: If the matrix is not positive definite, or is
+            asymmetric beyond a requested ``symmetry_tolerance``.
 
     Equation:
-        [EQ-LINALG-001].
+        [EQ-LINALG-001], [EQ-LINALG-FACT-002].
 
     References:
         [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
     """
+    if symmetry_tolerance is not None:
+        check_symmetric(matrix, symmetry_tolerance)
     size = len(matrix)
     # Row ``r`` of the factor is built as a list of its ``r + 1`` leading
     # entries; ``map`` stops at the shorter operand, so each inner product
@@ -518,27 +730,37 @@ def cholesky_solve(lower: Matrix, right_hand_side: Vector) -> Vector:
     return solve_upper(transpose(lower), solve_lower(lower, right_hand_side))
 
 
-def solve_spd(matrix: Matrix, right_hand_side: Vector) -> Vector:
+def solve_spd(
+    matrix: Matrix,
+    right_hand_side: Vector,
+    *,
+    symmetry_tolerance: float | None = None,
+) -> Vector:
     """Solve a symmetric positive-definite system through Cholesky factors.
 
     Args:
-        matrix: Symmetric positive-definite matrix.
+        matrix: Symmetric positive-definite matrix (lower triangle read).
         right_hand_side: Vector of matching length.
+        symmetry_tolerance: As in :func:`cholesky`; ``None`` (default) does
+            not check symmetry.
 
     Returns:
         Solution of ``A x = b``.
 
     Raises:
-        ValueError: If the matrix is not positive definite.
+        ValueError: If the matrix is not positive definite, or is
+            asymmetric beyond a requested ``symmetry_tolerance``.
 
     Equation:
-        [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003].
+        [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003], [EQ-LINALG-FACT-002].
 
     References:
         [REF-GOLUB-VANLOAN-2013, Sections 3.1 and 4.2].
 
     """
-    return cholesky_solve(cholesky(matrix), right_hand_side)
+    return cholesky_solve(
+        cholesky(matrix, symmetry_tolerance=symmetry_tolerance), right_hand_side
+    )
 
 
 def inverse_spd(matrix: Matrix) -> Matrix:
@@ -696,7 +918,79 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
         Solution of ``A x = b``.
 
     Raises:
-        ValueError: If shapes disagree or the matrix is numerically singular.
+        ValueError: If shapes disagree or the matrix is numerically singular,
+            that is, if a pivot is at most ``1e-14 max|A_ij|`` in magnitude
+            (a zero matrix is always singular). The threshold is relative to
+            the largest entry, so multiplying the matrix by any positive
+            constant does not change which systems are refused; a matrix
+            whose rows are scaled very differently can still be refused.
+
+    Equation:
+        [EQ-LINALG-004].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.4].
+
+    """
+    return _lu_solve_with_floor(matrix, right_hand_side, 0.0)
+
+
+def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vector:
+    """Solve a system built from probabilities with an absolute pivot floor.
+
+    This is ``lu_solve`` with the pivot threshold ``1e-14 max(1, max|A_ij|)``
+    that ``lu_solve`` used before ADR-0348. For a matrix such as ``I - Q`` or
+    ``I - gamma P``, whose entries are probabilities or discounted
+    probabilities and so are bounded by one, the absolute floor ``1e-14`` is
+    the right scale for a single sticky state: a pivot below it means that a
+    leaving probability is comparable to the rounding error of the row sums,
+    and the solution is dominated by that error. The floor tests LU pivots,
+    not leaving probabilities. A chain whose escape is spread over many
+    pivots (a cycle of ``n`` states each leaving with probability ``eps``
+    has a last pivot of about ``n eps``) still passes it with errors of order
+    ``u / eps``, as before ADR-0348; a consistent elimination (GTH) would be
+    separate work and is not done. The function is for callers that solve a
+    probability-scale system; it is not exported from ``probstat.linalg`` and
+    is not a general solver. It refuses exactly the systems that the pre-ADR-0348
+    ``lu_solve`` refused and returns bit-identical solutions for the others.
+
+    Args:
+        matrix: Square finite matrix of probability scale.
+        right_hand_side: Vector of matching length.
+
+    Returns:
+        Solution of ``A x = b``.
+
+    Raises:
+        ValueError: If shapes disagree or a pivot is at most
+            ``1e-14 max(1, max|A_ij|)`` in magnitude.
+
+    Equation:
+        [EQ-LINALG-004].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.4].
+
+    """
+    return _lu_solve_with_floor(matrix, right_hand_side, 1.0)
+
+
+def _lu_solve_with_floor(
+    matrix: Matrix, right_hand_side: Vector, floor: float
+) -> Vector:
+    """Solve ``A x = b`` by pivoted elimination (pivot floor ``max(floor, max|A|)``).
+
+    Args:
+        matrix: Square finite matrix.
+        right_hand_side: Vector of matching length.
+        floor: Lower bound of the scale in the pivot threshold; ``0.0`` gives
+            the scale-free rule and ``1.0`` the absolute floor.
+
+    Returns:
+        Solution of ``A x = b``.
+
+    Raises:
+        ValueError: If shapes disagree or a pivot is singular.
 
     Equation:
         [EQ-LINALG-004].
@@ -712,7 +1006,7 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
         list(row) + [value] for row, value in zip(matrix, right_hand_side, strict=True)
     ]
     largest = max(max(abs(v) for v in row) for row in matrix)
-    threshold = 1e-14 * max(1.0, largest)
+    threshold = 1e-14 * max(floor, largest)
     for column in range(size):
         pivot_row = max(range(column, size), key=lambda r: abs(work[r][column]))
         if abs(work[pivot_row][column]) <= threshold:

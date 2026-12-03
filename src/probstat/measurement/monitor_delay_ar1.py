@@ -47,7 +47,7 @@ import math
 from dataclasses import dataclass
 
 from probstat.foundations import require_finite_real
-from probstat.linalg import lu_solve
+from probstat.linalg.dense import lu_solve_probability_scale
 
 __all__ = [
     "cusum_arl_ar1",
@@ -497,7 +497,7 @@ def _remaining(matrix: list[list[float]]) -> list[float]:
         tuple((1.0 if i == j else 0.0) - matrix[i][j] for j in range(size))
         for i in range(size)
     )
-    return list(lu_solve(system, (1.0,) * size))
+    return list(lu_solve_probability_scale(system, (1.0,) * size))
 
 
 def _apply(matrix: list[list[float]], vec: list[float]) -> list[float]:

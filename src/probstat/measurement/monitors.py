@@ -30,7 +30,7 @@ from collections.abc import Iterable, Sequence
 from itertools import pairwise
 
 from probstat.foundations import require_finite_real
-from probstat.linalg import lu_solve
+from probstat.linalg.dense import lu_solve_probability_scale
 
 __all__ = ["CusumMonitor", "EwmaMonitor", "cusum_arl", "ewma_arl"]
 
@@ -254,7 +254,7 @@ def _solve_arl(matrix: Sequence[Sequence[float]]) -> float:
         tuple((1.0 if i == j else 0.0) - matrix[i][j] for j in range(size))
         for i in range(size)
     )
-    return float(lu_solve(system, (1.0,) * size)[0])
+    return float(lu_solve_probability_scale(system, (1.0,) * size)[0])
 
 
 def _cusum_cell(value: float, width: float, cells: int) -> int:
@@ -426,4 +426,4 @@ def ewma_arl(
         tuple((1.0 if i == j else 0.0) - rows[i][j] for j in range(size))
         for i in range(size)
     )
-    return float(lu_solve(system, (1.0,) * size)[(n - 1) // 2])
+    return float(lu_solve_probability_scale(system, (1.0,) * size)[(n - 1) // 2])

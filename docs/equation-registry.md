@@ -605,12 +605,62 @@ positive diagonal.
 `PA=LU`, where each elimination step swaps in the row with the largest
 remaining pivot magnitude before subtracting multiples of it.
 
-- Domain: square finite non-singular `A`; a pivot below `1e-14 max|A_ij|` is
-  reported as singular rather than perturbed.
+- Domain: square finite non-singular `A`; a pivot of magnitude at most
+  `1e-14 max|A_ij|` is reported as singular rather than perturbed (a zero
+  matrix is always singular). The threshold is relative to the largest entry
+  and has no absolute floor, so a uniformly scaled system is accepted or
+  refused like the unscaled one.
 - Meaning: general dense solve used where symmetry or definiteness is not
   guaranteed, such as Newton steps on nonsymmetric Jacobians.
 - Code: `linalg.lu_solve`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.4].
+
+### EQ-LINALG-FACT-001 — Normwise backward error of a computed solution
+
+`eta(x) = ||b - A x|| / (||A|| ||x|| + ||b||)`, with the vector norm and the
+matrix norm taken from one declared family: infinity (maximum, largest row
+sum), 1 (sum, largest column sum), or Euclidean with Frobenius. For a system
+solved with an explicit shift, `A` is `A + delta I`.
+
+- Domain: finite square `A`, finite `x` and `b` of matching length; the
+  denominator vanishes only when `A x = b = 0`, and `eta` is then `0`.
+- Meaning: the scale-free size of the residual of a computed solution. It is
+  the quantity reported next to a forward error, because a backward-stable
+  solver gives `eta` of order unit roundoff whatever the conditioning, while
+  the forward error grows with the condition number. The residual is
+  evaluated in binary64 with an exactly rounded sum of rounded products, so
+  values near `2^-53` are at the noise floor of the evaluation.
+- Code: `linalg.scaled_residual`, `linalg.ScaledResidual`,
+  `linalg.ReusableCholeskyFactorization.scaled_residual`.
+- Source: classical (the normwise backward error of a linear system, and its
+  reading as the smallest relative perturbation of `A` and `b` that makes `x`
+  exact), not read in this work; the code is checked against an exact
+  `fractions.Fraction` residual and against the Cholesky backward-error
+  allowance of [EQ-LINALG-012].
+
+### EQ-LINALG-FACT-002 — Opt-in symmetry test
+
+`|a_ij - a_ji| <= tol * max_kl |a_kl|` for every `i > j`, with a caller
+tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
+
+- Domain: finite square `A`; a matrix with a NaN or infinite entry is refused
+  before asymmetry is measured.
+- Meaning: the guard that `linalg.cholesky`, `linalg.solve_spd` and the
+  backends' `cholesky` and `factorize` apply when `symmetry_tolerance` is
+  given, so that a triangular routine that reads only the lower triangle
+  cannot silently ignore a different upper triangle. A non-finite entry is
+  refused first, with its own message, so that both backends agree on it; the
+  diagonal is part of `max|a|`. The default `None`
+  skips the test and keeps the lower-triangle behaviour. The tolerance is
+  relative to the largest entry, not to each pair, so it stays meaningful
+  when an entry is zero.
+- Code: `linalg.check_symmetric`, `linalg.cholesky`, `linalg.solve_spd`,
+  `linalg.SymmetryGuardedBackend.cholesky`,
+  `linalg.SymmetryGuardedBackend.factorize`,
+  `linalg.SymmetryGuardedBackend.solve_spd` (implemented by
+  `linalg.PythonBackend` and `linalg.NumPyBackend`).
+- Source: derived here (a definition of a test, not a theorem); no source
+  was read.
 
 ### EQ-LINALG-005 — Cyclic Jacobi eigenvalue iteration
 
