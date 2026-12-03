@@ -27,10 +27,19 @@ from __future__ import annotations
 
 import math
 import random
+import time
 import unittest
+from fractions import Fraction
 
 from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import cholesky, inverse_spd, matmul, matvec, transpose
+from probstat.linalg import (
+    cholesky,
+    inverse_spd,
+    matmul,
+    matvec,
+    symmetric_eigen,
+    transpose,
+)
 from probstat.linalg.covariance_operators import DenseCovariance
 from probstat.linalg.dense import Matrix, Vector
 from probstat.measurement import (
@@ -275,7 +284,13 @@ class DecompositionTests(unittest.TestCase):
                 self.assertAlmostEqual(got, diff, delta=1e-9 * (1 + abs(diff)))
 
     def test_wp11q_which_approximation_is_better(self) -> None:
-        """The update wins from the order ``#{delta^2 > 1}``, the map before it."""
+        """On problem a the update is better from order 2 and the map before it.
+
+        This is a property of this problem (``resolved = 2``): the update is
+        never worse from the order ``resolved`` on, but below it the map is
+        only "tends to be better" in the paper, and a counterexample is in
+        ``test_wp11q_under_resolved_update_can_beat_the_map``.
+        """
         g, sigma, gamma = problem("a")
         basis = posterior_mean_low_rank(g, sigma, gamma)
         resolved = basis.resolved
@@ -336,8 +351,10 @@ class OptimalityTests(unittest.TestCase):
     def test_wp11q_random_rank_r_maps_are_not_better(self) -> None:
         """200 seeded random maps of rank r have risk at least (4.5) per order.
 
-        Random factors ``U V'`` with the scale of the optimum, and the
-        optimum with a random rescaling of each direction. A map that beat
+        Random factors ``U V'`` with standard deviation 0.5 per entry (the
+        best of them is 1.38 or more times the optimum on this problem, so
+        this only excludes a gross error), and the optimum with a random
+        rescaling of each direction (log-normal, spread 0.3). A map that beat
         the bound would fail the assertion.
         """
         g, sigma, gamma = problem("a")
@@ -498,7 +515,7 @@ class FullRankTests(unittest.TestCase):
             ).mean
             scale = max(abs(v) for v in ref)
             for kind in ("low_rank", "low_rank_update"):
-                for r in (n, basis.kept):
+                for r in (n, basis.triplets):
                     got = basis.posterior_mean(y, kind, r)
                     err = max(abs(a - b) for a, b in zip(got, ref, strict=True))
                     self.assertLess(err, 1e-12 * max(scale, 1.0), msg=f"{name} {kind}")
@@ -512,7 +529,7 @@ class FullRankTests(unittest.TestCase):
         g, sigma, gamma = problem("b")
         basis = posterior_mean_low_rank(g, sigma, gamma)
         sinv_g = matmul(inverse_spd(sigma), g)
-        for r in range(1, basis.kept + 1):
+        for r in range(1, basis.triplets + 1):
             terms = [
                 tuple(x / (1 + basis.delta[i] ** 2) for x in basis.prior_directions[i])
                 for i in range(r)
@@ -528,7 +545,7 @@ class FullRankTests(unittest.TestCase):
                 for b in range(len(sigma))
             )
             self.assertLess(err, 1e-12)
-        for i in range(basis.kept):
+        for i in range(basis.triplets):
             expected = tuple(
                 x / basis.delta[i] for x in matvec(sinv_g, basis.prior_directions[i])
             )
@@ -562,7 +579,7 @@ class SubspaceAgreementTests(unittest.TestCase):
                     basis.delta[i] ** 2, lis.eigenvalues[i], delta=1e-10 * top
                 )
             inv = inverse_spd(gamma)
-            for i in range(basis.kept):
+            for i in range(basis.triplets):
                 w, ref = basis.prior_directions[i], lis.directions[i]
                 sign = (
                     1.0 if sum(a * b for a, b in zip(w, ref, strict=True)) > 0 else -1
@@ -648,18 +665,493 @@ class RiskTableTests(unittest.TestCase):
         self.assertEqual(subset[1].low_rank, table[2].low_rank)
 
 
+def sym_function(matrix: Matrix, function: object) -> Matrix:
+    """Return ``Q f(Lambda) Q'`` for a symmetric matrix.
+
+    Args:
+        matrix: Symmetric matrix.
+        function: Callable applied to each eigenvalue.
+
+    Returns:
+        The matrix function.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. The spectral definition is classical.
+
+    """
+    values, vectors = symmetric_eigen(matrix)
+    n = len(matrix)
+    f = [function(v) for v in values]  # type: ignore[operator]
+    return tuple(
+        tuple(
+            math.fsum(vectors[i][k] * f[k] * vectors[j][k] for k in range(n))
+            for j in range(n)
+        )
+        for i in range(n)
+    )
+
+
+def tail_squares(matrix: Matrix) -> list[float]:
+    """Return the squared singular values of ``matrix`` in descending order.
+
+    Args:
+        matrix: Rectangular matrix.
+
+    Returns:
+        Eigenvalues of ``M M'`` in descending order, rounding negatives to 0.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. Eckart-Young is classical.
+
+    """
+    values, _ = symmetric_eigen(matmul(matrix, transpose(matrix)))
+    return sorted((max(v, 0.0) for v in values), reverse=True)
+
+
+def eckart_young_risks(
+    g: Matrix, sigma: Matrix, gamma: Matrix
+) -> tuple[list[float], list[float]]:
+    """Return the optimal risks of the two classes from dense linear algebra.
+
+    Args:
+        g: ``G``.
+        sigma: ``Sigma``.
+        gamma: ``Gamma``.
+
+    Returns:
+        ``(map_risks, update_risks)`` for orders ``0 .. n``. With
+        ``P = R' R``, ``C = Q Q'`` and ``A_ex`` the exact map the risk of the
+        rank class is ``n + sum`` of the dropped squared singular values of
+        ``R A_ex Q``; for the update class it is ``n +`` the same for
+        ``R (Gamma - Gamma_post) T`` with ``T^2 = H Gamma H + H``.
+
+    References:
+        [EQ-MEAS-FUS-142]. Derived here from the decomposition (4.1) and the
+        Eckart-Young theorem (classical, not read); no eigenpair of the
+        pencil of the module is used.
+
+    """
+    n, m = len(gamma), len(sigma)
+    p = posterior_precision(g, sigma, gamma)
+    r_mat = transpose(cholesky(p))
+    gg = matmul(matmul(g, gamma), transpose(g))
+    c = tuple(tuple(gg[i][j] + sigma[i][j] for j in range(m)) for i in range(m))
+    q = cholesky(c)
+    a_ex = exact_map(g, sigma, gamma)
+    map_sq = tail_squares(matmul(matmul(r_mat, a_ex), q))
+    post = inverse_spd(p)
+    k = tuple(tuple(gamma[i][j] - post[i][j] for j in range(n)) for i in range(n))
+    h = matmul(matmul(transpose(g), inverse_spd(sigma)), g)
+    t2 = matmul(matmul(h, gamma), h)
+    t2 = tuple(tuple(t2[i][j] + h[i][j] for j in range(n)) for i in range(n))
+    t_mat = sym_function(
+        tuple(tuple(0.5 * (t2[i][j] + t2[j][i]) for j in range(n)) for i in range(n)),
+        lambda v: math.sqrt(max(v, 0.0)),
+    )
+    upd_sq = tail_squares(matmul(matmul(r_mat, k), t_mat))
+    return (
+        [n + math.fsum(map_sq[r:]) for r in range(n + 1)],
+        [n + math.fsum(upd_sq[r:]) for r in range(n + 1)],
+    )
+
+
+def rational_rotation(index: int) -> tuple[tuple[Fraction, ...], ...]:
+    """Return one of two exactly orthogonal rational 3 x 3 matrices.
+
+    Args:
+        index: 0 or 1.
+
+    Returns:
+        The matrix as fractions.
+
+    References:
+        [EQ-MEAS-FUS-143]. No mathematical equation is evaluated.
+
+    """
+    rows = (
+        ((1, 2, 2), (2, 1, -2), (2, -2, 1)),
+        ((2, 2, 1), (2, -1, -2), (1, -2, 2)),
+    )[index]
+    return tuple(tuple(Fraction(v, 3) for v in row) for row in rows)
+
+
+def orthogonal(size: int, seed: int) -> Matrix:
+    """Return a seeded orthogonal matrix by Gram-Schmidt of Gaussian columns.
+
+    Args:
+        size: Dimension.
+        seed: Seed.
+
+    Returns:
+        An orthogonal matrix.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. Gram-Schmidt is classical.
+
+    """
+    rng = random.Random(seed)
+    cols: list[list[float]] = []
+    for _ in range(size):
+        v = [rng.gauss(0.0, 1.0) for _ in range(size)]
+        for _ in range(2):
+            for c in cols:
+                d = math.fsum(a * b for a, b in zip(v, c, strict=True))
+                v = [a - d * b for a, b in zip(v, c, strict=True)]
+        nrm = math.sqrt(math.fsum(a * a for a in v))
+        cols.append([a / nrm for a in v])
+    return tuple(tuple(cols[j][i] for j in range(size)) for i in range(size))
+
+
+class EckartYoungOracleTests(unittest.TestCase):
+    """The closed risks equal the optima of an independent dense computation."""
+
+    def test_wp11q_closed_risks_equal_eckart_young_optima(self) -> None:
+        """(4.5) and (4.8) equal the Eckart-Young optima at 1e-9 relative.
+
+        The oracle uses the dense normal equations, two Cholesky factors and
+        eigenvalues of ``M M'``, never the generalized eigenpairs of the
+        module; a wrong optimum (any other rank-``r`` map of the class)
+        would have a larger risk than the oracle and a wrong power of
+        ``delta`` would differ at once.
+        """
+        for name in ("a", "b", "c"):
+            g, sigma, gamma = problem(name)
+            basis = posterior_mean_low_rank(g, sigma, gamma)
+            map_risk, update_risk = eckart_young_risks(g, sigma, gamma)
+            for r in range(len(gamma) + 1):
+                self.assertAlmostEqual(
+                    basis.bayes_risk("low_rank", r) / map_risk[r], 1.0, delta=1e-9
+                )
+                self.assertAlmostEqual(
+                    basis.bayes_risk("low_rank_update", r) / update_risk[r],
+                    1.0,
+                    delta=1e-9,
+                    msg=f"{name} {r}",
+                )
+
+    def test_wp11q_under_resolved_update_can_beat_the_map(self) -> None:
+        """An under-resolved order does not always favour the low-rank map.
+
+        ``G = diag(delta)`` with ``delta^2 = (5, 1.05, 0.9, 0.89, 0.88,
+        0.87)`` and ``Sigma = Gamma = I``: ``resolved = 2`` and order 1 is
+        flagged under-resolved, yet the update risk 9.931569 is below the map
+        risk 10.59 (the paper only says under-resolved approximations "tend
+        to be" better with the map). Both values equal the Eckart-Young
+        optima and ``risk_of_matrix`` of the built maps.
+        """
+        d2 = (5.0, 1.05, 0.9, 0.89, 0.88, 0.87)
+        n = len(d2)
+        g = tuple(
+            tuple(math.sqrt(d2[i]) if i == j else 0.0 for j in range(n))
+            for i in range(n)
+        )
+        eye = exponential_covariance(n, 0.0)
+        basis = posterior_mean_low_rank(g, eye, eye)
+        self.assertEqual(basis.resolved, 2)
+        row = basis.risk_table()[1]
+        self.assertTrue(row.under_resolved)
+        self.assertAlmostEqual(row.low_rank, 10.59, delta=1e-12)
+        self.assertAlmostEqual(
+            row.low_rank_update, 6 + math.fsum(x**3 for x in d2[1:]), delta=1e-12
+        )
+        self.assertAlmostEqual(row.low_rank_update, 9.931569, delta=5e-7)
+        self.assertLess(row.low_rank_update, row.low_rank)
+        for kind, value in (
+            ("low_rank", row.low_rank),
+            ("low_rank_update", row.low_rank_update),
+        ):
+            self.assertAlmostEqual(
+                basis.risk_of_matrix(basis.matrix(kind, 1)) / value, 1.0, delta=1e-12
+            )
+        map_risk, update_risk = eckart_young_risks(g, eye, eye)
+        self.assertAlmostEqual(map_risk[1], row.low_rank, delta=1e-9)
+        self.assertAlmostEqual(update_risk[1], row.low_rank_update, delta=1e-9)
+
+    def test_wp11q_risk_at_a_tie_does_not_depend_on_the_split(self) -> None:
+        """A rank that splits an eigenvalue tie has the same risk for any split.
+
+        ``G = diag(3, 2, 2, 0.5, 0.1)``, ``Sigma = Gamma = I``: at order 2 the
+        optimum is ``e1`` plus any unit vector in ``span(e2, e3)``. The risk
+        of the module's map and of the maps with the vector at angles 0, 0.7
+        and pi/2 equals 9.26 within 1e-12; the module's map has a rank-one
+        block of trace 0.4 on the tie; and the same direction with the
+        opposite sign in the data vector (a wrong pairing) is not optimal.
+        """
+        d = (3.0, 2.0, 2.0, 0.5, 0.1)
+        n = len(d)
+        g = tuple(tuple(d[i] if i == j else 0.0 for j in range(n)) for i in range(n))
+        eye = exponential_covariance(n, 0.0)
+        basis = posterior_mean_low_rank(g, eye, eye)
+        closed = basis.bayes_risk("low_rank", 2)
+        self.assertAlmostEqual(closed, 9.26, delta=1e-12)
+        mod = basis.low_rank_matrix(2)
+        self.assertAlmostEqual(basis.risk_of_matrix(mod), closed, delta=1e-12)
+        block = ((mod[1][1], mod[1][2]), (mod[2][1], mod[2][2]))
+        self.assertAlmostEqual(block[0][0] + block[1][1], 0.4, delta=1e-12)
+        self.assertAlmostEqual(
+            block[0][0] * block[1][1] - block[0][1] * block[1][0], 0.0, delta=1e-12
+        )
+
+        def split_map(angle: float, sign: float) -> Matrix:
+            """Return the order-2 map with the tie direction at ``angle``.
+
+            Args:
+                angle: Angle in the plane of ``e2`` and ``e3``.
+                sign: Sign of the data vector against the parameter vector.
+
+            Returns:
+                The ``5 x 5`` map.
+
+            References:
+                [EQ-MEAS-FUS-140]. The map is built from its definition.
+
+            """
+            w = (0.0, math.cos(angle), math.sin(angle), 0.0, 0.0)
+            a = [[0.0] * n for _ in range(n)]
+            a[0][0] = 3.0 / 10.0
+            for i in range(n):
+                for j in range(n):
+                    a[i][j] += sign * 0.4 * w[i] * w[j]
+            return tuple(tuple(row) for row in a)
+
+        for angle in (0.0, 0.7, math.pi / 2):
+            self.assertAlmostEqual(
+                basis.risk_of_matrix(split_map(angle, 1.0)), closed, delta=1e-12
+            )
+        self.assertGreater(basis.risk_of_matrix(split_map(0.7, -1.0)), closed + 1.0)
+
+
+class IllConditionedTests(unittest.TestCase):
+    """Large singular values must not hide resolvable directions."""
+
+    def test_wp11q_large_delta_keeps_small_directions_diagonal(self) -> None:
+        """``G = diag(1e6, 0.7, 0.3)``: full order is the exact mean.
+
+        The exact mean of ``y = (1, 1, 1)`` is ``(1e6 / (1 + 1e12), 0.7 /
+        1.49, 0.3 / 1.09)``. A threshold relative to ``delta_1`` (the first
+        version of the module used 1e-12) kept one direction and returned
+        ``(1e-6, 0, 0)``, an error of 0.47 in the second entry, which the window
+        1e-13 excludes (the measured error is below 1e-16). The closed risk 3.58 at
+        order 1 equals the risk of the built map within 1e-10 and the update
+        risk at order 1 equals ``3 + 0.49^3 + 0.09^3``.
+        """
+        g = ((1e6, 0.0, 0.0), (0.0, 0.7, 0.0), (0.0, 0.0, 0.3))
+        eye = exponential_covariance(3, 0.0)
+        basis = posterior_mean_low_rank(g, eye, eye)
+        expected = (1e6 / (1 + 1e12), 0.7 / 1.49, 0.3 / 1.09)
+        y = (1.0, 1.0, 1.0)
+        for kind in ("low_rank", "low_rank_update"):
+            got = basis.posterior_mean(y, kind, 3)
+            for a, b in zip(got, expected, strict=True):
+                self.assertAlmostEqual(a, b, delta=1e-13)
+        self.assertAlmostEqual(basis.bayes_risk("low_rank", 1), 3.58, delta=1e-12)
+        self.assertAlmostEqual(
+            basis.risk_of_matrix(basis.low_rank_matrix(1)), 3.58, delta=1e-10
+        )
+        upd = 3.0 + 0.49**3 + 0.09**3
+        self.assertAlmostEqual(basis.bayes_risk("low_rank_update", 1), upd, delta=1e-9)
+        self.assertAlmostEqual(
+            basis.risk_of_matrix(basis.low_rank_update_matrix(1)) / upd,
+            1.0,
+            delta=1e-10,
+        )
+
+    def test_wp11q_large_delta_keeps_small_directions_rotated(self) -> None:
+        """``G = Q1 diag(1e6, 0.7, 0.3) Q2'`` with exact rational rotations.
+
+        The exact map is ``Q2 diag(d / (1 + d^2)) Q1'`` in rational
+        arithmetic (``Sigma = Gamma = I``). The map of order 3 of either
+        class equals it within 1e-9 (measured 7.8e-12; the entries of ``G`` are
+        rounded to floats, perturbing the small singular values by about 1e-10). The
+        reported risk at order 1 is within 1e-5 of 3.58 and the risk of the
+        built map within a relative 1e-4: evaluating the risk of a map in the
+        standard basis has an absolute error of about ``eps (1 + delta_1^2)``
+        (here 7.8e-5 measured against 3.58), and the first version of the
+        module was off by 0.58.
+        """
+        q1, q2 = rational_rotation(0), rational_rotation(1)
+        d = (Fraction(10**6), Fraction(7, 10), Fraction(3, 10))
+        g_exact = [
+            [sum(q1[i][k] * d[k] * q2[j][k] for k in range(3)) for j in range(3)]
+            for i in range(3)
+        ]
+        a_exact = [
+            [
+                sum(q2[i][k] * d[k] / (1 + d[k] ** 2) * q1[j][k] for k in range(3))
+                for j in range(3)
+            ]
+            for i in range(3)
+        ]
+        g = tuple(tuple(float(v) for v in row) for row in g_exact)
+        eye = exponential_covariance(3, 0.0)
+        basis = posterior_mean_low_rank(g, eye, eye)
+        for kind in ("low_rank", "low_rank_update"):
+            built = basis.matrix(kind, 3)
+            for i in range(3):
+                for j in range(3):
+                    self.assertAlmostEqual(
+                        built[i][j], float(a_exact[i][j]), delta=1e-9, msg=kind
+                    )
+        self.assertAlmostEqual(basis.bayes_risk("low_rank", 1), 3.58, delta=1e-5)
+        self.assertAlmostEqual(
+            basis.risk_of_matrix(basis.low_rank_matrix(1)) / 3.58, 1.0, delta=1e-4
+        )
+
+    def test_wp11q_risk_never_below_the_minimum(self) -> None:
+        """The risk of a map is not below ``n`` beyond rounding.
+
+        Six parameters and readings with ``delta = (1e4, 1e2, 1, 1e-2, 1e-7,
+        1e-9)`` built from seeded orthogonal factors, diagonal ``Sigma`` and
+        ``Gamma`` of condition number 10. The cancelling form
+        ``tr[P (A C A' - A G Gamma - Gamma G' A' + Gamma)]`` returned a value
+        below 6 here (the test asserts that this form is more than 1e-9 off,
+        so that the window can fail); the whitened form of
+        ``risk_of_matrix`` gives at least ``6 (1 - 1e-8)`` for the exact
+        map and agrees with the closed form for the order-4 map within 1e-9
+        relative.
+        """
+        n = 6
+        sig_d = (1.0, 2.0, 3.0, 5.0, 8.0, 10.0)
+        gam_d = (10.0, 7.0, 5.0, 3.0, 2.0, 1.0)
+        sigma = tuple(
+            tuple(sig_d[i] if i == j else 0.0 for j in range(n)) for i in range(n)
+        )
+        gamma = tuple(
+            tuple(gam_d[i] if i == j else 0.0 for j in range(n)) for i in range(n)
+        )
+        delta = (1e4, 1e2, 1.0, 1e-2, 1e-7, 1e-9)
+        u, v = orthogonal(n, 11), orthogonal(n, 12)
+        b = tuple(
+            tuple(
+                math.fsum(u[i][k] * delta[k] * v[j][k] for k in range(n))
+                for j in range(n)
+            )
+            for i in range(n)
+        )
+        # G = S B L^-1 with S, L diagonal square roots: B = S^-1 G L.
+        g = tuple(
+            tuple(math.sqrt(sig_d[i]) * b[i][j] / math.sqrt(gam_d[j]) for j in range(n))
+            for i in range(n)
+        )
+        basis = posterior_mean_low_rank(g, sigma, gamma)
+        for a, e in zip(basis.delta, delta, strict=True):
+            self.assertAlmostEqual(a / e, 1.0, delta=1e-5 if e > 1e-8 else 1.0)
+        exact = basis.risk_of_matrix(basis.exact_matrix())
+        self.assertGreaterEqual(exact, n * (1 - 1e-8))
+        for kind in ("low_rank", "low_rank_update"):
+            for r in (1, 4):
+                built = basis.risk_of_matrix(basis.matrix(kind, r))
+                closed = basis.bayes_risk(kind, r)
+                self.assertGreaterEqual(built, n * (1 - 1e-8))
+                self.assertAlmostEqual(built / closed, 1.0, delta=1e-9, msg=kind)
+        a4 = basis.low_rank_matrix(4)
+        old = cancelling_risk(a4, g, sigma, gamma)
+        self.assertGreater(abs(old / basis.bayes_risk("low_rank", 4) - 1.0), 1e-9)
+
+
+def cancelling_risk(a: Matrix, g: Matrix, sigma: Matrix, gamma: Matrix) -> float:
+    """Return the risk by the form that subtracts large terms.
+
+    Args:
+        a: Map.
+        g: ``G``.
+        sigma: ``Sigma``.
+        gamma: ``Gamma``.
+
+    Returns:
+        ``tr[P (A C A' - A G Gamma - Gamma G' A' + Gamma)]``.
+
+    References:
+        [EQ-MEAS-FUS-142]. This is the first form of the record, kept in the
+        test to show where it cancels.
+
+    """
+    n, m = len(gamma), len(sigma)
+    p = posterior_precision(g, sigma, gamma)
+    gg = matmul(matmul(g, gamma), transpose(g))
+    c = tuple(tuple(gg[i][j] + sigma[i][j] for j in range(m)) for i in range(m))
+    aca = matmul(matmul(a, c), transpose(a))
+    cross = matmul(a, matmul(g, gamma))
+    return math.fsum(
+        p[i][j] * (aca[i][j] - cross[i][j] - cross[j][i] + gamma[i][j])
+        for i in range(n)
+        for j in range(n)
+    )
+
+
+class RouteTests(unittest.TestCase):
+    """The decomposition of the smaller side and the Gram-matrix routes agree."""
+
+    def test_wp11q_tall_and_wide_agree_with_both_gram_routes(self) -> None:
+        """``delta^2`` equals the eigenvalues of ``B B'`` and of ``B' B``.
+
+        One tall (40 readings, 3 parameters) and one wide (3 readings, 40
+        parameters) seeded problem; the module's values agree with the
+        dense Jacobi eigenvalues of both Gram matrices within 1e-9 of the
+        largest, and the ``n x n`` route of
+        ``likelihood_informed_subspace_linear`` for the wide case.
+        """
+        for m, n in ((40, 3), (3, 40)):
+            g = forward_matrix(m, n, 5 + m)
+            sigma = exponential_covariance(m, 0.3, 0.5)
+            gamma = exponential_covariance(n, 0.6)
+            basis = posterior_mean_low_rank(g, sigma, gamma)
+            b = basis.whitened_forward
+            small, big = (m, n) if m < n else (n, m)
+            for gram in (
+                matmul(b, transpose(b)),
+                matmul(transpose(b), b),
+            ):
+                values, _ = symmetric_eigen(gram)
+                top = sorted(values, reverse=True)[:small]
+                for i in range(small):
+                    self.assertAlmostEqual(
+                        basis.delta[i] ** 2, top[i], delta=1e-9 * top[0]
+                    )
+            self.assertEqual(basis.triplets, small)
+            self.assertEqual(len(basis.delta), n)
+            self.assertEqual(max(m, n), big)
+            lis = likelihood_informed_subspace_linear(g, sigma, gamma)
+            for i in range(n):
+                self.assertAlmostEqual(
+                    basis.delta[i] ** 2, lis.eigenvalues[i], delta=1e-9 * top[0]
+                )
+
+    def test_wp11q_many_readings_few_parameters_is_fast(self) -> None:
+        """150 readings and 2 parameters take well under a second.
+
+        The first version diagonalized the ``m x m`` problem and took 14.5 s
+        on this machine; the bound here (5 s) is loose so the test does not
+        depend on the machine, and the result equals the dense posterior.
+        """
+        g = forward_matrix(150, 2, 9)
+        eye_m = exponential_covariance(150, 0.0)
+        eye_n = exponential_covariance(2, 0.0)
+        start = time.perf_counter()
+        basis = posterior_mean_low_rank(g, eye_m, eye_n)
+        self.assertLess(time.perf_counter() - start, 5.0)
+        err = max(
+            abs(a - b)
+            for ra, rb in zip(
+                basis.low_rank_matrix(2), exact_map(g, eye_m, eye_n), strict=True
+            )
+            for a, b in zip(ra, rb, strict=True)
+        )
+        self.assertLess(err, 1e-12)
+
+
 class ValidationTests(unittest.TestCase):
     """Argument checks, limits and the zero map."""
 
     def test_wp11q_zero_forward_map_keeps_the_prior(self) -> None:
-        """With ``G = 0`` there are no directions and every map is zero."""
+        """With ``G = 0`` every ``delta`` is zero and every map is zero."""
         n = 3
         basis = posterior_mean_low_rank(
             ((0.0,) * n, (0.0,) * n),
             ((1.0, 0.0), (0.0, 1.0)),
             exponential_covariance(n, 0.5),
         )
-        self.assertEqual(basis.kept, 0)
+        self.assertEqual(basis.triplets, 2)
         self.assertEqual(basis.delta, (0.0,) * n)
         for kind in ("low_rank", "low_rank_update"):
             for r in range(n + 1):
@@ -678,6 +1170,8 @@ class ValidationTests(unittest.TestCase):
             posterior_mean_low_rank(g, sigma, gamma, prior_mean=(0.0,))
         with self.assertRaises(ValueError):
             posterior_mean_low_rank(((1.0,) * 201,), ((1.0,),), ((1.0,),) * 201)
+        with self.assertRaises(ValueError):
+            posterior_mean_low_rank(((1.0,),) * 201, ((1.0,),) * 201, ((1.0,),))
         with self.assertRaises(ValueError):
             posterior_mean_low_rank((), sigma, gamma)
         with self.assertRaises(ValueError):
@@ -701,7 +1195,7 @@ class ValidationTests(unittest.TestCase):
         basis = posterior_mean_low_rank(g, sigma, gamma)
         self.assertIsInstance(basis, LowRankMeanBasis)
         self.assertEqual(basis.dimension, 5)
-        self.assertEqual(basis.kept, 4)
+        self.assertEqual(basis.triplets, 4)
         with self.assertRaises(AttributeError):
             basis.delta = ()  # type: ignore[misc]
 

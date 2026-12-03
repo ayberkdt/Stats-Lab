@@ -16,7 +16,11 @@ Read in the paper (arXiv:1407.3463, Section 4 and Theorem 2.3):
 * Theorem 4.1: with ``v_i`` the generalized eigenvectors of the pencil
   ``(G Gamma G', Sigma)`` normalized by ``v_i' Sigma v_i = 1``, the best map of
   rank at most ``r`` is ``A_r = sum_(i <= r) delta_i / (1 + delta_i^2) w_i
-  v_i'`` ((4.4)) and its Bayes risk is ``n + sum_(i > r) delta_i^2`` ((4.5));
+  v_i'`` ((4.4)) and its Bayes risk is ``n + sum_(i > r) delta_i^2`` ((4.5)).
+  The theorem defines ``w_i`` and ``v_i`` separately, so their relative sign
+  (and, inside a tie, their pairing) is not fixed by it; only the paired
+  choice ``B z_i = delta_i u_i`` of Remark 4 is optimal, and the module builds
+  both from the same singular triplet;
 * Theorem 4.2: among the maps ``(Gamma - B) G' Sigma^-1`` with ``rank B <= r``
   the best is ``Gamma_r G' Sigma^-1`` ((4.7)) with Bayes risk
   ``n + sum_(i > r) delta_i^6`` ((4.8)), and the difference of the two risks is
@@ -31,33 +35,43 @@ Theorem 4.1 ``low_rank``, as in the paper. Both optimality statements are
 the paper's; the tests check them numerically rather than prove them.
 
 Derived here (not in the paper in this form): the Bayes risk of any matrix
-``A`` is ``tr[(H + Gamma^-1) (A C A' - A G Gamma - Gamma G' A' + Gamma)]`` with
-``C = G Gamma G' + Sigma`` [EQ-MEAS-FUS-142], which is evaluated in the
-module for an arbitrary matrix; the optimal map of Theorem 4.1 equals
-``sum_(i <= r) (1 + delta_i^2)^-1 w_i w_i' G' Sigma^-1`` because
-``v_i = Sigma^-1 G w_i / delta_i``; and the triplets are obtained from the
-``m x m`` eigenproblem of ``S_obs^-1 G Gamma G' S_obs^-T`` [EQ-MEAS-FUS-143].
+``A`` in the whitened form ``tr[(I + B'B)((A~ B - I)(A~ B - I)' + A~ A~')]``,
+``A~ = L^-1 A S``, ``B = S^-1 G L``, which is the sum of squares equal to
+``tr[(H + Gamma^-1) (A C A' - A G Gamma - Gamma G' A' + Gamma)]`` with
+``C = G Gamma G' + Sigma`` [EQ-MEAS-FUS-142] and does not cancel; the optimal
+map of Theorem 4.1 equals ``sum_(i <= r) (1 + delta_i^2)^-1 w_i w_i' G'
+Sigma^-1`` because ``B z_i = delta_i u_i`` gives ``Sigma^-1 G w_i = delta_i
+v_i``; and the triplets are taken from the singular value decomposition of
+``B`` itself, with no squaring [EQ-MEAS-FUS-143].
 The Mahalanobis identity ``E ||mu_post(y) - x||^2_(Gamma_post^-1) = n`` used
 in (4.5) and (4.8) is the paper's statement and is checked by the tests
 through the general risk.
 
-One threshold decides every rank question: a generalized eigenvalue
-``delta_i^2`` that does not exceed ``1e-12 * delta_1^2`` is set to zero and the
-direction is dropped; the risks, the maps and the counts all use that value.
-Ranks above the number of kept directions add nothing, and the full-rank map
-of either class is the exact posterior-mean map. When two kept eigenvalues are
-equal the maps of the paper are unique only in the sum over the tie (a rank
-that splits a tie depends on the eigensolver) while the risks do not change.
+No rank is decided by a threshold: every computed singular triplet is kept
+(``min(m, n)`` of them, the other ``delta_i`` are structural zeros), the closed
+risks sum the computed ``delta_i`` of the triplets not used, so a reported risk
+is the risk of the map that was built, and the maps of order ``min(m, n)`` or
+more are the exact posterior-mean map up to the accuracy of the singular value
+decomposition (the singular values of ``B`` are computed to a relative
+accuracy of about ``max(m, n)`` machine epsilons of the largest one; a
+``delta_i`` below that is rounding and contributes a coefficient of the same
+size). The count ``resolved`` uses ``delta_i^2 > 1`` on the computed values.
+When two eigenvalues are equal the maps of the paper are unique only in the
+sum over the tie (a rank that splits a tie depends on the solver) while the
+risks do not change.
 
 Not provided: a nonlinear forward map, a matrix-free operator, a non-Gaussian
 prior or noise law, and the low-rank posterior covariance itself (see
 :mod:`probstat.measurement.likelihood_subspace`). The routines are dense and
 cubic in the sizes; the number of parameters and the number of readings are
-each limited to 200, and the eigensolver is the cyclic Jacobi method of
-:func:`probstat.linalg.symmetric_eigen`.
+each limited to 200, and the decomposition is the one-sided Jacobi method of
+:func:`probstat.linalg.singular_value_decomposition` on the smaller side (a
+tall ``B`` is reduced by a QR factorization first, a wide one is transposed).
+The time of the pure-Python kernel is reported in ADR-0328.
 
 Tests: the closed risks equal the general risk of the constructed matrices at
-1e-10, equal seeded Monte Carlo averages within a few standard errors, no
+a relative 1e-9 (measured 1e-14), equal seeded Monte Carlo averages within
+a few standard errors, no
 random or perturbed rank-``r`` map has a lower risk, full rank equals the
 exact posterior mean, and the eigenvalues and directions equal those of
 :func:`probstat.measurement.likelihood_subspace.likelihood_informed_subspace_linear`.
@@ -79,11 +93,10 @@ from probstat.foundations import require_finite_real
 from probstat.linalg import (
     cholesky,
     cholesky_solve,
-    inverse_spd,
     matmul,
     matvec,
+    singular_value_decomposition,
     solve_lower,
-    symmetric_eigen,
     symmetrize,
     transpose,
 )
@@ -96,7 +109,6 @@ __all__ = [
 ]
 
 _MAX_DIMENSION = 200
-_NULL_TOLERANCE = 1e-12
 _KINDS = ("low_rank", "low_rank_update")
 
 
@@ -129,17 +141,21 @@ class LowRankMeanBasis:
 
     Attributes:
         delta: ``delta_1 >= ... >= delta_n >= 0``, the square roots of the
-            generalized eigenvalues of ``(H, Gamma^-1)``; entries beyond the
-            number of kept directions are zero.
-        prior_directions: ``w_i`` (``Gamma^-1``-orthonormal), one tuple per
-            kept direction.
-        data_directions: ``v_i`` with ``v_i' Sigma v_i = 1``, one tuple per
-            kept direction.
+            generalized eigenvalues of ``(H, Gamma^-1)`` as computed (the
+            singular values of ``B = S^-1 G L``); entries beyond the number
+            of triplets, ``min(m, n)``, are structural zeros.
+        prior_directions: ``w_i = L z_i`` (``Gamma^-1``-orthonormal), one
+            tuple per triplet.
+        data_directions: ``v_i = S^-T u_i`` with ``v_i' Sigma v_i = 1``, one
+            tuple per triplet, paired with ``w_i`` by ``B z_i = delta_i u_i``.
         forward: ``G``.
         noise_covariance: ``Sigma``.
         prior_mean: ``m_0``.
         prior_covariance: ``Gamma``.
         information_gain: ``G' Sigma^-1`` (``n x m``).
+        whitened_forward: ``B = S^-1 G L`` (``m x n``).
+        prior_factor: ``L`` with ``Gamma = L L'`` (lower Cholesky factor).
+        noise_factor: ``S`` with ``Sigma = S S'`` (lower Cholesky factor).
 
     References:
         [EQ-MEAS-FUS-143].
@@ -154,6 +170,9 @@ class LowRankMeanBasis:
     prior_mean: Vector
     prior_covariance: Matrix
     information_gain: Matrix
+    whitened_forward: Matrix
+    prior_factor: Matrix
+    noise_factor: Matrix
 
     @property
     def dimension(self) -> int:
@@ -169,11 +188,11 @@ class LowRankMeanBasis:
         return len(self.delta)
 
     @property
-    def kept(self) -> int:
-        """Return the number of directions with a positive ``delta``.
+    def triplets(self) -> int:
+        """Return the number of computed singular triplets.
 
         Returns:
-            The numerical rank of the prior-whitened forward map.
+            ``min(m, n)``; orders above it add nothing.
 
         References:
             [EQ-MEAS-FUS-143]. No mathematical equation is evaluated.
@@ -229,7 +248,7 @@ class LowRankMeanBasis:
 
         Returns:
             ``sum_(i <= r) delta_i / (1 + delta_i^2) w_i v_i'`` (``n x m``),
-            the sum running over the kept directions only.
+            the sum running over the computed triplets only.
 
         Raises:
             ValueError: If the order is out of range.
@@ -238,7 +257,7 @@ class LowRankMeanBasis:
             [EQ-MEAS-FUS-140], (4.4) of [REF-SPANTINI-ETAL-2015].
 
         """
-        r = min(self._check_rank(rank), self.kept)
+        r = min(self._check_rank(rank), self.triplets)
         n, m = self.dimension, len(self.forward)
         weights = [self.delta[i] / (1.0 + self.delta[i] ** 2) for i in range(r)]
         return tuple(
@@ -270,7 +289,7 @@ class LowRankMeanBasis:
             [EQ-MEAS-FUS-141], (2.9) of [REF-SPANTINI-ETAL-2015].
 
         """
-        r = min(self._check_rank(rank), self.kept)
+        r = min(self._check_rank(rank), self.triplets)
         n = self.dimension
         weights = [self.delta[i] ** 2 / (1.0 + self.delta[i] ** 2) for i in range(r)]
         return tuple(
@@ -290,6 +309,13 @@ class LowRankMeanBasis:
     def low_rank_update_matrix(self, rank: int | None = None) -> Matrix:
         """Return the optimal low-rank update map (Theorem 4.2).
 
+        The map ``Gamma_r G' Sigma^-1`` is evaluated without subtracting
+        from the prior: ``Gamma G' Sigma^-1 = sum_i delta_i w_i v_i'`` over
+        all triplets, so ``Gamma_r G' Sigma^-1 = sum_(i <= r) delta_i / (1 +
+        delta_i^2) w_i v_i' + sum_(i > r) delta_i w_i v_i'``. Forming
+        ``Gamma_r`` first would lose a relative ``eps delta_1^2`` in the
+        leading directions.
+
         Args:
             rank: The order ``r`` (default ``n``).
 
@@ -300,10 +326,28 @@ class LowRankMeanBasis:
             ValueError: If the order is out of range.
 
         References:
-            [EQ-MEAS-FUS-141], (4.7) of [REF-SPANTINI-ETAL-2015].
+            [EQ-MEAS-FUS-141], (4.7) of [REF-SPANTINI-ETAL-2015]. The triplet
+            form is derived here from ``B z_i = delta_i u_i``.
 
         """
-        return matmul(self.update_covariance(rank), self.information_gain)
+        r = min(self._check_rank(rank), self.triplets)
+        n, m = self.dimension, len(self.forward)
+        weights = [
+            self.delta[i] / (1.0 + self.delta[i] ** 2) if i < r else self.delta[i]
+            for i in range(self.triplets)
+        ]
+        return tuple(
+            tuple(
+                math.fsum(
+                    weights[i]
+                    * self.prior_directions[i][a]
+                    * self.data_directions[i][b]
+                    for i in range(self.triplets)
+                )
+                for b in range(m)
+            )
+            for a in range(n)
+        )
 
     def exact_matrix(self) -> Matrix:
         """Return the map of the exact posterior mean.
@@ -420,7 +464,10 @@ class LowRankMeanBasis:
 
         Returns:
             ``E ||A (y - G m_0) - (x - m_0)||^2`` in the norm of
-            ``Gamma_post^-1 = H + Gamma^-1``.
+            ``Gamma_post^-1 = H + Gamma^-1``, from the whitened sum of
+            squares ``tr[(I + B'B)((A~ B - I)(A~ B - I)' + A~ A~')]`` with
+            ``A~ = L^-1 A S``; every term is nonnegative, so the value is
+            not below ``n`` by cancellation.
 
         Raises:
             ValueError: If the matrix has the wrong shape or is not finite.
@@ -437,13 +484,24 @@ class LowRankMeanBasis:
             )
         if any(not math.isfinite(v) for row in a for v in row):
             raise ValueError("matrix must be finite")
-        g, gamma = self.forward, self.prior_covariance
-        precision = _precision(self)
-        ac = matmul(a, _data_covariance(g, gamma, self.noise_covariance))
-        acA = matmul(ac, transpose(a))
-        cross = matmul(a, matmul(g, gamma))
+        b_mat = self.whitened_forward
+        n_cols = [
+            solve_lower(self.prior_factor, tuple(a[i][j] for i in range(n)))
+            for j in range(m)
+        ]
+        left = tuple(tuple(n_cols[j][i] for j in range(m)) for i in range(n))
+        a_w = matmul(left, self.noise_factor)
+        prod = matmul(a_w, b_mat)
+        t = tuple(
+            tuple(prod[i][j] - (1.0 if i == j else 0.0) for j in range(n))
+            for i in range(n)
+        )
+        tt = matmul(t, transpose(t))
+        aa = matmul(a_w, transpose(a_w))
+        bt = transpose(b_mat)
+        btb = matmul(bt, b_mat)
         return math.fsum(
-            precision[i][j] * (acA[i][j] - cross[i][j] - cross[j][i] + gamma[i][j])
+            ((1.0 if i == j else 0.0) + btb[i][j]) * (tt[i][j] + aa[i][j])
             for i in range(n)
             for j in range(n)
         )
@@ -497,27 +555,6 @@ def _data_covariance(g: Matrix, gamma: Matrix, sigma: Matrix) -> Matrix:
     m = len(g)
     return symmetrize(
         tuple(tuple(gg[i][j] + sigma[i][j] for j in range(m)) for i in range(m))
-    )
-
-
-def _precision(basis: LowRankMeanBasis) -> Matrix:
-    """Return the posterior precision ``H + Gamma^-1``.
-
-    Args:
-        basis: The triplets with the problem matrices.
-
-    Returns:
-        The symmetric ``n x n`` matrix.
-
-    References:
-        [EQ-MEAS-FUS-142], (2.2) of [REF-SPANTINI-ETAL-2015].
-
-    """
-    n = basis.dimension
-    h = matmul(basis.information_gain, basis.forward)
-    inv = inverse_spd(basis.prior_covariance)
-    return symmetrize(
-        tuple(tuple(h[i][j] + inv[i][j] for j in range(n)) for i in range(n))
     )
 
 
@@ -579,10 +616,10 @@ def posterior_mean_low_rank(
 
     With ``Sigma = S S'`` and ``Gamma = L L'`` (Cholesky factors) the matrix
     ``B = S^-1 G L`` has the singular triplets ``(delta_i, u_i, z_i)``
-    (``B z_i = delta_i u_i``). The module diagonalizes ``B B'`` (``m x m``)
-    with the Jacobi eigensolver, keeps the eigenvalues above ``1e-12`` times
-    the largest, and sets ``v_i = S^-T u_i`` and ``w_i = Gamma G' v_i /
-    delta_i`` (which equals ``L z_i``).
+    (``B z_i = delta_i u_i``), computed by the one-sided Jacobi method on the
+    smaller side. The module sets ``v_i = S^-T u_i`` and ``w_i = L z_i``
+    (which equals ``Gamma G' v_i / delta_i`` for ``delta_i > 0``) and keeps
+    every triplet: no rank is decided by a threshold.
 
     Args:
         forward: ``G`` (``m x n``).
@@ -628,35 +665,30 @@ def posterior_mean_low_rank(
     cols = [
         solve_lower(lower_noise, tuple(gl[i][j] for i in range(m))) for j in range(n)
     ]
-    bbt = symmetrize(
-        tuple(
-            tuple(
-                math.fsum(cols[k][a] * cols[k][b] for k in range(n)) for b in range(m)
-            )
-            for a in range(m)
-        )
-    )
-    values, vectors = symmetric_eigen(bbt)
-    order = sorted(range(m), key=lambda i: -values[i])
-    top = values[order[0]]
-    kept = [i for i in order if values[i] > _NULL_TOLERANCE * top and values[i] > 0.0]
-    kept = kept[:n]
-    gt = transpose(g)
-    deltas: list[float] = []
+    b_mat = tuple(tuple(cols[j][a] for j in range(n)) for a in range(m))
+    svd = singular_value_decomposition(b_mat)
+    deltas = list(svd.singular_values)
     w_list: list[Vector] = []
     v_list: list[Vector] = []
-    for i in kept:
-        delta = math.sqrt(values[i])
-        u = tuple(vectors[k][i] for k in range(m))
-        v = _solve_upper_transpose(lower_noise, u)
-        w = tuple(x / delta for x in matvec(gamma, matvec(gt, v)))
-        deltas.append(delta)
-        w_list.append(w)
-        v_list.append(v)
+    for i in range(len(deltas)):
+        z = tuple(svd.v[k][i] for k in range(n))
+        u = tuple(svd.u[k][i] for k in range(m))
+        w_list.append(matvec(lower, z))
+        v_list.append(_solve_upper_transpose(lower_noise, u))
     deltas.extend([0.0] * (n - len(deltas)))
     info = _information_gain(g, lower_noise)
     return LowRankMeanBasis(
-        tuple(deltas), tuple(w_list), tuple(v_list), g, sigma, m0, gamma, info
+        tuple(deltas),
+        tuple(w_list),
+        tuple(v_list),
+        g,
+        sigma,
+        m0,
+        gamma,
+        info,
+        b_mat,
+        lower,
+        lower_noise,
     )
 
 
