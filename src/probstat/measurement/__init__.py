@@ -393,6 +393,11 @@ from .consensus_correlated import (
     correlated_consensus,
     group_effect_covariance,
 )
+from .consensus_group_reml import (
+    GroupCorrelationFit,
+    fit_group_correlation_consensus,
+    group_restricted_loglikelihood,
+)
 from .consistency import (
     ConsistencyTest,
     GlsFusion,
@@ -970,6 +975,12 @@ from .msa_destructive_operators import (
     DestructiveOperatorStudy,
     destructive_operator_study,
     simulate_destructive_operator_study,
+)
+from .msa_destructive_intervals import (
+    DestructiveIntervalCoverage,
+    DestructiveOperatorIntervals,
+    destructive_operator_intervals,
+    simulate_destructive_interval_coverage,
 )
 from .msa_ext import (
     ChartConstants,
@@ -2371,6 +2382,9 @@ __all__ = [
     "CorrelatedConsensus",
     "correlated_consensus",
     "group_effect_covariance",
+    "GroupCorrelationFit",
+    "fit_group_correlation_consensus",
+    "group_restricted_loglikelihood",
     "DestructiveGaugeStudy",
     "DestructiveIntervals",
     "NestedIntervals",
@@ -2383,6 +2397,10 @@ __all__ = [
     "DestructiveOperatorStudy",
     "destructive_operator_study",
     "simulate_destructive_operator_study",
+    "DestructiveIntervalCoverage",
+    "DestructiveOperatorIntervals",
+    "destructive_operator_intervals",
+    "simulate_destructive_interval_coverage",
     "NestedRemlFit",
     "NestedRemlStudy",
     "fit_nested_reml",
