@@ -1584,6 +1584,88 @@ the mathematics re-derived.
   `optimal_checked_age`, `simulate_checked_age_replacement`; equal to the
   classical age replacement for continuous checks), with EQ-MEAS-TRC-060 to
   EQ-MEAS-TRC-063.
+- `measurement.attitude_trajectory` and `measurement.posix_time_zone`
+  (experimental): a frame whose Z-Y-X attitude angles are polynomials in time
+  with uncertain coefficients (`AttitudePolynomial`), the rotated vector with
+  its first-order covariance at a time, the equivalent small-angle covariance
+  and the angular velocity in the target or the source frame with its
+  covariance (`rotate_at_time`, `attitude_error_covariance`,
+  `angular_velocity_at`), equal to the static first-order function at 6.7e-16
+  and with a covariance error that falls by 4.00 per halving of the coefficient
+  scale against exact quadrature; and daylight-saving rules from POSIX
+  time-zone strings with the `Mm.w.d`, `Jn` and `n` date forms
+  (`parse_posix_tz`, `PosixTimeZone`, `TransitionRule`), the offset in force at
+  an instant, the transitions of a year and the conversion of a local reading to
+  UTC with ambiguous and nonexistent readings flagged (`local_to_utc`,
+  `LocalResolution`), equal to the standard library `zoneinfo` at 1852592 hourly
+  comparisons for Berlin, Dublin, London, Athens, New York, Sydney, Auckland and
+  Nuuk over the years their rule holds and to a day-by-day evaluation of every
+  date form (ADR-0272, derived here with the grammar and date forms classical
+  and not read, no novelty claim).
+- **Unbalanced operator layouts of a destructive study and nested layouts of any depth** (experimental, ADR-0273). `measurement.msa_operator_layouts`: operators crossed with batches and parts nested in batches with any counts per operator and batch (empty cells allowed) fitted by restricted maximum likelihood on the cell means and the within-cell sum of squares, with the score, expected information, Fisher scoring, boundary estimates and log-scale Wald intervals (`fit_unbalanced_operator_reml`), an ANOVA-type estimator from reductions in sums of squares with exact expected values (`unbalanced_operator_anova`), a seeded bias and coverage study (`simulate_unbalanced_operator_layout`), and the expected mean squares, moment components, exact variances, Satterthwaite degrees of freedom and intervals of a balanced nested layout with any number of stages (`multistage_nested_study`, `multistage_expected_mean_squares`), equal to the three-stage ANOVA at three stages (EQ-MEAS-MSA-060 to 065).
+- **Informative dropout in the unbalanced power simulation and a
+  universal-inference e-process** (experimental, ADR-0274).
+  `design.mixed_power_informative`: a selection model whose loss probability
+  depends on the unobserved current response (`InformativeDropout`), the
+  exact probability that a visit is observed and the exact mean and variance
+  of the retained size (`observation_probabilities`,
+  `expected_retained_size`), and the simulated power and bias of the arm
+  contrast under the REML or GLS analysis that assumes missingness at random,
+  with Monte Carlo standard errors and exact equality with the
+  missing-at-random simulation when the dependence is zero
+  (`simulate_informative_dropout_power`) [EQ-MEAS-PLAN-080,
+  EQ-MEAS-PLAN-081]. `design.universal_inference_t`: the running
+  likelihood-ratio e-process of universal inference for a normal mean with
+  unknown variance with its anytime-valid test and p-value
+  (`universal_t_log_e_process`, `universal_t_e_process`), the closed-form
+  confidence sequence (`universal_t_confidence_sequence`) and a seeded
+  comparison with the scale-invariant t sequence
+  (`simulate_universal_t_study`) [EQ-MEAS-PLAN-082, EQ-MEAS-PLAN-083,
+  EQ-MEAS-PLAN-084].
+- `measurement.timing_transient`: the effect of a delay common to all samples and of white jitter on the parameters fitted from a sampled step response of a first-order system or an underdamped second-order system (Gauss-Newton fit, first-order covariance and order-two bias through the timing sensitivities, `step_response`, `step_response_sensitivities`, `fit_step_response`, `step_timing_effect`, `StepTimingEffect`), and the delay between a reference record and a delayed noisy copy by maximizing the band-limited cross-correlation with its Fisher and curvature standard uncertainties and the effect of the estimated delay on a fitted gain (`estimate_delay`, `band_limited_correlation`, `fitted_gain`, `delay_gain_effect`, `DelayEstimate`, `DelayGainEffect`), checked by exact shifting, dense finite-difference Jacobians, Gauss-Hermite quadrature, an independent Runge-Kutta integration and seeded simulation (ADR-0275, EQ-MEAS-SIG-110 to -114).
+- Global consumer's and producer's risks of an ellipsoidal acceptance region
+  in three or more components, by a polar cubature over the acceptance
+  ellipsoid with the conformance probability of each reading from a shared
+  chi-square mixture, and the guard band (a scaling of the acceptance
+  ellipsoid) that meets a target consumer's risk, with the cubature error
+  reported and not bounded, equal to the scalar global risks and the stored
+  values of FX-14-GLOBAL-RISK at one component and checked against the ellipse
+  integral at two, a noncentral chi-square integral for concentric spheres and
+  a seeded simulation (`risk.conformity_ellipsoid_global`, ADR-0276), and the
+  probability that a lot is accepted and the consumer's and producer's lot
+  risks when the measurement error is Student-t, rectangular or a scale
+  mixture, for an exchangeable normal process, by one-dimensional quadratures
+  over the item and the common factor, equal to the single-item and
+  normal-error results and to the normal limit as the degrees of freedom grow
+  (`risk.conformity_lot_nonnormal`, ADR-0276).
+- `measurement.cubature_seventh_degree` and `measurement.nonstationary_correlation`: a
+  fully symmetric cubature rule for Gaussian integrals that is exact for every monomial
+  of total degree at most seven in one to six dimensions (all 1716 monomials at six
+  dimensions, largest relative error 2.4e-15, not exact at degree eight), equal to the
+  four-point Gauss-Hermite rule in one dimension, with the mean, covariance and
+  cross-covariance of a nonlinear map checked against closed forms, dense tensor
+  Gauss-Hermite quadrature and seeded Monte Carlo, and a squared-exponential correlation
+  with an input-dependent length scale (the Gibbs form, equal to the stationary builder
+  at a constant length to 1e-12 and a Gram matrix of normal densities checked by
+  numerical integration) and a stationary correlation of warped inputs, both positive
+  semidefinite on random point sets, with the posterior of a field under each builder
+  equal to dense Gaussian conditioning to 1e-14 and seeded coverage 0.953 and 0.947
+  (ADR-0277).
+- `filtering.state_space_observation_information` and
+  `design.nested_gain_control` (experimental): the exact Fisher information,
+  score and log-likelihood of parameters in the observation matrix and the
+  prior mean and covariance of a linear Gaussian state-space model, together
+  with the transition and the covariances (`StateSpaceObservationModel`,
+  `ModelDerivatives`), equal to the dense stacked Gaussian information to
+  3.2e-16 on four cases and to the transition-and-noise result for constant
+  `H`, `m_0` and `P_0`; and the nested expected-information-gain estimator with
+  randomized lattice or Halton points in the outer and the inner loop and an
+  outer or matched control variate from the exact gain of the linearized model
+  (`linearize_experiment`, `nested_eig_with_control`,
+  `variance_reduction_study`), equal to `nested_monte_carlo_eig` with plain
+  draws and zero coefficient, exact in a linear model with the matched control,
+  and with measured variance ratios of 0.215 and 0.053 on a decay model
+  (ADR-0278, derived here, no novelty claim).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle

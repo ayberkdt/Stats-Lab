@@ -534,7 +534,13 @@ through the inverse study and rounded aging readings, errors in gain-matrix
 references and estimated prior scales, A- and I-optimal split plots and three
 strata, the two-sided CUSUM and an AR(1) baseline, posterior sensitivity and
 bias dynamics, a gain with an unknown noise scale and changeover costs, and a
-cure fraction with checked replacement (sections 137 to 143).
+cure fraction with checked replacement (sections 137 to 143), and moving
+attitudes and time-zone rules, unbalanced and deep nested gauge layouts,
+informative dropout and a universal-inference e-process, timing errors in
+transients and an estimated delay, global risks of ellipsoidal regions and
+non-normal lot risks, a degree-seven cubature rule and non-stationary
+correlation, and the information of observation and prior parameters with a
+controlled nested gain estimator (sections 144 to 150).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

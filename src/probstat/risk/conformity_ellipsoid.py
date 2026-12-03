@@ -30,9 +30,9 @@ region from the law and to the condition number of ``L' S L``; when
 ``max_terms`` runs out the result says ``converged = False`` with the
 remaining bound, and the probability is then not reliable.
 
-Global risks of an ellipsoidal acceptance region are not provided: the joint
-probability ``P(accept and conform)`` is a ``k``-dimensional integral that
-this module does not evaluate.
+Global risks of an ellipsoidal acceptance region are not evaluated here: the
+joint probability ``P(accept and conform)`` is a ``k``-dimensional integral,
+evaluated in :mod:`probstat.risk.conformity_ellipsoid_global`.
 
 References:
     [EQ-MEAS-CONF-060], [EQ-MEAS-CONF-061], [REF-JCGM-106-2012, Section 9.4],

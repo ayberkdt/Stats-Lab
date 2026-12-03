@@ -41,7 +41,8 @@ No filtering of a non-periodic record or band-limited interpolation of a
 record with a leakage is attempted.
 
 The time unit is whatever the caller uses; ``sd`` and the derivatives must be
-in the same unit. Nothing here estimates the delay.
+in the same unit. Nothing here estimates the delay; see
+:mod:`probstat.measurement.timing_transient` for that.
 
 Complexity: ``O(N^2 K^2)`` for the exact covariance of ``N`` times and ``K``
 components, ``O(N^2)`` for the first- and second-order covariance and for the

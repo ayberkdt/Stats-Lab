@@ -10029,7 +10029,7 @@ jk.upper[32]  # 4.94876
 
 ## 135. Ellipsoidal tolerance regions in three components and whether to read again
 
-A position, an orientation error or a vector of coefficients has a tolerance region that is an ellipsoid, not a box. For a normal true value in `k` components the probability of the region is the distribution function of a quadratic form in normal variables: with the shape matrix `M = L L'` the map `u = L'(x - c)` turns the ellipsoid into a ball about the origin for a normal law of covariance `L' S L`, and a non-negative mixture of chi-square laws with a bounded truncation error gives its probability [EQ-MEAS-CONF-060]. `ellipsoid_probability` returns the value with the bound and the number of terms; at `k = 2` it equals the ellipse integral of section 120 and for a sphere with a centred isotropic law it is a chi-square distribution function. The series needs more terms for an elongated region and for a region far from the law, and `converged` is false when the term limit is reached first, so a far region is flagged and not returned as a silent zero. `ellipsoid_specific_risk` then gives the specific consumer's and producer's risks of one reading from the posterior of the true value, flat or with a normal prior [EQ-MEAS-CONF-061]; the acceptance ellipsoid only sets the flag `accepted`, and the global risks of an ellipsoidal acceptance region are not computed.
+A position, an orientation error or a vector of coefficients has a tolerance region that is an ellipsoid, not a box. For a normal true value in `k` components the probability of the region is the distribution function of a quadratic form in normal variables: with the shape matrix `M = L L'` the map `u = L'(x - c)` turns the ellipsoid into a ball about the origin for a normal law of covariance `L' S L`, and a non-negative mixture of chi-square laws with a bounded truncation error gives its probability [EQ-MEAS-CONF-060]. `ellipsoid_probability` returns the value with the bound and the number of terms; at `k = 2` it equals the ellipse integral of section 120 and for a sphere with a centred isotropic law it is a chi-square distribution function. The series needs more terms for an elongated region and for a region far from the law, and `converged` is false when the term limit is reached first, so a far region is flagged and not returned as a silent zero. `ellipsoid_specific_risk` then gives the specific consumer's and producer's risks of one reading from the posterior of the true value, flat or with a normal prior [EQ-MEAS-CONF-061]; the acceptance ellipsoid only sets the flag `accepted`; the global risks of an ellipsoidal acceptance region are in section 148.
 
 The second question is scalar. After a first reading the item is accepted or rejected, or one more reading is bought and the decision is taken on the posterior after both; with a flat prior and equal noise levels that posterior mean is the mean of the two readings. The expected cost of reading again is one integral over the predictive law of the second reading, cut where the action changes [EQ-MEAS-CONF-062], and the first readings at which it pays, with the value of the option under a normal prior, follow from the gain [EQ-MEAS-CONF-063]. The specification may be open at one end. For a two-sided interval the results equal the bivariate normal closed form of `two_sided_retest_value` to rounding.
 
@@ -10806,7 +10806,588 @@ best.at_check  # False
 optimal_checked_age(0.0, 2.0, 2.5, costs).age  # 0.900166
 ```
 
-## 144. How the numbers in this guide are checked
+## 144. Attitude angles that change with time, and daylight-saving rules from POSIX strings
+
+A frame does not always hold one attitude. Here the three Z-Y-X angles (yaw,
+pitch, roll) of `source -> target` are polynomials in `t - epoch`, and the
+coefficients have a joint normal law that the caller supplies, for example from
+a fit [EQ-MEAS-TIME-070]. At a time `t` the rotated vector is `y = R(t) x`, and
+a change `da` of the angles rotates the frame by the small angle `E da` with
+the kinematic matrix `E` of the angles, so the Jacobian with respect to the
+coefficients is `-[y]x E T` and the covariance is `J Sigma J^T + R S_x R^T`
+[EQ-MEAS-TIME-071]. The same matrix gives the angular velocity `omega = E a'`,
+in the target frame (`R' R^T`) or the source frame (`R^T R'`), and its
+first-order covariance [EQ-MEAS-TIME-072]. Everything is first order: against
+exact quadrature over the coefficients the relative error of the covariance
+fell by a factor of 4.00 when the coefficient scale was halved. At any time the
+result equals the static `rotate_with_attitude_uncertainty` with the
+covariance that `attitude_error_covariance` gives, and the Z-Y-X angles lose
+meaning near a pitch of plus or minus 90 degrees (`gimbal_margin`).
+
+A POSIX `TZ` string `std offset dst [offset],start[/time],end[/time]` gives the
+daylight-saving rule of a zone. The three date forms `Mm.w.d`, `Jn` and `n`,
+the defaults and the grammar are classical and were not read from the standard
+[EQ-MEAS-TIME-073]. The start instant reads the clock in standard time and the
+end instant in daylight time, and the offset in force is set by the last
+transition at or before the instant [EQ-MEAS-TIME-074]. A local reading has
+zero, one or two UTC instants: `local_to_utc` flags the readings that the clock
+skips (nonexistent) or repeats (ambiguous) and returns the instants by `fold`,
+as PEP 495 does [EQ-MEAS-TIME-075]. The time is POSIX seconds, without leap
+seconds, and the rule is applied to every year, so a zone whose rule changed
+matches the tz database only from the year the rule began.
+
+```python
+from probstat.measurement import (
+    AttitudePolynomial,
+    FramedVector,
+    angular_velocity_at,
+    local_to_utc,
+    parse_posix_tz,
+    rotate_at_time,
+    unix_seconds_from_civil,
+)
+
+att = AttitudePolynomial(
+    "body",
+    "ned",
+    ((0.4, 0.15), (0.3, -0.1), (-0.5, 0.2)),
+    covariance=tuple(
+        tuple(1e-4 if i == j else 0.0 for j in range(6)) for i in range(6)
+    ),
+    epoch=1.0,
+)
+vec = FramedVector((1.2, -0.7, 0.5), "body", "m")
+y = rotate_at_time(att, vec, 2.5).vector
+omega = angular_velocity_at(att, 2.5)
+us = parse_posix_tz("EST5EDT,M3.2.0,M11.1.0")
+start = unix_seconds_from_civil(2024, 3, 10, 7)
+gap = local_to_utc(us, 2024, 3, 10, 2, 30)
+overlap = local_to_utc(us, 2024, 11, 3, 1, 30)
+y.values[0]  # 1.38175
+y.covariance[0][0]  # 9.48558e-05
+omega.values[2]  # 0.120112
+omega.covariance[2][2]  # 0.000114943
+us.utc_offset(start - 1)  # -18000
+us.utc_offset(start)  # -14400
+gap.status  # 'nonexistent'
+overlap.status  # 'ambiguous'
+overlap.choose(1) - overlap.choose(0)  # 3600
+us.abbreviation(start)  # 'EDT'
+```
+
+## 145. Operator layouts with unequal counts, and nested layouts of any depth
+
+The destructive operator layout of section 117 assumes that every operator reads the same number of parts of every batch. With unequal counts `n_ij` (a count of zero is a cell that was not run) the readings are `y_ijk = mu + O_i + B_j + (OB)_ij + w_ijk`, and the mean squares of the balanced analysis are no longer independent chi-square variables. The restricted likelihood is written on the cell means and the within-cell sum of squares: the within-cell contrasts are `N - C` independent variables of variance `sigma_w^2` and the cell means have covariance `G = sigma_O^2 Z_O Z_O' + sigma_B^2 Z_B Z_B' + sigma_OB^2 I + sigma_w^2 diag(1 / n_c)` [EQ-MEAS-MSA-060]. `fit_unbalanced_operator_reml` moves the log variances by Fisher scoring with the expected information `tr(P G_k P G_l) / 2` and fixes a component that reaches zero on the boundary [EQ-MEAS-MSA-061]; the estimates equal the balanced moment estimators when the layout is balanced and none is negative. `unbalanced_operator_anova` is the alternative that needs no iteration: each main effect is the reduction in the sum of squares over a fit that already has the other main effect, the interaction is the reduction over the additive fit, and equating each sum of squares to its exact expectation gives a linear system for the components [EQ-MEAS-MSA-062]. It is unbiased and can be negative, REML cannot. When every batch is read by one operator only, the batch and interaction components cannot be told apart and the fit is refused; leave the interaction out to fit batches nested in operators, which is the three-stage nested layout of section 100.
+
+A balanced nested layout with `s` stages has `a_l` units of stage `l` in each unit of stage `l - 1` and the last stage are replicates. The mean square of stage `l` has expectation `sum_(m >= l) c_m sigma_m^2` with `c_m = a_(m+1) ... a_s`, so `sigma_l^2 = (MS_l - MS_(l+1)) / c_l` and the last component is `MS_s` [EQ-MEAS-MSA-063]. Because the mean squares are independent the variance of each estimator, and with it the Satterthwaite degrees of freedom `2 sigma_l^4 / Var`, are exact at known variances; `multistage_nested_study` gives the observed degrees of freedom and an interval for every component [EQ-MEAS-MSA-064]. The degrees of freedom of a difference of mean squares are small when the stage has few units: in the example below the second stage has about 2.4 observed degrees of freedom. At three stages the study equals `nested_gauge_study`. Simulation of 150 unbalanced data sets showed REML Wald intervals that are conservative when a component has few units and estimates on the boundary in a fifth of the sets [EQ-MEAS-MSA-065].
+
+```python
+import random
+
+from probstat.measurement import (
+    fit_unbalanced_operator_reml,
+    multistage_nested_study,
+    unbalanced_operator_anova,
+)
+
+rng = random.Random(1)
+counts = [[2, 3, 1, 2], [1, 2, 2, 0], [3, 0, 2, 2]]
+op_effect = [rng.gauss(0, 1.5) for _ in counts]
+batch_effect = [rng.gauss(0, 2.0) for _ in counts[0]]
+
+
+def cell(i, j, n):
+    shared = 10 + op_effect[i] + batch_effect[j] + rng.gauss(0, 0.8)
+    return [shared + rng.gauss(0, 1.0) for _ in range(n)]
+
+
+y = [[cell(i, j, n) for j, n in enumerate(row)] for i, row in enumerate(counts)]
+reml = fit_unbalanced_operator_reml(y)
+anova = unbalanced_operator_anova(y)
+reml.estimates["operator"]  # 1.87931
+reml.estimates["batch"]  # 0.966977
+reml.estimates["within"]  # 0.423417
+reml.boundary  # ()
+reml.log_se["within"]  # 0.44667
+anova.components["batch"]  # 1.20378
+anova.negative_components  # ()
+
+stages = [3, 2, 2, 2]
+variances = [3.0, 1.5, 0.8, 0.5]
+
+
+def build(depth, base):
+    out = []
+    for _ in range(stages[depth]):
+        value = base + rng.gauss(0, variances[depth] ** 0.5)
+        out.append(value if depth == 3 else build(depth + 1, value))
+    return out
+
+
+y4 = build(0, 5.0)
+study = multistage_nested_study(y4, names=["site", "day", "run", "repeatability"])
+study.degrees_of_freedom  # (2, 3, 6, 12)
+study.coefficients  # (8, 4, 2, 1)
+study.components[0]  # 2.35251
+study.components[3]  # 0.423856
+study.satterthwaite_dof[1]  # 2.43607
+study.expected_dof(variances)[1]  # 1.59257
+study.component_variances(variances)[1]  # 2.82563
+study.component_intervals()["run"].upper  # 22.6322
+```
+
+## 146. Informative dropout and a universal-inference e-process for a normal mean
+
+Dropout is not always driven by what was seen. A sensor that is taken out of
+service when it reads high is lost *because of* the value it would have
+shown. `InformativeDropout` is a selection model for this case: a unit that
+was observed through visit `j - 1` is lost before visit `j` with probability
+`expit(a + b y_{j-1} + g y_j + c arm)`, where `y_j` is the response it would
+show and is never seen when it is lost [EQ-MEAS-PLAN-080]. With `g = 0` the
+rule is the missing-at-random rule of `MarDropout` and the simulation
+equals `simulate_unbalanced_mixed_power` for the same seed in every field.
+`observation_probabilities` and `expected_retained_size` give the exact
+probability that a visit is observed and the exact mean and variance of the
+retained size by Gauss-Hermite quadrature, so the seeded dropout rate can be
+checked against its expectation. `simulate_informative_dropout_power` then
+analyses the retained data as if the loss were at random (REML or the GLS z
+test) and reports the power, the bias of the arm contrast against its true
+value and the retained size, each with its Monte Carlo standard error
+[EQ-MEAS-PLAN-081]. Under a positive `g` the contrast is biased and the
+power is lost with the data.
+
+For a normal mean with unknown variance, `universal_t_log_e_process` is the
+running likelihood-ratio e-value of universal inference (the construction is
+classical, the normal-model forms are derived here): the likelihood of each
+reading at an estimate computed from the earlier readings, over the
+likelihood of all readings maximised over the null [EQ-MEAS-PLAN-082]. It
+is bounded by a martingale with mean one, so stopping at `1/alpha` has type
+I error at most `alpha` at any stopping time for every unknown variance, and
+`min(1, 1/max E)` is an anytime-valid p-value. Because the maximised null
+likelihood is quadratic in the null mean, the confidence sequence is the
+closed-form interval `universal_t_confidence_sequence` [EQ-MEAS-PLAN-083].
+The estimate that is plugged in has to be learned, so the sequence is wider
+and slower than the scale-invariant t sequence of `gaussian_t_confidence_sequence`
+in the seeded comparison below [EQ-MEAS-PLAN-084]; its advantage is that it
+needs no reduced filtration and extends to any family with a computable
+null maximum.
+
+```python
+from probstat.design import (
+    InformativeDropout,
+    expected_retained_size,
+    observation_probabilities,
+    simulate_informative_dropout_power,
+    simulate_universal_t_study,
+    universal_t_confidence_sequence,
+    universal_t_e_process,
+    universal_t_log_e_process,
+)
+
+control = (2, 3, 5, 4, 3, 2, 5)
+treated = (4, 2, 5, 3, 5, 3, 4)
+rule = InformativeDropout(-1.2, 0.0, 0.3, 1.0)
+observation_probabilities(4, 1, rule, 1.0, 1.0, 1.5, trend=0.2)[3]  # 0.0629404
+expected_retained_size(control, treated, rule, 1.0, 1.0, 1.5, trend=0.2).mean  # 26.1026
+run = simulate_informative_dropout_power(
+    control,
+    treated,
+    1.0,
+    1.0,
+    1.5,
+    trend=0.2,
+    dropout=rule,
+    analysis="known",
+    replications=3000,
+    seed=1,
+)
+run.run.mean_observations  # 26.1093
+run.run.power.power  # 0.539667
+run.run.power.mcse  # 0.00909994
+run.bias  # -0.069185
+run.bias_mcse  # 0.01234
+
+x = [0.9, 1.4, 0.2, 1.1, 0.7, 1.6, 0.4, 1.2]
+universal_t_log_e_process(x, 0.0, prior_scale=1.0)[-1]  # 3.96909
+process = universal_t_e_process(x, null_mean=0.0, alpha=0.05)
+process.stop_index  # 8
+process.anytime_p_value  # 0.0188906
+cs = universal_t_confidence_sequence(x, 0.05)
+cs.interval()[0]  # 0.134492
+cs.interval()[1]  # 1.74051
+study = simulate_universal_t_study(0.5, 0.0, 1.0, 60, replications=1000, seed=32)
+study.universal_rejection_rate  # 0.441
+study.t_rejection_rate  # 0.792
+study.rejection_mcse  # 0.0157009
+study.universal_mean_width  # 1.02777
+study.t_mean_width  # 0.751898
+```
+
+The retained size of 26.1 of 50 planned observations is the exact mean
+(26.1026) to within its standard error 0.0659, and the bias of -0.069 is
+more than five standard errors from zero, which the same design with `g = 0`
+does not show (0.0043 with MCSE 0.0121).
+
+## 147. The timing effect on a fitted transient and an estimated delay between records
+
+A step response sampled with a timing error is fitted with the nominal times, so the error moves the fitted parameters. `step_timing_effect` carries a delay `d` common to all samples and independent jitter `j_n` through the least-squares fit of a first-order response (`g`, `tau`) or an underdamped second-order response (`g`, `omega_n`, `zeta`). With `L = (J'J)^-1 J'` and the time derivative `f'` of the response the covariance of the parameters is `L C L'` with `C = s_d^2 f' f'^T + s_j^2 diag(f'^2)`; at order two the bias adds the mean of the second-order sample effect, the curvature of the model and the movement of the Jacobian [EQ-MEAS-SIG-111]. The responses and their derivatives are in [EQ-MEAS-SIG-110]. The covariance is first order in the timing error and the response must be smooth at the sampling times (the first sample well after the step); only `0 < zeta < 1` is supported.
+
+`estimate_delay` takes a periodic band-limited reference and a delayed noisy copy (a whole number of cycles, no content at the Nyquist bin, no noise in the reference). The least-squares delay maximizes the band-limited cross-correlation `C(D)`, which interpolates the circular cross-correlation exactly between samples; the search starts at an oversampled grid of lags and ends with Newton iteration on `C'` [EQ-MEAS-SIG-112]. Because the shift is orthogonal (`sum x x' = 0`) the information matrix of the delay and the gain is diagonal, which gives the Fisher standard uncertainty `sigma / (a sqrt(sum x'^2))` and the equal curvature form `sigma / sqrt(a (-C''))` [EQ-MEAS-SIG-113]. The estimated delay does not enter the first-order variance of the gain, only an order-two bias `sigma^2 / (2 a sum x^2)` when both come from the same copy, whereas a delay from independent data with error `s` lowers the gain by the loss factor `sum |X_k|^2 exp(-omega_k^2 s^2 / 2) / sum |X_k|^2` [EQ-MEAS-SIG-114]. The delay is defined modulo the record length and a single dominant maximum is assumed.
+
+```python
+import math
+
+from probstat.measurement import (
+    delay_gain_effect,
+    estimate_delay,
+    fit_step_response,
+    fitted_gain,
+    step_response,
+    step_timing_effect,
+)
+
+times = tuple(0.01 * i for i in range(1, 31))
+effect = step_timing_effect(
+    "first_order",
+    times,
+    (2.0, 0.05),
+    sd_delay=0.003,
+    sd_jitter=0.003,
+    step=1.5,
+    order=2,
+)
+effect.standard_deviation  # (0.0126399, 0.00402372)
+effect.bias  # (0.0011918, 0.000246228)
+effect.delay_sensitivity  # (-3.76319, -1.26365)
+record = step_response("first_order", [t + 0.002 for t in times], (2.0, 0.05), step=1.5)
+fit_step_response(
+    "first_order", times, record, (2.0, 0.05), step=1.5
+).theta  # (1.99283, 0.0475323)
+n, dt = 64, 0.01
+w = 2.0 * math.pi / (n * dt)
+x = [
+    math.sin(3 * w * i * dt + 0.4) + 0.6 * math.cos(7 * w * i * dt - 0.3)
+    for i in range(n)
+]
+y = [
+    1.7
+    * (
+        math.sin(3 * w * (i * dt - 0.0137) + 0.4)
+        + 0.6 * math.cos(7 * w * (i * dt - 0.0137) - 0.3)
+    )
+    for i in range(n)
+]
+found = estimate_delay(x, y, dt, noise_sd=0.25)
+found.delay  # 0.0137
+found.gain  # 1.7
+found.information_sd  # 0.000513037
+found.curvature_sd  # 0.000513037
+fitted_gain(x, y, dt, 0.0137 + 0.004)  # 1.67444
+gain_effect = delay_gain_effect(x, dt, 1.7, 0.25, delay_sd_external=0.004)
+gain_effect.gain_sd  # 0.0378962
+gain_effect.joint_bias  # 0.000422389
+gain_effect.loss_factor  # 0.9851
+```
+
+## 148. Global risks of an ellipsoidal acceptance region and lot risks with a non-normal error
+
+The specific risks of one reading in three or more components (section 135)
+left the global risks open: the probability that an item is both accepted and
+conforming is a `k`-dimensional integral over the accepted readings of the
+specific conformance probability. `ellipsoid_global_risks` evaluates it for a
+tolerance ellipsoid `T` and an acceptance ellipsoid `A`, with a normal prior on
+the true value and a normal error [EQ-MEAS-CONF-070]. `P(accept)` and
+`P(conform)` are the ellipsoid probabilities of the chi-square mixture; the
+joint probability is integrated over `A` in polar form (a Gauss-Legendre rule
+in the radius, Gauss rules in the cosines of the colatitudes and an equally
+spaced rule in the last angle), and the conformance probability at every node
+reuses one eigen-decomposition and one set of chi-square values, because the
+posterior covariance does not depend on the reading (derived here; the Gauss
+rule for the Gegenbauer weight is classical and was not read, and the tests
+check it by the area and the moments of the sphere). The consumer's risk is
+`P(accept) - P(accept and conform)` and the producer's is
+`P(conform) - P(accept and conform)`. The result reports `cubature_check`,
+which only sees the smooth density and can be far below the real error, and,
+on request, `error_estimate` from a rule with three quarters of the nodes. A
+measurement error that is narrow against the region makes the conformance
+probability change sharply near the tolerance boundary, so such a problem
+needs higher orders; raise them until the estimate is small enough. The cost
+grows with the colatitude order to the power `k - 2`, and the rule is not
+meant for more than five components.
+
+The guard band is a scaling `g` of the semi-axes of the acceptance ellipsoid.
+The consumer's risk increases and the producer's risk decreases strictly with
+`g`, so the scale that meets a target consumer's risk is the root of a monotone
+function, found by Brent's method [EQ-MEAS-CONF-071]; a target above the risk
+`1 - P(conform)` of accepting everything is refused. In one component the
+results are those of `global_conformity_risks`.
+
+A lot of `k` items has true values that are exchangeable normal with a common
+correlation `rho` and readings with independent errors of one law, known up to
+its standard deviation: Student-t, rectangular, normal or a scale mixture.
+Given the common factor of the process the items are independent, so the lot
+probabilities are integrals over that factor of the `k`-th power of a
+one-dimensional integral over the true value of one item
+[EQ-MEAS-CONF-072]. `lot_risks_nonnormal` returns the probability that the lot
+is accepted, the probability that every item conforms and the consumer's and
+producer's lot risks [EQ-MEAS-CONF-073]. A Student-t error with fixed standard
+deviation tends to the normal error as its degrees of freedom grow, with a
+difference of order `1 / nu`; a rectangular error is bounded, so a reading
+cannot come from a true value farther away than its half-width, and the
+consumer's risk is exactly zero when the acceptance limits lie that far inside
+the tolerance limits. The common-factor model is exact for an exchangeable
+process correlation and independent errors; correlated errors or other
+correlation structures keep using `lot_global_risks` for a normal error.
+
+```python
+from probstat.risk import (
+    Ellipsoid,
+    ellipsoid_global_risks,
+    ellipsoid_guard_band,
+    lot_risks_nonnormal,
+    normal_error,
+    student_t_error,
+    uniform_error,
+)
+
+tolerance = Ellipsoid.ball((0.0, 0.0, 0.0), 2.0)
+acceptance = Ellipsoid.ball((0.0, 0.0, 0.0), 1.7)
+process = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+noise = [[0.2025, 0.0, 0.0], [0.0, 0.2025, 0.0], [0.0, 0.0, 0.2025]]
+risks = ellipsoid_global_risks(
+    tolerance,
+    acceptance,
+    (0.0, 0.0, 0.0),
+    process,
+    noise,
+    radial_order=14,
+    angular_order=10,
+)
+risks.consumer_risk  # 0.0154053
+risks.producer_risk  # 0.246957
+risks.probability_accept  # 0.506984
+risks.probability_conform  # 0.738536
+band = ellipsoid_guard_band(
+    tolerance,
+    (0.0, 0.0, 0.0),
+    process,
+    noise,
+    0.005,
+    radial_order=10,
+    angular_order=6,
+)
+band.scale  # 0.726417
+band.risks.consumer_risk  # 0.005
+band.risks.producer_risk  # 0.36825
+limits = dict(lower=8.0, upper=12.0, accept_lower=8.5, accept_upper=11.5)
+normal = lot_risks_nonnormal(
+    3, 10.0, 1.0, normal_error(0.25), process_correlation=0.5, **limits
+)
+heavy = lot_risks_nonnormal(
+    3, 10.0, 1.0, student_t_error(0.25, 5.0), process_correlation=0.5, **limits
+)
+flat = lot_risks_nonnormal(
+    3, 10.0, 1.0, uniform_error(0.25), process_correlation=0.5, **limits
+)
+normal.consumer_risk  # 0.000303392
+heavy.consumer_risk  # 0.000513339
+heavy.probability_accept  # 0.665593
+heavy.producer_risk  # 0.220007
+flat.producer_risk  # 0.22008
+flat.consumer_risk < 1e-12  # True
+```
+
+## 149. A cubature rule that is exact to degree seven, and correlation that changes along the field
+
+The third-degree and fifth-degree rules of the cubature filters integrate polynomials
+exactly up to degree three and five. A map whose output covariance matters needs more:
+the covariance of a map of degree three involves products of degree six. The fully
+symmetric rule of `seventh_degree_rule` is exact for every monomial of total degree at
+most seven (tested for all 1716 monomials at `n = 6`) and not at degree eight
+[EQ-MEAS-FUS-090]. It has no centre: two axis orbits `+-r_1 e_i` and `+-r_2 e_i`, the
+pair orbit `+-s e_i +- s e_j` with `s^2 = (n + 4) / 2` and the triple orbit
+`+-t e_i +- t e_j +- t e_k` with `t^2 = (n + 4) / 3`. The seven moment equations leave one
+free radius, and `t^2 = (n + 4) / 3` is the member that works for `n = 1` to `6` with
+simple rational weights; the axis radii solve a two-atom moment problem in exact
+rational arithmetic. In one dimension it is the four-point Gauss-Hermite rule, with
+4, 12, 32, 72, 100 and 244 points for `n = 1 .. 6` against 4096 for the tensor rule
+at `n = 6`. The weights are positive up to `n = 5` and the pair weight is negative from
+`n = 6`; the outer axis nodes lie far out (squared radius 96.9 at `n = 6`).
+`cubature7_expectation` and `cubature7_transform` return the mean, covariance and
+cross-covariance of a map of a Gaussian [EQ-MEAS-FUS-091]. For `exp(0.5 x_1 + 0.3 x_2)`,
+whose mean is a closed form, the degree-seven rule is correct to five digits and the
+fifth-degree rule to three; the covariance of the cubic `x_1^2 x_2 + x_3` is exact.
+
+Stationary builders (section 111) make the correlation depend on the distance only. When
+the field is smooth in one region and rough in another, `gibbs_correlation` lets the
+length scale be a function `l(x)` of the position (one number or one per coordinate):
+`C_ik = sqrt(2 l_i l_k / (l_i^2 + l_k^2)) exp(-(x_i - x_k)^2 / (l_i^2 + l_k^2))` in one
+dimension and the product over coordinates in several [EQ-MEAS-FUS-092]. A constant
+length gives the stationary squared-exponential correlation exactly. The form is the
+classical Gibbs construction; what is shown here is that it is a Gram matrix of normal
+densities of variance `l(x)^2 / 2`, hence positive semidefinite, and the tests integrate
+that product numerically. `warped_correlation` takes a stationary correlation of warped
+inputs `w(x)`, positive semidefinite for any map `w` [EQ-MEAS-FUS-093]. Both come with a
+covariance version that adds a nugget and refuses a matrix that is not positive
+definite. `gaussian_field_posterior` conditions a field on noisy readings at some of
+its points [EQ-MEAS-FUS-094], so the effect of the builder is visible in the posterior:
+with a length 0.35 on the right and 1.4 on the left and readings one unit apart, the
+posterior variance halfway between two readings is 0.745 on the right and 0.0029 on the
+left.
+
+```python
+import math
+
+from probstat.measurement import (
+    cubature5_expectation,
+    cubature7_expectation,
+    cubature7_transform,
+    gaussian_field_posterior,
+    gibbs_correlation,
+    gibbs_covariance,
+    seventh_degree_rule,
+    warped_covariance,
+)
+
+rule = seventh_degree_rule(3)
+len(rule.points)  # 32
+sum(rule.weights)  # 1
+len(seventh_degree_rule(6).points)  # 244
+mean = [0.2, -0.1, 0.3]
+cov = [[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.5]]
+lognormal = math.exp(0.5 * 0.2 + 0.3 * -0.1 + 0.5 * 0.412)
+cubature7_expectation(lambda x: [math.exp(0.5 * x[0] + 0.3 * x[1])], mean, cov)[
+    0
+]  # 1.31785
+cubature5_expectation(lambda x: [math.exp(0.5 * x[0] + 0.3 * x[1])], mean, cov)[
+    0
+]  # 1.31738
+lognormal  # 1.31785
+cubic = cubature7_transform(lambda x: [x[0] ** 2 * x[1] + x[2]], mean, cov)
+cubic.covariance[0][0]  # 4.11872
+positions = [-3.0, -2.0, -1.0, 1.0, 2.0, 3.0, -2.5, 2.5]
+length = lambda x: 0.35 if x[0] > 0.0 else 1.4
+gibbs_correlation([0.0, 2.0], lambda x: 1.0 if x[0] < 1.0 else 3.0)[0][1]  # 0.519228
+prior = gibbs_covariance([1.0] * 8, positions, length, independent_variances=[1e-4] * 8)
+post = gaussian_field_posterior(prior, [0, 1, 2, 3, 4, 5], [0.0] * 6, [1e-4] * 6)
+post.covariance[6][6]  # 0.00290885
+post.covariance[7][7]  # 0.744581
+warped_covariance([1.0, 1.0], [1.0, 2.0], lambda x: x[0] ** 2, 1.0)[0][1]  # 0.011109
+```
+
+## 150. The information of sensor and prior parameters, and a controlled nested gain estimate
+
+Two questions about a measurement design were open. The first is how much
+a record says about a parameter that sits in the observation matrix (a sensor
+gain or position) or in the prior of the first state (its mean or spread), in
+a linear Gaussian state-space model whose transition and covariances may carry
+parameters too. `StateSpaceObservationModel` takes every one of the six objects
+as a function of the parameters or as a constant. The sensitivity recursion of
+the Kalman filter gains the terms of a parameter in `H` and in `P_0`
+[EQ-MEAS-DES-090], and the information is the sum over the readings of the
+second moment of the derivative of the innovation, propagated exactly through
+the system that generates the readings, plus the trace term of the innovation
+covariance [EQ-MEAS-DES-091]. It equals the dense Gaussian information of the
+stacked readings, which is built without a Kalman step, to 3e-16 relative on
+four cases with up to eight parameters. The score is the gradient of the
+log-likelihood along one record [EQ-MEAS-DES-092]. With constant `H`, `m_0` and
+`P_0` everything equals the result of the transition-and-noise model. A
+parameter that enters only through a product, such as `H = theta_1 theta_2`,
+gives a singular matrix, which is the exact answer.
+
+The second question is the variance of the nested Monte Carlo estimate of the
+expected information gain of a nonlinear model. The forward model is linearized
+at the prior mean; the linearized experiment has a gain in closed form, and the
+log density ratio of the linearized model at the same random numbers has that
+gain as its exact mean [EQ-MEAS-DES-093]. Randomized quasi-Monte Carlo points
+(a shifted lattice or scrambled Halton points) in the outer and the inner loop,
+with a fresh randomization for each outer point, keep the mean of the inner
+loop unbiased for the evidence and give an error estimate from replicates
+[EQ-MEAS-DES-094]. The outer control `T - b (h - G)` has the expectation of the
+plain estimator for every fixed coefficient and so leaves its upward bias, the
+matched control, built from the nested statistic of the linearized model with
+the same inner draws, cancels part of that bias and is exact in a linear
+model but is not an unbiased control for a nonlinear one [EQ-MEAS-DES-095]. A
+coefficient is estimated on an independent pilot sample so that it is fixed
+for the main sample. The variance ratio to the plain estimator is measured
+over seeded repetitions with the standard error of its logarithm
+[EQ-MEAS-DES-096]; it is a measurement for the model and budget used, not a
+rate. In the example the matched control and the Halton rule lower the variance
+by a factor of about 25 and 50, with a log-ratio standard error of 0.35 to 0.4,
+and the pilot control (not shown) costs more evaluations than it saves.
+
+```python
+import math
+from probstat.design import (
+    NonlinearExperimentModel,
+    linearize_experiment,
+    nested_eig_with_control,
+    nested_monte_carlo_eig,
+    variance_reduction_study,
+)
+from probstat.filtering import StateSpaceObservationModel
+
+sensor = StateSpaceObservationModel(
+    [[0.8]],
+    [[0.5]],
+    [[0.3]],
+    lambda t: [[t[0]]],
+    lambda t: [t[1]],
+    [[1.1]],
+    2,
+    observation_matrix_derivatives=lambda t: ([[1.0]], [[0.0]]),
+    initial_mean_derivatives=lambda t: ((0.0,), (1.0,)),
+)
+theta = (1.3, 0.6)
+every = sensor.information(theta, 5)
+last = sensor.information(theta, 5, (5,))
+score = sensor.score(theta, sensor.simulate(theta, 5, seed=3))
+decay = NonlinearExperimentModel(
+    lambda th, d: th[0] * math.exp(-th[1] * d),
+    (1.5, 0.5),
+    ((0.09, 0.0), (0.0, 0.0225)),
+    0.3,
+)
+design = (0.5, 1.0, 2.0)
+lin = linearize_experiment(decay, design)
+plain = nested_monte_carlo_eig(decay, design, outer=48, inner=16, seed=5)
+same = nested_eig_with_control(decay, design, outer=48, inner=16, seed=5)
+study = variance_reduction_study(
+    decay,
+    design,
+    {
+        "plain": {"outer": 48, "inner": 16},
+        "matched": {"outer": 48, "inner": 16, "control": "matched", "coefficient": 1.0},
+        "halton": {
+            "outer": 12,
+            "replicates": 4,
+            "inner": 16,
+            "outer_rule": "halton",
+            "inner_rule": "halton",
+            "control": "matched",
+            "coefficient": 1.0,
+        },
+    },
+    baseline="plain",
+    repetitions=20,
+    seed=1,
+)
+every[0][0]  # 3.28839
+every[0][1]  # 0.217973
+every[1][1]  # 0.472275
+last[0][0]  # 0.940501
+last[1][1]  # 0.0699331
+score[0]  # 0.558838
+score[1]  # -1.29748
+lin.gain  # 0.527112
+plain.value  # 0.384832
+same.value  # 0.384832
+study.row("matched").variance_ratio  # 0.0395079
+study.row("halton").variance_ratio  # 0.0206297
+study.row("matched").log_ratio_se  # 0.353711
+```
+
+## 151. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -12075,3 +12656,72 @@ has not been made.
   of each factor; with unequal costs it differs from a budget on the cost.
 - A coefficient of the time-varying model is a log hazard ratio at every age, not a log time ratio: for a covariate that is constant in time the accelerated-failure-time coefficient is `-gamma / beta`. A cure fraction needs follow-up well beyond the failure times of the susceptible instruments; with short follow-up it is confounded with the scale (the fit then has a covariance of `None` or a logit that runs off) and a fit that ignores a real cure fraction overstates the scale (in the study of the ADR by a factor `exp(0.61)`).
 - The cost rate of replacement with checks counts the time of use out of tolerance at a given rate and assumes a perfect check; it can be lower than the classical rate at the same age because the cycle is longer, so the two are not one policy measured two ways. Its minimum can be at a multiple of the check interval, where the derivative jumps.
+- The coefficient covariance is a covariance of Z-Y-X angles, not of a small
+  rotation vector. Another Euler sequence, or a covariance given as a small
+  rotation, needs its own mapping, and near a pitch of plus or minus 90 degrees
+  a small physical error is a large angle error and the first-order result
+  fails; check `gimbal_margin` and the scale of the angle errors.
+- A POSIX string has no history: the offset is the one of the rule for every
+  year. A rule that changed (the United States before 2007) gives a wrong offset
+  before the change. A local reading in a gap has no UTC instant and one in an
+  overlap has two, so test the `status` before using a single instant, and
+  never read a transition time as UTC: the start is in standard time and the
+  end in daylight time.
+- An unbalanced layout has no single set of mean squares to read off: the ANOVA-type estimates depend on the order of the reductions (each main effect adjusted for the other, the interaction last, here) and can be negative, while REML estimates are never negative but are often exactly zero when there are few operators or batches, and the Wald interval of a component that is not zero is conditional on that.
+- A nested layout of four stages gives a difference of mean squares for every stage but the last, and its Satterthwaite degrees of freedom can be below 3; an interval from it is approximate and a component whose mean square is below that of the stage under it is reported negative, not set to zero.
+- **A likelihood analysis does not repair informative dropout.** REML and
+  the GLS z test are valid when the loss depends only on what was observed;
+  when it depends on the unobserved current value the contrast is biased
+  (here -0.069 for a true 1.5) and the standard error does not show it. The
+  simulation reports the bias so that a planned design can be judged under an
+  assumed mechanism, but the mechanism itself cannot be estimated from the
+  retained data alone.
+- **The universal-inference sequence is valid for any predictable estimate,
+  not powerful for every one.** The prior mean, scale, weight and degrees of
+  freedom are declared before the data and change the width and the crossing
+  time, never the guarantee; the e-value is invariant only when the prior is
+  moved with the data (location and scale). On the seeded runs it is wider
+  than the scale-invariant t sequence (1.028 against 0.752 at 60 readings),
+  and the t martingale is valid only on its own reduced filtration.
+- The covariance of `step_timing_effect` is first order and its bias is the order-two correction: for the second-order response the bias of the damping ratio can exceed the standard error of a few hundred records (7.2 standard errors in the seeded check), so report it with the covariance. The sampling times must lie several timing standard deviations after the step, because the response is zero before it and has a kink there.
+- `estimate_delay` assumes a periodic band-limited reference with a whole number of cycles, a noise-free reference and a positive gain; a record that is not periodic leaks and the Fourier interpolation is then wrong. The delay is returned modulo the record length in `[-N dt / 2, N dt / 2)`, and a copy with several comparable maxima of the correlation can give the wrong one.
+- The global risks of an ellipsoid rule are computed by a cubature whose error
+  is not bounded: `cubature_check` sees only the smooth density, and a
+  measurement error that is narrow against the tolerance region (a sharp
+  transition of the conformance probability) needs much higher orders than the
+  defaults. Request `estimate_error=True` and raise `radial_order` and
+  `angular_order` until `error_estimate` is below what the decision needs;
+  `ellipsoid_guard_band` returns a scale whose risk is only as accurate as that
+  rule.
+- `lot_risks_nonnormal` assumes an exchangeable normal process and independent
+  errors of one law with a known standard deviation. A Student-t law with the
+  same standard deviation as a normal one is not equivalent to it at moderate
+  degrees of freedom (three degrees of freedom change a producer's lot risk of
+  0.2 by 0.013 in the checked case), and a rectangular error is bounded, so
+  its consumer's risk can be exactly zero.
+- The degree-seven rule is exact for polynomials, not for the smooth maps one meets in
+  practice. For `exp(0.5 x_1 + 0.3 x_2)` it is better than the fifth-degree rule (error
+  2.2e-6 against 4.7e-4), but the covariance of a smooth nonlinear map is exact only when
+  the products of its components have degree at most seven: for `sin(x_1) x_3 + x_2^2`
+  with `1 / (1 + x_3^2)` the covariance entries differ from tensor quadrature by up to 0.039,
+  no better than the fifth-degree rule's 0.044. From `n = 6` the pair weight is negative,
+  so a computed covariance can be indefinite, and the outer axis nodes lie 9.8 standard
+  deviations out at `n = 6`: a map that is huge or undefined that far from the mean is
+  not safe.
+- A Gibbs correlation is not the local stationary kernel. Two points at distance 2 with
+  lengths 1 and 3 have correlation 0.519, between the stationary values 0.135 (length 1)
+  and 0.801 (length 3), and the prefactor `sqrt(2 l_i l_k / (l_i^2 + l_k^2))` (0.775 here)
+  damps the correlation whenever the lengths differ. A warp that compresses the inputs
+  (a bounded or flat map) puts distinct points almost on top of each other and gives a
+  matrix that is semidefinite but numerically singular (eigenvalues below 1e-15 in the
+  tests), which the Cholesky check refuses unless an independent variance is added.
+- A parameter that enters only through a product with another (a gain and an
+  amplitude, `H = theta_1 theta_2`) has a singular information matrix; fix one
+  of them or reparametrize before ranking designs by the D or A criterion. A
+  prior parameter of a state that no reading sees has zero information.
+- The control variate does not remove the upward bias of the nested estimate:
+  only a larger inner sample or the matched control (whose expectation is the
+  gain of the linearized model only as the inner size grows) changes it.
+  Compare variance ratios at equal forward evaluations, counting the pilot
+  sample, and report their standard errors, which are large for heavy-tailed
+  estimates.
