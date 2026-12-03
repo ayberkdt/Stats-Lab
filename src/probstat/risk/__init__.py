@@ -189,6 +189,12 @@ from .conformity_polyhedron_guard import (
     polyhedron_specific_guard_band,
     polyhedron_vertices,
 )
+from .conformity_polytope_lot import (
+    MAX_ELIMINATION_ROWS,
+    PolytopeLotItem,
+    PolytopeLotRisks,
+    polytope_lot_risks,
+)
 from .conformity_regions import (
     ConvexPolygon,
     Ellipse,
@@ -438,6 +444,7 @@ from .value_of_information_multi import (
 )
 
 __all__ = [
+    "MAX_ELIMINATION_ROWS",
     "LotInspectionModel",
     "LotStoppingOutcome",
     "LotStoppingPlan",
@@ -448,6 +455,8 @@ __all__ = [
     "PolyhedronProbability",
     "PolyhedronSpecificGuardBand",
     "PolyhedronSpecificRisk",
+    "PolytopeLotItem",
+    "PolytopeLotRisks",
     "inset_polyhedron",
     "lot_conformance_probability",
     "lot_stopping_analysis",
@@ -459,6 +468,7 @@ __all__ = [
     "polyhedron_specific_guard_band",
     "polyhedron_specific_risk",
     "polyhedron_vertices",
+    "polytope_lot_risks",
     "BanditRun",
     "bernoulli_bandit",
     "HalvingRound",
