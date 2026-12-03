@@ -1359,6 +1359,16 @@ from .oot_noisy_replacement import (
     optimal_replacement_age,
     simulate_age_replacement,
 )
+from .oot_shape_replacement import (
+    CovariateReplacementAge,
+    ShapeCovariateWeibullFit,
+    covariate_replacement_age,
+    covariate_replacement_ages,
+    fit_shape_covariate_weibull,
+    shape_covariate_weibull_information,
+    shape_covariate_weibull_loglikelihood,
+    shape_covariate_weibull_scores,
+)
 from .oot_survival import (
     CostModel,
     CostOptimalInterval,
@@ -2983,6 +2993,14 @@ __all__ = [
     "simulate_checked_age_replacement",
     "tv_cure_weibull_loglikelihood",
     "tv_cure_weibull_scores",
+    "CovariateReplacementAge",
+    "ShapeCovariateWeibullFit",
+    "covariate_replacement_age",
+    "covariate_replacement_ages",
+    "fit_shape_covariate_weibull",
+    "shape_covariate_weibull_information",
+    "shape_covariate_weibull_loglikelihood",
+    "shape_covariate_weibull_scores",
     "HarmonicFTest",
     "JackknifeEstimate",
     "JackknifeSpectrum",
