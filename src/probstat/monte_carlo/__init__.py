@@ -7,6 +7,10 @@ Main entry points:
         indicators with a Wilson interval.
     ``estimate_importance_sampling``: ordinary importance-sampling estimate
         with the effective-sample-size diagnostic.
+    ``estimate_two_phase_importance`` (experimental, 0.28): importance sampling
+        with a cheap model on every draw and the expensive model on a
+        Bernoulli-selected subset, corrected by the known selection
+        probability; ``defensive_mixture`` bounds the weights by ``1/alpha``.
     ``compare_efficiency``: cost-normalized comparison
         ``SE^2 * evaluations`` of two estimators.
     ``adaptive_multilevel_monte_carlo``: Giles' MLMC to a target root mean
@@ -137,6 +141,14 @@ from .stein import (
     stein_kernel,
     stein_polynomial_controls,
 )
+from .two_phase_importance import (
+    DefensiveMixture,
+    TwoPhaseImportanceResult,
+    check_selection_support,
+    defensive_mixture,
+    estimate_two_phase_importance,
+    two_phase_contribution,
+)
 from .variance_reduction import (
     ControlVariateResult,
     CostedEstimate,
@@ -198,6 +210,12 @@ __all__ = [
     "estimate_conditional_expectation",
     "estimate_control_variate",
     "estimate_importance_sampling",
+    "DefensiveMixture",
+    "TwoPhaseImportanceResult",
+    "check_selection_support",
+    "defensive_mixture",
+    "estimate_two_phase_importance",
+    "two_phase_contribution",
     "estimate_mean",
     "estimate_mean_streaming",
     "estimate_probability",
