@@ -741,6 +741,15 @@ from .mixed_aberration import (
     mixed_word_length_pattern,
     orthonormal_contrasts,
 )
+from .mixed_power_cluster_response import (
+    ClusterResponsePowerRun,
+    ClusterSummaryMoments,
+    cluster_summary_distribution,
+    cluster_summary_moments,
+    cluster_summary_power,
+    gaussian_limit_power,
+    simulate_cluster_response_power,
+)
 from .mixed_power_informative import (
     InformativeDropout,
     InformativeDropoutRun,
@@ -1650,6 +1659,13 @@ __all__ = [
     "srp_log_capital",
     "srp_log_capital_from_rule",
     "srp_weights",
+    "ClusterResponsePowerRun",
+    "ClusterSummaryMoments",
+    "cluster_summary_distribution",
+    "cluster_summary_moments",
+    "cluster_summary_power",
+    "gaussian_limit_power",
+    "simulate_cluster_response_power",
     "InformativeDropout",
     "InformativeDropoutRun",
     "RetainedSize",
