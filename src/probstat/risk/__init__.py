@@ -124,6 +124,16 @@ from .conformity_lot import (
     normal_box_probability,
 )
 from .conformity_lot_nonnormal import NonNormalLotRisks, lot_risks_nonnormal
+from .conformity_lot_sequential import (
+    LotInspectionModel,
+    LotStoppingOutcome,
+    LotStoppingPlan,
+    LotStoppingTable,
+    lot_conformance_probability,
+    lot_stopping_analysis,
+    lot_stopping_operating_characteristic,
+    lot_stopping_table,
+)
 from .conformity_nonnormal import (
     AllConformance,
     GaussianItems,
@@ -153,6 +163,15 @@ from .conformity_nonnormal import (
     vector_decision,
     vector_retest_gain,
     vector_retest_value,
+)
+from .conformity_polyhedron import (
+    Polyhedron,
+    PolyhedronGlobalRisks,
+    PolyhedronProbability,
+    PolyhedronSpecificRisk,
+    polyhedron_global_risks,
+    polyhedron_probability,
+    polyhedron_specific_risk,
 )
 from .conformity_regions import (
     ConvexPolygon,
@@ -387,6 +406,21 @@ from .value_of_information_multi import (
 )
 
 __all__ = [
+    "LotInspectionModel",
+    "LotStoppingOutcome",
+    "LotStoppingPlan",
+    "LotStoppingTable",
+    "Polyhedron",
+    "PolyhedronGlobalRisks",
+    "PolyhedronProbability",
+    "PolyhedronSpecificRisk",
+    "lot_conformance_probability",
+    "lot_stopping_analysis",
+    "lot_stopping_operating_characteristic",
+    "lot_stopping_table",
+    "polyhedron_global_risks",
+    "polyhedron_probability",
+    "polyhedron_specific_risk",
     "BanditRun",
     "bernoulli_bandit",
     "HalvingRound",
