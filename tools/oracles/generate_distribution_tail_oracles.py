@@ -1,0 +1,1108 @@
+"""Generate high-precision tail references for the public distributions.
+
+Run offline from the repository root::
+
+    python tools/oracles/generate_distribution_tail_oracles.py
+
+The script writes ``tests/data/distribution_tail_oracles.json``. The primary
+value of every record comes from mpmath evaluated at two working precisions
+(60 and 90 decimal digits); a record is kept only if the two precisions agree
+to at least 45 significant digits. SciPy is stored as a second, independent
+library value; it never decides a primary value.
+
+The module imports nothing from ``probstat``. Parameter conventions are those
+of the ``probstat`` classes (read from their docstrings), mapped to the
+formulas below and to the SciPy keyword names recorded in each record.
+Quantiles are found by a bisection and a Newton polish written here, and the
+cumulative functions of the continuous families are cross-checked by
+integrating the density with mpmath quadrature (the smallest agreement is
+stored in the file header).
+
+References:
+    [REF-NIST-DLMF-BETA, Section 8.17], [REF-NIST-DLMF-GAMMA],
+    [REF-NIST-DLMF]. The formulas are standard closed forms written out in
+    the functions below; the precision sweep and the integration cross-check
+    are the independent evidence for them.
+
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import math
+import platform
+import sys
+from collections.abc import Callable
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import mpmath
+import numpy
+import scipy
+import scipy.stats as st
+from mpmath import mp, mpf
+
+GENERATOR_VERSION = "1"
+PRIMARY_DIGITS = 60
+CHECK_DIGITS = 90
+MIN_AGREEMENT = 45
+STORED_DIGITS = 50
+OUTPUT = Path(__file__).resolve().parents[2] / "tests" / "data"
+OUTPUT = OUTPUT / "distribution_tail_oracles.json"
+
+PROBABILITY_GRID = (1e-300, 1e-12, 1e-6, 0.5, 1 - 1e-6, 1 - 1e-12)
+POINT_LEVELS = (
+    ("lower", 1e-300),
+    ("lower", 1e-12),
+    ("lower", 0.5),
+    ("upper", 1e-12),
+    ("upper", 1e-300),
+    # Beyond the double range: the tail mass itself underflows, its logarithm
+    # (about -2302.6) does not. Given as text because no double holds it.
+    ("lower", "1e-1000"),
+    ("upper", "1e-1000"),
+)
+FLOAT_MIN_NORMAL = 2.2250738585072014e-308
+
+Fns = dict[str, Callable[[Any], Any]]
+
+
+def _normal(mu: Any, sigma: Any) -> Fns:
+    """Return the normal law ``N(mu, sigma^2)`` through ``erfc``.
+
+    References:
+        [REF-NIST-DLMF, Chapter 7]. Evaluates ``F(x) = erfc(-z/sqrt(2))/2``
+        with ``z = (x-mu)/sigma``.
+
+    """
+    root2 = mp.sqrt(2)
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF, Chapter 7]. Evaluates ``-z^2/2 - log(sigma
+            sqrt(2 pi))``.
+
+        """
+        z = (x - mu) / sigma
+        return -(z * z) / 2 - mp.log(sigma * mp.sqrt(2 * mp.pi))
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: mp.erfc(-((x - mu) / sigma) / root2) / 2,
+        "sf": lambda x: mp.erfc(((x - mu) / sigma) / root2) / 2,
+    }
+
+
+def _lognormal(mu: Any, sigma: Any) -> Fns:
+    """Return the log-normal law with log-location ``mu`` and log-scale ``sigma``.
+
+    References:
+        [REF-NIST-DLMF, Chapter 7]. Evaluates the normal law of ``log x``.
+
+    """
+    base = _normal(mu, sigma)
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF, Chapter 7]. Evaluates ``log phi(log x) - log x``.
+
+        """
+        return base["logpdf"](mp.log(x)) - mp.log(x)
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: base["cdf"](mp.log(x)),
+        "sf": lambda x: base["sf"](mp.log(x)),
+    }
+
+
+def _gamma(shape: Any, rate: Any) -> Fns:
+    """Return the gamma law with shape ``k`` and rate ``lambda``.
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Chapter 8]. Evaluates the regularized
+        incomplete gamma function ``P(k, lambda x)`` and its complement.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Chapter 8]. Evaluates ``k log(rate) +
+            (k-1) log x - rate x - log Gamma(k)``.
+
+        """
+        return (
+            shape * mp.log(rate)
+            + (shape - 1) * mp.log(x)
+            - rate * x
+            - mp.loggamma(shape)
+        )
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: mp.gammainc(shape, 0, rate * x, regularized=True),
+        "sf": lambda x: mp.gammainc(shape, rate * x, mp.inf, regularized=True),
+    }
+
+
+def _beta(a: Any, b: Any) -> Fns:
+    """Return the beta law on ``(0, 1)``.
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates the regularized
+        incomplete beta function ``I_x(a, b)`` and, for the survival
+        function, ``I_(1-x)(b, a)`` (``1 - x`` is exact in mpmath), because the
+        upper-limit form of the mpmath routine loses all digits in some tails.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates ``(a-1) log x +
+            (b-1) log(1-x) - log B(a, b)``.
+
+        """
+        return (
+            (a - 1) * mp.log(x)
+            + (b - 1) * mp.log(1 - x)
+            - (mp.loggamma(a) + mp.loggamma(b) - mp.loggamma(a + b))
+        )
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: mp.betainc(a, b, 0, x, regularized=True),
+        "sf": lambda x: mp.betainc(b, a, 0, 1 - x, regularized=True),
+    }
+
+
+def _student_t(nu: Any, mu: Any, sigma: Any) -> Fns:
+    """Return the location-scale Student t law with ``nu`` degrees of freedom.
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17]. Evaluates
+        ``F(z) = I_{nu/(nu+z^2)}(nu/2, 1/2)/2`` for ``z <= 0``.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Chapter 5]. Evaluates the Student density
+            with a log-gamma normalizer.
+
+        """
+        z = (x - mu) / sigma
+        return (
+            mp.loggamma((nu + 1) / 2)
+            - mp.loggamma(nu / 2)
+            - mp.log(mp.sqrt(nu * mp.pi) * sigma)
+            - (nu + 1) / 2 * mp.log(1 + z * z / nu)
+        )
+
+    def lower(z: Any) -> Any:
+        """Return ``P(T <= z)`` for ``z <= 0`` through the beta function.
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17]. See the factory; for an
+        argument above one half the complementary form (8.17.4) is used.
+
+        """
+        argument = nu / (nu + z * z)
+        if argument > mpf(1) / 2:
+            # I_x(a, b) = 1 - I_(1-x)(b, a), with 1 - x = z^2/(nu + z^2).
+            other = z * z / (nu + z * z)
+            half = mpf(1) / 2
+            return (1 - mp.betainc(half, nu / 2, 0, other, regularized=True)) / 2
+        return mp.betainc(nu / 2, mpf(1) / 2, 0, argument, regularized=True) / 2
+
+    def cdf(x: Any) -> Any:
+        """Return the distribution function.
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17]. Symmetry about ``mu``.
+
+        """
+        z = (x - mu) / sigma
+        return lower(z) if z <= 0 else 1 - lower(-z)
+
+    def sf(x: Any) -> Any:
+        """Return the survival function.
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17]. Symmetry about ``mu``.
+
+        """
+        z = (x - mu) / sigma
+        return lower(-z) if z >= 0 else 1 - lower(z)
+
+    return {"logpdf": logpdf, "pdf": lambda x: mp.exp(logpdf(x)), "cdf": cdf, "sf": sf}
+
+
+def _weibull(shape: Any, scale: Any) -> Fns:
+    """Return the Weibull law with shape ``k`` and scale ``lambda``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``S(x) = exp(-(x/lambda)^k)``.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``log(k/lambda) + (k-1)
+            log(x/lambda) - (x/lambda)^k``.
+
+        """
+        t = x / scale
+        return mp.log(shape / scale) + (shape - 1) * mp.log(t) - t**shape
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: -mp.expm1(-((x / scale) ** shape)),
+        "sf": lambda x: mp.exp(-((x / scale) ** shape)),
+    }
+
+
+def _exponential(rate: Any) -> Fns:
+    """Return the exponential law with rate ``lambda``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``S(x) = exp(-lambda x)``.
+
+    """
+    return {
+        "logpdf": lambda x: mp.log(rate) - rate * x,
+        "pdf": lambda x: rate * mp.exp(-rate * x),
+        "cdf": lambda x: -mp.expm1(-rate * x),
+        "sf": lambda x: mp.exp(-rate * x),
+    }
+
+
+# Each entry: family name, factory(params as mpf), support kind, regimes with
+# double parameters, SciPy frozen-law builder and the SciPy keyword record.
+FAMILIES: list[dict[str, Any]] = [
+    {
+        "family": "normal",
+        "factory": lambda p: _normal(p["mu"], p["sigma"]),
+        "support": "real",
+        "reach": 14,
+        "regimes": [
+            {"mu": 0.0, "sigma": 1.0},
+            {"mu": 1000.0, "sigma": 0.001953125},
+            {"mu": -3.0, "sigma": 64.0},
+        ],
+        "scipy": lambda p: st.norm(loc=p["mu"], scale=p["sigma"]),
+        "scipy_params": lambda p: {"loc": p["mu"], "scale": p["sigma"]},
+    },
+    {
+        "family": "lognormal",
+        "factory": lambda p: _lognormal(p["mu"], p["sigma"]),
+        "support": "positive",
+        "reach": 200,
+        "regimes": [
+            {"mu": 0.0, "sigma": 1.0},
+            {"mu": 2.0, "sigma": 0.25},
+            {"mu": -5.0, "sigma": 3.0},
+        ],
+        "scipy": lambda p: st.lognorm(s=p["sigma"], scale=math.exp(p["mu"])),
+        "scipy_params": lambda p: {"s": p["sigma"], "scale": math.exp(p["mu"])},
+    },
+    {
+        "family": "gamma",
+        "factory": lambda p: _gamma(p["shape"], p["rate"]),
+        "support": "positive",
+        "reach": 1500,
+        "regimes": [
+            {"shape": 0.1, "rate": 1.0},
+            {"shape": 2.5, "rate": 0.5},
+            {"shape": 1000.0, "rate": 8.0},
+        ],
+        "scipy": lambda p: st.gamma(a=p["shape"], scale=1.0 / p["rate"]),
+        "scipy_params": lambda p: {"a": p["shape"], "scale": 1.0 / p["rate"]},
+    },
+    {
+        "family": "beta",
+        "factory": lambda p: _beta(p["alpha"], p["beta"]),
+        "support": "unit",
+        "reach": 1500,
+        "regimes": [
+            {"alpha": 0.5, "beta": 0.5},
+            {"alpha": 2.0, "beta": 5.0},
+            {"alpha": 100.0, "beta": 150.0},
+        ],
+        "scipy": lambda p: st.beta(p["alpha"], p["beta"]),
+        "scipy_params": lambda p: {"a": p["alpha"], "b": p["beta"]},
+    },
+    {
+        "family": "student_t",
+        "factory": lambda p: _student_t(p["nu"], p["mu"], p["sigma"]),
+        "support": "real",
+        "reach": 800,
+        "regimes": [
+            {"nu": 1.5, "mu": 0.0, "sigma": 1.0},
+            {"nu": 5.0, "mu": 0.0, "sigma": 1.0},
+            {"nu": 30.0, "mu": 2.0, "sigma": 0.5},
+        ],
+        "scipy": lambda p: st.t(df=p["nu"], loc=p["mu"], scale=p["sigma"]),
+        "scipy_params": lambda p: {
+            "df": p["nu"],
+            "loc": p["mu"],
+            "scale": p["sigma"],
+        },
+    },
+    {
+        "family": "weibull",
+        "factory": lambda p: _weibull(p["shape"], p["scale"]),
+        "support": "positive",
+        "reach": 1500,
+        "regimes": [
+            {"shape": 0.5, "scale": 1.0},
+            {"shape": 2.0, "scale": 3.0},
+            {"shape": 10.0, "scale": 0.5},
+        ],
+        "scipy": lambda p: st.weibull_min(c=p["shape"], scale=p["scale"]),
+        "scipy_params": lambda p: {"c": p["shape"], "scale": p["scale"]},
+    },
+    {
+        "family": "exponential",
+        "factory": lambda p: _exponential(p["rate"]),
+        "support": "positive",
+        "reach": 1500,
+        "regimes": [{"rate": 1.0}, {"rate": 0.25}, {"rate": 1024.0}],
+        "scipy": lambda p: st.expon(scale=1.0 / p["rate"]),
+        "scipy_params": lambda p: {"scale": 1.0 / p["rate"]},
+    },
+]
+
+
+def _exact(params: dict[str, float]) -> dict[str, Any]:
+    """Convert double parameters to exact mpf values.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    return {key: mpf(value) for key, value in params.items()}
+
+
+def _tail_solve(
+    fns: Fns, support: str, mass: Any, upper: bool, digits: int, reach: int
+) -> Any:
+    """Solve ``T(x) = mass`` for the lower (cdf) or upper (sf) tail ``T``.
+
+    A bisection on a transformed variable brackets the root, then Newton's
+    method with the exact density polishes it to the working precision, and a
+    perturbation of 1e-30 on either side must straddle the mass. ``None`` is
+    returned when the root lies outside the search range (the point is then
+    skipped; ``reach`` is chosen so that this happens only for roots that no
+    double can represent).
+
+    References:
+        [REF-NIST-DLMF]. Root finding on a monotone function; the caller
+        checks the result at two precisions.
+
+    """
+    tail = fns["sf"] if upper else fns["cdf"]
+
+    def point(w: Any) -> Any:
+        """Map the search variable to the support.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        return mp.sinh(w) if support == "real" else mp.exp(w)
+
+    if support == "real":
+        low, high = mpf(-reach), mpf(reach)
+    elif support == "positive":
+        low, high = mpf(-reach), mpf(reach)
+    else:
+        low, high = mpf(-reach), mpf(0)
+    sign = -1 if upper else 1
+    if sign * (tail(point(low)) - mass) >= 0 or sign * (tail(point(high)) - mass) < 0:
+        return None
+    for _ in range(70):
+        middle = (low + high) / 2
+        if sign * (tail(point(middle)) - mass) < 0:
+            low = middle
+        else:
+            high = middle
+    x = point((low + high) / 2)
+    edge = 1 - mpf(10) ** (-(digits - 10))
+    if support == "unit" and x > edge:
+        return None
+    tol = mpf(10) ** (-(digits - 8))
+    for _ in range(60):
+        step = (tail(x) - mass) / (sign * mp.exp(fns["logpdf"](x)))
+        while not _inside(x - step, support):
+            step /= 2
+        x -= step
+        if support == "unit" and x > edge:
+            return None
+        if abs(step) <= tol * abs(x) or abs(x) <= mpf(10) ** (-(digits + 20)):
+            break
+    else:
+        if support == "unit":
+            return None
+        raise RuntimeError(f"Newton iteration did not converge: mass={mass}")
+    if support == "real" and abs(x) < mpf(10) ** (-(digits - 10)):
+        return mpf(0)
+    if x != 0:
+        # The root must be bracketed by a relative perturbation of 1e-30.
+        nudge = mpf(10) ** -30 * abs(x)
+        if not (
+            sign * (tail(x - nudge) - mass) <= 0 <= sign * (tail(x + nudge) - mass)
+        ):
+            raise RuntimeError(f"root not bracketed: x={x}, mass={mass}")
+    return x
+
+
+def _inside(x: Any, support: str) -> bool:
+    """Say whether ``x`` lies strictly inside the support kind.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if support == "real":
+        return True
+    return bool(x > 0) and (support == "positive" or bool(x < 1))
+
+
+def _quantile(
+    fns: Fns, support: str, p: float | str, digits: int, reach: int, *, upper: bool
+) -> Any:
+    """Return ``Q(p)`` (``upper=False``) or ``S^-1(p)`` for the exact double ``p``.
+
+    References:
+        [REF-NIST-DLMF]. Solves in the smaller tail so that no mass is lost
+        to cancellation; ``1 - p`` of a double is exact in mpmath.
+
+    """
+    exact = mpf(p)
+    if exact <= mpf(1) / 2:
+        return _tail_solve(fns, support, exact, upper, digits, reach)
+    return _tail_solve(fns, support, 1 - exact, not upper, digits, reach)
+
+
+def _log_tail(own: Any, other: Any) -> Any:
+    """Return ``log(own)`` where ``own`` and ``other`` sum to one.
+
+    The logarithm of the larger one of two complementary probabilities is
+    taken as ``log1p(-smaller)`` so that it keeps its digits (a value such as
+    ``1 - 1e-300`` is not representable at 60 digits, ``1e-300`` is).
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. ``log(1 - s) = log1p(-s)``.
+
+    """
+    if own <= mpf(1) / 2:
+        return mp.log(own)
+    return mp.log1p(-other)
+
+
+def _agree(a: Any, b: Any) -> int:
+    """Return the number of agreeing significant digits of two mpf values.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if a == b:
+        return 999
+    scale = max(abs(a), abs(b))
+    return int(-mp.log10(abs(a - b) / scale))
+
+
+def _fmt(value: Any) -> str:
+    """Format an mpf as a decimal string of ``STORED_DIGITS`` digits.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if value == 0:
+        return "0"
+    if value == -mp.inf:
+        return "-inf"
+    return str(mp.nstr(value, STORED_DIGITS, min_fixed=1, max_fixed=0))
+
+
+def _scipy_value(value: Any) -> Any:
+    """Make a SciPy float JSON-safe (finite numbers stay numbers).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    number = float(value)
+    if math.isfinite(number):
+        return number
+    return "nan" if math.isnan(number) else ("inf" if number > 0 else "-inf")
+
+
+def _two_precision(evaluate: Callable[[int], Any]) -> tuple[str, int]:
+    """Evaluate at both precisions; return the stored text and agreement.
+
+    The text is the primary value rounded to ``STORED_DIGITS`` digits; the
+    agreement compares the 90-digit value with that rounded text, so the
+    rounding itself is part of what is tested.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    with mpmath.workdps(PRIMARY_DIGITS):
+        text = _fmt(evaluate(PRIMARY_DIGITS))
+    with mpmath.workdps(CHECK_DIGITS):
+        second = evaluate(CHECK_DIGITS)
+        first = -mp.inf if text == "-inf" else mpf(text)
+        if first == -mp.inf and second == -mp.inf:
+            return text, 999
+        return text, _agree(second, first)
+
+
+def _representable(value: float, support: str) -> bool:
+    """Say whether a root is a usable double argument or level.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if not math.isfinite(value):
+        return False
+    if support == "real":
+        return True
+    if value == 0.0:
+        return False
+    if abs(value) < FLOAT_MIN_NORMAL:
+        return False
+    return not (support == "unit" and value >= 1.0)
+
+
+class _Collector:
+    """Collect records and count candidates dropped by the precision test.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+
+    def __init__(self, base: dict[str, Any]) -> None:
+        """Store the fields shared by all records of one regime.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        self.base = base
+        self.records: list[dict[str, Any]] = []
+        self.dropped = 0
+        self.dropped_items: list[str] = []
+
+    def add(
+        self,
+        function: str,
+        arg_kind: str,
+        arg: float,
+        evaluate: Callable[[int], Any],
+        library: Any,
+    ) -> None:
+        """Append one record or count it as dropped.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        text, agreement = _two_precision(evaluate)
+        if agreement < MIN_AGREEMENT:
+            self.dropped += 1
+            self.dropped_items.append(
+                f"{self.base['family']} {self.base['params']} {function} "
+                f"{arg_kind}={arg!r} agreement={agreement}"
+            )
+            return
+        self.records.append(
+            {
+                **self.base,
+                "function": function,
+                arg_kind: arg,
+                "mpmath": text,
+                "scipy": _scipy_value(library),
+                "digits": PRIMARY_DIGITS,
+                "agree_digits": min(agreement, 99),
+            }
+        )
+
+
+def _continuous_log(fns: Fns, function: str, x: Any) -> Any:
+    """Return ``log F(x)`` or ``log S(x)`` without losing the larger tail.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. See ``_log_tail``.
+
+    """
+    cdf, sf = fns["cdf"](x), fns["sf"](x)
+    return _log_tail(cdf, sf) if function == "logcdf" else _log_tail(sf, cdf)
+
+
+def continuous_records(
+    spec: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[str], int]:
+    """Build all records of one continuous family.
+
+    Returns:
+        Records, descriptions of dropped candidate records, and the smallest number
+        of digits by which the integration cross-check agreed.
+
+    References:
+        [REF-NIST-DLMF-GAMMA]. Tail levels are the fixed grid above.
+
+    """
+    support = spec["support"]
+    reach = spec["reach"]
+    out: list[dict[str, Any]] = []
+    dropped: list[str] = []
+    quad_min = 999
+    for params in spec["regimes"]:
+        frozen = spec["scipy"](params)
+        collector = _Collector(
+            {
+                "family": spec["family"],
+                "params": params,
+                "scipy_params": spec["scipy_params"](params),
+            }
+        )
+
+        def make(params: dict[str, float] = params) -> Fns:
+            """Build the functions at the precision in force.
+
+            References:
+                No mathematical equation is evaluated.
+
+            """
+            return spec["factory"](_exact(params))
+
+        points: list[float] = []
+        with mpmath.workdps(PRIMARY_DIGITS):
+            fns = make()
+            for side, level in POINT_LEVELS:
+                root = _quantile(
+                    fns, support, level, PRIMARY_DIGITS, reach, upper=side == "upper"
+                )
+                if root is None:
+                    continue
+                value = float(root)
+                if _representable(value, support) and value not in points:
+                    points.append(value)
+        for x in points:
+            for function in ("pdf", "logpdf", "cdf", "sf"):
+                collector.add(
+                    function,
+                    "x",
+                    x,
+                    lambda d, f=function, x=x: make()[f](mpf(x)),
+                    getattr(frozen, function)(x),
+                )
+            for function in ("logcdf", "logsf"):
+                collector.add(
+                    function,
+                    "x",
+                    x,
+                    lambda d, f=function, x=x: _continuous_log(make(), f, mpf(x)),
+                    getattr(frozen, function)(x),
+                )
+        for p in PROBABILITY_GRID:
+            for function in ("ppf", "isf"):
+                upper = function == "isf"
+                with mpmath.workdps(PRIMARY_DIGITS):
+                    root = _quantile(
+                        make(), support, p, PRIMARY_DIGITS, reach, upper=upper
+                    )
+                if root is None or not _representable(float(root), support):
+                    continue
+                collector.add(
+                    function,
+                    "p",
+                    p,
+                    lambda d, u=upper, p=p: _quantile(
+                        make(), support, p, d, reach, upper=u
+                    ),
+                    getattr(frozen, function)(p),
+                )
+        quad_min = min(quad_min, _quad_check(spec, params, points))
+        out.extend(collector.records)
+        dropped += collector.dropped_items
+    return out, dropped, quad_min
+
+
+def _tail_integral(
+    fns: Fns, support: str, params: dict[str, float], x: Any, lower: bool
+) -> Any:
+    """Integrate the density over one tail in a variable suited to the family.
+
+    Positive laws integrate over ``t = log x``, the unit-interval law over
+    ``log x`` (lower tail) or ``log(1 - x)`` (upper tail), and the real-line
+    laws over ``z = (x - mu)/sigma``; the nodes of each piece are spaced
+    geometrically so that the tanh-sinh rule sees a smooth integrand.
+
+    References:
+        [REF-NIST-DLMF-GAMMA]. Change of variables in a one-dimensional
+        integral; no special function of the closed form is used.
+
+    """
+    inf = mp.inf
+    offsets = [mpf(2) ** j / 1000 for j in range(18)]
+    if support in {"positive", "unit"} and (lower or support == "positive"):
+        top = mp.log(x)
+        if lower:
+            edges = [-inf] + [top - k for k in reversed(offsets)] + [top]
+        else:
+            edges = [top] + [top + k for k in offsets]
+        return mp.quad(
+            lambda t: mp.exp(fns["logpdf"](mp.exp(t)) + t), edges, maxdegree=10
+        )
+    if support == "unit":
+        top = mp.log(1 - x)
+        edges = [-inf] + [top - k for k in reversed(offsets)] + [top]
+        return mp.quad(lambda s: mp.exp(fns["logpdf"](1 - mp.exp(s)) + s), edges)
+    centre = mpf(params.get("mu", 0.0))
+    scale = mpf(params.get("sigma", 1.0))
+    z0 = (x - centre) / scale
+    sgn = -1 if lower else 1
+    steps = [mpf(m) / (1 + abs(z0)) for m in (0.3, 1, 3, 10, 30, 100)]
+    ahead = [z0 + sgn * d for d in steps] + [z0 * f for f in (2, 10, 1000, 10**5)]
+    ahead += [sgn * mpf(10) ** k for k in (1, 3, 5, 8)]
+    if lower:
+        edges = [-inf] + sorted({c for c in ahead if c < z0}) + [z0]
+    else:
+        edges = [z0] + sorted({c for c in ahead if c > z0}) + [inf]
+    return mp.quad(lambda z: scale * mp.exp(fns["logpdf"](centre + scale * z)), edges)
+
+
+def _quad_check(spec: dict[str, Any], params: dict[str, float], xs: list[float]) -> int:
+    """Cross-check cdf/sf by numerical integration of the density.
+
+    Integrates the density over the smaller tail at 40 digits and returns the
+    smallest agreement, in digits, with the closed-form value.
+
+    References:
+        [REF-NIST-DLMF-GAMMA]. A quadrature identity independent of the
+        special-function route.
+
+    """
+    worst = 999
+    with mpmath.workdps(40):
+        fns = spec["factory"](_exact(params))
+        for x in xs:
+            xm = mpf(x)
+            cdf, sf = fns["cdf"](xm), fns["sf"](xm)
+            lower = cdf <= sf
+            integral = _tail_integral(fns, spec["support"], params, xm, lower)
+            worst = min(worst, _agree(cdf if lower else sf, integral))
+    return worst
+
+
+@functools.cache
+def _binomial_tables(n: int, p: float) -> tuple[tuple[Fraction, ...], ...]:
+    """Return exact pmf, cdf and sf tuples of a binomial with double ``p``.
+
+    References:
+        [REF-ROSS-2019, Section 4.3]. Sums the exact rational masses
+        ``C(n,k) p^k (1-p)^(n-k)``; ``p`` is the exact double value.
+
+    """
+    prob = Fraction(p)
+    mass = [math.comb(n, k) * prob**k * (1 - prob) ** (n - k) for k in range(n + 1)]
+    cdf: list[Fraction] = []
+    running = Fraction(0)
+    for value in mass:
+        running += value
+        cdf.append(running)
+    sf = [Fraction(0)] * (n + 1)
+    running = Fraction(0)
+    for k in range(n, -1, -1):
+        sf[k] = running
+        running += mass[k]
+    return tuple(mass), tuple(cdf), tuple(sf)
+
+
+@functools.cache
+def _poisson_tables(lam: float, digits: int) -> tuple[tuple[Any, ...], ...]:
+    """Return pmf, cdf and sf tuples of a Poisson law up to a negligible tail.
+
+    The masses follow ``m(k+1) = m(k) lambda/(k+1)`` from ``m(0) = exp(-lambda)``
+    up to ``lambda + 120 sqrt(lambda + 1) + 1500``, far beyond any level used.
+
+    References:
+        [REF-ROSS-2019, Section 4.7]. Direct summation of positive terms.
+
+    """
+    with mpmath.workdps(digits):
+        lam_m = mpf(lam)
+        mass = [mp.exp(-lam_m)]
+        for k in range(int(lam + 120 * math.sqrt(lam + 1) + 1500)):
+            mass.append(mass[-1] * lam_m / (k + 1))
+        cdf: list[Any] = []
+        running = mpf(0)
+        for value in mass:
+            running += value
+            cdf.append(running)
+        sf: list[Any] = [mpf(0)] * len(mass)
+        running = mpf(0)
+        for k in range(len(mass) - 1, -1, -1):
+            sf[k] = running
+            running += mass[k]
+    return tuple(mass), tuple(cdf), tuple(sf)
+
+
+_TABLE_CACHE: dict[tuple[str, str, int], tuple[tuple[Any, ...], ...]] = {}
+
+
+def _tables(case: dict[str, Any], digits: int) -> tuple[tuple[Any, ...], ...]:
+    """Return the mass, cdf and sf tables as mpf at the precision ``digits``.
+
+    The result is cached per regime and precision.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. See the table builders.
+
+    """
+    key = (case["family"], json.dumps(case["params"], sort_keys=True), digits)
+    if key not in _TABLE_CACHE:
+        if case["family"] == "binomial":
+            exact = _binomial_tables(case["params"]["n"], case["params"]["p"])
+            with mpmath.workdps(digits):
+                _TABLE_CACHE[key] = tuple(
+                    tuple(mpf(v.numerator) / v.denominator for v in table)
+                    for table in exact
+                )
+        else:
+            _TABLE_CACHE[key] = _poisson_tables(case["params"]["lam"], digits)
+    return _TABLE_CACHE[key]
+
+
+def _discrete_cases() -> list[dict[str, Any]]:
+    """Return the binomial and Poisson regimes.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    cases: list[dict[str, Any]] = []
+    for n, p in ((10, 0.3), (100, 0.01), (1000, 0.5), (1000, 0.999)):
+        cases.append(
+            {
+                "family": "binomial",
+                "params": {"n": n, "p": p},
+                "scipy_params": {"n": n, "p": p},
+                "frozen": st.binom(n, p),
+            }
+        )
+    for lam in (0.01, 3.5, 100.0, 1000.0):
+        cases.append(
+            {
+                "family": "poisson",
+                "params": {"lam": lam},
+                "scipy_params": {"mu": lam},
+                "frozen": st.poisson(lam),
+            }
+        )
+    return cases
+
+
+def _first(values: tuple[Any, ...], predicate: Callable[[Any], bool]) -> int:
+    """Return the first index whose value satisfies ``predicate`` (or -1).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    for index, value in enumerate(values):
+        if predicate(value):
+            return index
+    return -1
+
+
+def _discrete_log(case: dict[str, Any], digits: int, function: str, k: int) -> Any:
+    """Return the logarithm of a mass, cdf or sf entry of a table.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. The cdf and sf entries use ``_log_tail``.
+
+    """
+    mass, cdf, sf = _tables(case, digits)
+    if function == "logpmf":
+        return mp.log(mass[k])
+    if function == "logcdf":
+        return _log_tail(cdf[k], sf[k])
+    return _log_tail(sf[k], cdf[k])
+
+
+def _discrete_inverse(
+    case: dict[str, Any], digits: int, p: float, *, upper: bool
+) -> Any:
+    """Return the discrete ``ppf`` (smallest ``k`` with ``F(k) >= p``) or ``isf``.
+
+    The inverse survival function is the smallest ``k`` with ``S(k) <= p``.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. Table search with the exact double ``p``.
+
+    """
+    _, cdf, sf = _tables(case, digits)
+    level = mpf(p)
+    if upper:
+        return mpf(_first(sf, lambda value: value <= level))
+    return mpf(_first(cdf, lambda value: value >= level))
+
+
+def discrete_records(case: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Build all records of one discrete regime.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. Quantile convention: smallest ``k`` with
+        ``F(k) >= p``; inverse survival: smallest ``k`` with ``S(k) <= q``.
+
+    """
+    collector = _Collector(
+        {
+            "family": case["family"],
+            "params": case["params"],
+            "scipy_params": case["scipy_params"],
+        }
+    )
+    frozen = case["frozen"]
+    _, cdf, sf = _tables(case, PRIMARY_DIGITS)
+    ks = {0}
+    with mpmath.workdps(PRIMARY_DIGITS):
+        for level in ("1e-1000", 1e-300, 1e-12, 0.3, 0.7):
+            ks.add(_first(cdf, lambda v, lv=level: v >= mpf(lv)))
+        for level in (1e-12, 1e-300, "1e-1000"):
+            ks.add(_first(sf, lambda v, lv=level: v <= mpf(lv)))
+    ks.discard(-1)
+    for k in sorted(ks):
+        for function, index, library in (
+            ("pmf", 0, frozen.pmf),
+            ("cdf", 1, frozen.cdf),
+            ("sf", 2, frozen.sf),
+        ):
+            collector.add(
+                function,
+                "k",
+                k,
+                lambda d, i=index, k=k: _tables(case, d)[i][k],
+                library(k),
+            )
+        for function, library in (
+            ("logpmf", frozen.logpmf),
+            ("logcdf", frozen.logcdf),
+            ("logsf", frozen.logsf),
+        ):
+            collector.add(
+                function,
+                "k",
+                k,
+                lambda d, f=function, k=k: _discrete_log(case, d, f, k),
+                library(k),
+            )
+    for p in PROBABILITY_GRID:
+        with mpmath.workdps(PRIMARY_DIGITS):
+            exact = mpf(p)
+            tie = any(abs(v - exact) < mpf(10) ** -40 * exact for v in cdf) or any(
+                abs(v - exact) < mpf(10) ** -40 * exact for v in sf
+            )
+        if tie:
+            collector.dropped_items.append(
+                f"{case['family']} {case['params']} ppf/isf p={p!r} tie"
+            )
+            continue
+        collector.add(
+            "ppf",
+            "p",
+            p,
+            lambda d, p=p: _discrete_inverse(case, d, p, upper=False),
+            frozen.ppf(p),
+        )
+        collector.add(
+            "isf",
+            "p",
+            p,
+            lambda d, p=p: _discrete_inverse(case, d, p, upper=True),
+            frozen.isf(p),
+        )
+    return collector.records, collector.dropped_items
+
+
+def main() -> None:
+    """Generate the data file and print a one-line summary.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    mp.dps = PRIMARY_DIGITS
+    records: list[dict[str, Any]] = []
+    dropped: list[str] = []
+    quad_min = 999
+    for spec in FAMILIES:
+        found, lost, quad = continuous_records(spec)
+        records.extend(found)
+        dropped += lost
+        quad_min = min(quad_min, quad)
+    for case in _discrete_cases():
+        found, lost = discrete_records(case)
+        records.extend(found)
+        dropped += lost
+    for index, record in enumerate(records):
+        record["id"] = f"DT-{index + 1:04d}"
+    meta = {
+        "generator": "tools/oracles/generate_distribution_tail_oracles.py",
+        "generator_version": GENERATOR_VERSION,
+        "mpmath": mpmath.__version__,
+        "scipy": scipy.__version__,
+        "numpy": numpy.__version__,
+        "python": platform.python_version(),
+        "primary_digits": PRIMARY_DIGITS,
+        "check_digits": CHECK_DIGITS,
+        "min_agreement_digits": MIN_AGREEMENT,
+        "stored_digits": STORED_DIGITS,
+        "dropped_candidates": dropped,
+        "quadrature_cross_check_min_digits": quad_min,
+        "record_count": len(records),
+        "conventions": {
+            "ppf": "continuous: Q(p); discrete: smallest k with F(k) >= p",
+            "isf": "continuous: S^-1(q); discrete: smallest k with S(k) <= q",
+            "levels": "p and q are exact doubles; 1 - p is exact",
+        },
+    }
+    lines = [json.dumps(record, separators=(",", ":")) for record in records]
+    text = '{"meta":' + json.dumps(meta, separators=(",", ":")) + ',"records":[\n'
+    text += ",\n".join(lines) + "\n]}\n"
+    OUTPUT.write_text(text, encoding="utf-8", newline="\n")
+    sys.stdout.write(
+        f"wrote {len(records)} records to {OUTPUT} "
+        f"(dropped {len(dropped)}, quadrature check >= {quad_min} digits)\n"
+    )
+
+
+if __name__ == "__main__":
+    main()
