@@ -17,7 +17,11 @@ identity at ``e = 0`` gives, wherever the density ``f`` at ``q_p`` is positive,
 
 [EQ-MEAS-FUS-150]. This relation is derived here. The posterior quantile of
 the weighted draws is the smallest draw whose cumulative weight reaches ``p``
-(the inverse of the weighted empirical distribution function).
+(the inverse of the weighted empirical distribution function). The cumulative
+weight is accumulated with compensated summation and compared with ``p`` up to
+a relative allowance of ``8`` machine epsilons, so that with ``n`` equal
+weights the level ``p = k / n`` returns the ``k``-th ordered draw although
+``k / n`` is not exactly representable.
 
 The density ``f(q_p)`` is estimated with a Gaussian kernel and the bandwidth
 ``h = 0.9 min(s, IQR / 1.34) n_eff^(-1/5)``, where ``s`` and ``IQR`` are the
@@ -25,8 +29,13 @@ weighted standard deviation and interquartile range of the draws and
 ``n_eff = 1 / sum w^2``. This is Silverman's rule of thumb for a density
 estimate; it is classical and was not read in this work. It is a rule for the
 whole density, not tuned for one tail quantile, so a ``bandwidth`` argument
-overrides it, and the kernel bias of ``f(q_p)`` is not part of the standard
-error.
+overrides it. The kernel estimate has a relative bias of about
+``(h^2 / 2) f''(q) / f(q)`` (second order, classical); for a normal posterior
+this is ``-h^2 / (2 sd^2)`` at the median and ``+0.32 h^2 / sd^2`` at the 0.9
+quantile, and it falls like ``n^(-2/5)`` with the rule above (about +1.3% at
+the 0.9 quantile of a normal posterior with 1500 draws, +0.7% with 8000 and
++0.1% with a million, from the formula, checked by computation). It is part
+of neither the estimate nor the standard error.
 
 The standard error is a first-order delta-method approximation derived here
 ([EQ-MEAS-FUS-151]). It is the standard deviation of the linearized
@@ -36,17 +45,23 @@ at a fixed ``q``, of the kernel density at a fixed ``q``, and of the sample
 quantile itself, which moves both ``C`` and ``f``. The conditional mean of
 ``u`` at ``q`` that the last term needs is a kernel regression with the same
 bandwidth. The error is an approximation: the tests measure its coverage
-against an exact derivative by simulation (see the test module for the
-numbers) and do not assert more than that. The kernel bias is ignored.
+and its size against the spread of the estimates by simulation, with windows
+set from the Monte Carlo error of those measurements, and do not assert more
+than that. The kernel bias is ignored.
 
 What the tests check (``tests/test_measurement_quantile_sensitivity.py``): the
 derivatives for a normal model under power scaling of the prior and of the
 likelihood against central differences of the closed-form quantile within four
-standard errors, a symmetric case with a zero median derivative, a gamma
-posterior against central differences of exact gamma quantiles, an exponential
-tilt ``u = theta`` whose derivative is the posterior variance for every ``p``,
-reweighted finite perturbations against exact quantiles, the coverage of the
-standard error, and the refusals.
+standard errors, also with importance weights of effective size 0.72 n, a
+symmetric case with a zero median derivative, a gamma posterior against
+central differences of exact gamma quantiles, an exponential tilt
+``u = theta`` whose derivative is the posterior variance for every ``p``,
+reweighted finite perturbations against exact quantiles, exact ``p = k / n``
+edges and the inclusive indicator, the weighted bandwidth, an independent
+recomputation of the derivative and its standard error on a weighted sample,
+the coverage and the size of the standard error by simulation (windows of four
+Monte Carlo standard errors), and the refusals, including finite inputs that
+would overflow.
 
 Derived here: the implicit derivative and the influence function of the
 estimator. Classical, not read: the Gaussian kernel density estimate, the
@@ -83,6 +98,9 @@ __all__ = [
 ]
 
 _MIN_POINTS = 20
+_LIMIT = 1e150
+_EPS = 2.220446049250313e-16
+_CUTOFF = 38.0
 
 
 @dataclass(frozen=True)
@@ -167,8 +185,8 @@ def _draws(points: Sequence[float]) -> list[float]:
         The draws.
 
     Raises:
-        ValueError: If fewer than 20 draws are given or a draw is not
-            finite.
+        ValueError: If fewer than 20 draws are given, a draw is not finite or
+            its magnitude exceeds ``1e150`` (so that squares stay finite).
 
     References:
         [EQ-MEAS-FUS-150]. No mathematical equation is evaluated.
@@ -177,46 +195,60 @@ def _draws(points: Sequence[float]) -> list[float]:
     out = [require_finite_real(v, name="points") for v in points]
     if len(out) < _MIN_POINTS:
         raise ValueError(f"at least {_MIN_POINTS} points are required")
+    if any(abs(v) > _LIMIT for v in out):
+        raise ValueError("points must have a magnitude of at most 1e150")
     return out
 
 
-def _normalized(weights: Sequence[float] | None, count: int) -> list[float]:
-    """Return weights summing to one.
+def _scaled(weights: Sequence[float] | None, count: int) -> tuple[list[float], float]:
+    """Return weights rescaled by their maximum, and their sum.
+
+    Rescaling keeps the sums finite for weights near the largest float.
 
     Args:
         weights: Non-negative weights, or ``None`` for equal weights.
         count: Number of draws.
 
     Returns:
-        The normalized weights.
+        The weights divided by their maximum (all ones for ``None``) and
+        their sum.
 
     Raises:
         ValueError: If the length is wrong, a weight is negative, NaN or
-            infinite, or the total is not positive.
+            infinite, or no weight is positive.
 
     References:
         [EQ-MEAS-FUS-150]. No mathematical equation is evaluated.
 
     """
     if weights is None:
-        return [1.0 / count] * count
+        return [1.0] * count, float(count)
     raw = [require_finite_real(w, name="weights") for w in weights]
     if len(raw) != count:
         raise ValueError("one weight per point is required")
     if any(w < 0.0 for w in raw):
         raise ValueError("weights must be non-negative")
-    total = math.fsum(raw)
-    if not total > 0.0:
+    top = max(raw)
+    if not top > 0.0:
         raise ValueError("weights must have a positive sum")
-    return [w / total for w in raw]
+    scaled = [w / top for w in raw]
+    return scaled, math.fsum(scaled)
 
 
-def _inverse_cdf(sorted_x: list[float], sorted_w: list[float], p: float) -> float:
+def _inverse_cdf(
+    sorted_x: list[float], sorted_r: list[float], total: float, p: float
+) -> float:
     """Return the smallest draw whose cumulative weight reaches ``p``.
+
+    The weights are the rescaled weights ``sorted_r`` with sum ``total``; the
+    cumulative sum is compensated (Neumaier) and compared with
+    ``p * total`` up to a relative allowance of 8 machine epsilons, so that
+    the level ``k / n`` of ``n`` equal weights returns the ``k``-th draw.
 
     Args:
         sorted_x: Draws in increasing order.
-        sorted_w: Their normalized weights.
+        sorted_r: Their rescaled weights.
+        total: Sum of ``sorted_r``.
         p: The level in ``(0, 1)``.
 
     Returns:
@@ -226,16 +258,24 @@ def _inverse_cdf(sorted_x: list[float], sorted_w: list[float], p: float) -> floa
         [EQ-MEAS-FUS-150]. The weighted empirical quantile is evaluated.
 
     """
+    target = p * total * (1.0 - 8.0 * _EPS)
     cum = 0.0
-    for x, w in zip(sorted_x, sorted_w, strict=True):
-        cum += w
-        if cum >= p:
+    comp = 0.0
+    for x, r in zip(sorted_x, sorted_r, strict=True):
+        new = cum + r
+        comp += (cum - new) + r if abs(cum) >= abs(r) else (r - new) + cum
+        cum = new
+        if cum + comp >= target:
             return x
     return sorted_x[-1]
 
 
 def _bandwidth(
-    xs: list[float], w: list[float], sx: list[float], sw: list[float]
+    xs: list[float],
+    w: list[float],
+    sx: list[float],
+    sr: list[float],
+    total: float,
 ) -> float:
     """Return the Silverman rule-of-thumb bandwidth of weighted draws.
 
@@ -243,7 +283,8 @@ def _bandwidth(
         xs: The draws.
         w: Normalized weights.
         sx: The draws in increasing order.
-        sw: The weights in the order of ``sx``.
+        sr: The rescaled weights in the order of ``sx``.
+        total: Sum of ``sr``.
 
     Returns:
         ``0.9 min(s, IQR / 1.34) n_eff^(-1/5)``.
@@ -257,12 +298,39 @@ def _bandwidth(
     """
     mean = math.fsum(wi * x for wi, x in zip(w, xs, strict=True))
     sd = math.sqrt(math.fsum(wi * (x - mean) ** 2 for wi, x in zip(w, xs, strict=True)))
-    iqr = _inverse_cdf(sx, sw, 0.75) - _inverse_cdf(sx, sw, 0.25)
+    iqr = _inverse_cdf(sx, sr, total, 0.75) - _inverse_cdf(sx, sr, total, 0.25)
     spread = min(sd, iqr / 1.34) if iqr > 0.0 else sd
-    if not spread > 0.0:
-        raise ValueError("the draws have no spread")
+    if not 0.0 < spread < math.inf:
+        raise ValueError("the draws have no usable spread")
     ess = 1.0 / math.fsum(wi * wi for wi in w)
     return 0.9 * spread * math.pow(ess, -0.2)
+
+
+def _sorted(
+    xs: list[float], weights: Sequence[float] | None
+) -> tuple[list[float], list[float], list[float], float]:
+    """Return normalized weights and the draws sorted with their weights.
+
+    Args:
+        xs: The draws.
+        weights: Non-negative weights or ``None``.
+
+    Returns:
+        The normalized weights, the sorted draws, the rescaled weights in
+        that order and their sum.
+
+    References:
+        [EQ-MEAS-FUS-150]. No mathematical equation is evaluated.
+
+    """
+    scaled, total = _scaled(weights, len(xs))
+    order = sorted(range(len(xs)), key=xs.__getitem__)
+    return (
+        [r / total for r in scaled],
+        [xs[i] for i in order],
+        [scaled[i] for i in order],
+        total,
+    )
 
 
 def quantile_bandwidth(
@@ -293,9 +361,8 @@ def quantile_bandwidth(
 
     """
     xs = _draws(points)
-    w = _normalized(weights, len(xs))
-    order = sorted(range(len(xs)), key=xs.__getitem__)
-    return _bandwidth(xs, w, [xs[i] for i in order], [w[i] for i in order])
+    w, sx, sr, total = _sorted(xs, weights)
+    return _bandwidth(xs, w, sx, sr, total)
 
 
 def weighted_quantile(
@@ -326,9 +393,8 @@ def weighted_quantile(
     """
     p = _level(probability)
     xs = _draws(points)
-    w = _normalized(weights, len(xs))
-    order = sorted(range(len(xs)), key=xs.__getitem__)
-    return _inverse_cdf([xs[i] for i in order], [w[i] for i in order], p)
+    _, sx, sr, total = _sorted(xs, weights)
+    return _inverse_cdf(sx, sr, total, p)
 
 
 def quantile_sensitivity(
@@ -379,42 +445,71 @@ def quantile_sensitivity(
     p = _level(probability)
     xs = _draws(points)
     count = len(xs)
-    w = _normalized(weights, count)
     u = [require_finite_real(v, name="direction") for v in direction]
     if len(u) != count:
         raise ValueError("direction needs one value per point")
-    order = sorted(range(count), key=xs.__getitem__)
-    sx = [xs[i] for i in order]
-    sw = [w[i] for i in order]
+    if any(abs(v) > _LIMIT for v in u):
+        raise ValueError("direction must have a magnitude of at most 1e150")
+    w, sx, sr, total = _sorted(xs, weights)
     if bandwidth is None:
-        h = _bandwidth(xs, w, sx, sw)
+        h = _bandwidth(xs, w, sx, sr, total)
     else:
         h = require_finite_real(bandwidth, name="bandwidth")
         if not h > 0.0:
             raise ValueError("bandwidth must be positive")
-    q = _inverse_cdf(sx, sw, p)
+    try:
+        res = _sensitivity(xs, u, w, _inverse_cdf(sx, sr, total, p), h)
+    except (OverflowError, ZeroDivisionError) as exc:
+        raise ValueError("the sensitivity overflowed for these inputs") from exc
+    if not all(math.isfinite(v) for v in res):
+        raise ValueError("the sensitivity is not finite for these inputs")
+    return QuantileSensitivity(p, res[0], res[1], h, res[2], res[3], res[4], res[5])
+
+
+def _sensitivity(
+    xs: list[float],
+    u: list[float],
+    w: list[float],
+    q: float,
+    h: float,
+) -> tuple[float, float, float, float, float, float]:
+    """Return the quantile, density, ``dF``, ``dq``, its error and the ess.
+
+    Args:
+        xs: The draws.
+        u: The direction at each draw.
+        w: Normalized weights.
+        q: The weighted quantile.
+        h: The kernel bandwidth.
+
+    Returns:
+        ``(q, density, dcdf, dquantile, dquantile_se, ess)``.
+
+    References:
+        [EQ-MEAS-FUS-150], [EQ-MEAS-FUS-151]. The derivative and its
+        influence-function standard error are evaluated.
+
+    """
     ind = [1.0 if x <= q else 0.0 for x in xs]
     cdf = math.fsum(wi * a for wi, a in zip(w, ind, strict=True))
     ubar = math.fsum(wi * v for wi, v in zip(w, u, strict=True))
     dcdf = math.fsum(wi * a * (v - ubar) for wi, a, v in zip(w, ind, u, strict=True))
     norm = 1.0 / (h * math.sqrt(2.0 * math.pi))
-    kern = [norm * math.exp(-0.5 * ((x - q) / h) ** 2) for x in xs]
+    zs = [(x - q) / h for x in xs]
+    kern = [norm * math.exp(-0.5 * z * z) if abs(z) <= _CUTOFF else 0.0 for z in zs]
     dens = math.fsum(wi * k for wi, k in zip(w, kern, strict=True))
     if not 0.0 < dens < math.inf:
         raise ValueError("the density estimate at the quantile is not usable")
-    ddens = math.fsum(
-        wi * k * (x - q) / (h * h) for wi, k, x in zip(w, kern, xs, strict=True)
-    )
+    ddens = math.fsum(wi * k * z / h for wi, k, z in zip(w, kern, zs, strict=True))
     cond_u = math.fsum(wi * k * v for wi, k, v in zip(w, kern, u, strict=True)) / dens
-    dcdf_dq = dens * (cond_u - ubar)
-    slope = -dcdf_dq / dens + dcdf * ddens / (dens * dens)
-    dq = -dcdf / dens
+    ratio = dcdf / dens
+    slope = -(cond_u - ubar) + ratio * (ddens / dens)
     var = math.fsum(
         (
             wi
             * (
                 -((a - cdf) * (v - ubar) - dcdf) / dens
-                + dcdf * (k - dens) / (dens * dens)
+                + ratio * (k / dens - 1.0)
                 - slope * (a - cdf) / dens
             )
         )
@@ -422,7 +517,7 @@ def quantile_sensitivity(
         for wi, a, v, k in zip(w, ind, u, kern, strict=True)
     )
     ess = 1.0 / math.fsum(wi * wi for wi in w)
-    return QuantileSensitivity(p, q, dens, h, dcdf, dq, math.sqrt(var), ess)
+    return q, dens, dcdf, -ratio, math.sqrt(var), ess
 
 
 def power_scaling_quantile_sensitivity(
@@ -505,7 +600,7 @@ def perturbed_quantile(
 
     """
     xs = _draws(points)
-    w = _normalized(weights, len(xs))
+    w, _, _, _ = _sorted(xs, weights)
     f = [require_finite_real(v, name="factor") for v in factor]
     if len(f) != len(xs):
         raise ValueError("factor needs one value per point")

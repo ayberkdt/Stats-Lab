@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import random
 import unittest
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from probstat.distributions import Gamma, Normal
 from probstat.measurement import (
@@ -142,7 +142,6 @@ class NormalModelTests(unittest.TestCase):
             )
             self.assertAlmostEqual(exact, diff, delta=1e-7 * abs(exact))
             self.assertGreater(res.dquantile_se, 0.0)
-            self.assertLess(res.dquantile_se, 0.02)
             self.assertLessEqual(abs(res.dquantile - exact), 4.0 * res.dquantile_se)
 
     def test_likelihood_power_quantile_matches_central_difference(self) -> None:
@@ -155,7 +154,6 @@ class NormalModelTests(unittest.TestCase):
                 lambda c, p=p: normal_law(c=c)[0] + normal_law(c=c)[1] * z_of(p)
             )
             self.assertGreater(res.dquantile_se, 0.0)
-            self.assertLess(res.dquantile_se, 0.03)
             self.assertLessEqual(abs(res.dquantile - diff), 4.0 * res.dquantile_se)
 
     def test_estimated_quantile_and_density(self) -> None:
@@ -184,7 +182,6 @@ class NormalModelTests(unittest.TestCase):
         res = power_scaling_quantile_sensitivity(x, lp, ll, 0.5)
         for one in (res.prior, res.likelihood):
             self.assertLessEqual(abs(one.dquantile), 4.0 * one.dquantile_se)
-            self.assertLess(one.dquantile_se, 0.01)
         # The tails move in opposite directions, by the same amount.
         lo = power_scaling_quantile_sensitivity(x, lp, ll, 0.1).prior
         hi = power_scaling_quantile_sensitivity(x, lp, ll, 0.9).prior
@@ -201,7 +198,6 @@ class NormalModelTests(unittest.TestCase):
         for p in LEVELS:
             res = quantile_sensitivity(x, x, p)
             self.assertLessEqual(abs(res.dquantile - sd * sd), 4.0 * res.dquantile_se)
-            self.assertLess(res.dquantile_se, 0.02)
 
     def test_importance_weights_give_the_derivative_at_another_power(self) -> None:
         """Weighted draws of ``a = 1.5`` give the closed form at that power."""
@@ -231,6 +227,45 @@ class NormalModelTests(unittest.TestCase):
         base = power_scaling_quantile_sensitivity(x, lp, ll, 0.9, w).prior
         self.assertAlmostEqual(scaled.dquantile, base.dquantile, delta=1e-12)
         self.assertAlmostEqual(scaled.dquantile_se, base.dquantile_se, delta=1e-12)
+
+    def test_unequal_weights_with_effective_size_below_n(self) -> None:
+        """Draws from a wider normal, reweighted, give both derivatives.
+
+        The effective sample size is about 0.72 n; the derivative of each
+        quantile is within 4 standard errors of the closed form, and the
+        density and the standard error use the effective size.
+        """
+        mean, sd = normal_law()
+        wide = 1.8
+        rng = random.Random(17)
+        x = [rng.gauss(mean, wide * sd) for _ in range(DRAWS)]
+        w = [
+            math.exp(
+                -0.5 * ((v - mean) / sd) ** 2 + 0.5 * ((v - mean) / (wide * sd)) ** 2
+            )
+            for v in x
+        ]
+        lp = [-((v - M0) ** 2) / (2.0 * T0**2) for v in x]
+        ll = [-NOBS * (v - YBAR) ** 2 / (2.0 * S**2) for v in x]
+        closed = power_scaled_normal_posterior(
+            prior_mean=M0, prior_sd=T0, noise_sd=S, observations=NOBS, data_mean=YBAR
+        )
+        for p in LEVELS:
+            res = power_scaling_quantile_sensitivity(x, lp, ll, p, w)
+            self.assertGreater(res.prior.ess / DRAWS, 0.65)
+            self.assertLess(res.prior.ess / DRAWS, 0.80)
+            exact_a = closed.dmean + closed.dsd * z_of(p)
+            exact_c = central(
+                lambda c, p=p: normal_law(c=c)[0] + normal_law(c=c)[1] * z_of(p)
+            )
+            self.assertLessEqual(
+                abs(res.prior.dquantile - exact_a), 4.0 * res.prior.dquantile_se
+            )
+            self.assertLessEqual(
+                abs(res.likelihood.dquantile - exact_c),
+                4.0 * res.likelihood.dquantile_se,
+            )
+            self.assertAlmostEqual(res.prior.quantile, mean + sd * z_of(p), delta=0.03)
 
 
 class GammaPosteriorTests(unittest.TestCase):
@@ -300,7 +335,6 @@ class GammaPosteriorTests(unittest.TestCase):
                 abs(res.likelihood.dquantile - d_like),
                 4.0 * res.likelihood.dquantile_se,
             )
-            self.assertLess(res.prior.dquantile_se, 0.05)
 
     def test_finite_reweighting_equals_the_exact_quantile(self) -> None:
         """Reweighting to ``a = 1.5`` and ``c = 0.7`` gives the exact quantile."""
@@ -319,42 +353,237 @@ class GammaPosteriorTests(unittest.TestCase):
             self.assertLessEqual(abs(q - exact), 4.0 * mcse)
 
     def test_derivative_predicts_a_small_finite_change(self) -> None:
-        """The derivative times the step matches the exact change at a = 1.05."""
-        x, lp, ll = self.draws(23)
+        """The derivative times the step matches the exact change at a = 1.05.
+
+        The exact change is compared with the first-order prediction plus the
+        second-order term from the second difference of exact quantiles; the
+        remaining difference is the sampling error ``se * step``.
+        """
+        x, lp, _ = self.draws(23)
         res = quantile_sensitivity(x, lp, 0.9)
         step = 0.05
-        change = self.law(a=1.0 + step).quantile(0.9) - self.law().quantile(0.9)
-        self.assertAlmostEqual(res.dquantile * step, change, delta=0.1 * abs(change))
+        base = self.law().quantile(0.9)
+        change = self.law(a=1.0 + step).quantile(0.9) - base
+        eps = 1e-3
+        second = (
+            self.law(a=1.0 + eps).quantile(0.9)
+            - 2.0 * base
+            + self.law(a=1.0 - eps).quantile(0.9)
+        ) / eps**2
+        predicted = res.dquantile * step + 0.5 * second * step**2
+        self.assertLessEqual(abs(predicted - change), 4.0 * res.dquantile_se * step)
+        self.assertGreater(abs(0.5 * second * step**2), 0.0)
+
+
+def calibrate(
+    reps: int,
+    seed0: int,
+    exact: float,
+    sample: Callable[
+        [random.Random], tuple[list[float], list[float], list[float] | None]
+    ],
+) -> tuple[float, float, float, float]:
+    """Return coverage, ratio of mean se to spread, and their Monte Carlo se.
+
+    Args:
+        reps: Number of replications.
+        seed0: First seed (replication ``k`` uses ``seed0 + k``).
+        exact: Exact derivative of the 0.9 quantile.
+        sample: Maps a generator to draws, the direction and the weights.
+
+    Returns:
+        ``(coverage, ratio, coverage_mcse, ratio_mcse)`` with the standard
+        errors ``sqrt(c (1 - c) / reps)`` and ``ratio / sqrt(2 (reps - 1))``
+        (the relative error of a standard deviation of normal estimates).
+
+    References:
+        [EQ-MEAS-FUS-151]. The coverage and the ratio are evaluated.
+
+    """
+    est: list[float] = []
+    err: list[float] = []
+    for k in range(reps):
+        x, u, w = sample(random.Random(seed0 + k))
+        res = quantile_sensitivity(x, u, 0.9, w)
+        est.append(res.dquantile)
+        err.append(res.dquantile_se)
+    cover = sum(abs(e - exact) <= 1.96 * s for e, s in zip(est, err, strict=True))
+    centre = math.fsum(est) / reps
+    spread = math.sqrt(math.fsum((e - centre) ** 2 for e in est) / (reps - 1))
+    ratio = (math.fsum(err) / reps) / spread
+    coverage = cover / reps
+    return (
+        coverage,
+        ratio,
+        math.sqrt(coverage * (1.0 - coverage) / reps),
+        ratio / math.sqrt(2.0 * (reps - 1)),
+    )
 
 
 class CalibrationTests(unittest.TestCase):
-    """Calibration of the delta-method standard error, by simulation."""
+    """Calibration of the delta-method standard error, by simulation.
 
-    def test_standard_error_calibration_normal_prior_power(self) -> None:
-        """Coverage of the 1.96 se interval and se against the spread."""
-        mean, sd = normal_law()
+    The windows are four Monte Carlo standard errors of the measurement around
+    the values measured in a run of 2000 replications (plain draws, 1000 per
+    replication: coverage 0.933 and ratio 1.017, Monte Carlo standard errors
+    0.006 and 0.016; weighted draws, 800 per replication: 0.932 and 1.002,
+    0.006 and 0.016). They are wide enough not to depend on the seeds. A
+    standard error that is too large or too small by 15% or more, or that
+    lacks the density term, fails (measured by editing the module); one
+    without the term of the sample quantile (about 5% lower) does not, and is
+    not claimed to: that term is pinned by ``ReferenceTests``.
+    """
+
+    def exact(self) -> float:
+        """Return the exact prior-power derivative of the 0.9 quantile.
+
+        Returns:
+            ``dmean + dsd z_0.9`` of the closed-form normal posterior.
+
+        References:
+            [EQ-MEAS-FUS-019]. The closed form is evaluated.
+
+        """
         closed = power_scaled_normal_posterior(
             prior_mean=M0, prior_sd=T0, noise_sd=S, observations=NOBS, data_mean=YBAR
         )
-        exact = closed.dmean + closed.dsd * z_of(0.9)
-        reps = 200
-        est: list[float] = []
-        err: list[float] = []
-        for k in range(reps):
-            rng = random.Random(1000 + k)
-            x = [rng.gauss(mean, sd) for _ in range(1500)]
-            lp = [-((v - M0) ** 2) / (2.0 * T0**2) for v in x]
-            res = quantile_sensitivity(x, lp, 0.9)
-            est.append(res.dquantile)
-            err.append(res.dquantile_se)
-        covered = sum(abs(e - exact) <= 1.96 * s for e, s in zip(est, err, strict=True))
-        centre = math.fsum(est) / reps
-        spread = math.sqrt(math.fsum((e - centre) ** 2 for e in est) / (reps - 1))
-        ratio = (math.fsum(err) / reps) / spread
-        self.assertGreaterEqual(covered / reps, 0.90)
-        self.assertLessEqual(covered / reps, 0.98)
-        self.assertGreater(ratio, 0.94)
-        self.assertLess(ratio, 1.04)
+        return closed.dmean + closed.dsd * z_of(0.9)
+
+    def test_standard_error_calibration_plain_draws(self) -> None:
+        """Coverage of the 1.96 se interval and se against the spread."""
+        mean, sd = normal_law()
+
+        def sample(
+            rng: random.Random,
+        ) -> tuple[list[float], list[float], list[float] | None]:
+            x = [rng.gauss(mean, sd) for _ in range(1000)]
+            return x, [-((v - M0) ** 2) / (2.0 * T0**2) for v in x], None
+
+        reps = 500
+        cov, ratio, cov_se, ratio_se = calibrate(reps, 1000, self.exact(), sample)
+        self.assertLessEqual(abs(cov - 0.933), 4.0 * cov_se)
+        self.assertLessEqual(abs(ratio - 1.017), 4.0 * ratio_se)
+
+    def test_standard_error_calibration_weighted_draws(self) -> None:
+        """The same with importance weights of effective size about 0.72 n."""
+        mean, sd = normal_law()
+        wide = 1.8
+
+        def sample(
+            rng: random.Random,
+        ) -> tuple[list[float], list[float], list[float] | None]:
+            x = [rng.gauss(mean, wide * sd) for _ in range(800)]
+            w = [
+                math.exp(
+                    -0.5 * ((v - mean) / sd) ** 2
+                    + 0.5 * ((v - mean) / (wide * sd)) ** 2
+                )
+                for v in x
+            ]
+            return x, [-((v - M0) ** 2) / (2.0 * T0**2) for v in x], w
+
+        reps = 300
+        cov, ratio, cov_se, ratio_se = calibrate(reps, 5000, self.exact(), sample)
+        self.assertLessEqual(abs(cov - 0.932), 4.0 * cov_se)
+        self.assertLessEqual(abs(ratio - 1.002), 4.0 * ratio_se)
+
+
+def reference_sensitivity(
+    x: Sequence[float], u: Sequence[float], r: Sequence[float], p: float, h: float
+) -> tuple[float, float, float]:
+    """Return the quantile derivative and its error by an independent route.
+
+    The quantile, the density and the covariance come from explicit loops. The
+    derivative of ``-C(q) / f(q)`` with respect to ``q`` needs ``C'`` and
+    ``f'``; here they are central differences (step ``1e-4 h``) of the
+    smoothed ``C_s(q) = sum w Phi((q - x_i) / h) (u_i - ubar)`` and of the
+    kernel density, not the analytic expressions of the module. The influence
+    of draw ``i`` is then assembled from its three parts.
+
+    Args:
+        x: Draws.
+        u: Direction.
+        r: Positive weights (any scale).
+        p: Level.
+        h: Bandwidth.
+
+    Returns:
+        ``(quantile, dquantile, dquantile_se)``.
+
+    References:
+        [EQ-MEAS-FUS-150], [EQ-MEAS-FUS-151]. The derivative and its
+        standard error are evaluated.
+
+    """
+    n = len(x)
+    tot = math.fsum(r)
+    w = [v / tot for v in r]
+    cum = 0.0
+    q = x[0]
+    for i in sorted(range(n), key=lambda j: x[j]):
+        cum += w[i]
+        if cum >= p * (1.0 - 1e-12):
+            q = x[i]
+            break
+    ubar = math.fsum(wi * ui for wi, ui in zip(w, u, strict=True))
+
+    def dens(at: float) -> float:
+        return math.fsum(
+            wi * math.exp(-0.5 * ((xi - at) / h) ** 2) / (h * math.sqrt(2 * math.pi))
+            for wi, xi in zip(w, x, strict=True)
+        )
+
+    def smooth_c(at: float) -> float:
+        return math.fsum(
+            wi * 0.5 * (1.0 + math.erf((at - xi) / (h * math.sqrt(2.0)))) * (ui - ubar)
+            for wi, xi, ui in zip(w, x, u, strict=True)
+        )
+
+    step = 1e-4 * h
+    f = dens(q)
+    d_f = (dens(q + step) - dens(q - step)) / (2.0 * step)
+    d_c = (smooth_c(q + step) - smooth_c(q - step)) / (2.0 * step)
+    ind = [1.0 if xi <= q else 0.0 for xi in x]
+    big_f = math.fsum(wi * a for wi, a in zip(w, ind, strict=True))
+    big_c = math.fsum(wi * a * (ui - ubar) for wi, a, ui in zip(w, ind, u, strict=True))
+    d_t_dq = -d_c / f + big_c * d_f / f**2
+    var = 0.0
+    for wi, xi, ui, a in zip(w, x, u, ind, strict=True):
+        k = math.exp(-0.5 * ((xi - q) / h) ** 2) / (h * math.sqrt(2 * math.pi))
+        psi_c = (a - big_f) * (ui - ubar) - big_c
+        psi_f = k - f
+        psi_q = -(a - big_f) / f
+        var += (wi * (-psi_c / f + big_c / f**2 * psi_f + d_t_dq * psi_q)) ** 2
+    return q, -big_c / f, math.sqrt(var)
+
+
+class ReferenceTests(unittest.TestCase):
+    """The derivative and its error against an independent recomputation."""
+
+    def test_weighted_sample_matches_the_independent_reference(self) -> None:
+        """Unequal weights (ess about 0.7 n): value and error agree.
+
+        The reference computes the derivative of ``-C / f`` in ``q`` by
+        central differences of smoothed functions, so a dropped or mis-signed
+        term of the standard error, or a standard error that divides by ``n``
+        instead of using the squared weights, changes the comparison.
+        """
+        rng = random.Random(51)
+        n = 80
+        x = [rng.gauss(0.5, 1.2) for _ in range(n)]
+        u = [-0.5 * v * v + 0.3 * rng.gauss(0.0, 1.0) for v in x]
+        r = [math.exp(0.7 * math.sin(3.0 * v)) for v in x]
+        tot = math.fsum(r)
+        ess = tot * tot / math.fsum(v * v for v in r)
+        self.assertGreater(ess / n, 0.65)
+        self.assertLess(ess / n, 0.90)
+        for p in (0.25, 0.5, 0.8):
+            res = quantile_sensitivity(x, u, p, r)
+            q, dq, se = reference_sensitivity(x, u, r, p, res.bandwidth)
+            self.assertEqual(res.quantile, q)
+            self.assertAlmostEqual(res.dquantile, dq, delta=1e-12 * max(1.0, abs(dq)))
+            self.assertAlmostEqual(res.dquantile_se, se, delta=1e-6 * se)
+            self.assertGreater(se, 0.0)
 
 
 class InputTests(unittest.TestCase):
@@ -416,6 +645,107 @@ class InputTests(unittest.TestCase):
         """A subnormal bandwidth makes the kernel overflow and is refused."""
         with self.assertRaises(ValueError):
             quantile_sensitivity(self.x, self.u, 0.5, bandwidth=1e-320)
+
+    def test_quantile_convention_at_exact_edges(self) -> None:
+        """The level k / n returns the k-th ordered draw, whatever the order."""
+        pts = [float(i) for i in range(1, 101)]
+        for k in (1, 10, 30, 50, 70, 90, 99):
+            self.assertEqual(weighted_quantile(pts, k / 100.0), float(k))
+            self.assertEqual(weighted_quantile(pts[::-1], k / 100.0), float(k))
+        big = [float(i) for i in range(1, DRAWS + 1)]
+        for p in (0.1, 0.3, 0.5, 0.7, 0.9):
+            self.assertEqual(weighted_quantile(big, p), float(round(p * DRAWS)))
+        # Just above the edge the next draw is returned.
+        self.assertEqual(weighted_quantile(pts, 0.1 + 1e-9), 11.0)
+        # Integer weights: cumulative weights 1, 2, 4, 8 of a total of 8.
+        w = [1.0, 1.0, 2.0, 4.0] + [0.0] * 16
+        self.assertEqual(weighted_quantile(pts[:20], 0.125, w), 1.0)
+        self.assertEqual(weighted_quantile(pts[:20], 0.25, w), 2.0)
+        self.assertEqual(weighted_quantile(pts[:20], 0.5, w), 3.0)
+
+    def test_distribution_function_derivative_is_exact_on_a_small_sample(self) -> None:
+        """``dcdf`` equals the covariance of the inclusive indicator with u.
+
+        Forty draws 1..40 with the direction ``u_i = (i * i) mod 7``: the
+        median is the 20th draw, which is included in the indicator, and
+        ``dquantile = -dcdf / density``.
+        """
+        x = [float(i) for i in range(1, 41)]
+        u = [float((i * i) % 7) for i in range(1, 41)]
+        res = quantile_sensitivity(x, u, 0.5)
+        ubar = sum(u) / 40.0
+        expected = sum(v - ubar for v in u[:20]) / 40.0
+        self.assertEqual(res.quantile, 20.0)
+        self.assertAlmostEqual(res.dcdf, expected, delta=1e-13)
+        self.assertAlmostEqual(res.dquantile, -expected / res.density, delta=1e-13)
+        self.assertGreater(abs(expected), 0.01)
+
+    def test_weighted_bandwidth_uses_the_effective_sample_size(self) -> None:
+        """The bandwidth is recomputed with ``n_eff = (sum r)^2 / sum r^2``."""
+        rng = random.Random(41)
+        pts = [rng.gauss(0.0, 2.0) for _ in range(200)]
+        r = [1.0 + 3.0 * (i % 5) for i in range(200)]
+        total = sum(r)
+        mean = sum(a * x for a, x in zip(r, pts, strict=True)) / total
+        sd = math.sqrt(
+            sum(a * (x - mean) ** 2 for a, x in zip(r, pts, strict=True)) / total
+        )
+
+        def wquant(p: float) -> float:
+            cum = 0.0
+            for x, a in sorted(zip(pts, r, strict=True)):
+                cum += a
+                if cum >= p * total:
+                    return x
+            raise AssertionError("unreachable")
+
+        iqr = wquant(0.75) - wquant(0.25)
+        n_eff = total * total / sum(a * a for a in r)
+        self.assertLess(n_eff / 200.0, 0.9)
+        expected = 0.9 * min(sd, iqr / 1.34) * n_eff ** (-0.2)
+        got = quantile_bandwidth(pts, r)
+        self.assertAlmostEqual(got, expected, delta=1e-12 * expected)
+        # Using n instead of n_eff would differ by (n_eff / n)^0.2 > 3%.
+        self.assertGreater(abs(got / (expected * (n_eff / 200.0) ** 0.2) - 1.0), 0.03)
+        res = quantile_sensitivity(pts, pts, 0.5, r)
+        self.assertAlmostEqual(res.bandwidth, expected, delta=1e-12 * expected)
+        self.assertAlmostEqual(res.ess, n_eff, delta=1e-9)
+
+    def test_extreme_finite_inputs_raise_value_error_or_return_finite(self) -> None:
+        """Tiny or huge bandwidths, huge draws and weights never overflow raw."""
+        x = [float(i) for i in range(30)]
+        u = [float(i % 7) for i in range(30)]
+        cases: list[tuple[list[float], list[float], list[float] | None, float | None]]
+        cases = [
+            (x, u, None, 1e-200),
+            (x, u, None, 1e-310),
+            (x, u, None, 1e200),
+            (x, u, None, 1e300),
+            (x[:-1] + [1e300], u, None, None),
+            (x[:-1] + [1e151], u, None, None),
+            (x, [1e300] * 29 + [0.0], None, None),
+            (x, u, [1e308] * 30, None),
+            (x, u, [1e-320] * 30, None),
+            (x, u, [1e308] + [1e-300] * 29, None),
+        ]
+        for pts, direction, weights, h in cases:
+            try:
+                res = quantile_sensitivity(pts, direction, 0.5, weights, bandwidth=h)
+            except ValueError:
+                continue
+            for value in (res.density, res.dquantile, res.dquantile_se, res.ess):
+                self.assertTrue(math.isfinite(value))
+        for h in (1e200, 1e300, 1e-310):
+            with self.assertRaises(ValueError):
+                quantile_sensitivity(x, u, 0.5, bandwidth=h)
+        with self.assertRaises(ValueError):
+            quantile_sensitivity(x[:-1] + [1e300], u, 0.5)
+        with self.assertRaises(ValueError):
+            quantile_sensitivity(x, [1e300] * 30, 0.5)
+        # A huge finite factor times weights near the largest float is finite.
+        self.assertEqual(perturbed_quantile(x, [1e308] * 30, 0.5, [1e308] * 30), 14.0)
+        with self.assertRaises(ValueError):
+            perturbed_quantile(x, [float("inf")] * 30, 0.5)
 
     def test_weighted_quantile_is_the_inverse_of_the_weighted_cdf(self) -> None:
         """Exact weighted quantiles of small known cases."""
