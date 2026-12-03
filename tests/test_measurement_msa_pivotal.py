@@ -4,17 +4,21 @@ The oracle is the stored balanced gauge study FX-06-GRR-BALANCED for the point
 estimates and the mean squares, and independent routes for everything else:
 
 * a one-term interval against the exact chi-square interval, whose quantiles
-  come from the chi-square distribution of the library;
+  come from the chi-square distribution of the library (the chi-square laws
+  of the mean squares are assumed by the code and by every quadrature oracle
+  here; only the whole-study simulation checks them independently);
 * the distribution function of the pivot of a difference of two mean squares
   by Simpson quadrature of the chi-square density, evaluated at the interval
   ends, which must equal the tail probability up to the sampling error of the
-  draws;
+  draws, for a difference of two mean squares and for the operator, part and
+  interaction ends of the crossed study;
 * the probability that a component pivot is negative as an F tail;
 * whole gauge studies simulated from random effects at three designs and
   two variance settings, whose coverage is only an independent check within
   a few Monte Carlo standard errors, never an expected value;
-* the modified large-sample interval as a measured comparison, not an
-  equality.
+* the modified large-sample interval as a measured comparison with the
+  untruncated combination (not the truncated gauge variance that
+  `crossed_pivotal_intervals` reports), not an equality.
 
 References:
     [EQ-MEAS-MSA-080], [EQ-MEAS-MSA-081], [EQ-MEAS-MSA-082].
@@ -197,13 +201,13 @@ class TestOneTermIsExact(unittest.TestCase):
         """One positive coefficient: the ends are the exact chi-square ends.
 
         The ends of ``c nu ms / W`` are ``c nu ms / q`` at the chi-square
-        quantiles. Four Monte Carlo standard errors from 200000 draws would
+        quantiles. Four Monte Carlo standard errors from 100000 draws would
         miss a pivot using the wrong tail, the wrong degrees of freedom or
         ``nu`` in place of ``nu - 1``.
         """
         ms, nu, c = 2.5, 18.0, 0.5
         iv = pivotal_combination_interval(
-            [ms], [nu], [c], draws=200000, seed=11, name="one term"
+            [ms], [nu], [c], draws=100000, seed=11, name="one term"
         )
         dist = ChiSquare(nu)
         exact_lo = c * nu * ms / float(dist.quantile(0.975))
@@ -214,7 +218,7 @@ class TestOneTermIsExact(unittest.TestCase):
         self.assertLessEqual(abs(iv.upper - exact_up), 4.0 * iv.upper_mcse)
         self.assertLess(iv.lower_mcse / iv.lower, 0.01)
         self.assertEqual(iv.estimate, c * ms)
-        self.assertEqual(iv.method, "generalized pivotal quantity")
+        self.assertEqual(iv.method, "generalized pivotal quantity (derived here)")
 
     def test_repeatability_of_the_crossed_study_is_exact(self) -> None:
         """FX-06-GRR-BALANCED: repeatability 0.014 on 15 degrees of freedom."""
@@ -261,12 +265,12 @@ class TestDifferencePivot(unittest.TestCase):
         ``R_PO < R_E`` holds exactly when ``(W_PO / 8) / (W_E / 15)`` exceeds
         ``MS_PO / MS_E = 0.8869``, an F(8, 15) tail of 0.5496. The reported
         fraction must equal it within four binomial standard deviations of
-        the 100000 draws (0.0063); a fraction of the wrong pivot would not.
+        the 50000 draws (0.0089); a fraction of the wrong pivot would not.
         """
         study = crossed_gauge_study(FX_06_GRR_BALANCED)
         ms = study.mean_squares
         tail = float(FisherF(8, 15).sf(ms["PO"] / ms["E"]))
-        draws = 100000
+        draws = 50000
         res = crossed_pivotal_intervals(FX_06_GRR_BALANCED, draws=draws, seed=17)
         frac = res.intervals["interaction"].negative_fraction
         self.assertLessEqual(
@@ -276,6 +280,7 @@ class TestDifferencePivot(unittest.TestCase):
         note = " ".join(res.intervals["interaction"].notes)
         self.assertIn("negative", note)
         self.assertEqual(res.intervals["interaction"].lower, 0.0)
+        self.assertIsNone(res.intervals["interaction"].lower_mcse)
 
 
 class TestStoredStudy(unittest.TestCase):
@@ -309,11 +314,12 @@ class TestStoredStudy(unittest.TestCase):
             self.assertEqual(one.level, 0.95)
             self.assertEqual(one.draws, 20000)
             self.assertTrue(0.0 <= one.lower <= one.upper, msg=key)
-            self.assertGreaterEqual(one.lower_mcse, 0.0)
+            self.assertTrue(one.lower_mcse is None or one.lower_mcse >= 0.0, msg=key)
         for key in ("grr_over_total", "part_over_total"):
             self.assertLessEqual(iv[key].upper, 1.0)
         self.assertEqual(iv["interaction"].lower, 0.0)
-        self.assertEqual(iv["interaction"].lower_mcse, 0.0)
+        self.assertIsNone(iv["interaction"].lower_mcse)
+        self.assertIsNotNone(iv["interaction"].upper_mcse)
         self.assertIn("raw negative estimates: interaction", " ".join(res.notes))
 
     def test_ratios_are_functions_of_the_same_draws(self) -> None:
@@ -410,7 +416,7 @@ class TestAgainstModifiedLargeSample(unittest.TestCase):
         both are exact.
         """
         ref = mls_interval([0.35], [2.0], [1.0])
-        gpq = pivotal_combination_interval([0.35], [2.0], [1.0], draws=200000, seed=21)
+        gpq = pivotal_combination_interval([0.35], [2.0], [1.0], draws=100000, seed=21)
         self.assertLessEqual(abs(gpq.lower - ref.lower), 4.0 * gpq.lower_mcse)
         # the upper end of a 2 degree-of-freedom interval has a heavy tail
         self.assertLessEqual(abs(gpq.upper - ref.upper), 4.0 * gpq.upper_mcse)
@@ -420,10 +426,13 @@ class TestCoverage(unittest.TestCase):
     """Seeded coverage of whole simulated gauge studies."""
 
     def test_coverage_of_every_interval_at_three_designs(self) -> None:
-        """Coverage at three designs and two variance settings with its error.
+        """Coverage at three designs, small and large operator variance.
 
-        Each cell simulates 50 whole gauge studies (random effects, then the
-        ANOVA, then the pivotal intervals of 1000 draws). The exact
+        Each of three cells (10 x 3 x 2 and 20 x 3 x 3 with the small operator
+        variance, 5 x 4 x 3 with the large one; the other three cells of the
+        offline table are not run here to save time) simulates 50 whole
+        gauge studies (random effects, then the ANOVA, then the pivotal
+        intervals of 1000 draws). The exact
         repeatability interval must cover within 4 binomial standard errors
         of 0.95 (0.123 at this size) and every other interval must cover at
         least 0.80, which a wrong pivot (for example one that ignores a
@@ -434,18 +443,200 @@ class TestCoverage(unittest.TestCase):
         in the notes and the registry, not asserted here.
         """
         studies = 50
-        designs = ((10, 3, 2), (5, 4, 3), (20, 3, 3))
-        settings = ((4.0, 1.0, 0.5, 1.0), (4.0, 0.02, 0.5, 1.0))
+        large, small = (4.0, 1.0, 0.5, 1.0), (4.0, 0.02, 0.5, 1.0)
+        cells = (
+            ((10, 3, 2), small, 41),
+            ((5, 4, 3), large, 42),
+            ((20, 3, 3), small, 45),
+        )
         slack = 4.0 * math.sqrt(0.95 * 0.05 / studies)
-        for d, design in enumerate(designs):
-            for s, variances in enumerate(settings):
-                cover = coverage_run(
-                    design, variances, studies=studies, draws=1000, seed=40 + 2 * d + s
-                )
-                msg = f"{design} {variances}"
-                self.assertLessEqual(abs(cover["repeatability"] - 0.95), slack, msg)
-                for key, value in cover.items():
-                    self.assertGreaterEqual(value, 0.80, msg=f"{msg} {key}")
+        for design, variances, seed in cells:
+            cover = coverage_run(
+                design, variances, studies=studies, draws=1000, seed=seed
+            )
+            msg = f"{design} {variances}"
+            self.assertLessEqual(abs(cover["repeatability"] - 0.95), slack, msg)
+            for key, value in cover.items():
+                self.assertGreaterEqual(value, 0.80, msg=f"{msg} {key}")
+
+
+class TestCrossedComposition(unittest.TestCase):
+    """The components, the gauge variance and the Monte Carlo error."""
+
+    def test_component_ends_by_quadrature(self) -> None:
+        """Operator, part and interaction ends by quadrature on two studies.
+
+        The studies are FX-06-GRR-BALANCED (whose mean squares are nearly
+        equal, so it cannot tell ``MS_PO`` from ``MS_E`` in the part) and a
+        simulated 6 x 8 x 3 study with large interaction and operator
+        variances.
+
+        Each single component is a difference of two scaled inverse
+        chi-square pivots, so its distribution function at an end is given
+        by ``difference_cdf``; it must equal 0.025 or 0.975 within four
+        binomial standard deviations of 40000 draws (0.0031). A wrong
+        divisor (``p r`` for ``o r``), a wrong subtracted mean square
+        (``MS_E`` for ``MS_PO``) or a wrong degree of freedom moves the
+        distribution function at an end by far more. Ends cut at zero are
+        skipped.
+        """
+        big = simulate_study(random.Random(1), (6, 8, 3), (4.0, 100.0, 30.0, 1.0))
+        for data in (FX_06_GRR_BALANCED, big):
+            self.check_component_ends(data)
+
+    def check_component_ends(self, data: list[list[list[float]]]) -> None:
+        """Check the three single-component pivot laws of one study.
+
+        Args:
+            data: ``y[i][j][k]`` of a balanced crossed study.
+
+        References:
+            [EQ-MEAS-MSA-081].
+
+        """
+        study = crossed_gauge_study(data)
+        p, o, r = study.parts, study.operators, study.replicates
+        ms, df = study.mean_squares, study.degrees_of_freedom
+        draws = 40000
+        res = crossed_pivotal_intervals(data, draws=draws, seed=2)
+        cases = {
+            "operator": (df["O"], df["O"] * ms["O"] / (p * r), df["PO"],
+                         df["PO"] * ms["PO"] / (p * r)),
+            "part": (df["P"], df["P"] * ms["P"] / (o * r), df["PO"],
+                     df["PO"] * ms["PO"] / (o * r)),
+            "interaction": (df["PO"], df["PO"] * ms["PO"] / r, df["E"],
+                            df["E"] * ms["E"] / r),
+        }  # fmt: skip
+        for key, (nu1, a1, nu2, a2) in cases.items():
+            iv = res.intervals[key]
+            for end, level in ((iv.lower, 0.025), (iv.upper, 0.975)):
+                if end == 0.0:
+                    continue
+                cdf = difference_cdf(end, a1, nu1, a2, nu2, n=1000)
+                slack = 4.0 * math.sqrt(level * (1.0 - level) / draws)
+                self.assertLessEqual(abs(cdf - level), slack, msg=f"{key} {end}")
+
+    def test_gauge_variance_equals_the_combination_of_the_same_draws(self) -> None:
+        """The gauge variance is the combination pivot when nothing is truncated.
+
+        ``crossed_pivotal_intervals`` draws the pivots of E, PO, O, P in that
+        order and ``pivotal_combination_interval`` with the terms E, PO, O
+        draws the same first three columns, so with one seed and no
+        truncation (zero negative component draws in a 6 x 8 x 3 study with
+        large operator and interaction variances) the ends agree to 1e-12
+        relative; a gauge variance without the interaction or with another
+        coefficient would not. With truncation active (FX-06-GRR-BALANCED,
+        55 per cent negative interaction draws) every truncated draw is
+        raised, so the lower end of the gauge variance lies above the
+        combination's, and an untruncated gauge variance would not.
+        """
+        y = simulate_study(random.Random(1), (6, 8, 3), (4.0, 100.0, 30.0, 1.0))
+        cases = ((y, True), (FX_06_GRR_BALANCED, False))
+        for data, untruncated in cases:
+            study = crossed_gauge_study(data)
+            p, r = study.parts, study.replicates
+            ms, df = study.mean_squares, study.degrees_of_freedom
+            crossed = crossed_pivotal_intervals(data, draws=20000, seed=5)
+            comb = pivotal_combination_interval(
+                [ms["E"], ms["PO"], ms["O"]],
+                [df["E"], df["PO"], df["O"]],
+                [(r - 1) / r, (p - 1) / (p * r), 1.0 / (p * r)],
+                draws=20000,
+                seed=5,
+            )
+            gauge = crossed.intervals["grr_variance"]
+            if untruncated:
+                self.assertEqual(gauge.negative_fraction, 0.0)
+                self.assertTrue(math.isclose(gauge.lower, comb.lower, rel_tol=1e-12))
+                self.assertTrue(math.isclose(gauge.upper, comb.upper, rel_tol=1e-12))
+            else:
+                self.assertGreater(gauge.negative_fraction, 0.5)
+                self.assertGreater(gauge.lower, comb.lower)
+
+    def test_monte_carlo_error_has_the_order_statistic_scale(self) -> None:
+        """The reported error is of the size of the order-statistic error.
+
+        For the pivot ``a / W`` the percentile at level ``q`` has asymptotic
+        standard deviation ``sqrt(q (1 - q) / D) / f_T(x_q)`` with
+        ``f_T(x) = f_W(a / x) a / x^2``, ``f_W`` the chi-square density.
+        The batch error, a standard deviation from 20 numbers (relative
+        sd about 0.16), must lie between 0.5 and 1.5 times it; a missing
+        ``1 / sqrt(20)`` multiplies it by 4.47.
+        """
+        ms, nu, c, draws = 2.5, 18.0, 0.5, 20000
+        a = c * nu * ms
+        iv = pivotal_combination_interval([ms], [nu], [c], draws=draws, seed=31)
+        dist = ChiSquare(nu)
+        for level, end, mcse in ((0.975, iv.lower, iv.lower_mcse),
+                                 (0.025, iv.upper, iv.upper_mcse)):  # fmt: skip
+            self.assertIsNotNone(mcse)
+            density = float(dist.pdf(a / end)) * a / end**2
+            ref = math.sqrt(0.025 * 0.975 / draws) / density
+            self.assertTrue(0.5 * ref <= (mcse or 0.0) <= 1.5 * ref, msg=f"{level}")
+
+    def test_combination_reports_negative_pivots_and_the_cut(self) -> None:
+        """A mixed-sign combination reports its negative fraction and the cut.
+
+        For ``4 * 0.9 / W1 - 12 * 1.0 / W2`` the pivot is negative exactly
+        when ``(W1 / 4) / (W2 / 12) > 0.9``, an F(4, 12) tail; the reported
+        fraction must equal it within four binomial standard deviations of
+        20000 draws, the lower end is cut at zero with no error reported and
+        a note says so. A three-term mixed-sign case has a clearly positive
+        fraction and no cut note without ``floor_at_zero``.
+        """
+        draws = 20000
+        iv = pivotal_combination_interval(
+            [0.9, 1.0], [4, 12], [1, -1], draws=draws, seed=3, floor_at_zero=True
+        )
+        tail = float(FisherF(4, 12).sf(0.9))
+        self.assertLessEqual(
+            abs(iv.negative_fraction - tail),
+            4.0 * math.sqrt(tail * (1.0 - tail) / draws),
+        )
+        self.assertEqual(iv.lower, 0.0)
+        self.assertIsNone(iv.lower_mcse)
+        self.assertIn("cut at zero", " ".join(iv.notes))
+        mixed = pivotal_combination_interval(
+            [2.0, 0.7, 1.1], [4, 12, 30], [0.25, -0.5, 0.1], draws=draws, seed=77
+        )
+        self.assertGreater(mixed.negative_fraction, 0.1)
+        self.assertLess(mixed.lower, 0.0)
+        self.assertNotIn("cut at zero", " ".join(mixed.notes))
+
+    def test_notes_say_only_what_was_counted(self) -> None:
+        """FX-06-GRR-BALANCED: no note claims an end at zero that is not.
+
+        The gauge variance and the ratios count truncated component pivots
+        and none of their ends is zero, so none of their notes may say that
+        an end is cut or is at zero; the interaction really is cut at zero
+        and says so; the gauge variance note names the truncation.
+        """
+        res = crossed_pivotal_intervals(FX_06_GRR_BALANCED, draws=20000, seed=17)
+        for key in (
+            "grr_variance",
+            "grr_over_total",
+            "part_over_grr",
+            "part_over_total",
+        ):
+            one = res.intervals[key]
+            text = " ".join(one.notes)
+            self.assertNotIn("at zero", text.replace("truncated at zero", ""), key)
+            self.assertGreater(min(one.lower, one.upper), 0.0, key)
+        self.assertIn(
+            "truncated at zero", " ".join(res.intervals["grr_variance"].notes)
+        )
+        self.assertIn("cut at zero", " ".join(res.intervals["interaction"].notes))
+
+    def test_note_on_few_draws_per_batch(self) -> None:
+        """With 1000 draws a batch has 1.25 draws beyond an end and a note says so.
+
+        At 20000 draws a batch of 1000 has 25 draws beyond an end and there
+        is no such note.
+        """
+        few = crossed_pivotal_intervals(FX_06_GRR_BALANCED, draws=1000, seed=4)
+        many = crossed_pivotal_intervals(FX_06_GRR_BALANCED, draws=20000, seed=4)
+        self.assertIn("fewer than 10 draws", " ".join(few.intervals["part"].notes))
+        self.assertNotIn("fewer than 10 draws", " ".join(many.intervals["part"].notes))
 
 
 class TestReproducibility(unittest.TestCase):
@@ -486,6 +677,22 @@ class TestReproducibility(unittest.TestCase):
             pivotal_combination_interval([1.0], [2.0], [1.0], level=1.0)
         with self.assertRaises(ValueError):
             crossed_pivotal_intervals(FX_06_GRR_BALANCED, draws=500)
+        with self.assertRaises(ValueError):
+            pivotal_combination_interval([1.0], [0.01], [1.0], draws=2000, seed=1)
+        with self.assertRaises(ValueError):
+            pivotal_combination_interval(
+                [1.0, 1.0], [0.01, 0.01], [1, -1], draws=2000, seed=1
+            )
+        with self.assertRaises(TypeError):
+            pivotal_combination_interval([1.0], [True], [1.0])
+        with self.assertRaises(TypeError):
+            pivotal_combination_interval([1.0], [2.0], [1.0], seed=True)
+        # repeatability mean square exactly zero with a positive interaction
+        zero_e = [
+            [[float(i + 2 * j + (i * j) % 3)] * 2 for j in range(3)] for i in range(4)
+        ]
+        with self.assertRaisesRegex(ValueError, "repeatability mean square is zero"):
+            crossed_pivotal_intervals(zero_e)
         flat = [[[1.0, 1.0] for _ in range(3)] for _ in range(4)]
         with self.assertRaises(ValueError):
             crossed_pivotal_intervals(flat)

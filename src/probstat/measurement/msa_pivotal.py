@@ -10,13 +10,15 @@ instead.
 
 What is derived here. In the balanced crossed random-effects model the four
 mean squares ``MS_i`` are independent and ``nu_i MS_i / EMS_i`` has a
-chi-square law with ``nu_i`` degrees of freedom [EQ-MEAS-MSA-080]. For the
-observed value ``ms_i`` and an independent chi-square draw ``W_i`` the pivot
-``R_i = nu_i ms_i / W_i`` has the law of ``EMS_i`` evaluated at the observed
-data. A parameter that is a function of the expected mean squares is
-replaced by the same function of the pivots, and the interval is formed by
-the percentiles of that pivot over seeded draws. Components, the gauge
-variance and the ratios ``GRR / total``, ``sigma_P^2 / GRR`` and
+chi-square law with ``nu_i`` degrees of freedom [EQ-MEAS-MSA-080]. The pivot
+``R_i = nu_i ms_i / W_i`` (``ms_i`` observed, ``W_i`` an independent
+chi-square draw) is a function of the observed ``ms_i`` and of ``W_i`` whose
+distribution given the data does not depend on unknown parameters, and it
+equals ``EMS_i`` when ``W_i`` takes its realized value
+``nu_i MS_i / EMS_i``. A parameter that is a function of the expected mean
+squares is replaced by the same function of the pivots, and the interval is
+formed by the percentiles of that pivot over seeded draws. Components, the
+gauge variance and the ratios ``GRR / total``, ``sigma_P^2 / GRR`` and
 ``sigma_P^2 / total`` are functions of the same four pivots
 [EQ-MEAS-MSA-081]. With one term and a positive coefficient the pivot is the
 exact chi-square pivot, so the interval is the exact chi-square interval up
@@ -26,39 +28,60 @@ What is classical and was not read. The generalized pivotal quantity
 concept, the independence and chi-square laws of the balanced mean squares
 (also assumed by :func:`probstat.measurement.crossed_mls_intervals`) and
 the method-of-moments components are classical constructions that this run
-did not read; each is checked here by an independent route (below) and by
-coverage simulation, never taken as an expected value.
+did not read. The chi-square laws are assumed by both the code and the
+quadrature oracle of the tests and are checked independently only by
+simulating whole gauge studies from raw data. Published generalized
+confidence intervals for gauge studies (for example in
+[REF-BURDICK-BORROR-MONTGOMERY-2005]) were not read; the intervals here, in
+particular the truncation of the component pivots at zero inside the gauge
+variance and the ratios, are this package's construction, and no equivalence
+with any published interval was checked or is claimed.
 
-What is not provided. The modified large-sample interval for a combination
-with negative coefficients, and any claim of exact coverage for the
-components or the ratios: a generalized pivot interval has no coverage
-guarantee in general, and the simulated coverage is reported next to the
-intervals in the tests and the notes.
+What is not provided. The modified large-sample interval implemented in
+:func:`probstat.measurement.mls_interval` takes non-negative coefficients
+only; the published modified large-sample intervals for combinations with
+negative coefficients were not read and are not implemented. No claim of
+exact coverage is made for the components or the ratios: a generalized pivot
+interval has no coverage guarantee in general, and the simulated coverage is
+reported next to the intervals in the tests and the notes.
 
 Negative pivot draws. A component pivot can be negative (``MS_O`` below
 ``MS_PO`` for the operator, for example). For a single component the
 percentile ends are those of the untruncated pivot and both ends are cut at
 zero afterwards, since the parameter is non-negative; the cut does not
-change which non-negative parameters are covered, so it does not change the
-coverage. For the gauge variance and the ratios the component pivots are
-truncated at zero before they are combined, the rule that
+change whether a positive parameter value is covered, and for a parameter
+equal to zero it can only add coverage (an interval with both ends negative
+becomes ``[0, 0]``). For the gauge variance and the ratios the component
+pivots are truncated at zero before they are combined, the rule that
 :func:`probstat.measurement.crossed_gauge_study` applies to the estimates,
 and this changes the pivot and so can change the coverage (the simulated
 coverage of the gauge variance with a small operator variance was lower with
-the truncation than without it, see [EQ-MEAS-MSA-082]). The fraction of draws that were
-negative is returned with every interval and a note is added when it exceeds
-half the tail probability, in which case an end sits at zero.
+the truncation than without it, with every miss at the lower end, see
+[EQ-MEAS-MSA-082]). ``negative_fraction`` counts what the interval says: for
+a single component or a combination the draws with a negative pivot; for the
+gauge variance and the ratios the draws in which any component pivot that
+enters was truncated before combining. A note about a cut is added only when
+an end is actually at zero; a note about truncation is added when that
+fraction exceeds half the tail probability.
 
 Monte Carlo error. Every end is a percentile of ``draws`` seeded draws. The
 Monte Carlo standard error of an end is estimated from 20 consecutive batches
 of draws as ``sd / sqrt(20)`` of the batch percentiles (a rough value from
-20 numbers). It does not include the sampling variability of the data.
+20 numbers). It does not include the sampling variability of the data. It is
+measured to be within about 7 per cent of the standard deviation over seeds
+at 20000 draws and 15 to 18 per cent low at 1000 draws for a difference of
+mean squares, and a note is added when a batch has fewer than 10 draws beyond
+an end. The value of an end cut at zero is ``None``.
 
 What the tests check. The one-term interval equals the exact chi-square
 interval within four Monte Carlo standard errors; the pivot of a difference
-of two mean squares has the distribution function given by a numerical
-quadrature of the chi-square law at the percentiles within the sampling
-error of the draws; the non-negative combinations are compared with
+of two mean squares and the operator, part and interaction ends of the
+crossed study have the distribution function given by a numerical quadrature
+of the chi-square law at the percentiles within the sampling error of the
+draws; the gauge variance equals the combination of the same draws when no
+truncation is active and lies above it when truncation is active; the Monte
+Carlo error has the scale of the order-statistic standard error; the
+non-negative combinations are compared with
 :func:`probstat.measurement.mls_interval` as a measured table, not as an
 equality; whole gauge studies are simulated and the coverage of every
 interval is reported with its standard error; and one seed reproduces the
@@ -93,6 +116,7 @@ __all__ = [
 ]
 
 _BATCHES = 20
+_METHOD = "generalized pivotal quantity (derived here)"
 _MIN_DRAWS = 1000
 
 
@@ -108,13 +132,15 @@ class PivotalInterval:
         level: Nominal coverage probability.
         method: Name of the construction, always stated.
         draws: Number of pivot draws behind the ends.
-        lower_mcse: Monte Carlo standard error of the lower end, 0 when the
-            end was cut at zero.
-        upper_mcse: Monte Carlo standard error of the upper end, 0 when the
-            end was cut at zero.
-        negative_fraction: Fraction of draws in which a component pivot was
-            negative (a cut or truncation was needed); 0 when no component
-            enters.
+        lower_mcse: Monte Carlo standard error of the lower end, ``None``
+            when the end was cut at zero (whether the percentile falls below
+            zero is itself a Monte Carlo outcome, so no certainty is implied).
+        upper_mcse: As ``lower_mcse`` for the upper end.
+        negative_fraction: For a single component or a combination, the
+            fraction of draws in which the pivot was negative; for the gauge
+            variance and the ratios, the fraction of draws in which any
+            component pivot that enters was truncated at zero before
+            combining.
         notes: Warnings that belong next to the interval.
 
     References:
@@ -129,8 +155,8 @@ class PivotalInterval:
     level: float
     method: str
     draws: int
-    lower_mcse: float
-    upper_mcse: float
+    lower_mcse: float | None
+    upper_mcse: float | None
     negative_fraction: float
     notes: tuple[str, ...] = ()
 
@@ -197,8 +223,12 @@ def _pivot_draws(
 
     Returns:
         ``draws`` values ``nu ms / W`` with ``W`` a chi-square draw with
-        ``nu`` degrees of freedom (``inf`` in the practically impossible
-        event of ``W = 0``).
+        ``nu`` degrees of freedom.
+
+    Raises:
+        ValueError: If a chi-square draw underflowed to zero, which happens
+            with high probability for degrees of freedom of the order of
+            0.01 and below.
 
     References:
         [EQ-MEAS-MSA-080].
@@ -208,7 +238,12 @@ def _pivot_draws(
     scale = dof * mean_square
     for _ in range(draws):
         w = rng.gammavariate(dof / 2.0, 2.0)
-        out.append(scale / w if w > 0.0 else math.inf)
+        if not w > 0.0:
+            raise ValueError(
+                "a chi-square draw underflowed to zero; the degrees of "
+                "freedom are too small for the pivot"
+            )
+        out.append(scale / w)
     return out
 
 
@@ -252,7 +287,7 @@ def _interval_of(
     method: str,
     floor_at_zero: bool,
     negative_fraction: float,
-    notes: Sequence[str] = (),
+    truncated: bool = False,
 ) -> PivotalInterval:
     """Form the percentile interval of pivot draws.
 
@@ -263,11 +298,14 @@ def _interval_of(
         level: Coverage probability.
         method: Name of the construction.
         floor_at_zero: Cut both ends at zero.
-        negative_fraction: Fraction of draws with a negative component.
-        notes: Notes to carry.
+        negative_fraction: Fraction of draws with a negative pivot, or, when
+            ``truncated``, with a truncated component pivot.
+        truncated: The draws combine component pivots that were truncated at
+            zero (gauge variance and ratios).
 
     Returns:
-        The interval with batch Monte Carlo errors.
+        The interval with batch Monte Carlo errors and notes that say only
+        what was counted.
 
     References:
         [EQ-MEAS-MSA-080].
@@ -277,19 +315,38 @@ def _interval_of(
     ordered = sorted(values)
     lo = _percentile(ordered, tail)
     up = _percentile(ordered, 1.0 - tail)
-    lo_se = _batch_mcse(values, tail)
-    up_se = _batch_mcse(values, 1.0 - tail)
-    out_notes = list(notes)
+    lo_se: float | None = _batch_mcse(values, tail)
+    up_se: float | None = _batch_mcse(values, 1.0 - tail)
+    notes: list[str] = []
     if floor_at_zero:
         if lo <= 0.0:
-            lo, lo_se = 0.0, 0.0
+            lo, lo_se = 0.0, None
+            notes.append(
+                f"{negative_fraction:.3f} of the pivot draws were negative, "
+                "so the lower end is cut at zero and has no Monte Carlo "
+                "standard error"
+            )
         if up <= 0.0:
-            up, up_se = 0.0, 0.0
-    if negative_fraction > tail:
-        out_notes.append(
-            f"{negative_fraction:.3f} of the pivot draws of a component were "
-            "negative, more than half the tail probability, so an end is at "
-            "zero or the interval is shortened by truncation"
+            up, up_se = 0.0, None
+            notes.append("the upper end is also cut at zero")
+    if truncated:
+        if negative_fraction > tail:
+            notes.append(
+                f"{negative_fraction:.3f} of the draws had a component pivot "
+                "truncated at zero before combining; truncation raises each "
+                "draw and in the simulations of [EQ-MEAS-MSA-082] lowered the "
+                "coverage of the gauge variance by up to about 0.02 when the "
+                "operator variance was small, every miss being at the lower end"
+            )
+        if lo == 0.0:
+            notes.append(
+                "the lower end is zero because the part pivot was truncated "
+                "at zero in more than half the tail probability of the draws"
+            )
+    if (len(values) // _BATCHES) * tail < 10.0:
+        notes.append(
+            "fewer than 10 draws per batch lie beyond an end; the Monte "
+            "Carlo standard error is rough and tends to be low"
         )
     return PivotalInterval(
         name,
@@ -302,7 +359,7 @@ def _interval_of(
         lo_se,
         up_se,
         negative_fraction,
-        tuple(out_notes),
+        tuple(notes),
     )
 
 
@@ -340,13 +397,17 @@ def pivotal_combination_interval(
             non-negative.
 
     Returns:
-        The interval labelled ``"generalized pivotal quantity"``. The point
-        estimate is ``sum c_i ms_i``.
+        The interval labelled ``"generalized pivotal quantity (derived
+        here)"``. The point estimate is ``sum c_i ms_i``; the lower end and
+        its error are ``None`` when ``floor_at_zero`` cut it.
 
     Raises:
         ValueError: If the lengths differ, a mean square or degree of
-            freedom is invalid, no coefficient is non-zero, or ``draws`` or
-            ``level`` is invalid.
+            freedom is invalid, no coefficient is non-zero, ``draws`` or
+            ``level`` is invalid, or a chi-square draw underflowed to zero
+            (degrees of freedom of the order of 0.01 or below).
+        TypeError: If a value is not a real number (booleans included) or
+            the seed has an unsupported type.
 
     Equation:
         [EQ-MEAS-MSA-080].
@@ -382,9 +443,9 @@ def pivotal_combination_interval(
         name=name,
         estimate=estimate,
         level=p,
-        method="generalized pivotal quantity",
+        method=_METHOD,
         floor_at_zero=floor_at_zero,
-        negative_fraction=0.0,
+        negative_fraction=sum(v < 0.0 for v in values) / n_draws,
     )
 
 
@@ -411,7 +472,8 @@ def crossed_pivotal_intervals(
     max(sigma_P^2, 0))``, with the component pivots truncated at zero as
     the fit truncates the estimates. A monotone function of a ratio, such
     as the number of distinct categories ``1.41 sqrt(ratio)``, has as ends
-    the same function of the ends.
+    the same function of the ends, up to the interpolation between
+    neighbouring order statistics.
 
     Args:
         y: ``y[i][j][k]`` for part, operator and replicate; balanced.
@@ -421,14 +483,18 @@ def crossed_pivotal_intervals(
 
     Returns:
         The intervals with the fit. The single components have both ends
-        cut at zero; the point estimates of the single components are the
-        unconstrained moment estimators, those of the gauge variance and
-        the ratios use components truncated at zero.
+        cut at zero (a cut end has ``None`` as its error); the point
+        estimates of the single components are the unconstrained moment
+        estimators, those of the gauge variance and the ratios use
+        components truncated at zero.
 
     Raises:
         ValueError: If the array is invalid (see
             :func:`probstat.measurement.crossed_gauge_study`), the
-            repeatability mean square is zero, or an option is invalid.
+            repeatability mean square is zero, an option is invalid, or a
+            chi-square draw underflowed to zero.
+        TypeError: If ``level`` is not a real number (booleans included) or
+            the seed has an unsupported type.
 
     Equation:
         [EQ-MEAS-MSA-081].
@@ -470,7 +536,6 @@ def crossed_pivotal_intervals(
         anyneg_all += op < 0.0 or po < 0.0 or pt < 0.0
     comp = study.components
     grr_hat, part_hat = study.grr_variance, study.part_variance
-    label = "generalized pivotal quantity"
     neg = {
         "interaction": sum(v < 0.0 for v in cols["po"]) / n_draws,
         "operator": sum(v < 0.0 for v in cols["op"]) / n_draws,
@@ -494,16 +559,18 @@ def crossed_pivotal_intervals(
             name=key,
             estimate=est,
             level=p_level,
-            method=label,
+            method=_METHOD,
             floor_at_zero=floor,
             negative_fraction=frac,
+            truncated=not floor,
         )
         for key, col, est, floor, frac in spec
     }
     notes = [
         "generalized pivotal intervals have no coverage guarantee for the "
         "single components or the ratios; the simulated coverage can fall "
-        "below the nominal level, mostly for a small variance component",
+        "below the nominal level (the gauge variance with a small operator "
+        "variance in the simulations of EQ-MEAS-MSA-082)",
         "component pivots are truncated at zero inside the gauge variance and "
         "the ratios, as the fit truncates its estimates; the ends of a single "
         "component are cut at zero afterwards",
