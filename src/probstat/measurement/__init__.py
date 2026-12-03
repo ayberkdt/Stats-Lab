@@ -1467,6 +1467,16 @@ from .oot_frailty_inverse_gaussian import (
     inverse_gaussian_frailty_moment,
     inverse_gaussian_frailty_scores,
 )
+from .oot_frailty_quadrature import (
+    GammaFrailtyRule,
+    QuadratureFrailtyFit,
+    QuadratureLikelihood,
+    fit_quadrature_frailty,
+    frailty_variance_slope,
+    gamma_frailty_rule,
+    quadrature_frailty_loglikelihood,
+    quadrature_frailty_scores,
+)
 from .oot_interval_brownian import (
     BrownianDriftFit,
     BrownianIntervalRecommendation,
@@ -3026,6 +3036,14 @@ __all__ = [
     "inverse_gaussian_frailty_loglikelihood",
     "inverse_gaussian_frailty_moment",
     "inverse_gaussian_frailty_scores",
+    "GammaFrailtyRule",
+    "QuadratureFrailtyFit",
+    "QuadratureLikelihood",
+    "fit_quadrature_frailty",
+    "frailty_variance_slope",
+    "gamma_frailty_rule",
+    "quadrature_frailty_loglikelihood",
+    "quadrature_frailty_scores",
     "AgeDetection",
     "PiecewiseBrownianFit",
     "aged_checked_cost_rate",
