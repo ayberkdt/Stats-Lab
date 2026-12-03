@@ -54,7 +54,11 @@ Common pitfalls:
     - ``determinant`` returns ``0.0`` for a singular matrix while
       ``log_abs_determinant`` and ``lu_solve`` raise ``ValueError``;
       ``lu_solve`` calls a pivot singular when it is at most
-      ``1e-14 max|A|``, a threshold relative to the matrix scale.
+      ``1e-14 max|A|``, a threshold relative to the matrix scale. Systems
+      built from probabilities (``I - Q``, ``I - gamma P``) keep the older
+      absolute floor ``1e-14 max(1, max|A|)`` through
+      ``probstat.linalg.dense.lu_solve_probability_scale``, which is not
+      exported here.
     - ``symmetric_eigen`` returns eigenvalues in ascending order and the
       eigenvectors as the COLUMNS of the second result, not its rows.
       ``singular_value_decomposition`` returns singular values in DESCENDING

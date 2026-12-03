@@ -56,7 +56,7 @@ from itertools import pairwise
 
 from probstat.foundations import require_finite_real
 from probstat.foundations.random_streams import derive_seed
-from probstat.linalg import lu_solve
+from probstat.linalg.dense import lu_solve_probability_scale
 from probstat.measurement.monitor_steady_ar1 import _bracket, _illinois
 from probstat.measurement.monitor_two_sided import (
     _check_cells,
@@ -803,7 +803,7 @@ def _solve_rows(rows: Sequence[Sequence[tuple[int, float]]]) -> list[float]:
     for i, row in enumerate(rows):
         for col, prob in row:
             system[i][col] -= prob
-    return list(lu_solve(tuple(map(tuple, system)), (1.0,) * size))
+    return list(lu_solve_probability_scale(tuple(map(tuple, system)), (1.0,) * size))
 
 
 def _check_grid(n_states: int, n_z: int, z_span: float) -> tuple[int, int, float]:

@@ -55,9 +55,16 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    `SymmetryGuardedBackend`, so that a custom backend written against the
    older protocol still conforms to `DenseBackend` under `mypy --strict` (an
    earlier version of this change put the keyword on `DenseBackend` and
-   broke that; the typed test in `tests/test_linalg_factor_reuse.py` guards
-   it). `SymmetryGuardedBackend` is not runtime-checkable, because a name test
-   cannot distinguish the signatures.
+   broke that). The typed check is the assignment of an old-style backend to a
+   `DenseBackend` variable in `tests/test_linalg_factor_reuse.py`; it is
+   verified only when mypy is run on that file by hand
+   (`MYPYPATH=src python -m mypy --strict --follow-imports=silent
+   tests/test_linalg_factor_reuse.py`), because CI runs
+   `python -m mypy src/probstat` (`.github/workflows/ci.yml`, line 25) and so
+   does not type-check the tests. `SymmetryGuardedBackend` inherits the runtime
+   check of `DenseBackend`: `isinstance` accepts it but tests method names
+   only, so it returns `True` for an old-style backend too and cannot tell
+   whether the keyword is accepted. Only a type checker can.
 3. **Backward-error report.** `linalg.scaled_residual(matrix, solution,
    right_hand_side, *, jitter=0.0, norm="inf")` returns a frozen
    `ScaledResidual` holding `eta = ||b - A x|| / (||A|| ||x|| + ||b||)` and
@@ -92,7 +99,18 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    absolute floor, as [EQ-LINALG-004] already stated. A zero matrix is still
    singular (`|pivot| <= 0`). This is a behaviour change for matrices with
    `max|A| < 1`: a system whose smallest pivot lies between `1e-14 max|A|` and
-   `1e-14` is now solved instead of refused. It is the only behaviour change.
+   `1e-14` is now solved instead of refused. It is the only behaviour change of
+   `lu_solve`. The floor is not removed where it was the right scale: for a
+   system `I - Q` or `I - gamma P` built from probabilities (entries bounded by
+   one), a pivot below `1e-14` means that a leaving probability is comparable
+   to the rounding error of the row sums, and the old floor caps the resulting
+   relative error at about `u / (2e-14)`, roughly 0.6%. Those callers (seven
+   source files, table below) call a private-by-convention helper
+   `linalg.dense.lu_solve_probability_scale(matrix, rhs)` that applies
+   `1e-14 * max(1, max|A|)`, the pre-ADR threshold. It is not exported from
+   `probstat.linalg`, `lu_solve` has no new keyword, and the two functions
+   share one elimination loop, so the helper refuses exactly what the old
+   `lu_solve` refused and returns the same bits otherwise.
    The threshold is relative to the largest entry, so uniform scaling does not
    change which systems are refused; rows scaled very differently can still be
    refused (`((1e-20, 0), (0, 1))` is refused), and that is documented rather
@@ -120,12 +138,26 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
   `solve_many` (it saves the repeated transposes of `L`); its value there is a
   uniform interface.
 - `lu_solve` accepts small-scale systems it used to refuse. No test that was
-  run depended on the old floor (evidence below). Two consequences are known:
-  sticky Markov chains (`absorption` returns `2^50` for a chain that leaves its
-  transient state with probability `2^-50`) and a VAR with a root within
-  rounding of 1 (`VARFit._process_mean` returns a huge mean instead of `None`)
-  now yield results that are exact for the stored data but ill-conditioned; the
-  callers are not changed. `tests/test_hot_path_equivalence.py` is not edited.
+  run depended on the old floor (evidence below). The callers whose matrix is
+  built from probabilities or discount factors were the exception in
+  principle, and they keep the old refusal: they call
+  `linalg.dense.lu_solve_probability_scale`, which applies the pre-ADR
+  threshold `1e-14 max(1, max|A|)` (see "Callers of `lu_solve`"). An earlier
+  version of this change left them on the scale-free rule and returned invalid
+  results for sticky chains: `MarkovChain(((1 - 1.6e-16, 1.6e-16), (0, 1)))`
+  gave an absorption probability of 1.441 (the true value is 1) and
+  `discrete_mission_outcome` a success probability of 1.081 (the true value is
+  0.75), and `ewma_arl(0.1, 9.0, n_states=3)` gave a negative run length
+  (about `-2.3e16`). The cause is that `1 - fl(1 - eps)` and `eps` differ by up
+  to `u/2` in absolute terms, so below `eps ~ 1e-14` the row sums that build
+  `I - Q` and `R` disagree by a relative amount up to `u / (2 eps)`, which the
+  old floor capped. That version is not what is committed now.
+- Two callers still change, both with a coefficient matrix, not probabilities:
+  a VAR with a root within rounding of 1 (`VARFit._process_mean` returns a huge
+  mean instead of `None`) and the ARMA state-space covariance (the second reasoned from
+  the code, not run). The result is exact for the stored coefficients up to the
+  conditioning of the system; no probability or other bounded quantity can
+  leave its range. These callers are not changed. `tests/test_hot_path_equivalence.py` is not edited.
 - The residual helper does not estimate the condition number or a forward error
   bound; they are not provided. Only the symmetric-definite Cholesky path is
   covered; QR/SVD least-squares diagnostics and a bounded factor cache are
@@ -194,61 +226,94 @@ Python 3.11.15 has no NumPy, so the NumPy cases skip there.
 
 ### Callers of `lu_solve`
 
-22 source files call `lu_solve`. Method: a throwaway plugin (not committed)
-wrapped `lu_solve` and ran the old and the new threshold side by side on every
-call, logging any difference in outcome or in value. Two runs:
+22 source files call `lu_solve`. Evidence, in three parts.
 
-- 41 test files (the 15 that mention `lu_solve` and 26 chosen by name or import):
-  988 passed, 9 skipped (slow tier), 245,236 calls, zero differences.
-- Six more files that reach callers directly (`test_methodlab`,
-  `test_sequential_decisions`, `test_release_0_27_cross_checks`,
-  `test_measurement_cubature9`, `test_stochastic_processes`, `test_ctmc`): 160
-  passed, 2,206 calls, zero differences.
+**1. Test suites, old and new threshold side by side.** A throwaway plugin (not
+kept, so the pass counts below cannot be reproduced from committed files; only
+the number of calls and the zero-difference result were logged) wrapped
+`lu_solve` and ran the old and the new threshold on every call. This was done
+for the scale-free rule before the guard below; with the guard the probability
+callers return the old outcomes by construction.
+
+- 41 test files (the 15 that mention `lu_solve` and 26 chosen by name or
+  import): 988 passed, 9 skipped (slow tier), 245,236 calls, zero differences.
+- Six more files (`test_methodlab`, `test_sequential_decisions`,
+  `test_release_0_27_cross_checks`, `test_measurement_cubature9`,
+  `test_stochastic_processes`, `test_ctmc`): 160 passed, 2,206 calls, zero
+  differences.
 
 The tests pin no dependence on the old floor; they cannot show that no input in
-the field depends on it, because the test data are of order one and the two rules
-differ only when `max|A| < 1` and a pivot lies in `(1e-14 max|A|, 1e-14]`. The
-per-caller reasoning (from reading the call sites; not run beyond the tests
-above unless stated):
+the field depends on it, because the test data are of order one and the two
+rules differ only when `max|A| < 1` and a pivot lies in `(1e-14 max|A|, 1e-14]`.
 
-- Systems with a row of ones or an entry of at least 1, so `max|A| >= 1` and the
-  threshold is unchanged: `processes.markov.stationary_distribution`,
-  `causal.synthetic_control`, `methodlab.combinators.extrapolation_weights`.
-- `I - P` style systems from a Markov structure, which differ only for sticky
-  inputs whose whole matrix is below 1: `measurement.monitors`,
-  `monitor_delay_ar1`, `monitor_two_sided`, `monitor_two_sided_ar1`,
-  `aerospace.health_monitoring`, `processes.markov` (`absorption`,
-  `mean_first_passage_times`), `risk.markov_decision.policy_evaluation`,
-  `timeseries.arma`, `timeseries.var`. Two cases were run:
-  - `MarkovChain(((1 - 2^-50, 2^-50), (0, 1))).absorption()` was refused before
-    and now returns the fundamental matrix `2^50 = 1125899906842624.0`, which is
-    exact for the stored data.
-  - `VARFit._process_mean` on a 1-D fit with coefficient `1 - 2^-50` and
-    intercept 1: `None` before (the system entry `2^-50` is below `1e-14`), now
-    `1125899906842624.0`. Coefficients `1 - 2^-40`, `1 - 1e-12` and `0.9` give
-    `1.0995e12`, `1.0000e12` and `10.0`, and coefficient 1 still gives `None`.
-    The caller (the bias-corrected bootstrap of `VARFit.impulse_response_bands`) does
-    not guard the conditioning itself, and the old behaviour was an arbitrary
-    cut: any system entry above `1e-14` already returned a mean of up to
-    `1e14` times the intercept. The change moves that cut to an exactly singular
-    system. I did not add a guard to the caller; a fit with a root that close to
-    1 has a meaningless process mean either way, and the bootstrap of such a fit
-    is not supported by this change or by the old code. This is recorded as a
-    known consequence.
-- Newton and Jacobian callers (`inverse.laplace_nonlinear`,
-  `inverse.thermal_correlation`, `inference.moment_fitting`,
-  `measurement.cubature_ninth_degree`): where physical units make the Jacobian
-  small, the old floor produced spurious singular reports and the new rule does
-  not; for a flat Jacobian that is rounding noise, a large step is now returned
-  and the callers' own line search and positivity loops must absorb it. Reasoned
-  from the code; not run on such inputs.
-- Data-driven solves (`inference.quantile_regression`, `inference.robust`,
-  `measurement.meta_multilevel`, `measurement.armax`,
-  `measurement.msa_operator_layouts`, `measurement.spectral_adaptive`,
-  `measurement.instrument_chain_rounded_aging`): data at small scale was refused
-  and is now accepted; near-singularity relative to the data scale is still
-  refused.
-- No caller documents a dependence on the absolute floor.
+**2. Runs against the base source.** `git archive 724d313f src` was extracted
+into a scratch directory, and a script (not committed) ran the callers on a
+grid under the base source, under the previous commit e187e006 (scale-free rule
+for every caller) and under this commit. Chains `((1 - e, e), (0, 1))`,
+three-state mission chains, irreducible chains `((1 - e, e), (.5, .5))` and
+discounted systems, for `e` in `1.6e-16, 2e-16, 3e-16, 5e-16, 1e-15, 3e-15,
+9.9e-15, 1.01e-14, 1e-13, 2^-50, 1e-3`, plus CUSUM, EWMA and two-sided charts
+over a range of thresholds.
+
+- 82 cases (each recorded as the float hex or the exception text): this commit
+  and the base source agree on all 82 (0 differences); the base refused 39.
+- Under e187e006, 25 of those 82 differed from the base: `absorption`
+  returned an analysis for the 8 chains with `e` from `1.6e-16` to `9.9e-15`
+  (all refused by the base), `mean_first_passage_times` and
+  `discrete_mission_outcome` likewise, and `policy_evaluation` with discount
+  `1 - 2^-53` returned `2^53`. For `e = 1.6e-16` that version gave an
+  absorption probability of 1.4412 (true value 1), a mission success
+  probability of 1.0809 and failure 0.3603 (true values 0.75 and 0.25), and
+  a mean first passage time `m_01 = 2^53` (true value `1 / e = 6.25e15`).
+  For `e = 9.9e-15` it gave an absorption probability of 1.0019.
+- A second scan with few cells (124 cases: `ewma_arl(0.1, w, n_states = 1, 3,
+  5, 7)` for `w = 7 ... 14.5`, and `cusum_arl(0.5, h, n_states = 2, 3, 5)` for
+  `h = 20 ... 58`): this commit and the base agree on all 124 (the base refused
+  97); e187e006 differed on 39, in 17 of which it returned a negative run
+  length (for example `ewma_arl(0.1, 9.0, n_states=3)` gave `-2.26e16`).
+  These runs have few cells, so that the entries of `I - P` are below 1
+  (inferred from the sizes, not checked case by case).
+- `MarkovChain(((1 - 2^-50, 2^-50), (0, 1))).absorption()` is refused again, as
+  in the base. Under e187e006 it returned `2^50` and probability 1.0 exactly,
+  because `2^-50` is a power of two and the row sums agree; that was the
+  only case the earlier text of this ADR reported.
+
+**3. Per-caller classification** (from the call sites). "Guarded" means the
+call uses `lu_solve_probability_scale`.
+
+| Caller (site) | Matrix | Scale | Guarded | Reason |
+|---|---|---|---|---|
+| `processes.markov.absorption` | `I - Q` over the transient states | entries in `[-1, 1]`, `max|A|` below 1 possible | yes | probabilities; row sums of `I - Q` and `R` must agree to `u`; run in part 2 |
+| `processes.markov.mean_first_passage_times` | `I - P` without one state | as above | yes | same; run in part 2 |
+| `processes.markov.stationary_distribution` | `P' - I` with the last row replaced by ones | `max|A| >= 1` | no | the row of ones gives `max|A| >= 1`, so the two thresholds coincide (reasoned; the new test only checks that the result is unchanged for one chain) |
+| `systems.phased_markov.discrete_mission_outcome` | through `absorption` | as above | yes (by `absorption`) | run in part 2 |
+| `risk.markov_decision.policy_evaluation` | `I - gamma P_pi` | entries in `[-1, 1]` | yes | discounted probabilities; run in part 2 (discount `1 - 2^-53` refused again) |
+| `measurement.monitors` (`cusum_arl`, `ewma_arl`) | `I - P` of the Brook-Evans chain | `max|A|` below 1 for few cells | yes | substochastic matrix; run in part 2 |
+| `measurement.monitor_delay_ar1` | `I - P` on node pairs | as above | yes | same |
+| `measurement.monitor_two_sided` | `I - P` of the joint chain | as above | yes | same |
+| `measurement.monitor_two_sided_ar1` | `I - P`, sparse rows | as above | yes | same |
+| `aerospace.health_monitoring.cusum_arl_numerical` | `I - K` of the Nystrom kernel plus the atom | entries bounded by about 1 | yes | a discretized probability kernel; run in part 2 (`cusum_aero`, 0 differences on the grid) |
+| `timeseries.var` (`_process_mean`) | `I - sum A_i` | coefficients | no | coefficient matrix, not a probability; the result is exact for the stored coefficients up to conditioning; run for a 1-D fit (below) |
+| `timeseries.arma` (stationary covariance) | `I - T (x) T` | coefficient products | no | same argument; reasoned from the code, not run |
+| `methodlab.combinators.extrapolation_weights` | rows `1` and `h^q` | first row is ones, `max|A| >= 1` | no | thresholds identical |
+| `causal.synthetic_control` | KKT matrix with a row and column of ones | `max|A| >= 1` | no | thresholds identical |
+| `inverse.laplace_nonlinear`, `inverse.thermal_correlation`, `inference.moment_fitting`, `measurement.cubature_ninth_degree` | Jacobians, Gram matrices | physical units | no | where the units make the Jacobian small, the old floor produced spurious singular reports; for a flat Jacobian that is rounding noise a large step is now returned and the callers' own line search and positivity loops must absorb it; reasoned from the code, not run on such inputs |
+| `inference.quantile_regression`, `inference.robust`, `measurement.meta_multilevel`, `measurement.armax`, `measurement.msa_operator_layouts`, `measurement.spectral_adaptive`, `measurement.instrument_chain_rounded_aging` | data-driven normal equations | data scale | no | small-scale data was refused and is now accepted; near-singularity relative to the data scale is still refused |
+
+The monitor and Markov callers were run on the grid of part 2; for the other
+rows the reasoning is from the code. Where the table says "not run", that is
+the status, not a finding of no effect.
+
+`VARFit._process_mean` on a 1-D fit with coefficient `1 - 2^-50` and intercept
+1 returns `None` under the base and `1125899906842624.0` under this commit,
+and `None` for coefficient 1; coefficients `1 - 2^-40`, `1 - 1e-12` and `0.9`
+give `1.0995e12`, `1.0000e12` and `10.0` under both. The base already returned
+a mean of up to `1e14` times the intercept for any system entry above `1e-14`,
+so the change moves an arbitrary cut to an exactly singular system. The
+caller (the bias-corrected bootstrap of `VARFit.impulse_response_bands`) is
+not changed: the process mean only selects a fallback there, and a fit with a
+root that close to 1 has a meaningless process mean either way. No caller
+documents a dependence on the absolute floor.
 
 ### Benchmark
 
@@ -257,7 +322,7 @@ and OpenMP threads set to 1; OpenBLAS 0.3.29 bundled with NumPy; 7 repeats after
 one warm-up in shuffled order; one machine, so the target of two designated
 environments is not met). The raw records are in
 `benchmarks/results/dense_perf.json`. The run was made before the commit, so the
-record names the base commit with a dirty tree; it also stores the SHA-256 of
+record names the parent commit 16eaa200 (not the branch base 724d313f) with a dirty tree; it also stores the SHA-256 of
 `linalg/dense.py`, `linalg/backend.py` and `benchmarks/dense_perf.py` (line
 endings normalized to LF), which tie it to the committed files. Medians in
 milliseconds:

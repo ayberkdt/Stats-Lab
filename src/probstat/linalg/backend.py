@@ -415,9 +415,11 @@ class SymmetryGuardedBackend(DenseBackend, Protocol):
 
     This is a separate protocol so that a backend written against
     :class:`DenseBackend` before the keyword existed still conforms to
-    :class:`DenseBackend` under static checking. It is not runtime-checkable
-    (a name test could not tell the signatures apart). :class:`PythonBackend`
-    and :class:`NumPyBackend` conform to it.
+    :class:`DenseBackend` under static checking. ``isinstance`` accepts it (the
+    runtime check is inherited from :class:`DenseBackend`) but tests method
+    names only, so it returns ``True`` for any :class:`DenseBackend` and cannot
+    tell whether the keyword is accepted; only a type checker can.
+    :class:`PythonBackend` and :class:`NumPyBackend` conform to it.
 
     References:
         [EQ-LINALG-FACT-002].
@@ -936,12 +938,15 @@ class _NumPyKernels:
     def check_symmetric(self, array: Any, tolerance: float) -> None:
         """Refuse a square array with ``|a_ij - a_ji| > tol * max|a|`` anywhere.
 
-        A NaN difference is refused. The array is only read.
+        An array with a non-finite entry is refused first, with the message
+        of :func:`probstat.linalg.check_symmetric`, so the outcome does not
+        depend on the backend. The array is only read.
 
         Raises:
             TypeError: If ``tolerance`` is not a real number.
-            ValueError: If ``tolerance`` is negative or non-finite, or the
-                array is asymmetric beyond the allowance.
+            ValueError: If ``tolerance`` is negative or non-finite, the array
+                has a non-finite entry, or it is asymmetric beyond the
+                allowance.
 
         Equation:
             [EQ-LINALG-FACT-002].

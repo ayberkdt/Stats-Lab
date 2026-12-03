@@ -932,6 +932,68 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
         [REF-GOLUB-VANLOAN-2013, Section 3.4].
 
     """
+    return _lu_solve_with_floor(matrix, right_hand_side, 0.0)
+
+
+def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vector:
+    """Solve a system built from probabilities with an absolute pivot floor.
+
+    This is ``lu_solve`` with the pivot threshold ``1e-14 max(1, max|A_ij|)``
+    that ``lu_solve`` used before ADR-0348. For a matrix such as ``I - Q`` or
+    ``I - gamma P``, whose entries are probabilities or discounted
+    probabilities and so are bounded by one, the absolute floor ``1e-14`` is
+    the right scale: a pivot below it means that a leaving probability is
+    comparable to the rounding error of the row sums, and the solution is
+    dominated by that error. The function is for callers that solve such a
+    system; it is not exported from ``probstat.linalg`` and is not a general
+    solver. It refuses exactly the systems that the pre-ADR-0348
+    ``lu_solve`` refused and returns bit-identical solutions for the others.
+
+    Args:
+        matrix: Square finite matrix of probability scale.
+        right_hand_side: Vector of matching length.
+
+    Returns:
+        Solution of ``A x = b``.
+
+    Raises:
+        ValueError: If shapes disagree or a pivot is at most
+            ``1e-14 max(1, max|A_ij|)`` in magnitude.
+
+    Equation:
+        [EQ-LINALG-004].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.4].
+
+    """
+    return _lu_solve_with_floor(matrix, right_hand_side, 1.0)
+
+
+def _lu_solve_with_floor(
+    matrix: Matrix, right_hand_side: Vector, floor: float
+) -> Vector:
+    """Solve ``A x = b`` by pivoted elimination (pivot floor ``max(floor, max|A|)``).
+
+    Args:
+        matrix: Square finite matrix.
+        right_hand_side: Vector of matching length.
+        floor: Lower bound of the scale in the pivot threshold; ``0.0`` gives
+            the scale-free rule and ``1.0`` the absolute floor.
+
+    Returns:
+        Solution of ``A x = b``.
+
+    Raises:
+        ValueError: If shapes disagree or a pivot is singular.
+
+    Equation:
+        [EQ-LINALG-004].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.4].
+
+    """
     size = len(matrix)
     if len(right_hand_side) != size or any(len(row) != size for row in matrix):
         raise ValueError("matrix must be square and match the right-hand side")
@@ -939,7 +1001,7 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
         list(row) + [value] for row, value in zip(matrix, right_hand_side, strict=True)
     ]
     largest = max(max(abs(v) for v in row) for row in matrix)
-    threshold = 1e-14 * largest
+    threshold = 1e-14 * max(floor, largest)
     for column in range(size):
         pivot_row = max(range(column, size), key=lambda r: abs(work[r][column]))
         if abs(work[pivot_row][column]) <= threshold:

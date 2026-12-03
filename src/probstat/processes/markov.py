@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import require_non_negative_integer
 from probstat.linalg import Matrix, Vector, as_matrix, as_vector, lu_solve
+from probstat.linalg.dense import lu_solve_probability_scale
 
 _ROW_SUM_TOLERANCE = 1e-10
 
@@ -526,7 +527,10 @@ class MarkovChain:
 
         Raises:
             ValueError: If there is no absorbing or no transient state, or a
-                closed class is not a single absorbing state.
+                closed class is not a single absorbing state, or ``I - Q`` is
+                singular to working precision (a pivot of at most ``1e-14``,
+                as when a transient state is left with probability near
+                ``1e-14`` or less).
 
         Equation:
             [EQ-PROC-MC-005].
@@ -555,7 +559,9 @@ class MarkovChain:
             for a, i in enumerate(transient)
         )
         columns = tuple(
-            lu_solve(system, tuple(1.0 if r == c else 0.0 for r in range(size)))
+            lu_solve_probability_scale(
+                system, tuple(1.0 if r == c else 0.0 for r in range(size))
+            )
             for c in range(size)
         )
         fundamental = tuple(
@@ -587,7 +593,9 @@ class MarkovChain:
             Matrix ``M`` with ``M[i][j] = m_ij``.
 
         Raises:
-            ValueError: If the chain is not irreducible.
+            ValueError: If the chain is not irreducible, or a system
+                ``I - P`` without one state is singular to working precision
+                (a pivot of at most ``1e-14``).
 
         Equation:
             [EQ-PROC-MC-006].
@@ -611,7 +619,7 @@ class MarkovChain:
                     )
                     for a, i in enumerate(others)
                 )
-                times = lu_solve(system, tuple(1.0 for _ in others))
+                times = lu_solve_probability_scale(system, tuple(1.0 for _ in others))
                 for a, i in enumerate(others):
                     result[i][j] = times[a]
             result[j][j] = 1.0 / stationary[j]

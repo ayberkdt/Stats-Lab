@@ -44,7 +44,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from probstat.foundations import require_finite_real
-from probstat.linalg import lu_solve
+from probstat.linalg.dense import lu_solve_probability_scale
 from probstat.measurement.monitors import (
     _cusum_cell,
     _interval_point,
@@ -250,7 +250,9 @@ def cusum_two_sided_arl(
     for i, row in enumerate(rows):
         for col, prob in row:
             system[i][col] -= prob
-    return float(lu_solve(tuple(map(tuple, system)), (1.0,) * size)[0])
+    return float(
+        lu_solve_probability_scale(tuple(map(tuple, system)), (1.0,) * size)[0]
+    )
 
 
 def cusum_signal_probabilities(
