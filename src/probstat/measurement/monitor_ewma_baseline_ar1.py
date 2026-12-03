@@ -49,14 +49,35 @@ Derived here (each is checked in
   needs the coefficient, so it serves as a benchmark: it tends to the
   known-parameter limit as ``m`` grows ([EQ-MEAS-QC-093]).
 
-Not claimed: the multiplier calibrates the false-alarm probability averaged
-over Phase I records of the fitted model, to first order in ``1 / m``; it is not
-a guarantee for one record, it leaves a remainder at short records, and it
-carries Monte Carlo noise of the order ``sqrt(alpha (1 - alpha) / n_boot)`` in
-the probability it achieves. The limits are simulated, not exact; the
+Not claimed: the multiplier is meant to hold the false-alarm probability
+averaged over Phase I records of the fitted model at ``alpha``, but no order
+of convergence in ``m`` is derived or tested. Measured with a well-resolved
+curve (ADR-0310 and [EQ-MEAS-QC-092]) it leaves a remainder above ``alpha``
+that is about 0.009 at ``m = 100`` and larger at shorter records; it is not a
+guarantee for one record, and it carries Monte Carlo noise from the bootstrap
+and from the table of known limits that the binomial standard error of
+:class:`EstimatedEwmaStudy` does not include. The limits are simulated, not
+exact; the
 discretization of the exact run length under AR(1) readings is
 :func:`probstat.measurement.monitor_delay_ar1.ewma_arl_ar1`, used here only as
 an independent check of the simulated run lengths.
+
+Related modules. :mod:`probstat.measurement.monitor_steady_ar1`
+(``ewma_estimated_phi_study``, ``ewma_limit_correction``) designs the EWMA width
+with an estimated coefficient alone: mean and scale are taken as known, the
+estimate follows the normal law of the lag-one sample autocorrelation with a
+bias supplied by the caller, the criterion is the mean run length (or the mean
+false-alarm rate ``E[1 / ARL]``) and the correction is an additive constant to
+the width, which can be negative. This module estimates mean, variance and
+coefficient jointly by the exact maximum likelihood, its criterion is the
+probability of a signal within a horizon averaged over Phase I records, and
+the correction is a multiplier of the known-parameter limit (a bootstrap
+quantile of a ratio, above one in every case run here). The signs of the two
+corrections can therefore differ, because the criterion, the estimator, the
+parameters estimated and the form of the correction all differ; the two were
+not compared numerically here.
+:mod:`probstat.measurement.monitor_ewma_baseline` treats an estimated mean and
+scale with independent readings.
 
 Experimental (unreleased; ADR-0310).
 
@@ -189,13 +210,17 @@ def ewma_peak(z: Sequence[float], smoothing: float) -> float:
         ``max_t |y_t|``, zero for an empty path.
 
     Raises:
-        ValueError: If ``smoothing`` is out of range.
+        ValueError: If ``smoothing`` is out of range or a reading is not
+            finite (as :class:`probstat.measurement.monitors.EwmaMonitor`
+            refuses it).
 
     References:
         [EQ-MEAS-QC-091].
 
     """
-    return _peak(z, _check_smoothing(smoothing))
+    lam = _check_smoothing(smoothing)
+    values = [require_finite_real(v, name="z") for v in z]
+    return _peak(values, lam)
 
 
 def _peak(z: Sequence[float], lam: float) -> float:
@@ -762,7 +787,10 @@ class EstimatedEwmaChart:
 
         Returns:
             The limit divided by the square root of the asymptotic variance of
-            the statistic at the fitted coefficient.
+            the statistic at the fitted coefficient. This unit differs from the
+            ``width`` that ``EwmaMonitor``, ``ewma_arl`` and ``ewma_arl_ar1``
+            take, which counts the independent-reading asymptotic deviation
+            ``sqrt(lambda / (2 - lambda))``.
 
         References:
             [EQ-MEAS-QC-090].

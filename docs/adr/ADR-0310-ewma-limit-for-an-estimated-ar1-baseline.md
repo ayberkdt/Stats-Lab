@@ -9,8 +9,15 @@
 mean and scale are estimated from `m` independent readings, and
 `measurement.monitor_baseline_ar1` estimates a stationary AR(1) baseline
 jointly (mean, marginal variance, coefficient) and designs a CUSUM limit with
-a parametric-bootstrap multiplier. The EWMA chart with an estimated
-autocorrelation in its limit was open.
+a parametric-bootstrap multiplier. `measurement.monitor_steady_ar1`
+(`ewma_estimated_phi_study`, `ewma_limit_correction`, ADR-0247) already
+designs an EWMA width with an estimated coefficient alone: mean and scale are
+taken as known, the estimate follows the normal law of the lag-one sample
+autocorrelation with a caller-supplied bias, the criterion is the mean run
+length (or the mean false-alarm rate) and the correction is an additive
+constant to the width, which can be negative. What was open is the EWMA
+limit when mean, variance and coefficient are all estimated from one Phase I
+record, with a false-alarm probability within a horizon as the criterion.
 
 No source was read for this change. Every formula is derived here and checked
 by an independent route in the tests. The chart is that of Roberts (cited as
@@ -48,21 +55,32 @@ existing code used only as oracles.
    in `m`.
 3. **Limits are simulated with fixed seeds, not exact.** The in-control
    false-alarm probability within a horizon has no closed form under AR(1)
-   readings; the module reports Monte Carlo standard errors and does not
-   claim an exact calibration.
+   readings. The module reports Monte Carlo standard errors for the
+   probability and the run length of the known-parameter chart. The
+   `mc_se` of `EstimatedEwmaStudy` is the binomial standard error conditional
+   on the limit curve: the noise of the curve itself (bootstrap worlds and
+   known-limit paths) is not in it and, for the coarse curve of the test, is of
+   about the same size. No exact calibration is claimed.
 
 ## Consequences
 
-- The multiplier calibrates the false-alarm probability averaged over Phase I
-  records of the fitted model to first order in `1 / m`. It is not a
-  guarantee for one record, and at short records a remainder is left
-  (see below); it also carries Monte Carlo noise of the order
-  `sqrt(alpha (1 - alpha) / n_boot)` in the probability it achieves.
+- The multiplier is meant to hold the false-alarm probability averaged over
+  Phase I records at `alpha`. No order of convergence in `m` is derived or
+  tested. With a well-resolved curve it leaves a remainder above `alpha`:
+  about +0.006 at `m = 100` (range +0.003 to +0.011 over five runs) and
+  +0.043 at `m = 30` (see below). It is not a guarantee for one record.
+- The relation to `measurement.monitor_steady_ar1`: that module corrects the
+  width for an estimated coefficient alone, by an additive constant under a
+  mean run length criterion (negative in some settings), while this module
+  inflates the known-parameter limit by a multiplier under a horizon
+  probability criterion with mean and scale also estimated. The criterion,
+  the estimator, the parameters estimated and the form of the correction all
+  differ, so the signs of the corrections can differ. The two were not
+  compared numerically.
 - A mean shift, a detection delay with the estimated baseline, an upper
   one-sided EWMA, a sequence of Phase I updates and higher-order AR models are
-  not provided. The existing `measurement.monitor_steady_ar1` treats the
-  estimated coefficient alone through its asymptotic normal law with the mean
-  and scale known; it was not changed and not compared.
+  not provided. The module imports private helpers of
+  `measurement.monitor_baseline_ar1`.
 
 ## Verification evidence
 
@@ -89,7 +107,18 @@ oracles carry `ORACLE-` names), `lambda = 0.2`:
   limit is 2.61, 1.97 and 1.79 for `m` = 20, 60 and 150 against the known
   limit 1.66 and holds the averaged rate at 0.046 (standard error 0.006) for
   `m = 60`; the multiplier at the true `phi` is 1.567, 1.176 and 1.063 for
-  `m` = 30, 100 and 250; the averaged false-alarm rate with the plug-in limit
-  is 0.135 and with the corrected limit 0.065 at `m = 100` (1500
-  replications, standard errors 0.009 and 0.006), and 0.350 and 0.128 at
-  `m = 30`, so the corrected limit at `m = 30` still exceeds `alpha`.
+  `m` = 30, 100 and 250. The tests with a coarse curve (three grid points, 400
+  bootstrap worlds, 800 known-limit paths, 1500 replications) assert only
+  that the plug-in rate exceeds `alpha`, that the corrected rate is below the
+  plug-in rate and not below `alpha` minus three standard errors, and that it
+  stays below `alpha + 0.04`; the numbers of that coarse run (0.135 and 0.065
+  at `m = 100`) carry the noise of the curve and are not evidence of the
+  remainder.
+- Well-resolved rates (scratch script `.claude/tmp/wp09l_fix_rate.py`, not a
+  test: ten grid points from -0.2 to 0.95, 4000 bootstrap worlds, 4000
+  known-limit paths per point, 10000 replications, 4000 known-limit paths for
+  the study): at `m = 100` the plug-in rate is 0.162 and the corrected rate
+  0.056 (means of five runs; corrected 0.0532, 0.0549, 0.0560, 0.0539 and
+  0.0609 with binomial standard errors about 0.0023), a remainder of about
+  +0.006 above `alpha`; at `m = 30` 0.380 and 0.093, at `m = 300` 0.080 and
+  0.053 (one run each).
