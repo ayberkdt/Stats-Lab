@@ -555,6 +555,14 @@ from .cubature_fifth_degree import (
     cubature5_rts_smoother,
     fifth_degree_rule,
 )
+from .cubature_ninth_degree import (
+    Cubature9Moments,
+    NinthDegreeRule,
+    cubature9_expectation,
+    cubature9_transform,
+    ninth_degree_rule,
+    solve_ninth_degree_rule,
+)
 from .cubature_seventh_degree import (
     Cubature7Moments,
     SeventhDegreeRule,
@@ -3202,6 +3210,12 @@ __all__ = [
     "cubature7_expectation",
     "cubature7_transform",
     "seventh_degree_rule",
+    "Cubature9Moments",
+    "NinthDegreeRule",
+    "cubature9_expectation",
+    "cubature9_transform",
+    "ninth_degree_rule",
+    "solve_ninth_degree_rule",
     "cubature7_kalman_filter",
     "cubature7_rts_smoother",
     "ReversionFit",
