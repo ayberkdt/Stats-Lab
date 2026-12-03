@@ -1023,6 +1023,17 @@ from .monitor_delay_ar1 import (
     ewma_residual_delay,
 )
 from .monitor_dependence import FalseAlarmStudy, false_alarm_study
+from .monitor_ewma_baseline import (
+    BaselineChartStudy,
+    EstimatedBaselineLimit,
+    EstimatedBaselineRunLength,
+    ewma_arl_estimated_baseline,
+    ewma_baseline_conditional_arl,
+    ewma_estimated_baseline_study,
+    ewma_exceedance_probability,
+    ewma_limit_estimated_baseline,
+    ewma_width_for_arl,
+)
 from .monitor_steady_ar1 import (
     EstimatedLimitStudy,
     cusum_estimated_phi_study,
@@ -1044,6 +1055,20 @@ from .monitor_two_sided import (
     cusum_signal_probabilities,
     cusum_two_sided_arl,
     cusum_two_sided_arl_combined,
+)
+from .monitor_two_sided_ar1 import (
+    RunLengthStudy,
+    cusum_lattice_dar1_arl,
+    cusum_lattice_dar1_limit,
+    cusum_lattice_dar1_signal_probabilities,
+    cusum_markov_lattice_arl,
+    cusum_markov_lattice_signal_probabilities,
+    cusum_two_sided_arl_ar1,
+    cusum_two_sided_limit_ar1,
+    cusum_two_sided_residual_arl,
+    cusum_two_sided_run_length_study,
+    cusum_two_sided_signal_probabilities_ar1,
+    dar1_chain,
 )
 from .monitors import CusumMonitor, EwmaMonitor, cusum_arl, ewma_arl
 from .msa import (
@@ -2242,6 +2267,27 @@ __all__ = [
     "ewma_residual_steady_delay",
     "ewma_steady_delay_ar1",
     "lag_one_estimate_law",
+    "BaselineChartStudy",
+    "EstimatedBaselineRunLength",
+    "EstimatedBaselineLimit",
+    "ewma_arl_estimated_baseline",
+    "ewma_baseline_conditional_arl",
+    "ewma_estimated_baseline_study",
+    "ewma_exceedance_probability",
+    "ewma_limit_estimated_baseline",
+    "ewma_width_for_arl",
+    "RunLengthStudy",
+    "cusum_lattice_dar1_arl",
+    "cusum_lattice_dar1_limit",
+    "cusum_lattice_dar1_signal_probabilities",
+    "cusum_markov_lattice_arl",
+    "cusum_markov_lattice_signal_probabilities",
+    "cusum_two_sided_arl_ar1",
+    "cusum_two_sided_limit_ar1",
+    "cusum_two_sided_residual_arl",
+    "cusum_two_sided_run_length_study",
+    "cusum_two_sided_signal_probabilities_ar1",
+    "dar1_chain",
     "Ar1Fit",
     "CusumLimitCurve",
     "EstimatedBaselineChart",
