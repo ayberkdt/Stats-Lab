@@ -114,6 +114,11 @@ coordinate exchange over hard-to-change and easy-to-change factors;
 word-length pattern, the generalized resolution and the minimum aberration
 ranking of two-level designs, regular or not, and of their projections.
 
+``mixed_aberration`` (experimental) gives the generalized word-length pattern of
+designs whose factors have two or more levels, from orthonormal contrasts and
+in exact form, and a search that chooses columns of a Hadamard matrix
+(Sylvester or Paley) for minimum aberration by enumeration or a swap search.
+
 ``split_plot_criteria`` (experimental) adds the A criterion and the I criterion
 (the exact average prediction variance over a box region) of a split-plot
 design with a coordinate exchange for A, I or D, and split-split-plot layouts
@@ -669,6 +674,18 @@ from .measurement_research_reduction import (
     plain_normal_mean,
     randomized_qmc_normal_mean,
     reduction_error_study,
+)
+from .mixed_aberration import (
+    HadamardSearch,
+    MixedWordLength,
+    column_subset_pattern,
+    hadamard_columns,
+    hadamard_matrix,
+    is_hadamard,
+    minimum_aberration_hadamard,
+    mixed_exact_pattern,
+    mixed_word_length_pattern,
+    orthonormal_contrasts,
 )
 from .mixed_power_informative import (
     InformativeDropout,
@@ -1494,6 +1511,16 @@ __all__ = [
     "split_plot_model_matrix",
     "GeneralizedWordLength",
     "ProjectionAberration",
+    "HadamardSearch",
+    "MixedWordLength",
+    "column_subset_pattern",
+    "hadamard_columns",
+    "hadamard_matrix",
+    "is_hadamard",
+    "minimum_aberration_hadamard",
+    "mixed_exact_pattern",
+    "mixed_word_length_pattern",
+    "orthonormal_contrasts",
     "compare_aberration",
     "generalized_word_length_pattern",
     "j_characteristic",
