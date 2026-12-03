@@ -735,6 +735,10 @@ from .laboratories import (
     tilt_uncertainty,
     weibull_strength_summary,
 )
+from .leakage_permutation import (
+    LeakagePermutationResult,
+    leakage_permutation_test,
+)
 from .leap_seconds import (
     IANA_LEAP_SECOND_ROWS,
     IANA_LEAP_SECOND_TABLE,
@@ -940,6 +944,13 @@ from .noninferiority_ext import (
     exact_likelihood_score_test,
     restricted_proportions,
     score_difference_test,
+)
+from .noninferiority_ratio import (
+    RatioNoninferiorityTest,
+    RatioSizeResult,
+    ratio_noninferiority_test,
+    ratio_test_size,
+    restricted_ratio_proportions,
 )
 from .oot_interval_brownian import (
     BrownianDriftFit,
@@ -2094,4 +2105,11 @@ __all__ = [
     "nested_gauge_intervals",
     "satterthwaite_interval",
     "share_interval",
+    "RatioNoninferiorityTest",
+    "RatioSizeResult",
+    "ratio_noninferiority_test",
+    "ratio_test_size",
+    "restricted_ratio_proportions",
+    "LeakagePermutationResult",
+    "leakage_permutation_test",
 ]
