@@ -1214,25 +1214,6 @@ from .msa_unbalanced_nested import (
     nested_restricted_loglik,
     nested_score_information,
 )
-from .nested_reml_depth import (
-    NestedDepthFit,
-    NestedDepthStudy,
-    fit_nested_depth_reml,
-    nested_depth_reml_study,
-    nested_depth_restricted_loglik,
-    nested_depth_score_information,
-)
-from .proficiency_correlated import (
-    JointConsensus,
-    JointScore,
-    JointScoreStudy,
-    JointScores,
-    joint_consensus,
-    joint_score_study,
-    joint_scores,
-    shared_standard_covariance,
-    stated_covariance,
-)
 from .multitaper_line_jackknife import (
     HarmonicFTest,
     JackknifeEstimate,
@@ -1244,6 +1225,14 @@ from .multitaper_line_jackknife import (
     harmonic_noncentrality,
     jackknife_log_estimate,
     jackknife_multitaper_psd,
+)
+from .nested_reml_depth import (
+    NestedDepthFit,
+    NestedDepthStudy,
+    fit_nested_depth_reml,
+    nested_depth_reml_study,
+    nested_depth_restricted_loglik,
+    nested_depth_score_information,
 )
 from .noise_models import (
     Dither,
@@ -1411,6 +1400,17 @@ from .proficiency import (
     z_prime_score,
     z_score,
     zeta_score,
+)
+from .proficiency_correlated import (
+    JointConsensus,
+    JointScore,
+    JointScores,
+    JointScoreStudy,
+    joint_consensus,
+    joint_score_study,
+    joint_scores,
+    shared_standard_covariance,
+    stated_covariance,
 )
 from .provenance import (
     PROVENANCE_SCHEMA_VERSION,
