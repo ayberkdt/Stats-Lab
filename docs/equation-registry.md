@@ -31531,10 +31531,10 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 
 `ell(theta) = -1/2 (n ln 2 pi + ln det R + r^T R^-1 r)`, `r = y - H theta`; `score = H^T R^-1 r`; `I = H^T R^-1 H`, with `R = D + F W F^T` solved and factored through the Woodbury identity and the determinant lemma.
 
-- Domain: `H` is `n x p`, finite; `R` is the structured covariance of a source graph with every `D` entry positive (a zero entry is refused, so the structured solve never falls back to the dense matrix); data are finite real numbers matched to the graph by observation identifier and order.
+- Domain: `H` is `n x p`, finite; `R` is the structured covariance of a source graph with every `D` entry at least 1e-8 of the total variance `R_ii` of its observation (a zero entry is refused so that the structured solve never falls back to the dense matrix, a smaller one because the Woodbury solve then loses accuracy: relative error about `1e-16 / (D_ii / R_ii)`); data are finite real numbers matched to the graph by observation identifier and order.
 - Meaning: the same quantities as `SourceLikelihood` for a linear mean (EQ-MEAS-SRC-012), computed in `O(n r^2)` per solve and with no `n x n` object. `R^-1` enters only through solves.
 - Code: `uq.linear_source_model.LinearSourceModel.log_likelihood`, `uq.linear_source_model.LinearSourceModel.score`, `uq.linear_source_model.LinearSourceModel.fisher_information`, `uq.linear_source_model.SourceData`.
-- Source: derived here from [EQ-MEAS-SRC-012], [EQ-MEAS-OBS-002] and [EQ-MEAS-OBS-003]; the Gaussian density is classical and was not read for this entry.
+- Source: derived here (derivation in ADR-0347) from [EQ-MEAS-SRC-012], [EQ-MEAS-OBS-002] and [EQ-MEAS-OBS-003]; the Gaussian density is classical and was not read for this entry.
 
 ### EQ-MEAS-SRC-025 — Exact posterior in the parameter space and its log evidence
 

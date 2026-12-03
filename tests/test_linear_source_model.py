@@ -33,6 +33,7 @@ from probstat.uq import (
     MeasurementSource,
     SourceData,
     SourceGraph,
+    SourceGraphCovariance,
     SourceLaw,
     SourceLikelihood,
     SourceObservation,
@@ -522,6 +523,7 @@ class GeneralModelTests(unittest.TestCase):
         boom = AssertionError("dense path used")
         with (
             mock.patch.object(SourceGraph, "covariance", side_effect=boom),
+            mock.patch.object(SourceGraph, "design_matrix", side_effect=boom),
             mock.patch.object(
                 LowRankPlusDiagonalCovariance, "to_dense", side_effect=boom
             ),
@@ -530,6 +532,13 @@ class GeneralModelTests(unittest.TestCase):
             model.posterior(self.data)
             model.map_estimate(self.data, gradient="reverse_ad")
             model.log_likelihood(self.data, (0.0, 0.0, 0.0))
+            model.score(self.data, (0.0, 0.0, 0.0))
+            model.fisher_information()
+            model.expected_information_gain((1.0, 0.0, 0.0))
+            model.map_estimate(self.data, gradient="finite_difference")
+            search_source_allocation(
+                3, 1, 1, AllocationTests.factory, max_calibrations=1
+            )
 
     def test_posterior_beats_nothing_on_a_wrong_diagonal_model(self) -> None:
         """Negative control: a diagonal-only covariance changes the posterior."""
@@ -1014,6 +1023,153 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(accepted.observation_ids, ("o",))
 
 
+class SmallIndependentVarianceTests(unittest.TestCase):
+    """A tiny positive independent variance ruins the Woodbury solve (refused)."""
+
+    @staticmethod
+    def exact(d0: float):
+        """Return exact posterior mean and EIG for D = (d0, 1, 1), F = 1, H = 1.
+
+        References:
+            [EQ-MEAS-SRC-025]. No mathematical equation is evaluated.
+
+        """
+        r = [[Fraction(d0) + 1, 1, 1], [1, 2, 1], [1, 1, 2]]
+        ri = f_inverse(r)
+        h = [[Fraction(1)]] * 3
+        fisher = f_mul(f_t(h), f_mul(ri, h))[0][0]
+        g = f_vec(f_t(h), f_vec(ri, [Fraction(1), Fraction(2), Fraction(1, 2)]))[0]
+        q = 1 + fisher
+        return g / q, 0.5 * math.log(float(q))
+
+    def build(self, d0: float) -> LinearSourceModel:
+        """Return the model with the independent variance ``d0`` on reading a.
+
+        References:
+            [EQ-MEAS-SRC-024]. No mathematical equation is evaluated.
+
+        """
+        cov = SourceGraphCovariance(
+            ("a", "b", "c"), (d0, 1.0, 1.0), ((1.0,), (1.0,), (1.0,)), (1.0,)
+        )
+        return LinearSourceModel(
+            cov, ((1.0,),) * 3, prior_mean=(0.0,), prior_covariance=((1.0,),)
+        )
+
+    def test_exact_answers_of_the_case(self) -> None:
+        """With d0 = 1e-16 the exact mean is 0.5 and the EIG 0.5 ln 2."""
+        mean, eig = self.exact(1e-16)
+        self.assertAlmostEqual(float(mean), 0.5, delta=1e-12)
+        self.assertAlmostEqual(eig, 0.5 * math.log(2.0), delta=1e-12)
+
+    def test_tiny_independent_variances_are_refused(self) -> None:
+        """d0 = 1e-16 and 1e-14 would give silently wrong results: refused."""
+        for d0 in (1e-16, 1e-14, 1e-10):
+            with self.assertRaisesRegex(ValueError, "independent variance"):
+                self.build(d0)
+
+    def test_small_but_accepted_variance_is_accurate(self) -> None:
+        """d0 = 1e-6 (ratio 5e-7) is accepted and within 1e-8 of the exact answer."""
+        mean, eig = self.exact(1e-6)
+        model = self.build(1e-6)
+        data = SourceData(("a", "b", "c"), (1.0, 2.0, 0.5))
+        self.assertAlmostEqual(model.posterior(data).mean[0], float(mean), delta=1e-8)
+        self.assertAlmostEqual(
+            model.expected_information_gain().expected_information_gain, eig, delta=1e-8
+        )
+
+
+class AllocationBoundaryTests(unittest.TestCase):
+    """Budgets that are not exact multiples of the costs (design defect fixed)."""
+
+    VARIANCES = {
+        "prior_variance": 1.0,
+        "offset_variance": 0.25,
+        "noise_variance": 1.0,
+        "calibration_variance": 0.25,
+    }
+
+    def test_design_search_keeps_the_allocation_at_the_boundary(self) -> None:
+        """Budget 0.3, costs 0.1: 3 * 0.1 passes the cost test, so (3, 0) is scored."""
+        ref = search_calibration_allocation(0.3, 0.1, 0.1, **self.VARIANCES)
+        self.assertEqual((ref.best.readings, ref.best.calibrations), (3, 0))
+        self.assertEqual((len(ref.scored), ref.rejected), (6, 6))
+
+    def test_agreement_over_random_non_multiple_budgets(self) -> None:
+        """200 seeded cases: same scored set, best, ties and rejected count."""
+        models: dict[tuple[int, int], LinearSourceModel] = {}
+
+        def factory(n: int, k: int) -> LinearSourceModel:
+            """Return the cached AF-03 model of an allocation.
+
+            References:
+                [EQ-MEAS-SRC-028]. No mathematical equation is evaluated.
+
+            """
+            if (n, k) not in models:
+                models[(n, k)] = AllocationTests.factory(n, k)
+            return models[(n, k)]
+
+        rng = random.Random(20261204)
+        for _ in range(200):
+            cr = round(rng.uniform(0.2, 1.0), 2)
+            cc = round(rng.uniform(0.1, 1.0), 2)
+            budget = round(rng.uniform(max(cr, 0.3), 3.0), 2)
+            tie = rng.choice((1e-9, 1e-3, 0.05))
+            mine = search_source_allocation(budget, cr, cc, factory, tie_tolerance=tie)
+            ref = search_calibration_allocation(
+                budget, cr, cc, tie_tolerance=tie, **self.VARIANCES
+            )
+            key = (budget, cr, cc, tie)
+            self.assertEqual(
+                {(s.readings, s.calibrations) for s in mine.scored},
+                {(s.readings, s.calibrations) for s in ref.scored},
+                key,
+            )
+            self.assertEqual(
+                (mine.best.readings, mine.best.calibrations),
+                (ref.best.readings, ref.best.calibrations),
+                key,
+            )
+            self.assertEqual(mine.rejected, ref.rejected, key)
+            self.assertEqual(
+                {(s.readings, s.calibrations) for s in mine.ties},
+                {(s.readings, s.calibrations) for s in ref.ties},
+                key,
+            )
+
+
+class RewriteOrderTests(unittest.TestCase):
+    """Two observation-scope sources on one reading: accumulation order."""
+
+    def test_diagonal_accumulates_in_the_old_order(self) -> None:
+        """The diagonal equals the sum in first-use order, bit for bit."""
+        sources = (
+            MeasurementSource("n1", 0.1, scope=SourceScope.OBSERVATION),
+            MeasurementSource("n2", 1e7, scope=SourceScope.OBSERVATION),
+            MeasurementSource("n3", 0.3, scope=SourceScope.OBSERVATION),
+            MeasurementSource("s", 0.5, scope=SourceScope.CAMPAIGN),
+        )
+        # the readings list their sources in the orders n2, n1, n3 and n1, n3,
+        # n2; floating point addition of 0.09, 1e14 and 0.01 depends on that order
+        obs = (
+            SourceObservation("a", {"n2": 1.0, "n1": 1.0, "n3": 1.0, "s": 1.0}),
+            SourceObservation("b", {"n1": 1.0, "n3": 1.0, "n2": 1.0, "s": 1.0}),
+        )
+        graph = SourceGraph(sources, obs)
+        by_id = {s.source_id: s for s in graph.sources}
+        instances, a = graph.design_matrix()
+        want = [0.0, 0.0]
+        for j, key in enumerate(instances):
+            sid, scope, _ = key.split("|", 2)
+            if scope == "observation":
+                for i in range(2):
+                    want[i] += by_id[sid].standard_uncertainty ** 2 * a[i][j] ** 2
+        got = source_graph_covariance(graph).independent_variances
+        self.assertEqual(got, tuple(want))
+        self.assertNotEqual(want[0], want[1])
+
+
 def large_graph(n: int) -> SourceGraph:
     """Return ``n`` readings with three shared sources and independent noise.
 
@@ -1083,7 +1239,9 @@ class ScaleTests(unittest.TestCase):
         n = 2000
         peak, seconds = peak_bytes(n)
         self.assertLess(peak, 0.10 * 8 * n * n)
-        self.assertLess(seconds, 5.0)
+        # Wall time is reported by the notes (1.8 s measured); the bound only
+        # catches a dense route (minutes) on a slow runner.
+        self.assertLess(seconds, 60.0)
         half, _ = peak_bytes(n // 2)
         self.assertLess(peak / half, 3.0)
 

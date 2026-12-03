@@ -30,8 +30,12 @@ Data are given with their observation identifiers (:class:`SourceData`) and
 are matched to the graph by identifier and order: shuffled or mismatched
 identifiers are refused, never reordered. A covariance with a zero
 independent variance is refused, because the structured solve would fall
-back to the dense matrix; data that are not real numbers (complex, text,
-booleans) or not finite are refused.
+back to the dense matrix, and one whose independent variance is below 1e-8
+of the total variance of its observation is refused, because the Woodbury
+solve cancels terms of size 1/d (the results are exact up to rounding only
+above that ratio, with an error of about 1e-16 divided by the ratio); data
+that are not real numbers (complex, text, booleans) or not finite are
+refused.
 
 Layer: ``uq`` (2). Experimental (unreleased; ADR-0347).
 
@@ -82,6 +86,10 @@ __all__ = [
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 _FD_STEP = 1e-5
 _SYMMETRY_TOLERANCE = 1e-12
+# Smallest accepted ratio of an independent variance d_i to the total variance
+# R_ii. The Woodbury solve loses about eps / ratio of relative accuracy, so at
+# 1e-8 the error of a result stays near 1e-8 (measured 7e-9 on one case).
+_MIN_INDEPENDENT_FRACTION = 1e-8
 
 GradientSource = Literal["analytic", "finite_difference", "reverse_ad"]
 MapMethod = Literal["newton", "gradient"]
@@ -334,9 +342,11 @@ class LinearSourceModel:
         TypeError: If an entry is not a real number or the covariance has
             the wrong type.
         ValueError: If the shapes disagree, ``S0`` is not symmetric positive
-            definite, a source is not normal, or the error covariance has a
-            zero independent variance (it may be singular and the solve
-            would leave the structured route; no dense fallback is made).
+            definite, a source is not normal, or an observation has an
+            independent variance below 1e-8 of its total variance (zero: the
+            covariance may be singular and the solve would leave the
+            structured route, no dense fallback is made; tiny: the Woodbury
+            solve loses all accuracy).
 
     References:
         [EQ-MEAS-SRC-024], [EQ-MEAS-SRC-025].
@@ -396,6 +406,18 @@ class LinearSourceModel:
                 "independent error and may be singular; the structured solve "
                 "would fall back to the dense matrix, which is refused"
             )
+        total_variances = covariance.diagonal()
+        for d_i, total_i in zip(
+            covariance.independent_variances, total_variances, strict=True
+        ):
+            if d_i < _MIN_INDEPENDENT_FRACTION * total_i:
+                raise ValueError(
+                    "an observation has an independent variance below "
+                    f"{_MIN_INDEPENDENT_FRACTION:g} of its total variance: the "
+                    "Woodbury solve cancels terms of size 1/d and loses all "
+                    "accuracy (relative error about 1e-16 / fraction); add "
+                    "independent noise or drop the observation"
+                )
         m0 = _vector(prior_mean, "prior_mean")
         p = len(m0)
         if p == 0:

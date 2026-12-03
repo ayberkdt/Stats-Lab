@@ -1105,8 +1105,12 @@ def search_calibration_allocation(
     tie = require_finite_real(tie_tolerance, name="tie_tolerance")
     if tie < 0.0:
         raise ValueError("tie_tolerance must be non-negative")
-    n_max = math.floor(total / cr)
-    k_cap = math.floor(total / cc)
+    # The feasibility test below allows a relative slack of 1e-12, so the
+    # ranges use the same slack (floor(0.3 / 0.1) is 2 although 3 * 0.1
+    # passes the test).
+    slack = total * (1.0 + 1e-12)
+    n_max = math.floor(slack / cr)
+    k_cap = math.floor(slack / cc)
     if max_calibrations is not None:
         k_cap = min(k_cap, _count(max_calibrations, "max_calibrations", minimum=0))
     if n_max < 1:
@@ -1116,7 +1120,7 @@ def search_calibration_allocation(
     for n in range(1, n_max + 1):
         for k in range(0, k_cap + 1):
             cost = n * cr + k * cc
-            if cost > total * (1.0 + 1e-12):
+            if cost > slack:
                 rejected += 1
                 continue
             gain = calibration_information_gain(
