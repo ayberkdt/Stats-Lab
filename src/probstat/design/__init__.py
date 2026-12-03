@@ -99,6 +99,13 @@ crossover trials with random subject effects by REML, equal to the
 fixed-subject least squares when every subject has the same mean of every
 coded effect column.
 
+``partially_balanced_blocks`` (experimental) builds group divisible partially
+balanced incomplete block designs with two associate classes (transversal and
+cyclic constructions verified by counting concurrences), gives their two
+efficiency factors, and analyses any incomplete block design by the intra-block
+method and by the combined estimator that recovers inter-block information with
+the block variance estimated by REML.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -636,6 +643,24 @@ from .nonlinear_optimal import (
     laplace_eig,
     nested_monte_carlo_eig,
     source_location_model,
+)
+from .partially_balanced_blocks import (
+    CombinedIncompleteBlockFit,
+    GroupDivisibleCheck,
+    GroupDivisibleDesign,
+    GroupDivisibleEfficiency,
+    GroupDivisibleParameters,
+    IncompleteBlockStudy,
+    IntrablockFit,
+    analyze_ibd_combined,
+    analyze_ibd_intrablock,
+    check_group_divisible,
+    cyclic_group_divisible,
+    ibd_concurrence_matrix,
+    ibd_information_matrix,
+    ibd_recovery_study,
+    ibd_reml_objective,
+    transversal_group_divisible,
 )
 from .planning import (
     AnovaPower,
@@ -1280,4 +1305,20 @@ __all__ = [
     "pseudo_coefficient_map",
     "subject_mean_spread",
     "to_pseudo_components",
+    "CombinedIncompleteBlockFit",
+    "GroupDivisibleCheck",
+    "GroupDivisibleDesign",
+    "GroupDivisibleEfficiency",
+    "GroupDivisibleParameters",
+    "IncompleteBlockStudy",
+    "IntrablockFit",
+    "analyze_ibd_combined",
+    "analyze_ibd_intrablock",
+    "check_group_divisible",
+    "cyclic_group_divisible",
+    "ibd_concurrence_matrix",
+    "ibd_information_matrix",
+    "ibd_recovery_study",
+    "ibd_reml_objective",
+    "transversal_group_divisible",
 ]
