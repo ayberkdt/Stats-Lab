@@ -34470,6 +34470,78 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.heteroscedastic_information.best_heteroscedastic_design`, `design.heteroscedastic_information.HeteroscedasticDesign`.
 - Source: derived here; D and A criteria are the standard ones ([REF-CHALONER-VERDINELLI-1995], not re-read for this entry). Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-110 — Matrix-t laws of the data under an inverse-Wishart noise covariance
+
+`Y | S ~ MN(M, A, S)`, `S ~ InvWishart_d(W, nu)`: `ln p(Y) = ln K - (d/2) ln det A + (nu/2) ln det W - ((nu + n)/2) ln det(W + (Y - M)' A^-1 (Y - M))`, `K = pi^(-n d / 2) Gamma_d((nu + n)/2) / Gamma_d(nu/2)`; with `y = F B + e`, `e_i ~ N(0, r_i S)`, `B | S ~ MN(M, V, S)`: the data are `MT(F M, R + F V F', Psi, nu)` and, given `B`, `MT(F B, R, Psi + Q, nu + p)`, `Q = (B - M)' V^-1 (B - M)`.
+
+- Domain: `n` runs, `d` responses, `p` coefficients per response, `R = diag(r)` and `V` symmetric positive definite, `Psi` a `d` by `d` symmetric positive-definite scale matrix, `nu > d - 1`.
+- Meaning: integrating the covariance matrix out of the conjugate matrix-normal inverse-Wishart model gives matrix-t laws; given `B` alone the posterior of `S` is `InvWishart(Psi + Q, nu + p)` because the density of `B` given `S` has the factor `|S|^(-p/2)`. For `n = 1` the density equals the multivariate t density with `nu - d + 1` degrees of freedom and scale `r W / (nu - d + 1)` (`d = 3`, `nu = 6.5`: difference 1.8e-15), and for `d = 1` it equals the multivariate t density with `nu` degrees of freedom and scale `W A / nu` (`n = 2`, `nu = 4.5`: difference 0). The entropy of the closed form of EQ-MEAS-DES-111 for one run and two responses (`nu = 6`) is 1.628439 and the integral of `-p ln p` on a grid of step 0.12 is 1.628437 (difference 1.9e-6).
+- Code: `design.measurement_design_wishart.matrix_t_log_density`.
+- Source: derived here by integrating the covariance out; the Wishart and inverse-Wishart densities and the matrix-variate normal law are classical ([REF-ANDERSON-2003], [REF-SMITH-HOCKING-1972]) and were not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-111 — Expected information gain with an unknown noise covariance matrix, in closed form
+
+`G = 1/2 ln det(I + V F' R^-1 F)`; `D(nu; m) = sum_(i=0)^(d-1) [psi((nu - i + m)/2) - psi((nu - i)/2)]`; `h(nu) = n d/2 ln pi - ln Gamma_d((nu + n)/2) + ln Gamma_d(nu/2) + (nu + n)/2 D(nu; n)`. Gain about `B`: `d G + h(nu) - h(nu + p) - n/2 D(nu; p)`; gain about `Sigma`: `h(nu) - n d/2 ln(2 pi e) + n/2 (d ln 2 + sum_i psi((nu - i)/2))`; gain about `(B, Sigma)`: the gain about `Sigma` plus `d G`.
+
+- Domain: as EQ-MEAS-DES-110; none of the three gains depends on `Psi` beyond its size `d` or on the prior mean `M`, and the gain about `Sigma` does not depend on the design points or on `V`.
+- Meaning: the expected `ln det(I + W^-1 T)` of a matrix-t variable is a sum of digamma differences, because `det(P) / det(P + G)` for independent `Wishart(nu, I)` and `Wishart(n, I)` matrices is a product of independent beta variables; the gain about `B` is the entropy of the marginal matrix-t law minus the average entropy of the matrix-t law given `B`. For `d = 1` and `nu = 2a` the three gains equal those of EQ-MEAS-DES-081 (largest difference 4.4e-15 for `a = 0.6, 1.5, 3, 12`, two scales, a five-run design). The term `d G` equals the dense gain of the Kronecker-structured Gaussian law (`4` runs, `d = 2`: 3.910955, difference 8.9e-16). The stored value of FX-12-EIG-SCALAR (one reading, prior variance 4, noise 1) is `0.5 ln 5 = 0.8047189562` and is `known_noise` to its last digit. For the straight line with runs -1, 0, 1, `d = 2`, `nu = 5` the gain about `B` is 3.755392 against the known-covariance 3.487677 (penalty -0.267715), the gain about `Sigma` 0.914195 and the joint gain 4.401872. A simulation of 4000 draws (`n = 2`, `d = 2`, `p = 2`, `nu = 5`, seed 20261203) of `ln p(Y | Sigma) - ln p(Y)` and of `ln p(Y | B, Sigma) - ln p(Y)` gives z-scores 0.53 and 1.05 against 0.666503 and 2.639260.
+- Code: `design.measurement_design_wishart.wishart_noise_information_gain`, `design.measurement_design_wishart.WishartNoiseGain`.
+- Source: derived here from EQ-MEAS-DES-110; the known-covariance term is the gain of EQ-MEAS-DES-012 and EQ-MEAS-DES-050 and the product of beta variables is a classical fact of the Wishart distribution, not re-read. [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] are cited for the definition of the gain and were not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-112 — Excess of the gain over the known-covariance gain for a large number of degrees of freedom
+
+`gain about B - d G = n p d (d + 1) / (4 nu^2) (1 + O(1/nu))`.
+
+- Domain: as EQ-MEAS-DES-111, `nu` large; the excess is positive, so the gain with an unknown covariance is the larger one and tends to the known-covariance gain from above, at the rate `nu^-2`.
+- Meaning: the coefficient `n p d (d + 1) / 4` was found by evaluating the closed form of EQ-MEAS-DES-111 to 40 digits for `(n, p, d) = (1, 1, 1), (3, 2, 1), (3, 2, 2), (4, 2, 3), (5, 3, 2)` and `nu` from 1e3 to 1e7 (`nu^2` times the excess is 0.4997, 2.989, 8.981, 23.96 and 22.39 at `nu = 1e3`, tending to 0.5, 3, 9, 24 and 22.5); it is not proved here. In double precision for three runs of the straight line and `d = 2` the relative error of the leading term is 4.20e-3, 2.10e-3, 1.05e-3 and 5.26e-4 at `nu = 500, 1000, 2000, 4000`, that is 2.1 / `nu`. For one reading with prior variance 4 and noise variance 1 at `nu = 1000` the excess over the stored 0.8047189562 is 4.99666e-7 against the leading term 5e-7.
+- Code: `design.measurement_design_wishart.wishart_excess_leading_term`.
+- Source: derived here; the coefficient is empirical (a high-precision evaluation outside the repository) and the rate is tested, not proved. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-113 — Nested Monte Carlo gain with an unknown noise covariance matrix
+
+`gain_hat = mean_i [ln (1/M) sum_j N(Y_i; F B_i, R (x) S_ij) - ln (1/M) sum_k N(Y_i; F B_ik, R (x) S_ik)]` with `S_ij ~ InvWishart(Psi + Q_i, nu + p)` and `(B_ik, S_ik)` from the prior; the mean of `ln p(Y_i | B_i)` is `-[h(nu + p) + d/2 ln det R + n/2 (ln det Psi + D(nu; p))]`.
+
+- Domain: as EQ-MEAS-DES-110, `M >= 1` inner draws and at least two outer draws; the prior mean is zero, the covariance factors come from Bartlett decompositions.
+- Meaning: an estimate of the definition of the gain that uses only the Gaussian density given `(B, S)` and the conjugate law of `S` given `B`, so it shares no step with the matrix-t route. Both inner log-averages carry a bias of order `1/M` of undetermined sign that the standard error omits. For two runs of a one-parameter problem with noise variance `1 + x` at 0 and 1, `V = 1`, `Psi = ((2, 0.3), (0.3, 1.5))`, `nu = 4`, 200 outer and 150 inner draws with seed 5 give 1.0603 with standard error 0.1326 against the closed form 1.11045 (z = 0.38); the exact conditional log density averages to -6.4093 (standard error 0.1764) against the closed-form `-H(Y | B) = -6.2580` (z = 0.86).
+- Code: `design.measurement_design_wishart.nested_wishart_noise_gain`, `design.measurement_design_wishart.WishartGainEstimate`.
+- Source: derived here; the conjugate update of the inverse-Wishart prior by the matrix-normal density of `B` is EQ-MEAS-DES-110. [REF-RYAN-2003] is cited for the nested estimator and was not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-114 — Gain with a prior of the coefficients independent of the noise covariance, by simulation
+
+`gain = H(Y) - H(Y | B)`, `H(Y | B) = h(nu) + d/2 ln det R + n/2 ln det Psi` (constant), `p(Y) = E_B' MT(Y; F B', R, Psi, nu)`, `B' ~ MN(0, V, Omega)`.
+
+- Domain: `B ~ MN(0, V, Omega)` independent of `S ~ InvWishart(Psi, nu)` with a known `d` by `d` matrix `Omega`; the marginal law of the data is not a matrix-t law and `p(Y)` has no closed form.
+- Meaning: the outer pair `(B, S, Y)` is simulated, the log density given `B` is exact and the marginal density is the average of the matrix-t density over `M` fresh draws of `B'`; the log of the average has a bias of order `1/M`. For one run, one coefficient and one response (`V = 0.8`, noise variance 1.5, `Psi = 2`, `nu = 4`) the marginal law is the convolution of a normal and a Student t law, and a grid of step 0.05 over (-24, 24) gives the gain 0.26632 (marginal entropy 1.80409, conditional 1.53777); 300 outer and 200 inner draws with seed 9 give 0.23952 with standard error 0.03721 (z = 0.72) and the mean log conditional density -1.5813 with standard error 0.06022 against -1.5378 (z = 0.72).
+- Code: `design.measurement_design_wishart.independent_prior_noise_gain`.
+- Source: derived here from EQ-MEAS-DES-110 and EQ-MEAS-DES-111 (the entropy given `B` is that of the matrix-t law). [REF-RYAN-2003] is cited for the nested estimator and was not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-115 — Gain about a linear target and the linearised gain about a nonlinear target
+
+`I(y; G theta + h xi) = 1/2 [ln det(G V G' + h^2 I) - ln det(G V_post G' + h^2 I)]`, `V_post = (V^-1 + F' R^-1 F)^-1`; the linearised gain of `tau = g(theta)` is the same expression with `G = J(m)`, the Jacobian of `g` at the prior mean.
+
+- Domain: `y = F theta + e`, `e ~ N(0, R)`, `theta ~ N(m, V)`, a target with `q <= p` components and a Jacobian of full row rank (for `h = 0`), a target noise `h >= 0`; the gain does not depend on the prior mean, the offset of the target or the data. The Jacobian is analytic when given and otherwise the five-point central difference `[g(x - 2s) - 8 g(x - s) + 8 g(x + s) - g(x + 2s)] / (12 s)` with the default step `sqrt(V_kk) / 64`.
+- Meaning: the Gaussian mutual information of the target and the data, and the exact gain of the smoothed target when `g` is linear. It equals the dense joint-Gaussian formula `1/2 [ln det C_tau + ln det C_y - ln det C_joint]` to 2.2e-16 for a one-component target at `h = 0` and `h = 0.4` (1.031489 and 0.754508) and a two-component target (1.421459), and the linearised gain of an affine two-component target equals it to 6.7e-16 (analytic Jacobian) and 8.9e-16 (differences) at `h = 0` and 2.2e-16 and 0 at `h = 0.3`. The stencil is exact for a polynomial of degree four (errors 8.9e-16 and 2.8e-16). For the straight line with candidate points -1, -0.5, 0, 0.5, 1 the target `theta_0 + 0.5 theta_1` is the prediction at 0.5, and the D-optimal runs (-1, 0, 1) for `theta` give the goal gain 0.838133 against the best three-run value 1.074217 (prior `((1, 0.2), (0.2, 0.5))`, `h = 0`).
+- Code: `design.measurement_design_goal.linear_target_information_gain`, `design.measurement_design_goal.linearized_goal_gain`, `design.measurement_design_goal.numerical_target_jacobian`, `design.measurement_design_goal.GoalGain`.
+- Source: derived here; the Gaussian mutual information and the five-point stencil are classical and were not read. The goal-oriented formulation in the literature is [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] (abstract only, per the reference ledger); nothing is taken from it. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-116 — Nested Monte Carlo gain about a smoothed nonlinear target
+
+`gain_hat = mean_i [ln (sum_j w_ij L_ij / sum_j w_ij) - ln (1/M sum_j L_ij)]`, `L_ij = N(y_i; F theta_ij, R)`, `w_ij = N(tau_i; g(theta_ij), h^2 I)`, `tau_i = g(theta_i) + h xi_i`.
+
+- Domain: `h > 0`, `M >= 1` inner prior draws for each of at least two outer draws; the quantity estimated is `I(y; g(theta) + h xi)`, which tends to the gain of the target itself as `h` decreases and `M` grows.
+- Meaning: the density of the data given the smoothed target is the self-normalised average of the likelihood over prior draws weighted by the Gaussian density of the observed target, and the marginal is the plain average; both log-averages carry a bias of order `1/M` that the standard error omits. For the linear target `theta_0 + 0.5 theta_1` (straight line, runs -1, 0, 1, prior `((1, 0.2), (0.2, 0.5))`, mean (0, 1)) 200 outer and 250 inner draws give 0.73920 (standard error 0.05366, seed 2) against the closed form 0.716113 at `h = 0.3` (z = 0.43) and 0.51995 (0.05426, seed 3) against 0.509781 at `h = 0.6` (z = 0.19). For `g = theta^2` (one parameter, prior N(1, 0.25), runs 0, 0, 1 with noise variance `1 + x`, `h = 0.3`) a three-way quadrature of the mutual information of `(mean reading, tau)` (grids 160, 120 and 140) gives 0.200761; 300 outer and 300 inner draws (seed 4) give 0.16568 with standard error 0.03338 (z = 1.05), and the linearised gain 0.217595 exceeds the quadrature by 0.01683, the curvature that the linearisation misses.
+- Code: `design.measurement_design_goal.nested_goal_gain`, `design.measurement_design_goal.GoalGainEstimate`.
+- Source: derived here. [REF-RYAN-2003] is cited for the nested estimator and was not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-117 — Choice of a design for a target by exhaustive search and by ranking
+
+`d* = argmax over multisets of n candidate points of the goal gain` (first multiset in index order wins ties); ranking by the linearised or the nested gain with common random numbers for the nested method.
+
+- Domain: `comb(C + n - 1, n) <= 200000` multisets of `C` candidate points; the nested ranking needs `h > 0`.
+- Meaning: the search equals a scan of all `C^n` ordered designs with its own dense posterior covariance and determinant, in value (to 1e-12) and in the chosen multiset, for the target `theta_0 + 0.5 theta_1` of the straight line with five candidate points and three runs: (0.5, 0.5, 0.5) with gain 1.074217, 35 multisets enumerated; the D-optimal design for `theta` is (-1, 0, 1) with gain about `theta` 1.228103 and is not the best for the target. For FX-12-COPT-CALIBRATION (straight line on candidates -1 and 1, prediction at `x_0 = 0.6`, five runs, prior variance 1e8, unit noise) the best multiset has four runs at +1 and one at -1 (mass 0.8, gain 10.168802), `n` times the posterior variance of the prediction is 0.999999998 (stored 1.0), and the equal-weight four-run design gives 1.3599999966 (stored 1.36). For the target `exp(0.3 (theta_0 + 0.5 theta_1))` and the designs (0.5, 0.5, 0.5), (-1, 0, 1) and (-1, -1, -1) the linearised gains 0.614679, 0.526526, 0.100710 and the nested gains 0.62574 (0.0708), 0.49878 (0.0680), 0.09205 (0.0411) (`h = 0.2`, 150 outer and 150 inner draws, seed 6, standard errors in parentheses) give the same order.
+- Code: `design.measurement_design_goal.best_goal_design`, `design.measurement_design_goal.rank_goal_designs`, `design.measurement_design_goal.GoalDesignResult`, `design.measurement_design_goal.RankedGoalDesign`.
+- Source: derived here from EQ-MEAS-DES-115 and EQ-MEAS-DES-116; the equivalence with the c-optimal design for a flat prior is the stored fixture FX-12-COPT-CALIBRATION. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
