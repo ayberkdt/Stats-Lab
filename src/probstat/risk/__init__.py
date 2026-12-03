@@ -194,6 +194,10 @@ from .conformity_polytope_lot import (
     PolytopeLotRisks,
     polytope_lot_risks,
 )
+from .conformity_polytope_lot_shared import (
+    SharedErrorPolytopeLotRisks,
+    polytope_lot_risks_shared_error,
+)
 from .conformity_regions import (
     ConvexPolygon,
     Ellipse,
@@ -467,6 +471,8 @@ __all__ = [
     "polyhedron_specific_risk",
     "polyhedron_vertices",
     "polytope_lot_risks",
+    "SharedErrorPolytopeLotRisks",
+    "polytope_lot_risks_shared_error",
     "BanditRun",
     "bernoulli_bandit",
     "HalvingRound",
