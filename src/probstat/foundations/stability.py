@@ -67,12 +67,27 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
     }
 )
 
+MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
+    {
+        "numerics.implicit_derivatives": "experimental",
+    }
+)
+"""Labels of single modules that are newer than their package.
+
+A module listed here overrides the label of its package in
+:func:`package_stability`; the module is ``experimental`` while the package
+keeps its own label. Keys are dotted names without the ``probstat.`` prefix.
+"""
+
 
 def package_stability(name: str) -> Stability:
-    """Return the stability label of a top-level package.
+    """Return the stability label of a package or of a labelled module.
 
     Args:
-        name: Package name with or without the ``probstat.`` prefix.
+        name: Package or module name with or without the ``probstat.``
+            prefix. A module (or a name below it) listed in
+            ``MODULE_STABILITY`` returns that label; every other name
+            returns the label of its top-level package.
 
     Returns:
         ``"stable"``, ``"provisional"``, or ``"experimental"``.
@@ -84,8 +99,11 @@ def package_stability(name: str) -> Stability:
         Project API policy [REF-PROBSTAT-API]. No equation is evaluated.
 
     """
-    key = name.removeprefix("probstat.").split(".")[0]
-    return PACKAGE_STABILITY[key]
+    dotted = name.removeprefix("probstat.")
+    for module, label in MODULE_STABILITY.items():
+        if dotted == module or dotted.startswith(module + "."):
+            return label
+    return PACKAGE_STABILITY[dotted.split(".")[0]]
 
 
 def deprecated(

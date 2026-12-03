@@ -26,6 +26,12 @@ Main entry points:
     ``integrate_fixed_step``: the same fixed-step methods over a fixed
         horizon, returning the grid trajectory; written as plain
         arithmetic so automatic differentiation passes through it.
+    ``linear_implicit_adjoint``, ``residual_implicit_adjoint``: gradient of
+        a scalar goal through ``A u = b`` or ``F(u, theta) = 0`` by one
+        transpose solve (experimental); ``linear_implicit_tangent`` and
+        ``residual_implicit_tangent`` give the tangent for one direction.
+        Every result carries a certificate, and a singular system or an
+        unconverged primal point is refused.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -80,6 +86,20 @@ from .de_transforms import exp_sinh, sinh_sinh, tanh_sinh_interval
 from .double_exponential import DEQuadrature, tanh_sinh
 from .gauss_kronrod import gauss_kronrod
 from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
+from .implicit_derivatives import (
+    IMPLICIT_RESIDUAL_TOLERANCE,
+    IMPLICIT_TOLERANCE,
+    ImplicitAdjoint,
+    ImplicitCertificate,
+    ImplicitDerivativeError,
+    ImplicitTangent,
+    PrimalNotConvergedError,
+    SingularSystemError,
+    linear_implicit_adjoint,
+    linear_implicit_tangent,
+    residual_implicit_adjoint,
+    residual_implicit_tangent,
+)
 from .integration import integrate
 from .integration_result import IntegrationResult
 from .networks import ACTIVATIONS, MLP
@@ -132,6 +152,18 @@ from .reverse_autodiff import (
 from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
 
 __all__ = [
+    "IMPLICIT_RESIDUAL_TOLERANCE",
+    "IMPLICIT_TOLERANCE",
+    "ImplicitAdjoint",
+    "ImplicitCertificate",
+    "ImplicitDerivativeError",
+    "ImplicitTangent",
+    "PrimalNotConvergedError",
+    "SingularSystemError",
+    "linear_implicit_adjoint",
+    "linear_implicit_tangent",
+    "residual_implicit_adjoint",
+    "residual_implicit_tangent",
     "AutodiffUnsupportedError",
     "DEQuadrature",
     "EULER_GAMMA",
