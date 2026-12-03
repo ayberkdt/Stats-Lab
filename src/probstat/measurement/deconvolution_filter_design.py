@@ -23,8 +23,8 @@ stated frequency grid ``w_i`` in ``[0, pi]`` with positive weights ``q_i``:
   from the taps (through the existing FIR covariance routine of
   :mod:`probstat.measurement.dynamic_calibration`) and an error budget that
   splits the mean squared error into the bias (the estimate from a noise-free
-  record against the delayed truth), the data-noise part and the coefficient
-  part [EQ-MEAS-SIG-162];
+  record against the delayed truth), the data-noise part, the coefficient part
+  and the product of the two covariances [EQ-MEAS-SIG-162];
 - the noise gain ``sum g_k^2`` of the taps and the relative weighted residual
   ``sum q |G - D|^2 / sum q |D|^2`` as the diagnostics of an ill-posed inverse
   [EQ-MEAS-SIG-163].
@@ -54,17 +54,32 @@ factorization whose square does not exceed ``1e-12`` times the corresponding
 diagonal entry of the matrix raises ``ValueError``. A sensor response whose
 modulus at a grid point where the low-pass is not zero is at most ``1e-9``
 times its largest modulus on the grid makes the target undefined and is
-refused. A sensor with a zero close to the unit circle is not refused but makes
-the target peak sharply near that frequency: without a low-pass a filter of
-fixed order cannot follow the peak and the relative weighted residual rises
-toward one (the design then does not deconvolve); a low-pass that is small
-there keeps the target bounded and the relative residual small, at the price of
-a bias outside the passband. The noise gain of the taps is reported but is not
-monotone in the closeness of the zero for a fixed order. Linearization of the
-taps in the sensor parameters is a first-order statement: it is exact only in
-the limit of small parameter uncertainty and nothing here bounds its error.
-Parameter errors are taken independent of the data errors, and the data noise
-is taken as a known covariance.
+refused. A response or a logarithmic derivative that is not finite is
+refused with its own message. A sensor with a zero close to the unit circle is
+not refused, and a zero exactly on the circle between grid points is accepted
+without a warning: the design sees only the grid. Near such a zero the target
+peaks sharply; without a low-pass a filter of fixed order cannot follow the
+peak and the relative weighted residual rises toward one, but how far it rises
+depends on the grid (in the case of EQ-MEAS-SIG-163 it is 0.891 on 120
+midpoints and 0.973 on 1200 for a zero radius 0.999), so read it for the grid
+used. A low-pass that is small there keeps the target bounded and the relative
+residual small, at the price of a bias outside the passband. The noise gain of
+the taps rises with the closeness of the zero when the grid resolves the peak
+(on 1200 midpoints 5.99, 13.2 and 16.1 for radii 0.9, 0.99 and 0.999) and is
+not a reliable warning on a coarse grid (7.26 at 0.999 on 120 midpoints), so
+read the relative residual as well. A delay that is not a whole number of
+samples gives a real filter a target that it cannot follow near ``w = pi``,
+where a real response has no phase: on the exactly invertible all-pole sensor
+of the tests (64 midpoints, order 16, no low-pass) the relative residual is
+5e-31 at ``d = 3``, 0.0376 at 3.25 and 0.0725 at 3.5; use a low-pass that is
+small near ``pi`` with a fractional delay (0.0021 at 3.5 with a Butterworth
+cutoff of 2.0 and exponent 8). Linearization of the taps in the sensor
+parameters is a first-order statement: it is exact only in the limit of small
+parameter uncertainty and nothing here bounds its error. Parameter errors are
+taken independent of the data errors, and the data noise is taken as a known
+covariance. The error budget is the expected error over the data only when it
+is given the noise-free record; a noisy record makes its bias a realised error
+that already holds the noise.
 
 Complexity. The design costs ``O(G N)`` for the right-hand side and
 ``O(N^3)`` for the factorization with ``G`` grid points and ``N + 1`` taps;
@@ -91,6 +106,7 @@ from probstat.linalg import (
     as_vector,
     cholesky_solve,
     sandwich,
+    symmetric_eigen,
 )
 
 from .dynamic_calibration import FilterCovariance, fir_filter_covariance
@@ -115,6 +131,56 @@ _PIVOT_FLOOR = 1e-12
 _RESPONSE_FLOOR = 1e-9
 _SYMMETRY_TOLERANCE = 1e-10
 _INTEGER_TOLERANCE = 1e-12
+_EIGENVALUE_TOLERANCE = 1e-10
+
+
+def _integer(value: object, name: str, minimum: int) -> int:
+    """Return ``value`` if it is an integer (not a bool) at least ``minimum``.
+
+    Args:
+        value: The candidate.
+        name: Argument name for the message.
+        minimum: Smallest accepted value.
+
+    Returns:
+        The integer.
+
+    Raises:
+        ValueError: If ``value`` is not an ``int``, is a ``bool`` or is below
+            ``minimum``.
+
+    References:
+        [EQ-MEAS-SIG-160]. No mathematical equation is evaluated.
+
+    """
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{name} must be an integer")
+    if value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return value
+
+
+def _finite_complex(values: Sequence[complex], name: str) -> tuple[complex, ...]:
+    """Return the values as complex numbers and refuse a non-finite one.
+
+    Args:
+        values: Candidate values.
+        name: Argument name for the message.
+
+    Returns:
+        The values as a tuple of complex numbers.
+
+    Raises:
+        ValueError: If a real or imaginary part is nan or infinite.
+
+    References:
+        [EQ-MEAS-SIG-160]. No mathematical equation is evaluated.
+
+    """
+    out = tuple(complex(v) for v in values)
+    if any(not (math.isfinite(v.real) and math.isfinite(v.imag)) for v in out):
+        raise ValueError(f"{name} must be finite (no nan or infinity)")
+    return out
 
 
 @dataclass(frozen=True)
@@ -222,13 +288,20 @@ class FilterCoefficientUncertainty:
         Returns:
             One standard uncertainty per tap.
 
+        Raises:
+            ValueError: If a variance is negative by more than ``1e-10`` of
+                the largest one (a variance within that of zero is read as
+                zero).
+
         References:
             [EQ-MEAS-SIG-161].
 
         """
-        return tuple(
-            math.sqrt(max(row[i], 0.0)) for i, row in enumerate(self.covariance)
-        )
+        diagonal = tuple(row[i] for i, row in enumerate(self.covariance))
+        floor = _EIGENVALUE_TOLERANCE * max(max(diagonal), 0.0)
+        if any(v < -floor for v in diagonal):
+            raise ValueError("a tap variance is negative beyond rounding")
+        return tuple(math.sqrt(max(v, 0.0)) for v in diagonal)
 
 
 @dataclass(frozen=True)
@@ -241,13 +314,17 @@ class InputErrorBudget:
         bias: ``estimate - reference``.
         noise_variance: Diagonal of the covariance from the data noise.
         coefficient_variance: Diagonal of the covariance from the taps.
-        mean_squared_error: ``bias^2 + noise_variance + coefficient_variance``
-            per sample.
+        cross_variance: ``sum_kl (S_g)_kl (S_y)_(n-k, n-l)``, the product of
+            the tap covariance and the data-noise covariance (zero without a
+            tap covariance).
+        mean_squared_error: ``bias^2 + noise_variance + coefficient_variance +
+            cross_variance`` per sample.
         rms_bias: Root mean square of the bias.
         rms_noise: Root mean square standard uncertainty from the data noise.
         rms_coefficient: The same for the taps.
+        rms_cross: The same for ``cross_variance``.
         rms_error: Root of the mean of ``mean_squared_error``; its square is
-            the sum of the three squared parts.
+            the sum of the four squared parts.
         covariance: The :class:`FilterCovariance` the variances come from.
 
     References:
@@ -260,10 +337,12 @@ class InputErrorBudget:
     bias: Vector
     noise_variance: Vector
     coefficient_variance: Vector
+    cross_variance: Vector
     mean_squared_error: Vector
     rms_bias: float
     rms_noise: float
     rms_coefficient: float
+    rms_cross: float
     rms_error: float
     covariance: FilterCovariance
 
@@ -314,8 +393,7 @@ def frequency_grid(count: int) -> Vector:
         [EQ-MEAS-SIG-160].
 
     """
-    if count < 1:
-        raise ValueError("count must be at least one")
+    _integer(count, "count", 1)
     return tuple(math.pi * (i + 0.5) / count for i in range(count))
 
 
@@ -350,8 +428,7 @@ def butterworth_lowpass(
     wc = require_finite_real(cutoff, name="cutoff")
     if not 0.0 < wc <= math.pi:
         raise ValueError("cutoff must lie in (0, pi]")
-    if order < 1:
-        raise ValueError("order must be at least one")
+    _integer(order, "order", 1)
     return tuple(1.0 / math.sqrt(1.0 + (w / wc) ** (2 * order)) for w in grid)
 
 
@@ -567,8 +644,9 @@ def design_deconvolution_filter(
     Args:
         frequencies: Grid in radians per sample, in ``[0, pi]``.
         response: Sampled sensor response ``H(w_i)``.
-        order: Filter order ``N`` (``N + 1`` taps), non-negative.
-        delay: Delay ``d`` in samples, non-negative.
+        order: Filter order ``N`` (``N + 1`` taps), a non-negative integer.
+        delay: Delay ``d`` in samples, non-negative; a fractional delay needs
+            a low-pass that is small near ``pi`` (see the module docstring).
         weights: Positive weights ``q_i``; default all one.
         lowpass: Non-negative real magnitudes ``L_i``; default all one.
 
@@ -589,11 +667,10 @@ def design_deconvolution_filter(
     """
     grid = _frequencies(frequencies)
     count = len(grid)
-    h = tuple(complex(v) for v in response)
+    h = _finite_complex(response, "response")
     if len(h) != count:
         raise ValueError("response must have one value per frequency")
-    if order < 0:
-        raise ValueError("order must be non-negative")
+    _integer(order, "order", 0)
     d = require_finite_real(delay, name="delay")
     if d < 0.0:
         raise ValueError("delay must be non-negative")
@@ -647,7 +724,7 @@ def design_deconvolution_filter(
 
 def filter_coefficient_uncertainty(
     design: DeconvolutionFilterDesign,
-    log_derivatives: Sequence[Sequence[complex]],
+    sensor: SensorResponse,
     parameter_covariance: Sequence[Sequence[float]],
 ) -> FilterCoefficientUncertainty:
     """Propagate the covariance of the sensor parameters to the taps.
@@ -660,18 +737,23 @@ def filter_coefficient_uncertainty(
 
     Args:
         design: A design made from the same sensor response.
-        log_derivatives: ``dlnH / d theta_j`` per frequency (rows) and
-            parameter (columns), as in :class:`SensorResponse`.
+        sensor: The :class:`SensorResponse` of the sensor on the grid of the
+            design; its frequencies must equal those of the design exactly and
+            its logarithmic derivatives are used. It is not checked that its
+            response equals the one the design was made from.
         parameter_covariance: Covariance ``S_theta`` of the parameters,
-            symmetric within ``1e-10`` of its largest entry.
+            symmetric within ``1e-10`` of its largest entry and positive
+            semi-definite (smallest eigenvalue at least ``-1e-10`` times the
+            largest absolute one).
 
     Returns:
         The :class:`FilterCoefficientUncertainty`.
 
     Raises:
-        ValueError: If a shape is wrong, the covariance is not symmetric or
-            has a negative variance, or the normal matrix is singular to the
-            module threshold.
+        ValueError: If a shape is wrong, the frequencies differ from those of
+            the design, a logarithmic derivative is not finite, the covariance
+            is not symmetric or not positive semi-definite, or the normal
+            matrix is singular to the module threshold.
 
     Equation:
         [EQ-MEAS-SIG-161].
@@ -680,7 +762,12 @@ def filter_coefficient_uncertainty(
         [EQ-MEAS-SIG-161], [REF-JCGM-100-2008].
 
     """
+    if tuple(sensor.frequencies) != tuple(design.frequencies):
+        raise ValueError("the sensor response is not on the grid of the design")
     count = len(design.frequencies)
+    log_derivatives = tuple(
+        _finite_complex(row, "log_derivatives") for row in sensor.log_derivatives
+    )
     if len(log_derivatives) != count:
         raise ValueError("log_derivatives needs one row per frequency")
     width = len(log_derivatives[0])
@@ -696,6 +783,15 @@ def filter_coefficient_uncertainty(
         for j in range(i + 1, width):
             if abs(cov[i][j] - cov[j][i]) > _SYMMETRY_TOLERANCE * scale:
                 raise ValueError("parameter_covariance must be symmetric")
+    if scale > 0.0:
+        sym = tuple(
+            tuple(0.5 * (cov[i][j] + cov[j][i]) for j in range(width))
+            for i in range(width)
+        )
+        eigenvalues = symmetric_eigen(sym)[0]
+        top = max(abs(eigenvalues[0]), abs(eigenvalues[-1]))
+        if eigenvalues[0] < -_EIGENVALUE_TOLERANCE * top:
+            raise ValueError("parameter_covariance must be positive semi-definite")
     lower = _factor(design.normal_matrix)
     taps = design.order + 1
     columns: list[Vector] = []
@@ -769,10 +865,16 @@ def input_error_budget(
 
     The filter is applied to ``measured`` in valid mode through
     :func:`probstat.measurement.dynamic_calibration.fir_filter_covariance`
-    with the data covariance and, when given, the covariance of the taps. For
-    a budget of the expected error pass the noise-free record as ``measured``:
-    the bias is then ``estimate - reference`` of that record and the tap
-    Jacobian is taken at it.
+    with the data covariance and, when given, the covariance of the taps. The
+    budget is that of the error expected over the data only when ``measured``
+    is the noise-free record: the bias is then ``estimate - reference`` of that
+    record, the tap Jacobian is taken at it, and the mean squared error is
+    ``bias^2 + (G S_y G')_nn + (J S_g J')_nn + sum_kl (S_g)_kl (S_y)_(n-k,n-l)``
+    to first order in the tap errors, the last term being the product of the
+    two covariances (``sigma^2 tr S_g`` for white noise). A noisy record
+    turns ``bias`` into a realised error that already contains the noise, so
+    the mean squared error counts the noise twice; use it only to report the
+    realised error and the tap contribution given those data.
 
     Args:
         design: The design.
@@ -808,9 +910,22 @@ def input_error_budget(
         raise ValueError("reference needs one value per valid output")
     bias = tuple(e - r for e, r in zip(result.output, ref, strict=True))
     noise_var = tuple(row[i] for i, row in enumerate(result.input_covariance))
+    cross: tuple[float, ...] = (0.0,) * len(bias)
+    if coefficient_covariance is not None:
+        sy = as_matrix(noise_covariance, name="noise_covariance", square=True)
+        sg = as_matrix(coefficient_covariance, name="coefficient_covariance")
+        cross = tuple(
+            math.fsum(
+                sg[k][j] * sy[n - k][n - j]
+                for k in range(len(sg))
+                for j in range(len(sg))
+            )
+            for n in range(result.start_index, result.start_index + len(bias))
+        )
     coef_var = tuple(row[i] for i, row in enumerate(result.coefficient_covariance))
     mse = tuple(
-        b * b + n + c for b, n, c in zip(bias, noise_var, coef_var, strict=True)
+        b * b + n + c + x
+        for b, n, c, x in zip(bias, noise_var, coef_var, cross, strict=True)
     )
     count = len(bias)
     return InputErrorBudget(
@@ -819,10 +934,12 @@ def input_error_budget(
         bias=bias,
         noise_variance=noise_var,
         coefficient_variance=coef_var,
+        cross_variance=cross,
         mean_squared_error=mse,
         rms_bias=math.sqrt(math.fsum(b * b for b in bias) / count),
         rms_noise=math.sqrt(math.fsum(noise_var) / count),
         rms_coefficient=math.sqrt(math.fsum(coef_var) / count),
+        rms_cross=math.sqrt(max(math.fsum(cross), 0.0) / count),
         rms_error=math.sqrt(math.fsum(mse) / count),
         covariance=result,
     )

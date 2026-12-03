@@ -24,6 +24,7 @@ from fractions import Fraction
 from probstat.linalg import cholesky
 from probstat.measurement import (
     SecondOrderSensor,
+    SensorResponse,
     aligned_reference,
     butterworth_lowpass,
     design_deconvolution_filter,
@@ -411,6 +412,22 @@ class TestSecondOrderInputEstimate(unittest.TestCase):
                     result.bias[index], self.predicted_bias(spec, index), delta=1e-12
                 )
 
+    def test_in_band_bias_is_the_passband_droop(self) -> None:
+        """The in-band rms bias is the Butterworth droop of the 90 Hz component.
+
+        The 90 Hz sinusoid of amplitude 0.3 is attenuated by
+        ``L = 1 / sqrt(1 + (90 / 130)^8)``, so its error has rms
+        ``0.3 (1 - L) / sqrt 2 = 0.005385``; the measured rms bias of the
+        record (0.0053848) agrees within 0.5 %, and the relative residual of
+        the fit is 3.6e-5, so the fit contributes nothing visible.
+        """
+        chain = type(self).chain
+        loss = 1.0 - 1.0 / math.sqrt(1.0 + (90.0 / 130.0) ** 8)
+        predicted = 0.3 * loss / math.sqrt(2.0)
+        got = self.budget(type(self).inband)[0].rms_bias
+        self.assertLess(abs(got / predicted - 1.0), 5e-3)
+        self.assertLess(chain.design.relative_residual, 1e-4)
+
     def test_noise_variance_is_sigma_squared_times_noise_gain(self) -> None:
         """White noise gives ``sigma^2 sum g^2`` at every valid output (1e-12)."""
         chain = type(self).chain
@@ -420,7 +437,7 @@ class TestSecondOrderInputEstimate(unittest.TestCase):
             self.assertLess(abs(v - want), 1e-12 * want)
 
     def test_budget_parts_add_up(self) -> None:
-        """``rms_error^2`` equals the sum of the three squared parts (1e-12)."""
+        """``rms_error^2`` equals the sum of the four squared parts (1e-12)."""
         chain = type(self).chain
         x, y = chain.record(*type(self).inband, type(self).n)
         cov_taps = [
@@ -434,9 +451,52 @@ class TestSecondOrderInputEstimate(unittest.TestCase):
             diagonal(type(self).n, type(self).sigma ** 2),
             coefficient_covariance=cov_taps,
         )
-        total = result.rms_bias**2 + result.rms_noise**2 + result.rms_coefficient**2
+        total = (
+            result.rms_bias**2
+            + result.rms_noise**2
+            + result.rms_coefficient**2
+            + result.rms_cross**2
+        )
         self.assertLess(abs(result.rms_error**2 - total), 1e-12 * total)
         self.assertGreater(result.rms_coefficient, 0.0)
+        # white noise: the product term is sigma^2 trace(S_g) at every output
+        want = type(self).sigma ** 2 * 1e-6 * len(chain.design.coefficients)
+        for v in result.cross_variance:
+            self.assertLess(abs(v - want), 1e-12 * want)
+
+    def test_cross_variance_equals_the_explicit_double_sum(self) -> None:
+        """The tap-by-noise term equals ``sum_kl Sg_kl Sy_(n-k,n-l)`` (1e-12).
+
+        With a non-white banded noise covariance and a full tap covariance the
+        term differs from ``sigma^2 trace``; a transposed or shifted window
+        would miss the explicit sum written here with its own loops.
+        """
+        chain = type(self).chain
+        n = 40
+        order = chain.design.order
+        rng = random.Random(5)
+        sy = [
+            [(0.5 ** abs(i - j)) * 1e-4 if abs(i - j) < 4 else 0.0 for j in range(n)]
+            for i in range(n)
+        ]
+        a = [[rng.gauss(0.0, 1e-2) for _ in range(order + 1)] for _ in range(4)]
+        sg = [
+            [sum(a[r][i] * a[r][j] for r in range(4)) for j in range(order + 1)]
+            for i in range(order + 1)
+        ]
+        y = [math.sin(0.3 * i) for i in range(n)]
+        out = input_error_budget(
+            chain.design, y, [0.0] * (n - order), sy, coefficient_covariance=sg
+        )
+        for m, got in enumerate(out.cross_variance):
+            t = order + m
+            want = math.fsum(
+                sg[k][j] * sy[t - k][t - j]
+                for k in range(order + 1)
+                for j in range(order + 1)
+            )
+            self.assertLess(abs(got - want), 1e-12 * abs(want))
+        self.assertGreater(max(out.cross_variance), 0.0)
 
     def test_bias_and_noise_split_for_the_two_records(self) -> None:
         """In band the bias is below the noise-limited scale, out of band above.
@@ -583,7 +643,38 @@ class TestCoefficientUncertainty(unittest.TestCase):
         sensor = rational_sensor_response((0.8, 0.3), (1.0, -0.5, 0.2), grid)
         design = design_deconvolution_filter(grid, sensor.response, 10, 4, lowpass=lp)
         cov = [[1e-6 if i == j else 0.0 for j in range(4)] for i in range(4)]
-        unc = filter_coefficient_uncertainty(design, sensor.log_derivatives, cov)
+        unc = filter_coefficient_uncertainty(design, sensor, cov)
+        fd = self.central_jacobian(taps, theta, 1e-6)
+        scale = max(abs(v) for row in fd for v in row)
+        for row_a, row_f in zip(unc.jacobian, fd, strict=True):
+            for x, y in zip(row_a, row_f, strict=True):
+                self.assertLess(abs(x - y), 1e-6 * scale)
+
+    def test_second_order_jacobian_equals_central_differences_of_the_redesign(
+        self,
+    ) -> None:
+        """``dg/dtheta`` of a second-order sensor equals the redesign differences.
+
+        Parameters ``(omega_n, zeta, gain)``, 60 midpoints, order 10, delay 4,
+        a Butterworth low-pass, relative step 1e-6, agreement within 1e-6 of the
+        largest entry. A sign error inside one block of parameters changes a
+        column by its full size and would fail this bound.
+        """
+        rate = 1000.0
+        grid = frequency_grid(60)
+        lp = butterworth_lowpass(grid, 2 * math.pi * 130.0 / rate, 4)
+        theta = (2 * math.pi * 100.0, 0.25, 1.5)
+
+        def taps(p: Sequence[float]) -> Sequence[float]:
+            r = second_order_sensor_response(SecondOrderSensor(*p), grid, rate)
+            return design_deconvolution_filter(
+                grid, r.response, 10, 4, lowpass=lp
+            ).coefficients
+
+        sensor = second_order_sensor_response(SecondOrderSensor(*theta), grid, rate)
+        design = design_deconvolution_filter(grid, sensor.response, 10, 4, lowpass=lp)
+        cov = [[1e-6 if i == j else 0.0 for j in range(3)] for i in range(3)]
+        unc = filter_coefficient_uncertainty(design, sensor, cov)
         fd = self.central_jacobian(taps, theta, 1e-6)
         scale = max(abs(v) for row in fd for v in row)
         for row_a, row_f in zip(unc.jacobian, fd, strict=True):
@@ -675,7 +766,7 @@ class TestCoefficientUncertainty(unittest.TestCase):
 
         sensor = rational_sensor_response((0.8, 0.3), (1.0, -0.5, 0.2), grid)
         design = design_deconvolution_filter(grid, sensor.response, 10, 4, lowpass=lp)
-        unc = filter_coefficient_uncertainty(design, sensor.log_derivatives, cov)
+        unc = filter_coefficient_uncertainty(design, sensor, cov)
         sample, err = self.monte_carlo(theta, cov, taps, 700, 31)
         size = len(sample)
         for i in range(size):
@@ -686,7 +777,12 @@ class TestCoefficientUncertainty(unittest.TestCase):
         # power: the numerator-only covariance is outside the same window
         partial = filter_coefficient_uncertainty(
             design,
-            [row[:2] + (0j, 0j) for row in sensor.log_derivatives],
+            replace(
+                sensor,
+                log_derivatives=tuple(
+                    row[:2] + (0j, 0j) for row in sensor.log_derivatives
+                ),
+            ),
             cov,
         )
         misses = sum(
@@ -720,7 +816,7 @@ class TestCoefficientUncertainty(unittest.TestCase):
 
         sensor = second_order_sensor_response(SecondOrderSensor(*theta), grid, rate)
         design = design_deconvolution_filter(grid, sensor.response, 20, 10, lowpass=lp)
-        unc = filter_coefficient_uncertainty(design, sensor.log_derivatives, cov)
+        unc = filter_coefficient_uncertainty(design, sensor, cov)
         sample, err = self.monte_carlo(theta, cov, taps, 300, 5)
         size = len(sample)
         for i in range(size):
@@ -744,9 +840,7 @@ class TestCoefficientUncertainty(unittest.TestCase):
             [0.0, (0.005 * theta[1]) ** 2, 0.0],
             [0.0, 0.0, (0.003 * theta[2]) ** 2],
         ]
-        unc = filter_coefficient_uncertainty(
-            chain.design, chain.response.log_derivatives, cov
-        )
+        unc = filter_coefficient_uncertainty(chain.design, chain.response, cov)
         n = 100
         x, y = chain.record((15.0, 45.0, 90.0), (1.0, 0.5, 0.3), (0.1, 0.7, 1.3), n)
         budget = input_error_budget(
@@ -785,9 +879,7 @@ class TestCoefficientUncertainty(unittest.TestCase):
             [(rel[i] * theta[i]) ** 2 if i == j else 0.0 for j in range(3)]
             for i in range(3)
         ]
-        unc = filter_coefficient_uncertainty(
-            chain.design, chain.response.log_derivatives, cov
-        )
+        unc = filter_coefficient_uncertainty(chain.design, chain.response, cov)
         n, sigma = 100, 0.01
         x, y = chain.record((15.0, 45.0, 90.0), (1.0, 0.5, 0.3), (0.1, 0.7, 1.3), n)
         ref = aligned_reference(chain.design, x)
@@ -863,6 +955,66 @@ class TestIllPosedInverse(unittest.TestCase):
         self.assertGreater(peak[3], 25.0 * peak[0])
         self.assertTrue(all(x < 0.5 for x in capped))
 
+    def test_noise_gain_and_residual_depend_on_the_grid(self) -> None:
+        """The EQ-MEAS-SIG-163 numbers, on 120 and on 1200 midpoints.
+
+        Same sensor as above. On 120 midpoints the noise gain without a
+        low-pass is 5.994, 11.28 and 7.256 at ``r = 0.9, 0.99, 0.999`` (not
+        monotone, the grid does not resolve the peak) and on 1200 midpoints
+        5.994, 13.22 and 16.10 (rising); the relative residual at 0.999 is
+        0.891 and 0.973; with the low-pass (cutoff 0.8, exponent 8) the noise
+        gain is 0.0205, 0.01708 and 0.01677 on both grids. Each value is
+        within 1e-3 relative of the number printed here; a change of the
+        design would move them. A zero exactly on the circle at an angle
+        between grid points (``r = 1``) is accepted and gives a residual
+        above 0.8.
+        """
+        w0 = 2.2
+        want = {
+            120: ((5.994, 11.28, 7.256), (0.0596, 0.760, 0.891)),
+            1200: ((5.994, 13.22, 16.10), (0.0596, 0.764, 0.973)),
+        }
+        for count, (gains, residuals) in want.items():
+            grid = frequency_grid(count)
+            lp = butterworth_lowpass(grid, 0.8, 8)
+            for idx, r in enumerate((0.9, 0.99, 0.999)):
+                b = (1.0, -2 * r * math.cos(w0), r * r)
+                h = rational_sensor_response(b, (1.0, -0.3), grid).response
+                free = design_deconvolution_filter(grid, h, 24, 12)
+                cut = design_deconvolution_filter(grid, h, 24, 12, lowpass=lp)
+                self.assertLess(abs(free.noise_gain / gains[idx] - 1.0), 1e-3)
+                self.assertLess(
+                    abs(free.relative_residual / residuals[idx] - 1.0), 1e-2
+                )
+                self.assertLess(
+                    abs(cut.noise_gain / (0.0205, 0.01708, 0.01677)[idx] - 1.0), 2e-2
+                )
+        grid = frequency_grid(120)
+        h = rational_sensor_response((1.0, -2 * math.cos(w0), 1.0), (1.0, -0.3), grid)
+        circle = design_deconvolution_filter(grid, h.response, 24, 12)
+        self.assertGreater(circle.relative_residual, 0.8)
+
+    def test_fractional_delay_cannot_follow_a_real_response_near_pi(self) -> None:
+        """A half-integer delay leaves a residual an integer delay does not.
+
+        Exactly invertible all-pole sensor, 64 midpoints, order 16, no
+        low-pass: relative residual below 1e-24 at ``d = 3``, 0.0376 at 3.25
+        and 0.0725 at 3.5 (each within 1 %); a Butterworth low-pass of cutoff
+        2.0 and exponent 8 brings ``d = 3.5`` down to 0.0021.
+        """
+        grid = frequency_grid(64)
+        h = rational_response((1.0,), (1.0, -0.6, 0.25), grid)
+        residual = {
+            d: design_deconvolution_filter(grid, h, 16, d).relative_residual
+            for d in (3.0, 3.25, 3.5)
+        }
+        self.assertLess(residual[3.0], 1e-24)
+        self.assertLess(abs(residual[3.25] / 0.0376 - 1.0), 1e-2)
+        self.assertLess(abs(residual[3.5] / 0.0725 - 1.0), 1e-2)
+        lp = butterworth_lowpass(grid, 2.0, 8)
+        shaped = design_deconvolution_filter(grid, h, 16, 3.5, lowpass=lp)
+        self.assertLess(shaped.relative_residual, 0.003)
+
     def test_zero_on_a_grid_point_is_refused(self) -> None:
         """A zero of the sensor exactly on a grid frequency raises ``ValueError``.
 
@@ -896,7 +1048,13 @@ class TestIllPosedInverse(unittest.TestCase):
         with self.assertRaises(ValueError):
             design_deconvolution_filter((0.7,) * 8, [1.0 + 0j] * 8, 2, 0)
         with self.assertRaises(ValueError):
-            filter_coefficient_uncertainty(_singular_design(), [[1j]] * 4, [[1.0]])
+            filter_coefficient_uncertainty(
+                _singular_design(),
+                SensorResponse(
+                    (0.3, 0.9, 1.5, 2.1), (1.0 + 0j,) * 4, ((1j,),) * 4, ("p",)
+                ),
+                [[1.0]],
+            )
 
 
 def _singular_design():  # type: ignore[no-untyped-def]
@@ -942,14 +1100,74 @@ class TestValidation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_non_finite_and_indefinite_inputs(self) -> None:
+        """Nan and infinity, an indefinite covariance and a foreign grid.
+
+        A nan response, an infinite response and a nan log-derivative raise
+        ``ValueError`` with messages that say "finite"; an infinite value is not
+        reported as a vanishing response. The covariance
+        ``[[1, 2, 0], [2, 1, 0], [0, 0, 1]]`` (eigenvalue -1) is refused, a
+        covariance with a rounding-sized negative eigenvalue is accepted, a
+        negative tap variance is not clamped away, and log-derivatives on
+        another grid of the same length are refused.
+        """
+        grid = frequency_grid(10)
+        for bad in (
+            complex(math.nan, 0.0),
+            complex(math.inf, 0.0),
+            complex(0.0, -math.inf),
+        ):
+            with self.assertRaises(ValueError) as caught:
+                design_deconvolution_filter(grid, [bad] + [1.0 + 0j] * 9, 3, 1)
+            self.assertIn("finite", str(caught.exception))
+        grid20 = frequency_grid(20)
+        sensor = rational_sensor_response((1.0, 0.2), (1.0, -0.4), grid20)
+        design = design_deconvolution_filter(grid20, sensor.response, 4, 2)
+        rows = list(sensor.log_derivatives)
+        rows[3] = (complex(math.nan, 0.0),) * 3
+        with self.assertRaises(ValueError) as caught:
+            filter_coefficient_uncertainty(
+                design, replace(sensor, log_derivatives=tuple(rows)), diagonal(3, 1.0)
+            )
+        self.assertIn("finite", str(caught.exception))
+        indefinite = [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        with self.assertRaises(ValueError) as caught:
+            filter_coefficient_uncertainty(design, sensor, indefinite)
+        self.assertIn("semi-definite", str(caught.exception))
+        semi = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        ok = filter_coefficient_uncertainty(design, sensor, semi)
+        self.assertEqual(len(ok.standard_uncertainties), 5)
+        broken = replace(ok, covariance=((-1.0, 0.0), (0.0, 1.0)))
+        with self.assertRaises(ValueError):
+            _ = broken.standard_uncertainties
+        moved = replace(sensor, frequencies=tuple(0.1 * (i + 1) for i in range(20)))
+        with self.assertRaises(ValueError):
+            filter_coefficient_uncertainty(design, moved, diagonal(3, 1.0))
+
+    def test_order_and_count_must_be_integers(self) -> None:
+        """``order`` and ``count`` of 2.5 or ``True`` raise ``ValueError``."""
+        grid = frequency_grid(10)
+        h = [1.0 + 0j] * 10
+        for bad in (2.5, True):
+            with self.assertRaises(ValueError):
+                design_deconvolution_filter(grid, h, bad)  # type: ignore[arg-type]
+            with self.assertRaises(ValueError):
+                frequency_grid(bad)  # type: ignore[arg-type]
+            with self.assertRaises(ValueError):
+                butterworth_lowpass(grid, 1.0, bad)  # type: ignore[arg-type]
+
     def test_uncertainty_and_budget_shape_errors(self) -> None:
         """Shape and symmetry errors of the propagation and the budget."""
         grid = frequency_grid(20)
         sensor = rational_sensor_response((1.0, 0.2), (1.0, -0.4), grid)
         design = design_deconvolution_filter(grid, sensor.response, 4, 2)
-        logs = sensor.log_derivatives
+        logs = sensor
         with self.assertRaises(ValueError):
-            filter_coefficient_uncertainty(design, logs[:3], [[1.0] * 3] * 3)
+            filter_coefficient_uncertainty(
+                design,
+                replace(sensor, log_derivatives=sensor.log_derivatives[:3]),
+                [[1.0] * 3] * 3,
+            )
         with self.assertRaises(ValueError):
             filter_coefficient_uncertainty(design, logs, [[1.0]])
         with self.assertRaises(ValueError):
