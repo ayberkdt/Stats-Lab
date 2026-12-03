@@ -13,7 +13,10 @@ c)`` (``Polyhedron.scaled``). The distance guard band moves every face inward
 by the same distance ``d``, ``A_d = {x : a_i' x <= b_i - d ||a_i||}``; since
 ``a'x + d ||a|| <= b`` holds exactly when the ball of radius ``d`` about ``x``
 lies in the half space, ``A_d`` is the erosion of ``B`` by that ball, and a
-negative ``d`` widens it [EQ-MEAS-CONF-100]. Both families are nested: ``A_f``
+a
+negative ``d`` widens the faces as given (not the set: redundant faces that
+touch ``B`` then start to cut it, and this is not the dilation)
+[EQ-MEAS-CONF-100]. Both families are nested: ``A_f``
 increases with ``f`` when ``c`` lies in ``B`` (the point ``c + (f/f') (u - c)``
 of ``B`` maps into ``A_f`` and ``B`` is convex), and ``A_d`` decreases with
 ``d`` because every offset does.
@@ -22,13 +25,15 @@ of ``B`` maps into ``A_f`` and ``B`` is convex), and ``A_d`` decreases with
 ``R_C(A) = P(y in A, q not in T)``; it does not decrease when ``A`` grows, and
 it increases strictly while ``A`` grows by a set of positive measure, because
 given any ``y`` the probability that ``q`` lies outside ``T`` is positive. So
-``R_C`` is a non-decreasing function of the factor and a non-increasing one of
+the exact ``R_C`` is a non-decreasing function of the factor and a non-increasing one of
 the distance, and the guard band that meets a target is the root of
 ``R_C(parameter) - target`` [EQ-MEAS-CONF-101]. The root is found by bracketing
 and Brent's method on the value ``P(y in A) - P(y in A, q in T)`` computed by
 the deterministic shifted lattice rule of
 :func:`probstat.risk.polyhedron_global_risks` (fixed shifts, so the function of
-the parameter is the same on every call). The root is therefore that of the
+the parameter is the same on every call; the rule is assumed close to the
+exact risk, and its monotonicity and the uniqueness of its root are not
+shown, only that a sign change brackets a root). The root is therefore that of the
 rule, not of the exact risk; the result carries the standard error that the
 rule reports for the consumer's risk at the root (the spread of the shifted
 copies, neither a bound nor reliable for a small number of copies) and a
@@ -121,7 +126,12 @@ def inset_polyhedron(region: Polyhedron, distance: float) -> Polyhedron:
 
     Returns:
         ``{x : a_i' x <= b_i - distance ||a_i||}``, the erosion of ``region`` by
-        a ball of that radius when ``distance`` is not negative (derived here).
+        a ball of that radius when ``distance`` is not negative (derived here);
+        that is a function of the set, redundant faces included. For a negative
+        distance the result is the inset of the faces as given, not of the
+        set and not the dilation: a redundant face that touches the region
+        starts to cut it, so the widened region depends on how the region is
+        written.
 
     Raises:
         ValueError: If the distance is not finite.
@@ -174,7 +184,8 @@ def _rref(
 
     Returns:
         The reduced rows (pivot rows first) and the pivot columns, with pivots
-        below ``1e-10`` of the largest entry treated as zero.
+        of absolute value below ``1e-10`` treated as zero (the rows used are
+        unit normals, so this is a relative test for them).
 
     References:
         [EQ-MEAS-CONF-102]. No mathematical equation is evaluated.
@@ -248,9 +259,12 @@ def polyhedron_vertices(
     """Return the vertices of a bounded polyhedron.
 
     Every set of ``k`` faces whose normals are independent fixes a point; the
-    point is a vertex when it satisfies all the inequalities up to
-    ``1e-9 (1 + max |offset|)`` for unit normals, and coincident points are
-    merged (derived here, classical). An empty polyhedron has no vertex.
+    point is a vertex when it satisfies all the inequalities (unit normals)
+    up to ``1e-9`` times the extent of the region plus a rounding floor of
+    ``1e-13 (1 + max |offset|)``, and points closer than ``1e-8`` times the
+    extent (plus ten floors) are merged; the extent is the largest coordinate
+    range of the candidate vertices found with tolerances of the size of the
+    offsets (derived here, classical). An empty polyhedron has no vertex.
 
     Args:
         region: The polyhedron.
@@ -275,24 +289,42 @@ def polyhedron_vertices(
     if not _is_bounded(rows, k, max_subsets):
         raise ValueError("the polyhedron must be bounded")
     scale = 1.0 + max(abs(b) for b in offs)
-    found: list[Vec] = []
-    for subset in combinations(range(len(rows)), k):
-        aug = [[*rows[i], offs[i]] for i in subset]
-        reduced, pivots = _rref(aug, k + 1)
-        if pivots != list(range(k)):
-            continue
-        point = tuple(reduced[i][k] for i in range(k))
-        if any(
-            math.fsum(a * v for a, v in zip(row, point, strict=True))
-            > b + _VERTEX_TOLERANCE * scale
-            for row, b in zip(rows, offs, strict=True)
-        ):
-            continue
-        near = 1e-8 * (1.0 + max(abs(v) for v in point))
-        if all(
-            max(abs(a - b) for a, b in zip(point, f, strict=True)) > near for f in found
-        ):
-            found.append(point)
+
+    def collect(feasible: float, merge: float) -> list[Vec]:
+        """Return the vertices with the given feasibility and merging tolerances.
+
+        References:
+            [EQ-MEAS-CONF-102]. No mathematical equation is evaluated.
+
+        """
+        found: list[Vec] = []
+        for subset in combinations(range(len(rows)), k):
+            aug = [[*rows[i], offs[i]] for i in subset]
+            reduced, pivots = _rref(aug, k + 1)
+            if pivots != list(range(k)):
+                continue
+            point = tuple(reduced[i][k] for i in range(k))
+            if any(
+                math.fsum(a * v for a, v in zip(row, point, strict=True)) > b + feasible
+                for row, b in zip(rows, offs, strict=True)
+            ):
+                continue
+            if all(
+                max(abs(a - b) for a, b in zip(point, f, strict=True)) > merge
+                for f in found
+            ):
+                found.append(point)
+        return found
+
+    # a first pass with tolerances of the size of the offsets gives the extent
+    # of the region; the second pass uses tolerances relative to that extent
+    # (plus a floor for the rounding of the coordinates themselves)
+    first = collect(_VERTEX_TOLERANCE * scale, 1e-8 * scale)
+    if not first:
+        return ()
+    extent = max(max(p[j] for p in first) - min(p[j] for p in first) for j in range(k))
+    floor = 1e-13 * scale
+    found = collect(_VERTEX_TOLERANCE * extent + floor, 1e-8 * extent + 10.0 * floor)
     return tuple(found)
 
 
@@ -310,8 +342,12 @@ class PolyhedronGuardBand:
             consumer's risk at the root (not a bound).
         slope: Central finite-difference slope of the consumer's risk in the
             parameter at the root.
-        parameter_error: ``consumer_risk_error / |slope|``, a heuristic spread
-            of the root caused by the rule (``inf`` for a zero slope).
+        parameter_error: ``consumer_risk_error / |slope|``, an order of
+            magnitude of the spread of the root caused by the rule (``inf``
+            for a zero slope). With 2 copies the standard error has one degree
+            of freedom, and roots were found 3 to 6.3 of these errors from the
+            root of another assembly or of an exact quadrature; with 8 copies
+            0.95. It is not a bound.
         centre: Centre of the scaling for ``"factor"``, otherwise ``None``.
         evaluations: Number of evaluations of the consumer's risk.
 
@@ -362,6 +398,29 @@ def _shrunk(base: Polyhedron, mode: str, parameter: float, centre: Vec) -> Polyh
     if mode == "factor":
         return base.scaled(parameter, centre)
     return inset_polyhedron(base, parameter)
+
+
+def _strictly_inside(region: Polyhedron, point: Vec) -> bool:
+    """Return whether a point lies strictly inside every face.
+
+    Args:
+        region: A polyhedron.
+        point: A point.
+
+    Returns:
+        ``True`` when every face has a distance to the point above
+        ``1e-9 (1 + |offset| / ||normal||)``.
+
+    References:
+        [EQ-MEAS-CONF-100]. No mathematical equation is evaluated.
+
+    """
+    for row, b in zip(region.normals, region.offsets, strict=True):
+        n = math.hypot(*row)
+        slack = (b - math.fsum(a * v for a, v in zip(row, point, strict=True))) / n
+        if slack <= 1e-9 * (1.0 + abs(b) / n):
+            return False
+    return True
 
 
 def _check_mode(mode: str) -> None:
@@ -481,7 +540,10 @@ def polyhedron_guard_band(
         base_acceptance: The polyhedron shrunk; defaults to ``tolerance``.
         lattice_points: Lattice points per copy, 4093 or 16381.
         lattice_copies: Number of shifted copies, at least 2.
-        parameter_tolerance: Absolute tolerance of the root in the parameter.
+        parameter_tolerance: Tolerance of the root in the parameter: absolute
+            for the factor, and in units of the root mean square standard
+            deviation of the reading error for the distance (so that the
+            result does not depend on the units of the coordinates).
         estimate_parameter_error: Whether to spend two more evaluations on the
             slope and the parameter error (both are ``nan`` otherwise).
 
@@ -511,8 +573,10 @@ def polyhedron_guard_band(
     sq = _spd(prior_covariance, "prior_covariance", k)
     se = _spd(error_covariance, "error_covariance", k)
     middle = mu if centre is None else _vector(centre, "centre", k)
-    if mode == "factor" and not base.contains(middle):
-        raise ValueError("centre must lie inside the base acceptance polyhedron")
+    if mode == "factor" and not _strictly_inside(base, middle):
+        raise ValueError(
+            "centre must lie strictly inside the base acceptance polyhedron"
+        )
     sy = tuple(tuple(sq[i][j] + se[i][j] for j in range(k)) for i in range(k))
     p_conf = _probability(
         mu, sq, tolerance.normals, tolerance.offsets, lattice_points, lattice_copies
@@ -567,12 +631,15 @@ def polyhedron_guard_band(
         prev = cand
     if hit is None:
         raise ValueError("no parameter meets the target")
-    root = brent_root(
+    found = brent_root(
         lambda t: consumer(t) - target,
         min(prev, hit),
         max(prev, hit),
-        tolerance=parameter_tolerance,
-    ).root
+        tolerance=parameter_tolerance * (1.0 if mode == "factor" else unit),
+    )
+    if not found.converged:
+        raise ValueError("the root search did not converge")
+    root = found.root
     region = _shrunk(base, mode, root, middle)
     risks = polyhedron_global_risks(
         tolerance,
@@ -585,7 +652,7 @@ def polyhedron_guard_band(
     )
     slope = math.nan
     if estimate_parameter_error:
-        step = 1e-3 * max(abs(root), 1.0 if mode == "factor" else unit)
+        step = 1e-3 * (abs(root) if mode == "factor" else max(abs(root), unit))
         slope = (consumer(root + step) - consumer(root - step)) / (2.0 * step)
     err = risks.error_consumer
     return PolyhedronGuardBand(
@@ -682,7 +749,9 @@ def polyhedron_specific_guard_band(
             ``tolerance``.
         lattice_points: Lattice points per copy, 4093 or 16381.
         lattice_copies: Number of shifted copies, at least 2.
-        parameter_tolerance: Absolute tolerance of the root in the parameter.
+        parameter_tolerance: Tolerance of the root in the parameter: absolute
+            for the factor, and in units of the root mean square standard
+            deviation of the reading error for the distance.
         max_subsets: Largest number of ``k``-subsets of faces examined for the
             vertices of one region.
 
@@ -719,8 +788,10 @@ def polyhedron_specific_guard_band(
         if centre is None
         else _vector(centre, "centre", k)
     )
-    if mode == "factor" and not base.contains(middle):
-        raise ValueError("centre must lie inside the base acceptance polyhedron")
+    if mode == "factor" and not _strictly_inside(base, middle):
+        raise ValueError(
+            "centre must lie strictly inside the base acceptance polyhedron"
+        )
     count = 0
 
     def worst(region: Polyhedron) -> tuple[float, Vec, tuple[Vec, ...], float] | None:
@@ -779,6 +850,22 @@ def polyhedron_specific_guard_band(
             count,
         )
     unit = _unit_step(_spd(error_covariance, "error_covariance", k))
+    if mode == "factor":
+        # the regions shrink to the centre, so one evaluation there decides
+        at_centre = polyhedron_specific_risk(
+            middle,
+            tolerance,
+            error_covariance,
+            prior_mean=prior_mean,
+            prior_covariance=prior_covariance,
+            lattice_points=lattice_points,
+            lattice_copies=lattice_copies,
+        ).consumer_risk
+        if at_centre > target:
+            raise ValueError(
+                "the target cannot be met: the specific risk at the centre of "
+                "the region is above it"
+            )
     prev, hit = neutral, None
     for j in range(1, 61):
         cand = _candidate(mode, neutral, unit, j, False)
@@ -788,9 +875,15 @@ def polyhedron_specific_guard_band(
         prev = cand
     if hit is None:
         raise ValueError("the target cannot be met by any smaller acceptance region")
-    root = brent_root(
-        gap, min(prev, hit), max(prev, hit), tolerance=parameter_tolerance
-    ).root
+    found = brent_root(
+        gap,
+        min(prev, hit),
+        max(prev, hit),
+        tolerance=parameter_tolerance * (1.0 if mode == "factor" else unit),
+    )
+    if not found.converged:
+        raise ValueError("the root search did not converge")
+    root = found.root
     region = _shrunk(base, mode, root, middle)
     final = worst(region)
     if final is None or abs(final[0] - target) > 1e-6:

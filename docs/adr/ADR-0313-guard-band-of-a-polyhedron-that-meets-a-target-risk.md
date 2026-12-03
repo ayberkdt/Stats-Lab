@@ -51,13 +51,15 @@ read; the tests check its consequence, not the theorem.
    root, which is the spread of the shifted copies and is neither a bound nor
    reliable for a small number of copies (a comparison run during this work found
    a difference of 6.3 parameter errors between two lattice assemblies of the
-   same box in two components at 2 copies), and the parameter error derived from it is a heuristic.
-3. **Monotonicity is derived, not assumed.** The acceptance regions are
+   same box in two components at 2 copies, and an exact quadrature put a root
+   3.0 parameter errors away at 2 copies and 0.95 at 8, so the parameter error
+   is an order of magnitude only), and the parameter error derived from it is a heuristic.
+3. **Monotonicity is derived for the exact risk.** The rule is assumed close to it: a sign change brackets a root of the rule, and the uniqueness of that root is not shown (at a fixed lattice point the integrand need not be monotone in the offsets, and no non-monotone case was found). The acceptance regions are
    nested (the factor family when the centre lies in the base region, the
    distance family always), the consumer's risk `P(y in A, q not in T)` does
    not decrease when `A` grows, and strictly increases while `A` gains a set
-   of positive measure. So a sign change brackets the root, and the module
-   refuses a centre outside the base region. A target at or above
+   of positive measure. So for the exact risk a sign change brackets the root, and the module
+   refuses a centre that is not strictly inside the base region. A target at or above
    `1 - P(conform)` is refused; a target above the risk of the base region
    widens it.
 4. **The specific risk is rigorous at the vertices and refused for unbounded
@@ -91,6 +93,12 @@ read; the tests check its consequence, not the theorem.
   error.
 - A target that no non-empty region meets is refused for the specific search:
   the risk at the centre, or at the last non-empty region, is above it.
+- The distance tolerance is in units of the root mean square reading standard
+  deviation, so the result does not depend on the units; a negative distance
+  is the inset of the faces as given (a redundant face that touches the region
+  cuts the widened region), not the dilation; the factor needs a centre
+  strictly inside the base region; vertex tolerances are relative to the extent
+  of the region.
 - Not covered: a target on the producer's risk or on the conditional
   consumer's risk, a guard band of a non-convex region, and a rigorous bound on
   the lattice error (only its estimate is reported).
