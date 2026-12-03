@@ -551,7 +551,12 @@ nested REML, one-sided universal inference and random-slope power, an AR(1)
 CUSUM and an EWMA for an estimated baseline, a degree-seven cubature filter
 and an estimated bias reversion time, an inverse-Wishart noise prior and
 goal-oriented gains, and polyhedral acceptance regions with a stopping
-rule for lots (sections 158 to 164).
+rule for lots (sections 158 to 164), and sparse grids for correlated and
+non-normal posteriors, an estimated reading covariance in the gain model,
+further split-plot criteria and a split-split-plot search, an uncertain
+reference and output-error order selection, functional principal components
+and concurrent regression bands, a covariate effect on the Weibull shape,
+and a three-mass modal chain with damping (sections 165 to 171).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

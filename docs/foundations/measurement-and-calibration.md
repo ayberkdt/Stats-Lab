@@ -12566,7 +12566,566 @@ lot_stopping_operating_characteristic(sequential, 0.10)[0]  # 0.759017
 lot_stopping_operating_characteristic(sequential, 0.25)[0]  # 0.177157
 ```
 
-## 165. How the numbers in this guide are checked
+## 165. Sparse grids for correlated Gaussian posteriors of four to eight inputs, and for gamma and Student t posteriors
+
+The tensor Gauss-Hermite rule of section 131 propagates a correlated Gaussian joint posterior through a model at the cost of `n^m` evaluations and stops at three inputs, and the sparse grid of section 151 handles four or more inputs only when they are independent. `correlated_sparse_grid_rule` builds the grid in the whitened variables: it takes the rule of `d` standard normal inputs and maps each node by `x = m + A z` with `A A' = S`, where `A` is the lower Cholesky factor of the posterior (`factor="cholesky"`, the default) or the symmetric square root of the covariance (`factor="sqrt"`) [EQ-MEAS-GUM-090]. A linear map keeps the total degree of a polynomial, so the rule of level `L` integrates every polynomial of total degree at most `2 L + 1` in the original variables exactly, whatever the correlation; the mean of the output is exact for such a model and its variance for one of degree at most `L`. The two factors place the nodes differently, so for a smooth model that is not a polynomial they agree to the resolution of the level and not to the last digit. For three inputs the grid equals the tensor rule where both are exact, for a diagonal covariance it is the independent grid of section 151, and `propagate_correlated_sparse_grid` returns the same `SparseGridOutput` with the weight norm that measures cancellation and a negative weighted variance reported as it is, as a sign of an unresolved model.
+
+Independent posteriors that are not normal or uniform enter through `propagate_mixed_sparse_grid`. A gamma posterior `GammaPosterior(shape, scale)` of a positive input (a variance, a rate, a duration) uses the generalized Gauss-Laguerre rule of the gamma law, `gauss_laguerre_rule(n, shape)`: its nodes are the eigenvalues of the Jacobi matrix of the three-term recurrence of the gamma polynomials, polished by Newton steps, with Christoffel weights, and it reproduces `E[G^k]` for every `k <= 2 n - 1` [EQ-MEAS-GUM-091]. The Smolyak combination over normal, uniform and gamma inputs is exact for polynomials of the stated degree in those inputs [EQ-MEAS-GUM-093]. A Student t posterior `StudentTPosterior(location, scale, dof)` is the normal scale mixture `c + s Z / sqrt(lambda)` with `lambda` gamma with shape `nu / 2` and rate `nu / 2`, so it takes two dimensions of the grid, a Gauss-Hermite rule for `Z` and a Gauss-Laguerre rule for `lambda` [EQ-MEAS-GUM-092]. The factor `1 / sqrt(lambda)` is not a polynomial, so no degree of exactness is claimed for a t input: the error falls with the level, quickly for a smooth model and many degrees of freedom and slowly for a heavy tail, and moments of order `nu` and above do not exist whatever the level. The way to judge a t input is to compare two or three levels.
+
+```python
+import math
+
+from probstat.uq import (
+    GammaPosterior,
+    NormalPosterior,
+    StudentTPosterior,
+    correlated_sparse_grid_rule,
+    gauss_laguerre_rule,
+    gaussian_joint_posterior,
+    mixed_sparse_grid_rule,
+    propagate_correlated_quadrature,
+    propagate_correlated_sparse_grid,
+    propagate_mixed_sparse_grid,
+)
+
+# six correlated inputs: shared calibration terms with a common reference
+means = [1.0, -0.5, 0.3, 0.8, -0.2, 0.5]
+sds = [0.20, 0.25, 0.15, 0.30, 0.20, 0.10]
+corr = [[1.0 if i == j else 0.5 ** abs(i - j) for j in range(6)] for i in range(6)]
+joint = gaussian_joint_posterior(means, uncertainties=sds, correlation=corr)
+
+
+def model(a, b, c, d, e, f):
+    return a * b + math.sin(c + 0.5 * d) + math.exp(0.4 * e) + 0.3 * f * f * a
+
+
+correlated_sparse_grid_rule(joint, 3).level  # 3
+len(correlated_sparse_grid_rule(joint, 2).nodes)  # 85
+len(correlated_sparse_grid_rule(joint, 3).nodes)  # 389
+chol = propagate_correlated_sparse_grid(model, joint, 4)
+root = propagate_correlated_sparse_grid(model, joint, 4, factor="sqrt")
+chol.mean  # 1.1521
+chol.standard_deviation  # 0.389583
+root.mean  # 1.1521
+chol.evaluations  # 1433
+coarse = propagate_correlated_sparse_grid(model, joint, 2)
+coarse.standard_deviation  # 0.389483
+# a cubic model of three inputs agrees with the tensor rule of section 131
+small = [r[:3] for r in corr[:3]]
+joint3 = gaussian_joint_posterior(means[:3], uncertainties=sds[:3], correlation=small)
+
+
+def cubic(a, b, c):
+    return a * b * c + b * b - 0.5 * c
+
+
+tensor = propagate_correlated_quadrature(cubic, joint3, 4)
+sparse = propagate_correlated_sparse_grid(cubic, joint3, 3)
+tensor.standard_deviation  # 0.314996
+sparse.standard_deviation  # 0.314996
+
+# gamma inputs: a rate with mean 2.5 * 0.7, the rule is exact for E[G^k]
+nodes, weights = gauss_laguerre_rule(3, 2.5)
+sum(w * x**5 for x, w in zip(nodes, weights, strict=True))  # 1407.66
+rate = GammaPosterior(2.5, 0.7)
+offset = NormalPosterior(0.4, 0.6)
+
+
+def total(r, o):
+    return r * r + o
+
+
+mixed = propagate_mixed_sparse_grid(total, [rate, offset], 2)
+mixed.mean  # 4.6875
+mixed.variance  # 33.974
+
+# a Student t input with 12 degrees of freedom, converging with the level
+heavy = StudentTPosterior(0.3, 0.8, 12.0)
+
+
+def bump(x):
+    return math.exp(-0.5 * (x - 0.5) ** 2)
+
+
+propagate_mixed_sparse_grid(bump, [heavy], 4).mean  # 0.753395
+propagate_mixed_sparse_grid(bump, [heavy], 8).mean  # 0.753554
+propagate_mixed_sparse_grid(bump, [heavy], 12).mean  # 0.753541
+len(mixed_sparse_grid_rule([heavy, rate], 4).nodes)  # 137
+```
+
+## 166. A reading covariance estimated from replicates and a reading covariance per standard
+
+Until now the covariance of the readings of the multichannel instrument was
+either stated or estimated from the residuals of a single reading per standard.
+Two more cases are common. Read each standard `m_i` times and the covariance
+can be estimated from the replicates: with `W` the within-standard
+cross-products and `L` the weighted cross-products of the residuals of the mean
+readings, the maximum-likelihood covariance is `(W + L) / N`, the unbiased one
+`(W + L) / (N - q - 1)` and the pooled one `W / (N - n)`, which ignores the lack
+of fit [EQ-MEAS-CAL-090]. The fit alternates the generalised least-squares gain
+for the current covariance and this update. Every channel has the same design,
+so the gain does not depend on the covariance: the iteration is at its fixed
+point after one update, and a stated covariance gives the known-covariance fit
+of the mean readings. For the same reason estimating the covariance adds no
+first-order term to the covariance of the gain, whose joint Hessian has no cross
+block; the maximum-likelihood covariance is only too small by the factor
+`(N - q - 1) / N`, which the unbiased estimate removes [EQ-MEAS-CAL-091].
+
+The estimated covariance does matter for the inverse prediction. With more
+channels than quantities the weight `Se0^-1` of the new reading is itself
+estimated, and the implicit differential of the weighted least-squares condition
+with the Wishart covariance of the estimate adds a term `(r' W r / nu) A^-1`
+to the covariance of the estimate. The squared distance of the joint region is
+then no longer chi-square: for as many channels as quantities it is Hotelling's
+`T^2`, and the radius `q nu / (nu - q + 1)` times the F quantile replaces the
+chi-square quantile [EQ-MEAS-CAL-091]. In the seeded study of the registry the
+plug-in region with the chi-square radius covers 0.905 of the cases at a nominal
+0.95, and the corrected region 0.945 [EQ-MEAS-CAL-093].
+
+When the standards are known to have different reading covariances, for example
+because the noise grows with the level, the generalised least-squares gain
+weights each standard by its own inverse covariance and its covariance is the
+inverse of the summed information [EQ-MEAS-CAL-092]; for equal covariances it is
+the common fit. Treating all standards alike gives a region that is too wide
+here (0.995 against 0.955 for the weighted fit, with predicted variances far
+above the sample variances) [EQ-MEAS-CAL-093].
+
+```python
+from probstat.measurement import (
+    matrix_gain_fit,
+    per_standard_gain_fit,
+    replicate_gain_fit,
+    replicate_gain_inverse_prediction,
+)
+
+design = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0), (2.0, 0.5), (0.5, 2.0)]
+readings = [
+    [(0.197, -0.167, 0.104), (0.289, -0.084, 0.377), (0.138, 0.174, 0.542)],
+    [(1.363, -0.396, 0.71), (0.888, -0.506, 0.312)],
+    [(0.75, 0.824, 0.726), (0.589, 0.665, 0.73), (0.57, 0.384, 0.937)],
+    [(1.435, 0.656, 1.05), (1.272, 0.867, 1.193)],
+    [(2.167, -0.055, 1.784), (1.736, 0.07, 1.625), (2.446, -0.334, 1.51)],
+    [(1.55, 1.569, 1.237), (1.111, 1.359, 1.471)],
+]
+fit = replicate_gain_fit(design, readings, estimator="unbiased")
+fit.gain[0][0]  # 0.844416
+fit.gain[1][1]  # 0.849663
+fit.error_covariance[0][0]  # 0.0447097
+fit.dof  # 12
+fit.iterations  # 2
+inv = replicate_gain_inverse_prediction(fit, (0.9, -0.1, 0.8), new_replicates=2)
+inv.x[0]  # 0.750742
+inv.u_x[0]  # 0.184301
+inv.correction[0][0]  # 0.000638198
+inv.region_radius_squared(0.95, corrected=False)  # 5.99146
+inv.region_radius_squared(0.95)  # 8.68865
+
+means = [tuple(sum(c) / len(g) for c in zip(*g, strict=True)) for g in readings]
+covariances = [((0.02 * (1 + i), 0.0), (0.0, 0.03 * (1 + i))) for i in range(6)]
+weighted = per_standard_gain_fit(design, [m[:2] for m in means], covariances)
+plain = matrix_gain_fit(design, [m[:2] for m in means], error_covariance=covariances[0])
+weighted.gain[0][0]  # 0.857972
+plain.gain[0][0]  # 0.842736
+weighted.covariance[0][0] ** 0.5  # 0.144467
+plain.covariance[0][0] ** 0.5  # 0.0841244
+weighted.chi_square  # 1.28182
+weighted.chi_square_dof  # 6
+```
+
+## 167. E-, G- and c-criteria of a split-plot design, and a search over split-split-plot layouts
+
+The D criterion of a split-plot design is the log-determinant of the information
+`M = X' V^-1 X` at a known ratio of the whole-plot to the run variance; the A and
+I criteria are the trace of `M^-1` and the average prediction variance. Three
+other summaries of the same covariance `sigma^2 M^-1` answer other questions
+[EQ-MEAS-DOE-110]. The E criterion `split_plot_e_criterion` is the smallest
+eigenvalue of `M`, the inverse of the largest variance of a unit-length
+contrast, and it is to be made large. The c criterion `split_plot_c_criterion`
+is `c' M^-1 c`, the variance of a stated linear combination `c' beta` of the
+effects, for a vector `c` with one entry per model term, and it is to be made
+small: the slope of a hard-to-change factor, a difference of two means, a
+prediction at one point. The G criterion `split_plot_g_criterion` is the largest
+prediction variance `f(x)' M^-1 f(x)` over a candidate set, by default the grid
+`{-1, 0, 1}^q`, and the result carries the point where it is attained and the
+mean over the set. G is the largest c criterion of the prediction contrasts
+`f(x)`, and it is a maximum over the points given: a grid that misses the worst
+corner gives too small a value, so compare two grids. At ratio zero the
+information is `X'X` and the three criteria are those of a completely
+randomised design with the same runs [EQ-MEAS-DOE-111]; as the ratio grows the
+information falls, so E falls and c and G rise.
+
+The example is a design of four whole plots of three runs with one
+hard-to-change and two easy-to-change factors, all on `-1, 0, 1`. The smallest
+eigenvalue is 0.489 for a completely randomised analysis and 0.310 at ratio
+one. The variance of the hard-to-change slope grows from 0.781 to 1.89, while
+the slope of an easy-to-change factor grows only from 0.440 to 0.592, because
+the easy factors vary within whole plots and their contrast is free of the
+whole-plot error. The largest prediction variance is at the corner
+`(1, -1, -1)`, 12.8 at ratio zero and 18.2 at ratio one.
+
+A layout with three error strata, whole plots, sub-plots and runs, has two
+ratios `eta_w` and `eta_s`, and `split_split_plot_exchange` searches for the
+layout that maximises the D criterion of its information [EQ-MEAS-DOE-093]. The
+factors are given as counts of whole-plot, sub-plot and run factors; a
+whole-plot factor keeps one level in a whole plot, a sub-plot factor one level
+in a sub-plot, and a run factor changes from run to run. Each start draws
+random settings and sweeps the coordinates, whole plots first, then their
+sub-plots, then their runs, moving each to the candidate level with the largest
+criterion until a sweep changes nothing [EQ-MEAS-DOE-112]. The search is local.
+On two whole plots with sub-plots of two and one and of one and two runs, one
+factor of each kind and levels `-1, 1`, the optimum 3.17805 is shared by 64 of
+the 4096 layouts and every one of eight starts reaches it; on a case with 8
+optimal layouts of 512, two starts of ten reach it, so run several starts. With
+one run per sub-plot the search is the split-plot search at ratio
+`eta_w / (1 + eta_s)`, with the log-determinant lowered by `p log(1 + eta_s)`.
+
+```python
+from probstat.design import (
+    split_plot_a_criterion,
+    split_plot_c_criterion,
+    split_plot_e_criterion,
+    split_plot_g_criterion,
+    split_split_plot_exchange,
+)
+
+plots = [
+    [[0, 1, 0], [0, 0, 1], [0, 1, -1]],
+    [[-1, 1, 0], [-1, 1, 1], [-1, -1, -1]],
+    [[0, 0, -1], [0, -1, 1], [0, 1, 1]],
+    [[-1, 1, 0], [-1, 0, 1], [-1, 1, 1]],
+]
+whole_slope = [0, 1, 0, 0, 0, 0, 0]
+easy_slope = [0, 0, 1, 0, 0, 0, 0]
+e_crd = split_plot_e_criterion(plots, 0.0)
+e_split = split_plot_e_criterion(plots, 1.0)
+g_crd = split_plot_g_criterion(plots, 0.0)
+g_split = split_plot_g_criterion(plots, 1.0)
+found = split_split_plot_exchange(
+    [[2, 1], [1, 2]], 1, 1, 1, 1.0, 0.5, model="main", levels=(-1, 1), starts=8, seed=5
+)
+e_crd  # 0.489354
+e_split  # 0.310049
+split_plot_c_criterion(plots, 0.0, whole_slope)  # 0.780643
+split_plot_c_criterion(plots, 1.0, whole_slope)  # 1.88589
+split_plot_c_criterion(plots, 0.0, easy_slope)  # 0.440388
+split_plot_c_criterion(plots, 1.0, easy_slope)  # 0.592431
+g_crd.value  # 12.8031
+g_crd.point  # (1.0, -1.0, -1.0)
+g_split.value  # 18.2061
+split_plot_a_criterion(plots, 1.0)  # 5.94675
+found.log_det  # 3.17805
+found.layout[0][0]  # ((1.0, 1.0, -1.0), (1.0, 1.0, 1.0))
+```
+
+## 168. A response against an uncertain reference and the order of an output-error model
+
+A device is often calibrated against a reference sensor recorded at the same
+time, and the reference is a measurement too. Both records are fitted by
+`c + p sin(w t) + q cos(w t)` at the known frequency and each pair is written
+as the complex amplitude `z = p + i q`. If the reference has the response
+`G = g e^(i gamma)` from its certificate, the response of the device is
+`H = G z_y / z_r`, with magnitude `M = g R_y / R_r` and phase
+`Phi = gamma + phi_y - phi_r`. `reference_response` takes the two amplitudes,
+the `4 x 4` covariance of their coefficients (which carries the correlation
+of the two noises) and the covariance of `(g, gamma)`, and returns the
+analytic Jacobian, the first-order covariance of `(M, Phi)` split into the
+part of the fits and the part of the calibration [EQ-MEAS-SIG-130], and the
+second-order bias `(1/2) tr(Hess S)` of both, which a ratio of noisy
+amplitudes has even when each amplitude is unbiased [EQ-MEAS-SIG-131].
+`sine_reference_response` does the fits from the two sampled records and
+builds the coefficient covariance from the two noise standard deviations and
+their correlation, given or estimated from the residuals
+[EQ-MEAS-SIG-132]. With an exact reference and no calibration uncertainty the
+result is the division `z_y / z_ref`, which `known_reference_response`
+computes by a separate route: in the first record below the uncertain
+reference raises the standard uncertainty of the magnitude from 0.1005 to
+0.1350. The expansions are local: they need errors small against the
+amplitudes, and the frequency is taken as known.
+
+The second question is the order of an output-error model.
+`select_output_error_order` fits every `(nb, nf)` of a grid with
+`output_error_fit` on the same samples and scores each fit by AIC, AICc and
+BIC from the simulation-error sum of squares and the `nb + nf` coefficients
+[EQ-MEAS-SIG-133]. The criteria are classical; the library adds a floor for
+records without noise, where every candidate that contains the system fits to
+rounding level and `ln RSS` would rank them by rounding errors: a residual
+below `1e-8` of the signal's rms counts as zero and the penalty then picks the
+smallest. Fits that are refused (a common factor of `B` and `F`, no
+convergence) are listed in `failures`. AIC overfits with the probability of its
+asymptotic limit, `P(chi-square(1) > 2) = 0.1573` against one extra
+coefficient, BIC with `P(chi-square(1) > ln n)`, and
+`selection_frequencies` reports the observed frequencies of the selected
+orders with their Monte Carlo standard errors [EQ-MEAS-SIG-134].
+
+```python
+import math
+import random
+from probstat.measurement import (
+    asymptotic_overfit_probability,
+    known_reference_response,
+    output_error_criteria,
+    reference_response,
+    select_output_error_order,
+    selection_frequencies,
+    sine_reference_response,
+)
+
+cov = (
+    (0.010, 0.002, 0.003, 0.001),
+    (0.002, 0.020, 0.000, 0.002),
+    (0.003, 0.000, 0.015, -0.002),
+    (0.001, 0.002, -0.002, 0.012),
+)
+cal = ((0.0004, 0.0001), (0.0001, 0.0009))
+res = reference_response(
+    0.9 + 0.4j, 1.1 - 0.3j, cov, calibration=(1.05, 0.2), calibration_covariance=cal
+)
+res.gain  # 0.906992
+res.phase  # 0.884476
+res.standard_uncertainty_gain  # 0.135020
+res.standard_uncertainty_phase  # 0.158195
+res.correlation  # 0.162121
+res.covariance_calibration[0][0]  # 0.000298462
+res.bias_gain  # 0.0132403
+res.bias_phase  # -0.00594742
+exact = known_reference_response(
+    0.9 + 0.4j, ((0.010, 0.002), (0.002, 0.020)), 1.1 - 0.3j
+)
+exact.covariance[0][0] ** 0.5  # 0.100514
+times = [0.01 * n for n in range(64)]
+omega = 2 * math.pi * 4.3 / 0.64
+rng = random.Random(4)
+y = [1.5 * math.sin(omega * t + 0.4) + 0.3 + 0.2 * rng.gauss(0, 1) for t in times]
+r = [math.sin(omega * t - 0.2) - 0.1 + 0.15 * rng.gauss(0, 1) for t in times]
+out = sine_reference_response(
+    times,
+    y,
+    r,
+    omega,
+    calibration=(1.04, 0.1),
+    calibration_covariance=((0.0004, 0.0), (0.0, 0.0001)),
+    noise_correlation=None,
+)
+out.result.gain  # 1.63125
+out.result.phase  # 0.690638
+out.result.standard_uncertainty_gain  # 0.0619664
+out.result.standard_uncertainty_phase  # 0.0341140
+out.noise_device  # 0.168646
+out.noise_correlation  # 0.0600173
+rng = random.Random(1)
+u = [rng.gauss(0, 1) for _ in range(100)]
+w = []
+for t in range(100):
+    w.append(
+        0.5 * (u[t - 1] if t >= 1 else 0.0)
+        + 0.3 * (u[t - 2] if t >= 2 else 0.0)
+        + 0.7 * (w[t - 1] if t >= 1 else 0.0)
+    )
+exact_sel = select_output_error_order(w, u, 3, 2)
+exact_sel.selected("aic")  # (2, 1)
+exact_sel.selected("bic")  # (2, 1)
+exact_sel.best_bic.fit.f[0]  # -0.700000
+y2 = [a + 0.2 * rng.gauss(0, 1) for a in w]
+noisy = select_output_error_order(y2, u, 3, 2)
+noisy.selected("aic")  # (3, 1)
+noisy.selected("aicc")  # (3, 1)
+noisy.selected("bic")  # (2, 1)
+noisy.best_bic.criteria.bic  # -309.152
+len(noisy.failures)  # 0
+output_error_criteria(3.7, 120, 5).aicc  # -406.756
+asymptotic_overfit_probability("aic", 1, 100)  # 0.157299
+asymptotic_overfit_probability("bic", 1, 100)  # 0.0318757
+selection_frequencies([(2, 1)] * 6 + [(3, 1)] * 3 + [(2, 2)])[0].mcse  # 0.154919
+```
+
+## 169. Functional principal components and a band for concurrent functional regression
+
+Curves on a common grid, such as a response recorded at five set points of an
+instrument for eight units, are summarized by their principal components. With
+the trapezoid weights of the grid as the inner product, the components are the
+eigenfunctions of the weighted sample covariance, computed from the symmetric
+matrix `W^(1/2) C W^(1/2)` [EQ-MEAS-INT-090]. Each component has unit norm in
+the weighted inner product and its sign is fixed so that its entry of largest
+absolute value is positive. The scores are the inner products of the centred
+curves with the components, and the fraction of variance explained is
+`lambda_k / sum lambda`. The curves are rebuilt from the first `K` components
+with a mean squared error equal to the sum of the discarded eigenvalues
+[EQ-MEAS-INT-091]; curves of rank `K` are rebuilt exactly.
+
+When each curve also carries covariates, such as the load of each unit, the
+concurrent model `y_i(t) = x_i' beta(t) + e_i(t)` gives each coefficient a
+curve. The coefficients are fitted by least squares at every grid point with
+the same design [EQ-MEAS-INT-092]. The band for a coefficient curve is
+`betahat +- c se`, where `c` is the seeded multiplier-bootstrap quantile of
+the maximum over the grid of the studentized deviation of that coefficient
+[EQ-MEAS-INT-093], so that the whole coefficient curve lies inside with
+probability about the level. A joint constant over all coefficients and grid
+points is returned beside the per-coefficient constants, with the pointwise
+and Bonferroni constants for comparison. With a column of ones as the whole
+design the band equals the one-sample band of `simultaneous_mean_band` for the same seed.
+With only eight curves the studentized constant has no finite-sample
+guarantee, and the leverage of the design is not corrected for.
+
+```python
+from probstat.measurement import concurrent_functional_band, functional_pca
+
+grid = [0.0, 0.25, 0.5, 0.75, 1.0]
+curves = [
+    [1.0, 1.8, 2.1, 1.7, 1.1],
+    [0.7, 1.2, 1.6, 1.3, 0.9],
+    [1.4, 2.5, 2.9, 2.4, 1.6],
+    [0.9, 1.4, 1.9, 1.7, 1.2],
+    [1.2, 2.1, 2.4, 1.8, 1.5],
+    [0.6, 1.1, 1.3, 1.2, 0.5],
+    [1.1, 1.9, 2.6, 2.1, 1.3],
+    [1.3, 2.2, 2.5, 2.2, 1.4],
+]
+fit = functional_pca(curves, grid=grid, n_components=2)
+fit.eigenvalues[0]  # 0.197759
+fit.fractions[0]  # 0.962058
+fit.components[0][2]  # 1.2049
+fit.scores[0][0]  # -0.0451591
+sum(fit.fractions)  # 0.98183
+load = [0.0, 0.5, 1.0, 0.2, 0.8, 0.1, 0.6, 0.9]
+design = [[1.0, v] for v in load]
+band = concurrent_functional_band(curves, design, grid=grid, draws=1000, seed=7)
+band.coefficients[1][2]  # 1.06444
+band.critical_values[1]  # 3.70298
+band.pointwise_value  # 2.44691
+band.lower[1][2]  # -0.360162
+band.upper[1][2]  # 2.48903
+band.joint_value  # 5.33201
+```
+
+## 170. A covariate effect on the shape, and replacement at an age for each covariate profile
+
+The covariate fit of section 129 lets a covariate change the scale of the time to out-of-tolerance and keeps one shape for every instrument. A covariate can also change the spread of the times: a load that makes the instruments fail earlier may also make them fail more alike. `fit_shape_covariate_weibull` gives the shape a log link as well, `log eta_i = mu + z_i' gamma` and `log beta_i = rho + w_i' delta`, with covariates `z_i` for the scale and `w_i` for the shape (the same column may appear in both, and either matrix may be absent) [EQ-MEAS-TRC-080]. The exact scores come from the record scores of section 104 through the two linear predictors, and the observed information is the sum over records of the `2 x 2` matrix of second derivatives of the record in `(mu_i, rho_i)` carried to the parameters by the design of the record [EQ-MEAS-TRC-081]. With the shape coefficients held at zero the fit is that of section 129, and with no covariate it is that of section 104; a coefficient of either set can be held at a value, and the difference of two maximized log-likelihoods is the likelihood-ratio statistic of the held coefficients. A shape coefficient is determined by the spread of the times, so it needs records on both sides of the crossing, and a shape covariate that is constant is collinear with the intercept and gives no covariance.
+
+For an instrument whose covariates are known, the fitted law is `Weibull(eta_z, beta_w)` with `eta_z = exp(mu + z' gamma)` and `beta_w = exp(rho + w' delta)`, and `covariate_replacement_age` passes it to the age-replacement policy of section 121: the optimal age and the cost rate of each profile are those of `optimal_replacement_age` for its scale and shape, with one set of costs and downtimes [EQ-MEAS-TRC-082]. The first-order standard errors of the optimal age and of the cost rate follow from the covariance of the fit: the covariance of `(mu_i, rho_i)` of the profile is `A S A'` with the design rows `A` of the profile, and the gradients of the optimal age and cost rate in `(mu_i, rho_i)` are those of the implicit-function theorem applied to the stationarity condition of the policy [EQ-MEAS-TRC-083]. The standard error of the age does not exist when the best policy is to run to failure, which a profile with a shape of at most one and no failure-consequence cost gives, and it is zero for an age capped by the policy. In the example a binary covariate that raises the shape from 1.6 to 3.2 shortens the optimal age and makes it much better determined.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    AgeReplacementCosts,
+    IntervalOotRecord,
+    covariate_replacement_age,
+    fit_covariate_weibull,
+    fit_shape_covariate_weibull,
+)
+
+rng = random.Random(8)
+checks = [0.5 * k for k in range(1, 9)]
+
+
+def bracket(t):
+    low = 0.0
+    for c in checks:
+        if t <= c:
+            return IntervalOotRecord(low, c)
+        low = c
+    return IntervalOotRecord(low, math.inf)
+
+
+# 200 instruments: a continuous covariate z shifts the scale, a binary
+# covariate w changes the shape from 1.6 to 1.6 exp(0.5)
+records, scale_cov, shape_cov = [], [], []
+for _ in range(200):
+    z = rng.gauss(0.0, 1.0)
+    w = float(rng.random() < 0.5)
+    eta = 2.0 * math.exp(0.3 * z)
+    beta = 1.6 * math.exp(0.5 * w)
+    records.append(bracket(eta * (-math.log(1.0 - rng.random())) ** (1.0 / beta)))
+    scale_cov.append((z,))
+    shape_cov.append((w,))
+fit = fit_shape_covariate_weibull(records, scale_cov, shape_cov)
+common = fit_covariate_weibull(records, scale_cov)
+fit.shape_coefficients[0]  # 0.706664
+fit.standard_errors()[1][0]  # 0.121543
+fit.shape((1.0,))  # 3.20987
+fit.loglik  # -355.025
+common.loglik  # -371.294
+2.0 * (fit.loglik - common.loglik)  # 32.5375
+costs = AgeReplacementCosts(1.0, 5.0, 0.1, 0.2, 2.0)
+plain = covariate_replacement_age(fit, (0.0,), (0.0,), costs)
+sharp = covariate_replacement_age(fit, (0.0,), (1.0,), costs)
+plain.age  # 0.999989
+plain.age_se  # 0.0944241
+plain.cost_rate  # 2.69369
+sharp.age  # 0.938212
+sharp.age_se  # 0.0443295
+sharp.cost_rate  # 1.62421
+```
+
+## 171. A third mass, Rayleigh damping and a discrepancy term for the modal chain
+
+The two-mass chain of laboratory 4 has a closed-form eigenproblem. With a third mass on a third spring (`wall -k1- m1 -k2- m2 -k3- m3`) the problem is the generalized symmetric one `K phi = lambda M phi` of [EQ-MEAS-LAB-120], and `ThreeDofChain` solves it with the routine of `inverse.modal_updating`. The eigenvalues move with the stiffnesses and masses by `d lambda_j / d k_i = (phi_ij - phi_(i-1)j)^2` and `d lambda_j / d m_i = -lambda_j phi_ij^2`, so the first-order covariance of the frequencies is `J C J^T` for any parameter covariance [EQ-MEAS-LAB-121]. When the third mass tends to zero, or its spring to infinite stiffness, the two lowest modes tend to those of the two-mass chain (`m3 -> 0` gives masses `m1, m2`, error of order `m3`, and `k3 -> infinity` gives the second mass `m2 + m3`, error of order `1 / k3`) [EQ-MEAS-LAB-122], and the chain of the fixture of the guide is recovered.
+
+Damping that is proportional to mass and stiffness, `C = alpha M + beta K`, is diagonal in the mass-normalized shapes and gives each mode the ratio `zeta = alpha / (2 omega) + beta omega / 2`; two prescribed ratios fix `alpha` and `beta`, and the third ratio follows from them [EQ-MEAS-LAB-123]. The calibration takes the three frequencies and three damping ratios as data and the three stiffness scalings (and, if asked, `alpha` and `beta`) as parameters. A model never reproduces the structure exactly, so each datum carries an additive zero-mean Gaussian discrepancy of stated scale next to its reading error. The discrepancy is marginalized (the data variance becomes `R + D`) and the model is linearized at the mode, which gives a Gaussian posterior for the parameters [EQ-MEAS-LAB-124] and for the discrepancies themselves [EQ-MEAS-LAB-125]. With every scale zero the result is the fit without a discrepancy. The example below gives the frequencies the offsets of a model error: both fits give nearly the same first scaling (0.9887 and 0.9881 for a true 0.93), but the plain fit reports a standard deviation of 0.0352 and the fit with the stated scales reports 0.0786, which covers the distance of 0.059 to the true value.
+
+```python
+from probstat.measurement import (
+    ThreeDofChain,
+    TwoDofChain,
+    calibrate_chain_modal,
+    rayleigh_coefficients,
+    rayleigh_damping_ratios,
+)
+
+# a chain of three equal masses and springs, then the limit of a massless third mass
+uniform = ThreeDofChain()
+uniform.modes().omega[0]  # 0.445042
+uniform.modes().omega[2]  # 1.80194
+uniform.omega_uncertainty(0.01)[0]  # 0.00145674
+uniform.omega_uncertainty(0.01, 0.01)[0]  # 0.00206014
+nearly_two = ThreeDofChain(1.0, 1.0, 1e-6, 1.0, 1.0, 1.0)
+nearly_two.modes().omega[0]  # 0.618034
+TwoDofChain().modes().omega[0]  # 0.618034
+# masses 1.0, 0.8 and 0.6 kg on springs of 1.0, 0.9 and 0.7 N/m scaled by theta
+masses = (1.0, 0.8, 0.6)
+nominal = (1.0, 0.9, 0.7)
+truth = (0.93, 1.07, 1.02)
+chain = ThreeDofChain(*masses, *(n * t for n, t in zip(nominal, truth)))
+omega = chain.modes().omega
+omega[0]  # 0.504092
+omega[1]  # 1.24745
+omega[2]  # 1.83549
+alpha, beta = rayleigh_coefficients(omega[0], 0.02, omega[2], 0.03)
+alpha  # 0.0128244
+beta  # 0.0288823
+zeta = rayleigh_damping_ratios(omega, alpha, beta)
+zeta[1]  # 0.0231548
+# readings that carry a frequency offset of the model, not only noise
+f = (omega[0] + 0.011, omega[1] - 0.007, omega[2] + 0.009)
+d = tuple(z + e for z, e in zip(zeta, (0.002, -0.002, 0.001)))
+plain = calibrate_chain_modal(
+    masses, nominal, f, d, omega_sd=0.005, zeta_sd=0.002, rayleigh=(alpha, beta)
+)
+wide = calibrate_chain_modal(
+    masses,
+    nominal,
+    f,
+    d,
+    omega_sd=0.005,
+    zeta_sd=0.002,
+    rayleigh=(alpha, beta),
+    omega_discrepancy_sd=0.01,
+    zeta_discrepancy_sd=0.003,
+)
+plain.parameters[0]  # 0.988667
+plain.sd[0]  # 0.0351826
+wide.parameters[0]  # 0.988133
+wide.sd[0]  # 0.078582
+plain.chi_square  # 2.24045
+wide.chi_square  # 0.689128
+wide.discrepancy_mean[0]  # 0.00015824
+wide.discrepancy_sd[0]  # 0.00999635
+```
+
+The linearization needs reading errors and discrepancies small against the frequencies; the posterior is then checked against the dense joint Gaussian of the parameters and the discrepancies (agreement to 3e-9 in the covariance) and, in a seeded study of 300 replicates with the stated scales, the 95 % intervals cover the three stiffness scalings at 0.960, 0.950 and 0.967, against 0.687, 0.683 and 0.653 for the fit that ignores the discrepancy. The scales are a statement about the model that three modes cannot check, so they are reported with the result and not tuned until the fit passes.
+
+## 172. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -14002,3 +14561,57 @@ has not been made.
   design for a target is generally not the D-optimal design for `theta`.
 - The standard error of `polyhedron_probability` and of the global risks is the spread of eight shifted copies of one lattice. It is a statistical estimate, not a bound: for a region with many oblique faces it can be several times smaller than the true error, and the risks of the order of 1e-4 are not resolved by the default 4093 points. Use `lattice_points=16381` and compare the two results.
 - The stopping rule treats the detection and false alarm probabilities as given constants of the measurement. They must be computed from the reading model for the same acceptance interval (and for the nonconforming items they depend on how far the item is from the limit), and the consumer's risk of the rule is then conditional on that simplification.
+- Sparse grids of correlated Gaussian and of gamma and Student t posteriors: the rule is exact for total degree `2 L + 1` only in the inputs of the normal, uniform and gamma families, and for a Gaussian joint posterior in the original variables; a Student t input is an approximation whose error falls slowly with the level for a heavy tail (error 2.6e-4 at level 12 for 5 degrees of freedom against 6.7e-6 at level 10 for 12), and the moments of order `nu` and above of a t input do not exist, so a model that needs them is not resolved at any level. Compare two levels before trusting a number.
+- The gamma and t inputs of `propagate_mixed_sparse_grid` are independent, and a correlated joint posterior must be Gaussian (`propagate_correlated_sparse_grid`); correlated gamma or t posteriors are not covered. A weight norm far above one (`weight_l1` 681 for 1433 evaluations at level 4 for six inputs) means cancellation among signed weights, and a negative weighted variance is returned as it is with a NaN standard deviation.
+- Estimating the covariance from replicates does not change the gain, only its
+  covariance estimate and the reference law of the region: use the unbiased
+  estimate (the maximum-likelihood covariance is too small by
+  `(N - q - 1) / N`) and the Hotelling radius, since the chi-square radius
+  treats an estimate with a few degrees of freedom as the truth and covers too
+  little (0.905 for 0.95 in the seeded study).
+- The Hotelling radius is exact to first order only when there are as many
+  channels as quantities; with more channels it is applied unchanged and
+  checked only by simulation (0.945 with Monte Carlo standard error 0.011 for
+  three channels and two quantities).
+- The E criterion is an eigenvalue of `X' V^-1 X` and depends on the scale of
+  the factors and on the way the model terms are coded: code every factor to
+  `[-1, 1]` first, and do not compare E values of two models. The G value is a
+  maximum over the points scanned, so a grid of three levels can miss the worst
+  point between its nodes; compare two grids, and read `point` to see where the
+  variance is largest.
+- All three criteria and the exchange depend on the two variance ratios, which
+  are inputs, not estimates. A layout chosen at one pair is generally not
+  optimal at another, and a single start of the coordinate exchange can stop at
+  a local optimum: take the best of several starts and check a small case by
+  enumeration.
+- The magnitude of a ratio of two fitted amplitudes is biased upward by order
+  `s^2` even when both amplitudes are unbiased, and the first-order variance
+  understates the spread once the errors reach a few percent of the reference
+  amplitude (3 % low at 8 %); the reference's own noise and calibration add to
+  the variance that an exactly known reference would leave out, and the
+  covariance of the two coefficient pairs must carry the correlation of the
+  channels when they share a disturbance.
+- Information criteria compare structures of one record; a noise-free record
+  needs the floor (`resolution`) or the exact candidates are ranked by
+  rounding, AIC keeps selecting one extra coefficient about 16 % of the time
+  against a true model (BIC about 3 % at 100 samples), and a candidate whose
+  Gauss-Newton fit does not converge is dropped and listed in `failures`
+  (7 % of the fits in the study of ADR-0296), so check `failures` before
+  trusting a selection.
+- The principal components of a covariance matrix on an unequally spaced grid
+  are not the components of the curves: the inner product needs the quadrature
+  weights, and `functional_pca` uses the trapezoid rule. Components of rough
+  curves are those of the discretized covariance. The sign of a component is
+  arbitrary in general, so compare components only after the stated sign
+  convention (largest entry positive) and never average them across data sets
+  without aligning signs.
+- The per-coefficient constants of `concurrent_functional_band` cover each
+  coefficient curve with the stated level, not all curves together; use
+  `joint_value` for that. With few curves and a high-leverage covariate the
+  studentized constant can be below the pointwise `t` constant (1.56 against
+  2.16 in a 16-curve example in the ADR), so compare against the Gaussian
+  maximum on small samples.
+- A shape coefficient is hardly determined by few failures or by a covariate with little spread: its standard error is large and the fit can trade it against a scale coefficient. Hold it at zero and compare the log-likelihoods (twice the difference is the statistic) before keeping it, and centre the covariates, because `eta` and `beta` are the scale and shape at zero covariates and are strongly correlated with the coefficients when zero is far from the data.
+- The standard error of an optimal replacement age is first order in the parameter covariance and takes the costs as known. A profile whose shape is near one (and, without a failure-consequence cost, one) can lie on either side of the boundary between a finite age and run to failure within the uncertainty of the fit: the age is then infinite or finite from fit to fit and the standard error is `None`. Report the profile's shape and its interval with the age, and do not read the standard error of a flat minimum as a confidence interval for the age.
+- The posterior of `calibrate_chain_modal` is a linearization at the mode: with reading errors and discrepancies that are a large fraction of the frequencies it understates the nonlinear spread, and the first undamped Gauss-Newton step from the nominal scalings can leave the region where the linearization holds (it did for one of 300 seeded replicates), so the iteration is damped and `converged` and `iterations` should be read.
+- A discrepancy scale is an assumption and not an estimate: setting it to zero when the model is wrong gives intervals that cover far less than their stated level (0.65 to 0.69 against 0.95 in the seeded study), and a scale larger than the model error only widens the intervals.

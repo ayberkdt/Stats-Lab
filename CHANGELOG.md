@@ -1818,6 +1818,77 @@ the mathematics re-derived.
   the smoothed target (`nested_goal_gain`), and the exhaustive choice or
   ranking of designs (`best_goal_design`, `rank_goal_designs`).
 - `risk.conformity_polyhedron` and `risk.conformity_lot_sequential` (ADR-0292): the probability, the specific risks of a reading and the global consumer's and producer's risks of a polyhedral tolerance and acceptance region in any number of components for a Gaussian process and error (`polyhedron_probability`, `polyhedron_specific_risk`, `polyhedron_global_risks`, `Polyhedron` with `box` and `scaled`), by separation of variables along the Cholesky factor with truncated sampling of each level, a shifted Korobov lattice over the first `k - 1` levels and the last level exact, equal to the box rule for a box, to the polygon integrals for two components and to the scalar risks and the stored values of FX-14-GLOBAL-RISK at one component, and checked against exact products for oblique cubes, the trivariate orthant formula and seeded simulation; and a sequential stopping rule for a lot with a beta prior on the nonconforming fraction and flags with detection and false alarm probabilities (`LotInspectionModel`, `lot_conformance_probability`, `LotStoppingPlan`, `lot_stopping_analysis`, `lot_stopping_operating_characteristic`, `lot_stopping_table`) with the exact acceptance and rejection probabilities, expected sample size, consumer's and producer's risks and operating characteristic by a forward recursion, equal to the fixed-sample rule when no bound is crossed early and checked against exact enumeration of every status vector and flag path, quadrature over the prior and seeded simulation.
+- Sparse-grid propagation of correlated Gaussian posteriors of four to eight inputs (and up to ten) in `probstat.uq.sparse_grid_extended`: `correlated_sparse_grid_rule` and `propagate_correlated_sparse_grid` build the Smolyak rule in the whitened variables and map it by the Cholesky factor or the symmetric square root of the covariance, exact for every polynomial of total degree `2 L + 1` in the original variables [EQ-MEAS-GUM-090]. `gauss_laguerre_rule` and `GammaPosterior` add the generalized Gauss-Laguerre rule of the gamma law by the Golub-Welsch eigenvalue route [EQ-MEAS-GUM-091], `StudentTPosterior` the Student t law as a normal scale mixture over a gamma rule [EQ-MEAS-GUM-092], and `mixed_sparse_grid_rule` and `propagate_mixed_sparse_grid` the sparse grid of independent normal, uniform, gamma and Student t posteriors [EQ-MEAS-GUM-093] (ADR-0293).
+- **An estimated reading covariance and a reading covariance per standard in the
+  multichannel gain model** (experimental, ADR-0294). The matrix-gain fit takes
+  replicate readings of each standard with the reading covariance estimated by
+  iterated generalised least squares (maximum likelihood, unbiased or pooled
+  within-standard) and a stated covariance held fixed
+  (`measurement.calibration_gain_readings.replicate_gain_fit`,
+  `measurement.calibration_gain_readings.replicate_gain_log_likelihood`), an
+  inverse prediction with the first-order term of the estimated weights and a
+  Hotelling region
+  (`measurement.calibration_gain_readings.replicate_gain_inverse_prediction`), a
+  generalised least-squares gain for a different known reading covariance at
+  each standard (`measurement.calibration_gain_readings.per_standard_gain_fit`)
+  and seeded coverage studies of both
+  (`measurement.calibration_gain_readings.replicate_gain_coverage_study`,
+  `measurement.calibration_gain_readings.per_standard_coverage_study`). Equal to
+  the known-covariance matrix-gain fit at a held covariance and at equal
+  covariances (EQ-MEAS-CAL-090 to EQ-MEAS-CAL-093).
+- `design.split_plot_further_criteria` (experimental): the E criterion (smallest
+  eigenvalue of the generalized-least-squares information), the G criterion
+  (largest prediction variance over a candidate set, with the point that
+  attains it) and the c criterion (variance of a stated linear combination of
+  the effects) of a split-plot design at a known variance ratio
+  (`split_plot_e_criterion`, `split_plot_g_criterion`, `SplitPlotGResult`,
+  `split_plot_c_criterion`, `region_grid`), equal to the completely randomised
+  criteria at ratio zero and to an exact rational dense route to 2.4e-15, and a
+  coordinate exchange for the D criterion of layouts with whole-plot, sub-plot
+  and run factors (`split_split_plot_exchange`,
+  `SplitSplitPlotExchangeResult`), equal to the best layout of an exhaustive
+  enumeration in four small cases and to the split-plot search when every
+  sub-plot has one run (ADR-0295, derived here, no novelty claim).
+- `measurement.reference_response`: the frequency response of a device against
+  an uncertain reference sensor from the sine fits of both records, the ratio
+  of complex amplitudes with the correlated amplitude errors of the two
+  channels and the calibrated gain and phase of the reference, its analytic
+  Jacobian, first-order covariance of magnitude and phase split into the fit
+  and calibration parts and the second-order bias of both (derived here), equal
+  to the known-reference division result when the reference uncertainty is
+  zero (`reference_response`, `sine_reference_response`,
+  `known_reference_response`, `ReferenceResponse`, `SineReferenceResponse`,
+  `KnownReferenceResponse`); `measurement.output_error_order`: order selection
+  for output-error models over a grid of numerator and denominator orders by
+  AIC, AICc and BIC on a common sample with a floor for noise-free records,
+  the asymptotic overfit probabilities of AIC and BIC and the reported
+  selection frequencies with their Monte Carlo standard errors
+  (`select_output_error_order`, `output_error_criteria`,
+  `asymptotic_overfit_probability`, `selection_frequencies`,
+  `OutputErrorCriteria`, `OutputErrorCandidate`, `OutputErrorOrderSelection`,
+  `SelectionFrequency`), checked against dense finite differences, closed hand
+  cases, an independent known-reference route, exact recovery of the orders of
+  noise-free records and seeded simulation within Monte Carlo standard errors
+  (ADR-0296, EQ-MEAS-SIG-130 to -134).
+- `measurement.functional_regression` (experimental): functional principal components of curves on a common grid (`functional_pca`, `FunctionalPCA`, trapezoid-weighted eigenfunctions with a stated sign convention, fractions of variance explained, scores, reconstruction from the first components with a mean squared error equal to the discarded eigenvalues, eigen equation, dual Gram matrix and known-rank curves checked against dense computations, seeded convergence for a cosine process with first-eigenfunction error 0.1026 for 50 curves and 0.01832 for 1600), and a simultaneous band for the coefficient curves of a concurrent functional linear model (`concurrent_functional_band`, `ConcurrentBand`, least squares at each grid point equal to the exact rational solution at 1e-11, a seeded multiplier-bootstrap constant per coefficient and a joint constant, equal to the one-sample `simultaneous_mean_band` for a column of ones to 1e-12, replayed with dense refits at 1e-8, whole-curve coverage 0.947 and 0.967 for two coefficients against 0.900 and 0.907 for the pointwise bands on 150 data sets) (ADR-0297, derived here, no novelty claim).
+- A covariate effect on the Weibull shape and age replacement for each
+  covariate profile (`measurement.oot_shape_replacement`, ADR-0298): the
+  interval-censored Weibull model with `log eta_i = mu + z_i' gamma` and
+  `log beta_i = rho + w_i' delta`, its exact scores, the observed information
+  assembled from the second derivatives of each record in the log scale and
+  log shape and the maximum likelihood fit with coefficients of either set held
+  at given values (`shape_covariate_weibull_loglikelihood`,
+  `shape_covariate_weibull_scores`, `shape_covariate_weibull_information`,
+  `fit_shape_covariate_weibull`, `ShapeCovariateWeibullFit`; equal to
+  `fit_covariate_weibull` with the shape coefficients at zero and to
+  `fit_interval_weibull` without covariates), and the optimal age and cost rate
+  of age replacement for each covariate profile of a fitted model with the
+  first-order standard errors of the optimal age and of the cost rate from the
+  parameter covariance (`covariate_replacement_age`,
+  `covariate_replacement_ages`, `CovariateReplacementAge`; equal to
+  `optimal_replacement_age` for the profile scale and shape), with
+  EQ-MEAS-TRC-080 to EQ-MEAS-TRC-083.
+- `measurement.structural_chain` (ADR-0299): a fixed-free chain of three masses (`ThreeDofChain`) with natural frequencies and mass-normalized shapes from the generalized symmetric eigenproblem (equal to the closed form of the uniform chain at 3e-16 and to the stored two-mass eigenvalues, frequencies and first-order uncertainties of FX-16-LAB-BASELINES in both rigid limits, with errors that fall by a factor 10 per decade of the third mass or of the inverse third stiffness), eigenvalue gradients with respect to the three stiffnesses and the three masses (1.7e-9 against central differences) and the first-order covariance of the frequencies (seeded simulation of 6000 draws within 1 %); Rayleigh modal damping (`rayleigh_damping_ratios`, `rayleigh_coefficients`) checked against the dense projection of `alpha M + beta K`; and `calibrate_chain_modal`, the calibration of the stiffness scalings and optionally the Rayleigh coefficients from measured frequencies and damping ratios with an additive Gaussian discrepancy of stated scale per datum, marginalized and linearized, equal to the dense joint Gaussian posterior of parameters and discrepancies (3e-9), to the fit without a discrepancy as the scales go to zero (change falling by 100 per decade) and covering the true scalings at 0.960, 0.950 and 0.967 in a seeded study of 300 replicates. The laboratory 4 script and its outputs are unchanged.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
