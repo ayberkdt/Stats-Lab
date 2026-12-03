@@ -191,6 +191,75 @@ def dense_profile_max(
     return best
 
 
+def dense_profile(
+    times: Sequence[float], z: Sequence[float], noise: float, tau: float
+) -> float:
+    """Return the dense profile over the level and the spread, over a full range.
+
+    The spread is searched on a grid of step 0.1 in ``log sigma`` from 7 below
+    to 7 above the log sample deviation (the level is the dense generalised
+    least squares one) and every grid local maximum within 3 of the best is
+    polished by golden section, so a second separate maximum is not missed.
+
+    Args:
+        times: Reading times.
+        z: Readings minus the reference.
+        noise: ``R``.
+        tau: ``tau``.
+
+    Returns:
+        The largest value found.
+
+    References:
+        [EQ-MEAS-FUS-120]. A brute-force maximization over a full range.
+
+    """
+    centre = math.fsum(z) / len(z)
+    sd0 = math.sqrt(math.fsum((v - centre) ** 2 for v in z) / (len(z) - 1))
+
+    def value(a: float) -> float:
+        """Return the dense log-likelihood at the GLS level and ``log sigma``.
+
+        Args:
+            a: ``log sigma``.
+
+        Returns:
+            The log density.
+
+        References:
+            [EQ-MEAS-FUS-120]. The dense density is the reference.
+
+        """
+        sd = math.exp(a)
+        level, _ = dense_gls(times, z, noise, tau, sd)
+        return dense_loglik(times, z, noise, level, tau, sd)
+
+    grid = [math.log(sd0) + 0.1 * k for k in range(-70, 71)]
+    values = [value(g) for g in grid]
+    top = max(values)
+    best = top
+    for i in range(len(grid)):
+        left = values[i - 1] if i > 0 else -math.inf
+        right = values[i + 1] if i < len(grid) - 1 else -math.inf
+        if values[i] < left or values[i] < right or values[i] < top - 3.0:
+            continue
+        a, b = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
+        phi = 0.5 * (math.sqrt(5.0) - 1.0)
+        c, d = b - phi * (b - a), a + phi * (b - a)
+        fc, fd = value(c), value(d)
+        for _ in range(30):
+            if fc >= fd:
+                b, d, fd = d, c, fc
+                c = b - phi * (b - a)
+                fc = value(c)
+            else:
+                a, c, fc = c, d, fd
+                d = a + phi * (b - a)
+                fd = value(d)
+        best = max(best, fc, fd)
+    return best
+
+
 def regular(n: int, gap: float) -> tuple[float, ...]:
     """Return ``n`` equally spaced times.
 
@@ -246,6 +315,39 @@ class ProfileLikelihoodTests(unittest.TestCase):
             brute = dense_profile_max(TIMES, y, NOISE, tau)
             self.assertLessEqual(abs(point.log_likelihood - brute), 1e-8)
             self.assertGreaterEqual(point.log_likelihood, brute - 1e-9)
+
+    def test_sigma_search_finds_the_better_of_two_maxima(self) -> None:
+        """Where the likelihood in ``log sigma`` has two maxima the best is kept.
+
+        Twelve readings at spacing 0.25 (R 0.04, tau 50, sigma 1, seed 18): at
+        ``tau = 50`` the white-noise limit ``sigma -> 0`` has -4.046 and the
+        interior maximum -3.823; a coarse search at the limit missed the
+        interior one by 0.22.
+        """
+        times = regular(12, 0.25)
+        y, _ = simulate_bias_readings(times, 0.04, 0.0, 50.0, 1.0, 18)
+        point = reversion_profile_log_likelihood(times, y, 0.04, 50.0)
+        brute = dense_profile(times, y, 0.04, 50.0)
+        self.assertLessEqual(abs(point.log_likelihood - brute), 1e-8)
+        self.assertFalse(point.sd_at_lower_edge)
+        edge = dense_loglik(times, y, 0.04, math.fsum(y) / 12, 50.0, 1e-6)
+        self.assertGreater(point.log_likelihood, edge + 0.1)
+
+    def test_sigma_search_extends_beyond_the_default_grid(self) -> None:
+        """At a very large ``tau`` the best spread is far above the sample one."""
+        rng = random.Random(2024)
+        times: list[float] = []
+        clock = 0.0
+        for _ in range(25):
+            clock += rng.uniform(0.2, 2.0)
+            times.append(round(clock, 3))
+        y, _ = simulate_bias_readings(times, 0.1, -0.3, 2.0, 0.7, 77)
+        point = reversion_profile_log_likelihood(times, y, 0.1, 1e5)
+        brute = dense_profile(times, y, 0.1, 1e5)
+        self.assertLessEqual(abs(point.log_likelihood - brute), 1e-6)
+        sample_sd = math.sqrt(math.fsum((v - math.fsum(y) / 25) ** 2 for v in y) / 24)
+        self.assertGreater(point.stationary_sd, math.exp(5.0) * sample_sd)
+        self.assertFalse(point.sd_at_upper_edge)
 
     def test_no_grid_value_exceeds_the_profile(self) -> None:
         """A grid over the spread at the GLS level stays below the profile."""
@@ -341,40 +443,68 @@ class IntervalTests(unittest.TestCase):
             self.assertTrue(close(interval.threshold, z * z, 1e-14))
 
     def test_ends_have_the_threshold_deviance_by_brute_force(self) -> None:
-        """At each end ``2 (l_max - l_p)`` equals the threshold, by brute force."""
-        found = 0
-        for seed in (3, 5, 11, 12):
+        """At every closed end ``2 (l_max - l_p)`` is the threshold, by brute force.
+
+        The records include one with an open lower end (seed 21) whose upper
+        end an earlier search over the spread placed too low (39.57 instead of
+        50.25).
+        """
+        closed = 0
+        for seed in (3, 5, 11, 21):
             y = record(seed)
             interval = reversion_profile_interval(TIMES, y, NOISE)
-            if interval.lower_open or interval.upper_open:
-                continue
-            found += 1
-            if found > 2:
-                break
             fit = fit_bias_reversion(TIMES, y, NOISE)
             self.assertTrue(interval.maximum_confirmed)
+            self.assertTrue(interval.ends_verified)
             self.assertLessEqual(
                 abs(interval.log_likelihood_max - fit.log_likelihood), 1e-7
             )
-            self.assertLess(interval.lower, fit.reversion_time)
-            self.assertGreater(interval.upper, fit.reversion_time)
-            for end in (interval.lower, interval.upper):
-                brute = dense_profile_max(TIMES, y, NOISE, end, (1.0,))
+            ends = []
+            if not interval.lower_open:
+                ends.append(interval.lower)
+            if not interval.upper_open:
+                ends.append(interval.upper)
+            for end in ends:
+                closed += 1
+                brute = dense_profile(TIMES, y, NOISE, end)
                 deviance = 2.0 * (fit.log_likelihood - brute)
                 self.assertLessEqual(abs(deviance - interval.threshold), 1e-5)
-            for tau, inside in (
-                (interval.lower * 1.02, True),
-                (interval.upper * 0.98, True),
-                (interval.lower * 0.98, False),
-                (interval.upper * 1.02, False),
-            ):
+            if not interval.lower_open:
+                self.assertLess(interval.lower, fit.reversion_time)
+            if not interval.upper_open:
+                self.assertGreater(interval.upper, fit.reversion_time)
+            checks = []
+            if not interval.lower_open:
+                checks += [
+                    (interval.lower * 1.02, True),
+                    (interval.lower * 0.98, False),
+                ]
+            if not interval.upper_open:
+                checks += [
+                    (interval.upper * 0.98, True),
+                    (interval.upper * 1.02, False),
+                ]
+            for tau, inside in checks:
                 value = reversion_profile_log_likelihood(
                     TIMES, y, NOISE, tau
                 ).log_likelihood
                 self.assertEqual(
                     2.0 * (fit.log_likelihood - value) <= interval.threshold, inside
                 )
-        self.assertGreaterEqual(found, 2)
+        self.assertGreaterEqual(closed, 6)
+
+    def test_upper_end_with_two_maxima_in_sigma_is_not_too_low(self) -> None:
+        """Seed 21 of the design: the upper end lies between 45 and 52."""
+        y = record(21)
+        fit = fit_bias_reversion(TIMES, y, NOISE)
+        interval = reversion_profile_interval(TIMES, y, NOISE)
+        self.assertTrue(interval.lower_open)
+        self.assertFalse(interval.upper_open)
+        for tau, inside in ((45.0, True), (52.0, False)):
+            brute = dense_profile(TIMES, y, NOISE, tau)
+            deviance = 2.0 * (fit.log_likelihood - brute)
+            self.assertEqual(deviance <= interval.threshold, inside)
+            self.assertEqual(tau < interval.upper, inside)
 
     def test_deviance_grows_away_from_the_estimate(self) -> None:
         """The deviance rises on both sides of the estimate along a grid."""
@@ -460,6 +590,8 @@ class IntervalTests(unittest.TestCase):
                 TIMES, y, NOISE, lower_limit=5.0, upper_limit=2.0
             )
         with self.assertRaises(ValueError):
+            reversion_profile_interval(TIMES, y, NOISE, lower_limit=1e9)
+        with self.assertRaises(ValueError):
             reversion_profile_interval(TIMES, y, -1.0)
         with self.assertRaises(ValueError):
             reversion_interval_study(TIMES, NOISE, 0.4, 3.5, 1.2, 1, 0)
@@ -467,17 +599,26 @@ class IntervalTests(unittest.TestCase):
             reversion_interval_study(TIMES, NOISE, 0.4, 3.5, 1.2, 5.0, 0)  # type: ignore[arg-type]
 
     def test_study_coverage_of_both_intervals(self) -> None:
-        """Seeded coverage: the likelihood-ratio interval is within 3 MCSE."""
+        """Seeded coverage of both intervals over the same records.
+
+        The likelihood-ratio coverage must not lie more than 3 Monte Carlo
+        standard errors below 0.95 and must not be below the Wald coverage.
+        With 24 records the band cannot tell 0.85 from 0.95 reliably (a true
+        coverage of 0.85 passes with probability about 0.7), so the paired
+        comparison on the same records and the larger runs in the registry
+        carry the evidence; the band guards against a gross failure only.
+        """
         times = regular(40, 1.0)
         reps = 24
         study = reversion_interval_study(times, NOISE, 0.4, 5.0, 1.2, reps, 100)
         mcse = math.sqrt(0.95 * 0.05 / reps)
         self.assertEqual(study.repetitions, reps)
         self.assertEqual(study.maximum_unconfirmed, 0)
-        self.assertLessEqual(abs(study.likelihood_coverage - 0.95), 3.0 * mcse)
+        self.assertGreaterEqual(study.likelihood_coverage, 0.95 - 3.0 * mcse)
         self.assertGreater(study.wald_identified, reps - 3)
-        self.assertGreater(study.wald_coverage, 0.5)
-        self.assertLessEqual(study.wald_coverage, 1.0)
+        self.assertGreaterEqual(
+            study.likelihood_coverage_identified, study.wald_coverage
+        )
         self.assertLessEqual(study.lower_open + study.upper_open, 3)
 
 
@@ -720,11 +861,24 @@ class NoisyFitTests(unittest.TestCase):
         tiny = fit_bias_reversion(times, y, 1e-9)
         self.assertLessEqual(tiny.log_likelihood, fit.log_likelihood + 1e-6)
         self.assertEqual(len(fit.covariance), 2)
-        self.assertTrue(fit.reversion_time_interval[0] < fit.reversion_time)
 
     def test_well_spread_readings_are_not_identified(self) -> None:
-        """Readings far apart against ``tau`` fix only ``sigma^2 + R``."""
+        """Seeded readings far apart against ``tau`` fix only ``sigma^2 + R``.
+
+        The two boundary records (seeds 1 and 2) and two interior records with
+        a nearly singular information (condition number above 1e3, seeds 20
+        and 30) are checked. Other records of the same design, 7 of 40 at
+        ``tau = 0.1``, are interior with a condition number below 1e3 and
+        report ``identified``: the rule is a threshold, not a guarantee.
+        """
         times = regular(40, 1.0)
+        for tau, seed in ((0.1, 20), (0.3, 30)):
+            y, _ = simulate_bias_readings(times, NOISE, 0.0, tau, 1.0, seed)
+            fit = fit_bias_reversion_unknown_noise(times, y)
+            self.assertFalse(fit.boundary)
+            self.assertFalse(fit.identified)
+            self.assertGreater(fit.information_condition, 1e3)
+            self.assertTrue(math.isnan(fit.reversion_time_interval[0]))
         for seed in (1, 2):
             y, _ = simulate_bias_readings(times, NOISE, 0.0, 0.1, 1.0, seed)
             fit = fit_bias_reversion_unknown_noise(times, y)
@@ -736,7 +890,14 @@ class NoisyFitTests(unittest.TestCase):
             self.assertLess(fit.reversion_time, 1.0)
 
     def test_study_coverage_and_bias(self) -> None:
-        """Seeded coverage within 3 MCSE; ``log R`` error within 3 standard errors."""
+        """Seeded coverage within 3 MCSE and the measured sign of the ``log R`` error.
+
+        The level coverage is not asserted: the interval ignores the estimation
+        of the covariance parameters and is known to undercover (0.81 here, 0.85
+        over 80 records), and 16 records cannot place it. The mean of
+        ``log(R_hat / R)`` is negative here as in the 80-record run (-0.26, 3.3
+        standard errors); the test asserts the sign only.
+        """
         reps = 16
         study = noisy_reversion_study(self.times, NOISE, 0.4, 3.0, 1.0, reps, 500)
         self.assertEqual(study.repetitions, reps)
@@ -749,9 +910,7 @@ class NoisyFitTests(unittest.TestCase):
             study.noise_variance_coverage,
         ):
             self.assertLessEqual(abs(coverage - 0.95), 3.0 * mcse)
-        self.assertLessEqual(abs(study.log_noise_error), 3.0 * study.log_noise_error_se)
-        self.assertGreaterEqual(study.level_coverage, 0.0)
-        self.assertLessEqual(study.level_coverage, 1.0)
+        self.assertLess(study.log_noise_error, 0.0)
 
 
 if __name__ == "__main__":

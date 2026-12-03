@@ -18,8 +18,14 @@ sum a_k^2 / S_k - 2 mu sum a_k x_k / S_k + mu^2 sum x_k^2 / S_k]``, and its
 maximum over ``mu`` is closed (the generalised least squares level
 ``sum a_k x_k / S_k`` over ``sum x_k^2 / S_k``, with variance ``1 /
 sum x_k^2 / S_k``). The remaining maximization over ``log sigma`` is one
-dimensional (a coarse grid, a golden-section search and three finite
-difference Newton steps). The profile at ``tau`` is the maximum over ``mu``
+dimensional but the function of ``log sigma`` need not be unimodal (the
+``sigma -> 0`` limit, a white-noise record, is a second maximum): it is
+evaluated on a grid (step 0.5 about the sample deviation, coarser beyond
+three units, extended upward while the best point is the last), and every grid
+local maximum within 2 of the best grid value is refined by golden-section
+search and three finite-difference Newton steps; the best result is kept.
+A peak narrower than a grid cell and more than 2 below the best grid value
+can still be missed. The profile at ``tau`` is the maximum over ``mu``
 and ``sigma`` with ``tau`` held, so the maximum of the profile over ``tau``
 is the full maximum of
 :func:`~probstat.measurement.bias_reversion_estimate.fit_bias_reversion`.
@@ -32,12 +38,15 @@ that law). Each end is the root of ``2 (l_max - l_p(tau)) - q`` found by
 geometric steps of a factor four away from the estimate until the profile has
 fallen by ``q / 2`` and then Brent's method on the logarithm of ``tau``. The
 search stops at the limits ``lower_limit`` (default ``0.02`` times the
-smallest gap) and ``upper_limit`` (default ``1000`` times the record span or
-the estimate when that is larger): if the profile has not fallen by ``q / 2``
-there, the end is reported as open (``0`` or ``inf`` with a flag), which is
-what a record short compared with ``tau`` produces. The first crossing is the
-end, so a profile that fell below the threshold and rose again is not
-followed. No claim is made here that the interval has the nominal coverage:
+smallest gap) and ``upper_limit`` (default ``1000`` times the record span; the
+estimate is clipped into the two limits): if the profile has not fallen by ``q
+/ 2`` there, the end is reported as open (``0`` or ``inf`` with a flag), which
+is what a record short compared with ``tau`` produces. The end is the first
+point of the factor-four grid whose deviance exceeds ``q`` and the root inside
+the cell before it; a crossing that happens and reverses between two grid
+points is not detected, and if a cell holds several roots Brent's method may
+return any of them. The excess at each closed end is checked
+(``ends_verified``). No claim is made here that the interval has the nominal coverage:
 that is checked by seeded simulation, next to the Wald interval, in
 :func:`reversion_interval_study`.
 
@@ -48,8 +57,11 @@ refuses ``R = 0``); at a positive ``R`` it equals
 ``R`` and ``sigma`` are separate parameters only through the correlation of
 neighbouring readings: when ``tau`` is small against the gaps every reading
 is an independent ``N(mu, sigma^2 + R)`` draw and the likelihood depends on
-``sigma^2 + R`` alone, so the information matrix is singular and the fit
-reports ``identified = False``. The fit maximizes the likelihood over ``(log
+``sigma^2 + R`` alone, so the information matrix is singular. The fit does not
+always say so: a nearly singular information matrix can still be positive
+definite, so ``identified`` also requires a condition number of the
+information (largest over smallest eigenvalue) of at most ``1e3``, a
+threshold chosen here and not derived. The fit maximizes the likelihood over ``(log
 tau, log sigma, log R)`` (the level profiled out in closed form) by
 Nelder-Mead from the best of a grid of starts and, separately, over ``(log
 tau, log sigma)`` with ``R = 0``; when the interior maximum is not larger than
@@ -94,7 +106,7 @@ from statistics import NormalDist
 
 from probstat.foundations import require_finite_real
 from probstat.linalg import inverse_spd
-from probstat.linalg.dense import Matrix
+from probstat.linalg.dense import Matrix, symmetric_eigen
 from probstat.optimization import brent_root, central_hessian, minimize_nelder_mead
 
 from .bias_reversion_estimate import (
@@ -118,7 +130,13 @@ __all__ = [
 ]
 
 _LOG_TWO_PI = math.log(2.0 * math.pi)
-_GRID_OFFSETS = tuple(float(k) for k in range(-6, 6))
+_GRID_OFFSETS = (
+    (-6.0, -5.0, -4.0) + tuple(-3.0 + 0.5 * k for k in range(13)) + (4.0, 5.0)
+)
+_GRID_EXTENSIONS = 12
+_REFINE_MARGIN = 2.0
+_MAX_CONDITION = 1e3
+_END_TOLERANCE = 1e-4
 _BOUNDARY_GAIN = 1e-8
 _MIN_READINGS = 5
 
@@ -232,12 +250,31 @@ def _level_probability(value: float) -> float:
     return v
 
 
+def _transitions(gaps: Sequence[float], tau: float) -> tuple[tuple[float, float], ...]:
+    """Return ``(phi, 1 - phi^2)`` for every gap.
+
+    Args:
+        gaps: Intervals between readings.
+        tau: ``tau > 0``.
+
+    Returns:
+        ``(exp(-dt / tau), -expm1(-2 dt / tau))`` per gap; they do not depend
+        on ``sigma`` or ``R``, so a search over ``sigma`` computes them once.
+
+    References:
+        [EQ-MEAS-FUS-102]. The exact transition of the deviation.
+
+    """
+    return tuple((math.exp(-dt / tau), -math.expm1(-2.0 * dt / tau)) for dt in gaps)
+
+
 def _passes(
     gaps: Sequence[float],
     z: Sequence[float],
     noise_variance: float,
     variance: float,
     tau: float,
+    transitions: Sequence[tuple[float, float]] | None = None,
 ) -> tuple[float, float, float, float]:
     """Run the Kalman recursion on the readings and on a record of ones.
 
@@ -252,6 +289,8 @@ def _passes(
         noise_variance: ``R >= 0``.
         variance: ``sigma^2 > 0``.
         tau: ``tau > 0``.
+        transitions: Output of :func:`_transitions` for the same gaps and
+            ``tau`` (computed when ``None``).
 
     Returns:
         ``(sum log S_k, sum a_k^2 / S_k, sum a_k x_k / S_k, sum x_k^2 / S_k)``.
@@ -260,6 +299,7 @@ def _passes(
         [EQ-MEAS-FUS-120], [EQ-MEAS-FUS-102], [EQ-MEAS-FUS-014].
 
     """
+    trans = _transitions(gaps, tau) if transitions is None else transitions
     mean = 0.0
     ones = 0.0
     var = variance
@@ -269,11 +309,10 @@ def _passes(
     sxx = 0.0
     for k, zk in enumerate(z):
         if k > 0:
-            dt = gaps[k - 1]
-            phi = math.exp(-dt / tau)
+            phi, decay = trans[k - 1]
             mean *= phi
             ones *= phi
-            var = variance * (-math.expm1(-2.0 * dt / tau)) + phi * phi * var
+            var = variance * decay + phi * phi * var
         a = zk - mean
         x = 1.0 - ones
         s = var + noise_variance
@@ -369,6 +408,9 @@ class ReversionProfilePoint:
         sd_at_lower_edge: Whether the maximum over ``sigma`` is at the lower
             edge of the search (the bias is negligible against the noise at
             this ``tau``).
+        sd_at_upper_edge: Whether the maximum over ``sigma`` is still at the
+            upper edge after the grid was extended twelve times by one unit
+            of ``log sigma`` (the value is then a lower bound).
 
     References:
         [EQ-MEAS-FUS-120].
@@ -381,12 +423,13 @@ class ReversionProfilePoint:
     stationary_sd: float
     level_variance: float
     sd_at_lower_edge: bool
+    sd_at_upper_edge: bool = False
 
 
 def _golden_newton(
     function: Callable[[float], float], low: float, high: float
 ) -> tuple[float, float]:
-    """Maximize a smooth unimodal function on an interval.
+    """Maximize a smooth function on an interval that holds one maximum.
 
     Golden-section search down to a bracket of width 0.04, then three Newton
     steps with central differences (spacings 0.02, 0.005 and 0.001).
@@ -457,6 +500,7 @@ def _profile_at(
 
     """
     n = len(z)
+    trans = _transitions(gaps, tau)
 
     def value(log_sd: float) -> float:
         """Return the level-profiled log-likelihood at ``log sigma``.
@@ -472,16 +516,34 @@ def _profile_at(
 
         """
         return _profile_value(
-            _passes(gaps, z, noise_variance, math.exp(2.0 * log_sd), tau), n
+            _passes(gaps, z, noise_variance, math.exp(2.0 * log_sd), tau, trans), n
         )
 
     grid = [centre + o for o in _GRID_OFFSETS]
     values = [value(g) for g in grid]
-    best = max(range(len(grid)), key=lambda i: values[i])
-    low = grid[max(best - 1, 0)]
-    high = grid[min(best + 1, len(grid) - 1)]
-    log_sd, _ = _golden_newton(value, low, high)
-    moments = _passes(gaps, z, noise_variance, math.exp(2.0 * log_sd), tau)
+    extended = 0
+    while (
+        max(range(len(grid)), key=lambda i: values[i]) == len(grid) - 1
+        and extended < _GRID_EXTENSIONS
+    ):
+        grid.append(grid[-1] + 1.0)
+        values.append(value(grid[-1]))
+        extended += 1
+    top = max(values)
+    last = len(grid) - 1
+    log_sd, best_value = grid[0], values[0]
+    for i, v in enumerate(values):
+        left = values[i - 1] if i > 0 else -math.inf
+        right = values[i + 1] if i < last else -math.inf
+        if v < left or v < right or v < top - _REFINE_MARGIN:
+            continue
+        x, fx = _golden_newton(value, grid[max(i - 1, 0)], grid[min(i + 1, last)])
+        if fx > best_value:
+            log_sd, best_value = x, fx
+    for g, v in zip(grid, values, strict=True):
+        if v > best_value:
+            log_sd, best_value = g, v
+    moments = _passes(gaps, z, noise_variance, math.exp(2.0 * log_sd), tau, trans)
     return ReversionProfilePoint(
         reversion_time=tau,
         log_likelihood=_profile_value(moments, n),
@@ -489,6 +551,7 @@ def _profile_at(
         stationary_sd=math.exp(log_sd),
         level_variance=1.0 / moments[3],
         sd_at_lower_edge=log_sd <= grid[0] + 0.1,
+        sd_at_upper_edge=extended == _GRID_EXTENSIONS and log_sd >= grid[-1] - 0.1,
     )
 
 
@@ -556,6 +619,10 @@ class ReversionProfileInterval:
         maximum_confirmed: Whether no evaluated profile value exceeded the
             maximum of the fit by more than ``1e-7`` (false means the fit
             was not the global maximum).
+        ends_verified: Whether the excess ``2 (l_max - l_p) - q`` at each
+            closed end is at most ``1e-4`` in absolute value (false means
+            Brent's method stopped on a jump of the profile or the bracket
+            held no clean crossing; an open end is not tested).
 
     References:
         [EQ-MEAS-FUS-121].
@@ -574,6 +641,7 @@ class ReversionProfileInterval:
     upper_limit: float
     evaluations: int
     maximum_confirmed: bool
+    ends_verified: bool = True
 
 
 def _interval_from_record(
@@ -607,9 +675,12 @@ def _interval_from_record(
     span = math.fsum(gaps)
     low_lim = 0.02 * min(gaps) if lower_limit is None else lower_limit
     up_lim = 1000.0 * span if upper_limit is None else upper_limit
+    if low_lim >= up_lim:
+        raise ValueError("lower_limit must be below upper_limit")
     centre = 0.5 * math.log(_spread(z))
     count = 0
     seen = -math.inf
+    worst_root = 0.0
 
     def profile(log_tau: float) -> float:
         """Return the profile log-likelihood at ``log tau`` and record it.
@@ -662,6 +733,7 @@ def _interval_from_record(
             [EQ-MEAS-FUS-121].
 
         """
+        nonlocal worst_root
         limit = up_lim if direction > 0 else low_lim
         current = tau_hat
         while True:
@@ -676,6 +748,7 @@ def _interval_from_record(
             if excess(math.log(nxt)) > 0.0:
                 ends = sorted((math.log(current), math.log(nxt)))
                 root = brent_root(excess, ends[0], ends[1], tolerance=1e-7)
+                worst_root = max(worst_root, abs(root.value))
                 return math.exp(root.root), False
             current = nxt
             if current == limit:
@@ -696,6 +769,7 @@ def _interval_from_record(
         upper_limit=up_lim,
         evaluations=count,
         maximum_confirmed=seen <= l_max + 1e-7,
+        ends_verified=worst_root <= _END_TOLERANCE,
     )
 
 
@@ -924,9 +998,11 @@ class NoiseReversionFit:
         boundary: Whether the estimate is the boundary ``R = 0`` (the
             interior maximum is not larger by more than ``1e-8``).
         identified: Whether the interior maximum was used and the information
-            of ``(log tau, log sigma, log R)`` is positive definite (at the
-            boundary the information of ``(log tau, log sigma)`` decides the
-            intervals of those two).
+            of ``(log tau, log sigma, log R)`` is positive definite with a
+            condition number (largest over smallest eigenvalue) of at most
+            ``1e3``. At the boundary the information of ``(log tau, log
+            sigma)`` decides, by the same rule, whether the intervals of
+            those two are computed (``nan`` otherwise).
         converged: Whether Nelder-Mead met its tolerance.
         confidence: Confidence level of the intervals.
         level_sd: ``1 / sqrt(sum x_k^2 / S_k)``, the standard error of the
@@ -939,7 +1015,10 @@ class NoiseReversionFit:
         covariance: Inverse of the observed information of the free log
             parameters, in the order ``(log tau, log sigma, log R)`` or
             ``(log tau, log sigma)`` at the boundary (``nan`` entries when
-            the information is not positive definite).
+            the information is not positive definite or its condition
+            number exceeds ``1e3``).
+        information_condition: Condition number of the information (``nan``
+            when it is not positive definite or could not be computed).
         total_variance: ``sigma^2 + R``, the variance of one reading about
             the level when readings are far apart against ``tau``.
 
@@ -964,6 +1043,7 @@ class NoiseReversionFit:
     noise_variance_interval: tuple[float, float]
     covariance: Matrix
     total_variance: float
+    information_condition: float = math.nan
 
 
 def _noise_objective(
@@ -1160,12 +1240,18 @@ def fit_bias_reversion_unknown_noise(
     level = moments[2] / moments[3]
     level_sd = 1.0 / math.sqrt(moments[3])
     objective = _noise_objective(gaps, z, boundary)
-    hessian, _ = central_hessian(objective, x)
     size = len(x)
     nan = math.nan
+    condition = nan
     try:
+        hessian, _ = central_hessian(objective, x)
+        eigenvalues, _vectors = symmetric_eigen(hessian)
+        if eigenvalues[0] > 0.0:
+            condition = eigenvalues[-1] / eigenvalues[0]
         cov = inverse_spd(hessian)
-        positive = all(cov[i][i] > 0.0 for i in range(size))
+        positive = (
+            all(cov[i][i] > 0.0 for i in range(size)) and condition <= _MAX_CONDITION
+        )
     except (ValueError, ArithmeticError):
         positive = False
         cov = tuple((nan,) * size for _ in range(size))
@@ -1191,6 +1277,7 @@ def fit_bias_reversion_unknown_noise(
         noise_variance_interval=noise_interval,
         covariance=cov,
         total_variance=sd * sd + noise,
+        information_condition=condition,
     )
 
 
