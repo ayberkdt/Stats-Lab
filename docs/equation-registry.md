@@ -34623,6 +34623,70 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_design_goal.best_goal_design`, `design.measurement_design_goal.rank_goal_designs`, `design.measurement_design_goal.GoalDesignResult`, `design.measurement_design_goal.RankedGoalDesign`.
 - Source: derived here from EQ-MEAS-DES-115 and EQ-MEAS-DES-116; the equivalence with the c-optimal design for a flat prior is the stored fixture FX-12-COPT-CALIBRATION. Experimental, no novelty is claimed.
 
+
+### EQ-MEAS-DES-130 — Information of a Gaussian reading through a uniform quantizer
+
+`p_k = Phi(x_hi) - Phi(x_lo)`, `x = (b - mu) / sigma`, bin `k = [(k - 1/2) q, (k + 1/2) q)`; `I = sum_k grad p_k grad p_k' / p_k` in `(mu, sigma)`, with `d p_k / d mu = -(phi(x_hi) - phi(x_lo)) / sigma` and `d p_k / d sigma = -(x_hi phi(x_hi) - x_lo phi(x_lo)) / sigma`; for a design, `J' I J` summed over the readings with `J` the gradients of `mu` and `sigma`.
+
+- Domain: `sigma > 0`, step `q > 0`, independent readings; bins beyond `9 sigma + q` of the mean are dropped (mass below `1e-18`).
+- Meaning: the multinomial information of the stored bin. For the model `mu = a + b d`, `sigma = c (1 + 0.3 d)` at `theta = (0.2, 0.7, 0.5)`, points -1 and 0.6 and `q = 1` the entry `I_aa` is 7.710788 against the unquantized 11.036003, and the whole matrix equals the negative Hessian of the expected multinomial log-likelihood by central differences of step 1e-3 to 3.1e-6 of its largest entry (the difference-error scale), with the bin probabilities equal to a Simpson quadrature of the box density to 1.2e-12 and the derivatives equal to central differences within 1e-8. At `q = 3`, `sigma = 0.4` the information of `mu` is 0.017576 with the mean at a bin centre and 3.978874 at a bin edge.
+- Code: `design.quantized_information.bin_probabilities`, `design.quantized_information.quantized_point_information`, `design.quantized_information.quantized_information`, `design.quantized_information.Quantizer`, `design.quantized_information.BinLaw`, `design.quantized_information.QuantizedInformation`.
+- Source: derived here; the Gaussian density, the multinomial information identity and the derivatives of the normal distribution function are classical and were not read. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-131 — Information with a non-subtractive uniform dither in closed form
+
+`p_k = [T(b_hi + w/2) - T(b_hi - w/2) - T(b_lo + w/2) + T(b_lo - w/2)] / w`, `T(c) = sigma Psi((c - mu) / sigma)`, `Psi(x) = x Phi(x) + phi(x)`, `d T / d mu = -Phi(x)`, `d T / d sigma = phi(x)`.
+
+- Domain: uniform dither of width `w > 0` independent of the reading, added before the quantizer and not removed; `w = 0` is the undithered case of EQ-MEAS-DES-130.
+- Meaning: the output is the bin of `y + u`, whose density is the Gaussian smoothed by the box, integrated over the bin; the bin law equals the Simpson quadrature of that density (400 panels per bin) to 1.2e-12 at `w = 0.7` and `1.3`, and the information equals the multinomial differences to 2.7e-6 of the largest entry (`I_aa` 5.349075 against 5.349076 at `q = w = 1`, same model as above). The information still depends on the offset, but less: at `q = 3`, `sigma = 0.4` it is 1.044428, 0.640796 and 0.444831 at the offsets 0, 0.7 and 1.5 against 0.017576, 0.819473 and 3.978874 undithered.
+- Code: `design.quantized_information.bin_probabilities`, `design.quantized_information.quantized_point_information`, `design.quantized_information.simulate_quantized_readings`.
+- Source: derived here; `Psi` is the first integral of the normal distribution function (classical, not read). Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-132 — Information with a subtractive uniform dither by quadrature
+
+`z = y + e`, `e ~ U(-q/2, q/2)`, `g(z) = [Phi((z - mu + q/2)/sigma) - Phi((z - mu - q/2)/sigma)] / q`; `I = int grad g grad g' / g dz`.
+
+- Domain: dither width equal to the step; the integral runs over `mu ± (9 sigma + q)` by composite Simpson quadrature (4000 panels by default) and does not depend on `mu`.
+- Meaning: the subtractively dithered output is the reading plus an independent uniform error (classical, not read), checked by simulation: the variance of 20000 outputs at `q = 2`, `sigma = 0.5` is within six standard errors of `0.25 + 4/12`. The quadrature of 4000 and of 9000 panels agree to a relative 1e-9, the density integrates to one within 1e-10, and the information does not change with the mean (1e-13). For `q = 3`, `sigma = 0.4` the information of `mu` is 1.505328 at every offset.
+- Code: `design.quantized_information.subtractive_density`, `design.quantized_information.quantized_point_information`.
+- Source: derived here; classical, not read: the uniform error of a subtractive dither. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-133 — Unquantized limit and rate of the quantized information
+
+`1 - I_mm sigma^2 -> 0` and `1 - I_ss sigma^2 / 2 -> 0` as `q -> 0`; the measured leading term of the loss of the information of `mu` is `x / (1 + x)` with `x = q^2 / (12 sigma^2)` for no dither and the subtractive dither and `x = q^2 / (6 sigma^2)` for the non-subtractive dither of width `q`.
+
+- Domain: `sigma = 1`, `q <= 0.4`, mean 0.13.
+- Meaning: at `q = 0.2` and `0.4` the loss of `I_mm` is 0.0033223 and 0.0131579 for no dither and for the subtractive dither (equal to 1e-15, the difference between the sampled and the continuous law being of order `exp(-2 pi^2 sigma^2 / q^2)`) and 0.0066225 and 0.0259740 for the non-subtractive dither; each is within `2e-4 x` of `x / (1 + x)` and the log-log slope in `q` is 2 (within 0.05). The loss of `I_ss` is about twice as large (0.0066269 and 0.0260414 undithered). At `q = 0.01` the information is 0.99999167 and 1.9999667 against 1 and 2.
+- Code: `design.quantized_information.relative_information_loss`, `design.quantized_information.quantized_point_information`.
+- Source: derived here and measured; the form `x / (1 + x)` is a numerical observation, with the box variance `q^2 / 12` (classical, not read) as its reading, and no proof is given. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-134 — Score of quantized readings and exhaustive designs of points and of the dither width
+
+`score = sum_j [(d log p_j / d mu) grad mu_j + (d log p_j / d sigma) grad sigma_j]`, `p_j` the bin probability (or the density `g` for the subtractive dither); `d* = argmax over multisets of n candidate points of ln det I` (D) or `argmin tr I^-1` (A); `w* = argmax over a grid of widths`.
+
+- Domain: bins of positive probability; at most 200000 multisets; a width grid containing `0` (undithered).
+- Meaning: the score equals central differences of the log probability to 2e-6 and, over 3000 seeded records (seed 20261203), has mean zero and covariance equal to the information within four standard errors for the three schemes (largest standardised deviation of a covariance entry 2.38, 0.64 and 1.77 for no dither, the non-subtractive and the subtractive dither). For the candidate points -1, -0.3, 0.4, 1 and three runs the D-optimal multiset is (-1, 1, 1) for all three schemes (`ln det I` 6.994182, 6.154348, 7.035917 at `q = 1`; A values 0.297404, 0.392323, 0.296646), equal in value to 1e-10 and in the multiset to a scan of all 64 ordered designs with dense determinants and inverses (20 multisets enumerated). For one reading with `mu` at 0 or 0.5, `sigma = 0.4` and `q = 3` the best non-subtractive width on the grid (0, 0.5, 1, 1.5, 2, 3, 4, 6) is 3.0 (`ln I` 0.043470 against -4.041205 undithered) and 2.0 (-0.135084 against -1.167264).
+- Code: `design.quantized_information.quantized_score`, `design.quantized_information.simulate_quantized_readings`, `design.quantized_information.best_quantized_design`, `design.quantized_information.best_dither_width`, `design.quantized_information.QuantizedDesign`.
+- Source: derived here; the Gaussian and multinomial score identities are classical and were not read. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-135 — Information of a linear Gaussian model with AR(1) readings through the exact inverse
+
+`F' Sigma^-1 F = [f_1 f_1' + sum_i (f_{i+1} - r_i f_i)(f_{i+1} - r_i f_i)' / (1 - r_i^2)] / sigma^2`, `r_i = rho^(t_{i+1} - t_i)`, `Sigma_ij = sigma^2 rho^|t_i - t_j|`; the precision is tridiagonal with the diagonal `1 / (1 - r_1^2)`, `1 / (1 - r_{i-1}^2) + r_i^2 / (1 - r_i^2)`, `1 / (1 - r_{n-1}^2)` and the off-diagonal `-r_i / (1 - r_i^2)`, all over `sigma^2`.
+
+- Domain: known `rho` and `sigma > 0`; `|rho| < 1` for unit spacing and `0 <= rho < 1` with explicit increasing times; the information of the parameters of the noise itself is not computed.
+- Meaning: the prewhitened sum equals `F' inv(Sigma) F` from a dense inverse of the covariance to a relative 2.1e-16, 5.9e-16 and 1.5e-16 for the straight-line rows `(1, x)`, `x = -1, -0.5, 0, 0.5, 1, 1.5` (`rho` 0.6, -0.4 and 0.7 with the times 0, 0.5, 1.7, 2, 4.1, 5, `sigma` 1.3), and the tridiagonal precision equals the dense inverse to 1.8e-16, 2.7e-16 and 2.5e-16. For a constant column of five readings the information is `(1 + rho + 4 (1 - rho)) / (1 + rho)` (1.444444 at `rho = 0.8`).
+- Code: `design.ar1_information.ar1_information`, `design.ar1_information.ar1_precision`, `design.ar1_information.ar1_covariance`.
+- Source: derived here; the Markov property of the AR(1) process and the Gaussian information identity are classical and were not read. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-136 — Independent limit and exhaustive ordering and spacing of AR(1) readings
+
+`rho = 0 => F' Sigma^-1 F = F' F / sigma^2`; `best order = argmax over the distinct permutations of the rows of ln det I`; `best spacing = argmax over the subsets of n candidate times`.
+
+- Domain: at most 400000 orderings or subsets; ordering uses unit spacing; spacing needs `0 <= rho < 1`.
+- Meaning: at `rho = 0` the information equals `F'F / sigma^2` at 1e-12 (7.421875 for the slope entry at `sigma = 0.8`) with and without explicit times. For the six rows above the best of 720 orderings maximises `ln det I` at 3.267666 (`rho = 0`, order 0 to 5), 3.773543 (`rho = 0.7`, order 2, 4, 0, 5, 1, 3) and 5.628857 (`rho = -0.6`, order 2, 0, 1, 3, 5, 4), equal to a dense scan of all 720 orders to 1e-10 and larger than the sorted order for `rho = 0.7`; four readings from the candidate times 0 to 9 with rows `(1, t)` are best at times 0, 1, 8, 9 for `rho = 0` (5.560681) and at 0, 3, 6, 9 for `rho = 0.8` (4.526730) against a dense scan of 210 subsets. Repeated rows are counted once (12 orderings of the rows (1, 0), (1, 0), (1, 1), (1, -1)).
+- Code: `design.ar1_information.best_ar1_ordering`, `design.ar1_information.best_ar1_spacing`, `design.ar1_information.Ar1Design`.
+- Source: derived here from EQ-MEAS-DES-135; found by exhaustive search and checked against dense scans, no optimality theorem is claimed. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models

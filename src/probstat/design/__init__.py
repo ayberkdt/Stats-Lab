@@ -218,6 +218,14 @@ novelty claim) gives the Fisher information of a Gaussian measurement model
 whose standard deviation depends on the parameters or on the mean, split into
 its mean and variance parts, with the score and an exhaustive D or A design.
 
+``quantized_information`` (experimental, research direction R-A, no novelty
+claim) gives the Fisher information of Gaussian readings seen through a uniform
+quantizer with no dither, a non-subtractive or a subtractive dither, tending to the
+unquantized information as the step shrinks, with the score and exhaustive D or A
+designs of points and of the dither width. ``ar1_information`` gives the
+information of a linear Gaussian model with AR(1)-correlated readings through the
+exact tridiagonal inverse, with exhaustive D or A orderings and spacings.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -248,6 +256,14 @@ References:
 
 """
 
+from .ar1_information import (
+    Ar1Design,
+    ar1_covariance,
+    ar1_information,
+    ar1_precision,
+    best_ar1_ordering,
+    best_ar1_spacing,
+)
 from .assurance_criteria import (
     AssuranceSampleSize,
     CriterionMonteCarlo,
@@ -895,6 +911,21 @@ from .protocols import (
     randomized_complete_block,
     randomized_latin_square,
     reproduce_randomization,
+)
+from .quantized_information import (
+    BinLaw,
+    QuantizedDesign,
+    QuantizedInformation,
+    Quantizer,
+    best_dither_width,
+    best_quantized_design,
+    bin_probabilities,
+    quantized_information,
+    quantized_point_information,
+    quantized_score,
+    relative_information_loss,
+    simulate_quantized_readings,
+    subtractive_density,
 )
 from .run_order import (
     PlannedRun,
@@ -1702,6 +1733,25 @@ __all__ = [
     "noise_of_mean",
     "point_information",
     "simulate_readings",
+    "Ar1Design",
+    "ar1_covariance",
+    "ar1_information",
+    "ar1_precision",
+    "best_ar1_ordering",
+    "best_ar1_spacing",
+    "BinLaw",
+    "QuantizedDesign",
+    "QuantizedInformation",
+    "Quantizer",
+    "best_dither_width",
+    "best_quantized_design",
+    "bin_probabilities",
+    "quantized_information",
+    "quantized_point_information",
+    "quantized_score",
+    "relative_information_loss",
+    "simulate_quantized_readings",
+    "subtractive_density",
     "ImportanceEigEstimate",
     "ImportanceReductionRow",
     "ImportanceReductionStudy",

@@ -1,0 +1,872 @@
+"""Fisher information of Gaussian readings seen through a uniform quantizer.
+
+Experimental.
+
+A digital instrument reports ``k q`` when the analogue reading ``y ~
+N(mu(theta; d), sigma(theta; d)^2)`` falls in the bin ``[(k - 1/2) q, (k +
+1/2) q)``. The parameters then enter only through the bin probabilities, and
+the Fisher information is the multinomial one. This module derives it for
+three readout schemes, in the two coordinates ``(mu, sigma)`` of one reading
+(a ``2 x 2`` matrix) and, through the gradients of ``mu`` and ``sigma``, for
+the parameter vector ``theta`` and a design. Every formula is derived here
+and checked by an independent route in the tests (dense finite differences
+of the multinomial log-likelihood, bin probabilities by quadrature, and the
+variance of the score by seeded simulation); no source was read for it. The
+Gaussian density and the multinomial information identity are classical and
+were not read.
+
+Bin law (EQ-MEAS-DES-130). Without dither the bin probability is
+``p_k = Phi(x_hi) - Phi(x_lo)`` with ``x = (b - mu) / sigma`` at the bin
+edges ``b``, and the information of one reading in ``(mu, sigma)`` is
+``sum_k grad p_k grad p_k' / p_k``, with ``d p_k / d mu = -(phi(x_hi) -
+phi(x_lo)) / sigma`` and ``d p_k / d sigma = -(x_hi phi(x_hi) - x_lo
+phi(x_lo)) / sigma``.
+
+Non-subtractive dither (EQ-MEAS-DES-131). With an independent uniform dither
+``u`` on ``(-w / 2, w / 2)`` added before the quantizer and not removed, the
+output is the bin of ``y + u``, whose density is the Gaussian smoothed by
+the box, ``g(t) = [Phi((t + w/2 - mu)/sigma) - Phi((t - w/2 - mu)/sigma)]
+/ w``. Integrating ``g`` over a bin gives the closed form ``p_k = [T(b_hi +
+w/2) - T(b_hi - w/2) - T(b_lo + w/2) + T(b_lo - w/2)] / w`` with ``T(c) =
+sigma Psi((c - mu)/sigma)`` and ``Psi(x) = x Phi(x) + phi(x)``, and ``dT /
+d mu = -Phi(x)``, ``dT / d sigma = phi(x)``. The width ``w = 0`` is the
+undithered case, and ``w = q`` the classical dither.
+
+Subtractive dither (EQ-MEAS-DES-132). With the dither of width ``q`` removed
+after the quantizer the output is ``y + e`` with ``e`` uniform on ``(-q/2,
+q/2)`` independent of ``y`` (classical, not read; checked by simulation in
+the tests), a continuous reading with density ``g`` of the previous
+paragraph for ``w = q``. Its information is ``int grad g grad g' / g dt``,
+evaluated by composite Simpson quadrature, and does not depend on ``mu``.
+
+Limit and rate (EQ-MEAS-DES-133). As ``q -> 0`` every scheme tends to the
+unquantized information ``diag(1 / sigma^2, 2 / sigma^2)``; the relative
+loss of the information of ``mu`` is measured in the tests, with a
+log-log slope of 2 in ``q`` for the dithered schemes (the box adds the
+variance ``q^2 / 12``) and a loss beyond every power for the undithered
+reading at a fixed offset, which :func:`relative_information_loss` reports.
+
+Score and designs (EQ-MEAS-DES-134). :func:`quantized_score` is the gradient
+of the log bin probability (or log density), :func:`best_quantized_design`
+picks among the multisets of candidate points the one that maximises ``ln
+det I`` (D) or minimises ``tr I^-1`` (A), and :func:`best_dither_width`
+scans a grid of dither widths by brute force.
+
+Main entry points:
+    ``Quantizer``: step, dither scheme and dither width.
+    ``bin_probabilities``: bin probabilities and their derivatives.
+    ``quantized_point_information``: the ``2 x 2`` information of a reading.
+    ``quantized_information``: information of a design for ``theta``.
+    ``quantized_score``: score of a record.
+    ``simulate_quantized_readings``: seeded records.
+    ``best_quantized_design``: exhaustive D or A design.
+    ``best_dither_width``: brute-force dither width.
+
+Assumptions:
+    Independent readings, a midtread quantizer ``k = floor(w / q + 1/2)``,
+    a Gaussian reading law with positive standard deviation and a dither
+    independent of the reading. Bins beyond ``9 sigma + w`` of the mean are
+    dropped (mass below ``1e-18``).
+
+Common pitfalls:
+    - An undithered quantizer coarser than the noise carries almost no
+      information about ``mu`` when ``mu`` sits near a bin centre, and a
+      great deal near an edge, so the information depends on the offset
+      ``mu mod q``; a subtractive dither removes that dependence and a
+      non-subtractive one only narrows it.
+    - A non-subtractive dither adds variance and is not undone: its
+      information is smaller than the subtractive one at the same width.
+    - The information of ``sigma`` in the quantized reading is not
+      ``2 / sigma^2``: the spread is read only through the bin occupancy.
+
+Layer: ``design`` (5).
+
+Guide: docs/foundations/measurement-and-calibration.md
+
+References:
+    [REF-CHALONER-VERDINELLI-1995]. This general reference was not read for
+    this module; every formula above is derived here and checked by an
+    independent route in the tests.
+
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+import random
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from probstat.design.heteroscedastic_information import (
+    HeteroscedasticModel,
+    _criterion_value,
+)
+from probstat.foundations.validation import (
+    require_finite_real,
+    require_non_negative_integer,
+)
+from probstat.linalg import Matrix, Vector, as_vector
+
+__all__ = [
+    "BinLaw",
+    "QuantizedDesign",
+    "QuantizedInformation",
+    "Quantizer",
+    "best_dither_width",
+    "best_quantized_design",
+    "bin_probabilities",
+    "quantized_information",
+    "quantized_point_information",
+    "quantized_score",
+    "relative_information_loss",
+    "simulate_quantized_readings",
+    "subtractive_density",
+]
+
+DITHERS = ("none", "non_subtractive", "subtractive")
+_SQRT2 = math.sqrt(2.0)
+_INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
+_TAIL = 9.0
+_MAX_BINS = 400_000
+_MAX_DESIGNS = 200_000
+_TINY = 1e-300
+
+
+def _pdf(x: float) -> float:
+    """Return the standard normal density.
+
+    Args:
+        x: Argument.
+
+    Returns:
+        ``exp(-x^2 / 2) / sqrt(2 pi)``.
+
+    References:
+        [EQ-MEAS-DES-130].
+
+    """
+    return _INV_SQRT_2PI * math.exp(-0.5 * x * x)
+
+
+def _cdf(x: float) -> float:
+    """Return the standard normal distribution function.
+
+    Args:
+        x: Argument.
+
+    Returns:
+        ``erfc(-x / sqrt(2)) / 2``.
+
+    References:
+        [EQ-MEAS-DES-130].
+
+    """
+    return 0.5 * math.erfc(-x / _SQRT2)
+
+
+def _psi(x: float) -> float:
+    """Return the first integral of the normal distribution function.
+
+    Args:
+        x: Argument.
+
+    Returns:
+        ``x Phi(x) + phi(x)``, whose derivative is ``Phi``.
+
+    References:
+        [EQ-MEAS-DES-131].
+
+    """
+    return x * _cdf(x) + _pdf(x)
+
+
+@dataclass(frozen=True, slots=True)
+class Quantizer:
+    """A uniform midtread quantizer with an optional dither.
+
+    Attributes:
+        step: Bin width ``q > 0``; bin ``k`` is ``[(k - 1/2) q, (k + 1/2) q)``.
+        dither: ``"none"``, ``"non_subtractive"`` or ``"subtractive"``.
+        width: Width ``w`` of the uniform dither. ``0`` for ``"none"``;
+            for ``"subtractive"`` it equals ``step``; for
+            ``"non_subtractive"`` it is positive (``step`` when omitted).
+
+    References:
+        [EQ-MEAS-DES-131]. No mathematical equation is evaluated.
+
+    """
+
+    step: float
+    dither: str = "none"
+    width: float | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the step, the scheme and the width.
+
+        Raises:
+            ValueError: For a non-positive step, an unknown scheme, a
+                non-zero width without dither, or a subtractive width that
+                differs from the step.
+
+        References:
+            [EQ-MEAS-DES-131]. No mathematical equation is evaluated.
+
+        """
+        step = require_finite_real(self.step, name="step")
+        if step <= 0.0:
+            raise ValueError("step must be positive")
+        if self.dither not in DITHERS:
+            raise ValueError(f"dither must be one of {DITHERS}")
+        width = self.width
+        if self.dither == "none":
+            if width not in (None, 0.0):
+                raise ValueError("an undithered quantizer has width 0")
+            object.__setattr__(self, "width", 0.0)
+        elif self.dither == "subtractive":
+            if width is not None and width != step:
+                raise ValueError("a subtractive dither has width equal to step")
+            object.__setattr__(self, "width", step)
+        else:
+            if width is None:
+                width = step
+            if require_finite_real(width, name="width") <= 0.0:
+                raise ValueError("a non-subtractive dither needs width > 0")
+            object.__setattr__(self, "width", float(width))
+
+    @property
+    def dither_width(self) -> float:
+        """Return the dither width as a float.
+
+        Returns:
+            ``width`` (``0`` without dither).
+
+        References:
+            [EQ-MEAS-DES-131]. No mathematical equation is evaluated.
+
+        """
+        return 0.0 if self.width is None else float(self.width)
+
+    def index(self, value: float) -> int:
+        """Return the bin index of a value.
+
+        Args:
+            value: Analogue value.
+
+        Returns:
+            ``floor(value / step + 1/2)``.
+
+        References:
+            [EQ-MEAS-DES-130].
+
+        """
+        return math.floor(value / self.step + 0.5)
+
+
+@dataclass(frozen=True, slots=True)
+class BinLaw:
+    """Bin probabilities of one reading and their derivatives.
+
+    Attributes:
+        indices: Bin indices ``k`` kept.
+        probabilities: ``p_k``.
+        d_mean: ``d p_k / d mu``.
+        d_sd: ``d p_k / d sigma``.
+
+    References:
+        [EQ-MEAS-DES-130]. No mathematical equation is evaluated.
+
+    """
+
+    indices: tuple[int, ...]
+    probabilities: tuple[float, ...]
+    d_mean: tuple[float, ...]
+    d_sd: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class QuantizedInformation:
+    """Information of a design through a quantizer and without it.
+
+    Attributes:
+        total: ``p x p`` information of the quantized records.
+        unquantized: Information of the unquantized heteroscedastic model.
+
+    References:
+        [EQ-MEAS-DES-133]. No mathematical equation is evaluated.
+
+    """
+
+    total: Matrix
+    unquantized: Matrix
+
+
+@dataclass(frozen=True, slots=True)
+class QuantizedDesign:
+    """The best design of an exhaustive search.
+
+    Attributes:
+        points: Chosen design points.
+        criterion: ``"D"`` or ``"A"``.
+        value: ``ln det I`` for D or ``tr I^-1`` for A.
+        information: Information of the chosen design.
+        evaluated: Number of multisets enumerated.
+
+    References:
+        [EQ-MEAS-DES-134]. No mathematical equation is evaluated.
+
+    """
+
+    points: tuple[float, ...]
+    criterion: str
+    value: float
+    information: Matrix
+    evaluated: int
+
+
+def _bin_arrays(
+    mean: float, sd: float, quantizer: Quantizer, k_lo: int, k_hi: int
+) -> BinLaw:
+    """Return the bin law of a non-subtractive or undithered quantizer.
+
+    Args:
+        mean: Reading mean ``mu``.
+        sd: Reading standard deviation ``sigma``.
+        quantizer: Step, scheme and dither width.
+        k_lo: First bin index.
+        k_hi: Last bin index.
+
+    Returns:
+        Probabilities and derivatives for bins ``k_lo..k_hi``; bins whose
+        probability underflows are dropped.
+
+    References:
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131].
+
+    """
+    q = quantizer.step
+    w = quantizer.dither_width
+    indices: list[int] = []
+    probs: list[float] = []
+    dmu: list[float] = []
+    dsd: list[float] = []
+    for k in range(k_lo, k_hi + 1):
+        # Mirror a bin above the mean to keep the arguments of Phi small
+        # or negative: p_k(mu) = p_{-k}(-mu) by the symmetry of the box.
+        mirror = k * q > mean
+        kk = -k if mirror else k
+        mm = -mean if mirror else mean
+        lo = (kk - 0.5) * q
+        hi = (kk + 0.5) * q
+        if w == 0.0:
+            x_hi = (hi - mm) / sd
+            x_lo = (lo - mm) / sd
+            p = _cdf(x_hi) - _cdf(x_lo)
+            d_m = -(_pdf(x_hi) - _pdf(x_lo)) / sd
+            d_s = -(x_hi * _pdf(x_hi) - x_lo * _pdf(x_lo)) / sd
+        else:
+            h = 0.5 * w
+            xs = [(c - mm) / sd for c in (hi + h, hi - h, lo + h, lo - h)]
+            signs = (1.0, -1.0, -1.0, 1.0)
+            p = sd * math.fsum(s * _psi(x) for s, x in zip(signs, xs, strict=True)) / w
+            d_m = math.fsum(-s * _cdf(x) for s, x in zip(signs, xs, strict=True)) / w
+            d_s = math.fsum(s * _pdf(x) for s, x in zip(signs, xs, strict=True)) / w
+        if mirror:
+            d_m = -d_m
+        if p > _TINY:
+            indices.append(k)
+            probs.append(p)
+            dmu.append(d_m)
+            dsd.append(d_s)
+    return BinLaw(tuple(indices), tuple(probs), tuple(dmu), tuple(dsd))
+
+
+def bin_probabilities(
+    mean: float, sd: float, quantizer: Quantizer, *, tail: float = _TAIL
+) -> BinLaw:
+    """Return the bin probabilities of a reading and their derivatives.
+
+    Args:
+        mean: Reading mean ``mu``.
+        sd: Reading standard deviation ``sigma > 0``.
+        quantizer: Undithered or non-subtractively dithered quantizer.
+        tail: Number of standard deviations (plus the dither width) beyond
+            which bins are dropped.
+
+    Returns:
+        A :class:`BinLaw` over the bins within ``tail sigma + w`` of ``mu``.
+
+    Raises:
+        ValueError: For a subtractive quantizer (a continuous reading), a
+            non-positive ``sd`` or too many bins.
+
+    References:
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131].
+
+    """
+    if quantizer.dither == "subtractive":
+        raise ValueError("a subtractive dither gives a continuous reading")
+    mu = require_finite_real(mean, name="mean")
+    s = require_finite_real(sd, name="sd")
+    if s <= 0.0:
+        raise ValueError("sd must be positive")
+    reach = tail * s + quantizer.dither_width + quantizer.step
+    k_lo = math.floor((mu - reach) / quantizer.step)
+    k_hi = math.ceil((mu + reach) / quantizer.step)
+    if k_hi - k_lo + 1 > _MAX_BINS:
+        raise ValueError("too many bins: increase the step or lower tail")
+    return _bin_arrays(mu, s, quantizer, k_lo, k_hi)
+
+
+def subtractive_density(
+    z: float, mean: float, sd: float, step: float
+) -> tuple[float, float, float]:
+    """Return the density of a subtractively dithered reading and its gradient.
+
+    Args:
+        z: Reading value.
+        mean: ``mu``.
+        sd: ``sigma > 0``.
+        step: Step ``q`` (and dither width).
+
+    Returns:
+        ``(g, dg/dmu, dg/dsigma)`` with ``g = [Phi(x+) - Phi(x-)] / q``,
+        ``x± = (z - mu ± q/2) / sigma``.
+
+    References:
+        [EQ-MEAS-DES-132].
+
+    """
+    flip = z > mean
+    t = -(z - mean) if flip else (z - mean)
+    x_p = (t + 0.5 * step) / sd
+    x_m = (t - 0.5 * step) / sd
+    g = (_cdf(x_p) - _cdf(x_m)) / step
+    d_m = (-_pdf(x_p) + _pdf(x_m)) / (step * sd)
+    d_s = (-x_p * _pdf(x_p) + x_m * _pdf(x_m)) / (step * sd)
+    if flip:
+        d_m = -d_m
+    return g, d_m, d_s
+
+
+def _point_info_subtractive(sd: float, step: float, panels: int) -> Matrix:
+    """Return the information of a subtractively dithered reading.
+
+    Args:
+        sd: ``sigma``.
+        step: ``q``.
+        panels: Even number of Simpson panels.
+
+    Returns:
+        ``int grad g grad g' / g`` over ``mu ± (9 sigma + q)`` (the value
+        does not depend on ``mu``; ``mu = 0`` is used).
+
+    References:
+        [EQ-MEAS-DES-132].
+
+    """
+    reach = _TAIL * sd + step
+    h = 2.0 * reach / panels
+    a = b = c = 0.0
+    for i in range(panels + 1):
+        weight = 1.0 if i in (0, panels) else (4.0 if i % 2 else 2.0)
+        g, d_m, d_s = subtractive_density(-reach + i * h, 0.0, sd, step)
+        if g <= _TINY:
+            continue
+        a += weight * d_m * d_m / g
+        b += weight * d_m * d_s / g
+        c += weight * d_s * d_s / g
+    scale = h / 3.0
+    return ((a * scale, b * scale), (b * scale, c * scale))
+
+
+def quantized_point_information(
+    mean: float, sd: float, quantizer: Quantizer, *, panels: int = 4000
+) -> Matrix:
+    """Return the information of one quantized reading in ``(mu, sigma)``.
+
+    Args:
+        mean: Reading mean ``mu`` (it matters unless the dither is
+            subtractive).
+        sd: Reading standard deviation ``sigma > 0``.
+        quantizer: Step, scheme and dither width.
+        panels: Even number of Simpson panels for the subtractive scheme.
+
+    Returns:
+        The symmetric ``2 x 2`` matrix ``sum_k grad p_k grad p_k' / p_k`` or
+        ``int grad g grad g' / g``.
+
+    Raises:
+        ValueError: For a non-positive ``sd`` or an odd ``panels``.
+
+    References:
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-132].
+
+    """
+    s = require_finite_real(sd, name="sd")
+    if s <= 0.0:
+        raise ValueError("sd must be positive")
+    if quantizer.dither == "subtractive":
+        if panels < 2 or panels % 2:
+            raise ValueError("panels must be an even integer of at least 2")
+        return _point_info_subtractive(s, quantizer.step, panels)
+    law = bin_probabilities(mean, s, quantizer)
+    a = b = c = 0.0
+    for p, d_m, d_s in zip(law.probabilities, law.d_mean, law.d_sd, strict=True):
+        a += d_m * d_m / p
+        b += d_m * d_s / p
+        c += d_s * d_s / p
+    return ((a, b), (b, c))
+
+
+def relative_information_loss(
+    mean: float, sd: float, quantizer: Quantizer
+) -> tuple[float, float]:
+    """Return the relative loss of the information of ``mu`` and of ``sigma``.
+
+    Args:
+        mean: Reading mean.
+        sd: Reading standard deviation.
+        quantizer: Step, scheme and dither width.
+
+    Returns:
+        ``(1 - I_mm sigma^2, 1 - I_ss sigma^2 / 2)``, the shortfall against
+        the unquantized ``1 / sigma^2`` and ``2 / sigma^2``.
+
+    References:
+        [EQ-MEAS-DES-133].
+
+    """
+    info = quantized_point_information(mean, sd, quantizer)
+    return 1.0 - info[0][0] * sd * sd, 1.0 - info[1][1] * sd * sd / 2.0
+
+
+def _gradients(
+    model: HeteroscedasticModel, theta: Sequence[float], d: float
+) -> tuple[float, float, Vector, Vector]:
+    """Return the moments and gradients of a reading.
+
+    Args:
+        model: Measurement model.
+        theta: Parameter vector.
+        d: Design point.
+
+    Returns:
+        ``(mu, sigma, grad mu, grad sigma)``.
+
+    References:
+        [EQ-MEAS-DES-104].
+
+    """
+    mu, sigma = model.moments(theta, d)
+    g_mu, g_sd = model.gradients(theta, d)
+    return mu, sigma, g_mu, g_sd
+
+
+def _push(info: Matrix, g_mu: Vector, g_sd: Vector) -> Matrix:
+    """Map a ``(mu, sigma)`` information to the parameter vector.
+
+    Args:
+        info: ``2 x 2`` information.
+        g_mu: ``grad mu``.
+        g_sd: ``grad sigma``.
+
+    Returns:
+        ``J' info J`` with the Jacobian rows ``grad mu`` and ``grad sigma``.
+
+    References:
+        [EQ-MEAS-DES-104].
+
+    """
+    p = len(g_mu)
+    return tuple(
+        tuple(
+            info[0][0] * g_mu[i] * g_mu[j]
+            + info[0][1] * (g_mu[i] * g_sd[j] + g_sd[i] * g_mu[j])
+            + info[1][1] * g_sd[i] * g_sd[j]
+            for j in range(p)
+        )
+        for i in range(p)
+    )
+
+
+def _add(left: Matrix, right: Matrix) -> Matrix:
+    """Return the sum of two matrices of the same shape.
+
+    Args:
+        left: First matrix.
+        right: Second matrix.
+
+    Returns:
+        Entrywise sum.
+
+    References:
+        [EQ-MEAS-DES-104].
+
+    """
+    return tuple(
+        tuple(a + b for a, b in zip(r1, r2, strict=True))
+        for r1, r2 in zip(left, right, strict=True)
+    )
+
+
+def quantized_information(
+    model: HeteroscedasticModel,
+    theta: Sequence[float],
+    design: Sequence[float],
+    quantizer: Quantizer,
+    *,
+    panels: int = 4000,
+) -> QuantizedInformation:
+    """Return the information of a design read through a quantizer.
+
+    Args:
+        model: Gaussian model with mean and noise functions of ``(theta, d)``.
+        theta: Parameter vector.
+        design: Design points ``d_j`` (repeats allowed).
+        quantizer: Step, scheme and dither width.
+        panels: Simpson panels of the subtractive scheme.
+
+    Returns:
+        :class:`QuantizedInformation` with the quantized information and the
+        unquantized one ``sum_j [grad mu grad mu' + 2 grad sigma grad sigma']
+        / sigma^2``.
+
+    Raises:
+        ValueError: For an empty design.
+
+    References:
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-133], [EQ-MEAS-DES-104].
+
+    """
+    points = as_vector(design, name="design")
+    if not points:
+        raise ValueError("design must not be empty")
+    p = model.dimension
+    total: Matrix = tuple(tuple(0.0 for _ in range(p)) for _ in range(p))
+    free = total
+    for d in points:
+        mu, sigma, g_mu, g_sd = _gradients(model, theta, d)
+        total = _add(
+            total,
+            _push(
+                quantized_point_information(mu, sigma, quantizer, panels=panels),
+                g_mu,
+                g_sd,
+            ),
+        )
+        free = _add(
+            free,
+            _push(((1.0 / sigma**2, 0.0), (0.0, 2.0 / sigma**2)), g_mu, g_sd),
+        )
+    return QuantizedInformation(total, free)
+
+
+def quantized_score(
+    model: HeteroscedasticModel,
+    theta: Sequence[float],
+    design: Sequence[float],
+    readings: Sequence[float],
+    quantizer: Quantizer,
+) -> Vector:
+    """Return the score of one record of quantized readings.
+
+    Args:
+        model: Gaussian model.
+        theta: Parameter vector.
+        design: Design points.
+        readings: Bin indices (``"none"``, ``"non_subtractive"``) or reading
+            values (``"subtractive"``), one per design point.
+        quantizer: Step, scheme and dither width.
+
+    Returns:
+        ``sum_j [(d log p_j / d mu) grad mu_j + (d log p_j / d sigma) grad
+        sigma_j]``; its mean is zero and its covariance is the information.
+
+    Raises:
+        ValueError: If the lengths differ or a bin has zero probability.
+
+    References:
+        [EQ-MEAS-DES-134].
+
+    """
+    points = as_vector(design, name="design")
+    if len(readings) != len(points):
+        raise ValueError("readings and design must have the same length")
+    out = [0.0] * model.dimension
+    for d, r in zip(points, readings, strict=True):
+        mu, sigma, g_mu, g_sd = _gradients(model, theta, d)
+        if quantizer.dither == "subtractive":
+            g, d_m, d_s = subtractive_density(float(r), mu, sigma, quantizer.step)
+        else:
+            k = int(r)
+            law = _bin_arrays(mu, sigma, quantizer, k, k)
+            if not law.indices:
+                raise ValueError("the observed bin has zero probability")
+            g, d_m, d_s = law.probabilities[0], law.d_mean[0], law.d_sd[0]
+        if g <= _TINY:
+            raise ValueError("the observed reading has zero density")
+        for i in range(model.dimension):
+            out[i] += (d_m * g_mu[i] + d_s * g_sd[i]) / g
+    return tuple(out)
+
+
+def simulate_quantized_readings(
+    model: HeteroscedasticModel,
+    theta: Sequence[float],
+    design: Sequence[float],
+    quantizer: Quantizer,
+    generator: random.Random,
+) -> tuple[float, ...]:
+    """Draw one record through the quantizer by its mechanism.
+
+    Args:
+        model: Gaussian model.
+        theta: Parameter vector.
+        design: Design points.
+        quantizer: Step, scheme and dither width.
+        generator: A ``random.Random``.
+
+    Returns:
+        Bin indices (as floats) for no dither and a non-subtractive dither,
+        and ``q k - u`` for a subtractive dither with ``k`` the bin of ``y +
+        u``, the dither ``u`` uniform on ``(-q/2, q/2)``.
+
+    References:
+        [EQ-MEAS-DES-131], [EQ-MEAS-DES-132].
+
+    """
+    out = []
+    w = quantizer.dither_width
+    for d in as_vector(design, name="design"):
+        mu, sigma = model.moments(theta, d)
+        y = mu + sigma * generator.gauss(0.0, 1.0)
+        u = generator.uniform(-0.5 * w, 0.5 * w) if w > 0.0 else 0.0
+        k = quantizer.index(y + u)
+        if quantizer.dither == "subtractive":
+            out.append(k * quantizer.step - u)
+        else:
+            out.append(float(k))
+    return tuple(out)
+
+
+def best_quantized_design(
+    model: HeteroscedasticModel,
+    theta: Sequence[float],
+    candidates: Sequence[float],
+    runs: int,
+    quantizer: Quantizer,
+    *,
+    criterion: str = "D",
+    panels: int = 4000,
+) -> QuantizedDesign:
+    """Return the best multiset of candidate points by exhaustive search.
+
+    Args:
+        model: Gaussian model.
+        theta: Parameter vector.
+        candidates: Candidate design points.
+        runs: Number of readings ``n``.
+        quantizer: Step, scheme and dither width.
+        criterion: ``"D"`` (maximise ``ln det I``) or ``"A"`` (minimise
+            ``tr I^-1``).
+        panels: Simpson panels of the subtractive scheme.
+
+    Returns:
+        A :class:`QuantizedDesign`; the first multiset in index order wins a
+        tie.
+
+    Raises:
+        ValueError: For an unknown criterion, empty candidates, ``runs < 1``
+            or more than 200000 multisets.
+
+    References:
+        [EQ-MEAS-DES-134].
+
+    """
+    if criterion not in ("D", "A"):
+        raise ValueError("criterion must be 'D' or 'A'")
+    points = as_vector(candidates, name="candidates")
+    n = require_non_negative_integer(runs, name="runs")
+    if not points or n < 1:
+        raise ValueError("candidates must be non-empty and runs at least 1")
+    if math.comb(len(points) + n - 1, n) > _MAX_DESIGNS:
+        raise ValueError("too many multisets to enumerate")
+    p = model.dimension
+    blocks = []
+    for d in points:
+        mu, sigma, g_mu, g_sd = _gradients(model, theta, d)
+        blocks.append(
+            _push(
+                quantized_point_information(mu, sigma, quantizer, panels=panels),
+                g_mu,
+                g_sd,
+            )
+        )
+    best: tuple[float, tuple[int, ...], Matrix] | None = None
+    count = 0
+    zero: Matrix = tuple(tuple(0.0 for _ in range(p)) for _ in range(p))
+    for combo in itertools.combinations_with_replacement(range(len(points)), n):
+        info = zero
+        for i in combo:
+            info = _add(info, blocks[i])
+        value = _criterion_value(info, criterion)
+        count += 1
+        better = best is None or (
+            value > best[0] if criterion == "D" else value < best[0]
+        )
+        if better:
+            best = (value, combo, info)
+    assert best is not None
+    return QuantizedDesign(
+        tuple(points[i] for i in best[1]), criterion, best[0], best[2], count
+    )
+
+
+def best_dither_width(
+    model: HeteroscedasticModel,
+    theta: Sequence[float],
+    design: Sequence[float],
+    step: float,
+    widths: Sequence[float],
+    *,
+    criterion: str = "D",
+) -> tuple[float, float, tuple[float, ...]]:
+    """Return the non-subtractive dither width that is best on a grid.
+
+    Args:
+        model: Gaussian model.
+        theta: Parameter vector.
+        design: Design points.
+        step: Quantizer step ``q``.
+        widths: Candidate widths ``w >= 0``; ``0`` is the undithered reading.
+        criterion: ``"D"`` or ``"A"``.
+
+    Returns:
+        ``(best width, its criterion value, the values on the grid)``; the
+        first width wins a tie.
+
+    Raises:
+        ValueError: For an unknown criterion or an empty grid.
+
+    References:
+        [EQ-MEAS-DES-134].
+
+    """
+    if criterion not in ("D", "A"):
+        raise ValueError("criterion must be 'D' or 'A'")
+    grid = as_vector(widths, name="widths")
+    if not grid:
+        raise ValueError("widths must not be empty")
+    values = []
+    for w in grid:
+        quantizer = (
+            Quantizer(step) if w == 0.0 else Quantizer(step, "non_subtractive", w)
+        )
+        info = quantized_information(model, theta, design, quantizer).total
+        values.append(_criterion_value(info, criterion))
+    pick = 0
+    for i, v in enumerate(values):
+        if (v > values[pick]) if criterion == "D" else (v < values[pick]):
+            pick = i
+    return grid[pick], values[pick], tuple(values)
