@@ -599,7 +599,11 @@ class StudentPriorTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 bad()
-        self.assertEqual(reading_law(laplace_errors()), laplace_reading_law())
+        # The df field is nan for a Laplace law; dataclass equality compares
+        # fields one by one from Python 3.13 on, so nan != nan there.
+        law = reading_law(laplace_errors())
+        self.assertEqual(law.kind, laplace_reading_law().kind)
+        self.assertTrue(math.isnan(law.df))
 
 
 class LimitTests(unittest.TestCase):
