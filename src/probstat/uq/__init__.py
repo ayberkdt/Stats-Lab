@@ -348,6 +348,11 @@ from .pbox_operations import (
     product_dependency_bounds,
     quotient_dependency_bounds,
 )
+from .pbox_signed_quotient import (
+    SignedQuotientCoupling,
+    signed_quotient_cdf_bounds,
+    signed_quotient_extremal_coupling,
+)
 from .source_covariance import SourceGraphCovariance, source_graph_covariance
 from .source_likelihood import SourceLikelihood
 from .source_records import SourceGraphRecord
@@ -682,6 +687,9 @@ __all__ = [
     "pbox_monotone_infinite",
     "pbox_monotone_unary",
     "pbox_quotient_infinite",
+    "SignedQuotientCoupling",
+    "signed_quotient_cdf_bounds",
+    "signed_quotient_extremal_coupling",
     "quotient_dependency_free_bounds",
     "NormalPosterior",
     "SparseGridOutput",
