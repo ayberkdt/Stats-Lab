@@ -23,6 +23,17 @@ its Welch standard error, the studentized difference is
   Monte Carlo sample of labels otherwise [EQ-MEAS-INT-082],
   [EQ-MEAS-INT-083].
 
+The statistics of the permutation test are studentized, so a large difference
+at a noisy grid point counts less than the same difference at a quiet one,
+and each group needs three curves. For a distance between the mean curves in
+the units of the measurand (the sup-norm and the integrated square of the
+difference, unstudentized), for groups of two curves, or for grid points
+with a group variance near zero use
+:func:`probstat.measurement.mean_curve_permutation_test` of
+:mod:`probstat.measurement.functional_mean_curves`. With unequal covariances
+and unequal group sizes neither test is guaranteed to have its nominal level
+for the hypothesis of equal means.
+
 Not implemented here: bands for curves observed on different grids or with
 measurement error, paired groups, more than two groups, adjustment for
 covariates, smoothing, and scaled or adaptive bands. No source read prints

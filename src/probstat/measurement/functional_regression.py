@@ -16,7 +16,13 @@ construction is classical and was not read in this work; it is checked
 against dense computations in the tests. The sign of each component is
 fixed by the convention that its entry of largest absolute value (the first
 one on a tie) is positive, so the components do not depend on the sign
-returned by the eigenvalue routine.
+returned by the eigenvalue routine. The inner product may use other positive
+weights than the trapezoid ones (the ``weights`` argument, for example
+Simpson weights): with ``W = diag(w)`` the same symmetric matrix
+``W^(1/2) C W^(1/2)`` is diagonalized [EQ-MEAS-INT-102], and the result gives
+the cumulative fractions, the truncation error and the smallest number of
+components reaching a target fraction [EQ-MEAS-INT-103]. The weighted
+extension is derived here and checked in ``tests/test_functional_mean_curves.py``.
 
 **Simultaneous band for a concurrent functional linear model**
 (:func:`concurrent_functional_band`). In ``y_i(t) = x_i' beta(t) + e_i(t)``
@@ -39,8 +45,9 @@ Experimental (unreleased; ADR-0297).
 
 References:
     [EQ-MEAS-INT-090], [EQ-MEAS-INT-091], [EQ-MEAS-INT-092],
-    [EQ-MEAS-INT-093]; the one-sample band is [EQ-MEAS-INT-072] and
-    [EQ-MEAS-INT-073]; the Jacobi eigenvalue routine is [EQ-LINALG-005].
+    [EQ-MEAS-INT-093], [EQ-MEAS-INT-102], [EQ-MEAS-INT-103]; the one-sample
+    band is [EQ-MEAS-INT-072] and [EQ-MEAS-INT-073]; the Jacobi eigenvalue
+    routine is [EQ-LINALG-005].
 
 """
 
@@ -170,6 +177,9 @@ class FunctionalPCA:
             so that the entry of largest absolute value is positive.
         fractions: Fraction of the total variance explained by each
             retained component.
+        cumulative_fractions: Running sums of ``fractions``.
+        rank: Numerical rank (number of eigenvalues above
+            ``tolerance`` times the largest), at least the number retained.
         scores: ``n`` rows of the ``K`` scores ``<y_i - ybar, phi_k>``.
         total_variance: ``integral var(y(t)) dt`` by the quadrature,
             equal to the sum of all eigenvalues.
@@ -188,6 +198,8 @@ class FunctionalPCA:
     eigenvalues: tuple[float, ...]
     components: tuple[tuple[float, ...], ...]
     fractions: tuple[float, ...]
+    cumulative_fractions: tuple[float, ...]
+    rank: int
     scores: tuple[tuple[float, ...], ...]
     total_variance: float
     n_curves: int
@@ -267,11 +279,77 @@ class FunctionalPCA:
             for row in rows
         )
 
+    def truncation_error(self, n_components: int) -> float:
+        """Return the mean squared weighted error of a truncated reconstruction.
+
+        Args:
+            n_components: Number ``K`` of components used.
+
+        Returns:
+            ``total_variance - sum_(r <= K) lambda_r``, which equals
+            ``sum_i ||y_i - yhat_i^(K)||_W^2 / (n - 1)``, the variance of
+            the discarded components (zero up to rounding for ``K`` equal
+            to the numerical rank).
+
+        Raises:
+            ValueError: If ``n_components`` is outside ``0 .. K``.
+
+        Equation:
+            [EQ-MEAS-INT-103].
+
+        References:
+            [EQ-MEAS-INT-103].
+
+        """
+        if not 0 <= n_components <= len(self.components):
+            raise ValueError("n_components must lie between 0 and the retained count")
+        return self.total_variance - math.fsum(self.eigenvalues[:n_components])
+
+    def components_for(self, fraction: float) -> int:
+        """Return the smallest number of components explaining a fraction.
+
+        Args:
+            fraction: Target share of the total variance in ``(0, 1]``.
+
+        Returns:
+            The smallest ``K`` with a cumulative fraction of at least
+            ``fraction`` (a tolerance of ``1e-12`` absorbs rounding). When
+            all ``rank`` components are retained and the target is not
+            reached because eigenvalues below the rank threshold were
+            dropped (a target of 1), the number retained is returned.
+
+        Raises:
+            ValueError: If ``fraction`` is outside ``(0, 1]``, or if fewer
+                components than the numerical rank were retained
+                (``n_components`` was given) and their cumulative fraction
+                is below ``fraction``.
+
+        Equation:
+            [EQ-MEAS-INT-103].
+
+        References:
+            [EQ-MEAS-INT-103].
+
+        """
+        if not 0.0 < fraction <= 1.0:
+            raise ValueError("fraction must lie in (0, 1]")
+        for k, c in enumerate(self.cumulative_fractions, start=1):
+            if c >= fraction - 1e-12:
+                return k
+        if len(self.cumulative_fractions) < self.rank:
+            raise ValueError(
+                f"the {len(self.cumulative_fractions)} retained components explain "
+                f"{self.cumulative_fractions[-1]:.6g} of the variance, below "
+                f"{fraction}; retain more components"
+            )
+        return len(self.cumulative_fractions)
+
 
 def functional_pca(
     curves: Sequence[Sequence[float]],
     *,
     grid: Sequence[float] | None = None,
+    weights: Sequence[float] | None = None,
     n_components: int | None = None,
     tolerance: float = 1e-12,
 ) -> FunctionalPCA:
@@ -281,12 +359,18 @@ def functional_pca(
     ``W^(1/2) C W^(1/2)`` of the sample covariance ``C`` with divisor
     ``n - 1`` and the trapezoid weights ``W``, diagonalized by the cyclic
     Jacobi routine of :mod:`probstat.linalg`; the eigenvectors are mapped
-    back to eigenfunctions with unit weighted norm [EQ-MEAS-INT-090].
+    back to eigenfunctions with unit weighted norm [EQ-MEAS-INT-090]. With
+    ``weights`` the same construction uses ``W = diag(weights)`` instead of
+    the trapezoid weights [EQ-MEAS-INT-102].
 
     Args:
         curves: ``n >= 2`` curves, each a sequence of the same ``m`` values.
         grid: Strictly increasing ``m`` grid values (``0, 1, ...`` when
-            ``None``).
+            ``None``); used for the trapezoid weights when ``weights`` is
+            ``None``.
+        weights: Optional ``m`` strictly positive finite weights of the
+            inner product (the trapezoid weights of the grid when ``None``,
+            which leaves every result of earlier versions unchanged).
         n_components: Number of components to keep. By default every
             component whose eigenvalue exceeds ``tolerance`` times the
             largest one is kept (the numerical rank).
@@ -297,22 +381,28 @@ def functional_pca(
         scores.
 
     Raises:
-        ValueError: If the curves or grid are invalid, all curves are
-            equal, ``tolerance`` is not in ``[0, 1)`` or ``n_components``
+        ValueError: If the curves, grid or weights are invalid, all curves
+            are equal, ``tolerance`` is not in ``[0, 1)`` or ``n_components``
             exceeds the numerical rank.
 
     Equation:
-        [EQ-MEAS-INT-090], [EQ-MEAS-INT-091].
+        [EQ-MEAS-INT-090], [EQ-MEAS-INT-091], [EQ-MEAS-INT-102],
+        [EQ-MEAS-INT-103].
 
     References:
-        [EQ-MEAS-INT-090], [EQ-MEAS-INT-091]; the eigenvalue routine is
-        [EQ-LINALG-005].
+        [EQ-MEAS-INT-090], [EQ-MEAS-INT-091], [EQ-MEAS-INT-102],
+        [EQ-MEAS-INT-103]; the eigenvalue routine is [EQ-LINALG-005].
 
     """
     rows = _check_curves(curves, 2)
     n, m = len(rows), len(rows[0])
     pts = _check_grid(grid, m)
-    w = _trapezoid_weights(pts)
+    if weights is None:
+        w = _trapezoid_weights(pts)
+    else:
+        w = tuple(float(x) for x in weights)
+        if len(w) != m or any(not (math.isfinite(x) and x > 0.0) for x in w):
+            raise ValueError("weights must be positive and finite, one per grid point")
     if not 0.0 <= tolerance < 1.0:
         raise ValueError("tolerance must lie in [0, 1)")
     mean = [math.fsum(r[j] for r in rows) / n for j in range(m)]
@@ -351,6 +441,8 @@ def functional_pca(
         )
         for e in cen
     )
+    fractions = tuple(v / total for v in lam[:keep])
+    cumulative = tuple(math.fsum(fractions[: i + 1]) for i in range(keep))
     notes = []
     if rank < m:
         notes.append(f"numerical rank {rank} of {m} grid points")
@@ -360,7 +452,9 @@ def functional_pca(
         mean=tuple(mean),
         eigenvalues=tuple(lam[:keep]),
         components=tuple(comps),
-        fractions=tuple(v / total for v in lam[:keep]),
+        fractions=fractions,
+        cumulative_fractions=cumulative,
+        rank=rank,
         scores=scores,
         total_variance=total,
         n_curves=n,

@@ -672,9 +672,7 @@ from .earth_time import (
 from .functional_band import MeanBand, simultaneous_mean_band
 from .functional_mean_curves import (
     MeanCurveTestResult,
-    WeightedFunctionalPCA,
     mean_curve_permutation_test,
-    weighted_functional_pca,
 )
 from .functional_regression import (
     ConcurrentBand,
@@ -3075,9 +3073,7 @@ __all__ = [
     "concurrent_functional_band",
     "functional_pca",
     "MeanCurveTestResult",
-    "WeightedFunctionalPCA",
     "mean_curve_permutation_test",
-    "weighted_functional_pca",
     "CompetingWeibullFit",
     "CovariateWeibullFit",
     "ModeRecord",

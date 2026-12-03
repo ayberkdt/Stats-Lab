@@ -1,5 +1,8 @@
 """Permutation test of two mean curves and weighted functional components.
 
+The permutation test is ``measurement.functional_mean_curves``; the weighted
+components are the ``weights`` argument of ``measurement.functional_pca``.
+
 No roadmap fixture covers this package and no source read prints either
 procedure, so the oracles are independent routes written in this file, named
 without the ``FX-`` prefix:
@@ -28,9 +31,11 @@ without the ``FX-`` prefix:
 - FPCA-RECON: the reconstruction from all components returns the data, and
   the truncation error equals the direct weighted error and the discarded
   eigenvalues;
-- FPCA-EXISTING: agreement with ``measurement.functional_pca`` for trapezoid
-  weights (the same mathematics, so an agreement and not an independent
-  derivation).
+- FPCA-DEFAULT: ``weights=None`` equals explicit trapezoid weights computed in
+  this file, so the default behaviour is the trapezoid one;
+- FPCA-SIGN, FPCA-TRUNC: the sign convention asserted directly, and
+  ``components_for`` refusing a target that truncated components cannot reach;
+- PERM-MIN: the smallest p-values of 2 + 2 curves and of a zero statistic.
 """
 
 from __future__ import annotations
@@ -41,11 +46,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.measurement import (
-    functional_pca,
-    mean_curve_permutation_test,
-    weighted_functional_pca,
-)
+from probstat.measurement import functional_pca, mean_curve_permutation_test
 
 GRID = [0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0]
 BROAD = [1.2] * 8
@@ -249,6 +250,7 @@ class TestPermutationStatistics(unittest.TestCase):
         g3, g4 = process_curves(rng, 3), process_curves(rng, 5, [100.0] * 8)
         r = mean_curve_permutation_test(g3, g4, grid=GRID)
         self.assertAlmostEqual(r.p_sup, 1 / 56, delta=1e-15)
+        self.assertAlmostEqual(r.p_l2, 1 / 56, delta=1e-15)
         sampled = mean_curve_permutation_test(
             g3, g4, grid=GRID, permutations=199, max_exact=1, seed=9
         )
@@ -267,6 +269,41 @@ class TestPermutationStatistics(unittest.TestCase):
         self.assertAlmostEqual(sampled.p_sup, (1 + cs) / 200, delta=1e-15)
         self.assertAlmostEqual(sampled.p_l2, (1 + cl) / 200, delta=1e-15)
         self.assertGreaterEqual(sampled.p_sup, 1 / 200)
+
+    def test_perm_minimum_groups_and_zero_statistic(self) -> None:
+        """PERM-MIN: 2 + 2 curves cannot give a p-value below 1/3.
+
+        Even completely separated groups of 2 + 2 curves give ``2 / 6``
+        (the assignment and its complement), and identical group means give
+        a zero statistic and ``p = 1``.
+        """
+        g1 = [[0.0, 0.0], [0.1, 0.2]]
+        g2 = [[100.0, 100.0], [100.2, 100.1]]
+        r = mean_curve_permutation_test(g1, g2)
+        self.assertAlmostEqual(r.p_sup, 1 / 3, delta=1e-15)
+        self.assertAlmostEqual(r.p_l2, 1 / 3, delta=1e-15)
+        same = mean_curve_permutation_test(
+            [[0.0, 1.0], [2.0, 3.0]], [[1.0, 2.0], [1.0, 2.0]]
+        )
+        self.assertEqual(same.sup_statistic, 0.0)
+        self.assertEqual((same.p_sup, same.p_l2), (1.0, 1.0))
+        r3 = mean_curve_permutation_test(g1, g2 + [[100.0, 99.0]])
+        self.assertAlmostEqual(r3.p_sup, 0.1, delta=1e-15)
+
+    def test_perm_reported_statistic_is_the_counted_one(self) -> None:
+        """PERM-DIRECT: the reported statistics reproduce the exact counts."""
+        rng = random.Random(14)
+        g1, g2 = process_curves(rng, 5, MILD), process_curves(rng, 5)
+        r = mean_curve_permutation_test(g1, g2, grid=GRID)
+        w = trapezoid(GRID)
+        pooled = g1 + g2
+        cs = cl = 0
+        for idx in itertools.combinations(range(10), 5):
+            a, b = direct_stats(pooled, list(idx), w)
+            cs += a >= r.sup_statistic * (1 - 1e-9)
+            cl += b >= r.l2_statistic * (1 - 1e-9)
+        self.assertAlmostEqual(r.p_sup, cs / 252, delta=1e-15)
+        self.assertAlmostEqual(r.p_l2, cl / 252, delta=1e-15)
 
     def test_perm_refusals(self) -> None:
         """PERM-DIRECT: invalid input is refused with a reason."""
@@ -358,7 +395,7 @@ class TestPermutationMonteCarlo(unittest.TestCase):
         """PERM-POWER: a broad and a local shift are rejected far above 0.05.
 
         200 records of 5 + 5 curves. The rate must exceed
-        ``0.05 + 4 sqrt(0.05 * 0.95 / 200) = 0.1118``; the measured rates
+        ``0.05 + 4 sqrt(0.05 * 0.95 / 200) = 0.11164``; the measured rates
         are reported in the notes, not used as bounds.
         """
         records = 200
@@ -474,7 +511,7 @@ class TestWeightedComponents(unittest.TestCase):
         """FPCA-DENSE: eigenpairs on an unequal grid by power iteration."""
         rng = random.Random(6)
         curves = decaying_curves(rng, 14, UNEQUAL)
-        res = weighted_functional_pca(curves, grid=UNEQUAL)
+        res = functional_pca(curves, grid=UNEQUAL)
         w = trapezoid(UNEQUAL)
         s = sample_covariance(curves)
         pairs = power_pairs(s, w, 3)
@@ -513,7 +550,7 @@ class TestWeightedComponents(unittest.TestCase):
         w = [x / 18 for x in simpson]
         rng = random.Random(7)
         curves = decaying_curves(rng, 12, grid)
-        res = weighted_functional_pca(curves, grid=grid, weights=w)
+        res = functional_pca(curves, grid=grid, weights=w)
         self.assertEqual(res.weights, tuple(w))
         s = sample_covariance(curves)
         for k, (lam, vec) in enumerate(power_pairs(s, w, 3)):
@@ -528,8 +565,8 @@ class TestWeightedComponents(unittest.TestCase):
         rng = random.Random(8)
         curves = decaying_curves(rng, 10, UNEQUAL)
         w = trapezoid(UNEQUAL)
-        a = weighted_functional_pca(curves, grid=UNEQUAL, weights=w)
-        b = weighted_functional_pca(curves, grid=UNEQUAL, weights=[4 * x for x in w])
+        a = functional_pca(curves, grid=UNEQUAL, weights=w)
+        b = functional_pca(curves, grid=UNEQUAL, weights=[4 * x for x in w])
         self.assertEqual(len(a.eigenvalues), len(b.eigenvalues))
         for la, lb in zip(a.eigenvalues, b.eigenvalues, strict=True):
             self.assertAlmostEqual(lb, 4 * la, delta=1e-9 * la)
@@ -574,7 +611,7 @@ class TestWeightedComponents(unittest.TestCase):
             ]
             for i in range(16)
         ]
-        res = weighted_functional_pca(curves, grid=UNEQUAL)
+        res = functional_pca(curves, grid=UNEQUAL)
         self.assertEqual(len(res.eigenvalues), 3)
         lam = [s * s * 16 / 15 for s in sig]
         for got, want in zip(res.eigenvalues, lam, strict=True):
@@ -608,7 +645,7 @@ class TestWeightedComponents(unittest.TestCase):
         rng = random.Random(9)
         for n in (6, 14):
             curves = decaying_curves(rng, n, UNEQUAL)
-            res = weighted_functional_pca(curves, grid=UNEQUAL)
+            res = functional_pca(curves, grid=UNEQUAL)
             w = trapezoid(UNEQUAL)
             rank = len(res.eigenvalues)
             self.assertEqual(rank, min(n - 1, len(UNEQUAL)))
@@ -637,36 +674,70 @@ class TestWeightedComponents(unittest.TestCase):
         with self.assertRaises(ValueError):
             res.truncation_error(-1)
 
-    def test_fpca_matches_existing_trapezoid_route(self) -> None:
-        """FPCA-EXISTING: equal to ``functional_pca`` for trapezoid weights."""
+    def test_fpca_default_weights_are_trapezoid(self) -> None:
+        """FPCA-DEFAULT: ``weights=None`` equals explicit trapezoid weights."""
         rng = random.Random(10)
         curves = decaying_curves(rng, 14, UNEQUAL)
-        a = weighted_functional_pca(curves, grid=UNEQUAL)
-        b = functional_pca(curves, grid=UNEQUAL)
+        a = functional_pca(curves, grid=UNEQUAL)
+        b = functional_pca(curves, grid=UNEQUAL, weights=trapezoid(UNEQUAL))
         self.assertEqual(len(a.eigenvalues), len(b.eigenvalues))
         for x, y in zip(a.eigenvalues, b.eigenvalues, strict=True):
-            self.assertAlmostEqual(x, y, delta=1e-10 * y)
-        for pa, pb in zip(a.components[:3], b.components[:3], strict=True):
+            self.assertAlmostEqual(x, y, delta=1e-13 * y)
+        for pa, pb in zip(a.components, b.components, strict=True):
             for x, y in zip(pa, pb, strict=True):
-                self.assertAlmostEqual(x, y, delta=1e-8)
-        self.assertAlmostEqual(a.total_variance, b.total_variance, delta=1e-12)
+                self.assertAlmostEqual(x, y, delta=1e-12)
+        for x, y in zip(a.weights, trapezoid(UNEQUAL), strict=True):
+            self.assertAlmostEqual(x, y, delta=1e-15)
+
+    def test_fpca_sign_and_transform_with_weights(self) -> None:
+        """FPCA-SIGN: largest entry positive; ``transform`` equals the scores."""
+        rng = random.Random(12)
+        w = [0.05 + 1.9 * rng.random() for _ in UNEQUAL]
+        curves = decaying_curves(rng, 11, UNEQUAL)
+        res = functional_pca(curves, grid=UNEQUAL, weights=w)
+        for phi in res.components:
+            peak = max(abs(v) for v in phi)
+            first = next(v for v in phi if abs(v) >= peak * (1 - 1e-9))
+            self.assertGreater(first, 0.0)
+        back = res.transform(curves)
+        for ra, rb in zip(back, res.scores, strict=True):
+            for x, y in zip(ra, rb, strict=True):
+                self.assertAlmostEqual(x, y, delta=1e-10)
+
+    def test_fpca_components_for_truncated(self) -> None:
+        """FPCA-TRUNC: a truncated result refuses a target it cannot reach."""
+        rng = random.Random(13)
+        curves = decaying_curves(rng, 8, GRID)
+        full = functional_pca(curves, grid=GRID)
+        cut = functional_pca(curves, grid=GRID, n_components=1)
+        self.assertLess(cut.cumulative_fractions[0], 0.99)
+        self.assertEqual(cut.rank, full.rank)
+        with self.assertRaisesRegex(ValueError, "retain more components"):
+            cut.components_for(0.99)
+        self.assertEqual(cut.components_for(cut.cumulative_fractions[0] - 1e-6), 1)
+        self.assertEqual(full.components_for(0.99), 2)
+        # with all rank components retained, a target of 1 falls through to
+        # the number retained even when the tolerance dropped tiny eigenvalues
+        tight = functional_pca(curves, grid=GRID, tolerance=1e-3)
+        self.assertLess(len(tight.eigenvalues), tight.rank + 1)
+        self.assertEqual(tight.components_for(1.0), len(tight.eigenvalues))
 
     def test_fpca_refusals(self) -> None:
         """FPCA-DENSE: invalid input is refused with a reason."""
         ok = [[0.0, 1.0, 2.0], [1.0, 0.0, 3.0], [0.5, 0.7, 0.1]]
         with self.assertRaisesRegex(ValueError, "weights must be positive"):
-            weighted_functional_pca(ok, weights=[1.0, 0.0, 1.0])
+            functional_pca(ok, weights=[1.0, 0.0, 1.0])
         with self.assertRaisesRegex(ValueError, "weights must be positive"):
-            weighted_functional_pca(ok, weights=[1.0, 1.0])
+            functional_pca(ok, weights=[1.0, 1.0])
         with self.assertRaisesRegex(ValueError, "all curves are equal"):
-            weighted_functional_pca([[1.0, 2.0, 3.0]] * 3)
+            functional_pca([[1.0, 2.0, 3.0]] * 3)
         with self.assertRaisesRegex(ValueError, "numerical rank"):
-            weighted_functional_pca(ok, n_components=3)
+            functional_pca(ok, n_components=3)
         with self.assertRaisesRegex(ValueError, "tolerance"):
-            weighted_functional_pca(ok, tolerance=1.0)
+            functional_pca(ok, tolerance=1.0)
         with self.assertRaisesRegex(ValueError, "at least 2"):
-            weighted_functional_pca(ok[:1])
-        one = weighted_functional_pca(ok, n_components=1)
+            functional_pca(ok[:1])
+        one = functional_pca(ok, n_components=1)
         self.assertEqual(len(one.components), 1)
         with self.assertRaises(ValueError):
             one.components_for(0.0)
