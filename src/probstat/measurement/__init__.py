@@ -1294,6 +1294,17 @@ from .nonstationary_correlation import (
     warped_correlation,
     warped_covariance,
 )
+from .oot_age_detection_piecewise import (
+    AgeDetection,
+    PiecewiseBrownianFit,
+    aged_checked_cost_rate,
+    aged_checked_cycle,
+    fit_piecewise_brownian,
+    optimal_aged_checked_age,
+    piecewise_brownian_loglikelihood,
+    piecewise_brownian_stay_probability,
+    simulate_aged_checked_replacement,
+)
 from .oot_covariates_modes import (
     CompetingWeibullFit,
     CovariateWeibullFit,
@@ -2781,6 +2792,15 @@ __all__ = [
     "imperfect_checked_cycle",
     "optimal_imperfect_checked_age",
     "simulate_imperfect_checked_replacement",
+    "AgeDetection",
+    "PiecewiseBrownianFit",
+    "aged_checked_cost_rate",
+    "aged_checked_cycle",
+    "fit_piecewise_brownian",
+    "optimal_aged_checked_age",
+    "piecewise_brownian_loglikelihood",
+    "piecewise_brownian_stay_probability",
+    "simulate_aged_checked_replacement",
     "CostModel",
     "CostOptimalInterval",
     "ExponentialOotFit",
