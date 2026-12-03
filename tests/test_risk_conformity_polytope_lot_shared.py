@@ -235,6 +235,60 @@ def rotated_matrix(axes, variances) -> tuple[tuple[float, float], ...]:
     )
 
 
+def offcentre_terms(m: float, tol, acc, sq: float, se: float):
+    """Return ``pa(u)`` and ``pj(u)`` of an off-centre interval pair.
+
+    Args:
+        m: Mean of the true value.
+        tol: Tolerance interval ``(lower, upper)``.
+        acc: Acceptance interval ``(lower, upper)``.
+        sq: Variance of the true value.
+        se: Variance of the reading error.
+
+    Returns:
+        Functions of the shared error ``u`` for ``P(q + e + u in acc)`` and
+        ``P(q in tol, q + e + u in acc)``.
+
+    References:
+        [EQ-MEAS-CONF-140]. No mathematical equation of the registry is
+        evaluated.
+
+    """
+    sy, sqs, ses = math.sqrt(sq + se), math.sqrt(sq), math.sqrt(se)
+
+    def pa(u: float) -> float:
+        """Return ``pa(u)``.
+
+        References:
+            [EQ-MEAS-CONF-140].
+
+        """
+        return _PHI((acc[1] - u - m) / sy) - _PHI((acc[0] - u - m) / sy)
+
+    def pj(u: float) -> float:
+        """Return ``pj(u)``.
+
+        References:
+            [EQ-MEAS-CONF-140].
+
+        """
+
+        def inner(q: float) -> float:
+            """Return the integrand over the true value.
+
+            References:
+                [EQ-MEAS-CONF-140].
+
+            """
+            return normal_pdf(q - m, sqs) * (
+                _PHI((acc[1] - u - q) / ses) - _PHI((acc[0] - u - q) / ses)
+            )
+
+        return simpson(inner, tol[0], tol[1], 240)
+
+    return pa, pj
+
+
 def windows(got: SharedErrorPolytopeLotRisks) -> dict[str, float]:
     """Return the test window of each quantity from the reported errors.
 
@@ -569,6 +623,62 @@ class RotatedBoxesCase(unittest.TestCase):
         self.assertEqual((got.rank, got.nodes), (2, 16))
 
 
+class TwoGroupsCase(unittest.TestCase):
+    """Two off-centre groups share one error, against closed-form terms."""
+
+    def test_two_off_centre_groups_with_a_shared_error(self) -> None:
+        """Both groups see the same ``u``; a flipped sign for one is excluded."""
+        specs = (
+            (10.15, (9.0, 11.0), (9.2, 10.8), 0.25, 0.0625, 2),
+            (9.80, (8.9, 10.7), (9.1, 10.4), 0.16, 0.04, 3),
+        )
+        groups = [
+            PolytopeLotItem(
+                Polyhedron.box([t[0]], [t[1]]),
+                Polyhedron.box([a[0]], [a[1]]),
+                (m,),
+                ((sq,),),
+                ((se,),),
+                count=n,
+            )
+            for m, t, a, sq, se, n in specs
+        ]
+        got = polytope_lot_risks_shared_error(
+            groups, ((U1 * U1,),), order=5, lattice_copies=_COPIES
+        )
+        terms = [offcentre_terms(m, t, a, sq, se) for m, t, a, sq, se, _ in specs]
+        counts = [s[5] for s in specs]
+
+        def expect(index: int, flip: bool) -> float:
+            """Return ``E_u[prod_j p_j(+-u)^n_j]`` with ``p`` = ``pa`` or ``pj``."""
+
+            def f(u: float) -> float:
+                """Return the lot integrand at ``u``."""
+                value = 1.0
+                for j, (pair, n) in enumerate(zip(terms, counts, strict=True)):
+                    value *= pair[index](-u if flip and j == 1 else u) ** n
+                return value
+
+            return simpson(lambda z: normal_pdf(z, 1.0) * f(U1 * z), -9.0, 9.0, 120)
+
+        p_acc, p_joint = expect(0, False), expect(1, False)
+        p_conf = 1.0
+        for (m, t, _a, sq, _se, _n), n in zip(specs, counts, strict=True):
+            p_conf *= (
+                _PHI((t[1] - m) / math.sqrt(sq)) - _PHI((t[0] - m) / math.sqrt(sq))
+            ) ** n
+        w = windows(got)
+        self.assertAlmostEqual(got.probability_accept, p_acc, delta=w["acc"])
+        self.assertAlmostEqual(got.accept_and_all_conforming, p_joint, delta=w["joint"])
+        self.assertAlmostEqual(got.probability_all_conforming, p_conf, delta=w["conf"])
+        self.assertAlmostEqual(got.consumer_risk, p_acc - p_joint, delta=w["consumer"])
+        self.assertAlmostEqual(got.producer_risk, p_conf - p_joint, delta=w["producer"])
+        # the lot with the sign of u flipped for the second group differs
+        flipped = expect(0, True)
+        self.assertGreater(abs(flipped - p_acc), 5.0 * w["acc"])
+        self.assertEqual((got.groups, got.items, got.rank), (2, 5, 1))
+
+
 class RefusalCase(unittest.TestCase):
     """Check every refusal before any lattice call is needed."""
 
@@ -612,6 +722,7 @@ class RefusalCase(unittest.TestCase):
         self.refused([self.one], ((math.inf,),))
         self.refused([self.one], ((-math.inf,),))
         self.refused([self.one], ((True,),))
+        self.refused([self.one], ((10**400,),))
         self.refused([self.one], (("a",),))
         self.refused([self.one], 3.0)
         self.refused([self.one], ())

@@ -241,20 +241,28 @@ def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
         )
     ):
         raise ValueError(f"error_covariance_shared must be a {size} by {size} matrix")
+    rows: list[list[float]] = []
     for row in matrix:
+        values: list[float] = []
         for v in row:
             if isinstance(v, bool) or not isinstance(v, (int, float)):
                 raise ValueError("error_covariance_shared must hold real numbers")
-            if not math.isfinite(v):
+            try:
+                x = float(v)
+            except OverflowError:
+                raise ValueError("error_covariance_shared must be finite") from None
+            if not math.isfinite(x):
                 raise ValueError("error_covariance_shared must be finite")
+            values.append(x)
+        rows.append(values)
     # work on the matrix divided by its largest absolute entry, so that the
     # symmetry test is relative to the scale of the matrix and an entry near
     # the largest float cannot overflow in the averaging
-    big = max(abs(v) for row in matrix for v in row)
+    big = max(abs(v) for row in rows for v in row)
     if big == 0.0:
         return []
     sym = symmetrize(
-        [[v / big for v in row] for row in matrix], name="error_covariance_shared"
+        [[v / big for v in row] for row in rows], name="error_covariance_shared"
     )
     work = [list(r) for r in sym]
     scale = max(abs(work[i][i]) for i in range(size))
@@ -465,7 +473,8 @@ def polytope_lot_risks_shared_error(
     if rank > _MAX_RANK:
         raise ValueError(
             f"the shared error must have rank at most {_MAX_RANK}: a tensor rule "
-            "needs order**rank single-item calls"
+            "needs order**rank quadrature nodes, each costing one single-item "
+            "call per group"
         )
     calls = len(groups) * (order**rank + (order - 1) ** rank) if rank else 0
     if calls > _MAX_CALLS:

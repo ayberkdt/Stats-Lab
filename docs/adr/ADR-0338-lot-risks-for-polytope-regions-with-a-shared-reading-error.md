@@ -43,7 +43,8 @@ here. The pivoted Cholesky factorisation is classical and was not read.
    are smooth and not polynomial, so the rule is not exact and no bound is
    claimed.
 4. **Limits.** The rank of `Su` is at most 3 and the number of single-item
-   calls, `G (order**r + (order - 1)**r)` for `G` groups, is at most 1000, because the cost of a tensor rule grows as
+   calls, `G (order**r + (order - 1)**r)` for `G` groups, is at most 1000,
+   because the cost of a tensor rule grows as
    `order**r` and each call costs from a fraction of a second to seconds; the
    dimension `k` of the items is not limited by this. `order` is 2 to 30.
    Refusals are `ValueError` with a message that says what was refused. With
@@ -59,7 +60,9 @@ here. The pivoted Cholesky factorisation is classical and was not read.
 
 ## Consequences
 
-- The cost is `G (order**r + (order - 1)**r)` single-item evaluations (`G` groups), which is seconds to minutes for two or three components; the lattice
+- The cost is `G (order**r + (order - 1)**r)` single-item evaluations (`G`
+  groups), which is seconds to minutes for two or three components; the
+  lattice
   parameters are those of the single-item routine.
 - A shared error with a different law, a correlation of the true values between
   items (an exchangeable correlation with polytope regions) and non-convex
@@ -104,7 +107,12 @@ numbers below come from the commands run for this change.
 - A seeded simulation of 25000 whole lots (seed 20261203) agrees with order 8
   within four Monte Carlo standard errors for `P(accept)`, `P(conform)` and the
   consumer's risk.
-- A shared variance of 1e300 and of 1.7e308 (order 2) gives rank 1 and `P(accept)` below 1e-12, not the result for no shared error; a matrix is divided by its largest absolute entry before the symmetry test, so `((1e-12, 9e-13), (0, 1e-12))`, `((1e-8, 9e-13), (0, 1e-8))` and `((1e12, 9e11), (0, 1e12))` are refused as not symmetric. Seventeen groups at order 30 in one direction (1003 calls) are refused.
+- A shared variance of 1e300 and of 1.7e308 (order 2) gives rank 1 and
+  `P(accept)` below 1e-12, not the result for no shared error; a matrix is
+  divided by its largest absolute entry before the symmetry test, so `((1e-12,
+  9e-13), (0, 1e-12))`, `((1e-8, 9e-13), (0, 1e-8))` and `((1e12, 9e11), (0,
+  1e12))` are refused as not symmetric. Seventeen groups at order 30 in one
+  direction (1003 calls) are refused.
 - Refusals: a matrix of the wrong size, not symmetric, not positive
   semidefinite, with `nan` or infinite entries or a boolean, an order outside
   2 to 30, a rank of 4, order 10 and 11 in three directions, unlike dimensions,
