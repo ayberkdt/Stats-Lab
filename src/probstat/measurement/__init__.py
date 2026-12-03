@@ -213,6 +213,11 @@ from .attitude_interpolation import (
     rotation_vector_of,
     slerp,
 )
+from .attitude_second_order import (
+    SecondOrderAttitude,
+    interpolate_attitude_second_order,
+    squad_attitude_second_order,
+)
 from .attitude_squad import (
     SquadAttitude,
     rotate_squad,
@@ -1873,6 +1878,9 @@ __all__ = [
     "rotate_interpolated",
     "rotation_vector_of",
     "slerp",
+    "SecondOrderAttitude",
+    "interpolate_attitude_second_order",
+    "squad_attitude_second_order",
     "SquadAttitude",
     "rotate_squad",
     "squad",
