@@ -15281,7 +15281,348 @@ slope.lr_statistic_slope  # 17.1994
 slope.variance(1.0)  # 2.31415
 ```
 
-## 203. How the numbers in this guide are checked
+## 203. Correlated non-Gaussian input posteriors through a Gaussian copula
+
+The sparse grids of sections 151, 165 and 195 propagate independent inputs
+of the normal, uniform, gamma, Student t, beta and lognormal kinds, and
+`propagate_correlated_sparse_grid` propagates correlated Gaussian inputs. Inputs
+with such marginal posteriors that depend on each other are propagated by
+`propagate_copula_sparse_grid(model, inputs, correlation, level)`, with
+`correlation` the correlation matrix `R` of a Gaussian copula [EQ-MEAS-GUM-141].
+With `w` standard normal and `L` the Cholesky factor of `R`, the scores
+`z = L w` have correlation `R`, and the input `i` is `x_i = F_i^-1(Phi(z_i))`,
+so the copula keeps every marginal law exactly (the rule approximates its
+moments) and the dependence is that of the Gaussian copula and no other
+[EQ-MEAS-GUM-140]. The matrix `R` is the correlation of the normal scores, not
+the Pearson correlation of the inputs: for the gamma and beta inputs below at
+`r = 0.6` the inputs have Pearson correlation 0.585 (0.584608 from a tensor
+Gauss-Hermite rule built from the distribution classes). The inverse distribution functions are the
+`quantile` and `isf` of the existing distribution classes. A Student t input
+needs more than two degrees of freedom because its variance must be finite (with
+`2 < nu <= 4` moments of order `nu` and above do not exist, yet the rule still
+returns a number). A matrix that is not square of the
+size of the inputs, not symmetric, not of unit diagonal, not finite or not
+positive definite (a squared Cholesky pivot of at most `1e-10`) is refused. The
+rule is the Smolyak rule of the independent standard normal variables `w`, so
+it integrates exactly every polynomial in `w` of total degree up to `2 L + 1`.
+That makes a polynomial model of the inputs exact **only when every input is
+normal**: the gaussian line below is exact at level 2 for the product of two
+correlated normal inputs (mean 2.3). For any other marginal the map
+`F^-1(Phi(z))` is not a polynomial in `z`, the rule is an approximation, and its
+error is measured by comparing levels. The gamma input with the beta input below
+has the mean of their product within a relative error of 4.2e-4 (absolute
+8.5e-4) of the converged value at level 2 and within a relative error of 1.8e-9
+at level 8, the product of two distribution functions needs
+level 12 for 5e-5, and the variance of a bounded uniform input converges slowly
+(3.6e-5 at level 12). With `R = I` the rule reproduces the independent modules
+for normal and lognormal inputs and differs from them for the others: for
+uniform, gamma and beta inputs the independent rules are exact for polynomial
+models and this one is not, and for a Student t input both are approximations.
+
+A rank correlation is the quantity a Gaussian copula controls, and it does not
+depend on the marginals: two inputs with correlation `r` of their scores have
+Spearman's rho `(6 / pi) asin(r / 2)` [EQ-MEAS-GUM-142], which is 0.683 for
+`r = 0.7`, `copula_correlation_from_spearman` inverts it, and the Pearson
+correlation of the inputs themselves depends on the marginals and is not given
+in closed form here. Only the Gaussian copula is provided: a Student t or an
+Archimedean copula and tail dependence are not.
+
+```python
+from probstat.uq import (
+    BetaPosterior,
+    GammaPosterior,
+    NormalPosterior,
+    copula_correlation_from_spearman,
+    copula_spearman_rho,
+    propagate_copula_sparse_grid,
+)
+
+inputs = [GammaPosterior(3.0, 0.5), BetaPosterior(2.0, 5.0, 0.0, 4.0)]
+corr = [[1.0, 0.6], [0.6, 1.0]]
+product = lambda a, b: a * b
+coarse = propagate_copula_sparse_grid(product, inputs, corr, 2)
+fine = propagate_copula_sparse_grid(product, inputs, corr, 8)
+independent = propagate_copula_sparse_grid(product, inputs, [[1.0, 0.0], [0.0, 1.0]], 8)
+normals = [NormalPosterior(1.0, 0.5), NormalPosterior(2.0, 1.0)]
+gaussian = propagate_copula_sparse_grid(product, normals, corr, 2)
+fine.mean  # 2.03774
+coarse.mean - fine.mean  # -0.000853146
+independent.mean  # 1.71429
+fine.standard_deviation  # 2.11091
+gaussian.mean  # 2.3
+fine.evaluations  # 281
+copula_spearman_rho(0.7)  # 0.682911
+copula_correlation_from_spearman(0.5)  # 0.517638
+```
+
+## 204. A cubic term per channel in the matrix-gain calibration
+
+A response that bends twice, or a quadratic correction that is not enough over a wide range, needs a cubic term. The model is `y = G x + Q(x) + C(x) + b + e` with `Q` a sum over a stated list of index pairs (`full_quadratic_terms`, `square_terms`) and `C_j(x) = sum_s d_js x_a x_b x_c` over a stated list of index triples `a <= b <= c`, the same lists for every channel and coefficients that differ by channel; `full_cubic_terms(q)` lists every triple and `cube_terms(q)` the pure cubes. The model is linear in `(G, c, d, b)`, so `cubic_gain_fit` is least squares on the design `(x, monomials, 1)` with the covariance `Se kron (X'X)^-1` of the stacked coefficients [EQ-MEAS-CAL-100]. A design whose columns are not independent is refused by a stated rule: with the columns scaled to unit norm, the Cholesky pivot of each column is the squared sine of its angle to the span of the earlier columns and must exceed `rank_tolerance` (1e-12 by default), which is how too few distinct standards for the terms shows itself; `min_pivot` reports the smallest. With no cubic term the fit is `quadratic_gain_fit`.
+
+`cubic_gain_inverse_prediction` recovers `x` from a new reading by Newton iteration on the weighted least-squares condition and returns the first-order covariance by the implicit-function theorem, `Jt cov(theta) Jt' + M Se0 M'` [EQ-MEAS-CAL-101]. A cubic in one channel can be non-monotone, so a reading can be produced by more than one `x`. The function therefore scans a grid over the calibrated range of the fit, starts Newton from the best grid basins and from the linear start, and keeps the converged runs inside the range [EQ-MEAS-CAL-102]. Two points fit equally well when their objectives differ by no more than a few times an error bound of the objective itself (at rounding level for the default `tolerance`, growing as `tolerance` squared when it is loosened), not by a fraction of the size of the readings; the estimate is the equal-fit point nearest the start (the linear inverse of `G` and `b`, or a stated `start`), the others are `alternatives`, local minima with a larger residual are `worse_minima`, and for `p = q` a minimum with a non-zero residual is reported as such and not as a root (`reproduces_reading`). `unique` is true only when the scan ran, the estimate is in the calibrated range and its run converged, no other equal point was found, Newton was started from every basin of the grid (`grid_basins`, `scan_starts`; `n_starts` limits the number of starts), every run converged, the grid has at least five points per quantity (so never for 7 to 9 quantities, where it has 4, 3 and 3), and the estimate reproduces the reading when `p = q`; `note` states each condition that fails. The step of the iteration is measured in units of the calibrated width of each quantity, so the answer does not depend on the units of `x`. The covariance belongs to the returned point and says nothing about the others, and the scan finds the roots whose basins the grid separates, so two roots closer than a grid cell can be missed whatever the flags say. In the example the curve `x^3 - 3 x` is fitted on [-2, 1.2]; a reading of 1.9 has two roots in that range and a third at 1.98881 outside it, which is not searched for.
+
+```python
+from probstat.measurement import (
+    cube_terms,
+    cubic_gain_fit,
+    cubic_gain_inverse_prediction,
+    full_cubic_terms,
+)
+
+standards = [-2.0 + 3.2 * k / 12 for k in range(13)]
+readings = [x**3 - 3 * x for x in standards]
+fit = cubic_gain_fit(standards, readings, cube_terms(1), error_covariance=[[1e-4]])
+two = cubic_gain_inverse_prediction(fit, [1.9], [[1e-4]])
+other = cubic_gain_inverse_prediction(fit, [1.9], [[1e-4]], start=[-1.3])
+len(full_cubic_terms(2))  # 4
+fit.gain[0][0]  # -3.00000
+fit.cubic[0][0]  # 1.00000
+two.x[0]  # -0.811401
+two.alternatives[0][0]  # -1.17740
+len(two.alternatives)  # 1
+two.unique  # False
+two.reproduces_reading  # True
+two.grid_basins  # 3
+two.in_range  # True
+two.u_x[0]  # 0.0107522
+other.x[0]  # -1.17740
+other.u_x[0]  # 0.00949404
+```
+
+## 205. Universal-inference e-processes for a gamma rate and a negative binomial mean
+
+A rate measured by waiting times that follow a gamma law with a known shape `k` (the time to `k` events, a summed exposure), and the mean of an overdispersed count with a known negative binomial size `r`, are tested with the same running likelihood ratio of universal inference as the Poisson and exponential rates. The gamma density `lambda^k x^(k-1) exp(-lambda x) / Gamma(k)` has the kernel `lambda^k exp(-lambda x)`, the kernel of section 181 with the event count `k` per reading, so `gamma_rate_e_process` reuses that routine and shape 1 is the exponential process [EQ-MEAS-PLAN-120]. For the counts, the probability `Gamma(x + r) / (x! Gamma(r)) p^r (1 - p)^x` has the kernel `p^r (1 - p)^x`; the mean `mu = r (1 - p) / p` falls as `p` rises, so the null `mu <= mu_0` is `p >= r / (r + mu_0)` and its likelihood maximiser is the larger of `r n / (r n + S_n)` and that boundary [EQ-MEAS-PLAN-121]. Each process has a plug-in numerator (the Gamma or Beta posterior mean, the default) and a mixture numerator (the product of the predictive laws), and a simple null or either one-sided null. Ville's inequality bounds the chance of ever reaching `1 / alpha` by `alpha` at every parameter of the null; the guide and the tests treat the bound as checked by simulation, quadrature and enumeration, not as proved here.
+
+`simulate_gamma_nb_study` draws seeded sequences and reports the crossing rate with its standard error, the mean first crossing time, the share of sequences that had crossed by chosen reading counts and the reading counts by which chosen shares had crossed, which is the stopping-time distribution [EQ-MEAS-PLAN-122].
+
+```python
+from probstat.design import (
+    exponential_log_e_process,
+    gamma_rate_e_process,
+    gamma_rate_log_e_process,
+    negative_binomial_e_process,
+    negative_binomial_log_e_process,
+    simulate_gamma_nb_study,
+)
+
+waits = [0.9, 1.4, 0.6, 1.1, 0.5, 0.8, 0.7, 1.2]
+rate = gamma_rate_e_process(waits, shape=3.0, null_rate=1.0, alternative="greater")
+rate.stop_index  # 4
+rate.anytime_p_value  # 5.11468e-05
+rate.log_e_values[-1]  # 9.88081
+gamma_rate_log_e_process(waits, 1.0, shape=3.0)[-1]  # 9.88081
+gamma_rate_log_e_process(waits, 1.0, shape=3.0, numerator="mixture")[-1]  # 9.38138
+gamma_rate_log_e_process(waits, 3.0, shape=1.0)[-1]  # 5.54903
+exponential_log_e_process(waits, 3.0)[-1]  # 5.54903
+counts = [3, 5, 2, 6, 4, 7, 3, 5]
+nb = negative_binomial_e_process(counts, size=3.0, null_mean=2.0, alternative="greater")
+nb.stop_index  # 6
+nb.anytime_p_value  # 0.0176163
+negative_binomial_log_e_process(counts, 2.0, size=3.0, alternative="greater")[
+    -1
+]  # 4.03893
+negative_binomial_log_e_process(counts, 2.0, size=3.0, alternative="less")[
+    -1
+]  # -0.426828
+study = simulate_gamma_nb_study("gamma", 2.0, 1.5, 1.0, 100, replications=400, seed=3)
+study.rejection_rate  # 1
+study.stop_quantiles  # (9.0, 16.0, 27.0, 43.0, 63.0)
+```
+
+## 206. How a posterior quantile moves when the prior or the likelihood is power scaled
+
+Section 141 differentiates the posterior mean and covariance along a perturbation direction. A quantile is not a function of those moments: the `p`-quantile `q_p` solves `F(q_p) = p`, and under the perturbation `pi (1 + e (u - E u))` the distribution function at a fixed `x` moves by `e Cov(1{theta <= x}, u)`. Differentiating `F_e(q_e) = p` gives `d q_p / d e = - Cov(1{theta <= q_p}, u) / f(q_p)`, which needs the posterior density `f` at the quantile [EQ-MEAS-FUS-150]. The direction is `u = log p` for power scaling of the prior, `u = log L` for the likelihood, or a density ratio for a contamination, as in section 141.
+
+`power_scaling_quantile_sensitivity` takes draws (or weighted draws) of a scalar parameter with the log prior and the log likelihood at each draw and returns, for the prior and for the likelihood, the quantile, the density estimate, the bandwidth, `d F / d e`, the derivative of the quantile and its standard error. The density is a Gaussian kernel estimate with the bandwidth `0.9 min(s, IQR / 1.34) n_eff^(-1/5)` (a rule of thumb for a whole density, not tuned to a tail; the `bandwidth` argument overrides it). The standard error is a delta-method approximation for independent draws that includes the covariance, the density and the sample quantile itself [EQ-MEAS-FUS-151]. It leaves out the kernel bias of the density estimate, a relative `(h^2 / 2) f'' / f` that for a normal posterior is `-h^2 / (2 sd^2)` at the median and `+0.32 h^2 / sd^2` at the 0.9 quantile; at the rule's bandwidth the exact smoothed normal density is +1.30% at the 0.9 quantile with 1500 draws, +0.69% with 8000 and +0.10% with a million (the second-order formula gives +1.40% and +0.71% for the first two), because it falls like `n^(-2/5)`. In the block (8000 draws) the density 0.2931 is 2.2% below the exact 0.2997, and that gap is mostly sampling: the sample quantile 1.855 lies beyond the exact 1.848, where the exact density is 0.2951, and the kernel-smoothed density there is 0.2972, which is 1.4% above the printed 0.2931. The tilt `u = theta` is a check: every quantile of a normal posterior moves by the posterior variance. `perturbed_quantile` gives the quantile after an exact reweighting by a density ratio, the finite counterpart. The interval `estimate +- 1.96 se` under-covers: for the 0.9 quantile of a normal posterior it covers 0.9285 (Monte Carlo standard error 0.0058, 3.7 standard errors below 0.95) with 1500 draws, 0.933 with 1000 and 0.9315 with importance weights. Removing the bias raises the coverage with 1500 draws only to 0.9405, and using the true spread in place of the estimated error to 0.9425; the rest is the run-to-run variation of the estimated error (coefficient of variation 0.14). Treat the interval as a little too narrow when a 95% level matters, and do not read the simulation windows of the tests as a proof of the level. Autocorrelated draws are not covered: thin the chain first.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    perturbed_quantile,
+    power_scaled_normal_posterior,
+    power_scaling_quantile_sensitivity,
+    quantile_sensitivity,
+)
+
+# normal prior N(0, 2^2), six readings of noise sd 1.5 with mean 1.2
+post = power_scaled_normal_posterior(
+    prior_mean=0.0, prior_sd=2.0, noise_sd=1.5, observations=6, data_mean=1.2
+)
+rng = random.Random(7)
+draws = [rng.gauss(post.mean, post.sd) for _ in range(8000)]
+log_prior = [-0.5 * (t / 2.0) ** 2 for t in draws]
+log_like = [-0.5 * 6 * ((t - 1.2) / 1.5) ** 2 for t in draws]
+z90 = 1.2815515655446004
+post.mean + post.sd * z90  # 1.84754
+post.dmean + post.dsd * z90  # -0.126201
+res = power_scaling_quantile_sensitivity(draws, log_prior, log_like, 0.9)
+res.prior.quantile  # 1.855
+res.prior.density  # 0.2931
+res.prior.dquantile  # -0.1278
+res.prior.dquantile_se  # 0.005777
+res.likelihood.dquantile  # -0.2508
+res.likelihood.dquantile_se  # 0.01599
+tilt = quantile_sensitivity(draws, draws, 0.5)
+tilt.dquantile  # 0.3422
+post.sd**2  # 0.342857
+w = [math.exp(0.5 * v) for v in log_prior]
+perturbed_quantile(draws, w, 0.9)  # 1.789
+at15 = power_scaled_normal_posterior(
+    prior_mean=0.0,
+    prior_sd=2.0,
+    noise_sd=1.5,
+    observations=6,
+    data_mean=1.2,
+    power=1.5,
+)
+at15.mean + at15.sd * z90  # 1.78687
+```
+
+## 207. Lot risks when the regions are polytopes
+
+A lot of items whose tolerance region and acceptance region are convex
+polytopes `{x : A x <= c}` in `k` components has the same structure as a lot of
+boxes or ellipsoids: the lot is accepted when every item's reading lies in its
+acceptance polytope. When the items are independent, the events "item `i` is
+accepted", "item `i` conforms" and "item `i` is accepted and conforms" are
+independent across items, so the three lot probabilities are products of the
+three single-item probabilities of one item (powers, for identical items) and
+the consumer's and producer's risks are `P(accept) - P(accept and conform)` and
+`P(conform) - P(accept and conform)`; no inclusion and exclusion over the items
+is needed [EQ-MEAS-CONF-130]. `polytope_lot_risks` takes the groups of
+identical items as `PolytopeLotItem` objects with their `count`, evaluates one
+single-item risk per group with the lattice rule of `polyhedron_global_risks`
+and multiplies. The lattice reports a standard error for each single-item
+probability; the error of the lot probability `prod p_j^(n_j)` is propagated to
+first order (the delta method): each single-item error `e_j` is multiplied by
+`n_j p_j^(n_j - 1) prod_(i != j) p_i^(n_i)`, the derivative of the product, and
+`PolytopeLotRisks` carries these sums for the three probabilities and the sum
+of two of them for each risk [EQ-MEAS-CONF-131]. The factor matters for a lot of
+many items: the simple sum `n_j e_j` ignores it and overstates the error by
+about `1 / p^(n-1)`. These are first-order standard errors and not bounds,
+valid while `(n_j - 1) e_j` is small against `p_j`, and a risk well below its
+error is not resolved. Items must be independent: a shared
+batch effect or a shared calibration error across items is not supported and is
+not detected. A region may be unbounded (a half space or a wedge) but must have
+an interior; an empty region, or one without interior (tested by a
+Chebyshev-ball linear program with no limit on the number of faces), is
+refused when the group is built.
+
+```python
+from probstat.risk import Polyhedron, PolytopeLotItem, polytope_lot_risks
+
+tolerance = Polyhedron(((-1.0, 0.0), (0.0, -1.0), (1.0, 1.0)), (0.0, 0.0, 2.0))
+acceptance = tolerance.scaled(0.9, (2 / 3, 2 / 3))
+group = PolytopeLotItem(
+    tolerance,
+    acceptance,
+    (0.7, 0.6),
+    ((0.09, 0.03), (0.03, 0.09)),
+    ((0.02, 0.005), (0.005, 0.03)),
+    count=3,
+)
+lot = polytope_lot_risks([group], lattice_copies=4)
+single = polytope_lot_risks(
+    [
+        PolytopeLotItem(
+            tolerance,
+            acceptance,
+            (0.7, 0.6),
+            ((0.09, 0.03), (0.03, 0.09)),
+            ((0.02, 0.005), (0.005, 0.03)),
+        )
+    ],
+    lattice_copies=4,
+)
+lot.items  # 3
+lot.probability_accept  # 0.496113
+lot.probability_all_conforming  # 0.709975
+lot.consumer_risk  # 0.0341525
+lot.producer_risk  # 0.248015
+single.consumer_risk  # 0.0185991
+single.probability_accept**3  # 0.496113
+lot.error_consumer  # 8.10507e-05
+single.error_consumer  # 4.52081e-05
+```
+
+Three items of the triangle `x1 >= 0, x2 >= 0, x1 + x2 <= 2` with an acceptance
+triangle shrunk by 0.9 about the centroid have a consumer's risk of 0.0342 and a
+producer's risk of 0.248; the single item has 0.0186, and the lot's acceptance
+probability is the cube of the single item's.
+
+## 208. A frailty likelihood for groups of narrow intervals, by quadrature
+
+The closed form of the shared gamma frailty in section 156 writes the likelihood of a group as a signed sum of `2^m` exponentials, one for each subset of its `m` finite intervals [EQ-MEAS-TRC-070]. The terms cancel when the intervals are narrow, so the module refuses a group with more than sixteen finite-interval records and any group whose terms cancel by more than seven digits; on checks every 0.1 a group of six records is already refused. `quadrature_frailty_loglikelihood` computes the same quantity as an expectation over the frailty, `E[prod_j (S(a_j | Z) - S(b_j | Z))]`, and forms no signed sum. The factors of the exact and right-censored records and the lower ends of the intervals combine with the gamma density into a gamma density, so that only the interval factors `1 - exp(-z delta_j)` remain to be integrated, each written with `expm1` so that a narrow interval does not cancel; the mean of that product is taken by a Gauss rule for the gamma law of the group [EQ-MEAS-TRC-131]. `gamma_frailty_rule(theta, m)` returns the rule for the frailty itself: `m` nodes and weights, the nodes being the eigenvalues of a Jacobi matrix (classical, not read), exact for polynomials of degree up to `2 m - 1` [EQ-MEAS-TRC-130].
+
+The result carries an error estimate, the summed difference of the group log-likelihoods of the rules of `m` and `2m` nodes. The order doubles from 16 nodes until the estimate is below the tolerance (default 1e-10) and the call is refused when it is still above it at 256 nodes. The estimate is a heuristic about the rule of `m` nodes and not a bound on the one that is returned. The factors of the finite intervals are not absorbed into that gamma law (each behaves like `z delta_j`), so the order needed grows with the number of finite intervals: on single groups at `theta = 0.6` 8 to 20 narrow intervals need 16 to 32 nodes, 40 need 64, 80 need 128, 320 need 256 and 400 are refused at the default `max_order` of 256; wide intervals need more nodes than narrow ones. The largest order `max_order` is rounded down to `16 2^j` and the order returned is never above it.
+
+`fit_quadrature_frailty` maximizes the likelihood in `(log eta, log beta, log theta)` from three starts, with the scores of `quadrature_frailty_scores` [EQ-MEAS-TRC-132]: the scores in `log eta` and `log beta` are posterior means of the derivatives of the log record terms, and the score in `log theta` is a five-point difference of the quadrature log-likelihood, that approximates the derivative of the approximation (truncation `h^4 l^(5) / 30`, rounding about 1e-10 here), itself not the derivative of the exact likelihood. `converged` is `True` only if every score is below 1e-6, the information is positive definite, the variance is not at an edge of `[1e-5, 1e3]` and the error estimate at the solution is below the tolerance; a vanishing step is not convergence [EQ-MEAS-TRC-134]. When no positive variance beats the fit without frailty the maximum is reported at `theta = 0`, and `frailty_variance_slope` gives the slope of the log-likelihood in `theta` there, `sum_g (phi_g'' + phi_g'^2) / 2` at `z = 1`, which needs no quadrature: a positive slope says that some positive variance raises the likelihood and the boundary is not confirmed [EQ-MEAS-TRC-133]. In the block below the closed form refuses the sites, the quadrature evaluates them with 32 nodes, and the fit recovers the simulated truth `eta = 2`, `beta = 1.8`, `theta = 0.6` within its standard errors; the standard error of `log theta` is 0.373, so a variance is far less sharply determined than the scale and shape.
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    IntervalOotRecord,
+    fit_quadrature_frailty,
+    frailty_variance_slope,
+    frailty_weibull_loglikelihood,
+    gamma_frailty_rule,
+    quadrature_frailty_loglikelihood,
+)
+
+
+def bracket(t):
+    low = 0.0
+    for k in range(1, 60):
+        if t <= 0.1 * k:
+            return IntervalOotRecord(low, 0.1 * k)
+        low = 0.1 * k
+    return IntervalOotRecord(low, math.inf)
+
+
+# 16 sites of 12 instruments, checked every 0.1; each site has a gamma frailty
+# of variance 0.6 (simulated truth: eta = 2, beta = 1.8)
+rng = random.Random(3)
+groups = []
+for _ in range(16):
+    z = rng.gammavariate(1 / 0.6, 0.6)
+    groups.append(
+        [bracket(2.0 * (rng.expovariate(1.0) / z) ** (1 / 1.8)) for _ in range(12)]
+    )
+
+
+def closed_form_refuses(sites):
+    try:
+        frailty_weibull_loglikelihood(sites, 2.0, 1.8, 0.6)
+    except ValueError:
+        return True
+    return False
+
+
+rule = gamma_frailty_rule(0.6, 16)
+sum(w * z**2 for z, w in zip(rule.nodes, rule.weights))  # 1.6
+closed_form_refuses(groups)  # True
+like = quadrature_frailty_loglikelihood(groups, 2.0, 1.8, 0.6)
+like.loglik  # -683.537
+like.order  # 32
+like.error_estimate < 1e-10  # True
+fit = fit_quadrature_frailty(groups)
+fit.converged  # True
+fit.eta  # 1.97350
+fit.beta  # 1.87073
+fit.theta  # 0.617546
+fit.loglik  # -683.342
+fit.lr_statistic  # 84.7903
+fit.quadrature_error < 1e-10  # True
+math.sqrt(fit.covariance[2][2])  # 0.3730
+frailty_variance_slope(groups, 2.0, 1.8)  # 3593.17
+fit.survival(2.0)  # 0.451903
+```
+
+## 209. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -16722,7 +17063,7 @@ has not been made.
 - The standard error of `polyhedron_probability` and of the global risks is the spread of eight shifted copies of one lattice. It is a statistical estimate, not a bound: for a region with many oblique faces it can be several times smaller than the true error, and the risks of the order of 1e-4 are not resolved by the default 4093 points. Use `lattice_points=16381` and compare the two results.
 - The stopping rule treats the detection and false alarm probabilities as given constants of the measurement. They must be computed from the reading model for the same acceptance interval (and for the nonconforming items they depend on how far the item is from the limit), and the consumer's risk of the rule is then conditional on that simplification.
 - Sparse grids of correlated Gaussian and of gamma and Student t posteriors: the rule is exact for total degree `2 L + 1` only in the inputs of the normal, uniform and gamma families, and for a Gaussian joint posterior in the original variables; a Student t input is an approximation whose error falls slowly with the level for a heavy tail (error 2.6e-4 at level 12 for 5 degrees of freedom against 6.7e-6 at level 10 for 12), and the moments of order `nu` and above of a t input do not exist, so a model that needs them is not resolved at any level. Compare two levels before trusting a number.
-- The gamma and t inputs of `propagate_mixed_sparse_grid` are independent, and a correlated joint posterior must be Gaussian (`propagate_correlated_sparse_grid`); correlated gamma or t posteriors are not covered. A weight norm far above one (`weight_l1` 681 for 1433 evaluations at level 4 for six inputs) means cancellation among signed weights, and a negative weighted variance is returned as it is with a NaN standard deviation.
+- The gamma and t inputs of `propagate_mixed_sparse_grid` are independent, and a correlated joint posterior must be Gaussian (`propagate_correlated_sparse_grid`); correlated gamma or t posteriors go through a Gaussian copula (`propagate_copula_sparse_grid`, section 203), which is an approximation for them and not a rule that is exact for polynomials. A weight norm far above one (`weight_l1` 681 for 1433 evaluations at level 4 for six inputs) means cancellation among signed weights, and a negative weighted variance is returned as it is with a NaN standard deviation.
 - Estimating the covariance from replicates does not change the gain, only its
   covariance estimate and the reference law of the region: use the unbiased
   estimate (the maximum-likelihood covariance is too small by
@@ -17092,3 +17433,38 @@ has not been made.
 - The inverse Gaussian and the gamma frailty with the same variance give nearly the same likelihood for a small `theta` (their transforms differ by `-theta^2 H^3 / 6` in the logarithm), so a log-likelihood difference between the two fits is a description of one data set, not evidence for a law; the models are not nested and `compare_frailty_laws` makes no test.
 - The slope of a covariate-dependent variance is identified only when the covariate varies across the groups, and `a` is the log variance at `x = 0`: centre the covariate. Only the gamma law has a covariate-dependent variance here. In the block the fitted slope 2.01 and `variance(1.0)` 2.31 are from one seed and sit 1.8 standard errors above the simulated 0.9 and 1.23; over 100 sets of the same design the mean slope was 1.131 (Monte Carlo error 0.058) against 0.9 (seed 4242), so a slope estimate at 50 groups of four records is biased upward by about 0.23 (about 4 Monte Carlo errors; the standard error was calibrated, 0.576 against 0.559) and should not be read to better than that.
 - The marginal likelihood is refused for groups of about 10 or more interval records on checks every 0.5 (and the gamma one for about 7), however small the data set: split large lots or merge intervals.
+- A Gaussian copula with a polynomial model is exact only for normal inputs:
+  for gamma, beta, uniform and Student t inputs the rule is an approximation
+  that converges with the level and not at the rate of the independent rules, so
+  compare two or three levels (a bounded uniform input is the slowest, and the
+  result of `R = I` is not that of `propagate_mixed_sparse_grid`). The matrix
+  controls the correlation of the normal scores and the rank correlation, not
+  the Pearson correlation of the inputs (0.585 for the gamma and beta inputs of
+  section 203 at `r = 0.6`). A Student t input with `2 < nu <= 4` returns a
+  number although moments of order `nu` and above do not exist.
+- The correlation matrix is checked, not repaired: a singular matrix (a
+  correlation of one), an asymmetric one or one whose diagonal is not one is
+  refused, a boolean entry is a type error, and a Student t input with two or
+  fewer degrees of freedom is refused because its variance must be finite.
+- A cubic calibration curve that is not monotone over the calibrated range gives a reading with several roots: `cubic_gain_inverse_prediction` returns the one nearest the linear start and lists the others in `alternatives`, and the first-order covariance holds at the returned point only, so check `unique` (it is false when the scan was truncated by `n_starts`, did not converge, found the estimate outside the range, used fewer than five grid points per quantity, or ended at a minimum with a non-zero residual) and pass `start` when the intended branch is known; a root outside the calibrated range is not searched for.
+- Terms of high degree on a range far from zero give small pivots (1.4e-6 for a line, a cube and an offset on 13 equally spaced standards from 10 to 11): the fit is accepted but poorly conditioned, and centring the reference vectors first raises the pivots; a design whose smallest pivot is at or below `rank_tolerance` is refused.
+- The known shape or size is part of the model: a gamma process with the wrong `k` or a negative binomial process with the wrong `r` keeps its error bound only if the readings really have that shape or size; the tests do not examine a misspecified shape or size, so fix them from design knowledge, not from the readings being tested.
+- With a large size the prior of the negative binomial process has to scale with the size. With the default Beta(1, 1) prior the plug-in's first step puts the success probability at 1/2 while the data say it is near 1, so the e-value starts about `r log 2` below zero and the process is not useful (`r` 1e6, true mean 3 against 2, 100 readings, 300 sequences, seed 5: rejection rate 0 with the default prior and 0.99 with `a = r`). Validity is not affected, only power.
+- The negative binomial null is on the mean, but the likelihood is in the success probability, which falls as the mean rises: `alternative="greater"` (null `mu <= mu_0`) keeps the larger of the free success probability and `r / (r + mu_0)` as the null maximiser. Section 205 shows the same data giving 4.04 for `"greater"` and -0.43 for `"less"`.
+- The 95% interval of a quantile derivative covers only about 0.93 (0.9285 with 1500 draws, 3.7 Monte Carlo standard errors below 0.95): about half of the shortfall is the kernel bias and the rest is the variation of the estimated standard error from run to run. The standard error assumes independent draws and leaves out the kernel bias of the density at the quantile; thin a chain before using it, and treat the 0.05 and 0.95 quantiles of a small sample (a few thousand draws) as rough, because the kernel rule is made for the whole density, its relative bias is about +1.3% at the 0.9 quantile of a normal posterior with 1500 draws, and the derivative inherits it (it is divided by the density).
+- A quantile derivative is per unit of the perturbation parameter and first order: for a power of 1.5 instead of 1 use `perturbed_quantile` with the exact reweighting. In the gamma example of the tests (0.9 quantile, `a = 1.05`) the exact derivative predicts -0.0544 for an exact change of -0.0533, the difference 0.0011 being the second-order term; the estimated derivative predicts -0.0564, a further 0.0020 away, which is its sampling error (one standard error times the step is 0.0024).
+- A lot of `n` items is not `n` times the risk of one item: the acceptance and
+  conformance probabilities are powers, and the risks are differences of those
+  powers, so a producer's risk that is small for one item grows quickly with the
+  lot size. The reported error is `n p^(n-1)` times the single-item error
+  (first order), so it can be far below `n e`; a risk well below its error is
+  not resolved, and the remedy is to lower the single-item error `e` with
+  `lattice_points=16381` or more `lattice_copies`. The first-order error is a
+  linearisation and is not reliable when `(n - 1) e` is not small against `p`.
+- The routine assumes independent items. A shared batch effect (a common shift
+  of the true values) or a shared calibration error makes the products wrong,
+  and nothing in the call detects it; use `lot_global_risks` (boxes with an
+  exchangeable correlation) or `lot_risks_common_error` when the dependence is
+  of that kind.
+- A group of wide intervals converges slowly under the quadrature. Four intervals such as `(0, 6]`, `(1, 5]`, `(0, 3]` and `(2, 6]` need 128 nodes at `theta = 0.6` (a group of 12 narrow intervals needs 32, and the order grows with the number of intervals: 64 for 40, 128 for 80, 256 for 320, a refusal for 400), and two groups of two and three of them at `theta = 50` leave the error estimate at 1.43e-6 at 256 nodes, so the call is refused; for a few wide intervals the closed form of the shared gamma frailty is exact and cheaper. The error estimate is the difference of two orders, a heuristic about the lower rule that was larger than the true error in every case the tests examine, not a bound.
+- The score in `log theta` is a five-point difference of the quadrature log-likelihood, so a fit costs about five likelihood evaluations per score and about 3 s for 16 groups of 12 records on Python 3.12. A variance that runs to the upper edge of the search range (two groups of four identical records give `theta = 1e3`) is reported with `converged = False` and notes, not as an estimate; with groups of one record the variance is identified only through the shape of the marginal law (a Burr XII law for the Weibull baseline), weakly and by the parametric form, while groups of two or more records identify it through the dependence within a group. A tolerance below about 1e-13 cannot be met, because the estimate has a rounding floor of that size.

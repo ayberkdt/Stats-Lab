@@ -36,10 +36,11 @@ for a normal model.
 
 Derived here; no source is cited for the identities.
 
-Not provided: sensitivity of quantiles, of posterior predictive quantities not
-expressed as a function of the points, perturbations at ``e`` other than the
-exact reweighting, and draws that are autocorrelated (the standard errors
-assume independent draws, so thin the chain first).
+Not provided: posterior predictive quantities not expressed as a function of
+the points, perturbations at ``e`` other than the exact reweighting, and draws
+that are autocorrelated (the standard errors assume independent draws, so thin
+the chain first). The sensitivity of quantiles is in
+:mod:`probstat.measurement.posterior_quantile_sensitivity`.
 
 References:
     [EQ-MEAS-FUS-080], [EQ-MEAS-FUS-081], [EQ-MEAS-FUS-019].

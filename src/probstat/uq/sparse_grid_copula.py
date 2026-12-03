@@ -78,7 +78,7 @@ What is derived here, what is classical and not read, what was read: the
 Gaussian copula, the Cholesky factor, the orthant probability of a bivariate
 normal law and the Smolyak combination are classical and were not read; the
 composition of the maps, the exactness statement for polynomials in ``w``
-and its failure for non-normal marginals and the thresholds are derived here,
+and its failure for non-normal marginals and the thresholds are derived here;
 the Spearman relation is classical (EQ-MOD-COPULA-FIT-001) and re-derived
 here; no source was read for this module. Only the
 Gaussian copula is provided: other dependence structures (Student-t, Clayton,

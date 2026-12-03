@@ -64,7 +64,9 @@ Common pitfalls:
       its finite-interval records. The sum loses digits when the intervals
       are narrow, so a group with more than sixteen such records, or one
       whose terms cancel by more than seven digits, is refused with a message
-      and not evaluated with a silent loss of accuracy.
+      and not evaluated with a silent loss of accuracy. For groups of narrow
+      intervals :mod:`probstat.measurement.oot_frailty_quadrature` computes the
+      gamma likelihood by quadrature over the frailty.
     - A missed check is not a check that was not made: the policy with an
       imperfect check lengthens the cycle and raises the undetected time, so
       its cost rate is not that of a perfect check at a longer interval.

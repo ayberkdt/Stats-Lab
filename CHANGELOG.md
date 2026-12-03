@@ -2144,6 +2144,50 @@ the mathematics re-derived.
   item error and a seeded simulation of whole lots (ADR-0329, experimental,
   EQ-MEAS-CONF-120 to -122).
 - An inverse Gaussian shared frailty for interval-censored out-of-tolerance records, a comparison with the gamma frailty and a gamma frailty with a covariate-dependent variance (`measurement.oot_frailty_inverse_gaussian`, ADR-0330): the moments `E[Z^k exp(-s Z)]` of the inverse Gaussian law of mean one by a polynomial of positive coefficients evaluated in logarithms (`inverse_gaussian_frailty_moment`, `inverse_gaussian_frailty_density`), the marginal interval likelihood of a Weibull group, its scores and the maximum likelihood fit from three starts with the variance at the boundary when the data show no shared frailty, convergence decided from the scores, the information and the edges of the search range, and a boundary confirmed by the slope at zero variance (`inverse_gaussian_frailty_loglikelihood`, `inverse_gaussian_frailty_scores`, `fit_inverse_gaussian_frailty`, `InverseGaussianFrailtyFit`; equal to the integral over the frailty to 2e-15 and tending to `interval_weibull_loglikelihood` as the variance goes to zero), the gamma and the inverse Gaussian law fitted to the same records with their log-likelihoods and marginal survival and no test between them (`compare_frailty_laws`, `FrailtyLawComparison`), and a gamma frailty with `log theta_g = a + b x_g` (`gamma_frailty_covariate_loglikelihood`, `gamma_frailty_covariate_scores`, `fit_gamma_frailty_covariate`, `GammaFrailtyCovariateFit`; equal to the sum of the gamma group likelihoods and to the common-variance fit for `b = 0`), with EQ-MEAS-TRC-120 to EQ-MEAS-TRC-124.
+- Sparse-grid propagation of correlated non-Gaussian input posteriors in
+  `probstat.uq.sparse_grid_copula`: `propagate_copula_sparse_grid` and
+  `copula_sparse_grid_rule` take inputs with normal, uniform, gamma, Student t,
+  beta and lognormal marginal posteriors and a Gaussian copula with a
+  correlation matrix of the normal scores, not the Pearson correlation of the
+  inputs (0.585 for gamma `(3, 0.5)` and beta `(2, 5)` on `[0, 4]` at `r = 0.6`)
+  (`x_i = F_i^-1(Phi(z_i))` with `z` the Cholesky map of
+  independent standard normal variables, the inverse distribution functions
+  from the existing distribution classes, `copula_input_value`), with
+  `correlation_cholesky_factor` refusing a matrix that is not square of the
+  size of the inputs, not symmetric, not of unit diagonal, not finite or not
+  positive definite, and `copula_spearman_rho` and
+  `copula_correlation_from_spearman` for `rho_S = (6 / pi) asin(r / 2)` (the
+  same relation as `modeling.spearman_to_latent_correlation`, kept equal by a
+  test, because `uq` cannot import `modeling`); the
+  rule is exact for polynomials of the normal scores up to degree `2 L + 1`, so
+  a polynomial model of normal inputs reproduces
+  `propagate_correlated_sparse_grid` and `R = I` with normal and lognormal inputs
+  reproduces the independent rules, while for every other marginal it is an
+  approximation (the independent rules are exact for polynomial models of
+  uniform, gamma and beta inputs, not for a Student t input) whose error falls with the level (measured by level in
+  ADR-0331); only the Gaussian copula is provided (EQ-MEAS-GUM-140 to -142,
+  ADR-0331).
+- **A cubic term per channel in the multichannel gain model** (experimental, ADR-0332). `y = G x + Q(x) + C(x) + b` with a stated list of index triples for the cubic monomials (`measurement.calibration_gain_cubic.cubic_gain_fit`, with `full_cubic_terms` and `cube_terms`) is fitted by least squares with the covariance `Se kron (X'X)^-1` and a refusal of a design whose smallest Cholesky pivot is not above a stated threshold, and inverted by Newton iteration with the implicit-function covariance (`measurement.calibration_gain_cubic.cubic_gain_inverse_prediction`); a grid scan over the calibrated range reports the roots of equal fit, the root returned and whether the scan found no other (EQ-MEAS-CAL-100 to EQ-MEAS-CAL-102). Equal to `quadratic_gain_fit` and its inverse without cubic terms.
+- **Universal-inference e-processes for a gamma rate and a negative binomial mean** (experimental, ADR-0333). In `probstat.design.universal_inference_gamma_nb`: `gamma_rate_log_e_process`, `gamma_rate_e_process` and `gamma_rate_log_numerator` for a gamma reading with known shape (the kernel routine of the Poisson and exponential module with a real event count, so shape 1 is the exponential process) and `negative_binomial_log_e_process`, `negative_binomial_e_process` and `negative_binomial_log_numerator` for a count with known size and a mean null, each with a simple or one-sided null, a plug-in (conjugate posterior mean) or mixture numerator and the null maximiser in closed form; `simulate_gamma_nb_study`, seeded type I error, power and the stopping-time distribution. Not provided: an exact crossing recursion, a confidence sequence by inversion and an unknown shape or size.
+- **Posterior sensitivity of quantiles** (experimental, ADR-0334).
+  `measurement.posterior_quantile_sensitivity` gives the first-order derivative
+  of a posterior quantile along a perturbation direction from weighted draws,
+  `d q_p / d e = -Cov(1{theta <= q_p}, u) / f(q_p)` with a Gaussian kernel
+  density at the quantile (`quantile_sensitivity`,
+  `power_scaling_quantile_sensitivity`), the weighted quantile and its exact
+  reweighting (`weighted_quantile`, `perturbed_quantile`) and the default
+  bandwidth (`quantile_bandwidth`). The delta-method standard error is an
+  approximation for independent draws that ignores the kernel bias; its
+  95% interval covers about 0.93 in the measured cases, and autocorrelated
+  draws are not covered.
+- Lot risks for polytope regions: `risk.polytope_lot_risks`, `risk.PolytopeLotItem` and
+  `risk.PolytopeLotRisks`: the consumer's and producer's risks of a lot of
+  independent items whose tolerance and acceptance regions are convex polytopes
+  in any number of components, as products of the single-item probabilities of
+  `risk.polyhedron_global_risks` over the groups of identical items, with the
+  lattice standard errors propagated to first order and a refusal, by a
+  linear program for the inscribed ball, of a region without an interior (ADR-0335, experimental, EQ-MEAS-CONF-130 and -131).
+- A gamma shared frailty for groups of narrow interval-censored out-of-tolerance records, by quadrature over the frailty (`measurement.oot_frailty_quadrature`, ADR-0336): the Gauss rule of a gamma frailty of mean one from the eigenvalues of a shifted Jacobi matrix, checked against the raw moments and the Laplace transform of the gamma law; the marginal log-likelihood of groups as the mean of the interval factors `1 - exp(-z delta)` (written with `expm1`) over the gamma law that the exact and censored records leave, with an error estimate from the rules of `m` and `2m` nodes and a refusal when it stays above the tolerance, equal to the closed form of the shared gamma frailty where that accepts the group and to an adaptive integral over the frailty for groups of 8 to 20 narrow intervals that it refuses; the scores in `(log eta, log beta, log theta)` against the analytic scores and central differences, the slope of the log-likelihood at zero variance from the second-order expansion about the mean, and a maximum-likelihood fit from three starts with the boundary `theta = 0`, an order that doubles when the estimate at the solution is above the tolerance and a convergence report decided from the scores, the information, the edges of the search range and the estimate, recovering the truth within its standard errors on seeded groups of 12 records (experimental, derived here).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
