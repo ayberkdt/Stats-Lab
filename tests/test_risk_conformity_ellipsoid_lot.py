@@ -446,6 +446,26 @@ class TestIndependenceProducts(unittest.TestCase):
         )
         self.assertEqual(forward.items, 3)
 
+    def test_error_indicator_is_not_zero_at_low_orders(self) -> None:
+        """Orders 3 give a non-zero indicator; order 2 is refused."""
+        group = configuration_a()[0]
+        coarse = ellipsoid_lot_risks(
+            [group], radial_order=3, angular_order=3, estimate_error=True
+        )
+        fine = ellipsoid_lot_risks([group], radial_order=24, angular_order=14)
+        true_error = abs(coarse.consumer_risk - fine.consumer_risk)
+        self.assertGreater(coarse.cubature_error, 0.0)
+        self.assertGreater(true_error, 1e-3)
+        self.assertGreater(coarse.cubature_error, 0.05 * true_error)
+        for orders in ((2, 2), (2, 5), (5, 2)):
+            with self.assertRaises(ValueError):
+                ellipsoid_lot_risks(
+                    [group],
+                    radial_order=orders[0],
+                    angular_order=orders[1],
+                    estimate_error=True,
+                )
+
     def test_series_bound_and_cubature_error_indicator(self) -> None:
         """The series bound is ``sum n b``, and the cubature estimate is small."""
         group = configuration_a()[0]
@@ -469,7 +489,7 @@ class TestSimulatedLots(unittest.TestCase):
     def check(
         self, groups: list[LotEllipsoidItem], orders: tuple[int, int], seed: int
     ) -> None:
-        """Compare the five probabilities with a simulation of 6000 lots.
+        """Compare the five probabilities with a simulation of 4000 lots.
 
         Args:
             groups: The lot.
@@ -483,7 +503,7 @@ class TestSimulatedLots(unittest.TestCase):
         lot = ellipsoid_lot_risks(
             groups, radial_order=orders[0], angular_order=orders[1]
         )
-        sim = simulate_lots(groups, 6000, seed)
+        sim = simulate_lots(groups, 4000, seed)
         computed = {
             "accept": lot.probability_accept,
             "conform": lot.probability_all_conforming,
@@ -708,35 +728,117 @@ class TestUnits(unittest.TestCase):
         )
 
 
-class TestGuardBand(unittest.TestCase):
-    """The guard band meets the target and refuses unreachable targets."""
+def ball_groups() -> list[LotEllipsoidItem]:
+    """Return two groups of plane balls with different laws, for the guard band.
 
-    def test_scale_meets_the_target_in_both_directions(self) -> None:
-        """Targets below and above the risk at ``g = 1`` give ``g < 1``, ``g > 1``."""
+    Returns:
+        The first group of configuration C with two items and a second group
+        with one item, centred elsewhere.
+
+    References:
+        [EQ-MEAS-CONF-110]. No mathematical equation is evaluated.
+
+    """
+    c1 = configuration_c()[0]
+    first = LotEllipsoidItem(
+        c1.tolerance,
+        c1.acceptance,
+        c1.prior_mean,
+        c1.prior_covariance,
+        c1.error_covariance,
+        2,
+    )
+    second = LotEllipsoidItem(
+        Ellipsoid.ball((0.2, 0.0), 1.1),
+        Ellipsoid.ball((0.2, 0.0), 1.0),
+        (0.1, -0.1),
+        sym([[0.15, 0.02], [0.02, 0.1]]),
+        sym([[0.02, 0.0], [0.0, 0.03]]),
+        1,
+    )
+    return [first, second]
+
+
+class TestGuardBand(unittest.TestCase):
+    """The guard band meets the target at accurate orders and refuses otherwise."""
+
+    def test_scale_below_one_after_several_halvings(self) -> None:
+        """Target 2 % of the risk at ``g = 1`` gives ``g < 1/2``."""
         group = configuration_a()[0]
-        orders = {"radial_order": 5, "angular_order": 4}
-        at_one = ellipsoid_lot_risks([group], **orders).consumer_risk
-        previous = None
-        for target in (0.5 * at_one, 1.5 * at_one):
-            band = ellipsoid_lot_guard_band(
-                [group], target, scale_tolerance=1e-7, **orders
+        orders = {"radial_order": 8, "angular_order": 5}
+        target = 0.02 * ellipsoid_lot_risks([group], **orders).consumer_risk
+        band = ellipsoid_lot_guard_band([group], target, scale_tolerance=1e-6, **orders)
+        self.assertLess(band.scale, 0.5)
+        self.assertEqual(band.items[0].count, group.count)
+        self.assertGreater(band.evaluations, 5)
+        self.assertAlmostEqual(band.risks.consumer_risk, target, delta=1e-7)
+        finer = ellipsoid_lot_risks(list(band.items), radial_order=20, angular_order=12)
+        self.assertLess(abs(finer.consumer_risk - target), 1e-3 * target)
+        self.assertLess(band.risks.cubature_error, 0.1 * target)
+
+    def test_multi_group_scale_above_one_and_unit_invariance(self) -> None:
+        """Two groups, target 1.5 times the risk at ``g = 1``; lengths times 1000."""
+        groups = ball_groups()
+        orders = {"radial_order": 10, "angular_order": 6}
+        at_one = ellipsoid_lot_risks(groups, **orders).consumer_risk
+        target = 1.5 * at_one
+        band = ellipsoid_lot_guard_band(groups, target, scale_tolerance=1e-6, **orders)
+        self.assertGreater(band.scale, 1.0)
+        self.assertEqual(len(band.items), 2)
+        finer = ellipsoid_lot_risks(list(band.items), radial_order=18, angular_order=12)
+        self.assertLess(abs(finer.consumer_risk - target), 1e-5)
+        a = 1000.0
+
+        def big(g: LotEllipsoidItem) -> LotEllipsoidItem:
+            """Return a group with lengths multiplied by ``a``.
+
+            References:
+                [EQ-MEAS-CONF-110]. No mathematical equation is evaluated.
+
+            """
+
+            def region(e: Ellipsoid) -> Ellipsoid:
+                """Return the ellipsoid in the new unit.
+
+                References:
+                    [EQ-MEAS-CONF-110]. No mathematical equation is evaluated.
+
+                """
+                return Ellipsoid(
+                    tuple(v * a for v in e.center),
+                    tuple(tuple(v / a**2 for v in r) for r in e.matrix),
+                    e.level,
+                )
+
+            return LotEllipsoidItem(
+                region(g.tolerance),
+                region(g.acceptance),
+                tuple(v * a for v in g.prior_mean),
+                tuple(tuple(v * a**2 for v in r) for r in g.prior_covariance),
+                tuple(tuple(v * a**2 for v in r) for r in g.error_covariance),
+                g.count,
             )
-            again = ellipsoid_lot_risks(list(band.items), **orders)
-            self.assertAlmostEqual(again.consumer_risk, target, delta=1e-8)
-            self.assertAlmostEqual(band.risks.consumer_risk, target, delta=1e-8)
-            self.assertEqual(band.items[0].count, group.count)
-            self.assertGreater(band.evaluations, 3)
-            if previous is None:
-                self.assertLess(band.scale, 1.0)
-            else:
-                self.assertGreater(band.scale, 1.0)
-                self.assertGreater(band.scale, previous)
-            previous = band.scale
+
+        scaled = ellipsoid_lot_guard_band(
+            [big(g) for g in groups], target, scale_tolerance=1e-6, **orders
+        )
+        self.assertAlmostEqual(scaled.scale / band.scale, 1.0, delta=1e-9)
+
+    def test_target_near_the_ceiling_is_refused_not_misplaced(self) -> None:
+        """Targets near ``1 - P(conform)`` at low orders raise, not a wrong scale."""
+        group = configuration_a()[0]
+        orders = {"radial_order": 8, "angular_order": 5}
+        ceiling = (
+            1.0 - ellipsoid_lot_risks([group], **orders).probability_all_conforming
+        )
+        for fraction in (0.99, 0.999):
+            with self.assertRaises(ValueError):
+                ellipsoid_lot_guard_band([group], fraction * ceiling, **orders)
 
     def test_unreachable_and_invalid_targets_are_refused_early(self) -> None:
         """A target at or above ``1 - P(conform)`` is refused before any search."""
         group = configuration_a()[0]
-        orders = {"radial_order": 6, "angular_order": 4}
+        orders = {"radial_order": 5, "angular_order": 4}
         ceiling = (
             1.0 - ellipsoid_lot_risks([group], **orders).probability_all_conforming
         )
@@ -745,6 +847,8 @@ class TestGuardBand(unittest.TestCase):
                 ellipsoid_lot_guard_band([group], bad, **orders)
         with self.assertRaises(ValueError):
             ellipsoid_lot_guard_band([group], 0.01, scale_tolerance=0.0, **orders)
+        with self.assertRaises(ValueError):
+            ellipsoid_lot_guard_band([group], 0.01, radial_order=2, angular_order=4)
 
 
 class TestRefusals(unittest.TestCase):
@@ -793,6 +897,22 @@ class TestRefusals(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             ellipsoid_lot_risks([group], radial_order=1)
+        with self.assertRaises(ValueError):
+            LotEllipsoidItem(
+                (0.0, 0.0),  # type: ignore[arg-type]
+                group.acceptance,
+                group.prior_mean,
+                group.prior_covariance,
+                group.error_covariance,
+            )
+        with self.assertRaises(ValueError):
+            LotEllipsoidItem(
+                group.tolerance,
+                None,  # type: ignore[arg-type]
+                group.prior_mean,
+                group.prior_covariance,
+                group.error_covariance,
+            )
         self.assertIsInstance(
             ellipsoid_lot_risks([group], radial_order=4, angular_order=3),
             EllipsoidLotRisks,

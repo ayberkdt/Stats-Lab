@@ -46,8 +46,14 @@ regions and its use for a guard band are derived here.
    is at most one), a cubature error indicator that repeats the rule with three
    quarters of the nodes per axis for the whole lot, and the guard band: a
    bracket from `g = 1` by doubling or halving and Brent's method with a
-   tolerance relative to the bracket, refusing a target at or above
-   `1 - P(conform)` before any search.
+   tolerance of `scale_tolerance` times the upper end of the final bracket
+   `[g / 2, g]`, refusing a target at or above `1 - P(conform)` before any
+   search. The search works on the computed risk, and a fixed-order cubature
+   that loses accuracy for wide regions could return a wrong scale near the
+   ceiling (found in review: configuration A, orders (8, 5), 0.99 of the
+   ceiling gave 6.84, the true scale being below 4). The cubature indicator is
+   therefore evaluated at every doubling and at the result, and the search is
+   refused when it exceeds 10 % of `min(target, ceiling - target)`.
 4. **Scale-free tolerances.** The guard band scale is a ratio and its tolerance
    is relative; the series and cubature tolerances are those of the single-item
    routine (relative). The risks do not change when all lengths are multiplied
@@ -55,9 +61,12 @@ regions and its use for a guard band are derived here.
 
 ## Consequences
 
-- The lot risks are differences of products, so their accuracy is absolute and
-  that of the single-item cubature; a risk far below the cubature error is not
-  resolved. For a narrow reading error relative to the region the orders must
+- The lot risks are differences of products, so their accuracy is absolute;
+  the cubature error of a lot risk is at most the sum of `count` times the
+  single-item error over the groups (orders (6, 4), configuration A: 9.13e-3
+  for one item, 1.50e-2 for the lot of three, in the review), and the
+  `cubature_error` indicator, which needs orders of at least 3, tracks it. A
+  risk far below it is not resolved. For a narrow reading error relative to the region the orders must
   be raised, as for the single item (configuration A below differs from the
   result at orders (24, 14) by 4.8e-6 at orders (12, 8), and from that at (20,
   12) by 1.6e-7 at (16, 10)).
@@ -92,14 +101,14 @@ another route):
 - Cubature indicator: for configuration A the indicator is 4.66e-6 and the
   difference to orders (20, 12) is 1.6e-7 in both risks; the test asserts the
   indicator below 1e-4 and the difference below 1e-6.
-- Simulation (seeded, 6000 lots, never an expected value): configuration A
+- Simulation (seeded, 4000 lots, never an expected value): configuration A
   (three plane items, correlated process and reading errors; consumer's risk
-  0.04911 against 0.04717, producer's 0.25399 against 0.25583), B (two items
-  in three components with correlated errors; 0.02271 against 0.02433 and
-  0.17980 against 0.18567) and C (two plane items and one in three components;
-  0.01072 against 0.00900 and 0.19807 against 0.19917); all fifteen
+  0.04911 against 0.04750, producer's 0.25399 against 0.25175), B (two items
+  in three components with correlated errors; 0.02271 against 0.02575 and
+  0.17980 against 0.18500) and C (two plane items and one in three components;
+  0.01072 against 0.00975 and 0.19807 against 0.19825); all fifteen
   probabilities (accept, conform, joint, consumer, producer for each
-  configuration) are within 1.85 standard errors; the test requires four.
+  configuration) are within 1.4 standard errors; the test requires four.
 - Monotone sequence (configuration A, orders (8, 5)): at `g = 1.5, 1.25, 1,
   0.8, 0.6` the consumer's risk is 0.1610, 0.0999, 0.0454, 0.0167, 0.00365 and
   the producer's 0.00336, 0.0966, 0.2503, 0.4027, 0.5456, strictly monotone.
@@ -115,15 +124,28 @@ another route):
   probabilities tightly and the risks only loosely.
 - Units: lengths times 1000 change the consumer's and producer's risks by
   relative -5.9e-14 and -1.3e-14.
-- Guard band (configuration A, orders (5, 4), `scale_tolerance` 1e-7): the
-  targets half and one and a half times the risk at `g = 1` give `g = 0.8325`
-  (11 evaluations) and `g = 1.1402` (9 evaluations) whose recomputed lot
-  consumer's risk equals the target to 1e-8 (0.0170655 and 0.0511964); the
-  ceiling `1 - P(conform)` is 0.3469 at orders (5, 4) and a target at it, above it, 1, 0, a
-  negative one, nan and infinity are refused, and a zero `scale_tolerance` is
-  refused.
+- Guard band, at orders where the cubature error is small (the first version
+  of the test used orders (5, 4), where it is about 1e-2, and checked only
+  self-consistency): configuration A, orders (8, 5), target 2 % of the risk at
+  `g = 1` (9.08e-4) gives `g = 0.4716` after several halvings (11
+  evaluations, indicator 1.2e-5) and the risk recomputed at orders (20, 12)
+  is 7.9e-7 from the target; two groups of plane balls, orders (10, 6), target
+  1.5 times the risk at `g = 1` (0.00921) gives `g = 1.04711` (8 evaluations),
+  recomputed at orders (18, 12) 4.3e-7 from the target, and the same lot with
+  lengths times 1000 gives the same scale to relative 3.3e-14. Targets of 0.99
+  and 0.999 of the ceiling `1 - P(conform) = 0.3469` for configuration A at
+  orders (8, 5) are refused (indicator 0.0768 at scale 2). A target at the
+  ceiling, above it, 1, 0, a negative one, nan and infinity are refused, as
+  are a zero `scale_tolerance` and a radial order of 2. The ceiling does not
+  depend on the cubature orders.
+- Indicator at low orders: for configuration A at orders (3, 3) with
+  `estimate_error` the indicator is 0.110 against a true difference 0.0177 to
+  orders (24, 14); orders below 3 with `estimate_error` are refused (before the
+  review the indicator was exactly 0 at orders 2 and 3, with a true error of
+  0.0924 at (2, 2)).
 - Refusals: an empty lot, an entry that is not a `LotEllipsoidItem`, a count of
   0, -1, `True` or 2.0, regions of different dimension, a prior mean of the
-  wrong length, a non-positive-definite covariance and an order below 2.
-- Python 3.11 (unittest) and 3.12 (pytest) both pass; the guide block gives the
-  same six digits under both.
+  wrong length, a non-positive-definite covariance, a tolerance or acceptance
+  region that is not an `Ellipsoid` and an order below 2.
+- Python 3.11, 3.12 (pytest) and 3.13 (unittest) all pass; the guide block
+  gives the same six digits under 3.11 and 3.12.

@@ -49,7 +49,11 @@ multiplied by a common factor ``g``. They grow with ``g``, so the event
 is non-decreasing in ``g``, from 0 at ``g -> 0`` to ``1 - P(conform)`` at
 ``g -> infinity``; the factor that meets a target is found by bracketing and
 Brent's method [EQ-MEAS-CONF-111]. A target that is not below
-``1 - P(conform)`` is refused before any search.
+``1 - P(conform)`` is refused before any search. A target close to that
+ceiling needs regions much wider than the reading law, where a fixed-order
+cubature is inaccurate and can overshoot the ceiling; the search then
+evaluates the cubature indicator and refuses when it is large against the
+target (it does not return a scale found on an inaccurate risk).
 
 *What the tests check.* ``tests/test_risk_conformity_ellipsoid_lot.py``
 compares the lot probabilities of circles and spheres with isotropic laws
@@ -58,8 +62,10 @@ lot risks with the powers of single-item results, with a seeded simulation of
 whole lots for three configurations (one with correlated errors and one
 with unlike items), with inscribed and circumscribed boxes evaluated by
 :func:`probstat.risk.lot_global_risks`, the monotone effect of shrinking the
-acceptance ellipsoids, the guard band by recomputing the risk at its scale,
-the invariance of the risks to the unit of length and the refusals. Nothing
+acceptance ellipsoids, the guard band (after several halvings, for two groups
+above one and for a target near the ceiling, where it must refuse) by
+recomputing the risk at its scale with a finer cubature, the invariance of
+the risks and of the scale to the unit of length and the refusals. Nothing
 here is verified against a published table.
 
 References:
@@ -77,7 +83,7 @@ from dataclasses import dataclass
 
 from probstat.optimization import brent_root
 
-from .conformity_ellipsoid import Ellipsoid, _spd, _vector
+from .conformity_ellipsoid import Ellipsoid, _spd, _vector, ellipsoid_probability
 from .conformity_ellipsoid_global import (
     EllipsoidGlobalRisks,
     _check_orders,
@@ -97,6 +103,7 @@ Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
 _MAX_DOUBLINGS = 40
 _MAX_HALVINGS = 60
+_ERROR_FRACTION = 0.1
 
 
 @dataclass(frozen=True)
@@ -141,6 +148,10 @@ class LotEllipsoidItem:
             [EQ-MEAS-CONF-110]. No mathematical equation is evaluated.
 
         """
+        if not isinstance(self.tolerance, Ellipsoid) or not isinstance(
+            self.acceptance, Ellipsoid
+        ):
+            raise ValueError("tolerance and acceptance must be Ellipsoid objects")
         k = self.tolerance.dimension
         if self.acceptance.dimension != k:
             raise ValueError("tolerance and acceptance must have one dimension")
@@ -270,8 +281,11 @@ def ellipsoid_lot_risks(
     ``P(accept and conform) = prod pj^n``, the consumer's risk is
     ``P(accept) - P(accept and conform)`` and the producer's ``P(conform) -
     P(accept and conform)`` [EQ-MEAS-CONF-110]. The risks are differences of
-    probabilities, so their absolute and not relative accuracy is that of the
-    inputs; a risk far below the cubature error is not resolved.
+    probabilities, so their accuracy is absolute and not relative; by the same
+    telescoping as for the series bound the cubature error of a lot risk is at
+    most the sum over the groups of ``count`` times the single-item cubature
+    error (it can be several times that of one item), which the indicator
+    ``cubature_error`` tracks. A risk far below it is not resolved.
 
     Args:
         items: Groups of identical independent items; the groups are
@@ -280,15 +294,17 @@ def ellipsoid_lot_risks(
         angular_order: Gauss-Legendre nodes in each colatitude.
         series_tolerance: Relative truncation tolerance of the mixtures.
         max_terms: Largest number of mixture terms.
-        estimate_error: If true, repeat each cubature with three quarters of
-            the nodes per axis and report the change of the two risks.
+        estimate_error: If true, repeat each cubature with a lower order
+            (``min(order - 1, ceil(0.75 order))`` per axis, at least 2) and
+            report the change of the two risks; it needs both orders to be at
+            least 3, because at lower orders no coarser rule exists.
 
     Returns:
         The lot risks, the probabilities they are built from and indicators.
 
     Raises:
-        ValueError: If ``items`` is empty or holds a wrong entry or an order
-            is below 2.
+        ValueError: If ``items`` is empty or holds a wrong entry, an order
+            is below 2, or ``estimate_error`` is set with an order below 3.
 
     References:
         [EQ-MEAS-CONF-110], [EQ-MEAS-CONF-070], [REF-JCGM-106-2012,
@@ -297,6 +313,8 @@ def ellipsoid_lot_risks(
     """
     groups = _groups(items)
     _check_orders(radial_order, angular_order)
+    if estimate_error and (radial_order < 3 or angular_order < 3):
+        raise ValueError("estimate_error needs radial and angular orders of at least 3")
 
     def single(
         group: LotEllipsoidItem, radial: int, angular: int, error: bool
@@ -326,8 +344,8 @@ def ellipsoid_lot_risks(
     producer = p_conf - p_joint
     cubature = math.nan
     if estimate_error:
-        radial = max(2, math.ceil(0.75 * radial_order))
-        angular = max(2, math.ceil(0.75 * angular_order))
+        radial = max(2, min(radial_order - 1, math.ceil(0.75 * radial_order)))
+        angular = max(2, min(angular_order - 1, math.ceil(0.75 * angular_order)))
         coarse = _combine(
             [(g.count, single(g, radial, angular, False)) for g in groups]
         )
@@ -392,29 +410,44 @@ def ellipsoid_lot_guard_band(
     multiplied by ``g``. The lot's consumer's risk ``R(g)`` is non-decreasing
     in ``g`` because the accepted set grows, tends to 0 as ``g`` tends to 0
     and to ``1 - P(conform)`` as ``g`` tends to infinity, so for a target in
-    ``(0, 1 - P(conform))`` a bracket is found by doubling or halving ``g``
-    from 1 and refined by Brent's method [EQ-MEAS-CONF-111]. ``g`` is a
-    ratio, so its tolerance is relative and the result does not depend on the
+    ``(0, 1 - P(conform))`` a bracket ``[g / 2, g]`` is found by doubling or
+    halving from 1 and refined by Brent's method with a tolerance of
+    ``scale_tolerance`` times the upper end of the bracket
+    [EQ-MEAS-CONF-111]. ``g`` is a ratio, so the result does not depend on the
     unit of length. A target at or above ``1 - P(conform)`` is refused before
-    any search, and so is a target that is numerically out of reach.
+    any search.
+
+    The search uses the computed risk, and a fixed-order cubature loses
+    accuracy when the region is much wider than the reading law, which is what
+    a target close to ``1 - P(conform)`` needs: the computed risk can then
+    overshoot the ceiling and a root of it is not the root of the true risk.
+    The cubature indicator is therefore evaluated at every doubling and at the
+    result, and the search is refused when it exceeds 10 % of ``min(target,
+    1 - P(conform) - target)``; raise the orders in that case. The indicator
+    is an estimate and not a bound.
 
     Args:
         items: Groups of identical independent items with their base
             acceptance ellipsoids.
         target_consumer_risk: Target lot consumer's risk, positive.
-        radial_order: Gauss-Legendre nodes in the radius of the cubature.
-        angular_order: Gauss-Legendre nodes in each colatitude.
+        radial_order: Gauss-Legendre nodes in the radius of the cubature, at
+            least 3.
+        angular_order: Gauss-Legendre nodes in each colatitude, at least 3.
         series_tolerance: Relative truncation tolerance of the mixtures.
         max_terms: Largest number of mixture terms.
-        scale_tolerance: Relative tolerance of the scale.
+        scale_tolerance: Tolerance of the scale relative to the upper end of
+            the final bracket.
 
     Returns:
-        The scale, the scaled groups, the risks there and the evaluation count.
+        The scale, the scaled groups, the risks there (with the cubature error
+        estimate) and the evaluation count.
 
     Raises:
         ValueError: If the target is not positive and finite or not below
-            ``1 - P(conform)``, an input is invalid, or no bracket is found
-            within 40 doublings or 60 halvings of the scale.
+            ``1 - P(conform)``, an input is invalid, an order is below 3, no
+            bracket is found within 40 doublings or 60 halvings, the cubature
+            indicator is too large for the target, or the root search does
+            not converge.
 
     References:
         [EQ-MEAS-CONF-111], [EQ-MEAS-CONF-110], [REF-JCGM-106-2012,
@@ -428,17 +461,26 @@ def ellipsoid_lot_guard_band(
         raise ValueError("scale_tolerance must be positive and finite")
     groups = _groups(items)
     _check_orders(radial_order, angular_order)
+    if radial_order < 3 or angular_order < 3:
+        raise ValueError("the guard band needs radial and angular orders of at least 3")
     base = tuple(groups)
     count = 0
+    options = {
+        "radial_order": radial_order,
+        "angular_order": angular_order,
+        "series_tolerance": series_tolerance,
+        "max_terms": max_terms,
+    }
 
-    def lot_at(g: float) -> tuple[tuple[LotEllipsoidItem, ...], EllipsoidLotRisks]:
-        """Return the scaled groups and their lot risks at the scale ``g``.
+    def scaled_at(g: float) -> tuple[LotEllipsoidItem, ...]:
+        """Return the groups with their acceptance ellipsoids scaled by ``g``.
 
         References:
-            [EQ-MEAS-CONF-110].
+            [EQ-MEAS-CONF-111]. No mathematical equation is evaluated beyond
+            the scaling of the level.
 
         """
-        scaled = tuple(
+        return tuple(
             LotEllipsoidItem(
                 s.tolerance,
                 scale_ellipsoid(s.acceptance, g),
@@ -448,13 +490,6 @@ def ellipsoid_lot_guard_band(
                 s.count,
             )
             for s in base
-        )
-        return scaled, ellipsoid_lot_risks(
-            scaled,
-            radial_order=radial_order,
-            angular_order=angular_order,
-            series_tolerance=series_tolerance,
-            max_terms=max_terms,
         )
 
     def consumer(g: float) -> float:
@@ -466,28 +501,62 @@ def ellipsoid_lot_guard_band(
         """
         nonlocal count
         count += 1
-        return lot_at(g)[1].consumer_risk
+        return ellipsoid_lot_risks(scaled_at(g), **options).consumer_risk  # type: ignore[arg-type]
 
-    first = lot_at(1.0)[1]
-    count += 1
-    ceiling = 1.0 - first.probability_all_conforming
+    p_conform = 1.0
+    for s in base:
+        p_conform *= (
+            ellipsoid_probability(
+                s.tolerance,
+                s.prior_mean,
+                s.prior_covariance,
+                tolerance=series_tolerance,
+                max_terms=max_terms,
+            ).probability
+            ** s.count
+        )
+    ceiling = 1.0 - p_conform
     if target >= ceiling:
         raise ValueError(
             "target_consumer_risk must be below the risk 1 - P(conform) of "
             "accepting everything"
         )
+    limit = _ERROR_FRACTION * min(target, ceiling - target)
+
+    def check(risks: EllipsoidLotRisks, g: float) -> None:
+        """Refuse when the cubature indicator is large against the target.
+
+        References:
+            [EQ-MEAS-CONF-111].
+
+        """
+        if not risks.cubature_error <= limit:
+            raise ValueError(
+                f"the cubature error indicator {risks.cubature_error:.3g} at "
+                f"scale {g:.4g} exceeds {limit:.3g}, 10 % of the distance of "
+                "the target to 0 and to 1 - P(conform); raise the orders"
+            )
+
     lo = hi = 1.0
-    if first.consumer_risk > target:
+    if consumer(1.0) > target:
         for _ in range(_MAX_HALVINGS):
             lo *= 0.5
             if consumer(lo) <= target:
                 break
         else:
             raise ValueError("no scale below 1 meets the target")
+        hi = 2.0 * lo
     else:
         for _ in range(_MAX_DOUBLINGS):
             hi *= 2.0
-            if consumer(hi) >= target:
+            probe = ellipsoid_lot_risks(
+                scaled_at(hi),
+                estimate_error=True,
+                **options,  # type: ignore[arg-type]
+            )
+            count += 1
+            check(probe, hi)
+            if probe.consumer_risk >= target:
                 break
         else:
             raise ValueError("no scale above 1 meets the target")
@@ -495,13 +564,9 @@ def ellipsoid_lot_guard_band(
     root = brent_root(
         lambda g: consumer(g) - target, lo, hi, tolerance=scale_tolerance * hi
     )
-    scaled, _ = lot_at(root.root)
-    risks = ellipsoid_lot_risks(
-        scaled,
-        radial_order=radial_order,
-        angular_order=angular_order,
-        series_tolerance=series_tolerance,
-        max_terms=max_terms,
-        estimate_error=True,
-    )
+    if not root.converged:
+        raise ValueError("the root search for the scale did not converge")
+    scaled = scaled_at(root.root)
+    risks = ellipsoid_lot_risks(scaled, estimate_error=True, **options)  # type: ignore[arg-type]
+    check(risks, root.root)
     return EllipsoidLotGuardBand(root.root, scaled, risks, target, count)
