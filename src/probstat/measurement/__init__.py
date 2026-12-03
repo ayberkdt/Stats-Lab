@@ -364,6 +364,14 @@ from .calibration_functional_scales import (
     functional_log_marginal_likelihood,
     functional_scale_study,
 )
+from .calibration_gain_cubic import (
+    CubicGainFit,
+    CubicGainInverse,
+    cube_terms,
+    cubic_gain_fit,
+    cubic_gain_inverse_prediction,
+    full_cubic_terms,
+)
 from .calibration_gain_eiv import (
     EivGainCoverageStudy,
     EivGainFit,
@@ -3372,6 +3380,12 @@ __all__ = [
     "quadratic_gain_coverage_study",
     "quadratic_gain_fit",
     "quadratic_gain_inverse_prediction",
+    "CubicGainFit",
+    "CubicGainInverse",
+    "cube_terms",
+    "cubic_gain_fit",
+    "cubic_gain_inverse_prediction",
+    "full_cubic_terms",
     "square_terms",
     "PerStandardCoverageStudy",
     "PerStandardGainFit",
