@@ -351,6 +351,15 @@ from .pbox_operations import (
 from .source_covariance import SourceGraphCovariance, source_graph_covariance
 from .source_likelihood import SourceLikelihood
 from .source_records import SourceGraphRecord
+from .sparse_grid_beta_lognormal import (
+    BetaPosterior,
+    LognormalPosterior,
+    beta_gauss_rule,
+    beta_lognormal_sparse_grid_rule,
+    beta_recurrence,
+    beta_rule_moment_error,
+    propagate_beta_lognormal_sparse_grid,
+)
 from .sparse_grid_extended import (
     GammaPosterior,
     StudentTPosterior,
@@ -696,4 +705,11 @@ __all__ = [
     "mixed_sparse_grid_rule",
     "propagate_correlated_sparse_grid",
     "propagate_mixed_sparse_grid",
+    "BetaPosterior",
+    "LognormalPosterior",
+    "beta_gauss_rule",
+    "beta_lognormal_sparse_grid_rule",
+    "beta_recurrence",
+    "beta_rule_moment_error",
+    "propagate_beta_lognormal_sparse_grid",
 ]
