@@ -32051,6 +32051,69 @@ Conditionals: `xi_i | . ~ N(m_i, 1 / P_i)`, `P_i = m_i / vx + a^2 k_i / vz + 1 /
 - Code: `measurement.calibration_eiv_variances.uncertain_reference_study`, `measurement.calibration_eiv_variances.UncertainReferenceStudy`, `measurement.calibration_eiv_variances.shared_reference_study`, `measurement.calibration_eiv_variances.SharedReferenceStudy`.
 - Source: derived here; checked by the existing weighted line and consensus fit at zero reference uncertainty and by seeded simulation within the stated Monte Carlo standard errors.
 
+### EQ-MEAS-CAL-060 — Least-squares gain matrix and offset of a multichannel instrument
+
+`y_i = G x_i + b + e_i`, `e_i ~ N(0, Sigma_e)`; `X` the rows `(x_i', 1)`, `[G b] = Y' X (X'X)^-1`; `cov(vec [G b]) = Sigma_e kron (X'X)^-1`; `Sigma_e_hat = R'R / (n - q - 1)`.
+
+- Domain: `n` exact reference vectors of `q` quantities spanning the augmented design, readings of `p` channels, `n >= q + 2` when `Sigma_e` is estimated and `n >= q + 1` when it is stated. The stacked coefficients are ordered channel by channel, each as its `q` gains followed by its offset.
+- Meaning: every channel is an ordinary least-squares line in `q` regressors on the same design, which is also the generalised least-squares solution for a common design, so the channels differ only through the correlation `Sigma_e` of their errors, `cov(B_jk, B_lm) = Sigma_e[j][l] C[k][m]` with `C = (X'X)^-1`. With `p = q = 1` it is the line of [EQ-MEAS-CAL-001].
+- Code: `measurement.calibration_matrix_gain.matrix_gain_fit`, `measurement.calibration_matrix_gain.MatrixGainFit`.
+- Source: derived here (the normal equations of a multivariate linear model); checked by a dense elimination of the normal equations and by the stacked linear map `T (Sigma kron I) T'`; no published source was read for it.
+
+### EQ-MEAS-CAL-061 — Inverse prediction through the gain matrix with the uncertainty of the gain and offset
+
+`x = A^-1 G'W (y0 - b)`, `A = G'WG`, `r = y0 - b - G x`, `xt = (x, 1)`; `dx/dB_jk = A^-1 ([k < q] e_k (W r)_j - (G'W)_(.j) xt_k)`, `dx/dy0 = M = A^-1 G'W`; `cov(x) = J cov(vec B) J' + M Sigma_0 M'`.
+
+- Domain: a gain matrix `G` of full column rank, a symmetric positive-definite weight matrix `W` (the identity when `p = q`, `Sigma_0^-1` otherwise), a new reading `y0` independent of the calibration with covariance `Sigma_0`, and first-order errors of `G`, `b` and `y0` small against the quantities.
+- Meaning: the differential of the weighted least-squares inverse in the errors of `G`, `b` and `y0`; the term with the residual `r` vanishes when `p = q`, and then `W` drops out of both the estimate and the covariance (`x = G^-1 (y0 - b)`). The covariance of the calibration coefficients enters through `J`, so the uncertainty of `G` and `b` is included, with the cross terms between channels. The first-order result is low when the relative uncertainty of `G` is not small, as for the scalar case of [EQ-MEAS-CAL-004].
+- Code: `measurement.calibration_matrix_gain.matrix_gain_inverse_prediction`, `measurement.calibration_matrix_gain.MatrixGainInverse`.
+- Source: derived here (differential of `A^-1 G'W s`); checked by a dense central-difference Jacobian (largest relative gap 5.9e-9 for `p = 3`, `q = 2` with a non-zero residual); no published source was read for it.
+
+### EQ-MEAS-CAL-062 — Joint region of the inverse prediction and its simulated coverage
+
+`(x - x_hat)' C^-1 (x - x_hat) <= c`, `c = chi2_q(level)` for a stated `Sigma_e`, `c = q F_(q, n - q - 1)(level)` for an estimated `Sigma_e`; `coverage = H / R`, `mcse = sqrt(coverage (1 - coverage) / R)`.
+
+- Domain: the covariance `C` of [EQ-MEAS-CAL-061] positive definite; `R >= 20` replications.
+- Meaning: with a stated error covariance and a nearly linear inverse, the estimate is approximately normal with covariance `C`, so the squared distance is approximately chi-square with `q` degrees of freedom; with an estimated `Sigma_e` the F radius is a small-sample rule, conservative in the simulated case and not an exact result. The study draws the calibration readings, fits, draws a reading at the true `x`, inverts it and records whether the region contains the truth; it also compares the sample covariance of `x_hat - x` with the mean of the predicted covariances.
+- Code: `measurement.calibration_matrix_gain.matrix_gain_coverage_study`, `measurement.calibration_matrix_gain.MatrixGainCoverageStudy`, `measurement.calibration_matrix_gain.MatrixGainInverse`.
+- Source: derived here; checked by seeded simulation within the stated Monte Carlo standard errors; no published source was read for it.
+
+### EQ-MEAS-CAL-063 — One channel equals the scalar calibration and inverse prediction
+
+`p = q = 1`: `matrix_gain_fit = ols_line` (slope, intercept and covariance) and `matrix_gain_inverse_prediction = inverse_prediction` with `u^2 = (u_z^2 + var(b) + 2 x cov(a, b) + x^2 var(a)) / a^2`.
+
+- Domain: one channel, one quantity, an estimated error variance equal to `RSS / (n - 2)`.
+- Meaning: the Kronecker covariance `Sigma_e kron (X'X)^-1` is the line covariance of [EQ-MEAS-CAL-001], and the Jacobian `(-x/a, -1/a)` with `1/a` for the reading is the gradient of [EQ-MEAS-CAL-004]; the two results agree to 7e-14 relative in the test.
+- Code: `measurement.calibration_matrix_gain.matrix_gain_fit`, `measurement.calibration_matrix_gain.matrix_gain_inverse_prediction`.
+- Source: the scalar equations are [EQ-MEAS-CAL-001] and [EQ-MEAS-CAL-004]; the reduction is derived here.
+
+### EQ-MEAS-CAL-064 — Line plus a Gaussian-process deviation with the deviation integrated out
+
+`f(x) = a x + b + g(x)`, `g ~ GP(0, k)`, `k(x, x') = tau^2 exp(-(x - x')^2 / (2 ell^2))`, `z = H beta + g + e`; `Sigma = K + diag(sigma^2)`, `A = H' Sigma^-1 H + P^-1`, `beta_hat = A^-1 (H' Sigma^-1 z + P^-1 m0)`, `cov(beta) = A^-1`; `m(x) = h' beta_hat + k(x)' Sigma^-1 (z - H beta_hat)`; `cov(f(s), f(t)) = k(s, t) - k(s)' Sigma^-1 k(t) + d(s)' A^-1 d(t)`, `d = h - H' Sigma^-1 k`.
+
+- Domain: `n >= 2` reference values not all equal, known positive error standard deviations `sigma_i`, known `tau^2 >= 0` and `ell > 0`, and a flat line prior (`P^-1 = 0`) or a Gaussian prior `N(m0, P)`.
+- Meaning: given the line, the data are `N(H beta, Sigma)`, so the line coefficients have the generalised-least-squares posterior above; given the line and the data, the deviation at `x` is conditionally normal with mean `k' Sigma^-1 (z - H beta)` and variance `k(x, x) - k' Sigma^-1 k`, which is linear in `beta`, so integrating `beta` out adds `d' A^-1 d` to the variance. The flat prior is the limit of a Gaussian prior with `P -> infinity`.
+- Code: `measurement.calibration_functional_prior.functional_calibration_posterior`, `measurement.calibration_functional_prior.FunctionalCalibrationPosterior`.
+- Source: derived here (conditioning of a joint Gaussian law); checked against exact dense Gaussian conditioning of the joint law of the line, the deviation and the data (largest relative gap 2.6e-11); no published source was read for it. The squared-exponential covariance is chosen by the caller, not estimated.
+
+### EQ-MEAS-CAL-065 — Inverse prediction from a curve with a deviation
+
+`m(x_hat) = z_new`, `m'(x) = a_hat + sum_i alpha_i dk(x, x_i)/dx`, `dk/dx = -(x - x_i) k / ell^2`, `alpha = Sigma^-1 (z - H beta_hat)`; `u(x_hat)^2 = (var f(x_hat) + u_z^2) / m'(x_hat)^2`.
+
+- Domain: a mean curve that is strictly monotone on the search interval and crosses the new indication on it; `u_z >= 0`.
+- Meaning: the unknown value solves `F(x) = z_new - e` for the random curve `F`; linearising about `x_hat`, the curve's value at `x_hat` has variance `var f(x_hat)` and its slope multiplies a residual that is zero at the root, so only the value's variance enters at first order. For a line this is `(var(a x + b) + u_z^2) / a^2`, the budget of [EQ-MEAS-CAL-004]. The bracketing root search is safeguarded Newton with the analytic slope.
+- Code: `measurement.calibration_functional_prior.FunctionalCalibrationPosterior.inverse_prediction`, `measurement.calibration_functional_prior.FunctionalInversePrediction`.
+- Source: derived here; checked by sampling posterior curves and solving for the root (standard deviation of the roots against `u`, gap 3.4e-4 absolute) and by the line case; no published source was read for it.
+
+### EQ-MEAS-CAL-066 — Zero deviation equals the Bayesian line and the prior-draw check
+
+`tau^2 = 0`: `beta_hat` is the least-squares line, `cov(beta) = sigma^2 (X'X)^-1`, `m(x) = a_hat x + b_hat`, `u = u_first_order` of [EQ-MEAS-CAL-004]; draws from the prior give `(f(x*) - m(x*)) / sqrt(var f(x*)) ~ N(0, 1)`.
+
+- Domain: the model of [EQ-MEAS-CAL-064] with a Gaussian line prior; `R >= 20` replications.
+- Meaning: with no deviation the posterior is the flat-prior line with known error scale (equal to `ols_line` with its covariance scaled by `sigma^2 / s^2`). When the line, the deviation and the data are drawn from the prior, the standardised error of the posterior mean of the curve is exactly standard normal; the coverage of the interval for the curve is exact, that of the inverse prediction is first order.
+- Code: `measurement.calibration_functional_prior.functional_prior_study`, `measurement.calibration_functional_prior.FunctionalPriorStudy`, `measurement.calibration_functional_prior.functional_calibration_posterior`.
+- Source: derived here; checked against `ols_line` and `inverse_prediction` at 1e-12 and by seeded simulation within the stated Monte Carlo standard errors; no published source was read for it.
+
 ### EQ-MEAS-CONF-003 — Global and specific risks with a population prior and relative noise
 
 `h(q, m) = f(q) N(m; q, (k m)^2)`, `C = int int h dq dm`, `R_C = int_(q > T) int_(m <= A) h / C`, `R_P = int_(q <= T) int_(m > A) h / C`, specific: `P(q > T | m) = int_T^inf h(q, m) dq / int_0^inf h(q, m) dq`.

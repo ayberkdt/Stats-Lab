@@ -270,6 +270,13 @@ from .calibration_eiv_variances import (
     uncertain_reference_log_likelihood,
     uncertain_reference_study,
 )
+from .calibration_functional_prior import (
+    FunctionalCalibrationPosterior,
+    FunctionalInversePrediction,
+    FunctionalPriorStudy,
+    functional_calibration_posterior,
+    functional_prior_study,
+)
 from .calibration_intervals import (
     OIML_D10_METHODS,
     CheckTrigger,
@@ -280,6 +287,14 @@ from .calibration_intervals import (
     staircase_history,
     staircase_step,
     usage_status,
+)
+from .calibration_matrix_gain import (
+    MatrixGainCoverageStudy,
+    MatrixGainFit,
+    MatrixGainInverse,
+    matrix_gain_coverage_study,
+    matrix_gain_fit,
+    matrix_gain_inverse_prediction,
 )
 from .calibration_models import (
     BootstrapSummary,
@@ -2302,4 +2317,15 @@ __all__ = [
     "restricted_ratio_proportions",
     "LeakagePermutationResult",
     "leakage_permutation_test",
+    "FunctionalCalibrationPosterior",
+    "FunctionalInversePrediction",
+    "FunctionalPriorStudy",
+    "functional_calibration_posterior",
+    "functional_prior_study",
+    "MatrixGainCoverageStudy",
+    "MatrixGainFit",
+    "MatrixGainInverse",
+    "matrix_gain_coverage_study",
+    "matrix_gain_fit",
+    "matrix_gain_inverse_prediction",
 ]
