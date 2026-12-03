@@ -202,6 +202,13 @@ from .arx import (
     arx_fit,
     arx_regression,
 )
+from .augmented_smoother import (
+    GaussianRule,
+    augmented_transform,
+    gaussian_rule,
+    non_additive_kalman_filter,
+    non_additive_rts_smoother,
+)
 from .calibration import (
     InversePrediction,
     StraightLineFit,
@@ -373,6 +380,12 @@ from .consistency import (
     nis_test,
     normalized_statistics_test,
     screen_inconsistent,
+)
+from .correlation_builders import (
+    ar1_correlation,
+    ar1_index_covariance,
+    exponential_correlation,
+    exponential_decay_covariance,
 )
 from .cubature_fifth_degree import (
     FifthDegreeRule,
@@ -2094,4 +2107,13 @@ __all__ = [
     "nested_gauge_intervals",
     "satterthwaite_interval",
     "share_interval",
+    "GaussianRule",
+    "augmented_transform",
+    "gaussian_rule",
+    "non_additive_kalman_filter",
+    "non_additive_rts_smoother",
+    "ar1_correlation",
+    "ar1_index_covariance",
+    "exponential_correlation",
+    "exponential_decay_covariance",
 ]

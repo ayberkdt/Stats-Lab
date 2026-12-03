@@ -693,6 +693,17 @@ Algorithm 4.8, pages 106-107) were read from the text extraction, and pages
 77 and 107 from page images (the radicals are lost in the extraction). The
 cited work of Arasaratnam and Haykin (2009) and of Wu et al. (2006) was not
 read.
+The augmented non-additive forms were read from the text extraction only: the
+unscented transform of a non-additive map (Algorithm 3.14, printed page 56),
+the augmented unscented Kalman filter (Algorithm 3.16, pages 58-60), the
+augmented cubature Kalman filter (Algorithm 3.28, pages 78-80) and the
+augmented unscented and cubature Rauch-Tung-Striebel smoothers (Algorithms
+4.4 and 4.9, pages 103-104 and 107-108); the page numbers are those of the
+running heads in the extraction, no page image was rendered, and the radicals
+of the scale factors are lost in the text (the text states that the factors
+are those of Equations (3.99) and (3.201) with the state dimension replaced
+by the augmented one). The article of Wu et al. (2005) named there for the
+variants of augmentation was not read.
 
 ## REF-SIMON-2006
 
