@@ -130,6 +130,7 @@ from .conformity_lot import (
     lot_global_risks,
     normal_box_probability,
 )
+from .conformity_lot_common_error import CommonErrorLotRisks, lot_risks_common_error
 from .conformity_lot_nonnormal import NonNormalLotRisks, lot_risks_nonnormal
 from .conformity_lot_sequential import (
     LotInspectionModel,
@@ -657,7 +658,9 @@ __all__ = [
     "ellipsoid_lot_guard_band",
     "ellipsoid_lot_risks",
     "scale_ellipsoid",
+    "CommonErrorLotRisks",
     "NonNormalLotRisks",
+    "lot_risks_common_error",
     "lot_risks_nonnormal",
     "requirement_report",
     "AllConformance",
