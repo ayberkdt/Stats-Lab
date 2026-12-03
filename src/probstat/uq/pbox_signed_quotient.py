@@ -95,7 +95,7 @@ __all__ = [
 
 _MAX_SUBATOMS = 2_000_000
 
-Key = Fraction | float
+Dyadic = tuple[int, int] | float
 
 
 def _require_positive_divisor(y: PBox) -> None:
@@ -122,61 +122,97 @@ def _require_positive_divisor(y: PBox) -> None:
         raise ValueError("a divisor cell concentrated at +inf is not allowed")
 
 
-def _exact(values: Sequence[float], scale: Fraction | None = None) -> list[Key]:
-    """Return exact keys of float values, optionally multiplied by a scale.
+def _split(values: Sequence[float]) -> list[Dyadic]:
+    """Return the exact dyadic form ``(m, e)`` of floats, ``value = m / 2**e``.
 
     Args:
         values: Floats, possibly infinite.
-        scale: Positive rational multiplier or ``None`` for 1.
 
     Returns:
-        ``Fraction(v)`` (times the scale) for a finite value and the float
-        infinity itself otherwise; the order of the input is kept.
+        ``(m, e)`` with integer ``m`` and ``e >= 0`` for a finite value and the
+        float infinity itself otherwise; the order of the input is kept.
 
     References:
-        [EQ-MEAS-GUM-120]. The products are evaluated exactly.
+        [EQ-MEAS-GUM-120]. The exact representation is evaluated.
 
     """
-    out: list[Key] = []
+    out: list[Dyadic] = []
     for v in values:
         if math.isinf(v):
             out.append(v)
         else:
-            q = Fraction(v)
-            out.append(q if scale is None else q * scale)
+            m, d = v.as_integer_ratio()
+            out.append((m, d.bit_length() - 1))
     return out
 
 
-def _candidates(breaks: Sequence[Key]) -> list[Fraction]:
+def _units(
+    parts: Sequence[Dyadic], shift: int, factor: int = 1, extra: int = 0
+) -> list[int | float]:
+    """Return keys in units of ``2**-shift`` as exact integers.
+
+    Args:
+        parts: Dyadic values from :func:`_split`.
+        shift: Exponent of the common denominator, at least ``e + extra`` for
+            every finite entry.
+        factor: Integer multiplier of the numerators.
+        extra: Exponent already contained in ``factor`` (the denominator of
+            the multiplier).
+
+    Returns:
+        ``factor * m * 2**(shift - e - extra)`` for a finite entry, the float
+        infinity otherwise.
+
+    References:
+        [EQ-MEAS-GUM-120]. The keys are evaluated exactly.
+
+    """
+    return [
+        p if isinstance(p, float) else (factor * p[0]) << (shift - p[1] - extra)
+        for p in parts
+    ]
+
+
+def _candidates(breaks: Sequence[int], unit: int) -> list[int]:
     """Return one exact point in every constant piece of step functions.
 
     Args:
-        breaks: Finite exact breakpoints.
+        breaks: Finite integer breakpoints, all even.
+        unit: Length of one real unit in the same scale (``2**shift``).
 
     Returns:
-        The breakpoints, the midpoints between neighbours and a point beyond
-        each end; ``[0]`` when there is no breakpoint.
+        The breakpoints, the midpoints between neighbours and a point one unit
+        beyond each end; ``[0]`` when there is no breakpoint.
 
     References:
         [EQ-MEAS-GUM-045]. No mathematical equation is evaluated.
 
     """
-    pts = sorted({Fraction(b) for b in breaks if not isinstance(b, float)})
+    pts = sorted(set(breaks))
     if not pts:
-        return [Fraction(0)]
+        return [0]
     out = list(pts)
-    out.extend((a + b) / 2 for a, b in zip(pts, pts[1:], strict=False))
-    out.append(pts[0] - 1)
-    out.append(pts[-1] + 1)
+    out.extend((a + b) >> 1 for a, b in zip(pts, pts[1:], strict=False))
+    out.append(pts[0] - unit)
+    out.append(pts[-1] + unit)
     return out
 
 
-def _frechet_at_zero(x: PBox, y: PBox, z: float) -> tuple[float, float]:
+def _frechet_at_zero(
+    x: tuple[list[Dyadic], list[Dyadic]],
+    y: tuple[list[Dyadic], list[Dyadic]],
+    z: float,
+) -> tuple[float, float]:
     """Return the Frechet bounds of ``P(X + V <= 0)`` with exact comparisons.
 
+    All keys are integers in units of ``2**-shift`` (``shift`` large enough to
+    hold every end of ``X``, every product ``|z| y`` and one bit more, so that
+    every key is even and midpoints are integers).
+
     Args:
-        x: P-box of ``X``.
-        y: P-box of the positive divisor.
+        x: Dyadic forms of the left and right ends of ``X`` (independent of
+            ``z``).
+        y: Dyadic forms of the left and right ends of the divisor.
         z: Nonzero finite threshold; ``V = -z Y`` for ``z > 0`` and
             ``V = |z| Y`` for ``z < 0``.
 
@@ -187,17 +223,24 @@ def _frechet_at_zero(x: PBox, y: PBox, z: float) -> tuple[float, float]:
         [EQ-MEAS-GUM-120]. The bounds are evaluated.
 
     """
-    nx, ny = x.n, y.n
-    c = Fraction(abs(z))
-    xu, xl = _exact(x.upper), _exact(x.lower)
-    zyl, zyu = _exact(y.lower, c), _exact(y.upper, c)
+    (xl_p, xu_p), (yl_p, yu_p) = x, y
+    nx, ny = len(xl_p), len(yl_p)
+    cn, cd = abs(z).as_integer_ratio()
+    ce = cd.bit_length() - 1
+    ex = max((p[1] for p in xl_p + xu_p if not isinstance(p, float)), default=0)
+    ey = max((p[1] for p in yl_p + yu_p if not isinstance(p, float)), default=0)
+    shift = max(ex, ce + ey) + 1
+    xu = _units(xu_p, shift)
+    xl = _units(xl_p, shift)
+    zyl = _units(yl_p, shift, cn, ce)
+    zyu = _units(yu_p, shift, cn, ce)
     pos = z > 0.0
 
-    def finite(keys: Sequence[Key], sign: int) -> list[Key]:
+    def finite(keys: Sequence[int | float], sign: int) -> list[int]:
         """Return the finite keys times a sign.
 
         Args:
-            keys: Exact keys, possibly infinite.
+            keys: Integer keys, possibly infinite floats.
             sign: ``1`` or ``-1``.
 
         Returns:
@@ -207,20 +250,21 @@ def _frechet_at_zero(x: PBox, y: PBox, z: float) -> tuple[float, float]:
             [EQ-MEAS-GUM-120]. No mathematical equation is evaluated.
 
         """
-        return [sign * v for v in keys if not isinstance(v, float)]
+        return [sign * int(v) for v in keys if not isinstance(v, float)]
 
     # Breakpoints in t: the ends of X, and the t at which P(V <= -t) changes
     # (V = -z Y for z > 0, V = |z| Y for z < 0).
     lower_breaks = finite(xu, 1) + (finite(zyl, 1) if pos else finite(zyu, -1))
     upper_breaks = finite(xl, 1) + (finite(zyu, 1) if pos else finite(zyl, -1))
+    unit = 1 << shift
     total = nx * ny
     best_lower = 0
-    for t in _candidates(lower_breaks):
+    for t in _candidates(lower_breaks, unit):
         fx = bisect_right(xu, t)
         g = ny - bisect_left(zyl, t) if pos else bisect_right(zyu, -t)
         best_lower = max(best_lower, fx * ny + g * nx - total)
     best_upper = total
-    for t in _candidates(upper_breaks):
+    for t in _candidates(upper_breaks, unit):
         fx = bisect_right(xl, t)
         g = ny - bisect_left(zyu, t) if pos else bisect_right(zyl, -t)
         best_upper = min(best_upper, fx * ny + g * nx)
@@ -265,11 +309,13 @@ def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> Cdf
         raise ValueError("thresholds must be finite")
     lower: list[float] = []
     upper: list[float] = []
+    xp = (_split(x.lower), _split(x.upper))
+    yp = (_split(y.lower), _split(y.upper))
     for z in pts:
         if z == 0.0:
             lo, up = x.cdf_bounds(0.0)
         else:
-            lo, up = _frechet_at_zero(x, y, z)
+            lo, up = _frechet_at_zero(xp, yp, z)
         lower.append(lo)
         upper.append(up)
     return CdfBounds(pts, tuple(lower), tuple(upper))

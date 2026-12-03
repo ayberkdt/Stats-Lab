@@ -85,9 +85,9 @@ and not read, and is not asserted.
 ## Verification evidence
 
 `tests/test_uq_pbox_signed_quotient.py`, no roadmap fixture (the oracles
-carry no `FX-` name); Python 3.12 with pytest 18 tests in 15.7 s, Python 3.11
-and 3.13 with unittest 18 tests in about 11 to 13 s on a loaded machine
-(about 7 s of that is the package import):
+carry no `FX-` name); Python 3.12 with pytest 19 tests in 5.8 to 7.4 s,
+Python 3.11 and 3.13 with unittest 19 tests in 2.1 and 1.9 s (the package
+import adds about 7 s):
 
 - Nonnegative numerator: the bounds equal `quotient_dependency_bounds`
   (finite ends, 9 and 7 cells, 12 thresholds, largest difference 1.1e-16 at
@@ -98,6 +98,14 @@ and 3.13 with unittest 18 tests in about 11 to 13 s on a loaded machine
   0.2917 for the infinite-end route; a second check at `z = 0` compares with
   `floor(12 F_lo) / 12` and `(floor(12 F_up) + 1) / 12` computed from
   `statistics.NormalDist`, and a hand count of four atoms gives 1/2.
+- Float route: for three p-box pairs, 120 random thresholds give bounds equal
+  to `frechet_cdf_bounds` (sum, at 0) with the divisor ends moved one float
+  outward, and 316 thresholds at `a / b` for an end `a` of `X` and an end `b`
+  of `Y` and its float neighbour are inside it.
+- Speed: all keys are exact integers (floats are dyadic, a common power of
+  two scales the ends of `X`, the products `|z| y` and one more bit); with
+  Fraction keys 39 thresholds took 10.7 s at 1000 cells and 55.9 s at 4000,
+  with integer keys 0.64 s and 2.99 s.
 - Independent quotient: `pbox_quotient_infinite` of two normal laws (12
   cells) over `1 + Exp(1)` (10 cells) lies inside the bounds at nine nonzero
   thresholds (smallest margin 0, largest gap of the lower bounds 0.1417); at

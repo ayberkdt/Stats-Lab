@@ -43,9 +43,11 @@ from statistics import NormalDist
 from probstat.distributions import Exponential, Normal, Uniform
 from probstat.uq import (
     PBox,
+    frechet_cdf_bounds,
     pbox_envelope,
     pbox_from_law,
     pbox_from_quantile_bounds,
+    pbox_negate,
     pbox_quotient_infinite,
     quotient_dependency_bounds,
     quotient_dependency_free_bounds,
@@ -255,6 +257,65 @@ class NonnegativeNumeratorTests(unittest.TestCase):
         self.assertEqual((new.lower[0], new.upper[0]), (0.0, 1.0 / 8.0))
         self.assertEqual(new.lower[0], old.lower[0])
         self.assertLess(new.upper[0], old.upper[0])
+
+
+def _float_route(x: PBox, y: PBox, z: float) -> tuple[float, float]:
+    """Bound ``P(X / Y <= z)`` by the float routine of ``interval_pbox``.
+
+    The scaled divisor ends are always moved one float outward, so the result
+    is a valid (possibly wider) bound that the exact bounds must lie inside.
+
+    Args:
+        x: P-box of ``X``.
+        y: P-box of the positive divisor.
+        z: Nonzero threshold.
+
+    Returns:
+        ``(lower, upper)`` from ``frechet_cdf_bounds(operation="sum")``.
+
+    References:
+        No mathematical equation is evaluated in the library; test oracle.
+
+    """
+    c = abs(z)
+    lo = tuple(math.nextafter(c * v, 0.0) for v in y.lower)
+    hi = tuple(v if math.isinf(v) else math.nextafter(c * v, math.inf) for v in y.upper)
+    scaled = PBox(lo, hi)
+    b = frechet_cdf_bounds(x, pbox_negate(scaled) if z > 0 else scaled, [0.0])
+    return b.lower[0], b.upper[0]
+
+
+class FloatRouteTests(unittest.TestCase):
+    """The exact bounds lie inside the outward-rounded float routine's."""
+
+    def test_inside_the_float_route_and_equal_away_from_ties(self) -> None:
+        """Random thresholds: equal; near-tie thresholds: inside."""
+        rng = random.Random(5)
+        generic = ties = 0
+        for n_x, n_y in ((8, 6), (9, 9), (5, 11)):
+            x = pbox_envelope([Normal(-0.4, 0.9), Normal(0.5, 1.2)], n_x)
+            y = _y_box(n_y)
+            for _ in range(40):
+                z = rng.uniform(-3.0, 3.0)
+                new = signed_quotient_cdf_bounds(x, y, [z])
+                old = _float_route(x, y, z)
+                self.assertTrue(_close(new.lower[0], old[0]), msg=f"lower {z}")
+                self.assertTrue(_close(new.upper[0], old[1]), msg=f"upper {z}")
+                generic += 1
+            xs = [e for e in x.upper if math.isfinite(e)]
+            ys = [e for e in y.lower]
+            for a in xs:
+                for b in ys:
+                    for z in (a / b, math.nextafter(a / b, math.inf)):
+                        if z == 0.0:
+                            continue
+                        new = signed_quotient_cdf_bounds(x, y, [z])
+                        old = _float_route(x, y, z)
+                        self.assertGreaterEqual(new.lower[0], old[0] - REL)
+                        self.assertLessEqual(new.upper[0], old[1] + REL)
+                        ties += 1
+        self.assertEqual(generic, 120)
+        self.assertGreater(ties, 100)
 
 
 class IndependentInsideTests(unittest.TestCase):
