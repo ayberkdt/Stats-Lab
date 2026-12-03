@@ -318,10 +318,11 @@ def sample_average(
     n_draws: int,
     seed: int,
 ) -> tuple[float, float]:
-    """Average the stay probability over a seeded sample of the parameter law.
+    """Average the stay probability over a seeded antithetic sample of the law.
 
     The parameters are ``(drift, log s2)`` with the noise variance held at
-    ``NOISE_FIXED``; the draws use the Cholesky factor of ``res.covariance``.
+    ``NOISE_FIXED``; the draws use the Cholesky factor of ``res.covariance``
+    and come in pairs ``+z``, ``-z`` whose mean is one observation.
 
     Args:
         hs: Histories.
@@ -330,7 +331,7 @@ def sample_average(
         horizon: Time.
         lower: Lower limit.
         upper: Upper limit.
-        n_draws: Number of draws.
+        n_draws: Number of pairs of draws.
         seed: Seed.
 
     Returns:
@@ -348,14 +349,24 @@ def sample_average(
     vals = []
     for _ in range(n_draws):
         z1, z2 = rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0)
-        mu = res.estimate[0] + l11 * z1
-        s2 = math.exp(res.estimate[1] + l21 * z1 + l22 * z2)
-        st = noisy_brownian_filter([hs[0]], mu, s2, NOISE_FIXED)[0]
-        vals.append(
-            filtered_stay_probability(
-                horizon, mu, math.sqrt(s2), lower, upper, st.mean, st.variance, order=8
+        pair = []
+        for sign in (1.0, -1.0):
+            mu = res.estimate[0] + sign * l11 * z1
+            s2 = math.exp(res.estimate[1] + sign * (l21 * z1 + l22 * z2))
+            st = noisy_brownian_filter([hs[0]], mu, s2, NOISE_FIXED)[0]
+            pair.append(
+                filtered_stay_probability(
+                    horizon,
+                    mu,
+                    math.sqrt(s2),
+                    lower,
+                    upper,
+                    st.mean,
+                    st.variance,
+                    order=4,
+                )
             )
-        )
+        vals.append(0.5 * (pair[0] + pair[1]))
     mean = math.fsum(vals) / n_draws
     sd = math.sqrt(math.fsum((v - mean) ** 2 for v in vals) / (n_draws - 1))
     return mean, sd / math.sqrt(n_draws)
@@ -454,12 +465,155 @@ def paired_mean(values: Sequence[float]) -> tuple[float, float]:
     return m, sd / math.sqrt(n)
 
 
+def nelder_mead(
+    f: Callable[[list[float]], float], start: list[float], steps: list[float]
+) -> tuple[float, list[float]]:
+    """Maximize ``f`` by the Nelder-Mead simplex method.
+
+    Args:
+        f: Function to maximize.
+        start: Starting point.
+        steps: Initial simplex step of every coordinate.
+
+    Returns:
+        The best value and point after 350 iterations.
+
+    References:
+        [EQ-MEAS-TRC-102]. Classical simplex method (not read).
+
+    """
+    n = len(start)
+    pts = [list(start)]
+    for i in range(n):
+        q = list(start)
+        q[i] += steps[i]
+        pts.append(q)
+    vals = [-f(q) for q in pts]
+    for _ in range(350):
+        order = sorted(range(n + 1), key=lambda i: vals[i])
+        pts = [pts[i] for i in order]
+        vals = [vals[i] for i in order]
+        cen = [math.fsum(q[j] for q in pts[:-1]) / n for j in range(n)]
+
+        def move(
+            t: float, cen: list[float] = cen, worst: list[float] = pts[-1]
+        ) -> list[float]:
+            """Return the centroid moved towards the worst point by ``t``.
+
+            Args:
+                t: Signed fraction of the way to the worst point.
+                cen: Centroid of the other points.
+                worst: Worst point.
+
+            Returns:
+                The new point.
+
+            References:
+                [EQ-MEAS-TRC-102]. No mathematical equation is evaluated.
+
+            """
+            return [c + t * (w - c) for c, w in zip(cen, worst, strict=True)]
+
+        refl = move(-1.0)
+        fr = -f(refl)
+        if fr < vals[0]:
+            exp = move(-2.0)
+            fe = -f(exp)
+            pts[-1], vals[-1] = (exp, fe) if fe < fr else (refl, fr)
+        elif fr < vals[-2]:
+            pts[-1], vals[-1] = refl, fr
+        else:
+            con = move(0.5 if fr >= vals[-1] else -0.5)
+            fc = -f(con)
+            if fc < min(fr, vals[-1]):
+                pts[-1], vals[-1] = con, fc
+            else:
+                best = pts[0]
+                pts = [best] + [
+                    [b + 0.5 * (x - b) for b, x in zip(best, q, strict=True)]
+                    for q in pts[1:]
+                ]
+                vals = [vals[0]] + [-f(q) for q in pts[1:]]
+    i = min(range(n + 1), key=lambda k: vals[k])
+    return -vals[i], pts[i]
+
+
+def profile_oracle(hs: Sequence[DriftHistory], b: float) -> float:
+    """Return the two-piece log-likelihood maximized from several starts.
+
+    The library likelihood of [EQ-MEAS-TRC-092] is maximized over the two
+    drifts and the logarithms of the two diffusions by simplex runs from five
+    starts, one of which has a very small first diffusion.
+
+    Args:
+        hs: Histories.
+        b: Break time.
+
+    Returns:
+        The best log-likelihood found.
+
+    References:
+        [EQ-MEAS-TRC-092].
+
+    """
+
+    def ell(x: list[float]) -> float:
+        """Return the log-likelihood at drifts and log diffusions.
+
+        Args:
+            x: Two drifts and two log diffusions.
+
+        Returns:
+            The log-likelihood.
+
+        References:
+            [EQ-MEAS-TRC-092].
+
+        """
+        return piecewise_brownian_loglikelihood(
+            hs, [b], x[:2], [math.exp(x[2]), math.exp(x[3])]
+        )
+
+    best = -math.inf
+    for st in (
+        [0.3, -0.3, math.log(0.5), math.log(0.5)],
+        [0.7, -1.0, math.log(0.05), math.log(2.0)],
+        [-0.5, 0.5, math.log(1.0), math.log(1.0)],
+        [0.0, 0.0, math.log(2.0), math.log(0.1)],
+        [0.0, 0.0, math.log(0.1), math.log(2.0)],
+    ):
+        best = max(best, nelder_mead(ell, st, [0.3, 0.3, 0.3, 0.3])[0])
+    return best
+
+
+LONG_CELL = DriftHistory(
+    (0.0, 1.0, 2.0, 3.0, 7.0, 8.0, 9.0, 10.0),
+    (0.0, 0.6694, 1.4097, 2.0166, 1.2053, 1.8642, 0.9622, 0.6345),
+)
+ADJACENT_CELL = DriftHistory(
+    (0.0, 1.0, 3.5, 4.0, 6.5, 7.0, 7.3, 9.8, 12.3, 12.6, 13.6),
+    (
+        0.0,
+        -0.6763,
+        -2.0175,
+        -1.7467,
+        -2.271,
+        -2.0679,
+        -1.7258,
+        -0.2295,
+        1.4034,
+        1.3207,
+        2.734,
+    ),
+)
+
+
 class TestHermiteAndAverage(unittest.TestCase):
     """The Gauss-Hermite rule and the average over a normal law."""
 
     def test_rule_moments(self) -> None:
         """The rule has weight one and gives the normal moments below ``2 n``."""
-        for n in range(2, 9):
+        for n in range(2, 13):
             nodes, weights = _hermite_rule(n)
             self.assertAlmostEqual(math.fsum(weights), 1.0, delta=1e-13)
             for k in range(2 * n):
@@ -705,8 +859,10 @@ class TestStayUncertainty(unittest.TestCase):
         res = stay_probability_uncertainty(hs, fit, h, lo, hi, order=4, panel_order=8)
         high = stay_probability_uncertainty(hs, fit, h, lo, hi, order=6, panel_order=8)
         self.assertAlmostEqual(res.averaged, high.averaged, delta=1e-4)
-        mean, mcse = sample_average(hs, fit, res, h, lo, hi, 100, 21)
+        mean, mcse = sample_average(hs, fit, res, h, lo, hi, 220, 21)
         self.assertLess(abs(high.averaged - mean), 3.0 * mcse)
+        # The sample is sharp enough to exclude the plug-in value.
+        self.assertGreater(abs(res.plug_in - mean), 2.5 * mcse)
         # The plug-in value is the filtered stay probability at the fit.
         st0 = noisy_brownian_filter([hs[0]], fit.drift, fit.sigma2, NOISE_FIXED)[0]
         self.assertAlmostEqual(
@@ -737,6 +893,24 @@ class TestStayUncertainty(unittest.TestCase):
             build_triple(9), zero, 3.0, -1.5, 1.5, order=2
         )
         self.assertEqual(res.parameters, ("drift", "log_sigma2"))
+
+    def test_ratio_at_the_lower_end_of_the_grid_is_refused(self) -> None:
+        """A noise estimate stuck at the lowest grid ratio is not differentiated."""
+        hs = build_triple(10)
+        fit = fit_noisy_brownian(hs)
+        stuck = NoisyBrownianFit(
+            drift=fit.drift,
+            sigma2=fit.sigma2,
+            sigma=fit.sigma,
+            noise_variance=fit.sigma2 * math.exp(-8.0),
+            loglik=fit.loglik,
+            n_increments=fit.n_increments,
+            se_drift=fit.se_drift,
+            boundary="",
+            states=fit.states,
+        )
+        with self.assertRaises(ValueError):
+            stay_probability_uncertainty(hs, stuck, 3.0, -1.5, 1.5, order=2)
 
     def test_short_histories_against_simulated_futures(self) -> None:
         """Plug-in and averaged probabilities against simulated futures.
@@ -777,20 +951,26 @@ class TestBreakTime(unittest.TestCase):
         ]
 
     def test_held_break_equals_piecewise_fit(self) -> None:
-        """With the break held, the fit is ``fit_piecewise_brownian``."""
+        """With the break held, the fit is not below ``fit_piecewise_brownian``."""
         hs = self.histories(7)
         for b in (4.2, 6.0, 7.7):
             held = fit_break_time(hs, search=(b, b))
             direct = fit_piecewise_brownian(hs, [b])
             single = fit_at_break_time(hs, b)
             self.assertEqual(held.break_time, b)
+            self.assertEqual(held.loglik, held.fit.loglik)
             for f in (held.fit, single):
-                self.assertEqual(f.drifts, direct.drifts)
-                self.assertEqual(f.sigmas, direct.sigmas)
-                self.assertEqual(f.loglik, direct.loglik)
+                self.assertGreaterEqual(f.loglik, direct.loglik - 1e-9)
+                self.assertAlmostEqual(f.loglik, direct.loglik, delta=1e-7)
+                for x, y in zip(f.drifts, direct.drifts, strict=True):
+                    self.assertAlmostEqual(x, y, delta=1e-5)
+                for x, y in zip(f.sigmas, direct.sigmas, strict=True):
+                    self.assertAlmostEqual(x, y, delta=1e-5)
+                for x, y in zip(f.se_drifts, direct.se_drifts, strict=True):
+                    self.assertAlmostEqual(x, y, delta=1e-5)
             self.assertAlmostEqual(
-                piecewise_brownian_loglikelihood(hs, [b], direct.drifts, direct.sigmas),
-                direct.loglik,
+                piecewise_brownian_loglikelihood(hs, [b], single.drifts, single.sigmas),
+                single.loglik,
                 delta=1e-9,
             )
 
@@ -803,6 +983,43 @@ class TestBreakTime(unittest.TestCase):
             right = fit_at_break_time(hs, t + 1e-7).loglik
             self.assertAlmostEqual(left, at, delta=1e-6)
             self.assertAlmostEqual(right, at, delta=1e-6)
+
+    def test_profile_against_multistart_oracle_in_a_long_cell(self) -> None:
+        """The profile reaches the higher stationary point inside a long cell.
+
+        With readings at 0, 1, 2, 3, 7, 8, 9 and 10 and a break at 6.5 inside
+        the cell (3, 7) the likelihood has two stationary points; a single
+        Fisher-scoring run from the whole-increment start ends at the lower
+        one (log-likelihood about -6.79, found by ``fit_piecewise_brownian``).
+        The oracle is a test-local simplex maximization from five starts.
+        """
+        hs = [LONG_CELL]
+        for b in (6.35, 6.5):
+            got = fit_at_break_time(hs, b).loglik
+            want = profile_oracle(hs, b)
+            self.assertGreaterEqual(got, want - 1e-6)
+            self.assertLess(got - want, 1e-3)
+        self.assertGreater(fit_at_break_time(hs, 6.5).loglik, -3.8)
+        # No jump between neighbouring break times inside the cell.
+        grid = [6.2 + 0.02 * i for i in range(31)]
+        vals = [fit_at_break_time(hs, b).loglik for b in grid]
+        jumps = [abs(y - x) for x, y in zip(vals[:-1], vals[1:], strict=True)]
+        self.assertLess(max(jumps), 0.5)
+
+    def test_scan_finds_the_maximum_in_an_adjacent_cell(self) -> None:
+        """A higher maximum in the neighbouring long cell is found.
+
+        With the readings 0, 1, 3.5, 4, 6.5, 7, 7.3, 9.8, 12.3, 12.6 and 13.6
+        the best scan points lie around 6.67, but the cell (4, 6.5) holds a
+        higher maximum near 6.005 (log-likelihood about -4.5976 against
+        -4.7002 in the cell after it).
+        """
+        found = fit_break_time([ADJACENT_CELL])
+        self.assertGreater(found.loglik, -4.60)
+        self.assertAlmostEqual(found.break_time, 6.005, delta=0.05)
+        self.assertGreaterEqual(
+            found.loglik, fit_at_break_time([ADJACENT_CELL], 6.6515).loglik
+        )
 
     def test_estimate_against_dense_grid(self) -> None:
         """The estimate is not below any point of a dense grid."""
@@ -884,7 +1101,7 @@ class TestBreakTime(unittest.TestCase):
         self.assertAlmostEqual(res.loglik_none, null.loglik, delta=1e-12)
         exceed = sum(1 for t in res.null_statistics if t >= res.statistic)
         self.assertAlmostEqual(
-            res.p_value, (1 + exceed) / (1 + len(res.null_statistics)), delta=1e-15
+            res.p_value, (1 + exceed + res.n_failed) / 20.0, delta=1e-15
         )
         self.assertEqual(len(res.null_statistics) + res.n_failed, 19)
         self.assertGreaterEqual(min(res.null_statistics), 0.0)
@@ -903,12 +1120,18 @@ class TestBreakTime(unittest.TestCase):
         for x, y in zip(a.null_statistics, b.null_statistics, strict=True):
             self.assertAlmostEqual(x, y, delta=1e-6)
         self.assertGreater(b.p_value, 0.2)
-        # A different seed gives different statistics.
-        _, flat = self.lrt_data()
-        c = break_likelihood_ratio_test(
-            flat, n_bootstrap=19, seed=4, min_increments=4, inner=1
+
+    def test_boundary_label(self) -> None:
+        """The label is set at an end of the range only without ``search``."""
+        flat = self.res_flat.break_fit
+        self.assertEqual(flat.boundary, "lower")
+        _, flat_hist = self.lrt_data()
+        held = fit_break_time(
+            flat_hist, min_increments=4, search=(flat.break_time,) * 2
         )
-        self.assertNotEqual(c.null_statistics, b.null_statistics)
+        self.assertEqual(held.break_time, flat.break_time)
+        self.assertEqual(held.boundary, "")
+        self.assertEqual(self.res_strong.break_fit.boundary, "")
 
     def test_test_arguments(self) -> None:
         """Too few bootstrap samples are refused."""

@@ -42,25 +42,36 @@ are derived here and checked by independent routes in the tests.
    fixed or its estimate is zero it is held and the parameters are
    `(mu, log s2)`, so the information does not include the uncertainty of the
    noise variance; a fit that stopped at the search limit of the noise variance
-   is refused.
+   is refused, and so is one whose noise ratio sits at the lower end of the
+   search grid (`log(r / s2) = -8`), where the estimate is not refined.
 3. **The averaging is deterministic.** A tensor Gauss-Hermite rule of a stated
    order per parameter (default 5) is used, so the cost is `order^d` evaluations
    of the probability, 25 or 125; a seeded sample is only a check in the tests.
 4. **The average is not a posterior.** It is the plug-in probability averaged
    over a normal approximation of the likelihood on a log scale, with no prior
    and no claim of coverage.
-5. **The break is searched, not solved.** The profile likelihood is continuous
-   in the break time and kinked at reading times. The estimate scans every
-   reading time of the admissible range and two interior points of every cell and
-   refines the best by golden section between its two scan neighbours. A break
-   needs at least three whole increments (pooled over the histories) on each side
-   by default, so that every piece is estimated from whole increments.
+5. **The break is searched, not solved.** The likelihood is continuous in the
+   break time and kinked at reading times. When an increment straddles the break
+   it is not concave in the pieces' parameters and one Fisher-scoring run can end
+   at a lower stationary point, so the inner fit is the best of several runs
+   (started with the straddling increments dropped, given to the first piece and
+   given to the second, and from the neighbouring break time) written for two
+   pieces in this module; the value is the best found, not a proved global
+   maximum. The estimate scans every reading time of the admissible range and at
+   least two interior points of every cell (more in long cells) and refines by
+   golden section the brackets around the three best scan points within 3 of the
+   best. A break needs at least three whole increments (pooled over the
+   histories) on each side by default, so that every piece is estimated from
+   whole increments. The statistic of the test uses the same fit and
+   log-likelihood for the data and for every bootstrap sample.
 6. **The test of no break uses a bootstrap and no chi-square law.** The break
    time is not identified under the null. The statistic is pivotal under the
    null for given reading times, because removing a drift and a scale from every
    increment changes both log-likelihoods by the same constant, so the bootstrap
-   reproduces its null law up to Monte Carlo error. The p-value is
-   `(1 + #{T* >= T}) / (1 + B)`.
+   reproduces its null law up to Monte Carlo error; this holds for readings
+   without noise, which is the model of the test, and not for noisy readings. The
+   p-value is `(1 + #{T* >= T} + n_failed) / (1 + B)`: a bootstrap sample whose fit
+   is not possible counts as exceeding the statistic.
 
 ## Consequences
 
@@ -70,30 +81,38 @@ are derived here and checked by independent routes in the tests.
   log noise variance is large (variance 3.06 on the log scale in the example
   below).
 - The averaged probability is smaller than the plug-in in the studied setting,
-  and nearer the simulated frequency, but both overestimate it. In an offline run
-  of another setting (drift 0.5, diffusion 0.5, limits (-1.5, 1.5), horizon 3,
-  140 histories) the mean errors were 0.0348 and 0.0346 and the mean squared
-  errors 0.0137 and 0.0111, so the gain is not general. The study of the
-  three-parameter case with an estimated noise variance was not made.
+  and nearer the simulated frequency, but both overestimate it. The study used
+  the order 3 rule (panel order 4), which is off by up to 0.017 per history for
+  such short histories and by about 0.004 at the default order 5; at order 8
+  (offline) the average is 0.1349 and the squared-error gain 0.01288 with
+  standard error 0.00559, so the conclusion stands. In an offline run of another
+  setting (drift 0.5, diffusion 0.5, limits (-1.5, 1.5), horizon 3, 140
+  histories) the mean errors were 0.0348 and 0.0346, that is no improvement, and
+  the mean squared errors 0.0137 and 0.0111. The study of the three-parameter
+  case with an estimated noise variance was not made.
 - The search for the break time can miss a higher interior maximum between scan
-  points and can stop at a local maximum; no interval for the break time and no
-  second break are provided. Increments that straddle the estimated break carry
+  points and can stop at a local maximum, and the inner fit is a multistart
+  maximum, not a proved global one; no interval for the break time and no second
+  break are provided. Increments that straddle the estimated break carry
   information on both pieces.
 - The test of no break costs one search per bootstrap sample (about 0.1 s for a
   history of 16 increments), so the default of 99 samples takes about 10 s for
   such a history.
-- The chi-square(4) law is not a substitute: in an offline run of 300 null
-  histories of the design of the tests 11.7 percent of the statistics exceeded
-  its 95 percent point 9.488.
-- The tests take about 9 s after the package import (15 s in all).
+- A chi-square law is not a substitute: in an offline run of 300 null histories
+  of the design of the tests 11.7 percent of the statistics exceeded the 95
+  percent point 9.488 of a chi-square law with 4 degrees of freedom and 20.0
+  percent the point 7.815 of one with 3 (one break adds a second drift, a second
+  diffusion and the break time, whose unidentified value is why no degrees of
+  freedom are claimed).
+- The tests take about 20 s after the package import on a loaded machine.
 
 ## Verification evidence
 
 `tests/test_measurement_oot_stay_uncertainty_break.py` (no roadmap fixture;
-oracles recomputed in the tests; 17 tests):
+oracles recomputed in the tests; 21 tests):
 
 - Quadrature rule: the Gauss-Hermite weights sum to one and give the normal
-  moments below degree `2 n` for `n` = 2 to 8 within 1.1e-15; order 3 gives the
+  moments below degree `2 n` for `n` = 2 to 12 within 1.8e-15; order 3 gives the
   mixed moment polynomial `x1^2 x2 + x1 x3 + x2^2 x3^2` of a correlated
   trivariate normal as 0.0399000, equal to Isserlis' formula.
 - Information, no noise: three histories (22.5 time units, 21 increments) with
@@ -115,10 +134,11 @@ oracles recomputed in the tests; 17 tests):
   plug-in equals the Simpson integral to 2e-13.
 - Average: with the noise variance held at 0.095, horizon 5 and limits
   (-1.5, 1.5) the plug-in is 0.101887 (standard error 0.071916), the average
-  0.109380 at order 4 and 0.109371 at order 6 (difference 9.2e-6), and 100 seeded
-  draws of the parameters give 0.102554 with a Monte Carlo standard error of
-  0.007439 (0.92 of it from the order-6 value).
-- Simulated futures: 50 seeded histories of six readings (drift 0.25, diffusion
+  0.109380 at order 4 and 0.109371 at order 6 (difference 9.2e-6), and 220 seeded
+  antithetic pairs of draws of the parameters give 0.109483 with a Monte Carlo
+  standard error of 0.002582 (0.04 of it from the order-4 value, the plug-in
+  being 2.9 away).
+- Simulated futures (order 3, panel order 4): 50 seeded histories of six readings (drift 0.25, diffusion
   0.6, known noise variance 0.01) and, for each, 40 futures from the true error at
   the last reading with a Brownian-bridge correction. The share of futures that
   stay inside (-1.5, 1.5) for 6 time units is 0.0950 (standard error 0.0172); the
@@ -131,17 +151,27 @@ oracles recomputed in the tests; 17 tests):
   difference was 0.0156 with standard error 0.0049. The test asserts this outcome
   for the seed; it is not a claim for other settings.
 - Break time: three histories of 12 increments with a break at 5.4 (drifts 0.3
-  and -0.4, diffusions 0.4 and 0.9): estimate 4.593886, log-likelihood
-  -23.508137, 63 fits; a 121-point grid has -23.508600 at 4.5833 (4.6e-4 below);
+  and -0.4, diffusions 0.4 and 0.9): estimate 4.593889, log-likelihood
+  -23.508137, 107 fits; a 121-point grid has -23.508600 at 4.5833 (4.6e-4 below);
   moves of 0.001 lower the log-likelihood by 4.2e-6; the limits at the reading
   times 4, 6 and 8 differ from the value there by at most 2.9e-7. With the break
-  held at 4.2, 6 and 7.7 the fit equals `fit_piecewise_brownian` exactly. Eight
-  histories give 5.0. A break leaving fewer than three whole increments on a side
-  is refused.
+  held at 4.2, 6 and 7.7 the fit is not below `fit_piecewise_brownian` (difference
+  at most 1.3e-12). Eight histories give 5.0. A break leaving fewer than three
+  whole increments on a side is refused.
+- Multistart profile: for one history with readings at 0, 1, 2, 3, 7, 8, 9, 10 and
+  a break at 6.5 `fit_piecewise_brownian` gives -6.78655, the module -3.782254 and
+  a test-local simplex maximization from five starts -3.782254 (difference 6e-13;
+  -3.200754 for both at 6.35); the largest step of the profile on a 0.02 grid
+  over 6.2 to 6.8 is 0.171. For one history with readings at 0, 1, 3.5, 4, 6.5, 7,
+  7.3, 9.8, 12.3, 12.6 and 13.6 the search finds 6.004 with -4.597622, where
+  refining around the single best scan point stopped at 6.6515 with -4.700172.
+- The label of the boundary of the admissible range is `"lower"` for the history
+  without a break (estimate 4.0) and empty when `search` is given.
 - Likelihood-ratio test: for one history of 16 increments with a break at 8.5
   (drifts 0.8 and -0.8, diffusions 0.3 and 0.8) `T = 23.1667` at the estimate 8.0
   and none of 19 bootstrap statistics (largest 11.3532) reaches it, so `p = 0.05`;
-  without a break `T = 2.6191` and `p = 0.8`. The statistic equals twice the
+  without a break `T = 2.6191`, `p = 0.8` and the estimate at the lower end of
+  the range. The statistic equals twice the
   difference of the two log-likelihoods, the p-value its definition from the
   returned statistics, and the 19 bootstrap statistics of the two data sets with
   one seed agree to 2.1e-14.

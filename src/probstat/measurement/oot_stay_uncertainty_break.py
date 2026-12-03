@@ -33,13 +33,15 @@ histories follow two pieces with their own drift and diffusion, as in
 but the time ``b`` between the pieces is estimated:
 
 - :func:`fit_at_break_time` is the fit of the two drifts and two diffusions
-  for a given ``b``; its log-likelihood is the profile log-likelihood of
-  ``b``, continuous in ``b`` and smooth between reading times, with a
-  possible kink at each reading time [EQ-MEAS-TRC-102];
+  for a given ``b`` by Fisher scoring from several starts, keeping the best
+  point found; its log-likelihood is the profile log-likelihood of ``b`` as
+  far as the starts find the maximum, which is not proved global. The
+  likelihood is continuous in ``b`` and smooth between reading times with a
+  possible kink at each of them [EQ-MEAS-TRC-102];
 - :func:`fit_break_time` maximizes it over ``b`` by a scan over all reading
-  times and a fixed number of interior points of every cell between them,
-  followed by a golden-section search between the neighbours of the best
-  point [EQ-MEAS-TRC-102];
+  times and several interior points of every cell (more in long cells),
+  followed by golden-section searches around the best scan points
+  [EQ-MEAS-TRC-102];
 - :func:`break_likelihood_ratio_test` is the likelihood-ratio statistic of no
   break against one break with its null distribution by a seeded parametric
   bootstrap from the fitted one-piece model [EQ-MEAS-TRC-103]; for given
@@ -54,13 +56,15 @@ Derived here, classical and not read, and what is checked:
     derived here. The tests check the information against closed forms and an
     independent route, the gradient by a chain-rule route with a different
     construction, the quadrature rule against moments of the normal law, the
-    averaged probability against a seeded sample and against a higher order,
-    the profile of the break time against a dense grid and against the fit
-    with the break held at a value, and the bootstrap against its own
-    definition and its independence from the fitted drift and diffusion. The
-    seeded comparison of the plug-in and averaged probabilities with
-    simulated futures is asserted as it came out for its seed and is not a
-    claim for other settings.
+    averaged probability against a seeded antithetic sample and against a
+    higher order,
+    the profile of the break time against a test-local multistart simplex
+    maximization, a fine grid inside a long cell, a dense grid and the fit
+    with the break held at a value, a maximum in a neighbouring cell, and the
+    bootstrap against its own definition and its independence from the
+    fitted drift and diffusion. The seeded comparison of the plug-in and
+    averaged probabilities with simulated futures is asserted as it came out
+    for its seed and is not a claim for other settings.
 
 Assumptions:
     For the probability: independent instruments, a constant drift and
@@ -89,6 +93,14 @@ Common pitfalls:
       and kinks at the reading times; the search is a scan with a local
       refinement, not a proof of the global maximum, and no interval for the
       break time is given.
+    - The Gauss-Hermite average is deterministic, not converged for every
+      order: for six readings the log variance has a variance of about 0.5
+      and, in the study of the tests, order 3 is off by up to 0.017 per
+      history and order 5 by about 0.004; raise ``order`` and compare.
+    - The bootstrap of the break test draws readings without noise. With
+      reading noise in the data the null law of the statistic depends on the
+      ratio of the noise variance to the variance rate, and the test is not
+      calibrated.
     - A piece with few increments gives a variance estimate that is
       unreliable; the estimate refuses a break within ``min_increments``
       whole increments of either end of the readings.
@@ -132,7 +144,8 @@ __all__ = [
 _HESSIAN_STEP = 5e-3
 _GRADIENT_STEP = 1e-2
 _MAX_ORDER = 12
-_SCAN_TOL = 1e-7
+_GRID_LOG_MIN = -8.0
+_SCAN_TOL = 1e-6
 
 
 # ------------------------------------------------------------ small algebra
@@ -462,9 +475,10 @@ def stay_probability_uncertainty(
         the ingredients.
 
     Raises:
-        ValueError: If an argument is invalid, the fit stopped at the search
-            limit of the noise variance or the information is not positive
-            definite.
+        ValueError: If an argument is invalid, the fit stopped at a limit of
+            the search of the noise variance (the upper limit, or the lower
+            end ``log(r / s2) = -8`` of its grid, where the estimate is not
+            refined) or the information is not positive definite.
 
     References:
         [EQ-MEAS-TRC-100], [EQ-MEAS-TRC-101].
@@ -481,6 +495,8 @@ def stay_probability_uncertainty(
         raise ValueError("the noise variance is at the search limit")
     history = histories[history_index]
     free_noise = fit.boundary == "" and fit.noise_variance > 0.0
+    if free_noise and math.log(fit.noise_variance / fit.sigma2) <= _GRID_LOG_MIN + 1e-9:
+        raise ValueError("the noise ratio is at the lower end of the search grid")
     noise = fit.noise_variance
     n_eval = [0]
 
@@ -638,7 +654,7 @@ def _golden_maximum(
 
     Returns:
         The best evaluated point and its value; the search stops when the
-        interval is shorter than ``1e-6`` of its first length.
+        interval is shorter than ``1e-4`` of its first length.
 
     References:
         [EQ-MEAS-TRC-102]. Golden-section search (classical, not read).
@@ -651,7 +667,7 @@ def _golden_maximum(
     d = a + phi * (b - a)
     fc, fd = f(c), f(d)
     for _ in range(200):
-        if b - a < 1e-6 * width:
+        if b - a < 1e-4 * width:
             break
         if fc > fd:
             b, d, fd = d, c, fc
@@ -664,6 +680,272 @@ def _golden_maximum(
     return (c, fc) if fc >= fd else (d, fd)
 
 
+_Inc = tuple[float, float, float]
+_Pars = tuple[float, float, float, float]
+
+
+def _increments_at(histories: Sequence[DriftHistory], b: float) -> list[_Inc]:
+    """Return ``(overlap with piece 1, overlap with piece 2, change)``.
+
+    Args:
+        histories: Histories with at least two readings each.
+        b: Break time.
+
+    Returns:
+        One triple for every increment of every history.
+
+    References:
+        [EQ-MEAS-TRC-092]. No mathematical equation is evaluated beyond the
+        overlaps.
+
+    """
+    out: list[_Inc] = []
+    for h in histories:
+        for k in range(1, len(h.times)):
+            a, c = h.times[k - 1], h.times[k]
+            o1 = max(0.0, min(c, b) - a)
+            out.append((o1, (c - a) - o1, h.deviations[k] - h.deviations[k - 1]))
+    return out
+
+
+def _loglik_pars(inc: Sequence[_Inc], p: _Pars) -> float:
+    """Return the log-likelihood of increments at ``(mu1, mu2, v1, v2)``.
+
+    Args:
+        inc: Increments from :func:`_increments_at`.
+        p: Drifts and variance rates of the two pieces.
+
+    Returns:
+        The log-likelihood of [EQ-MEAS-TRC-092], ``-inf`` for a variance not
+        positive.
+
+    References:
+        [EQ-MEAS-TRC-092].
+
+    """
+    m1, m2, v1, v2 = p
+    if v1 <= 0.0 or v2 <= 0.0:
+        return -math.inf
+    total = 0.0
+    for o1, o2, dy in inc:
+        v = o1 * v1 + o2 * v2
+        r = dy - o1 * m1 - o2 * m2
+        total -= 0.5 * math.log(2.0 * math.pi * v) + r * r / (2.0 * v)
+    return total
+
+
+def _score_fit(
+    inc: Sequence[_Inc], start: _Pars, tol: float, max_iter: int
+) -> tuple[_Pars, float, int]:
+    """Run Fisher scoring on the two-piece likelihood from a start.
+
+    The scores, the block-diagonal expected information and the step halving
+    are those of
+    :func:`probstat.measurement.oot_age_detection_piecewise.fit_piecewise_brownian`
+    written for two pieces [EQ-MEAS-TRC-093]. A run that does not reach the
+    tolerance returns its last point instead of raising.
+
+    Args:
+        inc: Increments from :func:`_increments_at`.
+        start: Starting drifts and variance rates.
+        tol: Largest scaled step at which to stop.
+        max_iter: Maximum iterations.
+
+    Returns:
+        The parameters, the log-likelihood and the iterations used.
+
+    References:
+        [EQ-MEAS-TRC-093].
+
+    """
+    p = start
+    ell = _loglik_pars(inc, p)
+    used = 0
+    for it in range(1, max_iter + 1):
+        used = it
+        m1, m2, v1, v2 = p
+        gm1 = gm2 = gv1 = gv2 = 0.0
+        a11 = a12 = a22 = c11 = c12 = c22 = 0.0
+        for o1, o2, dy in inc:
+            v = o1 * v1 + o2 * v2
+            r = dy - o1 * m1 - o2 * m2
+            w = r / v
+            q = 0.5 * (w * w - 1.0 / v)
+            gm1 += o1 * w
+            gm2 += o2 * w
+            gv1 += o1 * q
+            gv2 += o2 * q
+            a11 += o1 * o1 / v
+            a12 += o1 * o2 / v
+            a22 += o2 * o2 / v
+            c11 += 0.5 * o1 * o1 / (v * v)
+            c12 += 0.5 * o1 * o2 / (v * v)
+            c22 += 0.5 * o2 * o2 / (v * v)
+        det_a = a11 * a22 - a12 * a12
+        det_c = c11 * c22 - c12 * c12
+        if det_a <= 0.0 or det_c <= 0.0:
+            break
+        d = (
+            (a22 * gm1 - a12 * gm2) / det_a,
+            (a11 * gm2 - a12 * gm1) / det_a,
+            (c22 * gv1 - c12 * gv2) / det_c,
+            (c11 * gv2 - c12 * gv1) / det_c,
+        )
+        size = max(
+            abs(d[0]) / (1.0 + abs(m1)),
+            abs(d[1]) / (1.0 + abs(m2)),
+            abs(d[2]) / v1,
+            abs(d[3]) / v2,
+        )
+        if size < tol:
+            break
+        scale = 1.0
+        for _ in range(60):
+            new = (
+                m1 + scale * d[0],
+                m2 + scale * d[1],
+                v1 + scale * d[2],
+                v2 + scale * d[3],
+            )
+            new_ell = _loglik_pars(inc, new)
+            if new_ell >= ell - 1e-12 * abs(ell):
+                break
+            scale *= 0.5
+        else:
+            break
+        p, ell = new, new_ell
+    return p, ell, used
+
+
+def _starts(inc: Sequence[_Inc]) -> list[_Pars]:
+    """Return starting points that treat straddling increments differently.
+
+    Args:
+        inc: Increments from :func:`_increments_at`.
+
+    Returns:
+        Three starts: the straddling increments dropped, given wholly to
+        piece 1 and given wholly to piece 2. Each start is the length-weighted
+        drift and variance rate of every piece.
+
+    References:
+        [EQ-MEAS-TRC-093]. Classical weighted means (not read).
+
+    """
+    out: list[_Pars] = []
+    for mode in (0, 1, 2):
+        sets: tuple[list[tuple[float, float]], list[tuple[float, float]]] = ([], [])
+        for o1, o2, dy in inc:
+            if o1 > 0.0 and o2 > 0.0:
+                if mode == 0:
+                    continue
+                sets[mode - 1].append((o1 + o2, dy))
+            elif o1 > 0.0:
+                sets[0].append((o1, dy))
+            else:
+                sets[1].append((o2, dy))
+        par: list[float] = []
+        for items in sets:
+            if len(items) < 2:
+                return out
+            tt = math.fsum(t for t, _ in items)
+            mu = math.fsum(y for _, y in items) / tt
+            var = math.fsum((y - mu * t) ** 2 / t for t, y in items) / len(items)
+            par.append(mu)
+            par.append(max(var, 1e-12))
+        out.append((par[0], par[2], par[1], par[3]))
+    return out
+
+
+def _two_piece_fit(
+    histories: Sequence[DriftHistory],
+    b: float,
+    hints: Sequence[_Pars] = (),
+) -> tuple[PiecewiseBrownianFit, _Pars]:
+    """Maximize the two-piece likelihood from several starts and keep the best.
+
+    The likelihood is not concave when an increment straddles the break, so a
+    single Fisher-scoring run can end at a worse stationary point. The runs
+    start from :func:`_starts` and from the given hints (the converged
+    parameters of neighbouring break times) [EQ-MEAS-TRC-102] (derived here).
+    With no straddling increment the likelihood separates by piece and the
+    first start is the exact maximum, so it is the only one used.
+    The best point found is returned; it is not proved to be the global
+    maximum.
+
+    Args:
+        histories: Histories with at least two readings each.
+        b: Break time.
+        hints: Extra starting points.
+
+    Returns:
+        The fit (standard errors from the expected information at the best
+        point) and its parameters.
+
+    Raises:
+        ValueError: If a piece has fewer than two overlapping increments or
+            no run gives a finite log-likelihood.
+
+    References:
+        [EQ-MEAS-TRC-102], [EQ-MEAS-TRC-093].
+
+    """
+    inc = _increments_at(histories, b)
+    counts = (
+        sum(1 for o1, _, _ in inc if o1 > 0.0),
+        sum(1 for _, o2, _ in inc if o2 > 0.0),
+    )
+    if min(counts) < 2:
+        raise ValueError("every piece needs at least two overlapping increments")
+    best: tuple[_Pars, float, int] | None = None
+    starts = _starts(inc)
+    if not any(o1 > 0.0 and o2 > 0.0 for o1, o2, _ in inc):
+        starts = starts[:1]
+        hints = ()
+    for st in [*starts, *hints]:
+        if st[2] <= 0.0 or st[3] <= 0.0 or _loglik_pars(inc, st) == -math.inf:
+            continue
+        res = _score_fit(inc, st, _SCAN_TOL, 400)
+        if best is None or res[1] > best[1]:
+            best = res
+    if best is None:
+        raise ValueError("no start gives a finite likelihood")
+    par, ell, used = best
+    m1, m2, v1, v2 = par
+    a11 = a12 = a22 = c11 = c12 = c22 = 0.0
+    for o1, o2, _ in inc:
+        v = o1 * v1 + o2 * v2
+        a11 += o1 * o1 / v
+        a12 += o1 * o2 / v
+        a22 += o2 * o2 / v
+        c11 += 0.5 * o1 * o1 / (v * v)
+        c12 += 0.5 * o1 * o2 / (v * v)
+        c22 += 0.5 * o2 * o2 / (v * v)
+    det_a = a11 * a22 - a12 * a12
+    det_c = c11 * c22 - c12 * c12
+    if det_a <= 0.0 or det_c <= 0.0:
+        raise ValueError("the pieces are not identified by the increments")
+    fit = PiecewiseBrownianFit(
+        breaks=(b,),
+        drifts=(m1, m2),
+        sigmas=(math.sqrt(v1), math.sqrt(v2)),
+        se_drifts=(math.sqrt(a22 / det_a), math.sqrt(a11 / det_a)),
+        se_sigmas=(
+            math.sqrt(c22 / det_c / (4.0 * v1)),
+            math.sqrt(c11 / det_c / (4.0 * v2)),
+        ),
+        loglik=ell,
+        n_increments=counts,
+        times=(
+            math.fsum(o1 for o1, _, _ in inc),
+            math.fsum(o2 for _, o2, _ in inc),
+        ),
+        iterations=used,
+        gradient_norm=0.0,
+    )
+    return fit, par
+
+
 def fit_at_break_time(
     histories: Sequence[DriftHistory],
     break_time: float,
@@ -673,12 +955,16 @@ def fit_at_break_time(
     """Fit the two pieces for a given break time.
 
     The log-likelihood of [EQ-MEAS-TRC-092] is maximized over the two drifts
-    and the two diffusions by
+    and the two diffusions by Fisher scoring from several starts (see
+    :func:`_two_piece_fit`), keeping the best; its ``loglik`` is the profile
+    log-likelihood of the break time as far as the starts find its maximum
+    [EQ-MEAS-TRC-102]. The likelihood itself is continuous in the break time
+    because the overlaps of an increment with the pieces are, and smooth
+    between reading times (derived here); the maximum found is not proved to
+    be the global one. Unlike
     :func:`probstat.measurement.oot_age_detection_piecewise.fit_piecewise_brownian`
-    with the single break ``break_time``; its ``loglik`` is the profile
-    log-likelihood of the break time [EQ-MEAS-TRC-102]. Because the overlaps
-    of an increment with the pieces are continuous in the break time, the
-    profile is continuous; it is smooth between reading times (derived here).
+    a run that stops short of the tolerance is not an error, and the
+    ``gradient_norm`` field is zero.
 
     Args:
         histories: Histories with at least two readings each.
@@ -701,7 +987,7 @@ def fit_at_break_time(
     tol = 1e-12 * max(1.0, abs(hi))
     if not lo - tol <= b <= hi + tol:
         raise ValueError("the break time leaves too few increments in a piece")
-    return fit_piecewise_brownian(histories, [b])
+    return _two_piece_fit(histories, b)[0]
 
 
 @dataclass(frozen=True)
@@ -711,12 +997,15 @@ class BreakTimeFit:
     Args:
         break_time: The estimate.
         fit: Fit of the two pieces at the estimate.
-        loglik: Profile log-likelihood at the estimate.
+        loglik: Profile log-likelihood at the estimate, the same value that
+            :func:`break_likelihood_ratio_test` uses in its statistic.
         scan: Pairs ``(time, profile log-likelihood)`` of the scan points in
             increasing time order.
-        bracket: The interval of the final golden-section search.
+        bracket: The interval of the golden-section search that gave the
+            estimate (the whole admissible range if it is a scan point).
         boundary: ``"lower"`` or ``"upper"`` when the estimate is an end of
-            the admissible range, else the empty string.
+            the admissible range and no ``search`` was given, else the empty
+            string.
         n_evaluations: Number of fits made.
 
     References:
@@ -733,25 +1022,36 @@ class BreakTimeFit:
     n_evaluations: int
 
 
+_TOP_POINTS = 3
+_TOP_MARGIN = 3.0
+_MAX_INNER = 12
+
+
 def _scan(
     histories: Sequence[DriftHistory],
     min_increments: int,
     inner: int,
     search: tuple[float, float] | None,
-) -> tuple[float, float, list[float], list[float], tuple[float, float], int]:
+) -> tuple[
+    float, PiecewiseBrownianFit, list[float], list[float], tuple[float, float], int
+]:
     """Scan the profile log-likelihood of the break time and refine it.
+
+    Every cell between consecutive reading times gets ``inner`` interior
+    points, or more in proportion to its length (``3 length / median length``
+    up to 12). Golden-section searches then run on the brackets between the
+    scan neighbours of each of the three best scan points whose value is within
+    3 of the best.
 
     Args:
         histories: Histories with at least two readings each.
         min_increments: Smallest number of whole increments inside a piece.
-        inner: Interior scan points per cell, at least 1.
+        inner: Smallest number of interior scan points per cell, at least 1.
         search: Optional limits of the search.
 
     Returns:
-        The best break time, its log-likelihood (fits to a scaled step of
-        ``1e-7``, which fixes the log-likelihood to about ``1e-12``), the
-        scan points and their values, the bracket of the golden-section
-        search and the number of fits.
+        The best break time, its fit, the scan points and their values, the
+        bracket of the search that gave the estimate and the number of fits.
 
     Raises:
         ValueError: If an argument is invalid or no break time is admissible.
@@ -771,7 +1071,8 @@ def _scan(
         lo, hi = max(lo, a), min(hi, b)
         if lo > hi:
             raise ValueError("the search limits miss the admissible range")
-    cache: dict[float, float] = {}
+    cache: dict[float, tuple[PiecewiseBrownianFit, _Pars] | None] = {}
+    last: list[_Pars] = []
 
     def at(x: float) -> float:
         """Return the profile log-likelihood at ``x``, ``-inf`` if refused.
@@ -780,7 +1081,7 @@ def _scan(
             x: Break time.
 
         Returns:
-            The log-likelihood of the fit with that break.
+            The log-likelihood of the best fit with that break.
 
         References:
             [EQ-MEAS-TRC-102].
@@ -788,27 +1089,46 @@ def _scan(
         """
         if x not in cache:
             try:
-                cache[x] = fit_piecewise_brownian(histories, [x], tol=_SCAN_TOL).loglik
+                res = _two_piece_fit(histories, x, last[-1:])
+                cache[x] = res
+                last.append(res[1])
             except ValueError:
-                cache[x] = -math.inf
-        return cache[x]
+                cache[x] = None
+        got = cache[x]
+        return -math.inf if got is None else got[0].loglik
 
     times = sorted({t for h in histories for t in h.times if lo <= t <= hi} | {lo, hi})
+    cells = [b - a for a, b in zip(times[:-1], times[1:], strict=True)]
+    median = sorted(cells)[len(cells) // 2] if cells else 1.0
     pts: set[float] = set(times)
     for a, b in zip(times[:-1], times[1:], strict=True):
-        pts.update(a + (b - a) * k / (inner + 1) for k in range(1, inner + 1))
+        k_in = max(inner, min(_MAX_INNER, math.ceil(3.0 * (b - a) / median)))
+        pts.update(a + (b - a) * k / (k_in + 1) for k in range(1, k_in + 1))
     points = sorted(pts)
     values = [at(x) for x in points]
     if max(values) == -math.inf:
         raise ValueError("no break time gives an identified fit")
-    i_best = max(range(len(points)), key=lambda i: values[i])
-    bracket = (points[max(i_best - 1, 0)], points[min(i_best + 1, len(points) - 1)])
-    best_x, best_v = points[i_best], values[i_best]
-    if bracket[1] > bracket[0]:
-        x_g, v_g = _golden_maximum(at, bracket[0], bracket[1])
+    order = sorted(range(len(points)), key=lambda i: -values[i])[:_TOP_POINTS]
+    best_x, best_v = points[order[0]], values[order[0]]
+    best_bracket = (
+        points[max(order[0] - 1, 0)],
+        points[min(order[0] + 1, len(points) - 1)],
+    )
+    done: set[tuple[float, float]] = set()
+    for i in order:
+        if values[i] < values[order[0]] - _TOP_MARGIN:
+            continue
+        br = (points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)])
+        if br[1] <= br[0] or br in done:
+            continue
+        done.add(br)
+        x_g, v_g = _golden_maximum(at, br[0], br[1])
         if v_g > best_v:
-            best_x, best_v = x_g, v_g
-    return best_x, best_v, points, values, bracket, len(cache)
+            best_x, best_v, best_bracket = x_g, v_g, br
+    got = cache[best_x]
+    if got is None:
+        raise ValueError("no break time gives an identified fit")
+    return best_x, got[0], points, values, best_bracket, len(cache)
 
 
 def fit_break_time(
@@ -820,22 +1140,23 @@ def fit_break_time(
 ) -> BreakTimeFit:
     """Estimate the break time of a two-piece Brownian drift.
 
-    The profile log-likelihood of :func:`fit_at_break_time` is
-    evaluated at every reading time in the admissible range and at ``inner``
-    equally spaced interior points of every cell between consecutive ones;
-    the best scan point is then refined by a golden-section search on the
-    interval between its two neighbours in the scan (which contains at most
-    one kink, at the point itself) [EQ-MEAS-TRC-102] (derived here). A higher
-    interior maximum between scan points is not excluded. The search fits to a
-    scaled step of ``1e-7``; the returned fit is then made again at the
-    estimate with the default tolerance of
-    :func:`probstat.measurement.oot_age_detection_piecewise.fit_piecewise_brownian`.
+    The profile log-likelihood of :func:`fit_at_break_time` is evaluated at
+    every reading time in the admissible range and at ``inner`` equally spaced
+    interior points of every cell between consecutive ones (more in cells
+    longer than the median, up to 12); golden-section searches then refine the
+    brackets between the scan neighbours of the three best scan points
+    [EQ-MEAS-TRC-102] (derived here). A bracket can hold a kink at a reading
+    time, which golden section tolerates. The result is the best point found:
+    a higher maximum between scan points, or at a break the inner fit missed,
+    is not excluded. The returned fit and log-likelihood are the ones found
+    during the search, so the same value enters the statistic of
+    :func:`break_likelihood_ratio_test`.
 
     Args:
         histories: Histories with at least two readings each.
         min_increments: Smallest number of whole increments inside each piece
             (at least 2). The admissible range of the break time follows.
-        inner: Interior scan points per cell, at least 1.
+        inner: Smallest number of interior scan points per cell, at least 1.
         search: Optional limits ``(a, b)`` of the search, clipped to the
             admissible range; with ``a == b`` the fit is made at that time.
 
@@ -850,10 +1171,9 @@ def fit_break_time(
         [EQ-MEAS-TRC-102].
 
     """
-    best_x, _, points, values, bracket, n_fits = _scan(
+    best_x, fit, points, values, bracket, n_fits = _scan(
         histories, min_increments, inner, search
     )
-    fit = fit_piecewise_brownian(histories, [best_x])
     boundary = ""
     if search is None:
         if best_x == points[0]:
@@ -867,7 +1187,7 @@ def fit_break_time(
         scan=tuple(zip(points, values, strict=True)),
         bracket=bracket,
         boundary=boundary,
-        n_evaluations=n_fits + 1,
+        n_evaluations=n_fits,
     )
 
 
@@ -877,9 +1197,11 @@ class BreakLikelihoodRatioTest:
 
     Args:
         statistic: ``2 (l_break - l_none)``, never negative.
-        p_value: ``(1 + #{T* >= T}) / (1 + B)`` over the ``B`` bootstrap
-            statistics that could be computed.
-        null_statistics: The bootstrap statistics ``T*``.
+        p_value: ``(1 + #{T* >= T} + n_failed) / (1 + B)`` with ``B`` the
+            number of bootstrap samples drawn: a sample whose fit was not
+            possible counts as exceeding the statistic.
+        null_statistics: The bootstrap statistics ``T*`` that could be
+            computed.
         n_failed: Bootstrap samples whose fit was not possible.
         break_fit: The break-time fit of the data.
         loglik_none: Log-likelihood of the one-piece fit.
@@ -910,15 +1232,19 @@ def break_likelihood_ratio_test(
     """Test no break against one break with a parametric bootstrap.
 
     The statistic is ``T = 2 (l_1 - l_0)`` with ``l_1`` the maximum over the
-    break time of :func:`fit_at_break_time` (by
-    :func:`fit_break_time`) and ``l_0`` the log-likelihood of the one-piece
-    fit. The break time is not identified under the null, so ``T`` has no
-    chi-square law and none is used. Its null distribution is that of the same
+    break time of the profile log-likelihood of :func:`fit_break_time` and
+    ``l_0`` the log-likelihood of the one-piece fit; the observed ``T`` and
+    every bootstrap ``T*`` use the same search and the same log-likelihood
+    route. The break time is not identified under the null, so ``T`` has no
+    chi-square law and none is used. Its null law is that of the same
     statistic on ``n_bootstrap`` samples drawn from the fitted one-piece
     model: every history keeps its reading times and its first reading, and
     its increments are ``N(mu dt, sigma^2 dt)`` with the one-piece estimates
     [EQ-MEAS-TRC-103] (derived here; the parametric bootstrap is classical
-    and was not read).
+    and was not read). For readings without noise ``T`` does not depend on the
+    fitted drift and diffusion; with reading noise in the data the null law
+    is not that of this model and the test is not calibrated. A sample whose
+    fit is not possible counts as exceeding ``T`` in the p-value.
 
     Args:
         histories: Histories with at least two readings each.
@@ -956,18 +1282,16 @@ def break_likelihood_ratio_test(
                 dev.append(dev[-1] + mu0 * dt + sd0 * math.sqrt(dt) * rng.gauss(0, 1))
             sample.append(DriftHistory(h.times, tuple(dev), h.label))
         try:
-            ll1 = _scan(sample, min_increments, inner, None)[1]
+            ll1 = _scan(sample, min_increments, inner, None)[1].loglik
             ll0 = fit_piecewise_brownian(sample, []).loglik
         except ValueError:
             failed += 1
             continue
         draws.append(max(0.0, 2.0 * (ll1 - ll0)))
-    if not draws:
-        raise ValueError("no bootstrap sample could be fitted")
     exceed = sum(1 for t in draws if t >= stat)
     return BreakLikelihoodRatioTest(
         statistic=stat,
-        p_value=(1.0 + exceed) / (1.0 + len(draws)),
+        p_value=(1.0 + exceed + failed) / (1.0 + n_bootstrap),
         null_statistics=tuple(draws),
         n_failed=failed,
         break_fit=found,
