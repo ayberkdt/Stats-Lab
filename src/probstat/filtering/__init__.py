@@ -35,6 +35,9 @@ Main entry points:
     log-likelihood of parameters in the transition, the process covariance
     or the noise covariance (``rank_state_space_designs`` orders sampling
     schedules and sensors by D or A optimality of that information).
+    ``StateSpaceObservationModel``: the same for parameters in every one of
+    the six objects, including the observation matrix and the prior mean and
+    covariance, with ``ModelDerivatives`` for their derivatives.
     ``nees_test``, ``nis_test``, ``innovation_whiteness_test``: chi-square
     consistency checks of a filter's covariance against its errors and
     innovations (``nees_test_from_filters`` and ``nis_test_from_filter``
@@ -191,6 +194,10 @@ from .state_space_information import (
     rank_state_space_designs,
     sampling_schedules,
 )
+from .state_space_observation_information import (
+    ModelDerivatives,
+    StateSpaceObservationModel,
+)
 
 __all__ = [
     "LORENZ63_STEP",
@@ -203,6 +210,7 @@ __all__ = [
     "KalmanFilterResult",
     "LinearGaussianStateSpace",
     "MeasurementUpdate",
+    "ModelDerivatives",
     "NeesResult",
     "NisResult",
     "NonlinearStateSpace",
@@ -212,6 +220,7 @@ __all__ = [
     "StateSpaceDesign",
     "StateSpaceFit",
     "StateSpaceModel",
+    "StateSpaceObservationModel",
     "StateSpaceParameterModel",
     "StateSpaceSimulation",
     "SteadyStateKalman",

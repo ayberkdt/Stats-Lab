@@ -34037,6 +34037,69 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_design_scale.whole_plot_exchange_design`, `design.measurement_design_scale.enumerate_whole_plot_design`, `design.measurement_design_scale.WholePlotDesignResult`.
 - Source: derived here; the exchange step and the tiered score follow EQ-MEAS-DES-017 and [REF-FEDOROV-1972] was not re-read for this entry. Experimental, no novelty is claimed. The search is local; the exhaustive search is the certificate on a small grid.
 
+### EQ-MEAS-DES-090 — Derivative of the Kalman recursion with a parameter in the observation matrix and the prior
+
+`dP-_i = dF_i P F' + F dP_i F' + F P dF_i' + dQ_i`, `dS_i = dH_i P- H' + H dP-_i H' + H P- dH_i' + dR_i`, `dK_i = (dP-_i H' + P- dH_i' - K dS_i) S^-1`, `dP_i = (I - K H) dP-_i - (dK_i H + K dH_i) P-`; for the mean `g_i = dF_i m + F dm_i`, `dnu_i = -(dH_i m- + H g_i)` and `dm_i = g_i + dK_i nu + K dnu_i`; the recursion starts from `dP_0,i = d P_0 / dtheta_i` and `dm_0,i = d m_0 / dtheta_i`.
+
+- Domain: as EQ-MEAS-DES-060, with `H`, `m_0` and `P_0` functions of `theta` or constants (derivative zero); `S_t` positive definite; a step without a reading keeps `dm = g` and `dP = dP-`.
+- Meaning: the sensitivities that the information of EQ-MEAS-DES-091 and the score of EQ-MEAS-DES-092 need when a parameter sits in the observation matrix, in the prior mean or in the prior covariance. With constant `H`, `m_0` and `P_0` every term with `dH`, `dm_0` or `dP_0` vanishes and the recursion is that of EQ-MEAS-DES-060. Derivatives of a function without an exact derivative are central differences with step `step (1 + |theta_i|)`; on the two-state example with eight parameters (two in `H`, one in `m_0`, one in `P_0`) exact and differenced information differ by 2.8e-11 relative.
+- Code: `filtering.state_space_observation_information.StateSpaceObservationModel`, `filtering.state_space_observation_information.ModelDerivatives`.
+- Source: derived here by the product rule from EQ-FILT-KF-001 to EQ-FILT-KF-003 and checked through EQ-MEAS-DES-091 against the dense stacked route, which uses no Kalman step. [REF-SARKKA-2013] for the filter, not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-091 — Exact Fisher information of parameters in every object of a linear Gaussian state-space model
+
+`I_ij = sum_t { tr(S_t^-1 E[a_j a_i']) + 1/2 tr(S_t^-1 dS_i S_t^-1 dS_j) }` over the steps with a reading, `a_i = dH_i m-_t + H g_i,t`, `E[a_i a_j'] = dH_i M_mm dH_j' + dH_i M_m,gj H' + H M_gi,m dH_j' + H M_gi,gj H'`, where `M` is the second moment of the augmented vector `u = (x, m, g_1, ..., g_p)`.
+
+- Domain: as EQ-MEAS-DES-090. `M` starts at `mu mu' + blockdiag(P_0, 0, ..., 0)` with `mu = (m_0, m_0, dm_0,1, ..., dm_0,p)`, moves by `x -> F x + w`, `m -> F m`, `g_i -> dF_i m + F g_i` between readings, and at a reading by `x -> x`, `m -> (I - K H) m + K H x + K v` and `g_i -> dK_i H x - (dK_i H + K dH_i) m + (I - K H) g_i + dK_i v`, with `v ~ N(0, R)` independent of the past.
+- Meaning: the innovation `nu_t` is `N(0, S_t)` given the past, `dnu_i = -a_i` is a function of the past, and the information is the sum of the conditional variances of the score terms of EQ-MEAS-DES-092. It equals `mu_i' R^-1 mu_j + 1/2 tr(R^-1 R_i R^-1 R_j)` of the stacked readings (EQ-MEAS-DES-002) without forming `R`: the relative gap is 2.5e-16 (scalar model with six parameters `(a, q, r, h, m_0, p_0)`, five readings), 3.2e-16 (readings at steps 2, 3, 6 of 6), 1.6e-16 (two states, eight parameters, four readings) and 3.2e-16 (readings at steps 1 and 3 of 4); the dense route builds the mean and covariance by the product rule on matrix powers. For one reading of the scalar model the six-by-six matrix `mu_i mu_j / S + S_i S_j / (2 S^2)` with `mu = h a m_0`, `S = h^2 (a^2 p_0 + q) + r` agrees to 2.2e-16 absolute. When `H = theta_1 theta_2` the information of the pair is `J' I_h J` with `J = (theta_2, theta_1)` (2.5e-16 relative) and its determinant vanishes (5.7e-16 relative to the product of the diagonal), and a prior mean parameter of a state that no reading sees has information exactly zero. With constant `H`, `m_0` and `P_0` the matrix equals that of EQ-MEAS-DES-061 (difference 0.0 on the two-state example with readings at steps 1, 2, 4, 5 of 5).
+- Code: `filtering.state_space_observation_information.StateSpaceObservationModel`.
+- Source: derived here (the innovation form of a Gaussian likelihood and the exact propagation of the second moment through the data-generating system); [REF-SARKKA-2013] for the filter and [REF-PUKELSHEIM-2006] for the information matrix, neither re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-092 — Score and log-likelihood of one record with parameters in every object
+
+`d ell / d theta_i = sum_t { a_i,t' S_t^-1 nu_t - 1/2 tr(S_t^-1 dS_i) + 1/2 nu_t' S_t^-1 dS_i S_t^-1 nu_t }`, `ell = sum_t log N(nu_t; 0, S_t)`, `a_i,t = dH_i m-_t + H g_i,t`.
+
+- Domain: as EQ-MEAS-DES-090; the record is simulated from the model at `theta`, a step without a reading adds nothing to `ell`.
+- Meaning: the gradient of EQ-FILT-KF-004 along the record by the recursion of EQ-MEAS-DES-090 with the data. At the true parameter it has mean zero and covariance `I(theta)` of EQ-MEAS-DES-091. It equals central differences of the log-likelihood with step 1e-5 to 5.2e-10 relative for the eight parameters of the two-state example (record of five steps with readings at 1, 2, 4, 5). Over 1500 seeded records of the six-parameter scalar model with readings at steps 1, 2, 4, 5 the z-scores of the six means lie between -0.41 and 1.98 and those of the 21 covariance entries against `I` between -1.22 and 2.00 (standard errors from the sample of products). With constant `H`, `m_0` and `P_0` the score equals that of EQ-MEAS-DES-063 (difference 0.0).
+- Code: `filtering.state_space_observation_information.StateSpaceObservationModel`.
+- Source: derived here; the likelihood is that of the Kalman filter, [REF-SARKKA-2013], not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-093 — Gain of the linearized model and its log density ratio as a control
+
+`G_lin = 1/2 (ln det C - ln det R) = 1/2 ln det(I + S J' R^-1 J)`, `C = R + J S J'`; `h = -|z_e|^2 / 2 + |L_C^-1 d|^2 / 2 + G_lin`, `d = J (theta - m) + s z_e`, `y_lin = g(m) + d`, `E[h] = G_lin`.
+
+- Domain: `g_lin(theta) = g(m) + J (theta - m)` the first-order expansion of a forward model at the prior mean `m` (or at a given point), `J` by central differences or given, `R = diag(s_j^2)`, `S` the prior covariance, `L_C L_C' = C`.
+- Meaning: the linearized model is a linear-Gaussian experiment, `y_lin ~ N(g(m), C)` marginally and `y_lin | theta ~ N(g_lin(theta), R)`, so its gain is closed form and `h = ln p_lin(y_lin | theta) - ln p_lin(y_lin)` has mean exactly `G_lin` (both quadratic forms have mean `n_obs`). `h` is a quadratic polynomial of the standard normal coordinates, so a tensor Gauss-Hermite rule of order four integrates it exactly: the mean equals `G_lin` to 9e-16 for the linear model (`G_lin = 2.1210948447`, three readings) and to 3e-16 for the decay model (`G_lin = 0.6340499621`). For a linear model `G_lin` equals `1/2 ln det(I + S J' R^-1 J)` recomputed by hand and `design.linear_gaussian_information_gain` to 1e-12.
+- Code: `design.nested_gain_control.linearize_experiment`, `design.nested_gain_control.LinearizedExperiment`.
+- Source: derived here by the matrix determinant lemma; the closed gain of a linear-Gaussian experiment is EQ-OED-EIG-LIN-001. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-094 — Nested gain estimator with randomized quasi-Monte Carlo rules in the outer and inner loops
+
+`EIG_hat = (1/R) sum_r Q_r`, `Q_r = (1/n) sum_k [ln p(y_rk | theta_rk) - ln((1/M) sum_m p(y_rk | theta_rkm))]`, standard error `sd(Q_1, ..., Q_R) / sqrt(R)`.
+
+- Domain: `R >= 2` independent randomizations for a randomized rule, `n` outer points in dimension `p + n_obs` (the coordinates `(z_theta, z_e)` through the standard normal inverse distribution function), `M` inner points in dimension `p` with an independent randomization per outer point; a lattice needs a prime number of points per set. With plain draws, one replicate and no control the stream use and the value are those of `design.nested_monte_carlo_eig` (value equal exactly, 0.6971444693 on the decay model with `n = 40`, `M = 8`, standard error equal at 1e-12).
+- Meaning: every randomized point is uniform on the cube, so the inner mean is unbiased for the evidence `p(y_rk)` and `Q_r` has the expectation of the nested estimator with independent draws; the logarithm keeps the upward bias of the nested estimator, now of the size set by the variance of the inner mean. The inner mean of 16 scrambled Halton points and of 13 shifted lattice points in two dimensions equals the closed evidence `exp(-d' C^-1 d / 2) sqrt(det R / det C)` of a linear model within four standard errors over 400 randomizations, and the Halton and lattice outer rules agree with plain draws in mean within four standard errors over 100 runs of the decay model.
+- Code: `design.nested_gain_control.nested_eig_with_control`, `design.nested_gain_control.ReducedEigEstimate`.
+- Source: derived here; randomized lattices and scrambled Halton points are classical ([REF-OWEN-2013], [REF-CRANLEY-PATTERSON-1976]) and were not read for this entry, and the points come from `sampling.rank1_lattice` and `sampling.halton`. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-095 — Control variate of the nested gain estimator from the linearized model
+
+`Q_r = (1/n) sum_k [T_rk - b c_rk]`, `c = h - G_lin` (outer control) or `c = T_lin - G_lin` (matched control), `b* = cov(T, c) / var(c)`, `var(T - b* c) = (1 - rho^2) var(T)`.
+
+- Domain: `T` the nested term of EQ-DES-NOED-001 and `T_lin` the same statistic of the linearized model with the same outer and inner random numbers and `y_lin = g_lin(theta) + s z_e`; `b` fixed or estimated on an independent plain pilot sample, so that it is fixed for the main sample.
+- Meaning: `E[h] = G_lin` exactly (EQ-MEAS-DES-093), so `E[T - b c] = E[T]` for every fixed `b`: the outer control adds no bias and the paired difference of the estimate with `b = 1.3` and `b = 0` in the linear model has mean zero within four standard errors over 300 seeds. With `b = 0` the estimate equals the plain one bit for bit. The matched control cancels the inner bias as well to the extent that the models agree, and in a linear model it returns `G_lin` for every seed tested to 1e-12 (2.1210948447, difference 0.0 from the closed gain for seed 0); its expectation is `G_lin` only as `M` grows, so for a nonlinear model it is a bias-cancelling approximation and not an unbiased control. On a nonlinear model with one parameter and two readings (exact gain 0.2729441380 by Gauss-Hermite rules of 8 and 64 nodes, 0.2729441261 with 12 and 80, the oracle itself matching the closed gain of a linear model to 4.6e-10) the plain estimate at `n = 40`, `M = 4` has bias 0.0966 (standard error of the mean 0.0219), at `M = 32` 0.0289, and the matched control at `M = 4` 0.0127.
+- Code: `design.nested_gain_control.nested_eig_with_control`.
+- Source: derived here; the optimal coefficient of a control variate and the factor `1 - rho^2` are classical ([REF-GLASSERMAN-2003], not re-read for this entry) and follow from minimizing the quadratic in `b`. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-096 — Variance ratio of reduced estimators over seeded repetitions and its standard error
+
+`ratio = s_a^2 / s_0^2`, `se(ln s^2) = sqrt((m_4 / m_2^2 - 1) / R)`, `se(ln ratio) = sqrt(se_a^2 + se_0^2)`, with `m_2`, `m_4` the second and fourth central sample moments of the `R` estimates.
+
+- Domain: `R >= 4` independent repetitions per configuration, on streams `seed / configuration / name / repetition / r`, so the two variances are independent.
+- Meaning: the delta method on `Var(s^2) = (mu_4 - sigma^4) / R` gives the standard error of the log of a sample variance; for normal data it is `sqrt(2 / R)` (0.02175 against 0.02236 for 4000 seeded draws, within 20 percent in the test). The ratios are measurements at the stated model, budget and seed, not rates. On the decay model (two parameters, three readings, noise 0.3, `n = 48`, `M = 16`, 36 repetitions) the variance ratios to the plain estimator are 0.427 for the pilot-coefficient outer control, 0.215 for the matched control and 0.053 for four scrambled Halton replicates of 12 outer points with 16 inner points and the matched control, with standard errors of the log ratio of 0.317, 0.328 and 0.377. The pilot control uses 5523 forward evaluations per run against 2448, so at equal cost it does not beat plain draws; the other rows use 2448 and 2463 (the 15 of the linearization).
+- Code: `design.nested_gain_control.variance_reduction_study`, `design.nested_gain_control.VarianceReductionStudy`, `design.nested_gain_control.VarianceReductionRow`.
+- Source: derived here (the delta method); the fourth-moment form of the variance of a sample variance is classical and was not read. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models

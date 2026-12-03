@@ -183,6 +183,15 @@ standard error, the outer-loop integrand of a linear-Gaussian design's gain whos
 inner expectation is exact, and an error study over seeds. Measured error ratios
 hold for the integrand, dimension and budget measured.
 
+``nested_gain_control`` (experimental, research direction R-C, no novelty claim)
+reduces the variance of the nested Monte Carlo gain estimator with randomized
+quasi-Monte Carlo rules in the outer and the inner loop and with a control
+variate from the exact gain of the linearized model (an unbiased outer control
+and a bias-cancelling matched control), returns the estimate with its standard
+error from replicates, and measures the variance ratio to the plain estimator
+over seeded repetitions with its standard error. Ratios hold for the model,
+budget and rule measured.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -694,6 +703,15 @@ from .model_discrimination import (
     quantized_discrimination,
     simulate_correct_selection,
     t_criterion,
+)
+from .nested_gain_control import (
+    LinearizedExperiment,
+    ReducedEigEstimate,
+    VarianceReductionRow,
+    VarianceReductionStudy,
+    linearize_experiment,
+    nested_eig_with_control,
+    variance_reduction_study,
 )
 from .nonlinear_optimal import (
     EIGEstimate,
@@ -1473,4 +1491,11 @@ __all__ = [
     "simulate_unbalanced_mixed_power",
     "unbalanced_contrast_variance",
     "unbalanced_known_variance_power",
+    "LinearizedExperiment",
+    "ReducedEigEstimate",
+    "VarianceReductionRow",
+    "VarianceReductionStudy",
+    "linearize_experiment",
+    "nested_eig_with_control",
+    "variance_reduction_study",
 ]
