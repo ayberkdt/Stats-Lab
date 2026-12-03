@@ -645,8 +645,6 @@ remaining pivot magnitude before subtracting multiples of it.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 1.1] and
   [REF-BISHOP-2006, Section 3.3].
 
-## Engineering infrastructure: implicit-solve derivatives
-
 ### EQ-IMPL-LIN-001 — Tangent of a linear implicit solve
 
 `A du = db - dA u` with `u = A^-1 b`, `db = sum_j d_j db/dtheta_j` and
@@ -13140,8 +13138,6 @@ symmetrized, `(H + H')/2`.
   `numerics.reverse_value_gradient_and_hessian`,
   `numerics.hessian_vector_product`, `inference.laplace_approximation`.
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapter 5], [REF-PEARLMUTTER-1994].
-
-## Engineering infrastructure: derivative products
 
 ### EQ-AD-PROD-001 — Jacobian-vector product by one forward tangent
 

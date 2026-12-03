@@ -69,6 +69,8 @@ PACKAGE_STABILITY: Mapping[str, Stability] = MappingProxyType(
 
 MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
     {
+        "monte_carlo.two_phase_importance": "experimental",
+        "numerics.derivative_products": "experimental",
         "numerics.implicit_derivatives": "experimental",
     }
 )

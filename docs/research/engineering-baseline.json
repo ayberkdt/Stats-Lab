@@ -1,0 +1,148 @@
+{
+ "schema": "probstat-engineering-baseline/1",
+ "git_sha": "724d313fce89e5067b48337e009d3eb1e5c7f070",
+ "working_tree": "clean (git status --short empty)",
+ "recorded": "2026-12-03",
+ "environment_windows": {
+  "python": "3.12.1",
+  "implementation": "CPython",
+  "os": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "cpu_count_logical": 12,
+  "ram_total_gib": 15.9,
+  "disk_D_free_gib": 259.1,
+  "numpy": "2.2.6",
+  "scipy": "1.14.1",
+  "jax": null,
+  "mpmath": "1.3.0",
+  "ruff": null,
+  "mypy": null,
+  "matplotlib": "3.9.0",
+  "OMP_NUM_THREADS": null,
+  "OPENBLAS_NUM_THREADS": null,
+  "MKL_NUM_THREADS": null,
+  "PYTHONHASHSEED": null,
+  "gpu": "not probed (no CUDA runtime query tool used)",
+  "numpy_blas": {
+   "name": "scipy-openblas",
+   "version": "0.3.29",
+   "configuration": "OpenBLAS 0.3.29  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=24"
+  },
+  "numpy_lapack": {
+   "name": "scipy-openblas",
+   "version": "0.3.29",
+   "configuration": "OpenBLAS 0.3.29  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=24"
+  }
+ },
+ "environment_linux": {
+  "image": "python:3.12-slim (Docker, official image)",
+  "numpy": null,
+  "scipy": null,
+  "note": "standard library only; optional-dependency tests skip"
+ },
+ "commands": [
+  {
+   "name": "bench_core_quick",
+   "command": "python benchmarks/run.py --quick --json <log-dir>/bench_core_quick.json --report -",
+   "exit_code": 0,
+   "wall_s": 131.9,
+   "log_sha256": "83070cccd360d81e7f5428fbdb713403a66c9f0cf87ac3cf32cb10e876f1d40b"
+  },
+  {
+   "name": "bench_meas_quick",
+   "command": "python benchmarks/run.py --suite measurement --quick --json <log-dir>/bench_meas_quick.json --report -",
+   "exit_code": 0,
+   "wall_s": 92.9,
+   "log_sha256": "64e6319e3cb9264b16bf979fdc5494e8164450d73ad9fb486f392c38bb483228"
+  },
+  {
+   "name": "ruff",
+   "command": "python -m ruff check .",
+   "exit_code": 0,
+   "wall_s": 1.4,
+   "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  {
+   "name": "mypy",
+   "command": "env MYPYPATH=src python -m mypy",
+   "exit_code": 0,
+   "wall_s": 95.1,
+   "log_sha256": "e14b8843937546f23215a146a61c3e1642d107aedc57c9ff9c89f747460417b6"
+  },
+  {
+   "name": "hot_paths",
+   "command": "python tools/benchmark_hot_paths.py",
+   "exit_code": 0,
+   "wall_s": 78.6,
+   "log_sha256": "9ad189147966917fb22b0df4af773336676f19775e48abdddaeea4bd2505677c"
+  },
+  {
+   "name": "dense_backend",
+   "command": "python tools/time_dense_backend.py",
+   "exit_code": 0,
+   "wall_s": 24.0,
+   "log_sha256": "b20c81b677ac5e313c68f503564eacb2017e74b621d9e9c2807610b149b3494b"
+  }
+ ],
+ "benchmarks": {
+  "core_quick": {
+   "problems": 23,
+   "runs": 348,
+   "failed": 20,
+   "unexpected_failures": 0,
+   "skipped": 18,
+   "note": "the 20 failed runs are declared expected failures on the four-branch problems (10 + 10)"
+  },
+  "measurement_quick": {
+   "cases": 84,
+   "failed_to_run": 0,
+   "not_run": 1,
+   "over_wall_ceiling": 0
+  }
+ },
+ "test_suites": {
+  "windows_py312_pytest": {
+   "shards": 4,
+   "passed": 12434,
+   "skipped": 86,
+   "failed": 0,
+   "skip_reasons": {
+    "slow tier (PROBSTAT_SLOW not set)": 83,
+    "PROBSTAT_DCC_SAMPLE not set": 2,
+    "Matplotlib installed (test for its absence)": 1
+   },
+   "log_sha256": [
+    "76ecf65953dc249f1148c7856aaf5470b252deb27ee4c2fc6d87a5a5e5849707",
+    "eddd5f4671ca8d1b2ce9976ea8b8ff42c44bf88c5988ff09a7b27b7a1a90a7e8",
+    "1a76f7181f0887dca35d5e19070462ec9db48f5e0e889ee324457c1e3ce0ed02",
+    "179cb952b21c4292005be6b31d7fce98e5b46171c36d9daa44eb37a53a30050a"
+   ]
+  },
+  "linux_py312_unittest": {
+   "shards": 4,
+   "ran": 12520,
+   "skipped": 95,
+   "failed": 0,
+   "log_sha256": [
+    "ab6ade98d55e5f282e2f46f8667efe70e6cf3d642c7642d891652518482b1ece",
+    "0076b2e1ae9d75049c3f051182428728b9cba34446dcfbb1969520e3ff889385",
+    "6b55069d9aea5953ce894d417ff5e2690c60c32d3fe56770c2dbc0c93e20f5d4",
+    "8ba7c659ae506408d5032aa88101a24f8df1ccb2a60cfed71151b344cefb2628"
+   ]
+  },
+  "github_ci": "workflow CI for this SHA: completed/success; jobs test (3.11), test (3.12), test (3.13) and package all success (GitHub Actions API, polled 2026-12-03 22:46)"
+ },
+ "dense_backend_timing_rows": [
+  "| 100 | spd | 0.0162 | 0.0037 | 4.3x |",
+  "| 100 | gp | 0.0459 | 0.0210 | 2.2x |",
+  "| 100 | mvn | 0.0428 | 0.0156 | 2.7x |",
+  "| 200 | spd | 0.1691 | 0.0087 | 19.5x |",
+  "| 200 | gp | 0.3649 | 0.0945 | 3.9x |",
+  "| 200 | mvn | 0.2434 | 0.0847 | 2.9x |",
+  "| 400 | spd | 1.2486 | 0.0237 | 52.7x |",
+  "| 400 | gp | 2.2117 | 0.2877 | 7.7x |",
+  "| 400 | mvn | 1.2057 | 0.2974 | 4.1x |"
+ ],
+ "raw_logs": "kept outside the repository; identified by sha256 above"
+}
