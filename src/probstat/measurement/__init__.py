@@ -1464,6 +1464,16 @@ from .signal import (
     window_constants,
     zoh_first_order,
 )
+from .sine_fit_frequency import (
+    ClockErrorEffect,
+    FourParameterFit,
+    FourParameterUncertainty,
+    ar1_covariance,
+    fit_sine_unknown_frequency,
+    sine_fit_ar1_clock_effect,
+    sine_fit_frequency_covariance,
+    sine_fit_frequency_jacobian,
+)
 from .spectral import (
     AllanInterval,
     CrossSpectrum,
@@ -2825,4 +2835,12 @@ __all__ = [
     "quadratic_gain_fit",
     "quadratic_gain_inverse_prediction",
     "square_terms",
+    "ClockErrorEffect",
+    "FourParameterFit",
+    "FourParameterUncertainty",
+    "ar1_covariance",
+    "fit_sine_unknown_frequency",
+    "sine_fit_ar1_clock_effect",
+    "sine_fit_frequency_covariance",
+    "sine_fit_frequency_jacobian",
 ]
