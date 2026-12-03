@@ -53,19 +53,28 @@ four inputs against a seeded Monte Carlo within four standard errors.
 Where the construction loses accuracy (measured, ADR-0323). Over the grid of
 shapes ``alpha, beta`` in ``{1e-3, 1e-2, 0.1, 1, 10, 1e2, 1e3, 1e4, 1e5}``
 (all 81 pairs) and orders 2, 3, 5, 8, 10, 15, 20, 30, 40, the largest
-relative error of the moments of degree 1 to ``2 n - 1`` is 6.9e-12 and that
-of the variance 1.9e-10 (both at an unbalanced pair, ``alpha = 1e5``,
-``beta = 1e-3``, or the reverse). Outside the grid the loss grows: a shape
-of ``1e8`` with one of ``1e-8`` gives a variance error of 0.11 and one of
-``1e9`` with ``1e-9`` gives 71, and ``alpha = beta`` at ``1e-15`` has a raw
-moment error of 4.9e-10 at order 40 (``1e-20``: 2.8e-6). The cause for large
-shapes is that the nodes crowd within about ``1 / sqrt(alpha)`` of the mean,
-a width that approaches the spacing of the doubles; the raw moments of a law
-concentrated there hide it, the variance shows it. The shapes are therefore
-refused outside ``[1e-3, 1e5]``. A first version of the recurrence that formed
-``k + alpha - 1`` lost up to 8e-11 relative at ``alpha = 1e-6``; the present
-form adds ``alpha`` to the integer ``k - 1`` instead.
-:func:`beta_rule_moment_error` reports both errors for any order and shape.
+relative error of the moments of degree 1 to ``2 n - 1`` is 6.9e-12 (at
+``alpha = 1e-3``, ``beta = 1e5``, order 20) and that of the variance 1.9e-10
+(at ``alpha = 1e5``, ``beta = 1e-3``, order 40). Outside the grid, measured
+with the limits below lifted, the loss is one-sided and grows: the variance
+error is 0.11 at ``(1e8, 1e-8)`` and 71 at ``(1e9, 1e-9)`` but 3.7e-16 and
+1.8e-16 at the mirrored pairs, and 3.5e-14 at ``alpha = beta = 1e7``; the raw
+moments of ``alpha = beta = 1e-15`` have error 4.9e-10 at order 40 (``1e-20``:
+2.8e-6). The loss appears when ``beta`` is much smaller than ``alpha``: the
+nodes then crowd near ``u = 1`` within the standard deviation
+``sqrt(alpha beta) / s^1.5`` (1e-12 at ``(1e8, 1e-8)``), where doubles are
+spaced 1.1e-16 apart. Against a 60-digit evaluation of the same Jacobi matrix
+the largest absolute node error is 1.1e-16 at ``(1e5, 1e-3)`` and
+``(1e-3, 1e5)`` (order 20) and 4.2e-15 at ``(1e8, 1e-8)`` (order 12), against
+7.5e-18 at the mirror; the present data do not separate the rounding of the
+nodes from the error of the eigenvalue solver. The raw moments of a law
+concentrated near its mean hide the loss, the variance shows it. The shapes
+are refused outside ``[1e-3, 1e5]``: a conservative choice, not a threshold
+the data require, since it also refuses accurate pairs such as ``(1e7, 1e7)``
+and ``(1e-8, 1e8)`` (variance), and its lower end is about three decades
+stricter than the measurements need (``alpha = beta = 1e-6`` gives a raw
+error of 8.6e-14 at order 40). :func:`beta_rule_moment_error` reports both
+errors for any order and any shape inside the range.
 
 References:
     [EQ-MEAS-GUM-130], [EQ-MEAS-GUM-131], [EQ-MEAS-GUM-132],
@@ -135,6 +144,7 @@ class BetaPosterior:
             constant).
 
     Raises:
+        TypeError: If a value is not a real number (a bool included).
         ValueError: If a value is not finite, a shape is outside
             ``[1e-3, 1e5]``, or ``upper < lower``.
 
@@ -152,8 +162,9 @@ class BetaPosterior:
         """Validate the parameters.
 
         Raises:
-            ValueError: If a value is not finite, a shape is not positive or
-                ``upper < lower``.
+            TypeError: If a value is not a real number (a bool included).
+            ValueError: If a value is not finite, a shape is outside
+                ``[1e-3, 1e5]``, or ``upper < lower``.
 
         References:
             [EQ-MEAS-GUM-130]. No mathematical equation is evaluated.
@@ -187,6 +198,7 @@ class LognormalPosterior:
             the constant ``exp(m)``).
 
     Raises:
+        TypeError: If a value is not a real number (a bool included).
         ValueError: If a value is not finite or ``log_sd`` is negative.
 
     References:
@@ -201,6 +213,7 @@ class LognormalPosterior:
         """Validate the parameters.
 
         Raises:
+            TypeError: If a value is not a real number (a bool included).
             ValueError: If a value is not finite or ``log_sd`` is negative.
 
         References:
@@ -237,6 +250,7 @@ def _check_order_shapes(order: int, alpha: float, beta: float) -> tuple[float, f
         The two shapes as finite positive floats.
 
     Raises:
+        TypeError: If a shape is not a real number (a bool included).
         ValueError: If ``order`` is not an integer from 1 to 40 or a shape is
             not a positive finite number.
 
@@ -288,6 +302,7 @@ def beta_recurrence(
         ``order - 1``.
 
     Raises:
+        TypeError: If a shape is not a real number (a bool included).
         ValueError: If ``order`` is not an integer from 1 to 40 or a shape is
             not a positive finite number.
 
@@ -448,6 +463,7 @@ def beta_gauss_rule(
         :func:`beta_rule_moment_error`.
 
     Raises:
+        TypeError: If a shape is not a real number (a bool included).
         ValueError: If ``order`` is not an integer from 1 to 40 or a shape is
             not a positive finite number.
 
@@ -474,9 +490,10 @@ def beta_rule_moment_error(
     where the exact moment underflows) and the central second moment
     ``sum_i w_i (x_i - mean)^2`` with the exact variance
     ``alpha beta / (s^2 (s + 1))``, ``s = alpha + beta``. The second error is
-    the one that shows the crowding of the nodes for large shapes (raw
-    moments of a law concentrated near its mean hide it). It is the
-    diagnostic of where the eigen-decomposition construction loses accuracy.
+    the one that shows the crowding of the nodes near ``u = 1`` when ``beta`` is
+    much smaller than ``alpha`` (raw moments of a law concentrated there hide
+    it). It is the diagnostic of the accuracy of the rule, which is lost where
+    the nodes crowd closer together than the doubles near 1 can resolve.
 
     Args:
         order: Number of nodes, 1 to 40.
@@ -490,6 +507,7 @@ def beta_rule_moment_error(
         not meant to match).
 
     Raises:
+        TypeError: If a shape is not a real number (a bool included).
         ValueError: If ``order`` is not an integer from 1 to 40 or a shape is
             not a number from ``1e-3`` to ``1e5``.
 

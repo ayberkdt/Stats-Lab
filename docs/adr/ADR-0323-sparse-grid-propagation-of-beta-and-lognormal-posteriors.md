@@ -15,7 +15,7 @@ law) had no route.
 No source was read for this change. The Smolyak combination, the
 Golub-Welsch construction of Gauss rules and the Jacobi recurrence are
 classical and were not read. The substitution of the Jacobi recurrence to the
-unit interval, the stable form of its coefficients, the latent mapping and
+unit interval, the latent mapping and
 the exactness statements are derived here and checked by independent routes in
 the tests.
 
@@ -55,10 +55,14 @@ the tests.
    only (relative error), so a model with a high power of a lognormal input
    with a large log spread needs a high level (measured table below).
 4. **Shapes are refused outside `[1e-3, 1e5]`.** A shape that is not positive
-   and finite is refused; shapes outside that range are refused too because
-   the construction loses accuracy there (below). The recurrence is written
-   with `alpha + (k - 1)` and not `k + alpha - 1`, which lost up to 8e-11 at
-   `alpha = 1e-6`.
+   and finite is refused (a bool or a non-real value raises `TypeError`, as
+   for the other input kinds, a value that is not finite or out of range
+   raises `ValueError`). Shapes outside `[1e-3, 1e5]` are refused too, as a
+   conservative choice: the loss of accuracy is one-sided (below) and the
+   symmetric range also refuses accurate pairs such as `(1e7, 1e7)` and
+   `(1e-8, 1e8)` in the variance, and its lower end is about three decades
+   stricter than the measurements need. The recurrence adds `alpha` to the
+   integer `k - 1` and treats `k = 0` and `k = 1` by their cancelled forms.
 5. **A cached rule does not skip validation.** `beta_gauss_rule` validates its
    arguments and then calls a cached helper (as `gauss_laguerre_rule`), so
    `True` and `2.0` are not taken for `1` and `2`.
@@ -70,10 +74,11 @@ the tests.
   can be propagated together with the earlier kinds: exactly for polynomials
   of total degree at most `2 L + 1` in beta, normal, uniform and gamma
   inputs, approximately for lognormal and Student t inputs.
-- Where the Golub-Welsch construction loses accuracy (measured, command
-  `beta_rule_moment_error` over the grid below): large and unbalanced shapes.
-  The raw moments hide the loss for a law concentrated near its mean; the
-  variance of the rule shows it.
+- The rule loses accuracy when `beta` is much smaller than `alpha` (measured
+  with `beta_rule_moment_error`, below): the nodes crowd near `u = 1` within
+  the standard deviation `sqrt(alpha beta) / s^1.5`, where doubles are spaced
+  1.1e-16. The raw moments hide the loss for a law concentrated there, the
+  variance shows it.
 - Correlated beta or lognormal inputs are not covered (a copula or a
   transformation); nested rules, adaptive refinement and an error estimate
   other than the comparison of two levels are not covered; shape parameters
@@ -99,14 +104,23 @@ about 12 s under pytest including the package import, 6 s under Python 3.11):
   orders (0, 41, -1, a float, bool), reversed ends and negative log spread.
 - Accuracy diagnostic: over the 81 shape pairs of `{1e-3, 1e-2, 0.1, 1, 10,
   1e2, 1e3, 1e4, 1e5}` and orders 2, 3, 5, 8, 10, 15, 20, 30, 40 the largest
-  relative error of the moments is 6.9e-12 and that of the variance 1.9e-10
-  (`alpha = 1e5`, `beta = 1e-3`, order 40). Outside the range: variance error
-  0.11 for shapes `1e8` and `1e-8` (order 40) and 71 for `1e9` and `1e-9`;
+  relative error of the moments is 6.9e-12 (at `alpha = 1e-3`, `beta = 1e5`,
+  order 20) and that of the variance 1.9e-10 (at `alpha = 1e5`,
+  `beta = 1e-3`, order 40). Outside the range, with the limits lifted in a
+  scratch run, the loss is one-sided: the variance error is 0.11 at
+  `(1e8, 1e-8)` and 71 at `(1e9, 1e-9)` but 3.7e-16 and 1.8e-16 at the
+  mirrored pairs, 3.5e-14 at `alpha = beta = 1e7` (order 40);
   `alpha = beta = 1e-15` has a raw moment error of 4.9e-10 at order 40
-  (`1e-20`: 2.8e-6); `alpha = beta = 1e-300` raised `ZeroDivisionError` and
-  shapes of `1e200` raised `OverflowError` in the first versions, hence the
-  range. The test asserts below 1e-9 at the corners of the range, orders 3, 10
-  and 40.
+  (`1e-20`: 2.8e-6) and `alpha = beta = 1e-6` 8.6e-14. Against the same
+  Jacobi matrix evaluated with 60 digits (mpmath, a scratch run, the test
+  suite does not use it) the largest absolute node error is 1.1e-16 at
+  `(1e5, 1e-3)` and 5.6e-17 at `(1e-3, 1e5)` (order 20), and 4.2e-15 at
+  `(1e8, 1e-8)` against 7.5e-18 at `(1e-8, 1e8)` (order 12): the data do not
+  separate the rounding of the nodes from the error of the eigenvalue solver.
+  `alpha = beta = 1e-300` raised `ZeroDivisionError` and shapes of `1e200`
+  `OverflowError` in the first versions. The test asserts below 1e-9 at the
+  corners of the range, orders 3, 10 and 40, as a guard on the accepted range
+  (it is not a check of the recurrence form; the Stieltjes comparison is).
 - Beta `(1, 1)` against the uniform rule: the one-dimensional rules at levels
   0 to 6 within 8.9e-16 in nodes and weights, and a non-polynomial model of
   four inputs with 41 and 137 nodes (levels 2 and 3) with the same number of

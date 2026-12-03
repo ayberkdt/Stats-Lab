@@ -380,9 +380,12 @@ class BetaRuleTests(unittest.TestCase):
         """Moment and variance errors stay below 1e-9 at corners of the range.
 
         The measured maxima over the full grid are 6.9e-12 and 1.9e-10; the
-        window is one decade looser and would catch a regression to the
-        cancelling form of the recurrence for small shapes (8e-11 at 1e-6
-        is outside the range, 1e-13 at 1e-3).
+        window is one decade looser. It is a guard on the accepted range only
+        (a regression that makes the rule inaccurate at a corner), not a check
+        of the form of the recurrence, whose accuracy is checked by the
+        Stieltjes comparison above; swapping the recurrence to the form
+        ``k + alpha - 1`` leaves the worst corner error at 1.9e-10, inside the
+        window.
         """
         for n in (3, 10, 40):
             for alpha, beta in product((1e-3, 1.0, 1e5), repeat=2):
@@ -689,6 +692,96 @@ class MixedAndMonteCarloTests(unittest.TestCase):
         """
         return math.exp(-0.5 * x1 * x2) * math.sin(x3) + math.sqrt(1.0 + x4 * x4)
 
+    @staticmethod
+    def factorised_truth() -> tuple[float, float]:
+        """Return the mean and variance of the model by factorised quadrature.
+
+        With ``u = x1 / 2`` of density ``30 u (1 - u)^4`` and ``x2 =
+        exp(0.1 + 0.4 z)``, the model is ``Y = A S + B`` with ``A = exp(-u
+        x2)``, ``S = sin x3`` and ``B = sqrt(1 + x4^2)`` independent. Then
+        ``E Y = E A E S + E B`` and ``E Y^2 = E A^2 E S^2 + 2 E A E S E B +
+        E B^2``. ``E A^p`` is a Simpson sum in ``u`` (400 intervals) of the
+        trapezoid sum in ``z`` over ``[-9, 9]`` (step 0.05, spectrally
+        accurate for a Gaussian weight); ``E sin X3 = Im (1 - i/2)^-3`` and
+        ``E cos 2 X3 = Re (1 - i)^-3`` for the gamma law of shape 3 and scale
+        1/2 (the characteristic function ``(1 - i t theta)^-k``, classical);
+        ``E B`` is a trapezoid sum on ``[1 - 3, 1 + 3]`` (step 0.005) and
+        ``E B^2 = 1 + E x4^2 = 2.09``.
+
+        Returns:
+            ``(mean, variance)``.
+
+        References:
+            [EQ-MEAS-GUM-132]. No mathematical equation is evaluated beyond
+            the quadrature described.
+
+        """
+        zs = [-9.0 + 0.05 * k for k in range(361)]
+        wz = [math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi) * 0.05 for z in zs]
+        x2 = [math.exp(0.1 + 0.4 * z) for z in zs]
+
+        def expect(power: float) -> float:
+            n = 400
+            total = 0.0
+            for k in range(n + 1):
+                u = k / n
+                inner = math.fsum(
+                    w * math.exp(-power * u * x) for w, x in zip(wz, x2, strict=True)
+                )
+                weight = 1.0 if k in (0, n) else (4.0 if k % 2 else 2.0)
+                total += weight * 30.0 * u * (1.0 - u) ** 4 * inner
+            return total / (3.0 * n)
+
+        e_a, e_a2 = expect(1.0), expect(2.0)
+        e_s = ((1.0 - 0.5j) ** -3).imag
+        e_s2 = (1.0 - ((1.0 - 1.0j) ** -3).real) / 2.0
+        xs = [-2.0 + 0.005 * k for k in range(1201)]
+        e_b = math.fsum(
+            math.sqrt(1.0 + x * x)
+            * math.exp(-0.5 * ((x - 1.0) / 0.3) ** 2)
+            / (0.3 * math.sqrt(2.0 * math.pi))
+            * 0.005
+            for x in xs
+        )
+        mean = e_a * e_s + e_b
+        second = e_a2 * e_s2 + 2.0 * e_a * e_s * e_b + 2.09
+        return mean, second - mean * mean
+
+    def test_four_inputs_against_factorised_quadrature(self) -> None:
+        """The grid converges to the deterministic truth, level by level.
+
+        The truth is the factorised quadrature of ``factorised_truth``
+        (mean 1.945007562 and variance 0.126670909 when reproduced). The
+        window asserts that level 8 is within 1e-6 and 3e-5 of it in mean
+        and variance (measured 8.7e-11 and 4.4e-6), that the variance error
+        falls from level 6 to 7 to 8 (measured 2.8e-4, 7.5e-5, 4.4e-6) and
+        that level 0 is far off. A lognormal spread of 0.45 instead of 0.4
+        moves the level-8 mean by 1.8e-3 and the variance by 9.3e-4 and fails
+        it; against the draws of the Monte Carlo check below that shift is
+        only 2.2 and 1.7 standard errors, which that window (four) does not
+        see.
+        """
+        mean, var = self.factorised_truth()
+        self.assertAlmostEqual(mean, 1.945007562, delta=2e-9)
+        self.assertAlmostEqual(var, 0.126670909, delta=2e-9)
+        posts = [
+            BetaPosterior(2.0, 5.0, 0.0, 2.0),
+            LognormalPosterior(0.1, 0.4),
+            GammaPosterior(3.0, 0.5),
+            NormalPosterior(1.0, 0.3),
+        ]
+        errors = []
+        for level in (6, 7, 8):
+            out = propagate_beta_lognormal_sparse_grid(self.model, posts, level)
+            errors.append((abs(out.mean - mean), abs(out.variance - var)))
+        self.assertLess(errors[2][0], 1e-6)
+        self.assertLess(errors[2][1], 3e-5)
+        self.assertLess(errors[1][1], errors[0][1])
+        self.assertLess(errors[2][1], errors[1][1])
+        zero = propagate_beta_lognormal_sparse_grid(self.model, posts, 0)
+        self.assertGreater(abs(zero.mean - mean), 0.1)
+        self.assertGreater(abs(zero.variance - var), 0.1)
+
     def test_four_inputs_against_seeded_monte_carlo(self) -> None:
         """Level 7 mean and variance within 4 standard errors of 200000 draws.
 
@@ -722,6 +815,9 @@ class MixedAndMonteCarloTests(unittest.TestCase):
         out = propagate_beta_lognormal_sparse_grid(self.model, posts, 7)
         self.assertLess(abs(out.mean - mu), 4.0 * se_mean)
         self.assertLess(abs(out.variance - var), 4.0 * se_var)
+        truth_mean, truth_var = self.factorised_truth()
+        self.assertLess(abs(truth_mean - mu), 4.0 * se_mean)
+        self.assertLess(abs(truth_var - var), 4.0 * se_var)
         previous = propagate_beta_lognormal_sparse_grid(self.model, posts, 6)
         self.assertLess(abs(out.mean - previous.mean), 1e-4)
         zero = propagate_beta_lognormal_sparse_grid(self.model, posts, 0)
