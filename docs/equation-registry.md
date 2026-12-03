@@ -606,17 +606,22 @@ solved with an explicit shift, `A` is `A + delta I`.
 `|a_ij - a_ji| <= tol * max_kl |a_kl|` for every `i > j`, with a caller
 tolerance `tol >= 0` (`tol = 0` demands exact symmetry).
 
-- Domain: finite square `A`; a NaN difference fails the test.
+- Domain: finite square `A`; a matrix with a NaN or infinite entry is refused
+  before asymmetry is measured.
 - Meaning: the guard that `linalg.cholesky`, `linalg.solve_spd` and the
   backends' `cholesky` and `factorize` apply when `symmetry_tolerance` is
   given, so that a triangular routine that reads only the lower triangle
-  cannot silently ignore a different upper triangle. The default `None`
+  cannot silently ignore a different upper triangle. A non-finite entry is
+  refused first, with its own message, so that both backends agree on it; the
+  diagonal is part of `max|a|`. The default `None`
   skips the test and keeps the lower-triangle behaviour. The tolerance is
   relative to the largest entry, not to each pair, so it stays meaningful
   when an entry is zero.
 - Code: `linalg.check_symmetric`, `linalg.cholesky`, `linalg.solve_spd`,
-  `linalg.DenseBackend.cholesky`, `linalg.DenseBackend.factorize`,
-  `linalg.DenseBackend.solve_spd`.
+  `linalg.SymmetryGuardedBackend.cholesky`,
+  `linalg.SymmetryGuardedBackend.factorize`,
+  `linalg.SymmetryGuardedBackend.solve_spd` (implemented by
+  `linalg.PythonBackend` and `linalg.NumPyBackend`).
 - Source: derived here (a definition of a test, not a theorem); no source
   was read.
 

@@ -176,6 +176,26 @@ def build_system(
     return matrix, rhs, solutions, digest.hexdigest()
 
 
+MEASURED_SOURCES = (
+    "src/probstat/linalg/dense.py",
+    "src/probstat/linalg/backend.py",
+    "benchmarks/dense_perf.py",
+)
+
+
+def source_digests() -> dict[str, str]:
+    """SHA-256 of the measured sources, line endings normalized to LF.
+
+    This ties the timings to the code that produced them even when the
+    working tree is not clean or the run precedes the commit.
+    """
+    digests = {}
+    for relative in MEASURED_SOURCES:
+        data = (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+        digests[relative] = hashlib.sha256(data).hexdigest()
+    return digests
+
+
 def environment(has_numpy: bool, threads: int | None) -> dict[str, Any]:
     """Hardware, software and thread settings of this run."""
     info: dict[str, Any] = {
@@ -209,6 +229,7 @@ def environment(has_numpy: bool, threads: int | None) -> dict[str, Any]:
         )
     except (OSError, subprocess.CalledProcessError):
         info["git_commit"] = None
+    info["source_sha256"] = source_digests()
     if has_numpy:
         import numpy as np
 

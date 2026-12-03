@@ -50,9 +50,14 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    with only the old methods is still a `CholeskyFactorization` and is not a
    `ReusableCholeskyFactorization` (tested). The factory methods keep their
    declared return type `CholeskyFactorization`; both backends return objects
-   that satisfy the extended protocol. The new keyword on the
-   `DenseBackend` methods (item 4) fails only if a caller passes it to a
-   backend written before it existed.
+   that satisfy the extended protocol. The `DenseBackend` protocol itself is
+   not changed: the keyword of item 4 is declared on a separate protocol,
+   `SymmetryGuardedBackend`, so that a custom backend written against the
+   older protocol still conforms to `DenseBackend` under `mypy --strict` (an
+   earlier version of this change put the keyword on `DenseBackend` and
+   broke that; the typed test in `tests/test_linalg_factor_reuse.py` guards
+   it). `SymmetryGuardedBackend` is not runtime-checkable, because a name test
+   cannot distinguish the signatures.
 3. **Backward-error report.** `linalg.scaled_residual(matrix, solution,
    right_hand_side, *, jitter=0.0, norm="inf")` returns a frozen
    `ScaledResidual` holding `eta = ||b - A x|| / (||A|| ||x|| + ||b||)` and
@@ -67,11 +72,13 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    value is not a certified zero. When the denominator vanishes the value is
    `0.0` (it vanishes only if `A x = b = 0`).
 4. **Opt-in symmetry guard.** `symmetry_tolerance: float | None = None` on
-   `linalg.cholesky`, `linalg.solve_spd`, and on the `DenseBackend` methods
-   `cholesky`, `factorize` and `solve_spd`. When given, a matrix with some
+   `linalg.cholesky`, `linalg.solve_spd`, and on the methods `cholesky`,
+   `factorize` and `solve_spd` of `PythonBackend` and `NumPyBackend` (and of
+   `SymmetryGuardedBackend`, not of `DenseBackend`). When given, a matrix with some
    `|a_ij - a_ji| > tol * max|a|` raises `ValueError` before any
-   factorization (a NaN difference counts as a violation; a negative or
-   non-finite tolerance, or a non-square matrix, raises `ValueError`). The
+   factorization (a matrix with a NaN or infinite entry is refused first, with its own message
+   and the same one on both backends; the diagonal counts in `max|a|`; a negative
+   or non-finite tolerance, or a non-square matrix, raises `ValueError`). The
    check runs on the matrix as passed, before the jitter is added. The public
    helper is `linalg.check_symmetric(matrix, tolerance)`. **The default stays
    `None`**: existing callers (the multivariate normal, the Gaussian process,
@@ -106,14 +113,19 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
   `check_symmetric`, and the `symmetry_tolerance` keyword); the package
   `linalg` is labelled stable and the labels of the new names are stated here
   and in the package docstring. No existing name changes.
-- For one right-hand side, NumPy `solve_many` is slower than `solve`
-  (measured below); callers with one column should keep calling `solve`.
-- The Python backend gains little from `solve_many` (it saves the repeated
-  transposes of `L`); its value there is a uniform interface.
-- `lu_solve` accepts small-scale systems it used to refuse. No existing test
-  or caller that was run depended on the old floor (evidence below). The
-  reference copy of the old algorithm in `tests/test_hot_path_equivalence.py`
-  has its threshold changed to match.
+- For one right-hand side, NumPy `solve_many` is slower than `solve` at the
+  sizes where the measured interval excludes 1 (below); callers with one column
+  should keep calling `solve`.
+- The Python backend gains nothing that the measurement can show from
+  `solve_many` (it saves the repeated transposes of `L`); its value there is a
+  uniform interface.
+- `lu_solve` accepts small-scale systems it used to refuse. No test that was
+  run depended on the old floor (evidence below). Two consequences are known:
+  sticky Markov chains (`absorption` returns `2^50` for a chain that leaves its
+  transient state with probability `2^-50`) and a VAR with a root within
+  rounding of 1 (`VARFit._process_mean` returns a huge mean instead of `None`)
+  now yield results that are exact for the stored data but ill-conditioned; the
+  callers are not changed. `tests/test_hot_path_equivalence.py` is not edited.
 - The residual helper does not estimate the condition number or a forward error
   bound; they are not provided. Only the symmetric-definite Cholesky path is
   covered; QR/SVD least-squares diagnostics and a bounded factor cache are
@@ -125,105 +137,180 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
 ## Verification evidence
 
 All commands from the worktree with `PYTHONPATH="src;tests"`, Python 3.12.1,
-NumPy 2.2.6 on Windows 11 (Intel Core family 6 model 158, 12 logical CPUs).
+NumPy 2.2.6 on Windows 11 (Intel64 family 6 model 158, 12 logical CPUs).
 Python 3.11.15 has no NumPy, so the NumPy cases skip there.
 
 - `python -m pytest tests/test_linalg_factor_reuse.py -q -p no:cacheprovider`:
-  32 passed, 89 subtests passed. Under Python 3.11.15
-  (`python -m unittest test_linalg_factor_reuse`): 32 tests, OK, 1 skipped.
-- Fails before the fix: with the old threshold line restored,
-  `test_scalar_regression`, `test_power_of_two_scaling_is_bit_exact` and the
-  `scale=1e-20` subtest of `test_scaled_systems_are_solved` fail with
-  "matrix is singular to working precision"; 3 failed, 30 passed. With the
-  fix, all pass.
-- Callers of `lu_solve`: 22 source files call it (`aerospace/health_monitoring`,
-  `causal/synthetic_control`, `inference/{moment_fitting,quantile_regression,
-  robust}`, `inverse/{laplace_nonlinear,thermal_correlation}`,
-  `measurement/{armax,cubature_ninth_degree,instrument_chain_rounded_aging,
-  meta_multilevel,monitors,monitor_delay_ar1,monitor_two_sided,
-  monitor_two_sided_ar1,msa_operator_layouts,spectral_adaptive}`,
-  `methodlab/combinators`, `processes/markov`, `risk/markov_decision`,
-  `timeseries/{arma,var}`). I ran 41 test files: the 15 that mention
-  `lu_solve` and 26 more chosen because their names or imports match those
-  modules (`pytest -p lu_probe <41 files>`, with a throwaway plugin that is
-  not committed: it wraps `lu_solve` and runs the old and the new threshold
-  side by side on every call, logging any difference in the outcome or in the
-  values): 988 passed, 9 skipped (slow tier), 245,236
-  `lu_solve` calls, zero differences. Test files that reach the callers only
-  indirectly, and the nine slow-tier tests, were not run.
-- `python -m pytest tests/test_linalg_backend.py tests/test_hot_path_equivalence.py
-  tests/test_linalg_factor_reuse.py -q -p no:cacheprovider`: 55 passed, 262
-  subtests passed (run after the final code; the reference threshold in
-  `test_hot_path_equivalence.py` mirrors the new one).
+  39 passed, 101 subtests passed. Python 3.11.15
+  (`python -m unittest test_linalg_factor_reuse`): 39 tests, OK, 1 skipped.
+- `python -m pytest tests/test_linalg_factor_reuse.py tests/test_linalg_backend.py
+  tests/test_hot_path_equivalence.py -q -p no:cacheprovider`: 81 passed, 322
+  subtests passed. `tests/test_hot_path_equivalence.py` is the unmodified file of
+  the base commit: its reference copy of the old `lu_solve` passes against the
+  new code because its inputs (`N(0, 1)` entries and fixed singular and pivoting
+  cases) never enter the changed regime. The intended difference is pinned in
+  `test_linalg_factor_reuse.py` instead (`LuSolveIntendedDifference`: a local
+  copy of the old rule refuses `1e-3 [[1, 1], [1, 1 + 1e-12]]`, `lu_solve` solves
+  it within `10 kappa u`, and the two rules agree on three matrices with
+  `max|A| >= 1`).
+- `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
+  tests/test_stability.py tests/test_api_reference.py -q -p no:cacheprovider`
+  (after `python tools/generate_api_reference.py`, 6378 to 6383 public names):
+  16 passed.
+- `python -m ruff check` on the changed source, test and benchmark files: all
+  checks passed; `python -m ruff format --check`: 11 files already formatted;
+  `python -m mypy --strict` on `linalg/dense.py`, `linalg/backend.py`,
+  `linalg/__init__.py`: no issues found in 3 source files; and on
+  `tests/test_linalg_factor_reuse.py` (with `--follow-imports=silent`): no issues
+  found in 1 source file. That file contains a custom backend with the
+  signatures of the protocol before this change, assigned to a `DenseBackend`
+  variable (`OLD_STYLE`), and the two concrete backends assigned to
+  `SymmetryGuardedBackend`; mypy rejected the former when the keyword was on
+  `DenseBackend`.
+- Fails before the fix: with the old threshold line restored, 3 tests of the
+  first version of the file failed (`test_scalar_regression`,
+  `test_power_of_two_scaling_is_bit_exact` and the `scale=1e-20` subtest of
+  `test_scaled_systems_are_solved`) with "matrix is singular to working
+  precision"; with the fix they pass.
 - Hilbert systems `lcm(1..2n-1) H_n`, `n = 4..10` (integer entries exact in
   binary64), three right-hand sides each, both backends, against an exact
   `Fraction` Gauss-Jordan solve. Exact `kappa_inf` runs from 2.838e4 (n = 4) to
-  3.536e13 (n = 10). Allowances fixed beforehand: forward error at most
-  `(3n+1) kappa u` and backward error at most `n^2 (3n+1) u` with
-  `u = 2^-53`. Observed for the first right-hand side (command: a short script
-  over the test helpers): forward error at most 0.11 `kappa u` (Python at most
-  0.03) and exact backward error at most 0.25 `u`.
-- `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
-  tests/test_stability.py -q -p no:cacheprovider`: 14 passed.
-  `python tools/generate_api_reference.py` then `python -m pytest
-  tests/test_api_reference.py`: 2 passed; the count of public names went from
-  6378 to 6382.
-- `python -m ruff check` on the changed source, test and benchmark files: all
-  checks passed; `python -m ruff format --check`: 5 files already formatted;
-  `python -m mypy --strict` on `linalg/dense.py`, `linalg/backend.py`,
-  `linalg/__init__.py`: no issues found in 3 source files.
+  3.536e13 (n = 10). Allowances fixed beforehand (see the test module): backward
+  error at most `n^2 (3n + 1) u`; forward error at most `(3n + 1) kappa u`,
+  which holds for these matrices because they are totally positive (the exact
+  `L D L'` factor has no negative entry for any `n` used, asserted in the test),
+  so `|L||L'| = A`; the generic allowance for a symmetric positive-definite
+  matrix is `n (3n + 1) kappa u` (used for the random matrix of the NumPy
+  comparison). Observed for the first right-hand side: forward error at most
+  0.11 `kappa u` (Python backend at most 0.03) and exact backward error at most
+  0.25 `u` (a script over the test helpers, run before the last edit; the
+  numerical code it exercises did not change after it).
+- Non-finite input to the symmetry check: `((1, .5), (.5, nan))`,
+  `((nan, .5), (.5, 1))`, `((inf, 1), (1, 2))`, `((1, 1), (1, -inf))` and
+  `((1, nan), (nan, 1))` give the same exception type and message on the
+  reference backend, the NumPy backend and `linalg.cholesky`, with warnings
+  turned into errors; an overflowing difference (`1e308` against `-1e308`) gives
+  the same asymmetry message without a warning.
 
-Benchmark, `python benchmarks/dense_perf.py --threads 1` (BLAS and OpenMP
-threads set to 1; OpenBLAS 0.3.29 bundled with NumPy; 7 repeats after one
-warm-up; one machine, so the target of two designated environments is not
-met). The raw records are in `benchmarks/results/dense_perf.json` and name the
-base commit with a dirty tree, because the benchmark was run before the commit
-that adds it. Medians in milliseconds:
+### Callers of `lu_solve`
+
+22 source files call `lu_solve`. Method: a throwaway plugin (not committed)
+wrapped `lu_solve` and ran the old and the new threshold side by side on every
+call, logging any difference in outcome or in value. Two runs:
+
+- 41 test files (the 15 that mention `lu_solve` and 26 chosen by name or import):
+  988 passed, 9 skipped (slow tier), 245,236 calls, zero differences.
+- Six more files that reach callers directly (`test_methodlab`,
+  `test_sequential_decisions`, `test_release_0_27_cross_checks`,
+  `test_measurement_cubature9`, `test_stochastic_processes`, `test_ctmc`): 160
+  passed, 2,206 calls, zero differences.
+
+The tests pin no dependence on the old floor; they cannot show that no input in
+the field depends on it, because the test data are of order one and the two rules
+differ only when `max|A| < 1` and a pivot lies in `(1e-14 max|A|, 1e-14]`. The
+per-caller reasoning (from reading the call sites; not run beyond the tests
+above unless stated):
+
+- Systems with a row of ones or an entry of at least 1, so `max|A| >= 1` and the
+  threshold is unchanged: `processes.markov.stationary_distribution`,
+  `causal.synthetic_control`, `methodlab.combinators.extrapolation_weights`.
+- `I - P` style systems from a Markov structure, which differ only for sticky
+  inputs whose whole matrix is below 1: `measurement.monitors`,
+  `monitor_delay_ar1`, `monitor_two_sided`, `monitor_two_sided_ar1`,
+  `aerospace.health_monitoring`, `processes.markov` (`absorption`,
+  `mean_first_passage_times`), `risk.markov_decision.policy_evaluation`,
+  `timeseries.arma`, `timeseries.var`. Two cases were run:
+  - `MarkovChain(((1 - 2^-50, 2^-50), (0, 1))).absorption()` was refused before
+    and now returns the fundamental matrix `2^50 = 1125899906842624.0`, which is
+    exact for the stored data.
+  - `VARFit._process_mean` on a 1-D fit with coefficient `1 - 2^-50` and
+    intercept 1: `None` before (the system entry `2^-50` is below `1e-14`), now
+    `1125899906842624.0`. Coefficients `1 - 2^-40`, `1 - 1e-12` and `0.9` give
+    `1.0995e12`, `1.0000e12` and `10.0`, and coefficient 1 still gives `None`.
+    The caller (the bias-corrected bootstrap of `VARFit.impulse_response_bands`) does
+    not guard the conditioning itself, and the old behaviour was an arbitrary
+    cut: any system entry above `1e-14` already returned a mean of up to
+    `1e14` times the intercept. The change moves that cut to an exactly singular
+    system. I did not add a guard to the caller; a fit with a root that close to
+    1 has a meaningless process mean either way, and the bootstrap of such a fit
+    is not supported by this change or by the old code. This is recorded as a
+    known consequence.
+- Newton and Jacobian callers (`inverse.laplace_nonlinear`,
+  `inverse.thermal_correlation`, `inference.moment_fitting`,
+  `measurement.cubature_ninth_degree`): where physical units make the Jacobian
+  small, the old floor produced spurious singular reports and the new rule does
+  not; for a flat Jacobian that is rounding noise, a large step is now returned
+  and the callers' own line search and positivity loops must absorb it. Reasoned
+  from the code; not run on such inputs.
+- Data-driven solves (`inference.quantile_regression`, `inference.robust`,
+  `measurement.meta_multilevel`, `measurement.armax`,
+  `measurement.msa_operator_layouts`, `measurement.spectral_adaptive`,
+  `measurement.instrument_chain_rounded_aging`): data at small scale was refused
+  and is now accepted; near-singularity relative to the data scale is still
+  refused.
+- No caller documents a dependence on the absolute floor.
+
+### Benchmark
+
+`python benchmarks/dense_perf.py --threads 1` on the code of this change (BLAS
+and OpenMP threads set to 1; OpenBLAS 0.3.29 bundled with NumPy; 7 repeats after
+one warm-up in shuffled order; one machine, so the target of two designated
+environments is not met). The raw records are in
+`benchmarks/results/dense_perf.json`. The run was made before the commit, so the
+record names the base commit with a dirty tree; it also stores the SHA-256 of
+`linalg/dense.py`, `linalg/backend.py` and `benchmarks/dense_perf.py` (line
+endings normalized to LF), which tie it to the committed files. Medians in
+milliseconds:
 
 | n | k | backend | factor | `solve` x k | `solve_many` |
 |---|---|---|---|---|---|
-| 32 | 1 | python | 0.633 | 0.127 | 0.132 |
-| 32 | 1 | numpy | 0.205 | 0.203 | 0.353 |
-| 32 | 32 | python | 0.633 | 3.73 | 3.72 |
-| 32 | 32 | numpy | 0.205 | 5.79 | 0.510 |
-| 128 | 1 | python | 23.1 | 1.29 | 1.25 |
-| 128 | 1 | numpy | 1.41 | 0.607 | 0.908 |
-| 128 | 32 | python | 23.1 | 41.6 | 35.6 |
-| 128 | 32 | numpy | 1.41 | 18.6 | 1.61 |
-| 512 | 1 | python | 1925 | 28.4 | 28.8 |
-| 512 | 1 | numpy | 51.7 | 3.95 | 7.63 |
-| 512 | 32 | python | 1925 | 975 | 747 |
-| 512 | 32 | numpy | 51.7 | 141 | 12.2 |
-| 2048 | 1 | numpy | 942 | 32.7 | 45.4 |
-| 2048 | 32 | numpy | 942 | 1068 | 129 |
+| 32 | 1 | python | 0.502 | 0.102 | 0.101 |
+| 32 | 1 | numpy | 0.152 | 0.162 | 0.288 |
+| 32 | 32 | python | 0.502 | 3.20 | 2.81 |
+| 32 | 32 | numpy | 0.152 | 4.69 | 0.380 |
+| 128 | 1 | python | 27.2 | 1.53 | 1.46 |
+| 128 | 1 | numpy | 1.37 | 0.533 | 1.02 |
+| 128 | 32 | python | 27.2 | 47.9 | 42.4 |
+| 128 | 32 | numpy | 1.37 | 18.0 | 1.48 |
+| 512 | 1 | python | 1600 | 25.4 | 24.1 |
+| 512 | 1 | numpy | 41.9 | 3.81 | 7.51 |
+| 512 | 32 | python | 1600 | 824 | 741 |
+| 512 | 32 | numpy | 41.9 | 102 | 8.95 |
+| 2048 | 1 | numpy | 769 | 39.4 | 45.8 |
+| 2048 | 32 | numpy | 769 | 1140 | 110 |
 
-Every case reports a backward error of at most 3.5e-16 and an error against
-the manufactured solution of at most 1.0e-15 (the system is built so that
-`b = A x` is exact). Ratios of medians with a 95% bootstrap interval:
+Every case reports a backward error of at most 3.5e-16 and an error against the
+manufactured solution of at most 1.0e-15 (the system is built so that `b = A x`
+is exact). Ratios of medians with a 95% percentile bootstrap interval (7 repeats
+make these intervals coarse):
 
-- `solve_many` against `k = 32` calls of `solve`, NumPy backend: 11.3
-  [4.7, 24.2] at n = 32, 11.5 [9.1, 14.5] at n = 128, 11.5 [8.5, 16.5] at
-  n = 512, 8.3 [7.5, 10.9] at n = 2048. With one column it is slower than
-  `solve`: 0.58 [0.43, 1.66], 0.67 [0.48, 0.75], 0.52 [0.27, 1.00], 0.72
-  [0.58, 0.82]. Python backend, `k = 32`: 1.00 [0.68, 1.53], 1.17 [0.91, 1.26],
-  1.30 [0.93, 1.56] (intervals include 1); the same ratios in an unpinned run
-  were 0.91, 1.12 and 1.33 [1.14, 1.48].
+- `solve_many` against `k = 32` calls of `solve`, NumPy backend: 12.3 [10.5,
+  15.3] at n = 32, 12.2 [10.5, 13.3] at n = 128, 11.4 [7.9, 18.1] at n = 512,
+  10.4 [8.6, 12.5] at n = 2048. With one column the ratio is 0.56 [0.44, 0.70],
+  0.52 [0.44, 0.62], 0.51 [0.36, 0.81] and 0.86 [0.51, 1.01]: `solve_many` is
+  slower than `solve` where the interval excludes 1 (n = 32, 128 and 512) and not
+  distinguishable from it at n = 2048. Python backend: 1.14 [0.99, 1.5], 1.13
+  [0.98, 1.25] and 1.11 [0.88, 1.54] for `k = 32` and 1.01, 1.05 and 1.05 for
+  `k = 1` at n = 32, 128, 512; every interval includes 1, so no gain is shown
+  there.
 - Speed-up of the NumPy backend (Python median divided by NumPy median),
-  factorization through the tuple API: 3.1
-  [1.5, 5.4] at n = 32, 16.4 [12.5, 19.0] at n = 128, 37.2 [27.2, 42.6] at
-  n = 512. Factorization plus `solve_many` with `k = 32`: 5.5 [2.4, 8.3],
-  19.5 [16.6, 25.7], 40.2 [32.1, 47.1]; with `k = 1`: 1.4 [0.8, 2.4] (not
-  distinguishable from 1), 10.8 [7.8, 12.3], 30.6 [24.5, 38.5].
-- Crossover (the same ratio, Python over NumPy): for a single solve on a
-  prepared factor the Python backend is faster at n = 32 (0.37 [0.22, 0.67]
-  for `solve_many`), the two are not distinguishable at n = 128 (1.37
-  [0.98, 1.75]), and NumPy is faster at n = 512 (3.8 [2.1, 5.2]). Factorization
-  plus `k = 32` separate `solve` calls at n = 32 is faster in pure Python
-  (0.73 [0.28, 0.96]).
-- Where the NumPy factorization spends its time at n = 2048 (median of 7):
-  0.29 s converting the tuple matrix to an array, 0.21 s in the LAPACK kernel
-  and 0.44 s in the remainder (finiteness check, the triangular copy and the
-  tuple view of the factor), of 0.94 s. At n = 512: 17 ms, 4.4 ms and 30 ms of
-  52 ms. The tuple boundary dominates once the kernel is fast.
+  factorization through the tuple API: 3.3 [2.7, 3.9] at n = 32, 19.8 [16.4,
+  21.6] at n = 128, 38.2 [34.3, 49.5] at n = 512. Factorization plus
+  `solve_many` with `k = 32`: 6.0 [5.3, 6.8], 24.3 [21.7, 25.6], 46 [38, 58];
+  with `k = 1`: 1.41 [1.03, 1.65], 12.1 [9.9, 12.5], 32.8 [29.6, 42.6].
+- Crossover (the same ratio, Python over NumPy): a single `solve` on a prepared
+  factor is faster in pure Python at n = 32 (0.63 [0.49, 0.83]) and faster with
+  NumPy at n = 128 (2.9 [2.4, 3.3]) and n = 512 (6.7 [4.7, 10.1]); a single
+  `solve_many` shows 0.35 [0.28, 0.43], 1.43 [1.13, 1.7] and 3.2 [2.4, 5.8]. For
+  factorization plus `k = 32` separate `solve` calls, pure Python is faster at
+  n = 32 (0.76 [0.62, 0.95]) and NumPy at n = 128 (3.8 [3.3, 4.4]) and n = 512
+  (16.2 [11.6, 21.6]).
+- Where the NumPy factorization spends its time at n = 2048 (median of 7): 0.271
+  s converting the tuple matrix to an array, 0.206 s in the LAPACK kernel and
+  0.293 s in the remainder (finiteness check, the triangular copy and the tuple
+  view of the factor, taken as the difference of the medians), of 0.769 s. At n
+  = 512: 12.1 ms, 4.1 ms and 25.7 ms of 41.9 ms. The tuple boundary dominates once
+  the kernel is fast.
 - No claim is made beyond these runs: one machine, one BLAS, a well-conditioned
-  diagonally dominant family, the first `k` columns of one manufactured block.
+  diagonally dominant family, the first `k` columns of one manufactured block;
+  accuracy is recorded for the `solve_many` path only.

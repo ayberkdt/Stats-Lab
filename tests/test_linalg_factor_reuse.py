@@ -17,14 +17,23 @@ Expected values never come from the code under test:
 * scaled ``lu_solve`` systems are compared with the ``Fraction`` solution of
   the same binary64 entries.
 
-Error allowances are first-order bounds, fixed before the runs: with unit
-roundoff ``u = 2^-53`` and ``gamma_k = k u / (1 - k u)``, the forward error of
-a Cholesky solve is at most ``c kappa u`` with ``c = 3n + 1`` (the index of
-the ``gamma`` in the solve bound of [EQ-LINALG-012]), and the normwise
-backward error is at most ``c_b u`` with ``c_b = n^2 (3n + 1)``, which allows
-for the conversion between the entrywise bound ``gamma_(3n+1) |L||L'|`` and
-the ``infinity`` norm. Both are far above the observed values; they are
-allowances, not estimates.
+Error allowances are first-order, fixed before the runs, and are allowances,
+not estimates. With unit roundoff ``u = 2^-53`` and ``gamma_k = k u / (1 - k
+u)``, a Cholesky solve satisfies ``(A + dA) x_hat = b`` with
+``|dA| <= gamma_(3n+1) |L||L'|`` entrywise (the form of the Cholesky solve
+analysis behind [EQ-LINALG-012]; stated, not re-derived here).
+
+* Generic SPD matrix: ``(|L||L'|)_ij <= sqrt(a_ii a_jj)`` (Cauchy-Schwarz) bounds
+  the row sums of ``|dA|`` by ``n gamma_(3n+1) ||A||_inf``, so the relative
+  forward error in the ``infinity`` norm is at most ``n (3n + 1) kappa_inf u``
+  to first order. This is used for the random matrix.
+* Hilbert matrices are totally positive, so their Cholesky factor has no
+  negative entry, ``|L||L'| = A``, and the allowance drops to
+  ``(3n + 1) kappa_inf u``. The test asserts ``L >= 0`` in exact rational
+  arithmetic for every ``n`` it uses, so the sharper allowance is conditional on
+  a checked fact.
+* Normwise backward error: at most ``n^2 (3n + 1) u`` in the ``infinity`` norm,
+  which allows for the conversion from the entrywise bound.
 """
 
 from __future__ import annotations
@@ -33,15 +42,19 @@ import importlib.util
 import math
 import random
 import unittest
+import warnings
 from fractions import Fraction
+from typing import cast
 
 from probstat import linalg
 from probstat.linalg import (
     CholeskyFactorization,
+    DenseBackend,
     Matrix,
     PythonBackend,
     ReusableCholeskyFactorization,
     ScaledResidual,
+    SymmetryGuardedBackend,
     Vector,
     check_symmetric,
     cholesky,
@@ -90,7 +103,7 @@ def _exact_inverse(rows: list[list[Fraction]]) -> list[list[Fraction]]:
 
 def _inf_norm(rows: list[list[Fraction]]) -> Fraction:
     """Largest absolute row sum of a Fraction matrix."""
-    return max(sum(abs(value) for value in row) for row in rows)
+    return max(sum((abs(value) for value in row), Fraction(0)) for row in rows)
 
 
 def _fractions(matrix: Matrix) -> list[list[Fraction]]:
@@ -113,15 +126,17 @@ def _exact_eta(
     ]
     if kind == "inf":
         r_norm = max(abs(v) for v in residual)
-        a_norm = max(sum(abs(v) for v in row) for row in rows)
+        a_norm = max(sum((abs(v) for v in row), Fraction(0)) for row in rows)
         x_norm = max(abs(v) for v in x)
         b_norm = max(abs(v) for v in b)
         return float(r_norm / (a_norm * x_norm + b_norm))
     if kind == "1":
-        r_norm = sum(abs(v) for v in residual)
-        a_norm = max(sum(abs(row[j]) for row in rows) for j in range(len(rows)))
-        x_norm = sum(abs(v) for v in x)
-        b_norm = sum(abs(v) for v in b)
+        r_norm = sum((abs(v) for v in residual), Fraction(0))
+        a_norm = max(
+            sum((abs(row[j]) for row in rows), Fraction(0)) for j in range(len(rows))
+        )
+        x_norm = sum((abs(v) for v in x), Fraction(0))
+        b_norm = sum((abs(v) for v in b), Fraction(0))
         return float(r_norm / (a_norm * x_norm + b_norm))
     r_norm_sq = sum(v * v for v in residual)
     a_norm_sq = sum(v * v for row in rows for v in row)
@@ -134,9 +149,24 @@ def _exact_eta(
     return numerator / denominator
 
 
-def _backends() -> list[tuple[str, linalg.DenseBackend]]:
+def _exact_lower_is_nonnegative(rows: list[list[Fraction]]) -> bool:
+    """Exact ``L D L'`` of an SPD matrix; true if no entry of ``L`` is negative."""
+    size = len(rows)
+    lower = [[Fraction(0)] * size for _ in range(size)]
+    diagonal = [Fraction(0)] * size
+    for j in range(size):
+        diagonal[j] = rows[j][j] - sum(lower[j][k] ** 2 * diagonal[k] for k in range(j))
+        for i in range(j, size):
+            lower[i][j] = (
+                rows[i][j]
+                - sum(lower[i][k] * lower[j][k] * diagonal[k] for k in range(j))
+            ) / diagonal[j]
+    return all(value >= 0 for row in lower for value in row)
+
+
+def _backends() -> list[tuple[str, SymmetryGuardedBackend]]:
     """Return the reference backend, plus NumPy when it is importable."""
-    found: list[tuple[str, linalg.DenseBackend]] = [("python", PythonBackend())]
+    found: list[tuple[str, SymmetryGuardedBackend]] = [("python", PythonBackend())]
     if HAS_NUMPY:
         found.append(("numpy", linalg.NumPyBackend()))
     return found
@@ -288,7 +318,7 @@ class SolveManyShapes(unittest.TestCase):
         numpy_result = linalg.NumPyBackend().factorize(matrix).solve_many(columns)  # type: ignore[attr-defined]
         rows = _fractions(matrix)
         kappa = float(_inf_norm(rows) * _inf_norm(_exact_inverse(rows)))
-        allowance = (3 * size + 1) * kappa * UNIT_ROUNDOFF
+        allowance = size * (3 * size + 1) * kappa * UNIT_ROUNDOFF
         for first, second, column in zip(reference, numpy_result, columns, strict=True):
             exact = _exact_solve(rows, [Fraction(v) for v in column])
             scale = max(abs(float(v)) for v in exact)
@@ -517,6 +547,7 @@ class HilbertConditionAwareBounds(unittest.TestCase):
                 tuple(float((-1) ** i * (i + 2)) for i in range(size)),
                 tuple(1.0 if i == size - 1 else 0.0 for i in range(size)),
             ]
+            self.assertTrue(_exact_lower_is_nonnegative(rows))
             forward_allowance = (3 * size + 1) * kappa * UNIT_ROUNDOFF
             backward_allowance = size**2 * (3 * size + 1) * UNIT_ROUNDOFF
             self.assertLess(forward_allowance, 1.0)
@@ -676,10 +707,216 @@ class CompatibilityOfTheProtocols(unittest.TestCase):
                 self.assertEqual(active.name, name)
                 self.assertEqual(
                     len(
-                        active.solve_spd(AF01_MATRIX, AF01_RHS, symmetry_tolerance=0.0)
+                        cast(SymmetryGuardedBackend, active).solve_spd(
+                            AF01_MATRIX, AF01_RHS, symmetry_tolerance=0.0
+                        )
                     ),
                     2,
                 )
+
+
+class _OldStyleBackend:
+    """A custom backend with the signatures of the protocol before ADR-0348."""
+
+    def __init__(self) -> None:
+        """Wrap the reference backend."""
+        self._inner = PythonBackend()
+
+    @property
+    def name(self) -> str:
+        """Return the registry name."""
+        return "old-style"
+
+    def cholesky(self, matrix: Matrix, *, jitter: float = 0.0) -> Matrix:
+        """Return the lower factor."""
+        return self._inner.cholesky(matrix, jitter=jitter)
+
+    def factorize(
+        self, matrix: Matrix, *, jitter: float = 0.0
+    ) -> CholeskyFactorization:
+        """Return a retained factorization."""
+        return self._inner.factorize(matrix, jitter=jitter)
+
+    def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
+        """Solve a lower-triangular system."""
+        return self._inner.solve_lower(lower, right_hand_side)
+
+    def solve_upper(self, upper: Matrix, right_hand_side: Vector) -> Vector:
+        """Solve an upper-triangular system."""
+        return self._inner.solve_upper(upper, right_hand_side)
+
+    def cholesky_solve(self, lower: Matrix, right_hand_side: Vector) -> Vector:
+        """Solve from a lower factor."""
+        return self._inner.cholesky_solve(lower, right_hand_side)
+
+    def solve_spd(self, matrix: Matrix, right_hand_side: Vector) -> Vector:
+        """Solve an SPD system."""
+        return self._inner.solve_spd(matrix, right_hand_side)
+
+    def log_det_spd(self, matrix: Matrix) -> float:
+        """Return the log-determinant."""
+        return self._inner.log_det_spd(matrix)
+
+    def inverse_spd(self, matrix: Matrix) -> Matrix:
+        """Return the inverse."""
+        return self._inner.inverse_spd(matrix)
+
+    def matmul(self, left: Matrix, right: Matrix) -> Matrix:
+        """Return a matrix product."""
+        return self._inner.matmul(left, right)
+
+    def matvec(self, matrix: Matrix, vector: Vector) -> Vector:
+        """Return a matrix-vector product."""
+        return self._inner.matvec(matrix, vector)
+
+    def symmetric_eigen(self, matrix: Matrix) -> tuple[Vector, Matrix]:
+        """Return eigenvalues and eigenvectors."""
+        return self._inner.symmetric_eigen(matrix)
+
+
+# These annotated assignments are the static check: ``mypy --strict`` on this
+# file fails if the protocols reject an old-style backend or the new ones.
+OLD_STYLE: DenseBackend = _OldStyleBackend()
+GUARDED_PYTHON: SymmetryGuardedBackend = PythonBackend()
+
+
+class OldStyleBackendCompatibility(unittest.TestCase):
+    """A backend written before the keyword still works and still type-checks."""
+
+    def test_old_style_backend_is_selectable(self) -> None:
+        """It is a DenseBackend at runtime and can be activated."""
+        self.assertIsInstance(OLD_STYLE, DenseBackend)
+        with use_backend(OLD_STYLE) as active:
+            self.assertEqual(active.name, "old-style")
+            solution = active.solve_spd(AF01_MATRIX, AF01_RHS)
+        for value, wanted in zip(solution, AF01_SOLUTION, strict=True):
+            self.assertLessEqual(abs(value - wanted), 1e-14)
+
+    def test_concrete_backends_take_the_keyword(self) -> None:
+        """The concrete backends, not the base protocol, carry the keyword."""
+        guarded: list[SymmetryGuardedBackend] = [GUARDED_PYTHON]
+        if HAS_NUMPY:
+            guarded.append(linalg.NumPyBackend())
+        for backend in guarded:
+            with self.subTest(backend=backend.name):
+                backend.cholesky(AF01_MATRIX, symmetry_tolerance=0.0)
+
+
+class NonFiniteInputToTheSymmetryCheck(unittest.TestCase):
+    """Both backends refuse non-finite entries first, with one message."""
+
+    def _guarded_outcome(
+        self, backend: SymmetryGuardedBackend, matrix: Matrix
+    ) -> tuple[str, str]:
+        """Return the exception type and message of a guarded factorization."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            try:
+                backend.cholesky(matrix, symmetry_tolerance=0.1)
+            except ValueError as error:
+                return type(error).__name__, str(error)
+        return "none", ""
+
+    def test_non_finite_entries_are_refused_identically(self) -> None:
+        """NaN or infinity anywhere gives the same error on every backend."""
+        inf = math.inf
+        nan = math.nan
+        cases: list[Matrix] = [
+            ((1.0, 0.5), (0.5, nan)),
+            ((nan, 0.5), (0.5, 1.0)),
+            ((inf, 1.0), (1.0, 2.0)),
+            ((1.0, 1.0), (1.0, -inf)),
+            ((1.0, nan), (nan, 1.0)),
+        ]
+        for matrix in cases:
+            outcomes = {
+                name: self._guarded_outcome(b, matrix) for name, b in _backends()
+            }
+            outcomes["dense"] = self._dense_outcome(matrix)
+            with self.subTest(matrix=matrix):
+                self.assertEqual(len(set(outcomes.values())), 1, outcomes)
+                kind, message = outcomes["python"]
+                self.assertEqual(kind, "ValueError")
+                self.assertIn("finite", message)
+                self.assertNotIn("symmetric:", message)
+
+    def _dense_outcome(self, matrix: Matrix) -> tuple[str, str]:
+        """Outcome of ``linalg.cholesky`` with the same tolerance."""
+        try:
+            cholesky(matrix, symmetry_tolerance=0.1)
+        except ValueError as error:
+            return type(error).__name__, str(error)
+        return "none", ""
+
+    def test_overflowing_difference_is_asymmetry_without_warning(self) -> None:
+        """A difference that overflows is refused as asymmetric, silently."""
+        matrix: Matrix = ((1e308, 1e308), (-1e308, 1e308))
+        outcomes = {name: self._guarded_outcome(b, matrix) for name, b in _backends()}
+        outcomes["dense"] = self._dense_outcome(matrix)
+        self.assertEqual(len(set(outcomes.values())), 1, outcomes)
+        self.assertIn("symmetric", outcomes["python"][1])
+
+    def test_diagonal_counts_in_the_scale(self) -> None:
+        """A large diagonal entry makes the allowance larger."""
+        matrix: Matrix = ((100.0, 1.0), (0.5, 100.0))
+        for name, backend in _backends():
+            with self.subTest(backend=name):
+                backend.cholesky(matrix, symmetry_tolerance=0.005)
+                with self.assertRaises(ValueError):
+                    backend.cholesky(matrix, symmetry_tolerance=0.004)
+
+
+def _old_rule_refuses(matrix: Matrix) -> bool:
+    """Copy of the pre-ADR-0348 pivot test: ``1e-14 * max(1, max|A|)``."""
+    size = len(matrix)
+    work = [list(row) for row in matrix]
+    largest = max(max(abs(v) for v in row) for row in matrix)
+    threshold = 1e-14 * max(1.0, largest)
+    for column in range(size):
+        pivot_row = max(range(column, size), key=lambda r: abs(work[r][column]))
+        if abs(work[pivot_row][column]) <= threshold:
+            return True
+        work[column], work[pivot_row] = work[pivot_row], work[column]
+        for row in range(column + 1, size):
+            factor = work[row][column] / work[column][column]
+            for inner in range(column, size):
+                work[row][inner] -= factor * work[column][inner]
+    return False
+
+
+class LuSolveIntendedDifference(unittest.TestCase):
+    """Pin the one intended difference from the old rule (ADR-0348)."""
+
+    def test_small_scale_system_was_refused_and_is_solved(self) -> None:
+        """``1e-3 [[1, 1], [1, 1 + 1e-12]]``: old rule refuses, new one solves."""
+        matrix: Matrix = tuple(
+            tuple(1e-3 * v for v in row) for row in ((1.0, 1.0), (1.0, 1.0 + 1e-12))
+        )
+        rhs: Vector = (1.0, 2.0)
+        self.assertTrue(_old_rule_refuses(matrix))
+        solution = lu_solve(matrix, rhs)
+        rows = _fractions(matrix)
+        exact = _exact_solve(rows, [Fraction(v) for v in rhs])
+        kappa = float(_inf_norm(rows) * _inf_norm(_exact_inverse(rows)))
+        allowance = 10.0 * kappa * UNIT_ROUNDOFF
+        self.assertLess(allowance, 1.0)
+        error = max(abs(Fraction(v) - w) for v, w in zip(solution, exact, strict=True))
+        self.assertLessEqual(float(error / max(abs(w) for w in exact)), allowance)
+
+    def test_unit_scale_system_is_decided_identically(self) -> None:
+        """Where ``max|A| >= 1`` the two rules agree on acceptance."""
+        for matrix in (
+            ((1.0, 1.0), (1.0, 1.0 + 1e-12)),
+            ((1.0, 1.0), (1.0, 1.0 + 1e-15)),
+            ((2.0, 1.0), (4.0, 2.0)),
+        ):
+            with self.subTest(matrix=matrix):
+                try:
+                    lu_solve(matrix, (1.0, 2.0))
+                    new_refuses = False
+                except ValueError:
+                    new_refuses = True
+                self.assertEqual(new_refuses, _old_rule_refuses(matrix))
 
 
 if __name__ == "__main__":

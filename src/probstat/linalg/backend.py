@@ -26,7 +26,10 @@ Both factorizations read only the lower triangle. An opt-in
 ``symmetry_tolerance`` keyword on ``cholesky``, ``factorize`` and
 ``solve_spd`` refuses an asymmetric matrix before factorizing
 [EQ-LINALG-FACT-002]; the default ``None`` keeps the lower-triangle
-behaviour that existing callers rely on. A retained factorization also
+behaviour that existing callers rely on. The keyword is on the concrete
+backends and on :class:`SymmetryGuardedBackend`, not on :class:`DenseBackend`,
+so that a backend written against the older protocol still conforms to it
+statically. A retained factorization also
 offers ``solve_many`` (``k`` right-hand sides against one factor) and
 ``scaled_residual`` (the normwise backward error of a computed solution,
 [EQ-LINALG-FACT-001]); both are declared by
@@ -304,37 +307,22 @@ class DenseBackend(Protocol):
         """
         ...
 
-    def cholesky(
-        self,
-        matrix: Matrix,
-        *,
-        jitter: float = 0.0,
-        symmetry_tolerance: float | None = None,
-    ) -> Matrix:
+    def cholesky(self, matrix: Matrix, *, jitter: float = 0.0) -> Matrix:
         """Return the lower factor of ``A + delta I``.
 
-        A backend written before ``symmetry_tolerance`` existed only fails
-        when a caller passes it.
-
         References:
-            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002],
-            [REF-GOLUB-VANLOAN-2013, Section 4.2].
+            [EQ-LINALG-001], [EQ-LINALG-010], [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
         ...
 
     def factorize(
-        self,
-        matrix: Matrix,
-        *,
-        jitter: float = 0.0,
-        symmetry_tolerance: float | None = None,
+        self, matrix: Matrix, *, jitter: float = 0.0
     ) -> CholeskyFactorization:
         """Return a retained factorization of ``A + delta I``.
 
         References:
-            [EQ-LINALG-001], [EQ-LINALG-010], [EQ-LINALG-FACT-002],
-            [REF-GOLUB-VANLOAN-2013, Section 4.2].
+            [EQ-LINALG-001], [EQ-LINALG-010], [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
         """
         ...
@@ -366,18 +354,12 @@ class DenseBackend(Protocol):
         """
         ...
 
-    def solve_spd(
-        self,
-        matrix: Matrix,
-        right_hand_side: Vector,
-        *,
-        symmetry_tolerance: float | None = None,
-    ) -> Vector:
+    def solve_spd(self, matrix: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``A x = b`` for symmetric positive-definite ``A``.
 
         References:
             [EQ-LINALG-001], [EQ-LINALG-002], [EQ-LINALG-003],
-            [EQ-LINALG-FACT-002], [REF-GOLUB-VANLOAN-2013, Sections 3.1 and 4.2].
+            [REF-GOLUB-VANLOAN-2013, Sections 3.1 and 4.2].
 
         """
         ...
@@ -423,6 +405,66 @@ class DenseBackend(Protocol):
 
         References:
             [EQ-LINALG-005], [REF-GOLUB-VANLOAN-2013, Section 8.5].
+
+        """
+        ...
+
+
+class SymmetryGuardedBackend(DenseBackend, Protocol):
+    """A :class:`DenseBackend` whose factorizations accept ``symmetry_tolerance``.
+
+    This is a separate protocol so that a backend written against
+    :class:`DenseBackend` before the keyword existed still conforms to
+    :class:`DenseBackend` under static checking. It is not runtime-checkable
+    (a name test could not tell the signatures apart). :class:`PythonBackend`
+    and :class:`NumPyBackend` conform to it.
+
+    References:
+        [EQ-LINALG-FACT-002].
+
+    """
+
+    def cholesky(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> Matrix:
+        """Return the lower factor, refusing an asymmetric matrix on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
+
+        """
+        ...
+
+    def factorize(
+        self,
+        matrix: Matrix,
+        *,
+        jitter: float = 0.0,
+        symmetry_tolerance: float | None = None,
+    ) -> CholeskyFactorization:
+        """Return a retained factorization, refusing asymmetry on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
+
+        """
+        ...
+
+    def solve_spd(
+        self,
+        matrix: Matrix,
+        right_hand_side: Vector,
+        *,
+        symmetry_tolerance: float | None = None,
+    ) -> Vector:
+        """Solve ``A x = b``, refusing an asymmetric matrix on request.
+
+        References:
+            [EQ-LINALG-001], [EQ-LINALG-FACT-002].
 
         """
         ...
@@ -912,12 +954,13 @@ class _NumPyKernels:
         bound = require_finite_real(tolerance, name="symmetry_tolerance")
         if bound < 0.0:
             raise ValueError("symmetry_tolerance must be non-negative")
+        if not bool(np.isfinite(array).all()):
+            raise ValueError(dense.SYMMETRY_NONFINITE_MESSAGE)
         limit = bound * float(np.abs(array).max())
-        if not bool((np.abs(array - array.T) <= limit).all()):
-            raise ValueError(
-                "matrix is not symmetric: some |a_ij - a_ji| exceeds "
-                "symmetry_tolerance * max|a|"
-            )
+        with np.errstate(over="ignore"):
+            difference = np.abs(array - array.T)
+        if not bool((difference <= limit).all()):
+            raise ValueError(dense.SYMMETRY_ASYMMETRIC_MESSAGE)
 
     def cholesky(
         self,

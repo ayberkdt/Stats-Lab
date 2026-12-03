@@ -19,11 +19,12 @@ Main entry points:
         rotations, with ``pseudo_inverse`` and ``numerical_rank``.
     ``use_backend``: select a dense backend for the duration of a ``with``
         block.
-    ``ReusableCholeskyFactorization``, ``scaled_residual`` and
-    ``check_symmetric`` (experimental, ADR-0348): ``solve_many`` for ``k``
-        right-hand sides against one retained factor, the normwise backward
-        error of a computed solution, and the opt-in symmetry refusal of
-        ``cholesky``/``solve_spd`` (``symmetry_tolerance``).
+    ``ReusableCholeskyFactorization``, ``SymmetryGuardedBackend``,
+    ``scaled_residual`` and ``check_symmetric`` (experimental, ADR-0348):
+        ``solve_many`` for ``k`` right-hand sides against one retained
+        factor, the normwise backward error of a computed solution, and the
+        opt-in symmetry refusal of ``cholesky``/``solve_spd``
+        (``symmetry_tolerance``).
     ``LinearOperator`` and the operator classes (experimental, 0.28):
         matrix-free maps with ``matvec`` and the Euclidean transpose
         ``rmatvec``, composition, stacking, counting, ``adjoint_test`` and
@@ -85,6 +86,7 @@ from .backend import (
     NumPyBackend,
     PythonBackend,
     ReusableCholeskyFactorization,
+    SymmetryGuardedBackend,
     available_backends,
     get_backend,
     set_backend,
@@ -253,6 +255,7 @@ __all__ = [
     "ReusableCholeskyFactorization",
     "ScaledResidual",
     "SingularValueDecomposition",
+    "SymmetryGuardedBackend",
     "Vector",
     "add",
     "as_covariance_like",

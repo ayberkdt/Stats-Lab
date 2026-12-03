@@ -333,12 +333,25 @@ def sandwich(design: Matrix, covariance: Matrix) -> Matrix:
     )
 
 
+SYMMETRY_NONFINITE_MESSAGE = (
+    "matrix must have only finite entries to be checked for symmetry"
+)
+"""Message of the refusal of a non-finite entry by the symmetry check."""
+
+SYMMETRY_ASYMMETRIC_MESSAGE = (
+    "matrix is not symmetric: some |a_ij - a_ji| exceeds symmetry_tolerance * max|a|"
+)
+"""Message of the refusal of an asymmetric matrix (same on every backend)."""
+
+
 def check_symmetric(matrix: Matrix, tolerance: float) -> None:
     """Refuse a matrix whose mirror entries differ by more than a tolerance.
 
     The test is ``|a_ij - a_ji| <= tolerance * max|a|`` for every pair, with
-    ``max|a|`` the largest magnitude over all entries [EQ-LINALG-FACT-002].
-    A NaN difference is refused. The routine only reads the matrix.
+    ``max|a|`` the largest magnitude over all entries, the diagonal included
+    [EQ-LINALG-FACT-002]. A matrix with a NaN or infinite entry is refused
+    first, with its own message, before asymmetry is measured. The routine only
+    reads the matrix.
 
     Args:
         matrix: Square matrix as a sequence of row sequences.
@@ -347,7 +360,8 @@ def check_symmetric(matrix: Matrix, tolerance: float) -> None:
     Raises:
         TypeError: If ``tolerance`` is not a real number.
         ValueError: If ``tolerance`` is negative or non-finite, the matrix is
-            not square, or some pair differs by more than the allowance.
+            not square, has a non-finite entry, or some pair differs by more
+            than the allowance.
 
     Equation:
         [EQ-LINALG-FACT-002].
@@ -362,16 +376,15 @@ def check_symmetric(matrix: Matrix, tolerance: float) -> None:
     size = len(matrix)
     if any(len(row) != size for row in matrix):
         raise ValueError("matrix must be square")
+    if not all(math.isfinite(value) for row in matrix for value in row):
+        raise ValueError(SYMMETRY_NONFINITE_MESSAGE)
     largest = max((abs(value) for row in matrix for value in row), default=0.0)
     limit = bound * largest
     for row in range(size):
         values = matrix[row]
         for column in range(row):
             if not abs(values[column] - matrix[column][row]) <= limit:
-                raise ValueError(
-                    f"matrix is not symmetric: |a[{row}][{column}] - "
-                    f"a[{column}][{row}]| exceeds symmetry_tolerance * max|a|"
-                )
+                raise ValueError(SYMMETRY_ASYMMETRIC_MESSAGE)
 
 
 @dataclass(frozen=True, slots=True)
