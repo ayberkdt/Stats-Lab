@@ -202,6 +202,17 @@ from .arx import (
     arx_fit,
     arx_regression,
 )
+from .attitude_interpolation import (
+    ComposedAttitude,
+    InterpolatedAttitude,
+    SampledAttitude,
+    compose_attitude_uncertainty,
+    interpolate_attitude,
+    rotate_at_time_second_order,
+    rotate_interpolated,
+    rotation_vector_of,
+    slerp,
+)
 from .attitude_trajectory import (
     AngularVelocity,
     AttitudePolynomial,
@@ -1668,6 +1679,15 @@ __all__ = [
     "McDonaldOmega",
     "PerformanceScore",
     "PropagatedPoint",
+    "ComposedAttitude",
+    "InterpolatedAttitude",
+    "SampledAttitude",
+    "compose_attitude_uncertainty",
+    "interpolate_attitude",
+    "rotate_at_time_second_order",
+    "rotate_interpolated",
+    "rotation_vector_of",
+    "slerp",
     "AngularVelocity",
     "AttitudePolynomial",
     "TimedRotation",
