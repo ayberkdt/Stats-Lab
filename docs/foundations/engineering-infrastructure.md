@@ -415,6 +415,98 @@ search_source_allocation(4, 1, 1, factory).best.calibrations  # 1
 search_source_allocation(4, 1, 1, factory).best.information_gain  # 0.578726
 ```
 
+## 9. Indexed block streams and a resumable block executor
+
+A study of `N` samples is cut into fixed logical blocks of `B` samples. Block
+`i` draws from `RandomStream(derive_seed(root, "block", i))`, so the samples do
+not depend on how many workers run or in which order they finish.
+`foundations.run_blocks` runs `task(block_index, stream)` serially, on threads
+or in a spawn-context process pool. It returns the results in block order and
+can reduce them with a fixed pairwise tree (`merge_tree`).
+
+With a `checkpoint` path, each finished block is written to a manifest that is
+replaced atomically, and a later call with the same seed, sizes and
+`config_digest` runs only the missing blocks. Results must then be plain finite
+JSON data. A block that raises stops the run with `BlockExecutionError` naming
+the block.
+
+```python
+from probstat.foundations import block_ranges, block_seed, merge_tree, run_blocks
+
+
+def total(index, stream):
+    g = stream.generator()
+    return sum(g.random() for _ in range(1000))
+
+
+serial = run_blocks(total, 3, root_seed=2024)
+threads = run_blocks(total, 3, root_seed=2024, executor="thread", workers=3)
+
+block_ranges(2500, 1000)  # ((0, 1000), (1000, 2000), (2000, 2500))
+block_seed(2024, 3)  # 6515449481365742706
+serial.results == threads.results  # True
+serial.results[0]  # 503.647
+merge_tree(list(serial.results), lambda a, b: a + b)  # 1481.53
+```
+
+The process mode needs a task defined at module level of an importable
+module. A speed-up from processes is not guaranteed. On one machine with 12
+logical CPUs, 48 pure-Python blocks ran 0.96, 1.43 and 2.62 times as fast as
+serial with 1, 2 and 4 workers, and other runs of the same script gave lower
+ratios.
+
+## 10. Checking that an interval covers as often as it claims
+
+A Monte Carlo estimate can be accurate on one seed and still carry wrong error
+bars, and a test that fixes a seed cannot see it.
+`benchmarks/stochastic_calibration.py` measures the coverage of the library's
+own intervals against targets that are known analytically. Its protocol
+(cases, sample sizes, 1000 replicates, disjoint development and validation
+seeds, the acceptance rule) is written at the top of the file. Its numbers were
+fixed before the validation run.
+
+The primary endpoint is the empirical coverage of the nominal 0.95 interval. A
+case passes when the Wilson interval of that coverage contains 0.95 and the
+bias is within 4 Monte Carlo standard errors. With 1000 replicates the Wilson
+interval has a half-width of about 0.014, so 0.93 and 0.95 are barely
+distinguishable and 0.94 and 0.95 are not.
+
+The recorded run:
+
+- passes the Wilson interval at `p = 1e-3` (coverage 0.947), importance
+  sampling of a normal tail (0.941), and randomized QMC of a smooth and of an
+  indicator integrand (0.957 and 0.946);
+- fails the normal-theory interval of the mean of a skewed bounded integrand
+  (0.927). This is a borderline failure: the true coverage is near 0.9355,
+  where the rule fails at 1000 replicates with probability 0.544;
+- fails the same interval for the mean of a Pareto(3) sample of 50 (0.878, a
+  clear failure);
+- detects the two negative controls: the Wald interval at `p = 1e-3` (0.864)
+  and an AR(1) chain with rho 0.9 treated as independent (0.333).
+
+A zero-event count is not evidence of zero: the Wilson upper limit of 0 events
+in 1000 trials is 0.00383. The run does not cover sequential stopping, MCMC
+diagnostics, multilevel estimators or probabilities below 1e-3.
+
+```python
+from probstat.inference import wilson_score_interval
+from probstat.methodlab import interval_verdict
+
+passed = wilson_score_interval(947, 1000)
+failed = wilson_score_interval(927, 1000)
+
+passed.lower  # 0.931325
+passed.upper  # 0.959253
+interval_verdict(passed.lower, passed.upper, 0.95, None)  # not refuted
+failed.upper  # 0.941541
+interval_verdict(failed.lower, failed.upper, 0.95, None)  # refuted
+wilson_score_interval(333, 1000).upper  # 0.362800
+wilson_score_interval(0, 1000).upper  # 0.00382676
+```
+
+The coverages quoted above come from
+`benchmarks/results/stochastic-calibration-validation-summary.json`.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -464,3 +556,26 @@ search_source_allocation(4, 1, 1, factory).best.information_gain  # 0.578726
   one-sided limit is 0.00299125. Neither shows that the probability is zero.
 - In a two-phase estimate the term without the factor `1/s` is biased: in the
   AF-13 fixture it gives 1/20 instead of 1/10.
+- A checkpoint of `run_blocks` is rewritten in full for every block, so its
+  cost grows with the square of the block count: 250, 500, 1000 and 2000
+  blocks took 0.54, 1.25, 4.35 and 14.28 s in one run. Keep it to a few
+  hundred blocks, or to blocks that take seconds. Never share one checkpoint
+  file between two concurrent runs.
+- When a worker process dies, the error has `block_index=None` and lists the
+  blocks that were in flight. The block that crashed cannot be identified.
+- A lambda or a function defined inside another function cannot be used with
+  `executor="process"`. It is refused with `TypeError`; the executor does not
+  switch to threads. Under spawn the main script must also be guarded by
+  `if __name__ == "__main__":`.
+- With a checkpoint, results come back JSON-decoded (tuples become lists) and
+  `NaN` is refused. Pass a `config_digest` that changes whenever the model,
+  the inputs or the code change.
+- A pass of the coverage rule at 1000 replicates means "not distinguishable
+  from 0.95 within about 0.014", not "calibrated". The rule is applied per
+  case, so with six calibration cases about 0.3 failures are expected by
+  chance. A failed case is reported, not rerun with another seed.
+- A normal interval for the mean of a skewed or heavy-tailed integrand at
+  small `n` can cover well below its level even when the reported standard
+  error is right on average: 0.927 for `U^8` at `n = 100` and 0.878 for a
+  Pareto(3) mean at `n = 50`. Dependent draws treated as independent are
+  worse (0.333).
