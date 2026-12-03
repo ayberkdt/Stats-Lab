@@ -721,6 +721,13 @@ from .mixed_power_informative import (
     observation_probabilities,
     simulate_informative_dropout_power,
 )
+from .mixed_power_random_slope import (
+    ArmVariance,
+    random_slope_contrast_variance,
+    random_slope_information,
+    random_slope_known_variance_power,
+    simulate_random_slope_power,
+)
 from .mixed_power_unbalanced import (
     MarDropout,
     UnbalancedPowerRun,
@@ -966,6 +973,19 @@ from .split_plot_optimal import (
     split_plot_d_criterion,
     split_plot_information,
     split_plot_model_matrix,
+)
+from .universal_inference_one_sided import (
+    BernoulliExactCrossing,
+    OneSidedStudy,
+    UniversalProcess,
+    bernoulli_e_process,
+    bernoulli_exact_crossing,
+    bernoulli_log_e_process,
+    bernoulli_log_numerator,
+    one_sided_t_e_process,
+    one_sided_t_log_e_process,
+    simulate_bernoulli_study,
+    simulate_one_sided_t_study,
 )
 from .universal_inference_t import (
     UniversalTProcess,
@@ -1580,6 +1600,22 @@ __all__ = [
     "simulate_unbalanced_mixed_power",
     "unbalanced_contrast_variance",
     "unbalanced_known_variance_power",
+    "ArmVariance",
+    "random_slope_contrast_variance",
+    "random_slope_information",
+    "random_slope_known_variance_power",
+    "simulate_random_slope_power",
+    "BernoulliExactCrossing",
+    "OneSidedStudy",
+    "UniversalProcess",
+    "bernoulli_e_process",
+    "bernoulli_exact_crossing",
+    "bernoulli_log_e_process",
+    "bernoulli_log_numerator",
+    "one_sided_t_e_process",
+    "one_sided_t_log_e_process",
+    "simulate_bernoulli_study",
+    "simulate_one_sided_t_study",
     "UniversalTProcess",
     "UniversalTStudy",
     "predictable_normal_estimates",
