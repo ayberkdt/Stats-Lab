@@ -213,6 +213,14 @@ from .attitude_interpolation import (
     rotation_vector_of,
     slerp,
 )
+from .attitude_squad import (
+    SquadAttitude,
+    rotate_squad,
+    squad,
+    squad_attitude,
+    squad_control_point,
+    squad_control_points,
+)
 from .attitude_trajectory import (
     AngularVelocity,
     AttitudePolynomial,
@@ -1832,6 +1840,12 @@ __all__ = [
     "rotate_interpolated",
     "rotation_vector_of",
     "slerp",
+    "SquadAttitude",
+    "rotate_squad",
+    "squad",
+    "squad_attitude",
+    "squad_control_point",
+    "squad_control_points",
     "AngularVelocity",
     "AttitudePolynomial",
     "TimedRotation",
