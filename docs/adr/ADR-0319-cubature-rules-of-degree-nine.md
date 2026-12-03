@@ -69,7 +69,15 @@ rules are derived here.
    least one negative weight (negative mass 2.285e-4, 9.902e-4, 0.05869 and
    0.14473). The covariance `sum w (g - mean)(g - mean)'` of a propagated map
    then need not be positive semidefinite and a filter built on the rule can
-   lose positive definiteness of its covariance; callers must check it. No
+   lose positive definiteness of its covariance; callers must check it, and
+   `Cubature9Moments.covariance_psd` reports it. From `n = 5` the origin
+   weight is negative (-0.0501, -0.0309), so a positive bump `exp(-c |x|^2)`
+   of `x ~ N(0, I)` gets a negative variance and for large `c` a negative mean
+   (`n = 6`, `c = 1`: mean -0.0025 against 0.0370, variance -0.0296 against
+   0.00663 for degree nine, 0.00050 for degree seven; `n = 5`, `c = 0.5`:
+   variance -0.00324 against 0.0329). Degree nine is not uniformly more
+   accurate than degree seven for non-polynomial maps. At `n = 3` the bump `exp(-2 |x|^2)` has a mean error of 0.126
+   against 0.064 for degree seven. No
    rule with all weights positive was found in these structures; this is not a
    proof that none exists.
 6. **Refusals.** Dimensions above six (no search was made), non-integer and
@@ -124,13 +132,19 @@ named without the `FX-` prefix, `wp11p`):
   of a normal equals its binomial closed form to 5e-11 absolute.
 - Nonlinear maps against tensor Gauss-Hermite (24, 14 and 10 nodes per
   dimension for `n = 2, 3, 4`): largest error of the mean and covariance
-  0.00885, 0.00169 and 0.00480 for degree nine against 0.0271, 0.0128 and
+  0.00885, 0.00169 and 0.00480 for degree nine (for that map only) against 0.0271, 0.0128 and
   0.0314 for degree seven; the quadrature itself changes by at most 3.3e-16,
   1.7e-10 and 4.0e-6 when two nodes are dropped, and the test requires that
   change below a third of the degree-nine error.
+- Positive bump at `n = 5` (`c = 0.5`) and `n = 6` (`c = 1`): the origin
+  weight is negative, the degree-nine variance is negative, the flag
+  `covariance_psd` is false, the degree-seven variance is positive and its
+  mean is closer to the closed form; at `n = 6` the degree-nine mean is
+  negative. A linear map gives the flag true.
 - Negative weights: at `n = 3` the variance of a map peaked at the radius of
   the negative-weight axis orbit is -2.286e-4 (the true variance is positive).
 - Refusals: dimensions 0, 7, 12, -1, a bool, a float, a covariance of the wrong
   size, a map returning vectors of unequal length, a dimension-7 transform, a
-  solver call for dimension 7 and with no restarts, and a solver run with one
+  solver call for dimension 7, with no restarts, with a float restart or
+  iteration count, with an infinite or NaN radius limit and with a float seed, and a solver run with one
   restart and one iteration.

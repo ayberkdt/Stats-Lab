@@ -62,7 +62,19 @@ weight (the rule of ``n = 1`` and ``n = 2`` has none). A negative weight does
 not affect the exactness for polynomials, but the covariance
 ``sum_i w_i (g_i - mean)(g_i - mean)'`` of a propagated map need not be
 positive semidefinite, so a filter built on such a rule can lose positive
-definiteness of its covariance; callers must check it.
+definiteness of its covariance; callers must check it
+(``Cubature9Moments.covariance_psd`` reports it).
+
+From ``n = 5`` the weight of the origin is negative (-0.0501 at ``n = 5``,
+-0.0309 at ``n = 6``; the ``n = 6`` rule also has a negative axis orbit and a
+negative pair orbit). Any map that is peaked at the mean is therefore
+affected, not only maps concentrated at a negative-weight orbit: for
+``x ~ N(0, I)`` and ``g = exp(-c |x|^2)`` the rule gives at ``n = 6``, ``c =
+1`` a mean of -0.0025 (true 0.037) and a variance of -0.030 (true 0.0066), and
+at ``n = 5``, ``c = 0.5`` a variance of -0.0032 (true 0.033); a non-negative
+map can get a negative expectation. In these cases the degree-seven rule is
+closer. A rule of degree nine is not uniformly more accurate than one of
+degree seven for non-polynomial maps; the exactness is for polynomials only.
 
 Where the rules are exact. By construction they integrate every monomial of
 degree at most nine to the residuals reported by the rule (about ``1e-15``
@@ -269,6 +281,11 @@ class Cubature9Moments:
             negative weights it need not be positive semidefinite.
         cross_covariance: ``sum_i w_i (X_i - m)(g(X_i) - mean)'``, an
             ``n x d`` matrix.
+        covariance_psd: Whether ``covariance`` is positive semidefinite
+            (a Cholesky factorization with the default tolerance succeeds).
+            ``False`` flags an unusable covariance, for example a negative
+            variance of a scalar map; ``True`` does not certify the mean, which
+            can be negative for a non-negative map.
 
     References:
         [EQ-MEAS-FUS-131].
@@ -278,6 +295,7 @@ class Cubature9Moments:
     mean: Vector
     covariance: Matrix
     cross_covariance: Matrix
+    covariance_psd: bool
 
 
 def _generator(kind: str, dimension: int) -> tuple[int, ...]:
@@ -663,7 +681,10 @@ def solve_ninth_degree_rule(
 
     Raises:
         ValueError: If ``dimension`` is not an integer in 1 to 6 (no
-            structure was searched above six), the limits are not positive,
+            structure was searched above six), ``seed``, ``restarts`` or
+            ``max_iter`` is not an integer (``restarts`` and ``max_iter``
+            at least one), ``radius_limit`` is not a finite number above
+            0.05,
             or no start converged to an acceptable solution.
 
     Equation:
@@ -681,8 +702,18 @@ def solve_ninth_degree_rule(
             f"no structure for a degree-nine rule was searched in dimension "
             f"{dimension}; dimensions 1 to 6 only"
         )
-    if restarts < 1 or max_iter < 1 or not radius_limit > 0.05:
-        raise ValueError("restarts, max_iter and radius_limit must be positive")
+    for name, count in (("restarts", restarts), ("max_iter", max_iter)):
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    if (
+        isinstance(radius_limit, bool)
+        or not isinstance(radius_limit, int | float)
+        or not math.isfinite(radius_limit)
+        or radius_limit <= 0.05
+    ):
+        raise ValueError("radius_limit must be a finite number above 0.05")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
     structure = _STRUCTURES[dimension]
     orbits = [_Orbit(kind, dimension) for kind in structure]
     classes = _classes(dimension)
@@ -740,7 +771,6 @@ def _has_duplicate(structure: Sequence[str], radii: Sequence[Sequence[float]]) -
     return False
 
 
-@cache
 def ninth_degree_rule(dimension: int) -> NinthDegreeRule:
     """Return the stored degree-nine rule for ``N(0, I_n)``.
 
@@ -772,6 +802,23 @@ def ninth_degree_rule(dimension: int) -> NinthDegreeRule:
             f"no degree-nine rule is stored for dimension {dimension}; "
             "dimensions 1 to 6 only (none was searched above six)"
         )
+    return _stored_rule(dimension)
+
+
+@cache
+def _stored_rule(dimension: int) -> NinthDegreeRule:
+    """Build and cache the stored rule of a valid dimension.
+
+    Args:
+        dimension: ``n``, a key of the stored table.
+
+    Returns:
+        The rule of :func:`ninth_degree_rule`.
+
+    References:
+        [EQ-MEAS-FUS-130]. No mathematical equation is evaluated.
+
+    """
     weights, radii = _STORED[dimension]
     return _build(dimension, _STRUCTURES[dimension], weights, radii)
 
@@ -821,7 +868,10 @@ def cubature9_expectation(
 
     Returns:
         ``sum_i w_i g(m + sqrt(P) xi_i)``, exact for every polynomial of
-        degree at most nine.
+        degree at most nine. With a negative weight (the origin from
+        ``n = 5``) the expectation of a non-negative map peaked at the mean
+        can be negative (``exp(-|x|^2)`` at ``n = 6`` gives -0.0025 for a true
+        0.037); degree seven can then be closer.
 
     Raises:
         ValueError: If shapes disagree, a value is not finite, ``P`` is not
@@ -861,9 +911,13 @@ def cubature9_transform(
 
     Returns:
         The image mean, image covariance and the cross-covariance of the
-        input with the image (no noise added). On a linear map they equal
-        ``A m``, ``A P A'`` and ``P A'``. With a negative weight the image
-        covariance need not be positive semidefinite.
+        input with the image (no noise added) and the flag
+        ``covariance_psd``. On a linear map they equal ``A m``, ``A P A'``
+        and ``P A'``. With a negative weight (``n >= 3``, and the origin from
+        ``n = 5``) the image covariance need not be positive semidefinite
+        (see ``covariance_psd``) and the mean of a non-negative map can be
+        negative, for example ``exp(-|x|^2)`` at ``n = 6``; degree nine is
+        not uniformly more accurate than degree seven for such maps.
 
     Raises:
         ValueError: If shapes disagree, a value is not finite, ``P`` is not
@@ -885,4 +939,9 @@ def cubature9_transform(
     if any(len(v) != len(images[0]) for v in images):
         raise ValueError("f must return vectors of one length")
     mu, spread, cross = _moments(points, images, m, rule.weights, rule.weights)
-    return Cubature9Moments(mu, spread, cross)
+    try:
+        cholesky_semidefinite(spread)
+        psd = True
+    except ValueError:
+        psd = False
+    return Cubature9Moments(mu, spread, cross, psd)

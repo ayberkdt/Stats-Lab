@@ -355,7 +355,13 @@ class Wp11pDegreeNineRule(unittest.TestCase):
             self.assertAlmostEqual(p[0], x, delta=1e-12)
 
     def test_wp11p_solver_reproduces_a_valid_rule_in_two_dimensions(self) -> None:
-        """A seeded multistart in two dimensions gives a degree-nine rule."""
+        """A seeded multistart in two dimensions gives a degree-nine rule.
+
+        The documented provenance of the stored rule is seed 0 with 40
+        restarts (about 14 s); seed 2 with 10 restarts reaches the same rule
+        (the two axis orbits come out in the other order, so the comparison
+        sorts) in about 2 s, which keeps the file inside its time budget.
+        """
         rule = solve_ninth_degree_rule(2, seed=SEED_N2, restarts=RESTARTS_N2)
         self.assertEqual(len(rule.points), 20)
         self.assertLess(max(abs(v) for v in rule.residuals), 1e-13)
@@ -487,6 +493,17 @@ class Wp11pDegreeNineRule(unittest.TestCase):
             solve_ninth_degree_rule(2, restarts=0)
         with self.assertRaises(ValueError):
             solve_ninth_degree_rule(2, seed=0, restarts=1, max_iter=1)
+        for bad_kwargs in (
+            {"restarts": 2.5},
+            {"max_iter": 3.5},
+            {"restarts": True},
+            {"radius_limit": math.inf},
+            {"radius_limit": math.nan},
+            {"radius_limit": 0.0},
+            {"seed": 1.5},
+        ):
+            with self.assertRaises(ValueError, msg=str(bad_kwargs)):
+                solve_ninth_degree_rule(1, **bad_kwargs)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             cubature9_transform(lambda x: [x[0]], [0.0], [[1.0, 0.0], [0.0, 1.0]])
         with self.assertRaises(ValueError):
@@ -511,6 +528,43 @@ class Wp11pDegreeNineRule(unittest.TestCase):
 
         res = cubature9_transform(peaked, [0.0] * n, _identity(n))
         self.assertLess(res.covariance[0][0], 0.0)
+
+
+class Wp11pPositiveBump(unittest.TestCase):
+    """A positive map peaked at the mean under the negative origin weight."""
+
+    def test_wp11p_bump_gives_negative_variance_and_mean_n5_n6(self) -> None:
+        """``exp(-c |x|^2)``, ``x ~ N(0, I)``: exact mean (1 + 2c)^(-n/2).
+
+        The exact second moment is (1 + 4c)^(-n/2) (classical Gaussian
+        integral, written here). From n = 5 the origin weight is negative, the
+        flag reports the indefinite covariance, and the degree-seven rule is
+        closer to the closed form.
+        """
+        for n, c in ((5, 0.5), (6, 1.0)):
+            self.assertLess(ninth_degree_rule(n).orbit_weights[0], 0.0)
+
+            def bump(x: Sequence[float], c: float = c) -> list[float]:
+                return [math.exp(-c * math.fsum(v * v for v in x))]
+
+            exact_mean = (1.0 + 2.0 * c) ** (-n / 2)
+            exact_var = (1.0 + 4.0 * c) ** (-n / 2) - exact_mean**2
+            self.assertGreater(exact_var, 0.0)
+            r9 = cubature9_transform(bump, [0.0] * n, _identity(n))
+            r7 = cubature7_transform(bump, [0.0] * n, _identity(n))
+            self.assertLess(r9.covariance[0][0], 0.0, (n, c))
+            self.assertFalse(r9.covariance_psd, (n, c))
+            self.assertTrue(r7.covariance[0][0] > 0.0)
+            self.assertLess(
+                abs(r7.mean[0] - exact_mean), abs(r9.mean[0] - exact_mean), (n, c)
+            )
+            if n == 6:
+                self.assertLess(r9.mean[0], 0.0)
+
+    def test_wp11p_flag_is_true_for_a_linear_map(self) -> None:
+        """A linear map has a positive semidefinite covariance (flag True)."""
+        res = cubature9_transform(lambda x: [x[0] + x[1]], [0.0] * 3, _identity(3))
+        self.assertTrue(res.covariance_psd)
 
 
 def _identity(n: int) -> list[list[float]]:
