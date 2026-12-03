@@ -99,6 +99,14 @@ crossover trials with random subject effects by REML, equal to the
 fixed-subject least squares when every subject has the same mean of every
 coded effect column.
 
+``orthogonal_mate_search`` (experimental) finds an orthogonal mate of a given Latin
+square by listing its transversals and an exact-cover search with a node budget
+(a result of ``"not_found_within_budget"`` is never read as non-existence), and
+returns a Graeco-Latin square of order 10 from a seeded sequence of starting
+squares; the search over squares of order 6 is exhaustive for every square it
+tries and reports no mate (no proof that none exists, which is Tarry's result,
+quoted).
+
 ``partially_balanced_blocks`` (experimental) builds group divisible partially
 balanced incomplete block designs with two associate classes (transversal and
 cyclic constructions verified by counting concurrences), gives their two
@@ -871,6 +879,18 @@ from .nonregular_aberration import (
     j_characteristic,
     minimum_aberration_index,
     projection_aberration_ranking,
+)
+from .orthogonal_mate_search import (
+    GraecoLatinSearch,
+    MateSearch,
+    OrthogonalMateNotFound,
+    TransversalEnumeration,
+    enumerate_transversals,
+    find_orthogonal_mate,
+    graeco_latin_square_search,
+    latin_cycle_switch,
+    random_latin_square,
+    search_graeco_latin_square,
 )
 from .partially_balanced_blocks import (
     CombinedIncompleteBlockFit,
@@ -1711,6 +1731,16 @@ __all__ = [
     "j_characteristic",
     "minimum_aberration_index",
     "projection_aberration_ranking",
+    "GraecoLatinSearch",
+    "MateSearch",
+    "OrthogonalMateNotFound",
+    "TransversalEnumeration",
+    "enumerate_transversals",
+    "find_orthogonal_mate",
+    "graeco_latin_square_search",
+    "latin_cycle_switch",
+    "random_latin_square",
+    "search_graeco_latin_square",
     "srp_confidence_sequence",
     "srp_grid_log_capital",
     "srp_log_capital",
