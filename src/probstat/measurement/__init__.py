@@ -1484,6 +1484,16 @@ from .oot_frailty_inverse_gaussian import (
     inverse_gaussian_frailty_moment,
     inverse_gaussian_frailty_scores,
 )
+from .oot_frailty_law_bootstrap import (
+    FrailtyLawDirection,
+    FrailtyLawStudy,
+    FrailtyLawTest,
+    bootstrap_p_value,
+    draw_frailty,
+    frailty_law_bootstrap_test,
+    frailty_law_level_study,
+    simulate_frailty_groups,
+)
 from .oot_frailty_quadrature import (
     GammaFrailtyRule,
     QuadratureFrailtyFit,
@@ -3062,6 +3072,14 @@ __all__ = [
     "inverse_gaussian_frailty_loglikelihood",
     "inverse_gaussian_frailty_moment",
     "inverse_gaussian_frailty_scores",
+    "FrailtyLawDirection",
+    "FrailtyLawStudy",
+    "FrailtyLawTest",
+    "bootstrap_p_value",
+    "draw_frailty",
+    "frailty_law_bootstrap_test",
+    "frailty_law_level_study",
+    "simulate_frailty_groups",
     "GammaFrailtyRule",
     "QuadratureFrailtyFit",
     "QuadratureLikelihood",
