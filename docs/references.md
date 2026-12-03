@@ -8598,7 +8598,10 @@ the IEEE* 70(9), 1055–1096, 1982. DOI:
 the multitaper idea of averaging spectra of several orthogonal tapers.
 Metadata matched against Crossref; only the abstract was consulted. The
 Slepian tapers are computed from the Percival-Walden tridiagonal matrix in
-`measurement.spectral_ext`; Thomson's adaptive weighting is not implemented.
+`measurement.spectral_ext`. The adaptive weighting of the tapers in
+`measurement.spectral_adaptive` is the classical form stated from memory and
+not read from the paper; it is checked by exact properties and by simulation,
+and no page or equation number is cited.
 
 ## REF-PERCIVAL-WALDEN-1993
 
