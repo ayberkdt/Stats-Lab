@@ -1478,6 +1478,11 @@ from .posix_time_zone import (
     parse_posix_tz,
     unix_seconds_from_civil,
 )
+from .posterior_mean_lowrank import (
+    LowRankMeanBasis,
+    LowRankMeanRisk,
+    posterior_mean_low_rank,
+)
 from .posterior_sensitivity import (
     PosteriorMoments,
     PosteriorSensitivity,
@@ -3075,6 +3080,9 @@ __all__ = [
     "LikelihoodInformedSubspace",
     "SubspaceTruncationError",
     "likelihood_informed_subspace_linear",
+    "LowRankMeanBasis",
+    "LowRankMeanRisk",
+    "posterior_mean_low_rank",
     "RatioConfidenceInterval",
     "RatioCoverage",
     "ratio_interval_coverage",

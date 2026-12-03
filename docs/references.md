@@ -6858,7 +6858,12 @@ and Youssef Marzouk. "Optimal Low-Rank Approximations of Bayesian Linear
 Inverse Problems." *SIAM Journal on Scientific Computing* 37(6),
 A2451-A2487, 2015. Cited for the update
 `C_post = P (I - V diag(lambda / (1 + lambda)) V') P'` in prior-whitened
-coordinates. Metadata checked against Crossref (2026-11-26).
+coordinates, and for the optimal low-rank approximations of the posterior mean:
+Theorem 2.3 (2.8)-(2.10), the Bayes risk and the classes of (4.1)-(4.3),
+Theorem 4.1 (4.4)-(4.5), Remark 4, Theorem 4.2 (4.7)-(4.8) and the difference
+of the two risks printed after it, read in the arXiv text (arXiv:1407.3463);
+the proofs in the appendix (and the Sondermann and Friedland-Torokhti result they
+rest on) were not read. Metadata checked against Crossref (2026-11-26).
 DOI: [10.1137/140977308](https://doi.org/10.1137/140977308).
 
 ## REF-ALEXANDERIAN-2021
