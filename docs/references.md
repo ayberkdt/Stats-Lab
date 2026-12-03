@@ -5374,7 +5374,15 @@ B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and
 40) were read from the text extraction and, for the garbled formulas, from
 rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal
 PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are
-not printed and were formed as Remark 4 describes.
+not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3,
+equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly
+capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed
+pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the
+proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the
+text extraction only, and the introduction of B.4 on page 40 from the text
+extraction. The sign of the update in Algorithm 1 as printed moves the bet
+against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and
+Orabona and of Fan et al. were not read.
 
 ## REF-WANG-RAMDAS-2024-TTEST
 
