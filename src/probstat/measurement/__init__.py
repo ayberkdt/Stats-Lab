@@ -542,6 +542,11 @@ from .greenhall_edf import (
     stability_variance_edf,
 )
 from .holdout import HoldoutCheck, HoldoutSplit, holdout_check, split_holdout
+from .iir_cascade_covariance import (
+    CascadeCovariance,
+    cascade_covariance,
+    cascade_sensitivity,
+)
 from .imputation import PooledEstimate, rubin_pool
 from .imputation_lr import (
     LikelihoodRatioTest,
@@ -1177,6 +1182,17 @@ from .time_frames import (
     convert_scale,
     elapsed_converted,
     subtract_framed,
+)
+from .timing_uncertainty import (
+    Sinusoid,
+    TimingMoments,
+    delay_phase_uncertainty,
+    jitter_amplitude_factor,
+    periodic_shift,
+    sinusoid_samples,
+    sinusoid_timing_moments,
+    spectral_derivative,
+    timing_error_moments,
 )
 from .traceability import (
     CalibrationCertificate,
@@ -2094,4 +2110,16 @@ __all__ = [
     "nested_gauge_intervals",
     "satterthwaite_interval",
     "share_interval",
+    "CascadeCovariance",
+    "Sinusoid",
+    "TimingMoments",
+    "cascade_covariance",
+    "cascade_sensitivity",
+    "delay_phase_uncertainty",
+    "jitter_amplitude_factor",
+    "periodic_shift",
+    "sinusoid_samples",
+    "sinusoid_timing_moments",
+    "spectral_derivative",
+    "timing_error_moments",
 ]
