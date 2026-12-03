@@ -37093,6 +37093,60 @@ For a regular fraction, `A_s` is the number of words of length `s` of the defini
 - Code: `design.nonregular_aberration.projection_aberration_ranking`, `design.nonregular_aberration.ProjectionAberration`.
 - Source: derived here (the identity) and classical (the regular reduction); the existing regular-fraction code and an itertools enumeration are the independent routes.
 
+### EQ-MEAS-DOE-090 — A and I criteria of a split-plot design
+
+With `M(eta)` of [EQ-MEAS-DOE-080], `Cov(beta_hat) = sigma^2 M^-1`. The A criterion is `Phi_A(D; eta) = tr M(eta)^-1`. The prediction variance of the mean response at `x` is `sigma^2 f(x)' M^-1 f(x)` (`f` the model terms); the I criterion is its average over the region `R_x` in units of `sigma^2`, `Phi_I(D; eta) = (1 / vol R_x) int f' M^-1 f dx = tr(M^-1 R)` with `R = (1 / vol) int f f' dx` of [EQ-MEAS-DOE-091]. Both are minimized.
+
+- Domain: `eta >= 0` finite and known, a nonsingular `M` (otherwise `+inf`), a box region with `upper > lower`. At `eta = 0` they are `tr (X'X)^-1` and `tr((X'X)^-1 R)` of the completely randomized design with the same runs. `M(eta)` is nonincreasing in `eta` in the Loewner order, so both criteria are nondecreasing in `eta`.
+- Meaning: the A criterion is the sum of the variances of the coefficients and the I criterion the mean variance of the fitted surface over the region; neither depends on the order of the runs or of the whole plots. Checks against a dense `n x n` generalized-least-squares computation (`V` inverted by Gauss-Jordan elimination, region moments from a three-point Gauss-Legendre rule): 45 full-rank layouts (plot sizes (3, 3, 3, 3), (2, 3, 5, 1, 2, 2, 3, 2) and (3, 3, 3, 3, 2), three models, ratios 0, 0.3, 1, 7 and 250, seed 20261203), largest relative gap `1.5e-13` for A and `1.5e-13` for I (limit `1e-12`). The completely randomized 2^2 factorial with the main-effects model has `A = 3/4` and `I = (1 + 2/3) / 4 = 5/12` (exact). Monte Carlo check of `I` (20000 uniform points, interaction model, three whole plots of four runs, ratio 0.8, seed 99): mean `0.80161` with Monte Carlo standard error `0.00264` against the exact `0.80092`.
+- Code: `design.split_plot_criteria.split_plot_a_criterion`, `design.split_plot_criteria.split_plot_i_criterion`.
+- Source: derived here (the definitions of the A and I criteria are classical and were not read for this record); the dense route, the closed 2^2 case and the Monte Carlo average are the independent checks. The split-plot structure is that described by [REF-JONES-NACHTSHEIM-2009], whose formulas were not read.
+
+### EQ-MEAS-DOE-091 — Exact moment matrix of a box region for a polynomial model
+
+For model terms that are monomials `f_a(x) = prod_i x_i^(e_ai)` and `x` uniform on `[lo, hi]^q`, `R_ab = E[f_a f_b] = prod_i m(e_ai + e_bi)` with `m(k) = (hi^(k+1) - lo^(k+1)) / ((k + 1)(hi - lo))`; for `[-1, 1]`, `m(k) = 1 / (k + 1)` for even `k` and `0` for odd `k`.
+
+- Domain: `hi > lo` finite; terms of the models of [EQ-MEAS-DOE-080] (intercept, main effects, two-factor products, squares), so `k <= 4`.
+- Meaning: the one-dimensional moments multiply because the factors are independent, which makes the average prediction variance of [EQ-MEAS-DOE-090] an exact trace instead of a numerical integral. Checks: against the tensor three-point Gauss-Legendre average (exact to degree five in each factor) for one to three factors and three models, largest absolute gap `2.2e-16` (limit `1e-12`); `m(2) = 1/3`, `m(4) = 1/5` and the mean of `x^2` on `[0, 2]` equal to `4/3`; the exponent vectors reproduce the rows of the model matrix.
+- Code: `design.split_plot_criteria.region_moment_matrix`, `design.split_plot_criteria.model_term_exponents`.
+- Source: derived here (moments of a product of independent uniform variables).
+
+### EQ-MEAS-DOE-092 — Coordinate exchange for the A, I and D criteria
+
+The exchange of [EQ-MEAS-DOE-082] with the loss `Phi_A`, `Phi_I` or `-log det M` minimized: start from random settings, sweep the hard-to-change settings of every whole plot and the easy-to-change settings of every run, move each to the candidate level with the smallest loss when it improves the loss by more than a relative `1e-12`, stop when a sweep changes nothing, return the best of the starts. The I region is the box spanned by the smallest and the largest candidate level.
+
+- Domain: as [EQ-MEAS-DOE-082]; a start that stays singular reports `+inf` for A and I and `-inf` for D.
+- Meaning: a local search of a discrete problem. Checks against the enumeration of every design on the grid, one hard and one easy factor, designs counted up to the order of the runs within a whole plot and of the whole plots (the criteria are invariant under both, checked on 30 random permutations at relative `1e-12`). Three whole plots of two runs, levels `-1, 0, 1`, interaction model, 12 starts, seed 20261203: `eta = 0` optimum `A = 3/4` (4 designs), `I = 1/3` (5), `D = 6.9314718056` (4); `eta = 0.5` optimum `A = 9/8` (2), `I = 7/12` (3), `D = 5.5451774445` (2); `eta = 2` optimum `A = 9/4` (2), `I = 4/3` (3), `D = 3.7125959808` (2). The best of the starts equals the optimum in every one of these nine cases (12, 10 and 11 of the 12 starts reach it for A and for I, and 12, 11 and 11 for D, so a single start is not enough), and the D optima equal those found over all 19683 ordered designs in [EQ-MEAS-DOE-082]. Four whole plots of two runs, levels `-1, 1`, main-effects model, 8 starts, seed 3: `eta = 0, 1, 4` optimum `A = 3/8, 7/8, 19/8`, `I = 5/24, 13/24, 37/24`, `D = 6.2383246250, 4.0411000477, 1.8438754704`; the best of the starts equals every optimum (all 8 starts reach it except 5 of 8 for I at `eta = 1`).
+- Code: `design.split_plot_criteria.split_plot_criterion_exchange`, `design.split_plot_criteria.SplitPlotCriterionResult`.
+- Source: derived here as a coordinate-exchange heuristic for the criteria of [EQ-MEAS-DOE-090]; enumeration is the independent route and exists only for small cases.
+
+### EQ-MEAS-DOE-093 — Information and D criterion of a split-split-plot layout
+
+Whole plot `j` has subplots `l` of `k_jl` runs; `V = I + eta_s Z_s Z_s' + eta_w Z_w Z_w'` with `eta_w = sigma_w^2 / sigma^2` and `eta_s = sigma_s^2 / sigma^2`. With `d_jl = 1 / (1 + k_jl eta_s)`, `c_jl = eta_s d_jl`, `s_jl` the column sums of `X` over subplot `(j, l)`, `t_j = sum_l d_jl s_jl` and `tau_j = sum_l k_jl d_jl`: `M = X' V^-1 X = X'X - sum_jl c_jl s_jl s_jl' - sum_j (eta_w / (1 + eta_w tau_j)) t_j t_j'`, and the D criterion is `log det M`.
+
+- Domain: `eta_w, eta_s >= 0` finite and known, at least one run in every subplot; `M` is singular when the runs are too few or aliased (`-inf`).
+- Meaning: the Sherman-Morrison identity applied twice: the subplot level gives `A^-1 = I - blockdiag(c_jl 1 1')` with `A = I + eta_s Z_s Z_s'`, then `V_j^-1 = A^-1 - eta_w A^-1 1 1' A^-1 / (1 + eta_w 1' A^-1 1)` with `A^-1 1 = d` on subplot `l` and `1' A^-1 1 = tau_j`. With `eta_s = 0` it is the split-plot information of [EQ-MEAS-DOE-080] (the subplots are merged into the whole plot), and with one run per subplot it is `M_sp(eta_w / (1 + eta_s)) / (1 + eta_s)` because the subplot and run errors cannot be separated. Checks against the dense `X' V^-1 X` for unbalanced layouts (subplot sizes `[1, 3]`, `[2, 2]`, `[2]`, `[1, 1, 2]`, `[3, 2]`, three models, ratio pairs from `(0, 0)` to `(30, 12)`, seed 20261203): largest relative gap `1.0e-15`; log determinant against the elimination value for two ratio pairs, `6.5424069256` and `5.4497574486` (gaps `1.8e-15` and `4.4e-15`); the reduction at `eta_s = 0` is exact (gap `0`) and the one-run-per-subplot reduction agrees to `4.2e-16` (limit `1e-12`).
+- Code: `design.split_plot_criteria.split_split_plot_information`, `design.split_plot_criteria.split_split_plot_d_criterion`.
+- Source: derived here (generalized least squares with a nested block-diagonal covariance); the dense route is the independent check. The strata are those of the split-plot model of [REF-JONES-NACHTSHEIM-2009] with one more level; its formulas were not read.
+
+### EQ-MEAS-DOE-094 — Generalized least squares of a split-split-plot layout and the variance of the fixed effects
+
+`beta_hat = M^-1 X' V^-1 y` with `X' V^-1 y = sum_jl (xy_jl - c_jl s_jl ysum_jl) - sum_j (eta_w / (1 + eta_w tau_j)) t_j (sum_l d_jl ysum_jl)`, where `xy_jl = sum x y` and `ysum_jl = sum y` over subplot `(j, l)`, and `Cov(beta_hat) = sigma^2 M^-1`.
+
+- Domain: as [EQ-MEAS-DOE-093] and a nonsingular `M`; the responses have the shape of the layout.
+- Meaning: the best linear unbiased estimate when the two ratios are known. Checks: estimates and `M^-1` equal to the dense normal equations to `1e-12`, noise-free data recovered to `1e-12`; seeded simulation (seed 20261204, 3000 replications, five whole plots of unequal subplots, main-effects model, `eta_w = 1.2`, `eta_s = 0.5`, `sigma = 1.7`): sample variance against the dense `sigma^2 M^-1` for the four coefficients, `1.0209` against `1.0500`, `1.0519` against `1.0712`, `1.0073` against `0.9819` and `0.2871` against `0.2929`, differences of `-1.11, -0.71, 0.98` and `-0.79` Monte Carlo standard errors (limit 4), and the sample means within four standard errors of the true coefficients.
+- Code: `design.split_plot_criteria.split_split_plot_gls`, `design.split_plot_criteria.SplitSplitPlotFit`.
+- Source: derived here; the dense normal equations are the independent route and the simulation is only a check within its Monte Carlo error.
+
+### EQ-MEAS-DOE-095 — Expected mean squares of the balanced three-way split-split-plot layout
+
+Factor A with `a` levels on whole plots, `n` whole plots per level, `s` subplots per whole plot carrying the levels of B, `r` runs per subplot carrying the levels of C, run order (A, replicate, B, C): `E[MS_whole] = sigma^2 (1 + r eta_s + s r eta_w)` on `a (n - 1)` degrees of freedom, `E[MS_sub] = sigma^2 (1 + r eta_s)` on `a (n - 1)(s - 1)`, `E[MS_run] = sigma^2` on `a (n - 1) s (r - 1)`; a main-effect mean square adds a noncentrality to the error mean square of its own stratum: `E[MS_A] = E[MS_whole] + (n s r / (a - 1)) sum_i (alpha_i - alpha_bar)^2`, `E[MS_B] = E[MS_sub] + (a n r / (s - 1)) sum_j (beta_j - beta_bar)^2`, `E[MS_C] = E[MS_run] + (a n s / (r - 1)) sum_l (gamma_l - gamma_bar)^2`.
+
+- Domain: `a, n, s, r >= 2`, `sigma^2 > 0`, `eta_w, eta_s >= 0`.
+- Meaning: each mean square is `y' P y / df` for a projection `P` built from Kronecker products of identity, averaging and centering operators, so `E = (tr(PV) + mu' P mu) / df` (the expectation of a quadratic form, classical, not read, and checked here by the dense route). Check against dense `tr(PV)` and `mu' P mu` with `P` and `V` built as `n x n` matrices for layouts of 16, 36 and 36 runs (`(a, n, s, r) = (2, 2, 2, 2), (3, 2, 3, 2)` and `(2, 3, 2, 3)`), largest relative gap `4.6e-16` (limit `1e-12`) and the degrees of freedom equal to `tr P`; for `(2, 2, 2, 2)`, `sigma^2 = 2.5`, `eta_w = 0.8`, `eta_s = 0.3` the whole-plot, subplot and run mean squares are `12, 4` and `2.5` and the A, B, C mean squares are `16, 5.44` and `3.14` with the effects used in the test. The treatment and the three error degrees of freedom add up to `a n s r - 1`.
+- Code: `design.split_plot_criteria.balanced_three_stratum_mean_squares`, `design.split_plot_criteria.ThreeStratumMeanSquares`.
+- Source: derived here; the dense quadratic-form expectations are the independent route.
+
 ### EQ-MEAS-SIG-050 — ARMAX by extended least squares
 
 `A(q) y_t = q^-k B(q) u_t + C(q) e_t`; `phi_t(theta) = (-y_(t-1), .., -y_(t-na), u_(t-k), .., u_(t-k-nb+1), e_(t-1), .. , e_(t-nc))`; `e_t(theta) = y_t - phi_t(theta)^T theta` computed by the recursion `e_t = y_t + sum a_j y_(t-j) - sum b_j u_(t-k-j+1) - sum c_j e_(t-j)`; the iteration `theta^(i+1) = argmin sum (y_t - phi_t(theta^(i))^T theta)^2` starts at the ARX estimate with `c = 0` and stops when `max |theta^(i+1) - theta^(i)| <= tol`.

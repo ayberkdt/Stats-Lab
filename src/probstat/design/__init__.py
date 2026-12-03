@@ -114,6 +114,13 @@ coordinate exchange over hard-to-change and easy-to-change factors;
 word-length pattern, the generalized resolution and the minimum aberration
 ranking of two-level designs, regular or not, and of their projections.
 
+``split_plot_criteria`` (experimental) adds the A criterion and the I criterion
+(the exact average prediction variance over a box region) of a split-plot
+design with a coordinate exchange for A, I or D, and split-split-plot layouts
+with three variance strata: the generalized-least-squares information, D
+criterion and fit in closed form and the expected mean squares of the balanced
+three-way layout.
+
 ``planning`` (experimental) sizes a study before the data: exact ANOVA
 power, the precision floor of a shared bias, design effects, TOST power,
 Pocock and O'Brien-Fleming boundaries, and approximate sample sizes
@@ -841,6 +848,20 @@ from .split_plot_kr import (
     extra_period_design,
     lag_balance,
 )
+from .split_plot_criteria import (
+    SplitPlotCriterionResult,
+    SplitSplitPlotFit,
+    ThreeStratumMeanSquares,
+    balanced_three_stratum_mean_squares,
+    model_term_exponents,
+    region_moment_matrix,
+    split_plot_a_criterion,
+    split_plot_criterion_exchange,
+    split_plot_i_criterion,
+    split_split_plot_d_criterion,
+    split_split_plot_gls,
+    split_split_plot_information,
+)
 from .split_plot_optimal import (
     SplitPlotExchangeResult,
     split_plot_coordinate_exchange,
@@ -1387,6 +1408,18 @@ __all__ = [
     "ibd_reml_objective",
     "transversal_group_divisible",
     "SplitPlotExchangeResult",
+    "SplitPlotCriterionResult",
+    "SplitSplitPlotFit",
+    "ThreeStratumMeanSquares",
+    "balanced_three_stratum_mean_squares",
+    "model_term_exponents",
+    "region_moment_matrix",
+    "split_plot_a_criterion",
+    "split_plot_criterion_exchange",
+    "split_plot_i_criterion",
+    "split_split_plot_d_criterion",
+    "split_split_plot_gls",
+    "split_split_plot_information",
     "split_plot_coordinate_exchange",
     "split_plot_d_criterion",
     "split_plot_information",
