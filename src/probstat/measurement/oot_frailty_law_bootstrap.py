@@ -32,21 +32,49 @@ each test checks:
 - Derived here: a replicate whose refit fails (an error, a non-finite
   log-likelihood or a fit that reports ``converged = False``) is counted in
   ``n_failed`` and enters the p-value as if its statistic were at least the
-  observed one, so ``p = (1 + n_exceed + n_failed) / (B + 1)``; this cannot
-  make a rejection easier than the same run with the failed replicates
-  dropped, and ``p_value_excluding_failed`` gives that other value
+  observed one, so ``p = (1 + n_exceed + n_failed) / (B + 1)``; the value is never
+  smaller than that of the same run with the failed replicates dropped, and
+  ``p_value_excluding_failed`` gives that other value
   ``(1 + n_exceed) / (B - n_failed + 1)`` [EQ-MEAS-TRC-141]. Ties count as
   exceedances (also conservative); two fits that coincide at the boundary
-  ``theta = 0`` give ``D = 0`` and a p-value near one.
+  ``theta = 0`` give ``D = 0`` and a large p-value (the replicates are
+  simulated without frailty and many refits are again at the boundary, a tie
+  that counts as an exceedance, but not all of them, so the p-value is not
+  necessarily one). The failures decide more than one might expect: in the
+  level study most of them were inverse Gaussian fits at the upper edge
+  ``theta = 1e3`` of the search range (a maximum approached as ``theta``
+  grows), not numerical breakdowns, and at a large ``theta`` with few groups
+  the failure rule, not the data, often decides the outcome. Each direction
+  therefore reports ``min_p_from_failures = (1 + n_failed) / (B + 1)``, the
+  smallest p-value its failures allow, and a note when that exceeds 0.1.
+- Derived here: if a fit to the observed records does not report convergence
+  (for the inverse Gaussian law typically ``theta`` at the edge 1e3), the
+  statistic and the null model are not those of a maximum, and a direction
+  is then not computed (``computed = False``, p-value NaN) instead of being
+  simulated from the edge point; the same condition counts as a failure in a
+  replicate.
 - Derived here: the simulator. Given a frailty ``Z`` (mean one, variance
   ``theta``) the crossing time of a record is ``T = eta (E / Z)^(1 / beta)``
   with ``E`` standard exponential, which has the conditional survival
   ``exp(-Z (t / eta)^beta)`` of the model; it is turned into the interval
   ``(c_(k-1), c_k]`` of the check grid that contains it, or ``(c_horizon,
   inf)``. The gamma frailty is ``Z ~ Gamma(1 / theta, theta)`` and the inverse
-  Gaussian frailty uses the classical transformation with multiple roots
-  (Michael, Schucany and Haas; classical, not read), written in the form
-  without cancellation. The tests check the sampler by the first moments and
+  Gaussian frailty is drawn by the following construction (derived here). For
+  ``Z`` with density ``(2 pi theta z^3)^(-1/2) exp(-(z - 1)^2 / (2 theta z))``
+  put ``V = (Z - 1)^2 / (theta Z)``. The map ``z -> v`` is two-to-one: for
+  ``v > 0`` the roots of ``x^2 - (2 + theta v) x + 1 = 0`` are ``x2 = 1 +
+  theta v / 2 + sqrt(theta^2 v^2 + 4 theta v) / 2`` and ``x1 = 1 / x2`` (their
+  product is one, so no subtraction is needed). Since ``|dv/dz| = |z^2 - 1| /
+  (theta z^2)``, the root ``x`` carries the weight ``f(x) / |dv/dz| = (theta /
+  (2 pi))^(1/2) exp(-v / 2) x^(1/2) / |x^2 - 1|``, and the weight at ``x2 = 1 /
+  x1`` is ``x1`` times the weight at ``x1``. The two weights add up to ``(2 pi
+  v)^(-1/2) exp(-v / 2)``, so ``V`` is chi-square with one degree of freedom,
+  and given ``V = v`` the root ``x1`` has probability ``1 / (1 + x1)``. The
+  draw is therefore ``v`` = the square of a standard normal, then ``x1`` with
+  probability ``1 / (1 + x1)``, else ``x2``. The repository's
+  ``aerospace.health_monitoring.sample_inverse_gaussian`` is in a higher layer
+  and subtracts nearly equal numbers, so it is not reused. The tests check the
+  sampler by the first moments and
   by a chi-square test against the closed-form inverse Gaussian distribution
   function with a bound in Monte Carlo standard errors, and the interval
   records by their cell probabilities [EQ-MEAS-TRC-142].
@@ -57,10 +85,11 @@ each test checks:
 - The level study :func:`frailty_law_level_study` repeats the whole procedure
   on data drawn from one law and reports the rejection rates of both
   directions at a level, with their Monte Carlo standard errors, and the
-  joint outcome of the two tests. Its numbers in the tests come from a small
-  run (a regression guard that can fail only for a gross error); the numbers
-  of the larger run, in the guide and the ADR, come from a scratch script
-  that calls this function with the settings stated there.
+  joint outcome of the two tests. A study in which every data set fails is
+  refused. The tests check its bookkeeping against stubbed p-values and run it
+  once on two small data sets for consistency; they do not measure size or
+  power. The numbers of the larger run, in the guide and the ADR, come from a
+  scratch script that calls this function with the settings stated there.
 
 The two tests answer different questions and can disagree: both can reject
 (neither law describes the data), both can fail to reject (the records cannot
@@ -72,23 +101,28 @@ Assumptions:
     The model of :mod:`probstat.measurement.oot_frailty_inverse_gaussian`:
     independent groups, conditionally independent Weibull times given a
     frailty that does not depend on the checks; a common check grid for all
-    records; the bounds of every record are ``0`` or a check, and the upper
-    bound is a check or infinite (an exact time is refused); censoring that
+    records; the bounds of every record are ``0`` or a check, a finite
+    interval is one cell ``(c_(k-1), c_k]`` of the grid (an interval over
+    several checks, which means missed checks, and an exact time are refused),
+    and the upper bound is a check or infinite; censoring that
     does not depend on the failure time (the horizons are kept fixed).
 
 Common pitfalls:
     - ``B`` is the number of bootstrap data sets of each direction and the
       smallest p-value is ``1 / (B + 1)``; a level of 0.05 needs ``B >= 19``
       (the minimum accepted) and a level of 0.01 needs ``B >= 99``.
-    - Each replicate fits two models and the fits are slow (about 0.3 s for a
-      data set of 10 groups of 4 records on Python 3.12), so ``B = 199``
-      costs about two minutes per direction for such a data set.
-    - The p-value is for the fitted null model: its parameters are estimated,
-      and with few groups a boundary fit (``theta = 0``) makes both laws
-      coincide and every replicate has ``D_b = 0``; the p-value is then one.
-    - A replicate that fails is counted, not dropped; a large ``n_failed``
-      means the p-value is mostly set by the failure rule and the notes say
-      so.
+    - Each replicate fits two models and the fits are slow (about 0.15 to
+      0.3 s for a data set of 10 groups of 4 records on Python 3.12, and more
+      when a fit runs to the edge), so ``B = 199`` costs about one minute per
+      direction and ``B = 99`` 15 to 30 s.
+    - The p-value is for the fitted null model: its parameters are estimated.
+      With few groups a boundary fit (``theta = 0``) of both laws gives ``D =
+      0`` and a large p-value, not necessarily one.
+    - A replicate that fails is counted, not dropped; failures were mostly
+      inverse Gaussian fits at the edge ``theta = 1e3``. When ``(1 + n_failed)
+      / (B + 1)`` (``min_p_from_failures``) exceeds the level no rejection is
+      possible whatever the data, and a note says so for 0.1.
+    - A direction whose observed fits did not converge is not computed.
 
 References:
     [EQ-MEAS-TRC-070], [EQ-MEAS-TRC-071], [EQ-MEAS-TRC-120],
@@ -271,7 +305,9 @@ def _canonical(
     Raises:
         ValueError: If there is no group, a group is empty, an entry is not an
             interval record, a record is an exact time, or a bound is neither
-            ``0`` nor a check (lower) or neither a check nor infinite (upper).
+            ``0`` nor a check (lower) or neither a check nor infinite (upper),
+            or a finite interval is not one cell of the grid (its lower bound
+            is not the grid predecessor of its upper bound).
 
     References:
         [EQ-MEAS-TRC-142]. No mathematical equation is evaluated.
@@ -280,6 +316,7 @@ def _canonical(
     if not groups:
         raise ValueError("at least one group is required")
     allowed = set(grid)
+    previous = {c: p for c, p in zip(grid, (0.0, *grid), strict=False)}
     out: list[_Group] = []
     for index, group in enumerate(groups):
         if not group:
@@ -293,6 +330,11 @@ def _canonical(
                 raise ValueError(f"lower bound {rec.lower} is not on the check grid")
             if not math.isinf(rec.upper) and rec.upper not in allowed:
                 raise ValueError(f"upper bound {rec.upper} is not on the check grid")
+            if not math.isinf(rec.upper) and rec.lower != previous[rec.upper]:
+                raise ValueError(
+                    f"the interval ({rec.lower}, {rec.upper}] spans several "
+                    "checks: only one cell (c_(k-1), c_k] of the grid is supported"
+                )
         out.append(tuple(sorted(group, key=lambda r: (r.lower, r.upper))))
     out.sort(key=lambda g: tuple((r.lower, r.upper) for r in g))
     return out
@@ -305,12 +347,11 @@ def draw_frailty(rng: random.Random, law: str, theta: float) -> float:
     """Draw a frailty of mean one and variance ``theta``.
 
     The gamma law is ``Gamma(1 / theta, theta)``. The inverse Gaussian law
-    uses the classical transformation with multiple roots (not read): with
-    ``nu`` a squared standard normal, the roots of the quadratic are ``x2 = 1
-    + theta nu / 2 + (theta / 2) sqrt(nu^2 + 4 nu / theta)`` and ``x1 = 1 /
-    x2`` (written so that no cancellation occurs), and ``x1`` is taken with
-    probability ``1 / (1 + x1)``, else ``x2 = 1 / x1``. For ``theta = 0`` the
-    frailty is one.
+    uses a transformation with two roots, derived here (see the module
+    docstring): with ``nu`` the square of a standard normal, ``x2 = 1 + theta
+    nu / 2 + sqrt(theta^2 nu^2 + 4 theta nu) / 2``, ``x1 = 1 / x2``, and
+    ``x1`` is taken with probability ``1 / (1 + x1)``, else ``x2``. For
+    ``theta = 0`` the frailty is one.
 
     Args:
         rng: Random source.
@@ -335,7 +376,7 @@ def draw_frailty(rng: random.Random, law: str, theta: float) -> float:
     if name == "gamma":
         return rng.gammavariate(1.0 / var, var)
     nu = rng.gauss(0.0, 1.0) ** 2
-    x2 = 1.0 + var * nu / 2.0 + var / 2.0 * math.sqrt(nu * nu + 4.0 * nu / var)
+    x2 = 1.0 + var * nu / 2.0 + math.sqrt(var * var * nu * nu + 4.0 * var * nu) / 2.0
     x1 = 1.0 / x2
     return x1 if rng.random() <= 1.0 / (1.0 + x1) else x2
 
@@ -509,6 +550,12 @@ class FrailtyLawDirection:
             boundary).
         null_converged: Whether the null fit reported convergence.
         replicates: Statistics of the successful replicates, in order.
+        min_p_from_failures: ``(1 + n_failed) / (B + 1)``, the smallest
+            p-value the failed replicates allow; above the level no
+            rejection is possible whatever the data.
+        computed: ``False`` when a fit to the observed records did not report
+            convergence; nothing was simulated, the p-values are NaN and the
+            counts zero.
 
     References:
         [EQ-MEAS-TRC-140]. No mathematical equation is evaluated.
@@ -527,6 +574,8 @@ class FrailtyLawDirection:
     null_theta: float
     null_converged: bool
     replicates: tuple[float, ...]
+    min_p_from_failures: float
+    computed: bool
 
 
 @dataclass(frozen=True)
@@ -570,7 +619,9 @@ class FrailtyLawTest:
                 is at most ``alpha``.
 
         Returns:
-            One of ``"both rejected"``, ``"only the gamma null rejected"``,
+            ``"not computed for at least one null"`` when a direction was not
+            computed, else one of ``"both rejected"``, ``"only the gamma null
+            rejected"``,
             ``"only the inverse Gaussian null rejected"`` and ``"neither
             rejected"``.
 
@@ -584,6 +635,8 @@ class FrailtyLawTest:
         a = require_finite_real(alpha, name="alpha")
         if not 0.0 < a < 1.0:
             raise ValueError("alpha must be in (0, 1)")
+        if not (self.gamma_null.computed and self.inverse_gaussian_null.computed):
+            return "not computed for at least one null"
         g = self.gamma_null.p_value <= a
         i = self.inverse_gaussian_null.p_value <= a
         if g and i:
@@ -691,6 +744,51 @@ def _direction(
         null_theta=theta,
         null_converged=null_converged,
         replicates=tuple(values),
+        min_p_from_failures=(1.0 + failed) / (n_boot + 1.0),
+        computed=True,
+    )
+
+
+def _not_computed(
+    null_law: str,
+    observed: float,
+    eta: float,
+    beta: float,
+    theta: float,
+    n_boot: int,
+) -> FrailtyLawDirection:
+    """Return a direction that was not simulated.
+
+    Args:
+        null_law: The null law.
+        observed: The observed statistic.
+        eta: Scale of the fit.
+        beta: Shape of the fit.
+        theta: Variance of the fit.
+        n_boot: The bootstrap size that was asked for.
+
+    Returns:
+        A direction with NaN p-values, no replicate and ``computed = False``.
+
+    References:
+        [EQ-MEAS-TRC-141]. No mathematical equation is evaluated.
+
+    """
+    return FrailtyLawDirection(
+        null_law=null_law,
+        statistic=observed,
+        p_value=math.nan,
+        p_value_excluding_failed=math.nan,
+        n_boot=n_boot,
+        n_failed=0,
+        n_exceed=0,
+        null_eta=eta,
+        null_beta=beta,
+        null_theta=theta,
+        null_converged=False,
+        replicates=(),
+        min_p_from_failures=math.nan,
+        computed=False,
     )
 
 
@@ -710,13 +808,17 @@ def frailty_law_bootstrap_test(
     for the statistic ``D = l_alternative - l_null`` (so ``D = l_IG -
     l_gamma`` for the gamma null and ``l_gamma - l_IG`` for the inverse
     Gaussian null). A refit that fails counts as an exceedance (see the
-    module docstring). The result does not depend on the order of the groups
-    or of the records within a group; the same seed gives the same result.
+    module docstring). If a fit to the observed records does not report
+    convergence, no direction is computed (``computed = False``, NaN
+    p-values) and a note names the cause. The result does not depend on the
+    order of the groups or of the records within a group; the same seed gives
+    the same result.
 
     Args:
         groups: One sequence of interval records per group. Every bound is
-            ``0`` or a check (lower) and a check or infinite (upper); exact
-            times are not supported.
+            ``0`` or a check (lower) and a check or infinite (upper); a
+            finite interval must be one cell of the grid and exact times are
+            not supported.
         checks: Strictly increasing positive check times common to all
             records.
         n_boot: Number of bootstrap data sets of each direction, at least 19
@@ -742,45 +844,79 @@ def frailty_law_bootstrap_test(
     gamma = fit_frailty_weibull(data)
     ig = fit_inverse_gaussian_frailty(data)
     diff = ig.loglik - gamma.loglik
-    gamma_null = _direction(
-        "gamma",
-        data,
-        grid,
-        diff,
-        gamma.eta,
-        gamma.beta,
-        gamma.theta,
-        gamma.converged,
-        boot,
-        seed_value,
+    usable = gamma.converged and ig.converged
+    gamma_null = (
+        _direction(
+            "gamma",
+            data,
+            grid,
+            diff,
+            gamma.eta,
+            gamma.beta,
+            gamma.theta,
+            gamma.converged,
+            boot,
+            seed_value,
+        )
+        if usable
+        else _not_computed("gamma", diff, gamma.eta, gamma.beta, gamma.theta, boot)
     )
-    ig_null = _direction(
-        "inverse_gaussian",
-        data,
-        grid,
-        -diff,
-        ig.eta,
-        ig.beta,
-        ig.theta,
-        ig.converged,
-        boot,
-        seed_value,
+    ig_null = (
+        _direction(
+            "inverse_gaussian",
+            data,
+            grid,
+            -diff,
+            ig.eta,
+            ig.beta,
+            ig.theta,
+            ig.converged,
+            boot,
+            seed_value,
+        )
+        if usable
+        else _not_computed("inverse_gaussian", -diff, ig.eta, ig.beta, ig.theta, boot)
     )
     notes = [
         "the two tests are separate: both can reject, both can fail to reject, "
         "or one can reject; a null that is not rejected is not shown to be true"
     ]
+    if not usable:
+        notes.append(
+            "no direction was computed: a fit to the observed records did not "
+            "report convergence, so the statistic and the null model are not "
+            "those of a maximum"
+        )
+        for name, fit in (("gamma", gamma), ("inverse_gaussian", ig)):
+            if fit.converged:
+                continue
+            if fit.theta >= 0.99 * _THETA_MAX:
+                notes.append(
+                    f"the {name} fit is at the upper edge 1e3 of the search "
+                    "range: simulating from that edge point would not be a "
+                    "bootstrap of a fitted model"
+                )
+            else:
+                notes.append(
+                    f"the {name} fit did not report convergence and may not "
+                    "be a maximum"
+                )
     for direction in (gamma_null, ig_null):
+        if not direction.computed:
+            continue
         if direction.n_failed:
             notes.append(
                 f"{direction.n_failed} of {direction.n_boot} replicates of the "
-                f"{direction.null_law} null failed and are counted as "
-                "exceedances"
+                f"{direction.null_law} null failed (an error, a non-finite "
+                "log-likelihood or a fit without convergence, in the study "
+                "mostly an inverse Gaussian fit at the edge theta = 1e3) and "
+                "are counted as exceedances"
             )
-        if not direction.null_converged:
+        if direction.min_p_from_failures > 0.1:
             notes.append(
-                f"the {direction.null_law} fit to the data did not report "
-                "convergence: the simulated model is not its maximum"
+                f"the failures of the {direction.null_law} null allow no "
+                f"p-value below {direction.min_p_from_failures:.3f}: no "
+                "rejection at the level 0.1 is possible whatever the data"
             )
         if direction.null_theta == 0.0:
             notes.append(
@@ -825,12 +961,17 @@ class FrailtyLawStudy:
         mcse_nominal: ``sqrt(alpha (1 - alpha) / n_used)``, the scale of the
             error of a rate that equals the level (the plug-in value is zero
             when a rate is 0 or 1 and understates the scale there).
-        mean_p_gamma_null: Mean p-value of the gamma null.
+        mean_p_gamma_null: Mean p-value of the gamma null over the data sets
+            where it was computed (NaN if none).
         mean_p_inverse_gaussian_null: The same for the other null.
         n_observed_failed: Data sets whose observed fit failed.
         n_failed_replicates: Replicates that failed, summed over both
             directions and all used data sets.
-        n_replicates: Replicates run, summed likewise.
+        n_replicates: Replicates run, summed likewise (a direction that was
+            not computed runs none, so this counts the planned ones).
+        n_not_computed: Directions, summed over the used data sets, that were
+            not computed because a fit to the observed records did not
+            converge; they count as not rejected in the rates.
 
     References:
         [EQ-MEAS-TRC-143]. No mathematical equation is evaluated.
@@ -853,6 +994,7 @@ class FrailtyLawStudy:
     n_observed_failed: int
     n_failed_replicates: int
     n_replicates: int
+    n_not_computed: int
 
 
 def frailty_law_level_study(
@@ -878,7 +1020,8 @@ def frailty_law_level_study(
     ``truth_law = "gamma"`` the rate of ``rate_gamma_null`` estimates the size
     of the gamma null at ``alpha`` and ``rate_inverse_gaussian_null`` its
     power; for the inverse Gaussian truth the roles are swapped. A data set
-    whose fits to the observed records fail is counted and left out.
+    whose fits to the observed records fail is counted and left out; if all
+    of them fail the study is refused.
 
     Args:
         truth_law: ``"gamma"`` or ``"inverse_gaussian"``.
@@ -898,7 +1041,8 @@ def frailty_law_level_study(
         The rates with their Monte Carlo standard errors.
 
     Raises:
-        ValueError: If an argument is invalid or not finite.
+        ValueError: If an argument is invalid or not finite, or every data set
+            failed to fit.
 
     References:
         [EQ-MEAS-TRC-143].
@@ -917,10 +1061,12 @@ def frailty_law_level_study(
     scale = _positive_finite(eta, "eta")
     shape = _positive_finite(beta, "beta")
     var = _variance(theta)
-    template = [[IntervalOotRecord(0.0, grid[-1])] * size for _ in range(n_g)]
+    first = grid[-2] if len(grid) > 1 else 0.0
+    template = [[IntervalOotRecord(first, grid[-1])] * size for _ in range(n_g)]
     master = random.Random(f"{seed_value}:study:{law}")
     used = rej_g = rej_i = both = 0
     sum_g = sum_i = 0.0
+    n_pg = n_pi = 0
     bad = n_bad_rep = n_rep = 0
     for _ in range(n_d):
         rng = random.Random(master.getrandbits(64))
@@ -934,14 +1080,22 @@ def frailty_law_level_study(
         used += 1
         pg = result.gamma_null.p_value
         pi = result.inverse_gaussian_null.p_value
-        sum_g += pg
-        sum_i += pi
+        if result.gamma_null.computed:
+            sum_g += pg
+            n_pg += 1
+        if result.inverse_gaussian_null.computed:
+            sum_i += pi
+            n_pi += 1
         rej_g += pg <= level
         rej_i += pi <= level
         both += (pg <= level) and (pi <= level)
         n_bad_rep += result.gamma_null.n_failed + result.inverse_gaussian_null.n_failed
         n_rep += 2 * boot
-    n = max(used, 1)
+    if used == 0:
+        raise ValueError(
+            f"every one of the {n_d} data sets failed to fit: no rate can be given"
+        )
+    n = used
     r_g, r_i = rej_g / n, rej_i / n
     return FrailtyLawStudy(
         truth_law=law,
@@ -955,9 +1109,10 @@ def frailty_law_level_study(
         mcse_gamma_null=math.sqrt(r_g * (1.0 - r_g) / n),
         mcse_inverse_gaussian_null=math.sqrt(r_i * (1.0 - r_i) / n),
         mcse_nominal=math.sqrt(level * (1.0 - level) / n),
-        mean_p_gamma_null=sum_g / n,
-        mean_p_inverse_gaussian_null=sum_i / n,
+        mean_p_gamma_null=sum_g / n_pg if n_pg else math.nan,
+        mean_p_inverse_gaussian_null=sum_i / n_pi if n_pi else math.nan,
         n_observed_failed=bad,
         n_failed_replicates=n_bad_rep,
         n_replicates=n_rep,
+        n_not_computed=2 * used - n_pg - n_pi,
     )

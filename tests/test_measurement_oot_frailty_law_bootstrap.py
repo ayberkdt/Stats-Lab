@@ -69,21 +69,27 @@ CHECKS = [1.0, 2.0, 3.0, 4.0]
 COARSE = [2.0, 4.0]
 
 
-def template(n_groups: int, size: int) -> list[list[IntervalOotRecord]]:
+def template(
+    n_groups: int, size: int, grid: list[float] | None = None
+) -> list[list[IntervalOotRecord]]:
     """Return groups of records observed at every check of the grid.
 
     Args:
         n_groups: Number of groups.
         size: Records per group.
+        grid: The check grid (default ``CHECKS``).
 
     Returns:
-        The template groups.
+        The template groups: the last cell of the grid, which carries the
+        horizon of the simulation.
 
     References:
         [EQ-MEAS-TRC-142]. No mathematical equation is evaluated.
 
     """
-    return [[R(0.0, 4.0)] * size for _ in range(n_groups)]
+    checks = CHECKS if grid is None else grid
+    first = checks[-2] if len(checks) > 1 else 0.0
+    return [[R(first, checks[-1])] * size for _ in range(n_groups)]
 
 
 def laplace(law: str, theta: float, s: float) -> float:
@@ -288,6 +294,20 @@ class SamplerTests(unittest.TestCase):
                 sf = chi_square_sf(stat, 19.0)
                 self.assertTrue(1e-4 < sf < 1.0 - 1e-4, (law, theta, stat, sf))
 
+    def test_tiny_variance_gives_no_zero_draw(self) -> None:
+        """At ``theta = 1e-307`` every inverse Gaussian draw is positive.
+
+        The form ``(theta / 2) sqrt(nu^2 + 4 nu / theta)`` overflowed to a
+        zero frailty in 60 of 2000 draws; the product form does not.
+
+        References:
+            [EQ-MEAS-TRC-142].
+
+        """
+        rng = random.Random(8)
+        x = [draw_frailty(rng, "inverse_gaussian", 1e-307) for _ in range(2000)]
+        self.assertTrue(all(v > 0.0 and abs(v - 1.0) < 1e-100 for v in x))
+
     def test_degenerate_variance_and_refusals(self) -> None:
         """A zero variance gives the frailty one; bad arguments are refused.
 
@@ -361,12 +381,12 @@ class SamplerTests(unittest.TestCase):
 
         """
         eta, beta, theta, n = 2.0, 1.8, 0.8, 12000
-        tpl = [[R(0.0, 4.0), R(2.0, math.inf)] for _ in range(n)]
+        tpl = [[R(3.0, 4.0), R(2.0, math.inf)] for _ in range(n)]
         data = simulate_frailty_groups(
             random.Random(3), tpl, CHECKS, "inverse_gaussian", eta, beta, theta
         )
-        # canonical order puts (0, 4] before (2, inf)
-        censored = [g[1] for g in data]
+        # canonical order puts (2, inf) before (3, 4]
+        censored = [g[0] for g in data]
         for r in censored:
             self.assertLessEqual(r.lower, 2.0)
             self.assertTrue(math.isinf(r.upper) or r.upper <= 2.0)
@@ -409,11 +429,13 @@ class SamplerTests(unittest.TestCase):
             simulate_frailty_groups(rng, tpl, CHECKS, "weibull", 2.0, 1.8, 0.5)
         for bad_tpl in (
             [],
-            [[R(0.0, 4.0)], []],
+            [[R(3.0, 4.0)], []],
             [[R(0.0, 3.5)]],
+            [[R(0.0, 4.0)]],
+            [[R(1.0, 3.0)]],
             [[R(1.5, 4.0)]],
             [[R(2.0, 2.0)]],
-            [[R(0.0, 4.0), "x"]],  # type: ignore[list-item]
+            [[R(3.0, 4.0), "x"]],  # type: ignore[list-item]
         ):
             with self.assertRaises(ValueError):
                 simulate_frailty_groups(rng, bad_tpl, CHECKS, "gamma", 2.0, 1.8, 0.5)
@@ -426,9 +448,9 @@ class SamplerTests(unittest.TestCase):
 
         """
         tpl = [
-            [R(0.0, 4.0), R(2.0, math.inf), R(1.0, 2.0)],
+            [R(3.0, 4.0), R(2.0, math.inf), R(1.0, 2.0)],
             [R(3.0, 4.0), R(0.0, 1.0)],
-            [R(1.0, math.inf), R(0.0, 2.0), R(2.0, 3.0), R(0.0, 1.0)],
+            [R(1.0, math.inf), R(1.0, 2.0), R(2.0, 3.0), R(0.0, 1.0)],
         ]
         permuted = [list(reversed(tpl[2])), list(reversed(tpl[0])), tpl[1][::-1]]
         a = simulate_frailty_groups(
@@ -517,6 +539,8 @@ class BootstrapDirectionTests(unittest.TestCase):
         self.assertEqual(g.p_value, 7.0 / 20.0)
         self.assertEqual(g.p_value_excluding_failed, 5.0 / 18.0)
         self.assertEqual(g.statistic, 1.0)
+        self.assertEqual(g.min_p_from_failures, 3.0 / 20.0)
+        self.assertTrue(g.computed)
         script2 = list(script)
         with mock.patch.object(module, "_fit_pair", side_effect=script2):
             i = module._direction(
@@ -577,7 +601,7 @@ class PublicTestTests(unittest.TestCase):
 
         """
         cls.data = simulate_frailty_groups(
-            random.Random(21), template(6, 3), COARSE, "gamma", 2.0, 1.8, 0.8
+            random.Random(21), template(6, 3, COARSE), COARSE, "gamma", 2.0, 1.8, 0.8
         )
         cls.result = frailty_law_bootstrap_test(cls.data, COARSE, n_boot=19, seed=4)
 
@@ -655,6 +679,73 @@ class PublicTestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 res.outcome(bad)
 
+    def test_observed_edge_fit_is_not_simulated(self) -> None:
+        """An inverse Gaussian fit at the edge 1e3 gives no p-value.
+
+        The first data set of 10 groups of 3 records from a gamma frailty with
+        ``theta = 3`` (``random.Random(555)``) has an inverse Gaussian maximum
+        at the edge ``theta = 1e3`` with ``converged = False``. Nothing is
+        simulated (``_direction`` is patched to fail if called), both
+        p-values are NaN, the outcome says so and a note names the edge.
+
+        References:
+            [EQ-MEAS-TRC-140].
+
+        """
+        data = simulate_frailty_groups(
+            random.Random(555), template(10, 3), CHECKS, "gamma", 2.0, 1.8, 3.0
+        )
+        with mock.patch.object(module, "_direction", side_effect=AssertionError):
+            res = frailty_law_bootstrap_test(data, CHECKS, n_boot=19, seed=1)
+        self.assertFalse(res.inverse_gaussian_fit.converged)
+        self.assertGreater(res.inverse_gaussian_fit.theta, 990.0)
+        for d in (res.gamma_null, res.inverse_gaussian_null):
+            self.assertFalse(d.computed)
+            self.assertTrue(math.isnan(d.p_value))
+            self.assertEqual((d.n_failed, len(d.replicates)), (0, 0))
+        self.assertEqual(res.outcome(0.1), "not computed for at least one null")
+        self.assertTrue(any("upper edge 1e3" in n for n in res.notes))
+        self.assertFalse(any("not its maximum" in n for n in res.notes))
+
+    def test_note_when_failures_forbid_a_rejection(self) -> None:
+        """A note says that the failures allow no p-value below 0.1.
+
+        ``_direction`` is replaced by a stub that reports 5 failed replicates
+        of 19 (smallest p-value 6 / 20 = 0.3); the observed fits are real.
+
+        References:
+            [EQ-MEAS-TRC-141].
+
+        """
+        real = module._direction
+
+        def stub(null_law: str, *args: object) -> module.FrailtyLawDirection:
+            """Return a direction with 5 failures.
+
+            Args:
+                null_law: The null law.
+                *args: The other arguments of ``_direction``.
+
+            Returns:
+                The direction.
+
+            References:
+                [EQ-MEAS-TRC-141]. No mathematical equation is evaluated.
+
+            """
+            return replace(
+                real(null_law, *args[:-2], 2, 1),  # type: ignore[arg-type]
+                n_failed=5,
+                min_p_from_failures=6.0 / 20.0,
+            )
+
+        with mock.patch.object(module, "_direction", side_effect=stub):
+            res = frailty_law_bootstrap_test(self.data, COARSE, n_boot=19, seed=4)
+        self.assertEqual(res.gamma_null.min_p_from_failures, 0.3)
+        text = " ".join(res.notes)
+        self.assertIn("no p-value below 0.300", text)
+        self.assertIn("no rejection at the level 0.1", text)
+
     def test_refusals(self) -> None:
         """A small ``B``, bad types, NaN or infinity and bad groups are refused.
 
@@ -681,7 +772,12 @@ class PublicTestTests(unittest.TestCase):
         for checks in ([], [1.0, math.nan], [1.0, math.inf], [2.0, 1.0], [-1.0, 1.0]):
             with self.assertRaises(ValueError, msg=str(checks)):
                 frailty_law_bootstrap_test(data, checks, n_boot=19)
-        for bad in ([], [[R(0.0, 4.0)], []], [[R(0.0, 3.0), R(0.5, 4.0)]]):
+        for bad in (
+            [],
+            [[R(3.0, 4.0)], []],
+            [[R(0.0, 3.0), R(0.5, 4.0)]],
+            [[R(0.0, 4.0)]],
+        ):
             with self.assertRaises(ValueError):
                 frailty_law_bootstrap_test(bad, CHECKS, n_boot=19)
         with self.assertRaises(ValueError):
@@ -693,16 +789,14 @@ class PublicTestTests(unittest.TestCase):
 class StudyTests(unittest.TestCase):
     """The level-study code and a small separation check of the statistic."""
 
-    def test_level_study_is_consistent(self) -> None:
-        """Rates, errors and counts agree; a rate window around the level.
+    def test_level_study_runs_and_is_consistent(self) -> None:
+        """One small real run: the bookkeeping is consistent (no size claim).
 
         The study runs on two data sets with ``B = 3`` (the minimum is
         lowered by a patch, the code path being the same) at the level
-        ``0.25``, which is exact for ``B = 3`` and a continuous statistic
-        (``P(p <= 0.25) = P(no exceedance) = 1 / 4``). With two data sets the
-        window of four nominal standard errors is wide, so this is a guard
-        against a gross error such as always rejecting, not evidence of the
-        size; the size is measured in the scratch study.
+        ``0.25``. The counts, rates and standard errors must agree with each
+        other; nothing is asserted about the size, which is measured in the
+        scratch study, and with two data sets no window could fail.
 
         References:
             [EQ-MEAS-TRC-143].
@@ -737,12 +831,86 @@ class StudyTests(unittest.TestCase):
             s.rate_both, min(s.rate_gamma_null, s.rate_inverse_gaussian_null)
         )
         self.assertAlmostEqual(s.mcse_nominal, math.sqrt(0.25 * 0.75 / n))
-        self.assertLessEqual(
-            abs(s.rate_gamma_null - 0.25), 4.0 * s.mcse_nominal + 1.0 / n
-        )
-        for mean_p in (s.mean_p_gamma_null, s.mean_p_inverse_gaussian_null):
-            self.assertTrue(0.25 <= mean_p <= 1.0)
         self.assertEqual((s.truth_law, s.n_boot, s.alpha), ("gamma", 3, 0.25))
+
+    def test_level_study_bookkeeping_with_stubbed_tests(self) -> None:
+        """Rates, means and counts follow chosen p-values exactly.
+
+        Five data sets with p-values (gamma null, inverse Gaussian null) of
+        (0.05, 0.5), (0.05, 0.05), (0.5, 0.5), (not computed, 0.05) and a
+        data set whose fit raises. At the level 0.1 each null is rejected in
+        2 of 4 used data sets, both in 1, the mean p-values are 0.2 over the
+        three computed gamma values and 0.275 over four, and one direction
+        was not computed. An always-rejecting or never-rejecting study fails.
+
+        References:
+            [EQ-MEAS-TRC-143].
+
+        """
+
+        def result(pg: float, pi: float, fg: int, fi: int) -> SimpleNamespace:
+            """Return a stub of a test result.
+
+            Args:
+                pg: p-value of the gamma null (NaN: not computed).
+                pi: p-value of the inverse Gaussian null.
+                fg: Failed replicates of the gamma null.
+                fi: Failed replicates of the inverse Gaussian null.
+
+            Returns:
+                The stub.
+
+            References:
+                [EQ-MEAS-TRC-143]. No mathematical equation is evaluated.
+
+            """
+            return SimpleNamespace(
+                gamma_null=SimpleNamespace(
+                    p_value=pg, n_failed=fg, computed=not math.isnan(pg)
+                ),
+                inverse_gaussian_null=SimpleNamespace(
+                    p_value=pi, n_failed=fi, computed=True
+                ),
+            )
+
+        script = [
+            result(0.05, 0.5, 1, 2),
+            result(0.05, 0.05, 0, 0),
+            result(0.5, 0.5, 3, 4),
+            result(math.nan, 0.05, 0, 1),
+            ValueError("fit failed"),
+        ]
+        kwargs = {
+            "n_groups": 2,
+            "group_size": 2,
+            "checks": CHECKS,
+            "eta": 2.0,
+            "beta": 1.8,
+            "theta": 0.5,
+            "n_boot": 19,
+            "alpha": 0.1,
+            "seed": 3,
+        }
+        with mock.patch.object(
+            module, "frailty_law_bootstrap_test", side_effect=script
+        ):
+            s = frailty_law_level_study("gamma", n_data=5, **kwargs)  # type: ignore[arg-type]
+        self.assertEqual((s.n_used, s.n_observed_failed), (4, 1))
+        self.assertEqual(s.rate_gamma_null, 0.5)
+        self.assertEqual(s.rate_inverse_gaussian_null, 0.5)
+        self.assertEqual(s.rate_both, 0.25)
+        self.assertAlmostEqual(s.mean_p_gamma_null, 0.2)
+        self.assertAlmostEqual(s.mean_p_inverse_gaussian_null, 0.275)
+        self.assertEqual(s.n_not_computed, 1)
+        self.assertEqual(s.n_failed_replicates, 1 + 2 + 3 + 4 + 1)
+        self.assertEqual(s.n_replicates, 4 * 2 * 19)
+        self.assertAlmostEqual(s.mcse_nominal, math.sqrt(0.1 * 0.9 / 4))
+        # a study in which every data set fails is refused, not rates of zero
+        with mock.patch.object(
+            module, "frailty_law_bootstrap_test", side_effect=ValueError("x")
+        ):
+            with self.assertRaises(ValueError):
+                frailty_law_level_study("gamma", n_data=2, **kwargs)  # type: ignore[arg-type]
 
     def test_study_refusals(self) -> None:
         """Bad arguments of the study are refused before any fit.

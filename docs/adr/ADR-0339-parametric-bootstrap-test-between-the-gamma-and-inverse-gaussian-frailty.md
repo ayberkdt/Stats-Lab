@@ -17,9 +17,9 @@ No source was read for this change. The construction is the classical parametric
 bootstrap (not read): the statistic of the data is compared with the statistics
 of data sets simulated from the fitted null model and refitted in the same way.
 The statistic, the rule for replicates whose refit fails, the simulator (by
-inversion of the conditional survival, with the classical transformation with
-multiple roots for the inverse Gaussian law, not read), the canonical ordering
-and the level study are derived here and checked by independent routes in the
+inversion of the conditional survival, with a transformation with two roots
+for the inverse Gaussian law whose selection probability is derived here from
+the Jacobian), the canonical ordering and the level study are derived here and checked by independent routes in the
 tests. No published test between non-nested models was read, so none is
 implemented or named.
 
@@ -46,53 +46,93 @@ implemented or named.
 3. **A replicate whose refit fails counts as an exceedance.** A failure is an
    error of either fit, a non-finite log-likelihood, or a fit that reports
    `converged = False`; such replicates are counted (`n_failed`) and enter the
-   p-value as if their statistic were at least the observed one, so the rule is
-   conservative, and the value without them is reported beside it. Ties count as
-   exceedances. A boundary fit (`theta = 0`) is not a failure: the two laws then
-   coincide, `D = 0`, and the p-value is near one.
+   p-value as if their statistic were at least the observed one, so within a
+   direction the p-value is never smaller than with them dropped, which is also
+   reported. Ties count as exceedances. In practice most failures are not
+   numerical breakdowns but inverse Gaussian fits at the edge `theta = 1e3` of
+   the search range (a review of 150 gamma data sets with `theta = 3` found 42
+   with such a fit and no other kind of failure; the gamma fit never reported
+   `converged = False`), so at a large `theta` with few groups the failure rule,
+   not the data, often decides the outcome: on 4 of 6 gamma data sets with
+   `theta = 3` and `B = 39` both directions had at least 4 failures and no
+   rejection at 0.1 was possible. Each direction therefore reports the smallest
+   p-value its failures allow, `(1 + n_failed) / (B + 1)`, and a note is added
+   when it exceeds 0.1. If a fit to the **observed** records does not report
+   convergence (typically the same edge), no direction is computed (p-values
+   NaN, `computed = False`, a note names the edge) instead of simulating from
+   the edge point, which is not a fitted model. A boundary fit (`theta = 0`)
+   is not a failure: with both laws at the boundary `D = 0`, the replicates are
+   simulated without frailty, many refits are again at the boundary (ties) but
+   not all (8 of 19 replicates were non-zero in a review example), so the
+   p-value is large and not necessarily one.
 4. **The structure of the data is kept.** The simulator copies the groups, the
    common check grid and the censoring: a record right censored at `c` is
-   simulated with the horizon `c`, every other record with the last check. Exact
-   times are refused. The records are put in a canonical order before the fits and
-   the simulation, so that the same seed gives the same result for any order of
-   the groups and records.
+   simulated with the horizon `c`, every other record with the last check. A
+   finite interval must be one cell `(c_(k-1), c_k]` of the grid (an interval
+   over several checks means missed checks, a schedule the simulator cannot
+   reproduce, so it is refused), and exact times are refused. The records are
+   put in a canonical order before the fits and the simulation, so that the same
+   seed gives the same result for any order of the groups and records.
 5. **`B` is at least 19.** A smaller `B` cannot give a p-value below 0.05. The
    limit is 100000.
 6. **A simulator was written.** The repository has a simulator of
    replacement cycles but none of interval records with a shared frailty, so
    `draw_frailty` and `simulate_frailty_groups` were written: the crossing time
    is `eta (E / Z)^(1 / beta)` with `E` standard exponential, turned into the
-   interval of the grid that contains it.
+   interval of the grid that contains it. The inverse Gaussian draw is a
+   transformation with two roots derived here (the module docstring gives the
+   Jacobian argument). `aerospace.health_monitoring.sample_inverse_gaussian`
+   exists but is not reused: `aerospace` is a higher layer than `measurement`
+   and it subtracts nearly equal numbers, which loses digits. A first form of the
+   root, `(theta / 2) sqrt(nu^2 + 4 nu / theta)`, overflowed to a zero frailty in
+   60 of 2000 draws at `theta = 1e-307`; the product form is used and tested.
 
 ## Consequences
 
-- Each replicate fits two models and costs about 0.2 to 0.35 s for 6 to 10 groups
-  of 3 records on Python 3.12 on this machine, so `B = 99` costs one to two
-  minutes per direction for such a data set, and larger data sets are slower.
+- Each replicate fits two models and costs about 0.15 to 0.3 s for 6 to 10 groups
+  of 3 or 4 records on Python 3.12 (a review measured 0.15 s for 10 groups of 4;
+  a replicate with a fit at the edge costs more), so `B = 99` costs about 15 to
+  30 s per direction and `B = 199` about one minute for such a data set. A full
+  `B = 19` run took 6.7 s on 5 groups of 3 and 13.4 s on a data set with edge
+  fits in the review.
 - The size of the test is measured, not proved. In the scratch study (10 groups
   of 3 records on the checks 1 to 4, `eta = 2`, `beta = 1.8`, `B = 39`,
   `alpha = 0.1`, 60 data sets per truth, nominal standard error 0.039) the gamma
   null was rejected in 8 of 60 (0.133) and 3 of 60 (0.050) data sets from a gamma
   frailty with `theta` = 1 and 3, and the inverse Gaussian null in 2 of 60 (0.033)
-  and 1 of 60 (0.017) data sets from an inverse Gaussian frailty. The rates at
-  `theta = 3` are below the level, which fits the conservative failure rule: 24.3
-  % of the replicates failed for gamma data at `theta = 3` (7.7 % at `theta` = 1)
-  and 3.7 % and 7.8 % for inverse Gaussian data.
-- The power against the other law is low at these sizes. The gamma null was
-  rejected in 8 of 60 and 12 of 60 data sets from an inverse Gaussian frailty with
-  `theta` = 1 and 3 (0.133 and 0.200), and the inverse Gaussian null in 8 of 60 and 3
+  and 1 of 60 (0.017) data sets from an inverse Gaussian frailty. Only the last
+  rate is clearly below 0.1 (exact binomial `P(X <= 1 | 0.1) = 0.014`); the
+  others are within the Monte Carlo error of 0.1, and the 0.133 for gamma data at
+  `theta = 1` is above it. The share of failed replicates (over both directions)
+  was 7.7 % and 24.3 % for gamma data at `theta` = 1 and 3 and 3.7 % and 7.8 %
+  for inverse Gaussian data. The study did not record the rates with the failed
+  replicates dropped, so how much of the low rates and of the low power comes
+  from the failure rule was not measured; the failures at `theta = 3` were mostly
+  inverse Gaussian fits at the edge `theta = 1e3` (see decision 3).
+- The power against the other law was at most 0.20 in this study: the gamma null
+  was rejected in 8 of 60 and 12 of 60 data sets from an inverse Gaussian
+  frailty with `theta` = 1 and 3, and the inverse Gaussian null in 8 of 60 and 3
   of 60 data sets from a gamma frailty. Both nulls were never rejected together in
-  the 240 data sets. A user who needs to tell the laws apart needs many more
-  groups; the small variance case is hopeless because the two laws agree to first
-  order in `theta`.
+  the 240 data sets. At `theta = 3` the failure rule alone removed the
+  possibility of a rejection in most gamma data sets of a small review sample, so
+  low power at this size is not evidence about the size of data needed, and no
+  larger design was run. With a small variance the two laws agree to first order
+  in `theta`, so the records cannot be expected to tell them apart.
 - The p-value is for the fitted null model, whose parameters are estimated; with
-  few groups a boundary fit makes every replicate have `D_b = 0` and the p-value
-  one.
-- The windows of the level and power checks in the tests are regression guards
-  (the tests run 2 data sets with `B = 3` and 4 data sets per law without
-  bootstrap); they can fail only for a gross error. The size and power above
-  come from the scratch study, reproduced by calling `frailty_law_level_study`
-  with the stated settings and the seeds 7001, 7002 and 7003.
+  few groups a boundary fit of both laws gives `D = 0` and a large p-value, not
+  necessarily one.
+- What the tests do not show: they run the level-study code on 2 data sets with
+  `B = 3` for consistency of its counts (no window with two data sets could
+  fail, so no size is claimed) and check its rates, means and counts exactly
+  against stubbed p-values. The power check of the task is **not** met by a
+  bootstrap: the test compares the mean of `D` over 4 data sets per law
+  (inverse Gaussian against gamma data with `theta = 3`) with its standard
+  error, which is an orientation check of the statistic and the sampler, not a
+  power check of the test. The size and power above come from the scratch study,
+  reproduced by calling `frailty_law_level_study` with the stated settings and
+  the seeds 7001, 7002 and 7003 (the template of the scratch run used the
+  records `(0, 4]`, which only supplied the horizon; the simulation is the same
+  with the one-cell template now required).
 - Not provided: a test between the frailty laws that is not a parametric
   bootstrap, a test among more than two laws, a data set with exact times or
   with different check grids for different records, and a test that accounts for
@@ -101,7 +141,7 @@ implemented or named.
 ## Verification evidence
 
 `tests/test_measurement_oot_frailty_law_bootstrap.py` (no roadmap fixture; oracles
-recomputed in the tests; 21 tests):
+recomputed in the tests; 25 tests):
 
 - p-value: the hand count of 5 against 1, 2, 5, 7, 3 is 3 / 6 (a tie and 7
   exceed) and 5 / 8 with two failures; the bounds are 1 / 20 and 1; for 4000
@@ -133,7 +173,14 @@ recomputed in the tests; 21 tests):
   formula applied to its stored replicates.
 - Refusals: `B` of 18, 0, negative, boolean, non-integer and 100001, NaN and
   infinite check times and parameters, unsorted checks, empty groups, off-grid
-  and exact records.
+  and exact records, intervals over several checks (`(0, 4]`, `(1, 3]` on the
+  checks 1 to 4) and a level study in which every data set fails.
+- Edge fit: the first data set of `random.Random(555)` (10 groups of 3 records,
+  gamma frailty, `theta = 3`) has an inverse Gaussian fit at `theta = 999.996`
+  with `converged = False`; both directions are then not computed, nothing is
+  simulated, and a note names the edge. A tiny variance (`theta = 1e-307`) gives
+  2000 positive draws. A stubbed run reports the note on failures that forbid a
+  rejection (smallest p-value 0.300).
 - Mutation checks run by hand (not kept): dropping the `+ 1`, swapping the sign
   of the statistic of the inverse Gaussian null, a wrong selection probability in
   the inverse Gaussian transformation, a strict inequality and a frailty fixed at
