@@ -33470,6 +33470,60 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.measurement_research_reduction.reduction_error_study`, `design.measurement_research_reduction.ReductionErrorStudy`, `design.measurement_research_reduction.ReductionErrorRow`.
 - Source: derived here; a definition. Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-050 — Expected information gain of a linear model with a general noise covariance
+
+`EIG = 1/2 ln det(I + S F' C^-1 F) = 1/2 [ln det(F S F' + C) - ln det C]` for `y = F theta + e`, `theta ~ N(m, S)`, `e ~ N(0, C)`.
+
+- Domain: `F` of size `n` by `p`, `S` and `C` symmetric positive definite (any correlation between the readings).
+- Meaning: the second form is the entropy of the marginal covariance of the data minus the entropy of the noise; the first is the Sylvester determinant identity of the same quantity and is the form evaluated, through the Cholesky factor of `C`. With `C = r I + s 1 1'` and `F = 1` it is the shared-offset value of EQ-MEAS-DES-001 (0.9521187263 for five readings at `v = 4`, `r = 1`, `s = 0.5`). For two readings of one parameter with correlation `rho` it is `1/2 ln(1 + 2 v / (r (1 + rho)))`, and a second reading with correlation `1 - 1e-9` adds 2e-10 nats to one reading.
+- Code: `design.measurement_design_nonlinear.gaussian_information_gain_general_noise`.
+- Source: derived here from the Gaussian marginal law of the data; [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the definition of the gain, not re-read for this entry. Checked against the dense log-determinant of the marginal covariance at 1e-12. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-051 — Noise covariance from standard deviations, a correlation matrix and a shared offset
+
+`C = D P D + s 1 1'`, `C_ij = d_i d_j P_ij + s`, with `D = diag(d)`, `P` a correlation matrix and `s >= 0`.
+
+- Domain: `d_i > 0`, `P` symmetric with unit diagonal and entries in `[-1, 1]`, `s >= 0`, and `C` positive definite.
+- Meaning: the covariance of readings with condition-dependent standard deviations `d_i = sqrt(s(x_i))` of a `MeasurementAwareDesignProblem`, an arbitrary correlation between runs and the shared offset of EQ-MEAS-DES-001 as the special case `P = I`. The design adapter evaluates EQ-MEAS-DES-050 on it and with `P = I` equals the physics-only gain of EQ-MEAS-DES-012 at 1e-12.
+- Code: `design.measurement_design_nonlinear.correlated_noise_covariance`, `design.measurement_design_nonlinear.exact_correlated_design_gain`.
+- Source: derived here; a definition. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-052 — Gain of a nonlinear forward model linearized at the prior mean
+
+`EIG_lin = 1/2 ln det(I + S J_m' C^-1 J_m)`, `J_m = d g(theta; x) / d theta` at `theta = m`, for `y = g(theta; x) + e`, `e ~ N(0, C)`.
+
+- Domain: `g` differentiable in `theta` at `m`, `S` and `C` symmetric positive definite; the Jacobian is analytic when given and a central difference with step `h max(1, |theta_i|)` otherwise.
+- Meaning: the gain of the linear model `g(m) + J_m (theta - m)`, EQ-MEAS-DES-050 with `F = J_m`. It is exact when `g` is linear and is evaluated at one point, so it can be far from the gain of a nonlinear model: for `g = t x + 0.4 (t x)^2` at `x = 1, 2`, prior `N(0.5, 0.16)` and noise `0.3^2 [[1, 0.6], [0.6, 1]]` it is 1.62216 against the exact gain 1.56526 from quadrature.
+- Code: `design.measurement_design_nonlinear.linearized_correlated_gain`, `design.measurement_design_nonlinear.NonlinearGainEstimate`.
+- Source: derived here; checked against the hand formula `1/2 ln(1 + s |L^-1 J|^2)` for one parameter at 1e-8, against the dense closed form for a linear model at 1e-12 and against a quadrature of the exact gain. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-053 — Gauss-Newton Laplace gain with a general noise covariance
+
+`EIG_Lap = E_theta [1/2 ln det(I + S J(theta)' C^-1 J(theta))]`, the expectation over `theta ~ N(m, S)`, estimated by the mean of `N` prior draws with standard error `sd / sqrt(N)`.
+
+- Domain: as EQ-MEAS-DES-052, `N >= 2`.
+- Meaning: at each draw the posterior is approximated by `N(theta, (S^-1 + J' C^-1 J)^-1)`, whose entropy difference to the prior is the integrand. It is exact for a linear model (the standard error is then zero), an approximation otherwise with no guaranteed sign of the error, and for independent noise it equals `design.nonlinear_optimal.laplace_eig` at the same seed to 1e-10. In the example of EQ-MEAS-DES-052 the expectation is 1.56111 by quadrature, the estimate from 6000 draws at seed 3 is 1.55806 with standard error 0.00502, and the exact gain is 1.56526.
+- Code: `design.measurement_design_nonlinear.laplace_correlated_gain`.
+- Source: derived here as the Gauss-Newton Laplace construction of EQ-DES-NOED-003 with the data whitened by the Cholesky factor of `C`; [REF-TIERNEY-KADANE-1986] for the Laplace approximation, not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-054 — Nested Monte Carlo gain with a general noise covariance
+
+`EIG_hat = (1/N) sum_n [-|z_n|^2 / 2 - ln((1/M) sum_m exp(-|L^-1 (y_n - g(theta_nm))|^2 / 2))]`, `y_n = g(theta_n) + L z_n`, `C = L L'`, `theta_n, theta_nm ~ N(m, S)`, `z_n ~ N(0, I)`.
+
+- Domain: `N >= 2`, `M >= 1`, `C` symmetric positive definite.
+- Meaning: the estimator of `E[ln p(y | theta) - ln p(y)]` in which the normalizing constants of the two densities cancel because `C` does not depend on `theta`. The inner log-mean is biased low, so the estimate is biased upward by an amount of order `1 / M`; the standard error omits that bias. For independent noise it equals `design.nonlinear_optimal.nested_monte_carlo_eig` at the same seed to 1e-10. In the example of EQ-MEAS-DES-052 the estimate from 1200 draws at seed 5 is 1.7913 (standard error 0.0934) for `M = 50` and 1.5894 (standard error 0.0280) for `M = 200`, against 1.56526.
+- Code: `design.measurement_design_nonlinear.nested_correlated_gain`.
+- Source: the definition of the gain in EQ-DES-NOED-001 with the Cholesky whitening derived here; [REF-RYAN-2003] and [REF-HUAN-MARZOUK-2013], not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-055 — Cheapest run order under level-dependent changeover costs
+
+`T(pi) = c_0 + sum_i u(x_pi(i)) + sum_i sum_k c_k(x_pi(i-1),k, x_pi(i),k)`, with `x_pi(0)` the initial apparatus levels when known (no change cost for the first run otherwise); `F(n, j) = min_i [F(n - e_j, i) + d(i, j)]`, `d(i, j) = sum_k c_k(a_ik, a_jk)`, `F(e_j, j) = d(0, j)`, over count vectors `n` of the distinct points already run and the point `j` run last.
+
+- Domain: `c_0, u >= 0`, `c_k(a, b) >= 0` finite for every pair of levels (symmetry, a zero diagonal and the triangle inequality are not required), and the product of one plus the replicate counts of the distinct points at most 100000.
+- Meaning: the minimum over all orders of the multiset of runs. Unlike EQ-MEAS-DES-016 no metric property is used, so identical runs need not be adjacent: with `c(0, 0) = c(1, 1) = 5` and `c(0, 1) = c(1, 0) = 1` the runs `0, 0, 1` cost 2 in the order `0, 1, 0` and 6 grouped. With a fixed cost `w_k` per changed factor it equals `design.measurement_design_eig.best_run_order` at 1e-12.
+- Code: `design.measurement_design_nonlinear.LevelChangeoverCosts`, `design.measurement_design_nonlinear.RampCost`, `design.measurement_design_nonlinear.level_run_order_cost`, `design.measurement_design_nonlinear.best_level_run_order`.
+- Source: derived here (a dynamic programme over count vectors and the last point, the Held-Karp form for a multiset, not read); checked by enumeration of all distinct orders. [REF-ATKINSON-DONEV-TOBIAS-2007] for the exact-design setting. No reference for the cost model was read. Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
