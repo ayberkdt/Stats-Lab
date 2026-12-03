@@ -197,6 +197,20 @@ error from replicates, and measures the variance ratio to the plain estimator
 over seeded repetitions with its standard error. Ratios hold for the model,
 budget and rule measured.
 
+``nested_importance`` (experimental, research direction R-C, no novelty claim)
+replaces the prior draws of the inner loop of the nested gain estimator by
+draws from a Laplace (Gaussian) proposal fitted to the posterior of each outer
+reading, with the self-normalised weights' effective sample size as a
+diagnostic: the inner estimate of the evidence is exact in a linear-Gaussian
+model, unbiased for a nonlinear one, and equals the plain estimator for the
+prior proposal. Ratios of bias and variance hold for the model and budget
+measured.
+
+``heteroscedastic_information`` (experimental, research direction R-A, no
+novelty claim) gives the Fisher information of a Gaussian measurement model
+whose standard deviation depends on the parameters or on the mean, split into
+its mean and variance parts, with the score and an exhaustive D or A design.
+
 ``model_discrimination`` (experimental, research direction R-D) scores a design
 by how well it separates two linear-Gaussian models through their predictive
 laws: the expected KL divergence, the T-optimality criterion in closed form,
@@ -500,6 +514,18 @@ from .frequency_information import (
     multisine_input,
     rank_input_spectra,
 )
+from .heteroscedastic_information import (
+    HeteroscedasticDesign,
+    HeteroscedasticInformation,
+    HeteroscedasticModel,
+    best_heteroscedastic_design,
+    heteroscedastic_information,
+    heteroscedastic_log_density,
+    heteroscedastic_score,
+    noise_of_mean,
+    point_information,
+    simulate_readings,
+)
 from .ihcp_sensor_design import (
     IHCPDepthStudyRow,
     IHCPDesignEvaluation,
@@ -737,6 +763,18 @@ from .nested_gain_control import (
     linearize_experiment,
     nested_eig_with_control,
     variance_reduction_study,
+)
+from .nested_importance import (
+    ImportanceEigEstimate,
+    ImportanceReductionRow,
+    ImportanceReductionStudy,
+    InnerEvidence,
+    LaplaceProposal,
+    importance_evidence,
+    importance_reduction_study,
+    laplace_proposal,
+    nested_eig_importance,
+    prior_proposal,
 )
 from .nonlinear_optimal import (
     EIGEstimate,
@@ -1557,4 +1595,24 @@ __all__ = [
     "linearize_experiment",
     "nested_eig_with_control",
     "variance_reduction_study",
+    "HeteroscedasticDesign",
+    "HeteroscedasticInformation",
+    "HeteroscedasticModel",
+    "best_heteroscedastic_design",
+    "heteroscedastic_information",
+    "heteroscedastic_log_density",
+    "heteroscedastic_score",
+    "noise_of_mean",
+    "point_information",
+    "simulate_readings",
+    "ImportanceEigEstimate",
+    "ImportanceReductionRow",
+    "ImportanceReductionStudy",
+    "InnerEvidence",
+    "LaplaceProposal",
+    "importance_evidence",
+    "importance_reduction_study",
+    "laplace_proposal",
+    "nested_eig_importance",
+    "prior_proposal",
 ]
