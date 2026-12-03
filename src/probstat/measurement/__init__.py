@@ -970,17 +970,17 @@ from .msa_bayes_arl import (
     shewhart_arl_estimated,
     shewhart_conditional_arl,
 )
-from .msa_destructive_operators import (
-    DestructiveOperatorSimulation,
-    DestructiveOperatorStudy,
-    destructive_operator_study,
-    simulate_destructive_operator_study,
-)
 from .msa_destructive_intervals import (
     DestructiveIntervalCoverage,
     DestructiveOperatorIntervals,
     destructive_operator_intervals,
     simulate_destructive_interval_coverage,
+)
+from .msa_destructive_operators import (
+    DestructiveOperatorSimulation,
+    DestructiveOperatorStudy,
+    destructive_operator_study,
+    simulate_destructive_operator_study,
 )
 from .msa_ext import (
     ChartConstants,
