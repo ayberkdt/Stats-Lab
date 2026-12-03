@@ -33737,6 +33737,33 @@ Per assumed model over `R` seeded records of the true model, at the last tick: `
 - Code: `measurement.bias_reversion_estimate.fit_bias_reversion`, `measurement.bias_reversion_estimate.ReversionFit`, `measurement.bias_reversion_estimate.bias_reversion_study`, `measurement.bias_reversion_estimate.ReversionStudy`.
 - Source: derived here; maximum likelihood and Wald intervals are classical and not read.
 
+### EQ-MEAS-FUS-110 — A sensor bias that reverts to a linear trend with an uncertain rate
+
+`b(t) = mu + c (t - t0) + d(t)`, `d_k = phi d_(k-1) + w_k`, `phi = exp(-dt / tau)`, `Var w_k = (q_b tau / 2)(1 - phi^2)`, `c ~ N(c_0, p_c)` constant; state `(x, d, c)` with `F = diag(1, phi, 1)`, `Q = diag(q_x dt, Var w, 0)`
+
+- Domain: `q_x >= 0`, `q_b >= 0`, `tau > 0` (or infinite), error variances and the prior variances of `x` and `d` positive, `p_c >= 0` (zero holds the rate at `c_0`); the fast sensor reads `y = x + b + e` and the reference `z = x + r`.
+- Meaning: derived here: the deviation of [EQ-MEAS-FUS-082] around a line instead of a level, with the rate of the line a constant Gaussian state. The exact transition of the deviation holds on an irregular grid and the rate needs none. With the rate held (`p_c = 0`) the model is the mean-reverting model of [EQ-MEAS-FUS-082] on the readings minus the known line `c_0 (t - t0)`, and with `c_0 = 0` it is `MeanRevertingBiasModel` (log-likelihood -17.52435203 for both, identical to the last digit, and -10.43901939 for both with `c_0 = 0.31`); a rate variance of 1e-12 differs from the held rate by 3.5e-10 in the log-likelihood. With no reversion (`tau = inf`) and a constant rate the deviation is a random walk and `d + c (t - t0)` is the level of `TrendingBiasModel` of [EQ-MEAS-FUS-083] with `level_rate = q_b` and `slope_rate = 0`: log-likelihood -11.50845455 for both and the quantity, bias and rate means and variances equal to 3.2e-16 or better. The log-likelihood at `tau = 1e4` and `1e5` differs from the limit by 2.4237885e-05 and 2.4193950e-06 (ratio 10.018, an error proportional to `1 / tau`).
+- Code: `measurement.reverting_trend_bias.RevertingTrendBiasModel`, `measurement.reverting_trend_bias.RevertingTrendRecord`.
+- Source: derived here; no source is cited for the model.
+
+### EQ-MEAS-FUS-111 — Kalman filter, smoother and likelihood of the reverting-trend bias
+
+`b_k = mu + c s_k + d_k`, observation rows `(1, 1, s_k)` (fast) and `(1, 0, 0)` (reference), `s_k = t_k - t0`; `log p(y) = sum -0.5 (log S_k + nu_k^2 / S_k + log 2 pi)` over the innovations
+
+- Domain: as for [EQ-MEAS-FUS-110]; the readings are at or after the initial time. The smoothed bias moments are `mu + m_d + s m_c` and `P_dd + 2 s P_dc + s^2 P_cc` of the smoothed state; the rate is constant, so its smoothed moments are the same at every time.
+- Meaning: the filter and the Rauch-Tung-Striebel smoother of [EQ-MEAS-FUS-014] on the three-state model with a time-dependent observation row. A dense Gaussian conditioning of the stacked readings, with the prior covariance written from the continuous-time laws (a random walk for the quantity, `exp(-|s - t| / tau)` times the Ornstein-Uhlenbeck variance for the deviation and `s t p_c` for the trend), gives the same log-likelihood and the same smoothed mean and variance of `x`, `d` and `c` at every time (12 fast and 4 reference readings at irregular times): the largest difference of the moments is 1.8e-15 for `tau = 1.7`, 1.6e-15 for `tau = 6`, 3.4e-15 for `tau = inf` and 1.8e-15 for a held rate, and the log-likelihoods agree to 6.2e-16 relative (-10.55213058 for `tau = 1.7`, -11.34578683 for `tau = 6`, -11.50845455 for `tau = inf`). A seeded record of 400 ticks (`tau = 6`, rate prior variance 1) gives a rate 0.790710 with standard deviation 0.001581 against the simulated 0.789469. Over 150 seeded records of 48 ticks (`tau = 8`, `q_b = 0.3`, `q_x = 0.05`, rate prior variance 0.25) the 95 % interval covers the simulated rate in 0.9533 of the records and the bias at the last time in 0.9800 (standard error about 0.018), while the mean-reverting model that ignores the rate covers the bias in 0.7133.
+- Code: `measurement.reverting_trend_bias.RevertingTrendBiasModel`, `measurement.reverting_trend_bias.RevertingTrendFusion`.
+- Source: derived here; the dense Gaussian conditioning is classical and not read.
+
+### EQ-MEAS-FUS-112 — Matern correlation with an input-dependent length scale (Gibbs type)
+
+`C_ik = prod_d sqrt(2 l_d(x_i) l_d(x_k) / (l_d(x_i)^2 + l_d(x_k)^2)) rho_nu(r_ik)`, `r_ik^2 = sum_d 2 (x_id - x_kd)^2 / (l_d(x_i)^2 + l_d(x_k)^2)`, `rho_(1/2)(r) = exp(-r)`, `rho_(3/2)(r) = (1 + sqrt 3 r) exp(-sqrt 3 r)`, `rho_(5/2)(r) = (1 + sqrt 5 r + 5 r^2 / 3) exp(-sqrt 5 r)`, `Sigma_ik = sigma_i sigma_k C_ik + delta_ik v_i`
+
+- Domain: smoothness `nu` in `{1/2, 3/2, 5/2}`, positions in one Euclidean space, positive finite lengths `l_d(x)` (one number for all coordinates or one per coordinate), `sigma_i >= 0`, `v_i >= 0`; positive definiteness of `Sigma` is checked by a Cholesky factorization and refused otherwise.
+- Meaning: the construction of Gibbs and of Paciorek and Schervish (a stationary correlation of the length-scaled squared distance times the determinant prefactor of [EQ-MEAS-FUS-092]), classical and not read; it is not relied on. For a constant length `ell` it equals the stationary Matern correlation (`processes.CovarianceKernel` for the three smoothness values, `exponential_correlation` for `nu = 1/2`) with a largest difference of 2.8e-16 over one to three dimensions, three lengths and nine random points each; one constant length per coordinate gives the same matrix. A pair with lengths 0.35 and 0.80 at distance 0.9 has 0.1995022, 0.2419100 and 0.2567991 for `nu` = 1/2, 3/2 and 5/2, equal to the written formula at 1e-14. The local expansions `1 - C = r`, `1.5 r^2` and `(5/6) r^2` hold to 1e-3 relative at `r` = 1.1e-4 and 1.1e-5. On 54 random layouts (one to three dimensions, a scalar or a per-coordinate length function, 16 to 22 points) the smallest eigenvalue of the dense matrix is 3.1e-3 (`nu` = 1/2), 1.3e-6 (3/2) and 1.9e-9 (5/2), none below -1e-12.
+- Code: `measurement.gibbs_matern.gibbs_matern_covariance`, `measurement.gibbs_matern.gibbs_matern_correlation`.
+- Source: derived here as an evaluation scheme; the construction is classical and not read, and no source is cited.
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction
