@@ -2056,6 +2056,94 @@ the mathematics re-derived.
   boundary null; 3 of 50 seeded records reject at 0.05, weak evidence of the
   level) (derived here, no novelty claim). A parameter at the edge of its search
   box is reported with `at_boundary` and no covariance.
+- Sparse-grid propagation of independent beta and lognormal posteriors in
+  `probstat.uq.sparse_grid_beta_lognormal`: `BetaPosterior` (shapes and end
+  points) with the Gauss rule of the beta law as the eigenvalues of the Jacobi
+  matrix of its recurrence (`beta_gauss_rule`, `beta_recurrence`, with a
+  diagnostic `beta_rule_moment_error`), `LognormalPosterior` as the
+  Gauss-Hermite rule in the log, and `beta_lognormal_sparse_grid_rule` and
+  `propagate_beta_lognormal_sparse_grid` that mix them with the normal,
+  uniform, gamma and Student t inputs; the beta rule equals the Stieltjes
+  recurrence of the exact moments and integrates every monomial up to degree
+  `2 n - 1` against the exact moments, beta `(1, 1)` equals the uniform sparse
+  grid, polynomial models equal closed forms where they must be exact, the
+  lognormal error by level is measured, and a four-input model agrees with
+  a factorised quadrature to 1e-6 (mean) and 3e-5 (variance) at level 8 and with
+  200 000 seeded draws within four standard errors (ADR-0323, experimental,
+  derived here, EQ-MEAS-GUM-130 to -132).
+- Generalized pivotal intervals for the single components (operator,
+  interaction and part, which are differences of mean squares), the gauge
+  variance and the ratios `GRR / total`, `sigma_P^2 / GRR` and
+  `sigma_P^2 / total` of the balanced crossed gauge study, and for any linear
+  combination of independent mean squares with coefficients of any sign
+  (`measurement.msa_pivotal.crossed_pivotal_intervals`,
+  `measurement.msa_pivotal.pivotal_combination_interval`), with a stated
+  number of seeded draws, the Monte Carlo standard error of each end, the
+  fraction of negative component pivots and a note when an end is cut at zero;
+  the one-term interval agrees with the exact chi-square interval within four
+  Monte Carlo errors, a difference of two mean squares has the distribution
+  function of a numerical quadrature at its ends, and simulated coverage of
+  1500 whole studies per cell was 0.92 to 0.97 with a shortfall of the gauge
+  variance for a small operator variance (ADR-0324).
+- Partially balanced designs with three associate classes:
+  `design.three_class_blocks` stores the rectangular scheme of an `m x n` grid
+  and the cubic scheme of `s^3` treatments, decides the scheme axioms from the
+  association matrices and returns the intersection numbers, checks by counting
+  that blocks are partially balanced on a scheme (a pair that deviates from the
+  most common concurrence of its class is named), gives the three eigenvalues and efficiency factors of the information
+  matrix and the variance of an elementary contrast of each class in exact
+  rational arithmetic, builds rectangular and cubic designs from products of
+  block designs, and passes the blocks to the existing intrablock analysis
+  (ADR-0325, experimental, derived here).
+- The stacked likelihood-ratio test of multiple imputations in
+  `probstat.measurement.imputation_stacked_lr` (Algorithm 1 of Chan and
+  Meng): `stacked_lr_test` and `stacked_lr_test_from_data` combine the
+  maximised log-likelihoods of the `m` completed data sets, of their stack and
+  of the null on the stack into a non-negative statistic that does not depend
+  on the parametrisation, the odds of missing information from all parameters
+  and an `F` reference law with the chi-square limit, and `fit_common_mean`,
+  `multivariate_normal_loglik`, `common_mean_dimensions` and
+  `impute_normal_rows` give a worked model (a normal mean with wholly missing
+  rows imputed under the Jeffreys prior) whose closed-form maxima equal a
+  golden-section search and a Nelder-Mead maximisation in a precision
+  parametrisation; on that model the statistic stays non-negative where `D_3`
+  is negative, `D_3` changes with the parametrisation where the stacked
+  statistic does not, the two agree to 2 percent at 4 percent missing, and
+  seeded simulations measure the null rejection rate at two missing fractions
+  and the power against one alternative with Monte Carlo errors (ADR-0326,
+  experimental, EQ-MEAS-QC-100 to -104).
+- Least-squares design of a digital deconvolution filter:
+  `measurement.deconvolution_filter_design` fits real FIR taps to the delayed,
+  low-passed inverse of a sensor response on a stated weighted frequency grid
+  from the normal equations (weighted residual computed directly and read off
+  the normal equations, one pivot rule for a singular normal matrix, a refused
+  target where the sensor response vanishes), from numerator and denominator
+  coefficients, a second-order sensor at a sampling rate or a sampled response,
+  propagates the covariance of the sensor parameters to the taps to first order
+  with derivatives derived here, and splits the error of the estimated input
+  through the existing FIR covariance routine into bias, data noise and
+  coefficients; checked by exact recovery of an FIR inverse, an exact rational
+  solve of the normal equations, central differences of the redesign, the
+  frequency-domain bias of exact steady-state sinusoids and seeded redesigns
+  within Monte Carlo standard errors (ADR-0327, experimental, derived here; the
+  filter-design procedure of Eichstaedt and others was not read and is not
+  implemented).
+- Optimal low-rank approximations of the posterior mean of a linear-Gaussian problem in `probstat.measurement` (ADR-0328): `posterior_mean_low_rank` returns a `LowRankMeanBasis` with the best map of rank at most `r` and the best low-rank update of the prior covariance applied to the data term (Theorems 4.1 and 4.2 of Spantini et al., 2015), their closed Bayes risks and a table of the risks against the order, the Bayes risk of any matrix (`risk_of_matrix`) and the exact posterior-mean map, with the triplets taken from the singular value decomposition of the whitened forward map on its smaller side; a nonlinear forward map and a matrix-free operator are not provided and the routines are dense (at most 200 parameters and 200 readings).
+- Lot risks when the readings of a lot share an error, in
+  `probstat.risk.conformity_lot_common_error`: `lot_risks_common_error` and
+  `CommonErrorLotRisks` give the probability that a lot is accepted, that all
+  items conform and both, and the consumer's and producer's risks, for readings
+  `y_i = q_i + u + w_i` with a common error `u` and independent item errors
+  `w_i` of any `MeasurementErrorLaw` (normal, Student-t, rectangular or scale
+  mixture) and an exchangeable normal process, as a double expectation over the
+  common factor and `u` of `k`-th powers, with the mass of `u` left out of the
+  grid and a halving estimate of the discretisation error reported; it equals
+  `lot_risks_nonnormal` without a common error, the stored single-item risks of
+  FX-14-GLOBAL-RISK, `pair_global_risks` for correlated normal errors and an
+  assembly over the offset for three items, a closed form for a rectangular
+  item error and a seeded simulation of whole lots (ADR-0329, experimental,
+  EQ-MEAS-CONF-120 to -122).
+- An inverse Gaussian shared frailty for interval-censored out-of-tolerance records, a comparison with the gamma frailty and a gamma frailty with a covariate-dependent variance (`measurement.oot_frailty_inverse_gaussian`, ADR-0330): the moments `E[Z^k exp(-s Z)]` of the inverse Gaussian law of mean one by a polynomial of positive coefficients evaluated in logarithms (`inverse_gaussian_frailty_moment`, `inverse_gaussian_frailty_density`), the marginal interval likelihood of a Weibull group, its scores and the maximum likelihood fit from three starts with the variance at the boundary when the data show no shared frailty, convergence decided from the scores, the information and the edges of the search range, and a boundary confirmed by the slope at zero variance (`inverse_gaussian_frailty_loglikelihood`, `inverse_gaussian_frailty_scores`, `fit_inverse_gaussian_frailty`, `InverseGaussianFrailtyFit`; equal to the integral over the frailty to 2e-15 and tending to `interval_weibull_loglikelihood` as the variance goes to zero), the gamma and the inverse Gaussian law fitted to the same records with their log-likelihoods and marginal survival and no test between them (`compare_frailty_laws`, `FrailtyLawComparison`), and a gamma frailty with `log theta_g = a + b x_g` (`gamma_frailty_covariate_loglikelihood`, `gamma_frailty_covariate_scores`, `fit_gamma_frailty_covariate`, `GammaFrailtyCovariateFit`; equal to the sum of the gamma group likelihoods and to the common-variance fit for `b = 0`), with EQ-MEAS-TRC-120 to EQ-MEAS-TRC-124.
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
@@ -2357,8 +2445,8 @@ the mathematics re-derived.
 
 ### Fixed
 
-Found by an audit of comments, docstrings and documents against the code,
-before any release contained them.
+Found by audits of comments, docstrings, documents and code, before any
+release contained them.
 
 - `propagation.normality_price(..., sided="lower")` compared a normal bound
   of the `(1 - coverage)`-quantile with a Wilks bound of the
@@ -2384,6 +2472,11 @@ before any release contained them.
   registry and the test that runs it.
 - Citations that the reference entries themselves did not support were
   removed or redirected (a book and a section number that were not opened).
+- `lot_risks_nonnormal` (and the new `lot_risks_common_error`) returned
+  NaN risks without an error when an acceptance limit was NaN; a NaN
+  `accept_lower` or `accept_upper` now raises `ValueError` (infinite limits stay
+  allowed as open ends).
+- The damped Newton iteration shared by the interval-censored Weibull fits of `measurement.oot_covariates_modes`, `oot_cure_checked`, `oot_frailty_imperfect` and `oot_shape_replacement` reported `converged = True` when a step vanished against a region where the likelihood is refused, whatever the score (a gamma frailty fit on six groups of three identical exact times reported convergence at `theta = 69.9` with a largest score of 8.08); a vanishing step now counts as convergence only if the largest score is below 1e-6, the frailty fit decides its early exit from the score too, and `compare_frailty_laws` flags a gamma fit whose score is not small (ADR-0330).
 
 ### Known limitations
 

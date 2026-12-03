@@ -570,7 +570,11 @@ and the second-order covariance of an interpolated attitude, bounds of a
 quotient whose numerator changes sign, an exchange search for split-plot
 criteria, state-space identification, cubature of degree nine, permutation
 tests and principal components of curves, lot risks for ellipsoids, and a
-detection probability by the number of checks (sections 187 to 194).
+detection probability by the number of checks (sections 187 to 194),
+and sparse grids for beta and lognormal posteriors, pivotal intervals for
+gauge studies, three-class partially balanced designs, a stacked test for
+imputations, deconvolution-filter design, low-rank posterior means, lot risks
+with a shared error, and an inverse Gaussian frailty (sections 195 to 202).
 
 - Requires: S12, S7
 - Lab: [`examples/measurement_reference_calibration_lab.py`](../examples/measurement_reference_calibration_lab.py), [`examples/thermal_correlation_measurement_lab.py`](../examples/thermal_correlation_measurement_lab.py), [`examples/imu_attitude_measurement_lab.py`](../examples/imu_attitude_measurement_lab.py), [`examples/structural_modal_measurement_lab.py`](../examples/structural_modal_measurement_lab.py), [`examples/remote_sensing_measurement_lab.py`](../examples/remote_sensing_measurement_lab.py)

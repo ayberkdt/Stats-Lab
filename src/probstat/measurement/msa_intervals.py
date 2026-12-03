@@ -727,7 +727,9 @@ def crossed_mls_intervals(
     + (r-1)/r MS_E``. All coefficients are non-negative, so the
     Graybill-Wang interval applies. Single components ``sigma_O^2``,
     ``sigma_PO^2`` and ``sigma_P^2`` are differences of mean squares and
-    have no interval here; use :func:`crossed_parametric_bootstrap`.
+    have no modified large-sample interval here; use
+    :func:`probstat.measurement.msa_pivotal.crossed_pivotal_intervals` or
+    :func:`crossed_parametric_bootstrap`.
 
     Args:
         y: ``y[i][j][k]`` for part, operator and replicate; balanced.

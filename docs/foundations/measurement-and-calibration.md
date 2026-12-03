@@ -9472,8 +9472,10 @@ parameter vector and its diagonal entry is the resolution of the parameter
 eigenvalue is a rounding zero (the null direction), and two directions are
 enough for a Foerstner distance under 0.01. This is the linear case in the
 layer of `measurement`; for a nonlinear map use the averaged Gauss-Newton
-subspace of `inverse`. The mean computed with a truncated covariance is a plain
-substitution in the gain and is not claimed to be optimal.
+subspace of `inverse`. The mean computed with a truncated covariance is the
+optimal low-rank update of the prior covariance applied to the data term
+(section 200); it is not the best rank-`r` map, which `posterior_mean_low_rank`
+gives.
 
 The second scenario is a fast sensor `y = x + b + e` whose bias `b` drifts as a
 random walk, read together with a reference `z = x + r` that is read every few
@@ -14072,7 +14074,7 @@ free.stationary_sd  # 1.10482
 free.noise_variance  # 0.0670487
 free.log_likelihood  # -66.6961
 free.noise_variance_interval[0]  # 0.00461972
-free.noise_variance_interval[1]  # 0.973118
+free.noise_variance_interval[1]  # 0.97312
 free.boundary  # False
 abs(split_a - split_b) < 1e-12  # True
 ```
@@ -14683,7 +14685,603 @@ trend.statistic  # 7.10538
 trend.p_value  # 0.00384264
 ```
 
-## 195. How the numbers in this guide are checked
+## 195. Beta and lognormal input posteriors on the sparse grid
+
+The sparse grids of sections 151 and 165 take independent input
+posteriors one dimension at a time. Two more kinds are available in
+`probstat.uq`, mixed freely with the normal, uniform, gamma and Student t
+kinds. A proportion or a fraction known to lie between two limits has a beta
+posterior `BetaPosterior(alpha, beta, lower, upper)`; its Gauss rule,
+`beta_gauss_rule(n, alpha, beta)` on `[0, 1]`, is the set of eigenvalues of
+the Jacobi matrix of the recurrence of the beta polynomials, polished by Newton
+steps, with Christoffel weights, and it reproduces `E[U^k]` for every
+`k <= 2 n - 1` [EQ-MEAS-GUM-130]. A positive input with a multiplicative spread
+has a lognormal posterior `LognormalPosterior(log_mean, log_sd)`, the
+Gauss-Hermite rule in the log [EQ-MEAS-GUM-131]. The Smolyak combination over
+the inputs is `propagate_beta_lognormal_sparse_grid(model, inputs, level)`
+[EQ-MEAS-GUM-132].
+
+The two kinds differ in what the rule is exact for. With beta, normal, uniform
+and gamma inputs the mean of a polynomial model is exact up to total degree
+`2 L + 1` and the variance up to degree `L`: the cubic of three beta inputs
+below has its variance exact at level 3. A lognormal input is exact only for
+polynomials in its log, because `x^r = exp(r m + r s z)` is not a polynomial in
+the Gauss variable `z`; `E[X^r] = exp(r m + r^2 s^2 / 2)` is approximated with a
+relative error that depends on `r s` only and falls with the level (3.0e-8 at
+level 4 for `r s` = 0.5 and `m` = 0.3, 3.3e-12 at level 6), and a high power of
+a widely spread lognormal input needs a high level. The shapes of a beta input
+are accepted from `1e-3` to `1e5`, a conservative range: the rule loses
+accuracy when `beta` is much smaller than `alpha`, because the nodes then
+crowd near 1 more closely than doubles can resolve, and
+`beta_rule_moment_error(n, alpha, beta)` returns the relative error of the
+moments and of the variance of the rule for any pair inside the range.
+The last model mixes a beta, a lognormal, a gamma and a normal input.
+
+```python
+import math
+
+from probstat.uq import (
+    BetaPosterior,
+    GammaPosterior,
+    LognormalPosterior,
+    NormalPosterior,
+    beta_gauss_rule,
+    beta_rule_moment_error,
+    propagate_beta_lognormal_sparse_grid,
+)
+
+rule = beta_gauss_rule(3, 2.0, 5.0)
+cubic_inputs = [
+    BetaPosterior(2.0, 3.0, 0.0, 2.0),
+    BetaPosterior(0.5, 1.5, -1.0, 1.0),
+    BetaPosterior(4.0, 1.25, 1.0, 5.0),
+]
+cubic = propagate_beta_lognormal_sparse_grid(
+    lambda a, b, c: 1.0 + 2.0 * a * b - c * c + a * b * c, cubic_inputs, 3
+)
+exact = math.exp(0.3 + 0.5**2 / 2.0)
+level4 = propagate_beta_lognormal_sparse_grid(
+    lambda x: x, [LognormalPosterior(0.3, 0.5)], 4
+)
+level6 = propagate_beta_lognormal_sparse_grid(
+    lambda x: x, [LognormalPosterior(0.3, 0.5)], 6
+)
+four = [
+    BetaPosterior(2.0, 5.0, 0.0, 2.0),
+    LognormalPosterior(0.1, 0.4),
+    GammaPosterior(3.0, 0.5),
+    NormalPosterior(1.0, 0.3),
+]
+model = lambda a, b, c, d: math.exp(-0.5 * a * b) * math.sin(c) + math.sqrt(1.0 + d * d)
+mixed = propagate_beta_lognormal_sparse_grid(model, four, 7)
+rule[0][0]  # 0.110907
+rule[1][0]  # 0.374205
+cubic.mean  # -18.2667
+cubic.variance  # 38.3228
+exact  # 1.52959
+level4.mean / exact - 1.0  # -3.02233e-08
+level6.mean / exact - 1.0  # -3.304e-12
+mixed.mean  # 1.94501
+mixed.variance  # 0.126596
+mixed.evaluations  # 5346
+beta_rule_moment_error(10, 1e-3, 1e5)[1] < 1e-9  # True
+```
+
+## 196. Generalized pivotal intervals for single gauge components and gauge ratios
+
+A balanced crossed gauge study gives four independent mean squares, and
+`nu_i MS_i / E_i` has a chi-square law with `nu_i` degrees of freedom. The
+modified large-sample interval implemented in `mls_interval` takes
+non-negative coefficients only, so here it covers the repeatability, the gauge
+variance and the total variance but not the operator, interaction and part
+components (differences of mean squares) or the gauge ratios; the published
+modified large-sample intervals for those quantities were not read and are not
+implemented. `crossed_pivotal_intervals` replaces each expected mean
+square by the pivot `nu_i ms_i / W_i` with a seeded chi-square draw `W_i`,
+forms every component, the gauge variance and the ratios `GRR / total`,
+`sigma_P^2 / GRR` and `sigma_P^2 / total` from the same draws
+[EQ-MEAS-MSA-081], and returns percentiles with the Monte Carlo standard
+error of each end [EQ-MEAS-MSA-080]. With one term the interval is the exact
+chi-square interval up to that error; with several terms no exact coverage
+is claimed, and seeded simulations of whole studies gave coverage between
+0.92 and 0.97 for 95 per cent intervals at three designs, lower for the
+gauge variance when the operator variance is small, where every miss is at the
+lower end and the upper end is conservative [EQ-MEAS-MSA-082]. Published
+generalized confidence intervals for gauge studies were not read, and no
+equivalence with them is claimed.
+
+A component pivot can be negative. A single component keeps the untruncated
+percentiles and is cut at zero afterwards, which does not change whether a
+positive value is covered (for a true value of zero it can only add coverage);
+the gauge variance and the ratios truncate the component pivots at zero first,
+as the fit truncates its estimates, which can lower the coverage.
+`negative_fraction` reports how often a negative pivot (or, for the gauge
+variance and the ratios, a truncated component pivot) occurred, a cut end has
+no Monte Carlo error (`None`), and a note about a cut appears only when an end
+really sits at zero. For the stored study below the interaction estimate is
+negative and 55 per cent of its pivot draws are negative, so its interval
+starts at zero. The three ratios are monotone functions of one another draw
+by draw and carry one coverage.
+
+```python
+from probstat.measurement import (
+    crossed_pivotal_intervals,
+    mls_interval,
+    pivotal_combination_interval,
+)
+
+y = [
+    [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],
+    [[12.2, 12.0], [12.5, 12.6], [12.1, 12.2]],
+    [[9.4, 9.6], [9.9, 9.8], [9.5, 9.3]],
+    [[11.0, 11.2], [11.4, 11.3], [10.9, 11.1]],
+    [[13.1, 12.9], [13.4, 13.3], [13.0, 13.2]],
+]
+gpq = crossed_pivotal_intervals(y, draws=20000, seed=1)
+iv = gpq.intervals
+round(iv["operator"].estimate, 5)  # 0.03329
+round(iv["operator"].lower, 3)  # 0.008
+round(iv["operator"].upper, 1)  # 1.4
+round(iv["interaction"].estimate, 6)  # -0.000792
+iv["interaction"].lower  # 0.0
+round(iv["interaction"].upper, 3)  # 0.015
+round(iv["interaction"].negative_fraction, 2)  # 0.55
+round(iv["grr_over_total"].estimate, 4)  # 0.0216
+round(iv["grr_over_total"].lower, 3)  # 0.003
+round(iv["grr_over_total"].upper, 2)  # 0.4
+one = pivotal_combination_interval([0.014], [15], [1.0], draws=20000, seed=1)
+exact = mls_interval([0.014], [15], [1.0])
+round(one.lower, 4), round(exact.lower, 4)  # (0.0076, 0.0076)
+round(one.upper, 4), round(exact.upper, 4)  # (0.0333, 0.0335)
+round(one.upper_mcse, 4)  # 0.0003
+```
+
+## 197. Partially balanced designs with three associate classes
+
+A group divisible design has two kinds of pairs, and its information matrix
+has two nonzero eigenvalues. When the treatments lie on a grid, a block design
+often treats three kinds of pair differently: two cells in the same row, two in
+the same column, and two that share neither. The rectangular scheme of an
+`m x n` grid names these classes, and the cubic scheme of `s^3` treatments names
+the pairs that differ in one, two or three coordinates [EQ-MEAS-DOE-140].
+`scheme_axioms` decides from integer products of the association matrices that
+every product `A_i A_j` is a combination of the `A_k` with integer coefficients,
+and returns those coefficients; the closed forms of the rectangular scheme come
+from Kronecker products of the one-dimensional relations. The eigenvalues of the
+association matrices are stored with the scheme and can be confirmed with
+`check_scheme_eigenstructure` [EQ-MEAS-DOE-141].
+
+A block design is partially balanced on the scheme when every treatment has the
+same replication, the blocks have one size, and the pairs of each class concur
+in the same number of blocks, `lambda_1`, `lambda_2` and `lambda_3`.
+`check_three_class` counts the concurrences; for each class it takes the most
+common concurrence as the reference and names the first pair that differs from
+it, with the first pair that has the reference value [EQ-MEAS-DOE-142]. In the
+example the block that held cell 0 is changed to hold cell 19, so the pair
+(0, 1) loses a concurrence and is named, while (0, 3) still concurs as often
+as the rest of its class. For such a design the information matrix has three nonzero
+eigenvalues, one for each eigenspace of the scheme (contrasts between rows,
+between columns and the interaction for the rectangular scheme), and the three
+efficiency factors are those eigenvalues over the replication
+[EQ-MEAS-DOE-143]. A pair of treatments of class `c` has a variance factor
+that is a weighted sum of the inverse eigenvalues, so the three classes have
+three different variances, and a class that touches an eigenspace without
+information has infinite variance while the others stay finite
+[EQ-MEAS-DOE-144]. Exact rational arithmetic makes a zero factor exact.
+
+Products give designs without a search: every block of a design on the rows
+times every block of a design on the columns, with `lambda_1 = r_1 mu_2`,
+`lambda_2 = mu_1 r_2` and `lambda_3 = mu_1 mu_2`; the cube is built the same
+way from one design used three times [EQ-MEAS-DOE-145]. The intrablock analysis
+of `design.analyze_ibd_intrablock` applies unchanged through
+`ThreeClassDesign.analyze_intrablock`. A design built on a scheme verifies the
+stored eigenvalue table exactly, so a wrong table is refused.
+
+```python
+import itertools
+
+from probstat.design import (
+    check_three_class,
+    cubic_product_design,
+    rectangular_product_design,
+)
+
+rows = list(itertools.combinations(range(4), 2))
+cols = list(itertools.combinations(range(5), 3))
+design = rectangular_product_design(rows, 4, cols, 5)
+cube = cubic_product_design(list(itertools.combinations(range(3), 2)), 3)
+broken = [list(b) for b in design.blocks]
+broken[0][0] = 19
+check = check_three_class(broken, design.scheme)
+design.parameters.lambdas  # (9, 6, 3)
+design.efficiency.factors  # (0.666667, 0.833333, 0.944444)
+design.efficiency.average  # 0.863406
+design.variance_factors  # (0.121569, 0.127451, 0.131373)
+cube.parameters.lambdas  # (4, 2, 1)
+cube.efficiency.factors  # (0.75, 0.9375, 0.984375)
+check.is_partially_balanced  # False
+check.offending_pair  # (0, 1)
+check.reference_pair  # (0, 3)
+```
+
+## 198. The stacked likelihood-ratio test of multiple imputations
+
+The pooled likelihood-ratio statistic `D_3` (`likelihood_ratio_d3`) evaluates the
+complete-data likelihoods at the average of the per-imputation estimates. It
+can be negative, it needs the likelihood as a function of the parameters, and
+it changes when the estimates are averaged in another parametrisation. The
+stacked test of Chan and Meng avoids all three: stack the `m` completed data
+sets into one data set of `m n` rows and use only three maximised
+log-likelihoods, the full model on each completed data set, the full model on
+the stacked data set and the null model on the stacked data set [EQ-MEAS-QC-100].
+With `delta_L` twice the mean of the separate maxima and `delta_hat_L` twice
+the stacked maximum divided by `m`, the odds of missing information is
+`r_m = (m + 1)(delta_L - delta_hat_L) / (h (m - 1))`, where `h` is the number
+of parameters of the full model, and the statistic is the stacked
+likelihood-ratio statistic over `m`, divided by `k (1 + r_m)` with `k` the
+number of constraints. It is referred to an `F` law with `k` and
+`h (m - 1) / f_m^2` degrees of freedom, `f_m = r_m / (1 + r_m)`, and to the
+chi-square law over `k` when `r_m = 0` [EQ-MEAS-QC-101]. Both the statistic
+and `r_m` are non-negative and depend on the model only through the
+maxima, so they do not depend on the parametrisation.
+
+`stacked_lr_test_from_data` takes the completed data sets and two functions
+that return the maximised log-likelihood of a data set under the full and
+under the null model; `stacked_lr_test` takes the numbers. The worked model
+is a multivariate normal sample with the null that all means are equal
+(`k = p - 1`, `h = p + p (p + 1) / 2`), whose maxima are in closed form
+[EQ-MEAS-QC-102], with wholly missing rows imputed from the posterior
+predictive law under the Jeffreys prior [EQ-MEAS-QC-103]. There the gap
+`delta_L - delta_hat_L` is `n` times the log-determinant of the pooled
+covariance minus the mean log-determinant of the separate ones, which is
+non-negative [EQ-MEAS-QC-104]. Only this test is implemented, not the
+second proposal of the paper, its variants for dependent data or the
+small-sample degrees of freedom.
+
+```python
+from probstat.measurement import (
+    common_mean_dimensions,
+    fit_common_mean,
+    impute_normal_rows,
+    stacked_lr_test_from_data,
+)
+
+observed = [
+    (4.1, 5.3),
+    (3.2, 3.9),
+    (5.0, 6.2),
+    (4.4, 4.9),
+    (3.8, 4.8),
+    (4.9, 5.1),
+    (3.5, 4.6),
+    (4.2, 5.8),
+    (5.3, 5.9),
+    (3.9, 4.3),
+    (4.6, 5.6),
+    (3.4, 4.5),
+]
+completed = impute_normal_rows(observed, 12, 5, 11)
+k, h = common_mean_dimensions(2)
+full = lambda rows: fit_common_mean(rows).loglik
+null = lambda rows: fit_common_mean(rows).null_loglik
+result = stacked_lr_test_from_data(completed, full, null, k, h)
+(k, h)  # (1, 5)
+result.statistic  # 12.465
+result.odds_missing  # 1.62403
+result.fraction_missing  # 0.618907
+result.df_denominator  # 52.2131
+result.p_value  # 0.00087562
+result.d_hat  # 32.7087
+fit_common_mean(observed).lr_statistic  # 21.9168
+```
+
+## 199. Least-squares design of a deconvolution filter
+
+A sensor with the frequency response `H` distorts what it measures. To undo it
+once for every record, design a finite impulse response filter `G` whose
+response follows the target `D(w) = L(w) e^{-jwd} / H(e^{jw})` on a stated
+grid: the inverse of the sensor, delayed by `d` samples so that the filter may
+be causal, and multiplied by a real low-pass `L` that gives up the band where
+the inverse cannot be trusted [EQ-MEAS-SIG-160]. `design_deconvolution_filter`
+minimizes `sum q_i |G(w_i) - D(w_i)|^2` over real taps from the normal
+equations and reports the weighted residual computed directly and the minimum
+read off the normal equations. The sensor comes from numerator and denominator
+coefficients, from a second-order sensor at a sampling rate, or from any
+sampled response; the fit holds on the grid only, and a target that is
+undefined (a sensor zero on a grid frequency where the low-pass is not zero) or
+a singular normal matrix is refused.
+
+The uncertainty of the sensor parameters reaches the taps through the
+right-hand side of the normal equations only, so
+`dg/d theta = M^-1 dr/d theta` with `dD/d theta = -D dlnH/d theta`
+[EQ-MEAS-SIG-161]; `filter_coefficient_uncertainty` returns the Jacobian and the
+first-order covariance of the taps from the logarithmic derivatives that
+`rational_sensor_response` and `second_order_sensor_response` provide. The
+estimated input of a record then has the data-noise covariance and the tap
+covariance of the existing FIR routine, and `input_error_budget` splits the
+mean squared error against the delayed truth into bias, data noise,
+coefficients and the product of the coefficient and data-noise covariances, whose squares add up
+[EQ-MEAS-SIG-162]; the budget is the expected error only for a noise-free
+record. The noise gain `sum g^2` and the relative residual diagnose an
+ill-posed inverse: with a zero of the sensor near the unit circle a filter of
+fixed order cannot follow the peak of the target unless the low-pass removes
+it, and both numbers depend on the grid [EQ-MEAS-SIG-163].
+
+```python
+import cmath
+import math
+
+from probstat.measurement import (
+    SecondOrderSensor,
+    aligned_reference,
+    butterworth_lowpass,
+    design_deconvolution_filter,
+    filter_coefficient_uncertainty,
+    frequency_grid,
+    input_error_budget,
+    second_order_sensor_response,
+)
+
+rate = 1000.0
+sensor = SecondOrderSensor(2 * math.pi * 100.0, 0.25, 1.5)
+grid = frequency_grid(100)
+sampled = second_order_sensor_response(sensor, grid, rate)
+lowpass = butterworth_lowpass(grid, 2 * math.pi * 130.0 / rate, 4)
+design = design_deconvolution_filter(grid, sampled.response, 24, 12, lowpass=lowpass)
+rel = (0.005, 0.01, 0.005)
+theta = (sensor.omega_n, sensor.zeta, sensor.gain)
+cov = [
+    [(rel[i] * theta[i]) ** 2 if i == j else 0.0 for j in range(3)] for i in range(3)
+]
+taps = filter_coefficient_uncertainty(design, sampled, cov)
+components = [(15.0, 1.0, 0.1), (45.0, 0.5, 0.7), (90.0, 0.3, 1.3)]
+x = [
+    sum(a * math.sin(2 * math.pi * f * n / rate + p) for f, a, p in components)
+    for n in range(100)
+]
+y = [
+    sum(
+        a
+        * abs(sensor.frequency_response(f))
+        * math.sin(
+            2 * math.pi * f * n / rate + p + cmath.phase(sensor.frequency_response(f))
+        )
+        for f, a, p in components
+    )
+    for n in range(100)
+]
+noise = [[1e-4 if i == j else 0.0 for j in range(100)] for i in range(100)]
+budget = input_error_budget(
+    design,
+    y,
+    aligned_reference(design, x),
+    noise,
+    coefficient_covariance=taps.covariance,
+)
+len(design.coefficients)  # 25
+design.noise_gain  # 0.111742
+design.relative_residual  # 3.60202e-05
+design.coefficients[10]  # 0.209319
+design.coefficients[12]  # -0.0754853
+taps.standard_uncertainties[12]  # 0.002952
+budget.rms_bias  # 0.00538478
+budget.rms_noise  # 0.00334278
+budget.rms_coefficient  # 0.00587755
+budget.rms_cross  # 4.38409e-05
+budget.rms_error  # 0.00864393
+```
+
+## 200. Optimal low-rank approximations of the posterior mean
+
+For `y = G x + e`, `x ~ N(m_0, Gamma)`, `e ~ N(0, Sigma)` the posterior mean is a
+fixed matrix applied to the centred data, and a cheaper approximation is another
+matrix. Spantini et al. rate an approximation `A` by its Bayes risk in the norm of
+the posterior precision, `E ||A (y - G m_0) - (x - m_0)||^2` with weight
+`H + Gamma^-1`, which is `n` for the exact map [EQ-MEAS-FUS-142], and give the best
+approximation in two classes. With `delta_i^2` the generalized eigenvalues of
+`(H, Gamma^-1)` (the `lambda_i` of section 127), `w_i` the directions and `v_i`
+the data-space vectors with `v_i' Sigma v_i = 1`, the best map of rank at most `r`
+is `sum_(i <= r) delta_i / (1 + delta_i^2) w_i v_i'` with risk
+`n + sum_(i > r) delta_i^2` [EQ-MEAS-FUS-140], and the best update
+`(Gamma - B) G' Sigma^-1` with `rank B <= r` is the one with the low-rank
+covariance of section 127, `Gamma_r G' Sigma^-1`, with risk
+`n + sum_(i > r) delta_i^6` [EQ-MEAS-FUS-141]. So the mean of
+`measurement.LikelihoodInformedSubspace.posterior_mean(data, r)` is the optimal
+element of the second class. The two optimality statements are the paper's; here they are
+checked numerically, not proved. `posterior_mean_low_rank` finds the triplets from
+the singular value decomposition of the whitened forward map `S^-1 G L`, as in
+Remark 4 of the paper, on its smaller side [EQ-MEAS-FUS-143], without squaring and
+without a rank threshold, and returns a `LowRankMeanBasis` with the two maps, the
+closed risks, `risk_of_matrix` for any matrix (a whitened sum of squares) and a
+table of risks against the order.
+
+Which one to use depends on the order. The difference of the two risks is
+`sum_(i > r) delta_i^2 (1 + delta_i^2)(1 - delta_i^2)`, so the update is never
+worse than the map from the order `basis.resolved` (the number of eigenvalues above
+one) on. Below it the update's risk carries `delta_i^6` of the large eigenvalues and
+can be much worse, 62.6 against 7.88 at order 1 in the example, and the paper says
+only that the low-rank map tends to be more accurate there; it is not a rule: with
+`delta^2 = (5, 1.05, 0.9, 0.89, 0.88, 0.87)` the order 1 is under-resolved and the
+update has the smaller risk, 9.93 against 10.59. The example is the 3 x 4 problem of
+section 127; the posterior mean of the first parameter with the order-2 map and
+update is 1.22265 and 1.22246 against the exact 1.22246. A seeded 8 x 8 problem in
+the tests has risks 31.07 and 3401.05 at order 1 and 8.584 and 8.048 at order 4.
+The singular values are resolved to about `max(m, n)` machine epsilons of the largest,
+and the risk of a given map is evaluated to an absolute error of about
+`eps (1 + delta_1^2)`; the decomposition of 200 readings and 200 parameters takes
+about a minute in pure Python, of 150 readings and 2 parameters about 0.1 s.
+
+```python
+from probstat.measurement import posterior_mean_low_rank
+
+forward = ((1.0, 0.5, 0.2, 0.1), (0.0, 1.0, 0.4, 0.3), (0.2, 0.1, 0.05, 0.02))
+noise = ((0.04, 0.01, 0.0), (0.01, 0.09, 0.0), (0.0, 0.0, 0.0625))
+prior = tuple(
+    tuple(0.8 ** abs(i - j) * (1.5 if i == j == 2 else 1.0) for j in range(4))
+    for i in range(4)
+)
+basis = posterior_mean_low_rank(forward, noise, prior)
+data = (1.2, -0.4, 0.7)
+basis.delta[0] ** 2  # 83.5431
+basis.delta[1] ** 2  # 3.88362
+basis.triplets  # 3
+basis.resolved  # 2
+basis.bayes_risk("low_rank", 1)  # 7.88425
+basis.bayes_risk("low_rank_update", 1)  # 62.5748
+basis.bayes_risk("low_rank", 2)  # 4.00062
+basis.bayes_risk("low_rank_update", 2)  # 4.00000
+basis.risk_of_matrix(basis.low_rank_matrix(2))  # 4.00062
+basis.posterior_mean(data, "low_rank", 2)[0]  # 1.22265
+basis.posterior_mean(data, "low_rank_update", 2)[0]  # 1.22246
+basis.posterior_mean(data, "exact")[0]  # 1.22246
+basis.risk_table()[3].under_resolved  # False
+```
+
+## 201. A lot whose readings share an error
+
+When one instrument reads the whole lot, a calibration error `u` is common to
+every reading: the reading of item `i` is `y_i = q_i + u + w_i` with `w_i` an
+independent error of its own. The errors `u + w_i` are then correlated and, if
+`u` or `w_i` is rectangular or heavy tailed, not normal, so neither the normal
+lot of `LotModel` nor the independent errors of `lot_risks_nonnormal` apply.
+Given the common factor `c` of the true values and `u`, the items are again
+independent and identically distributed, so the lot probabilities are the
+expectation over `(c, u)` of the `k`-th power of one item's probabilities
+[EQ-MEAS-CONF-120]. The consumer's and producer's risks are
+`P(accept) - P(accept and conform)` and `P(conform) - P(accept and conform)`;
+`P(conform)` does not depend on `u` because the tolerance acts on the true
+values, while the acceptance acts on the readings and depends on `c` and `u`
+only through `m_c + u` [EQ-MEAS-CONF-121]. `lot_risks_common_error` evaluates
+the three integrals by Gauss-Legendre panels, over the common error up to the
+point where the law has 1e-13 of its mass left (reported as
+`common_tail_mass`), and `halving=True` repeats the computation with every
+panel width halved and reports the largest change of the five probabilities
+[EQ-MEAS-CONF-122]. The reported mass bounds only the truncation of the
+integral over `u`; for a heavy-tailed `u` the quadrature error of the tail
+panels on the default grid can be larger (about 1e-10 in a measured case), and
+the halving difference is the estimate that shows it. With normal laws the lot is an exchangeable normal one
+with error correlation `s_u^2 / (s_u^2 + s_w^2)`, which the tests use as a
+reference. A shared error is not an independent one: for three items with a
+rectangular common error of standard deviation 0.5 and Student-t item errors of
+0.3 with 4 degrees of freedom, the independent errors of the same total
+variance give a consumer's risk of 0.00486632, the shared ones 0.00948019, a
+factor of 1.95 more.
+
+```python
+from probstat.risk import (
+    lot_risks_common_error,
+    lot_risks_nonnormal,
+    normal_error,
+    student_t_error,
+    uniform_error,
+)
+
+limits = {"lower": 8.0, "upper": 12.0, "accept_lower": 8.5, "accept_upper": 11.5}
+item = student_t_error(0.3, 4.0)
+shared = uniform_error(0.5)
+lot = lot_risks_common_error(
+    3, 10.0, 1.0, item, shared, process_correlation=0.4, **limits
+)
+apart = lot_risks_nonnormal(
+    3, 10.0, 1.0, student_t_error(0.583095, 4.0), process_correlation=0.4, **limits
+)
+single = lot_risks_common_error(
+    1, 10.0, 1.0, normal_error(0.2), normal_error(0.15), **limits
+)
+lot.probability_accept  # 0.571377
+lot.consumer_risk  # 0.00948019
+lot.producer_risk  # 0.317742
+lot.common_tail_mass  # 0.0
+apart.probability_accept  # 0.556946
+apart.consumer_risk  # 0.00486632
+single.consumer_risk  # 0.000194615
+single.producer_risk  # 0.100304
+```
+
+## 202. An inverse Gaussian frailty, two frailty laws compared, and a variance that depends on a covariate
+
+The shared frailty of section 156 is gamma, which fixes the shape of the marginal survival `(1 + theta H)^(-1/theta)` and gives every group the same variance. Two changes are available. An inverse Gaussian frailty of mean one and variance `theta` has the Laplace transform `exp((1 - sqrt(1 + 2 theta s)) / theta)` and, for the same mean and variance, a larger skewness than the gamma law (`3 sqrt(theta)` against `2 sqrt(theta)`, from the third raw moment `1 + 3 theta + 3 theta^2`), and its marginal survival is that transform at the cumulative hazard `H`. The marginal likelihood of a group of interval-censored records expands, as in the gamma case, into signed terms `E[Z^k exp(-s Z)]`; the moments follow from a polynomial of positive coefficients in `u = (1 + 2 theta s)^(-1/2)` and are evaluated in logarithms, so a group with many exact times is no problem [EQ-MEAS-TRC-120]. The likelihood, its scores and the fit have the same arguments and results as the gamma ones [EQ-MEAS-TRC-121]. The fit differs in what it reports: `converged` is true only when every score is small, the information is positive definite and the variance is away from the edges of the search range `[1e-5, 1e3]`, `n_agree` of `n_starts` says how many of three starts reached the best log-likelihood, and a boundary at `theta = 0` comes with the slope of the log-likelihood in `theta` there, which must not be positive [EQ-MEAS-TRC-122].
+
+`compare_frailty_laws` fits both laws to the same records and lists the log-likelihoods without frailty, with the gamma and with the inverse Gaussian law, their difference and the marginal survival of a new instrument at chosen times [EQ-MEAS-TRC-123]. The two laws have the same mean and variance, so their Laplace transforms agree to first order in `theta` and the log-likelihoods are close unless the variance is of the order of one and the groups are many; the models are not nested and no test between them is made, so the difference is a description. The marginal likelihood of a group is refused when its signed terms cancel by more than nine digits, which on checks every 0.5 happens at about 10 interval records (8 are evaluated, to about 3e-8 against the integral over the frailty); the gamma likelihood of section 156 refuses at about 7, so the comparison needs groups of at most about 6 interval records. The variance can also depend on a covariate of the group, `log theta_g = a + b x_g`, for the gamma law: the scores in `a` and `b` are sums over groups of the gamma score in `log theta_g` and of that score times `x_g`, and the likelihood-ratio statistic of the slope against the common-variance fit is `lr_statistic_slope` [EQ-MEAS-TRC-124].
+
+```python
+import math
+import random
+
+from probstat.measurement import (
+    IntervalOotRecord,
+    compare_frailty_laws,
+    fit_gamma_frailty_covariate,
+    fit_inverse_gaussian_frailty,
+    inverse_gaussian_frailty_moment,
+)
+
+checks = [0.5 * k for k in range(1, 9)]
+
+
+def bracket(t):
+    low = 0.0
+    for c in checks:
+        if t <= c:
+            return IntervalOotRecord(low, c)
+        low = c
+    return IntervalOotRecord(low, math.inf)
+
+
+def inverse_gaussian(rng, theta):
+    nu = rng.gauss(0.0, 1.0) ** 2
+    x = 1.0 + theta * nu / 2.0 - theta / 2.0 * math.sqrt(4.0 * nu / theta + nu * nu)
+    return x if rng.random() <= 1.0 / (1.0 + x) else 1.0 / x
+
+
+# 40 sites of 3 instruments; each site has an inverse Gaussian frailty of variance 0.6
+rng = random.Random(5)
+groups = []
+for _ in range(40):
+    z = inverse_gaussian(rng, 0.6)
+    groups.append(
+        [
+            bracket(2.0 * (-math.log(1.0 - rng.random()) / z) ** (1 / 1.8))
+            for _ in range(3)
+        ]
+    )
+fit = fit_inverse_gaussian_frailty(groups)
+fit.theta  # 0.598521
+fit.beta  # 1.85583
+fit.loglik  # -249.892
+fit.n_agree  # 3
+fit.survival(2.0)  # 0.491027
+inverse_gaussian_frailty_moment(0.5, 0.6, 2)  # 0.592556
+both = compare_frailty_laws(groups, (0.5, 1.0, 2.0, 4.0))
+both.loglik_gamma  # -249.957
+both.loglik_inverse_gaussian  # -249.892
+both.loglik_difference  # 0.0657818
+both.survival_gamma[2]  # 0.485145
+both.survival_inverse_gaussian[2]  # 0.491027
+
+# a gamma frailty whose variance rises with a covariate of the site; the
+# simulated truth is b = 0.9 and variance(1.0) = 0.5 exp(0.9) = 1.23
+x = [(i % 5 - 2) * 0.5 for i in range(50)]
+rng = random.Random(31)
+sites = []
+for xg in x:
+    theta = 0.5 * math.exp(0.9 * xg)
+    z = rng.gammavariate(1 / theta, theta)
+    sites.append(
+        [
+            bracket(2.0 * (-math.log(1.0 - rng.random()) / z) ** (1 / 1.8))
+            for _ in range(4)
+        ]
+    )
+slope = fit_gamma_frailty_covariate(sites, x)
+slope.b  # 2.01072
+slope.a  # -1.17168
+slope.loglik  # -393.988
+slope.lr_statistic_slope  # 17.1994
+slope.variance(1.0)  # 2.31415
+```
+
+## 203. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -15838,7 +16436,10 @@ has not been made.
   Foerstner distance is the root of the sum of `ln^2(1 + lambda_i)` over the
   dropped directions, so a dropped direction with `lambda = 0.5` costs 0.41 and
   dropping three of them costs 0.70, which is not small. The mean computed with
-  the truncated covariance is not an optimal low-rank mean, and the preconditioned
+  the truncated covariance is optimal only among low-rank updates of the prior
+  covariance; below the number of eigenvalues above one it can be much worse than
+  the best rank-`r` map, and from that order on it is never worse (section 200).
+  The preconditioned
   Hessian squares the conditioning of the whitened forward map, so eigenvalues
   near 1e-15 of the largest are rounding zeros, not information.
 - A constant-bias model fitted to a drifting sensor is overconfident, not just
@@ -16389,3 +16990,105 @@ has not been made.
   of the lifetime, or a probability near 1 the maximum can run to the boundary
   (reported, with no covariance) and the standard errors of a free table are
   wide; the parameters are refused when the order condition fails.
+- A lognormal input is not integrated exactly by the sparse grid even for a
+  model that is a low-degree polynomial in the input itself: the exactness is
+  in the log. Compare two or three levels, and expect the error to grow with
+  `r s` for a power `r` of an input with log spread `s`.
+- The raw moments of a beta rule hide the loss of accuracy that occurs when
+  `beta` is much smaller than `alpha` (nodes crowding near 1), because the law
+  sits near its mean there; check the variance of the rule (the second number
+  of `beta_rule_moment_error`). The loss is one-sided: the mirrored pair is
+  accurate. Shapes outside `1e-3` to `1e5` are refused as a conservative
+  choice, and a `BetaPosterior` with equal ends is the constant.
+- A generalized pivotal interval has no coverage guarantee for a difference of
+  mean squares or a ratio, and it is random: report `draws` and the Monte
+  Carlo standard error of each end next to it. The upper end of a ratio with a
+  part variance on few degrees of freedom is long-tailed, so a larger `draws`
+  moves it by a visible amount.
+- Truncating the component pivots at zero inside the gauge variance and the
+  ratios matches the point estimates but, in the simulations of this
+  package, covered less than the combination without truncation when the
+  operator variance was small (0.92 to 0.96 against 0.94 to 0.96), and every
+  miss was at the lower end (the true value below it in 0.05 to 0.07 of the
+  studies, above the upper end in at most 0.001): read the upper end as the
+  conservative one and the lower end as not a one-sided bound at its nominal
+  level. Do not read the three ratios as three independent intervals, they are
+  monotone functions of one another.
+- The three efficiency factors differ; quote the smallest, not the harmonic
+  mean, when a particular kind of comparison matters. A factor of zero makes
+  only the contrasts that load that eigenspace inestimable: in a design whose
+  blocks are the rows of a grid, pairs in one row are still compared.
+- Partial balance is a statement about labelled treatments. Exchanging the
+  labels of two cells of a rectangular design can break it, and the check names
+  a pair whose concurrence differs from the most common one of its class; when
+  fewer than half of the pairs of a class keep their concurrence the rule
+  cannot tell which side was changed. A relabelling by a symmetry of the
+  scheme (a row swap of the grid) keeps the design valid.
+- The pair stored in `offending_pair` is the smallest deviating pair over all
+  classes, so it can come from a class without a majority while another class
+  has one; read the per-class messages in `violations` when the classes differ.
+- The three log-likelihoods must be maxima: the stacked maximum cannot exceed
+  the sum of the separate maxima and the null maximum cannot exceed the full
+  one. A value that violates this by more than rounding (`1e-9` relative) means
+  that an optimiser stopped early, and `stacked_lr_test` raises instead of
+  clamping it.
+- The estimate `r_m` of the odds is biased upward in small samples (1.48
+  against 1.2 at `n = 40` with half of the rows missing and `m = 5` in the
+  worked model, from this run's 300 replicates; 1.41 in the reviewer's 3000),
+  and the `F` law ignores its uncertainty. The test is conservative at half
+  missing: the reviewer's 3000-replicate run (own code) rejected 0.038 (error
+  0.0035) of true nulls at nominal 0.05 at `n = 40`, `m = 5`, against 0.0333 in
+  this run's 300. Check the size by simulation for a small sample, and treat a
+  very large `r_m` as a sign that the imputation model carries most of the
+  information.
+- A sample with nearly collinear columns is refused alike by `fit_common_mean`
+  and `impute_normal_rows` (smallest squared correlation pivot at most
+  `1e-12`), not accepted on rounding luck.
+- The design is a least-squares fit on the grid you give it, to a target that
+  includes the delay and the low-pass; a small residual says the filter follows
+  that target, not that the response is right between grid points or above the
+  cutoff. Anything the low-pass removes comes back as bias (a 200 Hz component
+  that the 130 Hz cutoff removes gives an rms bias of 0.235 against 0.0054 in
+  band in the example), so choose the cutoff from the band of the signal.
+- A sensor zero near the unit circle does not stop the design, and a zero on
+  the circle between grid points is not even noticed: without a low-pass the
+  relative residual rises toward one (0.891 on 120 midpoints, 0.973 on 1200 at
+  radius 0.999), and the noise gain rises on a fine grid (5.99, 13.2, 16.1 on
+  1200 midpoints at radii 0.9, 0.99, 0.999) but not on a coarse one (11.3 then
+  7.26 on 120). Read `relative_residual` as well as `noise_gain`, for the grid
+  you use. The covariance of the taps is the first-order statement for small
+  parameter uncertainty and the sensor parameters are taken independent of the
+  data noise.
+- A fractional delay cannot be followed near `pi`, where a real response has no
+  phase: on an exactly invertible sensor (order 16, 64 midpoints) the relative
+  residual is 5e-31 at `d = 3` and 0.0725 at `d = 3.5`; use a low-pass that is
+  small near `pi` (0.0021 with a Butterworth cutoff of 2.0, exponent 8). The
+  in-band `rms_bias` of the example is the Butterworth passband droop at 90 Hz,
+  not a fit error, and the budget is the expected error only when given the
+  noise-free record.
+- The best rank-`r` map and the best rank-`r` update are different estimators with different risks, and the update is not the safer one: below the number of `delta_i^2` above one its risk carries `delta_i^6` and can be much larger (62.6 against 7.88 at order 1 in the example of the section; 3401 against 31 on the 8 x 8 test problem), although it is not always larger below that order (9.93 against 10.59 for `delta^2 = (5, 1.05, 0.9, 0.89, 0.88, 0.87)`), so compare the two risks of `risk_table()` instead of relying on the `under_resolved` flag.
+- The risk is an average over the prior and the noise of the model in the norm of the posterior precision. It is not the error for one data set, and a map that is optimal for the prior given is not optimal for another prior. When two `delta_i` are equal the map at a rank that splits the tie depends on the eigensolver, while the risk does not.
+- A shared reading error is not the same as independent errors of the same
+  total variance: it makes the readings of a lot err together, which raises the
+  probability that the whole lot is accepted and, for three items, nearly
+  doubled the consumer's risk in the worked example (0.00948 against 0.00487).
+  Do not fold a calibration error into the per-item error of
+  `lot_risks_nonnormal`; give it as `common_error`.
+- `common_error` is a zero-mean law. A known bias of the instrument is not a
+  common error: move the acceptance limits by it instead. The reported
+  `common_tail_mass` is the mass of the law left out of the grid, a bound on the
+  truncation error only; for a heavy-tailed common error (Student-t with 2.5
+  degrees of freedom) the panel quadrature error of the default grid, about
+  1e-10, is 1000 times larger. `halving_difference` is an estimate of the
+  discretisation error and not a bound, so set `halving=True` when the item
+  error is rectangular or the common error has heavy tails.
+- The default `lot_global_risks` has a 25 % relative error on the consumer's
+  risk of three items with guard bands (0.000278 against 0.000369 at
+  `rho = 0.5`, error sd 0.25 and error correlation 0.36), with an error estimate
+  of 7.4e-3 that does cover it; raise `max_evaluations` (4,000,000 agrees with
+  the shared-error route to 1.7e-9) before trusting a small consumer's risk
+  from it.
+- A fit with `converged = False` is not a fit with a large standard error: a score is not small, the information is not positive definite or the variance sits at an edge of `[1e-5, 1e3]`. Read `notes` before using `theta`. When all the records of a group are alike and the groups differ completely, the likelihood keeps rising with the variance and the estimate runs to the edge.
+- The inverse Gaussian and the gamma frailty with the same variance give nearly the same likelihood for a small `theta` (their transforms differ by `-theta^2 H^3 / 6` in the logarithm), so a log-likelihood difference between the two fits is a description of one data set, not evidence for a law; the models are not nested and `compare_frailty_laws` makes no test.
+- The slope of a covariate-dependent variance is identified only when the covariate varies across the groups, and `a` is the log variance at `x = 0`: centre the covariate. Only the gamma law has a covariate-dependent variance here. In the block the fitted slope 2.01 and `variance(1.0)` 2.31 are from one seed and sit 1.8 standard errors above the simulated 0.9 and 1.23; over 100 sets of the same design the mean slope was 1.131 (Monte Carlo error 0.058) against 0.9 (seed 4242), so a slope estimate at 50 groups of four records is biased upward by about 0.23 (about 4 Monte Carlo errors; the standard error was calibrated, 0.576 against 0.559) and should not be read to better than that.
+- The marginal likelihood is refused for groups of about 10 or more interval records on checks every 0.5 (and the gamma one for about 7), however small the data set: split large lots or merge intervals.
