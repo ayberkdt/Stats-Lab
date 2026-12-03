@@ -8639,7 +8639,554 @@ allowance, and the seeded study in the tests puts the same comparison over 24
 records. The smoother, the variance estimates and their intervals, and the
 likelihood of codes are recorded as [EQ-MEAS-INST-030] to [EQ-MEAS-INST-034].
 
-## 116. How the numbers in this guide are checked
+## 116. Priors other than normal-inverse-gamma and nonlinear Bayesian propagation
+
+The conjugate normal-inverse-gamma family fixes the shape of the prior of the
+standard deviation. `scale_prior_posterior` keeps a flat prior on the mean of
+normal readings and accepts a prior `pi(sigma)` of another shape:
+`half_normal_prior(scale)`, `half_cauchy_prior(scale)`, `uniform_prior()` and
+`log_uniform_prior()`, each optionally truncated to `[lower, upper]`. The mean
+is integrated out of the likelihood, which leaves
+`p(sigma | x) ~ pi(sigma) sigma^-(n-1) exp(-S / (2 sigma^2))`, and given
+`sigma` the mean is `N(xbar, sigma^2 / n)`; the posterior of the mean is a scale
+mixture of normal laws, integrated numerically over `log sigma`. The result
+has `cdf`, `pdf`, `quantile`, the equal-tail `interval`, `sample`, the
+standard deviation and the expectation. A moment that does not exist is
+`None`: with a prior that falls like `sigma^-k` the mean exists for
+`n + k > 3` and the standard deviation for `n + k > 4` (uniform `k = 0`,
+log-uniform `k = 1`, half-Cauchy `k = 2`, half-normal and any bounded prior
+have every moment), and an improper posterior (`n + k <= 2`) is refused.
+
+The log-uniform prior `1 / sigma` is the reference prior of the Type A
+evaluation: the mixture is then exactly the `t` law with `n - 1` degrees of
+freedom, and the five readings below give the standard deviation 0.0230651 of
+`mean_posterior`. A uniform prior on `sigma` costs one degree of freedom
+(`t` with `n - 2`, closed form `power_prior_posterior(readings, 0.0)`), and the
+half laws pull the deviation toward the stated scale.
+
+`propagate_quadrature` gives the posterior of `Y = f(X_1, X_2)` for one or two
+independent inputs, each with such a posterior. The mean and the standard
+deviation are Gauss-Legendre sums on the grid `x = xbar + s sinh(w)` (for a
+linear `f` they equal the linear propagation of the posterior moments), and
+the distribution function is built from cells of exact posterior mass, giving
+the shortest coverage interval. They are `None` unless every input has a finite
+variance; a nonlinear `f` can still have infinite moments, which the
+quadrature does not detect. `propagate_sampling` draws from the input
+posteriors for any number of inputs and returns batch standard errors, and
+`coverage_study` repeats the whole procedure on simulated readings of a fixed
+truth to report how often the interval contains `f(truth)`.
+
+```python
+from probstat.uq import (
+    half_cauchy_prior,
+    half_normal_prior,
+    log_uniform_prior,
+    propagate_quadrature,
+    propagate_sampling,
+    scale_prior_posterior,
+    uniform_prior,
+)
+
+readings = [10.03, 9.98, 10.05, 10.01, 9.96]
+reference = scale_prior_posterior(readings, log_uniform_prior())
+flat = scale_prior_posterior(readings, uniform_prior())
+normal = scale_prior_posterior(readings, half_normal_prior(0.05))
+cauchy = scale_prior_posterior(readings, half_cauchy_prior(0.05))
+other = scale_prior_posterior([2.1, 1.9, 2.05, 2.2, 1.95], half_normal_prior(0.2))
+product = propagate_quadrature(lambda a, b: a * b, [normal, other])
+drawn = propagate_sampling(lambda a, b: a * b, [normal, other], 20000, 3)
+
+reference.standard_deviation  # 0.0230651
+flat.standard_deviation  # 0.032619
+normal.standard_deviation  # 0.0208023
+cauchy.standard_deviation  # 0.0222421
+normal.interval(0.95)[0]  # 9.96386
+normal.interval(0.95)[1]  # 10.0481
+product.mean  # 20.4122
+product.standard_deviation  # 0.722557
+product.interval[0]  # 18.9453
+product.interval[1]  # 21.8802
+drawn.mean  # 20.4085
+drawn.standard_deviation  # 0.724129
+```
+
+The scale priors, the posterior of the mean and the propagation of an
+output posterior are recorded as [EQ-MEAS-GUM-060] to [EQ-MEAS-GUM-065].
+
+## 117. Unbalanced nested layouts by REML and operators in a destructive layout
+
+The ANOVA estimators of a nested study need the same number of readings in
+every cell. When parts are lost, operators read different numbers of parts or a
+batch yields fewer readings, `fit_nested_reml` estimates the variance
+components by restricted maximum likelihood instead. It accepts a two-stage
+array `y[i][k]` (group `i`, reading `k`; the groups can be operators, batches or
+days) or a three-stage array `y[i][j][k]` (cell `j` of group `i`, for example the
+parts of an operator), with any number of readings per cell and cells per
+group. The restricted likelihood is the likelihood integrated over the general
+mean; it is evaluated group by group without forming the covariance matrix
+(`nested_restricted_loglik`), and the variances are found by Fisher scoring on
+their logarithms with the expected REML information (`nested_score_information`).
+A variance whose maximum lies at zero is reported in `boundary` and has no
+interval, and the intervals of the others are conditional on it. The intervals
+are Wald intervals on the log scale, `v * exp(+- z se)`, with `se` from the
+inverse information; they are large-sample statements. For a balanced layout
+whose ANOVA estimates are positive the fit equals the ANOVA estimators
+(relative difference about 1e-15) and its standard errors equal the exact
+standard deviations of those estimators, which is how the code was checked
+besides a dense exact evaluation of the likelihood.
+
+The intervals depend on the number of groups. In 200 simulated two-stage
+studies with 12 groups the 95 % intervals covered 0.97 and 0.96, but with
+three stages and 8 groups the interval of the cell variance covered every time
+and the group variance, resting on few groups, sometimes sat on the boundary;
+in the example below the group variance interval runs from 2.5e-8 to
+about 13 000, which says that five groups cannot bound it. The total variance has
+a better-behaved interval (0.19 to 0.87). A destructive layout with one
+operator is the two-stage case with batches as groups: the group variance is
+the batch variance and the repeatability is the part and repeatability sum, as
+before.
+
+`destructive_operator_study` handles operators crossed with batches in a
+destructive layout: each of `o` operators reads `n` different parts of each of
+`b` batches, each part once. The mean squares of the two-way layout estimate
+`sigma_O^2 = (MS_O - MS_OB) / (n b)`, `sigma_B^2 = (MS_B - MS_OB) / (n o)`,
+`sigma_OB^2 = (MS_OB - MS_W) / n` and the within sum `sigma_w^2 = MS_W` (negative
+values are reported as computed). The part-to-part variation inside a batch and
+the repeatability enter only through `sigma_w^2`, so they cannot be separated:
+without a repeated study of the same gauge `identifiable` is false and the
+repeatability is bounded by `[0, MS_W]`; with a repeated mean square and its
+degrees of freedom the repeatability is that mean square and the part variance
+is `MS_W` minus it. The formulas are derived here (EQ-MEAS-MSA-040 to
+EQ-MEAS-MSA-044) and checked against exact rational algebra, dense projection
+matrices and seeded simulation.
+
+```python
+from probstat.measurement import destructive_operator_study, fit_nested_reml
+
+readings = [
+    [[9.7, 9.8], [10.3, 9.9, 10.1], [9.0]],
+    [[10.2, 10.2], [10.2, 10.3]],
+    [[10.5, 10.3, 10.6], [9.4, 9.2], [10.9, 11.4], [9.6, 9.7]],
+    [[9.3, 9.1], [10.0, 9.7]],
+    [[10.1, 10.0], [10.9, 11.1], [10.4]],
+]
+layout = [
+    [[5.1, 5.4, 5.0], [6.0, 5.7, 6.2], [4.6, 4.9, 4.4]],
+    [[5.3, 5.6, 5.2], [6.4, 6.1, 6.3], [4.8, 5.1, 4.7]],
+    [[4.9, 5.2, 5.1], [5.9, 6.2, 5.8], [4.5, 4.7, 4.6]],
+]
+
+fit = fit_nested_reml(readings)
+destructive = destructive_operator_study(
+    layout, repeated_mean_square=0.03, repeated_dof=12
+)
+
+fit.estimates[0]  # 0.0181163
+fit.estimates[1]  # 0.362591
+fit.estimates[2]  # 0.0269947
+fit.lower[0]  # 2.54901e-08
+fit.upper[0]  # 12875.6
+fit.lower[2]  # 0.01287
+fit.upper[2]  # 0.0566211
+fit.total  # 0.407702
+fit.total_interval[0]  # 0.190978
+fit.total_interval[1]  # 0.870367
+fit.mean  # 10.025
+destructive.components["operator"]  # 0.0238889
+destructive.components["batch"]  # 0.47784
+destructive.components["interaction"]  # -0.012284
+destructive.components["within"]  # 0.0396296
+destructive.part  # 0.00962963
+destructive.repeatability  # 0.03
+destructive.identifiable  # True
+```
+
+The restricted likelihood, its score and information and the destructive
+layout with operators are recorded as [EQ-MEAS-MSA-040] to [EQ-MEAS-MSA-044].
+
+## 118. Partially balanced incomplete blocks and inter-block recovery
+
+When a balanced incomplete block design needs more blocks than the experiment
+can afford, a group divisible design with two associate classes is the next
+step: `m n` treatments in `m` groups of `n`, two treatments of one group
+together in `lambda_1` blocks and two of different groups in `lambda_2`
+blocks. `check_group_divisible` verifies this by counting every pair and
+lists each failed condition; `transversal_group_divisible(n, m)` builds the
+design from the lines `a + g c` of a plane of prime order `n` (`lambda_1 = 0`,
+`lambda_2 = 1`, `b = n^2`), and `cyclic_group_divisible(m, n, base_blocks)`
+develops base blocks modulo `m n` and keeps the result only if the counting
+check passes. The information matrix has two nonzero eigenvalues, so there are
+two efficiency factors, one for contrasts within groups and one for contrasts
+between groups; the harmonic mean over all contrasts is `design.efficiency.average`.
+With `lambda_1 = lambda_2` both equal `lambda v / (r k)` and the results are
+those of a balanced design [EQ-MEAS-DOE-070] to [EQ-MEAS-DOE-072].
+
+`analyze_ibd_intrablock` analyses any connected incomplete block design, with
+blocks of unequal size, by the reduced normal equations `C tau = Q`
+[EQ-MEAS-DOE-073]. It uses only the differences within blocks. The block
+totals carry further information on the treatments when the block effects are
+random. `analyze_ibd_combined` writes the model as a within-block part plus the
+block means weighted by `k_j / (1 + k_j rho)` with `rho` the ratio of the block
+variance to the error variance [EQ-MEAS-DOE-074], and estimates `rho` by
+restricted maximum likelihood [EQ-MEAS-DOE-075] or takes it as given. A large
+`rho` gives the intra-block estimate (the difference falls like `1 / rho`), and
+`rho = 0` the pooled fit. The ratio is estimable only if the block means leave
+a residual (`b` above the rank of the block-mean matrix; more blocks than
+treatments for a connected equal-block design). The standard errors are
+conditional on the estimated ratio, and the combined estimate also works when
+the treatments are not connected through the blocks. `ibd_recovery_study` runs
+a seeded comparison of the two estimators against the exact variances
+[EQ-MEAS-DOE-076]; a combined estimate with an estimated ratio is not always
+better than the intra-block one in a single data set, and its gain is larger
+the smaller the block variance.
+
+```python
+import random
+
+from probstat.design import (
+    analyze_ibd_combined,
+    analyze_ibd_intrablock,
+    cyclic_group_divisible,
+    ibd_recovery_study,
+    transversal_group_divisible,
+)
+
+design = cyclic_group_divisible(3, 2, [(0, 1, 3), (0, 1, 4)])
+params = design.parameters
+eff = design.efficiency
+plane = transversal_group_divisible(5, 3)
+
+rng = random.Random(2)
+tau = (0.0, 0.5, 1.0, -0.3, 0.2, 0.1)
+shift = [rng.gauss(0.0, 1.0) for _ in design.blocks]
+y = [
+    [tau[t] + shift[j] + rng.gauss(0.0, 1.0) for t in block]
+    for j, block in enumerate(design.blocks)
+]
+intra = analyze_ibd_intrablock(design.blocks, y, range(6))
+combined = analyze_ibd_combined(design.blocks, y, treatments=range(6))
+study = ibd_recovery_study(
+    design.blocks,
+    tau,
+    sigma=1.0,
+    block_sigma=1.0,
+    contrast=[1, -1, 0, 0, 0, 0],
+    replications=60,
+    seed=5,
+    treatments=range(6),
+)
+
+params.lambda1  # 4
+params.lambda2  # 2
+eff.within_group  # 0.888889
+eff.between_groups  # 0.666667
+eff.average  # 0.784314
+plane.parameters.b  # 25
+plane.efficiency.average  # 0.7
+intra.effects[1] - intra.effects[0]  # -0.373126
+intra.se_difference(0, 1)  # 0.949833
+combined.block_variance_ratio  # 0.315159
+combined.effects[1] - combined.effects[0]  # -0.363888
+combined.se_difference(0, 1)  # 0.868886
+study.theory_intra  # 0.4375
+study.theory_known_ratio  # 0.40404
+```
+
+## 119. Steady-state delay and limits designed with an estimated autocorrelation
+
+Section 105 gave the delay of a chart after `tau` in-control readings when the
+readings are AR(1). Two questions were left. The first is the delay when the
+change comes after a very long in-control run, which is the number a
+long-running monitor needs. Given no signal so far, the pair of the chart
+statistic and the last noise value follows the quasi-stationary law of the
+in-control chain, the left Perron eigenvector of the Nystroem matrix of section
+105, and the steady-state delay is the mean delay from that law
+(`ewma_steady_delay_ar1`, `cusum_steady_delay_ar1`, and the versions for a chart of
+prediction errors, `ewma_residual_steady_delay` and `cusum_residual_steady_delay`).
+For the design below it agrees with the delay after five in-control
+readings to within 0.002 readings; the residual chart at `phi = 0` gives the steady-state delay
+of independent readings, a number the library did not offer before.
+
+The second question is that `phi` is not known. A limit designed with a
+`phi_hat` from a Phase I record of `n` readings gives an in-control run length
+`A(phi_hat)` that is a random number: the sample lag-one autocorrelation is
+taken as normal with variance `(1 - phi^2) / n` (`lag_one_estimate_law`), and
+`ewma_estimated_phi_study` and `cusum_estimated_phi_study` average the run length
+obtained at the true `phi` over that law by Gauss-Hermite quadrature. The mean
+exceeds the target and the spread is wide; the estimator of a short record is
+biased downward, and the bias is an argument of the law, not computed.
+`ewma_limit_correction` and `cusum_limit_correction` return the constant added to
+the designed limit so that the mean run length, or the mean false-alarm rate,
+equals the target; it depends on a planning `phi` and on `n`, and it does not
+guarantee one chart.
+
+```python
+from probstat.measurement import (
+    ewma_delay_ar1,
+    ewma_estimated_phi_study,
+    ewma_limit_correction,
+    ewma_limit_for_arl_ar1,
+    ewma_residual_steady_delay,
+    ewma_steady_delay_ar1,
+    lag_one_estimate_law,
+)
+
+grid = {"n_states": 10, "n_z": 8, "quad": 24, "z_span": 4.0}
+steady = ewma_steady_delay_ar1(0.2, 2.0, phi=0.5, shift=1.0, n_states=16, n_z=14)
+after_five = ewma_delay_ar1(
+    0.2, 2.0, phi=0.5, shift=1.0, change_time=5, n_states=16, n_z=14
+)
+independent = ewma_residual_steady_delay(0.2, 2.0, phi=0.0, shift=1.0)
+residual = ewma_residual_steady_delay(0.2, 2.0, phi=0.5, shift=1.0)
+law = lag_one_estimate_law(0.4, 100)
+width_independent = ewma_limit_for_arl_ar1(0.2, 100.0, phi=0.0, **grid)
+width_design = ewma_limit_for_arl_ar1(0.2, 100.0, phi=0.4, **grid)
+study = ewma_estimated_phi_study(0.2, target_arl=100.0, phi=0.4, n_readings=100, **grid)
+shift = ewma_limit_correction(
+    0.2, target_arl=100.0, phi=0.4, n_readings=100, n_law=5, **grid
+)
+
+steady  # 6.02717
+after_five  # 6.02581
+independent  # 5.33830
+residual  # 9.66130
+law  # (0.4, 0.0916515)
+width_independent  # 2.36054
+width_design  # 3.10531
+study.mean_arl  # 108.487
+study.std_arl  # 40.6465
+study.quantile_arls[0]  # 61.6597
+study.quantile_arls[2]  # 183.451
+study.mean_rate  # 0.0103084
+shift  # -0.0492142
+```
+
+The equations are recorded as [EQ-MEAS-QC-060] to [EQ-MEAS-QC-063].
+
+## 120. Conformity of a bivariate measurand with an elliptical or polygonal region
+
+A tolerance on a point in the plane is often not a box: a positional tolerance
+is a circle or an ellipse about the nominal point, and a bound on a sum or a
+difference of two quantities cuts a polygon. With a normal process
+`q ~ N(mu, Sigma_q)` and a reading `y = q + e`, `e ~ N(0, Sigma_e)`, the item
+conforms when `q` is in a region `T` and is accepted when `y` is in a region
+`A`; `ConvexPolygon` and `Ellipse` describe such regions, and
+`region_probability` gives the probability that a bivariate normal vector is in
+one, as a one-dimensional integral over the first coordinate of the marginal
+density times the conditional probability of the section of the region (for an
+ellipse after the substitution `x = c + a sin(theta)`). For a rectangle every
+result equals the box code of section 107 to rounding.
+
+`region_specific_risk` gives, for one reading, the posterior of the true value,
+the probability that it is in `T` and the specific risks of accepting
+(`1 - P(q in T | y)`) and of rejecting (`P(q in T | y)`). `region_global_risks`
+gives the global consumer's and producer's risks of the rule "accept when the
+reading is in `A`": `P(accept and conform)` is the integral over `A` of the
+density of the reading times the specific conformance probability, so the cost
+grows with the area of `A` in standard deviations and falls with the
+posterior spread.
+
+`guard_banded_region` shrinks `T` about its centre (centroid for a polygon) by
+one factor until the largest specific consumer's risk on the boundary of the
+shrunk region equals a target. The block below uses an ellipse tolerance with
+semi-axes 1.0 and 0.6 tilted by 0.4 radians, a correlated process and error,
+and a target of 0.01 for the specific consumer's risk. Without a guard band the
+global consumer's risk is 1.36 % and the producer's 2.72 %; with the band
+(scale 0.7645) the consumer's risk falls to 0.027 % and the producer's rises
+to 17.2 %.
+
+```python
+from probstat.risk import (
+    ConvexPolygon,
+    Ellipse,
+    guard_banded_region,
+    region_global_risks,
+    region_probability,
+    region_specific_risk,
+)
+
+mean = (0.1, 0.05)
+process = ((0.16, 0.03), (0.03, 0.09))
+error = ((0.01, 0.002), (0.002, 0.0064))
+tolerance = Ellipse((0.0, 0.0), 1.0, 0.6, 0.4)
+window = ConvexPolygon(((-0.9, -0.5), (0.8, -0.6), (1.0, 0.3), (0.0, 0.7)))
+region_probability(tolerance, mean, process)  # 0.91612
+region_probability(window, mean, process)  # 0.843635
+reading = region_specific_risk(
+    (0.8, 0.3), tolerance, error, prior_mean=mean, prior_covariance=process
+)
+reading.conform_probability  # 0.962703
+reading.consumer_risk  # 0.0372966
+plain = region_global_risks(tolerance, tolerance, mean, process, error)
+plain.consumer_risk  # 0.0135577
+plain.producer_risk  # 0.0272127
+band = guard_banded_region(tolerance, mean, process, error, 0.01)
+band.scale  # 0.764543
+band.boundary_risk  # 0.01
+banded = region_global_risks(tolerance, band.region, mean, process, error)
+banded.consumer_risk  # 0.00027477
+banded.producer_risk  # 0.172278
+banded.conditional_consumer_risk  # 0.000369257
+```
+
+The region probability, the specific and global risks and the guard band
+are recorded as [EQ-MEAS-CONF-050] to [EQ-MEAS-CONF-053].
+
+## 121. A Brownian drift read with noise and replacement at an age
+
+The Brownian model of the error of an instrument read without noise
+(`fit_brownian_drift`) overstates the diffusion when the calibration readings
+carry noise: the increments of noisy readings are negatively correlated and
+their variance contains `2 r`. `fit_noisy_brownian` fits the drift `mu`, the
+variance rate `sigma^2` and the noise variance `r` by maximum likelihood from
+the innovations of a Kalman filter started at the first reading of every
+history. Given the ratio `r / sigma^2` the drift is a weighted least-squares
+solution and `sigma^2` a weighted mean square, so only the ratio is searched.
+With `noise_variance=0.0` the result is the noise-free fit. The ratio is weakly
+identified by a few increments: a zero estimate of `r` is reported as
+`boundary == "noise_zero"` and equals the noise-free fit, and data without a
+random-walk component are labelled `"search_limit"`. The fit also returns the
+filtered state (mean and variance of the error at the last reading of every
+history), and `filtered_stay_probability` averages the two-barrier stay
+probability of `brownian_stay_probability` over that state, counting the part
+of the state that is already outside the limits as zero.
+
+When an instrument is adjusted at an age `T` or when it is found out of
+tolerance, whichever comes first, the adjustments are renewal points and the
+long-run cost per unit time is the expected cost of a cycle over its expected
+length (a classical renewal-reward result, checked here by simulation).
+`AgeReplacementCosts` holds the replacement cost, the extra cost of a failure,
+the downtimes after a preventive and a failure replacement and a downtime cost
+rate; `age_replacement_cost_rate` evaluates the rate for a Weibull time to
+out-of-tolerance and `optimal_replacement_age` finds the age that minimizes
+it, or reports run to failure (`finite_minimum` false and an infinite age) when
+no finite age is better, as for a non-increasing hazard or without a failure
+cost. The age is a recommendation for a person to review.
+
+```python
+from probstat.measurement import (
+    AgeReplacementCosts,
+    DriftHistory,
+    age_replacement_cost_rate,
+    filtered_stay_probability,
+    fit_brownian_drift,
+    fit_noisy_brownian,
+    optimal_replacement_age,
+    simulate_age_replacement,
+)
+
+histories = [
+    DriftHistory(
+        (0.0, 0.4, 1.1, 1.5, 2.4, 3.0, 3.6, 4.1, 4.9),
+        (0.235, -0.271, -0.333, -0.284, -0.926, -0.746, -1.453, -1.013, -0.697),
+    ),
+    DriftHistory((0.0, 0.9, 2.0, 2.6), (0.01, 0.005, 0.115, 0.566)),
+    DriftHistory(
+        (0.0, 0.5, 1.0, 1.7, 2.2, 3.1, 3.5, 4.4),
+        (-0.039, -0.14, 0.373, 0.27, 0.514, 0.833, 1.281, 1.385),
+    ),
+    DriftHistory(
+        (0.0, 0.6, 1.3, 2.1, 2.5, 3.3),
+        (0.039, -0.454, -0.343, -0.105, -0.101, -0.152),
+    ),
+]
+free = fit_brownian_drift(histories)
+fit = fit_noisy_brownian(histories)
+free.sigma2  # 0.20065
+fit.sigma2  # 0.124831
+fit.noise_variance  # 0.0217663
+fit.drift  # 0.0636099
+state = fit.states[2]
+state.mean  # 1.362
+state.variance  # 0.0186212
+filtered_stay_probability(
+    1.0, fit.drift, fit.sigma, -2.0, 2.0, state.mean, state.variance
+)  # 0.880074
+filtered_stay_probability(
+    1.0, free.drift, free.sigma, -2.0, 2.0, 1.385, 0.0
+)  # 0.799211
+costs = AgeReplacementCosts(2.0, 10.0, 0.2, 0.8, 1.5)
+best = optimal_replacement_age(5.0, 3.0, costs)
+best.age  # 2.33596
+best.cost_rate  # 1.32348
+best.run_to_failure_rate  # 2.50717
+age_replacement_cost_rate(3.0, 5.0, 3.0, costs)  # 1.39614
+simulate_age_replacement(
+    best.age, 5.0, 3.0, costs, n_cycles=100000, seed=3
+).cost_rate  # 1.3287
+```
+
+The noisy Brownian likelihood and fit, the averaged stay probability and
+the age-replacement cost rate are recorded as [EQ-MEAS-TRC-040] to
+[EQ-MEAS-TRC-044].
+
+## 122. Information about the dynamics and noise of a state-space model
+
+The stacked information of an initial state or an offset treats the transition
+and the noise covariances as known. When the unknowns are in the dynamics
+themselves (a decay factor in `F`, a process variance in `Q`, a noise
+variance in `R`), the readings are not linear in them and the information has
+a trace term as well as a mean term. `StateSpaceParameterModel` holds `F`,
+`Q` and `R` as functions of the parameter vector, with a known observation
+matrix `H` and a known Gaussian prior on the first state, and
+`information(theta, steps, observed)` returns the exact Gaussian information
+`I_ij = sum_t E[dnu_i' S^-1 dnu_j] + 1/2 tr(S^-1 dS_i S^-1 dS_j)` over the
+steps that have a reading. It differentiates the Kalman covariance recursion
+and propagates the second moment of the derivative of the filter mean, so it
+never forms the stacked covariance of all readings; the result equals the
+dense Gaussian information of the stacked readings to rounding error. A step
+without a reading only predicts, so the same call scores any set of reading
+times.
+
+`score` and `log_likelihood` give the gradient and the value of the
+likelihood of one record; at the true parameter the score has mean zero and
+covariance equal to the information. `rank_state_space_designs` then orders
+candidate reading schedules (from `sampling_schedules`), or candidate sensors
+each with its own `H`, by the D criterion (larger `ln det I`) or the A
+criterion (smaller `tr(I^-1)`). The information is local: it is evaluated at
+one parameter value, and the two criteria can choose different schedules.
+
+```python
+from probstat.filtering import (
+    StateSpaceDesign,
+    StateSpaceParameterModel,
+    rank_state_space_designs,
+    sampling_schedules,
+)
+
+model = StateSpaceParameterModel(
+    lambda t: ((t[0],),),
+    lambda t: ((t[1],),),
+    lambda t: ((t[2],),),
+    ((1.0,),),
+    (0.5,),
+    ((1.0,),),
+    3,
+)
+theta = (0.8, 0.5, 0.3)
+info = model.information(theta, 6, (1, 2, 4, 5))
+info[0][0]  # 8.74789
+info[1][2]  # 2.24325
+record = model.simulate(theta, 6, (1, 2, 4, 5), seed=3)
+record[2]  # None
+score = model.score(theta, record)
+score[0]  # -0.806283
+candidates = {
+    "-".join(map(str, s)): StateSpaceDesign(model, s) for s in sampling_schedules(6, 3)
+}
+by_d = rank_state_space_designs(candidates, theta, 6, criterion="D")
+by_a = rank_state_space_designs(candidates, theta, 6, criterion="A")
+by_d[0].name  # '4-5-6'
+by_d[0].d_value  # 2.01407
+by_a[0].name  # '1-5-6'
+by_a[0].a_value  # 5.38913
+len(candidates)  # 20
+```
+
+The differentiated recursion, the information, the score and the design
+ranking are recorded as [EQ-MEAS-DES-060] to [EQ-MEAS-DES-064].
+
+## 123. How the numbers in this guide are checked
 
 Every number the measurement guide quotes comes from a fixture of the oracle
 catalogue, and a contract test (`tests/test_measurement_fixture_coverage.py`)
@@ -9685,3 +10232,77 @@ has not been made.
   deviation; the code likelihood removes that, but its fit of the levels
   `a + b x^2` is a separate function and does not extend to the aging filter,
   which still treats readings as real numbers.
+- A heavy-tailed prior of the standard deviation can leave the posterior of
+  the mean without a variance: a uniform prior needs `n > 4` and a half-Cauchy
+  prior `n > 2` readings, otherwise `standard_deviation` is `None` and the
+  credible interval is the only summary; do not substitute `s / sqrt(n)`. The
+  output moments of `propagate_quadrature` are finite sums, so a nonlinear
+  model with infinite moments (`exp(X)` under a half-Cauchy prior) returns a
+  large number that is an artefact of the truncation; check the model, not
+  the number.
+- The shortest coverage interval of a heavy-tailed output is ill-conditioned:
+  the interval length is flat near its minimum and the ends can move by
+  1e-3 of the width for a change of 2.6e-5 in the distribution function. A
+  prior scale wider than the data also widens the interval: half-Cauchy of
+  scale 1 for a true standard deviation 0.5 covered 0.9775 of 400 simulated
+  data sets (nominal 0.95). The coverage study is one truth, not a guarantee.
+- A REML interval on the log scale is a large-sample statement and its width
+  follows the number of groups at the top: with five groups the group variance
+  has an interval spanning ten orders of magnitude, and in 120 simulated
+  three-stage studies with eight groups one data set in 120 put the group
+  variance at zero. Read the intervals of the top components as "not
+  bounded by this study" when the interval is that wide, and do not report a
+  boundary zero as "no group effect".
+- A destructive layout with operators estimates the within sum
+  `sigma_P^2 + sigma_e^2`, not the repeatability; dividing a component by the
+  total gives shares of the sum, and the operator-by-batch component can be
+  negative (it is reported, not truncated). Supply a repeated study of the same
+  gauge or state the bound.
+- A group divisible design has two efficiency factors; quoting the single
+  factor `lambda v / (r k)` of a balanced design for it is wrong, and the
+  variance of a difference of two treatments mixes both factors unless the two
+  lie in the same group or are group-constant contrasts.
+- The standard error of the combined estimate treats the REML block variance as
+  known, so it is too small when the inter-block stratum has few degrees of
+  freedom; a ratio estimate on the zero boundary reduces the combined estimate
+  to the pooled analysis, which is wrong if blocks do differ.
+- A limit designed with an estimated autocorrelation is not a limit with the
+  target run length: the run length obtained is random, its mean exceeds the
+  target (108.5 for a target of 100, a record of 100 readings and `phi = 0.4`)
+  and its 5 and 95 percent quantiles are 62 and 183. The normal law of the
+  estimate ignores the downward bias of a short record, which moves the mean by
+  about five percent for 200 readings; pass it as `bias` when it is known.
+- The design is a grid solution: for estimates above about 0.7 the default grids
+  give a limit that is off by one to two percent (width 4.23 on (10, 8) against
+  4.17 on (16, 14) at an estimate of 0.8), and quadrature nodes beyond 0.95 are
+  rejected, so a short record with a large `phi` needs a longer record or finer
+  grids.
+- A guard band for a shaped region is one scale of the tolerance region, not a
+  band per component: shrinking a rectangle by a factor is not the same as
+  subtracting `w` from each limit, and the result is not the region of
+  smallest producer's risk for the target (that is a level set of the
+  conformance probability).
+- `region_global_risks` is a nested integral; a very small error covariance
+  against a large acceptance region needs many panels and takes seconds, and
+  `estimate_error=True` costs about eight times as much. The guard-band search
+  assumes that the boundary risk falls as the region shrinks and takes the
+  largest boundary risk from a finite sample refined locally, so it can be
+  slightly low for a region with several sharp corners.
+- Fitting the noise-free Brownian model to readings with noise inflates the
+  diffusion by about `2 r / dt` (a mean variance rate of 0.239 against the true
+  0.09 in 120 seeded sets with `r = 0.04` and a step of 0.5, where the noisy fit
+  gives 0.0795) and shortens the interval. A noise estimate of zero is common
+  for a few increments and means that the data do not separate the two
+  variances, not that there is no noise; give the noise variance from the
+  calibration uncertainty when it is known.
+- The filtered stay probability treats the fitted parameters as known and is
+  too confident for short histories. Replacement at an age with a non-increasing
+  failure rate (shape at most one) or without a failure cost never pays: the
+  result is run to failure, not the edge of a search grid.
+- The information of a parameter in `F`, `Q` or `R` is evaluated at one value
+  and depends on it; a schedule or sensor that is best at the guessed value can
+  lose elsewhere, and the D and A criteria can disagree (`(4, 5, 6)` against
+  `(1, 5, 6)` in the example).
+- `H`, the prior mean and the prior covariance are known: a parameter in `H`
+  is handled by ranking candidate sensors, and a record with too few readings
+  gives a singular matrix (`-inf` for D, `inf` for A) rather than an error.

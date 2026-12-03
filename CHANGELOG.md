@@ -1225,6 +1225,107 @@ the mathematics re-derived.
   `quantization_bias_study` compares it with fitting the rounded values as
   readings. EQ-MEAS-INST-030 to EQ-MEAS-INST-034. The aging model with
   rounded readings is not implemented.
+- Scale priors other than the conjugate one and nonlinear Bayesian propagation
+  of an output posterior (ADR-0244): `scale_prior_posterior`,
+  `power_prior_posterior`, `ScalePrior`, `half_normal_prior`,
+  `half_cauchy_prior`, `uniform_prior`, `log_uniform_prior`,
+  `ScaleMixturePosterior` and `gauss_legendre_rule` in
+  `uq.gum_bayes_scale_priors` (the posterior of the mean of normal readings
+  under a flat prior on the mean and a half-normal, half-Cauchy, uniform or
+  log-uniform prior of the standard deviation as a scale mixture integrated
+  over `log sigma`, with distribution function, quantiles, interval, sampling,
+  moments reported as `None` when they do not exist, and the log-uniform limit
+  equal to the reference `t` law) and `propagate_quadrature`,
+  `propagate_sampling`, `coverage_study`, `shortest_interval`,
+  `PiecewiseLinearCdf`, `OutputPosterior`, `SampledOutput` and `CoverageStudy`
+  in `uq.gum_bayes_nonlinear` (quadrature moments and shortest coverage interval
+  of a nonlinear function of one or two input posteriors, sampling for any
+  number of inputs, and a seeded frequentist coverage study)
+  (EQ-MEAS-GUM-060 to 065), checked against closed `t` and Cauchy laws, a
+  dense two-dimensional grid, the linear propagation of the posterior moments,
+  an exhaustive interval scan, importance and direct sampling within Monte
+  Carlo standard errors.
+- Variance components of unbalanced nested studies and operators in a
+  destructive layout (ADR-0245): `fit_nested_reml`, `nested_restricted_loglik`,
+  `nested_score_information`, `nested_reml_study`, `NestedRemlFit` and
+  `NestedRemlStudy` in `measurement.msa_unbalanced_nested` (restricted maximum
+  likelihood of two-stage and three-stage layouts with any numbers of readings
+  and cells, by Fisher scoring on the log variances with the expected REML
+  information, boundary estimates reported without interval, Wald intervals on
+  the log scale, equal to the ANOVA estimates and their exact variances for a
+  balanced layout) and `destructive_operator_study`,
+  `simulate_destructive_operator_study`, `DestructiveOperatorStudy` and
+  `DestructiveOperatorSimulation` in `measurement.msa_destructive_operators`
+  (expected mean squares and moment estimators for operators crossed with
+  batches and parts nested in batches, the part and repeatability components
+  separated only by a repeated study) (EQ-MEAS-MSA-040 to 044), checked
+  against the dense restricted likelihood in exact rational arithmetic, dense
+  projection matrices and seeded simulation.
+- Partially balanced incomplete blocks and inter-block recovery in
+  `design.partially_balanced_blocks`: group divisible designs with two
+  associate classes (transversal and cyclic constructions verified by counting
+  concurrences, the information matrix and its two efficiency factors, equal to
+  the balanced results when the two concurrences are equal), the intra-block
+  analysis of any connected incomplete block design with blocks of unequal
+  size, and the combined estimate that recovers inter-block information with
+  the block variance ratio estimated by REML, equal to the dense generalized
+  least-squares solution at the estimated ratio to 1.3e-14, with a seeded
+  comparison of the variances (ADR-0246, EQ-MEAS-DOE-070 to -076).
+- **Steady-state delay and estimated autocorrelation for charts under AR(1)
+  readings** (experimental, ADR-0247). New module
+  `measurement.monitor_steady_ar1`: `ewma_steady_delay_ar1` and
+  `cusum_steady_delay_ar1` give the limit of the conditional expected delay for
+  a change after a very long in-control run, as the mean delay under the
+  quasi-stationary law of the in-control chain (left Perron vector by power
+  iteration, derived here), and `ewma_residual_steady_delay` and
+  `cusum_residual_steady_delay` the same for a chart of one-step prediction
+  errors, which at zero autocorrelation is the steady-state delay of independent
+  readings. `lag_one_estimate_law`, `ewma_limit_for_arl_ar1`,
+  `cusum_limit_for_arl_ar1`, `ewma_estimated_phi_study` and
+  `cusum_estimated_phi_study` give the distribution of the in-control run length
+  when the limit is designed with an autocorrelation estimated from a Phase I
+  record (mean, standard deviation, quantiles and false-alarm rate by
+  Gauss-Hermite quadrature over the sampling law of the estimate), and
+  `ewma_limit_correction` and `cusum_limit_correction` the additive correction
+  of the limit that makes the mean run length or the mean false-alarm rate equal
+  the target (EQ-MEAS-QC-060 to 063). The results equal the extrapolated
+  Brook-Evans chain at zero autocorrelation, the conditional delay after 150
+  readings, a Simpson solution for the Shewhart chart and seeded simulations
+  within the Monte Carlo error. The two-sided CUSUM, a joint estimate of the
+  baseline with the autocorrelation and a correction that depends on the
+  estimate are not implemented.
+- Conformity of a bivariate measurand with an elliptical or polygonal tolerance
+  and acceptance region in `probstat.risk.conformity_regions`:
+  `ConvexPolygon`, `Ellipse`, `region_probability` (a one-dimensional integral
+  of conditional normal probabilities, equal to the box rule for a rectangle at
+  1e-10), `region_specific_risk`, `region_global_risks` (nested integral over
+  the acceptance region) and `guard_banded_region` (the tolerance region
+  shrunk about its centre until the largest specific consumer's risk on the
+  boundary meets a target), checked against a closed form for a circle, fan
+  and polar quadratures, the lot risks at `k = 2`, FX-14-GLOBAL-RISK and
+  FX-14-SPECIFIC-RISK and seeded simulation (ADR-0248).
+- A Brownian drift read with noise and replacement at an age
+  (`measurement.oot_noisy_replacement`, ADR-0249): the log-likelihood of noisy
+  readings from the innovations of a Kalman filter (equal to the dense Gaussian
+  likelihood and, at zero noise, to `brownian_loglikelihood`), maximum-likelihood
+  drift, variance rate and noise variance with boundary labels
+  (`fit_noisy_brownian`, `noisy_brownian_filter`), the probability of staying
+  inside the tolerance for a horizon given the filtered state
+  (`filtered_stay_probability`), and the long-run cost rate and optimal age of
+  age replacement of a Weibull time to out-of-tolerance with downtime and
+  failure-consequence costs (`AgeReplacementCosts`, `age_replacement_cost_rate`,
+  `optimal_replacement_age`, `simulate_age_replacement`), with EQ-MEAS-TRC-040
+  to EQ-MEAS-TRC-044.
+- Fisher information of parameters in the transition, the process covariance
+  or the noise covariance of a linear Gaussian state-space model in
+  `filtering.state_space_information` (`StateSpaceParameterModel`): the exact
+  information from the differentiated Kalman recursion and the second moment of
+  the derivative of the filter mean, equal to the dense stacked Gaussian
+  information at 1e-15 relative on four cases, with the score and
+  log-likelihood of a record, and D- and A-optimal choice of reading times or
+  sensor (`sampling_schedules`, `rank_state_space_designs`) checked against
+  brute force over all 20 schedules of three readings among six steps
+  (ADR-0250).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
   The new package `probstat.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
