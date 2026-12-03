@@ -716,11 +716,20 @@ class TestWeightedComponents(unittest.TestCase):
             cut.components_for(0.99)
         self.assertEqual(cut.components_for(cut.cumulative_fractions[0] - 1e-6), 1)
         self.assertEqual(full.components_for(0.99), 2)
-        # with all rank components retained, a target of 1 falls through to
-        # the number retained even when the tolerance dropped tiny eigenvalues
+        # the default tolerance keeps every component of the rank, so a
+        # target of 1 is reached to rounding and returns the rank
+        self.assertEqual(full.components_for(1.0), len(full.eigenvalues))
+        # a large tolerance drops eigenvalues: a target the retained components
+        # miss by more than 1e-9 is refused, a miss of 5e-10 is rounding
         tight = functional_pca(curves, grid=GRID, tolerance=1e-3)
-        self.assertLess(len(tight.eigenvalues), tight.rank + 1)
-        self.assertEqual(tight.components_for(1.0), len(tight.eigenvalues))
+        self.assertLess(tight.rank, full.rank)
+        last = tight.cumulative_fractions[-1]
+        self.assertLess(last, 1 - 1e-12)
+        with self.assertRaisesRegex(ValueError, "retain more components"):
+            tight.components_for(1.0)
+        self.assertEqual(tight.components_for(last + 5e-10), len(tight.eigenvalues))
+        with self.assertRaisesRegex(ValueError, "retain more components"):
+            tight.components_for(last + 1e-6)
 
     def test_fpca_refusals(self) -> None:
         """FPCA-DENSE: invalid input is refused with a reason."""

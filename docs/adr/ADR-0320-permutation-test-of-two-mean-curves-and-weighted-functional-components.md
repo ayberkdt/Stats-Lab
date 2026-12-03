@@ -48,11 +48,13 @@ iteration on the nonsymmetric matrix, curves of known rank).
    `W^(1/2) S W^(1/2)` [EQ-MEAS-INT-102]. `FunctionalPCA` gains
    `cumulative_fractions`, `rank` (the numerical rank), `truncation_error(K)`
    (the discarded variance) and `components_for(fraction)` [EQ-MEAS-INT-103],
-   next to `reconstruct` and `transform`. `components_for` raises when
-   `n_components` was below the rank and the retained components cannot reach
-   the target; with the numerical rank retained it returns the number
-   retained when a target of 1 is missed by eigenvalues below the rank
-   threshold. An earlier draft of this package had a separate function and
+   next to `reconstruct` and `transform`. `components_for` raises when the retained components
+   (`n_components` below the rank, or eigenvalues dropped by a large
+   `tolerance`) reach a cumulative fraction more than 1e-9 below the target;
+   a shortfall of at most 1e-9 (rounding, or eigenvalues of the order of
+   `m` 1e-12 dropped by the default rank threshold when the target is 1)
+   returns the number retained.
+   An earlier draft of this package had a separate function and
    result class that copied `functional_pca` line for line; it was removed
    after review.
 3. **The null is exchangeability.** The permutation test is exact (up to the
@@ -158,8 +160,10 @@ identifier is used; the oracles are named in the test module.
 - Sign and truncation: the largest entry of every component is positive for
   random weights, `transform` equals the stored scores at 1e-10, and
   `components_for(0.99)` after `n_components=1` (cumulative fraction below
-  0.99) raises, while with all components of the rank retained a target of 1
-  returns the number retained.
+  0.99) raises; with `tolerance=1e-3` (rank 3 against 7) a target of 1 raises
+  and a target 5e-10 above the retained cumulative fraction returns the
+  number retained; with the default tolerance a target of 1 returns the
+  rank.
 - Smallest p-values: 2 + 2 completely separated curves give 1/3, equal group
   means give a zero statistic and `p = 1`, 2 + 3 gives 0.1; the reported
   statistics reproduce the exact counts by direct enumeration.

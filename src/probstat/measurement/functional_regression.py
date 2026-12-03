@@ -41,7 +41,7 @@ principal components of sparse or noisy curves, the Karhunen-Loeve
 expansion of the regression residuals, a functional response with a
 functional predictor, and bands for a prediction of a new curve.
 
-Experimental (unreleased; ADR-0297).
+Experimental (unreleased; ADR-0297, and ADR-0320 for ``weights``).
 
 References:
     [EQ-MEAS-INT-090], [EQ-MEAS-INT-091], [EQ-MEAS-INT-092],
@@ -168,7 +168,8 @@ class FunctionalPCA:
 
     Attributes:
         grid: Grid values.
-        weights: Trapezoid quadrature weights of the grid.
+        weights: Positive weights of the inner product (the trapezoid weights
+            of the grid unless ``weights`` was given).
         mean: Mean curve.
         eigenvalues: Retained eigenvalues (variances of the scores), in
             decreasing order.
@@ -313,16 +314,17 @@ class FunctionalPCA:
 
         Returns:
             The smallest ``K`` with a cumulative fraction of at least
-            ``fraction`` (a tolerance of ``1e-12`` absorbs rounding). When
-            all ``rank`` components are retained and the target is not
-            reached because eigenvalues below the rank threshold were
-            dropped (a target of 1), the number retained is returned.
+            ``fraction`` (a tolerance of ``1e-12`` absorbs rounding). A
+            shortfall of at most ``1e-9`` of the retained cumulative
+            fraction (rounding, or eigenvalues of the order of ``m 1e-12``
+            dropped by the default rank threshold when the target is 1)
+            returns the number retained.
 
         Raises:
-            ValueError: If ``fraction`` is outside ``(0, 1]``, or if fewer
-                components than the numerical rank were retained
-                (``n_components`` was given) and their cumulative fraction
-                is below ``fraction``.
+            ValueError: If ``fraction`` is outside ``(0, 1]``, or if the
+                retained components (``n_components`` below the rank, or
+                eigenvalues dropped by a large ``tolerance``) reach a
+                cumulative fraction more than ``1e-9`` below ``fraction``.
 
         Equation:
             [EQ-MEAS-INT-103].
@@ -336,11 +338,11 @@ class FunctionalPCA:
         for k, c in enumerate(self.cumulative_fractions, start=1):
             if c >= fraction - 1e-12:
                 return k
-        if len(self.cumulative_fractions) < self.rank:
+        if self.cumulative_fractions[-1] < fraction - 1e-9:
             raise ValueError(
                 f"the {len(self.cumulative_fractions)} retained components explain "
                 f"{self.cumulative_fractions[-1]:.6g} of the variance, below "
-                f"{fraction}; retain more components"
+                f"{fraction}; retain more components or lower the tolerance"
             )
         return len(self.cumulative_fractions)
 
