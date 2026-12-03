@@ -19,6 +19,11 @@ Main entry points:
         rotations, with ``pseudo_inverse`` and ``numerical_rank``.
     ``use_backend``: select a dense backend for the duration of a ``with``
         block.
+    ``ReusableCholeskyFactorization``, ``scaled_residual`` and
+    ``check_symmetric`` (experimental, ADR-0348): ``solve_many`` for ``k``
+        right-hand sides against one retained factor, the normwise backward
+        error of a computed solution, and the opt-in symmetry refusal of
+        ``cholesky``/``solve_spd`` (``symmetry_tolerance``).
     ``LinearOperator`` and the operator classes (experimental, 0.28):
         matrix-free maps with ``matvec`` and the Euclidean transpose
         ``rmatvec``, composition, stacking, counting, ``adjoint_test`` and
@@ -36,15 +41,19 @@ Assumptions:
     Results are floating-point and lose roughly ``log10(cond(A))`` digits.
 
 Common pitfalls:
-    - ``cholesky`` reads only the lower triangle and does not check
-      symmetry: ``cholesky(((4.0, 100.0), (1.0, 4.0)))`` returns the factor
-      of ``((4.0, 1.0), (1.0, 4.0))``. Pass a doubtful matrix through
-      ``symmetrize``, which raises if it is not symmetric to tolerance.
+    - ``cholesky`` reads only the lower triangle and by default does not
+      check symmetry: ``cholesky(((4.0, 100.0), (1.0, 4.0)))`` returns the
+      factor of ``((4.0, 1.0), (1.0, 4.0))``. Pass a doubtful matrix through
+      ``symmetrize``, which raises if it is not symmetric to tolerance, or
+      give ``cholesky``/``solve_spd`` a ``symmetry_tolerance``, which refuses
+      an asymmetric matrix before factorizing.
     - No jitter is added: a singular covariance raises ``ValueError`` in
       ``cholesky`` and ``solve_spd``. ``cholesky_semidefinite`` accepts
       positive-semidefinite input; adding a nugget is the caller's choice.
     - ``determinant`` returns ``0.0`` for a singular matrix while
-      ``log_abs_determinant`` and ``lu_solve`` raise ``ValueError``.
+      ``log_abs_determinant`` and ``lu_solve`` raise ``ValueError``;
+      ``lu_solve`` calls a pivot singular when it is at most
+      ``1e-14 max|A|``, a threshold relative to the matrix scale.
     - ``symmetric_eigen`` returns eigenvalues in ascending order and the
       eigenvectors as the COLUMNS of the second result, not its rows.
       ``singular_value_decomposition`` returns singular values in DESCENDING
@@ -75,6 +84,7 @@ from .backend import (
     DenseBackend,
     NumPyBackend,
     PythonBackend,
+    ReusableCholeskyFactorization,
     available_backends,
     get_backend,
     set_backend,
@@ -95,10 +105,12 @@ from .covariance_operators import (
 )
 from .dense import (
     Matrix,
+    ScaledResidual,
     Vector,
     add,
     as_matrix,
     as_vector,
+    check_symmetric,
     cholesky,
     cholesky_semidefinite,
     cholesky_solve,
@@ -116,6 +128,7 @@ from .dense import (
     quadratic_form,
     sandwich,
     scale_matrix,
+    scaled_residual,
     solve_lower,
     solve_spd,
     solve_upper,
@@ -237,6 +250,8 @@ __all__ = [
     "Matrix",
     "NumPyBackend",
     "PythonBackend",
+    "ReusableCholeskyFactorization",
+    "ScaledResidual",
     "SingularValueDecomposition",
     "Vector",
     "add",
@@ -244,6 +259,7 @@ __all__ = [
     "as_matrix",
     "as_vector",
     "available_backends",
+    "check_symmetric",
     "cholesky",
     "cholesky_semidefinite",
     "cholesky_solve",
@@ -265,6 +281,7 @@ __all__ = [
     "quadratic_form",
     "sandwich",
     "scale_matrix",
+    "scaled_residual",
     "set_backend",
     "singular_value_decomposition",
     "solve_lower",

@@ -232,7 +232,7 @@ def _ref_lu_solve(matrix, right_hand_side):
         list(row) + [value] for row, value in zip(matrix, right_hand_side, strict=True)
     ]
     largest = max(max(abs(v) for v in row) for row in matrix)
-    threshold = 1e-14 * max(1.0, largest)
+    threshold = 1e-14 * largest
     for column in range(size):
         pivot_row = max(range(column, size), key=lambda r: abs(work[r][column]))
         if abs(work[pivot_row][column]) <= threshold:
