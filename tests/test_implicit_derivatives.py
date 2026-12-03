@@ -113,8 +113,9 @@ class ScalarFixtureTests(unittest.TestCase):
         self.assertEqual(adjoint.adjoint, (1.0,))
         self.assertEqual(adjoint.gradient, (-2.0,))
         self.assertTrue(adjoint.certificate.certified)
-        self.assertEqual(adjoint.certificate.solves, 1)
-        self.assertEqual(tangent.certificate.solves, 1)
+        # One solve for the derivative and one for the Newton correction.
+        self.assertEqual(adjoint.certificate.solves, 2)
+        self.assertEqual(tangent.certificate.solves, 2)
         self.assertEqual(adjoint.certificate.primal_residual, 0.0)
 
     def test_af_07_explicit_jacobians_match_automatic(self) -> None:
@@ -187,9 +188,10 @@ class ScalarFixtureTests(unittest.TestCase):
         )
         cert = flagged.certificate
         self.assertFalse(cert.certified)
-        # |F| = |2 * 2.1 - 4| = 0.2 and the scale is 1 + 2 * 2.1 = 5.2.
+        # |F| = |2 * 2.1 - 4| = 0.2; the Newton correction is 0.2 / 2 = 0.1,
+        # relative to |u| = 2.1.
         self.assertAlmostEqual(cert.primal_residual_norm, 0.2, places=12)
-        self.assertAlmostEqual(cert.primal_residual, 0.2 / 5.2, places=12)
+        self.assertAlmostEqual(cert.primal_residual, 0.1 / 2.1, places=12)
         # The flagged gradient is the derivative of the nearby problem and
         # differs from the exact -2: lambda = 2.1 / 2, dq = -2.1 * 1.05.
         self.assertAlmostEqual(flagged.gradient[0], -2.1 * 2.1 / 2, places=12)
@@ -384,6 +386,21 @@ class FiveByFiveTests(unittest.TestCase):
                 self.assertAlmostEqual(got, float(want), delta=1e-13 * (1 + abs(want)))
             self.assertLess(result.certificate.tangent_residual, 1e-14)
 
+    def test_tangent_along_a_general_direction(self) -> None:
+        """D = (0.7, -1.3): du = 0.7 t0 - 1.3 t1 from exact fractions."""
+        d_a, d_b = self.derivative_lists()
+        result = linear_implicit_tangent(
+            lambda th: self.system(th)[0],
+            lambda th: self.system(th)[1],
+            self.theta_f,
+            (0.7, -1.3),
+            matrix_derivatives=d_a,
+            rhs_derivatives=d_b,
+        )
+        for i in range(5):
+            want = 0.7 * float(self.tangents[0][i]) - 1.3 * float(self.tangents[1][i])
+            self.assertAlmostEqual(result.tangent[i], want, delta=1e-13)
+
     def test_adjoint_equals_tangent_route_and_finite_differences(self) -> None:
         """Adjoint gradient = W u . du + partials = central differences."""
         d_a, d_b = self.derivative_lists()
@@ -507,15 +524,19 @@ class NonlinearSystemTests(unittest.TestCase):
                 self.goal(self.newton(plus, root), plus)
                 - self.goal(self.newton(minus, root), minus)
             ) / (2 * h)
-            self.assertAlmostEqual(adjoint.gradient[j], fd, delta=1e-7)
-        # Tangent route: dq = q_u . du + q_theta . d along each unit direction.
-        for j in range(2):
-            direction = tuple(1.0 if k == j else 0.0 for k in range(2))
-            tangent = residual_implicit_tangent(self.residual, theta, direction, u=root)
-            q_u = (root[1] + theta[0], root[0])
-            q_theta = (root[0], 0.0)
-            chain = dot(q_u, tangent.tangent) + q_theta[j]
-            self.assertAlmostEqual(adjoint.gradient[j], chain, delta=1e-12)
+            # Truncation of the central difference at h = 1e-5 is about 1e-10;
+            # observed 5.7e-11 and 5.0e-13.
+            self.assertAlmostEqual(adjoint.gradient[j], fd, delta=1e-9)
+        # The tangent against central differences of the re-solved root, along
+        # a non-unit direction (same truncation bound).
+        direction = (0.7, -1.3)
+        tangent = residual_implicit_tangent(self.residual, theta, direction, u=root)
+        plus = tuple(t + h * d for t, d in zip(theta, direction, strict=True))
+        minus = tuple(t - h * d for t, d in zip(theta, direction, strict=True))
+        u_plus = self.newton(plus, root)
+        u_minus = self.newton(minus, root)
+        for got, hi, lo in zip(tangent.tangent, u_plus, u_minus, strict=True):
+            self.assertAlmostEqual(got, (hi - lo) / (2 * h), delta=1e-9)
 
     def test_admath_residual_and_reported_certificate(self) -> None:
         """A residual using admath works with the AD Jacobian."""
@@ -529,6 +550,241 @@ class NonlinearSystemTests(unittest.TestCase):
         # u = ln(theta): dq/dtheta = 1/theta.
         self.assertAlmostEqual(result.gradient[0], 1 / math.e, places=14)
         self.assertLess(result.certificate.primal_residual, 1e-15)
+
+
+class ScaleInvarianceTests(unittest.TestCase):
+    """The primal test uses the Newton correction, so it ignores row scaling."""
+
+    @staticmethod
+    def make(scale):
+        """Return ``F = scale * (theta u - 4e-9)``, whose root is 4e-9 / theta."""
+        return lambda u, th: (scale * (th[0] * u[0] - 4e-9),)
+
+    def test_small_scale_wrong_points_are_refused_at_both_scalings(self) -> None:
+        """U = 0 and u = 2e-9 are 100 % and 50 % off, at scale 1 and 1e9."""
+        for scale in (1.0, 1e9):
+            for wrong in (0.0, 2e-9):
+                with self.subTest(scale=scale, u=wrong):
+                    with self.assertRaises(PrimalNotConvergedError):
+                        residual_implicit_tangent(
+                            self.make(scale), (1.0,), (1.0,), u=(wrong,)
+                        )
+
+    def test_small_scale_root_is_certified_at_both_scalings(self) -> None:
+        """At the root 4e-9 the tangent is -u/theta = -4e-9 for either scaling."""
+        for scale in (1.0, 1e9, 1e-9):
+            with self.subTest(scale=scale):
+                result = residual_implicit_tangent(
+                    self.make(scale), (1.0,), (1.0,), u=(4e-9,)
+                )
+                self.assertTrue(result.certificate.certified)
+                self.assertAlmostEqual(result.tangent[0], -4e-9, delta=1e-20)
+
+    def test_flagged_value_shows_the_error(self) -> None:
+        """With the opt-in, u = 0 is flagged and its tangent is wrong (0)."""
+        result = residual_implicit_tangent(
+            self.make(1.0), (1.0,), (1.0,), u=(0.0,), allow_uncertified=True
+        )
+        self.assertFalse(result.certificate.certified)
+        self.assertEqual(result.tangent[0], 0.0)
+        # |delta| = 4e-9 against the floor 1e-12.
+        self.assertAlmostEqual(result.certificate.primal_residual, 4e3, delta=1e-6)
+
+    def test_u_floor_sets_the_unit_of_a_zero_root(self) -> None:
+        """A caller who works in 1e-9 units can accept u = 0 with u_floor=1."""
+        result = residual_implicit_tangent(
+            self.make(1.0), (1.0,), (1.0,), u=(0.0,), u_floor=1.0, tolerance=1e-8
+        )
+        self.assertTrue(result.certificate.certified)
+
+    def test_large_scale_wrong_point_is_refused(self) -> None:
+        """F = theta u - 4e9 at u = 3.9e9 (2.5 % off) is refused as well."""
+        with self.assertRaises(PrimalNotConvergedError):
+            residual_implicit_tangent(
+                lambda u, th: (th[0] * u[0] - 4e9,), (1.0,), (1.0,), u=(3.9e9,)
+            )
+
+
+class AdjointTransposeGateTests(unittest.TestCase):
+    """The adjoint residual is built from A itself and sees a wrong transpose."""
+
+    def test_wrong_transpose_is_refused(self) -> None:
+        """If the transpose step returns A, the vector (1/2, 0) is rejected."""
+        with mock.patch(
+            "probstat.numerics.implicit_derivatives.transpose", lambda m: m
+        ):
+            with self.assertRaises(ImplicitDerivativeError) as caught:
+                linear_implicit_adjoint(
+                    ((2.0, 1.0), (0.0, 3.0)),
+                    (1.0, 3.0),
+                    (0.0,),
+                    lambda u, th: u[0],
+                    goal_gradient=lambda u, th: ((1.0, 0.0), (0.0,)),
+                )
+        self.assertIn("adjoint residual", str(caught.exception))
+        self.assertNotIsInstance(caught.exception, SingularSystemError)
+
+    def test_adjoint_residual_of_the_right_vector_is_tiny(self) -> None:
+        """The reported adjoint residual of the correct vector is at roundoff."""
+        result = linear_implicit_adjoint(
+            ((2.0, 1.0), (0.0, 3.0)),
+            (1.0, 3.0),
+            (0.0,),
+            lambda u, th: u[0],
+            goal_gradient=lambda u, th: ((1.0, 0.0), (0.0,)),
+        )
+        self.assertLess(result.certificate.adjoint_residual, 1e-15)
+
+
+class RectangularJacobianTests(unittest.TestCase):
+    """Three unknowns, two parameters: an explicit 3 x 2 ``F_theta``.
+
+    ``F = (u0^3 + t0 u1 - 2, u1 u2 - t1 + u0, u2 + t0 t1 u0 - 1.5)`` and the
+    goal ``q = u0 u1 + t1 u2^2`` at ``theta = (0.8, 1.3)``. The oracle is a
+    central difference of an independent Newton re-solve (own Jacobian, exact
+    rational elimination), not the module.
+    """
+
+    theta = (0.8, 1.3)
+
+    @staticmethod
+    def residual(u, th):
+        """Return F for numbers or duals."""
+        return (
+            u[0] ** 3 + th[0] * u[1] - 2.0,
+            u[1] * u[2] - th[1] + u[0],
+            u[2] + th[0] * th[1] * u[0] - 1.5,
+        )
+
+    @staticmethod
+    def goal(u, th):
+        """Return q."""
+        return u[0] * u[1] + th[1] * u[2] * u[2]
+
+    @staticmethod
+    def jac_u(u, th):
+        """Return the 3 x 3 Jacobian in u."""
+        return (
+            (3 * u[0] ** 2, th[0], 0.0),
+            (1.0, u[2], u[1]),
+            (th[0] * th[1], 0.0, 1.0),
+        )
+
+    @staticmethod
+    def jac_theta(u, th):
+        """Return the 3 x 2 Jacobian in theta."""
+        return (
+            (u[1], 0.0),
+            (0.0, -1.0),
+            (th[1] * u[0], th[0] * u[0]),
+        )
+
+    @classmethod
+    def newton(cls, th, start=(1.2, 0.4, 0.3)):
+        """Newton iteration with exact rational linear solves."""
+        u = list(start)
+        for _ in range(40):
+            f = cls.residual(u, th)
+            step = exact_solve(cls.jac_u(u, th), f)
+            u = [x - float(d) for x, d in zip(u, step, strict=True)]
+        return tuple(u)
+
+    def test_explicit_rectangular_jacobian_matches_finite_differences(self) -> None:
+        """Tangent along a non-unit direction and the gradient agree with FD."""
+        root = self.newton(self.theta)
+        self.assertLess(max(abs(v) for v in self.residual(root, self.theta)), 1e-14)
+        direction = (0.7, -1.3)
+        tangent = residual_implicit_tangent(
+            self.residual,
+            self.theta,
+            direction,
+            u=root,
+            jacobian_u=self.jac_u,
+            jacobian_theta=self.jac_theta,
+        )
+
+        # Richardson-extrapolated central differences, (4 D(h) - D(2h)) / 3 with
+        # h = 3e-5. The system is stiff (plain central differences are off by
+        # 1e-6 at h = 3e-5); scanning h gave 1.8e-10 at 1e-4, 8.3e-11 at 3e-5
+        # and 5.4e-11 at 1e-5, a floor set by roundoff of the re-solves over h.
+        # The comparison bound 5e-10 is that floor with a margin of 6.
+        def richardson(function, direction_vector):
+            """Return d/dt function(theta + t d) at t = 0, componentwise."""
+
+            def central(h):
+                hi = function(
+                    tuple(
+                        t + h * d
+                        for t, d in zip(self.theta, direction_vector, strict=True)
+                    )
+                )
+                lo = function(
+                    tuple(
+                        t - h * d
+                        for t, d in zip(self.theta, direction_vector, strict=True)
+                    )
+                )
+                return [(a - b) / (2 * h) for a, b in zip(hi, lo, strict=True)]
+
+            fine, coarse = central(3e-5), central(6e-5)
+            return [(4 * f - c) / 3 for f, c in zip(fine, coarse, strict=True)]
+
+        fd_tangent = richardson(lambda th: self.newton(th, root), direction)
+        for got, want in zip(tangent.tangent, fd_tangent, strict=True):
+            self.assertAlmostEqual(got, want, delta=5e-10)
+        adjoint = residual_implicit_adjoint(
+            self.residual,
+            self.theta,
+            self.goal,
+            u=root,
+            jacobian_u=self.jac_u,
+            jacobian_theta=self.jac_theta,
+        )
+        for j in range(2):
+            unit = tuple(1.0 if k == j else 0.0 for k in range(2))
+            (fd,) = richardson(lambda th: (self.goal(self.newton(th, root), th),), unit)
+            self.assertAlmostEqual(adjoint.gradient[j], fd, delta=5e-10)
+        # Automatic Jacobians give the same numbers as the explicit ones.
+        auto = residual_implicit_adjoint(self.residual, self.theta, self.goal, u=root)
+        for got, want in zip(auto.gradient, adjoint.gradient, strict=True):
+            self.assertAlmostEqual(got, want, delta=1e-12)
+
+    def test_transposed_jacobian_theta_is_refused_by_shape(self) -> None:
+        """A 2 x 3 ``F_theta`` (transposed) is refused, not misread."""
+        root = self.newton(self.theta)
+        with self.assertRaises(ImplicitDerivativeError):
+            residual_implicit_tangent(
+                self.residual,
+                self.theta,
+                (1.0, 0.0),
+                u=root,
+                jacobian_u=self.jac_u,
+                jacobian_theta=lambda u, th: tuple(
+                    zip(*self.jac_theta(u, th), strict=True)
+                ),
+            )
+
+
+class ModuleStabilityTests(unittest.TestCase):
+    """The module-level label overrides the stable package label."""
+
+    def test_module_entry_and_package_fallback(self) -> None:
+        """A listed module (and names below it) is experimental."""
+        from probstat.foundations import MODULE_STABILITY, package_stability
+
+        self.assertEqual(
+            MODULE_STABILITY["numerics.implicit_derivatives"], "experimental"
+        )
+        self.assertEqual(
+            package_stability("numerics.implicit_derivatives"), "experimental"
+        )
+        self.assertEqual(
+            package_stability("probstat.numerics.implicit_derivatives.x"),
+            "experimental",
+        )
+        self.assertEqual(package_stability("numerics"), "stable")
+        self.assertEqual(package_stability("numerics.implicit_derivativesX"), "stable")
+        self.assertEqual(package_stability("probstat.numerics.autodiff"), "stable")
 
 
 class RefusalTests(unittest.TestCase):
@@ -616,6 +872,49 @@ class RefusalTests(unittest.TestCase):
                 (1.0,),
                 u=(1.0,),
                 jacobian_u=lambda u, th: ((1.0, 2.0),),
+            ),
+            # D2: unusable goal values and malformed goal gradients.
+            lambda: linear_implicit_adjoint(
+                a, (1.0, 1.0), (0.0,), lambda u, th: math.nan
+            ),
+            lambda: linear_implicit_adjoint(
+                a, (1.0, 1.0), (0.0,), lambda u, th: math.inf
+            ),
+            lambda: linear_implicit_adjoint(
+                a, (1.0, 1.0), (0.0,), lambda u, th: (1.0, 2.0)
+            ),
+            lambda: linear_implicit_adjoint(
+                a,
+                (1.0, 1.0),
+                (0.0,),
+                lambda u, th: u[0],
+                goal_gradient=lambda u, th: ((1.0, 0.0), (0.0,), (0.0,)),
+            ),
+            lambda: linear_implicit_adjoint(
+                a,
+                (1.0, 1.0),
+                (0.0,),
+                lambda u, th: u[0],
+                goal_gradient=lambda u, th: 1.0,
+            ),
+            lambda: residual_implicit_adjoint(
+                lambda u, th: (u[0] - th[0],),
+                (1.0,),
+                lambda u, th: math.nan,
+                u=(1.0,),
+            ),
+            # Callable A or b without derivatives would silently mean zero.
+            lambda: linear_implicit_tangent(lambda th: a, (1.0, 1.0), (0.0,), (1.0,)),
+            lambda: linear_implicit_tangent(a, lambda th: (1.0, 1.0), (0.0,), (1.0,)),
+            lambda: linear_implicit_adjoint(
+                lambda th: a, (1.0, 1.0), (0.0,), lambda u, th: u[0]
+            ),
+            lambda: residual_implicit_tangent(
+                lambda u, th: (u[0] - th[0],),
+                (1.0,),
+                (1.0,),
+                u=(1.0,),
+                u_floor=0.0,
             ),
         )
         for index, call in enumerate(cases):

@@ -671,24 +671,28 @@ remaining pivot magnitude before subtracting multiples of it.
   and central differences, with [REF-GRIEWANK-WALTHER-2008] as the general
   reference.
 
-### EQ-IMPL-CERT-001 — Scaled residuals that certify an implicit derivative
+### EQ-IMPL-CERT-001 — Residuals that certify an implicit derivative
 
-`r_primal = |F|_inf / (1 + |F_u|_inf |u|_inf)` for a residual solve,
-`r_primal = |b - A u|_inf / (|A|_inf |u|_inf + |b|_inf)` for a linear solve,
-and the same normwise backward error `|rhs - M x|_inf / (|M|_inf |x|_inf +
-|rhs|_inf)` for every linear solve and for the tangent and adjoint equations.
+`|delta|_inf <= tol max(|u|_inf, u_floor)` with `delta = F_u^-1 F(u, theta)`
+for a residual solve; `|rhs - M x|_inf / (|M|_inf |x|_inf + |rhs|_inf) <= tol`
+for every linear solve (the primal solve of a linear system included); the
+tangent equation `A du + dA u - db` (`F_u du + F_theta d`) and the adjoint
+equation `sum_i lambda_i M[i][j] - q_u[j]` are recomputed from the unsolved
+inputs and scaled the same way.
 
 - Domain: finite inputs; a scale of zero returns the unscaled norm.
-- Meaning: the derivative is certified only if each scaled residual is at most
-  the tolerance and the pivot test of [EQ-LINALG-004] passes; otherwise the
-  call is refused. The scaling is a convention chosen here, not a bound on
-  the derivative error.
+- Meaning: the derivative is certified only if each quantity is at most the
+  tolerance and the pivot test of [EQ-LINALG-004] passes; otherwise the call
+  is refused. The Newton correction does not change when `F` is multiplied
+  by a constant. The scalings are conventions chosen here, not a bound on the
+  derivative error.
 - Code: `numerics.implicit_derivatives.ImplicitCertificate`,
   `numerics.implicit_derivatives.SingularSystemError`,
   `numerics.implicit_derivatives.PrimalNotConvergedError`.
 - Source: derived here (the normwise backward error of a linear solve is
   classical and was not read in this work; the use as a refusal rule and the
-  primal scale for a residual solve are conventions of this module, ADR-0344).
+  Newton-correction test for a residual solve are conventions of this module,
+  ADR-0344).
 
 ## UQ-1 estimation and goodness of fit
 

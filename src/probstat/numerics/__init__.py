@@ -89,6 +89,7 @@ from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
 from .implicit_derivatives import (
     IMPLICIT_RESIDUAL_TOLERANCE,
     IMPLICIT_TOLERANCE,
+    IMPLICIT_U_FLOOR,
     ImplicitAdjoint,
     ImplicitCertificate,
     ImplicitDerivativeError,
@@ -153,6 +154,7 @@ from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
 
 __all__ = [
     "IMPLICIT_RESIDUAL_TOLERANCE",
+    "IMPLICIT_U_FLOOR",
     "IMPLICIT_TOLERANCE",
     "ImplicitAdjoint",
     "ImplicitCertificate",

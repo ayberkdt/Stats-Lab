@@ -16,8 +16,10 @@ derivation is in ADR-0344):
   [EQ-IMPL-LIN-002], [EQ-IMPL-RES-002].
 
 The transpose solve uses the transposed matrix itself, so it is correct for
-a nonsymmetric ``A``; replacing it by ``A`` returns a different vector and
-fails the dot identity ``<A' lambda, v> = <lambda, A v>``.
+a nonsymmetric ``A``; replacing it by ``A`` returns a different vector,
+which fails the defining identity ``<lambda, A v> = <q_u, v>`` (that is,
+``A' lambda = q_u``) for some ``v``. The adjoint residual of the certificate
+is computed from the columns of ``A`` itself, so it detects that error.
 
 Certification
     Every result carries an :class:`ImplicitCertificate`. A derivative is
@@ -26,13 +28,23 @@ Certification
     max(1, max|A|)`` is singular, so the scale of ``A`` should be near one),
     (ii) every linear solve has a scaled backward error
     ``|rhs - M x|_inf / (|M|_inf |x|_inf + |rhs|_inf)`` of at most the
-    tolerance [EQ-IMPL-CERT-001], and (iii) the primal point is converged:
-    ``|F(u, theta)|_inf / (1 + |F_u|_inf |u|_inf)`` (``|b - A u|_inf /
-    (|A|_inf |u|_inf + |b|_inf)`` for the linear form) is at most the
-    tolerance. A singular system raises :class:`SingularSystemError`; an
-    unconverged primal point raises :class:`PrimalNotConvergedError` unless
-    the caller passes ``allow_uncertified=True``, which returns the result
-    with ``certificate.certified == False``. There is no silent fallback.
+    tolerance [EQ-IMPL-CERT-001], (iii) the tangent and adjoint equations,
+    recomputed from the original ``A``, ``F_u`` and ``F_theta`` (not from the
+    matrix that was solved), have a scaled residual of at most the
+    tolerance, and (iv) for the residual form the primal point is converged:
+    the Newton correction ``|F_u^-1 F(u, theta)|_inf`` is at most
+    ``tolerance * max(|u|_inf, u_floor)``. That test does not change when
+    ``F`` is multiplied by a constant; ``u_floor`` (default ``1e-12``) is the
+    unit of ``u`` below which a root is treated as zero, so pass a value
+    suited to your units when the root is near zero. For the linear form the
+    primal solve is computed here, and its backward error is gated by (ii).
+    A singular system raises :class:`SingularSystemError`; an unconverged
+    residual-form point raises :class:`PrimalNotConvergedError` unless the
+    caller passes ``allow_uncertified=True``, which returns the result with
+    ``certificate.certified == False``. A callable ``A`` or ``b`` needs its
+    derivative argument (a ``None`` would silently mean zero), and a goal
+    value or goal gradient that is not finite, or has the wrong shape,
+    raises :class:`ImplicitDerivativeError`. There is no silent fallback.
 
 Assumptions:
     The residual is differentiable near the solution, the solution is
@@ -46,7 +58,10 @@ Assumptions:
 
 Common pitfalls:
     - ``u`` that is only close to a root is refused, not corrected: refine it
-      first or pass ``solver`` and a looser ``tolerance`` you can defend.
+      first or pass ``solver`` and a looser ``tolerance`` you can defend. A
+      root at (or within ``u_floor`` of) zero needs a suitable ``u_floor``.
+    - A pole of a function in the goal or residual (``admath.sqrt`` at 0)
+      raises the error of :mod:`probstat.numerics.autodiff` unchanged.
     - A scalar system ``theta u - 4 = 0`` at ``theta = 0`` has no regular
       solution; the pivot test refuses it.
     - Automatic differentiation of the residual or goal needs code written
@@ -78,9 +93,11 @@ Matrix = tuple[Vector, ...]
 
 IMPLICIT_TOLERANCE = 1e-10
 IMPLICIT_RESIDUAL_TOLERANCE = 1e-8
+IMPLICIT_U_FLOOR = 1e-12
 
 __all__ = [
     "IMPLICIT_RESIDUAL_TOLERANCE",
+    "IMPLICIT_U_FLOOR",
     "IMPLICIT_TOLERANCE",
     "ImplicitAdjoint",
     "ImplicitCertificate",
@@ -140,7 +157,9 @@ class ImplicitCertificate:
         method: ``"linear"`` for ``A u = b`` or ``"residual"`` for
             ``F(u, theta) = 0``.
         primal_residual_norm: ``|b - A u|_inf`` or ``|F(u, theta)|_inf``.
-        primal_residual: Scaled primal residual compared with ``tolerance``.
+        primal_residual: Primal measure compared with ``tolerance``: for the
+            residual form ``|F_u^-1 F|_inf / max(|u|_inf, u_floor)``, for
+            the linear form the scaled backward error of the primal solve.
         adjoint_residual: Scaled ``|M' lambda - q_u|_inf`` for an adjoint
             result, ``None`` for a tangent result.
         tangent_residual: Scaled residual of the tangent equation for a
@@ -316,6 +335,31 @@ def _scaled(numerator: float, scale: float) -> float:
     return numerator / scale if scale > 0.0 else numerator
 
 
+def _check_floor(u_floor: float) -> float:
+    """Validate a positive finite reference magnitude for the primal test.
+
+    Args:
+        u_floor: Candidate floor.
+
+    Returns:
+        The floor as a float.
+
+    Raises:
+        ImplicitDerivativeError: If it is not positive and finite.
+
+    References:
+        [EQ-IMPL-CERT-001].
+
+    """
+    try:
+        value = require_finite_real(u_floor, name="u_floor")
+    except (TypeError, ValueError) as error:
+        raise ImplicitDerivativeError(str(error)) from error
+    if value <= 0.0:
+        raise ImplicitDerivativeError("u_floor must be positive")
+    return value
+
+
 def _check_tolerance(tolerance: float) -> float:
     """Validate a positive finite tolerance.
 
@@ -481,6 +525,14 @@ def _linear_data(
         [EQ-IMPL-LIN-001], [EQ-IMPL-LIN-002].
 
     """
+    if callable(matrix) and matrix_derivatives is None:
+        raise ImplicitDerivativeError(
+            "a callable matrix needs matrix_derivatives (None would mean zero)"
+        )
+    if callable(rhs) and rhs_derivatives is None:
+        raise ImplicitDerivativeError(
+            "a callable rhs needs rhs_derivatives (None would mean zero)"
+        )
     raw_matrix = _resolve(matrix, theta)
     if isinstance(raw_matrix, str | bytes) or not isinstance(raw_matrix, Sequence):
         raise ImplicitDerivativeError("matrix must be a sequence of rows")
@@ -581,9 +633,10 @@ def linear_implicit_tangent(
         direction: Parameter direction of length ``p``.
         matrix_derivatives: ``p`` matrices ``dA/dtheta_j`` (or a callable of
             ``theta`` returning them); ``None`` means ``A`` does not depend
-            on ``theta``.
+            on ``theta`` and is refused when ``matrix`` is a callable.
         rhs_derivatives: ``p`` vectors ``db/dtheta_j`` (or a callable);
-            ``None`` means ``b`` does not depend on ``theta``.
+            ``None`` means ``b`` does not depend on ``theta`` and is refused
+            when ``rhs`` is a callable.
         tolerance: Accepted scaled residual of the solves and of the
             tangent equation.
 
@@ -623,10 +676,20 @@ def linear_implicit_tangent(
     )
     tangent_rhs = _combine(len(point), step, pieces)
     tangent = solver.solve(a, tangent_rhs)
-    check = [r - m for r, m in zip(tangent_rhs, matvec(a, tangent), strict=True)]
+    # Independent check from the original pieces: A du + dA u - db, where
+    # dA u and db are weighted sums of the unsolved derivative inputs.
+    da_u = _combine(
+        len(point), step, tuple(matvec(d_a[j], u) for j in range(len(point)))
+    )
+    db_sum = _combine(len(point), step, d_b)
+    check = [
+        m + x - y for m, x, y in zip(matvec(a, tangent), da_u, db_sum, strict=True)
+    ]
     tangent_scaled = _scaled(
         _norm_vector(check),
-        _norm_matrix(a) * _norm_vector(tangent) + _norm_vector(tangent_rhs),
+        _norm_matrix(a) * _norm_vector(tangent)
+        + _norm_vector(da_u)
+        + _norm_vector(db_sum),
     )
     if not tangent_scaled <= tol:
         raise ImplicitDerivativeError(
@@ -674,13 +737,24 @@ def _goal_gradients(
 
     """
     n = len(u)
-    value = require_finite_real(goal(u, theta), name="goal value")
+    try:
+        value = require_finite_real(goal(u, theta), name="goal value")
+    except (TypeError, ValueError) as error:
+        raise ImplicitDerivativeError(f"goal value is not usable: {error}") from error
     if goal_gradient is not None:
-        raw_u, raw_theta = goal_gradient(u, theta)
+        raw = goal_gradient(u, theta)
+        if (
+            isinstance(raw, str | bytes)
+            or not isinstance(raw, Sequence)
+            or len(raw) != 2
+        ):
+            raise ImplicitDerivativeError(
+                "goal_gradient must return the pair (q_u, q_theta)"
+            )
         return (
             value,
-            _vector("goal q_u", raw_u, n),
-            _vector("goal q_theta", raw_theta, len(theta)),
+            _vector("goal q_u", raw[0], n),
+            _vector("goal q_theta", raw[1], len(theta)),
         )
 
     def joined(x: Any) -> Any:
@@ -698,8 +772,49 @@ def _goal_gradients(
         """
         return goal(tuple(x[:n]), tuple(x[n:]))
 
-    both = _ad_gradient(joined, u + theta)
-    return value, tuple(both[:n]), tuple(both[n:])
+    both = _vector("goal gradient", _ad_gradient(joined, u + theta), n + len(theta))
+    return value, both[:n], both[n:]
+
+
+def _adjoint_residual(
+    matrix: Matrix, adjoint: Vector, q_u: Vector, tol: float
+) -> float:
+    """Return the scaled residual of ``M' lambda = q_u`` from the columns of ``M``.
+
+    The residual is ``sum_i lambda_i M[i][j] - q_u[j]`` for each column ``j``
+    of the untransposed matrix, so it checks the defining identity
+    ``<lambda, M e_j> = <q_u, e_j>`` and fails for a vector obtained with the
+    wrong transpose.
+
+    Args:
+        matrix: The untransposed matrix ``M`` (``A`` or ``F_u``).
+        adjoint: Candidate ``lambda``.
+        q_u: Goal gradient with respect to ``u``.
+        tol: Accepted scaled residual.
+
+    Returns:
+        The scaled residual.
+
+    Raises:
+        ImplicitDerivativeError: If it exceeds ``tol``.
+
+    References:
+        [EQ-IMPL-CERT-001], [EQ-IMPL-LIN-002].
+
+    """
+    size = len(matrix)
+    check = [
+        math.fsum(adjoint[i] * matrix[i][j] for i in range(size)) - q_u[j]
+        for j in range(size)
+    ]
+    scale = _norm_matrix(matrix) * _norm_vector(adjoint) + _norm_vector(q_u)
+    scaled = _scaled(_norm_vector(check), scale)
+    if not scaled <= tol:
+        raise ImplicitDerivativeError(
+            f"adjoint residual {scaled:.3e} exceeds the tolerance {tol:.3e}; "
+            "the transpose solve does not satisfy <lambda, M e_j> = q_u[j]"
+        )
+    return scaled
 
 
 def linear_implicit_adjoint(
@@ -729,9 +844,10 @@ def linear_implicit_adjoint(
             used, so ``goal`` must be written with operators and
             :class:`~probstat.numerics.admath`.
         matrix_derivatives: ``p`` matrices ``dA/dtheta_j``, a callable, or
-            ``None`` for no dependence.
+            ``None`` for no dependence (refused when ``matrix`` is a
+            callable).
         rhs_derivatives: ``p`` vectors ``db/dtheta_j``, a callable, or
-            ``None`` for no dependence.
+            ``None`` for no dependence (refused when ``rhs`` is a callable).
         tolerance: Accepted scaled residual of the solves and the adjoint
             equation.
 
@@ -766,15 +882,7 @@ def linear_implicit_adjoint(
     value, q_u, q_theta = _goal_gradients(goal, goal_gradient, u, point)
     transposed = transpose(a)
     adjoint = solver.solve(transposed, q_u)
-    check = [r - m for r, m in zip(q_u, matvec(transposed, adjoint), strict=True)]
-    adjoint_scaled = _scaled(
-        _norm_vector(check),
-        _norm_matrix(transposed) * _norm_vector(adjoint) + _norm_vector(q_u),
-    )
-    if not adjoint_scaled <= tol:
-        raise ImplicitDerivativeError(
-            f"adjoint residual {adjoint_scaled:.3e} exceeds the tolerance {tol:.3e}"
-        )
+    adjoint_scaled = _adjoint_residual(a, adjoint, q_u, tol)
     grad = []
     for j in range(len(point)):
         correction = [
@@ -875,20 +983,28 @@ def _residual_gate(
     value: Vector,
     f_u: Matrix,
     u: Vector,
+    linear: _Solver,
     tol: float,
+    u_floor: float,
     allow_uncertified: bool,
 ) -> tuple[float, float, bool]:
-    """Scale the primal residual and decide certification.
+    """Measure the Newton correction of the primal point and decide.
+
+    The correction ``delta = F_u^-1 F(u, theta)`` does not change when ``F``
+    is multiplied by a constant. It is compared with
+    ``tol * max(|u|_inf, u_floor)``.
 
     Args:
         value: ``F(u, theta)``.
         f_u: ``F_u``.
         u: Solution.
-        tol: Accepted scaled residual.
+        linear: Solver that counts the extra solve.
+        tol: Accepted relative correction.
+        u_floor: Smallest magnitude of ``u`` used as the reference.
         allow_uncertified: Return an uncertified flag instead of raising.
 
     Returns:
-        ``(norm, scaled, certified)``.
+        ``(norm of F, relative correction, certified)``.
 
     Raises:
         PrimalNotConvergedError: If not within tolerance and not allowed.
@@ -897,9 +1013,13 @@ def _residual_gate(
         [EQ-IMPL-CERT-001].
 
     """
-    norm = _norm_vector(value)
-    scaled = norm / (1.0 + _norm_matrix(f_u) * _norm_vector(u))
-    return norm, scaled, _primal_gate(scaled, tol, allow_uncertified, "F(u, theta) = 0")
+    delta = linear.solve(f_u, value)
+    relative = _norm_vector(delta) / max(_norm_vector(u), u_floor)
+    return (
+        _norm_vector(value),
+        relative,
+        _primal_gate(relative, tol, allow_uncertified, "F(u, theta) = 0"),
+    )
 
 
 def residual_implicit_tangent(
@@ -913,6 +1033,7 @@ def residual_implicit_tangent(
     jacobian_theta: Callable[[Vector, Vector], Sequence[Sequence[float]]] | None = None,
     tolerance: float = IMPLICIT_RESIDUAL_TOLERANCE,
     allow_uncertified: bool = False,
+    u_floor: float = IMPLICIT_U_FLOOR,
 ) -> ImplicitTangent:
     """Return ``du = -F_u^-1 F_theta d`` at a converged root of ``F(u, theta)``.
 
@@ -928,19 +1049,23 @@ def residual_implicit_tangent(
             ``residual``, which then must use operators and
             :class:`~probstat.numerics.admath`.
         jacobian_theta: Optional ``(u, theta) -> F_theta`` (``n x p``).
-        tolerance: Accepted scaled primal residual and scaled backward
-            error (see the module notes).
-        allow_uncertified: If true, a primal residual above the tolerance
+        tolerance: Accepted relative Newton correction of the primal point
+            and scaled backward error (see the module notes).
+        allow_uncertified: If true, a primal point that fails the test
             returns the result with ``certificate.certified == False``
             instead of raising.
+        u_floor: Smallest magnitude of ``u`` used as the reference of the
+            Newton-correction test ``|F_u^-1 F|_inf <= tolerance *
+            max(|u|_inf, u_floor)``.
 
     Returns:
-        Solution, tangent and certificate with one linear solve.
+        Solution, tangent and certificate with two linear solves (the
+        tangent and the Newton correction of the primal test).
 
     Raises:
         SingularSystemError: If ``F_u`` is singular or numerically singular.
-        PrimalNotConvergedError: If the primal residual is above the
-            tolerance and ``allow_uncertified`` is false.
+        PrimalNotConvergedError: If the Newton correction of the primal
+            point is above the tolerance and ``allow_uncertified`` is false.
         ImplicitDerivativeError: On a shape mismatch or non-finite input.
 
     Equation:
@@ -951,6 +1076,7 @@ def residual_implicit_tangent(
 
     """
     tol = _check_tolerance(tolerance)
+    floor = _check_floor(u_floor)
     point = _vector("theta", theta)
     step = _vector("direction", direction, len(point))
     state = _residual_state(residual, point, u, solver, jacobian_u, jacobian_theta)
@@ -960,11 +1086,17 @@ def residual_implicit_tangent(
         -math.fsum(row[k] * step[k] for k in range(len(step))) for row in f_theta
     )
     tangent = linear.solve(f_u, rhs)
-    norm, scaled, certified = _residual_gate(value, f_u, root, tol, allow_uncertified)
-    check = [r - m for r, m in zip(rhs, matvec(f_u, tangent), strict=True)]
+    norm, scaled, certified = _residual_gate(
+        value, f_u, root, linear, tol, floor, allow_uncertified
+    )
+    # Independent check of F_u du + F_theta d = 0 from the unsolved pieces.
+    check = [
+        m + x for m, x in zip(matvec(f_u, tangent), matvec(f_theta, step), strict=True)
+    ]
     tangent_scaled = _scaled(
         _norm_vector(check),
-        _norm_matrix(f_u) * _norm_vector(tangent) + _norm_vector(rhs),
+        _norm_matrix(f_u) * _norm_vector(tangent)
+        + _norm_matrix(f_theta) * _norm_vector(step),
     )
     if not tangent_scaled <= tol:
         raise ImplicitDerivativeError(
@@ -997,6 +1129,7 @@ def residual_implicit_adjoint(
     jacobian_theta: Callable[[Vector, Vector], Sequence[Sequence[float]]] | None = None,
     tolerance: float = IMPLICIT_RESIDUAL_TOLERANCE,
     allow_uncertified: bool = False,
+    u_floor: float = IMPLICIT_U_FLOOR,
 ) -> ImplicitAdjoint:
     """Return the gradient ``q_theta - F_theta' lambda`` with ``F_u' lambda = q_u``.
 
@@ -1010,20 +1143,23 @@ def residual_implicit_adjoint(
             forward-mode automatic differentiation of ``goal``.
         jacobian_u: Optional ``(u, theta) -> F_u`` (``n x n``).
         jacobian_theta: Optional ``(u, theta) -> F_theta`` (``n x p``).
-        tolerance: Accepted scaled primal residual and scaled backward
-            error.
-        allow_uncertified: If true, a primal residual above the tolerance
+        tolerance: Accepted relative Newton correction of the primal point
+            and scaled backward error.
+        allow_uncertified: If true, a primal point that fails the test
             returns the result with ``certificate.certified == False``
             instead of raising.
+        u_floor: Smallest magnitude of ``u`` used as the reference of the
+            Newton-correction test ``|F_u^-1 F|_inf <= tolerance *
+            max(|u|_inf, u_floor)``.
 
     Returns:
-        Solution, goal value, adjoint, gradient and certificate with one
-        transpose solve.
+        Solution, goal value, adjoint, gradient and certificate with two
+        linear solves (the transpose solve and the Newton correction).
 
     Raises:
         SingularSystemError: If ``F_u`` is singular or numerically singular.
-        PrimalNotConvergedError: If the primal residual is above the
-            tolerance and ``allow_uncertified`` is false.
+        PrimalNotConvergedError: If the Newton correction of the primal
+            point is above the tolerance and ``allow_uncertified`` is false.
         ImplicitDerivativeError: On a shape mismatch, a non-finite input or
             an adjoint residual above the tolerance.
 
@@ -1035,6 +1171,7 @@ def residual_implicit_adjoint(
 
     """
     tol = _check_tolerance(tolerance)
+    floor = _check_floor(u_floor)
     point = _vector("theta", theta)
     state = _residual_state(residual, point, u, solver, jacobian_u, jacobian_theta)
     root, value, f_u, f_theta = state
@@ -1042,16 +1179,10 @@ def residual_implicit_adjoint(
     linear = _Solver(tol)
     transposed = transpose(f_u)
     adjoint = linear.solve(transposed, q_u)
-    norm, scaled, certified = _residual_gate(value, f_u, root, tol, allow_uncertified)
-    check = [r - m for r, m in zip(q_u, matvec(transposed, adjoint), strict=True)]
-    adjoint_scaled = _scaled(
-        _norm_vector(check),
-        _norm_matrix(transposed) * _norm_vector(adjoint) + _norm_vector(q_u),
+    norm, scaled, certified = _residual_gate(
+        value, f_u, root, linear, tol, floor, allow_uncertified
     )
-    if not adjoint_scaled <= tol:
-        raise ImplicitDerivativeError(
-            f"adjoint residual {adjoint_scaled:.3e} exceeds the tolerance {tol:.3e}"
-        )
+    adjoint_scaled = _adjoint_residual(f_u, adjoint, q_u, tol)
     grad = tuple(
         q_theta[j] - math.fsum(f_theta[i][j] * adjoint[i] for i in range(len(root)))
         for j in range(len(point))
