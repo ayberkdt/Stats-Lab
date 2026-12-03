@@ -942,11 +942,16 @@ def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vecto
     that ``lu_solve`` used before ADR-0348. For a matrix such as ``I - Q`` or
     ``I - gamma P``, whose entries are probabilities or discounted
     probabilities and so are bounded by one, the absolute floor ``1e-14`` is
-    the right scale: a pivot below it means that a leaving probability is
-    comparable to the rounding error of the row sums, and the solution is
-    dominated by that error. The function is for callers that solve such a
-    system; it is not exported from ``probstat.linalg`` and is not a general
-    solver. It refuses exactly the systems that the pre-ADR-0348
+    the right scale for a single sticky state: a pivot below it means that a
+    leaving probability is comparable to the rounding error of the row sums,
+    and the solution is dominated by that error. The floor tests LU pivots,
+    not leaving probabilities. A chain whose escape is spread over many
+    pivots (a cycle of ``n`` states each leaving with probability ``eps``
+    has a last pivot of about ``n eps``) still passes it with errors of order
+    ``u / eps``, as before ADR-0348; a consistent elimination (GTH) would be
+    separate work and is not done. The function is for callers that solve a
+    probability-scale system; it is not exported from ``probstat.linalg`` and
+    is not a general solver. It refuses exactly the systems that the pre-ADR-0348
     ``lu_solve`` refused and returns bit-identical solutions for the others.
 
     Args:

@@ -529,8 +529,10 @@ class MarkovChain:
             ValueError: If there is no absorbing or no transient state, or a
                 closed class is not a single absorbing state, or ``I - Q`` is
                 singular to working precision (a pivot of at most ``1e-14``,
-                as when a transient state is left with probability near
-                ``1e-14`` or less).
+                for example a single transient state left with probability
+                near ``1e-14`` or less). Chains whose escape probability is
+                spread over many transient states can pass this test and
+                carry errors of order ``u`` over the escape probability.
 
         Equation:
             [EQ-PROC-MC-005].

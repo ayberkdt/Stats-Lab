@@ -5,7 +5,15 @@ built from probabilities (``I - Q``, ``I - gamma P``) the old absolute floor
 ``1e-14 max(1, max|A|)`` was the right scale: below it a leaving probability
 is comparable to the rounding error of the row sums and the solution carries a
 relative error of order ``u / eps``. These tests pin that every such caller
-refuses exactly what the pre-ADR ``lu_solve`` refused.
+refuses exactly what the pre-ADR ``lu_solve`` refused, for the callers
+below: ``MarkovChain.absorption``, ``mean_first_passage_times``,
+``discrete_mission_outcome``, ``policy_evaluation`` and the sites of
+``cusum_arl``, ``ewma_arl``, ``cusum_two_sided_arl`` and
+``cusum_two_sided_residual_arl``. No separating input was found for
+``monitor_delay_ar1`` (``ewma_arl_ar1``, ``cusum_arl_ar1``: 0 of 180 and 0 of
+144 scanned settings) or for ``aerospace.health_monitoring`` (at least 10
+cells keep the diagonal of ``I - K`` near 1), so those two sites are not pinned
+by a test.
 
 References:
     [REF-GOLUB-VANLOAN-2013, Section 3.4]; ADR-0348.
@@ -16,10 +24,16 @@ from __future__ import annotations
 
 import random
 import unittest
+from collections.abc import Callable
+from types import ModuleType
+from unittest import mock
 
 from probstat.linalg import Matrix, lu_solve
 from probstat.linalg.dense import lu_solve_probability_scale
-from probstat.measurement.monitors import ewma_arl
+from probstat.measurement import monitor_two_sided, monitor_two_sided_ar1, monitors
+from probstat.measurement.monitor_two_sided import cusum_two_sided_arl
+from probstat.measurement.monitor_two_sided_ar1 import cusum_two_sided_residual_arl
+from probstat.measurement.monitors import cusum_arl, ewma_arl
 from probstat.processes.markov import MarkovChain
 from probstat.risk.markov_decision import FiniteMDP, policy_evaluation
 from probstat.systems.phased_markov import discrete_mission_outcome
@@ -135,7 +149,11 @@ class MarkovCallersRefuseStickyChains(unittest.TestCase):
             chain.mean_first_passage_times()
 
     def test_stationary_distribution_is_unchanged(self) -> None:
-        """Its system has a row of ones, so ``max|A| >= 1`` and both rules agree."""
+        """Its system has a row of ones, so ``max|A| >= 1`` and both rules agree.
+
+        The test only checks that the stationary vector sums to 1; it does not
+        compare with the base.
+        """
         chain = MarkovChain(((1.0 - 1e-13, 1e-13), (0.5, 0.5)))
         stationary = chain.stationary_distribution()
         self.assertAlmostEqual(sum(stationary), 1.0, places=12)
@@ -174,6 +192,42 @@ class OtherProbabilitySystems(unittest.TestCase):
             ewma_arl(0.1, 8.0, n_states=3)
         with self.assertRaisesRegex(ValueError, SINGULAR):
             ewma_arl(0.1, 9.0, n_states=3)
+
+
+class EverySeparatedSiteKeepsTheFloor(unittest.TestCase):
+    """Each run-length site refuses, and returns a number under plain ``lu_solve``.
+
+    The second half of each case swaps the helper for ``lu_solve`` in the
+    caller's module, so the test fails if that site is reverted to the
+    scale-free rule and passes only while it uses the helper.
+    """
+
+    def _separates(self, module: ModuleType, call: Callable[[], float]) -> None:
+        with self.assertRaisesRegex(ValueError, SINGULAR):
+            call()
+        with mock.patch.object(module, "lu_solve_probability_scale", lu_solve):
+            self.assertGreater(call(), 1e14)
+
+    def test_cusum_arl(self) -> None:
+        """``monitors._solve_arl``: three cells and ``h = 30``."""
+        self._separates(monitors, lambda: cusum_arl(0.5, 30.0, n_states=3))
+
+    def test_ewma_arl(self) -> None:
+        """``monitors.ewma_arl``: three cells and ``L = 8``."""
+        self._separates(monitors, lambda: ewma_arl(0.1, 8.0, n_states=3))
+
+    def test_cusum_two_sided_arl(self) -> None:
+        """``monitor_two_sided``: two cells and ``h = 20``."""
+        self._separates(
+            monitor_two_sided, lambda: cusum_two_sided_arl(0.5, 20.0, n_states=2)
+        )
+
+    def test_cusum_two_sided_residual_arl(self) -> None:
+        """``monitor_two_sided_ar1._solve_rows``: two cells and ``h = 20``."""
+        self._separates(
+            monitor_two_sided_ar1,
+            lambda: cusum_two_sided_residual_arl(0.5, 20.0, phi=0.3, n_states=2),
+        )
 
 
 if __name__ == "__main__":

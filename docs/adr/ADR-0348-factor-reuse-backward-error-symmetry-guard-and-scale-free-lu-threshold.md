@@ -100,13 +100,24 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    singular (`|pivot| <= 0`). This is a behaviour change for matrices with
    `max|A| < 1`: a system whose smallest pivot lies between `1e-14 max|A|` and
    `1e-14` is now solved instead of refused. It is the only behaviour change of
-   `lu_solve`. The floor is not removed where it was the right scale: for a
-   system `I - Q` or `I - gamma P` built from probabilities (entries bounded by
-   one), a pivot below `1e-14` means that a leaving probability is comparable
-   to the rounding error of the row sums, and the old floor caps the resulting
-   relative error at about `u / (2e-14)`, roughly 0.6%. Those callers (seven
-   source files, table below) call a private-by-convention helper
-   `linalg.dense.lu_solve_probability_scale(matrix, rhs)` that applies
+   `lu_solve`. The absolute floor is kept for the callers whose matrix is built
+   from probabilities, `I - Q` or `I - gamma P` (entries bounded by one). It
+   refuses a system whose smallest LU pivot is at most `1e-14`. For a single
+   sticky state, whose own pivot is `1 - fl(1 - eps)`, that bounds the error
+   that comes from `1 - fl(1 - eps)` differing from `eps` by up to `u/2` at
+   about `u / (2e-14)`, roughly 0.6%. It is not a general guarantee: the floor
+   tests pivots, not leaving probabilities. A chain whose escape is spread
+   over many pivots, for example a cycle of 100 transient states each leaving
+   with probability `1.6e-16` (last pivot about `n eps = 1.6e-14`), passes the
+   floor and returns an absorption probability of 1.441 (the true value is 1),
+   with the same output under the base source and under this commit
+   (checked in the second review, and again by me with the same script). Such
+   errors are of order `u / eps`, exactly as before this change. A consistent
+   elimination (a GTH-style diagonal built from the row's off-diagonal sum)
+   would remove the mechanism; it would change results and is separate work,
+   not done here. The callers (seven source files, table below) call a helper
+   `linalg.dense.lu_solve_probability_scale(matrix, rhs)` (its name has no
+   leading underscore; it is only not re-exported) that applies
    `1e-14 * max(1, max|A|)`, the pre-ADR threshold. It is not exported from
    `probstat.linalg`, `lu_solve` has no new keyword, and the two functions
    share one elimination loop, so the helper refuses exactly what the old
@@ -150,14 +161,27 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
   0.75), and `ewma_arl(0.1, 9.0, n_states=3)` gave a negative run length
   (about `-2.3e16`). The cause is that `1 - fl(1 - eps)` and `eps` differ by up
   to `u/2` in absolute terms, so below `eps ~ 1e-14` the row sums that build
-  `I - Q` and `R` disagree by a relative amount up to `u / (2 eps)`, which the
-  old floor capped. That version is not what is committed now.
-- Two callers still change, both with a coefficient matrix, not probabilities:
-  a VAR with a root within rounding of 1 (`VARFit._process_mean` returns a huge
-  mean instead of `None`) and the ARMA state-space covariance (the second reasoned from
-  the code, not run). The result is exact for the stored coefficients up to the
-  conditioning of the system; no probability or other bounded quantity can
-  leave its range. These callers are not changed. `tests/test_hot_path_equivalence.py` is not edited.
+  `I - Q` and `R` disagree by a relative amount up to `u / (2 eps)`. The old
+  floor refuses a single sticky state at that size (its pivot is below
+  `1e-14`), and that refusal is what the guard restores. It does not protect
+  chains whose escape probability is spread over several pivots (see item 5).
+  The unguarded version is not what is committed now.
+- Callers with a coefficient matrix near singular still change, and are not
+  guarded (the Jacobian, Gram and data-scale callers in the table also accept
+  small-scale input that was refused). Two were run: a VAR with a root within
+  rounding of 1 (`VARFit._process_mean` returns a huge mean instead of `None`)
+  and the ARMA state-space covariance. For `arma_state_space(ar=(phi,))` with
+  `phi = 1 - 2^-52`, `1 - 1e-15`, `1 - 4e-15` and `-(1 - 1e-15)` the base
+  refused and this commit returns the initial variance `1 / (1 - phi^2)`, with
+  relative error at most about `2e-15` against exact `Fraction` arithmetic; for
+  `phi = 1 - 6e-15` base and this commit agree bit for bit. The result is exact
+  for the stored coefficients up to the conditioning of the system; no
+  probability or other bounded quantity can leave its range. These callers are
+  not changed. `tests/test_hot_path_equivalence.py` is not edited.
+- Pre-existing and unrelated, not fixed: `cusum_arl_ar1(0.5, 12.0, phi=0.3,
+  n_states=2, n_z=2, quad=8)` returns `-57.73` (a negative run length from a
+  coarse grid that the function accepts) under the base source and under this
+  commit; the default grid gives `8913.9`.
 - The residual helper does not estimate the condition number or a forward error
   bound; they are not provided. Only the symmetric-definite Cholesky path is
   covered; QR/SVD least-squares diagnostics and a bounded factor cache are
@@ -185,6 +209,18 @@ Python 3.11.15 has no NumPy, so the NumPy cases skip there.
   copy of the old rule refuses `1e-3 [[1, 1], [1, 1 + 1e-12]]`, `lu_solve` solves
   it within `10 kappa u`, and the two rules agree on three matrices with
   `max|A| >= 1`).
+- `python -m pytest tests/test_probability_scale_floor.py -q -p no:cacheprovider`:
+  14 passed, 1510 subtests passed (Python 3.11.15, unittest: 14 tests, OK). It
+  covers the helper against a copy of the old rule on 1,500 random matrices,
+  sticky chains, `mean_first_passage_times`, `discrete_mission_outcome`,
+  `policy_evaluation`, and four run-length sites (`cusum_arl`, `ewma_arl`,
+  `cusum_two_sided_arl`, `cusum_two_sided_residual_arl`) with the helper swapped
+  for plain `lu_solve` to show that each separates the two rules. No
+  separating input was found for `monitor_delay_ar1` (0 of 180 `ewma_arl_ar1`
+  and 0 of 144 `cusum_arl_ar1` settings scanned) or for
+  `aerospace.health_monitoring`, so those two sites are not pinned by a test.
+  The grids of the second part of "Callers of `lu_solve`" (82 and 124 cases)
+  come from scripts that are not committed.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py -q -p no:cacheprovider`
   (after `python tools/generate_api_reference.py`, 6378 to 6383 public names):
@@ -285,7 +321,7 @@ call uses `lu_solve_probability_scale`.
 |---|---|---|---|---|
 | `processes.markov.absorption` | `I - Q` over the transient states | entries in `[-1, 1]`, `max|A|` below 1 possible | yes | probabilities; row sums of `I - Q` and `R` must agree to `u`; run in part 2 |
 | `processes.markov.mean_first_passage_times` | `I - P` without one state | as above | yes | same; run in part 2 |
-| `processes.markov.stationary_distribution` | `P' - I` with the last row replaced by ones | `max|A| >= 1` | no | the row of ones gives `max|A| >= 1`, so the two thresholds coincide (reasoned; the new test only checks that the result is unchanged for one chain) |
+| `processes.markov.stationary_distribution` | `P' - I` with the last row replaced by ones | `max|A| >= 1` | no | the row of ones gives `max|A| >= 1`, so the two thresholds coincide (reasoned; the new test only checks that the stationary vector of one chain sums to 1) |
 | `systems.phased_markov.discrete_mission_outcome` | through `absorption` | as above | yes (by `absorption`) | run in part 2 |
 | `risk.markov_decision.policy_evaluation` | `I - gamma P_pi` | entries in `[-1, 1]` | yes | discounted probabilities; run in part 2 (discount `1 - 2^-53` refused again) |
 | `measurement.monitors` (`cusum_arl`, `ewma_arl`) | `I - P` of the Brook-Evans chain | `max|A|` below 1 for few cells | yes | substochastic matrix; run in part 2 |
@@ -294,11 +330,12 @@ call uses `lu_solve_probability_scale`.
 | `measurement.monitor_two_sided_ar1` | `I - P`, sparse rows | as above | yes | same |
 | `aerospace.health_monitoring.cusum_arl_numerical` | `I - K` of the Nystrom kernel plus the atom | entries bounded by about 1 | yes | a discretized probability kernel; run in part 2 (`cusum_aero`, 0 differences on the grid) |
 | `timeseries.var` (`_process_mean`) | `I - sum A_i` | coefficients | no | coefficient matrix, not a probability; the result is exact for the stored coefficients up to conditioning; run for a 1-D fit (below) |
-| `timeseries.arma` (stationary covariance) | `I - T (x) T` | coefficient products | no | same argument; reasoned from the code, not run |
+| `timeseries.arma` (stationary covariance) | `I - T (x) T` | coefficient products | no | same argument; run for `ar=(phi,)` (see the consequences above) |
 | `methodlab.combinators.extrapolation_weights` | rows `1` and `h^q` | first row is ones, `max|A| >= 1` | no | thresholds identical |
+| `measurement.spectral_adaptive` (`ar_autocovariance`) | Yule-Walker system with `mat[0][0] = 1` | `max|A| >= 1` | no | thresholds identical (the second review ran `phi = 1 - 2^-52 ... 1 - 1e-14`: same output under base and this commit) |
 | `causal.synthetic_control` | KKT matrix with a row and column of ones | `max|A| >= 1` | no | thresholds identical |
 | `inverse.laplace_nonlinear`, `inverse.thermal_correlation`, `inference.moment_fitting`, `measurement.cubature_ninth_degree` | Jacobians, Gram matrices | physical units | no | where the units make the Jacobian small, the old floor produced spurious singular reports; for a flat Jacobian that is rounding noise a large step is now returned and the callers' own line search and positivity loops must absorb it; reasoned from the code, not run on such inputs |
-| `inference.quantile_regression`, `inference.robust`, `measurement.meta_multilevel`, `measurement.armax`, `measurement.msa_operator_layouts`, `measurement.spectral_adaptive`, `measurement.instrument_chain_rounded_aging` | data-driven normal equations | data scale | no | small-scale data was refused and is now accepted; near-singularity relative to the data scale is still refused |
+| `inference.quantile_regression`, `inference.robust`, `measurement.meta_multilevel`, `measurement.armax`, `measurement.msa_operator_layouts`, `measurement.instrument_chain_rounded_aging` | data-driven normal equations | data scale | no | small-scale data was refused and is now accepted; near-singularity relative to the data scale is still refused |
 
 The monitor and Markov callers were run on the grid of part 2; for the other
 rows the reasoning is from the code. Where the table says "not run", that is
