@@ -1078,6 +1078,40 @@ class SmallIndependentVarianceTests(unittest.TestCase):
             model.expected_information_gain().expected_information_gain, eig, delta=1e-8
         )
 
+    def test_refinement_keeps_the_posterior_mean_exact_near_the_threshold(self) -> None:
+        """d0 = 1.5e-8 (ratio 1.5e-8): mean within 1e-13 of Fractions.
+
+        Without the refinement step of the solves the same input has a mean
+        error of 1e-9 (measured when the step was added).
+        """
+        d = (1.5e-8, 1.0, 1.0)
+        design = ((1.0, 1.0, 0.0), (1.0, 0.0, 1.0), (1.0, 1.0, 1.0))
+        y = (1.0, 2.0, 0.5)
+        r = [
+            [Fraction(d[i]) if i == j else Fraction(0) for j in range(3)]
+            for i in range(3)
+        ]
+        r = [[r[i][j] + 1 for j in range(3)] for i in range(3)]
+        ri = f_inverse(r)
+        h = [[Fraction(x) for x in row] for row in design]
+        q = [
+            [Fraction(a == b) + v for b, v in enumerate(row)]
+            for a, row in enumerate(f_mul(f_t(h), f_mul(ri, h)))
+        ]
+        mean = f_vec(f_inverse(q), f_vec(f_t(h), f_vec(ri, [Fraction(v) for v in y])))
+        cov = SourceGraphCovariance(
+            ("a", "b", "c"), d, ((1.0,), (1.0,), (1.0,)), (1.0,)
+        )
+        model = LinearSourceModel(
+            cov,
+            design,
+            prior_mean=(0.0,) * 3,
+            prior_covariance=((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+        )
+        got = model.posterior(SourceData(("a", "b", "c"), y)).mean
+        for g, m in zip(got, mean, strict=True):
+            self.assertLess(abs(float((Fraction(g) - m) / m)), 1e-13)
+
 
 class AllocationBoundaryTests(unittest.TestCase):
     """Budgets that are not exact multiples of the costs (design defect fixed)."""
@@ -1094,6 +1128,20 @@ class AllocationBoundaryTests(unittest.TestCase):
         ref = search_calibration_allocation(0.3, 0.1, 0.1, **self.VARIANCES)
         self.assertEqual((ref.best.readings, ref.best.calibrations), (3, 0))
         self.assertEqual((len(ref.scored), ref.rejected), (6, 6))
+
+    def test_range_reaches_the_last_count_that_the_product_test_accepts(self) -> None:
+        """Budget 4.299999999995699, cost 0.1: 43 * 0.1 passes, so (43, 0) is scored."""
+        budget = 4.299999999995699
+        self.assertLessEqual(43 * 0.1, budget * (1.0 + 1e-12))
+        ref = search_calibration_allocation(
+            budget, 0.1, 0.1, max_calibrations=0, **self.VARIANCES
+        )
+        mine = search_source_allocation(
+            budget, 0.1, 0.1, AllocationTests.factory, max_calibrations=0
+        )
+        for result in (ref, mine):
+            self.assertIn(43, {s.readings for s in result.scored})
+            self.assertEqual(result.best.readings, 43)
 
     def test_agreement_over_random_non_multiple_budgets(self) -> None:
         """200 seeded cases: same scored set, best, ties and rejected count."""

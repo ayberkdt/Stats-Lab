@@ -31531,7 +31531,7 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 
 `ell(theta) = -1/2 (n ln 2 pi + ln det R + r^T R^-1 r)`, `r = y - H theta`; `score = H^T R^-1 r`; `I = H^T R^-1 H`, with `R = D + F W F^T` solved and factored through the Woodbury identity and the determinant lemma.
 
-- Domain: `H` is `n x p`, finite; `R` is the structured covariance of a source graph with every `D` entry at least 1e-8 of the total variance `R_ii` of its observation (a zero entry is refused so that the structured solve never falls back to the dense matrix, a smaller one because the Woodbury solve then loses accuracy: relative error about `1e-16 / (D_ii / R_ii)`); data are finite real numbers matched to the graph by observation identifier and order.
+- Domain: `H` is `n x p`, finite; `R` is the structured covariance of a source graph with every `D` entry at least 1e-8 of the total variance `R_ii` of its observation (a zero entry is refused so that the structured solve never falls back to the dense matrix, a smaller one because the Woodbury solve then loses accuracy; solves are refined once, so only the log-determinant keeps an absolute error of about `1e-16 / (D_ii / R_ii)`, at most about 1e-8; the limit is conservative for equal small noise); data are finite real numbers matched to the graph by observation identifier and order.
 - Meaning: the same quantities as `SourceLikelihood` for a linear mean (EQ-MEAS-SRC-012), computed in `O(n r^2)` per solve and with no `n x n` object. `R^-1` enters only through solves.
 - Code: `uq.linear_source_model.LinearSourceModel.log_likelihood`, `uq.linear_source_model.LinearSourceModel.score`, `uq.linear_source_model.LinearSourceModel.fisher_information`, `uq.linear_source_model.SourceData`.
 - Source: derived here (derivation in ADR-0347) from [EQ-MEAS-SRC-012], [EQ-MEAS-OBS-002] and [EQ-MEAS-OBS-003]; the Gaussian density is classical and was not read for this entry.
@@ -31552,7 +31552,7 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Domain: `C` is `q x p` with `C S0 C^T` positive definite (a zero or redundant goal direction is refused).
 - Meaning: the mutual information between `g` and `y` in nats; for a linear Gaussian model it does not depend on `y`. A goal direction with no data information (for example `theta_2` in a model whose design column is zero) has gain 0 and keeps its prior variance.
 - Code: `uq.linear_source_model.LinearSourceModel.expected_information_gain`, `uq.linear_source_model.GoalInformation`.
-- Source: derived here from [EQ-MEAS-SRC-025]; the scalar case is [EQ-MEAS-DES-006] and the criterion is that of [REF-LINDLEY-1956], not re-read for this entry.
+- Source: derived here (derivation in ADR-0347) from [EQ-MEAS-SRC-025]; the scalar case is [EQ-MEAS-DES-006] and the criterion is that of [REF-LINDLEY-1956], not re-read for this entry.
 
 ### EQ-MEAS-SRC-027 — Maximum a posteriori point by Newton and by gradient iterations
 
@@ -31561,16 +31561,16 @@ A statistic is meaningful on a scale when its conclusions are invariant under ev
 - Domain: stop when `||grad|| <= tol max(1, ||grad_0||)`; the result carries `converged`, the method and the gradient source (analytic, central differences with `h = 1e-5 max(1, |theta_j|)`, or reverse-mode differentiation of the theta-dependent log posterior with `R^-1 r` assembled from solves done before recording).
 - Meaning: the log posterior is quadratic, so one Newton step from any point lands on the maximum, which is the posterior mean of [EQ-MEAS-SRC-025]; the fixed step `1/L` makes the gradient iteration a monotone descent on a quadratic.
 - Code: `uq.linear_source_model.LinearSourceModel.map_estimate`, `uq.linear_source_model.LinearSourceModel.gradient`, `uq.linear_source_model.MapEstimate`.
-- Source: derived here; the reverse-mode gradient is [EQ-AD-REVERSE-001]. The fixed-step descent on a quadratic is classical and was not read for this entry.
+- Source: derived here (derivation in ADR-0347); the reverse-mode gradient is [EQ-AD-REVERSE-001]. The fixed-step descent on a quadratic is classical and was not read for this entry.
 
 ### EQ-MEAS-SRC-028 — Allocation of a budget between readings and calibration readings with the model's own covariance
 
 `(n*, k*) = argmax EIG(model(n, k))` over integers `n >= 1`, `k >= 0` with `n c_r + k c_c <= B`, where `model(n, k)` has `n` readings `y = theta + b + e` and `k` calibration readings `c = b + d` sharing the offset source `b`.
 
 - Domain: exhaustive enumeration (the gain is not submodular in the calibration readings: calibration alone has gain 0 and adds gain after a reading); ties within a tolerance are reported and resolved by lower cost, then fewer calibrations.
-- Meaning: the same score as [EQ-MEAS-DES-006], obtained from the structured covariance of the source graph instead of the closed form (agreement checked at 1e-12 over five budgets).
+- Meaning: the same score as [EQ-MEAS-DES-006], obtained from the structured covariance of the source graph instead of the closed form (agreement of scores, best allocation, ties and rejected count checked at 1e-12 over five budgets and 200 seeded non-multiple budgets, wherever both accept the input).
 - Code: `uq.linear_source_model.search_source_allocation`, `uq.linear_source_model.shared_offset_model`, `uq.linear_source_model.SourceAllocation`, `uq.linear_source_model.SourceAllocationSearch`.
-- Source: derived here from [EQ-MEAS-SRC-026] and compared with [EQ-MEAS-DES-006].
+- Source: derived here (derivation in ADR-0347) from [EQ-MEAS-SRC-026] and compared with [EQ-MEAS-DES-006].
 
 ## Measurement: units, scales, sources, calibration and conformity (continued)
 

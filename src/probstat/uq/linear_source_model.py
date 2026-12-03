@@ -32,10 +32,14 @@ identifiers are refused, never reordered. A covariance with a zero
 independent variance is refused, because the structured solve would fall
 back to the dense matrix, and one whose independent variance is below 1e-8
 of the total variance of its observation is refused, because the Woodbury
-solve cancels terms of size 1/d (the results are exact up to rounding only
-above that ratio, with an error of about 1e-16 divided by the ratio); data
-that are not real numbers (complex, text, booleans) or not finite are
-refused.
+solve cancels terms of size 1/d. Above that ratio every solve is refined
+once with the stable product ``R x`` and the results are exact up to
+rounding, except the log-determinant (and so the log likelihood and the
+evidence), whose absolute error is about 1e-16 divided by the ratio, at most
+about 1e-8. The limit is conservative: noise below 1e-4 of the offset
+uncertainty in :func:`shared_offset_model` is refused although the closed
+form of ``design`` answers it. Data that are not real numbers (complex,
+text, booleans) or not finite are refused.
 
 Layer: ``uq`` (2). Experimental (unreleased; ADR-0347).
 
@@ -87,8 +91,10 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 _FD_STEP = 1e-5
 _SYMMETRY_TOLERANCE = 1e-12
 # Smallest accepted ratio of an independent variance d_i to the total variance
-# R_ii. The Woodbury solve loses about eps / ratio of relative accuracy, so at
-# 1e-8 the error of a result stays near 1e-8 (measured 7e-9 on one case).
+# R_ii. The Woodbury solve loses about eps / ratio of relative accuracy; one
+# refinement step with the stable product R x restores the solves (posterior
+# mean error 3.9e-6 without it and 9.9e-14 with it at ratio 1.15e-8), while the
+# log-determinant keeps an absolute error of about eps / ratio (7e-9 measured).
 _MIN_INDEPENDENT_FRACTION = 1e-8
 
 GradientSource = Literal["analytic", "finite_difference", "reverse_ad"]
@@ -593,6 +599,30 @@ class LinearSourceModel:
             self._log_det_r = self._cov.log_det()
         return self._log_det_r
 
+    def _solve(self, v: Vector) -> Vector:
+        """Return ``R^-1 v`` by a structured solve and one refinement step.
+
+        The Woodbury solve loses about ``1e-16 / ratio`` of relative accuracy
+        when an independent variance is a small fraction ``ratio`` of the
+        total variance; ``R x`` is applied stably in ``O(n r)`` by the
+        low-rank form, so one correction ``x + R^-1 (v - R x)`` removes most
+        of that error.
+
+        Args:
+            v: Vector of length ``n``.
+
+        Returns:
+            The refined solution.
+
+        References:
+            [EQ-MEAS-OBS-002], [EQ-MEAS-SRC-024].
+
+        """
+        x = self._cov.solve(v)
+        residual = tuple(a - b for a, b in zip(v, self._cov.apply(x), strict=True))
+        step = self._cov.solve(residual)
+        return tuple(a + b for a, b in zip(x, step, strict=True))
+
     def _solved_columns(self) -> tuple[Vector, ...]:
         """Return the columns ``R^-1 H_j`` by ``p`` structured solves, once.
 
@@ -604,7 +634,7 @@ class LinearSourceModel:
 
         """
         if self._columns is None:
-            self._columns = tuple(self._cov.solve(col) for col in self._ht)
+            self._columns = tuple(self._solve(col) for col in self._ht)
         return self._columns
 
     def _residual_solve(self, y: Vector, theta: Vector) -> tuple[Vector, Vector]:
@@ -623,7 +653,7 @@ class LinearSourceModel:
         """
         mean = self._mean(theta)
         r = tuple(a - b for a, b in zip(y, mean, strict=True))
-        return r, self._cov.solve(r)
+        return r, self._solve(r)
 
     def log_likelihood(self, data: SourceData, theta: Sequence[float]) -> float:
         """Return ``ln p(y | theta)``, constants included.
@@ -914,7 +944,7 @@ class LinearSourceModel:
             [EQ-AD-REVERSE-001], [EQ-MEAS-SRC-027].
 
         """
-        zy = self._cov.solve(y)
+        zy = self._solve(y)
         cols = self._solved_columns()
         h = self._h
         n = self._n
@@ -1302,6 +1332,12 @@ def search_source_allocation(
     slack = total * (1.0 + 1e-12)
     n_max = math.floor(slack / cr)
     k_cap = math.floor(slack / cc)
+    # floor() of a quotient can stop one short of a count that the product
+    # test below still accepts (budget 4.299999999995699, cost 0.1).
+    if (n_max + 1) * cr <= slack:
+        n_max += 1
+    if (k_cap + 1) * cc <= slack:
+        k_cap += 1
     if max_calibrations is not None:
         if isinstance(max_calibrations, bool) or not isinstance(max_calibrations, int):
             raise TypeError("max_calibrations must be an integer")

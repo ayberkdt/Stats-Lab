@@ -1111,6 +1111,12 @@ def search_calibration_allocation(
     slack = total * (1.0 + 1e-12)
     n_max = math.floor(slack / cr)
     k_cap = math.floor(slack / cc)
+    # floor() of a quotient can stop one short of a count that the product
+    # test below still accepts (budget 4.299999999995699, cost 0.1).
+    if (n_max + 1) * cr <= slack:
+        n_max += 1
+    if (k_cap + 1) * cc <= slack:
+        k_cap += 1
     if max_calibrations is not None:
         k_cap = min(k_cap, _count(max_calibrations, "max_calibrations", minimum=0))
     if n_max < 1:

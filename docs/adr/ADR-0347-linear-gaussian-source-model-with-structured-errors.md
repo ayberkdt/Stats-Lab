@@ -52,8 +52,16 @@ allocation search through the model's own covariance are derived here.
    the Woodbury solve cancels terms of size `1/d`, and with `D = (d0, 1, 1)`,
    one shared offset of variance 1, `H = 1`, prior `N(0, 1)` and
    `y = (1, 2, 0.5)` (exact posterior mean 0.5, gain `0.5 ln 2`) the module
-   returned 2.8e-16 and 0 at `d0 = 1e-16`. Above the threshold the error is
-   about `1e-16 / ratio` (4e-11 at `d0 = 1e-6`). Data that are not
+   returned 2.8e-16 and 0 at `d0 = 1e-16`. Every structured solve is also
+   refined once (`x + R^-1 (v - R x)`, with `R x` from the stable low-rank
+   product). Without it the Woodbury error `1e-16 / ratio` of the solves is
+   multiplied by the conditioning of `Q` in the posterior mean (relative error
+   3.9e-6 at ratio 1.15e-8 on a random `n = p = 3` case, against 5.6e-13 for a
+   dense Cholesky route); with it 9.9e-14 on the same case, and the Fisher
+   matrix error goes from 5.9e-8 to 1.1e-15. The log-determinant of the
+   determinant lemma is not refined: its absolute error, and so that of the
+   log likelihood and the evidence, stays about `1e-16 / ratio`, at most about
+   1e-8. Data that are not
    finite real numbers are refused (`TypeError` for complex, text, boolean,
    `None`; `ValueError` for NaN and infinity). A rectangular source is
    refused unless `allow_non_normal=True`. A singular goal (`C S0 C^T`) is
@@ -64,7 +72,13 @@ allocation search through the model's own covariance are derived here.
    the expected information gain, reports ties and rejected allocations and
    refuses an infeasible budget. It has the ordering and tie rule of
    `design.search_calibration_allocation`, which it is tested against
-   (after the fix of item 6).
+   (after the fix of item 7); the two agree wherever both accept the input.
+   The refusal of item 4 is conservative for this problem: with equal small
+   independent variances on every reading the structured result is exact far
+   below the 1e-8 ratio, but `shared_offset_model` and
+   `search_source_allocation` still refuse noise or calibration standard
+   uncertainties of 1e-4 or less of the offset uncertainty, which the closed
+   form of `design.search_calibration_allocation` answers.
 6. **Change to existing code (no change of output).**
    `uq.source_covariance.source_graph_covariance` accumulates the
    sensitivities in one pass over the observations instead of building the
@@ -73,15 +87,19 @@ allocation search through the model's own covariance are derived here.
    with six scopes, a zero-variance source and a zero sensitivity).
    `SourceGraphCovariance.independent_variances` is a new read-only property
    returning `D`. No signature or default changed.
-   **Fixed defect in `design.search_calibration_allocation`:** its ranges were
+7. **Fixed defect in `design.search_calibration_allocation`** (output changes
+   for budgets just below a multiple of a cost): its ranges were
    `floor(budget / cost)` while its feasibility test allows a relative slack
    of 1e-12, so with budget 0.3 and costs 0.1 the allocation `(3, 0)`
    (`3 * 0.1 = 0.30000000000000004` passes the test) was never enumerated and
    `(2, 1)` was returned as best, with 5 scored and 1 rejected instead of 6
    and 6. The ranges now use the same slack. The regression test fails before
    the fix and passes after; numerical output for budgets that are exact
-   multiples of the costs is unchanged.
-7. **Stability.** The module sits in `uq`, labelled provisional by package;
+   multiples of the costs is unchanged. The ranges are also extended by one
+   when the product test still accepts the next count (budget
+   4.299999999995699, cost 0.1: `floor` gives 42, `43 * 0.1` passes), in this
+   function and in `search_source_allocation`.
+8. **Stability.** The module sits in `uq`, labelled provisional by package;
    it is experimental and its docstring says so. Registering
    `uq.linear_source_model` as experimental is left to the package-level
    mechanism that another change adds.
@@ -110,7 +128,8 @@ H^T R^-1 H`.
 - **Gradient step (EQ-MEAS-SRC-027).** The objective is a quadratic with
   Hessian `-Q`. The largest absolute row sum of a symmetric matrix bounds its
   spectral radius (Gershgorin), so `L >= lambda_max(Q)`. For a quadratic with
-  curvature at most `L` a step `1/L` decreases the objective (descent lemma),
+  curvature at most `L` a step `1/L` increases the log posterior (descent lemma for the negative
+  log posterior),
   and the gradient shrinks by `1 - lambda_i / L` in each eigendirection, so
   the iteration converges for `Q` positive definite. A Newton step
   `theta + Q^-1 grad` lands on the zero of the linear gradient. The reverse
@@ -121,9 +140,15 @@ H^T R^-1 H`.
 - **Allocation (EQ-MEAS-SRC-028).** With `b` of variance `s` shared by `n`
   readings and `k` calibration readings `c = b + d`, `Var d = r_c`, the
   covariance of the data is `D + F W F^T` with the single column `F = 1`
-  and weight `s`; the marginal posterior of `theta` after integrating out `b`
-  is that of `n` readings of variance `r / n + (1 / s + k / r_c)^-1`, which is
-  the effective variance of EQ-MEAS-DES-006 (compared numerically, 1e-12).
+  and weight `s`. The posterior precision of `(theta, b)` is
+  `[[1/v + n/r, n/r], [n/r, a + n/r]]` with `a = 1/s + k/r_c` (EQ-MEAS-DES-006).
+  Eliminating `b` (Schur complement) gives the precision of `theta`
+  `1/v + n/r - (n/r)^2 / (a + n/r) = 1/v + 1 / (r/n + 1/a)`: the posterior of
+  `theta` is that of one reading of `theta` (the mean of the `n` readings,
+  corrected by the calibration) with variance `r/n + (1/s + k/r_c)^-1`. The
+  gain `1/2 ln(1 + v / (r/n + 1/a))` is the score of EQ-MEAS-DES-006; the
+  module obtains it from the covariance of the graph and the two agree to 1e-12
+  in the tests.
 
 ## Consequences
 
@@ -146,13 +171,15 @@ H^T R^-1 H`.
 Commands run in the worktree (Python 3.12 unless stated), numbers from the
 output.
 
-- `python -m pytest tests/test_linear_source_model.py`: 42 passed
-  (Python 3.11 under unittest: `Ran 42 tests ... OK (skipped=1)`, the SciPy
+- `python -m pytest tests/test_linear_source_model.py`: 44 passed
+  (Python 3.11 under unittest: `Ran 44 tests ... OK (skipped=1)`, the SciPy
   comparator skipped). New in the second commit: tiny independent variances
   (`d0 = 1e-16, 1e-14, 1e-10` refused; `d0 = 1e-6` accepted, posterior mean
   and gain within 1e-8 of Fraction values), budget boundary (the two tests of
   `AllocationBoundaryTests` fail on the previous `design` code and pass now),
-  agreement of the two searches over 200 seeded non-multiple budgets, the
+  a posterior-mean case at ratio 1.5e-8 (error below 1e-13, 1e-9 without
+  the refinement), the `(43, 0)` boundary of both searches, agreement of the
+  two searches over 200 seeded non-multiple budgets, the
   order of the diagonal accumulation, and `design_matrix` patched to raise in
   the no-dense test.
 - AF-05: posterior mean `(3/5, 0)`, covariance `diag(3/5, 1)`, precision
