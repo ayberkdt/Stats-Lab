@@ -34235,6 +34235,78 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `design.nested_gain_control.variance_reduction_study`, `design.nested_gain_control.VarianceReductionStudy`, `design.nested_gain_control.VarianceReductionRow`.
 - Source: derived here (the delta method); the fourth-moment form of the variance of a sample variance is classical and was not read. Experimental, no novelty is claimed.
 
+### EQ-MEAS-DES-100 — Laplace proposal of the posterior of one reading
+
+`f(theta) = |(y - g(theta)) / s|^2 / 2 + (theta - m)' S^-1 (theta - m) / 2`, `grad f = S^-1 (theta - m) - J' R^-1 (y - g)`, `H = S^-1 + J' R^-1 J`, step `-H^-1 grad f` halved until `f` does not increase, stop at `grad' H^-1 grad / 2 <= tol`, proposal `N(t, a H(t)^-1)`.
+
+- Domain: `y = g(theta; d) + e`, `e ~ N(0, R)`, `R = diag(s_j^2)`, prior `N(m, S)`, `J` the Jacobian of the design predictions (given or by central differences with the relative step 1e-5), start at the prior mean, `a >= 1` a widening factor (default 1) and `tol = 1e-12`.
+- Meaning: the proposal depends on the reading only, so every proposal is valid, converged or not; a poor one costs efficiency and never bias. In a linear model the first Gauss-Newton step reaches the posterior: for three readings at 0, 1, 2 (prior covariance ((1, 0.3), (0.3, 0.5)), noise 0.5, reading (0.7, -0.4, 1.9)) the mode and covariance equal the closed conjugate posterior to 2.2e-16 with the exact Jacobian and to 3.6e-13 with central differences, after one iteration, and `ln det` of the covariance to 1e-12; `a = 2.5` multiplies the covariance by 2.5 to 1e-12. For the two-parameter decay model (four readings at 0, 1, 2, 3, noise 0.2, reading (1.35, 0.98, 0.70, 0.49)) the mode (1.436118, 0.402827) is reached in 5 iterations, the gradient of `f` by five-point differences times the posterior standard deviation is below 1e-5, the covariance equals the inverse of `S^-1 + J' R^-1 J` recomputed by dense elimination to 1e-10, and central differences give the same mode to 1e-6. With no iteration allowed the proposal is the prior mean with `converged` false.
+- Code: `design.nested_importance.laplace_proposal`, `design.nested_importance.LaplaceProposal`, `design.nested_importance.prior_proposal`.
+- Source: derived here; Gauss-Newton steps and the Laplace approximation are classical ([REF-TIERNEY-KADANE-1986], not re-read for this entry). Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-101 — Importance estimate of the evidence with a Gaussian proposal
+
+`w_m = L(theta_m) p(theta_m) / q(theta_m)`, `theta_m = t + L_q z_m`, `Z_hat = (1/M) sum_m w_m`, `E_q[Z_hat] = Z(y) = E_p[L(theta)]`, `ESS = (sum_m w_m)^2 / sum_m w_m^2`.
+
+- Domain: `L(theta) = exp(-|(y - g(theta)) / s|^2 / 2)` (the Gaussian constants cancel in the gain), `p = N(m, S)`, `q` a Gaussian proposal with Cholesky factor `L_q`, `z_m` independent standard normal vectors, `M >= 1`; the logarithm of the mean is computed stably from the log weights.
+- Meaning: the mean of the weights is unbiased for the evidence and its logarithm is biased downward (Jensen), as for the plain inner mean. In a linear-Gaussian model with the Laplace proposal every weight equals `Z(y)` (`p L / q` is constant), so the estimate is exact for any `M`: `ln Z = -6.262946484` for the three-reading example, error 3.6e-15 at `M = 1`, 1.8e-15 at `M = 2`, 8.9e-16 at `M = 9`, every log weight within 6.2e-15 of it and `ESS = M`. For a nonlinear model the mean of `Z_hat / Z` over 3000 independent estimates of `M = 4` draws, against the evidence by a trapezoid rule on [-9, 9] standard deviations (4001 against 2001 nodes: difference 0.0), is 0.99980 (standard deviation 0.0184, z = -0.59) for the Laplace proposal and 1.00390 (standard deviation 0.809, z = 0.26) for the prior on the one-parameter decay model (`2 exp(-exp(theta) d)`, noise 0.15, readings at 1 and 2), and 0.99984 (0.0971, z = -0.09) against 1.00157 (0.448, z = 0.19) on the two-parameter decay model (tensor trapezoid rule of 601 against 401 nodes per coordinate: difference 8.9e-16 in `ln Z`). The mean error of `ln Z_hat` is -0.00036 against -0.904 (one parameter) and -0.0041 against -0.137 (two parameters), and the mean effective sample size is 3.997 against 1.545 and 3.930 against 2.462 of 4. With the proposal equal to the prior the weights are the likelihoods.
+- Code: `design.nested_importance.importance_evidence`, `design.nested_importance.InnerEvidence`.
+- Source: derived here; importance sampling with a known normalised proposal and the effective sample size of normalised weights are classical ([REF-OWEN-2013], not re-read for this entry). Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-102 — Nested gain estimator with an importance inner loop
+
+`EIG_hat = (1/N) sum_n [ln L(theta_n) - ln((1/M) sum_m w_nm)]`, `w_nm` of EQ-MEAS-DES-101 with the proposal `q_n` of the reading `y_n`; standard error `sd(terms) / sqrt(N)`.
+
+- Domain: the outer pairs `(theta_n, y_n)` and the standard normal coordinates of the inner draws come from the streams `theta`, `noise` and `(inner, n)` exactly as in `design.nested_monte_carlo_eig`, so the estimators are paired by common random numbers; `proposal` is `"laplace"` (a fit per outer reading) or `"prior"`.
+- Meaning: with `q = p` the weights are the likelihoods and the value, the standard error and the number of model evaluations equal those of the plain estimator exactly (decay model, noise 0.2, readings at 0, 1, 2, `N = 40`, `M = 8`, seed 5: value 1.1878562168, standard error 0.1740282147, 1080 evaluations in both). In the linear-Gaussian model every outer term equals `ln L(theta_n) - ln Z(y_n)` recomputed from the regenerated outer draws to 5.3e-15, for `M = 1` and `M = 7` alike, so the only error is the outer sampling error: with `N = 1500`, `M = 1` the estimate is 2.11876 (standard error 0.03373) against the closed gain `1/2 ln det(I + S J' R^-1 J) = 2.1210948447` (z = -0.07; the closed gain equals `design.linear_gaussian_information_gain` to 1e-12), while the plain estimate with one prior draw is 28.02 (standard error 0.992). The logarithm of the inner mean keeps its upward bias for a nonlinear model, smaller as the proposal approaches the posterior (EQ-MEAS-DES-103).
+- Code: `design.nested_importance.nested_eig_importance`, `design.nested_importance.ImportanceEigEstimate`.
+- Source: derived here; the nested estimator is EQ-DES-NOED-001. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-103 — Bias and variance of the importance inner loop over seeded repetitions
+
+`bias = mean(EIG_hat) - EIG`, `ratio = s_laplace^2 / s_prior^2`, `se(ln s^2) = sqrt((m_4 / m_2^2 - 1) / R)`, `se(ln ratio) = sqrt(se_a^2 + se_0^2)`.
+
+- Domain: `R >= 4` repetitions per proposal on independent streams `seed / proposal / name / repetition / r`, so the variances are independent; the reference gain comes from Gauss-Hermite rules over the outer coordinates and an inner rule for the evidence.
+- Meaning: on the one-parameter decay model (`2 exp(-exp(theta) d)`, prior `N(0, 0.5^2)`, noise 0.15, readings at 1 and 2) the reference gain is 1.0726683583 (rules of 16 and 60 nodes; 12 and 50 nodes differ by 7.3e-6 and 24 and 80 nodes by 2.1e-7). With `N = 40`, `M = 4`, 30 repetitions the prior inner loop has mean 2.2626, bias 1.1900 (standard error of the mean 0.1055), variance 0.3338 and mean effective sample size 1.71 of 4, and the Laplace inner loop has mean 1.11865, bias 0.04598 (standard error 0.02597), variance 0.020227 and mean effective sample size 3.94, a variance ratio of 0.0606 with a standard error of its logarithm of 0.318. The Laplace loop costs 2536 model evaluations against 400 (central-difference fits), so the ratio per evaluation is 0.384. The numbers are measurements at this model, design, budget and seed, not rates.
+- Code: `design.nested_importance.importance_reduction_study`, `design.nested_importance.ImportanceReductionStudy`, `design.nested_importance.ImportanceReductionRow`.
+- Source: derived here (the delta method of EQ-MEAS-DES-096). Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-104 — Fisher information of a heteroscedastic Gaussian measurement model
+
+`I = sum_j [ g_mu g_mu' / sigma^2 + 2 g_sigma g_sigma' / sigma^2 ]`, `g_mu = grad_theta mu(theta; d_j)`, `g_sigma = grad_theta sigma(theta; d_j)`; the first term is the mean part and the second the variance part.
+
+- Domain: independent readings `y_j ~ N(mu(theta; d_j), sigma(theta; d_j)^2)` with `sigma > 0`, `theta` of length `p`, gradients exact when given and four-point central differences `[8 (f(x + h) - f(x - h)) - (f(x + 2h) - f(x - 2h))] / (12 h)`, `h = 1e-3 max(1, |x_i|)`, otherwise; repeated design points are independent readings and the information adds.
+- Meaning: the derivation is the Gaussian score identity `I_ab = d_a mu' S^-1 d_b mu + tr(S^-1 d_a S S^-1 d_b S) / 2` with `S = diag(sigma^2)`, whose second term is `2 g_sigma g_sigma' / sigma^2` for each reading. It equals the dense joint-Gaussian information built from a dense covariance matrix, with the mean vector and the matrix differentiated by five-point differences and the algebra by Gauss-Jordan elimination, to 1.3e-11 (decay mean, `sigma = 0.2 mu`), 5.0e-10 (linear mean, `sigma^2 = phi_0^2 + (phi_1 mu)^2`, four parameters) and 2.7e-13 (three parameters, `sigma = exp(theta_2 + 0.3 theta_1 d)`), six readings, relative to the largest entry. For `n` readings of `N(theta, phi^2)` with the standard deviation as a parameter it is `diag(n / phi^2, 2 n / phi^2)` to 1e-12. When `sigma` does not depend on `theta` the variance part is exactly zero and the total equals `J' R^-1 J` (to 1e-12 with exact gradients, 1e-8 with differences). Central differences equal exact gradients to 1.2e-11 relative.
+- Code: `design.heteroscedastic_information.HeteroscedasticModel`, `design.heteroscedastic_information.heteroscedastic_information`, `design.heteroscedastic_information.point_information`, `design.heteroscedastic_information.HeteroscedasticInformation`.
+- Source: derived here; the Gaussian information identity and the five-point stencil are classical and were not read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-105 — Information when the noise is a function of the mean
+
+`I_theta = sum_j (1 + 2 s_mu^2) g_mu g_mu' / sigma^2`, `I_theta,phi = sum_j 2 s_mu s_phi g_mu / sigma^2`, `I_phi = sum_j 2 s_phi s_phi' / sigma^2`, with `sigma = s(mu; phi, d)`, `s_mu = ds / dmu`, `s_phi = ds / dphi`.
+
+- Domain: parameters `(theta, phi)`, the mean `mu(theta; d)` and the noise `s(mu; phi, d)`; `noise_of_mean` composes them into one heteroscedastic model whose gradients follow the chain rule numerically or from a given mean gradient.
+- Meaning: `g_sigma = s_mu g_mu` for the mean parameters and `s_phi` for the noise parameters, so a noise that grows with the mean adds the factor `1 + 2 s_mu^2` to the information about the mean. For `sigma = c mu` with `c = 0.2`, the decay mean `1.3 exp(-0.45 d)` and readings at 0, 0.5, 1, 2.5, 4 the information is `(1 + 2 c^2) g g' / (c mu)^2` summed over the readings, equal to the exact-gradient result to 1.8e-16 (entries 79.88166, -166.15385, 634.5), and the variance part is `2 c^2` times the mean part (the ratio of the traces is 0.08 for the six-reading design). The design that is D-optimal for four readings changes with the noise model, from (0, 0, 2, 2) for a constant standard deviation 0.2 to (0, 0, 4, 4), and the A-optimal one from (0, 0, 2, 3) to (0, 0, 0, 4).
+- Code: `design.heteroscedastic_information.noise_of_mean`.
+- Source: derived here by the chain rule of EQ-MEAS-DES-104. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-106 — Score of a heteroscedastic record and its covariance
+
+`s(theta) = sum_j [ (y_j - mu_j) g_mu / sigma_j^2 + ((y_j - mu_j)^2 / sigma_j^3 - 1 / sigma_j) g_sigma ]`, `E[s] = 0`, `Cov[s] = I(theta)`.
+
+- Domain: the log density `-ln(2 pi) / 2 - ln sigma_j - (y_j - mu_j)^2 / (2 sigma_j^2)` summed over the readings, differentiated at the true parameter.
+- Meaning: the score equals five-point central differences of the log density to 2.1e-14, 6.6e-12 and 1.1e-12 (relative to one plus the entry) for the three coordinates of the three-parameter model at one seeded record of four readings. Over 6000 seeded records the z-scores of the three means are -1.09, -1.32 and -0.15, and those of the six covariance entries against `I` (standard errors from the sample of products) lie between -0.90 and 0.19, all within four.
+- Code: `design.heteroscedastic_information.heteroscedastic_score`, `design.heteroscedastic_information.heteroscedastic_log_density`, `design.heteroscedastic_information.simulate_readings`.
+- Source: derived here (differentiating the Gaussian log density); the vanishing mean and the covariance equal to the information are the classical score identities, not read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-107 — Exhaustive D and A designs among candidate points
+
+`D: max ln det I(d_1, ..., d_n)`, `A: min tr I^-1`, `I = sum_k I_(d_k)` over all multisets of `n` candidate points.
+
+- Domain: `C` candidate points and `n` readings with repeats allowed, `comb(C + n - 1, n) <= 200000` multisets, `I_(d)` from EQ-MEAS-DES-104, a singular matrix scoring `-inf` (D) or `inf` (A); the first multiset in index order wins ties.
+- Meaning: the search equals a brute-force scan of all `C^n` ordered tuples with its own dense information, determinant and inverse, in value (to 1e-7 relative) and in the chosen multiset, for D and A with three readings among six candidates (0, 0.5, 1, 2, 3, 4): (0, 0, 4) with `ln det I = 9.532681` and `tr I^-1 = 0.034769`, 56 multisets enumerated. With four readings, 126 multisets, the D-optimal design for `sigma = 0.2 mu` is (0, 0, 4, 4) with `ln det I = 10.2258` and for a constant standard deviation 0.2 it is (0, 0, 2, 2) with 7.9351, so the design chosen for constant noise is not optimal here. With `sigma = c mu` one reading has rank one, so its criterion is `-inf` or `inf` and two readings are finite.
+- Code: `design.heteroscedastic_information.best_heteroscedastic_design`, `design.heteroscedastic_information.HeteroscedasticDesign`.
+- Source: derived here; D and A criteria are the standard ones ([REF-CHALONER-VERDINELLI-1995], not re-read for this entry). Experimental, no novelty is claimed.
+
 ## Measurement-aware model discrimination (ADR-0163, experimental)
 
 ### EQ-MEAS-DISC-001 — Predictive laws and expected KL divergence between two linear-Gaussian models
