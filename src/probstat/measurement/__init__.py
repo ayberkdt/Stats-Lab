@@ -1290,6 +1290,12 @@ from .msa_operator_layouts import (
     unbalanced_operator_restricted_loglik,
     unbalanced_operator_score_information,
 )
+from .msa_pivotal import (
+    CrossedPivotalIntervals,
+    PivotalInterval,
+    crossed_pivotal_intervals,
+    pivotal_combination_interval,
+)
 from .msa_unbalanced_nested import (
     NestedRemlFit,
     NestedRemlStudy,
@@ -2699,6 +2705,10 @@ __all__ = [
     "phase_one_check_standard",
     "phase_two_shewhart",
     "tau2_q_profile_interval",
+    "CrossedPivotalIntervals",
+    "PivotalInterval",
+    "crossed_pivotal_intervals",
+    "pivotal_combination_interval",
     "BayesianVarianceComponents",
     "EstimatedBaselineArl",
     "GaugeLayout",
