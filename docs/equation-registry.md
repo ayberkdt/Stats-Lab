@@ -35192,6 +35192,60 @@ The output is a polynomial `P_a = c_a + sum_i l_ai w_i + sum_ij q_aij w_i w_j + 
 - Code: `measurement.clock_steps.SteppedClockModel.to_absolute`, `measurement.clock_steps.ExtrapolatedTime`.
 - Source: derived here (the covariance of an integrated random walk, a classical identity not read here and checked by the exact discretisation and the simulation).
 
+### EQ-MEAS-TIME-070 — Frame whose Z-Y-X attitude angles are polynomials in time
+
+`a_j(t) = sum_(k=0..p) c_jk (t - t_0)^k` for `j = (yaw, pitch, roll)`, `R(t) = R_z(a_1) R_y(a_2) R_x(a_3)`, `x_target = R(t) x_source`, `a = T(t) c` with `c` the `3 (p + 1)` stacked coefficients and `T` the 3 x `3 (p + 1)` matrix of the powers `tau^k` (`tau = t - t_0`). The rate of the rotation is `R' R^T = [omega]x` with `omega = E(a_1, a_2) a'`, `E = [[0, -sin a_1, cos a_1 cos a_2], [0, cos a_1, sin a_1 cos a_2], [1, 0, -sin a_2]]` and `det E = -cos a_2`; a change `da` of the angles rotates the frame by `exp([E da]x) R`.
+
+- Domain: three polynomials of the same degree with finite coefficients, `p >= 0`; the matrix `R` is that of `Quaternion.from_euler_zyx`. `E` is singular at a pitch of plus or minus `pi / 2` (gimbal lock), where the angle parameterisation, not the physical attitude, degenerates; the library reports `|cos a_2|` and does not refuse.
+- Meaning: derived here from `R' R^T = [R_z' R_z^T] + R_z [R_y' R_y^T] R_z^T + R_z R_y [R_x' R_x^T] R_y^T R_z^T`. The closed-form matrix equals the matrix of `Quaternion.from_euler_zyx` and the product of three elementary rotations (2.8e-16), the columns of `E` equal the vectors of `dR/da_j R^T` by central differences (1e-9), and `det E = -cos a_2` (1e-14). The angular velocity equals the Richardson difference of the exact rotation matrix, `R' R^T` and `R^T R'`, at three times (largest difference 3.0e-13).
+- Code: `measurement.attitude_trajectory.AttitudePolynomial`, `measurement.attitude_trajectory.rotation_zyx`, `measurement.attitude_trajectory.euler_rate_matrix`.
+- Source: derived here (the product rule for `R' R^T`; the rotation matrix of the Z-Y-X angles is the classical product, labelled as not read and checked by two independent routes).
+
+### EQ-MEAS-TIME-071 — Rotated vector and its covariance at a time, first order in the coefficient errors
+
+`y = R(t) x`, `J = -[y]x E(a_1, a_2) T(t)`, `Cov(y) = J Sigma J^T + R S_x R^T`, with `Sigma` the covariance of the coefficients and `S_x` the independent covariance of the vector; the equivalent small-angle covariance of the attitude is `S_theta = E T Sigma T^T E^T` in the target frame (`exp([theta]x) R`) and `R^T S_theta R` in the source frame (`R exp([theta]x)`).
+
+- Domain: `Sigma` symmetric with a non-negative diagonal; the neglected terms are of second order in the coefficient standard deviations (and of fourth in the covariance), so the result is a first-order approximation.
+- Meaning: derived here from `dy = (E da) x y`. At any time, and at a degree-zero (constant) attitude, `Cov(y)` equals `rotate_with_attitude_uncertainty` of [EQ-MEAS-TIME-016] with `S_theta` in both conventions (largest relative difference 6.7e-16, with and without a vector covariance). Against exact Gauss-Hermite quadrature over the six coefficients of a degree-one attitude (4 nodes per dimension, 4096 points; 5 nodes agree to 5.0e-9) the relative covariance error is 9.44e-3, 2.36e-3 and 5.90e-4 for coefficient scales 0.04, 0.02 and 0.01, a ratio of 4.00 each time, and the mean shift of the exact law is 8.1e-3, 2.0e-3 and 5.1e-4. The Jacobian equals dense central differences of the quaternion route (3.1e-10). In 12000 seeded draws (scale 0.004, with a vector covariance) the largest absolute z-score of the three means and six covariances is 1.58.
+- Code: `measurement.attitude_trajectory.rotate_at_time`, `measurement.attitude_trajectory.attitude_error_covariance`, `measurement.attitude_trajectory.TimedRotation`.
+- Source: derived here; checked by quadrature, the static function, finite differences and the simulation.
+
+### EQ-MEAS-TIME-072 — Angular velocity of a frame with polynomial angles and its first-order covariance
+
+`omega = E(a_1, a_2) a'` with `a' = T'(t) c`; `d omega = (M T + E T') dc` with `M = [(dE/da_1) a', (dE/da_2) a', 0]`; the source-frame (body) angular velocity `omega_s = R^T omega` (`R' = R [omega_s]x`) has `d omega_s = R^T (d omega - [E_j x omega]_j da_j)` column by column, and `Cov(omega) = J_omega Sigma J_omega^T`.
+
+- Domain: as [EQ-MEAS-TIME-071]; the angular velocity is in radians per time unit of the coefficients, and is zero at degree zero.
+- Meaning: derived here (the product rule and `d R^T = -R^T [E da]x`). The Jacobian equals dense central differences of the Richardson angular velocity of the exact rotation in both frames (largest difference 1.2e-7, the noise of the nested differences). Against quadrature with 4 nodes per dimension the relative covariance error of the first-order result is 3.34e-3 and 8.36e-4 (target frame) and 5.70e-3 and 1.43e-3 (source frame) for coefficient scales 0.04 and 0.02, a ratio near 4 as for a second-order error. In 12000 seeded draws the largest absolute z-score is 1.67.
+- Code: `measurement.attitude_trajectory.angular_velocity_at`, `measurement.attitude_trajectory.AngularVelocity`, `measurement.attitude_trajectory.AttitudePolynomial.rate_matrix`.
+- Source: derived here; checked by the finite differences, the quadrature and the simulation.
+
+### EQ-MEAS-TIME-073 — Dates of the daylight-saving rules of a POSIX time-zone string
+
+`TZ = std offset [dst [offset],start[/time],end[/time]]`; the offset is hours west of UTC (`EST5` is UTC-5, so the east offset is the negative), the daylight offset defaults to one hour ahead of standard time and a rule time defaults to 02:00:00. The date of `Mm.w.d` in year `Y` is `first + 1 + (d - w_1) mod 7 + 7 (w - 1) - 1` days with `w_1` the weekday of the first of month `m` (0 is Sunday) moved back one week when it falls beyond the month (week 5 is the last); `Jn` (1 to 365) is the `n`-th day of the year without 29 February, `n` (0 to 365) the zero-based day with 29 February.
+
+- Domain: months 1 to 12, weeks 1 to 5, weekdays 0 to 6, times from -167 to 167 hours, offsets up to 24 hours, names of three or more letters or `<...>` quoted names of letters, digits, plus and minus; a daylight name without rules, leading colons, spaces and trailing text are refused. The grammar, the defaults and the date forms are classical rules of the POSIX string that were not read here; the range limits are the library's own choice.
+- Meaning: all 420 `Mm.w.d` rules in each year of 1990 to 2030 equal a day-by-day walk of the calendar (`datetime.date`), `Jn` for `n = 1 .. 365` and `n` for `n = 0 .. 365` equal a walk of the days of 1900, 1999, 2000, 2001, 2023, 2024 and 2100 (`J60` is 1 March in every year, `n = 59` is 29 February in 2024), and `days_from_civil` equals `date.toordinal` for every day of 1900 to 2100 and 3000 seeded days of years 1 to 9999. Parsing then writing then parsing returns an equal zone for 20 strings and 20 malformed strings are refused.
+- Code: `measurement.posix_time_zone.parse_posix_tz`, `measurement.posix_time_zone.PosixTimeZone`, `measurement.posix_time_zone.TransitionRule`, `measurement.posix_time_zone.days_from_civil`, `measurement.posix_time_zone.unix_seconds_from_civil`, `measurement.posix_time_zone.civil_from_unix_seconds`.
+- Source: classical rules, not read here; verified against the standard library `datetime` and `calendar`.
+
+### EQ-MEAS-TIME-074 — Transitions and the UTC offset in force
+
+The start of daylight time in year `Y` is the instant `D_s 86400 + t_s - o_std` and the end is `D_e 86400 + t_e - o_dst` (the start reads the clock in standard time, the end in daylight time), `D` the rule date of [EQ-MEAS-TIME-073]; the offset in force at `t` is `o_dst` if the last of the transitions of the years `Y - 1, Y, Y + 1` at or before `t` is a start, otherwise `o_std`.
+
+- Domain: any instant of POSIX seconds (no leap seconds); the rule is applied to every year, also before it existed, so no history is represented. A rule with the start after the end in the year (the southern hemisphere), a time beyond 24 hours or negative, and a daylight offset below the standard one (Ireland) are covered by the merge of events.
+- Meaning: derived here. By hand, New York in 2024 changes at 2024-03-10T07:00Z and 2024-11-03T06:00Z, Berlin at 2024-03-31T01:00Z and 2024-10-27T01:00Z, Sydney at 2024-04-06T16:00Z and 2024-10-05T16:00Z. Eight rules (Mm.w.d with negative and 50-hour times, `Jn` with a time of 26 hours, `n`, two southern rules) equal a reference built from intervals of daylight time with `datetime` arithmetic at every hour of 2004 to 2006 and at one second before, at and one second after each transition of 1999 to 2031. Against `zoneinfo` the offset agrees at every hour for Berlin, Dublin, London and Athens from 2000, New York from 2007, Sydney and Auckland from 2008 and Nuuk from 2024, all to 2030, and every sixth hour for Kolkata and Tokyo from 2000 to 2030: 1852592 comparisons, 0 differences.
+- Code: `measurement.posix_time_zone.PosixTimeZone.transitions`, `measurement.posix_time_zone.PosixTimeZone.utc_offset`, `measurement.posix_time_zone.PosixTimeZone.is_dst`, `measurement.posix_time_zone.PosixTimeZone.abbreviation`, `measurement.posix_time_zone.Transition`.
+- Source: derived here from the definition of the rule; the zones whose current rule equals a string are listed in the test file.
+
+### EQ-MEAS-TIME-075 — Local reading to UTC with ambiguous and nonexistent times
+
+For a local reading `L` the candidates are `u = L - o` for `o` in `{o_std, o_dst}`; a candidate is kept when the offset in force at `u` is `o`. Two kept candidates make `L` ambiguous (the clock was set back; the earlier instant first), none make it nonexistent (the clock was set forward, `L` lies in `[t_x + o_before, t_x + o_after)`); the two instants listed for a nonexistent reading are `L - o_before` and `L - o_after`, so `instants[fold]` is read with the offset before (`fold = 0`) or after (`fold = 1`) the transition. The jump of the local clock is `o_after - o_before`.
+
+- Domain: whole-second local readings; the second 60 is refused; a reading that no transition explains (inconsistent rules) raises an error.
+- Meaning: derived here. In 2024 the US rule has exactly 1 ambiguous and 1 nonexistent local hour among the 8784 hours of the year. For eight rules every UTC instant on a 90-minute grid of 2005 goes to local time and back to itself with the fold, and the skipped or repeated span of each transition equals its jump. Against the folds of `zoneinfo` (PEP 495) at 15-minute steps within three hours of every third year's transitions of every daylight zone of the list in the test file, 3950 readings (3318 unique, 316 ambiguous, 316 nonexistent) agree in status and in both instants, as do the instants of every local hour of 2024 in New York, Dublin and Sydney and the fold of every UTC half hour of 2024.
+- Code: `measurement.posix_time_zone.local_to_utc`, `measurement.posix_time_zone.LocalResolution`, `measurement.posix_time_zone.PosixTimeZone.resolve`, `measurement.posix_time_zone.PosixTimeZone.to_local`, `measurement.posix_time_zone.LocalInstant`.
+- Source: derived here; checked by `zoneinfo`, by the round trip and by hand-worked 2024 readings.
+
 ### EQ-MEAS-MND-001 — Variance shares of independent components
 
 `u_c^2 = sum_i u_i^2`, `share_i = u_i^2 / u_c^2`.
