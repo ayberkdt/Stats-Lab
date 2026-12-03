@@ -2554,7 +2554,10 @@ Verification and uncertainty-quantification foundations.
 | `ScalePrior` | class | Prior density of the standard deviation ``sigma``, up to a constant. |
 | `select_outputs` | function | Validate raw model output and keep the requested quantities. |
 | `shortest_interval` | function | Return the shortest interval with the given probability. |
+| `signed_quotient_cdf_bounds` | function | Bound ``P(X / Y <= z)`` for a numerator of any sign, under any dependence. |
+| `signed_quotient_extremal_coupling` | function | Construct a coupling attaining a Frechet bound of ``P(X / Y <= z)``. |
 | `signed_rank_interval` | function | Return the Wilcoxon signed-rank (Walsh average) interval for the centre. |
+| `SignedQuotientCoupling` | class | A coupling of two discrete laws built to attain a Frechet bound. |
 | `SignedRankInterval` | class | Distribution-free interval for the centre of a symmetric sample. |
 | `simpson_weights` | function | Return the weights of the composite Simpson rule. |
 | `simultaneous_band` | function | Build a sup-t simultaneous band from Monte Carlo curves. |
@@ -4550,7 +4553,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `Innovation` | class | Innovation of one processed measurement. |
 | `InstrumentSpec` | class | Identity and declared properties of an instrument. |
 | `interpolate_attitude` | function | Interpolate the attitude at a time and propagate the sample errors. |
-| `interpolate_attitude_second_order` | function | Return the slerp attitude at a time with second-order error moments. |
 | `interpolate_with_covariance` | function | Interpolate linearly and propagate the covariance. |
 | `InterpolatedAttitude` | class | The interpolated attitude at one time with its first-order covariance. |
 | `InterpolatedSeries` | class | Linearly interpolated values with their full covariance. |
@@ -5007,7 +5009,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `score_difference_test` | function | Run the Farrington-Manning score test against a margin. |
 | `ScoreDifferenceTest` | class | Asymptotic score test of a difference of proportions against a margin. |
 | `screen_inconsistent` | function | Flag measurements that disagree with the rest under the model. |
-| `SecondOrderAttitude` | class | An interpolated attitude with the Taylor expansion of its error. |
 | `SecondOrderSection` | class | One section ``(b_0 + b_1 z^-1 + b_2 z^-2) / (1 + a_1 z^-1 + a_2 z^-2)``. |
 | `SecondOrderSensor` | class | Second-order sensor ``z'' + 2 zeta omega_n z' + omega_n^2 z = K omega_n^2 x``. |
 | `sections_from_zpk` | function | Build second-order sections from zeros, poles and a gain. |
@@ -5098,7 +5099,6 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `split_holdout` | function | Separate the records at one reference value from the rest. |
 | `squad` | function | Return the squad curve of one interval at a fraction. |
 | `squad_attitude` | function | Interpolate the attitude by squad and propagate the sample errors. |
-| `squad_attitude_second_order` | function | Return the squad attitude at a time with second-order error moments. |
 | `squad_control_point` | function | Return the inner control point of a sample from its two neighbours. |
 | `squad_control_points` | function | Return the control point of every sample of a sampled attitude. |
 | `SquadAttitude` | class | The squad attitude at one time with its first-order covariance. |
