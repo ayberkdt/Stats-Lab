@@ -100,6 +100,7 @@ from .finite_differences import (
     forward_gradient,
 )
 from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
+from .manifold_spd import SymmetricPositiveDefinite
 from .manifolds import (
     EuclideanSpace,
     HessianManifold,
@@ -159,6 +160,13 @@ from .riemannian import (
     riemannian_hessian_eigenvalues,
     riemannian_steepest_descent,
 )
+from .riemannian_trust_region import (
+    RiemannianTrustRegionIteration,
+    RiemannianTrustRegionResult,
+    SecondOrderCheck,
+    check_second_order,
+    riemannian_trust_region,
+)
 from .root_finding import brent_root
 from .saa import (
     SAAResult,
@@ -201,16 +209,22 @@ __all__ = [
     "ProductManifold",
     "RetractionCheck",
     "RiemannianResult",
+    "RiemannianTrustRegionIteration",
+    "RiemannianTrustRegionResult",
+    "SecondOrderCheck",
     "SpecialOrthogonal3",
     "Sphere",
     "Stiefel",
+    "SymmetricPositiveDefinite",
     "TransportManifold",
     "check_gradient",
     "check_retraction",
+    "check_second_order",
     "require_manifold",
     "riemannian_conjugate_gradient",
     "riemannian_hessian_eigenvalues",
     "riemannian_steepest_descent",
+    "riemannian_trust_region",
     "SteihaugResult",
     "TrustRegionIteration",
     "TrustRegionResult",
