@@ -707,6 +707,11 @@ from .detection import (
     normal_detection_limits,
     poisson_critical_count,
 )
+from .directional_cubature import (
+    DirectionalRule,
+    directional_cubature_transform,
+    directional_gaussian_rule,
+)
 from .drift_models import (
     FittedIntervalRecommendation,
     HoldoutDriftCheck,
@@ -3458,6 +3463,9 @@ __all__ = [
     "positive_cubature_transform",
     "positive_gaussian_rule",
     "positive_rule_min_support",
+    "DirectionalRule",
+    "directional_cubature_transform",
+    "directional_gaussian_rule",
     "ninth_degree_rule",
     "solve_ninth_degree_rule",
     "cubature7_kalman_filter",

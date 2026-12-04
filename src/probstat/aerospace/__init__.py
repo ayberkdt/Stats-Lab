@@ -59,7 +59,10 @@ validated against any specific engine, and their cases are synthetic.
     demonstration test planning, heritage priors, reliability growth,
     engine clusters with common cause and launch event trees;
 ``conjunction``
-    the probability of collision on the encounter plane.
+    the probability of collision on the encounter plane;
+``orbit_uncertainty``
+    the semi-major-axis gradient and a directional positive cubature for
+    propagating orbit uncertainty.
 
 Main entry points:
     ``liquid_engine_model``, ``solid_motor_model``,
@@ -367,6 +370,10 @@ from .nozzle_cooling import (
     solve_wall_network,
     station_profile,
 )
+from .orbit_uncertainty import (
+    orbital_cubature_transform,
+    semi_major_axis_gradient,
+)
 from .orbital_decay import (
     DecayResult,
     LifetimeBounds,
@@ -507,6 +514,8 @@ __all__ = [
     "reentry_casualty_model",
     "simulate_fragment",
     "sphere_fragment",
+    "orbital_cubature_transform",
+    "semi_major_axis_gradient",
     "BinomialMixture",
     "ComponentBounds",
     "PowerBudgetState",

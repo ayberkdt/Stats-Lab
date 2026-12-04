@@ -9326,3 +9326,15 @@ a summarizing tool, not verbatim; the journal version was not read. Cited for
 Theorem 3: for unions of the orbits of `e_1 + ... + e_k` on concentric spheres
 (surface measure, constant weight per layer), two orbits form a 5-design if
 and only if `k_1 < (n + 2) / 3 < k_2`.
+
+## REF-ADURTHI-2018
+
+Nagavenkat Adurthi, Puneet Singla and Tarunraj Singh. "Conjugate
+Unscented Transformation: Applications to Estimation and Control." *Journal of
+Dynamic Systems, Measurement, and Control* 140 (3), 030907, 2018,
+DOI: [10.1115/1.4037783](https://doi.org/10.1115/1.4037783). Read: pages 1-3 (the
+introduction, which states positive weights as a design goal and a minimal
+positive rule in arbitrary dimension as open).
+Cited as prior work on positive-weight quadrature for orbit uncertainty
+propagation; the directional rule of [EQ-MEAS-FUS-156] is not
+taken from it.
