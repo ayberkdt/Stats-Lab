@@ -735,6 +735,53 @@ The last line is the forward-tangent value of `a1.gradient[0]`: the terminal
 cost and the two observation residuals contracted with the sensitivity column
 of the first parameter.
 
+## 13. Mergeable accumulators and log-space importance weights
+
+Importance weights of rare-event problems are carried as logarithms, because
+`exp(800)` overflows a double and `exp(-800)` underflows to zero.
+`LogWeightAccumulator` consumes `log w` one value at a time. It keeps only the
+count, the number of zero weights (`-inf`), the largest log-weight `m` and two
+sums shifted by it, `sum exp(l - m)` and `sum exp(2 (l - m))`. From these it
+reports the log of the total weight, the effective sample size
+`(sum w)^2 / sum w^2` and the largest normalized weight, without forming a
+weight. Two accumulators over disjoint chunks merge into the accumulator of
+the concatenated stream up to rounding, in any order, so chunks can be reduced
+by `foundations.merge_tree`.
+
+By default every streaming moment accumulator refuses a NaN or an infinity.
+`nonfinite="count"` excludes such a value, counts it and shows the count in
+the representation of `RunningMoments`, `WeightedRunningMoments` and the
+log-weight accumulator; `observed_count` gives the number of values offered.
+An estimate built that way describes the finite part of the stream only.
+`require_no_exclusions()` turns any exclusion into an error.
+
+```python
+import math
+from probstat.statistics import LogWeightAccumulator, RunningMoments
+
+logs = [800.0, 799.0, 797.5, -math.inf, 790.0]
+acc = LogWeightAccumulator(logs)
+acc.log_total_weight  # 800.372
+acc.effective_sample_size  # 1.84098
+acc.max_normalized_weight  # 0.68965
+acc.normalized_weight(acc.log_max_weight)  # 0.68965
+acc.zero_count  # 1
+merged = LogWeightAccumulator(logs[:2]).merge(LogWeightAccumulator(logs[2:]))
+merged.effective_sample_size  # 1.84098
+LogWeightAccumulator([-800.0, -801.0, -805.0]).effective_sample_size  # 1.66426
+r = RunningMoments([1e12 + 1, 1e12 + 2, math.nan, 1e12 + 4, math.inf], nonfinite="count")
+r.mean - 1e12  # 2.33337
+r.variance()  # 1.55556
+r.count  # 3
+r.observed_count  # 5
+r.nonfinite_counts.total  # 2
+```
+
+`benchmarks/streaming_memory.py` streams 1e5, 1e6 and 1e7 scalar samples in
+chunks of at most 65536. The `tracemalloc` peak was 4.07 to 4.08 MiB at all three sizes in
+the recorded run (`benchmarks/results/streaming_memory.json`), so the memory
+does not grow with the stream length.
+
 ## 14. Dataset manifests and offline ingestion
 
 A dataset manifest records which bytes a study used: the raw files with size
@@ -898,3 +945,10 @@ message `'raw.csv' hash differs from the manifest`.
   makes `assign_rows` refuse. `order_free_digest` identifies rows by their id,
   so a file without an `id_column` (rows numbered `row-<n>` in file order)
   cannot be compared across row orders.
+- Pushing `exp(l)` instead of `l` defeats the log-weight accumulator: a weight
+  of `exp(800)` is already `inf` before it arrives. Push the log-weight, or use
+  `push_weight` only for weights that fit in a double.
+- `nonfinite="count"` hides nothing in the object, but it can hide something
+  in a report, because the result describes the finite sub-stream. Print the
+  accumulator, whose representation names the excluded count, or call
+  `require_no_exclusions()` before quoting a number.

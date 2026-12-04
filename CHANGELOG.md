@@ -2307,7 +2307,7 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
-### Added (engineering infrastructure, ADR-0342 to ADR-0352)
+### Added (engineering infrastructure, ADR-0342 to ADR-0355)
 
 - **Independent acceptance fixtures** (ADR-0342).
   `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
@@ -2433,6 +2433,18 @@ the mathematics re-derived.
   the result reports the states stored, the steps recomputed and the
   evaluations. Vector-Jacobian products come from the reverse-mode tape or
   from user callables ([EQ-NUM-ODE-007], [EQ-NUM-ODE-008]).
+- **Log-space importance weights and a counted non-finite policy**
+  (experimental, ADR-0354). `statistics.LogWeightAccumulator` is a mergeable
+  accumulator of log-weights, zero weights included. It reports the log total
+  weight, the Kish effective sample size and the largest normalized weight
+  without overflow for weights such as `exp(+-800)`. `RunningMoments`,
+  `WeightedRunningMoments` and the new accumulator take an optional
+  `nonfinite="count"` policy that excludes and counts NaN and infinite values
+  instead of raising, reported through `statistics.NonFiniteCounts`, the
+  representation and `observed_count`. The default stays `"raise"`, and
+  existing outputs are bit-identical. `benchmarks/streaming_memory.py` streams
+  1e5, 1e6 and 1e7 scalar samples in chunks and records a `tracemalloc` peak
+  of 4.07 to 4.08 MiB at every size ([EQ-STAT-STREAM-008], [EQ-STAT-STREAM-009]).
 - **Dataset manifests and offline CSV ingestion** (ADR-0355).
   - `measurement.DatasetManifest` is immutable canonical JSON with a digest.
     It records the raw-file size and SHA-256, source, licence note, parser

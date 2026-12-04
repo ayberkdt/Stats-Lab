@@ -50,7 +50,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). The sparse and matrix-free solvers of the specification are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). There is no recorded campaign report with provenance. |
-| Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). The chunked-reader tests of the specification are open. |
+| Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). A mergeable log-weight accumulator, a counted non-finite policy and a bounded-memory benchmark are verified (ADR-0354). Minimum and maximum, model-call counters and persisted accumulator state are open. |
 | Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350). Retry, cancellation, timeouts and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
@@ -287,6 +287,37 @@ Status: verified for fixed-step RK4 with the limits below.
   rerun gave 24.7 ms at 100 parameters with user products.
 - Not covered: events, resets, adaptive steps, other methods, optimal
   checkpoint schedules, memory in bytes.
+
+### Mergeable log-weight accumulator and non-finite policy (ADR-0354)
+
+Status: verified for the accumulator, the policy and the benchmark; partial
+against the specification's list of accumulators (the audit table is in
+ADR-0354).
+
+- Covered:
+  - exact `Fraction` references for the effective sample size and the
+    normalized weight;
+  - every contiguous split, and every partition into at most three blocks, of
+    a 12-value stream with empty blocks and a zero weight, merged in rotating
+    orders;
+  - weights at `exp(+800)` and `exp(-800)`, log-weights near 1e5 and 5e307;
+  - values near 1e12;
+  - the non-finite policy of three accumulators, including old pickled
+    states;
+  - existing outputs bit-identical against a stored digest;
+  - `merge_tree` over `run_blocks` results with 1, 2 and 4 workers and
+    processes.
+- An independent review compared the accumulator with 400-bit mpmath on
+  adversarial streams (relative error at most 3e-15 for the effective sample
+  size and the largest normalized weight).
+- 30 tests in the new file; Windows (3.12, 3.11) and Docker (3.11, 3.12).
+- Benchmark, one machine: `tracemalloc` peak 4.07 to 4.08 MiB at 1e5, 1e6 and 1e7
+  samples; wall time 0.14 s, 2.22 s and 29.92 s. The 1e7 time includes the
+  import, about 3 percent.
+- Not covered: minimum and maximum, model-call and error counters, persisted
+  accumulator state, the policy for covariance, exceedance, P2 and reservoir
+  accumulators, self-normalized means on log-weight streams, memory ceilings
+  across processes.
 
 ### Dataset manifests and offline CSV ingestion (ADR-0355)
 

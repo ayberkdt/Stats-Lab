@@ -1001,7 +1001,10 @@ two-phase importance sampling, a linear Gaussian model with source-graph
 errors that never forms the dense covariance, reuse of a dense factorization
 with a backward-error report, tail checks of distribution functions against
 stored high-precision references, log-probabilities in the far tails, a
-reproducible block executor, and coverage checks of Monte Carlo intervals.
+reproducible block executor, coverage checks of Monte Carlo intervals, a
+reverse sweep through the RK4 flow with checkpointing, log-space importance
+weights with a counted non-finite policy, and dataset manifests with offline
+CSV ingestion.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

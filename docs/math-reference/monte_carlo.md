@@ -714,9 +714,11 @@ points.
 - Meaning: reports weight concentration on a scale from one to `N`; it is a
   heuristic diagnostic and is not the estimator's actual independent-sample
   count or a replacement for its standard error.
-- Code: `monte_carlo.estimate_importance_sampling`.
+- Code: `monte_carlo.estimate_importance_sampling`,
+  `statistics.LogWeightAccumulator`.
 - Source: [REF-OWEN-2013, Section 9.3].
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
+- Also names: [`statistics`](statistics.md)
 - Registry: [EQ-MC-ESS-001](../equation-registry.md#eq-mc-ess-001--weight-only-effective-sample-size-diagnostic)
 
 ### EQ-MC-NEYMAN-001 — Stratified simulation-budget allocation
