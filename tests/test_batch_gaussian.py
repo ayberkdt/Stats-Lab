@@ -272,6 +272,37 @@ class AgreementTests(unittest.TestCase):
         self.assertEqual(rebuilt, list(batch_log_pdf(law, self.points).values))
 
     @unittest.skipUnless(HAS_NUMPY, "NumPy is not installed")
+    def test_numpy_block_size_changes_values_by_rounding_only(self) -> None:
+        """A ten-dimensional law: block sizes 1, 7 and N agree within 1e-13."""
+        dimension = 10
+        sigma = tuple(
+            tuple(0.5 ** abs(i - j) for j in range(dimension)) for i in range(dimension)
+        )
+        state = 12345
+        points = []
+        for _ in range(64):
+            row = []
+            for _ in range(dimension):
+                total = 0
+                for _ in range(12):
+                    state = (6364136223846793005 * state + 1442695040888963407) % 2**64
+                    total += state >> 40
+                row.append(3.0 * (total / 2**24 - 6.0))
+            points.append(tuple(row))
+        with use_backend("numpy"):
+            law = MultivariateNormal((0.0,) * dimension, sigma)
+            full = batch_log_pdf(law, points, max_block=len(points)).values
+            for size in (1, 7):
+                values = batch_log_pdf(law, points, max_block=size).values
+                for value, reference in zip(values, full, strict=True):
+                    self.assertLess(relative(value, reference), 1e-13)
+        python_law = MultivariateNormal((0.0,) * dimension, sigma)
+        self.assertEqual(
+            batch_log_pdf(python_law, points, max_block=1).values,
+            batch_log_pdf(python_law, points, max_block=len(points)).values,
+        )
+
+    @unittest.skipUnless(HAS_NUMPY, "NumPy is not installed")
     def test_numpy_backend_agrees_to_rounding(self) -> None:
         """Numpy backend agrees to rounding."""
         with use_backend("numpy"):

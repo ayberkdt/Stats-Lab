@@ -122,8 +122,20 @@ def batch_log_pdf(
     (tested). Under the NumPy backend the block sweep sums the products of
     each substitution row in a different order than the single-vector sweep,
     so the two differ by rounding only; the tests bound the relative
-    difference by ``1e-12`` and the benchmark records the observed value.
+    difference by ``1e-13`` and the benchmark records the observed value.
     ``log_pdf`` itself is unchanged.
+
+    Block size: under the Python backend the values do not depend on
+    ``max_block`` (bit for bit). Under the NumPy backend they also depend on
+    ``max_block`` by rounding, because the matrix-vector products of the block
+    sweep sum in an order that depends on the number of columns; observed
+    relative differences were at most 5e-14 up to condition number 1e14
+    (2e-16 when well conditioned), and the tests bound them by ``1e-13``.
+
+    Overflow: a single huge component whose square overflows gives ``-inf``;
+    finite squares whose sum overflows make ``math.fsum`` raise
+    ``OverflowError``; an overflow inside the forward solve gives ``nan``
+    (with a ``RuntimeWarning`` under NumPy). ``log_pdf`` behaves the same.
 
     Args:
         law: Non-degenerate multivariate normal; its covariance was already
@@ -151,6 +163,15 @@ def batch_log_pdf(
         [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
     """
+    try:
+        points = iter(points)
+    except TypeError as error:
+        raise TypeError("points must be an iterable of vectors") from error
+    if labels is not None:
+        try:
+            labels = iter(labels)
+        except TypeError as error:
+            raise TypeError("labels must be an iterable") from error
     if not isinstance(law, MultivariateNormal):
         raise TypeError("law must be a MultivariateNormal")
     if isinstance(max_block, bool) or not isinstance(max_block, int):

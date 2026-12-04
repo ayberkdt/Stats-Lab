@@ -5869,7 +5869,9 @@ whitened in blocks of at most `B`, so the largest array holds `B d` numbers.
 - Domain: [EQ-DIST-MVN-001]; every point finite with `d` components.
 - Meaning: [EQ-DIST-MVN-001] and [EQ-DIST-MVN-002] applied to many points
   with one Cholesky factor. The sum of squares of the whitened components
-  has no cancellation, unlike `c' (Sigma^-1 c)` from an explicit solve. It is
+  has no cancellation in that final sum (the forward substitution
+  itself can still lose digits when `Sigma` is ill conditioned), unlike
+  `c' (Sigma^-1 c)` from an explicit solve. It is
   a rearrangement of the existing formula, classical and not read in a source
   here.
 - Code: `multivariate.batch_log_pdf`, `multivariate.BatchLogDensity`,
