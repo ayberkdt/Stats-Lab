@@ -561,6 +561,178 @@ class NonlinearAgreementTests(unittest.TestCase):
             self.assertAlmostEqual(result.gradient[j] / fd, 1.0, delta=1e-6)
 
 
+class ExactDual:
+    """Value and derivative in exact rational arithmetic (forward mode).
+
+    References:
+        [EQ-NUM-ODE-004].
+
+    """
+
+    def __init__(self, value: Fraction, deriv: Fraction = Fraction(0)) -> None:
+        """Store the value and its derivative with respect to ``theta``.
+
+        References:
+            [EQ-NUM-ODE-004].
+
+        """
+        self.value = Fraction(value)
+        self.deriv = Fraction(deriv)
+
+    @staticmethod
+    def lift(other: object) -> ExactDual:
+        """Return ``other`` as a constant dual when it is a number.
+
+        References:
+            [EQ-NUM-ODE-004].
+
+        """
+        if isinstance(other, ExactDual):
+            return other
+        return ExactDual(Fraction(other))  # type: ignore[arg-type]
+
+    def __add__(self, other: object) -> ExactDual:
+        """Return the sum.
+
+        References:
+            [EQ-NUM-ODE-004].
+
+        """
+        o = ExactDual.lift(other)
+        return ExactDual(self.value + o.value, self.deriv + o.deriv)
+
+    __radd__ = __add__
+
+    def __sub__(self, other: object) -> ExactDual:
+        """Return the difference.
+
+        References:
+            [EQ-NUM-ODE-004].
+
+        """
+        o = ExactDual.lift(other)
+        return ExactDual(self.value - o.value, self.deriv - o.deriv)
+
+    def __mul__(self, other: object) -> ExactDual:
+        """Return the product (product rule).
+
+        References:
+            [EQ-NUM-ODE-004].
+
+        """
+        o = ExactDual.lift(other)
+        return ExactDual(
+            self.value * o.value, self.deriv * o.value + self.value * o.deriv
+        )
+
+    __rmul__ = __mul__
+
+
+def exact_rk4_states(
+    rhs: Callable[[Fraction, ExactDual, ExactDual], ExactDual],
+    theta: Fraction,
+    x0: Fraction,
+    t0: Fraction,
+    h: Fraction,
+    steps: int,
+) -> list[ExactDual]:
+    """Return the RK4 states of a scalar flow with exact derivatives in ``theta``.
+
+    The step is the classical four-stage formula written out here, applied to
+    :class:`ExactDual` numbers, so each state carries ``dx_k/dtheta``.
+
+    References:
+        [EQ-NUM-ODE-001].
+
+    """
+    th = ExactDual(theta, Fraction(1))
+    x = ExactDual(x0)
+    states = [x]
+    for k in range(steps):
+        t = t0 + k * h
+        k1 = rhs(t, x, th)
+        k2 = rhs(t + h / 2, x + (h / 2) * k1, th)
+        k3 = rhs(t + h / 2, x + (h / 2) * k2, th)
+        k4 = rhs(t + h, x + h * k3, th)
+        x = x + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
+        states.append(x)
+    return states
+
+
+class ExactDualReferenceTests(unittest.TestCase):
+    """Time-dependent flows and parameter-dependent costs, exact references."""
+
+    def test_time_dependent_rhs_with_nonzero_start(self) -> None:
+        """``x' = theta t^3 x`` from ``t0 = 1/2``: stage times matter."""
+        theta, x0, t0, h, n = (
+            Fraction(3, 4),
+            Fraction(1),
+            Fraction(1, 2),
+            Fraction(1, 4),
+            3,
+        )
+        states = exact_rk4_states(lambda t, x, th: th * (t**3) * x, theta, x0, t0, h, n)
+        # Q = x_N^2 / 2 + (x_1 - 9/10)^2 (weight 2).
+        last = states[n]
+        miss = states[1] - Fraction(9, 10)
+        q = 0.5 * (last * last) + miss * miss
+        result = rk4_adjoint_gradient(
+            lambda t, x, th: [th[0] * t**3 * x[0]],
+            [0.75],
+            [1.0],
+            step=0.25,
+            steps=n,
+            t0=0.5,
+            terminal_cost=lambda x, th: 0.5 * x[0] * x[0],
+            observations={1: [0.9]},
+            observation_weights=[2.0],
+        )
+        self.assertAlmostEqual(result.objective / float(q.value), 1.0, delta=1e-13)
+        self.assertAlmostEqual(result.gradient[0] / float(q.deriv), 1.0, delta=1e-13)
+        reference = integrate_fixed_step(
+            lambda t, y: [0.75 * t**3 * y[0]], 0.5, [1.0], step=0.25, steps=n
+        )
+        self.assertEqual(result.final_state, reference.states[-1])
+
+    def test_costs_depending_on_theta_and_observation_at_zero(self) -> None:
+        """Terminal and running costs and the observation map depend on theta."""
+        theta, x0, h, n = Fraction(3, 2), Fraction(2), Fraction(1, 8), 4
+        states = exact_rk4_states(
+            lambda t, x, th: (-1) * th * x, theta, x0, Fraction(0), h, n
+        )
+        th = ExactDual(theta, Fraction(1))
+        q = Fraction(1, 2) * th * states[n] * states[n] + th * th  # psi
+        for k, x in enumerate(states):  # running cost 3/10 theta x_k + k theta
+            q = q + Fraction(3, 10) * th * x + k * th
+        data = {0: (Fraction(1, 2), Fraction(1)), 2: (Fraction(1), Fraction(2))}
+        weights = (Fraction(2), Fraction(3))
+        for k, (d1, d2) in data.items():
+            x = states[k]
+            r1, r2 = th * x - d1, x * x - d2
+            q = q + Fraction(1, 2) * weights[0] * r1 * r1
+            q = q + Fraction(1, 2) * weights[1] * r2 * r2
+        arguments = dict(
+            step=0.125,
+            steps=n,
+            terminal_cost=lambda x, th: 0.5 * th[0] * x[0] * x[0] + th[0] * th[0],
+            running_cost=lambda k, t, x, th: 0.3 * th[0] * x[0] + k * th[0],
+            observations={0: [0.5, 1.0], 2: [1.0, 2.0]},
+            observation_map=lambda t, x, th: [th[0] * x[0], x[0] * x[0]],
+            observation_weights=[2.0, 3.0],
+        )
+        result = rk4_adjoint_gradient(decay_rhs, [1.5], [2.0], **arguments)  # type: ignore[arg-type]
+        self.assertAlmostEqual(result.objective / float(q.value), 1.0, delta=1e-13)
+        self.assertAlmostEqual(result.gradient[0] / float(q.deriv), 1.0, delta=1e-13)
+        other = rk4_adjoint_gradient(
+            decay_rhs,
+            [1.5],
+            [2.0],
+            checkpoint_interval=3,
+            **arguments,  # type: ignore[arg-type]
+        )
+        self.assertEqual(other.gradient, result.gradient)
+
+
 class CheckpointTests(unittest.TestCase):
     """Every checkpoint interval gives the same bits and the stated work."""
 
@@ -811,6 +983,31 @@ class RefusalTests(unittest.TestCase):
             self.call(theta=[-1.0e3], step=10.0, steps=40)
         with self.assertRaises(ValueError):
             self.call(terminal_cost=lambda x, th: math.nan)
+
+    def test_weights_without_observations(self) -> None:
+        """Weights with nothing to weight are refused."""
+        with self.assertRaises(ValueError):
+            self.call(observation_weights=[1.0])
+
+    def test_overflowing_initial_adjoint(self) -> None:
+        """A non-finite ``lambda_0`` is refused even if the gradient is finite."""
+        with self.assertRaises(ValueError):
+            rk4_adjoint_gradient(
+                lambda t, x, th: [th[0] * x[0]],
+                [1.0],
+                [1e-3],
+                step=0.5,
+                steps=1,
+                terminal_cost=lambda x, th: 1.7e308 * x[0],
+            )
+
+    def test_untraceable_cost(self) -> None:
+        """``math.exp`` in a cost names the remedy."""
+        with self.assertRaises(AutodiffUnsupportedError) as caught:
+            self.call(terminal_cost=lambda x, th: math.exp(x[0]))
+        self.assertIn("admath", str(caught.exception))
+        with self.assertRaises(AutodiffUnsupportedError):
+            self.call(running_cost=lambda k, t, x, th: math.exp(x[0]))
 
     def test_needs_a_cost(self) -> None:
         """An objective with no term is refused."""

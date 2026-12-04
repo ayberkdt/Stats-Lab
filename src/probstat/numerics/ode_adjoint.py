@@ -61,8 +61,8 @@ References:
     [EQ-NUM-ODE-001], [EQ-NUM-ODE-004], [EQ-NUM-ODE-007], [EQ-NUM-ODE-008],
     [EQ-AD-REVERSE-001], [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]
     (Runge-Kutta methods), [REF-GRIEWANK-WALTHER-2008, Chapter 3]
-    (derivatives of a fixed program); the second is cited as classical
-    background and was not read for this module, whose recursion is derived in
+    (derivatives of a fixed program); both are cited as classical
+    background and were not read for this module, whose recursion is derived in
     ADR-0353.
 
 """
@@ -168,6 +168,29 @@ def _positive_int(value: object, name: str, minimum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise ValueError(f"{name} must be an integer >= {minimum}, got {value!r}")
     return value
+
+
+def _cost_gradient(
+    function: Callable[[Sequence[Any]], Any], point: list[float]
+) -> tuple[float, ...]:
+    """Return the gradient of a cost on the reverse tape.
+
+    Raises:
+        AutodiffUnsupportedError: If the cost converts a tape variable to
+            ``float`` (for example through ``math.exp``); the message names
+            the remedy.
+
+    References:
+        [EQ-NUM-ODE-007], [EQ-AD-REVERSE-001].
+
+    """
+    try:
+        return reverse_value_and_gradient(function, point)[1]
+    except AutodiffUnsupportedError as error:
+        raise AutodiffUnsupportedError(
+            "a cost function cannot be traced by reverse mode (write it with "
+            f"arithmetic operators and admath): {error}"
+        ) from error
 
 
 def _stage_points(
@@ -486,7 +509,9 @@ def rk4_adjoint_gradient(
         running_cost: ``l(k, t, x, theta)`` for ``k = 0..N``, differentiated
             on the tape.
         observations: Mapping from grid indices ``0..N`` to data vectors; adds
-            ``(1/2) sum_i w_i (h_i - y_i)^2`` at each of them.
+            ``(1/2) sum_i w_i (h_i - y_i)^2`` at each of them. The indices
+            are mapping keys, so an index cannot be repeated; join two data
+            sets at one index into one vector and use ``observation_map``.
         observation_map: ``h(t, x, theta)`` (default: the state itself).
         observation_weights: Positive weights ``w_i`` (default ones; length
             equal to the length of every data vector).
@@ -507,8 +532,9 @@ def rk4_adjoint_gradient(
         ValueError: If an input is empty, not finite or of the wrong shape;
             ``step`` is not finite and positive; ``steps`` or
             ``checkpoint_interval`` is not an integer ``>= 1``; no cost term
-            is given; an observation index is outside ``0..N`` or its data or
-            weights have a wrong length or sign; or a state, cost or
+            is given; observation weights are given without observations; an
+            observation index is outside ``0..N`` or its data or weights have a
+            wrong length or sign; or a state, cost or
             derivative becomes non-finite.
         TypeError: If an entry is not a real number.
         AutodiffUnsupportedError: If the right-hand side or a cost function
@@ -545,6 +571,8 @@ def rk4_adjoint_gradient(
         data[key] = _vector(vector, None, f"observations[{key}]")
     weights: list[float] | None = None
     if observation_weights is not None:
+        if not data:
+            raise ValueError("observation_weights given without observations")
         weights = _vector(observation_weights, None, "observation_weights")
         if any(w <= 0.0 for w in weights):
             raise ValueError("observation_weights must be positive")
@@ -595,7 +623,7 @@ def rk4_adjoint_gradient(
         if not has_node or (running_cost is None and index not in data):
             return [0.0] * n, [0.0] * p
         counters["cost_gradient"] += 1
-        _, grad = reverse_value_and_gradient(
+        grad = _cost_gradient(
             lambda v: node(index, t, tuple(v[:n]), tuple(v[n:])), [*x, *parameters]
         )
         vector = _vector(grad, n + p, "gradient of the running cost")
@@ -623,7 +651,7 @@ def rk4_adjoint_gradient(
     grad_theta = [0.0] * p
     if terminal_cost is not None:
         counters["cost_gradient"] += 1
-        _, raw = reverse_value_and_gradient(
+        raw = _cost_gradient(
             lambda v: terminal_cost(tuple(v[:n]), tuple(v[n:])), [*final, *parameters]
         )
         g = _vector(raw, n + p, "gradient of the terminal cost")
@@ -657,8 +685,8 @@ def rk4_adjoint_gradient(
             a + sum(s0[i][j] * lam[i] for i in range(n))
             for j, a in enumerate(grad_theta)
         ]
-    if not all(math.isfinite(v) for v in grad_theta):
-        raise ValueError("the gradient is not finite")
+    if not all(math.isfinite(v) for v in (*grad_theta, *lam)):
+        raise ValueError("the gradient or the initial adjoint is not finite")
     return AdjointGradient(
         objective=objective,
         gradient=tuple(grad_theta),

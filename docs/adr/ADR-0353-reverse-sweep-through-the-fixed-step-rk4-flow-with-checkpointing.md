@@ -131,12 +131,12 @@ this work package came from is a proposal and is not cited as a source.
 All commands from the worktree `.claude/worktrees/eng-e13`, with
 `PYTHONPATH="src;tests"` and `TMP`/`TEMP` set as in the engineering brief.
 
-- `python -m pytest tests/test_ode_adjoint.py -q -p no:cacheprovider`: 29
+- `python -m pytest tests/test_ode_adjoint.py -q -p no:cacheprovider`: 34
   passed (Python 3.12.1). Under Python 3.11.15
-  (`python.exe -m unittest test_ode_adjoint`): 29 tests, OK.
+  (`python.exe -m unittest test_ode_adjoint`): 34 tests, OK.
 - `python -m pytest tests/test_ode_adjoint.py tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py -q -p no:cacheprovider`:
-  43 passed.
+  The same with `tests/test_api_reference.py`: 50 passed.
 - `python tools/generate_api_reference.py` then
   `python -m pytest tests/test_api_reference.py -q -p no:cacheprovider`: 2
   passed.
@@ -175,5 +175,6 @@ All commands from the worktree `.claude/worktrees/eng-e13`, with
     user-product adjoint and the forward tangent agree (1e-12 of the largest
     component), and the adjoint counts are the same at `n = 3` and `n = 10`;
   - refusals for each rule of item 5.
+- Review additions: an exact `Fraction` dual reference for `x' = theta t^3 x` with `t0 = 1/2`, and one for costs, observation map and an observation at index 0 that depend on theta; the mutants "stage products at the step-start time" and "drop psi_theta and l_theta" each fail one test. `lambda_0` is checked for finiteness, cost tracing failures name `admath`, weights without observations are refused.
 - A mutation check: replacing the coefficient `h/2` of the stage-2 update of
-  `fbar_1` by `h` makes 9 of the 29 tests fail.
+  `fbar_1` by `h` made 9 of the first 29 tests fail.
