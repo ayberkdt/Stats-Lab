@@ -77,6 +77,15 @@ def _sf(x: mpf) -> mpf:
     """Return ``1 - Phi(x)`` through ``erfc`` (zero at plus infinity)."""
     if x == mpf("inf"):
         return mpf(0)
+    if x > 10**6:
+        # Asymptotic series phi(x)/x * sum (-1)^n (2n-1)!!/x^(2n); the term
+        # ratio is below 1e-11 here, so the series is cut at 1e-100.
+        total, term, n = mpf(1), mpf(1), 0
+        while abs(term) > mpf(10) ** -100:
+            n += 1
+            term = -term * (2 * n - 1) / (x * x)
+            total += term
+        return mp.npdf(x) / x * total
     return mp.erfc(x / mp.sqrt(2)) / 2
 
 
@@ -92,8 +101,17 @@ def _record(a: float, b: float, mu: float, sigma: float) -> dict[str, Any]:
         if abs(first - second) > scale * mpf(10) ** -60:
             raise RuntimeError(f"precision disagreement for {(a, b, mu, sigma)}")
     # Independent numerical derivatives of the log mass at 80 digits.
-    num_mu = mpmath.diff(lambda m: mp.log(_mass_at(a, b, m, mpf(sigma))), mpf(mu))
-    num_sigma = mpmath.diff(lambda t: mp.log(_mass_at(a, b, mpf(mu), t)), mpf(sigma))
+    # The step is a tiny fraction of sigma so that very small scales work, and
+    # the precision grows with the size of the log mass being differenced.
+    mp.dps = 80 + int(mp.log10(abs(lo[0]) + 1)) + 1
+    step = mpf(sigma) * mpf(10) ** -25
+    num_mu = mpmath.diff(
+        lambda m: mp.log(_mass_at(a, b, m, mpf(sigma))), mpf(mu), h=step
+    )
+    num_sigma = mpmath.diff(
+        lambda t: mp.log(_mass_at(a, b, mpf(mu), t)), mpf(sigma), h=step
+    )
+    mp.dps = 80
     for exact, numeric in ((lo[1], num_mu), (lo[2], num_sigma)):
         if abs(numeric - exact) > max(abs(exact), mpf(10) ** -25) * mpf(10) ** -25:
             raise RuntimeError(f"derivative check failed for {(a, b, mu, sigma)}")
@@ -181,6 +199,28 @@ def _cases() -> list[tuple[float, float, float, float]]:
                 out.append((-k - 0.5, -k + 0.5, 0.3, sigma))
     for step, k in ((1e-2, 31), (1e-3, 302), (1e-6, 300007), (1e-6, 5000000)):
         out.append(((k - 0.5) * step, (k + 0.5) * step, 0.3, 1.0))
+    # Very wide bins and very small or very large scales: the standardized
+    # edge or the standardized width overflows a double.
+    out.append((0.0, 1.0, 0.0, 1e-300))
+    out.append((5.0, 1e308, 0.0, 1.0))
+    out.append((0.0, 1e300, 0.0, 1.0))
+    out.append((0.0, 1e308, 0.0, 1e-10))
+    out.append((-1e308, 1e308, 0.0, 0.5))
+    out.append((-1e308, 1e308, 0.0, 1.0))
+    out.append((1.0, 2.0, 0.0, 1e-300))
+    out.append((0.5, 1.5, math.nextafter(0.5, 0.0), 1e-160))
+    out.append((-1e300, 2.0, 0.0, 1e-5))
+    out.append((-6.82e-149, math.inf, 5.08e-150, 1.85e-150))  # A = -40
+    out.append((-5.5e-149, math.inf, 5.08e-150, 1.85e-150))  # A = -32.7
+    # Bins whose nearer edge is below 25 sigma and whose farther edge is above
+    # it (the old instrument route evaluated its series at the far edge).
+    for step, code in ((1e-3, 25000), (5e-4, 50000), (1e-3, -25000)):
+        out.append(((code - 0.5) * step, (code + 0.5) * step, 0.0, 1.0))
+    out.append((math.nextafter(25.0, 0.0), 25.0004, 0.0, 1.0))
+    out.append((24.9, 25.2, 0.0, 1.0))
+    # Centre bins whose outer edge is near 35 sigma.
+    out.append((-math.inf, 34.99, 0.0, 1.0))
+    out.append((-2.0, 34.99, 0.0, 1.0))
     # The same bin placed with bin edges that are not multiples of sigma.
     out.append((12345.5, 12346.5, 3.0, 1.7))
     out.append((-12346.5, -12345.5, 3.0, 1.7))

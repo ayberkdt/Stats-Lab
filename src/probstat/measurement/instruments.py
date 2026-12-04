@@ -42,7 +42,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from probstat.distributions._interval_mass import log_gaussian_interval_mass
+from probstat.distributions._interval_mass import log_interval_mass_value
 from probstat.foundations import require_finite_real
 
 __all__ = [
@@ -145,18 +145,23 @@ def _needs_stable_mass(lo: float, hi: float) -> bool:
         hi: Upper standardized edge (may be ``inf``), ``hi > lo``.
 
     Returns:
-        ``True`` for a bin lying in one tail with its nearer edge at least 25
-        standard deviations from the mean (the asymptotic series is then
-        inexact) or a bin so narrow that ``width (nearer edge + width)`` is
-        at most ``1e-2`` (the subtraction then loses digits). ``False``
-        elsewhere, where the old route is kept bit for bit.
+        ``True`` for a bin lying in one tail with an edge at least 25
+        standard deviations from the mean, the nearer one or a finite
+        farther one (the old route evaluates the asymptotic series at either
+        edge, and the loss is amplified in a narrow bin), or a bin so narrow
+        that ``width (nearer edge + width)`` is at most ``1e-2`` (the
+        subtraction then loses digits). ``False`` elsewhere, where the old
+        route is kept bit for bit.
 
     References:
         [EQ-MEAS-DES-139].
 
     """
-    near = 0.0 if lo < 0.0 < hi else min(abs(lo), abs(hi))
-    if near >= _FAR_TAIL:
+    one_tail = not lo < 0.0 < hi
+    near = min(abs(lo), abs(hi)) if one_tail else 0.0
+    if one_tail and (
+        near >= _FAR_TAIL or _FAR_TAIL <= max(abs(lo), abs(hi)) < math.inf
+    ):
         return True
     width = hi - lo
     return width * (near + width) <= _NARROW_BIN
@@ -371,7 +376,7 @@ class Quantizer:
         lo, hi = self.edges(code)
         zl, zh = (lo - mu) / sigma, (hi - mu) / sigma
         if _needs_stable_mass(zl, zh):
-            return log_gaussian_interval_mass(lo, hi, mu, sigma).log_mass
+            return log_interval_mass_value(lo, hi, mu, sigma)
         return _log_bin_probability(zl, zh)
 
     def code_probabilities(self, mu: float, sigma: float) -> dict[int, float]:

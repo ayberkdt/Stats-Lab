@@ -161,13 +161,24 @@ class LogBinMassOracleTests(unittest.TestCase):
         for record in RECORDS:
             a, b, mu, sigma = (float(record[k]) for k in ("a", "b", "mu", "sigma"))
             got = log_bin_mass(a, b, mu, sigma)
-            self.assertEqual(got.status, "ok")
+            if math.isinf(num(record, "log_mass")):
+                # The reference is below the smallest double: explicit status.
+                self.assertEqual(got.status, "unrepresentable", record)
+                self.assertEqual(got.log_mass, -INF)
+                continue
+            self.assertEqual(got.status, "ok", record)
             for name, value in (
                 ("log_mass", got.log_mass),
                 ("d_mu", got.d_mu),
                 ("d_sigma", got.d_sigma),
             ):
-                close(self, value, num(record, name), 3e-14)
+                # Centre bins whose outer edge lies beyond 35 sigma form the
+                # ratio from a logarithm: A^2/2 ulp (docstring of the kernel).
+                tolerance = 3e-13 if a == -6.82e-149 else 3e-14
+                if math.isinf(num(record, name)):
+                    self.assertEqual(value, num(record, name), record)
+                    continue
+                close(self, value, num(record, name), tolerance)
 
     def test_named_distances(self) -> None:
         """Bins at 0, 5, 20, 40 and 1000 sigma on both sides are present.
@@ -646,6 +657,82 @@ class RepairedRegimeTests(unittest.TestCase):
             got = InstrumentQuantizer(step=step).log_likelihood([k], 0.3, 1.0)
             self.assertLessEqual(abs(got - ref), 1e-15 * abs(ref) + 1e-15, (step, k))
 
+    def test_wide_bins_and_extreme_scales(self) -> None:
+        """Valid wide bins and tiny scales give finite values (no overflow).
+
+        Before the fix these raised ``OverflowError`` (``width**2``) or gave
+        NaN with status ``"ok"``.
+
+        References:
+            [EQ-MEAS-DES-137].
+
+        """
+        half = log_bin_mass(0.0, 1.0, 0.0, 1e-300)
+        self.assertEqual(half.status, "ok")
+        close(self, half.log_mass, -math.log(2.0), 4e-16)
+        close(self, half.d_mu, 2.0 * phi(0.0) / 1e-300, 1e-14)
+        far = log_bin_mass(5.0, 1e308, 0.0, 1.0)
+        close(self, far.log_mass, Normal(0.0, 1.0).log_sf(5.0), 3e-15)
+        close(self, far.log_mass, -15.064998393988725, 3e-15)
+        wide = log_bin_mass(0.0, 1e308, 0.0, 1e-10)
+        self.assertEqual(wide.status, "ok")
+        close(self, wide.log_mass, -math.log(2.0), 4e-16)
+        close(self, wide.d_mu, 2.0 * phi(0.0) / 1e-10, 1e-14)
+        for sigma in (0.5, 1.0, 1e-3):
+            whole = log_bin_mass(-1e308, 1e308, 0.0, sigma)
+            self.assertEqual(
+                (whole.log_mass, whole.d_mu, whole.d_sigma), (0.0, 0.0, 0.0)
+            )
+        # Selection windows with a large finite limit.
+        window = (0.0, 1e300)
+        trunc = truncated_log_likelihood([(1.0, 2.0)], window, 0.0, 1.0)
+        cens = censored_log_likelihood([(5.0, 1e308)], 0.0, 1.0)
+        mass = big_phi(2.0) - big_phi(1.0)
+        close(self, trunc.log_likelihood, math.log(mass) + math.log(2.0), 1e-14)
+        close(self, cens.log_likelihood, -15.064998393988725, 3e-15)
+        # A bin with a standardized edge between 1e150 and 1.8e154 is still
+        # representable; beyond it the status says so.
+        self.assertEqual(log_bin_mass(1e154, 2e154, 0.0, 1.0).status, "ok")
+        # Base value kept: the log mass is -A^2/2 to ten digits at A = 1.1e154.
+        edge = InstrumentQuantizer(step=2.2e154).log_likelihood([1], 0.0, 1.0)
+        close(self, edge, -0.5 * 1.1e154 * 1.1e154, 1e-10)
+        self.assertEqual(log_bin_mass(1e155, 2e155, 0.0, 1.0).status, "unrepresentable")
+
+    def test_instrument_overflowing_standardized_edge(self) -> None:
+        """A scale of 1e-160 no longer overflows the instrument likelihood.
+
+        The base value is ``-1.5407439555097885e287``; the first version of
+        the repair raised ``OverflowError`` here.
+
+        References:
+            [EQ-MEAS-DES-139].
+
+        """
+        mu = math.nextafter(0.5, 0.0)
+        ref = num(lookup(0.5, 1.5, mu, 1e-160), "log_mass")
+        got = InstrumentQuantizer(step=1.0).log_likelihood([1], mu, 1e-160)
+        close(self, got, ref, 1e-15)
+        close(self, got, -1.5407439555097885e287, 1e-15)
+
+    def test_instrument_far_edge_beyond_25(self) -> None:
+        """Bins with the nearer edge below 25 and the farther one above it.
+
+        The old route evaluates its asymptotic series at the far edge and the
+        narrow bin amplifies it: 3.8e-10 absolute at step 0.001, code 25000.
+
+        References:
+            [EQ-MEAS-DES-139].
+
+        """
+        for step, code in ((1e-3, 25000), (5e-4, 50000), (1e-3, -25000)):
+            lo, hi = (code - 0.5) * step, (code + 0.5) * step
+            ref = num(lookup(lo, hi, 0.0, 1.0), "log_mass")
+            quantizer = InstrumentQuantizer(step=step)
+            got = quantizer.log_likelihood([code], 0.0, 1.0)
+            self.assertLessEqual(abs(got - ref), 4e-16 * abs(ref) + 2e-14, (step, code))
+            p = quantizer.code_probabilities(0.0, 1.0)[code]
+            close(self, p, math.exp(ref), 1e-12)
+
     def test_instrument_values_outside_the_regime_are_unchanged(self) -> None:
         """Bins that are neither far nor narrow keep the previous bits.
 
@@ -660,8 +747,12 @@ class RepairedRegimeTests(unittest.TestCase):
                 for k in range(-80, 81):
                     lo, hi = quantizer.edges(k)
                     zl, zh = (lo - mu) / sigma, (hi - mu) / sigma
-                    near = 0.0 if zl < 0.0 < zh else min(abs(zl), abs(zh))
-                    if near >= 25.0 or (zh - zl) * (near + (zh - zl)) <= 1e-2:
+                    one_tail = not zl < 0.0 < zh
+                    near = min(abs(zl), abs(zh)) if one_tail else 0.0
+                    far = max(abs(zl), abs(zh))
+                    if one_tail and (near >= 25.0 or 25.0 <= far < INF):
+                        continue
+                    if (zh - zl) * (near + (zh - zl)) <= 1e-2:
                         continue
                     old = old_log_bin_probability(zl, zh)
                     self.assertEqual(quantizer.log_likelihood([k], mu, sigma), old)
