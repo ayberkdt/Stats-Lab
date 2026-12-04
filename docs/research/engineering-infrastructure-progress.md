@@ -62,7 +62,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q15 data contracts and provenance | partial | Dataset manifests, offline CSV ingestion, unit splits and derived-cache keys are verified on synthetic files (ADR-0355). Other file formats, downloads and a campaign hook are open. |
 | Q16–Q18 real-data slices | deferred | each data set needs a download and a provenance record |
 | Q19–Q23 research tracks R1 to R4 | deferred | the prior-art gate needs literature reading first |
-| Q24 cross-platform release evidence | proposed | — |
+| Q24 cross-platform release evidence | partial | A public signature snapshot identical on Windows and Linux and on Python 3.11 to 3.13, its check, and an offline release evidence manifest are verified (ADR-0361). Wheel and sdist checks in a clean environment, SBOM, lockfile, vulnerability scan and a CI job are open. |
 
 ## Verified packages
 
@@ -501,6 +501,37 @@ Status: verified for the stated scope (experimental).
   attempt numbers across calls, concurrent runs on one checkpoint and the
   behaviour of the replace under power loss.
 
+### Public signature snapshot and release evidence manifest (ADR-0361)
+
+Status: verified for the snapshot, its check and the manifest; the release
+gates of Q24 are partial.
+
+- Covered:
+  - the signature snapshot of every public name, byte-identical from Windows
+    (3.12, 3.11) and Docker (3.11, 3.12, 3.13);
+  - detection of a changed default, a renamed parameter, a parameter kind
+    change, an added required parameter and a removal for stable and
+    provisional names, with the deprecation rule and the regeneration command
+    in the message, including functions wrapped by `functools.cache`;
+  - labels of the names in each experimental module, end to end;
+  - the manifest built offline, benchmark digests against `hashlib`, the
+    queue table against an independent scan, the test-log parser on mixed and
+    empty logs;
+  - `repository_counts` identical to the tool before the change on the same
+    tree.
+- An independent review found the snapshot identical under four hash seeds
+  and on all five environments, and confirmed that the manifest holds no user
+  name, host name or path. It found the mislabelled experimental names (a
+  defect of the API reference generator), the cached functions recorded
+  without a signature and tests that failed on new experimental names. The
+  follow-up commit fixed them.
+- 64 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12, 3.13; the two git
+  tests are skipped there).
+- Not covered: building and installing the wheel and sdist in a clean
+  environment, extras tested separately, an SBOM, a lockfile, a
+  vulnerability scan, licence fields, a CI job that runs `--check`, a stored
+  manifest of a real release, and the methods of public classes.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -517,6 +548,7 @@ Status: verified for the stated scope (experimental).
 | `Beta(a, 1).sf` with a shape below about 1e-8 loses digits by cancellation; at `a = 1e-20` it returns 0 or about 1e-16 where the exact value is near 1e-20 (`Beta(1e-20, 1).sf(0.1)` gives 1.1e-16, exact 2.3e-20) | open |
 | `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
 | The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |
+| `tools/generate_api_reference.py` gave the names of an experimental module without `__all__` the label of its package, so 15 names such as `AdjointGradient` and `LogWeightAccumulator` lacked the experimental marker | fixed (ADR-0361) |
 | `design.quantized_score` raises `ValueError` ("zero probability") for an undithered bin beyond about 38 standard deviations, whose log mass is an ordinary double | fixed (ADR-0357) |
 | `Quantizer.log_likelihood` and `code_probabilities` are off by up to 9.8e-12 beyond 25 standard deviations, up to 7.8e-10 in bins across that edge, and up to 3e-6 for steps of 1e-12 sigma | fixed (ADR-0357); the old values are kept bit for bit elsewhere |
 | The non-subtractive dithered quantizer loses five digits from 15 standard deviations on and raises beyond 38 | open (audited under ADR-0357) |

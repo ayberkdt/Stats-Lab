@@ -588,8 +588,8 @@ Multivariate probability distributions and vector-valued operations.
 | Name | Kind | Summary |
 |---|---|---|
 | `BallProbability` | class | Probability content of a ball with an error statement. |
-| `batch_log_pdf` | function | Evaluate the log density of ``law`` at many points with one factor. |
-| `BatchLogDensity` | class | Log densities of a batch of points, in the order the points were given. |
+| `batch_log_pdf` | function | *experimental.* Evaluate the log density of ``law`` at many points with one factor. |
+| `BatchLogDensity` | class | *experimental.* Log densities of a batch of points, in the order the points were given. |
 | `delta_method` | function | Propagate a mean and covariance through ``g`` by linearization. |
 | `DeltaMethodResult` | class | First-order moment propagation through a smooth vector map. |
 | `Dirichlet` | class | The Dirichlet law ``Dir(alpha)`` on the ``(K-1)``-simplex. |

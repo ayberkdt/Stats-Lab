@@ -1003,8 +1003,12 @@ with a backward-error report, tail checks of distribution functions against
 stored high-precision references, log-probabilities in the far tails, a
 reproducible block executor, coverage checks of Monte Carlo intervals, a
 reverse sweep through the RK4 flow with checkpointing, log-space importance
-weights with a counted non-finite policy, and dataset manifests with offline
-CSV ingestion.
+weights with a counted non-finite policy, dataset manifests with offline
+CSV ingestion, the exact score of a Kalman innovation likelihood, log masses
+of quantized and censored readings in the far tails, batch Gaussian log
+densities with one factorization, retry and cancellation of block runs,
+confidence-sequence stopping of a Monte Carlo mean, and a public signature
+snapshot with a release evidence manifest.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

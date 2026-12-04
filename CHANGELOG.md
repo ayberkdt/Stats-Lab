@@ -2307,7 +2307,7 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
-### Added (engineering infrastructure, ADR-0342 to ADR-0355)
+### Added (engineering infrastructure, ADR-0342 to ADR-0361)
 
 - **Independent acceptance fixtures** (ADR-0342).
   `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
@@ -2522,6 +2522,24 @@ the mathematics re-derived.
     when the manifest is missing.
   - `BlockRun.thread_caps` records the BLAS thread-cap variables that were
     set. The library sets none.
+- **Public signature snapshot and release evidence manifest** (ADR-0361).
+  - `docs/api-signatures.json` and `tools/generate_api_signatures.py` record
+    the kind, stability label and call signature of every public name, written
+    so that the file is identical on Windows and Linux and on Python 3.11 to
+    3.13 (annotations omitted, float defaults to ten digits, object defaults by
+    type name, cached functions by the signature of the wrapped function).
+  - `tests/test_release_evidence.py` fails when a stable or provisional
+    signature changes, a name is removed or renamed (the message points to the
+    deprecation rule) or a name is added, until the file is regenerated.
+    Experimental names may be added, changed or removed.
+  - `tools/release_evidence.py` writes a release evidence manifest (JSON and
+    Markdown): commit and diff against a baseline, versions, counts, the
+    stability matrix, the SHA-256 and recorded environment of every stored
+    benchmark result, the status of every queue item of the progress ledger
+    and optional test-log summaries. It does not run tests, does not use the
+    network and states that it is evidence, not a certification.
+  - `tools/build_presentation_data.py` gained `exact_counts`, which the deck
+    floors and the manifest both read; its output is unchanged.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
@@ -2594,6 +2612,15 @@ the mathematics re-derived.
   the functions built on `code_probabilities` move in their last bits (by one
   ulp at most in the cases checked). The non-subtractive dither still loses
   five digits from 15 standard deviations on and is not repaired.
+
+- `tools/generate_api_reference.py` labelled the names of an experimental
+  module inside a stable or provisional package with the package's label when
+  the module defines no `__all__` (`monte_carlo.two_phase_importance`,
+  `numerics.ode_adjoint`, `numerics.ode_event_sensitivity`,
+  `statistics.log_weights`). Fifteen names such as `AdjointGradient` and
+  `LogWeightAccumulator` were listed without the experimental marker in
+  `docs/api-reference.md`. Their label now comes from the module that defines
+  them (ADR-0361).
 
 ### Changed (engineering infrastructure)
 

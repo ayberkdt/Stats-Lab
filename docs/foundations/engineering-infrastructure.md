@@ -950,7 +950,7 @@ truncated_log_likelihood([(0.0, 1.0)], (0.0, math.inf), 0.0, 1.0).d_mu  # -0.338
 ```
 
 The log mass of the bin at 1000 standard deviations is -500007.826695 to 12
-digits. `design.quantized_score` and `Quantizer.log_likelihood` and
+digits. `design.quantized_score` and `measurement.Quantizer.log_likelihood` and
 `code_probabilities` use the same kernel where the old route lost digits:
 an edge at least 25 standard deviations out in one tail (the nearer edge, or a
 finite farther edge), or a narrow bin. Everywhere else their values are
@@ -1176,6 +1176,100 @@ run.looks  # 59
 The interval is not centred on the estimate, because the sequence is built
 from weighted sums and clipped to the bounds.
 
+## 20. Release evidence and the public signature snapshot
+
+`docs/api-reference.md` lists the public names; `docs/api-signatures.json`
+records how each one is called. For every name in the `__all__` of every
+package it stores the kind (class, function, module, constant), the stability
+label and the call signature as text, one name per line. The text is written
+so that it does not depend on the platform:
+
+- annotations are not recorded;
+- a float default is written with ten significant digits, because a default
+  such as `erf(1/sqrt(2))` is computed at import and differs in the last bit
+  between C libraries;
+- an enumeration class is written `(value)`, because its signature differs
+  between Python 3.11 and 3.12;
+- an object default is written as its type name;
+- a function wrapped by `functools.cache` is recorded with the signature of the
+  wrapped function.
+
+The file was identical on Windows and Linux and on Python 3.11 to 3.13 when
+checked. Python 3.14 is untested, and the private `typing` class names that
+the file records for constants may differ there.
+
+`tests/test_release_evidence.py` compares the file with the code. A changed,
+removed or added stable or provisional name fails. The message for a removal
+or a change quotes the deprecation rule (keep the old name working behind
+`deprecated(...)` and record it in the changelog) and ends with the
+regeneration command. A name defined in a module that `MODULE_STABILITY`
+labels experimental is experimental even when its package is not, and adding,
+changing or removing an experimental name does not fail a test. After an
+intended change, run `PYTHONPATH=src python tools/generate_api_signatures.py`
+and commit the file; add `--check` to compare without writing. The file does
+not detect a change of an object default (only its type name is recorded), the
+value of a constant, a float default below ten significant digits, or the
+methods of classes.
+
+`tools/release_evidence.py` writes `manifest.json` and `manifest.md` for the
+checkout:
+
+- the commit, and the diff against `--baseline`;
+- the Python, platform and package versions;
+- the counts of public names, equations, tests, references and ADRs, read
+  through `tools/build_presentation_data.py`;
+- the stability matrix;
+- the SHA-256 of every JSON file in `benchmarks/results/`, with the environment
+  the file records;
+- the status of each queue item of the progress ledger;
+- for each `--test-log LABEL=PATH`, the outcome counts of a pytest or unittest
+  log.
+
+It does not run tests or benchmarks, does not use the network and records no
+user name, host name or path. A digest shows that bytes are unchanged, not who
+produced them; the manifest is evidence of what was checked, not a
+certification. A file checked out on Windows with `core.autocrlf` has other
+bytes than on Linux, so each benchmark file carries a second digest taken
+after `CRLF` becomes `LF`.
+
+```python
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+import probstat
+
+root = Path(probstat.__file__).resolve().parents[2]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, root / "tools" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+signatures = load("generate_api_signatures")
+evidence = load("release_evidence")
+text = (root / "docs" / "api-signatures.json").read_text(encoding="utf-8")
+committed = json.loads(text)
+committed["modules"]["probstat.statistics"]["variance"]["signature"]  # (values, *, ddof=0)
+committed["public_names"] > 6000  # True
+signatures.render_default(0.6826894921370857)  # 0.6826894921
+signatures.render_default(0.6826894921370857) == signatures.render_default(0.6826894921370859)  # True
+changed = copy.deepcopy(committed)
+changed["modules"]["probstat.statistics"]["variance"]["signature"] = "(values, *, ddof=1)"
+problems = signatures.compare_snapshots(committed, changed)
+len(problems)  # 1
+problems[0].split(" changed from ")[0]  # probstat.statistics.variance (stable)
+del changed["modules"]["probstat.statistics"]["variance"]
+signatures.compare_snapshots(committed, changed)[0].split(". ")[0]  # probstat.statistics.variance (stable) is no longer exported
+evidence.parse_test_log("Ran 74 tests in 3.2s\n\nOK (skipped=2)\n")["counts"]  # {'run': 74, 'skipped': 2}
+{i["id"]: i["status"] for i in evidence.ledger_queue(root)["items"]}["Q00"]  # verified
+len(evidence.sha256_file_lf(root / "benchmarks" / "results" / "quick.json"))  # 64
+```
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -1358,3 +1452,13 @@ from weighted sums and clipped to the bounds.
 - `Quantizer(step=1e-3).code_probabilities` takes about 2.2 times as long as
   before ADR-0357 (0.55 s against 0.24 s on one machine), because about 48000
   of its 78000 codes fall in the repaired regimes.
+- The signature snapshot guards how a name is called, not what it returns.
+  Methods of public classes, dataclass fields, return annotations and a float
+  default that changes below ten significant digits are not compared, so a
+  behaviour change behind an unchanged signature still needs its own test.
+- Names of experimental packages and modules are in the signature snapshot
+  but are not compared. A promotion to provisional or stable is a difference
+  and needs a regenerated file in the same commit.
+- A benchmark digest taken on Windows differs from the same file's digest on
+  Linux when `core.autocrlf` rewrites line endings. Compare `sha256_lf` across
+  platforms, and `sha256` only within one checkout.
