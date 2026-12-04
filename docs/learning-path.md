@@ -1010,8 +1010,15 @@ densities with one factorization, retry and cancellation of block runs,
 confidence-sequence stopping of a Monte Carlo mean, a public signature
 snapshot with a release evidence manifest, the posterior covariance of a few
 quantities of interest from operator actions, a stochastic Lanczos
-log-determinant with an audit of the trace estimator, and an oracle registry
-with consumer and digest checks.
+log-determinant with an audit of the trace estimator, an oracle registry
+with consumer and digest checks, repairs of five recorded defects,
+mergeable accumulators with exact extremes, a model-call counter and a saved
+JSON state, preconditioned conjugate gradients and MINRES with the trace term
+of the Gaussian information, a check of the coverage of MCMC and multilevel
+Monte Carlo error bars, a reverse-mode gradient through an event time, a Kalman
+score with step-dependent matrices and known controls, goal-oriented sensor
+selection for a few quantities of interest, and campaign data checked against a
+manifest with a provenance report.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

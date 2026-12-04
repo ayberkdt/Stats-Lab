@@ -35,7 +35,8 @@ No equation is added.
    ADR-0342) and seven stored-data fixtures (`TAIL-DIST-01`, `TAIL-QUANT-01`,
    `BATCH-GAUSS-01`, `RPARITY-01`, `CALIB-SC-01`, `CALIB-SEQ-01`, and
    `CALIB-TL-01` for the stored trace and log-determinant benchmark of
-   ADR-0363). An entry has
+   ADR-0363). ADR-0368 adds `CALIB-MM-01`, so the registry now holds 23
+   fixtures and eight stored-data fixtures. An entry has
    the immutable ID, the estimand, the oracle type tags, the producer, the
    consumers, the stored data files, the tolerance records, the packages, the
    ADR and the regeneration command. Where the code does not show a value the
