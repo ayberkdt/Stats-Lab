@@ -138,6 +138,103 @@ def _central_vectors(
     return tuple(out)
 
 
+def _check_shapes(
+    derivatives: Sequence[Sequence[Sequence[float]]],
+    rows: int,
+    cols: int,
+    name: str,
+) -> None:
+    """Require every derivative matrix to have the shape of its object.
+
+    Args:
+        derivatives: The ``p`` derivative matrices of one object.
+        rows: Row count of the object.
+        cols: Column count of the object.
+        name: Name used in the error message.
+
+    Raises:
+        ValueError: If a derivative matrix has another shape.
+
+    References:
+        [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+    """
+    for i, matrix in enumerate(derivatives):
+        if len(matrix) != rows or any(len(row) != cols for row in matrix):
+            raise ValueError(f"{name} derivative {i} must have shape {rows} by {cols}")
+
+
+def _check_derivatives(der: ModelDerivatives, model: LinearGaussianStateSpace) -> None:
+    """Require every derivative to have the shape of its model object.
+
+    The shapes are read from the model already evaluated at the parameter, so
+    no model function is called again.
+
+    Args:
+        der: Derivatives of the six objects.
+        model: Model at the same parameter value.
+
+    Raises:
+        ValueError: If a derivative matrix or vector has another shape.
+
+    References:
+        [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+    """
+    n = model.state_dimension
+    m = model.observation_dimension
+    _check_shapes(der.transition, n, n, "transition")
+    _check_shapes(der.process_covariance, n, n, "process_covariance")
+    _check_shapes(der.observation_covariance, m, m, "observation_covariance")
+    _check_shapes(der.observation_matrix, m, n, "observation_matrix")
+    _check_shapes(der.initial_covariance, n, n, "initial_covariance")
+    if any(len(v) != n for v in der.initial_mean):
+        raise ValueError(f"initial_mean derivative must have length {n}")
+
+
+def _run_filter(
+    model: LinearGaussianStateSpace, data: Sequence[Observation]
+) -> KalmanFilterResult:
+    """Run the Kalman filter and name the step of a refused innovation matrix.
+
+    Args:
+        model: Model at one parameter value.
+        data: One observation vector or ``None`` per step.
+
+    Returns:
+        The filter result of the data.
+
+    Raises:
+        ValueError: If the data are invalid, or, naming the one-based step,
+            if an innovation covariance is not positive definite or
+            overflows (a non-finite sum in the log-density).
+
+    References:
+        [EQ-FILT-KF-004]. No mathematical equation is evaluated.
+
+    """
+    try:
+        return kalman_filter(model, data)
+    except ValueError as error:
+        if not any(key in str(error) for key in ("positive definite", "fsum")):
+            raise
+        for count in range(1, len(data) + 1):
+            try:
+                kalman_filter(model, data[:count])
+            except ValueError as inner:
+                if "fsum" in str(inner):
+                    raise ValueError(
+                        f"the log-density is not finite (overflow) at step {count}"
+                    ) from inner
+                if "positive definite" in str(inner):
+                    raise ValueError(
+                        "innovation covariance is not positive definite "
+                        f"at step {count}"
+                    ) from error
+                raise
+        raise
+
+
 @dataclass(frozen=True, slots=True)
 class ModelDerivatives:
     """Derivatives of the six model objects with respect to every parameter.
@@ -350,10 +447,11 @@ class StateSpaceObservationModel:
             zero = tuple(tuple(0.0 for _ in row) for row in base)
             return (zero,) * self.n_parameters
         if exact is None:
-            return _central_matrices(spec, theta, self.step)
-        mats = tuple(as_matrix(m, name=f"{name} derivative") for m in exact(theta))
-        if len(mats) != self.n_parameters:
-            raise ValueError("one derivative matrix per parameter is needed")
+            mats = _central_matrices(spec, theta, self.step)
+        else:
+            mats = tuple(as_matrix(m, name=f"{name} derivative") for m in exact(theta))
+            if len(mats) != self.n_parameters:
+                raise ValueError("one derivative matrix per parameter is needed")
         return mats
 
     def at(self, theta: Sequence[float]) -> LinearGaussianStateSpace:
@@ -474,6 +572,7 @@ class StateSpaceObservationModel:
         """
         ss = self.at(theta)
         der = self.derivatives(theta)
+        _check_derivatives(der, ss)
         n = ss.state_dimension
         p = self.n_parameters
         h = ss.observation_matrix
@@ -481,7 +580,7 @@ class StateSpaceObservationModel:
         f = ss.transition_matrix
         f_t = _tr(f)
         d_h = der.observation_matrix
-        result = kalman_filter(ss, data)
+        result = _run_filter(ss, data)
         d_p: list[_Rows] = [
             [list(r) for r in der.initial_covariance[i]] for i in range(p)
         ]
@@ -679,7 +778,7 @@ class StateSpaceObservationModel:
             [EQ-FILT-KF-004], [EQ-MEAS-DES-092].
 
         """
-        return kalman_filter(self.at(theta), observations).log_likelihood
+        return _run_filter(self.at(theta), tuple(observations)).log_likelihood
 
     def score(
         self, theta: Sequence[float], observations: Sequence[Observation]

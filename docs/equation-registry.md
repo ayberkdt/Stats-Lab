@@ -3333,6 +3333,15 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
 - Code: `filtering.rts_smoother`.
 - Source: [REF-RAUCH-TUNG-STRIEBEL-1965] and [REF-SARKKA-2013, Chapters 8-9].
 
+### EQ-FILT-KF-006 — Dual-number derivatives of the objects of a state-space model
+
+`M(theta + eps e_i) = M(theta) + eps dM/dtheta_i` with `eps^2 = 0`: the dual part of every entry of `M` evaluated at the seeded parameters is its partial derivative.
+
+- Domain: `M` is one of `F`, `Q`, `H`, `R`, `P_0` (a matrix) or `m_0` (a vector) written with arithmetic and `admath` only, so that every operation has a dual-number rule; one call carries all `p` seed directions.
+- Meaning: the exact derivative of the program that builds the object, up to rounding, for the derivative arguments of EQ-MEAS-DES-090. It replaces the central differences of that record where no hand-written derivative exists; a constant entry has derivative zero and a nested dual is refused.
+- Code: `filtering.dual_matrix_derivatives`, `filtering.dual_vector_derivatives`.
+- Source: classical forward-mode differentiation by dual numbers ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read for this entry). Experimental, no novelty is claimed.
+
 ### EQ-FILT-EKF-001 — Extended Kalman filter linearization
 
 `m_k^- = f(m_(k-1))`, `P_k^- = F_x P_(k-1) F_x' + Q` with
