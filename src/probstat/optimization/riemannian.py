@@ -230,6 +230,28 @@ def _combine(a: float, u: Sequence[float], b: float, v: Sequence[float]) -> Vect
     return tuple(a * p + b * q for p, q in zip(u, v, strict=True))
 
 
+def _has_hidden_metric(manifold: object) -> bool:
+    """Return whether a component of a product has its own gradient map or frame.
+
+    A product manifold does not combine the ``riemannian_gradient`` or the
+    orthonormal frame of a component (``SymmetricPositiveDefinite``), so a
+    product that contains such a component cannot be used by methods that take
+    ``project_tangent`` as the gradient.
+
+    References:
+        [EQ-OPT-RIEM-005]. No mathematical equation is evaluated.
+
+    """
+    for component in getattr(manifold, "components", ()):
+        if hasattr(component, "riemannian_gradient") or hasattr(
+            component, "to_orthonormal_frame"
+        ):
+            return True
+        if _has_hidden_metric(component):
+            return True
+    return False
+
+
 def _gradient_of(
     manifold: Manifold, gradient: EuclideanGradient, x: Vector
 ) -> tuple[Vector, float] | None:
@@ -246,7 +268,16 @@ def _gradient_of(
         )
     if not all(math.isfinite(c) for c in raw):
         return None
-    tangent = manifold.project_tangent(x, raw)
+    if _has_hidden_metric(manifold):
+        raise ValueError(
+            "a component of the product has a metric that is not the ambient dot "
+            "product (riemannian_gradient / orthonormal frame); the first-order "
+            "methods cannot use it"
+        )
+    mapper = getattr(manifold, "riemannian_gradient", None)
+    tangent = (
+        tuple(mapper(x, raw)) if callable(mapper) else manifold.project_tangent(x, raw)
+    )
     length = manifold.norm(x, tangent)
     if not math.isfinite(length):
         return None
@@ -836,10 +867,17 @@ def check_gradient(
 def _tangent_basis(manifold: Manifold, x: Vector) -> list[Vector]:
     """Return an orthonormal basis of ``T_x M`` by Gram-Schmidt on projections.
 
+    A manifold that provides ``tangent_basis(x)`` (the SPD manifold: its metric
+    scales with the point, so an absolute Gram-Schmidt threshold is wrong
+    there) supplies the basis itself.
+
     References:
         [EQ-OPT-RIEM-008]. Derived here.
 
     """
+    provided = getattr(manifold, "tangent_basis", None)
+    if callable(provided):
+        return [tuple(b) for b in provided(x)]
     basis: list[Vector] = []
     size = manifold.ambient_size
     for i in range(size):

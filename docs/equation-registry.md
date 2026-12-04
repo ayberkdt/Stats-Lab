@@ -25665,6 +25665,24 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `optimization.manifolds.Stiefel.riemannian_hvp`, `optimization.manifolds.SpecialOrthogonal3.riemannian_hvp`, `optimization.riemannian.riemannian_hessian_eigenvalues`.
 - Source: derived here; checked in `tests/test_riemannian.py` against a finite difference of the projected gradient along the retraction.
 
+### EQ-OPT-RIEM-009 — SPD manifold with the affine-invariant metric
+
+`<U, V>_P = tr(P^-1 U P^-1 V)`; `grad f(P) = P sym(G) P`; `Exp_P(V) = P^(1/2) exp(P^(-1/2) V P^(-1/2)) P^(1/2)`; `Log_P(Q) = P^(1/2) log(P^(-1/2) Q P^(-1/2)) P^(1/2)`; `Hess f(P)[V] = P sym(E) P + sym(V sym(G) P)`; quadratic retraction `R_P(V) = P + V + V P^-1 V / 2`.
+
+- Domain: `P = P'` with positive eigenvalues, `V` symmetric, `G` the ambient gradient of `f` at `P`, `E = D^2 f(P)[V]` the ambient Hessian action; `dim = n (n + 1) / 2`.
+- Meaning: the gradient follows from `<P sym(G) P, V>_P = tr(sym(G) V) = tr(G'V)`. The geodesics solve `P'' = P' P^-1 P'` and are `P^(1/2) exp(t W) P^(1/2)` with `W = P^(-1/2) V P^(-1/2)`; this fixes the connection `nabla_U V = D V[U] - sym(U P^-1 V)`, and the Hessian is `nabla_V (P sym(G) P)`: the derivative `V S P + P S V + P sym(E) P = 2 sym(V S P) + P sym(E) P` of the gradient field (`S = sym(G)`) minus the connection term `sym(V P^-1 (P S P)) = sym(V S P)` leaves `P sym(E) P + sym(V S P)`. In the eigenbasis of `P`, `V -> P^(-1/2) V P^(-1/2)` is an isometry onto `Sym(n)` with the Frobenius norm. `1 + w + w^2/2 > 0` for every real `w`, so the quadratic retraction is positive definite for every symmetric `V`; it agrees with `Exp` to second order. A matrix whose smallest eigenvalue is at most `16 n eps` times the largest is refused, never clipped.
+- Code: `optimization.manifold_spd.SymmetricPositiveDefinite`.
+- Source: classical, not read (the metric, the exponential map and the gradient map); the Hessian and the quadratic retraction are derived here and checked in `tests/test_riemannian_spd_trust_region.py` by the Taylor expansion of the objective along the geodesic (second-order error of slope 3) and against closed forms.
+
+### EQ-OPT-RIEM-010 — Riemannian trust region with a Steihaug tangent subproblem
+
+`p_k ~ argmin_{||p||_x <= Delta_k} <g_k, p> + <Hess f(x_k)[p], p> / 2`, `y = R_{x_k}(p_k)`, `rho_k = (f(x_k) - f(y)) / m_pred`, `m_pred = -(<g_k, p_k> + <Hess f(x_k)[p_k], p_k> / 2)`.
+
+- Domain: a manifold with a Riemannian Hessian action; `||.||_x` the manifold metric, evaluated in Euclidean coordinates of an isometric frame (the identity for an embedded manifold of the ambient dot product).
+- Meaning: the radius, acceptance and forcing rules are those of [EQ-OPT-TR-003] and [EQ-OPT-TR-004] with `||g||_x` for the Euclidean norm; the subproblem is [EQ-OPT-TR-001] on the frame coordinates, so the tangent CG is the Euclidean one. A retraction that raises, leaves the manifold or gives a non-finite value rejects the step. With `escape_saddles`, at a first-order stationary point the dense tangent Hessian `M_ab = <b_a, Hess[b_b]>_x` in a metric-orthonormal basis is formed and, for its smallest eigenpair `(lambda, s)` with `lambda < -tol`, the step `Delta d` (`d = sum_a s_a b_a`, signed so that `<g, d> <= 0`) has model reduction `-Delta <g, d> - Delta^2 lambda / 2 > 0`. The Taylor model `f(R_x(t v)) = f + t <g, v> + t^2 <Hess[v], v> / 2 + O(t^3)` holds for a second-order retraction (the curve has zero covariant acceleration) or at a stationary point; for a first-order retraction elsewhere the `t^2` coefficient has the extra term `<g, a>` with `a` the covariant acceleration of the curve.
+- Code: `optimization.riemannian_trust_region.riemannian_trust_region`, `optimization.riemannian_trust_region.check_second_order`.
+- Source: [REF-NOCEDAL-WRIGHT-2006] and [REF-STEIHAUG-1983] for the Euclidean method; the Riemannian form (tangent model, retraction in the ratio test) is classical, not read; the escape step and the Taylor statement are derived here.
+
 ### EQ-INV-NTR-001 — Penalized least-squares objective and gradient
 
 `Phi(x) = 1/2 ||W (G(x) - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2`, `grad Phi(x) = J(x)' W'W r(x) + lambda^2 L'L (x - x_ref)`, with `r = G - y`, `J = G'(x)`, `W'W = Gamma^-1`.
