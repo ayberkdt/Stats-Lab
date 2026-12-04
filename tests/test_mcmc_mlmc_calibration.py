@@ -228,8 +228,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(refuse, list(range(max(refuse) + 1)))
         for p, low, high in (
             (0.9545, 0.027, 0.029),
+            (0.9245, 0.75, 0.76),
             (0.9045, 0.98, 0.99),
-            (0.8545, 0.999, 1.0),
+            (0.8545, 0.9999, 1.0),
         ):
             exact = sum(math.comb(m, h) * p**h * (1 - p) ** (m - h) for h in refuse)
             self.assertAlmostEqual(bench.power_of_rule(m, p), exact, places=10)
@@ -434,6 +435,19 @@ class StoredResultTests(unittest.TestCase):
                     )
                 rhat = [v for v in cols["rhat"] if v is not None]
                 self.assertAlmostEqual(row["rhat_max"], max(rhat), places=12)
+                for label, level in (("q50", 0.5), ("q95", 0.95)):
+                    self.assertAlmostEqual(
+                        row[f"rhat_{label}"], _quantile7(rhat, level), places=9
+                    )
+                self.assertAlmostEqual(row["mean_reported_se"], mean_se, places=9)
+                self.assertEqual(
+                    row["nonfinite_mcse"], sum(1 for se in cols["mcse"] if se is None)
+                )
+                self.assertAlmostEqual(
+                    row["mean_error_in_se_of_mean"],
+                    (avg - truth) / (sd / math.sqrt(m)),
+                    delta=1e-7 * max(1.0, abs(row["mean_error_in_se_of_mean"])),
+                )
                 self.assertAlmostEqual(
                     row["share_rhat_above_1_01"],
                     sum(r > 1.01 for r in rhat) / len(rhat),
@@ -466,11 +480,27 @@ class StoredResultTests(unittest.TestCase):
             )
             self.assertEqual(row["hits"], hits)
             lower, upper = _wilson(hits, m)
+            self.assertAlmostEqual(row["coverage"], hits / m, places=12)
+            self.assertAlmostEqual(row["coverage_wilson_lower"], lower, places=9)
             self.assertAlmostEqual(row["coverage_wilson_upper"], upper, places=9)
             self.assertEqual(
                 row["verdict"],
                 "below 0.9545" if upper < 0.9545 else "consistent with >= 0.9545",
             )
+            avg = math.fsum(est) / m
+            sd = math.sqrt(math.fsum((e - avg) ** 2 for e in est) / (m - 1))
+            mean_se = math.fsum(se) / m
+            self.assertAlmostEqual(row["empirical_sd"], sd, delta=1e-9 * sd)
+            self.assertAlmostEqual(row["mean_reported_se"], mean_se, places=12)
+            self.assertAlmostEqual(row["sd_over_mean_se"], sd / mean_se, places=9)
+            # rmse_estimate is sqrt(se^2 + bias^2), a missing bias read as 0.
+            for s_, b_, r_ in zip(
+                se, cols["bias_estimate"], cols["rmse_estimate"], strict=True
+            ):
+                bias_value = 0.0 if b_ is None else b_
+                self.assertAlmostEqual(
+                    r_, math.sqrt(s_ * s_ + bias_value * bias_value), places=12
+                )
             for label, widths in (
                 ("continuum_with_se", se),
                 ("continuum_with_rmse_estimate", cols["rmse_estimate"]),
@@ -481,15 +511,23 @@ class StoredResultTests(unittest.TestCase):
                     if abs(e - math.e) <= 2.0 * s
                 )
                 self.assertAlmostEqual(row[f"coverage_{label}"], c_hits / m, places=12)
+                c_lower, c_upper = _wilson(c_hits, m)
+                self.assertAlmostEqual(
+                    row[f"coverage_{label}_wilson_lower"], c_lower, places=9
+                )
+                self.assertAlmostEqual(
+                    row[f"coverage_{label}_wilson_upper"], c_upper, places=9
+                )
             bias = math.e - finest
             ratios = [b / bias for b in cols["bias_estimate"] if b is not None]
             self.assertEqual(row["bias_estimate_defined"], len(ratios))
             self.assertAlmostEqual(
                 row["bias_ratio_mean"], math.fsum(ratios) / len(ratios), places=9
             )
-            self.assertAlmostEqual(
-                row["bias_ratio_q50"], _quantile7(ratios, 0.5), places=9
-            )
+            for label, level in (("q10", 0.1), ("q50", 0.5), ("q90", 0.9)):
+                self.assertAlmostEqual(
+                    row[f"bias_ratio_{label}"], _quantile7(ratios, level), places=9
+                )
             alphas = [a for a in cols["alpha"] if a is not None]
             self.assertAlmostEqual(
                 row["alpha_mean"], math.fsum(alphas) / len(alphas), places=9
@@ -528,6 +566,11 @@ class StoredResultTests(unittest.TestCase):
             self.assertAlmostEqual(row["share_runs_p_below_0_05"], share, places=12)
             lower, upper = _wilson(round(share * 20), 20)
             self.assertAlmostEqual(row["share_runs_wilson_upper"], upper, places=9)
+            self.assertAlmostEqual(row["share_runs_wilson_lower"], lower, places=9)
+            ratios = [r["mean_ess_ratio"] for r in runs]
+            self.assertAlmostEqual(
+                row["mean_ess_ratio"], math.fsum(ratios) / len(ratios), places=9
+            )
             self.assertEqual(
                 row["role"],
                 "calibration"
@@ -548,36 +591,46 @@ class StoredResultTests(unittest.TestCase):
             )
 
     def test_stored_replicates_reproduce_from_their_seeds(self) -> None:
-        """Rerun replicates of three units and one SBC run from their seeds.
+        """Rerun replicates of five units and three SBC runs from their seeds.
 
-        Estimates are compared with a tolerance, since an accept decision
-        could in principle differ in the last bit of ``log`` on another
-        platform; histograms are compared exactly.
+        Estimates are compared with a tolerance that covers drift of the
+        floating-point arithmetic between platforms. It cannot absorb a
+        flipped accept decision, which would make a chain diverge; such a
+        flip is a failure of this test. Histograms are compared exactly.
         """
         by_name = {u.name: u for u in bench.UNITS}
-        for name in ("gauss1d-d200", "nc-accept-gamma-d200"):
+        for name, count in (
+            ("gauss1d-d200", 2),
+            ("nc-accept-gamma-d200", 2),
+            ("gamma1d-d200", 2),
+            ("gauss2d-d200", 1),
+        ):
             unit = by_name[name]
             target = next(t for t in bench.TARGETS if t.name == unit.target)
-            seeds = bench.seed_block(unit, "validation", 2)
-            cols = self.replicates["columns_by_unit"][name]["coordinates"][0]
-            for i, seed in enumerate(seeds):
-                run = bench.run_mcmc_replicate(target, unit.draws, seed)[0]
-                for key in ("mean", "mcse", "ess", "rhat"):
-                    self.assertAlmostEqual(
-                        run[key], cols[key][i], delta=1e-9 * max(1.0, abs(run[key]))
-                    )
+            coordinates = self.replicates["columns_by_unit"][name]["coordinates"]
+            for i, seed in enumerate(bench.seed_block(unit, "validation", count)):
+                runs = bench.run_mcmc_replicate(target, unit.draws, seed)
+                self.assertEqual(len(runs), len(coordinates))
+                for k, run in enumerate(runs):
+                    for key in ("mean", "mcse", "ess", "rhat"):
+                        self.assertAlmostEqual(
+                            run[key],
+                            coordinates[k][key][i],
+                            delta=1e-9 * max(1.0, abs(run[key])),
+                        )
         spec = bench.MLMC[0]
         cols = self.replicates["columns_by_unit"][spec.name]
-        for i, seed in enumerate(bench.seed_block(by_name[spec.name], "validation", 2)):
+        for i, seed in enumerate(bench.seed_block(by_name[spec.name], "validation", 3)):
             run = bench.run_mlmc_replicate(spec, seed)
-            self.assertAlmostEqual(run["estimate"], cols["estimate"][i], places=10)
-            self.assertAlmostEqual(run["se"], cols["se"][i], places=10)
-        unit = by_name["sbc-exact"]
-        seed = bench.seed_block(unit, "validation", 1)[0]
-        again = bench.run_sbc_once("sbc-exact", seed, 300)
-        stored = self.replicates["columns_by_unit"]["sbc-exact"]["runs"][0]
-        self.assertEqual(again["histogram"], stored["histogram"])
-        self.assertAlmostEqual(again["chi_square"], stored["chi_square"], places=9)
+            for key in ("estimate", "se", "bias_estimate", "alpha", "rmse_estimate"):
+                self.assertAlmostEqual(run[key], cols[key][i], places=10, msg=key)
+        for name in ("sbc-exact", "sbc-rwm-thin10", "sbc-nc-accept"):
+            seed = bench.seed_block(by_name[name], "validation", 1)[0]
+            again = bench.run_sbc_once(name, seed, 300)
+            stored = self.replicates["columns_by_unit"][name]["runs"][0]
+            self.assertEqual(again["histogram"], stored["histogram"], name)
+            self.assertAlmostEqual(again["chi_square"], stored["chi_square"], places=9)
+            self.assertAlmostEqual(again["p_value"], stored["p_value"], places=9)
 
 
 if __name__ == "__main__":
