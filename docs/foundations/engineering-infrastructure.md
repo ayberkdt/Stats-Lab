@@ -885,7 +885,7 @@ model.log_likelihood(theta, y)  # -4.45613
 model.score(theta, y)[0]  # -0.580745
 model.score(theta, y)[1]  # -0.520172
 model.score(theta, y)[2]  # -0.626149
-max(abs(a - b) for a, b in zip(model.score(theta, y), central.score(theta, y)))  # 3.04474e-11
+max(abs(a - b) for a, b in zip(model.score(theta, y), central.score(theta, y))) < 1e-9  # True
 model.information(theta, 5, (1, 2, 4, 5))[0][0]  # 1.28951
 model.score(theta, [None, None])  # (0.0, 0.0, 0.0)
 ```
