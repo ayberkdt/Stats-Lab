@@ -102,3 +102,44 @@ def exit_block(index: int, stream: RandomStream) -> int:
 def moments_block(index: int, stream: RandomStream) -> RunningMoments:
     """Return the running moments of one block of draws."""
     return RunningMoments(sample_block(index, stream))
+
+
+def flaky(
+    index: int,
+    stream: RandomStream,
+    *,
+    bad: tuple[int, ...],
+    marks: str,
+    fails: int,
+    error: str = "OSError",
+) -> list[float]:
+    """Fail the first ``fails`` attempts of the blocks in ``bad``.
+
+    Attempts are counted by files in ``marks``, so the count survives a worker
+    process. A failing attempt first draws from its stream, to show that the
+    retry does not continue a used stream.
+    """
+    if index in bad:
+        taken = sum(1 for n in os.listdir(marks) if n.startswith(f"b{index}_"))
+        open(os.path.join(marks, f"b{index}_{taken}"), "w").close()
+        if taken < fails:
+            stream.generator().random()
+            kinds = {
+                "OSError": OSError,
+                "TypeError": TypeError,
+                "ValueError": ValueError,
+            }
+            raise kinds[error](f"transient failure of block {index}, try {taken + 1}")
+    return sample_block(index, stream)
+
+
+def interrupt_block(index: int, stream: RandomStream) -> int:
+    """Raise ``KeyboardInterrupt`` in block 1."""
+    if index == 1:
+        raise KeyboardInterrupt
+    return index
+
+
+def report_thread_cap(index: int, stream: RandomStream) -> str | None:
+    """Return the ``OMP_NUM_THREADS`` value this worker process sees."""
+    return os.environ.get("OMP_NUM_THREADS")
