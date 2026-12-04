@@ -151,6 +151,7 @@ from .dense import (
     symmetrize,
     transpose,
 )
+from .gmres import GMRESResult, gmres
 from .krylov import (
     KrylovResult,
     LanczosResult,
@@ -263,6 +264,8 @@ __all__ = [
     "cgls",
     "conjugate_gradient",
     "minres",
+    "GMRESResult",
+    "gmres",
     "DeflatedTraceEstimate",
     "deflated_hutchinson_trace",
     "check_operator_symmetry",

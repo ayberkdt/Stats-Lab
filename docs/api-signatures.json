@@ -2854,6 +2854,7 @@
    "DiagonalCovariance": {"kind": "class", "signature": "(variances)", "stability": "stable"},
    "DiagonalOperator": {"kind": "class", "signature": "(diagonal, *, name='diagonal')", "stability": "stable"},
    "FirstDifferenceOperator": {"kind": "class", "signature": "(size, *, spacing=1.0, boundary='none')", "stability": "stable"},
+   "GMRESResult": {"kind": "class", "signature": "(solution, iterations, stop_reason, converged, residual_norm, augmented_residual_norm, normal_residual_norm, solution_norm, true_residual_norm, operator_norm_estimate, condition_estimate, residual_history, normal_residual_history, counts, damping, method, restart_length=0, restart_cycles=0, inner_steps=0, preconditioner_applications=0, flexible=False, happy_breakdown=False, status='', restart_residuals=())", "stability": "experimental"},
    "GridGradientOperator": {"kind": "class", "signature": "(rows, columns, *, spacing=(1.0, 1.0))", "stability": "stable"},
    "HStackOperator": {"kind": "class", "signature": "(blocks)", "stability": "stable"},
    "HouseholderQR": {"kind": "class", "signature": "(q, r, column_norms, rank_deficient, tolerance)", "stability": "stable"},
@@ -2909,6 +2910,7 @@
    "determinant": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
    "dot": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "get_backend": {"kind": "function", "signature": "()", "stability": "stable"},
+   "gmres": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-08, atol=0.0, restart=None, max_iterations=None, preconditioner=None, flexible=False, reorthogonalize=False, stagnation_tolerance=1e-12, callback=None)", "stability": "experimental"},
    "householder_qr": {"kind": "function", "signature": "(matrix, *, rank_tolerance=1e-10)", "stability": "stable"},
    "hutchinson_trace": {"kind": "function", "signature": "(operator, *, probes=30, seed=0)", "stability": "stable"},
    "identity": {"kind": "function", "signature": "(size)", "stability": "stable"},
@@ -6605,6 +6607,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6530,
  "schema": 1
 }
