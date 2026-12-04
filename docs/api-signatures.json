@@ -1399,6 +1399,8 @@
   "probstat.filtering": {
    "CovarianceRealismResult": {"kind": "class", "signature": "(count, dimension, squared_distances, scale_factor, scale_interval, confidence, test, p_value, ks_p_value, ad_p_value, shape_consistent, verdict, cvm_p_value=None)", "stability": "provisional"},
    "EMResult": {"kind": "class", "signature": "(model, log_likelihood_trace, iterations, converged, estimated)", "stability": "provisional"},
+   "ExtendedKalmanObjective": {"kind": "class", "signature": "(transition, observation, transition_jacobian, observation_jacobian, process_covariance, observation_covariance, initial_mean, initial_covariance, n_parameters, state_dimension, observation_dimension)", "stability": "experimental"},
+   "ExtendedKalmanScoreResult": {"kind": "class", "signature": "(log_likelihood, score, step_log_likelihoods, step_scores, filtered_means, method='dual-forward')", "stability": "experimental"},
    "GaussianMixturePropagation": {"kind": "class", "signature": "(mixture, nonlinearity, depths, levels, evaluations)", "stability": "provisional"},
    "GaussianMixtureState": {"kind": "class", "signature": "(weights, means, covariances)", "stability": "provisional"},
    "GaussianState": {"kind": "class", "signature": "(mean, covariance)", "stability": "provisional"},
@@ -6605,6 +6607,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6530,
  "schema": 1
 }
