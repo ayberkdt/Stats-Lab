@@ -8,10 +8,13 @@ Run from the repository root::
 
     PYTHONPATH=src python tools/generate_api_signatures.py
 
-``tests/test_api_signatures.py`` fails when a stable or provisional entry no
+``tests/test_release_evidence.py`` fails when a stable or provisional entry no
 longer matches the code, so a signature change has to be committed together
 with the regenerated file. Entries of experimental packages and modules are
-recorded as well but may change without a failure.
+recorded as well, but adding, changing or removing one does not fail a test;
+the file is refreshed the next time it is regenerated. A name defined in a
+module that ``MODULE_STABILITY`` labels experimental is experimental even
+when its package is not.
 
 The rendering does not depend on the Python version or the platform:
 
@@ -32,6 +35,16 @@ The rendering does not depend on the Python version or the platform:
   carry a memory address or a version-dependent form.
 - The signature of an enumeration class is written ``(value)``: Python 3.11
   and 3.12 report different parameter lists for the same ``Enum`` class.
+- A callable wrapped by ``functools.cache`` or ``lru_cache`` is recorded as
+  a function with the signature of the wrapped function.
+
+Not detected: the value behind an object default (only its type name is
+recorded, for example ``<GaussianProcessRegularization>``, and the marker of a
+dataclass default factory), the value of a constant (only its type), a float
+default below ten significant digits, methods and attributes of classes,
+annotations, and behaviour behind an unchanged signature. The text was
+checked on Python 3.11 to 3.13; Python 3.14 is untested, and a constant that
+holds a ``typing`` alias records a private class name that may differ there.
 
 References:
     [REF-PROBSTAT-API].
@@ -178,7 +191,8 @@ def describe(value: object, kind: str) -> dict[str, Any]:
     Args:
         value: The exported object.
         kind: Its kind label (``class``, ``function``, ``module``,
-            ``constant``).
+            ``constant``). A constant that is a cached function (it has a
+            ``__wrapped__`` function) is recorded as a function.
 
     Returns:
         ``{"kind": kind}`` plus ``"signature"`` for a class or function (the
@@ -190,6 +204,10 @@ def describe(value: object, kind: str) -> dict[str, Any]:
         evaluated.
 
     """
+    if kind == "constant" and callable(value) and hasattr(value, "__wrapped__"):
+        unwrapped = inspect.unwrap(value)
+        if inspect.isfunction(unwrapped):
+            kind, value = "function", unwrapped
     entry: dict[str, Any] = {"kind": kind}
     if inspect.isclass(value) and issubclass(value, enum.Enum):
         entry["signature"] = "(value)"
@@ -347,7 +365,8 @@ def compare_snapshots(
             if a is not None and b is None:
                 problems.append(
                     f"{where} ({a['stability']}) is no longer exported. "
-                    f"{DEPRECATION_RULE}"
+                    f"{DEPRECATION_RULE} If the removal is intended and "
+                    f"recorded, regenerate with: {REGENERATE}"
                 )
             elif a is None and b is not None:
                 problems.append(

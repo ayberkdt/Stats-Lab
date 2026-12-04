@@ -129,7 +129,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | Name | Kind | Summary |
 |---|---|---|
 | `ACTIVATIONS` | constant |  |
-| `AdjointGradient` | class | Objective, exact gradient and work of one adjoint sweep over RK4. |
+| `AdjointGradient` | class | *experimental.* Objective, exact gradient and work of one adjoint sweep over RK4. |
 | `admath` | class | Drop-in replacements for :mod:`math` that also accept :class:`Dual`. |
 | `AutodiffUnsupportedError` | class | A dual number reached code that cannot propagate derivatives. |
 | `compare_to_reference` | function | Measure a float implementation against a multiple-precision reference. |
@@ -144,13 +144,13 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `Dual` | class | A (possibly nested) dual number ``value + tangent . eps``. |
 | `EULER_GAMMA` | constant |  |
 | `EVENT_LOCATIONS` | constant |  |
-| `EventSensitivity` | class | Event time, event state and their derivatives with respect to ``theta``. |
+| `EventSensitivity` | class | *experimental.* Event time, event state and their derivatives with respect to ``theta``. |
 | `EventSolution` | class | State of an ordinary differential equation at a located event. |
 | `exact_regularized_beta` | function | Return ``I_x(a, b)`` exactly for positive integer shapes. |
 | `exp_sinh` | function | Integrate over a half-line ``[a, inf)`` or ``(-inf, b]`` by exp-sinh. |
 | `first_converged_evaluation` | function | Return the evaluations needed to pass the Moré-Wild convergence test. |
 | `FixedStepTrajectory` | class | Grid solution of an ordinary differential equation over a fixed horizon. |
-| `FixedTimeSensitivity` | class | State and exact discrete state sensitivity of RK4 on the whole grid. |
+| `FixedTimeSensitivity` | class | *experimental.* State and exact discrete state sensitivity of RK4 on the whole grid. |
 | `gauss_kronrod` | function | Integrate ``f`` over ``[lower, upper]`` by adaptive G7-K15 bisection. |
 | `gradient` | function | Return the exact gradient of a scalar function by forward mode. |
 | `GRADIENT_OPTIONS` | constant |  |
@@ -176,7 +176,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `METHOD_ORDERS` | constant |  |
 | `MLP` | class | Multilayer perceptron with a flat parameter vector. |
 | `NonDifferentiableError` | class | A derivative was requested where it is unbounded or undefined. |
-| `NonTransversalEventError` | class | The event is not clearly a transversal crossing; no derivative is given. |
+| `NonTransversalEventError` | class | *experimental.* The event is not clearly a transversal crossing; no derivative is given. |
 | `ODE_METHODS` | constant |  |
 | `performance_profile` | function | Build Dolan-Moré performance profiles from a cost table. |
 | `performance_ratios` | function | Return the performance ratios ``r_(p,s) = t_(p,s) / min_s t_(p,s)``. |
@@ -203,9 +203,9 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `reverse_value_and_gradient` | function | Return ``f(x)`` and ``grad f(x)`` from one recording and one sweep. |
 | `reverse_value_gradient_and_hessian` | function | Return ``f(x)``, its gradient and its Hessian by forward over reverse. |
 | `ReverseVariable` | class | A scalar recorded on a reverse-mode tape. |
-| `rk4_adjoint_gradient` | function | Return ``Q`` and ``dQ/dtheta`` of the discrete RK4 flow by an adjoint sweep. |
-| `rk4_event_sensitivity` | function | Locate an event of an RK4 flow and differentiate its time and state. |
-| `rk4_state_sensitivity` | function | Integrate ``x' = f(t, x, theta)`` by RK4 with the exact discrete tangent. |
+| `rk4_adjoint_gradient` | function | *experimental.* Return ``Q`` and ``dQ/dtheta`` of the discrete RK4 flow by an adjoint sweep. |
+| `rk4_event_sensitivity` | function | *experimental.* Locate an event of an RK4 flow and differentiate its time and state. |
+| `rk4_state_sensitivity` | function | *experimental.* Integrate ``x' = f(t, x, theta)`` by RK4 with the exact discrete tangent. |
 | `SingularSystemError` | class | *experimental.* The system matrix or ``F_u`` is singular or numerically singular. |
 | `sinh_sinh` | function | Integrate over the whole real line by sinh-sinh quadrature. |
 | `strict_kinks` | function | *experimental.* Make ``abs`` at 0 and ``hypot`` at the origin raise instead of return 0. |
@@ -213,7 +213,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `tanh_sinh_interval` | function | Integrate ``f`` over a finite ``[lower, upper]`` by tanh-sinh quadrature. |
 | `trigamma` | function | Return ``psi'(x)`` for ``x > 0``. |
 | `ulp_error` | function | Return ``\|value - reference\|`` in units in the last place of the reference. |
-| `UnresolvedEventError` | class | ``g`` dips below zero and returns within one step. |
+| `UnresolvedEventError` | class | *experimental.* ``g`` dips below zero and returns within one step. |
 | `value_and_gradient` | function | Return ``f(x)`` and ``grad f(x)`` from one vector-tangent evaluation. |
 | `value_and_hvp` | function | *experimental.* Return ``f(x)`` and ``H(x) v`` of a scalar function (at most one sweep). |
 | `value_and_vjp` | function | *experimental.* Return ``F(x)`` and ``J(x)' w`` from one recording and one sweep. |
@@ -540,7 +540,7 @@ Descriptive statistics, one-pass streaming summaries, and historical data sets.
 | `ledoit_wolf_covariance` | function | Return the Ledoit-Wolf shrinkage estimate of a covariance matrix. |
 | `LedoitWolfResult` | class | Shrinkage covariance estimate with the quantities that define it. |
 | `LIEBLEIN_ZELEN_BALL_BEARINGS` | constant |  |
-| `LogWeightAccumulator` | class | Mergeable accumulator of ``log w`` with shifted sums of ``w`` and ``w^2``. |
+| `LogWeightAccumulator` | class | *experimental.* Mergeable accumulator of ``log w`` with shifted sums of ``w`` and ``w^2``. |
 | `mean` | function | Return the arithmetic mean of a non-empty finite sample. |
 | `median` | function | Return the sample median (type-7 quantile at one half). |
 | `median_absolute_deviation` | function | Return the median absolute deviation from the median. |
@@ -2783,7 +2783,7 @@ Monte Carlo estimators, cost accounting, MLMC, multifidelity, Stein methods.
 | `ACVDesign` | class | Sample design, optimal weights, and variance of an ACV estimator. |
 | `adaptive_multilevel_monte_carlo` | function | Estimate ``E[P]`` to a root mean square error ``eps`` by adaptive MLMC. |
 | `allocate_stratified_budget` | function | Allocate an integer budget by a lower-bounded Neyman rule. |
-| `check_selection_support` | function | Refuse a selection probability of zero where ``H - L`` is not zero. |
+| `check_selection_support` | function | *experimental.* Refuse a selection probability of zero where ``H - L`` is not zero. |
 | `CLTSimulation` | class | Kolmogorov-Smirnov distance of simulated standardized means to ``Phi``. |
 | `compare_efficiency` | function | Compare estimator uncertainty after normalizing for evaluation cost. |
 | `compare_multifidelity_estimators` | function | Compare predicted variances of MC, MFMC, ACV-MF, and MLBLUE. |
@@ -2793,8 +2793,8 @@ Monte Carlo estimators, cost accounting, MLMC, multifidelity, Stein methods.
 | `convergence_rates` | function | Estimate MLMC rates ``(alpha, beta, gamma)`` by log-linear regression. |
 | `convergence_trace` | function | Compute nested-prefix Monte Carlo estimates at explicit checkpoints. |
 | `CostedEstimate` | class | Structural contract for an estimator with error and work metadata. |
-| `defensive_mixture` | function | Build the defensive-mixture proposal ``q = alpha p + (1 - alpha) r``. |
-| `DefensiveMixture` | class | The proposal ``q = alpha p + (1 - alpha) r`` with a bounded weight. |
+| `defensive_mixture` | function | *experimental.* Build the defensive-mixture proposal ``q = alpha p + (1 - alpha) r``. |
+| `DefensiveMixture` | class | *experimental.* The proposal ``q = alpha p + (1 - alpha) r`` with a bounded weight. |
 | `EfficiencyComparison` | class | Cost-normalized comparison between two Monte Carlo strategies. |
 | `estimate_antithetic_uniform` | function | Estimate ``E[f(U)]`` using paired ``U`` and ``1-U`` evaluations. |
 | `estimate_conditional_expectation` | function | Estimate an expectation from exact or analytically computed conditionals. |
@@ -2806,7 +2806,7 @@ Monte Carlo estimators, cost accounting, MLMC, multifidelity, Stein methods.
 | `estimate_mean_streaming` | function | Estimate an expectation in one pass without storing the samples. |
 | `estimate_probability` | function | Estimate an event probability from Bernoulli indicators. |
 | `estimate_stratified_uniform` | function | Estimate ``E[f(U)]`` over equal-width unit-interval strata. |
-| `estimate_two_phase_importance` | function | Estimate ``E_p[H]`` with ``L`` on every draw and ``H`` on a subset. |
+| `estimate_two_phase_importance` | function | *experimental.* Estimate ``E_p[H]`` with ``L`` on every draw and ``H`` on a subset. |
 | `estimate_uniform_integral` | function | Estimate a finite-interval integral using uniform Monte Carlo. |
 | `estimate_zero_variance` | function | Estimate ``E_pi[f]`` with zero-variance (polynomial Stein) controls. |
 | `ImportanceSamplingResult` | class | An importance-sampling estimate with weight-degeneracy diagnostics. |
@@ -2845,8 +2845,8 @@ Monte Carlo estimators, cost accounting, MLMC, multifidelity, Stein methods.
 | `stein_kernel` | function | Return the Stein reproducing kernel ``k0(x, y)`` of a radial base kernel. |
 | `stein_polynomial_controls` | function | Return the Langevin-Stein operator applied to monomials of degree <= 2. |
 | `StratifiedEstimate` | class | An equal-width stratified estimate with design-based uncertainty. |
-| `two_phase_contribution` | function | Return the per-draw term ``w (L + B (H - L) / s)``. |
-| `TwoPhaseImportanceResult` | class | A two-phase importance-sampling estimate with its cost accounting. |
+| `two_phase_contribution` | function | *experimental.* Return the per-draw term ``w (L + B (H - L) / s)``. |
+| `TwoPhaseImportanceResult` | class | *experimental.* A two-phase importance-sampling estimate with its cost accounting. |
 | `WeakLawPoint` | class | Monte Carlo estimate of ``P(\|Xbar_n - mu\| > eps)`` at one ``n``. |
 | `ZeroVarianceResult` | class | A zero-variance control-variate estimate with fit diagnostics. |
 

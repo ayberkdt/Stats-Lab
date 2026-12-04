@@ -34,8 +34,9 @@ adding or renaming a public name, regenerate it with
 name. After changing a signature or adding or removing a public name, run
 `PYTHONPATH=src python tools/generate_api_signatures.py` and commit the file;
 `tests/test_release_evidence.py` fails while a stable or provisional entry
-differs from the code. Entries of experimental packages and modules may change
-without a failure. `tools/release_evidence.py` writes the release evidence
+differs from the code. Experimental names (an experimental package, or a
+module that `MODULE_STABILITY` labels experimental) may be added, changed or
+removed without a failure. `tools/release_evidence.py` writes the release evidence
 manifest (`--help` lists its options).
 
 Every top-level package carries a stability label (`stable`, `provisional`,

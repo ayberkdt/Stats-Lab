@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+import functools
 import html
 import importlib.util
 import io
@@ -77,6 +78,40 @@ def _floor(value: int, step: int) -> int:
     return step * (value // step)
 
 
+@functools.cache
+def _count_file_tests(path: str, mtime_ns: int, size: int) -> int:
+    """Count the test methods of classes in one test file.
+
+    The result is cached for the life of the process under the file's path,
+    modification time and size, so a second call over an unchanged tree does
+    not parse the files again (the parse of every test file is the slow part
+    of :func:`count_tests`).
+
+    Args:
+        path: Test file path.
+        mtime_ns: Modification time in nanoseconds (cache key only).
+        size: File size in bytes (cache key only).
+
+    Returns:
+        Number of ``test*`` methods defined directly in classes of the file.
+
+    References:
+        [REF-PYTHON-AST], [REF-PYTHON-UNITTEST].
+
+    """
+    del mtime_ns, size
+    file = Path(path)
+    tree = ast.parse(file.read_text(encoding="utf-8"), filename=path)
+    return sum(
+        1
+        for node in tree.body
+        if isinstance(node, ast.ClassDef)
+        for item in node.body
+        if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef)
+        and item.name.startswith("test")
+    )
+
+
 def count_tests(root: Path = ROOT) -> int:
     """Count the test methods that ``unittest`` discovery collects.
 
@@ -97,15 +132,8 @@ def count_tests(root: Path = ROOT) -> int:
     """
     total = 0
     for path in sorted((root / "tests").glob("test_*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in tree.body:
-            if isinstance(node, ast.ClassDef):
-                total += sum(
-                    1
-                    for item in node.body
-                    if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef)
-                    and item.name.startswith("test")
-                )
+        info = path.stat()
+        total += _count_file_tests(str(path), info.st_mtime_ns, info.st_size)
     return total
 
 

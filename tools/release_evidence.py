@@ -66,6 +66,9 @@ COUNT_DEFINITIONS = {
     "public_names": "names in the __all__ of every package and public "
     "subpackage, as in docs/api-signatures.json",
 }
+QUEUE_STATUSES = frozenset(
+    {"verified", "partial", "proposed", "blocked", "deferred", "rejected"}
+)
 NOT_DONE = (
     "The test suite was not run by this tool.",
     "No benchmark was run by this tool.",
@@ -258,7 +261,16 @@ def git_state(root: Path, baseline: str | None = None) -> dict[str, Any]:
         if resolved is None:
             state["baseline"] = {"requested": baseline, "sha": None}
         else:
-            stat = _git(root, "diff", "--numstat", resolved.strip(), "HEAD")
+            stat = _git(
+                root,
+                "diff",
+                "--numstat",
+                "--no-renames",
+                "--no-ext-diff",
+                "--no-textconv",
+                resolved.strip(),
+                "HEAD",
+            )
             entry: dict[str, Any] = {
                 "requested": baseline,
                 "sha": resolved.strip(),
@@ -421,12 +433,16 @@ def parse_queue_table(text: str) -> list[dict[str, str]]:
         text: Ledger text.
 
     Returns:
-        One entry per row: ``id`` (``Q00`` or a range such as ``Q16–Q18``),
-        ``title``, ``status`` (the second cell, first word of it).
+        One entry per row: ``id`` (``Q00`` or a range such as ``Q16–Q18``;
+        spaces around the dash are removed), ``title`` and ``status`` (the
+        first word of the second cell, which must be one of ``QUEUE_STATUSES``).
 
     Raises:
-        ValueError: If the section or its table is missing, or a row has no
-            queue identifier or no status.
+        ValueError: If the section or its table is missing or empty, a row has
+            no queue identifier or no status, a status is not one of
+            ``QUEUE_STATUSES``, or a line that starts with ``|`` follows the
+            end of the table inside the section (for example after a blank
+            line, which would silently drop the rows below it).
 
     References:
         Project documentation tooling [REF-PROBSTAT-REPORTING]. No
@@ -440,27 +456,34 @@ def parse_queue_table(text: str) -> list[dict[str, str]]:
         raise ValueError("ledger has no '## Work queue' section") from None
     rows: list[dict[str, str]] = []
     in_table = False
+    ended = False
     for line in lines[start + 1 :]:
         if line.startswith("## "):
             break
         if not line.startswith("|"):
-            if in_table:
-                break
+            ended = ended or in_table
             continue
+        if ended:
+            raise ValueError(
+                f"table row after the end of the work queue table: {line[:80]!r}"
+            )
         cells = _cells(line)
         if not in_table:
             in_table = True
             continue
         if set("".join(cells)) <= set("-: "):
             continue
-        head = re.match(r"^(Q\d+(?:[–-]Q\d+)?)\s+(.*)$", cells[0])
+        head = re.match(r"^(Q\d+(?:\s*[–-]\s*Q\d+)?)\s+(.*)$", cells[0])
         if head is None or len(cells) < 2 or not cells[1].strip():
             raise ValueError(f"unreadable queue row: {line[:80]!r}")
+        status = cells[1].split()[0].strip("`")
+        if status not in QUEUE_STATUSES:
+            raise ValueError(f"unknown queue status {status!r}: {line[:80]!r}")
         rows.append(
             {
-                "id": head.group(1),
+                "id": re.sub(r"\s+", "", head.group(1)),
                 "title": head.group(2),
-                "status": cells[1].split()[0].strip("`"),
+                "status": status,
             }
         )
     if not rows:
@@ -507,22 +530,113 @@ _PYTEST_WORDS = (
 )
 
 
+_UNITTEST_RAN = re.compile(r"^Ran (\d+) tests? in ([0-9.]+)s$")
+_PYTEST_TIMING = re.compile(r"\bin ([0-9.]+)s\b(?: \([0-9:]+\))?$")
+
+
+def _summary_at(tail: Sequence[str], index: int) -> dict[str, Any] | None:
+    """Read the pytest or unittest summary that starts at ``tail[index]``.
+
+    Args:
+        tail: Stripped, non-empty log lines.
+        index: Position of the candidate summary line.
+
+    Returns:
+        ``format``, ``counts``, ``duration_s``, ``all_passed``,
+        ``summary_line`` and ``no_tests_run``, or ``None`` if the line is not
+        the start of a summary.
+
+    References:
+        Project documentation tooling [REF-PROBSTAT-REPORTING], pytest and
+        unittest report formats [REF-PYTHON-UNITTEST]. No mathematical
+        equation is evaluated.
+
+    """
+    line = tail[index]
+    ran = _UNITTEST_RAN.match(line)
+    if ran is not None:
+        run = int(ran.group(1))
+        counts = {"run": run}
+        verdict = ""
+        for later in tail[index + 1 :]:
+            if _UNITTEST_RAN.match(later):
+                break
+            if later.startswith(("OK", "FAILED", "NO TESTS RAN")):
+                verdict = later
+                break
+        inner = re.search(r"\((.*)\)", verdict)
+        if inner is not None:
+            for word, number in re.findall(r"([a-z][a-z ]*?)=(\d+)", inner.group(1)):
+                counts[word.strip().replace(" ", "_")] = int(number)
+        no_tests = run == 0 or verdict.startswith("NO TESTS RAN")
+        passed: bool | None
+        if no_tests or not verdict:
+            passed = None
+        else:
+            passed = verdict.startswith("OK")
+        return {
+            "format": "unittest",
+            "counts": counts,
+            "duration_s": float(ran.group(2)),
+            "all_passed": passed,
+            "summary_line": " | ".join((line, verdict)).strip(" |"),
+            "no_tests_run": no_tests,
+        }
+    text = line.strip("= ").strip()
+    empty = re.match(r"^no tests ran in ([0-9.]+)s", text)
+    if empty is not None:
+        return {
+            "format": "pytest",
+            "counts": {},
+            "duration_s": float(empty.group(1)),
+            "all_passed": None,
+            "summary_line": text,
+            "no_tests_run": True,
+        }
+    timing = _PYTEST_TIMING.search(text)
+    if timing is None:
+        return None
+    found = re.findall(r"(\d+) (\w+)", text[: timing.start()])
+    pytest_counts = {w: int(n) for n, w in found if w in _PYTEST_WORDS}
+    if not pytest_counts:
+        return None
+    bad = sum(pytest_counts.get(word, 0) for word in ("failed", "error", "errors"))
+    none_ran = pytest_counts.get("passed", 0) == 0 and bad == 0
+    return {
+        "format": "pytest",
+        "counts": pytest_counts,
+        "duration_s": float(timing.group(1)),
+        "all_passed": None if none_ran else bad == 0,
+        "summary_line": text,
+        "no_tests_run": none_ran and not any(pytest_counts.values()),
+    }
+
+
 def parse_test_log(text: str) -> dict[str, Any]:
     """Summarise a pytest or unittest log from its last lines.
 
-    Only the final 60 lines are read. A pytest summary is the last line that
-    ends with ``in <seconds>s`` (optionally followed by ``(h:mm:ss)`` and
-    ``=`` rules); a unittest summary is ``Ran N tests in <seconds>s`` followed
-    by ``OK`` or ``FAILED``.
+    Only the final 60 lines are read. Every summary in them is found: a
+    pytest summary is a line that ends with ``in <seconds>s`` (optionally
+    followed by ``(h:mm:ss)`` and ``=`` rules) and starts with outcome counts;
+    a unittest summary is ``Ran N tests in <seconds>s`` followed by ``OK``,
+    ``FAILED`` or ``NO TESTS RAN`` and the counts in parentheses (a name such
+    as ``expected failures`` becomes ``expected_failures``). The reported
+    fields are those of the last summary in the log. The verdict covers all of
+    them: a log whose last summary passes but whose earlier summary failed has
+    ``all_passed`` false, and a later failure is never hidden by an earlier
+    ``OK``.
 
     Args:
         text: Log text.
 
     Returns:
         ``format`` (``pytest``, ``unittest`` or ``unrecognized``), ``counts``
-        (outcome name to number), ``duration_s``, ``all_passed`` (``True``
-        only for a recognised summary without failures or errors, ``None`` for
-        an unrecognised log) and ``summary_line``.
+        (outcome name to number), ``duration_s``, ``summary_line``,
+        ``summaries`` (how many summaries were found), ``mixed_formats``,
+        ``no_tests_run`` (a run of zero tests, which is not a pass) and
+        ``all_passed``: ``False`` if any summary reports a failure or error,
+        ``True`` if every summary passed and ran at least one test, otherwise
+        ``None`` (an unrecognised log, a run of no tests, a missing verdict).
 
     References:
         Project documentation tooling [REF-PROBSTAT-REPORTING], pytest and
@@ -531,46 +645,32 @@ def parse_test_log(text: str) -> dict[str, Any]:
 
     """
     tail = [line.strip() for line in text.splitlines()[-60:] if line.strip()]
-    for index in range(len(tail) - 1, -1, -1):
-        ran = re.match(r"^Ran (\d+) tests? in ([0-9.]+)s$", tail[index])
-        if ran is None:
-            continue
-        counts = {"run": int(ran.group(1))}
-        verdict = next((x for x in tail[index + 1 :] if x[:2] in ("OK", "FA")), "")
-        for word, number in re.findall(r"(\w+)=(\d+)", verdict):
-            counts[word] = int(number)
-        ok = verdict.startswith("OK")
+    found = [
+        summary
+        for index in range(len(tail) - 1, -1, -1)
+        if (summary := _summary_at(tail, index)) is not None
+    ]
+    if not found:
         return {
-            "format": "unittest",
-            "counts": counts,
-            "duration_s": float(ran.group(2)),
-            "all_passed": ok and not verdict.startswith("FAILED"),
-            "summary_line": " | ".join((tail[index], verdict)).strip(" |"),
+            "format": "unrecognized",
+            "counts": {},
+            "duration_s": None,
+            "all_passed": None,
+            "summary_line": "",
+            "no_tests_run": False,
+            "summaries": 0,
+            "mixed_formats": False,
         }
-    for line in reversed(tail):
-        line = line.strip("= ").strip()
-        timing = re.search(r"\bin ([0-9.]+)s\b(?: \([0-9:]+\))?$", line)
-        if timing is None:
-            continue
-        found = re.findall(r"(\d+) (\w+)", line[: timing.start()])
-        counts = {word: int(num) for num, word in found if word in _PYTEST_WORDS}
-        if not counts:
-            continue
-        bad = counts.get("failed", 0) + counts.get("error", 0) + counts.get("errors", 0)
-        return {
-            "format": "pytest",
-            "counts": counts,
-            "duration_s": float(timing.group(1)),
-            "all_passed": bad == 0 and counts.get("passed", 0) > 0,
-            "summary_line": line,
-        }
-    return {
-        "format": "unrecognized",
-        "counts": {},
-        "duration_s": None,
-        "all_passed": None,
-        "summary_line": "",
-    }
+    verdicts = [summary["all_passed"] for summary in found]
+    if False in verdicts:
+        overall: bool | None = False
+    else:
+        overall = True if all(v is True for v in verdicts) else None
+    result = dict(found[0])
+    result["all_passed"] = overall
+    result["summaries"] = len(found)
+    result["mixed_formats"] = len({summary["format"] for summary in found}) > 1
+    return result
 
 
 def summarise_test_logs(specs: Sequence[str]) -> list[dict[str, Any]]:
