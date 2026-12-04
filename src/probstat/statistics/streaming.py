@@ -14,6 +14,13 @@ and LeVeque). For data with a large common offset, such as ``1e9 + N(0, 1)``,
 well-scaled numbers; the offset is added back only when the mean is reported.
 Central moments are shift invariant, so no other correction is required.
 
+Non-finite input is refused by default. :class:`RunningMoments` and
+:class:`WeightedRunningMoments` accept ``nonfinite="count"``, which excludes a
+NaN or infinity, counts it in ``nonfinite_counts`` and shows it in the
+representation, so that no excluded value is silent [EQ-STAT-STREAM-009].
+The log-space importance-weight accumulator lives in
+:mod:`probstat.statistics.log_weights`.
+
 :class:`P2Quantile` is a fixed-memory *approximation* (five markers) and is
 not mergeable; :class:`ReservoirSampler` keeps an exact uniform random subset.
 """
@@ -23,6 +30,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from numbers import Real
 from statistics import NormalDist
 
 from probstat.foundations.random_streams import RandomStream, resolve_stream
@@ -60,6 +68,167 @@ def _check_ddof(ddof: int, count: float) -> int:
     return ddof
 
 
+_NONFINITE_POLICIES = ("raise", "count")
+
+
+@dataclass(frozen=True)
+class NonFiniteCounts:
+    """Counts of the non-finite values that a streaming accumulator excluded.
+
+    Attributes:
+        nan: Number of excluded NaN values.
+        positive_infinity: Number of excluded ``+inf`` values.
+        negative_infinity: Number of excluded ``-inf`` values.
+
+    References:
+        [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+    """
+
+    nan: int = 0
+    positive_infinity: int = 0
+    negative_infinity: int = 0
+
+    @property
+    def total(self) -> int:
+        """Return the number of excluded values of every kind.
+
+        Returns:
+            Sum of the three counts.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self.nan + self.positive_infinity + self.negative_infinity
+
+    def plus(self, other: NonFiniteCounts) -> NonFiniteCounts:
+        """Return the componentwise sum of two count records.
+
+        Args:
+            other: Counts of a disjoint chunk.
+
+        Returns:
+            New record; neither operand changes.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return NonFiniteCounts(
+            self.nan + other.nan,
+            self.positive_infinity + other.positive_infinity,
+            self.negative_infinity + other.negative_infinity,
+        )
+
+    def with_value(self, value: float) -> NonFiniteCounts:
+        """Return the record with one more excluded non-finite value.
+
+        Args:
+            value: A NaN or an infinity.
+
+        Returns:
+            New record with the matching count increased by one.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        if math.isnan(value):
+            return NonFiniteCounts(
+                self.nan + 1, self.positive_infinity, self.negative_infinity
+            )
+        if value > 0.0:
+            return NonFiniteCounts(
+                self.nan, self.positive_infinity + 1, self.negative_infinity
+            )
+        return NonFiniteCounts(
+            self.nan, self.positive_infinity, self.negative_infinity + 1
+        )
+
+
+def _check_policy(policy: object) -> str:
+    """Validate a non-finite policy name.
+
+    Args:
+        policy: ``"raise"`` or ``"count"``.
+
+    Returns:
+        The validated name.
+
+    Raises:
+        TypeError: If ``policy`` is not a string.
+        ValueError: If ``policy`` is not one of the two names.
+
+    References:
+        [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+    """
+    if not isinstance(policy, str):
+        raise TypeError("nonfinite must be a string")
+    if policy not in _NONFINITE_POLICIES:
+        raise ValueError("nonfinite must be 'raise' or 'count'")
+    return policy
+
+
+def _real_or_nonfinite(value: object, *, name: str) -> float:
+    """Return a real number as a float, letting NaN and infinities through.
+
+    Args:
+        value: Candidate real number; booleans are rejected.
+        name: Parameter name used in an error message.
+
+    Returns:
+        The value as a ``float``, possibly NaN or infinite.
+
+    Raises:
+        TypeError: If ``value`` is not a real number.
+
+    References:
+        [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+    """
+    if type(value) is float:
+        return value
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise TypeError(f"{name} must be a real number")
+    return float(value)
+
+
+def _restore_slots(obj: object, state: object) -> None:
+    """Restore slot attributes from a pickled or copied state.
+
+    Accepts the default state of a class with ``__slots__`` (a pair of an
+    optional ``__dict__`` and a slot mapping) or a plain mapping. The two
+    attributes added with the non-finite policy are filled with their
+    defaults (``"raise"`` and no exclusions) when an older pickle lacks them.
+
+    Args:
+        obj: Instance being restored.
+        state: State produced by ``__reduce_ex__``.
+
+    Raises:
+        TypeError: If the state has an unknown form.
+
+    References:
+        [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+    """
+    merged: dict[str, object] = {}
+    if isinstance(state, tuple) and len(state) == 2:
+        for part in state:
+            if part:
+                merged.update(part)
+    elif isinstance(state, dict):
+        merged.update(state)
+    else:
+        raise TypeError("unsupported accumulator state")
+    merged.setdefault("_policy", "raise")
+    merged.setdefault("_excluded", NonFiniteCounts())
+    for name, value in merged.items():
+        object.__setattr__(obj, name, value)
+
+
 class RunningMoments:
     """Mergeable one-pass count, mean, variance, skewness, and kurtosis.
 
@@ -70,30 +239,53 @@ class RunningMoments:
     and of Pébay [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-002],
     [EQ-STAT-STREAM-003].
 
+    Non-finite observations are refused by default (``nonfinite="raise"``).
+    With ``nonfinite="count"`` a NaN or infinity is not added to any moment;
+    it is recorded in :attr:`nonfinite_counts`, and :meth:`__repr__` and
+    :meth:`require_no_exclusions` report it, so no excluded value is silent
+    [EQ-STAT-STREAM-009].
+
     Args:
-        values: Optional initial finite observations.
+        values: Optional initial observations.
+        nonfinite: ``"raise"`` (default) or ``"count"``.
 
     References:
         [REF-WELFORD-1962], [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
 
     """
 
-    __slots__ = ("_count", "_shift", "_mean", "_m2", "_m3", "_m4")
+    __slots__ = (
+        "_count",
+        "_shift",
+        "_mean",
+        "_m2",
+        "_m3",
+        "_m4",
+        "_policy",
+        "_excluded",
+    )
 
-    def __init__(self, values: Iterable[float] = ()) -> None:
+    def __init__(
+        self, values: Iterable[float] = (), *, nonfinite: str = "raise"
+    ) -> None:
         """Create an empty accumulator and optionally consume observations.
 
         Args:
-            values: Optional initial finite observations.
+            values: Optional initial observations.
+            nonfinite: ``"raise"`` or ``"count"``; see the class description.
 
         Raises:
-            TypeError: If an observation is not real.
-            ValueError: If an observation is not finite.
+            TypeError: If an observation is not real or ``nonfinite`` is not a
+                string.
+            ValueError: If an observation is not finite under ``"raise"`` or
+                ``nonfinite`` is not a known policy.
 
         References:
-            [REF-WELFORD-1962]. No equation is evaluated.
+            [REF-WELFORD-1962], [EQ-STAT-STREAM-009]. No equation is evaluated.
 
         """
+        self._policy = _check_policy(nonfinite)
+        self._excluded = NonFiniteCounts()
         self._count = 0
         self._shift = 0.0
         self._mean = 0.0
@@ -106,20 +298,26 @@ class RunningMoments:
         """Add one observation in constant time and memory.
 
         Args:
-            value: Finite real observation.
+            value: Real observation; finite unless the policy is ``"count"``.
 
         Raises:
             TypeError: If the value is not real.
-            ValueError: If the value is not finite.
+            ValueError: If the value is not finite and the policy is ``"raise"``.
 
         Equation:
-            [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-003].
+            [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009].
 
         References:
             [REF-WELFORD-1962], [REF-PEBAY-2008].
 
         """
-        x = require_finite_real(value, name="value")
+        if self._policy == "raise":
+            x = require_finite_real(value, name="value")
+        else:
+            x = _real_or_nonfinite(value, name="value")
+            if not math.isfinite(x):
+                self._excluded = self._excluded.with_value(x)
+                return
         if self._count == 0:
             self._shift = x
         n_a = self._count
@@ -141,11 +339,12 @@ class RunningMoments:
         """Add every observation of an iterable, one at a time.
 
         Args:
-            values: Finite real observations; may be a generator.
+            values: Real observations; may be a generator.
 
         Raises:
             TypeError: If an observation is not real.
-            ValueError: If an observation is not finite.
+            ValueError: If an observation is not finite and the policy is
+                ``"raise"``.
 
         References:
             [REF-WELFORD-1962]. Applies [EQ-STAT-STREAM-001] per value.
@@ -161,6 +360,9 @@ class RunningMoments:
         chunks up to rounding, so the order of chunk combination is irrelevant
         in exact arithmetic.
 
+        The exclusion counts add; both operands must use the same non-finite
+        policy.
+
         Args:
             other: Accumulator summarizing a disjoint chunk.
 
@@ -169,9 +371,10 @@ class RunningMoments:
 
         Raises:
             TypeError: If ``other`` is not a :class:`RunningMoments`.
+            ValueError: If the two non-finite policies differ.
 
         Equation:
-            [EQ-STAT-STREAM-002], [EQ-STAT-STREAM-003].
+            [EQ-STAT-STREAM-002], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009].
 
         References:
             [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
@@ -179,7 +382,10 @@ class RunningMoments:
         """
         if not isinstance(other, RunningMoments):
             raise TypeError("other must be a RunningMoments")
-        result = RunningMoments()
+        if other._policy != self._policy:
+            raise ValueError("cannot merge accumulators with different policies")
+        result = RunningMoments(nonfinite=self._policy)
+        result._excluded = self._excluded.plus(other._excluded)
         if other._count == 0:
             result._copy_from(self)
             return result
@@ -237,7 +443,10 @@ class RunningMoments:
 
     @property
     def count(self) -> int:
-        """Return the number of observations consumed.
+        """Return the number of finite observations consumed.
+
+        Excluded non-finite values are not included; see
+        :attr:`nonfinite_counts`.
 
         Returns:
             Non-negative integer count.
@@ -247,6 +456,61 @@ class RunningMoments:
 
         """
         return self._count
+
+    @property
+    def nonfinite_policy(self) -> str:
+        """Return the non-finite policy, ``"raise"`` or ``"count"``.
+
+        Returns:
+            The policy name.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._policy
+
+    @property
+    def nonfinite_counts(self) -> NonFiniteCounts:
+        """Return the counts of the excluded non-finite values.
+
+        Returns:
+            Record of NaN, ``+inf`` and ``-inf`` counts (all zero under
+            ``"raise"``).
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._excluded
+
+    @property
+    def observed_count(self) -> int:
+        """Return the finite count plus the excluded non-finite count.
+
+        Returns:
+            Number of values offered to the accumulator.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._count + self._excluded.total
+
+    def require_no_exclusions(self) -> None:
+        """Raise if any non-finite value was excluded.
+
+        Raises:
+            ValueError: If at least one value was excluded.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        if self._excluded.total:
+            raise ValueError(
+                f"{self._excluded.total} non-finite value(s) were excluded"
+            )
 
     def _require(self, minimum: int) -> None:
         """Raise when fewer than ``minimum`` observations were consumed.
@@ -428,6 +692,19 @@ class RunningMoments:
             raise ValueError("kurtosis is undefined for zero variance")
         return self._count * self._m4 / (self._m2 * self._m2) - 3.0
 
+    def __setstate__(self, state: object) -> None:
+        """Restore the state, defaulting the non-finite policy fields.
+
+        Args:
+            state: State from pickling or copying; a state written before the
+                policy existed gets ``"raise"`` and no exclusions.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        _restore_slots(self, state)
+
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
 
@@ -438,9 +715,12 @@ class RunningMoments:
             [REF-PYTHON-DATAMODEL]. No equation is evaluated.
 
         """
+        tail = ""
+        if self._excluded.total:
+            tail = f", nonfinite_excluded={self._excluded.total}"
         if self._count == 0:
-            return "RunningMoments(count=0)"
-        return f"RunningMoments(count={self._count}, mean={self.mean!r})"
+            return f"RunningMoments(count=0{tail})"
+        return f"RunningMoments(count={self._count}, mean={self.mean!r}{tail})"
 
 
 class WeightedRunningMoments:
@@ -450,26 +730,55 @@ class WeightedRunningMoments:
     ``V = sum w_i^2``, the weighted mean, and
     ``S = sum w_i (x_i - mean)^2`` [EQ-STAT-STREAM-004].
 
+    Non-finite values or weights are refused by default
+    (``nonfinite="raise"``). With ``nonfinite="count"`` a pair with a NaN or
+    infinite value or weight is excluded as a whole and recorded in
+    :attr:`nonfinite_counts` (by the value's kind if the value is non-finite,
+    else by the weight's); a negative finite weight is still an error
+    [EQ-STAT-STREAM-009].
+
     Args:
         pairs: Optional initial ``(value, weight)`` pairs.
+        nonfinite: ``"raise"`` (default) or ``"count"``.
 
     References:
         [REF-WEST-1979], [REF-CHAN-GOLUB-LEVEQUE-1983].
 
     """
 
-    __slots__ = ("_count", "_shift", "_weight", "_weight_sq", "_mean", "_s")
+    __slots__ = (
+        "_count",
+        "_shift",
+        "_weight",
+        "_weight_sq",
+        "_mean",
+        "_s",
+        "_policy",
+        "_excluded",
+    )
 
-    def __init__(self, pairs: Iterable[tuple[float, float]] = ()) -> None:
+    def __init__(
+        self,
+        pairs: Iterable[tuple[float, float]] = (),
+        *,
+        nonfinite: str = "raise",
+    ) -> None:
         """Create an empty accumulator and optionally consume weighted values.
 
         Args:
             pairs: Optional initial ``(value, weight)`` pairs.
+            nonfinite: ``"raise"`` or ``"count"``; see the class description.
+
+        Raises:
+            TypeError: If ``nonfinite`` is not a string.
+            ValueError: If ``nonfinite`` is not a known policy.
 
         References:
-            [REF-WEST-1979]. No equation is evaluated.
+            [REF-WEST-1979], [EQ-STAT-STREAM-009]. No equation is evaluated.
 
         """
+        self._policy = _check_policy(nonfinite)
+        self._excluded = NonFiniteCounts()
         self._count = 0
         self._shift = 0.0
         self._weight = 0.0
@@ -485,22 +794,35 @@ class WeightedRunningMoments:
         A zero weight increments :attr:`count` but leaves every moment unchanged.
 
         Args:
-            value: Finite real observation.
-            weight: Finite non-negative weight.
+            value: Real observation; finite unless the policy is ``"count"``.
+            weight: Non-negative weight; finite unless the policy is
+                ``"count"``.
 
         Raises:
             TypeError: If an argument is not real.
-            ValueError: If an argument is non-finite or the weight is negative.
+            ValueError: If an argument is non-finite under ``"raise"`` or the
+                weight is negative.
 
         Equation:
-            [EQ-STAT-STREAM-004].
+            [EQ-STAT-STREAM-004], [EQ-STAT-STREAM-009].
 
         References:
             [REF-WEST-1979].
 
         """
-        x = require_finite_real(value, name="value")
-        w = require_non_negative_finite_real(weight, name="weight")
+        if self._policy == "raise":
+            x = require_finite_real(value, name="value")
+            w = require_non_negative_finite_real(weight, name="weight")
+        else:
+            x = _real_or_nonfinite(value, name="value")
+            w = _real_or_nonfinite(weight, name="weight")
+            if not math.isfinite(x) or not math.isfinite(w):
+                self._excluded = self._excluded.with_value(
+                    x if not math.isfinite(x) else w
+                )
+                return
+            if w < 0.0:
+                raise ValueError("weight must be non-negative")
         self._count += 1
         if w == 0.0:
             return
@@ -518,6 +840,9 @@ class WeightedRunningMoments:
     def merge(self, other: WeightedRunningMoments) -> WeightedRunningMoments:
         """Return the accumulator of the concatenated weighted data.
 
+        The exclusion counts add; both operands must use the same non-finite
+        policy.
+
         Args:
             other: Accumulator summarizing a disjoint chunk.
 
@@ -526,9 +851,10 @@ class WeightedRunningMoments:
 
         Raises:
             TypeError: If ``other`` is not a :class:`WeightedRunningMoments`.
+            ValueError: If the two non-finite policies differ.
 
         Equation:
-            [EQ-STAT-STREAM-004].
+            [EQ-STAT-STREAM-004], [EQ-STAT-STREAM-009].
 
         References:
             [REF-WEST-1979], [REF-CHAN-GOLUB-LEVEQUE-1983].
@@ -536,7 +862,10 @@ class WeightedRunningMoments:
         """
         if not isinstance(other, WeightedRunningMoments):
             raise TypeError("other must be a WeightedRunningMoments")
-        result = WeightedRunningMoments()
+        if other._policy != self._policy:
+            raise ValueError("cannot merge accumulators with different policies")
+        result = WeightedRunningMoments(nonfinite=self._policy)
+        result._excluded = self._excluded.plus(other._excluded)
         source = None
         if other._weight == 0.0:
             source = self
@@ -565,6 +894,9 @@ class WeightedRunningMoments:
     def count(self) -> int:
         """Return the number of pushed observations, zero weights included.
 
+        Pairs excluded as non-finite are not included; see
+        :attr:`nonfinite_counts`.
+
         Returns:
             Non-negative integer count.
 
@@ -573,6 +905,93 @@ class WeightedRunningMoments:
 
         """
         return self._count
+
+    @property
+    def nonfinite_policy(self) -> str:
+        """Return the non-finite policy, ``"raise"`` or ``"count"``.
+
+        Returns:
+            The policy name.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._policy
+
+    @property
+    def nonfinite_counts(self) -> NonFiniteCounts:
+        """Return the counts of the pairs excluded as non-finite.
+
+        Returns:
+            Record of NaN, ``+inf`` and ``-inf`` counts (all zero under
+            ``"raise"``).
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._excluded
+
+    def require_no_exclusions(self) -> None:
+        """Raise if any pair was excluded as non-finite.
+
+        Raises:
+            ValueError: If at least one pair was excluded.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        if self._excluded.total:
+            raise ValueError(f"{self._excluded.total} non-finite pair(s) were excluded")
+
+    @property
+    def observed_count(self) -> int:
+        """Return the pushed count plus the number of excluded pairs.
+
+        Returns:
+            Number of pairs offered to the accumulator.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._count + self._excluded.total
+
+    def __setstate__(self, state: object) -> None:
+        """Restore the state, defaulting the non-finite policy fields.
+
+        Args:
+            state: State from pickling or copying; a state written before the
+                policy existed gets ``"raise"`` and no exclusions.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        _restore_slots(self, state)
+
+    def __repr__(self) -> str:
+        """Return a compact description of the accumulator state.
+
+        Returns:
+            Readable representation; it names the number of excluded
+            non-finite pairs when there are any.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+        """
+        tail = ""
+        if self._excluded.total:
+            tail = f", nonfinite_excluded={self._excluded.total}"
+        if self._weight == 0.0:
+            return f"WeightedRunningMoments(count={self._count}{tail})"
+        return (
+            f"WeightedRunningMoments(count={self._count}, "
+            f"total_weight={self._weight!r}, mean={self.mean!r}{tail})"
+        )
 
     @property
     def total_weight(self) -> float:

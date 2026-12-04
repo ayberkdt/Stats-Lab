@@ -23,6 +23,8 @@ Main entry points:
     ``RunningMoments``: mergeable one-pass mean, variance, skewness, and
         kurtosis.
     ``P2Quantile``: fixed-memory streaming estimate of one quantile.
+    ``LogWeightAccumulator``: mergeable log-space importance-weight sums,
+        effective sample size, and largest normalized weight (experimental).
     ``median_of_means`` / ``catoni_mean``: mean estimators with
         sub-Gaussian-type deviations under a finite variance only.
     ``ledoit_wolf_covariance``: linear shrinkage of a sample covariance
@@ -119,6 +121,7 @@ from .descriptive import (
     variance,
     z_scores,
 )
+from .log_weights import LogWeightAccumulator
 from .multivariate_density import (
     MultivariateKernelDensity,
     gaussian_kde_multivariate,
@@ -149,6 +152,7 @@ from .robust_mean import (
 from .shrinkage import LedoitWolfResult, ledoit_wolf_covariance
 from .streaming import (
     ExceedanceCounter,
+    NonFiniteCounts,
     P2Quantile,
     ReservoirSampler,
     RunningCovariance,
@@ -172,6 +176,8 @@ __all__ = [
     "covariance",
     "empirical_cdf",
     "ExceedanceCounter",
+    "LogWeightAccumulator",
+    "NonFiniteCounts",
     "excess_kurtosis",
     "gaussian_kde",
     "interquartile_range",

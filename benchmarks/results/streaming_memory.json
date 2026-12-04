@@ -1,0 +1,57 @@
+{
+  "schema": "streaming_memory/1",
+  "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "seed": 20261204,
+  "chunk": 65536,
+  "process_peak_working_set_bytes_at_start": 21377024,
+  "records": [
+    {
+      "n": 100000,
+      "chunk": 65536,
+      "wall_seconds": 0.14302479999605566,
+      "samples_per_second": 699179.4430249705,
+      "first_chunk_seconds": 0.09615569998277351,
+      "traced_wall_seconds": 2.082049700024072,
+      "tracemalloc_peak_bytes": 4272184,
+      "tracemalloc_peak_mib": 4.074272155761719,
+      "process_peak_working_set_bytes_after": 53424128,
+      "result_digest": "dcc5e2dcb37263d2280d0e231ed0a144da6b5ffcb31f30a800884d763c3258e0",
+      "mean": 0.5002659880790301,
+      "variance": 0.08346434862667206,
+      "effective_sample_size": 4999.380240106794
+    },
+    {
+      "n": 1000000,
+      "chunk": 65536,
+      "wall_seconds": 2.2169545000069775,
+      "samples_per_second": 451069.24837512575,
+      "first_chunk_seconds": 0.20342219999292865,
+      "traced_wall_seconds": 25.04568979999749,
+      "tracemalloc_peak_bytes": 4274488,
+      "tracemalloc_peak_mib": 4.076469421386719,
+      "process_peak_working_set_bytes_after": 58183680,
+      "result_digest": "f9a385674d3f651e4d0700c4c2c9e106389ab32734aa9b321bb45781283040d2",
+      "mean": 0.5000089019604101,
+      "variance": 0.08331049241862043,
+      "effective_sample_size": 50062.10196369117
+    },
+    {
+      "n": 10000000,
+      "chunk": 65536,
+      "wall_seconds": 29.923262300028,
+      "samples_per_second": 334188.1610278383,
+      "first_chunk_seconds": 0.21410819998709485,
+      "traced_wall_seconds": 328.9578098000493,
+      "tracemalloc_peak_bytes": 4274488,
+      "tracemalloc_peak_mib": 4.076469421386719,
+      "process_peak_working_set_bytes_after": 59858944,
+      "result_digest": "0e20b9546b929aa1d919d546de4720b17037a5a3555e738be85959daf4124cb3",
+      "mean": 0.49987924984588894,
+      "variance": 0.08332627002404519,
+      "effective_sample_size": 499355.99861696013
+    }
+  ],
+  "notes": "Rows 1e5 and 1e6 come from a rerun with the probstat import moved before the timers (the earlier run charged the 0.9 s import to the first size). The 1e7 row is from the earlier run (same seed and chunk, identical code path); its wall time includes that import, about 3 percent of 29.9 s. process_peak_working_set_bytes_at_start is from the earlier run."
+}
