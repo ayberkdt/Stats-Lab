@@ -25,8 +25,11 @@ All results below are for a finite scenario list with probabilities `p_i` and
 losses `L_i` (larger is worse). Proofs marked "derived here" are this ADR's own;
 the representation `CVaR = min_eta F(eta)` is that of
 [REF-ROCKAFELLAR-URYASEV-2000] and [REF-ROCKAFELLAR-URYASEV-2002], whose text
-was not read for this work. The Gibbs variational inequality and Pinsker's
-inequality are classical and were not read. No other source is cited.
+was not read for this work. The Gibbs variational inequality, Pinsker's
+inequality, the strong duality of the KL ball and the greedy rule of the L1
+ball (a fractional knapsack) are classical and were not read; they are
+re-derived here, so each is "classical, not read; derived here". No other
+source is cited.
 
 ## Decision
 
@@ -44,9 +47,14 @@ linear. Its one-sided derivatives are `F'(eta-) = 1 - P(L >= eta) / (1 - alpha)`
 and `F'(eta+) = 1 - P(L > eta) / (1 - alpha)`. `eta` minimizes `F` iff
 `F'(eta-) <= 0 <= F'(eta+)`, i.e. `P(L > eta) <= 1 - alpha <= P(L >= eta)`. The
 smallest such `eta` is `inf{l : F_L(l) >= alpha} = VaR_alpha`; the largest is
-`inf{l : F_L(l) > alpha}`. They differ exactly when `F_L = alpha` on a plateau
-(for losses 0, 1, 2, 3 at `alpha = 0.5` the minimizers are all of `[1, 2]`), and
-`cvar_representation` returns the interval as `eta_interval`.
+`inf{l : F_L(l) > alpha}`. They differ when `F_L = alpha` on a plateau, where "equals" is
+within the `1e-10` cumulative tolerance of `risk/measures.py` (a mass of `4e-11`
+past `alpha` still counts as a plateau, a test pins this) (for losses 0, 1, 2, 3 at `alpha = 0.5` the minimizers are all of `[1, 2]`), and
+`cvar_representation` returns the interval as `eta_interval`; a test compares
+both ends with the exact minimizer set in `Fraction` arithmetic on 2000 random
+cases. The tail fill stops when the remaining mass is below `1e-15 n`, so the
+rounding residue of normalised weights is not given to the next group of equal
+losses; `quantile_tie` is judged with the same tolerance.
 
 Since `(L_i - eta)^+ = max_{0 <= s_i <= 1} s_i (L_i - eta)`, `F(eta) = max_s
 {eta (1 - sum p_i s_i / (1 - alpha)) + sum p_i s_i L_i / (1 - alpha)}`, bilinear
@@ -75,7 +83,11 @@ the exact value and exceeds it by at most `tau log 2 / (1 - alpha)`. The bound i
 (then `eta* = L` and the bias is `tau log 2 / 0.5`), so it cannot be improved.
 `F_tau'' > 0`, and `F_tau' = 1 - E[sigmoid((L - eta) / tau)] / (1 - alpha)` is
 increasing from below zero to one, so the minimizer is the unique root found by
-bisection after a doubling bracket. By the envelope theorem the gradient of the
+bisection after a doubling bracket (capped; `1 - alpha` rounding to one, that
+is `alpha` below about `1.1e-16`, is refused because the function then has no
+finite minimizer in floating point). `converged` says whether the bracket
+closed; the upper bias bound is claimed only when it did, while `value >=
+CVaR` holds for every `eta` since `F_tau >= F`. By the envelope theorem the gradient of the
 smoothed risk with respect to `L_i` is `p_i sigmoid((L_i - eta*) / tau) / (1 -
 alpha)`; it sums to one. The value is labelled approximate in the type and the
 documentation.
@@ -147,17 +159,37 @@ infimum is the limit `eta -> 0` and is not attained); constant `L` returns `p`
 and `L`. Zero probabilities cannot carry mass (`q << p`): they are refused by
 default and removed, reported in `removed`, with `zero_weights="restrict"`.
 
-Computation. With `s = (L_max - L_min) / eta` and `x_i = (L_i - L_max) / (L_max -
-L_min)`, the tilt is `q_i = exp(log p_i + s x_i - lse)` and `KL = s sum q_i x_i
-- lse`, `lse = log sum_j p_j exp(s x_j)`, with no division by `eta` and no
-overflow. `KL` is increasing in `s`; the bracket is doubled from 1 and
-bisected until `4 ulp`. The returned primal weights are on the feasible side
-(`KL <= rho`), the dual is evaluated at both ends of the bracket and the smaller
-is returned, so `[value, dual_value]` brackets the worst case up to rounding and
-`dual_gap` is the certificate. `kl` reported is recomputed directly from the
-returned weights. If the cap is hit `converged` is `False` and the gap states
-what remains. MI-57 tests solve the worst two-point law directly in 60-digit
-`decimal` arithmetic (bisection on the divergence in `q`, no dual) and compare.
+Computation. With `s = (L_max - L_min) / eta`, the tilt is `q_i propto p_i
+exp(s c_i)` with `c_i = (L_i - mean) / (L_max - L_min)` centred (`sum p_i c_i =
+0`). For `s max|c_i| <= 1` everything is evaluated around the nominal mean:
+`r_i = expm1(s c_i) - s c_i` (series for small argument), `E = sum p_i r_i`,
+`Z = 1 + E`, `q_i = p_i (1 + s c_i + r_i) / Z`, `KL = s (s V + sum p_i c_i r_i) /
+Z - log1p(E)` with `V = sum p_i c_i^2`, and the dual is `mean + (spread / s)
+(rho + log1p(E))`. Both terms of `KL` are of order `s^2`, so a radius of `1e-60`
+is resolved (the earlier form `s sum q x - lse` subtracted two numbers of order
+`s` and was noise below `1e-14`). Otherwise the maximum-shifted log-sum-exp form
+is used. The bracket starts at `s = sqrt(2 rho / V)` (the small-radius estimate)
+and is doubled or halved, then bisected until `4 ulp`.
+
+The returned weights are the tilt at the feasible end (`lower`, never the
+infeasible one), the divergence of the final weights is recomputed directly as
+`sum p_i h((q_i - p_i) / p_i)` with `h(d) = (1 + d) log(1 + d) - d` (series for
+small `d`, so no cancellation), and the strength is reduced until it is at most
+`rho`; failing that the nominal law is returned. The dual is evaluated at both
+ends of the bracket and the smaller is used together with the always valid
+bound `min(L_max, mean + spread sqrt(rho / 2))` (Pinsker's inequality, classical,
+not read, with `q . L - p . L <= spread ||q - p||_1 / 2`); it is never reported
+below the primal value (a deficit within rounding is clamped, a larger one
+replaces the dual by the fallback bound, `dual_source="pinsker_range"`, and sets
+`converged=False`). `converged=True` thus means: the bracket closed, the weights
+are feasible, and the dual is a weak-duality bound, so the worst case lies in
+`[value, dual_value]` up to the rounding of the final sums (about `1e-16` times
+the loss scale). Tests cover radii `1e-4` to `1e-60` against a 130-digit
+two-point solve, truncated bisections (`max_iterations` 1 to 20), 150 random
+problems over radii `1e-40` to `0.5`, and refuse a loss range that overflows
+(`max L - min L` not finite, in both ambiguity sets). MI-57 tests solve the worst
+two-point law directly in 60-digit `decimal` arithmetic (bisection on the
+divergence in `q`, no dual) and compare.
 
 ## Consequences
 
@@ -182,9 +214,9 @@ what remains. MI-57 tests solve the worst two-point law directly in 60-digit
 
 Commands run at the repository root (base 63c6e0a5); `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_risk_cvar_dro.py -q -p no:cacheprovider`: 36
+- `python -m pytest tests/test_risk_cvar_dro.py -q -p no:cacheprovider`: 46
   passed (Python 3.12.1). `python -m unittest test_risk_cvar_dro` under Python
-  3.11.15: 36 tests, OK, 6.5 s. The module covers MI-49, MI-56 and MI-57.
+  3.11.15: 46 tests, OK, 8.6 s. The module covers MI-49, MI-56 and MI-57.
 - Negative controls (defects applied one at a time and reverted): fractional
   tail dropped, softplus replaced by the hinge, mean-variance gradient without
   the factor 2, sample variance with divisor `n`, transfer from the highest
@@ -198,4 +230,6 @@ Commands run at the repository root (base 63c6e0a5); `PYTHONPATH="src;tests"`.
   tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py
   tests/test_math_reference.py tests/test_oracle_registry.py -q -p
-  no:cacheprovider`: 83 passed, 7746 subtests passed in 583 s.
+  no:cacheprovider`: 83 passed, 7746 subtests passed in 583 s (before the review fixes; after
+  them the documentation contract, API reference, math reference, stability and
+  architecture tests: 24 passed, 7725 subtests passed in 306 s).

@@ -8,7 +8,8 @@ case is ``sup_q sum_i q_i L_i`` (larger loss is worse). Two sets are provided:
   transfer whose optimality is proved in EQ-RISK-DRO-001, and
 * the Kullback-Leibler ball ``KL(q || p) <= rho``, solved through its scalar
   dual in EQ-RISK-DRO-002, with the worst probabilities, a feasible primal value
-  and a dual upper bound, so the pair brackets the worst case.
+  and a dual upper bound; the pair brackets the worst case when the result
+  says it converged.
 
 The radius is a modelling input. Nothing here calibrates it, and an arbitrary
 radius is not a confidence level for the data-generating distribution.
@@ -37,6 +38,7 @@ from .optimization import _scenarios
 
 TV_CONVENTIONS = ("l1", "tv")
 ZERO_WEIGHT_POLICIES = ("refuse", "restrict")
+_SERIES_LIMIT = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,9 +83,15 @@ class TotalVariationWorstCase:
 class KLWorstCase:
     """Worst-case expectation over a Kullback-Leibler ball.
 
-    The ``value`` is attained by feasible probabilities (``kl <= radius`` up to
-    rounding) and ``dual_value`` is an upper bound by weak duality, so the worst
-    case lies in ``[value, dual_value]``.
+    The ``value`` is attained by the returned weights, whose divergence
+    ``kl`` is at most ``radius`` (recomputed directly from the weights, and
+    repaired or replaced by the nominal law if necessary). ``dual_value`` is an
+    upper bound on the worst case: by weak duality, or, when ``dual_source`` is
+    ``"pinsker_range"``, by Pinsker's inequality and the range of the losses.
+    When ``converged`` is ``True`` the worst case lies in ``[value,
+    dual_value]``; when it is ``False`` the bracketing was not established (the
+    iteration cap was hit or the computed dual had to be replaced) and only
+    ``value <= worst case <= dual_value`` as stated by the bound used holds.
 
     Args:
         value: ``q . L`` for the returned feasible weights.
@@ -97,14 +105,19 @@ class KLWorstCase:
             limit.
         dual_value: ``inf_eta eta rho + eta log sum_i p_i exp(L_i / eta)``
             evaluated at the bracket of the solution.
-        dual_gap: ``dual_value - value``; zero up to the bisection tolerance.
+        dual_gap: ``dual_value - value``, never negative; small when
+            ``converged`` is ``True`` (the width of the bracket of the tilt
+            strength and rounding), large when only the fallback bound holds.
         regime: ``"interior"``, ``"nominal"`` (radius zero), ``"max_loss_limit"``
             (radius at least ``-log`` of the probability of the highest loss, so
             the worst case is that loss) or ``"constant_loss"``.
         max_loss_radius: ``-log(P(L = max L))``, the smallest radius whose worst
             case is the highest loss; ``math.inf`` when ``L`` is constant.
         converged: ``False`` when the bisection hit its cap before the bracket
-            closed (the gap then states the remaining uncertainty).
+            closed or the dual had to be replaced by the fallback bound.
+        dual_source: ``"dual"`` (weak duality at the bracket), ``"exact"``
+            (limits and constant loss, where the bound is the worst case
+            itself) or ``"pinsker_range"`` (fallback bound).
         iterations: Bisection steps.
         removed: Indices of the zero-probability scenarios that were removed.
 
@@ -126,6 +139,7 @@ class KLWorstCase:
     converged: bool
     iterations: int
     removed: tuple[int, ...]
+    dual_source: str
 
 
 def worst_case_expectation_tv(
@@ -154,13 +168,15 @@ def worst_case_expectation_tv(
         A :class:`TotalVariationWorstCase`.
 
     Raises:
-        ValueError: If an input is invalid or the convention is unknown.
+        ValueError: If an input is invalid, the convention is unknown or the loss
+            range overflows.
 
     Equation:
         [EQ-RISK-DRO-001].
 
     References:
-        [EQ-RISK-DRO-001]. The greedy rule and its proof are derived here.
+        [EQ-RISK-DRO-001]. The greedy rule is a fractional knapsack
+        (classical, not read); the proof is derived here.
 
     """
     if convention not in TV_CONVENTIONS:
@@ -171,6 +187,8 @@ def worst_case_expectation_tv(
     radius_l1 = size if convention == "l1" else 2.0 * size
     values, probabilities = _scenarios(losses, weights)
     top = max(values)
+    if not math.isfinite(top - min(values)):
+        raise ValueError("the loss range max L - min L overflows; rescale the losses")
     top_group = [i for i, v in enumerate(values) if v == top]
     top_mass = math.fsum(probabilities[i] for i in top_group)
     available = max(0.0, 1.0 - top_mass)
@@ -268,30 +286,166 @@ def _logsumexp(terms: list[float]) -> float:
     return peak + math.log(math.fsum(math.exp(t - peak) for t in terms))
 
 
-def _tilt(
-    log_p: list[float], shifted: list[float], s: float
-) -> tuple[list[float], float, float]:
-    """Return the exponential tilt of ``p`` and its Kullback-Leibler divergence.
+def _expm1_minus_argument(u: float) -> float:
+    """Return ``expm1(u) - u`` without cancellation for small ``u``.
 
     Args:
-        log_p: Logarithms of the support probabilities.
-        shifted: ``(L_i - max L) / (max L - min L)`` in ``[-1, 0]``.
-        s: Tilt strength ``s = (max L - min L) / eta`` at least zero.
+        u: Finite real number.
 
     Returns:
-        The tilted probabilities ``q_i`` proportional to ``p_i exp(s x_i)``,
-        ``KL(q || p) = s sum_i q_i x_i - log sum_j p_j exp(s x_j)`` and that
-        log-sum-exp.
+        The Taylor series ``sum_(k >= 2) u^k / k!`` (23 terms) for ``|u| < 0.5``
+        and the difference of the two library values otherwise, where the
+        result is at least 0.1 and nothing cancels.
+
+    References:
+        [EQ-RISK-DRO-002]. The series is elementary.
+
+    """
+    if abs(u) < _SERIES_LIMIT:
+        term = u * u / 2.0
+        total = term
+        for k in range(3, 24):
+            term *= u / k
+            total += term
+        return total
+    return math.expm1(u) - u
+
+
+def _kl_term(delta: float) -> float:
+    """Return ``(1 + delta) log(1 + delta) - delta`` without cancellation.
+
+    Args:
+        delta: Relative change ``(q - p) / p`` of a probability, at least -1.
+
+    Returns:
+        The nonnegative term ``h(delta)`` with ``KL(q || p) = sum_i p_i
+        h(delta_i)`` for probability vectors; ``1`` at ``delta = -1``. The
+        series ``sum_(k >= 2) (-delta)^k / (k (k - 1))`` is used for ``|delta|
+        < 0.1``.
 
     References:
         [EQ-RISK-DRO-002]. The identity is derived here.
 
     """
-    exponents = [lp + s * x for lp, x in zip(log_p, shifted, strict=True)]
+    if delta <= -1.0:
+        return 1.0
+    if abs(delta) < 0.1:
+        total = 0.0
+        power = delta * delta
+        sign = 1.0
+        for k in range(2, 16):
+            total += sign * power / (k * (k - 1))
+            power *= delta
+            sign = -sign
+        return total
+    return (1.0 + delta) * math.log1p(delta) - delta
+
+
+def _kl_direct(q: list[float], p: list[float]) -> float:
+    """Return ``KL(q || p)`` of two probability vectors, accurate for small gaps.
+
+    Args:
+        q: Probabilities.
+        p: Positive nominal probabilities of the same length.
+
+    Returns:
+        ``sum_i p_i h((q_i - p_i) / p_i)``; the linear term cancels analytically
+        instead of by rounding, so a divergence of ``1e-30`` is resolved.
+
+    References:
+        [EQ-RISK-DRO-002]. The identity is derived here.
+
+    """
+    return math.fsum(pi * _kl_term((qi - pi) / pi) for qi, pi in zip(q, p, strict=True))
+
+
+@dataclass(frozen=True, slots=True)
+class _Support:
+    """Scaled description of a nominal law and its losses (internal).
+
+    Args:
+        p: Positive probabilities summing to one.
+        log_p: Their logarithms.
+        centred: ``(L_i - mean) / spread`` with ``sum_i p_i centred_i`` removed
+            by one correction pass.
+        shifted: ``(L_i - max L) / spread`` in ``[-1, 0]``.
+        mean: Nominal mean ``p . L``.
+        top: ``max L``.
+        spread: ``max L - min L``, positive and finite.
+        variance: ``sum_i p_i centred_i^2``.
+        mean_centred: Residual ``sum_i p_i centred_i`` after the correction.
+        largest: ``max_i |centred_i|``.
+
+    References:
+        [EQ-RISK-DRO-002]. No equation is evaluated.
+
+    """
+
+    p: list[float]
+    log_p: list[float]
+    centred: list[float]
+    shifted: list[float]
+    mean: float
+    top: float
+    spread: float
+    variance: float
+    mean_centred: float
+    largest: float
+
+
+def _state(support: _Support, rho: float, s: float) -> tuple[list[float], float, float]:
+    """Return the tilted law, its divergence and the dual value at strength ``s``.
+
+    For ``s * max|centred| <= 1`` the quantities are evaluated around the nominal
+    mean with ``expm1`` and ``log1p`` (EQ-RISK-DRO-002): ``Z = 1 + E`` with ``E
+    = s m + sum p r``, ``r = expm1(s c) - s c``; ``KL = s (m + s V + sum p c r)
+    / Z - log1p(E)``; the dual is ``mean + (spread / s)(rho + log1p(E))``. Both
+    terms of the divergence are of order ``s^2`` so nothing cancels to the
+    point of losing the leading digit. Otherwise the maximum-shifted
+    log-sum-exp form is used.
+
+    Args:
+        support: The scaled problem.
+        rho: Radius.
+        s: Tilt strength ``spread / eta``, positive.
+
+    Returns:
+        The tilted probabilities, ``KL(q || p)`` (at least zero) and the value
+        of the dual objective at ``eta = spread / s``.
+
+    References:
+        [EQ-RISK-DRO-002]. The identities are derived here.
+
+    """
+    p = support.p
+    if s * support.largest <= 1.0:
+        residues = [_expm1_minus_argument(s * c) for c in support.centred]
+        total = s * support.mean_centred + math.fsum(
+            pi * r for pi, r in zip(p, residues, strict=True)
+        )
+        cross = math.fsum(
+            pi * c * r for pi, c, r in zip(p, support.centred, residues, strict=True)
+        )
+        normaliser = 1.0 + total
+        q = [
+            pi * (1.0 + s * c + r) / normaliser
+            for pi, c, r in zip(p, support.centred, residues, strict=True)
+        ]
+        log_norm = math.log1p(total)
+        kl = (
+            s * (support.mean_centred + s * support.variance + cross) / normaliser
+            - log_norm
+        )
+        dual = support.mean + support.spread / s * (rho + log_norm)
+        return q, max(kl, 0.0), dual
+    exponents = [
+        lp + s * x for lp, x in zip(support.log_p, support.shifted, strict=True)
+    ]
     lse = _logsumexp(exponents)
     q = [math.exp(e - lse) for e in exponents]
-    kl = s * math.fsum(w * x for w, x in zip(q, shifted, strict=True)) - lse
-    return q, max(kl, 0.0), lse
+    kl = s * math.fsum(w * x for w, x in zip(q, support.shifted, strict=True)) - lse
+    dual = support.top + support.spread / s * (rho + lse)
+    return q, max(kl, 0.0), dual
 
 
 def kl_dual_objective(
@@ -311,8 +465,12 @@ def kl_dual_objective(
 
     Returns:
         The dual objective, an upper bound on the worst case over the KL ball
-        for every positive ``eta``; computed as ``eta rho + max L + eta log
-        sum_i p_i exp((L_i - max L) / eta)``.
+        for every positive ``eta``. For ``max |L_i - mean| / eta <= 1`` it is
+        computed around the nominal mean as ``eta rho + mean + eta log1p(sum_i
+        p_i expm1((L_i - mean) / eta))`` (no loss of the leading digits when
+        ``eta`` is large), otherwise as ``eta rho + max L + eta log sum_i p_i
+        exp((L_i - max L) / eta)``. The result carries the rounding error of
+        the nominal mean, about ``1e-16`` times the largest ``|L_i|``.
 
     Raises:
         ValueError: If an input is invalid or ``eta`` is not positive.
@@ -321,8 +479,8 @@ def kl_dual_objective(
         [EQ-RISK-DRO-002].
 
     References:
-        [EQ-RISK-DRO-002]. The bound is the Gibbs variational inequality,
-        proved in the ADR.
+        [EQ-RISK-DRO-002]. The bound is the Gibbs variational inequality
+        (classical, not read; derived here in the ADR).
 
     """
     scale = require_finite_real(eta, name="eta")
@@ -332,12 +490,18 @@ def kl_dual_objective(
     if rho < 0.0:
         raise ValueError("radius must be non-negative")
     values, probabilities = _scenarios(losses, weights)
-    top = max(v for v, p in zip(values, probabilities, strict=True) if p > 0.0)
-    terms = [
-        math.log(p) + (v - top) / scale
-        for v, p in zip(values, probabilities, strict=True)
-        if p > 0.0
-    ]
+    pairs = [(v, p) for v, p in zip(values, probabilities, strict=True) if p > 0.0]
+    mean = math.fsum(p * v for v, p in pairs)
+    offsets = [(v - mean) / scale for v, _ in pairs]
+    if all(abs(u) <= 1.0 for u in offsets):
+        total = math.fsum(p * u for (_, p), u in zip(pairs, offsets, strict=True))
+        total += math.fsum(
+            p * _expm1_minus_argument(u)
+            for (_, p), u in zip(pairs, offsets, strict=True)
+        )
+        return scale * rho + mean + scale * math.log1p(total)
+    top = max(v for v, _ in pairs)
+    terms = [math.log(p) + (v - top) / scale for v, p in pairs]
     return scale * rho + top + scale * _logsumexp(terms)
 
 
@@ -354,33 +518,48 @@ def worst_case_expectation_kl(
     The worst probabilities are the exponential tilt ``q_i proportional to
     p_i exp(L_i / eta)`` whose divergence from ``p`` equals the radius; the
     tilt strength ``s = (max L - min L) / eta`` is found by bisection on the
-    divergence, which is strictly increasing in ``s``. The limits are explicit:
-    radius zero returns the nominal law, a radius of at least ``-log P(L = max
-    L)`` returns the nominal law conditioned on the highest loss, and a
-    constant loss returns the nominal law.
+    divergence, which is strictly increasing in ``s``, started from the
+    small-radius estimate ``s = sqrt(2 rho / V)`` and bracketed geometrically.
+    The limits are explicit: radius zero returns the nominal law, a radius of
+    at least ``-log P(L = max L)`` returns the nominal law conditioned on the
+    highest loss, and a constant loss returns the nominal law.
+
+    The returned weights are always feasible: the divergence of the final
+    weights is recomputed directly (accurate for gaps far below ``1e-16``), the
+    strength is reduced until it is at most the radius and, failing that, the
+    nominal law is returned. The dual value is a valid upper bound; if the
+    computed dual falls below the primal value by more than rounding, the
+    bound ``min(max L, mean + spread sqrt(rho / 2))`` (Pinsker's inequality
+    and the range; classical, not read) is returned instead, labelled in
+    ``dual_source``, and ``converged`` is ``False``.
 
     Args:
-        losses: Non-empty finite scenario losses (larger is worse).
+        losses: Non-empty finite scenario losses (larger is worse); the range
+            ``max L - min L`` must be finite.
         weights: Nominal probabilities (normalized internally) or ``None``.
         radius: Non-negative finite KL radius in nats.
-        zero_weights: ``"refuse"`` raises when a probability is zero;
-            ``"restrict"`` removes those scenarios, gives them probability
-            zero in the answer and lists them in ``removed``.
-        max_iterations: Cap on bisection steps for the bracket and the root.
+        zero_weights: ``"refuse"`` raises when a probability is zero (or
+            underflows to zero on normalization); ``"restrict"`` removes those
+            scenarios, gives them probability zero in the answer and lists them
+            in ``removed``.
+        max_iterations: Cap on the steps of the bracket and the bisection; if
+            it is reached the feasible end of the bracket is returned and
+            ``converged`` is ``False``.
 
     Returns:
         A :class:`KLWorstCase` with the worst weights, a feasible primal value
-        and a dual upper bound.
+        and a valid dual upper bound.
 
     Raises:
-        ValueError: If an input is invalid, the policy is unknown, or a
-            probability is zero under ``"refuse"``.
+        ValueError: If an input is invalid, the policy is unknown, the loss
+            range overflows, or a probability is zero under ``"refuse"``.
 
     Equation:
         [EQ-RISK-DRO-002].
 
     References:
-        [EQ-RISK-DRO-002]. The dual, the tilt and the limits are derived here.
+        [EQ-RISK-DRO-002]. The dual, the tilt and the limits are derived here
+        (the duality is classical, not read).
 
     """
     if zero_weights not in ZERO_WEIGHT_POLICIES:
@@ -396,8 +575,9 @@ def worst_case_expectation_kl(
     removed = tuple(i for i, p in enumerate(all_probabilities) if p == 0.0)
     if removed and zero_weights == "refuse":
         raise ValueError(
-            "scenarios of probability zero cannot carry mass in a KL ball; "
-            f"indices {list(removed)}; pass zero_weights='restrict' to remove them"
+            "scenarios of probability zero (or underflowing to zero on "
+            f"normalization) cannot carry mass in a KL ball; indices "
+            f"{list(removed)}; pass zero_weights='restrict' to remove them"
         )
     keep = [i for i in range(len(all_values)) if i not in removed]
     values = [all_values[i] for i in keep]
@@ -406,11 +586,11 @@ def worst_case_expectation_kl(
     probabilities = [p / total for p in probabilities]
     nominal = math.fsum(p * v for p, v in zip(probabilities, values, strict=True))
 
-    def expand(support: list[float]) -> tuple[float, ...]:
+    def expand(support_weights: list[float]) -> tuple[float, ...]:
         """Return support weights on the full scenario list.
 
         Args:
-            support: Weights of the retained scenarios.
+            support_weights: Weights of the retained scenarios.
 
         Returns:
             Weights of every input scenario, zero on removed ones.
@@ -421,12 +601,14 @@ def worst_case_expectation_kl(
         """
         full = [0.0] * len(all_values)
         for position, index in enumerate(keep):
-            full[index] = support[position]
+            full[index] = support_weights[position]
         return tuple(full)
 
     top = max(values)
     low = min(values)
     spread = top - low
+    if not math.isfinite(spread):
+        raise ValueError("the loss range max L - min L overflows; rescale the losses")
     top_group = [i for i, v in enumerate(values) if v == top]
     top_mass = math.fsum(probabilities[i] for i in top_group)
     max_loss_radius = math.inf if spread == 0.0 else -math.log(top_mass)
@@ -438,6 +620,7 @@ def worst_case_expectation_kl(
         dual: float,
         converged: bool,
         iterations: int,
+        dual_source: str = "dual",
     ) -> KLWorstCase:
         """Assemble the result from feasible weights.
 
@@ -446,8 +629,9 @@ def worst_case_expectation_kl(
             regime: Name of the regime.
             eta: Dual variable to report.
             dual: Dual upper bound.
-            converged: Whether the bracket closed.
+            converged: Whether the certificate was established.
             iterations: Bisection steps used.
+            dual_source: Origin of the bound.
 
         Returns:
             The result record.
@@ -457,17 +641,12 @@ def worst_case_expectation_kl(
 
         """
         value = math.fsum(w * v for w, v in zip(q, values, strict=True))
-        divergence = math.fsum(
-            w * math.log(w / p)
-            for w, p in zip(q, probabilities, strict=True)
-            if w > 0.0
-        )
         return KLWorstCase(
             value=value,
             weights=expand(q),
             nominal_value=nominal,
             radius=rho,
-            kl=max(divergence, 0.0),
+            kl=_kl_direct(q, probabilities),
             eta=eta,
             dual_value=dual,
             dual_gap=dual - value,
@@ -476,21 +655,41 @@ def worst_case_expectation_kl(
             converged=converged,
             iterations=iterations,
             removed=removed,
+            dual_source=dual_source,
         )
 
     if spread == 0.0:
-        return done(list(probabilities), "constant_loss", None, nominal, True, 0)
+        return done(
+            list(probabilities), "constant_loss", None, nominal, True, 0, "exact"
+        )
     if rho == 0.0:
-        return done(list(probabilities), "nominal", math.inf, nominal, True, 0)
+        return done(list(probabilities), "nominal", math.inf, nominal, True, 0, "exact")
     if rho >= max_loss_radius:
         limit = [
             probabilities[i] / top_mass if i in top_group else 0.0
             for i in range(len(values))
         ]
-        return done(limit, "max_loss_limit", 0.0, top, True, 0)
+        return done(limit, "max_loss_limit", 0.0, top, True, 0, "exact")
 
-    log_p = [math.log(p) for p in probabilities]
-    shifted = [(v - top) / spread for v in values]
+    centred = [(v - nominal) / spread for v in values]
+    correction = math.fsum(p * c for p, c in zip(probabilities, centred, strict=True))
+    centred = [c - correction for c in centred]
+    support = _Support(
+        p=probabilities,
+        log_p=[math.log(p) for p in probabilities],
+        centred=centred,
+        shifted=[(v - top) / spread for v in values],
+        mean=nominal,
+        top=top,
+        spread=spread,
+        variance=math.fsum(
+            p * c * c for p, c in zip(probabilities, centred, strict=True)
+        ),
+        mean_centred=math.fsum(
+            p * c for p, c in zip(probabilities, centred, strict=True)
+        ),
+        largest=max(abs(c) for c in centred),
+    )
 
     def residual(s: float) -> float:
         """Return ``KL(q_s || p) - rho``, increasing in ``s``.
@@ -505,18 +704,35 @@ def worst_case_expectation_kl(
             [EQ-RISK-DRO-002].
 
         """
-        return _tilt(log_p, shifted, s)[1] - rho
+        return _state(support, rho, s)[1] - rho
 
+    guess = math.sqrt(2.0 * rho / support.variance)
     lower = 0.0
-    upper = 1.0
+    upper = math.inf
     steps = 0
-    while residual(upper) < 0.0 and steps < max_iterations and upper <= 1e15:
-        lower = upper
-        upper *= 2.0
+    if residual(guess) <= 0.0:
+        lower = guess
+    else:
+        upper = guess
+    while steps < max_iterations and (lower == 0.0 or upper == math.inf):
         steps += 1
-    bracketed = residual(upper) >= 0.0
-    if not bracketed:
-        lower = upper
+        if upper == math.inf:
+            trial = 2.0 * lower
+            if trial > 1e15:
+                break
+            if residual(trial) >= 0.0:
+                upper = trial
+            else:
+                lower = trial
+        else:
+            trial = 0.5 * upper
+            if trial < 1e-300:
+                break
+            if residual(trial) <= 0.0:
+                lower = trial
+            else:
+                upper = trial
+    bracketed = upper < math.inf
     while bracketed and steps < max_iterations:
         if upper - lower <= 4.0 * math.ulp(upper):
             break
@@ -526,24 +742,48 @@ def worst_case_expectation_kl(
         else:
             upper = middle
         steps += 1
-    converged = bracketed and upper - lower <= 4.0 * math.ulp(upper)
-    strength = lower if lower > 0.0 else upper
-    q, _, _ = _tilt(log_p, shifted, strength)
-    dual_candidates: list[float] = []
-    for s in (lower, upper):
-        if s > 0.0:
-            dual_candidates.append(
-                kl_dual_objective(spread / s, values, probabilities, rho)
-            )
-    result = done(
+    closed = bracketed and lower > 0.0 and upper - lower <= 4.0 * math.ulp(upper)
+
+    strength = lower
+    q = list(probabilities)
+    divergence = 0.0
+    for _ in range(8):
+        if strength <= 0.0:
+            q, divergence = list(probabilities), 0.0
+            break
+        q = _state(support, rho, strength)[0]
+        divergence = _kl_direct(q, probabilities)
+        if divergence <= rho:
+            break
+        strength *= math.sqrt(rho / divergence) * (1.0 - 1e-13)
+    else:
+        strength = 0.0
+        q, divergence = list(probabilities), 0.0
+
+    value = math.fsum(w * v for w, v in zip(q, values, strict=True))
+    bound = min(top, nominal + spread * math.sqrt(rho / 2.0))
+    candidates = [
+        _state(support, rho, s)[2] for s in (lower, upper) if 0.0 < s < math.inf
+    ]
+    dual = min(candidates) if candidates else bound
+    source = "dual" if candidates else "pinsker_range"
+    if bound < dual:
+        dual, source = bound, "pinsker_range"
+    certified = closed
+    if dual < value:
+        if value - dual <= 64.0 * 2.220446049250313e-16 * (abs(value) + spread):
+            dual = value
+        else:
+            dual, source, certified = max(bound, value), "pinsker_range", False
+    return done(
         q,
         "interior",
-        spread / strength,
-        min(dual_candidates),
-        converged,
+        spread / strength if strength > 0.0 else math.inf,
+        dual,
+        certified,
         steps,
+        source,
     )
-    return result
 
 
 __all__ = [

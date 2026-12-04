@@ -24,7 +24,8 @@ Conventions:
   (1 - alpha)`` above it, so the minimum of the smooth form exceeds the
   conditional value-at-risk by an amount in ``[0, tau log 2 / (1 - alpha)]``.
 * The mean-variance objective ``E[L] + lambda Var[L]`` uses the variance of the
-  scenario law (divisor ``n`` for probabilities) or, for an equally weighted
+  scenario law (``sum_i p_i (L_i - mean)^2``, divisor ``n`` for equal
+  weights) or, for an equally weighted
   independent sample, the unbiased sample variance (divisor ``n - 1``); the two
   are selected explicitly because they give different gradients.
 """
@@ -40,6 +41,7 @@ from probstat.foundations import coerce_finite_sample, require_finite_real
 from .measures import _require_level, conditional_value_at_risk, value_at_risk
 
 _CUMULATIVE_TOLERANCE = 1e-10
+_FILL_TOLERANCE_PER_SCENARIO = 1e-15
 VARIANCE_CONVENTIONS = ("scenario", "sample")
 
 
@@ -54,8 +56,10 @@ class CVaRRepresentation:
             definition).
         eta: The lower ``alpha`` quantile (a minimizer of the function).
         eta_interval: The ``(lower, upper)`` ends of the set of minimizers;
-            the ends differ exactly when the distribution function equals
-            ``alpha`` on a plateau.
+            the ends differ when the distribution function equals ``alpha``
+            on a plateau, where "equals" is within the cumulative tolerance
+            ``1e-10`` of :mod:`probstat.risk.measures` (a mass of at most
+            ``1e-10`` past ``alpha`` still counts as a plateau).
         objective_at_eta: The function value ``F(eta)``.
         representation_gap: ``|F(eta) - value|``; rounding only.
         tail_mean: ``sum_i t_i L_i / (1 - alpha)`` for the tail masses below;
@@ -69,7 +73,9 @@ class CVaRRepresentation:
         derivative_interval: ``(left, right)`` derivatives of ``F`` at
             ``eta``; zero lies in the closed interval at a minimizer.
         quantile_tie: ``True`` when several scenarios share the loss at the
-            boundary of the tail and the tail takes only part of their mass;
+            boundary of the tail and the tail takes only part of their mass
+            (parts below the fill tolerance ``1e-15 n`` count as zero or
+            full);
             which of them carries the fractional mass is then arbitrary and
             ``loss_subgradient`` is one of many subgradients.
 
@@ -103,13 +109,18 @@ class SmoothedCVaR:
             conditional value-at-risk, never below it.
         exact_value: Conditional value-at-risk of
             :func:`probstat.risk.conditional_value_at_risk`.
-        bias: ``value - exact_value``, in ``[0, bias_bound]`` up to rounding.
+        bias: ``value - exact_value``; it is at least zero (up to rounding)
+            for every ``eta``, and at most ``bias_bound`` only when
+            ``converged`` is ``True``.
         bias_bound: ``tau log 2 / (1 - alpha)``.
         loss_gradient: ``p_i sigmoid((L_i - eta) / tau) / (1 - alpha)``, the
             gradient of the smooth risk with respect to the losses (envelope
             theorem); it is smooth in the losses, unlike the subgradient of
             the exact risk.
         iterations: Bisection steps used for ``eta``.
+        converged: ``True`` when the bracket of ``eta`` closed to a few units
+            in the last place; ``False`` when ``max_iterations`` stopped the
+            bisection first, in which case the upper bias bound is not claimed.
 
     References:
         [EQ-RISK-CVAROPT-002].
@@ -125,6 +136,7 @@ class SmoothedCVaR:
     bias_bound: float
     loss_gradient: tuple[float, ...]
     iterations: int
+    converged: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -345,21 +357,22 @@ def cvar_representation(
     objective = cvar_ru_objective(eta, values, level, weights=probabilities)
     tail_mass = 1.0 - level
     remaining = tail_mass
+    fill_tolerance = _FILL_TOLERANCE_PER_SCENARIO * len(values)
     tail = [0.0] * len(values)
     for index in sorted(range(len(values)), key=lambda i: -values[i]):
         take = min(probabilities[index], remaining)
         tail[index] = take
         remaining -= take
-        if remaining <= 0.0:
+        if remaining <= fill_tolerance:
             break
     tail_mean = math.fsum(t * v for t, v in zip(tail, values, strict=True)) / tail_mass
     boundary = max(
-        (index for index, t in enumerate(tail) if t > 0.0),
+        (index for index, t in enumerate(tail) if t > fill_tolerance),
         key=lambda index: (-values[index], index),
     )
     group = [index for index, v in enumerate(values) if v == values[boundary]]
     split = len(group) > 1 and any(
-        tail[index] < probabilities[index] - _CUMULATIVE_TOLERANCE for index in group
+        tail[index] < probabilities[index] - fill_tolerance for index in group
     )
     return CVaRRepresentation(
         alpha=level,
@@ -502,10 +515,14 @@ def smoothed_cvar(
 
     Returns:
         A :class:`SmoothedCVaR`; its ``value`` is an approximation of the
-        conditional value-at-risk with the stated one-sided bias bound.
+        conditional value-at-risk, never below it, and within the stated bias
+        bound of it when ``converged`` is ``True``.
 
     Raises:
-        ValueError: If the inputs are invalid.
+        ValueError: If the inputs are invalid, ``1 - alpha`` rounds to one
+            (``alpha`` below about ``1.1e-16``, where the smooth function has
+            no finite minimizer in floating point), or the minimizer cannot be
+            bracketed.
 
     Equation:
         [EQ-RISK-CVAROPT-002].
@@ -523,6 +540,11 @@ def smoothed_cvar(
         raise ValueError("max_iterations must be at least one")
     values, probabilities = _scenarios(losses, weights)
     tail_mass = 1.0 - level
+    if tail_mass >= 1.0:
+        raise ValueError(
+            "alpha is too small: 1 - alpha rounds to one, so the smooth "
+            "function has no finite minimizer in floating point"
+        )
 
     def slope(center: float) -> float:
         """Return the derivative of the smooth function at ``center``.
@@ -552,10 +574,14 @@ def smoothed_cvar(
     while slope(low) >= 0.0:
         reach *= 2.0
         low = min(values) - reach
+        if reach > 1e300:
+            raise ValueError("the minimizer of the smooth function cannot be bracketed")
     reach = scale
     while slope(high) <= 0.0:
         reach *= 2.0
         high = max(values) + reach
+        if reach > 1e300:
+            raise ValueError("the minimizer of the smooth function cannot be bracketed")
     steps = 0
     while steps < max_iterations and high - low > 4.0 * math.ulp(
         max(abs(low), abs(high))
@@ -566,6 +592,7 @@ def smoothed_cvar(
         else:
             high = middle
         steps += 1
+    converged = high - low <= 4.0 * math.ulp(max(abs(low), abs(high)))
     eta = 0.5 * (low + high)
     exact = conditional_value_at_risk(values, level, weights=probabilities)
     value = smoothed_cvar_objective(eta, values, level, scale, weights=probabilities)
@@ -582,6 +609,7 @@ def smoothed_cvar(
             for v, p in zip(values, probabilities, strict=True)
         ),
         iterations=steps,
+        converged=converged,
     )
 
 

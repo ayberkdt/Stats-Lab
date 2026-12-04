@@ -17,6 +17,7 @@ from __future__ import annotations
 import itertools
 import math
 import random
+import time
 import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -655,17 +656,19 @@ class TotalVariationTest(unittest.TestCase):
             worst_case_expectation_tv([1.0, float("inf")], None, 0.1)
 
 
-def decimal_two_point(p_high: Decimal, rho: Decimal) -> Decimal:
+def decimal_two_point(
+    p_high: Decimal, rho: Decimal, *, precision: int = 60, steps: int = 120
+) -> Decimal:
     """Return ``q`` on the high-loss atom with ``KL(q || p) = rho``, by bisection.
 
     The divergence ``q ln(q / p) + (1 - q) ln((1 - q) / (1 - p))`` increases in
-    ``q`` above ``p``; 120 bisection steps in 60-digit arithmetic. This solves
+    ``q`` above ``p``; bisection in ``precision``-digit arithmetic. This solves
     the primal directly and never uses the dual.
     """
     with localcontext() as context:
-        context.prec = 60
+        context.prec = precision
         low, high = p_high, Decimal(1)
-        for _ in range(120):
+        for _ in range(steps):
             mid = (low + high) / 2
             divergence = (
                 mid * (mid / p_high).ln() + (1 - mid) * ((1 - mid) / (1 - p_high)).ln()
@@ -675,6 +678,21 @@ def decimal_two_point(p_high: Decimal, rho: Decimal) -> Decimal:
             else:
                 high = mid
         return (low + high) / 2
+
+
+def decimal_kl_vector(q: tuple[float, ...], p: tuple[float, ...]) -> Decimal:
+    """Return ``sum p h((q - p) / p)`` in 130-digit arithmetic (exact floats)."""
+    with localcontext() as context:
+        context.prec = 130
+        total = Decimal(0)
+        for qi, pi in zip(q, p, strict=True):
+            pd, qd = Decimal(pi), Decimal(qi)
+            delta = (qd - pd) / pd
+            if qd == 0:
+                total += pd
+            else:
+                total += pd * ((1 + delta) * (1 + delta).ln() - delta)
+        return total
 
 
 def decimal_kl_two_point(q: Decimal, p_high: Decimal) -> Decimal:
@@ -863,6 +881,206 @@ class KLTest(unittest.TestCase):
             worst_case_expectation_kl([1.0, float("nan")], None, 0.1)
         with self.assertRaises(TypeError):
             worst_case_expectation_kl([1.0, 2.0], None, 0.1, max_iterations=2.5)  # type: ignore[arg-type]
+
+
+class KLSmallRadiusTest(unittest.TestCase):
+    """Small radii, truncated bisection, overflow (review fixes D1, D2, D6)."""
+
+    def test_small_radii_against_a_high_precision_two_point_solve(self) -> None:
+        """MI-57: the bracket stays valid for radii down to 1e-60."""
+        for rho in (1e-4, 1e-8, 1e-12, 1e-16, 1e-20, 1e-30, 1e-60):
+            truth = (
+                10.0
+                * float(
+                    decimal_two_point(
+                        Decimal("0.5"), Decimal(rho), precision=130, steps=500
+                    )
+                )
+                if rho >= 1e-60
+                else 5.0
+            )
+            result = worst_case_expectation_kl([0.0, 10.0], [0.5, 0.5], rho)
+            self.assertTrue(result.converged, msg=str(rho))
+            self.assertGreaterEqual(result.dual_gap, 0.0, msg=str(rho))
+            self.assertGreaterEqual(result.dual_value, result.value)
+            # Rounding of the final sums: 1e-12 absolute on losses up to 10.
+            self.assertGreaterEqual(result.dual_value, truth - 1e-12, msg=str(rho))
+            self.assertAlmostEqual(result.value, truth, delta=1e-9, msg=str(rho))
+            self.assertLessEqual(result.kl, rho)
+            self.assertLessEqual(
+                decimal_kl_vector(result.weights, (0.5, 0.5)),
+                Decimal(rho) * (1 + Decimal("1e-9")),
+                msg=str(rho),
+            )
+            # Pinsker and the range bound the answer from above.
+            self.assertLessEqual(
+                result.value, 5.0 + 10.0 * math.sqrt(rho / 2.0) + 1e-12
+            )
+
+    def test_random_problems_keep_a_valid_bracket_over_many_radii(self) -> None:
+        """Feasible weights and dual >= value for radii from 1e-40 to 0.5."""
+        rng = random.Random(8128)
+        for _ in range(150):
+            n = rng.randint(2, 6)
+            losses = [rng.uniform(-50.0, 900.0) for _ in range(n)]
+            weights = [rng.uniform(0.05, 1.0) for _ in range(n)]
+            rho = 10.0 ** rng.uniform(-40.0, -0.3)
+            result = worst_case_expectation_kl(losses, weights, rho)
+            spread = max(losses) - min(losses)
+            self.assertLessEqual(result.kl, rho)
+            self.assertGreaterEqual(result.dual_gap, 0.0)
+            self.assertGreaterEqual(result.value, result.nominal_value - 1e-9)
+            self.assertLessEqual(
+                result.value,
+                result.nominal_value + spread * math.sqrt(rho / 2.0) + 1e-9,
+            )
+            if result.regime == "interior":
+                self.assertTrue(result.converged, msg=str((rho, losses)))
+                self.assertLessEqual(result.dual_gap, 1e-9 * spread + 1e-12)
+
+    def test_truncated_bisection_returns_feasible_weights(self) -> None:
+        """D2: with any iteration cap the weights are feasible and the bound valid."""
+        rho = 1e-4
+        truth = 10.0 * float(
+            decimal_two_point(Decimal("0.5"), Decimal(rho), precision=60, steps=200)
+        )
+        for cap in (1, 2, 3, 5, 8, 20):
+            result = worst_case_expectation_kl(
+                [0.0, 10.0], [0.5, 0.5], rho, max_iterations=cap
+            )
+            self.assertLessEqual(result.kl, rho, msg=str(cap))
+            self.assertGreaterEqual(result.dual_gap, 0.0, msg=str(cap))
+            self.assertGreaterEqual(result.dual_value, truth - 1e-12, msg=str(cap))
+            self.assertLessEqual(result.value, truth + 1e-12, msg=str(cap))
+            if cap <= 3:
+                self.assertFalse(result.converged, msg=str(cap))
+
+    def test_overflowing_loss_range_is_refused(self) -> None:
+        """D6: a range that overflows is refused with a message about the range."""
+        for call in (
+            lambda: worst_case_expectation_tv([-1e308, 1e308], [0.5, 0.5], 0.1),
+            lambda: worst_case_expectation_kl([-1e308, 1e308], [0.5, 0.5], 0.1),
+        ):
+            with self.assertRaises(ValueError) as caught:
+                call()
+            self.assertIn("range", str(caught.exception))
+        # A huge but representable range still works.
+        huge = worst_case_expectation_tv([-1e307, 1e307], [0.5, 0.5], 0.1)
+        self.assertGreaterEqual(huge.dual_gap, -1e292)
+        self.assertTrue(math.isfinite(huge.dual_bound))
+
+
+def exact_tie_and_minimizers(
+    losses: list[int], ints: list[int], alpha: Fraction
+) -> tuple[bool, int, int]:
+    """Return the tie flag and the exact minimizer interval ends (Fractions)."""
+    total = sum(ints)
+    probs = [Fraction(w, total) for w in ints]
+    remaining = 1 - alpha
+    take = [Fraction(0)] * len(losses)
+    for index in sorted(range(len(losses)), key=lambda i: -losses[i]):
+        take[index] = min(probs[index], remaining)
+        remaining -= take[index]
+        if remaining == 0:
+            break
+    last = max(
+        (i for i in range(len(losses)) if take[i] > 0), key=lambda i: (-losses[i], i)
+    )
+    group = [i for i in range(len(losses)) if losses[i] == losses[last]]
+    tie = len(group) > 1 and any(take[i] < probs[i] for i in group)
+    cumulative = Fraction(0)
+    lower = upper = None
+    for value in sorted(set(losses)):
+        cumulative += sum(probs[i] for i in range(len(losses)) if losses[i] == value)
+        if lower is None and cumulative >= alpha:
+            lower = value
+        if upper is None and cumulative > alpha:
+            upper = value
+    assert lower is not None and upper is not None
+    return tie, lower, upper
+
+
+class QuantileTieAndIntervalTest(unittest.TestCase):
+    """Tie flag and minimizer interval against exact arithmetic (D5, item 8)."""
+
+    def test_reviewer_case_has_no_tie(self) -> None:
+        """Rounding residue of the tail fill must not set the tie flag."""
+        losses = [0.0, 2.0, 4.0, 1.0, -2.0, -2.0, 3.0]
+        weights = [1.0, 0.0, 4.0, 2.0, 0.0, 3.0, 2.0]
+        rep = cvar_representation(losses, 0.25, weights=weights)
+        tie, lower, upper = exact_tie_and_minimizers(
+            [0, 2, 4, 1, -2, -2, 3], [1, 0, 4, 2, 0, 3, 2], Fraction(1, 4)
+        )
+        self.assertFalse(tie)
+        self.assertFalse(rep.quantile_tie)
+        self.assertEqual(rep.eta_interval, (float(lower), float(upper)))
+
+    def test_tie_at_a_group_edge(self) -> None:
+        """A tail ending exactly at a group edge is no tie; one cutting it is."""
+        edge = cvar_representation([3.0, 3.0, 1.0, 1.0], 0.5)
+        self.assertFalse(edge.quantile_tie)
+        cut = cvar_representation([3.0, 3.0, 1.0, 1.0], 0.75)
+        self.assertTrue(cut.quantile_tie)
+        thirds = cvar_representation([3.0, 3.0, 1.0], 1.0 / 3.0)
+        self.assertFalse(thirds.quantile_tie)
+        below = cvar_representation([3.0, 3.0, 1.0, 1.0, 1.0], 0.6)
+        self.assertFalse(below.quantile_tie)
+        inside = cvar_representation([3.0, 3.0, 1.0, 1.0, 1.0], 0.4)
+        self.assertTrue(inside.quantile_tie)
+
+    def test_flag_and_interval_against_exact_fractions(self) -> None:
+        """2000 random cases with dyadic levels: flag and both interval ends."""
+        rng = random.Random(1234)
+        for _ in range(2000):
+            n = rng.randint(1, 8)
+            losses = [rng.randint(-3, 4) for _ in range(n)]
+            ints = [rng.randint(0, 4) for _ in range(n)]
+            if sum(ints) == 0:
+                ints[0] = 1
+            alpha = Fraction(rng.randint(1, 15), 16)
+            tie, lower, upper = exact_tie_and_minimizers(losses, ints, alpha)
+            rep = cvar_representation(
+                [float(v) for v in losses],
+                float(alpha),
+                weights=[float(w) for w in ints],
+            )
+            self.assertEqual(rep.quantile_tie, tie, msg=str((losses, ints, alpha)))
+            self.assertEqual(rep.eta_interval, (float(lower), float(upper)))
+
+    def test_plateau_is_within_the_cumulative_tolerance(self) -> None:
+        """A mass of 4e-11 past alpha still counts as a plateau (tolerance 1e-10)."""
+        weights = [0.5 + 4e-11, 0.25 - 2e-11, 0.25 - 2e-11]
+        rep = cvar_representation([0.0, 1.0, 2.0], 0.5, weights=weights)
+        self.assertEqual(rep.eta_interval, (0.0, 1.0))
+        # The exact minimizer is {0}: the function is slightly larger at 1.
+        left = cvar_ru_objective(0.0, [0.0, 1.0, 2.0], 0.5, weights=weights)
+        right = cvar_ru_objective(1.0, [0.0, 1.0, 2.0], 0.5, weights=weights)
+        self.assertLess(left, right)
+        self.assertLess(right - left, 1e-9)
+
+
+class SmoothedRobustnessTest(unittest.TestCase):
+    """Bracketing, convergence flag and tiny levels (review fixes D3, D4)."""
+
+    def test_tiny_alpha_is_refused_quickly(self) -> None:
+        """Alpha below about 1.1e-16 cannot be smoothed: refuse, never loop."""
+        for alpha in (5e-17, 1e-17, 1e-300):
+            started = time.perf_counter()
+            with self.assertRaises(ValueError):
+                smoothed_cvar([1.0, 2.0, 3.0], alpha, 1.0)
+            self.assertLess(time.perf_counter() - started, 5.0)
+        ok = smoothed_cvar([1.0, 2.0, 3.0], 1e-15, 1.0)
+        self.assertTrue(ok.converged)
+        self.assertGreaterEqual(ok.bias, -1e-9)
+
+    def test_convergence_flag(self) -> None:
+        """A truncated solve says so and claims no upper bias bound."""
+        full = smoothed_cvar([0.0, 1.0, 4.0, 10.0], 0.625, 0.1)
+        self.assertTrue(full.converged)
+        cut = smoothed_cvar([0.0, 1.0, 4.0, 10.0], 0.625, 0.1, max_iterations=1)
+        self.assertFalse(cut.converged)
+        self.assertGreater(cut.bias, cut.bias_bound)
+        self.assertGreaterEqual(cut.bias, 0.0)
 
 
 if __name__ == "__main__":
