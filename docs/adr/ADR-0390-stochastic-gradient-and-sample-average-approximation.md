@@ -87,8 +87,9 @@ choice of the code and no convergence statement is made for it.
   Scenario `i` of block `b` in partition `q`, replicate `r` draws from
   `block_stream(derive_seed(root, "scenarios", q, r), b).child("scenario", i)`
   [EQ-OPT-SAA-002]. The partitions are `optimization`, `tuning` and `holdout`;
-  they use unrelated streams, so scenarios used to fit, to tune and to validate
-  never overlap by construction. Blocks come from `block_ranges` and run through
+  they use unrelated seeds (distinct with overwhelming probability: each seed
+  is the end of a 64-bit hash chain, not distinct by construction), so scenarios
+  used to fit, to tune and to validate do not coincide in practice. Blocks come from `block_ranges` and run through
   `run_blocks`, so ids, seeds, values and the digest do not depend on the
   executor or on the worker count; a checkpoint resumes a partly finished
   draw (values are finite JSON; sequences come back as tuples both fresh and
@@ -107,8 +108,14 @@ choice of the code and no convergence statement is made for it.
   has zero gradient) and `"exclude"` (the scenario leaves the average; the
   rate is reported because excluding can bias the average when failure depends
   on the decision or the noise). If no scenario is usable the objective raises
-  under every policy. A gradient of the wrong length is a defect of the
-  callback and raises `ValueError`, uncounted. `gradient()` without a callback
+  under every policy. Under `"penalty"` and `"exclude"` with a gradient callback,
+  `value()`, `gradient()` and `value_and_gradient()` all evaluate both the loss
+  and the gradient of every scenario, so they average the same scenarios at a
+  point (a loss that fails while its gradient is finite would otherwise be kept
+  by one and dropped by the other, and BFGS would be handed an inconsistent
+  pair). A gradient of the wrong length is a defect of the callback and raises
+  `TypeError`, uncounted; it is not a `ValueError`, which the BFGS line search
+  treats as a failed trial point and would hide. `gradient()` without a callback
   raises; there is no hidden finite-difference fallback.
 - `solve_saa(loss, scenarios, x0, gradient=..., solver="bfgs" | "nelder_mead",
   bounds=..., failure=..., penalty=..., solver_options=...)` runs the existing
@@ -132,9 +139,14 @@ choice of the code and no convergence statement is made for it.
   for every feasible `x`, `F(x) = E F_N(x) >= E min_x' F_N(x')`, so
   `min F >= E v` with `v = min F_N` and the replicate mean `L` estimates a
   quantity below the optimum, and `U_r - L` estimates a quantity at least the
-  gap of `x_r`. This needs global solves; a local solver on a nonconvex
-  problem does not give a lower bound, and `gap_reliable` only says that every
-  solve converged (necessary, not sufficient). The standard error ignores the
+  gap of `x_r`. This needs global solves (a solve that stops with a residual
+  leaves an upward bias in `L`, and a local solver on a nonconvex problem gives
+  no bound) and `E F_N = F`, which fails after failures under `"penalty"` or
+  `"exclude"`: `F_N` then estimates a modified objective, and the "conservative"
+  reading of the gap does not apply (an `exclude` run with `xi > 2` failing had
+  a mean gap estimate far below the true gap). `gap_reliable` is therefore
+  `False` when any solve did not converge or any scenario failed (necessary,
+  not sufficient). The standard error ignores the
   dependence of `x_r` on its own optimal value inside `L`. The construction is
   the classical Monte Carlo bounding of stochastic programs (classical, not
   read), so no published guarantee is claimed.
@@ -238,16 +250,27 @@ Commands run at the repository root (base 63c6e0a5), with
   `sigma^2 (N-1)/(2N) = 1.95` (derived here); the summary statistics equal
   independent recomputations to 1e-14; a one-iteration solver gives unconverged
   solves, a positive residual and `gap_reliable=False`.
-- Equal gradient-evaluation budget (scratch script, not in the repository; the
+- Equal gradient-evaluation budget (from a scratch script outside the repository; the
   same problem, 100 seeds, root mean square error of the reported `x` against
   the optimum 1): budget 200: averaged SGD 0.1649, Adam with `tail_fraction=0.5`
   0.1778, BFGS on a fixed batch of 50 scenarios (200 evaluations) 0.2735;
   budget 2000: 0.0511, 0.0567 and 0.0989 (batch of 500, 1500 evaluations). A
   fixed batch of the budget's size used 600 and 8000 evaluations and gave 0.1588
   and 0.0475. One problem, one tuning of each method, no claim in general.
-- Negative controls (variants written for this check, not kept): SGD with the
+- Negative controls (variants written for this check by a script outside the
+  repository, not kept): SGD with the
   wrong sign (9 tests fail), without the projection (3), a gradient mapping with
   the wrong sign (2), the refusal policy silently excluding (4), the partition
   missing from the scenario seed (8), the gradient not divided by the total
   weight (7), the lower bound taken as the maximum of the optimal values (2), the
   penalty without a zero gradient (1).
+
+Corrections after review (one further commit): the failure-consistency of
+`value()` and `gradient()` above, the `TypeError` for a wrong-length gradient
+(checked through `solve_saa`, where a length that changes away from the start
+point used to end the solve quietly), `gap_reliable=False` after failures
+(checked with `xi ~ N(1, 4)` failing above 2 under `"exclude"`), a note in
+`SGDResult.averaged_iterate` that a non-finite stop before the averaging window
+leaves it `None`, and a test that the mean of `F(x_r) - L` over 150 replicates
+(`N = 10`) matches the derived `sigma^2 / N` within four standard errors. The
+`REF-NOCEDAL-WRIGHT-2006` key is kept only where BFGS is called (`solve_saa`).

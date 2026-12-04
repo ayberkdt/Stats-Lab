@@ -10,8 +10,9 @@ Three layers, each usable alone.
   sample count and the block size, so the sample identifiers, the seeds and
   the values are identical for the serial, thread and process executors and
   for any worker count, and a checkpoint can resume a partly finished draw.
-  The three partitions never share a stream, so scenarios used to fit,
-  to tune and to validate are disjoint by construction.
+  The three partitions use unrelated seeds (distinct with overwhelming
+  probability, since each seed is the end of a 64-bit hash chain), so scenarios
+  used to fit, to tune and to validate do not coincide in practice.
 * :class:`SampleAverageObjective` is the fixed-sample objective
   ``F_N(x) = sum w_i f(x, xi_i) / sum w_i`` [EQ-OPT-SAA-001] with an exactly
   rounded sum (``math.fsum``), so its value does not depend on summation
@@ -35,8 +36,11 @@ Limits stated here and not hidden. ``F_N`` is a random function; its
 minimizer is a random variable, optimizing on one batch can overfit it, and
 the report is only as good as the independence of the batches. The
 lower-bound estimate is valid only if every replicate is solved to global
-optimality (guaranteed for convex problems solved to a small residual, not
-for a local solver on a nonconvex problem). No guarantee of a global optimum
+optimality; a solve that stops with a residual leaves an upward bias in it
+(reported through ``max_stationarity``), and a local solver on a nonconvex
+problem gives no bound. It also needs ``E F_N = F``, which fails when scenarios
+fail under ``"penalty"`` or ``"exclude"``, and the report then marks the gap
+unreliable. No guarantee of a global optimum
 is made for nonconvex problems. Variance-reduced finite-sum methods and
 multifidelity gradients are not part of this module.
 
@@ -689,8 +693,9 @@ class SampleAverageObjective:
 
         Raises:
             SampleFailureError: Under ``"refuse"`` when the scenario fails.
-            ValueError: If a gradient has the wrong length (a defect of the
-                callback, not a sample failure).
+            TypeError: If a gradient has the wrong length (a defect of the
+                callback, not a sample failure; not a ``ValueError``, which
+                the line search of BFGS would swallow).
 
         References:
             [EQ-OPT-SAA-001].
@@ -719,7 +724,9 @@ class SampleAverageObjective:
                 else:
                     reason = "non-finite gradient"
         except _GradientLengthError as error:
-            raise ValueError(
+            # TypeError, not ValueError: solvers treat ValueError at a trial
+            # point as "step too long" and would hide the defect.
+            raise TypeError(
                 f"gradient length {error.got} does not match the point ({error.want})"
             ) from None
         except (ValueError, ArithmeticError) as error:
@@ -741,6 +748,10 @@ class SampleAverageObjective:
     ) -> tuple[float | None, tuple[float, ...] | None]:
         """Average the requested quantities over the usable scenarios.
 
+        Under ``"penalty"`` and ``"exclude"`` with a gradient callback both the
+        loss and the gradient are evaluated whatever is requested, so the value
+        and the gradient at a point always average the same scenarios.
+
         Args:
             x: The point.
             want_value: Compute ``F_N``.
@@ -757,6 +768,12 @@ class SampleAverageObjective:
 
         """
         point = _as_point(x)
+        asked_value, asked_gradient = want_value, want_gradient
+        if self.failure != "refuse" and self._gradient is not None:
+            # One scenario set per point: under "penalty" and "exclude" a
+            # scenario that fails in the loss or in the gradient is treated
+            # the same way by value() and gradient().
+            want_value = want_gradient = True
         weights: list[float] = []
         values: list[float] = []
         grads: list[tuple[float, ...]] = []
@@ -774,10 +791,10 @@ class SampleAverageObjective:
         total = math.fsum(weights)
         if not weights:
             raise SampleFailureError("every scenario failed; nothing to average")
-        mean = math.fsum(values) / total if want_value else None
+        mean = math.fsum(values) / total if asked_value else None
         mean_grad = (
             tuple(math.fsum(g[j] for g in grads) / total for j in range(len(point)))
-            if want_gradient
+            if asked_gradient
             else None
         )
         return mean, mean_grad
@@ -1239,7 +1256,8 @@ class SAAValidationReport:
         holdout_ses: Standard error of each holdout mean.
         gap_estimates: ``holdout_values[r] - lower_bound_estimate``, an
             estimate of an upper bound of the optimality gap of decision
-            ``r`` (conservative in expectation).
+            ``r`` (conservative in expectation only if no scenario failed and
+            every solve is global).
         gap_ses: ``sqrt(holdout_ses[r]^2 + lower_bound_se^2)``, valid if the
             holdout and the optimization batches are independent and the
             dependence of ``x_hat_r`` and the lower-bound mean is ignored.
@@ -1250,8 +1268,11 @@ class SAAValidationReport:
         n_unconverged: Replicates whose solver did not report convergence.
         max_stationarity: Largest ``stationarity`` among replicates (``nan``
             without a gradient callback).
-        gap_reliable: ``True`` only if every solve converged (a necessary,
-            not sufficient, condition for the lower bound).
+        gap_reliable: ``True`` only if every solve converged and no scenario
+            failed (``failed_visits == 0``). Both are necessary and neither is
+            sufficient for the lower bound: after failures under ``"penalty"``
+            or ``"exclude"`` the averages estimate a modified objective, not
+            ``E f``.
         loss_evaluations: Loss callback calls in all solves and the holdout.
         gradient_evaluations: Gradient callback calls in all solves.
         visits: Scenario visits in all solves and the holdout.
@@ -1432,7 +1453,7 @@ def replicated_saa(
             if any(math.isnan(s) for s in stationarities)
             else max(stationarities)
         ),
-        gap_reliable=n_bad == 0,
+        gap_reliable=n_bad == 0 and failed == 0,
         loss_evaluations=sum(res.loss_evaluations for res in results)
         + check.loss_evaluations,
         gradient_evaluations=sum(res.gradient_evaluations for res in results),
@@ -1449,5 +1470,14 @@ def replicated_saa(
             "optimal value",
             "solve residuals (max_stationarity, n_unconverged) are separate from "
             "sampling uncertainty",
+            *(
+                (
+                    "scenarios failed under the "
+                    f"{failure!r} policy: the bounds refer to the modified "
+                    "objective, not to E f, so the gap is not reliable",
+                )
+                if failed > 0
+                else ()
+            ),
         ),
     )

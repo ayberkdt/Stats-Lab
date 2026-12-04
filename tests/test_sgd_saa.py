@@ -447,9 +447,27 @@ class Mi50Tests(unittest.TestCase):
         objective = SampleAverageObjective(
             self.batch, self.loss, lambda x, xi: (0.0,), failure="penalty", penalty=0.0
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             objective.gradient((0.0, 0.0, 0.0))
         self.assertEqual(objective.failed_visits, 0)
+
+    def test_wrong_gradient_length_is_not_swallowed_by_the_line_search(self) -> None:
+        """Right length at the start, wrong length at trial points: it raises."""
+        batch = ScenarioSet.from_values([1.0, 3.0])
+
+        def bad(x: tuple[float, ...], xi: float) -> tuple[float, ...]:
+            return (x[0] - xi,) if x[0] == 0.0 else (x[0] - xi, 0.0)
+
+        for failure, penalty in (("refuse", None), ("penalty", 0.0)):
+            with self.assertRaises(TypeError):
+                solve_saa(
+                    quad_loss,
+                    batch,
+                    [0.0],
+                    gradient=bad,
+                    failure=failure,
+                    penalty=penalty,
+                )
 
     def test_gradient_is_unavailable_without_a_callback(self) -> None:
         """No finite-difference fallback is used silently."""
@@ -549,29 +567,90 @@ class Mi51Tests(unittest.TestCase):
             return math.nan if z > 1.0 else (math.inf if z < -1.5 else z * z)
 
         def grad(x: tuple[float, ...], z: float) -> tuple[float, ...]:
-            return (math.nan if z > 1.2 else 2.0 * z,)
+            return (math.nan if -1.5 <= z < -1.0 else 2.0 * z,)
 
-        bad_loss = sum(1 for z in self.z if z > 1.0 or z < -1.5)
-        bad_any = sum(1 for z in self.z if z > 1.0 or z < -1.5)
-        bad_grad_only = [i for i, z in enumerate(self.z) if 1.0 >= z and z > 1.2]
-        self.assertEqual(bad_grad_only, [])
+        loss_fails = [z > 1.0 or z < -1.5 for z in self.z]
+        grad_fails = [-1.5 <= z < -1.0 for z in self.z]
+        n_loss, n_grad = sum(loss_fails), sum(grad_fails)
+        self.assertGreater(n_loss, 0)
+        self.assertGreater(n_grad, 0)  # failures of the gradient alone exist
         refuse = SampleAverageObjective(self.batch, loss, grad)
         with self.assertRaises(SampleFailureError):
             refuse.value((0.0,))
-        exclude = SampleAverageObjective(self.batch, loss, grad, failure="exclude")
-        value = exclude.value((0.0,))
-        self.assertTrue(math.isfinite(value))
-        self.assertEqual(exclude.failed_visits, bad_loss)
-        both = SampleAverageObjective(self.batch, loss, grad, failure="exclude")
-        both.value_and_gradient((0.0,))
-        self.assertEqual(both.failed_visits, bad_any)
-        gradient_only = SampleAverageObjective(
-            ScenarioSet.from_values([2.0, 0.5, 1.1]), loss, grad, failure="exclude"
+        # Under "exclude" every method averages the scenarios whose loss and
+        # gradient are both usable, so the failure count is the union.
+        kept = [
+            z
+            for z, a, b in zip(self.z, loss_fails, grad_fails, strict=True)
+            if not (a or b)
+        ]
+        union = n_loss + n_grad
+        exact_value = sum(Fraction(z) ** 2 for z in kept) / len(kept)
+        exact_grad = sum(2 * Fraction(z) for z in kept) / len(kept)
+        for method in ("value", "gradient", "value_and_gradient"):
+            exclude = SampleAverageObjective(self.batch, loss, grad, failure="exclude")
+            out = getattr(exclude, method)((0.0,))
+            self.assertEqual(exclude.failed_visits, union, method)
+            if method == "value":
+                self.assertAlmostEqual(out, float(exact_value), delta=1e-12)
+            elif method == "gradient":
+                self.assertAlmostEqual(out[0], float(exact_grad), delta=1e-12)
+            else:
+                self.assertAlmostEqual(out[0], float(exact_value), delta=1e-12)
+                self.assertAlmostEqual(out[1][0], float(exact_grad), delta=1e-12)
+
+    def test_loss_only_failures_give_one_scenario_set_through_solve_saa(self) -> None:
+        """A loss that fails where its gradient is finite: no inconsistency.
+
+        Batch (-1, 3, 10); the loss raises at 10. The scenarios kept are -1 and
+        3, whose sample average has its minimum at x = 1 with a zero gradient.
+        """
+        batch = ScenarioSet.from_values([-1.0, 3.0, 10.0])
+
+        def loss(x: tuple[float, ...], xi: float) -> float:
+            if xi == 10.0:
+                raise ValueError("outside the model domain")
+            return quad_loss(x, xi)
+
+        for policy, penalty in (("exclude", None), ("penalty", 7.0)):
+            with self.subTest(policy=policy):
+                objective = SampleAverageObjective(
+                    batch, loss, quad_grad, failure=policy, penalty=penalty
+                )
+                h = 1e-6
+                for x in (0.0, 0.7, 2.0):
+                    fd = (objective.value((x + h,)) - objective.value((x - h,))) / (
+                        2 * h
+                    )
+                    self.assertAlmostEqual(fd, objective.gradient((x,))[0], delta=1e-6)
+                result = solve_saa(
+                    loss,
+                    batch,
+                    [0.0],
+                    gradient=quad_grad,
+                    failure=policy,
+                    penalty=penalty,
+                )
+                self.assertTrue(result.converged)
+                self.assertEqual(result.status, "converged")
+                self.assertLess(result.stationarity, 1e-6)
+                self.assertAlmostEqual(result.x[0], 1.0, delta=1e-6)
+                self.assertGreater(result.failed_visits, 0)
+
+    def test_gradient_only_failures_use_the_same_scenarios(self) -> None:
+        """A scenario whose gradient alone fails is dropped by value() as well."""
+        batch = ScenarioSet.from_values([2.0, 0.5, 1.1])
+
+        def grad(x: tuple[float, ...], z: float) -> tuple[float, ...]:
+            return (math.nan if z == 2.0 else x[0] - z,)
+
+        objective = SampleAverageObjective(batch, quad_loss, grad, failure="exclude")
+        self.assertAlmostEqual(
+            objective.value((0.0,)), (0.125 + 0.605) / 2.0, places=14
         )
         self.assertAlmostEqual(
-            gradient_only.gradient((0.0,))[0], (2.0 * 0.5 + 2.0 * 1.1) / 2.0, places=14
+            objective.gradient((0.0,))[0], (-0.5 - 1.1) / 2.0, places=14
         )
-        self.assertEqual(gradient_only.failed_visits, 1)
 
     def test_all_failed_is_refused_under_every_policy(self) -> None:
         """No average of nothing: an empty usable set raises."""
@@ -795,6 +874,26 @@ class SgdRuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sgd_minimize(wrong_length, [0.0], iterations=2)
 
+    def test_early_nonfinite_stop_leaves_no_average(self) -> None:
+        """A stop before the averaging window gives averaged_iterate None."""
+
+        def objective(
+            x: tuple[float, ...], stream: RandomStream
+        ) -> tuple[float, tuple[float, ...]]:
+            return (math.nan, (1.0,)) if x[0] < -0.25 else (0.0, (1.0,))
+
+        result = sgd_minimize(
+            objective,
+            [0.0],
+            iterations=100,
+            step_size=0.1,
+            tail_fraction=0.5,
+            on_nonfinite="stop",
+        )
+        self.assertEqual(result.status, "nonfinite")
+        self.assertIsNone(result.averaged_iterate)
+        self.assertEqual(result.x, result.final_iterate)
+
     def test_run_is_reproducible_and_seed_dependent(self) -> None:
         """The same seed repeats a run bit for bit; another seed does not."""
         objective = streaming_objective(normal_sampler, quad_loss, quad_grad)
@@ -951,12 +1050,40 @@ class ReplicatedSaaTests(unittest.TestCase):
             5.0 * self.report.lower_bound_se,
         )
         self.assertLess(expected, SIGMA**2 / 2)  # below min F, as derived
-        for r in range(self.R):
-            true_gap = 0.5 * (self.report.replicates[r].x[0] - MU) ** 2
-            # The gap estimate is conservative in expectation; check its scale.
-            self.assertLess(
-                true_gap, self.report.gap_estimates[r] + 6.0 * self.report.gap_ses[r]
-            )
+
+    def test_gap_estimator_has_the_derived_expectation(self) -> None:
+        """E[F(x_r) - L] = sigma^2 / N, twice the expected true gap sigma^2 / (2N).
+
+        Derived here: E F(x_r) = sigma^2/2 + sigma^2/(2N) and
+        E L = sigma^2 (N - 1) / (2N). With N = 10 and 150 replicates the mean of
+        F(x_r) - L is compared with 0.4 within four standard errors; a gap
+        estimator with the wrong sign or a maximum for the mean misses it. The
+        holdout values are checked against F(x_r) within their reported errors.
+        """
+        n, reps = 10, 150
+        report = replicated_saa(
+            quad_loss,
+            ScenarioProvider(normal_sampler, 99, block_size=16),
+            [0.0],
+            n_scenarios=n,
+            n_replicates=reps,
+            n_holdout=300,
+            gradient=quad_grad,
+        )
+        true_f = [
+            SIGMA**2 / 2 + 0.5 * (res.x[0] - MU) ** 2 for res in report.replicates
+        ]
+        mean_f = math.fsum(true_f) / reps
+        sd_f = math.sqrt(math.fsum((v - mean_f) ** 2 for v in true_f) / (reps - 1))
+        se = math.hypot(sd_f / math.sqrt(reps), report.lower_bound_se)
+        expected = SIGMA**2 / n
+        self.assertLess(abs(mean_f - report.lower_bound_estimate - expected), 4 * se)
+        mean_gap = math.fsum(report.gap_estimates) / reps
+        mean_hold = math.fsum(report.holdout_ses) / reps
+        self.assertLess(
+            abs(mean_gap - (mean_f - report.lower_bound_estimate)), 5 * mean_hold
+        )
+        self.assertGreater(mean_gap, 0.0)
 
     def test_sampling_and_solver_quantities_are_reported_apart(self) -> None:
         """A one-iteration solver leaves a residual and marks the gap unreliable."""
@@ -1000,6 +1127,37 @@ class ReplicatedSaaTests(unittest.TestCase):
             report.holdout_digest,
             self.provider.draw(self.H, partition="holdout").digest(),
         )
+
+    def test_failures_make_the_gap_unreliable(self) -> None:
+        """Failures under exclude or penalty: bounds refer to a modified objective.
+
+        xi ~ N(1, 4); loss and gradient fail when xi > 2, so the averages
+        estimate E[f | xi <= 2] (exclude) or a penalised objective.
+        """
+
+        def fragile(x: tuple[float, ...], xi: float) -> float:
+            if xi > 2.0:
+                raise ValueError("outside the domain")
+            return quad_loss(x, xi)
+
+        for policy, penalty in (("exclude", None), ("penalty", 5.0)):
+            with self.subTest(policy=policy):
+                report = replicated_saa(
+                    fragile,
+                    self.provider,
+                    [0.0],
+                    n_scenarios=100,
+                    n_replicates=6,
+                    n_holdout=1000,
+                    gradient=lambda x, xi: (x[0] - xi,),
+                    failure=policy,
+                    penalty=penalty,
+                )
+                self.assertGreater(report.failure_rate, 0.2)
+                self.assertFalse(report.gap_reliable)
+                self.assertTrue(any("modified objective" in n for n in report.notes))
+        self.assertTrue(self.report.gap_reliable)
+        self.assertFalse(any("modified" in n for n in self.report.notes))
 
     def test_one_replicate_has_undefined_standard_errors(self) -> None:
         """A single replicate gives nan, not a made-up zero."""

@@ -24,8 +24,7 @@ a projection are choices of this module and carry no convergence claim.
 Experimental (unreleased; ADR-0390).
 
 References:
-    [EQ-OPT-SGD-001], [EQ-OPT-SGD-002], [REF-POLYAK-JUDITSKY-1992],
-    [REF-NOCEDAL-WRIGHT-2006].
+    [EQ-OPT-SGD-001], [EQ-OPT-SGD-002], [REF-POLYAK-JUDITSKY-1992].
 
 """
 
@@ -59,7 +58,9 @@ class SGDResult:
             requested, otherwise the final iterate.
         final_iterate: Parameters after the last completed update.
         averaged_iterate: The average of the averaged iterates, or ``None``
-            when ``tail_fraction`` was 0.
+            when ``tail_fraction`` was 0 or the run stopped (non-finite
+            status) before the first iterate of the averaging window; ``x`` is
+            then the final iterate although averaging was requested.
         losses: Loss estimate at every evaluated iterate (before its update).
         iterations: Completed updates.
         gradient_evaluations: Calls of the objective, including a call whose
@@ -239,7 +240,7 @@ def box_gradient_mapping(
         [EQ-OPT-SGD-002].
 
     References:
-        [EQ-OPT-SGD-002], [REF-NOCEDAL-WRIGHT-2006].
+        [EQ-OPT-SGD-002].
 
     """
     if not math.isfinite(step) or step <= 0.0:
@@ -390,8 +391,7 @@ def sgd_minimize(
         [EQ-OPT-SGD-001].
 
     References:
-        [EQ-OPT-SGD-001], [REF-POLYAK-JUDITSKY-1992],
-        [REF-NOCEDAL-WRIGHT-2006].
+        [EQ-OPT-SGD-001], [REF-POLYAK-JUDITSKY-1992].
 
     """
     if isinstance(iterations, bool) or not isinstance(iterations, int):

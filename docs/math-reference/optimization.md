@@ -355,7 +355,7 @@ exactly rounded (`math.fsum`). `U` is the set of usable scenarios: all of them u
   `ArithmeticError`, or a non-finite loss or gradient) is counted, never dropped
   silently; excluding failures can bias the average when failure depends on the
   decision or the noise, which the reported failure rate keeps visible. A penalty
-  replaces `f(., xi_i)` by the constant `c`, so its gradient is zero (derived here).
+  replaces `f(., xi_i)` by the constant `c`, so its gradient is zero (derived here); to apply this to the loss and the gradient alike, value and gradient evaluate both for every scenario under `penalty` and `exclude` when a gradient callback is given.
 - Code: `optimization.SampleAverageObjective`, `optimization.solve_saa`,
   `optimization.finite_sum_objective`, `optimization.streaming_objective`.
 - Source: derived here (definition and failure rules); sample-average approximation is
@@ -372,8 +372,9 @@ Scenario `i` of block `b` in the partition `q` and replicate `r` draws from
   blocks cut by `block_ranges(n, block_size)`.
 - Meaning: the identifier, the seed and the realization of every scenario depend only
   on `(root, q, r, block_size, i)`, never on the executor or the worker count, and
-  distinct partitions use unrelated streams, so the scenarios used to optimize, to
-  tune and to validate do not overlap by construction. The lineage digest hashes
+  distinct partitions use unrelated seeds (distinct with overwhelming probability, each seed being the end
+  of a 64-bit hash chain), so the scenarios used to optimize, to tune and to
+  validate do not coincide in practice. The lineage digest hashes
   identifiers, seeds and weights, not the floating-point realizations.
 - Code: `optimization.ScenarioProvider.draw`, `optimization.ScenarioSet.digest`.
 - Source: [EQ-RNG-BLOCK-001] and [EQ-RNG-SPLITMIX-001]; the composition is derived here.
@@ -387,12 +388,15 @@ Scenario `i` of block `b` in the partition `q` and replicate `r` draws from
 `gap_r = U_r - L`, `se(gap_r) = sqrt(se(U_r)^2 + se(L)^2)`.
 
 - Domain: `F_N^r` sample averages of independent batches of equal size, each solved to
-  global optimality; the holdout independent of the batches.
+  global optimality; the holdout independent of the batches; `E F_N = F`, which holds
+  when no scenario fails (after failures under `penalty` or `exclude` the averages
+  estimate a modified objective, the bounds do not refer to `E f`, and the report
+  marks the gap unreliable).
 - Meaning: for every fixed `x`, `F(x) = E F_N(x) >= E min_{x'} F_N(x')`, so the mean of
   the replicate optimal values estimates a quantity below the true optimum and
   `U_r - L` estimates a quantity at least `F(x_hat_r) - min F` (derived here). The
   standard error ignores the dependence of `x_hat_r` on its own optimal value. With
-  a local solver or an unconverged solve `L` is not a valid lower bound; the report
+  a local solver or an unconverged solve `L` is not a valid lower bound (an unconverged solve leaves an upward bias); the report
   keeps the solve residuals and the unconverged count apart from these quantities.
   Closed form for the check: for `f = (x - xi)^2 / 2` and `xi ~ N(mu, sigma^2)`,
   `v = (1/2N) sum (xi_i - mean)^2`, `E v = sigma^2 (N - 1) / (2N)`, `min F = sigma^2 / 2`
