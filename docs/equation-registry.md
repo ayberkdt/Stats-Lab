@@ -3357,6 +3357,33 @@ update (Bayes): `p(x_k|y_1:k) ∝ p(y_k|x_k) p(x_k|y_1:k-1)`.
   `filtering.NonlinearStateSpace.observation_jacobian`.
 - Source: [REF-SARKKA-2013, Chapter 5] and [REF-SIMON-2006, Chapter 13].
 
+### EQ-FILT-EKF-002 — Score of the extended Kalman filter objective
+
+`ell(theta) = sum_t log N(nu_t; 0, S_t)` with `nu_t = y_t - h(m_t^-, theta)`,
+`S_t = H_t P_t^- H_t' + R(theta)`, `F_t = f_x(m_(t-1), theta)`,
+`H_t = h_x(m_t^-, theta)`. Differentiating the recursion of [EQ-FILT-EKF-001]
+with `d` for `d/dtheta_i`: `d m^- = f_x d m + f_theta`,
+`d F = f_xx[d m] + f_x,theta`, `d P^- = dF P F' + F dP F' + F P dF' + dQ`,
+`d nu = -(h_x d m^- + h_theta)`, `d S = dH P^- H' + H dP^- H' + H P^- dH' + dR`,
+`d ell_t = -nu' S^-1 d nu - 1/2 tr(S^-1 dS) + 1/2 nu' S^-1 dS S^-1 nu`, and
+the same rules for the gain and the Joseph form.
+
+- Domain: `f`, `h`, both Jacobians and the objects `Q`, `R`, `m_0`, `P_0` written
+  with arithmetic and `admath`, positive-definite `S_t` at every step; a
+  missing reading contributes zero.
+- Meaning: the exact gradient (up to rounding) of the linearized
+  quasi-log-likelihood that the EKF computes, with the supplied Jacobians taken
+  as the program; not the derivative of the log-likelihood of the nonlinear
+  model. The Jacobian is differentiated as a function of the estimate, so
+  second derivatives of `f` and `h` enter. For a linear model it is the score
+  of [EQ-MEAS-DES-092]. Derived here: the chain rule applied to the program of
+  [EQ-FILT-EKF-001]; the dual-number evaluation is [EQ-FILT-KF-006].
+- Code: `filtering.ExtendedKalmanObjective`,
+  `filtering.ExtendedKalmanScoreResult`.
+- Source: derived here; forward-mode differentiation is classical
+  ([REF-GRIEWANK-WALTHER-2008, Chapter 3], classical, not read for this entry).
+  Experimental, no novelty is claimed.
+
 ### EQ-FILT-UKF-001 — Scaled unscented transform
 
 `lambda = alpha^2 (n + kappa) - n`; sigma points `chi_0 = m`,

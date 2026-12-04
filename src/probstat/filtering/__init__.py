@@ -43,6 +43,8 @@ Main entry points:
     covariances, the observation matrix or the control matrix depend on the
     step, and the ``controls`` keyword passes known control inputs to the
     likelihood, the score and the information.
+    ``ExtendedKalmanObjective``: exact score of the extended Kalman filter's
+    innovation objective by dual numbers through the recursion.
     ``nees_test``, ``nis_test``, ``innovation_whiteness_test``: chi-square
     consistency checks of a filter's covariance against its errors and
     innovations (``nees_test_from_filters`` and ``nis_test_from_filter``
@@ -142,6 +144,10 @@ from .extended import (
     unscented_transform,
     unscented_update,
 )
+from .extended_score import (
+    ExtendedKalmanObjective,
+    ExtendedKalmanScoreResult,
+)
 from .gaussian_mixture import (
     GaussianMixturePropagation,
     GaussianMixtureState,
@@ -214,6 +220,8 @@ __all__ = [
     "LORENZ96_STEP",
     "CovarianceRealismResult",
     "EMResult",
+    "ExtendedKalmanObjective",
+    "ExtendedKalmanScoreResult",
     "GaussianMixturePropagation",
     "GaussianMixtureState",
     "GaussianState",

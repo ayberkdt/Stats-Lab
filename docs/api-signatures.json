@@ -1399,6 +1399,8 @@
   "probstat.filtering": {
    "CovarianceRealismResult": {"kind": "class", "signature": "(count, dimension, squared_distances, scale_factor, scale_interval, confidence, test, p_value, ks_p_value, ad_p_value, shape_consistent, verdict, cvm_p_value=None)", "stability": "provisional"},
    "EMResult": {"kind": "class", "signature": "(model, log_likelihood_trace, iterations, converged, estimated)", "stability": "provisional"},
+   "ExtendedKalmanObjective": {"kind": "class", "signature": "(transition, observation, transition_jacobian, observation_jacobian, process_covariance, observation_covariance, initial_mean, initial_covariance, n_parameters, state_dimension, observation_dimension)", "stability": "experimental"},
+   "ExtendedKalmanScoreResult": {"kind": "class", "signature": "(log_likelihood, score, step_log_likelihoods, step_scores, filtered_means, method='dual-forward')", "stability": "experimental"},
    "GaussianMixturePropagation": {"kind": "class", "signature": "(mixture, nonlinearity, depths, levels, evaluations)", "stability": "provisional"},
    "GaussianMixtureState": {"kind": "class", "signature": "(weights, means, covariances)", "stability": "provisional"},
    "GaussianState": {"kind": "class", "signature": "(mean, covariance)", "stability": "provisional"},
@@ -3379,8 +3381,6 @@
    "PolynomialResponse": {"kind": "class", "signature": "(coefficients, valid_range)", "stability": "experimental"},
    "PooledEstimate": {"kind": "class", "signature": "(m, estimate, within, between, total, relative_increase, missing_information, df_rubin, df_adjusted)", "stability": "experimental"},
    "PooledStatisticTest": {"kind": "class", "signature": "(statistic, k, m, mean_statistic, relative_increase, df_numerator, df_denominator, p_value)", "stability": "experimental"},
-   "PositiveCubatureMoments": {"kind": "class", "signature": "(mean, covariance, cross_covariance, points)", "stability": "experimental"},
-   "PositiveRule": {"kind": "class", "signature": "(points, weights, degree, construction, residual, max_radius)", "stability": "experimental"},
    "PosixTimeZone": {"kind": "class", "signature": "(std_name, std_offset, dst_name=None, dst_offset=None, start=None, end=None)", "stability": "experimental"},
    "PosteriorMoments": {"kind": "class", "signature": "(mean, covariance, ess, mean_mcse)", "stability": "experimental"},
    "PosteriorSensitivity": {"kind": "class", "signature": "(mean, covariance, dmean, dcovariance, dmean_mcse, dcovariance_mcse, direction_mean, ess)", "stability": "experimental"},
@@ -4192,10 +4192,6 @@
    "polynomial_degree_tests": {"kind": "function", "signature": "(x, z, max_degree, *, center=0.0)", "stability": "experimental"},
    "polynomial_model": {"kind": "function", "signature": "(degree)", "stability": "experimental"},
    "pool_chi_square_d2": {"kind": "function", "signature": "(statistics, k)", "stability": "experimental"},
-   "positive_cubature_expectation": {"kind": "function", "signature": "(g, mean, covariance, degree=5)", "stability": "experimental"},
-   "positive_cubature_transform": {"kind": "function", "signature": "(f, mean, covariance, degree=5)", "stability": "experimental"},
-   "positive_gaussian_rule": {"kind": "function", "signature": "(dimension, degree=5)", "stability": "experimental"},
-   "positive_rule_min_support": {"kind": "function", "signature": "(dimension, degree)", "stability": "experimental"},
    "posterior_mean_low_rank": {"kind": "function", "signature": "(forward, noise_covariance, prior_covariance, prior_mean=None)", "stability": "experimental"},
    "power_scaled_moments": {"kind": "function", "signature": "(points, log_prior, log_likelihood, *, prior_power=1.0, likelihood_power=1.0, weights=None)", "stability": "experimental"},
    "power_scaled_normal_posterior": {"kind": "function", "signature": "(*, prior_mean, prior_sd, noise_sd, observations, data_mean, power=1.0)", "stability": "experimental"},
@@ -4740,9 +4736,6 @@
    "EVENT_LOCATIONS": {"kind": "constant", "stability": "stable", "type": "tuple"},
    "EvaluatorGradientProvider": {"kind": "class", "signature": "(function, option='auto', *, finite_difference=None, step=None, exact_only=False)", "stability": "experimental"},
    "EventAdjointGradient": {"kind": "class", "signature": "(objective, gradient, initial_adjoint, event_time, event_state, event_rate, event_multiplier, steps, step, checkpoint_interval, smooth_steps, recomputed_steps, checkpoints_stored, peak_states_stored, rhs_evaluations, vjp_evaluations, event_evaluations, method='rk4', derivative_of='the located event of the discrete RK4 flow: root of g on the cubic Hermite interpolant of the event step, grid and event step held fixed')", "stability": "experimental"},
-   "EventResetAdjointGradient": {"kind": "class", "signature": "(objective, gradient, initial_adjoint, event_time, event_state, reset_state, final_state, event_rate, event_multiplier, reset_adjoint, steps_before, steps_after, step, step_after, checkpoint_interval, recomputed_steps, checkpoints_stored, peak_states_stored, rhs_evaluations, vjp_evaluations, event_evaluations, screening_steps, method='rk4', derivative_of='the located event of the discrete RK4 flow (Hermite locator), the reset map, and the discrete RK4 run of fixed step count to the final time with the step (T - t*)/N')", "stability": "experimental"},
-   "EventResetError": {"kind": "class", "signature": "(reason, message)", "stability": "experimental"},
-   "EventResetSensitivity": {"kind": "class", "signature": "(event_time, event_state, reset_state, final_state, time_sensitivity, event_state_sensitivity, reset_state_sensitivity, final_sensitivity, event_rate, steps_before, steps_after, step, step_after, rhs_evaluations, event_evaluations, screening_steps, method='rk4', derivative_of='the located event of the discrete RK4 flow (Hermite locator), the reset map, and the discrete RK4 run of fixed step count to the final time with the step (T - t*)/N')", "stability": "experimental"},
    "EventSensitivity": {"kind": "class", "signature": "(time, state, state_sensitivity, time_sensitivity, total_state_sensitivity, event_rate, steps, step, rhs_evaluations, jacobian_evaluations, event_evaluations, method='rk4', event_derivative='locator', derivative_of='the equation solved by the Hermite locator: theta-derivative and time slope of the cubic Hermite interpolant of the grid state')", "stability": "experimental"},
    "EventSolution": {"kind": "class", "signature": "(time, state, steps, evaluations, method, location, step, path=())", "stability": "stable"},
    "ExactOnlyProvider": {"kind": "class", "signature": "(provider)", "stability": "experimental"},
@@ -4775,7 +4768,6 @@
    "ReverseVariable": {"kind": "class", "signature": "()", "stability": "stable"},
    "Rk4AdjointProvider": {"kind": "class", "signature": "(rhs, y0, *, step, steps, **options)", "stability": "experimental"},
    "Rk4EventAdjointProvider": {"kind": "class", "signature": "(rhs, event, cost, y0, *, step, **options)", "stability": "experimental"},
-   "Rk4EventResetAdjointProvider": {"kind": "class", "signature": "(rhs, event, reset, cost, y0, *, step, final_time, **options)", "stability": "experimental"},
    "SingularSystemError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "UnresolvedEventError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "admath": {"kind": "class", "signature": "()", "stability": "stable"},
@@ -4823,8 +4815,6 @@
    "reverse_value_gradient_and_hessian": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
    "rk4_adjoint_gradient": {"kind": "function", "signature": "(rhs, theta, y0, *, step, steps, t0=0.0, terminal_cost=None, running_cost=None, observations=None, observation_map=None, observation_weights=None, initial_sensitivity=None, vjp_y=None, vjp_theta=None, checkpoint_interval=1)", "stability": "experimental"},
    "rk4_event_adjoint_gradient": {"kind": "function", "signature": "(rhs, event, cost, theta, y0, *, step, max_steps=1000000, t0=0.0, initial_sensitivity=None, vjp_y=None, vjp_theta=None, event_gradient=None, transversality_tolerance=1e-06, grazing_tolerance=1e-06, checkpoint_interval=1)", "stability": "experimental"},
-   "rk4_event_reset_adjoint_gradient": {"kind": "function", "signature": "(rhs, event, reset, cost, theta, y0, *, step, final_time, t0=0.0, initial_sensitivity=None, after_steps=None, transversality_tolerance=1e-06, grazing_tolerance=1e-06, horizon_margin=1e-06, max_steps=1000000, checkpoint_interval=1)", "stability": "experimental"},
-   "rk4_event_reset_sensitivity": {"kind": "function", "signature": "(rhs, event, reset, theta, y0, *, step, final_time, t0=0.0, initial_sensitivity=None, after_steps=None, transversality_tolerance=1e-06, grazing_tolerance=1e-06, horizon_margin=1e-06, max_steps=1000000)", "stability": "experimental"},
    "rk4_event_sensitivity": {"kind": "function", "signature": "(rhs, event, theta, y0, *, step, t0=0.0, initial_sensitivity=None, jacobian_y=None, jacobian_theta=None, event_gradient=None, event_derivative='locator', transversality_tolerance=1e-06, grazing_tolerance=1e-06, max_steps=1000000)", "stability": "experimental"},
    "rk4_state_sensitivity": {"kind": "function", "signature": "(rhs, theta, y0, *, step, steps, t0=0.0, initial_sensitivity=None, jacobian_y=None, jacobian_theta=None)", "stability": "experimental"},
    "sinh_sinh": {"kind": "function", "signature": "(function, *, abs_tol=0.0, rel_tol=1e-10, max_level=9)", "stability": "stable"},
@@ -6617,6 +6607,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6534,
+ "public_names": 6530,
  "schema": 1
 }
