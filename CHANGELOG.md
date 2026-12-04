@@ -2383,6 +2383,33 @@ the mathematics re-derived.
   So `2^d + 2d` is the exact minimum for sign- and permutation-closed positive
   Gaussian rules of degree four or five.
 
+### Added (directional positive cubature for orbits, ADR-0395)
+
+- **Directional positive Gaussian cubature** (experimental,
+  `probstat.measurement.directional_gaussian_rule`,
+  `directional_cubature_transform`, `DirectionalRule`; [EQ-MEAS-FUS-156]).
+  `m` Gauss-Hermite points along one whitened direction times a positive
+  degree-3, 5 or 7 rule on the orthogonal complement; every weight positive;
+  exact for `p(u'z) q(B'z)` with `deg p <= 2m - 1` and `deg q` up to the
+  complement degree.
+- **Orbit uncertainty propagation along the semi-major-axis direction**
+  (experimental, `probstat.aerospace.semi_major_axis_gradient`,
+  `orbital_cubature_transform`; [EQ-AERO-ORBUQ-001]).
+  - *Gain.* In the benchmark (LEO, two-body and J2), once the along-track
+    drift exceeds about 0.3 rad the mean error is 3 to 5 orders of magnitude
+    below the best isotropic rule with fewer points (J2, 100 periods: 1.7e-8
+    with 150 points against 7.0e-5 with 429).
+  - *Loss.* At small drift the classical degree-7 and degree-9 rules are more
+    accurate; a degree-3 complement caps the accuracy near 1e-8 to 1e-6.
+  - *Warning.* The propagated moments must not be fed into a Gaussian 2-D
+    collision-probability formula: that underestimated Pc by factors of 3.4
+    to 370, while the linearized covariance agreed with Monte Carlo within
+    3.1%.
+- `benchmarks/orbital_directional_cubature.py` with
+  `benchmarks/results/orbital_directional_cubature.json`, and the note
+  `docs/research/orbital-directional-cubature/README.md` (measurements,
+  literature register, failed experiments).
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0382)
 
 - **Independent acceptance fixtures** (ADR-0342).

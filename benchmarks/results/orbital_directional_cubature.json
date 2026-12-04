@@ -1,0 +1,574 @@
+{
+  "environment": {
+    "python": "3.12.1",
+    "numpy": "2.2.6",
+    "machine": "AMD64",
+    "system": "Windows"
+  },
+  "rk4_step_check_km": 0.0028234792193870817,
+  "moments": [
+    {
+      "dynamics": "two-body",
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 100,
+      "drift_sd_rad": 0.3730190230038344,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 1.2196136579099328e-11,
+        "cov_error": 3.374276443344969e-14
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.016368457059020937,
+        "cov_error": 0.0012081248875128096,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.2691181312359083,
+          "cov_error": 0.09404700844593664
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.009867952580052068,
+          "cov_error": 0.0027611251647595403
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.0005602647019607976,
+          "cov_error": 0.00016309242956755822
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.0004560335468108685,
+          "cov_error": 0.00013582266441894373
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 6.379225007050273e-05,
+          "cov_error": 1.688575986576055e-05
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 1.0080148338063918e-07,
+          "cov_error": 3.2995365095347156e-08
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 1.3953489305760307e-08,
+          "cov_error": 1.3377957064818293e-08
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.3954628205763259e-08,
+          "cov_error": 1.3377743813649031e-08
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 1.8386293924068865e-11,
+          "cov_error": 2.837988293602269e-13
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 9.474522467963478e-12,
+          "cov_error": 1.6855928856082996e-13
+        }
+      ],
+      "seconds": 0.3520358000005217
+    },
+    {
+      "dynamics": "two-body",
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 300,
+      "drift_sd_rad": 1.1190570690115034,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 4.160834969006157e-12,
+        "cov_error": 9.060236751283246e-14
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.020909939475584914,
+        "cov_error": 0.01300958309739513,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.7400716991839364,
+          "cov_error": 0.5327783933236138
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.24982307322880812,
+          "cov_error": 0.17927053180203403
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.0800130861424382,
+          "cov_error": 0.05872426202815617
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.09602619963475371,
+          "cov_error": 0.07047629108269164
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 0.0625432739766131,
+          "cov_error": 0.04475510623766297
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 0.00519765899865332,
+          "cov_error": 0.003176344760379799
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 8.34099017225265e-07,
+          "cov_error": 2.9490034264856693e-07
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.5961502685159337e-08,
+          "cov_error": 7.976646343353905e-09
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 8.363079826047229e-07,
+          "cov_error": 2.9788419917361666e-07
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 2.5922811031257146e-12,
+          "cov_error": 5.315439644865366e-13
+        }
+      ],
+      "seconds": 0.22318780000023253
+    },
+    {
+      "dynamics": "two-body",
+      "sigma_position_km": 10.0,
+      "sigma_velocity_km_s": 0.01,
+      "periods": 20,
+      "drift_sd_rad": 0.7460380460076687,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 5.893085181343699e-13,
+        "cov_error": 2.214393740964906e-15
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.027072947179516915,
+        "cov_error": 0.018676009832269594,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.23194191902536523,
+          "cov_error": 0.333259053160527
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.04485559944559699,
+          "cov_error": 0.04359563364482863
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.00823021175681474,
+          "cov_error": 0.00830572734937992
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.008377673729863063,
+          "cov_error": 0.008330784697851468
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 0.004184489867808375,
+          "cov_error": 0.003117338190689736
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 0.00016180404855719146,
+          "cov_error": 7.1015783982665e-05
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 1.654207965420701e-06,
+          "cov_error": 9.951627498054528e-07
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.6541081613018265e-06,
+          "cov_error": 9.952570115925021e-07
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 2.389225881356586e-09,
+          "cov_error": 7.320048794679286e-10
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 9.427039514239729e-10,
+          "cov_error": 1.7279869176835658e-10
+        }
+      ],
+      "seconds": 0.19798229999832984
+    },
+    {
+      "dynamics": "j2",
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 100,
+      "drift_sd_rad": 0.3730190230038344,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 7.12108814950361e-12,
+        "cov_error": 2.3510208674889766e-12
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.015012133519903006,
+        "cov_error": 0.01286139263990947,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.2125686299984125,
+          "cov_error": 0.0940335174146155
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.006432404880451269,
+          "cov_error": 0.002746559145280215
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.000291693074177191,
+          "cov_error": 0.00015763050552920757
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.0002468738470026768,
+          "cov_error": 0.0001307579096802929
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 6.955361619228352e-05,
+          "cov_error": 1.5015390175866625e-05
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 5.471230141940464e-07,
+          "cov_error": 2.0692913143683285e-08
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 1.7302876119742132e-08,
+          "cov_error": 1.3411262345295968e-08
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.729529266964009e-08,
+          "cov_error": 1.3402863066375012e-08
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 1.3496835705961033e-11,
+          "cov_error": 4.736048100501471e-12
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 1.0619547284669749e-11,
+          "cov_error": 1.5444940635056888e-12
+        }
+      ],
+      "seconds": 458.6045329999997
+    },
+    {
+      "dynamics": "j2",
+      "sigma_position_km": 10.0,
+      "sigma_velocity_km_s": 0.01,
+      "periods": 20,
+      "drift_sd_rad": 0.7460380460076687,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 2.857589529914693e-13,
+        "cov_error": 2.0093324612419873e-13
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.01999298975718848,
+        "cov_error": 0.01876327340904921,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.22662451348396062,
+          "cov_error": 0.3340858344562662
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.048960739799824834,
+          "cov_error": 0.043822640501456116
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.01115745735289967,
+          "cov_error": 0.008320600321558201
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.01210896880371556,
+          "cov_error": 0.008344769735300945
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 0.00668554187585331,
+          "cov_error": 0.0031039595309239653
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 0.0004007040996859298,
+          "cov_error": 8.02229937007426e-05
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 1.760057826608929e-06,
+          "cov_error": 9.963874968772367e-07
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.7621699899310028e-06,
+          "cov_error": 9.967218905613886e-07
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 1.5635589297136875e-08,
+          "cov_error": 2.417075107085456e-09
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 1.108016638397127e-09,
+          "cov_error": 1.7315048699038635e-10
+        }
+      ],
+      "seconds": 85.9909215000007
+    },
+    {
+      "dynamics": "j2",
+      "sigma_position_km": 3.0,
+      "sigma_velocity_km_s": 0.003,
+      "periods": 100,
+      "drift_sd_rad": 1.1190570690115031,
+      "reference": "directional-91-7",
+      "reference_vs_check": {
+        "mean_error": 5.562705281052055e-12,
+        "cov_error": 2.9330590942959458e-12
+      },
+      "monte_carlo": {
+        "samples": 20000,
+        "mean_error": 0.012943462323724942,
+        "cov_error": 0.007533361198862528,
+        "mean_standard_error": 0.017320508075688773
+      },
+      "rules": [
+        {
+          "rule": "positive-3",
+          "points": 12,
+          "mean_error": 0.6787792890327048,
+          "cov_error": 0.534482837560929
+        },
+        {
+          "rule": "positive-5",
+          "points": 44,
+          "mean_error": 0.2546000650350525,
+          "cov_error": 0.179963415116858
+        },
+        {
+          "rule": "positive-7",
+          "points": 137,
+          "mean_error": 0.0865001487560096,
+          "cov_error": 0.05902263350730206
+        },
+        {
+          "rule": "symmetric-7",
+          "points": 244,
+          "mean_error": 0.10130111904720968,
+          "cov_error": 0.07076105029524996
+        },
+        {
+          "rule": "symmetric-9",
+          "points": 429,
+          "mean_error": 0.06677689073608033,
+          "cov_error": 0.044707445532146436
+        },
+        {
+          "rule": "directional-7-3",
+          "points": 70,
+          "mean_error": 0.009920293400155296,
+          "cov_error": 0.0029605998886433134
+        },
+        {
+          "rule": "directional-15-3",
+          "points": 150,
+          "mean_error": 1.4304231475790325e-05,
+          "cov_error": 9.88409691981633e-07
+        },
+        {
+          "rule": "directional-31-3",
+          "points": 310,
+          "mean_error": 1.6186441496527517e-07,
+          "cov_error": 7.189804473090136e-08
+        },
+        {
+          "rule": "directional-15-5",
+          "points": 630,
+          "mean_error": 1.4252668153614203e-05,
+          "cov_error": 9.599241404040873e-07
+        },
+        {
+          "rule": "directional-31-5",
+          "points": 1302,
+          "mean_error": 2.9655441688601263e-10,
+          "cov_error": 1.6287617697095133e-11
+        }
+      ],
+      "seconds": 502.75947199999973
+    }
+  ],
+  "collision_probability": [
+    {
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 5,
+      "crossing_deg": 90.0,
+      "hard_body_radius_m": 502.30509957255873,
+      "monte_carlo": {
+        "pc": 0.001931,
+        "standard_error": 4.3900697477375006e-05,
+        "samples": 1000000,
+        "hits": 1931
+      },
+      "linear_pc": 0.0018711106964602992,
+      "exact_moment_gaussian_pc": 0.00057502767245394
+    },
+    {
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 50,
+      "crossing_deg": 90.0,
+      "hard_body_radius_m": 1588.3293919645114,
+      "monte_carlo": {
+        "pc": 0.001222,
+        "standard_error": 3.4935751258560335e-05,
+        "samples": 1000000,
+        "hits": 1222
+      },
+      "linear_pc": 0.0012098729552165832,
+      "exact_moment_gaussian_pc": 6.134485047766881e-06
+    },
+    {
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 50,
+      "crossing_deg": 175.0,
+      "hard_body_radius_m": 394.5565746024756,
+      "monte_carlo": {
+        "pc": 0.001887,
+        "standard_error": 4.339860862977061e-05,
+        "samples": 1000000,
+        "hits": 1887
+      },
+      "linear_pc": 0.001918429032715755,
+      "exact_moment_gaussian_pc": 6.135318485272717e-06
+    },
+    {
+      "sigma_position_km": 1.0,
+      "sigma_velocity_km_s": 0.001,
+      "periods": 50,
+      "crossing_deg": 10.0,
+      "hard_body_radius_m": 1885.254773433948,
+      "monte_carlo": {
+        "pc": 0.001046,
+        "standard_error": 3.232500400618691e-05,
+        "samples": 1000000,
+        "hits": 1046
+      },
+      "linear_pc": 0.0010602057478965958,
+      "exact_moment_gaussian_pc": 6.1662772160002915e-06
+    },
+    {
+      "sigma_position_km": 10.0,
+      "sigma_velocity_km_s": 0.01,
+      "periods": 20,
+      "crossing_deg": 175.0,
+      "hard_body_radius_m": 2000.0,
+      "monte_carlo": {
+        "pc": 0.00125,
+        "standard_error": 3.5333235062756425e-05,
+        "samples": 1000000,
+        "hits": 1250
+      },
+      "linear_pc": 0.0012686481366489906,
+      "exact_moment_gaussian_pc": 3.3297180800018885e-06
+    }
+  ]
+}

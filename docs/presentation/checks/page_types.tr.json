@@ -235,7 +235,7 @@
     "adimlar": [
      {
       "ad": "Atıf",
-      "cumle": "1.150+ kaynak; her işlevin belge dizesi kaynak anahtarını adlandırıyor."
+      "cumle": "1.200+ kaynak; her işlevin belge dizesi kaynak anahtarını adlandırıyor."
      },
      {
       "ad": "Kayıt",
@@ -243,7 +243,7 @@
      },
      {
       "ad": "Sınama",
-      "cumle": "14.800+ sınama: kapalı biçimler, sayım ve Monte Carlo hata sınırları."
+      "cumle": "14.900+ sınama: kapalı biçimler, sayım ve Monte Carlo hata sınırları."
      },
      {
       "ad": "Figür denetimi",
