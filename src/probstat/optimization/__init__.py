@@ -82,12 +82,20 @@ References:
 """
 
 from .bounds import BoxTransform
+from .box_active_set import (
+    BoxKKTReport,
+    BoxResult,
+    box_kkt_report,
+    minimize_box_projected,
+    projected_gradient_residual,
+)
 from .finite_differences import (
     central_gradient,
     central_hessian,
     central_jacobian,
     forward_gradient,
 )
+from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
 from .multistart import multi_start
 from .nelder_mead import minimize_nelder_mead
 from .nonlinear_least_squares import gauss_newton_covariance, least_squares
@@ -153,12 +161,16 @@ __all__ = [
     "prox_pointwise_l2",
     "soft_threshold",
     "AdamResult",
+    "BoxKKTReport",
+    "BoxResult",
     "BoxTransform",
+    "LBFGSResult",
     "MultiStartResult",
     "LeastSquaresResult",
     "OptimizationResult",
     "RootResult",
     "adam_minimize",
+    "box_kkt_report",
     "brent_root",
     "central_gradient",
     "central_hessian",
@@ -167,6 +179,10 @@ __all__ = [
     "gauss_newton_covariance",
     "least_squares",
     "minimize_bfgs",
+    "minimize_box_projected",
+    "minimize_lbfgs",
     "minimize_nelder_mead",
     "multi_start",
+    "projected_gradient_residual",
+    "two_loop_direction",
 ]

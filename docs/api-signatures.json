@@ -4830,7 +4830,10 @@
   "probstat.optimization": {
    "ADMMResult": {"kind": "class", "signature": "(solution, split, scaled_dual, objective, objective_history, primal_residual_norm, dual_residual_norm, primal_residual_history, dual_residual_history, iterations, stop_reason, converged, rho, rho_updates, operator_counts)", "stability": "stable"},
    "AdamResult": {"kind": "class", "signature": "(x, final_iterate, losses, iterations, gradient_evaluations, averaged_over)", "stability": "stable"},
+   "BoxKKTReport": {"kind": "class", "signature": "(lower_multipliers, upper_multipliers, at_lower, at_upper, free, stationarity_violation, sign_violation, bound_violation, projected_gradient_norm, tolerance, satisfied)", "stability": "experimental"},
+   "BoxResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message, gradient, stop_reason, status, function_evaluations, gradient_evaluations, cauchy_backtracks, subspace_steps, history_size, kkt)", "stability": "experimental"},
    "BoxTransform": {"kind": "class", "signature": "(lower, upper)", "stability": "stable"},
+   "LBFGSResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message, gradient, stop_reason, status, function_evaluations, gradient_evaluations, history_size, skipped_updates, damped_updates)", "stability": "experimental"},
    "LeastSquaresResult": {"kind": "class", "signature": "(x, residuals, cost, jacobian, iterations, evaluations, converged, message)", "stability": "stable"},
    "MultiStartResult": {"kind": "class", "signature": "(best, runs, starts, seed)", "stability": "stable"},
    "OptimizationResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message)", "stability": "stable"},
@@ -4843,6 +4846,7 @@
    "TrustRegionResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, attempts, converged, stop_reason, radius, history, objective_evaluations, gradient_evaluations, hessian_actions, inner_iterations)", "stability": "stable"},
    "adam_minimize": {"kind": "function", "signature": "(objective, x0, *, iterations=1000, learning_rate=0.01, beta1=0.9, beta2=0.999, epsilon=1e-08, tail_fraction=0.0, seed=0)", "stability": "stable"},
    "admm": {"kind": "function", "signature": "(operator, x_update, prox_split, initial, *, rho=1.0, objective=None, tolerance_absolute=1e-08, tolerance_relative=1e-06, adapt_rho=False, adapt_threshold=10.0, adapt_factor=2.0, max_rho_updates=20, max_iterations=1000)", "stability": "stable"},
+   "box_kkt_report": {"kind": "function", "signature": "(x, gradient, lower, upper, *, tolerance=1e-08, bound_tolerance=0.0)", "stability": "experimental"},
    "brent_root": {"kind": "function", "signature": "(function, lower, upper, *, tolerance=1e-12, max_iterations=200)", "stability": "stable"},
    "central_gradient": {"kind": "function", "signature": "(function, x, *, relative_step=None, step=None, typical_scale=None)", "stability": "stable"},
    "central_hessian": {"kind": "function", "signature": "(function, x, *, relative_step=0.0001, typical_scale=None)", "stability": "stable"},
@@ -4853,6 +4857,8 @@
    "ista": {"kind": "function", "signature": "(smooth_value, smooth_gradient, nonsmooth_value, prox, initial, *, lipschitz=None, initial_step=1.0, backtrack_factor=0.5, max_backtracks=60, tolerance=1e-08, max_iterations=1000)", "stability": "stable"},
    "least_squares": {"kind": "function", "signature": "(residual, x0, *, jacobian=None, tolerance=1e-10, max_iterations=200)", "stability": "stable"},
    "minimize_bfgs": {"kind": "function", "signature": "(function, x0, *, gradient=None, gradient_tolerance=1e-08, max_iterations=500, step_tolerance=None, bounds=None, typical_scale=None)", "stability": "stable"},
+   "minimize_box_projected": {"kind": "function", "signature": "(function, gradient, x0, lower, upper, *, memory=5, gradient_tolerance=1e-08, max_iterations=500, max_function_evaluations=None)", "stability": "experimental"},
+   "minimize_lbfgs": {"kind": "function", "signature": "(function, gradient, x0, *, memory=10, gradient_tolerance=1e-08, max_iterations=500, max_function_evaluations=None, curvature='skip')", "stability": "experimental"},
    "minimize_nelder_mead": {"kind": "function", "signature": "(function, x0, *, initial_step=0.1, tolerance=1e-10, max_evaluations=20000, bounds=None)", "stability": "stable"},
    "multi_start": {"kind": "function", "signature": "(function, bounds, *, starts=10, seed=None, method='bfgs', x0=None, gradient=None, bounded=True, **options)", "stability": "stable"},
    "primal_dual_hybrid_gradient": {"kind": "function", "signature": "(operator, prox_primal, prox_dual, initial, *, operator_norm_bound, tau=None, sigma=None, step_safety=0.99, theta=1.0, initial_dual=None, objective=None, tolerance_absolute=1e-08, tolerance_relative=1e-06, max_iterations=10000)", "stability": "stable"},
@@ -4860,6 +4866,7 @@
    "project_l2_ball": {"kind": "function", "signature": "(vector, radius)", "stability": "stable"},
    "project_linf_ball": {"kind": "function", "signature": "(vector, radius)", "stability": "stable"},
    "project_pointwise_l2_ball": {"kind": "function", "signature": "(vector, radius, *, components=2)", "stability": "stable"},
+   "projected_gradient_residual": {"kind": "function", "signature": "(x, gradient, lower, upper, *, step=1.0)", "stability": "experimental"},
    "prox_elastic_net": {"kind": "function", "signature": "(vector, step, *, l1=0.0, l2=0.0, weights=None)", "stability": "stable"},
    "prox_group_l2": {"kind": "function", "signature": "(vector, step, groups, *, weights=None)", "stability": "stable"},
    "prox_l1": {"kind": "function", "signature": "(vector, step, *, weights=None, center=None, lower=None, upper=None)", "stability": "stable"},
@@ -4867,7 +4874,8 @@
    "prox_pointwise_l2": {"kind": "function", "signature": "(vector, step, *, components=2, weights=None)", "stability": "stable"},
    "soft_threshold": {"kind": "function", "signature": "(vector, threshold)", "stability": "stable"},
    "steihaug_cg": {"kind": "function", "signature": "(gradient, hessian_action, radius, *, tolerance, max_iterations=None)", "stability": "stable"},
-   "trust_region_newton_cg": {"kind": "function", "signature": "(objective, gradient, hessian_action, initial, *, radius=1.0, max_radius=1000.0, eta=0.1, gradient_tolerance=1e-08, max_iterations=200, inner_tolerance=0.5, forcing='superlinear', inner_max_iterations=None, minimum_radius=1e-14)", "stability": "stable"}
+   "trust_region_newton_cg": {"kind": "function", "signature": "(objective, gradient, hessian_action, initial, *, radius=1.0, max_radius=1000.0, eta=0.1, gradient_tolerance=1e-08, max_iterations=200, inner_tolerance=0.5, forcing='superlinear', inner_max_iterations=None, minimum_radius=1e-14)", "stability": "stable"},
+   "two_loop_direction": {"kind": "function", "signature": "(vector, pairs, *, scale=None)", "stability": "experimental"}
   },
   "probstat.probability": {
    "BERRY_ESSEEN_CONSTANT": {"kind": "constant", "stability": "stable", "type": "float"},
@@ -6605,6 +6613,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6536,
  "schema": 1
 }
