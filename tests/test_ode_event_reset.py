@@ -11,7 +11,7 @@ Expected values come from routes that do not use the code under test:
   is measured separately, on a ladder of steps);
 - a complex-step derivative of an independent implementation of the whole
   discrete object (own RK4, own Hermite cubic, real bisection followed by
-  complex secant steps for the root, own reset and own post-reset RK4 with the
+  complex Newton steps for the root, own reset and own post-reset RK4 with the
   step ``(T - t*)/N``), which is the derivative of the discrete object to
   rounding and shares no code with the module;
 - central differences of the same discrete objective, built from
@@ -35,8 +35,6 @@ import unittest
 from collections.abc import Callable, Sequence
 from types import SimpleNamespace
 from typing import Any
-
-from test_ode_event_sensitivity import slope
 
 from probstat.numerics import (
     EventResetAdjointGradient,
@@ -172,13 +170,14 @@ def reference_run(
     h: float,
     final_time: float,
     after: int | None = None,
+    t0: float = 0.0,
 ) -> tuple[Any, list[Any], list[Any], int]:
     """Return ``(t*, x^-, x(T), N)`` of the discrete object, complex capable.
 
     Own RK4 until the real part of ``g`` is not positive, own cubic Hermite
     interpolant, a real bisection of the real part of ``g`` on it followed by
-    complex secant steps for the root, the reset, and ``N`` own RK4 steps of
-    size ``(T - t*)/N`` after it. Nothing here uses ``probstat``.
+    complex Newton steps (fixed real slope) for the root, the reset, and ``N``
+    own RK4 steps of size ``(T - t*)/N`` after it. Nothing here uses ``probstat``.
 
     References:
         [EQ-NUM-ODE-001], [EQ-NUM-ODE-002], [EQ-NUM-ODE-010]. The discrete
@@ -187,10 +186,10 @@ def reference_run(
     """
     th = list(theta)
     x = [complex(v) for v in model.y0(th)]
-    f_old = list(model.rhs(0.0, x, th))
+    f_old = list(model.rhs(t0, x, th))
     n = 0
     while True:
-        t = n * h
+        t = t0 + n * h
         x_new = rk4_step(model.rhs, t, x, h, th)
         f_new = list(model.rhs(t + h, x_new, th))
         n += 1
@@ -218,15 +217,13 @@ def reference_run(
             lo = mid
         else:
             hi = mid
-    s0, s1 = complex(lo), complex(lo + 1e-7)
-    g0, g1 = on_cubic(s0), on_cubic(s1)
-    for _ in range(60):
-        if g1 == g0:
-            break
-        s2 = s1 - g1 * (s1 - s0) / (g1 - g0)
-        s0, g0, s1, g1 = s1, g1, s2, on_cubic(s2)
-        if abs(s1 - s0) < 1e-17:
-            break
+    # Complex Newton with a fixed real slope (a central difference of the real
+    # part): the fixed point is the exact complex root, whatever the slope.
+    delta = 1e-6
+    slope_g = (on_cubic(lo + delta).real - on_cubic(lo - delta).real) / (2 * delta)
+    s1 = complex(lo)
+    for _ in range(14):
+        s1 = s1 - on_cubic(s1) / slope_g
     time = t + s1 * h
     h00 = 2 * s1**3 - 3 * s1**2 + 1
     h10 = s1**3 - 2 * s1**2 + s1
@@ -252,6 +249,7 @@ def complex_gradient(
     h: float,
     final_time: float,
     after: int | None = None,
+    t0: float = 0.0,
 ) -> tuple[float, list[float], list[float], list[list[float]]]:
     """Return ``J``, ``dJ/dtheta``, ``dt*/dtheta`` and ``dx(T)/dtheta``.
 
@@ -268,7 +266,7 @@ def complex_gradient(
     value = 0.0
     for j in range(p):
         th = [complex(v, EPS if k == j else 0.0) for k, v in enumerate(theta)]
-        time, _, state, _ = reference_run(model, th, h, final_time, after)
+        time, _, state, _ = reference_run(model, th, h, final_time, after, t0)
         j_value = model.cost(state, th)
         value = j_value.real
         grads.append(j_value.imag / EPS)
@@ -662,14 +660,14 @@ class TestHybridModel(unittest.TestCase):
             oracle, HYBRID_THETA, self.H, self.T, record.steps_after
         )
         for j in range(4):
-            self.assertTrue(close(record.time_sensitivity[j], dts[j], 1e-9))
+            self.assertTrue(close(record.time_sensitivity[j], dts[j], 1e-13))
             for i in range(2):
                 self.assertTrue(
-                    close(record.final_sensitivity[i][j], columns[i][j], 1e-9)
+                    close(record.final_sensitivity[i][j], columns[i][j], 1e-13)
                 )
         chained = forward_gradient(library, record, HYBRID_THETA)
         for a, b in zip(chained, grads, strict=True):
-            self.assertTrue(close(a, b, 1e-9))
+            self.assertTrue(close(a, b, 1e-13))
 
     def test_reverse_against_the_complex_step_oracle(self) -> None:
         """The reverse gradient equals the derivative of the discrete object."""
@@ -679,16 +677,33 @@ class TestHybridModel(unittest.TestCase):
         value, grads, _, _ = complex_gradient(
             oracle, HYBRID_THETA, self.H, self.T, record.steps_after
         )
-        self.assertTrue(close(record.objective, value, 1e-12))
+        self.assertTrue(close(record.objective, value, 1e-13))
         for a, b in zip(record.gradient, grads, strict=True):
-            self.assertTrue(close(a, b, 1e-9))
+            self.assertTrue(close(a, b, 1e-13))
         time, minus, state, count = reference_run(
             oracle, HYBRID_THETA, self.H, self.T, record.steps_after
         )
         self.assertEqual(count, record.steps_after)
-        self.assertTrue(close(record.event_time, time.real, 1e-12))
+        self.assertTrue(close(record.event_time, time.real, 1e-13))
         for a, b in zip(record.final_state, state, strict=True):
-            self.assertTrue(close(a, b.real, 1e-11))
+            self.assertTrue(close(a, b.real, 1e-13))
+
+    def test_a_nonzero_start_time(self) -> None:
+        """With ``t0 = 0.37`` both routes equal the oracle started at ``t0``."""
+        library = hybrid_model(admath)
+        oracle = hybrid_model(cmath)
+        t0 = 0.37
+        final_time = 3.1
+        forward = library_forward(library, HYBRID_THETA, self.H, final_time, t0=t0)
+        reverse = library_gradient(library, HYBRID_THETA, self.H, final_time, t0=t0)
+        _, grads, dts, _ = complex_gradient(
+            oracle, HYBRID_THETA, self.H, final_time, forward.steps_after, t0
+        )
+        for a, b in zip(reverse.gradient, grads, strict=True):
+            self.assertTrue(close(a, b, 1e-13))
+        for a, b in zip(forward.time_sensitivity, dts, strict=True):
+            self.assertTrue(close(a, b, 1e-13))
+        self.assertGreater(forward.event_time, t0)
 
     def test_forward_equals_reverse(self) -> None:
         """The two modes agree to near rounding."""
@@ -697,7 +712,7 @@ class TestHybridModel(unittest.TestCase):
         reverse = library_gradient(model, HYBRID_THETA, self.H, self.T)
         chained = forward_gradient(model, forward, HYBRID_THETA)
         for a, b in zip(chained, reverse.gradient, strict=True):
-            self.assertTrue(close(a, b, 1e-10))
+            self.assertTrue(close(a, b, 1e-13))
         self.assertEqual(forward.event_time, reverse.event_time)
         self.assertEqual(forward.reset_state, reverse.reset_state)
 
@@ -707,10 +722,10 @@ class TestHybridModel(unittest.TestCase):
         plain = hybrid_model(math)
         record = library_gradient(model, HYBRID_THETA, self.H, self.T)
         reference = central_difference(
-            lambda th: float_objective(plain, th, self.H, self.T), HYBRID_THETA, 1e-6
+            lambda th: float_objective(plain, th, self.H, self.T), HYBRID_THETA, 1e-5
         )
         for a, b in zip(record.gradient, reference, strict=True):
-            self.assertTrue(close(a, b, 1e-6))
+            self.assertTrue(close(a, b, 1e-9))
 
     def test_gradient_is_bitwise_independent_of_the_checkpoint_interval(self) -> None:
         """Checkpoint intervals change the counts, not the numbers."""
@@ -778,40 +793,37 @@ class TestDiscretisationError(unittest.TestCase):
 
         return objective(DRAG_THETA).real, exact_gradient(objective, DRAG_THETA)
 
-    def test_error_against_the_exact_flow_shrinks_with_the_step(self) -> None:
-        """The error of ``J`` and of its gradient falls with the step.
+    def test_orders_against_the_exact_flow(self) -> None:
+        """``J`` is fourth order and its gradient third order, with a constant.
 
         The discrete gradient is not the gradient of the exact flow: it differs
-        by the discretisation error. The ladder pins the order that is
-        measured: the objective is limited by the order of RK4 and of the
-        Hermite cubic for the event state, the gradient by the third-order
-        time slope of the cubic (as for the event alone).
+        by the discretisation error. ``J`` follows the order of RK4 and of the
+        Hermite cubic; the gradient is limited to third order by the time slope
+        of the cubic, with a constant that oscillates with the fraction of the
+        step at which ``t*`` falls. A least-squares slope over a few steps
+        mixes the two and is not quoted; the ratios ``err_J / h^4`` and
+        ``err_grad / h^3`` are bounded over a ladder, and ``err_grad / h^4``
+        grows (the gradient is not fourth order).
         """
         model = drag_model(admath)
         value, gradient = self.exact()
-        steps = [0.1, 0.05, 0.025, 0.0125]
-        value_errors = []
-        gradient_errors = []
+        steps = [0.1, 0.07, 0.05, 0.035, 0.025, 0.0175, 0.0125, 0.00875, 0.00625]
+        ratio_value = []
+        ratio_gradient = []
+        ratio_gradient_4 = []
         for h in steps:
             record = library_gradient(model, DRAG_THETA, h, self.T)
-            value_errors.append(abs(record.objective - value))
-            gradient_errors.append(
-                max(abs(a - b) for a, b in zip(record.gradient, gradient, strict=True))
+            error_j = abs(record.objective - value)
+            error_g = max(
+                abs(a - b) for a, b in zip(record.gradient, gradient, strict=True)
             )
-        self.assertTrue(
-            all(
-                b < a
-                for a, b in zip(gradient_errors, gradient_errors[1:], strict=False)
-            )
-        )
-        self.assertLess(gradient_errors[-1], 1e-4)
-        self.assertLess(value_errors[-1], 1e-6)
-        order = slope(steps, gradient_errors)
-        self.assertGreater(order, 2.5)
-        self.assertLess(order, 5.0)
-        self.assertGreater(slope(steps, value_errors), 2.5)
-        # The discrete gradient is not the exact one at a finite step.
-        self.assertGreater(gradient_errors[0], 1e-7)
+            ratio_value.append(error_j / h**4)
+            ratio_gradient.append(error_g / h**3)
+            ratio_gradient_4.append(error_g / h**4)
+        # Measured: err_J/h^4 in [4.4e-3, 1.2e-2], err_grad/h^3 in [5.5e-4, 6.3e-3].
+        self.assertTrue(all(1e-3 < r < 3e-2 for r in ratio_value))
+        self.assertTrue(all(1e-4 < r < 2e-2 for r in ratio_gradient))
+        self.assertGreater(ratio_gradient_4[-1], 2.0 * ratio_gradient_4[0])
 
     def test_forward_matches_the_exact_flow_at_a_fine_step(self) -> None:
         """The forward sensitivities approach the exact ones as the step falls."""
@@ -929,6 +941,111 @@ class TestExistingRoutesAreUnchanged(unittest.TestCase):
             )
             self.assertEqual(self.digest(value), digest, interval)
 
+    def test_user_derivatives_and_messages(self) -> None:
+        """The user-derivative branches and four refusal messages are unchanged.
+
+        Digests taken at the base commit of arithmetic-only models with
+        ``vjp_y``, ``vjp_theta``, ``event_gradient``, ``jacobian_y``,
+        ``jacobian_theta`` and an initial sensitivity. The search error keeps
+        the type name ``RuntimeError`` for the comparison (it is now a subclass).
+        """
+        rhs, ev, cost = self.rhs, self.event, self.cost
+        vjp_y = lambda t, x, th, w: [0.0, w[0] - w[1] * th[1] * x[1]]  # noqa: E731
+        vjp_t = lambda t, x, th, w: [-w[1], -w[1] * x[1] * x[1] * 0.5]  # noqa: E731
+        egrad = lambda t, x, th: (0.0, [1.0, 0.0], [0.0, 0.0])  # noqa: E731
+        jy = lambda t, x, th: [[0.0, 1.0], [0.0, -th[1] * x[1]]]  # noqa: E731
+        jt = lambda t, x, th: [[0.0, 0.0], [-1.0, -x[1] * x[1] * 0.5]]  # noqa: E731
+        a = rk4_event_adjoint_gradient(
+            rhs,
+            ev,
+            cost,
+            [9.0, 0.3],
+            [2.0, 0.5],
+            step=0.07,
+            vjp_y=vjp_y,
+            vjp_theta=vjp_t,
+            event_gradient=egrad,
+            checkpoint_interval=2,
+            initial_sensitivity=[[0.0, 0.1], [0.2, 0.0]],
+        )
+        reverse = self.hexed(
+            [
+                a.objective,
+                a.gradient,
+                a.initial_adjoint,
+                a.event_time,
+                a.event_state,
+                a.event_rate,
+                a.event_multiplier,
+                a.steps,
+                a.rhs_evaluations,
+                a.vjp_evaluations,
+                a.event_evaluations,
+            ]
+        )
+        self.assertEqual(
+            self.digest(reverse),
+            "b2efa4ca294ed07e9c356dddd2ea7b98b92b19e7cdf81c1780f8680425bfe38f",
+        )
+        r = rk4_event_sensitivity(
+            rhs,
+            ev,
+            [9.0, 0.3],
+            [2.0, 0.5],
+            step=0.07,
+            jacobian_y=jy,
+            jacobian_theta=jt,
+            event_gradient=egrad,
+        )
+        forward = self.hexed(
+            [
+                r.time,
+                r.state,
+                r.time_sensitivity,
+                r.total_state_sensitivity,
+                r.event_rate,
+                r.steps,
+                r.rhs_evaluations,
+                r.jacobian_evaluations,
+                r.event_evaluations,
+            ]
+        )
+        self.assertEqual(
+            self.digest(forward),
+            "f09a35766e72aaf81bd215a46d645d3c99672854cb3053072153cc8c5cc6e331",
+        )
+        never = lambda t, x, th: x[0] + 9.0  # noqa: E731
+        calls = [
+            lambda: rk4_event_adjoint_gradient(
+                rhs, never, cost, [9.0, 0.3], [2.0, 0.5], step=0.07, max_steps=4
+            ),
+            lambda: rk4_event_sensitivity(
+                rhs, never, [9.0, 0.3], [2.0, 0.5], step=0.07, max_steps=4
+            ),
+            lambda: rk4_event_adjoint_gradient(
+                rhs, ev, cost, [9.0, 0.3], [0.0, 0.5], step=0.07
+            ),
+            lambda: rk4_event_adjoint_gradient(
+                rhs, ev, cost, [9.0, 0.3], [2.0, 0.5], step=0.0
+            ),
+        ]
+        messages = []
+        for call in calls:
+            try:
+                call()
+                messages.append("none")
+            except Exception as error:
+                name = (
+                    "RuntimeError"
+                    if isinstance(error, RuntimeError)
+                    else type(error).__name__
+                )
+                messages.append(f"{name}: {error}")
+        self.assertEqual(
+            self.digest(messages),
+            "2b78523a520fafc0f50995ada88b3fac50890eec24dd2a9ef22b9647fc98b814",
+        )
+
     def test_plain_adjoint(self) -> None:
         """``rk4_adjoint_gradient`` is unchanged."""
         s = rk4_adjoint_gradient(
@@ -982,10 +1099,116 @@ class TestRefusals(unittest.TestCase):
             library_forward(model, BALL_THETA, self.H, 1.6), EventResetSensitivity
         )
 
-    def test_a_pair_of_crossings_inside_one_step(self) -> None:
-        """A second crossing that the step cannot resolve is a second event."""
+    def test_a_second_crossing_on_the_grid(self) -> None:
+        """A second crossing seen at a grid value is refused."""
         model = hybrid_model(admath)
         self.assert_reason(self.both(model, HYBRID_THETA, 4.0), "second-event")
+
+    @staticmethod
+    def bump(tc: float, amplitude: float) -> SimpleNamespace:
+        """Return a flow whose event ``g`` has a narrow dip after the reset.
+
+        ``x' = -0.1``, the reset adds one, and ``g = x - A / (1 + ((t -
+        tc)/0.02)^2)``: a bump of width about ``0.02`` against a step of
+        ``0.05``.
+        """
+
+        def event(t: Any, x: Vector, th: Vector) -> Any:
+            """Return ``x - A / (1 + ((t - tc)/w)^2)``."""
+            z = (t - tc) / 0.02
+            return x[0] - amplitude / (1 + z * z)
+
+        return SimpleNamespace(
+            rhs=lambda t, x, th: [-th[0]],
+            event=event,
+            reset=lambda t, x, th: [x[0] + 1.0],
+        )
+
+    def run_bump(self, tc: float, amplitude: float) -> list[Callable[[], Any]]:
+        """Return the two routes on the bump flow."""
+        flow = self.bump(tc, amplitude)
+        return [
+            lambda: rk4_event_reset_sensitivity(
+                flow.rhs,
+                flow.event,
+                flow.reset,
+                [0.1],
+                [0.05],
+                step=0.05,
+                final_time=3.0,
+            ),
+            lambda: rk4_event_reset_adjoint_gradient(
+                flow.rhs,
+                flow.event,
+                flow.reset,
+                lambda x, th: x[0],
+                [0.1],
+                [0.05],
+                step=0.05,
+                final_time=3.0,
+            ),
+        ]
+
+    def test_the_in_step_dip_screen_is_a_heuristic(self) -> None:
+        """The dip of the interpolated ``g`` inside one step is refused, with limits.
+
+        ``tc = 2.00822`` puts a true double crossing inside one step and
+        the interpolated ``g`` dips (the message says so): refused as a second
+        event. The screen is a heuristic: with ``tc = 2.0`` the same bump has a
+        true dip to about ``-0.15`` that the step does not resolve and the run
+        is accepted; and a bump that never reaches zero (amplitude 0.8499) is
+        refused at ``tc = 2.01233`` because the cubic through the end values
+        dips. Both are pinned so that a change of the rule is seen.
+        """
+        for thunk in self.run_bump(2.00822, 1.0):
+            with self.assertRaises(EventResetError) as context:
+                thunk()
+            self.assertEqual(context.exception.reason, "second-event")
+            self.assertIn("dips", str(context.exception))
+        for thunk in self.run_bump(2.0, 1.0):
+            thunk()
+        for thunk in self.run_bump(2.01233, 0.8499):
+            with self.assertRaises(EventResetError) as context:
+                thunk()
+            self.assertIn("dips", str(context.exception))
+
+    def test_a_touch_of_zero_after_the_reset(self) -> None:
+        """An apex that touches the event surface after the reset is non-transversal.
+
+        ``g = x (4.5 - x)^2`` with restitution 1.5 and initial height 2: the
+        ball rebounds to exactly 4.5, where ``g`` touches zero. With the default
+        band the dip of the cubic is refused as a pair of crossings; with a
+        band as wide as the local values it is a touch.
+        """
+        rhs = lambda t, x, th: [x[1], -th[1]]  # noqa: E731
+        event = lambda t, x, th: x[0] * (4.5 - x[0]) * (4.5 - x[0])  # noqa: E731
+        reset = lambda t, x, th: [x[0], -th[0] * x[1]]  # noqa: E731
+        theta = [1.5, 9.81, 2.0]
+        for options in ({}, {"grazing_tolerance": 1.0}):
+            expected = EventResetError if not options else NonTransversalEventError
+            with self.assertRaises(expected):
+                rk4_event_reset_sensitivity(
+                    rhs,
+                    event,
+                    reset,
+                    theta,
+                    [2.0, 0.0],
+                    step=0.02,
+                    final_time=2.0,
+                    **options,
+                )
+            with self.assertRaises(expected):
+                rk4_event_reset_adjoint_gradient(
+                    rhs,
+                    event,
+                    reset,
+                    lambda x, th: x[0],
+                    theta,
+                    [2.0, 0.0],
+                    step=0.02,
+                    final_time=2.0,
+                    **options,
+                )
 
     def test_no_event_before_the_final_time(self) -> None:
         """A final time before the crossing: nothing resets."""
@@ -997,6 +1220,62 @@ class TestRefusals(unittest.TestCase):
         self.assert_reason(
             self.both(never, BALL_THETA, 1.0), "no-event-before-final-time"
         )
+
+    def test_a_cut_search_is_not_reported_as_no_event(self) -> None:
+        """``max_steps`` smaller than the steps to ``T`` has its own reason."""
+        model = ball_model(admath)
+        self.assert_reason(
+            self.both(model, BALL_THETA, 1.5, max_steps=5), "step-budget-exhausted"
+        )
+        # A budget that reaches T and finds nothing is still "no event".
+        never = SimpleNamespace(**{**vars(model), "event": lambda t, x, th: x[0] + 5.0})
+        self.assert_reason(
+            self.both(never, BALL_THETA, 1.0, max_steps=1000),
+            "no-event-before-final-time",
+        )
+
+    def test_errors_of_user_functions_are_not_mapped_to_a_refusal(self) -> None:
+        """A ``RuntimeError`` from a user function keeps its type and message."""
+        model = ball_model(admath)
+
+        def raising(error: Exception) -> Callable[..., Any]:
+            """Return a function that raises ``error``."""
+
+            def function(*args: Any) -> Any:
+                raise error
+
+            return function
+
+        for error in (
+            RuntimeError("user failure"),
+            NotImplementedError("user failure"),
+            RecursionError("user failure"),
+        ):
+            cases = {
+                "reset": SimpleNamespace(**{**vars(model), "reset": raising(error)}),
+                "rhs": SimpleNamespace(**{**vars(model), "rhs": raising(error)}),
+                "event": SimpleNamespace(**{**vars(model), "event": raising(error)}),
+            }
+            for name, flow in cases.items():
+                for thunk in self.both(flow, BALL_THETA, 1.5):
+                    with self.assertRaises(type(error), msg=name) as context:
+                        thunk()
+                    self.assertNotIsInstance(context.exception, EventResetError)
+                    self.assertEqual(str(context.exception), "user failure")
+        # The cost runs inside the reverse route only, after the event is found.
+        with self.assertRaises(RuntimeError) as context:
+            rk4_event_reset_adjoint_gradient(
+                model.rhs,
+                model.event,
+                model.reset,
+                raising(RuntimeError("cost failed")),
+                BALL_THETA,
+                [2.0, 0.0],
+                step=self.H,
+                final_time=1.5,
+            )
+        self.assertNotIsInstance(context.exception, EventResetError)
+        self.assertEqual(str(context.exception), "cost failed")
 
     def test_an_event_at_the_final_time(self) -> None:
         """A crossing within the horizon margin of ``T`` is refused."""
@@ -1016,7 +1295,12 @@ class TestRefusals(unittest.TestCase):
         )
 
     def test_a_reset_that_returns_to_the_surface(self) -> None:
-        """Zero restitution (the Zeno limit) and the identity reset are refused."""
+        """A sticking reset (zero restitution) and the identity reset are refused.
+
+        These are degenerate resets: the state stays on the surface and the
+        flow does not leave it. A real Zeno sequence is a different case, refused
+        at its second impact (``test_a_zeno_sequence_is_refused_at_its_second_impact``).
+        """
         model = ball_model(admath)
         sticky = [0.0, 9.81, 2.0]
         self.assert_reason(self.both(model, sticky, 1.5), "immediate-recrossing")
@@ -1029,6 +1313,38 @@ class TestRefusals(unittest.TestCase):
         # impact follows within the horizon and is refused as a second event.
         weak = [1e-9, 9.81, 2.0]
         self.assert_reason(self.both(model, weak, 1.5), "second-event")
+
+    def test_a_zeno_sequence_is_refused_at_its_second_impact(self) -> None:
+        """Restitution 0.5 accumulates at ``t1 (1 + e)/(1 - e) = 1.92``.
+
+        With ``T = 2.5`` the run passes that time, but the second impact comes
+        first and is refused as a second event; with ``T`` before it the run
+        is accepted.
+        """
+        model = ball_model(admath)
+        zeno = [0.5, 9.81, 2.0]
+        self.assert_reason(self.both(model, zeno, 2.5), "second-event")
+        self.assertIsInstance(
+            library_forward(model, zeno, self.H, 1.2), EventResetSensitivity
+        )
+
+    def test_a_reset_slightly_inside_the_band_is_accepted(self) -> None:
+        """A reset to ``g`` in ``(-band, 0)`` with a positive rate is accepted.
+
+        The band is ``grazing_tolerance * g(t0) = 2e-6`` here, the tolerance
+        of the position of the reset state; a reset to ``-1e-7`` is inside it
+        and the run goes on, one to ``-1e-4`` is outside it and is refused.
+        """
+        model = ball_model(admath)
+        inside = SimpleNamespace(
+            **{**vars(model), "reset": lambda t, x, th: [x[0] - 1e-7, -th[0] * x[1]]}
+        )
+        for thunk in self.both(inside, BALL_THETA, 1.2):
+            thunk()
+        outside = SimpleNamespace(
+            **{**vars(model), "reset": lambda t, x, th: [x[0] - 1e-4, -th[0] * x[1]]}
+        )
+        self.assert_reason(self.both(outside, BALL_THETA, 1.2), "immediate-recrossing")
 
     def test_a_reset_that_lands_in_the_event_region(self) -> None:
         """A reset that moves the state below the surface is refused."""

@@ -105,6 +105,7 @@ from .ode_event_sensitivity import (
     DEFAULT_GRAZING_TOLERANCE,
     DEFAULT_TRANSVERSALITY_TOLERANCE,
     EventGradient,
+    EventNotFoundError,
     ParametricEvent,
     ParametricRhs,
     _dot,
@@ -532,7 +533,7 @@ def _run_event_adjoint(
         _screen_step((h, t, t_new), (g, g_new), (rate, rate_new), g_start, graze)
         t, y, f, g, rate = t_new, y_new, f_new, g_new, rate_new
     else:
-        raise RuntimeError(f"no event within {horizon} steps of size {h!r}")
+        raise EventNotFoundError(f"no event within {horizon} steps of size {h!r}")
 
     # Located event and the quantities of the jump term, all at (t*, x_h(t*)).
     fraction = _locate_fraction(model, t, h, (y, f), (y_new, f_new), (g, g_new))

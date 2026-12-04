@@ -94,17 +94,29 @@ it is stated as classical and was not read.
    or `t* > T` by more than `horizon_margin` steps), `"event-at-final-time"`
    (`|T - t*| <= horizon_margin * h`, default `1e-6`), `"second-event"` (after
    the reset a grid value `g <= 0`, or a dip below the band and back inside one
-   step, on the `N` steps to `T`) and `"immediate-recrossing"` (the reset state
+   step, on the `N` steps to `T`), `"immediate-recrossing"` (the reset state
    has `g <= -band`, or `g <= band` with the rate `g_t + g_x f` not above
    `tol` times its local scale, `band = grazing_tolerance * g(t0)`: a ball
    whose rebound velocity is zero, an identity reset, a reset into the event
-   region). A crossing that is not transversal and a touch of zero raise the
-   existing `NonTransversalEventError`. The screening of the run after the reset is one extra
-   forward pass of `N` steps with the rule of [EQ-NUM-ODE-006] (`_screen_step`,
-   unchanged); it is counted (`screening_steps`). A reset that puts the state
-   exactly on the surface with the flow leaving it, as the ball does
-   (`g(y+) = x- ~ 1e-17`), is accepted: only the position within the band and
-   the sign of the rate decide.
+   region; a degenerate, sticking reset, not a Zeno sequence) and
+   `"step-budget-exhausted"` (`max_steps` ended the search before the natural
+   horizon; distinct from `"no-event-before-final-time"`, which means the
+   search covered the horizon). The search reports its own failure with a
+   dedicated class, `EventNotFoundError` (a `RuntimeError` subclass in
+   `ode_event_sensitivity`); only that class is mapped to a refusal, so a
+   `RuntimeError`, `NotImplementedError` or `RecursionError` raised by the
+   user's cost, event or reset propagates unchanged. A crossing that is not
+   transversal and a touch of zero raise the existing
+   `NonTransversalEventError`. A real Zeno sequence is refused at its second
+   impact as `"second-event"`. The screening of the run after the reset is one
+   extra forward pass of `N` steps with the rule of [EQ-NUM-ODE-006]
+   (`_screen_step`, unchanged); it is counted (`screening_steps`). The in-step
+   dip test is a heuristic: it can miss a dip narrower than the step and can
+   refuse a trajectory that never crosses. A reset that puts the state exactly
+   on the surface with the flow leaving it, as the ball does (`g(y+) = x-`,
+   zero to rounding), is accepted, and so is a reset landing in
+   `g in (-band, 0)` with a positive rate (taken as on the surface, leaving
+   it): only the position within the band and the sign of the rate decide.
 6. **Interface.** `rk4_event_reset_sensitivity(rhs, event, reset, theta, y0, *,
    step, final_time, t0, initial_sensitivity, after_steps, transversality_tolerance,
    grazing_tolerance, horizon_margin, max_steps)` returns
@@ -121,7 +133,7 @@ it is stated as classical and was not read.
 7. **Gradient-provider adapter (ADR-0373).** `Rk4EventResetAdjointProvider`
    (new, in `numerics/gradient_provider.py`) wraps the reverse route as the
    other adjoint adapters do: `method="adjoint"`, always `exact=True` (there are
-   no user derivatives to make it partial), one backward sweep, plain
+   no user derivatives to make it partial), one backward pass in time (two checkpointed segments, after the reset and before the event, plus one tape sweep of the reset map), plain
    right-hand-side plus event evaluations as `function_evaluations`, the
    vector-Jacobian count and the steps before and after the reset in `counts`.
    `ExactOnlyProvider` accepts it, and a refusal of the route propagates
@@ -151,13 +163,15 @@ it is stated as classical and was not read.
   change.
 - The derivative of the discrete object differs from the derivative of the
   exact hybrid flow by the discretisation error. For a ball with linear drag
-  (closed form with exponentials) the maximum absolute error of the gradient
-  against the exact one is `6.25e-6`, `2.26e-7`, `3.01e-8` and `2.96e-9` for
-  `h = 0.1, 0.05, 0.025, 0.0125` (log-log slope 3.60), and that of `J`
-  `6.82e-7`, `2.78e-8`, `4.61e-9`, `2.91e-10` (slope 3.62).
-  These are measured on one parameter set (`e = 0.8`, `g = 9.81`, `c = 0.5`,
-  `h_0 = 2`, `T = 1.2`; scratch script, kept outside the repository) and are no
-  claim for other problems.
+  (closed form with exponentials; `e = 0.8`, `g = 9.81`, `c = 0.5`, `h_0 = 2`,
+  `T = 1.2`) the error of `J` is fourth order and the error of the gradient is
+  third order, with a constant that oscillates with the fraction of the step at
+  which `t*` falls (the time slope of the cubic limits the gradient). A
+  least-squares slope over a few steps mixes the two and is not quoted. Over
+  nine steps from `0.1` to `0.00625`: `err_J / h^4` lies in `[4.4e-3, 1.2e-2]`,
+  `err_grad / h^3` in `[5.5e-4, 6.3e-3]`, and `err_grad / h^4` grows (`0.063`
+  to `0.26`). The test pins the bounded ratios. These are measured on one
+  parameter set and are no claim for other problems.
 - The reverse event sweep of ADR-0369 is now two functions (a public wrapper and
   `_run_event_adjoint`); its results, counts and messages are unchanged
   (see below).
@@ -186,7 +200,7 @@ counts and messages are unchanged:
 Commands run at the repository root (base 88d0ac61) with
 `PYTHONPATH="src;tests"`.
 
-- `python -m unittest test_ode_event_reset`: 32 tests, OK under Python 3.12.1
+- `python -m unittest test_ode_event_reset`: 40 tests, OK under Python 3.12.1
   (about 4 s, plus about 10 s of import) and under Python 3.11.15.
 - What the tests assert, with independent expected values:
   - the exact bouncing ball (`x'' = -g`, `theta = (e, g, h0)`, the initial
@@ -195,7 +209,8 @@ Commands run at the repository root (base 88d0ac61) with
     discretisation error. `t*`, the rebound velocity, `x(T)`, `v(T)`, the
     three components of `dt*/dtheta`, of `dy+/dtheta` and of `dx(T)/dtheta`
     equal a complex-step derivative of the closed form `x(T) = e g t1 s - g
-    s^2/2` (`t1 = sqrt(2 h0/g)`, `s = T - t1`) to a relative `1e-11`; the
+    s^2/2` (`t1 = sqrt(2 h0/g)`, `s = T - t1`) to a relative `1e-11` (state and
+    event time `1e-12` and `1e-13`); the
     reverse gradient of a terminal cost equals the closed-form chain rule to
     `1e-11`; `dx(T)/dh0` equals the hand-written saltation expression
     `-e + (1 + e) s/t*`; the `g`-component equals a hand-written derivative that
@@ -205,45 +220,60 @@ Commands run at the repository root (base 88d0ac61) with
     parameters, `h = 0.05`, `T = 2.8`: the forward sensitivities and the
     reverse gradient equal a complex-step derivative of an independent
     implementation of the whole discrete object (own RK4, own Hermite cubic,
-    real bisection and complex secant root, own post-reset RK4 with the step
-    `(T - t*)/N`) to a relative `1e-9`; the two modes agree to `1e-10`; both
-    agree with central differences of the discrete objective built from
-    `integrate_to_event` to `1e-6`;
+    real bisection and complex Newton root with a fixed real slope, own
+    post-reset RK4 with the step `(T - t*)/N`) to a relative `1e-13`, also for
+    a start time `t0 != 0`; the two modes agree to `1e-13`; both agree with
+    central differences of the discrete objective built from
+    `integrate_to_event` to a relative `1e-9` (the measured error of the
+    central difference with a step `1e-5`, with margin);
   - checkpoint intervals 2, 3, 7, 40 and 500 give a bit-identical gradient,
     objective and `dJ/dx_0`, with the recomputation counted; extra unused
     parameters leave the evaluation counts unchanged and the extra gradient
     entries exactly zero;
   - the ball with linear drag against the exact flow, with the error ladder of
-    Consequences, the order asserted between 2.5 and 5;
+    Consequences, `err_J / h^4` and `err_grad / h^3` bounded over nine steps
+    and `err_grad / h^4` growing;
   - the refusals of Decision 5 with their reason (second impact at two final
     times, a second crossing on the pendulum, no event before `T` and an event
     function that never crosses, an event at `T` to within `1e-9` on either
     side and with a larger margin, zero restitution, the identity reset, a reset
     into the event region, a tiny rebound refused as a second impact, a touch
     of zero, 15 invalid argument sets, a reset of the wrong length, type or
-    value, `g(t0) <= 0`, a `math` call on the time after the reset);
+    value, `g(t0) <= 0`, a `math` call on the time after the reset); a touch
+    after the reset (refused by default, `NonTransversalEventError` with a
+    wide band), a dip inside one step that the screen refuses and a bump it
+    accepts (the heuristic of Decision 5), a Zeno sequence refused at its second
+    impact, a reset in `(-band, 0)` with a positive rate accepted, a search cut
+    by `max_steps` (`"step-budget-exhausted"`, ball with `max_steps = 5`,
+    `T = 1.5`), and a `RuntimeError`, `NotImplementedError` and
+    `RecursionError` from a user cost, event and reset propagating unchanged;
   - the adapter equals the function, is exact, counts, and passes the strict
     wrapper;
-  - five digests of the existing routes (no change).
-- Mutation checks (eight mutants of the new module, each caught): with the term
+  - digests of the existing routes (no change), among them the user-derivative
+    branches, taken from arithmetic-only models on the base commit and stored
+    as literals (no digest of a libm-derived float).
+- Mutation checks (ten mutants of the new module, each caught): with the term
   `S_t dt*/dtheta` removed from the forward result 7 tests fail; with
   `R_t dt*/dtheta` removed from the jump 2; with `R_x dx-/dtheta` removed from
-  the jump 7; with `J_t^post` removed from the reverse partial 6; with the `R_t`
-  pull-back removed 3; with the `R_theta` pull-back removed 6; with the `R_x`
-  pull-back replaced by `lambda+` 6; with the second-event screening disabled 4.
-- Existing suites, `python -m pytest tests/test_ode_event_reset.py
+  the jump 7; with `J_t^post` removed from the reverse partial 7; with the `R_t`
+  pull-back removed 4; with the `R_theta` pull-back removed 7; with the `R_x`
+  pull-back replaced by `lambda+` 7; with the step-budget reason ignored 1; with
+  the search failure caught as any `RuntimeError` 1 (an error); with the
+  second-event screening disabled 5.
+- `python -m unittest test_ode_event_reset test_ode_event_adjoint
+  test_ode_event_sensitivity test_ode_adjoint test_gradient_provider`: 194
+  tests, OK under Python 3.12 and under Python 3.11.15.
+- `python -m pytest tests/test_ode_event_reset.py
   tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_ode_event_adjoint.py
   tests/test_ode_event_sensitivity.py tests/test_ode_adjoint.py
-  tests/test_gradient_provider.py -q -p no:cacheprovider`: 200 passed in 319 s (Python 3.12.1)..
-- After `python tools/generate_api_reference.py`,
+  tests/test_gradient_provider.py tests/test_api_reference.py
+  tests/test_math_reference.py -q -p no:cacheprovider`: 218 passed, 7719
+  subtests passed (Python 3.12), after `python tools/generate_api_reference.py`,
   `python tools/generate_api_signatures.py` and
-  `python tools/generate_math_reference.py` (the pages `index.md` and
-  `numerics.md` changed in content; the others differed only in line endings and
-  were restored): `python -m pytest tests/test_api_reference.py
-  tests/test_release_evidence.py tests/test_oracle_registry.py -q
-  -p no:cacheprovider`: 126 passed, 128 subtests passed. The oracle registry
-  needed no entry (the new test reads no stored data file).
+  `python tools/generate_math_reference.py` (the page `numerics.md` changed in
+  content; the others differed only in line endings and were restored). The
+  oracle registry needed no entry (the new test reads no stored data file).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test and the edited Python files; `python -m mypy --strict
   src/probstat/numerics/ode_event_reset.py

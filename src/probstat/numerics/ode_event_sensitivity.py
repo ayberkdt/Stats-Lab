@@ -158,6 +158,20 @@ class UnresolvedEventError(ValueError):
     """
 
 
+class EventNotFoundError(RuntimeError):
+    """No event occurred within the allowed number of steps.
+
+    A :class:`RuntimeError` (so existing callers that catch ``RuntimeError``
+    are unaffected) that the event routes raise only when the search for a
+    crossing ends at ``max_steps``. It lets a caller tell that outcome from a
+    ``RuntimeError`` raised by the user's own functions.
+
+    References:
+        [EQ-NUM-ODE-006].
+
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class FixedTimeSensitivity:
     """State and exact discrete state sensitivity of RK4 on the whole grid.
@@ -1072,7 +1086,7 @@ def rk4_event_sensitivity(
             )
         _screen_step((h, t, t_new), (g, g_new), (rate, rate_new), g_start, graze)
         t, y, s, first, g, rate = t_new, y_new, s_new, second, g_new, rate_new
-    raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")
+    raise EventNotFoundError(f"no event within {max_steps} steps of size {h!r}")
 
 
 def _hermite_slope(

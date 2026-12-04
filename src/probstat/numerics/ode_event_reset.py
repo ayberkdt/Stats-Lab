@@ -66,9 +66,12 @@ Status and limits (ADR-0378, experimental inside a stable package)
       (the rule of [EQ-NUM-ODE-006]); no crossing before ``T``; a crossing
       within ``horizon_margin`` steps of ``T``; a reset that leaves the state
       in the event region or on the switching surface with the flow not
-      leaving it (immediate re-crossing: an accumulation of resets); a second
-      crossing, or a pair of crossings inside one step, on the way from the
-      reset to ``T``; a touch of zero.
+      leaving it (a degenerate, sticking reset; a Zeno sequence is refused at its
+      second impact as a second event); a second crossing on the grid, or a dip
+      of the interpolated ``g`` inside one step (a heuristic that can miss a
+      dip narrower than the step and can refuse a trajectory that never
+      crosses), on the way from the reset to ``T``; a touch of zero; and a
+      search that ``max_steps`` cut short before it reached ``T``.
     * The post-reset run is screened for a second event by one extra forward
       pass of ``N`` steps; the counts report it.
     * The objective of the reverse route is a terminal cost ``psi(x(T),
@@ -106,6 +109,7 @@ from .ode_event_adjoint import _run_event_adjoint
 from .ode_event_sensitivity import (
     DEFAULT_GRAZING_TOLERANCE,
     DEFAULT_TRANSVERSALITY_TOLERANCE,
+    EventNotFoundError,
     Matrix,
     ParametricEvent,
     ParametricRhs,
@@ -133,6 +137,7 @@ RESET_REFUSALS = (
     "event-at-final-time",
     "second-event",
     "immediate-recrossing",
+    "step-budget-exhausted",
 )
 """The values of :attr:`EventResetError.reason`."""
 
@@ -147,16 +152,26 @@ class EventResetError(ValueError):
 
     ``"no-event-before-final-time"``
         ``g`` does not reach zero before ``T`` (nothing resets).
+    ``"step-budget-exhausted"``
+        ``max_steps`` ended the search before the steps that reach ``T`` had
+        been tried, so it is not known whether an event occurs before ``T``
+        (raise ``max_steps``).
     ``"event-at-final-time"``
         the crossing is within ``horizon_margin`` steps of ``T``.
     ``"second-event"``
-        ``g`` crosses zero again, or dips below zero and returns inside one
-        step, between the reset and ``T`` (several resets are not covered).
+        ``g`` crosses zero again, or the interpolated ``g`` of one step dips
+        clearly below zero and returns, between the reset and ``T`` (several
+        resets are not covered; a real Zeno sequence is refused at its second
+        impact). The in-step test is a heuristic of [EQ-NUM-ODE-006]: it can
+        miss a dip narrower than the step, and it can refuse a trajectory
+        whose true ``g`` never crosses zero (reduce the step).
     ``"immediate-recrossing"``
         the reset puts the state in the event region (``g`` below the band
         around zero) or on the surface with the flow not leaving it (the rate
-        of ``g`` not clearly positive), as a ball whose rebound velocity has
-        decayed to zero.
+        of ``g`` not clearly positive): a degenerate, sticking reset such as a
+        ball with zero restitution, or an identity reset. A reset that lands
+        at ``g`` in ``(-band, 0)`` with a clearly positive rate is accepted:
+        the band is the tolerance of the position.
 
     A crossing that is not transversal and a touch of zero raise
     :class:`~probstat.numerics.NonTransversalEventError` as for the plain
@@ -354,8 +369,14 @@ def _check_settings(
     return h, end, start, band, count
 
 
-def _search_limit(final_time: float, t0: float, h: float, max_steps: int) -> int:
-    """Return the number of grid steps that reach ``T`` (capped by ``max_steps``).
+def _search_limit(
+    final_time: float, t0: float, h: float, max_steps: int
+) -> tuple[int, bool]:
+    """Return the steps to try (capped by ``max_steps``) and whether it cuts.
+
+    The first value is ``min(max_steps, ceil((T - t0)/h))``; the second is true
+    when ``max_steps`` is the smaller one, so that a search that finds nothing
+    is not conclusive.
 
     References:
         [EQ-NUM-ODE-010]. The number ``ceil((T - t_0) / h)`` is evaluated.
@@ -363,7 +384,31 @@ def _search_limit(final_time: float, t0: float, h: float, max_steps: int) -> int
     """
     if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:
         raise ValueError(f"max_steps must be a positive integer, got {max_steps!r}")
-    return min(max_steps, max(1, math.ceil((final_time - t0) / h)))
+    natural = max(1, math.ceil((final_time - t0) / h))
+    return min(max_steps, natural), max_steps < natural
+
+
+def _not_found(
+    error: EventNotFoundError, final_time: float, h: float, limit: int, cut: bool
+) -> EventResetError:
+    """Return the refusal for a search that found no event.
+
+    References:
+        [EQ-NUM-ODE-010]. No mathematical equation is evaluated.
+
+    """
+    if cut:
+        return EventResetError(
+            "step-budget-exhausted",
+            f"max_steps={limit} ended the search at t<T={final_time!r} "
+            f"({limit} steps of size {h!r}) before an event was found: "
+            "raise max_steps",
+        )
+    return EventResetError(
+        "no-event-before-final-time",
+        f"no event before the final time T={final_time!r} ({limit} steps of "
+        f"size {h!r}): nothing is reset",
+    )
 
 
 def _require_before_horizon(
@@ -704,7 +749,7 @@ def rk4_event_reset_sensitivity(
     )
     tol = _positive(transversality_tolerance, "transversality_tolerance")
     graze = _positive(grazing_tolerance, "grazing_tolerance")
-    limit = _search_limit(end, start, h, max_steps)
+    limit, cut = _search_limit(end, start, h, max_steps)
     try:
         found = rk4_event_sensitivity(
             rhs,
@@ -719,12 +764,8 @@ def rk4_event_reset_sensitivity(
             grazing_tolerance=graze,
             max_steps=limit,
         )
-    except RuntimeError as error:
-        raise EventResetError(
-            "no-event-before-final-time",
-            f"no event before the final time T={end!r} ({limit} steps of "
-            f"size {h!r}): nothing is reset",
-        ) from error
+    except EventNotFoundError as error:
+        raise _not_found(error, end, h, limit, cut) from error
     time = found.time
     _require_before_horizon(time, end, h, margin)
     parameters = _vector(theta, None, "theta")
@@ -862,7 +903,7 @@ def rk4_event_reset_adjoint_gradient(
     tol = _positive(transversality_tolerance, "transversality_tolerance")
     graze = _positive(grazing_tolerance, "grazing_tolerance")
     interval = _positive_int(checkpoint_interval, "checkpoint_interval", 1)
-    limit = _search_limit(end, start, h, max_steps)
+    limit, cut = _search_limit(end, start, h, max_steps)
     initial = _vector(y0, None, "y0")
     n = len(initial)
     seen: dict[str, Any] = {}
@@ -940,12 +981,8 @@ def rk4_event_reset_adjoint_gradient(
             grazing_tolerance=graze,
             checkpoint_interval=interval,
         )
-    except RuntimeError as error:
-        raise EventResetError(
-            "no-event-before-final-time",
-            f"no event before the final time T={end!r} ({limit} steps of "
-            f"size {h!r}): nothing is reset",
-        ) from error
+    except EventNotFoundError as error:
+        raise _not_found(error, end, h, limit, cut) from error
     sweep = seen["sweep"]
     screen = seen["screen"]
     return EventResetAdjointGradient(

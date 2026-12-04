@@ -9933,15 +9933,25 @@ partial derivatives that [EQ-NUM-ODE-009] needs, `phi = Psi`, are
 `Psi_theta = R_theta' lambda^+ + J_theta^post`, and
 `dJ/dtheta = (Psi_theta - mu g_theta) + (Psi_x - mu g_x)' D` with
 `mu = (Psi_t + Psi_x' v)/r` is evaluated by the reverse sweep through the
-event step and the steps before it.
+event step and the steps before it (one backward pass in time: the segment
+after the reset, then the segment before the event, plus one tape sweep of
+`R`).
 
 Refusals (reasons of `EventResetError`): `t* >= T - margin h` is "at the final
-time" (and `t* > T + margin h` "no event before the final time"); with
+time" (and `t* > T + margin h` "no event before the final time"; a search cut
+by `max_steps` before the natural horizon is "step-budget-exhausted" instead;
+only the search's own failure is mapped, an error of the user's functions
+propagates); with
 `b = tol_g g(t_0)`, `g^+ = g(t*, y^+)` and `rho^+ = g_t + g_x f(t*, y^+)` the
 reset is an immediate re-crossing if `g^+ <= -b`, or `g^+ <= b` and not
 `rho^+ > tol c^+` with `c^+ = |g_t| + sum_i |g_x,i f_i|`; and a second event is
 a grid value `g <= 0`, or a dip below `-b` and back inside one step by the rule
-of [EQ-NUM-ODE-006], on the `N` steps from the reset to `T`.
+of [EQ-NUM-ODE-006], on the `N` steps from the reset to `T`. The in-step dip
+test is a heuristic: it can miss a dip narrower than the step and can refuse a
+trajectory that never crosses. The immediate re-crossing is a degenerate
+(sticking) reset, not a Zeno sequence; a Zeno sequence is refused at its second
+impact as a second event. A reset landing in `g^+ in (-b, 0)` with
+`rho^+ > tol c^+` is accepted as on the surface and leaving it.
 
 - Domain: `f`, `g`, `R` and `psi` continuously differentiable; `g(t_0) > 0`;
   the crossing transversal ([EQ-NUM-ODE-006]); `t* < T`; one reset and no other

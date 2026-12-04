@@ -1006,7 +1006,9 @@ class Rk4EventResetAdjointProvider:
         Returns:
             A :class:`GradientResult` with ``method="adjoint"``, exact (the
             derivative of the discrete object with the reset), one backward
-            sweep, ``function_evaluations`` the plain right-hand-side and
+            pass in time (two checkpointed segments, after the reset and
+            before the event, and one tape sweep of the reset map),
+            ``function_evaluations`` the plain right-hand-side and
             event evaluations, and ``counts`` with the vector-Jacobian
             evaluations and the steps before and after the reset.
 
