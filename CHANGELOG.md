@@ -2540,6 +2540,20 @@ the mathematics re-derived.
     network and states that it is evidence, not a certification.
   - `tools/build_presentation_data.py` gained `exact_counts`, which the deck
     floors and the manifest both read; its output is unchanged.
+- **Posterior covariance of a few quantities of interest** (experimental,
+  ADR-0362).
+  - `inverse.qoi_posterior_covariance` solves `(I + K'K) w_i = P' g_i` with one
+    conjugate-gradient run per quantity in the prior-whitened coordinates. It
+    returns `G C_post G'` with its cross covariances, the iterations and the
+    recomputed true relative residual of every solve, and the applications of
+    `A`, `P` and `G`. It raises on a non-positive curvature, an exhausted
+    budget or a failed true-residual check, and reports the predicted
+    measurement covariance `G C_post G' + R_new` separately.
+  - `inverse.qoi_low_rank_covariance` takes a `LowRankGaussianPosterior` or a
+    converged `MatrixFreeLIS` and returns the truncated matrix with a derived
+    bound of its excess over the exact one, valid when the retained pairs are
+    the leading eigenpairs ([EQ-INV-LG-010], [EQ-INV-LG-011]).
+  - The benchmark is `benchmarks/qoi_covariance.py`.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.

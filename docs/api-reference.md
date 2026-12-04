@@ -3591,10 +3591,10 @@ Observation models and auditable inverse-problem calibration workflows.
 | `ProposalTrainingRefused` | class | Raised when proposal-based (sequential) training is requested. |
 | `prox_mcp` | function | Return the exact prox of ``step * MCP`` (firm thresholding). |
 | `prox_scad` | function | Return the exact prox of ``step * SCAD``. |
-| `qoi_low_rank_covariance` | function | Return the low-rank ``G C_post G'`` with the truncation accounting. |
-| `qoi_posterior_covariance` | function | Return ``G C_post G'`` by one CG solve per QoI row, without ``C_post``. |
-| `QoICovariance` | class | Exact posterior covariance of ``q`` linear quantities of interest. |
-| `QoILowRankCovariance` | class | Low-rank posterior covariance of ``q`` quantities with its truncation bound. |
+| `qoi_low_rank_covariance` | function | *experimental.* Return the low-rank ``G C_post G'`` with the truncation accounting. |
+| `qoi_posterior_covariance` | function | *experimental.* Return ``G C_post G'`` by one CG solve per QoI row, without ``C_post``. |
+| `QoICovariance` | class | *experimental.* Exact posterior covariance of ``q`` linear quantities of interest. |
+| `QoILowRankCovariance` | class | *experimental.* Low-rank posterior covariance of ``q`` quantities with its truncation bound. |
 | `quadrature_reference` | function | Integrate an unnormalized log density on a box by tensor Gauss-Legendre. |
 | `QuadratureReference` | class | Deterministic reference of a one- or two-dimensional density. |
 | `randomize_then_optimize` | function | Sample the posterior by randomize-then-optimize (Bardsley et al., 2014). |

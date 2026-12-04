@@ -55,7 +55,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
 | Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Time-varying models, nonlinear filters, smoother derivatives and the dithered quantizer tails are open. |
-| Q11 matrix-free posterior and goal design | proposed | — |
+| Q11 matrix-free posterior and goal design | partial | The posterior covariance of a few quantities of interest from operator actions, with a low-rank route and its truncation bound, is verified (ADR-0362). Goal-oriented design and nonlinear posteriors are open. |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
 | Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Stopping a bounded Monte Carlo mean on a confidence sequence is verified, with a benchmark of coverage under optional stopping (ADR-0360). Adaptive importance sampling, MCMC and multilevel estimators are open. |
@@ -531,6 +531,35 @@ gates of Q24 are partial.
   environment, extras tested separately, an SBOM, a lockfile, a
   vulnerability scan, licence fields, a CI job that runs `--check`, a stored
   manifest of a real release, and the methods of public classes.
+
+### Posterior covariance of quantities of interest (ADR-0362)
+
+Status: verified for linear and Gauss–Newton posteriors (experimental).
+
+- Covered:
+  - the exact route against exact `Fraction` formulas, including a
+    rank-deficient prior and cross covariances, and against AF-05;
+  - the low-rank route at every rank from 1 to full (monotone error, the
+    bound, exact at full rank) with exact and computed eigenpairs and with a
+    `MatrixFreeLIS`;
+  - the failure of the bound when Lanczos misses a repeated eigenvalue, and a
+    scaled adjoint that no check inside the routine detects (both
+    documented);
+  - the refusals and an `n = 1000` case behind a sentinel for unit-vector
+    probes.
+- An independent review computed the matrix with its own exact routes on two
+  cases (a non-square prior factor and a non-diagonal noise covariance; an
+  operator with block-diagonal noise), agreeing to 7e-15. It found no
+  violation of the bound in 205 random cases with exact eigenpairs, and found
+  the overclaim for approximate pairs that the follow-up commit corrected.
+- Benchmark, one machine: at `n = 1000`, 2000 and 4000 the exact route took
+  0.26, 0.51 and 1.13 s with about 210 to 221 applications of `I + K'K`. The
+  peak traced memory at `n = 4000` was 2.1 MB, against 128 MB for one `n x n`
+  array.
+- 28 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12).
+- Not covered: nonlinear posteriors beyond Gauss–Newton, sampling
+  comparisons, differentiable design, preconditioners other than the prior,
+  and a bound for approximate eigenpairs.
 
 ## Findings in existing code
 

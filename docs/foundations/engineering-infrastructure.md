@@ -1270,6 +1270,83 @@ evidence.parse_test_log("Ran 74 tests in 3.2s\n\nOK (skipped=2)\n")["counts"]  #
 len(evidence.sha256_file_lf(root / "benchmarks" / "results" / "quick.json"))  # 64
 ```
 
+## 21. Posterior covariance of a few quantities without the full covariance
+
+Decisions rarely need the whole posterior covariance of a linear inverse
+problem. They need the covariance of a few quantities `G x`, such as a regional
+mean or a point value, as a `q x q` matrix with its cross covariances.
+
+`qoi_posterior_covariance` returns that matrix from operator actions only. In
+the prior-whitened coordinates of `low_rank_posterior` the posterior precision
+is `I + K'K` with `K = W A P`, and the matrix is `B' (I + K'K)^-1 B` with
+`B = P' G'`. The routine runs one conjugate-gradient solve per quantity on that
+operator. Its eigenvalues are at least one, so the prior acts as the
+preconditioner and the solves are short.
+
+- The result reports the iterations of every solve, its true relative residual
+  (recomputed from the returned solution), the applications of `A`, `P` and
+  `G`, and the prior covariance of the quantities.
+- A solve that stops on a non-positive curvature, does not converge or fails
+  the true-residual check raises; the matrix is never returned unconverged.
+- A wrong adjoint can cause a non-positive curvature, but a transpose scaled by
+  2 gives a wrong matrix without an error. Check an operator pair with
+  `linalg.adjoint_test`.
+- The entries are accurate to about `10 tol sqrt(C0_ii C0_jj)`, where `C0` is
+  the reported prior covariance of the quantities. Relative to a small
+  posterior entry the error can be larger.
+- A Jacobian wrapped by `jvp_vjp_operator` gives the linearized (Gauss–Newton)
+  posterior at one point. Nonlinear posteriors beyond that are not covered.
+
+`qoi_low_rank_covariance` starts from the eigenpairs of a
+`LowRankGaussianPosterior` or a converged `MatrixFreeLIS`, and needs no solve
+and no application of `A`. The low-rank matrix keeps the prior variance in the
+omitted directions. For exact leading eigenpairs it therefore lies above the
+exact matrix, and the excess is at most `tau B'(I - V V')B` with
+`tau = lambda_r/(1 + lambda_r)` (derived in ADR-0362).
+
+- The result reports the rank, the smallest retained eigenvalue, `tau`, the
+  bound matrix and its diagonal, and the largest eigenpair residual as a
+  diagnostic.
+- The bound needs the retained pairs to be the leading eigenpairs. A small
+  residual does not show that, because Lanczos can miss a repeated eigenvalue,
+  and no bound for approximate pairs is derived.
+- The bound uses `lambda_r` for every omitted direction, so it can be loose.
+- A `MatrixFreeLIS` built from several Jacobians is refused.
+
+Both routes take an optional covariance of `q` new readings. The latent
+covariance `G C_post G'` and the predicted measurement covariance
+`G C_post G' + R_new` are separate fields.
+
+```python
+from probstat import inverse, linalg
+
+a = ((1.0, 0.0), (1.0, 0.0))
+noise = linalg.DenseCovariance(((2.0, 1.0), (1.0, 2.0)))
+prior = linalg.DenseCovariance(((1.0, 0.0), (0.0, 1.0)))
+goals = ((1.0, 0.0), (0.0, 1.0), (1.0, 1.0))
+r_new = ((0.5, 0.0, 0.0), (0.0, 0.5, 0.0), (0.0, 0.0, 0.5))
+exact = inverse.qoi_posterior_covariance(a, noise=noise, prior_factor=prior, qoi=goals, new_noise=r_new)
+round(exact.latent_covariance[0][0], 6)  # 0.6
+round(exact.latent_covariance[2][2], 6)  # 1.6
+round(exact.latent_covariance[0][2], 6)  # 0.6
+round(exact.predicted_measurement_covariance[2][2], 6)  # 2.1
+exact.iterations  # (1, 1, 2)
+max(exact.relative_residuals) < 1e-9  # True
+exact.solves, exact.qoi_counts.transpose  # (3, 3)
+post = inverse.low_rank_posterior(a, (1.0, 2.0), noise=noise, prior_factor=prior, rank=1, method="lanczos")
+low = inverse.qoi_low_rank_covariance(post, qoi=goals)
+low.rank, round(low.smallest_retained_eigenvalue, 6), round(low.omitted_shrinkage_bound, 6)  # (1, 0.666667, 0.4)
+[round(x, 6) for x in low.variance_error_bound]  # [0.0, 0.4, 0.4]
+abs(low.latent_covariance[1][1] - exact.latent_covariance[1][1]) < 1e-9  # True
+```
+
+The exact values (0.6, 1.6, 0.6 and 2.1) and the 0.4 bound come from the AF-05
+problem. The actual excess of the rank-1 matrix is zero, because the second
+eigenvalue of `K'K` is zero, while the bound, built from `lambda_1` alone, is
+0.4. At `n = 4000`, with 40 readings and four quantities, the exact route took
+about 1 s in `benchmarks/results/qoi_covariance.json` and allocated about 2 MB
+at peak, against 128 MB for one `n x n` array of floats.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -1462,3 +1539,8 @@ len(evidence.sha256_file_lf(root / "benchmarks" / "results" / "quick.json"))  # 
 - A benchmark digest taken on Windows differs from the same file's digest on
   Linux when `core.autocrlf` rewrites line endings. Compare `sha256_lf` across
   platforms, and `sha256` only within one checkout.
+- The bound of `qoi_low_rank_covariance` needs the retained pairs to be the
+  leading eigenpairs. Small residuals do not show that: Lanczos can miss a
+  repeated eigenvalue, and the bound is then exceeded.
+- `DiagonalCovariance` takes variances, not standard deviations. A standard
+  deviation in its place changes the noise and therefore the QoI variances.
