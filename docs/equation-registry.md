@@ -2250,6 +2250,24 @@ variance.
 - Code: `optimization.gauss_newton_covariance`.
 - Source: [REF-SEBER-WILD-2003, Section 2.1].
 
+### EQ-OPT-OLM-001 — Damped linearized least-squares step on `J D^-1`
+
+`min_p ||J p + r||^2 + lambda ||D p||^2` with `D` positive diagonal; with `q = D p` this is `min_q ||(J D^-1) q + r||^2 + lambda ||q||^2`, the damped problem solved by LSQR or LSMR with damping `sqrt(lambda)` on the operator `J D^-1` and right-hand side `-r`; then `p = D^-1 q`. The normal equations are `(J'J + lambda D^2) p = -J'r`.
+
+- Domain: `J` available only through `v -> J v` and `w -> J' w`; `lambda > 0`, `D` positive diagonal (default identity).
+- Meaning: the augmented operator `[J; sqrt(lambda) D]` without stacking it and without forming `J'J`; the damping is a device of the step, not a regularization of the cost. Derived here by the substitution `q = D p` (the damped LSQR problem is that of [EQ-LINALG-KRY-006]).
+- Code: `optimization.operator_least_squares`.
+- Source: derived here; [REF-NOCEDAL-WRIGHT-2006, Section 10.3] for the damped step in the Levenberg-Marquardt method (classical, not read), [REF-PAIGE-SAUNDERS-1982] for the inner solver.
+
+### EQ-OPT-OLM-002 — Predicted reduction and gain ratio of the damped step
+
+`pred = -g'p - 1/2 ||J p||^2 = 1/2 (||r||^2 - ||r + J p||^2)` with `g = J'r`, `rho = (F(x) - F(x + p)) / pred`, `F = 1/2 ||r||^2`; the step is taken iff `rho > acceptance`; `lambda` is divided by a factor after `rho > 3/4`, multiplied after `rho < 1/4` or after a rejection.
+
+- Domain: smooth `r`; `pred > 0` (otherwise the step is refused without a trial).
+- Meaning: `pred` is the exact decrease of the linearized model `1/2 ||r + J p||^2` for the inexact `p` that the inner solver returned, computed from one `J p` product; the identity follows by expanding `||r + J p||^2 = ||r||^2 + 2 g'p + ||J p||^2` (derived here). The thresholds `1/4` and `3/4` are those of [EQ-OPT-TR-003]; the factors are defaults of this module.
+- Code: `optimization.operator_least_squares`.
+- Source: derived here; [REF-NOCEDAL-WRIGHT-2006] (gain ratio, classical, not read in this run).
+
 ### EQ-OPT-BRENT-001 — Brent root finding
 
 Combine inverse quadratic interpolation, secant steps, and bisection while

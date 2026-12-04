@@ -99,6 +99,13 @@ from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
 from .multistart import multi_start
 from .nelder_mead import minimize_nelder_mead
 from .nonlinear_least_squares import gauss_newton_covariance, least_squares
+from .operator_least_squares import (
+    OperatorLeastSquaresResult,
+    OperatorLMIteration,
+    derivative_product_callbacks,
+    jacobian_operator,
+    operator_least_squares,
+)
 from .proximal import (
     ADMMResult,
     PDHGResult,
@@ -138,6 +145,11 @@ from .trust_region import (
 )
 
 __all__ = [
+    "OperatorLMIteration",
+    "OperatorLeastSquaresResult",
+    "derivative_product_callbacks",
+    "jacobian_operator",
+    "operator_least_squares",
     "SteihaugResult",
     "TrustRegionIteration",
     "TrustRegionResult",

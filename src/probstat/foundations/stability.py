@@ -92,6 +92,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "optimization.qp": "experimental",
         "optimization.box_active_set": "experimental",
         "optimization.lbfgs": "experimental",
+        "optimization.operator_least_squares": "experimental",
         "statistics.accumulator_state": "experimental",
         "statistics.log_weights": "experimental",
         "statistics.model_calls": "experimental",
