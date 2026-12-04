@@ -2,13 +2,16 @@
 
 A fixed-sample interval is valid at one sample size chosen before the data.
 Looking at the interval after every batch and stopping when it is narrow
-enough is optional stopping, and the nominal coverage is then not kept: the
-run stops when the sample happens to understate the spread, so the final
-interval misses the mean more often than its level says. This module stops
+enough is optional stopping, and the nominal coverage is then not
+guaranteed: the run can stop when the sample happens to understate the
+spread. (In the benchmark ``benchmarks/sequential_stopping.py`` the nominal
+rules fell below 0.95 in three of four cases and not detectably in the
+fourth; classical results give the nominal level only asymptotically as the
+goal shrinks, classical, not read.) This module stops
 on a **confidence sequence**, an interval that covers the mean at all sample
 sizes at once with probability at least ``1 - alpha``
 [EQ-MEAS-PLAN-031], so its coverage holds at any data-dependent stopping time
-[EQ-MLAB-MCSE-006].
+[EQ-MLAB-MCSE-006], provided the draws are independent with a common mean.
 
 :func:`sequential_bounded_mean` draws in batches from a caller-supplied
 sampler whose draws lie in declared bounds ``[a, b]``, maps them to
@@ -19,15 +22,22 @@ no larger than the target (absolute, or relative to the sample mean) or at
 the sample-size maximum. It contains no confidence-sequence arithmetic of
 its own.
 
-Limits. The caller must know bounds that every draw obeys, and a draw outside
-them raises: a confidence sequence for bounded observations is not valid for
-unbounded draws, and a normal interval would not be valid under stopping
-either. The sequence is wider than a fixed-sample normal interval, so the run
-needs more draws for the same width; that is the price of coverage that
-survives stopping. Each look re-evaluates the sequence on all draws so far,
-so the work is quadratic in the number of looks; use a larger ``batch_size``
-for long runs. A relative target needs a sample mean away from zero, and the
-run goes to the maximum otherwise.
+Limits. The draws must be independent with a common mean (more generally,
+a constant conditional mean given the past, as in [EQ-MEAS-PLAN-031]); an
+MCMC chain or any other dependent or adaptive sampler is not covered, and
+the helper cannot check it. If the intersection of the sequence ever
+becomes empty, which under independent draws has probability at most
+``alpha`` and otherwise signals draws that do not share one mean, the run
+raises ``ValueError``. The caller must know bounds that every draw obeys, and
+a draw outside them raises: a confidence sequence for bounded observations is
+not valid for unbounded draws, and a normal interval would not be valid under
+stopping either. The sequence is wider than a fixed-sample normal interval,
+so the run needs more draws for the same width; that is the price of coverage
+that survives stopping. Each look re-evaluates the sequence on all draws so
+far, so the work is quadratic in the number of looks; use a larger
+``batch_size`` for long runs. A relative target needs a sample mean away from
+zero, and the run goes to the maximum otherwise. The sample mean returned as
+``estimate`` need not lie inside the interval.
 
 References:
     [REF-WAUDBY-SMITH-RAMDAS-2024], [REF-HOWARD-ETAL-2021].
@@ -77,6 +87,12 @@ class SequentialStoppingResult:
             fraction of ``|estimate|`` when ``relative`` is true).
         relative: Whether the target was relative to the estimate.
         looks: Number of times the interval was evaluated.
+
+    Note:
+        ``estimate`` is the plain sample mean and need not lie inside
+        ``[lower, upper]``: the interval is built from bet-weighted sums and
+        is a running intersection (2 of 1000 stored replicates in each of
+        two benchmark cases have the estimate outside).
 
     References:
         [EQ-MEAS-PLAN-031], [EQ-MLAB-MCSE-006].
@@ -153,16 +169,19 @@ def sequential_bounded_mean(
     when ``relative``), or when ``max_samples`` draws have been used. Because
     the sequence covers the mean at all sample sizes simultaneously, the
     interval at this data-dependent stopping time has coverage at least
-    ``1 - alpha``. Repeating a fixed-sample (nominal) normal or Student
-    interval after every batch and stopping at the first narrow one does not
-    have this property: its coverage falls below the nominal level.
+    ``1 - alpha``, if the draws are independent with a common mean.
+    Repeating a fixed-sample (nominal) normal or Student interval after every
+    batch and stopping at the first narrow one does not have this property:
+    its coverage is not guaranteed (in the benchmark it fell below 0.95 in
+    three of four cases). Dependent draws, such as an MCMC chain, are not
+    covered.
 
     Args:
         draw: Zero-argument sampler returning one finite real draw in
-            ``[a, b]``. A seeded generator inside the closure makes the run
-            deterministic.
-        bounds: Declared bounds ``(a, b)`` with ``a < b`` that every draw
-            must obey.
+            ``[a, b]``, independent with a common mean. A seeded generator
+            inside the closure makes the run deterministic.
+        bounds: Exactly two finite numbers ``(a, b)`` with ``a < b`` and a
+            finite span ``b - a``, which every draw must obey.
         target_half_width: Positive target for the half-width of the
             interval; a fraction of ``|estimate|`` when ``relative``.
         max_samples: Maximum number of draws, at least ``batch_size``.
@@ -177,11 +196,14 @@ def sequential_bounded_mean(
         the target was met and the method name.
 
     Raises:
-        ValueError: If an argument is out of range, ``max_samples`` is
-            smaller than ``batch_size``, the method is unknown, or a draw is
-            non-finite or outside ``bounds``.
-        TypeError: If ``draw`` is not callable or an argument has the wrong
-            type.
+        ValueError: If an argument is out of range (``batch_size`` and
+            ``max_samples`` must be integers of at least one, otherwise
+            this error, not ``TypeError``), ``bounds`` is not a pair of
+            finite numbers with a finite span, ``max_samples`` is smaller
+            than ``batch_size``, the method is unknown, a draw is non-finite
+            or outside ``bounds``, or the confidence sequence became empty.
+        TypeError: If ``draw`` is not callable or a draw or numeric argument
+            is not a real number.
 
     References:
         [EQ-MEAS-PLAN-031], [EQ-MLAB-MCSE-006],
@@ -192,10 +214,14 @@ def sequential_bounded_mean(
         raise TypeError("draw must be callable")
     if method not in _METHODS:
         raise ValueError(f"method must be one of {_METHODS}")
+    if len(bounds) != 2:
+        raise ValueError("bounds must have exactly two entries (a, b)")
     lo = require_finite_real(bounds[0], name="bounds[0]")
     hi = require_finite_real(bounds[1], name="bounds[1]")
     if not lo < hi:
         raise ValueError("bounds must satisfy a < b")
+    if not math.isfinite(hi - lo):
+        raise ValueError("the span b - a of the bounds must be finite")
     target = require_finite_real(target_half_width, name="target_half_width")
     if target <= 0.0:
         raise ValueError("target_half_width must be positive")
@@ -221,6 +247,12 @@ def sequential_bounded_mean(
         sequence = _sequence(unit, level, method)
         looks += 1
         low_unit, up_unit = sequence.interval()
+        if low_unit > up_unit:
+            raise ValueError(
+                "the confidence sequence became empty after "
+                f"{len(raw)} draws: the draws are not consistent with one "
+                "common mean (independence is assumed)"
+            )
         lower = lo + span * low_unit
         upper = lo + span * up_unit
         estimate = math.fsum(raw) / len(raw)

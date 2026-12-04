@@ -98,6 +98,13 @@ of the design; no number of this protocol was changed afterwards, and the
 validation partition was run once. Its results are in
 ``docs/adr/ADR-0360-*.md`` and the summary file under
 ``benchmarks/results/``; the verdict lines were written from that file.
+The protocol text, this paragraph and the results are in one commit, so the
+order is the author's statement. The naive rules stopped at the first look
+(``n = 20``) on a degenerate sample, always uncovered, in S1 (10 replicates
+per rule), S3 (106 for ``naive-z``, 91 for ``naive-t``) and S4 (8 per rule);
+without them the S1 coverage is 0.9454 (Wilson upper 0.9497), S3 0.9341 and
+0.9360, S4 0.9501 and 0.9483. The sample mean returned by the ``cs`` rule can
+lie outside its interval (2 of 1000 in S1 and in S4).
 
 Usage (from the repository root)::
 

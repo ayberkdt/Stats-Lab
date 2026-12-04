@@ -38,15 +38,31 @@ existing implementation; the stopping argument below is derived here
    result holds the sample mean, the interval at stopping, `n`, `target_met`,
    the method name, the level, the bounds, the goal and the number of looks.
    There is no confidence-sequence arithmetic in the new module; a test
-   wraps the existing function and checks it is called once per look with
-   the stored draws.
+   wraps the existing function and checks that it is called once per look,
+   that every call receives the unit-scaled draws seen so far (a prefix of
+   the data of the previous call's draws) and the level, and that the last
+   call has all the draws.
 2. **Refusals.** A draw that is non-finite or outside `[a, b]` raises
    `ValueError` as soon as it is drawn (no more draws are taken), a
    non-numeric draw raises `TypeError`; `target_half_width <= 0` or
    non-finite, `max_samples < batch_size`, `batch_size < 1`, `alpha` outside
    `(0, 1)`, `a >= b` or non-finite bounds, an unknown family and a
-   non-callable sampler are refused. Unbounded draws are therefore refused by
-   construction: the caller must know the bounds.
+   non-callable sampler are refused, as are `bounds` that are not exactly two
+   finite numbers or whose span overflows. A non-integer `batch_size` or
+   `max_samples` raises `ValueError` (through the shared count check).
+   Unbounded draws are therefore refused by construction: the caller must
+   know the bounds. If the running intersection of the sequence becomes
+   empty (lower end above upper end), the helper raises `ValueError` rather
+   than return an inverted interval as a met target: with independent draws
+   of a common mean this has probability at most `alpha`, and otherwise it is
+   evidence against the assumption. (Found in review: draws
+   `[0.0] * 100 + [1.0] * 5000`, goal 0.001, batch 10 gave `lower > upper`
+   with `target_met=True`.)
+   The draws must be independent with a common mean (more generally a
+   constant conditional mean given the past, as EQ-MEAS-PLAN-031 requires);
+   a dependent sampler such as an MCMC chain is not covered and the helper
+   cannot detect it. The sample mean `estimate` need not lie inside the
+   interval (2 of 1000 stored `cs` replicates in each of S1 and S4).
 3. **Why the coverage holds** (derived here, EQ-MLAB-MCSE-006). Let
    `Y = (X - a)/(b - a)`, so `E X = a + (b - a) E Y`, and let
    `[l_t, u_t]` be a `(1 - alpha)` confidence sequence for `E Y`:
@@ -61,8 +77,11 @@ existing implementation; the stopping argument below is derived here
    inside the interval at `tau`; hence `P(E X outside I_tau) <= alpha`.
    A fixed-`n` interval has a guarantee only for one `n` chosen before the
    data. The first look at which it is narrow enough is chosen by the data,
-   and it tends to be a look at which the sample spread happens to be small,
-   so its coverage is below nominal. That is what the benchmark measures.
+   so its coverage is not guaranteed; in this benchmark it fell below 0.95 in
+   three of four cases (S4 not detected). A classical result of Chow and
+   Robbins gives nominal coverage asymptotically as the goal shrinks
+   (classical, not read), so a shortfall is a finite-goal effect, not a law.
+   That is what the benchmark measures.
 4. **`benchmarks/sequential_stopping.py`**, standalone, with its protocol in
    the module docstring written before the validation run. Rules: `cs` (the
    helper, `prpl-eb`, `alpha = 0.05`), `naive-z` and `naive-t` (stop when
@@ -86,8 +105,9 @@ existing implementation; the stopping argument below is derived here
    stopping loop written in the test (both families, bounds `(0, 1)` exactly
    and `(2, 5)` to 1e-12, absolute and relative goals, a maximum off a batch
    edge), determinism for a seed, the refusals, a seeded coverage check
-   (150 replicates, at most 18 misses, the limit being the guaranteed
-   expectation plus four standard deviations) and the cost comparison with a
+   (150 replicates, at most 18 misses, the limit 18 being below the
+   guaranteed expectation 7.5 plus four standard deviations, 18.18, rounded
+   down) and the cost comparison with a
    nominal rule written in the test, and the stored record: the digest
    against a literal payload written in the test, hits, means, Wilson limits
    and verdicts recomputed from the stored columns, disjoint seed blocks and
@@ -112,16 +132,27 @@ existing implementation; the stopping argument below is derived here
   largest shortfall for the skewed `U^8`; in S4 the shortfall is not
   detected (0.9493 and 0.9475, intervals containing 0.95), which does not
   show that the naive rule is valid there. The shortfall of the naive rules
-  is small at this batch size; it is not a claim about other batch sizes or
-  goals.
+  is small at this batch size and was largest in S3 (`U^8`), a single skewed
+  case; it is not a claim about other batch sizes or goals, nor that it grows
+  with skewness.
 - Price: mean draws at stopping 1275, 372, 1420, 820 for the sequence against
   332, 118, 447, 237 for the normal rule (3.2 to 3.8 times as many). The
   sequence is wider than a normal interval of the same sample size; the
   extra draws buy the guarantee.
-- A naive rule can also stop on a degenerate sample: in S1 about 0.1 percent
-  of the replicates (10 of 10000 for each naive rule) stopped at the first
-  look (`n = 20`) with a zero-width interval, which misses the mean 0.3
-  (all 10 stored cases at `n = 20` are uncovered).
+- A naive rule can also stop on a degenerate sample at the first look
+  (`n = 20`), and every such stop is uncovered. S1: 10 of 10000 replicates
+  for each naive rule (zero-width interval). S4: 8 for each. S3: 106 for
+  naive-z and 91 for naive-t. Recomputed from the stored replicates without
+  these stops: S1 9445/9990 = 0.9454, Wilson upper 0.9497, so the S1
+  shortfall verdict survives only narrowly; S3 naive-z 9242/9894 = 0.9341 and
+  naive-t 9275/9909 = 0.9360, still a shortfall (Wilson upper 0.9388 and
+  0.9407); S4 naive-z 9493/9992 = 0.9501 and naive-t 9475/9992 = 0.9483, so
+  the S4 deficit is entirely first-look stops. S2 has none.
+- Order of work: the protocol text, the disclosure paragraph, the results
+  and this ADR are in one commit, so git cannot show that the protocol
+  preceded the validation run. That the protocol was written before that run
+  and that the development run was used only for cost is the author's
+  statement; the run's `finished_utc` is 2026-12-04T03:15:33Z.
 - The helper's work is quadratic in the number of looks (every look
   re-evaluates the sequence on all draws); the validation run's `cs` cost was
   189 s, 27 s, 259 s and 73 s for 1000 replicates of S1 to S4. A large
@@ -151,8 +182,10 @@ Commands run in the worktree on Python 3.12.1 (Windows) unless stated.
   `benchmarks/results/sequential-stopping-validation-summary.json` (6 KB) and
   `...-replicates.json` (1.17 MB).
 - `python -m pytest tests/test_sequential_stopping.py -q -p no:cacheprovider`:
-  17 passed (7.4 s); Python 3.11.15 `unittest test_sequential_stopping`:
-  17 tests OK (1.7 s).
+  18 passed after the review fixes (9.2 s; 17 before); Python 3.11.15
+  `unittest test_sequential_stopping`: 18 tests OK (1.9 s); Docker
+  `python:3.12-slim` `unittest test_sequential_stopping`: 18 tests OK
+  (1.3 s).
 - `python tools/generate_api_reference.py`, then
   `python -m pytest tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py

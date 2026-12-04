@@ -195,9 +195,20 @@ class DirectEquivalenceTests(unittest.TestCase):
         """Every look goes through the existing function, once per look."""
         values = _data(300)
         draw, _ = _replayer(values)
-        wrapped = mock.Mock(wraps=empirical_bernstein_confidence_sequence)
+        seen: list[tuple[list[float], float]] = []
+
+        def recording(unit: list[float], alpha: float) -> object:
+            """Record a copy of the arguments and call the existing function.
+
+            References:
+                [EQ-MEAS-PLAN-031]. No mathematical equation is evaluated.
+
+            """
+            seen.append((list(unit), alpha))
+            return empirical_bernstein_confidence_sequence(unit, alpha)
+
         with mock.patch.object(
-            module, "empirical_bernstein_confidence_sequence", wrapped
+            module, "empirical_bernstein_confidence_sequence", recording
         ):
             result = sequential_bounded_mean(
                 draw,  # type: ignore[arg-type]
@@ -206,10 +217,32 @@ class DirectEquivalenceTests(unittest.TestCase):
                 max_samples=300,
                 batch_size=15,
             )
-        self.assertEqual(wrapped.call_count, result.looks)
-        last = wrapped.call_args
-        self.assertEqual(list(last.args[0]), values[: result.n])
-        self.assertEqual(last.args[1], 0.05)
+        self.assertEqual(len(seen), result.looks)
+        previous = 0
+        for unit, alpha in seen:
+            self.assertEqual(unit, values[: len(unit)])
+            self.assertEqual(len(unit) - previous, 15)
+            self.assertEqual(alpha, 0.05)
+            previous = len(unit)
+        self.assertEqual(previous, result.n)
+
+    def test_empty_running_intersection_raises(self) -> None:
+        """Draws of 0 then 1 empty the sequence: refused, not a met target."""
+        values = [0.0] * 100 + [1.0] * 5000
+        draw, calls = _replayer(values)
+        with self.assertRaisesRegex(ValueError, "became empty"):
+            sequential_bounded_mean(
+                draw,  # type: ignore[arg-type]
+                bounds=(0.0, 1.0),
+                target_half_width=0.001,
+                max_samples=5100,
+                batch_size=10,
+            )
+        self.assertEqual(calls[0], 130)
+        lo, up = empirical_bernstein_confidence_sequence(values[:130], 0.05).interval()
+        self.assertGreater(lo, up)
+        lo, up = empirical_bernstein_confidence_sequence(values[:120], 0.05).interval()
+        self.assertLessEqual(lo, up)
 
     def test_not_met_runs_to_the_maximum_with_a_short_last_batch(self) -> None:
         """An unreachable goal stops at max_samples, even off a batch edge."""
@@ -339,6 +372,14 @@ class DeterminismAndRefusalTests(unittest.TestCase):
         for bounds in ((1.0, 1.0), (2.0, 1.0), (0.0, math.inf), (math.nan, 1.0)):
             with self.assertRaises(ValueError):
                 call(bounds=bounds)
+        for bounds in ((0.0, 1.0, 5.0), (0.0,), (), (-1e308, 1e308)):
+            with self.assertRaises(ValueError):
+                call(bounds=bounds)
+        for size in (10.0, 2.5, True):
+            with self.assertRaises(ValueError):
+                call(batch_size=size)
+            with self.assertRaises(ValueError):
+                call(max_samples=size)
         with self.assertRaises(ValueError):
             call(method="hedged")
         with self.assertRaises(TypeError):
@@ -381,10 +422,17 @@ class SeededCoverageTests(unittest.TestCase):
         """Preregistered tolerance: at most 18 misses in 150 replicates.
 
         The guaranteed miscoverage is at most 0.05, so the expected number
-        of misses is at most 7.5 with standard deviation at most 2.7; the
-        limit is the mean plus four standard deviations, rounded up. The
-        seeds (9000000 to 9000149) are outside both benchmark partitions.
-        Bernoulli(0.3), half-width goal 0.1, batch 25.
+        of misses is at most 7.5 with standard deviation at most 2.67; the
+        mean plus four standard deviations is 18.18 and the limit is 18
+        (rounded down, so stricter). A false alarm for a true miscoverage of
+        0.05 has probability 1.9e-4 (P(misses >= 19)). The power is low: a
+        rule with miscoverage 0.0555 (the naive rules) passes with
+        probability about 0.999 and one with 0.0758 with about 0.98; the
+        test fails with substantial probability only for miscoverage of
+        about 0.12 or more (pass probability 0.56 at 0.12, 0.18 at 0.15).
+        It detects gross breakage and does not separate the sequence from a
+        naive rule. The seeds (9000000 to 9000149) are outside both
+        benchmark partitions. Bernoulli(0.3), half-width goal 0.1, batch 25.
 
         """
         misses = 0
@@ -470,6 +518,22 @@ _LITERAL_PAYLOAD = {
 }
 
 
+def _wilson_lower(hits: int, n: int) -> float:
+    """Return the lower 95 percent Wilson limit, written out here.
+
+    References:
+        [REF-WILSON-1927]. The formula is rewritten, not imported.
+
+    """
+    z = 1.959963984540054
+    share = hits / n
+    centre = (share + z * z / (2 * n)) / (1 + z * z / n)
+    half = (
+        z * math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    )
+    return max(0.0, centre - half)
+
+
 def _wilson_upper(hits: int, n: int) -> float:
     """Return the upper 95 percent Wilson limit, written out here.
 
@@ -538,6 +602,9 @@ class StoredResultTests(unittest.TestCase):
             refuted = _wilson_upper(hits, m) < 0.95
             self.assertAlmostEqual(
                 row["coverage_wilson_upper"], _wilson_upper(hits, m), places=9
+            )
+            self.assertAlmostEqual(
+                row["coverage_wilson_lower"], _wilson_lower(hits, m), places=9
             )
             if row["rule"] == "cs":
                 text = "COVERAGE BELOW 0.95" if refuted else "consistent with >= 0.95"
