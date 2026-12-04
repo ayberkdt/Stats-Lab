@@ -1481,7 +1481,6 @@
    "BlockExecutionError": {"kind": "class", "signature": "(block_index, message, completed, in_flight=(), attempts=())", "stability": "experimental"},
    "BlockRun": {"kind": "class", "signature": "(results, reduced, n_blocks, executor, workers, root_seed, rng_rule, computed, resumed, block_digests, attempts=(), thread_caps=(), recovered_from=None)", "stability": "experimental"},
    "BlockRunCancelled": {"kind": "class", "signature": "(n_blocks, completed, attempts=())", "stability": "experimental"},
-   "BlockTimeout": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "CHECKPOINT_SCHEMA_VERSION": {"kind": "constant", "stability": "experimental", "type": "int"},
    "CancelToken": {"kind": "class", "signature": "()", "stability": "experimental"},
    "CapabilityDeclaring": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
@@ -1570,7 +1569,7 @@
    "require_non_negative_finite_real": {"kind": "function", "signature": "(value, *, name)", "stability": "stable"},
    "require_probability": {"kind": "function", "signature": "(value, *, name='p')", "stability": "stable"},
    "resolve_stream": {"kind": "function", "signature": "(seed)", "stability": "stable"},
-   "run_blocks": {"kind": "function", "signature": "(task, n_blocks, *, root_seed, executor='serial', workers=1, checkpoint=None, config_digest='', block_size=None, n_samples=None, combine=None, max_in_flight=None, retries=0, retry_on=(<type>,), cancel=None, recover_temp=False, timeout=None)", "stability": "experimental"},
+   "run_blocks": {"kind": "function", "signature": "(task, n_blocks, *, root_seed, executor='serial', workers=1, checkpoint=None, config_digest='', block_size=None, n_samples=None, combine=None, max_in_flight=None, retries=0, retry_on=(<type>,), cancel=None, recover_temp=False)", "stability": "experimental"},
    "run_named_tasks": {"kind": "function", "signature": "(lineage, names, task, *, workers=1)", "stability": "stable"},
    "run_procedure": {"kind": "function", "signature": "(procedure, models, *, max_batch_size=None)", "stability": "stable"},
    "scalar_outputs": {"kind": "function", "signature": "(values, count)", "stability": "stable"},
@@ -2845,6 +2844,7 @@
    "CovarianceFactorView": {"kind": "class", "signature": "(factor)", "stability": "stable"},
    "DEFAULT_JACOBI_TOLERANCE": {"kind": "constant", "stability": "stable", "type": "float"},
    "DEFAULT_RANK_TOLERANCE": {"kind": "constant", "stability": "stable", "type": "float"},
+   "DeflatedTraceEstimate": {"kind": "class", "signature": "(estimate, exact_part, stochastic_part, deflation_rank, probes, budget, mode, standard_error, stochastic_variance, samples, sketch_applications, subspace_applications, probe_applications, counts)", "stability": "stable"},
    "DenseBackend": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "DenseCovariance": {"kind": "class", "signature": "(covariance, *, symmetry_tolerance=1e-12)", "stability": "stable"},
    "DenseMatrixCovariance": {"kind": "class", "signature": "(matrix, *, tolerance=1e-12)", "stability": "stable"},
@@ -2903,6 +2903,7 @@
    "cholesky_semidefinite": {"kind": "function", "signature": "(matrix, *, tolerance=1e-12)", "stability": "stable"},
    "cholesky_solve": {"kind": "function", "signature": "(lower, right_hand_side)", "stability": "stable"},
    "conjugate_gradient": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, verify_residual=False, raise_on_breakdown=False, preconditioner=None)", "stability": "stable"},
+   "deflated_hutchinson_trace": {"kind": "function", "signature": "(operator, *, budget, deflation_rank=None, exact_when_covered=True, seed=0)", "stability": "stable"},
    "determinant": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
    "dot": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "get_backend": {"kind": "function", "signature": "()", "stability": "stable"},
@@ -6591,6 +6592,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6514,
+ "public_names": 6515,
  "schema": 1
 }

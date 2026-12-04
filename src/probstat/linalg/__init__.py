@@ -38,8 +38,9 @@ Main entry points:
         matrix-free Krylov solvers (``conjugate_gradient`` takes an optional
         preconditioner; ``jacobi_preconditioner`` and
         ``block_jacobi_preconditioner`` build one); ``power_iteration``,
-        ``lanczos_eigenpairs``, ``hutchinson_trace``, ``stochastic_lanczos_logdet`` and
-        ``randomized_svd`` for spectra, traces and log-determinants.
+        ``lanczos_eigenpairs``, ``hutchinson_trace``, ``deflated_hutchinson_trace``
+        (a subspace plus probes at the same budget), ``stochastic_lanczos_logdet``
+        and ``randomized_svd`` for spectra, traces and log-determinants.
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -116,6 +117,7 @@ from .covariance_operators import (
     ScaledIdentityCovariance,
     is_covariance_factor,
 )
+from .deflated_trace import DeflatedTraceEstimate, deflated_hutchinson_trace
 from .dense import (
     Matrix,
     ScaledResidual,
@@ -261,6 +263,8 @@ __all__ = [
     "cgls",
     "conjugate_gradient",
     "minres",
+    "DeflatedTraceEstimate",
+    "deflated_hutchinson_trace",
     "check_operator_symmetry",
     "block_jacobi_preconditioner",
     "jacobi_preconditioner",
