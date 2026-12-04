@@ -20,6 +20,7 @@ status column:
 | 0319 | Decision 3, "a mixed orbit is needed" and "an orbit with ≥ 4 non-zero entries is needed" | Lean | `CubatureStructure.*` |
 | 0319 | A one-parameter family of 21-point solutions containing both rules | Paper (derivation) + Numerical (positivity range) | §C2 |
 | 0319 | A positive-weight rule exact for the 4th moments needs a node with ≥ (d+2)/3 non-zero coordinates; fully symmetric ones need ≥ 2^((d+2)/3) nodes | Lean (sparsity) + Paper (orbit count) | `PositiveRuleSparsity.*`, §C3 |
+| 0319 | A sign- and permutation-closed positive rule exact for the 4th moments has ≥ `2^d + 2d` nodes (`d ≥ 4`; `d = 3` on paper); Stroud 5-3 / CUT4-G attains it, so it is optimal among fully symmetric positive rules of degree 4 and 5 | Lean (bound) + Paper (`d = 3`) + Numerical (attaining rule) | `PositiveRuleSymmetric.card_ge`, §C3b |
 | 0319 | Positive rational degree-9 rules (37 nodes in 2-D, 115 in 3-D), exact, with nodes in a ball | Lean (kernel evaluation) | `PositiveRuleD2/D3.*`, §C4 |
 | 0319 | LP construction of certified positive rules, d ≤ 10 at degree 9 and degrees 3–15 at d ≤ 4; accuracy on non-polynomial integrands | Numerical (exact rational certificate per rule) | §C4, §C5 |
 | 0291 | `theta − known_noise = covariance(ν) − covariance(ν+p)`, as computed by the code | Lean | `WishartExcess.thetaExcess_eq` |
@@ -65,6 +66,9 @@ that found nothing is weak evidence, and the unread sources are named.
     ("asymmetric … for symmetric measures") suggests that it addresses this question. It
     must be read before anything is claimed.
   - The barrier is therefore unconfirmed, not new.
+- **§C3b, the exact minimum `2^d + 2d`.** Not found in the sources read; the attaining
+  rule (Stroud 5-3, CUT4-G) is classical. The sources read and not read are listed in
+  §C3b.
 - **§C2, the 21-point family.** Piessens and Haegemans (Math. Comp. 29 (1975)) give
   19-point degree-9 formulas for weights symmetric in each variable, so the 20- and
   21-point counts are *not* minimal. The point data of Cools' encyclopaedia are behind a
@@ -242,6 +246,108 @@ Consequences:
 Novelty: unconfirmed; see the literature check at the top. The inequality is elementary
 and may well be classical. Victoir (2004), Stroud, Mysovskikh and Novak–Ritter were not
 read.
+
+### C3b. The exact minimum for fully symmetric positive rules: `2^d + 2d` (Lean + paper)
+
+**Theorem (Lean, `PositiveRuleSymmetric.card_ge`).** Let `d ≥ 4`. Take a finite node set
+`S ⊆ ℝ^d` with weights `w ≥ 0` that reproduces the 4th moments of `N(0, I_d)`. Suppose
+`S` is closed under every change of sign of coordinates and every permutation of
+coordinates. Then `#S ≥ 2^d + 2d`.
+
+The weights need not be invariant, so every fully symmetric rule (hyperoctahedral
+group, weights constant on orbits) satisfies the hypotheses. The moment hypothesis holds
+for every rule exact to degree 4 or more, so the bound covers degree-5 rules.
+
+**Attained (paper + `check_symmetric_minimal.py`).** For every `d ≥ 3` the following
+rule has exactly `2^d + 2d` nodes and positive weights:
+
+- the `2d` points `±r₁eᵢ` with weight `4/(d+2)²`, `r₁² = (d+2)/2`;
+- the `2^d` points `(±r₂, …, ±r₂)` with weight `(d−2)²/(2^d (d+2)²)`, `r₂² = (d+2)/(d−2)`.
+
+The rule is exact to degree 5:
+
+- sympy confirms the four moment equations for symbolic `d`;
+- the expanded points reproduce every monomial of degree ≤ 5 for `d = 3..10`, with the
+  largest error `1.3e−15`.
+
+This is Stroud's `E_n^{r²}: 5-3` (2^n + 2n points, cited by Kuperberg, math/0402047). It
+is also the fourth-order conjugate unscented transform CUT4-G (Adurthi, Singla and Singh,
+ASME J. Dyn. Sys. Meas. Control 140 (2018) 030907, eqs. 24–29). The rule is not new.
+
+**Hence** the smallest fully symmetric positive Gaussian rule of degree 4 or 5 has
+exactly `2^d + 2d` nodes for every `d ≥ 4`.
+
+- `d = 3`: the paper argument below gives 14, again `2^d + 2d`. The Lean theorem leaves
+  `d = 3` out.
+- `d = 2`: the bound fails. The rule degenerates (`w₂ = 0`).
+
+*Proof.*
+
+1. Some node has `m ≥ (d+2)/3` non-zero coordinates (`dense_node_needed`, §C3).
+2. *If `m < d`.* Every support of size `m` is reached by a permutation and carries all
+   `2^m` sign patterns, so there are at least `2^m C(d,m)` nodes (`count_by_support`). For
+   `(d+2)/3 ≤ m < d` this is at least `2^d + 2d` (`binom_bound`). That lemma is proved
+   from `3·2^j ≤ 2·C(n,j)` for `3j + 2 ≤ 2n` by induction in steps of two, using
+   `C(n+3, j+2) ≥ 4 C(n, j)`.
+3. *If `m = d` and two coordinates of the node differ in magnitude.* The node's sign class
+   and that of the node with the two coordinates swapped are disjoint, which gives `2^{d+1}`
+   nodes (`two_classes`).
+4. *If `m = d` and all magnitudes are equal.* The node's sign class has `2^d` nodes.
+   - Not every node can have coordinates of one magnitude. If they all did, `x₁⁴ = x₁²x₂²`
+     would hold at every node, and the moments 3 and 1 would coincide (`all_sq_eq_false`).
+   - A node with unequal magnitudes and full support falls under 3.
+   - Otherwise such a node has `1 ≤ k < d` non-zero coordinates. Its support-size class adds
+     `2^k C(d,k) ≥ 2d` further nodes (`two_mul_le_pow_mul_choose`).
+
+For `d = 3`, step 2 gives only `4·3 = 12` when `m = 2`. Paper argument for that case:
+
+- If every non-zero node had two non-zero coordinates of equal magnitude, then at every
+  node `Σᵢ xᵢ⁴ = Σ_{i≠j} xᵢ²xⱼ²`. Summing with the weights gives `3d = 9` on the left and
+  `d(d−1) = 6` on the right, a contradiction.
+- So another node is present. It adds a second sign class on each support (24 nodes in
+  all) or the 6 axis nodes (18 in all). Either way `#S ≥ 14`.
+
+**Engineering meaning.**
+
+- The fully symmetric degree-5 rule with `2n² + 1` points (centre, `±√(n+2) eᵢ`,
+  `(±s, ±s, 0, …)`, `s² = (n+2)/2`) has axis weight `(4−n)/(2(n+2)²)`, negative for
+  `n > 4` (check 4 of `check_symmetric_minimal.py`, sympy for symbolic `n`). CUT
+  (§4, after Eq. 22) notes the same negative weight for `n > 4`.
+- Orive, Santos-León and Spalević (ETNA 53 (2020) 426–438, §3) show that the
+  `(0, axes, (r,r,0,…))` family keeps a negative weight for every parameter when
+  `n ≥ 5`. They settle for "quasi-positive" weights instead.
+- CUT4-G reaches `2^n + 2n` points by trying its own table of conjugate axis sets in
+  order of size. It does not prove that no other symmetric set is smaller.
+- The theorem closes these questions. **No fully symmetric sigma-point set of degree 4 or
+  5 with positive weights has fewer than `2^n + 2n` points, and CUT4-G / Stroud 5-3 is
+  optimal.** To stay polynomial, a method must give up full symmetry (Victoir 2004;
+  Kuperberg) or accept a negative weight.
+
+**Literature check (2026-12-04).**
+
+*Sources read; none states the lower bound:*
+
+- Victoir 2004 (abstract only, from Crossref). It gives positive, *asymmetric* formulas
+  with polynomial size for symmetric measures.
+- Kuperberg (math/0402047).
+- Hinrichs and Novak (math/0509101).
+- Sawa and Xu (1108.3385).
+- Orive, Santos-León and Spalević 2020 (full text).
+- Adurthi, Singla and Singh 2018 (full text).
+- Khalid, Rehman and Abrar (1608.00337).
+- Searches in English and Russian on invariant formulas for the hyperoctahedron.
+
+*Not read:*
+
+- Stroud (1971) and Mysovskikh (1981), the books;
+- Cools and Haegemans, BIT 28 (1988) (paywalled);
+- Cools' thesis;
+- Stoyanova, Mat. Zametki 61 (1997) (scanned, no text layer; the region is the
+  hyperoctahedron, not the Gaussian);
+- Särkkä and Svensson (2023) (the PDF is larger than the fetch limit).
+
+The lower bound may be in one of these. Status: **not found in the sources read**. It is
+not claimed as new.
 
 ### C4. Positive certified rules by linear programming (`formal/scripts/positive_cubature_lp.py`)
 

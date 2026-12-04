@@ -9,3 +9,4 @@ import StatsLabFormal.QuantileSensitivity
 import StatsLabFormal.PositiveRuleSparsity
 import StatsLabFormal.PositiveRuleD2
 import StatsLabFormal.PositiveRuleD3
+import StatsLabFormal.PositiveRuleSymmetric
