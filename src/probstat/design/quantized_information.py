@@ -30,7 +30,18 @@ the box, ``g(t) = [Phi((t + w/2 - mu)/sigma) - Phi((t - w/2 - mu)/sigma)]
 w/2) - T(b_hi - w/2) - T(b_lo + w/2) + T(b_lo - w/2)] / w`` with ``T(c) =
 sigma Psi((c - mu)/sigma)`` and ``Psi(x) = x Phi(x) + phi(x)``, and ``dT /
 d mu = -Phi(x)``, ``dT / d sigma = phi(x)``. The width ``w = 0`` is the
-undithered case, and ``w = q`` the classical dither.
+undithered case, and ``w = q`` the classical dither. The four terms ``Psi``
+cancel (``Psi`` is about ``phi(x) / x^2``) when the corner of the dithered
+bin nearest to the mean is ten or more standard deviations away, and from
+four when the box of the bin and the dither is narrow. Such a bin is
+evaluated by :func:`probstat.distributions._interval_mass.
+log_dithered_interval_mass` instead, which writes the same mass as an
+integral of a positive function over that box (EQ-MEAS-DES-142;
+:func:`probstat.distributions._interval_mass.dithered_far_regime` states the
+regime). The bin law uses it from ten standard deviations only, because a
+fine quantizer has thousands of bins between four and ten; the score and the
+log mass of one observed bin use it for a narrow box from four on. No other
+bin changes.
 
 Subtractive dither (EQ-MEAS-DES-132). With the dither of width ``q`` removed
 after the quantizer the output is ``y + e`` with ``e`` uniform on ``(-q/2,
@@ -102,7 +113,12 @@ from probstat.design.heteroscedastic_information import (
     HeteroscedasticModel,
     _criterion_value,
 )
-from probstat.distributions._interval_mass import log_gaussian_interval_mass
+from probstat.distributions._interval_mass import (
+    INTERVAL_OK,
+    dithered_far_regime,
+    log_dithered_interval_mass,
+    log_gaussian_interval_mass,
+)
 from probstat.foundations.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -344,10 +360,13 @@ def _bin_arrays(
 
     Returns:
         Probabilities and derivatives for bins ``k_lo..k_hi``; bins whose
-        probability underflows are dropped.
+        probability underflows are dropped. A dithered bin whose nearer
+        corner is ten or more standard deviations from the mean takes its
+        probability and derivatives from the tilted box integrals; every
+        other bin is unchanged.
 
     References:
-        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131].
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-142].
 
     """
     q = quantizer.step
@@ -370,6 +389,11 @@ def _bin_arrays(
             p = _cdf(x_hi) - _cdf(x_lo)
             d_m = -(_pdf(x_hi) - _pdf(x_lo)) / sd
             d_s = -(x_hi * _pdf(x_hi) - x_lo * _pdf(x_lo)) / sd
+        elif dithered_far_regime(lo, hi, w, mm, sd, narrow=False):
+            far = log_dithered_interval_mass(lo, hi, w, mm, sd)
+            p = far.mass
+            d_m = p * far.d_mu if p > 0.0 else 0.0
+            d_s = p * far.d_sigma if p > 0.0 else 0.0
         else:
             h = 0.5 * w
             xs = [(c - mm) / sd for c in (hi + h, hi - h, lo + h, lo - h)]
@@ -401,13 +425,17 @@ def bin_probabilities(
 
     Returns:
         A :class:`BinLaw` over the bins within ``tail sigma + w`` of ``mu``.
+        A dithered bin whose nearer corner is ten or
+        more standard deviations from the mean is evaluated without the
+        cancellation of the closed form (EQ-MEAS-DES-142); every other bin is
+        as before.
 
     Raises:
         ValueError: For a subtractive quantizer (a continuous reading), a
             non-positive ``sd`` or too many bins.
 
     References:
-        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131].
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-142].
 
     """
     if quantizer.dither == "subtractive":
@@ -708,7 +736,13 @@ def quantized_score(
     from the mean, or whose standardized width is tiny, is scored from the
     log bin mass of :func:`probstat.design.quantized_tails.log_bin_mass`;
     a bin beyond about ``38 sigma`` then has a score where the direct bin
-    probability underflows. Every other value is unchanged.
+    probability underflows. A non-subtractively dithered bin in the regime of
+    :func:`~probstat.distributions._interval_mass.dithered_far_regime`
+    (nearer corner ten or more standard deviations from the mean, or four or
+    more with a narrow box) is scored from the log mass of
+    :func:`probstat.distributions._interval_mass.log_dithered_interval_mass`
+    and has a score at any distance up to ``1.8e154`` standard deviations.
+    Every other value is unchanged.
 
     Args:
         model: Gaussian model.
@@ -723,10 +757,12 @@ def quantized_score(
         sigma_j]``; its mean is zero and its covariance is the information.
 
     Raises:
-        ValueError: If the lengths differ or a bin has zero probability.
+        ValueError: If the lengths differ, a bin has zero probability, or
+            the log probability of a dithered bin is below the smallest
+            double (a nearer corner beyond ``1.8e154`` standard deviations).
 
     References:
-        [EQ-MEAS-DES-134], [EQ-MEAS-DES-139].
+        [EQ-MEAS-DES-134], [EQ-MEAS-DES-139], [EQ-MEAS-DES-142].
 
     """
     points = as_vector(design, name="design")
@@ -753,6 +789,19 @@ def quantized_score(
                 for i in range(model.dimension):
                     out[i] += log_mass.d_mu * g_mu[i] + log_mass.d_sigma * g_sd[i]
                 continue
+            if quantizer.dither == "non_subtractive":
+                lo, hi = (k - 0.5) * quantizer.step, (k + 0.5) * quantizer.step
+                w = quantizer.dither_width
+                if dithered_far_regime(lo, hi, w, mu, sigma):
+                    far = log_dithered_interval_mass(lo, hi, w, mu, sigma)
+                    if far.status != INTERVAL_OK:
+                        raise ValueError(
+                            "the log probability of the observed bin is below "
+                            "the smallest double"
+                        )
+                    for i in range(model.dimension):
+                        out[i] += far.d_mu * g_mu[i] + far.d_sigma * g_sd[i]
+                    continue
             law = _bin_arrays(mu, sigma, quantizer, k, k)
             if not law.indices:
                 raise ValueError("the observed bin has zero probability")

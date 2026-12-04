@@ -731,6 +731,59 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         "classical closed forms, not read from a source (producer docstring)",
     ),
     _data_entry(
+        "TAIL-DITHER-01",
+        "Mass, log mass and derivatives of the log mass with respect to mean "
+        "and scale of a Gaussian bin seen through a uniform dither, far in "
+        "the tails, and the information sums of dithered quantizers",
+        [{"type": "arbitrary_precision", "optional": False}],
+        {
+            "file": "tools/oracles/generate_dithered_tail_oracles.py",
+            "function": None,
+            "language": "python",
+            "imports_probstat": False,
+            "allowed_third_party": ["mpmath"],
+            "independence": (
+                "Imports mpmath and no probstat. Closed form of the "
+                "box-smoothed normal law at two precisions, a quadrature of its "
+                "density and an independent numerical derivative check "
+                "(producer docstring)."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_dithered_tails.py",
+                "token": "dithered_tail_oracles.json",
+            }
+        ],
+        [
+            {
+                "path": "tests/data/dithered_tail_oracles.json",
+                "role": "records",
+                "counts": {
+                    "records": ["records"],
+                    "information": ["information"],
+                },
+                "environment": {
+                    "generator_version": ["version"],
+                    "mpmath": ["mpmath"],
+                    "digits": ["digits"],
+                },
+            }
+        ],
+        [
+            {
+                "kind": "relative",
+                "value": "1e-15 (log mass), 3e-15 (slopes)",
+                "file": "tests/test_dithered_tails.py",
+                "token": "self.assertLess(worst[0], 1e-15)",
+            }
+        ],
+        ["design", "distributions"],
+        "ADR-0375",
+        "python tools/oracles/generate_dithered_tail_oracles.py",
+        "classical closed forms, not read from a source (producer docstring)",
+    ),
+    _data_entry(
         "BATCH-GAUSS-01",
         "Log density of a trivariate Gaussian with covariance 1 1' + 2^-40 I "
         "(condition number about 3.3e12)",

@@ -38,9 +38,20 @@ truncated log-likelihood is the censored one minus ``n log P(Y in S)``.
 apart because their gradients differ by ``n`` times the gradient of that
 normaliser.
 
+Non-subtractive dither (EQ-MEAS-DES-142). :func:`quantizer_log_bin_mass`
+gives the log mass of the observed code of a
+:class:`~probstat.design.quantized_information.Quantizer`, undithered or with
+a non-subtractive uniform dither. A dithered bin whose corner nearest to the
+mean is ten or more standard deviations away (or four or more with a narrow
+box) is evaluated without the cancellation of the closed form (an integral of
+a positive function over the box of the bin and the dither); a code 1000
+standard deviations away has a log mass and gradient where the probability
+itself is zero in double precision.
+
 Main entry points:
     ``log_bin_mass``: log mass of an interval with derivatives.
     ``code_log_bin_mass``: the same for the code of a clipped converter.
+    ``quantizer_log_bin_mass``: the same for a quantizer, dithered or not.
     ``censored_log_likelihood``: interval likelihood with gradient.
     ``truncated_log_likelihood``: selection-renormalised likelihood.
 
@@ -73,9 +84,13 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from probstat.design.quantized_information import Quantizer, _bin_arrays
 from probstat.distributions._interval_mass import (
     INTERVAL_OK,
+    INTERVAL_UNREPRESENTABLE,
     IntervalMass,
+    dithered_far_regime,
+    log_dithered_interval_mass,
     log_gaussian_density,
     log_gaussian_interval_mass,
 )
@@ -87,6 +102,7 @@ __all__ = [
     "censored_log_likelihood",
     "code_log_bin_mass",
     "log_bin_mass",
+    "quantizer_log_bin_mass",
     "truncated_log_likelihood",
 ]
 
@@ -258,6 +274,63 @@ def code_log_bin_mass(
     lower = -math.inf if code_min is not None and k == code_min else o + (k - 0.5) * h
     upper = math.inf if code_max is not None and k == code_max else o + (k + 0.5) * h
     return log_bin_mass(lower, upper, mu, sigma)
+
+
+def quantizer_log_bin_mass(
+    code: int, mu: float, sigma: float, quantizer: Quantizer
+) -> LogBinMass:
+    """Return the log mass of an observed code of a quantizer.
+
+    Args:
+        code: Integer bin index ``k``; bin ``k`` is ``[(k - 1/2) q, (k +
+            1/2) q)`` for the step ``q``.
+        mu: Finite mean of the analogue reading.
+        sigma: Finite positive standard deviation.
+        quantizer: Undithered or non-subtractively dithered quantizer.
+
+    Returns:
+        The :class:`LogBinMass` of the observed code, with the derivatives of
+        the log mass in ``mu`` and ``sigma``. An undithered quantizer gives
+        :func:`code_log_bin_mass`. A dithered bin in the regime of
+        :func:`~probstat.distributions._interval_mass.dithered_far_regime`
+        (nearer corner ten or more standard deviations from the mean, or
+        four or more with a narrow box) is evaluated from the box integrals
+        of EQ-MEAS-DES-142; any other dithered bin is the closed form of
+        EQ-MEAS-DES-131, which loses digits for a box much narrower than one
+        standard deviation within four of the mean, and a bin whose
+        closed-form mass is not above ``1e-300`` has status
+        ``"unrepresentable"``. A nearer corner beyond ``1.8e154`` standard
+        deviations also has that status.
+
+    Raises:
+        TypeError: If ``code`` is not an integer.
+        ValueError: For a subtractive quantizer (its reading is continuous),
+            a non-finite ``mu`` or ``sigma`` or ``sigma <= 0``.
+
+    References:
+        [EQ-MEAS-DES-131], [EQ-MEAS-DES-137], [EQ-MEAS-DES-142].
+
+    """
+    k = _integer(code)
+    if quantizer.dither == "subtractive":
+        raise ValueError("a subtractive dither gives a continuous reading")
+    if quantizer.dither == "none":
+        return code_log_bin_mass(k, mu, sigma, quantizer.step)
+    m = require_finite_real(mu, name="mu")
+    s = require_finite_real(sigma, name="sigma")
+    if s <= 0.0:
+        raise ValueError("sigma must be positive")
+    lower = (k - 0.5) * quantizer.step
+    upper = (k + 0.5) * quantizer.step
+    width = quantizer.dither_width
+    if dithered_far_regime(lower, upper, width, m, s):
+        far = log_dithered_interval_mass(lower, upper, width, m, s)
+        return LogBinMass(far.log_mass, far.d_mu, far.d_sigma, far.status)
+    law = _bin_arrays(m, s, quantizer, k, k)
+    if not law.indices:
+        return LogBinMass(-math.inf, math.nan, math.nan, INTERVAL_UNREPRESENTABLE)
+    p = law.probabilities[0]
+    return LogBinMass(math.log(p), law.d_mean[0] / p, law.d_sd[0] / p, INTERVAL_OK)
 
 
 def _integer(value: int) -> int:

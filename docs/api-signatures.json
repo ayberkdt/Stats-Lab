@@ -1204,6 +1204,7 @@
    "quantized_information": {"kind": "function", "signature": "(model, theta, design, quantizer, *, panels=4000)", "stability": "experimental"},
    "quantized_point_information": {"kind": "function", "signature": "(mean, sd, quantizer, *, panels=4000)", "stability": "experimental"},
    "quantized_score": {"kind": "function", "signature": "(model, theta, design, readings, quantizer)", "stability": "experimental"},
+   "quantizer_log_bin_mass": {"kind": "function", "signature": "(code, mu, sigma, quantizer)", "stability": "experimental"},
    "random_latin_square": {"kind": "function", "signature": "(order, *, seed, steps=200)", "stability": "experimental"},
    "random_slope_contrast_variance": {"kind": "function", "signature": "(sizes_control, sizes_treated, control, treated=None)", "stability": "experimental"},
    "random_slope_information": {"kind": "function", "signature": "(clusters, control, treated=None)", "stability": "experimental"},
@@ -6590,6 +6591,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6513,
+ "public_names": 6514,
  "schema": 1
 }
