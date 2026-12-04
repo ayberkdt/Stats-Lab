@@ -24348,6 +24348,17 @@ every `k`-subset with EQ-DES-LIN-001..004.
 - Code: `design.linear_optimal.exhaustive_linear_design`.
 - Source: [REF-ALEXANDERIAN-2021].
 
+### EQ-DES-GSEL-001 — Greedy sensor selection for a weighted QoI variance
+
+`J(S) = sum_i w_i (G C_S G')_ii`, `C_S = P (I + K_S'K_S)^-1 P'`, `K_S = W_S A_S P`; round `t` adds `j* = argmin_{j not in S} J(S + {j})`, ties to the lowest index.
+
+- Domain: `A` is `N x n` (row `j` is candidate sensor `j`), noise variances `s_j^2 > 0` independent, `w_i >= 0` with at least one positive, `J(empty) > 0`; the budget satisfies `1 <= budget <= |eligible candidates|` (the candidates given, or all `N`), checked against the eligible set and not against `N`.
+- Rank-one identity: derived here (ADR-0371). With `C = C_S`, `u = G C a`, `d = a' C a` for a candidate row `a` of noise variance `s^2`, the Sherman-Morrison update of [EQ-DES-LIN-006] gives `G C_(S+j) G' = G C_S G' - u u' / (s^2 + d)`, and `J(S + {j}) = J(S) - sum_i w_i u_i^2 / (s^2 + d)`. One call of the QoI covariance with the quantities `[G; rows of the remaining candidates R]` returns `G C_S G'` and every `u_j`, `d_j` in `q + |R|` solves, against `q |R|` for recomputing every `S + {j}`; with `S` empty no solve is needed (`u_ij = (P'g_i)'(P'a_j)`, `d_j = |P'a_j|^2`). The call forms a `(q + c) x (q + c)` matrix for `c` candidates, so the routine takes the candidates in chunks.
+- Accuracy: derived here (ADR-0371) from the entry bound of [EQ-INV-LG-010]. With the measured true relative residuals `rho_i` of the solves (at most `10 tol`), `||(I + K'K)^-1|| <= 1` gives `|dM_ij| <= beta_i beta_j (rho_i + rho_j)/2`, `beta_i^2 = (G C0 G')_ii`; for the rank-one values the errors of `u` and `d` and the bound `|u_i| <= beta_i gamma`, `gamma^2 = a' C0 a`, give a bound of the error of `J(S + {j})` that is finite when `s^2 > gamma^2 rho_c`. For recomputation it is `sum_i w_i beta_i^2 rho_i`; with `rho = 10 tol` it is `10 tol sum_i w_i (G C0 G')_ii`. The bounds cover the conjugate-gradient truncation in exact arithmetic of the inner products, not rounding. A round is resolved when every other candidate exceeds the winner by more than the sum of the two bounds; a best gain not above its bound is not taken.
+- Meaning: each round scores the remaining candidates through the matrix-free QoI covariance, with no `n x n` array. The solves are on `I + K_S'K_S`, which has at most `|S| + 1` distinct eigenvalues, so conjugate gradients stop in at most `|S| + 1` iterations in exact arithmetic. Greedy is not optimal in general and the gap to `exhaustive_linear_design` is exhibited in the tests. The routine can stop with fewer sensors than the budget; `greedy_linear_design` takes any positive gain.
+- Code: `design.goal_sensor_selection.greedy_goal_sensor_design`.
+- Source: [EQ-INV-LG-010], [EQ-DES-LIN-004], [EQ-DES-LIN-006]; the accuracy bounds and the identity are derived here.
+
 ### EQ-INV-BENCH-001 — Benchmark data generation and the inverse-crime flag
 
 `y = b + e`, `e_i ~ N(0, s^2)` iid with `s = rho ||b|| / sqrt(m)` (not
