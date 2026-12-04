@@ -2496,6 +2496,19 @@ the mathematics re-derived.
     (1000 and 10000 replicates) the sequence covered 0.986 to 1.000 with 3.2 to
     3.8 times the draws. The nominal rules covered 0.924 to 0.949, with a
     shortfall detected in three of four cases.
+- **Retry and cancellation for the block executor** (experimental,
+  ADR-0359).
+  - `foundations.run_blocks` takes opt-in `retries=` and `retry_on=`: a failed
+    block is rerun from its original stream, and the attempts are recorded in
+    the result and in the checkpoint.
+  - `cancel=` (a `CancelToken` or a callable) stops a run between blocks with
+    `BlockRunCancelled`, which lists finished and unfinished blocks and never
+    carries a total.
+  - `checkpoint_status` reports finished blocks, gaps, attempts and leftover
+    temporary files; `recover_temp=True` adopts a complete temporary file
+    when the manifest is missing.
+  - `BlockRun.thread_caps` records the BLAS thread-cap variables that were
+    set. The library sets none.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
@@ -2548,6 +2561,10 @@ the mathematics re-derived.
   `ValueError` naming the object and the parameter. A refused innovation
   covariance, and an overflow in the log-density, now name the step
   (ADR-0356). No value changes.
+
+- `foundations.run_blocks` resumed from a manifest that lists the same block
+  id twice without a word (the last entry won). It now raises
+  `CheckpointError` naming the ids (ADR-0359).
 
 ### Changed (engineering infrastructure)
 

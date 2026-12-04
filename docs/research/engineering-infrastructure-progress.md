@@ -51,7 +51,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). There is no recorded campaign report with provenance. |
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). A mergeable log-weight accumulator, a counted non-finite policy and a bounded-memory benchmark are verified (ADR-0354). Minimum and maximum, model-call counters and persisted accumulator state are open. |
-| Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350). Retry, cancellation, timeouts and cluster templates are open. |
+| Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350), and so are bounded retry, cancellation and checkpoint integrity checks (ADR-0359). Timeouts that kill workers and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
 | Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Time-varying models, nonlinear filters and smoother derivatives are open. |
@@ -433,6 +433,41 @@ Status: verified for independent bounded draws with a common mean.
 - Not covered: unbounded or dependent draws, weighted and importance-sampling
   integrands, QMC, the hedged-capital sequence, other batch sizes and goals.
 
+### Retry, cancellation and checkpoint integrity (ADR-0359)
+
+Status: verified for the stated scope (experimental).
+
+- Covered:
+  - a retried run equals an unfailed run bit for bit, for serial 1,
+    thread 1, 2, 4 and process 1, 2, 4 workers;
+  - exhausted retries, undeclared types, `KeyboardInterrupt`, and exceptions
+    that cannot cross the process boundary;
+  - attempts in the result, the error and the manifest, kept across a resume,
+    with identical manifest bytes for identical parallel runs;
+  - cancellation after k blocks and then a resume, bit-identical to a full
+    run (serial exactly k; thread and process at least k);
+  - no total on a cancelled run;
+  - repeated block ids and gaps named exactly, recovery from a complete
+    temporary file (opt-in), a default call with a leftover temporary file
+    unchanged;
+  - thread-cap variables read and recorded, never set, inherited by spawned
+    workers;
+  - default outputs pinned to the executor before the change (block digests,
+    manifest SHA-256).
+- An independent review compared 80 default scenarios (serial, thread,
+  process, resume paths, failures, damaged manifests) with the module before
+  the change, field by field and byte for byte on the checkpoint directory.
+  The only difference is the remote traceback text of a `SystemExit` in a
+  process worker. Its findings (a `BlockRun` that was no longer hashable,
+  process-mode retry of exceptions that cannot be pickled, temporary-file
+  adoption on default calls) are fixed.
+- 35 tests, with the 34 existing executor tests; Windows (3.12, 3.11) and
+  Docker (3.11, 3.12).
+- Not covered: delay or backoff between retries, timeouts that kill workers,
+  cluster submission, MPI, a Slurm template, cancelling a running block,
+  attempt numbers across calls, concurrent runs on one checkpoint and the
+  behaviour of the replace under power loss.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -449,4 +484,5 @@ Status: verified for independent bounded draws with a common mean.
 | `Beta(a, 1).sf` with a shape below about 1e-8 loses digits by cancellation; at `a = 1e-20` it returns 0 or about 1e-16 where the exact value is near 1e-20 (`Beta(1e-20, 1).sf(0.1)` gives 1.1e-16, exact 2.3e-20) | open |
 | `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
 | The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |
+| `foundations.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
 | `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |

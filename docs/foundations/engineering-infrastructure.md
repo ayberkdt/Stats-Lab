@@ -938,6 +938,114 @@ The first value is `-log(2 pi sqrt(3))`, the closed form at the mean when
 `log_pdf` on one machine: 1.3 to 2.4 times on the Python backend and 4.4 to 11
 times on NumPy, for dimensions 3, 10 and 50 and 1e3 or 1e4 points.
 
+## 18. Retrying and cancelling block runs
+
+A long block run meets two kinds of trouble: a block that fails for a reason
+that may go away (a shared disk that hiccups), and a run the user wants to
+stop. `run_blocks` handles both between blocks, never inside one.
+
+With `retries=n`, a block that raised one of the types in `retry_on` is rerun
+up to `n` times:
+
+- The default is `retry_on=(OSError,)`. `TypeError` and other programming
+  errors are not retried, and `KeyboardInterrupt` cannot be declared.
+- Each rerun starts from the block's original stream, so a block that
+  succeeds on attempt 2 returns the same numbers as one that succeeded at
+  once.
+- Every failed attempt, and the success that ended a failure, is listed in
+  `run.attempts` and stored in the checkpoint.
+- In a pool the worker decides whether to retry, on the original exception,
+  so an exception that cannot be pickled is still retried and recorded under
+  its own class name.
+- There is no delay between attempts, and a block that hangs is not stopped:
+  the executor has no timeout. Retrying a task with side effects repeats them.
+
+`cancel=` takes a `CancelToken`, or any callable that returns true. It is read
+before every start of a block, a rerun after a failure included, in every
+executor. When it is true, every block already submitted (up to
+`max_in_flight`) finishes and `BlockRunCancelled` is raised. The exception
+lists the finished and the unfinished blocks and carries no merged total, so a
+partial run cannot be mistaken for a full one. With a `checkpoint`, the next
+call with the same settings runs only the unfinished blocks.
+
+`checkpoint_status(path)` reads a manifest and reports its finished blocks,
+its gaps, the stored attempts and any leftover `.tmp` files. A manifest that
+lists a block id twice is refused with the ids named. If a run was killed
+after a complete temporary file was written but before it replaced the
+manifest, and the manifest is gone, a call with `recover_temp=True` adopts
+that file. By default a leftover temporary file is ignored; to restart from
+scratch, delete the manifest and its `.tmp` files.
+
+```python
+import os
+import tempfile
+
+from probstat.foundations import BlockRunCancelled, CancelToken, checkpoint_status, run_blocks
+
+
+def total(index, stream):
+    g = stream.generator()
+    return sum(g.random() for _ in range(1000))
+
+
+tries = []
+
+
+def flaky(index, stream):
+    value = total(index, stream)
+    if index == 3 and not tries:
+        tries.append(index)
+        raise OSError("disk hiccup")
+    return value
+
+
+path = os.path.join(tempfile.mkdtemp(), "study.json")
+token = CancelToken()
+
+
+def stopper(index, stream):
+    if index == 2:
+        token.cancel()
+    return total(index, stream)
+
+
+full = run_blocks(total, 8, root_seed=2024)
+retried = run_blocks(flaky, 8, root_seed=2024, retries=1)
+retried.results == full.results  # True
+[(a.block, a.attempt, a.outcome) for a in retried.attempts]  # [(3, 1, 'failed'), (3, 2, 'ok')]
+retried.attempts[0].error_type  # 'OSError'
+
+settings = dict(root_seed=2024, checkpoint=path, config_digest="demo")
+try:
+    run_blocks(stopper, 8, cancel=token, **settings)
+except BlockRunCancelled as exc:
+    stopped = exc
+stopped.complete  # False
+stopped.finished  # (0, 1, 2)
+stopped.unfinished  # (3, 4, 5, 6, 7)
+checkpoint_status(path).gaps  # (3, 4, 5, 6, 7)
+
+resumed = run_blocks(total, 8, **settings)
+resumed.resumed  # (0, 1, 2)
+resumed.computed  # (3, 4, 5, 6, 7)
+resumed.results == full.results  # True
+checkpoint_status(path).gaps  # ()
+```
+
+Process workers and BLAS. A NumPy or SciPy routine inside a process worker may
+start as many threads as there are cores, and `workers` such processes then
+oversubscribe the machine. The library never changes a global setting. Set the
+caps in the environment of the calling process before the pool is created:
+`OMP_NUM_THREADS=1`, and also `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`,
+`NUMEXPR_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS` and `BLIS_NUM_THREADS`, in the
+shell or in `os.environ` before any BLAS library is loaded. Spawned workers
+inherit them. `run.thread_caps` shows the variables that were set (a tuple of
+name and value pairs, so the run stays hashable), and a run with `retries` or
+`cancel` stores them in the manifest.
+
+Not covered: timeouts that kill workers, cluster submission, MPI and a Slurm
+template.
+
 ## 19. Stopping a Monte Carlo run without losing coverage
 
 A 95 percent interval covers the mean 95 percent of the time at a sample size
@@ -1155,3 +1263,20 @@ from weighted sums and clipped to the bounds.
   quadratic in the number of looks: 1000 runs of about 1300 draws in batches
   of 20 took 190 s. A relative goal never ends before `max_samples` when the
   sample mean is zero.
+- A retry reruns the whole task body from the original stream, so its side
+  effects (files written, counters, network calls) happen again. The default
+  `retry_on=(OSError,)` does not retry a `ValueError` or `TypeError`; declare
+  only exceptions that are really transient. In process mode the classes in
+  `retry_on` must be picklable.
+- `recover_temp=True` adopts a complete `.tmp` file when the manifest is
+  missing, and a stale `.tmp` left by an older run can be adopted too. Use it
+  only for a run you are recovering, and delete the manifest and its `.tmp`
+  files to restart from scratch.
+- `BlockRunCancelled` is an exception on purpose: a cancelled run has no
+  total. Catch it, read `finished` and `unfinished`, and rerun with the same
+  `checkpoint` and `config_digest` to complete it. In a thread or process pool
+  the blocks already submitted when the request was noticed still finish, so
+  more blocks can be finished than the one at which you cancelled.
+- In process mode with the default `retries=0`, an exception that cannot be
+  pickled still surfaces as a pickling error or a broken pool, as before
+  ADR-0359. Pass `retries` to get the worker-side classification.
