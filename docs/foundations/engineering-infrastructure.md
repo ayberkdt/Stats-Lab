@@ -844,6 +844,51 @@ Reading the changed file with `read_dataset_csv`, or calling
 `registered.verify(root)`, then raises `ManifestVerificationError` with the
 message `'raw.csv' hash differs from the manifest`.
 
+## 17. Batch Gaussian log densities with one factorization
+
+`MultivariateNormal.log_pdf` evaluates one point per call. For a sample or a
+design of `n` points, `batch_log_pdf(law, points)` evaluates the whole set in
+one call:
+
+- It reads the Cholesky factor the law already holds, so the covariance is
+  factored once whatever `n`.
+- It forms the constant `d log(2 pi) + log det Sigma` once.
+- It whitens the centred points `L^-1 (x - mu)` in blocks of at most
+  `max_block` and adds the squared whitened components of each point with
+  `math.fsum`.
+
+No `(n, d, d)` array is formed: the largest intermediate holds
+`max_block * d` numbers, and a generator of points is accepted. The result
+keeps the input order and the labels, if given.
+
+Under the default Python backend each value equals `law.log_pdf(point)` bit
+for bit, because both routes run the same operations in the same order. Under
+the NumPy backend (build the law inside `use_backend("numpy")`) the block sweep
+sums in another order. The two then agree to rounding, a relative `1e-13` in
+the tests, and the values also depend on `max_block` by rounding.
+
+The law refuses an indefinite or singular covariance. A non-finite point or a
+wrong dimension is refused with the index of the row. A point 40 standard
+deviations out has a log density near -800 and stays finite.
+
+```python
+from probstat.multivariate import MultivariateNormal, batch_log_pdf
+law = MultivariateNormal((0.0, 0.0), ((2.0, 1.0), (1.0, 2.0)))
+points = [(0.0, 0.0), (1.0, 1.0), (2.0, -1.0), (0.5, 0.25)]
+result = batch_log_pdf(law, points, labels=["a", "b", "c", "d"], max_block=2)
+result.values[0]  # -2.38718
+result.values[1]  # -2.72052
+result.values[2]  # -4.72052
+result.labelled()[2][0]  # c
+result.blocks  # 2
+result.values == tuple(law.log_pdf(p) for p in points)  # True
+```
+
+The first value is `-log(2 pi sqrt(3))`, the closed form at the mean when
+`det Sigma = 3`. `benchmarks/batch_gaussian.py` records the gain over a loop of
+`log_pdf` on one machine: 1.3 to 2.4 times on the Python backend and 4.4 to 11
+times on NumPy, for dimensions 3, 10 and 50 and 1e3 or 1e4 points.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -961,3 +1006,13 @@ message `'raw.csv' hash differs from the manifest`.
   in a report, because the result describes the finite sub-stream. Print the
   accumulator, whose representation names the excluded count, or call
   `require_no_exclusions()` before quoting a number.
+- `batch_log_pdf` uses the factor the law was built with. A law constructed
+  under the Python backend stays on it even inside `use_backend("numpy")`, so
+  build the law inside the block to get the NumPy sweep.
+- Rebuilding `MultivariateNormal(mean, covariance)` for every point pays one
+  factorization per point. Build it once and pass the points to
+  `batch_log_pdf`.
+- An overflow is not always `-inf`. One huge component whose square overflows
+  gives `-inf`. Finite squares whose sum overflows make `math.fsum` raise
+  `OverflowError`. An overflow inside the forward solve gives `nan`. `log_pdf`
+  behaves the same way.

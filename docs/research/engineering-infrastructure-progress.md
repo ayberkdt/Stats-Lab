@@ -46,7 +46,7 @@ A skip is recorded as absence of evidence, not as a pass.
 |---|---|---|
 | Q00 baseline audit | verified | the baseline section above |
 | Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. There is no registry beyond the test modules. |
-| Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348). The batch likelihood and the two designated benchmark environments are open. |
+| Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348), and so is the batch Gaussian log density with one factorization (ADR-0358). The two designated benchmark environments are open. |
 | Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). The sparse and matrix-free solvers of the specification are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). There is no recorded campaign report with provenance. |
@@ -349,6 +349,35 @@ Status: verified for CSV files; partial against the specification.
 - Not covered: HDF5, NetCDF, Parquet, CDF and FITS adapters; downloads, an
   offline flag and a raw cache; compressed files; unit and time conversion;
   a campaign hook; blocked-bootstrap uncertainty.
+
+### Batch Gaussian log densities (ADR-0358)
+
+Status: verified for the stated cases.
+
+- Covered:
+  - a rational 3 by 3 case in exact `Fraction` arithmetic (determinant 44,
+    adjugate inverse, quadratic forms);
+  - closed forms;
+  - bit-identity with `log_pdf` under the Python backend;
+  - block sizes 1, 2, 7, `n` and 1000;
+  - far tails;
+  - overflow behaviour;
+  - a covariance with condition number 3.3e12 against stored 40-digit mpmath
+    values;
+  - the refusals;
+  - the fallback for a factorization without the block method.
+- An independent review compared 66 cases with its own 50-digit mpmath route
+  (dimensions 1 to 50, condition numbers up to 1e14, far tails, a mean offset
+  of 1e8). The batch was as accurate as `log_pdf` in every case (largest
+  error ratio 1.10, on NumPy), and 2100 random points were bit-identical to
+  `log_pdf` under the Python backend.
+- 21 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12; the NumPy tests are
+  skipped there).
+- Benchmark, one machine, median of 5: the batch is 1.3 to 2.4 times faster
+  than a loop of `log_pdf` on the Python backend and 4.4 to 11 times on NumPy
+  (dimensions 3, 10, 50; 1e3 and 1e4 points).
+- Not covered: other laws, means that carry derivatives, blocks of Gaussian
+  process predictions.
 
 ## Findings in existing code
 

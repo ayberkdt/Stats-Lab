@@ -2460,6 +2460,19 @@ the mathematics re-derived.
   - `measurement.derived_cache_key` combines the raw hashes, column
     definitions, splits, parser version and configuration.
   - `read_csv_rows_limited` gained an optional `delimiter` keyword.
+- **Batch Gaussian log densities** (experimental, ADR-0358).
+  - `multivariate.batch_log_pdf` and `multivariate.BatchLogDensity` give the
+    log density of one `MultivariateNormal` at `n` points.
+  - The factor the law already holds is reused, the constant is formed once,
+    and the points are whitened in blocks of at most `max_block`. No
+    `(n, d, d)` array is formed, and generators are accepted.
+  - Squared norms are added with `math.fsum`; row order and optional labels
+    are kept.
+  - The values are bit-identical to `log_pdf` under the Python backend and
+    equal to it to rounding under NumPy.
+  - The new protocol `linalg.WhiteningCholeskyFactorization` adds a block
+    whitening method to both factorizations.
+  - The benchmark is `benchmarks/batch_gaussian.py` ([EQ-DIST-MVN-008]).
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
