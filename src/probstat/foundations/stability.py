@@ -75,6 +75,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "inverse.qoi_covariance": "experimental",
         "linalg.deflated_trace": "experimental",
         "linalg.gmres": "experimental",
+        "linalg.incomplete_factorization": "experimental",
         "linalg.kkt": "experimental",
         "linalg.minres": "experimental",
         "linalg.preconditioners": "experimental",

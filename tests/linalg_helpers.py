@@ -39,6 +39,7 @@ from __future__ import annotations
 import math
 import random
 import sys
+import warnings
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -58,6 +59,22 @@ Vector = Sequence[float]
 # ---------------------------------------------------------------------------
 # Taylor remainder scans
 # ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class WindowSlope:
+    """The mean slope of a window and the indices that were left out.
+
+    Attributes:
+        slope: Mean of the finite slopes of the window.
+        used: Indices (into ``RemainderTable.slopes``) that were averaged.
+        dropped: Indices of the ``nan`` slopes that were left out.
+
+    """
+
+    slope: float
+    used: tuple[int, ...]
+    dropped: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -82,17 +99,63 @@ class RemainderTable:
     scale: float
     exact: bool
 
-    def window_slope(self, first: int, last: int) -> float:
-        """Return the mean slope of consecutive steps ``first .. last - 1``.
+    def window_report(self, first: int, last: int) -> WindowSlope:
+        """Return the mean finite slope of the window and the slopes dropped.
+
+        A slope is ``nan`` where one of its two remainders is not positive
+        (an exact cancellation); such a slope is left out of the mean and its
+        index is listed in ``dropped`` instead of vanishing silently.
+
+        Args:
+            first: Index of the first slope of the window.
+            last: Index after the last slope of the window.
+
+        Returns:
+            A :class:`WindowSlope`.
 
         Raises:
             ValueError: If the window holds no finite slope.
 
         """
-        values = [s for s in self.slopes[first:last] if math.isfinite(s)]
-        if not values:
+        window = self.slopes[first:last]
+        used = tuple(first + k for k, s in enumerate(window) if math.isfinite(s))
+        dropped = tuple(first + k for k, s in enumerate(window) if not math.isfinite(s))
+        if not used:
             raise ValueError("no finite slope in the window")
-        return math.fsum(values) / len(values)
+        values = [self.slopes[k] for k in used]
+        return WindowSlope(math.fsum(values) / len(values), used, dropped)
+
+    def window_slope(self, first: int, last: int, *, strict: bool = False) -> float:
+        """Return the mean slope of consecutive steps ``first .. last - 1``.
+
+        The value is the mean of the finite slopes, as before. A window that
+        holds ``nan`` slopes (a remainder that is exactly zero) is no longer
+        averaged silently: a ``RuntimeWarning`` names the dropped indices, and
+        with ``strict=True`` a ``ValueError`` is raised instead.
+
+        Args:
+            first: Index of the first slope of the window.
+            last: Index after the last slope of the window.
+            strict: Refuse a window that holds a ``nan`` slope.
+
+        Returns:
+            The mean finite slope.
+
+        Raises:
+            ValueError: If the window holds no finite slope, or holds a
+                ``nan`` slope and ``strict`` is set.
+
+        """
+        report = self.window_report(first, last)
+        if report.dropped:
+            message = (
+                f"slopes at indices {report.dropped} of the window "
+                f"[{first}, {last}) are nan and were left out of the mean"
+            )
+            if strict:
+                raise ValueError(message)
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
+        return report.slope
 
 
 def _slopes(remainders: Sequence[float]) -> tuple[float, ...]:
