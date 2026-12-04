@@ -9904,6 +9904,82 @@ terms are the reverse sweep of [EQ-NUM-ODE-007] with the terminal cotangent
   stage recursion is [EQ-NUM-ODE-007]; the implicit function theorem and the
   chain rule are classical and were not read in this work.
 
+### EQ-NUM-ODE-010 — A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative
+
+Let `t*(theta)` and `x^- = x_h(t*; theta)` be the located event and the
+interpolated event state of [EQ-NUM-ODE-005] and [EQ-NUM-ODE-009], and let the
+reset map `y^+ = R(t*, x^-, theta)` have the partial Jacobians `R_t` (`n`),
+`R_x` (`n x n`) and `R_theta` (`n x p`). From `(t*, y^+)` the flow continues to
+a fixed final time `T` by `N` RK4 steps of [EQ-NUM-ODE-001] of size
+`(T - t*)/N`, with `N` held fixed; in the time `u = (t - t*)/(T - t*)` this is
+RK4 with the step `1/N` for `dx/du = (T - t*) f(t* + u (T - t*), x, theta)`
+with the parameter vector `(theta, t*)`. Write `Z = Phi(y^+, theta, t*)` for
+its end state, `J = psi(Z, theta)`, and `dt*/dtheta = -(g_x D + g_theta)/r`,
+`d x^-/dtheta = D + v dt*/dtheta` as in [EQ-NUM-ODE-005].
+
+Forward: the sensitivity just after the reset is
+`Y^+ = dy^+/dtheta = R_x (D + v dt*/dtheta) + R_t dt*/dtheta + R_theta`. Run the
+tangent of [EQ-NUM-ODE-004] on the scaled flow with the parameters
+`(theta, t*)` from `S_0 = (Y^+, 0)` to get `S = (S_theta, S_t)`; then
+`dZ/dtheta = S_theta + S_t dt*/dtheta` and
+`dJ/dtheta = psi_x' dZ/dtheta + psi_theta`.
+
+Reverse: the sweep of [EQ-NUM-ODE-007] on the scaled flow with the terminal
+cost `psi` gives `J`, `lambda^+ = dJ/dy^+` and the partial derivatives
+`J_theta^post`, `J_t^post` of `J` with respect to `theta` and `t*` at fixed
+`y^+`. With `Psi(t, x, theta) = psi(Phi(R(t, x, theta), theta, t), theta)` the
+partial derivatives that [EQ-NUM-ODE-009] needs, `phi = Psi`, are
+`Psi_x = R_x' lambda^+`, `Psi_t = R_t' lambda^+ + J_t^post` and
+`Psi_theta = R_theta' lambda^+ + J_theta^post`, and
+`dJ/dtheta = (Psi_theta - mu g_theta) + (Psi_x - mu g_x)' D` with
+`mu = (Psi_t + Psi_x' v)/r` is evaluated by the reverse sweep through the
+event step and the steps before it (one backward pass in time: the segment
+after the reset, then the segment before the event, plus one tape sweep of
+`R`).
+
+Refusals (reasons of `EventResetError`): `t* >= T - margin h` is "at the final
+time" (and `t* > T + margin h` "no event before the final time"; a search cut
+by `max_steps` before the natural horizon is "step-budget-exhausted" instead;
+only the search's own failure is mapped, an error of the user's functions
+propagates); with
+`b = tol_g g(t_0)`, `g^+ = g(t*, y^+)` and `rho^+ = g_t + g_x f(t*, y^+)` the
+reset is an immediate re-crossing if `g^+ <= -b`, or `g^+ <= b` and not
+`rho^+ > tol c^+` with `c^+ = |g_t| + sum_i |g_x,i f_i|`; and a second event is
+a grid value `g <= 0`, or a dip below `-b` and back inside one step by the rule
+of [EQ-NUM-ODE-006], on the `N` steps from the reset to `T`. The in-step dip
+test is a heuristic: it can miss a dip narrower than the step and can refuse a
+trajectory that never crosses. The immediate re-crossing is a degenerate
+(sticking) reset, not a Zeno sequence; a Zeno sequence is refused at its second
+impact as a second event. A reset landing in `g^+ in (-b, 0)` with
+`rho^+ > tol c^+` is accepted as on the surface and leaving it.
+
+- Domain: `f`, `g`, `R` and `psi` continuously differentiable; `g(t_0) > 0`;
+  the crossing transversal ([EQ-NUM-ODE-006]); `t* < T`; one reset and no other
+  crossing before `T`; the grid, the event step, the count `N` and the branch
+  of `g` held fixed; `theta` constant in time; the same `f` before and after
+  the reset.
+- Meaning: the exact derivative of the discrete object (located event of the
+  discrete flow, reset, `N` RK4 steps of size `(T - t*)/N`), equal to a
+  complex-step derivative of an independent implementation and to a central
+  difference of the same objective up to the difference-quotient error. It
+  includes the dependence of the post-reset step on `t*`. It is not the
+  derivative of the exact hybrid flow: for that flow
+  `dZ/dt* = -(dZ/dy^+) f(t*, y^+, theta)` and the jump of the flow
+  sensitivity is the saltation matrix (classical, not read), `R_x +
+  (f^+ - R_x f^- - R_t) g_x / (g_t + g_x f^-)` in the sign convention used
+  here, with `f^- = f(t*, x^-, theta)` and `f^+ = f(t*, y^+, theta)`; the
+  discrete object differs from it by the discretisation error (`O(h^3)` from
+  the time slope of the cubic, as for the event itself).
+- Code: `numerics.rk4_event_reset_sensitivity`,
+  `numerics.EventResetSensitivity`, `numerics.rk4_event_reset_adjoint_gradient`,
+  `numerics.EventResetAdjointGradient`, `numerics.EventResetError`,
+  `numerics.Rk4EventResetAdjointProvider`.
+- Source: derived here (ADR-0378); the step map is [EQ-NUM-ODE-001], the tangent
+  [EQ-NUM-ODE-004], the event rule [EQ-NUM-ODE-005] and [EQ-NUM-ODE-009], the
+  reverse sweep [EQ-NUM-ODE-007]; the chain rule, the implicit function theorem
+  and the saltation matrix of a hybrid system are classical and were not read in
+  this work.
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant

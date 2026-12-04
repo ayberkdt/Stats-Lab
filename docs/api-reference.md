@@ -155,6 +155,9 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `EvaluatorGradientProvider` | class | *experimental.* Adapter of :class:`~probstat.numerics.GradientEvaluator`. |
 | `EVENT_LOCATIONS` | constant |  |
 | `EventAdjointGradient` | class | *experimental.* Cost at a terminal event, its gradient and the work of the sweep. |
+| `EventResetAdjointGradient` | class | *experimental.* Terminal cost after one reset, its gradient and the work of the sweeps. |
+| `EventResetError` | class | *experimental.* The run with a reset is refused for a reason the flow itself decides. |
+| `EventResetSensitivity` | class | *experimental.* State at ``T`` after one reset and its exact discrete sensitivity. |
 | `EventSensitivity` | class | *experimental.* Event time, event state and their derivatives with respect to ``theta``. |
 | `EventSolution` | class | State of an ordinary differential equation at a located event. |
 | `exact_regularized_beta` | function | Return ``I_x(a, b)`` exactly for positive integer shapes. |
@@ -222,10 +225,13 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `ReverseVariable` | class | A scalar recorded on a reverse-mode tape. |
 | `rk4_adjoint_gradient` | function | *experimental.* Return ``Q`` and ``dQ/dtheta`` of the discrete RK4 flow by an adjoint sweep. |
 | `rk4_event_adjoint_gradient` | function | *experimental.* Return ``phi(t*, x(t*), theta)`` and its gradient by a reverse sweep. |
+| `rk4_event_reset_adjoint_gradient` | function | *experimental.* Return ``psi(x(T), theta)`` after one reset and its gradient by reverse mode. |
+| `rk4_event_reset_sensitivity` | function | *experimental.* Integrate through one reset at an event and differentiate in forward mode. |
 | `rk4_event_sensitivity` | function | *experimental.* Locate an event of an RK4 flow and differentiate its time and state. |
 | `rk4_state_sensitivity` | function | *experimental.* Integrate ``x' = f(t, x, theta)`` by RK4 with the exact discrete tangent. |
 | `Rk4AdjointProvider` | class | *experimental.* Objective and gradient of the discrete RK4 flow by the adjoint sweep. |
 | `Rk4EventAdjointProvider` | class | *experimental.* Cost at the terminal event of the RK4 flow and its adjoint gradient. |
+| `Rk4EventResetAdjointProvider` | class | *experimental.* Terminal cost after one reset at an event and its adjoint gradient. |
 | `SingularSystemError` | class | *experimental.* The system matrix or ``F_u`` is singular or numerically singular. |
 | `sinh_sinh` | function | Integrate over the whole real line by sinh-sinh quadrature. |
 | `strict_kinks` | function | *experimental.* Make ``abs`` at 0 and ``hypot`` at the origin raise instead of return 0. |

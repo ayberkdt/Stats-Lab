@@ -54,9 +54,11 @@ and a step on which ``g`` dips clearly below zero and returns raises
 the step cannot resolve; reduce the step).
 
 Status and limits (ADR-0345, experimental inside a stable package)
-    * Only RK4 with a fixed step. Other methods, adaptive steps, resets and
-      several events are not provided; the first sign change of ``g`` from
-      positive to non-positive on the grid is the event.
+    * Only RK4 with a fixed step. Other methods, adaptive steps and several
+      events are not provided; the first sign change of ``g`` from positive
+      to non-positive on the grid is the event. A state reset at that event
+      is :func:`~probstat.numerics.rk4_event_reset_sensitivity` (ADR-0378),
+      which calls this function and continues to a final time.
     * A touch of zero is detected only on a step where the rate of ``g``
       changes sign and the interpolated minimum comes within a band of zero:
       ``grazing_tolerance`` times the larger end value of ``g`` on the step,
@@ -149,6 +151,20 @@ class UnresolvedEventError(ValueError):
     two crossings closer than the step (the first may well be transversal) or
     a graze that the step cannot resolve. Reducing the step resolves the first
     case.
+
+    References:
+        [EQ-NUM-ODE-006].
+
+    """
+
+
+class EventNotFoundError(RuntimeError):
+    """No event occurred within the allowed number of steps.
+
+    A :class:`RuntimeError` (so existing callers that catch ``RuntimeError``
+    are unaffected) that the event routes raise only when the search for a
+    crossing ends at ``max_steps``. It lets a caller tell that outcome from a
+    ``RuntimeError`` raised by the user's own functions.
 
     References:
         [EQ-NUM-ODE-006].
@@ -1070,7 +1086,7 @@ def rk4_event_sensitivity(
             )
         _screen_step((h, t, t_new), (g, g_new), (rate, rate_new), g_start, graze)
         t, y, s, first, g, rate = t_new, y_new, s_new, second, g_new, rate_new
-    raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")
+    raise EventNotFoundError(f"no event within {max_steps} steps of size {h!r}")
 
 
 def _hermite_slope(
