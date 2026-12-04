@@ -24,7 +24,7 @@ from probstat.foundations.validation import (
 
 from ._autodiff import admath, real_argument
 from ._base import ContinuousDistribution
-from ._continuous import density_from_log, open_unit
+from ._continuous import density_from_log, open_unit, safe_log
 from .constraints import FINITE_REAL, POSITIVE_FINITE
 from .support import RealSupport
 
@@ -139,6 +139,58 @@ class Cauchy(ContinuousDistribution):
 
         """
         return math.atan2(1.0, self._z(x)) / math.pi
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` from the asymptotic form of the lower tail.
+
+        Where ``cdf`` is below ``1e-280`` the standardized distance is above
+        ``1e279`` and ``F = 1/(pi |z|)`` to double precision. The logarithm
+        ``-log(pi) - log|x - loc| + log(scale)`` is formed from the two
+        logarithms, so ``|z|`` may overflow (a scale near ``1e-300``). The
+        distance ``loc - x`` itself must be a double.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 16].
+
+        """
+        distance = self.loc - x
+        if distance <= 0.0:
+            return safe_log(value)
+        return -math.log(math.pi) - math.log(distance) + math.log(self.scale)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` from the asymptotic form of the upper tail.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 16].
+
+        """
+        distance = x - self.loc
+        if distance <= 0.0:
+            return safe_log(value)
+        return -math.log(math.pi) - math.log(distance) + math.log(self.scale)
 
     def quantile(self, probability: float) -> float:
         """Return ``loc - s / tan(pi p)`` (``p < 1/2``) or ``loc + s / tan(pi (1-p))``.

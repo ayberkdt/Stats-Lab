@@ -1,6 +1,6 @@
 """Tail parity of the public distributions with stored high-precision values.
 
-``tests/data/distribution_tail_oracles.json`` holds, for nine families and
+``tests/data/distribution_tail_oracles.json`` holds, for nineteen families and
 several parameter regimes each, values of the density, distribution function,
 survival function, their logarithms and the two inverses at points in the
 bulk and in both tails. The primary value of every record is computed offline
@@ -24,7 +24,14 @@ that regenerating the data cannot shift it) with the LRE measured when it was
 found. The test asserts that it still falls short, so an improvement is
 noticed and the entry must be removed, and that its LRE stays within half a
 digit of the recorded value in either direction, so a partial repair that
-returns a finite but wrong value is noticed too. The discrete ``ppf``/``isf``
+returns a finite but wrong value is noticed too. The first nine families (the
+normal to the Poisson law) were recorded first, with 103 shortfalls; the
+log-space tails of ADR-0352 repaired all of them, and the ten families added
+with the repair (Rayleigh, Gumbel, logistic, Cauchy, chi-square, F,
+generalized Pareto, Pareto, geometric, negative binomial) added four
+shortfalls of functions that the repair does not touch (two Cauchy ``log_pdf``
+values at scale 1e-300 and two negative binomial ``pmf`` values at 1000
+successes). The discrete ``ppf``/``isf``
 values are integers and must match exactly. Every continuous inverse record
 also carries the residual of its stored root, which the test requires.
 
@@ -79,7 +86,7 @@ MINIMUM_LRE: dict[tuple[str, str], float] = {
 VALUE_FUNCTIONS = {"pdf", "pmf", "cdf", "sf"}
 LOG_FUNCTIONS = {"logpdf", "logpmf", "logcdf", "logsf"}
 INVERSE_FUNCTIONS = {"ppf", "isf"}
-DISCRETE_FAMILIES = {"binomial", "poisson"}
+DISCRETE_FAMILIES = {"binomial", "poisson", "geometric", "negative_binomial"}
 
 CONSTRUCTORS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "normal": lambda p: distributions.Normal(p["mu"], p["sigma"]),
@@ -91,6 +98,16 @@ CONSTRUCTORS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "exponential": lambda p: distributions.Exponential(p["rate"]),
     "binomial": lambda p: distributions.Binomial(p["n"], p["p"]),
     "poisson": lambda p: distributions.Poisson(p["lam"]),
+    "rayleigh": lambda p: distributions.Rayleigh(p["scale"]),
+    "gumbel": lambda p: distributions.Gumbel(p["mu"], p["beta"], p["kind"]),
+    "logistic": lambda p: distributions.Logistic(p["mu"], p["s"]),
+    "cauchy": lambda p: distributions.Cauchy(p["loc"], p["scale"]),
+    "chi_square": lambda p: distributions.ChiSquare(p["nu"]),
+    "fisher_f": lambda p: distributions.FisherF(p["nu1"], p["nu2"]),
+    "gpd": lambda p: distributions.GeneralizedPareto(p["mu"], p["sigma"], p["xi"]),
+    "pareto": lambda p: distributions.Pareto(p["scale"], p["shape"]),
+    "geometric": lambda p: distributions.Geometric(p["p"]),
+    "negative_binomial": lambda p: distributions.NegativeBinomial(p["r"], p["p"]),
 }
 
 METHODS = {
@@ -107,118 +124,23 @@ METHODS = {
 }
 
 # Records that fall short of their declared minimum, keyed by ``stable_key``,
-# with the LRE measured when they were found (see the module docstring). All
-# are ``logcdf``/``logsf`` values. LRE 0.0 means ``-inf`` where the exact value
-# is finite: the probability underflows to zero in double precision while its
-# logarithm does not. A positive LRE below the minimum is a point in or near the
-# subnormal band, where the probability keeps only a few digits and so does its
-# logarithm. The generic ``log_cdf``/``log_sf`` of the families take the logarithm
-# of the (underflowed or subnormal) probability. The normal law is not listed:
-# it overrides both with a direct tail evaluation.
+# with the LRE measured when they were found (see the module docstring). The
+# table lists the four records, all of the added families, that fall short of
+# functions ADR-0352 does not change. The 103 records of the first nine
+# families that fell short before ADR-0352 (all ``logcdf``/``logsf`` values
+# where the probability underflows or is subnormal while its logarithm is an
+# ordinary double) now meet their thresholds. A new entry means a regression or
+# a newly found defect and needs a recorded cause.
 KNOWN_SHORTFALLS: dict[str, float] = {
-    "lognormal/logcdf/0.0,1.0/3.639576006810799e-30": 0.0,
-    "lognormal/logsf/0.0,1.0/2.747572789052031e+29": 0.0,
-    "lognormal/logcdf/0.0,1.0/2.3984472014847067e-17": 7.82,
-    "lognormal/logsf/0.0,1.0/4.169364242752443e+16": 7.82,
-    "lognormal/logcdf/0.0,1.0/2.557140291010708e-19": 0.0,
-    "lognormal/logsf/0.0,1.0/3.9106184495053676e+18": 0.0,
-    "lognormal/logcdf/2.0,0.25/3.227391583863675e-07": 0.0,
-    "lognormal/logsf/2.0,0.25/169171135.92947406": 0.0,
-    "lognormal/logcdf/2.0,0.25/0.0005170963883183191": 7.82,
-    "lognormal/logsf/2.0,0.25/105586.02083976303": 7.82,
-    "lognormal/logcdf/2.0,0.25/0.0001661604281522652": 0.0,
-    "lognormal/logsf/2.0,0.25/328586.96044711606": 0.0,
-    "lognormal/logcdf/-5.0,3.0/3.248478304353991e-91": 0.0,
-    "lognormal/logsf/-5.0,3.0/1.3975752801437692e+86": 0.0,
-    "lognormal/logcdf/-5.0,3.0/9.296470125600448e-53": 7.82,
-    "lognormal/logsf/-5.0,3.0/4.8835664665304905e+47": 7.82,
-    "lognormal/logcdf/-5.0,3.0/1.1266557977587842e-58": 0.0,
-    "lognormal/logsf/-5.0,3.0/4.029618438284106e+53": 0.0,
-    "gamma/logsf/0.1,1.0/2293.367989075904": 0.0,
-    "gamma/logsf/0.1,1.0/728.6412210663334": 7.82,
-    "gamma/logsf/0.1,1.0/912.6456270662438": 0.0,
-    "gamma/logsf/2.5,0.5/4627.842213047133": 0.0,
-    "gamma/logcdf/2.5,0.5/3.233407780583128e-128": 7.82,
-    "gamma/logsf/2.5,0.5/1492.9351679322076": 7.82,
-    "gamma/logcdf/2.5,0.5/3.233407780583128e-160": 0.0,
-    "gamma/logsf/2.5,0.5/1862.0107252230391": 0.0,
-    "gamma/logcdf/1000.0,8.0/4.799233925637274": 0.0,
-    "gamma/logsf/1000.0,8.0/610.3145074074904": 0.0,
-    "gamma/logcdf/1000.0,8.0/27.55029175755282": 7.82,
-    "gamma/logsf/1000.0,8.0/342.4719676423075": 7.82,
-    "gamma/logcdf/1000.0,8.0/21.904608957365443": 0.0,
-    "gamma/logsf/1000.0,8.0/377.7266972858018": 0.0,
-    "beta/logcdf/2.0,5.0/2.5819888974716112e-161": 7.82,
-    "beta/logcdf/2.0,5.0/2.5819888974716113e-201": 0.0,
-    "beta/logcdf/100.0,150.0/1.92482652231599e-11": 0.0,
-    "beta/logsf/100.0,150.0/0.9999999279830002": 0.0,
-    "beta/logcdf/100.0,150.0/0.00012147010970557664": 7.82,
-    "beta/logsf/100.0,150.0/0.9975369654244481": 7.82,
-    "beta/logcdf/100.0,150.0/1.92488118239136e-05": 0.0,
-    "beta/logsf/100.0,150.0/0.9992794896346849": 0.0,
-    "student_t/logcdf/1.5,0.0,1.0/-1.1245005997832135e+213": 7.82,
-    "student_t/logsf/1.5,0.0,1.0/1.1245005997832135e+213": 7.82,
-    "student_t/logcdf/1.5,0.0,1.0/-2.422663101134615e+266": 0.0,
-    "student_t/logsf/1.5,0.0,1.0/2.422663101134615e+266": 0.0,
-    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993376e+200": 0.0,
-    "student_t/logsf/5.0,0.0,1.0/1.5683925590993376e+200": 0.0,
-    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993378e+64": 7.82,
-    "student_t/logsf/5.0,0.0,1.0/1.5683925590993378e+64": 7.82,
-    "student_t/logcdf/5.0,0.0,1.0/-1.5683925590993377e+80": 0.0,
-    "student_t/logsf/5.0,0.0,1.0/1.5683925590993377e+80": 0.0,
-    "student_t/logcdf/30.0,2.0,0.5/-5.405323172652564e+33": 0.0,
-    "student_t/logsf/30.0,2.0,0.5/5.405323172652564e+33": 0.0,
-    "student_t/logcdf/30.0,2.0,0.5/-116454157537.95885": 7.82,
-    "student_t/logsf/30.0,2.0,0.5/116454157541.95885": 7.82,
-    "student_t/logcdf/30.0,2.0,0.5/-54053231726523.64": 0.0,
-    "student_t/logsf/30.0,2.0,0.5/54053231726527.64": 0.0,
-    "weibull/logsf/0.5,1.0/5301898.110478398": 0.0,
-    "weibull/logsf/0.5,1.0/542914.366512988": 7.82,
-    "weibull/logsf/0.5,1.0/848303.6976765437": 0.0,
-    "weibull/logsf/2.0,3.0/143.95577736564243": 0.0,
-    "weibull/logcdf/2.0,3.0/3e-160": 7.82,
-    "weibull/logsf/2.0,3.0/81.43368509298134": 7.82,
-    "weibull/logcdf/2.0,3.0/3e-200": 0.0,
-    "weibull/logsf/2.0,3.0/91.04562776310878": 0.0,
-    "weibull/logcdf/10.0,0.5/5e-101": 0.0,
-    "weibull/logsf/10.0,0.5/1.0844051544047668": 0.0,
-    "weibull/logcdf/10.0,0.5/5e-33": 7.82,
-    "weibull/logsf/10.0,0.5/0.9676238649779796": 7.82,
-    "weibull/logcdf/10.0,0.5/5e-41": 0.0,
-    "weibull/logsf/10.0,0.5/0.9894584741440777": 0.0,
-    "exponential/logsf/1.0/2302.5850929940457": 0.0,
-    "exponential/logsf/1.0/736.8272297580946": 7.82,
-    "exponential/logsf/1.0/921.0340371976183": 0.0,
-    "exponential/logsf/0.25/9210.340371976183": 0.0,
-    "exponential/logsf/0.25/2947.3089190323785": 7.82,
-    "exponential/logsf/0.25/3684.1361487904733": 0.0,
-    "exponential/logsf/1024.0/2.2486182548769977": 0.0,
-    "exponential/logsf/1024.0/0.7195578415606393": 7.82,
-    "exponential/logsf/1024.0/0.8994473019507991": 0.0,
-    "exponential/logsf/1.3064201766302604e-200/1.762514950537018e+203": 0.0,
-    "exponential/logcdf/1.3064201766302604e-200/7.6545051729020975e-121": 7.82,
-    "exponential/logsf/1.3064201766302604e-200/5.640047841718458e+202": 7.82,
-    "exponential/logcdf/1.3064201766302604e-200/7.654505172902097e-201": 0.0,
-    "exponential/logsf/1.3064201766302604e-200/7.050059802148072e+202": 0.0,
-    "binomial/logcdf/1000,0.999/0": 0.0,
-    "binomial/logcdf/1000,0.999/569": 0.0,
-    "binomial/logcdf/1000,0.999/794": 0.0,
-    "binomial/logcdf/1000,0.999/828": 8.98,
-    "poisson/logsf/0.01/90": 4.8,
-    "poisson/logsf/0.01/110": 0.0,
-    "poisson/logsf/0.01/251": 0.0,
-    "poisson/logsf/3.5/229": 5.41,
-    "poisson/logsf/3.5/272": 0.0,
-    "poisson/logsf/3.5/562": 0.0,
-    "poisson/logsf/100.0/684": 6.36,
-    "poisson/logsf/100.0/777": 0.0,
-    "poisson/logsf/100.0/1363": 0.0,
-    "poisson/logcdf/1000.0/0": 0.0,
-    "poisson/logcdf/1000.0/16": 0.0,
-    "poisson/logcdf/1000.0/74": 7.05,
-    "poisson/logsf/1000.0/2435": 6.34,
-    "poisson/logsf/1000.0/2633": 0.0,
-    "poisson/logsf/1000.0/3818": 0.0,
+    # ``log_pdf`` of Cauchy(0, 1e-300) at |x| = 3.2e19: ``(x - loc) / scale``
+    # overflows to infinity and the logarithm of the density is ``-inf``,
+    # while the reference is -781.73.
+    "cauchy/logpdf/0.0,1e-300/-3.1830988618379067e+19": 0.0,
+    "cauchy/logpdf/0.0,1e-300/3.1830988618379067e+19": 0.0,
+    # ``pmf`` of the negative binomial with 1000 successes: the log-gamma
+    # terms are of size 7e3 and cancel, which leaves about 11.7 digits.
+    "negative_binomial/pmf/1000,0.5/976": 11.658124764207997,
+    "negative_binomial/pmf/1000,0.5/1023": 11.835323509404127,
 }
 
 # Records on which the probstat function raised, with the exception name.
@@ -468,7 +390,9 @@ class DistributionTailParityTests(unittest.TestCase):
                 record["family"] not in DISCRETE_FAMILIES
             ):
                 # Residual of the stored root, independent of the iteration.
-                self.assertGreaterEqual(record["residual_log10"], 37, record["id"])
+                # A root 3e-13 from the support edge (Pareto isf at 1 - 1e-12)
+                # is stored to 50 digits, which is 1e-37 of the mass there.
+                self.assertGreaterEqual(record["residual_log10"], 36, record["id"])
             self.assertEqual(record["digits"], meta["primary_digits"])
             self.assertIn(record["family"], CONSTRUCTORS)
             self.assertIn("scipy", record)
@@ -680,6 +604,16 @@ class DistributionTailParityTests(unittest.TestCase):
                 "exponential": {"rate": 1.0},
                 "binomial": {"n": 10, "p": 0.3},
                 "poisson": {"lam": 2.0},
+                "rayleigh": {"scale": 1.0},
+                "gumbel": {"mu": 0.0, "beta": 1.0, "kind": "max"},
+                "logistic": {"mu": 0.0, "s": 1.0},
+                "cauchy": {"loc": 0.0, "scale": 1.0},
+                "chi_square": {"nu": 3.0},
+                "fisher_f": {"nu1": 3.0, "nu2": 4.0},
+                "gpd": {"mu": 0.0, "sigma": 1.0, "xi": 0.2},
+                "pareto": {"scale": 1.0, "shape": 2.0},
+                "geometric": {"p": 0.3},
+                "negative_binomial": {"r": 3, "p": 0.4},
             }[family]
             law = build(sample)
             for bad in (-0.1, 1.1, math.nan, math.inf):

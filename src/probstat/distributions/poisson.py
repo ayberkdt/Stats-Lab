@@ -15,6 +15,12 @@ from probstat.foundations.validation import (
 
 from ._autodiff import admath
 from ._base import DiscreteDistribution
+from ._continuous import safe_log
+from ._log_tails import (
+    guarded_log_tail,
+    log_gamma_lower_tail,
+    log_gamma_upper_tail,
+)
 from ._special import regularized_gamma_p, regularized_gamma_q
 from .constraints import NON_NEGATIVE_FINITE
 from .support import IntegerSupport
@@ -167,6 +173,63 @@ class Poisson(DiscreteDistribution):
         if self.lam == 0.0:
             return 0.0
         return regularized_gamma_p(cutoff + 1.0, self.lam)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` from the incomplete function of the identity below.
+
+        ``F(k) = Q(k+1, lambda)``, the upper regularized incomplete gamma function.
+        Used where ``cdf`` is below ``1e-280``. If the
+        routine does not converge or the point is not in the tail it
+        handles, the old value ``safe_log(value)`` is returned.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` below the support.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.8].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or self.lam == 0.0:
+            return safe_log(value)
+        return guarded_log_tail(
+            lambda: log_gamma_upper_tail(cutoff + 1.0, self.lam), value
+        )
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` from the incomplete function of the identity below.
+
+        ``S(k) = P(k+1, lambda)``, the lower regularized incomplete gamma function.
+        Used where ``sf`` is below ``1e-280``; otherwise as
+        :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``; ``-inf`` at the top of the support.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.8].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or self.lam == 0.0:
+            return safe_log(value)
+        return guarded_log_tail(
+            lambda: log_gamma_lower_tail(cutoff + 1.0, self.lam), value
+        )
 
     def quantile(self, probability: float) -> float:
         """Return the Poisson generalized inverse CDF by adaptive bracketing.

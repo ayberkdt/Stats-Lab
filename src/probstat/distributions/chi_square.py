@@ -144,6 +144,50 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.sf(x)
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` through the gamma law with shape ``nu/2``.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the gamma series does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-001].
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Section 8.2].
+
+        """
+        return self._gamma._log_cdf_deep(x, value)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` through the gamma law with shape ``nu/2``.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the gamma continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-001].
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Section 8.2].
+
+        """
+        return self._gamma._log_sf_deep(x, value)
+
     def quantile(self, probability: float) -> float:
         """Return the chi-square quantile.
 

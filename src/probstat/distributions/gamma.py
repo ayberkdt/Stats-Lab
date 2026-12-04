@@ -23,6 +23,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
+from ._log_tails import log_gamma_lower_tail, log_gamma_upper_tail
 from ._special import (
     LARGE_SHAPE,
     log_gamma_kernel,
@@ -292,6 +293,58 @@ class Gamma(ContinuousDistribution):
             minimum=LOG_MIN,
             maximum=LOG_MAX,
         )
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log P(shape, rate x)`` from the log-space series.
+
+        Used where ``cdf`` is below ``1e-280``; see
+        :func:`~probstat.distributions._log_tails.log_gamma_lower_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the series does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-001].
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Section 8.2].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        return log_gamma_lower_tail(self.shape, x, self.rate)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log Q(shape, rate x)`` from the log-space continued fraction.
+
+        Used where ``sf`` is below ``1e-280``; see
+        :func:`~probstat.distributions._log_tails.log_gamma_upper_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-001].
+
+        References:
+            [REF-NIST-DLMF-GAMMA, Section 8.2].
+
+        """
+        return log_gamma_upper_tail(self.shape, x, self.rate)
 
     def quantile(self, probability: float) -> float:
         """Return the gamma quantile by tail-aware numerical inversion.

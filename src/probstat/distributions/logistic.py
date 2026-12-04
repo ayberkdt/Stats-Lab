@@ -175,6 +175,51 @@ class Logistic(ContinuousDistribution):
         """
         return expit(max(-self._standardized(x), -800.0))
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x) = -softplus(-z)`` for ``z = (x - mu)/s``.
+
+        ``softplus(t) = max(t, 0) + log1p(exp(-|t|))``; unlike ``cdf`` the
+        argument is not clamped at ``-800``.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1995, Chapter 23].
+
+        """
+        z = self._standardized(x)
+        return -(max(-z, 0.0) + math.log1p(math.exp(-abs(z))))
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x) = -softplus(z)`` for ``z = (x - mu)/s``.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1995, Chapter 23].
+
+        """
+        z = self._standardized(x)
+        return -(max(z, 0.0) + math.log1p(math.exp(-abs(z))))
+
     def quantile(self, probability: float) -> float:
         """Return ``mu + s (log p - log(1 - p))``.
 

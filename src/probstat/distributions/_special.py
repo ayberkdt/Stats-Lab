@@ -969,6 +969,34 @@ def _gamma_series_p(a: float, x: float) -> float:
         [REF-NIST-DLMF-GAMMA, Section 8.9].
 
     """
+    return _clamp_probability(gamma_series_sum(a, x) * gamma_prefactor(a, x))
+
+
+def gamma_series_sum(a: float, x: float) -> float:
+    """Return ``sum_n x^n / (a (a+1) ... (a+n))``, the series factor of ``P(a, x)``.
+
+    ``P(a, x)`` equals this sum times the prefactor ``x^a e^-x / Gamma(a)``.
+    The log-space tails use the sum and the logarithm of the prefactor
+    separately, so that neither underflows.
+
+    Args:
+        a: Validated positive shape.
+        x: Validated non-negative point (zero gives ``1/a``).
+
+    Returns:
+        The sum, at least ``1/a``.
+
+    Raises:
+        ArithmeticError: If convergence is not reached within the iteration
+            cap ``10_000 + 12 sqrt(a)``.
+
+    Equation:
+        [EQ-NUM-GAMMA-001], [EQ-NUM-LOGTAIL-001].
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Section 8.9].
+
+    """
     term = 1.0 / a
     total = term
     denominator = a
@@ -978,7 +1006,7 @@ def _gamma_series_p(a: float, x: float) -> float:
         term *= x / denominator
         total += term
         if abs(term) <= abs(total) * _SERIES_TOLERANCE:
-            return _clamp_probability(total * gamma_prefactor(a, x))
+            return total
     raise ArithmeticError("regularized-gamma series did not converge")
 
 
@@ -997,6 +1025,35 @@ def _gamma_continued_fraction_q(a: float, x: float) -> float:
 
     Equation:
         [EQ-NUM-GAMMA-001].
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Section 8.9].
+
+    """
+    return _clamp_probability(gamma_prefactor(a, x) * gamma_continued_fraction(a, x))
+
+
+def gamma_continued_fraction(a: float, x: float) -> float:
+    """Return the continued-fraction factor of ``Q(a, x)``.
+
+    ``Q(a, x)`` equals this factor times the prefactor ``x^a e^-x / Gamma(a)``;
+    the factor is about ``1/x`` for large ``x``. It is evaluated by the
+    modified Lentz method. The log-space tails use it with the logarithm of
+    the prefactor.
+
+    Args:
+        a: Validated positive shape.
+        x: Validated positive point (the fraction converges fastest for
+            ``x > a + 1``).
+
+    Returns:
+        The continued-fraction factor.
+
+    Raises:
+        ArithmeticError: If convergence is not reached within the iteration cap.
+
+    Equation:
+        [EQ-NUM-GAMMA-001], [EQ-NUM-LOGTAIL-001].
 
     References:
         [REF-NIST-DLMF-GAMMA, Section 8.9].
@@ -1025,7 +1082,7 @@ def _gamma_continued_fraction_q(a: float, x: float) -> float:
         if abs(delta - 1.0) <= _EPSILON:
             settled = index if settled is None else settled
             if abs(delta - 1.0) <= _FRACTION_FINE or index - settled >= _FRACTION_EXTRA:
-                return _clamp_probability(gamma_prefactor(a, x) * fraction)
+                return fraction
     raise ArithmeticError("regularized-gamma continued fraction did not converge")
 
 
@@ -1324,13 +1381,19 @@ def _beta_gamma_series(
     return _clamp_probability(math.exp(log_prefactor) * total)
 
 
-def _beta_continued_fraction(a: float, b: float, x: float) -> float:
+def _beta_continued_fraction(
+    a: float, b: float, x: float, complement: float | None = None
+) -> float:
     """Evaluate the incomplete-beta continued-fraction factor.
 
     Args:
         a: Validated positive first shape.
         b: Validated positive second shape.
         x: Validated point strictly between zero and one.
+        complement: Optional accurate value of ``1 - x``. When given, the first
+            denominator ``1 - (a+b) x/(a+1)`` is formed as
+            ``((1-b) + (a+b)(1-x))/(a+1)``, which does not cancel for ``x``
+            near one; without it the expression is the original one.
 
     Returns:
         Continued-fraction multiplier used by ``I_x(a,b)``.
@@ -1349,7 +1412,10 @@ def _beta_continued_fraction(a: float, b: float, x: float) -> float:
     a_plus_one = a + 1.0
     a_minus_one = a - 1.0
     c = 1.0
-    d = 1.0 - total_shape * x / a_plus_one
+    if complement is None:
+        d = 1.0 - total_shape * x / a_plus_one
+    else:
+        d = ((1.0 - b) + total_shape * complement) / a_plus_one
     if abs(d) < _FPMIN:
         d = _FPMIN
     d = 1.0 / d
@@ -1389,6 +1455,38 @@ def _beta_continued_fraction(a: float, b: float, x: float) -> float:
             if abs(delta - 1.0) <= _FRACTION_FINE or index - settled >= _FRACTION_EXTRA:
                 return fraction
     raise ArithmeticError("regularized-beta continued fraction did not converge")
+
+
+def beta_continued_fraction(
+    a: float, b: float, x: float, complement: float | None = None
+) -> float:
+    """Return the continued-fraction factor of ``I_x(a, b)``.
+
+    ``I_x(a, b)`` equals ``x^a (1-x)^b / (a B(a, b))`` times this factor (for
+    ``x`` below ``(a+1)/(a+b+2)``). The factor is about one for small ``x``;
+    it is zero-safe (``x = 0`` gives one), so the log-space tails can pass a
+    point whose power underflowed.
+
+    Args:
+        a: Validated positive first shape.
+        b: Validated positive second shape.
+        x: Validated point in ``[0, 1)``.
+        complement: Optional accurate ``1 - x``, for ``x`` near one.
+
+    Returns:
+        The continued-fraction factor.
+
+    Raises:
+        ArithmeticError: If convergence is not reached within the iteration cap.
+
+    Equation:
+        [EQ-NUM-BETA-001], [EQ-NUM-LOGTAIL-002].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17].
+
+    """
+    return _beta_continued_fraction(a, b, x, complement)
 
 
 _ENTROPY_ASYMPTOTIC_SHAPE = 15.0

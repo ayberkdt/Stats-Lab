@@ -22,6 +22,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
+from ._log_tails import log_beta_tail, log_unit_pair
 from ._special import (
     LARGE_SHAPE,
     beta_entropy_nats,
@@ -278,6 +279,68 @@ class Beta(ContinuousDistribution):
             minimum=-LOGIT_LIMIT,
             maximum=LOGIT_LIMIT,
         )
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_x(alpha, beta)`` from the log-space continued fraction.
+
+        Used where ``cdf`` is below ``1e-280``; see
+        :func:`~probstat.distributions._log_tails.log_beta_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        if x >= 1.0:
+            return safe_log(value)
+        log_point, log_other = log_unit_pair(x)
+        result = log_beta_tail(self.alpha, self.beta, log_point, log_other)
+        return safe_log(value) if math.isnan(result) else result
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_(1-x)(beta, alpha)`` from the log-space continued fraction.
+
+        Used where ``sf`` is below ``1e-280``; see
+        :func:`~probstat.distributions._log_tails.log_beta_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x >= 1.0:
+            return -math.inf
+        if x <= 0.0:
+            return safe_log(value)
+        log_point, log_other = log_unit_pair(x)
+        result = log_beta_tail(self.beta, self.alpha, log_other, log_point)
+        return safe_log(value) if math.isnan(result) else result
 
     def quantile(self, probability: float) -> float:
         """Return the beta quantile by tail-aware numerical inversion.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import (
@@ -21,6 +22,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
+from ._log_tails import log1pexp, log_beta_tail
 from ._special import (
     LARGE_SHAPE,
     log_beta_function,
@@ -29,6 +31,18 @@ from ._special import (
 )
 from .constraints import FINITE_REAL, POSITIVE_FINITE
 from .support import RealSupport
+
+_DEEP_MAX_NU = 1e7
+"""Largest ``nu`` for which the log-space tail is used at every point.
+
+Above it the continued fraction of the incomplete beta function, evaluated at
+``x = nu/(nu + t^2)`` within ``1e-7`` of one, loses more digits (2e-14 at
+``nu = 1e8``, 1e-12 at ``1e10``) than the old route keeps in the band just
+above the switch, so the old value is returned instead, except where
+``t^2 >= _DEEP_MIN_RATIO nu`` (``x`` at least ``1e-4`` from one).
+"""
+
+_DEEP_MIN_RATIO = 1e-4
 
 
 @dataclass(frozen=True, slots=True)
@@ -302,6 +316,100 @@ class StudentT(ContinuousDistribution):
             minimum=-SINH_LIMIT,
             maximum=SINH_LIMIT,
         )
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` for the lower tail through the beta relation.
+
+        ``F = I_w(nu/2, 1/2)/2`` with ``w = nu/(nu + z^2)`` for ``z < 0``;
+        ``log w = log nu - 2 log|z| - log1p(nu/z^2)`` stays in log space
+        (``w`` underflows near ``|z| = 1e200``) and
+        ``log(1 - w) = -log1p(nu/z^2)``.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        z = self._standardized(x)
+        if z >= 0.0:
+            return safe_log(value)
+        return self._log_standard_tail(-z, value)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` for the upper tail through the beta relation.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        z = self._standardized(x)
+        if z <= 0.0:
+            return safe_log(value)
+        return self._log_standard_tail(z, value)
+
+    def _log_standard_tail(self, magnitude: float, value: float) -> float:
+        """Return ``log P(T > |t|)`` for the standard t law, in log space.
+
+        Args:
+            magnitude: Positive standardized point ``|t|``.
+            value: The family's own probability, used if the beta route is
+                not applicable.
+
+        Returns:
+            ``log(1/2) + log I_w(nu/2, 1/2)`` with ``log w`` and
+            ``log(1 - w)`` formed from ``log(t^2/nu)`` by softplus.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if self.nu > _DEEP_MAX_NU and magnitude * magnitude < _DEEP_MIN_RATIO * self.nu:
+            return safe_log(value)
+        log_ratio = 2.0 * math.log(magnitude) - math.log(self.nu)
+        # w = nu/(nu + t^2) and 1 - w = t^2/(nu + t^2) through softplus of
+        # log(t^2/nu): neither logarithm cancels, whichever of w and 1 - w is
+        # the larger.
+        log_w = -log1pexp(log_ratio)
+        log_complement = -log1pexp(-log_ratio)
+        nu, squared = Fraction(self.nu), Fraction(magnitude) ** 2
+        offset = nu * (1 - squared) / (2 * (nu + squared))
+        result = log_beta_tail(0.5 * self.nu, 0.5, log_w, log_complement, offset)
+        if math.isnan(result):
+            return safe_log(value)
+        return math.log(0.5) + result
 
     def quantile(self, probability: float) -> float:
         """Return the Student-t quantile by tail-aware numerical inversion.

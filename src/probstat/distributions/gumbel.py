@@ -272,6 +272,56 @@ class Gumbel(ContinuousDistribution):
         w = -math.log(exponent)
         return self.mu + self.beta * (w if self.kind == "max" else -w)
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` through the maximum-form tails.
+
+        For the maximum law ``log F = -exp(-w)`` exactly; for the minimum
+        law ``F`` is the maximum form's upper tail, whose logarithm is
+        ``-w`` to double precision where it is below ``1e-280``.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1995, Chapter 22].
+
+        """
+        w = self._reflected(x)
+        if self.kind == "max":
+            return -_exp_capped(-w)
+        return -w - 0.5 * _exp_capped(-w)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` through the maximum-form tails.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1995, Chapter 22].
+
+        """
+        w = self._reflected(x)
+        if self.kind == "max":
+            return -w - 0.5 * _exp_capped(-w)
+        return -_exp_capped(-w)
+
     def quantile(self, probability: float) -> float:
         """Return the closed-form Gumbel quantile.
 

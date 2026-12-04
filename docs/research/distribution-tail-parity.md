@@ -178,7 +178,7 @@ the values below are not asserted anywhere. The cause is the same generic
 
 The reproducers of this table were run again for this note and return the
 values stated. `Exponential(1.0).isf(1.0)` and `Rayleigh(1.0).isf(1.0)` return
-`-0.0`; that is cosmetic and left to the repair.
+`-0.0`; that is cosmetic and was fixed with the repair (ADR-0352).
 
 ## SciPy as context only
 
@@ -195,9 +195,9 @@ from that mapping as well as from SciPy, so none of it is a claim about SciPy.
 
 ## What this does not cover
 
-- Other families of the inventory (Cauchy, chi-square, F, Gumbel, GEV, GPD,
-  Laplace, logistic, Pareto, Rayleigh, triangular, truncated and mixture laws
-  and the remaining discrete ones) were not generated; the generator is
+- Other families of the inventory (GEV, Laplace, triangular, truncated and
+  mixture laws and the remaining discrete ones) were not generated (the ten
+  families added by ADR-0352 are covered, see the last section); the generator is
   structured so that a family is one table entry. The table above lists what
   was seen on seven of them.
 - The grid has three or four regimes per family, not five to ten, and one
@@ -225,3 +225,20 @@ from that mapping as well as from SciPy, so none of it is a claim about SciPy.
 - Logarithms of values near one are compared to a reference computed with
   `log1p` of the small complement, not with a logarithm of a rounded
   probability.
+
+## After the log-space repair (ADR-0352)
+
+`log_cdf` and `log_sf` take the logarithm of the probability as before while
+it is at least 1e-280, and below that evaluate the logarithm without forming
+the probability. All 103 shortfalls above now meet their declared minimums.
+The generator was extended with ten more families (Rayleigh, Gumbel, logistic,
+Cauchy, chi-square, F, generalized Pareto, Pareto, geometric, negative
+binomial; two regimes each for the continuous laws and three each for the two
+discrete ones, at the same tail levels as before) and the file now holds 3278
+records, the first 1943 byte for byte as before. Against the new file the
+previous code falls short on 173 records (103 of the old ones and 70 of the
+new families) and the repaired code on 4: the `log_pdf` of Cauchy(0, 1e-300)
+at |x| = 3.2e19 (returns minus infinity, exact value -781.73, because
+`(x - loc) / scale` overflows) and the `pmf` of the negative binomial law with
+1000 successes at two points (LRE 11.7 and 11.8 against a minimum of 12). Those
+four are listed in `KNOWN_SHORTFALLS`.

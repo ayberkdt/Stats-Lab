@@ -24,6 +24,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
+from ._log_tails import log1pexp, log_beta_tail
 from ._special import (
     LARGE_SHAPE,
     log_beta_function,
@@ -296,6 +297,106 @@ class FisherF(ContinuousDistribution):
             minimum=LOG_MIN,
             maximum=LOG_MAX,
         )
+
+    def _exact_offset(self, x: float) -> Fraction | None:
+        """Return the exact ``y (a + b) - a`` of the beta variable of ``F``.
+
+        With ``a = nu1/2``, ``b = nu2/2`` and ``y = a x/(a x + b)`` the offset
+        is ``a b (x - 1)/(a x + b)``, formed in rational arithmetic so that the
+        rounding of ``y`` does not enter the kernel.
+
+        Args:
+            x: Positive finite point.
+
+        Returns:
+            The offset, or ``None`` when the shapes are small (not needed).
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        half1, half2 = 0.5 * self.nu1, 0.5 * self.nu2
+        if max(half1, half2) < LARGE_SHAPE:
+            return None
+        a, b, point = Fraction(half1), Fraction(half2), Fraction(x)
+        return a * b * (point - 1) / (a * point + b)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_y(nu1/2, nu2/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        With ``t = log(nu1 x/nu2)``, ``log y = t - softplus(t)`` and
+        ``log(1 - y) = -softplus(t)`` are formed without cancellation or
+        underflow, then passed to
+        :func:`~probstat.distributions._log_tails.log_beta_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        result = log_beta_tail(
+            0.5 * self.nu1,
+            0.5 * self.nu2,
+            log_ratio - log_softplus,
+            -log_softplus,
+            self._exact_offset(x),
+        )
+        return safe_log(value) if math.isnan(result) else result
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_(1-y)(nu2/2, nu1/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return safe_log(value)
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        offset = self._exact_offset(x)
+        result = log_beta_tail(
+            0.5 * self.nu2,
+            0.5 * self.nu1,
+            -log_softplus,
+            log_ratio - log_softplus,
+            None if offset is None else -offset,
+        )
+        return safe_log(value) if math.isnan(result) else result
 
     def quantile(self, probability: float) -> float:
         """Return the F quantile by tail-aware numerical inversion.

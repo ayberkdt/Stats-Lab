@@ -52,7 +52,7 @@ import scipy
 import scipy.stats as st
 from mpmath import mp, mpf
 
-GENERATOR_VERSION = "1"
+GENERATOR_VERSION = "2"
 PRIMARY_DIGITS = 60
 CHECK_DIGITS = 90
 MIN_AGREEMENT = 45
@@ -314,6 +314,278 @@ def _exponential(rate: Any) -> Fns:
     }
 
 
+def _rayleigh(scale: Any) -> Fns:
+    """Return the Rayleigh law with scale ``sigma``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``S(x) = exp(-x^2/(2 sigma^2))``.
+
+    """
+
+    def half_square(x: Any) -> Any:
+        """Return the cumulative hazard ``x^2/(2 sigma^2)``.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``(x/sigma)^2/2``.
+
+        """
+        return (x / scale) ** 2 / 2
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``log x - 2 log sigma - h``.
+
+        """
+        return mp.log(x) - 2 * mp.log(scale) - half_square(x)
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: -mp.expm1(-half_square(x)),
+        "sf": lambda x: mp.exp(-half_square(x)),
+    }
+
+
+def _gumbel(mu: Any, beta: Any, kind: str) -> Fns:
+    """Return the Gumbel law for maxima or minima.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. Maximum: ``F = exp(-exp(-z))``; minimum:
+        the reflection ``F(x) = 1 - exp(-exp(z))``, ``z = (x - mu)/beta``.
+
+    """
+    sign = 1 if kind == "max" else -1
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density in the reflected coordinate.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``-log beta - w - exp(-w)``.
+
+        """
+        w = sign * (x - mu) / beta
+        return -mp.log(beta) - w - mp.exp(-w)
+
+    def lower(w: Any) -> Any:
+        """Return ``exp(-exp(-w))``.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. The maximum-form lower tail.
+
+        """
+        return mp.exp(-mp.exp(-w))
+
+    def upper(w: Any) -> Any:
+        """Return ``1 - exp(-exp(-w))`` through ``expm1``.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. The maximum-form upper tail.
+
+        """
+        return -mp.expm1(-mp.exp(-w))
+
+    def reflected(x: Any) -> Any:
+        """Return the reflected standardized point.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. ``w = +-(x - mu)/beta``.
+
+        """
+        return sign * (x - mu) / beta
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: lower(reflected(x)) if sign == 1 else upper(reflected(x)),
+        "sf": lambda x: upper(reflected(x)) if sign == 1 else lower(reflected(x)),
+    }
+
+
+def _logistic(mu: Any, s: Any) -> Fns:
+    """Return the logistic law with location ``mu`` and scale ``s``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. ``F = 1/(1 + exp(-z))``, ``z = (x - mu)/s``.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``-log s - z - 2 log(1 +
+            exp(-z))``.
+
+        """
+        z = (x - mu) / s
+        return -mp.log(s) - z - 2 * mp.log(1 + mp.exp(-z))
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: 1 / (1 + mp.exp(-(x - mu) / s)),
+        "sf": lambda x: 1 / (1 + mp.exp((x - mu) / s)),
+    }
+
+
+def _cauchy(loc: Any, scale: Any) -> Fns:
+    """Return the Cauchy law with location ``loc`` and scale ``scale``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. ``F = atan2(1, -z)/pi``, ``S = atan2(1, z)/pi``.
+
+    """
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``-log(pi s) - log(1 + z^2)``.
+
+        """
+        z = (x - loc) / scale
+        return -mp.log(mp.pi * scale) - mp.log(1 + z * z)
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: mp.atan2(1, -(x - loc) / scale) / mp.pi,
+        "sf": lambda x: mp.atan2(1, (x - loc) / scale) / mp.pi,
+    }
+
+
+def _chi_square(nu: Any) -> Fns:
+    """Return the chi-square law with ``nu`` degrees of freedom.
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Chapter 8]. The gamma law with shape ``nu/2``
+        and rate one half.
+
+    """
+    return _gamma(nu / 2, mpf(1) / 2)
+
+
+def _fisher_f(nu1: Any, nu2: Any) -> Fns:
+    """Return the F law with ``nu1`` and ``nu2`` degrees of freedom.
+
+    References:
+        [REF-NIST-DLMF-BETA]. ``F(x) = I_y(nu1/2, nu2/2)`` and ``S(x) =
+        I_(1-y)(nu2/2, nu1/2)`` with ``y = nu1 x/(nu1 x + nu2)`` and ``1 - y =
+        nu2/(nu1 x + nu2)`` formed directly (a classical identity, not read).
+
+    """
+    a, b = nu1 / 2, nu2 / 2
+    log_beta = mp.loggamma(a) + mp.loggamma(b) - mp.loggamma(a + b)
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density.
+
+        References:
+            [REF-NIST-DLMF-BETA]. Evaluates ``a log y + b log(1-y) - log x -
+            log B(a, b)``.
+
+        """
+        denominator = nu1 * x + nu2
+        return (
+            a * mp.log(nu1 * x / denominator)
+            + b * mp.log(nu2 / denominator)
+            - mp.log(x)
+            - log_beta
+        )
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: mp.betainc(
+            a, b, 0, nu1 * x / (nu1 * x + nu2), regularized=True
+        ),
+        "sf": lambda x: mp.betainc(b, a, 0, nu2 / (nu1 * x + nu2), regularized=True),
+    }
+
+
+def _pareto(scale: Any, shape: Any) -> Fns:
+    """Return the Pareto (type I) law with minimum ``scale`` and tail ``shape``.
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. ``S(x) = (scale/x)^shape`` for ``x >= scale``.
+
+    """
+
+    def hazard(x: Any) -> Any:
+        """Return the cumulative hazard ``shape log(x/scale)`` (zero below).
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``shape log(x/scale)``.
+
+        """
+        return shape * mp.log(x / scale) if x >= scale else mpf(0)
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density (``-inf`` below the support).
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``log(shape/scale) -
+            (shape + 1) log(x/scale)``.
+
+        """
+        if x < scale:
+            return -mp.inf
+        return mp.log(shape / scale) - (shape + 1) * mp.log(x / scale)
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: -mp.expm1(-hazard(x)),
+        "sf": lambda x: mp.exp(-hazard(x)),
+    }
+
+
+def _gpd(mu: Any, sigma: Any, xi: Any) -> Fns:
+    """Return the generalized Pareto law (shape ``xi >= 0`` regimes only).
+
+    References:
+        [REF-NIST-DLMF-ELEMENTARY]. ``S(x) = (1 + xi z)^(-1/xi)`` and
+        ``exp(-z)`` at ``xi = 0``, with ``z = (x - mu)/sigma``.
+
+    """
+
+    def hazard(x: Any) -> Any:
+        """Return ``log1p(xi z)/xi`` (``z`` at ``xi = 0``), zero below ``mu``.
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. The cumulative hazard.
+
+        """
+        z = (x - mu) / sigma
+        if z < 0:
+            return mpf(0)
+        return z if xi == 0 else mp.log1p(xi * z) / xi
+
+    def logpdf(x: Any) -> Any:
+        """Return the log density (``-inf`` below ``mu``).
+
+        References:
+            [REF-NIST-DLMF-ELEMENTARY]. Evaluates ``-log sigma - (1/xi + 1)
+            log1p(xi z)``.
+
+        """
+        z = (x - mu) / sigma
+        if z < 0:
+            return -mp.inf
+        if xi == 0:
+            return -mp.log(sigma) - z
+        return -mp.log(sigma) - (1 / xi + 1) * mp.log1p(xi * z)
+
+    return {
+        "logpdf": logpdf,
+        "pdf": lambda x: mp.exp(logpdf(x)),
+        "cdf": lambda x: -mp.expm1(-hazard(x)),
+        "sf": lambda x: mp.exp(-hazard(x)),
+    }
+
+
 # Each entry: family name, factory(params as mpf), support kind, regimes with
 # double parameters, SciPy frozen-law builder and the SciPy keyword record.
 FAMILIES: list[dict[str, Any]] = [
@@ -416,6 +688,133 @@ FAMILIES: list[dict[str, Any]] = [
 ]
 
 
+# The families added by the log-tail repair. (``reach`` is the half-width of
+# the search in ``w`` with ``x = sinh(w)``: 9 spans ``|x|`` up to 4000, enough
+# for every level of the Gumbel and logistic laws and small enough that
+# ``exp(exp(x))`` stays representable; the Cauchy law needs the wide range.)
+# They are generated after every
+# family above, so the records above keep their identifiers. ``floor`` names
+# the lower end of a support that does not start at zero (a point at or below
+# it is not a usable argument); ``extra_levels`` adds probability levels that
+# only a regime with a tiny tail index reaches; ``quad_params`` maps the
+# parameters to the (centre, scale) pair of the integration cross-check, and
+# ``quad: False`` skips that check (a density with a jump).
+NEW_FAMILIES: list[dict[str, Any]] = [
+    {
+        "family": "rayleigh",
+        "factory": lambda p: _rayleigh(p["scale"]),
+        "support": "positive",
+        "reach": 746,
+        "regimes": [{"scale": 1.0}, {"scale": 1e200}],
+        "scipy": lambda p: st.rayleigh(scale=p["scale"]),
+        "scipy_params": lambda p: {"scale": p["scale"]},
+    },
+    {
+        "family": "gumbel",
+        "factory": lambda p: _gumbel(p["mu"], p["beta"], p["kind"]),
+        "support": "real",
+        "reach": 9,
+        "regimes": [
+            {"mu": 0.0, "beta": 1.0, "kind": "max"},
+            {"mu": 0.0, "beta": 1.0, "kind": "min"},
+        ],
+        "scipy": lambda p: (st.gumbel_r if p["kind"] == "max" else st.gumbel_l)(
+            loc=p["mu"], scale=p["beta"]
+        ),
+        "scipy_params": lambda p: {
+            "dist": "gumbel_r" if p["kind"] == "max" else "gumbel_l",
+            "loc": p["mu"],
+            "scale": p["beta"],
+        },
+        "affine": lambda p: (p["mu"], p["beta"]),
+        # The doubly exponential density overflows the tanh-sinh nodes that
+        # reach far into the light tail; the closed form is elementary.
+        "quad": False,
+        "quad_params": lambda p: {"mu": p["mu"], "sigma": p["beta"]},
+    },
+    {
+        "family": "logistic",
+        "factory": lambda p: _logistic(p["mu"], p["s"]),
+        "support": "real",
+        "reach": 9,
+        "regimes": [
+            {"mu": 0.0, "s": 1.0},
+            {"mu": -100.0, "s": 0.001953125},
+        ],
+        "scipy": lambda p: st.logistic(loc=p["mu"], scale=p["s"]),
+        "scipy_params": lambda p: {"loc": p["mu"], "scale": p["s"]},
+        "affine": lambda p: (p["mu"], p["s"]),
+        "quad_params": lambda p: {"mu": p["mu"], "sigma": p["s"]},
+    },
+    {
+        "family": "cauchy",
+        "factory": lambda p: _cauchy(p["loc"], p["scale"]),
+        "support": "real",
+        "reach": 800,
+        "regimes": [
+            {"loc": 0.0, "scale": 1.0},
+            {"loc": 0.0, "scale": 1e-300},
+        ],
+        "scipy": lambda p: st.cauchy(loc=p["loc"], scale=p["scale"]),
+        "scipy_params": lambda p: {"loc": p["loc"], "scale": p["scale"]},
+        "affine": lambda p: (p["loc"], p["scale"]),
+        "quad_params": lambda p: {"mu": p["loc"], "sigma": p["scale"]},
+    },
+    {
+        "family": "chi_square",
+        "factory": lambda p: _chi_square(p["nu"]),
+        "support": "positive",
+        "reach": 746,
+        "regimes": [{"nu": 1.0}, {"nu": 250.0}],
+        "scipy": lambda p: st.chi2(df=p["nu"]),
+        "scipy_params": lambda p: {"df": p["nu"]},
+    },
+    {
+        "family": "fisher_f",
+        "factory": lambda p: _fisher_f(p["nu1"], p["nu2"]),
+        "support": "positive",
+        "reach": 746,
+        "regimes": [
+            {"nu1": 1.0, "nu2": 200.0},
+            {"nu1": 5.0, "nu2": 5.0},
+        ],
+        "scipy": lambda p: st.f(dfn=p["nu1"], dfd=p["nu2"]),
+        "scipy_params": lambda p: {"dfn": p["nu1"], "dfd": p["nu2"]},
+    },
+    {
+        "family": "gpd",
+        "factory": lambda p: _gpd(p["mu"], p["sigma"], p["xi"]),
+        "support": "positive",
+        "reach": 746,
+        "regimes": [
+            {"mu": 0.0, "sigma": 1e100, "xi": 0.0},
+            {"mu": 0.0, "sigma": 0.5, "xi": 1.5},
+        ],
+        "scipy": lambda p: st.genpareto(c=p["xi"], loc=p["mu"], scale=p["sigma"]),
+        "scipy_params": lambda p: {"c": p["xi"], "loc": p["mu"], "scale": p["sigma"]},
+    },
+    {
+        "family": "pareto",
+        "factory": lambda p: _pareto(p["scale"], p["shape"]),
+        "support": "positive",
+        "reach": 746,
+        "floor": lambda p: p["scale"],
+        "extra_levels": (
+            ("lower", "1e-315"),
+            ("lower", "1e-310"),
+            ("lower", "1e-305"),
+        ),
+        "quad": False,
+        "regimes": [
+            {"scale": 1.0, "shape": 3.0},
+            {"scale": 1.0, "shape": 1e-300},
+        ],
+        "scipy": lambda p: st.pareto(b=p["shape"], scale=p["scale"]),
+        "scipy_params": lambda p: {"b": p["shape"], "scale": p["scale"]},
+    },
+]
+
+
 def _exact(params: dict[str, float]) -> dict[str, Any]:
     """Convert double parameters to exact mpf values.
 
@@ -423,11 +822,20 @@ def _exact(params: dict[str, float]) -> dict[str, Any]:
         No mathematical equation is evaluated.
 
     """
-    return {key: mpf(value) for key, value in params.items()}
+    return {
+        key: value if isinstance(value, str) else mpf(value)
+        for key, value in params.items()
+    }
 
 
 def _tail_solve(
-    fns: Fns, support: str, mass: Any, upper: bool, digits: int, reach: int
+    fns: Fns,
+    support: str,
+    mass: Any,
+    upper: bool,
+    digits: int,
+    reach: int,
+    affine: tuple[Any, Any] | None = None,
 ) -> Any:
     """Solve ``T(x) = mass`` for the lower (cdf) or upper (sf) tail ``T``.
 
@@ -438,7 +846,13 @@ def _tail_solve(
     skipped; ``reach`` is 746 for the positive and unit supports, which spans
     ``exp(-746)`` to ``exp(746)`` and so every normal or subnormal double, and
     is wide enough for the real-line families, so that this happens only for
-    roots that no double can represent).
+    roots that no double can represent). ``None`` is returned also where the
+    density at the iterate is zero (a root so close to the edge of the support
+    that the working precision cannot separate it). On the real line
+    ``affine = (centre, scale)`` replaces ``x = sinh(w)`` by
+    ``x = centre + scale sinh(w)``, so that a law with a tiny scale is
+    resolved relative to its own scale; the root snaps to ``centre`` when it is
+    within ``1e-(digits-10)`` scales of it.
 
     References:
         [REF-NIST-DLMF]. Root finding on a monotone function; the caller
@@ -446,6 +860,7 @@ def _tail_solve(
 
     """
     tail = fns["sf"] if upper else fns["cdf"]
+    centre, scale = affine if affine is not None else (mpf(0), mpf(1))
 
     def point(w: Any) -> Any:
         """Map the search variable to the support.
@@ -454,7 +869,7 @@ def _tail_solve(
             No mathematical equation is evaluated.
 
         """
-        return mp.sinh(w) if support == "real" else mp.exp(w)
+        return centre + scale * mp.sinh(w) if support == "real" else mp.exp(w)
 
     if support == "real":
         low, high = mpf(-reach), mpf(reach)
@@ -477,7 +892,10 @@ def _tail_solve(
         return None
     tol = mpf(10) ** (-(digits - 8))
     for _ in range(60):
-        step = (tail(x) - mass) / (sign * mp.exp(fns["logpdf"](x)))
+        density = mp.exp(fns["logpdf"](x))
+        if density == 0:
+            return None
+        step = (tail(x) - mass) / (sign * density)
         while not _inside(x - step, support):
             step /= 2
         x -= step
@@ -485,14 +903,14 @@ def _tail_solve(
             return None
         if abs(step) <= tol * abs(x):
             break
-        if support == "real" and abs(x) <= mpf(10) ** (-(digits + 20)):
+        if support == "real" and abs(x - centre) <= scale * mpf(10) ** (-(digits + 20)):
             break
     else:
         if support == "unit":
             return None
         raise RuntimeError(f"Newton iteration did not converge: mass={mass}")
-    if support == "real" and abs(x) < mpf(10) ** (-(digits - 10)):
-        return mpf(0)
+    if support == "real" and abs(x - centre) < scale * mpf(10) ** (-(digits - 10)):
+        return centre
     if x != 0:
         # The root must be bracketed by a relative perturbation of 1e-30.
         nudge = mpf(10) ** -30 * abs(x)
@@ -538,17 +956,41 @@ def _inverse_residual(make: Callable[[], Fns], text: str, p: float, upper: bool)
         use_sf = upper if small else not upper
         value = fns["sf" if use_sf else "cdf"](x)
         residual = abs(value - mass) / (mass if x != 0 else 1)
-        # Rounding the root to 50 digits moves T by about 1e-50 * x f(x) / m
-        # (relative to the mass), so that sensitivity is allowed for.
+        # Rounding the root to 50 significant digits moves it by at most
+        # 5e-50 |x| (half a unit of the last place, which is 1e-49 |x| when the
+        # leading digit is 1), so T moves by about 1e-49 * x f(x) / m relative
+        # to the mass; that sensitivity is allowed for.
         sensitivity = abs(x) * mp.exp(fns["logpdf"](x)) / mass if x != 0 else 0
-        allowed = RESIDUAL_LIMIT + mpf(2) * mpf(10) ** -50 * sensitivity
+        allowed = RESIDUAL_LIMIT + mpf(10) ** -49 * sensitivity
         if residual > allowed:
             raise RuntimeError(f"inverse residual {residual} at {text} for p={p}")
         return 999 if residual == 0 else int(-mp.log10(residual))
 
 
+def _affine_of(spec: dict[str, Any], params: dict[str, float]) -> Any:
+    """Return the ``(centre, scale)`` pair of a real-line family, or ``None``.
+
+    The pair is converted at the precision in force, so it is called inside
+    the ``workdps`` block of each solve.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if "affine" not in spec:
+        return None
+    return tuple(mpf(v) for v in spec["affine"](_exact(params)))
+
+
 def _quantile(
-    fns: Fns, support: str, p: float | str, digits: int, reach: int, *, upper: bool
+    fns: Fns,
+    support: str,
+    p: float | str,
+    digits: int,
+    reach: int,
+    *,
+    upper: bool,
+    affine: tuple[Any, Any] | None = None,
 ) -> Any:
     """Return ``Q(p)`` (``upper=False``) or ``S^-1(p)`` for the exact double ``p``.
 
@@ -560,8 +1002,8 @@ def _quantile(
     """
     exact = mpf(p)
     if exact <= mpf(1) / 2:
-        return _tail_solve(fns, support, exact, upper, digits, reach)
-    return _tail_solve(fns, support, 1 - exact, not upper, digits, reach)
+        return _tail_solve(fns, support, exact, upper, digits, reach, affine)
+    return _tail_solve(fns, support, 1 - exact, not upper, digits, reach, affine)
 
 
 def _log_tail(own: Any, other: Any) -> Any:
@@ -641,14 +1083,19 @@ def _two_precision(evaluate: Callable[[int], Any]) -> tuple[str, int]:
         return text, _agree(second, first)
 
 
-def _representable(value: float, support: str) -> bool:
+def _representable(value: float, support: str, floor: float | None = None) -> bool:
     """Say whether a root is a usable double argument or level.
+
+    ``floor`` is the lower end of a support that does not start at zero; a
+    root at or below it is not a point of the support.
 
     References:
         No mathematical equation is evaluated.
 
     """
     if not math.isfinite(value):
+        return False
+    if floor is not None and value <= floor:
         return False
     if support == "real":
         return True
@@ -740,6 +1187,7 @@ def continuous_records(
     """
     support = spec["support"]
     reach = spec["reach"]
+    levels = POINT_LEVELS + tuple(spec.get("extra_levels", ()))
     out: list[dict[str, Any]] = []
     dropped: list[str] = []
     quad_min = 999
@@ -762,17 +1210,25 @@ def continuous_records(
             """
             return spec["factory"](_exact(params))
 
+        floor = spec["floor"](params) if "floor" in spec else None
         points: list[float] = []
         with mpmath.workdps(PRIMARY_DIGITS):
             fns = make()
-            for side, level in POINT_LEVELS:
+            affine = _affine_of(spec, params)
+            for side, level in levels:
                 root = _quantile(
-                    fns, support, level, PRIMARY_DIGITS, reach, upper=side == "upper"
+                    fns,
+                    support,
+                    level,
+                    PRIMARY_DIGITS,
+                    reach,
+                    upper=side == "upper",
+                    affine=affine,
                 )
                 if root is None:
                     continue
                 value = float(root)
-                if _representable(value, support) and value not in points:
+                if _representable(value, support, floor) and value not in points:
                     points.append(value)
         for x in points:
             for function in ("pdf", "logpdf", "cdf", "sf"):
@@ -796,17 +1252,23 @@ def continuous_records(
                 upper = function == "isf"
                 with mpmath.workdps(PRIMARY_DIGITS):
                     root = _quantile(
-                        make(), support, p, PRIMARY_DIGITS, reach, upper=upper
+                        make(),
+                        support,
+                        p,
+                        PRIMARY_DIGITS,
+                        reach,
+                        upper=upper,
+                        affine=affine,
                     )
-                if root is None or not _representable(float(root), support):
+                if root is None or not _representable(float(root), support, floor):
                     continue
                 before = len(collector.records)
                 collector.add(
                     function,
                     "p",
                     p,
-                    lambda d, u=upper, p=p: _quantile(
-                        make(), support, p, d, reach, upper=u
+                    lambda d, u=upper, p=p, sp=spec, pr=params: _quantile(
+                        make(), support, p, d, reach, upper=u, affine=_affine_of(sp, pr)
                     ),
                     getattr(frozen, function)(p),
                 )
@@ -815,7 +1277,8 @@ def continuous_records(
                     record["residual_log10"] = _inverse_residual(
                         make, record["mpmath"], p, upper
                     )
-        quad_min = min(quad_min, _quad_check(spec, params, points))
+        if spec.get("quad", True):
+            quad_min = min(quad_min, _quad_check(spec, params, points))
         out.extend(collector.records)
         dropped += collector.dropped_items
     return out, dropped, quad_min
@@ -858,6 +1321,9 @@ def _tail_integral(
     steps = [mpf(m) / (1 + abs(z0)) for m in (0.3, 1, 3, 10, 30, 100)]
     ahead = [z0 + sgn * d for d in steps] + [z0 * f for f in (2, 10, 1000, 10**5)]
     ahead += [sgn * mpf(10) ** k for k in (1, 3, 5, 8)]
+    # Unit-spaced doubling steps resolve a tail that decays like exp(-|z|)
+    # far from the centre (the logistic and Gumbel laws at |z| = 2000).
+    ahead += [z0 + sgn * mpf(2) ** j for j in range(13)]
     if lower:
         edges = [-inf] + sorted({c for c in ahead if c < z0}) + [z0]
     else:
@@ -877,13 +1343,14 @@ def _quad_check(spec: dict[str, Any], params: dict[str, float], xs: list[float])
 
     """
     worst = 999
+    shape = spec["quad_params"](params) if "quad_params" in spec else params
     with mpmath.workdps(40):
         fns = spec["factory"](_exact(params))
         for x in xs:
             xm = mpf(x)
             cdf, sf = fns["cdf"](xm), fns["sf"](xm)
             lower = cdf <= sf
-            integral = _tail_integral(fns, spec["support"], params, xm, lower)
+            integral = _tail_integral(fns, spec["support"], shape, xm, lower)
             worst = min(worst, _agree(cdf if lower else sf, integral))
     return worst
 
@@ -941,6 +1408,74 @@ def _poisson_tables(lam: float, digits: int) -> tuple[tuple[Any, ...], ...]:
     return tuple(mass), tuple(cdf), tuple(sf)
 
 
+def _summed(mass: list[Any]) -> tuple[tuple[Any, ...], ...]:
+    """Return the mass, cdf and sf tuples of a list of masses.
+
+    The cdf is the running sum from zero and the sf the running sum from the
+    end, so each tail is a sum of terms of its own size.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. Direct summation of positive terms.
+
+    """
+    cdf: list[Any] = []
+    running = mpf(0)
+    for value in mass:
+        running += value
+        cdf.append(running)
+    sf: list[Any] = [mpf(0)] * len(mass)
+    running = mpf(0)
+    for k in range(len(mass) - 1, -1, -1):
+        sf[k] = running
+        running += mass[k]
+    return tuple(mass), tuple(cdf), tuple(sf)
+
+
+@functools.cache
+def _geometric_tables(p: float, digits: int) -> tuple[tuple[Any, ...], ...]:
+    """Return pmf, cdf and sf tuples of the failures-before-success geometric law.
+
+    The masses follow ``m(k+1) = m(k) (1-p)`` from ``m(0) = p`` until they are
+    below ``1e-1150``, past every level used.
+
+    References:
+        [REF-ROSS-2019, Section 4.5]. ``P(X = k) = p (1-p)^k``.
+
+    """
+    with mpmath.workdps(digits):
+        prob = mpf(p)
+        keep = 1 - prob
+        mass = [prob]
+        while mass[-1] > mpf(10) ** -1150:
+            mass.append(mass[-1] * keep)
+        return _summed(mass)
+
+
+@functools.cache
+def _negative_binomial_tables(
+    r: int, p: float, digits: int
+) -> tuple[tuple[Any, ...], ...]:
+    """Return pmf, cdf and sf tuples of the negative binomial law.
+
+    The masses follow ``m(k+1) = m(k) (k + r)(1 - p)/(k + 1)`` from
+    ``m(0) = p^r`` until they are past the mean and below ``1e-1150``.
+
+    References:
+        [REF-ROSS-2019, Section 4.5]. ``P(X = k) = C(k+r-1, k) p^r (1-p)^k``.
+
+    """
+    with mpmath.workdps(digits):
+        prob = mpf(p)
+        keep = 1 - prob
+        mass = [prob**r]
+        mean = r * (1 - p) / p
+        k = 0
+        while k < mean or mass[-1] > mpf(10) ** -1150:
+            mass.append(mass[-1] * (k + r) * keep / (k + 1))
+            k += 1
+        return _summed(mass)
+
+
 _TABLE_CACHE: dict[tuple[str, str, int], tuple[tuple[Any, ...], ...]] = {}
 
 
@@ -962,6 +1497,12 @@ def _tables(case: dict[str, Any], digits: int) -> tuple[tuple[Any, ...], ...]:
                     tuple(mpf(v.numerator) / v.denominator for v in table)
                     for table in exact
                 )
+        elif case["family"] == "geometric":
+            _TABLE_CACHE[key] = _geometric_tables(case["params"]["p"], digits)
+        elif case["family"] == "negative_binomial":
+            _TABLE_CACHE[key] = _negative_binomial_tables(
+                case["params"]["r"], case["params"]["p"], digits
+            )
         else:
             _TABLE_CACHE[key] = _poisson_tables(case["params"]["lam"], digits)
     return _TABLE_CACHE[key]
@@ -991,6 +1532,35 @@ def _discrete_cases() -> list[dict[str, Any]]:
                 "params": {"lam": lam},
                 "scipy_params": {"mu": lam},
                 "frozen": st.poisson(lam),
+            }
+        )
+    return cases
+
+
+def _new_discrete_cases() -> list[dict[str, Any]]:
+    """Return the geometric and negative binomial regimes (added last).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    cases: list[dict[str, Any]] = []
+    for p in (0.5, 0.1, 0.02):
+        cases.append(
+            {
+                "family": "geometric",
+                "params": {"p": p},
+                "scipy_params": {"p": p, "loc": -1},
+                "frozen": st.geom(p, loc=-1),
+            }
+        )
+    for r, p in ((5, 0.5), (1000, 0.5), (3, 0.9)):
+        cases.append(
+            {
+                "family": "negative_binomial",
+                "params": {"r": r, "p": p},
+                "scipy_params": {"n": r, "p": p},
+                "frozen": st.nbinom(r, p),
             }
         )
     return cases
@@ -1143,6 +1713,17 @@ def main(argv: list[str] | None = None) -> None:
         dropped += lost
         quad_min = min(quad_min, quad)
     for case in _discrete_cases():
+        found, lost = discrete_records(case)
+        records.extend(found)
+        dropped += lost
+    # The families added by the log-tail repair come last so that the records
+    # above keep their identifiers.
+    for spec in NEW_FAMILIES:
+        found, lost, quad = continuous_records(spec)
+        records.extend(found)
+        dropped += lost
+        quad_min = min(quad_min, quad)
+    for case in _new_discrete_cases():
         found, lost = discrete_records(case)
         records.extend(found)
         dropped += lost

@@ -192,6 +192,54 @@ class Weibull(ContinuousDistribution):
             return 1.0
         return math.exp(-self._powered_ratio(point))
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log(1 - exp(-u))`` as ``log u`` for ``u = (x/scale)^shape``.
+
+        Used where ``cdf`` is below ``1e-280``. Then ``1 - exp(-u) = u`` to
+        double precision and ``log u = shape (log x - log scale)`` is formed
+        directly, because ``u`` itself may underflow.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        return self.shape * (math.log(x) - math.log(self.scale))
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x) = -u`` for ``u = (x/scale)^shape``.
+
+        Used where ``sf`` is below ``1e-280``; ``-inf`` when ``u`` exceeds
+        the double range (the exact value is then not a double).
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
+
+        """
+        powered = self._powered_ratio(x)
+        return -powered
+
     def quantile(self, probability: float) -> float:
         """Return the Weibull generalized inverse CDF.
 

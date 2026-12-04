@@ -14,6 +14,8 @@ from probstat.foundations.validation import (
 
 from ._autodiff import admath
 from ._base import DiscreteDistribution
+from ._continuous import safe_log
+from ._log_tails import log_one_minus_exp_neg
 from .constraints import POSITIVE_FINITE
 from .support import IntegerSupport
 
@@ -167,6 +169,66 @@ class Geometric(DiscreteDistribution):
         if self.p == 1.0:
             return 0.0
         return math.exp((cutoff + 1) * math.log1p(-self.p))
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x) = log(1 - (1-p)^(k+1))`` with ``k = floor(x)``.
+
+        Used where ``cdf`` is below ``1e-280`` (a success probability below
+        that bound). The cumulative hazard ``h = -(k+1) log1p(-p)`` may
+        underflow, so its logarithm ``log(k+1) + log(-log1p(-p))`` is used.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` below the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-ROSS-2019, Section 4.5].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or self.p == 1.0:
+            return safe_log(value)
+        if cutoff == 0:
+            return math.log(self.p)
+        return log_one_minus_exp_neg(
+            math.log(cutoff + 1) + math.log(-math.log1p(-self.p))
+        )
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x) = (k+1) log1p(-p)`` with ``k = floor(x)``.
+
+        Used where ``sf`` is below ``1e-280``; ``-inf`` where the product
+        exceeds the double range.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``; ``-inf`` at the top of the support.
+
+        Equation:
+            [EQ-DIST-BASE-006].
+
+        References:
+            [REF-ROSS-2019, Section 4.5].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0:
+            return safe_log(value)
+        if self.p == 1.0:
+            return -math.inf
+        try:
+            return (cutoff + 1) * math.log1p(-self.p)
+        except OverflowError:
+            return -math.inf
 
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF at ``probability``.

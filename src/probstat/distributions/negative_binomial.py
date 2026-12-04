@@ -14,6 +14,8 @@ from probstat.foundations.validation import (
 
 from ._autodiff import admath
 from ._base import DiscreteDistribution
+from ._continuous import safe_log
+from ._log_tails import guarded_log_tail, log_beta_tail, log_unit_pair
 from ._special import regularized_beta
 from .constraints import POSITIVE_FINITE, POSITIVE_INTEGER
 from .support import IntegerSupport
@@ -174,6 +176,67 @@ class NegativeBinomial(DiscreteDistribution):
         if cutoff < 0:
             return 1.0
         return regularized_beta(1.0 - self.p, cutoff + 1.0, float(self.r))
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` from the incomplete function of the identity below.
+
+        ``F(k) = I_p(r, k+1)``, the regularized incomplete beta function.
+        Used where ``cdf`` is below ``1e-280``. If the
+        routine does not converge or the point is not in the tail it
+        handles, the old value ``safe_log(value)`` is returned.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` below the support.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.8].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0 or self.p == 1.0:
+            return safe_log(value)
+        log_p, log_q = log_unit_pair(self.p)
+        return guarded_log_tail(
+            lambda: log_beta_tail(float(self.r), cutoff + 1.0, log_p, log_q), value
+        )
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` from the incomplete function of the identity below.
+
+        ``S(k) = I_(1-p)(k+1, r)``, the regularized incomplete beta function.
+        Used where ``sf`` is below ``1e-280``; otherwise as
+        :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``1e-280``.
+
+        Returns:
+            ``log S(x)``; ``-inf`` at the top of the support.
+
+        Equation:
+            [EQ-DIST-BASE-007].
+
+        References:
+            [REF-ROSS-2019, Section 4.8].
+
+        """
+        cutoff = math.floor(x)
+        if cutoff < 0:
+            return safe_log(value)
+        if self.p == 1.0:
+            return -math.inf
+        log_p, log_q = log_unit_pair(self.p)
+        return guarded_log_tail(
+            lambda: log_beta_tail(cutoff + 1.0, float(self.r), log_q, log_p), value
+        )
 
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF by bracketing and bisection.
