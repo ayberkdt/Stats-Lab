@@ -49,17 +49,32 @@ New module `reliability/robust.py` (experimental in `MODULE_STABILITY`):
 7. `inference.zero_failure_sample_size(confidence, violation_level)`
    (EQ-INF-CI-ZERO-001, derived here from the zero-success closed form of
    EQ-INF-CI-CP-002): smallest `n` with `n log1p(-eps) <= log1p(-c)`, found by
-   the ceiling and checked against both neighbours. It agrees with
-   `success_run_sample_size(1 - eps, c)`, which stays the reliability-side
-   name; the new function states the violation level directly and uses `log1p`.
+   the ceiling and checked against both neighbours. Near-ties (product within
+   1e-9 relative of `log1p(-c)`, `n <= 4096`) are decided exactly with
+   `Fraction` arithmetic on the two floats (`(1 - eps)^n <= 1 - c`), so
+   `(c, eps) = (0.578125, 0.25)` gives 3, as `clopper_pearson_bound` agrees
+   (it returns exactly 0.25 at `n = 3`). From `n = 2^53` on there is no
+   neighbour search (the float product cannot separate consecutive integers):
+   the ceiling is returned, correct to float resolution; this keeps
+   `eps = 1e-30` and `1e-300` instantaneous. It agrees with
+   `success_run_sample_size(1 - eps, c)` for ordinary `eps`. They differ for
+   very small `eps`: at `(c, eps) = (0.999999, 1e-9)` this function gives
+   13815510552 (equal to an 80-digit decimal oracle) and `success_run_sample_size`
+   gives 13815510942. The cause is the argument of `success_run_sample_size`:
+   `1 - 1e-9` is rounded to a float whose tail is 9.99999972e-10, and the
+   function is exact for that float (80-digit check). It is a limit of the
+   reliability-argument interface, not an arithmetic error, and was not
+   changed.
 
 Repairs of existing code, each shown by a test:
 
-- `normal_linear_chance_margin` took `Phi^-1(1 - eps)`. For `eps < 1.1e-16`
-  `1 - eps` is 1 and the call raised; at `eps = 1e-15` the margin differed from
-  the true quantile by about 1e-4 relative. It now uses `-Phi^-1(eps)` (same
-  value mathematically, no cancellation). For ordinary `eps` the result can
-  change in the last digits only.
+- `normal_linear_chance_margin` took `Phi^-1(1 - eps)`. For `eps <= 2^-54`
+  (about 5.55e-17) `1 - eps` is 1 and the call raised; for `eps` up to about
+  1.7e-16 it silently returned `Phi^-1(2^-53)` (about 1.5e-3 relative error);
+  at `eps = 1e-15` the margin differed from the true quantile by about 1.25e-5
+  relative. It now uses `Phi^-1(eps)` with the opposite sign (same value
+  mathematically, no cancellation). For ordinary `eps` the output changes by
+  at most about 9e-14 absolute (in the last digits).
 - `minimize_constrained` scaled the finite-difference steps of each inner BFGS
   solve by the size of that solve's start. An outer iterate near zero (but not
   zero) collapsed the step, the inner solver judged the gradient unreliable and
@@ -68,6 +83,16 @@ Repairs of existing code, each shown by a test:
   showed it: `converged=False`, multipliers near 1e47. An optional keyword
   `typical_scale` (default `None`, behaviour unchanged) is forwarded to the
   inner solver; the minimax wrapper passes `max(|x0_i|, 1)`.
+
+8. **Far starts of the minimax.** The epigraph variable is shifted and
+   scaled (`s = (t - t0) / max(|t0|, 1)`, constraints divided by the same
+   factor; the multipliers are unchanged) because the solver's step test is
+   relative to `||(x, t)||`, which `t` dominated: from `x0 = 1000` the solver
+   returned the start with zero multipliers and `converged = True`. The
+   wrapper now also reports `converged = True` only if the multipliers sum to
+   one within 1e-3 and `||sum_j lam_j grad f_j|| <= 1e-3 (1 + max_j ||grad f_j||)`
+   (central differences; reported as `stationarity_residual`). MI-55 now
+   converges from 1000, 300, -1000, 100, 30 and the other starts.
 
 ## Consequences
 
@@ -83,7 +108,7 @@ Repairs of existing code, each shown by a test:
 
 Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_robust_counterparts.py -q`: 40 passed.
+- `python -m pytest tests/test_robust_counterparts.py -q`: 44 passed.
 - Deliberately wrong variants (kept out of the commit), each failing at least one
   test: quantile at `1 - eps` (1 failure), sign of the margin (4), `Lb` for
   `L'b` (5), radius dropped (7), box sign (4), box without absolute value (2),

@@ -21,8 +21,9 @@ from __future__ import annotations
 import itertools
 import math
 import random
+import time
 import unittest
-from decimal import Decimal, getcontext
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 from probstat.inference import clopper_pearson_bound, zero_failure_sample_size
@@ -494,6 +495,23 @@ class ScenarioMinimaxTests(unittest.TestCase):
         self.assertAlmostEqual(result.multipliers[1], 0.0, places=6)
         self.assertAlmostEqual(result.multipliers[0], 1.0, places=4)
 
+    def test_far_starts_converge_or_are_not_reported_converged(self) -> None:
+        """MI-55 from distant starts: no converged flag at a non-solution."""
+        scenarios = [lambda x: (x[0] - 1.0) ** 2, lambda x: (x[0] + 1.0) ** 2]
+        for start in (1000.0, 300.0, -1000.0, 100.0, 30.0):
+            result = minimize_scenario_maximum(scenarios, (start,))
+            self.assertTrue(result.converged, start)
+            self.assertAlmostEqual(result.x[0], 0.0, places=5)
+            self.assertAlmostEqual(result.value, 1.0, places=5)
+            self.assertAlmostEqual(result.multiplier_sum, 1.0, places=4)
+            self.assertEqual(result.active, (0, 1))
+            self.assertLessEqual(result.stationarity_residual, 1e-5)
+        # a run that stops early must not claim convergence
+        short = minimize_scenario_maximum(
+            scenarios, (1000.0,), max_outer_iterations=1, max_inner_iterations=2
+        )
+        self.assertFalse(short.converged)
+
     def test_two_dimensional_design(self) -> None:
         """Two dimensional design."""
         result = minimize_scenario_maximum(
@@ -617,8 +635,9 @@ class GaussianChanceMarginTests(unittest.TestCase):
         """Epsilon from 1e-300 to 1 - 1e-16: margin b - mu'x - Phi^-1(1-eps) sigma.
 
         Before the quantile was taken at ``eps`` (with a sign change) instead of
-        at ``1 - eps``, every eps below 1.1e-16 raised, and eps = 1e-15 was
-        off by 1e-4 relative to the quantile.
+        at ``1 - eps``, every eps up to 2^-54 (about 5.55e-17) raised, eps up
+        to about 1.7e-16 silently gave the quantile at 2^-53, and eps = 1e-15
+        was off by about 1.25e-5 relative to the quantile.
         """
         for eps in (1e-300, 1e-100, 1e-17, 1e-16, 1e-15, 1e-10, 1e-3, 0.3):
             # margin = -Phi^-1(1 - eps) = Phi^-1(eps) for b = mu'x = 0, sigma = 1
@@ -656,14 +675,14 @@ class ZeroFailureTests(unittest.TestCase):
 
     def test_mi58_clopper_pearson_bound_at_the_threshold(self) -> None:
         """U(2994) > 1e-3 >= U(2995), against high-precision decimal arithmetic."""
-        getcontext().prec = 60
-        alpha = Decimal(1) - Decimal(0.95)  # the float 0.95 exactly
-        for n, fails in ((2994, True), (2995, False)):
-            upper = Decimal(1) - ((alpha.ln()) / Decimal(n)).exp()
-            found = clopper_pearson_bound(0, n, confidence=0.95)
-            self.assertAlmostEqual(found / float(upper), 1.0, places=12)
-            self.assertEqual(found > 1e-3, fails)
-        getcontext().prec = 28
+        with localcontext() as context:
+            context.prec = 60
+            alpha = Decimal(1) - Decimal(0.95)  # the float 0.95 exactly
+            for n, fails in ((2994, True), (2995, False)):
+                upper = Decimal(1) - ((alpha.ln()) / Decimal(n)).exp()
+                found = clopper_pearson_bound(0, n, confidence=0.95)
+                self.assertAlmostEqual(found / float(upper), 1.0, places=12)
+                self.assertEqual(found > 1e-3, fails)
 
     def test_known_success_run_values_and_agreement_with_the_reliability_count(
         self,
@@ -693,9 +712,56 @@ class ZeroFailureTests(unittest.TestCase):
         self.assertEqual(math.log(1.0 - 1e-17), 0.0)  # the naive form is useless
         # confidence near one: ln(1 - c) is also taken by log1p
         level = 1.0 - 1e-12
-        alpha = float(Fraction(1) - Fraction(level))  # exact tail of the float
         n2 = zero_failure_sample_size(level, 0.01)
-        self.assertEqual(n2, math.ceil(math.log(alpha) / math.log1p(-0.01)))
+        with localcontext() as context:  # 80-digit decimal oracle on the floats
+            context.prec = 80
+            tail = Decimal(1) - Decimal(level)
+            quotient = tail.ln() / (Decimal(1) - Decimal(0.01)).ln()
+            self.assertEqual(
+                n2, int(quotient.to_integral_value(rounding="ROUND_CEILING"))
+            )
+
+    def test_exact_ties_are_accepted(self) -> None:
+        """When (1 - eps)^n equals 1 - c exactly, n itself is the answer."""
+        self.assertEqual(Fraction(3, 4) ** 3, 1 - Fraction(0.578125))
+        self.assertEqual(zero_failure_sample_size(0.578125, 0.25), 3)
+        self.assertEqual(clopper_pearson_bound(0, 3, confidence=0.578125), 0.25)
+        for k in (33, 35, 37, 39, 51):
+            self.assertEqual(zero_failure_sample_size(1.0 - 2.0**-k, 0.5), k)
+        for k in range(1, 27):
+            exact = 1 - Fraction(3, 4) ** k
+            if Fraction(float(exact)) == exact:
+                self.assertEqual(zero_failure_sample_size(float(exact), 0.25), k)
+        # just inside and outside a tie
+        self.assertEqual(zero_failure_sample_size(0.578125 + 2.0**-52, 0.25), 4)
+        self.assertEqual(zero_failure_sample_size(0.578125 - 2.0**-52, 0.25), 3)
+
+    def test_tiny_violation_levels_return_quickly(self) -> None:
+        """Eps down to 1e-300: no integer-by-integer search above 2^53."""
+        started = time.perf_counter()
+        for eps in (1e-21, 1e-23, 1e-30, 1e-300):
+            n = zero_failure_sample_size(0.95, eps)
+            self.assertAlmostEqual(n * eps / -math.log(0.05), 1.0, places=12)
+        self.assertLess(time.perf_counter() - started, 5.0)
+
+    def test_agreement_with_success_run_and_its_rounding_difference(self) -> None:
+        """success_run_sample_size is exact for the float R it receives.
+
+        1 - 1e-9 is rounded before the call (the tail is 9.99999972e-10), so
+        it answers a slightly different question than the exact count for
+        eps = 1e-9, which this function takes directly.
+        """
+        with localcontext() as context:
+            context.prec = 80
+            exact = (Decimal(1) - Decimal(0.999999)).ln() / (
+                Decimal(1) - Decimal(1e-9)
+            ).ln()
+            self.assertEqual(
+                zero_failure_sample_size(0.999999, 1e-9),
+                int(exact.to_integral_value(rounding="ROUND_CEILING")),
+            )
+        self.assertEqual(zero_failure_sample_size(0.999999, 1e-9), 13815510552)
+        self.assertEqual(success_run_sample_size(1.0 - 1e-9, 0.999999), 13815510942)
 
     def test_monotone_in_both_arguments(self) -> None:
         """Monotone in both arguments."""

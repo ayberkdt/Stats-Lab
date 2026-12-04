@@ -37,14 +37,16 @@ Three tools are offered.
   the result reports the active scenarios and the multipliers (which sum to
   one at a stationary point) and is never marked certified.
 
-Relation to chance constraints (derived here): for ``xi ~ N(mu, L L')`` with
-``L`` of full row rank, ``xi = mu + L z`` with ``z ~ N(0, I)``, and
+Relation to chance constraints (derived here): for ``xi ~ N(mu, L L')``,
+``xi = mu + L z`` with ``z ~ N(0, I)``, so ``b' xi`` is normal with mean
+``b' mu`` and variance ``||L' b||^2``, and
 ``P(a + b' xi <= 0) >= 1 - epsilon`` holds if and only if
 ``a + b' mu + Phi^-1(1 - epsilon) ||L' b||_2 <= 0`` for ``epsilon <= 1/2``;
 this is the ellipsoidal counterpart with ``rho = Phi^-1(1 - epsilon)``. The
-ellipsoid itself has probability below one, so a robust design over it is not
-a chance-constrained design for the same ``epsilon`` in more than one
-dimension; only the marginal statement for the single affine form holds.
+equivalence holds for each affine constraint separately, not jointly. The
+ellipsoid is not a ``1 - epsilon`` confidence set: its probability is
+``F_chi2_k(rho^2)``, which is below ``1 - epsilon`` for every dimension ``k``
+(it is ``1 - 2 epsilon`` for ``k = 1``).
 
 Guide: docs/foundations/mathematical-infrastructure.md
 
@@ -657,11 +659,17 @@ class ScenarioMinimaxResult:
             stationary point they are nonnegative and sum to one.
         multiplier_sum: ``sum_j multipliers_j``.
         max_violation: Largest ``max(0, f_j(x) - t)`` at the returned pair.
-        converged: The solver's convergence flag.
+        stationarity_residual: ``||sum_j lambda_j grad f_j(x)||`` with
+            central-difference gradients.
+        converged: The solver's convergence flag, and in addition the
+            multipliers sum to one within ``1e-3`` and the stationarity
+            residual is at most ``1e-3 (1 + max_j ||grad f_j||)``. A solver stop
+            that fails this test is reported as not converged.
         certified: Always false. The solver is a local method; a certificate
             would need convexity of every ``f_j`` and a dual bound.
-        evaluations: Objective evaluations of the underlying solver (it
-            counts the epigraph objective ``t`` and the constraints).
+        evaluations: Objective evaluations of the underlying solver, that is
+            of the epigraph variable only; the scenario functions are called
+            through the constraint vector (see ``constraint_evaluations``).
         constraint_evaluations: Evaluations of the constraint vector, each of
             which calls every ``f_j`` once.
         message: Solver message.
@@ -677,6 +685,7 @@ class ScenarioMinimaxResult:
     active: tuple[int, ...]
     multipliers: Vector
     multiplier_sum: float
+    stationarity_residual: float
     max_violation: float
     converged: bool
     certified: bool
@@ -765,6 +774,11 @@ def minimize_scenario_maximum(
         return out
 
     t0 = max(values_at(start))
+    # The epigraph variable is shifted and scaled, s = (t - t0) / t_scale, and
+    # every constraint is divided by t_scale, so that neither the step test nor
+    # the feasibility test of the solver is dominated by the size of the
+    # starting value of the maximum. The multipliers are unchanged by this.
+    t_scale = max(abs(t0), 1.0)
     if typical_scale is None:
         design_scale: Vector = tuple(max(abs(v), 1.0) for v in start)
     elif isinstance(typical_scale, Sequence):
@@ -777,7 +791,7 @@ def minimize_scenario_maximum(
         raise ValueError("typical_scale must be positive")
 
     def epigraph_objective(z: Vector) -> float:
-        """Return the epigraph variable ``t``.
+        """Return the scaled epigraph variable ``s``.
 
         References:
             [EQ-REL-ROBUST-003].
@@ -792,19 +806,19 @@ def minimize_scenario_maximum(
             [EQ-REL-ROBUST-003].
 
         """
-        return tuple(v - z[n] for v in values_at(z[:n]))
+        return tuple((v - t0) / t_scale - z[n] for v in values_at(z[:n]))
 
     inner: ConstrainedResult = minimize_constrained(
         epigraph_objective,
         epigraph_constraints,
-        (*start, t0),
+        (*start, 0.0),
         tolerance=tolerance,
         max_outer_iterations=max_outer_iterations,
         max_inner_iterations=max_inner_iterations,
-        typical_scale=(*design_scale, max(abs(t0), 1.0)),
+        typical_scale=(*design_scale, 1.0),
     )
     x = inner.x[:n]
-    t = inner.x[n]
+    t = t0 + t_scale * inner.x[n]
     scenario_values = values_at(x)
     value = max(scenario_values)
     active = tuple(
@@ -812,17 +826,51 @@ def minimize_scenario_maximum(
         for j, v in enumerate(scenario_values)
         if value - v <= active_tol * (1.0 + abs(value))
     )
+    multiplier_sum = math.fsum(inner.multipliers)
+    # stationarity of the Lagrangian in x: sum_j lambda_j grad f_j(x) = 0,
+    # gradients by central differences
+    gradients = []
+    for f in scenarios:
+        row = []
+        for i in range(n):
+            h = 1e-6 * max(abs(x[i]), 1.0)
+            up = list(x)
+            down = list(x)
+            up[i] += h
+            down[i] -= h
+            row.append((float(f(tuple(up))) - float(f(tuple(down)))) / (2.0 * h))
+        gradients.append(row)
+    stationarity = math.hypot(
+        *(
+            math.fsum(
+                lam * g[i] for lam, g in zip(inner.multipliers, gradients, strict=True)
+            )
+            for i in range(n)
+        )
+    )
+    gradient_scale = 1.0 + max(math.hypot(*g) for g in gradients)
+    stationary = (
+        abs(multiplier_sum - 1.0) <= 1e-3 and stationarity <= 1e-3 * gradient_scale
+    )
+    converged = inner.converged and stationary
+    message = inner.message
+    if inner.converged and not stationary:
+        message = (
+            "solver stopped but the multipliers do not sum to one or the "
+            "Lagrangian is not stationary in x; not a solution"
+        )
     return ScenarioMinimaxResult(
         x=x,
         value=value,
         scenario_values=scenario_values,
         active=active,
         multipliers=inner.multipliers,
-        multiplier_sum=math.fsum(inner.multipliers),
+        multiplier_sum=multiplier_sum,
+        stationarity_residual=stationarity,
         max_violation=max(0.0, max(v - t for v in scenario_values)),
-        converged=inner.converged,
+        converged=converged,
         certified=False,
         evaluations=inner.evaluations,
         constraint_evaluations=inner.constraint_evaluations,
-        message=inner.message,
+        message=message,
     )

@@ -5121,7 +5121,7 @@
    "STOPPING_RULES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "SUBSET_SAMPLERS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "SampledWorstCase": {"kind": "class", "signature": "(value, point, samples, certified=False, bound='lower bound on the worst case')", "stability": "experimental"},
-   "ScenarioMinimaxResult": {"kind": "class", "signature": "(x, value, scenario_values, active, multipliers, multiplier_sum, max_violation, converged, certified, evaluations, constraint_evaluations, message)", "stability": "experimental"},
+   "ScenarioMinimaxResult": {"kind": "class", "signature": "(x, value, scenario_values, active, multipliers, multiplier_sum, stationarity_residual, max_violation, converged, certified, evaluations, constraint_evaluations, message)", "stability": "experimental"},
    "ScenarioSampleSize": {"kind": "class", "signature": "(violation_level, confidence, decision_dimension, size, explicit_size, achieved_confidence)", "stability": "provisional"},
    "ScoreSensitivityResult": {"kind": "class", "signature": "(method, probability, probability_standard_error, derivatives, standard_errors, parameter_names, samples, failures, levels, evaluations, converged, stop_reason)", "stability": "provisional"},
    "SequentialImportanceResult": {"kind": "class", "signature": "(limit_state, probability, coefficient_of_variation, standard_error, scales, ratios, correction, weight_coefficients_of_variation, stopping_coefficients_of_variation, acceptance_rates, level_correlations, levels, samples_per_level, chains, failures, evaluations, converged)", "stability": "provisional"},
