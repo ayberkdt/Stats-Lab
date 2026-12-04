@@ -16,6 +16,7 @@ import StatsLabFormal.PositiveRuleSparsity
 import StatsLabFormal.PositiveRuleD2
 import StatsLabFormal.PositiveRuleD3
 import StatsLabFormal.PositiveRuleSymmetric
+import StatsLabFormal.PositiveRuleSymmetricOptimal
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -50,3 +51,9 @@ import StatsLabFormal.PositiveRuleSymmetric
 #print axioms StatsLab.Cubature.LP3.weights_pos
 #print axioms StatsLab.Cubature.LP3.nodes_in_ball
 #print axioms StatsLab.Cubature.card_ge
+#print axioms StatsLab.Cubature.min_card_eq
+#print axioms StatsLab.Cubature.Stroud53.exact_mono
+#print axioms StatsLab.Cubature.Stroud53.card_nodes
+#print axioms StatsLab.Cubature.Stroud53.sum_weight
+#print axioms StatsLab.Cubature.Stroud53.weight_pos
+#print axioms StatsLab.Cubature.Stroud53.signPermClosed

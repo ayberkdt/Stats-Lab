@@ -20,7 +20,7 @@ status column:
 | 0319 | Decision 3, "a mixed orbit is needed" and "an orbit with ≥ 4 non-zero entries is needed" | Lean | `CubatureStructure.*` |
 | 0319 | A one-parameter family of 21-point solutions containing both rules | Paper (derivation) + Numerical (positivity range) | §C2 |
 | 0319 | A positive-weight rule exact for the 4th moments needs a node with ≥ (d+2)/3 non-zero coordinates; fully symmetric ones need ≥ 2^((d+2)/3) nodes | Lean (sparsity) + Paper (orbit count) | `PositiveRuleSparsity.*`, §C3 |
-| 0319 | A sign- and permutation-closed positive rule exact for the 4th moments has ≥ `2^d + 2d` nodes (`d ≥ 3`); Stroud 5-3 / CUT4-G attains it, so it is optimal among fully symmetric positive rules of degree 4 and 5 | Lean (bound) + Numerical (attaining rule) | `PositiveRuleSymmetric.card_ge`, §C3b |
+| 0319 | A sign- and permutation-closed positive rule exact for the 4th moments has ≥ `2^d + 2d` nodes (`d ≥ 3`); Stroud 5-3 / CUT4-G attains it, so it is optimal among fully symmetric positive rules of degree 4 and 5 | Lean (bound and attaining rule) | `PositiveRuleSymmetric.card_ge`, `PositiveRuleSymmetricOptimal.min_card_eq`, §C3b, §C3c |
 | 0319 | Positive rational degree-9 rules (37 nodes in 2-D, 115 in 3-D), exact, with nodes in a ball | Lean (kernel evaluation) | `PositiveRuleD2/D3.*`, §C4 |
 | 0319 | LP construction of certified positive rules, d ≤ 10 at degree 9 and degrees 3–15 at d ≤ 4; accuracy on non-polynomial integrands | Numerical (exact rational certificate per rule) | §C4, §C5 |
 | 0291 | `theta − known_noise = covariance(ν) − covariance(ν+p)`, as computed by the code | Lean | `WishartExcess.thetaExcess_eq` |
@@ -245,7 +245,11 @@ Consequences:
 
 Novelty: unconfirmed; see the literature check at the top. The inequality is elementary
 and may well be classical. Victoir (2004), Stroud, Mysovskikh and Novak–Ritter were not
-read.
+read. **Related known result:** Bajnok (J. Algebraic Combin. 25 (2007) 375–397; arXiv
+2406.04023, Theorem 3, read through an HTML summary) shows for unions of two orbits of
+`e_1 + … + e_k` on spheres (surface measure) that a 5-design needs `k₁ < (n+2)/3 < k₂`.
+The threshold `(n+2)/3` is the same; `dense_node_needed` is a Gaussian, structure-free
+form of the necessity half and must be cited as such.
 
 ### C3b. The exact minimum for fully symmetric positive rules: `2^d + 2d` (Lean)
 
@@ -351,6 +355,123 @@ For `d = 3`, step 2 gives only `4·3 = 12` when `m = 2` (`card_ge_three_sparse`)
 
 The lower bound may be in one of these. Status: **not found in the sources read**. It is
 not claimed as new.
+
+At d = 3 the count 14 equals the size of the antipodal tight Euclidean 5-design on two
+spheres, (n, p, t) = (3, 2, 5), reported by Bajnok (arXiv 2406.04023, Corollary 9; sphere
+measure, read through a summary) against the Delsarte–Seidel bound. The measures differ, so
+this is a coincidence of counts noted for the record, not a derivation of `card_ge`.
+
+### C3c. Symmetrisation, d = 2, and the classification of minimal rules (paper + sympy)
+
+The attaining rule is formalised in `PositiveRuleSymmetricOptimal.lean` (`exact_mono`,
+`card_nodes`, `weight_pos`, `sum_weight`, `signPermClosed`, `min_card_eq`; axiom audit:
+`propext`, `Classical.choice`, `Quot.sound` only). The statements below are paper proofs,
+checked symbolically; an independent review found no error (it corrected the d = 2
+wording and the attribution of the rule).
+
+Setting. G = B_d (sign changes and coordinate permutations) acts on R^d. A rule is a finite
+node set S with weights w ≥ 0. "Exact on V" means sum_{x in S} w(x) p(x) = ∫ p dN(0, I_d)
+for every p in a space V of polynomials. P_≤m is the space of polynomials of degree ≤ m;
+V_4 = span{x_i^2 x_j^2} is the space used by `card_ge`.
+
+**Lemma S (symmetrisation).** Let S be G-closed, w ≥ 0, and let V be G-invariant
+(p ∘ g ∈ V for p ∈ V, g ∈ G). If (S, w) is exact on V, so is (S, w̄) with
+w̄(x) = |G|^{-1} Σ_{g ∈ G} w(g x). w̄ is constant on G-orbits, w̄ ≥ 0, and w̄ > 0 on S
+when w > 0 on S.
+
+Proof. Σ_x w̄(x) p(x) = |G|^{-1} Σ_g Σ_x w(gx) p(x) = |G|^{-1} Σ_g Σ_y w(y) p(g^{-1} y)
+(y = gx is a bijection of S) = |G|^{-1} Σ_g ∫ p ∘ g^{-1} dN = ∫ p dN, because
+p ∘ g^{-1} ∈ V and N(0, I_d) is G-invariant. ∎
+
+Consequence: asymmetric weights on a G-closed node set never lower the number of nodes.
+`card_ge` does not need Lemma S (it allows any w ≥ 0); the case d = 2 below does.
+
+**Proposition D2 (d = 2).**
+(a) Every B_2-closed positive rule exact on P_≤4 has at least 9 nodes, and 9 is attained.
+(b) If exactness is required only on V_4, the minimum is 8 = 2^d + 2d. `card_ge` assumes
+d ≥ 3, so this is shown here directly: the bullets "only axis" and "only diagonal" below use
+only the V_4 moments, so no union of at most 7 points works, and 8 points do. For P_≤4 the
+minimum is 9, so the count 2^d + 2d is not the P_≤4 minimum at d = 2.
+
+Proof of (a). By Lemma S take orbit-constant weights; W denotes the total weight of an
+orbit. B_2 orbits: origin (1 point), axis {±a e_i} (4), diagonal {(±a, ±a)} (4), generic
+{(±a, ±b), (±b, ±a)}, 0 < a ≠ b (8). Per unit total weight they contribute
+(E x², E x⁴, E x²y²) = (a²/2, a⁴/2, 0), (a², a⁴, a⁴), ((a²+b²)/2, (a⁴+b⁴)/2, a²b²).
+A union of ≤ 8 points is one of: the origin alone (fails E x² = 1), a single 4-orbit,
+origin + a 4-orbit, two 4-orbits, one 8-orbit.
+- Only axis orbits (± origin): E x²y² = 0 ≠ 1.
+- Only diagonal orbits (± origin): E x⁴ = E x²y² pointwise, but 3 ≠ 1.
+- Axis (W1, a² = A) + diagonal (W2, c² = C): E x⁴ − E x²y² gives W1 A²/2 = 2, E x²y² gives
+  W2 C² = 1; E x² = 1 gives 2/A + 1/C = 1; mass gives 4/A² + 1/C² = 1. With p = 1/A,
+  q = 1/C: q = 1 − 2p and 4p² + (1 − 2p)² = 1, so 8p² = 4p, p = 1/2, q = 0: impossible.
+  (The other root p = 0 is the limit A → ∞: the moment residual tends to 0 as the axis
+  radius grows, about like 4/A, but is never 0. A numerical optimiser can report a
+  "solution" at a radius of several thousand; that is solver tolerance, not a rule.)
+- One generic orbit, W = 1 (no origin): with s = a² + b², P = a²b²: s/2 = 1, P = 1,
+  (s² − 2P)/2 = 3, i.e. s = 2 and 4 − 2 = 6: impossible.
+Nine points: origin (1/2) + generic orbit (1/2) with a², b² = 2 ± √2; or origin (4/9) +
+axis (4/9, a² = 3) + diagonal (1/9, a² = 3).
+Proof of (b): axis (W1 = 4, a = 1) + diagonal (W2 = 1, a = 1) gives E x⁴ = 2 + 1 = 3 and
+E x²y² = 1 (mass and E x² are not matched). ∎
+Check: `formal/scripts/check_minimal_classification.py`, part 1 (sympy solves each case).
+
+**Theorem C (classification of minimal rules), d ≥ 3.** Let S be sign- and
+permutation-closed with |S| = 2^d + 2d, w ≥ 0, exact on P_≤4. Then
+S = {±r1 e_i} ∪ {(±r2, …, ±r2)} with r1² = (d+2)/2, r2² = (d+2)/(d−2), and the
+orbit-averaged weights w̄ are Stroud's w1, w2.
+
+(The Lean theorem `min_card_eq` assumes exactness on P_≤4; since Stroud's rule is also
+exact on V_4, the minimum 2^d + 2d also holds over the larger class of rules exact only on
+V_4, by `card_ge`.)
+
+Proof. Follow the proof of `card_ge`; let m be the largest support size.
+1. m < d.
+   - d ≥ 5: `three_pow_le_two_choose` gives 2^m C(d,m) ≥ (3/2) 2^d = 2^d + 2^{d−1}, and
+     2^{d−1} > 2d for d ≥ 5, so |S| > 2^d + 2d.
+   - d = 4, m = 3: 2^3 · 4 = 32 > 24.
+   - d = 4, m = 2: 2^2 C(4,2) = 24, so equality forces S to be exactly the nodes with two
+     non-zero coordinates, four per support. Then on each support the two magnitudes are
+     equal (two different magnitudes give two disjoint sign classes, 8 nodes on that
+     support), and permutation-closure with exactly one sign class per support means all
+     nodes are (±a, ±a, 0, 0) up to permutation, for one a: the D_4 root system. With
+     orbit weight W (Lemma S): E x1⁴ = W a⁴/2 = 3 and E x1² = W a²/2 = 1 and mass W = 1
+     give a² = 2 and a⁴ = 6: impossible. (It does satisfy V_4 alone: W a⁴/2 = 3 and
+     E x1²x2² = W a⁴/6 = 1.)
+   - d = 3, m = 2: |S| ≥ 18 > 14. The Lean lemma `card_ge_three_sparse` states only 14; the
+     18 is read off its case split in `three_aux` (6 + 12 nodes, or 24).
+2. m = d, x0 of full support.
+   - If x0 has two coordinates of different magnitude, |S| ≥ 2^{d+1} > 2^d + 2d (d ≥ 3).
+   - Otherwise x0's sign class is a cube {(±ρ, …, ±ρ)} (2^d nodes). Some node y has
+     y_a² ≠ y_b² (`all_sq_eq_false`). If y has full support, |S| ≥ 2^{d+1}: too many.
+     So y has support size k, 1 ≤ k < d, and its support class has ≥ 2^k C(d,k) nodes.
+     For 2 ≤ k ≤ d−1, 2^k C(d,k) > 2d (k = d−1: 2^{d−1} d > 2d for d ≥ 3; 2 ≤ k ≤ d−2:
+     ≥ 4 C(d,2) = 2d(d−1) > 2d). So k = 1, and the support-1 class has exactly 2d nodes:
+     one radius, {±σ e_i}. No room remains: S = {±σ e_i} ∪ {(±ρ, …, ±ρ)}, no origin.
+3. Radii. With orbit-averaged weights (Lemma S), B = 2 w̄1, A = 2^d w̄2, u = σ², v = ρ²:
+   d B + A = 1, B u + A v = 1, B u² + A v² = 3, A v² = 1. Then B u² = 2, so B = 2/u²,
+   A = 1/v²: 2/u + 1/v = 1 and 2d/u² + 1/v² = 1. Substituting 1/v = 1 − 2/u:
+   (2d + 4)/u² = 4/u, u = (d+2)/2, 1/v = (d−2)/(d+2). Unique, = Stroud. ∎
+Check: part 2 of the script solves the four equations for d = 3..10 (one positive solution,
+the Stroud radii); part 3 checks the D_4 statement.
+
+**Remark (non-uniqueness of non-invariant weights).** On the cube points the monomial x^α
+equals ρ^{|α|} χ_T(s), T = {i : α_i odd}. Perturbing the cube weights by ε χ_T with |T| = 5
+changes no moment of degree ≤ 4 (orthogonality of Walsh functions), and with |T| = 6 no
+moment of degree ≤ 5. So for d ≥ 5 (P_≤4) or d ≥ 6 (P_≤5) the weights on the minimal
+node set are not unique; only their orbit averages are. Numerically (rank of the moment
+matrix on Stroud's nodes, independent review) the space of exact weights has dimension
+0, 0, 1, 7 for d = 3..6 on P_≤4 and 0, 0, 0, 1 on P_≤5, equal to Σ_{k≥5} C(d,k) and
+Σ_{k≥6} C(d,k). Conjecture (numerical for d ≤ 6, not proved): the exact weights on the
+minimal node set are Stroud's plus span{χ_T on the cube : |T| ≥ 5} (≥ 6 for P_≤5), cut
+down by positivity; in particular they are unique for d = 3, 4. This Walsh freedom is what
+the orthogonal-array rules of `docs/research/positive-gaussian-cubature/README.md` use: any
+sign set whose Walsh spectrum vanishes on 1 ≤ |T| ≤ 5 can replace the cube.
+
+**Remark (positivity is essential).** The fully symmetric degree-5 rule with 2d² + 1 nodes
+(check 4 of `check_symmetric_minimal.py`) exists for every d, with a negative weight for
+d > 4. So no lower bound that allows weights of any sign can exceed 2d² + 1, which is below
+2^d + 2d for d ≥ 6. In particular a bound for fully symmetric rules with real weights (such
+as Lyness 1965, unread) cannot imply `card_ge` for d ≥ 6.
 
 ### C4. Positive certified rules by linear programming (`formal/scripts/positive_cubature_lp.py`)
 
