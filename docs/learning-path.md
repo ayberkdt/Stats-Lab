@@ -1045,11 +1045,19 @@ products, manifolds with Riemannian steepest descent and conjugate gradients,
 stochastic gradient descent and sample-average approximation with reproducible
 scenario batches, CVaR as an optimization form with L1 and Kullback-Leibler
 ambiguity sets, robust counterparts with the zero-failure sample size, and
-variable scaling with the independent fixtures that check them.
+variable scaling with the independent fixtures that check them. A second part
+covers inequality-constrained quadratic programs with an active-set method and
+exact certificates, a primal-dual interior-point solver for nonlinear programs,
+derivatives of a solution with respect to its parameters, reduced functionals
+with adjoint gradients, the posterior variance of a goal from Hessian products,
+the manifold of symmetric positive-definite matrices with a Riemannian trust
+region, incomplete-factorization and SSOR preconditioners, and sparse direct
+factorization with fill-reducing orderings.
 
 - Requires: C7, U18
 - Lab: none; numbers asserted in [`tests/test_math_infra_contracts.py`](../tests/test_math_infra_contracts.py)
-- Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md)
+- Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md);
+  the second part starts at [ADR-0420](adr/ADR-0420-inequality-constrained-convex-qp-by-a-primal-active-set-method.md)
 
 ## Status
 

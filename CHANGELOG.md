@@ -3064,6 +3064,113 @@ the mathematics re-derived.
   the fixture table (58 fixtures: 35 `pass`, 2 `partial`, 21 `not implemented`),
   a section per package and the findings in existing code.
 
+### Added (mathematical infrastructure, wave 2, ADR-0420 to ADR-0427)
+
+- **Inequality-constrained convex QP** (`probstat.optimization.qp_active_set`,
+  experimental, ADR-0420): `solve_convex_qp`, a primal active-set method for
+  `min 1/2 x'Hx + q'x` with equality and inequality rows and a positive
+  semidefinite `H`. It has a phase I, row scaling with the multipliers mapped
+  back, Bland's rule on a repeated working set, exact Farkas and recession
+  certificates (`infeasible_certified` with a `QPInfeasibilityCertificate`,
+  `unbounded_certified` with a `RecessionCertificate`), KKT residuals in scaled
+  and unscaled form, a dual lower bound under a stated condition and detection
+  of a nonunique solution. Also `box_constraint_rows`,
+  `verify_infeasibility_certificate` and `verify_recession_direction`; equation
+  record EQ-OPT-QP-002.
+- **Nonlinear problem model and interior-point reference solver**
+  (`optimization.nlp` and `optimization.interior_point`, experimental,
+  ADR-0421): `NonlinearProblem` and `ConstraintBlock` (equality and inequality
+  blocks with dense Jacobians or Jacobian products, weighted Hessians, scales
+  and a `linear` declaration) with one Lagrangian sign convention
+  `L = f + lambda'c + nu'g`, `CountedProblem` (callback counts, a budget on the
+  total, domain failures as `NLPEvaluationError`), `nlp_kkt_residual`,
+  `check_problem_derivatives` and the result records `NLPResult`,
+  `NLPKKTResidual`, `NLPDiagnostics`, `BarrierRecord`, `EvaluationCounts` and
+  `InfeasibilityCertificate`. `minimize_interior_point` is a dense primal-dual
+  barrier Newton method with slacks, an inertia check of the reduced system with
+  recorded shifts, a fraction to the boundary, an l1 merit line search that
+  rejects trials outside the domain and an infeasible start. It has optional row
+  scaling and objective scaling, convergence decided on the original KKT
+  residual, a Farkas certificate for affine constraints verified in exact
+  rational arithmetic (`infeasible_certified`; a vector that passes only
+  compensated sums and a nonlinear system give `suspected_infeasible`), and
+  degeneracy diagnostics (weakly active rows, rank and an LICQ flag). Fixtures
+  MI-23 to MI-30. SQP, a restoration phase and a filter are not included.
+- **Derivatives of a solution map** (`numerics.solution_derivatives`,
+  experimental, ADR-0422): `kkt_solution_map` differentiates a KKT point of a
+  parametric constrained problem with respect to its parameters from a
+  caller-supplied record and callables (`KKTSolutionMap.jvp`, `vjp`,
+  `dot_test`). It classifies the active set by scaled margins, refuses weakly
+  active constraints as `nondifferentiable` and singular KKT systems as
+  `singular`, and reports inertia and second-order evidence, independent tangent
+  and adjoint residuals and a condition estimate labelled a lower bound.
+  `ImplicitSolutionMap` handles a nonsymmetric residual map with a
+  tangent-adjoint dot test, `finite_difference_study` re-solves on a step grid
+  with a plateau and a one-sided gap, and `BilevelObjective` gives an outer value
+  and gradient that refuses an unconverged inner solve. Fixtures MI-31 to MI-36.
+- **Reduced functional with adjoint gradients**
+  (`inverse.reduced_functional`, experimental, ADR-0423): `ResidualModel`,
+  `StateObjective`, `StateSolveResult`, `ReducedFunctional`, `ReducedGradient`,
+  `ReducedFunctionalCounts`, `StateSolveError`, `SingularStateError`,
+  `affine_residual_model`, `misfit_objective`, `ForwardMapFunctional`,
+  `Rk4ReducedFunctional`, `DirectionalDerivative`, `taylor_test` and
+  `TaylorTestResult`. The functional gives adjoint gradients of a goal
+  constrained by a state equation, with separate state and adjoint counts,
+  verified state and adjoint residuals (a state is accepted by a backward-error
+  scale), a cache keyed on the type and value of the parameters, and a Taylor
+  test that reports its window and an `unresolved` outcome. Adapters cover
+  `EllipticDiffusion1D` and `rk4_adjoint_gradient`. Fixtures MI-37 to MI-40.
+- **Goal-oriented posterior variance** (`inverse.goal_posterior`, experimental,
+  ADR-0424): `GaussNewtonOperator`, the Gauss-Newton Hessian
+  `J' Gamma^-1 J + C0^-1` as a symmetric operator from Jacobian products and
+  covariance solves, and `goal_posterior_covariance` with `GoalPosteriorResult`,
+  the posterior variance `c' H^-1 c` of a linear goal. It uses CG or MINRES with
+  an exact one-sided interval from the recomputed residual (`c'x + x'r` and
+  `r'H^-1 r <= min(r'C0 r, ||r||^2/ell)`), or a low-rank eigenpair route with its
+  truncation bound. Products with `J` and `J'` are counted, and a result is
+  labelled exact (linear) or Laplace approximation. Fixture MI-41.
+- **SPD manifold and Riemannian trust region**
+  (`optimization.manifold_spd` and `optimization.riemannian_trust_region`,
+  experimental, ADR-0425): `SymmetricPositiveDefinite`, the manifold of
+  symmetric positive-definite matrices with the affine-invariant metric
+  (gradient `P sym(G) P`, exponential and quadratic retractions, logarithm,
+  distance, Hessian action, orthonormal frame). Points are checked by an
+  eigenvalue decomposition, and a matrix that is not positive definite is
+  refused, never clipped. `riemannian_trust_region` is a Riemannian trust-region
+  Newton-CG method (Steihaug tangent subproblem, ratio test, optional
+  negative-curvature escape from stationary saddles) for every manifold with a
+  Hessian action. `check_second_order` is a Taylor test of the gradient and the
+  Hessian along the retraction. The result carries `second_order_checked` and
+  `minimum_curvature`. Fixture MI-45; equation records EQ-OPT-RIEM-009 and
+  EQ-OPT-RIEM-010.
+- **Incomplete factorization and SSOR preconditioners**
+  (`linalg.incomplete_factorization`, experimental, ADR-0426): `ilu0`, `ic0`
+  and `ssor` on `CSRMatrix`, each a solve operator with a transpose solve, a
+  declared property (`"spd"` or `"general"`), application counters and a
+  setup-cost count. IC(0) applies a reported Manteuffel-type diagonal shift, with
+  a `RuntimeWarning`, or refuses. Also `preconditioned_cg` and
+  `preconditioned_minres` (refuse a preconditioner not declared SPD, with
+  `assume_spd=True` for an operator without a declaration),
+  `preconditioned_gmres`, `preconditioner_study` with `PreconditionerStudyRow`,
+  `IncompleteFactorizationError`, `IncompleteSetupCost` and
+  `sparse_convection_diffusion_2d`. `declared_property` reads a
+  `declared_property` attribute, also through `CountingOperator`.
+- **Sparse direct factorization** (`linalg.sparse_factorization`, experimental,
+  ADR-0427): `sparse_cholesky` of a symmetric positive definite `CSRMatrix` or
+  `CSCMatrix` with a reverse Cuthill-McKee, minimum-degree, natural or given
+  ordering. The elimination tree and the fill pattern are computed before any
+  value (`symbolic_cholesky`, `elimination_tree`, reusable for the same
+  pattern), and the nonzero count, the fill-in and the flop count are reported.
+  A pivot that is not positive is refused with status `singular` instead of
+  being shifted. `sparse_ldl_quasidefinite` factors `[H A'; A -D2]` with a
+  static ordering, reports the inertia `(n, m, 0)` and refuses a matrix that is
+  not quasi-definite. No `n x n` storage is used.
+- Guide sections 12 to 19 of `docs/foundations/mathematical-infrastructure.md`
+  (learning-path step C8) and the progress ledger
+  `docs/research/math-infrastructure-progress.md`, with the fixture table (58
+  fixtures: 57 `pass`, 1 `partial` (MI-17) and 0 `not implemented`), a section per package of the wave and the findings
+  in existing code.
+
 ### Fixed (engineering infrastructure)
 
 - `design.search_calibration_allocation` enumerated `floor(budget / cost)`
@@ -3214,6 +3321,45 @@ the mathematics re-derived.
   rescaling above 1e50 repairs it; results below that are bit-identical
   (ADR-0388).
 
+### Fixed (mathematical infrastructure, wave 2)
+
+- `optimization.solve_equality_qp` with `method="auto"` took the Schur route
+  whenever a Cholesky factor of `H` existed, also for a numerically singular
+  `H`. For `H = [[2,-2,0],[-2,4,2],[0,2,2]]`, `A = [[0,3,-2],[2,-3,3],[0,0,-2]]`
+  and `b = 0` it returned a point with equality violation 0.24 (the only
+  feasible point is `x = 0`). The Schur route is now used only when the smallest
+  squared Cholesky pivot exceeds `sqrt(eps)` times the largest; otherwise the
+  KKT route solves the case. An explicit `method="schur"` is unchanged
+  (ADR-0420).
+- `optimization.kkt_residual` scaled the equality residual by quantities that
+  are rounding noise when `b = 0`, so a correct solution was `stagnation`
+  (`H = I`, `q = (1, 3)`, `A = [[1,-1],[0,-1]]`, `b = 0`). A unit-consistent
+  reference length `||q|| / ||H||` times `||A||` now enters the scale, and that
+  solution is `converged` (ADR-0420).
+- `riemannian_steepest_descent`, `riemannian_conjugate_gradient` and
+  `check_gradient` took `project_tangent` as the Riemannian gradient. On a
+  manifold whose metric is not the ambient dot product
+  (`SymmetricPositiveDefinite`) they reported the stationarity norm in the wrong
+  metric: a run reported `converged` at a true gradient norm 58 times the
+  tolerance, and `check_gradient` flagged a correct gradient with a relative
+  error of 8. They now use the manifold's `riemannian_gradient` when it has one.
+  Sphere, Stiefel, SO(3), Euclidean space and their products are unchanged (the
+  full results are `repr`-identical) (ADR-0425).
+- The tangent basis of `riemannian_hessian_eigenvalues` and of the dense escape
+  test (`riemannian._tangent_basis`) is now the manifold's own `tangent_basis`
+  when it has one. The generic Gram-Schmidt path, whose absolute threshold of
+  `1e-8` found no direction at `P = 1e9 I` of the SPD manifold, is unchanged
+  (ADR-0425).
+- A product manifold with a component that has its own Riemannian gradient or
+  frame maps (the SPD manifold) is refused by the first-order methods and, at
+  entry, by `riemannian_trust_region`, instead of being run with the ambient
+  gradient (ADR-0425).
+- The test helper `RemainderTable.window_slope` dropped `nan` slopes silently,
+  and a window that is half exact zeros reported the slope of the other half. It
+  now warns with the dropped indices, `strict=True` refuses, and `window_report`
+  returns the used and dropped indices; the value on a window without `nan` is
+  unchanged (ADR-0426).
+
 ### Changed (engineering infrastructure)
 
 - `uq.source_graph_covariance` builds the factor in one pass over the
@@ -3253,6 +3399,20 @@ the mathematics re-derived.
   `-Phi^-1(eps)` instead of `Phi^-1(1 - eps)`. The value is the same
   mathematically, and for ordinary `eps` the output changes by at most about
   9e-14 absolute, in the last digits (ADR-0392).
+
+### Changed (mathematical infrastructure, wave 2)
+
+- `conjugate_gradient`, `cgls`, `lsqr`, `lsmr` and `minres` now report
+  `converged=False` after a stop by the caller's callback; it was `True`
+  (`gmres` already returned `False`). `stop_reason` (`"callback"`), `status`
+  (`"cancelled"`) and `stopped_by_callback` are unchanged. The change is made
+  centrally in `krylov._CONVERGED_REASONS`. It also changes
+  `IterativeRegularizationResult.krylov.converged` for a run stopped by a
+  callback, and the golden digests of the callback cases of the hot-path
+  equivalence tests are re-recorded (the digests differ in the field `converged`
+  only). No code in `src` reads `.converged` of such a result: the two callers
+  that pass a callback branch on `stop_reason`. A caller that treated a callback
+  stop as success must test the residual it cares about (ADR-0426).
 
 ### Changed
 

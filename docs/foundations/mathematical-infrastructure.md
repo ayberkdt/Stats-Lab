@@ -1,4 +1,4 @@
-# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Optimization and Robust Design
+# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Constrained Optimization, Solution Derivatives and Robust Design
 
 This guide covers the numerical layer under the optimization and design
 methods. It adds sparse matrices that are operators, restarted GMRES and its
@@ -9,8 +9,15 @@ Levenberg-Marquardt method, manifolds with Riemannian first-order methods,
 stochastic gradient descent and sample average approximation, CVaR as an
 optimization form with finite-scenario ambiguity sets, robust counterparts
 with the zero-failure sample size, and variable scaling with the fixtures that
-check all of it. Every API it introduces is experimental. The progress of the
-work is recorded in the
+check all of it (sections 1 to 11). A second wave (sections 12 to 19) adds
+inequality-constrained quadratic programs by an active-set method, a
+primal-dual interior-point reference solver for nonlinear programs, derivatives
+of a solution with respect to its parameters, reduced functionals with adjoint
+gradients, the posterior variance of a goal from Hessian products, the manifold
+of symmetric positive-definite matrices with a Riemannian trust region,
+incomplete-factorization and SSOR preconditioners, and sparse direct
+factorization with fill-reducing orderings. Every API it introduces is
+experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
 
 Three limits apply throughout:
@@ -149,8 +156,8 @@ the tolerance `1e-8`.
 symmetric system `C^-1 A C^-T u = C^-1 b` (`M = C C'`), which in the original
 variables is the Lanczos process in the `P`-inner product. The recursive
 residual is then the `P`-norm `sqrt(r'P r)`, and success needs the true
-Euclidean residual. A callback stop keeps `converged = True` for compatibility,
-but `status` is then `"cancelled"` and `stopped_by_callback` is true. A
+Euclidean residual. A callback stop gives `converged = False`, with `status`
+`"cancelled"` and `stopped_by_callback` true. A
 preconditioner that returns a non-positive product ends the run with
 `preconditioner_breakdown`. `normwise_backward_error` returns
 `||b - A x|| / (||A|| ||x|| + ||b||)`; the operator norm is an estimate unless
@@ -614,6 +621,589 @@ the packages above. The ledger table lists which fixture a library routine
 answers (`pass`), which only in part (`partial`) and which not yet
 (`not implemented`); the name in its Test column is resolved by a test.
 
+## 12. Inequality-constrained convex QP: a primal active-set method
+
+`solve_convex_qp` solves `min 1/2 x'Hx + q'x` with `A_eq x = b_eq` and
+`A_in x <= b_in` for a symmetric positive semidefinite `H` and small dense
+data. The Lagrangian is `L = f + lambda'(A_eq x - b_eq) + nu'(A_in x - b_in)`
+with `nu >= 0`, the convention of the equality QP of section 4. Bounds are
+ordinary rows (`box_constraint_rows`). The method keeps a working set of
+independent active rows, solves the equality subproblem on that face (through
+`solve_equality_qp` when the reduced Hessian is positive definite), cuts the
+step at the blocking row and releases the most negative multiplier at a
+stationary point. A start that is not feasible is repaired by a phase I, a
+linear program solved by the same loop. Rows are divided by their largest entry
+and the multipliers are mapped back.
+
+Failure statuses are claims with evidence:
+
+- `infeasible_certified` carries an exact Farkas vector in
+  `infeasibility_certificate`, a `QPInfeasibilityCertificate`: `y_in >= 0`,
+  `A'y = 0` and `b'y < 0` with `Fraction` entries.
+- `unbounded_certified` carries an exact recession direction (`Hd = 0`,
+  `A_eq d = 0`, `A_in d <= 0`, `q'd < 0`) and an exactly feasible base point
+  (`recession_certificate.base_point`). A start `x0` is accepted only if its
+  inequality rows hold exactly.
+- Without an exact check the status is `suspected_infeasible` or `stagnation`.
+
+At a degenerate vertex (more active rows than unknowns) the multipliers are not
+unique and `multipliers_unique` says so. A positive semidefinite `H` can give a
+whole face of solutions, and then `solution_unique` is `False`.
+
+```python
+from probstat.optimization import box_constraint_rows, solve_convex_qp
+
+r = solve_convex_qp([[1, 0], [0, 1]], [-2, 0], None, None, [[1, 1]], [1])
+r.status  # 'converged'
+round(r.x[0], 6)  # 1.5
+round(r.x[1], 6)  # -0.5
+round(r.inequality_multipliers[0], 6)  # 0.5
+r.active_set  # (0,)
+r.solution_unique  # True
+
+inactive = solve_convex_qp([[1, 0], [0, 1]], [-2, 0], None, None, [[1, 1]], [3])
+inactive.x  # (2.0, 0.0)
+inactive.inequality_multipliers  # (0.0,)
+
+empty = solve_convex_qp([[2]], [0], None, None, [[-1], [1]], [-1, 0])
+empty.status  # 'infeasible_certified'
+[str(v) for v in empty.infeasibility_certificate.inequality]  # ['1', '1']
+str(empty.infeasibility_certificate.gap)  # '-1'
+
+ray = solve_convex_qp([[0, 0], [0, 1]], [-1, 0], None, None, [[0, -1]], [0])
+ray.status  # 'unbounded_certified'
+[str(v) for v in ray.recession_certificate.direction]  # ['1', '0']
+
+rows, rhs = box_constraint_rows([0, 0], [1, 1], 2)
+box = solve_convex_qp([[1, 0], [0, 1]], [-3, -0.5], None, None, rows, rhs)
+[round(v, 6) + 0.0 for v in box.x]  # [1.0, 0.5]
+[round(v, 6) + 0.0 for v in box.inequality_multipliers]  # [0.0, 0.0, 2.0, 0.0]
+
+cone = solve_convex_qp([[1, 0], [0, 1]], [1, 3], None, None,
+                       [[1, -1], [0, -1], [-1, 0]], [0, 0, 0])
+cone.degenerate  # True
+cone.multipliers_unique  # False
+cone.active_rows  # (0, 1, 2)
+```
+
+The first problem is the projection of `(2, 0)` on `x1 + x2 <= 1`: the
+solution is `(3/2, -1/2)` with multiplier `1/2`. With the bound 3 the row is
+inactive and its multiplier is zero. The objective is `f` without the constant
+`1/2 ||p||^2` of the projection form. The cone `0 <= x1 <= x2` has three
+active rows at the origin in two unknowns, so the multipliers form a family.
+No finiteness proof is claimed for the anti-cycling rule (Bland's rule, a
+result for the simplex method): a repeated working set is reported as
+`stagnation`.
+
+## 13. Nonlinear programs and a primal-dual interior-point reference solver
+
+A `NonlinearProblem` states `min f(x)` subject to `c(x) = 0`, `g(x) <= 0` and
+`l <= x <= u` with one sign convention, `L = f + lambda'c + nu'g` and
+`nu >= 0`. For `min (x - 2)^2` subject to `x - 1 <= 0` the multiplier is `+2`.
+For `min x^2 + y^2` subject to `x + y = 1` it is `-1`. The problem carries
+callbacks: the objective, the gradient, an exact Hessian, and blocks with value,
+Jacobian or Jacobian products, a weighted Hessian, scales and a declaration
+that the rows are affine. A solver counts every callback and enforces a
+budget. A callback that raises `ValueError` or `ArithmeticError`, or returns a
+value that is not finite, marks a point outside the domain; it is not a crash.
+
+`minimize_interior_point` takes primal-dual barrier Newton steps on the slack
+form `g + s = 0`, `s > 0`, `nu > 0` from a start that need not be feasible.
+
+- The eliminated symmetric system is factored with the symmetric indefinite
+  factorization and must have the inertia `(n, m, 0)`. If it has not, the shift
+  that repaired it is recorded in the iteration and in the diagnostics.
+- A merit function and a backtracking line search decide the step. A trial
+  whose objective or constraints are outside the domain is rejected and the last
+  valid state is kept.
+- The result reports the barrier residual and the original KKT residual, in
+  unscaled and scaled form, and says `converged` only on the original one.
+- Rows that are badly scaled need `constraint_scaling="row_norm"` (or the block
+  `scale`), and a tiny objective needs `objective_scale`. The stopping test is
+  in the units of the scaled problem, and its divisors come from the multipliers
+  of that problem.
+- `infeasible_certified` is declared only for an affine system whose Farkas
+  vector is verified in exact rational arithmetic. A vector that is only nearly
+  in the null space is evidence (`suspected_infeasible`), and a failed search
+  says nothing about feasibility. The certificate is an
+  `InfeasibilityCertificate` of `optimization.nlp`, for rows written
+  `A x + b <= 0` with `b'y > 0`; it is not the `QPInfeasibilityCertificate` of
+  section 12, whose rows are `A x <= b` with `b'y < 0`.
+- A converged point is a first-order point (a saddle can be returned), and
+  convergence is not a statement that the solution map is differentiable
+  (`diagnostics.derivative_claim` is `"none"`).
+
+```python
+from probstat.optimization import (
+    ConstraintBlock,
+    NonlinearProblem,
+    minimize_interior_point,
+    nlp_kkt_residual,
+)
+
+problem = NonlinearProblem(
+    2,
+    lambda x: (x[0] - 2.0) ** 2 + x[1] ** 2,
+    lambda x: (2.0 * (x[0] - 2.0), 2.0 * x[1]),
+    hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+    inequality=ConstraintBlock(
+        "inequality",
+        1,
+        lambda x: (x[0] ** 2 + x[1] ** 2 - 1.0,),
+        jacobian=lambda x: ((2.0 * x[0], 2.0 * x[1]),),
+        hessian=lambda x, w: ((2.0 * w[0], 0.0), (0.0, 2.0 * w[0])),
+    ),
+)
+result = minimize_interior_point(problem, (3.0, 3.0))
+result.status  # 'converged'
+tuple(round(v, 6) + 0.0 for v in result.x)  # (1.0, 0.0)
+round(result.inequality_multipliers[0], 6)  # 1.0
+round(result.value, 6)  # 1.0
+tuple(tuple(round(v, 4) for v in row) for row in problem.lagrangian_hessian((1.0, 0.0), (), (1.0,)))  # ((4.0, 0.0), (0.0, 4.0))
+result.kkt.max_scaled <= 1e-8  # True
+result.diagnostics.licq  # 'holds'
+result.diagnostics.derivative_claim  # 'none'
+wrong = nlp_kkt_residual(problem, (1.0, 0.0), (), (-1.0,))
+wrong.stationarity  # 4.0
+wrong.dual_sign_violation  # 1.0
+tiny = NonlinearProblem(
+    1, lambda x: x[0], lambda x: (1.0,), hessian=lambda x: ((0.0,),),
+    inequality=ConstraintBlock(
+        "inequality", 1, lambda x: (1e-6 * (1.0 - x[0]),), jacobian=lambda x: ((-1e-6,),),
+        hessian=lambda x, w: ((0.0,),), linear=True),
+)
+loose = minimize_interior_point(tiny, (3.0,), tolerance=1e-3)
+(loose.status, round(loose.x[0], 2), round(loose.kkt.complementarity, 2))  # ('converged', -0.47, 1.47)
+rows = minimize_interior_point(tiny, (3.0,), tolerance=1e-3, constraint_scaling="row_norm")
+(rows.status, round(rows.x[0], 2))  # ('converged', 1.0)
+small = NonlinearProblem(
+    1, lambda x: (x[0] - 2.0) ** 2, lambda x: (2.0 * (x[0] - 2.0),), hessian=lambda x: ((2.0,),),
+    inequality=ConstraintBlock(
+        "inequality", 1, lambda x: (1e-12 * (x[0] - 1.0),), jacobian=lambda x: ((1e-12,),),
+        hessian=lambda x, w: ((0.0,),)),
+)
+row = minimize_interior_point(small, (0.0,), constraint_scaling="row_norm")
+(row.status, round(row.x[0], 6), round(row.inequality_multipliers[0] * 1e-12, 6))  # ('converged', 1.0, 2.0)
+infeasible = NonlinearProblem(
+    1, lambda x: x[0] ** 2, lambda x: (2.0 * x[0],), hessian=lambda x: ((2.0,),),
+    inequality=ConstraintBlock(
+        "inequality", 2, lambda x: (1.0 - x[0], x[0]), jacobian=lambda x: ((-1.0,), (1.0,)),
+        hessian=lambda x, w: ((0.0,),), linear=True),
+)
+cert = minimize_interior_point(infeasible, (0.5,))
+(cert.status, cert.certificate.verification, cert.certificate.inequality)  # ('infeasible_certified', 'exact', (0.5, 0.5))
+```
+
+The constraint of the first problem is the unit disc, so the solution is `(1, 0)`
+with multiplier `1`. At that point the Lagrangian Hessian is `2 I + 2 nu I`,
+and `nlp_kkt_residual` with the wrong sign `nu = -1` has a stationarity
+residual of 4 and a dual-sign violation of 1. The second problem,
+`min x` subject to `1e-6 (1 - x) <= 0`, has the solution `x = 1`. With the
+tolerance `1e-3` and no row scaling the solver stops at `x = -0.47`, because
+the raw complementarity 1.47 is divided by a large multiplier scale. The row
+scaling `"row_norm"` removes this, and the multipliers come back in the units of
+the problem either way. The last problem has the rows `x >= 1` and `x <= 0`;
+`y = (1/2, 1/2)` is an exact Farkas vector.
+
+## 14. Derivatives of an optimization solution with respect to parameters
+
+A constrained problem has, near a regular solution, a smooth solution map
+`theta -> (x, lambda, nu)`. `numerics.kkt_solution_map` differentiates it from
+a record that the caller supplies: the solution, its multipliers and callables
+for the gradient, the constraints and their derivative blocks. It does not run
+a solver and is not bound to one. The Lagrangian is `L = f + lambda' c + nu' g`
+with `c = 0`, `g <= 0` and `nu >= 0`.
+
+- The matrix of the derivative is the unregularized KKT matrix. It is factored
+  once and reused for every direction (`jvp`) and every outer goal (`vjp`).
+- A weakly active constraint (zero multiplier and zero constraint value) is
+  refused as `nondifferentiable`, a singular KKT matrix as `singular`, and a
+  record that is not a KKT point as `unsupported`. No one-sided value is
+  returned.
+- The certificate of the map carries the active and weakly active sets, the
+  inertia with a reliability flag, a second-order flag, independent tangent and
+  adjoint residuals and a condition estimate that is labelled a lower bound.
+- `finite_difference_study` compares a derivative with re-solves on the step
+  grid 1e-1 to 1e-7. `BilevelObjective` differentiates only inner solves that
+  converged. `ImplicitSolutionMap` does the same for a nonsymmetric residual map.
+
+```python
+from probstat.numerics import (
+    KKTPoint, ParametricKKTProblem, kkt_solution_map, finite_difference_study,
+)
+
+# min (x - theta)^2 / 2 subject to x >= 0, written as g(x) = -x <= 0.
+problem = ParametricKKTProblem(
+    gradient=lambda x, th: (x[0] - th[0],),
+    lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+    inequality=lambda x, th: (-x[0],),
+    inequality_jacobian=lambda x, th: ((-1.0,),),
+    inequality_theta=lambda x, th: ((0.0,),),
+)
+
+
+def record(theta):
+    x = max(theta, 0.0)
+    return KKTPoint((x,), (theta,), (), (x - theta,))
+
+
+inactive = kkt_solution_map(problem, record(2.0))
+active = kkt_solution_map(problem, record(-3.0))
+kink = kkt_solution_map(problem, record(0.0))
+inactive.jvp((1.0,)).dx  # (1.0,)
+active.jvp((1.0,)).dx  # (0.0,)
+active.jvp((1.0,)).dnu  # (-1.0,)
+kink.status  # 'nondifferentiable'
+kink.jvp((1.0,)).dx  # None
+study = finite_difference_study(
+    lambda th: (max(th[0], 0.0),), (2.0,), (1.0,), reference=(1.0,)
+)
+study.agrees  # True
+```
+
+The solution of the problem is `x = max(theta, 0)`. For `theta = 2` the bound
+is inactive and `dx/dtheta = 1`. For `theta = -3` it is active, `x` does not
+move and the multiplier moves with slope `-1`. At `theta = 0` the multiplier
+and the constraint value are both zero: the solution map has a kink, and the
+routine returns no derivative.
+
+## 15. Reduced adjoint gradients for state-constrained problems
+
+A state equation `R(u, m) = 0` with a goal `Q(u, m)` defines the reduced
+functional `J(m) = Q(u(m), m)`. One state solve gives `J`. One adjoint solve
+`R_u' p = -Q_u` gives the whole gradient `Q_m + R_m' p`, however many
+parameters there are. The adjoint is that of the discrete residual that is
+actually solved (boundary treatment, quadrature weights, ordering), not a
+discretization of a continuous adjoint, and the two can differ.
+
+- `ResidualModel` bundles the residual with solves and products with `R_u` and
+  `R_m`. `affine_residual_model` builds one for `A u = B m + c`.
+- `ReducedFunctional` solves the state and recomputes the state and adjoint
+  residuals from products; it never trusts the solver. It counts state and
+  adjoint solves separately and caches one state per parameter vector. The key
+  is the type and value of each entry, floats by bit pattern, so `0.0` and
+  `-0.0`, or `0.5` and `Fraction(1, 2)`, are different points.
+- A state is accepted when its residual is small against a backward-error
+  scale. The scale is the model's `residual_scale` (`affine_residual_model`
+  supplies `|A||u| + |B||m| + |c|`; an operator `A` needs its entrywise `|A|`
+  as `absolute_a`) or else the residual at the starting guess.
+- The cache cannot see a change behind the callbacks: bump `model_version` or
+  call `invalidate()`.
+- `taylor_test` checks any such functional: the remainder
+  `|J(m + h dm) - J(m) - h g'dm|` must fall with slope two over a window that is
+  reported. A goal whose change is hidden by rounding (a large constant) is
+  `unresolved`, not passed, and a refused gradient record is `refused`.
+- `directional_derivative` returns a record with the residual of its own tangent
+  solve. It shares the solver and the `R_m` products with the gradient, so it
+  checks the transposed callbacks against the plain ones; it is not an
+  independent derivative.
+- `Rk4ReducedFunctional` wraps the exact gradient of the discrete objective of
+  fixed-step RK4. It differs from the continuous gradient by the global error of
+  the scheme.
+
+```python
+from fractions import Fraction as F
+from probstat.inverse import (
+    ReducedFunctional, Rk4ReducedFunctional, affine_residual_model,
+    misfit_objective, taylor_test,
+)
+
+model = affine_residual_model([[F(2), F(-1)], [F(-1), F(2)]], [[F(1)], [F(0)]])
+goal = misfit_objective([[F(1), F(0)]], [F(1)], prior_mean=[F(0)], prior_scale=F(1, 10))
+f = ReducedFunctional(model, goal)
+r = f.gradient([F(3)])
+r.state  # (Fraction(2, 1), Fraction(1, 1))
+r.value  # Fraction(19, 20)
+r.gradient  # (Fraction(29, 30),)
+r.adjoint  # (Fraction(-2, 3), Fraction(-1, 3))
+r.status  # 'converged'
+(f.counts.state_solves, f.counts.adjoint_solves)  # (1, 1)
+f.directional_derivative([F(3)], [F(1)]).value  # Fraction(29, 30)
+taylor_test(f, [F(3)], [F(1)]).passed  # True
+
+rk = Rk4ReducedFunctional(
+    lambda t, x, th: [-th[0] * x[0]], [2.0], step=0.125, steps=8,
+    observations={8: [0.3]},
+)
+g = rk.gradient([1.5])
+round(g.value, 6)  # 0.010697
+round(g.gradient[0], 6)  # -0.065271
+g.method  # 'rk4_adjoint'
+```
+
+The first model is `A u = B m` with `A = [[2, -1], [-1, 2]]` and `B = (1, 0)'`.
+At `m = 3` the state is `(2, 1)`. The goal is
+`1/2 (u1 - 1)^2 + (s/2) m^2` with `s = 1/10`, so its value is `1/2 + 9/20 =
+19/20`. The adjoint solves `A p = -(1, 0)'`, and the gradient is
+`s m + 2/3 = 29/30`. The inputs are `Fraction` objects, so the state, the value,
+the adjoint and the gradient come out as exact rationals, and one state solve
+and one adjoint solve were counted. The second functional is the discrete objective of `x' = -theta x`
+with eight RK4 steps of length `1/8`.
+
+## 16. Goal posterior variance from Hessian products
+
+For data `y = G(m) + eps` with Gaussian noise `Gamma` and a Gaussian prior
+`C0`, the Gauss-Newton Hessian is `H = J' Gamma^-1 J + C0^-1`.
+`GaussNewtonOperator` applies it from products with the Jacobian `J` and `J'`
+and from solves with the two covariances. No dense Jacobian and no `n x n` array
+is formed. The posterior variance of a linear goal `c'm` is `c' H^-1 c`, found
+by one conjugate-gradient or MINRES solve. It is exact when `G` is linear and
+the prior Gaussian. For a nonlinear `G` it is the Gauss-Newton Laplace
+approximation at the linearization point. The result's `label` says which:
+`forward_model="linear"` is the caller's statement, and the default is
+`"linearized"`.
+
+With `r = c - H x` recomputed, the exact identity
+`c'H^-1 c = c'x + x'r + r'H^-1 r` holds, and
+`0 <= r'H^-1 r <= min(r'C0 r, ||r||^2/ell)`. This gives a one-sided interval
+`[variance, variance + error_bound]` whose width is quadratic in the residual.
+
+- `r'C0 r` needs only the prior covariance (a dense library prior has it).
+- `ell` is a lower bound of the spectrum of `H`. It is automatic for a diagonal
+  prior or precision, and otherwise supplied by the caller and labelled as the
+  caller's claim.
+- The bounds assume a symmetric positive definite noise covariance (library
+  classes) and a `rmatvec` that is the adjoint of `matvec`.
+- The low-rank route keeps the leading eigenpairs of the prior-preconditioned
+  data-misfit Hessian. Its truncation bound needs exact leading eigenpairs and
+  is not certified. The result reports the Lanczos steps, the requested and the
+  obtained rank, and a flag when fewer pairs were found.
+- Products with `J` and `J'` are counted separately. The low-rank counts
+  include one product pair for the unused mean.
+
+```python
+from probstat.inverse import GaussNewtonOperator, goal_posterior_covariance
+from probstat.linalg import DenseOperator, DiagonalCovariance
+
+# G = I, prior N(0, diag(4, 9)), noise N(0, I): H = diag(5/4, 10/9).
+hessian = GaussNewtonOperator(
+    DenseOperator([[1.0, 0.0], [0.0, 1.0]]),
+    noise=DiagonalCovariance([1.0, 1.0]),
+    prior=DiagonalCovariance([4.0, 9.0]),
+    forward_model="linear",
+)
+result = goal_posterior_covariance(hessian, (1.0, 2.0))
+round(result.variance, 6)  # 4.4
+result.label  # 'exact_linear_gaussian'
+result.error_bound < 1e-8  # True
+result.jacobian_counts.forward == result.hessian_applications  # True
+low = goal_posterior_covariance(hessian, (1.0, 2.0), method="low_rank", rank=2)
+round(low.variance, 6)  # 4.4
+round(low.smallest_retained_eigenvalue, 6)  # 4.0
+```
+
+With `G = I` the posterior variance of the goal `m1 + 2 m2` is
+`c' H^-1 c = 1 / (5/4) + 4 / (10/9) = 4/5 + 18/5 = 22/5 = 4.4`. Each application of `H` costs one product with `J` and one with
+`J'`, which the counts show. Only one goal is handled per call; use
+`inverse.qoi_posterior_covariance` for a matrix of goals.
+
+## 17. SPD matrices and a Riemannian trust region
+
+The set of symmetric positive-definite matrices with the metric
+`<U, V>_P = tr(P^-1 U P^-1 V)` is a manifold. Its Riemannian gradient is
+`P sym(G) P`, not the symmetric part of the Euclidean gradient `G`. The
+exponential map keeps every iterate symmetric and positive definite without any
+eigenvalue clipping, and a matrix that is not positive definite is refused.
+
+`riemannian_trust_region` minimizes over any manifold with a Hessian action. It
+solves the tangent model by Steihaug CG, retracts, and accepts or rejects the
+step by the ratio of actual to predicted reduction. `check_second_order` is a
+Taylor test of the gradient and the Hessian along the retraction.
+
+```python
+import math
+from probstat.optimization import (
+    SymmetricPositiveDefinite,
+    riemannian_trust_region,
+    check_second_order,
+)
+
+spd = SymmetricPositiveDefinite(1)
+spd.exponential((2.0,), (1.0,))[0]  # 3.29744
+spd.distance((2.0,), (9.0,))  # 1.50408
+
+m = SymmetricPositiveDefinite(2)
+m.check_point((2.0, 1.0, 1.0, 2.0))  # 0.0
+m.exponential((2.0, 1.0, 1.0, 2.0), (1.0, 0.0, 0.0, 0.0))[0]  # 3.42160
+
+# f(P) = tr(A P) - log det P over 2 x 2 SPD matrices has its minimum at P = A^-1
+a = ((2.0, 0.5), (0.5, 1.0))
+def f(x):
+    # log det of a 2 x 2 matrix from its determinant
+    det = x[0] * x[3] - x[1] * x[2]
+    return a[0][0] * x[0] + a[0][1] * x[2] + a[1][0] * x[1] + a[1][1] * x[3] - math.log(det)
+def grad(x):
+    det = x[0] * x[3] - x[1] * x[2]
+    inv = (x[3] / det, -x[1] / det, -x[2] / det, x[0] / det)
+    return (a[0][0] - inv[0], a[0][1] - inv[1], a[1][0] - inv[2], a[1][1] - inv[3])
+def hess(x, v):
+    det = x[0] * x[3] - x[1] * x[2]
+    inv = ((x[3] / det, -x[1] / det), (-x[2] / det, x[0] / det))
+    vm = ((v[0], v[1]), (v[2], v[3]))
+    t = [[sum(inv[i][k] * vm[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+    u = [[sum(t[i][k] * inv[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+    return (u[0][0], u[0][1], u[1][0], u[1][1])
+
+result = riemannian_trust_region(m, f, grad, hess, (1.0, 0.0, 0.0, 1.0))
+result.status  # 'converged'
+round(result.x[0], 6), round(result.x[1], 6)  # (0.571429, -0.285714)
+check = check_second_order(m, f, grad, hess, (1.0, 0.0, 0.0, 1.0), (0.5, 0.2, 0.2, -0.3))
+round(check.hessian_slope)  # 3
+```
+
+On the scalar manifold the exponential map is `p exp(u/p)`, so the first value
+is `2 exp(1/2)` and the distance is `|ln(9/2)|`. The minimizer of
+`tr(AP) - log det P` is `A^-1`, whose first row is `(4/7, -2/7)` because
+`det A = 7/4`. The Hessian slope of the Taylor test is 3 when the connection
+term of the Hessian is present.
+
+Negative curvature at a stationary start (a maximum or a saddle) is invisible
+to any first-order test. `escape_saddles=True` runs a dense second-order test
+there, and the result says whether such a test ran: `second_order_checked` and
+`minimum_curvature` (the smallest Hessian eigenvalue at the last point where the
+test ran; `nan` if none ran). A run that ends `converged` with
+`second_order_checked == False` shows first-order stationarity only. A start
+close to a saddle leaves it by itself only while the gradient at the start
+exceeds the tolerance.
+
+`riemannian_steepest_descent` and `check_gradient` also work on
+`SymmetricPositiveDefinite`, because they use `riemannian_gradient` where a
+manifold has one. Conjugate gradient needs a transport and refuses it. A product
+manifold with an SPD factor is refused by every method.
+
+## 18. Incomplete factorization and SSOR preconditioners
+
+`ilu0`, `ic0` and `ssor` build a preconditioner from a `CSRMatrix`. Each one is
+an operator whose `matvec` SOLVES `M z = r` (it is the action of `M^-1`) and
+whose `rmatvec` solves `M' z = r`. Each declares a property (`"spd"` or
+`"general"`), counts its applications and reports its setup cost as operation
+counts.
+
+- `ilu0` keeps the sparsity pattern of `A`: `L U` equals `A` at every stored
+  position, and the fill outside it is dropped. It is declared general.
+- `ic0` needs a symmetric matrix with a positive diagonal. When a pivot is not
+  positive it either refuses (`shift="none"`) or factors `A + alpha diag(A)` for
+  a growing `alpha`. Every attempt is recorded, and a `RuntimeWarning` is issued
+  when a shift above zero was needed. Success of IC(0) does not show that `A` is
+  positive definite: an indefinite matrix with a positive diagonal ends in a
+  heavy shift.
+- `ssor` is a splitting and needs no factorization.
+- `preconditioned_cg` and `preconditioned_minres` refuse a preconditioner that
+  is not declared SPD. An operator with no declaration needs `assume_spd=True`;
+  the check reads a declaration and does not test the operator.
+  `preconditioned_gmres` accepts any of them.
+- `preconditioner_study` runs the solvers over a list of preconditioners and
+  returns one row per pair, with operation counts and a recomputed residual.
+
+```python
+from probstat.linalg import (
+    conjugate_gradient, from_triplets, ic0, ilu0, preconditioned_cg,
+    sparse_poisson_2d, ssor,
+)
+A = sparse_poisson_2d(12)
+b = [1.0] * 144
+plain = conjugate_gradient(A, b, tolerance=1e-8)
+pre = ic0(A)
+with_ic = preconditioned_cg(A, b, pre, tolerance=1e-8)
+with_ic.iterations < plain.iterations  # True
+pre.shifted  # False
+pre.declared_property  # 'spd'
+ilu0(A).declared_property  # 'general'
+ssor(A, omega=1.5).declared_property  # 'spd'
+try:
+    preconditioned_cg(A, b, ilu0(A))
+except ValueError:
+    refused = True
+refused  # True
+rows = [[3.0, -2.0, 0.0, 2.0], [-2.0, 3.0, -2.0, 0.0],
+        [0.0, -2.0, 3.0, -2.0], [2.0, 0.0, -2.0, 3.0]]
+K = from_triplets((4, 4), [(i, j, v) for i, r in enumerate(rows)
+                           for j, v in enumerate(r) if v]).to_csr()
+import warnings
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")  # the shift is reported by a RuntimeWarning
+    shifted = ic0(K)
+shifted.shift_attempts[0].failed_row  # 3
+round(shifted.shift, 3)  # 0.256
+len(shifted.shift_attempts)  # 10
+```
+
+The matrix `K` is symmetric positive definite, yet its zero-fill factorization
+breaks down at the fourth row, and the shift schedule (`1e-3`, doubling) needs
+ten attempts, the first one without a shift. A large shift gives a preconditioner close to a scaled diagonal,
+so read `shift` before trusting an iteration count. On the 2-D Poisson matrix
+IC(0) needs no shift and fewer conjugate-gradient iterations than the plain
+method. An iteration count belongs to its matrix and its tolerance, and no
+general speedup follows; with pure Python arithmetic one application of
+`M^-1` can cost more than one product with `A`, so fewer iterations can still
+mean more time.
+
+## 19. Sparse direct factorization with a fill-reducing ordering
+
+A sparse Cholesky factorization separates the work in the classical way. The
+ordering `P` is chosen from the graph of the matrix. The elimination tree and
+the exact pattern of the factor `L` of `P A P'` follow from the pattern alone,
+so the fill-in and the operation count are known before any value is read
+(`symbolic_cholesky`). The numeric phase then fills that pattern row by row.
+
+- A pivot that is not positive is refused (`status` `'singular'`, no factor,
+  `solve` raises). It is never shifted.
+- For an arrow matrix with the hub numbered first every column fills (6 new
+  entries for 5 unknowns). Numbered last, there is no fill, and both reverse
+  Cuthill-McKee and minimum degree find such an order by themselves.
+- `sparse_ldl_quasidefinite` factors `[H A'; A -D2]` (`H`, `D2` symmetric
+  positive definite) in a static order. Every primal pivot is positive and every
+  dual pivot negative, so the inertia is `(n, m, 0)` without pivoting. It
+  certifies the two blocks by their own Cholesky factors, because the pivot
+  signs alone do not prove quasi-definiteness.
+- Everything is pure Python with storage `O(nnz(L) + n)`. It is a reference and
+  an oracle, not a fast solver.
+
+```python
+from probstat.linalg import (
+    from_triplets,
+    sparse_cholesky,
+    sparse_ldl_quasidefinite,
+    symbolic_cholesky,
+)
+
+n = 5
+arrow = [(i, i, 5.0) for i in range(n)]
+arrow += [(0, j, 1.0) for j in range(1, n)] + [(j, 0, 1.0) for j in range(1, n)]
+a = from_triplets((n, n), arrow)
+natural = symbolic_cholesky(a, "natural")
+natural.parent  # (1, 2, 3, 4, -1)
+natural.column_counts  # (4, 3, 2, 1, 0)
+(natural.nnz_factor, natural.fill_in, natural.flops_cholesky)  # (15, 6, 55)
+rcm = symbolic_cholesky(a, "rcm")
+rcm.permutation  # (4, 3, 2, 0, 1)
+(rcm.nnz_factor, rcm.fill_in, rcm.flops_cholesky)  # (9, 0, 17)
+md = symbolic_cholesky(a, "min_degree")
+md.permutation  # (1, 2, 3, 0, 4)
+f = sparse_cholesky(a, "min_degree")
+f.status  # 'converged'
+[round(v, 6) + 0.0 for v in f.solve([9.0, 6.0, 6.0, 6.0, 6.0])]  # [1.0, 1.0, 1.0, 1.0, 1.0]
+bad = from_triplets((2, 2), [(0, 0, 1.0), (0, 1, 2.0), (1, 0, 2.0), (1, 1, 1.0)])
+refused = sparse_cholesky(bad, "natural")
+(refused.status, refused.failed_index, refused.failed_pivot)  # ('singular', 1, -3.0)
+k = from_triplets(
+    (3, 3),
+    [(0, 0, 2.0), (1, 1, 2.0), (2, 2, -1.0)]
+    + [(0, 2, 1.0), (2, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)],
+)
+ldl = sparse_ldl_quasidefinite(k, 2, "natural")
+(ldl.status, ldl.inertia, ldl.diagonal)  # ('converged', (2, 1, 0), (2.0, 2.0, -2.0))
+[round(v, 9) + 0.0 for v in ldl.solve([3.0, 3.0, 1.0])]  # [1.0, 1.0, 1.0]
+```
+
+The arrow matrix has the hub in row 0. The natural order eliminates it first,
+so the factor has 15 stored entries against 9 for the reverse Cuthill-McKee
+order. The failed factorization of the last matrix uses the natural order, so
+the failing pivot is the second one, original index 1, with the value
+`1 - 4 = -3`. The quasi-definite matrix has blocks `H = diag(2, 2)` and
+`-D2 = (-1)`; its dual pivot is `-1 - 1/2 - 1/2 = -2`.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -642,9 +1232,8 @@ answers (`pass`), which only in part (`partial`) and which not yet
   `minres` are `P`-norm estimates; only `true_residual_norm` is Euclidean, and
   success is declared on the Euclidean one. `P` must apply `M^-1` (a solve),
   not multiply by `M`; a probe checks symmetry but cannot certify positive
-  definiteness. After a callback stop `converged` is still true (existing
-  behaviour): use `result.status == "converged"` when only a residual criterion
-  should count.
+  definiteness. After a callback stop `converged` is `False` and `status` is
+  `"cancelled"`.
 - The multiplier sign follows `L = f + lambda'(A x - b)`: `lambda = -4` for the
   `diag(2, 4)` example and `df*/db = -lambda`. A solver with the opposite
   convention returns `+4`; `kkt_residual` of the right point with the wrong
@@ -747,6 +1336,152 @@ answers (`pass`), which only in part (`partial`) and which not yet
 - The library's `normal_linear_chance_margin` is the margin of
   `P(a'x <= b) >= 1 - eps` and is non-negative when feasible; formulations
   written as `g <= 0` have the opposite sign.
+- The inequality multiplier sign is `L = f + nu'(A_in x - b_in)`, `nu >= 0`: for
+  `min (x - 2)^2` with `x <= 1` it is `+2`. A row scaled by `s` has multiplier
+  `nu / s`; compare multipliers only after mapping back (the solver does). The
+  same holds for the interior-point method: a constraint written `1 - x <= 0`
+  instead of `x - 1 <= 0` is a different problem, and a negative `nu` or a
+  nonzero dual-sign component is a wrong sign somewhere, not a numerical error.
+  Bound multipliers of `minimize_interior_point` are in `lower_multipliers` and
+  `upper_multipliers`, not in `inequality_multipliers`.
+- A certificate is a statement about the data as stored. Rows that are parallel
+  only up to one rounding unit (`(1, 0.1)` and `-(1, 0.1')`) give an exactly
+  feasible system far away, so the status is `suspected_infeasible`, not
+  `infeasible_certified`. A Farkas vector with `A'y` small but not zero proves
+  infeasibility only in a box: `x + y + 1 <= 0`, `-x - (1 + 1e-10) y <= 0` is
+  feasible at a point with entries of size `2e10`. A positive semidefinite `H`
+  may have many solutions (`solution_unique` is `False`) and, at a degenerate
+  vertex, many multipliers.
+- `dual_lower_bound` of `solve_convex_qp` is a lower bound only for a converged
+  solution with `nu >= 0` and positive definite `H`. For a singular `H` it is an
+  approximation, at rounding-level stationarity only; otherwise it is `nan`. A
+  weakly active row (`nu = 0`) does not pin the solution to its boundary:
+  `min 0` subject to `x <= 0` has every `x <= 0` as solution.
+- A small barrier residual is not optimality: at `mu = 0.1` the barrier solution
+  of `min (x - 2)^2`, `x <= 1` is `x = 0.952...`. `converged` is decided on the
+  original KKT residual of the returned point, so read `result.kkt` and
+  `result.mu`, not `result.barrier_residual`.
+- A constraint row of size `1e-6` (or `1e6`) distorts a tolerance given in the
+  units of the row. The divisors of the stopping test are computed from the
+  multipliers of the SCALED problem, so `constraint_scaling="row_norm"` (or the
+  block `scale`) repairs a row of size `1e-12`, and a tolerance does not. A tiny
+  OBJECTIVE is converged in its own units: `min 1e-10 (x - 2)^2`, `x <= 1` from
+  `x0 = -3` ends `converged` near `x = -3.45`, because its gradient is below the
+  tolerance everywhere. The message says the stationarity test is vacuous, and
+  `objective_scale = 1e10` reaches `x = 1`. No automatic objective scaling
+  exists.
+- `converged` of the interior-point method is first-order: a saddle (`min -x1 x2`
+  on an ellipse from `(0, 0)`) is returned, and a singular Jacobian (`x^2 = 0`)
+  converges to `x` of about `6e-5` with `licq == "fails"` in the message. With
+  a weakly active bound the accuracy is about `sqrt(mu)` in the multiplier and
+  in the distance to the bound; with redundant equality rows only a combination
+  of the multipliers is determined. Do not differentiate the solution map from a
+  converged solve (`derivative_claim = "none"`).
+- The mixed callback `lagrangian_mixed` of `kkt_solution_map` is the derivative
+  with respect to `theta` of the whole Lagrangian gradient, including the
+  multiplier-weighted parameter dependence of the constraint gradients (for
+  `theta x = 1` it is `lambda`, not zero). Omitting it returns the derivative of
+  another problem with every residual small; `finite_difference_study` against
+  re-solves catches it.
+- Weak activity depends on the tolerances: a solution computed to 1e-6 can be
+  classified as weakly active at the default 1e-8 threshold of a clean record,
+  and a loose threshold refuses a regular problem. A refusal as `singular` (for
+  example for `min (x - theta)^4`) means that the implicit system cannot certify
+  the derivative, not that the solution map is not smooth. The older
+  `residual_implicit_tangent` differentiates the residual it is given: for
+  `F = u - theta` that is the smooth equation, not the bound problem, and with
+  the residual `min(u, u - theta)` at `theta = 0` it returns `-0.0` with
+  `certified=True`, a one-sided value. The condition estimate of the new module
+  is a lower bound.
+- A solver that "succeeded" is not a converged state: `ReducedFunctional`
+  recomputes the residual of the returned state, and an unconverged, singular or
+  non-finite state makes `value` and `gradient` raise `StateSolveError`. An
+  adjoint solve that ignores the transpose on a nonsymmetric `R_u` is caught
+  only because the adjoint residual is recomputed from `R_u' p + Q_u`; keep
+  `state_product` independent of the solver.
+- A relative residual test with the start residual as scale refuses exact solves
+  of badly scaled systems (a second-difference matrix on a fine mesh: the
+  residual of a backward-stable solve is `eps |A||u|`). Give the model a
+  `residual_scale`; for an operator `A` pass its entrywise absolute value as
+  `absolute_a`, otherwise the scale is `|A u|`, which can be far smaller. A
+  start residual that is not finite (`R = 1/u - m` at `u = 0`) is `nonfinite`:
+  give an `initial_state` or a `residual_scale`. Raise `SingularStateError` (or
+  any `ArithmeticError`) from a solve callback to say `R_u` is singular; a
+  `ValueError` is not read as singular and propagates.
+- The state cache holds one state keyed on `m` and `model_version`. Changing a
+  mesh, coefficient or data array behind the callbacks is invisible to it. The
+  discrete adjoint gradient is the gradient of the discrete objective in the
+  Euclidean inner product: a mass matrix `M` needs `M^-1 g`, and it is not the
+  discretized continuous adjoint.
+- A small residual does not bound the error of `c'x` of a goal variance by
+  itself; the error is `x'r + r'H^-1 r`. The reported interval is only as good
+  as its assumptions: a noise object that is not a library covariance gets no
+  bound (supply `ell` and read the label `residual_caller_ell` as the caller's
+  claim), and a Jacobian whose `rmatvec` is not its adjoint is refused by the
+  symmetry probe only when the error is visible. Run `linalg.adjoint_test` on a
+  new operator.
+- `H^-1` of a nonlinear problem is the Laplace approximation: for `G(m) = m^2`,
+  `y = 1`, prior variance 4 the Gauss-Newton variance at `m = 1` is `4/17`
+  (0.235) while a quadrature of the bimodal posterior gives 0.822. The low-rank
+  bound `tau ||(I - V V')P'c||^2` is loose when the omitted spectrum is far
+  below the smallest retained eigenvalue (6.8 against an actual excess of 0.325
+  in the test) and holds only for exact leading eigenpairs. Do not pass `rank`
+  or `oversampling` to a Krylov route, or `max_iterations` or
+  `smallest_eigenvalue_lower_bound` to the low-rank route: they raise
+  `ValueError`. The Jacobian counters of an operator are cumulative; a result
+  reports the difference of one call.
+- `project_tangent` of the SPD manifold is the Frobenius projection `sym`; the
+  affine-invariant gradient is `P sym(G) P` (`riemannian_gradient`). Code that
+  uses `project_tangent` as the gradient is wrong on SPD. A retraction result
+  that is numerically singular raises: the quadratic retraction is positive
+  definite in exact arithmetic and is refused once the condition number of the
+  result exceeds `1/(16 n eps)` (step norms above about 1e8). Positive
+  definiteness is refused for every tolerance, `math.inf` included; the
+  tolerance of `check_point` is for symmetry only.
+- Dropping the term `sym(V sym(G) P)` of the SPD Hessian action leaves a correct
+  gradient and a wrong Hessian: the Taylor error along the geodesic has slope 2
+  instead of 3, and `check_second_order` shows it. A Riemannian trust region
+  started exactly at a saddle or maximum stops at once with `converged`
+  (gradient zero): that is first-order stationarity, not a minimum. Use
+  `escape_saddles=True` or perturb the start. A start in an invariant subspace
+  stays there: MI-42 from a point with `x_1 = 0` converges to the saddle `e2`,
+  not to `e1`. `escape_saddles` builds a dense Hessian and is refused above an
+  ambient size of 400.
+- The action of the preconditioners of `ilu0`, `ic0` and `ssor` is a solve with
+  `M`: `ilu0(A).matvec(r)` is `(L U)^-1 r`, not `L U r`. ILU(0) of a symmetric
+  matrix is declared general (`L D L'` with a possibly negative `D`); use `ic0`
+  or `ssor` for CG and MINRES. A symmetric positive-definite matrix can have no
+  IC(0) factor. The default policy then shifts the diagonal and says so
+  (`shift`, `shift_attempts`, a `RuntimeWarning`); use `shift="none"` to refuse.
+- After a callback stop `converged` is `False` in `conjugate_gradient`, `cgls`,
+  `lsqr`, `lsmr`, `minres` and `gmres`. `stop_reason` is `"callback"` and
+  `status` is `"cancelled"`. Code that treated a callback stop as success must
+  now test the residual it cares about. The same holds for the
+  `krylov.converged` of an iterative-regularization result.
+- The setup of ILU(0) is not `O(nnz)` in time for every pattern: for each stored
+  `(i, k)` it scans row `k`, so a matrix with a dense row and column is
+  quadratic in `n` (`setup_cost.index_probes`) although the counted
+  multiply-adds stay linear. The test helper `RemainderTable.window_slope` warns
+  when a window holds `nan` slopes (exact cancellations), and `strict=True`
+  refuses it.
+- `status == 'converged'` of a sparse factorization means "completed". A failed
+  one (`'singular'`, `'nonfinite'`, `'invalid_structure'`) holds no factor, and
+  its `solve` raises `SparseFactorizationError`: test the status. A relative
+  pivot threshold of `1e-12` refuses a matrix whose pivot lost twelve digits;
+  the smallest accepted ratio is reported in `min_pivot_ratio`.
+- The ordering decides the fill, not the values. Natural order on a saddle-point
+  chain with all dual variables last filled 377,749 entries against 3,499 for
+  reverse Cuthill-McKee and minimum degree (500 blocks). Measure
+  `symbolic_cholesky(...).nnz_factor` and `flops_cholesky` before a numeric run:
+  pure Python ran between 1.8e6 and 3.1e6 counted operations per second on the
+  development machine of ADR-0427, so a factorization of 100e6 operations takes
+  about half a minute.
+- Pivot signs do not prove quasi-definiteness: `[[-1, 1], [1, -0.1]]` has the
+  right signs when the dual variable is eliminated first. Keep
+  `check_blocks=True` unless both blocks are known to be positive definite. The
+  matrix must be exactly symmetric; a matrix symmetric to rounding is refused.
+  Stored zeros are ignored, so a pattern built with explicit zeros does not
+  create fill.
 
 ## References
 
@@ -754,4 +1489,5 @@ answers (`pass`), which only in part (`partial`) and which not yet
 [REF-FONG-SAUNDERS-2011], [REF-LANCZOS-1950], [REF-MORE-1978],
 [REF-GRIEWANK-WALTHER-2008], [REF-ROCKAFELLAR-URYASEV-2000],
 [REF-ROCKAFELLAR-URYASEV-2002], [REF-POLYAK-JUDITSKY-1992],
-[REF-BECK-TEBOULLE-2009], [REF-BERTSEKAS-1982], [REF-CLOPPER-PEARSON-1934].
+[REF-BECK-TEBOULLE-2009], [REF-BERTSEKAS-1982], [REF-CLOPPER-PEARSON-1934],
+[REF-BLAND-1977].
