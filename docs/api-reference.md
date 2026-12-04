@@ -437,7 +437,7 @@ Dependency-free optimization, root finding, and numerical differentiation.
 | `gauss_newton_covariance` | function | Return the Gauss-Newton parameter covariance ``s^2 (J'J)^-1``. |
 | `GradientCheck` | class | *experimental.* Directional-derivative check of a Riemannian gradient. |
 | `HessianManifold` | class | *experimental.* A manifold that also provides the Riemannian Hessian action. |
-| `InfeasibilityCertificate` | class | *experimental.* A checked Farkas certificate of infeasibility of an affine system. |
+| `InfeasibilityCertificate` | class | *experimental.* A Farkas vector of an affine system, and what has been verified of it. |
 | `ista` | function | Minimise ``f(x) + g(x)`` by the proximal gradient method (ISTA). |
 | `jacobian_operator` | function | *experimental.* Return the Jacobian at ``x`` as a :class:`LinearOperator`. |
 | `kkt_residual` | function | *experimental.* Return the KKT residuals of ``(x, lambda)`` for an equality QP. |

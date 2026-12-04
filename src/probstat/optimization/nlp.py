@@ -30,20 +30,31 @@ the KKT residuals of a candidate ``(x, lambda, nu)`` from fresh evaluations;
 :func:`probstat.optimization.minimize_interior_point` and extends
 :class:`probstat.optimization.OptimizationResult` the way ``LBFGSResult`` does.
 
-Residuals and scales. All residual norms are maximum norms. Unscaled values
-are in the units of the problem. The scaled values are
+Residuals and scales. All residual norms are maximum norms (the Euclidean
+norm of the stationarity vector is reported next to them). Unscaled values
+are in the units of the problem. The scaled problem has the objective
+``omega f``, the rows ``t_i c_i`` and ``t_i g_i`` and the multipliers
+``lambda_hat_i = omega lambda_i / t_i``, ``nu_hat_i = omega nu_i / t_i``
+(:class:`probstat.numerics.ConstraintScaling`); the scaled values are
 
     stationarity: ``omega max_j s_j |r_j| / s_d`` with ``s_j`` the variable
-    scale, ``omega`` the objective scale and
-    ``s_d = max(1, (||lambda||_1 + ||nu||_1) / (100 (m + p)))``;
+    scale, ``r`` the unscaled stationarity vector and
+    ``s_d = max(1, (||lambda_hat||_1 + ||nu_hat||_1) / (100 (m + p)))``,
+    together with the gradient-relative bound
+    ``omega max_j s_j |r_j| / max(1, omega max_j s_j |grad f_j|)`` (no
+    division by ``s_d``), so that large multipliers cannot divide a residual
+    that is as large as the gradient away;
     violations: ``max_i t_i |c_i|`` and ``max_i t_i [g_i]_+`` with ``t_i`` the
     constraint scale (for a bound row ``1 / s_j``);
-    complementarity: ``max_i |nu_i g_i| / s_c`` with
-    ``s_c = max(1, ||nu||_1 / (100 p))``.
+    dual sign: ``max_i [-nu_hat_i]_+ / s_d``;
+    complementarity: ``max_i |nu_hat_i t_i g_i| / s_c`` with
+    ``s_c = max(1, ||nu_hat||_1 / (100 p))``.
 
-The floor of one is a choice of units: give ``variable_scale`` and the
-constraint ``scale`` of each block when the problem is not of order one, and
-read the unscaled values next to the scaled ones [EQ-OPT-NLP-001].
+The floor of one is a choice of units: the divisors are computed from the
+multipliers of the SCALED problem, so scaling the rows (the block ``scale``
+or the option ``constraint_scaling="row_norm"``) and the objective
+(``objective_scale``) changes the units of the test in the intended way. Read
+the unscaled values next to the scaled ones [EQ-OPT-NLP-001].
 
 Common pitfalls:
     - The multiplier of ``g(x) <= 0`` is ``nu >= 0`` with ``L = f + nu'g``: for
@@ -67,6 +78,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Literal
 
 from probstat.linalg.dense import Matrix, Vector
@@ -347,6 +359,8 @@ class NonlinearProblem:
         Raises:
             ValueError: If a callback of the exact Hessian is missing or a
                 length is wrong.
+            NLPEvaluationError: If a Hessian callback raises ``ValueError`` or
+                ``ArithmeticError`` (a point outside the domain).
 
         Equation:
             [EQ-OPT-NLP-001].
@@ -363,17 +377,22 @@ class NonlinearProblem:
         if len(inequality_multipliers) != self.inequality_size:
             raise ValueError("inequality_multipliers has the wrong length")
         assert self.hessian is not None
-        rows = [list(map(float, r)) for r in self.hessian(point)]
-        for block, weights in (
-            (self.equality, equality_multipliers),
-            (self.inequality, inequality_multipliers),
-        ):
-            if block is None or block.hessian is None:
-                continue
-            extra = block.hessian(point, tuple(float(w) for w in weights))
-            for i, row in enumerate(extra):
-                for j, value in enumerate(row):
-                    rows[i][j] += float(value)
+        try:
+            rows = [list(map(float, r)) for r in self.hessian(point)]
+            for block, weights in (
+                (self.equality, equality_multipliers),
+                (self.inequality, inequality_multipliers),
+            ):
+                if block is None or block.hessian is None:
+                    continue
+                extra = block.hessian(point, tuple(float(w) for w in weights))
+                for i, row in enumerate(extra):
+                    for j, value in enumerate(row):
+                        rows[i][j] += float(value)
+        except NLPEvaluationError:
+            raise
+        except (ValueError, ArithmeticError) as error:
+            raise NLPEvaluationError(str(error)) from error
         return tuple(tuple(r) for r in rows)
 
 
@@ -726,10 +745,14 @@ class NLPKKTResidual:
         scaled_stationarity: See the module text.
         scaled_equality: See the module text.
         scaled_inequality: See the module text.
-        scaled_dual_sign: ``dual_sign_violation / s_d``.
+        scaled_dual_sign: See the module text.
         scaled_complementarity: See the module text.
-        multiplier_scale: ``s_d``.
-        complementarity_scale: ``s_c``.
+        multiplier_scale: ``s_d`` (from the multipliers of the scaled problem).
+        complementarity_scale: ``s_c`` (likewise).
+        stationarity_euclidean: Euclidean norm of the unscaled stationarity
+            vector.
+        scaled_stationarity_relative: The gradient-relative scaled
+            stationarity of the module text (no division by ``s_d``).
 
     References:
         [EQ-OPT-NLP-001].
@@ -748,6 +771,8 @@ class NLPKKTResidual:
     scaled_complementarity: float
     multiplier_scale: float
     complementarity_scale: float
+    stationarity_euclidean: float = 0.0
+    scaled_stationarity_relative: float = 0.0
 
     @property
     def max_scaled(self) -> float:
@@ -759,6 +784,7 @@ class NLPKKTResidual:
         """
         parts = (
             self.scaled_stationarity,
+            self.scaled_stationarity_relative,
             self.scaled_equality,
             self.scaled_inequality,
             self.scaled_dual_sign,
@@ -836,26 +862,41 @@ def _kkt_from_data(
         for j in range(n)
     ]
     stationarity = max((abs(v) for v in total), default=0.0)
-    scaled_stat = max(
-        (objective_scale * variable_scale[j] * abs(total[j]) for j in range(n)),
+    omega = objective_scale
+    weighted = max(
+        (omega * variable_scale[j] * abs(total[j]) for j in range(n)),
         default=0.0,
     )
-    rows = len(equality) + len(inequality)
-    l1 = math.fsum(abs(v) for v in equality_multipliers) + math.fsum(
-        abs(v) for v in inequality_multipliers
+    gradient_size = max(
+        (omega * variable_scale[j] * abs(gradient[j]) for j in range(n)),
+        default=0.0,
     )
+    # Multipliers of the scaled problem: omega lambda / t.
+    eq_hat = [
+        omega * v / t for v, t in zip(equality_multipliers, equality_scale, strict=True)
+    ]
+    in_hat = [
+        omega * v / t
+        for v, t in zip(inequality_multipliers, inequality_scale, strict=True)
+    ]
+    rows = len(equality) + len(inequality)
+    l1 = math.fsum(abs(v) for v in eq_hat) + math.fsum(abs(v) for v in in_hat)
     s_d = max(1.0, l1 / (100.0 * rows)) if rows else 1.0
     p = len(inequality)
-    s_c = (
-        max(1.0, math.fsum(abs(v) for v in inequality_multipliers) / (100.0 * p))
-        if p
-        else 1.0
-    )
+    s_c = max(1.0, math.fsum(abs(v) for v in in_hat) / (100.0 * p)) if p else 1.0
     eq_violation = max((abs(v) for v in equality), default=0.0)
     in_violation = max((max(v, 0.0) for v in inequality), default=0.0)
     sign = max((max(-v, 0.0) for v in inequality_multipliers), default=0.0)
+    sign_hat = max((max(-v, 0.0) for v in in_hat), default=0.0)
     comp = max(
         (abs(v * w) for v, w in zip(inequality, inequality_multipliers, strict=True)),
+        default=0.0,
+    )
+    comp_hat = max(
+        (
+            abs(h * t * v)
+            for h, t, v in zip(in_hat, inequality_scale, inequality, strict=True)
+        ),
         default=0.0,
     )
     return NLPKKTResidual(
@@ -864,7 +905,7 @@ def _kkt_from_data(
         inequality_violation=in_violation,
         dual_sign_violation=sign,
         complementarity=comp,
-        scaled_stationarity=scaled_stat / s_d,
+        scaled_stationarity=weighted / s_d,
         scaled_equality=max(
             (t * abs(v) for t, v in zip(equality_scale, equality, strict=True)),
             default=0.0,
@@ -876,10 +917,12 @@ def _kkt_from_data(
             ),
             default=0.0,
         ),
-        scaled_dual_sign=sign / s_d,
-        scaled_complementarity=comp / s_c,
+        scaled_dual_sign=sign_hat / s_d,
+        scaled_complementarity=comp_hat / s_c,
         multiplier_scale=s_d,
         complementarity_scale=s_c,
+        stationarity_euclidean=math.sqrt(math.fsum(v * v for v in total)),
+        scaled_stationarity_relative=weighted / max(1.0, gradient_size),
     )
 
 
@@ -909,6 +952,8 @@ def nlp_kkt_residual(
     inequality_multipliers: Sequence[float] = (),
     lower_multipliers: Sequence[float] | None = None,
     upper_multipliers: Sequence[float] | None = None,
+    equality_scales: Sequence[float] | None = None,
+    inequality_scales: Sequence[float] | None = None,
 ) -> NLPKKTResidual:
     """Return the KKT residuals of ``(x, lambda, nu)`` from fresh evaluations.
 
@@ -920,6 +965,13 @@ def nlp_kkt_residual(
         lower_multipliers: ``nu_lo`` (length ``n``, zero where the bound is
             infinite) or ``None`` for zeros.
         upper_multipliers: ``nu_up`` (length ``n``) or ``None`` for zeros.
+        equality_scales: Row scales ``t_i`` of the equality rows (default: the
+            block ``scale``). A result of ``constraint_scaling="row_norm"``
+            carries the scales it used in ``NLPResult.equality_scales``.
+        inequality_scales: Row scales of the STACKED inequality rows (user
+            rows, then upper bound rows, then lower bound rows; default: the
+            block ``scale`` and ``1 / variable_scale`` for the bounds), as in
+            ``NLPResult.inequality_scales``.
 
     Returns:
         An :class:`NLPKKTResidual`.
@@ -962,6 +1014,14 @@ def nlp_kkt_residual(
         *(lo[j] for j in counted.lower_index),
     )
     eq_scale, in_scale = _constraint_scales(problem)
+    if equality_scales is not None:
+        eq_scale = tuple(float(v) for v in equality_scales)
+    if inequality_scales is not None:
+        in_scale = tuple(float(v) for v in inequality_scales)
+    if len(eq_scale) != counted.m or len(in_scale) != counted.p:
+        raise ValueError("row scales must match the constraint rows")
+    if any(not (math.isfinite(v) and v > 0.0) for v in (*eq_scale, *in_scale)):
+        raise ValueError("row scales must be positive and finite")
     assert problem.variable_scale is not None
     return _kkt_from_data(
         n=n,
@@ -1193,27 +1253,38 @@ def check_problem_derivatives(
 
 @dataclass(frozen=True, slots=True)
 class InfeasibilityCertificate:
-    """A checked Farkas certificate of infeasibility of an affine system.
+    """A Farkas vector of an affine system, and what has been verified of it.
 
     For ``A_eq x + b_eq = 0`` and ``A_in x + b_in <= 0`` (the bounds are
     rows of the second system), ``y_eq`` free, ``y_in >= 0`` with
     ``A_eq'y_eq + A_in'y_in = 0`` and ``b_eq'y_eq + b_in'y_in > 0`` proves that
     no ``x`` satisfies the system: a feasible ``x`` gives ``y_eq'(A_eq x +
     b_eq) = 0`` and ``y_in'(A_in x + b_in) <= 0``, hence ``(A'y)'x + b'y <=
-    0``, that is ``b'y <= 0`` [EQ-OPT-NLP-004].
+    0``, that is ``b'y <= 0`` [EQ-OPT-NLP-004]. The argument needs ``A'y = 0``
+    EXACTLY: with ``A'y`` merely small, a feasible point of a large norm can
+    exist.
 
     Attributes:
-        equality: ``y_eq``.
+        equality: ``y_eq`` (rounded to floats when ``verification`` is
+            ``"exact"``; the exact rational vector is ``exact_equality``).
         inequality: ``y_in`` over the stacked inequality rows (bounds last).
-        gap: ``b'y`` (positive), computed with exact rationals when
-            ``verification == "exact"`` (then rounded to float) and with
-            compensated sums otherwise.
-        stationarity: ``||A'y||_inf`` (zero exactly when ``verification`` is
-            ``"exact"``).
-        verification: ``"exact"`` (``A'y = 0`` in rational arithmetic on the
-            stored floats, ``y_in >= 0``, ``b'y > 0``) or ``"compensated"``
-            (compensated sums: ``||A'y||`` below ``1e-10`` of the sum of the
-            absolute terms, ``b'y`` above ``1e-6`` of the absolute terms).
+        gap: ``b'y`` (positive), computed with exact rationals and then rounded
+            to float.
+        stationarity: ``||A'y||_inf`` of the stored floats ``equality`` and
+            ``inequality``, computed in exact rational arithmetic and rounded.
+        verification: ``"exact"``: ``exact_equality`` and ``exact_inequality``
+            are rational vectors with ``A'y = 0`` EXACTLY on the stored float
+            data, ``y_in >= 0`` and ``b'y > 0``; the system is infeasible and
+            the status is ``"infeasible_certified"``. ``"compensated"``: no such
+            vector was found; the stored floats nearly satisfy the conditions
+            (``||A'y||`` below ``1e-10`` of the sum of the absolute terms,
+            ``b'y`` above ``1e-6`` of the absolute terms). That is EVIDENCE, not
+            a proof, and the status is ``"suspected_infeasible"``.
+        exact_equality: Rational ``y_eq`` (empty unless exact).
+        exact_inequality: Rational ``y_in`` (empty unless exact).
+        box_radius: For a ``"compensated"`` vector, the radius ``R = b'y /
+            ||A'y||_1`` (exact arithmetic on the stored floats) such that no
+            feasible ``x`` has ``||x||_inf < R``; ``inf`` when ``A'y = 0``.
 
     References:
         [EQ-OPT-NLP-004].
@@ -1225,6 +1296,9 @@ class InfeasibilityCertificate:
     gap: float
     stationarity: float
     verification: Literal["exact", "compensated"]
+    exact_equality: tuple[Fraction, ...] = ()
+    exact_inequality: tuple[Fraction, ...] = ()
+    box_radius: float = math.inf
 
 
 @dataclass(frozen=True, slots=True)
@@ -1277,17 +1351,20 @@ class NLPDiagnostics:
             the tolerance (strict complementarity fails for them).
         strict_complementarity: ``False`` if ``weakly_active`` is not empty.
         active_rank: Numerical rank of the Jacobian of the equality rows and
-            the active inequality rows, with rows normalised to unit length at
-            the START (a row that has collapsed since then counts as small).
+            the active inequality rows, with each row divided by its largest
+            entry at the START (a row that has collapsed since then counts as
+            small).
         active_rows: Number of those rows.
         active_sigma_min: Smallest singular value of that normalised matrix.
         licq: ``"holds"`` when ``active_rank == active_rows`` and
             ``active_sigma_min > licq_tolerance``, else ``"fails"`` (the
-            multipliers are then not unique or the Jacobian is singular).
+            multipliers are then not unique or the Jacobian is singular; a
+            ``"converged"`` status then says so in its message).
         row_norm_spread: Largest over smallest start Jacobian row norm.
         regularization_events: Iterations that needed a nonzero shift.
         max_primal_shift: Largest ``delta``.
-        max_dual_shift: Largest ``gamma``.
+        max_dual_shift: Largest ``gamma`` (used only when the factorization
+            of the unshifted system had a zero pivot or a zero eigenvalue).
         derivative_claim: Always ``"none"``: convergence of the solver is no
             claim that the solution map is differentiable (see the sensitivity
             routines for that).
@@ -1303,7 +1380,7 @@ class NLPDiagnostics:
     active_rank: int
     active_rows: int
     active_sigma_min: float
-    licq: Literal["holds", "fails", "unknown"]
+    licq: Literal["holds", "fails"]
     row_norm_spread: float
     regularization_events: int
     max_primal_shift: float
@@ -1316,9 +1393,16 @@ class NLPResult(OptimizationResult):
     """Outcome of :func:`probstat.optimization.minimize_interior_point`.
 
     Extends :class:`OptimizationResult`: ``x``, ``value`` (``f(x)``),
-    ``gradient_norm`` (the UNSCALED stationarity residual), ``iterations``
+    ``gradient_norm`` (the Euclidean norm of the UNSCALED stationarity
+    vector ``grad f + Jc'lambda + Jg'nu``; the maximum norm is
+    ``kkt.stationarity``), ``iterations``
     (accepted steps), ``evaluations`` (all callback evaluations), ``converged``
     (true only when ``status == "converged"``) and ``message``.
+
+    A result for a start that could not be used (``"unsupported"``,
+    ``"nonfinite"`` at the start, ...) holds ``nan`` in ``value``,
+    ``gradient_norm`` and ``barrier_residual``; two such results do not
+    compare equal with ``==`` (``nan != nan``), so compare their ``repr``.
 
     Args:
         status: ``"converged"``, ``"max_iterations"``, ``"budget_exhausted"``,
@@ -1327,7 +1411,10 @@ class NLPResult(OptimizationResult):
             ``"infeasible_certified"`` or ``"suspected_infeasible"``.
             ``"converged"`` needs the scaled ORIGINAL KKT residual within the
             tolerance, never the barrier residual alone.
-        stop_reason: Short reason string.
+        stop_reason: Short label: ``"kkt"``, ``"max_iterations"``,
+            ``"budget"``, ``"stagnation"``, ``"nonfinite"``, ``"singular"``,
+            ``"structure"``, ``"unsupported"``, ``"certificate"`` or
+            ``"suspected_infeasible"`` (``message`` carries the sentence).
         equality_multipliers: ``lambda`` (``L = f + lambda'c + nu'g``).
         inequality_multipliers: ``nu`` of the user rows (positive).
         lower_multipliers: ``nu_lo`` (length ``n``, zero without a bound).
@@ -1342,7 +1429,14 @@ class NLPResult(OptimizationResult):
         dual_resets: Times ``nu`` was reset to ``mu / s``.
         history: One record per iteration.
         diagnostics: Degeneracy diagnostics.
-        certificate: A checked infeasibility certificate, or ``None``.
+        certificate: A Farkas vector of an affine system, or ``None``; with
+            ``status == "infeasible_certified"`` it is exactly verified, with
+            ``"suspected_infeasible"`` it may be compensated evidence only.
+        equality_scales: Row scales ``t_i`` of the equality rows used by the
+            solve and by ``kkt``.
+        inequality_scales: Row scales of the stacked inequality rows (user
+            rows, upper bounds, lower bounds), likewise; pass both to
+            :func:`nlp_kkt_residual` to reproduce ``kkt``.
         infeasibility: ``max`` of the scaled violations at ``x``.
         method: ``"primal_dual_interior_point"``.
 
@@ -1369,4 +1463,6 @@ class NLPResult(OptimizationResult):
     diagnostics: NLPDiagnostics | None = None
     certificate: InfeasibilityCertificate | None = None
     infeasibility: float = math.nan
+    equality_scales: Vector = ()
+    inequality_scales: Vector = ()
     method: str = "primal_dual_interior_point"

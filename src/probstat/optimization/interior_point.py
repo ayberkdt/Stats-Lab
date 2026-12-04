@@ -28,11 +28,15 @@ One iteration at the current ``(x, s, lambda, nu)`` and barrier parameter
 5. a backtracking line search on the l1 merit function
    ``phi = f - mu sum log s + rho (||c||_1 + ||g + s||_1)`` with the Armijo
    test against the model ``D = grad f' dx - mu sum ds / s - rho theta_dec``
-   (``theta_dec`` the decrease of the linearised violation, an upper bound of
-   the true directional derivative), and ``rho`` raised until ``D <= -0.1 rho
-   theta_dec`` [EQ-OPT-NLP-003]. A trial whose objective or constraints raise a
-   domain error or are not finite is REJECTED like a trial with too little
-   decrease, and the last valid state is kept; ``lambda`` moves with
+   (``theta_dec`` the decrease of the linearised violation, which may be
+   negative when the dual shift ``gamma`` acts: ``D`` is not clipped, and it
+   stays an upper bound of the true directional derivative), and ``rho`` raised
+   until ``D <= -0.1 rho theta_dec`` [EQ-OPT-NLP-003]. A step with ``D >= 0``
+   is NOT a descent direction: no line search is run on it, it counts as a
+   failed line search (reset of ``nu``, then ``"stagnation"``). A trial whose
+   objective or constraints raise a domain error or are not finite is
+   REJECTED like a trial with too little decrease, and the last valid state
+   is kept; ``lambda`` moves with
    ``alpha_p``, ``nu`` with ``alpha_d``, and ``nu`` is kept within a factor
    ``1e10`` of ``mu / s``. If the line search fails once, ``nu`` is reset to
    ``mu / s`` (counted) and the step is recomputed; a second failure stops
@@ -51,10 +55,13 @@ Scope and limits (no claim beyond them): exact Hessian callbacks are required
 (an approximation is never substituted); the globalisation is a merit function
 without a second-order correction or a restoration phase, so the Maratos
 effect and some infeasible starts can end in ``"stagnation"``; a nonconvex
-problem gives a local KKT point, never a global minimizer; an affine system
-declared ``linear`` that fails is searched for a checked Farkas certificate
-(``"infeasible_certified"``), anything else that fails with a stationary
-violation is only ``"suspected_infeasible"`` [EQ-OPT-NLP-004]. The method
+problem gives a first-order (KKT) point, never a global minimizer, and a saddle
+point can be returned as ``"converged"`` (no second-order condition is
+checked); an affine system declared ``linear`` that fails is searched for a
+Farkas vector, and only a vector verified in exact rational arithmetic gives
+``"infeasible_certified"``; a vector that is only approximately in the null
+space and anything else that fails with a stationary violation give
+``"suspected_infeasible"`` [EQ-OPT-NLP-004]. The method
 solves the problem it is given: it makes no statement that the solution map
 is differentiable (``NLPDiagnostics.derivative_claim == "none"``).
 
@@ -281,10 +288,12 @@ def _factor_step(
     """Factor the reduced system with the smallest shift tried that works.
 
     The rule: try ``(delta, gamma) = (0, 0)``. If the inertia is not
-    ``(n, m, 0)``: put ``gamma = 1e-8`` (a rank-deficient ``Jc`` or a zero
-    pivot); if that is not enough raise ``delta`` from ``max(last_delta / 3,
-    1e-4)`` (from ``1e-4`` the first time) by the factor 8 (100 the first
-    time) up to ``1e20``. The shifts that were used are returned and recorded.
+    ``(n, m, 0)`` and the factorization met a zero pivot or a zero eigenvalue
+    (a rank-deficient ``Jc``), put ``gamma = 1e-8``; without a zero pivot the
+    trouble is the curvature and ``gamma`` stays ``0``. If that is not enough
+    raise ``delta`` from ``max(last_delta / 3, 1e-4)`` (from ``1e-4`` the
+    first time) by the factor 8 (100 the first time) up to ``1e20``. The
+    shifts that were used are returned and recorded.
 
     Returns:
         ``(factorization, matrix, delta, gamma)``.
@@ -324,9 +333,10 @@ def _factor_step(
     fact, matrix = attempt(0.0, 0.0)
     if good(fact):
         return fact, matrix, 0.0, 0.0
-    gamma = 1e-8 if m else 0.0
+    rank_trouble = fact.zero_pivots > 0 or fact.inertia[2] > 0
+    gamma = 1e-8 if (m and rank_trouble) else 0.0
     delta = 0.0
-    if m:
+    if gamma > 0.0:
         fact, matrix = attempt(0.0, gamma)
         if good(fact):
             return fact, matrix, 0.0, gamma
@@ -445,7 +455,7 @@ def _active_diagnostics(
         sigmas = [math.sqrt(max(v, 0.0)) for v in eigenvalues]
         sigma_min = min(sigmas)
         rank = sum(1 for v in sigmas if v > 1e-8)
-    licq: Literal["holds", "fails", "unknown"] = (
+    licq: Literal["holds", "fails"] = (
         "holds" if rank == k and (k == 0 or sigma_min > licq_tolerance) else "fails"
     )
     del n
@@ -667,6 +677,138 @@ def _violation_is_stationary(
     return False
 
 
+def _rational_nullspace(
+    columns: list[list[Fraction]], rows: int
+) -> list[list[Fraction]]:
+    """Return a basis of ``{z : M z = 0}`` for ``M`` given by its columns.
+
+    ``M`` has ``rows`` rows and ``len(columns)`` columns; the elimination is
+    Gauss-Jordan in exact rational arithmetic.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    k = len(columns)
+    matrix = [[columns[j][i] for j in range(k)] for i in range(rows)]
+    pivots: list[int] = []
+    r = 0
+    for c in range(k):
+        pivot = next((i for i in range(r, rows) if matrix[i][c] != 0), None)
+        if pivot is None:
+            continue
+        matrix[r], matrix[pivot] = matrix[pivot], matrix[r]
+        scale = matrix[r][c]
+        matrix[r] = [v / scale for v in matrix[r]]
+        for i in range(rows):
+            if i != r and matrix[i][c] != 0:
+                factor = matrix[i][c]
+                matrix[i] = [
+                    a - factor * b for a, b in zip(matrix[i], matrix[r], strict=True)
+                ]
+        pivots.append(c)
+        r += 1
+        if r == rows:
+            break
+    basis: list[list[Fraction]] = []
+    for free in range(k):
+        if free in pivots:
+            continue
+        z = [Fraction(0)] * k
+        z[free] = Fraction(1)
+        for row, c in enumerate(pivots):
+            z[c] = -matrix[row][free]
+        basis.append(z)
+    return basis
+
+
+def _solve_rational(
+    gram: list[list[Fraction]], rhs: list[Fraction]
+) -> list[Fraction] | None:
+    """Solve a small nonsingular rational system by Gaussian elimination.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    size = len(rhs)
+    aug = [[*gram[i], rhs[i]] for i in range(size)]
+    for c in range(size):
+        pivot = next((i for i in range(c, size) if aug[i][c] != 0), None)
+        if pivot is None:
+            return None
+        aug[c], aug[pivot] = aug[pivot], aug[c]
+        scale = aug[c][c]
+        aug[c] = [v / scale for v in aug[c]]
+        for i in range(size):
+            if i != c and aug[i][c] != 0:
+                factor = aug[i][c]
+                aug[i] = [a - factor * b for a, b in zip(aug[i], aug[c], strict=True)]
+    return [aug[i][size] for i in range(size)]
+
+
+def _exact_farkas_vector(
+    rows: list[Vector],
+    offsets: Sequence[float],
+    guess: Sequence[float],
+    equality_count: int,
+    n: int,
+) -> list[Fraction] | None:
+    """Return a rational ``y`` (``A'y = 0``, ``y_in >= 0``, ``b'y > 0``) or ``None``.
+
+    The support is the rows where ``guess`` is nonzero (inequality rows where
+    it is positive). The null space of ``A_S'`` is computed in exact rational
+    arithmetic on the stored floats and ``guess`` is projected on it (least
+    squares, exact); rows whose projected entry is negative leave the support
+    and the projection is repeated.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    support = [
+        i for i, v in enumerate(guess) if (v != 0.0 if i < equality_count else v > 0.0)
+    ]
+    while support:
+        columns = [[Fraction(rows[i][j]) for j in range(n)] for i in support]
+        basis = _rational_nullspace(columns, n)
+        if not basis:
+            return None
+        target = [Fraction(guess[i]) for i in support]
+        gram = [
+            [
+                sum((a * b for a, b in zip(u, v, strict=True)), Fraction(0))
+                for v in basis
+            ]
+            for u in basis
+        ]
+        rhs = [
+            sum((a * b for a, b in zip(u, target, strict=True)), Fraction(0))
+            for u in basis
+        ]
+        coefficients = _solve_rational(gram, rhs)
+        if coefficients is None:
+            return None
+        values = [
+            sum((coefficients[a] * basis[a][k] for a in range(len(basis))), Fraction(0))
+            for k in range(len(support))
+        ]
+        negative = [
+            support[k]
+            for k, v in enumerate(values)
+            if support[k] >= equality_count and v < 0
+        ]
+        if negative:
+            support = [i for i in support if i not in negative]
+            continue
+        y = [Fraction(0)] * len(guess)
+        for k, i in enumerate(support):
+            y[i] = values[k]
+        gap = sum((Fraction(offsets[i]) * y[i] for i in range(len(y))), Fraction(0))
+        return y if gap > 0 else None
+    return None
+
+
 def _verify_certificate(
     a_eq: Matrix,
     b_eq: Vector,
@@ -676,7 +818,13 @@ def _verify_certificate(
     y_in: list[float],
     n: int,
 ) -> InfeasibilityCertificate | None:
-    """Check ``A'y = 0``, ``y_in >= 0``, ``b'y > 0`` exactly or by compensated sums.
+    """Return an exact Farkas vector, else compensated evidence, else ``None``.
+
+    The exact vector is a rational projection of ``(y_eq, y_in)`` on the null
+    space of ``A'`` restricted to its support (see ``_exact_farkas_vector``).
+    Failing that, the floats are checked with compensated sums and returned
+    as ``verification == "compensated"`` (evidence, not a proof) with the
+    radius of the box in which they exclude a feasible point.
 
     References:
         [EQ-OPT-NLP-004]. No named equation is evaluated.
@@ -686,35 +834,40 @@ def _verify_certificate(
         return None
     rows = [*a_eq, *a_in]
     offsets = [*b_eq, *b_in]
-    candidates = [[*y_eq, *y_in]]
-    candidates.append(
-        [float(Fraction(v).limit_denominator(10**6)) for v in (*y_eq, *y_in)]
-    )
     m = len(a_eq)
-    for y in candidates:
-        if any(v < 0.0 for v in y[m:]):
-            continue
-        exact_gap = sum(
-            (Fraction(b) * Fraction(v) for b, v in zip(offsets, y, strict=True)),
+    guess = [*y_eq, *y_in]
+    exact = _exact_farkas_vector(rows, offsets, guess, m, n)
+    if exact is not None:
+        exact_total = sum(
+            (Fraction(b) * v for b, v in zip(offsets, exact, strict=True)),
             Fraction(0),
         )
-        exact_ok = all(
-            sum(
-                (Fraction(rows[i][j]) * Fraction(y[i]) for i in range(len(rows))),
-                Fraction(0),
-            )
-            == 0
-            for j in range(n)
+        floats = [float(v) for v in exact]
+        residual = max(
+            (
+                abs(
+                    sum(
+                        (
+                            Fraction(rows[i][j]) * Fraction(floats[i])
+                            for i in range(len(rows))
+                        ),
+                        Fraction(0),
+                    )
+                )
+                for j in range(n)
+            ),
+            default=Fraction(0),
         )
-        if exact_ok and exact_gap > 0:
-            return InfeasibilityCertificate(
-                equality=tuple(y[:m]),
-                inequality=tuple(y[m:]),
-                gap=float(exact_gap),
-                stationarity=0.0,
-                verification="exact",
-            )
-    y = candidates[0]
+        return InfeasibilityCertificate(
+            equality=tuple(floats[:m]),
+            inequality=tuple(floats[m:]),
+            gap=float(exact_total),
+            stationarity=float(residual),
+            verification="exact",
+            exact_equality=tuple(exact[:m]),
+            exact_inequality=tuple(exact[m:]),
+        )
+    y = guess
     stationarity = 0.0
     for j in range(n):
         terms = [rows[i][j] * y[i] for i in range(len(rows))]
@@ -727,13 +880,66 @@ def _verify_certificate(
     gap = math.fsum(gap_terms)
     if not gap > 1e-6 * math.fsum(abs(t) for t in gap_terms):
         return None
+    exact_gap = sum(
+        (Fraction(b) * Fraction(v) for b, v in zip(offsets, y, strict=True)),
+        Fraction(0),
+    )
+    residual_l1 = sum(
+        (
+            abs(
+                sum(
+                    (Fraction(rows[i][j]) * Fraction(y[i]) for i in range(len(rows))),
+                    Fraction(0),
+                )
+            )
+            for j in range(n)
+        ),
+        Fraction(0),
+    )
+    radius = (
+        math.inf
+        if residual_l1 == 0 or exact_gap <= 0
+        else float(exact_gap / residual_l1)
+    )
+    if exact_gap <= 0:
+        return None
     return InfeasibilityCertificate(
         equality=tuple(y[:m]),
         inequality=tuple(y[m:]),
         gap=gap,
         stationarity=stationarity,
         verification="compensated",
+        box_radius=radius,
     )
+
+
+def _merit_model(q: float, rho: float, theta_dec: float) -> float:
+    """Return the upper model ``q - rho theta_dec`` of the merit slope.
+
+    ``theta_dec`` is the decrease of the linearised violation; it can be
+    negative (the dual shift ``gamma`` can make the linearised violation
+    larger), and then the model is LARGER than ``q``: it is not clipped at
+    zero. A nonnegative model is not a descent direction.
+
+    References:
+        [EQ-OPT-NLP-003]. No named equation is evaluated.
+
+    """
+    return q - rho * theta_dec
+
+
+_STOP_LABELS = {
+    "converged": "kkt",
+    "max_iterations": "max_iterations",
+    "budget_exhausted": "budget",
+    "stagnation": "stagnation",
+    "nonfinite": "nonfinite",
+    "singular": "singular",
+    "invalid_structure": "structure",
+    "unsupported": "unsupported",
+    "infeasible_certified": "certificate",
+    "suspected_infeasible": "suspected_infeasible",
+}
 
 
 def _empty_result(
@@ -759,7 +965,7 @@ def _empty_result(
         converged=False,
         message=reason,
         status=status,
-        stop_reason=reason,
+        stop_reason=_STOP_LABELS[status],
         equality_multipliers=(0.0,) * counted.m,
         inequality_multipliers=(0.0,) * counted.p_user,
         lower_multipliers=(0.0,) * n,
@@ -859,11 +1065,12 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         if equality_multipliers0 is None
         else tuple(float(v) for v in equality_multipliers0)
     )
-    nu0 = (
-        (1.0,) * p_user
+    given_nu0 = (
+        None
         if inequality_multipliers0 is None
         else tuple(float(v) for v in inequality_multipliers0)
     )
+    nu0 = (1.0,) * p_user if given_nu0 is None else given_nu0
     if len(lam0) != m or len(nu0) != p_user:
         raise ValueError("initial multipliers must match the constraint blocks")
     if any(not (math.isfinite(v) and v > 0.0) for v in nu0):
@@ -889,6 +1096,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             problem, counted, start, "budget_exhausted", "budget exhausted at the start"
         )
 
+    start_gradient = state.grad
     # Row scales T (equality, stacked inequality) and the start row norms.
     te_user, ti_user = _constraint_scales(problem)
     raw_norms = [
@@ -911,12 +1119,13 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         *(f"upper[{j}]" for j in counted.upper_index),
         *(f"lower[{j}]" for j in counted.lower_index),
     )
-    scaling_e = ConstraintScaling(te) if m else None
-    scaling_i = ConstraintScaling(ti) if p else None
+    omega = problem.objective_scale
+    scaling_e = ConstraintScaling(te, omega) if m else None
+    scaling_i = ConstraintScaling(ti, omega) if p else None
     variable_scale = tuple(problem.variable_scale or (1.0,) * n)
 
     def physical(lam_hat: Vector, nu_hat: Vector) -> tuple[Vector, Vector]:
-        """Map scaled multipliers back: ``lambda = T lambda_hat``.
+        """Map scaled multipliers back: ``lambda = T lambda_hat / omega``.
 
         References:
             [EQ-OPT-NLP-001]. No named equation is evaluated.
@@ -953,8 +1162,12 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
     # Initial slacks and multipliers in scaled row units.
     g_hat0 = tuple(t * v for t, v in zip(ti, state.g, strict=True))
     s = tuple(max(-v, slack_floor) for v in g_hat0)
-    lam = tuple(v / t for v, t in zip(lam0, te, strict=True))
-    nu_user_hat = tuple(v / t for v, t in zip(nu0, ti[:p_user], strict=True))
+    lam = tuple(omega * v / t for v, t in zip(lam0, te, strict=True))
+    nu_user_hat = (
+        (1.0,) * p_user
+        if given_nu0 is None
+        else tuple(omega * v / t for v, t in zip(nu0, ti[:p_user], strict=True))
+    )
     nu = (*nu_user_hat, *((1.0,) * (p - p_user)))
     mu = mu0
     mu_min = tolerance / 10.0
@@ -976,7 +1189,11 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             kkt = kkt_of(state, lam, nu)
             barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
             if kkt.max_scaled <= tolerance:
-                status, reason = "converged", "scaled KKT residual within tolerance"
+                status, reason = (
+                    "converged",
+                    "scaled KKT residual within tolerance (first-order "
+                    "conditions only; no second-order condition is checked)",
+                )
                 break
             if iteration >= max_iterations:
                 break
@@ -991,10 +1208,11 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             jg_h = _scale_rows(state.jg, ti)
             lam_p, nu_p = physical(lam, nu)
             try:
-                w = counted.lagrangian_hessian(state.x, lam_p, nu_p[:p_user])
+                w_raw = counted.lagrangian_hessian(state.x, lam_p, nu_p[:p_user])
             except NLPEvaluationError as error:
                 status, reason = "nonfinite", f"Hessian not evaluable: {error}"
                 break
+            w = tuple(tuple(omega * v for v in r) for r in w_raw)
             asym = max(abs(w[i][j] - w[j][i]) for i in range(n) for j in range(n))
             if asym > 1e-8 * max(1.0, max(abs(v) for r in w for v in r)):
                 status, reason = "invalid_structure", "Hessian is not symmetric"
@@ -1011,7 +1229,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             rd = tuple(
                 math.fsum([a, b, c])
                 for a, b, c in zip(
-                    state.grad,
+                    tuple(omega * v for v in state.grad),
                     _rmatvec(jc_h, lam, n),
                     _rmatvec(jg_h, nu, n),
                     strict=True,
@@ -1060,19 +1278,24 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             )
             # The linearised step removes the whole slack residual r_g as well.
             theta_dec = _norm1(c_hat) + _norm1(r_g) - theta_lin
-            q = _dot(state.grad, dx) - mu * math.fsum(
+            q = omega * _dot(state.grad, dx) - mu * math.fsum(
                 a / b for a, b in zip(ds, s, strict=True)
             )
             if theta_dec > 1e-14 and q > 0.0:
                 rho = max(rho, 1.1 * q / (0.9 * theta_dec))
-            model = q - rho * max(theta_dec, 0.0)
-            phi0 = state.f - mu * math.fsum(math.log(v) for v in s) + rho * theta0
+            model = _merit_model(q, rho, theta_dec)
+            non_descent = model >= 0.0 and _norm_inf(dx) > 1e-12 * (
+                1.0 + _norm_inf(state.x)
+            )
+            phi0 = (
+                omega * state.f - mu * math.fsum(math.log(v) for v in s) + rho * theta0
+            )
             noise = 16.0 * _EPS * max(1.0, abs(phi0))
             alpha = alpha_p
             trials = 0
             accepted_state: _State | None = None
             new_s = s
-            while alpha >= _MIN_STEP and trials < _MAX_TRIALS:
+            while not non_descent and alpha >= _MIN_STEP and trials < _MAX_TRIALS:
                 trials += 1
                 trial_x = tuple(a + alpha * b for a, b in zip(state.x, dx, strict=True))
                 trial_s = tuple(a + alpha * b for a, b in zip(s, ds, strict=True))
@@ -1088,7 +1311,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                     tuple(a + b for a, b in zip(gt, trial_s, strict=True))
                 )
                 phi = (
-                    values[0]
+                    omega * values[0]
                     - mu * math.fsum(math.log(v) for v in trial_s)
                     + rho * theta
                 )
@@ -1123,7 +1346,9 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                 if reset_pending:
                     status, reason = (
                         "stagnation",
-                        "line search failed after a dual reset",
+                        "no descent step after a dual reset"
+                        if non_descent
+                        else "line search failed after a dual reset",
                     )
                     break
                 reset_pending = True
@@ -1171,9 +1396,15 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             certificate = _linear_certificate(counted, state.x)
         except (NLPEvaluationError, BudgetExhaustedError):
             certificate = None
-        if certificate is not None:
+        if certificate is not None and certificate.verification == "exact":
             status = "infeasible_certified"
-            reason = f"checked Farkas certificate ({certificate.verification})"
+            reason = "Farkas vector verified in exact rational arithmetic"
+        elif certificate is not None:
+            status = "suspected_infeasible"
+            reason = (
+                "Farkas evidence only: A'y is small but not exactly zero on the "
+                "stored floats, so no proof (see certificate.box_radius)"
+            )
         elif infeasibility > 100.0 * tolerance:
             try:
                 stationary = _violation_is_stationary(
@@ -1212,16 +1443,35 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         max_gamma,
         spread,
     )
+    if status == "converged":
+        weights = variable_scale
+        size_start = max(
+            omega * w * abs(v) for w, v in zip(weights, start_gradient, strict=True)
+        )
+        size_end = max(
+            omega * w * abs(v) for w, v in zip(weights, state.grad, strict=True)
+        )
+        if max(size_start, size_end) <= tolerance:
+            reason += (
+                "; the scaled objective gradient is below the tolerance at the "
+                "start and at the end, so the stationarity test says little: "
+                "give objective_scale"
+            )
+    if status == "converged" and diagnostics.licq == "fails":
+        reason += (
+            "; LICQ fails at the returned point (the multipliers are not "
+            "determined and the point may be only sqrt(tolerance)-accurate)"
+        )
     return NLPResult(
         x=state.x,
         value=state.f,
-        gradient_norm=kkt.stationarity,
+        gradient_norm=kkt.stationarity_euclidean,
         iterations=accepted,
         evaluations=counted.counts.total,
         converged=status == "converged",
         message=reason,
         status=status,
-        stop_reason=reason,
+        stop_reason=_STOP_LABELS[status],
         equality_multipliers=lam_p,
         inequality_multipliers=nu_user,
         lower_multipliers=tuple(lower),
@@ -1238,4 +1488,6 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         diagnostics=diagnostics,
         certificate=certificate,
         infeasibility=infeasibility,
+        equality_scales=te,
+        inequality_scales=ti,
     )

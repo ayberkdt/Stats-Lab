@@ -633,8 +633,8 @@ class FixtureTests(unittest.TestCase):
         )
         # Derivation: a feasible x gives y1 (1 - x) + y2 x <= 0; y1 = y2 gives 1 <= 0.
 
-    def test_mi27_equality_pair_and_compensated_certificate(self) -> None:
-        """Equalities x = 1, x = 2; non-dyadic data gives a compensated certificate."""
+    def test_mi27_equality_pair_and_exact_certificate_of_non_dyadic_data(self) -> None:
+        """Equalities x = 1, x = 2; non-dyadic rows get an exact rational vector."""
         two = NonlinearProblem(
             1,
             lambda x: x[0] ** 2,
@@ -654,8 +654,8 @@ class FixtureTests(unittest.TestCase):
         y = [F(v) for v in r.certificate.equality]
         self.assertEqual(y[0] + y[1], 0)
         self.assertGreater(-y[0] * 1 - y[1] * 2, 0)
-        # Non-dyadic data: -0.1 x + 0.1 <= 0 and 0.3 x <= 0; y = (3, 1) in exact
-        # arithmetic, but 3 * 0.1 and 0.3 differ as binary64 numbers.
+        # Non-dyadic data: -0.1 x + 0.1 <= 0 and 0.3 x <= 0. On the stored floats
+        # y = (0.3, 0.1) annihilates A exactly: -F(0.1) F(0.3) + F(0.3) F(0.1) = 0.
         row = NonlinearProblem(
             1,
             lambda x: x[0] ** 2,
@@ -672,28 +672,77 @@ class FixtureTests(unittest.TestCase):
         )
         r = minimize_interior_point(row, (0.5,))
         self.assertEqual(r.status, "infeasible_certified")
-        self.assertEqual(r.certificate.verification, "compensated")
-        y = [F(v) for v in r.certificate.inequality]
+        self.assertEqual(r.certificate.verification, "exact")
         a = [F(-0.1), F(0.3)]
         b = [F(0.1), F(0)]
-        terms = [ai * yi for ai, yi in zip(a, y, strict=True)]
-        self.assertLessEqual(abs(sum(terms)), F(1, 10**10) * sum(abs(t) for t in terms))
+        y = list(r.certificate.exact_inequality)
+        # The exact vector is a positive multiple of (0.3, 0.1), and annihilates A.
+        self.assertEqual(y[0] * F(0.1), y[1] * F(0.3))
+        self.assertTrue(all(v >= 0 for v in y))
+        self.assertEqual(sum(ai * yi for ai, yi in zip(a, y, strict=True)), 0)
         self.assertGreater(sum(bi * yi for bi, yi in zip(b, y, strict=True)), 0)
 
     def test_feasible_linear_system_gets_no_certificate(self) -> None:
-        """A feasible affine system never receives a certificate."""
+        """Two nearly parallel rows have a feasible set; no exact certificate exists.
+
+        x + y + 1 <= 0 and -x - (1 + d) y <= 0 are satisfied by y = 2 / d' and
+        x = -y - 1 (d' = (1 + d) - 1 in exact arithmetic on the stored floats).
+        A vector with A'y of the order 1e-10 would "prove" infeasibility only in
+        a box; it must not give ``infeasible_certified``.
+        """
+        for d in (1e-10, 1e-11, 1e-12):
+            c = F(1.0 + d)
+            self.assertGreater(c, 1)
+            y = 2 / (c - 1)
+            x = -y - 1
+            self.assertEqual(x + y + 1, 0)  # row 1 is exactly 0 <= 0
+            self.assertLess(-x - c * y, 0)  # row 2 is exactly -1 <= 0
+            problem = NonlinearProblem(
+                2,
+                lambda v: 0.0,
+                lambda v: (0.0, 0.0),
+                hessian=lambda v: ((0.0, 0.0), (0.0, 0.0)),
+                inequality=ConstraintBlock(
+                    "inequality",
+                    2,
+                    lambda v, d=d: (
+                        v[0] + v[1] + 1.0,
+                        -v[0] - (1.0 + d) * v[1],
+                    ),
+                    jacobian=lambda v, d=d: ((1.0, 1.0), (-1.0, -(1.0 + d))),
+                    hessian=zero_hessian(2),
+                    linear=True,
+                ),
+            )
+            r = minimize_interior_point(problem, (0.0, 0.0), max_iterations=50)
+            self.assertNotEqual(r.status, "infeasible_certified", d)
+            if r.certificate is not None:
+                self.assertEqual(r.certificate.verification, "compensated", d)
+                self.assertEqual(r.status, "suspected_infeasible", d)
+                # The box in which the evidence excludes a feasible point is finite
+                # and far smaller than the norm of the actual feasible points.
+                self.assertLess(r.certificate.box_radius, float(max(abs(x), y)))
+        # A feasible system of full rank: no vector at all.
         r = minimize_interior_point(mi23(), (4.0,), max_iterations=1)
         self.assertEqual(r.status, "max_iterations")
         self.assertIsNone(r.certificate)
 
     def test_tampered_certificates_are_refused(self) -> None:
-        """The checker refuses a negative, non-annihilating or zero-gap y."""
+        """Negative y_in and a nonpositive gap are refused; the rest is projected."""
         a_in = ((-1.0,), (1.0,))
         b_in = (1.0, 0.0)
         ok = _verify_certificate((), (), a_in, b_in, [], [1.0, 1.0], 1)
         self.assertIsNotNone(ok)
+        self.assertEqual(ok.verification, "exact")
         self.assertIsNone(_verify_certificate((), (), a_in, b_in, [], [1.0, -1.0], 1))
-        self.assertIsNone(_verify_certificate((), (), a_in, b_in, [], [1.0, 2.0], 1))
+        # [1, 2] does not annihilate A; the exact projection on the null space of
+        # A' is (3/2, 3/2), which does, and only that is returned.
+        proj = _verify_certificate((), (), a_in, b_in, [], [1.0, 2.0], 1)
+        self.assertEqual(proj.exact_inequality, (F(3, 2), F(3, 2)))
+        self.assertEqual(
+            sum(F(a[0]) * y for a, y in zip(a_in, proj.exact_inequality, strict=True)),
+            0,
+        )
         self.assertIsNone(
             _verify_certificate((), (), a_in, (0.0, 0.0), [], [1.0, 1.0], 1)
         )
@@ -704,6 +753,18 @@ class FixtureTests(unittest.TestCase):
         self.assertIsNone(
             _verify_certificate((), (), a_in, (-1.0, 0.0), [], [-1.0, -1.0], 1)
         )
+        # A row whose projected entry would be negative leaves the support: the
+        # guess (1, 2, 1e-6) projects to (4/3, 5/3, -1/3); without row 3 it is
+        # (3/2, 3/2).
+        three = _verify_certificate(
+            (), (), ((-1.0,), (1.0,), (1.0,)), (1.0, 0.0, 0.0), [], [1.0, 2.0, 1e-6], 1
+        )
+        self.assertEqual(three.exact_inequality, (F(3, 2), F(3, 2), F(0)))
+        # A null space of dimension zero: no exact vector, and nothing compensated.
+        slanted = ((1.0, 1.0), (-1.0, -(1.0 + 1e-10)))
+        evidence = _verify_certificate((), (), slanted, (1.0, 0.0), [], [1.0, 1.0], 2)
+        self.assertEqual(evidence.verification, "compensated")
+        self.assertLess(evidence.box_radius, 1e11)
 
     def test_nonlinear_infeasibility_is_only_suspected(self) -> None:
         """x^2 + 1 <= 0 has no linear certificate: suspected, not certified."""
@@ -732,7 +793,12 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(o["jacobian_rank"], 0)
         self.assertTrue(o["stationarity_for_any_multiplier"])
         r = minimize_interior_point(mi28(), (1.0,))
+        # The status is converged (c = x^2 <= tolerance holds at |x| ~ 1e-4), and
+        # the result says that LICQ fails, so the point is only sqrt(tol)-accurate.
+        self.assertEqual(r.status, "converged")
+        self.assertIn("LICQ fails", r.message)
         self.assertAlmostEqual(r.x[0], float(o["x"]), delta=2e-4)
+        self.assertGreater(abs(r.x[0]), 1e-8)
         self.assertEqual(r.diagnostics.licq, "fails")
         self.assertLess(r.diagnostics.active_sigma_min, 1e-3)
         self.assertEqual(r.diagnostics.derivative_claim, "none")
@@ -820,15 +886,18 @@ class FixtureTests(unittest.TestCase):
         scaled = minimize_interior_point(tiny, (3.0,), constraint_scaling="row_norm")
         self.assertEqual(scaled.status, "converged")
         self.assertAlmostEqual(scaled.x[0], 1.0, delta=1e-5)
-        self.assertAlmostEqual(scaled.inequality_multipliers[0], 1e6, delta=1.0)
+        # The stopping rule guarantees |1 - 1e-6 nu| <= tolerance (stationarity).
+        self.assertAlmostEqual(scaled.inequality_multipliers[0], 1e6, delta=1.01e-2)
         self.assertEqual(scaled.diagnostics.row_norm_spread, 1.0)
         plain = minimize_interior_point(tiny, (3.0,))
         self.assertEqual(plain.status, "converged")
         self.assertAlmostEqual(plain.x[0], 1.0, delta=1e-6)
-        self.assertAlmostEqual(plain.inequality_multipliers[0], 1e6, delta=1.0)
+        self.assertAlmostEqual(plain.inequality_multipliers[0], 1e6, delta=1.01e-2)
         loose = minimize_interior_point(tiny, (3.0,), tolerance=1e-3)
         self.assertEqual(loose.status, "converged")
         self.assertGreater(abs(loose.x[0] - 1.0), 1.0)
+        # Stationarity decides the multiplier: |1 - 1e-6 nu| <= 1e-3.
+        self.assertAlmostEqual(loose.inequality_multipliers[0], 1e6, delta=1.01e3)
         self.assertLessEqual(loose.kkt.scaled_complementarity, 1e-3)
         self.assertGreater(loose.kkt.complementarity, 1.0)
         self.assertAlmostEqual(loose.kkt.complementarity_scale, 1e4, delta=1.0)
@@ -851,8 +920,11 @@ class FixtureTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 
-def random_qp(seed: int):
-    """Return integer data of a strictly convex QP that is feasible at x = 0."""
+def random_qp(seed: int, push: int = 1):
+    """Return integer data of a strictly convex QP that is feasible at x = 0.
+
+    ``push`` multiplies the linear term and drives the minimizer into the rows.
+    """
     rng = random.Random(seed)
     n = 3
     b_mat = [[rng.randint(-3, 3) for _ in range(n)] for _ in range(n)]
@@ -863,7 +935,7 @@ def random_qp(seed: int):
         ]
         for i in range(n)
     ]
-    q = [rng.randint(-8, 8) for _ in range(n)]
+    q = [push * rng.randint(-8, 8) for _ in range(n)]
     a_in = [[rng.randint(-3, 3) for _ in range(n)] for _ in range(4)]
     b_in = [rng.randint(1, 4) for _ in range(4)]
     a_eq = [[rng.randint(-2, 2) for _ in range(n)]]
@@ -951,6 +1023,54 @@ class QuadraticProgramEnumerationTests(unittest.TestCase):
             checked += 1
         self.assertEqual(checked, 20)
 
+    def test_instances_with_two_or_more_active_rows(self) -> None:
+        """Pushed instances have 2 or 3 active rows (and a degenerate pair)."""
+        checked = 0
+        counts = set()
+        for seed in range(200):
+            data = random_qp(seed, push=6)
+            exact = enumerate_qp(*data)
+            if not exact:
+                continue
+            x_exact, nu_exact, objective = exact[0]
+            active = sum(1 for v in nu_exact if v > 0)
+            if active < 2:
+                continue
+            result = minimize_interior_point(qp_problem(*data), (2.0, -3.0, 1.5))
+            self.assertEqual(result.status, "converged", seed)
+            for a, b in zip(result.x, x_exact, strict=True):
+                self.assertAlmostEqual(a, float(b), delta=2e-5, msg=seed)
+            # With three active rows the multipliers need not be unique: the
+            # returned ones are checked in exact arithmetic at the exact point.
+            h, q, a_eq, b_eq, a_in, b_in = data
+            grad = [
+                sum(F(h[i][j]) * x_exact[j] for j in range(3)) + F(q[i])
+                for i in range(3)
+            ]
+            g_exact = [
+                sum(F(a_in[i][j]) * x_exact[j] for j in range(3)) - F(b_in[i])
+                for i in range(4)
+            ]
+            stat, _, _, sign, comp = exact_residual(
+                grad,
+                a_eq,
+                result.equality_multipliers,
+                [0],
+                a_in,
+                result.inequality_multipliers,
+                g_exact,
+            )
+            self.assertLess(stat, F(1, 10**4), seed)
+            self.assertEqual(sign, 0, seed)
+            self.assertLess(comp, F(1, 10**4), seed)
+            self.assertAlmostEqual(result.value, float(objective), delta=2e-4, msg=seed)
+            counts.add(active)
+            checked += 1
+            if checked == 12:
+                break
+        self.assertEqual(checked, 12)
+        self.assertTrue(counts <= {2, 3, 4} and min(counts) >= 2)
+
     def test_some_instances_have_active_and_inactive_rows(self) -> None:
         """The random set exercises active and inactive rows (0 or 1 active row)."""
         active_counts = set()
@@ -958,6 +1078,255 @@ class QuadraticProgramEnumerationTests(unittest.TestCase):
             _, nu, _ = enumerate_qp(*random_qp(seed))[0]
             active_counts.add(sum(1 for v in nu if v > 0))
         self.assertEqual(active_counts, {0, 1})
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Stopping rule under row and objective scales, merit model, callbacks, records."""
+
+    @staticmethod
+    def small_row(e: float, scale: tuple[float, ...] | None = None):
+        """Min (x - 2)^2 subject to e (x - 1) <= 0: x = 1 and nu = 2 / e."""
+        return NonlinearProblem(
+            1,
+            lambda x: (x[0] - 2.0) ** 2,
+            lambda x: (2.0 * (x[0] - 2.0),),
+            hessian=lambda x: ((2.0,),),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (e * (x[0] - 1.0),),
+                jacobian=lambda x: ((e,),),
+                hessian=zero_hessian(1),
+                scale=scale,
+            ),
+        )
+
+    def test_divisors_use_the_multipliers_of_the_scaled_problem(self) -> None:
+        """At x = 0.99, nu = 1e11 of a 1e-12 row (scale 1e12) the residual is 1.92."""
+        problem = self.small_row(1e-12, scale=(1e12,))
+        r = nlp_kkt_residual(problem, (0.99,), (), (1e11,))
+        # Independent: grad = 2 (0.99 - 2) = -2.02, nu g' = 1e11 * 1e-12 = 0.1.
+        self.assertAlmostEqual(r.stationarity, 1.92, places=9)
+        # nu_hat = nu / t = 0.1, so s_d = 1 and nothing divides the residual away.
+        self.assertEqual(r.multiplier_scale, 1.0)
+        self.assertAlmostEqual(r.scaled_stationarity, 1.92, places=9)
+        self.assertGreater(r.max_scaled, 1.9)
+
+    def test_tiny_rows_never_converge_far_from_the_solution(self) -> None:
+        """E = 1e-12, 1e-11, 1e-10 with row_norm and with the block scale."""
+        for e, x0 in ((1e-12, 0.0), (1e-12, -3.0), (1e-11, 0.5), (1e-10, 0.0)):
+            for mode in ("row_norm", "block"):
+                scale = (1.0 / e,) if mode == "block" else None
+                problem = self.small_row(e, scale=scale)
+                r = minimize_interior_point(
+                    problem,
+                    (x0,),
+                    constraint_scaling="row_norm" if mode == "row_norm" else "none",
+                )
+                if r.status == "converged":
+                    self.assertAlmostEqual(r.x[0], 1.0, delta=1e-6, msg=(e, mode))
+                    nu = r.inequality_multipliers[0]
+                    self.assertAlmostEqual(nu * e, 2.0, delta=1e-6, msg=(e, mode))
+                    # Stationarity in the units of the problem is small as well.
+                    self.assertLess(r.kkt.stationarity, 1e-6)
+                else:
+                    self.assertNotEqual(r.status, "infeasible_certified")
+
+    def test_gradient_relative_bound_on_the_raw_stationarity(self) -> None:
+        """A raw residual as large as the gradient is not converged (huge nu)."""
+        problem = self.small_row(1e-12)
+        # nu = 1e11 (the solution has 2e12): raw stationarity 1.92 vs |grad| 2.02.
+        r = nlp_kkt_residual(problem, (0.99,), (), (1e11,))
+        self.assertGreater(r.scaled_stationarity_relative, 0.5)
+        self.assertGreater(r.max_scaled, 0.5)
+        # At the solution both vanish.
+        r = nlp_kkt_residual(problem, (1.0,), (), (2e12,))
+        self.assertLess(r.max_scaled, 1e-12)
+
+    def test_objective_scale_scales_every_component(self) -> None:
+        """Min 1e-10 (x - 2)^2 s.t. x <= 1: omega = 1e10 reaches x = 1."""
+
+        def build(omega: float) -> NonlinearProblem:
+            return NonlinearProblem(
+                1,
+                lambda x: 1e-10 * (x[0] - 2.0) ** 2,
+                lambda x: (2e-10 * (x[0] - 2.0),),
+                hessian=lambda x: ((2e-10,),),
+                upper=(1.0,),
+                objective_scale=omega,
+            )
+
+        r = minimize_interior_point(build(1e10), (-3.0,))
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[0], 1.0, delta=1e-6)
+        self.assertAlmostEqual(r.upper_multipliers[0], 2e-10, delta=1e-17)
+        # The scaled components carry omega: complementarity |nu g| omega.
+        point = nlp_kkt_residual(build(1e10), (0.5,), (), (), None, (2e-10,))
+        self.assertAlmostEqual(point.complementarity, 1e-10, delta=1e-20)
+        self.assertAlmostEqual(point.scaled_complementarity, 1.0, delta=1e-9)
+        self.assertGreater(point.max_scaled, 0.9)
+        unscaled = nlp_kkt_residual(build(1.0), (0.5,), (), (), None, (2e-10,))
+        self.assertLess(unscaled.max_scaled, 1e-8)
+        # Without the scale the stationarity test is vacuous and the message says so.
+        plain = minimize_interior_point(build(1.0), (-3.0,))
+        self.assertIn("objective_scale", plain.message)
+        self.assertGreater(abs(plain.x[0] - 1.0), 1.0)
+
+    def test_objective_scale_reaches_the_hessian(self) -> None:
+        """F = 1e6 (x - 2)^2 with omega = 1e-6: Newton needs omega W, not W."""
+        problem = NonlinearProblem(
+            1,
+            lambda x: 1e6 * (x[0] - 2.0) ** 2,
+            lambda x: (2e6 * (x[0] - 2.0),),
+            hessian=lambda x: ((2e6,),),
+            upper=(10.0,),
+            objective_scale=1e-6,
+        )
+        r = minimize_interior_point(problem, (0.0,), max_iterations=25)
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[0], 2.0, delta=1e-6)
+
+    def test_merit_model_is_not_clipped(self) -> None:
+        """A negative decrease of the linearised violation raises the model."""
+        from probstat.optimization.interior_point import _merit_model
+
+        self.assertEqual(_merit_model(-1.0, 2.0, -3.0), 5.0)
+        self.assertEqual(_merit_model(-1.0, 2.0, 0.5), -2.0)
+
+    def test_a_nonnegative_model_is_not_line_searched(self) -> None:
+        """A step whose merit model is not negative is a failed line search."""
+        from unittest import mock
+
+        with mock.patch(
+            "probstat.optimization.interior_point._merit_model", return_value=1.0
+        ):
+            r = minimize_interior_point(mi23(), (0.0,), max_iterations=20)
+        self.assertEqual(r.status, "stagnation")
+        self.assertEqual(r.dual_resets, 1)
+        self.assertEqual(r.accepted_steps, 0)
+        self.assertTrue(all(rec.trials == 0 and not rec.accepted for rec in r.history))
+        self.assertIn("no descent", r.message)
+
+    def test_hessian_callback_domain_error_is_a_failed_evaluation(self) -> None:
+        """log(x - 0.5) in the Hessian at x = 0 gives nonfinite, not a crash."""
+        problem = NonlinearProblem(
+            1,
+            lambda x: (x[0] - 2.0) ** 2,
+            lambda x: (2.0 * (x[0] - 2.0),),
+            hessian=lambda x: ((2.0 + 0.0 * math.log(x[0] - 0.5),),),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] - 1.0,),
+                jacobian=lambda x: ((1.0,),),
+                hessian=zero_hessian(1),
+            ),
+        )
+        r = minimize_interior_point(problem, (0.0,))
+        self.assertEqual(r.status, "nonfinite")
+        self.assertFalse(r.converged)
+        self.assertEqual(r.counts.failures, 1)
+        with self.assertRaises(NLPEvaluationError):
+            problem.lagrangian_hessian((0.0,), (), (1.0,))
+
+    def test_result_record_conventions(self) -> None:
+        """Short stop_reason labels, a Euclidean gradient_norm, the row scales."""
+        r = minimize_interior_point(mi24(), (0.0, 0.0))
+        self.assertEqual((r.status, r.stop_reason), ("converged", "kkt"))
+        lam = r.equality_multipliers[0]
+        expected = math.hypot(2.0 * r.x[0] + lam, 2.0 * r.x[1] + lam)
+        self.assertAlmostEqual(r.gradient_norm, expected, places=14)
+        self.assertLessEqual(
+            r.gradient_norm, math.sqrt(2.0) * r.kkt.stationarity + 1e-300
+        )
+        self.assertEqual(
+            minimize_interior_point(mi25(), (0.0, 0.5), max_iterations=2).stop_reason,
+            "max_iterations",
+        )
+        self.assertEqual(
+            minimize_interior_point(mi27(), (0.5,)).stop_reason, "certificate"
+        )
+        self.assertEqual(
+            minimize_interior_point(
+                NonlinearProblem(1, lambda x: x[0], lambda x: (1.0,)), (0.0,)
+            ).stop_reason,
+            "unsupported",
+        )
+        self.assertIn(r.diagnostics.licq, ("holds", "fails"))
+
+    def test_row_scales_of_a_result_reproduce_its_kkt_record(self) -> None:
+        """nlp_kkt_residual with the returned row scales equals result.kkt."""
+        tiny = tiny_row(1e-6)
+        r = minimize_interior_point(tiny, (3.0,), constraint_scaling="row_norm")
+        self.assertEqual(r.inequality_scales, (1e6,))
+        again = nlp_kkt_residual(
+            tiny,
+            r.x,
+            r.equality_multipliers,
+            r.inequality_multipliers,
+            r.lower_multipliers,
+            r.upper_multipliers,
+            equality_scales=r.equality_scales,
+            inequality_scales=r.inequality_scales,
+        )
+        self.assertEqual(repr(again), repr(r.kkt))
+        default = nlp_kkt_residual(tiny, r.x, (), r.inequality_multipliers, None, None)
+        # The default scales divide by s_d = 1e4 (nu = 1e6), the returned ones by 1.
+        self.assertEqual(again.multiplier_scale, 1.0)
+        self.assertAlmostEqual(default.multiplier_scale, 1e4, delta=1.0)
+        with self.assertRaises(ValueError):
+            nlp_kkt_residual(tiny, r.x, (), (1.0,), inequality_scales=(1.0, 1.0))
+
+    def test_dual_shift_only_for_a_rank_deficient_jacobian(self) -> None:
+        """Full-rank Jc and an indefinite Hessian: delta only; redundant rows: gamma."""
+        problem = NonlinearProblem(
+            2,
+            lambda x: -5.0 * x[0] ** 2 + 0.5 * x[1] ** 2,
+            lambda x: (-10.0 * x[0], x[1]),
+            hessian=lambda x: ((-10.0, 0.0), (0.0, 1.0)),
+            equality=ConstraintBlock(
+                "equality",
+                1,
+                lambda x: (x[0] + x[1] - 1.0,),
+                jacobian=lambda x: ((1.0, 1.0),),
+                hessian=zero_hessian(2),
+                linear=True,
+            ),
+            lower=(-3.0, -3.0),
+            upper=(3.0, 3.0),
+        )
+        r = minimize_interior_point(problem, (0.0, 1.0))
+        self.assertEqual(r.status, "converged")
+        self.assertGreater(r.diagnostics.max_primal_shift, 0.0)
+        self.assertEqual(r.diagnostics.max_dual_shift, 0.0)
+        self.assertTrue(all(rec.dual_shift == 0.0 for rec in r.history))
+        redundant = minimize_interior_point(mi30(), (0.5, 0.5))
+        self.assertGreater(redundant.diagnostics.max_dual_shift, 0.0)
+
+    def test_a_saddle_is_a_first_order_point_and_says_so(self) -> None:
+        """Min -x1 x2 on x1^2 + 4 x2^2 <= 8 from the saddle (0, 0)."""
+        problem = NonlinearProblem(
+            2,
+            lambda x: -x[0] * x[1],
+            lambda x: (-x[1], -x[0]),
+            hessian=lambda x: ((0.0, -1.0), (-1.0, 0.0)),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] ** 2 + 4.0 * x[1] ** 2 - 8.0,),
+                jacobian=lambda x: ((2.0 * x[0], 8.0 * x[1]),),
+                hessian=lambda x, w: ((2.0 * w[0], 0.0), (0.0, 8.0 * w[0])),
+            ),
+        )
+        r = minimize_interior_point(problem, (0.0, 0.0))
+        self.assertEqual(r.status, "converged")
+        self.assertIn("first-order", r.message)
+        self.assertIn("no second-order", r.message)
+        # The point (0, 0) has f = 0, worse than the KKT points (+-2, +-1), f = -2,
+        # and the Hessian of the Lagrangian there (nu = 0) is indefinite.
+        self.assertLess(abs(r.value), 1e-6)
+        self.assertLess(-2.0, r.value)
+        self.assertLess(r.inequality_multipliers[0], 1e-6)
 
 
 # ---------------------------------------------------------------------------
@@ -1181,7 +1550,8 @@ class FailureSemanticsTests(unittest.TestCase):
         )
         r = minimize_interior_point(problem, (0.5,))
         self.assertEqual(r.status, "converged")
-        self.assertAlmostEqual(abs(r.x[0]), 2.0, delta=1e-6) if r.x[0] > 0 else None
+        self.assertAlmostEqual(r.x[0], 2.0, delta=1e-6)
+        self.assertEqual(r.diagnostics.max_dual_shift, 0.0)
         self.assertGreater(r.diagnostics.max_primal_shift, 0.0)
         self.assertGreater(r.diagnostics.regularization_events, 0)
         self.assertTrue(any(rec.primal_shift > 0 for rec in r.history))
