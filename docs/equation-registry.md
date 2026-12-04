@@ -25027,6 +25027,33 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
 - Code: `inverse.qoi_covariance.qoi_low_rank_covariance`.
 - Source: derived here (ADR-0362) from [EQ-INV-LG-007] and the spectral decomposition of `K'K`; the derivation is in the ADR.
 
+### EQ-INV-GOAL-001 — Gauss-Newton Hessian and the posterior variance of a linear goal
+
+`H = J' Gamma^-1 J + C0^-1`, `Var(c'm | y) = c' H^-1 c`.
+
+- Domain: `J` is `m x n`; `Gamma` (`m x m`) and `C0` (`n x n`) are symmetric positive definite; `c` has length `n`. `H` is applied by one product with `J`, one solve with `Gamma`, one product with `J'` and one solve (or precision product) with `C0`; it is symmetric positive definite.
+- Meaning: the posterior covariance of a linear Gaussian problem is `H^-1`, so the goal variance is exact for a linear forward map. For a nonlinear forward map with `J = G'(m)` at the linearization point it is the Gauss-Newton Laplace approximation, not the exact posterior variance. The value `4.4` of `c = (1, 2)` with `G = I`, `C0 = diag(4, 9)`, `Gamma = I` is a check.
+- Code: `inverse.goal_posterior.GaussNewtonOperator`, `inverse.goal_posterior.goal_posterior_covariance`.
+- Source: classical (Gaussian conditioning, Gauss-Newton Hessian of the least-squares misfit), not read for this entry; related: [EQ-INV-LG-003].
+
+### EQ-INV-GOAL-002 — A posteriori interval of the goal variance from a Krylov iterate
+
+`c'H^-1 c = c'x + x'r + r'H^-1 r`, `r = c - H x`, `0 <= r'H^-1 r <= min(r'C0 r, ||r||^2 / ell)`, `ell <= lambda_min(H)`.
+
+- Domain: `x` any vector, `r` its exact residual; `H = J' Gamma^-1 J + C0^-1` with `Gamma` symmetric positive definite and `J'` the adjoint of `J` (then `J' Gamma^-1 J` is positive semidefinite and `C0^-1 <= H`); `ell > 0`. The part `r'C0 r` needs only an application of the prior covariance; `ell` is automatic for a diagonal prior covariance (`1/max_i C0_ii`, with a few ulps of safety) or a diagonal prior precision (its smallest entry), or supplied by the caller.
+- Meaning: expanding `c = H x + r` gives the identity exactly, for any `x` and any solver, since `H^-1 H = I` and `H` is symmetric. The last term is nonnegative because `H` is positive definite, and `H^-1 <= C0` (Loewner order, from `H >= C0^-1`) and `||H^-1|| <= 1/ell` bound it. The goal variance therefore lies in `[c'x + x'r, c'x + x'r + q]` with `q` the minimum of the available parts: a one-sided interval whose width is quadratic in `||r||`. For conjugate gradients from `x_0 = 0` in exact arithmetic `x'r = 0` and `r'H^-1 r = c'H^-1 c - c'x`. The bound holds in exact arithmetic of the final residual evaluation; the rounding of that evaluation is not bounded. It is labelled `residual_library_covariance` when it rests on library covariance classes and `residual_caller_ell` when a caller-supplied `ell` entered the minimum; the adjoint property of the Jacobian is not checked by the bound (a symmetry probe of `H` refuses a visibly wrong transpose).
+- Code: `inverse.goal_posterior.goal_posterior_covariance`.
+- Source: derived here (ADR-0424); the Loewner-order and eigenvalue steps are classical, not read.
+
+### EQ-INV-GOAL-003 — Low-rank goal variance and its truncation bound
+
+`v_lr = c' C0 c - sum_{k<=r} lambda_k/(1+lambda_k) (v_k' P' c)^2`, `0 <= v_lr - c' H^-1 c <= lambda_r/(1+lambda_r) ||(I - V_r V_r') P' c||^2`.
+
+- Domain: `C0 = P P'`, `K = Gamma^-1/2 J P`, `(lambda_k, v_k)` the leading eigenpairs of `K'K`; the upper bound needs the retained pairs to be the exact leading eigenpairs.
+- Meaning: the goal case (`q = 1`) of [EQ-INV-LG-007] and [EQ-INV-LG-011]. The bound is reported with the smallest retained eigenvalue and the largest eigenpair residual; small residuals do not establish that the pairs are the leading ones, so the bound is labelled as not certified.
+- Code: `inverse.goal_posterior.goal_posterior_covariance`.
+- Source: [EQ-INV-LG-007], [EQ-INV-LG-011].
+
 ### EQ-INV-PDE-001 — Conservative finite-volume diffusion system
 
 `-(k u')' = q` on `(0, L)`, `u(0) = u_L`, `u(L) = u_R`; `h = L/n`; face
