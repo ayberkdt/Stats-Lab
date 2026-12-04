@@ -33,6 +33,7 @@ from _documentation import (
     REPOSITORY_ROOT,
     code_blocks,
     documented_files,
+    literal_prefix,
     run_document,
 )
 from test_learning_paths import heading_anchors
@@ -279,6 +280,22 @@ class DocumentationContractTests(unittest.TestCase):
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
+
+    def test_infinite_values_in_comments_are_checked(self) -> None:
+        """A quoted ``inf`` or ``-inf`` is a checked value, not prose.
+
+        ``inf`` is a name for :func:`ast.literal_eval`, so before this check a
+        comment such as ``# -inf`` was skipped and a stale claim passed.
+
+        References:
+            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+
+        """
+        self.assertEqual(literal_prefix("-inf"), "-1e999")
+        self.assertEqual(literal_prefix("inf (no upper bound)"), "1e999")
+        self.assertEqual(literal_prefix("-inf, as before"), "-1e999")
+        self.assertIsNone(literal_prefix("inference only"))
+        self.assertIsNone(literal_prefix("infinite"))
 
     def test_exemptions_are_rare_and_justified(self) -> None:
         """At most a few blocks are skipped, each with a stated reason.

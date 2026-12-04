@@ -56,7 +56,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). The ODE sensitivity is forward (tangent) only; there is no reverse sweep or checkpointing. |
 | Q10 dynamic likelihood and quantization derivatives | proposed | — |
 | Q11 matrix-free posterior and goal design | proposed | — |
-| Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of nine distribution families against stored mpmath references, with SciPy beside them (ADR-0349). R, GTC and OpenTURNS are not installed. |
+| Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
 | Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Sequential stopping, adaptive importance sampling, MCMC and multilevel estimators are open. |
 | Q15–Q18 real-data manifests and slices | deferred | each data set needs a download and a provenance record |
@@ -189,14 +189,15 @@ one BLAS, one well-conditioned family).
 
 ### Tail parity of distribution functions (ADR-0349)
 
-Status: verified for the comparison; the shortfalls it found are open.
+Status: verified for the comparison; the `log_cdf` and `log_sf` shortfalls
+it found are repaired by ADR-0352 (below).
 
 - 1943 records in nine families, three or four regimes each, tail masses
   1e-12, 1e-300, 1e-320, 1e-400 and 1e-1000, inverses at six levels with a
   stored residual. The generator output is byte-identical between runs.
 - 103 records fall below their declared minimum, all `log_cdf` or `log_sf`
   (67 `-inf`, 36 with 4.8 to 9.0 digits).
-- Not covered: the other families, further regimes, a repair.
+- Not covered: the other families, further regimes.
 
 ### Block executor (ADR-0350)
 
@@ -227,6 +228,28 @@ Status: verified for the cases listed; partial against the full scope.
 - Not covered: sequential stopping, adaptive importance sampling, MCMC,
   multilevel estimators, probabilities below 1e-3, more than one sample size.
 
+### Log-probabilities in the far tails (ADR-0352)
+
+Status: verified for the 19 families of the tail-parity data and the
+large-parameter cases below; the listed limits keep the old value.
+
+- Bitwise: 5049 `log_cdf` and `log_sf` values at probabilities of at least
+  1e-280 are unchanged; an independent review compared 22,712 further random
+  records with the same result (only `isf(1.0)` of the exponential and
+  Rayleigh laws changed sign, as intended).
+- Tail parity: 173 records were below their declared minimum with the old
+  code (103 in the first nine families, 70 in the ten new ones); 4 remain,
+  none of them a `log_cdf` or `log_sf` value (Cauchy `log_pdf` at scale
+  1e-300; negative binomial (1000, 0.5) `pmf` at 11.7 and 11.8 digits).
+- Large parameters against 50-digit mpmath: Poisson means up to 1e11,
+  binomial `n` up to 1e9, negative binomial `r` from 1 to 1e6: at least 13.8
+  digits; the jump at the switch is at most 3 ulp for the count laws.
+- 37 tests in the two test files; 9 of them fail on the first, rejected
+  version of the change.
+- Not covered: Student t with `nu > 1e7` where `t^2 < 1e-4 nu`, gamma shapes
+  near 1e-300 at small `x`, a gamma rate of 1e300 (12.6 digits, older code),
+  the speed at gamma shape 1e12 (about 0.2 s per call).
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -237,6 +260,9 @@ Status: verified for the cases listed; partial against the full scope.
 | `design.design_information` refuses zero readings while `calibration_information_gain` accepts them | open |
 | The small-object collision probability is about 0.25 percent above the exact value in AF-11, and its reported error estimate equals that excess | recorded, not a defect of the documented approximation |
 | The Gaussian-process golden test in `tests/test_hot_path_equivalence.py` is pinned to the Windows C runtime of the recording interpreter; it skips on Linux and fails on Windows under the uv build of Python 3.11.15 at `724d313f` | open; GitHub CI (Linux) is unaffected |
-| `log_cdf` and `log_sf` return `-inf`, or lose most digits in the subnormal band, where the probability underflows but its logarithm is an ordinary double (103 records in nine families, the same defect in seven more) | open; known shortfalls in `tests/test_distribution_tail_parity.py` (ADR-0349) |
+| `log_cdf` and `log_sf` return `-inf`, or lose most digits in the subnormal band, where the probability underflows but its logarithm is an ordinary double (103 records in nine families, the same defect in seven more) | fixed (ADR-0352) except the limits listed under ADR-0352 above |
 | Markov absorption on a chain whose escape is spread over many transient states (100 states, each left with probability 1.6e-16) is accepted and returns 1.441 | documented (ADR-0348); the pivot floor does not detect it; unchanged from earlier versions |
 | `cusum_arl_ar1(0.5, 12.0, phi=0.3, n_states=2, n_z=2, quad=8)` returns a negative run length (-57.73) on a coarse grid it accepts | open (ADR-0348) |
+| `Beta(a, 1).sf` with a shape below about 1e-8 loses digits by cancellation; at `a = 1e-20` it returns 0 or about 1e-16 where the exact value is near 1e-20 (`Beta(1e-20, 1).sf(0.1)` gives 1.1e-16, exact 2.3e-20) | open |
+| `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
+| The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |

@@ -2307,7 +2307,7 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
-### Added (engineering infrastructure, ADR-0342 to ADR-0351)
+### Added (engineering infrastructure, ADR-0342 to ADR-0352)
 
 - **Independent acceptance fixtures** (ADR-0342).
   `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
@@ -2442,6 +2442,26 @@ the mathematics re-derived.
   probabilities (Markov absorption and first passage, discounted policy
   evaluation, the run-length chains of the monitors) keep the old floor, so
   they refuse exactly what they refused before (ADR-0348).
+
+- **`log_cdf` and `log_sf` in the far tails** (ADR-0352). Where the
+  probability underflows (below about 1e-308) or is subnormal while its
+  logarithm is an ordinary double, `log_cdf` and `log_sf` of the exponential,
+  Weibull, Rayleigh, Pareto, generalized Pareto, Gumbel, logistic, geometric,
+  Cauchy, lognormal, gamma, chi-square, beta, F, Student t, Poisson, binomial
+  and negative binomial laws returned `-inf` or kept a few digits
+  (`Exponential(1.0).log_sf(1000.0)` was `-inf`, exact -1000;
+  `Poisson(1000.0).log_cdf(0)` was `-inf`). Below a probability of 1e-280 they
+  now evaluate the logarithm directly: cumulative-hazard forms, closed forms,
+  and the series and continued fractions of the incomplete gamma and beta
+  functions with the prefactor in log space, which also serve the count laws.
+  Above that probability the values are unchanged bit for bit, and where a
+  routine fails, or is not used, the old value is returned. Student t with
+  `nu > 1e7` near the centre keeps the old route. `Exponential.isf(1.0)` and
+  `Rayleigh.isf(1.0)` return `0.0` instead of `-0.0`. The tail-parity data
+  covers ten more families (3278 records in 19 families).
+- The documentation checker skipped a quoted `inf` or `-inf`, because
+  `ast.literal_eval` reads `inf` as a name, so a stale claim such as
+  `# -inf` passed unchecked. Such values are now compared like other numbers.
 
 ### Changed (engineering infrastructure)
 

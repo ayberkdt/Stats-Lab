@@ -1000,8 +1000,8 @@ fixed-step RK4 and of an event time, a one-sided exact binomial bound,
 two-phase importance sampling, a linear Gaussian model with source-graph
 errors that never forms the dense covariance, reuse of a dense factorization
 with a backward-error report, tail checks of distribution functions against
-stored high-precision references, a reproducible block executor, and coverage
-checks of Monte Carlo intervals.
+stored high-precision references, log-probabilities in the far tails, a
+reproducible block executor, and coverage checks of Monte Carlo intervals.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

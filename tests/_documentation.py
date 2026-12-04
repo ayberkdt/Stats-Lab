@@ -63,6 +63,7 @@ NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?(?![
 NUMBER_TEXT = re.compile(r"[-+]?(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?")
 HORIZONTAL_SPACE = re.compile(r"[ \t]+")
 LITERAL_END = frozenset(" \t,;")
+INFINITY_TEXT = re.compile(r"([+-]?)inf(?=$|[ \t,;])")
 CHECKED_LANGUAGE = "python"
 OUTPUT_LANGUAGE = "text"
 
@@ -157,13 +158,19 @@ def literal_prefix(comment: str) -> str | None:
         comment: Comment text without the ``#``.
 
     Returns:
-        Source of the literal, or ``None`` when the comment is prose.
+        Source of the literal, or ``None`` when the comment is prose. A
+        leading ``inf`` or ``-inf`` is returned as ``1e999`` or ``-1e999``.
 
     References:
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
     text = comment.strip()
+    infinity = INFINITY_TEXT.match(text)
+    if infinity is not None:
+        # ``inf`` is a name, not a literal; ``1e999`` is the literal that
+        # evaluates to the same float, so the claim is still checked.
+        return infinity.group(1) + "1e999"
     for end in range(len(text), 0, -1):
         if end < len(text) and text[end] not in LITERAL_END:
             continue

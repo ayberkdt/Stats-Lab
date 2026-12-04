@@ -6,7 +6,8 @@ how to get derivatives without forming full Jacobians, how to differentiate
 through a solve or an event, and how to work with a structured Gaussian source
 model without building dense matrices. It then covers reuse of a dense
 factorization, checks of distribution functions in the far tails, a
-reproducible block executor, and coverage checks of Monte Carlo intervals.
+reproducible block executor, coverage checks of Monte Carlo intervals, and
+log-probabilities in the far tails.
 Every API it introduces is experimental. The progress of the work is recorded in the
 [engineering-infrastructure ledger](../research/engineering-infrastructure-progress.md).
 
@@ -476,8 +477,8 @@ the entry 100 above the diagonal is never read.
 
 A tail probability of 1e-300 or a logarithm of -2302 is only trustworthy if it
 was compared with a value computed to many more digits than a double holds.
-`tests/data/distribution_tail_oracles.json` keeps such references for nine
-families: for each, three or four parameter regimes, and the density,
+`tests/data/distribution_tail_oracles.json` keeps 3278 such references for
+19 families: for each, two to four parameter regimes, and the density,
 distribution function, survival function, their logarithms and the two
 inverses, at points in the bulk and at tail masses of 1e-12, 1e-300, 1e-320,
 1e-400 and 1e-1000 on both sides.
@@ -495,12 +496,9 @@ Two facts follow from the numbers. In the upper tail the survival function
 must be used, because `1 - cdf` is exactly zero once the probability falls
 below about 1e-16. And a probability that underflows to zero is not a
 probability of zero: the logarithm of the underflowed value is still an
-ordinary double. The normal law keeps that logarithm (`log_sf(40.0)` is
--804.608). The exponential, Weibull, gamma, lognormal, beta, Student t,
-binomial and Poisson laws return minus infinity there, or a value with only a
-few correct digits in the subnormal band. The test lists these as known
-shortfalls. A closed form such as `-rate * x` gives the right value in the
-exponential case.
+ordinary double. The first run of the comparison found 103 `log_cdf` and
+`log_sf` values in nine families that returned minus infinity there, or kept
+only a few digits in the subnormal band. Section 11 describes the repair.
 
 ```python
 import math
@@ -515,11 +513,8 @@ Normal(0.0, 1.0).sf(10.0)  # 7.61985e-24
 Normal(0.0, 1.0).isf(1e-300)  # 37.0471
 Normal(0.0, 1.0).sf(40.0)  # 0.0
 Normal(0.0, 1.0).log_sf(40.0)  # -804.608
-Exponential(1.0).log_sf(1000.0)  # -inf
 Poisson(1000.0).log_pmf(0)  # -1000.0
-Poisson(1000.0).log_cdf(0)  # -inf
 Binomial(1000, 0.999).log_pmf(0)  # -6907.76
-Binomial(1000, 0.999).log_cdf(0)  # -inf
 ```
 
 ## 9. Indexed block streams and a resumable block executor
@@ -614,6 +609,86 @@ wilson_score_interval(0, 1000).upper  # 0.00382676
 The coverages quoted above come from
 `benchmarks/results/stochastic-calibration-validation-summary.json`.
 
+## 11. Log-probabilities in the far tails
+
+A probability below about 1e-308 is not a double, but its logarithm is: a tail
+mass of 1e-1000 has the logarithm -2302.6. Once the probability computed by
+the ordinary route falls below 1e-280, `log_cdf` and `log_sf` work with
+logarithms from start to end. Above that threshold they return exactly what
+they returned before, bit for bit.
+
+The route depends on the law:
+
+- Exponential, Weibull, Rayleigh, Pareto, generalized Pareto and geometric:
+  the tail is a cumulative hazard `H`, formed as a logarithm, so it may be
+  below the smallest subnormal number. Then `log S = -H` and
+  `log F = log(-expm1(-H))`, which is `log H` when `H` is tiny.
+- Gumbel and logistic: closed forms (`-exp(-w)` and softplus). Cauchy: the
+  tail falls like `1 / (pi |z|)`. Lognormal: the normal law.
+- Gamma and chi-square: the series of the lower incomplete gamma function and
+  the continued fraction of the upper one, with the factor
+  `x^a e^-x / Gamma(a)` kept as a logarithm.
+- Beta, F and Student t: the continued fraction of the incomplete beta
+  function. For Student t the variable `w = nu / (nu + z^2)` is kept as
+  `log w`, because `w` itself underflows near `|z| = 1e200`.
+- Poisson, binomial and negative binomial: the tail is an incomplete function
+  (`F(k) = Q(k + 1, lambda)` for Poisson, `I_(1-p)(n - k, k + 1)` for the
+  binomial, `I_p(r, k + 1)` for the negative binomial), evaluated by the same
+  routines.
+
+A routine that fails, or that is not used at a point, leaves the old value;
+the change adds no exception. The values were compared with 50-digit mpmath
+references in `tests/data/distribution_tail_oracles.json` and, where one
+exists, with a closed form: the survival function of the gamma law with shape
+3 is `e^-x (1 + x + x^2/2)`, whose logarithm at `x = 1000` is
+`-1000 + log 501001`.
+
+```python
+import math
+
+from probstat.distributions import (
+    Beta,
+    Binomial,
+    Cauchy,
+    ChiSquare,
+    Exponential,
+    Gamma,
+    Geometric,
+    Poisson,
+    Rayleigh,
+    StudentT,
+    Weibull,
+)
+
+Exponential(1.0).log_sf(1000.0)  # -1000.0
+Exponential(1.0).log_sf(744.0)  # -744.0
+Weibull(2.0, 1.0).log_sf(40.0)  # -1600.0
+Rayleigh(1.0).log_cdf(1e-200)  # -921.727
+Gamma(3.0, 1.0).log_sf(1000.0)  # -986.876
+-1000.0 + math.log(501001.0)  # -986.876
+Gamma(3.0, 1.0).log_cdf(1e-150)  # -1037.96
+ChiSquare(4.0).log_sf(2000.0)  # -993.091
+Beta(2.0, 3.0).log_cdf(1e-200)  # -919.242
+StudentT(3.0).log_sf(1e100)  # -690.678
+Poisson(1000.0).log_cdf(0)  # -1000.0
+Poisson(1000.0).log_cdf(100)  # -672.859
+Binomial(1000, 0.999).log_cdf(0)  # -6907.76
+Binomial(1000, 0.5).log_sf(999)  # -693.147
+Geometric(1e-300).log_cdf(1)  # -690.082
+Cauchy(0.0, 1e-300).log_cdf(-1.0)  # -691.92
+Exponential(1.0).isf(1.0)  # 0.0
+```
+
+The repair leaves a few gaps. Student t with `nu > 1e7` keeps the old route
+where `t^2 < 1e-4 nu`, because the continued fraction loses digits there;
+`StudentT(1e10).log_sf(40.0)` is still minus infinity. A gamma law with a
+shape near 1e-300 keeps minus infinity at some points. The beta survival
+function with a shape below about 1e-8 already loses digits before the
+threshold is reached: `Beta(1e-20, 1).sf(0.1)` returns 1.1e-16 where the exact
+value is 2.3e-20, so its logarithm is wrong as well. At very large parameters
+the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took between 0.18 and
+0.25 s on one machine.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -676,9 +751,9 @@ The coverages quoted above come from
   AF-13 fixture it gives 1/20 instead of 1/10.
 - Never compute an upper-tail probability as `1 - cdf(x)`: it is exactly zero
   for tail masses below about 1e-16, while `sf(x)` keeps its digits.
-- A zero from `pdf`, `cdf` or `sf` may be underflow, not an exact zero. Ask
-  for the logarithm, and check it against a closed form or `log_pmf` where one
-  exists: several laws return minus infinity there (section 8).
+- A zero from `pdf`, `cdf` or `sf` may be underflow, not an exact zero. Do
+  not take the logarithm of `cdf` or `sf` yourself in a far tail; ask the law
+  for `log_cdf` or `log_sf` (section 11). Check the gaps listed there.
 - A checkpoint of `run_blocks` is rewritten in full for every block, so its
   cost grows with the square of the block count: 250, 500, 1000 and 2000
   blocks took 0.54, 1.25, 4.35 and 14.28 s in one run. Keep it to a few
