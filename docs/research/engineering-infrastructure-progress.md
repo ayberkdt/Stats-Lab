@@ -47,7 +47,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q00 baseline audit | verified | the baseline section above |
 | Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. There is no registry beyond the test modules. |
 | Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348), and so is the batch Gaussian log density with one factorization (ADR-0358). The two designated benchmark environments are open. |
-| Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). The sparse and matrix-free solvers of the specification are open. |
+| Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). A stochastic Lanczos log-determinant with a separately reported truncation indicator, an audit of the trace estimator and an opt-in true-residual check in conjugate gradients are verified (ADR-0363). Preconditioned, deflated and variance-reduced estimators are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). There is no recorded campaign report with provenance. |
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). A mergeable log-weight accumulator, a counted non-finite policy and a bounded-memory benchmark are verified (ADR-0354). Minimum and maximum, model-call counters and persisted accumulator state are open. |
@@ -561,6 +561,41 @@ Status: verified for linear and Gauss–Newton posteriors (experimental).
   comparisons, differentiable design, preconditioners other than the prior,
   and a bound for approximate eigenpairs.
 
+### Stochastic Lanczos log-determinant and trace-estimator audit (ADR-0363)
+
+Status: verified for what is listed (experimental); partial against the whole
+specification section.
+
+- Covered:
+  - stochastic Lanczos quadrature with Rademacher probes from a recorded seed,
+    the standard error over probes, the counts, a truncation indicator and the
+    refusals;
+  - exact closed-form checks: the Laplacian trace `2n` and determinant
+    `n + 1`, a low-rank-plus-identity and a diagonal operator, and the
+    per-probe `z' log(M) z` from the cosine eigenvectors;
+  - the tridiagonal quadrature against the dense `symmetric_eigen` on 120
+    random tridiagonals (graded, clustered, deflating);
+  - an audit of `hutchinson_trace` at `n = 10, 100, 1000` with Wilson
+    coverage and error slopes against the number of probes;
+  - an audit of `conjugate_gradient`: the true-residual check, the curvature
+    check, a manufactured Laplacian solution against the condition-number
+    bound, and a drift example. `conjugate_gradient` and `lanczos_eigenpairs`
+    give bit-identical results to c9a281a4 in 180 comparisons.
+- Benchmark, one machine (validation partition, 4 min 17 s, 18 rows): the
+  standard error is calibrated at 16 and 64 probes and 4 to 28 percent low at
+  4 probes. Failures recorded: the new estimator on `lap-1000` with 20 steps
+  (coverage 0.083 at 64 probes, mean error 30.1, mean truncation indicator
+  34.1) and on `lap-100` (0.915); `hutchinson_trace` on `lowrank-1000`
+  (0.867 at 64 probes, 60 replicates; the cause is not investigated). The
+  stored results come from the first quadrature routine; six replicates
+  recomputed with the current one differ by at most 6.3e-12.
+- 26 tests; Windows (3.12, 3.11) and Docker (3.12).
+- Not covered: a rigorous truncation bound; preconditioning, deflation,
+  variance reduction (Hutch++) and Gaussian probes; operators beyond
+  `n = 1000`; reorthogonalization in the benchmark sweep. A Lanczos breakdown
+  is not raised, since the probe's quadrature is then exact; a negative
+  eigenvalue in the invariant subspace is still caught by the Ritz check.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -584,3 +619,5 @@ Status: verified for linear and Gauss–Newton posteriors (experimental).
 | `standardized_double_double` returns NaN when `(x - mu) / sigma` overflows | open; worked around inside the log-bin-mass kernel (ADR-0357) |
 | `foundations.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
 | `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |
+| `linalg.conjugate_gradient` declared convergence from the recursive residual alone, so for `diag((i + 1)^5)`, `i < 40`, tolerance `1e-13` it reported `"residual_tolerance"` with a true relative residual of `1.3e-13` | opt-in `verify_residual` added (ADR-0363); the default is unchanged |
+| The module docstring of `linalg/krylov.py` says "Experimental (added in 0.28)" while its names carry the stable label | open |

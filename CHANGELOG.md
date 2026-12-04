@@ -2554,6 +2554,30 @@ the mathematics re-derived.
     bound of its excess over the exact one, valid when the retained pairs are
     the leading eigenpairs ([EQ-INV-LG-010], [EQ-INV-LG-011]).
   - The benchmark is `benchmarks/qoi_covariance.py`.
+- **Stochastic Lanczos log-determinant and a trace-estimator audit**
+  (experimental, ADR-0363).
+  - `linalg.stochastic_lanczos_logdet` and `linalg.LogDetEstimate` (module
+    `linalg.stochastic_quadrature`): the log-determinant of an SPD operator
+    from Rademacher probes and Lanczos quadrature, with the standard error over
+    probes, the number of probes and steps, the operator applications and a
+    separately reported truncation indicator (the change between `m` and
+    `m // 2` steps on the same probes; a diagnostic, not a bound). A
+    non-positive or numerically zero Ritz value or a non-finite coefficient
+    raises. EQ-LINALG-KRY-010 records the method as classical and not read.
+  - `linalg.conjugate_gradient` gained two keyword-only options, both off by
+    default so that every existing result is bit identical:
+    `verify_residual` confirms the stopping test against the true residual
+    `b - M x` and restarts from it when the recursive residual had drifted
+    (new stop reason `"stagnation"`, a heuristic signal that returns the best
+    checked iterate), and `raise_on_breakdown` raises at a non-positive
+    curvature.
+  - `benchmarks/trace_logdet.py` with stored results measures the coverage of
+    `estimate +/- 2 SE` and the error against the number of probes of
+    `hutchinson_trace` and the new estimator on a diagonal, a Dirichlet
+    Laplacian and a low-rank-plus-identity operator at `n = 10, 100, 1000`.
+    The new estimator covers 0.08 on the Laplacian at `n = 1000` with 20 steps
+    and 64 probes, because of the quadrature truncation; the 4-probe intervals
+    of both estimators cover 68 to 90 percent.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
@@ -2635,6 +2659,12 @@ the mathematics re-derived.
   `LogWeightAccumulator` were listed without the experimental marker in
   `docs/api-reference.md`. Their label now comes from the module that defines
   them (ADR-0361).
+
+- `linalg.conjugate_gradient` declared convergence from the recursive
+  residual alone: for `diag((i + 1)^5)`, `i < 40`, `b = 1`, tolerance `1e-13`
+  it stopped with `"residual_tolerance"` while the true residual was `1.3e-13`
+  relative to `||b||`, above the tolerance. The default is unchanged so that
+  no result moves; the check is `verify_residual=True` (ADR-0363).
 
 ### Changed (engineering infrastructure)
 

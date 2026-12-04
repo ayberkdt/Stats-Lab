@@ -1347,6 +1347,89 @@ eigenvalue of `K'K` is zero, while the bound, built from `lambda_1` alone, is
 about 1 s in `benchmarks/results/qoi_covariance.json` and allocated about 2 MB
 at peak, against 128 MB for one `n x n` array of floats.
 
+## 22. Traces and log-determinants of large SPD operators
+
+A symmetric positive-definite operator `M` that is available only as a product
+`v -> M v` has a trace and a log-determinant that cannot be read off a
+factorization. `hutchinson_trace` averages `z'Mz` over Rademacher probes `z`.
+`stochastic_lanczos_logdet` (module `linalg.stochastic_quadrature`,
+experimental) uses `log det(M) = tr(log M) = E[z' log(M) z]`
+and approximates each `z' log(M) z` by `m` steps of the Lanczos recurrence
+started at `z / sqrt(n)`: the eigenvalues of the tridiagonal matrix are the
+nodes and the squared first components of its eigenvectors the weights of a
+Gauss rule (the method is classical; it was not read here). Both estimators
+return the mean over the probes and its standard error, the standard
+deviation of the per-probe values over `sqrt(s)`. That standard error covers
+the probe sampling only. For the log-determinant the quadrature has a second
+error, from truncating at `m` steps, which the standard error does not
+contain. The result therefore reports it apart, as the change between `m`
+and `m // 2` steps on the same probes (`truncation_indicator`). It is a
+diagnostic and not a bound: on `tridiag(-1, 2, -1)` with `n = 1000` and 20
+steps the indicator is about 34 and the mean error 30, while the standard
+error says 9 and 64-probe intervals cover the exact `log(1001)` in 8 percent
+of the replicates. With `steps = n` each probe value equals `z' log(M) z`
+exactly (rounding aside) and the indicator is small. An operator that is not
+positive definite is refused when a Ritz value is not positive or is
+numerically zero; the check sees only the Krylov space of the probes, so it
+detects and does not certify. `conjugate_gradient` can now confirm its stopping
+test against the true residual (`verify_residual=True`): in rounding
+arithmetic the recursive residual can fall below the tolerance while
+`b - M x` is above it, and a verified run then replaces the residual,
+restarts and continues. When two successive checks show no decrease of the
+true residual it stops with `"stagnation"` and returns the checked iterate
+with the smallest true residual; that usually means the tolerance is below
+the attainable accuracy, but it is a heuristic and not a proof. `raise_on_breakdown=True` raises at a
+non-positive curvature instead of returning `"breakdown"`. Defaults are
+unchanged.
+
+```python
+import math
+
+from probstat.linalg import (
+    CallbackOperator,
+    conjugate_gradient,
+    hutchinson_trace,
+    stochastic_lanczos_logdet,
+)
+
+
+def laplacian(n):
+    def apply(v):
+        return tuple(
+            2 * v[i] - (v[i - 1] if i else 0) - (v[i + 1] if i < n - 1 else 0)
+            for i in range(n)
+        )
+
+    return CallbackOperator((n, n), apply, apply)
+
+
+op = laplacian(100)
+trace = hutchinson_trace(op, probes=64, seed=1)
+trace.estimate  # 202.562
+trace.standard_error  # 2.62749
+slq = stochastic_lanczos_logdet(op, probes=64, steps=20, seed=1)
+math.log(101)  # 4.61512
+slq.estimate  # 6.30566
+slq.standard_error  # 2.85987
+slq.truncation_indicator  # 2.566
+slq.counts.forward  # 1280
+full = stochastic_lanczos_logdet(op, probes=64, steps=100, seed=1)
+full.estimate  # 5.3057
+full.truncation_indicator  # 0.0487692
+diag = CallbackOperator(
+    (40, 40),
+    lambda v: tuple((i + 1) ** 5 * x for i, x in enumerate(v)),
+    lambda v: v,
+)
+plain = conjugate_gradient(diag, [1.0] * 40, tolerance=1e-13, max_iterations=800)
+checked = conjugate_gradient(
+    diag, [1.0] * 40, tolerance=1e-13, max_iterations=800, verify_residual=True
+)
+plain.true_residual_norm > 1e-13 * math.sqrt(40)  # True
+checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
+(plain.iterations, checked.iterations)  # (195, 196)
+```
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -1544,3 +1627,14 @@ at peak, against 128 MB for one `n x n` array of floats.
   repeated eigenvalue, and the bound is then exceeded.
 - `DiagonalCovariance` takes variances, not standard deviations. A standard
   deviation in its place changes the noise and therefore the QoI variances.
+- The standard error of `stochastic_lanczos_logdet` is the sampling error of
+  the probe mean. It does not contain the Lanczos truncation: on an
+  ill-conditioned operator with few steps the interval `estimate +/- 2 SE`
+  can miss the exact value in most replicates (Laplacian, `n = 1000`, 20
+  steps: coverage 0.08 at 64 probes). Read `truncation_indicator`, raise
+  `steps`, and treat a large indicator as a warning, not as a bound.
+- A recursive-residual stopping test can declare `"residual_tolerance"` while
+  the true residual `b - M x` is above the tolerance (condition number near
+  `1e8` and tolerance `1e-13`). Use `verify_residual=True` when the answer is
+  used downstream; a `"stagnation"` stop is a heuristic signal that the
+  tolerance may be below the attainable accuracy.
