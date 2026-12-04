@@ -24221,6 +24221,17 @@ every `k`-subset with EQ-DES-LIN-001..004.
 - Code: `design.linear_optimal.exhaustive_linear_design`.
 - Source: [REF-ALEXANDERIAN-2021].
 
+### EQ-DES-GSEL-001 — Greedy sensor selection for a weighted QoI variance
+
+`J(S) = sum_i w_i (G C_S G')_ii`, `C_S = P (I + K_S'K_S)^-1 P'`, `K_S = W_S A_S P`; step `t` adds `j* = argmin_{j not in S} J(S + {j})`, ties to the lowest index.
+
+- Domain: `A` is `N x n` (row `j` is candidate sensor `j`), noise variances `s_j^2 > 0` independent, `w_i >= 0` with at least one positive, `J(empty) > 0`; `1 <= budget <= N`.
+- Accuracy: derived here (ADR-0371) from the entry bound of [EQ-INV-LG-010]: every diagonal entry of `G C_S G'` errs by at most `10 tol (G C0 G')_ii`, so every computed `J` errs by at most `e = 10 tol sum_i w_i (G C0 G')_ii`. A step with margin (runner-up `J` minus winner `J`) above `2 e` has the exact minimiser among the evaluated candidates as its winner; a best gain not above `2 e` is not taken.
+- Rank-one identity: derived here (ADR-0371). With `C = C_S`, `u = G C a`, `d = a' C a` for a candidate row `a` of noise variance `s^2`, the Sherman-Morrison update of [EQ-DES-LIN-006] gives `G C_(S+j) G' = G C_S G' - u u' / (s^2 + d)` and the decrease `sum_i w_i u_i^2 / (s^2 + d)`. It is tested against recomputation; the routine recomputes, because `u` and `d` by the QoI route take `q + 1` solves per candidate against `q`.
+- Meaning: each candidate evaluation is one call of the matrix-free QoI covariance (`q` conjugate-gradient solves, no `n x n` array); greedy is not optimal in general and the gap to `exhaustive_linear_design` is exhibited in the tests.
+- Code: `design.goal_sensor_selection.greedy_goal_sensor_design`.
+- Source: [EQ-INV-LG-010], [EQ-DES-LIN-004], [EQ-DES-LIN-006]; the accuracy bound and the identity are derived here.
+
 ### EQ-INV-BENCH-001 — Benchmark data generation and the inverse-crime flag
 
 `y = b + e`, `e_i ~ N(0, s^2)` iid with `s = rho ||b|| / sqrt(m)` (not

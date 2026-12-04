@@ -563,6 +563,10 @@ from .frequency_information import (
     multisine_input,
     rank_input_spectra,
 )
+from .goal_sensor_selection import (
+    GoalSensorDesignResult,
+    greedy_goal_sensor_design,
+)
 from .heteroscedastic_information import (
     HeteroscedasticDesign,
     HeteroscedasticInformation,
@@ -1386,6 +1390,8 @@ __all__ = [
     "exhaustive_linear_design",
     "greedy_linear_design",
     "linear_design_criteria",
+    "GoalSensorDesignResult",
+    "greedy_goal_sensor_design",
     "ApproximateDesign",
     "Basis",
     "BayesianDesignProblem",

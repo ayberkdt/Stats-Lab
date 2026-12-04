@@ -663,6 +663,7 @@
    "GoalGain": {"kind": "class", "signature": "(gain, jacobian, prior_covariance, posterior_covariance, target_noise, runs)", "stability": "experimental"},
    "GoalGainEstimate": {"kind": "class", "signature": "(value, standard_error, outer, inner, target_noise)", "stability": "experimental"},
    "GoalOrientedDesign": {"kind": "class", "signature": "(design, variance, initial_variance, d_design, d_variance, variance_ratio, d_efficiency, same_design, passes, swaps, converged)", "stability": "experimental"},
+   "GoalSensorDesignResult": {"kind": "class", "signature": "(indices, values, gains, initial_value, weights, covariance, prior_covariance, candidate_values, margins, value_error_bound, resolved, stop_reason, tolerance, candidate_count, evaluations, step_evaluations, solves, step_solves, cg_iterations, precision_applications, step_precision_applications, max_relative_residual, forward_counts, factor_counts, qoi_counts, dimension)", "stability": "experimental"},
    "GraecoLatinAnova": {"kind": "class", "signature": "(n, grand_mean, latin_labels, greek_labels, latin_means, greek_means, ss_rows, ss_columns, ss_latin, ss_greek, ss_error, ss_total, df_effect, df_error, f_latin, p_latin, f_greek, p_greek)", "stability": "experimental"},
    "GraecoLatinCount": {"kind": "class", "signature": "(order, cells, distinct_pairs, min_multiplicity, max_multiplicity, latin_rows, latin_columns, exactly_once)", "stability": "experimental"},
    "GraecoLatinPlan": {"kind": "class", "signature": "(latin, greek, latin_labels, greek_labels, record)", "stability": "experimental"},
@@ -1043,6 +1044,7 @@
    "graeco_latin_square_search": {"kind": "function", "signature": "(order, *, seed=0, max_squares=10, node_budget=2000000)", "stability": "experimental"},
    "grapa_bet": {"kind": "function", "signature": "(previous, m_t, c=0.75)", "stability": "experimental"},
    "greedy_design": {"kind": "function", "signature": "(problem, candidates, size, *, baseline=(), allow_repeats=True, method='laplace', samples=32, outer=1000, inner=200, reuse_samples=True, seed=0)", "stability": "experimental"},
+   "greedy_goal_sensor_design": {"kind": "function", "signature": "(operator, noise_variances, *, prior_factor, qoi, budget, weights=None, candidates=None, tolerance=1e-10, max_iterations=None)", "stability": "experimental"},
    "greedy_linear_design": {"kind": "function", "signature": "(candidate_rows, noise_variances, *, prior_covariance, budget, costs=None, criterion='d', goal=None, allow_repeats=False, gain_per_cost=False)", "stability": "experimental"},
    "greedy_nonlinear_design": {"kind": "function", "signature": "(model, candidates, size, *, method='laplace', samples=300, inner=50, allow_repeats=False, seed=0)", "stability": "experimental"},
    "greedy_operator_a_design": {"kind": "function", "signature": "(candidate_rows, noise_variances, *, prior, size, probes=30, seed=0, cg_tolerance=1e-10, allow_repeats=False)", "stability": "experimental"},
@@ -6565,6 +6567,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6488,
+ "public_names": 6490,
  "schema": 1
 }
