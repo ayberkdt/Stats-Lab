@@ -428,6 +428,40 @@ class RefusalTest(unittest.TestCase):
                 qoi=((1.0, 0.0),),
             )
 
+    def test_a_scaled_transpose_gives_a_wrong_matrix_without_an_error(self) -> None:
+        """Documents a limit: rmatvec = 2 A' keeps I + 2 K'K SPD, so nothing raises.
+
+        The exact matrix is (I + A'A)^-1 = [[4, -1], [-1, 6]] / 23 (Fractions);
+        the call returns (I + 2 A'A)^-1 instead. ``linalg.adjoint_test`` is the
+        check that catches the faulty pair.
+        """
+        a = ((2.0, 1.0), (0.0, 1.0), (1.0, -1.0))
+
+        def forward(v):
+            """Return A v."""
+            return [sum(r * x for r, x in zip(row, v, strict=True)) for row in a]
+
+        def doubled_transpose(u):
+            """Return 2 A' u (wrong by a factor 2)."""
+            return [2.0 * sum(a[i][j] * u[i] for i in range(3)) for j in range(2)]
+
+        wrong = linalg.CallbackOperator((3, 2), forward, doubled_transpose)
+        result = inverse.qoi_posterior_covariance(
+            wrong,
+            noise=linalg.DiagonalCovariance([1.0] * 3),
+            prior_factor=linalg.DiagonalCovariance([1.0, 1.0]),
+            qoi=((1.0, 0.0), (0.0, 1.0)),
+        )
+        exact = [[Q(4, 23), Q(-1, 23)], [Q(-1, 23), Q(6, 23)]]
+        self.assertGreater(
+            abs(result.latent_covariance[0][0] - float(exact[0][0])), 0.05
+        )
+        # (I + 2 A'A)^-1 = [[7, -2], [-2, 11]] / 73 (A'A = [[5, 1], [1, 3]]).
+        self.assertAlmostEqual(result.latent_covariance[0][0], 7 / 73, delta=1e-8)
+        self.assertFalse(
+            linalg.adjoint_test(wrong, (1.0, 2.0), (1.0, -1.0, 0.5)).passed
+        )
+
     def test_an_exhausted_iteration_budget_is_refused(self) -> None:
         """One iteration cannot solve a 6-dimensional system; no matrix is returned."""
         with self.assertRaisesRegex(ValueError, "no convergence"):
@@ -666,6 +700,19 @@ class LowRankRouteTest(unittest.TestCase):
         self.assertEqual(low.qoi_counts.transpose, 3)
         self.assertEqual(low.factor_counts.transpose, 3)
 
+    def test_a_lis_of_several_jacobians_is_refused(self) -> None:
+        """An averaged Hessian is not the Hessian of one posterior."""
+        lis = inverse.matrix_free_lis(
+            [small_dense_a(), small_dense_a()],
+            noise=small_arguments()["noise"],
+            prior_factor=small_arguments()["prior_factor"],
+            threshold=1.0,
+            method="lanczos",
+        )
+        self.assertEqual(lis.point_count, 2)
+        with self.assertRaisesRegex(ValueError, "several Jacobians"):
+            inverse.qoi_low_rank_covariance(lis, qoi=self.g)
+
     def test_refusals(self) -> None:
         """Wrong type, undecided LIS, rank zero, q = 0 and a dimension mismatch."""
         with self.assertRaises(TypeError):
@@ -689,6 +736,61 @@ class LowRankRouteTest(unittest.TestCase):
             inverse.qoi_low_rank_covariance(
                 dataclasses.replace(lis, rank=0), qoi=self.g
             )
+
+
+class LeadingPairsAssumptionTest(unittest.TestCase):
+    """The bound needs the LEADING eigenpairs; small residuals do not show it."""
+
+    def test_lanczos_that_misses_a_repeated_eigenvalue_exceeds_the_bound(self) -> None:
+        """Eigenvalues (5, 5, 0.9^k): Lanczos keeps one 5, the bound is exceeded.
+
+        With identity noise and prior, A = diag(sqrt(d)) and K'K = diag(d); the
+        exact posterior variance of x_i is 1/(1 + d_i), a closed form.
+        """
+        n = 60
+        d = [5.0, 5.0] + [0.9**k for k in range(n - 2)]
+        a = tuple(
+            tuple(math.sqrt(d[i]) if i == j else 0.0 for j in range(n))
+            for i in range(n)
+        )
+        unit = linalg.DiagonalCovariance([1.0] * n)
+        g = tuple(tuple(float(i == j) for j in range(n)) for i in range(2))
+        post = inverse.low_rank_posterior(
+            a,
+            (0.0,) * n,
+            noise=unit,
+            prior_factor=unit,
+            rank=2,
+            method="lanczos",
+            oversampling=10,
+        )
+        low = inverse.qoi_low_rank_covariance(post, qoi=g)
+        # The second retained eigenvalue is near 1, not 5: a copy of 5 was missed.
+        self.assertLess(low.smallest_retained_eigenvalue, 1.5)
+        # Yet the residuals are small, so they do not certify the bound.
+        self.assertLess(low.max_residual_norm, 1e-2)
+        exact = 1.0 / 6.0
+        excess = low.latent_covariance[1][1] - exact
+        self.assertGreater(excess, low.variance_error_bound[1] + 0.1)
+
+    def test_the_documents_state_the_assumption(self) -> None:
+        """The docstrings, the equation record and the ADR name the leading pairs."""
+        from pathlib import Path
+
+        for text in (
+            qoi_covariance.__doc__,
+            inverse.qoi_low_rank_covariance.__doc__,
+            inverse.QoILowRankCovariance.__doc__,
+        ):
+            self.assertIn("leading", text or "")
+        root = Path(__file__).resolve().parents[1]
+        registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
+        start = registry.index("### EQ-INV-LG-011")
+        self.assertIn("leading eigenpairs", registry[start : start + 2500])
+        adr = next((root / "docs" / "adr").glob("ADR-0362-*.md"))
+        text = adr.read_text(encoding="utf-8")
+        self.assertIn("small residual does not", text)
+        self.assertNotIn("holds only up to their residuals", text)
 
 
 # ---------------------------------------------------------------------------

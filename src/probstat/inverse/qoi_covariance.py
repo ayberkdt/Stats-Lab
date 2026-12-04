@@ -25,7 +25,18 @@ Two routes are provided:
   exceeds the exact one by a positive semidefinite error that is bounded by
   ``lambda_r/(1+lambda_r)`` times the part of ``B`` outside the retained
   subspace [EQ-INV-LG-011]. The bound is reported with the rank and the
-  smallest retained eigenvalue.
+  smallest retained eigenvalue. It needs the retained pairs to be the LEADING
+  eigenpairs; small eigenpair residuals do not establish that (a Lanczos run
+  can miss a repeated eigenvalue), and no bound for approximate pairs is
+  derived.
+
+Accuracy of the exact route (derived here): the stopping rule gives a true
+residual ``||r_i|| <= 10 tol ||b_i||`` for solve ``i``. Because every
+eigenvalue of ``I + K'K`` is at least one, an entry of the returned matrix
+differs from the exact one by at most ``10 tol sqrt(C0_ii C0_jj)``, where
+``C0 = G C0 G'`` is the prior covariance of the quantities (``prior_covariance``
+of the result). Relative to a small posterior entry the error can be larger,
+by up to ``1 + lambda_max(K'K)``.
 
 Either route can add a new-observation noise covariance, which turns the
 latent covariance ``G C_post G'`` into the predicted measurement covariance
@@ -240,8 +251,10 @@ def qoi_posterior_covariance(
         TypeError: If an argument has the wrong type.
         ValueError: If dimensions disagree, ``q = 0``, the tolerance is not
             positive, a CG solve stops on a non-positive curvature (the
-            precision is not positive definite, for example because the
-            transpose of ``A`` is not its adjoint), does not converge within
+            precision is not positive definite; a transpose that is not the
+            adjoint of ``A`` can cause this but not always, so check an
+            operator pair with :func:`probstat.linalg.adjoint_test`), does
+            not converge within
             the iteration cap, or fails the true-residual check (true
             relative residual above ten times ``tolerance``).
 
@@ -354,11 +367,14 @@ class QoILowRankCovariance:
         error_bound_matrix: ``tau B'(I - V V')B`` (``q x q``). If the retained
             pairs are the exact leading eigenpairs of ``K'K``, then
             ``0 <= (low-rank) - (exact) <= error_bound_matrix`` in the
-            positive semidefinite order [EQ-INV-LG-011].
+            positive semidefinite order [EQ-INV-LG-011]. This is not
+            established for approximate pairs, even with small residuals.
         variance_error_bound: The diagonal of ``error_bound_matrix``: an upper
             bound of the excess of each low-rank variance over the exact one.
         max_residual_norm: Largest residual norm of the retained eigenpairs
-            (the bound assumes exact pairs; a large value voids it).
+            (a diagnostic only: a small value does NOT certify the bound,
+            which needs the retained pairs to be the leading ones; Lanczos
+            can miss a repeated eigenvalue with small residuals).
         qoi_counts: Forward and transpose applications of ``G``.
         factor_counts: Forward and transpose applications of ``P``.
 
@@ -397,7 +413,9 @@ def qoi_low_rank_covariance(
     The low-rank matrix keeps the prior variance in the omitted directions, so
     for exact leading eigenpairs it is an upper bound of the exact matrix:
     ``0 <= C_lr - C <= tau B'(I - V V')B`` with ``tau = lambda_r/(1+lambda_r)``
-    (derived here, [EQ-INV-LG-011]).
+    (derived here, [EQ-INV-LG-011]). This needs the retained pairs to be the
+    leading eigenpairs; small residuals do not show that, and no bound for
+    approximate pairs is derived.
 
     Args:
         posterior: A :class:`LowRankGaussianPosterior` or a converged
@@ -412,7 +430,9 @@ def qoi_low_rank_covariance(
     Raises:
         TypeError: If an argument has the wrong type.
         ValueError: If dimensions disagree, ``q = 0``, a ``MatrixFreeLIS`` is
-            not converged or retains no direction.
+            not converged, retains no direction or was built from more than
+            one Jacobian (its Hessian is then an average, not the Hessian of
+            one posterior).
 
     References:
         [EQ-INV-LG-007], [EQ-INV-LG-011].
@@ -426,6 +446,11 @@ def qoi_low_rank_covariance(
     elif isinstance(posterior, MatrixFreeLIS):
         if not posterior.converged:
             raise ValueError("the LIS rank is not decided; do not use it as is")
+        if posterior.point_count != 1:
+            raise ValueError(
+                "a MatrixFreeLIS of several Jacobians averages their Hessians "
+                "and is not the posterior of one linearized problem"
+            )
         count = posterior.rank
         values = posterior.eigenvalues[:count]
         vectors = posterior.basis

@@ -58,16 +58,31 @@ change reuses it (`_whitened_operator`, `_require_noise`,
    `0 <= Sigma_lr - Sigma <= tau (I - V V')` in the positive semidefinite
    order, and congruence with `B` gives
    `0 <= C_lr - C <= tau B'(I - V V')B`. The diagonal of the right side is
-   reported as `variance_error_bound`. For eigenpairs from an iterative solver
-   the statement holds only up to their residuals; the result carries
-   `max_residual_norm` and the docstring says so.
+   reported as `variance_error_bound`. The statement
+   needs the retained pairs to be the leading eigenpairs. For pairs from an
+   iterative solver it is not established, and a small residual does not
+   establish it: a residual shows that a pair is close to some eigenpair, not
+   that no larger eigenvalue was missed, and Lanczos from one start vector can
+   miss a repeated one (counterexample in the tests: eigenvalues 5, 5, 0.9^k,
+   rank 2, excess 0.788 against a reported bound of 0.473, residual 6.7e-4).
+   No bound for approximate pairs is derived. `max_residual_norm` is reported
+   as a diagnostic, not as a certificate.
+   **Accuracy of the exact route (derived here).** Solve `i` stops with true
+   residual `||r_i|| <= 10 tol ||b_i||`. The error of `w_i` is `H^-1 r_i` with
+   `H = I + K'K >= I`, so `|Delta C_ij| = |b_j' H^-1 r_i| <= ||b_j|| ||r_i||
+   <= 10 tol sqrt(C0_ii C0_jj)` with `C0 = G C0 G'`, the reported prior
+   covariance. Relative to a small posterior entry the error can be larger,
+   by up to `1 + lambda_max(K'K)`.
 4. **Refusals.** `q = 0`, a `qoi` whose width differs from `n`, noise or prior
    dimensions that disagree, a non-positive or non-finite tolerance, a
    `new_noise` of the wrong size or not positive definite, a CG solve that stops
-   on a non-positive curvature (which is what a wrong adjoint produces), does
+   on a non-positive curvature (a wrong adjoint can produce this; a transpose scaled by 2 gives an SPD
+   precision and a wrong matrix without any error, so check an operator pair
+   with `linalg.adjoint_test`), does
    not converge, or whose true relative residual exceeds ten times the
-   tolerance. A `MatrixFreeLIS` that is not converged or retains no direction is
-   refused for the low-rank route (the bound needs `lambda_rho`). No unconverged
+   tolerance. A `MatrixFreeLIS` that is not converged, retains no direction or was built
+   from more than one Jacobian (`point_count > 1`, an averaged Hessian that is
+   not one posterior) is refused for the low-rank route (the bound needs `lambda_rho`). No unconverged
    value is returned.
 
 New names are experimental. Not covered: nonlinear posteriors beyond
@@ -113,8 +128,11 @@ Commands run from the worktree with `PYTHONPATH="src;tests"`:
   error` is positive semidefinite; at rank 6 the matrix equals the exact one.
 - Larger case (`n = 1000`, `m = 40`, `q = 4`, Brownian prior, Gaussian blur):
   the operators are wrapped in a sentinel that raises when a unit vector is
-  applied, so any materialization fails; the sentinel is shown to fire on
-  `linalg.materialize`. Four solves took 56, 53, 53 and 51 iterations and
+  applied. It catches exact unit-vector probes of `A` and `P` (so of
+  `I + K'K`), not scaled or random probes or dense lists built another way; it
+  is shown to fire on `linalg.materialize`. The evidence for memory is the
+  `tracemalloc` peak of the benchmark (2.08e6 bytes at `n = 4000` against
+  1.28e8 for one `n x n` float array), which is not a test. Four solves took 56, 53, 53 and 51 iterations and
   221 applications of `I + K'K` in the benchmark; ranks 8, 16 and 24 give
   excess variances inside their bounds and shrinking with the rank.
 - Mutations of the new module, each run against the test file: halving `tau`

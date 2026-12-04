@@ -23965,6 +23965,7 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
 `Cov(G x | y) = B' (I + K'K)^-1 B`, `B = P' G'`, `K = W A P`; column `i` of `(I + K'K)^-1 B` solves `(I + K'K) w_i = P' g_i`, `g_i` the `i`-th row of `G`.
 
 - Domain: `G` is `q x n` with `q >= 1`; `P` is `n x r` with `C0 = P P'` (rank deficient allowed); `W = Gamma^-1/2`. The predicted measurement covariance of `q` new readings is `Cov(G x | y) + R_new`.
+- Accuracy: derived here; the stopping rule gives `||r_i|| <= 10 tol ||b_i||` and `I + K'K >= I`, so an entry errs by at most `10 tol sqrt(C0_ii C0_jj)` with `C0 = G C0 G'`; relative to a small posterior entry the error can be larger.
 - Meaning: the `q x q` matrix follows from the whitened posterior covariance `(I + K'K)^-1` of [EQ-INV-LG-003] by `x = mu + P z` and the rule `Cov(G x) = G Cov(x) G'`. `I + K'K` has all eigenvalues at least one, so conjugate gradients converge without a preconditioner; the cost is `q` solves and no `n x n` array.
 - Code: `inverse.qoi_covariance.qoi_posterior_covariance`.
 - Source: [EQ-INV-LG-003]; linear map of a Gaussian covariance, classical, not read for this entry.
@@ -23974,7 +23975,7 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
 `C_lr - C = B' (sum_{k>r} s_k v_k v_k') B`, `s_k = lambda_k/(1+lambda_k)`; `0 <= C_lr - C <= tau B' (I - V_r V_r') B` with `tau = lambda_r/(1+lambda_r)`.
 
 - Domain: `V_r` holds the exact leading `r` orthonormal eigenvectors of `K'K` with eigenvalues `lambda_1 >= ... >= lambda_r >= 0`; `C_lr = B'B - B' V_r diag(s) V_r' B` is the low-rank matrix of [EQ-INV-LG-007].
-- Meaning: the low-rank QoI covariance is an upper bound of the exact one in the positive semidefinite order, and the excess is bounded by `tau` times the part of `B` outside the retained subspace. The bound holds for approximate eigenpairs only up to their residuals. The omitted `lambda_k` are at most `lambda_r`, so it can be loose when the omitted spectrum is far below `lambda_r`.
+- Meaning: the low-rank QoI covariance is an upper bound of the exact one in the positive semidefinite order, and the excess is bounded by `tau` times the part of `B` outside the retained subspace. It needs the retained pairs to be the leading eigenpairs; small residuals do not establish that (Lanczos can miss a repeated eigenvalue), and no bound for approximate pairs is derived. The omitted `lambda_k` are at most `lambda_r`, so it can be loose when the omitted spectrum is far below `lambda_r`.
 - Code: `inverse.qoi_covariance.qoi_low_rank_covariance`.
 - Source: derived here (ADR-0362) from [EQ-INV-LG-007] and the spectral decomposition of `K'K`; the derivation is in the ADR.
 
