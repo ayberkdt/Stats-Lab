@@ -573,7 +573,7 @@ class RefusalTests(Base):
     def test_file_changed_between_the_two_reads_is_refused(self) -> None:
         """The second verified read catches a change after the first."""
         manifest = self.manifest()
-        real_read = campaign_data_module.read_dataset_csv
+        real_read = campaign_data_module.read_dataset_table
         changed = self.text.replace("3.10", "3.11").encode()
 
         def change_then_read(*args: Any, **kw: Any) -> Any:
@@ -582,7 +582,7 @@ class RefusalTests(Base):
             return real_read(*args, **kw)
 
         with mock.patch.object(
-            campaign_data_module, "read_dataset_csv", change_then_read
+            campaign_data_module, "read_dataset_table", change_then_read
         ):
             self.assert_refused(manifest, "read: ")
 
@@ -1256,7 +1256,7 @@ class ReviewFixTests(Base):
         """Offer the manifest while a step raises ``error``; return the manifest.
 
         Args:
-            target: ``"verify"``, ``"read_verified"`` or ``"read_dataset_csv"``.
+            target: ``"verify"``, ``"read_verified"`` or ``"read_dataset_table"``.
             error: The operating-system error to raise.
 
         References:
@@ -1269,7 +1269,7 @@ class ReviewFixTests(Base):
             """Raise the error as the file system would."""
             raise error
 
-        if target == "read_dataset_csv":
+        if target == "read_dataset_table":
             patcher = mock.patch.object(campaign_data_module, target, boom)
         else:
             patcher = mock.patch.object(DatasetManifest, target, boom)
@@ -1282,7 +1282,7 @@ class ReviewFixTests(Base):
         names = tuple({getpass.getuser(), Path.home().name})
         private = [str(self.root), self._tmp.name, str(self.root.resolve())]
         path = str(self.root / "raw.csv")
-        for target in ("verify", "read_verified", "read_dataset_csv"):
+        for target in ("verify", "read_verified", "read_dataset_table"):
             for error in (
                 PermissionError(13, "Permission denied", path),
                 FileNotFoundError(2, "No such file", path),

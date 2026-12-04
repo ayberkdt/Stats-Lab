@@ -25,11 +25,21 @@ A report never calls simulated or analytic-benchmark data real data, and
 ``claim="real_data"`` raises :class:`DataClaimError` unless every ingested
 batch carries the label ``real_data``.
 
-Not covered: file formats other than comma-separated text with a decimal
-point and no units row, compressed files, downloads, unit conversion and
-time-scale conversion.
+The file may be comma-separated, tab-separated or JSON Lines text; the
+manifest declares which in its ``parser`` field (see
+:func:`~probstat.measurement.read_dataset_table`, ADR-0381). All three go
+through the same checks, the same table reader and the same record. The raw
+text is stored as received. For tab-separated text and JSON Lines the
+indication reader, which reads comma text, is handed the same cells written
+as comma text by :func:`~probstat.measurement.indication_csv_text`, a
+function of the stored bytes and the manifest, so it gives the same result
+when a record is replayed.
 
-Experimental (unreleased; ADR-0372).
+Not covered: file formats other than comma-separated, tab-separated and JSON
+Lines text with a decimal point and no units row or units line, compressed
+files, binary formats, downloads, unit conversion and time-scale conversion.
+
+Experimental (unreleased; ADR-0372, ADR-0381).
 
 References:
     [REF-NIST-FIPS-180-4], [REF-W3C-PROV-2013], [REF-PROBSTAT-REPORTING].
@@ -51,13 +61,19 @@ from probstat.foundations.evidence_records import canonical_json
 from probstat.measurement import (
     DATASET_LABELS,
     CsvFormat,
+    DatasetFormatError,
     DatasetManifest,
     IngestTable,
+    JsonlFormat,
     ResourceLimits,
     SplitDeclaration,
     assign_rows,
+    declared_text_format,
     derived_cache_key,
-    read_dataset_csv,
+    format_kind,
+    indication_csv_text,
+    read_dataset_table,
+    text_format_from_dict,
     verify_split_plan,
 )
 from probstat.measurement.records import REQUIRED_COLUMNS
@@ -70,6 +86,9 @@ __all__ = [
     "campaign_data_report_json",
     "campaign_data_report_markdown",
 ]
+
+TextFormat = CsvFormat | JsonlFormat
+"""The text formats a manifest-checked campaign file may have."""
 
 CAMPAIGN_DATA_REPORT_SCHEMA = "probstat.campaign_data_report/1"
 """Schema identifier written to every campaign data report."""
@@ -91,8 +110,8 @@ _LABEL_TEXT = {
 }
 _UNLABELLED = "unlabelled"
 _NOT_COVERED = (
-    "file formats other than comma-separated text with a decimal point and no "
-    "units row",
+    "file formats other than comma-separated, tab-separated and JSON Lines text "
+    "with a decimal point and no units row or units line",
     "compressed or archive files and downloads",
     "unit conversion and time-scale conversion",
     "authenticity of the source: a hash is an integrity check only",
@@ -127,8 +146,11 @@ class PreparedBatch:
     """Raw text and dataset record of one manifest-checked batch.
 
     Attributes:
-        raw_csv: The decoded bytes that were hashed and parsed.
+        raw_csv: The decoded bytes that were hashed and parsed (comma,
+            tab-separated or JSON Lines text, as received).
         dataset: Plain record stored under ``dataset`` in the ingest event.
+        indication_text: The same cells as comma text for the indication
+            reader; equal to ``raw_csv`` for comma-separated text.
 
     References:
         [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
@@ -137,6 +159,7 @@ class PreparedBatch:
 
     raw_csv: str
     dataset: dict[str, Any]
+    indication_text: str
 
 
 def _describe(error: Exception) -> str:
@@ -189,28 +212,37 @@ def _check_label(manifest: object) -> str:
     return label
 
 
-def _check_format(fmt: CsvFormat) -> None:
+def _check_format(fmt: TextFormat) -> None:
     """Refuse a text format that the stored raw text cannot replay.
 
-    The campaign stores the raw text and re-reads it with the indication
-    reader on resume, which expects commas, a decimal point and no units row.
+    The campaign stores the raw text and re-reads it on resume. Comma text
+    goes to the indication reader as it is; tab-separated text and JSON Lines
+    are first written as comma text by
+    :func:`~probstat.measurement.indication_csv_text`. A decimal comma and a
+    units row or units line are not replayed.
 
     Args:
         fmt: The text format.
 
     Raises:
-        ManifestIngestError: If the delimiter, decimal mark or units row
-            differ from that reader.
+        ManifestIngestError: If the format is not a comma or tab delimiter
+            with a decimal point, or JSON Lines, or it has a units row or
+            units line.
 
     References:
         [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
 
     """
-    if fmt.delimiter != "," or fmt.decimal != "." or fmt.units_row:
+    if isinstance(fmt, JsonlFormat):
+        bad = fmt.units_line
+    else:
+        bad = fmt.delimiter not in (",", "\t") or fmt.decimal != "." or fmt.units_row
+    if bad:
         raise ManifestIngestError(
             "format: a campaign replays its raw text through the indication "
-            "reader, so only comma-separated text with a decimal point and no "
-            "units row is accepted"
+            "reader, so only comma-separated or tab-separated text with a "
+            "decimal point, or JSON Lines, without a units row or units line, "
+            "is accepted"
         )
 
 
@@ -336,7 +368,7 @@ def build_dataset_record(
     manifest: DatasetManifest,
     table: IngestTable,
     raw: bytes,
-    fmt: CsvFormat,
+    fmt: TextFormat,
     *,
     campaign_config_sha256: str,
     plan_id: str,
@@ -400,7 +432,7 @@ def prepare_manifest_batch(
     root: str | Path,
     *,
     path: str | None,
-    format: CsvFormat | None,  # noqa: A002
+    format: TextFormat | None,  # noqa: A002
     limits: ResourceLimits | None,
     expected_digest: str | None,
     plan_id: str,
@@ -429,8 +461,9 @@ def prepare_manifest_batch(
         root: Data directory the manifest paths are relative to.
         path: Relative path of the file to ingest; may be ``None`` when the
             manifest lists one file.
-        format: Text format; defaults to commas with ``record_id`` as the
-            row identifier.
+        format: Text format; defaults to the one the manifest declares in its
+            ``parser`` (comma text if it declares none) with ``record_id``
+            as the row identifier.
         limits: Resource limits for reading.
         expected_digest: Manifest digest pinned from a trusted record, or
             ``None``; a different digest is refused.
@@ -475,7 +508,17 @@ def prepare_manifest_batch(
         raise ManifestIngestError(
             "verification: the manifest digest differs from the expected digest"
         )
-    fmt = format or CsvFormat(id_column="record_id")
+    if format is None:
+        kind = declared_text_format(manifest)
+        fmt: TextFormat = (
+            JsonlFormat(id_column="record_id")
+            if kind == "jsonl"
+            else CsvFormat.tsv(id_column="record_id")
+            if kind == "tsv"
+            else CsvFormat(id_column="record_id")
+        )
+    else:
+        fmt = format
     _check_format(fmt)
     _check_columns(manifest, schema, unit, reference_unit)
     bounds = limits or ResourceLimits()
@@ -488,7 +531,7 @@ def prepare_manifest_batch(
     except (ValueError, OSError) as error:
         raise ManifestIngestError(f"read: {_describe(error)}") from None
     try:
-        table = read_dataset_csv(
+        table = read_dataset_table(
             manifest,
             root,
             path,
@@ -497,12 +540,15 @@ def prepare_manifest_batch(
             on_invalid="refuse",
             on_duplicate="refuse",
         )
+    except DatasetFormatError as error:
+        raise ManifestIngestError(f"format: {error}") from None
     except (ValueError, OSError) as error:
         raise ManifestIngestError(f"read: {_describe(error)}") from None
     _check_row_units(table, manifest)
     try:
         text = raw.decode("utf-8")
-    except UnicodeDecodeError as error:
+        indication = indication_csv_text(raw, manifest, fmt, limits=bounds)
+    except ValueError as error:
         raise ManifestIngestError(f"read: {error}") from None
     dataset = build_dataset_record(
         manifest,
@@ -514,7 +560,7 @@ def prepare_manifest_batch(
         schema=schema,
     )
     dataset["expected_digest_pinned"] = expected_digest is not None
-    return PreparedBatch(text, dataset)
+    return PreparedBatch(text, dataset, indication)
 
 
 def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
@@ -538,14 +584,47 @@ def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
     return DatasetManifest.from_json(canonical_json(document))
 
 
+def indication_text(payload: Mapping[str, Any]) -> str:
+    """Return the text the indication reader parses for an ingest payload.
+
+    For raw text without a manifest and for a comma-separated file this is
+    the stored text itself, so those events read exactly as before. For
+    tab-separated text and JSON Lines it is the stored text written as comma
+    text by :func:`~probstat.measurement.indication_csv_text`, from the
+    manifest and the text format of the dataset record.
+
+    Args:
+        payload: Payload of an ``ingest`` event.
+
+    Returns:
+        The text.
+
+    Raises:
+        ValueError: If the stored dataset record is malformed or the stored
+            text does not read in its declared format.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    raw: str = payload["raw_csv"]
+    dataset = payload.get("dataset")
+    if dataset is None:
+        return raw
+    fmt = text_format_from_dict(dataset["csv_format"])
+    if format_kind(fmt) == "csv":
+        return raw
+    return indication_csv_text(raw.encode("utf-8"), manifest_from_record(dataset), fmt)
+
+
 def _table_from_text(
-    manifest: DatasetManifest, path: str, raw: bytes, fmt: CsvFormat
+    manifest: DatasetManifest, path: str, raw: bytes, fmt: TextFormat
 ) -> IngestTable:
     """Read stored bytes through the manifest reader, as at ingestion.
 
     The bytes are written under a temporary directory at the manifest path
-    and read with :func:`~probstat.measurement.read_dataset_csv`, so the same
-    reader that checked the file checks the stored text.
+    and read with :func:`~probstat.measurement.read_dataset_table`, so the
+    same reader that checked the file checks the stored text.
 
     Args:
         manifest: The rebuilt manifest.
@@ -572,7 +651,7 @@ def _table_from_text(
             target = Path(directory) / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
-            return read_dataset_csv(
+            return read_dataset_table(
                 manifest,
                 directory,
                 path,
@@ -634,14 +713,7 @@ def check_dataset_record(
     raw = payload["raw_csv"].encode("utf-8")
     if hashlib.sha256(raw).hexdigest() != dataset["file_sha256"]:
         raise ValueError("the stored raw text does not match the manifest hash")
-    stored = dataset["csv_format"]
-    fmt = CsvFormat(
-        delimiter=stored["delimiter"],
-        decimal=stored["decimal"],
-        units_row=stored["units_row"],
-        id_column=stored["id_column"],
-        key_columns=tuple(stored["key_columns"]),
-    )
+    fmt = text_format_from_dict(dataset["csv_format"])
     try:
         _check_format(fmt)
         table = _table_from_text(manifest, dataset["file_path"], raw, fmt)

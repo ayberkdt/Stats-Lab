@@ -81,6 +81,7 @@ from probstat.measurement import (
     CsvFormat,
     DatasetManifest,
     IndicationRecord,
+    JsonlFormat,
     ResourceLimits,
     StraightLineFit,
     TraceabilityGraph,
@@ -100,6 +101,7 @@ from probstat.uq import SourceGraph, json_safe
 from .campaign_data import (
     ManifestIngestError,
     check_dataset_record,
+    indication_text,
     prepare_manifest_batch,
 )
 from .measurement_report import round_to_uncertainty
@@ -880,8 +882,9 @@ class ExperimentCampaign:
             [REF-JCGM-200-2012]. No mathematical equation is evaluated.
 
         """
-        table = read_indications_csv(p["raw_csv"], source=p["batch_id"])
-        rows = list(csv.DictReader(io.StringIO(p["raw_csv"])))
+        text = indication_text(p)
+        table = read_indications_csv(text, source=p["batch_id"])
+        rows = list(csv.DictReader(io.StringIO(text)))
         for record, row in zip(table.records, rows, strict=True):
             self._observations.append(Observation(p["batch_id"], record, dict(row)))
             self._performed[record.run_id] = p["plan_id"]
@@ -1542,11 +1545,14 @@ class ExperimentCampaign:
         actual_cost: float | None,
         seed_label: str,
         dataset: Mapping[str, Any] | None,
+        parse_text: str | None = None,
     ) -> dict[str, Any]:
         """Record one batch of raw text; shared by both ingestion routes.
 
         Args:
-            raw_csv: CSV text with the library's indication columns.
+            raw_csv: The raw text as received, which is stored and hashed;
+                CSV text with the library's indication columns unless
+                ``parse_text`` is given.
             plan_id: Plan the data belong to.
             schema: Columns the file must declare.
             actual_cost: Cost incurred, or ``None`` for the plan's cost.
@@ -1554,6 +1560,9 @@ class ExperimentCampaign:
             dataset: Dataset record of a manifest-checked batch, stored in
                 the event under ``dataset``; ``None`` for raw text, which
                 leaves the event exactly as before.
+            parse_text: The same cells as comma text, for a manifest file
+                that is tab-separated or JSON Lines; ``None`` parses
+                ``raw_csv``.
 
         Returns:
             The stored batch summary (without the raw text).
@@ -1573,11 +1582,10 @@ class ExperimentCampaign:
             self._block(
                 "ingest", f"plan {plan_id} belongs to a superseded protocol version"
             )
+        text = raw_csv if parse_text is None else parse_text
         try:
-            table = read_indications_csv(
-                raw_csv, source=f"batch {len(self._batches) + 1}"
-            )
-            reader = csv.DictReader(io.StringIO(raw_csv))
+            table = read_indications_csv(text, source=f"batch {len(self._batches) + 1}")
+            reader = csv.DictReader(io.StringIO(text))
             header = reader.fieldnames or []
             missing = [c for c in schema if c not in header]
             if missing:
@@ -1649,7 +1657,7 @@ class ExperimentCampaign:
         plan_id: str,
         schema: Sequence[str],
         path: str | None = None,
-        format: CsvFormat | None = None,  # noqa: A002
+        format: CsvFormat | JsonlFormat | None = None,  # noqa: A002
         limits: ResourceLimits | None = None,
         expected_digest: str | None = None,
         actual_cost: float | None = None,
@@ -1678,9 +1686,12 @@ class ExperimentCampaign:
             plan_id: Plan the data belong to (current protocol version).
             schema: Columns the file must declare (see :meth:`ingest`).
             path: File to ingest; omit when the manifest lists one file.
-            format: Text format; only comma-separated text with a decimal
-                point and no units row can be replayed from the record.
-                Defaults to ``CsvFormat(id_column="record_id")``.
+            format: Text format: comma- or tab-separated text with a decimal
+                point and no units row (``CsvFormat``), or JSON Lines
+                without a units line (``JsonlFormat``); the manifest must
+                declare tab-separated text or JSON Lines in its ``parser``
+                (ADR-0381). Defaults to the declared format with
+                ``record_id`` as the row identifier.
             limits: Resource limits for reading the file.
             expected_digest: Manifest digest pinned from a trusted record
                 (for example one registered before the data were
@@ -1736,6 +1747,11 @@ class ExperimentCampaign:
             actual_cost=actual_cost,
             seed_label=seed_label,
             dataset=prepared.dataset,
+            parse_text=(
+                None
+                if prepared.indication_text == prepared.raw_csv
+                else prepared.indication_text
+            ),
         )
 
     def review_quality(

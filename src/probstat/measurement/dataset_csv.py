@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -90,6 +90,34 @@ class CsvFormat:
     units_row: bool = False
     id_column: str = ""
     key_columns: tuple[str, ...] = ()
+
+    @classmethod
+    def tsv(
+        cls,
+        *,
+        units_row: bool = False,
+        id_column: str = "",
+        key_columns: tuple[str, ...] = (),
+    ) -> CsvFormat:
+        """Return the format of a tab-separated file.
+
+        Tab-separated text is the CSV route with a tab as delimiter, read by
+        the same parser (so the quoting rules of the ``csv`` module apply and
+        a decimal point is used), not a second reader.
+
+        Args:
+            units_row: Whether the line after the header holds unit symbols.
+            id_column: Column that holds the row identifier, or empty.
+            key_columns: Columns whose combined value must be unique.
+
+        Returns:
+            The format whose delimiter is a tab character.
+
+        References:
+            [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+        """
+        return cls("\t", ".", units_row, id_column, tuple(key_columns))
 
     def as_dict(self) -> dict[str, Any]:
         """Return the format as plain data, for example for a cache key.
@@ -362,11 +390,14 @@ class IngestTable:
         )
 
 
-def _parse_cell(text: str, spec: ColumnSpec, decimal: str) -> tuple[Any, str, str]:
+def _parse_cell(
+    text: str | None, spec: ColumnSpec, decimal: str
+) -> tuple[Any, str, str]:
     """Parse one cell by its declared column.
 
     Args:
-        text: Cell text.
+        text: Cell text, or ``None`` for a cell that is missing whatever the
+            declared tokens are (a JSON ``null``).
         spec: Declared column.
         decimal: Decimal mark of the file.
 
@@ -377,6 +408,10 @@ def _parse_cell(text: str, spec: ColumnSpec, decimal: str) -> tuple[Any, str, st
         [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
 
     """
+    if text is None:
+        if spec.missing_policy == "refuse":
+            return None, INVALID, "a missing value is not allowed in this column"
+        return None, MISSING, ""
     cell = text.strip()
     if cell in spec.missing_tokens:
         if spec.missing_policy == "refuse":
@@ -443,6 +478,178 @@ def _duplicates(
     ]
 
 
+@dataclass(frozen=True)
+class _Record:
+    """One record of a text file, before its cells are parsed.
+
+    Attributes:
+        record: Position in the file (record number or line number).
+        cells: One cell per declared column, or ``None`` for a malformed row.
+        problem: Why the row is malformed (used when ``cells`` is ``None``).
+        shown: Text of a malformed row, for the report.
+        notes: ``(column, text, reason)`` entries that belong to the row but
+            to no declared cell, such as a key the manifest does not declare.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+
+    record: int
+    cells: tuple[Any, ...] | None
+    problem: str = ""
+    shown: str = ""
+    notes: tuple[tuple[str, str, str], ...] = ()
+
+
+def _assemble(
+    manifest: DatasetManifest,
+    file_path: str,
+    file_hash: str,
+    records: Iterable[_Record],
+    parse: Callable[[Any, ColumnSpec], tuple[Any, str, str]],
+    show: Callable[[Any], str],
+    *,
+    id_column: str,
+    key_columns: tuple[str, ...],
+    on_invalid: str,
+    on_duplicate: str,
+    word: str,
+) -> IngestTable:
+    """Parse the cells of every record and collect identifiers and duplicates.
+
+    This is the part of the reader that does not depend on the text format:
+    the format front end only turns bytes into records.
+
+    Args:
+        manifest: Manifest that declares the columns.
+        file_path: Relative path of the file.
+        file_hash: SHA-256 of the bytes that were parsed.
+        records: The records in file order.
+        parse: Parses one cell by its column: ``(value, state, reason)``.
+        show: Text of a cell for the report of an invalid cell.
+        id_column: Row identifier column, or empty.
+        key_columns: Columns whose combined value must be unique.
+        on_invalid: ``"refuse"`` or ``"report"``.
+        on_duplicate: ``"report"`` or ``"refuse"``.
+        word: Name of a record in messages (``"record"`` or ``"line"``).
+
+    Returns:
+        The table.
+
+    Raises:
+        ValueError: As :func:`read_dataset_csv`.
+
+    References:
+        [EQ-MEAS-QC-008], [EQ-MEAS-OBS-005]. No mathematical equation is
+        evaluated.
+
+    """
+    names = [c.name for c in manifest.columns]
+    id_index = names.index(id_column) if id_column else -1
+    rows: list[IngestRow] = []
+    invalid: list[InvalidCell] = []
+    rejected = 0
+    for ordinal, item in enumerate(records, start=1):
+        record = item.record
+        if item.cells is None:
+            if on_invalid == "refuse":
+                raise ValueError(f"{word} {record}: {item.problem}")
+            invalid.append(InvalidCell(record, "<row>", item.shown, item.problem))
+            rejected += 1
+            continue
+        values: list[Any] = []
+        states: list[str] = []
+        for cell, spec in zip(item.cells, manifest.columns, strict=True):
+            value, state, reason = parse(cell, spec)
+            if state == INVALID:
+                if on_invalid == "refuse":
+                    raise ValueError(f"{word} {record}, column {spec.name!r}: {reason}")
+                invalid.append(InvalidCell(record, spec.name, show(cell), reason))
+            values.append(value)
+            states.append(state)
+        for column, text, reason in item.notes:
+            if on_invalid == "refuse":
+                raise ValueError(f"{word} {record}, column {column!r}: {reason}")
+            invalid.append(InvalidCell(record, column, text, reason))
+        if id_index >= 0:
+            if states[id_index] != OK:
+                if on_invalid == "refuse":
+                    raise ValueError(f"{word} {record}: the row identifier is missing")
+                invalid.append(
+                    InvalidCell(
+                        record, id_column, show(item.cells[id_index]), "missing row id"
+                    )
+                )
+                row_id = f"row-{ordinal}"
+            else:
+                row_id = str(values[id_index])
+        else:
+            row_id = f"row-{ordinal}"
+        rows.append(IngestRow(row_id, record, tuple(values), tuple(states)))
+    groups: list[DuplicateGroup] = []
+    if id_column:
+        groups.extend(_duplicates(rows, manifest.columns, (id_column,)))
+    if key_columns:
+        groups.extend(_duplicates(rows, manifest.columns, key_columns))
+    if groups and on_duplicate == "refuse":
+        g = groups[0]
+        raise ValueError(
+            f"repeated {list(g.columns)} {list(g.key)} at records {list(g.records)}"
+        )
+    return IngestTable(
+        manifest.dataset_id,
+        manifest.digest(),
+        file_path,
+        file_hash,
+        manifest.columns,
+        tuple(rows),
+        tuple(invalid),
+        rejected,
+        tuple(groups),
+    )
+
+
+def _check_policies(on_invalid: str, on_duplicate: str) -> None:
+    """Refuse an unknown invalid-cell or duplicate policy.
+
+    Args:
+        on_invalid: Policy for invalid cells.
+        on_duplicate: Policy for repeated identifiers and keys.
+
+    Raises:
+        ValueError: If a policy is not one of the allowed texts.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    if on_invalid not in _INVALID_POLICIES:
+        raise ValueError(f"on_invalid must be one of {_INVALID_POLICIES}")
+    if on_duplicate not in _DUPLICATE_POLICIES:
+        raise ValueError(f"on_duplicate must be one of {_DUPLICATE_POLICIES}")
+
+
+def _check_named_columns(manifest: DatasetManifest, needed: Iterable[str]) -> None:
+    """Refuse a format that names a column the manifest does not declare.
+
+    Args:
+        manifest: The manifest.
+        needed: Column names the format uses (identifier and key columns).
+
+    Raises:
+        ValueError: If a name is not a declared column.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    names = [c.name for c in manifest.columns]
+    for name in needed:
+        if name not in names:
+            raise ValueError(f"unknown column {name!r} in the format")
+
+
 def read_dataset_csv(
     manifest: DatasetManifest,
     root: str | Path,
@@ -491,16 +698,12 @@ def read_dataset_csv(
         mathematical equation is evaluated.
 
     """
-    if on_invalid not in _INVALID_POLICIES:
-        raise ValueError(f"on_invalid must be one of {_INVALID_POLICIES}")
-    if on_duplicate not in _DUPLICATE_POLICIES:
-        raise ValueError(f"on_duplicate must be one of {_DUPLICATE_POLICIES}")
+    _check_policies(on_invalid, on_duplicate)
     fmt = format or CsvFormat()
     bounds = limits or ResourceLimits()
-    names = [c.name for c in manifest.columns]
-    for needed in (*fmt.key_columns, *([fmt.id_column] if fmt.id_column else [])):
-        if needed not in names:
-            raise ValueError(f"unknown column {needed!r} in the format")
+    _check_named_columns(
+        manifest, (*fmt.key_columns, *([fmt.id_column] if fmt.id_column else []))
+    )
     file_path = path if path is not None else manifest.files[0].path
     raw = manifest.read_verified(root, path, limits=bounds)
     file_hash = next(f.sha256 for f in manifest.files if f.path == file_path)
@@ -517,64 +720,25 @@ def read_dataset_csv(
         raise ValueError("the file has no units row")
     first = 2 + (1 if fmt.units_row else 0)
     ncols = len(manifest.columns)
-    id_index = names.index(fmt.id_column) if fmt.id_column else -1
-    rows: list[IngestRow] = []
-    invalid: list[InvalidCell] = []
-    rejected = 0
-    for ordinal, cells in enumerate(table_rows[first - 1 :], start=1):
-        record = first + ordinal - 1
-        if len(cells) != ncols:
-            reason = f"{len(cells)} cells, expected {ncols}"
-            if on_invalid == "refuse":
-                raise ValueError(f"record {record}: {reason}")
-            invalid.append(
-                InvalidCell(record, "<row>", fmt.delimiter.join(cells), reason)
-            )
-            rejected += 1
-            continue
-        values: list[Any] = []
-        states: list[str] = []
-        for cell, spec in zip(cells, manifest.columns, strict=True):
-            value, state, reason = _parse_cell(cell, spec, fmt.decimal)
-            if state == INVALID:
-                if on_invalid == "refuse":
-                    raise ValueError(f"record {record}, column {spec.name!r}: {reason}")
-                invalid.append(InvalidCell(record, spec.name, cell, reason))
-            values.append(value)
-            states.append(state)
-        if id_index >= 0:
-            if states[id_index] != OK:
-                if on_invalid == "refuse":
-                    raise ValueError(f"record {record}: the row identifier is missing")
-                invalid.append(
-                    InvalidCell(
-                        record, fmt.id_column, cells[id_index], "missing row id"
-                    )
-                )
-                row_id = f"row-{ordinal}"
-            else:
-                row_id = str(values[id_index])
-        else:
-            row_id = f"row-{ordinal}"
-        rows.append(IngestRow(row_id, record, tuple(values), tuple(states)))
-    groups: list[DuplicateGroup] = []
-    if fmt.id_column:
-        groups.extend(_duplicates(rows, manifest.columns, (fmt.id_column,)))
-    if fmt.key_columns:
-        groups.extend(_duplicates(rows, manifest.columns, fmt.key_columns))
-    if groups and on_duplicate == "refuse":
-        g = groups[0]
-        raise ValueError(
-            f"repeated {list(g.columns)} {list(g.key)} at records {list(g.records)}"
+    records = (
+        _Record(
+            first + ordinal - 1,
+            tuple(cells) if len(cells) == ncols else None,
+            f"{len(cells)} cells, expected {ncols}",
+            fmt.delimiter.join(cells),
         )
-    return IngestTable(
-        manifest.dataset_id,
-        manifest.digest(),
+        for ordinal, cells in enumerate(table_rows[first - 1 :], start=1)
+    )
+    return _assemble(
+        manifest,
         file_path,
         file_hash,
-        manifest.columns,
-        tuple(rows),
-        tuple(invalid),
-        rejected,
-        tuple(groups),
+        records,
+        lambda cell, spec: _parse_cell(cell, spec, fmt.decimal),
+        str,
+        id_column=fmt.id_column,
+        key_columns=fmt.key_columns,
+        on_invalid=on_invalid,
+        on_duplicate=on_duplicate,
+        word="record",
     )
