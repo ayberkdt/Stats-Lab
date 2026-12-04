@@ -447,7 +447,8 @@ class UnboundedTests(unittest.TestCase):
         self.assertLess(ray.slope, 0)
         self.assertEqual((d[0] > 0, d[1]), (True, 0))
         self.assertEqual(ray.curvature_residual, 0)
-        self.assertIsNone(r.x)
+        self.assertEqual(r.x, (0.0, 0.0))  # an exactly feasible base point
+        self.assertEqual(ray.base_point, (F(0), F(0)))
         self.assertTrue(
             verify_recession_direction(h, [-1.0, 0.0], None, [[0.0, -1.0]], d)
         )
@@ -644,7 +645,7 @@ class DegenerateTests(unittest.TestCase):
         point with a negative multiplier, at ``W = {}`` a step into the row.
         """
 
-        def face(h, g, rows, cfg):
+        def face(h, g, rows, cfg, gscale):
             if len(rows) == 1:
                 return module._Face("step", (0.0,), (-1.0,))
             return module._Face("step", (1.0,), ())
@@ -1028,6 +1029,198 @@ class ResultAndValidationTests(unittest.TestCase):
         self.assertAlmostEqual(r.x[0], 1.0, places=14)
         self.assertAlmostEqual(r.x[1], 1.0, places=14)
         self.assertEqual(r.inequality_multipliers, ())
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Behaviour fixed after an independent review (each test failed before)."""
+
+    BEALE_A = DegenerateTests.BEALE_A
+    BEALE_B = DegenerateTests.BEALE_B
+    BEALE_Q = DegenerateTests.BEALE_Q
+    ZERO4 = DegenerateTests.ZERO4
+
+    def exactly_feasible(self, r, a_eq, b_eq, a_in, b_in):
+        """Check the returned base point against the stored data in ``Fraction``."""
+        base = r.recession_certificate.base_point
+        for row, rhs in zip(a_eq or [], b_eq or [], strict=True):
+            self.assertEqual(
+                sum(F(c) * v for c, v in zip(row, base, strict=True)), F(rhs)
+            )
+        for row, rhs in zip(a_in or [], b_in or [], strict=True):
+            self.assertLessEqual(
+                sum(F(c) * v for c, v in zip(row, base, strict=True)), F(rhs)
+            )
+
+    # D1 -------------------------------------------------------------------
+    def test_unbounded_carries_an_exactly_feasible_point(self):
+        """The ray comes with a base point that satisfies every row exactly."""
+        h = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
+        a_eq, b_eq = [[0.0, 0.3, 0.1]], [0.7]
+        a_in, b_in = [[0.0, -1.0, 0.0], [-0.2, 0.1, 0.1]], [0.0, 3.3]
+        r = solve_convex_qp(h, [-1.0, 0.0, 0.0], a_eq, b_eq, a_in, b_in)
+        self.assertEqual(r.status, "unbounded_certified")
+        self.exactly_feasible(r, a_eq, b_eq, a_in, b_in)
+        self.assertEqual(
+            r.x, tuple(float(v) for v in r.recession_certificate.base_point)
+        )
+
+    def test_unbounded_random_family(self):
+        """Random unbounded problems are all certified with a feasible point."""
+        rng = random.Random(11)
+        for _ in range(60):
+            h = [[1.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+            q = [rng.uniform(-3, 3), -rng.uniform(0.1, 3), rng.uniform(-3, 3)]
+            a_in = [[0.0, -1.0, 0.0], [rng.uniform(-1, 1), 0.0, 1.0]]
+            b_in = [rng.uniform(-1, 1), rng.uniform(1, 4)]
+            r = solve_convex_qp(h, q, None, None, a_in, b_in)
+            self.assertEqual(r.status, "unbounded_certified", (q, b_in))
+            self.exactly_feasible(r, None, None, a_in, b_in)
+
+    def test_start_point_is_checked_exactly_not_by_tolerance(self):
+        """``b = 1e6`` with a violation of 2.5e-4 is not an accepted start."""
+        r = solve_convex_qp(
+            [[0.0, 0.0], [0.0, 0.0]],
+            [0.0, 0.0],
+            None,
+            None,
+            [[1.0, 0.0]],
+            [1e6],
+            x0=[1e6 + 2.5e-4, 0.0],
+        )
+        self.assertEqual(r.status, "converged")
+        self.assertLessEqual(r.x[0], 1e6)
+
+    def test_tiny_gap_infeasibility_is_certified(self):
+        """``x <= 0`` and ``-x <= -1e-10`` is infeasible, with an exact vector."""
+        a, b = [[1.0, 0.0], [-1.0, 0.0]], [0.0, -1e-10]
+        r = solve_convex_qp(I2, [0.0, 0.0], None, None, a, b)
+        self.assertEqual(r.status, "infeasible_certified")
+        y = r.infeasibility_certificate
+        self.assertTrue(
+            verify_infeasibility_certificate(None, None, a, b, [], y.inequality)
+        )
+
+    # D2 --------------------------------------------------------------------
+    def test_equality_start_with_exact_zero_solution(self):
+        """``x0 = (1, 1)`` on ``x1 + x2 = 0`` projects to zero and converges."""
+        r = solve_convex_qp(
+            I2, [0.0, 0.0], [[1.0, 1.0]], [0.0], None, None, x0=[1.0, 1.0]
+        )
+        self.assertEqual(r.status, "converged")
+        self.assertLess(max(abs(v) for v in r.x), 1e-12)
+
+    # D3 --------------------------------------------------------------------
+    def test_mi19_scaled_by_small_factors(self):
+        """MI-19 scaled by 1e-9 and 1e-12 keeps the active solution."""
+        fx = oracles.mi_19()
+        for scale in (1e-9, 1e-12):
+            r = solve_convex_qp(
+                I2, [-2.0 * scale, 0.0], None, None, [[1.0, 1.0]], [scale]
+            )
+            self.assertEqual(r.status, "converged", scale)
+            for got, want in zip(r.x, fx["x"], strict=True):
+                self.assertAlmostEqual(got / scale, float(want), places=6)
+            self.assertEqual(r.active_set, (0,), scale)
+
+    def test_tiny_hessian_has_a_large_unconstrained_minimizer(self):
+        """``H = 1e-11 I``, ``q = -(1, 1)``: ``x = 1e11``; the box is inactive."""
+        a = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0]]
+        r = solve_convex_qp(
+            [[1e-11, 0.0], [0.0, 1e-11]], [-1.0, -1.0], None, None, a, [1e12] * 4
+        )
+        self.assertEqual(r.status, "converged")
+        for v in r.x:
+            self.assertAlmostEqual(v / 1e11, 1.0, places=6)
+        self.assertEqual(r.active_set, ())
+
+    def test_tiny_curvature_direction_with_a_far_bound(self):
+        """``diag(1e-11, 1)`` with ``x1 <= 1e12`` binds at the bound only if hit."""
+        r = solve_convex_qp(
+            [[1e-11, 0.0], [0.0, 1.0]],
+            [-1.0, 0.0],
+            None,
+            None,
+            [[1.0, 0.0]],
+            [1e12],
+        )
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[0] / 1e11, 1.0, places=6)
+        self.assertEqual(r.active_set, ())
+
+    # D4 --------------------------------------------------------------------
+    def test_uniqueness_uses_the_relative_curvature_test(self):
+        """``H = diag(1, 1e-6)`` is positive definite: the solution is unique."""
+        r = solve_convex_qp(
+            [[1.0, 0.0], [0.0, 1e-6]], [-1.0, -1.0], None, None, None, None
+        )
+        self.assertEqual(r.status, "converged")
+        self.assertIs(r.solution_unique, True)
+        self.assertAlmostEqual(r.x[1], 1e6, places=3)
+
+    def test_nearly_parallel_rows_are_independent(self):
+        """Rows at an angle of 1e-5 are independent, so the multipliers are unique."""
+        a = [[1.0, 0.0], [1.0, 1e-5]]
+        r = solve_convex_qp(I2, [-2.5, -1e-5], None, None, a, [0.5, 0.5])
+        self.assertEqual(r.status, "converged")
+        self.assertEqual(len(r.active_set), 2)
+        self.assertIs(r.multipliers_unique, True)
+        self.assertIs(r.solution_unique, True)
+
+    # D6 --------------------------------------------------------------------
+    def test_phase_one_cycling_is_stagnation(self):
+        """A phase-one run that stagnates is reported as ``stagnation``."""
+        stuck = module._Outcome("stagnation", "cycling", (0.0, 0.0, 1.0), (), (), ())
+        with mock.patch.object(module, "_phase_one", return_value=(stuck, ((), ()))):
+            r = solve_convex_qp(
+                I2, [0.0, 0.0], None, None, [[1.0, 0.0]], [-1.0], x0=[0.0, 0.0]
+            )
+        self.assertEqual(r.status, "stagnation")
+        self.assertEqual(r.stop_reason, "phase_one_cycling")
+
+    # D7 --------------------------------------------------------------------
+    def test_max_iterations_validation(self):
+        """Booleans and non-integers are refused; zero is a value error."""
+        for bad in (True, 2.5, "3"):
+            with self.assertRaises(TypeError, msg=repr(bad)):
+                solve_convex_qp(I2, [0.0, 0.0], max_iterations=bad)
+        with self.assertRaises(ValueError):
+            solve_convex_qp(I2, [0.0, 0.0], max_iterations=0)
+
+    # D8 --------------------------------------------------------------------
+    def test_certificate_verifier_checks_row_widths(self):
+        """A ragged or mismatching row is a value error, not a wrong answer."""
+        with self.assertRaises(ValueError):
+            verify_infeasibility_certificate(
+                [[1.0, 0.0]], [1.0], [[1.0]], [0.0], [1.0], [0.0]
+            )
+        with self.assertRaises(ValueError):
+            verify_infeasibility_certificate(
+                None, None, [[1.0, 0.0], [1.0]], [0.0, 0.0], [], [1.0, 1.0]
+            )
+
+    # D9 --------------------------------------------------------------------
+    def test_farkas_flip_negates_the_whole_vector(self):
+        """A vector with the wrong sign is flipped as a whole and then verified."""
+        a_eq, b_eq, a_in, b_in = [[1.0]], [1.0], [[1.0]], [0.0]
+        cert = module._farkas_exact(a_eq, b_eq, a_in, b_in, [1.0], [0.0], "test")
+        self.assertIsNotNone(cert)
+        self.assertTrue(
+            verify_infeasibility_certificate(
+                a_eq, b_eq, a_in, b_in, cert.equality, cert.inequality
+            )
+        )
+
+    # T1 --------------------------------------------------------------------
+    def test_bland_is_needed_on_beale_without_row_scaling(self):
+        """With ``row_scaling=False`` the rule ``none`` cycles; ``bland`` ends."""
+        common = (self.ZERO4, self.BEALE_Q, None, None, self.BEALE_A, self.BEALE_B)
+        plain = solve_convex_qp(*common, anti_cycling="none", row_scaling=False)
+        self.assertEqual(plain.status, "stagnation")
+        self.assertEqual(plain.stop_reason, "cycling")
+        bland = solve_convex_qp(*common, anti_cycling="bland", row_scaling=False)
+        self.assertEqual(bland.status, "converged")
+        self.assertAlmostEqual(bland.objective, -1.25, places=10)
+        self.assertGreater(bland.bland_steps, 0)
 
 
 if __name__ == "__main__":

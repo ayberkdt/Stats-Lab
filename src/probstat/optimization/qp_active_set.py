@@ -20,8 +20,12 @@ Method (a primal active-set method, [REF-NOCEDAL-WRIGHT-2006, Section 16.5]):
 2. Phase I (skipped when the start is feasible): the same method solves the
    linear program ``min t`` subject to ``A_in x - t <= b_in``, ``t >= -1``,
    ``A_eq x = b_eq`` from the start ``t = max(A_in x_0 - b_in)`` and stops as
-   soon as ``t <= 0``. If its optimum has ``t > 0`` the problem is infeasible
-   and the optimal multipliers of the linear program are a Farkas certificate.
+   soon as ``t <= 0``. If its optimum has ``t`` above
+   ``feasibility_tolerance max(length, ||x||)`` the problem is infeasible and the
+   optimal multipliers of the linear program give a Farkas vector (a smaller
+   positive optimum is also tried for an exact certificate; when none verifies
+   the status is ``"suspected_infeasible"`` or the point is accepted as
+   feasible within the tolerance).
 3. Working set ``W`` of inequality rows with linearly independent rows
    (together with the equality rows). Each iteration solves the equality
    subproblem ``min 1/2 p'Hp + g'p`` subject to ``A_W p = 0`` (``g = H x + q``)
@@ -36,12 +40,15 @@ Method (a primal active-set method, [REF-NOCEDAL-WRIGHT-2006, Section 16.5]):
 5. Degeneracy: when the working set of a stalled run repeats (a state
    ``(x, W)`` that returns without progress is a cycle), the method switches to
    Bland's rule [REF-BLAND-1977] (release the lowest index with a negative
-   multiplier, block at the lowest index), which is a proven finite rule for
-   linear programs (``H = 0``). For ``H != 0`` it is a documented heuristic: a
+   multiplier, block at the lowest index). Its finiteness is a classical
+   result for the SIMPLEX method on linear programs, cited and not read here,
+   and it is not derived for this active-set method even when ``H = 0``; the
+   rule is used as a documented heuristic: a
    second repeat is reported as ``"stagnation"`` with ``stop_reason =
    "cycling"`` instead of being hidden, and ``anti_cycling="none"`` reports the
-   first repeat. Bland's rule is cited as classical, not read in this work;
-   the finiteness statement for quadratic programs is not claimed.
+   first repeat. No finiteness statement is claimed for either kind of problem.
+   [REF-NOCEDAL-WRIGHT-2006] is cited from the literature and was NOT read in
+   this work; every statement is checked by the exact oracles of the tests.
 
 Certificates are exact: ``"infeasible_certified"`` carries ``y = (y_eq, y_in)``
 with ``y_in >= 0``, ``A_eq'y_eq + A_in'y_in = 0`` and ``b'y < 0`` verified in
@@ -84,7 +91,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Literal
 
@@ -310,6 +317,9 @@ class RecessionCertificate:
         curvature_residual: Largest ``|(H d)_j|`` in exact arithmetic (zero).
         equality_residual: Largest ``|(A_eq d)_i|`` in exact arithmetic (zero).
         inequality_excess: Largest ``(A_in d)_i`` (not positive).
+        base_point: A point that satisfies ``A_eq x = b_eq`` and ``A_in x <=
+            b_in`` EXACTLY (``Fraction`` entries), so the ray starts inside the
+            feasible set; ``None`` only for a ray checked without a point.
 
     References:
         [EQ-OPT-QP-002].
@@ -321,6 +331,7 @@ class RecessionCertificate:
     curvature_residual: Fraction
     equality_residual: Fraction
     inequality_excess: Fraction
+    base_point: tuple[Fraction, ...] | None = None
 
 
 def _exact_rows(
@@ -382,6 +393,9 @@ def verify_infeasibility_certificate(
         raise ValueError("equality data and certificate lengths disagree")
     if len(yi) != len(ai):
         raise ValueError("inequality data and certificate lengths disagree")
+    widths = {len(row) for row in ae} | {len(row) for row in ai}
+    if len(widths) > 1:
+        raise ValueError("all constraint rows must have the same width")
     if any(v < 0 for v in yi):
         return False
     width = len(ae[0]) if ae else (len(ai[0]) if ai else 0)
@@ -432,6 +446,13 @@ def verify_recession_direction(
     q = [Fraction(v) for v in linear]
     ae = _exact_rows(equality_jacobian, len(d))
     ai = _exact_rows(inequality_jacobian, len(d))
+    if (
+        len(q) != len(d)
+        or any(len(row) != len(d) for row in h)
+        or any(len(row) != len(d) for row in ae)
+        or any(len(row) != len(d) for row in ai)
+    ):
+        raise ValueError("hessian, linear, rows and direction must have one width")
 
     def times(row: list[Fraction]) -> Fraction:
         """Return the exact product of one row with ``d``.
@@ -495,9 +516,13 @@ def _farkas_exact(
             gap_try = sum(
                 (y * Fraction(b) for y, b in zip(full_e, be, strict=True)),
                 Fraction(0),
+            ) + sum(
+                (y * Fraction(b) for y, b in zip(full_i, bi, strict=True)),
+                Fraction(0),
             )
             if gap_try > 0:
                 full_e = [-v for v in full_e]
+                full_i = [-v for v in full_i]
         # A positive multiple of a certificate is a certificate: scale the
         # largest entry to one, then prefer short rationals when they pass
         # the same exact check.
@@ -668,8 +693,13 @@ def _kkt(
     x: Vector,
     lam: Vector,
     nu: Vector,
+    length: float = 0.0,
 ) -> InequalityKKTResidual:
     """Return the residuals of ``(x, lambda, nu)`` for the given row data.
+
+    ``length`` is a reference length of the problem (unit of ``x``); it enters
+    the primal scales so that a correct ``x`` at rounding level with zero
+    right-hand sides is not judged against noise.
 
     References:
         [EQ-OPT-QP-002].
@@ -700,7 +730,7 @@ def _kkt(
     nu_norm = _inf(nu)
     s_scale = (
         max(
-            h_norm * x_norm,
+            h_norm * max(x_norm, length),
             _inf(q),
             e_norm * _inf(lam),
             g_norm * nu_norm,
@@ -710,8 +740,8 @@ def _kkt(
         )
         or 1.0
     )
-    e_scale = max(e_norm * x_norm, _inf(ex), _inf(be)) or 1.0
-    g_scale = max(g_norm * x_norm, _inf(gx), _inf(bg)) or 1.0
+    e_scale = max(e_norm * max(x_norm, length), _inf(ex), _inf(be)) or 1.0
+    g_scale = max(g_norm * max(x_norm, length), _inf(gx), _inf(bg)) or 1.0
     d_scale = nu_norm or 1.0
     c_scale = (nu_norm * g_scale) or 1.0
     objective = 0.5 * _dot(x, hx) + _dot(q, x)
@@ -758,6 +788,9 @@ class _Config:
     step_tolerance: float = 1e-11
     curvature_tolerance: float = 1e-10
     gradient_tolerance: float = 1e-10
+    h_norm: float = 0.0
+    q_norm: float = 0.0
+    length: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -811,14 +844,18 @@ def _null_basis(rows: Sequence[Vector], n: int) -> tuple[Vector, ...] | None:
     return tuple(out)
 
 
-def _face_step(h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config) -> _Face:
+def _face_step(
+    h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config, gscale: float
+) -> _Face:
     """Solve ``min 1/2 p'Hp + g'p`` subject to ``rows p = 0``.
 
     Positive definite reduced Hessian: :func:`solve_equality_qp` (it also
     returns the multipliers of the rows). Singular reduced Hessian: eigen
     decomposition of ``Z'HZ`` -- a zero-curvature direction with a nonzero
     reduced gradient is returned as a ray, otherwise the minimum-norm step and
-    least-squares multipliers.
+    least-squares multipliers. All tolerances are relative to ``||H||`` and
+    to ``gscale``, the size of the gradient terms (no absolute floor), so the
+    result does not depend on the units of the problem.
 
     References:
         [EQ-OPT-QP-001], [REF-NOCEDAL-WRIGHT-2006, Section 16.5].
@@ -829,8 +866,7 @@ def _face_step(h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config) -> _F
     if basis is None:
         return _Face("breakdown", reason="dependent_working_rows")
     k = len(basis)
-    h_scale = max(1.0, max((abs(v) for row in h for v in row), default=0.0))
-    ctol = cfg.curvature_tolerance * h_scale
+    ctol = cfg.curvature_tolerance * cfg.h_norm
     min_eig = math.inf
     reduced_values: Vector = ()
     reduced_vectors: Matrix = ()
@@ -868,7 +904,7 @@ def _face_step(h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config) -> _F
             # which is rounding noise at ``p = 0``; the check is repeated here
             # against the size of the gradient.
             p, mu = result.x, result.multipliers
-            reference = max(1.0, _inf(g), _inf(mu))
+            reference = max(gscale, _inf(g), _inf(mu), cfg.h_norm * _inf(p))
             stationary = tuple(
                 math.fsum(v)
                 for v in zip(
@@ -888,7 +924,7 @@ def _face_step(h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config) -> _F
     coeff = [
         math.fsum(reduced_vectors[i][j] * gz[i] for i in range(k)) for j in range(k)
     ]
-    gtol = cfg.gradient_tolerance * max(1.0, _inf(g))
+    gtol = cfg.gradient_tolerance * gscale
     zero_set = [j for j in range(k) if reduced_values[j] <= ctol]
     if any(abs(coeff[j]) > gtol for j in zero_set):
         weights = [0.0] * k
@@ -1027,20 +1063,20 @@ def _run(
         hx = _matvec(h, x)
         grad = tuple(math.fsum([a, b]) for a, b in zip(hx, q, strict=True))
         rows = tuple(e) + tuple(g[i] for i in work)
-        face = _face_step(h, grad, rows, cfg)
+        gscale = max(_inf(grad), cfg.q_norm, cfg.h_norm * _inf(x))
+        face = _face_step(h, grad, rows, cfg, gscale)
         out.solves += 1
         if face.kind == "breakdown":
             out.status, out.reason = "breakdown", face.reason
             return out
         if bland:
             out.bland_steps += 1
-        if face.kind == "step" and _inf(face.vector) <= cfg.step_tolerance * (
-            1.0 + _inf(x)
-        ):
+        length = max(_inf(x), cfg.length)
+        if face.kind == "step" and _inf(face.vector) <= cfg.step_tolerance * length:
             mu = face.multipliers
             lam = tuple(mu[:m_e])
             nu_w = tuple(mu[m_e:])
-            dual_tol = cfg.tolerance * max(1.0, _inf(grad))
+            dual_tol = cfg.tolerance * gscale
             negative = [
                 (nu_w[k], work[k]) for k in range(len(work)) if nu_w[k] < -dual_tol
             ]
@@ -1063,7 +1099,7 @@ def _run(
             out.events.append(("release", release))
             continue
         direction = face.vector
-        threshold = cfg.step_tolerance * max(1.0, _inf(direction))
+        threshold = cfg.step_tolerance * _inf(direction)
         ratios: list[tuple[float, int]] = []
         for i, row in enumerate(g):
             if i in work:
@@ -1072,9 +1108,7 @@ def _run(
             if rate > threshold:
                 ratios.append((max(0.0, bg[i] - _dot(row, x)) / rate, i))
         best = min((a for a, _ in ratios), default=math.inf)
-        blocker = min(
-            (i for a, i in ratios if a <= best + _TIE * (1.0 + best)), default=-1
-        )
+        blocker = min((i for a, i in ratios if a <= best * (1.0 + _TIE)), default=-1)
         if face.kind == "ray":
             if blocker < 0:
                 out.status, out.reason = "unbounded", "ray_without_blocking_constraint"
@@ -1082,10 +1116,18 @@ def _run(
                 return out
             alpha = best
             take_block = True
+            # A direction whose curvature is tiny but not zero has a finite
+            # line minimizer; overshooting it to a distant blocker would not
+            # decrease the objective.
+            curvature = _dot(direction, _matvec(h, direction))
+            if curvature > 1e-14 * cfg.h_norm * _dot(direction, direction):
+                line = -_dot(grad, direction) / curvature
+                if line <= best:
+                    alpha, take_block = line, False
         else:
             alpha = min(1.0, best)
             take_block = blocker >= 0 and best < 1.0
-        if alpha <= _TIE:
+        if alpha * _inf(direction) <= _TIE * length:
             out.degenerate += 1
         else:
             visited.clear()
@@ -1211,7 +1253,8 @@ class ConvexQPResult:
             for ``H`` positive definite with smallest eigenvalue ``mu`` it is
             ``L - ||r||^2 / (2 mu)`` (``r`` the stationarity residual; exact in
             exact arithmetic, evaluated in floating point), for a singular
-            ``H`` it is ``L`` and only when ``||r||`` is at rounding level.
+            ``H`` it is ``L`` when ``||r||`` is at rounding level: an
+            approximation of a bound, not a guaranteed one.
         dual_gap: ``objective - dual_lower_bound`` (``nan`` without a bound).
         infeasibility_certificate: The checked Farkas certificate.
         recession_certificate: The checked recession direction.
@@ -1266,46 +1309,186 @@ class ConvexQPResult:
     bland_steps: int
 
 
-def _nullity(rows: Sequence[Vector], n: int) -> tuple[int, Vector | None]:
-    """Return the numerical nullity of ``rows`` and one null vector (if any).
+def _independent_rows(rows: Sequence[Vector]) -> bool:
+    """Return whether the (unit-scaled) rows are linearly independent.
 
-    The eigenvalues of ``M'M`` below ``1e-10`` of the largest (at least one)
-    count as zero.
+    Uses the rank decision of the thin Householder QR of ``rows'`` (a rank
+    test on singular values, not on their squares); more rows than columns are
+    dependent.
 
     References:
-        [REF-GOLUB-VANLOAN-2013, Section 8.5]. No named equation is evaluated.
+        [REF-GOLUB-VANLOAN-2013, Sections 5.1-5.2]. No named equation is
+        evaluated.
 
     """
     if not rows:
-        unit = tuple(1.0 if i == 0 else 0.0 for i in range(n))
-        return n, unit
-    gram = tuple(
-        tuple(math.fsum(r[i] * r[j] for r in rows) for j in range(n)) for i in range(n)
-    )
-    gram = tuple(
-        tuple(0.5 * (gram[i][j] + gram[j][i]) for j in range(n)) for i in range(n)
-    )
-    values, vectors = symmetric_eigen(gram)
-    threshold = 1e-10 * max(1.0, values[-1])
-    zero = [j for j, v in enumerate(values) if v <= threshold]
-    if not zero:
-        return 0, None
-    return len(zero), tuple(vectors[i][zero[0]] for i in range(n))
+        return True
+    if len(rows) > len(rows[0]):
+        return False
+    return not householder_qr(transpose(tuple(rows))).rank_deficient
 
 
-def _rank(rows: Sequence[Vector]) -> int:
-    """Return the numerical rank of unit-scaled rows via the Gram eigenvalues.
+def _exact_feasible_point(
+    ae: Matrix,
+    be: Vector,
+    ai: Matrix,
+    bi: Vector,
+    x: Vector,
+    near: Sequence[int],
+) -> tuple[Fraction, ...] | None:
+    """Return a point that satisfies all constraints EXACTLY, near ``x``.
+
+    ``x`` is converted exactly and projected (in rational arithmetic) on the
+    affine set of the equality rows together with the inequality rows in
+    ``near`` (those active within the tolerance), then on the equality rows
+    alone; the first projection that satisfies every row of the stored data
+    exactly is returned, otherwise ``None``.
 
     References:
-        [REF-GOLUB-VANLOAN-2013, Section 8.5]. No named equation is evaluated.
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
 
     """
-    if not rows:
-        return 0
+    point = [Fraction(v) for v in x]
+    eq_rows = _frac_rows(ae)
+    eq_rhs = [Fraction(v) for v in be]
+    in_rows = _frac_rows(ai)
+    in_rhs = [Fraction(v) for v in bi]
+
+    def product(row: list[Fraction], vector: list[Fraction]) -> Fraction:
+        """Return the exact inner product.
+
+        References:
+            [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+        """
+        return sum((u * w for u, w in zip(row, vector, strict=True)), Fraction(0))
+
+    for chosen in (list(near), []):
+        rows = eq_rows + [in_rows[i] for i in chosen]
+        rhs = eq_rhs + [in_rhs[i] for i in chosen]
+        keep = _frac_independent(rows) if rows else []
+        candidate = point
+        if keep:
+            m = [rows[i] for i in keep]
+            gram = [[product(a, b) for b in m] for a in m]
+            residual = [product(m[k], point) - rhs[i] for k, i in enumerate(keep)]
+            weights = _frac_solve(gram, residual)
+            candidate = [
+                point[j]
+                - sum((w * m[k][j] for k, w in enumerate(weights)), Fraction(0))
+                for j in range(len(point))
+            ]
+        if all(
+            product(r, candidate) == b for r, b in zip(rows, rhs, strict=True)
+        ) and all(
+            product(r, candidate) <= b for r, b in zip(in_rows, in_rhs, strict=True)
+        ):
+            return tuple(candidate)
+    return None
+
+
+def _least_norm_correction(rows: Matrix, rhs: Vector, x: Vector) -> Vector | None:
+    """Return the point nearest to ``x`` with ``rows z = rhs``, or ``None``.
+
+    Three correction passes ``z <- z - R'(R R')^-1 (R z - rhs)`` (the later ones
+    refine the first); the residual is then checked against the size of the
+    data, so a correct point at rounding level is accepted.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
+
+    """
     gram = tuple(tuple(_dot(a, b) for b in rows) for a in rows)
-    values, _ = symmetric_eigen(gram)
-    threshold = 1e-10 * max(1.0, values[-1])
-    return sum(1 for v in values if v > threshold)
+    z = tuple(x)
+    n = len(z)
+    for _ in range(3):
+        residual = tuple(_dot(r, z) - b for r, b in zip(rows, rhs, strict=True))
+        try:
+            w = solve_spd(gram, residual)
+        except ValueError:
+            return None
+        z = tuple(
+            math.fsum([z[j], *(-wi * r[j] for wi, r in zip(w, rows, strict=True))])
+            for j in range(n)
+        )
+    final = max(abs(_dot(r, z) - b) for r, b in zip(rows, rhs, strict=True))
+    scale = max(_row_norm(rows) * max(_inf(z), _inf(x)), _inf(rhs))
+    return z if final <= 1e-12 * scale else None
+
+
+def _reduced_spectrum(
+    h: Matrix, rows: Sequence[Vector], n: int
+) -> tuple[tuple[Vector, ...], Vector, Matrix] | None:
+    """Return a null basis of ``rows`` with the spectrum of ``Z'HZ`` (or ``None``).
+
+    References:
+        [EQ-OPT-QP-001]. No further equation is evaluated.
+
+    """
+    if len(rows) > n:
+        return None
+    basis = _null_basis(rows, n)
+    if basis is None:
+        return None
+    k = len(basis)
+    if k == 0:
+        return basis, (), ()
+    hz = [_matvec(h, z) for z in basis]
+    reduced = tuple(
+        tuple(0.5 * (_dot(basis[i], hz[j]) + _dot(basis[j], hz[i])) for j in range(k))
+        for i in range(k)
+    )
+    values, vectors = symmetric_eigen(reduced)
+    return basis, values, vectors
+
+
+def _solution_unique(
+    h: Matrix,
+    e_rows: Matrix,
+    ai_s: Matrix,
+    nu: Vector,
+    s_in: Vector,
+    actives: tuple[int, ...],
+    n: int,
+    cfg: _Config,
+) -> bool | None:
+    """Decide whether the solution is unique from the active structure.
+
+    Let ``Z`` span the null space of the equality rows and the STRICTLY active
+    rows (``nu > 0``). If ``Z'HZ`` is positive definite (the solver's relative
+    curvature test) the solution is unique. A direction ``d`` in the null space
+    of ``H``, the equality rows and ALL active rows keeps every optimality
+    condition, so ``x + t d`` is also a solution (nonunique); a single
+    zero-curvature direction of ``Z'HZ`` that stays feasible for the weakly
+    active rows (``nu = 0``) in one of its two signs also gives nonunique
+    solutions; otherwise the answer is undecided (``None``).
+
+    References:
+        [EQ-OPT-QP-002], [REF-NOCEDAL-WRIGHT-2006, Section 16.4].
+
+    """
+    strict = [ai_s[i] for i in actives if nu[i] * s_in[i] > cfg.tolerance]
+    weak = [ai_s[i] for i in actives if nu[i] * s_in[i] <= cfg.tolerance]
+    ctol = cfg.curvature_tolerance * cfg.h_norm
+    first = _reduced_spectrum(h, [*e_rows, *strict], n)
+    if first is None:
+        return None
+    basis, values, vectors = first
+    if not basis or values[0] > ctol:
+        return True
+    every = _reduced_spectrum(h, [*e_rows, *strict, *weak], n)
+    if every is not None and every[0] and every[1][0] <= ctol:
+        return False
+    zero = [j for j, v in enumerate(values) if v <= ctol]
+    if len(zero) == 1 and weak:
+        direction = [
+            math.fsum(vectors[i][zero[0]] * basis[i][t] for i in range(len(basis)))
+            for t in range(n)
+        ]
+        signs = [_dot(w, direction) for w in weak]
+        if all(v <= 1e-9 for v in signs) or all(v >= -1e-9 for v in signs):
+            return False
+    return None
 
 
 def solve_convex_qp(
@@ -1329,9 +1512,10 @@ def solve_convex_qp(
 
     The method, the certificates and the failure statuses are described in the
     module docstring. ``H`` must be symmetric and positive semidefinite
-    (smallest eigenvalue at least ``-psd_tolerance max(1, ||H||)``); otherwise
-    the status is ``"unsupported"``. A given ``x0`` that satisfies the
-    constraints within ``feasibility_tolerance`` is used as the start; any
+    (smallest eigenvalue at least ``-psd_tolerance ||H||``); otherwise
+    the status is ``"unsupported"``. A given ``x0`` whose inequality rows hold
+    EXACTLY (checked in rational arithmetic) and whose equality rows hold within
+    ``feasibility_tolerance`` (relative) is used as the start; any
     other ``x0`` (and the default zero start) is projected on the equality
     rows and phase I looks for a feasible point.
 
@@ -1343,12 +1527,13 @@ def solve_convex_qp(
         inequality_jacobian: ``A_in`` (``m_i x n``) or ``None``.
         inequality_rhs: ``b_in``.
         x0: Optional start.
-        max_iterations: Iteration limit of each phase (default
+        max_iterations: Positive ``int`` (not ``bool``); limit of each phase (default
             ``50 (n + m_e + m_i) + 100``).
         tolerance: Bound on the scaled KKT residuals and on the multiplier
-            test ``nu >= -tolerance max(1, ||g||)``.
+            test ``nu >= -tolerance`` times the gradient scale.
         feasibility_tolerance: Allowed constraint violation of a start and of
-            a phase-I point (relative to ``1 + |b_i| + ||x||``).
+            a phase-I point, relative to ``max(length, ||x||)`` where ``length``
+            is the larger of ``||q|| / ||H||``, ``||b||`` and ``||x0||``.
         row_scaling: Divide each constraint row by its largest entry (the
             multipliers are mapped back).
         anti_cycling: ``"bland"`` (switch to Bland's rule on a repeated
@@ -1423,12 +1608,22 @@ def solve_convex_qp(
         if len(start) != n:
             raise ValueError("x0 must match the hessian")
     m_e, m_i = len(ae0), len(ai0)
-    limit = (
-        50 * (n + m_e + m_i) + 100 if max_iterations is None else int(max_iterations)
-    )
+    if max_iterations is not None and (
+        isinstance(max_iterations, bool) or not isinstance(max_iterations, int)
+    ):
+        raise TypeError("max_iterations must be an integer")
+    limit = 50 * (n + m_e + m_i) + 100 if max_iterations is None else max_iterations
     if limit < 1:
         raise ValueError("max_iterations must be at least 1")
-    cfg = _Config(limit, float(tolerance), float(feasibility_tolerance), anti_cycling)
+    h_norm = _row_norm(h)
+    cfg = _Config(
+        limit,
+        float(tolerance),
+        float(feasibility_tolerance),
+        anti_cycling,
+        h_norm=h_norm,
+        q_norm=_inf(q),
+    )
 
     def empty(
         status: str,
@@ -1485,8 +1680,7 @@ def solve_convex_qp(
 
     # semidefiniteness of H
     h_values, _ = symmetric_eigen(h)
-    h_size = max(1.0, _row_norm(h))
-    if h_values[0] < -psd_tolerance * h_size:
+    if h_values[0] < -psd_tolerance * h_norm:
         return empty("unsupported", "hessian_not_positive_semidefinite")
     lam_min = h_values[0]
 
@@ -1566,6 +1760,18 @@ def solve_convex_qp(
     live_in = [i for i in range(m_i) if i not in zero_in]
     g_rows: Matrix = tuple(ai_s[i] for i in live_in)
     g_rhs: Vector = tuple(bi_s[i] for i in live_in)
+    # Length scale of the problem (no absolute floor): the size of the
+    # unconstrained minimizer ``||q|| / ||H||``, of the right-hand sides and
+    # of the start. All feasibility and step tests are relative to it.
+    cfg = replace(
+        cfg,
+        length=max(
+            cfg.q_norm / h_norm if h_norm > 0.0 else 0.0,
+            _inf(g_rhs),
+            _inf(e_rhs),
+            _inf(start),
+        ),
+    )
 
     def ftol(i: int, x: Vector) -> float:
         """Return the feasibility tolerance of inequality row ``i`` at ``x``.
@@ -1574,7 +1780,7 @@ def solve_convex_qp(
             [REF-NOCEDAL-WRIGHT-2006]. No mathematical equation is evaluated.
 
         """
-        return cfg.feasibility_tolerance * (1.0 + abs(g_rhs[i]) + _inf(x))
+        return cfg.feasibility_tolerance * max(cfg.length, _inf(x))
 
     # start: feasible as given, otherwise projected on the equality rows
     def equality_violation(x: Vector) -> float:
@@ -1604,38 +1810,51 @@ def solve_convex_qp(
             default=-1.0,
         )
 
+    ai_exact = _frac_rows(ai0)
+    bi_exact = [Fraction(v) for v in bi0]
+
+    def exactly_inside(x: Vector) -> bool:
+        """Return whether ``x`` satisfies every stored inequality row EXACTLY.
+
+        References:
+            [REF-NOCEDAL-WRIGHT-2006]. No mathematical equation is evaluated.
+
+        """
+        point = [Fraction(v) for v in x]
+        return all(
+            sum((Fraction(c) * v for c, v in zip(row, point, strict=True)), Fraction(0))
+            <= b
+            for row, b in zip(ai_exact, bi_exact, strict=True)
+        )
+
     x_start = start
     start_ok = (
         x0 is not None
-        and equality_violation(start) <= cfg.feasibility_tolerance * (1.0 + _inf(start))
-        and max_violation(start) <= 0.0
+        and equality_violation(start)
+        <= cfg.feasibility_tolerance * max(cfg.length, _inf(start))
+        and exactly_inside(start)
     )
     if not start_ok and e_rows:
-        projected = solve_equality_qp(
-            tuple(tuple(1.0 if i == j else 0.0 for j in range(n)) for i in range(n)),
-            tuple(-v for v in start),
-            e_rows,
-            e_rhs,
-        )
-        if projected.x is None or projected.status != "converged":
+        corrected = _least_norm_correction(e_rows, e_rhs, start)
+        if corrected is None:
             return empty("breakdown", "equality_projection_failed")
-        x_start = projected.x
+        x_start = corrected
     phase_iterations = 0
     phase_value = math.nan
     solves = 0
-    if not start_ok and max_violation(x_start) > 0.0:
+    if not start_ok and not exactly_inside(x_start):
         outcome, certificate_data = _phase_one(
             n, e_rows, e_rhs, g_rows, g_rhs, x_start, cfg
         )
         phase_iterations = outcome.iterations
         solves = outcome.solves
         phase_value = outcome.x[-1] if outcome.x else math.nan
-        if outcome.status == "early_stop" or (
-            outcome.status == "optimal" and phase_value <= cfg.feasibility_tolerance
-        ):
+        if outcome.status == "early_stop":
             x_start = outcome.x[:-1]
         elif outcome.status == "optimal":
-            # infeasible: Farkas vector from the linear program multipliers
+            # Farkas vector from the linear program multipliers; tried also for
+            # a small positive optimum, so exactly infeasible data are reported
+            # as such and not accepted by the tolerance.
             y_e = [0.0] * m_e
             y_i = [0.0] * m_i
             lam_p, nu_p = certificate_data
@@ -1644,19 +1863,32 @@ def solve_convex_qp(
             for k, i in enumerate(live_in):
                 y_i[i] = nu_p[k] / s_in[i]
             cert = _farkas_exact(ae0, be0, ai0, bi0, y_e, y_i, "phase_one")
-            return empty(
-                "infeasible_certified" if cert else "suspected_infeasible",
-                "phase_one_optimum_positive"
-                if cert
-                else "phase_one_certificate_not_verified",
-                certificate=cert,
-                phase_one=phase_iterations,
-                phase_value=phase_value,
-                solves=solves,
+            accepted = phase_value <= cfg.feasibility_tolerance * max(
+                cfg.length, _inf(outcome.x[:-1])
             )
+            if cert is not None:
+                return empty(
+                    "infeasible_certified",
+                    "phase_one_optimum_positive",
+                    certificate=cert,
+                    phase_one=phase_iterations,
+                    phase_value=phase_value,
+                    solves=solves,
+                )
+            if not accepted:
+                return empty(
+                    "suspected_infeasible",
+                    "phase_one_certificate_not_verified",
+                    phase_one=phase_iterations,
+                    phase_value=phase_value,
+                    solves=solves,
+                )
+            x_start = outcome.x[:-1]
         else:
             return empty(
-                "max_iterations" if outcome.status == "max_iterations" else "breakdown",
+                outcome.status
+                if outcome.status in ("max_iterations", "stagnation")
+                else "breakdown",
                 f"phase_one_{outcome.reason}",
                 phase_one=phase_iterations,
                 phase_value=phase_value,
@@ -1755,7 +1987,7 @@ def solve_convex_qp(
             )
         lam_t = tuple(lam_full)
         nu_t = tuple(nu_full)
-        original = _kkt(h, q, ae0, be0, ai0, bi0, x, lam_t, nu_t)
+        original = _kkt(h, q, ae0, be0, ai0, bi0, x, lam_t, nu_t, cfg.length)
         scaled = _kkt(
             h,
             q,
@@ -1766,6 +1998,7 @@ def solve_convex_qp(
             x,
             tuple(lam),
             tuple(nu),
+            cfg.length,
         )
         actives = tuple(
             original_index(k)
@@ -1773,9 +2006,7 @@ def solve_convex_qp(
             if abs(g_rhs[k] - _dot(g_rows[k], x)) <= ftol(k, x)
         )
         active_scaled = [ai_s[i] for i in actives]
-        independent = _rank(list(e_rows) + active_scaled) == len(e_rows) + len(
-            active_scaled
-        )
+        independent = _independent_rows(list(e_rows) + active_scaled)
         degenerate = len(e_rows) + len(active_scaled) > n or not independent
         multipliers_unique = independent and len(dropped_eq) == 0
         unique = _solution_unique(h, e_rows, ai_s, nu_t, s_in, actives, n, cfg)
@@ -1829,7 +2060,16 @@ def solve_convex_qp(
 
     if outcome.status == "optimal":
         scaled_check = _kkt(
-            h, q, e_rows, e_rhs, g_rows, g_rhs, outcome.x, outcome.lam, outcome.nu
+            h,
+            q,
+            e_rows,
+            e_rhs,
+            g_rows,
+            g_rhs,
+            outcome.x,
+            outcome.lam,
+            outcome.nu,
+            cfg.length,
         )
         ok = scaled_check.max_scaled <= cfg.tolerance
         return finish(
@@ -1843,18 +2083,28 @@ def solve_convex_qp(
         certificate_r = _recession_exact(
             h, q, tuple(ae0), tuple(ai0), _unscale_direction(outcome.direction)
         )
+        base: tuple[Fraction, ...] | None = None
         if certificate_r is not None:
+            near = [
+                live_in[k]
+                for k in range(len(g_rows))
+                if abs(g_rhs[k] - _dot(g_rows[k], outcome.x)) <= ftol(k, outcome.x)
+            ]
+            base = _exact_feasible_point(ae0, be0, ai0, bi0, outcome.x, near)
+        if certificate_r is not None and base is not None:
             return finish(
                 "unbounded_certified",
                 "recession_direction_verified",
-                x=None,
+                x=tuple(float(v) for v in base),
                 lam=None,
                 nu=None,
-                recession=certificate_r,
+                recession=replace(certificate_r, base_point=base),
             )
         return finish(
             "stagnation",
-            "suspected_unbounded",
+            "suspected_unbounded"
+            if certificate_r is None
+            else "feasible_point_not_verified",
             x=None,
             lam=None,
             nu=None,
@@ -1901,46 +2151,6 @@ def _stationarity_vector(
     )
 
 
-def _solution_unique(
-    h: Matrix,
-    e_rows: Matrix,
-    ai_s: Matrix,
-    nu: Vector,
-    s_in: Vector,
-    actives: tuple[int, ...],
-    n: int,
-    cfg: _Config,
-) -> bool | None:
-    """Decide whether the solution is unique from the active structure.
-
-    A direction ``d`` with ``H d = 0``, ``A_eq d = 0`` and zero along every
-    active row keeps all the optimality conditions, so ``x + t d`` is also a
-    solution for small ``|t|`` (nonunique). With ``H d = 0`` and zero only
-    along the rows with ``nu > 0`` (weakly active rows free), a single such
-    direction that does not leave the weakly active rows in one of its two signs
-    is undecided.
-
-    References:
-        [EQ-OPT-QP-002], [REF-NOCEDAL-WRIGHT-2006, Section 16.4].
-
-    """
-    strict = [ai_s[i] for i in actives if nu[i] * s_in[i] > cfg.tolerance]
-    weak = [ai_s[i] for i in actives if nu[i] * s_in[i] <= cfg.tolerance]
-    base: list[Vector] = [*h, *e_rows]
-    all_active = base + strict + weak
-    full_nullity, _ = _nullity(all_active, n)
-    if full_nullity > 0:
-        return False
-    strict_nullity, direction = _nullity(base + strict, n)
-    if strict_nullity == 0:
-        return True
-    if strict_nullity == 1 and direction is not None:
-        signs = [_dot(w, direction) for w in weak]
-        if all(s <= 1e-9 for s in signs) or all(s >= -1e-9 for s in signs):
-            return False
-    return None
-
-
 def _phase_one(
     n: int,
     e_rows: Matrix,
@@ -1972,12 +2182,14 @@ def _phase_one(
     current: list[Vector] = list(e)
     for k, (row, b) in enumerate(zip(g, bg, strict=True)):
         slack = b - _dot(row, z0)
-        if abs(slack) <= 1e-12 * (1.0 + abs(b) + abs(t0)) and _independent_of(
-            current, row
-        ):
+        near = 1e-12 * max(abs(b), abs(t0), _inf(x_start))
+        if abs(slack) <= near and _independent_of(current, row):
             work0.append(k)
             current.append(row)
-    outcome = _run(h, q, e, g, bg, z0, work0, cfg, early_stop=lambda z: z[-1] <= 0.0)
+    phase_cfg = replace(cfg, h_norm=0.0, q_norm=1.0, length=max(cfg.length, abs(t0)))
+    outcome = _run(
+        h, q, e, g, bg, z0, work0, phase_cfg, early_stop=lambda z: z[-1] <= 0.0
+    )
     if outcome.status == "optimal":
         lam = outcome.lam
         nu = outcome.nu[:-1]

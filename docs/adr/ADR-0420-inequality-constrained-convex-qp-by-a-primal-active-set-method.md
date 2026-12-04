@@ -30,7 +30,7 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 2. **Problem and convention** (EQ-OPT-QP-002, derived here from classical
    Lagrangian conditions). `min 1/2 x'Hx + q'x`, `A_eq x = b_eq`, `A_in x <=
    b_in`, `H` symmetric positive SEMIdefinite (a negative eigenvalue below
-   `-1e-10 max(1, ||H||)` gives status `unsupported`). `L = f +
+   `-1e-10 ||H||` gives status `unsupported`). `L = f +
    lambda'(A_eq x - b_eq) + nu'(A_in x - b_in)`, `nu >= 0`, the convention of
    document 01 and ADR-0386. Bounds are ordinary rows; `box_constraint_rows`
    builds them (lower bounds first, then upper bounds, `None`/infinite entries
@@ -74,9 +74,9 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
    and otherwise the minimum-norm step and least-squares multipliers. With no
    freedom left (`|W| = n`) `p = 0` and the multipliers solve `A_W A_W' mu =
    -A_W g`. A step is cut at `alpha = min_i (b_i - a_i'x) / (a_i'p)` over rows
-   outside `W` with `a_i'p > 0`; ties within `1e-12 (1 + alpha)` take the lowest
+   outside `W` with `a_i'p > 0`; ties within `1e-12 alpha` (relative) take the lowest
    index; the blocker joins `W`. At a stationary point the multipliers of `W` are
-   read: all `nu >= -tolerance max(1, ||g||)` ends the run, otherwise the most
+   read: all `nu >= -tolerance` times the gradient scale `max(||g||, ||q||, ||H|| ||x||)` ends the run, otherwise the most
    negative one (ties: lowest index) leaves `W`. A ray with no blocking row is
    an unbounded candidate.
    *Why a released row is not re-added at once:* if `nu_j < 0` at the stationary
@@ -89,23 +89,30 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
    a step of positive length occurs; a second repeat is reported as
    `stagnation` with `stop_reason = "cycling"`. `"bland_always"` uses Bland's
    rule from the first iteration; `"none"` reports the first repeat. Bland's
-   rule is cited as classical, not read: it is a finite pivoting rule for the
-   simplex method, i.e. for `H = 0`; for `H != 0` finiteness is NOT claimed
-   here, the detector and the iteration limit (default `50 (n + m) + 100` per
-   phase) are the guard, and status `max_iterations` is never success.
-   Note on evidence: Beale's cycling example for the simplex method (data typed
-   from memory, optimum checked by enumeration) does not cycle in this method
-   under any of the three modes, so the switch itself is exercised only by a
-   simulated cycle (a patched subproblem that alternates two faces); this is
-   stated as a limit, not hidden.
+   rule is cited as classical, not read: its finiteness is a result for the
+   SIMPLEX method on linear programs. It is NOT derived here for this active-set
+   method, not even for `H = 0`, so no finiteness claim is made for either kind
+   of problem; the detector and the iteration limit (default `50 (n + m) + 100`
+   per phase) are the guard, and status `max_iterations` is never success.
+   Evidence for the switch: Beale's cycling LP (data typed from memory, optimum
+   -5/4 checked by enumeration) with `row_scaling=False` makes `anti_cycling=
+   "none"` report `stagnation`/`cycling`, while `"bland"` reaches -5/4 with
+   `bland_steps > 0` (a test). With the default row scaling the same LP does not
+   cycle under any mode, which is why the unscaled test is the one that needs
+   the rule; a simulated cycle (a patched subproblem alternating two faces)
+   covers the switch bookkeeping as well.
 8. **Certificates, exact.** `infeasible_certified` carries `y = (y_eq, y_in)`
    as `Fraction` vectors with `y_in >= 0`, `A_eq'y_eq + A_in'y_in = 0` exactly
    and `b'y < 0` exactly, verified by `verify_infeasibility_certificate` on the
    data as stored (floats converted exactly). A computed float vector is
    projected on the exact null space of its support rows (then of all rows),
    scaled so the largest entry is 1, replaced by its `limit_denominator(1e9)`
-   rationalization when that still passes, and checked. If no projection passes
-   the status is `suspected_infeasible` (e.g. rows antiparallel only up to one
+   rationalization when that still passes, and checked. Phase I tries this exact
+   certificate first, also for a small positive optimum; only an optimum `t`
+   above `feasibility_tolerance max(length, ||x||)` without a verified vector is
+   `suspected_infeasible` (`length` = the larger of `||q||/||H||`, `||b||`,
+   `||x0||`), a smaller one is accepted as feasible within that tolerance. If no
+   projection passes the status is `suspected_infeasible` (e.g. rows antiparallel only up to one
    rounding unit: the exact data are feasible far away, `|x| ~ 4.5e15`, see the
    test). `unbounded_certified` carries `d` with `H d = 0`, `A_eq d = 0`, `A_in d
    <= 0`, `q'd < 0` exactly, from the projection of the computed ray on the
@@ -113,8 +120,17 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
    `verify_recession_direction`; for `H` positive semidefinite `d'Hd = 0`, so
    `f(x + t d) = f(x) + t q'd` from every feasible `x`. A ray that fails the
    check gives `stagnation`, `stop_reason = "suspected_unbounded"` and the
-   unverified vector in `unverified_direction`. Unboundedness is claimed only
-   after phase I found a feasible point.
+   unverified vector in `unverified_direction`. A ray is a certificate of
+   unboundedness only with a FEASIBLE point, so the certificate also carries
+   `base_point`: the iterate converted to rationals and projected (exactly) on
+   the equality rows and the rows active within the tolerance, accepted only if
+   every row of the stored data holds exactly; otherwise the status is
+   `stagnation` with `stop_reason = "feasible_point_not_verified"` and `x` is
+   `None`. A given `x0` is used as the start only if its inequality rows hold
+   exactly (rational check); its equality rows are held to a relative
+   tolerance and are otherwise corrected by a least-norm step (three passes and
+   a residual check, else `breakdown`). Phase I that stagnates is `stagnation`
+   (`phase_one_...`), not a feasibility claim.
 9. **Results.** `x`, `equality_multipliers`, `inequality_multipliers`, `active_set`
    (the independent working set), `active_rows` (all rows active within the
    tolerance), `multipliers_unique` (active rows independent), `degenerate`
@@ -180,46 +196,72 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 
 ## Consequences
 
-- `solve_equality_qp` is reused for the positive-definite subproblem; its
-  result is accepted only after a residual check against `||g||` made here,
-  because of two behaviours of the existing routine found while writing this
-  module (recorded in the ledger, no change made): (a) with `method="auto"` it
-  takes the Schur route whenever a Cholesky factor of `H` exists, also for a
-  numerically singular `H` (`H = [[2,-2,0],[-2,4,2],[0,2,2]]` has `l_33 ~ 0` in
-  floating point); with `A = [[0,3,-2],[2,-3,3],[0,0,-2]]`, `b = 0`, `q =
-  (0.1, 0.2, 0.3)` it returns `x = (-0.054, -0.017, -0.0625)` with equality
-  violation 0.24 (status `stagnation`, so not silently wrong, but not the
-  correct `x = 0`); (b) its scaled equality residual divides by a scale made of
-  `||A x||` and `||b||`, which is rounding noise when `b = 0` and the solution
-  is `x = 0`, so a correct solution there is reported as `stagnation` (scaled
-  equality 0.5). Both are avoided here by `p = 0` without a solve when no
-  freedom is left and by the check against `||g||`.
+- `solve_equality_qp` is reused for the positive-definite subproblem. Two
+  behaviours of the existing routine found while writing the module are FIXED
+  in `src/probstat/optimization/qp.py` (minimal changes, all fixtures of
+  `tests/test_kkt_equality_qp.py` unchanged): (a) with `method="auto"` it took
+  the Schur route whenever a Cholesky factor of `H` existed, also for a
+  numerically singular `H` (`H = [[2,-2,0],[-2,4,2],[0,2,2]]` has `l_33 ~ 0`
+  in floating point), and with `A = [[0,3,-2],[2,-3,3],[0,0,-2]]`, `b = 0`, `q
+  = (0.1, 0.2, 0.3)` returned `x = (-0.054, -0.017, -0.0625)` with equality
+  violation 0.24; now the Schur route is used only when the smallest squared
+  Cholesky pivot exceeds `sqrt(eps)` times the largest one, otherwise the KKT
+  route, which gives `x ~ 0` (an explicit `method="schur"` is unchanged and
+  documented as such); (b) its scaled equality residual divided by `||A x||`
+  and `||b||`, rounding noise when `b = 0` and `x = 0`, so a correct solution
+  was `stagnation` (scaled equality 0.5); the scale now includes the
+  unit-consistent length `||q|| / ||H||` times `||A||`. This module checks the
+  subproblem result against `||g||` as well and starts from a least-norm
+  correction, not from `solve_equality_qp`.
 - The method is for small dense problems: every iteration forms `Z'HZ`
   densely and the exact certificate checks use rational arithmetic.
-- Bland's rule gives no finiteness proof for `H != 0`; non-termination is
-  reported, not hidden.
+- No finiteness proof is claimed for the anti-cycling rule in this method;
+  non-termination is reported, not hidden.
+- `dual_lower_bound` for a singular `H` is an approximation, not a bound.
 - The checked-certificate statements are about the data as stored (floats are
   exact rationals); rounding of data that were meant to be parallel can make an
   exact certificate impossible (`suspected_infeasible`).
 - Not done: an SQP method (the next wave), an interior-point QP, a SciPy/HiGHS
   comparison (not used), warm starts, sparse data, nonconvex `H`.
 
+## Changes after an independent review
+
+- Unboundedness: `unbounded_certified` now requires an exactly feasible base
+  point (rational projection, exact check of every stored row) and returns it
+  (`x`, `recession_certificate.base_point`); otherwise `stagnation`.
+- A given `x0` is accepted only when its inequality rows hold exactly (example:
+  `b = 1e6`, violation `2.5e-4`, previously accepted); the start projection no
+  longer goes through `solve_equality_qp` (`x0 = (1, 1)` on `x1 + x2 = 0`
+  was `breakdown`).
+- Tolerances are relative to `||H||`, `||q||` and the length scale, with no
+  absolute `max(1, .)` floor (MI-19 scaled by `1e-9`/`1e-12`, `H = 1e-11 I`).
+- `solution_unique` comes from the reduced Hessian over the equality and the
+  strictly active rows with the solver's relative curvature test; independence
+  of rows comes from a rank-revealing QR (not squared singular values), so
+  `H = diag(1, 1e-6)` is unique and rows at an angle of `1e-5` are independent.
+- Phase-I stagnation is `stagnation`; `max_iterations` must be a positive `int`
+  (not `bool`); the certificate verifier checks row widths; the Farkas sign
+  flip negates the whole vector; the phase-I acceptance tolerance is relative.
+- `qp.py`: Schur route only for well-conditioned Cholesky pivots, and a
+  reference length in the equality scale (see Consequences).
+- Wording: finiteness of Bland's rule is classical for the simplex method only;
+  `dual_lower_bound` for a singular `H` is an approximation; the Nocedal and
+  Wright reference is labelled "not read".
+
 ## Verification evidence
 
-Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"`.
+Commands run at the repository root with `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_qp_active_set.py`: 50 tests, OK (Python 3.12, about 9
-  s of test time); `python -m unittest test_qp_active_set` under the 3.11.15 and
-  3.13.14 interpreters: 50 tests, OK in 9 s and 6 s.
-- `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
-  tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
-  tests/test_oracle_registry.py tests/test_kkt_equality_qp.py`: 129 passed, 7822
-  subtests passed, 1 failed in the first run (ten helper docstrings of the new
-  module without a citation key); after the fix `tests/test_documentation_contract.py
-  tests/test_qp_active_set.py tests/test_stability.py tests/test_architecture.py`:
-  64 passed, `tests/test_api_reference.py` with the regenerated references: passed.
-- `ruff check`, `ruff format --check` on the module and the test file: clean;
-  `mypy --strict` on the module: no issues.
+- `python -m pytest tests/test_qp_active_set.py tests/test_kkt_equality_qp.py`:
+  65 + 47 tests, 12 subtests, OK on Python 3.12; the same modules under
+  `python -m unittest` on 3.11.15 and 3.13.14: 112 tests, OK. Of the 15 tests of
+  `ReviewFixTests`, 14 fail on the code before the review changes; the Beale
+  test with `row_scaling=False` restates behaviour that already held.
+- The contract tests (`test_documentation_contract`, `test_architecture`,
+  `test_stability`, `test_api_reference`, `test_math_reference`,
+  `test_oracle_registry`) pass with the regenerated references.
+- `ruff check`, `ruff format --check` on the touched files: clean; `mypy
+  --strict` on `qp.py` and `qp_active_set.py`: no issues.
 - Oracle: the test enumerates all `2^m` active subsets in `Fraction` arithmetic
   (exact KKT solve per subset, `nu >= 0` and feasibility checked); 120 seeded
   positive definite and 120 positive semidefinite random problems (n = 2 or 3,
@@ -227,12 +269,14 @@ Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"
   objective to `1e-8`, the KKT conditions with exact residuals of the returned
   floats `<= 1e-7`; problems without a KKT point are reported
   `infeasible_certified` with a Farkas vector that passes a check written in the
-  test. A further seeded fuzz run (not part of the test file) of 3000 problems (rows randomly scaled by
-  `1, 1e-6, 1e6, 3`) had 0 disagreements except 6 reported `suspected_infeasible`
-  (rows parallel only up to rounding), and a run of 4000 problems with arbitrary
-  `q` (n = 2 to 4, redundant equalities included) produced 2300 converged (exact
-  KKT check), 532 infeasible (exact Farkas check), 1168 unbounded (exact ray
-  check) and no other status.
+  test. The random unbounded family of `ReviewFixTests` (60 problems) is
+  certified with an exactly feasible base point.
+- Fuzz runs outside the repository (scripts not part of the commit, so not
+  reproducible from it): 3000 problems with rows scaled by `1, 1e-6, 1e6, 3`
+  gave 6 `suspected_infeasible` (rows parallel only up to rounding) and agreed
+  with the enumeration otherwise; 4000 problems with arbitrary `q` gave 2300
+  converged, 532 infeasible and 1168 unbounded, all certified exactly. These
+  runs were repeated after the review changes with the same counts.
 - Negative controls (kept out of the commit): six wrong variants (release test on
   `nu > tol`; release of the most positive multiplier; inequality or equality
   multipliers mapped back with `* s`; returned `nu` negated; Farkas gap sign) each
