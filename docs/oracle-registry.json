@@ -1,0 +1,1668 @@
+{
+  "schema": 1,
+  "generator": "tools/generate_oracle_registry.py",
+  "metadata": "tools/oracle_registry_metadata.py",
+  "digest_note": "sha256_lf is the SHA-256 of the file with CRLF replaced by LF, equal on every platform; raw-byte digests are not stored because a Windows checkout changes them.",
+  "axis_rule": "E1: exact_rational, metamorphic; E2: arbitrary_precision, published_reference; E3: external_library; E4: statistical only with replicates. A * marks an axis that is shown only by an optional check (skipped when the library is absent). No other axis (E0, E5, E6) is claimed.",
+  "entries": [
+    {
+      "id": "AF-01",
+      "kind": "acceptance-fixture",
+      "estimand": "Cholesky factor, solve, log-determinant and inverse of the SPD matrix [[4,1],[1,3]], and refusal of asymmetric, indefinite and singular input",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        },
+        {
+          "type": "external_library",
+          "optional": true,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_engineering_acceptance_fixtures.py",
+            "function": "test_af_01_scipy_comparator",
+            "token": "cho_factor"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2",
+        "E3*"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_01",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af01SpdFactorisationTest.test_af_01_asymmetric_matrix_is_refused_by_dense_covariance",
+            "Af01SpdFactorisationTest.test_af_01_cholesky_reads_only_the_lower_triangle",
+            "Af01SpdFactorisationTest.test_af_01_dense_covariance_solves_and_applies",
+            "Af01SpdFactorisationTest.test_af_01_explicit_jitter_is_the_only_shift",
+            "Af01SpdFactorisationTest.test_af_01_indefinite_and_singular_matrices_are_refused",
+            "Af01SpdFactorisationTest.test_af_01_numpy_backend_factorization",
+            "Af01SpdFactorisationTest.test_af_01_pure_python_cholesky_solve_logdet",
+            "Af01SpdFactorisationTest.test_af_01_python_backend_factorization",
+            "Af01SpdFactorisationTest.test_af_01_scipy_comparator"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "absolute",
+          "value": "1e-15 on the exact residual",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af01SpdFactorisationTest",
+          "token": "assertLess(max(residual), 1e-15)"
+        }
+      ],
+      "packages": [
+        "linalg",
+        "multivariate"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-02",
+      "kind": "acceptance-fixture",
+      "estimand": "Covariance of four readings that share one campaign offset: determinant, solve, variance of the mean, subset order, sessions",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        },
+        {
+          "type": "statistical",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_engineering_acceptance_fixtures.py",
+            "function": "test_af_02_sampling_shares_the_latent_across_rows",
+            "token": "4.0 * mcse"
+          },
+          "replicated": false
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_02",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af02SharedCalibrationCovarianceTest.test_af_02_graph_covariance_matches_the_fixture",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_sampling_shares_the_latent_across_rows",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_structured_route_never_forms_the_dense_matrix",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_structured_woodbury_solve_and_logdet",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_subset_keeps_the_requested_order",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_subset_order_is_visible_with_unequal_loadings",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_two_sessions_are_block_diagonal",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_variance_of_the_mean",
+            "Af02SharedCalibrationCovarianceTest.test_af_02_woodbury_agrees_with_the_direct_dense_route"
+          ]
+        },
+        {
+          "file": "tests/test_linear_source_model.py",
+          "tests": [
+            "Af02Tests.test_af_02_sessions_without_campaign_offset_are_block_diagonal",
+            "Af02Tests.test_af_02_solve_logdet_subset",
+            "Af02Tests.test_af_02_variance_of_the_mean"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "statistical window",
+          "value": "4 Monte Carlo standard errors, one fixed seed",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af02SharedCalibrationCovarianceTest",
+          "token": "4.0 * mcse"
+        }
+      ],
+      "packages": [
+        "uq",
+        "linalg"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-03",
+      "kind": "acceptance-fixture",
+      "estimand": "Information floor of repeated readings with a shared offset, with and without a calibration reading",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_03",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af03RepeatedMeasurementFloorTest.test_af_03_calibration_alone_has_zero_information",
+            "Af03RepeatedMeasurementFloorTest.test_af_03_calibration_is_not_submodular",
+            "Af03RepeatedMeasurementFloorTest.test_af_03_design_and_likelihood_use_one_error_covariance",
+            "Af03RepeatedMeasurementFloorTest.test_af_03_four_readings_without_calibration",
+            "Af03RepeatedMeasurementFloorTest.test_af_03_one_calibration_reading",
+            "Af03RepeatedMeasurementFloorTest.test_af_03_the_floor_as_readings_grow"
+          ]
+        },
+        {
+          "file": "tests/test_linear_source_model.py",
+          "tests": [
+            "AllocationTests.test_af_03_calibration_alone_has_no_information",
+            "AllocationTests.test_af_03_calibration_is_not_submodular",
+            "AllocationTests.test_af_03_closed_forms"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "relative",
+          "value": "1e-8",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af03RepeatedMeasurementFloorTest",
+          "token": "rtol=1e-8"
+        },
+        {
+          "kind": "absolute",
+          "value": "1e-14",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af03RepeatedMeasurementFloorTest",
+          "token": "1e-14"
+        }
+      ],
+      "packages": [
+        "design",
+        "uq"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-04",
+      "kind": "acceptance-fixture",
+      "estimand": "Jacobian-vector, vector-Jacobian and Hessian-vector products of a two-output function",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "metamorphic",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_derivative_products.py",
+            "function": "test_af_04_dot_identity_is_minus_28",
+            "token": "-28.0"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/test_derivative_products.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "allowed_third_party": null,
+        "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_derivative_products.py",
+          "tests": [
+            "Af04ExactTests.test_af_04_dot_identity_is_minus_28",
+            "Af04ExactTests.test_af_04_gradient_and_hessian_vector_product",
+            "Af04ExactTests.test_af_04_jacobian_vector_product",
+            "Af04ExactTests.test_af_04_vector_jacobian_product"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "assertAlmostEqual delta 1e-13 and 1e-12",
+          "file": "tests/test_derivative_products.py",
+          "token": "delta=1e-13"
+        }
+      ],
+      "packages": [
+        "numerics"
+      ],
+      "adr": "ADR-0343",
+      "regenerate": "none: values are written in the consumer test module",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-05",
+      "kind": "acceptance-fixture",
+      "estimand": "Exact linear Gaussian posterior with a shared source: mean, covariance, evidence, goal variances, score",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        },
+        {
+          "type": "external_library",
+          "optional": true,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_linear_source_model.py",
+            "function": "test_af_05_against_scipy",
+            "token": "multivariate_normal"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2",
+        "E3*"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_05",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af05LinearGaussianPosteriorTest.test_af_05_dense_multivariate_normal_log_likelihood",
+            "Af05LinearGaussianPosteriorTest.test_af_05_evidence_matches_the_marginal_gaussian",
+            "Af05LinearGaussianPosteriorTest.test_af_05_goal_variances_and_information_gain",
+            "Af05LinearGaussianPosteriorTest.test_af_05_negative_control_independent_noise_is_wrong",
+            "Af05LinearGaussianPosteriorTest.test_af_05_posterior_from_the_source_graph_noise_matches",
+            "Af05LinearGaussianPosteriorTest.test_af_05_posterior_mean_and_covariance",
+            "Af05LinearGaussianPosteriorTest.test_af_05_score_is_the_gradient_of_the_log_likelihood",
+            "Af05LinearGaussianPosteriorTest.test_af_05_source_likelihood_matches_value_score_and_information"
+          ]
+        },
+        {
+          "file": "tests/test_linear_source_model.py",
+          "tests": [
+            "Af05Tests.test_af_05_against_linear_gaussian_posterior",
+            "Af05Tests.test_af_05_against_scipy",
+            "Af05Tests.test_af_05_goals",
+            "Af05Tests.test_af_05_log_likelihood_at_zero",
+            "Af05Tests.test_af_05_posterior_against_fractions",
+            "Af05Tests.test_af_05_score_and_fisher",
+            "Af05Tests.test_af_05_unidentifiable_direction_is_not_shrunk"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "relative",
+          "value": "1e-8 (scale 1) for scores by differences",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af05LinearGaussianPosteriorTest",
+          "token": "rtol=1e-8"
+        }
+      ],
+      "packages": [
+        "inverse",
+        "multivariate",
+        "uq",
+        "linalg"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-06",
+      "kind": "acceptance-fixture",
+      "estimand": "Streaming moments of data near 1e12: all partitions, merge orders, empty blocks and frequency weights",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "metamorphic",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_engineering_acceptance_fixtures.py",
+            "function": "test_af_06_integer_weights_equal_replication",
+            "token": "replicated_x"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_06",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": false
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af06StreamingMomentsTest.test_af_06_empty_accumulators_are_neutral",
+            "Af06StreamingMomentsTest.test_af_06_every_contiguous_partition_and_merge_order",
+            "Af06StreamingMomentsTest.test_af_06_integer_weights_equal_replication",
+            "Af06StreamingMomentsTest.test_af_06_naive_sum_of_squares_is_wrong",
+            "Af06StreamingMomentsTest.test_af_06_running_covariance_all_partitions_and_orders",
+            "Af06StreamingMomentsTest.test_af_06_single_pass_and_extend_agree",
+            "Af06StreamingMomentsTest.test_af_06_zero_weight_leaves_the_moments_unchanged"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "one unit in the last place of the mean (mean)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af06StreamingMomentsTest",
+          "token": "math.ulp(1.0e12 + 2.5)"
+        },
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        }
+      ],
+      "packages": [
+        "statistics"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-07",
+      "kind": "acceptance-fixture",
+      "estimand": "Tangent and adjoint derivatives of an implicit solve, with a backward-error certificate",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/test_implicit_derivatives.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "allowed_third_party": null,
+        "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [
+          "numpy"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_implicit_derivatives.py",
+          "tests": [
+            "ScalarFixtureTests.test_af_07_closed_forms",
+            "ScalarFixtureTests.test_af_07_explicit_jacobians_match_automatic",
+            "ScalarFixtureTests.test_af_07_linear_form",
+            "ScalarFixtureTests.test_af_07_perturbed_primal_is_not_certified",
+            "ScalarFixtureTests.test_af_07_scalar_residual_tangent_and_adjoint",
+            "ScalarFixtureTests.test_af_07_theta_zero_is_refused"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "assertAlmostEqual places 14 and delta 1e-13",
+          "file": "tests/test_implicit_derivatives.py",
+          "token": "places=14"
+        }
+      ],
+      "packages": [
+        "numerics"
+      ],
+      "adr": "ADR-0344",
+      "regenerate": "none: values are written in the consumer test module",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-08",
+      "kind": "acceptance-fixture",
+      "estimand": "State and event-time sensitivities of fixed-step RK4",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/test_ode_event_sensitivity.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "allowed_third_party": null,
+        "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_ode_event_sensitivity.py",
+          "tests": [
+            "Af08EventTests.test_af_08_detection_resolution_is_not_integration_error",
+            "Af08EventTests.test_af_08_event_time_state_and_derivatives",
+            "Af08EventTests.test_af_08_flow_and_locator_derivatives_differ_at_order_three",
+            "Af08EventTests.test_af_08_flow_event_derivatives_converge_with_order_four",
+            "Af08EventTests.test_af_08_grazing_event_is_refused",
+            "Af08EventTests.test_af_08_interpolated_sensitivity_at_the_event",
+            "Af08EventTests.test_af_08_locator_derivative_error_is_third_order",
+            "Af08EventTests.test_af_08_locator_derivative_is_the_derivative_of_the_computed_time",
+            "Af08EventTests.test_af_08_total_event_state_derivative_is_zero_at_any_step",
+            "Af08StateTests.test_af_08_discrete_derivative_is_a_central_difference_of_the_same_map",
+            "Af08StateTests.test_af_08_discrete_sensitivity_differs_from_the_continuous_one",
+            "Af08StateTests.test_af_08_discrete_value_and_derivative_are_the_exact_closed_form",
+            "Af08StateTests.test_af_08_every_grid_point_matches_the_closed_form",
+            "Af08StateTests.test_af_08_rk4_value_and_sensitivity_converge_with_order_four",
+            "Af08StateTests.test_af_08_state_is_bitwise_the_state_of_integrate_fixed_step"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "assertAlmostEqual delta 1e-14 and 1e-13 for closed forms",
+          "file": "tests/test_ode_event_sensitivity.py",
+          "token": "delta=1e-14"
+        }
+      ],
+      "packages": [
+        "numerics"
+      ],
+      "adr": "ADR-0345",
+      "regenerate": "none: values are written in the consumer test module",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-09",
+      "kind": "acceptance-fixture",
+      "estimand": "Exact moments of Gaussian quadratic quantities of interest and the first-order bias",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_09",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": false
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af09SecondOrderGaussianTest.test_af_09_exact_gaussian_quadratic_moments",
+            "Af09SecondOrderGaussianTest.test_af_09_first_order_bias_of_the_shifted_quadratic",
+            "Af09SecondOrderGaussianTest.test_af_09_first_order_propagation_at_the_stationary_point",
+            "Af09SecondOrderGaussianTest.test_af_09_independent_replicates_show_the_first_order_bias",
+            "Af09SecondOrderGaussianTest.test_af_09_second_order_behaviour_is_exact_for_these_polynomials",
+            "Af09SecondOrderGaussianTest.test_af_09_vector_quadratic_by_wick_pairings"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        }
+      ],
+      "packages": [
+        "uq"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-10",
+      "kind": "acceptance-fixture",
+      "estimand": "Exhaustive allocation of a budget of 4 between readings and calibration, with an exact utility tie",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_10",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af10CostAwareAllocationTest.test_af_10_best_allocation_and_counts",
+            "Af10CostAwareAllocationTest.test_af_10_calibration_complementarity_breaks_the_greedy_guarantee",
+            "Af10CostAwareAllocationTest.test_af_10_exact_utility_tie_at_different_cost",
+            "Af10CostAwareAllocationTest.test_af_10_full_enumeration_table",
+            "Af10CostAwareAllocationTest.test_af_10_infeasible_budgets_are_refused",
+            "Af10CostAwareAllocationTest.test_af_10_tie_tolerance_chooses_the_cheapest_tied_design",
+            "Af10CostAwareAllocationTest.test_af_10_unequal_costs_change_the_discrete_cost_and_the_optimum"
+          ]
+        },
+        {
+          "file": "tests/test_linear_source_model.py",
+          "tests": [
+            "AllocationTests.test_af_10_enumeration_against_fractions"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "exact equality",
+          "value": "counts, costs and chosen designs",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af10CostAwareAllocationTest",
+          "token": "assertEqual(best.cost, 4.0)"
+        }
+      ],
+      "packages": [
+        "design"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-11",
+      "kind": "acceptance-fixture",
+      "estimand": "Probability that a centred isotropic Gaussian lies in a disc, with rotation and joint-scaling invariance",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false,
+          "evidence": {
+            "kind": "producer_uses_decimal"
+          }
+        },
+        {
+          "type": "metamorphic",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_engineering_acceptance_fixtures.py",
+            "function": "test_af_11_rotation_leaves_the_probability_unchanged",
+            "token": "rotate_covariance"
+          }
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E2"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_11",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": true
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af11CentredIsotropicCollisionTest.test_af_11_invalid_inputs_are_refused",
+            "Af11CentredIsotropicCollisionTest.test_af_11_monte_carlo_within_binomial_uncertainty",
+            "Af11CentredIsotropicCollisionTest.test_af_11_off_centre_isotropic_case_against_rice_quadrature",
+            "Af11CentredIsotropicCollisionTest.test_af_11_rotation_leaves_the_probability_unchanged",
+            "Af11CentredIsotropicCollisionTest.test_af_11_scaling_sigma_and_radius_together_changes_nothing",
+            "Af11CentredIsotropicCollisionTest.test_af_11_series_and_collision_probability_equal_expm1",
+            "Af11CentredIsotropicCollisionTest.test_af_11_small_object_method_is_only_a_first_order_value",
+            "Af11CentredIsotropicCollisionTest.test_af_11_small_probability_keeps_its_relative_accuracy"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-15, 1e-12 and 1e-10 by case",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af11CentredIsotropicCollisionTest",
+          "token": "rtol=1e-15"
+        },
+        {
+          "kind": "relative",
+          "value": "1e-10 against a quadrature value",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af11CentredIsotropicCollisionTest",
+          "token": "rtol=1e-10"
+        }
+      ],
+      "packages": [
+        "aerospace"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-12",
+      "kind": "acceptance-fixture",
+      "estimand": "One-sided exact binomial bound after zero observed events",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/test_rare_event_bounds_two_phase.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "allowed_third_party": null,
+        "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_rare_event_bounds_two_phase.py",
+          "tests": [
+            "ClopperPearsonBoundTests.test_af_12_all_successes_lower_closed_form",
+            "ClopperPearsonBoundTests.test_af_12_closed_forms_at_very_large_n",
+            "ClopperPearsonBoundTests.test_af_12_coverage_at_least_nominal",
+            "ClopperPearsonBoundTests.test_af_12_defining_equation",
+            "ClopperPearsonBoundTests.test_af_12_interval_unchanged",
+            "ClopperPearsonBoundTests.test_af_12_invalid_arguments",
+            "ClopperPearsonBoundTests.test_af_12_one_sided_equals_two_sided_endpoint",
+            "ClopperPearsonBoundTests.test_af_12_one_sided_is_not_the_two_sided_at_same_level",
+            "ClopperPearsonBoundTests.test_af_12_relation_needs_confidence_above_one_half",
+            "ClopperPearsonBoundTests.test_af_12_trivial_ends",
+            "ClopperPearsonBoundTests.test_af_12_zero_successes_closed_form",
+            "ClopperPearsonBoundTests.test_af_12_zero_successes_is_not_zero",
+            "ClopperPearsonBoundTests.test_af_12_zero_trials_refused"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "assertAlmostEqual delta 1e-12 and 1e-15",
+          "file": "tests/test_rare_event_bounds_two_phase.py",
+          "token": "delta=1e-12"
+        }
+      ],
+      "packages": [
+        "inference"
+      ],
+      "adr": "ADR-0346",
+      "regenerate": "none: values are written in the consumer test module",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-13",
+      "kind": "acceptance-fixture",
+      "estimand": "Two-phase importance sampling correction: exact moments by enumeration",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "statistical",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_rare_event_bounds_two_phase.py",
+            "function": "test_af_13_reported_standard_error_is_calibrated",
+            "token": "4.0 * math.sqrt(2.0 / (self.REPLICATES - 1))"
+          },
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E1",
+        "E4"
+      ],
+      "producer": {
+        "file": "tests/test_rare_event_bounds_two_phase.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "allowed_third_party": null,
+        "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_rare_event_bounds_two_phase.py",
+          "tests": [
+            "DefensiveMixtureTests.test_af_13_alpha_one_is_the_target",
+            "DefensiveMixtureTests.test_af_13_half_mixture_is_the_proposal",
+            "DefensiveMixtureTests.test_af_13_mixture_inside_the_two_phase_estimator",
+            "DefensiveMixtureTests.test_af_13_mixture_refusals",
+            "DefensiveMixtureTests.test_af_13_mixture_sampling_frequencies",
+            "DefensiveMixtureTests.test_af_13_weight_bound_holds_for_random_discrete_laws",
+            "TwoPhaseEstimatorTests.test_af_13_cost_accounting",
+            "TwoPhaseEstimatorTests.test_af_13_declared_zero_selection_where_models_agree",
+            "TwoPhaseEstimatorTests.test_af_13_full_selection_matches_plain_importance_sampling",
+            "TwoPhaseEstimatorTests.test_af_13_other_refusals",
+            "TwoPhaseEstimatorTests.test_af_13_replicate_mean_and_variance",
+            "TwoPhaseEstimatorTests.test_af_13_reported_standard_error_is_calibrated",
+            "TwoPhaseEstimatorTests.test_af_13_same_seed_same_result",
+            "TwoPhaseEstimatorTests.test_af_13_selection_probability_outside_unit_interval",
+            "TwoPhaseEstimatorTests.test_af_13_zero_selection_refused",
+            "TwoPhaseExactTests.test_af_13_biased_variant_would_fail_the_library_check",
+            "TwoPhaseExactTests.test_af_13_contribution_edge_values",
+            "TwoPhaseExactTests.test_af_13_contribution_matches_enumeration",
+            "TwoPhaseExactTests.test_af_13_contribution_refusals",
+            "TwoPhaseExactTests.test_af_13_exact_moments",
+            "TwoPhaseExactTests.test_af_13_full_high_fidelity_variance",
+            "TwoPhaseExactTests.test_af_13_library_terms_give_the_exact_moments",
+            "TwoPhaseExactTests.test_af_13_nonzero_cheap_model_stays_unbiased",
+            "TwoPhaseExactTests.test_af_13_uncorrected_term_is_biased",
+            "TwoPhaseNonzeroCheapModelTests.test_af_13_cost_is_weighted",
+            "TwoPhaseNonzeroCheapModelTests.test_af_13_high_fidelity_called_only_when_selected",
+            "TwoPhaseNonzeroCheapModelTests.test_af_13_no_rare_draw_gives_a_degenerate_zero_error",
+            "TwoPhaseNonzeroCheapModelTests.test_af_13_nonzero_low_replicates"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "absolute",
+          "value": "assertAlmostEqual delta 1e-12 and 1e-15",
+          "file": "tests/test_rare_event_bounds_two_phase.py",
+          "token": "delta=1e-15"
+        }
+      ],
+      "packages": [
+        "monte_carlo"
+      ],
+      "adr": "ADR-0346",
+      "regenerate": "none: values are written in the consumer test module",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-14",
+      "kind": "acceptance-fixture",
+      "estimand": "Gaussian with parameter-dependent variance: Fisher information and score",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        },
+        {
+          "type": "statistical",
+          "optional": false,
+          "evidence": {
+            "kind": "token",
+            "file": "tests/test_engineering_acceptance_fixtures.py",
+            "function": "test_af_14_simulated_scores_have_mean_zero_and_second_moment_I",
+            "token": "4.0 * se_mean"
+          },
+          "replicated": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_14",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": false
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af14ParameterDependentGaussianTest.test_af_14_information_splits_into_mean_and_variance_terms",
+            "Af14ParameterDependentGaussianTest.test_af_14_mean_variance_information_and_score",
+            "Af14ParameterDependentGaussianTest.test_af_14_negative_control_without_the_covariance_derivative",
+            "Af14ParameterDependentGaussianTest.test_af_14_score_is_the_derivative_of_an_independent_log_density",
+            "Af14ParameterDependentGaussianTest.test_af_14_simulated_scores_have_mean_zero_and_second_moment_I"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        },
+        {
+          "kind": "relative",
+          "value": "1e-8 for scores against differences",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af14ParameterDependentGaussianTest",
+          "token": "rtol=1e-8"
+        },
+        {
+          "kind": "statistical window",
+          "value": "4 Monte Carlo standard errors, one fixed seed",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "class": "Af14ParameterDependentGaussianTest",
+          "token": "4.0 * se_mean"
+        }
+      ],
+      "packages": [
+        "design"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "AF-15",
+      "kind": "acceptance-fixture",
+      "estimand": "Covariance of the valid outputs of a two-tap FIR map, with and without a shared input offset",
+      "oracle_type": "exact_rational",
+      "oracle_types": [
+        {
+          "type": "exact_rational",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E1"
+      ],
+      "producer": {
+        "file": "tests/engineering_oracles.py",
+        "function": "af_15",
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [],
+        "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [],
+        "found_local_modules": [],
+        "uses_decimal": false
+      },
+      "consumers": [
+        {
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "tests": [
+            "Af15FirPropagationTest.test_af_15_dropping_the_off_diagonal_input_terms_is_wrong",
+            "Af15FirPropagationTest.test_af_15_fir_filter_covariance_on_the_reversed_causal_setup",
+            "Af15FirPropagationTest.test_af_15_sandwich_independent_and_shared_offset"
+          ]
+        }
+      ],
+      "data_files": [],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "1e-12 of the target (a stated scale replaces |target| near zero)",
+          "file": "tests/test_engineering_acceptance_fixtures.py",
+          "token": "RTOL = 1e-12"
+        }
+      ],
+      "packages": [
+        "linalg",
+        "measurement"
+      ],
+      "adr": "ADR-0342",
+      "regenerate": "none: values are computed when the producer is imported",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "TAIL-DIST-01",
+      "kind": "stored-data",
+      "estimand": "Density, distribution, survival, log forms and inverses of nineteen families, in the bulk and in both tails",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E2"
+      ],
+      "producer": {
+        "file": "tools/oracles/generate_distribution_tail_oracles.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath",
+          "numpy",
+          "scipy"
+        ],
+        "independence": "Imports mpmath, numpy and scipy and no probstat. Primary values are mpmath at two precisions; SciPy values are stored beside them and the consumer only checks that the key is present, so no external-library comparison is claimed.",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [
+          "mpmath",
+          "numpy",
+          "scipy"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_distribution_tail_parity.py",
+          "token": "distribution_tail_oracles.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/distribution_tail_oracles.json",
+          "role": "records",
+          "sha256_lf": "d3fdf582bba804b602235fab7e4a88f346136b5eae88899db6aad8f6d4b0f1bb",
+          "bytes_lf": 844433,
+          "counts": {
+            "records": 3278
+          },
+          "recorded_environment": {
+            "generator_version": "2",
+            "mpmath": "1.3.0",
+            "scipy": "1.14.1",
+            "numpy": "2.2.6",
+            "python": "3.12.1"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "log relative error",
+          "value": "minimum LRE per function and region (table MINIMUM_LRE), capped at 15.95; known shortfalls listed",
+          "file": "tests/test_distribution_tail_parity.py",
+          "token": "MINIMUM_LRE"
+        }
+      ],
+      "packages": [
+        "distributions"
+      ],
+      "adr": "ADR-0349",
+      "regenerate": "python tools/oracles/generate_distribution_tail_oracles.py",
+      "source_read_level": "classical closed forms, not read from a source (producer docstring)"
+    },
+    {
+      "id": "TAIL-QUANT-01",
+      "kind": "stored-data",
+      "estimand": "Log mass and derivatives with respect to mean and scale of Gaussian bin masses far in the tails",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E2"
+      ],
+      "producer": {
+        "file": "tools/oracles/generate_quantized_tail_oracles.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
+        "independence": "Imports mpmath and no probstat. Values at two precisions plus an independent numerical derivative check (producer docstring).",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [
+          "mpmath"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_quantized_tails.py",
+          "token": "quantized_tail_oracles.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/quantized_tail_oracles.json",
+          "role": "records",
+          "sha256_lf": "7cc855734e77120406bc786ca1f0af529ef4c3916f57cb13dc3ee52b5d22610d",
+          "bytes_lf": 66656,
+          "counts": {
+            "records": 236
+          },
+          "recorded_environment": {
+            "generator_version": "1",
+            "mpmath": "1.3.0",
+            "digits": 40
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "relative",
+          "value": "3e-14 (3e-13 for centre bins beyond 35 sigma)",
+          "file": "tests/test_quantized_tails.py",
+          "token": "3e-13 if a == -6.82e-149 else 3e-14"
+        }
+      ],
+      "packages": [
+        "design",
+        "distributions",
+        "measurement"
+      ],
+      "adr": "ADR-0357",
+      "regenerate": "python tools/oracles/generate_quantized_tail_oracles.py",
+      "source_read_level": "classical closed forms, not read from a source (producer docstring)"
+    },
+    {
+      "id": "BATCH-GAUSS-01",
+      "kind": "stored-data",
+      "estimand": "Log density of a trivariate Gaussian with covariance 1 1' + 2^-40 I (condition number about 3.3e12)",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E2"
+      ],
+      "producer": {
+        "file": "tools/oracles/generate_batch_gaussian_oracles.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
+        "independence": "Imports mpmath and no probstat. Exact binary inputs, explicit determinant and inverse at 60 and 90 digits (producer docstring).",
+        "found_imports_probstat": false,
+        "found_third_party_imports": [
+          "mpmath"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_batch_gaussian.py",
+          "token": "batch_gaussian_oracles.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/batch_gaussian_oracles.json",
+          "role": "records",
+          "sha256_lf": "02acdefaae605f594a6a1c18ae03fa407a31edc0d3c5b3197a3462305d5e6fec",
+          "bytes_lf": 684,
+          "counts": {
+            "records": 4
+          },
+          "recorded_environment": "not recorded"
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "conditioning bound",
+          "value": "20 * d * u * kappa * max(1, |reference|)",
+          "file": "tests/test_batch_gaussian.py",
+          "token": "20.0 * 3 * UNIT_ROUNDOFF * condition"
+        }
+      ],
+      "packages": [
+        "multivariate",
+        "linalg"
+      ],
+      "adr": "ADR-0358",
+      "regenerate": "python tools/oracles/generate_batch_gaussian_oracles.py",
+      "source_read_level": "classical Gaussian log density, not read from a source (producer docstring)"
+    },
+    {
+      "id": "RPARITY-01",
+      "kind": "stored-data",
+      "estimand": "Values of R functions on literal copies of classic R datasets, compared with the probstat counterparts",
+      "oracle_type": "external_library",
+      "oracle_types": [
+        {
+          "type": "external_library",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E3"
+      ],
+      "producer": {
+        "file": "tools/r_oracles/parity.R",
+        "function": null,
+        "language": "R",
+        "imports_probstat": "not applicable",
+        "independence": "R code evaluated by R and its packages (versions recorded in the data file). The script names probstat targets as text labels and does not call probstat. Shared dependencies between R and probstat are not recorded.",
+        "found_imports_probstat": "not applicable",
+        "found_third_party_imports": "not applicable",
+        "found_local_modules": "not applicable"
+      },
+      "consumers": [
+        {
+          "file": "tests/test_r_parity.py",
+          "token": "r_parity.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/r_parity.json",
+          "role": "cases",
+          "sha256_lf": "589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502",
+          "bytes_lf": 139505,
+          "counts": {
+            "cases": 155,
+            "case_count": 155
+          },
+          "recorded_environment": {
+            "r_version": "R version 4.6.2 (2026-10-29 ucrt)",
+            "packages": {
+              "stats": "4.6.2",
+              "MASS": "7.3.66",
+              "nlme": "3.1.171",
+              "survival": "3.8.12",
+              "fitdistrplus": "1.2.6",
+              "ismev": "1.43",
+              "e1071": "1.7.17"
+            }
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "absolute plus relative, per case",
+          "value": "stored per case in the data file with a reason",
+          "file": "tests/test_r_parity.py",
+          "token": "case[\"tolerance\"][\"relative\"]"
+        }
+      ],
+      "packages": [
+        "statistics",
+        "inference",
+        "distributions"
+      ],
+      "adr": "not recorded",
+      "regenerate": "Rscript tools/r_oracles/parity.R",
+      "source_read_level": "not recorded (R documentation reading is not shown by the code)"
+    },
+    {
+      "id": "CALIB-SC-01",
+      "kind": "stored-data",
+      "estimand": "Coverage and bias of interval estimators of the stochastic calibration suite against known truths",
+      "oracle_type": "statistical",
+      "oracle_types": [
+        {
+          "type": "statistical",
+          "optional": false,
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E4"
+      ],
+      "producer": {
+        "file": "benchmarks/stochastic_calibration.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "independence": "The benchmark runs probstat estimators on simulated data from known generative models with preregistered seeds; it is not independent of probstat code and does not claim to be. Truth comes from the generative model.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_stochastic_calibration.py",
+          "token": "stochastic-calibration-"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "benchmarks/results/stochastic-calibration-validation-summary.json",
+          "role": "validation summary",
+          "sha256_lf": "dbcf56dfdfe89097fede8f510bf082ce46f23e759ab141957c6c2ba653771745",
+          "bytes_lf": 10793,
+          "counts": {
+            "cases": 8,
+            "replicates": 1000
+          },
+          "recorded_environment": {
+            "protocol_sha256": "2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9",
+            "python": "3.12.1",
+            "platform": "Windows-11-10.0.26200-SP0"
+          }
+        },
+        {
+          "path": "benchmarks/results/stochastic-calibration-validation-replicates.json",
+          "role": "validation replicates",
+          "sha256_lf": "bff076d980694cb4393ef5e45af068231308ca38e79e4da7b52ecf7c4b0a2283",
+          "bytes_lf": 763717,
+          "counts": {},
+          "recorded_environment": {
+            "protocol_sha256": "2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9"
+          }
+        },
+        {
+          "path": "benchmarks/results/stochastic-calibration-development-summary.json",
+          "role": "development summary",
+          "sha256_lf": "757528499363d1990c16b6267e9e57ed8c2d95c8023e8699a16febfa1a936ee2",
+          "bytes_lf": 10736,
+          "counts": {
+            "cases": 8,
+            "replicates": 200
+          },
+          "recorded_environment": {
+            "protocol_sha256": "2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "statistical verdict",
+          "value": "Wilson 95% interval of the coverage against the nominal 0.95 (methodlab interval verdict)",
+          "file": "benchmarks/stochastic_calibration.py",
+          "token": "interval_verdict("
+        }
+      ],
+      "packages": [
+        "methodlab",
+        "inference",
+        "monte_carlo"
+      ],
+      "adr": "ADR-0351",
+      "regenerate": "validation files: python benchmarks/stochastic_calibration.py --partition validation; development summary: python benchmarks/stochastic_calibration.py --partition development --replicates 200",
+      "source_read_level": "not recorded"
+    },
+    {
+      "id": "CALIB-SEQ-01",
+      "kind": "stored-data",
+      "estimand": "Coverage of confidence-sequence and naive stopping rules under optional stopping",
+      "oracle_type": "statistical",
+      "oracle_types": [
+        {
+          "type": "statistical",
+          "optional": false,
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E4"
+      ],
+      "producer": {
+        "file": "benchmarks/sequential_stopping.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "independence": "The benchmark runs probstat rules on simulated bounded data with known means and preregistered seeds; it is not independent of probstat code. The consumer recomputes hits, means and verdicts from the stored columns.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_sequential_stopping.py",
+          "token": "sequential-stopping-validation-summary.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "benchmarks/results/sequential-stopping-validation-summary.json",
+          "role": "validation summary",
+          "sha256_lf": "b05678cc381404b9b7e6aeab056d5a3fa94a100c11fddbefdcd73f4977dcb9de",
+          "bytes_lf": 6114,
+          "counts": {
+            "cases": 12
+          },
+          "recorded_environment": {
+            "protocol_sha256": "eec47635679659344a4adebb74362058cba8a11b445c30757c14efa2a986abce",
+            "python": "3.12.1",
+            "platform": "Windows-11-10.0.26200-SP0"
+          }
+        },
+        {
+          "path": "benchmarks/results/sequential-stopping-validation-replicates.json",
+          "role": "validation replicates",
+          "sha256_lf": "6683a58f24fba801077814a35780b18fe2bc88c5b8d44753b5de50dc5004f90f",
+          "bytes_lf": 1168970,
+          "counts": {},
+          "recorded_environment": {
+            "protocol_sha256": "eec47635679659344a4adebb74362058cba8a11b445c30757c14efa2a986abce"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "statistical verdict",
+          "value": "upper Wilson 95% limit of the coverage below 0.95 refutes (recomputed from the stored columns)",
+          "file": "tests/test_sequential_stopping.py",
+          "token": "_wilson_upper(hits, m) < 0.95"
+        }
+      ],
+      "packages": [
+        "design",
+        "inference"
+      ],
+      "adr": "ADR-0360",
+      "regenerate": "python benchmarks/sequential_stopping.py --partition validation",
+      "source_read_level": "not recorded"
+    }
+  ],
+  "unregistered_data_files": {
+    "benchmarks/results/batch_gaussian.json": "performance record; no test uses it as an expected value",
+    "benchmarks/results/dense_perf.json": "performance record; no test uses it as an expected value",
+    "benchmarks/results/measurement-full-newer.json": "benchmark record; no test uses it as an expected value",
+    "benchmarks/results/measurement-full.json": "benchmark record; no test uses it as an expected value",
+    "benchmarks/results/measurement-quick.json": "benchmark record; no test uses it as an expected value",
+    "benchmarks/results/quick.json": "benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test",
+    "benchmarks/results/streaming_memory.json": "performance record; no test uses it as an expected value"
+  },
+  "mutation_checks": [
+    {
+      "key": "omit-logdet",
+      "defect": "omit the log-determinant",
+      "patched": "linalg.log_det_spd and every log_det method of the backend and covariance classes return 0.0",
+      "suites": [
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest"
+      ],
+      "control_failed": [],
+      "caught": true,
+      "required_failing_tests": [
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_cholesky_reads_only_the_lower_triangle",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_dense_covariance_solves_and_applies",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_indefinite_and_singular_matrices_are_refused (case='indefinite', backend='python')",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_indefinite_and_singular_matrices_are_refused (case='indefinite', call='zero')",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_indefinite_and_singular_matrices_are_refused (case='singular', backend='python')",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_indefinite_and_singular_matrices_are_refused (case='singular', call='zero')",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_pure_python_cholesky_solve_logdet",
+        "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest.test_af_01_python_backend_factorization",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_structured_route_never_forms_the_dense_matrix",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_structured_woodbury_solve_and_logdet",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_two_sessions_are_block_diagonal",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_dense_multivariate_normal_log_likelihood",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_evidence_matches_the_marginal_gaussian",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_evidence_matches_the_marginal_gaussian (method='parameter_space')"
+      ]
+    },
+    {
+      "key": "flip-implicit-adjoint",
+      "defect": "flip the sign of an adjoint (implicit solve)",
+      "patched": "linear_implicit_adjoint and residual_implicit_adjoint return -adjoint",
+      "suites": [
+        "test_implicit_derivatives"
+      ],
+      "control_failed": [],
+      "caught": true,
+      "required_failing_tests": [
+        "test_implicit_derivatives.FiveByFiveTests.test_adjoint_dot_identity_with_tangent",
+        "test_implicit_derivatives.NonsymmetricTwoByTwoTests.test_hand_transpose_solve",
+        "test_implicit_derivatives.NonsymmetricTwoByTwoTests.test_wrong_transpose_fails_the_dot_test",
+        "test_implicit_derivatives.ScalarFixtureTests.test_af_07_linear_form",
+        "test_implicit_derivatives.ScalarFixtureTests.test_af_07_scalar_residual_tangent_and_adjoint"
+      ]
+    },
+    {
+      "key": "flip-vjp",
+      "defect": "flip the sign of an adjoint (reverse-mode vector-Jacobian product)",
+      "patched": "numerics.value_and_vjp returns -product",
+      "suites": [
+        "test_derivative_products"
+      ],
+      "control_failed": [],
+      "caught": true,
+      "required_failing_tests": [
+        "test_derivative_products.Af04ExactTests.test_af_04_dot_identity_is_minus_28",
+        "test_derivative_products.Af04ExactTests.test_af_04_vector_jacobian_product",
+        "test_derivative_products.LargeAnalogueTests.test_vjp_and_hvp_make_one_call_and_one_sweep",
+        "test_derivative_products.NonlinearProductTests.test_dot_test_on_random_vectors",
+        "test_derivative_products.NonlinearProductTests.test_products_match_closed_form_jacobian",
+        "test_derivative_products.RecordAndShapeTests.test_constant_outputs_have_zero_product"
+      ]
+    },
+    {
+      "key": "diagonalize-dense-shared-covariance",
+      "defect": "diagonalize a shared covariance (dense)",
+      "patched": "SourceGraph.covariance keeps only its diagonal",
+      "suites": [
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest"
+      ],
+      "control_failed": [],
+      "caught": true,
+      "required_failing_tests": [
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_graph_covariance_matches_the_fixture",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_subset_keeps_the_requested_order",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_subset_order_is_visible_with_unequal_loadings",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_two_sessions_are_block_diagonal",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_variance_of_the_mean",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_woodbury_agrees_with_the_direct_dense_route",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_posterior_from_the_source_graph_noise_matches",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_score_is_the_gradient_of_the_log_likelihood",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest.test_af_05_source_likelihood_matches_value_score_and_information"
+      ]
+    },
+    {
+      "key": "diagonalize-structured-shared-covariance",
+      "defect": "diagonalize a shared covariance (structured)",
+      "patched": "source_graph_covariance folds the shared factor into the diagonal",
+      "suites": [
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest",
+        "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest"
+      ],
+      "control_failed": [],
+      "caught": true,
+      "required_failing_tests": [
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_structured_route_never_forms_the_dense_matrix",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_structured_woodbury_solve_and_logdet",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_subset_keeps_the_requested_order",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_subset_order_is_visible_with_unequal_loadings",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_two_sessions_are_block_diagonal",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_variance_of_the_mean",
+        "test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest.test_af_02_woodbury_agrees_with_the_direct_dense_route"
+      ]
+    }
+  ]
+}
