@@ -1625,6 +1625,91 @@
       "adr": "ADR-0363",
       "regenerate": "python benchmarks/trace_logdet.py --partition validation",
       "source_read_level": "not recorded"
+    },
+    {
+      "id": "CALIB-MM-01",
+      "kind": "stored-data",
+      "estimand": "Coverage of mean +/- 2 SE for the MCMC posterior mean and the multilevel Monte Carlo estimate, simulation-based calibration of the library sampler, and negative controls",
+      "oracle_type": "statistical",
+      "oracle_types": [
+        {
+          "type": "statistical",
+          "optional": false,
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E4"
+      ],
+      "producer": {
+        "file": "benchmarks/mcmc_mlmc_calibration.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "independence": "The benchmark runs probstat samplers and estimators on targets with closed-form means (normal, gamma, Euler payoffs of geometric Brownian motion) and preregistered seeds; it is not independent of probstat code. The consumer recomputes the exact values with fractions, the hits, the Wilson limits, the verdicts, the ratios and the pooled chi-square tests from the stored columns, and reruns replicates from their seeds.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_mcmc_mlmc_calibration.py",
+          "token": "mcmc-mlmc-calibration-validation"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "benchmarks/results/mcmc-mlmc-calibration-validation-summary.json",
+          "role": "validation summary",
+          "sha256_lf": "d0bd3a5e477e6e1f35633e2cb46968f7e09713c8971b251fa301cdc8202f4d02",
+          "bytes_lf": 33157,
+          "counts": {
+            "rows": 26
+          },
+          "recorded_environment": {
+            "protocol_sha256": "0b14cff8d08f10ea524e4a340b2c6ce3dbf2a47cf1c6f8469f328119f221c3ba",
+            "python": "3.12.1",
+            "platform": "Windows-11-10.0.26200-SP0"
+          }
+        },
+        {
+          "path": "benchmarks/results/mcmc-mlmc-calibration-validation-replicates.json",
+          "role": "validation replicates",
+          "sha256_lf": "6d57b64ffe475c537ff715020660831e6d530fade03bc78fa47eb1e74d147ca4",
+          "bytes_lf": 733942,
+          "counts": {},
+          "recorded_environment": {
+            "protocol_sha256": "0b14cff8d08f10ea524e4a340b2c6ce3dbf2a47cf1c6f8469f328119f221c3ba"
+          }
+        },
+        {
+          "path": "benchmarks/results/mcmc-mlmc-calibration-development-summary.json",
+          "role": "development summary",
+          "sha256_lf": "53f79c1a152caaa6a11ede0a114aa474eb7ba6b7e68466d0a85c134b14806376",
+          "bytes_lf": 30663,
+          "counts": {
+            "rows": 26
+          },
+          "recorded_environment": {
+            "protocol_sha256": "0b14cff8d08f10ea524e4a340b2c6ce3dbf2a47cf1c6f8469f328119f221c3ba"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "statistical verdict",
+          "value": "upper Wilson 95% limit of the coverage below 0.9545 gives the verdict 'below 0.9545' (recomputed from the stored columns)",
+          "file": "tests/test_mcmc_mlmc_calibration.py",
+          "token": "if upper < 0.9545 else"
+        }
+      ],
+      "packages": [
+        "inference",
+        "monte_carlo"
+      ],
+      "adr": "ADR-0368",
+      "regenerate": "python benchmarks/mcmc_mlmc_calibration.py --partition validation; development summary: python benchmarks/mcmc_mlmc_calibration.py --partition development --scale 0.25",
+      "source_read_level": "not recorded"
     }
   ],
   "unregistered_data_files": {

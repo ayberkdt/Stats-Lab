@@ -1011,6 +1011,81 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         "python benchmarks/trace_logdet.py --partition validation",
         NOT_RECORDED,
     ),
+    _data_entry(
+        "CALIB-MM-01",
+        "Coverage of mean +/- 2 SE for the MCMC posterior mean and the "
+        "multilevel Monte Carlo estimate, simulation-based calibration of the "
+        "library sampler, and negative controls",
+        [
+            {
+                "type": "statistical",
+                "optional": False,
+                "replicated": True,
+            }
+        ],
+        {
+            "file": "benchmarks/mcmc_mlmc_calibration.py",
+            "function": None,
+            "language": "python",
+            "imports_probstat": True,
+            "independence": (
+                "The benchmark runs probstat samplers and estimators on "
+                "targets with closed-form means (normal, gamma, Euler "
+                "payoffs of geometric Brownian motion) and preregistered "
+                "seeds; it is not independent of probstat code. The consumer "
+                "recomputes the exact values with fractions, the hits, the "
+                "Wilson limits, the verdicts, the ratios and the pooled "
+                "chi-square tests from the stored columns, and reruns "
+                "replicates from their seeds."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_mcmc_mlmc_calibration.py",
+                "token": "mcmc-mlmc-calibration-validation",
+            }
+        ],
+        [
+            {
+                "path": RESULTS + "mcmc-mlmc-calibration-validation-summary.json",
+                "role": "validation summary",
+                "counts": {"rows": ["rows"]},
+                "environment": {
+                    "protocol_sha256": ["protocol_sha256"],
+                    "python": ["environment", "python"],
+                    "platform": ["environment", "platform"],
+                },
+            },
+            {
+                "path": RESULTS + "mcmc-mlmc-calibration-validation-replicates.json",
+                "role": "validation replicates",
+                "counts": {},
+                "environment": {"protocol_sha256": ["protocol_sha256"]},
+            },
+            {
+                "path": RESULTS + "mcmc-mlmc-calibration-development-summary.json",
+                "role": "development summary",
+                "counts": {"rows": ["rows"]},
+                "environment": {"protocol_sha256": ["protocol_sha256"]},
+            },
+        ],
+        [
+            {
+                "kind": "statistical verdict",
+                "value": "upper Wilson 95% limit of the coverage below 0.9545 "
+                "gives the verdict 'below 0.9545' (recomputed from the stored "
+                "columns)",
+                "file": "tests/test_mcmc_mlmc_calibration.py",
+                "token": "if upper < 0.9545 else",
+            }
+        ],
+        ["inference", "monte_carlo"],
+        "ADR-0368",
+        "python benchmarks/mcmc_mlmc_calibration.py --partition validation; "
+        "development summary: python benchmarks/mcmc_mlmc_calibration.py "
+        "--partition development --scale 0.25",
+        NOT_RECORDED,
+    ),
 ]
 
 ENTRIES: list[dict[str, Any]] = [*ACCEPTANCE_ENTRIES, *DATA_ENTRIES]
