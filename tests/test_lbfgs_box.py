@@ -27,6 +27,7 @@ from probstat.optimization import (
     projected_gradient_residual,
     two_loop_direction,
 )
+from probstat.optimization.box_active_set import _free_mask, _restricted_records
 from probstat.optimization.lbfgs import _safeguarded_pair
 
 SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
@@ -768,6 +769,398 @@ class BoxSolverTests(unittest.TestCase):
         self.assertLessEqual(result.history_size, 5)
         self.assertLess(peak, 8 * n * n / 20)
         self.assertLess(peak, 400 * n * 9)
+
+
+def _box_stress_problems(count):
+    """Seeded random ill-conditioned box QPs (same stream as the review script)."""
+    rng = random.Random(11)
+    problems = []
+    for _ in range(count):
+        n = rng.choice([2, 5, 10])
+        kind = rng.choice(["qp", "nonconvex", "illqp"])
+        if kind in ("qp", "illqp"):
+            scale = [
+                10 ** rng.uniform(0, 6 if kind == "illqp" else 1) for _ in range(n)
+            ]
+            m = [[rng.gauss(0, 1) for _ in range(n)] for _ in range(n)]
+            h = [
+                [
+                    sum(m[k][i] * m[k][j] for k in range(n)) * 0.1
+                    + (scale[i] if i == j else 0.0)
+                    for j in range(n)
+                ]
+                for i in range(n)
+            ]
+            q = [rng.gauss(0, 10) for _ in range(n)]
+
+            def f(x, h=h, q=q, n=n):
+                return 0.5 * sum(
+                    x[i] * h[i][j] * x[j] for i in range(n) for j in range(n)
+                ) + sum(a * b for a, b in zip(q, x, strict=True))
+
+            def g(x, h=h, q=q, n=n):
+                return [q[i] + sum(h[i][j] * x[j] for j in range(n)) for i in range(n)]
+
+        else:
+            a = [rng.uniform(0.5, 5) for _ in range(n)]
+
+            def f(x, a=a, n=n):
+                return sum(
+                    math.sin(ai * xi) + 0.05 * xi * xi
+                    for ai, xi in zip(a, x, strict=True)
+                ) + 0.3 * sum(x[i] * x[(i + 1) % n] for i in range(n))
+
+            def g(x, a=a, n=n):
+                return [
+                    ai * math.cos(ai * x[i])
+                    + 0.1 * x[i]
+                    + 0.3 * (x[(i + 1) % n] + x[(i - 1) % n])
+                    for i, ai in enumerate(a)
+                ]
+
+        lo = [rng.uniform(-3, 0) for _ in range(n)]
+        hi = [lower + rng.uniform(0.5, 4) for lower in lo]
+        x0 = [rng.uniform(lower, upper) for lower, upper in zip(lo, hi, strict=True)]
+        problems.append((f, g, x0, lo, hi))
+    return problems
+
+
+class BoxReviewRegressionTests(unittest.TestCase):
+    """Cancellation-free residual, Cauchy retry, budget commit, helper units."""
+
+    def test_small_gradient_on_a_large_coordinate_is_not_converged(self):
+        """A linear objective with no minimizer is never reported converged."""
+        result = minimize_box_projected(
+            lambda x: 5e-8 * x[0], lambda x: [5e-8], [1e9], -1e12, None
+        )
+        self.assertFalse(result.converged)
+        self.assertNotEqual(result.status, "converged")
+        self.assertEqual(
+            projected_gradient_residual([1e9], [5e-8], None, None), (5e-8,)
+        )
+        self.assertFalse(result.kkt.satisfied)
+
+    def test_residual_branches(self):
+        """Each branch of the componentwise residual equals its closed form."""
+        res = projected_gradient_residual(
+            (0.5, 0.0, 1.0, 0.0, 1.0), (0.25, 3.0, -3.0, -3.0, 3.0), 0.0, 1.0, step=2.0
+        )
+        # interior: g; lower bound with g > 0: 0; upper with g < 0: 0;
+        # lower with g < 0 and t = 2: z = 6 >= u, (x - u) / t = -0.5;
+        # upper with g > 0: z = -5 <= l, (x - l) / t = 0.5.
+        self.assertEqual(res, (0.25, 0.0, 0.0, -0.5, 0.5))
+
+    def test_converged_implies_kkt_satisfied(self):
+        """``converged`` is never reported while the KKT report fails."""
+        value, grad = _quadratic((1.0, 4.0, 9.0), (3.0, -2.0, 0.9))
+        cases = [
+            (value, grad, (0.5, 0.5, 0.5), 0.0, 1.0),
+            (value, grad, (0.5, 0.5, 0.5), -5.0, 5.0),
+            (_rosenbrock, _rosenbrock_gradient, (-1.2, 1.0), (-2.0, -2.0), (0.5, 2.0)),
+            (
+                lambda x: 0.5 * ((x[0] - 2.0) ** 2 + (x[1] + 1.0) ** 2),
+                lambda x: [x[0] - 2.0, x[1] + 1.0],
+                (0.5, 0.5),
+                0.0,
+                1.0,
+            ),
+        ]
+        for f, g, x0, lo, up in cases:
+            for memory in (0, 5):
+                result = minimize_box_projected(
+                    f,
+                    g,
+                    x0,
+                    lo,
+                    up,
+                    memory=memory,
+                    gradient_tolerance=1e-6,
+                    max_iterations=2000,
+                )
+                if result.converged:
+                    self.assertTrue(result.kkt.satisfied, result)
+        for f, g, x0, lo, up in _box_stress_problems(12):
+            result = minimize_box_projected(
+                f, g, x0, lo, up, gradient_tolerance=1e-6, max_iterations=2000
+            )
+            if result.converged:
+                self.assertTrue(result.kkt.satisfied, result)
+
+    def test_backtracking_stop_survives_a_restart(self):
+        """A ``backtracking`` stop is a property of the point, not of the step.
+
+        On two seeded problems the first run used to stop with a carried Cauchy
+        step although a restart from the returned point made progress.
+        """
+        problems = _box_stress_problems(85)
+        for index in (0, 84):
+            f, g, x0, lo, up = problems[index]
+            first = minimize_box_projected(
+                f,
+                g,
+                x0,
+                lo,
+                up,
+                memory=5,
+                max_iterations=3000,
+                gradient_tolerance=1e-7,
+            )
+            if first.stop_reason == "backtracking":
+                again = minimize_box_projected(
+                    f,
+                    g,
+                    first.x,
+                    lo,
+                    up,
+                    memory=5,
+                    max_iterations=3000,
+                    gradient_tolerance=1e-7,
+                )
+                self.assertEqual(again.stop_reason, "backtracking", index)
+                self.assertEqual(again.iterations, 0, index)
+
+    def test_budget_stop_keeps_the_best_accepted_point(self):
+        """The returned value is the lowest value evaluated, for every budget."""
+        for budget in range(1, 45):
+            seen = []
+
+            def f(x, seen=seen):
+                seen.append(_rosenbrock(x))
+                return seen[-1]
+
+            result = minimize_box_projected(
+                f,
+                _rosenbrock_gradient,
+                (-1.2, 1.0),
+                (-2.0, -2.0),
+                (0.5, 2.0),
+                memory=8,
+                max_function_evaluations=budget,
+            )
+            self.assertEqual(result.value, _rosenbrock(result.x))
+            self.assertLessEqual(result.value, min(seen) + 1e-12, budget)
+            if result.stop_reason != "budget":
+                break
+
+    def test_free_mask_uses_the_gradient_sign(self):
+        """On a bound the coordinate is free exactly when descent points inward."""
+        lo, up = (0.0, 0.0, 0.0, 0.0, 2.0), (1.0, 1.0, 1.0, 1.0, 2.0)
+        point = (0.0, 0.0, 1.0, 1.0, 2.0)
+        grad = (1.0, -1.0, -1.0, 1.0, 5.0)
+        # lower+g>0 pinned; lower+g<0 free; upper+g<0 pinned; upper+g>0 free;
+        # fixed coordinate never free.
+        self.assertEqual(
+            _free_mask(point, grad, lo, up), [False, True, False, True, False]
+        )
+
+    def test_restricted_pairs_need_positive_curvature(self):
+        """Pairs with restricted curvature ``s'y <= 0`` are dropped."""
+        pairs = [
+            ((1.0, 1.0, 0.0), (2.0, -5.0, 1.0)),  # free (0, 1): 2 - 5 < 0
+            ((1.0, 0.0, 1.0), (3.0, 7.0, 1.0)),  # free (0, 1): 3 > 0
+        ]
+        records = _restricted_records(pairs, (0, 1))
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0][:2], ((1.0, 0.0), (3.0, 7.0)))
+        self.assertEqual(records[0][2], 1.0 / 3.0)
+
+    def test_stale_value_for_every_stop_reason(self):
+        """``value``, ``gradient`` and the residual belong to the returned point."""
+        f_inf_x0 = (0.3, 0.4)
+
+        def only_at_start(x):
+            return 1.0 if tuple(x) == f_inf_x0 else math.inf
+
+        value, grad = _quadratic((1.0, 10.0), (1.0, 2.0))
+        runs = [
+            minimize_box_projected(value, grad, (0.0, 0.0), -5.0, 5.0),
+            minimize_box_projected(
+                value, grad, (4.0, 4.0), -5.0, 5.0, max_iterations=1
+            ),
+            minimize_box_projected(
+                value, grad, (4.0, 4.0), -5.0, 5.0, max_function_evaluations=2
+            ),
+            minimize_box_projected(
+                value, grad, (4.0, 4.0), -5.0, 5.0, max_function_evaluations=3
+            ),
+            minimize_box_projected(
+                only_at_start, lambda x: [1.0, 1.0], f_inf_x0, -5.0, 5.0
+            ),
+        ]
+        reasons = {r.stop_reason for r in runs}
+        self.assertEqual(
+            reasons, {"projected_gradient", "max_iterations", "budget", "backtracking"}
+        )
+        for r in runs[:4]:
+            self.assertEqual(r.value, value(r.x))
+            self.assertEqual(tuple(r.gradient), tuple(grad(r.x)))
+        self.assertEqual(runs[4].value, 1.0)
+        self.assertEqual(runs[4].x, f_inf_x0)
+
+    def test_budget_in_the_large_box_case(self):
+        """An explicit budget stops the large box run with a consistent result."""
+        n = 4_000
+        diagonal = [1.0 + 33.0 * (i % 4) for i in range(n)]
+        linear = [1.0 + 0.5 * (i % 7) for i in range(n)]
+        value, grad = _quadratic(diagonal, linear)
+        result = minimize_box_projected(
+            value, grad, (0.0,) * n, 0.0, 0.05, max_function_evaluations=3
+        )
+        self.assertEqual(result.status, "budget_exhausted")
+        self.assertFalse(result.converged)
+        self.assertLessEqual(result.function_evaluations, 3)
+        self.assertEqual(result.value, value(result.x))
+
+
+class LBFGSReviewRegressionTests(unittest.TestCase):
+    """Damping guard, scale-aware resolution label, retry, stale value."""
+
+    def test_damping_denominator_guard(self):
+        """A tiny positive ``s'y`` with a large ``gamma`` is skipped, not damped."""
+        self.assertIsNone(_safeguarded_pair((1.0, 0.0), (1e-11, 1.0), 1e11, "damp"))
+        self.assertIsNone(_safeguarded_pair((1.0, 0.0), (1e-11, 1.0), 1e12, "damp"))
+        got = _safeguarded_pair((1.0, 0.0), (1e-11, 1.0), 1.0, "damp")
+        assert got is not None
+        self.assertEqual(got[2], "damped")
+        self.assertAlmostEqual(got[1], 0.2, places=12)
+
+    def test_resolution_and_line_search_labels_are_pinned(self):
+        """A large constant gives ``resolution``; a wrong gradient ``line_search``."""
+        value, grad = _quadratic((1.0, 10.0, 100.0), (1.0, 2.0, 3.0))
+        shifted = minimize_lbfgs(
+            lambda x: value(x) + 1e9,
+            grad,
+            (0.0, 0.0, 0.0),
+            gradient_tolerance=1e-13,
+            memory=5,
+        )
+        self.assertEqual(
+            (shifted.status, shifted.stop_reason, shifted.converged),
+            ("stagnation", "resolution", False),
+        )
+
+        def wrong(x):
+            return [
+                v + 5.0 * math.sin(13.0 * x[0] + 7.0 * x[1] + i)
+                for i, v in enumerate(_rosenbrock_gradient(x))
+            ]
+
+        bad = minimize_lbfgs(
+            _rosenbrock, wrong, (-1.2, 1.0), memory=4, max_iterations=60
+        )
+        self.assertEqual((bad.status, bad.stop_reason), ("stagnation", "line_search"))
+        # Same wrong gradient on a large constant: the estimated decrease
+        # (about 0.5) is far above the rounding estimate 16 eps |f| (about 4e-5).
+        shifted_bad = minimize_lbfgs(
+            lambda x: _rosenbrock(x) + 1e9,
+            wrong,
+            (-1.2, 1.0),
+            memory=4,
+            max_iterations=60,
+        )
+        self.assertEqual(shifted_bad.stop_reason, "line_search")
+
+    def test_label_does_not_depend_on_the_scale_of_f(self):
+        """Scaling ``f`` by ``1e-3, 1, 1e3`` (tolerance scaled) keeps the label."""
+        c = (0.5, 2.0, 7.0, 0.1)
+        labels = []
+        for k in (1e-3, 1.0, 1e3):
+
+            def f(x, k=k):
+                return k * math.fsum(
+                    math.exp(v) - ci * v for v, ci in zip(x, c, strict=True)
+                )
+
+            def g(x, k=k):
+                return [k * (math.exp(v) - ci) for v, ci in zip(x, c, strict=True)]
+
+            r = minimize_lbfgs(
+                f, g, [1.0, -1.0, 0.0, 2.0], memory=3, gradient_tolerance=1e-8 * k
+            )
+            self.assertFalse(r.converged)
+            labels.append(r.stop_reason)
+        self.assertEqual(len(set(labels)), 1, labels)
+
+    def test_steepest_descent_retry_after_a_failed_history_search(self):
+        """A failing search along the quasi-Newton direction is retried."""
+
+        def history_fails(function, gradient, x, value, g, direction, slope, initial):
+            if direction != tuple(-gi for gi in g):
+                return None
+            return _armijo_only_search(
+                function, gradient, x, value, g, direction, slope, initial
+            )
+
+        value, grad = _quadratic((1.0, 10.0), (1.0, 2.0))
+        with mock.patch.object(lbfgs_module, "_strong_wolfe", history_fails):
+            result = minimize_lbfgs(
+                value, grad, (0.0, 0.0), max_iterations=5000, gradient_tolerance=1e-6
+            )
+        self.assertTrue(result.converged)
+
+    def test_stale_value_for_every_stop_reason(self):
+        """``value`` and ``gradient`` belong to the returned point for all stops."""
+        value, grad = _quadratic((1.0, 10.0, 100.0), (1.0, 2.0, 3.0))
+
+        def shifted(x):
+            return value(x) + 1e9
+
+        def wrong(x):
+            return [
+                v + 5.0 * math.sin(13.0 * x[0] + 7.0 * x[1] + i)
+                for i, v in enumerate(_rosenbrock_gradient(x))
+            ]
+
+        runs = [
+            (value, grad, minimize_lbfgs(value, grad, (3.0, -2.0, 1.0))),
+            (
+                value,
+                grad,
+                minimize_lbfgs(value, grad, (3.0, -2.0, 1.0), max_iterations=2),
+            ),
+            (
+                value,
+                grad,
+                minimize_lbfgs(
+                    value, grad, (3.0, -2.0, 1.0), max_function_evaluations=3
+                ),
+            ),
+            (
+                shifted,
+                grad,
+                minimize_lbfgs(
+                    shifted, grad, (0.0, 0.0, 0.0), gradient_tolerance=1e-13, memory=5
+                ),
+            ),
+            (
+                _rosenbrock,
+                wrong,
+                minimize_lbfgs(
+                    _rosenbrock, wrong, (-1.2, 1.0), memory=4, max_iterations=60
+                ),
+            ),
+        ]
+        self.assertEqual(
+            {r.stop_reason for _, _, r in runs},
+            {"gradient", "max_iterations", "budget", "resolution", "line_search"},
+        )
+        for f, g, r in runs:
+            self.assertEqual(r.value, f(r.x))
+            self.assertEqual(tuple(r.gradient), tuple(g(r.x)))
+
+    def test_budget_in_the_large_case(self):
+        """An explicit budget stops the large run with a consistent result."""
+        n = 4_000
+        diagonal = [1.0 + 33.0 * (i % 4) for i in range(n)]
+        linear = [1.0 + 0.5 * (i % 7) for i in range(n)]
+        value, grad = _quadratic(diagonal, linear)
+        result = minimize_lbfgs(
+            value, grad, (0.0,) * n, memory=5, max_function_evaluations=3
+        )
+        self.assertEqual(result.status, "budget_exhausted")
+        self.assertLessEqual(result.function_evaluations, 3)
+        self.assertEqual(result.value, value(result.x))
+        self.assertFalse(result.converged)
 
 
 if __name__ == "__main__":

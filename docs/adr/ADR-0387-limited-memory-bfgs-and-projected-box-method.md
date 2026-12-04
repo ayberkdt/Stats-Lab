@@ -36,7 +36,9 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    s'Bs / (s'Bs - s'y)` and `B = I / gamma`; derived here: `s'(theta y +
    (1 - theta) B s) = theta s'y + (1 - theta) s'Bs = 0.2 s'Bs > 0`. Using the
    scaled identity in place of the current limited-memory matrix is a
-   simplification of this module. Damping is applied only to pairs that fail the
+   simplification of this module. The repair needs `s'Bs - s'y > 0` and `theta`
+   in `[0, 1]`; for a tiny positive `s'y` with a large `gamma` it does not, and
+   the pair is skipped and counted. Damping is applied only to pairs that fail the
    plain test; a first variant that damped every pair with `s'y < 0.2 s'Bs`
    changed good pairs and needed 556 instead of 37 iterations on Rosenbrock, so
    it was dropped. With the strong-Wolfe search a failing pair did not occur in
@@ -46,8 +48,12 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    `max_iterations`, `budget_exhausted` (objective evaluation budget; the last
    accepted point is returned with its own value and gradient, never a stale
    one) and `stagnation` (line search finds no decrease; reason `line_search`,
-   or `resolution` when the predicted decrease is below `16 eps |f|`). Unlike
-   `minimize_bfgs`, a resolution stop is NOT reported as converged.
+   or `resolution` when the estimated decrease `0.5 g'Hg` of the quasi-Newton
+   model, taken before the history is cleared (`0.5 ||g||^2` on the first
+   iteration), is below `16 eps |f|`). `resolution` is a heuristic label that
+   the search may be limited by rounding, not an established fact; the
+   estimate is unchanged by a scaling of `f` (checked at `1e-3`, `1`, `1e3`).
+   Unlike `minimize_bfgs`, neither stop is reported as converged.
 4. `optimization/box_active_set.py`: `minimize_box_projected`, a
    projected-gradient method with an active/free partition, labelled in its
    docstring as not L-BFGS-B. Each iteration: (a) a projected Cauchy step, an
@@ -56,7 +62,10 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    active, the others free, and a limited-memory direction restricted to the free
    coordinates (pairs restricted to those coordinates, dropped when their
    restricted curvature fails the test) is followed along the projected path with
-   Armijo backtracking. The start must be inside the box (it is not silently
+   Armijo backtracking. If the Cauchy search fails, it is retried once from the
+   default step with the history cleared before `backtracking` is declared; the
+   accepted Cauchy point is committed before the subspace step, so a budget stop
+   in the subspace step returns it. The start must be inside the box (it is not silently
    projected) and every objective evaluation is at a feasible point. `memory=0`
    gives a free-coordinate steepest descent. The result `BoxResult` extends
    `OptimizationResult`; its `gradient_norm` is `||G_1(x)||`, and it carries a
@@ -67,8 +76,12 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    `g_i = 0` free, `g_i >= 0` at a lower bound, `g_i <= 0` at an upper bound; a
    fixed coordinate `l_i = u_i` has no condition and `G_t` is zero there. The
    report returns signed multipliers, the three violations and `satisfied`.
-   `converged` for the solver means `||G_1|| <= tolerance`; the report is computed
-   with bounds within the tolerance counted as active.
+   `converged` for the solver means `||G_1|| <= tolerance`, with `G_1` evaluated
+   componentwise without the cancelling subtraction (`(x_i - l_i)/t`,
+   `(x_i - u_i)/t` or `g_i` by branch); the literal difference returned 0 for a
+   gradient `5e-8` on a coordinate `1e9`. `G_t = 0` iff KKT holds in exact
+   arithmetic only. The report is computed with bounds within the tolerance
+   counted as active, and `converged` implies `kkt.satisfied` (tested).
 6. All new names are experimental (`optimization.lbfgs`,
    `optimization.box_active_set` in `MODULE_STABILITY`) and exported from
    `probstat.optimization`.
@@ -79,10 +92,10 @@ stationary point in the transformed coordinate and gives no KKT evidence;
   2.3 MB of traced allocations (the dense matrix would need 128 MB), and the
   `n = 10^5` case runs in the slow tier (`PROBSTAT_SLOW=1`).
 - The absolute gradient tolerance cannot be met below the rounding of `f`:
-  with `f` of order `10^3` and `n = 10^4` a request of `1e-6` ends with status
-  `stagnation` and reason `resolution`; the tests therefore use `1e-4` to `1e-6`
-  where `|f|` is large. This is the same limit that `minimize_bfgs` reports as
-  converged; here it is reported as stagnation.
+  with `f` of order `10^3` and `n = 10^4` a request of `1e-6` ended with status
+  `stagnation`; the tests therefore use `1e-4` to `1e-6` where `|f|` is large.
+  `minimize_bfgs` reports a stop of this kind as converged by its own rule;
+  here it is reported as stagnation.
 - Not covered: L-BFGS-B proper (generalized Cauchy point, compact
   representation), general inequality or linear constraints, finite-difference
   gradients, a trust-region variant, noisy objectives (no Wolfe guarantee is

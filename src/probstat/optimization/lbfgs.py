@@ -204,7 +204,9 @@ def _safeguarded_pair(
     it, and ``"damp"`` replaces ``y`` by ``theta y + (1 - theta) s / gamma``
     with ``theta = 0.8 s'B s / (s'B s - s'y)``, ``B = I / gamma``, so that
     the new curvature equals ``0.2 s'B s > 0`` (derived here; damping only
-    the pairs that fail the plain test keeps good pairs untouched).
+    the pairs that fail the plain test keeps good pairs untouched). When
+    ``s'Bs - s'y <= 0`` or ``theta`` falls outside ``[0, 1]`` (possible for a
+    tiny positive ``s'y`` and a large ``gamma``) the pair is skipped.
 
     Equation:
         [EQ-OPT-LBFGS-002].
@@ -222,7 +224,12 @@ def _safeguarded_pair(
     if policy != "damp":
         return None
     sbs = ss / gamma
-    theta = (1.0 - _DAMPING_FRACTION) * sbs / (sbs - sy)
+    denominator = sbs - sy
+    if not denominator > 0.0:
+        return None
+    theta = (1.0 - _DAMPING_FRACTION) * sbs / denominator
+    if not 0.0 <= theta <= 1.0:
+        return None
     repaired = tuple(
         theta * yi + (1.0 - theta) * si / gamma for si, yi in zip(s, y, strict=True)
     )
@@ -260,8 +267,10 @@ def minimize_lbfgs(
       own value and gradient);
     * the line search finds no decrease even after discarding the history
       and retrying along steepest descent: ``"line_search"``, or
-      ``"resolution"`` when the predicted decrease is below ``16 eps |f|``
-      (the objective cannot resolve it). Neither is reported as success.
+      ``"resolution"`` when the estimated decrease ``0.5 g'Hg`` of the
+      quasi-Newton model (``0.5 ||g||^2`` on the first iteration) is below
+      ``16 eps |f|``, a heuristic that the search may be limited by rounding
+      (not established). Neither is reported as success.
 
     Args:
         function: Smooth scalar objective; ``ValueError`` or a non-finite
@@ -382,6 +391,10 @@ def minimize_lbfgs(
             if not use_history:
                 direction = tuple(-gi for gi in g)
                 slope = -dot(g, g)
+            # Estimated decrease of the quasi-Newton model, 0.5 g'Hg, taken
+            # before the history may be cleared (a unit-Hessian model, 0.5
+            # ||g||^2, on the first iteration).
+            predicted = -0.5 * slope
             initial = (
                 1.0 if use_history else min(1.0, 1.0 / max(norm(direction), 1e-300))
             )
@@ -397,13 +410,13 @@ def minimize_lbfgs(
                     value_of, gradient_of, x, value, g, direction, slope, initial
                 )
             if search is None:
-                predicted = -0.5 * slope
                 floor = _ROUNDING_FACTOR * _EPS * abs(value)
                 if predicted <= floor:
                     stop_reason = "resolution"
                     message = (
-                        f"the predicted decrease {predicted:.3g} is below the "
-                        f"resolution {floor:.3g} of f (gradient norm "
+                        f"the estimated decrease {predicted:.3g} is below the "
+                        f"estimated rounding {floor:.3g} of f, so the line "
+                        f"search may be limited by rounding (gradient norm "
                         f"{g_norm:.3g}); not reported as converged"
                     )
                 else:

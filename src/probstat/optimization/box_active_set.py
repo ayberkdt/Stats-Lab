@@ -215,6 +215,66 @@ def _project(x: Sequence[float], lo: Vector, hi: Vector) -> Vector:
     return tuple(min(max(xi, a), b) for xi, a, b in zip(x, lo, hi, strict=True))
 
 
+def _residual(point: Vector, g: Vector, lo: Vector, hi: Vector, step: float) -> Vector:
+    """Return ``G_t`` componentwise without cancellation.
+
+    With ``z = x_i - t g_i``: ``(x_i - l_i) / t`` if ``z <= l_i``,
+    ``(x_i - u_i) / t`` if ``z >= u_i``, else ``g_i``. Rounding only selects
+    the branch; every branch value is accurate, whereas the literal
+    ``(x - P(x - t g)) / t`` returns 0 when ``t |g_i|`` is below half an ulp
+    of ``x_i``.
+
+    Equation:
+        [EQ-OPT-BOX-002].
+
+    References:
+        [REF-BECK-TEBOULLE-2009], [REF-NOCEDAL-WRIGHT-2006, Section 16.7].
+
+    """
+    out = []
+    for xi, gi, a, b in zip(point, g, lo, hi, strict=True):
+        z = xi - step * gi
+        if z <= a:
+            out.append((xi - a) / step)
+        elif z >= b:
+            out.append((xi - b) / step)
+        else:
+            out.append(gi)
+    return tuple(out)
+
+
+def _free_mask(point: Vector, g: Vector, lo: Vector, hi: Vector) -> list[bool]:
+    """Return the free coordinates (descent direction not pointing out).
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 16.7]. No equation is evaluated.
+
+    """
+    return [
+        a < b and not (xi <= a and gi > 0.0) and not (xi >= b and gi < 0.0)
+        for xi, gi, a, b in zip(point, g, lo, hi, strict=True)
+    ]
+
+
+def _restricted_records(
+    pairs: Sequence[tuple[Vector, Vector]], free_index: Sequence[int]
+) -> list[tuple[Vector, Vector, float]]:
+    """Restrict stored pairs to the free coordinates, keeping positive curvature.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 7.2]. No equation is evaluated.
+
+    """
+    records: list[tuple[Vector, Vector, float]] = []
+    for s_full, y_full in pairs:
+        s_f = tuple(s_full[i] for i in free_index)
+        y_f = tuple(y_full[i] for i in free_index)
+        sy = dot(s_f, y_f)
+        if sy > _CURVATURE_THRESHOLD * norm(s_f) * norm(y_f) and sy > 0.0:
+            records.append((s_f, y_f, 1.0 / sy))
+    return records
+
+
 def projected_gradient_residual(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -225,9 +285,11 @@ def projected_gradient_residual(
 ) -> Vector:
     """Return the projected-gradient residual ``G_t(x)`` for a box.
 
-    ``G_t(x) = (x - P(x - t g)) / t``. It is zero exactly at the KKT points
-    of ``min f(x)`` over the box, for every ``t > 0``; on a fixed coordinate
-    (``l_i = u_i``) it is zero identically.
+    ``G_t(x) = (x - P(x - t g)) / t``. In exact arithmetic it is zero
+    exactly at the KKT points of ``min f(x)`` over the box, for every
+    ``t > 0``; on a fixed coordinate (``l_i = u_i``) it is zero identically.
+    It is computed componentwise without the subtraction (see ``_residual``),
+    so a small gradient on a large coordinate is not rounded away.
 
     Args:
         x: Point (it need not be feasible, but then the residual is not an
@@ -259,8 +321,7 @@ def projected_gradient_residual(
     if t <= 0.0:
         raise ValueError("step must be positive")
     lo, hi = _box(lower, upper, len(point))
-    moved = _project(tuple(a - t * b for a, b in zip(point, g, strict=True)), lo, hi)
-    return tuple((a - b) / t for a, b in zip(point, moved, strict=True))
+    return _residual(point, g, lo, hi, t)
 
 
 def box_kkt_report(
@@ -475,33 +536,6 @@ def minimize_box_projected(
             raise ValueError("gradient length must equal the dimension")
         return values
 
-    def residual_norm(point: Vector, g_point: Vector) -> float:
-        """Return ``||G_1||``.
-
-        Equation:
-            [EQ-OPT-BOX-002].
-
-        References:
-            [REF-BECK-TEBOULLE-2009].
-
-        """
-        moved = _project(
-            tuple(a - b for a, b in zip(point, g_point, strict=True)), lo, hi
-        )
-        return norm(tuple(a - b for a, b in zip(point, moved, strict=True)))
-
-    def free_mask(point: Vector, g_point: Vector) -> list[bool]:
-        """Return the free coordinates (descent direction not pointing out).
-
-        References:
-            [REF-NOCEDAL-WRIGHT-2006, Section 16.7]. No equation is evaluated.
-
-        """
-        return [
-            a < b and not (xi <= a and gi > 0.0) and not (xi >= b and gi < 0.0)
-            for xi, gi, a, b in zip(point, g_point, lo, hi, strict=True)
-        ]
-
     x = start
     value = value_of(x)
     if not math.isfinite(value):
@@ -514,49 +548,69 @@ def minimize_box_projected(
     stop_reason = "max_iterations"
     message = "iteration limit reached"
     trial_step = 1.0 / max(norm(g), 1.0)
+
+    def cauchy_search(t0: float) -> tuple[Vector, float, float] | None:
+        """Armijo backtracking along the projected path from the step ``t0``.
+
+        Returns the accepted point, its value and the accepted step, or
+        ``None`` after 50 halvings.
+
+        Equation:
+            [EQ-OPT-ARMIJO-001].
+
+        References:
+            [REF-NOCEDAL-WRIGHT-2006, Section 16.7].
+
+        """
+        nonlocal backtracks
+        t = t0
+        for _ in range(_MAX_BACKTRACKS):
+            point = _project(
+                tuple(a - t * b for a, b in zip(x, g, strict=True)), lo, hi
+            )
+            moved = tuple(a - b for a, b in zip(point, x, strict=True))
+            decrease = dot(g, moved)
+            if decrease < 0.0:
+                trial_value = value_of(point)
+                if trial_value <= value + _ARMIJO * decrease:
+                    return point, trial_value, t
+            t *= 0.5
+            backtracks += 1
+        return None
+
     try:
         while True:
-            if residual_norm(x, g) <= tolerance:
+            if norm(_residual(x, g, lo, hi, 1.0)) <= tolerance:
                 stop_reason = "projected_gradient"
                 message = "projected-gradient tolerance met"
                 break
             if iterations >= max_iterations:
                 break
             # Stage 1: projected Cauchy step (feasible Armijo backtracking).
-            t = trial_step
-            cauchy: tuple[Vector, float] | None = None
-            for _ in range(_MAX_BACKTRACKS):
-                point = _project(
-                    tuple(a - t * b for a, b in zip(x, g, strict=True)), lo, hi
-                )
-                moved = tuple(a - b for a, b in zip(point, x, strict=True))
-                decrease = dot(g, moved)
-                if decrease < 0.0:
-                    trial_value = value_of(point)
-                    if trial_value <= value + _ARMIJO * decrease:
-                        cauchy = (point, trial_value)
-                        break
-                t *= 0.5
-                backtracks += 1
+            cauchy = cauchy_search(trial_step)
+            if cauchy is None:
+                # The carried step may be at fault: retry once from the
+                # default step with the history cleared.
+                pairs.clear()
+                cauchy = cauchy_search(1.0 / max(norm(g), 1.0))
             if cauchy is None:
                 stop_reason = "backtracking"
                 message = "no feasible decrease along the projected gradient path"
                 break
-            x_c, value_c = cauchy
+            x_c, value_c, t = cauchy
             trial_step = 2.0 * t
             g_c = gradient_of(x_c)
+            x_prev, g_prev = x, g
+            # The accepted Cauchy point is committed before stage 2, so a
+            # budget stop below returns it.
+            x, value, g = x_c, value_c, g_c
+            iterations += 1
             # Stage 2: quasi-Newton step on the free coordinates.
-            x_n, value_n, g_n = x_c, value_c, g_c
-            mask = free_mask(x_c, g_c)
-            free_index = [i for i, flag in enumerate(mask) if flag]
+            free_index = [
+                i for i, flag in enumerate(_free_mask(x_c, g_c, lo, hi)) if flag
+            ]
             if free_index:
-                records: list[tuple[Vector, Vector, float]] = []
-                for s_full, y_full in pairs:
-                    s_f = tuple(s_full[i] for i in free_index)
-                    y_f = tuple(y_full[i] for i in free_index)
-                    sy = dot(s_f, y_f)
-                    if sy > _CURVATURE_THRESHOLD * norm(s_f) * norm(y_f) and sy > 0.0:
-                        records.append((s_f, y_f, 1.0 / sy))
+                records = _restricted_records(pairs, free_index)
                 g_f = tuple(g_c[i] for i in free_index)
                 direction_f = tuple(
                     -r for r in _two_loop(g_f, records, _scaling(records))
@@ -581,21 +635,19 @@ def minimize_box_projected(
                         if decrease < 0.0:
                             trial_value = value_of(point)
                             if trial_value <= value_c + _ARMIJO * decrease:
-                                x_n, value_n = point, trial_value
-                                g_n = gradient_of(point)
+                                x, value = point, trial_value
+                                g = gradient_of(point)
                                 subspace += 1
                                 break
                         alpha *= 0.5
             if memory > 0:
-                s_new = tuple(a - b for a, b in zip(x_n, x, strict=True))
-                y_new = tuple(a - b for a, b in zip(g_n, g, strict=True))
+                s_new = tuple(a - b for a, b in zip(x, x_prev, strict=True))
+                y_new = tuple(a - b for a, b in zip(g, g_prev, strict=True))
                 pairs.append((s_new, y_new))
-            x, value, g = x_n, value_n, g_n
-            iterations += 1
     except _BudgetExhausted:
         stop_reason = "budget"
         message = "objective evaluation budget exhausted"
-    pg_norm = residual_norm(x, g)
+    pg_norm = norm(_residual(x, g, lo, hi, 1.0))
     report = box_kkt_report(
         x, g, lo, hi, tolerance=tolerance, bound_tolerance=tolerance
     )

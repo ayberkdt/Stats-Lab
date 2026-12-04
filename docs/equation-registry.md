@@ -12328,8 +12328,10 @@ dropped (`skip`) or `y` is replaced by `r = theta y + (1 - theta) s/gamma`,
 `theta = 0.8 s'Bs / (s'Bs - s'y)`, `B = I/gamma`, `s'Bs = s's/gamma`
 (`damp`).
 
-- Domain: `s != 0`, `gamma > 0`; damping is used only when the plain test
-  fails, so then `s'y <= 0` or tiny and `s'Bs - s'y > 0`.
+- Domain: `s != 0`, `gamma > 0`; damping is tried only when the plain test
+  fails. It needs `s'Bs - s'y > 0` and `theta` in `[0, 1]`; otherwise (for
+  example a tiny positive `s'y` with a large `gamma`) the pair is skipped
+  and counted.
 - Meaning: keeps every stored curvature positive, hence the implied matrix
   positive definite. Derived here: `s'r = theta s'y + (1 - theta) s'Bs`, which
   equals `0.2 s'Bs` for the stated `theta` (checked in exact fractions by
@@ -12350,11 +12352,14 @@ dropped (`skip`) or `y` is replaced by `r = theta y + (1 - theta) s/gamma`,
 coordinate, `g_i >= 0` at a lower bound, `g_i <= 0` at an upper bound.
 
 - Domain: `l <= u`, `x` inside the box, `t > 0`.
-- Meaning: `G_t(x) = 0` exactly at the KKT points for every `t > 0`
-  (derived here, coordinatewise: the clip moves coordinate `i` exactly when it
+- Meaning: in exact arithmetic `G_t(x) = 0` exactly at the KKT points for
+  every `t > 0` (derived here, coordinatewise: the clip moves coordinate `i` exactly when it
   is interior with `g_i != 0`, or at a lower (upper) bound with `g_i < 0`
   (`g_i > 0`)); a raw gradient norm is not an optimality measure on a bound.
-  On a fixed coordinate `l_i = u_i` the residual is identically zero.
+  On a fixed coordinate `l_i = u_i` the residual is identically zero. The
+  literal difference loses the gradient when `t |g_i|` is below half an ulp of
+  `x_i`, so the code evaluates each component without it: `(x_i - l_i)/t` if
+  `x_i - t g_i <= l_i`, `(x_i - u_i)/t` if `x_i - t g_i >= u_i`, else `g_i`.
 - Code: `optimization.projected_gradient_residual`,
   `optimization.box_kkt_report`, `optimization.minimize_box_projected`.
 - Source: derived here; [REF-BECK-TEBOULLE-2009] for the gradient mapping
