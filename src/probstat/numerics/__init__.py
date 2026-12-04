@@ -39,6 +39,11 @@ Main entry points:
     ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
         derivative of the discrete step map (state sensitivity to the
         parameters) carried along.
+    ``rk4_adjoint_gradient``: the gradient of a scalar objective of the
+        discrete RK4 flow by one forward and one backward sweep with
+        optional checkpointing, whatever the number of parameters
+        (experimental); it agrees with the forward tangent of
+        ``rk4_state_sensitivity``.
     ``rk4_event_sensitivity``: event time, event state and their
         derivatives with respect to the parameters for that RK4 flow; a
         grazing, unresolved or non-transversal event is refused, never
@@ -131,6 +136,7 @@ from .ode import (
     integrate_fixed_step,
     integrate_to_event,
 )
+from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
 from .ode_event_sensitivity import (
     EventSensitivity,
     FixedTimeSensitivity,
@@ -268,4 +274,6 @@ __all__ = [
     "UnresolvedEventError",
     "rk4_event_sensitivity",
     "rk4_state_sensitivity",
+    "AdjointGradient",
+    "rk4_adjoint_gradient",
 ]

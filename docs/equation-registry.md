@@ -9708,6 +9708,68 @@ cannot resolve) if `m < -b`, and as a touch if `-b <= m <= max(b, B)`.
 - Source: derived here (ADR-0345); the cubic Hermite basis is that of
   [EQ-NUM-ODE-002].
 
+### EQ-NUM-ODE-007 — Reverse sweep through the fixed-step RK4 flow
+
+For the discrete flow `x_(k+1) = Phi_k(x_k, theta)` of [EQ-NUM-ODE-001]
+(`k = 0..N-1`, `x_0 = x_0(theta)`) and the objective
+`Q = psi(x_N, theta) + sum_(k=0..N) l_k(x_k, theta)`, put
+`lambda_N = psi_x(x_N, theta) + l_(N,x)(x_N, theta)` and, backward,
+`lambda_k = Phi_(k,x)' lambda_(k+1) + l_(k,x)(x_k, theta)`. Then
+`dQ/dtheta = psi_theta + sum_(k=0..N) l_(k,theta) + sum_(k=0..N-1)
+Phi_(k,theta)' lambda_(k+1) + S_0' lambda_0`, with `S_0 = dx_0/dtheta`, and
+`lambda_0 = dQ/dx_0`. The products with the step Jacobians are the reverse
+sweep through the four stages of [EQ-NUM-ODE-001]: with `w = lambda_(k+1)`,
+`xbar = w`, `thetabar = 0`, `fbar_1 = fbar_4 = (h/6) w`,
+`fbar_2 = fbar_3 = (h/3) w`, and for the stages `i = 4, 3, 2, 1` (stage
+points `y_4 = x + h f_3`, `y_3 = x + (h/2) f_2`, `y_2 = x + (h/2) f_1`,
+`y_1 = x`) with `(gy, gth) = (fbar_i' f_x, fbar_i' f_theta)` evaluated at
+`(t_i, y_i, theta)`: `thetabar += gth`, `xbar += gy`, and
+`fbar_(i-1) += c_i gy` with `c_4 = h`, `c_3 = c_2 = h/2` (nothing for
+`i = 1`). The result is `Phi_x' w = xbar`, `Phi_theta' w = thetabar`.
+
+- Domain: `f` continuously differentiable in `x` and `theta` at the stage
+  points; `theta` constant in time; fixed step `h > 0`; `N >= 1`; `psi`,
+  `l_k` continuously differentiable.
+- Meaning: `dQ/dtheta` is the exact derivative of the discrete objective of
+  the actual RK4 map (not of the continuous adjoint equation), equal to the
+  forward tangent of [EQ-NUM-ODE-004] contracted with the cost gradients,
+  `psi_x S_N + sum_k l_(k,x) S_k + psi_theta + sum_k l_(k,theta)`, and to
+  a finite difference of the same discrete objective up to the
+  difference-quotient error. Its cost is a constant number of right-hand-side
+  vector-Jacobian products per step, independent of the number of parameters.
+  For `x' = -theta x` it reproduces `x_k = x_0 R^k`, `R(z) = 1 + z + z^2/2 +
+  z^3/6 + z^4/24`, `z = -theta h`.
+- Code: `numerics.rk4_adjoint_gradient`, `numerics.AdjointGradient`.
+- Source: derived here (ADR-0353); the recursion is the chain rule through
+  the stages of [EQ-NUM-ODE-001] ([REF-GRIEWANK-WALTHER-2008, Chapter 3],
+  classical, not read in this work).
+
+### EQ-NUM-ODE-008 — Storage and work of uniform checkpointing for the RK4 reverse sweep
+
+With `N` steps and checkpoint interval `c >= 1`, the forward sweep stores the
+states `x_0, x_c, x_(2c), ...` below `N`: `ceil(N / c)` states. The backward
+sweep takes the segments from the last to the first; a segment starting at
+`x_(jc)` ends at `e = min((j+1) c, N)` and its states `x_(jc+1) .. x_(e-1)`
+are recomputed from `x_(jc)` by the forward step, `e - jc - 1` steps. The
+steps recomputed in total are `N - ceil(N / c)`; the states held at one time
+are at most `ceil(N / c) + min(c, N) - 1`. Right-hand-side evaluations:
+`4 N` (forward) `+ 4 (N - ceil(N / c))` (recomputation) `+ 3 N` (the stage
+points of the backward steps), and `4 N` vector-Jacobian products.
+
+- Domain: integers `N >= 1`, `c >= 1`; the forward step is a deterministic
+  function of its inputs.
+- Meaning: recomputation repeats the same floating-point operations on the
+  same inputs, so the recomputed states are bitwise those of the forward
+  sweep and the gradient does not depend on `c`. `c = 1` stores `N` states and
+  repeats none; `c >= N` stores one and repeats `N - 1`; the largest
+  segment buffer is `min(c, N) - 1` states, so for `c` near `sqrt(N)` both
+  the checkpoints and the buffer are of order `sqrt(N)`. No claim is made that
+  this uniform schedule is optimal.
+- Code: `numerics.rk4_adjoint_gradient` (fields `checkpoints_stored`,
+  `recomputed_steps`, `peak_states_stored`, `rhs_evaluations`,
+  `vjp_evaluations` of `numerics.AdjointGradient`).
+- Source: derived here (ADR-0353); counting only.
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant
