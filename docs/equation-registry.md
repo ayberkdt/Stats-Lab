@@ -24797,6 +24797,78 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `optimization.trust_region.trust_region_newton_cg`.
 - Source: [REF-NOCEDAL-WRIGHT-2006].
 
+### EQ-OPT-RIEM-001 — Sphere: projection, normalization retraction, curvature term
+
+`Pi_x(z) = z - x (x'z)`; `R_x(v) = (x + v) / ||x + v||`; `Hess f(x)[v] = Pi_x(H v) - (x'g) v` with `g = grad f(x)`, `H = Hess f(x)` (ambient).
+
+- Domain: `||x|| = 1`, `x'v = 0`; for tangent `v` the denominator is `sqrt(1 + ||v||^2) >= 1`.
+- Meaning: the embedded metric of `S^{n-1}`. `R` is a retraction (`R_x(0) = x`, `D R_x(0) = id`), not the exponential map, which is `x cos||v|| + v sin||v|| / ||v||`. The Hessian formula is derived here: `grad f(x) = g - x (x'g)`, its ambient derivative along `v` is `H v - v (x'g) - x (v'g) - x (x'H v)`, and the tangent projection removes the two terms along `x`.
+- Code: `optimization.manifolds.Sphere`.
+- Source: classical, not read (retraction and projection); the Hessian action is derived here and checked in `tests/test_riemannian.py` against a finite difference of the projected gradient.
+
+### EQ-OPT-RIEM-002 — Stiefel manifold: projection and QR retraction
+
+`Pi_X(Z) = Z - X sym(X'Z)`, `sym(A) = (A + A')/2`; `R_X(V) = Q diag(sign R_jj)` where `X + V = Q R` is the thin QR factorization.
+
+- Domain: `X'X = I_p`, `X'V + V'X = 0`, `n >= p`; `dim = n p - p (p + 1)/2`. The embedded Euclidean (Frobenius) metric, not the canonical metric.
+- Meaning: the sign fix makes the factor unique when `X + V` has full column rank (always so for tangent `V`, whose singular values are at least 1); a rank-deficient `X + V` is refused. `R` is a retraction, not the exponential map. An objective invariant under `X -> X Q` has minimizers that are subspaces: compare projectors `X X'`.
+- Code: `optimization.manifolds.Stiefel`.
+- Source: classical, not read; `Pi_X` is derived here (the normal space at `X` is `{X S : S symmetric}`), and the QR step reuses [EQ-LINALG-009].
+
+### EQ-OPT-RIEM-003 — SO(3): projection and Rodrigues exponential retraction
+
+`Pi_R(Z) = R skew(R'Z)`; `R_R(V) = R expm(W)`, `W = skew(R'V)`, `expm(W) = I + (sin t / t) W + ((1 - cos t) / t^2) W^2` with `t = ||(W_32, W_13, W_21)||` and `(1 - cos t)/t^2 = sinc(t/2)^2 / 2`.
+
+- Domain: `R'R = I`, `det R = 1`; `R'V` skew for tangent `V`; dimension 3.
+- Meaning: the Frobenius metric on `SO(3)` is bi-invariant, so `R expm(W)` is the exponential map of that metric (geodesics through `R` are the cosets of one-parameter subgroups; classical, not read). Both coefficients have no cancellation at `t` near 0, `pi` or beyond, and the angle of `R expm(W)` is `t` modulo `2 pi`. The norm of `R W` is `sqrt(2) t`. Coordinates by unit quaternions are not used: `q` and `-q` give one rotation.
+- Code: `optimization.manifolds.SpecialOrthogonal3`.
+- Source: Rodrigues' formula, classical, not read; the half-angle form of the second coefficient is derived here (`1 - cos t = 2 sin^2(t/2)`).
+
+### EQ-OPT-RIEM-004 — Manifold protocol, tolerances and the product manifold
+
+`<u, v>_x = sum_k <u_k, v_k>_{x_k}`, `R_x(v) = (R^k_{x_k}(v_k))_k`, `Pi_x(z) = (Pi^k_{x_k}(z_k))_k`, `dim = sum_k dim_k`.
+
+- Domain: a flat point is the concatenation of the component points; a block length mismatch is refused.
+- Meaning: `check_point` returns the constraint residual (`| ||x|| - 1 |`, `||X'X - I||_F`, `max(||R'R - I||_F, |det R - 1|)`) and `check_tangent` the relative tangency residual `res / (1 + ||v||)`; each raises when the residual exceeds the tolerance (default `1e-9`) unless the tolerance is `inf`.
+- Code: `optimization.manifolds.Manifold`, `optimization.manifolds.ProductManifold`, `optimization.manifolds.EuclideanSpace`.
+- Source: derived here (the sum metric on a product of embedded submanifolds is the metric of the product embedding).
+
+### EQ-OPT-RIEM-005 — Riemannian steepest descent with Armijo backtracking
+
+`d_k = -grad f(x_k)`, `x_{k+1} = R_{x_k}(t_k d_k)` with `t_k` the first `t0 s^i` such that `f(R_{x_k}(t d_k)) <= f(x_k) + c t <grad f(x_k), d_k> + 8 eps max(|f|, 1)`; stop when `||grad f(x_k)|| <= tol`.
+
+- Domain: `0 < c < 1`, `0 < s < 1`; `grad f = Pi_x(ambient gradient)` for the embedded metric.
+- Meaning: the rounding slack accepts a decrease that rounding cannot resolve, so a nearly converged iterate is not rejected by noise. A failed retraction or non-finite trial value shrinks the step and is counted. The first trial has metric length `initial_step`; later trials start from the minimizer of the quadratic through the previous search, limited to two decades around the previous step. Convergence means first-order stationarity only.
+- Code: `optimization.riemannian.riemannian_steepest_descent`.
+- Source: [REF-NOCEDAL-WRIGHT-2006] for the Euclidean Armijo rule; the retraction form and the slack are derived here.
+
+### EQ-OPT-RIEM-006 — Riemannian nonlinear conjugate gradient with projection transport
+
+`d_{k+1} = -g_{k+1} + beta_{k+1} T_k(d_k)`, `beta^{PR+} = max(0, <g_{k+1}, g_{k+1} - T_k g_k> / <g_k, g_k>)`, `beta^{FR} = <g_{k+1}, g_{k+1}> / <g_k, g_k>`; reset `d = -g` when `<g, d> >= -1e-8 ||g|| ||d||`; `T_k(w) = Pi_{x_{k+1}}(w)`.
+
+- Domain: embedded manifolds; the transport is a vector transport by projection, not parallel transport.
+- Meaning: transport brings the old gradient and direction into the new tangent space before they enter `beta` and `d`. The Armijo-only line search carries no strong-Wolfe guarantee; the descent reset keeps every direction a descent direction; a periodic restart every `dim` steps is the default.
+- Code: `optimization.riemannian.riemannian_conjugate_gradient`.
+- Source: [REF-NOCEDAL-WRIGHT-2006] for the Euclidean updates; the transported form is classical, not read.
+
+### EQ-OPT-RIEM-007 — Retraction and gradient checks
+
+`e(t) = ||R_x(t v) - x - t v|| = O(t^2)`, slope of `log2 e` against `log2 t` about 2; `(f(R_x(t v)) - f(R_x(-t v))) / (2 t) = <grad f(x), v>_x + O(t^2)`.
+
+- Domain: `v` tangent at `x`; smooth `f`; `t = 2^-j`.
+- Meaning: a retraction has `R_x(0) = x` and `D R_x(0) = id`; if `D R_x(0) = 2 id` the slope drops to about 1 and the quotient converges to `2 <grad f, v>`. Both checks read these properties from a scan and report the table, not a pass or fail on one step.
+- Code: `optimization.manifolds.check_retraction`, `optimization.riemannian.check_gradient`.
+- Source: derived here (Taylor expansion of `t -> R_x(t v)`).
+
+### EQ-OPT-RIEM-008 — Riemannian Hessian action of the embedded orthogonal manifolds and the tangent spectrum
+
+`Hess f(X)[V] = Pi_X(H V - V sym(X'G))` for `St(n, p)` and `SO(3)`, `G = grad f(X)`, `H V` the ambient Hessian action; for the product, the block formulas with the blocks of `G` and `H V`; the tangent matrix `M_ab = <b_a, Hess f[b_b]>` in an orthonormal tangent basis.
+
+- Domain: embedded metric; the Hessian of an embedded submanifold is the tangent projection of the ambient derivative of the Riemannian gradient.
+- Meaning: derived here from `grad f(X) = G - X sym(X'G)`: its ambient derivative along `V` is `H V - V sym(X'G) - X sym(V'G + X'H V)`, and `Pi_X` annihilates `X S` for symmetric `S`. The eigenvalues of `M` decide the second-order condition at a stationary point: all positive gives a strict local minimum, one negative excludes a minimum. The projected ambient Hessian alone omits `V sym(X'G)`.
+- Code: `optimization.manifolds.Stiefel.riemannian_hvp`, `optimization.manifolds.SpecialOrthogonal3.riemannian_hvp`, `optimization.riemannian.riemannian_hessian_eigenvalues`.
+- Source: derived here; checked in `tests/test_riemannian.py` against a finite difference of the projected gradient along the retraction.
+
 ### EQ-INV-NTR-001 — Penalized least-squares objective and gradient
 
 `Phi(x) = 1/2 ||W (G(x) - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2`, `grad Phi(x) = J(x)' W'W r(x) + lambda^2 L'L (x - x_ref)`, with `r = G - y`, `J = G'(x)`, `W'W = Gamma^-1`.

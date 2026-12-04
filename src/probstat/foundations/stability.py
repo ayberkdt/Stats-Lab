@@ -84,6 +84,8 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.ode_adjoint": "experimental",
         "numerics.ode_event_adjoint": "experimental",
         "numerics.ode_event_sensitivity": "experimental",
+        "optimization.manifolds": "experimental",
+        "optimization.riemannian": "experimental",
         "statistics.accumulator_state": "experimental",
         "statistics.log_weights": "experimental",
         "statistics.model_calls": "experimental",
