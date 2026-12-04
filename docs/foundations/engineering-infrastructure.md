@@ -1021,8 +1021,9 @@ up to `n` times:
 - In a pool the worker decides whether to retry, on the original exception,
   so an exception that cannot be pickled is still retried and recorded under
   its own class name.
-- There is no delay between attempts, and a block that hangs is not stopped:
-  the executor has no timeout. Retrying a task with side effects repeats them.
+- There is no delay between attempts, and a block that hangs is not stopped
+  unless you pass `timeout` in process mode (section 33). Retrying a task with
+  side effects repeats them.
 
 `cancel=` takes a `CancelToken`, or any callable that returns true. It is read
 before every start of a block, a rerun after a failure included, in every
@@ -1107,8 +1108,8 @@ inherit them. `run.thread_caps` shows the variables that were set (a tuple of
 name and value pairs, so the run stays hashable), and a run with `retries` or
 `cancel` stores them in the manifest.
 
-Not covered: timeouts that kill workers, cluster submission, MPI and a Slurm
-template.
+Timeouts that stop a stuck process worker are in section 33. Not covered:
+cluster submission, MPI and a Slurm template.
 
 ## 19. Stopping a Monte Carlo run without losing coverage
 
@@ -1433,18 +1434,22 @@ checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
 
 ## 23. The oracle registry and what it certifies
 
-`docs/oracle-registry.json` lists every reference the engineering checks
-compare against: the acceptance fixtures `AF-01` to `AF-15` and eight stored-data
-fixtures (the distribution tail records, the quantized tail records, the batch
-Gaussian records, the R parity file, and the stochastic calibration,
+`docs/oracle-registry.json` lists the references the engineering checks
+compare against under `entries`: the acceptance fixtures `AF-01` to `AF-15` and
+nine stored-data fixtures (the distribution tail records, the quantized tail
+records, the dithered tail records, the batch Gaussian records, the R parity file, and the stochastic calibration,
 sequential stopping, trace and log-determinant, and MCMC and multilevel
 calibration records). Each entry names the estimand, the type of
 reference (exact or closed form, arbitrary precision, published reference,
 external library, statistical, metamorphic), the producer, the consumer tests,
 the stored data files with their SHA-256, the tolerance as the consumer writes
-it, what the producer imports, and the ADR. Where the code does not show a
-value, the entry says `not recorded`; no fixture is tagged as a published
-reference, because nothing in the code records how much of a source was read.
+it, what the producer imports, and the ADR. The 128 `FX-`
+measurement fixtures are listed under `measurement_fixtures` (section 35). Where
+the code does not show a value, the entry says `not recorded`; no entry under
+`entries` is tagged as a published reference, because nothing in the code
+records how much of a source was read. The measurement fixtures carry a
+reference kind copied from their catalogue, 65 of them `published_example`; the
+registry does not check that class against the source.
 
 The registry is built by `tools/generate_oracle_registry.py` from a
 hand-written table (`tools/oracle_registry_metadata.py`) and from facts read in
@@ -1478,11 +1483,13 @@ the regeneration command); if not, add a line with the reason to
 --write`. A new test named `test_af_NN_*` for an existing fixture needs only the
 `--write` run. The failure messages name the table and the command.
 
-Three known scientific defects are installed in memory and the matched existing
-tests must fail: the log-determinant omitted, the sign of an adjoint flipped
-(an implicit-solve adjoint and a vector-Jacobian product), and a shared
-covariance diagonalized (dense and structured). All five variants were caught,
-each with a clean control run. The defects are applied with `unittest.mock`;
+Eight defects are installed in memory and the matched existing tests must fail.
+Five are in the engineering code: the log-determinant omitted, the sign of an
+adjoint flipped (an implicit-solve adjoint and a vector-Jacobian product), and a
+shared covariance diagonalized (dense and structured). Three are in measurement
+fixtures: a doubled Welch-Satterthwaite degrees of freedom, a Type A uncertainty
+without the square root, and a swapped weighted-kappa scheme. All eight were
+caught, each with a clean control run. The defects are applied with `unittest.mock`;
 the source is never edited. Their outcome is stored in the registry.
 
 ```python
@@ -1500,7 +1507,7 @@ oracles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracles)
 registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
 entries = {e["id"]: e for e in registry["entries"]}
-len(entries)  # 23
+len(entries)  # 24
 entries["AF-05"]["evidence_axes"]  # ['E1', 'E2', 'E3*']
 entries["AF-14"]["evidence_axes"]  # ['E1']
 entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
@@ -2174,6 +2181,352 @@ Not covered: other file formats (only commas, a decimal point and no units row
 can be replayed from the record), compressed files, downloads, unit and time
 conversion, authenticity of the source.
 
+## 32. One interface for gradients
+
+The library reaches a gradient by several routes: forward mode, reverse mode,
+the derivative products, finite differences, a gradient you write by hand and
+the adjoint sweeps through an ODE flow. They return different records, and
+only the evaluator remembers which method ran. A `GradientProvider` is the one
+shape they can all take: `value_and_grad(x)` returns a `GradientResult` with
+the value, the gradient (the evaluator adapter returns `None` when the value is
+not finite; the product adapters do not test it, so check finiteness
+yourself), the method that actually ran (`"forward"`, `"reverse"`, `"adjoint"`, `"finite-difference"` or
+`"analytic"`), whether the result is exact, the declared difference step of an
+approximation, and the work done. The work fields are counted per route and are
+not comparable between routes: for the evaluator and the products they are
+calls of your function and reverse sweeps; for the RK4 adjoints they are the
+plain right-hand-side and cost (or event) evaluations, without the taped
+right-hand-side calls inside the vector-Jacobian products, and one sweep in
+time. Value work and gradient work are not reported separately. After
+an `"auto"` evaluator falls back, `requested` and `fallback_reason` say what
+was asked and why the method changed. The adapters wrap the existing routes
+unchanged, so their numbers are those of the route, bit for bit.
+
+"Exact" means the derivative of the program that was run, up to rounding. For
+an analytic gradient it is your claim, which the library cannot check, and
+`exact_only` accepts every analytic callable. The adjoint adapters report a
+result as not exact when you supply your own `vjp_y`, `vjp_theta` or
+`event_gradient`, because the library cannot see whether they are right. The
+step of a finite-difference result is the one you declare, not one it
+measures. To refuse approximations, pass `exact_only=True` to
+`EvaluatorGradientProvider` (a fallback to differences is then refused as soon
+as it happens, before any difference work, and each request is tried afresh in
+the requested mode, so a point where forward mode works is served after a
+refusal elsewhere) or wrap any provider in `ExactOnlyProvider`. The error,
+`ApproximateGradientError`, names the route and the reason, for example that
+the function rejects dual numbers. `compare_gradients` evaluates two providers
+at the same points and reports the largest relative difference per
+coordinate (a NaN entry, or an infinity against a finite value, counts as
+disagreement); use it against an independent route, because two routes that share
+a primitive can agree and both be wrong. Second derivatives, vector-valued
+functions and the implicit-function adjoints are not part of this interface.
+
+```python
+import math
+from probstat.numerics import (
+    ApproximateGradientError, EvaluatorGradientProvider,
+    ProductGradientProvider, compare_gradients,
+)
+
+def f(p):
+    return p[0] * p[0] * p[1] + 3.0 * p[0] * p[1] + 2.0 * p[2] * p[2] - p[1] * p[2]
+
+def central(function, x):
+    h = 1e-5
+    out = []
+    for i in range(len(x)):
+        up, down = list(x), list(x)
+        up[i] += h
+        down[i] -= h
+        out.append((function(tuple(up)) - function(tuple(down))) / (2.0 * h))
+    return out
+
+def risky(p):
+    return math.exp(p[0]) * p[1]  # float-only: rejects dual numbers
+
+point = (1.5, -2.25, 0.125)
+rev = EvaluatorGradientProvider(f, "reverse").value_and_grad(point)
+fwd = ProductGradientProvider(f, "forward").value_and_grad(point)
+fd = EvaluatorGradientProvider(
+    f, "finite-difference", finite_difference=central, step=1e-5
+).value_and_grad(point)
+auto = EvaluatorGradientProvider(
+    risky, "auto", finite_difference=central, step=1e-5
+).value_and_grad((0.5, 2.0))
+try:
+    EvaluatorGradientProvider(
+        risky, "auto", finite_difference=central, exact_only=True
+    ).value_and_grad((0.5, 2.0))
+except ApproximateGradientError as error:
+    refusal = error
+report = compare_gradients(
+    EvaluatorGradientProvider(f, "reverse"),
+    EvaluatorGradientProvider(
+        f,
+        lambda p: [
+            2 * p[0] * p[1] + 3 * p[1],
+            1.01 * (p[0] * p[0] + 3 * p[0] - p[2]),
+            4 * p[2] - p[1],
+        ],
+    ),
+    [point],
+)
+
+rev.gradient  # (-13.5, 6.625, 2.75)
+(rev.method, rev.exact, rev.function_evaluations, rev.backward_sweeps)  # ('reverse', True, 1, 1)
+(fwd.method, fwd.function_evaluations, fwd.gradient)  # ('forward', 3, (-13.5, 6.625, 2.75))
+(fd.method, fd.exact, fd.step, fd.function_evaluations)  # ('finite-difference', False, 1e-05, 7)
+(auto.method, auto.requested, auto.function_evaluations)  # ('finite-difference', 'auto', 6)
+auto.fallback_reason.startswith("AutodiffUnsupportedError")  # True
+(refusal.route, refusal.reason.startswith("AutodiffUnsupportedError"))  # ("GradientEvaluator(option='auto')", True)
+(report.worst_coordinate, round(report.per_coordinate[1], 8), report.agrees(1e-3))  # (1, 0.00990099, False)
+```
+
+## 33. Timeouts that stop a stuck block
+
+A block that hangs (a lock that is never released, a read from a dead mount)
+holds a run for ever; retry and cancellation act only between blocks.
+`run_blocks(..., timeout=seconds)` limits one block, in process mode only:
+
+- The worker process of a block that is still running after `timeout` seconds
+  is terminated, and the next block starts in a fresh process. The other
+  workers are not touched, and the blocks they finished stay valid.
+- The clock starts when the calling process reads the worker's report that it
+  began the block, so the start-up of a spawned process is not charged to the
+  block. `timeout` is a minimum, not a precise limit: a block is never stopped
+  before it has run for `timeout` seconds, but it can run longer while the
+  calling process is busy (writing the manifest, spawning a worker, waiting for
+  a worker that ignores `SIGTERM` on POSIX).
+- The attempt is recorded as `BlockAttempt(..., outcome="timeout",
+  error_type="BlockTimeout", ...)`, also with `retries=0`, and counts as one
+  attempt. With `retries` and the default `retry_on=(OSError,)` (a
+  `BlockTimeout` is a `TimeoutError`, hence an `OSError`) the block is rerun
+  from its original stream; with `retry_on=(ValueError,)` a timeout is final.
+  A final timeout raises `BlockExecutionError` whose `__cause__` is a
+  `BlockTimeout`.
+- A run whose timed-out blocks succeed on retry returns the same results and
+  the same reduced total as a run without timeouts, and two identical runs
+  write identical manifests. Without `timeout` nothing changes. A timed run that
+  succeeds, with no thread-cap variable set, writes the same manifest bytes; a
+  cap variable adds `thread_caps`, and every failed block adds an attempt record
+  (also with `retries=0`). A resumed call, with or without a timeout,
+  recomputes only the unfinished blocks.
+- A worker that dies (a crash, `os._exit`) is attributed to the block it held
+  (`WorkerDied`, never retried); a pool can only report the blocks in flight.
+- Thread and serial runs refuse `timeout` with `ValueError`: a running thread
+  cannot be stopped in Python, so a thread timeout could only abandon the block
+  while it keeps running. The refusal happens before any block starts.
+
+The stopped worker is killed, not asked: its `finally` blocks do not run, and
+side effects of the block, such as a partly written file, stay. The task must be
+a picklable, importable top-level function, as for every process run, and the
+limit is wall-clock time, so a machine that is overloaded can time a block out.
+A process call looks like
+`run_blocks(task, 8, root_seed=2024, executor="process", workers=2, timeout=60.0, retries=1)`.
+Worker start-up has no limit, and cluster templates and remote schedulers are
+not provided.
+
+```python
+from probstat.foundations import BlockTimeout, run_blocks
+
+
+def total(index, stream):
+    g = stream.generator()
+    return sum(g.random() for _ in range(1000))
+
+
+refusals = {}
+for executor, workers in (("serial", 1), ("thread", 2)):
+    try:
+        run_blocks(total, 4, root_seed=2024, executor=executor, workers=workers, timeout=5.0)
+    except ValueError as exc:
+        refusals[executor] = str(exc)
+
+try:
+    run_blocks(total, 4, root_seed=2024, executor="process", timeout=0)
+except ValueError as exc:
+    bad = str(exc)
+
+issubclass(BlockTimeout, OSError)  # True
+sorted(refusals)  # ['serial', 'thread']
+"cannot be stopped in Python" in refusals["thread"]  # True
+bad  # 'timeout must be a positive finite number of seconds'
+run_blocks(total, 4, root_seed=2024, timeout=None).attempts  # ()
+run_blocks(total, 4, root_seed=2024, timeout=None).results[0]  # 503.647
+```
+
+## 34. The dithered quantizer in the far tails
+
+A non-subtractive dither adds a uniform variable of width `w` to the signal
+before the converter, and the probability of a code is a second difference of
+`Psi(x) = x Phi(x) + phi(x)` at the four corners of the box
+(EQ-MEAS-DES-131). Far from the mean the four terms are about the size of
+`alpha^2` times the answer, so the closed form lost about two and a half digits at 15 standard
+deviations, five digits from about 20, and, below `1e-300`, dropped the bin
+altogether, which made the score of such a reading raise "zero probability". The second difference is
+also the integral of the Gaussian density over the dither box. That integral
+has a positive integrand, nothing cancels, and the tilt `exp(-alpha c - c^2/2)`
+is integrated on a few panels (EQ-MEAS-DES-142). `quantizer_log_bin_mass`
+returns the log mass and its two slopes for any code of an undithered or a
+non-subtractive quantizer; `quantized_score`
+and `bin_probabilities` use the same kernel in the regime and keep the closed
+form bit for bit elsewhere. The box integrals are used where the nearer corner is at
+least ten standard deviations out, or where the box is narrow, at any
+distance. A bin between four and ten standard deviations with a wide box keeps
+the closed form, with an error up to `9.3e-13`, and the log mass jumps by up to `9e-13`
+where the rule changes. When the log mass or a slope is not a
+double (a corner beyond about `1e154` standard deviations) the status is
+`"unrepresentable"` and `quantized_score` raises.
+
+```python
+from probstat.design import (
+    HeteroscedasticModel, Quantizer, bin_probabilities, quantized_score,
+    quantizer_log_bin_mass,
+)
+dither = Quantizer(step=1.0, dither="non_subtractive", width=1.0)
+model = HeteroscedasticModel(
+    mean=lambda t, d: t[0], noise_sd=lambda t, d: t[1], dimension=2,
+    mean_gradient=lambda t, d: (1.0, 0.0), noise_gradient=lambda t, d: (0.0, 1.0),
+)
+quantizer_log_bin_mass(-12, 0.0, 1.0, dither).log_mass  # -66.2389
+quantizer_log_bin_mass(-12, 0.0, 1.0, dither).d_sigma  # 123.953
+quantizer_log_bin_mass(-40, 0.0, 1.0, dither).log_mass  # -768.748
+quantizer_log_bin_mass(-1000, 0.0, 1.0, dither).log_mass  # -499015
+quantizer_log_bin_mass(-1000, 0.0, 1.0, dither).status  # ok
+quantized_score(model, (0.0, 1.0), (0.0,), (-40,), dither)[0]  # -39.0512
+quantized_score(model, (0.0, 1.0), (0.0,), (-1000,), dither)[1]  # 998004
+quantizer_log_bin_mass(0, 0.0, 1.0, dither).log_mass  # -0.997646
+len(bin_probabilities(0.0, 1.0, dither).indices)  # 23
+```
+
+## 35. The measurement fixtures in the registry
+
+The oracle registry lists 24 hand-written entries under `entries` (section 23).
+The 128 `FX-`
+measurement fixtures now sit beside them under `measurement_fixtures`. Each
+one has a reference kind taken from the catalogue (a published example with
+its REF key and location, a closed form, a cross-route check, a secondary
+example, or a convention), the tests that name it, the tolerances written in
+those tests, and a value link that says how the tests are tied to the stored
+value: the module reads the stored catalogue and uses the identifier, a test
+writes a number that equals a stored output, or neither. A test is listed when
+its text names the fixture or when its class does (in a docstring or in
+`setUp`); `named_in_body` tells which. The tolerances are pooled over each
+whole listed test, so one may belong to another assertion of the same test.
+The check fails when a consumer test is missing, when a kind is not
+one of the five, when a test names an `FX-` identifier that is not in the
+catalogue, or when the catalogue generator imports `probstat` or a third-party
+package other than mpmath, numpy and scipy. The registry records what is
+written in the repository; it does not prove that a test compares the right
+quantity, and it does not check the catalogue class against the cited source.
+Three in-memory mutations, one each for a closed form, a published example and
+a cross-route fixture, must be caught by the existing tests, with a clean
+control run (section 23).
+
+```python
+import json
+from collections import Counter
+from pathlib import Path
+
+import probstat
+
+root = Path(probstat.__file__).resolve().parents[2]
+registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
+section = registry["measurement_fixtures"]
+fixtures = section["fixtures"]
+h1 = {f["id"]: f for f in fixtures}["FX-03-GUM-H1"]
+tn = {f["id"]: f for f in fixtures}["FX-03-TN1900-E4"]
+
+len(fixtures)  # 128
+sorted(Counter(f["reference_kind"] for f in fixtures).items())  # [('closed_form', 52), ('convention', 2), ('cross_route', 5), ('published_example', 65), ('secondary_example', 4)]
+(h1["source"]["key"], h1["source"]["location"])  # ('REF-JCGM-100-2008', 'H.1')
+h1["source"]["location_named_in_reference_entry"]  # False
+(h1["consumers"][0]["file"], h1["consumers"][0]["value_link"])  # ('tests/test_uq_gum_examples.py', 'literal_match')
+[t for c in tn["consumers"] for t in c["tolerances"] if t.startswith("via assertRel")]  # ['via assertRel: tol=1e-12', 'via assertRel: tol=1e-3']
+section["producer"]["found_third_party_imports"]  # ['mpmath', 'numpy', 'scipy']
+len(registry["entries"])  # 24
+```
+
+## 36. Fewer probes for the trace with deflation
+
+`hutchinson_trace` has a variance `2 (||M||_F^2 - sum_i M_ii^2) / s` whose `1/s`
+rate does not exploit spectral decay. `deflated_hutchinson_trace` spends part
+of a budget of operator applications on a subspace and applies probes only to
+what the subspace missed. A Gaussian sketch `S` with `k` columns gives `Y = A S`
+(`k` applications) and its orthonormal basis `Q`; `tr(Q'AQ)` costs `k` more and is
+exact on that subspace; the rest, `tr((I - QQ') A (I - QQ'))`, is estimated by `p`
+Rademacher probes projected off the subspace, one application each. The identity
+`tr(A) = tr(Q'AQ) + tr((I - QQ') A (I - QQ'))` holds for every `Q` and every
+square `A` (the cross terms vanish by the cyclic property of the trace), the
+estimate is unbiased given `Q` and therefore unconditionally, and the budget is
+`2k + p` forward applications (default `k = budget // 3`). The deflation idea
+is that of Hutch++ (Meyer, Musco, Musco and Woodruff, 2021,
+[REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021]); only its arXiv abstract page was read, so
+its budget split, constants and guarantees are not claimed, and the split here is
+this module's choice.
+
+The result reports the probe split, the deflation rank, the exact part and the
+stochastic part separately, the applications of the operator, the individual
+probe values and `stochastic_variance`: the sample variance of the probe values
+over `p`. It assumes independent probes. Given `Q` it is unbiased for the
+variance of the stochastic part; because the estimate is unbiased for every
+subspace it is also unbiased for the total variance of `estimate` (not of the
+stochastic part alone, which also contains the variance of the exact part). Its
+square root, `standard_error`, is biased low, and with few probes both are noisy
+(`nan` for one). If the budget covers the dimension the `n` unit vectors give the
+exact diagonal (`mode == "basis"`); with `k = n` the second term is zero and no
+probe is drawn. The operator may be nonsymmetric: the trace identity needs no
+symmetry, and the variance estimate still describes the estimator actually
+computed (only the conditional variance formula uses the symmetric part of the
+deflated operator). Rank 0 has the distribution of plain Hutchinson probes but not
+its draws.
+
+The gain depends on the spectrum. For `A = U diag(lambda) U'` with `n = 40` and
+30 applications (`k = 10`, `p = 10` against 30 Hutchinson probes), over 200 seeds
+the ratio of the sample variance of Hutchinson to that of the deflated estimate
+was 578 for `lambda_i = (i + 1)^-2`, 66 for `lambda_i = 0.7^i` and 0.036 (the
+deflated estimator is worse) for `lambda_i` linearly spaced in `[1, 2]`. These
+are measured ratios on three matrices; the asymptotic rate of the published
+method is not claimed. Any `c I + (decaying part)` is a bad case, even though its
+spectrum is not flat in the usual sense. Plain Hutchinson is exact on a diagonal
+matrix and its variance does not depend on the shift `c`; the deflated probe
+`(I - QQ') g` is not a sign vector, so the estimator pays for `c |Q'g|^2` (for
+`A = 3 I` it returns `3 (n - |Q'g|^2)` per probe). On the third matrix the deflated
+variance is 3.45 against 0.196 for the same matrix minus `1.5 I` (exact
+conditional formula, 2000 sketches), so the `2k` applications moved from probes to
+the subspace are a minor part of the loss. Subtract a known shift before
+estimating.
+
+```python
+import math
+
+from probstat.linalg import DenseOperator, deflated_hutchinson_trace, hutchinson_trace
+
+n = 40
+a = [[math.exp(-(((i - j) / 6.0) ** 2)) for j in range(n)] for i in range(n)]
+op = DenseOperator(a)
+exact = sum(a[i][i] for i in range(n))
+exact  # 40.0
+plain = hutchinson_trace(op, probes=30, seed=0)
+mixed = deflated_hutchinson_trace(op, budget=30, seed=0)
+plain.counts.forward  # 30
+mixed.counts.forward  # 30
+(mixed.deflation_rank, mixed.probes)  # (10, 10)
+round(plain.estimate, 5)  # 37.89072
+round(mixed.estimate, 5)  # 40.0766
+round(plain.standard_error, 5)  # 3.97227
+round(mixed.standard_error, 5)  # 0.15701
+mixed.estimate == mixed.exact_part + mixed.stochastic_part  # True
+full = deflated_hutchinson_trace(op, budget=40)
+(full.mode, full.estimate, full.counts.forward)  # ('basis', 40.0, 40)
+flat = [[1.5 if i == j else 0.0 for j in range(n)] for i in range(n)]
+for i in range(n - 1):
+    flat[i][i + 1] = flat[i + 1][i] = 0.5
+fop = DenseOperator(flat)
+hutchinson_trace(fop, probes=30, seed=0).standard_error < 1.0  # True
+deflated_hutchinson_trace(fop, budget=30, seed=0).standard_error > 2.0  # True
+```
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -2481,3 +2834,47 @@ conversion, authenticity of the source.
   declared missing token other than an empty cell (`-999`) in the `reference` or
   `indication` column is refused, because the indication reader would read it as
   a number.
+- A `GradientResult.method` is the route that ran, not the one requested: an
+  `"auto"` evaluator that fell back reports `"finite-difference"`, with the
+  failure text in `fallback_reason`. The step of that result is the one you
+  declared when building the provider (`None` if you declared none). The work
+  fields mean different things for different routes (section 32).
+- `exact=True` for an analytic gradient is your claim, not a check, and
+  `exact_only` accepts it. Run `compare_gradients` against forward or reverse
+  mode; a relative difference of an entry that is 0 in one gradient and not in
+  the other is 1 unless you pass a `floor`.
+- A `timeout` of `run_blocks` is process mode only: `executor="thread"` and
+  `"serial"` raise `ValueError`, because a running thread cannot be stopped in
+  Python. The stopped worker is killed, not asked (no `finally`, partly written
+  files stay), and the default `retry_on=(OSError,)` retries a `BlockTimeout`,
+  so a block that hangs every time uses `retries + 1` full timeouts before the
+  run fails. The timeout is a minimum, not a precise limit.
+- The score of a dithered bin far in the tail is of order `alpha` for the mean
+  and `alpha^2` for the standard deviation, so its size alone is not a sign of
+  an error; test it against the log-mass slope, not against a fixed bound.
+  Above about `1.3e154` standard deviations (for `sigma = 1`) the slope in
+  `sigma` is not a double and the call is refused.
+- Where the dithered-quantizer rule switches from the closed form to the box
+  integrals (ten standard deviations for a wide box) the log mass jumps by up
+  to `9e-13`; a finite-difference check of the score straddling that distance
+  sees it. Sum masses in log space, with the maximum subtracted, not in
+  probability space.
+- A `literal_match` or `stored_file` link in the registry shows that a test is
+  tied to a stored value, not that it compares the right quantity, and a
+  tolerance is pooled over the whole test. `no_literal_match` is not a defect:
+  such a test may compute its expected value itself.
+- A `published_example` kind is the catalogue's claim. The registry does not
+  read the cited document; for 43 of the 65 published fixtures the REF entry
+  does not name the cited location.
+- `deflated_hutchinson_trace` is not uniformly better than `hutchinson_trace`.
+  Any `c I + (decaying part)` is a bad case: plain Hutchinson is exact on a
+  diagonal matrix and unaffected by the shift, while the projected probe is not
+  a sign vector and the deflated estimator pays for `c |Q'g|^2` (deflated
+  variance 3.45 against 0.196 without the shift `1.5 I`, `n = 40`, budget 30;
+  the variance ratio against Hutchinson was 0.036). The `2k` applications spent
+  on the subspace are a minor part of the loss. Subtract a known shift, and
+  compare `standard_error` of both estimators at the same budget.
+- `stochastic_variance` of the deflated estimator estimates the variance of
+  `estimate`, not of `stochastic_part` alone; its square root is biased low, it
+  is noisy with few probes (`nan` for one), and rank 0 has the distribution of
+  `hutchinson_trace` probes but not its draws.

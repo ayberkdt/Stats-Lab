@@ -55,7 +55,7 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
         "benchmark record; no test uses it as an expected value"
     ),
     "benchmarks/results/positive_cubature.json": (
-        "benchmark record (ADR-0373); no test uses it as an expected value"
+        "benchmark record (ADR-0394); no test uses it as an expected value"
     ),
     "benchmarks/results/orbital_directional_cubature.json": (
         "benchmark record (ADR-0395); no test uses it as an expected value"
@@ -737,6 +737,59 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         "classical closed forms, not read from a source (producer docstring)",
     ),
     _data_entry(
+        "TAIL-DITHER-01",
+        "Mass, log mass and derivatives of the log mass with respect to mean "
+        "and scale of a Gaussian bin seen through a uniform dither, far in "
+        "the tails, and the information sums of dithered quantizers",
+        [{"type": "arbitrary_precision", "optional": False}],
+        {
+            "file": "tools/oracles/generate_dithered_tail_oracles.py",
+            "function": None,
+            "language": "python",
+            "imports_probstat": False,
+            "allowed_third_party": ["mpmath"],
+            "independence": (
+                "Imports mpmath and no probstat. Closed form of the "
+                "box-smoothed normal law at two precisions, a quadrature of its "
+                "density and an independent numerical derivative check "
+                "(producer docstring)."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_dithered_tails.py",
+                "token": "dithered_tail_oracles.json",
+            }
+        ],
+        [
+            {
+                "path": "tests/data/dithered_tail_oracles.json",
+                "role": "records",
+                "counts": {
+                    "records": ["records"],
+                    "information": ["information"],
+                },
+                "environment": {
+                    "generator_version": ["version"],
+                    "mpmath": ["mpmath"],
+                    "digits": ["digits"],
+                },
+            }
+        ],
+        [
+            {
+                "kind": "relative",
+                "value": "1e-15 (log mass), 3e-15 (slopes), 1e-12 (near sigma slope)",
+                "file": "tests/test_dithered_tails.py",
+                "token": "self.assertLess(far[0], 1e-15)",
+            }
+        ],
+        ["design", "distributions"],
+        "ADR-0375",
+        "python tools/oracles/generate_dithered_tail_oracles.py",
+        "classical closed forms, not read from a source (producer docstring)",
+    ),
+    _data_entry(
         "BATCH-GAUSS-01",
         "Log density of a trivariate Gaussian with covariance 1 1' + 2^-40 I "
         "(condition number about 3.3e12)",
@@ -1095,3 +1148,411 @@ DATA_ENTRIES: list[dict[str, Any]] = [
 ]
 
 ENTRIES: list[dict[str, Any]] = [*ACCEPTANCE_ENTRIES, *DATA_ENTRIES]
+
+
+#: The measurement fixtures ``FX-`` of the roadmap catalogue (ADR-0376). The
+#: catalogue file is the list of identifiers; this table holds what the
+#: catalogue does not say: which kind of reference each evidence class is, the
+#: source key and location of every published example, and the stored data
+#: files. ``None`` as the third element of a source means that the reference
+#: entry in ``docs/references.md`` does not name that location; otherwise it
+#: is a text that the entry must contain.
+MEASUREMENT_PUBLISHED: dict[str, tuple[str, str, str | None]] = {
+    "FX-03-TN1900-E2": (
+        "REF-POSSOLO-2015",
+        "Example E2",
+        None,
+    ),
+    "FX-03-TN1900-E3": (
+        "REF-POSSOLO-2015",
+        "Example E3",
+        None,
+    ),
+    "FX-03-GUM-H1": (
+        "REF-JCGM-100-2008",
+        "H.1",
+        None,
+    ),
+    "FX-03-JCGM101-GAUGE": (
+        "REF-JCGM-101-2008",
+        "9.5",
+        None,
+    ),
+    "FX-03-JCGM101-TOL": (
+        "REF-JCGM-101-2008",
+        "7.9.2",
+        "7.9.2-7.9.4",
+    ),
+    "FX-03-GUM-ROUNDING": (
+        "REF-JCGM-100-2008",
+        "7.2.6",
+        None,
+    ),
+    "FX-03-GUM5-EX7": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 7",
+        "Examples 7 (weight",
+    ),
+    "FX-03-JCGM102-POLAR": (
+        "REF-JCGM-102-2011",
+        "9.3",
+        None,
+    ),
+    "FX-03-GUM5-EX6": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 6",
+        None,
+    ),
+    "FX-03-GUM5-EX3": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 3",
+        None,
+    ),
+    "FX-03-GUM5-EX14": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 14",
+        None,
+    ),
+    "FX-03-GUM5-EX15": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 15",
+        None,
+    ),
+    "FX-03-GUM-H2": (
+        "REF-JCGM-100-2008",
+        "H.2",
+        None,
+    ),
+    "FX-03-GUM5-EX4": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 4",
+        None,
+    ),
+    "FX-03-GUM5-EX16": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 16",
+        "16 (comparison",
+    ),
+    "FX-03-GUM5-EX8": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 8",
+        None,
+    ),
+    "FX-03-GUM5-EX2": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 2",
+        None,
+    ),
+    "FX-03-GUM5-EX5": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 5",
+        None,
+    ),
+    "FX-05-GUM5-EX11": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 11",
+        None,
+    ),
+    "FX-03-JCGM101-MASS": (
+        "REF-JCGM-101-2008",
+        "9.3",
+        None,
+    ),
+    "FX-03-GUM-H4": (
+        "REF-JCGM-100-2008",
+        "H.4",
+        None,
+    ),
+    "FX-02-GUM-H6": (
+        "REF-JCGM-100-2008",
+        "H.6",
+        None,
+    ),
+    "FX-10-TN1900-E20": (
+        "REF-POSSOLO-2015",
+        "Example E20",
+        None,
+    ),
+    "FX-06-TN1900-E21": (
+        "REF-POSSOLO-2015",
+        "Example E21",
+        "E21 (Newtonian",
+    ),
+    "FX-05-TN1900-E17": (
+        "REF-POSSOLO-2015",
+        "Example E17",
+        None,
+    ),
+    "FX-05-TN1900-E7": (
+        "REF-POSSOLO-2015",
+        "Example E7",
+        None,
+    ),
+    "FX-16-TN1900-E14": (
+        "REF-POSSOLO-2015",
+        "Example E14",
+        None,
+    ),
+    "FX-09-TN1900-E22": (
+        "REF-POSSOLO-2015",
+        "Example E22",
+        "E22 (copper",
+    ),
+    "FX-13-TN1900-E19": (
+        "REF-POSSOLO-2015",
+        "Example E19",
+        None,
+    ),
+    "FX-06-TN1900-E23": (
+        "REF-POSSOLO-2015",
+        "Example E23",
+        "E23 (tritium",
+    ),
+    "FX-06-TN1900-E24": (
+        "REF-POSSOLO-2015",
+        "Example E24",
+        "E24 (leukocyte",
+    ),
+    "FX-05-TN1900-E25": (
+        "REF-POSSOLO-2015",
+        "Example E25",
+        None,
+    ),
+    "FX-05-TN1900-E27": (
+        "REF-POSSOLO-2015",
+        "Example E27",
+        None,
+    ),
+    "FX-06-TN1900-E12": (
+        "REF-POSSOLO-2015",
+        "Example E12",
+        "E12 (tin",
+    ),
+    "FX-03-TN1900-E11": (
+        "REF-POSSOLO-2015",
+        "Example E11",
+        None,
+    ),
+    "FX-06-TN1900-E10": (
+        "REF-POSSOLO-2015",
+        "Example E10",
+        "E10 (PCB",
+    ),
+    "FX-03-TN1900-E4": (
+        "REF-POSSOLO-2015",
+        "Example E4",
+        None,
+    ),
+    "FX-03-TN1900-E26": (
+        "REF-POSSOLO-2015",
+        "Example E26",
+        None,
+    ),
+    "FX-02-TN1900-E1": (
+        "REF-POSSOLO-2015",
+        "Example E1",
+        "E1 (weighing",
+    ),
+    "FX-03-TN1900-E13": (
+        "REF-POSSOLO-2015",
+        "Example E13",
+        None,
+    ),
+    "FX-03-TN1900-E8-E9": (
+        "REF-POSSOLO-2015",
+        "Examples E8 and E9",
+        None,
+    ),
+    "FX-03-TN1900-E15": (
+        "REF-POSSOLO-2015",
+        "Example E15",
+        None,
+    ),
+    "FX-05-TN1900-E16": (
+        "REF-POSSOLO-2015",
+        "Example E16",
+        None,
+    ),
+    "FX-06-TN1900-E30": (
+        "REF-POSSOLO-2015",
+        "Example E30",
+        "E30 (W boson",
+    ),
+    "FX-06-TN1900-E31": (
+        "REF-POSSOLO-2015",
+        "Example E31",
+        "E31 (milk",
+    ),
+    "FX-06-TN1900-E28": (
+        "REF-POSSOLO-2015",
+        "Example E28",
+        "E28 (ionization",
+    ),
+    "FX-03-JCGM102-ADDITIVE": (
+        "REF-JCGM-102-2011",
+        "9.2",
+        None,
+    ),
+    "FX-03-JCGM102-RX": (
+        "REF-JCGM-102-2011",
+        "9.4",
+        None,
+    ),
+    "FX-05-TN1900-E18": (
+        "REF-POSSOLO-2015",
+        "Example E18",
+        None,
+    ),
+    "FX-05-YORK-PEARSON": (
+        "REF-CANTRELL-2008",
+        "Tables 2 and 3",
+        "Tables 2 and 3",
+    ),
+    "FX-05-GUM5-EX9": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 9",
+        None,
+    ),
+    "FX-05-GUM5-EX1": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 1",
+        None,
+    ),
+    "FX-05-GUM5-EX13": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 13",
+        "13 (platinum",
+    ),
+    "FX-05-GUM-H3": (
+        "REF-JCGM-100-2008",
+        "H.3",
+        None,
+    ),
+    "FX-07-NIST-EDDY": (
+        "REF-NIST-SEMATECH-DOE",
+        "case study 5.6.1",
+        "Case study 5.6.1",
+    ),
+    "FX-08-NIST-SAMPLESIZE": (
+        "REF-NIST-SEMATECH-SAMPLE-SIZE",
+        "sections 7.2.2.2 and 7.2.4.2",
+        "7.2.2.2",
+    ),
+    "FX-10-SP1065-SUITES": (
+        "REF-RILEY-2008",
+        "software-validation suites",
+        "software-validation suites",
+    ),
+    "FX-14-JCGM106": (
+        "REF-JCGM-106-2012",
+        "worked examples",
+        None,
+    ),
+    "FX-14-GUM5-EX10": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 10",
+        None,
+    ),
+    "FX-05-STRD-NORRIS": (
+        "REF-NIST-STRD-LLS",
+        "Norris.dat",
+        "Norris.dat",
+    ),
+    "FX-05-STRD-PONTIUS": (
+        "REF-NIST-STRD-LLS",
+        "Pontius.dat",
+        "Pontius.dat",
+    ),
+    "FX-13-STRD-LONGLEY": (
+        "REF-NIST-STRD-LLS",
+        "Longley.dat",
+        None,
+    ),
+    "FX-06-NIST-NESTED": (
+        "REF-NIST-SEMATECH-MPC",
+        "section 2.6.1.2 (MPC61.DAT)",
+        "2.6.1.2",
+    ),
+    "FX-06-GUM5-EX12": (
+        "REF-JCGM-GUM-5-2026",
+        "Example 12",
+        "Example 12 (bottle",
+    ),
+    "FX-06-GUM-H5": (
+        "REF-JCGM-100-2008",
+        "H.5",
+        None,
+    ),
+}
+
+MEASUREMENT: dict[str, Any] = {
+    "catalogue": {
+        "path": "docs/research/measurement-roadmap/data/fixtures.json",
+        "role": "stored catalogue of the measurement fixtures",
+        "counts": {"fixtures": ["fixtures"]},
+        "environment": {
+            "generator": ["generator"],
+            "seed": ["seed"],
+            "numpy": ["numpy"],
+            "scipy": ["scipy"],
+        },
+    },
+    "table": "docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md",
+    "producer": {
+        "file": "docs/research/measurement-roadmap/tools/compute_fixtures.py",
+        "function": None,
+        "language": "python",
+        "imports_probstat": False,
+        "allowed_third_party": ["mpmath", "numpy", "scipy"],
+        "independence": (
+            "Imports mpmath, numpy and scipy and no probstat. The script is run "
+            "from the roadmap folder and writes the catalogue file; it is not "
+            "run by the tests."
+        ),
+    },
+    "regenerate": (
+        "cd docs/research/measurement-roadmap && python -I tools/compute_fixtures.py ."
+    ),
+    "reference_kinds": {
+        "published_value_reproduced": "published_example",
+        "analytic": "closed_form",
+        "independent_numeric": "cross_route",
+        "secondary_example": "secondary_example",
+        "convention": "convention",
+    },
+    "published": MEASUREMENT_PUBLISHED,
+    "external_files": [
+        {
+            "path": "docs/research/measurement-roadmap/data/external/strd/Norris.dat",
+            "role": "NIST StRD data block and certified values",
+        },
+        {
+            "path": "docs/research/measurement-roadmap/data/external/strd/Pontius.dat",
+            "role": "NIST StRD data block and certified values",
+        },
+        {
+            "path": "docs/research/measurement-roadmap/data/external/strd/Longley.dat",
+            "role": "NIST StRD data block and certified values",
+        },
+        {
+            "path": "docs/research/measurement-roadmap/data/external/nist/MPC61.DAT",
+            "role": "NIST/SEMATECH resistivity gauge study data",
+        },
+    ],
+    "external_users": {
+        "docs/research/measurement-roadmap/data/external/strd/Norris.dat": [
+            "FX-05-STRD-NORRIS"
+        ],
+        "docs/research/measurement-roadmap/data/external/strd/Pontius.dat": [
+            "FX-05-STRD-PONTIUS"
+        ],
+        "docs/research/measurement-roadmap/data/external/strd/Longley.dat": [
+            "FX-13-STRD-LONGLEY"
+        ],
+        "docs/research/measurement-roadmap/data/external/nist/MPC61.DAT": [
+            "FX-06-NIST-NESTED"
+        ],
+    },
+    "external_directory": "docs/research/measurement-roadmap/data/external",
+    "other_reference_files": ["benchmarks/measurement.py"],
+}

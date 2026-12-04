@@ -1,4 +1,4 @@
-"""Benchmark of the positive Gaussian cubature rules (ADR-0373).
+"""Benchmark of the positive Gaussian cubature rules (ADR-0394).
 
 Usage (from the repository root)::
 

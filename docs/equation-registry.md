@@ -23589,6 +23589,51 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
   reproduced, and no equivalence of numerical behaviour with it is claimed.
   Experimental.
 
+### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
+
+For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:
+`tr(A) = tr(Q'AQ) + tr((I - P) A (I - P))`. With `Q` the orthonormal basis of
+`A S` (`S` an `n x k` Gaussian matrix), the second term is estimated by `p`
+independent Rademacher probes `g_i`, `z_i = (I - P) g_i`:
+`T = tr(Q'AQ) + (1/p) sum_(i=1)^p z_i'A z_i`, using `2k + p` forward
+applications of `A`. Given `Q`, `E[T] = tr(A)` and
+`Var(T | Q) = 2 (||B||_F^2 - sum_j B_jj^2) / p` for the symmetric part `B` of
+`(I - P) A (I - P)`; hence `Var(T) = E[Var(T | Q)] <= 2 ||A_sym||_F^2 / p`.
+
+- Domain: square `A` (symmetry and definiteness are not needed for the
+  identity or the unbiasedness; the variance formula describes the symmetric
+  part), `0 <= k <= n`, `p >= 1` unless `k = n` (then the second term is
+  zero and `T` is exact up to rounding). The sketch is independent of the
+  probes.
+- Meaning: the cyclic property of the trace kills the cross terms
+  (`tr(P A (I - P)) = tr(A (I - P) P) = 0`), so the identity holds for every
+  `Q`; `E[g g'] = I` gives the unbiasedness given `Q`, hence also
+  unconditionally; `(I - P) A (I - P)` is a Frobenius contraction of the
+  symmetric part, which gives the bound. The reported variance is the sample
+  variance of the `z_i'Az_i` divided by `p`: conditionally unbiased for
+  `Var(T | Q)`, hence unbiased for `Var(T)` (the variance of the estimate, not
+  of the stochastic part alone, which also contains the variance of the exact
+  part), also for a nonsymmetric `A` (only the conditional formula uses the
+  symmetric part of the deflated operator); it is noisy for few probes, and
+  its square root is not an unbiased standard error. It is
+  smaller than plain Hutchinson [EQ-LINALG-KRY-003] only when the spectrum
+  decays: for `A = U diag(lambda) U'`, `n = 40`, 30 applications (`k = 10`,
+  `p = 10` against 30 probes) and 200 seeds the ratio of sample variances
+  (Hutchinson over deflated) is 578 for `lambda_i = (i + 1)^-2`, 66 for
+  `lambda_i = 0.7^i` and 0.036 for `lambda_i` linearly spaced in `[1, 2]`.
+  The asymptotic rate of the published method is not claimed here and was not
+  measured. For a diagonal `A`, plain Hutchinson is exact and the deflated
+  estimator is not; most of the loss on the last matrix comes from the shift
+  `1.5 I` (deflated variance 3.45 against 0.196 without it), so any
+  `c I + (decaying part)` is a bad case.
+- Code: `linalg.deflated_hutchinson_trace`, `linalg.DeflatedTraceEstimate`.
+- Source: derived here (derivation above and in ADR-0377); the range finder is
+  the one of [EQ-LINALG-KRY-009] [REF-HALKO-MARTINSSON-TROPP-2011] and the
+  probes those of [EQ-LINALG-KRY-003] [REF-HUTCHINSON-1989]. The deflation
+  idea is that of Hutch++ [REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021]; the paper body
+  was not read, so its budget split and guarantees are not claimed, and the
+  split here is this module's choice. Experimental.
+
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 
 `Phi(x) = 1/2 ||W (A x - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2` with
@@ -36182,10 +36227,19 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 
 The undithered quantizer routes of `measurement.instruments.Quantizer` (`log_likelihood` and `code_probabilities`) and of `design.quantized_information.quantized_score` use EQ-MEAS-DES-137 for a bin in one tail with an edge at least 25 standard deviations out, the nearer one or a finite farther one (instruments), or whose nearer edge is at least 10 (score), or whose standardized width `w` satisfies `w (|nearer edge| + w) <= 1e-2`; every other bin keeps the previous expression bit for bit.
 
-- Domain: the undithered quantizer. The dithered bin probabilities of EQ-MEAS-DES-131 are not changed. The code of `fisher_information` is not changed, but it and every function built on `code_probabilities` move in their last bits inside the regime (`Quantizer(step=0.01).fisher_information(0.3, 1.0)` is 0.9999916667361105 before and 0.9999916667361104 after, against 0.99999166673611053 from mpmath): the information of six converters (steps 0.005 to 1, clipped or not) equals the stored 40-digit sums to 2.2e-16 relative before and after, because the errors of `p` and of `dp` in a narrow bin cancel in `dp^2/p`.
+- Domain: the undithered quantizer. The dithered bin probabilities of EQ-MEAS-DES-131 are not changed here (their far-tail repair is EQ-MEAS-DES-142). The code of `fisher_information` is not changed, but it and every function built on `code_probabilities` move in their last bits inside the regime (`Quantizer(step=0.01).fisher_information(0.3, 1.0)` is 0.9999916667361105 before and 0.9999916667361104 after, against 0.99999166673611053 from mpmath): the information of six converters (steps 0.005 to 1, clipped or not) equals the stored 40-digit sums to 2.2e-16 relative before and after, because the errors of `p` and of `dp` in a narrow bin cancel in `dp^2/p`.
 - Meaning: the instrument log-likelihood of the bin at 26 sigma had an absolute error 9.0e-12 (asymptotic series of the log upper tail truncated at the fourth correction, `945/z^10`) and now 1.0e-14; a bin with the nearer edge below 25 and the farther edge above it was missed by the first form of the repair (code 25000 at step 0.001: absolute 3.8e-10 before, 1.8e-15 after; code 50000 at step 0.0005: 7.8e-10 before, 2.2e-14 after); a converter step of 1e-6 sigma had a relative error 5.4e-12 and now 4.7e-18, a step of 1e-9 sigma 5.0e-9 and now 2.8e-17, a step of 1e-12 sigma 3.4e-6 and now 1.0e-17 (the difference of two nearly equal tail values in the previous route). `quantized_score` of the observed bin 38, 40 and 1000 sigma away raised `ValueError` (the bin probability is below `1e-300` and the derivative ratio lost its digits earlier: 4.5e-14 at 20 sigma, 6.4e-14 at 36 sigma) and now returns the score with a relative error below 3.0e-16 from 20 sigma to 1000 sigma; a step of 1e-6 sigma had a score error 1.3e-6 and now 1.2e-16.
 - Code: `measurement.instruments.Quantizer.log_likelihood`, `measurement.instruments.Quantizer.code_probabilities`, `design.quantized_information.quantized_score`.
 - Source: derived here from EQ-MEAS-DES-137; the regime thresholds are not theorems: 25 is the point where the previous route switches to its series, whose error is 9.8e-12 there (6.6e-12 at 26 and 1.2e-12 at 31); the narrow criterion `1e-2` caps the loss of the previous route at a factor of 100, so just outside it the previous route is off by 2.2e-13 (nearer edge 10), 2.6e-12 (20) and 7.7e-12 (24) in absolute log mass, and the score by 4.0e-13 relative at a nearer edge of 9. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-142 — Log mass, score and bin law of the non-subtractive dithered quantizer by tilted box integrals
+
+`p = phi(x1) I0 / W`, `d log p / d mu = -I1 / (sigma I0)`, `d log p / d sigma = I2 / (sigma I0)`, with `I_j = int_0^Q int_0^W g_j(c) exp(-alpha c - c^2 / 2) da db`, `c = a + b`, `g_0 = 1`, `g_1 = alpha + c`, `g_2 = (alpha + c)^2 - 1`; `Q = (b_hi - b_lo) / sigma`, `W = w / sigma`, `alpha = -x1` the standardized distance of the corner of the dither box nearest to the mean (bin mirrored so that its centre is not above the mean; the sign of `d / d mu` flips with the mirror; `alpha` is negative when the corner lies beyond the mean).
+
+- Domain: `sigma > 0`, dither width `w > 0`, a finite bin of `Y + U` with `U` uniform on `(-w/2, w/2)`. The kernel accepts every corner; it integrates in `alpha c` from `alpha = 4` and in `c` below, and the two routes agree to the rounding of the integrals. It replaces the closed form of EQ-MEAS-DES-131 when `alpha >= 10`, and, for the score and the log mass of one code, at every distance when the box is narrow, `(1 - e^(-a Q)) (1 - e^(-a W)) <= 1e-2 a^2` with `a = max(alpha, 1)` (the rule does not depend on the distance below one, so the mean moving past a narrow bin crosses no switch); the bin law of `bin_probabilities` uses only `alpha >= 10`. Every other bin keeps the closed form bit for bit. Unrepresentable (status, `-inf` and NaN slopes; `quantized_score` raises `ValueError`): a nearer corner beyond `1.8e154`, a slope that is not a double (`d_sigma` is about `alpha^2 / sigma`, so beyond about `1.3e154` for `sigma = 1`) or a standardized size that is not a positive double; the density is scaled by its height so that boxes of standardized size down to `1e-300` keep their digits.
+- Meaning: the second difference of `Psi` in EQ-MEAS-DES-131 is the double integral of `phi` over the dither box, so the mass of a far bin is a positive integral and does not cancel; the first and second differences of `Phi` and `phi` give the two slopes the same way. The integrals are evaluated by composite Kronrod 15-point panels on the exponentially tilted trapezoid density of `c`, cut at `e^-50`; `log phi(x1)` comes from the double-double standardization and the log-mass kernel of EQ-MEAS-DES-137. Against 40-digit mpmath values (538 stored bins: the nearer corner from 2 standard deviations beyond the mean to 1e100 in front of it, narrow and wide boxes, dither widths from 1e-9 to 1e90 including one step, standardized boxes down to 1e-170) the kernel has a worst relative error 2.3e-16 (corner at least 4) and 4.8e-16 (nearer) in the log mass, 8.2e-16 and 1.8e-15 in `d / d mu`, 8.5e-16 and 2.4e-13 in `d / d sigma` (the weight `g_2` changes sign for `alpha` below one and the worst case is a box of 1e-3 with dither width 10 and the corner at the mean) and 1.4e-13 in the mass (beyond 35 standard deviations the mass is the exponential of the log mass; nearer than 35 it is formed directly, at most 4.4e-16). The information of six converters equals the stored 40-digit sums to 1.5e-15. The closed form had a relative error 3.9e-14 in the mass at 15 sigma (2.5 digits), 1.6e-11 at 20 (five digits) and 1.6e-10 at 36 for step and width one, and `quantized_score` raised `ValueError` ("the observed bin has zero probability") from 38 sigma on; now the score of the observed bin 38, 40, 100 and 1000 sigma away has a relative error at most 8.5e-16. The jump of the log mass where the rule switches back to the closed form, for a wide box at ten standard deviations and at the edge of the narrow rule, is at most 9e-13 (measured over seven edges); the closed form of a wide bin between four and ten standard deviations has a relative error up to 9.3e-13 (`mu = 0.3`, `sigma = 1`, step and width one, bin 11, nearer corner 9.7), about 45 times `eps / I0`.
+- Code: `distributions._interval_mass.log_dithered_interval_mass`, `distributions._interval_mass.dithered_far_regime`, `distributions._interval_mass.dithered_nearer_corner`, `design.quantized_tails.quantizer_log_bin_mass`, `design.quantized_information.quantized_score`, `design.quantized_information.bin_probabilities`, `design.quantized_information.quantized_point_information`.
+- Source: derived here from EQ-MEAS-DES-131 and EQ-MEAS-DES-137; the density of the sum of two uniform variables and the Gaussian density are classical and were not read. The thresholds 4, 10, 35 and `1e-2` are not theorems; the measured error of the closed form is about `50 eps / I0`, not `eps / I0`. The information of one reading keeps the closed form for a far bin whose possible error `1e3 eps a^2 phi(a) (a^2 + 5)^2 / a` is at most `1e-24 / sigma^2`; the factors are bounds derived here (mass at most `phi(a) / a`, slopes at most `a + 2/a` and `a^2 + 5` times `1 / sigma`, because the tilted weight of the box is stochastically below a Gamma(2) variable of rate `a`) and an envelope of measured closed-form errors. Not covered: a wide box nearer than ten standard deviations keeps the closed form, and the bin law keeps its cut at `9 sigma + w + q` and drops bins whose mass is not above `1e-300`. Experimental, no novelty is claimed.
 
 ### EQ-MEAS-DES-135 — Information of a linear Gaussian model with AR(1) readings through the exact inverse
 

@@ -35,11 +35,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import hashlib
 import importlib.util
 import json
 import re
 import sys
+import unittest
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import ModuleType
@@ -132,6 +134,22 @@ def sha256_lf(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def lf_bytes(path: Path) -> bytes:
+    """Return the bytes of a file after ``CRLF`` becomes ``LF``.
+
+    Args:
+        path: File to read.
+
+    Returns:
+        The content with ``CRLF`` replaced by ``LF``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    return path.read_bytes().replace(bytes([13, 10]), bytes([10]))
+
+
 # ---------------------------------------------------------------------------
 # Syntax-tree scans
 # ---------------------------------------------------------------------------
@@ -150,7 +168,25 @@ def parse(path: Path) -> ast.Module:
         No mathematical equation is evaluated.
 
     """
-    return ast.parse(path.read_text(encoding="utf-8"))
+    return parse_text(path.read_text(encoding="utf-8"))
+
+
+@functools.lru_cache(maxsize=512)
+def parse_text(text: str) -> ast.Module:
+    """Parse Python source, keeping the tree of a text already parsed.
+
+    Args:
+        text: Python source. The syntax trees are shared between callers and
+            must not be modified.
+
+    Returns:
+        The syntax tree.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    return ast.parse(text)
 
 
 def import_scan(path: Path) -> dict[str, Any]:
@@ -161,8 +197,11 @@ def import_scan(path: Path) -> dict[str, Any]:
 
     Returns:
         ``imports_probstat`` (an import of ``probstat`` at any depth, a
-        relative import, a dynamic import call or ``eval``/``exec``, or a
-        string constant that starts with ``probstat``), ``third_party`` (sorted
+        relative import, a dynamic import call whose module name is not a
+        string literal, or ``eval``/``exec``, or a string constant that starts
+        with ``probstat``; a dynamic import of a literal name such as
+        ``__import__("scipy")`` is read as an import of that module),
+        ``third_party`` (sorted
         top-level modules that are neither standard library nor ``probstat``)
         and ``probstat_packages`` (sorted names of the ``probstat`` packages and
         modules imported).
@@ -171,7 +210,24 @@ def import_scan(path: Path) -> dict[str, Any]:
         No mathematical equation is evaluated.
 
     """
-    tree = parse(path)
+    return dict(_import_scan_text(path.read_text(encoding="utf-8")))
+
+
+@functools.lru_cache(maxsize=512)
+def _import_scan_text(text: str) -> dict[str, Any]:
+    """Scan Python source for imports (cached by the text).
+
+    Args:
+        text: Python source.
+
+    Returns:
+        The result of :func:`import_scan`; callers must not modify it.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    tree = parse_text(text)
     found_probstat = False
     third_party: set[str] = set()
     modules: set[str] = set()
@@ -208,7 +264,23 @@ def import_scan(path: Path) -> dict[str, Any]:
                 modules.update(f"{module}.{alias.name}" for alias in node.names)
         elif isinstance(node, ast.Call):
             name = getattr(node.func, "id", getattr(node.func, "attr", ""))
-            if name in {"__import__", "import_module", "eval", "exec"}:
+            if name in {"__import__", "import_module"}:
+                target = node.args[0] if node.args else None
+                literal = (
+                    target.value
+                    if isinstance(target, ast.Constant)
+                    and isinstance(target.value, str)
+                    and not target.value.startswith(".")
+                    else None
+                )
+                if literal is None:
+                    found_probstat = True
+                elif literal.split(".")[0] == "probstat":
+                    found_probstat = True
+                elif literal.split(".")[0] not in stdlib:
+                    third_party.add(literal.split(".")[0])
+                    modules.add(literal)
+            elif name in {"eval", "exec"}:
                 found_probstat = True
         elif (
             isinstance(node, ast.Constant)
@@ -488,6 +560,1194 @@ def consumer_scan(root: Path) -> dict[str, dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
+# Measurement fixtures (FX-)
+# ---------------------------------------------------------------------------
+
+FX_PATTERN = re.compile(r"FX-\d\d-[A-Z0-9]+(?:-[A-Z0-9]+)*")
+FX_ID_FORM = re.compile(r"^FX-\d\d-[A-Z0-9]+(?:-[A-Z0-9]+)*$")
+#: Keyword names that carry a tolerance when they appear in a call of a test.
+TOLERANCE_KEYS = frozenset(
+    {
+        "places",
+        "delta",
+        "rel_tol",
+        "abs_tol",
+        "rtol",
+        "atol",
+        "tol",
+        "tolerance",
+        "rel",
+        "abs",
+        "eps",
+    }
+)
+EXACT_ASSERTIONS = frozenset(
+    {
+        "assertEqual",
+        "assertListEqual",
+        "assertTupleEqual",
+        "assertDictEqual",
+        "assertSequenceEqual",
+        "assertCountEqual",
+    }
+)
+BOUND_SIGNS = {
+    "assertLess": "<",
+    "assertLessEqual": "<=",
+    "assertGreater": ">",
+    "assertGreaterEqual": ">=",
+}
+BOUND_ASSERTIONS = frozenset(BOUND_SIGNS)
+#: Test modules that check the structure of the catalogue (a trap note, the
+#: presence of an output key), not a stored value. A fixture they name is not
+#: linked to its stored values through them.
+META_TEST_FILES = frozenset({"tests/test_measurement_fixture_coverage.py"})
+#: Value checks, from the strongest: the test reads the stored catalogue, or
+#: quotes an output of the fixture; the others name the fixture without a
+#: literal that equals a stored output.
+VALUE_LINKS = (
+    "stored_file",
+    "literal_match",
+    "no_literal_match",
+    "no_assertion",
+    "file_level_only",
+)
+
+
+def segment(lines: Sequence[bytes], node: ast.AST) -> str:
+    """Return the source text of a node.
+
+    Args:
+        lines: Source lines of the module, as bytes with their line ends.
+        node: Syntax node with positions.
+
+    Returns:
+        The text of the node (empty when it has no position). Unlike
+        ``ast.get_source_segment`` it does not split the whole module on every
+        call.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    first = getattr(node, "lineno", None)
+    last = getattr(node, "end_lineno", None)
+    if first is None or last is None:
+        return ""
+    start: int = getattr(node, "col_offset", 0)
+    end: int = getattr(node, "end_col_offset", 0)
+    chunk: bytes
+    if first == last:
+        chunk = lines[first - 1][start:end]
+    else:
+        chunk = (
+            lines[first - 1][start:]
+            + b"".join(lines[first : last - 1])
+            + lines[last - 1][:end]
+        )
+    return chunk.decode("utf-8")
+
+
+def normalized(text: str) -> str:
+    """Collapse every run of whitespace to one space.
+
+    Args:
+        text: Any text.
+
+    Returns:
+        The text with single spaces.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    return " ".join(text.split())
+
+
+def fx_leaves(value: Any, prefix: str = "") -> dict[str, float]:
+    """Flatten the numbers of a stored fixture output.
+
+    Args:
+        value: A JSON value (dictionary, list or number).
+        prefix: Key path so far.
+
+    Returns:
+        ``{key path: number}`` for every finite non-zero number (booleans are
+        not numbers).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    found: dict[str, float] = {}
+    if isinstance(value, bool):
+        return found
+    if isinstance(value, (int, float)):
+        if value == value and abs(value) != float("inf") and value != 0:
+            found[prefix] = float(value)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            found.update(fx_leaves(item, f"{prefix}.{key}" if prefix else str(key)))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            found.update(fx_leaves(item, f"{prefix}[{index}]"))
+    return found
+
+
+NUMBER_TEXT = re.compile(r"^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$")
+
+
+def written_digits(text: str) -> int:
+    """Count the significant digits of a number as it is written.
+
+    Args:
+        text: A number such as ``0.804719``, ``25.0`` or ``1.2e-5``.
+
+    Returns:
+        The digits after the leading zeros are dropped. Trailing zeros count
+        after a decimal point (``25.0`` has three) and not in a plain integer
+        (``2500`` has two).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    mantissa = text.lower().replace("_", "").split("e")[0].lstrip("+-")
+    if "." in mantissa:
+        digits = mantissa.replace(".", "").lstrip("0")
+    else:
+        digits = mantissa.lstrip("0").rstrip("0")
+    return len(digits)
+
+
+def literal_matches(value: float, digits: int, leaf: float) -> bool:
+    """Tell whether a written number equals a stored output to its digits.
+
+    Args:
+        value: Number written in a test.
+        digits: Its significant digits as written.
+        leaf: Number stored in the catalogue.
+
+    Returns:
+        True when the number has at least three significant digits and equals
+        the stored number rounded to that many significant digits (signs are
+        ignored).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if digits < 3 or value == 0 or leaf == 0:
+        return False
+    return float(f"{abs(leaf):.{digits}g}") == abs(value)
+
+
+def numeric_literals(node: ast.AST, lines: Sequence[bytes]) -> set[tuple[float, int]]:
+    """Return the numbers written in a syntax tree, with their digits.
+
+    Args:
+        node: Any node.
+        lines: Source lines of the module, as bytes (see :func:`segment`).
+
+    Returns:
+        ``(absolute value, significant digits)`` for each integer or float
+        constant and for each string that is entirely a number (such as the
+        ``"9.664"`` passed to a comparison helper). A docstring is prose and
+        is not read, so numbers quoted in a docstring are not counted.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    found: set[tuple[float, int]] = set()
+    for child in ast.walk(node):
+        if not isinstance(child, ast.Constant) or isinstance(child.value, bool):
+            continue
+        if isinstance(child.value, (int, float)):
+            written = segment(lines, child) or repr(child.value)
+            found.add((abs(float(child.value)), written_digits(written)))
+        elif isinstance(child.value, str) and NUMBER_TEXT.match(child.value.strip()):
+            found.add((abs(float(child.value)), written_digits(child.value.strip())))
+    return found
+
+
+def enclosing_chain(
+    tree: ast.Module,
+) -> list[tuple[int, int, list[ast.AST]]]:
+    """List the line span of every definition with the definitions around it.
+
+    Args:
+        tree: Parsed module.
+
+    Returns:
+        ``(first line, last line, chain)`` for each function and class, where
+        the chain runs from the outermost definition to this one.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    spans: list[tuple[int, int, list[ast.AST]]] = []
+
+    def visit(node: ast.AST, chain: list[ast.AST]) -> None:
+        """Collect the spans below ``node``.
+
+        Args:
+            node: Node to descend into.
+            chain: Definitions that enclose it.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                first = child.lineno - len(child.decorator_list)
+                below = [*chain, child]
+                spans.append((first, child.end_lineno or child.lineno, below))
+                visit(child, below)
+            elif isinstance(child, (ast.stmt, ast.excepthandler, ast.match_case)):
+                visit(child, chain)
+
+    visit(tree, [])
+    return spans
+
+
+def fx_mentions(
+    text: str, spans: Sequence[tuple[int, int, list[ast.AST]]]
+) -> dict[str, dict[str, Any]]:
+    """Find where each ``FX-`` identifier is named in one test file.
+
+    Args:
+        text: Source of the file.
+        spans: Result of :func:`enclosing_chain` for the file.
+
+    Returns:
+        ``{id: {"tests": names, "classes": names, "scopes": labels}}``. A test
+        is a ``test_*`` function or method that holds the identifier anywhere
+        in its text (docstring, comment, string or name), including a function
+        nested in it. A class is a class that names it outside its methods (a
+        class docstring or a class-level comment). The scope labels are
+        ``test``, ``class:NAME``, ``helper:NAME`` and ``module``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    found: dict[str, dict[str, Any]] = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        for match in FX_PATTERN.finditer(line):
+            slot = found.setdefault(
+                match.group(0), {"tests": set(), "classes": set(), "scopes": set()}
+            )
+            inside = [chain for a, b, chain in spans if a <= number <= b]
+            chain = max(inside, key=len) if inside else []
+            tests = [n for n in chain if getattr(n, "name", "").startswith("test_")]
+            functions = [n for n in chain if not isinstance(n, ast.ClassDef)]
+            classes = [n for n in chain if isinstance(n, ast.ClassDef)]
+            if tests and isinstance(tests[0], ast.FunctionDef):
+                owner = classes[0].name + "." if classes else ""
+                slot["tests"].add(owner + tests[0].name)
+                slot["scopes"].add("test")
+            elif (
+                functions
+                and classes
+                and chain.index(functions[0]) > chain.index(classes[0])
+            ):
+                # A helper method (``setUp``, ``setUpClass``, a loader): the
+                # tests of its class use what it loads.
+                slot["classes"].add(classes[0].name)
+                slot["scopes"].add(
+                    "helper:"
+                    + classes[0].name
+                    + "."
+                    + getattr(functions[0], "name", "")
+                )
+            elif functions:
+                slot["scopes"].add("helper:" + getattr(functions[0], "name", ""))
+            elif classes:
+                slot["classes"].add(classes[0].name)
+                slot["scopes"].add("class:" + classes[0].name)
+            else:
+                slot["scopes"].add("module")
+    return found
+
+
+def method_nodes(tree: ast.Module) -> dict[str, ast.FunctionDef]:
+    """Return the ``test_*`` functions and methods of a module by name.
+
+    Args:
+        tree: Parsed module.
+
+    Returns:
+        ``{"Class.method" or "function": node}``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    nodes: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+            nodes[node.name] = node
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
+                    nodes[f"{node.name}.{item.name}"] = item
+    return nodes
+
+
+def module_constants(tree: ast.Module, lines: Sequence[bytes]) -> dict[str, str]:
+    """Return the module-level names bound to a number, with their source text.
+
+    Args:
+        tree: Parsed module.
+        lines: Source lines of the module, as bytes (see :func:`segment`).
+
+    Returns:
+        ``{name: source of the value}`` for ``NAME = <number>`` statements.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    constants: dict[str, str] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, (int, float))
+        ):
+            constants[node.targets[0].id] = segment(lines, node.value) or ""
+    return constants
+
+
+#: Assertion method names of ``unittest.TestCase``; any other name that a test
+#: calls and that starts with ``assert`` is a helper defined in the test file.
+STANDARD_ASSERTIONS = frozenset(
+    name for name in dir(unittest.TestCase) if name.startswith("assert")
+)
+
+
+def helper_definitions(
+    spans: Sequence[tuple[int, int, list[ast.AST]]],
+) -> dict[str, ast.FunctionDef]:
+    """Return the functions of a module whose name looks like an assertion.
+
+    Args:
+        spans: Result of :func:`enclosing_chain`.
+
+    Returns:
+        ``{name: first definition}`` for every function or method (at any
+        depth) named ``assert...`` or ``assert_...`` that is not a
+        ``unittest`` method.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    found: dict[str, ast.FunctionDef] = {}
+    for _first, _last, chain in spans:
+        node = chain[-1]
+        if (
+            isinstance(node, ast.FunctionDef)
+            and node.name.startswith("assert")
+            and node.name not in STANDARD_ASSERTIONS
+        ):
+            found.setdefault(node.name, node)
+    return found
+
+
+def helper_tolerance(
+    node: ast.FunctionDef, lines: Sequence[bytes], call: ast.Call | None = None
+) -> str:
+    """Describe the tolerance that an assertion helper applies in one call.
+
+    Args:
+        node: The helper definition.
+        lines: Source lines of the module, as bytes (see :func:`segment`).
+        call: The call of the helper in the test. Its positional and keyword
+            arguments are mapped to the parameter names of the helper.
+
+    Returns:
+        ``via NAME: ...``. For each tolerance-like parameter
+        (:data:`TOLERANCE_KEYS`) and for each defaulted parameter that the
+        call overrides: ``key=value`` with the value passed in the call, else
+        the default. Failing that, the ``rel_tol`` and ``abs_tol`` keywords of
+        the first ``isclose`` in the body, else the comparison of the first
+        order assertion in the body
+        (``abs(actual - float(text)) <= half_unit(text)``), else the keywords
+        of the first ``assertAlmostEqual``, else ``not resolved``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    arguments = node.args
+    params = [a.arg for a in arguments.args if a.arg != "self"]
+    defaults: dict[str, ast.AST] = dict(
+        zip(
+            params[len(params) - len(arguments.defaults) :],
+            arguments.defaults,
+            strict=True,
+        )
+    )
+    for kwonly, value in zip(arguments.kwonlyargs, arguments.kw_defaults, strict=True):
+        if value is not None:
+            defaults[kwonly.arg] = value
+    passed: dict[str, ast.AST] = {}
+    if call is not None:
+        passed.update(zip(params, call.args, strict=False))
+        passed.update({k.arg: k.value for k in call.keywords if k.arg})
+    shown = []
+    for key in [*params, *(k.arg for k in arguments.kwonlyargs)]:
+        if key in passed and (key in TOLERANCE_KEYS or key in defaults):
+            shown.append(f"{key}={normalized(segment(lines, passed[key]) or '')}")
+        elif key in defaults and key in TOLERANCE_KEYS:
+            shown.append(f"{key}={normalized(segment(lines, defaults[key]) or '')}")
+    if shown:
+        return f"via {node.name}: " + ", ".join(sorted(shown))
+    for child in ast.walk(node):
+        if not isinstance(child, ast.Call):
+            continue
+        name = getattr(child.func, "attr", getattr(child.func, "id", ""))
+        if name == "isclose":
+            shown = [
+                f"{k.arg}={normalized(segment(lines, k.value) or '')}"
+                for k in child.keywords
+                if k.arg in {"rel_tol", "abs_tol"}
+            ]
+            if shown:
+                return f"via {node.name}: " + ", ".join(sorted(shown))
+        if name in {"assertLessEqual", "assertLess"} and len(child.args) >= 2:
+            sign = "<=" if name == "assertLessEqual" else "<"
+            left = normalized(segment(lines, child.args[0]) or "")
+            right = normalized(segment(lines, child.args[1]) or "")
+            return f"via {node.name}: {left} {sign} {right}"
+        if name == "assertAlmostEqual":
+            shown = [
+                f"{k.arg}={normalized(segment(lines, k.value) or '')}"
+                for k in child.keywords
+                if k.arg in TOLERANCE_KEYS
+            ]
+            if shown:
+                return f"via {node.name}: " + ", ".join(sorted(shown))
+    return f"via {node.name}: not resolved"
+
+
+def read_assertions(
+    node: ast.FunctionDef,
+    lines: Sequence[bytes],
+    constants: Mapping[str, str],
+    helpers: Mapping[str, ast.FunctionDef] | None = None,
+) -> tuple[set[str], set[str]]:
+    """Read the assertions and tolerances written in one test.
+
+    Args:
+        node: The test function.
+        lines: Source lines of the module, as bytes (see :func:`segment`).
+        constants: Module-level numeric constants (name to source text).
+        helpers: Assertion helpers defined in the module (see
+            :func:`helper_definitions`).
+
+    Returns:
+        The assertion names (``assert`` for a bare statement) and the
+        tolerances as written: ``key=value`` for a keyword in
+        :data:`TOLERANCE_KEYS` or a third positional ``places`` of
+        ``assertAlmostEqual`` (a name bound to a module-level number is shown
+        with its value), ``places=7 (default)`` for ``assertAlmostEqual``
+        without either, ``exact`` for the equality assertions, ``bound<=LIMIT``
+        (with the sign of the assertion and the limit as written) for the order
+        assertions, and ``via NAME: ...`` for an assertion helper of
+        the file, with the tolerance passed in that call (see
+        :func:`helper_tolerance`). The tolerances are pooled over the whole
+        test: every call in the body counts, whichever value it checks.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    assertions: set[str] = set()
+    tolerances: set[str] = set()
+
+    def shown(value: ast.AST) -> str:
+        """Return the source of a tolerance value with a resolved constant.
+
+        Args:
+            value: Syntax node of the value.
+
+        Returns:
+            Normalised source text, followed by the constant it names.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        source = normalized(segment(lines, value) or "")
+        if isinstance(value, ast.Name) and value.id in constants:
+            source += f" (= {constants[value.id]})"
+        return source
+
+    for child in ast.walk(node):
+        if isinstance(child, ast.Assert):
+            assertions.add("assert")
+        if not isinstance(child, ast.Call):
+            continue
+        name = getattr(child.func, "attr", getattr(child.func, "id", ""))
+        keywords = {k.arg: k.value for k in child.keywords if k.arg}
+        for key, value in keywords.items():
+            if key in TOLERANCE_KEYS:
+                tolerances.add(f"{key}={shown(value)}")
+        if not name.startswith("assert"):
+            continue
+        assertions.add(name)
+        if name in EXACT_ASSERTIONS:
+            tolerances.add("exact")
+        elif name in BOUND_ASSERTIONS:
+            if len(child.args) >= 2:
+                limit = shown(child.args[1])
+                tolerances.add(f"bound{BOUND_SIGNS[name]}{limit}")
+            else:
+                tolerances.add("bound")
+        elif name == "assertAlmostEqual":
+            if "places" not in keywords and "delta" not in keywords:
+                if len(child.args) >= 3:
+                    tolerances.add(f"places={shown(child.args[2])}")
+                else:
+                    tolerances.add("places=7 (default)")
+        elif name not in STANDARD_ASSERTIONS and helpers is not None:
+            if name in helpers:
+                tolerances.add(helper_tolerance(helpers[name], lines, child))
+            else:
+                tolerances.add(f"via {name}: not defined in the file")
+    return assertions, tolerances
+
+
+def profile_tests(
+    tree: ast.Module,
+    text: str,
+    wanted: set[str],
+    helpers: Mapping[str, ast.FunctionDef],
+) -> dict[str, dict[str, Any]]:
+    """Read the assertions, tolerances and written numbers of some tests.
+
+    Args:
+        tree: Parsed module.
+        text: Source of the module.
+        wanted: Names of the tests to read.
+        helpers: Assertion helpers of the module (:func:`helper_definitions`).
+
+    Returns:
+        ``{test name: {"assertions": set, "tolerances": set, "numbers": set}}``
+        where ``numbers`` holds the numbers written in the test and in the
+        module-level assignments whose name the test uses.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    lines = text.encode("utf-8").splitlines(keepends=True)
+    constants = module_constants(tree, lines)
+    assigned = {
+        target.id: stmt.value
+        for stmt in tree.body
+        if isinstance(stmt, ast.Assign)
+        for target in stmt.targets
+        if isinstance(target, ast.Name)
+    }
+    profile: dict[str, dict[str, Any]] = {}
+    for name, node in method_nodes(tree).items():
+        if name not in wanted:
+            continue
+        assertions, tolerances = read_assertions(node, lines, constants, helpers)
+        numbers = numeric_literals(node, lines)
+        for child in ast.walk(node):
+            if isinstance(child, ast.Name) and child.id in assigned:
+                numbers |= numeric_literals(assigned[child.id], lines)
+        profile[name] = {
+            "assertions": assertions,
+            "tolerances": tolerances,
+            "numbers": numbers,
+        }
+    return profile
+
+
+def value_link(
+    tests: Sequence[str],
+    profile: Mapping[str, Mapping[str, Any]],
+    uses_stored: bool,
+    leaves: Mapping[str, float],
+) -> tuple[str, int]:
+    """Classify how the tests of a file tie to the stored values of a fixture.
+
+    Args:
+        tests: Names of the tests that name the fixture.
+        profile: Result of :func:`profile_tests`.
+        uses_stored: Whether the module reads the catalogue file and uses the
+            ID as a string constant.
+        leaves: Numeric outputs of the fixture (see :func:`fx_leaves`).
+
+    Returns:
+        ``(link, matched)``. ``stored_file`` when ``uses_stored``;
+        ``literal_match`` when a number written in a test (or in a module
+        assignment it names) equals a stored output to the digits written,
+        with the number of distinct outputs so matched; ``no_assertion`` when
+        none of the tests contains an assertion; otherwise ``no_literal_match``
+        (the stored outputs are short numbers or text, or the test recomputes
+        them).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    numbers: set[tuple[float, int]] = set()
+    asserted = False
+    for name in tests:
+        numbers |= profile[name]["numbers"]
+        asserted = asserted or bool(profile[name]["assertions"])
+    matched = {
+        key
+        for key, leaf in leaves.items()
+        if any(literal_matches(v, d, leaf) for v, d in numbers)
+    }
+    if uses_stored:
+        return "stored_file", len(matched)
+    if matched:
+        return "literal_match", len(matched)
+    if not asserted:
+        return "no_assertion", 0
+    return "no_literal_match", 0
+
+
+def fx_consumers(
+    root: Path, catalogue: Mapping[str, Mapping[str, Any]]
+) -> dict[str, list[dict[str, Any]]]:
+    """Find the consumer test files of every measurement fixture.
+
+    Args:
+        root: Repository root.
+        catalogue: ``{id: stored fixture record}``.
+
+    Returns:
+        ``{id: [consumer record]}`` over every ``test_*.py`` file under
+        ``tests`` except the registry test, the files sorted by path. The
+        assertions and tolerances of a record are the union over the whole of
+        each listed test, not only over the statements that check this
+        fixture. A record has the
+        file, the tests that name the fixture (directly, or through a class
+        that names it in its docstring or in a helper method such as
+        ``setUp``), the subset of those that name it in their own text
+        (``named_in_body``; the others are attributed through the class), the
+        scope labels, the assertion names, the tolerances as
+        written, the value link and the number of stored outputs that a number
+        written in a test equals.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    result: dict[str, list[dict[str, Any]]] = {}
+    for path in sorted((root / "tests").rglob("*.py")):
+        relative = path.relative_to(root).as_posix()
+        if relative == "tests/test_oracle_registry.py" or not path.name.startswith(
+            "test_"
+        ):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if not FX_PATTERN.search(text):
+            continue
+        tree = parse_text(text)
+        spans = enclosing_chain(tree)
+        mentions = fx_mentions(text, spans)
+        every = set(method_nodes(tree))
+        wanted: set[str] = set()
+        for found in mentions.values():
+            wanted |= set(found["tests"])
+            for class_name in found["classes"]:
+                wanted |= {n for n in every if n.startswith(class_name + ".")}
+        profile = profile_tests(tree, text, wanted, helper_definitions(spans))
+        reads_catalogue = "fixtures.json" in text and relative not in META_TEST_FILES
+        strings = (
+            {
+                n.value
+                for n in ast.walk(tree)
+                if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            }
+            if reads_catalogue
+            else set()
+        )
+        for identifier, found in sorted(mentions.items()):
+            names = set(found["tests"])
+            for class_name in found["classes"]:
+                names |= {n for n in profile if n.startswith(class_name + ".")}
+            tests = sorted(names)
+            leaves = fx_leaves(catalogue.get(identifier, {}).get("outputs", {}))
+            if tests:
+                link, matched = value_link(
+                    tests, profile, identifier in strings, leaves
+                )
+            else:
+                link, matched = "file_level_only", 0
+            result.setdefault(identifier, []).append(
+                {
+                    "file": relative,
+                    "tests": tests,
+                    "named_in_body": sorted(found["tests"]),
+                    "scopes": sorted(found["scopes"]),
+                    "assertions": sorted(
+                        {a for n in tests for a in profile[n]["assertions"]}
+                    ),
+                    "tolerances": sorted(
+                        {t for n in tests for t in profile[n]["tolerances"]}
+                    ),
+                    "value_link": link,
+                    "matched_outputs": matched,
+                }
+            )
+    return result
+
+
+def catalogue_digest(record: Mapping[str, Any]) -> str:
+    """Return the SHA-256 digest of one stored fixture record.
+
+    Args:
+        record: One element of ``fixtures`` in the catalogue file.
+
+    Returns:
+        The hexadecimal digest of the canonical JSON text (sorted keys,
+        compact separators, ASCII), which depends only on the stored values.
+
+    References:
+        [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
+
+    """
+    text = json.dumps(record, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def reference_entries(root: Path) -> dict[str, str]:
+    """Return the entries of ``docs/references.md`` by key.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        ``{key: entry text with whitespace collapsed}`` for every ``## REF-...``
+        heading.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    text = (root / "docs" / "references.md").read_text(encoding="utf-8")
+    parts = re.split(r"^## (REF-[A-Za-z0-9-]+)[ 	]*$", text, flags=re.MULTILINE)
+    return {parts[i]: normalized(parts[i + 1]) for i in range(1, len(parts) - 1, 2)}
+
+
+def other_reference_files(root: Path, files: Sequence[str]) -> dict[str, list[str]]:
+    """Find the fixture IDs named in files outside the tests.
+
+    Args:
+        root: Repository root.
+        files: Repository-relative paths to scan.
+
+    Returns:
+        ``{id: [files]}``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    found: dict[str, list[str]] = {}
+    for relative in files:
+        text = (root / relative).read_text(encoding="utf-8")
+        for identifier in sorted(set(FX_PATTERN.findall(text))):
+            found.setdefault(identifier, []).append(relative)
+    return found
+
+
+def build_measurement(root: Path, spec: Mapping[str, Any]) -> dict[str, Any]:
+    """Build the registry section of the measurement fixtures.
+
+    Args:
+        root: Repository root.
+        spec: ``MEASUREMENT`` of the metadata module.
+
+    Returns:
+        ``catalogue`` (the stored file and its recorded environment),
+        ``producer``, ``external_files`` and ``fixtures`` (one record per
+        stored fixture, in catalogue order).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    catalogue_path = root / spec["catalogue"]["path"]
+    stored = json.loads(catalogue_path.read_text(encoding="utf-8"))
+    records = {r["id"]: r for r in stored["fixtures"]}
+    consumers = fx_consumers(root, records)
+    elsewhere = other_reference_files(root, spec["other_reference_files"])
+    producer = dict(spec["producer"])
+    scan = transitive_scan(root, root / producer["file"])
+    producer["found_imports_probstat"] = scan["imports_probstat"]
+    producer["found_third_party_imports"] = scan["third_party"]
+    producer["found_local_modules"] = scan["local_modules"]
+    names = [Path(item["path"]).name for item in spec["external_files"]]
+    names.append(Path(spec["catalogue"]["path"]).name)
+    readers: dict[str, list[str]] = {name: [] for name in names}
+    scanned = [
+        p.relative_to(root).as_posix() for p in sorted((root / "tests").rglob("*.py"))
+    ] + list(spec["other_reference_files"])
+    for relative in scanned:
+        text = (root / relative).read_text(encoding="utf-8")
+        for name in names:
+            if name in text:
+                readers[name].append(relative)
+    external = [
+        {
+            "path": item["path"],
+            "role": item["role"],
+            "sha256_lf": sha256_lf(root / item["path"]),
+            "bytes_lf": len(lf_bytes(root / item["path"])),
+            "read_by": readers[Path(item["path"]).name],
+        }
+        for item in spec["external_files"]
+    ]
+    fixtures = []
+    for record in stored["fixtures"]:
+        identifier = record["id"]
+        cls = record["evidence"]
+        kind = spec["reference_kinds"].get(cls, NOT_RECORDED)
+        published = spec["published"].get(identifier)
+        entry: dict[str, Any] = {
+            "id": identifier,
+            "wp": record["wp"],
+            "title": record["title"],
+            "catalogue_evidence_class": cls,
+            "reference_kind": kind,
+            "catalogue_check": record["check"],
+            "printed_value_discrepancy": "source_discrepancy" in record,
+            "catalogue_digest": catalogue_digest(record),
+            "source": (
+                {
+                    "key": published[0],
+                    "location": published[1],
+                    "location_named_in_reference_entry": published[2] is not None,
+                    "named_token": published[2],
+                }
+                if published
+                else None
+            ),
+            "data_files": [
+                f["path"]
+                for f in external
+                if identifier in spec["external_users"].get(f["path"], [])
+            ],
+            "other_references": elsewhere.get(identifier, []),
+            "consumers": consumers.get(identifier, []),
+        }
+        fixtures.append(entry)
+    return {
+        "catalogue": data_file_record(root, spec["catalogue"]),
+        "catalogue_read_by": readers[Path(spec["catalogue"]["path"]).name],
+        "table": spec["table"],
+        "producer": producer,
+        "external_files": external,
+        "regenerate": spec["regenerate"],
+        "fixtures": fixtures,
+    }
+
+
+def best_value_link(entry: Mapping[str, Any]) -> str:
+    """Return the strongest value link among the consumers of a fixture.
+
+    Args:
+        entry: A measurement fixture record.
+
+    Returns:
+        One of :data:`VALUE_LINKS`, or ``"no_consumer"``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    links = [c["value_link"] for c in entry["consumers"]]
+    for link in VALUE_LINKS:
+        if link in links:
+            return link
+    return "no_consumer"
+
+
+def fx_identifiers_in_tests(root: Path) -> dict[str, set[str]]:
+    """Find every ``FX-`` identifier that a file under ``tests`` names.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        ``{id: {files}}`` over every Python file under ``tests`` except the
+        registry test (which quotes identifiers to test the checks). Only the
+        hyphenated form is found: a test named ``test_fx_NN_...`` whose text
+        lacks the identifier is not seen (the names are not identifiers, so
+        they cannot be checked against the catalogue).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    used: dict[str, set[str]] = {}
+    for path in sorted((root / "tests").rglob("*.py")):
+        relative = path.relative_to(root).as_posix()
+        if relative == "tests/test_oracle_registry.py":
+            continue
+        for identifier in FX_PATTERN.findall(path.read_text(encoding="utf-8")):
+            used.setdefault(identifier, set()).add(relative)
+    return used
+
+
+def unregistered_fx_problems(
+    used: Mapping[str, set[str]], registered: Sequence[str], spec: Mapping[str, Any]
+) -> list[str]:
+    """Report the ``FX-`` identifiers that tests name and the registry lacks.
+
+    Args:
+        used: Result of :func:`fx_identifiers_in_tests`.
+        registered: Registered measurement fixture IDs.
+        spec: ``MEASUREMENT`` of the metadata module.
+
+    Returns:
+        One problem per unregistered ID, naming the files, the catalogue to
+        add it to and the regeneration command.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    return [
+        f"unknown fixture ID {identifier} named in "
+        + ", ".join(sorted(files))
+        + f". Add the fixture to the catalogue {spec['catalogue']['path']} "
+        f"(its generator is {spec['producer']['file']}), then run `{COMMAND}`"
+        for identifier, files in sorted(used.items())
+        if identifier not in registered
+    ]
+
+
+def check_external_files(
+    root: Path, section: Mapping[str, Any], spec: Mapping[str, Any]
+) -> list[str]:
+    """Report a stored external data file of the catalogue that is not registered.
+
+    Args:
+        root: Repository root.
+        section: ``measurement_fixtures`` of the registry.
+        spec: ``MEASUREMENT`` of the metadata module.
+
+    Returns:
+        One problem for each file under the external data folder that the
+        registry does not list, naming the table to edit.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    registered = {item["path"] for item in section["external_files"]}
+    folder = root / spec["external_directory"]
+    found = (
+        sorted(p.relative_to(root).as_posix() for p in folder.rglob("*") if p.is_file())
+        if folder.is_dir()
+        else []
+    )
+    return [
+        f"stored file {relative} is not registered. Add it to external_files in "
+        f"MEASUREMENT of {META}, then run `{COMMAND}`"
+        for relative in found
+        if relative not in registered
+    ]
+
+
+def check_measurement(
+    root: Path, registry: Mapping[str, Any], spec: Mapping[str, Any]
+) -> list[str]:
+    """Check the measurement fixture section against the repository.
+
+    Args:
+        root: Repository root.
+        registry: The registry (stored or built).
+        spec: ``MEASUREMENT`` of the metadata module.
+
+    Returns:
+        Problem descriptions: a catalogue fixture that is not registered (or the
+        reverse), a duplicate or malformed ID, an ``FX-`` ID named in a test
+        that is not in the catalogue, a fixture with no consumer, a consumer
+        file or test that does not exist, a recorded tolerance that no longer
+        occurs in the tests it is read from, an unknown reference kind, a
+        published fixture without a source (or another one with a source), a
+        source key that is not in ``docs/references.md`` or a location text
+        that its entry no longer holds, a changed catalogue or external file
+        digest, and a producer that imports ``probstat`` or an unlisted
+        third-party module.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    section = registry["measurement_fixtures"]
+    problems: list[str] = []
+    stored = json.loads((root / spec["catalogue"]["path"]).read_text(encoding="utf-8"))
+    catalogue_ids = [r["id"] for r in stored["fixtures"]]
+    registered = [e["id"] for e in section["fixtures"]]
+    if len(set(registered)) != len(registered):
+        problems.append("duplicate measurement fixture ID in the registry")
+    for identifier in registered:
+        if not FX_ID_FORM.match(identifier):
+            problems.append(f"malformed measurement fixture ID {identifier!r}")
+    for identifier in sorted(set(catalogue_ids) - set(registered)):
+        problems.append(
+            f"{identifier}: in the catalogue but not registered; run `{COMMAND}`"
+        )
+    for identifier in sorted(set(registered) - set(catalogue_ids)):
+        problems.append(f"{identifier}: registered but not in the catalogue")
+    problems += unregistered_fx_problems(
+        fx_identifiers_in_tests(root), registered, spec
+    )
+    published_kind = spec["reference_kinds"]["published_value_reproduced"]
+    records = {r["id"]: r for r in stored["fixtures"]}
+    references = reference_entries(root)
+    cache: dict[str, Any] = {}
+    for entry in section["fixtures"]:
+        problems += check_measurement_entry(
+            root, entry, spec, published_kind, references, cache
+        )
+        record = records.get(entry["id"])
+        if record is not None and catalogue_digest(record) != entry["catalogue_digest"]:
+            problems.append(
+                f"{entry['id']}: the catalogue record changed since it was "
+                f"registered; a deliberate refresh is regenerated with "
+                f"`{section['regenerate']}` and registered with `{COMMAND} "
+                "--reason TEXT`"
+            )
+    problems += check_external_files(root, section, spec)
+    for item in section["external_files"]:
+        problems += check_data_file(
+            root,
+            "FX-catalogue",
+            {"path": item["path"], "sha256_lf": item["sha256_lf"]},
+            section["regenerate"],
+        )
+    problems += check_data_file(
+        root, "FX-catalogue", section["catalogue"], section["regenerate"]
+    )
+    probe = {"id": "FX-catalogue", "producer": section["producer"]}
+    problems += check_producer(root, probe)
+    return problems
+
+
+def check_measurement_entry(
+    root: Path,
+    entry: Mapping[str, Any],
+    spec: Mapping[str, Any],
+    published_kind: str,
+    references: Mapping[str, str] | None = None,
+    cache: dict[str, Any] | None = None,
+) -> list[str]:
+    """Check one measurement fixture record.
+
+    Args:
+        root: Repository root.
+        entry: The record.
+        spec: ``MEASUREMENT`` of the metadata module.
+        published_kind: Reference kind name of a published example.
+        references: Result of :func:`reference_entries`; read when omitted.
+        cache: Parsed consumer files shared between calls (optional).
+
+    Returns:
+        Problem descriptions for this fixture.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    identifier = entry["id"]
+    problems: list[str] = []
+    if entry["reference_kind"] not in set(spec["reference_kinds"].values()):
+        problems.append(f"{identifier}: unknown reference kind")
+    if (entry["reference_kind"] == published_kind) != (entry["source"] is not None):
+        problems.append(
+            f"{identifier}: a published example needs a source (key and "
+            "location), and only a published example has one"
+        )
+    source = entry["source"]
+    if source is not None:
+        if references is None:
+            references = reference_entries(root)
+        text = references.get(source["key"])
+        if text is None:
+            problems.append(
+                f"{identifier}: {source['key']} is not in docs/references.md"
+            )
+        elif source["named_token"] is not None and source["named_token"] not in text:
+            problems.append(
+                f"{identifier}: {source['key']} no longer contains "
+                f"{source['named_token']!r}"
+            )
+    if not any(c["tests"] for c in entry["consumers"]):
+        problems.append(
+            f"{identifier}: registered fixture that no test names (a test needs the "
+            "ID in its name, docstring or body, or in the docstring of its class)"
+        )
+    for consumer in entry["consumers"]:
+        path = root / consumer["file"]
+        if not path.is_file():
+            problems.append(f"{identifier}: consumer {consumer['file']} is missing")
+            continue
+        key = consumer["file"]
+        if cache is None or key not in cache:
+            text = path.read_text(encoding="utf-8")
+            parsed = (
+                text,
+                text.encode("utf-8").splitlines(keepends=True),
+                method_nodes(parse_text(text)),
+            )
+            if cache is not None:
+                cache[key] = parsed
+        else:
+            parsed = cache[key]
+        text, lines, nodes = parsed
+        body = ""
+        for name in consumer["tests"]:
+            if name not in nodes:
+                problems.append(f"{identifier}: {consumer['file']} has no test {name}")
+            else:
+                body += normalized(segment(lines, nodes[name]) or "")
+        for tolerance in consumer["tolerances"]:
+            if tolerance.startswith("via "):
+                helper = tolerance[4:].split(":", 1)[0]
+                if f"def {helper}(" not in text:
+                    problems.append(
+                        f"{identifier}: helper {helper} of {consumer['file']} "
+                        "is not defined there any more"
+                    )
+                continue
+            if tolerance.startswith("bound"):
+                value = tolerance[len("bound") :].lstrip("<>=")
+            else:
+                value = tolerance.split("=", 1)[1] if "=" in tolerance else ""
+            value = value.split(" (=")[0]
+            if value and "(default)" not in value and value not in body:
+                problems.append(
+                    f"{identifier}: tolerance {tolerance!r} not found in the "
+                    f"tests of {consumer['file']}"
+                )
+    for relative in entry["data_files"]:
+        if not (root / relative).is_file():
+            problems.append(f"{identifier}: data file {relative} is missing")
+    return problems
+
+
+# ---------------------------------------------------------------------------
 # Data files
 # ---------------------------------------------------------------------------
 
@@ -673,6 +1933,7 @@ def build_registry(root: Path = ROOT) -> dict[str, Any]:
         ),
         "entries": entries,
         "unregistered_data_files": dict(meta.UNREGISTERED_DATA_FILES),
+        "measurement_fixtures": build_measurement(root, meta.MEASUREMENT),
     }
 
 
@@ -693,6 +1954,28 @@ def existing_registry(root: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
+
+
+def data_records(registry: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """List every stored-file record of a registry.
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The data file records of the entries, then the measurement catalogue
+        file and its external data files.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    records = [r for entry in registry["entries"] for r in entry["data_files"]]
+    section = registry.get("measurement_fixtures")
+    if section is not None:
+        records.append(section["catalogue"])
+        records.extend(section["external_files"])
+    return records
 
 
 def carry_history(
@@ -718,20 +2001,18 @@ def carry_history(
     changed: list[str] = []
     old_files: dict[str, dict[str, Any]] = {}
     if old is not None:
-        for entry in old["entries"]:
-            for record in entry["data_files"]:
-                old_files[record["path"]] = record
-    for entry in new["entries"]:
-        for record in entry["data_files"]:
-            before = old_files.get(record["path"])
-            history = list(before.get("history", [])) if before else []
-            if before is not None and before["sha256_lf"] != record["sha256_lf"]:
-                changed.append(record["path"])
-                if not reason:
-                    continue
-                history.append({"sha256_lf": before["sha256_lf"], "reason": reason})
-            if history:
-                record["history"] = history
+        for record in data_records(old):
+            old_files[record["path"]] = record
+    for record in data_records(new):
+        before = old_files.get(record["path"])
+        history = list(before.get("history", [])) if before else []
+        if before is not None and before["sha256_lf"] != record["sha256_lf"]:
+            changed.append(record["path"])
+            if not reason:
+                continue
+            history.append({"sha256_lf": before["sha256_lf"], "reason": reason})
+        if history:
+            record["history"] = history
     if changed and not reason:
         raise SystemExit(
             "digest changed for "
@@ -764,17 +2045,19 @@ def mutation_report() -> list[dict[str, Any]]:
         required = [
             t for t in outcome["failed"] if "numpy" not in t and "scipy" not in t
         ]
-        report.append(
-            {
-                "key": mutation.key,
-                "defect": mutation.defect,
-                "patched": mutation.patched,
-                "suites": list(mutation.suites),
-                "control_failed": control["failed"],
-                "caught": bool(outcome["failed"]) and not control["failed"],
-                "required_failing_tests": required,
-            }
-        )
+        record: dict[str, Any] = {
+            "key": mutation.key,
+            "defect": mutation.defect,
+            "patched": mutation.patched,
+            "suites": list(mutation.suites),
+            "control_failed": control["failed"],
+            "caught": bool(outcome["failed"]) and not control["failed"],
+            "required_failing_tests": required,
+        }
+        if mutation.fixture:
+            record["fixture"] = mutation.fixture
+            record["reference_kind"] = mutation.reference_kind
+        report.append(record)
     return report
 
 
@@ -1173,12 +2456,127 @@ def validate(
         for record in entry["data_files"]:
             problems += check_data_file(root, entry["id"], record, entry["regenerate"])
     problems += check_unaccounted_files(root, registry)
+    if "measurement_fixtures" in registry:
+        problems += check_measurement(root, registry, metadata(root).MEASUREMENT)
     return problems
 
 
 # ---------------------------------------------------------------------------
 # Markdown
 # ---------------------------------------------------------------------------
+
+
+def render_measurement(section: Mapping[str, Any]) -> list[str]:
+    """Render the measurement fixture part of the coverage matrix.
+
+    Args:
+        section: ``measurement_fixtures`` of the registry.
+
+    Returns:
+        Markdown lines: the catalogue and producer, the count by reference
+        kind, the stored data files, the fixtures whose source location is not
+        named in its reference entry, and one row per fixture.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    fixtures = section["fixtures"]
+    catalogue = section["catalogue"]
+    environment = catalogue["recorded_environment"]
+    producer = section["producer"]
+    lines = [
+        "",
+        "## Measurement fixtures",
+        "",
+        f"The catalogue `{catalogue['path']}` holds "
+        f"{catalogue['counts']['fixtures']} fixtures with the `FX-` prefix "
+        f"(`{section['table']}` lists them). It is produced by "
+        f"`{producer['file']}` (regenerate with `{section['regenerate']}`), "
+        "which imports "
+        + ", ".join(f"`{m}`" for m in producer["found_third_party_imports"])
+        + " and not `probstat`. The catalogue records "
+        + ", ".join(f"{k} {v}" for k, v in environment.items())
+        + ". The kind of reference of a fixture is read from the evidence "
+        "class that the catalogue records for it; the repository does not "
+        "check that class against the source, and a published example is "
+        "only as good as the reading of that source (see the note below the "
+        "next table). A test is counted as a consumer when its name, "
+        "docstring or body (or the docstring or a helper of its class) names "
+        "the ID; `named_in_body` in the JSON lists the tests that name it in "
+        "their own text, the others come in through their class. The "
+        "assertions and tolerances of a consumer are pooled over the whole of "
+        "each listed test, whichever value an assertion checks; the value "
+        "link is read from what the test writes.",
+        "",
+        "| Reference kind | Fixtures | Stored file | Literal match "
+        "| No literal match |",
+        "|---|---|---|---|---|",
+    ]
+    kinds = sorted({e["reference_kind"] for e in fixtures})
+    for kind in kinds:
+        group = [e for e in fixtures if e["reference_kind"] == kind]
+        links = [best_value_link(e) for e in group]
+        lines.append(
+            f"| `{kind}` | {len(group)} | {links.count('stored_file')} | "
+            f"{links.count('literal_match')} | {links.count('no_literal_match')} |"
+        )
+    lines += [
+        "",
+        "Value links. `stored_file`: the test module reads the catalogue file "
+        "and uses the ID (the catalogue's own structure test is excluded). "
+        "`literal_match`: a number written in a test (three "
+        "or more significant digits) equals a stored output rounded to the "
+        "digits written. `no_literal_match`: no such number; the stored "
+        "outputs are short numbers or text, or the test recomputes them. The "
+        "link is a reading of the test text, not a proof that the assertion "
+        "compares against it.",
+        "",
+        "Stored data files of the catalogue:",
+        "",
+        "| File | SHA-256 (CRLF to LF) | Named in |",
+        "|---|---|---|",
+        f"| `{catalogue['path']}` | `{catalogue['sha256_lf']}` | "
+        + ", ".join(f"`{r}`" for r in section["catalogue_read_by"])
+        + " |",
+    ]
+    for item in section["external_files"]:
+        readers = ", ".join(f"`{r}`" for r in item["read_by"]) or "no file"
+        lines.append(f"| `{item['path']}` | `{item['sha256_lf']}` | {readers} |")
+    unnamed = [
+        e
+        for e in fixtures
+        if e["source"] and not e["source"]["location_named_in_reference_entry"]
+    ]
+    lines += [
+        "",
+        f"{len(unnamed)} of "
+        f"{sum(1 for e in fixtures if e['source'])} published examples cite a "
+        "location that the entry of `docs/references.md` for its source key "
+        "does not name; the table below marks each of them "
+        '"(not named in the entry)".',
+        "",
+        "| ID | Kind | Source | Consumer files | Tests | Value link |",
+        "|---|---|---|---|---|---|",
+    ]
+    for e in fixtures:
+        source = e["source"]
+        where = (
+            f"{source['key']}, {source['location']}"
+            + (
+                ""
+                if source["location_named_in_reference_entry"]
+                else " (not named in the entry)"
+            )
+            if source
+            else "-"
+        )
+        tests = sum(len(c["tests"]) for c in e["consumers"])
+        lines.append(
+            f"| {e['id']} | `{e['reference_kind']}` | {where} | "
+            f"{len(e['consumers'])} | {tests} | `{best_value_link(e)}` |"
+        )
+    return lines
 
 
 def render_markdown(registry: Mapping[str, Any]) -> str:
@@ -1298,25 +2696,89 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
         "|---|---|---|---|",
     ]
     for m in mutations:
+        fixture = (
+            f" ({m['fixture']}, `{m['reference_kind']}`)" if "fixture" in m else ""
+        )
         lines.append(
-            f"| {m['defect']} | {m['patched']} | "
+            f"| {m['defect']}{fixture} | {m['patched']} | "
             f"{', '.join('`' + s + '`' for s in m['suites'])} | "
             f"{'yes' if m['caught'] else 'NO'} |"
         )
+    lines += render_measurement(registry["measurement_fixtures"])
     lines += [
         "",
         "## What this does not cover",
         "",
-        "- The measurement fixtures under `docs/research/measurement-roadmap/` "
-        "and their external data are not registered.",
+        "- The measurement fixtures are registered with the kind of reference "
+        "that the catalogue records and with the tests that name them, but "
+        "no check compares a published value with its source: where the "
+        "reference entry does not name the cited location, the table above "
+        "says so.",
+        "- The tolerance of a measurement fixture is the tolerance written in "
+        "the tests that name it (a keyword, a positional `places`, the "
+        "tolerance passed to or defaulted by a helper of the test file, the "
+        "`isclose` keywords inside a helper, an equality check, or the limit "
+        "of an order assertion), pooled over each whole test, not a tolerance "
+        "derived from the source. A tolerance in a helper that the file does "
+        "not define is recorded as not resolved.",
         "- Defects of the specification list other than the three above (drop a "
         "failed sample, swap time units, wrong tail, leakage) have no mutation "
-        "check yet.",
-        "- No fixture is registered as `published_reference`: the code does not "
-        "record the read level of a published source for any of them.",
+        "check yet. The measurement fixtures have one mutation check for each of "
+        "three kinds of reference (published example, closed form, cross "
+        "route), not one for each fixture; no check exists for the secondary "
+        "example and convention kinds.",
+        "- No acceptance or stored-data fixture is tagged `published_reference`: "
+        "the code does not record the read level of a published source for any "
+        "of them.",
         "",
     ]
     return "\n".join(lines)
+
+
+def diff_measurement(
+    stored: Mapping[str, Any] | None, fresh: Mapping[str, Any] | None
+) -> list[str]:
+    """Describe how two measurement fixture sections differ.
+
+    Args:
+        stored: The section on disk, or None.
+        fresh: The section built from the repository now, or None.
+
+    Returns:
+        Short lines per part and per fixture; empty when they are equal.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if stored is None or fresh is None:
+        return [] if stored == fresh else ["measurement_fixtures section differs"]
+    lines: list[str] = []
+    for key in sorted(set(stored) | set(fresh)):
+        if key not in {"fixtures", "external_files"} and stored.get(key) != fresh.get(
+            key
+        ):
+            lines.append(f"measurement {key} differs")
+    old_files = {f["path"]: f for f in stored.get("external_files", [])}
+    new_files = {f["path"]: f for f in fresh.get("external_files", [])}
+    for path in sorted(set(old_files) | set(new_files)):
+        if old_files.get(path) != new_files.get(path):
+            lines.append(f"measurement data file {path} differs")
+    old = {e["id"]: e for e in stored.get("fixtures", [])}
+    new = {e["id"]: e for e in fresh.get("fixtures", [])}
+    for identifier in sorted(set(old) | set(new)):
+        if identifier not in old:
+            lines.append(f"{identifier}: measurement fixture is new")
+        elif identifier not in new:
+            lines.append(f"{identifier}: measurement fixture is gone")
+        elif old[identifier] != new[identifier]:
+            fields = [
+                field
+                for field in sorted(set(old[identifier]) | set(new[identifier]))
+                if old[identifier].get(field) != new[identifier].get(field)
+            ]
+            lines.append(f"{identifier}: differs in {', '.join(fields)}")
+    return lines
 
 
 def diff_registries(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> list[str]:
@@ -1336,8 +2798,13 @@ def diff_registries(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> list
     """
     lines: list[str] = []
     for key in sorted(set(stored) | set(fresh)):
-        if key != "entries" and stored.get(key) != fresh.get(key):
+        if key not in {"entries", "measurement_fixtures"} and stored.get(
+            key
+        ) != fresh.get(key):
             lines.append(f"top-level field {key!r} differs")
+    lines += diff_measurement(
+        stored.get("measurement_fixtures"), fresh.get("measurement_fixtures")
+    )
     old = {e["id"]: e for e in stored.get("entries", [])}
     new = {e["id"]: e for e in fresh.get("entries", [])}
     for identifier in sorted(set(old) | set(new)):
@@ -1423,9 +2890,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     stored = {k: v for k, v in old.items() if k != "mutation_checks"}
     fresh = {k: v for k, v in registry.items()}
-    for entry in stored["entries"]:
-        for record in entry["data_files"]:
-            record.pop("history", None)
+    for record in data_records(stored):
+        record.pop("history", None)
     problems = validate(old, ROOT)
     if stored != fresh:
         problems.append(

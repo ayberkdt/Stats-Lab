@@ -20,7 +20,7 @@ is not documented as atomic on Windows, and the directory is not ``fsync``-ed);
 a later call with the same settings reruns only the blocks that are missing.
 One checkpoint file must not be used by two concurrent runs.
 
-Three opt-in additions leave a default call unchanged, except that a manifest
+Four opt-in additions leave a default call unchanged, except that a manifest
 which lists a block id twice is now refused (ADR-0359). With
 ``retries=n`` a block that raised one of the declared ``retry_on`` types is
 rerun, at most ``n`` times, from its original stream, so a block that succeeds
@@ -30,20 +30,26 @@ before each block is started, a run stops cleanly and raises
 :class:`BlockRunCancelled`, which lists the finished and the unfinished
 blocks and never carries a reduced total. :func:`checkpoint_status` reads a
 manifest and reports its finished blocks, its gaps and any temporary files
-exactly; a block id listed twice in the block table is named.
+exactly; a block id listed twice in the block table is named. With
+``timeout=s`` (process mode only, ADR-0374) a block that runs longer than ``s``
+seconds is stopped by terminating its worker process; the attempt is recorded
+with the outcome ``"timeout"`` and the block is rerun under the retry policy or
+the run fails with :class:`BlockExecutionError`. Thread and serial runs refuse
+``timeout``, because a running thread cannot be stopped in Python.
 
 Limits stated here and not hidden: results must be plain JSON data when a
 checkpoint is used (``NaN`` and infinity are refused) and are then returned in
 their JSON-decoded form, tuples becoming lists, for computed and resumed blocks
 alike; the manifest is rewritten in full for every block, so the total cost of
 a checkpointed run grows quadratically with the number of blocks; a retry or a
-cancellation never interrupts a running block (there is no timeout and no
-worker is killed), and there is no delay between retries; the process mode
+cancellation never interrupts a running block (only ``timeout`` stops a block,
+and only by killing its worker process), and there is no delay between retries;
+cluster templates and remote schedulers are not provided; the process mode
 needs a picklable callable that a spawned worker can import (a function defined
 in ``__main__`` under ``-c``, a REPL or a notebook is pickled but cannot be
 imported, and then the pool breaks) and never falls back to another executor.
 
-Experimental (unreleased; ADR-0350, ADR-0359).
+Experimental (unreleased; ADR-0350, ADR-0359, ADR-0374).
 
 References:
     [REF-STEELE-LEA-FLOOD-2014], [EQ-RNG-SPLITMIX-001], [EQ-RNG-BLOCK-001].
@@ -54,6 +60,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import math
 import multiprocessing
 import os
 import pickle
@@ -73,6 +80,7 @@ from concurrent.futures import (
 )
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
+from multiprocessing import connection as _mp_connection
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -87,6 +95,7 @@ __all__ = [
     "BlockExecutionError",
     "BlockRun",
     "BlockRunCancelled",
+    "BlockTimeout",
     "CancelToken",
     "CheckpointError",
     "CheckpointStatus",
@@ -123,14 +132,16 @@ class BlockExecutionError(RuntimeError):
         block_index: Index of the failed block (lowest index if several
             blocks raised), or ``None`` if the process pool broke because a
             worker died: then the crashing block cannot be identified and
-            ``in_flight`` lists the blocks that were running.
+            ``in_flight`` lists the blocks that were running. With
+            ``timeout`` a dead worker is attributed to the block it held, so
+            the index is set.
         completed: Results of the blocks that finished before the run
             stopped, keyed by block index; with a checkpoint these are also
             stored there.
         in_flight: Blocks that were running when the pool broke (empty
             otherwise); they are lost and not recorded.
         attempts: Every attempt recorded before the stop when ``retries`` was
-            positive (empty otherwise).
+            positive or ``timeout`` was given (empty otherwise).
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
@@ -225,8 +236,9 @@ class BlockRun:
             no checkpoint was used.
         attempts: The attempts stored in the manifest by earlier calls (any
             call that resumes a manifest returns them), followed by the
-            attempts of this call, which are recorded only if ``retries > 0``;
-            those of this call are sorted by block index and attempt number.
+            attempts of this call, which are recorded only if ``retries > 0``
+            or ``timeout`` is given; those of this call are sorted by block
+            index and attempt number.
             ``cancel`` alone records none.
         thread_caps: The thread-cap environment variables (see
             ``THREAD_CAP_VARIABLES``) that were set in the calling process, as
@@ -263,9 +275,13 @@ class BlockAttempt:
     Attributes:
         block: Block index.
         attempt: Attempt number, 1 for the first attempt of the call.
-        outcome: ``"failed"`` or ``"ok"``. An ``"ok"`` record is written only
-            for a block that had failed before in the same call.
-        error_type: Name of the exception class, or ``None`` for ``"ok"``.
+        outcome: ``"failed"``, ``"timeout"`` or ``"ok"``. An ``"ok"`` record is
+            written only for a block that had failed before in the same call.
+            ``"timeout"`` marks an attempt whose worker process was
+            terminated because the block ran longer than ``timeout``
+            (ADR-0374).
+        error_type: Name of the exception class, or ``None`` for ``"ok"``
+            (``"BlockTimeout"`` for a ``"timeout"`` attempt).
         message: Text of the exception, or an empty string for ``"ok"``.
 
     References:
@@ -330,6 +346,21 @@ class BlockRunCancelled(RuntimeError):
             f"run cancelled: {len(self.finished)} of {n_blocks} blocks finished; "
             f"unfinished blocks {list(self.unfinished)}; the result is incomplete"
         )
+
+
+class BlockTimeout(TimeoutError):
+    """A block ran longer than ``timeout`` and its worker process was stopped.
+
+    It is an :class:`OSError` through :class:`TimeoutError`, so the default
+    ``retry_on=(OSError,)`` retries a timed-out block when ``retries > 0``;
+    pass a ``retry_on`` that does not match it (for example ``(ValueError,)``)
+    to fail a stuck block at once. It is the ``__cause__`` of the
+    :class:`BlockExecutionError` of a block whose last attempt timed out.
+
+    References:
+        No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+    """
 
 
 class CancelToken:
@@ -647,6 +678,184 @@ def _call_block_tracked(
         )
 
 
+def _worker_main(
+    conn: Any,
+    task: Callable[[int, RandomStream], Any],
+    root: int,
+    retry_types: tuple[type[Exception], ...],
+) -> None:
+    """Serve block indices on a pipe until told to stop (timed process mode).
+
+    The loop reads a block index, announces ``("started", index)`` so that the
+    parent starts the clock of that block, runs the block and sends the reply
+    of :func:`_call_block_tracked`. An exception that is not an ``Exception``
+    is sent as ``("base", exc)`` and ends the worker. A reply that cannot be
+    pickled is replaced by a ``"failed"`` record.
+
+    Args:
+        conn: The worker end of a duplex pipe.
+        task: The block task.
+        root: Root seed.
+        retry_types: Exception classes that may be retried.
+
+    References:
+        [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+    """
+    try:
+        while True:
+            try:
+                index = conn.recv()
+            except (EOFError, OSError):
+                return
+            if index is None:
+                return
+            conn.send(("started", index))
+            reply: tuple[Any, ...]
+            try:
+                reply = _call_block_tracked(task, index, root, retry_types, True)
+            except BaseException as exc:
+                reply = ("base", exc)
+            try:
+                conn.send(reply)
+            except Exception as exc:
+                conn.send(("failed", None, type(exc).__name__, str(exc), False))
+            if reply[0] == "base":
+                return
+    finally:
+        conn.close()
+
+
+class _Slot:
+    """One spawned worker process with its own pipe (timed process mode).
+
+    Unlike a pool worker, a slot can be stopped alone: the process of a block
+    that exceeded its timeout is terminated and the slot is discarded, and the
+    next block starts in a fresh process.
+
+    Attributes:
+        index: Block the worker was handed, or ``None`` when it is idle.
+        deadline: ``time.monotonic()`` value after which the block counts as
+            timed out, or ``None`` until the worker reports that it started.
+
+    References:
+        No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+    """
+
+    def __init__(
+        self,
+        context: Any,
+        task: Callable[[int, RandomStream], Any],
+        root: int,
+        retry_types: tuple[type[Exception], ...],
+        timeout: float,
+    ) -> None:
+        """Spawn the worker process and keep the parent end of the pipe.
+
+        Args:
+            context: A ``spawn`` multiprocessing context.
+            task: The block task (pickled once, with the process arguments).
+            root: Root seed.
+            retry_types: Exception classes that may be retried.
+            timeout: Seconds a block may run from its start report.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        self.conn, child = context.Pipe(duplex=True)
+        self.process = context.Process(
+            target=_worker_main, args=(child, task, root, retry_types)
+        )
+        self.process.start()
+        child.close()
+        self.timeout = timeout
+        self.index: int | None = None
+        self.deadline: float | None = None
+
+    def assign(self, index: int) -> None:
+        """Hand a block to the worker; its clock starts at the start report.
+
+        Args:
+            index: Block index.
+
+        Raises:
+            OSError: If the pipe is broken (the worker is gone).
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        self.conn.send(index)
+        self.index = index
+        self.deadline = None
+
+    def read(self) -> tuple[Any, ...] | None:
+        """Return the reply of the running block, or ``None`` if none is ready.
+
+        A ``("started", index)`` message sets the deadline and is consumed.
+
+        Returns:
+            The reply tuple of :func:`_call_block_tracked` (or ``("base",
+            exc)``), ``("dead",)`` if the pipe is closed, or ``None``.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        while True:
+            try:
+                if not self.conn.poll():
+                    return None
+                message = self.conn.recv()
+            except (EOFError, OSError):
+                return ("dead",)
+            except Exception as exc:
+                return ("failed", None, type(exc).__name__, str(exc), False)
+            if message[0] == "started":
+                self.deadline = time.monotonic() + self.timeout
+                continue
+            return tuple(message)
+
+    def release(self) -> None:
+        """Mark the worker idle after its block was answered.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        self.index = None
+        self.deadline = None
+
+    def stop(self, graceful: bool) -> None:
+        """End the worker: ask it to leave, or terminate it, then reap it.
+
+        Args:
+            graceful: If true and the worker is idle and alive, send the stop
+                message and wait briefly before terminating.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        process = self.process
+        if graceful and process.is_alive():
+            with contextlib.suppress(OSError):
+                self.conn.send(None)
+            process.join(2.0)
+        if process.is_alive():
+            process.terminate()
+            process.join(5.0)
+        if process.is_alive():
+            process.kill()
+            process.join(5.0)
+        with contextlib.suppress(OSError):
+            self.conn.close()
+        with contextlib.suppress(ValueError):
+            process.close()
+
+
 def _jsonable(result: Any, index: int) -> Any:
     """Return ``result`` as JSON-decoded plain data.
 
@@ -917,7 +1126,7 @@ def _doc_extras(
             and set(raw) == {"block", "attempt", "outcome", "error_type", "message"}
             and type(raw["block"]) is int
             and type(raw["attempt"]) is int
-            and raw["outcome"] in ("failed", "ok")
+            and raw["outcome"] in ("failed", "ok", "timeout")
             and (raw["error_type"] is None or isinstance(raw["error_type"], str))
             and isinstance(raw["message"], str)
         )
@@ -1180,6 +1389,80 @@ def _cancel_check(cancel: object) -> Callable[[], bool] | None:
     raise TypeError("cancel must be a CancelToken, an Event or a callable")
 
 
+_WAIT_CHUNK = 60
+
+
+def _wait_any(handles: list[Any], timeout: float | None) -> list[Any]:
+    """Wait until a pipe or process sentinel is ready, for any number of handles.
+
+    ``multiprocessing.connection.wait`` accepts at most 63 handles on Windows
+    (a limit of ``WaitForMultipleObjects``), and the timed mode waits on two
+    handles per busy worker. Up to ``_WAIT_CHUNK`` handles are waited on in one
+    call; for more, the handles are tested in chunks without blocking, every
+    5 ms, until one is ready or the timeout has passed.
+
+    Args:
+        handles: Connections and process sentinels.
+        timeout: Seconds to wait, or ``None`` to wait without limit.
+
+    Returns:
+        The handles that are ready (empty after a timeout).
+
+    References:
+        No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+    """
+    if len(handles) <= _WAIT_CHUNK:
+        return list(_mp_connection.wait(handles, timeout=timeout))
+    end = None if timeout is None else time.monotonic() + timeout
+    while True:
+        ready: list[Any] = []
+        for start in range(0, len(handles), _WAIT_CHUNK):
+            ready += _mp_connection.wait(handles[start : start + _WAIT_CHUNK], 0)
+        if ready or (end is not None and time.monotonic() >= end):
+            return ready
+        time.sleep(0.005)
+
+
+def _check_timeout(timeout: object, executor: str) -> float | None:
+    """Validate the per-block timeout.
+
+    Args:
+        timeout: ``None`` or a positive finite number of seconds.
+        executor: The executor name.
+
+    Returns:
+        The timeout as a float, or ``None``.
+
+    Raises:
+        ValueError: If the value is not a positive finite number, or if an
+            executor other than ``"process"`` is used with a timeout (a running
+            thread cannot be stopped in Python, and a serial block runs in the
+            calling thread).
+
+    References:
+        Project validation policy [REF-PROBSTAT-VALIDATION].
+        No mathematical equation is evaluated.
+
+    """
+    if timeout is None:
+        return None
+    if (
+        isinstance(timeout, bool)
+        or not isinstance(timeout, (int, float))
+        or not math.isfinite(timeout)
+        or timeout <= 0
+    ):
+        raise ValueError("timeout must be a positive finite number of seconds")
+    if executor != "process":
+        raise ValueError(
+            f"timeout needs executor='process', not {executor!r}: a block that "
+            "runs in the calling process or in a thread cannot be stopped in "
+            "Python"
+        )
+    return float(timeout)
+
+
 def _check_task_for_process(task: Callable[[int, RandomStream], Any]) -> None:
     """Refuse a callable that cannot be pickled, before any block runs.
 
@@ -1227,6 +1510,7 @@ def run_blocks(
     retry_on: type[Exception] | Sequence[type[Exception]] = (OSError,),
     cancel: CancelToken | Callable[[], bool] | None = None,
     recover_temp: bool = False,
+    timeout: float | None = None,
 ) -> BlockRun:
     """Run ``task(block_index, stream)`` for every logical block.
 
@@ -1259,7 +1543,8 @@ def run_blocks(
             its original stream ``derive_seed(root_seed, "block", i)``, so a
             block that succeeds on a retry returns what a first-time success
             would. There is no delay between attempts, and a block that is
-            running is never interrupted. In process mode the verdict is taken
+            running is never interrupted (except by ``timeout``). In process
+            mode the verdict is taken
             in the worker on the original exception, so an exception that
             cannot be pickled is still retried and recorded under its own
             class name; if it cannot be sent back, the final error carries a
@@ -1284,11 +1569,49 @@ def run_blocks(
             remove it. Default false: a call then behaves as before and leaves
             temporary files alone. Use it only if no earlier, unrelated run
             left such a file beside the manifest.
+        timeout: Optional positive number of seconds a block may run
+            (default ``None``, no limit; ``executor="process"`` only, any
+            other executor raises ``ValueError``). The clock of a block starts
+            when the calling process reads the worker's report that it began
+            the block, so process start-up is neither counted nor limited.
+            ``timeout`` is a minimum, not a precise limit: a block is never
+            stopped before ``timeout`` seconds of its own run, but it can run
+            longer while the calling process is busy (writing the manifest,
+            spawning a worker, waiting up to 10 s for a worker that ignores
+            ``SIGTERM`` on POSIX). A block still running after the deadline is
+            stopped by terminating its worker process (it is killed, not
+            asked: ``finally`` blocks and buffered
+            output of the task are lost, and side effects such as a partly
+            written file stay); the worker is replaced by a fresh process for
+            the next block. The attempt is recorded as ``BlockAttempt`` with
+            outcome ``"timeout"`` and error type ``"BlockTimeout"`` (also when
+            ``retries`` is 0) and counts as one attempt. If ``retries``
+            allows and :class:`BlockTimeout` matches ``retry_on`` (the default
+            ``(OSError,)`` matches it) the block is rerun from its original
+            stream in a fresh worker; otherwise the run fails with
+            :class:`BlockExecutionError` whose ``__cause__`` is a
+            :class:`BlockTimeout`. Blocks that finished stay valid and are in
+            the checkpoint, so a later call recomputes only the unfinished
+            ones, with or without a timeout. A reply that is waiting in the
+            pipe at a last look just before the worker is terminated counts as
+            finished; a reply written after that look is lost and the attempt
+            is recorded as a timeout. With a timeout
+            each block runs in a pipe-served worker of this module rather
+            than in a ``ProcessPoolExecutor`` (a pool cannot stop one worker),
+            at most ``workers`` at a time, and ``max_in_flight`` has no
+            further effect; a worker that dies is reported with the block it
+            was running (``block_index`` set, error type ``WorkerDied``,
+            never retried; the message says "before starting" if the worker died
+            before it reported the start), which a pool cannot attribute.
+            Waiting uses at most 60 handles per call, so 32 or more workers
+            work on Windows too. Without ``timeout``
+            nothing changes.
 
     Returns:
         A :class:`BlockRun`; the results are in block order whatever the
-        completion order. With ``retries > 0`` or ``cancel``, ``attempts`` and
-        ``thread_caps`` are also written to the manifest (attempts of this
+        completion order. With ``retries > 0``, ``timeout`` or ``cancel``,
+        ``attempts`` and ``thread_caps`` are also written to the manifest
+        (attempts of this
         call sorted by block and attempt number, so identical runs write
         identical manifests). ``attempts`` holds every failed attempt, and an
         ``"ok"`` record, written after the result is encoded, for a block that
@@ -1319,7 +1642,9 @@ def run_blocks(
             are also stored there. If a worker process dies the pool breaks:
             ``block_index`` is ``None`` and ``in_flight`` lists the blocks
             that were running (the crashing one cannot be identified and they
-            are not recorded). After the first failure no new block is
+            are not recorded); with ``timeout`` the dead worker is attributed
+            to its block, which is named, and is not retried. After the first
+            failure no new block is
             submitted; blocks already running finish and are recorded, except
             after a failed manifest write, when later results are not
             recorded. With a checkpoint the attempts recorded so far are
@@ -1353,6 +1678,7 @@ def run_blocks(
     _check_count(cap, "max_in_flight", workers)
     _check_count(retries, "retries", 0)
     retry_types = _check_retry_on(retry_on)
+    limit = _check_timeout(timeout, executor)
     check_cancel = _cancel_check(cancel)
     if block_size is not None:
         _check_count(block_size, "block_size", 1)
@@ -1366,7 +1692,7 @@ def run_blocks(
         raise ValueError("a combine function needs at least one block")
     if executor == "process":
         _check_task_for_process(task)
-        if retries > 0:
+        if retries > 0 or limit is not None:
             try:
                 pickle.dumps(retry_types)
             except Exception as exc:
@@ -1404,7 +1730,7 @@ def run_blocks(
     results: dict[int, Any] = {i: stored[i][1] for i in stored}
     pending = [i for i in range(n_blocks) if i not in stored]
     computed: list[int] = []
-    track = retries > 0
+    track = retries > 0 or limit is not None
     keep_caps = track or cancel is not None
     tries: dict[int, int] = {}
     unsaved = False
@@ -1450,7 +1776,13 @@ def run_blocks(
             out["thread_caps"] = caps
         return out or None
 
-    def note(index: int, attempt: int, name: str | None, text: str = "") -> None:
+    def note(
+        index: int,
+        attempt: int,
+        name: str | None,
+        text: str = "",
+        outcome: str = "failed",
+    ) -> None:
         """Record one attempt.
 
         Args:
@@ -1459,6 +1791,8 @@ def run_blocks(
             name: Class name of the exception of a failed attempt, or ``None``
                 for success.
             text: Text of the exception (cut to 500 characters).
+            outcome: ``"failed"`` or, for a block stopped by the timeout,
+                ``"timeout"``.
 
         References:
             [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
@@ -1469,7 +1803,7 @@ def run_blocks(
             attempts.append(BlockAttempt(index, attempt, "ok", None, ""))
         else:
             attempts.append(
-                BlockAttempt(index, attempt, "failed", name, text[:_MESSAGE_LIMIT])
+                BlockAttempt(index, attempt, outcome, name, text[:_MESSAGE_LIMIT])
             )
         unsaved = True
 
@@ -1573,6 +1907,210 @@ def run_blocks(
         """
         return BlockRunCancelled(n_blocks, dict(results), all_attempts())
 
+    def conclude(
+        failures: dict[int, BaseException],
+        write_error: CheckpointError | None,
+        broken: BaseException | None,
+        lost: set[int],
+        stopped: bool,
+    ) -> None:
+        """Raise the error that ends a pooled run, if there is one.
+
+        Args:
+            failures: Failed blocks by index.
+            write_error: A failed manifest write, or ``None``.
+            broken: The error of a broken pool, or ``None``.
+            lost: Blocks that were running when the pool broke.
+            stopped: Whether a cancellation stopped the submissions.
+
+        References:
+            [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+        """
+        if write_error is not None:
+            raise write_error
+        for index in sorted(failures):
+            if not isinstance(failures[index], Exception):
+                raise failures[index]
+        if failures:
+            first = min(failures)
+            raise fail(first, failures[first]) from failures[first]
+        if broken is not None:
+            err = BlockExecutionError(
+                None,
+                f"{type(broken).__name__}: {broken}",
+                dict(sorted(results.items())),
+                tuple(sorted(lost)),
+                all_attempts(),
+            )
+            raise err from broken
+        if stopped:
+            raise stop()
+
+    def drive_timed(
+        seconds: float,
+    ) -> tuple[dict[int, BaseException], CheckpointError | None, bool]:
+        """Run the pending blocks in stoppable worker processes.
+
+        At most ``workers`` slots run at once. A block whose clock passes
+        ``seconds`` is stopped with its process; finished results are read
+        first, so a reply that is already waiting wins over the deadline.
+
+        Args:
+            seconds: The per-block timeout.
+
+        Returns:
+            The failures by block, a failed manifest write (or ``None``) and
+            whether a cancellation stopped the starts.
+
+        References:
+            [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+        """
+        context = multiprocessing.get_context("spawn")
+        failures: dict[int, BaseException] = {}
+        write_error: CheckpointError | None = None
+        stopped = False
+        slots: list[_Slot] = []
+        queue = list(pending)
+
+        def drop(slot: _Slot) -> None:
+            """Terminate a slot and forget it.
+
+            Args:
+                slot: The slot to stop.
+
+            References:
+                [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+            """
+            slot.stop(graceful=False)
+            slots.remove(slot)
+
+        def lose(slot: _Slot, index: int, text: str) -> None:
+            """Report a worker that died while it held a block.
+
+            Args:
+                slot: The dead slot.
+                index: The block it was running.
+                text: Description of the death.
+
+            References:
+                [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+            """
+            tries[index] = tries.get(index, 0) + 1
+            note(index, tries[index], "WorkerDied", text)
+            failures[index] = _RemoteError("WorkerDied", text)
+            drop(slot)
+
+        try:
+            while True:
+                while queue and not failures and write_error is None and not stopped:
+                    slot = next(
+                        (s for s in slots if s.index is None and s.process.is_alive()),
+                        None,
+                    )
+                    if slot is None:
+                        for gone in [
+                            s
+                            for s in slots
+                            if s.index is None and not s.process.is_alive()
+                        ]:
+                            drop(gone)
+                        if len(slots) >= workers:
+                            break
+                    if cancelled():
+                        stopped = True
+                        break
+                    if slot is None:
+                        slot = _Slot(context, task, root_seed, retry_types, seconds)
+                        slots.append(slot)
+                    index = queue.pop(0)
+                    try:
+                        slot.assign(index)
+                    except OSError as exc:
+                        lose(slot, index, f"worker process unreachable: {exc}")
+                busy = [s for s in slots if s.index is not None]
+                if not busy:
+                    break
+                handles: list[Any] = [s.conn for s in busy]
+                handles += [s.process.sentinel for s in busy]
+                due = [s.deadline for s in busy if s.deadline is not None]
+                pause = None if not due else max(0.0, min(due) - time.monotonic())
+                _wait_any(handles, pause)
+                for slot in sorted(busy, key=lambda s: s.index or 0):
+                    held = slot.index
+                    if held is None:
+                        continue
+                    index = held
+                    reply = slot.read()
+                    if reply is None and not slot.process.is_alive():
+                        reply = slot.read() or ("dead",)
+                    if reply is None:
+                        if slot.deadline is None or time.monotonic() < slot.deadline:
+                            continue
+                        reply = slot.read()
+                    if reply is None:
+                        tries[index] = tries.get(index, 0) + 1
+                        text = (
+                            f"block {index} exceeded the timeout of "
+                            f"{seconds:g} s and its worker was terminated"
+                        )
+                        note(index, tries[index], "BlockTimeout", text, "timeout")
+                        drop(slot)
+                        timed_out = BlockTimeout(text)
+                        if tries[index] <= retries and isinstance(
+                            timed_out, retry_types
+                        ):
+                            queue.insert(0, index)
+                        else:
+                            failures[index] = timed_out
+                    elif reply[0] == "dead":
+                        slot.process.join(2.0)
+                        code = slot.process.exitcode
+                        where = (
+                            f"worker died before starting block {index} "
+                            "(a start-up failure, for example a task that the "
+                            "worker cannot import)"
+                            if slot.deadline is None
+                            else "worker process died"
+                        )
+                        lose(slot, index, f"{where} (exit code {code})")
+                    elif reply[0] == "base":
+                        failures[index] = reply[1]
+                        drop(slot)
+                    elif reply[0] == "failed":
+                        _, carried, name, text, retryable = reply
+                        tries[index] = tries.get(index, 0) + 1
+                        note(index, tries[index], name, text)
+                        slot.release()
+                        if retryable and tries[index] <= retries:
+                            queue.insert(0, index)
+                        else:
+                            failures[index] = (
+                                carried
+                                if carried is not None
+                                else _RemoteError(name, text)
+                            )
+                    else:
+                        slot.release()
+                        if write_error is None:
+                            try:
+                                record(
+                                    index,
+                                    reply[1],
+                                    tries[index] + 1 if tries.get(index) else None,
+                                )
+                            except CheckpointError as exc:
+                                write_error = exc
+                            except BlockExecutionError as exc:
+                                failures[index] = exc.__cause__ or exc
+        finally:
+            for slot in list(slots):
+                slot.stop(graceful=slot.index is None)
+        return failures, write_error, stopped
+
     try:
         if executor == "serial":
             for index in pending:
@@ -1597,6 +2135,9 @@ def run_blocks(
                         raise fail(index, exc) from exc
                     break
                 record(index, value, attempt if attempt > 1 else None)
+        elif pending and limit is not None:
+            timed = drive_timed(limit)
+            conclude(timed[0], timed[1], None, set(), timed[2])
         elif pending:
             pool: Executor
             if executor == "thread":
@@ -1685,25 +2226,7 @@ def run_blocks(
                                 write_error = exc
                             except BlockExecutionError as exc:
                                 failures[index] = exc.__cause__ or exc
-            if write_error is not None:
-                raise write_error
-            for index in sorted(failures):
-                if not isinstance(failures[index], Exception):
-                    raise failures[index]
-            if failures:
-                first = min(failures)
-                raise fail(first, failures[first]) from failures[first]
-            if broken is not None:
-                err = BlockExecutionError(
-                    None,
-                    f"{type(broken).__name__}: {broken}",
-                    dict(sorted(results.items())),
-                    tuple(sorted(lost)),
-                    all_attempts(),
-                )
-                raise err from broken
-            if stopped:
-                raise stop()
+            conclude(failures, write_error, broken, lost, stopped)
     except BaseException:
         persist()
         raise

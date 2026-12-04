@@ -1017,8 +1017,12 @@ JSON state, preconditioned conjugate gradients and MINRES with the trace term
 of the Gaussian information, a check of the coverage of MCMC and multilevel
 Monte Carlo error bars, a reverse-mode gradient through an event time, a Kalman
 score with step-dependent matrices and known controls, goal-oriented sensor
-selection for a few quantities of interest, and campaign data checked against a
-manifest with a provenance report.
+selection for a few quantities of interest, campaign data checked against a
+manifest with a provenance report, one interface for gradients with an
+exact-only policy, timeouts that stop a stuck process worker, the dithered
+quantizer in the far tails by positive box integrals, the measurement fixtures
+in the oracle registry, and a deflated trace estimator for operators whose
+spectrum decays.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)
