@@ -36,7 +36,8 @@ Main entry points:
         covariance factors with whitening, solves and log-determinants.
     ``cgls``, ``lsqr``, ``lsmr``, ``conjugate_gradient``: matrix-free
         Krylov solvers; ``power_iteration``, ``lanczos_eigenpairs``,
-        ``hutchinson_trace`` and ``randomized_svd`` for spectra and traces.
+        ``hutchinson_trace``, ``stochastic_lanczos_logdet`` and
+        ``randomized_svd`` for spectra, traces and log-determinants.
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -193,6 +194,7 @@ from .operators import (
     weighted_adjoint,
 )
 from .qr import DEFAULT_RANK_TOLERANCE, HouseholderQR, householder_qr
+from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
     DEFAULT_JACOBI_TOLERANCE,
     SingularValueDecomposition,
@@ -233,6 +235,7 @@ __all__ = [
     "SpectralNormEstimate",
     "SumOperator",
     "SymmetricPositiveDefinite",
+    "LogDetEstimate",
     "TraceEstimate",
     "TransposedOperator",
     "VStackOperator",
@@ -243,6 +246,7 @@ __all__ = [
     "cgls",
     "conjugate_gradient",
     "hutchinson_trace",
+    "stochastic_lanczos_logdet",
     "is_covariance_factor",
     "lanczos_eigenpairs",
     "lsmr",

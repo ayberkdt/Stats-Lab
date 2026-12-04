@@ -23282,8 +23282,13 @@ for `z ~ N(0, I)`.
 `p_(k+1) = r_(k+1) + beta_k p_k`.
 
 - Domain: symmetric positive-definite `M` (not checked; non-positive
-  curvature stops with `breakdown`).
-- Meaning: minimizes the `M`-norm error over the Krylov space.
+  curvature stops with `breakdown`, or raises with `raise_on_breakdown`).
+- Meaning: minimizes the `M`-norm error over the Krylov space. The stopping
+  test uses the recursive `r_k`; in rounding arithmetic it can fall far below
+  the true residual `b - M x_k` for an ill-conditioned `M`. With
+  `verify_residual` the test is confirmed against `b - M x_k`, which then
+  replaces `r_k` and restarts `p`; two checks without decrease stop with
+  `stagnation`.
 - Code: `linalg.conjugate_gradient`.
 - Source: [REF-HESTENES-STIEFEL-1952].
 
@@ -23354,6 +23359,31 @@ rotations; `||A'r_k||` decreases monotonically.
   checked a posteriori by `||A v_i - sigma_i u_i||`, not certified.
 - Code: `linalg.randomized_svd`.
 - Source: [REF-HALKO-MARTINSSON-TROPP-2011].
+
+### EQ-LINALG-KRY-010 — Stochastic Lanczos quadrature for the log-determinant
+
+`log det(M) = tr(log M) = E[z' log(M) z]`, `z` uniform on `{-1, 1}^n`; per
+probe `z' log(M) z ~= n e_1' log(T_m) e_1 = n sum_i w_i log(theta_i)`, with
+`T_m` the tridiagonal of `m` Lanczos steps from `z / sqrt(n)`,
+`T_m s_i = theta_i s_i` and `w_i = (e_1's_i)^2`.
+
+- Domain: symmetric positive-definite `M` and `m <= n`. Non-SPD input is
+  detected through a non-positive (or numerically zero) Ritz value or a
+  non-finite coefficient; the check sees only the Krylov space of the probes.
+- Meaning: `e_1' f(T_m) e_1` is the `m`-node Gauss rule of `z' f(M) z / n` for
+  the spectral measure of `z`, so it is exact for a polynomial of degree
+  `2m - 1` and for any `M` with at most `m` distinct eigenvalues. The mean
+  over probes is unbiased up to this truncation; its standard error is the
+  sample standard deviation over probes divided by `sqrt(s)` and covers the
+  probe sampling only. The truncation is reported separately as the change
+  between `m` and `m // 2` steps on the same runs, a diagnostic and not a
+  bound. For a diagonal `M` one probe gives `sum_i log d_i` when `m` reaches
+  the number of distinct values.
+- Code: `linalg.stochastic_lanczos_logdet`, `linalg.LogDetEstimate`.
+- Source: classical (Lanczos recurrence [REF-LANCZOS-1950] with a Rademacher
+  probe [REF-HUTCHINSON-1989]); the quadrature interpretation and the
+  combination into one estimator are classical and were not read here, so no
+  paper is cited for them. Experimental.
 
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 

@@ -16,7 +16,9 @@ methods that only apply ``A`` and ``A'``:
 bound), :func:`lanczos_eigenpairs` (Ritz pairs of a symmetric operator with
 residual norms), :func:`hutchinson_trace` (Rademacher trace estimate with a
 standard error) and :func:`randomized_svd` (randomized range finder with
-oversampling and power passes, reporting singular-triplet residuals).
+oversampling and power passes, reporting singular-triplet residuals). The
+log-determinant by stochastic Lanczos quadrature is in
+:mod:`probstat.linalg.stochastic_quadrature`.
 
 Every solver wraps its operator in a :class:`CountingOperator` and reports
 the exact numbers of forward and transpose applications. Stopping reasons
@@ -157,11 +159,13 @@ class KrylovResult:
         iterations: Number of completed iterations ``k``.
         stop_reason: ``"zero_rhs"``, ``"exact"`` (``b = A x_0`` or ``A'r_0 = 0``
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
-            ``"condition_limit"``, ``"callback"``, ``"breakdown"`` or
-            ``"max_iterations"``.
+            ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
+            ``"stagnation"`` (conjugate gradients with ``verify_residual``
+            only) or ``"max_iterations"``.
         converged: ``True`` for the first five reasons (tolerance met or exact
-            solution); ``False`` for ``"breakdown"`` and ``"max_iterations"``;
-            ``True`` for ``"callback"`` (the caller's rule decided).
+            solution); ``False`` for ``"breakdown"``, ``"stagnation"`` and
+            ``"max_iterations"``; ``True`` for ``"callback"`` (the caller's
+            rule decided).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
             except where ``true_residual_norm`` is reported).
         augmented_residual_norm: ``sqrt(||b - A x||^2 + damp^2 ||x||^2)``.
@@ -874,6 +878,8 @@ def conjugate_gradient(
     tolerance: float = 1e-10,
     max_iterations: int | None = None,
     callback: IterationCallback | None = None,
+    verify_residual: bool = False,
+    raise_on_breakdown: bool = False,
 ) -> KrylovResult:
     """Solve ``M x = b`` for a symmetric positive-definite operator ``M`` by CG.
 
@@ -882,7 +888,21 @@ def conjugate_gradient(
     [EQ-LINALG-KRY-004]. Only ``matvec`` is used; symmetry is assumed and
     not checked. A non-positive curvature ``p'M p <= 0`` stops with reason
     ``"breakdown"`` (the operator is not positive definite on the Krylov
-    space).
+    space); with ``raise_on_breakdown`` it raises instead.
+
+    The stopping test uses the recursive residual ``r_k``, which can fall far
+    below the true residual ``b - M x_k`` in rounding arithmetic when ``M`` is
+    ill-conditioned. With ``verify_residual`` the test is confirmed against
+    ``b - M x_k`` (one extra counted product) before convergence is declared;
+    if it fails, ``r`` is replaced by the true residual, the search direction
+    restarts from it and the iteration continues. If two successive checks
+    show no decrease of the true residual, the run stops with reason
+    ``"stagnation"`` and returns the iterate of the check with the smallest
+    true residual. Stagnation is a heuristic signal: usually the tolerance is
+    below the attainable accuracy, but it is not proof of that (a plain run
+    restarted with a longer budget can reach a tolerance at which this rule
+    stopped).
+    Defaults reproduce the earlier results bit for bit.
 
     Args:
         operator: Square SPD operator ``M``.
@@ -891,18 +911,30 @@ def conjugate_gradient(
         tolerance: Relative tolerance ``||r|| <= tol ||b||``.
         max_iterations: Iteration cap (default ``2 n``).
         callback: Optional ``callback(k, x_k, ||r_k||)``.
+        verify_residual: Confirm convergence against the true residual and
+            replace the recursive one when it has drifted (default off).
+        raise_on_breakdown: Raise instead of returning ``"breakdown"``.
 
     Returns:
         :class:`KrylovResult`; ``normal_residual_norm`` equals the residual
-        norm.
+        norm. With ``verify_residual`` the reported residual norm after a
+        successful or failed check is the true one, and a history entry at a
+        replacement is overwritten by the true residual norm.
 
     Raises:
-        ValueError: If the operator is not square or an argument is invalid.
+        TypeError: If ``verify_residual`` or ``raise_on_breakdown`` is not a
+            bool.
+        ValueError: If the operator is not square, an argument is invalid, or
+            ``raise_on_breakdown`` is set and a non-positive curvature is met.
 
     References:
         [EQ-LINALG-KRY-004], [REF-HESTENES-STIEFEL-1952].
 
     """
+    if not isinstance(verify_residual, bool) or not isinstance(
+        raise_on_breakdown, bool
+    ):
+        raise TypeError("verify_residual and raise_on_breakdown must be bool")
     counted, b, x = _setup(operator, data, initial)
     if counted.shape[0] != counted.shape[1]:
         raise ValueError("conjugate_gradient needs a square operator")
@@ -939,10 +971,17 @@ def conjugate_gradient(
     gamma = rnorm * rnorm
     reason = "max_iterations"
     iterations = 0
+    previous_true = math.inf
+    best_x: list[float] = list(x)
     for k in range(1, limit + 1):
         q = counted.matvec(p)
         curvature = _dot(p, q)
         if curvature <= 0.0 or not math.isfinite(curvature):
+            if raise_on_breakdown:
+                raise ValueError(
+                    "operator is not positive definite: curvature "
+                    f"p'Mp = {curvature!r} at iteration {k}"
+                )
             reason = "breakdown"
             break
         alpha = gamma / curvature
@@ -955,8 +994,28 @@ def conjugate_gradient(
             reason = "callback"
             break
         if rnorm <= tol * bnorm:
-            reason = "residual_tolerance"
-            break
+            if not verify_residual:
+                reason = "residual_tolerance"
+                break
+            true_r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
+            true_norm = _norm(true_r)
+            rnorm = true_norm
+            residuals[-1] = true_norm
+            if true_norm <= tol * bnorm:
+                reason = "residual_tolerance"
+                break
+            if true_norm >= previous_true:
+                reason = "stagnation"
+                x = best_x
+                rnorm = previous_true
+                residuals[-1] = previous_true
+                break
+            previous_true = true_norm
+            best_x = list(x)
+            r = true_r
+            p = list(r)
+            gamma = true_norm * true_norm
+            continue
         gamma_new = rnorm * rnorm
         p = _axpy(gamma_new / gamma, p, r)
         gamma = gamma_new
@@ -1102,6 +1161,67 @@ class LanczosResult:
     counts: OperatorCounts
 
 
+def _lanczos_recurrence(
+    counted: CountingOperator,
+    start: list[float],
+    steps: int,
+    reorthogonalize: bool,
+    tolerance: float,
+) -> tuple[list[list[float]], list[float], list[float], bool]:
+    """Run the Lanczos three-term recurrence from a unit start vector.
+
+    This is the loop of :func:`lanczos_eigenpairs`, shared with
+    :func:`stochastic_lanczos_logdet`; it adds no arithmetic of its own.
+
+    Args:
+        counted: Counting wrapper of a square symmetric operator.
+        start: Unit start vector ``q_1``.
+        steps: Number of steps ``k`` (already validated).
+        reorthogonalize: Whether to reorthogonalize twice against the basis.
+        tolerance: Relative threshold on ``beta`` for an invariant subspace.
+
+    Returns:
+        The basis vectors, the diagonal ``alpha_1..alpha_k``, the
+        off-diagonal ``beta_1..beta_k`` (the last one is the residual
+        coefficient, not part of ``T_k``) and the breakdown flag.
+
+    References:
+        [EQ-LINALG-KRY-002], [REF-LANCZOS-1950].
+
+    """
+    n = counted.shape[0]
+    basis: list[list[float]] = [start]
+    alphas: list[float] = []
+    betas: list[float] = []
+    previous = [0.0] * n
+    beta = 0.0
+    breakdown = False
+    scale = 0.0
+    for j in range(steps):
+        w = list(counted.matvec(basis[j]))
+        alpha = _dot(w, basis[j])
+        alphas.append(alpha)
+        w = _axpy(-alpha, basis[j], w)
+        w = _axpy(-beta, previous, w)
+        if reorthogonalize:
+            for _ in range(2):
+                for vector in basis:
+                    w = _axpy(-_dot(w, vector), vector, w)
+        beta = _norm(w)
+        scale = max(scale, abs(alpha), beta)
+        if j == steps - 1:
+            betas.append(beta)
+            break
+        if beta <= tolerance * max(scale, 1e-300):
+            breakdown = True
+            betas.append(beta)
+            break
+        betas.append(beta)
+        previous = basis[j]
+        basis.append(_scale(1.0 / beta, w))
+    return basis, alphas, betas, breakdown
+
+
 def lanczos_eigenpairs(
     operator: LinearOperator,
     steps: int,
@@ -1150,35 +1270,9 @@ def lanczos_eigenpairs(
     tol = _require_tolerance(breakdown_tolerance, "breakdown_tolerance")
     q = _gaussian_vector(resolve_stream(seed).child("lanczos"), n)
     q = _scale(1.0 / _norm(q), q)
-    basis: list[list[float]] = [q]
-    alphas: list[float] = []
-    betas: list[float] = []
-    previous = [0.0] * n
-    beta = 0.0
-    breakdown = False
-    scale = 0.0
-    for j in range(k_max):
-        w = list(counted.matvec(basis[j]))
-        alpha = _dot(w, basis[j])
-        alphas.append(alpha)
-        w = _axpy(-alpha, basis[j], w)
-        w = _axpy(-beta, previous, w)
-        if reorthogonalize:
-            for _ in range(2):
-                for vector in basis:
-                    w = _axpy(-_dot(w, vector), vector, w)
-        beta = _norm(w)
-        scale = max(scale, abs(alpha), beta)
-        if j == k_max - 1:
-            betas.append(beta)
-            break
-        if beta <= tol * max(scale, 1e-300):
-            breakdown = True
-            betas.append(beta)
-            break
-        betas.append(beta)
-        previous = basis[j]
-        basis.append(_scale(1.0 / beta, w))
+    basis, alphas, betas, breakdown = _lanczos_recurrence(
+        counted, q, k_max, reorthogonalize, tol
+    )
     k = len(alphas)
     tridiagonal = tuple(
         tuple(
