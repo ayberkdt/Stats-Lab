@@ -23351,6 +23351,127 @@ for `i < r - 1` and `0` on the last row.
 - Code: `linalg.weighted_adjoint`.
 - Source: [REF-STUART-2010].
 
+### EQ-LINALG-SPARSE-001 — Canonical compressed storage and triplet assembly
+
+`A` (`m x n`) is stored as `indptr` (length `m + 1`, `indptr[0] = 0`,
+nondecreasing, `indptr[m] = nnz`), `indices` and `data` (length `nnz`) with
+`A[i, indices[k]] = data[k]` for `indptr[i] <= k < indptr[i + 1]`, the indices
+of one row strictly increasing and inside `[0, n)` (CSR); CSC is the same for
+columns. Triplets `(i_t, j_t, v_t)` are canonicalized by a stable sort on
+`(i, j)` and `A[i, j] = ((v_(t_1) + v_(t_2)) + ...)` over the triplets of that
+position in input order.
+
+- Domain: nonnegative integer shape, integer indices inside the shape, finite
+  values; a sum of duplicates that overflows is refused. Zero rows, zero
+  columns and zero stored entries are allowed. Python integers have no fixed
+  index width, so the only limit is memory.
+- Meaning: a stored entry may be an explicit zero (policy `keep`, default for
+  triplets) or exact zeros are dropped (`drop`); a small value is never
+  discarded. Two stable counting sorts (first by `j`, then by `i`) give the
+  lexicographic order on `(i, j)` and keep equal positions in input order
+  (least-significant-digit radix sort), at cost `O(nnz + m + n)`; the sum is
+  sequential in that order, so the value does not depend on the Python
+  version. The constructor demands the canonical form and refuses a bad
+  `indptr`, an out-of-range, unsorted or repeated index and a nonfinite value.
+  Storage is `O(nnz + m)` and no `m x n` array is allocated; a dense copy
+  exists only with an explicit `max_entries`.
+- Code: `linalg.CSRMatrix`, `linalg.CSCMatrix`, `linalg.COOBuilder`,
+  `linalg.from_triplets`, `linalg.from_dense`, `linalg.to_csr`, `linalg.to_csc`.
+- Source: derived here (invariants, stability of the two-pass sort,
+  summation order); the compressed row and column formats are classical and
+  were not read in this work, so the fixture is checked against exact
+  `fractions.Fraction` arithmetic and a dense reference rather than cited.
+  Experimental.
+
+### EQ-LINALG-SPARSE-002 — Products and transpose of compressed matrices
+
+`(A x)_i = sum_(k = indptr[i])^(indptr[i + 1] - 1) data[k] x[indices[k]]` and
+`(A'y)_j = sum_i A_ij y_i` by scatter, `out[indices[k]] += data[k] y[i]`;
+the transpose is the counting sort `count[j + 1] += 1` over `indices`, a prefix
+sum, and the placement of the entries in increasing row order.
+
+- Domain: finite vectors of the right length; an overflowing product is
+  refused.
+- Meaning: the products cost `O(nnz + m + n)` time and `O(m + n)` extra
+  memory. Each output component is added sequentially in increasing order of
+  the summed index starting from `0.0`, so the scatter product `A'y` equals
+  `transpose(A) x` bit for bit. The placement visits the entries in increasing
+  row order, so every new row is already sorted (no comparison sort), and the
+  arrays of `A'` in one format are those of `A` in the other format read under
+  the swapped shape: `O(nnz + m + n)`. The adjoint identity
+  `y'(A x) = (A'y)'x` of [EQ-LINALG-OP-001] holds up to rounding; both classes
+  are `LinearOperator` objects and run through `conjugate_gradient`, `minres`,
+  `lsqr` and `lsmr` unchanged.
+- Code: `linalg.CSRMatrix.matvec`, `linalg.CSRMatrix.rmatvec`,
+  `linalg.CSRMatrix.transpose`, `linalg.CSRMatrix.to_csc`, and the same
+  methods of `linalg.CSCMatrix`.
+- Source: derived here; classical, not read. Checked against exact rational
+  products and against the dot-product test. Experimental.
+
+### EQ-LINALG-SPARSE-003 — Diagonal, scaling, shift, norms, submatrix and symmetry report
+
+`diag(A)_k = A_kk`; `(D_r A D_c)_ij = r_i A_ij c_j`; `(A + sigma I)_kk =
+A_kk + sigma`; `||A_(i,:)||_p` for `p in {1, 2, inf}` over the stored entries
+of a row; `A[R, C]` for lists `R`, `C` of distinct indices; the symmetry gap
+`max_(i,j) |A_ij - A_ji|` against `tau max |A_ij|`.
+
+- Domain: finite scalars, vectors and index lists; `shift_diagonal` needs a
+  square matrix.
+- Meaning: the diagonal is a binary search per slice; scaling keeps the stored
+  structure (a zero factor leaves explicit zeros); the shift inserts a missing
+  diagonal entry (not for `sigma = 0`) and nothing else, so a shifted singular
+  matrix is an explicit act of the caller; the 2-norm is `math.hypot` over the
+  stored entries, which neither overflows nor underflows when the squares do
+  (exactly the entries of the row, since structural zeros add nothing). The
+  symmetry report builds `A'` in `O(nnz + n)` and merges each slice with the
+  matching slice of `A'`; an entry stored on one side only is compared with
+  zero, the stored pattern and the numerical symmetry are reported
+  separately, and no dense matrix is allocated. Equality is exact for
+  `tau = 0`.
+- Code: `linalg.CSRMatrix.diagonal`, `linalg.sparse_diagonal`,
+  `linalg.CSRMatrix.scale`, `linalg.CSRMatrix.scale_rows`,
+  `linalg.CSRMatrix.scale_columns`, `linalg.CSRMatrix.shift_diagonal`,
+  `linalg.CSRMatrix.row_norms`, `linalg.CSRMatrix.column_norms`,
+  `linalg.CSRMatrix.submatrix`, `linalg.CSRMatrix.symmetry_report`,
+  `linalg.sparse_symmetry_report`, `linalg.SparseSymmetryReport`, and the
+  same methods of `linalg.CSCMatrix`.
+- Source: derived here; elementary, not read. Experimental.
+
+### EQ-LINALG-SPARSE-004 — Assembly of Poisson stencils and a bar, with its rigid modes
+
+`T_n = tridiag(-1, 2, -1)` has `3 n - 2` entries and the eigenpairs
+`lambda_j = 2 - 2 cos(j pi / (n + 1))`, `v_j[k] = sin(j k pi / (n + 1))`,
+`j, k = 1, ..., n`. The five-point Laplacian is the Kronecker sum
+`L = I_ny (x) T_nx + T_ny (x) I_nx` (unknown `(ix, iy)` numbered
+`ix + nx iy`), with `nnz = 5 nx ny - 2 nx - 2 ny` and eigenvalues
+`lambda_j(nx) + lambda_k(ny)`. A bar of elements `e = (a, b)` with
+`k_e = E A / h > 0` has `K = sum_e k_e (e_a - e_b)(e_a - e_b)'`.
+
+- Domain: `n, nx, ny >= 1`; node numbers inside the range; element ends
+  distinct; positive finite `k_e`.
+- Meaning: for `v_j`, `(T v)_k = 2 sin(k t) - sin((k - 1) t) - sin((k + 1) t) =
+  2 (1 - cos t) sin(k t)` with `t = j pi / (n + 1)`, because the end terms
+  `sin(0)` and `sin((n + 1) t) = sin(j pi)` vanish. For `u = w (x) v` with `v`
+  an eigenvector of `T_nx` and `w` one of `T_ny`, `(I (x) T_nx) u = lambda_x u`
+  and `(T_ny (x) I) u = lambda_y u`. Counting: `nx ny` diagonal entries,
+  `2 (nx - 1) ny` horizontal and `2 nx (ny - 1)` vertical neighbours. Since
+  `x'Kx = sum_e k_e (x_a - x_b)^2 >= 0`, `K x = 0` exactly when `x` is constant
+  on every connected group of nodes; after the fixed nodes are eliminated (the
+  rows and columns removed, which restricts to `x = 0` there) the null space
+  is spanned by the indicator vectors of the groups that contain no fixed
+  node. The assembly reports these vectors as `rigid_modes` and never adds a
+  shift; with the first node of a connected bar eliminated the matrix is
+  positive definite. The contributions are summed in element order, so a
+  permutation of the elements changes the matrix only by rounding.
+- Code: `linalg.sparse_poisson_1d`, `linalg.sparse_poisson_2d`,
+  `linalg.sparse_kron`, `linalg.sparse_add`, `linalg.sparse_identity`,
+  `linalg.sparse_from_diagonal`, `linalg.assemble_bar_stiffness`,
+  `linalg.BarStiffness`.
+- Source: derived here (the two derivations above); the Poisson spectrum and
+  the Kronecker sum are classical and were not read in this work, so they are
+  checked against Rayleigh quotients, residuals `||T v - lambda v||`, Lanczos
+  Ritz values and a dense reference. Experimental.
+
 ### EQ-LINALG-COV-001 — Covariance factor, whitening and log-determinant
 
 `Gamma = C C'`, `W = C^-1`, `W'W = Gamma^-1`, `||W r||^2 = r'Gamma^-1 r`,
