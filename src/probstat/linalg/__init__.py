@@ -152,6 +152,7 @@ from .dense import (
     transpose,
 )
 from .krylov import (
+    BackwardErrorEstimate,
     KrylovResult,
     LanczosResult,
     PreconditionedKrylovResult,
@@ -164,6 +165,7 @@ from .krylov import (
     lanczos_eigenpairs,
     lsmr,
     lsqr,
+    normwise_backward_error,
     power_iteration,
     randomized_svd,
 )
@@ -218,6 +220,7 @@ from .svd import (
 
 __all__ = [
     "AdjointTestResult",
+    "BackwardErrorEstimate",
     "BlockDiagonalCovariance",
     "BlockDiagonalOperator",
     "CallbackOperator",
@@ -263,6 +266,7 @@ __all__ = [
     "cgls",
     "conjugate_gradient",
     "minres",
+    "normwise_backward_error",
     "DeflatedTraceEstimate",
     "deflated_hutchinson_trace",
     "check_operator_symmetry",

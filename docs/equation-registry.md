@@ -23589,6 +23589,60 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
   reproduced, and no equivalence of numerical behaviour with it is claimed.
   Experimental.
 
+### EQ-LINALG-PMR-001 — MINRES in the preconditioner inner product
+
+For a symmetric `A` and a symmetric positive-definite `M = C C'` applied
+through `P = M^-1` (only products with `A` and `P` are used, never `C`): the
+transformed system `Ã u = C^-1 b`, `Ã = C^-1 A C^-T` (symmetric), `x = C^-T u`.
+The Lanczos recurrence of `Ã` from `ṽ_1 = C^-1 r_0 / beta_1` becomes, with
+`q_k = C ṽ_k` and `z_k = C^-T ṽ_k = P q_k`: `beta_1 = sqrt(r_0'P r_0)`,
+`alpha_k = z_k'A z_k`, `y = A z_k - alpha_k q_k - beta_k q_(k-1)`,
+`beta_(k+1) = sqrt(y'P y)`, `q_(k+1) = y / beta_(k+1)`, `z_(k+1) = P y /
+beta_(k+1)`; the rotations, `phibar` and `phi` are those of
+[EQ-LINALG-KRY-012], the direction is `w_k = (z_k - delta_k w_(k-1) -
+eps_k w_(k-2)) / gamma_k` and `x_k = x_(k-1) + phi_k w_k`. The recursive
+residual is `|phibar_k| = ||C^-1 r_k|| = sqrt(r_k'P r_k)`.
+
+- Domain: `A` and `P` symmetric, `P` positive definite (both probed by the
+  symmetry check, neither certified). A non-positive or non-finite `y'P y`
+  or `r_0'P r_0` stops with `preconditioner_breakdown`
+  (`converged = false`) or raises with `raise_on_breakdown`. Plain MINRES on
+  the generally nonsymmetric `P A` is not what is computed.
+- Meaning: in exact arithmetic `x_k` minimizes `sqrt(r'P r)` (the `P`-norm of
+  the residual) over `x_0 + K_k(P A, P r_0)`. The Euclidean residual can be
+  larger by up to a factor of the order of the condition number of `M`, so
+  the code declares convergence only when the true Euclidean residual
+  satisfies `||b - A x|| <= tol ||b||`. `P = I` is plain MINRES and the code
+  keeps the unchanged path for `preconditioner = None`.
+- Code: `linalg.minres`.
+- Source: derived here from the Lanczos recurrence of [REF-LANCZOS-1950] by
+  the change of variables above (derivation in ADR-0385) and checked against
+  exact `Fraction` elimination and the plain solver on the transformed
+  system. No published preconditioned MINRES listing was read or reproduced.
+  Experimental.
+
+### EQ-LINALG-PMR-002 — Normwise backward error of a computed solution
+
+`eta(x) = ||b - A x|| / (||A|| ||x|| + ||b||)` with the Euclidean norm and the
+spectral norm of `A`.
+
+- Domain: any operator with `matvec`; for an estimated `||A||_2` also
+  `rmatvec`. A zero denominator gives `eta = 0` (then `b = 0` and `A x = 0`).
+- Meaning: `eta` is the smallest relative size of a perturbation of `A` and
+  `b` (measured against `||A||` and `||b||`) for which `x` is the exact
+  solution of the perturbed system (classical normwise result, not read; it
+  is also not proved here). The code computes the residual from the operator;
+  `||A||_2` is given by the caller or estimated by power iteration, which is
+  a lower bound, so the returned `eta` is an estimate that leans high and not
+  a certified bound. A small `eta` does not imply a small forward error when
+  `A` is ill-conditioned. The `status` and `stopped_by_callback` properties of
+  `KrylovResult` (a stop by the caller's callback has `converged = true` and
+  `status = "cancelled"`) are bookkeeping and evaluate no equation.
+- Code: `linalg.normwise_backward_error`, `linalg.BackwardErrorEstimate`,
+  `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
+- Source: classical, not read ([REF-HIGHAM-2002] is the standard
+  reference, not read here). Experimental.
+
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
 For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:
