@@ -2835,6 +2835,7 @@
   },
   "probstat.linalg": {
    "AdjointTestResult": {"kind": "class", "signature": "(forward_inner, transpose_inner, relative_error, passed, tolerance)", "stability": "stable"},
+   "BackwardErrorEstimate": {"kind": "class", "signature": "(eta, residual_norm, operator_norm, operator_norm_source, solution_norm, data_norm, counts)", "stability": "stable"},
    "BlockDiagonalCovariance": {"kind": "class", "signature": "(blocks)", "stability": "stable"},
    "BlockDiagonalOperator": {"kind": "class", "signature": "(blocks)", "stability": "stable"},
    "BlockJacobiPreconditioner": {"kind": "class", "signature": "(blocks, *, symmetry_tolerance=1e-12)", "stability": "experimental"},
@@ -2926,8 +2927,9 @@
    "materialize": {"kind": "function", "signature": "(operator, *, max_entries=1000000)", "stability": "stable"},
    "matmul": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "matvec": {"kind": "function", "signature": "(matrix, vector)", "stability": "stable"},
-   "minres": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, raise_on_breakdown=False, symmetry_tolerance=1e-08, seed=0)", "stability": "experimental"},
+   "minres": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, raise_on_breakdown=False, symmetry_tolerance=1e-08, seed=0, preconditioner=None)", "stability": "experimental"},
    "norm": {"kind": "function", "signature": "(vector)", "stability": "stable"},
+   "normwise_backward_error": {"kind": "function", "signature": "(operator, data, solution, *, operator_norm=None, norm_iterations=100, norm_tolerance=1e-08, seed=0)", "stability": "stable"},
    "numerical_rank": {"kind": "function", "signature": "(matrix, *, tolerance=None)", "stability": "stable"},
    "outer": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "power_iteration": {"kind": "function", "signature": "(operator, *, max_iterations=100, tolerance=1e-08, seed=0)", "stability": "stable"},

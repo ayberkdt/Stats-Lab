@@ -24,11 +24,29 @@ Common pitfalls:
       (one counted product) and compared with ``10 tol ||b||``; if it fails,
       the stop reason is ``"true_residual_check"`` and ``converged`` is
       false. The iterate is not repaired.
+    - With a preconditioner the recursive estimate is the ``P``-norm of the
+      residual. Its ratio to the Euclidean norm depends on the scale of ``M``,
+      and the RELATIVE residuals ``||r||/||b||`` and ``||r||_P/||b||_P`` differ
+      by at most ``sqrt(cond(M))``. Success is therefore declared only
+      when the TRUE Euclidean residual ``||b - A x|| <= tol ||b||`` (no
+      slack); a recursive test that fires while the true residual is larger
+      tightens the internal ``P``-norm gate in proportion and the run
+      continues (each such check costs one counted product).
     - A singular operator with an inconsistent right-hand side has no
       reliable stopping signal: the breakdown test catches only a rotation
       radius that is almost exactly zero (an exactly diagonal singular
       operator); a rotated one (zero only to rounding) generally runs to the
       iteration cap with a growing iterate, and ``converged`` is false.
+
+Preconditioning: with an SPD operator ``P`` that applies ``M^-1`` to a
+residual (``M`` is the SPD preconditioner, the same convention as the
+``preconditioner`` of :func:`probstat.linalg.conjugate_gradient`), the plain
+method is applied to the SYMMETRIC transformed system ``C^-1 A C^-T u = C^-1
+b`` with ``M = C C'`` and ``x = C^-T u``, never to the generally nonsymmetric
+``M^-1 A`` [EQ-LINALG-PMR-001]. In the original variables that is the Lanczos
+process in the ``P``-inner product and needs only products with ``A`` and
+``P``; the minimized quantity is the ``P``-norm ``sqrt(r'P r)`` of the
+residual. The derivation is in ADR-0385 (derived here).
 
 A symmetry probe refuses an operator that is visibly nonsymmetric: two
 deterministic pseudo-random vectors ``u`` and ``w`` give ``u'Aw`` and
@@ -40,7 +58,7 @@ Experimental: the module is a new one and is meant to be registered as
 experimental in ``probstat.foundations.stability.MODULE_STABILITY``.
 
 References:
-    [EQ-LINALG-KRY-012], [REF-LANCZOS-1950].
+    [EQ-LINALG-KRY-012], [EQ-LINALG-PMR-001], [REF-LANCZOS-1950].
 
 """
 
@@ -58,11 +76,12 @@ from .krylov import (
     _dot,
     _finish,
     _norm,
+    _preconditioner_breakdown,
     _require_positive_int,
     _require_tolerance,
     _setup,
 )
-from .operators import LinearOperator, require_operator
+from .operators import CountingOperator, LinearOperator, require_operator
 
 _TRUE_SLACK = 10.0
 """Allowed ratio of the true to the tolerated residual when the recursive test fires."""
@@ -135,6 +154,7 @@ def minres(
     raise_on_breakdown: bool = False,
     symmetry_tolerance: float | None = 1e-8,
     seed: int | RandomStream | None = 0,
+    preconditioner: LinearOperator | None = None,
 ) -> KrylovResult:
     """Solve ``A x = b`` for a symmetric operator ``A`` by MINRES.
 
@@ -163,6 +183,31 @@ def minres(
     ``T_(k+1,k)``, whose singular values lie in the spectrum range of ``A``,
     so also for ``cond(A)``; in floating point it is an estimate.
 
+    With a ``preconditioner`` ``P`` (a symmetric positive-definite operator
+    applying ``M^-1``; only ``matvec`` is used) the recurrence is run in the
+    ``P``-inner product [EQ-LINALG-PMR-001]: ``q_1 = r_0 / beta_1``, ``z_1 =
+    P q_1``, ``beta_1 = sqrt(r_0'P r_0)``; ``y = A z_k - alpha_k q_k - beta_k
+    q_(k-1)`` with ``alpha_k = z_k'A z_k``; ``beta_(k+1) = sqrt(y'P y)``,
+    ``q_(k+1) = y / beta_(k+1)``, ``z_(k+1) = P y / beta_(k+1)``; the
+    rotations and ``phibar`` are unchanged and the directions use ``z_k`` in
+    place of ``v_k``. ``residual_norm`` and ``residual_history`` then hold the
+    recursive ``P``-norm ``sqrt(r'P r)`` (the callback receives it too),
+    whereas ``true_residual_norm`` is always the Euclidean ``||b - A x||``.
+    The recursive test is ``sqrt(r'P r) <= tol sqrt(b'P b)``; convergence
+    (``"residual_tolerance"``) is declared only when the true Euclidean
+    residual is at most ``tol ||b||``, otherwise the run continues with a
+    proportionally tightened ``P``-norm gate; if the Krylov space becomes
+    invariant (``beta_(k+1) = 0``) while the true residual still misses the
+    criterion, the stop reason is ``"breakdown"``. A non-positive or
+    non-finite ``y'P y``, ``r_0'P r_0`` or (with ``x_0 != 0`` and ``b != 0``)
+    ``b'P b`` means that ``P`` is not positive definite on
+    the residual: the stop reason is ``"preconditioner_breakdown"``
+    (``converged = False``; it raises with ``raise_on_breakdown``).
+    ``condition_estimate`` then refers to the transformed operator. The run
+    returns a :class:`PreconditionedKrylovResult` with the number of
+    applications of ``P``; ``preconditioner=None`` runs the unchanged code
+    path and reproduces the earlier results bit for bit.
+
     Args:
         operator: Square symmetric operator ``A`` (symmetry is probed, see
             ``symmetry_tolerance``).
@@ -176,18 +221,24 @@ def minres(
             ``tol >= 0`` for the probe of the module docstring (two counted
             products, skipped for ``n = 1``).
         seed: Seed or stream of the two probe vectors.
+        preconditioner: ``None`` (default) or a square SPD operator of the
+            same size applying ``M^-1``. Its symmetry is probed like that of
+            ``operator`` (two products, not counted in the result) unless
+            ``symmetry_tolerance`` is ``None``.
 
     Returns:
-        :class:`KrylovResult` with ``method = "minres"``.
+        :class:`KrylovResult` with ``method = "minres"`` (a
+        :class:`PreconditionedKrylovResult` when a preconditioner is given).
 
     Raises:
         ValueError: If the operator is not square, an argument is invalid,
-            the symmetry probe fails, or ``raise_on_breakdown`` is set and a
-            breakdown occurs.
+            the preconditioner has a different shape, the symmetry probe of
+            the operator or the preconditioner fails, or
+            ``raise_on_breakdown`` is set and a breakdown occurs.
         TypeError: If ``raise_on_breakdown`` is not a bool.
 
     Equation:
-        [EQ-LINALG-KRY-012].
+        [EQ-LINALG-KRY-012], [EQ-LINALG-PMR-001].
 
     References:
         [REF-LANCZOS-1950].
@@ -205,16 +256,33 @@ def minres(
         if max_iterations is None
         else _require_positive_int(max_iterations, "max_iterations")
     )
+    pre: CountingOperator | None = None
+    if preconditioner is not None:
+        pre = CountingOperator(require_operator(preconditioner, name="preconditioner"))
+        if pre.shape != (n, n):
+            raise ValueError("preconditioner must be square of the operator's size")
     if symmetry_tolerance is not None:
         sym_tol = _require_tolerance(symmetry_tolerance, "symmetry_tolerance")
         if n > 1:
             check_operator_symmetry(counted, tolerance=sym_tol, seed=seed)
+            if preconditioner is not None:
+                try:
+                    check_operator_symmetry(
+                        require_operator(preconditioner, name="preconditioner"),
+                        tolerance=sym_tol,
+                        seed=seed,
+                    )
+                except ValueError as error:
+                    raise ValueError(
+                        f"preconditioner is not symmetric: {error}"
+                    ) from error
     x: Sequence[float] = list(x_start)
     nan = math.nan
     bnorm = _norm(b)
     r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
     beta1 = _norm(r)
     residuals = [beta1]
+    applications = None if pre is None else 0
     if beta1 == 0.0:
         return _finish(
             counted,
@@ -230,8 +298,54 @@ def minres(
             residuals=residuals,
             normals=[nan],
             method="minres",
+            preconditioner_applications=applications,
         )
-    v = [value / beta1 for value in r]
+    gate = tol * bnorm
+    if pre is None:
+        v = [value / beta1 for value in r]
+        z = v
+    else:
+        pr = pre.matvec(r)
+        rpr = _dot(r, pr)
+        euclid0 = beta1
+        bnorm_p = 0.0
+        bad: float | None = None
+        where = 0
+        if rpr > 0.0 and math.isfinite(rpr):
+            beta1 = math.sqrt(rpr)
+            if any(x):
+                pb = pre.matvec(b)
+                bpb = _dot(b, pb)
+                if bpb > 0.0 and math.isfinite(bpb):
+                    bnorm_p = math.sqrt(bpb)
+                elif bnorm != 0.0:
+                    bad = bpb
+            else:
+                bnorm_p = beta1
+        else:
+            bad = rpr
+        if bad is not None:
+            _preconditioner_breakdown(bad, where, raise_on_breakdown)
+            return _finish(
+                counted,
+                b,
+                x,
+                iterations=0,
+                reason="preconditioner_breakdown",
+                residual=euclid0,
+                normal=nan,
+                damping=0.0,
+                norm_estimate=nan,
+                condition=nan,
+                residuals=[euclid0],
+                normals=[nan],
+                method="minres",
+                preconditioner_applications=pre.counts.forward,
+            )
+        residuals = [beta1]
+        v = [value / beta1 for value in r]
+        z = [value / beta1 for value in pr]
+        gate = tol * bnorm_p
     v_old = [0.0] * n
     w_1 = [0.0] * n
     w_2 = [0.0] * n
@@ -245,12 +359,25 @@ def minres(
     iterations = 0
     rnorm = beta1
     for k in range(1, limit + 1):
-        y: Sequence[float] = counted.matvec(v)
-        alpha = _dot(v, y)
+        y: Sequence[float] = counted.matvec(z)
+        alpha = _dot(z, y)
         y = _axpy(-alpha, v, y)
         if k > 1:
             y = _axpy(-beta, v_old, y)
-        beta_next = _norm(y)
+        py: Sequence[float] = y
+        if pre is None:
+            beta_next = _norm(y)
+        else:
+            py = pre.matvec(y)
+            ypy = _dot(y, py)
+            if ypy > 0.0 and math.isfinite(ypy):
+                beta_next = math.sqrt(ypy)
+            elif not any(y):
+                beta_next = 0.0
+            else:
+                _preconditioner_breakdown(ypy, k, raise_on_breakdown)
+                reason = "preconditioner_breakdown"
+                break
         # Apply the two previous rotations to column k of T, then form the
         # new rotation that removes beta_(k+1).
         fill = sin_2 * beta
@@ -273,7 +400,7 @@ def minres(
         phibar = -sin_new * phibar
         direction = [
             (vi - delta * a - fill * c) / gamma
-            for vi, a, c in zip(v, w_1, w_2, strict=True)
+            for vi, a, c in zip(z, w_1, w_2, strict=True)
         ]
         x = _axpy(phi, direction, x)
         w_2, w_1 = w_1, direction
@@ -287,18 +414,30 @@ def minres(
         if callback is not None and callback(k, tuple(x), rnorm):
             reason = "callback"
             break
-        if rnorm <= tol * bnorm:
+        if rnorm <= gate:
             reason = "residual_tolerance"
             true_gap = _norm(
                 [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
             )
-            if true_gap > _TRUE_SLACK * tol * bnorm:
-                reason = "true_residual_check"
-            break
+            if pre is None:
+                if true_gap > _TRUE_SLACK * tol * bnorm:
+                    reason = "true_residual_check"
+                break
+            if true_gap <= tol * bnorm:
+                break
+            # The P-norm and the Euclidean norm of the residual differ: keep
+            # iterating with a gate tightened in proportion to the miss.
+            reason = "max_iterations"
+            if beta_next == 0.0:
+                # Invariant Krylov space whose iterate misses the criterion.
+                reason = "breakdown"
+                break
+            gate *= min(0.5, tol * bnorm / true_gap)
         # ``beta_next == 0`` (an invariant Krylov space) gives ``sin_new = 0``
         # and ``rnorm = 0``, so the test above has already stopped the loop.
         v_old = v
         v = [value / beta_next for value in y]
+        z = v if pre is None else [value / beta_next for value in py]
         beta = beta_next
     condition = largest / smallest if smallest < math.inf and smallest > 0.0 else nan
     return _finish(
@@ -315,4 +454,5 @@ def minres(
         residuals=residuals,
         normals=[nan] * len(residuals),
         method="minres",
+        preconditioner_applications=None if pre is None else pre.counts.forward,
     )

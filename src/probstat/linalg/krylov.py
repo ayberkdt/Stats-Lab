@@ -164,8 +164,8 @@ class KrylovResult:
         stop_reason: ``"zero_rhs"``, ``"exact"`` (``b = A x_0`` or ``A'r_0 = 0``
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
             ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
-            ``"preconditioner_breakdown"`` (conjugate gradients with a
-            preconditioner only), ``"true_residual_check"`` (MINRES only: the
+            ``"preconditioner_breakdown"`` (conjugate gradients and MINRES
+            with a preconditioner only), ``"true_residual_check"`` (MINRES only: the
             recursive residual met the tolerance but the true residual did
             not), ``"stagnation"`` (conjugate gradients with
             ``verify_residual`` only) or ``"max_iterations"``.
@@ -173,7 +173,9 @@ class KrylovResult:
             solution); ``False`` for ``"breakdown"``,
             ``"preconditioner_breakdown"``, ``"true_residual_check"``,
             ``"stagnation"`` and ``"max_iterations"``; ``True`` for
-            ``"callback"`` (the caller's rule decided).
+            ``"callback"`` (the caller's rule decided; ``stopped_by_callback``
+            and ``status == "cancelled"`` tell it apart from a residual
+            criterion).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
             except where ``true_residual_norm`` is reported).
         augmented_residual_norm: ``sqrt(||b - A x||^2 + damp^2 ||x||^2)``.
@@ -218,14 +220,59 @@ class KrylovResult:
     damping: float
     method: str
 
+    @property
+    def stopped_by_callback(self) -> bool:
+        """Whether the caller's callback ended the run.
+
+        ``converged`` stays ``True`` for ``"callback"`` (the earlier
+        behaviour, unchanged); this flag tells that no residual criterion of
+        the solver decided. A caller that wants only criterion-based success
+        tests ``converged and not stopped_by_callback``.
+
+        References:
+            [EQ-LINALG-PMR-002]. No mathematical equation is evaluated.
+
+        """
+        return self.stop_reason == "callback"
+
+    @property
+    def status(self) -> str:
+        """Return the specification status of the run.
+
+        ``"converged"`` for the criterion-based reasons (``"zero_rhs"``,
+        ``"exact"``, ``"residual_tolerance"``, ``"normal_tolerance"``);
+        ``"singular"`` for ``"condition_limit"`` (the estimated condition
+        number exceeded the limit; ``converged`` stays ``True`` for it as
+        before, but no residual criterion was met); ``"cancelled"`` for
+        ``"callback"``; ``"max_iterations"``; ``"stagnation"`` for
+        ``"stagnation"``; ``"breakdown"`` for ``"breakdown"``,
+        ``"preconditioner_breakdown"`` and ``"true_residual_check"`` (the
+        recurrence broke down as a source of the solution: the recursive
+        residual met the tolerance but the true one did not). Any other reason
+        maps to
+        ``"unsupported"``, never to success.
+
+        References:
+            [EQ-LINALG-PMR-002]. No mathematical equation is evaluated.
+
+        """
+        reason = self.stop_reason
+        if (
+            reason in _CONVERGED_REASONS
+            and reason != "callback"
+            and reason != "condition_limit"
+        ):
+            return "converged"
+        return _STATUS_OF_REASON.get(reason, "unsupported")
+
 
 @dataclass(frozen=True, slots=True)
 class PreconditionedKrylovResult(KrylovResult):
-    """A :class:`KrylovResult` of a preconditioned conjugate-gradient run.
+    """A :class:`KrylovResult` of a preconditioned conjugate-gradient or MINRES run.
 
-    :func:`conjugate_gradient` returns this subclass only when a
-    ``preconditioner`` is given; the default call still returns the plain
-    :class:`KrylovResult`, so no existing result changes.
+    :func:`conjugate_gradient` and :func:`probstat.linalg.minres` return this
+    subclass only when a ``preconditioner`` is given; the default call still
+    returns the plain :class:`KrylovResult`, so no existing result changes.
 
     Attributes:
         preconditioner_applications: Number of applications of the
@@ -254,6 +301,17 @@ _CONVERGED_REASONS = frozenset(
         "callback",
     }
 )
+
+_STATUS_OF_REASON = {
+    "callback": "cancelled",
+    "max_iterations": "max_iterations",
+    "stagnation": "stagnation",
+    "true_residual_check": "breakdown",
+    "condition_limit": "singular",
+    "breakdown": "breakdown",
+    "preconditioner_breakdown": "breakdown",
+}
+"""Specification status of the non-converged stop reasons."""
 
 
 def _setup(
@@ -1249,6 +1307,114 @@ def power_iteration(
         v = _scale(1.0 / wnorm, w)
     return SpectralNormEstimate(
         estimate, iterations, converged, change, tuple(v), counted.counts
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class BackwardErrorEstimate:
+    """Normwise backward error of a computed solution, with its provenance.
+
+    Attributes:
+        eta: ``||b - A x|| / (||A|| ||x|| + ||b||)`` with the operator norm
+            of ``operator_norm``. When the denominator is zero, ``0`` if the
+            residual is also zero and ``inf`` otherwise (possible only with a
+            given ``operator_norm`` that is smaller than the true norm).
+        residual_norm: The Euclidean residual ``||b - A x||`` (computed).
+        operator_norm: The ``||A||_2`` that entered the denominator.
+        operator_norm_source: ``"given"`` (the caller supplied it) or
+            ``"estimate"`` (power iteration, a lower bound on ``||A||_2``, so
+            ``eta`` is then an upper-leaning estimate, not a certified bound).
+        solution_norm: ``||x||``.
+        data_norm: ``||b||``.
+        counts: Forward and transpose applications made by the call.
+
+    References:
+        [EQ-LINALG-PMR-002].
+
+    """
+
+    eta: float
+    residual_norm: float
+    operator_norm: float
+    operator_norm_source: str
+    solution_norm: float
+    data_norm: float
+    counts: OperatorCounts
+
+
+def normwise_backward_error(
+    operator: LinearOperator,
+    data: Sequence[float],
+    solution: Sequence[float],
+    *,
+    operator_norm: float | None = None,
+    norm_iterations: int = 100,
+    norm_tolerance: float = 1e-8,
+    seed: int | RandomStream | None = 0,
+) -> BackwardErrorEstimate:
+    """Return ``eta = ||b - A x|| / (||A|| ||x|| + ||b||)`` for a computed ``x``.
+
+    The residual is computed from the operator (one counted forward
+    product), not taken from a solver recurrence. ``||A||_2`` is either given
+    or ESTIMATED by :func:`power_iteration`; the estimate is a lower bound, so
+    the returned ``eta`` is an estimate that leans high, never a certified
+    bound, and ``operator_norm_source`` says which case applies. A small
+    ``eta`` says that ``x`` solves a nearby system exactly; it does not say
+    that ``x`` is close to the solution of an ill-conditioned system.
+
+    Args:
+        operator: ``A``.
+        data: ``b``.
+        solution: The computed ``x``.
+        operator_norm: Finite ``||A||_2 >= 0`` if known (skips the estimate).
+        norm_iterations: Iteration cap of the power iteration.
+        norm_tolerance: Relative-change tolerance of the power iteration.
+        seed: Seed or stream of the power-iteration start.
+
+    Returns:
+        :class:`BackwardErrorEstimate`.
+
+    Raises:
+        ValueError: If the operator is empty, a vector has the wrong length
+            or is non-finite, or ``operator_norm`` is invalid.
+
+    Equation:
+        [EQ-LINALG-PMR-002].
+
+    References:
+        [EQ-LINALG-PMR-002].
+
+    """
+    counted, b, x = _setup(operator, data, solution)
+    x_norm = _norm(x)
+    b_norm = _norm(b)
+    ax = counted.matvec(x)
+    residual = _norm([bi - ai for bi, ai in zip(b, ax, strict=True)])
+    if operator_norm is None:
+        estimate = power_iteration(
+            counted,
+            max_iterations=norm_iterations,
+            tolerance=norm_tolerance,
+            seed=seed,
+        )
+        a_norm = estimate.estimate
+        source = "estimate"
+    else:
+        a_norm = _require_tolerance(operator_norm, "operator_norm")
+        source = "given"
+    denominator = a_norm * x_norm + b_norm
+    if denominator == 0.0:
+        eta = 0.0 if residual == 0.0 else math.inf
+    else:
+        eta = residual / denominator
+    return BackwardErrorEstimate(
+        eta=eta,
+        residual_norm=residual,
+        operator_norm=a_norm,
+        operator_norm_source=source,
+        solution_norm=x_norm,
+        data_norm=b_norm,
+        counts=counted.counts,
     )
 
 
