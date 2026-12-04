@@ -1616,6 +1616,14 @@ from .polynomial import (
     PolynomialCalibration,
     polynomial_calibration,
 )
+from .positive_cubature import (
+    PositiveCubatureMoments,
+    PositiveRule,
+    positive_cubature_expectation,
+    positive_cubature_transform,
+    positive_gaussian_rule,
+    positive_rule_min_support,
+)
 from .posix_time_zone import (
     LocalInstant,
     LocalResolution,
@@ -3444,6 +3452,12 @@ __all__ = [
     "NinthDegreeRule",
     "cubature9_expectation",
     "cubature9_transform",
+    "PositiveCubatureMoments",
+    "PositiveRule",
+    "positive_cubature_expectation",
+    "positive_cubature_transform",
+    "positive_gaussian_rule",
+    "positive_rule_min_support",
     "ninth_degree_rule",
     "solve_ninth_degree_rule",
     "cubature7_kalman_filter",

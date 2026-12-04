@@ -9280,3 +9280,49 @@ law. The extraction garbles some symbols; the proofs, the real-data examples
 and the appendix tables were not read. The works the paper cites (Meng and
 Rubin 1992, Rubin 2004, Li et al. 1991, Barnard and Rubin 1999) were not read
 for this entry.
+
+## REF-KUPERBERG-2006
+
+Greg Kuperberg. "Numerical Cubature Using Error-Correcting Codes." *SIAM
+Journal on Numerical Analysis* 44, 897-907, 2006 (volume and pages from
+secondary citations, not checked). arXiv:math/0402047.
+The PDF could not be extracted; the HTML rendering of arXiv version 2
+(<https://arxiv.org/html/math/0402047v2>) was read through a summarizing
+tool, so the wording was not read verbatim. Cited for Theorem III.1 (cubature
+of degree five with `2^k + 2 n` points for the sphere, the Gaussian measure on
+`R^n` and the ball, `k` given by ranges of `n` from extended BCH codes) and
+for the construction of restricting an equal-weight product or orbit to a
+linear code whose dual distance exceeds the degree. Its asymptotic statements
+for higher degree were not checked.
+
+## REF-VICTOIR-2004
+
+Nicolas Victoir. "Asymmetric Cubature Formulae with Few Points in High
+Dimension for Symmetric Measures." *SIAM Journal on Numerical Analysis* 42,
+209-227, 2004 (volume and pages from secondary citations). Not read: the publisher page refused access and no open
+copy was found. Cited only as the origin, according to the abstract of
+[REF-KUPERBERG-2006] and to later abstracts, of replacing the orbits of a
+symmetric rule by orthogonal arrays; its constructions and point counts were
+not compared.
+
+## REF-HINRICHS-NOVAK-2007
+
+Aicke Hinrichs and Erich Novak. "Cubature Formulas for Symmetric Measures in
+Higher Dimensions with Few Points." *Mathematics of Computation* 76, 2007
+(issue and pages not checked). arXiv:math/0509101 (version 2, 2006). Read from the text
+extraction of the arXiv PDF: page 1, equation (1), quoting Möller's lower
+bounds `n^2 + n + 1` (degree five) and `(n^3 + 3 n^2 + 8 n) / 3` (degree
+seven) for centrally symmetric weights, and page 3, equation (8), quoting the
+degree-five Gaussian rule of Lu and Darmofal with `n^2 + 3 n + 3` points.
+Möller's and Lu and Darmofal's papers were not read.
+
+## REF-BAJNOK-2007
+
+Béla Bajnok. "Orbits of the Hyperoctahedral Group as Euclidean Designs."
+*Journal of Algebraic Combinatorics* 25 (4), 375-397, 2007,
+doi:10.1007/s10801-006-0042-3 (journal details from a search record).
+Preprint arXiv:2406.04023. The HTML rendering of the preprint was read through
+a summarizing tool, not verbatim; the journal version was not read. Cited for
+Theorem 3: for unions of the orbits of `e_1 + ... + e_k` on concentric spheres
+(surface measure, constant weight per layer), two orbits form a 5-design if
+and only if `k_1 < (n + 2) / 3 < k_2`.
