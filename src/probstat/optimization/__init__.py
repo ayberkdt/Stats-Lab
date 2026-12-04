@@ -96,6 +96,19 @@ from .finite_differences import (
     forward_gradient,
 )
 from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
+from .manifolds import (
+    EuclideanSpace,
+    HessianManifold,
+    Manifold,
+    ProductManifold,
+    RetractionCheck,
+    SpecialOrthogonal3,
+    Sphere,
+    Stiefel,
+    TransportManifold,
+    check_retraction,
+    require_manifold,
+)
 from .multistart import multi_start
 from .nelder_mead import minimize_nelder_mead
 from .nonlinear_least_squares import gauss_newton_covariance, least_squares
@@ -134,6 +147,14 @@ from .results import (
     OptimizationResult,
     RootResult,
 )
+from .riemannian import (
+    GradientCheck,
+    RiemannianResult,
+    check_gradient,
+    riemannian_conjugate_gradient,
+    riemannian_hessian_eigenvalues,
+    riemannian_steepest_descent,
+)
 from .root_finding import brent_root
 from .stochastic import AdamResult, adam_minimize
 from .trust_region import (
@@ -150,6 +171,23 @@ __all__ = [
     "derivative_product_callbacks",
     "jacobian_operator",
     "operator_least_squares",
+    "EuclideanSpace",
+    "GradientCheck",
+    "HessianManifold",
+    "Manifold",
+    "ProductManifold",
+    "RetractionCheck",
+    "RiemannianResult",
+    "SpecialOrthogonal3",
+    "Sphere",
+    "Stiefel",
+    "TransportManifold",
+    "check_gradient",
+    "check_retraction",
+    "require_manifold",
+    "riemannian_conjugate_gradient",
+    "riemannian_hessian_eigenvalues",
+    "riemannian_steepest_descent",
     "SteihaugResult",
     "TrustRegionIteration",
     "TrustRegionResult",
