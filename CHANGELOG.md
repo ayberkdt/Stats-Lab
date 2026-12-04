@@ -2307,6 +2307,42 @@ the mathematics re-derived.
   Laplace expected information gain) and `workflow.InverseStudy` (one
   seeded, counted Markdown report from spectrum to posterior comparison).
 
+### Added (formal verification, ADR-0119, ADR-0140, ADR-0291, ADR-0319, ADR-0334)
+
+- **Lean 4 proofs of decision-record claims** (`formal/`, Lean and Mathlib
+  v4.33.1). `formal/README.md` lists the files.
+  `docs/research/formal-verification/README.md` states for every claim
+  whether it is proved in Lean, on paper or only numerically, and records a
+  literature check of 2026-12-04. The proofs cover:
+  - the reduction theorem and the 20- and 21-point degree-9 rules of the
+    plane (ADR-0319);
+  - the excess of the inverse-Wishart gain (ADR-0291);
+  - the order-theoretic core of the unique maximum disc probability
+    (ADR-0140);
+  - the betting confidence sequence, e-BH and the PPI weight (ADR-0119);
+  - the derivative of a quantile (ADR-0334).
+
+  `formal/AxiomAudit.lean` prints the axioms of every main theorem: only
+  `propext`, `Classical.choice` and `Quot.sound`.
+- **Minimum size of fully symmetric positive Gaussian rules of degree 4
+  and 5** (`formal/StatsLabFormal/PositiveRuleSymmetric.lean`, `card_ge`).
+  - *Theorem.* Let `d ≥ 3`. A rule with non-negative weights that is exact
+    for the fourth moments of `N(0, I_d)`, and whose node set is closed under
+    sign changes and permutations of coordinates, has at least `2^d + 2d`
+    nodes. The weights need not be invariant.
+  - *The bound is attained.* Stroud's `E_n^{r²}: 5-3` rule, which is also the
+    fourth-order conjugate unscented transform CUT4-G, has exactly `2^d + 2d`
+    nodes. It is therefore the smallest such rule.
+  - *For sigma-point filters.* A fully symmetric set of degree 4 or 5 with
+    fewer than `2^d + 2d` points must have a negative weight. The
+    `2d² + 1`-point rule, for example, has one for every `d > 4`.
+  - *Checks.* `formal/scripts/check_symmetric_minimal.py` checks the
+    attaining rule symbolically, and numerically to `1.3e−15` for
+    `d = 3..10`.
+  - *Novelty.* The bound was not found in the literature read. The research
+    note (§C3b) lists the sources it did not read, so the bound is not
+    claimed as new.
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0364)
 
 - **Independent acceptance fixtures** (ADR-0342).
