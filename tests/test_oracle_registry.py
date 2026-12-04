@@ -104,7 +104,7 @@ class StoredRegistryTest(unittest.TestCase):
         self.assertEqual(text.replace("\r\n", "\n"), gen.render_markdown(STORED))
 
     def test_fifteen_acceptance_fixtures_and_the_data_fixtures(self) -> None:
-        """AF-01 to AF-15 and the eight stored-data fixtures are registered."""
+        """AF-01 to AF-15 and the nine stored-data fixtures are registered."""
         ids = [e["id"] for e in STORED["entries"]]
         self.assertEqual(ids[:15], [f"AF-{i:02d}" for i in range(1, 16)])
         self.assertEqual(
@@ -112,6 +112,7 @@ class StoredRegistryTest(unittest.TestCase):
             [
                 "TAIL-DIST-01",
                 "TAIL-QUANT-01",
+                "TAIL-DITHER-01",
                 "BATCH-GAUSS-01",
                 "RPARITY-01",
                 "CALIB-SC-01",
@@ -329,7 +330,7 @@ class DetectionTest(unittest.TestCase):
             for e in STORED["entries"]
             if e["producer"]["imports_probstat"] is False
         ]
-        self.assertEqual(len(independent), 13)
+        self.assertEqual(len(independent), 14)
         for identifier in independent:
             entry = _entry(identifier)
             self.assertEqual(gen.check_producer(ROOT, entry), [], identifier)

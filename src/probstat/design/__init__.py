@@ -1010,6 +1010,7 @@ from .quantized_tails import (
     censored_log_likelihood,
     code_log_bin_mass,
     log_bin_mass,
+    quantizer_log_bin_mass,
     truncated_log_likelihood,
 )
 from .run_order import (
@@ -1967,6 +1968,7 @@ __all__ = [
     "censored_log_likelihood",
     "code_log_bin_mass",
     "log_bin_mass",
+    "quantizer_log_bin_mass",
     "truncated_log_likelihood",
     "ImportanceEigEstimate",
     "ImportanceReductionRow",
