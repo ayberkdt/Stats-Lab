@@ -34,9 +34,11 @@ Main entry points:
         ``weighted_adjoint``.
     ``DiagonalCovariance``, ``DenseCovariance``, ``BlockDiagonalCovariance``:
         covariance factors with whitening, solves and log-determinants.
-    ``cgls``, ``lsqr``, ``lsmr``, ``conjugate_gradient``: matrix-free
-        Krylov solvers; ``power_iteration``, ``lanczos_eigenpairs``,
-        ``hutchinson_trace``, ``stochastic_lanczos_logdet`` and
+    ``cgls``, ``lsqr``, ``lsmr``, ``conjugate_gradient``, ``minres``:
+        matrix-free Krylov solvers (``conjugate_gradient`` takes an optional
+        preconditioner; ``jacobi_preconditioner`` and
+        ``block_jacobi_preconditioner`` build one); ``power_iteration``,
+        ``lanczos_eigenpairs``, ``hutchinson_trace``, ``stochastic_lanczos_logdet`` and
         ``randomized_svd`` for spectra, traces and log-determinants.
 
 Assumptions:
@@ -150,6 +152,7 @@ from .dense import (
 from .krylov import (
     KrylovResult,
     LanczosResult,
+    PreconditionedKrylovResult,
     RandomizedSVD,
     SpectralNormEstimate,
     TraceEstimate,
@@ -162,6 +165,7 @@ from .krylov import (
     power_iteration,
     randomized_svd,
 )
+from .minres import check_operator_symmetry, minres
 from .operators import (
     AdjointTestResult,
     BlockDiagonalOperator,
@@ -193,6 +197,13 @@ from .operators import (
     require_operator,
     weighted_adjoint,
 )
+from .preconditioners import (
+    BlockJacobiPreconditioner,
+    JacobiPreconditioner,
+    PreconditionerSetupCost,
+    block_jacobi_preconditioner,
+    jacobi_preconditioner,
+)
 from .qr import DEFAULT_RANK_TOLERANCE, HouseholderQR, householder_qr
 from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
@@ -222,6 +233,7 @@ __all__ = [
     "HStackOperator",
     "IdentityOperator",
     "KrylovResult",
+    "PreconditionedKrylovResult",
     "LanczosResult",
     "LowRankPlusDiagonalCovariance",
     "LinearOperator",
@@ -236,6 +248,9 @@ __all__ = [
     "SumOperator",
     "SymmetricPositiveDefinite",
     "LogDetEstimate",
+    "BlockJacobiPreconditioner",
+    "JacobiPreconditioner",
+    "PreconditionerSetupCost",
     "TraceEstimate",
     "TransposedOperator",
     "VStackOperator",
@@ -245,6 +260,10 @@ __all__ = [
     "apply_transpose",
     "cgls",
     "conjugate_gradient",
+    "minres",
+    "check_operator_symmetry",
+    "block_jacobi_preconditioner",
+    "jacobi_preconditioner",
     "hutchinson_trace",
     "stochastic_lanczos_logdet",
     "is_covariance_factor",
