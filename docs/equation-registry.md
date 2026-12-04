@@ -12408,6 +12408,67 @@ in `z` with gradient `(dF/dx)(dx/dz)`.
   `optimization.minimize_nelder_mead`, `optimization.multi_start`.
 - Source: [REF-JAMES-ROOS-1975].
 
+### EQ-OPT-LBFGS-001 — Limited-memory BFGS two-loop recursion
+
+For pairs `(s_i, y_i)`, `rho_i = 1/(y_i's_i)`, `i = k-m, ..., k-1`, start with
+`q = g`; for `i = k-1` down to `k-m`: `a_i = rho_i s_i'q`, `q = q - a_i y_i`;
+set `r = gamma q`; for `i = k-m` up to `k-1`: `b = rho_i y_i'r`,
+`r = r + s_i (a_i - b)`. Then `r = H_k g` for the BFGS matrix built from
+`gamma I` and the stored pairs, and the search direction is `-r`.
+
+- Domain: `y_i's_i > 0` for every stored pair; `gamma > 0`.
+- Meaning: applies the inverse-Hessian approximation of EQ-OPT-BFGS-001 in
+  `O(n m)` operations and `O(n m)` memory without forming an `n x n` matrix.
+  Classical, not read; the equality with the dense update is checked in
+  exact rational arithmetic by `tests/test_lbfgs_box.py`.
+- Code: `optimization.two_loop_direction`, `optimization.minimize_lbfgs`.
+- Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] (classical, not read).
+
+### EQ-OPT-LBFGS-002 — Curvature safeguard by skipping or damping
+
+A pair `(s, y)` is stored when `s'y > 1e-10 ||s|| ||y||`. Otherwise it is
+dropped (`skip`) or `y` is replaced by `r = theta y + (1 - theta) s/gamma`,
+`theta = 0.8 s'Bs / (s'Bs - s'y)`, `B = I/gamma`, `s'Bs = s's/gamma`
+(`damp`).
+
+- Domain: `s != 0`, `gamma > 0`; damping is tried only when the plain test
+  fails. It needs `s'Bs - s'y > 0` and `theta` in `[0, 1]`; otherwise (for
+  example a tiny positive `s'y` with a large `gamma`) the pair is skipped
+  and counted.
+- Meaning: keeps every stored curvature positive, hence the implied matrix
+  positive definite. Derived here: `s'r = theta s'y + (1 - theta) s'Bs`, which
+  equals `0.2 s'Bs` for the stated `theta` (checked in exact fractions by
+  `tests/test_lbfgs_box.py`). The damping form is the one used for BFGS in
+  constrained optimization (classical, not read); the choice of `B = I/gamma`
+  in place of the current limited-memory matrix is this module's own
+  simplification.
+- Code: `optimization.minimize_lbfgs`.
+- Source: derived here; [REF-NOCEDAL-WRIGHT-2006, Section 6.1] for the update
+  that needs `s'y > 0`.
+
+### EQ-OPT-BOX-002 — Projected-gradient residual and box KKT conditions
+
+`G_t(x) = (x - P(x - t g)) / t`, `P` the componentwise clip to `[l, u]`. For
+`min f(x)` on `l <= x <= u` with `L = f - lambda'(x - l) - mu'(u - x)`,
+`lambda, mu >= 0`, the KKT conditions are `g_i = lambda_i - mu_i`,
+`lambda_i (x_i - l_i) = 0`, `mu_i (u_i - x_i) = 0`: `g_i = 0` for a free
+coordinate, `g_i >= 0` at a lower bound, `g_i <= 0` at an upper bound.
+
+- Domain: `l <= u`, `x` inside the box, `t > 0`.
+- Meaning: in exact arithmetic `G_t(x) = 0` exactly at the KKT points for
+  every `t > 0` (derived here, coordinatewise: the clip moves coordinate `i` exactly when it
+  is interior with `g_i != 0`, or at a lower (upper) bound with `g_i < 0`
+  (`g_i > 0`)); a raw gradient norm is not an optimality measure on a bound.
+  On a fixed coordinate `l_i = u_i` the residual is identically zero. The
+  literal difference loses the gradient when `t |g_i|` is below half an ulp of
+  `x_i`, so the code evaluates each component without it: `(x_i - l_i)/t` if
+  `x_i - t g_i <= l_i`, `(x_i - u_i)/t` if `x_i - t g_i >= u_i`, else `g_i`.
+- Code: `optimization.projected_gradient_residual`,
+  `optimization.box_kkt_report`, `optimization.minimize_box_projected`.
+- Source: derived here; [REF-BECK-TEBOULLE-2009] for the gradient mapping
+  (see EQ-OPT-PROX-007); [REF-NOCEDAL-WRIGHT-2006, Section 12.3] for the KKT
+  system (classical, not read).
+
 ### EQ-NUM-BETA-002 — Large-shape gamma series for the incomplete beta
 
 With `w = -log(1 - t)`, `N = L + (s - 1)/2` and
