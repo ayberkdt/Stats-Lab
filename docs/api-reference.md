@@ -376,7 +376,7 @@ Dependency-free optimization, root finding, and numerical differentiation.
 | `central_hessian` | function | Approximate a symmetric Hessian by second-order central differences. |
 | `central_jacobian` | function | Approximate the Jacobian of a vector function by central differences. |
 | `check_gradient` | function | *experimental.* Compare ``<grad f, v>`` with the central difference along the retraction. |
-| `check_retraction` | function | *experimental.* Test ``R_x(0) = x``, ``R_x(t v)`` on the manifold and ``DR_x(0) = id``. |
+| `check_retraction` | function | *experimental.* Test ``R_x(0) = x``, ``R_x(t u)`` on the manifold and ``DR_x(0) = id``. |
 | `EuclideanSpace` | class | *experimental.* The flat space ``R^n`` with the Euclidean metric. |
 | `fista` | function | Minimise ``f(x) + g(x)`` by FISTA with backtracking and optional restart. |
 | `forward_gradient` | function | Approximate a gradient by forward differences with backward fallback. |

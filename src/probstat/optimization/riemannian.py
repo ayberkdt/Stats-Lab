@@ -28,9 +28,13 @@ Common pitfalls:
     - ``converged`` means the tangent gradient norm met its absolute tolerance;
       a saddle point or maximum also meets it (a start exactly at a
       stationary point stops at iteration zero).
-    - The conjugate gradient uses an Armijo-only line search, so the
+    - The conjugate gradient uses the Armijo search followed by one
+      quadratic-interpolation trial, not a strong-Wolfe search, so the
       convergence theory that needs strong Wolfe steps does not apply; the
-      descent reset keeps every direction a descent direction.
+      descent reset keeps every direction a descent direction. Without the
+      interpolation trial it needed 440 iterations against 241 for steepest
+      descent on a 60-dimensional Rayleigh quotient (tolerance 1e-7), because
+      conjugacy needs a nearly exact line search.
     - The projection transport is a vector transport, not parallel transport.
     - The counts of ``objective_evaluations`` include rejected trial points.
     - The Armijo test compares function values, which cannot resolve a
@@ -67,6 +71,7 @@ _STATUS_BY_REASON = {
     "gradient": "converged",
     "max_iterations": "max_iterations",
     "line_search": "stagnation",
+    "nonfinite_objective": "nonfinite",
     "step": "stagnation",
     "nonfinite": "nonfinite",
 }
@@ -85,17 +90,20 @@ class RiemannianResult:
         converged: ``True`` only for ``stop_reason == "gradient"``: a
             first-order stationary point, not a proven minimum.
         status: ``"converged"``, ``"max_iterations"``, ``"stagnation"`` or
-            ``"nonfinite"``.
+            ``"nonfinite"`` (non-finite gradient, or an objective that was not
+            finite at any trial of the last search).
         stop_reason: ``"gradient"``, ``"max_iterations"``, ``"line_search"``
             (no Armijo step found), ``"step"`` (accepted step below the step
-            tolerance) or ``"nonfinite"`` (non-finite gradient).
+            tolerance), ``"nonfinite_objective"`` (every trial of the last
+            search had a non-finite value) or ``"nonfinite"`` (non-finite
+            gradient).
         algorithm: ``"steepest_descent"``, ``"conjugate_gradient_pr_plus"`` or
             ``"conjugate_gradient_fr"``.
         objective_evaluations: Calls of the objective, rejected trials included.
         gradient_evaluations: Calls of the gradient.
         retractions: Retractions evaluated (successful or not).
-        retraction_failures: Trial steps lost to a failed retraction or a
-            non-finite objective.
+        retraction_failures: Trial steps lost to a retraction that raised.
+        nonfinite_values: Trial steps lost to a non-finite objective value.
         resets: Descent resets of the conjugate gradient to steepest descent.
         restarts: Periodic restarts of the conjugate gradient.
         step_size: Last accepted step ``t`` along the search direction.
@@ -121,6 +129,7 @@ class RiemannianResult:
     gradient_evaluations: int
     retractions: int
     retraction_failures: int
+    nonfinite_values: int
     resets: int
     restarts: int
     step_size: float
@@ -266,7 +275,7 @@ class _Options:
 
 @dataclass(frozen=True, slots=True)
 class _Trial:
-    """Accepted point of a backtracking search with its bookkeeping.
+    """Accepted point of a backtracking search.
 
     References:
         [EQ-OPT-RIEM-005]. No equation is evaluated.
@@ -276,9 +285,22 @@ class _Trial:
     x: Vector
     value: float
     step: float
+
+
+@dataclass(frozen=True, slots=True)
+class _Search:
+    """Outcome and bookkeeping of one backtracking search.
+
+    References:
+        [EQ-OPT-RIEM-005]. No equation is evaluated.
+
+    """
+
+    trial: _Trial | None
     evaluations: int
     retractions: int
-    failures: int
+    retraction_errors: int
+    nonfinite_values: int
 
 
 def _armijo(
@@ -293,40 +315,66 @@ def _armijo(
     sufficient_decrease: float,
     shrink: float,
     max_backtracks: int,
-) -> tuple[_Trial | None, int, int, int]:
+    refine: bool,
+) -> _Search:
     """Backtrack ``t`` until ``f(R_x(t d)) <= f + c t slope`` (plus slack).
 
     The slack ``8 eps max(|f|, 1)`` accepts a decrease that rounding cannot
-    resolve, so a nearly converged iterate is not rejected by noise.
+    resolve, so a nearly converged iterate is not rejected by noise. With
+    ``refine`` one more trial is made at the minimizer
+    ``-slope t^2 / (2 (f(t) - f(0) - slope t))`` of the quadratic through the
+    accepted step (made only when the curvature gap exceeds ``64 eps max(|f|, 1)``, kept
+    within a factor 20 of ``t`` and used only when it also
+    satisfies the Armijo test and does not raise the value).
 
     Returns:
-        ``(trial or None, evaluations, retractions, failures)``.
+        The accepted trial or ``None`` and the counts of objective
+        evaluations, retractions, failed retractions and non-finite values.
 
     References:
-        [EQ-OPT-RIEM-005].
+        [EQ-OPT-RIEM-005], [EQ-OPT-RIEM-006].
 
     """
     slack = 8.0 * _EPS * max(abs(fx), 1.0)
     t = first_step
-    evaluations = retractions = failures = 0
+    evaluations = retractions = errors = nonfinite = 0
     for _ in range(max_backtracks + 1):
         retractions += 1
         try:
             candidate = manifold.retract(x, _scale(t, direction))
         except ValueError:
-            failures += 1
+            errors += 1
             t *= shrink
             continue
         value = float(objective(candidate))
         evaluations += 1
         if math.isfinite(value):
             if value <= fx + sufficient_decrease * t * slope + slack:
-                trial = _Trial(candidate, value, t, evaluations, retractions, failures)
-                return trial, evaluations, retractions, failures
+                trial = _Trial(candidate, value, t)
+                if refine:
+                    gap = value - fx - slope * t
+                    if gap > 64.0 * _EPS * max(abs(fx), 1.0) and slope < 0.0:
+                        ts = -slope * t * t / (2.0 * gap)
+                        if 0.05 * t <= ts <= 20.0 * t and abs(ts - t) > 0.05 * t:
+                            retractions += 1
+                            try:
+                                y = manifold.retract(x, _scale(ts, direction))
+                            except ValueError:
+                                errors += 1
+                            else:
+                                fy = float(objective(y))
+                                evaluations += 1
+                                if not math.isfinite(fy):
+                                    nonfinite += 1
+                                elif fy <= value and fy <= (
+                                    fx + sufficient_decrease * ts * slope + slack
+                                ):
+                                    trial = _Trial(y, fy, ts)
+                return _Search(trial, evaluations, retractions, errors, nonfinite)
         else:
-            failures += 1
+            nonfinite += 1
         t *= shrink
-    return None, evaluations, retractions, failures
+    return _Search(None, evaluations, retractions, errors, nonfinite)
 
 
 def _run(
@@ -373,7 +421,8 @@ def _run(
     history = [gn]
     d = _scale(-1.0, g)
     steepest = True
-    iterations = retractions = failures = resets = restarts = 0
+    iterations = retractions = failures = nonfinite_values = 0
+    resets = restarts = 0
     step = 0.0
     prev_value: float | None = None
     prev_step: float | None = None
@@ -402,7 +451,7 @@ def _run(
                 t0 = min(max(-prev_slope * prev_step**2 / (2.0 * gap), lo), hi)
             else:
                 t0 = hi
-        trial, evals, rets, fails = _armijo(
+        search = _armijo(
             mf,
             objective,
             x,
@@ -413,10 +462,13 @@ def _run(
             sufficient_decrease=options.sufficient_decrease,
             shrink=options.shrink,
             max_backtracks=options.max_backtracks,
+            refine=method != "steepest_descent",
         )
-        objective_evaluations += evals
-        retractions += rets
-        failures += fails
+        trial = search.trial
+        objective_evaluations += search.evaluations
+        retractions += search.retractions
+        failures += search.retraction_errors
+        nonfinite_values += search.nonfinite_values
         if trial is None and method != "steepest_descent" and not steepest:
             resets += 1
             d = _scale(-1.0, g)
@@ -424,7 +476,12 @@ def _run(
             since_restart = 0
             continue
         if trial is None:
-            reason = "line_search"
+            all_nonfinite = (
+                search.nonfinite_values > 0
+                and search.nonfinite_values == search.evaluations
+                and search.retraction_errors == 0
+            )
+            reason = "nonfinite_objective" if all_nonfinite else "line_search"
             break
         previous_x, previous_g = x, g
         prev_value, prev_step, prev_slope = fx, trial.step, slope
@@ -475,6 +532,7 @@ def _run(
         "tolerance (second-order condition not checked)",
         "max_iterations": "iteration limit reached",
         "line_search": "no Armijo step found along the search direction",
+        "nonfinite_objective": "the objective was not finite at any trial step",
         "step": "accepted step below the step tolerance before the gradient "
         "tolerance was met",
         "nonfinite": "the gradient became non-finite",
@@ -492,6 +550,7 @@ def _run(
         gradient_evaluations=gradient_evaluations,
         retractions=retractions,
         retraction_failures=failures,
+        nonfinite_values=nonfinite_values,
         resets=resets,
         restarts=restarts,
         step_size=step,
@@ -599,8 +658,10 @@ def riemannian_conjugate_gradient(
     plus) or ``<g_new, g_new> / <g_old, g_old>`` (Fletcher-Reeves). When the
     direction is not a descent direction (``<g, d> >= -1e-8 ||g|| ||d||``) it
     is reset to ``-g`` and counted. The line search is the Armijo backtracking
-    of :func:`riemannian_steepest_descent`; if it fails along a conjugate
-    direction the direction is reset once to ``-g``.
+    of :func:`riemannian_steepest_descent` plus one trial at the minimizer of
+    the quadratic through the accepted step (conjugacy needs a nearly exact
+    search; steepest descent does not use it, being slower with it); if it
+    fails along a conjugate direction the direction is reset once to ``-g``.
 
     Args:
         manifold: Manifold with a vector transport.
@@ -837,6 +898,8 @@ def riemannian_hessian_eigenvalues(
     """
     if not isinstance(manifold, HessianManifold):
         raise TypeError("the manifold has no riemannian_hvp")
+    if hasattr(manifold, "hessian_available") and not manifold.hessian_available():
+        raise TypeError("a component of the product has no riemannian_hvp")
     xv = tuple(x)
     manifold.check_point(xv)
     egrad = as_vector(gradient(xv), name="gradient")

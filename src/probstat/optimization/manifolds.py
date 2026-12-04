@@ -31,7 +31,8 @@ Common pitfalls:
     - The Riemannian Hessian is not the projected Euclidean Hessian; the
       curvature term of ``riemannian_hvp`` is required.
     - On SO(3) the norm of ``R Omega`` in the Frobenius metric is
-      ``sqrt(2)`` times the rotation angle per unit time, not the angle.
+      ``sqrt(2) t`` with ``t = ||(W_32, W_13, W_21)||``, which is the rotation
+      angle only for ``t <= pi``.
     - Roundoff leaves a point off the manifold by about machine epsilon per
       step; ``check_point`` returns that drift.
 
@@ -1098,8 +1099,9 @@ class SpecialOrthogonal3(_EmbeddedBase):
 
     The metric is the Frobenius one, ``<R W1, R W2> = tr(W1' W2)``, which is
     bi-invariant, so ``retract`` (``R expm(W)``, Rodrigues) is the exponential
-    map of this metric. The norm of ``R W`` is ``sqrt(2)`` times the rotation
-    angle of ``expm(W)``.
+    map of this metric. The norm of ``R W`` is ``sqrt(2) t`` with
+    ``t = ||(W_32, W_13, W_21)||``; ``t`` is the rotation angle of ``expm(W)``
+    only for ``t <= pi`` (the angle is ``|((t + pi) mod 2 pi) - pi|``).
 
     Args:
         tolerance: Default tolerance of the checks.
@@ -1234,11 +1236,11 @@ class SpecialOrthogonal3(_EmbeddedBase):
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``R expm(W)`` with ``W = skew(R'V)`` by Rodrigues' formula.
 
-        ``expm(W) = I + sinc(t) W + (1 - cos t)/t^2 W^2`` with ``t`` the
-        rotation angle; both coefficients are evaluated without cancellation,
-        so the result is orthogonal to rounding at ``t`` near 0, ``pi`` and
-        beyond. For tangent ``V`` this is the exponential map of the
-        Frobenius metric.
+        ``expm(W) = I + sinc(t) W + (1 - cos t)/t^2 W^2`` with
+        ``t = ||(W_32, W_13, W_21)||`` (the rotation angle for ``t <= pi``);
+        both coefficients are evaluated without cancellation, so the result
+        is orthogonal to rounding at ``t`` near 0, ``pi`` and beyond. For
+        tangent ``V`` this is the exponential map of the Frobenius metric.
 
         Args:
             x: Rotation matrix, flat.
@@ -1662,6 +1664,18 @@ class ProductManifold:
             out.extend(c.riemannian_hvp(xb, vb, gb, hb))
         return tuple(out)
 
+    def hessian_available(self) -> bool:
+        """Return whether every component provides ``riemannian_hvp``.
+
+        Returns:
+            ``True`` when all components satisfy :class:`HessianManifold`.
+
+        References:
+            [EQ-OPT-RIEM-008]. No mathematical equation is evaluated.
+
+        """
+        return all(isinstance(c, HessianManifold) for c in self._components)
+
     def transport_available(self) -> bool:
         """Return whether every component provides a transport.
 
@@ -1679,18 +1693,23 @@ class ProductManifold:
 class RetractionCheck:
     """Numerical test of the two defining properties of a retraction.
 
+    The scan runs along the unit tangent direction ``u = v / ||v||`` (both
+    properties are homogeneous in ``v``), so a tiny ``v`` cannot hide an error.
+
     Attributes:
         identity_error: ``||R_x(0) - x||``.
         max_point_residual: Largest ``check_point`` residual of the retracted
             points at the scanned steps.
-        errors: ``(t, ||R_x(t v) - (x + t v)||)`` for ``t = 2^-j``.
+        errors: ``(t, ||R_x(t u) - (x + t u)||)`` for ``t = 2^-j``.
         slope: Slope of ``log2(error)`` against ``log2(t)`` over the entries
             above ``1e-14`` (about 2 for a retraction, about 1 when
             ``DR_x(0)`` is not the identity); ``nan`` if fewer than two
             entries qualify.
-        consistent: ``True`` when the identity error and the point residual are
-            within ``tolerance`` and the slope is at least ``1.5`` (or
-            undefined because every error is below ``1e-14``).
+        conclusive: ``False`` when exactly one entry is above ``1e-14`` (no
+            slope, and the errors are not all negligible).
+        consistent: ``True`` only when the check is conclusive, the identity
+            error and the point residual are within ``tolerance`` and either the
+            slope is at least ``1.5`` or every error is at most ``1e-6 t``.
 
     References:
         [EQ-OPT-RIEM-007].
@@ -1701,6 +1720,7 @@ class RetractionCheck:
     max_point_residual: float
     errors: tuple[tuple[float, float], ...]
     slope: float
+    conclusive: bool
     consistent: bool
 
 
@@ -1712,15 +1732,17 @@ def check_retraction(
     exponents: Sequence[int] = (1, 2, 3, 4, 5, 6, 7, 8),
     tolerance: float = 1e-9,
 ) -> RetractionCheck:
-    """Test ``R_x(0) = x``, ``R_x(t v)`` on the manifold and ``DR_x(0) = id``.
+    """Test ``R_x(0) = x``, ``R_x(t u)`` on the manifold and ``DR_x(0) = id``.
 
-    The first-order property is read from the scan ``t = 2^-j``: a retraction
-    has ``||R_x(t v) - x - t v|| = O(t^2)``.
+    The first-order property is read from the scan ``t = 2^-j`` along the unit
+    direction ``u = v / ||v||``: a retraction has
+    ``||R_x(t u) - x - t u|| = O(t^2)``, whereas ``DR_x(0) != id`` gives an
+    error of order ``t``.
 
     Args:
         manifold: Manifold under test.
         x: Point on the manifold.
-        v: Tangent vector at ``x``.
+        v: Nonzero tangent vector at ``x``.
         exponents: The ``j`` of the scan ``t = 2^-j`` (at least two).
         tolerance: Threshold for the identity error and the point residual.
 
@@ -1728,8 +1750,8 @@ def check_retraction(
         The :class:`RetractionCheck` record.
 
     Raises:
-        ValueError: If ``x`` is not a point, ``v`` is not tangent, or fewer
-            than two exponents are given.
+        ValueError: If ``x`` is not a point, ``v`` is not tangent or is zero,
+            or fewer than two exponents are given.
 
     References:
         [EQ-OPT-RIEM-007].
@@ -1742,6 +1764,10 @@ def check_retraction(
     js = tuple(exponents)
     if len(js) < 2:
         raise ValueError("exponents needs at least two entries")
+    length = manifold.norm(xv, vv)
+    if not length > 0.0:
+        raise ValueError("v must be nonzero")
+    uv = tuple(c / length for c in vv)
     zero = tuple(0.0 for _ in vv)
     start = manifold.retract(xv, zero)
     identity_error = math.hypot(*(a - b for a, b in zip(start, xv, strict=True)))
@@ -1749,31 +1775,37 @@ def check_retraction(
     errors: list[tuple[float, float]] = []
     for j in js:
         t = 2.0**-j
-        moved = manifold.retract(xv, tuple(t * c for c in vv))
+        moved = manifold.retract(xv, tuple(t * c for c in uv))
         worst = max(worst, manifold.check_point(moved, tolerance=math.inf))
         gap = math.hypot(
-            *(m - (a + t * c) for m, a, c in zip(moved, xv, vv, strict=True))
+            *(m - (a + t * c) for m, a, c in zip(moved, xv, uv, strict=True))
         )
         errors.append((t, gap))
     usable = [(math.log2(t), math.log2(e)) for t, e in errors if e > 1e-14]
+    slope = math.nan
     if len(usable) >= 2:
         mean_t = math.fsum(u for u, _ in usable) / len(usable)
         mean_e = math.fsum(e for _, e in usable) / len(usable)
         spread = math.fsum((u - mean_t) ** 2 for u, _ in usable)
-        slope = (
-            math.fsum((u - mean_t) * (e - mean_e) for u, e in usable) / spread
-            if spread > 0.0
-            else math.nan
-        )
+        if spread > 0.0:
+            slope = math.fsum((u - mean_t) * (e - mean_e) for u, e in usable) / spread
+    conclusive = len(usable) != 1 and not (len(usable) >= 2 and math.isnan(slope))
+    if not usable:
+        first_order = all(e <= 1e-6 * t for t, e in errors)
     else:
-        slope = math.nan
-    first_order = (not usable) if math.isnan(slope) else slope >= 1.5
-    consistent = identity_error <= tolerance and worst <= tolerance and first_order
+        first_order = not math.isnan(slope) and slope >= 1.5
+    consistent = (
+        conclusive
+        and first_order
+        and identity_error <= tolerance
+        and worst <= tolerance
+    )
     return RetractionCheck(
         identity_error=identity_error,
         max_point_residual=worst,
         errors=tuple(errors),
         slope=slope,
+        conclusive=conclusive,
         consistent=bool(consistent),
     )
 

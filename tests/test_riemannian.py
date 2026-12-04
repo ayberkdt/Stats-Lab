@@ -446,6 +446,76 @@ class StiefelTests(unittest.TestCase):
             )
 
 
+class RetractionCheckSmallStepTests(unittest.TestCase):
+    """check_retraction scans along the unit direction."""
+
+    def test_tiny_step_cannot_hide_a_wrong_differential(self) -> None:
+        """||v|| = 1e-15 with DR = 2 id is flagged; the true retraction passes."""
+        s = Sphere(3)
+        x = (0.0, 0.0, 1.0)
+
+        class Doubled(Sphere):
+            """Mutant: retracts along 2 v."""
+
+            def retract(self, x: Any, v: Any) -> Any:
+                return s.retract(x, [2 * c for c in v])
+
+        for scale in (1.0, 1e-12, 1e-15):
+            v = (scale, 0.0, 0.0)
+            good = check_retraction(s, x, v)
+            bad = check_retraction(Doubled(3), x, v)
+            self.assertTrue(good.consistent and good.conclusive, msg=str(scale))
+            self.assertFalse(bad.consistent, msg=str(scale))
+            self.assertTrue(bad.conclusive)
+            self.assertLess(bad.slope, 1.3)
+
+    def test_zero_vector_is_refused_and_exact_retraction_passes(self) -> None:
+        """Raise for a zero vector; a linear retraction with no error is consistent."""
+        with self.assertRaises(ValueError):
+            check_retraction(Sphere(3), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0))
+        flat = check_retraction(EuclideanSpace(2), (1.0, 2.0), (3.0, 4.0))
+        self.assertTrue(flat.consistent and flat.conclusive)
+
+    def test_single_measurable_error_is_inconclusive(self) -> None:
+        """With one entry above the cut-off no slope exists: not a pass."""
+        s = Sphere(3)
+        x = (0.0, 0.0, 1.0)
+        report = check_retraction(s, x, (1.0, 0.0, 0.0), exponents=(1, 40))
+        self.assertFalse(report.conclusive)
+        self.assertFalse(report.consistent)
+
+
+class HessianAvailabilityTests(unittest.TestCase):
+    """A product with a component lacking riemannian_hvp raises TypeError."""
+
+    def test_product_without_hvp_component(self) -> None:
+        """The documented TypeError is raised, as for the transport."""
+        e = EuclideanSpace(2)
+
+        class NoHvp:
+            """Flat space without a Hessian action."""
+
+            name = "nohvp"
+            ambient_size = 2
+            dimension = 2
+            check_point = e.check_point
+            check_tangent = e.check_tangent
+            inner = e.inner
+            norm = e.norm
+            project_tangent = e.project_tangent
+            retract = e.retract
+            transport = e.transport
+
+        product = ProductManifold(Sphere(3), NoHvp())  # type: ignore[arg-type]
+        self.assertFalse(product.hessian_available())
+        self.assertTrue(ProductManifold(Sphere(3), e).hessian_available())
+        point = (0.0, 0.0, 1.0, 0.0, 0.0)
+        with self.assertRaises(TypeError):
+            riemannian_hessian_eigenvalues(
+                product, point, lambda x: (0.0,) * 5, lambda x, v: (0.0,) * 5
+            )
+
+
 # --- SO(3) --------------------------------------------------------------
 
 
@@ -701,11 +771,15 @@ class MI42SphereRayleighTests(unittest.TestCase):
 
         x0 = random_unit(random.Random(31), n)
         cg = riemannian_conjugate_gradient(s, f, g, x0, gradient_tolerance=1e-7)
-        sd = riemannian_steepest_descent(s, f, g, x0, gradient_tolerance=1e-9)
+        sd = riemannian_steepest_descent(s, f, g, x0, gradient_tolerance=1e-7)
         self.assertTrue(cg.converged and sd.converged)
         self.assertAlmostEqual(cg.value, 1.0, places=12)
         self.assertAlmostEqual(sd.value, 1.0, places=12)
-        self.assertLess(cg.objective_evaluations, 3 * sd.objective_evaluations)
+        # With the interpolation trial the conjugate gradient is clearly ahead
+        # (67 against 241 iterations, 118 against 291 evaluations when written);
+        # without it, 440 iterations and 516 evaluations.
+        self.assertLess(cg.iterations, sd.iterations // 2)
+        self.assertLess(cg.objective_evaluations, sd.objective_evaluations)
 
     def test_reproducible(self) -> None:
         """Two runs agree bit for bit."""
@@ -1107,8 +1181,8 @@ class ResultTests(unittest.TestCase):
                 self.s, rayleigh, lambda x: (math.nan,) * 3, self.x0
             )
 
-    def test_failed_line_search_is_stagnation(self) -> None:
-        """An objective that is NaN away from x0 stops as stagnation with counts."""
+    def test_search_that_fails_on_nonfinite_values_is_nonfinite(self) -> None:
+        """An objective that is NaN away from x0 gives status nonfinite."""
         x0 = self.x0
 
         def f(x: Any) -> float:
@@ -1116,10 +1190,51 @@ class ResultTests(unittest.TestCase):
 
         r = riemannian_steepest_descent(self.s, f, rayleigh_grad, x0, max_backtracks=5)
         self.assertEqual(
-            (r.status, r.stop_reason, r.converged), ("stagnation", "line_search", False)
+            (r.status, r.stop_reason, r.converged),
+            ("nonfinite", "nonfinite_objective", False),
         )
-        self.assertEqual(r.retraction_failures, 6)
+        self.assertEqual((r.retraction_failures, r.nonfinite_values), (0, 6))
         self.assertEqual(r.x, x0)
+
+    def test_search_that_fails_on_retraction_errors_is_stagnation(self) -> None:
+        """A retraction that always raises gives stagnation and its own counter."""
+
+        class Broken(Sphere):
+            """Sphere whose retraction always fails."""
+
+            def retract(self, x: Any, v: Any) -> Any:
+                raise ValueError("no retraction")
+
+        r = riemannian_steepest_descent(
+            Broken(3), rayleigh, rayleigh_grad, self.x0, max_backtracks=5
+        )
+        self.assertEqual((r.status, r.stop_reason), ("stagnation", "line_search"))
+        self.assertEqual((r.retraction_failures, r.nonfinite_values), (6, 0))
+        self.assertEqual(r.objective_evaluations, 1)
+
+    def test_mixed_failures_are_stagnation(self) -> None:
+        """Retraction errors and NaN values together are not reported as nonfinite."""
+        x0 = self.x0
+        s = self.s
+
+        class Fragile(Sphere):
+            """Sphere that refuses long steps."""
+
+            def retract(self, x: Any, v: Any) -> Any:
+                if math.hypot(*v) > 1e-3:
+                    raise ValueError("step too long")
+                return s.retract(x, v)
+
+        r = riemannian_steepest_descent(
+            Fragile(3),
+            lambda x: rayleigh(x) if x == x0 else math.nan,
+            rayleigh_grad,
+            x0,
+            max_backtracks=30,
+        )
+        self.assertEqual(r.status, "stagnation")
+        self.assertGreater(r.retraction_failures, 0)
+        self.assertGreater(r.nonfinite_values, 0)
 
     def test_retraction_failure_is_counted_and_survived(self) -> None:
         """A retraction that raises for long steps shrinks the step."""
@@ -1222,11 +1337,14 @@ class ResultTests(unittest.TestCase):
         self.assertAlmostEqual(fr.value, 1.0, places=12)
         self.assertEqual(fr.algorithm, "conjugate_gradient_fr")
         self.assertEqual(pr.algorithm, "conjugate_gradient_pr_plus")
-        self.assertGreaterEqual(pr.restarts + pr.resets, 0)
+        # restart period = dimension = 19; no descent reset on this problem
+        self.assertEqual(pr.resets, 0)
+        self.assertEqual(pr.restarts, pr.iterations // 19)
+        self.assertGreater(pr.iterations, 19)
         every = riemannian_conjugate_gradient(
             s, f, g, x0, restart_every=1, gradient_tolerance=1e-7
         )
-        self.assertGreater(every.restarts, 0)
+        self.assertEqual(every.restarts, every.iterations)
         self.assertTrue(every.converged)
 
     def test_search_directions_are_tangent_and_values_decrease(self) -> None:
@@ -1274,11 +1392,101 @@ class ResultTests(unittest.TestCase):
                 gradient_tolerance=1e-6,
             )
             self.assertGreater(len(values), 5)
-            rises = [b - a for a, b in pairwise(values) if b > a]
+            rises = [
+                b - a
+                for a, b in pairwise(values)
+                if b - a > 8 * 2.0**-52 * max(abs(a), 1.0)
+            ]
             self.assertEqual(rises, [])
 
-    def test_wrong_transport_mutant_still_descends_but_checker_flags_it(self) -> None:
-        """A transport that returns a non-tangent vector is caught by check_tangent."""
+    def test_beta_formulas_are_pinned_on_the_first_three_directions(self) -> None:
+        """Search directions 1 to 3 equal -g + beta T(d) with hand-built beta.
+
+        At seed 15 the Polak-Ribiere value of the third direction is negative
+        (the plus clips it to zero) and differs from Fletcher-Reeves at every
+        step, so beta = 0, PR without the plus, PR replaced by FR and an
+        inverted FR all change a recorded direction.
+        """
+        n = 6
+        d = tuple(1.0 + 0.7 * i for i in range(n))
+
+        def run(rule: str) -> tuple[list[Any], list[Any], Any]:
+            events: list[tuple[str, tuple[float, ...]]] = []
+
+            class Spy(Sphere):
+                """Sphere that logs every retraction argument."""
+
+                def retract(self, x: Any, v: Any) -> Any:
+                    events.append(("r", tuple(v)))
+                    return super().retract(x, v)
+
+            def g(x: Any) -> tuple[float, ...]:
+                events.append(("g", tuple(x)))
+                return tuple(2 * a * c for a, c in zip(d, x, strict=True))
+
+            def f(x: Any) -> float:
+                return sum(a * c * c for a, c in zip(d, x, strict=True))
+
+            result = riemannian_conjugate_gradient(
+                Spy(n),
+                f,
+                g,
+                random_unit(random.Random(15), n),
+                beta_rule=rule,
+                max_iterations=4,
+            )
+            points = [e[1] for e in events if e[0] == "g"]
+            first_trials: list[tuple[float, ...]] = []
+            fresh = False
+            for kind, vec in events:
+                if kind == "g":
+                    fresh = True
+                elif fresh:
+                    first_trials.append(vec)
+                    fresh = False
+            return points, first_trials, result
+
+        def dot(a: Any, b: Any) -> float:
+            return math.fsum(p * q for p, q in zip(a, b, strict=True))
+
+        def project(x: Any, z: Any) -> list[float]:
+            c = dot(x, z)
+            return [zi - c * xi for xi, zi in zip(x, z, strict=True)]
+
+        for rule in ("polak_ribiere_plus", "fletcher_reeves"):
+            points, trials, result = run(rule)
+            self.assertEqual((result.resets, result.restarts), (0, 0))
+            self.assertGreaterEqual(len(trials), 4)
+            grads = [
+                project(x, [2 * a * c for a, c in zip(d, x, strict=True)])
+                for x in points
+            ]
+            direction = [-c for c in grads[0]]
+            seen_negative = False
+            for k in range(1, 4):
+                x_new = points[k]
+                old_g = project(x_new, grads[k - 1])
+                old_d = project(x_new, direction)
+                den = dot(grads[k - 1], grads[k - 1])
+                fr = dot(grads[k], grads[k]) / den
+                diff = [a - b for a, b in zip(grads[k], old_g, strict=True)]
+                pr_raw = dot(grads[k], diff) / den
+                self.assertNotAlmostEqual(fr, pr_raw, places=3)
+                seen_negative |= pr_raw < 0.0
+                beta = fr if rule == "fletcher_reeves" else max(0.0, pr_raw)
+                direction = [
+                    -a + beta * b for a, b in zip(grads[k], old_d, strict=True)
+                ]
+                got = trials[k]
+                cosine = dot(got, direction) / math.sqrt(
+                    dot(got, got) * dot(direction, direction)
+                )
+                self.assertAlmostEqual(cosine, 1.0, places=12, msg=f"{rule} k={k}")
+            if rule == "polak_ribiere_plus":
+                self.assertTrue(seen_negative)
+
+    def test_projection_transport_is_tangent_and_raw_vector_is_not(self) -> None:
+        """The transport lands in T_y; the untransported vector is refused there."""
         s = Sphere(4)
         rng = random.Random(51)
         x, y = random_unit(rng, 4), random_unit(rng, 4)

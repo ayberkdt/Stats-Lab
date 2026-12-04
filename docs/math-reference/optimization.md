@@ -121,7 +121,7 @@ first order `s (f(x + s h) - f(x)) / h` when `x + 2 s h` also fails.
 `Pi_R(Z) = R skew(R'Z)`; `R_R(V) = R expm(W)`, `W = skew(R'V)`, `expm(W) = I + (sin t / t) W + ((1 - cos t) / t^2) W^2` with `t = ||(W_32, W_13, W_21)||` and `(1 - cos t)/t^2 = sinc(t/2)^2 / 2`.
 
 - Domain: `R'R = I`, `det R = 1`; `R'V` skew for tangent `V`; dimension 3.
-- Meaning: the Frobenius metric on `SO(3)` is bi-invariant, so `R expm(W)` is the exponential map of that metric (geodesics through `R` are the cosets of one-parameter subgroups; classical, not read). Both coefficients have no cancellation at `t` near 0, `pi` or beyond, and the angle of `R expm(W)` is `t` modulo `2 pi`. The norm of `R W` is `sqrt(2) t`. Coordinates by unit quaternions are not used: `q` and `-q` give one rotation.
+- Meaning: the Frobenius metric on `SO(3)` is bi-invariant, so `R expm(W)` is the exponential map of that metric (geodesics through `R` are the cosets of one-parameter subgroups; classical, not read). Both coefficients have no cancellation at `t` near 0, `pi` or beyond, and `t` is the rotation angle of `expm(W)` only for `t <= pi` (the angle is `|((t + pi) mod 2 pi) - pi|`). The norm of `R W` is `sqrt(2) t` in every case. Coordinates by unit quaternions are not used: `q` and `-q` give one rotation.
 - Code: `optimization.manifolds.SpecialOrthogonal3`.
 - Source: Rodrigues' formula, classical, not read; the half-angle form of the second coefficient is derived here (`1 - cos t = 2 sin^2(t/2)`).
 - Registry: [EQ-OPT-RIEM-003](../equation-registry.md#eq-opt-riem-003--so3-projection-and-rodrigues-exponential-retraction)
@@ -141,7 +141,7 @@ first order `s (f(x + s h) - f(x)) / h` when `x + 2 s h` also fails.
 `e(t) = ||R_x(t v) - x - t v|| = O(t^2)`, slope of `log2 e` against `log2 t` about 2; `(f(R_x(t v)) - f(R_x(-t v))) / (2 t) = <grad f(x), v>_x + O(t^2)`.
 
 - Domain: `v` tangent at `x`; smooth `f`; `t = 2^-j`.
-- Meaning: a retraction has `R_x(0) = x` and `D R_x(0) = id`; if `D R_x(0) = 2 id` the slope drops to about 1 and the quotient converges to `2 <grad f, v>`. Both checks read these properties from a scan and report the table, not a pass or fail on one step.
+- Meaning: a retraction has `R_x(0) = x` and `D R_x(0) = id`; if `D R_x(0) = 2 id` the slope drops to about 1 and the quotient converges to `2 <grad f, v>`. Both checks read these properties from a scan and report the table, not a pass or fail on one step; the retraction scan runs along the unit direction `v/||v||`, so a tiny `v` cannot hide an error, and a scan with a single measurable error is reported as inconclusive.
 - Code: `optimization.manifolds.check_retraction`, `optimization.riemannian.check_gradient`.
 - Source: derived here (Taylor expansion of `t -> R_x(t v)`).
 - Registry: [EQ-OPT-RIEM-007](../equation-registry.md#eq-opt-riem-007--retraction-and-gradient-checks)
@@ -404,7 +404,7 @@ iteration limit, are reported as not converged.
 `d_{k+1} = -g_{k+1} + beta_{k+1} T_k(d_k)`, `beta^{PR+} = max(0, <g_{k+1}, g_{k+1} - T_k g_k> / <g_k, g_k>)`, `beta^{FR} = <g_{k+1}, g_{k+1}> / <g_k, g_k>`; reset `d = -g` when `<g, d> >= -1e-8 ||g|| ||d||`; `T_k(w) = Pi_{x_{k+1}}(w)`.
 
 - Domain: embedded manifolds; the transport is a vector transport by projection, not parallel transport.
-- Meaning: transport brings the old gradient and direction into the new tangent space before they enter `beta` and `d`. The Armijo-only line search carries no strong-Wolfe guarantee; the descent reset keeps every direction a descent direction; a periodic restart every `dim` steps is the default.
+- Meaning: transport brings the old gradient and direction into the new tangent space before they enter `beta` and `d`. The Armijo test is followed by one quadratic-interpolation trial (the minimizer of the quadratic through `f(0)`, the slope and the accepted step, within a factor 20 of it, taken only if it also satisfies the Armijo test and does not raise the value), which restores a nearly exact line search; there is still no strong-Wolfe guarantee; the descent reset keeps every direction a descent direction; a periodic restart every `dim` steps is the default.
 - Code: `optimization.riemannian.riemannian_conjugate_gradient`.
 - Source: [REF-NOCEDAL-WRIGHT-2006] for the Euclidean updates; the transported form is classical, not read.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.

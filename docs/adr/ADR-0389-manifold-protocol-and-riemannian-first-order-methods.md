@@ -50,8 +50,10 @@ package `__init__`).
    length mismatch is refused).
 4. **What is a retraction and what is the exponential map.** Every `retract`
    satisfies `R_x(0) = x` and `DR_x(0) = id` (checked by `check_retraction`
-   from a scan `t = 2^-j`: identity error, point residual and the slope of the
-   error `||R_x(tv) - x - tv||`, about 2). The sphere and Stiefel retractions
+   from a scan `t = 2^-j` along the unit direction `v/||v||`, so that a tiny `v`
+   cannot hide an error: identity error, point residual and the slope of the
+   error `||R_x(tu) - x - tu||`, about 2; a scan with a single measurable error
+   is reported `conclusive=False`, never as a pass). The sphere and Stiefel retractions
    are not exponential maps (the test shows the sphere one differs from
    `x cos|v| + v sin|v|/|v|` by more than 0.1 at `|v| = 1`). On SO(3) the
    Frobenius metric is bi-invariant, so `R expm(W)` is the exponential map of
@@ -80,12 +82,18 @@ package `__init__`).
    or Fletcher-Reeves; `<g, d> >= -1e-8 ||g|| ||d||` resets `d = -g` (counted in
    `resets`); a periodic restart every `dim` steps (`restarts`); when the
    search fails along a conjugate direction it is reset once to `-g`. The line
-   search is the Armijo backtracking above, so the theory that needs strong
-   Wolfe steps is not claimed.
+   search is the Armijo backtracking above followed by one trial at the
+   minimizer of the quadratic through `f(0)`, the slope and the accepted step
+   (within a factor 20 of it, only when the curvature gap exceeds
+   `64 eps max(|f|, 1)`, kept only if it satisfies Armijo and does not raise the
+   value). Steepest descent does not use the extra trial. No strong-Wolfe
+   theory is claimed.
 8. **Result** `RiemannianResult` follows `TrustRegionResult` (`x`, `value`,
    `gradient_norm`, `iterations`, `converged`, `stop_reason`, counts) and adds
    `status` from the common status vocabulary (`converged`, `max_iterations`,
-   `stagnation`, `nonfinite`), `retractions`, `retraction_failures`, `resets`,
+   `stagnation`, `nonfinite`), `retractions`, `retraction_failures` (retractions
+   that raised), `nonfinite_values` (trial values that were not finite),
+   `resets`,
    `restarts`, `point_residual` (drift off the manifold), the gradient-norm
    history and `as_optimization_result()`, the existing `OptimizationResult`.
    `converged` means only that the tangent gradient norm met its absolute
@@ -95,7 +103,12 @@ package `__init__`).
 9. **Refusals.** A start off the manifold, a non-finite value or gradient at
    the start, an invalid option, a manifold without the protocol, a conjugate
    gradient on a manifold without `transport`. A non-finite gradient later in
-   the run gives `status="nonfinite"`, never success.
+   the run gives `status="nonfinite"`, never success. A search whose every trial
+   had a non-finite objective value (and no retraction error) stops with
+   `status="nonfinite"`, `stop_reason="nonfinite_objective"`; any other failed
+   search is `stagnation` / `line_search`. `riemannian_hessian_eigenvalues`
+   raises `TypeError` for a manifold, or a product with a component, that has no
+   `riemannian_hvp` (`ProductManifold.hessian_available`).
 
 ## Consequences
 
@@ -109,11 +122,21 @@ package `__init__`).
   "strict" minimum statements must be read modulo that symmetry.
 - A function-value Armijo test cannot resolve decreases below rounding noise.
   Gradient tolerances near or below `sqrt(eps)` for `|f|` of order one may end
-  as `max_iterations` (the conjugate gradient is the more sensitive: with
-  tolerance `1e-9` it did not converge on a 60-dimensional Rayleigh quotient
-  within 1000 iterations while steepest descent did in 425). The result does
-  not claim convergence it did not meet. The tests use `1e-7` for the
-  conjugate gradient.
+  as `max_iterations`. The result does not claim convergence it did not meet.
+- Conjugate gradient and the line search. With the Armijo search alone the
+  conjugate gradient was worse than steepest descent on a 60-dimensional
+  Rayleigh quotient (tolerance `1e-7`: 440 iterations, 516 evaluations against
+  241 and 291; tolerance `1e-9`: no convergence in 1000 iterations against
+  425). The beta formulas, the transport and the reset logic are pinned by a
+  test and are not the cause; conjugacy needs a nearly exact line search and an
+  Armijo step is only accurate to a factor of about two. One
+  quadratic-interpolation trial after the accepted step (conjugate gradient
+  only) gives, on the same problem, 59 / 105 (tolerance `1e-6`), 75 / 122
+  (`1e-7`) and 189 / 236 (`1e-9`) iterations / evaluations against 150 / 200,
+  241 / 291 and 425 / 475 for steepest descent, and 35 / 56 against 53 / 75 on
+  a 30-dimensional Euclidean quadratic (`1e-7`). The same trial slows steepest
+  descent (391 iterations at `1e-7` in a trial run), which is why it is not
+  used there.
 - Retraction coefficients written naively (`(1 - cos t)/t^2`) also pass the
   absolute tests, because their error is multiplied by `t^2`; the half-angle
   form is kept for relative accuracy of the coefficient, not because a test
@@ -129,14 +152,15 @@ package `__init__`).
 
 Commands run at the repository root (base 63c6e0a5), `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_riemannian.py`: 55 passed, 1 skipped (the slow
+- `python -m pytest tests/test_riemannian.py`: 62 passed, 1 skipped (the slow
   tier, `PROBSTAT_SLOW=1`, a conjugate-gradient run on a sphere with n = 10^5,
   passed in 103 s when enabled). Under Python 3.11.15, `python -m unittest
-  test_riemannian`: 56 tests, OK (skipped=1).
+  test_riemannian`: 63 tests, OK (skipped=1).
 - `python -m pytest tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py tests/test_api_reference.py
   tests/test_math_reference.py tests/test_oracle_registry.py`: 83 passed, 7749
-  subtests passed. `ruff check` and `ruff format --check` on the two modules and
+  subtests passed; after the review fixes the same command without the oracle
+  registry: 24 passed, 7728 subtests passed. `ruff check` and `ruff format --check` on the two modules and
   the test file, and `mypy --strict` on the two modules: clean.
 - MI-42, run from `(0.5, 0.6, 0.7)/norm`: steepest descent converges in 12
   iterations (15 objective evaluations), conjugate gradient in 24 (32), both to
