@@ -1,0 +1,1241 @@
+"""A small primal-dual barrier Newton method for nonlinear programs.
+
+:func:`minimize_interior_point` solves ``min f(x)`` subject to ``c(x) = 0``,
+``g(x) <= 0`` and ``l <= x <= u`` (a :class:`NonlinearProblem`, one sign
+convention ``L = f + lambda'c + nu'g``, ``nu >= 0``) by the method of
+primal-dual barrier Newton steps on the slack form ``g(x) + s = 0``, ``s > 0``,
+``nu > 0`` [EQ-OPT-NLP-002]. It is a reference method: dense, small and
+auditable, not a replacement for a production solver.
+
+One iteration at the current ``(x, s, lambda, nu)`` and barrier parameter
+``mu``:
+
+1. the residuals ``r_d = grad f + Jc'lambda + Jg'nu``, ``r_c = c``,
+   ``r_g = g + s`` and ``r_mu = S nu - mu e``;
+2. elimination of ``ds`` and ``d nu`` leaves the symmetric system
+   ``[W + Jg' Sigma Jg + delta I, Jc'; Jc, -gamma I] [dx; dlambda] = [-r_d -
+   Jg'(nu g + mu e)/s; -r_c]`` with ``Sigma = diag(nu / s)`` and ``W`` the exact
+   Lagrangian Hessian. It is factored by
+   :func:`probstat.linalg.symmetric_indefinite_factorization`; the inertia must
+   be ``(n, m, 0)`` (positive definite on the null space of ``Jc``, full
+   rank). If it is not, ``gamma`` and then ``delta`` are raised (by the rule
+   documented in ``_factor_step``) and EVERY shift is recorded per iteration
+   and in the diagnostics [EQ-OPT-NLP-002];
+3. ``ds = -r_g - Jg dx`` and ``d nu = -(r_mu + nu ds) / s``;
+4. fraction to the boundary: ``alpha_p`` is the largest step in ``(0, 1]``
+   with ``s + alpha ds >= (1 - tau) s``, ``alpha_d`` the same for ``nu``,
+   ``tau = max(0.99, 1 - mu)``;
+5. a backtracking line search on the l1 merit function
+   ``phi = f - mu sum log s + rho (||c||_1 + ||g + s||_1)`` with the Armijo
+   test against the model ``D = grad f' dx - mu sum ds / s - rho theta_dec``
+   (``theta_dec`` the decrease of the linearised violation, an upper bound of
+   the true directional derivative), and ``rho`` raised until ``D <= -0.1 rho
+   theta_dec`` [EQ-OPT-NLP-003]. A trial whose objective or constraints raise a
+   domain error or are not finite is REJECTED like a trial with too little
+   decrease, and the last valid state is kept; ``lambda`` moves with
+   ``alpha_p``, ``nu`` with ``alpha_d``, and ``nu`` is kept within a factor
+   ``1e10`` of ``mu / s``. If the line search fails once, ``nu`` is reset to
+   ``mu / s`` (counted) and the step is recomputed; a second failure stops
+   with ``"stagnation"``.
+
+The barrier parameter is decreased monotonically (``mu <- max(tol / 10,
+min(0.2 mu, mu^1.5))``) whenever the scaled barrier residual is at most ``10
+mu``. The start need not be feasible: ``s`` starts at ``max(-g, floor)`` and the
+violation is part of the merit. CONVERGENCE IS DECIDED ONLY ON THE ORIGINAL KKT
+residual (stationarity, ``||c||``, ``[g]_+``, dual sign, ``|nu_i g_i|``) of
+the returned ``(x, lambda, nu)`` within ``tolerance`` in the scaled units of
+:mod:`probstat.optimization.nlp`; the barrier residual is reported but never
+accepted as optimality.
+
+Scope and limits (no claim beyond them): exact Hessian callbacks are required
+(an approximation is never substituted); the globalisation is a merit function
+without a second-order correction or a restoration phase, so the Maratos
+effect and some infeasible starts can end in ``"stagnation"``; a nonconvex
+problem gives a local KKT point, never a global minimizer; an affine system
+declared ``linear`` that fails is searched for a checked Farkas certificate
+(``"infeasible_certified"``), anything else that fails with a stationary
+violation is only ``"suspected_infeasible"`` [EQ-OPT-NLP-004]. The method
+solves the problem it is given: it makes no statement that the solution map
+is differentiable (``NLPDiagnostics.derivative_claim == "none"``).
+
+Common pitfalls:
+    - ``converged`` after a small barrier residual alone would be wrong: at
+      ``mu = 0.1`` the barrier solution of ``min (x-2)^2, x <= 1`` is
+      ``x = 0.952...`` (a root of ``2 x^2 - 6 x + 3.9``), not ``1``.
+    - A start outside ``log``'s domain raises ``"nonfinite"``; a trial outside
+      it is rejected and the step shortened.
+    - A weakly active bound (``nu -> 0`` with ``g -> 0``) converges only at the
+      rate of ``sqrt(mu)`` in the multiplier; the diagnostics list it.
+
+Experimental: the module is a new one and is registered as experimental in
+``probstat.foundations.stability.MODULE_STABILITY``.
+
+References:
+    [EQ-OPT-NLP-001], [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [EQ-OPT-NLP-004],
+    [REF-NOCEDAL-WRIGHT-2006]. The primal-dual barrier method, the
+    fraction-to-boundary rule and the multiplier safeguard are classical and
+    were not read for this work.
+
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from fractions import Fraction
+from typing import Literal
+
+from probstat.linalg.dense import Matrix, Vector, solve_spd, symmetric_eigen
+from probstat.linalg.kkt import (
+    SymmetricIndefiniteFactorization,
+    assemble_kkt_matrix,
+    symmetric_indefinite_factorization,
+)
+from probstat.numerics.variable_scaling import ConstraintScaling
+
+from .nlp import (
+    BarrierRecord,
+    BudgetExhaustedError,
+    CountedProblem,
+    InfeasibilityCertificate,
+    NLPDiagnostics,
+    NLPEvaluationError,
+    NLPKKTResidual,
+    NLPResult,
+    NonlinearProblem,
+    _constraint_scales,
+    _kkt_from_data,
+    check_problem_derivatives,
+)
+
+__all__ = ["minimize_interior_point"]
+
+_EPS = 2.0**-52
+_KAPPA_EPSILON = 10.0
+_KAPPA_SIGMA = 1e10
+_MERIT_ETA = 1e-4
+_MIN_STEP = 1e-10
+_MAX_TRIALS = 60
+
+
+class _Breakdown(Exception):
+    """The reduced system could not be given the right inertia.
+
+    References:
+        [EQ-OPT-NLP-002]. No equation is evaluated.
+
+    """
+
+
+def _dot(a: Sequence[float], b: Sequence[float]) -> float:
+    """Return the compensated inner product.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+    """
+    return math.fsum(u * v for u, v in zip(a, b, strict=True))
+
+
+def _matvec(rows: Matrix, v: Sequence[float]) -> Vector:
+    """Return ``J v``.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+    """
+    return tuple(_dot(r, v) for r in rows)
+
+
+def _rmatvec(rows: Matrix, w: Sequence[float], n: int) -> Vector:
+    """Return ``J' w`` for ``J`` with ``n`` columns.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+    """
+    return tuple(
+        math.fsum(rows[i][j] * w[i] for i in range(len(rows))) for j in range(n)
+    )
+
+
+def _norm1(values: Sequence[float]) -> float:
+    """Return the one-norm with compensated sums.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+    """
+    return math.fsum(abs(v) for v in values)
+
+
+def _norm_inf(values: Sequence[float]) -> float:
+    """Return the maximum norm (zero for an empty sequence).
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
+
+    """
+    return max((abs(v) for v in values), default=0.0)
+
+
+def _scale_rows(rows: Matrix, scales: Sequence[float]) -> Matrix:
+    """Return the rows multiplied by their scales.
+
+    References:
+        [EQ-OPT-NLP-001]. No equation is evaluated.
+
+    """
+    return tuple(tuple(t * v for v in r) for t, r in zip(scales, rows, strict=True))
+
+
+def _bound_step(values: Sequence[float], steps: Sequence[float], tau: float) -> float:
+    """Return the largest ``a`` in ``(0, 1]`` with ``v + a d >= (1 - tau) v``.
+
+    References:
+        [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+    """
+    alpha = 1.0
+    for v, d in zip(values, steps, strict=True):
+        if d < 0.0:
+            alpha = min(alpha, -tau * v / d)
+    return alpha
+
+
+class _State:
+    """The evaluation of the problem at one accepted point.
+
+    References:
+        [EQ-OPT-NLP-002]. No equation is evaluated.
+
+    """
+
+    def __init__(
+        self,
+        x: Vector,
+        f: float,
+        grad: Vector,
+        c: Vector,
+        jc: Matrix,
+        g: Vector,
+        jg: Matrix,
+    ) -> None:
+        """Store the unscaled values at ``x``.
+
+        References:
+            [EQ-OPT-NLP-002]. No equation is evaluated.
+
+        """
+        self.x, self.f, self.grad = x, f, grad
+        self.c, self.jc, self.g, self.jg = c, jc, g, jg
+
+
+def _evaluate_values(
+    counted: CountedProblem, x: Vector
+) -> tuple[float, Vector, Vector]:
+    """Evaluate ``f``, ``c`` and the stacked ``g`` at ``x``.
+
+    Raises:
+        NLPEvaluationError: Outside the domain or non-finite.
+
+    References:
+        [EQ-OPT-NLP-002]. No equation is evaluated.
+
+    """
+    return (
+        counted.objective(x),
+        counted.equality_values(x),
+        counted.inequality_values(x),
+    )
+
+
+def _evaluate_all(
+    counted: CountedProblem,
+    x: Vector,
+    values: tuple[float, Vector, Vector] | None = None,
+) -> _State:
+    """Evaluate values (unless given), gradient and Jacobians at ``x``.
+
+    Raises:
+        NLPEvaluationError: Outside the domain or non-finite.
+
+    References:
+        [EQ-OPT-NLP-002]. No equation is evaluated.
+
+    """
+    f, c, g = _evaluate_values(counted, x) if values is None else values
+    grad = counted.gradient(x)
+    jc = counted.equality_jacobian(x)
+    jg = counted.inequality_jacobian(x)
+    return _State(x, f, grad, c, jc, g, jg)
+
+
+def _factor_step(
+    h_tilde: Matrix,
+    jc: Matrix,
+    n: int,
+    m: int,
+    last_delta: float,
+) -> tuple[SymmetricIndefiniteFactorization, Matrix, float, float]:
+    """Factor the reduced system with the smallest shift tried that works.
+
+    The rule: try ``(delta, gamma) = (0, 0)``. If the inertia is not
+    ``(n, m, 0)``: put ``gamma = 1e-8`` (a rank-deficient ``Jc`` or a zero
+    pivot); if that is not enough raise ``delta`` from ``max(last_delta / 3,
+    1e-4)`` (from ``1e-4`` the first time) by the factor 8 (100 the first
+    time) up to ``1e20``. The shifts that were used are returned and recorded.
+
+    Returns:
+        ``(factorization, matrix, delta, gamma)``.
+
+    Raises:
+        _Breakdown: If no shift up to ``1e20`` gives the inertia.
+
+    References:
+        [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+    """
+    jacobian = jc if m else None
+
+    def attempt(
+        delta: float, gamma: float
+    ) -> tuple[SymmetricIndefiniteFactorization, Matrix]:
+        """Factor ``[H + delta I, Jc'; Jc, -gamma I]``.
+
+        References:
+            [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+        """
+        matrix = assemble_kkt_matrix(
+            h_tilde, jacobian, primal_shift=delta, dual_shift=gamma
+        )
+        return symmetric_indefinite_factorization(matrix), matrix
+
+    def good(fact: SymmetricIndefiniteFactorization) -> bool:
+        """Return whether the inertia is ``(n, m, 0)`` with no dropped column.
+
+        References:
+            [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+        """
+        return fact.inertia == (n, m, 0) and fact.zero_pivots == 0
+
+    fact, matrix = attempt(0.0, 0.0)
+    if good(fact):
+        return fact, matrix, 0.0, 0.0
+    gamma = 1e-8 if m else 0.0
+    delta = 0.0
+    if m:
+        fact, matrix = attempt(0.0, gamma)
+        if good(fact):
+            return fact, matrix, 0.0, gamma
+    delta = max(last_delta / 3.0, 1e-4) if last_delta > 0.0 else 1e-4
+    factor = 100.0 if last_delta == 0.0 else 8.0
+    while delta <= 1e20:
+        fact, matrix = attempt(delta, gamma)
+        if good(fact):
+            return fact, matrix, delta, gamma
+        delta *= factor
+        factor = 8.0
+    raise _Breakdown("no diagonal shift gave the required inertia")
+
+
+def _solve_refined(
+    fact: SymmetricIndefiniteFactorization, matrix: Matrix, rhs: Vector
+) -> Vector:
+    """Solve ``K z = rhs`` with up to three refinement steps.
+
+    References:
+        [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+    """
+    z = fact.solve(rhs)
+    for _ in range(3):
+        residual = tuple(
+            math.fsum([r, *(-a * b for a, b in zip(row, z, strict=True))])
+            for r, row in zip(rhs, matrix, strict=True)
+        )
+        if _norm_inf(residual) <= 8.0 * _EPS * (_norm_inf(rhs) + 1e-300):
+            break
+        step = fact.solve(residual)
+        candidate = tuple(a + b for a, b in zip(z, step, strict=True))
+        new = tuple(
+            math.fsum([r, *(-a * b for a, b in zip(row, candidate, strict=True))])
+            for r, row in zip(rhs, matrix, strict=True)
+        )
+        if _norm_inf(new) >= _norm_inf(residual):
+            break
+        z = candidate
+    return z
+
+
+def _barrier_error(
+    kkt: NLPKKTResidual,
+    c_hat: Vector,
+    g_hat: Vector,
+    s: Vector,
+    nu: Vector,
+    mu: float,
+) -> float:
+    """Return the scaled barrier residual (``s nu - mu`` for complementarity).
+
+    References:
+        [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+    """
+    p = len(s)
+    s_c = max(1.0, _norm1(nu) / (100.0 * p)) if p else 1.0
+    return max(
+        kkt.scaled_stationarity,
+        _norm_inf(c_hat),
+        _norm_inf([a + b for a, b in zip(g_hat, s, strict=True)]),
+        max((abs(a * b - mu) for a, b in zip(s, nu, strict=True)), default=0.0) / s_c,
+    )
+
+
+def _active_diagnostics(
+    state: _State,
+    nu_hat: Vector,
+    te: Vector,
+    ti: Vector,
+    start_norms: Vector,
+    labels: tuple[str, ...],
+    activity_tolerance: float,
+    licq_tolerance: float,
+    events: int,
+    max_delta: float,
+    max_gamma: float,
+    spread: float,
+) -> NLPDiagnostics:
+    """Classify the active rows and measure the rank of their Jacobian.
+
+    References:
+        [EQ-OPT-NLP-001]. No named equation is evaluated.
+
+    """
+    n = len(state.x)
+    g_hat = tuple(t * v for t, v in zip(ti, state.g, strict=True))
+    strong: list[int] = []
+    weak: list[int] = []
+    for i, (g, nu) in enumerate(zip(g_hat, nu_hat, strict=True)):
+        if g >= -activity_tolerance:
+            (strong if nu > activity_tolerance else weak).append(i)
+    rows: list[Vector] = [
+        tuple(t * v for v in r) for t, r in zip(te, state.jc, strict=True)
+    ]
+    rows.extend(tuple(ti[i] * v for v in state.jg[i]) for i in (*strong, *weak))
+    norms = [
+        *start_norms[: len(te)],
+        *(start_norms[len(te) + i] for i in (*strong, *weak)),
+    ]
+    normalised = [
+        tuple(v / (nm if nm > 0.0 else 1.0) for v in r)
+        for r, nm in zip(rows, norms, strict=True)
+    ]
+    k = len(normalised)
+    rank = 0
+    sigma_min = math.inf
+    if k:
+        gram = tuple(
+            tuple(_dot(normalised[i], normalised[j]) for j in range(k))
+            for i in range(k)
+        )
+        eigenvalues, _ = symmetric_eigen(gram)
+        sigmas = [math.sqrt(max(v, 0.0)) for v in eigenvalues]
+        sigma_min = min(sigmas)
+        rank = sum(1 for v in sigmas if v > 1e-8)
+    licq: Literal["holds", "fails", "unknown"] = (
+        "holds" if rank == k and (k == 0 or sigma_min > licq_tolerance) else "fails"
+    )
+    del n
+    return NLPDiagnostics(
+        active_inequalities=tuple(labels[i] for i in strong),
+        weakly_active=tuple(labels[i] for i in weak),
+        strict_complementarity=not weak,
+        active_rank=rank,
+        active_rows=k,
+        active_sigma_min=sigma_min if k else math.nan,
+        licq=licq,
+        row_norm_spread=spread,
+        regularization_events=events,
+        max_primal_shift=max_delta,
+        max_dual_shift=max_gamma,
+    )
+
+
+def _linear_certificate(
+    counted: CountedProblem, start: Vector
+) -> InfeasibilityCertificate | None:
+    """Search for a checked Farkas certificate of an affine system.
+
+    Applies only when every constraint block is declared ``linear`` (and checks
+    the declaration at a second point). The sum of squared violations
+    ``1/2 ||c||^2 + 1/2 ||[g]_+||^2`` is reduced by Gauss-Newton steps on the
+    violated rows; at a stationary point with nonzero violation the violation
+    vector ``y = (c, [g]_+)`` satisfies ``A'y = 0``, ``y_in >= 0`` and
+    ``b'y = ||y||^2 > 0``. ``y`` is scaled by a power of two and verified in
+    exact rational arithmetic on the stored floats, or else by compensated
+    sums (see :class:`InfeasibilityCertificate`). ``None`` means that no
+    certificate was found, not that the system is feasible.
+
+    References:
+        [EQ-OPT-NLP-004]. Classical (Farkas), not read.
+
+    """
+    problem = counted.problem
+    for block in (problem.equality, problem.inequality):
+        if block is not None and not block.linear:
+            return None
+    n = counted.n
+    x0 = tuple(0.0 for _ in range(n))
+    probe = tuple(0.37 + 0.11 * j for j in range(n))
+    try:
+        a_eq = counted.equality_jacobian(x0)
+        b_eq = tuple(v for v in counted.equality_values(x0))
+        a_in = counted.inequality_jacobian(x0)
+        b_in_all = counted.inequality_values(x0)
+        # The bound rows are affine by construction; the user rows were declared.
+        eq_probe = counted.equality_values(probe)
+        in_probe = counted.inequality_values(probe)
+    except NLPEvaluationError:
+        return None
+    for rows, b, values in (
+        (a_eq, b_eq, eq_probe),
+        (a_in, b_in_all, in_probe),
+    ):
+        for i, row in enumerate(rows):
+            model = math.fsum([b[i], *(v * w for v, w in zip(row, probe, strict=True))])
+            if abs(model - values[i]) > 1e-9 * (1.0 + abs(values[i])):
+                return None
+    m, p = len(a_eq), len(a_in)
+    x = list(start) if len(start) == n else list(x0)
+
+    def violations(point: Sequence[float]) -> tuple[list[float], list[float]]:
+        """Return ``(A_eq x + b_eq, A_in x + b_in)``.
+
+        References:
+            [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+        """
+        return (
+            [math.fsum([b_eq[i], _dot(a_eq[i], point)]) for i in range(m)],
+            [math.fsum([b_in_all[i], _dot(a_in[i], point)]) for i in range(p)],
+        )
+
+    def objective(point: Sequence[float]) -> float:
+        """Return ``1/2 ||c||^2 + 1/2 ||[g]_+||^2``.
+
+        References:
+            [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+        """
+        ce, gi = violations(point)
+        return 0.5 * math.fsum(v * v for v in ce) + 0.5 * math.fsum(
+            max(v, 0.0) ** 2 for v in gi
+        )
+
+    for _ in range(400):
+        ce, gi = violations(x)
+        active: list[Vector] = [a_eq[i] for i in range(m)]
+        resid = list(ce)
+        for i in range(p):
+            if gi[i] > 0.0:
+                active.append(a_in[i])
+                resid.append(gi[i])
+        rows = tuple(active)
+        if not rows:
+            return None
+        gradient = _rmatvec(tuple(rows), resid, n)
+        size = max(_norm_inf(resid), 1e-300)
+        if _norm_inf(gradient) <= 1e-14 * size * max(
+            1.0, max(_norm_inf(r) for r in rows)
+        ):
+            break
+        gram = tuple(
+            tuple(
+                math.fsum(rows[k][i] * rows[k][j] for k in range(len(rows)))
+                + (1e-12 if i == j else 0.0)
+                for j in range(n)
+            )
+            for i in range(n)
+        )
+        try:
+            direction = solve_spd(gram, tuple(-v for v in gradient))
+        except ValueError:
+            return None
+        base = objective(x)
+        t = 1.0
+        while t > 1e-12:
+            trial = [a + t * d for a, d in zip(x, direction, strict=True)]
+            if objective(trial) < base:
+                x = trial
+                break
+            t *= 0.5
+        else:
+            break
+    ce, gi = violations(x)
+    y_eq = list(ce)
+    y_in = [max(v, 0.0) for v in gi]
+    top = max(_norm_inf(y_eq), _norm_inf(y_in))
+    if top == 0.0:
+        return None
+    scale = 2.0 ** -math.frexp(top)[1]
+    y_eq = [v * scale for v in y_eq]
+    y_in = [v * scale for v in y_in]
+    return _verify_certificate(a_eq, b_eq, a_in, b_in_all, y_eq, y_in, n)
+
+
+def _violation_is_stationary(
+    counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
+) -> bool:
+    """Return whether the violation has a positive stationary value near ``start``.
+
+    Levenberg-Marquardt steps reduce ``1/2 ||(T c, [T g]_+)||^2`` from the
+    last valid iterate (at most 200 steps). The answer is ``True`` when the
+    value is positive (above ``1e-6`` of the start value or ``1e-12``) and the
+    gradient is below ``1e-6 ||r||`` times ``reference`` (the largest scaled
+    row norm of the Jacobian at the START, so that a Jacobian that has
+    collapsed is not mistaken for a stationary point by its own smallness):
+    a local minimizer of the infeasibility, which suggests but does not prove
+    that the problem is infeasible (another start may be feasible).
+
+    Raises:
+        NLPEvaluationError: If the evaluation fails.
+        BudgetExhaustedError: If the budget is used up.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    n = counted.n
+    x = tuple(start)
+
+    def measure(point: Vector) -> tuple[float, list[Vector], list[float]]:
+        """Return the value, the active rows and the violation vector.
+
+        References:
+            [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+        """
+        c = tuple(
+            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
+        )
+        g = tuple(
+            t * v for t, v in zip(ti, counted.inequality_values(point), strict=True)
+        )
+        jc = _scale_rows(counted.equality_jacobian(point), te)
+        jg = _scale_rows(counted.inequality_jacobian(point), ti)
+        rows = [*jc, *(jg[i] for i, v in enumerate(g) if v > 0.0)]
+        resid = [*c, *(v for v in g if v > 0.0)]
+        return 0.5 * math.fsum(v * v for v in resid), rows, resid
+
+    value, rows, resid = measure(x)
+    initial = value
+    damping = 1e-3
+    for _ in range(200):
+        if not rows:
+            return False
+        gradient = _rmatvec(tuple(rows), resid, n)
+        if _norm_inf(gradient) <= 1e-6 * _norm_inf(resid) * reference:
+            return value > max(1e-6 * initial, 1e-12)
+        gram = tuple(
+            tuple(
+                math.fsum(r[i] * r[j] for r in rows) + (damping if i == j else 0.0)
+                for j in range(n)
+            )
+            for i in range(n)
+        )
+        try:
+            step = solve_spd(gram, tuple(-v for v in gradient))
+        except ValueError:
+            damping *= 10.0
+            continue
+        trial = tuple(a + b for a, b in zip(x, step, strict=True))
+        try:
+            new_value, new_rows, new_resid = measure(trial)
+        except NLPEvaluationError:
+            damping *= 10.0
+            continue
+        if new_value < value:
+            x, value, rows, resid = trial, new_value, new_rows, new_resid
+            damping = max(damping / 3.0, 1e-12)
+        else:
+            damping *= 10.0
+            if damping > 1e12:
+                break
+    return False
+
+
+def _verify_certificate(
+    a_eq: Matrix,
+    b_eq: Vector,
+    a_in: Matrix,
+    b_in: Vector,
+    y_eq: list[float],
+    y_in: list[float],
+    n: int,
+) -> InfeasibilityCertificate | None:
+    """Check ``A'y = 0``, ``y_in >= 0``, ``b'y > 0`` exactly or by compensated sums.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    if any(v < 0.0 for v in y_in):
+        return None
+    rows = [*a_eq, *a_in]
+    offsets = [*b_eq, *b_in]
+    candidates = [[*y_eq, *y_in]]
+    candidates.append(
+        [float(Fraction(v).limit_denominator(10**6)) for v in (*y_eq, *y_in)]
+    )
+    m = len(a_eq)
+    for y in candidates:
+        if any(v < 0.0 for v in y[m:]):
+            continue
+        exact_gap = sum(
+            (Fraction(b) * Fraction(v) for b, v in zip(offsets, y, strict=True)),
+            Fraction(0),
+        )
+        exact_ok = all(
+            sum(
+                (Fraction(rows[i][j]) * Fraction(y[i]) for i in range(len(rows))),
+                Fraction(0),
+            )
+            == 0
+            for j in range(n)
+        )
+        if exact_ok and exact_gap > 0:
+            return InfeasibilityCertificate(
+                equality=tuple(y[:m]),
+                inequality=tuple(y[m:]),
+                gap=float(exact_gap),
+                stationarity=0.0,
+                verification="exact",
+            )
+    y = candidates[0]
+    stationarity = 0.0
+    for j in range(n):
+        terms = [rows[i][j] * y[i] for i in range(len(rows))]
+        total = math.fsum(terms)
+        size = math.fsum(abs(t) for t in terms)
+        if abs(total) > 1e-10 * size:
+            return None
+        stationarity = max(stationarity, abs(total))
+    gap_terms = [b * v for b, v in zip(offsets, y, strict=True)]
+    gap = math.fsum(gap_terms)
+    if not gap > 1e-6 * math.fsum(abs(t) for t in gap_terms):
+        return None
+    return InfeasibilityCertificate(
+        equality=tuple(y[:m]),
+        inequality=tuple(y[m:]),
+        gap=gap,
+        stationarity=stationarity,
+        verification="compensated",
+    )
+
+
+def _empty_result(
+    problem: NonlinearProblem,
+    counted: CountedProblem,
+    x: Vector,
+    status: str,
+    reason: str,
+) -> NLPResult:
+    """Return a result for a start that could not be used.
+
+    References:
+        [EQ-OPT-NLP-001]. No equation is evaluated.
+
+    """
+    n = problem.dimension
+    return NLPResult(
+        x=x,
+        value=math.nan,
+        gradient_norm=math.nan,
+        iterations=0,
+        evaluations=counted.counts.total,
+        converged=False,
+        message=reason,
+        status=status,
+        stop_reason=reason,
+        equality_multipliers=(0.0,) * counted.m,
+        inequality_multipliers=(0.0,) * counted.p_user,
+        lower_multipliers=(0.0,) * n,
+        upper_multipliers=(0.0,) * n,
+        slacks=(),
+        kkt=None,
+        barrier_residual=math.nan,
+        mu=math.nan,
+        counts=counted.counts,
+        accepted_steps=0,
+        rejected_steps=0,
+        dual_resets=0,
+    )
+
+
+def minimize_interior_point(  # noqa: C901 - one auditable loop
+    problem: NonlinearProblem,
+    x0: Sequence[float],
+    *,
+    equality_multipliers0: Sequence[float] | None = None,
+    inequality_multipliers0: Sequence[float] | None = None,
+    tolerance: float = 1e-8,
+    max_iterations: int = 200,
+    mu0: float = 0.1,
+    slack_floor: float = 1e-2,
+    constraint_scaling: Literal["none", "row_norm"] = "none",
+    check_derivatives: bool = False,
+    activity_tolerance: float = 1e-3,
+    licq_tolerance: float = 1e-3,
+) -> NLPResult:
+    """Minimize a :class:`NonlinearProblem` by a primal-dual barrier Newton method.
+
+    See the module text for the iteration. The returned multipliers follow
+    ``L = f + lambda'c + nu'g`` with ``nu >= 0``; ``x``, ``lambda`` and ``nu``
+    are in the units of the problem whatever ``constraint_scaling`` is
+    (the solve in scaled rows is mapped back by ``lambda = T lambda_hat``).
+
+    Args:
+        problem: The problem (exact Hessian callbacks required).
+        x0: Start (may violate the constraints; must be inside the domain of
+            the objective and the constraints).
+        equality_multipliers0: Initial ``lambda`` (default zeros).
+        inequality_multipliers0: Initial ``nu`` of the user rows (default
+            ones; must be positive).
+        tolerance: Bound on every SCALED original KKT component.
+        max_iterations: Maximum number of iterations (accepted or not).
+        mu0: Initial barrier parameter.
+        slack_floor: Smallest initial slack (in scaled row units).
+        constraint_scaling: ``"none"`` (use the block scales of the problem)
+            or ``"row_norm"`` (divide each constraint row by the largest
+            entry of its Jacobian row at the start).
+        check_derivatives: Compare the callbacks with central differences at
+            ``x0`` first and return ``"invalid_structure"`` on a mismatch.
+        activity_tolerance: Threshold of the active-set classification of the
+            diagnostics (scaled units).
+        licq_tolerance: Smallest singular value of the start-normalised active
+            Jacobian that still counts as full rank in the diagnostics.
+
+    Returns:
+        An :class:`NLPResult` with the last valid iterate (never an iterate
+        from a rejected trial).
+
+    Raises:
+        ValueError: On an invalid argument or a wrong callback shape.
+
+    Equation:
+        [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [EQ-OPT-NLP-004].
+
+    References:
+        [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [REF-NOCEDAL-WRIGHT-2006].
+
+    """
+    if not (math.isfinite(tolerance) and tolerance > 0.0):
+        raise ValueError("tolerance must be positive and finite")
+    if isinstance(max_iterations, bool) or not isinstance(max_iterations, int):
+        raise TypeError("max_iterations must be an integer")
+    if max_iterations < 1:
+        raise ValueError("max_iterations must be positive")
+    if not (math.isfinite(mu0) and mu0 > 0.0):
+        raise ValueError("mu0 must be positive and finite")
+    if not (math.isfinite(slack_floor) and slack_floor > 0.0):
+        raise ValueError("slack_floor must be positive and finite")
+    if constraint_scaling not in ("none", "row_norm"):
+        raise ValueError("constraint_scaling must be 'none' or 'row_norm'")
+    n = problem.dimension
+    start = tuple(float(v) for v in x0)
+    if len(start) != n or not all(math.isfinite(v) for v in start):
+        raise ValueError("x0 must be finite with length dimension")
+    counted = CountedProblem(problem)
+    m, p_user, p = counted.m, counted.p_user, counted.p
+    if not problem.has_exact_hessian:
+        return _empty_result(
+            problem, counted, start, "unsupported", "exact Hessian callbacks missing"
+        )
+    lam0 = (
+        (0.0,) * m
+        if equality_multipliers0 is None
+        else tuple(float(v) for v in equality_multipliers0)
+    )
+    nu0 = (
+        (1.0,) * p_user
+        if inequality_multipliers0 is None
+        else tuple(float(v) for v in inequality_multipliers0)
+    )
+    if len(lam0) != m or len(nu0) != p_user:
+        raise ValueError("initial multipliers must match the constraint blocks")
+    if any(not (math.isfinite(v) and v > 0.0) for v in nu0):
+        raise ValueError("initial inequality multipliers must be positive")
+    if check_derivatives:
+        try:
+            check = check_problem_derivatives(problem, start, lam0, nu0)
+        except NLPEvaluationError as error:
+            return _empty_result(problem, counted, start, "nonfinite", str(error))
+        if not check.ok:
+            return _empty_result(
+                problem, counted, start, "invalid_structure", "derivative check failed"
+            )
+
+    try:
+        state = _evaluate_all(counted, start)
+    except NLPEvaluationError as error:
+        return _empty_result(
+            problem, counted, start, "nonfinite", f"start is not evaluable: {error}"
+        )
+    except BudgetExhaustedError:
+        return _empty_result(
+            problem, counted, start, "budget_exhausted", "budget exhausted at the start"
+        )
+
+    # Row scales T (equality, stacked inequality) and the start row norms.
+    te_user, ti_user = _constraint_scales(problem)
+    raw_norms = [
+        *(_norm_inf(r) for r in state.jc),
+        *(_norm_inf(r) for r in state.jg),
+    ]
+    positive = [v for v in raw_norms if v > 0.0]
+    spread = max(positive) / min(positive) if positive else 1.0
+    if constraint_scaling == "row_norm":
+        te = tuple(1.0 / v if v > 0.0 else 1.0 for v in raw_norms[:m])
+        ti = tuple(1.0 / v if v > 0.0 else 1.0 for v in raw_norms[m:])
+    else:
+        te, ti = te_user, ti_user
+    start_norms = tuple(
+        _norm_inf(tuple(t * v for v in r))
+        for t, r in zip((*te, *ti), (*state.jc, *state.jg), strict=True)
+    )
+    labels = (
+        *(f"g[{i}]" for i in range(p_user)),
+        *(f"upper[{j}]" for j in counted.upper_index),
+        *(f"lower[{j}]" for j in counted.lower_index),
+    )
+    scaling_e = ConstraintScaling(te) if m else None
+    scaling_i = ConstraintScaling(ti) if p else None
+    variable_scale = tuple(problem.variable_scale or (1.0,) * n)
+
+    def physical(lam_hat: Vector, nu_hat: Vector) -> tuple[Vector, Vector]:
+        """Map scaled multipliers back: ``lambda = T lambda_hat``.
+
+        References:
+            [EQ-OPT-NLP-001]. No named equation is evaluated.
+
+        """
+        return (
+            scaling_e.multipliers_to_physical(lam_hat) if scaling_e else (),
+            scaling_i.multipliers_to_physical(nu_hat) if scaling_i else (),
+        )
+
+    def kkt_of(st: _State, lam_hat: Vector, nu_hat: Vector) -> NLPKKTResidual:
+        """Return the original KKT residual of the current iterate.
+
+        References:
+            [EQ-OPT-NLP-001]. No named equation is evaluated.
+
+        """
+        lam_p, nu_p = physical(lam_hat, nu_hat)
+        return _kkt_from_data(
+            n=n,
+            gradient=st.grad,
+            equality=st.c,
+            equality_jacobian=st.jc,
+            equality_multipliers=lam_p,
+            inequality=st.g,
+            inequality_jacobian=st.jg,
+            inequality_multipliers=nu_p,
+            equality_scale=te,
+            inequality_scale=ti,
+            variable_scale=variable_scale,
+            objective_scale=problem.objective_scale,
+        )
+
+    # Initial slacks and multipliers in scaled row units.
+    g_hat0 = tuple(t * v for t, v in zip(ti, state.g, strict=True))
+    s = tuple(max(-v, slack_floor) for v in g_hat0)
+    lam = tuple(v / t for v, t in zip(lam0, te, strict=True))
+    nu_user_hat = tuple(v / t for v, t in zip(nu0, ti[:p_user], strict=True))
+    nu = (*nu_user_hat, *((1.0,) * (p - p_user)))
+    mu = mu0
+    mu_min = tolerance / 10.0
+    rho = 1.0
+    last_delta = 0.0
+    history: list[BarrierRecord] = []
+    accepted = rejected = resets = events = 0
+    max_delta = max_gamma = 0.0
+    status = "max_iterations"
+    reason = "iteration limit reached"
+    reset_pending = False
+    kkt = kkt_of(state, lam, nu)
+    barrier = math.inf
+    iteration = 0
+    try:
+        while True:
+            c_hat = tuple(t * v for t, v in zip(te, state.c, strict=True))
+            g_hat = tuple(t * v for t, v in zip(ti, state.g, strict=True))
+            kkt = kkt_of(state, lam, nu)
+            barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+            if kkt.max_scaled <= tolerance:
+                status, reason = "converged", "scaled KKT residual within tolerance"
+                break
+            if iteration >= max_iterations:
+                break
+            while barrier <= _KAPPA_EPSILON * mu and mu > mu_min:
+                mu = max(mu_min, min(0.2 * mu, mu**1.5))
+                barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+            iteration += 1
+            if reset_pending:
+                nu = tuple(mu / v for v in s)
+                resets += 1
+            jc_h = _scale_rows(state.jc, te)
+            jg_h = _scale_rows(state.jg, ti)
+            lam_p, nu_p = physical(lam, nu)
+            try:
+                w = counted.lagrangian_hessian(state.x, lam_p, nu_p[:p_user])
+            except NLPEvaluationError as error:
+                status, reason = "nonfinite", f"Hessian not evaluable: {error}"
+                break
+            asym = max(abs(w[i][j] - w[j][i]) for i in range(n) for j in range(n))
+            if asym > 1e-8 * max(1.0, max(abs(v) for r in w for v in r)):
+                status, reason = "invalid_structure", "Hessian is not symmetric"
+                break
+            sigma = tuple(a / b for a, b in zip(nu, s, strict=True))
+            h_tilde = tuple(
+                tuple(
+                    0.5 * (w[i][j] + w[j][i])
+                    + math.fsum(sigma[k] * jg_h[k][i] * jg_h[k][j] for k in range(p))
+                    for j in range(n)
+                )
+                for i in range(n)
+            )
+            rd = tuple(
+                math.fsum([a, b, c])
+                for a, b, c in zip(
+                    state.grad,
+                    _rmatvec(jc_h, lam, n),
+                    _rmatvec(jg_h, nu, n),
+                    strict=True,
+                )
+            )
+            weights = tuple(
+                (a * b + mu) / c for a, b, c in zip(nu, g_hat, s, strict=True)
+            )
+            correction = _rmatvec(jg_h, weights, n)
+            rhs = (
+                *(-a - b for a, b in zip(rd, correction, strict=True)),
+                *(-v for v in c_hat),
+            )
+            try:
+                fact, matrix, delta, gamma = _factor_step(
+                    h_tilde, jc_h, n, m, last_delta
+                )
+            except _Breakdown as error:
+                status, reason = "singular", str(error)
+                break
+            if delta > 0.0 or gamma > 0.0:
+                events += 1
+                max_delta = max(max_delta, delta)
+                max_gamma = max(max_gamma, gamma)
+            if delta > 0.0:
+                last_delta = delta
+            solution = _solve_refined(fact, matrix, rhs)
+            if not all(math.isfinite(v) for v in solution):
+                status, reason = "nonfinite", "the Newton step is not finite"
+                break
+            dx, dlam = solution[:n], solution[n:]
+            r_g = tuple(a + b for a, b in zip(g_hat, s, strict=True))
+            jg_dx = _matvec(jg_h, dx)
+            ds = tuple(-a - b for a, b in zip(r_g, jg_dx, strict=True))
+            dnu = tuple(
+                -((a * b - mu) + a_nu * c) / a
+                for a, b, a_nu, c in zip(s, nu, nu, ds, strict=True)
+            )
+            tau = max(0.99, 1.0 - mu)
+            alpha_p = _bound_step(s, ds, tau)
+            alpha_d = _bound_step(nu, dnu, tau)
+            # Merit model.
+            theta0 = _norm1(c_hat) + _norm1(r_g)
+            theta_lin = _norm1(
+                tuple(a + b for a, b in zip(c_hat, _matvec(jc_h, dx), strict=True))
+            )
+            # The linearised step removes the whole slack residual r_g as well.
+            theta_dec = _norm1(c_hat) + _norm1(r_g) - theta_lin
+            q = _dot(state.grad, dx) - mu * math.fsum(
+                a / b for a, b in zip(ds, s, strict=True)
+            )
+            if theta_dec > 1e-14 and q > 0.0:
+                rho = max(rho, 1.1 * q / (0.9 * theta_dec))
+            model = q - rho * max(theta_dec, 0.0)
+            phi0 = state.f - mu * math.fsum(math.log(v) for v in s) + rho * theta0
+            noise = 16.0 * _EPS * max(1.0, abs(phi0))
+            alpha = alpha_p
+            trials = 0
+            accepted_state: _State | None = None
+            new_s = s
+            while alpha >= _MIN_STEP and trials < _MAX_TRIALS:
+                trials += 1
+                trial_x = tuple(a + alpha * b for a, b in zip(state.x, dx, strict=True))
+                trial_s = tuple(a + alpha * b for a, b in zip(s, ds, strict=True))
+                try:
+                    values = _evaluate_values(counted, trial_x)
+                except NLPEvaluationError:
+                    rejected += 1
+                    alpha *= 0.5
+                    continue
+                ct = tuple(t * v for t, v in zip(te, values[1], strict=True))
+                gt = tuple(t * v for t, v in zip(ti, values[2], strict=True))
+                theta = _norm1(ct) + _norm1(
+                    tuple(a + b for a, b in zip(gt, trial_s, strict=True))
+                )
+                phi = (
+                    values[0]
+                    - mu * math.fsum(math.log(v) for v in trial_s)
+                    + rho * theta
+                )
+                if phi <= phi0 + _MERIT_ETA * alpha * model + noise:
+                    try:
+                        accepted_state = _evaluate_all(counted, trial_x, values)
+                    except NLPEvaluationError:
+                        rejected += 1
+                        alpha *= 0.5
+                        continue
+                    new_s = trial_s
+                    break
+                rejected += 1
+                alpha *= 0.5
+            if accepted_state is None:
+                history.append(
+                    BarrierRecord(
+                        iteration,
+                        mu,
+                        barrier,
+                        kkt.max_scaled,
+                        state.f,
+                        theta0,
+                        0.0,
+                        0.0,
+                        delta,
+                        gamma,
+                        trials,
+                        False,
+                    )
+                )
+                if reset_pending:
+                    status, reason = (
+                        "stagnation",
+                        "line search failed after a dual reset",
+                    )
+                    break
+                reset_pending = True
+                continue
+            reset_pending = False
+            history.append(
+                BarrierRecord(
+                    iteration,
+                    mu,
+                    barrier,
+                    kkt.max_scaled,
+                    state.f,
+                    theta0,
+                    alpha,
+                    alpha_d,
+                    delta,
+                    gamma,
+                    trials,
+                    True,
+                )
+            )
+            state = accepted_state
+            s = new_s
+            lam = tuple(a + alpha * b for a, b in zip(lam, dlam, strict=True))
+            nu = tuple(
+                min(
+                    max(a + alpha_d * b, mu / (_KAPPA_SIGMA * v)), _KAPPA_SIGMA * mu / v
+                )
+                for a, b, v in zip(nu, dnu, s, strict=True)
+            )
+            accepted += 1
+    except BudgetExhaustedError:
+        status, reason = "budget_exhausted", "evaluation budget exhausted"
+    kkt = kkt_of(state, lam, nu)
+    c_hat = tuple(t * v for t, v in zip(te, state.c, strict=True))
+    g_hat = tuple(t * v for t, v in zip(ti, state.g, strict=True))
+    barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+    if status == "converged" and not (kkt.max_scaled <= tolerance):
+        status, reason = "stagnation", "original KKT residual not within tolerance"
+
+    certificate: InfeasibilityCertificate | None = None
+    infeasibility = max(kkt.scaled_equality, kkt.scaled_inequality)
+    if status in ("max_iterations", "stagnation", "singular", "nonfinite"):
+        try:
+            certificate = _linear_certificate(counted, state.x)
+        except (NLPEvaluationError, BudgetExhaustedError):
+            certificate = None
+        if certificate is not None:
+            status = "infeasible_certified"
+            reason = f"checked Farkas certificate ({certificate.verification})"
+        elif infeasibility > 100.0 * tolerance:
+            try:
+                stationary = _violation_is_stationary(
+                    counted, state.x, te, ti, max(start_norms, default=1.0)
+                )
+            except (NLPEvaluationError, BudgetExhaustedError):
+                stationary = False
+            if stationary:
+                status = "suspected_infeasible"
+                reason = (
+                    "a local minimizer of the violation with positive value was "
+                    "found; no certificate"
+                )
+    lam_p, nu_p = physical(lam, nu)
+    nu_user = nu_p[:p_user]
+    upper = [0.0] * n
+    lower = [0.0] * n
+    ub = p_user
+    for j in counted.upper_index:
+        upper[j] = nu_p[ub]
+        ub += 1
+    for j in counted.lower_index:
+        lower[j] = nu_p[ub]
+        ub += 1
+    diagnostics = _active_diagnostics(
+        state,
+        nu,
+        te,
+        ti,
+        start_norms,
+        labels,
+        activity_tolerance,
+        licq_tolerance,
+        events,
+        max_delta,
+        max_gamma,
+        spread,
+    )
+    return NLPResult(
+        x=state.x,
+        value=state.f,
+        gradient_norm=kkt.stationarity,
+        iterations=accepted,
+        evaluations=counted.counts.total,
+        converged=status == "converged",
+        message=reason,
+        status=status,
+        stop_reason=reason,
+        equality_multipliers=lam_p,
+        inequality_multipliers=nu_user,
+        lower_multipliers=tuple(lower),
+        upper_multipliers=tuple(upper),
+        slacks=tuple(v / t for v, t in zip(s, ti, strict=True)),
+        kkt=kkt,
+        barrier_residual=barrier,
+        mu=mu,
+        counts=counted.counts,
+        accepted_steps=accepted,
+        rejected_steps=rejected,
+        dual_resets=resets,
+        history=tuple(history),
+        diagnostics=diagnostics,
+        certificate=certificate,
+        infeasibility=infeasibility,
+    )
