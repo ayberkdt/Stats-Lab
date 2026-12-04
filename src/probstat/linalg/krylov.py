@@ -26,7 +26,8 @@ are explicit strings; a breakdown or an exhausted budget is never reported as
 convergence. Random probes come from :class:`~probstat.foundations.RandomStream`
 children, so results are reproducible for an integer seed.
 
-Experimental (added in 0.28).
+Stable (added in 0.28): the module carries the label of the ``linalg``
+package in :data:`probstat.foundations.stability.PACKAGE_STABILITY`.
 
 References:
     [REF-HESTENES-STIEFEL-1952], [REF-PAIGE-SAUNDERS-1982],

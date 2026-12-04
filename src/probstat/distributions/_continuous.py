@@ -390,7 +390,9 @@ def standardized_double_double(x: float, mu: float, sigma: float) -> DoubleDoubl
 
     Returns:
         ``(hi, lo)`` with ``hi = fl(fl(x - mu)/sigma)``; ``lo = 0`` when
-        ``|hi| < 0.7`` (where it cannot matter) or ``hi`` is not finite.
+        ``|hi| < 0.7`` (where it cannot matter) or ``hi`` is not finite. A
+        quotient that overflows gives ``hi`` equal to the infinity with the
+        sign of ``x - mu`` and ``lo = 0``.
 
     Equation:
         [EQ-NUM-DD-001], [EQ-DIST-NORM-007].
@@ -401,9 +403,15 @@ def standardized_double_double(x: float, mu: float, sigma: float) -> DoubleDoubl
     """
     difference, difference_low = two_sum(x, -mu)
     high = difference / sigma
-    if abs(high) < _COMPENSATION_START or not math.isfinite(difference_low):
+    if (
+        abs(high) < _COMPENSATION_START
+        or not math.isfinite(difference_low)
+        or not math.isfinite(high)
+    ):
         # |z| < 0.7: Phi is well conditioned (relative condition below 0.5),
         # so the trailing part changes no result by more than half an ulp.
+        # A quotient that overflows is the signed infinity with no trailing
+        # part; the compensation below would turn it into NaN.
         return high, 0.0
     product, error = two_product(high, sigma)
     remainder = ((difference - product) - error) + difference_low

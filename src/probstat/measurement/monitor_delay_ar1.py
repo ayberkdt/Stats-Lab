@@ -479,14 +479,33 @@ def _initial(prob: _Problem, shift: float) -> list[float]:
     return _combine(tens, 0.0, 1.0, prob.size)
 
 
+# Smallest run length the solution may show at a node: the exact function is at
+# least one, and a converged grid reproduces that to about 1e-12 (measured).
+_RUN_LENGTH_FLOOR = 1.0 - 1e-6
+
+
 def _remaining(matrix: list[list[float]]) -> list[float]:
     """Solve ``(I - P) u = 1``.
+
+    The exact mean number of further readings is at least one at every state.
+    A grid too coarse to resolve the statistic gives a Nystroem matrix ``P``
+    whose interpolation weights are no longer a usable approximation of a
+    sub-stochastic kernel; the system may then be solvable and still return a
+    negative or fractional run length. A solution with a node value below one
+    is therefore refused rather than passed on. The check is necessary, not
+    sufficient: a grid can pass it and still be unconverged, which only a
+    refinement sweep shows.
 
     Args:
         matrix: The matrix ``P``.
 
     Returns:
         ``u`` at the node pairs.
+
+    Raises:
+        ValueError: If a node value of ``u`` is below ``1 - 1e-6``, which means
+            the discretisation is too coarse; increase ``n_states``, ``n_z``
+            or ``quad``.
 
     References:
         [EQ-MEAS-QC-051]. Same linear system as [EQ-MEAS-QC-012].
@@ -497,7 +516,13 @@ def _remaining(matrix: list[list[float]]) -> list[float]:
         tuple((1.0 if i == j else 0.0) - matrix[i][j] for j in range(size))
         for i in range(size)
     )
-    return list(lu_solve_probability_scale(system, (1.0,) * size))
+    solution = list(lu_solve_probability_scale(system, (1.0,) * size))
+    if min(solution) < _RUN_LENGTH_FLOOR:
+        raise ValueError(
+            "the grid is too coarse: the discretised chain gives a run length "
+            f"{min(solution):.6g} below one; increase n_states, n_z or quad"
+        )
+    return solution
 
 
 def _apply(matrix: list[list[float]], vec: list[float]) -> list[float]:
