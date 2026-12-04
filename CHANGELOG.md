@@ -2487,13 +2487,15 @@ the mathematics re-derived.
   Cauchy, lognormal, gamma, chi-square, beta, F, Student t, Poisson, binomial
   and negative binomial laws returned `-inf` or kept a few digits
   (`Exponential(1.0).log_sf(1000.0)` was `-inf`, exact -1000;
-  `Poisson(1000.0).log_cdf(0)` was `-inf`). Below a probability of 1e-280 they
+  `Poisson(1000.0).log_cdf(0)` was `-inf`). Below a probability of 1e-314 they
   now evaluate the logarithm directly: cumulative-hazard forms, closed forms,
   and the series and continued fractions of the incomplete gamma and beta
   functions with the prefactor in log space, which also serve the count laws.
-  Above that probability the values are unchanged bit for bit, and where a
-  routine fails, or is not used, the old value is returned. Student t with
-  `nu > 1e7` near the centre keeps the old route. `Exponential.isf(1.0)` and
+  At or above that probability the values are unchanged bit for bit; the
+  threshold lies in the subnormal range because the old value was measured
+  more accurate between the smallest normal double and 1e-314 at some points.
+  Where a routine fails, or is not used, the old value is returned. Student t
+  with `nu > 1e8` near the centre keeps the old route. `Exponential.isf(1.0)` and
   `Rayleigh.isf(1.0)` return `0.0` instead of `-0.0`. The tail-parity data
   covers ten more families (3278 records in 19 families).
 - The protocol digest of the stochastic calibration suite hashed

@@ -234,22 +234,29 @@ Status: verified for the cases listed; partial against the full scope.
 Status: verified for the 19 families of the tail-parity data and the
 large-parameter cases below; the listed limits keep the old value.
 
-- Bitwise: 5049 `log_cdf` and `log_sf` values at probabilities of at least
-  1e-280 are unchanged; an independent review compared 22,712 further random
-  records with the same result (only `isf(1.0)` of the exponential and
-  Rayleigh laws changed sign, as intended).
+- Rule: at or above a probability of 1e-314 the old value bit for bit;
+  below it the log-space route, except where a routine declines or fails.
+  The threshold sits inside the subnormal range because the old value was
+  measured more accurate than the new route between the smallest normal
+  double and 1e-314 at some count-law and Student t points (worst 3.3
+  digits); below 1e-314 the new route was the more accurate one at all 61
+  count-law and 20 Student t points measured.
+- Bitwise: 5877 `log_cdf` and `log_sf` values at probabilities of at least
+  1e-314 are identical for the old and the new code.
 - Tail parity: 173 records were below their declared minimum with the old
   code (103 in the first nine families, 70 in the ten new ones); 4 remain,
   none of them a `log_cdf` or `log_sf` value (Cauchy `log_pdf` at scale
   1e-300; negative binomial (1000, 0.5) `pmf` at 11.7 and 11.8 digits).
-- Large parameters against 50-digit mpmath: Poisson means up to 1e11,
-  binomial `n` up to 1e9, negative binomial `r` from 1 to 1e6: at least 13.8
-  digits; the jump at the switch is at most 3 ulp for the count laws.
-- 37 tests in the two test files; 9 of them fail on the first, rejected
-  version of the change.
-- Not covered: Student t with `nu > 1e7` where `t^2 < 1e-4 nu`, gamma shapes
-  near 1e-300 at small `x`, a gamma rate of 1e300 (12.6 digits, older code),
-  the speed at gamma shape 1e12 (about 0.2 s per call).
+- Large parameters against 50-digit mpmath: Poisson means 1 to 1e11 at least
+  14.6 digits, binomial `n` 1e3 to 1e9 at least 14.97. A tiny `p`, or `p`
+  near one, with a shape in the billions gives 7 to 12 digits in the deep
+  tail.
+- 40 tests in the two test files.
+- Not covered: Student t with `nu > 1e8` where `t^2 < 1e-4 nu`; poor old
+  values between 1e-314 and 1e-280, which are kept (worst 4.64 digits,
+  `NegativeBinomial(5, 1e-12).log_sf(735000000000000)`); gamma shapes near
+  1e-300 at small `x`; a gamma rate of 1e300 (12.6 digits, older code); the
+  speed at gamma shape 1e12 (245 ms per call).
 
 ### Reverse sweep through the fixed-step RK4 flow (ADR-0353)
 

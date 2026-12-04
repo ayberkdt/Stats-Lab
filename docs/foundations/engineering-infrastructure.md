@@ -613,9 +613,14 @@ The coverages quoted above come from
 
 A probability below about 1e-308 is not a double, but its logarithm is: a tail
 mass of 1e-1000 has the logarithm -2302.6. Once the probability computed by
-the ordinary route falls below 1e-280, `log_cdf` and `log_sf` work with
-logarithms from start to end. Above that threshold they return exactly what
-they returned before, bit for bit.
+the ordinary route falls below 1e-314, `log_cdf` and `log_sf` work with
+logarithms from start to end. At or above that threshold they return exactly
+what they returned before, bit for bit. The threshold lies inside the
+subnormal range on purpose. Between the smallest normal double (about
+2.2e-308) and 1e-314 the logarithm of the subnormal probability was measured
+more accurate than the new route at some points of the count laws and of
+Student t with many degrees of freedom. Below 1e-314 the new route was the
+more accurate one at every measured point.
 
 The route depends on the law:
 
@@ -679,15 +684,19 @@ Cauchy(0.0, 1e-300).log_cdf(-1.0)  # -691.92
 Exponential(1.0).isf(1.0)  # 0.0
 ```
 
-The repair leaves a few gaps. Student t with `nu > 1e7` keeps the old route
+The repair leaves a few gaps. Student t with `nu > 1e8` keeps the old route
 where `t^2 < 1e-4 nu`, because the continued fraction loses digits there;
-`StudentT(1e10).log_sf(40.0)` is still minus infinity. A gamma law with a
+`StudentT(1e10).log_sf(40.0)` is still minus infinity. Between 1e-314 and
+about 1e-280 the old value is kept even where it is poor:
+`NegativeBinomial(5, 1e-12).log_sf(735000000000000)` keeps 4.6 digits. The
+same corner (a tiny `p`, or `p` near one, with a shape in the billions) gives
+7 to 12 digits below the threshold. A gamma law with a
 shape near 1e-300 keeps minus infinity at some points. The beta survival
 function with a shape below about 1e-8 already loses digits before the
 threshold is reached: `Beta(1e-20, 1).sf(0.1)` returns 1.1e-16 where the exact
 value is 2.3e-20, so its logarithm is wrong as well. At very large parameters
-the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took between 0.18 and
-0.25 s on one machine.
+the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took about 0.25 s on
+one machine.
 
 ## 12. A reverse sweep through a fixed-step RK4 flow
 
