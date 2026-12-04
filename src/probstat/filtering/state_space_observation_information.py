@@ -222,7 +222,11 @@ def _run_filter(
             try:
                 kalman_filter(model, data[:count])
             except ValueError as inner:
-                if any(key in str(inner) for key in ("positive definite", "fsum")):
+                if "fsum" in str(inner):
+                    raise ValueError(
+                        f"the log-density is not finite (overflow) at step {count}"
+                    ) from inner
+                if "positive definite" in str(inner):
                     raise ValueError(
                         "innovation covariance is not positive definite "
                         f"at step {count}"
