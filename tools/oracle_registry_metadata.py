@@ -57,6 +57,10 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/measurement-quick.json": (
         "benchmark record; no test uses it as an expected value"
     ),
+    "benchmarks/results/qoi_covariance.json": (
+        "performance record (times, operator applications and traced memory); "
+        "no test uses it as an expected value"
+    ),
     "benchmarks/results/quick.json": (
         "benchmark record read by tools/build_presentation_data.py for the "
         "presentation, not as an expected value of a test"
@@ -941,6 +945,70 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         ["design", "inference"],
         "ADR-0360",
         "python benchmarks/sequential_stopping.py --partition validation",
+        NOT_RECORDED,
+    ),
+    _data_entry(
+        "CALIB-TL-01",
+        "Coverage of estimate +/- 2 SE and error against the number of probes "
+        "of the Hutchinson trace and the stochastic Lanczos log-determinant",
+        [
+            {
+                "type": "statistical",
+                "optional": False,
+                "replicated": True,
+            }
+        ],
+        {
+            "file": "benchmarks/trace_logdet.py",
+            "function": None,
+            "language": "python",
+            "imports_probstat": True,
+            "independence": (
+                "The benchmark runs probstat estimators on operators with "
+                "closed-form traces and log-determinants and preregistered "
+                "seeds; it is not independent of probstat code. The consumer "
+                "recomputes the exact values from the eigenvalues, the hits, "
+                "the Wilson limits, the verdicts and the error from the stored "
+                "columns, and reruns replicates of the smallest cases."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_trace_logdet.py",
+                "token": "trace-logdet-validation-summary.json",
+            }
+        ],
+        [
+            {
+                "path": RESULTS + "trace-logdet-validation-summary.json",
+                "role": "validation summary",
+                "counts": {"cases": ["cases"]},
+                "environment": {
+                    "protocol_sha256": ["protocol_sha256"],
+                    "python": ["environment", "python"],
+                    "platform": ["environment", "platform"],
+                },
+            },
+            {
+                "path": RESULTS + "trace-logdet-validation-replicates.json",
+                "role": "validation replicates",
+                "counts": {},
+                "environment": {"protocol_sha256": ["protocol_sha256"]},
+            },
+        ],
+        [
+            {
+                "kind": "statistical verdict",
+                "value": "upper Wilson 95% limit of the coverage below 0.95 "
+                "gives the verdict 'below 0.95' (recomputed from the stored "
+                "columns)",
+                "file": "tests/test_trace_logdet.py",
+                "token": "if upper < 0.95 else",
+            }
+        ],
+        ["linalg"],
+        "ADR-0363",
+        "python benchmarks/trace_logdet.py --partition validation",
         NOT_RECORDED,
     ),
 ]

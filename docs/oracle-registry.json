@@ -401,6 +401,12 @@
             "Af05Tests.test_af_05_score_and_fisher",
             "Af05Tests.test_af_05_unidentifiable_direction_is_not_shrunk"
           ]
+        },
+        {
+          "file": "tests/test_qoi_covariance.py",
+          "tests": [
+            "ExactRouteTest.test_af_05_goal_variances_and_cross_covariance"
+          ]
         }
       ],
       "data_files": [],
@@ -1547,6 +1553,78 @@
       "adr": "ADR-0360",
       "regenerate": "python benchmarks/sequential_stopping.py --partition validation",
       "source_read_level": "not recorded"
+    },
+    {
+      "id": "CALIB-TL-01",
+      "kind": "stored-data",
+      "estimand": "Coverage of estimate +/- 2 SE and error against the number of probes of the Hutchinson trace and the stochastic Lanczos log-determinant",
+      "oracle_type": "statistical",
+      "oracle_types": [
+        {
+          "type": "statistical",
+          "optional": false,
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E4"
+      ],
+      "producer": {
+        "file": "benchmarks/trace_logdet.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "independence": "The benchmark runs probstat estimators on operators with closed-form traces and log-determinants and preregistered seeds; it is not independent of probstat code. The consumer recomputes the exact values from the eigenvalues, the hits, the Wilson limits, the verdicts and the error from the stored columns, and reruns replicates of the smallest cases.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_trace_logdet.py",
+          "token": "trace-logdet-validation-summary.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "benchmarks/results/trace-logdet-validation-summary.json",
+          "role": "validation summary",
+          "sha256_lf": "848bba14b22a30b0d72afa0b5bc7d1c59700520acca21cf2360cbc167d96abeb",
+          "bytes_lf": 29378,
+          "counts": {
+            "cases": 18
+          },
+          "recorded_environment": {
+            "protocol_sha256": "a63170551aa0b04091e45e56dae30d8257a47b3ff701147270d2aa0e0d96d794",
+            "python": "3.12.1",
+            "platform": "Windows-11-10.0.26200-SP0"
+          }
+        },
+        {
+          "path": "benchmarks/results/trace-logdet-validation-replicates.json",
+          "role": "validation replicates",
+          "sha256_lf": "ce676f82902f90a98fe6bfd78e5d8a1e7d7b214568ba91ee1c064641c8c38dcd",
+          "bytes_lf": 399656,
+          "counts": {},
+          "recorded_environment": {
+            "protocol_sha256": "a63170551aa0b04091e45e56dae30d8257a47b3ff701147270d2aa0e0d96d794"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "statistical verdict",
+          "value": "upper Wilson 95% limit of the coverage below 0.95 gives the verdict 'below 0.95' (recomputed from the stored columns)",
+          "file": "tests/test_trace_logdet.py",
+          "token": "if upper < 0.95 else"
+        }
+      ],
+      "packages": [
+        "linalg"
+      ],
+      "adr": "ADR-0363",
+      "regenerate": "python benchmarks/trace_logdet.py --partition validation",
+      "source_read_level": "not recorded"
     }
   ],
   "unregistered_data_files": {
@@ -1555,6 +1633,7 @@
     "benchmarks/results/measurement-full-newer.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/measurement-full.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/measurement-quick.json": "benchmark record; no test uses it as an expected value",
+    "benchmarks/results/qoi_covariance.json": "performance record (times, operator applications and traced memory); no test uses it as an expected value",
     "benchmarks/results/quick.json": "benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test",
     "benchmarks/results/streaming_memory.json": "performance record; no test uses it as an expected value"
   },

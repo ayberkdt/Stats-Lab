@@ -45,7 +45,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Queue item | Status | Evidence or open part |
 |---|---|---|
 | Q00 baseline audit | verified | the baseline section above |
-| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. There is no registry beyond the test modules. |
+| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. A generated registry of 22 fixtures with consumer, digest and producer-import checks, a coverage matrix and mutation checks for three defects is verified (ADR-0364). The `FX-` measurement fixtures are not registered, and no fixture is a published reference. |
 | Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348), and so is the batch Gaussian log density with one factorization (ADR-0358). The two designated benchmark environments are open. |
 | Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). A stochastic Lanczos log-determinant with a separately reported truncation indicator, an audit of the trace estimator and an opt-in true-residual check in conjugate gradients are verified (ADR-0363). Preconditioned, deflated and variance-reduced estimators are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
@@ -595,6 +595,31 @@ specification section.
   `n = 1000`; reorthogonalization in the benchmark sweep. A Lanczos breakdown
   is not raised, since the probe's quadrature is then exact; a negative
   eigenvalue in the invariant subspace is still caught by the Ritz check.
+
+### Oracle registry (ADR-0364)
+
+Status: verified (tooling and tests; no library change).
+
+- Covered: AF-01 to AF-15 and seven stored-data fixtures (`CALIB-TL-01`, the
+  trace and log-determinant records of ADR-0363, was added at integration);
+  CRLF-normalised digests; the producer import scan through repository
+  modules and the allowed third-party list; consumer discovery for the
+  `AF-NN` family; three defects in five variants, all caught, each with a
+  clean control run.
+- External-library fixtures: 3 (`RPARITY-01` firm; the SciPy comparators of
+  AF-01 and AF-05 are optional). Statistical tags: 6, of which 4 are
+  replicated (AF-13, `CALIB-SC-01`, `CALIB-SEQ-01`, `CALIB-TL-01`).
+- An independent review found an external-library tag on AF-07 that its
+  comparator does not support, wrong metadata for AF-13, AF-04 and
+  `CALIB-SC-01`, and errors instead of messages for deleted files; the
+  follow-up commit corrected them.
+- 29 tests; Windows (3.12, 3.11) and Docker (3.12).
+- Not covered: the `FX-` measurement fixtures and their external data; the
+  unknown-ID check for ID families other than `AF-NN`; mutation checks for a
+  dropped failed sample, swapped time units, a wrong tail and leakage;
+  replicated statistical calibration for AF-02 and AF-14 (single-seed windows
+  only); no `published_reference` fixture. A tolerance text check fails only
+  when the last copy of the text disappears from its file.
 
 ## Findings in existing code
 

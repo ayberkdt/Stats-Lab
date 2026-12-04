@@ -31,9 +31,11 @@ No equation is added.
 1. **Registry.** `docs/oracle-registry.json` is built by
    `tools/generate_oracle_registry.py` from hand-written metadata
    (`tools/oracle_registry_metadata.py`) and from facts read in the
-   repository. It holds 21 fixtures: AF-01 to AF-15 (the identifiers of
-   ADR-0342) and six stored-data fixtures (`TAIL-DIST-01`, `TAIL-QUANT-01`,
-   `BATCH-GAUSS-01`, `RPARITY-01`, `CALIB-SC-01`, `CALIB-SEQ-01`). An entry has
+   repository. It holds 22 fixtures: AF-01 to AF-15 (the identifiers of
+   ADR-0342) and seven stored-data fixtures (`TAIL-DIST-01`, `TAIL-QUANT-01`,
+   `BATCH-GAUSS-01`, `RPARITY-01`, `CALIB-SC-01`, `CALIB-SEQ-01`, and
+   `CALIB-TL-01` for the stored trace and log-determinant benchmark of
+   ADR-0363). An entry has
    the immutable ID, the estimand, the oracle type tags, the producer, the
    consumers, the stored data files, the tolerance records, the packages, the
    ADR and the regeneration command. Where the code does not show a value the

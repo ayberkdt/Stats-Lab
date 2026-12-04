@@ -7,7 +7,7 @@
  "repository": {
   "licence": "BSD-3-Clause",
   "figure_text_floor_pt": 9.0,
-  "tests_floor": 13100,
+  "tests_floor": 13200,
   "equations_floor": 3250,
   "references_floor": 1150,
   "adrs_floor": 350,

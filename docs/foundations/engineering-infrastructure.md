@@ -1430,6 +1430,88 @@ checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
 (plain.iterations, checked.iterations)  # (195, 196)
 ```
 
+## 23. The oracle registry and what it certifies
+
+`docs/oracle-registry.json` lists every reference the engineering checks
+compare against: the acceptance fixtures `AF-01` to `AF-15` and seven stored-data
+fixtures (the distribution tail records, the quantized tail records, the batch
+Gaussian records, the R parity file, and the stochastic calibration,
+sequential stopping and trace and log-determinant records). Each entry names the estimand, the type of
+reference (exact or closed form, arbitrary precision, published reference,
+external library, statistical, metamorphic), the producer, the consumer tests,
+the stored data files with their SHA-256, the tolerance as the consumer writes
+it, what the producer imports, and the ADR. Where the code does not show a
+value, the entry says `not recorded`; no fixture is tagged as a published
+reference, because nothing in the code records how much of a source was read.
+
+The registry is built by `tools/generate_oracle_registry.py` from a
+hand-written table (`tools/oracle_registry_metadata.py`) and from facts read in
+the repository. `tests/test_oracle_registry.py` fails on an unknown fixture ID
+used by a consumer, a registered fixture with no consumer, a duplicate ID, a
+data file whose digest differs from the registry (the message quotes the
+regeneration command), a producer that imports `probstat` where the registry
+says it does not (read from the syntax tree, following imports of repository
+modules, not from text), a producer that imports an unlisted third-party
+module, a tolerance or evidence text that has gone from its file, and a stored JSON file that is
+neither registered nor excused. The digest is that of the bytes after `CRLF`
+becomes `LF`, as in the release evidence manifest, so Windows and Linux
+checkouts agree. A reference refresh is explicit: `--write` refuses to change a
+digest without `--reason`, and the registry then keeps the previous digest.
+
+The [coverage matrix](../oracle-coverage.md) is generated from the registry:
+oracle types against packages, and for each fixture the axes E1 to E4 of the
+certification ladder. An axis appears only when a tag shows it (the evidence
+for a tag is matched inside the named test function); a check that is
+skipped without NumPy or SciPy gives the axis with a `*`, and a Monte Carlo
+window around one fixed seed gives no E4. The matrix is a list of what is
+checked against what; it does not rank fixtures and does not certify a method.
+
+To register a new benchmark or data file: if a test compares code with it as
+an expected value, add an entry to `DATA_ENTRIES` in
+`tools/oracle_registry_metadata.py` (type tags, producer with
+`allowed_third_party`, consumer file with the text that shows it reads the
+file, the data file with the counts and environment keys, the tolerance text and
+the regeneration command); if not, add a line with the reason to
+`UNREGISTERED_DATA_FILES`. Then run `python tools/generate_oracle_registry.py
+--write`. A new test named `test_af_NN_*` for an existing fixture needs only the
+`--write` run. The failure messages name the table and the command.
+
+Three known scientific defects are installed in memory and the matched existing
+tests must fail: the log-determinant omitted, the sign of an adjoint flipped
+(an implicit-solve adjoint and a vector-Jacobian product), and a shared
+covariance diagonalized (dense and structured). All five variants were caught,
+each with a clean control run. The defects are applied with `unittest.mock`;
+the source is never edited. Their outcome is stored in the registry.
+
+```python
+import importlib.util
+import json
+from pathlib import Path
+
+import probstat
+
+root = Path(probstat.__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location(
+    "generate_oracle_registry", root / "tools" / "generate_oracle_registry.py"
+)
+oracles = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(oracles)
+registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
+entries = {e["id"]: e for e in registry["entries"]}
+len(entries)  # 22
+entries["AF-05"]["evidence_axes"]  # ['E1', 'E2', 'E3*']
+entries["AF-14"]["evidence_axes"]  # ['E1']
+entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
+entries["TAIL-DIST-01"]["data_files"][0]["counts"]  # {'records': 3278}
+entries["RPARITY-01"]["data_files"][0]["counts"]["cases"]  # 155
+entries["AF-01"]["producer"]["imports_probstat"]  # False
+entries["AF-07"]["producer"]["imports_probstat"]  # True
+len(entries["TAIL-DIST-01"]["data_files"][0]["sha256_lf"])  # 64
+oracles.import_scan(root / "tests" / "engineering_oracles.py")["imports_probstat"]  # False
+[m["key"] for m in registry["mutation_checks"] if m["caught"]][:2]  # ['omit-logdet', 'flip-implicit-adjoint']
+oracles.validate(registry, root)  # []
+```
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -1638,3 +1720,14 @@ checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
   `1e8` and tolerance `1e-13`). Use `verify_residual=True` when the answer is
   used downstream; a `"stagnation"` stop is a heuristic signal that the
   tolerance may be below the attainable accuracy.
+- A tag in the registry is a claim about what the consumer compares. A stored
+  SciPy value that no test compares is not an external-library oracle, and a
+  Monte Carlo check that calls no library function is not a check of the
+  library; the registry test requires evidence text for every tag after the
+  first.
+- After an intended refresh of a stored data file, regenerate it with the
+  command in its entry, then run
+  `python tools/generate_oracle_registry.py --write --reason "<why>"`; the
+  digest history keeps the previous value. Run `--write` also after adding a
+  fixture, a test or a stored benchmark file, so the stored facts and the
+  matrix stay current.

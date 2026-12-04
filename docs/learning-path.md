@@ -1007,8 +1007,11 @@ weights with a counted non-finite policy, dataset manifests with offline
 CSV ingestion, the exact score of a Kalman innovation likelihood, log masses
 of quantized and censored readings in the far tails, batch Gaussian log
 densities with one factorization, retry and cancellation of block runs,
-confidence-sequence stopping of a Monte Carlo mean, and a public signature
-snapshot with a release evidence manifest.
+confidence-sequence stopping of a Monte Carlo mean, a public signature
+snapshot with a release evidence manifest, the posterior covariance of a few
+quantities of interest from operator actions, a stochastic Lanczos
+log-determinant with an audit of the trace estimator, and an oracle registry
+with consumer and digest checks.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)
