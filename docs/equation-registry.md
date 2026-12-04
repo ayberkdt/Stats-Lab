@@ -13656,6 +13656,48 @@ element `0` (EQ-AD-DUAL-001, EQ-AD-REVERSE-001); the strict policy raises
 - Source: the subdifferential of the absolute value and of the Euclidean
   norm is classical, not read; the policy is derived here.
 
+### EQ-NUM-SCALE-001 — Variable scaling of gradients, Hessians and Jacobians
+
+For positive scales `s_i`, `S = diag(s)` and `x = S z`, the objective seen
+from the scaled variables is `f_z(z) = f(S z)`. By the chain rule
+`grad f_z(z) = S grad f(x)`, `H_z(z) = S H(x) S` (entries `s_i H_ij s_j`)
+and, for a vector function `F`, `J_z(z) = J(x) S` (column `j` times `s_j`);
+the Hessian-vector action is `H_z v = S H(x) (S v)`. The inverse maps divide
+by the scales. The objective value and the point are unchanged.
+
+- Domain: positive finite scales, `f` and `F` differentiable at `x`; no
+  assumption on symmetry of `H`, which the map preserves.
+- Meaning: a quantity computed in scaled variables is converted to physical
+  units exactly, and the unscaled gradient is recovered from the scaled one
+  (`g_x = S^-1 g_z`); a tolerance stated on `g_z` is not one on `g_x`.
+- Code: `numerics.VariableScaling`.
+- Source: derived here (chain rule of `z -> S z`); classical, not read in a
+  source; checked on the quadratic of the fixture MI-04 against exact
+  `Fraction` arithmetic and against finite differences of the scaled
+  objective.
+
+### EQ-NUM-SCALE-002 — Constraint scaling and the multiplier map
+
+For constraint values `c(x)` with a positive row scaling `T = diag(t)`, the
+scaled constraints are `c_hat = T c`, with Jacobian `J_hat = T J S` in the
+scaled variables, and the objective may be multiplied by `omega > 0`. The
+Lagrangian of the scaled problem `omega f + lambda_hat' c_hat` has
+stationarity residual `omega S g_x + S J' T' lambda_hat = omega S (g_x + J'
+lambda)` for `lambda = T' lambda_hat / omega`, so the multipliers of the
+original problem are `lambda = T' lambda_hat / omega` and the scaled residual
+is `omega S r` with `r` the original residual.
+
+- Domain: positive finite `t_i` and `omega`; the same map serves inequality
+  multipliers (the scales are positive, the sign is kept).
+- Meaning: the multipliers and residuals of a problem solved in scaled
+  units are reported in the original units without changing the problem;
+  with `omega = 1`, `lambda_hat = lambda / t` (a row multiplied by `10^6`
+  has a multiplier divided by `10^6`).
+- Code: `numerics.ConstraintScaling`, `numerics.VariableScaling`.
+- Source: derived here (stationarity of the scaled Lagrangian); checked on
+  the equality-constrained quadratic program of the fixture MI-18 with
+  row scales `10^6` and `10^-6`, against exact `Fraction` arithmetic.
+
 ## Neural building blocks and stochastic optimization
 
 ### EQ-NN-MLP-001 — Multilayer perceptron

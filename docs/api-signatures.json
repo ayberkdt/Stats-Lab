@@ -4726,6 +4726,7 @@
    "AdjointGradient": {"kind": "class", "signature": "(objective, gradient, initial_adjoint, final_state, step, steps, checkpoint_interval, forward_steps, recomputed_steps, checkpoints_stored, peak_states_stored, rhs_evaluations, vjp_evaluations, cost_evaluations, cost_gradient_evaluations, method='rk4')", "stability": "experimental"},
    "ApproximateGradientError": {"kind": "class", "signature": "(route, reason)", "stability": "experimental"},
    "AutodiffUnsupportedError": {"kind": "class", "signature": "unavailable", "stability": "stable"},
+   "ConstraintScaling": {"kind": "class", "signature": "(row_scales, objective_scale=1.0)", "stability": "experimental"},
    "DEQuadrature": {"kind": "class", "signature": "(value, error_estimate, evaluations, converged=True, skipped_nodes=0)", "stability": "stable"},
    "DataProfile": {"kind": "class", "signature": "(solvers, budgets, problems)", "stability": "stable"},
    "DerivativeProduct": {"kind": "class", "signature": "(kind, method, value, product, function_evaluations, backward_sweeps)", "stability": "experimental"},
@@ -4768,6 +4769,7 @@
    "Rk4EventAdjointProvider": {"kind": "class", "signature": "(rhs, event, cost, y0, *, step, **options)", "stability": "experimental"},
    "SingularSystemError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "UnresolvedEventError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
+   "VariableScaling": {"kind": "class", "signature": "(scales)", "stability": "experimental"},
    "admath": {"kind": "class", "signature": "()", "stability": "stable"},
    "compare_gradients": {"kind": "function", "signature": "(first, second, points, *, floor=0.0)", "stability": "experimental"},
    "compare_to_reference": {"kind": "function", "signature": "(function, reference, points, *, digits=40)", "stability": "stable"},
@@ -6605,6 +6607,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6530,
  "schema": 1
 }
