@@ -236,6 +236,20 @@ LAW_QUANTIZERS = (
 )
 
 
+NEAR_BOXES = (
+    (1e-3, 1e-3),
+    (1e-6, 1e-6),
+    (1e-2, 1e-2),
+    (1e-4, 1.0),
+    (0.05, 0.05),
+    (1e-3, 10.0),
+    (1e-9, 1e-9),
+    (1.0, 1.0),
+    (0.5, 3.0),
+)
+NEAR_ALPHAS = (3.9, 3.0, 1.5, 0.5, 0.0, -0.7, -2.0)
+
+
 def _cases() -> list[
     tuple[float, float, float, float, float, int | None, float | None]
 ]:
@@ -283,6 +297,19 @@ def _cases() -> list[
             lo, hi = (k - 0.5) * step, (k + 0.5) * step
             if -37.0 <= _corner(lo, hi, w, mu, sigma) <= -10.0:
                 out.append((lo, hi, w, mu, sigma, k, step))
+    # Boxes of tiny standardized sides far out (the box integrals would
+    # underflow without a scale) and narrow boxes nearer than ten standard
+    # deviations, in front of the mean and beyond it, with the two sides of
+    # the box in every ratio.
+    for scale in (1e150, 1e160, 1e162, 1e170):
+        out.append((-0.5, 0.5, 1.0, 5.0 * scale, scale, 0, 1.0))
+    for q, w in NEAR_BOXES:
+        for alpha in NEAR_ALPHAS:
+            hi = -alpha - 0.5 * w
+            lo = hi - q
+            assert _corner(lo, hi, w, 0.0, 1.0) > -FAR
+            out.append((lo, hi, w, 0.0, 1.0, None, None))
+            out.append((-hi, -lo, w, 0.0, 1.0, None, None))
     unique: dict[tuple[float, float, float, float, float], Any] = {}
     for case in out:
         unique.setdefault(case[:5], case)

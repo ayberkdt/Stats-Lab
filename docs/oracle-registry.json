@@ -1298,25 +1298,31 @@
         {
           "path": "tests/data/dithered_tail_oracles.json",
           "role": "records",
-          "sha256_lf": "2aaa9d5584b44455bee1b67309605ccc7792179660082f9824fc03bc28f9cf4b",
-          "bytes_lf": 155532,
+          "sha256_lf": "8dd1d9d6c99003cd0e187b998fe0a86e35346fa0620831f76d14506c7faccc65",
+          "bytes_lf": 203204,
           "counts": {
-            "records": 410,
+            "records": 538,
             "information": 6
           },
           "recorded_environment": {
             "generator_version": "1",
             "mpmath": "1.3.0",
             "digits": 40
-          }
+          },
+          "history": [
+            {
+              "sha256_lf": "2aaa9d5584b44455bee1b67309605ccc7792179660082f9824fc03bc28f9cf4b",
+              "reason": "added 128 records: bins nearer than ten standard deviations, boxes of tiny standardized size"
+            }
+          ]
         }
       ],
       "tolerances": [
         {
           "kind": "relative",
-          "value": "1e-15 (log mass), 3e-15 (slopes)",
+          "value": "1e-15 (log mass), 3e-15 (slopes), 1e-12 (near sigma slope)",
           "file": "tests/test_dithered_tails.py",
-          "token": "self.assertLess(worst[0], 1e-15)"
+          "token": "self.assertLess(far[0], 1e-15)"
         }
       ],
       "packages": [

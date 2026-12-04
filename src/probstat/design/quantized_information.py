@@ -32,15 +32,17 @@ sigma Psi((c - mu)/sigma)`` and ``Psi(x) = x Phi(x) + phi(x)``, and ``dT /
 d mu = -Phi(x)``, ``dT / d sigma = phi(x)``. The width ``w = 0`` is the
 undithered case, and ``w = q`` the classical dither. The four terms ``Psi``
 cancel (``Psi`` is about ``phi(x) / x^2``) when the corner of the dithered
-bin nearest to the mean is ten or more standard deviations away, and from
-four when the box of the bin and the dither is narrow. Such a bin is
+bin nearest to the mean is ten or more standard deviations away, and at any
+distance when the box of the bin and the dither is narrow. Such a bin is
 evaluated by :func:`probstat.distributions._interval_mass.
 log_dithered_interval_mass` instead, which writes the same mass as an
 integral of a positive function over that box (EQ-MEAS-DES-142;
 :func:`probstat.distributions._interval_mass.dithered_far_regime` states the
 regime). The bin law uses it from ten standard deviations only, because a
-fine quantizer has thousands of bins between four and ten; the score and the
-log mass of one observed bin use it for a narrow box from four on. No other
+fine quantizer has thousands of bins nearer than ten; the score and the log
+mass of one observed bin use it for a narrow box at any distance. The
+information of one reading keeps the closed form for a far bin whose
+error is bounded by ``1e-24 / sigma^2`` (see ``_bin_arrays``). No other
 bin changes.
 
 Subtractive dither (EQ-MEAS-DES-132). With the dither of width ``q`` removed
@@ -116,6 +118,7 @@ from probstat.design.heteroscedastic_information import (
 from probstat.distributions._interval_mass import (
     INTERVAL_OK,
     dithered_far_regime,
+    dithered_nearer_corner,
     log_dithered_interval_mass,
     log_gaussian_interval_mass,
 )
@@ -148,6 +151,9 @@ _TAIL = 9.0
 _MAX_BINS = 400_000
 _MAX_DESIGNS = 200_000
 _TINY = 1e-300
+_NEGLIGIBLE = 1e-24
+_NEARBY_CORNER = 9.0
+_CLOSED_FORM_LOSS = 1e3 * 2.0**-52
 # An undithered observed bin whose nearer edge is this many standard
 # deviations from the mean, or whose width is so small that the difference
 # of two distribution values loses digits, is scored in log space (ADR-0357).
@@ -346,8 +352,36 @@ class QuantizedDesign:
     evaluated: int
 
 
+def _far_mass_bound(alpha: float) -> float:
+    """Return an upper bound of the mass of a dithered bin far in a tail.
+
+    Args:
+        alpha: Standardized distance of the corner of the bin nearest to the
+            mean, at least one.
+
+    Returns:
+        ``phi(alpha) / alpha``, zero beyond forty standard deviations. The
+        mass is ``(1/W) int_0^W int_0^Q phi(x1 - a - b) da db`` and
+        ``phi(x1 - a - b) <= phi(x1) exp(-alpha a)`` for ``a, b >= 0``, so the
+        mass is at most ``phi(alpha) / alpha`` whatever the box (derived
+        here).
+
+    References:
+        [EQ-MEAS-DES-142].
+
+    """
+    if alpha > 40.0:
+        return 0.0
+    return _INV_SQRT_2PI * math.exp(-0.5 * alpha * alpha) / alpha
+
+
 def _bin_arrays(
-    mean: float, sd: float, quantizer: Quantizer, k_lo: int, k_hi: int
+    mean: float,
+    sd: float,
+    quantizer: Quantizer,
+    k_lo: int,
+    k_hi: int,
+    negligible: float = 0.0,
 ) -> BinLaw:
     """Return the bin law of a non-subtractive or undithered quantizer.
 
@@ -357,12 +391,26 @@ def _bin_arrays(
         quantizer: Step, scheme and dither width.
         k_lo: First bin index.
         k_hi: Last bin index.
+        negligible: When positive, a dithered bin far in a tail keeps the
+            closed form instead of the box integrals if the error that the
+            closed form can put into the information, ``1e3 eps a^2 phi(a)
+            (a^2 + 5)^2 / a``, is at most ``negligible / sigma^2`` (``a`` is
+            the distance of the nearer corner). The factor ``phi(a)(a^2 +
+            5)^2 / a`` bounds the contribution of the bin to every entry of
+            the matrix: the mass is at most ``phi(a)/a``, ``|d log p / d mu|
+            sigma`` at most ``a + 2/a`` and ``|d log p / d sigma| sigma`` at
+            most ``a^2 + 5`` (derived here: the tilted weight of the box is
+            stochastically below a Gamma(2) variable of rate ``a``). The
+            factor ``1e3 eps a^2`` bounds the relative error of the closed
+            form; it is an envelope of the measured errors (``9e-13`` at ten
+            and ``1.6e-10`` at 36 standard deviations), not a theorem.
 
     Returns:
         Probabilities and derivatives for bins ``k_lo..k_hi``; bins whose
         probability underflows are dropped. A dithered bin whose nearer
         corner is ten or more standard deviations from the mean takes its
-        probability and derivatives from the tilted box integrals; every
+        probability and derivatives from the tilted box integrals (a bin
+        whose mass is bounded by ``1e-300`` is dropped without them); every
         other bin is unchanged.
 
     References:
@@ -383,13 +431,29 @@ def _bin_arrays(
         mm = -mean if mirror else mean
         lo = (kk - 0.5) * q
         hi = (kk + 0.5) * q
+        far_corner = 0.0
+        # A bin whose nearer corner is within nine standard deviations (the
+        # regime starts at ten) skips the call and its rounding of the corner.
+        if (
+            w != 0.0
+            and ((hi - mm) + 0.5 * w) / sd <= -_NEARBY_CORNER
+            and dithered_far_regime(lo, hi, w, mm, sd, narrow=False)
+        ):
+            far_corner = -dithered_nearer_corner(lo, hi, w, mm, sd)
+            bound = _far_mass_bound(far_corner)
+            if bound <= _TINY:
+                continue
+            square = far_corner * far_corner
+            loss = _CLOSED_FORM_LOSS * square
+            if bound * (square + 5.0) ** 2 * loss <= negligible:
+                far_corner = 0.0
         if w == 0.0:
             x_hi = (hi - mm) / sd
             x_lo = (lo - mm) / sd
             p = _cdf(x_hi) - _cdf(x_lo)
             d_m = -(_pdf(x_hi) - _pdf(x_lo)) / sd
             d_s = -(x_hi * _pdf(x_hi) - x_lo * _pdf(x_lo)) / sd
-        elif dithered_far_regime(lo, hi, w, mm, sd, narrow=False):
+        elif far_corner > 0.0:
             far = log_dithered_interval_mass(lo, hi, w, mm, sd)
             p = far.mass
             d_m = p * far.d_mu if p > 0.0 else 0.0
@@ -409,6 +473,46 @@ def _bin_arrays(
             dmu.append(d_m)
             dsd.append(d_s)
     return BinLaw(tuple(indices), tuple(probs), tuple(dmu), tuple(dsd))
+
+
+def _bin_law(
+    mean: float, sd: float, quantizer: Quantizer, tail: float, negligible: float
+) -> BinLaw:
+    """Return the bin law of :func:`bin_probabilities` with an optional skip.
+
+    Args:
+        mean: Reading mean ``mu``.
+        sd: Reading standard deviation ``sigma > 0``.
+        quantizer: Undithered or non-subtractively dithered quantizer.
+        tail: Number of standard deviations (plus the dither width) beyond
+            which bins are dropped.
+        negligible: Bound of ``sigma^2`` times the contribution to the
+            information below which a far dithered bin keeps the closed form;
+            zero keeps the box integrals for every far bin.
+
+    Returns:
+        A :class:`BinLaw`.
+
+    Raises:
+        ValueError: For a subtractive quantizer, a non-positive ``sd`` or too
+            many bins.
+
+    References:
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-142].
+
+    """
+    if quantizer.dither == "subtractive":
+        raise ValueError("a subtractive dither gives a continuous reading")
+    mu = require_finite_real(mean, name="mean")
+    s = require_finite_real(sd, name="sd")
+    if s <= 0.0:
+        raise ValueError("sd must be positive")
+    reach = tail * s + quantizer.dither_width + quantizer.step
+    k_lo = math.floor((mu - reach) / quantizer.step)
+    k_hi = math.ceil((mu + reach) / quantizer.step)
+    if k_hi - k_lo + 1 > _MAX_BINS:
+        raise ValueError("too many bins: increase the step or lower tail")
+    return _bin_arrays(mu, s, quantizer, k_lo, k_hi, negligible)
 
 
 def bin_probabilities(
@@ -438,18 +542,7 @@ def bin_probabilities(
         [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-142].
 
     """
-    if quantizer.dither == "subtractive":
-        raise ValueError("a subtractive dither gives a continuous reading")
-    mu = require_finite_real(mean, name="mean")
-    s = require_finite_real(sd, name="sd")
-    if s <= 0.0:
-        raise ValueError("sd must be positive")
-    reach = tail * s + quantizer.dither_width + quantizer.step
-    k_lo = math.floor((mu - reach) / quantizer.step)
-    k_hi = math.ceil((mu + reach) / quantizer.step)
-    if k_hi - k_lo + 1 > _MAX_BINS:
-        raise ValueError("too many bins: increase the step or lower tail")
-    return _bin_arrays(mu, s, quantizer, k_lo, k_hi)
+    return _bin_law(mean, sd, quantizer, tail, 0.0)
 
 
 def subtractive_density(
@@ -533,8 +626,14 @@ def quantized_point_information(
     Raises:
         ValueError: For a non-positive ``sd`` or an odd ``panels``.
 
+    Notes:
+        A far dithered bin whose possible error in the matrix is bounded by
+        ``1e-24 / sigma^2`` keeps the closed form of EQ-MEAS-DES-131 (the bound
+        is derived in ``_bin_arrays``), so the box integrals are not paid for
+        bins that cannot change the matrix.
+
     References:
-        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-132].
+        [EQ-MEAS-DES-130], [EQ-MEAS-DES-131], [EQ-MEAS-DES-132], [EQ-MEAS-DES-142].
 
     """
     s = require_finite_real(sd, name="sd")
@@ -544,7 +643,7 @@ def quantized_point_information(
         if panels < 2 or panels % 2:
             raise ValueError("panels must be an even integer of at least 2")
         return _point_info_subtractive(s, quantizer.step, panels)
-    law = bin_probabilities(mean, s, quantizer)
+    law = _bin_law(mean, s, quantizer, _TAIL, _NEGLIGIBLE)
     a = b = c = 0.0
     for p, d_m, d_s in zip(law.probabilities, law.d_mean, law.d_sd, strict=True):
         a += d_m * d_m / p
@@ -738,10 +837,12 @@ def quantized_score(
     a bin beyond about ``38 sigma`` then has a score where the direct bin
     probability underflows. A non-subtractively dithered bin in the regime of
     :func:`~probstat.distributions._interval_mass.dithered_far_regime`
-    (nearer corner ten or more standard deviations from the mean, or four or
-    more with a narrow box) is scored from the log mass of
+    (nearer corner ten or more standard deviations from the mean, or a narrow
+    box at any distance) is scored from the log mass of
     :func:`probstat.distributions._interval_mass.log_dithered_interval_mass`
-    and has a score at any distance up to ``1.8e154`` standard deviations.
+    and has a score as long as the log probability and both slopes are
+    doubles (a nearer corner up to about ``1.3e154`` standard deviations for
+    ``sigma = 1``).
     Every other value is unchanged.
 
     Args:
@@ -758,8 +859,9 @@ def quantized_score(
 
     Raises:
         ValueError: If the lengths differ, a bin has zero probability, or
-            the log probability of a dithered bin is below the smallest
-            double (a nearer corner beyond ``1.8e154`` standard deviations).
+            the log probability of a dithered bin or one of its slopes is not
+            a double (a nearer corner beyond about ``1.3e154`` standard
+            deviations).
 
     References:
         [EQ-MEAS-DES-134], [EQ-MEAS-DES-139], [EQ-MEAS-DES-142].
@@ -796,8 +898,8 @@ def quantized_score(
                     far = log_dithered_interval_mass(lo, hi, w, mu, sigma)
                     if far.status != INTERVAL_OK:
                         raise ValueError(
-                            "the log probability of the observed bin is below "
-                            "the smallest double"
+                            "the log probability of the observed bin or its "
+                            "slopes are not representable as doubles"
                         )
                     for i in range(model.dimension):
                         out[i] += far.d_mu * g_mu[i] + far.d_sigma * g_sd[i]

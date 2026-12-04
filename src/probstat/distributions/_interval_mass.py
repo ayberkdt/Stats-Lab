@@ -561,16 +561,21 @@ def dithered_far_regime(
     """Return whether the closed form of a dithered bin has lost digits.
 
     The closed form is a signed sum of four ``Psi(x) = x Phi(x) + phi(x)``
-    whose rounding error is about ``eps phi(x1)`` while the mass is ``phi(x1)
-    I0 / W`` for the nearer corner ``x1``, so it loses a factor ``1 / I0``,
-    with ``I0`` about ``(1 - e^(-a Q)) (1 - e^(-a W)) / a^2`` for ``a = -x1``,
-    the standardized box side ``Q`` and the standardized dither width ``W``.
-    The box integrals of :func:`log_dithered_interval_mass` are used when
-    ``a`` is at least ``DITHER_FAR_CORNER`` (every such bin has ``I0`` below
-    ``1e-2``, a loss of two digits or more) and, with ``narrow``, also from
-    ``DITHER_MIN_CORNER`` on when that ``I0`` is at most ``1e-2`` (a box
-    narrower than a standard deviation or so). The bin law of a fine
-    quantizer holds thousands of bins between four and ten standard
+    whose rounding error is about ``eps`` times the size of the terms, while
+    the mass is ``phi(x1) I0 / W`` for the nearer corner ``x1``. With
+    ``a = max(-x1, 1)``, the standardized box side ``Q`` and the standardized
+    dither width ``W`` the factor ``I0`` is of the order of ``(1 - e^(-a Q))
+    (1 - e^(-a W)) / a^2``. The box integrals of
+    :func:`log_dithered_interval_mass` are used when ``-x1`` is at least
+    ``DITHER_FAR_CORNER`` (every such bin has ``I0`` below ``1e-2``) and, with
+    ``narrow``, at every other distance, in front of the mean as well, when
+    that product is at most ``1e-2 a^2``. This second test does not depend on
+    the distance once it is below one, so the mean moving past a narrow bin
+    crosses no switch. The measured error of the closed form just outside the
+    regime is up to ``1e-12`` (about 50 times ``eps / I0``), so the switch at
+    ``DITHER_FAR_CORNER`` for a wide box and the one at the edge of the
+    narrow test have a jump of that size in the log mass. The bin law of a
+    fine quantizer holds thousands of bins between four and ten standard
     deviations and calls this with ``narrow=False``.
 
     Args:
@@ -579,8 +584,8 @@ def dithered_far_regime(
         width: Dither width ``w``.
         mu: Finite mean.
         sigma: Finite positive standard deviation.
-        narrow: Whether a narrow box between four and ten standard
-            deviations counts.
+        narrow: Whether a narrow box nearer than ten standard deviations
+            counts.
 
     Returns:
         ``True`` inside that regime; ``False`` for every other bin, which
@@ -593,23 +598,25 @@ def dithered_far_regime(
     corner = dithered_nearer_corner(lower, upper, width, mu, sigma)
     if corner <= -DITHER_FAR_CORNER:
         return True
-    if not narrow or not corner <= -DITHER_MIN_CORNER:
+    if not narrow:
         return False
-    alpha = -corner
-    box = (-math.expm1(-alpha * ((upper - lower) / sigma))) * (
-        -math.expm1(-alpha * (width / sigma))
+    reach = max(-corner, 1.0)
+    box = (-math.expm1(-reach * ((upper - lower) / sigma))) * (
+        -math.expm1(-reach * (width / sigma))
     )
-    return box <= _DITHER_LOSS * alpha * alpha
+    return box <= _DITHER_LOSS * reach * reach
 
 
 def _dither_integrals(
     alpha: float, narrow: float, wide: float
-) -> tuple[float, float, float]:
-    """Return the three tilted box integrals of the dithered mass.
+) -> tuple[float, float, float, float]:
+    """Return the three tilted box integrals of the dithered mass, scaled.
 
     The variable is ``u = alpha c`` with ``c = a + b`` the sum of the two
     sides, so that the integrand falls off on a scale of one whatever the
-    distance ``alpha`` is.
+    distance ``alpha`` is. The trapezoid density is divided by its height
+    ``scale``, so that nothing underflows for a box of tiny standardized
+    sides.
 
     Args:
         alpha: Distance ``-x1`` of the nearer corner from the mean, at least
@@ -618,13 +625,16 @@ def _dither_integrals(
         wide: The larger side, at least ``narrow``.
 
     Returns:
-        ``(J0, J1, J2)`` with ``J_j = int rho(u) g_j(u) exp(-u - u^2 /
-        (2 alpha^2)) du``, ``rho(u) = min(u, alpha narrow, alpha (narrow +
-        wide) - u)`` (the density of ``alpha (a + b)`` for ``a`` and ``b``
-        uniform on the two sides), ``g_0 = 1``, ``g_1 = 1 + u/alpha^2`` and
-        ``g_2 = (1 + u/alpha^2)^2 - 1/alpha^2``. The integrands are positive,
-        so nothing cancels. The box integrals ``I_j`` of
-        EQ-MEAS-DES-142 are ``J0/alpha^2``, ``J1/alpha`` and ``J2``.
+        ``(K0, K1, K2, scale)`` with ``J_j = scale K_j`` and ``J_j = int
+        rho(u) g_j(u) exp(-u - u^2 / (2 alpha^2)) du``, ``rho(u) = min(u,
+        alpha narrow, alpha (narrow + wide) - u)`` (the density of ``alpha (a
+        + b)`` for ``a`` and ``b`` uniform on the two sides), ``g_0 = 1``,
+        ``g_1 = 1 + u/alpha^2`` and ``g_2 = (1 + u/alpha^2)^2 - 1/alpha^2``;
+        ``scale`` is the height ``alpha narrow`` of ``rho``, or the end of the
+        integration range when that is smaller (``rho`` cannot exceed it
+        there). The integrands are positive, so nothing cancels. The box
+        integrals ``I_j`` of EQ-MEAS-DES-142 are ``J0/alpha^2``, ``J1/alpha``
+        and ``J2``.
 
     References:
         [EQ-MEAS-DES-142].
@@ -632,13 +642,15 @@ def _dither_integrals(
     """
     # The trapezoid density is linear between its knots, and the exponential
     # is cut where it has fallen below exp(-cut) relative to its value at the
-    # corner (more for a box so wide that its area multiplies the tail).
-    cut = _DITHER_CUT + math.log1p(min(narrow * (alpha + 1.0), 1e300))
+    # corner. The density is at most u, so the part beyond the cut is at most
+    # (cut + 1) exp(-cut) of the integral whatever the box.
+    cut = _DITHER_CUT
     tilt = 2.0 * cut / (alpha * alpha)
     top_u = 2.0 * cut / (1.0 + math.sqrt(1.0 + tilt))
     small = alpha * narrow
     large = alpha * wide
     total_u = alpha * (narrow + wide)
+    scale = min(small, top_u)
     top = min(total_u, top_u)
     knots = [0.0]
     for knot in (small, large):
@@ -657,7 +669,7 @@ def _dither_integrals(
             sum0 = sum1 = sum2 = 0.0
             for node, weight in rule:
                 u = centre + half * node
-                value = weight * min(u, small, total_u - u)
+                value = weight * min(u, small, total_u - u) / scale
                 value *= math.exp(-(1.0 + 0.5 * u * inverse_square) * u)
                 if value == 0.0:
                     continue
@@ -668,7 +680,73 @@ def _dither_integrals(
             total0 += sum0 * half
             total1 += sum1 * half
             total2 += sum2 * half
-    return total0, total1, total2
+    return total0, total1, total2, scale
+
+
+def _dither_integrals_near(
+    alpha: float, narrow: float, wide: float
+) -> tuple[float, float, float, float]:
+    """Return the tilted box integrals for a corner at any distance.
+
+    The integrals are taken over ``c = a + b`` itself, not over ``alpha c``,
+    for a corner nearer than ``DITHER_MIN_CORNER`` standard deviations, in
+    front of the mean or beyond it; the integrand ``exp(-alpha c - c^2/2)``
+    is divided by its largest value on the box.
+
+    Args:
+        alpha: Distance ``-x1`` of the nearer corner from the mean, any
+            finite value.
+        narrow: The smaller of the two standardized box sides, positive.
+        wide: The larger side, at least ``narrow``.
+
+    Returns:
+        ``(K0, K1, K2, peak)`` with ``I_j = narrow exp(peak) K_j`` and ``K_j =
+        int r(c) g_j(c) exp(-alpha c - c^2/2 - peak) dc``, ``r(c) = min(c,
+        narrow, narrow + wide - c) / narrow``, ``g_0 = 1``, ``g_1 = alpha +
+        c`` and ``g_2 = (alpha + c)^2 - 1``, and ``peak`` the largest value
+        of ``-alpha c - c^2/2``. For ``alpha >= 0`` the integrands are
+        positive. For ``alpha < 0`` the weight ``g_1`` changes sign where
+        the density of the corner crosses the mean, which is a property of
+        the slope and not a rounding cancellation.
+
+    References:
+        [EQ-MEAS-DES-142].
+
+    """
+    total = narrow + wide
+    top_c = min(max(-alpha, 0.0), total)
+    peak = -(alpha * top_c + 0.5 * top_c * top_c)
+    cut = _DITHER_CUT
+    right = min(total, -alpha + math.sqrt(alpha * alpha + 2.0 * (cut - peak)))
+    left = max(0.0, top_c - math.sqrt(2.0 * cut)) if top_c > 0.0 else 0.0
+    knots = [left]
+    for knot in (narrow, wide):
+        if knots[-1] < knot < right:
+            knots.append(knot)
+    knots.append(right)
+    total0 = total1 = total2 = 0.0
+    for start, stop in zip(knots[:-1], knots[1:], strict=True):
+        rate = max(1.0, abs(alpha + start), abs(alpha + stop))
+        panels = max(1, math.ceil((stop - start) * rate / _DITHER_PANEL))
+        half = 0.5 * (stop - start) / panels
+        rule = _DITHER_GAUSS if half * rate <= _DITHER_SHORT else _DITHER_RULE
+        for index in range(panels):
+            centre = start + (2 * index + 1) * half
+            sum0 = sum1 = sum2 = 0.0
+            for node, weight in rule:
+                c = centre + half * node
+                value = weight * min(c, narrow, total - c) / narrow
+                value *= math.exp(-peak - alpha * c - 0.5 * c * c)
+                if value == 0.0:
+                    continue
+                g = alpha + c
+                sum0 += value
+                sum1 += value * g
+                sum2 += value * (g * g - 1.0)
+            total0 += sum0 * half
+            total1 += sum1 * half
+            total2 += sum2 * half
+    return total0, total1, total2, peak
 
 
 def log_dithered_interval_mass(
@@ -677,10 +755,13 @@ def log_dithered_interval_mass(
     """Return ``log P(lower <= Y + U < upper)`` for a uniform dither ``U``.
 
     ``Y ~ N(mu, sigma^2)`` and ``U`` is uniform on ``(-width/2, width/2)``,
-    independent. The bin must lie far enough on one side of the mean that
-    its corner nearest to the mean is at least ``DITHER_MIN_CORNER`` standard
-    deviations away; nearer bins have no cancellation to repair and are not
-    handled here.
+    independent. A corner of the bin at least ``DITHER_MIN_CORNER`` standard
+    deviations from the mean is integrated in ``alpha c`` (the regime of the
+    far tails); a nearer corner, in front of the mean or beyond it, is
+    integrated in ``c``. The result does not depend on that choice: the two
+    routes agree to the rounding of the integrals, so there is no jump at
+    ``DITHER_MIN_CORNER``. For a bin that is not narrow the closed form of
+    EQ-MEAS-DES-131 is as accurate and much faster there.
 
     Args:
         lower: Lower edge of the bin, finite.
@@ -692,13 +773,14 @@ def log_dithered_interval_mass(
     Returns:
         A :class:`DitheredMass`. ``d_mu`` and ``d_sigma`` are the derivatives
         of the log mass. A log mass below the smallest double (a nearer
-        corner beyond ``1.8e154`` standard deviations) or a standardized
-        width that is not a positive double has status ``"unrepresentable"``.
+        corner beyond ``1.8e154`` standard deviations), a slope that is not a
+        double (a corner beyond about ``1.3e154`` standard deviations for
+        ``sigma = 1``) or a standardized side that is not a positive double
+        has status ``"unrepresentable"``.
 
     Raises:
-        ValueError: For a non-finite argument, ``sigma <= 0``, ``width <= 0``,
-            ``lower >= upper`` or a nearer corner closer than ``DITHER_MIN_CORNER``
-            standard deviations.
+        ValueError: For a non-finite argument, ``sigma <= 0``, ``width <= 0``
+            or ``lower >= upper``.
 
     References:
         [EQ-MEAS-DES-142]. The tilted box integrals and the factor
@@ -714,31 +796,54 @@ def log_dithered_interval_mass(
     if not lower < upper:
         raise ValueError("lower must be below upper")
     plain = dithered_nearer_corner(lower, upper, width, mu, sigma)
-    if plain > -DITHER_MIN_CORNER:
-        raise ValueError(
-            f"the nearer corner must be at least {DITHER_MIN_CORNER:g} standard "
-            "deviations from the mean"
-        )
     lo, hi, centre, mirrored = _dither_frame(lower, upper, mu)
     box = (hi - lo) / sigma
     size = width / sigma
-    if -plain >= _MAX_STANDARD or not 0.0 < box < math.inf or not 0.0 < size < math.inf:
-        return DitheredMass(-math.inf, _NAN, _NAN, INTERVAL_UNREPRESENTABLE, 0.0)
+    unrepresentable = DitheredMass(-math.inf, _NAN, _NAN, INTERVAL_UNREPRESENTABLE, 0.0)
+    if (
+        not -_MAX_STANDARD < plain
+        or not 0.0 < box < math.inf
+        or not 0.0 < size < math.inf
+    ):
+        return unrepresentable
     high, low = standardized_double_double(hi, centre, sigma)
     corner = dd_add((high, low), dd_div((0.5 * width, 0.0), (sigma, 0.0)))
     alpha = -corner[0]
     narrow, wide = (box, size) if box <= size else (size, box)
-    j0, j1, j2 = _dither_integrals(alpha, narrow, wide)
-    log_mass = _log_phi(*corner) - 2.0 * math.log(alpha) + math.log(j0 / size)
-    if alpha < _CENTRE_PHI:
-        mass = _phi(*corner) * (j0 / size) / (alpha * alpha)
+    if alpha >= DITHER_MIN_CORNER:
+        k0, k1, k2, scale = _dither_integrals(alpha, narrow, wide)
+        if not k0 > 0.0:
+            return unrepresentable
+        log_mass = (
+            _log_phi(*corner)
+            - 2.0 * math.log(alpha)
+            + math.log(k0)
+            + (math.log(scale) - math.log(size))
+        )
+        if alpha < _CENTRE_PHI:
+            mass = _phi(*corner) * (k0 * (scale / size)) / (alpha * alpha)
+        else:
+            mass = math.exp(log_mass)
+        d_mu = -(alpha * (k1 / k0)) / sigma
+        d_sigma = alpha * (alpha * (k2 / k0) / sigma)
     else:
-        mass = math.exp(log_mass)
-    d_mu = -(alpha * (j1 / j0)) / sigma
+        k0, k1, k2, peak = _dither_integrals_near(alpha, narrow, wide)
+        if not k0 > 0.0:
+            return unrepresentable
+        log_mass = _log_phi(*corner) + peak + math.log(narrow) + math.log(k0)
+        log_mass -= math.log(size)
+        if abs(alpha) < _CENTRE_PHI:
+            mass = _phi(*corner) * math.exp(peak) * (k0 * (narrow / size))
+        else:
+            mass = math.exp(log_mass)
+        d_mu = -(k1 / k0) / sigma
+        d_sigma = (k2 / k0) / sigma
+    if not (math.isfinite(d_mu) and math.isfinite(d_sigma)):
+        return unrepresentable
     return DitheredMass(
         log_mass,
         -d_mu if mirrored else d_mu,
-        alpha * (alpha * (j2 / j0)) / sigma,
+        d_sigma,
         INTERVAL_OK,
         mass,
     )

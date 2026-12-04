@@ -56,7 +56,7 @@ In the Types column `*` marks an optional tag.
 |---|---|---|---|
 | TAIL-DIST-01 | `tests/data/distribution_tail_oracles.json` | `d3fdf582bba804b602235fab7e4a88f346136b5eae88899db6aad8f6d4b0f1bb` | generator_version=2, mpmath=1.3.0, scipy=1.14.1, numpy=2.2.6, python=3.12.1 |
 | TAIL-QUANT-01 | `tests/data/quantized_tail_oracles.json` | `7cc855734e77120406bc786ca1f0af529ef4c3916f57cb13dc3ee52b5d22610d` | generator_version=1, mpmath=1.3.0, digits=40 |
-| TAIL-DITHER-01 | `tests/data/dithered_tail_oracles.json` | `2aaa9d5584b44455bee1b67309605ccc7792179660082f9824fc03bc28f9cf4b` | generator_version=1, mpmath=1.3.0, digits=40 |
+| TAIL-DITHER-01 | `tests/data/dithered_tail_oracles.json` | `8dd1d9d6c99003cd0e187b998fe0a86e35346fa0620831f76d14506c7faccc65` | generator_version=1, mpmath=1.3.0, digits=40 |
 | BATCH-GAUSS-01 | `tests/data/batch_gaussian_oracles.json` | `02acdefaae605f594a6a1c18ae03fa407a31edc0d3c5b3197a3462305d5e6fec` | not recorded |
 | RPARITY-01 | `tests/data/r_parity.json` | `589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502` | r_version=R version 4.6.2 (2026-10-29 ucrt) |
 | CALIB-SC-01 | `benchmarks/results/stochastic-calibration-validation-summary.json` | `dbcf56dfdfe89097fede8f510bf082ce46f23e759ab141957c6c2ba653771745` | protocol_sha256=2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9, python=3.12.1, platform=Windows-11-10.0.26200-SP0 |

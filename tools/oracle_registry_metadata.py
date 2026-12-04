@@ -773,9 +773,9 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         [
             {
                 "kind": "relative",
-                "value": "1e-15 (log mass), 3e-15 (slopes)",
+                "value": "1e-15 (log mass), 3e-15 (slopes), 1e-12 (near sigma slope)",
                 "file": "tests/test_dithered_tails.py",
-                "token": "self.assertLess(worst[0], 1e-15)",
+                "token": "self.assertLess(far[0], 1e-15)",
             }
         ],
         ["design", "distributions"],

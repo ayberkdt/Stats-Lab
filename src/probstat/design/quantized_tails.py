@@ -42,8 +42,8 @@ Non-subtractive dither (EQ-MEAS-DES-142). :func:`quantizer_log_bin_mass`
 gives the log mass of the observed code of a
 :class:`~probstat.design.quantized_information.Quantizer`, undithered or with
 a non-subtractive uniform dither. A dithered bin whose corner nearest to the
-mean is ten or more standard deviations away (or four or more with a narrow
-box) is evaluated without the cancellation of the closed form (an integral of
+mean is ten or more standard deviations away (or a narrow box at any
+distance) is evaluated without the cancellation of the closed form (an integral of
 a positive function over the box of the bin and the dither); a code 1000
 standard deviations away has a log mass and gradient where the probability
 itself is zero in double precision.
@@ -293,14 +293,14 @@ def quantizer_log_bin_mass(
         the log mass in ``mu`` and ``sigma``. An undithered quantizer gives
         :func:`code_log_bin_mass`. A dithered bin in the regime of
         :func:`~probstat.distributions._interval_mass.dithered_far_regime`
-        (nearer corner ten or more standard deviations from the mean, or
-        four or more with a narrow box) is evaluated from the box integrals
-        of EQ-MEAS-DES-142; any other dithered bin is the closed form of
-        EQ-MEAS-DES-131, which loses digits for a box much narrower than one
-        standard deviation within four of the mean, and a bin whose
-        closed-form mass is not above ``1e-300`` has status
+        (nearer corner ten or more standard deviations from the mean, or a
+        narrow box at any distance) is evaluated from the box integrals of
+        EQ-MEAS-DES-142; any other dithered bin is the closed form of
+        EQ-MEAS-DES-131, whose measured error is up to ``1e-12`` there, and a
+        bin whose closed-form mass is not above ``1e-300`` has status
         ``"unrepresentable"``. A nearer corner beyond ``1.8e154`` standard
-        deviations also has that status.
+        deviations, or one whose slopes are not doubles (about ``1.3e154``
+        for ``sigma = 1``), also has that status.
 
     Raises:
         TypeError: If ``code`` is not an integer.
