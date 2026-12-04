@@ -26,8 +26,8 @@ satisfies the hypotheses.
 
 The bound is attained for every `d ≥ 3` by the rule with the `2d` points `±r₁ eᵢ` and the
 `2^d` points `(±r₂, …, ±r₂)`, `r₁² = (d+2)/2`, `r₂² = (d+2)/(d−2)`, with positive weights
-(Stroud's `E_n^{r²}: 5-3`; the fourth-order conjugate unscented transform). That rule is
-not formalised here; see `docs/research/formal-verification/README.md`.
+(Stroud's rule 5-3 rescaled to `N(0, I_d)`; the fourth-order conjugate unscented transform).
+That rule and the resulting minimum are formalised in `PositiveRuleSymmetricOptimal.lean`.
 
 Proof:
 1. `dense_node_needed`: some node has `m ≥ (d+2)/3` non-zero coordinates.

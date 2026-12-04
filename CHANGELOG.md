@@ -2343,6 +2343,46 @@ the mathematics re-derived.
     note (§C3b) lists the sources it did not read, so the bound is not
     claimed as new.
 
+### Added (positive Gaussian cubature, ADR-0394)
+
+- **Positive Gaussian cubature rules for degrees 3, 5 and 7** (experimental,
+  `probstat.measurement.positive_gaussian_rule`). The rules are also exposed
+  through `positive_cubature_expectation`, `positive_cubature_transform` and
+  `positive_rule_min_support`.
+  - *Rules.* Every weight is positive. Degree 5 is available for `n <= 31`
+    ([EQ-MEAS-FUS-152]); degree 7 for `n <= 20` ([EQ-MEAS-FUS-153]), with
+    every node within radius 6.
+  - *Construction.* Degree 5 keeps Stroud's orbits and thins the `2^n` cube to
+    the rows of a binary code built from a Sidon set. Degree 7 combines
+    equal-magnitude orbits on 3-designs (Hadamard designs and Steiner
+    quadruple systems) with strength-6 sign arrays. Some dimensions use the
+    rule of a larger dimension with coordinates dropped.
+  - *Why.* The library's fifth- and seventh-degree rules and the Smolyak grid
+    have negative weights in these dimensions. A support bound explains this:
+    a positive rule needs a node with many non-zero coordinates
+    ([EQ-MEAS-FUS-154]). Full sign and permutation symmetry costs `2^n + 2n`
+    points (Lean), so the sign orbit has to be thinned.
+  - *Benchmark* (`benchmarks/positive_cubature.py`; one machine, 2026-12-04).
+    Against Smolyak at the same degree:
+    - noise gain `sqrt(sum w^2)` of 0.22 or less, against 17 to 1 360;
+    - no indefinite propagated covariance, where Smolyak's degree-5 covariance
+      failed for 84 to 100 of 200 random maps;
+    - fewer points at degree 5 for `n = 6, 9, 12` (44, 146, 280 against 85,
+      181, 313) and at degree 7 for `n = 6, 9` (137, 915 against 389, 1 177).
+  - *Losses.* At `n = 20` the rules need more points than Smolyak: 1 064
+    against 841 at degree 5, and 12 752 against 11 561 at degree 7. Scrambled
+    Sobol points at the same budget are more accurate on most test integrands
+    there.
+  - *Not provided.* Degree nine is refused: no positive rule was found in the
+    orbit families tried.
+  - *Documentation.* The research note
+    `docs/research/positive-gaussian-cubature/README.md` has the results
+    register, the literature register and the failed experiments.
+- **Lean: Stroud 5-3 is exact to degree five for every `d >= 3`**
+  (`formal/StatsLabFormal/PositiveRuleSymmetricOptimal.lean`, `min_card_eq`).
+  So `2^d + 2d` is the exact minimum for sign- and permutation-closed positive
+  Gaussian rules of degree four or five.
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0377)
 
 - **Independent acceptance fixtures** (ADR-0342).

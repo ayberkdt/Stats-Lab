@@ -35148,6 +35148,42 @@ Per assumed model over `R` seeded records of the true model, at the last tick: `
 - Code: `measurement.posterior_quantile_sensitivity.quantile_sensitivity`, `measurement.posterior_quantile_sensitivity.quantile_bandwidth`.
 - Source: derived here; the kernel estimate, the bandwidth rule and the kernel regression are classical and were not read.
 
+### EQ-MEAS-FUS-152 — Positive fifth-degree Gaussian rule from an orthogonal array of signs
+
+`E g(x) ~ sum_i w_i g(m + L xi_i)`, `P = L L'`; points `+-r_1 e_i` (`r_1^2 = (n + 2) / 2`, weight `4 / (n + 2)^2` each) and `r_2 s`, `s` in the rows `S` of the code with generator columns `(1, v_i)`, `v_i` in `F_2^r` (`r_2^2 = (n + 2) / (n - 2)`, weight `((n - 2) / (n + 2))^2 / |S|` each); the `v_i` have distinct pairwise sums (a Sidon set), so the code has dual distance at least 6 and `S` is an orthogonal array of strength 4 closed under `s -> -s`
+
+- Domain: `x ~ N(m, P)`, `P` positive semidefinite; `n = 3 .. 31` (`n = 1, 2`: the tensor three-point Gauss-Hermite rule; `n = 3, 4, 5`: `S` is the whole cube). `|S| = 2^(r + 1)` with the smallest `r` a seeded greedy search found (stored; `formal/scripts/build_positive_gaussian_rules.py`).
+- Meaning: on the cube points the monomial `x^alpha` is `r_2^|alpha| chi_T(s)` with `T` the odd exponents; the strength makes `chi_T` average to zero for `1 <= |T| <= 4` and the negation symmetry for odd `|T|`, so the cube part has the moments of Stroud's whole cube up to degree five, and the rule is exact for every polynomial of degree at most five (derived here). All weights are positive. Points: 14, 24, 42, 44, 78, 144, 146, 276, 278, 280 for `n = 3 .. 12` and `2^(r + 1) + 2 n` in general (538 at `n = 13`, 1064 at `n = 20`, 2110 at `n = 31`). Möller's lower bound for any rule of degree five, `n^2 + n + 1` (43 at `n = 6`, as quoted in [REF-HINRICHS-NOVAK-2007]), is within one point at `n = 6`. The fully symmetric minimum with non-negative weights is `2^n + 2 n` (Lean, `formal/StatsLabFormal/PositiveRuleSymmetricOptimal.lean`). The degree is exactly five (`x_1^6` is off by more than 0.1%). The largest distance from the mean is `sqrt((n + 2) n / (n - 2))` for the cube points (3.46 at `n = 6`, 4.94 at `n = 20`).
+- Code: `measurement.positive_cubature.positive_gaussian_rule`, `measurement.positive_cubature.PositiveRule`.
+- Source: the replacement of a sign orbit by an orthogonal array is the method of [REF-VICTOIR-2004] (not read) and [REF-KUPERBERG-2006] (Theorem III.1, `2^k + 2 n` points from extended BCH codes); the Sidon-set codes, the counts and the proof written here are derived here.
+
+### EQ-MEAS-FUS-153 — Positive seventh-degree Gaussian rule from orbits on 3-designs
+
+`E g(x) ~ sum_j W_j / |O_j| sum_(xi in O_j) g(m + L xi)`; each orbit `O_j` is the set of points with magnitude `u_j` on a block `B` of a family `F_j` of `k_j`-subsets and signs the distinct restrictions to `B` of the rows of a code with generator columns `(1, v_i)` and no even zero sum of size `<= 6` (strength 6); the families are the origin, all `1`-, `2`-, `3`-subsets, a Hadamard 3-design (`2 (n - 1)` blocks of size `n / 2`), a Steiner quadruple system and the whole set; the equations are `sum_j W_j u_j^(2 a) k_j^(b) / n^(b) = t(a, b)` for `(a, b)` in `(0,0), (1,1), (2,1), (2,2), (3,1), (3,2), (3,3)` with targets `1, 1, 3, 1, 15, 3, 1` (`k^(b)` the falling factorial)
+
+- Domain: `x ~ N(m, P)`, `P` positive semidefinite; `n = 1 .. 20` (`n = 1, 2`: tensor four-point Gauss-Hermite; `n` in `9, 11, 13, 14, 15, 17, 18, 19 (from 10, 12, 16, 16, 16, 20, 20, 20)`: the stored rule of a larger dimension with the extra coordinates dropped, exact because the marginal of `N(0, I_N)` is `N(0, I_n)`). Every node lies within radius 6.
+- Meaning: the strength makes the odd monomials of degree at most seven vanish; a 3-design covers every set of at most three coordinates equally often, so the moment of an even monomial of degree `2 a <= 6` in `b` distinct variables is the left side above, and every partition of `a <= 3` is fixed by `(a, b)` (derived here). The orbit kinds, weights and magnitudes were found offline by bounded least squares over combinations of kinds in order of increasing number of points, keeping the first positive solution with nodes within radius 6, and are stored with 17 digits; the rule re-evaluates the seven equations (relative residual below 1e-15 for every stored rule). Points: 27, 49, 83, 137, 310, 352, 915, 1013, 2323, 2697, 5605, 5833, 6087, 6368, 11490, 11876, 12296 and 12752 for `n = 3 .. 20`; a dimension's own rule is stored only where no stored rule of a larger dimension has fewer distinct points after projection (the own rules at `n = 9, 11, 13` had 947, 2565 and 6410). The degree is exactly seven. Orbits of supports one, two and `n` alone cannot give non-negative weights for `n >= 9` (the sixth-moment class equations force a negative axis contribution, the case `s = 3` of [EQ-MEAS-FUS-154]), which is why triples, designs or quadruple systems appear from `n = 9`. Not claimed to be the fewest points; Möller's lower bound for any rule of degree seven, `(n^3 + 3 n^2 + 8 n) / 3` (as quoted in [REF-HINRICHS-NOVAK-2007]), is 124 at `n = 6` (137 here) and 3120 at `n = 20` (12752 here).
+- Code: `measurement.positive_cubature.positive_gaussian_rule`, `measurement.positive_cubature.PositiveRule`.
+- Source: orbit subsampling by orthogonal arrays and designs is the method of [REF-VICTOIR-2004] (not read); the equations, the search and the stored rules are derived here.
+
+### EQ-MEAS-FUS-154 — Support bound for Gaussian rules with non-negative weights
+
+`s^(m - 1) >= (n + 2)(n + 4) ... (n + 2 m - 2) / (2 m - 1)!!`, `s` the largest number of non-zero coordinates of a node, for any rule with non-negative weights reproducing the moments of degree `2 m` of `N(0, I_n)`
+
+- Domain: `m >= 2`; no symmetry or structure of the rule is assumed.
+- Meaning: on the support of a node the power-mean inequality gives `(sum_i x_i^2)^m <= s^(m - 1) sum_i x_i^(2 m)`; summing with the weights, `E (chi^2_n)^m = n (n + 2) ... (n + 2 m - 2)` and `E sum_i x_i^(2 m) = n (2 m - 1)!!`. For `m = 2`, `s >= (n + 2) / 3`, proved in Lean (`formal/StatsLabFormal/PositiveRuleSparsity.lean`, `dense_node_needed`); `m >= 3` is the same argument on paper (derived here). A Smolyak grid of level `L` from Gauss rules has nodes with at most `L` non-zero coordinates and `measurement.cubature_fifth_degree.fifth_degree_rule` at most two, so they need a negative weight once the bound exceeds that: the fifth-degree rule exactly from `n = 5` (its axis weight `(4 - n) / (2 (n + 2)^2)`; tested for `n = 2 .. 11`), level 3 from `n = 9`. Values: `s >= 3` at `n = 5` (degree 4 or 5), 8 at `n = 20`; at degree 7, 4 at `n = 9` and 6 at `n = 20`.
+- Code: `measurement.positive_cubature.positive_rule_min_support`.
+- Source: derived here; for unions of two orbits on spheres (surface measure) [REF-BAJNOK-2007, Theorem 3] has the same threshold `(n + 2) / 3` for 5-designs.
+
+### EQ-MEAS-FUS-155 — Gaussian expectation and propagation with a positive rule
+
+`E g(x) ~ sum_i w_i g(X_i)`, `X_i = m + L xi_i`; `mu = sum_i w_i f(X_i)`, `S = sum_i w_i (f(X_i) - mu)(f(X_i) - mu)'`, `C = sum_i w_i (X_i - m)(f(X_i) - mu)'` with the points and weights of [EQ-MEAS-FUS-152] or [EQ-MEAS-FUS-153] (or the `2 n` axis points `+-sqrt(n) e_i` at degree three)
+
+- Domain: `P` positive semidefinite, lower Cholesky factor `L`; no noise covariance is added.
+- Meaning: the moment form of [EQ-MEAS-FUS-091]. Because every weight is positive, `S` is positive semidefinite, a non-negative `g` has a non-negative estimate and independent noise of variance `e^2` in the values of `g` gives an estimate with variance `e^2 sum_i w_i^2 <= e^2`. A linear map gives `A m`, `A P A'` and `P A'` to 1e-12 (test). Exactness holds for polynomials only; measured accuracies on non-polynomial integrands are in `docs/research/positive-gaussian-cubature/README.md`.
+- Code: `measurement.positive_cubature.positive_cubature_expectation`, `measurement.positive_cubature.positive_cubature_transform`, `measurement.positive_cubature.PositiveCubatureMoments`.
+- Source: derived here.
+
 ## Classical design of experiments (ADR-0152)
 
 ### EQ-MEAS-DOE-001 — Defining relation and aliases of a two-level fraction

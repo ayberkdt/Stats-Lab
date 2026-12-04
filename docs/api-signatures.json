@@ -3379,6 +3379,8 @@
    "PolynomialResponse": {"kind": "class", "signature": "(coefficients, valid_range)", "stability": "experimental"},
    "PooledEstimate": {"kind": "class", "signature": "(m, estimate, within, between, total, relative_increase, missing_information, df_rubin, df_adjusted)", "stability": "experimental"},
    "PooledStatisticTest": {"kind": "class", "signature": "(statistic, k, m, mean_statistic, relative_increase, df_numerator, df_denominator, p_value)", "stability": "experimental"},
+   "PositiveCubatureMoments": {"kind": "class", "signature": "(mean, covariance, cross_covariance, points)", "stability": "experimental"},
+   "PositiveRule": {"kind": "class", "signature": "(points, weights, degree, construction, residual, max_radius)", "stability": "experimental"},
    "PosixTimeZone": {"kind": "class", "signature": "(std_name, std_offset, dst_name=None, dst_offset=None, start=None, end=None)", "stability": "experimental"},
    "PosteriorMoments": {"kind": "class", "signature": "(mean, covariance, ess, mean_mcse)", "stability": "experimental"},
    "PosteriorSensitivity": {"kind": "class", "signature": "(mean, covariance, dmean, dcovariance, dmean_mcse, dcovariance_mcse, direction_mean, ess)", "stability": "experimental"},
@@ -4190,6 +4192,10 @@
    "polynomial_degree_tests": {"kind": "function", "signature": "(x, z, max_degree, *, center=0.0)", "stability": "experimental"},
    "polynomial_model": {"kind": "function", "signature": "(degree)", "stability": "experimental"},
    "pool_chi_square_d2": {"kind": "function", "signature": "(statistics, k)", "stability": "experimental"},
+   "positive_cubature_expectation": {"kind": "function", "signature": "(g, mean, covariance, degree=5)", "stability": "experimental"},
+   "positive_cubature_transform": {"kind": "function", "signature": "(f, mean, covariance, degree=5)", "stability": "experimental"},
+   "positive_gaussian_rule": {"kind": "function", "signature": "(dimension, degree=5)", "stability": "experimental"},
+   "positive_rule_min_support": {"kind": "function", "signature": "(dimension, degree)", "stability": "experimental"},
    "posterior_mean_low_rank": {"kind": "function", "signature": "(forward, noise_covariance, prior_covariance, prior_mean=None)", "stability": "experimental"},
    "power_scaled_moments": {"kind": "function", "signature": "(points, log_prior, log_likelihood, *, prior_power=1.0, likelihood_power=1.0, weights=None)", "stability": "experimental"},
    "power_scaled_normal_posterior": {"kind": "function", "signature": "(*, prior_mean, prior_sd, noise_sd, observations, data_mean, power=1.0)", "stability": "experimental"},
@@ -6605,6 +6611,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6534,
  "schema": 1
 }

@@ -1,0 +1,9 @@
+figür denetimi: 0 HATA · 1 UYARI · 3 BİLGİ · TESLİM EDİLEBİLİR
+  [UYARI] log-tik-az         y log ekseninde 0 etiketli tik — ölçek okunmaz
+          → dar aralıkta 1-2-5 tikleri (cila bunu kendisi yapar) ya da doğrusal eksen  [Franconeri2021]
+  [BİLGİ] birim              eksen 0: x etiketi birim içermiyor: 'Dimension d'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [Wilke2019 W6]
+  [BİLGİ] birim              eksen 0: y etiketi birim içermiyor: 'Points'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [Wilke2019 W6]
+  [BİLGİ] birim              eksen 1: x etiketi birim içermiyor: 'Dimension d'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [Wilke2019 W6]
