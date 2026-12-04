@@ -83,6 +83,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.implicit_derivatives": "experimental",
         "numerics.ode_adjoint": "experimental",
         "numerics.ode_event_adjoint": "experimental",
+        "numerics.ode_event_reset": "experimental",
         "numerics.ode_event_sensitivity": "experimental",
         "statistics.accumulator_state": "experimental",
         "statistics.log_weights": "experimental",

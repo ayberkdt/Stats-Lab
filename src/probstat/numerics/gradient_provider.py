@@ -63,6 +63,9 @@ A provider returns a :class:`GradientResult`:
     - ``Rk4EventAdjointProvider``: plain right-hand-side plus event
       evaluations; the cost function has no counter in the record and is not
       counted. ``backward_sweeps`` is 1 as above.
+    - ``Rk4EventResetAdjointProvider``: as the previous one, including the
+      plain evaluations of the screening pass after the reset; the reset map
+      and the cost are not counted. ``backward_sweeps`` is 1.
 
     Value work and gradient work are not reported separately (a
     finite-difference request reports one total, one value call plus the
@@ -148,6 +151,7 @@ from .gradient_oracle import (
 )
 from .ode_adjoint import rk4_adjoint_gradient
 from .ode_event_adjoint import rk4_event_adjoint_gradient
+from .ode_event_reset import rk4_event_reset_adjoint_gradient
 
 __all__ = [
     "GRADIENT_METHODS",
@@ -160,6 +164,7 @@ __all__ = [
     "ProductGradientProvider",
     "Rk4AdjointProvider",
     "Rk4EventAdjointProvider",
+    "Rk4EventResetAdjointProvider",
     "compare_gradients",
 ]
 
@@ -915,6 +920,137 @@ class Rk4EventAdjointProvider:
                 ("rhs_evaluations", record.rhs_evaluations),
                 ("event_evaluations", record.event_evaluations),
                 ("vjp_evaluations", record.vjp_evaluations),
+            ),
+        )
+
+
+class Rk4EventResetAdjointProvider:
+    """Terminal cost after one reset at an event and its adjoint gradient.
+
+    The point ``x`` of :meth:`value_and_grad` is the parameter vector
+    ``theta``; everything else is fixed at construction and passed unchanged
+    to :func:`~probstat.numerics.rk4_event_reset_adjoint_gradient`. The route
+    takes no user derivatives (the run after the reset is differentiated with
+    ``t*`` as a parameter, which the user vector-Jacobian products of the other
+    adjoint routes cannot express), so the result is always exact: the
+    derivative of the discrete object of that function.
+
+    Args:
+        rhs: ``f(t, x, theta)``.
+        event: ``g(t, x, theta)``.
+        reset: ``R(t, x, theta)``.
+        cost: ``psi(x, theta)`` at the final time.
+        y0: Initial state.
+        step: Fixed step ``h`` before the reset.
+        final_time: The final time ``T``.
+        **options: Other keyword arguments of
+            :func:`~probstat.numerics.rk4_event_reset_adjoint_gradient`
+            (``after_steps``, ``max_steps``, ``checkpoint_interval``,
+            tolerances, ...).
+
+    Attributes:
+        route: ``"rk4_event_reset_adjoint_gradient"``.
+
+    References:
+        [EQ-NUM-ODE-010], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+
+    """
+
+    __slots__ = (
+        "_cost",
+        "_event",
+        "_final_time",
+        "_options",
+        "_reset",
+        "_rhs",
+        "_step",
+        "_y0",
+        "route",
+    )
+
+    def __init__(
+        self,
+        rhs: Callable[..., Sequence[Any]],
+        event: Callable[..., Any],
+        reset: Callable[..., Sequence[Any]],
+        cost: Callable[..., Any],
+        y0: Sequence[float],
+        *,
+        step: float,
+        final_time: float,
+        **options: Any,
+    ) -> None:
+        """Store the fixed arguments; they are validated by each call.
+
+        References:
+            Project validation policy [REF-PROBSTAT-VALIDATION]. No equation
+            is evaluated.
+
+        """
+        self._rhs = rhs
+        self._event = event
+        self._reset = reset
+        self._cost = cost
+        self._y0 = y0
+        self._step = step
+        self._final_time = final_time
+        self._options = dict(options)
+        self.route = "rk4_event_reset_adjoint_gradient"
+
+    def value_and_grad(self, x: Sequence[float]) -> GradientResult:
+        """Return ``J(theta)`` and ``dJ/dtheta`` for ``theta = x``.
+
+        Args:
+            x: Parameter vector.
+
+        Returns:
+            A :class:`GradientResult` with ``method="adjoint"``, exact (the
+            derivative of the discrete object with the reset), one backward
+            sweep, ``function_evaluations`` the plain right-hand-side and
+            event evaluations, and ``counts`` with the vector-Jacobian
+            evaluations and the steps before and after the reset.
+
+        Raises:
+            ValueError, TypeError, AutodiffUnsupportedError: As for
+                :func:`~probstat.numerics.rk4_event_reset_adjoint_gradient`,
+                including :class:`~probstat.numerics.EventResetError` for a
+                second event, an immediate re-crossing, no event before the
+                final time or an event at it.
+
+        Equation:
+            [EQ-NUM-ODE-010].
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+
+        """
+        record = rk4_event_reset_adjoint_gradient(
+            self._rhs,
+            self._event,
+            self._reset,
+            self._cost,
+            x,
+            self._y0,
+            step=self._step,
+            final_time=self._final_time,
+            **self._options,
+        )
+        return GradientResult(
+            value=record.objective,
+            gradient=record.gradient,
+            method="adjoint",
+            exact=True,
+            step=None,
+            function_evaluations=record.rhs_evaluations + record.event_evaluations,
+            backward_sweeps=1,
+            requested="adjoint",
+            exact_note=None,
+            counts=(
+                ("rhs_evaluations", record.rhs_evaluations),
+                ("event_evaluations", record.event_evaluations),
+                ("vjp_evaluations", record.vjp_evaluations),
+                ("steps_before", record.steps_before),
+                ("steps_after", record.steps_after),
             ),
         )
 

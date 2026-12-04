@@ -53,7 +53,10 @@ Status and limits (ADR-0369, experimental inside a stable package)
       every parameter. Only the ``"locator"`` derivative exists here.
     * No resets, no adaptive steps, no second event: the first crossing ends
       the run. The signature has no way to express a reset map, so a reset
-      cannot be requested.
+      cannot be requested; a reset and a run to a final time are
+      :func:`~probstat.numerics.rk4_event_reset_adjoint_gradient`
+      (ADR-0378), which calls the body of this function with the value and
+      the partial derivatives of the run after the reset as the cost.
     * The crossing must be transversal (rule of [EQ-NUM-ODE-006], the same
       helper as the forward routine). A touch, an unresolved pair of crossings
       and a rate that is not clearly negative are refused, as is the absence
@@ -295,6 +298,14 @@ def _linear_cost(lam: list[float], seed: list[float]) -> StateCost:
     return psi
 
 
+EventCostData = Callable[
+    [float, list[float], list[float]], tuple[float, float, list[float], list[float]]
+]
+"""``(t*, x_h(t*), theta) -> (J, J_t, J_x, J_theta)``: the value of the
+quantity differentiated at the event and its partial derivatives with respect
+to the event time, the event state and the parameters, all independent."""
+
+
 def rk4_event_adjoint_gradient(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -389,6 +400,96 @@ def rk4_event_adjoint_gradient(
         [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
+
+    def cost_data(
+        time: float, point: list[float], parameters: list[float]
+    ) -> tuple[float, float, list[float], list[float]]:
+        """Return ``phi`` and its partial derivatives at the located event.
+
+        References:
+            [EQ-NUM-ODE-009]. The cost function is evaluated on the tape.
+
+        """
+        return _cost_data(cost, time, point, parameters)
+
+    return _run_event_adjoint(
+        rhs,
+        event,
+        cost_data,
+        theta,
+        y0,
+        step=step,
+        max_steps=max_steps,
+        t0=t0,
+        initial_sensitivity=initial_sensitivity,
+        vjp_y=vjp_y,
+        vjp_theta=vjp_theta,
+        event_gradient=event_gradient,
+        transversality_tolerance=transversality_tolerance,
+        grazing_tolerance=grazing_tolerance,
+        checkpoint_interval=checkpoint_interval,
+    )
+
+
+def _run_event_adjoint(
+    rhs: ParametricRhs,
+    event: ParametricEvent,
+    cost_data: EventCostData,
+    theta: Sequence[float],
+    y0: Sequence[float],
+    *,
+    step: float,
+    max_steps: int,
+    t0: float,
+    initial_sensitivity: Sequence[Sequence[float]] | None,
+    vjp_y: StateVjp | None,
+    vjp_theta: StateVjp | None,
+    event_gradient: EventGradient | None,
+    transversality_tolerance: float,
+    grazing_tolerance: float,
+    checkpoint_interval: int,
+) -> EventAdjointGradient:
+    """Search, locate and sweep for a quantity given by ``cost_data``.
+
+    This is the body of :func:`rk4_event_adjoint_gradient` with the cost
+    replaced by a callable that returns the value of the differentiated
+    quantity at the located event together with its partial derivatives with
+    respect to the event time, the event state and the parameters. The public
+    function passes the tape gradient of its cost; the reset route of
+    :mod:`probstat.numerics.ode_event_reset` passes the value and partials of
+    the objective of the run that continues after the reset map.
+
+    Args:
+        rhs: ``f(t, x, theta)``.
+        event: ``g(t, x, theta)``.
+        cost_data: ``(t*, x_h(t*), theta) -> (J, J_t, J_x, J_theta)``.
+        theta: Parameter vector.
+        y0: Initial state.
+        step: Fixed step.
+        max_steps: Largest number of steps tried.
+        t0: Initial time.
+        initial_sensitivity: ``dx(t0)/dtheta`` or ``None``.
+        vjp_y: Optional vector-Jacobian product in the state.
+        vjp_theta: Optional vector-Jacobian product in the parameters.
+        event_gradient: Optional gradient of the event function.
+        transversality_tolerance: Refusal threshold of the event rate.
+        grazing_tolerance: Band around zero for a touch of ``g``.
+        checkpoint_interval: Interval of the checkpointed sweep.
+
+    Returns:
+        The record of :func:`rk4_event_adjoint_gradient`, with ``objective``
+        the first value of ``cost_data``.
+
+    Raises:
+        ValueError, TypeError, NonTransversalEventError, UnresolvedEventError,
+        RuntimeError, AutodiffUnsupportedError: As for
+            :func:`rk4_event_adjoint_gradient`; anything ``cost_data`` raises
+            propagates.
+
+    References:
+        [EQ-NUM-ODE-009].
+
+    """
     h = _positive(step, "step")
     tol = _positive(transversality_tolerance, "transversality_tolerance")
     graze = _positive(grazing_tolerance, "grazing_tolerance")
@@ -440,7 +541,7 @@ def rk4_event_adjoint_gradient(
     flow = _hermite_slope(fraction, h, y, f, y_new, f_new)
     _, g_t, g_x, g_theta = _event_data(model, time, point)
     event_rate = _require_transversal(time, (g_t, g_x), flow, (rate, rate_new), tol)
-    value, phi_t, phi_x, phi_theta = _cost_data(cost, time, point, parameters)
+    value, phi_t, phi_x, phi_theta = cost_data(time, point, parameters)
     multiplier = (phi_t + _dot(phi_x, flow)) / event_rate
     cotangent = [a - multiplier * b for a, b in zip(phi_x, g_x, strict=True)]
     explicit = [a - multiplier * b for a, b in zip(phi_theta, g_theta, strict=True)]

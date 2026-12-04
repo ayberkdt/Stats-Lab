@@ -54,9 +54,11 @@ and a step on which ``g`` dips clearly below zero and returns raises
 the step cannot resolve; reduce the step).
 
 Status and limits (ADR-0345, experimental inside a stable package)
-    * Only RK4 with a fixed step. Other methods, adaptive steps, resets and
-      several events are not provided; the first sign change of ``g`` from
-      positive to non-positive on the grid is the event.
+    * Only RK4 with a fixed step. Other methods, adaptive steps and several
+      events are not provided; the first sign change of ``g`` from positive
+      to non-positive on the grid is the event. A state reset at that event
+      is :func:`~probstat.numerics.rk4_event_reset_sensitivity` (ADR-0378),
+      which calls this function and continues to a final time.
     * A touch of zero is detected only on a step where the rate of ``g``
       changes sign and the interpolated minimum comes within a band of zero:
       ``grazing_tolerance`` times the larger end value of ``g`` on the step,

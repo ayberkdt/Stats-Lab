@@ -57,6 +57,11 @@ Main entry points:
         terminal event of that RK4 flow by a reverse sweep, with the jump
         term of the located event time (experimental); it agrees with the
         forward ``rk4_event_sensitivity`` and refuses the same crossings.
+    ``rk4_event_reset_sensitivity``, ``rk4_event_reset_adjoint_gradient``:
+        one state reset ``y+ = R(t*, x-, theta)`` at the located event of that
+        RK4 flow and a smooth run to a final time, differentiated forward
+        and in reverse (experimental); a second event before the final
+        time, an event at it and an immediate re-crossing are refused.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -129,6 +134,7 @@ from .gradient_provider import (
     ProductGradientProvider,
     Rk4AdjointProvider,
     Rk4EventAdjointProvider,
+    Rk4EventResetAdjointProvider,
     compare_gradients,
 )
 from .implicit_derivatives import (
@@ -160,6 +166,13 @@ from .ode import (
 )
 from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
 from .ode_event_adjoint import EventAdjointGradient, rk4_event_adjoint_gradient
+from .ode_event_reset import (
+    EventResetAdjointGradient,
+    EventResetError,
+    EventResetSensitivity,
+    rk4_event_reset_adjoint_gradient,
+    rk4_event_reset_sensitivity,
+)
 from .ode_event_sensitivity import (
     EventSensitivity,
     FixedTimeSensitivity,
@@ -238,6 +251,7 @@ __all__ = [
     "ProductGradientProvider",
     "Rk4AdjointProvider",
     "Rk4EventAdjointProvider",
+    "Rk4EventResetAdjointProvider",
     "compare_gradients",
     "IntegrationResult",
     "NonDifferentiableError",
@@ -312,4 +326,9 @@ __all__ = [
     "rk4_adjoint_gradient",
     "EventAdjointGradient",
     "rk4_event_adjoint_gradient",
+    "EventResetSensitivity",
+    "EventResetAdjointGradient",
+    "EventResetError",
+    "rk4_event_reset_sensitivity",
+    "rk4_event_reset_adjoint_gradient",
 ]
