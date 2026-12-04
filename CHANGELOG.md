@@ -2423,6 +2423,31 @@ the mathematics re-derived.
   recorded run (1000 replicates per case) reports two failed calibration cases
   and keeps every replicate's output; `tests/test_stochastic_calibration.py` is
   the fast regression test ([EQ-MLAB-MCSE-003] to [EQ-MLAB-MCSE-005]).
+- **A reverse sweep through the fixed-step RK4 flow** (experimental,
+  ADR-0353). `numerics.rk4_adjoint_gradient` and `numerics.AdjointGradient`
+  give the exact gradient of a scalar objective of the RK4 flow by one forward
+  and one backward sweep through the stages of every step. The objective may
+  combine a terminal cost, a running cost, weighted least-squares observations
+  and an initial state that depends on the parameters. Uniform checkpointing
+  (`checkpoint_interval`) is deterministic and gives bit-identical gradients;
+  the result reports the states stored, the steps recomputed and the
+  evaluations. Vector-Jacobian products come from the reverse-mode tape or
+  from user callables ([EQ-NUM-ODE-007], [EQ-NUM-ODE-008]).
+- **Dataset manifests and offline CSV ingestion** (ADR-0355).
+  - `measurement.DatasetManifest` is immutable canonical JSON with a digest.
+    It records the raw-file size and SHA-256, source, licence note, parser
+    and schema versions, typed columns with units and missing tokens,
+    quality-flag and uncertainty-field meanings, transformation history and
+    pre-registered splits. `verify` refuses a changed, missing or out-of-root
+    file, unsafe paths, and schema or unit drift.
+  - `measurement.read_dataset_csv` takes an explicit delimiter and decimal
+    mark. It keeps missing cells distinct from zero, reports invalid cells
+    and duplicate ids or keys, and converts to `ObservationBatch`.
+  - `measurement.plan_unit_split` and `assign_rows` make a reproducible split
+    by an independent unit through the seed lineage, never by rows.
+  - `measurement.derived_cache_key` combines the raw hashes, column
+    definitions, splits, parser version and configuration.
+  - `read_csv_rows_limited` gained an optional `delimiter` keyword.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.

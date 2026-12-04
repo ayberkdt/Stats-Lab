@@ -53,13 +53,14 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). The chunked-reader tests of the specification are open. |
 | Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350). Retry, cancellation, timeouts and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
-| Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). The ODE sensitivity is forward (tangent) only; there is no reverse sweep or checkpointing. |
+| Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
 | Q10 dynamic likelihood and quantization derivatives | proposed | — |
 | Q11 matrix-free posterior and goal design | proposed | — |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
 | Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Sequential stopping, adaptive importance sampling, MCMC and multilevel estimators are open. |
-| Q15–Q18 real-data manifests and slices | deferred | each data set needs a download and a provenance record |
+| Q15 data contracts and provenance | partial | Dataset manifests, offline CSV ingestion, unit splits and derived-cache keys are verified on synthetic files (ADR-0355). Other file formats, downloads and a campaign hook are open. |
+| Q16–Q18 real-data slices | deferred | each data set needs a download and a provenance record |
 | Q19–Q23 research tracks R1 to R4 | deferred | the prior-art gate needs literature reading first |
 | Q24 cross-platform release evidence | proposed | — |
 
@@ -249,6 +250,67 @@ large-parameter cases below; the listed limits keep the old value.
 - Not covered: Student t with `nu > 1e7` where `t^2 < 1e-4 nu`, gamma shapes
   near 1e-300 at small `x`, a gamma rate of 1e300 (12.6 digits, older code),
   the speed at gamma shape 1e12 (about 0.2 s per call).
+
+### Reverse sweep through the fixed-step RK4 flow (ADR-0353)
+
+Status: verified for fixed-step RK4 with the limits below.
+
+- Covered:
+  - exact `Fraction` discrete objectives and derivatives for linear decay
+    (also with an initial state that depends on the parameter), for a
+    time-dependent right-hand side with a start time other than zero, and
+    for costs and an observation map that depend on the parameters;
+  - Lotka-Volterra and a damped oscillator against the forward tangent
+    (relative 1e-12) and a central difference of the same discrete objective
+    (slope between 1.8 and 2.2);
+  - the dot-product identity, with a negative control that forgets a
+    transpose;
+  - checkpoint intervals 1, 2, 3, 5, 7, 12 and 50 bit-identical, with the
+    evaluation counts of [EQ-NUM-ODE-008];
+  - 100 parameters, and the refusals.
+- Two deliberately wrong versions (stage times at the step start, parameter
+  terms of the costs dropped) each fail one test.
+- 34 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12).
+- Cost, one machine, pure Python, median of 5, `x' = A x` with an `n x n`
+  parameter matrix, 40 steps:
+
+  | Parameters | Forward tangent (ms) | Adjoint, tape (ms) | Adjoint, user products (ms) |
+  |---:|---:|---:|---:|
+  | 9 | 37.3 | 9.4 | 2.9 |
+  | 36 | 346.1 | 31.3 | 9.7 |
+  | 100 | 3278.0 | 149.6 | 39.9 |
+  | 196 | 11244.0 | 177.7 | 38.9 |
+
+  The evaluation counts do not depend on the parameter count: 160 dual
+  evaluations for the tangent; 280 plain evaluations and 160
+  vector-Jacobian product pairs for the adjoint. The times are noisy; a
+  rerun gave 24.7 ms at 100 parameters with user products.
+- Not covered: events, resets, adaptive steps, other methods, optimal
+  checkpoint schedules, memory in bytes.
+
+### Dataset manifests and offline CSV ingestion (ADR-0355)
+
+Status: verified for CSV files; partial against the specification.
+
+- Covered, with synthetic files that the tests write:
+  - sizes and SHA-256 against `hashlib`;
+  - corrupted manifests, changed files, unknown schema versions and schema
+    or unit drift refused;
+  - unsafe paths refused (`..`, absolute paths, drive letters, Windows
+    aliases, case, links and junctions out of the root);
+  - malformed rows, invalid cells and duplicate ids or keys compared after
+    parsing;
+  - missing cells kept apart from zero;
+  - permuted rows with an order-free digest;
+  - unit splits reproducible, with no unit in two parts;
+  - the derived-cache key changes with a file, a column definition, a split
+    or a configuration.
+- 50 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12). The symbolic-link
+  test needs a privilege on Windows, and the junction test runs on Windows
+  only.
+- Not covered: HDF5, NetCDF, Parquet, CDF and FITS adapters; downloads, an
+  offline flag and a raw cache; compressed files; unit and time conversion;
+  a campaign hook; blocked-bootstrap uncertainty.
 
 ## Findings in existing code
 

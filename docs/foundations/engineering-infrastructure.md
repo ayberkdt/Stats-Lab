@@ -689,6 +689,105 @@ value is 2.3e-20, so its logarithm is wrong as well. At very large parameters
 the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took between 0.18 and
 0.25 s on one machine.
 
+## 12. A reverse sweep through a fixed-step RK4 flow
+
+The forward tangent of `rk4_state_sensitivity` carries one sensitivity column
+per parameter through every stage, so the gradient of one scalar objective
+costs more as the parameter count grows. `rk4_adjoint_gradient` works the other
+way round. One forward sweep stores the states, and one backward sweep runs the
+adjoint recursion `lambda_k = Phi_x' lambda_(k+1) + l_x` through the four
+stages of every step. The cost of the gradient then does not grow with the
+number of parameters. It is the exact derivative of the discrete objective of
+the actual RK4 map, not of a continuous adjoint equation, so it equals the
+forward tangent contracted with the cost gradients to rounding. The objective
+is a terminal cost, a running cost at the grid points and weighted
+least-squares observations at chosen grid indices. An initial state that
+depends on the parameters enters through `initial_sensitivity`.
+
+`checkpoint_interval=c` keeps only every `c`-th state and recomputes the
+segments in the backward sweep with the same arithmetic, so the gradient is
+identical in every bit for every `c`. The result reports the states stored,
+the steps repeated and the evaluations. Events, resets and adaptive steps are
+not covered here; the event derivative is `rk4_event_sensitivity`, in forward
+mode.
+
+```python
+from probstat.numerics import rk4_adjoint_gradient, rk4_state_sensitivity
+lv = lambda t, x, th: [th[0]*x[0] - th[1]*x[0]*x[1], -th[2]*x[1] + th[3]*x[0]*x[1]]
+theta = [1.1, 0.4, 0.4, 0.1]
+common = dict(step=0.1, steps=12, terminal_cost=lambda x, th: 0.5 * x[0]**2, observations={6: [12.0, 3.0]})
+a1 = rk4_adjoint_gradient(lv, theta, [10.0, 5.0], checkpoint_interval=1, **common)
+a4 = rk4_adjoint_gradient(lv, theta, [10.0, 5.0], checkpoint_interval=4, **common)
+a1.objective  # 32.1713
+a1.gradient[0]  # -12.4124
+a1.gradient[3]  # 141.285
+a4.gradient == a1.gradient  # True
+(a1.checkpoints_stored, a4.checkpoints_stored)  # (12, 3)
+a4.recomputed_steps  # 9
+a4.peak_states_stored  # 6
+a1.rhs_evaluations, a4.rhs_evaluations  # (84, 120)
+fw = rk4_state_sensitivity(lv, theta, [10.0, 5.0], step=0.1, steps=12)
+x6, s6 = fw.states[6], fw.sensitivities[6]
+fw.final_state[0]*fw.final_sensitivity[0][0] + (x6[0]-12.0)*s6[0][0] + (x6[1]-3.0)*s6[1][0]  # -12.4124
+```
+
+The last line is the forward-tangent value of `a1.gradient[0]`: the terminal
+cost and the two observation residuals contracted with the sensitivity column
+of the first parameter.
+
+## 14. Dataset manifests and offline ingestion
+
+A dataset manifest records which bytes a study used: the raw files with size
+and SHA-256, the source, the licence note, the parser and schema versions, the
+columns with units and missing-value tokens, and the splits. The label says
+whether the data are real data, a reference product, simulated or an analytic
+benchmark, so a fit on synthetic data cannot be reported as real. `verify`
+recomputes the sizes and hashes and refuses a changed, missing or misplaced
+file. A hash shows that the bytes are the ones the manifest was written for,
+not who produced them. `read_dataset_csv` hashes the bytes it parses, checks
+the header against the declared schema and returns typed rows. In those rows a
+missing cell (a declared token such as an empty cell or `NA`) is distinct from
+a zero and from an invalid cell. Splits are made by an independent unit, here
+a day, never by rows. The units are ordered by a seed derived from their
+names, cut into parts by exact largest-remainder sizes and registered in the
+manifest before any fit. A derived-cache key combines the raw hashes, the
+column definitions, the splits, the parser version and the configuration, so
+a changed file or setting gives a new key.
+
+```python
+import tempfile
+from pathlib import Path
+
+from probstat.measurement import (
+    ColumnSpec, CsvFormat, DatasetManifest, RawFile, SourceInfo,
+    assign_rows, derived_cache_key, plan_unit_split, read_dataset_csv, table_units,
+)
+
+root = Path(tempfile.mkdtemp())
+text = "id,day,temp\nr1,d1,280.5\nr2,d1,\nr3,d2,0\nr4,d3,281.25\nr5,d4,279.0\nr6,d4,NA\n"
+(root / "raw.csv").write_text(text, newline="")
+cols = (ColumnSpec("id", "text"), ColumnSpec("day", "text"), ColumnSpec("temp", "float", "K", ("", "NA")))
+manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1", cols)
+table = read_dataset_csv(manifest, root, format=CsvFormat(id_column="id"))
+manifest.files[0].size  # 73
+table.column("temp")  # (280.5, None, 0.0, 281.25, 279.0, None)
+(table.count("temp", "missing"), table.count("temp", "ok"))  # (2, 4)
+units = table_units(table, "day")
+units  # ('d1', 'd2', 'd3', 'd4')
+decl = plan_unit_split("by-day", units, {"train": 0.75, "test": 0.25}, unit_column="day", root_seed=7)
+decl.parts  # (('train', ('d1', 'd3', 'd4')), ('test', ('d2',)))
+registered = manifest.with_split(decl)
+assign_rows(table, registered.split("by-day"))  # {'train': ('r1', 'r2', 'r4', 'r5', 'r6'), 'test': ('r3',)}
+registered.digest() != manifest.digest()  # True
+k1 = derived_cache_key(registered, {"window": 5}, root=root)
+(root / "raw.csv").write_text(text.replace("280.5", "280.6"), newline="")
+k1 == derived_cache_key(registered, {"window": 5}, root=root)  # False
+```
+
+Reading the changed file with `read_dataset_csv`, or calling
+`registered.verify(root)`, then raises `ManifestVerificationError` with the
+message `'raw.csv' hash differs from the manifest`.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -777,3 +876,25 @@ the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took between 0.18 and
   error is right on average: 0.927 for `U^8` at `n = 100` and 0.878 for a
   Pareto(3) mean at `n = 50`. Dependent draws treated as independent are
   worse (0.333).
+- The RK4 adjoint differentiates the discrete objective. It therefore matches
+  a finite difference of the same discrete objective, with an error that
+  shrinks like the square of the difference step. It does not match a
+  derivative of the exact continuous solution; the two differ by the global
+  error of the method.
+- A right-hand side that calls `math.exp` (or any `math` function) on its
+  arguments cannot be traced by the tape. `rk4_adjoint_gradient` refuses it
+  with `AutodiffUnsupportedError`; write it with `admath` or pass both `vjp_y`
+  and `vjp_theta`. A `vjp_y` that forgets the transpose gives a wrong gradient
+  with no error. Check it with the dot-product identity.
+- A matching hash is integrity, not authenticity, and the manifest holds only
+  what was declared. Units are compared with the file's units row but never
+  converted. `0` and `0.0` are values, not missing cells, unless that text is
+  listed in the column's `missing_tokens`.
+- The text-format settings (delimiter, decimal mark, id column) are not part
+  of the manifest. When derived data depend on them, pass
+  `parse_format=CsvFormat(...).as_dict()` to `derived_cache_key`.
+- Register the split before any fit and never edit it. `with_split` returns a
+  new manifest with a new digest, and a unit that is not in the declaration
+  makes `assign_rows` refuse. `order_free_digest` identifies rows by their id,
+  so a file without an `id_column` (rows numbered `row-<n>` in file order)
+  cannot be compared across row orders.
