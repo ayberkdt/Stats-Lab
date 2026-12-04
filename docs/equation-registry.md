@@ -21048,6 +21048,53 @@ largest round averages form `S_{r+1}`.
   `risk.HalvingRound`.
 - Source: [REF-KARNIN-KOREN-SOMEKH-2013].
 
+## Optimization forms of the CVaR and finite-scenario ambiguity sets (ADR-0391)
+
+### EQ-RISK-CVAROPT-001 — Rockafellar-Uryasev function, minimizers and tail-mass subgradient
+
+`F(eta) = eta + sum_i p_i (L_i - eta)^+ / (1 - alpha)`; `F'(eta-) = 1 - P(L >= eta) / (1 - alpha)`, `F'(eta+) = 1 - P(L > eta) / (1 - alpha)`; `argmin F = [VaR_alpha, inf{l : F_L(l) > alpha}]`; `CVaR_alpha(L) = max { sum_i t_i L_i / (1 - alpha) : 0 <= t_i <= p_i, sum_i t_i = 1 - alpha }` and the maximizer fills `1 - alpha` of mass from the largest loss downward, splitting the atom at the boundary, so that `t_i / (1 - alpha)` is a subgradient of the risk with respect to `L`
+
+- Domain: finitely many scenarios, finite losses, `0 < alpha < 1`; the subgradient is the gradient when the tail boundary does not cut a group of equal losses and one of many subgradients otherwise; the value is the one of [EQ-RISK-CVAR-001] and is not redefined.
+- Meaning: for the losses 0, 1, 4, 10 with equal probabilities and `alpha = 0.625` the minimizer is `eta = 4`, the tail masses are `(0, 0, 1/8, 1/4)`, the value is `(0.25 * 10 + 0.125 * 4) / 0.375 = 8` and the subgradient is `(0, 0, 1/3, 2/3)`; for the losses 0, 1, 2, 3 and `alpha = 0.5` the function equals `2.5` on all of `[1, 2]`; "on a plateau" is judged with the `1e-10` cumulative tolerance of [EQ-RISK-VAR-001].
+- Code: `risk.optimization.cvar_ru_objective`, `risk.optimization.cvar_ru_derivative_interval`, `risk.optimization.cvar_representation`, `risk.optimization.CVaRRepresentation`, `risk.optimization.combine_scenario_gradients`.
+- Source: derived here for finite scenarios (ADR-0391); the representation of the conditional value-at-risk as a minimum over `eta` is that of [REF-ROCKAFELLAR-URYASEV-2000] and [REF-ROCKAFELLAR-URYASEV-2002], whose text was not read for this record; checked by exact `Fraction` tail filling, the subgradient inequality and central differences.
+
+### EQ-RISK-CVAROPT-002 — Softplus-smoothed CVaR and its one-sided bias bound
+
+`F_tau(eta) = eta + tau sum_i p_i softplus((L_i - eta) / tau) / (1 - alpha)` with `softplus(u) = log(1 + e^u)`; `(u)^+ <= tau softplus(u / tau) <= (u)^+ + tau log 2`, hence `F <= F_tau <= F + tau log 2 / (1 - alpha)` and `0 <= min F_tau - CVaR_alpha <= tau log 2 / (1 - alpha)`; the gradient with respect to the losses is `p_i sigmoid((L_i - eta*) / tau) / (1 - alpha)`
+
+- Domain: `tau > 0` and `1 - alpha` not rounding to one; the smoothed value is an approximation, never below the exact one, and within the bound only when the bisection converged (`converged`); the bound is attained for a constant loss at `alpha = 1/2`.
+- Meaning: for the losses 0, 1, 4, 10 with `alpha = 0.625` and `tau = 0.1` the smoothed minimum is `8.04621`, the bias `0.04621` and the bound `0.18484`.
+- Code: `risk.optimization.smoothed_cvar`, `risk.optimization.smoothed_cvar_objective`, `risk.optimization.SmoothedCVaR`.
+- Source: derived here (the softplus inequality follows from `softplus(u) = max(u, 0) + log(1 + e^(-|u|))` with `log(1 + e^(-|u|))` in `[0, log 2]`; the minimum of a pointwise larger function is larger, and `F_tau` at the exact minimizer is at most `F + tau log 2 / (1 - alpha)`); the envelope gradient is the usual rule for a minimum over `eta`; checked by random cases, a constant-loss equality case, golden-section minimization of an independent form and central differences.
+
+### EQ-RISK-CVAROPT-003 — Mean-variance objective and its gradient
+
+`J = E[L] + lambda Var[L]`; for the scenario law `Var = sum_i p_i (L_i - m)^2`, `dJ / dL_i = p_i (1 + 2 lambda (L_i - m))`; for an equally weighted sample `Var = sum_i (L_i - m)^2 / (n - 1)`, `dJ / dL_i = 1 / n + 2 lambda (L_i - m) / (n - 1)`; with scenario gradients `grad_x J = sum_i (dJ / dL_i) grad_x L_i`
+
+- Domain: `lambda >= 0`; the sample convention needs equal weights and `n >= 2`; the derivative of the mean `m` inside the variance cancels because `sum_i (L_i - m) = 0`.
+- Meaning: for `xi in {-1, 3}` equiprobable, `L = (x - xi)^2 / 2` and `x = 3`, the true gradient of `E L + Var L` is `9 (x - 1) = 18`; over the eight equally likely samples of size 3 the sample-variance gradient averages exactly 18 and the divisor-n gradient averages `2 + 16 * 2 / 3 = 38/3`, so the plug-in gradient is biased by the factor `(n - 1) / n` in its variance part.
+- Code: `risk.optimization.mean_variance_objective`, `risk.optimization.MeanVarianceObjective`, `risk.optimization.combine_scenario_gradients`.
+- Source: derived here (differentiation of the two variances); the unbiasedness of the sample variance for independent identically distributed losses is classical and was not read here; checked by exact enumeration of the eight samples and central differences.
+
+### EQ-RISK-DRO-001 — Worst-case expectation over an L1 (total-variation) ball by mass transfer
+
+`max { q . L : q >= 0, sum q = 1, ||q - p||_1 <= rho } = m L_max + (1 - m) CVaR_m(L)` with `m = min(rho / 2, 1)`, attained by moving mass `min(m, 1 - P(L = L_max))` from the lowest losses to the highest; a weak-duality bound `m L_max + (1 - m) eta + E[(L - eta)^+]` holds for every `eta`
+
+- Domain: finite losses, nominal probabilities `p` (zero allowed, and a zero-probability scenario may receive mass), `rho >= 0` as an L1 radius (`||q - p||_1`; the total-variation distance is `rho / 2`); the worst probabilities are not unique when losses tie, the value is; a radius of at least 2 returns the maximum loss.
+- Meaning: for `p = (0.5, 0.5)` and `L = (0, 10)`, `rho = 0.4` gives `q = (0.3, 0.7)` and the value 7, `rho = 0` gives 5 and `rho = 1` gives 10.
+- Code: `risk.dro.worst_case_expectation_tv`, `risk.dro.TotalVariationWorstCase`.
+- Source: classical, not read (a fractional knapsack); derived here (proof in ADR-0391); no published method is implemented under its name; checked by exhaustive enumeration of the simplex on a rational grid with exact fractions and by the conditional-value-at-risk form above.
+
+### EQ-RISK-DRO-002 — Worst-case expectation over a Kullback-Leibler ball and its dual
+
+`sup { q . L : KL(q || p) <= rho } = inf_(eta > 0) { eta rho + eta log sum_i p_i exp(L_i / eta) }`; the worst law is the tilt `q_i proportional to p_i exp(L_i / eta*)` with `KL(q || p) = rho`; the weak bound `q . L <= eta KL(q || p) + eta log E_p exp(L / eta)` holds for every `eta > 0` and every `q`
+
+- Domain: finite losses, `p_i > 0` on the support (a zero probability is refused or the scenario removed and reported), `rho >= 0`; `rho = 0` gives the nominal law, `rho >= -log P(L = L_max)` gives the nominal law conditioned on the highest loss and the value `L_max` (the dual infimum is not attained), a constant loss gives itself; no statement is made about how `rho` should be chosen.
+- Meaning: for `p = (0.5, 0.5)`, `L = (0, 10)` and `rho = KL((1/4, 3/4) || p)` the worst law is `(1/4, 3/4)` and the value 7.5; for `rho = 0.1` the value is `7.19795` with worst law `(0.280205, 0.719795)`; the radius is resolved down to `1e-60` (centred `expm1`/`log1p` evaluation), the returned weights satisfy `KL <= rho` and the dual is never reported below the value (otherwise a Pinsker-and-range bound is returned and `converged` is false).
+- Code: `risk.dro.worst_case_expectation_kl`, `risk.dro.kl_dual_objective`, `risk.dro.KLWorstCase`.
+- Source: the Gibbs variational inequality and the strong duality on a finite support are classical, not read; derived here (ADR-0391), together with the derivative `d/d eta = rho - KL(q_eta || p)` and the limits are derived here (ADR-0391); checked against a 60-digit bisection that solves for the worst two-point law directly, random feasible laws, a golden-section minimum of the dual and the Pinsker inclusion (classical, not read).
+
 ## Rank-based, moment-independent, kernel and active-subspace sensitivity (ADR-0123)
 
 ### EQ-SENS-RANKSOBOL-001 — Rank-based first-order Sobol index
