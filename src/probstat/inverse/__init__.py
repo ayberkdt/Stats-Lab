@@ -391,6 +391,11 @@ from .gauss_newton import (
     gauss_newton_krylov,
     iteratively_regularized_gauss_newton,
 )
+from .goal_posterior import (
+    GaussNewtonOperator,
+    GoalPosteriorResult,
+    goal_posterior_covariance,
+)
 from .heat_conduction_inverse import (
     BeckEstimate,
     EnergyBalance,
@@ -1391,6 +1396,9 @@ __all__ = [
     "check_derivatives",
     "gauss_newton_krylov",
     "iteratively_regularized_gauss_newton",
+    "GaussNewtonOperator",
+    "GoalPosteriorResult",
+    "goal_posterior_covariance",
     "IterativeRegularizationResult",
     "expected_noise_norm",
     "hybrid_lsqr",
