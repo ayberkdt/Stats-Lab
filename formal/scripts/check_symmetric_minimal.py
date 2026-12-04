@@ -13,7 +13,7 @@ The rule has the ``2d`` points ``±r1 e_i`` with weight ``w1`` and the ``2^d`` p
    the expanded points (double precision), and both weights are positive.
 3. The inequality ``2^m C(d, m) >= 2^d + 2d`` for ``(d + 2)/3 <= m < d`` (proved in
    Lean for every ``d >= 4``), and its failure at ``d = 3``, ``m = 2`` (``12 < 14``),
-   which is why the Lean theorem assumes ``d >= 4``.
+   which is why the Lean proof treats ``d = 3`` separately (``card_ge_three_sparse``).
 4. The fully symmetric degree-five rule with ``2d^2 + 1`` points (centre, ``±r e_i``,
    ``(±s, ±s, 0, ..., 0)``), ``r^2 = d + 2``, ``s^2 = (d + 2)/2``, weights
    ``2/(d + 2)``, ``(4 - d)/(2 (d + 2)^2)``, ``1/(d + 2)^2``, satisfies the four moment

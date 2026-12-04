@@ -20,7 +20,7 @@ status column:
 | 0319 | Decision 3, "a mixed orbit is needed" and "an orbit with ≥ 4 non-zero entries is needed" | Lean | `CubatureStructure.*` |
 | 0319 | A one-parameter family of 21-point solutions containing both rules | Paper (derivation) + Numerical (positivity range) | §C2 |
 | 0319 | A positive-weight rule exact for the 4th moments needs a node with ≥ (d+2)/3 non-zero coordinates; fully symmetric ones need ≥ 2^((d+2)/3) nodes | Lean (sparsity) + Paper (orbit count) | `PositiveRuleSparsity.*`, §C3 |
-| 0319 | A sign- and permutation-closed positive rule exact for the 4th moments has ≥ `2^d + 2d` nodes (`d ≥ 4`; `d = 3` on paper); Stroud 5-3 / CUT4-G attains it, so it is optimal among fully symmetric positive rules of degree 4 and 5 | Lean (bound) + Paper (`d = 3`) + Numerical (attaining rule) | `PositiveRuleSymmetric.card_ge`, §C3b |
+| 0319 | A sign- and permutation-closed positive rule exact for the 4th moments has ≥ `2^d + 2d` nodes (`d ≥ 3`); Stroud 5-3 / CUT4-G attains it, so it is optimal among fully symmetric positive rules of degree 4 and 5 | Lean (bound) + Numerical (attaining rule) | `PositiveRuleSymmetric.card_ge`, §C3b |
 | 0319 | Positive rational degree-9 rules (37 nodes in 2-D, 115 in 3-D), exact, with nodes in a ball | Lean (kernel evaluation) | `PositiveRuleD2/D3.*`, §C4 |
 | 0319 | LP construction of certified positive rules, d ≤ 10 at degree 9 and degrees 3–15 at d ≤ 4; accuracy on non-polynomial integrands | Numerical (exact rational certificate per rule) | §C4, §C5 |
 | 0291 | `theta − known_noise = covariance(ν) − covariance(ν+p)`, as computed by the code | Lean | `WishartExcess.thetaExcess_eq` |
@@ -247,9 +247,9 @@ Novelty: unconfirmed; see the literature check at the top. The inequality is ele
 and may well be classical. Victoir (2004), Stroud, Mysovskikh and Novak–Ritter were not
 read.
 
-### C3b. The exact minimum for fully symmetric positive rules: `2^d + 2d` (Lean + paper)
+### C3b. The exact minimum for fully symmetric positive rules: `2^d + 2d` (Lean)
 
-**Theorem (Lean, `PositiveRuleSymmetric.card_ge`).** Let `d ≥ 4`. Take a finite node set
+**Theorem (Lean, `PositiveRuleSymmetric.card_ge`).** Let `d ≥ 3`. Take a finite node set
 `S ⊆ ℝ^d` with weights `w ≥ 0` that reproduces the 4th moments of `N(0, I_d)`. Suppose
 `S` is closed under every change of sign of coordinates and every permutation of
 coordinates. Then `#S ≥ 2^d + 2d`.
@@ -275,10 +275,10 @@ is also the fourth-order conjugate unscented transform CUT4-G (Adurthi, Singla a
 ASME J. Dyn. Sys. Meas. Control 140 (2018) 030907, eqs. 24–29). The rule is not new.
 
 **Hence** the smallest fully symmetric positive Gaussian rule of degree 4 or 5 has
-exactly `2^d + 2d` nodes for every `d ≥ 4`.
+exactly `2^d + 2d` nodes for every `d ≥ 3`.
 
-- `d = 3`: the paper argument below gives 14, again `2^d + 2d`. The Lean theorem leaves
-  `d = 3` out.
+- `d = 3` needs its own step in the case below where no node has full support; it is
+  proved in Lean as well (`card_ge_three_sparse`).
 - `d = 2`: the bound fails. The rule degenerates (`w₂ = 0`).
 
 *Proof.*
@@ -299,13 +299,16 @@ exactly `2^d + 2d` nodes for every `d ≥ 4`.
    - Otherwise such a node has `1 ≤ k < d` non-zero coordinates. Its support-size class adds
      `2^k C(d,k) ≥ 2d` further nodes (`two_mul_le_pow_mul_choose`).
 
-For `d = 3`, step 2 gives only `4·3 = 12` when `m = 2`. Paper argument for that case:
+For `d = 3`, step 2 gives only `4·3 = 12` when `m = 2` (`card_ge_three_sparse`):
 
-- If every non-zero node had two non-zero coordinates of equal magnitude, then at every
-  node `Σᵢ xᵢ⁴ = Σ_{i≠j} xᵢ²xⱼ²`. Summing with the weights gives `3d = 9` on the left and
-  `d(d−1) = 6` on the right, a contradiction.
-- So another node is present. It adds a second sign class on each support (24 nodes in
-  all) or the 6 axis nodes (18 in all). Either way `#S ≥ 14`.
+- Put `F(x) = Σᵢ xᵢ⁴ − 2 Σ_{i<j} xᵢ²xⱼ²`. Its weighted sum is `9 − 6 = 3`, so `F(y) ≠ 0`
+  at some node `y`.
+- `y` has at most two non-zero coordinates, so some `y_c = 0`, and on the other two
+  `F(y) = (y_a² − y_b²)²`. Hence `y_a² ≠ y_b²`.
+- If one of `y_a, y_b` is zero, `y` has one non-zero coordinate, and the 6 such nodes join
+  the 12 with two: 18.
+- Otherwise every support of size 2 carries two disjoint sign classes
+  (`count_two_classes`): `2³ · 3 = 24`. Either way `#S ≥ 14`.
 
 **Engineering meaning.**
 

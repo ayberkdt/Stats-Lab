@@ -22,7 +22,7 @@ every permutation of coordinates. The weights need **not** be invariant; a fully
 symmetric rule (invariant under the hyperoctahedral group, weights constant on orbits)
 satisfies the hypotheses.
 
-`card_ge`: for `d ≥ 4`, `2^d + 2d ≤ #S`.
+`card_ge`: for `d ≥ 3`, `2^d + 2d ≤ #S`.
 
 The bound is attained for every `d ≥ 3` by the rule with the `2d` points `±r₁ eᵢ` and the
 `2^d` points `(±r₂, …, ±r₂)`, `r₁² = (d+2)/2`, `r₂² = (d+2)/(d−2)`, with positive weights
@@ -42,6 +42,13 @@ Proof:
    (`all_sq_eq_false`). A node with unequal magnitudes and a full support falls under 3;
    one with `1 ≤ k < d` non-zero coordinates adds `2^k C(d,k) ≥ 2d` nodes of another
    support size (`two_mul_le_pow_mul_choose`).
+5. Step 2 needs `d ≥ 4`; for `d = 3` and `m = 2` it gives only `12 < 14`
+   (`card_ge_three_sparse`). There `F = Σ xᵢ⁴ − 2 Σ_{i<j} xᵢ² xⱼ²` has weighted sum
+   `9 − 6 = 3`, so `F(y) ≠ 0` at some node `y`. That node has a zero coordinate, and on the
+   other two `F(y) = (y_a² − y_b²)²`. If one of `y_a, y_b` is zero, the `6` nodes with one
+   non-zero coordinate join the `12` with two. Otherwise `y` has two non-zero coordinates
+   of different magnitude, and every support of size 2 carries two disjoint sign classes:
+   `2^3 · 3 = 24` nodes (`count_two_classes`).
 -/
 
 open Finset
@@ -122,34 +129,42 @@ lemma exists_perm_support (x : Fin d → ℝ) (T : Finset (Fin d))
     rw [mem_support_iff', not_not] at h
     exact ⟨fun h' => absurd h h', fun h' => absurd h' hi⟩
 
+/-- If every support of size `k` carries at least `c` nodes, the nodes with `k` non-zero
+coordinates number at least `c · C(d, k)`. -/
+lemma count_of_fibre {S : Finset (Fin d → ℝ)} {k c : ℕ}
+    (h : ∀ T : Finset (Fin d), T.card = k → c ≤ (S.filter fun z => support z = T).card) :
+    c * d.choose k ≤ (S.filter fun z => (support z).card = k).card := by
+  classical
+  set A := S.filter fun z => (support z).card = k
+  have hmaps : (A : Set (Fin d → ℝ)).MapsTo support
+      ((powersetCard k (univ : Finset (Fin d)) : Finset (Finset (Fin d))) :
+        Set (Finset (Fin d))) := by
+    intro z hz
+    have hz' := (mem_filter.mp (mem_coe.mp hz)).2
+    exact mem_coe.mpr (mem_powersetCard.mpr ⟨subset_univ _, hz'⟩)
+  rw [card_eq_sum_card_fiberwise hmaps]
+  have hterm : ∀ T ∈ powersetCard k univ, c ≤ (A.filter fun z => support z = T).card := by
+    intro T hT
+    have hTk : T.card = k := (mem_powersetCard.mp hT).2
+    refine (h T hTk).trans (card_le_card ?_)
+    intro z hz
+    obtain ⟨hzS, hzT⟩ := mem_filter.mp hz
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨hzS, by rw [hzT, hTk]⟩, hzT⟩
+  calc c * d.choose k = ∑ _T ∈ powersetCard k (univ : Finset (Fin d)), c := by
+        rw [sum_const, card_powersetCard, card_univ, Fintype.card_fin, smul_eq_mul, mul_comm]
+    _ ≤ _ := sum_le_sum hterm
+
 /-- **Counting by support size.** -/
 lemma count_by_support {S : Finset (Fin d → ℝ)} (hS : SignPermClosed S)
     {x : Fin d → ℝ} (hx : x ∈ S) :
     2 ^ (support x).card * d.choose (support x).card ≤
       (S.filter fun z => (support z).card = (support x).card).card := by
-  classical
-  set k := (support x).card with hk
-  set A := S.filter fun z => (support z).card = k
-  have hmaps : (A : Set (Fin d → ℝ)).MapsTo support
-      ((powersetCard k (univ : Finset (Fin d)) : Finset (Finset (Fin d))) : Set (Finset (Fin d))) := by
-    intro z hz
-    have hz' := (mem_filter.mp (mem_coe.mp hz)).2
-    exact mem_coe.mpr (mem_powersetCard.mpr ⟨subset_univ _, hz'⟩)
-  rw [card_eq_sum_card_fiberwise hmaps]
-  have hterm : ∀ T ∈ powersetCard k univ, 2 ^ k ≤ (A.filter fun z => support z = T).card := by
-    intro T hT
-    have hTk : T.card = k := (mem_powersetCard.mp hT).2
-    obtain ⟨σ, hσ⟩ := exists_perm_support x T (by rw [hTk])
-    have hyS : (fun i => x (σ i)) ∈ S := hS.perm x hx σ
-    have h1 := pow_card_le_filter_support hS hyS
-    rw [hσ, hTk] at h1
-    refine h1.trans (card_le_card ?_)
-    intro z hz
-    obtain ⟨hzS, hzT⟩ := mem_filter.mp hz
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨hzS, by rw [hzT, hTk]⟩, hzT⟩
-  calc 2 ^ k * d.choose k = ∑ _T ∈ powersetCard k (univ : Finset (Fin d)), 2 ^ k := by
-        rw [sum_const, card_powersetCard, card_univ, Fintype.card_fin, smul_eq_mul, mul_comm]
-    _ ≤ _ := sum_le_sum hterm
+  apply count_of_fibre
+  intro T hTk
+  obtain ⟨σ, hσ⟩ := exists_perm_support x T hTk
+  have h1 := pow_card_le_filter_support hS (hS.perm x hx σ)
+  rw [hσ, hTk] at h1
+  exact h1
 
 /-- **Two sign classes** when a full-support node has coordinates of different size. -/
 lemma two_classes {S : Finset (Fin d → ℝ)} (hS : SignPermClosed S)
@@ -194,6 +209,65 @@ lemma two_classes {S : Finset (Fin d → ℝ)} (hS : SignPermClosed S)
   calc 2 ^ (d + 1) = A.card + B.card := by rw [hA, hB, pow_succ]; ring
     _ = (A ∪ B).card := (card_union_of_disjoint hdisj).symm
     _ ≤ _ := card_le_card hsub
+
+/-- **Two sign classes on one support.** If two non-zero coordinates of `y` differ in
+magnitude, the support of `y` carries at least `2^(k+1)` nodes, `k = #support y`. -/
+lemma two_classes_supp {S : Finset (Fin d → ℝ)} (hS : SignPermClosed S)
+    {y : Fin d → ℝ} (hy : y ∈ S) {a b : Fin d} (ha : y a ≠ 0) (hb : y b ≠ 0)
+    (hab : y a ^ 2 ≠ y b ^ 2) :
+    2 ^ ((support y).card + 1) ≤ (S.filter fun z => support z = support y).card := by
+  classical
+  set y' : Fin d → ℝ := fun i => y (Equiv.swap a b i) with hy'def
+  have hy'S : y' ∈ S := hS.perm y hy _
+  have hy'a : y' a = y b := by simp [hy'def]
+  have hsupp : support y' = support y := by
+    ext i
+    rw [mem_support_iff', mem_support_iff']
+    simp only [hy'def]
+    rcases eq_or_ne i a with rfl | hia
+    · simp [ha, hb]
+    rcases eq_or_ne i b with rfl | hib
+    · simp [ha, hb]
+    rw [Equiv.swap_apply_of_ne_of_ne hia hib]
+  set A := (support y).powerset.image fun U => flipOn U y
+  set B := (support y').powerset.image fun U => flipOn U y'
+  have hA : A.card = 2 ^ (support y).card := by
+    rw [card_image_of_injOn (flipOn_injOn y), card_powerset]
+  have hB : B.card = 2 ^ (support y).card := by
+    rw [card_image_of_injOn (flipOn_injOn y'), card_powerset, hsupp]
+  have hdisj : Disjoint A B := by
+    rw [disjoint_left]
+    intro z hzA hzB
+    obtain ⟨U, -, rfl⟩ := mem_image.mp hzA
+    obtain ⟨V, -, hV⟩ := mem_image.mp hzB
+    have h1 := flipOn_sq U y a
+    have h2 := flipOn_sq V y' a
+    rw [hV, hy'a] at h2
+    exact hab (h1.symm.trans h2)
+  have hsub : A ∪ B ⊆ S.filter fun z => support z = support y := by
+    intro z hz
+    rcases mem_union.mp hz with hz | hz
+    · obtain ⟨U, -, rfl⟩ := mem_image.mp hz
+      exact mem_filter.mpr ⟨hS.sign y hy U, support_flipOn U y⟩
+    · obtain ⟨U, -, rfl⟩ := mem_image.mp hz
+      exact mem_filter.mpr ⟨hS.sign y' hy'S U, (support_flipOn U y').trans hsupp⟩
+  calc 2 ^ ((support y).card + 1) = A.card + B.card := by rw [hA, hB, pow_succ]; ring
+    _ = (A ∪ B).card := (card_union_of_disjoint hdisj).symm
+    _ ≤ _ := card_le_card hsub
+
+/-- Counting with two sign classes on every support of size `k = #support y`. -/
+lemma count_two_classes {S : Finset (Fin d → ℝ)} (hS : SignPermClosed S)
+    {y : Fin d → ℝ} (hy : y ∈ S) {a b : Fin d} (ha : y a ≠ 0) (hb : y b ≠ 0)
+    (hab : y a ^ 2 ≠ y b ^ 2) :
+    2 ^ ((support y).card + 1) * d.choose (support y).card ≤
+      (S.filter fun z => (support z).card = (support y).card).card := by
+  apply count_of_fibre
+  intro T hTk
+  obtain ⟨σ, hσ⟩ := exists_perm_support y T hTk
+  have h1 := two_classes_supp hS (hS.perm y hy σ) (a := σ.symm a) (b := σ.symm b)
+    (by simpa using ha) (by simpa using hb) (by simpa using hab)
+  rw [hσ, hTk] at h1
+  exact h1
 
 /-- Not every node can have coordinates of one magnitude. -/
 lemma all_sq_eq_false {S : Finset (Fin d → ℝ)} (w : (Fin d → ℝ) → ℝ) (hd : 2 ≤ d)
@@ -311,13 +385,144 @@ lemma binom_bound {m : ℕ} (hd : 4 ≤ d) (hm : d + 2 ≤ 3 * m) (hmd : m < d) 
       _ = _ := by ring
   linarith
 
+lemma two_mul_le_two_pow {d : ℕ} (hd : 2 ≤ d) : 2 * d ≤ 2 ^ d := by
+  induction d, hd using Nat.le_induction with
+  | base => norm_num
+  | succ n hn ih => rw [pow_succ]; omega
+
+lemma card_support_eq_one {y : Fin d → ℝ} {b : Fin d} (hb : y b ≠ 0)
+    (h : ∀ i, y i ≠ 0 → i = b) : (support y).card = 1 := by
+  rw [card_eq_one]
+  refine ⟨b, ?_⟩
+  ext i
+  rw [mem_support_iff', mem_singleton]
+  exact ⟨h i, fun hi => by rw [hi]; exact hb⟩
+
+lemma card_filter_add_le (S : Finset (Fin d → ℝ)) {k l : ℕ} (hkl : k ≠ l) :
+    (S.filter fun z => (support z).card = k).card +
+      (S.filter fun z => (support z).card = l).card ≤ S.card := by
+  classical
+  have hdisj : Disjoint (S.filter fun z => (support z).card = k)
+      (S.filter fun z => (support z).card = l) := by
+    rw [disjoint_filter]
+    intro z _ h1 h2
+    exact hkl (h1.symm.trans h2)
+  rw [← card_union_of_disjoint hdisj]
+  exact card_le_card (union_subset (filter_subset _ _) (filter_subset _ _))
+
+/-- `d = 3`, a node `y` with a zero coordinate `c` and `y_a² ≠ y_b²` on the other two. -/
+lemma three_aux {S : Finset (Fin 3 → ℝ)} (hS : SignPermClosed S) {x0 y : Fin 3 → ℝ}
+    (hx0 : x0 ∈ S) (hx0c : (support x0).card = 2) (hmax : ∀ z ∈ S, (support z).card ≤ 2)
+    (hy : y ∈ S) {a b c : Fin 3} (hcov : ∀ i, i = a ∨ i = b ∨ i = c) (hc : y c = 0)
+    (hab : y a ^ 2 ≠ y b ^ 2) : 14 ≤ S.card := by
+  classical
+  have hne : a ≠ b := fun h => hab (by rw [h])
+  have h32 : (3 : ℕ).choose 2 = 3 := by decide
+  have h31 : (3 : ℕ).choose 1 = 3 := by decide
+  have hx := count_by_support hS hx0
+  rw [hx0c, h32] at hx
+  have hsum := card_filter_add_le S (k := 1) (l := 2) (by decide)
+  by_cases ha : y a = 0
+  · have hb : y b ≠ 0 := fun h => hab (by rw [ha, h])
+    have hk : (support y).card = 1 := card_support_eq_one hb fun i hi => by
+      rcases hcov i with h | h | h
+      · exact (hi (by rw [h]; exact ha)).elim
+      · exact h
+      · exact (hi (by rw [h]; exact hc)).elim
+    have hy1 := count_by_support hS hy
+    rw [hk, h31] at hy1
+    norm_num at hx hy1
+    omega
+  · by_cases hb : y b = 0
+    · have hk : (support y).card = 1 := card_support_eq_one ha fun i hi => by
+        rcases hcov i with h | h | h
+        · exact h
+        · exact (hi (by rw [h]; exact hb)).elim
+        · exact (hi (by rw [h]; exact hc)).elim
+      have hy1 := count_by_support hS hy
+      rw [hk, h31] at hy1
+      norm_num at hx hy1
+      omega
+    · have hk2 : (support y).card = 2 := by
+        refine le_antisymm (hmax y hy) ?_
+        exact one_lt_card.mpr ⟨a, (mem_support_iff' y a).mpr ha, b,
+          (mem_support_iff' y b).mpr hb, hne⟩
+      have h := count_two_classes hS hy ha hb hab
+      rw [hk2, h32] at h
+      norm_num at h
+      have := card_le_card (filter_subset (fun z : Fin 3 → ℝ => (support z).card = 2) S)
+      omega
+
+/-- **The case `d = 3`** when no node has full support. -/
+lemma card_ge_three_sparse {S : Finset (Fin 3 → ℝ)} (w : (Fin 3 → ℝ) → ℝ)
+    (hS : SignPermClosed S)
+    (hex : ∀ i j : Fin 3, ∑ x ∈ S, w x * (x i ^ 2 * x j ^ 2) = if i = j then 3 else 1)
+    {x0 : Fin 3 → ℝ} (hx0 : x0 ∈ S) (hx0c : (support x0).card = 2)
+    (hmax : ∀ z ∈ S, (support z).card ≤ 2) : 14 ≤ S.card := by
+  classical
+  have hsplit : ∑ x ∈ S, w x * (x 0 ^ 2 * x 0 ^ 2 + x 1 ^ 2 * x 1 ^ 2 + x 2 ^ 2 * x 2 ^ 2
+        - 2 * (x 0 ^ 2 * x 1 ^ 2) - 2 * (x 0 ^ 2 * x 2 ^ 2) - 2 * (x 1 ^ 2 * x 2 ^ 2))
+      = ∑ x ∈ S, w x * (x 0 ^ 2 * x 0 ^ 2) + ∑ x ∈ S, w x * (x 1 ^ 2 * x 1 ^ 2)
+        + ∑ x ∈ S, w x * (x 2 ^ 2 * x 2 ^ 2) - 2 * ∑ x ∈ S, w x * (x 0 ^ 2 * x 1 ^ 2)
+        - 2 * ∑ x ∈ S, w x * (x 0 ^ 2 * x 2 ^ 2)
+        - 2 * ∑ x ∈ S, w x * (x 1 ^ 2 * x 2 ^ 2) := by
+    rw [mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib, ← sum_sub_distrib,
+      ← sum_sub_distrib, ← sum_sub_distrib]
+    exact sum_congr rfl fun x _ => by ring
+  have h00 := hex 0 0
+  have h11 := hex 1 1
+  have h22 := hex 2 2
+  have h01 := hex 0 1
+  have h02 := hex 0 2
+  have h12 := hex 1 2
+  rw [if_pos rfl] at h00 h11 h22
+  rw [if_neg (by decide)] at h01 h02 h12
+  have hpos : ∃ y ∈ S, y 0 ^ 2 * y 0 ^ 2 + y 1 ^ 2 * y 1 ^ 2 + y 2 ^ 2 * y 2 ^ 2
+      - 2 * (y 0 ^ 2 * y 1 ^ 2) - 2 * (y 0 ^ 2 * y 2 ^ 2) - 2 * (y 1 ^ 2 * y 2 ^ 2) ≠ 0 := by
+    by_contra hcon
+    simp only [not_exists, not_and, not_not] at hcon
+    have h0 : ∑ x ∈ S, w x * (x 0 ^ 2 * x 0 ^ 2 + x 1 ^ 2 * x 1 ^ 2 + x 2 ^ 2 * x 2 ^ 2
+        - 2 * (x 0 ^ 2 * x 1 ^ 2) - 2 * (x 0 ^ 2 * x 2 ^ 2) - 2 * (x 1 ^ 2 * x 2 ^ 2)) = 0 :=
+      sum_eq_zero fun x hx => by rw [hcon x hx, mul_zero]
+    rw [hsplit, h00, h11, h22, h01, h02, h12] at h0
+    norm_num at h0
+  obtain ⟨y, hy, hF⟩ := hpos
+  have hz : ∃ c, y c = 0 := by
+    by_contra hcon
+    simp only [not_exists] at hcon
+    have hfull : support y = univ := by
+      ext i
+      simp only [mem_support_iff', mem_univ, iff_true]
+      exact hcon i
+    have := hmax y hy
+    rw [hfull, card_univ, Fintype.card_fin] at this
+    omega
+  obtain ⟨c, hc⟩ := hz
+  have hc3 : c = 0 ∨ c = 1 ∨ c = 2 := by fin_cases c <;> simp
+  rcases hc3 with rfl | rfl | rfl
+  · refine three_aux hS hx0 hx0c hmax hy (a := 1) (b := 2) (c := 0) (by decide) hc ?_
+    intro h
+    apply hF
+    linear_combination (y 1 ^ 2 - y 2 ^ 2) * h
+      + (y 0 ^ 3 - 2 * y 0 * y 1 ^ 2 - 2 * y 0 * y 2 ^ 2) * hc
+  · refine three_aux hS hx0 hx0c hmax hy (a := 0) (b := 2) (c := 1) (by decide) hc ?_
+    intro h
+    apply hF
+    linear_combination (y 0 ^ 2 - y 2 ^ 2) * h
+      + (y 1 ^ 3 - 2 * y 0 ^ 2 * y 1 - 2 * y 1 * y 2 ^ 2) * hc
+  · refine three_aux hS hx0 hx0c hmax hy (a := 0) (b := 1) (c := 2) (by decide) hc ?_
+    intro h
+    apply hF
+    linear_combination (y 0 ^ 2 - y 1 ^ 2) * h
+      + (y 2 ^ 3 - 2 * y 0 ^ 2 * y 2 - 2 * y 1 ^ 2 * y 2) * hc
+
 /-- **Main theorem.** A rule with non-negative weights, exact for the fourth-order
 moments of `N(0, I_d)`, whose node set is closed under changes of sign and permutations
-of coordinates, has at least `2^d + 2d` nodes when `d ≥ 4`. -/
+of coordinates, has at least `2^d + 2d` nodes when `d ≥ 3`. -/
 theorem card_ge (S : Finset (Fin d → ℝ)) (w : (Fin d → ℝ) → ℝ) (hw : ∀ x ∈ S, 0 ≤ w x)
     (hS : SignPermClosed S)
     (hex : ∀ i j : Fin d, ∑ x ∈ S, w x * (x i ^ 2 * x j ^ 2) = if i = j then 3 else 1)
-    (hd : 4 ≤ d) : 2 ^ d + 2 * d ≤ S.card := by
+    (hd : 3 ≤ d) : 2 ^ d + 2 * d ≤ S.card := by
   classical
   have hne : S.Nonempty := by
     rw [nonempty_iff_ne_empty]
@@ -333,12 +538,19 @@ theorem card_ge (S : Finset (Fin d → ℝ)) (w : (Fin d → ℝ) → ℝ) (hw :
     rw [hm]; exact (card_le_univ _).trans (by rw [Fintype.card_fin])
   rcases lt_or_eq_of_le hmd with hlt | heq
   · -- a dense node without full support
-    have h1 := count_by_support hS hx0
-    rw [← hm] at h1
-    exact (binom_bound hd hdense hlt).trans (h1.trans (card_le_card (filter_subset _ _)))
+    rcases (by omega : d = 3 ∨ 4 ≤ d) with hd3 | hd4
+    · subst hd3
+      have hm2 : m = 2 := by omega
+      have h := card_ge_three_sparse w hS hex hx0 (by rw [← hm]; exact hm2)
+        (fun z hz => (hmax z hz).trans hm2.le)
+      calc 2 ^ 3 + 2 * 3 = 14 := by norm_num
+        _ ≤ S.card := h
+    · have h1 := count_by_support hS hx0
+      rw [← hm] at h1
+      exact (binom_bound hd4 hdense hlt).trans (h1.trans (card_le_card (filter_subset _ _)))
   · have hfull : support x0 = univ :=
       eq_univ_of_card _ (by rw [← hm, heq, Fintype.card_fin])
-    have h2d : 2 * d ≤ 2 ^ d := by have := four_mul_le_two_pow hd; omega
+    have h2d : 2 * d ≤ 2 ^ d := two_mul_le_two_pow (by omega)
     by_cases hneq : ∃ a b, x0 a ^ 2 ≠ x0 b ^ 2
     · obtain ⟨a, b, hab⟩ := hneq
       have h := two_classes hS hx0 hfull hab
