@@ -111,6 +111,7 @@ from .proximal import (
     prox_pointwise_l2,
     soft_threshold,
 )
+from .qp import EqualityQPResult, KKTResidual, kkt_residual, solve_equality_qp
 from .quasi_newton import minimize_bfgs
 from .results import (
     LeastSquaresResult,
@@ -169,4 +170,8 @@ __all__ = [
     "minimize_bfgs",
     "minimize_nelder_mead",
     "multi_start",
+    "EqualityQPResult",
+    "KKTResidual",
+    "kkt_residual",
+    "solve_equality_qp",
 ]
