@@ -141,13 +141,17 @@ def read_text_limited(
 
 
 def read_csv_rows_limited(
-    source: str | bytes | Path | BinaryIO, limits: ResourceLimits
+    source: str | bytes | Path | BinaryIO,
+    limits: ResourceLimits,
+    *,
+    delimiter: str = ",",
 ) -> list[list[str]]:
     """Parse CSV into rows of text cells under the limits.
 
     Args:
         source: Path, binary stream, bytes or CSV text.
         limits: Resource limits.
+        delimiter: One-character field delimiter; a comma by default.
 
     Returns:
         Every row, header included, as a list of strings.
@@ -163,7 +167,7 @@ def read_csv_rows_limited(
     """
     text = read_text_limited(source, limits)
     rows: list[list[str]] = []
-    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True)
     try:
         for row in reader:
             if len(rows) >= limits.max_rows:
