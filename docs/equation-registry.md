@@ -4621,6 +4621,23 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
   from `I_t(1, n) = 1 - (1 - t)^n` and `I_t(n, 1) = t^n` and are derived
   here (ADR-0346).
 
+### EQ-INF-CI-ZERO-001 — Zero-failure sample size
+
+`n >= log(1 - c) / log(1 - eps)`, so that `U(n) = 1 - (1 - c)^(1/n) <= eps`.
+
+- Domain: confidence `c` in `(0, 1)`, violation level `eps` in `(0, 1)`, `n`
+  independent identically distributed Bernoulli trials with no failure that
+  were not used to choose the design. Not valid for importance weights,
+  adaptive stopping or dependent draws.
+- Meaning: `U(n)` is the one-sided Clopper-Pearson upper limit with no
+  failures (EQ-INF-CI-CP-002); it decreases in `n`, and the inequality
+  `U(n) <= eps` is `n log(1 - eps) <= log(1 - c)` with both logarithms
+  negative. Observing no failure never shows that the probability is zero.
+- Code: `inference.zero_failure_sample_size`.
+- Source: derived here (ADR-0392) from the closed form of EQ-INF-CI-CP-002;
+  the same count is the success-run theorem of EQ-REL-DATA-004. Evaluated by
+  `log1p`.
+
 ### EQ-INF-T-001 — One-sample and paired t statistic
 
 `t = (x_bar - mu_0)/(s/sqrt(n))`, `df = n - 1`; paired: apply to
@@ -22625,6 +22642,53 @@ in `x`.
   `grad f + sum_j lam*_j grad c_j = 0` and `lam*_j c_j(x*) = 0`.
 - Code: `reliability.minimize_constrained`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 17.4].
+
+### EQ-REL-ROBUST-001 — Worst case of an affine constraint over an ellipsoid
+
+`max { a + b'xi : xi = mu + L z, ||z||_2 <= rho } = a + b'mu + rho ||L'b||_2`,
+attained at `z = rho L'b / ||L'b||_2` when `L'b != 0`.
+
+- Domain: finite `a`, `b`, `mu`, `L` (n rows, k columns), `rho >= 0`; the
+  constraint is affine in `xi`, which is an input, not a test. At `L'b = 0` and
+  `rho > 0` every point of the set is a maximiser (the support is nonsmooth in
+  `b`) and one is reported with `unique` false.
+- Meaning: `a + b'xi <= 0` holds for every `xi` of the set if and only if the
+  value is at most zero. It is a deterministic statement about the set; a
+  probability claim needs the coverage of the set under a model. For
+  `xi ~ N(mu, L L')` and `rho = Phi^-1(1 - eps)` the value is the margin of
+  EQ-REL-CHANCE-NORMAL-001.
+- Code: `reliability.robust_affine_support`,
+  `reliability.robust_affine_constraint`, `reliability.EllipsoidalUncertainty`.
+- Source: classical, not read in a source for this record; the maximum is the
+  Cauchy-Schwarz inequality, derived here (ADR-0392).
+
+### EQ-REL-ROBUST-002 — Worst case of an affine constraint over a box
+
+`max { a + b'xi : xi = mu + diag(r) z, ||z||_inf <= 1 } = a + b'mu + sum_i r_i |b_i|`,
+attained at `z_i = sign(b_i)`.
+
+- Domain: finite `a`, `b`, `mu`, `r_i >= 0`. A zero `b_i` with `r_i > 0` leaves
+  `z_i` free (nonunique maximiser; `z_i = 0` is reported).
+- Meaning: the problem separates over the coordinates, each maximised at an
+  endpoint of `[-1, 1]`.
+- Code: `reliability.robust_affine_support`,
+  `reliability.robust_affine_constraint`, `reliability.BoxUncertainty`.
+- Source: classical, not read in a source for this record; derived here
+  (ADR-0392).
+
+### EQ-REL-ROBUST-003 — Epigraph form of a finite-scenario minimax
+
+`min_x max_j f_j(x) = min_(x, t) { t : f_j(x) - t <= 0, j = 1..J }`; at a
+stationary point `sum_j lam_j = 1`, `lam_j >= 0`, `sum_j lam_j grad f_j(x) = 0`.
+
+- Domain: finitely many scenarios `f_j`, smooth near the solution; the solver
+  is local, so the result is not a certificate (certified is always false).
+- Meaning: for fixed `x` the smallest feasible `t` is `max_j f_j(x)`;
+  stationarity in `t` of the Lagrangian `t + sum_j lam_j (f_j - t)` gives the
+  multiplier sum.
+- Code: `reliability.minimize_scenario_maximum`.
+- Source: classical epigraph reformulation, not read in a source for this
+  record; derived here (ADR-0392); solved with EQ-REL-AUGLAG-001.
 
 ### EQ-REL-SORA-001 — Shifted deterministic constraint of one SORA cycle
 

@@ -210,6 +210,7 @@ from .confidence import (
     normal_mean_confidence_interval,
     student_t_mean_confidence_interval,
     wilson_score_interval,
+    zero_failure_sample_size,
 )
 from .contingency import (
     ContingencyResiduals,
@@ -915,6 +916,7 @@ __all__ = [
     "wilcoxon_signed_rank_test",
     "wilson_score_interval",
     "z_test_power",
+    "zero_failure_sample_size",
     "CensoredNormalFit",
     "EMMonotonicityWarning",
     "EMResult",

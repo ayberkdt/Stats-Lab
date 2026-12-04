@@ -146,6 +146,7 @@ def minimize_constrained(
     max_inner_iterations: int = 200,
     initial_penalty: float = 10.0,
     penalty_growth: float = 10.0,
+    typical_scale: float | Sequence[float] | None = None,
 ) -> ConstrainedResult:
     """Minimise ``f(x)`` subject to ``c_j(x) <= 0`` by an augmented Lagrangian.
 
@@ -177,6 +178,14 @@ def minimize_constrained(
         max_inner_iterations: BFGS iteration limit per inner solve.
         initial_penalty: Starting penalty ``mu``.
         penalty_growth: Factor ``> 1`` applied to ``mu`` on slow progress.
+        typical_scale: Typical magnitude of each coordinate, forwarded to the
+            inner BFGS solver for its finite-difference steps. The default
+            ``None`` keeps the solver's own default, the magnitude of the
+            starting point of each inner solve (``1`` where it is zero). An
+            inner solve that starts at a coordinate very close to zero then
+            takes a tiny difference step, its gradient estimate drowns in
+            rounding error, and it stops at once; pass a scale of at least the
+            size of the solution (for example ``1``) for such problems.
 
     Returns:
         Solution, multipliers, violation, counts, and a convergence flag.
@@ -267,6 +276,7 @@ def minimize_constrained(
             bounds=bounds,
             max_iterations=inner_limit,
             gradient_tolerance=1e-9,
+            typical_scale=typical_scale,
         )
         new_x = inner.x
         values = constraint_vector(new_x)

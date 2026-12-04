@@ -6,6 +6,7 @@ import math
 import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 from statistics import NormalDist
 from typing import Literal
 
@@ -379,6 +380,90 @@ def clopper_pearson_bound(
         float(checked_successes),
         float(checked_trials - checked_successes + 1),
     )
+
+
+def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
+    """Return the smallest ``n`` whose zero-failure upper bound is at most ``eps``.
+
+    With no failures among ``n`` independent identically distributed Bernoulli
+    trials, the one-sided Clopper-Pearson upper limit at confidence ``c`` is
+    ``U(n) = 1 - (1 - c)^(1 / n)`` (see :func:`clopper_pearson_bound`). It
+    decreases in ``n``, and ``U(n) <= eps`` if and only if
+    ``n log(1 - eps) <= log(1 - c)``, that is
+    ``n >= log(1 - c) / log(1 - eps)``. The function returns the smallest
+    integer ``n`` satisfying this, evaluated with ``log1p`` so that a tiny
+    ``eps`` or a confidence near one loses no precision; the integer found by
+    the ceiling is then checked against both neighbours with the same
+    inequality. When the product is within ``1e-9`` (relative) of ``log(1 -
+    c)`` and ``n`` is at most 4096, the inequality ``(1 - eps)^n <= 1 - c`` is
+    decided in exact rational arithmetic on the two floats, so an exact tie
+    (for example ``eps = 1/4`` and ``c = 1 - 27/64``, which gives ``n = 3``) is
+    accepted as the definition says. From ``n = 2^53`` on the floating-point
+    product no longer separates consecutive integers: the ceiling of the
+    quotient is returned without a neighbour search, and it is the answer to
+    float resolution only (the result is then an approximation within a
+    relative ``1e-15``).
+
+    Observing no failure in ``n`` trials never shows that the failure
+    probability is zero, only that it is at most ``U(n)`` with confidence
+    ``c``. The statement needs independent identically distributed trials that
+    were not used to choose or tune the design; with importance weights,
+    adaptive stopping, or dependent draws it does not apply.
+    :func:`~probstat.reliability.success_run_sample_size` with reliability
+    ``1 - eps`` returns the same ``n`` for ordinary ``eps``; it forms ``1 -
+    eps`` in floating point first and so loses accuracy for very small ``eps``
+    (at ``c = 0.999999``, ``eps = 1e-9`` it returns 13815510942 where the exact
+    count is 13815510552). This function takes the violation level directly.
+
+    Args:
+        confidence: One-sided confidence level ``c`` in ``(0, 1)``.
+        violation_level: Target violation probability ``eps`` in ``(0, 1)``.
+
+    Returns:
+        The smallest positive integer ``n``.
+
+    Raises:
+        TypeError: If an argument is not real.
+        ValueError: If an argument is outside ``(0, 1)`` or not finite.
+
+    Equation:
+        [EQ-INF-CI-ZERO-001].
+
+    References:
+        [REF-CLOPPER-PEARSON-1934]; the inequality is derived here from the
+        closed form of the zero-success upper limit.
+
+    """
+    level = _confidence_level(confidence)
+    epsilon = require_probability(violation_level, name="violation_level")
+    if epsilon in (0.0, 1.0):
+        raise ValueError("violation_level must be strictly between zero and one")
+    log_alpha = math.log1p(-level)
+    log_survival = math.log1p(-epsilon)
+
+    exact_survival = Fraction(1) - Fraction(epsilon)
+    exact_alpha = Fraction(1) - Fraction(level)
+
+    def meets(n: int) -> bool:
+        """Return whether ``n`` zero-failure trials reach the violation level.
+
+        References:
+            [EQ-INF-CI-ZERO-001]. No new equation.
+
+        """
+        product = n * log_survival
+        if n <= 4096 and abs(product - log_alpha) <= 1e-9 * abs(log_alpha):
+            return exact_survival**n <= exact_alpha
+        return product <= log_alpha
+
+    n = max(1, math.ceil(log_alpha / log_survival))
+    if n >= 2**53:
+        return n
+    while n > 1 and meets(n - 1):
+        n -= 1
+    while not meets(n):
+        n += 1
+    return n
 
 
 def _beta_quantile(probability: float, a: float, b: float) -> float:
