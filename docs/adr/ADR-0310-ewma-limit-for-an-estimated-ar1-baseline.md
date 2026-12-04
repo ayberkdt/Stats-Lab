@@ -114,7 +114,7 @@ oracles carry `ORACLE-` names), `lambda = 0.2`:
   stays below `alpha + 0.04`; the numbers of that coarse run (0.135 and 0.065
   at `m = 100`) carry the noise of the curve and are not evidence of the
   remainder.
-- Well-resolved rates (scratch script `.claude/tmp/wp09l_fix_rate.py`, not a
+- Well-resolved rates (scratch script `wp09l_fix_rate.py`, not a
   test: ten grid points from -0.2 to 0.95, 4000 bootstrap worlds, 4000
   known-limit paths per point, 10000 replications, 4000 known-limit paths for
   the study): at `m = 100` the plug-in rate is 0.162 and the corrected rate

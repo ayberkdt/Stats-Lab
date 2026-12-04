@@ -72,15 +72,21 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "filtering.state_space_dual_derivatives": "experimental",
         "foundations.parallel_executor": "experimental",
         "inverse.qoi_covariance": "experimental",
+        "linalg.minres": "experimental",
+        "linalg.preconditioners": "experimental",
         "linalg.stochastic_quadrature": "experimental",
         "monte_carlo.two_phase_importance": "experimental",
         "multivariate.batch_normal": "experimental",
         "numerics.derivative_products": "experimental",
         "numerics.implicit_derivatives": "experimental",
         "numerics.ode_adjoint": "experimental",
+        "numerics.ode_event_adjoint": "experimental",
         "numerics.ode_event_sensitivity": "experimental",
+        "statistics.accumulator_state": "experimental",
         "statistics.log_weights": "experimental",
+        "statistics.model_calls": "experimental",
         "uq.linear_source_model": "experimental",
+        "workflow.campaign_data": "experimental",
     }
 )
 """Labels of single modules that are newer than their package.

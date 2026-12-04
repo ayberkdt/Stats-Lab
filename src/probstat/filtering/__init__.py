@@ -39,7 +39,10 @@ Main entry points:
     the six objects, including the observation matrix and the prior mean and
     covariance, with ``ModelDerivatives`` for their derivatives
     (``dual_matrix_derivatives`` and ``dual_vector_derivatives`` build exact
-    ones from dual numbers).
+    ones from dual numbers). ``PerStep`` makes the transition, the two
+    covariances, the observation matrix or the control matrix depend on the
+    step, and the ``controls`` keyword passes known control inputs to the
+    likelihood, the score and the information.
     ``nees_test``, ``nis_test``, ``innovation_whiteness_test``: chi-square
     consistency checks of a filter's covariance against its errors and
     innovations (``nees_test_from_filters`` and ``nis_test_from_filter``
@@ -202,6 +205,7 @@ from .state_space_information import (
 )
 from .state_space_observation_information import (
     ModelDerivatives,
+    PerStep,
     StateSpaceObservationModel,
 )
 
@@ -222,6 +226,7 @@ __all__ = [
     "NonlinearStateSpace",
     "ParticleFilterResult",
     "ParticleSmootherResult",
+    "PerStep",
     "SmootherResult",
     "StateSpaceDesign",
     "StateSpaceFit",

@@ -9851,6 +9851,59 @@ points of the backward steps), and `4 N` vector-Jacobian products.
   `vjp_evaluations` of `numerics.AdjointGradient`).
 - Source: derived here (ADR-0353); counting only.
 
+### EQ-NUM-ODE-009 — Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow
+
+On the event step `[t_n, t_(n+1)]` of the RK4 flow `x_(k+1) = Phi_k(x_k, theta)`
+of [EQ-NUM-ODE-001] (first grid step with `g_(n+1) <= 0`, `h = t_(n+1) - t_n`)
+let `x_h(t) = h00 x_n + h10 h f_n + h01 x_(n+1) + h11 h f_(n+1)` be the cubic
+Hermite interpolant of [EQ-NUM-ODE-002], with `f_k = f(t_k, x_k, theta)`
+and the weights `h00, h10, h01, h11` taken at the fraction `s = (t* - t_n)/h`,
+and `t*` the root of `g(t, x_h(t), theta) = 0` of the same locator. For a cost
+`J(theta) = phi(t*, x_h(t*), theta)` put `v = d x_h/dt (t*)`,
+`r = g_t + g_x v`, `mu = (phi_t + phi_x v) / r` and `c = phi_x - mu g_x`, every
+factor at `(t*, x_h(t*), theta)`. With `D = d x_h/d theta` at fixed `t`,
+`dt*/dtheta = -(g_x D + g_theta) / r` and
+`dJ/dtheta = (phi_theta - mu g_theta) + c' D`. The cotangent `c` is pulled
+back through `D = h00 S_n + h10 h K_n + h01 S_(n+1) + h11 h K_(n+1)`
+(`K_k = f_x S_k + f_theta`, `S_(n+1) = Phi_x S_n + Phi_theta`): with
+`a_1 = h11 h c`, `a_0 = h10 h c` and the vector-Jacobian products
+`(gy_1, gt_1) = (a_1' f_x, a_1' f_theta)` at `(t_(n+1), x_(n+1))` and
+`(gy_0, gt_0)` of `a_0` at `(t_n, x_n)`, set `w = h01 c + gy_1`, so that
+`lambda_n = h00 c + gy_0 + Phi_x' w` and
+`dJ/dtheta = (phi_theta - mu g_theta) + gt_1 + gt_0 + Phi_theta' w +
+sum_(k<n) Phi_(k,theta)' lambda_(k+1) + S_0' lambda_0`, where the last two
+terms are the reverse sweep of [EQ-NUM-ODE-007] with the terminal cotangent
+`lambda_n` over the `n` steps before the event step.
+
+- Domain: `f`, `g` and `phi` continuously differentiable; `g(t_0) > 0`; the
+  crossing transversal in the sense of [EQ-NUM-ODE-006] (`r < 0` and not small
+  against its local scale); the grid, the event step `n` and the sign
+  pattern of `g` are held fixed (the derivative is that of a smooth function
+  between changes of the event step); `theta` constant in time; one event, no
+  reset.
+- Meaning: the derivative of `J` for the located event of the discrete
+  flow, which is the object whose forward derivative is `event_derivative =
+  "locator"` of [EQ-NUM-ODE-005]. `t*` is treated as the exact root of
+  `g(t, x_h(t), theta) = 0` on the cubic; the Illinois iterate agrees with it
+  to rounding (bracket below `1e-15` of the step) and the formula is the
+  implicit-function derivative of that root evaluated at the iterate, with an
+  error of the order of the distance of the iterate from the root. The result
+  is equal to
+  `phi_theta + phi_t dt*/dtheta + phi_x (S_h + v dt*/dtheta)` with the
+  forward quantities of [EQ-NUM-ODE-005], and to a central difference of the
+  same discrete objective up to the difference-quotient error. It is not the
+  derivative of the continuous event time: the two differ by the
+  discretisation error of the flow and of the interpolant (`O(h^3)` from the
+  time slope of the cubic). The number of evaluations per step is that of
+  [EQ-NUM-ODE-007], independent of the number of parameters (the work of each
+  product still grows with it).
+- Code: `numerics.rk4_event_adjoint_gradient`,
+  `numerics.EventAdjointGradient`.
+- Source: derived here (ADR-0369); the step map is [EQ-NUM-ODE-001], the
+  interpolant is [EQ-NUM-ODE-002], the event rule is [EQ-NUM-ODE-005] and the
+  stage recursion is [EQ-NUM-ODE-007]; the implicit function theorem and the
+  chain rule are classical and were not read in this work.
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant
@@ -10432,6 +10485,83 @@ log-weight accumulator, `-inf` zero weights), which enter the sums, and
 - Code: `statistics.RunningMoments`, `statistics.WeightedRunningMoments`,
   `statistics.LogWeightAccumulator`, `statistics.NonFiniteCounts`.
 - Source: derived here (ADR-0354), a bookkeeping rule with no external source.
+
+### EQ-STAT-STREAM-010 — Exact merge of the minimum and the maximum
+
+For chunks A and B of finite values with minima `a_A, a_B` and maxima
+`b_A, b_B`, the extremes of the concatenation are `a = min(a_A, a_B)` and
+`b = max(b_A, b_B)`; one more value `x` is the merge with the one-element chunk
+`a = b = x`. An empty chunk is the identity. The order on doubles puts `-0.0`
+below `+0.0`, so the merge is commutative to the bit.
+
+- Domain: finite values; a NaN or infinity excluded under the policy `"count"`
+  never enters the extremes. An empty accumulator has no extremes (reading
+  them is an error). A state restored from a pickle that predates the extremes
+  holds observations whose extremes are not known; the result of a merge with
+  it is unknown too.
+- Meaning: `min` and `max` select one of the observations, so the merge has no
+  rounding: any split, any order and any tree of merges give the same bits as
+  one pass.
+- Code: `statistics.RunningMoments`, `statistics.RunningCovariance`
+  (coordinatewise).
+- Source: derived here (ADR-0366); an elementary property of `min` and `max`,
+  no external source.
+
+### EQ-STAT-STREAM-011 — Call-count identity and exact merge of call counters
+
+With `c` calls recorded, `s` successes (finite real results),
+`f_1, ..., f_k` failures of the declared classes, `f_0` failures of an
+undeclared kind and `z` non-finite results (counted as `z_nan + z_+inf +
+z_-inf`), the identity `c = s + f_0 + f_1 + ... + f_k + z` holds. Two counters
+with the same declared classes merge by adding every count.
+
+- Domain: non-negative integers; the declared class names of the two counters
+  must be equal.
+- Meaning: `c` is defined as the sum of the counts, so the identity holds by
+  construction and a call lands in exactly one count; `evaluate` counts every
+  call it starts, including one whose result cannot be recorded. No failed
+  sample is omitted silently. Integer addition is exact, so the merge is exact and
+  independent of the order. The counts say how many calls failed; they do not
+  say that dropping those samples is harmless for an estimate.
+- Code: `statistics.ModelCallCounter`.
+- Source: derived here (ADR-0366), a bookkeeping rule with no external source.
+
+### EQ-STAT-STREAM-012 — Exact state round trip and the invariants a restored state must satisfy
+
+A double `x` is written as the text of `float.hex(x)` and read back by
+`float.fromhex`; the read value has the bits of `x`. A restored accumulator
+therefore continues as the saved one would. A state is refused unless every
+float is canonical (`"inf"`, `"-inf"` and `"nan"` are accepted only for the
+sums a push or merge can overflow), the counts are integers from 0 to `2**63`,
+zero fields are `+0.0`, and the
+fields satisfy the relations that pushes and merges preserve: `M_2 >= 0`,
+`M_4 >= 0` and `n M_4 >= M_2^2` (Cauchy-Schwarz); with
+extremes known, `min <= x_1 <= max` (`x_1` the first observation),
+`M_2 <= n (max - min)^2 / 4`, and the mean between the extremes up to rounding;
+for the co-moment matrix a non-negative diagonal, symmetry, and
+`|C_jk| <= sqrt(C_jj C_kk)` up to rounding; for the log-weight sums
+`1 <= S_2 <= S_1 <= n_+` and `S_1^2 <= n_+ S_2` (Kish `ESS <= n_+`) up to
+rounding; for weighted sums `sum w^2 <= (sum w)^2` up to rounding; for the call
+counter the identity of [EQ-STAT-STREAM-011].
+
+- Domain: states written by `to_state` of this schema version; the rounding
+  slack is a relative `1e-6` plus an absolute `16 n 2**-1074` for subnormal
+  values.
+- Meaning: the checks catch a wrong type, version or shape and a state that no
+  sequence of pushes and merges can produce, such as a negative count or a
+  centred second moment below zero. They do not detect a state edited so that
+  it still satisfies every relation, and the state carries no signature.
+- Code: `statistics.RunningMoments.to_state`,
+  `statistics.WeightedRunningMoments.to_state`,
+  `statistics.RunningCovariance.to_state`,
+  `statistics.ExceedanceCounter.to_state`,
+  `statistics.LogWeightAccumulator.to_state`,
+  `statistics.ModelCallCounter.to_state`, `statistics.AccumulatorStateError`
+  (and the matching `from_state` constructors).
+- Source: derived here (ADR-0366). The exactness of the hexadecimal text is a
+  property of the binary64 format (classical, not read in a source here); the
+  bound `M_2 <= n (max - min)^2 / 4` is Popoviciu's inequality on a variance
+  (classical, not read); the Cauchy-Schwarz bound is classical, not read.
 
 ## Continuous-time Markov chains and Markov reliability models
 
@@ -23385,6 +23515,80 @@ probe `z' log(M) z ~= n e_1' log(T_m) e_1 = n sum_i w_i log(theta_i)`, with
   combination into one estimator are classical and were not read here, so no
   paper is cited for them. Experimental.
 
+### EQ-LINALG-KRY-011 — Preconditioned conjugate gradients
+
+`z_0 = P r_0`, `p_0 = z_0`; `alpha_k = r_k'z_k / p_k'M p_k`,
+`x_(k+1) = x_k + alpha_k p_k`, `r_(k+1) = r_k - alpha_k M p_k`,
+`z_(k+1) = P r_(k+1)`, `beta_k = r_(k+1)'z_(k+1) / r_k'z_k`,
+`p_(k+1) = z_(k+1) + beta_k p_k`; the Jacobi choice is `P = diag(M)^-1` and the
+block-Jacobi choice is `P = blockdiag(B_1, ..., B_k)^-1` for diagonal blocks
+`B_i` of `M`.
+
+- Domain: `M` and `P` symmetric positive definite (neither is checked). A
+  non-positive or non-finite `r'P r` stops with `preconditioner_breakdown`,
+  or raises with `raise_on_breakdown`.
+- Meaning: the iteration is CG for `M` in the inner product of `P^-1`, so the
+  error is minimized over the Krylov space of `P M` and the iteration count
+  depends on the spectrum of `P M`; `P = I` recovers [EQ-LINALG-KRY-004]
+  (the code keeps the unchanged unpreconditioned path for `P = None`). The
+  stopping test is on the recursive UNPRECONDITIONED residual `||r_k|| <= tol
+  ||b||`, the same quantity as without a preconditioner; with `verify_residual`
+  it is confirmed against `b - M x_k`. Applications of `P` are counted: one
+  before the loop, then one at the end of every iteration not stopped by the
+  tolerance, the callback or a non-positive curvature (the application whose
+  `r'P r` is not positive counts, so a preconditioner breakdown in iteration
+  `k` has applied `P` `k + 1` times). For `M` diagonal
+  with `P` Jacobi, and for `M` block diagonal with `P` block Jacobi, `P M = I`
+  and one iteration solves the system.
+- Code: `linalg.conjugate_gradient`, `linalg.jacobi_preconditioner`,
+  `linalg.block_jacobi_preconditioner`, `linalg.JacobiPreconditioner`,
+  `linalg.BlockJacobiPreconditioner`, `linalg.PreconditionerSetupCost`.
+- Source: classical, not read: the preconditioned iteration and the Jacobi
+  and block-Jacobi choices are textbook material that was not read here. The
+  unpreconditioned recursion is [REF-HESTENES-STIEFEL-1952]. No paper is cited
+  for the preconditioned form. Experimental.
+
+### EQ-LINALG-KRY-012 — MINRES for a symmetric indefinite system
+
+Lanczos from `v_1 = r_0 / beta_1`: `A v_k = beta_k v_(k-1) + alpha_k v_k +
+beta_(k+1) v_(k+1)`, `A V_k = V_(k+1) T_(k+1,k)`; `x_k = x_0 + V_k y_k` with
+`y_k = argmin ||beta_1 e_1 - T_(k+1,k) y||`, solved by plane rotations
+`G_k = [c_k s_k; -s_k c_k]` with `c_k = gbar_k / gamma_k`, `s_k = beta_(k+1) /
+gamma_k`, `gamma_k = hypot(gbar_k, beta_(k+1))`, the new column of the
+triangle `(eps_k, delta_k, gamma_k)` with `eps_k = s_(k-2) beta_k`,
+`delta_k = c_(k-1) c_(k-2) beta_k + s_(k-1) alpha_k` and `gbar_k = -s_(k-1)
+c_(k-2) beta_k + c_(k-1) alpha_k`, the direction `w_k = (v_k - delta_k
+w_(k-1) - eps_k w_(k-2)) / gamma_k`, the update `x_k = x_(k-1) + phi_k w_k`
+with `phi_k = c_k phibar_(k-1)`, and the residual norm
+`||r_k|| = |s_k| |phibar_(k-1)|` with `phibar_k = -s_k phibar_(k-1)`,
+`phibar_0 = beta_1`.
+
+- Domain: symmetric `A`, not necessarily definite. A singular `A` with a
+  consistent system is solved. For an inconsistent one the `breakdown` test
+  (`gamma_k <= 8 eps` times the largest scale met so far) fires only when the
+  rotation radius is almost exactly zero (an exactly diagonal singular
+  operator); a rotated operator, singular only to rounding, generally runs to
+  the iteration cap with a growing iterate (`converged = false`).
+- Meaning: in exact arithmetic `x_k` minimizes `||b - A x||` over
+  `x_0 + K_k(A, r_0)`, the recursive residual estimate `|phibar_k|` never
+  increases, and the solve ends after as many steps as `A` has distinct
+  eigenvalues (on the Krylov space of `r_0`); no positivity of the curvature
+  is needed, unlike [EQ-LINALG-KRY-004]. In floating point the iterate comes
+  from a short recurrence that can drift from the recursive residual on an
+  ill-conditioned indefinite `A`, and the true residual can then be far above
+  the estimate: when the recursive test fires, the true residual is computed
+  and compared with `10 tol ||b||`, else the stop reason is
+  `true_residual_check` (`converged = false`). Symmetry is probed, not
+  certified.
+- Code: `linalg.minres`, `linalg.check_operator_symmetry`.
+- Source: derived here from the Lanczos recurrence of [REF-LANCZOS-1950] and
+  the Givens algebra (derivation in ADR-0367) and checked against exact
+  `Fraction` elimination. The name `minres` follows the property computed (the
+  minimum-residual iterate over the Krylov space). The published method of that
+  name (Paige and Saunders) was not read, no listing was consulted or
+  reproduced, and no equivalence of numerical behaviour with it is claimed.
+  Experimental.
+
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 
 `Phi(x) = 1/2 ||W (A x - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2` with
@@ -24220,6 +24424,17 @@ every `k`-subset with EQ-DES-LIN-001..004.
   greedy value to this optimum is reported, not assumed zero.
 - Code: `design.linear_optimal.exhaustive_linear_design`.
 - Source: [REF-ALEXANDERIAN-2021].
+
+### EQ-DES-GSEL-001 — Greedy sensor selection for a weighted QoI variance
+
+`J(S) = sum_i w_i (G C_S G')_ii`, `C_S = P (I + K_S'K_S)^-1 P'`, `K_S = W_S A_S P`; round `t` adds `j* = argmin_{j not in S} J(S + {j})`, ties to the lowest index.
+
+- Domain: `A` is `N x n` (row `j` is candidate sensor `j`), noise variances `s_j^2 > 0` independent, `w_i >= 0` with at least one positive, `J(empty) > 0`; the budget satisfies `1 <= budget <= |eligible candidates|` (the candidates given, or all `N`), checked against the eligible set and not against `N`.
+- Rank-one identity: derived here (ADR-0371). With `C = C_S`, `u = G C a`, `d = a' C a` for a candidate row `a` of noise variance `s^2`, the Sherman-Morrison update of [EQ-DES-LIN-006] gives `G C_(S+j) G' = G C_S G' - u u' / (s^2 + d)`, and `J(S + {j}) = J(S) - sum_i w_i u_i^2 / (s^2 + d)`. One call of the QoI covariance with the quantities `[G; rows of the remaining candidates R]` returns `G C_S G'` and every `u_j`, `d_j` in `q + |R|` solves, against `q |R|` for recomputing every `S + {j}`; with `S` empty no solve is needed (`u_ij = (P'g_i)'(P'a_j)`, `d_j = |P'a_j|^2`). The call forms a `(q + c) x (q + c)` matrix for `c` candidates, so the routine takes the candidates in chunks.
+- Accuracy: derived here (ADR-0371) from the entry bound of [EQ-INV-LG-010]. With the measured true relative residuals `rho_i` of the solves (at most `10 tol`), `||(I + K'K)^-1|| <= 1` gives `|dM_ij| <= beta_i beta_j (rho_i + rho_j)/2`, `beta_i^2 = (G C0 G')_ii`; for the rank-one values the errors of `u` and `d` and the bound `|u_i| <= beta_i gamma`, `gamma^2 = a' C0 a`, give a bound of the error of `J(S + {j})` that is finite when `s^2 > gamma^2 rho_c`. For recomputation it is `sum_i w_i beta_i^2 rho_i`; with `rho = 10 tol` it is `10 tol sum_i w_i (G C0 G')_ii`. The bounds cover the conjugate-gradient truncation in exact arithmetic of the inner products, not rounding. A round is resolved when every other candidate exceeds the winner by more than the sum of the two bounds; a best gain not above its bound is not taken.
+- Meaning: each round scores the remaining candidates through the matrix-free QoI covariance, with no `n x n` array. The solves are on `I + K_S'K_S`, which has at most `|S| + 1` distinct eigenvalues, so conjugate gradients stop in at most `|S| + 1` iterations in exact arithmetic. Greedy is not optimal in general and the gap to `exhaustive_linear_design` is exhibited in the tests. The routine can stop with fewer sensors than the budget; `greedy_linear_design` takes any positive gain.
+- Code: `design.goal_sensor_selection.greedy_goal_sensor_design`.
+- Source: [EQ-INV-LG-010], [EQ-DES-LIN-004], [EQ-DES-LIN-006]; the accuracy bounds and the identity are derived here.
 
 ### EQ-INV-BENCH-001 — Benchmark data generation and the inverse-crime flag
 
@@ -35108,6 +35323,33 @@ The run sheet is the table `(protocol_fingerprint, run, design columns, actual_s
 - Code: `design.measurement_design.gaussian_fisher_information`, `design.measurement_design.GaussianFisherInformation`.
 - Source: derived here from the expected squared score of the Gaussian log-likelihood; checked by simulation.
 
+### EQ-MEAS-DES-140 — Probe estimate of the trace term of the Gaussian information from operators
+
+`T_ij = tr(R^-1 R_i R^-1 R_j) = E[z' R^-1 R_i R^-1 R_j z]` for `z` uniform on
+`{-1, 1}^m`, with the per-probe value `(R_i u)' y_j`, `u = R^-1 z`,
+`y_j = R^-1 R_j z`; the estimate averages the orderings `(i, j)` and `(j, i)`
+and the variance term is `T / 2`.
+
+- Domain: `R` symmetric positive definite and every `R_i` symmetric, as
+  operators; the covariance solves are conjugate-gradient runs with a stated
+  tolerance.
+- Meaning: the second term of [EQ-MEAS-DES-002] without forming `R^-1`, with
+  `p + 1` solves per probe for `p` parameters. The estimator is unbiased up to
+  the solve tolerance; its standard error is the sample standard deviation over
+  probes divided by `sqrt(s)` (EQ-LINALG-KRY-003). It is exact for diagonal `R`
+  and `R_i`, where `R^-1 R_i R^-1 R_j` is diagonal and `z_a^2 = 1`.
+  `T_ij = T_ji` by the cyclic property of the trace; the difference of the two
+  orderings has mean zero and is reported as a diagnostic only: it is not a test
+  of derivative symmetry and not a reliable flag of unfinished solves
+  (`require_converged` is the guard).
+- Code: `design.gaussian_fisher_trace_term`, `design.FisherTraceEstimate`,
+  `design.matrix_free_gaussian_fisher_information`,
+  `design.MatrixFreeGaussianFisher`.
+- Source: derived here (identity `z'R^-1 R_i = (R_i R^-1 z)'` for symmetric `R`
+  and `R_i`; derivation in ADR-0367) from [EQ-MEAS-DES-002] and the Rademacher
+  estimator [EQ-LINALG-KRY-003]; checked against the exact rational dense
+  trace. Experimental.
+
 ### EQ-MEAS-DES-003 — Information matrix and sensitivity function with condition-dependent noise
 
 `M(xi) = sum_i w_i f(x_i) f(x_i)' / s(x_i)`, `d(x, xi) = f(x)' M(xi)^-1 f(x) / s(x)`; `xi` is D-optimal on the design space iff `max_x d(x, xi) = p`, with equality at the support points.
@@ -35593,6 +35835,15 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Meaning: the gradient of EQ-FILT-KF-004 along the record by the recursion of EQ-MEAS-DES-090 with the data. At the true parameter it has mean zero and covariance `I(theta)` of EQ-MEAS-DES-091. It equals central differences of the log-likelihood with step 1e-5 to 5.2e-10 relative for the eight parameters of the two-state example (record of five steps with readings at 1, 2, 4, 5). Over 1500 seeded records of the six-parameter scalar model with readings at steps 1, 2, 4, 5 the z-scores of the six means lie between -0.41 and 1.98 and those of the 21 covariance entries against `I` between -1.22 and 2.00 (standard errors from the sample of products). With constant `H`, `m_0` and `P_0` the score equals that of EQ-MEAS-DES-063 (difference 0.0).
 - Code: `filtering.state_space_observation_information.StateSpaceObservationModel`.
 - Source: derived here; the likelihood is that of the Kalman filter, [REF-SARKKA-2013], not re-read for this entry. Experimental, no novelty is claimed.
+
+### EQ-MEAS-DES-141 — Step-dependent matrices and known controls in the score and the information of a linear Gaussian state-space model
+
+`x_k = F_k x_{k-1} + B_k u_k + w_k`, `w_k ~ N(0, Q_k)`, `y_k = H_k x_k + v_k`, `v_k ~ N(0, R_k)`; the recursion of EQ-MEAS-DES-090 holds with the matrices of step `k` at step `k` and `g_i,k = dF_i,k m_{k-1} + F_k dm_i,k-1 + dB_i,k u_k`; the information of EQ-MEAS-DES-091 is carried by the second moment `M` of `(x, m, g_1, ..., g_p, 1)`, which moves by `M -> Phi M Phi' + N` with `Phi = [[Phi_k, c_k], [0, 1]]`, `Phi_k` the transition block of step `k`, `c_k = (B_k u_k, B_k u_k, dB_1,k u_k, ..., dB_p,k u_k)` (the column beside the square block), `N = blockdiag(Q_k, 0, ..., 0)`, and the update is that of EQ-MEAS-DES-091 with an identity on the constant coordinate.
+
+- Domain: as EQ-MEAS-DES-090; `F_k`, `Q_k`, `H_k`, `R_k` and `B_k` are constants, functions of `theta`, or per-step entries or functions of `(theta, k)` with `k = 1, ..., T`, and `u_k` is a known vector or absent at each step; the number of per-step entries must be `T`. The prior `m_0`, `P_0` does not depend on the step.
+- Meaning: the innovation `nu_k` has mean zero given the past for a record that follows the controlled model, whatever `u`, since the control shifts the state and the filter mean alike, so the control enters the likelihood only through the innovation of the filter that uses `B_k u_k` in its prediction, and enters the score and the information only through `dB_i,k u_k` in `g_i,k` (a parameter that enters only `B` has information exactly zero without a control). With no per-step object and no control the code path is that of EQ-MEAS-DES-090 to EQ-MEAS-DES-092 and its results are those of the model before this record bit for bit (45 grid cases compared by `float.hex`). Against the dense stacked Gaussian built from the step matrices (mean `H_k xbar_k`, blocks `H_a C_ab H_b' + delta_ab R_a`, no filter step) in exact rational arithmetic, the log-likelihood differs by at most 4.4e-16 absolute and the score and information by less than 1e-15 scaled by the largest entry for exact derivatives (a two-state model with every object step dependent and four parameters, five steps, controls at four of them, six reading patterns; a two-reading model with three parameters; a model linear in `theta`), and by less than 5e-11 for central differences. Over 400 seeded records of the first model at the true parameter the mean of each score component lies within four standard errors of zero and its second moment within four standard errors of the diagonal of the information (the off-diagonal terms are checked by the dense route only). A model with no step dependence and a two-column `B` agrees with the dense route to the same bounds on the plain code path.
+- Code: `filtering.state_space_observation_information.StateSpaceObservationModel`, `filtering.state_space_observation_information.PerStep`.
+- Source: derived here by the product rule applied to the recursions of EQ-MEAS-DES-090 and EQ-MEAS-DES-091, and checked against the dense route above, which uses no Kalman step. [REF-SARKKA-2013] for the filter, not re-read for this entry. The constant coordinate that carries the deterministic shifts is the usual device for the second moment of an affine map. Experimental, no novelty is claimed.
 
 ### EQ-MEAS-DES-093 — Gain of the linearized model and its log density ratio as a control
 
@@ -37465,7 +37716,7 @@ With `D_i = log(q_(i+1) q_i^-1)` and `B_i = log(q_(i-1) q_i^-1)` the left-trivia
 For target-frame errors `theta_k` of the samples (true `exp([theta_k]x) q_k`) the error `phi` of the squad attitude, `exp([phi]x) q(t)`, is to first order `phi = sum_k B_k theta_k` over the window `k = i - 1, ..., i + 2` clipped to the record, with `Cov(phi) = B Sigma_window B^T`. The blocks follow from the left perturbation `exp(phi_X) X` of every intermediate attitude: `phi_(X Y^-1) = phi_X - R(X Y^-1) phi_Y`, `d log Z = J_l(log Z)^-1 phi_Z`, `phi_(exp(v) X) = J_l(v) dv + R(v) phi_X`, applied through the inner interpolations, the outer one with the parameter `2 s (1 - s)` and the control points (`dv = -(d log(q_(i-1) q_i^-1) + d log(q_(i+1) q_i^-1)) / 4`). For source-frame errors the sample errors are rotated by `R_k` and the result by `R(t)^T`.
 
 - Domain: `Sigma_window` the `3 m x 3 m` block (`m <= 4`) of the joint covariance of the sample errors (correlated samples allowed), errors small enough for a first-order result; the neglected terms are of second order in the error standard deviations; the error of the control points is included, the sample times are exact.
-- Meaning: derived here, with the left Jacobians of [EQ-MEAS-TIME-081] and the product and logarithm rules (classical, not read). The Jacobian equals central differences of the exact squad attitude of perturbed samples, whose control points are recomputed (step 1e-6, eight fractions per record): largest difference 2.7e-10 (target) and 2.7e-10 (source) for six samples (four-block windows and both end intervals), 2.0e-10 and 2.0e-10 for three, 1.1e-10 and 9.2e-11 for two. At a sample time the covariance equals the sample covariance (relative 3.7e-16, six correlated samples, both frames), and for two samples the Jacobian equals that of [EQ-MEAS-TIME-081] (3.3e-16). In 6000 seeded draws of correlated errors of six samples (scale 0.002, seed 20261203) the largest absolute z-score of three means and six covariances is 1.53 (target frame, `t = 1.7`) and 1.55 (source frame, `t = 2.7`); a separate run of the check script (not asserted in the test) gives the squad variances larger than those of the spherical linear rule by the factors 1.27, 1.29 and 1.28 (target frame, same time); with the two outer Jacobian blocks set to zero the factors are 1.27, 1.27 and 1.28, so the two outer samples add 0.13, 2.1 and 0.55 percent to the variances (`.claude/tmp/wp02m_outer.py`, not asserted in the test) and most of the increase comes from the control points of the two interval ends. The rotated vector equals `rotate_with_attitude_uncertainty` with the squad covariance.
+- Meaning: derived here, with the left Jacobians of [EQ-MEAS-TIME-081] and the product and logarithm rules (classical, not read). The Jacobian equals central differences of the exact squad attitude of perturbed samples, whose control points are recomputed (step 1e-6, eight fractions per record): largest difference 2.7e-10 (target) and 2.7e-10 (source) for six samples (four-block windows and both end intervals), 2.0e-10 and 2.0e-10 for three, 1.1e-10 and 9.2e-11 for two. At a sample time the covariance equals the sample covariance (relative 3.7e-16, six correlated samples, both frames), and for two samples the Jacobian equals that of [EQ-MEAS-TIME-081] (3.3e-16). In 6000 seeded draws of correlated errors of six samples (scale 0.002, seed 20261203) the largest absolute z-score of three means and six covariances is 1.53 (target frame, `t = 1.7`) and 1.55 (source frame, `t = 2.7`); a separate run of the check script (not asserted in the test) gives the squad variances larger than those of the spherical linear rule by the factors 1.27, 1.29 and 1.28 (target frame, same time); with the two outer Jacobian blocks set to zero the factors are 1.27, 1.27 and 1.28, so the two outer samples add 0.13, 2.1 and 0.55 percent to the variances (`wp02m_outer.py`, not asserted in the test) and most of the increase comes from the control points of the two interval ends. The rotated vector equals `rotate_with_attitude_uncertainty` with the squad covariance.
 - Code: `measurement.attitude_squad.squad_attitude`, `measurement.attitude_squad.SquadAttitude`, `measurement.attitude_squad.rotate_squad`.
 - Source: derived here; checked by finite differences, the sample covariance, the two-sample reduction and the simulation.
 
@@ -39731,7 +39982,7 @@ For fixed `phi`: `mu_hat = (x_1 + sum e_t / (1 + phi)) / (1 + (n-1)(1 - phi)/(1 
 `h = lambda_m H(phi_hat)` with `lambda_m = (1 - alpha)` quantile of `M_b / H(phi*_b)` over bootstrap worlds `b`; `M_b = max_{t <= T} |y_t|` of a Phase II path of the fitted model standardized with the re-estimate `(mu*_b, v*_b)`, `phi*_b` the re-estimated coefficient, `H` the tabulated known-parameter limit interpolated linearly in its logarithm.
 
 - Domain: `m >= 10`, a stationary Gaussian AR(1) baseline fitted by `monitor_baseline_ar1.fit_ar1`, `|phi_hat| < 0.999`; worlds whose re-estimate has no interior maximum are redrawn.
-- Meaning: derived here, by the route of the CUSUM module (`monitor_baseline_ar1`), chosen because the limit has to depend on the estimate and a direct calibration needs the unknown true coefficient. By location and scale invariance the multiplier depends on the data only through `m` and `phi_hat`, so it is tabulated on a grid of `phi` and interpolated. It is meant to hold the false-alarm probability averaged over Phase I records of the fitted model at `alpha`; no order of convergence in `m` is derived or tested, and it is not a guarantee for one record. Measured with a well-resolved curve (scratch script `.claude/tmp/wp09l_fix_rate.py`, not a test: ten grid points from -0.2 to 0.95, 4000 bootstrap worlds and 4000 known-limit paths per point, 10000 replications, true `phi = 0.5`, `lambda = 0.2`, `T = 100`, `alpha = 0.05`): at `m = 100` the averaged false-alarm rate is 0.162 with the plug-in limit and 0.056 with the corrected limit (means of five runs with five curve seeds and four study seeds; corrected 0.0532, 0.0549, 0.0560, 0.0539, 0.0609, binomial standard error about 0.0023 each), so the corrected rule leaves a remainder of about +0.006 above `alpha` (range +0.003 to +0.011); at `m = 30` the rates are 0.380 and 0.093 (one run, remainder +0.043, so a larger remainder at shorter records) and at `m = 300` 0.080 and 0.053 (one run). The binomial standard error of `EstimatedEwmaStudy.mc_se` is conditional on the limit curve and does not include the noise of the curve itself (bootstrap and known-limit simulation), which is of the same size in a coarse curve; the test uses a coarse curve and therefore asserts only the direction. An independent review measured +0.009 at `m = 100` with another curve and study seed.
+- Meaning: derived here, by the route of the CUSUM module (`monitor_baseline_ar1`), chosen because the limit has to depend on the estimate and a direct calibration needs the unknown true coefficient. By location and scale invariance the multiplier depends on the data only through `m` and `phi_hat`, so it is tabulated on a grid of `phi` and interpolated. It is meant to hold the false-alarm probability averaged over Phase I records of the fitted model at `alpha`; no order of convergence in `m` is derived or tested, and it is not a guarantee for one record. Measured with a well-resolved curve (scratch script `wp09l_fix_rate.py`, not a test: ten grid points from -0.2 to 0.95, 4000 bootstrap worlds and 4000 known-limit paths per point, 10000 replications, true `phi = 0.5`, `lambda = 0.2`, `T = 100`, `alpha = 0.05`): at `m = 100` the averaged false-alarm rate is 0.162 with the plug-in limit and 0.056 with the corrected limit (means of five runs with five curve seeds and four study seeds; corrected 0.0532, 0.0549, 0.0560, 0.0539, 0.0609, binomial standard error about 0.0023 each), so the corrected rule leaves a remainder of about +0.006 above `alpha` (range +0.003 to +0.011); at `m = 30` the rates are 0.380 and 0.093 (one run, remainder +0.043, so a larger remainder at shorter records) and at `m = 300` 0.080 and 0.053 (one run). The binomial standard error of `EstimatedEwmaStudy.mc_se` is conditional on the limit curve and does not include the noise of the curve itself (bootstrap and known-limit simulation), which is of the same size in a coarse curve; the test uses a coarse curve and therefore asserts only the direction. An independent review measured +0.009 at `m = 100` with another curve and study seed.
 
   Related modules: `measurement.monitor_steady_ar1` (`ewma_estimated_phi_study`, `ewma_limit_correction`) designs the EWMA width with an estimated coefficient alone, mean and scale taken as known, the estimate following the normal law of the lag-one sample autocorrelation with a caller-supplied bias, the criterion the mean run length or the mean false-alarm rate `E[1 / ARL]`, and the correction an additive constant to the width that can be negative. Here mean, variance and coefficient are estimated jointly by the exact likelihood, the criterion is the probability of a signal within a horizon averaged over Phase I records and the correction is a multiplier of the known-parameter limit (above one in every case run). Because criterion, estimator, estimated parameters and form of the correction all differ, the signs of the two corrections can differ; the two were not compared numerically here. `measurement.monitor_ewma_baseline` treats an estimated mean and scale with independent readings.
 - Code: `measurement.monitor_ewma_baseline_ar1.ewma_bootstrap_limit_multiplier`, `measurement.monitor_ewma_baseline_ar1.ewma_limit_curve`, `measurement.monitor_ewma_baseline_ar1.EwmaLimitCurve`, `measurement.monitor_ewma_baseline_ar1.estimated_ewma_chart`, `measurement.monitor_ewma_baseline_ar1.EstimatedEwmaChart`, `measurement.monitor_ewma_baseline_ar1.estimated_ewma_false_alarm_study`, `measurement.monitor_ewma_baseline_ar1.EstimatedEwmaStudy`.

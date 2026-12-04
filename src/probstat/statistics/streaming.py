@@ -21,14 +21,25 @@ representation, so that no excluded value is silent [EQ-STAT-STREAM-009].
 The log-space importance-weight accumulator lives in
 :mod:`probstat.statistics.log_weights`.
 
+:class:`RunningMoments` and :class:`RunningCovariance` also keep the exact
+minimum and maximum of the finite values, which merge by ``min`` and ``max``
+[EQ-STAT-STREAM-010]. Every mergeable accumulator writes its state as versioned
+JSON with ``to_state()`` and rebuilds itself with ``from_state(state)``; floats
+are written as exact hexadecimal text, so a restored accumulator continues
+bit for bit [EQ-STAT-STREAM-012]. The counter of model calls and failures lives
+in :mod:`probstat.statistics.model_calls`.
+
 :class:`P2Quantile` is a fixed-memory *approximation* (five markers) and is
 not mergeable; :class:`ReservoirSampler` keeps an exact uniform random subset.
+Neither has a JSON state (not covered): a reservoir would need the state of
+its random generator, and a P2 summary is not mergeable. Accumulators are not
+thread-safe.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from numbers import Real
 from statistics import NormalDist
@@ -40,6 +51,11 @@ from probstat.foundations.validation import (
     require_non_negative_integer,
 )
 
+from .accumulator_state import (
+    ACCUMULATOR_STATE_VERSION,
+    StateReader,
+    encode_float,
+)
 from .order import quantile as _exact_quantile
 
 
@@ -195,17 +211,29 @@ def _real_or_nonfinite(value: object, *, name: str) -> float:
     return float(value)
 
 
-def _restore_slots(obj: object, state: object) -> None:
+_POLICY_DEFAULTS: dict[str, object] = {
+    "_policy": "raise",
+    "_excluded": NonFiniteCounts(),
+}
+# A state written before the extremes were tracked does not know them.
+_EXTREME_DEFAULTS: dict[str, object] = {"_min": None, "_max": None}
+
+
+def _restore_slots(
+    obj: object, state: object, defaults: Mapping[str, object] | None = None
+) -> None:
     """Restore slot attributes from a pickled or copied state.
 
     Accepts the default state of a class with ``__slots__`` (a pair of an
     optional ``__dict__`` and a slot mapping) or a plain mapping. The two
     attributes added with the non-finite policy are filled with their
-    defaults (``"raise"`` and no exclusions) when an older pickle lacks them.
+    defaults (``"raise"`` and no exclusions) when an older pickle lacks them;
+    ``defaults`` replaces that table for a class that needs other defaults.
 
     Args:
         obj: Instance being restored.
         state: State produced by ``__reduce_ex__``.
+        defaults: Optional slot defaults for attributes the state lacks.
 
     Raises:
         TypeError: If the state has an unknown form.
@@ -223,10 +251,256 @@ def _restore_slots(obj: object, state: object) -> None:
         merged.update(state)
     else:
         raise TypeError("unsupported accumulator state")
-    merged.setdefault("_policy", "raise")
-    merged.setdefault("_excluded", NonFiniteCounts())
+    for name, default in (_POLICY_DEFAULTS if defaults is None else defaults).items():
+        merged.setdefault(name, default)
     for name, value in merged.items():
         object.__setattr__(obj, name, value)
+
+
+def _smaller(a: float, b: float) -> float:
+    """Return the smaller of two doubles, with ``-0.0`` below ``+0.0``.
+
+    The signed-zero order makes ``min`` independent of the order of its
+    arguments, so a merge of extremes is exact and commutative to the bit.
+
+    Args:
+        a: First double (not NaN).
+        b: Second double (not NaN).
+
+    Returns:
+        The smaller value.
+
+    Equation:
+        [EQ-STAT-STREAM-010].
+
+    References:
+        [EQ-STAT-STREAM-010].
+
+    """
+    if a < b:
+        return a
+    if b < a:
+        return b
+    return a if math.copysign(1.0, a) < math.copysign(1.0, b) else b
+
+
+def _larger(a: float, b: float) -> float:
+    """Return the larger of two doubles, with ``+0.0`` above ``-0.0``.
+
+    Args:
+        a: First double (not NaN).
+        b: Second double (not NaN).
+
+    Returns:
+        The larger value.
+
+    Equation:
+        [EQ-STAT-STREAM-010].
+
+    References:
+        [EQ-STAT-STREAM-010].
+
+    """
+    if a > b:
+        return a
+    if b > a:
+        return b
+    return a if math.copysign(1.0, a) > math.copysign(1.0, b) else b
+
+
+def _excluded_state(counts: NonFiniteCounts) -> dict[str, int]:
+    """Return the three exclusion counts as plain JSON data.
+
+    Args:
+        counts: Exclusion counts of an accumulator.
+
+    Returns:
+        Mapping with the keys ``nan``, ``positive_infinity`` and
+        ``negative_infinity``.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return {
+        "nan": counts.nan,
+        "positive_infinity": counts.positive_infinity,
+        "negative_infinity": counts.negative_infinity,
+    }
+
+
+def _read_excluded(reader: StateReader, name: str) -> NonFiniteCounts:
+    """Read the exclusion counts written by :func:`_excluded_state`.
+
+    Args:
+        reader: Reader of the enclosing state.
+        name: Field that holds the counts.
+
+    Returns:
+        The counts.
+
+    Raises:
+        AccumulatorStateError: If the field is not a mapping of three
+            non-negative integers.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    inner = reader.section(name, ("nan", "positive_infinity", "negative_infinity"))
+    return NonFiniteCounts(
+        inner.integer("nan"),
+        inner.integer("positive_infinity"),
+        inner.integer("negative_infinity"),
+    )
+
+
+_SUBNORMAL_UNIT = 2.0**-1074
+_SQRT_SUBNORMAL_UNIT = math.sqrt(_SUBNORMAL_UNIT)
+
+
+def _rounding_floor(count: int) -> float:
+    """Return the absolute slack that subnormal rounding can add to a sum.
+
+    Every push or merge adds a few half-units of the spacing ``2**-1074`` of
+    the smallest doubles to a second moment or a co-moment, however small it
+    is, so a relational check of a state that holds such values needs this
+    absolute term besides its relative slack. The value ``16 n 2**-1074`` is
+    about four times the largest error a push or merge was observed to add
+    (about four units), per observation.
+
+    Args:
+        count: Number of observations behind the sums.
+
+    Returns:
+        ``16 * count * 2**-1074``.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return 16.0 * count * _SUBNORMAL_UNIT
+
+
+def _plus_zero(value: float) -> bool:
+    """Return whether a double is ``+0.0`` (not ``-0.0``).
+
+    A fresh or one-observation accumulator holds ``+0.0`` in its zero fields;
+    ``-0.0`` cannot come from pushes and merges.
+
+    Args:
+        value: A double.
+
+    Returns:
+        ``True`` for positive zero.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return value == 0.0 and math.copysign(1.0, value) > 0.0
+
+
+def _same(a: float, b: float) -> bool:
+    """Return whether two doubles are equal, two NaNs counting as equal.
+
+    Args:
+        a: First double.
+        b: Second double.
+
+    Returns:
+        ``True`` if ``a == b`` or both are NaN.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return a == b or (a != a and b != b)
+
+
+def _check_extreme_pair(
+    reader: StateReader,
+    count: int,
+    shift: float,
+    mean: float,
+    m2: float,
+    low: float,
+    high: float,
+    where: str,
+) -> None:
+    """Check a saved minimum and maximum against the saved moments.
+
+    The first observation ``shift`` lies between the extremes; one
+    observation makes all three equal; the mean lies between them up to
+    rounding; and the second central sum cannot exceed ``n (max - min)^2 / 4``
+    (Popoviciu's bound on a variance). The slack is relative ``1e-6`` plus the
+    absolute floor of :func:`_rounding_floor`, which matters for subnormal
+    values. A mean or second sum that is not finite (an overflowed sum) is not
+    compared.
+
+    Args:
+        reader: Reader used to build the error.
+        count: Number of finite observations (positive).
+        shift: First observation of the stream.
+        mean: Mean in coordinates shifted by ``shift``.
+        m2: Second central sum.
+        low: Saved minimum.
+        high: Saved maximum.
+        where: Text appended to messages, for example a coordinate.
+
+    Raises:
+        AccumulatorStateError: If a relation fails.
+
+    Equation:
+        [EQ-STAT-STREAM-010], [EQ-STAT-STREAM-012].
+
+    References:
+        [EQ-STAT-STREAM-012].
+
+    """
+    if low > high:
+        raise reader.refuse(
+            "minimum", f"must not exceed the maximum {high!r}, got {low!r}{where}"
+        )
+    if shift < low:
+        raise reader.refuse(
+            "minimum", f"is above the first observation {shift!r}: {low!r}{where}"
+        )
+    if shift > high:
+        raise reader.refuse(
+            "maximum", f"is below the first observation {shift!r}: {high!r}{where}"
+        )
+    if count == 1 and (low != shift or high != shift):
+        raise reader.refuse(
+            "minimum", f"and maximum must equal the single observation{where}"
+        )
+    spread = high - low
+    floor = _rounding_floor(count)
+    slack = 1e-6 * spread + 1e-15 * max(abs(low), abs(high)) + floor
+    location = shift + mean
+    if math.isfinite(location) and not low - slack <= location <= high + slack:
+        raise reader.refuse(
+            "mean", f"{location!r} lies outside [minimum, maximum]{where}"
+        )
+    half = 0.5 * spread
+    if math.isfinite(m2) and m2 > count * half * half * (1.0 + 1e-6) + floor:
+        raise reader.refuse(
+            "m2", f"exceeds n (maximum - minimum)^2 / 4, which the data allow{where}"
+        )
+
+
+_MOMENTS_FIELDS = (
+    "nonfinite_policy",
+    "count",
+    "shift",
+    "mean",
+    "m2",
+    "m3",
+    "m4",
+    "minimum",
+    "maximum",
+    "excluded",
+)
 
 
 class RunningMoments:
@@ -245,6 +519,12 @@ class RunningMoments:
     :meth:`require_no_exclusions` report it, so no excluded value is silent
     [EQ-STAT-STREAM-009].
 
+    The exact minimum and maximum of the finite observations are kept as well
+    (:attr:`minimum`, :attr:`maximum`) and merge exactly [EQ-STAT-STREAM-010].
+    A pickle written before the extremes existed restores with the extremes
+    unknown (:attr:`extremes_known` is false) and they stay unknown, because
+    no later value can recover what the stream held before.
+
     Args:
         values: Optional initial observations.
         nonfinite: ``"raise"`` (default) or ``"count"``.
@@ -261,6 +541,8 @@ class RunningMoments:
         "_m2",
         "_m3",
         "_m4",
+        "_min",
+        "_max",
         "_policy",
         "_excluded",
     )
@@ -292,6 +574,8 @@ class RunningMoments:
         self._m2 = 0.0
         self._m3 = 0.0
         self._m4 = 0.0
+        self._min: float | None = None
+        self._max: float | None = None
         self.extend(values)
 
     def push(self, value: float) -> None:
@@ -305,7 +589,8 @@ class RunningMoments:
             ValueError: If the value is not finite and the policy is ``"raise"``.
 
         Equation:
-            [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009].
+            [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009],
+            [EQ-STAT-STREAM-010].
 
         References:
             [REF-WELFORD-1962], [REF-PEBAY-2008].
@@ -320,6 +605,15 @@ class RunningMoments:
                 return
         if self._count == 0:
             self._shift = x
+            self._min = x
+            self._max = x
+        else:
+            low, high = self._min, self._max
+            if low is not None and high is not None:
+                if x <= low:
+                    self._min = _smaller(x, low)
+                if x >= high:
+                    self._max = _larger(x, high)
         n_a = self._count
         n = n_a + 1
         delta = (x - self._shift) - self._mean
@@ -361,7 +655,9 @@ class RunningMoments:
         in exact arithmetic.
 
         The exclusion counts add; both operands must use the same non-finite
-        policy.
+        policy. The minimum and maximum are the minimum and maximum of the two
+        operands' extremes, exactly; if either non-empty operand has unknown
+        extremes, so does the result.
 
         Args:
             other: Accumulator summarizing a disjoint chunk.
@@ -374,7 +670,8 @@ class RunningMoments:
             ValueError: If the two non-finite policies differ.
 
         Equation:
-            [EQ-STAT-STREAM-002], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009].
+            [EQ-STAT-STREAM-002], [EQ-STAT-STREAM-003], [EQ-STAT-STREAM-009],
+            [EQ-STAT-STREAM-010].
 
         References:
             [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
@@ -422,6 +719,14 @@ class RunningMoments:
             + 6.0 * delta_n * delta_n * (n_a * n_a * m2b + n_b * n_b * m2a)
             + 4.0 * delta_n * (n_a * m3b - n_b * m3a)
         )
+        if (
+            self._min is not None
+            and self._max is not None
+            and other._min is not None
+            and other._max is not None
+        ):
+            result._min = _smaller(self._min, other._min)
+            result._max = _larger(self._max, other._max)
         return result
 
     def _copy_from(self, other: RunningMoments) -> None:
@@ -440,6 +745,8 @@ class RunningMoments:
         self._m2 = other._m2
         self._m3 = other._m3
         self._m4 = other._m4
+        self._min = other._min
+        self._max = other._max
 
     @property
     def count(self) -> int:
@@ -496,6 +803,74 @@ class RunningMoments:
 
         """
         return self._count + self._excluded.total
+
+    @property
+    def extremes_known(self) -> bool:
+        """Return whether the minimum and maximum are known.
+
+        Returns:
+            ``True`` for an empty accumulator and for every accumulator that
+            was filled and merged by this version of the class; ``False`` if
+            it was restored from a pickle written before the extremes existed
+            (or merged with such an accumulator) and holds observations.
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        return self._count == 0 or self._min is not None
+
+    @property
+    def minimum(self) -> float:
+        """Return the smallest finite observation consumed.
+
+        Excluded non-finite values never enter it. The value is exact: it is
+        one of the observations, and ``-0.0`` is below ``+0.0``.
+
+        Returns:
+            The minimum.
+
+        Raises:
+            ValueError: If no observation was consumed or the extremes are
+                unknown (see :attr:`extremes_known`).
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        self._require(1)
+        if self._min is None:
+            raise ValueError("the extremes are unknown for this restored state")
+        return self._min
+
+    @property
+    def maximum(self) -> float:
+        """Return the largest finite observation consumed.
+
+        Returns:
+            The maximum.
+
+        Raises:
+            ValueError: If no observation was consumed or the extremes are
+                unknown (see :attr:`extremes_known`).
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        self._require(1)
+        if self._max is None:
+            raise ValueError("the extremes are unknown for this restored state")
+        return self._max
 
     def require_no_exclusions(self) -> None:
         """Raise if any non-finite value was excluded.
@@ -693,17 +1068,19 @@ class RunningMoments:
         return self._count * self._m4 / (self._m2 * self._m2) - 3.0
 
     def __setstate__(self, state: object) -> None:
-        """Restore the state, defaulting the non-finite policy fields.
+        """Restore the state, defaulting the fields an older pickle lacks.
 
         Args:
             state: State from pickling or copying; a state written before the
-                policy existed gets ``"raise"`` and no exclusions.
+                policy existed gets ``"raise"`` and no exclusions, and one
+                written before the extremes existed gets unknown extremes.
 
         References:
-            [EQ-STAT-STREAM-009]. No equation is evaluated.
+            [EQ-STAT-STREAM-009], [EQ-STAT-STREAM-010]. No equation is
+            evaluated.
 
         """
-        _restore_slots(self, state)
+        _restore_slots(self, state, {**_POLICY_DEFAULTS, **_EXTREME_DEFAULTS})
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
@@ -721,6 +1098,160 @@ class RunningMoments:
         if self._count == 0:
             return f"RunningMoments(count=0{tail})"
         return f"RunningMoments(count={self._count}, mean={self.mean!r}{tail})"
+
+    def to_state(self) -> dict[str, object]:
+        """Return the state as plain JSON data (no pickle).
+
+        Floats are the exact strings of :meth:`float.hex`; the extremes are
+        ``None`` when the accumulator is empty or their values are unknown.
+
+        Returns:
+            Mapping with ``schema_version``, ``type``, ``nonfinite_policy``,
+            ``count``, ``shift``, ``mean``, ``m2``, ``m3``, ``m4``,
+            ``minimum``, ``maximum`` and ``excluded``.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        return {
+            "schema_version": ACCUMULATOR_STATE_VERSION,
+            "type": "RunningMoments",
+            "nonfinite_policy": self._policy,
+            "count": self._count,
+            "shift": encode_float(self._shift),
+            "mean": encode_float(self._mean),
+            "m2": encode_float(self._m2),
+            "m3": encode_float(self._m3),
+            "m4": encode_float(self._m4),
+            "minimum": None if self._min is None else encode_float(self._min),
+            "maximum": None if self._max is None else encode_float(self._max),
+            "excluded": _excluded_state(self._excluded),
+        }
+
+    @classmethod
+    def from_state(cls, state: object) -> RunningMoments:
+        """Rebuild an accumulator from :meth:`to_state` output.
+
+        The restored accumulator has the bits of the saved one, so updating it
+        gives the same bits as updating an accumulator that was never saved.
+
+        Args:
+            state: Mapping from :meth:`to_state`, possibly passed through
+                :func:`json.dumps` and :func:`json.loads`.
+
+        Returns:
+            The accumulator.
+
+        Raises:
+            AccumulatorStateError: If the state has the wrong type tag,
+                version, field set, field type or value, or cannot come from
+                pushes and merges (a negative count or second central sum, a
+                non-zero moment of an empty accumulator, a minimum above the
+                first observation or the maximum, a mean outside the extremes,
+                a second central sum above the bound the extremes allow, a
+                fourth central sum that is negative or below ``m2^2 / n``,
+                signed zeros, a count above ``2**63``, exclusions under the
+                policy ``"raise"``). ``"inf"``, ``"-inf"`` and ``"nan"`` are
+                accepted for ``mean``, ``m2``, ``m3`` and ``m4``, which pushes
+                and merges can overflow.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        reader = StateReader(state, _MOMENTS_FIELDS, type_name="RunningMoments")
+        policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
+        count = reader.integer("count")
+        shift = reader.real("shift")
+        mean = reader.real("mean", allow_nonfinite=True)
+        m2 = reader.real("m2", allow_nonfinite=True)
+        m3 = reader.real("m3", allow_nonfinite=True)
+        m4 = reader.real("m4", allow_nonfinite=True)
+        low = reader.maybe_real("minimum")
+        high = reader.maybe_real("maximum")
+        excluded = _read_excluded(reader, "excluded")
+        if policy == "raise" and excluded.total:
+            raise reader.refuse("excluded", "must be zero under the policy 'raise'")
+        if (low is None) != (high is None):
+            raise reader.refuse(
+                "minimum" if low is None else "maximum",
+                "is null but the other extreme is not: both or neither",
+            )
+        if count == 0:
+            for name, value in (
+                ("shift", shift),
+                ("mean", mean),
+                ("m2", m2),
+                ("m3", m3),
+                ("m4", m4),
+            ):
+                if not _plus_zero(value):
+                    raise reader.refuse(
+                        name, f"must be +0.0 for an empty accumulator, got {value!r}"
+                    )
+            if low is not None:
+                raise reader.refuse("minimum", "must be null for an empty accumulator")
+        else:
+            if m2 < 0.0:
+                raise reader.refuse("m2", f"must be non-negative, got {m2!r}")
+            floor = _rounding_floor(count)
+            if count > 1 and m4 < -floor:
+                raise reader.refuse("m4", f"must be non-negative, got {m4!r}")
+            if (
+                count > 1
+                and math.isfinite(m2)
+                and math.isfinite(m4)
+                and math.sqrt(max(count * m4, 0.0))
+                + 4.0 * count * _SQRT_SUBNORMAL_UNIT
+                + floor
+                < m2 * (1.0 - 1e-6)
+            ):
+                raise reader.refuse(
+                    "m4", f"must satisfy n m4 >= m2^2 (Cauchy-Schwarz), got {m4!r}"
+                )
+            if count == 1:
+                for name, value in (
+                    ("mean", mean),
+                    ("m2", m2),
+                    ("m3", m3),
+                    ("m4", m4),
+                ):
+                    if not _plus_zero(value):
+                        raise reader.refuse(
+                            name, f"must be +0.0 after one observation, got {value!r}"
+                        )
+            if low is not None and high is not None:
+                _check_extreme_pair(reader, count, shift, mean, m2, low, high, "")
+        result = cls(nonfinite=policy)
+        result._count = count
+        result._shift = shift
+        result._mean = mean
+        result._m2 = m2
+        result._m3 = m3
+        result._m4 = m4
+        result._min = low
+        result._max = high
+        result._excluded = excluded
+        return result
+
+
+_WEIGHTED_FIELDS = (
+    "nonfinite_policy",
+    "count",
+    "shift",
+    "total_weight",
+    "total_squared_weight",
+    "mean",
+    "s",
+    "excluded",
+)
 
 
 class WeightedRunningMoments:
@@ -993,6 +1524,119 @@ class WeightedRunningMoments:
             f"total_weight={self._weight!r}, mean={self.mean!r}{tail})"
         )
 
+    def to_state(self) -> dict[str, object]:
+        """Return the state as plain JSON data (no pickle).
+
+        Returns:
+            Mapping with ``schema_version``, ``type``, ``nonfinite_policy``,
+            ``count``, ``shift``, ``total_weight``, ``total_squared_weight``,
+            ``mean``, ``s`` and ``excluded``; floats are exact hexadecimal
+            strings.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        return {
+            "schema_version": ACCUMULATOR_STATE_VERSION,
+            "type": "WeightedRunningMoments",
+            "nonfinite_policy": self._policy,
+            "count": self._count,
+            "shift": encode_float(self._shift),
+            "total_weight": encode_float(self._weight),
+            "total_squared_weight": encode_float(self._weight_sq),
+            "mean": encode_float(self._mean),
+            "s": encode_float(self._s),
+            "excluded": _excluded_state(self._excluded),
+        }
+
+    @classmethod
+    def from_state(cls, state: object) -> WeightedRunningMoments:
+        """Rebuild an accumulator from :meth:`to_state` output.
+
+        Args:
+            state: Mapping from :meth:`to_state`, possibly passed through
+                :func:`json.dumps` and :func:`json.loads`.
+
+        Returns:
+            The accumulator, with the bits of the saved one.
+
+        Raises:
+            AccumulatorStateError: If the state has the wrong type tag,
+                version, field set, field type or value, or cannot come from
+                pushes and merges (a negative count, weight total or weighted
+                sum of squares, non-zero moments with a zero weight total, a
+                weight total with no observation, a sum of squared weights
+                above the square of the total, signed zeros, a count above
+                ``2**63``, exclusions under ``"raise"``). ``"inf"``, ``"-inf"``
+                and ``"nan"`` are accepted for the weight total, the sum of
+                squared weights, the mean and ``s``, which can overflow.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        reader = StateReader(
+            state, _WEIGHTED_FIELDS, type_name="WeightedRunningMoments"
+        )
+        policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
+        count = reader.integer("count")
+        shift = reader.real("shift")
+        weight = reader.real("total_weight", allow_nonfinite=True)
+        weight_sq = reader.real("total_squared_weight", allow_nonfinite=True)
+        mean = reader.real("mean", allow_nonfinite=True)
+        s = reader.real("s", allow_nonfinite=True)
+        excluded = _read_excluded(reader, "excluded")
+        if policy == "raise" and excluded.total:
+            raise reader.refuse("excluded", "must be zero under the policy 'raise'")
+        for name, value in (
+            ("total_weight", weight),
+            ("total_squared_weight", weight_sq),
+            ("s", s),
+        ):
+            if value < 0.0:
+                raise reader.refuse(name, f"must be non-negative, got {value!r}")
+        if weight == 0.0:
+            for name, value in (
+                ("shift", shift),
+                ("total_squared_weight", weight_sq),
+                ("mean", mean),
+                ("s", s),
+            ):
+                if not _plus_zero(value):
+                    raise reader.refuse(
+                        name, f"must be +0.0 when total_weight is 0.0, got {value!r}"
+                    )
+        else:
+            if count == 0:
+                raise reader.refuse(
+                    "count", "must be positive when total_weight is positive"
+                )
+            if (
+                math.isfinite(weight)
+                and math.isfinite(weight_sq)
+                and weight_sq > weight * weight * (1.0 + 1e-6) + _rounding_floor(count)
+            ):
+                raise reader.refuse(
+                    "total_squared_weight",
+                    f"must not exceed total_weight squared, got {weight_sq!r}",
+                )
+        result = cls(nonfinite=policy)
+        result._count = count
+        result._shift = shift
+        result._weight = weight
+        result._weight_sq = weight_sq
+        result._mean = mean
+        result._s = s
+        result._excluded = excluded
+        return result
+
     @property
     def total_weight(self) -> float:
         """Return ``W = sum w_i``.
@@ -1093,6 +1737,9 @@ class RunningCovariance:
     Stores the count, the mean vector, and the co-moment matrix
     ``C_jk = sum (x_ij - mean_j)(x_ik - mean_k)`` [EQ-STAT-STREAM-002].
     Use ``dimension=2`` and push ``(x, y)`` pairs for a single covariance.
+    The exact minimum and maximum of every coordinate are kept too
+    (:attr:`minimum`, :attr:`maximum`) and merge exactly [EQ-STAT-STREAM-010];
+    a pickle written before they existed restores with unknown extremes.
 
     Args:
         dimension: Positive vector length.
@@ -1102,7 +1749,7 @@ class RunningCovariance:
 
     """
 
-    __slots__ = ("_dimension", "_count", "_shift", "_mean", "_comoment")
+    __slots__ = ("_dimension", "_count", "_shift", "_mean", "_comoment", "_min", "_max")
 
     def __init__(self, dimension: int) -> None:
         """Create an empty accumulator for vectors of a fixed length.
@@ -1126,6 +1773,8 @@ class RunningCovariance:
         self._shift = [0.0] * checked
         self._mean = [0.0] * checked
         self._comoment = [[0.0] * checked for _ in range(checked)]
+        self._min: list[float] | None = None
+        self._max: list[float] | None = None
 
     def push(self, vector: Sequence[float]) -> None:
         """Add one observation vector.
@@ -1152,6 +1801,16 @@ class RunningCovariance:
         ]
         if self._count == 0:
             self._shift = list(x)
+            self._min = list(x)
+            self._max = list(x)
+        else:
+            low, high = self._min, self._max
+            if low is not None and high is not None:
+                for j, value in enumerate(x):
+                    if value <= low[j]:
+                        low[j] = _smaller(value, low[j])
+                    if value >= high[j]:
+                        high[j] = _larger(value, high[j])
         n = self._count + 1
         delta = [x[j] - self._shift[j] - self._mean[j] for j in range(len(x))]
         factor = (n - 1) / n
@@ -1213,6 +1872,8 @@ class RunningCovariance:
             result._shift = list(source._shift)
             result._mean = list(source._mean)
             result._comoment = [list(row) for row in source._comoment]
+            result._min = None if source._min is None else list(source._min)
+            result._max = None if source._max is None else list(source._max)
             return result
         n_a, n_b = self._count, other._count
         n = n_a + n_b
@@ -1235,6 +1896,18 @@ class RunningCovariance:
             ]
             for j in range(self._dimension)
         ]
+        if (
+            self._min is not None
+            and self._max is not None
+            and other._min is not None
+            and other._max is not None
+        ):
+            result._min = [
+                _smaller(a, b) for a, b in zip(self._min, other._min, strict=True)
+            ]
+            result._max = [
+                _larger(a, b) for a, b in zip(self._max, other._max, strict=True)
+            ]
         return result
 
     @property
@@ -1283,6 +1956,70 @@ class RunningCovariance:
         if self._count == 0:
             raise ValueError("at least 1 observation required, have 0")
         return tuple(s + m for s, m in zip(self._shift, self._mean, strict=True))
+
+    @property
+    def extremes_known(self) -> bool:
+        """Return whether the coordinate extremes are known.
+
+        Returns:
+            ``True`` for an empty accumulator and for every accumulator filled
+            and merged by this version; ``False`` for one restored from a
+            pickle written before the extremes existed that holds vectors.
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        return self._count == 0 or self._min is not None
+
+    @property
+    def minimum(self) -> tuple[float, ...]:
+        """Return the componentwise minimum of the vectors consumed.
+
+        Returns:
+            Tuple of the smallest value of every coordinate.
+
+        Raises:
+            ValueError: If no vector was consumed or the extremes are unknown.
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        if self._count == 0:
+            raise ValueError("at least 1 observation required, have 0")
+        if self._min is None:
+            raise ValueError("the extremes are unknown for this restored state")
+        return tuple(self._min)
+
+    @property
+    def maximum(self) -> tuple[float, ...]:
+        """Return the componentwise maximum of the vectors consumed.
+
+        Returns:
+            Tuple of the largest value of every coordinate.
+
+        Raises:
+            ValueError: If no vector was consumed or the extremes are unknown.
+
+        Equation:
+            [EQ-STAT-STREAM-010].
+
+        References:
+            [EQ-STAT-STREAM-010].
+
+        """
+        if self._count == 0:
+            raise ValueError("at least 1 observation required, have 0")
+        if self._max is None:
+            raise ValueError("the extremes are unknown for this restored state")
+        return tuple(self._max)
 
     def covariance(self, i: int = 0, j: int = 1, *, ddof: int = 0) -> float:
         """Return the covariance of components ``i`` and ``j``.
@@ -1342,7 +2079,16 @@ class RunningCovariance:
         c_jj = self._comoment[j][j]
         if c_ii <= 0.0 or c_jj <= 0.0:
             raise ValueError("correlation is undefined for zero variance")
-        value = self._comoment[i][j] / math.sqrt(c_ii * c_jj)
+        product = c_ii * c_jj
+        if 0.0 < product < math.inf:
+            root = math.sqrt(product)
+        else:
+            # The product underflowed to zero (ZeroDivisionError before) or
+            # overflowed to infinity (a correlation of 0 before); the product
+            # of the roots is exact in range. Where the product is a normal
+            # double the old expression is kept, so those results do not move.
+            root = math.sqrt(c_ii) * math.sqrt(c_jj)
+        value = self._comoment[i][j] / root
         return min(1.0, max(-1.0, value))
 
     def covariance_matrix(self, *, ddof: int = 0) -> tuple[tuple[float, ...], ...]:
@@ -1386,6 +2132,161 @@ class RunningCovariance:
             )
             for i in range(self._dimension)
         )
+
+    def __setstate__(self, state: object) -> None:
+        """Restore the state, giving a pickle without extremes unknown ones.
+
+        Args:
+            state: State from pickling or copying.
+
+        References:
+            [EQ-STAT-STREAM-010]. No equation is evaluated.
+
+        """
+        _restore_slots(self, state, _EXTREME_DEFAULTS)
+
+    def to_state(self) -> dict[str, object]:
+        """Return the state as plain JSON data (no pickle).
+
+        Returns:
+            Mapping with ``schema_version``, ``type``, ``dimension``,
+            ``count``, ``shift``, ``mean``, ``comoment``, ``minimum`` and
+            ``maximum``; floats are exact hexadecimal strings and the extremes
+            are ``None`` when the accumulator is empty or they are unknown.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        return {
+            "schema_version": ACCUMULATOR_STATE_VERSION,
+            "type": "RunningCovariance",
+            "dimension": self._dimension,
+            "count": self._count,
+            "shift": [encode_float(v) for v in self._shift],
+            "mean": [encode_float(v) for v in self._mean],
+            "comoment": [[encode_float(v) for v in row] for row in self._comoment],
+            "minimum": (
+                None if self._min is None else [encode_float(v) for v in self._min]
+            ),
+            "maximum": (
+                None if self._max is None else [encode_float(v) for v in self._max]
+            ),
+        }
+
+    @classmethod
+    def from_state(cls, state: object) -> RunningCovariance:
+        """Rebuild an accumulator from :meth:`to_state` output.
+
+        Args:
+            state: Mapping from :meth:`to_state`, possibly passed through
+                :func:`json.dumps` and :func:`json.loads`.
+
+        Returns:
+            The accumulator, with the bits of the saved one.
+
+        Raises:
+            AccumulatorStateError: If the state has the wrong type tag,
+                version, field set, field type or value, or cannot come from
+                pushes and merges (a non-positive dimension, a negative count,
+                lists of the wrong length, an asymmetric co-moment matrix, a
+                negative diagonal entry, a co-moment above the Cauchy-Schwarz
+                bound, non-zero moments of an empty accumulator, extremes that
+                contradict the first vector, the mean or the diagonal, signed
+                zeros, a count above ``2**63``). ``"inf"``, ``"-inf"`` and
+                ``"nan"`` are accepted for ``mean`` and ``comoment``.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        reader = StateReader(
+            state,
+            ("dimension", "count", "shift", "mean", "comoment", "minimum", "maximum"),
+            type_name="RunningCovariance",
+        )
+        dimension = reader.integer("dimension", minimum=1)
+        count = reader.integer("count")
+        shift = reader.reals("shift", dimension)
+        mean = reader.reals("mean", dimension, allow_nonfinite=True)
+        comoment = reader.matrix("comoment", dimension, allow_nonfinite=True)
+        low = reader.maybe_reals("minimum", dimension)
+        high = reader.maybe_reals("maximum", dimension)
+        if (low is None) != (high is None):
+            raise reader.refuse(
+                "minimum" if low is None else "maximum",
+                "is null but the other extreme is not: both or neither",
+            )
+        if count == 0:
+            if not all(_plus_zero(v) for v in shift + mean):
+                raise reader.refuse(
+                    "shift", "and mean must be +0.0 for an empty accumulator"
+                )
+            if not all(_plus_zero(v) for row in comoment for v in row):
+                raise reader.refuse("comoment", "must be zero for an empty accumulator")
+            if low is not None:
+                raise reader.refuse("minimum", "must be null for an empty accumulator")
+        else:
+            for j in range(dimension):
+                if comoment[j][j] < 0.0:
+                    raise reader.refuse(
+                        "comoment",
+                        f"diagonal entry [{j}][{j}] must be non-negative, "
+                        f"got {comoment[j][j]!r}",
+                    )
+            for j in range(dimension):
+                for k in range(j + 1, dimension):
+                    if not _same(comoment[j][k], comoment[k][j]):
+                        raise reader.refuse(
+                            "comoment",
+                            f"must be symmetric: entries [{j}][{k}] and "
+                            f"[{k}][{j}] differ",
+                        )
+                    bound = math.sqrt(comoment[j][j]) * math.sqrt(comoment[k][k])
+                    if (
+                        math.isfinite(bound)
+                        and math.isfinite(comoment[j][k])
+                        and abs(comoment[j][k])
+                        > bound * (1.0 + 1e-6) + _rounding_floor(count)
+                    ):
+                        raise reader.refuse(
+                            "comoment",
+                            f"entry [{j}][{k}] exceeds the Cauchy-Schwarz bound "
+                            f"{bound!r}",
+                        )
+            if count == 1 and not (
+                all(_plus_zero(v) for v in mean)
+                and all(_plus_zero(v) for row in comoment for v in row)
+            ):
+                raise reader.refuse(
+                    "comoment", "and mean must be zero after one vector"
+                )
+            if low is not None and high is not None:
+                for j in range(dimension):
+                    _check_extreme_pair(
+                        reader,
+                        count,
+                        shift[j],
+                        mean[j],
+                        comoment[j][j],
+                        low[j],
+                        high[j],
+                        f" (coordinate {j})",
+                    )
+        result = cls(dimension)
+        result._count = count
+        result._shift = shift
+        result._mean = mean
+        result._comoment = comoment
+        result._min = low
+        result._max = high
+        return result
 
 
 class P2Quantile:
@@ -1806,6 +2707,70 @@ class ExceedanceCounter:
         result = ExceedanceCounter(self._threshold)
         result._trials = self._trials + other._trials
         result._events = self._events + other._events
+        return result
+
+    def to_state(self) -> dict[str, object]:
+        """Return the state as plain JSON data (no pickle).
+
+        Returns:
+            Mapping with ``schema_version``, ``type``, ``threshold`` (an exact
+            hexadecimal string or ``None``), ``trials`` and ``events``.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        return {
+            "schema_version": ACCUMULATOR_STATE_VERSION,
+            "type": "ExceedanceCounter",
+            "threshold": (
+                None if self._threshold is None else encode_float(self._threshold)
+            ),
+            "trials": self._trials,
+            "events": self._events,
+        }
+
+    @classmethod
+    def from_state(cls, state: object) -> ExceedanceCounter:
+        """Rebuild a counter from :meth:`to_state` output.
+
+        Args:
+            state: Mapping from :meth:`to_state`, possibly passed through
+                :func:`json.dumps` and :func:`json.loads`.
+
+        Returns:
+            The counter.
+
+        Raises:
+            AccumulatorStateError: If the state has the wrong type tag,
+                version, field set or field type, a negative count, or more
+                events than trials.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        reader = StateReader(
+            state,
+            ("threshold", "trials", "events"),
+            type_name="ExceedanceCounter",
+        )
+        threshold = reader.maybe_real("threshold")
+        trials = reader.integer("trials")
+        events = reader.integer("events")
+        if events > trials:
+            raise reader.refuse(
+                "events", f"must not exceed trials {trials}, got {events}"
+            )
+        result = cls(threshold)
+        result._trials = trials
+        result._events = events
         return result
 
     @property

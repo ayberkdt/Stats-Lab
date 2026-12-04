@@ -155,7 +155,7 @@ All commands from the worktree with `PYTHONPATH="src;tests"`.
 
 - Bit identity against the module at the base commit (the old file copied
   into the package as a temporary module, removed afterwards; script
-  `.claude/tmp/eng/e23_bitident.py`): `identical comparisons: 180` (60 random
+  `e23_bitident.py`): `identical comparisons: 180` (60 random
   SPD or diagonal systems with random tolerance, iteration cap and start; for
   each, `conjugate_gradient`, and `lanczos_eigenpairs` with and without
   reorthogonalization; every dataclass field compared by `repr`). The test

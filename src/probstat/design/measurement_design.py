@@ -967,6 +967,10 @@ def calibration_information_gain(
     ``theta`` entry of the inverse precision. It does not reward learning
     ``b`` for its own sake. With ``k = 0`` it equals
     :func:`shared_offset_information_gain`; with ``n = 0`` it is zero.
+    :func:`~probstat.design.design_information` refuses ``n = 0`` (its
+    effective variance ``r / n + s_k`` is undefined there) and agrees with
+    this function for ``n >= 1``; here a count of zero is valid because the
+    posterior precision of ``(theta, b)`` exists without any reading.
 
     Args:
         prior_variance: Prior variance ``v > 0`` of ``theta``.

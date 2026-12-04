@@ -33,6 +33,9 @@ from ._special import (
 from .constraints import POSITIVE_FINITE
 from .support import RealSupport
 
+# Below this value the unit-shape closed form replaces the reflected fraction.
+_SHAPE_ONE_SWITCH = 1e-3
+
 
 @dataclass(frozen=True, slots=True)
 class Beta(ContinuousDistribution):
@@ -222,6 +225,10 @@ class Beta(ContinuousDistribution):
             return 0.0
         if point >= 1.0:
             return 1.0
+        if self.alpha == 1.0 and not any_variable(self.alpha, self.beta):
+            closed = self._unit_shape_tail(math.log1p(-point), self.beta, point)
+            if closed is not None:
+                return closed
         return regularized_beta_pair(point, 1.0 - point, self.alpha, self.beta)
 
     def sf(self, x: float) -> float:
@@ -249,7 +256,48 @@ class Beta(ContinuousDistribution):
             return 1.0
         if point >= 1.0:
             return 0.0
+        if self.beta == 1.0 and not any_variable(self.alpha, self.beta):
+            closed = self._unit_shape_tail(math.log(point), self.alpha, 1.0 - point)
+            if closed is not None:
+                return closed
         return regularized_beta_pair(1.0 - point, point, self.beta, self.alpha)
+
+    @staticmethod
+    def _unit_shape_tail(
+        log_base: float, shape: float, fraction_point: float
+    ) -> float | None:
+        """Return ``-expm1(shape * log_base)`` where the reflected fraction cancels.
+
+        With one shape equal to one, a tail that the reflected continued
+        fraction of :func:`~probstat.distributions._special.regularized_beta_pair`
+        forms as ``1 - y`` with ``y`` near one is ``1 - y = -expm1(shape log b)``
+        for ``y = b^shape``. The closed form is returned only when that branch
+        is taken (``fraction_point`` is not below the split ``2 / (shape + 3)``)
+        and the value is below ``1e-3``; elsewhere ``None`` is returned and the
+        established route stands, bit for bit.
+
+        Args:
+            log_base: ``log(1 - x)`` for the CDF with first shape one,
+                ``log(x)`` for the survival function with second shape one.
+            shape: The shape that is not one.
+            fraction_point: The point the pair routine receives (``x`` for the
+                CDF, ``1 - x`` for the survival function).
+
+        Returns:
+            The tail probability, or ``None`` when the established route
+            applies.
+
+        Equation:
+            [EQ-DIST-BETA-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if fraction_point < 2.0 / (shape + 3.0):
+            return None
+        value = -math.expm1(shape * log_base)
+        return value if value < _SHAPE_ONE_SWITCH else None
 
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the logit coordinate.
@@ -269,13 +317,25 @@ class Beta(ContinuousDistribution):
 
         """
         center = self.alpha / (self.alpha + self.beta)
+        if 0.0 < center < 1.0:
+            start = math.log(center) - math.log1p(-center)
+        elif self.alpha == 1.0 or self.beta == 1.0:
+            # center rounds to 0 or 1 when one shape is below 1e-16 times the
+            # other; its logit is log(alpha / beta) exactly. Only a unit shape
+            # has a closed-form tail there (``_unit_shape_tail``).
+            start = math.log(self.alpha) - math.log(self.beta)
+        else:
+            raise ValueError(
+                "quantile is not available when one shape is below 1e-16 times "
+                "the other and neither shape is one"
+            )
         return solve_tail_quantile(
             lower,
             upper,
             log_cdf=lambda point: safe_log(self.cdf(point)),
             log_sf=lambda point: safe_log(self.sf(point)),
             to_x=expit,
-            start=math.log(center) - math.log1p(-center),
+            start=start,
             minimum=-LOGIT_LIMIT,
             maximum=LOGIT_LIMIT,
         )
@@ -354,6 +414,7 @@ class Beta(ContinuousDistribution):
         Raises:
             TypeError: If ``probability`` is not real.
             ValueError: If it is non-finite or outside ``[0, 1]``.
+            Also if one shape is below 1e-16 times the other and neither is one.
 
         Equation:
             [EQ-DIST-INV-001].
@@ -381,6 +442,7 @@ class Beta(ContinuousDistribution):
         Raises:
             TypeError: If ``probability`` is not real.
             ValueError: If ``probability`` lies outside ``[0, 1]``.
+            Also if one shape is below 1e-16 times the other and neither is one.
 
         Equation:
             [EQ-DIST-ISF-001], [EQ-DIST-INV-001].

@@ -692,9 +692,10 @@ about 1e-280 the old value is kept even where it is poor:
 same corner (a tiny `p`, or `p` near one, with a shape in the billions) gives
 7 to 12 digits below the threshold. A gamma law with a
 shape near 1e-300 keeps minus infinity at some points. The beta survival
-function with a shape below about 1e-8 already loses digits before the
-threshold is reached: `Beta(1e-20, 1).sf(0.1)` returns 1.1e-16 where the exact
-value is 2.3e-20, so its logarithm is wrong as well. At very large parameters
+function with a shape below about 1e-8 lost digits before the threshold was
+reached: `Beta(1e-20, 1).sf(0.1)` returned 1.1e-16 where the exact value is
+2.3e-20. Section 24 repairs this case for a unit second shape; a tiny shape
+paired with any other shape is still open. At very large parameters
 the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took about 0.25 s on
 one machine.
 
@@ -1433,10 +1434,11 @@ checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
 ## 23. The oracle registry and what it certifies
 
 `docs/oracle-registry.json` lists every reference the engineering checks
-compare against: the acceptance fixtures `AF-01` to `AF-15` and seven stored-data
+compare against: the acceptance fixtures `AF-01` to `AF-15` and eight stored-data
 fixtures (the distribution tail records, the quantized tail records, the batch
 Gaussian records, the R parity file, and the stochastic calibration,
-sequential stopping and trace and log-determinant records). Each entry names the estimand, the type of
+sequential stopping, trace and log-determinant, and MCMC and multilevel
+calibration records). Each entry names the estimand, the type of
 reference (exact or closed form, arbitrary precision, published reference,
 external library, statistical, metamorphic), the producer, the consumer tests,
 the stored data files with their SHA-256, the tolerance as the consumer writes
@@ -1498,7 +1500,7 @@ oracles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracles)
 registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
 entries = {e["id"]: e for e in registry["entries"]}
-len(entries)  # 22
+len(entries)  # 23
 entries["AF-05"]["evidence_axes"]  # ['E1', 'E2', 'E3*']
 entries["AF-14"]["evidence_axes"]  # ['E1']
 entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
@@ -1511,6 +1513,666 @@ oracles.import_scan(root / "tests" / "engineering_oracles.py")["imports_probstat
 [m["key"] for m in registry["mutation_checks"] if m["caught"]][:2]  # ['omit-logdet', 'flip-implicit-adjoint']
 oracles.validate(registry, root)  # []
 ```
+
+## 24. Five recorded defects and their repairs
+
+Five rows of the findings table were repaired or settled. A tail of
+`Beta(a, 1)` or `Beta(1, b)` for a tiny shape is now computed from its closed
+form `-expm1(s log b)` where the reflected continued fraction would subtract two
+numbers near one; other shapes and points return the same doubles as before.
+A CUSUM or EWMA delay under AR(1) readings raises `ValueError` when the
+discretised system gives a run length below one (the exact value is at least
+one), instead of returning a negative number; this is a necessary check, so a
+grid that passes it still needs a refinement sweep. It is wider than a check
+for negative results: a default-grid call with strong autocorrelation or a
+large limit that returned an unconverged value now raises too. The standardization helper behind `Normal`
+returns the signed infinity with a zero remainder when `(x - mu) / sigma`
+overflows, so `Normal` with a tiny scale gives the limiting probabilities rather
+than NaN. `design_information` still refuses zero repeats while
+`calibration_information_gain` returns zero for zero readings: both are
+documented and tested, the first has no corrected mean to describe and the
+second is the limit of the gain; for `n >= 1` they agree. The module docstring
+of `linalg/krylov.py` now carries the stable label of its registry entry.
+
+```python
+from probstat import design
+from probstat.distributions import Beta, Normal
+from probstat.measurement.monitor_delay_ar1 import cusum_arl_ar1
+
+def refused(**grid):
+    try:
+        cusum_arl_ar1(0.5, 12.0, phi=0.3, **grid)
+    except ValueError:
+        return True
+    return False
+
+model = design.SharedNuisanceModel(1.0, 1.0, 0.25, 0.25)
+Beta(1e-20, 1.0).sf(0.1)  # 2.30259e-20
+Beta(1.0, 1e-20).cdf(0.9)  # 2.30259e-20
+abs(Beta(1e-20, 1.0).isf(Beta(1e-20, 1.0).sf(0.1)) - 0.1) < 1e-12  # True
+Beta(2.0, 1.0).sf(0.1)  # 0.99
+refused(n_states=2, n_z=2, quad=8)  # True
+cusum_arl_ar1(0.5, 12.0, phi=0.3, n_states=26, n_z=6, quad=12) > 5e3  # True
+Normal(0.0, 1e-300).cdf(1e300)  # 1.0
+Normal(0.0, 1e-300).log_sf(-1e300)  # 0.0
+design.calibration_information_gain(1.0, 0.25, 1.0, 0, 0.25, 2)  # 0.0
+abs(design.design_information(model, 1, 2).information_gain - design.calibration_information_gain(1.0, 0.25, 1.0, 1, 0.25, 2)) < 1e-12  # True
+```
+
+## 25. Saving, merging and resuming streaming accumulators
+
+A long study keeps its summaries in accumulators that merge: the count, the
+mean and the central sums of `RunningMoments`, the co-moments of
+`RunningCovariance`, the weighted sums, the exceedance counts, the log-weight
+sums, and now the exact minimum and maximum and a counter of model calls.
+Two accumulators over disjoint chunks combine into the accumulator of the
+whole stream, so the blocks of `run_blocks` can be summarized apart and merged
+in any order. `RunningMoments.minimum` and `.maximum` are observations, not
+estimates: the merge takes `min` and `max`, so any split gives the same bits.
+An empty accumulator has no extremes and says so; an excluded NaN or infinity
+(`nonfinite="count"`) never enters them.
+
+`ModelCallCounter` records every call of a model in exactly one place: a
+success (a finite real result), a failure of a class you declared, a failure of
+any other class (the bucket `undeclared`), or a non-finite result. Its
+`evaluate` method runs the model and counts an exception even when you swallow
+it later, so a failed sample cannot be omitted without leaving a trace. The
+counts add exactly under `merge`. The counter says how many calls failed; it
+does not say that leaving them out is harmless, and an estimate computed from
+the successes describes the successful sub-population.
+
+Every mergeable accumulator writes its state with `to_state()` as plain JSON
+data and reads it with `from_state(state)`; there is no pickle. Floats are
+written as the exact text of `float.hex`, so a restored accumulator has the
+bits of the saved one, and updating it gives the bits of an accumulator that
+was never saved. `from_state` refuses a state of the wrong type, version or
+shape, and a state that pushes and merges cannot produce (for example a
+negative count, a centred second moment below zero, a minimum above the first
+observation, a count above 2**63, a negative zero where only +0.0 occurs); the
+message names the field. A sum that overflowed (`RunningMoments([1e80, -1e80,
+3.0])` has an infinite fourth sum) is written as `"inf"` or `"nan"` and
+restores as such. A pickle written before the extremes existed still loads,
+but its extremes are unknown and stay unknown; the other direction does not
+work: a pickle written by this version cannot be read by an earlier one. The state is not a
+signature: it has no checksum, and a hand-edited state that passes every
+check is accepted.
+
+A block of `run_blocks` can return its states. After a cancelled run, the
+resumed run reads the finished blocks back from the checkpoint and the merged
+totals equal those of an uninterrupted run bit for bit. Not covered: states of
+`P2Quantile` and `ReservoirSampler`, HDF5 or Parquet adapters, and exact
+streaming quantiles.
+
+```python
+import json
+import random
+import tempfile
+from pathlib import Path
+
+from probstat.foundations import BlockRunCancelled, checkpoint_status, run_blocks
+from probstat.statistics import AccumulatorStateError, ModelCallCounter, RunningMoments
+
+
+def block(index, stream):
+    rng = stream.generator()
+    moments = RunningMoments()
+    calls = ModelCallCounter(("ValueError",))
+    for _ in range(100):
+        u = rng.random()
+        value = calls.evaluate(model, u, catch=(ValueError,))
+        if value is not None:
+            moments.push(value)
+    return {"moments": moments.to_state(), "calls": calls.to_state()}
+
+
+def model(u):
+    if u > 0.9:
+        raise ValueError("model did not converge")
+    return 5.0 * u - 1.0
+
+
+def combine(left, right):
+    return {
+        "moments": RunningMoments.from_state(left["moments"])
+        .merge(RunningMoments.from_state(right["moments"]))
+        .to_state(),
+        "calls": ModelCallCounter.from_state(left["calls"])
+        .merge(ModelCallCounter.from_state(right["calls"]))
+        .to_state(),
+    }
+
+
+rng = random.Random(2026)
+data = [10.0 * rng.random() - 5.0 for _ in range(1000)]
+first, second = RunningMoments(data[:600]), RunningMoments(data[600:])
+whole = first.merge(second)
+def refusal(state):
+    try:
+        RunningMoments.from_state(state)
+    except AccumulatorStateError as error:
+        return str(error)
+
+
+whole.count  # 1000
+whole.minimum  # -4.99786
+whole.maximum  # 4.99656
+whole.minimum == min(data)  # True
+whole.maximum == max(data)  # True
+saved = json.dumps(first.to_state())
+restored = RunningMoments.from_state(json.loads(saved))
+restored.extend(data[600:])
+restored.to_state() == RunningMoments(data).to_state()  # True
+first.to_state()["minimum"]  # '-0x1.3fdcf17be6cdap+2'
+refusal({**json.loads(saved), "count": -1})  # "state['count'] must be at least 0, got -1"
+refusal({**json.loads(saved), "m2": "1.5"}).endswith("got '1.5'")  # True
+reference = run_blocks(block, 6, root_seed=7, combine=combine)
+with tempfile.TemporaryDirectory() as folder:
+    path = Path(folder) / "run.json"
+
+    def stop():
+        return path.exists() and len(checkpoint_status(path).finished) >= 3
+
+    try:
+        run_blocks(block, 6, root_seed=7, checkpoint=path, config_digest="v1", cancel=stop)
+    except BlockRunCancelled as stopped:
+        done = stopped.finished
+    resumed = run_blocks(block, 6, root_seed=7, checkpoint=path, config_digest="v1", combine=combine)
+done  # (0, 1, 2)
+resumed.resumed  # (0, 1, 2)
+resumed.reduced == reference.reduced  # True
+calls = ModelCallCounter.from_state(resumed.reduced["calls"])
+calls.calls  # 600
+calls.failure_counts  # {'ValueError': 70, 'undeclared': 0}
+calls.successes  # 530
+total = RunningMoments.from_state(resumed.reduced["moments"])
+total.count == calls.successes  # True
+```
+
+## 26. Preconditioned solves and the trace term of the Gaussian information
+
+`conjugate_gradient` takes an optional `preconditioner`, an SPD operator `P`
+that approximates the inverse of the system operator and is applied to a
+residual. The stopping test stays on the recursive unpreconditioned residual
+`||r|| <= tol ||b||`, so the tolerance means the same with and without `P`;
+`verify_residual` keeps its meaning. `jacobi_preconditioner` takes the diagonal
+of the system (from the caller, or from an operator that exposes it) and
+`block_jacobi_preconditioner` takes dense diagonal blocks; both refuse a
+non-positive diagonal entry or a block that is not symmetric positive definite,
+and both carry a `setup_cost` of operation counts. A run with a preconditioner
+returns a `PreconditionedKrylovResult`, which adds `preconditioner_applications`;
+a call without one returns the plain `KrylovResult` unchanged. A residual product
+`r'P r` that is not positive means that `P` is not positive definite: the run
+stops with `"preconditioner_breakdown"` (or raises with `raise_on_breakdown`).
+Jacobi helps when the spread of the diagonal causes the ill-conditioning; it does
+nothing for a constant diagonal.
+
+`minres` solves a symmetric system that may be indefinite, where CG breaks down at
+the first non-positive curvature. It computes the minimum-residual iterate over
+the Krylov space (derived here from the Lanczos recurrence; the published method
+of that name was not read, so no equivalence of numerical behaviour is claimed);
+the recursive residual estimate never increases, the true residual need not. It
+returns the same `KrylovResult`. When the recursive test fires, the true residual
+is computed and compared with `10 tol ||b||`; otherwise the stop reason is
+`"true_residual_check"` and `converged` is false. It probes symmetry with two
+products and refuses a visibly nonsymmetric operator (`check_operator_symmetry`);
+the probe cannot certify symmetry. A singular operator with an inconsistent
+right-hand side has no reliable stopping signal: `"breakdown"` is caught only
+for an almost exactly vanishing rotation radius (an exactly diagonal singular
+operator); a rotated one generally runs to the iteration cap with a growing
+iterate and `converged` is false.
+
+The second term of the Gaussian Fisher information, `1/2 tr(R^-1 R_i R^-1 R_j)`,
+needs `R^-1`. `gaussian_fisher_trace_term` estimates it from operators of `R` and
+`R_i` with Rademacher probes: per probe `z`, `u = R^-1 z`, `y_j = R^-1 R_j z` and
+the sample `(R_i u)' y_j`, that is `p + 1` CG solves for `p` parameters. The
+result has the standard error over the probes for every entry, the solve
+counts and the operator counts. The estimate is symmetric in `i, j` by
+construction; the difference of the two orderings has mean zero and is reported as
+a diagnostic only: it is neither a test of derivative symmetry (symmetry of `R` and
+`R_i` is probed up front) nor a reliable flag of unfinished solves
+(`require_converged` is the guard). For a diagonal `R` and diagonal `R_i` the estimator is exact:
+`R^-1 R_i R^-1 R_j` is then diagonal and `z_a^2 = 1`.
+`matrix_free_gaussian_fisher_information` adds the mean term and returns the type of
+the dense `gaussian_fisher_information`.
+
+```python
+import math
+
+from probstat.design import gaussian_fisher_information, gaussian_fisher_trace_term
+from probstat.linalg import (
+    DenseOperator,
+    DiagonalOperator,
+    block_jacobi_preconditioner,
+    conjugate_gradient,
+    jacobi_preconditioner,
+    minres,
+)
+
+n = 60
+A = [[0.0] * n for _ in range(n)]
+for i in range(n):
+    A[i][i] = 2.0 + 1.0e6 ** (i / (n - 1))
+    if i + 1 < n:
+        A[i][i + 1] = A[i + 1][i] = -1.0
+b = [1.0] * n
+op = DenseOperator(A)
+pre = jacobi_preconditioner([A[i][i] for i in range(n)])
+plain = conjugate_gradient(op, b, tolerance=1e-10, max_iterations=2000)
+fast = conjugate_gradient(op, b, tolerance=1e-10, max_iterations=2000, preconditioner=pre)
+plain.iterations > 10 * fast.iterations  # True
+fast.iterations < 20  # True
+fast.preconditioner_applications == fast.iterations  # True
+fast.counts.forward == fast.iterations + 2  # True
+fast.stop_reason  # 'residual_tolerance'
+fast.true_residual_norm < 1e-8 * math.sqrt(n)  # True
+blocks = [[[4.0, 1.0], [1.0, 3.0]], [[2.0, -0.5, 0.0], [-0.5, 2.0, 0.5], [0.0, 0.5, 5.0]]]
+block_jacobi_preconditioner(blocks).setup_cost.factor_terms  # 5
+m = 8
+T = [[0.0] * m for _ in range(m)]
+for i in range(m):
+    T[i][i] = (-1) ** i * (i + 1) / 2.0
+    if i + 1 < m:
+        T[i][i + 1] = T[i + 1][i] = 0.5
+conjugate_gradient(DenseOperator(T), [1.0] * m).stop_reason  # 'breakdown'
+sol = minres(DenseOperator(T), [1.0] * m, tolerance=1e-12)
+sol.stop_reason  # 'residual_tolerance'
+sol.iterations <= m + 2  # True
+sol.counts.forward == sol.iterations + 5  # True
+sol.true_residual_norm < 1e-10  # True
+pts = [0.0, 0.3, 0.7, 1.1, 1.8, 2.0]
+ell, s2, nug = 0.8, 2.0, 0.3
+K = [[math.exp(-abs(x - y) / ell) for y in pts] for x in pts]
+dK = [[abs(x - y) / ell**2 * K[i][j] for j, y in enumerate(pts)] for i, x in enumerate(pts)]
+R = [[s2 * K[i][j] + (nug if i == j else 0.0) for j in range(6)] for i in range(6)]
+dR = [K, [[s2 * v for v in row] for row in dK]]
+dense = gaussian_fisher_information([[0.0] * 6, [0.0] * 6], R, dR).variance_term
+est = gaussian_fisher_trace_term(DenseOperator(R), [DenseOperator(d) for d in dR], probes=400, seed=11, tolerance=1e-12)
+round(dense[0][1], 6)  # -0.381529
+round(est.variance_term[0][1], 6)  # -0.376208
+round(est.standard_error[0][1] / 2, 7)  # 0.0170947
+abs(est.variance_term[0][1] - dense[0][1]) < 4 * est.standard_error[0][1] / 2  # True
+est.solves  # 1200
+est.unconverged_solves  # 0
+d = [2.0, 0.5, 4.0, 1.5]
+exact = gaussian_fisher_trace_term(
+    DiagonalOperator(d), [DiagonalOperator([1.0, 0.25, -2.0, 0.5])], probes=3, seed=1,
+    preconditioner=jacobi_preconditioner(d),
+)
+exact.standard_error[0][0] < 1e-12  # True
+```
+
+## 27. Checking the uncertainty that MCMC and multilevel estimators report
+
+A Monte Carlo standard error is a claim: `estimate +/- 2 SE` should contain the
+exact value about 95.45 percent of the time. `benchmarks/mcmc_mlmc_calibration.py`
+measures that claim on targets with a known mean, with a protocol written before the
+recorded run and stored results under `benchmarks/results/`. For the posterior
+mean of `adaptive_metropolis` (four chains, 1000 warm-up iterations, discarded
+and not counted) the interval covered between 0.927 and 0.968 of 400 replicates in
+12 cases (a normal, a correlated bivariate normal and a skewed gamma, 200, 1000 and
+5000 draws per chain), and the spread of the estimates matched the reported MCSE
+(ratio 0.92 to 1.05). One case, the gamma at 200 draws per chain, was below nominal
+by the Wilson rule (0.927); 200-draw chains are also where split R-hat is above 1.01
+in 69 to 96 percent of the runs. A sampler with a wrong acceptance rule or a
+misspecified target has just as good an MCSE and a wrong mean: it fails the
+coverage check (0.000 to 0.475). R-hat does not detect the misspecified target
+and, at 5000 draws, neither control (at most 1.008); it separates the wrong-rule
+sampler only at 200 and 1000 draws, because that chain also mixes worse. R-hat
+tells whether chains agree, not whether they sample the right law. Simulation-based
+calibration is the check that finds it without a known mean: the pooled rank test of
+20 runs rejects both controls and does not reject the thinned library chain. Dependence
+matters: the same chain without thinning (`ESS / L` 0.27) is rejected too.
+
+For multilevel Monte Carlo the standard error of `multilevel_monte_carlo` is
+about the finest-level mean `E[P_L]`, not the continuum limit. On Euler paths of
+geometric Brownian motion the level means are `(1 + mu / 2^l)^(2^l)` exactly,
+so both are known: the interval covered `E[P_L]` in 0.948 to 0.963 of the
+replicates but the continuum limit in 0.000 to 0.542. Widening by
+`rmse_estimate` restores coverage of the limit (0.983 to 1.000), but the
+`bias_estimate` behind it is about twice the exact bias at these levels: the weak
+rate fitted to the first levels is 0.5 to 0.7 and not the asymptotic 1.
+
+The block below repeats the study in miniature with the public API (60
+replicates; the stored benchmark uses 400).
+
+```python
+import math
+from fractions import Fraction
+
+from probstat.inference import (
+    adaptive_metropolis,
+    monte_carlo_standard_error,
+    split_rhat,
+    wilson_score_interval,
+)
+from probstat.monte_carlo import multilevel_monte_carlo
+
+
+def gamma_density(rate):
+    def log_density(x):
+        return -math.inf if x[0] <= 0 else 2 * math.log(x[0]) - rate * x[0]
+
+    return log_density
+
+
+def replicate(seed, density, draws=500):
+    result = adaptive_metropolis(
+        density,
+        [[0.5], [1.0], [3.0], [5.0]],
+        draws=draws,
+        warmup=500,
+        chains=4,
+        seed=seed,
+        check_convergence=False,
+    )
+    columns = [chain.column(0) for chain in result.chains]
+    mean = math.fsum(v for column in columns for v in column) / (4 * draws)
+    return mean, monte_carlo_standard_error(columns), split_rhat(columns)
+
+
+right = [replicate(seed, gamma_density(1.5)) for seed in range(100, 160)]
+wrong = [replicate(seed, gamma_density(1.65)) for seed in range(100, 160)]
+covered = sum(abs(m - 2.0) <= 2 * se for m, se, _ in right)
+covered  # 59
+wilson_score_interval(covered, 60).lower  # 0.911449
+wilson_score_interval(covered, 60).upper  # 0.997052
+sum(abs(m - 2.0) <= 2 * se for m, se, _ in wrong)  # 12
+max(r for _, _, r in wrong) < 1.1  # True
+
+
+def level_sampler(level, count, stream):
+    generator = stream.generator()
+    steps, mu, sigma = 2**level, 1.0, 0.5
+    h = 1.0 / steps
+    fine_out, coarse_out = [], []
+    for _ in range(count):
+        fine = coarse = 1.0
+        pair = 0.0
+        for k in range(steps):
+            dw = math.sqrt(h) * generator.gauss(0.0, 1.0)
+            fine *= 1.0 + mu * h + sigma * dw
+            pair += dw
+            if level > 0 and k % 2 == 1:
+                coarse *= 1.0 + 2.0 * mu * h + sigma * pair
+                pair = 0.0
+        fine_out.append(fine)
+        coarse_out.append(coarse if level > 0 else 0.0)
+    return fine_out, coarse_out
+
+
+finest = float((1 + Fraction(1, 8)) ** 8)
+runs = [
+    multilevel_monte_carlo(level_sampler, (500, 250, 125, 62), seed=s)
+    for s in range(60)
+]
+finest  # 2.56578
+math.e - finest  # 0.152497
+sum(abs(r.estimate - finest) <= 2 * r.standard_error for r in runs)  # 54
+sum(abs(r.estimate - math.e) <= 2 * r.standard_error for r in runs)  # 12
+sum(abs(r.estimate - math.e) <= 2 * r.rmse_estimate for r in runs)  # 59
+sorted(r.bias_estimate for r in runs)[30] / (math.e - finest)  # 2.37586
+```
+
+The block takes about 5 s. At 60 replicates the multilevel count 54 of 60 for
+the finest-level mean has a Wilson upper limit of 0.953, below 0.9545, so the
+protocol's own rule would refute this miniature: 60 replicates are too few to
+judge coverage, and the stored run with 400 replicates gives 0.963 for the same
+allocation.
+
+## 28. Gradients through an event time in reverse mode
+
+`rk4_event_sensitivity` differentiates the located event of the fixed-step RK4
+flow in forward mode: it carries one sensitivity column per parameter, so its
+cost grows with the parameter count. `rk4_event_adjoint_gradient` returns the
+gradient of a scalar cost `phi(t*, x(t*), theta)` at the first crossing of an
+event function from positive to non-positive by one reverse sweep, with a number
+of right-hand-side evaluations and vector-Jacobian products that does not depend
+on the number of parameters (the work of each product still grows with it, so
+this is a statement about counts, not wall time).
+
+What it differentiates must be said exactly: the located event of the discrete
+flow. The grid, the step that holds the crossing, and the cubic Hermite
+interpolant of that step are fixed, and `t*` is the root of the event function
+on the interpolant, found by the same locator as the forward routine. The
+gradient is the implicit-function derivative of the exact root of the event
+equation on the cubic, evaluated at the located iterate (which agrees with the
+root to rounding); it is not the derivative of the event time of the exact
+flow; the two differ by the discretisation error of the method and
+of the interpolant (third order in the step, because the time slope of a cubic
+Hermite interpolant is third-order accurate). Besides the smooth sweep through
+the steps before the event step, the gradient has a jump term: the cost depends
+on `theta` through the event time, and the event time through the event
+equation. Writing `r = g_t + g_x v` for the rate of the event function along
+the interpolant and `mu = (phi_t + phi_x v) / r`, the cotangent of the event
+state is `phi_x - mu g_x` and the explicit parameter term is
+`phi_theta - mu g_theta`; the cotangent is pulled back through the Hermite
+weights and the four stages of the event step into the checkpointed sweep of
+`rk4_adjoint_gradient`.
+
+A crossing that is not clearly transversal, a touch of zero without a crossing,
+two crossings in one step and the absence of a crossing within `steps` steps
+are refused, never reported as a zero gradient. A reset map is not provided
+(the signature has no way to express one). `max_steps` is the horizon, as in
+`rk4_event_sensitivity`, not an exact count. `checkpoint_interval` applies to the steps
+before the event step and does not change a bit of the result.
+
+```python
+import math
+from probstat.numerics import rk4_event_adjoint_gradient, rk4_event_sensitivity
+fall = lambda t, x, th: [x[1], -th[0]]
+ground = lambda t, x, th: x[0]
+decay = lambda t, x, th: [-th[0] * x[0]]
+half = lambda t, x, th: x[0] - 0.5
+r = rk4_event_adjoint_gradient(fall, ground, lambda t, x, th: t, [9.81, 20.0, 3.0], [20.0, 3.0], step=0.1, max_steps=100, initial_sensitivity=[[0, 1, 0], [0, 0, 1]])
+r.event_time  # 2.34811
+r.steps  # 24
+r.gradient[0]  # -0.1376
+r.gradient[1]  # 0.0499127
+r.event_rate  # -20.035
+d = math.sqrt(3.0**2 + 2*9.81*20.0)
+(3.0 + d) / 9.81  # 2.34811
+1.0 / d  # 0.0499127
+r1 = rk4_event_adjoint_gradient(decay, half, lambda t, x, th: t, [2.0], [1.0], step=0.05, max_steps=100)
+r4 = rk4_event_adjoint_gradient(decay, half, lambda t, x, th: t, [2.0], [1.0], step=0.05, max_steps=100, checkpoint_interval=4)
+r4.gradient == r1.gradient  # True
+(r1.checkpoints_stored, r4.checkpoints_stored)  # (6, 2)
+r4.recomputed_steps  # 4
+f = rk4_event_sensitivity(decay, half, [2.0], [1.0], step=0.05)
+abs(r1.gradient[0] - f.time_sensitivity[0]) < 1e-10  # True
+r1.gradient[0]  # -0.173287
+-math.log(2.0) / 4.0  # -0.173287
+w = rk4_event_adjoint_gradient(decay, half, lambda t, x, th: th[0] * t, [2.0], [1.0], step=0.05, max_steps=100)
+abs(w.gradient[0]) < 1e-6  # True
+abs(w.objective - math.log(2.0)) < 1e-5  # True
+r1.rhs_evaluations, r1.vjp_evaluations  # (81, 30)
+```
+
+The falling body is a quadratic, which RK4 and the Hermite interpolant
+reproduce, so its discrete event is the exact one. The decay event is not, and
+`phi = theta t*` has the continuum gradient zero: the small value is the
+discretisation error of the jump term, stated as a bound.
+
+## 29. Time-varying models and controls in the state-space score
+
+The matrices of a linear Gaussian state-space model often change with time: a
+sensor whose gain drifts, a noise level that follows a schedule, a model with a
+commanded input. `StateSpaceObservationModel` takes such an object as a
+`PerStep`: either one entry per step, or a function of the parameter and the
+step `k = 1, ..., T`. The transition `F`, the two covariances `Q` and `R`, the
+observation matrix `H` and the control matrix `B` may each be one; the prior
+`m_0`, `P_0` belongs to `x_0` and does not change. Known control inputs `u_k`
+are passed to `log_likelihood`, `score` and `information` with the keyword
+`controls`, one vector or `None` per step, as for `kalman_filter`. The score
+and the information are exact for the model that is run: the covariance
+recursion uses the matrices of step `k` at step `k`, and a control moves the
+filter mean and the derivative of the filter mean by `B u` and `dB u`, not the
+covariances. A parameter that enters only `B` therefore has information only
+through a nonzero control. A model with no `PerStep` and no controls is evaluated as
+before, number for number. The number of entries of a `PerStep` must equal
+the number of readings, and a matrix of the wrong shape or an innovation
+covariance that is not positive definite is refused with its step.
+
+```python
+from probstat.filtering import PerStep, StateSpaceObservationModel
+
+model = StateSpaceObservationModel(
+    [[0.9]], [[0.1]], [[0.2]],
+    PerStep(function=lambda th, k: [[th[0] * k]]),  # H_k = k * theta_0
+    [0.0], [[1.0]], 2,
+    control_matrix=lambda th: [[th[1]]],  # B = theta_1
+)
+theta = (0.5, 0.25)
+record = [[0.4], [0.9], None, [1.9]]
+controls = [[1.0], [0.0], None, [2.0]]
+model.is_time_varying  # True
+model.at(theta, 3).observation_matrix[0][0]  # 1.5
+model.log_likelihood(theta, record, controls=controls)  # -2.50609
+model.log_likelihood(theta, record)  # -2.82402
+model.score(theta, record, controls=controls)  # (-2.70872, -0.559706)
+model.information(theta, 4, (1, 2, 4), controls=controls)  # ((12.9932, 7.32567), (7.32567, 14.6513))
+model.information(theta, 4, (1, 2, 4))  # ((9.33037, 0.0), (0.0, 0.0))
+```
+
+## 30. Choosing sensors for a few quantities of interest
+
+When a decision rests on a handful of linear quantities `G x`, the object to
+make small is the posterior covariance `G C_S G'` of those quantities, and the
+question is which rows `S` of a forward operator `A` (candidate sensors) to
+use. `greedy_goal_sensor_design` adds sensors one at a time: in every round it
+scores `J(S + {j}) = sum_i w_i (G C_{S+j} G')_ii` for each remaining candidate
+`j` and keeps the smallest. The scores come from `qoi_posterior_covariance`
+(conjugate-gradient solves on `I + K'K`, no `n x n` array). With `u = G C_S a_j`
+and `d = a_j' C_S a_j`, the Sherman-Morrison update gives
+`G C_{S+j} G' = G C_S G' - u u'/(s_j^2 + d)`; one call per round with the
+quantities `[G; remaining candidate rows]` returns the matrix and every `u` and
+`d` in `q + |R|` solves instead of `q |R|` (no solve in the first round).
+`method="recompute"` evaluates every `S + {j}` separately and is the reference
+route. `A` may be an operator given only by its actions; the weights `w`
+default to one.
+
+The result reports the criterion path, the margin between the winner and the
+runner-up of every round, the solve and application counts, and error bounds
+of every computed `J`. They follow from the entry bound of the QoI covariance
+and the measured true residuals of the solves (a posteriori, per candidate);
+the a priori bound, from the tolerance alone, is `value_error_bound`. A round
+is `resolved` when every other candidate exceeds the winner by more than the
+sum of the two a posteriori bounds: then the winner is the exact minimiser
+among the evaluated candidates. `resolved = False` means that the bounds do
+not certify the choice, not that the values are inaccurate; the bounds
+are conservative, because the solves end after at most `|S| + 1` iterations.
+Exact ties go to the lowest index. A round whose best gain is not above its
+bound adds no sensor and ends the run (`"no_resolved_gain"`), so the routine
+can return fewer sensors than the budget where `greedy_linear_design` would
+take any positive gain; the sweep that ended the run is the last entry of the
+per-round fields.
+
+Greedy selection is not optimal. In the example below the first sensor measures
+the quantity directly (`J = 2` against the prior `4`), but two other rows,
+each worse alone (`20/9`), give together `4/9` against `10/7` for the greedy
+pair. `exhaustive_linear_design` finds the optimum when
+the problem is small enough to form the posterior; the two second-round
+candidates of the greedy run tie exactly, so that round is reported
+unresolved. A sensor restriction of `A` still applies all of `A`, so the cost
+per application does not depend on how many rows are selected; the cost of a
+run is `q` solves for each remaining candidate in each round.
+
+```python
+from probstat import design
+a = [[1, 0], [-2, -2], [2, -2]]
+eye = [[1, 0], [0, 1]]
+r = design.greedy_goal_sensor_design(a, [1, 1, 1], prior_factor=eye, qoi=[[2, 0]], budget=2)
+r.indices  # (0, 1)
+r.initial_value  # 4.0
+r.values  # (2.0, 1.42857)
+r.resolved  # (True, False)
+(r.step_evaluations, r.solves)  # ((3, 2), 3)
+r.value_error_bound < 1e-6  # True
+e = design.exhaustive_linear_design(a, [1, 1, 1], prior_covariance=eye, size=2, criterion="goal", goal=[[2, 0]])
+e.indices  # (1, 2)
+e.value  # 0.444444
+r.values[-1] > e.value  # True
+r.max_relative_residual < 1e-9  # True
+A = [[3, 0, -2, 2, -2, -1], [-2, 3, 1, -2, 2, -2], [-2, 2, 2, 1, -2, 2], [0, 0, 1, -3, 0, -3], [-3, -3, -3, 1, -1, -2], [2, 2, 0, -1, 0, 3], [1, 0, -1, 1, -2, 2], [-3, -2, -2, 0, 1, 2]]
+P = [[3, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, -1, 3, 0, 0], [0, 0, 0, -1, 1, 0], [0, 0, 0, 0, 0, 2]]
+G = [[1, -1, -2, -2, -1, 0], [0, 2, 2, -1, -2, 0], [-1, 1, 0, 2, 2, -1]]
+s = design.greedy_goal_sensor_design(A, [4, 1, 1, 2, 2, 4, 2, 1], prior_factor=P, qoi=G, budget=4, weights=[1, 2, 1])
+s.indices  # (4, 3, 2, 7)
+s.initial_value  # 108.0
+s.values  # (68.4265, 48.3461, 32.6451, 20.0466)
+(s.step_evaluations, s.solves)  # ((8, 7, 6, 5), 27)
+s.resolved  # (True, True, True, True)
+s.cg_iterations + 2 * s.solves == s.precision_applications  # True
+```
+
+The `(0, 1)` greedy pair against the `(1, 2)` optimum is exact: `2`, `10/7`
+and `4/9` are the `Fraction` values of the test. On the six-state case the
+exhaustive optimum for weights 1, 2, 1 is 15.5386 on `(2, 3, 5, 7)`, against
+20.0466 for greedy; that value is not in the block because the exhaustive call
+needs the dense prior covariance `P P'`. With `method="recompute"` the same run
+takes 78 solves instead of 27.
+
+## 31. Campaign data with a manifest and a provenance report
+
+`ExperimentCampaign.ingest` takes CSV text, so the campaign record cannot say
+which file the numbers came from. `ingest_manifest` takes a `DatasetManifest`
+and a data directory instead. It refuses a manifest whose label is missing, a
+file whose size or SHA-256 differs from the manifest, a file that changes
+after the check (the bytes are hashed again when they are read), a column or
+unit that does not fit the campaign, and a split that puts one unit in two
+parts or leaves a unit of the data out. A refusal is recorded as a `blocked`
+event and adds no observation. What passes goes through the unchanged
+indication reader, and the `ingest` event also keeps the manifest, its digest,
+the label, the file hash, the transformation steps, the rows per split part
+and a derived-cache key. The raw-text route is untouched. The data report is
+built from the campaign record alone: for every dataset its provenance,
+label, split declaration and cache key, plus the analysis steps. It is a
+record of what was done, not a validation, and a hash shows integrity, not
+who produced the file. Simulated and analytic-benchmark data are never
+reported as real data; asking for `claim="real_data"` raises
+`DataClaimError` unless every batch is labelled `real_data`.
+
+```python
+import tempfile
+from pathlib import Path
+
+from probstat.measurement import ColumnSpec, DatasetManifest, RawFile, SourceInfo, plan_unit_split
+from probstat.workflow import (
+    ExperimentCampaign, campaign_data_report, campaign_data_report_markdown,
+)
+
+root = Path(tempfile.mkdtemp())
+campaign = ExperimentCampaign("demo", objective={"target_u": 0.5}, seed=3, unit="K", reference_unit="K")
+_ = campaign.assess_feasibility(sigma=1.0, shared_u=0.2, targets=(0.5,))
+_ = campaign.register_protocol(approved_by="lab", description="demo")
+plan = campaign.issue_plan((1.0, 2.0, 3.0), 2, validation_levels=(), cost_per_run=0.0)
+lines = ["record_id,run_id,reference,indication,unit,day"]
+for i, run in enumerate(sorted(plan["runs"], key=lambda r: r["run_id"])):
+    lines.append(f"R{i},{run['run_id']},{run['level']},{2 * run['level'] + 1 + 0.1 * (i % 2):.1f},K,d{i % 3}")
+_ = (root / "raw.csv").write_text("\n".join(lines) + "\n", newline="")
+columns = (ColumnSpec("record_id", "text"), ColumnSpec("run_id", "text"),
+           ColumnSpec("reference", "float", "K"), ColumnSpec("indication", "float", "K", ("",)),
+           ColumnSpec("unit", "text"), ColumnSpec("day", "text"))
+split = plan_unit_split("by-day", ("d0", "d1", "d2"), {"fit": 0.7, "check": 0.3}, unit_column="day", root_seed=5)
+manifest = DatasetManifest("demo-data", "simulated", SourceInfo(), "synthetic, no restriction",
+                           (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1",
+                           columns).with_split(split)
+schema = ("record_id", "run_id", "reference", "indication", "unit")
+summary = campaign.ingest_manifest(manifest, root, plan_id="P1", schema=schema)
+report = campaign_data_report(campaign)
+
+summary["dataset"]["label"]  # simulated
+summary["dataset"]["manifest_digest"] == manifest.digest()  # True
+summary["dataset"]["split_row_counts"]  # {'by-day': {'fit': 4, 'check': 2}}
+(report["overall_label"], report["real_data_claim"]["allowed"])  # ('simulated', False)
+report["real_data_claim"]["reasons"]  # ['batch B1 is labelled simulated']
+report["datasets"][0]["derived_cache_keys"]["B1"] == summary["dataset"]["derived_cache_key"]  # True
+[s["kind"] for s in report["analysis_steps"]]  # ['feasibility', 'protocol', 'plan', 'ingest']
+campaign_data_report_markdown(report).splitlines()[0]  # # Campaign data report: demo
+```
+
+Not covered: other file formats (only commas, a decimal point and no units row
+can be replayed from the record), compressed files, downloads, unit and time
+conversion, authenticity of the source.
 
 ## Common pitfalls
 
@@ -1731,3 +2393,91 @@ oracles.validate(registry, root)  # []
   digest history keeps the previous value. Run `--write` also after adding a
   fixture, a test or a stored benchmark file, so the stored facts and the
   matrix stay current.
+- The `Beta` repair covers a tail below 1e-3 with one shape equal to one.
+  `Beta(2, 1e-20).cdf(0.9)` and `Beta(1e-20, 2).sf(0.1)` (both 0.0, exact
+  1.40259e-20) and other tails with a tiny non-unit shape still subtract two
+  numbers near one; their quantiles raise `ValueError`.
+- A delay under AR(1) readings that does not raise is not certified: with `h =
+  12`, `phi = 0.3`, `n_z = 6` and `quad = 12`, 5 statistic nodes return a run
+  length of 321.6 and 14 nodes 8602.4, whereas 20, 26 and 40 nodes give 9577.8,
+  9047.7 and 9257.8. Repeat the call on a finer grid and compare.
+- A restored accumulator is only as good as the file. `from_state` checks the
+  shape and the relations that pushes and merges preserve, not who wrote the
+  file; a state edited so that it stays consistent is accepted. Keep states next
+  to the checkpoint digest of the run, not in a place anyone can write.
+- `extremes_known` is false for an accumulator that was unpickled from a file
+  written before the extremes existed, and a merge with it is unknown too:
+  `minimum` raises instead of returning a guess. Rebuild such an accumulator
+  from the data, or merge only accumulators written by this version.
+- A pickle written by this version cannot be read by an earlier one (new slots);
+  keep long-lived data as `to_state()` JSON instead.
+- `ModelCallCounter.evaluate` counts a call before it knows the outcome: a
+  result that cannot be recorded (an integer too large for a double) and a
+  `BaseException` such as `KeyboardInterrupt` are counted as `"undeclared"` and
+  raised again. `catch` must be a tuple or another iterable of classes, not a
+  single class.
+- A Jacobi or block-Jacobi preconditioner is built from the diagonal or the
+  blocks of the system operator, not of its inverse, and the iteration count
+  only falls when the diagonal spread causes the ill-conditioning; for a
+  constant diagonal Jacobi changes nothing. The stopping test is on `b - A x`,
+  never on the preconditioned residual.
+- The probe estimate of `tr(R^-1 R_i R^-1 R_j)` has a standard error that falls
+  like `1 / sqrt(probes)` and does not show a bias from a loose solve tolerance.
+  The two orderings of a pair agree in expectation even for a nonsymmetric
+  `R_i`, so the reported asymmetry is no substitute for the symmetry probe of
+  the operators.
+- A correct MCSE says nothing about bias. A sampler for the wrong target, or
+  with a wrong acceptance rule, gets an MCSE that is just as calibrated (ratio
+  1.00 to 1.06 here) and an R-hat that does not tell it apart at 5000 draws (at
+  most 1.008 in both controls); only an exact value or simulation-based
+  calibration shows it. Do not read a small MCSE or R-hat as a check of the
+  target.
+- `bias_estimate` of `multilevel_monte_carlo` extrapolates from a rate fitted to
+  the first levels. On a problem whose weak rate is not yet asymptotic it
+  overstated the exact bias by a factor of about 2 (2.0 to 2.2 at the median);
+  `mean +/- 2 SE` is about `E[P_L]`, so to cover the continuum limit widen with
+  the bias, not with the standard error alone.
+- The gradient is that of the located event of the discrete flow with the grid
+  and the event step fixed. It is not the derivative of the event time of the
+  continuum problem (they differ at third order in the step), and at a parameter
+  where the crossing moves to a neighbouring step the objective is only
+  piecewise smooth: a finite difference across that change disagrees with the
+  gradient of either branch.
+- The event function and the cost are recorded on the reverse tape, so they must
+  be written with arithmetic operators and `admath` (or the event gradient
+  supplied); a `math.exp` on a variable is refused with
+  `AutodiffUnsupportedError`. A cost that depends on `theta` alone has `phi_t =
+  phi_x = 0`, so its jump multiplier is zero and its gradient is the explicit
+  `phi_theta`.
+- A `PerStep` of `T` entries is refused for a record of another length (also a
+  longer one); the exact-derivative `PerStep` of an object must be a `PerStep`
+  too, with `None` at a step that is to be differenced.
+- A control is known and fixed: the information of a parameter that enters only
+  `B` is exactly zero for a record without a control (one that also enters `F`,
+  `H` or a covariance has information without it), and the law of the innovation
+  does not depend on the control when the data follow the controlled model.
+- A round with `resolved = False` is not certified by the error bounds: the
+  winner is the computed minimiser, decided by an exact tie or by a margin below
+  the bounds. It does not mean the values are inaccurate; on small problems the
+  solves end after at most `|S| + 1` iterations and are accurate far beyond the
+  bounds. Tighten `tolerance` or read the margin before relying on a near-tie.
+- Selecting few rows does not make an application cheaper: the restriction of
+  `A` to the selected rows applies all of `A`. The joint call of one round forms
+  a `(q + c) x (q + c)` matrix for `c` candidates, so a very large candidate set
+  is processed in chunks (`chunk_size`), each costing `q` more solves.
+- A manifest label is the author's statement, and a matching hash is integrity,
+  not authenticity: `real_data` on a manifest does not make the numbers real.
+  Only the report's `real_data_claim` tells whether the record allows the words,
+  and it is false for any simulated, benchmark, reference or raw-text batch, any
+  batch that records a seed label, and a campaign declared `synthetic`. The
+  saved log is checked for self-consistency, not authenticated: pin the manifest
+  digest (`expected_digest`) from a record made in advance if the label matters,
+  and read the report's `Pinned` column.
+- The campaign replays the stored text through the indication reader, so
+  `ingest_manifest` accepts only comma-separated text with a decimal point and
+  no units row, and a file with a byte order mark is refused by that reader even
+  though `read_dataset_csv` accepts it. A hand-made split is ingested, but the
+  report and its Markdown show that it is not reproduced from its seed. A
+  declared missing token other than an empty cell (`-999`) in the `reference` or
+  `indication` column is refused, because the indication reader would read it as
+  a number.

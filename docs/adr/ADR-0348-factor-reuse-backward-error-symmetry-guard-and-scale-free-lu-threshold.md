@@ -111,7 +111,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    with probability `1.6e-16` (last pivot about `n eps = 1.6e-14`), passes the
    floor and returns an absorption probability of 1.441 (the true value is 1),
    with the same output under the base source and under this commit
-   (checked in the second review, and again by me with the same script). Such
+   (checked in the second review, and again with the same script). Such
    errors are of order `u / eps`, exactly as before this change. A consistent
    elimination (a GTH-style diagonal built from the row's off-diagonal sum)
    would remove the mechanism; it would change results and is separate work,

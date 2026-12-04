@@ -178,6 +178,12 @@ model whose covariance depends on the parameters as a function of ``theta`` (wit
 the score and the log-likelihood), the model of a ``uq.SourceLikelihood`` with a
 fixed covariance, and the D and A ranking of candidate designs.
 
+``fisher_trace`` (experimental) estimates the trace term of the Gaussian Fisher
+information, ``tr(R^-1 R_i R^-1 R_j)``, from operators of the covariance and its
+derivatives by Rademacher probes and conjugate-gradient solves, with standard
+errors and exact solve counts, and returns the matrix-free information in the type
+of ``gaussian_fisher_information``.
+
 ``frequency_information`` (experimental) gives the exact finite-horizon Fisher
 information of the coefficients of an ARX or output-error transfer function
 with coloured ARMA noise and a zero-mean stationary random input, the
@@ -538,6 +544,12 @@ from .factorial import (
     randomize_rows,
     two_level_effects,
 )
+from .fisher_trace import (
+    FisherTraceEstimate,
+    MatrixFreeGaussianFisher,
+    gaussian_fisher_trace_term,
+    matrix_free_gaussian_fisher_information,
+)
 from .fractional_parity import (
     AliasedEffect,
     AliasEffectTable,
@@ -562,6 +574,10 @@ from .frequency_information import (
     multisine_frequency_sets,
     multisine_input,
     rank_input_spectra,
+)
+from .goal_sensor_selection import (
+    GoalSensorDesignResult,
+    greedy_goal_sensor_design,
 )
 from .heteroscedastic_information import (
     HeteroscedasticDesign,
@@ -1386,6 +1402,8 @@ __all__ = [
     "exhaustive_linear_design",
     "greedy_linear_design",
     "linear_design_criteria",
+    "GoalSensorDesignResult",
+    "greedy_goal_sensor_design",
     "ApproximateDesign",
     "Basis",
     "BayesianDesignProblem",
@@ -1668,7 +1686,11 @@ __all__ = [
     "CarryoverBalance",
     "CrossoverDesign",
     "DesignScore",
+    "FisherTraceEstimate",
+    "MatrixFreeGaussianFisher",
     "ParameterGaussianModel",
+    "gaussian_fisher_trace_term",
+    "matrix_free_gaussian_fisher_information",
     "fixed_covariance_model",
     "rank_designs",
     "ArmaNoise",

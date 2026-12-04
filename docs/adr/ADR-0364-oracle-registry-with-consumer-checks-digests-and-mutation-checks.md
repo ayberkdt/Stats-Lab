@@ -35,7 +35,8 @@ No equation is added.
    ADR-0342) and seven stored-data fixtures (`TAIL-DIST-01`, `TAIL-QUANT-01`,
    `BATCH-GAUSS-01`, `RPARITY-01`, `CALIB-SC-01`, `CALIB-SEQ-01`, and
    `CALIB-TL-01` for the stored trace and log-determinant benchmark of
-   ADR-0363). An entry has
+   ADR-0363). ADR-0368 adds `CALIB-MM-01`, so the registry now holds 23
+   fixtures and eight stored-data fixtures. An entry has
    the immutable ID, the estimand, the oracle type tags, the producer, the
    consumers, the stored data files, the tolerance records, the packages, the
    ADR and the regeneration command. Where the code does not show a value the
@@ -112,7 +113,8 @@ No equation is added.
    copy of an entry or on a scratch file, and compares the stored registry and
    the Markdown with what the generator builds now. Seven stored benchmark
    records (performance and benchmark files, with no test that uses them as an
-   expected value) are listed as unregistered.
+   expected value) are listed as unregistered (eight since ADR-0362 added
+   `qoi_covariance.json`).
 9. **Mutation checks.** `tests/oracle_mutations.py` installs three defects of
    the specification list in memory with `unittest.mock`, never in the source:
    the log-determinant omitted (`linalg.log_det_spd` and every `log_det` method
@@ -173,7 +175,7 @@ No equation is added.
 
 ## Verification evidence
 
-Commands run in the worktree `eng-e24` (based on `c9a281a4`) with
+Commands run in the worktree (based on `c9a281a4`) with
 `PYTHONPATH="src;tests"`.
 
 - `python tools/generate_oracle_registry.py --write` wrote the registry and the
