@@ -37,7 +37,9 @@ Main entry points:
     schedules and sensors by D or A optimality of that information).
     ``StateSpaceObservationModel``: the same for parameters in every one of
     the six objects, including the observation matrix and the prior mean and
-    covariance, with ``ModelDerivatives`` for their derivatives.
+    covariance, with ``ModelDerivatives`` for their derivatives
+    (``dual_matrix_derivatives`` and ``dual_vector_derivatives`` build exact
+    ones from dual numbers).
     ``nees_test``, ``nis_test``, ``innovation_whiteness_test``: chi-square
     consistency checks of a filter's covariance against its errors and
     innovations (``nees_test_from_filters`` and ``nis_test_from_filter``
@@ -188,6 +190,10 @@ from .state_space import (
     StateSpaceSimulation,
     simulate,
 )
+from .state_space_dual_derivatives import (
+    dual_matrix_derivatives,
+    dual_vector_derivatives,
+)
 from .state_space_information import (
     StateSpaceDesign,
     StateSpaceParameterModel,
@@ -231,6 +237,8 @@ __all__ = [
     "auxiliary_particle_filter",
     "bootstrap_particle_filter",
     "covariance_realism",
+    "dual_matrix_derivatives",
+    "dual_vector_derivatives",
     "effective_sample_size",
     "extended_kalman_filter",
     "ffbs_particle_smoother",
