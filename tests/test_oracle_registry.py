@@ -19,9 +19,11 @@ from __future__ import annotations
 
 import ast
 import collections
+import contextlib
 import copy
 import hashlib
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -29,6 +31,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import oracle_mutations as om
 
@@ -425,7 +428,6 @@ class MutationTest(unittest.TestCase):
             self.assertTrue(
                 any(
                     mutation["fixture"].lower().replace("-", "_") in test
-                    or "kappa" in test
                     for test in mutation["required_failing_tests"]
                 ),
                 mutation["key"],
@@ -440,6 +442,59 @@ class MutationTest(unittest.TestCase):
             self.assertEqual(linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0))), 0.0)
         self.assertEqual(linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0))), before)
         self.assertGreater(before, 2.3)
+
+    def test_the_measurement_mutations_leave_no_trace(self) -> None:
+        """The three fixture mutations change the result inside and not after."""
+        from probstat.measurement import reliability
+        from probstat.uq import gum
+
+        table = [[40.0, 9.0, 1.0], [6.0, 30.0, 4.0], [2.0, 5.0, 23.0]]
+
+        def probe() -> tuple[float, float, float, float]:
+            """Read the three quantities that the mutations change.
+
+            Returns:
+                Effective degrees of freedom, Type A standard uncertainty of
+                the mean, linear and quadratic weighted kappa.
+
+            References:
+                No mathematical equation is evaluated.
+
+            """
+            return (
+                gum.welch_satterthwaite([0.3, 0.4], [10.0, 20.0]).effective_dof,
+                gum.type_a_evaluation([1.0, 2.0, 4.0, 7.0]).u_mean,
+                reliability.cohen_kappa(table, weights="linear").kappa,
+                reliability.cohen_kappa(table, weights="quadratic").kappa,
+            )
+
+        before = probe()
+        sources = {
+            path: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (
+                ROOT / "src" / "probstat" / "uq" / "gum.py",
+                ROOT / "src" / "probstat" / "measurement" / "reliability.py",
+            )
+        }
+        changed = {
+            "double-welch-satterthwaite-dof": 0,
+            "type-a-without-square-root": 1,
+            "swap-weighted-kappa-scheme": 2,
+        }
+        for mutation in om.MUTATIONS:
+            if mutation.key not in changed:
+                continue
+            with self.subTest(mutation=mutation.key):
+                with mutation.apply():
+                    inside = probe()
+                self.assertNotEqual(
+                    inside[changed[mutation.key]], before[changed[mutation.key]]
+                )
+                self.assertEqual(probe(), before)
+        self.assertEqual(
+            {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
+            sources,
+        )
 
 
 class FollowUpDetectionTest(unittest.TestCase):
@@ -541,6 +596,20 @@ class FollowUpDetectionTest(unittest.TestCase):
             self.assertEqual(
                 scan["local_modules"], ["tests/helper_x.py", "tests/helper_y.py"]
             )
+
+    def test_a_literal_dynamic_import_of_a_repository_module_is_followed(self) -> None:
+        """``__import__("helper_x")`` reaches the module and what it imports."""
+        helper = "import probstat.linalg\n"
+        for producer in (
+            "m = __import__('helper_x')\n",
+            "import importlib\nm = importlib.import_module('helper_x')\n",
+        ):
+            problems = self._helper_problems(helper, producer)
+            self.assertEqual(len(problems), 1, producer)
+            self.assertIn("helper_x.py", problems[0])
+        self.assertEqual(
+            self._helper_problems("import math\n", "m = __import__('helper_x')\n"), []
+        )
 
     def test_third_party_imports_are_checked_against_the_allowed_list(self) -> None:
         """A producer that imports an unlisted library, even via a helper, fails."""
@@ -996,6 +1065,131 @@ class MeasurementDetectionTest(unittest.TestCase):
             (root / "gen.py").write_text("import numpy\nimport pandas\n", "utf-8")
             problems = gen.check_producer(root, {"id": "FX", "producer": producer})
             self.assertIn("pandas", problems[0])
+
+    def test_the_command_line_check_accepts_history_on_measurement_records(
+        self,
+    ) -> None:
+        """A reasoned refresh keeps ``history`` on every data file record."""
+        stored = copy.deepcopy(STORED)
+        note = [{"sha256_lf": "2" * 64, "reason": "regenerated after a review"}]
+        section = stored["measurement_fixtures"]
+        section["catalogue"]["history"] = note
+        for record in section["external_files"]:
+            record["history"] = note
+        stored["entries"][0]["data_files"][:1] = [
+            {**r, "history": note} for r in stored["entries"][0]["data_files"][:1]
+        ]
+        self.assertGreater(len(gen.data_records(stored)), 14)
+        with mock.patch.object(gen, "existing_registry", return_value=stored):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = gen.main([])
+        self.assertEqual((code, output.getvalue()), (0, ""))
+
+    def _tolerances(self, source: str, test: str) -> set[str]:
+        """Read the tolerances of one test of a scratch module.
+
+        Args:
+            source: Python source of the module.
+            test: Name of a test function in it.
+
+        Returns:
+            The tolerances that the generator records for the test.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        tree = gen.parse_text(source)
+        helpers = gen.helper_definitions(gen.enclosing_chain(tree))
+        profile = gen.profile_tests(tree, source, {test}, helpers)
+        tolerances: set[str] = profile[test]["tolerances"]
+        return tolerances
+
+    def test_a_tolerance_passed_to_a_helper_is_recorded_as_passed(self) -> None:
+        """A positional or keyword value replaces the default of the helper."""
+        source = (
+            "import math\nimport unittest\n\n\n"
+            "class T(unittest.TestCase):\n"
+            "    def assertRel(self, actual, expected, tol=1e-12):\n"
+            "        self.assertTrue(math.isclose(actual, expected, rel_tol=tol))\n\n"
+            "    def assertKw(self, a, b, *, extra=0.0):\n"
+            "        self.assertLessEqual(abs(a - b), 1e-9 + extra)\n\n"
+            "    def test_default(self):\n"
+            "        self.assertRel(1.0, 1.0)\n\n"
+            "    def test_positional(self):\n"
+            "        self.assertRel(1.0, 1.0, 1e-3)\n\n"
+            "    def test_keyword(self):\n"
+            "        self.assertRel(1.0, 1.0, tol=1e-6)\n\n"
+            "    def test_extra(self):\n"
+            "        self.assertKw(1.0, 1.0, extra=1e-6)\n"
+        )
+        self.assertEqual(
+            self._tolerances(source, "T.test_default"), {"via assertRel: tol=1e-12"}
+        )
+        self.assertEqual(
+            self._tolerances(source, "T.test_positional"), {"via assertRel: tol=1e-3"}
+        )
+        self.assertEqual(
+            self._tolerances(source, "T.test_keyword"),
+            {"tol=1e-6", "via assertRel: tol=1e-6"},
+        )
+        self.assertEqual(
+            self._tolerances(source, "T.test_extra"), {"via assertKw: extra=1e-6"}
+        )
+
+    def test_an_isclose_inside_a_helper_and_a_bound_are_read(self) -> None:
+        """The helper's ``rel_tol`` and the limit of an order assertion are kept."""
+        source = (
+            "import math\nimport unittest\n\n\n"
+            "class T(unittest.TestCase):\n"
+            "    def assertRel(self, actual, expected):\n"
+            "        self.assertTrue(\n"
+            "            math.isclose(\n"
+            "                actual, expected, rel_tol=1e-12, abs_tol=1e-300\n"
+            "            )\n"
+            "        )\n\n"
+            "    def test_rel(self):\n"
+            "        self.assertRel(1.0, 1.0)\n\n"
+            "    def test_bound(self):\n"
+            "        self.assertLessEqual(abs(1.0 - 1.0), 1e-18)\n"
+        )
+        self.assertEqual(
+            self._tolerances(source, "T.test_rel"),
+            {"via assertRel: abs_tol=1e-300, rel_tol=1e-12"},
+        )
+        self.assertEqual(self._tolerances(source, "T.test_bound"), {"bound<=1e-18"})
+
+    def test_the_stored_tolerances_include_the_positional_overrides(self) -> None:
+        """FX-03-TN1900-E4 passes 1e-3 to ``assertRel``; the record says so."""
+        consumer = next(
+            c
+            for c in _fx_entry("FX-03-TN1900-E4")["consumers"]
+            if c["file"] == "tests/test_uq_gum_examples.py"
+        )
+        self.assertIn("via assertRel: tol=1e-3", consumer["tolerances"])
+        unresolved = [
+            (e["id"], t)
+            for e in SECTION["fixtures"]
+            for c in e["consumers"]
+            for t in c["tolerances"]
+            if "not resolved" in t
+        ]
+        self.assertLessEqual(len(unresolved), 1, unresolved)
+
+    def test_consumers_are_test_modules_and_the_structure_test_is_no_value_link(
+        self,
+    ) -> None:
+        """No helper module is a consumer; a structure test links no stored value."""
+        for entry in SECTION["fixtures"]:
+            for consumer in entry["consumers"]:
+                name = consumer["file"].rsplit("/", 1)[-1]
+                self.assertTrue(name.startswith("test_"), consumer["file"])
+                self.assertLessEqual(
+                    set(consumer["named_in_body"]), set(consumer["tests"])
+                )
+                if consumer["file"] in gen.META_TEST_FILES:
+                    self.assertNotEqual(consumer["value_link"], "stored_file")
 
     def test_the_difference_report_names_the_changed_fixture(self) -> None:
         """A changed record, a new fixture and a changed file are listed."""

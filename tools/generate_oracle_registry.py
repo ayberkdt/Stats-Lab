@@ -591,9 +591,17 @@ EXACT_ASSERTIONS = frozenset(
         "assertCountEqual",
     }
 )
-BOUND_ASSERTIONS = frozenset(
-    {"assertLess", "assertLessEqual", "assertGreater", "assertGreaterEqual"}
-)
+BOUND_SIGNS = {
+    "assertLess": "<",
+    "assertLessEqual": "<=",
+    "assertGreater": ">",
+    "assertGreaterEqual": ">=",
+}
+BOUND_ASSERTIONS = frozenset(BOUND_SIGNS)
+#: Test modules that check the structure of the catalogue (a trap note, the
+#: presence of an output key), not a stored value. A fixture they name is not
+#: linked to its stored values through them.
+META_TEST_FILES = frozenset({"tests/test_measurement_fixture_coverage.py"})
 #: Value checks, from the strongest: the test reads the stored catalogue, or
 #: quotes an output of the fixture; the others name the fixture without a
 #: literal that equals a stored output.
@@ -952,45 +960,67 @@ def helper_definitions(
     return found
 
 
-def helper_tolerance(node: ast.FunctionDef, lines: Sequence[bytes]) -> str:
-    """Describe the tolerance that an assertion helper applies.
+def helper_tolerance(
+    node: ast.FunctionDef, lines: Sequence[bytes], call: ast.Call | None = None
+) -> str:
+    """Describe the tolerance that an assertion helper applies in one call.
 
     Args:
         node: The helper definition.
         lines: Source lines of the module, as bytes (see :func:`segment`).
+        call: The call of the helper in the test. Its positional and keyword
+            arguments are mapped to the parameter names of the helper.
 
     Returns:
-        ``via NAME: ...``. The default of each tolerance-like parameter
-        (``rel=1e-12``), else the comparison of the first order assertion in
-        the body (``abs(actual - float(text)) <= half_unit(text)``), else the
-        keywords of the first ``assertAlmostEqual``, else ``not resolved``.
+        ``via NAME: ...``. For each tolerance-like parameter
+        (:data:`TOLERANCE_KEYS`) and for each defaulted parameter that the
+        call overrides: ``key=value`` with the value passed in the call, else
+        the default. Failing that, the ``rel_tol`` and ``abs_tol`` keywords of
+        the first ``isclose`` in the body, else the comparison of the first
+        order assertion in the body
+        (``abs(actual - float(text)) <= half_unit(text)``), else the keywords
+        of the first ``assertAlmostEqual``, else ``not resolved``.
 
     References:
         No mathematical equation is evaluated.
 
     """
     arguments = node.args
-    defaults = dict(
+    params = [a.arg for a in arguments.args if a.arg != "self"]
+    defaults: dict[str, ast.AST] = dict(
         zip(
-            [
-                a.arg
-                for a in arguments.args[len(arguments.args) - len(arguments.defaults) :]
-            ],
+            params[len(params) - len(arguments.defaults) :],
             arguments.defaults,
             strict=True,
         )
     )
-    shown = [
-        f"{key}={normalized(segment(lines, value) or '')}"
-        for key, value in defaults.items()
-        if key in TOLERANCE_KEYS
-    ]
+    for kwonly, value in zip(arguments.kwonlyargs, arguments.kw_defaults, strict=True):
+        if value is not None:
+            defaults[kwonly.arg] = value
+    passed: dict[str, ast.AST] = {}
+    if call is not None:
+        passed.update(zip(params, call.args, strict=False))
+        passed.update({k.arg: k.value for k in call.keywords if k.arg})
+    shown = []
+    for key in [*params, *(k.arg for k in arguments.kwonlyargs)]:
+        if key in passed and (key in TOLERANCE_KEYS or key in defaults):
+            shown.append(f"{key}={normalized(segment(lines, passed[key]) or '')}")
+        elif key in defaults and key in TOLERANCE_KEYS:
+            shown.append(f"{key}={normalized(segment(lines, defaults[key]) or '')}")
     if shown:
         return f"via {node.name}: " + ", ".join(sorted(shown))
     for child in ast.walk(node):
         if not isinstance(child, ast.Call):
             continue
         name = getattr(child.func, "attr", getattr(child.func, "id", ""))
+        if name == "isclose":
+            shown = [
+                f"{k.arg}={normalized(segment(lines, k.value) or '')}"
+                for k in child.keywords
+                if k.arg in {"rel_tol", "abs_tol"}
+            ]
+            if shown:
+                return f"via {node.name}: " + ", ".join(sorted(shown))
         if name in {"assertLessEqual", "assertLess"} and len(child.args) >= 2:
             sign = "<=" if name == "assertLessEqual" else "<"
             left = normalized(segment(lines, child.args[0]) or "")
@@ -1028,9 +1058,12 @@ def read_assertions(
         :data:`TOLERANCE_KEYS` or a third positional ``places`` of
         ``assertAlmostEqual`` (a name bound to a module-level number is shown
         with its value), ``places=7 (default)`` for ``assertAlmostEqual``
-        without either, ``exact`` for the equality assertions, ``bound`` for
-        the order assertions, and ``via NAME: ...`` for an assertion helper of
-        the file (see :func:`helper_tolerance`).
+        without either, ``exact`` for the equality assertions, ``bound<=LIMIT``
+        (with the sign of the assertion and the limit as written) for the order
+        assertions, and ``via NAME: ...`` for an assertion helper of
+        the file, with the tolerance passed in that call (see
+        :func:`helper_tolerance`). The tolerances are pooled over the whole
+        test: every call in the body counts, whichever value it checks.
 
     References:
         No mathematical equation is evaluated.
@@ -1073,7 +1106,11 @@ def read_assertions(
         if name in EXACT_ASSERTIONS:
             tolerances.add("exact")
         elif name in BOUND_ASSERTIONS:
-            tolerances.add("bound")
+            if len(child.args) >= 2:
+                limit = shown(child.args[1])
+                tolerances.add(f"bound{BOUND_SIGNS[name]}{limit}")
+            else:
+                tolerances.add("bound")
         elif name == "assertAlmostEqual":
             if "places" not in keywords and "delta" not in keywords:
                 if len(child.args) >= 3:
@@ -1082,7 +1119,7 @@ def read_assertions(
                     tolerances.add("places=7 (default)")
         elif name not in STANDARD_ASSERTIONS and helpers is not None:
             if name in helpers:
-                tolerances.add(helper_tolerance(helpers[name], lines))
+                tolerances.add(helper_tolerance(helpers[name], lines, child))
             else:
                 tolerances.add(f"via {name}: not defined in the file")
     return assertions, tolerances
@@ -1194,11 +1231,16 @@ def fx_consumers(
         catalogue: ``{id: stored fixture record}``.
 
     Returns:
-        ``{id: [consumer record]}`` over every Python file under ``tests``
-        except the registry test, the files sorted by path. A record has the
+        ``{id: [consumer record]}`` over every ``test_*.py`` file under
+        ``tests`` except the registry test, the files sorted by path. The
+        assertions and tolerances of a record are the union over the whole of
+        each listed test, not only over the statements that check this
+        fixture. A record has the
         file, the tests that name the fixture (directly, or through a class
         that names it in its docstring or in a helper method such as
-        ``setUp``), the scope labels, the assertion names, the tolerances as
+        ``setUp``), the subset of those that name it in their own text
+        (``named_in_body``; the others are attributed through the class), the
+        scope labels, the assertion names, the tolerances as
         written, the value link and the number of stored outputs that a number
         written in a test equals.
 
@@ -1209,8 +1251,12 @@ def fx_consumers(
     result: dict[str, list[dict[str, Any]]] = {}
     for path in sorted((root / "tests").rglob("*.py")):
         relative = path.relative_to(root).as_posix()
+        if relative == "tests/test_oracle_registry.py" or not path.name.startswith(
+            "test_"
+        ):
+            continue
         text = path.read_text(encoding="utf-8")
-        if relative == "tests/test_oracle_registry.py" or not FX_PATTERN.search(text):
+        if not FX_PATTERN.search(text):
             continue
         tree = parse_text(text)
         spans = enclosing_chain(tree)
@@ -1222,7 +1268,7 @@ def fx_consumers(
             for class_name in found["classes"]:
                 wanted |= {n for n in every if n.startswith(class_name + ".")}
         profile = profile_tests(tree, text, wanted, helper_definitions(spans))
-        reads_catalogue = "fixtures.json" in text
+        reads_catalogue = "fixtures.json" in text and relative not in META_TEST_FILES
         strings = (
             {
                 n.value
@@ -1248,6 +1294,7 @@ def fx_consumers(
                 {
                     "file": relative,
                     "tests": tests,
+                    "named_in_body": sorted(found["tests"]),
                     "scopes": sorted(found["scopes"]),
                     "assertions": sorted(
                         {a for n in tests for a in profile[n]["assertions"]}
@@ -1441,7 +1488,10 @@ def fx_identifiers_in_tests(root: Path) -> dict[str, set[str]]:
 
     Returns:
         ``{id: {files}}`` over every Python file under ``tests`` except the
-        registry test (which quotes identifiers to test the checks).
+        registry test (which quotes identifiers to test the checks). Only the
+        hyphenated form is found: a test named ``test_fx_NN_...`` whose text
+        lacks the identifier is not seen (the names are not identifiers, so
+        they cannot be checked against the catalogue).
 
     References:
         No mathematical equation is evaluated.
@@ -1681,7 +1731,10 @@ def check_measurement_entry(
                         "is not defined there any more"
                     )
                 continue
-            value = tolerance.split("=", 1)[1] if "=" in tolerance else ""
+            if tolerance.startswith("bound"):
+                value = tolerance[len("bound") :].lstrip("<>=")
+            else:
+                value = tolerance.split("=", 1)[1] if "=" in tolerance else ""
             value = value.split(" (=")[0]
             if value and "(default)" not in value and value not in body:
                 problems.append(
@@ -2447,10 +2500,14 @@ def render_measurement(section: Mapping[str, Any]) -> list[str]:
         + ". The kind of reference of a fixture is read from the evidence "
         "class that the catalogue records for it; the repository does not "
         "check that class against the source, and a published example is "
-        "only as good as the reading of that source (see the list below the "
+        "only as good as the reading of that source (see the note below the "
         "next table). A test is counted as a consumer when its name, "
         "docstring or body (or the docstring or a helper of its class) names "
-        "the ID; the value link is read from what the test writes.",
+        "the ID; `named_in_body` in the JSON lists the tests that name it in "
+        "their own text, the others come in through their class. The "
+        "assertions and tolerances of a consumer are pooled over the whole of "
+        "each listed test, whichever value an assertion checks; the value "
+        "link is read from what the test writes.",
         "",
         "| Reference kind | Fixtures | Stored file | Literal match "
         "| No literal match |",
@@ -2467,7 +2524,8 @@ def render_measurement(section: Mapping[str, Any]) -> list[str]:
     lines += [
         "",
         "Value links. `stored_file`: the test module reads the catalogue file "
-        "and uses the ID. `literal_match`: a number written in a test (three "
+        "and uses the ID (the catalogue's own structure test is excluded). "
+        "`literal_match`: a number written in a test (three "
         "or more significant digits) equals a stored output rounded to the "
         "digits written. `no_literal_match`: no such number; the stored "
         "outputs are short numbers or text, or the test recomputes them. The "
@@ -2495,12 +2553,8 @@ def render_measurement(section: Mapping[str, Any]) -> list[str]:
         f"{len(unnamed)} of "
         f"{sum(1 for e in fixtures if e['source'])} published examples cite a "
         "location that the entry of `docs/references.md` for its source key "
-        "does not name: "
-        + ", ".join(
-            f"{e['id']} ({e['source']['key']}, {e['source']['location']})"
-            for e in unnamed
-        )
-        + ".",
+        "does not name; the table below marks each of them "
+        '"(not named in the entry)".',
         "",
         "| ID | Kind | Source | Consumer files | Tests | Value link |",
         "|---|---|---|---|---|---|",
@@ -2661,8 +2715,12 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
         "reference entry does not name the cited location, the table above "
         "says so.",
         "- The tolerance of a measurement fixture is the tolerance written in "
-        "the tests that name it (a keyword, a helper default or an equality "
-        "check), not a tolerance derived from the source.",
+        "the tests that name it (a keyword, a positional `places`, the "
+        "tolerance passed to or defaulted by a helper of the test file, the "
+        "`isclose` keywords inside a helper, an equality check, or the limit "
+        "of an order assertion), pooled over each whole test, not a tolerance "
+        "derived from the source. A tolerance in a helper that the file does "
+        "not define is recorded as not resolved.",
         "- Defects of the specification list other than the three above (drop a "
         "failed sample, swap time units, wrong tail, leakage) have no mutation "
         "check yet. The measurement fixtures have one mutation check for each of "
@@ -2832,9 +2890,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     stored = {k: v for k, v in old.items() if k != "mutation_checks"}
     fresh = {k: v for k, v in registry.items()}
-    for entry in stored["entries"]:
-        for record in entry["data_files"]:
-            record.pop("history", None)
+    for record in data_records(stored):
+        record.pop("history", None)
     problems = validate(old, ROOT)
     if stored != fresh:
         problems.append(

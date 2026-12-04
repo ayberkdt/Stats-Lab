@@ -96,17 +96,17 @@ Each known scientific defect is installed in memory (the source tree is not edit
 
 ## Measurement fixtures
 
-The catalogue `docs/research/measurement-roadmap/data/fixtures.json` holds 128 fixtures with the `FX-` prefix (`docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md` lists them). It is produced by `docs/research/measurement-roadmap/tools/compute_fixtures.py` (regenerate with `cd docs/research/measurement-roadmap && python -I tools/compute_fixtures.py .`), which imports `mpmath`, `numpy`, `scipy` and not `probstat`. The catalogue records generator tools/compute_fixtures.py, seed 20261202, numpy 2.2.6, scipy 1.14.1. The kind of reference of a fixture is read from the evidence class that the catalogue records for it; the repository does not check that class against the source, and a published example is only as good as the reading of that source (see the list below the next table). A test is counted as a consumer when its name, docstring or body (or the docstring or a helper of its class) names the ID; the value link is read from what the test writes.
+The catalogue `docs/research/measurement-roadmap/data/fixtures.json` holds 128 fixtures with the `FX-` prefix (`docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md` lists them). It is produced by `docs/research/measurement-roadmap/tools/compute_fixtures.py` (regenerate with `cd docs/research/measurement-roadmap && python -I tools/compute_fixtures.py .`), which imports `mpmath`, `numpy`, `scipy` and not `probstat`. The catalogue records generator tools/compute_fixtures.py, seed 20261202, numpy 2.2.6, scipy 1.14.1. The kind of reference of a fixture is read from the evidence class that the catalogue records for it; the repository does not check that class against the source, and a published example is only as good as the reading of that source (see the note below the next table). A test is counted as a consumer when its name, docstring or body (or the docstring or a helper of its class) names the ID; `named_in_body` in the JSON lists the tests that name it in their own text, the others come in through their class. The assertions and tolerances of a consumer are pooled over the whole of each listed test, whichever value an assertion checks; the value link is read from what the test writes.
 
 | Reference kind | Fixtures | Stored file | Literal match | No literal match |
 |---|---|---|---|---|
-| `closed_form` | 52 | 15 | 32 | 5 |
+| `closed_form` | 52 | 13 | 33 | 6 |
 | `convention` | 2 | 0 | 2 | 0 |
-| `cross_route` | 5 | 2 | 3 | 0 |
+| `cross_route` | 5 | 1 | 4 | 0 |
 | `published_example` | 65 | 14 | 50 | 1 |
 | `secondary_example` | 4 | 0 | 4 | 0 |
 
-Value links. `stored_file`: the test module reads the catalogue file and uses the ID. `literal_match`: a number written in a test (three or more significant digits) equals a stored output rounded to the digits written. `no_literal_match`: no such number; the stored outputs are short numbers or text, or the test recomputes them. The link is a reading of the test text, not a proof that the assertion compares against it.
+Value links. `stored_file`: the test module reads the catalogue file and uses the ID (the catalogue's own structure test is excluded). `literal_match`: a number written in a test (three or more significant digits) equals a stored output rounded to the digits written. `no_literal_match`: no such number; the stored outputs are short numbers or text, or the test recomputes them. The link is a reading of the test text, not a proof that the assertion compares against it.
 
 Stored data files of the catalogue:
 
@@ -118,7 +118,7 @@ Stored data files of the catalogue:
 | `docs/research/measurement-roadmap/data/external/strd/Longley.dat` | `c58ef65a2699826d55f134ddef27d09b9fb6ab4499fdd49a408b4cd5a63dc890` | `tests/test_measurement_interpretation.py`, `benchmarks/measurement.py` |
 | `docs/research/measurement-roadmap/data/external/nist/MPC61.DAT` | `3baf4392a2071afdaef2a6e173ad8b293579b109cc7019cb7062b4c68b98b8fb` | `tests/test_measurement_correlated_scores_nested_depth.py`, `tests/test_measurement_msa_agreement.py`, `benchmarks/measurement.py` |
 
-43 of 65 published examples cite a location that the entry of `docs/references.md` for its source key does not name: FX-03-TN1900-E2 (REF-POSSOLO-2015, Example E2), FX-03-TN1900-E3 (REF-POSSOLO-2015, Example E3), FX-03-GUM-H1 (REF-JCGM-100-2008, H.1), FX-03-JCGM101-GAUGE (REF-JCGM-101-2008, 9.5), FX-03-GUM-ROUNDING (REF-JCGM-100-2008, 7.2.6), FX-03-JCGM102-POLAR (REF-JCGM-102-2011, 9.3), FX-03-GUM5-EX6 (REF-JCGM-GUM-5-2026, Example 6), FX-03-GUM5-EX3 (REF-JCGM-GUM-5-2026, Example 3), FX-03-GUM5-EX14 (REF-JCGM-GUM-5-2026, Example 14), FX-03-GUM5-EX15 (REF-JCGM-GUM-5-2026, Example 15), FX-03-GUM-H2 (REF-JCGM-100-2008, H.2), FX-03-GUM5-EX4 (REF-JCGM-GUM-5-2026, Example 4), FX-03-GUM5-EX8 (REF-JCGM-GUM-5-2026, Example 8), FX-03-GUM5-EX2 (REF-JCGM-GUM-5-2026, Example 2), FX-03-GUM5-EX5 (REF-JCGM-GUM-5-2026, Example 5), FX-05-GUM5-EX11 (REF-JCGM-GUM-5-2026, Example 11), FX-03-JCGM101-MASS (REF-JCGM-101-2008, 9.3), FX-03-GUM-H4 (REF-JCGM-100-2008, H.4), FX-02-GUM-H6 (REF-JCGM-100-2008, H.6), FX-10-TN1900-E20 (REF-POSSOLO-2015, Example E20), FX-05-TN1900-E17 (REF-POSSOLO-2015, Example E17), FX-05-TN1900-E7 (REF-POSSOLO-2015, Example E7), FX-16-TN1900-E14 (REF-POSSOLO-2015, Example E14), FX-13-TN1900-E19 (REF-POSSOLO-2015, Example E19), FX-05-TN1900-E25 (REF-POSSOLO-2015, Example E25), FX-05-TN1900-E27 (REF-POSSOLO-2015, Example E27), FX-03-TN1900-E11 (REF-POSSOLO-2015, Example E11), FX-03-TN1900-E4 (REF-POSSOLO-2015, Example E4), FX-03-TN1900-E26 (REF-POSSOLO-2015, Example E26), FX-03-TN1900-E13 (REF-POSSOLO-2015, Example E13), FX-03-TN1900-E8-E9 (REF-POSSOLO-2015, Examples E8 and E9), FX-03-TN1900-E15 (REF-POSSOLO-2015, Example E15), FX-05-TN1900-E16 (REF-POSSOLO-2015, Example E16), FX-03-JCGM102-ADDITIVE (REF-JCGM-102-2011, 9.2), FX-03-JCGM102-RX (REF-JCGM-102-2011, 9.4), FX-05-TN1900-E18 (REF-POSSOLO-2015, Example E18), FX-05-GUM5-EX9 (REF-JCGM-GUM-5-2026, Example 9), FX-05-GUM5-EX1 (REF-JCGM-GUM-5-2026, Example 1), FX-05-GUM-H3 (REF-JCGM-100-2008, H.3), FX-14-JCGM106 (REF-JCGM-106-2012, worked examples), FX-14-GUM5-EX10 (REF-JCGM-GUM-5-2026, Example 10), FX-13-STRD-LONGLEY (REF-NIST-STRD-LLS, Longley.dat), FX-06-GUM-H5 (REF-JCGM-100-2008, H.5).
+43 of 65 published examples cite a location that the entry of `docs/references.md` for its source key does not name; the table below marks each of them "(not named in the entry)".
 
 | ID | Kind | Source | Consumer files | Tests | Value link |
 |---|---|---|---|---|---|
@@ -128,12 +128,12 @@ Stored data files of the catalogue:
 | FX-03-SQUARE | `closed_form` | - | 1 | 1 | `literal_match` |
 | FX-03-IMPLICIT | `closed_form` | - | 2 | 2 | `no_literal_match` |
 | FX-03-JOINT | `closed_form` | - | 3 | 4 | `literal_match` |
-| FX-03-WS | `closed_form` | - | 2 | 1 | `literal_match` |
+| FX-03-WS | `closed_form` | - | 1 | 1 | `literal_match` |
 | FX-03-TYPEB | `closed_form` | - | 3 | 2 | `literal_match` |
 | FX-03-ROUND | `convention` | - | 1 | 1 | `literal_match` |
 | FX-03-TYPEA-T | `closed_form` | - | 4 | 15 | `literal_match` |
 | FX-03-KRAGTEN | `closed_form` | - | 1 | 1 | `literal_match` |
-| FX-03-TN1900-E2 | `published_example` | REF-POSSOLO-2015, Example E2 (not named in the entry) | 2 | 1 | `literal_match` |
+| FX-03-TN1900-E2 | `published_example` | REF-POSSOLO-2015, Example E2 (not named in the entry) | 1 | 1 | `literal_match` |
 | FX-03-TN1900-E3 | `published_example` | REF-POSSOLO-2015, Example E3 (not named in the entry) | 1 | 1 | `literal_match` |
 | FX-03-GUM-H1 | `published_example` | REF-JCGM-100-2008, H.1 (not named in the entry) | 1 | 2 | `literal_match` |
 | FX-03-JCGM101-GAUGE | `published_example` | REF-JCGM-101-2008, 9.5 (not named in the entry) | 1 | 3 | `literal_match` |
@@ -193,14 +193,14 @@ Stored data files of the catalogue:
 | FX-05-INVERSE | `closed_form` | - | 6 | 8 | `stored_file` |
 | FX-05-FIELLER | `closed_form` | - | 2 | 4 | `literal_match` |
 | FX-05-LOD-NORMAL | `closed_form` | - | 2 | 1 | `literal_match` |
-| FX-05-LOD-POISSON | `closed_form` | - | 3 | 3 | `stored_file` |
+| FX-05-LOD-POISSON | `closed_form` | - | 3 | 3 | `literal_match` |
 | FX-05-GUM5-EX9 | `published_example` | REF-JCGM-GUM-5-2026, Example 9 (not named in the entry) | 1 | 6 | `stored_file` |
 | FX-05-GUM5-EX1 | `published_example` | REF-JCGM-GUM-5-2026, Example 1 (not named in the entry) | 1 | 6 | `literal_match` |
 | FX-05-GUM5-EX13 | `published_example` | REF-JCGM-GUM-5-2026, Example 13 | 1 | 2 | `literal_match` |
 | FX-05-GUM-H3 | `published_example` | REF-JCGM-100-2008, H.3 (not named in the entry) | 3 | 11 | `literal_match` |
-| FX-06-GRR-BALANCED | `cross_route` | - | 7 | 28 | `stored_file` |
+| FX-06-GRR-BALANCED | `cross_route` | - | 7 | 28 | `literal_match` |
 | FX-06-ICC-SF1979 | `secondary_example` | - | 2 | 8 | `literal_match` |
-| FX-06-KAPPA | `cross_route` | - | 3 | 6 | `literal_match` |
+| FX-06-KAPPA | `cross_route` | - | 2 | 6 | `literal_match` |
 | FX-06-FLEISS | `secondary_example` | - | 1 | 3 | `literal_match` |
 | FX-06-KRIPPENDORFF | `secondary_example` | - | 1 | 4 | `literal_match` |
 | FX-06-CCC-BIAS | `closed_form` | - | 2 | 2 | `literal_match` |
@@ -219,7 +219,7 @@ Stored data files of the catalogue:
 | FX-08-TOST-POWER | `closed_form` | - | 1 | 1 | `literal_match` |
 | FX-08-NIST-SAMPLESIZE | `published_example` | REF-NIST-SEMATECH-SAMPLE-SIZE, sections 7.2.2.2 and 7.2.4.2 | 1 | 3 | `literal_match` |
 | FX-09-INTERP-COV | `closed_form` | - | 3 | 5 | `stored_file` |
-| FX-09-PAIRWISE-NONPSD | `closed_form` | - | 4 | 4 | `stored_file` |
+| FX-09-PAIRWISE-NONPSD | `closed_form` | - | 4 | 4 | `no_literal_match` |
 | FX-10-DFT | `closed_form` | - | 3 | 11 | `literal_match` |
 | FX-10-PSD-WHITE | `closed_form` | - | 5 | 9 | `stored_file` |
 | FX-10-ALLAN-WHITE | `closed_form` | - | 4 | 6 | `literal_match` |
@@ -254,6 +254,6 @@ Stored data files of the catalogue:
 ## What this does not cover
 
 - The measurement fixtures are registered with the kind of reference that the catalogue records and with the tests that name them, but no check compares a published value with its source: where the reference entry does not name the cited location, the table above says so.
-- The tolerance of a measurement fixture is the tolerance written in the tests that name it (a keyword, a helper default or an equality check), not a tolerance derived from the source.
+- The tolerance of a measurement fixture is the tolerance written in the tests that name it (a keyword, a positional `places`, the tolerance passed to or defaulted by a helper of the test file, the `isclose` keywords inside a helper, an equality check, or the limit of an order assertion), pooled over each whole test, not a tolerance derived from the source. A tolerance in a helper that the file does not define is recorded as not resolved.
 - Defects of the specification list other than the three above (drop a failed sample, swap time units, wrong tail, leakage) have no mutation check yet. The measurement fixtures have one mutation check for each of three kinds of reference (published example, closed form, cross route), not one for each fixture; no check exists for the secondary example and convention kinds.
 - No acceptance or stored-data fixture is tagged `published_reference`: the code does not record the read level of a published source for any of them.
