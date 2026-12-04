@@ -1062,6 +1062,8 @@ class LBFGSReviewRegressionTests(unittest.TestCase):
 
     def test_label_does_not_depend_on_the_scale_of_f(self):
         """Scaling ``f`` by ``1e-3, 1, 1e3`` (tolerance scaled) keeps the label."""
+        # The tolerance 1e-12 k is below the gradient the rounding of exp allows;
+        # at 1e-8 k one platform's libm reached it for k = 1e3.
         c = (0.5, 2.0, 7.0, 0.1)
         labels = []
         for k in (1e-3, 1.0, 1e3):
@@ -1075,7 +1077,7 @@ class LBFGSReviewRegressionTests(unittest.TestCase):
                 return [k * (math.exp(v) - ci) for v, ci in zip(x, c, strict=True)]
 
             r = minimize_lbfgs(
-                f, g, [1.0, -1.0, 0.0, 2.0], memory=3, gradient_tolerance=1e-8 * k
+                f, g, [1.0, -1.0, 0.0, 2.0], memory=3, gradient_tolerance=1e-12 * k
             )
             self.assertFalse(r.converged)
             labels.append(r.stop_reason)

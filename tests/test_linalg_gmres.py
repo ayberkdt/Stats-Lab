@@ -355,7 +355,9 @@ class RestartTests(unittest.TestCase):
         rhs = [math.sin(i) for i in range(15)]
         first = gmres(matrix, rhs, restart=4, tolerance=1e-10)
         second = gmres(matrix, rhs, restart=4, tolerance=1e-10)
-        self.assertEqual(first, second)
+        # NaN-valued diagnostics make dataclass equality fail on Python 3.13,
+        # which compares field by field; the repr is exact for every float.
+        self.assertEqual(repr(first), repr(second))
 
     def test_two_cycles_equal_a_restart_from_the_first(self):
         """A cycle is a function of the iterate and the true residual only."""
@@ -373,7 +375,7 @@ class RestartTests(unittest.TestCase):
         matrix = convection_diffusion(6)
         rhs = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
         self.assertEqual(
-            gmres(matrix, rhs, restart=6), gmres(matrix, rhs, restart=None)
+            repr(gmres(matrix, rhs, restart=6)), repr(gmres(matrix, rhs, restart=None))
         )
 
     def test_short_restart_converges_on_a_well_conditioned_problem(self):
