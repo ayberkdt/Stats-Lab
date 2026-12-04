@@ -430,6 +430,7 @@ class Mi06FixtureTests(unittest.TestCase):
             "start": ((2, 3), (1, 1, 2), (0, 2), (1.0, 2.0)),
             "decreasing": ((2, 3), (0, 2, 1), (0, 2), (1.0, 2.0)),
             "end": ((2, 3), (0, 1, 3), (0, 2), (1.0, 2.0)),
+            "overshoot": ((2, 3), (0, 5, 3), (0, 1, 2), (1.0, 2.0, 3.0)),
             "short end": ((2, 3), (0, 1, 1), (0, 2), (1.0, 2.0)),
             "lengths": ((2, 3), (0, 1, 2), (0, 2), (1.0,)),
             "range": ((2, 3), (0, 1, 2), (0, 3), (1.0, 2.0)),
@@ -813,6 +814,18 @@ class OperationTests(unittest.TestCase):
             from_triplets((3, 3), MI_06_TRIPLETS, format="csc"),
         )
 
+    def test_products_add_in_increasing_index_order(self) -> None:
+        """Sums run left to right from 0.0 (a compensated sum would give 1.0)."""
+        row = from_triplets((1, 3), [(0, 0, 1e16), (0, 1, 1.0), (0, 2, -1e16)])
+        ones = (1.0, 1.0, 1.0)
+        # plain IEEE additions written out here: ((0 + 1e16) + 1) - 1e16
+        self.assertEqual(row.matvec(ones), (((0.0 + 1e16) + 1.0) + -1e16,))
+        self.assertEqual(row.matvec(ones), (0.0,))
+        for matrix in (row.transpose(), row.transpose().to_csc()):
+            self.assertEqual(matrix.rmatvec(ones), (0.0,))  # scatter, row order
+            self.assertEqual(matrix.to_csc().rmatvec(ones), (0.0,))
+        self.assertEqual(row.to_csc().matvec(ones), (0.0,))
+
     def test_diagonal_and_rectangular_diagonal(self) -> None:
         """The diagonal has length ``min(m, n)`` with zeros for missing entries."""
         for matrix in self.matrices:
@@ -973,6 +986,10 @@ class OperationTests(unittest.TestCase):
             self.assertIn(report.worst_position, {(0, 1), (1, 0)})
             self.assertTrue(sparse_symmetry_report(general, tolerance=0.25).symmetric)
             self.assertFalse(sparse_symmetry_report(general, tolerance=0.2).symmetric)
+            within = sparse_symmetry_report(general, tolerance=0.5)
+            self.assertTrue(within.symmetric)  # within tolerance ...
+            self.assertEqual(within.max_asymmetry, 1.0)
+            self.assertIn(within.worst_position, {(0, 1), (1, 0)})  # ... still reported
             one_sided = from_triplets((2, 2), [(0, 1, 5.0), (0, 0, 1.0)], format=fmt)  # type: ignore[arg-type]
             report = one_sided.symmetry_report()
             self.assertFalse(report.pattern_symmetric)
@@ -1109,8 +1126,22 @@ class PoissonFixtureTests(unittest.TestCase):
             self.assertEqual(matrix.nnz, 5 * k * k - 4 * k)
         self.assertEqual(matrix.diagonal()[:3], (4.0, 4.0, 4.0))
 
-    def test_no_dense_guard_at_ten_thousand_and_a_hundred_thousand(self) -> None:
-        """At n = 1e4 and 1e5 nothing dense is built and storage is linear."""
+    def test_no_dense_guard_at_ten_thousand(self) -> None:
+        """At n = 1e4 nothing dense is built and storage is linear."""
+        n = 10**4
+        with forbid_dense():
+            matrix = sparse_poisson_1d(n)
+            result = conjugate_gradient(matrix, [1.0] * n, max_iterations=5)
+            matrix.rmatvec([1.0] * n)
+            matrix.transpose()
+        self.assertEqual(matrix.nnz, 3 * n - 2)
+        self.assertGreaterEqual(result.counts.forward, 5)
+        # about 240 bytes per row here; a dense n x n float matrix needs 8 n^2
+        self.assertLess(structural_bytes(matrix), 1000 * n)
+
+    @unittest.skipUnless(SLOW, "slow tier")
+    def test_slow_no_dense_guard_at_a_hundred_thousand(self) -> None:
+        """At n = 1e4 and 1e5 nothing dense is built; storage grows linearly."""
         sizes: dict[int, int] = {}
         for n in (10**4, 10**5):
             with forbid_dense():

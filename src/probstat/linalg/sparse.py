@@ -449,6 +449,12 @@ class _CompressedMatrix:
         for k in range(major_size):
             if pointer[k + 1] < pointer[k]:
                 raise ValueError(f"indptr decreases at position {k + 1}")
+            if pointer[k + 1] > len(index):
+                raise ValueError(
+                    f"indptr[{k + 1}] = {pointer[k + 1]} exceeds the number of "
+                    f"stored entries {len(index)}"
+                )
+        for k in range(major_size):
             previous = -1
             for position in range(pointer[k], pointer[k + 1]):
                 current = index[position]
@@ -1308,7 +1314,9 @@ class SparseSymmetryReport:
         relative_asymmetry: ``max_asymmetry / max_abs_entry`` (``0.0`` for the
             zero matrix, ``inf`` if only the denominator vanishes).
         worst_position: ``(row, column)`` of the first largest gap (one of its
-            two mirrored positions), ``None`` when the matrix is symmetric.
+            two mirrored positions). It is reported whenever any asymmetry
+            exists, also when it is within ``tolerance``; ``None`` only when
+            ``max_asymmetry`` is zero (or the matrix is not square).
         tolerance: The tolerance used.
 
     References:
@@ -1944,7 +1952,8 @@ def sparse_poisson_1d(size: int, *, scale: float = 1.0) -> CSRMatrix:
     """Return the Dirichlet Poisson stencil ``scale * tridiag(-1, 2, -1)``.
 
     The matrix has ``3 n - 2`` stored entries, and the vector
-    ``v_k = sin(j k pi / (n + 1))`` is an eigenvector for the eigenvalue
+    ``v_k = sin(j k pi / (n + 1))``, ``k = 1, ..., n`` (stored at the
+    0-based index ``k - 1``), is an eigenvector for the eigenvalue
     ``scale (2 - 2 cos(j pi / (n + 1)))``, ``j = 1, ..., n``
     [EQ-LINALG-SPARSE-004].
 
