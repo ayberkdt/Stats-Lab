@@ -4,8 +4,10 @@
 itself has underflowed (``log S`` of an exponential law at ``x = 1000`` is
 ``-1000``, while ``S`` is below the smallest subnormal number). The generic
 ``log_cdf`` and ``log_sf`` of the families take the logarithm of ``cdf`` or
-``sf``; below :data:`LOG_TAIL_SWITCH` that value has lost its digits, so the
-family's ``_log_cdf_deep`` and ``_log_sf_deep`` hooks (see
+``sf``. At or above :data:`LOG_TAIL_SWITCH` (``1e-314``, a subnormal number)
+the old value is returned bit for bit. Below it the value has lost its digits
+(one bit at ``5e-324``), so the family's
+``_log_cdf_deep`` and ``_log_sf_deep`` hooks (see
 :mod:`probstat.distributions._base`) call the functions of this module
 instead. Every function here works with logarithms from start to end, so no
 intermediate quantity underflows.
@@ -46,8 +48,23 @@ from ._special import (
     log_gamma_kernel,
 )
 
-LOG_TAIL_SWITCH = 1e-280
-"""Probability below which the log-space route replaces ``log(cdf)``."""
+LOG_TAIL_SWITCH = 1e-314
+"""Probability below which the log-space route replaces ``log(cdf)``.
+
+At or above it the old value ``log(cdf)`` is returned bit for bit. The value
+lies in the subnormal range (the smallest normal double is
+2.2250738585072014e-308), where doubles are spaced by ``4.9e-324``, so ``log``
+of a probability ``p`` carries an absolute error of at most ``2.5e-324/p``:
+2.5e-15 at ``1e-309``, 2.5e-12 at ``1e-312`` and 2.5e-10 at the switch, and
+the old value is ``-inf`` below ``5e-324``. Measured against 50-digit
+references, the log-space route is at least as accurate as the old value
+everywhere below ``1e-314`` (61 of 61 count-law points and every Student t
+point tried). Between ``1e-314`` and ``1e-312`` it was worse at 12 of 140
+count-law points (by up to 2.8 digits, for the incomplete beta function with a
+huge shape and its argument near one) and for Student's ``t`` with
+``nu >= 1e7`` (up to 190 units in the last place), so the old value is kept
+there; the switch is not at the smallest normal double for that reason.
+"""
 
 
 def log1pexp(t: float) -> float:

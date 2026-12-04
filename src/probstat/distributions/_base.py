@@ -355,7 +355,7 @@ class ContinuousDistribution:
 
         Args:
             x: Finite real point, not an autodiff variable.
-            value: The family's ``cdf(x)``, below ``1e-280`` (possibly zero).
+            value: The family's ``cdf(x)``, below ``LOG_TAIL_SWITCH`` (possibly zero).
 
         Returns:
             ``log F(x)``.
@@ -377,7 +377,7 @@ class ContinuousDistribution:
 
         Args:
             x: Finite real point, not an autodiff variable.
-            value: The family's ``sf(x)``, below ``1e-280`` (possibly zero).
+            value: The family's ``sf(x)``, below ``LOG_TAIL_SWITCH`` (possibly zero).
 
         Returns:
             ``log S(x)``.
@@ -607,7 +607,7 @@ class DiscreteDistribution:
 
         Args:
             x: Finite real point, not an autodiff variable.
-            value: The family's ``cdf(x)``, below ``1e-280`` (possibly zero).
+            value: The family's ``cdf(x)``, below ``LOG_TAIL_SWITCH`` (possibly zero).
 
         Returns:
             ``log F(x)``.
@@ -629,7 +629,7 @@ class DiscreteDistribution:
 
         Args:
             x: Finite real point, not an autodiff variable.
-            value: The family's ``sf(x)``, below ``1e-280`` (possibly zero).
+            value: The family's ``sf(x)``, below ``LOG_TAIL_SWITCH`` (possibly zero).
 
         Returns:
             ``log S(x)``.

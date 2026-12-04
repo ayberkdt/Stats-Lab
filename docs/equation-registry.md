@@ -11772,7 +11772,7 @@ for `log S(x)`.
 
 - Domain: any univariate law with `cdf` and `sf`; accuracy limited by the
   smaller tail's own accuracy (underflow below `1e-308` unless overridden);
-  below `1e-280` the family's log-space hook of [EQ-DIST-BASE-006] runs
+  below `1e-314` the family's log-space hook of [EQ-DIST-BASE-006] runs
   instead.
 - Meaning: default `log_cdf` and `log_sf`.
 - Code: `distributions.ContinuousDistribution`,
@@ -14588,8 +14588,8 @@ subnormal).
 
 ### EQ-DIST-BASE-006 — Log tails below the switch probability
 
-For a finite argument `x` with `F(x) < 1e-280` (or `S(x) < 1e-280`) the
-logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
+For a finite argument `x` with `F(x) < 1e-314` (or `S(x) < 1e-314`), a
+subnormal number, the logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
 `log(F(x))`. With `H` the cumulative hazard, `log S = -H(x)` and
 `log F = log(-expm1(-H))`, which is `log H` when `H < exp(-700)`; `log H` is
 formed directly (exponential `log(rate x)`, Weibull `k (log x - log scale)`,
@@ -14604,9 +14604,12 @@ through the normal law.
 
 - Domain: the argument is finite and not an automatic-differentiation
   variable; otherwise the generic code runs unchanged, and so it does for
-  every probability at or above the switch (outputs there are bit-identical to
-  `log(cdf)` and `log(sf)`).
-- Meaning: below the switch `cdf` or `sf` has lost digits to underflow while
+  every probability at or above the switch, 1e-314 (outputs there are
+  bit-identical to the previous `log(cdf)` and `log(sf)`; the switch is not at
+  1e-280 or at the smallest normal double because the log-space route was
+  measured worse than the old value above 1e-314, see ADR-0352).
+- Meaning: below the switch `cdf` or `sf` has lost digits (it is subnormal or
+  zero) while
   its logarithm is an ordinary double; each family returns that logarithm
   without forming the probability. The default hook is `safe_log` of the
   probability, so a family without a log-space formula keeps its old values.

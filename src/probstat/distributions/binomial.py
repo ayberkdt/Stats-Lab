@@ -225,13 +225,13 @@ class Binomial(DiscreteDistribution):
         """Return ``log F(x)`` from the incomplete function of the identity below.
 
         ``F(k) = I_(1-p)(n-k, k+1)``, the regularized incomplete beta function.
-        Used where ``cdf`` is below ``1e-280``. If the
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. If the
         routine does not converge or the point is not in the tail it
         handles, the old value ``safe_log(value)`` is returned.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` below the support.
@@ -259,12 +259,12 @@ class Binomial(DiscreteDistribution):
         """Return ``log S(x)`` from the incomplete function of the identity below.
 
         ``S(k) = I_p(k+1, n-k)``, the regularized incomplete beta function.
-        Used where ``sf`` is below ``1e-280``; otherwise as
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH``; otherwise as
         :meth:`_log_cdf_deep`.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``; ``-inf`` at the top of the support.

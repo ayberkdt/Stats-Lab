@@ -143,15 +143,15 @@ class Cauchy(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the asymptotic form of the lower tail.
 
-        Where ``cdf`` is below ``1e-280`` the standardized distance is above
-        ``1e279`` and ``F = 1/(pi |z|)`` to double precision. The logarithm
+        Where ``cdf`` is below ``LOG_TAIL_SWITCH`` the standardized distance is above
+        ``1e307`` and ``F = 1/(pi |z|)`` to double precision. The logarithm
         ``-log(pi) - log|x - loc| + log(scale)`` is formed from the two
         logarithms, so ``|z|`` may overflow (a scale near ``1e-300``). The
         distance ``loc - x`` itself must be a double.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -175,7 +175,7 @@ class Cauchy(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

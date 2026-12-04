@@ -229,8 +229,8 @@ from that mapping as well as from SciPy, so none of it is a claim about SciPy.
 ## After the log-space repair (ADR-0352)
 
 `log_cdf` and `log_sf` take the logarithm of the probability as before while
-it is at least 1e-280, and below that evaluate the logarithm without forming
-the probability. All 103 shortfalls above now meet their declared minimums.
+it is at least 1e-314 (a subnormal number, chosen by measurement, ADR-0352),
+and below that evaluate the logarithm without forming the probability. All 103 shortfalls above now meet their declared minimums.
 The generator was extended with ten more families (Rayleigh, Gumbel, logistic,
 Cauchy, chi-square, F, generalized Pareto, Pareto, geometric, negative
 binomial; two regimes each for the continuous laws and three each for the two

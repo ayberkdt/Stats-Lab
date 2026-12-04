@@ -283,12 +283,12 @@ class Beta(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log I_x(alpha, beta)`` from the log-space continued fraction.
 
-        Used where ``cdf`` is below ``1e-280``; see
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``; see
         :func:`~probstat.distributions._log_tails.log_beta_tail`.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -314,12 +314,12 @@ class Beta(ContinuousDistribution):
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log I_(1-x)(beta, alpha)`` from the log-space continued fraction.
 
-        Used where ``sf`` is below ``1e-280``; see
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH``; see
         :func:`~probstat.distributions._log_tails.log_beta_tail`.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

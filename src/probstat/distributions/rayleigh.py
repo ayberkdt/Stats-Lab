@@ -152,13 +152,13 @@ class Rayleigh(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-h))`` as ``log h`` for ``h = x^2/(2 s^2)``.
 
-        Used where ``cdf`` is below ``1e-280``. The cumulative hazard ``h``
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. The cumulative hazard ``h``
         may underflow while ``log h = 2 (log x - log s) - log 2`` does not.
         ``log_sf`` is already ``-h`` and needs no deep route.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
