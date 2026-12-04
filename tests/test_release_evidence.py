@@ -21,6 +21,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -148,17 +149,29 @@ def all_strings(value: object) -> list[str]:
     return []
 
 
-def leaked_strings(value: object, private: list[str]) -> list[str]:
+def leaked_strings(
+    value: object, private: list[str], names: Sequence[str] = ()
+) -> list[str]:
     """Return strings that contain a private text or a Windows drive path.
 
     The strings are the decoded values, so a path whose backslashes the JSON
-    text escapes is still found.
+    text escapes is still found. ``private`` holds paths, matched anywhere in
+    a string. ``names`` holds a user or host name, which may be an ordinary
+    word ("runner" on a CI machine), so it counts only as the whole string, a
+    path component or the part on either side of an ``@``.
     """
     drive = re.compile(r"[A-Za-z]:[\\/]")
+    patterns = [
+        re.compile(r"(?:^|[\\/@])" + re.escape(name) + r"(?:$|[\\/@])")
+        for name in names
+        if name
+    ]
     return [
         text
         for text in all_strings(value)
-        if drive.search(text) or any(item and item in text for item in private)
+        if drive.search(text)
+        or any(item and item in text for item in private)
+        or any(pattern.search(text) for pattern in patterns)
     ]
 
 
@@ -1069,17 +1082,15 @@ class ManifestTests(unittest.TestCase):
             user = getpass.getuser()
         except (KeyError, OSError):
             user = ""
-        private = [
-            item
-            for item in (user, platform.node(), str(ROOT), ROOT.as_posix())
-            if len(item) >= 5
-        ]
+        private = [str(ROOT), ROOT.as_posix()]
+        names = [item for item in (user, platform.node()) if len(item) >= 5]
         # Decoded strings, not the JSON text: ``render_json`` escapes ``\``, so
         # a Windows path in the file would not match its plain spelling.
-        self.assertEqual(leaked_strings(self.manifest, private), [])
+        self.assertEqual(leaked_strings(self.manifest, private, names), [])
         markdown = EVIDENCE.render_markdown(self.manifest)
         for item in private:
             self.assertNotIn(item, markdown)
+        self.assertEqual(leaked_strings(markdown.splitlines(), [], names), [])
         self.assertIsNone(re.search(r"[A-Za-z]:[\\/]", markdown))
 
     def test_the_leak_check_finds_a_windows_path(self) -> None:
@@ -1092,6 +1103,20 @@ class ManifestTests(unittest.TestCase):
             leaked_strings({"c": "x/home/me/y"}, ["/home/me"]), ["x/home/me/y"]
         )
         self.assertEqual(leaked_strings({"c": "clean"}, ["/home/me"]), [])
+
+    def test_the_leak_check_matches_a_name_only_as_a_component(self) -> None:
+        """A user name that is an ordinary word is found only where it names.
+
+        The CI user is called ``runner``; a sentence about what a test runner
+        collects must not count as a leak, while the name as a whole value, a
+        path component or either side of ``@`` must.
+        """
+        names = ["runner"]
+        prose = "the number of cases a runner collects"
+        self.assertEqual(leaked_strings({"c": prose}, [], names), [])
+        self.assertEqual(leaked_strings({"c": "runners"}, [], names), [])
+        for text in ("runner", "/home/runner/work", "C\\Users\\runner", "runner@box"):
+            self.assertEqual(leaked_strings({"c": text}, [], names), [text])
 
     def test_package_version(self) -> None:
         """The version equals the line in ``pyproject.toml`` read here."""

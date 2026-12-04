@@ -1,0 +1,13 @@
+# Not exercised in this repository: the proofs were checked with check.sh against an
+# existing Mathlib v4.33.1 build. `lake build` should work with this file but downloads
+# Mathlib and its cache.
+name = "StatsLabFormal"
+defaultTargets = ["StatsLabFormal"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "StatsLabFormal"
