@@ -99,6 +99,7 @@ from .finite_differences import (
     central_jacobian,
     forward_gradient,
 )
+from .interior_point import minimize_interior_point
 from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
 from .manifolds import (
     EuclideanSpace,
@@ -115,6 +116,20 @@ from .manifolds import (
 )
 from .multistart import multi_start
 from .nelder_mead import minimize_nelder_mead
+from .nlp import (
+    BarrierRecord,
+    ConstraintBlock,
+    DerivativeCheck,
+    EvaluationCounts,
+    InfeasibilityCertificate,
+    NLPDiagnostics,
+    NLPEvaluationError,
+    NLPKKTResidual,
+    NLPResult,
+    NonlinearProblem,
+    check_problem_derivatives,
+    nlp_kkt_residual,
+)
 from .nonlinear_least_squares import gauss_newton_covariance, least_squares
 from .operator_least_squares import (
     OperatorLeastSquaresResult,
@@ -267,6 +282,19 @@ __all__ = [
     "minimize_lbfgs",
     "minimize_nelder_mead",
     "multi_start",
+    "BarrierRecord",
+    "ConstraintBlock",
+    "DerivativeCheck",
+    "EvaluationCounts",
+    "InfeasibilityCertificate",
+    "NLPDiagnostics",
+    "NLPEvaluationError",
+    "NLPKKTResidual",
+    "NLPResult",
+    "NonlinearProblem",
+    "check_problem_derivatives",
+    "minimize_interior_point",
+    "nlp_kkt_residual",
     "EqualityQPResult",
     "KKTResidual",
     "kkt_residual",
