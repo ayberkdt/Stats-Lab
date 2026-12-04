@@ -42,7 +42,7 @@ from probstat.filtering import (
     dual_matrix_derivatives,
     dual_vector_derivatives,
 )
-from probstat.numerics import AutodiffUnsupportedError, Dual
+from probstat.numerics import AutodiffUnsupportedError, Dual, admath
 
 Rows = list[list[object]]
 LOG_TWO_PI = math.log(2.0 * math.pi)
@@ -282,12 +282,12 @@ def gauss(sigma: Rows, rhs: list[object]) -> tuple[list[object], object]:
 Build = Callable[[Sequence[object]], tuple[Rows, Rows, Rows, Rows, list[object], Rows]]
 
 
-def dense_exact(
+def dense_parts(
     build: Build,
     theta: Sequence[float],
     data: Sequence[Sequence[float] | None],
-) -> tuple[float, list[float]]:
-    """Return the log-likelihood and the exact score of the stacked Gaussian.
+) -> tuple[Rows, list[object], list[object]]:
+    """Return the stacked covariance, mean and residual with exact derivatives.
 
     Args:
         build: Parameters to ``(F, Q, H, R, m_0, P_0)``.
@@ -295,12 +295,11 @@ def dense_exact(
         data: One observation or ``None`` per step.
 
     Returns:
-        ``log N(y; mu, Sigma)`` and its gradient.
+        ``Sigma``, ``mu`` and ``y - mu`` of the observed steps, as pairs.
 
     References:
-        [EQ-FILT-KF-004], [EQ-FILT-KF-006]. The Gaussian density of the stacked
-        readings and the product rule through ``log det`` and the quadratic
-        form.
+        [EQ-FILT-KF-004], [EQ-FILT-KF-006]. The mean ``H F^t m_0`` and the
+        covariance ``H F^(t-s) V_s H' + R delta`` of the stacked readings.
 
     """
     f, q, h, r, m0, p0 = build(seed(theta))
@@ -332,11 +331,39 @@ def dense_exact(
                 for j in range(m):
                     sigma[a * m + i][b * m + j] = src[i][j]
     resid: list[object] = []
+    mu: list[object] = []
     for t in observed:
         mean = mm(mm(h, powers[t]), [[x] for x in m0])
         row = data[t - 1]
         assert row is not None
+        mu.extend(FDual.lift(mean[i][0], len(theta)) for i in range(m))
         resid.extend(Fraction(y) - mean[i][0] for i, y in enumerate(row))  # type: ignore[operator]
+    return sigma, mu, resid
+
+
+def dense_exact(
+    build: Build,
+    theta: Sequence[float],
+    data: Sequence[Sequence[float] | None],
+) -> tuple[float, list[float]]:
+    """Return the log-likelihood and the exact score of the stacked Gaussian.
+
+    Args:
+        build: Parameters to ``(F, Q, H, R, m_0, P_0)``.
+        theta: Parameter values (floats, taken as exact rationals).
+        data: One observation or ``None`` per step.
+
+    Returns:
+        ``log N(y; mu, Sigma)`` and its gradient.
+
+    References:
+        [EQ-FILT-KF-004], [EQ-FILT-KF-006]. The Gaussian density of the stacked
+        readings and the product rule through ``log det`` and the quadratic
+        form.
+
+    """
+    sigma, _, resid = dense_parts(build, theta, data)
+    size = len(sigma)
     z, det = gauss(sigma, resid)
     quad: object = 0
     for a, b in zip(resid, z, strict=True):
@@ -348,6 +375,70 @@ def dense_exact(
         for dd, dq in zip(det.d, quad.d, strict=True)
     ]
     return value, score
+
+
+def dense_information(
+    build: Build,
+    theta: Sequence[float],
+    data: Sequence[Sequence[float] | None],
+) -> list[list[float]]:
+    """Return the Fisher information of the stacked Gaussian.
+
+    ``I_ij = mu_i' Sigma^-1 mu_j + 1/2 tr(Sigma^-1 Sigma_i Sigma^-1 Sigma_j)``
+    with the derivatives of ``mu`` and ``Sigma`` exact fractions.
+
+    Args:
+        build: Parameters to ``(F, Q, H, R, m_0, P_0)``.
+        theta: Parameter values.
+        data: One observation or ``None`` per step (the values are unused).
+
+    Returns:
+        The ``p`` by ``p`` information.
+
+    References:
+        [EQ-MEAS-DES-091]. The information of a Gaussian vector with
+        parameter-dependent mean and covariance.
+
+    """
+    sigma, mu, _ = dense_parts(build, theta, data)
+    size = len(sigma)
+    p = len(theta)
+    values = [[FDual.lift(x, p).v for x in row] for row in sigma]
+    columns = [
+        gauss(values, [Fraction(1 if i == j else 0) for i in range(size)])[0]
+        for j in range(size)
+    ]
+    inverse = [[columns[j][i] for j in range(size)] for i in range(size)]
+    d_sigma = [
+        [[FDual.lift(sigma[r][c], p).d[i] for c in range(size)] for r in range(size)]
+        for i in range(p)
+    ]
+    d_mu = [[FDual.lift(x, p).d[i] for x in mu] for i in range(p)]
+    zero = Fraction(0)
+    left = [mm(inverse, d_sigma[i]) for i in range(p)]  # type: ignore[arg-type]
+    out = []
+    for i in range(p):
+        row = []
+        for j in range(p):
+            quad = sum(
+                (
+                    d_mu[i][r] * inverse[r][c] * d_mu[j][c]
+                    for r in range(size)
+                    for c in range(size)
+                ),
+                zero,
+            )
+            trace = sum(
+                (
+                    left[i][r][c] * left[j][c][r]
+                    for r in range(size)
+                    for c in range(size)
+                ),
+                zero,
+            )
+            row.append(float(quad + trace / 2))
+        out.append(row)
+    return out
 
 
 def build_a(t: Sequence[object]) -> tuple[Rows, Rows, Rows, Rows, list[object], Rows]:
@@ -422,6 +513,11 @@ CASES = {
         build_b,
         (0.9, 0.7, 0.4, 0.6, 0.8, 0.3, 0.5),
         [[0.5], None, [1.1], None, [0.2]],
+    ),
+    "D": (
+        build_b,
+        (0.9, 0.7, 0.4, 0.6, 0.8, 0.3, 0.5),
+        [None, [0.5], [1.1], [0.7], None],
     ),
     "C": (
         build_c,
@@ -565,6 +661,28 @@ class DenseOracleTests(unittest.TestCase):
                 for va, vb in zip(a.initial_mean, b.initial_mean, strict=True):
                     for x, y in zip(va, vb, strict=True):
                         self.assertAlmostEqual(x, y, delta=1e-8)
+
+
+class DenseInformationTests(unittest.TestCase):
+    """The expected information against the stacked Gaussian with exact derivatives."""
+
+    def test_information_matches_dense_to_1e10(self) -> None:
+        """Parameters in ``H`` and ``P_0`` (case B) and gaps at steps 1 and 5 (D).
+
+        References:
+            [EQ-MEAS-DES-091].
+
+        """
+        for name, (build, theta, data) in CASES.items():
+            with self.subTest(case=name):
+                observed = tuple(t + 1 for t, row in enumerate(data) if row is not None)
+                ref = dense_information(build, theta, data)
+                got = model_of(build, len(theta), dual=True).information(
+                    theta, len(data), observed
+                )
+                for ra, rb in zip(got, ref, strict=True):
+                    for x, y in zip(ra, rb, strict=True):
+                        self.assertAlmostEqual(x, y, delta=1e-10 * (1 + abs(y)))
 
 
 class ExactScalarTests(unittest.TestCase):
@@ -967,6 +1085,104 @@ class RefusalTests(unittest.TestCase):
             model.information((1.0,), 3, (3,))
 
 
+class OverflowAndCallCountTests(unittest.TestCase):
+    """Overflow with a step number, and the model-function call counts."""
+
+    def test_infinite_minus_infinite_names_the_step(self) -> None:
+        """An overflow that gives ``inf - inf`` in the log-density names the step.
+
+        References:
+            [EQ-FILT-KF-004].
+
+        """
+        model = StateSpaceObservationModel(
+            [[1e200, -1e200], [1e200, 1e200]],
+            [[0.0, 0.0], [0.0, 0.0]],
+            lambda t: [[t[0]]],
+            [[1.0, -1.0]],
+            [0.0, 0.0],
+            [[1.0, 0.0], [0.0, 1.0]],
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "at step 1"):
+            model.score((1.0,), [[0.2]])
+
+    def test_call_counts_equal_the_base(self) -> None:
+        """Central differences call each model function 10 times per ``score``.
+
+        The counts (10, 10, 10 for ``score`` and ``information``; 1 for
+        ``log_likelihood``) were measured on commit dea6915b, before the shape
+        checks existed.
+
+        References:
+            [EQ-MEAS-DES-090].
+
+        """
+        calls = {"f": 0, "m": 0, "h": 0}
+
+        def transition(t: Sequence[float]) -> list[list[float]]:
+            """Return ``F`` and count the call.
+
+            Args:
+                t: Parameters.
+
+            Returns:
+                The matrix.
+
+            References:
+                [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+            """
+            calls["f"] += 1
+            return [[t[0]]]
+
+        def mean(t: Sequence[float]) -> list[float]:
+            """Return ``m_0`` and count the call.
+
+            Args:
+                t: Parameters.
+
+            Returns:
+                The vector.
+
+            References:
+                [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+            """
+            calls["m"] += 1
+            return [t[1]]
+
+        def observation(t: Sequence[float]) -> list[list[float]]:
+            """Return ``H`` and count the call.
+
+            Args:
+                t: Parameters.
+
+            Returns:
+                The matrix.
+
+            References:
+                [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+            """
+            calls["h"] += 1
+            return [[1.0 + t[1]]]
+
+        model = StateSpaceObservationModel(
+            transition, [[0.3]], [[0.5]], observation, mean, [[1.0]], 2
+        )
+        model.score((0.8, 0.2), [[0.1], None, [0.3]])
+        self.assertEqual(calls, {"f": 10, "m": 10, "h": 10})
+        for key in calls:
+            calls[key] = 0
+        model.information((0.8, 0.2), 3)
+        self.assertEqual(calls, {"f": 10, "m": 10, "h": 10})
+        for key in calls:
+            calls[key] = 0
+        model.log_likelihood((0.8, 0.2), [[0.1]])
+        self.assertEqual(calls, {"f": 1, "m": 1, "h": 1})
+
+
 class DualCallableTests(unittest.TestCase):
     """The dual-number derivative callables."""
 
@@ -985,6 +1201,40 @@ class DualCallableTests(unittest.TestCase):
         self.assertEqual(got[1], ((3.0, 0.0), (10.0, 0.0)))
         vec = dual_vector_derivatives(lambda t: [t[0] + t[1], 4.0], 2)
         self.assertEqual(vec((1.0, 2.0)), ((1.0, 0.0), (1.0, 0.0)))
+
+    def test_transcendental_functions_match_central_differences(self) -> None:
+        """``exp``, ``log`` and ``tanh`` through the adapter, to 1e-8.
+
+        References:
+            [EQ-FILT-KF-006].
+
+        """
+
+        def fun(t: Sequence[float]) -> list[list[float]]:
+            """Return a matrix of transcendental functions of two parameters.
+
+            Args:
+                t: Parameters.
+
+            Returns:
+                A 1 by 3 matrix.
+
+            References:
+                [EQ-FILT-KF-006]. No mathematical equation is evaluated.
+
+            """
+            return [[admath.exp(t[0] * t[1]), admath.log(t[1]), admath.tanh(t[0])]]
+
+        theta = (0.4, 1.3)
+        got = dual_matrix_derivatives(fun, 2)(theta)
+        for i in range(2):
+            h = 1e-6
+            up = list(theta)
+            down = list(theta)
+            up[i] += h
+            down[i] -= h
+            for c, (a, b) in enumerate(zip(fun(up)[0], fun(down)[0], strict=True)):
+                self.assertAlmostEqual(got[i][0][c], (a - b) / (2 * h), delta=1e-8)
 
     def test_refusals(self) -> None:
         """Nested duals, ``math`` calls, ragged rows, non-finite values, sizes.

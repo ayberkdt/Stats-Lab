@@ -26,7 +26,7 @@ Common pitfalls:
 Layer: ``filtering`` (6); it uses the public dual numbers of
 :mod:`probstat.numerics`.
 
-Guide: docs/foundations/measurement-and-calibration.md
+Guide: docs/foundations/engineering-infrastructure.md
 
 References:
     [REF-GRIEWANK-WALTHER-2008, Chapter 3].

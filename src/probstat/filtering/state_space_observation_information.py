@@ -164,6 +164,34 @@ def _check_shapes(
             raise ValueError(f"{name} derivative {i} must have shape {rows} by {cols}")
 
 
+def _check_derivatives(der: ModelDerivatives, model: LinearGaussianStateSpace) -> None:
+    """Require every derivative to have the shape of its model object.
+
+    The shapes are read from the model already evaluated at the parameter, so
+    no model function is called again.
+
+    Args:
+        der: Derivatives of the six objects.
+        model: Model at the same parameter value.
+
+    Raises:
+        ValueError: If a derivative matrix or vector has another shape.
+
+    References:
+        [EQ-MEAS-DES-090]. No mathematical equation is evaluated.
+
+    """
+    n = model.state_dimension
+    m = model.observation_dimension
+    _check_shapes(der.transition, n, n, "transition")
+    _check_shapes(der.process_covariance, n, n, "process_covariance")
+    _check_shapes(der.observation_covariance, m, m, "observation_covariance")
+    _check_shapes(der.observation_matrix, m, n, "observation_matrix")
+    _check_shapes(der.initial_covariance, n, n, "initial_covariance")
+    if any(len(v) != n for v in der.initial_mean):
+        raise ValueError(f"initial_mean derivative must have length {n}")
+
+
 def _run_filter(
     model: LinearGaussianStateSpace, data: Sequence[Observation]
 ) -> KalmanFilterResult:
@@ -178,7 +206,8 @@ def _run_filter(
 
     Raises:
         ValueError: If the data are invalid, or, naming the one-based step,
-            if an innovation covariance is not positive definite.
+            if an innovation covariance is not positive definite or
+            overflows (a non-finite sum in the log-density).
 
     References:
         [EQ-FILT-KF-004]. No mathematical equation is evaluated.
@@ -187,13 +216,13 @@ def _run_filter(
     try:
         return kalman_filter(model, data)
     except ValueError as error:
-        if "positive definite" not in str(error):
+        if not any(key in str(error) for key in ("positive definite", "fsum")):
             raise
         for count in range(1, len(data) + 1):
             try:
                 kalman_filter(model, data[:count])
             except ValueError as inner:
-                if "positive definite" in str(inner):
+                if any(key in str(inner) for key in ("positive definite", "fsum")):
                     raise ValueError(
                         "innovation covariance is not positive definite "
                         f"at step {count}"
@@ -419,8 +448,6 @@ class StateSpaceObservationModel:
             mats = tuple(as_matrix(m, name=f"{name} derivative") for m in exact(theta))
             if len(mats) != self.n_parameters:
                 raise ValueError("one derivative matrix per parameter is needed")
-        value = as_matrix(spec(theta), name=name)
-        _check_shapes(mats, len(value), len(value[0]), name)
         return mats
 
     def at(self, theta: Sequence[float]) -> LinearGaussianStateSpace:
@@ -487,9 +514,6 @@ class StateSpaceObservationModel:
             )
             if len(d_mean) != self.n_parameters:
                 raise ValueError("one derivative vector per parameter is needed")
-            size = len(as_vector(self.initial_mean(point), name="initial_mean"))
-            if any(len(v) != size for v in d_mean):
-                raise ValueError(f"initial_mean derivative must have length {size}")
         return ModelDerivatives(
             self._matrix_derivatives(
                 self.transition, self.transition_derivatives, point, "transition"
@@ -544,6 +568,7 @@ class StateSpaceObservationModel:
         """
         ss = self.at(theta)
         der = self.derivatives(theta)
+        _check_derivatives(der, ss)
         n = ss.state_dimension
         p = self.n_parameters
         h = ss.observation_matrix
