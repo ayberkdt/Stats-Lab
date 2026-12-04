@@ -134,6 +134,42 @@ def _question_rows(path: Path, header: str) -> int:
     return rows
 
 
+def exact_counts(root: Path = ROOT) -> dict[str, int]:
+    """Count tests, equation records, references, ADRs and top-level packages.
+
+    These are the exact numbers behind the floors of
+    :func:`repository_counts`; the release evidence manifest records them
+    unrounded.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        ``tests`` (see :func:`count_tests`), ``equations`` (``### EQ-``
+        headings of the equation registry), ``references`` (``## REF-``
+        headings of the bibliography), ``adrs`` (files ``docs/adr/ADR-*.md``)
+        and ``packages`` (top-level directories of ``src/probstat`` that hold
+        an ``__init__.py``).
+
+    References:
+        [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
+
+    """
+    registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
+    bibliography = (root / "docs" / "references.md").read_text(encoding="utf-8")
+    return {
+        "tests": count_tests(root),
+        "equations": len(re.findall(r"^### EQ-", registry, flags=re.MULTILINE)),
+        "references": len(re.findall(r"^## REF-", bibliography, flags=re.MULTILINE)),
+        "adrs": len(list((root / "docs" / "adr").glob("ADR-*.md"))),
+        "packages": sum(
+            1
+            for path in (root / "src" / "probstat").iterdir()
+            if path.is_dir() and (path / "__init__.py").exists()
+        ),
+    }
+
+
 def repository_counts(root: Path = ROOT) -> dict[str, Any]:
     """Read the verification counts shown on the deck from the repository.
 
@@ -150,16 +186,9 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
         [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
 
     """
-    registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
-    bibliography = (root / "docs" / "references.md").read_text(encoding="utf-8")
-    equations = len(re.findall(r"^### EQ-", registry, flags=re.MULTILINE))
-    references = len(re.findall(r"^## REF-", bibliography, flags=re.MULTILINE))
-    adrs = len(list((root / "docs" / "adr").glob("ADR-*.md")))
-    packages = sum(
-        1
-        for path in (root / "src" / "probstat").iterdir()
-        if path.is_dir() and (path / "__init__.py").exists()
-    )
+    exact = exact_counts(root)
+    equations, references = exact["equations"], exact["references"]
+    adrs, packages = exact["adrs"], exact["packages"]
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     dependencies = re.search(
         r"^dependencies = \[(.*?)\]", pyproject, flags=re.MULTILINE | re.DOTALL
@@ -181,7 +210,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
     return {
         "licence": licence.group(1) if licence else "",
         "figure_text_floor_pt": float(floor.group(1)) if floor else 0.0,
-        "tests_floor": _floor(count_tests(root), FLOORS["tests"]),
+        "tests_floor": _floor(exact["tests"], FLOORS["tests"]),
         "equations_floor": _floor(equations, FLOORS["equations"]),
         "references_floor": _floor(references, FLOORS["references"]),
         "adrs_floor": _floor(adrs, FLOORS["adrs"]),
