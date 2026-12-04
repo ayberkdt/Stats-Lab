@@ -17,10 +17,13 @@ expected value comes from the code under test.
 
 from __future__ import annotations
 
+import ast
+import collections
 import copy
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -86,9 +89,8 @@ class StoredRegistryTest(unittest.TestCase):
         rebuilt = gen.build_registry(ROOT)
         stored = copy.deepcopy(STORED)
         stored.pop("mutation_checks")
-        for entry in stored["entries"]:
-            for record in entry["data_files"]:
-                record.pop("history", None)
+        for record in gen.data_records(stored):
+            record.pop("history", None)
         changed = gen.diff_registries(stored, rebuilt)
         self.assertEqual(changed, [], "run " + gen.COMMAND)
         self.assertEqual(rebuilt, stored)
@@ -287,8 +289,10 @@ class DetectionTest(unittest.TestCase):
             "from": "from probstat.linalg import cholesky\n",
             "nested": "def f():\n    from probstat import design\n    return design\n",
             "relative": "from . import sibling\n",
-            "dynamic": "import importlib\nm = importlib.import_module('x')\n",
-            "builtin": "m = __import__('x')\n",
+            "dynamic": "import importlib\nm = importlib.import_module(name)\n",
+            "builtin": "m = __import__(name)\n",
+            "dynamic probstat": "m = __import__('probstat.linalg')\n",
+            "relative name": "import importlib\nm = importlib.import_module('.x')\n",
             "string": "NAME = 'probstat.linalg'\n",
         }
         for label, source in variants.items():
@@ -304,6 +308,16 @@ class DetectionTest(unittest.TestCase):
         self.assertEqual(
             self._producer_problems("# uses probstat only in this comment\n", False), []
         )
+
+    def test_a_dynamic_import_of_a_literal_name_is_a_third_party_import(self) -> None:
+        """``__import__("scipy")`` is read as that module, not as a hidden import."""
+        source = "version = __import__('scipy').__version__\n"
+        problems = self._producer_problems(source, False)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("imports scipy", problems[0])
+        self.assertNotIn("imports probstat", problems[0])
+        stdlib = "m = __import__('json')\n"
+        self.assertEqual(self._producer_problems(stdlib, False), [])
 
     def test_real_independent_producers_do_not_import_probstat(self) -> None:
         """The producers the registry declares independent really are."""
@@ -395,6 +409,27 @@ class MutationTest(unittest.TestCase):
                     if t not in outcome["failed"]
                 ]
                 self.assertEqual(missing, [])
+
+    def test_each_kind_of_measurement_reference_has_a_caught_mutation(self) -> None:
+        """A published, a closed-form and a cross-route fixture each have one."""
+        kinds = {e["id"]: e["reference_kind"] for e in SECTION["fixtures"]}
+        stored = [m for m in STORED["mutation_checks"] if "fixture" in m]
+        self.assertEqual(
+            sorted(m["reference_kind"] for m in stored),
+            ["closed_form", "cross_route", "published_example"],
+        )
+        for mutation in stored:
+            self.assertEqual(kinds[mutation["fixture"]], mutation["reference_kind"])
+            self.assertTrue(mutation["caught"], mutation["key"])
+            self.assertEqual(mutation["control_failed"], [])
+            self.assertTrue(
+                any(
+                    mutation["fixture"].lower().replace("-", "_") in test
+                    or "kappa" in test
+                    for test in mutation["required_failing_tests"]
+                ),
+                mutation["key"],
+            )
 
     def test_the_mutation_leaves_no_trace(self) -> None:
         """After a mutation the library behaves as before."""
@@ -554,6 +589,432 @@ class FollowUpDetectionTest(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         self.assertTrue(lines[0].startswith("AF-05: consumers differ"))
         self.assertIn("tests/test_new.py", lines[0])
+
+
+#: Evidence class of the catalogue to the kind of reference registered.
+KIND_OF_CLASS = {
+    "published_value_reproduced": "published_example",
+    "analytic": "closed_form",
+    "independent_numeric": "cross_route",
+    "secondary_example": "secondary_example",
+    "convention": "convention",
+}
+FX_ID = re.compile(r"FX-\d\d-[A-Z0-9]+(?:-[A-Z0-9]+)*")
+CATALOGUE = (
+    ROOT / "docs" / "research" / "measurement-roadmap" / "data" / "fixtures.json"
+)
+META = gen.metadata(ROOT)
+SECTION = STORED["measurement_fixtures"]
+
+
+def _fx_entry(identifier: str) -> dict[str, Any]:
+    """Return a deep copy of one stored measurement fixture record.
+
+    Args:
+        identifier: Fixture ID.
+
+    Returns:
+        The copy.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    for entry in SECTION["fixtures"]:
+        if entry["id"] == identifier:
+            return copy.deepcopy(entry)
+    raise KeyError(identifier)
+
+
+def _test_names(path: Path) -> set[str]:
+    """List the ``test_*`` functions and methods of a file by syntax tree.
+
+    Args:
+        path: Python file.
+
+    Returns:
+        Names as ``Class.method`` or ``function``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    names: set[str] = set()
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+            names.add(node.name)
+        elif isinstance(node, ast.ClassDef):
+            names.update(
+                f"{node.name}.{item.name}"
+                for item in node.body
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test_")
+            )
+    return names
+
+
+class MeasurementFixtureTest(unittest.TestCase):
+    """The ``FX-`` fixtures are registered with a reference kind and consumers."""
+
+    catalogue: dict[str, Any]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Load the stored catalogue once.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        cls.catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+
+    def test_every_catalogue_fixture_is_registered_once_in_order(self) -> None:
+        """The registry lists exactly the 128 catalogue fixtures."""
+        ids = [f["id"] for f in self.catalogue["fixtures"]]
+        self.assertEqual(len(ids), 128)
+        self.assertEqual([e["id"] for e in SECTION["fixtures"]], ids)
+        self.assertEqual(SECTION["catalogue"]["counts"]["fixtures"], 128)
+
+    def test_reference_kinds_follow_the_catalogue_evidence_classes(self) -> None:
+        """Counts by kind equal counts by evidence class, read from the catalogue."""
+        by_class = collections.Counter(
+            f["evidence"] for f in self.catalogue["fixtures"]
+        )
+        by_kind = collections.Counter(e["reference_kind"] for e in SECTION["fixtures"])
+        self.assertEqual(
+            by_kind,
+            collections.Counter({KIND_OF_CLASS[k]: n for k, n in by_class.items()}),
+        )
+        self.assertEqual(
+            dict(by_kind),
+            {
+                "published_example": 65,
+                "closed_form": 52,
+                "cross_route": 5,
+                "secondary_example": 4,
+                "convention": 2,
+            },
+        )
+        for record, entry in zip(
+            self.catalogue["fixtures"], SECTION["fixtures"], strict=True
+        ):
+            self.assertEqual(entry["reference_kind"], KIND_OF_CLASS[record["evidence"]])
+            self.assertEqual(
+                entry["printed_value_discrepancy"], "source_discrepancy" in record
+            )
+
+    def test_every_fx_identifier_in_the_tests_is_registered(self) -> None:
+        """A new unregistered ``FX-`` identifier in a test fails this check."""
+        found: dict[str, set[str]] = {}
+        for path in sorted((ROOT / "tests").rglob("*.py")):
+            if path.name == "test_oracle_registry.py":
+                continue
+            for identifier in FX_ID.findall(path.read_text(encoding="utf-8")):
+                found.setdefault(identifier, set()).add(path.name)
+        registered = {e["id"] for e in SECTION["fixtures"]}
+        self.assertEqual(sorted(set(found) - registered), [])
+        self.assertEqual(sorted(registered - set(found)), [])
+        self.assertEqual(gen.fx_identifiers_in_tests(ROOT), found_by_path(found))
+
+    def test_each_consumer_file_exists_and_each_listed_test_names_the_fixture(
+        self,
+    ) -> None:
+        """Consumers are real files whose listed tests exist and name the ID."""
+        names: dict[str, set[str]] = {}
+        for entry in SECTION["fixtures"]:
+            self.assertTrue(any(c["tests"] for c in entry["consumers"]), entry["id"])
+            for consumer in entry["consumers"]:
+                path = ROOT / consumer["file"]
+                self.assertTrue(path.is_file(), consumer["file"])
+                text = path.read_text(encoding="utf-8")
+                self.assertIn(entry["id"], text)
+                if consumer["file"] not in names:
+                    names[consumer["file"]] = _test_names(path)
+                self.assertLessEqual(set(consumer["tests"]), names[consumer["file"]])
+                self.assertEqual(consumer["tests"], sorted(consumer["tests"]))
+
+    def test_each_reference_kind_is_valid_and_published_ones_have_a_source(
+        self,
+    ) -> None:
+        """Only a published example has a source; its key is a references entry."""
+        references = (ROOT / "docs" / "references.md").read_text(encoding="utf-8")
+        keys = set(re.findall(r"^## (REF-[A-Z0-9-]+)\s*$", references, re.MULTILINE))
+        for entry in SECTION["fixtures"]:
+            self.assertIn(entry["reference_kind"], set(KIND_OF_CLASS.values()))
+            published = entry["reference_kind"] == "published_example"
+            self.assertEqual(entry["source"] is not None, published, entry["id"])
+            if published:
+                self.assertIn(entry["source"]["key"], keys, entry["id"])
+                self.assertTrue(entry["source"]["location"], entry["id"])
+
+    def test_sources_of_chosen_published_fixtures(self) -> None:
+        """Key, location and whether the entry names the location."""
+        e2 = _fx_entry("FX-03-TN1900-E2")["source"]
+        self.assertEqual(
+            (e2["key"], e2["location"]), ("REF-POSSOLO-2015", "Example E2")
+        )
+        self.assertFalse(e2["location_named_in_reference_entry"])
+        e21 = _fx_entry("FX-06-TN1900-E21")["source"]
+        self.assertTrue(e21["location_named_in_reference_entry"])
+        h1 = _fx_entry("FX-03-GUM-H1")["source"]
+        self.assertEqual((h1["key"], h1["location"]), ("REF-JCGM-100-2008", "H.1"))
+        longley = _fx_entry("FX-13-STRD-LONGLEY")
+        self.assertFalse(longley["source"]["location_named_in_reference_entry"])
+        norris = _fx_entry("FX-05-STRD-NORRIS")
+        self.assertTrue(norris["source"]["location_named_in_reference_entry"])
+        self.assertEqual([Path(p).name for p in norris["data_files"]], ["Norris.dat"])
+        self.assertIsNone(_fx_entry("FX-03-TYPEB")["source"])
+
+    def test_a_published_value_is_tied_to_a_stored_output_by_a_literal(self) -> None:
+        """Chosen fixtures: the number a test writes is the stored output."""
+        stored = {f["id"]: f for f in self.catalogue["fixtures"]}
+        entry = _fx_entry("FX-03-GUM-H1")
+        self.assertEqual(entry["consumers"][0]["value_link"], "literal_match")
+        self.assertEqual(stored["FX-03-GUM-H1"]["outputs"]["u_d_nm"], 9.664)
+        text = (ROOT / entry["consumers"][0]["file"]).read_text(encoding="utf-8")
+        self.assertIn('"9.664"', text)
+        self.assertIn("via assertStored", " ".join(entry["consumers"][0]["tolerances"]))
+        link = {e["id"]: gen.best_value_link(e) for e in SECTION["fixtures"]}
+        self.assertEqual(
+            set(link.values()), {"stored_file", "literal_match", "no_literal_match"}
+        )
+        self.assertEqual(link["FX-03-IMPLICIT"], "no_literal_match")
+
+    def test_the_catalogue_digests_equal_hashlib_digests(self) -> None:
+        """File digests and per-fixture digests are recomputed here."""
+        data = CATALOGUE.read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(
+            SECTION["catalogue"]["sha256_lf"], hashlib.sha256(data).hexdigest()
+        )
+        for record, entry in zip(
+            self.catalogue["fixtures"], SECTION["fixtures"], strict=True
+        ):
+            text = json.dumps(record, sort_keys=True, separators=(",", ":"))
+            self.assertEqual(
+                entry["catalogue_digest"],
+                hashlib.sha256(text.encode("ascii")).hexdigest(),
+                entry["id"],
+            )
+        for item in SECTION["external_files"]:
+            raw = (ROOT / item["path"]).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(item["sha256_lf"], hashlib.sha256(raw).hexdigest())
+
+    def test_the_roadmap_table_agrees_with_the_registry(self) -> None:
+        """The generated catalogue table lists the registered fixtures and counts."""
+        text = (
+            ROOT / "docs" / "research" / "measurement-roadmap" / "20_ORACLE_FIXTURES.md"
+        ).read_text(encoding="utf-8")
+        heading = re.search(r"Table 20\.1\. (\d+) of (\d+) fixtures pass", text)
+        assert heading is not None
+        self.assertEqual(heading.groups(), ("128", "128"))
+        rows = re.findall(r"^\| (FX-[^ |]+) \|", text, re.MULTILINE)
+        self.assertEqual(rows, [e["id"] for e in SECTION["fixtures"]])
+        counts = re.search(r"Evidence classes: ([^\n]+?)\. Full inputs", text)
+        assert counts is not None
+        listed = {
+            name: int(number)
+            for number, name in re.findall(r"(\d+) (\w+)", counts.group(1))
+        }
+        by_kind = collections.Counter(e["reference_kind"] for e in SECTION["fixtures"])
+        self.assertEqual(
+            {KIND_OF_CLASS[name]: n for name, n in listed.items()}, dict(by_kind)
+        )
+
+    def test_the_producer_is_independent_of_probstat(self) -> None:
+        """The catalogue generator imports no ``probstat`` (syntax tree)."""
+        producer = SECTION["producer"]
+        self.assertIs(producer["imports_probstat"], False)
+        self.assertEqual(
+            producer["found_third_party_imports"], ["mpmath", "numpy", "scipy"]
+        )
+        self.assertEqual(
+            gen.check_producer(ROOT, {"id": "FX-catalogue", "producer": producer}), []
+        )
+        tree = ast.parse((ROOT / producer["file"]).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                self.assertNotEqual((node.module or "").split(".")[0], "probstat")
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    self.assertNotEqual(alias.name.split(".")[0], "probstat")
+
+
+def found_by_path(found: dict[str, set[str]]) -> dict[str, set[str]]:
+    """Return ``found`` with each file name expanded to its repository path.
+
+    Args:
+        found: ``{id: {file name}}``.
+
+    Returns:
+        ``{id: {tests/...}}`` (names are unique within ``tests``).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    paths = {
+        p.name: p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").rglob("*.py")
+    }
+    return {i: {paths[n] for n in names} for i, names in found.items()}
+
+
+class MeasurementDetectionTest(unittest.TestCase):
+    """Each measurement check fails on the broken registration it is meant to catch."""
+
+    def _problems(self, entry: dict[str, Any]) -> list[str]:
+        """Run the per-fixture check on a modified record.
+
+        Args:
+            entry: A record, possibly corrupted.
+
+        Returns:
+            The problems reported.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        problems: list[str] = gen.check_measurement_entry(
+            ROOT, entry, META.MEASUREMENT, "published_example"
+        )
+        return problems
+
+    def test_an_unregistered_identifier_in_a_test_is_reported(self) -> None:
+        """A new ``FX-`` ID in a test file names the catalogue and the command."""
+        registered = [e["id"] for e in SECTION["fixtures"]]
+        used = {"FX-99-NEW-CHECK": {"tests/test_x.py"}, registered[0]: {"tests/y.py"}}
+        problems = gen.unregistered_fx_problems(used, registered, META.MEASUREMENT)
+        self.assertEqual(len(problems), 1)
+        for text in (
+            "FX-99-NEW-CHECK",
+            "tests/test_x.py",
+            "fixtures.json",
+            gen.COMMAND,
+        ):
+            self.assertIn(text, problems[0])
+
+    def test_dropping_a_fixture_from_the_registry_is_reported(self) -> None:
+        """A catalogue fixture that is not registered is found, and so is its use."""
+        registry = copy.deepcopy(STORED)
+        dropped = registry["measurement_fixtures"]["fixtures"].pop(5)["id"]
+        problems = gen.check_measurement(ROOT, registry, META.MEASUREMENT)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(all(dropped in p for p in problems))
+
+    def test_a_published_example_needs_a_source_and_others_have_none(self) -> None:
+        """The source rule holds in both directions."""
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["source"] = None
+        self.assertEqual(len(self._problems(entry)), 1)
+        entry = _fx_entry("FX-03-TYPEB")
+        entry["source"] = _fx_entry("FX-03-GUM-H1")["source"]
+        self.assertEqual(len(self._problems(entry)), 1)
+        entry = _fx_entry("FX-03-TYPEB")
+        entry["reference_kind"] = "recalled"
+        self.assertEqual(len(self._problems(entry)), 1)
+
+    def test_a_missing_reference_key_or_a_stale_location_text_is_reported(self) -> None:
+        """The source key must be in references.md and the named text still there."""
+        entry = _fx_entry("FX-06-TN1900-E21")
+        entry["source"]["key"] = "REF-NO-SUCH-SOURCE"
+        self.assertIn("not in docs/references.md", self._problems(entry)[0])
+        entry = _fx_entry("FX-06-TN1900-E21")
+        entry["source"]["named_token"] = "E99 (no such example"
+        self.assertIn("no longer contains", self._problems(entry)[0])
+
+    def test_a_fixture_no_test_names_is_reported(self) -> None:
+        """Without a test that names it the fixture is reported."""
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"] = []
+        self.assertIn("no test names", self._problems(entry)[0])
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"][0]["tests"] = []
+        self.assertEqual(len(self._problems(entry)), 1)
+
+    def test_a_missing_consumer_file_or_test_is_reported(self) -> None:
+        """A deleted file and a deleted test are found, not raised."""
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"][0]["file"] = "tests/test_no_such_file.py"
+        self.assertIn("is missing", self._problems(entry)[0])
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"][0]["tests"].append("Missing.test_gone")
+        self.assertIn("has no test Missing.test_gone", self._problems(entry)[0])
+
+    def test_a_stale_tolerance_is_reported(self) -> None:
+        """A tolerance text that the tests no longer hold is found."""
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"][0]["tolerances"].append("delta=1e-99")
+        self.assertIn("1e-99", self._problems(entry)[0])
+        entry = _fx_entry("FX-03-GUM-H1")
+        entry["consumers"][0]["tolerances"].append("via assertNowhere: not resolved")
+        self.assertIn("assertNowhere", self._problems(entry)[0])
+
+    def test_a_changed_catalogue_record_or_file_needs_a_reason(self) -> None:
+        """A changed per-fixture digest or file digest is reported, and refused."""
+        registry = copy.deepcopy(STORED)
+        registry["measurement_fixtures"]["fixtures"][3]["catalogue_digest"] = "0" * 64
+        registry["measurement_fixtures"]["external_files"][0]["sha256_lf"] = "1" * 64
+        problems = gen.check_measurement(ROOT, registry, META.MEASUREMENT)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("--reason", problems[0])
+        self.assertIn("Norris.dat", problems[1])
+        old = copy.deepcopy(STORED)
+        old["measurement_fixtures"]["catalogue"]["sha256_lf"] = "2" * 64
+        new = copy.deepcopy(STORED)
+        new.pop("mutation_checks")
+        with self.assertRaises(SystemExit):
+            gen.carry_history(new, old, None)
+        changed = gen.carry_history(new, old, "regenerated")
+        self.assertEqual(changed, [SECTION["catalogue"]["path"]])
+        self.assertEqual(
+            new["measurement_fixtures"]["catalogue"]["history"],
+            [{"sha256_lf": "2" * 64, "reason": "regenerated"}],
+        )
+
+    def test_an_unregistered_external_data_file_is_reported(self) -> None:
+        """A new file under the external data folder needs a registration."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            external = root / META.MEASUREMENT["external_directory"] / "strd"
+            external.mkdir(parents=True)
+            registered = SECTION["external_files"][0]["path"]
+            (root / registered).write_bytes(b"data")
+            (external / "New.dat").write_bytes(b"data")
+            problems = gen.check_external_files(root, SECTION, META.MEASUREMENT)
+        self.assertEqual(len(problems), 1)
+        for text in ("New.dat", "external_files", gen.COMMAND):
+            self.assertIn(text, problems[0])
+
+    def test_a_producer_that_imports_probstat_or_an_unlisted_module_fails(self) -> None:
+        """The measurement producer gets the same import checks as the others."""
+        producer = copy.deepcopy(SECTION["producer"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "gen.py").write_text("import probstat\nimport numpy\n", "utf-8")
+            producer["file"] = "gen.py"
+            problems = gen.check_producer(root, {"id": "FX", "producer": producer})
+            self.assertIn("imports probstat", problems[0])
+            (root / "gen.py").write_text("import numpy\nimport pandas\n", "utf-8")
+            problems = gen.check_producer(root, {"id": "FX", "producer": producer})
+            self.assertIn("pandas", problems[0])
+
+    def test_the_difference_report_names_the_changed_fixture(self) -> None:
+        """A changed record, a new fixture and a changed file are listed."""
+        fresh = copy.deepcopy(SECTION)
+        fresh["fixtures"][2]["consumers"][0]["tests"].append("X.test_new")
+        fresh["fixtures"].pop()
+        fresh["external_files"][1]["sha256_lf"] = "3" * 64
+        lines = gen.diff_measurement(SECTION, fresh)
+        self.assertEqual(
+            lines,
+            [
+                "measurement data file "
+                + SECTION["external_files"][1]["path"]
+                + " differs",
+                SECTION["fixtures"][2]["id"] + ": differs in consumers",
+                SECTION["fixtures"][-1]["id"] + ": measurement fixture is gone",
+            ],
+        )
+        self.assertEqual(gen.diff_measurement(SECTION, SECTION), [])
 
 
 if __name__ == "__main__":

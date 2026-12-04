@@ -90,9 +90,170 @@ Each known scientific defect is installed in memory (the source tree is not edit
 | flip the sign of an adjoint (reverse-mode vector-Jacobian product) | numerics.value_and_vjp returns -product | `test_derivative_products` | yes |
 | diagonalize a shared covariance (dense) | SourceGraph.covariance keeps only its diagonal | `test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest`, `test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest` | yes |
 | diagonalize a shared covariance (structured) | source_graph_covariance folds the shared factor into the diagonal | `test_engineering_acceptance_fixtures.Af02SharedCalibrationCovarianceTest`, `test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest` | yes |
+| double the Welch-Satterthwaite effective degrees of freedom (FX-03-WS, `closed_form`) | welch_satterthwaite returns effective_dof * 2 | `test_uq_gum.InputEvaluationTests.test_fx_03_ws_effective_degrees_of_freedom` | yes |
+| divide the experimental standard deviation by n instead of sqrt(n) (FX-03-TN1900-E2, `published_example`) | type_a_evaluation returns u_mean = s / n | `test_uq_gum_examples.BudgetExampleTests.test_fx_03_tn1900_e2_type_a_and_walsh_interval` | yes |
+| exchange linear and quadratic weights in weighted kappa (FX-06-KAPPA, `cross_route`) | cohen_kappa swaps weights 'linear' and 'quadratic' | `test_measurement_reliability.KappaTests` | yes |
+
+## Measurement fixtures
+
+The catalogue `docs/research/measurement-roadmap/data/fixtures.json` holds 128 fixtures with the `FX-` prefix (`docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md` lists them). It is produced by `docs/research/measurement-roadmap/tools/compute_fixtures.py` (regenerate with `cd docs/research/measurement-roadmap && python -I tools/compute_fixtures.py .`), which imports `mpmath`, `numpy`, `scipy` and not `probstat`. The catalogue records generator tools/compute_fixtures.py, seed 20261202, numpy 2.2.6, scipy 1.14.1. The kind of reference of a fixture is read from the evidence class that the catalogue records for it; the repository does not check that class against the source, and a published example is only as good as the reading of that source (see the list below the next table). A test is counted as a consumer when its name, docstring or body (or the docstring or a helper of its class) names the ID; the value link is read from what the test writes.
+
+| Reference kind | Fixtures | Stored file | Literal match | No literal match |
+|---|---|---|---|---|
+| `closed_form` | 52 | 15 | 32 | 5 |
+| `convention` | 2 | 0 | 2 | 0 |
+| `cross_route` | 5 | 2 | 3 | 0 |
+| `published_example` | 65 | 14 | 50 | 1 |
+| `secondary_example` | 4 | 0 | 4 | 0 |
+
+Value links. `stored_file`: the test module reads the catalogue file and uses the ID. `literal_match`: a number written in a test (three or more significant digits) equals a stored output rounded to the digits written. `no_literal_match`: no such number; the stored outputs are short numbers or text, or the test recomputes them. The link is a reading of the test text, not a proof that the assertion compares against it.
+
+Stored data files of the catalogue:
+
+| File | SHA-256 (CRLF to LF) | Named in |
+|---|---|---|
+| `docs/research/measurement-roadmap/data/fixtures.json` | `a85cc1adfc010463bd33aa4bbfd14a8ed9ef47f0b509b3506e4e2944a421f0da` | `tests/test_design_crossover.py`, `tests/test_design_measurement_research.py`, `tests/test_design_split_plot_kr.py`, `tests/test_imu_attitude_measurement_lab.py`, `tests/test_measurement_attitude_interpolation.py`, `tests/test_measurement_attitude_second_order.py`, `tests/test_measurement_attitude_squad.py`, `tests/test_measurement_attitude_trajectory.py`, `tests/test_measurement_calibration_examples.py`, `tests/test_measurement_calibration_gain_extended.py`, `tests/test_measurement_dynamic_calibration.py`, `tests/test_measurement_fixture_coverage.py`, `tests/test_measurement_inference_vector.py`, `tests/test_measurement_leap_rotations.py`, `tests/test_measurement_meta_heterogeneity.py`, `tests/test_measurement_posix_time_zone.py`, `tests/test_measurement_protocols.py`, `tests/test_measurement_reference_calibration_lab.py`, `tests/test_measurement_research_estimators_covariance.py`, `tests/test_measurement_rotation_uncertainty.py`, `tests/test_measurement_structural_chain.py`, `tests/test_measurement_time_frames.py`, `tests/test_measurement_traceability_labs.py`, `tests/test_oracle_registry.py`, `tests/test_remote_sensing_measurement_lab.py`, `tests/test_structural_modal_measurement_lab.py`, `tests/test_workflow_laboratory_runs.py`, `benchmarks/measurement.py` |
+| `docs/research/measurement-roadmap/data/external/strd/Norris.dat` | `cc3fd14d1c5fa891d5653000c9d7732c30db842cca49fc051abde1c19d67ab7d` | `tests/test_measurement_benchmark.py`, `tests/test_measurement_calibration_bayes.py`, `tests/test_measurement_calibration_detection.py`, `tests/test_oracle_registry.py`, `benchmarks/measurement.py` |
+| `docs/research/measurement-roadmap/data/external/strd/Pontius.dat` | `4a48abd813af0d8dc78f8a0762d353d34b73b2fffaa07e266b69fae7b2b0669d` | `tests/test_measurement_calibration_detection.py`, `tests/test_measurement_calibration_gain_extended.py`, `benchmarks/measurement.py` |
+| `docs/research/measurement-roadmap/data/external/strd/Longley.dat` | `c58ef65a2699826d55f134ddef27d09b9fb6ab4499fdd49a408b4cd5a63dc890` | `tests/test_measurement_interpretation.py`, `benchmarks/measurement.py` |
+| `docs/research/measurement-roadmap/data/external/nist/MPC61.DAT` | `3baf4392a2071afdaef2a6e173ad8b293579b109cc7019cb7062b4c68b98b8fb` | `tests/test_measurement_correlated_scores_nested_depth.py`, `tests/test_measurement_msa_agreement.py`, `benchmarks/measurement.py` |
+
+43 of 65 published examples cite a location that the entry of `docs/references.md` for its source key does not name: FX-03-TN1900-E2 (REF-POSSOLO-2015, Example E2), FX-03-TN1900-E3 (REF-POSSOLO-2015, Example E3), FX-03-GUM-H1 (REF-JCGM-100-2008, H.1), FX-03-JCGM101-GAUGE (REF-JCGM-101-2008, 9.5), FX-03-GUM-ROUNDING (REF-JCGM-100-2008, 7.2.6), FX-03-JCGM102-POLAR (REF-JCGM-102-2011, 9.3), FX-03-GUM5-EX6 (REF-JCGM-GUM-5-2026, Example 6), FX-03-GUM5-EX3 (REF-JCGM-GUM-5-2026, Example 3), FX-03-GUM5-EX14 (REF-JCGM-GUM-5-2026, Example 14), FX-03-GUM5-EX15 (REF-JCGM-GUM-5-2026, Example 15), FX-03-GUM-H2 (REF-JCGM-100-2008, H.2), FX-03-GUM5-EX4 (REF-JCGM-GUM-5-2026, Example 4), FX-03-GUM5-EX8 (REF-JCGM-GUM-5-2026, Example 8), FX-03-GUM5-EX2 (REF-JCGM-GUM-5-2026, Example 2), FX-03-GUM5-EX5 (REF-JCGM-GUM-5-2026, Example 5), FX-05-GUM5-EX11 (REF-JCGM-GUM-5-2026, Example 11), FX-03-JCGM101-MASS (REF-JCGM-101-2008, 9.3), FX-03-GUM-H4 (REF-JCGM-100-2008, H.4), FX-02-GUM-H6 (REF-JCGM-100-2008, H.6), FX-10-TN1900-E20 (REF-POSSOLO-2015, Example E20), FX-05-TN1900-E17 (REF-POSSOLO-2015, Example E17), FX-05-TN1900-E7 (REF-POSSOLO-2015, Example E7), FX-16-TN1900-E14 (REF-POSSOLO-2015, Example E14), FX-13-TN1900-E19 (REF-POSSOLO-2015, Example E19), FX-05-TN1900-E25 (REF-POSSOLO-2015, Example E25), FX-05-TN1900-E27 (REF-POSSOLO-2015, Example E27), FX-03-TN1900-E11 (REF-POSSOLO-2015, Example E11), FX-03-TN1900-E4 (REF-POSSOLO-2015, Example E4), FX-03-TN1900-E26 (REF-POSSOLO-2015, Example E26), FX-03-TN1900-E13 (REF-POSSOLO-2015, Example E13), FX-03-TN1900-E8-E9 (REF-POSSOLO-2015, Examples E8 and E9), FX-03-TN1900-E15 (REF-POSSOLO-2015, Example E15), FX-05-TN1900-E16 (REF-POSSOLO-2015, Example E16), FX-03-JCGM102-ADDITIVE (REF-JCGM-102-2011, 9.2), FX-03-JCGM102-RX (REF-JCGM-102-2011, 9.4), FX-05-TN1900-E18 (REF-POSSOLO-2015, Example E18), FX-05-GUM5-EX9 (REF-JCGM-GUM-5-2026, Example 9), FX-05-GUM5-EX1 (REF-JCGM-GUM-5-2026, Example 1), FX-05-GUM-H3 (REF-JCGM-100-2008, H.3), FX-14-JCGM106 (REF-JCGM-106-2012, worked examples), FX-14-GUM5-EX10 (REF-JCGM-GUM-5-2026, Example 10), FX-13-STRD-LONGLEY (REF-NIST-STRD-LLS, Longley.dat), FX-06-GUM-H5 (REF-JCGM-100-2008, H.5).
+
+| ID | Kind | Source | Consumer files | Tests | Value link |
+|---|---|---|---|---|---|
+| FX-02-SHARED-REF | `closed_form` | - | 11 | 27 | `stored_file` |
+| FX-02-UNIT-COV | `closed_form` | - | 2 | 4 | `literal_match` |
+| FX-02-ORDINAL-FLIP | `closed_form` | - | 3 | 4 | `literal_match` |
+| FX-03-SQUARE | `closed_form` | - | 1 | 1 | `literal_match` |
+| FX-03-IMPLICIT | `closed_form` | - | 2 | 2 | `no_literal_match` |
+| FX-03-JOINT | `closed_form` | - | 3 | 4 | `literal_match` |
+| FX-03-WS | `closed_form` | - | 2 | 1 | `literal_match` |
+| FX-03-TYPEB | `closed_form` | - | 3 | 2 | `literal_match` |
+| FX-03-ROUND | `convention` | - | 1 | 1 | `literal_match` |
+| FX-03-TYPEA-T | `closed_form` | - | 4 | 15 | `literal_match` |
+| FX-03-KRAGTEN | `closed_form` | - | 1 | 1 | `literal_match` |
+| FX-03-TN1900-E2 | `published_example` | REF-POSSOLO-2015, Example E2 (not named in the entry) | 2 | 1 | `literal_match` |
+| FX-03-TN1900-E3 | `published_example` | REF-POSSOLO-2015, Example E3 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM-H1 | `published_example` | REF-JCGM-100-2008, H.1 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-03-JCGM101-GAUGE | `published_example` | REF-JCGM-101-2008, 9.5 (not named in the entry) | 1 | 3 | `literal_match` |
+| FX-03-JCGM101-TOL | `published_example` | REF-JCGM-101-2008, 7.9.2 | 1 | 1 | `no_literal_match` |
+| FX-03-GUM-ROUNDING | `published_example` | REF-JCGM-100-2008, 7.2.6 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM5-EX7 | `published_example` | REF-JCGM-GUM-5-2026, Example 7 | 1 | 1 | `literal_match` |
+| FX-03-JCGM102-POLAR | `published_example` | REF-JCGM-102-2011, 9.3 (not named in the entry) | 2 | 3 | `literal_match` |
+| FX-03-GUM5-EX6 | `published_example` | REF-JCGM-GUM-5-2026, Example 6 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-03-GUM5-EX3 | `published_example` | REF-JCGM-GUM-5-2026, Example 3 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM5-EX14 | `published_example` | REF-JCGM-GUM-5-2026, Example 14 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-03-GUM5-EX15 | `published_example` | REF-JCGM-GUM-5-2026, Example 15 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM-H2 | `published_example` | REF-JCGM-100-2008, H.2 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM5-EX4 | `published_example` | REF-JCGM-GUM-5-2026, Example 4 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-03-GUM5-EX16 | `published_example` | REF-JCGM-GUM-5-2026, Example 16 | 1 | 3 | `literal_match` |
+| FX-03-GUM5-EX8 | `published_example` | REF-JCGM-GUM-5-2026, Example 8 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-GUM5-EX2 | `published_example` | REF-JCGM-GUM-5-2026, Example 2 (not named in the entry) | 1 | 3 | `literal_match` |
+| FX-03-GUM5-EX5 | `published_example` | REF-JCGM-GUM-5-2026, Example 5 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-05-GUM5-EX11 | `published_example` | REF-JCGM-GUM-5-2026, Example 11 (not named in the entry) | 1 | 5 | `stored_file` |
+| FX-03-JCGM101-MASS | `published_example` | REF-JCGM-101-2008, 9.3 (not named in the entry) | 2 | 1 | `literal_match` |
+| FX-03-GUM-H4 | `published_example` | REF-JCGM-100-2008, H.4 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-02-GUM-H6 | `published_example` | REF-JCGM-100-2008, H.6 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-10-TN1900-E20 | `published_example` | REF-POSSOLO-2015, Example E20 (not named in the entry) | 2 | 7 | `stored_file` |
+| FX-06-TN1900-E21 | `published_example` | REF-POSSOLO-2015, Example E21 | 1 | 4 | `literal_match` |
+| FX-05-TN1900-E17 | `published_example` | REF-POSSOLO-2015, Example E17 (not named in the entry) | 1 | 4 | `stored_file` |
+| FX-05-TN1900-E7 | `published_example` | REF-POSSOLO-2015, Example E7 (not named in the entry) | 1 | 7 | `stored_file` |
+| FX-16-TN1900-E14 | `published_example` | REF-POSSOLO-2015, Example E14 (not named in the entry) | 1 | 6 | `stored_file` |
+| FX-09-TN1900-E22 | `published_example` | REF-POSSOLO-2015, Example E22 | 1 | 1 | `literal_match` |
+| FX-13-TN1900-E19 | `published_example` | REF-POSSOLO-2015, Example E19 (not named in the entry) | 1 | 5 | `literal_match` |
+| FX-06-TN1900-E23 | `published_example` | REF-POSSOLO-2015, Example E23 | 2 | 3 | `literal_match` |
+| FX-06-TN1900-E24 | `published_example` | REF-POSSOLO-2015, Example E24 | 1 | 4 | `literal_match` |
+| FX-05-TN1900-E25 | `published_example` | REF-POSSOLO-2015, Example E25 (not named in the entry) | 1 | 2 | `stored_file` |
+| FX-05-TN1900-E27 | `published_example` | REF-POSSOLO-2015, Example E27 (not named in the entry) | 1 | 5 | `stored_file` |
+| FX-06-TN1900-E12 | `published_example` | REF-POSSOLO-2015, Example E12 | 1 | 4 | `literal_match` |
+| FX-03-TN1900-E11 | `published_example` | REF-POSSOLO-2015, Example E11 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-06-TN1900-E10 | `published_example` | REF-POSSOLO-2015, Example E10 | 1 | 2 | `literal_match` |
+| FX-03-TN1900-E4 | `published_example` | REF-POSSOLO-2015, Example E4 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-TN1900-E26 | `published_example` | REF-POSSOLO-2015, Example E26 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-02-TN1900-E1 | `published_example` | REF-POSSOLO-2015, Example E1 | 1 | 1 | `literal_match` |
+| FX-03-TN1900-E13 | `published_example` | REF-POSSOLO-2015, Example E13 (not named in the entry) | 1 | 2 | `literal_match` |
+| FX-03-TN1900-E8-E9 | `published_example` | REF-POSSOLO-2015, Examples E8 and E9 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-03-TN1900-E15 | `published_example` | REF-POSSOLO-2015, Example E15 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-05-TN1900-E16 | `published_example` | REF-POSSOLO-2015, Example E16 (not named in the entry) | 1 | 2 | `stored_file` |
+| FX-06-TN1900-E30 | `published_example` | REF-POSSOLO-2015, Example E30 | 1 | 3 | `literal_match` |
+| FX-13-TN1900-E33 | `secondary_example` | - | 1 | 5 | `literal_match` |
+| FX-06-TN1900-E31 | `published_example` | REF-POSSOLO-2015, Example E31 | 1 | 1 | `literal_match` |
+| FX-06-TN1900-E28 | `published_example` | REF-POSSOLO-2015, Example E28 | 1 | 1 | `literal_match` |
+| FX-03-JCGM102-ADDITIVE | `published_example` | REF-JCGM-102-2011, 9.2 (not named in the entry) | 2 | 1 | `literal_match` |
+| FX-03-JCGM102-RX | `published_example` | REF-JCGM-102-2011, 9.4 (not named in the entry) | 1 | 1 | `literal_match` |
+| FX-04-QUANT-AVERAGING | `closed_form` | - | 2 | 3 | `literal_match` |
+| FX-15-SHARED-STANDARD | `closed_form` | - | 2 | 4 | `stored_file` |
+| FX-16-LAB-BASELINES | `closed_form` | - | 6 | 22 | `stored_file` |
+| FX-16-LAB25-BASELINES | `closed_form` | - | 5 | 20 | `stored_file` |
+| FX-05-TN1900-E18 | `published_example` | REF-POSSOLO-2015, Example E18 (not named in the entry) | 1 | 5 | `stored_file` |
+| FX-04-ADC | `closed_form` | - | 3 | 12 | `literal_match` |
+| FX-05-YORK-PEARSON | `published_example` | REF-CANTRELL-2008, Tables 2 and 3 | 4 | 11 | `stored_file` |
+| FX-05-DEMING | `cross_route` | - | 7 | 61 | `stored_file` |
+| FX-05-INVERSE | `closed_form` | - | 6 | 8 | `stored_file` |
+| FX-05-FIELLER | `closed_form` | - | 2 | 4 | `literal_match` |
+| FX-05-LOD-NORMAL | `closed_form` | - | 2 | 1 | `literal_match` |
+| FX-05-LOD-POISSON | `closed_form` | - | 3 | 3 | `stored_file` |
+| FX-05-GUM5-EX9 | `published_example` | REF-JCGM-GUM-5-2026, Example 9 (not named in the entry) | 1 | 6 | `stored_file` |
+| FX-05-GUM5-EX1 | `published_example` | REF-JCGM-GUM-5-2026, Example 1 (not named in the entry) | 1 | 6 | `literal_match` |
+| FX-05-GUM5-EX13 | `published_example` | REF-JCGM-GUM-5-2026, Example 13 | 1 | 2 | `literal_match` |
+| FX-05-GUM-H3 | `published_example` | REF-JCGM-100-2008, H.3 (not named in the entry) | 3 | 11 | `literal_match` |
+| FX-06-GRR-BALANCED | `cross_route` | - | 7 | 28 | `stored_file` |
+| FX-06-ICC-SF1979 | `secondary_example` | - | 2 | 8 | `literal_match` |
+| FX-06-KAPPA | `cross_route` | - | 3 | 6 | `literal_match` |
+| FX-06-FLEISS | `secondary_example` | - | 1 | 3 | `literal_match` |
+| FX-06-KRIPPENDORFF | `secondary_example` | - | 1 | 4 | `literal_match` |
+| FX-06-CCC-BIAS | `closed_form` | - | 2 | 2 | `literal_match` |
+| FX-06-PT-CONSENSUS | `cross_route` | - | 7 | 29 | `literal_match` |
+| FX-06-GTHEORY | `closed_form` | - | 1 | 8 | `literal_match` |
+| FX-07-FRAC-2-4-1 | `closed_form` | - | 2 | 4 | `no_literal_match` |
+| FX-07-PB12 | `closed_form` | - | 4 | 8 | `literal_match` |
+| FX-07-DSD-6 | `closed_form` | - | 2 | 2 | `no_literal_match` |
+| FX-07-CCD-BBD | `closed_form` | - | 2 | 8 | `literal_match` |
+| FX-07-LENTH | `convention` | - | 2 | 3 | `literal_match` |
+| FX-07-NIST-EDDY | `published_example` | REF-NIST-SEMATECH-DOE, case study 5.6.1 | 3 | 9 | `literal_match` |
+| FX-08-ANOVA-POWER | `closed_form` | - | 3 | 3 | `literal_match` |
+| FX-08-SHARED-FLOOR | `closed_form` | - | 2 | 3 | `stored_file` |
+| FX-08-DESIGN-EFFECT | `closed_form` | - | 1 | 1 | `literal_match` |
+| FX-08-GROUP-SEQ | `cross_route` | - | 4 | 11 | `literal_match` |
+| FX-08-TOST-POWER | `closed_form` | - | 1 | 1 | `literal_match` |
+| FX-08-NIST-SAMPLESIZE | `published_example` | REF-NIST-SEMATECH-SAMPLE-SIZE, sections 7.2.2.2 and 7.2.4.2 | 1 | 3 | `literal_match` |
+| FX-09-INTERP-COV | `closed_form` | - | 3 | 5 | `stored_file` |
+| FX-09-PAIRWISE-NONPSD | `closed_form` | - | 4 | 4 | `stored_file` |
+| FX-10-DFT | `closed_form` | - | 3 | 11 | `literal_match` |
+| FX-10-PSD-WHITE | `closed_form` | - | 5 | 9 | `stored_file` |
+| FX-10-ALLAN-WHITE | `closed_form` | - | 4 | 6 | `literal_match` |
+| FX-10-ZOH-FIRST-ORDER | `closed_form` | - | 4 | 8 | `stored_file` |
+| FX-10-SP1065-SUITES | `published_example` | REF-RILEY-2008, software-validation suites | 6 | 17 | `stored_file` |
+| FX-11-COV-INTERSECTION | `closed_form` | - | 2 | 8 | `no_literal_match` |
+| FX-11-KF-STEADY | `closed_form` | - | 3 | 7 | `literal_match` |
+| FX-11-OFFSET-CONFOUNDING | `closed_form` | - | 3 | 11 | `literal_match` |
+| FX-12-EIG-SCALAR | `closed_form` | - | 8 | 10 | `literal_match` |
+| FX-12-EIG-SHARED-OFFSET | `closed_form` | - | 7 | 19 | `stored_file` |
+| FX-12-FISHER-HETERO | `closed_form` | - | 1 | 6 | `no_literal_match` |
+| FX-12-DOPT-QUADRATIC | `closed_form` | - | 2 | 6 | `literal_match` |
+| FX-12-COPT-CALIBRATION | `closed_form` | - | 5 | 11 | `literal_match` |
+| FX-13-ATTENUATION | `closed_form` | - | 2 | 6 | `literal_match` |
+| FX-13-NOT-EQUIVALENT | `closed_form` | - | 4 | 11 | `literal_match` |
+| FX-13-SIMULTANEOUS-BAND | `closed_form` | - | 1 | 4 | `literal_match` |
+| FX-09-CLOCK-ALIGN | `closed_form` | - | 1 | 2 | `literal_match` |
+| FX-14-SPECIFIC-RISK | `closed_form` | - | 9 | 10 | `stored_file` |
+| FX-14-GLOBAL-RISK | `closed_form` | - | 12 | 18 | `literal_match` |
+| FX-14-EVPI-EVSI | `closed_form` | - | 4 | 11 | `literal_match` |
+| FX-14-CAL-VS-REPEATS | `closed_form` | - | 6 | 11 | `stored_file` |
+| FX-14-JCGM106 | `published_example` | REF-JCGM-106-2012, worked examples (not named in the entry) | 4 | 12 | `literal_match` |
+| FX-14-GUM5-EX10 | `published_example` | REF-JCGM-GUM-5-2026, Example 10 (not named in the entry) | 1 | 7 | `stored_file` |
+| FX-15-DRIFT-OOT | `closed_form` | - | 3 | 8 | `stored_file` |
+| FX-05-STRD-NORRIS | `published_example` | REF-NIST-STRD-LLS, Norris.dat | 3 | 5 | `literal_match` |
+| FX-05-STRD-PONTIUS | `published_example` | REF-NIST-STRD-LLS, Pontius.dat | 3 | 4 | `stored_file` |
+| FX-13-STRD-LONGLEY | `published_example` | REF-NIST-STRD-LLS, Longley.dat (not named in the entry) | 1 | 6 | `literal_match` |
+| FX-06-NIST-NESTED | `published_example` | REF-NIST-SEMATECH-MPC, section 2.6.1.2 (MPC61.DAT) | 3 | 6 | `literal_match` |
+| FX-06-GUM5-EX12 | `published_example` | REF-JCGM-GUM-5-2026, Example 12 | 1 | 1 | `literal_match` |
+| FX-06-GUM-H5 | `published_example` | REF-JCGM-100-2008, H.5 (not named in the entry) | 1 | 1 | `literal_match` |
 
 ## What this does not cover
 
-- The measurement fixtures under `docs/research/measurement-roadmap/` and their external data are not registered.
-- Defects of the specification list other than the three above (drop a failed sample, swap time units, wrong tail, leakage) have no mutation check yet.
-- No fixture is registered as `published_reference`: the code does not record the read level of a published source for any of them.
+- The measurement fixtures are registered with the kind of reference that the catalogue records and with the tests that name them, but no check compares a published value with its source: where the reference entry does not name the cited location, the table above says so.
+- The tolerance of a measurement fixture is the tolerance written in the tests that name it (a keyword, a helper default or an equality check), not a tolerance derived from the source.
+- Defects of the specification list other than the three above (drop a failed sample, swap time units, wrong tail, leakage) have no mutation check yet. The measurement fixtures have one mutation check for each of three kinds of reference (published example, closed form, cross route), not one for each fixture; no check exists for the secondary example and convention kinds.
+- No acceptance or stored-data fixture is tagged `published_reference`: the code does not record the read level of a published source for any of them.

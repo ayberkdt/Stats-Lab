@@ -36,8 +36,9 @@ import probstat.linalg.backend as backend_module
 import probstat.linalg.covariance_like as covariance_like_module
 import probstat.linalg.covariance_operators as covariance_operators_module
 from probstat.linalg import dense as dense_module
+from probstat.measurement import reliability
 from probstat.numerics import derivative_products, implicit_derivatives
-from probstat.uq import measurement_sources, source_covariance
+from probstat.uq import gum, measurement_sources, source_covariance
 
 
 def _bindings(original: object) -> list[tuple[Any, str]]:
@@ -272,6 +273,94 @@ def diagonalize_structured_source_covariance() -> Iterator[None]:
             yield
 
 
+@contextlib.contextmanager
+def double_welch_satterthwaite_dof() -> Iterator[None]:
+    """Return twice the effective degrees of freedom of Welch-Satterthwaite.
+
+    Yields:
+        Nothing; ``welch_satterthwaite`` returns its result with
+        ``effective_dof`` doubled while the context is open.
+
+    References:
+        [REF-JCGM-100-2008, Annex G.4]. No mathematical equation is evaluated.
+
+    """
+    original = gum.welch_satterthwaite
+
+    def doubled(*args: Any, **kwargs: Any) -> Any:
+        """Call the original and double the degrees of freedom.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        result = original(*args, **kwargs)
+        return dataclasses.replace(result, effective_dof=result.effective_dof * 2.0)
+
+    with contextlib.ExitStack() as stack:
+        with _replace_everywhere(stack, original, doubled):
+            yield
+
+
+@contextlib.contextmanager
+def type_a_uncertainty_without_square_root() -> Iterator[None]:
+    """Divide the experimental standard deviation by ``n`` instead of ``sqrt(n)``.
+
+    Yields:
+        Nothing; ``type_a_evaluation`` returns ``u_mean = s / n`` while the
+        context is open.
+
+    References:
+        [REF-JCGM-100-2008, Section 4.2]. No mathematical equation is
+        evaluated.
+
+    """
+    original = gum.type_a_evaluation
+
+    def wrong(*args: Any, **kwargs: Any) -> Any:
+        """Call the original and replace ``s / sqrt(n)`` by ``s / n``.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        result = original(*args, **kwargs)
+        return dataclasses.replace(result, u_mean=result.s / result.n)
+
+    with contextlib.ExitStack() as stack:
+        with _replace_everywhere(stack, original, wrong):
+            yield
+
+
+@contextlib.contextmanager
+def swap_weighted_kappa_scheme() -> Iterator[None]:
+    """Compute linear-weighted kappa with quadratic weights and the reverse.
+
+    Yields:
+        Nothing; ``cohen_kappa`` exchanges ``"linear"`` and ``"quadratic"``
+        while the context is open.
+
+    References:
+        [REF-COHEN-1968]. No mathematical equation is evaluated.
+
+    """
+    original = reliability.cohen_kappa
+    swap = {"linear": "quadratic", "quadratic": "linear"}
+
+    def swapped(table: Any, *, weights: Any = "none", level: float = 0.95) -> Any:
+        """Call the original with the other weighting scheme.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        return original(table, weights=swap.get(weights, weights), level=level)
+
+    with contextlib.ExitStack() as stack:
+        with _replace_everywhere(stack, original, swapped):
+            yield
+
+
 @dataclass(frozen=True)
 class Mutation:
     """One known defect with the existing tests that must catch it.
@@ -283,6 +372,9 @@ class Mutation:
         apply: Context manager factory that installs the defect.
         suites: Test case names (``module`` or ``module.Class``) that must
             fail while the defect is installed.
+        fixture: ``FX-`` fixture the defect is matched with (empty for the
+            acceptance-fixture mutations).
+        reference_kind: Kind of reference of that fixture (empty when none).
 
     References:
         No mathematical equation is evaluated.
@@ -294,6 +386,8 @@ class Mutation:
     patched: str
     apply: Callable[[], contextlib.AbstractContextManager[None]]
     suites: tuple[str, ...]
+    fixture: str = ""
+    reference_kind: str = ""
 
 
 ACCEPTANCE = "test_engineering_acceptance_fixtures"
@@ -344,6 +438,39 @@ MUTATIONS: tuple[Mutation, ...] = (
             f"{ACCEPTANCE}.Af02SharedCalibrationCovarianceTest",
             f"{ACCEPTANCE}.Af05LinearGaussianPosteriorTest",
         ),
+    ),
+    Mutation(
+        "double-welch-satterthwaite-dof",
+        "double the Welch-Satterthwaite effective degrees of freedom",
+        "welch_satterthwaite returns effective_dof * 2",
+        double_welch_satterthwaite_dof,
+        (
+            "test_uq_gum.InputEvaluationTests."
+            "test_fx_03_ws_effective_degrees_of_freedom",
+        ),
+        "FX-03-WS",
+        "closed_form",
+    ),
+    Mutation(
+        "type-a-without-square-root",
+        "divide the experimental standard deviation by n instead of sqrt(n)",
+        "type_a_evaluation returns u_mean = s / n",
+        type_a_uncertainty_without_square_root,
+        (
+            "test_uq_gum_examples.BudgetExampleTests."
+            "test_fx_03_tn1900_e2_type_a_and_walsh_interval",
+        ),
+        "FX-03-TN1900-E2",
+        "published_example",
+    ),
+    Mutation(
+        "swap-weighted-kappa-scheme",
+        "exchange linear and quadratic weights in weighted kappa",
+        "cohen_kappa swaps weights 'linear' and 'quadratic'",
+        swap_weighted_kappa_scheme,
+        ("test_measurement_reliability.KappaTests",),
+        "FX-06-KAPPA",
+        "cross_route",
     ),
 )
 
