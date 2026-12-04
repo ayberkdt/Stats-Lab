@@ -131,7 +131,7 @@ cited as a source.
 
 ## Verification evidence
 
-All commands from the worktree `.claude/worktrees/eng-e16`, with
+All commands from the repository root, with
 `PYTHONPATH="src;tests"` and `TMP`/`TEMP` set as in the engineering brief.
 
 - `python -m pytest tests/test_kalman_score.py -q -p no:cacheprovider`: 19

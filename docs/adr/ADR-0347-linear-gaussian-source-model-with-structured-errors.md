@@ -210,7 +210,7 @@ output.
   tracemalloc peak 1.84 MB against 32 MB for an `n x n` list of pointers
   (5.7%; the test bound is 10% with a peak ratio below 3 when `n` halves),
   1.8 s.
-- Timing (`.claude/tmp/eng/e06_timing.py`): dense `SourceLikelihood`
+- Timing (`e06_timing.py`): dense `SourceLikelihood`
   construction 0.155 s, 15.4 s and 260 s at `n = 100, 400, 1000`; structured
   setup including the Fisher matrix 0.0027 s, 0.0097 s and 0.034 s. The two
   agree on the log likelihood (relative difference at most 2e-16) and the

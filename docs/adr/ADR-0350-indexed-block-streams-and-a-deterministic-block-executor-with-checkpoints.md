@@ -96,7 +96,7 @@ the hashing, not proved.
   gave 0.67 / 1.52 / 4.09 / 12.35 s, and a reviewer's machine 0.86 / 1.84 /
   5.68 / 15.34 s), 250 / 500 / 1000 / 2000 blocks took
   0.54 / 1.25 / 4.35 / 14.28 s (manifests of 26 / 52 / 104 / 210 kB; script
-  `.claude/tmp/eng/e10_ckpt_cost.py`). Keep the block count of a checkpointed
+  `e10_ckpt_cost.py`). Keep the block count of a checkpointed
   run to a few hundred, or make each block take seconds; an append-only
   journal with compaction is the follow-up that would remove the quadratic
   term and is not provided.
@@ -137,7 +137,7 @@ and hand-computed merge-tree shapes.
   per setting, including pool start-up (12 logical CPUs, other work on the
   machine): serial 6.79 s; process 1, 2, 4 workers 7.09, 4.74, 2.59 s, that
   is 0.96, 1.43, 2.62 times the serial speed (the script
-  `.claude/tmp/eng/e10_timing.py`; an earlier run with 24 blocks gave 0.93,
+  `e10_timing.py`; an earlier run with 24 blocks gave 0.93,
   1.90, 1.66 and a first one, taken while another job ran, 0.78, 1.24, 1.75, so
   the values are noisy).
 - `ruff check`, `ruff format --check` and `mypy --strict` on the new source
