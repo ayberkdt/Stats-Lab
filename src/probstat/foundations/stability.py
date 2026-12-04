@@ -84,6 +84,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.ode_event_sensitivity": "experimental",
         "statistics.log_weights": "experimental",
         "uq.linear_source_model": "experimental",
+        "workflow.campaign_data": "experimental",
     }
 )
 """Labels of single modules that are newer than their package.
