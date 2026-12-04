@@ -2460,6 +2460,19 @@ the mathematics re-derived.
   - `measurement.derived_cache_key` combines the raw hashes, column
     definitions, splits, parser version and configuration.
   - `read_csv_rows_limited` gained an optional `delimiter` keyword.
+- **Log bin masses of Gaussian readings in the far tails** (experimental,
+  ADR-0357).
+  - `design.log_bin_mass` and `design.code_log_bin_mass` give the log of
+    `Phi(b') - Phi(a')` and its derivatives in `mu` and `sigma`, for bins at
+    any distance, with infinite saturation edges, straddling the mean or very
+    narrow. Zero-width bins and log masses below the smallest double are
+    reported as `"empty"` and `"unrepresentable"`.
+  - `design.censored_log_likelihood` and `design.truncated_log_likelihood`
+    give the interval likelihood, and the same renormalised by the selection
+    probability ([EQ-MEAS-DES-137] to [EQ-MEAS-DES-139]).
+  - Reference bins at 0, 5, 20, 40 and 1000 standard deviations, and at
+    extreme widths and scales, are computed to 40 digits by
+    `tools/oracles/generate_quantized_tail_oracles.py`.
 - **Batch Gaussian log densities** (experimental, ADR-0358).
   - `multivariate.batch_log_pdf` and `multivariate.BatchLogDensity` give the
     log density of one `MultivariateNormal` at `n` points.
@@ -2565,6 +2578,22 @@ the mathematics re-derived.
 - `foundations.run_blocks` resumed from a manifest that lists the same block
   id twice without a word (the last entry won). It now raises
   `CheckpointError` naming the ids (ADR-0359).
+
+- `design.quantized_score` raised `ValueError` ("zero probability") for an
+  observed undithered bin beyond about 38 standard deviations, although its log
+  mass is an ordinary double. It also lost digits from 20 standard deviations
+  on (4.5e-14) and in bins narrower than 1e-2 standard deviations (the score of
+  a 1e-6 sigma step was off by 1.3e-6).
+- `measurement.instruments.Quantizer.log_likelihood` and `code_probabilities`
+  were off by up to 9.8e-12 beyond 25 standard deviations (the five-term
+  asymptotic series), by up to 7.8e-10 in a bin whose nearer edge is below 25
+  and whose farther edge is above it (code 25000 at step 0.001: 3.8e-10), and
+  by 5e-12 to 3e-6 for steps of 1e-6 to 1e-12 sigma.
+- Both now use the new log bin mass in those regimes (ADR-0357). Every other
+  value is unchanged bit for bit. Inside the regimes, `fisher_information` and
+  the functions built on `code_probabilities` move in their last bits (by one
+  ulp at most in the cases checked). The non-subtractive dither still loses
+  five digits from 15 standard deviations on and is not repaired.
 
 ### Changed (engineering infrastructure)
 

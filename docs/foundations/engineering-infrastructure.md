@@ -893,6 +893,69 @@ model.score(theta, [None, None])  # (0.0, 0.0, 0.0)
 The last line is a record without readings: the log-likelihood is zero and so
 is its score.
 
+## 16. Quantized and censored readings in the far tails
+
+A converter, a censoring rule or a selection turns a Gaussian reading into the
+mass of an interval, `Phi(b') - Phi(a')`. The likelihood needs the logarithm of
+that mass and its derivatives in `mu` and `sigma`. Forming the mass as a
+difference of two distribution values fails in three places:
+
+- a bin 40 standard deviations out has a probability near `1e-350`, which is
+  zero in double precision;
+- a bin 1000 standard deviations out has a log mass of about -500008 and no
+  representable probability at all;
+- a very narrow bin is the difference of two nearly equal numbers.
+
+`log_bin_mass` returns the log mass and the derivatives of the log mass (of the
+mass of the bin, never of the integer code) for every placement: one tail,
+saturation bins with an infinite edge, bins that straddle the mean, narrow
+bins. A bin wider than the standardized double range, such as `(5, 1e308)` or
+a scale of `1e-300`, is handled. A bin of zero width has status `"empty"`, and
+a standardized edge beyond 1.8e154, whose log mass is below the smallest
+double, has status `"unrepresentable"`; neither is a silent `log 0`.
+`code_log_bin_mass` does the same for the code of a clipped converter.
+
+`censored_log_likelihood` adds the log probability of each interval; an exact
+reading contributes its log density. `truncated_log_likelihood` also
+subtracts the log probability of the selection window, so for `n` readings in
+one window the two differ by `n log P(selection)` and by `n` times its
+gradient. Which one is right depends on how the data were obtained: a reading
+clipped at a limit is censored, and a sample that exists only because it
+passed a threshold is truncated.
+
+```python
+import math
+
+from probstat.design import (
+    censored_log_likelihood, code_log_bin_mass, log_bin_mass, truncated_log_likelihood,
+)
+from probstat.measurement import Quantizer
+
+far = log_bin_mass(40.0, 41.0, 0.0, 1.0)
+far.log_mass  # -804.608
+far.d_mu  # 40.025
+far.d_sigma  # 1601.0
+log_bin_mass(1000.0, 1001.0, 0.0, 1.0).log_mass  # -500007.8
+log_bin_mass(1000.0, 1001.0, 0.0, 1.0).mass  # 0.0
+log_bin_mass(-math.inf, -40.0, 0.0, 1.0).log_mass  # -804.608
+log_bin_mass(-1e-9, 2e-9, 0.0, 1.0).log_mass  # -20.5436
+log_bin_mass(2.0, 2.0, 0.0, 1.0).status  # 'empty'
+log_bin_mass(1e200, 2e200, 0.0, 1.0).status  # 'unrepresentable'
+code_log_bin_mass(5, 0.0, 1.0, 1.0, code_max=5).log_mass  # -12.5924
+Quantizer(step=1.0).log_likelihood([30], 0.3, 1.0)  # -430.614
+censored_log_likelihood([(0.0, 1.0)], 0.0, 1.0).log_likelihood  # -1.07486
+truncated_log_likelihood([(0.0, 1.0)], (0.0, math.inf), 0.0, 1.0).log_likelihood  # -0.381715
+censored_log_likelihood([(0.0, 1.0)], 0.0, 1.0).d_mu  # 0.459862
+truncated_log_likelihood([(0.0, 1.0)], (0.0, math.inf), 0.0, 1.0).d_mu  # -0.338022
+```
+
+The log mass of the bin at 1000 standard deviations is -500007.826695 to 12
+digits. `design.quantized_score` and `Quantizer.log_likelihood` and
+`code_probabilities` use the same kernel where the old route lost digits:
+an edge at least 25 standard deviations out in one tail (the nearer edge, or a
+finite farther edge), or a narrow bin. Everywhere else their values are
+unchanged bit for bit.
+
 ## 17. Batch Gaussian log densities with one factorization
 
 `MultivariateNormal.log_pdf` evaluates one point per call. For a sample or a
@@ -1280,3 +1343,18 @@ from weighted sums and clipped to the bounds.
 - In process mode with the default `retries=0`, an exception that cannot be
   pickled still surfaces as a pickling error or a broken pool, as before
   ADR-0359. Pass `retries` to get the worker-side classification.
+- `d_mu` and `d_sigma` of `log_bin_mass` are derivatives of the log mass;
+  multiply by the mass for the derivative of the probability, and do not
+  differentiate the integer code. For a bin whose edges are symmetric about
+  `mu`, `d_mu` crosses zero, so a relative error there means little.
+- A censored and a truncated likelihood of the same interval differ by the log
+  probability of the selection window. A log-likelihood that mixes exact
+  readings (densities) with intervals (probabilities) compares models for the
+  same data only.
+- The quantizer routes keep the old values bit for bit outside the repaired
+  regimes, so just outside them they are not a few ulp off: the absolute log
+  mass error is 2.2e-13 at a nearer edge of 10 standard deviations, 2.6e-12 at
+  20 and 7.7e-12 at 24, and the score is 4.0e-13 off relative at 9.
+- `Quantizer(step=1e-3).code_probabilities` takes about 2.2 times as long as
+  before ADR-0357 (0.55 s against 0.24 s on one machine), because about 48000
+  of its 78000 codes fall in the repaired regimes.

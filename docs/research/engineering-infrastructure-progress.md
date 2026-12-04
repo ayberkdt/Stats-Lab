@@ -54,7 +54,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350), and so are bounded retry, cancellation and checkpoint integrity checks (ADR-0359). Timeouts that kill workers and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
-| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Time-varying models, nonlinear filters and smoother derivatives are open. |
+| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Time-varying models, nonlinear filters, smoother derivatives and the dithered quantizer tails are open. |
 | Q11 matrix-free posterior and goal design | proposed | — |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
@@ -350,6 +350,39 @@ Status: verified for CSV files; partial against the specification.
   offline flag and a raw cache; compressed files; unit and time conversion;
   a campaign hook; blocked-bootstrap uncertainty.
 
+### Log bin masses for quantized, censored and truncated readings (ADR-0357)
+
+Status: verified for the log-mass kernel, the censored and truncated
+likelihoods and the repairs of the undithered quantizer routes; partial for
+the dithered quantizer (audited, not repaired).
+
+- Covered:
+  - 236 reference bins computed to 40 digits by an independent mpmath
+    generator: 0, 5, 20, 40 and 1000 standard deviations on both sides,
+    saturation bins, narrow and straddling bins, extreme widths and scales,
+    converter codes;
+  - masses that sum to one in log space, a score with expectation zero, and
+    information equal to exact and 40-digit sums;
+  - central differences, closed forms of the censored and truncated
+    likelihoods, the refusals;
+  - a frozen replay of 1300 bins, bit-identical to the old routes outside the
+    repaired regimes.
+- An independent review compared the kernel with its own mpmath route of 90
+  digits on 30,000 random bins and an adversarial set (log mass within
+  4.5e-16), and found every changed public function bit-identical to the old
+  code outside the regimes on 335,581 values. It found the overflow of wide
+  bins and the bins that straddle the 25-sigma switch, which the follow-up
+  commit fixed (code 25000 at step 0.001: error 3.8e-10 before, 1.8e-15
+  after).
+- 26 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12), with the instrument,
+  instrument-chain and design suites.
+- `Quantizer(step=1e-3).code_probabilities` takes 0.55 s against 0.24 s
+  before, and `fisher_information` 0.70 s against 0.39 s (one machine).
+- Not covered: the far tails of the dithered quantizer, the 9-sigma cut and
+  the narrow-bin derivatives of `bin_probabilities`, the interval masses of
+  `inverse.observation_laws_extended`, and the instrument-chain likelihood on
+  its own (it inherits the repair).
+
 ### Batch Gaussian log densities (ADR-0358)
 
 Status: verified for the stated cases.
@@ -484,5 +517,9 @@ Status: verified for the stated scope (experimental).
 | `Beta(a, 1).sf` with a shape below about 1e-8 loses digits by cancellation; at `a = 1e-20` it returns 0 or about 1e-16 where the exact value is near 1e-20 (`Beta(1e-20, 1).sf(0.1)` gives 1.1e-16, exact 2.3e-20) | open |
 | `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
 | The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |
+| `design.quantized_score` raises `ValueError` ("zero probability") for an undithered bin beyond about 38 standard deviations, whose log mass is an ordinary double | fixed (ADR-0357) |
+| `Quantizer.log_likelihood` and `code_probabilities` are off by up to 9.8e-12 beyond 25 standard deviations, up to 7.8e-10 in bins across that edge, and up to 3e-6 for steps of 1e-12 sigma | fixed (ADR-0357); the old values are kept bit for bit elsewhere |
+| The non-subtractive dithered quantizer loses five digits from 15 standard deviations on and raises beyond 38 | open (audited under ADR-0357) |
+| `standardized_double_double` returns NaN when `(x - mu) / sigma` overflows | open; worked around inside the log-bin-mass kernel (ADR-0357) |
 | `foundations.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
 | `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |
