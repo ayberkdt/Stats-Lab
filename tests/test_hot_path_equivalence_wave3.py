@@ -969,7 +969,7 @@ GOLDEN: dict[str, Any] = {
         "dense_full": "7929e720153667f6",
         "dense_loose": "7929e720153667f6",
         "dense_cond": "c365a42cf629a014",
-        "dense_callback": "ab44739c8b771f03",
+        "dense_callback": "2104b5b7b3638022",
         "dense_zero": "5aaa9f26e8bfcf78",
         "dense_one": "f4c7ae8cc608cace",
         "dense_bad": "db39a09a628918b9",

@@ -445,7 +445,9 @@ class FastCoverageTests(unittest.TestCase):
 
 
 #: Results recorded from the module before the two CG options were added; all
-#: operators have integer entries, so nothing depends on the C library.
+#: operators have integer entries, so nothing depends on the C library. The
+#: ``converged`` flag of the ``callback`` case was re-recorded as False when a
+#: callback stop stopped counting as convergence.
 _CG_GOLDEN = {
     "lap30": (
         15,
@@ -554,7 +556,7 @@ _CG_GOLDEN = {
     "callback": (
         7,
         "callback",
-        True,
+        False,
         "0x1.8000000000000p+3",
         "0x1.8000000000000p+3",
         "0x1.0300000000000p+11",

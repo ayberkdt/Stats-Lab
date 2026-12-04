@@ -24251,9 +24251,13 @@ with the pattern of `A` are computed row by row: for row `i` and every stored
 The action of the preconditioner `M = L U` is the solve `z = U^-1 L^-1 r`; the
 transposed action is `z = L^-T U^-T r`.
 
-- Domain: square `A`, nonzero pivots. A pivot with `|u_ii|` at most `8 eps`
-  times the largest `|a_ij|` of the original row, or not finite, is refused
-  (no replacement). `M` is declared general, because for a symmetric `A` the
+- Domain: square `A`; every row has a stored diagonal entry, which may be a
+  stored zero when elimination makes the pivot nonzero. A pivot with `|u_ii|`
+  at most `8 eps` times the largest `|a_ij|` of the original row, or not
+  finite, is refused (no replacement). The counted multiply-adds of the setup
+  are linear in the stored entries for bounded row lengths, but the time is
+  not: each stored `(i, k)` scans the entries of row `k` right of the diagonal
+  (`index_probes`), which is quadratic in `n` for a dense row and column. `M` is declared general, because for a symmetric `A` the
   product `L U = L D L'` can have a negative entry in `D`.
 - Meaning: `(L U)_ij = a_ij` at every position `(i, j)` of `P`. Derivation
   (derived here): after the sweep, the entry stored at `(i, j)`, `j < i`, equals
@@ -24282,8 +24286,12 @@ factored instead, for `alpha = 0`, `alpha_0`, `alpha_0 g`, `alpha_0 g^2`, ...
 
 - Domain: symmetric `A` with a stored positive diagonal. Every attempt, its
   shift and the failing row are reported; the policy `none` refuses instead of
-  shifting; if `max_attempts` shifts fail the function raises. `M = L L'` is
-  symmetric positive definite whenever an attempt succeeded.
+  shifting; if `max_attempts` shifts fail the function raises
+  `IncompleteFactorizationError` (a `ValueError`) with the attempts. A shift
+  above zero is reported by a `RuntimeWarning`. `M = L L'` is symmetric
+  positive definite whenever an attempt succeeded; the success says nothing
+  about `A` (an indefinite matrix with a positive diagonal ends in a heavy
+  shift).
 - Meaning: `(L L')_ij = a_ij` at the stored lower positions and
   `(L L')_ii = a_ii (1 + alpha)`; the product differs from `A + alpha diag(A)`
   outside the pattern (dropped fill). For a tridiagonal `A` no fill exists and
@@ -24293,7 +24301,8 @@ factored instead, for `alpha = 0`, `alpha_0`, `alpha_0 g`, `alpha_0 g^2`, ...
   read, so the loop ends for those matrices and for any matrix whose shifted
   version is strictly diagonally dominant. For a general symmetric positive
   definite matrix the existence of the unshifted factor is not guaranteed.
-- Code: `linalg.ic0`, `linalg.IC0Preconditioner`, `linalg.ShiftAttempt`.
+- Code: `linalg.ic0`, `linalg.IC0Preconditioner`, `linalg.ShiftAttempt`,
+  `linalg.IncompleteFactorizationError`.
 - Source: Meijerink and van der Vorst (1977) and Manteuffel (1980), classical,
   not read; the recurrences are the Cholesky recurrences restricted to a
   pattern and were derived here; the shift policy is a documented choice, not

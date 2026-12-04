@@ -15,8 +15,8 @@ transposed system ``M' z = r``:
   diagonal [EQ-LINALG-ILU-002]. When a pivot is not positive the factorization
   of the exact matrix does not exist; the policy ``shift="manteuffel"`` then
   factors ``A + alpha diag(A)`` for a growing ``alpha`` and REPORTS every
-  attempt (``shift``, ``shift_attempts``). ``shift="none"`` refuses instead.
-  Nothing is shifted silently.
+  attempt (``shift``, ``shift_attempts``) and emits a ``RuntimeWarning`` when
+  a positive shift is applied. ``shift="none"`` refuses instead.
 - :func:`ssor`: the symmetric successive over-relaxation splitting
   ``M = (D + w L) D^-1 (D + w U) / (w (2 - w))`` for ``0 < w < 2``
   [EQ-LINALG-ILU-003], which needs no factorization.
@@ -43,9 +43,19 @@ Common pitfalls:
       exact Cholesky factorization exists). Read ``shift_attempts`` before
       trusting the quality of a shifted factor; a large ``shift`` makes ``M``
       close to a scaled diagonal.
-    - A stored explicit zero on the diagonal, a missing diagonal entry or a
-      pivot of ILU(0) below ``pivot_tolerance`` is refused with the row
-      named; a pivot is never replaced.
+    - ILU(0) refuses a missing diagonal entry and a PIVOT (after elimination)
+      that is not finite or not above ``pivot_tolerance`` times the row
+      scale, with the row named; a stored zero on the diagonal is accepted
+      when elimination makes the pivot nonzero, and a pivot is never
+      replaced. IC(0) and SSOR refuse a stored zero or negative diagonal.
+    - Success of ``ic0`` says nothing about ``A`` being positive definite: for
+      a large enough shift ``A + alpha diag(A)`` is diagonally dominant, so an
+      indefinite symmetric matrix with a positive diagonal also gets a
+      (heavily shifted) factor, and CG then breaks down.
+    - The setup of ILU(0) and IC(0) costs ``sum nnz(row k)`` over the stored
+      pairs ``(i, k)``, ``k < i`` (``index_probes``), which is ``O(nnz)``
+      only for bounded row lengths; a dense row and column make it
+      quadratic.
     - The counts are operation counts of the declared algorithm, not
       timings.
 
@@ -61,6 +71,7 @@ References:
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
@@ -84,6 +95,7 @@ from .sparse import CSCMatrix, CSRMatrix, from_triplets
 __all__ = [
     "IC0Preconditioner",
     "ILU0Preconditioner",
+    "IncompleteFactorizationError",
     "IncompleteSetupCost",
     "PreconditionerStudyRow",
     "SSORPreconditioner",
@@ -120,6 +132,9 @@ class IncompleteSetupCost:
         attempts: Factorization attempts (``1`` unless IC(0) shifted).
         apply_multiply_adds: Multiply-adds of one application (one solve with
             the two triangular factors).
+        index_probes: Entries of earlier rows scanned by the setup (updates
+            that are skipped because the position is outside the pattern are
+            counted here and not in ``multiply_adds``); ``0`` for SSOR.
 
     References:
         Project work-accounting policy [REF-PROBSTAT-API]. No mathematical
@@ -133,6 +148,33 @@ class IncompleteSetupCost:
     square_roots: int
     attempts: int
     apply_multiply_adds: int
+    index_probes: int = 0
+
+
+class IncompleteFactorizationError(ValueError):
+    """An IC(0) factorization failed for every shift that was allowed.
+
+    Attributes:
+        attempts: The :class:`ShiftAttempt` records of the shifts tried.
+
+    References:
+        [EQ-LINALG-ILU-002]. No equation is evaluated here.
+
+    """
+
+    def __init__(self, message: str, attempts: tuple[ShiftAttempt, ...]) -> None:
+        """Store the message and the attempts.
+
+        Args:
+            message: Description of the failure.
+            attempts: The attempts made.
+
+        References:
+            [EQ-LINALG-ILU-002]. No equation is evaluated here.
+
+        """
+        super().__init__(message)
+        self.attempts = attempts
 
 
 @dataclass(frozen=True, slots=True)
@@ -448,6 +490,7 @@ def ilu0(
     ]
     mads = 0
     divs = 0
+    probes = 0
     for i in range(n):
         where = {ind[p]: p for p in range(ptr[i], ptr[i + 1])}
         for p in range(ptr[i], dia[i]):
@@ -455,6 +498,7 @@ def ilu0(
             factor = val[p] / val[dia[k]]
             divs += 1
             val[p] = factor
+            probes += ptr[k + 1] - dia[k] - 1
             for q in range(dia[k] + 1, ptr[k + 1]):
                 target = where.get(ind[q])
                 if target is not None:
@@ -477,6 +521,7 @@ def ilu0(
         square_roots=0,
         attempts=1,
         apply_multiply_adds=apply_cost,
+        index_probes=probes,
     )
     return ILU0Preconditioner(ptr, ind, tuple(val), tuple(dia), tol, cost)
 
@@ -633,6 +678,7 @@ class _IcCounts:
     multiply_adds: int = 0
     divisions: int = 0
     square_roots: int = 0
+    index_probes: int = 0
 
 
 def _ic_attempt(
@@ -669,6 +715,7 @@ def _ic_attempt(
         for j, a_ij in lower[i]:
             s = a_ij
             cj, vj = row_cols[j], row_vals[j]
+            counts.index_probes += len(cj)
             for t, k in enumerate(cj):
                 known = computed.get(k)
                 if known is not None:
@@ -803,10 +850,11 @@ def ic0(
             assert isinstance(row, int)
             attempts.append(ShiftAttempt(alpha, row, float(pivot)))
             if shift == "none":
-                raise ValueError(
+                raise IncompleteFactorizationError(
                     f"IC(0) pivot of row {row} is {pivot!r}, not above "
                     f"{floor!r} times the diagonal; the factor does not exist "
-                    "for this matrix and shift='none' forbids a shift"
+                    "for this matrix and shift='none' forbids a shift",
+                    tuple(attempts),
                 )
             alpha = first if attempt == 0 else alpha * ratio
             continue
@@ -821,13 +869,26 @@ def ic0(
             square_roots=counts.square_roots,
             attempts=len(attempts),
             apply_multiply_adds=2 * len(values) + 2 * n,
+            index_probes=counts.index_probes,
         )
+        if alpha > 0.0:
+            warnings.warn(
+                f"IC(0) needed a diagonal shift alpha = {alpha!r} after "
+                f"{len(attempts) - 1} failed attempts; the factor is that of "
+                "A + alpha diag(A), and success does not show that A is "
+                "positive definite",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         return IC0Preconditioner(
             pointer, columns, values, ldiag, alpha, tuple(attempts), cost
         )
-    raise ValueError(
-        f"IC(0) failed for all {max_attempts} shifts up to {alpha!r}; "
-        "the matrix may not be positive definite"
+    raise IncompleteFactorizationError(
+        f"IC(0) failed for all {len(attempts)} shifts tried, "
+        f"{attempts[0].shift!r} to {attempts[-1].shift!r}; the shifted matrix "
+        "still has a non-positive pivot (the matrix may be indefinite, or "
+        "max_attempts is too small)",
+        tuple(attempts),
     )
 
 
@@ -1039,10 +1100,12 @@ def ssor(
 def declared_property(preconditioner: LinearOperator) -> str | None:
     """Return the declared property of a preconditioner operator.
 
-    ``"spd"`` or ``"general"`` for the operators of this module, ``"spd"``
-    for the Jacobi and block-Jacobi preconditioners and the identity (they are
-    symmetric positive definite by construction), and ``None`` for any other
-    operator, whose property is unknown.
+    The value of the ``declared_property`` attribute (``"spd"`` or
+    ``"general"``) of the operator, also through
+    :class:`~probstat.linalg.CountingOperator` wrappers, so a user operator may
+    carry one. The Jacobi and block-Jacobi preconditioners and the identity
+    are ``"spd"`` by construction. Any other operator, whose property is
+    unknown, gives ``None``.
 
     Args:
         preconditioner: A preconditioner operator.
@@ -1054,17 +1117,21 @@ def declared_property(preconditioner: LinearOperator) -> str | None:
         [EQ-LINALG-ILU-001]. No equation is evaluated.
 
     """
-    if isinstance(preconditioner, _IncompleteBase):
-        return preconditioner.declared_property
+    inner: object = preconditioner
+    while isinstance(inner, CountingOperator):
+        inner = inner.base
+    declared = getattr(inner, "declared_property", None)
+    if declared in ("spd", "general"):
+        return str(declared)
     if isinstance(
-        preconditioner,
+        inner,
         (JacobiPreconditioner, BlockJacobiPreconditioner, IdentityOperator),
     ):
         return "spd"
     return None
 
 
-def _require_spd(preconditioner: LinearOperator, method: str) -> None:
+def _require_spd(preconditioner: LinearOperator, method: str, assume_spd: bool) -> None:
     """Refuse a preconditioner that is not declared SPD.
 
     References:
@@ -1072,10 +1139,11 @@ def _require_spd(preconditioner: LinearOperator, method: str) -> None:
 
     """
     declared = declared_property(preconditioner)
-    if declared != "spd":
+    if declared != "spd" and not (assume_spd and declared is None):
         raise ValueError(
             f"{method} needs a preconditioner declared SPD; this one is "
-            f"declared {declared!r}"
+            f"declared {declared!r}; for an operator of unknown property that "
+            "you know to be SPD pass assume_spd=True"
         )
 
 
@@ -1083,6 +1151,8 @@ def preconditioned_cg(
     operator: LinearOperator,
     data: Sequence[float],
     preconditioner: LinearOperator,
+    *,
+    assume_spd: bool = False,
     **options: object,
 ) -> KrylovResult:
     """Run :func:`~probstat.linalg.conjugate_gradient` with a declared SPD ``M``.
@@ -1092,6 +1162,9 @@ def preconditioned_cg(
         data: Right-hand side.
         preconditioner: Operator applying ``M^-1`` declared SPD (see
             :func:`declared_property`).
+        assume_spd: Accept an operator of unknown property (one without a
+            ``declared_property``) on the caller's word; an operator declared
+            ``"general"`` is still refused.
         **options: Keyword options of ``conjugate_gradient``.
 
     Returns:
@@ -1104,7 +1177,7 @@ def preconditioned_cg(
         [EQ-LINALG-ILU-001], [EQ-LINALG-KRY-011].
 
     """
-    _require_spd(preconditioner, "conjugate gradients")
+    _require_spd(preconditioner, "conjugate gradients", assume_spd)
     return conjugate_gradient(
         operator,
         data,
@@ -1117,6 +1190,8 @@ def preconditioned_minres(
     operator: LinearOperator,
     data: Sequence[float],
     preconditioner: LinearOperator,
+    *,
+    assume_spd: bool = False,
     **options: object,
 ) -> KrylovResult:
     """Run :func:`~probstat.linalg.minres` with a declared SPD ``M``.
@@ -1126,6 +1201,8 @@ def preconditioned_minres(
         data: Right-hand side.
         preconditioner: Operator applying ``M^-1`` declared SPD; a general
             ILU(0) preconditioner is refused.
+        assume_spd: Accept an operator of unknown property on the caller's
+            word; an operator declared ``"general"`` is still refused.
         **options: Keyword options of ``minres``.
 
     Returns:
@@ -1138,7 +1215,7 @@ def preconditioned_minres(
         [EQ-LINALG-ILU-001], [EQ-LINALG-PMR-001].
 
     """
-    _require_spd(preconditioner, "MINRES")
+    _require_spd(preconditioner, "MINRES", assume_spd)
     return minres(
         operator,
         data,
@@ -1259,6 +1336,8 @@ class PreconditionerStudyRow:
             returned iterate (``nan`` if refused).
         relative_error: ``||x - x_true|| / ||x_true||`` when a reference
             solution was given, else ``nan``.
+        shift: The relative diagonal shift of an IC(0) preconditioner (``0.0``
+            for every other one).
 
     References:
         [EQ-LINALG-ILU-001]. No equation is evaluated.
@@ -1276,6 +1355,7 @@ class PreconditionerStudyRow:
     setup_multiply_adds: int
     relative_residual: float
     relative_error: float
+    shift: float = 0.0
 
 
 def _norm2(values: Sequence[float]) -> float:
@@ -1342,6 +1422,7 @@ def preconditioner_study(
             setup = (
                 op.setup_cost.multiply_adds if isinstance(op, _IncompleteBase) else 0
             )
+            shift = op.shift if isinstance(op, IC0Preconditioner) else 0.0
             if method in ("cg", "minres") and declared != "spd":
                 rows.append(
                     PreconditionerStudyRow(
@@ -1356,6 +1437,7 @@ def preconditioner_study(
                         setup,
                         math.nan,
                         math.nan,
+                        shift,
                     )
                 )
                 continue
@@ -1410,6 +1492,7 @@ def preconditioner_study(
                     setup,
                     relative,
                     error,
+                    shift,
                 )
             )
     return tuple(rows)

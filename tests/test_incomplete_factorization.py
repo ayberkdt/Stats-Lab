@@ -33,12 +33,15 @@ from probstat.linalg import (
     DenseOperator,
     IdentityOperator,
     adjoint_test,
+    cgls,
     conjugate_gradient,
     from_triplets,
     gmres,
     ic0,
     ilu0,
     jacobi_preconditioner,
+    lsmr,
+    lsqr,
     minres,
     preconditioned_cg,
     preconditioned_gmres,
@@ -49,8 +52,11 @@ from probstat.linalg import (
     sparse_poisson_2d,
     ssor,
 )
-from probstat.linalg.incomplete_factorization import declared_property
-from probstat.linalg.krylov import KrylovResult
+from probstat.linalg.incomplete_factorization import (
+    IncompleteFactorizationError,
+    declared_property,
+)
+from probstat.linalg.operators import CountingOperator
 
 SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
 
@@ -324,6 +330,49 @@ class Ilu0Tests(unittest.TestCase):
         self.assertEqual(a.lower_factor, b.lower_factor)
         self.assertEqual(a.upper_factor, b.upper_factor)
 
+    def test_stored_zero_at_a_fill_position_is_kept_in_the_pattern(self) -> None:
+        """A stored zero off the diagonal is part of the pattern and gets filled."""
+        base = [
+            [4.0, 1.0, 0.0, 1.0],
+            [1.0, 4.0, 1.0, 0.0],
+            [0.0, 1.0, 4.0, 1.0],
+            [1.0, 0.0, 1.0, 4.0],
+        ]
+        triplets = [
+            (i, j, v) for i, row in enumerate(base) for j, v in enumerate(row) if v
+        ]
+        with_zero = from_triplets((4, 4), [*triplets, (3, 1, 0.0)]).to_csr()
+        without = from_triplets((4, 4), triplets).to_csr()
+        self.assertIn((3, 1), pattern_of(with_zero))
+        self.assertNotIn((3, 1), pattern_of(without))
+        results = []
+        for matrix in (with_zero, without):
+            a = exact_dense(matrix)
+            lower, upper = exact_ilu0(a, pattern_of(matrix))
+            pre = ilu0(matrix)
+            self.assertLess(max_gap(exact_dense(pre.lower_factor), lower), 1e-14)
+            self.assertLess(max_gap(exact_dense(pre.upper_factor), upper), 1e-14)
+            results.append(lower)
+        # The stored zero is filled (-1/16 * ... nonzero); without it, dropped.
+        self.assertNotEqual(results[0][3][1], 0)
+        self.assertEqual(results[1][3][1], 0)
+
+    def test_setup_probes_are_quadratic_with_a_dense_row_and_column(self) -> None:
+        """Counted multiply-adds stay linear; the scanned entries do not."""
+        costs = {}
+        for n in (20, 40):
+            rows = [[0.0] * n for _ in range(n)]
+            for i in range(n):
+                rows[i][i] = float(n)
+                rows[i][0] = rows[0][i] = 1.0
+            rows[0][0] = float(n)
+            costs[n] = ilu0(csr(rows)).setup_cost
+        for n, cost in costs.items():
+            self.assertLessEqual(cost.multiply_adds, 4 * n)
+            self.assertGreaterEqual(cost.index_probes, (n - 1) ** 2)
+        self.assertLessEqual(costs[40].multiply_adds, 2.5 * costs[20].multiply_adds)
+        self.assertGreaterEqual(costs[40].index_probes, 3.5 * costs[20].index_probes)
+
     def test_refusals(self) -> None:
         """Structural problems and bad pivots are refused, never repaired."""
         with self.assertRaisesRegex(ValueError, "row 1 has no stored diagonal"):
@@ -332,6 +381,11 @@ class Ilu0Tests(unittest.TestCase):
             ilu0(csr([[1.0, 1.0], [1.0, 1.0]]))
         with self.assertRaisesRegex(ValueError, "pivot of row 0"):
             ilu0(from_triplets((2, 2), [(0, 0, 0.0), (1, 1, 1.0)]).to_csr())
+        # A stored zero diagonal is accepted when elimination makes it nonzero.
+        healed = from_triplets(
+            (2, 2), [(0, 0, 2.0), (0, 1, 1.0), (1, 0, 1.0), (1, 1, 0.0)]
+        ).to_csr()
+        self.assertEqual(exact_dense(ilu0(healed).upper_factor)[1][1], Fraction(-1, 2))
         with self.assertRaisesRegex(ValueError, "square"):
             ilu0(from_triplets((2, 3), [(0, 0, 1.0)]).to_csr())
         with self.assertRaises(TypeError):
@@ -446,7 +500,8 @@ class Ic0Tests(unittest.TestCase):
         self.assertEqual(exact_lu(a)[1][3][3], Fraction(1, 3))
         with self.assertRaisesRegex(ValueError, "pivot of row 3"):
             ic0(matrix, shift="none")
-        pre = ic0(matrix)
+        with self.assertWarnsRegex(RuntimeWarning, "needed a diagonal shift"):
+            pre = ic0(matrix)
         self.assertTrue(pre.shifted)
         self.assertGreater(pre.shift, 0.0)
         attempts = pre.shift_attempts
@@ -473,6 +528,37 @@ class Ic0Tests(unittest.TestCase):
         result = preconditioned_cg(csr(KERSHAW), [1.0, 2.0, 3.0, 4.0], pre)
         self.assertEqual(result.status, "converged")
 
+    def test_shift_on_a_non_constant_diagonal(self) -> None:
+        """The shift is relative to ``diag(A)``: check every stored lower entry."""
+        scale = [1, 2, 3, 4]
+        scaled = [
+            [KERSHAW[i][j] * scale[i] * scale[j] for j in range(4)] for i in range(4)
+        ]
+        matrix = csr(scaled)
+        a = exact_dense(matrix)
+        self.assertEqual([a[i][i] for i in range(4)], [3, 12, 27, 48])
+        with self.assertWarns(RuntimeWarning):
+            pre = ic0(matrix)
+        # Diagonal congruence leaves the attempts of the relative shift unchanged.
+        with self.assertWarns(RuntimeWarning):
+            plain = ic0(csr(KERSHAW))
+        self.assertEqual(pre.shift, plain.shift)
+        self.assertEqual(pre.shift, 0.256)
+        self.assertEqual(len(pre.shift_attempts), 10)
+        got = exact_dense(pre.factor)
+        product = fmatmul(got, ftranspose(got))
+        alpha = Fraction(pre.shift)
+        for i, j in sorted(pattern_of(matrix)):
+            if j > i:
+                continue
+            want = a[i][j] * (1 + alpha) if i == j else a[i][j]
+            self.assertAlmostEqual(float(product[i][j]), float(want), delta=1e-11)
+        # Not the unshifted matrix, and not a constant shift.
+        self.assertGreater(abs(float(product[3][3] - a[3][3])), 1.0)
+        self.assertNotAlmostEqual(
+            float(product[0][0] - a[0][0]), float(product[3][3] - a[3][3]), delta=1.0
+        )
+
     def test_refusals(self) -> None:
         """Nonsymmetric, non-positive diagonal and bad options are refused."""
         with self.assertRaisesRegex(ValueError, "not symmetric"):
@@ -492,12 +578,53 @@ class Ic0Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "failed for all 2 shifts"):
             ic0(csr([[1.0, 5.0], [5.0, 1.0]]), max_attempts=2)
 
-    def test_indefinite_matrix_is_not_accepted_silently(self) -> None:
-        """A symmetric indefinite matrix may end in a (reported) heavy shift."""
+    def test_pivot_floor_is_exercised(self) -> None:
+        """A pivot floor above the smallest pivot ratio forces a shift."""
+        matrix = sparse_poisson_1d(3)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            self.assertFalse(ic0(matrix).shifted)
+        # Pivots 2, 3/2, 4/3 against the diagonal 2: ratios 1, 0.75, 0.667.
+        with self.assertWarns(RuntimeWarning):
+            pre = ic0(matrix, pivot_floor=0.8)
+        self.assertTrue(pre.shifted)
+        self.assertEqual(pre.shift_attempts[0].failed_row, 1)
+        with self.assertRaises(ValueError):
+            ic0(matrix, pivot_floor=-1.0)
+
+    def test_exhaustion_names_only_the_shifts_tried(self) -> None:
+        """The message and the exception carry the real attempt list."""
         matrix = csr([[1.0, 5.0], [5.0, 1.0]])
-        pre = ic0(matrix)
+        with self.assertRaises(IncompleteFactorizationError) as caught:
+            ic0(matrix, max_attempts=3)
+        error = caught.exception
+        self.assertIsInstance(error, ValueError)
+        shifts = [attempt.shift for attempt in error.attempts]
+        self.assertEqual(len(shifts), 3)
+        self.assertEqual(shifts[0], 0.0)
+        self.assertTrue(all(a.failed_row is not None for a in error.attempts))
+        message = str(error)
+        self.assertIn("all 3 shifts", message)
+        self.assertIn(repr(shifts[-1]), message)
+        self.assertNotIn(repr(shifts[-1] * 2.0), message)
+        self.assertNotIn("positive definite", message)
+        with self.assertRaises(IncompleteFactorizationError) as plain:
+            ic0(csr(KERSHAW), shift="none")
+        self.assertEqual(len(plain.exception.attempts), 1)
+
+    def test_indefinite_matrix_gets_a_heavy_reported_shift(self) -> None:
+        """An indefinite matrix ends in a heavy shift that is warned about."""
+        matrix = csr([[1.0, 5.0], [5.0, 1.0]])
+        with self.assertWarnsRegex(RuntimeWarning, "needed a diagonal shift"):
+            pre = ic0(matrix)
         self.assertGreater(pre.shift, 1.0)
         self.assertGreater(len(pre.shift_attempts), 3)
+
+    def test_no_warning_without_a_shift(self) -> None:
+        """An unshifted factorization is silent."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            ic0(sparse_poisson_2d(4))
 
 
 # ---------------------------------------------------------------------------
@@ -524,6 +651,33 @@ def exact_ssor_matrix(a, omega):
 
 class SsorTests(unittest.TestCase):
     """SSOR against the dense matrix built from its definition."""
+
+    def test_tolerant_symmetry_mirrors_the_lower_part(self) -> None:
+        """Within ``symmetry_tolerance`` an almost symmetric matrix is SPD-declared.
+
+        The action is then that of the matrix whose upper part is the transpose
+        of the lower part.
+        """
+        base = sparse_poisson_2d(3)
+        triplets = [
+            (i, j, v * (1.0 + 1e-4) if (j > i and (i + j) % 2 == 1) else v)
+            for i, j, v in base.to_triplets()
+        ]
+        matrix = from_triplets(base.shape, triplets).to_csr()
+        self.assertEqual(ssor(matrix, omega=1.2).declared_property, "general")
+        pre = ssor(matrix, omega=1.2, symmetry_tolerance=1e-3)
+        self.assertEqual(pre.declared_property, "spd")
+        a = exact_dense(matrix)
+        n = len(a)
+        mirrored = [
+            [a[max(i, j)][min(i, j)] if i != j else a[i][i] for j in range(n)]
+            for i in range(n)
+        ]
+        self.assertNotEqual(mirrored, a)
+        m = exact_ssor_matrix(mirrored, 1.2)
+        rhs = [1.0 + 0.25 * i for i in range(n)]
+        for got, want in zip(pre.matvec(rhs), exact_solve(m, rhs), strict=True):
+            self.assertAlmostEqual(got, float(want), delta=1e-12)
 
     def test_action_matches_the_exact_inverse_of_m(self) -> None:
         """Symmetric and nonsymmetric matrices, several omega, both actions."""
@@ -755,7 +909,7 @@ class StudyTests(unittest.TestCase):
                         self.assertFalse(row.converged)
                         continue
                     self.assertTrue(row.converged, row.outcome)
-                    self.assertLessEqual(row.relative_residual, 1e-6)
+                    self.assertLessEqual(row.relative_residual, 2e-8)
                     self.assertGreater(row.preconditioner_applications, 0)
                     self.assertGreaterEqual(row.operator_products, row.iterations)
             ilu_rows = [
@@ -782,8 +936,99 @@ class StudyTests(unittest.TestCase):
             reference=x_true,
         )
         self.assertLess(rows[0].relative_error, 1e-9)
+        self.assertEqual(rows[0].shift, 0.0)
         with self.assertRaises(ValueError):
             preconditioner_study(matrix, rhs, [], methods=("bicg",))
+
+
+class DeclaredPropertyTests(unittest.TestCase):
+    """The SPD check reads a declared property, also through wrappers."""
+
+    class Plain:
+        """A user operator without a declaration (symmetric by construction)."""
+
+        def __init__(self, matrix):
+            """Wrap ``matrix``."""
+            self.matrix = matrix
+            self.shape = matrix.shape
+
+        def matvec(self, x):
+            """Apply the wrapped operator."""
+            return self.matrix.matvec(x)
+
+        def rmatvec(self, x):
+            """Apply the transpose of the wrapped operator."""
+            return self.matrix.rmatvec(x)
+
+    class Declared(Plain):
+        """The same operator with a declaration."""
+
+        def __init__(self, matrix, declared):
+            """Wrap ``matrix`` and declare ``declared``."""
+            super().__init__(matrix)
+            self.declared_property = declared
+
+    def test_counting_wrapper_keeps_the_declaration(self) -> None:
+        """A wrapped SPD preconditioner is still accepted, a general one refused."""
+        matrix = sparse_poisson_2d(4)
+        rhs = [1.0] * 16
+        self.assertEqual(declared_property(CountingOperator(ic0(matrix))), "spd")
+        self.assertEqual(declared_property(CountingOperator(ilu0(matrix))), "general")
+        ok = preconditioned_cg(matrix, rhs, CountingOperator(ic0(matrix)))
+        self.assertEqual(ok.status, "converged")
+        with self.assertRaisesRegex(ValueError, "general"):
+            preconditioned_cg(matrix, rhs, CountingOperator(ilu0(matrix)))
+        with self.assertRaisesRegex(ValueError, "general"):
+            preconditioned_minres(matrix, rhs, CountingOperator(ilu0(matrix)))
+
+    def test_user_operator_declaration_and_override(self) -> None:
+        """A user attribute is read; ``assume_spd`` covers an undeclared one."""
+        matrix = sparse_poisson_2d(4)
+        rhs = [1.0] * 16
+        inner = ic0(matrix)
+        declared = self.Declared(inner, "spd")
+        self.assertEqual(declared_property(declared), "spd")
+        self.assertEqual(preconditioned_cg(matrix, rhs, declared).status, "converged")
+        general = self.Declared(inner, "general")
+        with self.assertRaisesRegex(ValueError, "general"):
+            preconditioned_cg(matrix, rhs, general)
+        # Not even assume_spd overrides an explicit "general".
+        with self.assertRaisesRegex(ValueError, "general"):
+            preconditioned_cg(matrix, rhs, general, assume_spd=True)
+        undeclared = self.Plain(inner)
+        self.assertIsNone(declared_property(undeclared))
+        with self.assertRaisesRegex(ValueError, "assume_spd"):
+            preconditioned_cg(matrix, rhs, undeclared)
+        with self.assertRaisesRegex(ValueError, "assume_spd"):
+            preconditioned_minres(matrix, rhs, undeclared)
+        for solver in (preconditioned_cg, preconditioned_minres):
+            result = solver(matrix, rhs, undeclared, assume_spd=True)
+            self.assertEqual(result.status, "converged")
+
+
+class StudyShiftTests(unittest.TestCase):
+    """The study rows report the IC(0) shift."""
+
+    def test_shift_column(self) -> None:
+        """A shifted IC(0) row carries its shift; every other row carries 0."""
+        matrix = csr(KERSHAW)
+        with self.assertWarns(RuntimeWarning):
+            shifted = ic0(matrix)
+        rows = preconditioner_study(
+            matrix,
+            [1.0, 2.0, 3.0, 4.0],
+            [
+                ("ic", shifted),
+                ("ilu0", ilu0(matrix)),
+                ("jac", jacobi_preconditioner(matrix.diagonal())),
+            ],
+            methods=("cg", "gmres"),
+            tolerance=1e-10,
+        )
+        for row in rows:
+            want = shifted.shift if row.preconditioner == "ic" else 0.0
+            self.assertEqual(row.shift, want, row)
+        self.assertEqual(shifted.shift, 0.256)
 
 
 class NoDenseTests(unittest.TestCase):
@@ -865,7 +1110,11 @@ def exact_residual_norm_sparse(matrix, x, rhs):
 
 
 class NearDependentArnoldiTests(unittest.TestCase):
-    """MI-11: GMRES with and without a second pass on near-dependent bases."""
+    """MI-11: GMRES with and without a second pass on near-dependent bases.
+
+    The ILU(0)-preconditioned part uses a matrix on which ILU(0) is not exact
+    (on the bidiagonal and dense matrices above it is the exact LU).
+    """
 
     def matrices(self):
         """Return labelled matrices whose Krylov vectors are nearly parallel."""
@@ -910,28 +1159,53 @@ class NearDependentArnoldiTests(unittest.TestCase):
             rhs = [1.0 + math.sin(i) for i in range(n)]
             bnorm = math.sqrt(math.fsum(v * v for v in rhs))
             for reorthogonalize in (False, True):
-                for pre in (None, "ilu0"):
-                    with self.subTest(name=name, second_pass=reorthogonalize, pre=pre):
-                        options = {}
-                        if pre:
-                            options["preconditioner"] = ilu0(matrix)
-                        result = gmres(
-                            matrix,
-                            rhs,
-                            restart=n,
-                            tolerance=1e-10,
-                            reorthogonalize=reorthogonalize,
-                            **options,
-                        )
-                        self.assertTrue(all(map(math.isfinite, result.solution)))
-                        true = exact_residual_norm(matrix, result.solution, rhs)
-                        self.assertAlmostEqual(
-                            result.residual_norm, true, delta=1e-13 * bnorm
-                        )
-                        self.assertEqual(result.status, "converged", result.stop_reason)
-                        self.assertLessEqual(true, 1e-10 * bnorm * 1.001)
-                        # A near-dependent basis must not cost many steps here.
-                        self.assertLessEqual(result.inner_steps, 6)
+                with self.subTest(name=name, second_pass=reorthogonalize):
+                    result = gmres(
+                        matrix,
+                        rhs,
+                        restart=n,
+                        tolerance=1e-10,
+                        reorthogonalize=reorthogonalize,
+                    )
+                    self.assertTrue(all(map(math.isfinite, result.solution)))
+                    true = exact_residual_norm(matrix, result.solution, rhs)
+                    self.assertAlmostEqual(
+                        result.residual_norm, true, delta=1e-13 * bnorm
+                    )
+                    self.assertEqual(result.status, "converged", result.stop_reason)
+                    self.assertLessEqual(true, 1e-10 * bnorm * 1.001)
+                    # A near-dependent basis must not cost many steps here.
+                    self.assertLessEqual(result.inner_steps, 6)
+
+    def test_ilu0_on_a_matrix_where_it_is_not_exact(self) -> None:
+        """ILU(0) of a 2D convection-diffusion matrix differs from the exact LU."""
+        matrix = sparse_convection_diffusion_2d(5, convection=1.0)
+        n = matrix.shape[0]
+        a = exact_dense(matrix)
+        pre = ilu0(matrix)
+        lower, upper = exact_ilu0(a, pattern_of(matrix))
+        product = fmatmul(lower, upper)
+        # Not exact: L U differs from A at a fill position outside the pattern.
+        self.assertGreater(max_gap(product, a), 1e-3)
+        self.assertLess(max_gap(exact_dense(pre.upper_factor), upper), 1e-12)
+        rhs = [1.0 + math.sin(i) for i in range(n)]
+        bnorm = math.sqrt(math.fsum(v * v for v in rhs))
+        plain = gmres(matrix, rhs, restart=n, tolerance=1e-10)
+        for reorthogonalize in (False, True):
+            with self.subTest(second_pass=reorthogonalize):
+                result = gmres(
+                    matrix,
+                    rhs,
+                    restart=n,
+                    tolerance=1e-10,
+                    reorthogonalize=reorthogonalize,
+                    preconditioner=ilu0(matrix),
+                )
+                true = exact_residual_norm(matrix, result.solution, rhs)
+                self.assertEqual(result.status, "converged", result.stop_reason)
+                self.assertAlmostEqual(result.residual_norm, true, delta=1e-12 * bnorm)
+                self.assertLessEqual(true, 1e-10 * bnorm * 1.001)
+                self.assertLess(result.iterations, plain.iterations)
 
 
 # ---------------------------------------------------------------------------
@@ -939,59 +1213,49 @@ class NearDependentArnoldiTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 
-class MinresCallbackTests(unittest.TestCase):
-    """A callback stop is not a convergence certificate."""
+class CallbackConvergedTests(unittest.TestCase):
+    """A callback stop is not a convergence certificate, for every solver."""
 
-    def problem(self):
-        """Return a system on which two MINRES steps are far from converged."""
+    def test_callback_stop_is_not_converged_in_every_solver(self) -> None:
+        """cg, minres, cgls, lsqr and lsmr: ``converged`` False, status kept."""
         matrix = sparse_poisson_1d(30)
-        return matrix, [1.0] * 30
-
-    def test_default_keeps_converged_but_the_residual_is_large(self) -> None:
-        """Documents the earlier behaviour: ``converged`` after a callback stop."""
-        matrix, rhs = self.problem()
-        result = minres(matrix, rhs, callback=lambda k, x, r: k >= 2)
-        self.assertEqual(result.stop_reason, "callback")
-        self.assertEqual(result.status, "cancelled")
-        self.assertTrue(result.stopped_by_callback)
-        self.assertTrue(result.converged)
-        true = exact_residual_norm(matrix, result.solution, rhs)
-        self.assertGreater(true, 0.5 * math.sqrt(30.0))
-
-    def test_strict_callback_is_not_converged(self) -> None:
-        """With ``strict_callback`` the same stop has ``converged = False``."""
-        matrix, rhs = self.problem()
-        for options in ({}, {"preconditioner": jacobi_preconditioner([2.0] * 30)}):
-            with self.subTest(preconditioned=bool(options)):
-                result = minres(
-                    matrix,
-                    rhs,
-                    callback=lambda k, x, r: k >= 2,
-                    strict_callback=True,
-                    **options,
-                )
+        rhs = [1.0] * 30
+        for solver in (conjugate_gradient, minres, cgls, lsqr, lsmr):
+            with self.subTest(solver=solver.__name__):
+                result = solver(matrix, rhs, callback=lambda k, x, r: k >= 2)
                 self.assertEqual(result.stop_reason, "callback")
                 self.assertEqual(result.status, "cancelled")
                 self.assertTrue(result.stopped_by_callback)
                 self.assertFalse(result.converged)
+                true = exact_residual_norm(matrix, result.solution, rhs)
+                self.assertGreater(true, 0.5 * math.sqrt(30.0))
 
-    def test_strict_callback_changes_nothing_else(self) -> None:
-        """Same iterate, counts and history; a tolerance stop stays converged."""
-        matrix, rhs = self.problem()
-        loose = minres(matrix, rhs, callback=lambda k, x, r: k >= 3)
-        strict = minres(
-            matrix, rhs, callback=lambda k, x, r: k >= 3, strict_callback=True
+    def test_preconditioned_minres_callback_stop(self) -> None:
+        """The preconditioned path agrees."""
+        matrix = sparse_poisson_1d(30)
+        result = minres(
+            matrix,
+            [1.0] * 30,
+            preconditioner=jacobi_preconditioner([2.0] * 30),
+            callback=lambda k, x, r: k >= 2,
         )
-        self.assertEqual(loose.solution, strict.solution)
-        self.assertEqual(loose.counts, strict.counts)
-        self.assertEqual(loose.residual_history, strict.residual_history)
-        done = minres(matrix, rhs, strict_callback=True, max_iterations=200)
-        self.assertEqual(done.stop_reason, "residual_tolerance")
-        self.assertTrue(done.converged)
-        self.assertEqual(done.status, "converged")
-        self.assertIsInstance(done, KrylovResult)
-        with self.assertRaises(TypeError):
-            minres(matrix, rhs, strict_callback=1)  # type: ignore[arg-type]
+        self.assertFalse(result.converged)
+        self.assertEqual(result.status, "cancelled")
+
+    def test_criterion_stops_stay_converged(self) -> None:
+        """A tolerance stop is still converged; ``max_iterations`` is not."""
+        matrix = sparse_poisson_1d(30)
+        rhs = [1.0] * 30
+        for solver in (conjugate_gradient, minres, cgls, lsqr, lsmr):
+            with self.subTest(solver=solver.__name__):
+                done = solver(matrix, rhs, max_iterations=400)
+                self.assertTrue(done.converged)
+                self.assertEqual(done.status, "converged")
+                capped = solver(matrix, rhs, max_iterations=2)
+                self.assertFalse(capped.converged)
+        cancelled = gmres(matrix, rhs, restart=3, callback=lambda k, x, r: True)
+        self.assertEqual(cancelled.stop_reason, "callback")
+        self.assertFalse(cancelled.converged)
 
 
 class WindowSlopeTests(unittest.TestCase):

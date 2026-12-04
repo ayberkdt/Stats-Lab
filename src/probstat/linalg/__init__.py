@@ -161,6 +161,7 @@ from .gmres import GMRESResult, gmres
 from .incomplete_factorization import (
     IC0Preconditioner,
     ILU0Preconditioner,
+    IncompleteFactorizationError,
     IncompleteSetupCost,
     PreconditionerStudyRow,
     ShiftAttempt,
@@ -375,6 +376,7 @@ __all__ = [
     "to_csr",
     "IC0Preconditioner",
     "ILU0Preconditioner",
+    "IncompleteFactorizationError",
     "IncompleteSetupCost",
     "PreconditionerStudyRow",
     "SSORPreconditioner",

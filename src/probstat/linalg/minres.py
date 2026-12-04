@@ -64,7 +64,6 @@ References:
 
 from __future__ import annotations
 
-import dataclasses
 import math
 from collections.abc import Sequence
 
@@ -156,7 +155,6 @@ def minres(
     symmetry_tolerance: float | None = 1e-8,
     seed: int | RandomStream | None = 0,
     preconditioner: LinearOperator | None = None,
-    strict_callback: bool = False,
 ) -> KrylovResult:
     """Solve ``A x = b`` for a symmetric operator ``A`` by MINRES.
 
@@ -227,13 +225,6 @@ def minres(
             same size applying ``M^-1``. Its symmetry is probed like that of
             ``operator`` (two products, not counted in the result) unless
             ``symmetry_tolerance`` is ``None``.
-        strict_callback: If ``True``, a stop requested by the callback is NOT
-            reported as convergence: ``converged`` is ``False`` for the stop
-            reason ``"callback"`` (``status`` is ``"cancelled"`` either way).
-            The default ``False`` keeps the earlier behaviour, in which
-            ``converged`` is ``True`` after a callback stop even when the true
-            residual is far above the tolerance; check ``status`` or
-            ``stopped_by_callback`` to tell the two apart.
 
     Returns:
         :class:`KrylovResult` with ``method = "minres"`` (a
@@ -255,8 +246,6 @@ def minres(
     """
     if not isinstance(raise_on_breakdown, bool):
         raise TypeError("raise_on_breakdown must be bool")
-    if not isinstance(strict_callback, bool):
-        raise TypeError("strict_callback must be bool")
     counted, b, x_start = _setup(operator, data, initial)
     if counted.shape[0] != counted.shape[1]:
         raise ValueError("minres needs a square operator")
@@ -451,7 +440,7 @@ def minres(
         z = v if pre is None else [value / beta_next for value in py]
         beta = beta_next
     condition = largest / smallest if smallest < math.inf and smallest > 0.0 else nan
-    result = _finish(
+    return _finish(
         counted,
         b,
         x,
@@ -467,6 +456,3 @@ def minres(
         method="minres",
         preconditioner_applications=None if pre is None else pre.counts.forward,
     )
-    if strict_callback and reason == "callback":
-        result = dataclasses.replace(result, converged=False)
-    return result

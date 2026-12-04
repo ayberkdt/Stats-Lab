@@ -326,14 +326,14 @@ class ConjugateGradientAuditTests(unittest.TestCase):
 class CallbackStatusTests(unittest.TestCase):
     """A callback stop is distinguishable from a criterion-based success."""
 
-    def test_callback_stop_keeps_converged_but_is_flagged(self) -> None:
-        """``converged`` is unchanged; ``status`` is ``cancelled``."""
+    def test_callback_stop_is_not_converged_and_is_flagged(self) -> None:
+        """A callback stop has ``converged`` False and ``status`` ``cancelled``."""
         operator = DenseOperator(tridiagonal(10, 2.2))
         for solver in (minres, conjugate_gradient):
             with self.subTest(solver=solver.__name__):
                 result = solver(operator, [1.0] * 10, callback=lambda k, x, r: k >= 2)
                 self.assertEqual(result.stop_reason, "callback")
-                self.assertTrue(result.converged)
+                self.assertFalse(result.converged)
                 self.assertTrue(result.stopped_by_callback)
                 self.assertEqual(result.status, "cancelled")
 
