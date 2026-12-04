@@ -41,6 +41,12 @@ Main entry points:
         ``lanczos_eigenpairs``, ``hutchinson_trace``, ``deflated_hutchinson_trace``
         (a subspace plus probes at the same budget), ``stochastic_lanczos_logdet``
         and ``randomized_svd`` for spectra, traces and log-determinants.
+    ``CSRMatrix``, ``CSCMatrix``, ``COOBuilder``, ``from_triplets``
+    (experimental, ADR-0383): immutable sparse matrices that are
+        ``LinearOperator`` objects (``matvec``, ``rmatvec``, ``O(nnz + m + n)``
+        transpose, ``sparse_symmetry_report``, a size-limited ``to_dense``),
+        with the assemblies ``sparse_poisson_1d``, ``sparse_poisson_2d``
+        and ``assemble_bar_stiffness``.
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -207,6 +213,26 @@ from .preconditioners import (
     jacobi_preconditioner,
 )
 from .qr import DEFAULT_RANK_TOLERANCE, HouseholderQR, householder_qr
+from .sparse import (
+    BarStiffness,
+    COOBuilder,
+    CSCMatrix,
+    CSRMatrix,
+    SparseSymmetryReport,
+    assemble_bar_stiffness,
+    from_dense,
+    from_triplets,
+    sparse_add,
+    sparse_diagonal,
+    sparse_from_diagonal,
+    sparse_identity,
+    sparse_kron,
+    sparse_poisson_1d,
+    sparse_poisson_2d,
+    sparse_symmetry_report,
+    to_csc,
+    to_csr,
+)
 from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
     DEFAULT_JACOBI_TOLERANCE,
@@ -279,6 +305,24 @@ __all__ = [
     "randomized_svd",
     "require_operator",
     "weighted_adjoint",
+    "BarStiffness",
+    "COOBuilder",
+    "CSCMatrix",
+    "CSRMatrix",
+    "SparseSymmetryReport",
+    "assemble_bar_stiffness",
+    "from_dense",
+    "from_triplets",
+    "sparse_add",
+    "sparse_diagonal",
+    "sparse_from_diagonal",
+    "sparse_identity",
+    "sparse_kron",
+    "sparse_poisson_1d",
+    "sparse_poisson_2d",
+    "sparse_symmetry_report",
+    "to_csc",
+    "to_csr",
     "DEFAULT_JACOBI_TOLERANCE",
     "DEFAULT_RANK_TOLERANCE",
     "CholeskyFactorization",
