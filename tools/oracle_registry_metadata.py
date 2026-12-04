@@ -1142,6 +1142,87 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         "--partition development --scale 0.25",
         NOT_RECORDED,
     ),
+    _data_entry(
+        "CALIB-AI-01",
+        "Coverage of estimate +/- 2 SE for adaptive importance sampling "
+        "(cross-entropy, improved cross-entropy, sequential) of failure "
+        "probabilities with closed forms, the effective sample sizes and flags "
+        "they report, and negative controls",
+        [
+            {
+                "type": "statistical",
+                "optional": False,
+                "replicated": True,
+            }
+        ],
+        {
+            "file": "benchmarks/adaptive_importance_calibration.py",
+            "function": None,
+            "language": "python",
+            "imports_probstat": True,
+            "independence": (
+                "The benchmark runs probstat estimators on two-dimensional "
+                "limit states with closed-form failure probabilities (normal "
+                "tails, a corner, two opposite half-lines) and preregistered "
+                "seeds; it is not independent of probstat code. The consumer "
+                "recomputes the closed forms by quadrature of the normal "
+                "density, the hits, the Wilson limits, the verdicts, the "
+                "ratios, the quantiles and the effective-size splits from the "
+                "stored columns, replays the fixed-proposal estimate by hand "
+                "and reruns replicates from their seeds."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_adaptive_importance_calibration.py",
+                "token": "adaptive-importance-calibration",
+            }
+        ],
+        [
+            {
+                "path": RESULTS
+                + "adaptive-importance-calibration-validation-summary.json",
+                "role": "validation summary",
+                "counts": {"rows": ["rows"]},
+                "environment": {
+                    "protocol_sha256": ["protocol_sha256"],
+                    "python": ["environment", "python"],
+                    "platform": ["environment", "platform"],
+                },
+            },
+            {
+                "path": RESULTS
+                + "adaptive-importance-calibration-validation-replicates.json",
+                "role": "validation replicates",
+                "counts": {},
+                "environment": {"protocol_sha256": ["protocol_sha256"]},
+            },
+            {
+                "path": RESULTS
+                + "adaptive-importance-calibration-development-summary.json",
+                "role": "development summary",
+                "counts": {"rows": ["rows"]},
+                "environment": {"protocol_sha256": ["protocol_sha256"]},
+            },
+        ],
+        [
+            {
+                "kind": "statistical verdict",
+                "value": "upper Wilson 95% limit of the coverage below 0.9545 "
+                "gives the verdict 'below 0.9545' (recomputed from the stored "
+                "columns)",
+                "file": "tests/test_adaptive_importance_calibration.py",
+                "token": "if upper < 0.9545 else",
+            }
+        ],
+        ["reliability", "monte_carlo"],
+        "ADR-0380",
+        "python benchmarks/adaptive_importance_calibration.py --partition "
+        "validation --workers 8; development summary: python "
+        "benchmarks/adaptive_importance_calibration.py --partition development "
+        "--scale 0.25 --workers 8",
+        NOT_RECORDED,
+    ),
 ]
 
 ENTRIES: list[dict[str, Any]] = [*ACCEPTANCE_ENTRIES, *DATA_ENTRIES]

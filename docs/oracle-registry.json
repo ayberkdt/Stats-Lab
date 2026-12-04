@@ -1784,6 +1784,91 @@
       "adr": "ADR-0368",
       "regenerate": "python benchmarks/mcmc_mlmc_calibration.py --partition validation; development summary: python benchmarks/mcmc_mlmc_calibration.py --partition development --scale 0.25",
       "source_read_level": "not recorded"
+    },
+    {
+      "id": "CALIB-AI-01",
+      "kind": "stored-data",
+      "estimand": "Coverage of estimate +/- 2 SE for adaptive importance sampling (cross-entropy, improved cross-entropy, sequential) of failure probabilities with closed forms, the effective sample sizes and flags they report, and negative controls",
+      "oracle_type": "statistical",
+      "oracle_types": [
+        {
+          "type": "statistical",
+          "optional": false,
+          "replicated": true
+        }
+      ],
+      "evidence_axes": [
+        "E4"
+      ],
+      "producer": {
+        "file": "benchmarks/adaptive_importance_calibration.py",
+        "function": null,
+        "language": "python",
+        "imports_probstat": true,
+        "independence": "The benchmark runs probstat estimators on two-dimensional limit states with closed-form failure probabilities (normal tails, a corner, two opposite half-lines) and preregistered seeds; it is not independent of probstat code. The consumer recomputes the closed forms by quadrature of the normal density, the hits, the Wilson limits, the verdicts, the ratios, the quantiles and the effective-size splits from the stored columns, replays the fixed-proposal estimate by hand and reruns replicates from their seeds.",
+        "found_imports_probstat": true,
+        "found_third_party_imports": [],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_adaptive_importance_calibration.py",
+          "token": "adaptive-importance-calibration"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "benchmarks/results/adaptive-importance-calibration-validation-summary.json",
+          "role": "validation summary",
+          "sha256_lf": "bad52ddd98b2114ea99944a93fe9c739b0356f2020bdf47bf380bd019db10809",
+          "bytes_lf": 46468,
+          "counts": {
+            "rows": 29
+          },
+          "recorded_environment": {
+            "protocol_sha256": "4f5879bd5d407400d89f0265dc4af00a5f1189d842d8e00be87fb87e5c005018",
+            "python": "3.12.1",
+            "platform": "Windows-11-10.0.26200-SP0"
+          }
+        },
+        {
+          "path": "benchmarks/results/adaptive-importance-calibration-validation-replicates.json",
+          "role": "validation replicates",
+          "sha256_lf": "e812b495cca1ea2b3b9d11c87587064c52f8fd80f4c3e1f8d64a5aa962e12fad",
+          "bytes_lf": 1320034,
+          "counts": {},
+          "recorded_environment": {
+            "protocol_sha256": "4f5879bd5d407400d89f0265dc4af00a5f1189d842d8e00be87fb87e5c005018"
+          }
+        },
+        {
+          "path": "benchmarks/results/adaptive-importance-calibration-development-summary.json",
+          "role": "development summary",
+          "sha256_lf": "22d6801c7c7a8278201e2c903604854123d5c2656209222fba2ab63c179e2e3a",
+          "bytes_lf": 46416,
+          "counts": {
+            "rows": 29
+          },
+          "recorded_environment": {
+            "protocol_sha256": "4f5879bd5d407400d89f0265dc4af00a5f1189d842d8e00be87fb87e5c005018"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "statistical verdict",
+          "value": "upper Wilson 95% limit of the coverage below 0.9545 gives the verdict 'below 0.9545' (recomputed from the stored columns)",
+          "file": "tests/test_adaptive_importance_calibration.py",
+          "token": "if upper < 0.9545 else"
+        }
+      ],
+      "packages": [
+        "reliability",
+        "monte_carlo"
+      ],
+      "adr": "ADR-0380",
+      "regenerate": "python benchmarks/adaptive_importance_calibration.py --partition validation --workers 8; development summary: python benchmarks/adaptive_importance_calibration.py --partition development --scale 0.25 --workers 8",
+      "source_read_level": "not recorded"
     }
   ],
   "unregistered_data_files": {

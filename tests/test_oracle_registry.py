@@ -104,7 +104,7 @@ class StoredRegistryTest(unittest.TestCase):
         self.assertEqual(text.replace("\r\n", "\n"), gen.render_markdown(STORED))
 
     def test_fifteen_acceptance_fixtures_and_the_data_fixtures(self) -> None:
-        """AF-01 to AF-15 and the nine stored-data fixtures are registered."""
+        """AF-01 to AF-15 and the ten stored-data fixtures are registered."""
         ids = [e["id"] for e in STORED["entries"]]
         self.assertEqual(ids[:15], [f"AF-{i:02d}" for i in range(1, 16)])
         self.assertEqual(
@@ -119,6 +119,7 @@ class StoredRegistryTest(unittest.TestCase):
                 "CALIB-SEQ-01",
                 "CALIB-TL-01",
                 "CALIB-MM-01",
+                "CALIB-AI-01",
             ],
         )
 
