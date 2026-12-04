@@ -37,18 +37,21 @@ Assumptions:
 
 Common pitfalls:
     - ``project_tangent`` is ``sym``, the Frobenius projection onto the tangent
-      space; the first-order optimizers of :mod:`probstat.optimization.
-      riemannian` use ``project_tangent`` of the ambient gradient as the
-      Riemannian gradient, which is correct for the embedded manifolds and
-      gives only the Euclidean-gradient direction here. Use
-      :func:`~probstat.optimization.riemannian_trust_region.
-      riemannian_trust_region`, which calls ``riemannian_gradient``.
+      space, not the gradient map; ``riemannian_gradient`` is ``P sym(G) P``.
+      The first-order optimizers and ``check_gradient`` of :mod:`probstat.
+      optimization.riemannian` use ``riemannian_gradient`` when a manifold has
+      it (and ``project_tangent`` otherwise). They refuse a product manifold
+      with an SPD component. The conjugate-gradient method needs a transport,
+      which this class does not provide.
     - Positivity is refused for every tolerance, including ``math.inf``:
       ``check_point`` raises for a matrix with ``lambda_min <= 16 n eps
       lambda_max`` however loose the tolerance is. The tolerance applies to the
       symmetry residual only.
     - ``retract`` and ``logarithm`` use the symmetric part of their tangent
       argument; ``check_tangent`` is what refuses an asymmetric vector.
+    - A retraction whose result is numerically singular (smallest eigenvalue
+      at most ``16 n eps`` times the largest, e.g. after underflow of
+      ``exp``) raises instead of returning the matrix.
     - The exponential map overflows for an eigenvalue of ``P^(-1/2) U
       P^(-1/2)`` above about 709: the retraction then raises instead of
       returning an infinite matrix.
@@ -145,7 +148,9 @@ class SymmetricPositiveDefinite:
         tolerance: Default tolerance of the symmetry checks.
         retraction: ``"exponential"`` (the exponential map, default) or
             ``"quadratic"`` (``P + U + U P^-1 U / 2``, a second-order
-            retraction that is positive definite for every symmetric ``U``).
+            retraction that is positive definite for every symmetric ``U`` in
+            exact arithmetic; in floating point a result whose condition number
+            exceeds ``1 / (16 n eps)`` is refused like any other point).
 
     Attributes:
         name: ``"spd_affine_invariant"``.
@@ -531,6 +536,42 @@ class SymmetricPositiveDefinite:
         )
         return _flatten(_expand(vectors, scaled))
 
+    def tangent_basis(self, x: Sequence[float]) -> list[Vector]:
+        """Return a basis of ``T_P`` that is orthonormal in the metric.
+
+        The Frobenius-orthonormal basis of ``Sym(n)`` (``E_ii`` and
+        ``(E_ij + E_ji) / sqrt(2)``, ``i < j``) mapped through
+        :meth:`from_orthonormal_frame`; it needs no Gram-Schmidt step and no
+        threshold, so it is valid at every scale of ``P``.
+
+        Args:
+            x: Point ``P``.
+
+        Returns:
+            ``n (n + 1) / 2`` flat tangent vectors with
+            ``<b_a, b_b>_P = delta_ab``.
+
+        Raises:
+            ValueError: If ``x`` is not SPD.
+
+        References:
+            [EQ-OPT-RIEM-009].
+
+        """
+        size = self._order
+        basis: list[Vector] = []
+        for i in range(size):
+            for j in range(i, size):
+                w = [[0.0] * size for _ in range(size)]
+                if i == j:
+                    w[i][i] = 1.0
+                else:
+                    w[i][j] = w[j][i] = math.sqrt(0.5)
+                basis.append(
+                    self.from_orthonormal_frame(x, _flatten(tuple(tuple(r) for r in w)))
+                )
+        return basis
+
     def _from_function_of_frame(
         self, x: Sequence[float], v: Sequence[float], name: str
     ) -> Vector:
@@ -576,6 +617,13 @@ class SymmetricPositiveDefinite:
         result = _flatten(_symmetric_part(_expand(vectors, scaled)))
         if not all(math.isfinite(c) for c in result):
             raise ValueError("retraction failed: the result is not finite")
+        try:
+            self._spectrum(result)
+        except ValueError as error:
+            raise ValueError(
+                "retraction failed: the result is not numerically positive "
+                f"definite ({error})"
+            ) from error
         return result
 
     def exponential(self, x: Sequence[float], v: Sequence[float]) -> Vector:
@@ -594,7 +642,9 @@ class SymmetricPositiveDefinite:
             The point ``Exp_P(V)`` (symmetrized against rounding).
 
         Raises:
-            ValueError: If ``x`` is not SPD or the result is not finite.
+            ValueError: If ``x`` is not SPD, or the result is not finite or is
+                numerically singular (smallest eigenvalue at most
+                ``16 n eps`` times the largest, e.g. after underflow).
 
         References:
             [EQ-OPT-RIEM-009].
@@ -618,7 +668,8 @@ class SymmetricPositiveDefinite:
             The retracted point.
 
         Raises:
-            ValueError: If ``x`` is not SPD or the result is not finite.
+            ValueError: If ``x`` is not SPD, or the result is not finite or is
+                numerically singular (as for :meth:`exponential`).
 
         References:
             [EQ-OPT-RIEM-009].

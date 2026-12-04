@@ -53,8 +53,13 @@ Common pitfalls:
       negative curvature only and its absence is an estimate for the
       Hessian of one iterate, not a certificate.
     - ``max_iterations`` counts attempts, including rejected ones.
-    - A product manifold with a component of non-ambient metric is refused by
-      the metric check (it has no orthonormal frame).
+    - A product manifold with a component of non-ambient metric (SPD) is
+      refused before the first iteration (it has no orthonormal frame); a
+      user manifold of that kind without frame maps is refused by the metric
+      check at the first iterate whose gradient shows the difference.
+    - ``second_order_checked`` is ``False`` unless ``escape_saddles`` ran the
+      test; a start with ``||g_0|| <= gradient_tolerance`` stops at once even
+      next to a saddle.
     - On a manifold whose retraction is not second order the Hessian Taylor
       slope is 2 away from stationary points; that is the retraction, not a
       wrong Hessian (see :func:`check_second_order`).
@@ -77,7 +82,7 @@ from probstat.linalg import Matrix, Vector, as_vector, dot, norm, symmetric_eige
 from ._common import _EPS
 from .manifolds import HessianManifold
 from .results import OptimizationResult
-from .riemannian import _tangent_basis
+from .riemannian import _has_hidden_metric, _tangent_basis
 from .trust_region import steihaug_cg
 
 Objective = Callable[[Vector], float]
@@ -155,9 +160,13 @@ class RiemannianTrustRegionResult:
             manifold.
         nonfinite_values: Trials lost to a non-finite objective value.
         negative_curvature_escapes: Escape steps tried (``escape_saddles``).
-        minimum_curvature: Smallest Hessian eigenvalue found by the last escape
-            test (``nan`` if none was run); an eigenvalue of the dense tangent
-            Hessian, not a bound for other points.
+        minimum_curvature: Smallest eigenvalue of the dense tangent Hessian at
+            the last point where the second-order test ran (``nan`` if no test
+            ran); recorded whether or not it was negative, and not a bound for
+            other points.
+        second_order_checked: ``True`` if at least one second-order test ran
+            (only with ``escape_saddles``). ``converged`` with
+            ``second_order_checked == False`` is first-order stationarity only.
         point_residual: Constraint residual of ``x`` (drift off the manifold).
         message: Human-readable stop reason.
 
@@ -185,6 +194,7 @@ class RiemannianTrustRegionResult:
     nonfinite_values: int
     negative_curvature_escapes: int
     minimum_curvature: float
+    second_order_checked: bool
     point_residual: float
     message: str
 
@@ -408,22 +418,21 @@ def _negative_curvature_step(
     g_frame: Vector,
     radius: float,
     tolerance: float,
-) -> tuple[Vector, float, float] | None:
-    """Return ``(step_frame, predicted_reduction, eigenvalue)`` or ``None``.
+) -> tuple[tuple[Vector, float] | None, float]:
+    """Return ``(step or None, smallest eigenvalue)``; the step is ``(frame, gain)``.
 
     Builds the dense Hessian in a metric-orthonormal tangent basis
     (``dim`` actions), takes its smallest eigenpair and, if the eigenvalue is
     below ``-tolerance``, the step ``radius d`` with ``d`` the unit eigenvector
     signed to make ``<g, d> <= 0`` (the largest frame coordinate positive when
-    ``<g, d> = 0``).
+    ``<g, d> = 0``) and its predicted reduction. The smallest eigenvalue is
+    returned in every case.
 
     References:
         [EQ-OPT-RIEM-010], [REF-GOLUB-VANLOAN-2013, Section 8.5].
 
     """
     manifold = geometry.manifold
-    if manifold.ambient_size > _ESCAPE_DIMENSION_LIMIT:
-        raise ValueError("escape_saddles is limited to small manifolds")
     basis = _tangent_basis(manifold, x)
     images = [geometry.hessian_vector(x, egrad, b) for b in basis]
     count = len(basis)
@@ -438,7 +447,7 @@ def _negative_curvature_step(
     values, vectors = symmetric_eigen(matrix)
     smallest = values[0]
     if not smallest < -tolerance:
-        return None
+        return None, smallest
     direction_ambient = tuple(
         math.fsum(vectors[a][0] * basis[a][i] for a in range(count))
         for i in range(manifold.ambient_size)
@@ -451,7 +460,7 @@ def _negative_curvature_step(
         slope = -slope
     step = tuple(radius * c for c in d)
     predicted = -(radius * slope + 0.5 * radius * radius * smallest)
-    return step, predicted, smallest
+    return (step, predicted), smallest
 
 
 def _leading_sign(d: Sequence[float]) -> float:
@@ -529,9 +538,11 @@ def riemannian_trust_region(
     Raises:
         TypeError: If an argument has the wrong type or the manifold has no
             Hessian action.
-        ValueError: If an option is out of range, ``initial`` is not a point,
-            ``f`` or the gradient is not finite there, or the metric needs a
-            frame the manifold does not provide.
+        ValueError: If an option is out of range, ``escape_saddles`` is set on
+            a manifold with ``ambient_size > 400``, the manifold is a product
+            with an SPD (non-ambient metric) component, ``initial`` is not a
+            point, ``f`` or the gradient is not finite there, or the metric
+            needs a frame the manifold does not provide.
 
     References:
         [EQ-OPT-RIEM-010], [REF-STEIHAUG-1983], [REF-NOCEDAL-WRIGHT-2006].
@@ -567,6 +578,16 @@ def riemannian_trust_region(
     curvature_tol = _positive(
         negative_curvature_tolerance, "negative_curvature_tolerance", strict=False
     )
+    if escape_saddles and manifold.ambient_size > _ESCAPE_DIMENSION_LIMIT:
+        raise ValueError(
+            f"escape_saddles is limited to ambient_size <= {_ESCAPE_DIMENSION_LIMIT}"
+        )
+    if _has_hidden_metric(manifold):
+        raise ValueError(
+            "a component of the product has a metric that is not the ambient dot "
+            "product (SymmetricPositiveDefinite); a product has no orthonormal "
+            "frame, so the trust region cannot use it"
+        )
     x = as_vector(initial, name="initial")
     manifold.check_point(x)
 
@@ -624,17 +645,17 @@ def riemannian_trust_region(
     attempts = 0
     reason = "max_iterations"
     minimum_curvature = math.nan
+    second_order_checked = False
     while True:
         gnorm = norm(g)
         stop: str | None = None
-        escape: tuple[Vector, float, float] | None = None
+        escape: tuple[Vector, float] | None = None
         if gnorm <= gtol * max(1.0, g0):
             if escape_saddles:
-                escape = _negative_curvature_step(
+                escape, minimum_curvature = _negative_curvature_step(
                     geometry, x, egrad, g, delta, curvature_tol
                 )
-                if escape is not None:
-                    minimum_curvature = escape[2]
+                second_order_checked = True
             if escape is None:
                 stop = "gradient"
         if stop is None:
@@ -677,7 +698,7 @@ def riemannian_trust_region(
 
         if escape is not None:
             counts["escapes"] += 1
-            step_frame, pred, _ = escape
+            step_frame, pred = escape
             inner_iterations = 0
             inner_reason = "negative_curvature_escape"
         else:
@@ -801,6 +822,7 @@ def riemannian_trust_region(
         nonfinite_values=counts["nonfinite"],
         negative_curvature_escapes=counts["escapes"],
         minimum_curvature=minimum_curvature,
+        second_order_checked=second_order_checked,
         point_residual=manifold.check_point(x, tolerance=math.inf),
         message=message,
     )

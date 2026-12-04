@@ -36,6 +36,7 @@ from probstat.optimization import (
     Stiefel,
     SymmetricPositiveDefinite,
     TransportManifold,
+    check_gradient,
     check_retraction,
     check_second_order,
     riemannian_conjugate_gradient,
@@ -764,12 +765,13 @@ class MI42SphereTrustRegion(unittest.TestCase):
         self.assertEqual((r.status, r.iterations, r.attempts), ("converged", 0, 0))
         self.assertEqual(r.value, 5.0)
         self.assertTrue(math.isnan(r.minimum_curvature))
+        self.assertFalse(r.second_order_checked)
 
     def test_saddle_start_escapes_by_negative_curvature(self) -> None:
         """``escape_saddles`` leaves ``e3`` (curvatures -8, -6) and ``e2``."""
         f, g, h = rayleigh_problem()
         s = Sphere(3)
-        for start, curvature in (((0.0, 0.0, 1.0), -8.0), ((0.0, 1.0, 0.0), -2.0)):
+        for start in ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0)):
             r = riemannian_trust_region(s, f, g, h, start, escape_saddles=True)
             self.assertEqual(r.status, "converged", start)
             self.assertAlmostEqual(r.value, 1.0, places=13)
@@ -778,12 +780,28 @@ class MI42SphereTrustRegion(unittest.TestCase):
             self.assertEqual(r.history[0].inner_reason, "negative_curvature_escape")
             self.assertTrue(r.history[0].accepted)
             self.assertGreater(r.history[0].predicted_reduction, 0.0)
-            self.assertAlmostEqual(r.minimum_curvature, curvature, places=9)
+            # the last test ran at the minimizer: curvatures 2 d_i - 2 d_1 = 2, 8
+            self.assertTrue(r.second_order_checked)
+            self.assertAlmostEqual(r.minimum_curvature, 2.0, places=9)
         # at the minimizer the escape test finds positive curvature and stops
         done = riemannian_trust_region(s, f, g, h, (1.0, 0.0, 0.0), escape_saddles=True)
         self.assertEqual(done.status, "converged")
         self.assertEqual(done.negative_curvature_escapes, 0)
         self.assertEqual(done.hessian_actions, 2)
+        self.assertTrue(done.second_order_checked)
+        self.assertAlmostEqual(done.minimum_curvature, 2.0, places=9)
+
+    def test_minimum_curvature_is_the_last_test_not_the_last_negative_one(self) -> None:
+        """Stopped after the escape from ``e3``: the curvature is that of ``e3``."""
+        f, g, h = rayleigh_problem()
+        for start, curvature in (((0.0, 0.0, 1.0), -8.0), ((0.0, 1.0, 0.0), -2.0)):
+            r = riemannian_trust_region(
+                Sphere(3), f, g, h, start, escape_saddles=True, max_iterations=1
+            )
+            self.assertEqual(r.status, "max_iterations", start)
+            self.assertEqual(r.negative_curvature_escapes, 1)
+            self.assertTrue(r.second_order_checked)
+            self.assertAlmostEqual(r.minimum_curvature, curvature, places=9)
 
     def test_perturbed_saddle_uses_negative_curvature_in_the_subproblem(self) -> None:
         """A start next to ``e3`` leaves it by Steihaug's negative-curvature exit."""
@@ -1026,8 +1044,22 @@ class OtherManifolds(unittest.TestCase):
         def h(z: Any, v: Any) -> tuple[float, ...]:
             return (2.0 * v[0], 2.0 * v[1])
 
+        # refused before the first iteration, from any start: P = 3 (the metric
+        # differs from the dot product at the first gradient), P = 1 (it does
+        # not) and P = 2 (the SPD block of the gradient is zero)
+        for start in ((3.0, 1.0), (1.0, 1.0), (2.0, 1.0)):
+            calls = [0]
+
+            def counted(z: Any, calls: list[int] = calls) -> float:
+                calls[0] += 1
+                return f(z)
+
+            with self.assertRaisesRegex(ValueError, "metric"):
+                riemannian_trust_region(prod, counted, g, h, start)
+            self.assertEqual(calls[0], 0, start)
+        nested = ProductManifold(EuclideanSpace(1), prod)
         with self.assertRaisesRegex(ValueError, "metric"):
-            riemannian_trust_region(prod, f, g, h, (3.0, 1.0))
+            riemannian_trust_region(nested, f, g, h, (0.0, 1.0, 1.0))
 
     def test_manifold_without_hessian_and_bad_options(self) -> None:
         """Input validation of ``riemannian_trust_region``."""
@@ -1067,6 +1099,197 @@ class OtherManifolds(unittest.TestCase):
             (r.status, r.stop_reason, r.converged),
             ("max_iterations", "max_iterations", False),
         )
+
+
+class RobustnessFixes(unittest.TestCase):
+    """Regression tests of defects of the first version."""
+
+    MATS = [[[2.0, 1.0], [1.0, 1.0]], [[18.0, 9.0], [9.0, 5.0]]]
+
+    def test_first_order_methods_use_the_riemannian_gradient_on_spd(self) -> None:
+        """Steepest descent solves the Karcher problem; the norm is the true one."""
+        f, g = karcher_objective(self.MATS), karcher_gradient(self.MATS)
+        m = SymmetricPositiveDefinite(2)
+        for start in ((3.0, 0.0, 0.0, 3.0), (40.0, 0.0, 0.0, 0.05)):
+            r = riemannian_steepest_descent(m, f, g, start, gradient_tolerance=1e-8)
+            self.assertEqual(r.status, "converged", start)
+            self.assertTrue(spd_close(r.x, (6.0, 3.0, 3.0, 2.0), 1e-6), r.x)
+            true = m.norm(r.x, m.riemannian_gradient(r.x, g(r.x)))
+            self.assertLess(true, 1e-7)
+            # the reported norm is the metric norm of the gradient map, not of sym(G)
+            self.assertAlmostEqual(r.gradient_norm, true, delta=1e-7)
+            self.assertLess(r.iterations, 60)
+
+    def test_check_gradient_accepts_the_exact_gradient_on_spd(self) -> None:
+        """The directional derivative is ``<P sym(G) P, V>_P``, so the check passes."""
+        f, g = karcher_objective(self.MATS), karcher_gradient(self.MATS)
+        m = SymmetricPositiveDefinite(2)
+        point, v = (3.0, 0.5, 0.5, 2.0), (1.0, 0.5, 0.5, -1.0)
+        check = check_gradient(m, f, g, point, v, exponents=range(8, 16))
+        self.assertLess(check.relative_error, 1e-6)
+        # the number the check compares with is tr(G'V), by hand
+        trace = sum(a * b for a, b in zip(g(point), v, strict=True))
+        self.assertAlmostEqual(check.directional_derivative, trace, delta=1e-12)
+
+    def test_first_order_results_are_unchanged_on_embedded_manifolds(self) -> None:
+        """A manifold that offers ``project_tangent`` as its gradient map is unchanged.
+
+        Sphere and Stiefel have no ``riemannian_gradient`` and take the old
+        path; a subclass whose gradient map is ``project_tangent`` takes the
+        new path and the two results are ``repr``-identical.
+        """
+
+        class SphereWithMap(Sphere):
+            def riemannian_gradient(self, x: Any, g: Any) -> tuple[float, ...]:
+                return tuple(self.project_tangent(x, g))
+
+        class StiefelWithMap(Stiefel):
+            def riemannian_gradient(self, x: Any, g: Any) -> tuple[float, ...]:
+                return tuple(self.project_tangent(x, g))
+
+        f, g, _ = rayleigh_problem()
+        start = TILTED_START
+        for method in (riemannian_steepest_descent, riemannian_conjugate_gradient):
+            plain = method(Sphere(3), f, g, start, gradient_tolerance=1e-9)
+            mapped = method(SphereWithMap(3), f, g, start, gradient_tolerance=1e-9)
+            self.assertEqual(repr(plain), repr(mapped), method.__name__)
+        ones = tuple(1.0 if i == j else 0.0 for i in range(3) for j in range(2))
+        start3 = tuple(c + 0.1 * math.sin(7.0 * k) for k, c in enumerate(ones))
+        manifold = Stiefel(3, 2)
+        start3 = manifold.retract(ones, manifold.project_tangent(ones, start3))
+
+        def objective(x: Any) -> float:
+            return -(x[0] ** 2 + x[1] ** 2 + x[2] ** 2 + x[3] ** 2)
+
+        def grad(x: Any) -> tuple[float, ...]:
+            return tuple(-2.0 * c for c in x[:4]) + (0.0, 0.0)
+
+        for method in (riemannian_steepest_descent, riemannian_conjugate_gradient):
+            plain = method(manifold, objective, grad, start3, gradient_tolerance=1e-9)
+            mapped = method(
+                StiefelWithMap(3, 2), objective, grad, start3, gradient_tolerance=1e-9
+            )
+            self.assertEqual(repr(plain), repr(mapped), method.__name__)
+
+    def test_first_order_methods_refuse_a_product_with_an_spd_block(self) -> None:
+        """A product has no gradient map of the SPD block: refused, not mis-solved."""
+        prod = ProductManifold(SymmetricPositiveDefinite(1), EuclideanSpace(1))
+
+        def f(z: Any) -> float:
+            return (z[0] - 2.0) ** 2 + z[1] ** 2
+
+        def g(z: Any) -> tuple[float, ...]:
+            return (2.0 * (z[0] - 2.0), 2.0 * z[1])
+
+        with self.assertRaisesRegex(ValueError, "metric"):
+            riemannian_steepest_descent(prod, f, g, (1.0, 1.0))
+        with self.assertRaisesRegex(ValueError, "metric"):
+            check_gradient(prod, f, g, (1.0, 1.0), (0.1, 0.1))
+
+    def test_numerically_singular_retraction_results_are_refused(self) -> None:
+        """Underflow of ``exp`` or a huge condition number raises, never returns."""
+        one = SymmetricPositiveDefinite(1)
+        with self.assertRaisesRegex(ValueError, "positive definite"):
+            one.exponential((1.0,), (-800.0,))
+        with self.assertRaisesRegex(ValueError, "positive definite"):
+            one.retract((1.0,), (-800.0,))
+        quadratic = SymmetricPositiveDefinite(2, retraction="quadratic")
+        ident = (1.0, 0.0, 0.0, 1.0)
+        with self.assertRaisesRegex(ValueError, "positive definite"):
+            quadratic.retract(ident, (1e9, 0.0, 0.0, 0.0))
+        # moderate steps are unaffected
+        self.assertAlmostEqual(one.exponential((1.0,), (-5.0,))[0], math.exp(-5.0))
+        self.assertGreater(quadratic.retract(ident, (1e3, 0.0, 0.0, 0.0))[0], 1e3)
+
+    def test_tangent_basis_is_orthonormal_in_the_metric(self) -> None:
+        """``tangent_basis`` has ``dim`` symmetric vectors with Gram matrix ``I``."""
+        m = SymmetricPositiveDefinite(3)
+        point = (4.0, 1.0, 0.5, 1.0, 3.0, -0.5, 0.5, -0.5, 2.0)
+        basis = m.tangent_basis(point)
+        self.assertEqual(len(basis), m.dimension)
+        for a, ba in enumerate(basis):
+            m.check_tangent(point, ba)
+            for b, bb in enumerate(basis):
+                want = 1.0 if a == b else 0.0
+                self.assertAlmostEqual(m.inner(point, ba, bb), want, delta=1e-13)
+
+    def test_escape_test_works_at_a_large_scale(self) -> None:
+        """At ``P = 1e9 diag(1, 1/2)`` the Hessian spectrum and the escape test work.
+
+        ``f = tr(AP) - log det P`` with ``A = diag(1, 2) / s`` has its minimum at
+        ``A^-1`` with all three Hessian eigenvalues equal to 1 at every
+        scale (the geometry is scale invariant). A Gram-Schmidt threshold that
+        is absolute in the metric norm finds no tangent directions there.
+        """
+        scale = 1e9
+        a = (1.0 / scale, 0.0, 0.0, 2.0 / scale)
+
+        def f(x: Any) -> float:
+            return a[0] * x[0] + a[3] * x[3] - math.log(x[0] * x[3] - x[1] * x[2])
+
+        def g(x: Any) -> tuple[float, ...]:
+            det = x[0] * x[3] - x[1] * x[2]
+            return (
+                a[0] - x[3] / det,
+                x[1] / det,
+                x[2] / det,
+                a[3] - x[0] / det,
+            )
+
+        def h(x: Any, v: Any) -> tuple[float, ...]:
+            det = x[0] * x[3] - x[1] * x[2]
+            inv = ((x[3] / det, -x[1] / det), (-x[2] / det, x[0] / det))
+            vm = ((v[0], v[1]), (v[2], v[3]))
+            t = mm([list(r) for r in inv], [list(r) for r in vm])
+            u = mm(t, [list(r) for r in inv])
+            return flat_of(u)
+
+        m = SymmetricPositiveDefinite(2)
+        minimizer = (scale, 0.0, 0.0, scale / 2.0)
+        for value in riemannian_hessian_eigenvalues(m, minimizer, g, h):
+            self.assertAlmostEqual(value, 1.0, delta=1e-6)
+        r = riemannian_trust_region(m, f, g, h, minimizer, escape_saddles=True)
+        self.assertEqual(r.status, "converged")
+        self.assertTrue(r.second_order_checked)
+        self.assertAlmostEqual(r.minimum_curvature, 1.0, delta=1e-6)
+
+        class GramSchmidtOnly(SymmetricPositiveDefinite):
+            tangent_basis = None  # type: ignore[assignment]
+
+        with self.assertRaisesRegex(ValueError, "tangent directions"):
+            riemannian_hessian_eigenvalues(GramSchmidtOnly(2), minimizer, g, h)
+
+    def test_escape_dimension_limit_is_checked_at_entry(self) -> None:
+        """A manifold above the dense-Hessian limit is refused before any call."""
+        calls = [0]
+
+        def f(x: Any) -> float:
+            calls[0] += 1
+            return float(x[0])
+
+        def g(x: Any) -> tuple[float, ...]:
+            return (1.0,) + (0.0,) * (len(x) - 1)
+
+        def h(x: Any, v: Any) -> tuple[float, ...]:
+            return (0.0,) * len(x)
+
+        start = (1.0,) + (0.0,) * 400
+        with self.assertRaisesRegex(ValueError, "escape_saddles"):
+            riemannian_trust_region(Sphere(401), f, g, h, start, escape_saddles=True)
+        self.assertEqual(calls[0], 0)
+
+    def test_start_below_the_gradient_tolerance_stops_even_next_to_a_saddle(
+        self,
+    ) -> None:
+        """Steihaug's negative-curvature exit needs ``||g_0|| > tolerance``."""
+        f, g, h = rayleigh_problem()
+        eps = 1e-9
+        x0 = (eps, 0.0, math.sqrt(1.0 - eps * eps))
+        r = riemannian_trust_region(Sphere(3), f, g, h, x0)
+        self.assertEqual((r.status, r.iterations), ("converged", 0))
+        self.assertGreater(r.value, 4.99)
+        again = riemannian_trust_region(Sphere(3), f, g, h, x0, escape_saddles=True)
+        self.assertAlmostEqual(again.value, 1.0, places=12)
 
 
 class NegativeControls(unittest.TestCase):
