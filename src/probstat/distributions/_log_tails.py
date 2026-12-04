@@ -57,13 +57,20 @@ lies in the subnormal range (the smallest normal double is
 of a probability ``p`` carries an absolute error of at most ``2.5e-324/p``:
 2.5e-15 at ``1e-309``, 2.5e-12 at ``1e-312`` and 2.5e-10 at the switch, and
 the old value is ``-inf`` below ``5e-324``. Measured against 50-digit
-references, the log-space route is at least as accurate as the old value
-everywhere below ``1e-314`` (61 of 61 count-law points and every Student t
-point tried). Between ``1e-314`` and ``1e-312`` it was worse at 12 of 140
-count-law points (by up to 2.8 digits, for the incomplete beta function with a
-huge shape and its argument near one) and for Student's ``t`` with
-``nu >= 1e7`` (up to 190 units in the last place), so the old value is kept
-there; the switch is not at the smallest normal double for that reason.
+references below ``1e-314``, the log-space route was at least as accurate as
+the old value at 61 of 61 count-law points of a first sample and at every
+Student t point tried (90 points, ``nu`` from 1e5 to 1e9). A second check
+found 13 of 232 binomial points where it was worse, by up to 1.9 digits: all
+in the corner of ``n`` from 1e10 to 1e12 with ``p`` within about 1e-5 of 0
+or 1, at probabilities from about 7e-315 to 1.2e-315 (none of the 148 points
+below that). The continued fraction there has a nearly constant absolute
+error of 4e-9 to 8e-9, so the crossover moves deeper as the parameters grow;
+no switch makes "at least as accurate" a guarantee. Between ``1e-314`` and
+``1e-312`` the route was worse at 12 of 140 count-law points (by up to 2.8
+digits, for the incomplete beta function with a huge shape and its argument
+near one) and for Student's ``t`` with ``nu >= 1e7`` (up to 190 units in the
+last place), so the old value is kept there; the switch is not at the
+smallest normal double for that reason.
 """
 
 

@@ -684,8 +684,8 @@ class TailSumTests(unittest.TestCase):
         """Tails that needed over 100000 terms are now ordinary evaluations.
 
         These raised ``ArithmeticError`` in the first version. The deep route
-        now runs only below the smallest normal double, so each point lies at
-        a log level of -725 or below: the value is finite, not above zero,
+        now runs only below ``1e-314``, so each point lies at a log level of
+        -725 or below: the value is finite, not above zero,
         and the one with a reference (50-digit computation) agrees with it.
 
         References:
@@ -1004,7 +1004,7 @@ class LargeParameterTests(unittest.TestCase):
 
 
 class NormalBandTests(unittest.TestCase):
-    """Above the smallest normal double the old value is returned unchanged.
+    """At or above ``1e-314`` the old value is returned unchanged.
 
     The review of the version with a switch at ``1e-280`` found probabilities
     between ``2.2e-308`` and ``1e-280`` where the log-space route had more

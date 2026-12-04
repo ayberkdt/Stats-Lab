@@ -60,11 +60,24 @@ references.
      -743). Student t with `nu >= 1e7` was worse than the old value at 1e-312
      and above and at 2e-313 for `nu` 5e7 and 1e8 (new up to 190 ulp from the
      quadrature value against 0.3 to 20 for the old one) and better from
-     1e-315 down (all 20 points with `nu >= 1e7`). The
-     crossover is about 1e-313 for the corner and the old value loses a digit
-     per decade below it, so the switch is 1e-314: below it the new route was
-     at least as accurate as the old value at every point measured, above it
-     the old value is returned and nothing can be worse.
+     1e-315 down (all 20 points with `nu >= 1e7`). The old value loses a
+     digit per decade below the smallest normal double, so the switch is
+     1e-314: above it the old value is returned and nothing can be worse.
+     Below it the new route was at least as accurate at every point of this
+     first sample. An independent check of 232 binomial points below 1e-314
+     found 13 where it was worse, by up to 1.9 digits, all with `n` from 1e10
+     to 1e12 and `p` within about 1e-5 of 0 or 1, at probabilities from about
+     7e-315 to 1.2e-315 (none of the 148 points below that):
+     `Binomial(395000000000, 0.999999).log_sf(394999628591)` returns
+     -723.5106220469173 (11.20 digits) where the old value is
+     -723.5106220424377 (13.13 digits; reference -723.51062204238348), and
+     `Binomial(146917235575, 0.9999998012820088).log_sf(146917212621)` gives
+     11.28 against 12.94. The continued fraction in that corner has a nearly
+     constant absolute error of 4e-9 to 8e-9 while the old value's error grows
+     like 2.5e-324/p, so the crossover for these laws is near 1e-316 and moves
+     deeper as the parameters grow. No switch makes the rule a guarantee;
+     moving it deeper would cost Student t (at 3e-315 the old value is 14,304
+     ulp off, the new route 10 ulp).
    The hook call is wrapped in
    `guarded_log_tail`: a routine that raises `ArithmeticError` (including
    `OverflowError` and `ZeroDivisionError`), or returns `nan` or a positive
@@ -261,6 +274,10 @@ references.
     `NegativeBinomial(50, 1e-8).log_sf(73500000000)` (8.21, the same).
     The earlier statement of 13.8 digits for `r` 1 to 1e6 at `p` from 1e-300
     to 0.999999999999 was wrong for this corner and is withdrawn.
+  - Just below 1e-314 (about 7e-315 to 1.2e-315) the new route is less
+    accurate than the old value at 13 of 232 binomial points in the near-one
+    corner (`n` 1e10 to 1e12), by up to 1.9 digits (listed under the switch
+    rule above).
   - Between 1e-314 and 1e-280 the old value is returned even where it is
     less accurate than the log-space route would be; the digits of those old
     values are listed under the switch rule above (worst 11.34, at
