@@ -144,6 +144,16 @@ from .proximal import (
     soft_threshold,
 )
 from .qp import EqualityQPResult, KKTResidual, kkt_residual, solve_equality_qp
+from .qp_active_set import (
+    ConvexQPResult,
+    InequalityKKTResidual,
+    InfeasibilityCertificate,
+    RecessionCertificate,
+    box_constraint_rows,
+    solve_convex_qp,
+    verify_infeasibility_certificate,
+    verify_recession_direction,
+)
 from .quasi_newton import minimize_bfgs
 from .results import (
     LeastSquaresResult,
@@ -261,6 +271,14 @@ __all__ = [
     "KKTResidual",
     "kkt_residual",
     "solve_equality_qp",
+    "ConvexQPResult",
+    "InequalityKKTResidual",
+    "InfeasibilityCertificate",
+    "RecessionCertificate",
+    "box_constraint_rows",
+    "solve_convex_qp",
+    "verify_infeasibility_certificate",
+    "verify_recession_direction",
     "projected_gradient_residual",
     "two_loop_direction",
     "PowerDecayStep",
