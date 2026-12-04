@@ -9357,3 +9357,51 @@ the optional `version`, `metadata` (with `timestamp`, a `date-time` string, and
 choice (`license` with `id` or `name`, or `expression`) and the `property`
 object (`name` required, `value`). Cited for those field names only; the schema
 was not run against the record this library writes.
+
+## REF-CUTHILL-MCKEE-1969
+
+Elizabeth Cuthill and James McKee. Reducing the bandwidth of sparse symmetric
+matrices. Proceedings of the 24th National Conference of the ACM, 157-172,
+1969. Cited for the breadth-first ordering that reverse Cuthill-McKee reverses;
+bibliographic entry only, not read in this work.
+
+## REF-DAVIS-2006
+
+Timothy A. Davis. *Direct Methods for Sparse Linear Systems*. SIAM, 2006.
+Cited for the elimination tree, the reach of a row pattern and the up-looking
+Cholesky and LDL' factorizations; bibliographic entry only, not read in this
+work.
+
+## REF-GEORGE-LIU-1981
+
+Alan George and Joseph W. H. Liu. *Computer Solution of Large Sparse Positive
+Definite Systems*. Prentice-Hall, 1981. Cited for the reverse Cuthill-McKee
+ordering with a pseudo-peripheral start node and for the envelope of the
+natural ordering; bibliographic entry only, not read in this work.
+
+## REF-GEORGE-LIU-1989
+
+Alan George and Joseph W. H. Liu. The evolution of the minimum degree ordering
+algorithm. SIAM Review 31(1), 1-19, 1989. Cited for the minimum-degree
+ordering; bibliographic entry only, not read in this work.
+
+## REF-LIU-1990
+
+Joseph W. H. Liu. The role of elimination trees in sparse factorization. SIAM
+Journal on Matrix Analysis and Applications 11(1), 134-172, 1990. Cited for the
+elimination tree and its computation from the pattern; bibliographic entry
+only, not read in this work.
+
+## REF-TINNEY-WALKER-1967
+
+William F. Tinney and John W. Walker. Direct solutions of sparse network
+equations by optimally ordered triangular factorization. Proceedings of the
+IEEE 55(11), 1801-1809, 1967. Cited for the minimum-degree rule; bibliographic
+entry only, not read in this work.
+
+## REF-VANDERBEI-1995
+
+Robert J. Vanderbei. Symmetric quasidefinite matrices. SIAM Journal on
+Optimization 5(1), 100-113, 1995. Cited for the factorizability of a
+quasi-definite matrix in any symmetric permutation; recalled, not read in this
+work.
