@@ -132,7 +132,10 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
 
     A module listed in ``MODULE_STABILITY`` can carry a label other than its
     package's; the names it exports through the package ``__all__`` are
-    returned with that label.
+    returned with that label. A module that defines its own ``__all__``
+    contributes the names listed there; a module without one contributes
+    every exported class or function whose ``__module__`` is the module (or a
+    module below it).
 
     References:
         Project documentation tooling. No equation is evaluated.
@@ -141,6 +144,8 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
     from probstat.foundations.stability import MODULE_STABILITY
 
     own = dotted.removeprefix("probstat.")
+    package = importlib.import_module(dotted)
+    exported = list(getattr(package, "__all__", ()))
     found: dict[str, str] = {}
     for module_name, module_label in MODULE_STABILITY.items():
         if module_label == label or not module_name.startswith(own + "."):
@@ -148,6 +153,16 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
         module = importlib.import_module(f"probstat.{module_name}")
         for item in getattr(module, "__all__", ()):
             found[item] = module_label
+        full = f"probstat.{module_name}"
+        for item in exported:
+            value = getattr(package, item, None)
+            if not (inspect.isclass(value) or inspect.isroutine(value)):
+                continue
+            origin = getattr(value, "__module__", None)
+            if isinstance(origin, str) and (
+                origin == full or origin.startswith(full + ".")
+            ):
+                found[item] = module_label
     return found
 
 

@@ -30,6 +30,15 @@ adding or renaming a public name, regenerate it with
 `PYTHONPATH=src python tools/generate_api_reference.py`;
 `tests/test_api_reference.py` fails while it is stale.
 
+`docs/api-signatures.json` records the kind and call signature of every public
+name. After changing a signature or adding or removing a public name, run
+`PYTHONPATH=src python tools/generate_api_signatures.py` and commit the file;
+`tests/test_release_evidence.py` fails while a stable or provisional entry
+differs from the code. Experimental names (an experimental package, or a
+module that `MODULE_STABILITY` labels experimental) may be added, changed or
+removed without a failure. `tools/release_evidence.py` writes the release evidence
+manifest (`--help` lists its options).
+
 Every top-level package carries a stability label (`stable`, `provisional`,
 `experimental`) in `probstat.foundations.stability` (ADR-0048). A new package
 starts as `experimental`. Removing or changing a name in a `stable` package

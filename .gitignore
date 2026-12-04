@@ -55,3 +55,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# release evidence output is written here by default
+release-evidence/

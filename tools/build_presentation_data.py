@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+import functools
 import html
 import importlib.util
 import io
@@ -77,6 +78,40 @@ def _floor(value: int, step: int) -> int:
     return step * (value // step)
 
 
+@functools.cache
+def _count_file_tests(path: str, mtime_ns: int, size: int) -> int:
+    """Count the test methods of classes in one test file.
+
+    The result is cached for the life of the process under the file's path,
+    modification time and size, so a second call over an unchanged tree does
+    not parse the files again (the parse of every test file is the slow part
+    of :func:`count_tests`).
+
+    Args:
+        path: Test file path.
+        mtime_ns: Modification time in nanoseconds (cache key only).
+        size: File size in bytes (cache key only).
+
+    Returns:
+        Number of ``test*`` methods defined directly in classes of the file.
+
+    References:
+        [REF-PYTHON-AST], [REF-PYTHON-UNITTEST].
+
+    """
+    del mtime_ns, size
+    file = Path(path)
+    tree = ast.parse(file.read_text(encoding="utf-8"), filename=path)
+    return sum(
+        1
+        for node in tree.body
+        if isinstance(node, ast.ClassDef)
+        for item in node.body
+        if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef)
+        and item.name.startswith("test")
+    )
+
+
 def count_tests(root: Path = ROOT) -> int:
     """Count the test methods that ``unittest`` discovery collects.
 
@@ -97,15 +132,8 @@ def count_tests(root: Path = ROOT) -> int:
     """
     total = 0
     for path in sorted((root / "tests").glob("test_*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in tree.body:
-            if isinstance(node, ast.ClassDef):
-                total += sum(
-                    1
-                    for item in node.body
-                    if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef)
-                    and item.name.startswith("test")
-                )
+        info = path.stat()
+        total += _count_file_tests(str(path), info.st_mtime_ns, info.st_size)
     return total
 
 
@@ -134,6 +162,42 @@ def _question_rows(path: Path, header: str) -> int:
     return rows
 
 
+def exact_counts(root: Path = ROOT) -> dict[str, int]:
+    """Count tests, equation records, references, ADRs and top-level packages.
+
+    These are the exact numbers behind the floors of
+    :func:`repository_counts`; the release evidence manifest records them
+    unrounded.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        ``tests`` (see :func:`count_tests`), ``equations`` (``### EQ-``
+        headings of the equation registry), ``references`` (``## REF-``
+        headings of the bibliography), ``adrs`` (files ``docs/adr/ADR-*.md``)
+        and ``packages`` (top-level directories of ``src/probstat`` that hold
+        an ``__init__.py``).
+
+    References:
+        [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
+
+    """
+    registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
+    bibliography = (root / "docs" / "references.md").read_text(encoding="utf-8")
+    return {
+        "tests": count_tests(root),
+        "equations": len(re.findall(r"^### EQ-", registry, flags=re.MULTILINE)),
+        "references": len(re.findall(r"^## REF-", bibliography, flags=re.MULTILINE)),
+        "adrs": len(list((root / "docs" / "adr").glob("ADR-*.md"))),
+        "packages": sum(
+            1
+            for path in (root / "src" / "probstat").iterdir()
+            if path.is_dir() and (path / "__init__.py").exists()
+        ),
+    }
+
+
 def repository_counts(root: Path = ROOT) -> dict[str, Any]:
     """Read the verification counts shown on the deck from the repository.
 
@@ -150,16 +214,9 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
         [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
 
     """
-    registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
-    bibliography = (root / "docs" / "references.md").read_text(encoding="utf-8")
-    equations = len(re.findall(r"^### EQ-", registry, flags=re.MULTILINE))
-    references = len(re.findall(r"^## REF-", bibliography, flags=re.MULTILINE))
-    adrs = len(list((root / "docs" / "adr").glob("ADR-*.md")))
-    packages = sum(
-        1
-        for path in (root / "src" / "probstat").iterdir()
-        if path.is_dir() and (path / "__init__.py").exists()
-    )
+    exact = exact_counts(root)
+    equations, references = exact["equations"], exact["references"]
+    adrs, packages = exact["adrs"], exact["packages"]
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     dependencies = re.search(
         r"^dependencies = \[(.*?)\]", pyproject, flags=re.MULTILINE | re.DOTALL
@@ -181,7 +238,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
     return {
         "licence": licence.group(1) if licence else "",
         "figure_text_floor_pt": float(floor.group(1)) if floor else 0.0,
-        "tests_floor": _floor(count_tests(root), FLOORS["tests"]),
+        "tests_floor": _floor(exact["tests"], FLOORS["tests"]),
         "equations_floor": _floor(equations, FLOORS["equations"]),
         "references_floor": _floor(references, FLOORS["references"]),
         "adrs_floor": _floor(adrs, FLOORS["adrs"]),
