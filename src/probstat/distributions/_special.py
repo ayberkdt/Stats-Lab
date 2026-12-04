@@ -1381,13 +1381,19 @@ def _beta_gamma_series(
     return _clamp_probability(math.exp(log_prefactor) * total)
 
 
-def _beta_continued_fraction(a: float, b: float, x: float) -> float:
+def _beta_continued_fraction(
+    a: float, b: float, x: float, complement: float | None = None
+) -> float:
     """Evaluate the incomplete-beta continued-fraction factor.
 
     Args:
         a: Validated positive first shape.
         b: Validated positive second shape.
         x: Validated point strictly between zero and one.
+        complement: Optional accurate value of ``1 - x``. When given, the first
+            denominator ``1 - (a+b) x/(a+1)`` is formed as
+            ``((1-b) + (a+b)(1-x))/(a+1)``, which does not cancel for ``x``
+            near one; without it the expression is the original one.
 
     Returns:
         Continued-fraction multiplier used by ``I_x(a,b)``.
@@ -1406,7 +1412,10 @@ def _beta_continued_fraction(a: float, b: float, x: float) -> float:
     a_plus_one = a + 1.0
     a_minus_one = a - 1.0
     c = 1.0
-    d = 1.0 - total_shape * x / a_plus_one
+    if complement is None:
+        d = 1.0 - total_shape * x / a_plus_one
+    else:
+        d = ((1.0 - b) + total_shape * complement) / a_plus_one
     if abs(d) < _FPMIN:
         d = _FPMIN
     d = 1.0 / d
@@ -1448,7 +1457,9 @@ def _beta_continued_fraction(a: float, b: float, x: float) -> float:
     raise ArithmeticError("regularized-beta continued fraction did not converge")
 
 
-def beta_continued_fraction(a: float, b: float, x: float) -> float:
+def beta_continued_fraction(
+    a: float, b: float, x: float, complement: float | None = None
+) -> float:
     """Return the continued-fraction factor of ``I_x(a, b)``.
 
     ``I_x(a, b)`` equals ``x^a (1-x)^b / (a B(a, b))`` times this factor (for
@@ -1460,6 +1471,7 @@ def beta_continued_fraction(a: float, b: float, x: float) -> float:
         a: Validated positive first shape.
         b: Validated positive second shape.
         x: Validated point in ``[0, 1)``.
+        complement: Optional accurate ``1 - x``, for ``x`` near one.
 
     Returns:
         The continued-fraction factor.
@@ -1474,7 +1486,7 @@ def beta_continued_fraction(a: float, b: float, x: float) -> float:
         [REF-NIST-DLMF-BETA, Section 8.17].
 
     """
-    return _beta_continued_fraction(a, b, x)
+    return _beta_continued_fraction(a, b, x, complement)
 
 
 _ENTROPY_ASYMPTOTIC_SHAPE = 15.0

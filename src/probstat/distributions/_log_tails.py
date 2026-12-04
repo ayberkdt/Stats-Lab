@@ -19,8 +19,11 @@ intermediate quantity underflows.
 * :func:`log_beta_tail` gives ``log I_x(a, b)`` from the continued fraction of
   the incomplete beta function, with ``x`` given through ``log x`` and
   ``log(1 - x)``.
-* :func:`log_tail_sum` sums the masses of a discrete tail in log space, with
-  a geometric remainder bound and a cap on the number of terms.
+* :func:`guarded_log_tail` returns the old value where a log-space routine
+  fails. The count laws use the gamma and beta routines through the identities
+  ``F_Poisson(k) = Q(k+1, lambda)``, ``F_Binomial(k) = I_(1-p)(n-k, k+1)`` and
+  ``F_NegBinomial(k) = I_p(r, k+1)``, so that no sum over the masses (with its
+  absolute error in ``log_pmf`` at large parameters) is needed.
 
 The formulas are classical and were not read from a source in this change;
 the evidence for them is the comparison with 50-digit references in
@@ -31,25 +34,20 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from fractions import Fraction
 
 from ._special import (
     LARGE_SHAPE,
     beta_continued_fraction,
     gamma_continued_fraction,
     gamma_series_sum,
+    log_beta_function,
     log_beta_kernel,
     log_gamma_kernel,
 )
 
 LOG_TAIL_SWITCH = 1e-280
 """Probability below which the log-space route replaces ``log(cdf)``."""
-
-MAX_TAIL_TERMS = 100_000
-"""Largest number of terms :func:`log_tail_sum` adds before it raises."""
-
-_TERM_FLOOR = 1e-17
-_RESCALE_ABOVE = 1e200
-_LOG_RESCALE = math.log(_RESCALE_ABOVE)
 
 
 def log1pexp(t: float) -> float:
@@ -165,7 +163,13 @@ def log_gamma_upper_tail(a: float, x: float, rate: float = 1.0) -> float:
     return log_gamma_kernel(a, x, rate) + math.log(gamma_continued_fraction(a, scaled))
 
 
-def log_beta_tail(a: float, b: float, log_x: float, log_complement: float) -> float:
+def log_beta_tail(
+    a: float,
+    b: float,
+    log_x: float,
+    log_complement: float,
+    offset: Fraction | None = None,
+) -> float:
     """Return ``log I_x(a, b)`` for the small tail ``x < (a+1)/(a+b+2)``.
 
     ``I_x(a, b) = x^a (1-x)^b / (a B(a, b)) * K(a, b, x)`` with ``K`` the
@@ -183,6 +187,9 @@ def log_beta_tail(a: float, b: float, log_x: float, log_complement: float) -> fl
         b: Finite positive second shape.
         log_x: Logarithm of ``x``.
         log_complement: Logarithm of ``1 - x``.
+        offset: Optional exact value of ``x (a + b) - a``, for callers that know
+            ``x`` only as a rounded ratio of exact inputs (the ``F`` and
+            Student ``t`` laws); it removes the cancellation in the kernel.
 
     Returns:
         ``log I_x(a, b)``, or ``nan`` when ``x`` is not below the split point
@@ -203,89 +210,49 @@ def log_beta_tail(a: float, b: float, log_x: float, log_complement: float) -> fl
     if not point < (a + 1.0) / (a + b + 2.0):
         return math.nan
     if max(a, b) >= LARGE_SHAPE and point >= 1e-280 and other >= 1e-280:
-        kernel = log_beta_kernel(a, b, point, other)
+        kernel = log_beta_kernel(a, b, point, other, offset)
     else:
-        kernel = (
-            math.lgamma(a + b)
-            - math.lgamma(a)
-            - math.lgamma(b)
-            + a * log_x
-            + b * log_complement
-        )
-    return kernel + math.log(beta_continued_fraction(a, b, point) / a)
+        # log B(a, b) by Stirling differences: the three lgamma values of the
+        # direct form cancel to an absolute error of about 1e-16 a log a when
+        # one shape is large and the point is too small for the kernel.
+        kernel = a * log_x + b * log_complement - log_beta_function(a, b)
+    complement = other if point > 0.5 else None
+    return kernel + math.log(beta_continued_fraction(a, b, point, complement) / a)
 
 
-def log_tail_sum(
-    log_first: float,
-    start: int,
-    step: int,
-    ratio: Callable[[int], float],
-    bound: Callable[[int], float],
-) -> float:
-    """Return the logarithm of a discrete tail ``t_0 + t_1 + ...`` of masses.
+def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
+    """Return ``compute()``, or the old value ``log(value)`` if it is unusable.
 
-    The terms are ``t_0 = exp(log_first)`` at index ``start`` and
-    ``t_(i+1) = t_i ratio(j_i)`` with ``j_i = start + i step``; they are summed
-    relative to ``t_0`` so that nothing underflows. The sum stops when the
-    next terms cannot matter: with ``b = bound(j)`` the largest ratio from
-    index ``j`` onward, the remainder is at most ``t b / (1 - b)`` for the
-    last term ``t``, and the loop ends once that is below ``1e-17`` of the
-    running total (``b < 1`` is required). It also ends when ``ratio`` is zero
-    (the support ends) or the term underflows.
+    The log-space routines are used below the switch only where they give a
+    result. A routine that does not converge (it raises ``ArithmeticError``),
+    that overflows, or that declines the point (it returns ``nan`` because the
+    point is not in the small tail it handles) leaves the answer the code gave
+    before this module existed: the logarithm of ``value``, which is ``-inf``
+    when the probability underflowed. So the log-space route never turns a
+    result into an exception.
 
     Args:
-        log_first: Logarithm of the first (boundary) mass; ``-inf`` gives
-            ``-inf``.
-        start: Integer index of the first term.
-        step: ``+1`` for an upper tail, ``-1`` for a lower tail.
-        ratio: ``ratio(j)`` is the mass at ``j + step`` divided by the mass at
-            ``j`` (zero at the end of the support).
-        bound: ``bound(j)`` is an upper bound of ``ratio(i)`` for every index
-            ``i`` from ``j`` onward in the direction of ``step``.
+        compute: Zero-argument callable returning the log-space result.
+        value: The family's own probability, below the switch.
 
     Returns:
-        The logarithm of the sum.
-
-    Raises:
-        ArithmeticError: If the stopping rule is not met within
-            :data:`MAX_TAIL_TERMS` terms. The work is capped rather than the
-            sum truncated: a result is either accurate or an error.
+        The log-space result when it is a number not above zero, else
+        ``log(value)`` (``-inf`` for zero).
 
     Equation:
         [EQ-DIST-BASE-007].
 
     References:
-        [REF-ROSS-2019, Chapter 4].
+        [REF-PYTHON-MATH].
 
     """
-    if log_first == -math.inf:
-        return -math.inf
-    total = 1.0
-    term = 1.0
-    shift = 0.0
-    index = start
-    for _ in range(MAX_TAIL_TERMS):
-        factor = ratio(index)
-        if factor == 0.0:
-            break
-        term *= factor
-        index += step
-        total += term
-        if total > _RESCALE_ABOVE:
-            total /= _RESCALE_ABOVE
-            term /= _RESCALE_ABOVE
-            shift += _LOG_RESCALE
-        if term == 0.0:
-            break
-        limit = bound(index)
-        if limit < 1.0 and term * limit <= _TERM_FLOOR * total * (1.0 - limit):
-            break
-    else:
-        raise ArithmeticError(
-            f"tail sum not settled within {MAX_TAIL_TERMS} terms; the "
-            "probability is not representable by this route"
-        )
-    return log_first + shift + math.log(total)
+    try:
+        result = compute()
+    except (ArithmeticError, ValueError):
+        return math.log(value) if value > 0.0 else -math.inf
+    if math.isnan(result) or result > 0.0:
+        return math.log(value) if value > 0.0 else -math.inf
+    return result
 
 
 def log_unit_pair(x: float) -> tuple[float, float]:

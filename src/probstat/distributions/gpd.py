@@ -340,13 +340,15 @@ class GeneralizedPareto(ContinuousDistribution):
         return min(result, end) if end is not None else result
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
-        """Return ``log F(x)`` as ``log(x - mu) - log(sigma)``.
+        """Return ``log F(x)`` as the logarithm of ``y = log1p(xi z)/xi``.
 
-        Used where ``cdf`` is below ``1e-280``. Then the reduced variate
-        ``y = log1p(xi z)/xi`` equals ``z = (x - mu)/sigma`` to double
-        precision, and ``F = 1 - exp(-y) = y``; the two logarithms are
-        subtracted so that ``z`` may underflow (an extreme scale).
-        ``log_sf`` is already ``-y`` and needs no deep route.
+        Used where ``cdf`` is below ``1e-280``. Then ``F = 1 - exp(-y) = y``
+        to double precision, and ``log y = log|log1p(xi z)| - log|xi|``,
+        which stays exact when the shape is huge (``xi z`` not small). When
+        ``xi z`` is below ``1e-300`` in size (or ``xi = 0``) ``y = z`` and the
+        two logarithms ``log(x - mu) - log(sigma)`` are subtracted so that
+        ``z`` may underflow (an extreme scale). ``log_sf`` is already ``-y``
+        and needs no deep route.
 
         Args:
             x: Finite real point.
@@ -364,6 +366,9 @@ class GeneralizedPareto(ContinuousDistribution):
         """
         if x <= self.mu:
             return -math.inf
+        scaled = self.xi * ((x - self.mu) / self.sigma)
+        if self.xi != 0.0 and abs(scaled) >= 1e-300:
+            return math.log(abs(math.log1p(scaled))) - math.log(abs(self.xi))
         return math.log(x - self.mu) - math.log(self.sigma)
 
     def quantile(self, probability: float) -> float:

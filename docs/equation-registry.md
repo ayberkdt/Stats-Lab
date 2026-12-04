@@ -1383,9 +1383,13 @@ continued fraction of [EQ-NUM-BETA-001].
   (`log_unit_pair`), so a point below `1e-308` is valid.
 - Meaning: the small tail of the beta law, of the `F` law (through
   `y = nu1 x / (nu1 x + nu2)`) and of Student's `t` law (through
-  `w = nu / (nu + z^2)`, with `log w = log nu - 2 log |z| - log1p(nu / z^2)`
-  so that `w` need not be a double). The result is `nan` when `x` is not below
-  the split point, and the caller then uses the other tail.
+  `w = nu / (nu + z^2)`, with `log w = -softplus(log(z^2/nu))` and
+  `log(1-w) = -softplus(-log(z^2/nu))`, so that `w` need not be a double; used
+  for `nu` up to 1e7, above which the fraction at `w` within 1e-7 of one loses
+  digits and the old value is kept). The large-shape kernel takes an optional
+  exact offset `x (a+b) - a` (the `F` and `t` laws pass it). The result is
+  `nan` when `x` is not below the split point, and the caller then uses the
+  other tail.
 - Code: `distributions._log_tails.log_beta_tail`,
   `distributions._log_tails.log_unit_pair`,
   `distributions._special.beta_continued_fraction`.
@@ -14589,7 +14593,8 @@ logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
 `log F = log(-expm1(-H))`, which is `log H` when `H < exp(-700)`; `log H` is
 formed directly (exponential `log(rate x)`, Weibull `k (log x - log scale)`,
 Rayleigh `2 (log x - log s) - log 2`, Pareto `log shape + log log1p((x - x_m)
-/ x_m)`, GPD `log(x - mu) - log(sigma)`, geometric
+/ x_m)`, GPD `log|log1p(xi z)| - log|xi|` (`log(x - mu) - log(sigma)` when
+`|xi z| < 1e-300`), geometric
 `log(k+1) + log(-log1p(-p))`). Gumbel maximum `log F = -exp(-w)`; Gumbel
 minimum `log F = -w - exp(-w)/2` (`w` the reflected standardized point);
 logistic `log F = -softplus(-z)` (no clamp); Cauchy `log F = -log(pi) -
@@ -14613,27 +14618,33 @@ through the normal law.
 - Source: classical, not read in a source for this record; compared with
   50-digit references in `tests/test_distribution_tail_parity.py`.
 
-### EQ-DIST-BASE-007 — Log of a discrete tail as a scaled sum
+### EQ-DIST-BASE-007 — Log tails of count laws through incomplete functions
 
-`log sum_(i>=0) t_i = log t_0 + log sum_(i>=0) r_0 r_1 ... r_(i-1)` with
-`r_j = t_(j+1)/t_j` the mass ratio, summed from the boundary mass `t_0`; the
-loop ends when `t b / (1 - b) <= 1e-17 * total` for the last relative term `t`
-and `b` an upper bound of the ratios from there on (`b < 1`).
+`F_Poisson(k) = Q(k+1, lambda)`, `S_Poisson(k) = P(k+1, lambda)`;
+`F_Bin(k) = I_(1-p)(n-k, k+1)`, `S_Bin(k) = I_p(k+1, n-k)`;
+`F_NB(k) = I_p(r, k+1)`, `S_NB(k) = I_(1-p)(k+1, r)` (the negative binomial
+counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
 
 - Domain: Poisson, binomial and negative binomial `log_cdf` and `log_sf`
-  below the switch of [EQ-DIST-BASE-006]; at most `MAX_TAIL_TERMS = 100000`
-  terms.
-- Meaning: the geometric remainder bound makes the truncation error at most
-  `1e-17` of the sum. If the bound is not met within the cap, an
-  `ArithmeticError` is raised: the work is capped, and a result is either
-  accurate or an error. The terms are relative to `t_0` and rescaled when the
-  total exceeds `1e200`, so nothing underflows.
-- Code: `distributions._log_tails.log_tail_sum`, the `_log_cdf_deep` and
+  below the switch of [EQ-DIST-BASE-006].
+- Meaning: the three identities are the classical relations between the count
+  tails and the regularized incomplete gamma and beta functions; they were
+  checked here at small parameters against explicit sums of the masses (to
+  1e-60 at 60 digits) and at large ones against 50-digit references. The
+  logarithms come from [EQ-NUM-LOGTAIL-001] and [EQ-NUM-LOGTAIL-002], whose
+  prefactors use the Stirling-difference kernels, so there is no sum over the
+  masses and no absolute error from `log_pmf` at large parameters. If a
+  routine raises, does not converge or declines the point (the point is not in
+  the small tail it handles), the value of the old route, `log` of the
+  probability, is returned: the log-space route never raises where the old
+  route returned a value.
+- Code: `distributions._log_tails.guarded_log_tail`, the `_log_cdf_deep` and
   `_log_sf_deep` methods of `distributions.Poisson`, `distributions.Binomial`
   and `distributions.NegativeBinomial`.
 - Source: classical, not read in a source for this record
   ([REF-ROSS-2019, Chapter 4] for the masses); compared with exact rational
-  and 50-digit references in `tests/test_distribution_tail_parity.py`.
+  and 50-digit references in `tests/test_distribution_tail_parity.py` and
+  `tests/test_log_tail_repair.py`.
 
 ### EQ-DIST-EMPIRICAL-003 — Entropy of the interpolated empirical law
 

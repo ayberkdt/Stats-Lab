@@ -36,7 +36,7 @@ from probstat.numerics.double_exponential import tanh_sinh, tanh_sinh_pieces
 
 from ._autodiff import is_variable
 from ._continuous import safe_log
-from ._log_tails import LOG_TAIL_SWITCH
+from ._log_tails import LOG_TAIL_SWITCH, guarded_log_tail
 
 _MOMENT_TOLERANCE = 1e-10
 _CONTINUOUS_LIMITS: dict[str, tuple[float, float]] = {
@@ -313,7 +313,9 @@ class ContinuousDistribution:
         if value < LOG_TAIL_SWITCH and not is_variable(x):
             point = float(x)
             if math.isfinite(point):
-                return self._log_cdf_deep(point, value)
+                return guarded_log_tail(
+                    lambda: self._log_cdf_deep(point, value), value
+                )
         return safe_log(value)
 
     def log_sf(self, x: float) -> float:
@@ -338,7 +340,9 @@ class ContinuousDistribution:
         if value < LOG_TAIL_SWITCH and not is_variable(x):
             point = float(x)
             if math.isfinite(point):
-                return self._log_sf_deep(point, value)
+                return guarded_log_tail(
+                    lambda: self._log_sf_deep(point, value), value
+                )
         return safe_log(value)
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
@@ -567,7 +571,9 @@ class DiscreteDistribution:
         if value < LOG_TAIL_SWITCH and not is_variable(x):
             point = float(x)
             if math.isfinite(point):
-                return self._log_cdf_deep(point, value)
+                return guarded_log_tail(
+                    lambda: self._log_cdf_deep(point, value), value
+                )
         return safe_log(value)
 
     def log_sf(self, x: float) -> float:
@@ -586,7 +592,9 @@ class DiscreteDistribution:
         if value < LOG_TAIL_SWITCH and not is_variable(x):
             point = float(x)
             if math.isfinite(point):
-                return self._log_sf_deep(point, value)
+                return guarded_log_tail(
+                    lambda: self._log_sf_deep(point, value), value
+                )
         return safe_log(value)
 
     def _log_cdf_deep(self, x: float, value: float) -> float:

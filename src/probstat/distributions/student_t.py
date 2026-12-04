@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import (
@@ -21,7 +22,7 @@ from ._continuous import (
     safe_log,
     solve_tail_quantile,
 )
-from ._log_tails import log_beta_tail
+from ._log_tails import log1pexp, log_beta_tail
 from ._special import (
     LARGE_SHAPE,
     log_beta_function,
@@ -30,6 +31,18 @@ from ._special import (
 )
 from .constraints import FINITE_REAL, POSITIVE_FINITE
 from .support import RealSupport
+
+_DEEP_MAX_NU = 1e7
+"""Largest ``nu`` for which the log-space tail is used at every point.
+
+Above it the continued fraction of the incomplete beta function, evaluated at
+``x = nu/(nu + t^2)`` within ``1e-7`` of one, loses more digits (2e-14 at
+``nu = 1e8``, 1e-12 at ``1e10``) than the old route keeps in the band just
+above the switch, so the old value is returned instead, except where
+``t^2 >= _DEEP_MIN_RATIO nu`` (``x`` at least ``1e-4`` from one).
+"""
+
+_DEEP_MIN_RATIO = 1e-4
 
 
 @dataclass(frozen=True, slots=True)
@@ -371,7 +384,7 @@ class StudentT(ContinuousDistribution):
 
         Returns:
             ``log(1/2) + log I_w(nu/2, 1/2)`` with ``log w`` and
-            ``log(1 - w)`` formed from ``nu/t^2``.
+            ``log(1 - w)`` formed from ``log(t^2/nu)`` by softplus.
 
         Raises:
             ArithmeticError: If the continued fraction does not converge.
@@ -383,9 +396,17 @@ class StudentT(ContinuousDistribution):
             [REF-NIST-DLMF-BETA, Section 8.17].
 
         """
-        correction = math.log1p(self.nu / (magnitude * magnitude))
-        log_w = math.log(self.nu) - 2.0 * math.log(magnitude) - correction
-        result = log_beta_tail(0.5 * self.nu, 0.5, log_w, -correction)
+        if self.nu > _DEEP_MAX_NU and magnitude * magnitude < _DEEP_MIN_RATIO * self.nu:
+            return safe_log(value)
+        log_ratio = 2.0 * math.log(magnitude) - math.log(self.nu)
+        # w = nu/(nu + t^2) and 1 - w = t^2/(nu + t^2) through softplus of
+        # log(t^2/nu): neither logarithm cancels, whichever of w and 1 - w is
+        # the larger.
+        log_w = -log1pexp(log_ratio)
+        log_complement = -log1pexp(-log_ratio)
+        nu, squared = Fraction(self.nu), Fraction(magnitude) ** 2
+        offset = nu * (1 - squared) / (2 * (nu + squared))
+        result = log_beta_tail(0.5 * self.nu, 0.5, log_w, log_complement, offset)
         if math.isnan(result):
             return safe_log(value)
         return math.log(0.5) + result

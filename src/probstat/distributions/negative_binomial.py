@@ -15,7 +15,7 @@ from probstat.foundations.validation import (
 from ._autodiff import admath
 from ._base import DiscreteDistribution
 from ._continuous import safe_log
-from ._log_tails import log_tail_sum
+from ._log_tails import guarded_log_tail, log_beta_tail, log_unit_pair
 from ._special import regularized_beta
 from .constraints import POSITIVE_FINITE, POSITIVE_INTEGER
 from .support import IntegerSupport
@@ -178,12 +178,12 @@ class NegativeBinomial(DiscreteDistribution):
         return regularized_beta(1.0 - self.p, cutoff + 1.0, float(self.r))
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
-        """Return ``log F(x)`` as the log of the sum of the masses up to ``floor(x)``.
+        """Return ``log F(x)`` from the incomplete function of the identity below.
 
-        Used where ``cdf`` is below ``1e-280``. Going down from ``k``, each
-        mass is ``j/((j+r-1)(1-p))`` times the previous one. The ratio can
-        exceed one (then the sum runs to zero, which the work cap bounds);
-        see :func:`~probstat.distributions._log_tails.log_tail_sum`.
+        ``F(k) = I_p(r, k+1)``, the regularized incomplete beta function.
+        Used where ``cdf`` is below ``1e-280``. If the
+        routine does not converge or the point is not in the tail it
+        handles, the old value ``safe_log(value)`` is returned.
 
         Args:
             x: Finite real point.
@@ -192,38 +192,27 @@ class NegativeBinomial(DiscreteDistribution):
         Returns:
             ``log F(x)``; ``-inf`` below the support.
 
-        Raises:
-            ArithmeticError: If the tail sum is not settled within 100000 terms.
-
         Equation:
             [EQ-DIST-BASE-007].
 
         References:
-            [REF-ROSS-2019, Section 4.5].
+            [REF-ROSS-2019, Section 4.8].
 
         """
         cutoff = math.floor(x)
         if cutoff < 0 or self.p == 1.0:
             return safe_log(value)
-        r, survival = self.r, 1.0 - self.p
-
-        def ratio(j: int) -> float:
-            """Return ``pmf(j-1)/pmf(j) = j/((j+r-1)(1-p))``.
-
-            References:
-                [EQ-DIST-BASE-007]. No new equation.
-
-            """
-            return j / ((j + r - 1) * survival)
-
-        return log_tail_sum(self.log_pmf(cutoff), cutoff, -1, ratio, ratio)
+        log_p, log_q = log_unit_pair(self.p)
+        return guarded_log_tail(
+            lambda: log_beta_tail(float(self.r), cutoff + 1.0, log_p, log_q), value
+        )
 
     def _log_sf_deep(self, x: float, value: float) -> float:
-        """Return ``log S(x)`` as the log of the sum of the masses above ``floor(x)``.
+        """Return ``log S(x)`` from the incomplete function of the identity below.
 
-        Used where ``sf`` is below ``1e-280``. Going up from ``k + 1``, each
-        mass is ``(j+r)(1-p)/(j+1)`` times the previous one, a ratio that
-        falls with ``j`` because ``r >= 1``; see :meth:`_log_cdf_deep`.
+        ``S(k) = I_(1-p)(k+1, r)``, the regularized incomplete beta function.
+        Used where ``sf`` is below ``1e-280``; otherwise as
+        :meth:`_log_cdf_deep`.
 
         Args:
             x: Finite real point.
@@ -232,14 +221,11 @@ class NegativeBinomial(DiscreteDistribution):
         Returns:
             ``log S(x)``; ``-inf`` at the top of the support.
 
-        Raises:
-            ArithmeticError: If the tail sum is not settled within 100000 terms.
-
         Equation:
             [EQ-DIST-BASE-007].
 
         References:
-            [REF-ROSS-2019, Section 4.5].
+            [REF-ROSS-2019, Section 4.8].
 
         """
         cutoff = math.floor(x)
@@ -247,22 +233,10 @@ class NegativeBinomial(DiscreteDistribution):
             return safe_log(value)
         if self.p == 1.0:
             return -math.inf
-        r, survival = self.r, 1.0 - self.p
-
-        def ratio(j: int) -> float:
-            """Return ``pmf(j+1)/pmf(j) = (j+r)(1-p)/(j+1)``.
-
-            References:
-                [EQ-DIST-BASE-007]. No new equation.
-
-            """
-            return (j + r) * survival / (j + 1)
-
-        try:
-            first = self.log_pmf(cutoff + 1)
-        except OverflowError:
-            return -math.inf
-        return log_tail_sum(first, cutoff + 1, 1, ratio, ratio)
+        log_p, log_q = log_unit_pair(self.p)
+        return guarded_log_tail(
+            lambda: log_beta_tail(cutoff + 1.0, float(self.r), log_q, log_p), value
+        )
 
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF by bracketing and bisection.

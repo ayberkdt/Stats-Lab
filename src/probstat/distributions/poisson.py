@@ -16,7 +16,11 @@ from probstat.foundations.validation import (
 from ._autodiff import admath
 from ._base import DiscreteDistribution
 from ._continuous import safe_log
-from ._log_tails import log_tail_sum
+from ._log_tails import (
+    guarded_log_tail,
+    log_gamma_lower_tail,
+    log_gamma_upper_tail,
+)
 from ._special import regularized_gamma_p, regularized_gamma_q
 from .constraints import NON_NEGATIVE_FINITE
 from .support import IntegerSupport
@@ -171,13 +175,12 @@ class Poisson(DiscreteDistribution):
         return regularized_gamma_p(cutoff + 1.0, self.lam)
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
-        """Return ``log F(x)`` as the log of the sum of the masses up to ``floor(x)``.
+        """Return ``log F(x)`` from the incomplete function of the identity below.
 
-        Used where ``cdf`` is below ``1e-280``. The masses fall by the ratio
-        ``j/lambda`` per step downward from ``floor(x)``, so the sum starts
-        at the boundary mass ``log_pmf(floor(x))`` and stops once the
-        geometric remainder bound is below ``1e-17`` of the total (see
-        :func:`~probstat.distributions._log_tails.log_tail_sum`).
+        ``F(k) = Q(k+1, lambda)``, the upper regularized incomplete gamma function.
+        Used where ``cdf`` is below ``1e-280``. If the
+        routine does not converge or the point is not in the tail it
+        handles, the old value ``safe_log(value)`` is returned.
 
         Args:
             x: Finite real point.
@@ -186,9 +189,6 @@ class Poisson(DiscreteDistribution):
         Returns:
             ``log F(x)``; ``-inf`` below the support.
 
-        Raises:
-            ArithmeticError: If the tail sum is not settled within 100000 terms.
-
         Equation:
             [EQ-DIST-BASE-007].
 
@@ -199,27 +199,16 @@ class Poisson(DiscreteDistribution):
         cutoff = math.floor(x)
         if cutoff < 0 or self.lam == 0.0:
             return safe_log(value)
-        lam = self.lam
-
-        def ratio(j: int) -> float:
-            """Return ``pmf(j-1)/pmf(j) = j/lambda``.
-
-            References:
-                [EQ-DIST-BASE-007]. No new equation.
-
-            """
-            return j / lam
-
-        return log_tail_sum(self.log_pmf(cutoff), cutoff, -1, ratio, ratio)
+        return guarded_log_tail(
+            lambda: log_gamma_upper_tail(cutoff + 1.0, self.lam), value
+        )
 
     def _log_sf_deep(self, x: float, value: float) -> float:
-        """Return ``log S(x)`` as the log of the sum of the masses above ``floor(x)``.
+        """Return ``log S(x)`` from the incomplete function of the identity below.
 
-        Used where ``sf`` is below ``1e-280``. The masses fall by the ratio
-        ``lambda/(j+1)`` per step upward from ``floor(x) + 1``; see
-        :meth:`_log_cdf_deep`. ``-inf`` where the mass above ``x`` is not
-        representable even as a logarithm (``x`` beyond the double range of
-        ``lgamma``).
+        ``S(k) = P(k+1, lambda)``, the lower regularized incomplete gamma function.
+        Used where ``sf`` is below ``1e-280``; otherwise as
+        :meth:`_log_cdf_deep`.
 
         Args:
             x: Finite real point.
@@ -228,9 +217,6 @@ class Poisson(DiscreteDistribution):
         Returns:
             ``log S(x)``; ``-inf`` at the top of the support.
 
-        Raises:
-            ArithmeticError: If the tail sum is not settled within 100000 terms.
-
         Equation:
             [EQ-DIST-BASE-007].
 
@@ -241,22 +227,9 @@ class Poisson(DiscreteDistribution):
         cutoff = math.floor(x)
         if cutoff < 0 or self.lam == 0.0:
             return safe_log(value)
-        lam = self.lam
-
-        def ratio(j: int) -> float:
-            """Return ``pmf(j+1)/pmf(j) = lambda/(j+1)``.
-
-            References:
-                [EQ-DIST-BASE-007]. No new equation.
-
-            """
-            return lam / (j + 1)
-
-        try:
-            first = self.log_pmf(cutoff + 1)
-        except OverflowError:
-            return -math.inf
-        return log_tail_sum(first, cutoff + 1, 1, ratio, ratio)
+        return guarded_log_tail(
+            lambda: log_gamma_lower_tail(cutoff + 1.0, self.lam), value
+        )
 
     def quantile(self, probability: float) -> float:
         """Return the Poisson generalized inverse CDF by adaptive bracketing.
