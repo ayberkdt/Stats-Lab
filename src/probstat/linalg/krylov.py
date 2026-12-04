@@ -11,7 +11,9 @@ methods that only apply ``A`` and ``A'``:
   bidiagonalization, whose ``||A'r||`` decreases monotonically
   [EQ-LINALG-KRY-008].
 
-:func:`conjugate_gradient` solves an SPD system. The spectral helpers are
+:func:`conjugate_gradient` solves an SPD system, optionally with a
+preconditioner (see :mod:`probstat.linalg.preconditioners`); the symmetric
+indefinite case is :func:`probstat.linalg.minres`. The spectral helpers are
 :func:`power_iteration` (a LOWER estimate of ``||A||_2``, not a certified
 bound), :func:`lanczos_eigenpairs` (Ritz pairs of a symmetric operator with
 residual norms), :func:`hutchinson_trace` (Rademacher trace estimate with a
@@ -38,6 +40,7 @@ References:
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -160,10 +163,12 @@ class KrylovResult:
         stop_reason: ``"zero_rhs"``, ``"exact"`` (``b = A x_0`` or ``A'r_0 = 0``
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
             ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
-            ``"stagnation"`` (conjugate gradients with ``verify_residual``
-            only) or ``"max_iterations"``.
+            ``"preconditioner_breakdown"`` (conjugate gradients with a
+            preconditioner only), ``"stagnation"`` (conjugate gradients with
+            ``verify_residual`` only) or ``"max_iterations"``.
         converged: ``True`` for the first five reasons (tolerance met or exact
-            solution); ``False`` for ``"breakdown"``, ``"stagnation"`` and
+            solution); ``False`` for ``"breakdown"``,
+            ``"preconditioner_breakdown"``, ``"stagnation"`` and
             ``"max_iterations"``; ``True`` for ``"callback"`` (the caller's
             rule decided).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
@@ -185,7 +190,7 @@ class KrylovResult:
         counts: Forward and transpose applications, including the final
             residual check.
         damping: The damping ``damp`` (``0`` for CG/CGLS without damping).
-        method: ``"cg"``, ``"cgls"``, ``"lsqr"`` or ``"lsmr"``.
+        method: ``"cg"``, ``"cgls"``, ``"lsqr"``, ``"lsmr"`` or ``"minres"``.
 
     References:
         [REF-PAIGE-SAUNDERS-1982], [REF-FONG-SAUNDERS-2011],
@@ -209,6 +214,27 @@ class KrylovResult:
     counts: OperatorCounts
     damping: float
     method: str
+
+
+@dataclass(frozen=True, slots=True)
+class PreconditionedKrylovResult(KrylovResult):
+    """A :class:`KrylovResult` of a preconditioned conjugate-gradient run.
+
+    :func:`conjugate_gradient` returns this subclass only when a
+    ``preconditioner`` is given; the default call still returns the plain
+    :class:`KrylovResult`, so no existing result changes.
+
+    Attributes:
+        preconditioner_applications: Number of applications of the
+            preconditioner ``P`` (one before the loop and one per iteration
+            that does not stop the run).
+
+    References:
+        [EQ-LINALG-KRY-011], [REF-HESTENES-STIEFEL-1952].
+
+    """
+
+    preconditioner_applications: int = 0
 
 
 _CONVERGED_REASONS = frozenset(
@@ -262,6 +288,7 @@ def _finish(
     residuals: list[float],
     normals: list[float],
     method: str,
+    preconditioner_applications: int | None = None,
 ) -> KrylovResult:
     """Assemble a :class:`KrylovResult` with one counted true-residual check.
 
@@ -273,7 +300,7 @@ def _finish(
     ax = counted.matvec(solution)
     true_residual = _norm([bi - ai for bi, ai in zip(b, ax, strict=True)])
     xnorm = _norm(solution)
-    return KrylovResult(
+    result = KrylovResult(
         solution=solution,
         iterations=iterations,
         stop_reason=reason,
@@ -290,6 +317,12 @@ def _finish(
         counts=counted.counts,
         damping=damping,
         method=method,
+    )
+    if preconditioner_applications is None:
+        return result
+    return PreconditionedKrylovResult(
+        **{f.name: getattr(result, f.name) for f in dataclasses.fields(KrylovResult)},
+        preconditioner_applications=preconditioner_applications,
     )
 
 
@@ -870,6 +903,28 @@ def lsmr(
     )
 
 
+def _preconditioner_breakdown(value: float, iteration: int, raises: bool) -> None:
+    """Raise for a non-positive ``r'P r`` when requested.
+
+    Args:
+        value: The offending ``r'P r``.
+        iteration: Iteration at which it was met (``0`` before the first).
+        raises: Raise instead of returning.
+
+    Raises:
+        ValueError: If ``raises`` is true.
+
+    References:
+        [EQ-LINALG-KRY-011].
+
+    """
+    if raises:
+        raise ValueError(
+            "preconditioner is not positive definite: residual product "
+            f"r'Pr = {value!r} at iteration {iteration}"
+        )
+
+
 def conjugate_gradient(
     operator: LinearOperator,
     data: Sequence[float],
@@ -880,6 +935,7 @@ def conjugate_gradient(
     callback: IterationCallback | None = None,
     verify_residual: bool = False,
     raise_on_breakdown: bool = False,
+    preconditioner: LinearOperator | None = None,
 ) -> KrylovResult:
     """Solve ``M x = b`` for a symmetric positive-definite operator ``M`` by CG.
 
@@ -902,7 +958,21 @@ def conjugate_gradient(
     below the attainable accuracy, but it is not proof of that (a plain run
     restarted with a longer budget can reach a tolerance at which this rule
     stopped).
-    Defaults reproduce the earlier results bit for bit.
+
+    With a ``preconditioner`` ``P ~ M^-1`` (a symmetric positive-definite
+    operator applied to a residual) the iteration is preconditioned CG
+    [EQ-LINALG-KRY-011]: ``z = P r``, ``p = z``, ``alpha = r'z / p'M p``,
+    ``beta = r_new'z_new / r'z``, ``p = z + beta p``. The stopping test stays
+    on the recursive UNPRECONDITIONED residual ``||r_k|| <= tol ||b||`` with
+    ``r_k`` the recursion for ``b - M x_k``, so the tolerance has the same
+    meaning with and without a preconditioner; ``verify_residual`` confirms
+    it against ``b - M x_k`` as before (a restart also applies ``P`` to the
+    true residual). A non-positive or non-finite ``r'P r`` means that ``P``
+    is not positive definite on the residual: the run stops with reason
+    ``"preconditioner_breakdown"`` (``converged = False``) or raises with
+    ``raise_on_breakdown``. The applications of ``P`` are counted in
+    ``preconditioner_applications``. Defaults reproduce the earlier results
+    bit for bit (``preconditioner=None`` runs the unchanged code path).
 
     Args:
         operator: Square SPD operator ``M``.
@@ -913,10 +983,16 @@ def conjugate_gradient(
         callback: Optional ``callback(k, x_k, ||r_k||)``.
         verify_residual: Confirm convergence against the true residual and
             replace the recursive one when it has drifted (default off).
-        raise_on_breakdown: Raise instead of returning ``"breakdown"``.
+        raise_on_breakdown: Raise instead of returning ``"breakdown"`` or
+            ``"preconditioner_breakdown"``.
+        preconditioner: ``None`` (default, plain CG) or a square operator of
+            the same size applying ``P ~ M^-1``; only ``matvec`` is used and
+            symmetry is assumed, not checked.
 
     Returns:
-        :class:`KrylovResult`; ``normal_residual_norm`` equals the residual
+        :class:`KrylovResult` (a :class:`PreconditionedKrylovResult` with the
+        count ``preconditioner_applications`` when a preconditioner is given);
+        ``normal_residual_norm`` equals the residual
         norm. With ``verify_residual`` the reported residual norm after a
         successful or failed check is the true one, and a history entry at a
         replacement is overwritten by the true residual norm.
@@ -924,11 +1000,13 @@ def conjugate_gradient(
     Raises:
         TypeError: If ``verify_residual`` or ``raise_on_breakdown`` is not a
             bool.
-        ValueError: If the operator is not square, an argument is invalid, or
-            ``raise_on_breakdown`` is set and a non-positive curvature is met.
+        ValueError: If the operator is not square, the preconditioner has a
+            different shape, an argument is invalid, or
+            ``raise_on_breakdown`` is set and a non-positive curvature or a
+            non-positive ``r'P r`` is met.
 
     References:
-        [EQ-LINALG-KRY-004], [REF-HESTENES-STIEFEL-1952].
+        [EQ-LINALG-KRY-004], [EQ-LINALG-KRY-011], [REF-HESTENES-STIEFEL-1952].
 
     """
     if not isinstance(verify_residual, bool) or not isinstance(
@@ -945,6 +1023,11 @@ def conjugate_gradient(
         if max_iterations is None
         else _require_positive_int(max_iterations, "max_iterations")
     )
+    pre: CountingOperator | None = None
+    if preconditioner is not None:
+        pre = CountingOperator(require_operator(preconditioner, name="preconditioner"))
+        if pre.shape != (n, n):
+            raise ValueError("preconditioner must be square of the operator's size")
     nan = math.nan
     bnorm = _norm(b)
     r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
@@ -966,6 +1049,7 @@ def conjugate_gradient(
             residuals=residuals,
             normals=residuals,
             method="cg",
+            preconditioner_applications=None if pre is None else 0,
         )
     p = list(r)
     gamma = rnorm * rnorm
@@ -973,6 +1057,14 @@ def conjugate_gradient(
     iterations = 0
     previous_true = math.inf
     best_x: list[float] = list(x)
+    if pre is not None:
+        z = pre.matvec(r)
+        gamma = _dot(r, z)
+        p = list(z)
+        if not (gamma > 0.0 and math.isfinite(gamma)):
+            _preconditioner_breakdown(gamma, 0, raise_on_breakdown)
+            reason = "preconditioner_breakdown"
+            limit = 0
     for k in range(1, limit + 1):
         q = counted.matvec(p)
         curvature = _dot(p, q)
@@ -1013,11 +1105,29 @@ def conjugate_gradient(
             previous_true = true_norm
             best_x = list(x)
             r = true_r
-            p = list(r)
-            gamma = true_norm * true_norm
+            if pre is None:
+                p = list(r)
+                gamma = true_norm * true_norm
+                continue
+            z = pre.matvec(r)
+            gamma = _dot(r, z)
+            p = list(z)
+            if not (gamma > 0.0 and math.isfinite(gamma)):
+                _preconditioner_breakdown(gamma, k, raise_on_breakdown)
+                reason = "preconditioner_breakdown"
+                break
             continue
-        gamma_new = rnorm * rnorm
-        p = _axpy(gamma_new / gamma, p, r)
+        if pre is None:
+            gamma_new = rnorm * rnorm
+            p = _axpy(gamma_new / gamma, p, r)
+        else:
+            z = pre.matvec(r)
+            gamma_new = _dot(r, z)
+            if not (gamma_new > 0.0 and math.isfinite(gamma_new)):
+                _preconditioner_breakdown(gamma_new, k, raise_on_breakdown)
+                reason = "preconditioner_breakdown"
+                break
+            p = _axpy(gamma_new / gamma, p, z)
         gamma = gamma_new
     return _finish(
         counted,
@@ -1033,6 +1143,7 @@ def conjugate_gradient(
         residuals=residuals,
         normals=residuals,
         method="cg",
+        preconditioner_applications=None if pre is None else pre.counts.forward,
     )
 
 

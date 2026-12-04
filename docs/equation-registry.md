@@ -23385,6 +23385,66 @@ probe `z' log(M) z ~= n e_1' log(T_m) e_1 = n sum_i w_i log(theta_i)`, with
   combination into one estimator are classical and were not read here, so no
   paper is cited for them. Experimental.
 
+### EQ-LINALG-KRY-011 — Preconditioned conjugate gradients
+
+`z_0 = P r_0`, `p_0 = z_0`; `alpha_k = r_k'z_k / p_k'M p_k`,
+`x_(k+1) = x_k + alpha_k p_k`, `r_(k+1) = r_k - alpha_k M p_k`,
+`z_(k+1) = P r_(k+1)`, `beta_k = r_(k+1)'z_(k+1) / r_k'z_k`,
+`p_(k+1) = z_(k+1) + beta_k p_k`; the Jacobi choice is `P = diag(M)^-1` and the
+block-Jacobi choice is `P = blockdiag(B_1, ..., B_k)^-1` for diagonal blocks
+`B_i` of `M`.
+
+- Domain: `M` and `P` symmetric positive definite (neither is checked). A
+  non-positive or non-finite `r'P r` stops with `preconditioner_breakdown`,
+  or raises with `raise_on_breakdown`.
+- Meaning: the iteration is CG for `M` in the inner product of `P^-1`, so the
+  error is minimized over the Krylov space of `P M` and the iteration count
+  depends on the spectrum of `P M`; `P = I` recovers [EQ-LINALG-KRY-004]
+  (the code keeps the unchanged unpreconditioned path for `P = None`). The
+  stopping test is on the recursive UNPRECONDITIONED residual `||r_k|| <= tol
+  ||b||`, the same quantity as without a preconditioner; with `verify_residual`
+  it is confirmed against `b - M x_k`. Applications of `P` are counted: one
+  before the loop and one per iteration that does not stop. For `M` diagonal
+  with `P` Jacobi, and for `M` block diagonal with `P` block Jacobi, `P M = I`
+  and one iteration solves the system.
+- Code: `linalg.conjugate_gradient`, `linalg.jacobi_preconditioner`,
+  `linalg.block_jacobi_preconditioner`, `linalg.JacobiPreconditioner`,
+  `linalg.BlockJacobiPreconditioner`, `linalg.PreconditionerSetupCost`.
+- Source: classical, not read: the preconditioned iteration and the Jacobi
+  and block-Jacobi choices are textbook material that was not read here. The
+  unpreconditioned recursion is [REF-HESTENES-STIEFEL-1952]. No paper is cited
+  for the preconditioned form. Experimental.
+
+### EQ-LINALG-KRY-012 — MINRES for a symmetric indefinite system
+
+Lanczos from `v_1 = r_0 / beta_1`: `A v_k = beta_k v_(k-1) + alpha_k v_k +
+beta_(k+1) v_(k+1)`, `A V_k = V_(k+1) T_(k+1,k)`; `x_k = x_0 + V_k y_k` with
+`y_k = argmin ||beta_1 e_1 - T_(k+1,k) y||`, solved by plane rotations
+`G_k = [c_k s_k; -s_k c_k]` with `c_k = gbar_k / gamma_k`, `s_k = beta_(k+1) /
+gamma_k`, `gamma_k = hypot(gbar_k, beta_(k+1))`, the new column of the
+triangle `(eps_k, delta_k, gamma_k)` with `eps_k = s_(k-2) beta_k`,
+`delta_k = c_(k-1) c_(k-2) beta_k + s_(k-1) alpha_k` and `gbar_k = -s_(k-1)
+c_(k-2) beta_k + c_(k-1) alpha_k`, the direction `w_k = (v_k - delta_k
+w_(k-1) - eps_k w_(k-2)) / gamma_k`, the update `x_k = x_(k-1) + phi_k w_k`
+with `phi_k = c_k phibar_(k-1)`, and the residual norm
+`||r_k|| = |s_k| |phibar_(k-1)|` with `phibar_k = -s_k phibar_(k-1)`,
+`phibar_0 = beta_1`.
+
+- Domain: symmetric `A`, not necessarily definite; a singular `A` with a
+  consistent system is solved, an inconsistent one stops with `breakdown` when
+  `gamma_k <= 8 eps` times the largest scale met so far.
+- Meaning: `x_k` minimizes `||b - A x||` over `x_0 + K_k(A, r_0)`, the residual
+  norm never increases, and in exact arithmetic the solve ends after as many
+  steps as `A` has distinct eigenvalues (on the Krylov space of `r_0`); no
+  positivity of the curvature is needed, unlike [EQ-LINALG-KRY-004].
+  Symmetry is probed, not certified.
+- Code: `linalg.minres`, `linalg.check_operator_symmetry`.
+- Source: classical (Paige and Saunders), not read. The recurrences above were
+  derived here from the Lanczos relation and the Givens algebra (derivation in
+  ADR-0367) and checked against exact `Fraction` elimination; no published
+  listing was consulted or reproduced and no named method is claimed beyond
+  the Lanczos recurrence of [REF-LANCZOS-1950]. Experimental.
+
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 
 `Phi(x) = 1/2 ||W (A x - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2` with
@@ -35107,6 +35167,32 @@ The run sheet is the table `(protocol_fingerprint, run, design columns, actual_s
 - Meaning: the first term is the information in the mean, the second the information in the noise level. For `z ~ N(theta, c theta^2)` the mean term is `1 / (c theta^2)` and the variance term `2 / theta^2`; at `theta = 2`, `c = 0.25` they are 1 and 0.5.
 - Code: `design.measurement_design.gaussian_fisher_information`, `design.measurement_design.GaussianFisherInformation`.
 - Source: derived here from the expected squared score of the Gaussian log-likelihood; checked by simulation.
+
+### EQ-MEAS-DES-140 — Probe estimate of the trace term of the Gaussian information from operators
+
+`T_ij = tr(R^-1 R_i R^-1 R_j) = E[z' R^-1 R_i R^-1 R_j z]` for `z` uniform on
+`{-1, 1}^m`, with the per-probe value `(R_i u)' y_j`, `u = R^-1 z`,
+`y_j = R^-1 R_j z`; the estimate averages the orderings `(i, j)` and `(j, i)`
+and the variance term is `T / 2`.
+
+- Domain: `R` symmetric positive definite and every `R_i` symmetric, as
+  operators; the covariance solves are conjugate-gradient runs with a stated
+  tolerance.
+- Meaning: the second term of [EQ-MEAS-DES-002] without forming `R^-1`, with
+  `p + 1` solves per probe for `p` parameters. The estimator is unbiased up to
+  the solve tolerance; its standard error is the sample standard deviation over
+  probes divided by `sqrt(s)` (EQ-LINALG-KRY-003). It is exact for diagonal `R`
+  and `R_i`, where `R^-1 R_i R^-1 R_j` is diagonal and `z_a^2 = 1`.
+  `T_ij = T_ji` by the cyclic property of the trace; the difference of the two
+  orderings has mean zero and is reported as a diagnostic of unfinished solves,
+  not as a test of derivative symmetry.
+- Code: `design.gaussian_fisher_trace_term`, `design.FisherTraceEstimate`,
+  `design.matrix_free_gaussian_fisher_information`,
+  `design.MatrixFreeGaussianFisher`.
+- Source: derived here (identity `z'R^-1 R_i = (R_i R^-1 z)'` for symmetric `R`
+  and `R_i`; derivation in ADR-0367) from [EQ-MEAS-DES-002] and the Rademacher
+  estimator [EQ-LINALG-KRY-003]; checked against the exact rational dense
+  trace. Experimental.
 
 ### EQ-MEAS-DES-003 — Information matrix and sensitivity function with condition-dependent noise
 
