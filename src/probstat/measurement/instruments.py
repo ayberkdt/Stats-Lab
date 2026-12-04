@@ -42,6 +42,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from probstat.distributions._interval_mass import log_gaussian_interval_mass
 from probstat.foundations import require_finite_real
 
 __all__ = [
@@ -65,6 +66,11 @@ __all__ = [
 
 _SQRT2 = math.sqrt(2.0)
 _LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
+# Beyond this standardized distance the five-term asymptotic series of
+# ``_log_upper_tail`` is off by up to 1e-11, and below this width measure the
+# subtraction in ``_log_bin_probability`` loses digits (ADR-0357).
+_FAR_TAIL = 25.0
+_NARROW_BIN = 1e-2
 
 
 def _upper_tail(z: float) -> float:
@@ -129,6 +135,31 @@ def _log_bin_probability(lo: float, hi: float) -> float:
     if b == -math.inf:
         return a
     return a + math.log1p(-math.exp(b - a))
+
+
+def _needs_stable_mass(lo: float, hi: float) -> bool:
+    """Return whether the log-difference route of a bin loses digits.
+
+    Args:
+        lo: Lower standardized edge (may be ``-inf``).
+        hi: Upper standardized edge (may be ``inf``), ``hi > lo``.
+
+    Returns:
+        ``True`` for a bin lying in one tail with its nearer edge at least 25
+        standard deviations from the mean (the asymptotic series is then
+        inexact) or a bin so narrow that ``width (nearer edge + width)`` is
+        at most ``1e-2`` (the subtraction then loses digits). ``False``
+        elsewhere, where the old route is kept bit for bit.
+
+    References:
+        [EQ-MEAS-DES-139].
+
+    """
+    near = 0.0 if lo < 0.0 < hi else min(abs(lo), abs(hi))
+    if near >= _FAR_TAIL:
+        return True
+    width = hi - lo
+    return width * (near + width) <= _NARROW_BIN
 
 
 def _density(z: float) -> float:
@@ -320,6 +351,29 @@ class Quantizer:
             lo = min(lo, self.code_max)
         return range(lo, hi + 1)
 
+    def _log_code_mass(self, code: int, mu: float, sigma: float) -> float:
+        """Return ``log P(code)`` for ``N(mu, sigma^2)``.
+
+        Args:
+            code: Integer code inside the range.
+            mu: Mean of the analog value.
+            sigma: Standard deviation, positive.
+
+        Returns:
+            The log probability: the log-difference of the two tails, or,
+            where that route loses digits (far tail, very narrow bin), the
+            interval kernel of EQ-MEAS-DES-139.
+
+        References:
+            [EQ-MEAS-INST-001], [EQ-MEAS-DES-139].
+
+        """
+        lo, hi = self.edges(code)
+        zl, zh = (lo - mu) / sigma, (hi - mu) / sigma
+        if _needs_stable_mass(zl, zh):
+            return log_gaussian_interval_mass(lo, hi, mu, sigma).log_mass
+        return _log_bin_probability(zl, zh)
+
     def code_probabilities(self, mu: float, sigma: float) -> dict[int, float]:
         """Return ``P(code = k)`` for a Gaussian analog value.
 
@@ -345,8 +399,7 @@ class Quantizer:
             return {self.quantize(m).code: 1.0}
         out: dict[int, float] = {}
         for k in self._codes(m, s):
-            lo, hi = self.edges(k)
-            out[k] = math.exp(_log_bin_probability((lo - m) / s, (hi - m) / s))
+            out[k] = math.exp(self._log_code_mass(k, m, s))
         return out
 
     def log_likelihood(self, codes: Sequence[int], mu: float, sigma: float) -> float:
@@ -377,8 +430,7 @@ class Quantizer:
                 self.code_max is not None and k > self.code_max
             ):
                 raise ValueError(f"code {k} is outside the code range")
-            lo, hi = self.edges(k)
-            total += _log_bin_probability((lo - m) / s, (hi - m) / s)
+            total += self._log_code_mass(k, m, s)
         return total
 
     def fisher_information(self, mu: float, sigma: float) -> float:

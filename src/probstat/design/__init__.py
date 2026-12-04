@@ -988,6 +988,14 @@ from .quantized_information import (
     simulate_quantized_readings,
     subtractive_density,
 )
+from .quantized_tails import (
+    IntervalLikelihood,
+    LogBinMass,
+    censored_log_likelihood,
+    code_log_bin_mass,
+    log_bin_mass,
+    truncated_log_likelihood,
+)
 from .run_order import (
     PlannedRun,
     RunPlan,
@@ -1928,6 +1936,12 @@ __all__ = [
     "relative_information_loss",
     "simulate_quantized_readings",
     "subtractive_density",
+    "IntervalLikelihood",
+    "LogBinMass",
+    "censored_log_likelihood",
+    "code_log_bin_mass",
+    "log_bin_mass",
+    "truncated_log_likelihood",
     "ImportanceEigEstimate",
     "ImportanceReductionRow",
     "ImportanceReductionStudy",
