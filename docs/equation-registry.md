@@ -33042,6 +33042,15 @@ Inputs `theta = (h_b, gamma_b, V_b, s_h, rho_pop, s_T[mat], s_L[mat], s_eps[mat]
 - Code: `aerospace.reentry_casualty.Fragment`.
 - Source: [REF-ALLEN-EGGERS-1958] for the ballistic coefficient; the mean-projection relation is a standard geometric result used here as stated.
 
+### EQ-AERO-ORBUQ-001 — Semi-major-axis direction for orbit uncertainty propagation
+
+`a = 1 / (2 / r - v.v / mu)`; `d a / d r_vec = 2 a^2 r_vec / r^3`, `d a / d v_vec = 2 a^2 v_vec / mu`; `u = L' grad a / ||L' grad a||` with `P = L L'` the initial covariance of the 6-state
+
+- Domain: elliptic orbit (`a > 0`, finite), position and velocity three-vectors in units matching `mu` (default km, km/s, km^3/s^2).
+- Meaning: the mean anomaly drifts as `M = M0 + n(a) t`, `n(a) = sqrt(mu / a^3)`, so after many revolutions the state depends strongly on the initial semi-major axis, and the first-order secular nonlinearity is along the whitened direction `u`. The rule of [EQ-MEAS-FUS-156] with this `u` resolves the drift along one direction and treats the other five coarsely. Measured (LEO `a = 7000 km`, `e = 0.01`, `i = 50 deg`, initial standard deviations 1 km and 1 m/s per axis, J2, RK4 with 400 steps per period, 100 periods; error of the mean in units of the reference standard deviations): 1.7e-8 with 150 points (`m = 15`, complement degree 3), against 7.0e-5 for the fully symmetric degree-nine rule (429 points) and 2.9e-4 for the positive degree-seven rule (137 points); with 3 km and 3 m/s over 100 periods, 1.6e-7 with 310 points (`m = 31`) against 6.7e-2 for degree nine. The reference (`m = 61` and `m = 91` with a degree-seven complement) agreed to 1.2e-11 or better and, with 2e4 Monte Carlo samples, within 0.8 to 1.6 sampling standard errors (`benchmarks/results/orbital_directional_cubature.json`). Below about 0.1 rad of drift the rule is not better: at 20 periods with 1 km and 1 m/s the positive degree-seven rule has 4.3e-9 and the directional rule with 150 points 1.1e-8. Warning: the Cartesian mean of a long-propagated orbit distribution lies off the orbit, so these moments must not be fed into a Gaussian 2-D collision-probability formula; in two-body tests with drift up to 0.75 rad that combination underestimated the probability of collision by factors of 3.4 to 370, while the linearized (state-transition-matrix) covariance about the nominal trajectory agreed with Monte Carlo within 3.1% (1e6 samples, within 1.4 standard errors). Use the propagated moments for filtering, covariance realism and moment summaries; compute the probability of collision from the nominal-trajectory linearization or by Monte Carlo.
+- Code: `aerospace.orbit_uncertainty.semi_major_axis_gradient`, `aerospace.orbit_uncertainty.orbital_cubature_transform`.
+- Source: derived here; the use of the semi-major-axis gradient as a quadrature direction was not found in the sources read (literature verification incomplete); positive-weight rules for orbit propagation: [REF-ADURTHI-2018].
+
 ## Observation models and covariance protocols (ADR-0146)
 
 ### EQ-MEAS-OBS-001 — Low-rank-plus-diagonal covariance, product and diagonal
@@ -35907,6 +35916,15 @@ Per assumed model over `R` seeded records of the true model, at the last tick: `
 - Meaning: the moment form of [EQ-MEAS-FUS-091]. Because every weight is positive, `S` is positive semidefinite, a non-negative `g` has a non-negative estimate and independent noise of variance `e^2` in the values of `g` gives an estimate with variance `e^2 sum_i w_i^2 <= e^2`. A linear map gives `A m`, `A P A'` and `P A'` to 1e-12 (test). Exactness holds for polynomials only; measured accuracies on non-polynomial integrands are in `docs/research/positive-gaussian-cubature/README.md`.
 - Code: `measurement.positive_cubature.positive_cubature_expectation`, `measurement.positive_cubature.positive_cubature_transform`, `measurement.positive_cubature.PositiveCubatureMoments`.
 - Source: derived here.
+
+### EQ-MEAS-FUS-156 — Directional positive Gaussian rule: Gauss-Hermite along one whitened direction times a positive rule on its complement
+
+`X_ij = a_i u + B y_j`, `W_ij = w_i v_j`; `(a_i, w_i)`, `i = 1..m`: probabilists' Gauss-Hermite rule for `exp(-a^2 / 2) / sqrt(2 pi)`; `(y_j, v_j)`: the positive rule of degree `d` for `N(0, I_(n-1))` of [EQ-MEAS-FUS-152] or [EQ-MEAS-FUS-153]; `u = g / ||g||`, `B` an orthonormal basis of `u^perp` (columns `2..n` of a Householder reflection); `x = m + L z`, `P = L L'`, `u = L' grad / ||L' grad||`
+
+- Domain: `n >= 2`, `1 <= m <= 100`, `d` in {3, 5, 7} with `n - 1` within the range of the complement rule; `L' grad != 0`.
+- Meaning: with `alpha = u'z` and `y = B'z` independent, `alpha ~ N(0, 1)` and `y ~ N(0, I_(n-1))`, the rule is exact for every `f(z) = p(u'z) q(B'z)` with `deg p <= 2 m - 1` and `deg q <= d`; consequently for every polynomial of total degree at most `d` when `2 m - 1 >= d`, and for every polynomial of `u'z` alone of degree at most `2 m - 1`. The number of points is `m` times the size of the complement rule (complement degree 3 on `n - 1 = 5`: 10 points, so `m = 15` gives 150). Every weight is positive and they sum to one, so the propagated covariance is positive semidefinite and the estimate is a convex combination of the values of `f`. Exactness is for polynomials only; the rule is intended for maps whose strong nonlinearity depends on `u'z` (see [EQ-AERO-ORBUQ-001]).
+- Code: `measurement.directional_cubature.directional_gaussian_rule`, `measurement.directional_cubature.directional_cubature_transform`, `measurement.directional_cubature.DirectionalRule`.
+- Source: Gauss-Hermite quadrature and product rules in rotated coordinates are classical; the choice of the direction and the pairing with the positive complement rule are derived here.
 
 ## Classical design of experiments (ADR-0152)
 

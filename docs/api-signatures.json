@@ -262,6 +262,7 @@
    "npsh_required_from_suction_specific_speed": {"kind": "function", "signature": "(*, speed, volumetric_flow, s_star)", "stability": "experimental"},
    "npsh_required_from_thoma": {"kind": "function", "signature": "(*, thoma_number, pump_head)", "stability": "experimental"},
    "operating_characteristic": {"kind": "function", "signature": "(tests, allowed_failures, reliabilities)", "stability": "experimental"},
+   "orbital_cubature_transform": {"kind": "function", "signature": "(propagate, mean, covariance, *, mu=398600.4418, line_points=15, complement_degree=3)", "stability": "experimental"},
    "orbital_elements": {"kind": "function", "signature": "(altitude, speed, flight_path_angle)", "stability": "experimental"},
    "orbital_lifetime_model": {"kind": "function", "signature": "(thermosphere, deadline_years, *, initial_altitude, drag_coefficient, area_to_mass, attitude_factor=1.0, solar_phase=0.0, solar_amplitude=0.4, density_factor=1.0, solar_mean=1.0, solar_period_years=11.0, noise_sigma=0.0, noise_knots=0, horizon_years=None, reentry_altitude=120000.0, eccentricity=0.0, altitude_fraction=0.05, name='orbital-lifetime', on_failure='raise')", "stability": "experimental"},
    "orbital_period": {"kind": "function", "signature": "(altitude)", "stability": "experimental"},
@@ -293,6 +294,7 @@
    "rocket_equation_delta_v": {"kind": "function", "signature": "(specific_impulse, initial_mass, final_mass)", "stability": "experimental"},
    "rul_calibration": {"kind": "function", "signature": "(pit_values, levels=(0.5, 0.8, 0.9))", "stability": "experimental"},
    "rul_coverage_study": {"kind": "function", "signature": "(spec, *, failure_threshold, observe_steps, horizon_steps, runs, seed=0, draws=200, discrete_correction=True, levels=(0.5, 0.8, 0.9))", "stability": "experimental"},
+   "semi_major_axis_gradient": {"kind": "function", "signature": "(position, velocity, mu=398600.4418)", "stability": "experimental"},
    "separation_margin": {"kind": "function", "signature": "(exit_pressure, ambient_pressure)", "stability": "experimental"},
    "shell_buckling_model": {"kind": "function", "signature": "(*, youngs_modulus, thickness, radius, imperfection, applied_load, poisson_ratio=0.33, coefficient=None, name='shell-buckling', on_failure='raise')", "stability": "experimental"},
    "simulate_ascent": {"kind": "function", "signature": "(vehicle, guidance, *, drag, density_scale=1.0, max_step=1.0, window=None, atmosphere_on=True, uniform_gravity=False, record=False)", "stability": "experimental"},
@@ -3142,6 +3144,7 @@
    "DifferenceBand": {"kind": "class", "signature": "(grid, difference, standard_error, lower, upper, critical_value, pointwise_values, pointwise_lower, pointwise_upper, bonferroni_value, degrees_of_freedom, level, n_first, n_second, varying_points, draws, method, multiplier, seed, notes)", "stability": "experimental"},
    "DifferenceInterval": {"kind": "class", "signature": "(method, level, difference, lower, upper)", "stability": "experimental"},
    "DifferenceSignificance": {"kind": "class", "signature": "(difference, standard_uncertainty, z, p_two_sided, in_standard_uncertainties)", "stability": "experimental"},
+   "DirectionalRule": {"kind": "class", "signature": "(points, weights, direction, line_points, complement_degree, construction)", "stability": "experimental"},
    "Dither": {"kind": "class", "signature": "(kind='rectangular', subtractive=False)", "stability": "experimental"},
    "DitherMoments": {"kind": "class", "signature": "(mean_error, variance, uniform_model_variance)", "stability": "experimental"},
    "DitheredReading": {"kind": "class", "signature": "(reading, dither, estimate)", "stability": "experimental"},
@@ -3851,6 +3854,8 @@
    "diagonal_plus_low_rank": {"kind": "function", "signature": "(diagonal, factor, weights=None)", "stability": "experimental"},
    "difference_interval": {"kind": "function", "signature": "(x_test, n_test, x_control, n_control, *, method='newcombe', level=0.95)", "stability": "experimental"},
    "difference_significance": {"kind": "function", "signature": "(x1, u1, x2, u2, correlation=0.0)", "stability": "experimental"},
+   "directional_cubature_transform": {"kind": "function", "signature": "(f, mean, covariance, gradient, line_points=15, complement_degree=3)", "stability": "experimental"},
+   "directional_gaussian_rule": {"kind": "function", "signature": "(direction, line_points=15, complement_degree=3)", "stability": "experimental"},
    "dither_moments": {"kind": "function", "signature": "(quantizer, x, dither)", "stability": "experimental"},
    "dithered_reading": {"kind": "function", "signature": "(quantizer, x, dither, rng)", "stability": "experimental"},
    "double_cancellation_count": {"kind": "function", "signature": "(table, *, tolerance=0.0, max_listed=20)", "stability": "experimental"},
@@ -6745,6 +6750,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6668,
+ "public_names": 6673,
  "schema": 1
 }

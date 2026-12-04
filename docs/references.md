@@ -9357,3 +9357,15 @@ the optional `version`, `metadata` (with `timestamp`, a `date-time` string, and
 choice (`license` with `id` or `name`, or `expression`) and the `property`
 object (`name` required, `value`). Cited for those field names only; the schema
 was not run against the record this library writes.
+
+## REF-ADURTHI-2018
+
+Nagavenkat Adurthi, Puneet Singla and Tarunraj Singh. "Conjugate
+Unscented Transformation: Applications to Estimation and Control." *Journal of
+Dynamic Systems, Measurement, and Control* 140 (3), 030907, 2018,
+DOI: [10.1115/1.4037783](https://doi.org/10.1115/1.4037783). Read: pages 1-3 (the
+introduction, which states positive weights as a design goal and a minimal
+positive rule in arbitrary dimension as open).
+Cited as prior work on positive-weight quadrature for orbit uncertainty
+propagation; the directional rule of [EQ-MEAS-FUS-156] is not
+taken from it.
