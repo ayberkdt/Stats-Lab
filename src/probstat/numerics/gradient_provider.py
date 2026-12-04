@@ -14,9 +14,14 @@ adapter calls the route unchanged and reads what it returned.
 A provider returns a :class:`GradientResult`:
 
 ``value`` and ``gradient``
-    The scalar value and its gradient as a tuple of floats. The gradient is
-    ``None`` when the value is not finite and the route skipped the derivative
-    work, as :meth:`GradientEvaluator.value_and_gradient` does.
+    The scalar value and its gradient as a tuple of floats. The evaluator
+    adapter returns ``None`` for the gradient when the value is not finite
+    (it skips the derivative work, as
+    :meth:`GradientEvaluator.value_and_gradient` does). The other adapters do
+    not make that test: at an infinite value the product routes return a
+    gradient (possibly infinite or NaN), and the adjoint routes refuse a
+    non-finite state or gradient with ``ValueError``. A consumer must test
+    ``math.isfinite`` of the value and of every entry itself.
 ``method``
     The route that actually ran, one of :data:`GRADIENT_METHODS`:
     ``"forward"``, ``"reverse"``, ``"adjoint"``, ``"finite-difference"`` or
@@ -25,18 +30,43 @@ A provider returns a :class:`GradientResult`:
     ``fallback_reason`` say what was asked and why it changed.
 ``exact`` and ``step``
     ``exact`` is true when the result is the derivative of the program that
-    was run, up to rounding (forward, reverse, adjoint), or a gradient the
-    caller supplied and declared exact (``"analytic"``; the library cannot
-    check it). It is false for finite differences, and then ``step`` is the
+    was run, up to rounding (forward, reverse, adjoint through taped
+    functions). For ``"analytic"`` it is true because the caller passed a
+    callable as the gradient: that is the caller's claim of exactness, which
+    the library does not check (and ``exact_only`` accepts every such
+    callable). It is false for finite differences, and then ``step`` is the
     step the caller declared for the injected difference rule, or ``None``
     when none was declared (the adapter cannot read the step of a callable it
-    did not write).
+    did not write). The adjoint adapters report ``exact=False`` with a note
+    when the caller supplied ``vjp_y``, ``vjp_theta`` or ``event_gradient``:
+    the library then differentiates only part of the program and cannot see
+    whether the supplied derivative is right. A result with method
+    ``"finite-difference"`` can never be ``exact``.
 ``function_evaluations`` and ``backward_sweeps``
-    The calls of the user function made for this one request (every call of a
-    wrapped function counts, a failed trial included) and the reverse sweeps.
-    For the adjoint routes ``function_evaluations`` is the plain evaluations
-    of the right-hand side and of the cost (or event) functions, and
-    ``counts`` holds the remaining counters of the underlying record.
+    Work for this one request. The meaning depends on the route, and the
+    protocol does not unify it:
+
+    - Evaluator adapter: ``function_evaluations`` is the number of calls of
+      your function (a taped reverse call or a dual call is one call; a failed
+      dual trial counts); ``backward_sweeps`` is 1 for a reverse gradient, else
+      0.
+    - Product adapters: the same, from the product records (forward mode: one
+      pass per coordinate).
+    - ``Rk4AdjointProvider``: ``function_evaluations`` is the *plain*
+      right-hand-side evaluations plus plain cost evaluations of the record;
+      the right-hand side is also called on the tape inside every
+      vector-Jacobian product (4 per step, unless ``vjp_y`` and ``vjp_theta``
+      are given) and those calls are *not* included (see ``counts`` for
+      ``vjp_evaluations`` and ``cost_gradient_evaluations``).
+      ``backward_sweeps`` is 1: the sweep backward in time, not the number of
+      tape sweeps.
+    - ``Rk4EventAdjointProvider``: plain right-hand-side plus event
+      evaluations; the cost function has no counter in the record and is not
+      counted. ``backward_sweeps`` is 1 as above.
+
+    Value work and gradient work are not reported separately (a
+    finite-difference request reports one total, one value call plus the
+    calls of the rule).
 
 Strict policy
     A consumer that must not receive an approximation uses
@@ -44,14 +74,25 @@ Strict policy
     provider in :class:`ExactOnlyProvider`. An approximate result is then
     refused with :class:`ApproximateGradientError`, which names the route and
     the reason. The evaluator provider refuses before the finite-difference
-    work is done; the generic wrapper refuses after the wrapped provider has
-    returned (the work is done and discarded).
+    work is done when the value is finite, and after the (value-only) float
+    evaluation when it is not; the generic wrapper refuses after the wrapped
+    provider has returned (the work is done and discarded). A refusal is per
+    request: the evaluator provider discards the evaluator that fell back, so
+    the next request starts again in the requested mode (a point where forward
+    mode works is served, a point where it fails is refused again, and the
+    reason quoted always belongs to the point just tried). ``exact_only``
+    accepts every analytic callable, as that is the caller's claim, and
+    refuses the adjoint adapters when user derivatives are supplied.
 
 Cross-check
     :func:`compare_gradients` evaluates two providers at the same points and
     reports, per coordinate, the largest relative difference
-    ``|a - b| / max(|a|, |b|, floor)``. It is a diagnostic: agreement between
-    two routes does not prove either is right when they share a primitive.
+    ``|a - b| / max(|a|, |b|, floor)``. A NaN entry, an infinite entry against
+    anything but an infinity of the same sign, and a point where only one
+    provider has a gradient count as disagreement (``inf``); an infinity of
+    the same sign on both sides counts as agreement (both routes report the
+    same overflow). It is a diagnostic: agreement between two routes does not
+    prove either is right when they share a primitive.
 
 Assumptions:
     The wrapped function is a scalar function of a tuple of numbers; forward
@@ -75,8 +116,9 @@ Common pitfalls:
 Not unified: second derivatives (a Hessian-vector product has its own record,
 :class:`~probstat.numerics.DerivativeProduct`), vector-valued functions, the
 implicit-function adjoints of :mod:`probstat.numerics.implicit_derivatives`,
-and the engines (HMC, NUTS, ADVI), which still take the options of
-:class:`~probstat.numerics.GradientEvaluator`.
+the engines (HMC, NUTS, ADVI), which still take the options of
+:class:`~probstat.numerics.GradientEvaluator`, and a separate account of value
+work and gradient work.
 
 Experimental (unreleased; ADR-0373).
 
@@ -190,7 +232,9 @@ class GradientResult:
         method: The route that produced the numbers, one of
             :data:`GRADIENT_METHODS`.
         exact: True for a derivative of the program that was run up to
-            rounding, or a gradient declared exact by the caller.
+            rounding, or (``"analytic"``) a callable the caller passed as the
+            gradient, which is the caller's claim and is not checked. Never
+            true for ``"finite-difference"``.
         step: The declared difference step of an approximate result, else
             ``None``; an exact result has no step.
         function_evaluations: Calls of the user function(s) for this request.
@@ -201,6 +245,9 @@ class GradientResult:
             ``None``.
         counts: Further named counters of the route, as ``(name, count)``
             pairs.
+        exact_note: Why ``exact`` is false although the route differentiates
+            (user-supplied derivatives that the library cannot check), or
+            ``None``.
 
     References:
         [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No mathematical equation is
@@ -218,13 +265,15 @@ class GradientResult:
     requested: str
     fallback_reason: str | None = None
     counts: tuple[tuple[str, int], ...] = ()
+    exact_note: str | None = None
 
     def __post_init__(self) -> None:
         """Validate the label and the consistency of the fields.
 
         Raises:
             ValueError: For an unknown method, an exact result with a step,
-                a negative count, or a step that is not finite and positive.
+                an exact result whose method is ``"finite-difference"``, a
+                negative count, or a step that is not finite and positive.
 
         References:
             [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
@@ -236,6 +285,8 @@ class GradientResult:
             )
         if self.exact and self.step is not None:
             raise ValueError("an exact result has no step")
+        if self.exact and self.method == "finite-difference":
+            raise ValueError("a finite-difference result cannot be exact")
         if self.step is not None and not (math.isfinite(self.step) and self.step > 0.0):
             raise ValueError("step must be finite and positive")
         if self.function_evaluations < 0 or self.backward_sweeps < 0:
@@ -316,6 +367,25 @@ def _scalar(value: object, name: str) -> float:
     return float(value)
 
 
+_USER_DERIVATIVE_NOTE = (
+    "a user-supplied derivative ({names}) enters the sweep; the library cannot "
+    "check it, so the result is not reported as exact"
+)
+
+
+def _user_derivatives(options: dict[str, Any], names: tuple[str, ...]) -> str | None:
+    """Return a note naming the user-supplied derivative options, or ``None``.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    given = [name for name in names if options.get(name) is not None]
+    if not given:
+        return None
+    return _USER_DERIVATIVE_NOTE.format(names=", ".join(given))
+
+
 def _declared_step(step: float | None) -> float | None:
     """Validate a declared difference step.
 
@@ -337,7 +407,9 @@ class EvaluatorGradientProvider:
     The evaluator is built and called unchanged; the function is wrapped in a
     counter that passes its argument and result through, so the numbers are
     those of the evaluator. The evaluator keeps its own state (a permanent
-    switch to finite differences after a fallback); so does this adapter.
+    switch to finite differences after a fallback); so does this adapter,
+    except under ``exact_only``, where a refusal discards the evaluator and
+    the next request starts again in the requested mode.
 
     Args:
         function: Scalar function of a tuple of numbers.
@@ -348,8 +420,12 @@ class EvaluatorGradientProvider:
             caller; reported on approximate results.
         exact_only: Refuse approximations. An explicit finite-difference
             option is refused at construction; a fallback of ``"auto"`` or
-            ``"auto-reverse"`` is refused when it happens, before the
-            difference work, and the evaluator keeps its fallback reason.
+            ``"auto-reverse"`` is refused when it happens (before the
+            difference work; at a point where the float value is not finite
+            there is no difference work, and the request is refused after the
+            float evaluation). The error carries the fallback reason of that
+            request. A refusal is per request: the next request is tried in
+            forward or reverse mode again.
 
     Raises:
         ApproximateGradientError: At construction for an explicit
@@ -365,7 +441,15 @@ class EvaluatorGradientProvider:
 
     """
 
-    __slots__ = ("_counter", "_evaluator", "_exact_only", "_step", "route")
+    __slots__ = (
+        "_counter",
+        "_evaluator",
+        "_exact_only",
+        "_option",
+        "_rule",
+        "_step",
+        "route",
+    )
 
     def __init__(
         self,
@@ -395,8 +479,20 @@ class EvaluatorGradientProvider:
             if option in ("finite-difference", "finite"):
                 raise ApproximateGradientError(self.route, _FD_REASON)
             rule = self._refuse
-        self._evaluator = GradientEvaluator(
-            self._counter, option, finite_difference=rule
+        self._option = option
+        self._rule = rule
+        self._evaluator = self._build()
+
+    def _build(self) -> GradientEvaluator:
+        """Build a fresh evaluator around the counting wrapper.
+
+        References:
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No mathematical equation
+            is evaluated.
+
+        """
+        return GradientEvaluator(
+            self._counter, self._option, finite_difference=self._rule
         )
 
     def _refuse(
@@ -438,8 +534,18 @@ class EvaluatorGradientProvider:
         evaluator = self._evaluator
         before = self._counter.calls
         gradient_before = evaluator.gradient_evaluations
-        value, grad = evaluator.value_and_gradient(x)
-        method = _EVALUATOR_LABEL[evaluator.method]
+        try:
+            value, grad = evaluator.value_and_gradient(x)
+            method = _EVALUATOR_LABEL[evaluator.method]
+            if self._exact_only and method == "finite-difference":
+                # a fallback at a point whose value is not finite does no
+                # difference work, so the stand-in rule never ran
+                raise ApproximateGradientError(
+                    self.route, evaluator.fallback_reason or _FD_REASON
+                )
+        except ApproximateGradientError:
+            self._evaluator = self._build()
+            raise
         exact = method != "finite-difference"
         sweeps = 1 if method == "reverse" and grad is not None else 0
         return GradientResult(
@@ -549,6 +655,8 @@ class ProductGradientProvider:
                 requested="reverse",
             )
         size = len(x)
+        if size == 0:
+            raise ValueError("x must be non-empty")
         entries: list[float] = []
         value = math.nan
         calls = 0
@@ -656,7 +764,9 @@ class Rk4AdjointProvider:
 
         Returns:
             A :class:`GradientResult` with ``method="adjoint"``, exact (the
-            derivative of the discrete objective), one backward sweep,
+            derivative of the discrete objective; not exact, with an
+            ``exact_note``, when ``vjp_y`` or ``vjp_theta`` is supplied),
+            one backward sweep,
             ``function_evaluations`` the plain right-hand-side and cost
             evaluations, and ``counts`` with the vector-Jacobian and cost
             gradient evaluations.
@@ -672,6 +782,7 @@ class Rk4AdjointProvider:
             [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
+        note = _user_derivatives(self._options, ("vjp_y", "vjp_theta"))
         record = rk4_adjoint_gradient(
             self._rhs,
             x,
@@ -684,11 +795,12 @@ class Rk4AdjointProvider:
             value=record.objective,
             gradient=record.gradient,
             method="adjoint",
-            exact=True,
+            exact=note is None,
             step=None,
             function_evaluations=record.rhs_evaluations + record.cost_evaluations,
             backward_sweeps=1,
             requested="adjoint",
+            exact_note=note,
             counts=(
                 ("rhs_evaluations", record.rhs_evaluations),
                 ("cost_evaluations", record.cost_evaluations),
@@ -758,8 +870,10 @@ class Rk4EventAdjointProvider:
 
         Returns:
             A :class:`GradientResult` with ``method="adjoint"``, exact (the
-            derivative of the located event of the discrete flow), one
-            backward sweep, ``function_evaluations`` the plain right-hand-side
+            derivative of the located event of the discrete flow; not exact,
+            with an ``exact_note``, when ``vjp_y``, ``vjp_theta`` or
+            ``event_gradient`` is supplied), one backward sweep,
+            ``function_evaluations`` the plain right-hand-side
             and event evaluations, and ``counts`` with the vector-Jacobian
             evaluations.
 
@@ -775,6 +889,9 @@ class Rk4EventAdjointProvider:
             [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
+        note = _user_derivatives(
+            self._options, ("vjp_y", "vjp_theta", "event_gradient")
+        )
         record = rk4_event_adjoint_gradient(
             self._rhs,
             self._event,
@@ -788,11 +905,12 @@ class Rk4EventAdjointProvider:
             value=record.objective,
             gradient=record.gradient,
             method="adjoint",
-            exact=True,
+            exact=note is None,
             step=None,
             function_evaluations=record.rhs_evaluations + record.event_evaluations,
             backward_sweeps=1,
             requested="adjoint",
+            exact_note=note,
             counts=(
                 ("rhs_evaluations", record.rhs_evaluations),
                 ("event_evaluations", record.event_evaluations),
@@ -849,9 +967,13 @@ class ExactOnlyProvider:
             The wrapped provider's :class:`GradientResult`, unchanged.
 
         Raises:
-            ApproximateGradientError: If the result is not exact; the reason
-                is the fallback reason when there is one, else the method and
+            ApproximateGradientError: If the result is not exact, or its
+                method is ``"finite-difference"`` whatever ``exact`` says; the
+                reason is the fallback reason, else the note on why it is not
+                exact (user-supplied adjoint derivatives), else the method and
                 the declared step.
+            TypeError: If the provider does not return a
+                :class:`GradientResult`.
 
         References:
             [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No mathematical equation
@@ -859,10 +981,16 @@ class ExactOnlyProvider:
 
         """
         result = self._provider.value_and_grad(x)
-        if not result.exact:
-            reason = result.fallback_reason or (
-                f"method {result.method!r} is an approximation"
-                + (f" with step {result.step!r}" if result.step is not None else "")
+        if not isinstance(result, GradientResult):
+            raise TypeError("the provider must return a GradientResult")
+        if not result.exact or result.method == "finite-difference":
+            reason = (
+                result.fallback_reason
+                or result.exact_note
+                or (
+                    f"method {result.method!r} is an approximation"
+                    + (f" with step {result.step!r}" if result.step is not None else "")
+                )
             )
             raise ApproximateGradientError(self._provider.route, reason)
         return result
@@ -874,7 +1002,8 @@ class GradientComparison:
 
     Attributes:
         routes: The ``route`` of the two providers.
-        methods: The ``method`` each reported at the first compared point.
+        methods: For every point (skipped ones included), the ``method`` each
+            provider reported, so a fallback at a later point is visible.
         points: The points, as tuples of floats.
         per_point: For each point, the relative difference of every
             coordinate, or ``None`` for a point skipped because both values
@@ -896,7 +1025,7 @@ class GradientComparison:
     """
 
     routes: tuple[str, str]
-    methods: tuple[str, str]
+    methods: tuple[tuple[str, str], ...]
     points: tuple[tuple[float, ...], ...]
     per_point: tuple[tuple[float, ...] | None, ...]
     per_coordinate: tuple[float, ...]
@@ -931,17 +1060,27 @@ class GradientComparison:
 
 
 def _relative(a: float, b: float, floor: float) -> float:
-    """Return ``|a - b| / max(|a|, |b|, floor)`` with ``0`` for ``0 / 0``.
+    """Return ``|a - b| / max(|a|, |b|, floor)`` without NaN or overflow.
+
+    A NaN entry, an infinity against anything but an infinity of the same
+    sign, and an infinity against its negative give ``inf`` (disagreement);
+    equal entries, infinities of the same sign included, give 0. The entries
+    are divided by the scale before they are subtracted, so ``1e308`` against
+    ``-1e308`` gives 2, not ``inf`` from an overflowing difference.
 
     References:
         [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. Classical definition of a
         relative difference, not read.
 
     """
+    if math.isnan(a) or math.isnan(b):
+        return math.inf
     if a == b:
         return 0.0
+    if math.isinf(a) or math.isinf(b):
+        return math.inf
     scale = max(math.fabs(a), math.fabs(b), floor)
-    return math.fabs(a - b) / scale
+    return math.fabs(a / scale - b / scale)
 
 
 def compare_gradients(
@@ -958,7 +1097,11 @@ def compare_gradients(
     is formed (0 when ``a_i == b_i``). The result gives the largest value of
     each coordinate over the points. A point where exactly one provider
     returns no gradient (its value is not finite) has relative difference
-    ``inf`` in every coordinate; a point where neither does is skipped.
+    ``inf`` in every coordinate; a point where neither does is skipped. A NaN
+    entry, an infinite entry against a finite one, and infinities of opposite
+    sign are disagreement (``inf``); infinities of the same sign are agreement
+    (0), because both routes report the same overflow. The difference is
+    formed after dividing by the scale, so it does not overflow.
 
     Args:
         first: A provider.
@@ -999,13 +1142,14 @@ def compare_gradients(
         raise ValueError("points must be non-empty and of one dimension")
     rows: list[tuple[float, ...] | None] = []
     differences: list[float] = []
-    methods: tuple[str, str] | None = None
+    methods: list[tuple[str, str]] = []
     for point in grid:
         one = first.value_and_grad(point)
         two = second.value_and_grad(point)
-        if methods is None:
-            methods = (one.method, two.method)
-        differences.append(math.fabs(one.value - two.value))
+        methods.append((one.method, two.method))
+        differences.append(
+            0.0 if one.value == two.value else math.fabs(one.value - two.value)
+        )
         if one.gradient is None and two.gradient is None:
             rows.append(None)
             continue
@@ -1021,19 +1165,20 @@ def compare_gradients(
             )
         )
     kept = [row for row in rows if row is not None]
-    if not kept or methods is None:
+    if not kept:
         raise ValueError("no point with a finite value was compared")
     per_coordinate = tuple(max(row[i] for row in kept) for i in range(size))
+    # no entry is NaN (see _relative), so the maximum and the search are safe
     worst = max(per_coordinate)
     worst_coordinate = per_coordinate.index(worst)
-    worst_point = next(
-        index
-        for index, row in enumerate(rows)
-        if row is not None and row[worst_coordinate] == worst
-    )
+    worst_point = -1
+    for index, row in enumerate(rows):
+        if row is not None and row[worst_coordinate] == worst:
+            worst_point = index
+            break
     return GradientComparison(
         routes=(first.route, second.route),
-        methods=methods,
+        methods=tuple(methods),
         points=grid,
         per_point=tuple(rows),
         per_coordinate=per_coordinate,

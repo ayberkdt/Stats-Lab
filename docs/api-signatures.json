@@ -4740,7 +4740,7 @@
    "GradientComparison": {"kind": "class", "signature": "(routes, methods, points, per_point, per_coordinate, max_relative, worst_point, worst_coordinate, skipped_points, floor, value_differences)", "stability": "experimental"},
    "GradientEvaluator": {"kind": "class", "signature": "(function, option='auto', *, finite_difference=None)", "stability": "stable"},
    "GradientProvider": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
-   "GradientResult": {"kind": "class", "signature": "(value, gradient, method, exact, step, function_evaluations, backward_sweeps, requested, fallback_reason=None, counts=())", "stability": "experimental"},
+   "GradientResult": {"kind": "class", "signature": "(value, gradient, method, exact, step, function_evaluations, backward_sweeps, requested, fallback_reason=None, counts=(), exact_note=None)", "stability": "experimental"},
    "IMPLICIT_RESIDUAL_TOLERANCE": {"kind": "constant", "stability": "experimental", "type": "float"},
    "IMPLICIT_TOLERANCE": {"kind": "constant", "stability": "experimental", "type": "float"},
    "IMPLICIT_U_FLOOR": {"kind": "constant", "stability": "experimental", "type": "float"},

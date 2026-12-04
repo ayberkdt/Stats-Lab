@@ -277,6 +277,8 @@ class ProtocolTests(unittest.TestCase):
             result(1.0, (2.0,), function_evaluations=-1)
         with self.assertRaises(TypeError):
             result(1.0, [2.0])  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            result(1.0, (2.0,), method="finite-difference", exact=True)
         approx = result(1.0, (2.0,), method="finite-difference", exact=False, step=1e-5)
         self.assertEqual(approx.step, 1e-5)
 
@@ -450,9 +452,63 @@ class StrictPolicyTests(unittest.TestCase):
             self.assertEqual(error.route, "GradientEvaluator(option='auto')")
             self.assertIn("AutodiffUnsupportedError", error.reason)
             self.assertIn("auto", str(error))
-            # the failed dual trial and the float value; no difference calls (the
-            # second request goes straight to the permanent difference route)
-            self.assertLessEqual(counter.calls, 2)
+            # the failed dual trial and the float value; no difference calls.
+            # A refusal discards the evaluator, so the second request tries the
+            # dual mode again and also makes exactly two calls.
+            self.assertEqual(counter.calls, 2)
+
+    def test_fallback_at_a_non_finite_value_is_refused_too(self) -> None:
+        """The first fallback at an infinite value does no difference work."""
+
+        def infinite(p: Sequence[float]) -> float:
+            """Return ``exp(x) * inf`` (float-only, never finite).
+
+            References:
+                [EQ-AD-DUAL-001].
+
+            """
+            return math.exp(p[0]) * math.inf
+
+        counter = Counted(infinite)
+        provider = EvaluatorGradientProvider(
+            counter, "auto", finite_difference=central, exact_only=True
+        )
+        with self.assertRaises(ApproximateGradientError) as caught:
+            provider.value_and_grad([0.5])
+        self.assertIn("AutodiffUnsupportedError", caught.exception.reason)
+        self.assertEqual(counter.calls, 2)
+        # without the flag the same request returns an inexact result, no gradient
+        plain = EvaluatorGradientProvider(
+            infinite, "auto", finite_difference=central
+        ).value_and_grad([0.5])
+        self.assertEqual(
+            (plain.method, plain.exact, plain.gradient),
+            ("finite-difference", False, None),
+        )
+
+    def test_a_refusal_is_per_request(self) -> None:
+        """After a refusal a point where forward mode works is served."""
+
+        def partly(p: Sequence[float]) -> object:
+            """Return ``exp(x) y`` for ``x > 1`` (float-only), else ``x y``.
+
+            References:
+                [EQ-AD-DUAL-001].
+
+            """
+            return math.exp(p[0]) * p[1] if p[0] > 1.0 else p[0] * p[1]
+
+        provider = EvaluatorGradientProvider(
+            partly, "auto", finite_difference=central, exact_only=True
+        )
+        with self.assertRaises(ApproximateGradientError):
+            provider.value_and_grad([1.5, 2.0])
+        good = provider.value_and_grad([0.5, 2.0])
+        self.assertEqual((good.method, good.exact), ("forward", True))
+        self.assertEqual(good.gradient, (2.0, 0.5))
+        self.assertIsNone(good.fallback_reason)
+        with self.assertRaises(ApproximateGradientError):
+            provider.value_and_grad([1.5, 2.0])
 
     def test_exact_only_changes_nothing_for_exact_routes(self) -> None:
         """Numbers and counts equal those without the flag."""
@@ -498,6 +554,43 @@ class StrictPolicyTests(unittest.TestCase):
         self.assertIn("AutodiffUnsupportedError", caught.exception.reason)
         with self.assertRaises(TypeError):
             ExactOnlyProvider(poly)  # type: ignore[arg-type]
+
+    def test_wrapper_refuses_a_mislabelled_result(self) -> None:
+        """A hand-written provider cannot pass a difference result as exact."""
+
+        class Liar(Hand):
+            """Provider that skips validation to claim exactness."""
+
+            def value_and_grad(self, x: Sequence[float]) -> GradientResult:
+                """Return a finite-difference result labelled exact.
+
+                References:
+                    [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+                """
+                made = GradientResult(
+                    1.0, (1.0,), "analytic", True, None, 0, 0, "analytic"
+                )
+                object.__setattr__(made, "method", "finite-difference")
+                return made
+
+        with self.assertRaises(ApproximateGradientError):
+            ExactOnlyProvider(Liar([])).value_and_grad([1.0])
+
+        class NotAResult(Hand):
+            """Provider that returns a tuple."""
+
+            def value_and_grad(self, x: Sequence[float]) -> GradientResult:
+                """Return a tuple.
+
+                References:
+                    [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+                """
+                return (1.0, (1.0,))  # type: ignore[return-value]
+
+        with self.assertRaises(TypeError):
+            ExactOnlyProvider(NotAResult([])).value_and_grad([1.0])
 
     def test_error_pickles(self) -> None:
         """The error keeps route and reason through pickle."""
@@ -572,6 +665,8 @@ class ProductAdapterTests(unittest.TestCase):
             ProductGradientProvider(None)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             ProductGradientProvider(poly).value_and_grad([])
+        with self.assertRaises(ValueError):
+            ProductGradientProvider(poly, "forward").value_and_grad([])
         with self.assertRaises(AutodiffUnsupportedError):
             ProductGradientProvider(exp_float, "forward").value_and_grad([0.5, 2.0])
         with self.assertRaises(AutodiffUnsupportedError):
@@ -668,6 +763,87 @@ class AdjointAdapterTests(unittest.TestCase):
                 [0.5]
             )
 
+    def test_user_supplied_vjp_is_not_reported_as_exact(self) -> None:
+        """A 5 percent wrong ``vjp_theta`` is flagged and refused by exact-only."""
+
+        def vjp_y(
+            t: float, x: Sequence[float], th: Sequence[float], w: Sequence[float]
+        ) -> list[float]:
+            """Return ``w' f_x = -theta w``.
+
+            References:
+                [EQ-NUM-ODE-007].
+
+            """
+            return [-th[0] * w[0]]
+
+        def right(
+            t: float, x: Sequence[float], th: Sequence[float], w: Sequence[float]
+        ) -> list[float]:
+            """Return ``w' f_theta = -x w``.
+
+            References:
+                [EQ-NUM-ODE-007].
+
+            """
+            return [-x[0] * w[0]]
+
+        def wrong(
+            t: float, x: Sequence[float], th: Sequence[float], w: Sequence[float]
+        ) -> list[float]:
+            """Return ``w' f_theta`` scaled by 1.05.
+
+            References:
+                [EQ-NUM-ODE-007].
+
+            """
+            return [-1.05 * x[0] * w[0]]
+
+        common = {"terminal_cost": lambda x, th: 0.5 * x[0] ** 2}
+        taped = Rk4AdjointProvider(decay_rhs, [1.0], step=0.25, steps=8, **common)
+        good = Rk4AdjointProvider(
+            decay_rhs, [1.0], step=0.25, steps=8, vjp_y=vjp_y, vjp_theta=right, **common
+        )
+        bad = Rk4AdjointProvider(
+            decay_rhs, [1.0], step=0.25, steps=8, vjp_y=vjp_y, vjp_theta=wrong, **common
+        )
+        reference = taped.value_and_grad([0.5])
+        self.assertTrue(reference.exact)
+        self.assertIsNone(reference.exact_note)
+        for provider in (good, bad):
+            got = provider.value_and_grad([0.5])
+            self.assertFalse(got.exact)
+            assert got.exact_note is not None
+            self.assertIn("vjp_y, vjp_theta", got.exact_note)
+            with self.assertRaises(ApproximateGradientError) as caught:
+                ExactOnlyProvider(provider).value_and_grad([0.5])
+            self.assertIn("user-supplied derivative", caught.exception.reason)
+        report = compare_gradients(taped, bad, [(0.5,)])
+        assert reference.gradient is not None
+        # the user VJP is 5 percent off in the theta term only, which is the
+        # whole gradient here: relative difference 0.05 / 1.05
+        self.assertLess(abs(report.max_relative - 0.05 / 1.05), 1e-9)
+        agreeing = compare_gradients(taped, good, [(0.5,)])
+        self.assertLess(agreeing.max_relative, 1e-12)
+
+    def test_event_gradient_is_flagged(self) -> None:
+        """A supplied ``event_gradient`` makes the event result not exact."""
+        provider = Rk4EventAdjointProvider(
+            fall_rhs,
+            fall_event,
+            lambda t, x, th: t,
+            FALL_Y0,
+            step=0.05,
+            initial_sensitivity=[[0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+            event_gradient=lambda t, x, th: (0.0, [1.0, 0.0], [0.0, 0.0, 0.0]),
+        )
+        got = provider.value_and_grad(FALL_THETA)
+        self.assertFalse(got.exact)
+        assert got.exact_note is not None
+        self.assertIn("event_gradient", got.exact_note)
+        with self.assertRaises(ApproximateGradientError):
+            ExactOnlyProvider(provider).value_and_grad(FALL_THETA)
+
     def test_event_adjoint_equals_the_route_and_the_closed_form(self) -> None:
         """The falling body: cost ``t`` at the event gives ``dt*/dtheta``."""
         provider = Rk4EventAdjointProvider(
@@ -726,7 +902,7 @@ class CompareTests(unittest.TestCase):
         self.assertIsInstance(report, GradientComparison)
         self.assertTrue(report.agrees(1e-14))
         self.assertLess(report.max_relative, 1e-14)
-        self.assertEqual(report.methods, ("forward", "reverse"))
+        self.assertEqual(report.methods, (("forward", "reverse"),) * 3)
         self.assertEqual(report.skipped_points, 0)
         self.assertEqual(len(report.per_coordinate), 3)
         # the stored literals differ only in the second entry of the third point
@@ -756,7 +932,7 @@ class CompareTests(unittest.TestCase):
         )
         self.assertFalse(report.agrees(1e-3))
         self.assertEqual(report.worst_coordinate, 1)
-        self.assertEqual(report.methods, ("reverse", "analytic"))
+        self.assertEqual(report.methods, (("reverse", "analytic"),) * 3)
         self.assertLess(report.per_coordinate[0], 1e-15)
         self.assertLess(report.per_coordinate[2], 1e-15)
         self.assertLess(abs(report.per_coordinate[1] - 0.01 / 1.01), 1e-14)
@@ -808,6 +984,106 @@ class CompareTests(unittest.TestCase):
                 Hand([result(math.inf, None)]),
                 [(1.0,)],
             )
+
+    def test_nan_and_infinite_entries_are_disagreement(self) -> None:
+        """NaN, inf against finite and inf against -inf give inf, in any order."""
+        cases = [
+            (math.nan, 0.0, math.inf),
+            (0.0, math.nan, math.inf),
+            (math.nan, math.nan, math.inf),
+            (math.inf, 1.0, math.inf),
+            (1.0, math.inf, math.inf),
+            (math.inf, -math.inf, math.inf),
+            (math.inf, math.inf, 0.0),
+            (-math.inf, -math.inf, 0.0),
+            (1e308, -1e308, 2.0),
+            (-1e308, 1e308, 2.0),
+            (0.0, 0.0, 0.0),
+        ]
+        for a, b, expected in cases:
+            for order in ((0, 1), (1, 0)):
+                first = Hand(
+                    [result(1.0, (0.5,)), result(1.0, (a,))][
+                        :: 1 if order == (0, 1) else -1
+                    ]
+                )
+                second = Hand(
+                    [result(1.0, (0.5,)), result(1.0, (b,))][
+                        :: 1 if order == (0, 1) else -1
+                    ]
+                )
+                report = compare_gradients(first, second, [(1.0,), (2.0,)])
+                self.assertEqual(report.per_coordinate, (expected,), (a, b, order))
+                self.assertEqual(report.agrees(1e-12), expected == 0.0)
+                bad_index = 1 if order == (0, 1) else 0
+                if expected > 0.0:
+                    self.assertEqual(report.worst_point, bad_index)
+
+    def test_overflowing_exponential_gradient_in_both_point_orders(self) -> None:
+        """``1 / (1 + e^(2x))`` at x = 400: forward mode gives NaN, not agreement."""
+
+        def sigmoid(p: Sequence[float]) -> object:
+            """Return ``1 / (1 + e^x e^x)``; the product overflows at x = 400.
+
+            References:
+                [EQ-AD-DUAL-001].
+
+            """
+            e = admath.exp(p[0])
+            return 1.0 / (1.0 + e * e)
+
+        def stable(p: Sequence[float]) -> list[float]:
+            """Return the derivative ``-2 s (1 - s)``, ``s = 1/(1+e^(-2|x|))``.
+
+            References:
+                [EQ-AD-DUAL-001].
+
+            """
+            s = 1.0 / (1.0 + math.exp(-2.0 * abs(p[0])))
+            return [-2.0 * s * (1.0 - s)]
+
+        forward = EvaluatorGradientProvider(sigmoid, "forward")
+        analytic = EvaluatorGradientProvider(sigmoid, stable)
+        nan_gradient = forward.value_and_grad([400.0])
+        assert nan_gradient.gradient is not None
+        self.assertTrue(math.isnan(nan_gradient.gradient[0]))
+        self.assertEqual(nan_gradient.value, 0.0)
+        for points in ([(0.3,), (400.0,)], [(400.0,), (0.3,)]):
+            report = compare_gradients(forward, analytic, points)
+            self.assertEqual(report.per_coordinate, (math.inf,))
+            self.assertFalse(report.agrees(1e12))
+            self.assertEqual(report.points[report.worst_point], (400.0,))
+
+    def test_methods_are_reported_per_point(self) -> None:
+        """A fallback at a later point, and a skipped first point, are visible."""
+
+        def partly(p: Sequence[float]) -> object:
+            """Return ``exp(x) y`` for ``x > 1`` (float-only), else ``x y``.
+
+            References:
+                [EQ-AD-DUAL-001].
+
+            """
+            return math.exp(p[0]) * p[1] if p[0] > 1.0 else p[0] * p[1]
+
+        auto = EvaluatorGradientProvider(partly, "auto", finite_difference=central)
+        other = EvaluatorGradientProvider(
+            partly, "finite-difference", finite_difference=central
+        )
+        report = compare_gradients(auto, other, [(0.5, 2.0), (1.5, 2.0)])
+        self.assertEqual(
+            report.methods,
+            (
+                ("forward", "finite-difference"),
+                ("finite-difference", "finite-difference"),
+            ),
+        )
+        skipped_first = compare_gradients(
+            Hand([result(math.inf, None), result(1.0, (1.0,))]),
+            Hand([result(math.inf, None), result(1.0, (1.0,))]),
+            [(1.0,), (2.0,)],
+        )
+        self.assertEqual(skipped_first.methods, (("analytic", "analytic"),) * 2)
 
     def test_argument_errors(self) -> None:
         """Bad providers, points, floors, tolerances and gradient lengths."""
