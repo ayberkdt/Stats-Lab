@@ -15,6 +15,7 @@ import StatsLabFormal.QuantileSensitivity
 import StatsLabFormal.PositiveRuleSparsity
 import StatsLabFormal.PositiveRuleD2
 import StatsLabFormal.PositiveRuleD3
+import StatsLabFormal.PositiveRuleSymmetric
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -48,3 +49,4 @@ import StatsLabFormal.PositiveRuleD3
 #print axioms StatsLab.Cubature.LP3.exact
 #print axioms StatsLab.Cubature.LP3.weights_pos
 #print axioms StatsLab.Cubature.LP3.nodes_in_ball
+#print axioms StatsLab.Cubature.card_ge
