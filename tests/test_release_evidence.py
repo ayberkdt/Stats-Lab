@@ -1052,6 +1052,7 @@ class ManifestTests(unittest.TestCase):
                 "stability",
                 "benchmark_results",
                 "ledger_queue",
+                "sbom",
                 "test_logs",
             },
         )

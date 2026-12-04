@@ -9292,3 +9292,20 @@ law. The extraction garbles some symbols; the proofs, the real-data examples
 and the appendix tables were not read. The works the paper cites (Meng and
 Rubin 1992, Rubin 2004, Li et al. 1991, Barnard and Rubin 1999) were not read
 for this entry.
+
+## REF-CYCLONEDX-BOM-1-6
+
+CycloneDX specification project. "CycloneDX bill of materials JSON schema,
+version 1.6" (`bom-1.6.schema.json`, `$id` `http://cyclonedx.org/schema/bom-1.6.schema.json`,
+JSON Schema draft-07), file `schema/bom-1.6.schema.json` of the
+`CycloneDX/specification` repository on GitHub, branch `master`, read on
+2026-12-04 through a page-fetch tool that returned a summary of the text. The
+first 200000 of 262666 characters were read; the last 62666 and the prose
+specification were not. Read: the required top-level keys (`bomFormat`,
+`specVersion`), the optional `version`, `metadata`, `components` and
+`dependencies`, the required keys of a component (`type`, `name`) and its
+`bom-ref`, `purl`, `scope` (`required`, `optional`, `excluded`), `hashes`,
+`licenses` and `properties` keys, the hash object (`alg`, `content`), the
+dependency object (`ref`, `dependsOn`), and the `property` object (`name`
+required, `value`). Cited for those field names only; the schema was not run
+against the record this library writes.

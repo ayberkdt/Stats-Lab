@@ -6,7 +6,10 @@ diff against a baseline, the interpreter and platform versions, the package
 version, counts of public names, equations, tests and ADRs, the stability
 matrix, the SHA-256 digest and recorded environment of every JSON file in
 ``benchmarks/results``, the status of every queue item of the engineering
-progress ledger, and, when given, summaries of test logs.
+progress ledger, whether the stored software bill of materials still equals
+the one built from ``pyproject.toml`` (and, with ``--wheel`` and ``--sdist``,
+the SHA-256 of the built artifacts, also written as ``sbom.cdx.json``), and,
+when given, summaries of test logs.
 
 It is evidence of what was checked, not a certification: the tool does not
 run the test suite, does not start a benchmark, does not use the network and
@@ -21,7 +24,8 @@ Usage::
         --test-log windows=pytest-windows.log --out-dir release-evidence
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-NIST-FIPS-180-4], [REF-PYTHON-AST].
+    [REF-PROBSTAT-REPORTING], [REF-NIST-FIPS-180-4], [REF-PYTHON-AST],
+    [REF-CYCLONEDX-BOM-1-6].
 
 """
 
@@ -707,6 +711,66 @@ def summarise_test_logs(specs: Sequence[str]) -> list[dict[str, Any]]:
     return records
 
 
+def sbom_record(
+    root: Path,
+    *,
+    wheel: Path | None = None,
+    sdist: Path | None = None,
+) -> dict[str, Any]:
+    """Summarise the software bill of materials built from ``pyproject.toml``.
+
+    The record states the format, whether the stored file
+    ``docs/sbom.cdx.json`` equals what ``tools/generate_sbom.py`` builds now
+    (the same comparison as the signature snapshot check), the digest of the
+    record built now (with the artifact hashes when paths are given), the
+    number of components and the SHA-256 of each given artifact.
+
+    Args:
+        root: Repository root.
+        wheel: Built wheel to hash, or ``None``.
+        sdist: Built sdist to hash, or ``None``.
+
+    Returns:
+        ``format``, ``stored_file``, ``stored_in_sync``, ``stored_problems``,
+        ``generated_sha256`` (of the LF text built now), ``components`` and
+        ``artifacts`` (a list of ``kind``, ``name`` and ``sha256``).
+
+    Raises:
+        FileNotFoundError: If an artifact path is not an existing file.
+
+    References:
+        [REF-CYCLONEDX-BOM-1-6], [REF-NIST-FIPS-180-4]. No mathematical
+        equation is evaluated.
+
+    """
+    generator = _load("generate_sbom", "generate_sbom.py")
+    built = generator.build_sbom(root, wheel=wheel, sdist=sdist)
+    text = generator.render_json(built)
+    problems = generator.check_stored(root)
+    artifacts = [
+        {
+            "kind": next(
+                p["value"]
+                for p in c["properties"]
+                if p["name"] == "probstat:artifact-kind"
+            ),
+            "name": c["name"],
+            "sha256": c["hashes"][0]["content"],
+        }
+        for c in built["components"]
+        if c["type"] == "file"
+    ]
+    return {
+        "format": f"CycloneDX {built['specVersion']} JSON",
+        "stored_file": generator.STORED.as_posix(),
+        "stored_in_sync": not problems,
+        "stored_problems": problems,
+        "generated_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "components": len(built["components"]),
+        "artifacts": artifacts,
+    }
+
+
 def build_manifest(
     root: Path = ROOT,
     *,
@@ -714,6 +778,8 @@ def build_manifest(
     test_logs: Sequence[str] = (),
     now: datetime | None = None,
     snapshot: Mapping[str, Any] | None = None,
+    wheel: Path | None = None,
+    sdist: Path | None = None,
 ) -> dict[str, Any]:
     """Assemble the release evidence manifest.
 
@@ -724,17 +790,20 @@ def build_manifest(
         now: Time stamp to record (UTC); the current time when omitted.
         snapshot: A signature snapshot already built by
             ``generate_api_signatures.build_snapshot``; built when omitted.
+        wheel: Built wheel whose hash goes into the ``sbom`` record.
+        sdist: Built sdist whose hash goes into the ``sbom`` record.
 
     Returns:
         A JSON-serialisable dictionary with the keys ``schema``, ``kind``,
         ``statement``, ``not_done``, ``generated_utc``, ``git``,
         ``environment``, ``package``, ``counts``, ``count_definitions``,
         ``stability``,
-        ``benchmark_results``, ``ledger_queue`` and ``test_logs``.
+        ``benchmark_results``, ``ledger_queue``, ``sbom`` and ``test_logs``.
 
     References:
         Project documentation tooling [REF-PROBSTAT-REPORTING],
-        [REF-PROBSTAT-API]. No mathematical equation is evaluated.
+        [REF-PROBSTAT-API], [REF-CYCLONEDX-BOM-1-6]. No mathematical equation is
+        evaluated.
 
     """
     if importlib.util.find_spec("probstat") is None:
@@ -760,6 +829,7 @@ def build_manifest(
         "stability": stability_matrix(snapshot),
         "benchmark_results": benchmark_records(root),
         "ledger_queue": ledger_queue(root),
+        "sbom": sbom_record(root, wheel=wheel, sdist=sdist),
         "test_logs": summarise_test_logs(test_logs),
     }
 
@@ -845,6 +915,17 @@ def render_markdown(manifest: Mapping[str, Any]) -> str:
     out += ["", "## Ledger queue", "", summary, "", "| Item | Status |", "|---|---|"]
     for item in queue["items"]:
         out.append(f"| {item['id']} {item['title']} | {item['status']} |")
+    sbom = manifest["sbom"]
+    out += [
+        "",
+        "## Software bill of materials",
+        "",
+        f"- Format: {sbom['format']}; {sbom['components']} components",
+        f"- Stored `{sbom['stored_file']}` equals the record built now: "
+        f"{sbom['stored_in_sync']}",
+        f"- Digest of the record built now: `{sbom['generated_sha256']}`",
+    ]
+    out += [f"- {a['kind']} `{a['name']}`: `{a['sha256']}`" for a in sbom["artifacts"]]
     out += ["", "## Test logs", ""]
     if not manifest["test_logs"]:
         out.append("None supplied.")
@@ -881,17 +962,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         metavar="LABEL=PATH",
         help="pytest or unittest log to summarise (repeatable)",
     )
+    parser.add_argument("--wheel", type=Path, help="built wheel to hash")
+    parser.add_argument("--sdist", type=Path, help="built sdist to hash")
     parser.add_argument("--out-dir", default="release-evidence", type=Path)
     args = parser.parse_args(argv)
-    manifest = build_manifest(ROOT, baseline=args.baseline, test_logs=args.test_log)
+    manifest = build_manifest(
+        ROOT,
+        baseline=args.baseline,
+        test_logs=args.test_log,
+        wheel=args.wheel,
+        sdist=args.sdist,
+    )
+    generator = _load("generate_sbom", "generate_sbom.py")
+    sbom_text = generator.render_json(
+        generator.build_sbom(ROOT, wheel=args.wheel, sdist=args.sdist)
+    )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "manifest.json").write_text(
         render_json(manifest), encoding="utf-8", newline="\n"
     )
+    (args.out_dir / "sbom.cdx.json").write_text(
+        sbom_text, encoding="utf-8", newline="\n"
+    )
     (args.out_dir / "manifest.md").write_text(
         render_markdown(manifest), encoding="utf-8", newline="\n"
     )
-    print(f"wrote {args.out_dir / 'manifest.json'} and manifest.md")
+    print(f"wrote {args.out_dir / 'manifest.json'}, manifest.md and sbom.cdx.json")
     return 0
 
 
