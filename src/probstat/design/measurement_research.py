@@ -469,6 +469,14 @@ def design_information(
     of ``theta`` is ``1 / (1 / v + 1 / r_eff)``. Both are monotone in
     ``r_eff``, and ``r_eff >= s_k`` however many repeats are bought.
 
+    Zero repeats are refused: ``r / n`` is then undefined and there is no
+    corrected mean to report an effective variance for. The function
+    :func:`~probstat.design.calibration_information_gain` accepts zero
+    readings and returns zero, the limit of ``1/2 ln(1 + v / r_eff)`` as
+    ``r_eff`` grows without bound, because it takes the posterior of
+    ``(theta, b)`` as its starting point and needs no corrected mean. For
+    ``n >= 1`` the two give the same gain.
+
     Args:
         model: The sensor and prior.
         repeats: Number ``n >= 1`` of repeated readings.
