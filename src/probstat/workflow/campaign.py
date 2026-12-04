@@ -78,7 +78,10 @@ from probstat.inference import (
 )
 from probstat.linalg import inverse_spd
 from probstat.measurement import (
+    CsvFormat,
+    DatasetManifest,
     IndicationRecord,
+    ResourceLimits,
     StraightLineFit,
     TraceabilityGraph,
     holdout_check,
@@ -94,6 +97,11 @@ from probstat.risk import (
 )
 from probstat.uq import SourceGraph, json_safe
 
+from .campaign_data import (
+    ManifestIngestError,
+    check_dataset_record,
+    prepare_manifest_batch,
+)
 from .measurement_report import round_to_uncertainty
 
 SCHEMA_VERSION = "probstat.campaign/1"
@@ -1516,6 +1524,47 @@ class ExperimentCampaign:
             [REF-JCGM-200-2012], [REF-PROBSTAT-REPORTING].
 
         """
+        return self._ingest_text(
+            raw_csv,
+            plan_id=plan_id,
+            schema=schema,
+            actual_cost=actual_cost,
+            seed_label=seed_label,
+            dataset=None,
+        )
+
+    def _ingest_text(
+        self,
+        raw_csv: str,
+        *,
+        plan_id: str,
+        schema: Sequence[str],
+        actual_cost: float | None,
+        seed_label: str,
+        dataset: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Record one batch of raw text; shared by both ingestion routes.
+
+        Args:
+            raw_csv: CSV text with the library's indication columns.
+            plan_id: Plan the data belong to.
+            schema: Columns the file must declare.
+            actual_cost: Cost incurred, or ``None`` for the plan's cost.
+            seed_label: Name of the child stream of synthetic data.
+            dataset: Dataset record of a manifest-checked batch, stored in
+                the event under ``dataset``; ``None`` for raw text, which
+                leaves the event exactly as before.
+
+        Returns:
+            The stored batch summary (without the raw text).
+
+        Raises:
+            CampaignInputError: As for :meth:`ingest`.
+
+        References:
+            [REF-JCGM-200-2012], [REF-PROBSTAT-REPORTING].
+
+        """
         self._require("ingest", [_S.PLAN_ISSUED, _S.DATA_INGESTED, _S.INCOMPLETE])
         plan = self._plans.get(plan_id)
         if plan is None:
@@ -1580,6 +1629,7 @@ class ExperimentCampaign:
             "cost": cost,
             "missing_run_ids": missing_runs,
             "warnings": warnings,
+            **({} if dataset is None else {"dataset": dict(dataset)}),
             **(
                 {"seed_label": seed_label, "seed": self.child_seed(seed_label)}
                 if seed_label
@@ -1590,6 +1640,99 @@ class ExperimentCampaign:
         }
         self._commit("ingest", payload, _S.DATA_INGESTED)
         return {k: v for k, v in payload.items() if k != "raw_csv"}
+
+    def ingest_manifest(
+        self,
+        manifest: DatasetManifest,
+        root: str | Path,
+        *,
+        plan_id: str,
+        schema: Sequence[str],
+        path: str | None = None,
+        format: CsvFormat | None = None,  # noqa: A002
+        limits: ResourceLimits | None = None,
+        expected_digest: str | None = None,
+        actual_cost: float | None = None,
+        seed_label: str = "",
+    ) -> dict[str, Any]:
+        """Ingest one file of a dataset manifest after checking it.
+
+        Experimental (unreleased; ADR-0372). The manifest is verified (size
+        and SHA-256 of every raw file), the file is read once with its hash
+        checked on the bytes and once more through
+        :func:`~probstat.measurement.read_dataset_csv`, so a file that
+        changed after the verification is refused at read time. The declared
+        columns must include the indication columns and ``schema``, and the
+        declared units of ``indication`` and ``reference`` must equal the
+        campaign's (when it names them). Every declared split is checked
+        again: parts must be disjoint and every unit of the data must be in
+        the declaration. The raw text then goes through the same route as
+        :meth:`ingest`; the event also stores the manifest, its digest, the
+        label, the file hash, the transformation steps, the row count per
+        split part and the derived-cache key. A hash is an integrity check,
+        not authenticity.
+
+        Args:
+            manifest: Dataset manifest with a registered label.
+            root: Data directory the manifest paths are relative to.
+            plan_id: Plan the data belong to (current protocol version).
+            schema: Columns the file must declare (see :meth:`ingest`).
+            path: File to ingest; omit when the manifest lists one file.
+            format: Text format; only comma-separated text with a decimal
+                point and no units row can be replayed from the record.
+                Defaults to ``CsvFormat(id_column="record_id")``.
+            limits: Resource limits for reading the file.
+            expected_digest: Manifest digest pinned from a trusted record
+                (for example one registered before the data were
+                collected); a different digest is refused.
+            actual_cost: Cost incurred; defaults as in :meth:`ingest`.
+            seed_label: Name of the child stream of simulated data.
+
+        Returns:
+            The stored batch summary (without the raw text), including the
+            ``dataset`` record.
+
+        Raises:
+            CampaignInputError: If the label is missing or unknown, a real
+                or reference dataset is offered to a synthetic campaign, the
+                manifest digest is not the expected one, a
+                file differs from the manifest or changed after
+                verification, the columns, units or format do not fit, a
+                split leaks units or does not cover the data, or any
+                condition of :meth:`ingest` fails. The refusal is recorded
+                as a ``blocked`` event.
+            CampaignTransitionError: If the state does not allow ingestion.
+
+        References:
+            [REF-NIST-FIPS-180-4], [REF-PROBSTAT-REPORTING], [EQ-MEAS-OBS-005].
+
+        """
+        self._require("ingest", [_S.PLAN_ISSUED, _S.DATA_INGESTED, _S.INCOMPLETE])
+        try:
+            prepared = prepare_manifest_batch(
+                manifest,
+                root,
+                path=path,
+                format=format,
+                limits=limits,
+                expected_digest=expected_digest,
+                plan_id=plan_id,
+                schema=schema,
+                campaign_config_sha256=self.config_sha256,
+                unit=str(self._config["unit"]),
+                reference_unit=str(self._config["reference_unit"]),
+                synthetic=bool(self._config["synthetic"]),
+            )
+        except ManifestIngestError as error:
+            self._block("ingest", f"manifest refused, {error}")
+        return self._ingest_text(
+            prepared.raw_csv,
+            plan_id=plan_id,
+            schema=schema,
+            actual_cost=actual_cost,
+            seed_label=seed_label,
+            dataset=prepared.dataset,
+        )
 
     def review_quality(
         self,
@@ -3078,6 +3221,13 @@ class ExperimentCampaign:
             raise CampaignIntegrityError(
                 f"event {event.sequence}: raw data hash mismatch"
             )
+        if event.kind == "ingest" and "dataset" in event.payload:
+            try:
+                check_dataset_record(event.payload)
+            except (KeyError, TypeError, ValueError) as error:
+                raise CampaignIntegrityError(
+                    f"event {event.sequence}: dataset record: {error}"
+                ) from None
         if event.kind in ("bayes", "design_search"):
             self._verify_derived(event)
         self._events.append(event)

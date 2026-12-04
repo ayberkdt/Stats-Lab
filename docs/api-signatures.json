@@ -6486,6 +6486,7 @@
    "save_figure": {"kind": "function", "signature": "(figure, path, *, dpi=200, description=None)", "stability": "provisional"}
   },
   "probstat.workflow": {
+   "CAMPAIGN_DATA_REPORT_SCHEMA": {"kind": "constant", "stability": "provisional", "type": "str"},
    "CalibrationReport": {"kind": "class", "signature": "(title, unit, reference_unit, plan, table, fit, holdout=None, conformity=None, value_of_information=<_HAS_DEFAULT_FACTORY_CLASS>, source_graph=None, notes=())", "stability": "provisional"},
    "CampaignBudget": {"kind": "class", "signature": "(cost=None, evaluations=None)", "stability": "provisional"},
    "CampaignBudgetError": {"kind": "class", "signature": "unavailable", "stability": "provisional"},
@@ -6501,6 +6502,7 @@
    "ChainInputInverse": {"kind": "class", "signature": "(build, inputs, q, data, *, prior_mean, prior_sd, dt=1.0, step=1e-06, input_step=0.0001)", "stability": "provisional"},
    "ChainInverseProblem": {"kind": "class", "signature": "(forward, noise, problem, build, q, data, dt)", "stability": "provisional"},
    "CoverageStudy": {"kind": "class", "signature": "(level, replications, seed, truth, coverage, mcse, nominal_mcse, mean_width, unconverged)", "stability": "provisional"},
+   "DataClaimError": {"kind": "class", "signature": "unavailable", "stability": "provisional"},
    "DesignPointAnalysis": {"kind": "class", "signature": "(points, system, mixture)", "stability": "provisional"},
    "DesignRecommendation": {"kind": "class", "signature": "(selection, estimate, baseline, candidates=())", "stability": "provisional"},
    "DiscrepancyAnalysis": {"kind": "class", "signature": "(calibration, posterior, identifiability, level, grid_input, grid=())", "stability": "provisional"},
@@ -6519,6 +6521,7 @@
    "LaboratorySpec": {"kind": "class", "signature": "(identifier, number, title, schema, stages)", "stability": "provisional"},
    "LaboratoryWorkflow": {"kind": "class", "signature": "(laboratory, inputs)", "stability": "provisional"},
    "LikelihoodAdapter": {"kind": "class", "signature": "(build, q, *, prior_mean, prior_sd, dt=1.0, step=1e-06)", "stability": "provisional"},
+   "ManifestIngestError": {"kind": "class", "signature": "unavailable", "stability": "provisional"},
    "MeasurementStudy": {"kind": "class", "signature": "(name, *, objective, seed, budget=None, constraints=None, models=None, unit='', reference_unit='', synthetic=False, registry=None)", "stability": "provisional"},
    "MissionAssessment": {"kind": "class", "signature": "(system, mission_time, *, name='mission', seed=0, uncertain=None, missions_per_year=1.0, horizon=1.0, mission_loss_cost=0.0, discount_rate=0.0, life_cycle=None, risks=None, compute_mttf=True)", "stability": "provisional"},
    "MissionAssessmentResult": {"kind": "class", "signature": "(name, reliability, importance, uncertainty, cost, register, root_seed)", "stability": "provisional"},
@@ -6550,6 +6553,9 @@
    "UQStudy": {"kind": "class", "signature": "(model, *, seed=0, name=None, evaluation_budget=None, cache=False, executor=None, evaluation_kind='forward-model')", "stability": "provisional"},
    "UncertainInput": {"kind": "class", "signature": "(name, nominal, sd, sensitivity=None)", "stability": "provisional"},
    "calibration_report": {"kind": "function", "signature": "(title, *, unit, reference_unit, table, fit, plan=None, holdout=None, conformity=None, value_of_information=None, source_graph=None, notes=())", "stability": "provisional"},
+   "campaign_data_report": {"kind": "function", "signature": "(campaign, *, claim='as_recorded')", "stability": "provisional"},
+   "campaign_data_report_json": {"kind": "function", "signature": "(report)", "stability": "provisional"},
+   "campaign_data_report_markdown": {"kind": "function", "signature": "(report)", "stability": "provisional"},
    "chain_holdout": {"kind": "function", "signature": "(build, q_fit, data_fit, q_holdout, data_holdout, *, prior_mean, prior_sd, dt=1.0, step=1e-06, seed=0, build_holdout=None)", "stability": "provisional"},
    "chain_input_inverse": {"kind": "function", "signature": "(build, inputs, q, data, *, prior_mean, prior_sd, dt=1.0, step=1e-06, input_step=0.0001)", "stability": "provisional"},
    "chain_inverse_problem": {"kind": "function", "signature": "(build, q, data, *, prior_mean, prior_sd, dt=1.0, step=1e-06)", "stability": "provisional"},
@@ -6565,6 +6571,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6488,
+ "public_names": 6494,
  "schema": 1
 }

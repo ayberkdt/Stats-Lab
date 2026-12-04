@@ -1,0 +1,857 @@
+"""Manifest-checked campaign data and the campaign data report.
+
+:meth:`~probstat.workflow.ExperimentCampaign.ingest_manifest` takes a
+:class:`~probstat.measurement.DatasetManifest` and a data directory instead of
+raw CSV text. The helpers here do the checks that come before the campaign
+event: the label must be one of the four registered labels, the manifest
+must verify against the files (size and SHA-256), the file is read once with
+:meth:`~probstat.measurement.DatasetManifest.read_verified` and again through
+:func:`~probstat.measurement.read_dataset_csv`, so a file that changed after
+the first check is refused at read time, the declared columns and units must
+fit the campaign, and every declared split is checked again (disjoint parts,
+every unit of the data inside the declaration). The result is the raw text
+for the unchanged indication reader and a plain record of the dataset that
+the campaign stores in its ``ingest`` event: manifest, digest, label, file
+hash, transformation steps, split row counts and the derived-cache key.
+
+:func:`campaign_data_report` builds a JSON-safe document from the campaign
+record alone and :func:`campaign_data_report_markdown` renders a short
+Markdown text from it. The report lists the provenance of every ingested
+dataset, its label, the split declarations, the derived-cache keys and the
+analysis steps. It is a record of what was done. It is not a validation: it
+does not show that a result is correct, that a source is authentic (a hash
+is an integrity check, not authenticity) or that data are fit for a purpose.
+A report never calls simulated or analytic-benchmark data real data, and
+``claim="real_data"`` raises :class:`DataClaimError` unless every ingested
+batch carries the label ``real_data``.
+
+Not covered: file formats other than comma-separated text with a decimal
+point and no units row, compressed files, downloads, unit conversion and
+time-scale conversion.
+
+Experimental (unreleased; ADR-0372).
+
+References:
+    [REF-NIST-FIPS-180-4], [REF-W3C-PROV-2013], [REF-PROBSTAT-REPORTING].
+    Equations [EQ-MEAS-OBS-005], [EQ-MEAS-OBS-006].
+
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from probstat.foundations.evidence_records import canonical_json
+from probstat.measurement import (
+    DATASET_LABELS,
+    CsvFormat,
+    DatasetManifest,
+    IngestTable,
+    ResourceLimits,
+    SplitDeclaration,
+    assign_rows,
+    derived_cache_key,
+    read_dataset_csv,
+    verify_split_plan,
+)
+from probstat.measurement.records import REQUIRED_COLUMNS
+
+__all__ = [
+    "CAMPAIGN_DATA_REPORT_SCHEMA",
+    "DataClaimError",
+    "ManifestIngestError",
+    "campaign_data_report",
+    "campaign_data_report_json",
+    "campaign_data_report_markdown",
+]
+
+CAMPAIGN_DATA_REPORT_SCHEMA = "probstat.campaign_data_report/1"
+"""Schema identifier written to every campaign data report."""
+
+REPORT_STATEMENT = (
+    "This report records which data a campaign ingested and which steps were "
+    "recorded. It is a record of what was done, not a validation: it does not "
+    "show that a result is correct, that a source is authentic or that the "
+    "data are fit for a purpose."
+)
+"""Sentence that opens every report; it states what the report is."""
+
+_LABEL_TEXT = {
+    "real_data": "real data",
+    "reference_product": "reference product (a derived product, not independent "
+    "ground truth)",
+    "simulated": "simulated data",
+    "analytic_benchmark": "analytic benchmark",
+}
+_UNLABELLED = "unlabelled"
+_NOT_COVERED = (
+    "file formats other than comma-separated text with a decimal point and no "
+    "units row",
+    "compressed or archive files and downloads",
+    "unit conversion and time-scale conversion",
+    "authenticity of the source: a hash is an integrity check only",
+    "a validation of any result",
+)
+_CLAIMS = ("as_recorded", "real_data")
+
+
+class ManifestIngestError(ValueError):
+    """A manifest, its files or its splits were refused before ingestion.
+
+    The message starts with the check that failed (``label``, ``verification``,
+    ``read``, ``schema``, ``units``, ``split``, ``format``).
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+
+
+class DataClaimError(ValueError):
+    """A report was asked to describe data as real data that are not.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+
+
+@dataclass(frozen=True)
+class PreparedBatch:
+    """Raw text and dataset record of one manifest-checked batch.
+
+    Attributes:
+        raw_csv: The decoded bytes that were hashed and parsed.
+        dataset: Plain record stored under ``dataset`` in the ingest event.
+
+    References:
+        [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
+
+    """
+
+    raw_csv: str
+    dataset: dict[str, Any]
+
+
+def _check_label(manifest: object) -> str:
+    """Return the label of a manifest, refusing a missing or unknown one.
+
+    Args:
+        manifest: Object that should be a :class:`DatasetManifest`.
+
+    Returns:
+        The label.
+
+    Raises:
+        ManifestIngestError: If the object is not a manifest or its label is
+            missing or not one of :data:`DATASET_LABELS`.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    if not isinstance(manifest, DatasetManifest):
+        raise ManifestIngestError("format: a DatasetManifest is required")
+    label = manifest.label
+    if not isinstance(label, str) or label not in DATASET_LABELS:
+        raise ManifestIngestError(
+            f"label: the dataset label is missing or unknown ({label!r}); "
+            f"it must be one of {DATASET_LABELS}"
+        )
+    return label
+
+
+def _check_format(fmt: CsvFormat) -> None:
+    """Refuse a text format that the stored raw text cannot replay.
+
+    The campaign stores the raw text and re-reads it with the indication
+    reader on resume, which expects commas, a decimal point and no units row.
+
+    Args:
+        fmt: The text format.
+
+    Raises:
+        ManifestIngestError: If the delimiter, decimal mark or units row
+            differ from that reader.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    if fmt.delimiter != "," or fmt.decimal != "." or fmt.units_row:
+        raise ManifestIngestError(
+            "format: a campaign replays its raw text through the indication "
+            "reader, so only comma-separated text with a decimal point and no "
+            "units row is accepted"
+        )
+
+
+def _check_columns(
+    manifest: DatasetManifest,
+    schema: Sequence[str],
+    unit: str,
+    reference_unit: str,
+) -> None:
+    """Check the declared columns and units against the campaign.
+
+    Args:
+        manifest: The dataset manifest.
+        schema: Columns the campaign requires in the file.
+        unit: Unit symbol of the campaign indications (empty: not checked).
+        reference_unit: Unit symbol of the campaign references (empty: not
+            checked).
+
+    Raises:
+        ManifestIngestError: If a required column is not declared, a column
+            has the wrong type, or a declared unit differs from the
+            campaign's.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    columns = {c.name: c for c in manifest.columns}
+    needed = [*REQUIRED_COLUMNS, *schema]
+    absent = sorted({c for c in needed if c not in columns})
+    if absent:
+        raise ManifestIngestError(f"schema: columns {absent} are not declared")
+    for name in ("reference", "indication"):
+        if columns[name].dtype == "text":
+            raise ManifestIngestError(f"schema: column {name!r} must be numeric")
+    if columns["unit"].dtype != "text":
+        raise ManifestIngestError("schema: column 'unit' must be text")
+    for name, wanted in (("indication", unit), ("reference", reference_unit)):
+        if wanted and columns[name].unit != wanted:
+            raise ManifestIngestError(
+                f"units: column {name!r} is declared in {columns[name].unit!r}, "
+                f"the campaign uses {wanted!r}"
+            )
+
+
+def _check_row_units(table: IngestTable, manifest: DatasetManifest) -> None:
+    """Refuse rows whose ``unit`` cell differs from the declared unit.
+
+    Args:
+        table: The ingested table.
+        manifest: The manifest that declared the columns.
+
+    Raises:
+        ManifestIngestError: If a ``unit`` cell differs from the declared
+            unit of the ``indication`` column.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    declared = next(c.unit for c in manifest.columns if c.name == "indication")
+    i = table.column_index("unit")
+    bad = [r.record for r in table.rows if r.values[i] != declared]
+    if bad:
+        raise ManifestIngestError(
+            f"units: {len(bad)} rows have a unit cell other than {declared!r} "
+            f"(records {bad[:5]})"
+        )
+
+
+def _check_splits(
+    manifest: DatasetManifest, table: IngestTable
+) -> tuple[dict[str, dict[str, int]], dict[str, bool]]:
+    """Run the existing split checks on every declared split.
+
+    Each declaration is rebuilt (which refuses a unit in two parts and a
+    wrong part digest), every row of the table is assigned to a part (which
+    refuses a unit the declaration does not contain) and the plan is
+    recomputed from its seed for the report.
+
+    Args:
+        manifest: The manifest with its splits.
+        table: The ingested table.
+
+    Returns:
+        Row counts per part for each split id, and whether each split is
+        reproduced by its seed and fractions.
+
+    Raises:
+        ManifestIngestError: If a declaration leaks a unit between parts or
+            the data hold a unit outside it.
+
+    References:
+        [EQ-MEAS-OBS-006]. No mathematical equation is evaluated.
+
+    """
+    counts: dict[str, dict[str, int]] = {}
+    reproduced: dict[str, bool] = {}
+    for split in manifest.splits:
+        try:
+            checked = SplitDeclaration.from_dict(split.as_dict())
+            assigned = assign_rows(table, checked)
+        except ValueError as error:
+            raise ManifestIngestError(f"split: {split.split_id!r}: {error}") from None
+        counts[split.split_id] = {p: len(ids) for p, ids in assigned.items()}
+        try:
+            verify_split_plan(checked)
+            reproduced[split.split_id] = True
+        except ValueError:
+            reproduced[split.split_id] = False
+    return counts, reproduced
+
+
+def prepare_manifest_batch(
+    manifest: DatasetManifest,
+    root: str | Path,
+    *,
+    path: str | None,
+    format: CsvFormat | None,  # noqa: A002
+    limits: ResourceLimits | None,
+    expected_digest: str | None,
+    plan_id: str,
+    schema: Sequence[str],
+    campaign_config_sha256: str,
+    unit: str,
+    reference_unit: str,
+    synthetic: bool,
+) -> PreparedBatch:
+    """Check a manifest and its file and return the raw text and a record.
+
+    The order is: label, expected digest, text format, declared columns and
+    units, the verification of every raw file of the manifest, one verified
+    read of the bytes, the read through
+    :func:`~probstat.measurement.read_dataset_csv` (a second verified read, so
+    a file changed after verification is refused), the unit cells and the
+    splits.
+
+    Args:
+        manifest: The dataset manifest.
+        root: Data directory the manifest paths are relative to.
+        path: Relative path of the file to ingest; may be ``None`` when the
+            manifest lists one file.
+        format: Text format; defaults to commas with ``record_id`` as the
+            row identifier.
+        limits: Resource limits for reading.
+        expected_digest: Manifest digest pinned from a trusted record, or
+            ``None``; a different digest is refused.
+        plan_id: Plan the data belong to (part of the cache key).
+        schema: Columns the campaign requires.
+        campaign_config_sha256: Configuration hash of the campaign (part of
+            the cache key).
+        unit: Campaign indication unit; empty skips the comparison.
+        reference_unit: Campaign reference unit; empty skips the comparison.
+        synthetic: Whether the campaign is declared synthetic.
+
+    Returns:
+        The raw text and the dataset record.
+
+    Raises:
+        ManifestIngestError: If any check fails; the message names the check.
+
+    References:
+        [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005], [EQ-MEAS-QC-008]. No
+        mathematical equation is evaluated.
+
+    """
+    label = _check_label(manifest)
+    if synthetic and label in ("real_data", "reference_product"):
+        raise ManifestIngestError(
+            f"label: the campaign is declared synthetic, so a {label} dataset "
+            "is refused"
+        )
+    if expected_digest is not None and manifest.digest() != expected_digest:
+        raise ManifestIngestError(
+            "verification: the manifest digest differs from the expected digest"
+        )
+    fmt = format or CsvFormat(id_column="record_id")
+    _check_format(fmt)
+    _check_columns(manifest, schema, unit, reference_unit)
+    bounds = limits or ResourceLimits()
+    try:
+        manifest.verify(root)
+    except ValueError as error:
+        raise ManifestIngestError(f"verification: {error}") from None
+    try:
+        raw = manifest.read_verified(root, path, limits=bounds)
+    except (ValueError, OSError) as error:
+        raise ManifestIngestError(f"read: {error}") from None
+    try:
+        table = read_dataset_csv(
+            manifest,
+            root,
+            path,
+            format=fmt,
+            limits=bounds,
+            on_invalid="refuse",
+            on_duplicate="refuse",
+        )
+    except (ValueError, OSError) as error:
+        raise ManifestIngestError(f"read: {error}") from None
+    digest = hashlib.sha256(raw).hexdigest()
+    _check_row_units(table, manifest)
+    counts, reproduced = _check_splits(manifest, table)
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ManifestIngestError(f"read: {error}") from None
+    config = {
+        "stage": "campaign_ingest",
+        "campaign_config_sha256": campaign_config_sha256,
+        "plan_id": plan_id,
+        "schema": list(schema),
+    }
+    dataset = {
+        "manifest": manifest.as_dict(),
+        "manifest_digest": manifest.digest(),
+        "label": label,
+        "file_path": table.file_path,
+        "file_sha256": digest,
+        "file_size": len(raw),
+        "csv_format": fmt.as_dict(),
+        "table_digest": table.content_digest(),
+        "n_rows": len(table.rows),
+        "split_row_counts": counts,
+        "split_reproduced": reproduced,
+        "transformations": [t.as_dict() for t in manifest.transformations],
+        "derived_cache_key": derived_cache_key(
+            manifest, config, parse_format=fmt.as_dict()
+        ),
+    }
+    return PreparedBatch(text, dataset)
+
+
+def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
+    """Rebuild the manifest stored in a dataset record.
+
+    Args:
+        dataset: The ``dataset`` mapping of an ``ingest`` event payload.
+
+    Returns:
+        The manifest; its digest equals the stored manifest digest.
+
+    Raises:
+        ValueError: If the stored manifest is malformed or its digest does
+            not match.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    document = {**dataset["manifest"], "manifest_digest": dataset["manifest_digest"]}
+    return DatasetManifest.from_json(canonical_json(document))
+
+
+def check_dataset_record(payload: Mapping[str, Any]) -> None:
+    """Check that an ingest payload agrees with its dataset record.
+
+    The label must be registered and equal the manifest's, the manifest must
+    rebuild to the stored digest, the file entry must name the stored hash,
+    and the stored raw text must have that hash.
+
+    Args:
+        payload: Payload of an ``ingest`` event that holds ``dataset``.
+
+    Raises:
+        ValueError: If any of these checks fails.
+
+    References:
+        [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
+        evaluated.
+
+    """
+    dataset = payload["dataset"]
+    label = dataset["label"]
+    if label not in DATASET_LABELS:
+        raise ValueError(f"the dataset label {label!r} is missing or unknown")
+    manifest = manifest_from_record(dataset)
+    if manifest.label != label:
+        raise ValueError("the dataset label differs from its manifest")
+    entries = {f.path: f.sha256 for f in manifest.files}
+    if entries.get(dataset["file_path"]) != dataset["file_sha256"]:
+        raise ValueError("the file hash is not the one the manifest lists")
+    if (
+        hashlib.sha256(payload["raw_csv"].encode("utf-8")).hexdigest()
+        != (dataset["file_sha256"])
+    ):
+        raise ValueError("the stored raw text does not match the manifest hash")
+
+
+def _split_report(
+    manifest: DatasetManifest, dataset: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """Return the split declarations of a manifest for the report.
+
+    Args:
+        manifest: The rebuilt manifest.
+        dataset: The dataset record of one batch of that manifest.
+
+    Returns:
+        One entry per split: declaration, digest and the row counts of the
+        batch.
+
+    References:
+        [EQ-MEAS-OBS-006]. No mathematical equation is evaluated.
+
+    """
+    out = []
+    for split in manifest.splits:
+        out.append(
+            {
+                "declaration": split.as_dict(),
+                "digest": split.digest(),
+                "reproduced_from_seed": dataset["split_reproduced"][split.split_id],
+                "row_counts": dataset["split_row_counts"][split.split_id],
+            }
+        )
+    return out
+
+
+def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
+    """Return one summary per ingest event of a campaign record.
+
+    Args:
+        events: The campaign events.
+
+    Returns:
+        Batch summaries in ingestion order; ``label`` is ``"unlabelled"``
+        for a batch that was ingested as raw text without a manifest.
+
+    Raises:
+        ValueError: If a dataset record is inconsistent.
+
+    References:
+        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+
+    """
+    out = []
+    for event in events:
+        if event.kind != "ingest":
+            continue
+        p = event.payload
+        base: dict[str, Any] = {
+            "batch_id": p["batch_id"],
+            "event_sequence": event.sequence,
+            "plan_id": p["plan_id"],
+            "n_records": p["n_complete"] + p["n_excluded"],
+            "n_complete": p["n_complete"],
+            "n_excluded": p["n_excluded"],
+            "content_sha256": p["content_sha256"],
+        }
+        if "dataset" in p:
+            check_dataset_record(p)
+            d = p["dataset"]
+            base |= {
+                "origin": "manifest",
+                "label": d["label"],
+                "manifest_digest": d["manifest_digest"],
+                "file_path": d["file_path"],
+                "file_sha256": d["file_sha256"],
+                "derived_cache_key": d["derived_cache_key"],
+                "split_row_counts": d["split_row_counts"],
+                "csv_format": d["csv_format"],
+            }
+        else:
+            base |= {
+                "origin": "raw_text",
+                "label": _UNLABELLED,
+                "manifest_digest": None,
+                "file_path": None,
+                "file_sha256": None,
+                "derived_cache_key": None,
+                "split_row_counts": {},
+                "csv_format": None,
+            }
+        out.append(base)
+    return out
+
+
+def _datasets(
+    events: Sequence[Any], batches: Sequence[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Return one provenance entry per distinct manifest digest.
+
+    Args:
+        events: The campaign events.
+        batches: The batch summaries from :func:`_batches`.
+
+    Returns:
+        Provenance entries in order of first ingestion.
+
+    References:
+        [REF-W3C-PROV-2013]. No mathematical equation is evaluated.
+
+    """
+    first: dict[str, Mapping[str, Any]] = {}
+    for event in events:
+        if event.kind == "ingest" and "dataset" in event.payload:
+            first.setdefault(
+                event.payload["dataset"]["manifest_digest"], event.payload["dataset"]
+            )
+    out = []
+    for digest, d in first.items():
+        manifest = manifest_from_record(d)
+        last = next(
+            e.payload["dataset"]
+            for e in reversed(events)
+            if e.kind == "ingest"
+            and "dataset" in e.payload
+            and e.payload["dataset"]["manifest_digest"] == digest
+        )
+        mine = [b for b in batches if b["manifest_digest"] == digest]
+        out.append(
+            {
+                "dataset_id": manifest.dataset_id,
+                "manifest_digest": digest,
+                "label": manifest.label,
+                "label_text": _LABEL_TEXT[manifest.label],
+                "source": manifest.source.as_dict(),
+                "license_note": manifest.license_note,
+                "files": [f.as_dict() for f in manifest.files],
+                "parser": manifest.parser,
+                "parser_version": manifest.parser_version,
+                "data_schema_version": manifest.data_schema_version,
+                "columns": [c.as_dict() for c in manifest.columns],
+                "time_scale": manifest.time_scale,
+                "epoch": manifest.epoch,
+                "quality_flags": dict(manifest.quality_flags),
+                "uncertainty_fields": dict(manifest.uncertainty_fields),
+                "transformations": [t.as_dict() for t in manifest.transformations],
+                "splits": _split_report(manifest, last),
+                "batch_ids": [b["batch_id"] for b in mine],
+                "derived_cache_keys": {
+                    b["batch_id"]: b["derived_cache_key"] for b in mine
+                },
+            }
+        )
+    return out
+
+
+def _real_data_claim(
+    batches: Sequence[Mapping[str, Any]], synthetic: bool
+) -> dict[str, Any]:
+    """Decide whether the campaign data may be called real data.
+
+    Args:
+        batches: The batch summaries.
+        synthetic: Whether the campaign is declared synthetic.
+
+    Returns:
+        ``{"allowed": bool, "reasons": [...]}``; the reasons list every
+        obstacle.
+
+    References:
+        [REF-W3C-PROV-2013]. No mathematical equation is evaluated.
+
+    """
+    reasons = []
+    if not batches:
+        reasons.append("no data were ingested")
+    if synthetic:
+        reasons.append("the campaign is declared synthetic")
+    for b in batches:
+        if b["label"] != "real_data":
+            reasons.append(f"batch {b['batch_id']} is labelled {b['label']}")
+    return {"allowed": not reasons, "reasons": reasons}
+
+
+def campaign_data_report(
+    campaign: Any, *, claim: str = "as_recorded"
+) -> dict[str, Any]:
+    """Build the data report of a campaign from its record.
+
+    Only the campaign record is read (its events and configuration); no file
+    is opened. Every dataset record is checked again against its manifest
+    digest, label and file hash.
+
+    Args:
+        campaign: An :class:`~probstat.workflow.ExperimentCampaign`.
+        claim: ``"as_recorded"`` (default) states the labels; ``"real_data"``
+            additionally demands that every ingested batch is labelled
+            ``real_data`` and that the campaign is not declared synthetic.
+
+    Returns:
+        A JSON-safe mapping with the keys ``schema``, ``statement``,
+        ``campaign``, ``overall_label``, ``real_data_claim``, ``datasets``,
+        ``batches``, ``analysis_steps``, ``not_covered`` and
+        ``report_sha256``.
+
+    Raises:
+        DataClaimError: If ``claim="real_data"`` and any batch is labelled
+            simulated, analytic benchmark, reference product or unlabelled,
+            or the campaign is synthetic, or nothing was ingested.
+        ValueError: If ``claim`` is unknown or a stored dataset record is
+            inconsistent.
+
+    References:
+        [REF-W3C-PROV-2013], [REF-PROBSTAT-REPORTING], [EQ-MEAS-OBS-005]. No
+        mathematical equation is evaluated.
+
+    """
+    if claim not in _CLAIMS:
+        raise ValueError(f"claim must be one of {_CLAIMS}")
+    record = campaign.to_dict()
+    events = campaign.events
+    config = record["config"]
+    batches = _batches(events)
+    verdict = _real_data_claim(batches, bool(config["synthetic"]))
+    if claim == "real_data" and not verdict["allowed"]:
+        raise DataClaimError(
+            "the data cannot be called real data: " + "; ".join(verdict["reasons"])
+        )
+    labels = sorted({b["label"] for b in batches})
+    overall = "none" if not labels else labels[0] if len(labels) == 1 else "mixed"
+    steps = [
+        {
+            "sequence": e.sequence,
+            "kind": e.kind,
+            "state_after": e.state_after,
+            "summary": str(e.payload.get("summary", "")),
+        }
+        for e in events
+        if e.kind != "created"
+    ]
+    body: dict[str, Any] = {
+        "schema": CAMPAIGN_DATA_REPORT_SCHEMA,
+        "statement": REPORT_STATEMENT,
+        "campaign": {
+            "name": config["name"],
+            "state": record["state"],
+            "synthetic": bool(config["synthetic"]),
+            "config_sha256": record["config_sha256"],
+            "evidence_sha256": record["evidence_sha256"],
+            "head_sha256": record["head_sha256"],
+            "n_events": len(events),
+        },
+        "overall_label": overall,
+        "real_data_claim": verdict,
+        "datasets": _datasets(events, batches),
+        "batches": batches,
+        "analysis_steps": steps,
+        "not_covered": list(_NOT_COVERED),
+    }
+    text = json.dumps(body, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    body["report_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return json.loads(json.dumps(body, allow_nan=False))  # type: ignore[no-any-return]
+
+
+def campaign_data_report_json(report: Mapping[str, Any]) -> str:
+    """Return a report as deterministic JSON text (sorted keys, indent 2).
+
+    Args:
+        report: A mapping from :func:`campaign_data_report`.
+
+    Returns:
+        JSON text that ends with a newline.
+
+    References:
+        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+
+    """
+    return json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
+
+
+def campaign_data_report_markdown(report: Mapping[str, Any]) -> str:
+    """Render a short Markdown text from a data report.
+
+    The text uses the label of each dataset as recorded and states whether a
+    real-data claim is allowed; it never calls a simulated or
+    analytic-benchmark dataset real data.
+
+    Args:
+        report: A mapping from :func:`campaign_data_report`.
+
+    Returns:
+        Markdown text that ends with a newline.
+
+    References:
+        [REF-PROBSTAT-REPORTING], [REF-W3C-PROV-2013]. No mathematical
+        equation is evaluated.
+
+    """
+    c = report["campaign"]
+    claim = report["real_data_claim"]
+    lines = [
+        f"# Campaign data report: {c['name']}",
+        "",
+        report["statement"],
+        "",
+        f"State: **{c['state']}**. Events: {c['n_events']}; head "
+        f"`{c['head_sha256'][:12]}`; configuration `{c['config_sha256'][:12]}`; "
+        f"evidence `{c['evidence_sha256'][:12]}`.",
+        "",
+        f"Overall label: **{report['overall_label']}**. Real-data claim: "
+        + (
+            "allowed."
+            if claim["allowed"]
+            else "no (" + "; ".join(claim["reasons"]) + ")."
+        ),
+        "",
+        "## Batches",
+        "",
+        "| Batch | Plan | Origin | Label | Records | File hash | Cache key |",
+        "|---|---|---|---|---:|---|---|",
+    ]
+    for b in report["batches"]:
+        file_hash = (b["file_sha256"] or "none")[:12]
+        key = (b["derived_cache_key"] or "none").removeprefix("sha256:")[:12]
+        lines.append(
+            f"| {b['batch_id']} | {b['plan_id']} | {b['origin']} | {b['label']} | "
+            f"{b['n_records']} | `{file_hash}` | `{key}` |"
+        )
+    lines.append("")
+    for d in report["datasets"]:
+        s = d["source"]
+        lines += [
+            f"## Dataset {d['dataset_id']}",
+            "",
+            f"- Label: {d['label']} ({d['label_text']}).",
+            f"- Manifest digest: `{d['manifest_digest']}`.",
+            f"- Source: {s['institution'] or 'not given'}, "
+            f"{s['product'] or 'not given'}, version {s['version'] or 'not given'}, "
+            f"retrieved {s['retrieved'] or 'not given'}.",
+            f"- Licence note: {d['license_note']}",
+            f"- Parser: {d['parser']} {d['parser_version']}; data schema "
+            f"{d['data_schema_version']}.",
+            "- Raw files: "
+            + ", ".join(f"{f['path']} ({f['size']} bytes)" for f in d["files"])
+            + ".",
+        ]
+        if d["transformations"]:
+            lines.append("- Transformations:")
+            lines += [
+                f"  - {t['step_id']}: {t['description']}" for t in d["transformations"]
+            ]
+        else:
+            lines.append("- Transformations: none recorded.")
+        if d["splits"]:
+            lines.append("- Splits:")
+            for sp in d["splits"]:
+                decl = sp["declaration"]
+                parts = ", ".join(
+                    f"{p['name']} ({len(p['units'])} units, "
+                    f"{sp['row_counts'].get(p['name'], 0)} rows)"
+                    for p in decl["parts"]
+                )
+                lines.append(
+                    f"  - {decl['split_id']} by {decl['unit_column']}: {parts}; "
+                    f"digest `{sp['digest'][:19]}`."
+                )
+        else:
+            lines.append("- Splits: none declared.")
+        lines.append("")
+    lines += [
+        "## Analysis steps",
+        "",
+        "| # | Event | State after | Note |",
+        "|---:|---|---|---|",
+    ]
+    for step in report["analysis_steps"]:
+        note = step["summary"].replace("|", "/")
+        lines.append(
+            f"| {step['sequence']} | {step['kind']} | {step['state_after']} | {note} |"
+        )
+    lines += ["", "## Not covered", ""]
+    lines += [f"- {item}" for item in report["not_covered"]]
+    lines += ["", f"Report digest `{report['report_sha256'][:12]}`.", ""]
+    return "\n".join(lines)

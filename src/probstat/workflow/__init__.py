@@ -82,6 +82,14 @@ from .campaign import (
     Observation,
     QCPolicy,
 )
+from .campaign_data import (
+    CAMPAIGN_DATA_REPORT_SCHEMA,
+    DataClaimError,
+    ManifestIngestError,
+    campaign_data_report,
+    campaign_data_report_json,
+    campaign_data_report_markdown,
+)
 from .chain_holdout import (
     ChainHoldout,
     NoiseParameterCoverage,
@@ -165,6 +173,12 @@ from .study import (
 )
 
 __all__ = [
+    "CAMPAIGN_DATA_REPORT_SCHEMA",
+    "DataClaimError",
+    "ManifestIngestError",
+    "campaign_data_report",
+    "campaign_data_report_json",
+    "campaign_data_report_markdown",
     "SCHEMA_VERSION",
     "TRANSITIONS",
     "CampaignBudget",
