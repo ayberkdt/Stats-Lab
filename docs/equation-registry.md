@@ -10486,6 +10486,83 @@ log-weight accumulator, `-inf` zero weights), which enter the sums, and
   `statistics.LogWeightAccumulator`, `statistics.NonFiniteCounts`.
 - Source: derived here (ADR-0354), a bookkeeping rule with no external source.
 
+### EQ-STAT-STREAM-010 — Exact merge of the minimum and the maximum
+
+For chunks A and B of finite values with minima `a_A, a_B` and maxima
+`b_A, b_B`, the extremes of the concatenation are `a = min(a_A, a_B)` and
+`b = max(b_A, b_B)`; one more value `x` is the merge with the one-element chunk
+`a = b = x`. An empty chunk is the identity. The order on doubles puts `-0.0`
+below `+0.0`, so the merge is commutative to the bit.
+
+- Domain: finite values; a NaN or infinity excluded under the policy `"count"`
+  never enters the extremes. An empty accumulator has no extremes (reading
+  them is an error). A state restored from a pickle that predates the extremes
+  holds observations whose extremes are not known; the result of a merge with
+  it is unknown too.
+- Meaning: `min` and `max` select one of the observations, so the merge has no
+  rounding: any split, any order and any tree of merges give the same bits as
+  one pass.
+- Code: `statistics.RunningMoments`, `statistics.RunningCovariance`
+  (coordinatewise).
+- Source: derived here (ADR-0366); an elementary property of `min` and `max`,
+  no external source.
+
+### EQ-STAT-STREAM-011 — Call-count identity and exact merge of call counters
+
+With `c` calls recorded, `s` successes (finite real results),
+`f_1, ..., f_k` failures of the declared classes, `f_0` failures of an
+undeclared kind and `z` non-finite results (counted as `z_nan + z_+inf +
+z_-inf`), the identity `c = s + f_0 + f_1 + ... + f_k + z` holds. Two counters
+with the same declared classes merge by adding every count.
+
+- Domain: non-negative integers; the declared class names of the two counters
+  must be equal.
+- Meaning: `c` is defined as the sum of the counts, so the identity holds by
+  construction and a call lands in exactly one count; `evaluate` counts every
+  call it starts, including one whose result cannot be recorded. No failed
+  sample is omitted silently. Integer addition is exact, so the merge is exact and
+  independent of the order. The counts say how many calls failed; they do not
+  say that dropping those samples is harmless for an estimate.
+- Code: `statistics.ModelCallCounter`.
+- Source: derived here (ADR-0366), a bookkeeping rule with no external source.
+
+### EQ-STAT-STREAM-012 — Exact state round trip and the invariants a restored state must satisfy
+
+A double `x` is written as the text of `float.hex(x)` and read back by
+`float.fromhex`; the read value has the bits of `x`. A restored accumulator
+therefore continues as the saved one would. A state is refused unless every
+float is canonical (`"inf"`, `"-inf"` and `"nan"` are accepted only for the
+sums a push or merge can overflow), the counts are integers from 0 to `2**63`,
+zero fields are `+0.0`, and the
+fields satisfy the relations that pushes and merges preserve: `M_2 >= 0`,
+`M_4 >= 0` and `n M_4 >= M_2^2` (Cauchy-Schwarz); with
+extremes known, `min <= x_1 <= max` (`x_1` the first observation),
+`M_2 <= n (max - min)^2 / 4`, and the mean between the extremes up to rounding;
+for the co-moment matrix a non-negative diagonal, symmetry, and
+`|C_jk| <= sqrt(C_jj C_kk)` up to rounding; for the log-weight sums
+`1 <= S_2 <= S_1 <= n_+` and `S_1^2 <= n_+ S_2` (Kish `ESS <= n_+`) up to
+rounding; for weighted sums `sum w^2 <= (sum w)^2` up to rounding; for the call
+counter the identity of [EQ-STAT-STREAM-011].
+
+- Domain: states written by `to_state` of this schema version; the rounding
+  slack is a relative `1e-6` plus an absolute `16 n 2**-1074` for subnormal
+  values.
+- Meaning: the checks catch a wrong type, version or shape and a state that no
+  sequence of pushes and merges can produce, such as a negative count or a
+  centred second moment below zero. They do not detect a state edited so that
+  it still satisfies every relation, and the state carries no signature.
+- Code: `statistics.RunningMoments.to_state`,
+  `statistics.WeightedRunningMoments.to_state`,
+  `statistics.RunningCovariance.to_state`,
+  `statistics.ExceedanceCounter.to_state`,
+  `statistics.LogWeightAccumulator.to_state`,
+  `statistics.ModelCallCounter.to_state`, `statistics.AccumulatorStateError`
+  (and the matching `from_state` constructors).
+- Source: derived here (ADR-0366). The exactness of the hexadecimal text is a
+  property of the binary64 format (classical, not read in a source here); the
+  bound `M_2 <= n (max - min)^2 / 4` is Popoviciu's inequality on a variance
+  (classical, not read); the Cauchy-Schwarz bound is classical, not read.
+
 ## Continuous-time Markov chains and Markov reliability models
 
 ### EQ-PROC-CTMC-001 — Generator and Kolmogorov forward equation

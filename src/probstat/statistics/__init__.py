@@ -25,6 +25,11 @@ Main entry points:
     ``P2Quantile``: fixed-memory streaming estimate of one quantile.
     ``LogWeightAccumulator``: mergeable log-space importance-weight sums,
         effective sample size, and largest normalized weight (experimental).
+    ``ModelCallCounter``: mergeable counts of model calls, successes,
+        failures by declared class, and non-finite results (experimental).
+    ``AccumulatorStateError``: raised by ``from_state`` of the mergeable
+        accumulators, which also have ``to_state`` (versioned JSON state,
+        exact floats, no pickle; experimental).
     ``median_of_means`` / ``catoni_mean``: mean estimators with
         sub-Gaussian-type deviations under a finite variance only.
     ``ledoit_wolf_covariance``: linear shrinkage of a sample covariance
@@ -85,6 +90,7 @@ References:
 
 """
 
+from .accumulator_state import AccumulatorStateError
 from .bandwidth_selection import (
     BandwidthSelection,
     kde_bcv,
@@ -122,6 +128,7 @@ from .descriptive import (
     z_scores,
 )
 from .log_weights import LogWeightAccumulator
+from .model_calls import ModelCallCounter
 from .multivariate_density import (
     MultivariateKernelDensity,
     gaussian_kde_multivariate,
@@ -175,8 +182,10 @@ __all__ = [
     "trimmed_mean",
     "covariance",
     "empirical_cdf",
+    "AccumulatorStateError",
     "ExceedanceCounter",
     "LogWeightAccumulator",
+    "ModelCallCounter",
     "NonFiniteCounts",
     "excess_kurtosis",
     "gaussian_kde",

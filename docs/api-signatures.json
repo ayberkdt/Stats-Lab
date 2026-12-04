@@ -5607,6 +5607,7 @@
    "tornado_function": {"kind": "function", "signature": "(function, low, base, high, *, names=None)", "stability": "provisional"}
   },
   "probstat.statistics": {
+   "AccumulatorStateError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "BORTKIEWICZ_HORSE_KICKS": {"kind": "constant", "stability": "stable", "type": "DataSet"},
    "BandwidthSelection": {"kind": "class", "signature": "(bandwidth, method, criterion, lower, upper, at_boundary, evaluations)", "stability": "stable"},
    "CatoniMeanResult": {"kind": "class", "signature": "(estimate, scale, variance_bound, variance_estimated, residual, iterations, evaluations, converged)", "stability": "stable"},
@@ -5621,6 +5622,7 @@
    "LedoitWolfResult": {"kind": "class", "signature": "(covariance, shrinkage, target_scale, dispersion, sample_error, raw_sample_error, sample_covariance, location, observations, dimension)", "stability": "stable"},
    "LogWeightAccumulator": {"kind": "class", "signature": "(log_weights=(), *, nonfinite='raise')", "stability": "experimental"},
    "MedianOfMeansResult": {"kind": "class", "signature": "(estimate, block_means, block_sizes, blocks, observations, assignment, failure_probability_bound)", "stability": "stable"},
+   "ModelCallCounter": {"kind": "class", "signature": "(failure_classes=())", "stability": "experimental"},
    "MultivariateKernelDensity": {"kind": "class", "signature": "(points, factor, covariance, selection, _lower, _whitened, _log_det)", "stability": "stable"},
    "NEWCOMB_PASSAGE_TIMES": {"kind": "constant", "stability": "stable", "type": "DataSet"},
    "NonFiniteCounts": {"kind": "class", "signature": "(nan=0, positive_infinity=0, negative_infinity=0)", "stability": "stable"},
@@ -6587,6 +6589,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6510,
+ "public_names": 6512,
  "schema": 1
 }
