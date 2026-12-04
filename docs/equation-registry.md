@@ -18646,6 +18646,15 @@ and `P(K = k) = binom(n, k) p^k (1 - p)^(n - k)`.
 - Code: `benchmarks/stochastic_calibration.py::exact_binomial_coverage`.
 - Source: classical definition of coverage, not read in a source.
 
+### EQ-MLAB-MCSE-006 — Confidence-sequence interval at a data-dependent stopping time
+
+`Y_i = (X_i - a) / (b - a)`, `I_t = [a + (b - a) l_t, a + (b - a) u_t]` where `[l_t, u_t]` is a `(1 - alpha)` confidence sequence for `E Y` (EQ-MEAS-PLAN-031); `tau = min(N, min {t in {B, 2B, ...} : (b - a)(u_t - l_t) / 2 <= g_t})`; `P(E X not in I_tau) <= P(exists t : E Y not in [l_t, u_t]) <= alpha`.
+
+- Domain: draws `X_i` in `[a, b]` almost surely with `a < b` finite, batch size `B >= 1`, maximum `N >= B`, `alpha` in `(0, 1)`, and a goal `g_t` that is a function of the first `t` draws only (a constant, or a constant times the absolute sample mean).
+- Meaning: the mean of `X` is `a + (b - a) E Y`, so the mapped sequence covers it at every `t`; the stopping time `tau` is determined by the draws seen so far, so `tau` is a stopping time and `I_tau` is one of the intervals of the sequence, hence the miscoverage bound holds at `tau`. A nominal fixed-`n` interval offers no such bound: its guarantee is for one `n` fixed before the data, and the first narrow-enough look is selected by the data.
+- Code: `design.sequential_stopping.sequential_bounded_mean`, `design.sequential_stopping.SequentialStoppingResult`.
+- Source: derived here (the affine map and the all-times event); the all-times guarantee of the sequence is that of EQ-MEAS-PLAN-031.
+
 ### EQ-MLAB-MCSE-002 — Standard error of a sample variance without normality
 
 `Var[S^2] = (mu_4 - (R - 3) / (R - 1) sigma^4) / R`, estimated with the
