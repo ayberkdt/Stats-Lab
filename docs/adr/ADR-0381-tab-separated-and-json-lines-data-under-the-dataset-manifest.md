@@ -110,8 +110,14 @@ check, not authenticity.
    refuses a tab or JSON Lines read of a manifest that does not declare it and a
    comma read of a manifest that declares tabs or JSON Lines. A manifest whose
    parser is any other text keeps being read as comma text, so every existing
-   manifest and campaign record is unaffected. `read_dataset_csv` itself is not
-   restricted (it never looked at the parser).
+   manifest and campaign record is unaffected. `read_dataset_csv` keeps
+   reading any manifest that declares comma text or no format (it never looked
+   at the parser); it refuses, with `DatasetFormatError`, a manifest that
+   declares JSON Lines, and one that declares tabs when the delimiter is not a
+   tab. `read_dataset_jsonl` is new and has no such compatibility reason, so it
+   requires the declaration itself: a manifest whose parser is anything but
+   `PARSER_JSONL` is refused. `PARSER_*` and `DatasetFormatError` are defined in
+   `dataset_csv` (the lowest module) and re-exported.
 
 4. **Digests, columns, splits, cache keys.** The `IngestTable`, its
    `content_digest` and `order_free_digest` (which hash row identifiers, values
@@ -140,12 +146,30 @@ check, not authenticity.
    literal, a string as itself), and the unchanged `_ingest_text` and
    `_apply_ingest` parse that text. The same function is called on resume
    (`campaign_data.indication_text`), after `check_dataset_record` has read the
-   stored text again with `read_dataset_table` and re-derived every field. For
+   stored text again with `read_dataset_table` and re-derived every field.
+   `indication_csv_text` does what its name says for every delimited format
+   (comma, tab, semicolon): the text is split by the CSV parser, a byte order
+   mark and a units row are dropped, and the rows are written with commas and
+   line feeds; a decimal comma is refused. The campaign calls it only for
+   tab-separated text and JSON Lines and parses comma files as received. The
+   record is replayed (applied and resumed) under the default resource limits,
+   which the stored record does not name, so `prepare_manifest_batch` reads a
+   tab-separated or JSON Lines file once more under `ResourceLimits()` and
+   refuses it before anything is committed if it does not pass (JSON allows
+   any amount of white space inside an object, so such a file is easy to
+   write: without this check, an ingest under raised limits committed an event
+   that could be neither applied nor resumed). A comma file over the default
+   limits has the same problem at the base commit; it is left as it was, to
+   keep the comma route bit-identical. For
    comma text and for raw text without a manifest the stored text is parsed as
    before. A units row or units line, a decimal comma and a delimiter other than
    a comma or a tab are refused, as the CSV route refuses a units row and a
    decimal comma. The campaign data report's not-covered statement now names the
-   three formats.
+   three formats; this changes the text of the report and so its
+   `report_sha256` for every campaign, comma campaigns included (the not-covered
+   line and the digest are the only differences against the base). A user who
+   pinned a report digest must re-pin it; the ingest event, the dataset record
+   and the campaign record are unchanged.
 
 6. **Refusals.** A format not declared in the manifest (`format: ...`
    in a campaign, `DatasetFormatError` in the reader); a malformed line (named
@@ -153,16 +177,25 @@ check, not authenticity.
    hash or size mismatch (`ManifestVerificationError`); resource limits.
 
 7. **A defect found and repaired in the existing JSON Lines loader.**
-   `load_jsonl_limited` split text with `str.splitlines`, which ends a line at
-   U+2028, U+2029, U+0085, a form feed and other characters that are legal inside
-   a JSON string, so a valid line such as `{"a":"x<U+2028>y"}` was refused as an
-   unterminated string. JSON Lines separates records by a line feed. Minimal
-   reproducer on commit 88d0ac61:
-   `load_jsonl_limited('{"a":"x y"}\n', ResourceLimits())` raises
-   `ValueError: line 1: Unterminated string starting at: line 1 column 6 (char 5)`.
-   The loader (through its helper `_lines`) now splits at `\n` and drops a
-   `\r` before it; every other input parses as before. A regression test fails on
-   the base and passes now. The new reader uses the same helper.
+   `load_jsonl_limited` split text with `str.splitlines`, which also ends a
+   line at U+0085, U+2028 and U+2029. These three may stand unescaped inside a
+   JSON string, so a valid line such as `{"a":"x\u2028y"}` (with the
+   character itself, not the escape) was refused as an unterminated string.
+   Minimal reproducer on commit 88d0ac61, where `\u2028` is the single
+   character U+2028:
+   `load_jsonl_limited('{"a":"x\u2028y"}\n', ResourceLimits())` raises
+   `ValueError: line 1: Unterminated string starting at: line 1 column 6 (char 5)`;
+   U+0085 and U+2029 fail the same way. The loader (through its helper
+   `_lines`) now splits at a line feed, a carriage return with or without a
+   line feed, a vertical tab, a form feed and U+001C to U+001E, and not at
+   U+0085, U+2028 or U+2029. The characters it still splits on are control
+   characters that JSON does not allow unescaped inside a string (a form feed
+   inside a string is invalid JSON), so splitting on them cannot break a valid
+   line, and every input the base accepted still parses to the same values;
+   only inputs that the base refused now parse (the three characters inside a
+   string). A lone carriage return still ends a line, so a file with CR-only
+   line ends reads, with line numbers. Regression tests fail on the base and
+   pass now. The new reader uses the same helper.
 
 ## Consequences
 
@@ -210,13 +243,12 @@ Commands run at the repository root (base 88d0ac61) with
   output).
 - `python -m pytest tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py tests/test_api_reference.py
-  tests/test_math_reference.py tests/test_release_evidence.py
-  tests/test_oracle_registry.py tests/test_dataset_text_formats.py
-  tests/test_dataset_manifest_ingestion.py tests/test_campaign_manifest_ingest.py
-  tests/test_measurement_datasets_monitors.py -q -p no:cacheprovider`: 345
-  passed, 1 skipped (symbolic links), 7983 subtests passed. The new file has 52
+  tests/test_math_reference.py tests/test_measurement_protocols.py
+  tests/test_dataset_text_formats.py tests/test_campaign_manifest_ingest.py
+  tests/test_dataset_manifest_ingestion.py -q -p no:cacheprovider`: 235
+  passed, 1 skipped (symbolic links), 7893 subtests passed. The new file has 63
   tests. Python 3.11.15 (`python -m unittest test_dataset_text_formats
-  test_campaign_manifest_ingest test_dataset_manifest_ingestion`): 162 tests,
+  test_campaign_manifest_ingest test_dataset_manifest_ingestion`): 173 tests,
   OK (1 skipped).
 - The existing tests of the comma route
   (`tests/test_dataset_manifest_ingestion.py`,

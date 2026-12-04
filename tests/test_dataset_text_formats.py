@@ -60,6 +60,7 @@ from probstat.measurement import (
 )
 from probstat.workflow import (
     CampaignIntegrityError,
+    CampaignState,
     ExperimentCampaign,
     campaign_data_report,
 )
@@ -74,6 +75,8 @@ STRICT = (
     ColumnSpec("id", "text"),
     ColumnSpec("temp", "float", "K", ("",), "refuse"),
 )
+STRICT_ID = (ColumnSpec("id", "text", "", ("",), "refuse"), *COLUMNS[1:])
+HEAD = "id,day,temp,count\n"
 # (id, day, temp, count); None is a missing cell. 252.0 is written as the
 # integer literal 252 in the JSON Lines file.
 ROWS = (
@@ -408,6 +411,111 @@ class CommaRouteTests(Base):
             [r.values for r in table.rows], [tuple(v) for v in EXPECTED_VALUES]
         )
 
+    def refusal(self, text: str, columns: Any = COLUMNS, **kw: Any) -> Any:
+        """Read comma text and return the exception class name and message."""
+        manifest = self.manifest(text, columns=columns)
+        try:
+            read_dataset_csv(manifest, self.root, **kw)
+        except ValueError as error:
+            return type(error).__name__, str(error)
+        return None
+
+    def test_refusal_messages_and_their_order(self) -> None:
+        """Class and message of each refusal, as the previous commit gave them."""
+        ident = CsvFormat(id_column="id")
+        cases = [
+            (
+                HEAD + "r1,d1,1,1\nr2,d1,1\n",
+                {},
+                ("ValueError", "record 3: 3 cells, expected 4"),
+            ),
+            (
+                HEAD + "r1,d1,x,1\nr2,d1\n",
+                {},
+                ("ValueError", "record 2, column 'temp': not a decimal number"),
+            ),
+            (
+                HEAD + "r1,d1\nr2,d1,x,1\n",
+                {},
+                ("ValueError", "record 2: 2 cells, expected 4"),
+            ),
+            (
+                HEAD + ",d1,1,1\n",
+                {"format": ident},
+                ("ValueError", "record 2: the row identifier is missing"),
+            ),
+            (
+                HEAD + ",d1,,1\n",
+                {"format": ident, "columns": STRICT_ID},
+                (
+                    "ValueError",
+                    "record 2, column 'id': a missing value is not allowed "
+                    "in this column",
+                ),
+            ),
+            (
+                BASE_TEXT,
+                {"format": CsvFormat(id_column="zz"), "on_invalid": "q"},
+                ("ValueError", "on_invalid must be one of ('refuse', 'report')"),
+            ),
+            (
+                BASE_TEXT,
+                {"format": CsvFormat(id_column="yy")},
+                ("ValueError", "unknown column 'yy' in the format"),
+            ),
+            (
+                HEAD,
+                {"format": CsvFormat(units_row=True)},
+                ("ValueError", "the file has no units row"),
+            ),
+            (
+                HEAD.replace("temp", "tmp"),
+                {},
+                (
+                    "SchemaDriftError",
+                    "columns differ: missing ['temp'], unexpected ['tmp']",
+                ),
+            ),
+            (
+                HEAD + "r1,d1,1,1\nr2,d1,1,1\n",
+                {
+                    "format": CsvFormat(id_column="id", key_columns=("day",)),
+                    "on_duplicate": "refuse",
+                },
+                ("ValueError", "repeated ['day'] ['d1'] at records [2, 3]"),
+            ),
+        ]
+        for text, kw, expected in cases:
+            with self.subTest(expected=expected[1]):
+                columns = kw.pop("columns", COLUMNS)
+                self.assertEqual(self.refusal(text, columns, **kw), expected)
+
+    def test_comma_reader_does_not_read_what_the_manifest_declares_otherwise(
+        self,
+    ) -> None:
+        """A manifest that declares JSON Lines, or tabs, is not a comma file."""
+        lines = self.jsonl_manifest()
+        with self.assertRaises(DatasetFormatError):
+            read_dataset_csv(lines, self.root)
+        tab = self.tsv(csv_file(sep="\t"))
+        with self.assertRaises(DatasetFormatError):
+            read_dataset_csv(tab, self.root)
+        self.assertEqual(
+            len(read_dataset_csv(tab, self.root, format=CsvFormat.tsv()).rows), 4
+        )
+
+    def jsonl_manifest(self) -> DatasetManifest:
+        """Return a manifest that declares JSON Lines for the fixture."""
+        return self.jsonl(jsonl_file())
+
+    def test_jsonl_reader_needs_the_declaration(self) -> None:
+        """The JSON Lines reader refuses a manifest that declares another parser."""
+        for parser in (PARSER_CSV, PARSER_TSV, "my.reader"):
+            with self.subTest(parser=parser):
+                manifest = self.manifest(jsonl_file(), "raw.jsonl", parser)
+                with self.assertRaisesRegex(DatasetFormatError, "does not declare"):
+                    read_dataset_jsonl(manifest, self.root)
+
 
 class TsvTests(Base):
     """Tab-separated text is the comma reader with a tab."""
@@ -444,7 +552,7 @@ class TsvTests(Base):
         plain = read_dataset_table(
             self.tsv(text), self.root, format=CsvFormat.tsv(units_row=True)
         )
-        data = ("﻿" + text.replace("\n", "\r\n")).encode("utf-8")
+        data = ("\ufeff" + text.replace("\n", "\r\n")).encode("utf-8")
         bom = read_dataset_table(
             self.tsv(data), self.root, format=CsvFormat.tsv(units_row=True)
         )
@@ -473,6 +581,12 @@ class TsvTests(Base):
         manifest = self.tsv(csv_file())
         with self.assertRaises(SchemaDriftError):
             read_dataset_table(manifest, self.root)
+
+    def test_tsv_refuses_one_text_for_key_columns(self) -> None:
+        """A text is not a tuple of names (as for ``JsonlFormat``)."""
+        with self.assertRaises(ValueError):
+            CsvFormat.tsv(key_columns="day")  # type: ignore[arg-type]
+        self.assertEqual(CsvFormat.tsv(key_columns=("day",)).key_columns, ("day",))
 
 
 class JsonlTests(Base):
@@ -505,7 +619,7 @@ class JsonlTests(Base):
     def test_bom_and_windows_newlines(self) -> None:
         """A BOM is removed after the hash check, as for comma text."""
         plain = self.read(jsonl_file())
-        data = ("﻿" + jsonl_file().replace("\n", "\r\n")).encode("utf-8")
+        data = ("\ufeff" + jsonl_file().replace("\n", "\r\n")).encode("utf-8")
         bom = self.read(data)
         self.assertEqual(bom.content_digest(), plain.content_digest())
         self.assertNotEqual(bom.file_sha256, plain.file_sha256)
@@ -752,6 +866,58 @@ class JsonlTests(Base):
         self.assertEqual(value, {"a": 1, "b": 2.5})
         self.assertIs(type(value["a"]), int)
 
+    def test_every_line_end_that_json_forbids_in_a_string_ends_a_line(self) -> None:
+        """LF, CR+LF, CR, VT, FF and U+001C to U+001E separate records."""
+        seps = ("\n", "\r\n", "\r", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e")
+        for sep in seps:
+            with self.subTest(sep=sep):
+                text = self.good() + sep + self.good(id='"r2"') + sep
+                table = self.read(text)
+                self.assertEqual([r.values[0] for r in table.rows], ["r1", "r2"])
+                loaded = load_jsonl_limited(text, ResourceLimits())
+                self.assertEqual([d["id"] for d in loaded], ["r1", "r2"])
+                with self.assertRaisesRegex(ValueError, "line 2: "):
+                    self.read(self.good() + sep + "{")
+
+    def test_cr_only_file_through_the_reader(self) -> None:
+        """A file whose lines end in a lone CR reads, with line numbers."""
+        text = "\r".join(self.good(id=f'"r{i}"') for i in (1, 2, 3)) + "\r"
+        table = self.read(text)
+        self.assertEqual(
+            [(r.record, r.values[0]) for r in table.rows],
+            [(1, "r1"), (2, "r2"), (3, "r3")],
+        )
+
+    def test_separators_that_json_allows_in_a_string_stay_in_it(self) -> None:
+        """U+0085, U+2028 and U+2029 inside a string do not split a line."""
+        for ch in ("\u0085", "\u2028", "\u2029"):
+            with self.subTest(code=hex(ord(ch))):
+                text = self.good(id=json.dumps("a" + ch + "b", ensure_ascii=False))
+                self.assertEqual(
+                    self.read(text + "\n").rows[0].values[0], "a" + ch + "b"
+                )
+                loaded = load_jsonl_limited(text + "\n", ResourceLimits())
+                self.assertEqual(loaded[0]["id"], "a" + ch + "b")
+
+    def test_raw_form_feed_inside_a_string_is_invalid_json(self) -> None:
+        """A C0 control cannot be unescaped in a string: the line is malformed."""
+        with self.assertRaisesRegex(ValueError, "line 1: "):
+            self.read(self.good(id='"a\x0cb"') + "\n")
+
+    def test_unpaired_surrogates_are_stored_as_escaped_text(self) -> None:
+        """Reported text always encodes to UTF-8."""
+        extra = r'{"id":"a","day":"d","temp":1,"count":1,"\udc00":"\ud800"}'
+        table = self.read(extra + "\n", on_invalid="report")
+        (cell,) = table.invalid
+        self.assertEqual((cell.column, cell.text), ('"\\udc00"', '"\\ud800"'))
+        bad = r'{"id":"\ud800","day":"d","temp":1,"count":1}'
+        table = self.read(bad + "\n", on_invalid="report")
+        (cell,) = table.invalid
+        self.assertEqual(cell.text, '"\\ud800"')
+        for item in table.invalid:
+            json.dumps(item.text, ensure_ascii=False).encode("utf-8")
+            item.text.encode("utf-8")
+
     def test_jsonl_loader_splits_on_line_feeds_only(self) -> None:
         """A U+2028 or a U+0085 inside a string does not end a line."""
         text = '{"a":"x y"}\r\n\n{"a":"p\x85q"}\n'
@@ -802,6 +968,24 @@ class DeclaredFormatTests(Base):
             read_dataset_table(other, self.root, format=CsvFormat.tsv())
         with self.assertRaises(TypeError):
             read_dataset_table(plain, self.root, format="csv")  # type: ignore[arg-type]
+
+    def test_indication_text_is_comma_text_for_every_delimited_format(self) -> None:
+        """A semicolon file with CR+LF, a BOM and a units row becomes plain text."""
+        data = (
+            "\ufeffid;day;temp;count\r\n;;K;1\r\nr1;d1;250.5;1\r\nr2;d1;;2\r\n"
+        ).encode()
+        manifest = self.manifest(data, parser="my.reader")
+        fmt = CsvFormat(";", units_row=True)
+        self.assertEqual(
+            indication_csv_text(data, manifest, fmt),
+            "id,day,temp,count\nr1,d1,250.5,1\nr2,d1,,2\n",
+        )
+        comma = ("\ufeff" + csv_file()).encode()
+        self.assertEqual(
+            indication_csv_text(comma, self.manifest(comma), CsvFormat()), csv_file()
+        )
+        with self.assertRaisesRegex(ValueError, "decimal comma"):
+            indication_csv_text(data, manifest, CsvFormat(";", ","))
 
     def test_format_records_round_trip(self) -> None:
         """``as_dict`` and ``text_format_from_dict`` are inverse."""
@@ -1031,26 +1215,45 @@ class CampaignTextFormatTests(campaign_tests.Base):
         """The stored format cannot be swapped for another one."""
         self.ingest(self.manifest_for(self.jsonl_text(), "raw.jsonl", PARSER_JSONL))
         swaps = {
-            "to_comma": CsvFormat(id_column="record_id").as_dict(),
-            "to_tab": CsvFormat.tsv(id_column="record_id").as_dict(),
-            "no_id": JsonlFormat().as_dict(),
-            "units_line": JsonlFormat(id_column="record_id", units_line=True).as_dict(),
-            "odd_keys": {"kind": "jsonl"},
+            "to_comma": (CsvFormat(id_column="record_id"), "declares jsonl"),
+            "to_tab": (CsvFormat.tsv(id_column="record_id"), "does not declare tsv"),
+            "no_id": (JsonlFormat(), "fields differ from their re-derivation"),
+            "units_line": (
+                JsonlFormat(id_column="record_id", units_line=True),
+                "units row or units line",
+            ),
         }
-        for name, stored in swaps.items():
+        for name, (fmt, reason) in swaps.items():
             with self.subTest(swap=name):
+                self.assertForged(fmt.as_dict(), reason)
+        self.assertForged({"kind": "jsonl"}, "keys of neither format")
 
-                def edit(p: dict[str, Any], stored: dict[str, Any] = stored) -> None:
-                    """Replace the stored text format."""
-                    p["dataset"]["csv_format"] = stored
+    def assertForged(self, stored: dict[str, Any], reason: str) -> None:
+        """Assert that resume refuses a record whose format was replaced."""
+        data = json.loads(self.campaign.to_json())
+        for event in data["events"]:
+            if event["kind"] == "ingest":
+                event["payload"]["dataset"]["csv_format"] = stored
+        campaign_tests.ReportTests.rehash(data)
+        with self.assertRaises(CampaignIntegrityError) as caught:
+            ExperimentCampaign.from_json(json.dumps(data))
+        self.assertIn("dataset record", str(caught.exception))
+        self.assertIn(reason, str(caught.exception))
 
-                data = json.loads(self.campaign.to_json())
-                for event in data["events"]:
-                    if event["kind"] == "ingest":
-                        edit(event["payload"])
-                campaign_tests.ReportTests.rehash(data)
-                with self.assertRaises(CampaignIntegrityError):
-                    ExperimentCampaign.from_json(json.dumps(data))
+    def test_a_file_that_would_not_replay_is_refused_before_it_is_committed(
+        self,
+    ) -> None:
+        """Raised limits cannot commit a record that resume would refuse."""
+        lines = self.jsonl_text().splitlines()
+        pad = " " * 16_100_000
+        lines[0] = lines[0][:-1] + pad + "}"
+        manifest = self.manifest_for("\n".join(lines) + "\n", "raw.jsonl", PARSER_JSONL)
+        self.assert_refused(
+            manifest,
+            "exceeds the 16000000 byte limit",
+            limits=ResourceLimits(max_bytes=32_000_000),
+        )
+        self.assertEqual(self.campaign.state, CampaignState.PLAN_ISSUED)
 
     def test_edited_jsonl_text_with_its_own_hash_is_refused(self) -> None:
         """Changing a stored JSON Lines value fails the manifest hash check."""

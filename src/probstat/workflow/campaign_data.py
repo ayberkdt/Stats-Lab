@@ -65,6 +65,7 @@ from probstat.measurement import (
     DatasetManifest,
     IngestTable,
     JsonlFormat,
+    ResourceLimitError,
     ResourceLimits,
     SplitDeclaration,
     assign_rows,
@@ -547,9 +548,30 @@ def prepare_manifest_batch(
     _check_row_units(table, manifest)
     try:
         text = raw.decode("utf-8")
-        indication = indication_csv_text(raw, manifest, fmt, limits=bounds)
-    except ValueError as error:
-        raise ManifestIngestError(f"read: {error}") from None
+        indication = text
+        if format_kind(fmt) != "csv":
+            indication = indication_csv_text(raw, manifest, fmt, limits=bounds)
+            # The record is replayed under the default limits (the apply step
+            # and the resume check do not know the caller's), so a file that
+            # would not replay is refused now, before anything is committed.
+            replay = ResourceLimits()
+            read_dataset_table(
+                manifest,
+                root,
+                path,
+                format=fmt,
+                limits=replay,
+                on_invalid="refuse",
+                on_duplicate="refuse",
+            )
+            indication_csv_text(raw, manifest, fmt, limits=replay)
+    except (ValueError, OSError) as error:
+        raise ManifestIngestError(
+            f"read: {_describe(error)} (a record is replayed under the default "
+            "resource limits, so the file must pass them too)"
+            if isinstance(error, ResourceLimitError)
+            else f"read: {_describe(error)}"
+        ) from None
     dataset = build_dataset_record(
         manifest,
         table,

@@ -30,8 +30,15 @@ under ``"report"``, listed in ``invalid`` with its line number while the row
 is kept without it. An optional units line (see :class:`JsonlFormat`) is
 compared with the manifest like the CSV units row. A leading byte order mark
 is removed after the hash is checked, as in the CSV route. Only the standard
-library is used and nothing is fetched. Records are numbered by physical line;
-blank lines are skipped and counted in the numbering.
+library is used and nothing is fetched. The manifest must declare JSON Lines
+in its ``parser`` field (:data:`~probstat.measurement.PARSER_JSONL`); a
+manifest that declares anything else is refused with
+:class:`~probstat.measurement.DatasetFormatError`. Lines end at a line feed,
+a carriage return (with or without a line feed), a vertical tab, a form feed
+or U+001C to U+001E, none of which JSON allows unescaped in a string;
+U+0085, U+2028 and U+2029 may stand inside a string and do not end a line.
+Records are numbered by physical line; blank lines are skipped and counted in
+the numbering.
 
 Experimental (unreleased; ADR-0381).
 
@@ -52,6 +59,9 @@ from typing import Any, NamedTuple
 from probstat.measurement.dataset_csv import (
     _BOM,
     _INT,
+    DECLARED_FORMATS,
+    PARSER_JSONL,
+    DatasetFormatError,
     IngestTable,
     _assemble,
     _check_named_columns,
@@ -157,6 +167,30 @@ class _Cell(NamedTuple):
     text: str
 
 
+def _printable(text: str) -> str:
+    """Return text that encodes to UTF-8, escaping it when it does not.
+
+    A JSON escape for an unpaired surrogate makes a string that no UTF-8 encoder
+    accepts. Text that goes into a report of invalid cells is kept as the
+    ASCII-escaped JSON text in that case.
+
+    Args:
+        text: Text from a parsed JSON value or key.
+
+    Returns:
+        ``text`` itself if it encodes, else its JSON text (quoted, ASCII).
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return json.dumps(text, ensure_ascii=True)
+    return text
+
+
 def _cell_of(value: Any) -> _Cell:
     """Classify one parsed JSON value.
 
@@ -258,7 +292,8 @@ def _lines(text: str, limits: ResourceLimits) -> Iterator[tuple[int, str]]:
     """Yield the numbered non-blank lines, bounded by ``max_rows``.
 
     The split is that of :func:`~probstat.measurement.load_jsonl_limited`:
-    line feeds only, so a U+2028 inside a JSON string does not split a line.
+    line feed, carriage return, vertical tab, form feed and U+001C to U+001E,
+    never U+0085, U+2028 or U+2029, which are legal inside a JSON string.
 
     Args:
         text: File text.
@@ -392,7 +427,11 @@ def _records(
             )
             continue
         notes = tuple(
-            (k, _cell_of(obj[k]).text, "a key the manifest does not declare")
+            (
+                _printable(k),
+                _printable(_cell_of(obj[k]).text),
+                "a key the manifest does not declare",
+            )
             for k in extra
         )
         out.append(_Record(number, tuple(_cell_of(obj[n]) for n in names), notes=notes))
@@ -449,6 +488,11 @@ def read_dataset_jsonl(
 
     """
     _check_policies(on_invalid, on_duplicate)
+    if DECLARED_FORMATS.get(manifest.parser) != "jsonl":
+        raise DatasetFormatError(
+            f"the manifest does not declare jsonl: its parser is "
+            f"{manifest.parser!r}, expected {PARSER_JSONL!r}"
+        )
     fmt = format or JsonlFormat()
     bounds = limits or ResourceLimits()
     _check_named_columns(
@@ -464,7 +508,7 @@ def read_dataset_jsonl(
         file_hash,
         _records(text, manifest, fmt, bounds),
         _parse_json_cell,
-        lambda cell: cell.text,
+        lambda cell: _printable(cell.text),
         id_column=fmt.id_column,
         key_columns=fmt.key_columns,
         on_invalid=on_invalid,

@@ -40,7 +40,12 @@ from typing import Any
 
 from probstat.measurement.dataset_csv import (
     _BOM,
+    DECLARED_FORMATS,
+    PARSER_CSV,
+    PARSER_JSONL,
+    PARSER_TSV,
     CsvFormat,
+    DatasetFormatError,
     IngestTable,
     read_dataset_csv,
 )
@@ -68,27 +73,9 @@ __all__ = [
     "text_format_from_dict",
 ]
 
-PARSER_CSV = "probstat.measurement.dataset_csv"
-"""Parser name that declares comma-separated (or other delimited) text."""
-
-PARSER_TSV = "probstat.measurement.dataset_tsv"
-"""Parser name that declares tab-separated text."""
-
-PARSER_JSONL = "probstat.measurement.dataset_jsonl"
-"""Parser name that declares JSON Lines."""
-
-_DECLARED = {PARSER_CSV: "csv", PARSER_TSV: "tsv", PARSER_JSONL: "jsonl"}
+_DECLARED = DECLARED_FORMATS
 _CSV_KEYS = ("delimiter", "decimal", "units_row", "id_column", "key_columns")
 _JSONL_KEYS = ("kind", "units_line", "id_column", "key_columns")
-
-
-class DatasetFormatError(ValueError):
-    """The text format of a read does not match the one the manifest declares.
-
-    References:
-        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
-
-    """
 
 
 def format_kind(fmt: CsvFormat | JsonlFormat) -> str:
@@ -297,16 +284,19 @@ def indication_csv_text(
     *,
     limits: ResourceLimits | None = None,
 ) -> str:
-    """Return a file as comma-separated text with a header and Unix newlines.
+    """Return a file as comma text: header, rows, line feeds, no BOM, no units row.
 
     This is the adapter for readers that only know comma text (the campaign
-    indication reader). Comma-separated input is decoded and returned
-    unchanged. Tab-separated input is split by the CSV parser and written
-    again with commas (quoted where a cell needs it). JSON Lines is turned
-    into rows by :func:`~probstat.measurement.jsonl_cell_rows` under a header
-    of the manifest's column names. The result is a function of the bytes,
+    indication reader). Delimited input of any delimiter (comma, tab,
+    semicolon) is split by the CSV parser, a byte order mark and a units row
+    are dropped, and the rows are written again with commas and line feeds
+    (quoted where a cell needs it). JSON Lines is turned into rows by
+    :func:`~probstat.measurement.jsonl_cell_rows` under a header of the
+    manifest's column names. A decimal comma is refused, because the cells
+    would be ambiguous in comma text. The result is a function of the bytes,
     the manifest and the format only, so it is the same at ingestion and when
-    a stored record is replayed.
+    a stored record is replayed. The campaign uses it only for tab-separated
+    text and JSON Lines and parses comma files as received.
 
     Args:
         raw: The bytes of the file.
@@ -318,8 +308,8 @@ def indication_csv_text(
         The comma-separated text.
 
     Raises:
-        ValueError: If the bytes are not UTF-8, a line is malformed or the
-            file is empty.
+        ValueError: If the bytes are not UTF-8, a line is malformed, the file
+            is empty or the format has a decimal comma.
         ResourceLimitError: If a limit is exceeded.
 
     References:
@@ -327,9 +317,8 @@ def indication_csv_text(
 
     """
     bounds = limits or ResourceLimits()
-    kind = format_kind(fmt)
-    if kind == "csv":
-        return raw.decode("utf-8")
+    if isinstance(fmt, CsvFormat) and fmt.decimal != ".":
+        raise ValueError("a decimal comma cannot be written as comma text")
     text = read_text_limited(raw, bounds).removeprefix(_BOM)
     if isinstance(fmt, JsonlFormat):
         rows = [

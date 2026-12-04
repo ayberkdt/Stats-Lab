@@ -4768,7 +4768,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `independence_count` | function | Count the violations of independence of the two factors. |
 | `IndependenceReport` | class | Counts of independence (single cancellation) violations. |
 | `independent_blocks` | function | Return one-reading blocks for independent laboratory estimates. |
-| `indication_csv_text` | function | Return a file as comma-separated text with a header and Unix newlines. |
+| `indication_csv_text` | function | Return a file as comma text: header, rows, line feeds, no BOM, no units row. |
 | `IndicationRecord` | class | One recorded indication (VIM 4.1) against a reference value. |
 | `IndicationTable` | class | The records of one indication file, in file order. |
 | `individuals_chart` | function | Build an individuals and moving-range chart (Phase I). |

@@ -43,7 +43,11 @@ from probstat.measurement.limits import (
 )
 
 __all__ = [
+    "PARSER_CSV",
+    "PARSER_JSONL",
+    "PARSER_TSV",
     "CsvFormat",
+    "DatasetFormatError",
     "DuplicateGroup",
     "IngestRow",
     "IngestTable",
@@ -56,12 +60,33 @@ _INT = re.compile(r"[+-]?[0-9]+", re.ASCII)
 _INVALID_POLICIES = ("refuse", "report")
 _DUPLICATE_POLICIES = ("report", "refuse")
 
+PARSER_CSV = "probstat.measurement.dataset_csv"
+"""Parser name that declares comma-separated (or other delimited) text."""
+
+PARSER_TSV = "probstat.measurement.dataset_tsv"
+"""Parser name that declares tab-separated text."""
+
+PARSER_JSONL = "probstat.measurement.dataset_jsonl"
+"""Parser name that declares JSON Lines."""
+
+DECLARED_FORMATS = {PARSER_CSV: "csv", PARSER_TSV: "tsv", PARSER_JSONL: "jsonl"}
+"""Text format that each declaring parser name stands for."""
+
 _BOM = chr(0xFEFF)
 """Byte order mark that a spreadsheet export may put before the header."""
 
 OK = "ok"
 MISSING = "missing"
 INVALID = "invalid"
+
+
+class DatasetFormatError(ValueError):
+    """The text format of a read does not match the one the manifest declares.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
 
 
 @dataclass(frozen=True)
@@ -113,10 +138,15 @@ class CsvFormat:
         Returns:
             The format whose delimiter is a tab character.
 
+        Raises:
+            ValueError: If ``key_columns`` is one text instead of a tuple.
+
         References:
             [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
 
         """
+        if isinstance(key_columns, str):
+            raise ValueError("key_columns must be a tuple of names, not one text")
         return cls("\t", ".", units_row, id_column, tuple(key_columns))
 
     def as_dict(self) -> dict[str, Any]:
@@ -700,6 +730,12 @@ def read_dataset_csv(
     """
     _check_policies(on_invalid, on_duplicate)
     fmt = format or CsvFormat()
+    declared = DECLARED_FORMATS.get(manifest.parser)
+    if declared == "jsonl" or (declared == "tsv" and fmt.delimiter != "\t"):
+        raise DatasetFormatError(
+            f"the manifest declares {declared} (parser {manifest.parser!r}); "
+            "this reader does not read it"
+        )
     bounds = limits or ResourceLimits()
     _check_named_columns(
         manifest, (*fmt.key_columns, *([fmt.id_column] if fmt.id_column else []))

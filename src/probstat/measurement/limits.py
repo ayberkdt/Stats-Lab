@@ -363,13 +363,20 @@ def load_json_limited(
     return value
 
 
+_LINE_END = re.compile("\r\n|[\n\r\x0b\x0c\x1c\x1d\x1e]")
+"""Line ends of a JSON Lines text: the separators of ``str.splitlines`` that
+JSON forbids unescaped inside a string (the C0 controls), without U+0085,
+U+2028 and U+2029, which are legal there."""
+
+
 def _lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield the numbered non-blank lines of a text.
 
-    Lines end at a line feed (a carriage return before it is dropped), as in
-    JSON Lines. The other characters that ``str.splitlines`` treats as line
-    ends (U+2028, U+0085, a form feed and so on) may stand inside a JSON
-    string and do not split a line.
+    A line ends at a line feed, a carriage return with or without a line
+    feed, a vertical tab, a form feed or U+001C to U+001E. None of these may
+    stand unescaped inside a JSON string, so splitting on them never breaks a
+    valid line. U+0085, U+2028 and U+2029, which ``str.splitlines`` also
+    treats as line ends, are legal inside a JSON string and do not split.
 
     Args:
         text: Multi-line text.
@@ -381,8 +388,7 @@ def _lines(text: str) -> Iterator[tuple[int, str]]:
         [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
 
     """
-    for number, line in enumerate(text.split("\n"), start=1):
-        line = line.removesuffix("\r")
+    for number, line in enumerate(_LINE_END.split(text), start=1):
         if line.strip():
             yield number, line
 
