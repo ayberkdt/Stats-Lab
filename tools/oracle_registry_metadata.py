@@ -151,6 +151,7 @@ def _af(
             "function": function,
             "language": "python",
             "imports_probstat": False if in_file else True,
+            "allowed_third_party": [] if in_file else None,
             "independence": _AF_INDEPENDENCE if in_file else _IN_TEST_INDEPENDENCE,
         },
         "consumers": "discovered",
@@ -201,14 +202,21 @@ def _decimal() -> dict[str, Any]:
 
 
 def _token_tag(
-    kind: str, file: str, token: str, *, optional: bool = False, **extra: Any
+    kind: str,
+    file: str,
+    function: str,
+    token: str,
+    *,
+    optional: bool = False,
+    **extra: Any,
 ) -> dict[str, Any]:
-    """Return a tag whose evidence is a text token in a file.
+    """Return a tag whose evidence is a text token inside one test function.
 
     Args:
         kind: Oracle type.
-        file: Repository path that must contain the token.
-        token: Text that must occur.
+        file: Repository path of the consumer.
+        function: Name of the test function that must contain the token.
+        token: Text that must occur inside that function.
         optional: Whether the check is skipped without a third-party library.
         **extra: Further fields such as ``replicated``.
 
@@ -222,7 +230,12 @@ def _token_tag(
     return {
         "type": kind,
         "optional": optional,
-        "evidence": {"kind": "token", "file": file, "token": token},
+        "evidence": {
+            "kind": "token",
+            "file": file,
+            "function": function,
+            "token": token,
+        },
         **extra,
     }
 
@@ -239,6 +252,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "external_library",
                 ACCEPTANCE_CONSUMER,
                 "test_af_01_scipy_comparator",
+                "cho_factor",
                 optional=True,
             ),
         ],
@@ -266,6 +280,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "statistical",
                 ACCEPTANCE_CONSUMER,
                 "test_af_02_sampling_shares_the_latent_across_rows",
+                "4.0 * mcse",
                 replicated=False,
             ),
         ],
@@ -309,7 +324,8 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             _token_tag(
                 "metamorphic",
                 "tests/test_derivative_products.py",
-                "test_dot_test_on_random_vectors",
+                "test_af_04_dot_identity_is_minus_28",
+                "-28.0",
             ),
         ],
         None,
@@ -335,6 +351,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "external_library",
                 "tests/test_linear_source_model.py",
                 "test_af_05_against_scipy",
+                "multivariate_normal",
                 optional=True,
             ),
         ],
@@ -361,6 +378,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "metamorphic",
                 ACCEPTANCE_CONSUMER,
                 "test_af_06_integer_weights_equal_replication",
+                "replicated_x",
             ),
         ],
         "af_06",
@@ -383,12 +401,6 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
         "backward-error certificate",
         [
             _exact(),
-            _token_tag(
-                "external_library",
-                "tests/test_implicit_derivatives.py",
-                "test_optional_numpy_comparator",
-                optional=True,
-            ),
         ],
         None,
         ["numerics"],
@@ -456,6 +468,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "metamorphic",
                 ACCEPTANCE_CONSUMER,
                 "test_af_11_rotation_leaves_the_probability_unchanged",
+                "rotate_covariance",
             ),
         ],
         "af_11",
@@ -500,8 +513,9 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             _token_tag(
                 "statistical",
                 RARE_CONSUMER,
-                "random.Random(11)",
-                replicated=False,
+                "test_af_13_reported_standard_error_is_calibrated",
+                "4.0 * math.sqrt(2.0 / (self.REPLICATES - 1))",
+                replicated=True,
             ),
         ],
         None,
@@ -525,6 +539,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
                 "statistical",
                 ACCEPTANCE_CONSUMER,
                 "test_af_14_simulated_scores_have_mean_zero_and_second_moment_I",
+                "4.0 * se_mean",
                 replicated=False,
             ),
         ],
@@ -622,6 +637,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "function": None,
             "language": "python",
             "imports_probstat": False,
+            "allowed_third_party": ["mpmath", "numpy", "scipy"],
             "independence": (
                 "Imports mpmath, numpy and scipy and no probstat. Primary values "
                 "are mpmath at two precisions; SciPy values are stored beside "
@@ -673,6 +689,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "function": None,
             "language": "python",
             "imports_probstat": False,
+            "allowed_third_party": ["mpmath"],
             "independence": (
                 "Imports mpmath and no probstat. Values at two precisions plus "
                 "an independent numerical derivative check (producer docstring)."
@@ -719,6 +736,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "function": None,
             "language": "python",
             "imports_probstat": False,
+            "allowed_third_party": ["mpmath"],
             "independence": (
                 "Imports mpmath and no probstat. Exact binary inputs, explicit "
                 "determinant and inverse at 60 and 90 digits (producer "
@@ -858,7 +876,10 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         ],
         ["methodlab", "inference", "monte_carlo"],
         "ADR-0351",
-        "python benchmarks/stochastic_calibration.py --partition validation",
+        "validation files: python benchmarks/stochastic_calibration.py "
+        "--partition validation; development summary: python "
+        "benchmarks/stochastic_calibration.py --partition development "
+        "--replicates 200",
         NOT_RECORDED,
     ),
     _data_entry(

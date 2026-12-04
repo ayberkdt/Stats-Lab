@@ -45,7 +45,8 @@ No equation is added.
    `statistical`, `metamorphic`). An entry may carry several tags. Each tag
    after the first needs evidence that the test checks: either that the
    producer function reaches the `decimal` module (by syntax tree), or a text
-   token (a named test or a seed) in a named file. A tag is `optional` when its
+   token that must occur inside a named test function of a named file (so a
+   comparator in another test of the same file does not count). A tag is `optional` when its
    check is skipped without a third-party library, and a statistical tag says
    whether it is replicated. A comparison that the consumer does not make is
    not tagged: the SciPy values stored in the tail oracle file are not
@@ -62,9 +63,15 @@ No equation is added.
 4. **Producer independence by syntax tree.** The producer file of a Python
    entry is scanned for an import of `probstat` at any depth, a relative
    import, a dynamic import call, `eval` or `exec`, and a string constant that
-   starts with `probstat`. The result must equal the `imports_probstat` that
-   the entry declares, in both directions. The third-party modules found are
-   stored. The R script is declared `not applicable`: it names probstat
+   starts with `probstat`. Imports that resolve to a file of the repository
+   (next to the producer, in `tests`, `tools`, `benchmarks` or the root) are
+   followed recursively, so a helper module that imports `probstat` makes the
+   producer fail. The result must equal the `imports_probstat` that the entry
+   declares, in both directions. For a producer declared independent, the
+   third-party modules reached must be within its `allowed_third_party` list
+   (none for `tests/engineering_oracles.py`, `mpmath` for the quantized and
+   batch generators, `mpmath`, `numpy` and `scipy` for the tail generator).
+   The modules found and the repository files reached are stored. The R script is declared `not applicable`: it names probstat
    targets as text labels (167 lines of the script contain the word) and does not call it.
 5. **Consumers.** For an acceptance fixture the generator finds the consumers:
    a test file that calls `fixture("AF-NN")` or defines a test named
@@ -73,8 +80,13 @@ No equation is added.
    are declared and each must contain a stated text (the data file name).
 6. **Tolerances.** Each tolerance record states the kind and the value as the
    consumer writes it, together with a source text that must still occur in the
-   named file or class. The value is therefore a statement about the consumer,
-   and a change of the consumer's tolerance without a registry change fails.
+   named file or class. The check fails when the last copy of that text
+   disappears. It does not fail when one tolerance is loosened while another
+   copy of the same text remains (for example the first of several
+   `delta=1e-15` in a file changed to `delta=1e-3`), and it is brittle against
+   a reformat of the line. The recorded value is a statement about the
+   consumer, to be read with that limit; the check is not a proof that every
+   assertion uses it.
 7. **Evidence axes and coverage matrix.** `docs/oracle-coverage.md` is
    generated: oracle types by `probstat` package, then each fixture with the
    axes E1 to E4 of the certification ladder, the data files with digests, the
@@ -89,7 +101,9 @@ No equation is added.
    a registered fixture with no consumer; a duplicate or malformed ID; a data
    file whose digest differs from the registry (the message quotes the
    regeneration command and the registry command); a producer that imports
-   `probstat` where the registry says it does not; a tolerance, tag evidence
+   `probstat` where the registry says it does not (directly or through a
+   repository module), or imports a third-party module that is not allowed; a
+   deleted consumer, tolerance or evidence file (reported, not raised); a tolerance, tag evidence
    or package claim that no longer holds; and a JSON file under `tests/data`
    or `benchmarks/results` that is neither registered nor listed as
    unregistered with a reason. It tests each of these checks on a corrupted
@@ -114,9 +128,19 @@ No equation is added.
 - The registry makes visible which fixtures exist, what each rests on, and
   what is not covered. The matrix shows 14 fixtures with an exact or
   closed-form tag, 9 with arbitrary precision, 0 with a published reference,
-  4 with an external-library tag (3 of them optional: AF-01, AF-05 and AF-07;
-  `RPARITY-01` is the only firm one), 5 with a statistical tag (2 replicated)
-  and 3 with a metamorphic tag.
+  3 with an external-library tag (2 of them optional: AF-01 and AF-05;
+  `RPARITY-01` is the only firm one; AF-07 has none, because its only NumPy
+  comparator is in a test of a 5 by 5 system, not of the AF-07 scalar fixture),
+  5 with a statistical tag (3 replicated: AF-13, `CALIB-SC-01` and
+  `CALIB-SEQ-01`) and 3 with a metamorphic tag.
+- `--check` (no flag) runs the same `validate` as the test and, when the stored
+  registry is stale, prints the entries and fields that differ. `--write`
+  refuses to write while `validate` reports a problem.
+- To register a new benchmark or data file: add an entry to `DATA_ENTRIES` in
+  `tools/oracle_registry_metadata.py` if a test compares code with it, or a
+  line with the reason to `UNREGISTERED_DATA_FILES` if not, then run
+  `python tools/generate_oracle_registry.py --write`. A new `AF-NN` consumer
+  needs only the `--write` run.
 - Registering a new data file or fixture is a deliberate edit of the metadata
   table, followed by `python tools/generate_oracle_registry.py --write`.
 - A reference refresh now has a digest history with a reason in the registry
@@ -124,17 +148,26 @@ No equation is added.
 - Not covered: the measurement fixtures `FX-*` and their external data under
   `docs/research/measurement-roadmap/`; the unknown-ID check reads only the
   `AF-NN` family, so a misspelled `TAIL-` or `CALIB-` ID in a consumer is not
-  seen (those consumers are declared by file and text); only three of the
+  seen (those consumers are declared by file and text, and an ID built at run
+  time is not seen); only three of the
   defects of the specification list have a mutation check (no check yet for a
   dropped failed sample, swapped time units, a wrong tail or leakage); the
   optional comparators are skipped without NumPy or SciPy, so an
-  environment without them shows no E3 for AF-01, AF-05 and AF-07; the
-  import scan cannot see a producer that obtains `probstat` by `exec` of text
-  read at run time through a name other than those listed, and for R it
-  declares the independence without a scan.
-- The test module takes about 16.6 s on Windows with Python 3.12 (measured
-  below); the mutation checks are the larger part, but the split was not
-  measured.
+  environment without them shows no E3 for AF-01 and AF-05; AF-02 and AF-14
+  carry single-seed statistical windows and so show no E4; the import scan
+  follows static imports only: a module obtained with `importlib` or
+  `__import__` under a computed name, a path inserted into `sys.path` at run
+  time that leads outside the repository, code run with `exec` from text read
+  at run time, and a file that the producer opens and runs are not followed
+  (the calls themselves are flagged when written literally), and for R the
+  independence is declared without a scan; the unaccounted-file check does
+  not look at `docs/research/measurement-roadmap/data/`.
+- The omit-logdet count of 14 failing tests includes 4 refusal subtests
+  (`test_af_01_indefinite_and_singular_matrices_are_refused`) that fail
+  because the patched `log_det_spd` no longer factorizes, not because a
+  log-determinant term is missing; the other 10 fail on a zero value.
+- The test module takes about 18 to 19 s on Windows (measured below); the
+  mutation checks are the larger part, but the split was not measured.
 
 ## Verification evidence
 
@@ -159,12 +192,12 @@ Commands run in the worktree `eng-e24` (based on `c9a281a4`) with
   escaped.
 - `python -m pytest tests/test_oracle_registry.py tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py -q -p no:cacheprovider`:
-  36 passed, 13 subtests passed.
-- Python 3.11.15 (`python.exe -m unittest test_oracle_registry`): 22 tests, OK
-  (about 16.5 s).
+  43 passed, 13 subtests passed (after the review fixes; 36 passed before).
+- Python 3.11.15 (`python.exe -m unittest test_oracle_registry`): 29 tests, OK
+  (19.3 s).
 - Docker `python:3.12-slim` (`python -m unittest test_oracle_registry
   test_engineering_acceptance_fixtures`, repository mounted read-only):
-  96 tests, OK (skipped=2, the NumPy and SciPy comparators), in 22.9 s.
+  103 tests, OK (skipped=2, the NumPy and SciPy comparators), in 41.6 s.
 - `python -m ruff check` and `python -m ruff format` on the four new Python
   files: clean; `python -m mypy --strict tools/generate_oracle_registry.py
   tests/oracle_mutations.py`: no issues.

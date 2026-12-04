@@ -49,6 +49,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("docs") / "oracle-registry.json"
 COVERAGE = Path("docs") / "oracle-coverage.md"
 COMMAND = "python tools/generate_oracle_registry.py --write"
+META = "tools/oracle_registry_metadata.py"
 NOT_RECORDED = "not recorded"
 SCHEMA = 1
 
@@ -173,12 +174,15 @@ def import_scan(path: Path) -> dict[str, Any]:
     tree = parse(path)
     found_probstat = False
     third_party: set[str] = set()
+    modules: set[str] = set()
     packages: set[str] = set()
     stdlib = set(sys.stdlib_module_names)
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 root = alias.name.split(".")[0]
+                if root not in stdlib and root != "probstat":
+                    modules.add(alias.name)
                 if root == "probstat":
                     found_probstat = True
                     parts = alias.name.split(".")
@@ -200,6 +204,8 @@ def import_scan(path: Path) -> dict[str, Any]:
                     packages.update(alias.name for alias in node.names)
             elif root and root not in stdlib and root != "__future__":
                 third_party.add(root)
+                modules.add(module)
+                modules.update(f"{module}.{alias.name}" for alias in node.names)
         elif isinstance(node, ast.Call):
             name = getattr(node.func, "id", getattr(node.func, "attr", ""))
             if name in {"__import__", "import_module", "eval", "exec"}:
@@ -213,7 +219,88 @@ def import_scan(path: Path) -> dict[str, Any]:
     return {
         "imports_probstat": found_probstat,
         "third_party": sorted(third_party),
+        "modules": sorted(modules),
         "probstat_packages": sorted(packages),
+    }
+
+
+def resolve_local(root: Path, origin: Path, module: str) -> Path | None:
+    """Find the repository file that an imported module name refers to.
+
+    Args:
+        root: Repository root.
+        origin: File that contains the import.
+        module: Dotted module name.
+
+    Returns:
+        The file (``name.py`` or ``name/__init__.py``) found next to the
+        importing file or in ``tests``, ``tools``, ``benchmarks`` or the root,
+        or None when the name is not a repository module.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    parts = module.split(".")
+    for base in (
+        origin.parent,
+        root / "tests",
+        root / "tools",
+        root / "benchmarks",
+        root,
+    ):
+        target = base.joinpath(*parts)
+        for candidate in (target.with_suffix(".py"), target / "__init__.py"):
+            if candidate.is_file():
+                return candidate
+    return None
+
+
+def transitive_scan(root: Path, file: Path) -> dict[str, Any]:
+    """Scan a producer and every repository module it imports, recursively.
+
+    Args:
+        root: Repository root.
+        file: Producer file.
+
+    Returns:
+        ``imports_probstat`` (any scanned file imports ``probstat`` or uses
+        a construct that :func:`import_scan` flags), ``third_party`` (sorted
+        top-level modules that are neither standard library, ``probstat`` nor
+        a repository module), ``local_modules`` (repository files reached, as
+        POSIX paths relative to ``root``, the producer excluded) and
+        ``probstat_packages``. Dynamic imports and imports by
+        ``importlib`` of a computed name are not followed.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    seen: dict[Path, dict[str, Any]] = {}
+    pending = [file.resolve()]
+    third: set[str] = set()
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen[current] = import_scan(current)
+        for module in seen[current]["modules"]:
+            target = resolve_local(root, current, module)
+            if target is not None:
+                pending.append(target.resolve())
+            elif module.split(".")[0] in seen[current]["third_party"]:
+                third.add(module.split(".")[0])
+    local = sorted(
+        p.relative_to(root.resolve()).as_posix() for p in seen if p != file.resolve()
+    )
+    # A root name whose every import resolved locally is not third party.
+    return {
+        "imports_probstat": any(r["imports_probstat"] for r in seen.values()),
+        "third_party": sorted(third),
+        "local_modules": local,
+        "probstat_packages": sorted(
+            {p for r in seen.values() for p in r["probstat_packages"]}
+        ),
     }
 
 
@@ -264,9 +351,35 @@ def class_source(path: Path, class_name: str) -> str:
         No mathematical equation is evaluated.
 
     """
+    if not path.is_file():
+        return ""
     text = path.read_text(encoding="utf-8")
     for node in parse(path).body:
         if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return ast.get_source_segment(text, node) or ""
+    return ""
+
+
+def function_source(path: Path, function: str) -> str:
+    """Return the source text of the first function or method of that name.
+
+    Args:
+        path: File to read.
+        function: Function or method name.
+
+    Returns:
+        The source of the definition, or an empty string when the file or the
+        function is missing.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    if not path.is_file():
+        return ""
+    text = path.read_text(encoding="utf-8")
+    for node in ast.walk(parse(path)):
+        if isinstance(node, ast.FunctionDef) and node.name == function:
             return ast.get_source_segment(text, node) or ""
     return ""
 
@@ -495,9 +608,10 @@ def build_entry(
         and producer_file is not None
         and producer_file != NOT_RECORDED
     ):
-        found_scan = import_scan(root / producer_file)
+        found_scan = transitive_scan(root, root / producer_file)
         producer["found_imports_probstat"] = found_scan["imports_probstat"]
         producer["found_third_party_imports"] = found_scan["third_party"]
+        producer["found_local_modules"] = found_scan["local_modules"]
         if producer.get("function"):
             producer["uses_decimal"] = function_reaches_decimal(
                 root / producer_file, producer["function"]
@@ -505,6 +619,7 @@ def build_entry(
     else:
         producer["found_imports_probstat"] = "not applicable"
         producer["found_third_party_imports"] = "not applicable"
+        producer["found_local_modules"] = "not applicable"
     result = {
         "id": entry["id"],
         "kind": entry["kind"],
@@ -713,6 +828,8 @@ def check_references(
     return [
         f"unknown fixture ID {identifier} referenced in "
         + ", ".join(sorted(slot["mentioned"]))
+        + f". Add an _af(...) entry to ACCEPTANCE_ENTRIES in {META}, then run "
+        f"`{COMMAND}`"
         for identifier, slot in sorted(scan.items())
         if identifier not in known
     ]
@@ -811,12 +928,28 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
     file = producer["file"]
     if file in (None, NOT_RECORDED) or not (root / file).is_file():
         return [f"{identifier}: producer file {file!r} is missing"]
-    found = import_scan(root / file)["imports_probstat"]
+    scan = transitive_scan(root, root / file)
+    found = scan["imports_probstat"]
     if declared is False and found:
+        via = (
+            f" (it also reads {', '.join(scan['local_modules'])})"
+            if scan["local_modules"]
+            else ""
+        )
         return [
-            f"{identifier}: producer {file} imports probstat (by syntax tree) "
-            "but the registry says it does not"
+            f"{identifier}: producer {file}{via} imports probstat (by syntax "
+            "tree, following repository modules) but the registry says it does not"
         ]
+    if declared is False:
+        allowed = set(producer.get("allowed_third_party") or [])
+        extra = sorted(set(scan["third_party"]) - allowed)
+        if extra:
+            return [
+                f"{identifier}: producer {file} imports {', '.join(extra)}, which "
+                f"the independence statement does not allow (allowed: "
+                f"{sorted(allowed)}); edit allowed_third_party in {META} or "
+                "remove the import"
+            ]
     if declared is True and not found:
         return [
             f"{identifier}: the registry says producer {file} imports probstat "
@@ -842,6 +975,11 @@ def check_tolerances(root: Path, entry: Mapping[str, Any]) -> list[str]:
     problems: list[str] = []
     for tolerance in entry["tolerances"]:
         path = root / tolerance["file"]
+        if not path.is_file():
+            problems.append(
+                f"{entry['id']}: tolerance file {tolerance['file']} is missing"
+            )
+            continue
         if "class" in tolerance:
             text = class_source(path, tolerance["class"])
         else:
@@ -889,12 +1027,15 @@ def check_tags(root: Path, entry: Mapping[str, Any]) -> list[str]:
                 )
         elif evidence["kind"] == "token":
             path = root / evidence["file"]
-            if not path.is_file() or evidence["token"] not in path.read_text(
-                encoding="utf-8"
-            ):
+            if "function" in evidence:
+                text = function_source(path, evidence["function"])
+                where = f"{evidence['function']} in {evidence['file']}"
+            else:
+                text = path.read_text(encoding="utf-8") if path.is_file() else ""
+                where = evidence["file"]
+            if evidence["token"] not in text:
                 problems.append(
-                    f"{identifier}: evidence {evidence['token']!r} not found in "
-                    f"{evidence['file']}"
+                    f"{identifier}: evidence {evidence['token']!r} not found in {where}"
                 )
         else:
             problems.append(f"{identifier}: unknown evidence kind")
@@ -924,9 +1065,12 @@ def check_packages(root: Path, entry: Mapping[str, Any]) -> list[str]:
         NOT_RECORDED,
     ):
         files.append(producer["file"])
-    for file in files:
-        imported.update(import_scan(root / file)["probstat_packages"])
     problems: list[str] = []
+    for file in files:
+        if not (root / file).is_file():
+            problems.append(f"{entry['id']}: file {file} is missing")
+            continue
+        imported.update(import_scan(root / file)["probstat_packages"])
     for package in entry["packages"]:
         base = root / "src" / "probstat"
         if not ((base / package).is_dir() or (base / f"{package}.py").is_file()):
@@ -984,8 +1128,10 @@ def check_unaccounted_files(root: Path, registry: Mapping[str, Any]) -> list[str
             relative = path.relative_to(root).as_posix()
             if relative not in registered | excused:
                 problems.append(
-                    f"stored file {relative} is neither registered nor listed as "
-                    "unregistered with a reason"
+                    f"stored file {relative} is neither registered nor excused. "
+                    f"Add an entry to DATA_ENTRIES (a fixture that a test uses as "
+                    f"an expected value) or a line with a reason to "
+                    f"UNREGISTERED_DATA_FILES in {META}, then run `{COMMAND}`"
                 )
     for relative in sorted(excused):
         if not (root / relative).is_file():
@@ -1173,6 +1319,56 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def diff_registries(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> list[str]:
+    """Describe, per entry and field, how two registries differ.
+
+    Args:
+        stored: The registry on disk (without ``mutation_checks``).
+        fresh: The registry built from the repository now.
+
+    Returns:
+        Short lines such as ``AF-05: consumers differ (added
+        tests/test_x.py)``; empty when the registries are equal.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    lines: list[str] = []
+    for key in sorted(set(stored) | set(fresh)):
+        if key != "entries" and stored.get(key) != fresh.get(key):
+            lines.append(f"top-level field {key!r} differs")
+    old = {e["id"]: e for e in stored.get("entries", [])}
+    new = {e["id"]: e for e in fresh.get("entries", [])}
+    for identifier in sorted(set(old) | set(new)):
+        if identifier not in old:
+            lines.append(f"{identifier}: entry is new")
+        elif identifier not in new:
+            lines.append(f"{identifier}: entry is gone")
+        else:
+            for field in sorted(set(old[identifier]) | set(new[identifier])):
+                a, b = old[identifier].get(field), new[identifier].get(field)
+                if a == b:
+                    continue
+                detail = ""
+                if field == "consumers":
+                    names_a = {c["file"] for c in a or []}
+                    names_b = {c["file"] for c in b or []}
+                    added, removed = (
+                        sorted(names_b - names_a),
+                        sorted(names_a - names_b),
+                    )
+                    detail = (
+                        f" (added {added}, removed {removed})"
+                        if (added or removed)
+                        else " (test names changed)"
+                    )
+                elif field == "data_files":
+                    detail = " (digest, size or counts changed)"
+                lines.append(f"{identifier}: {field} differs{detail}")
+    return lines
+
+
 def render_json(registry: Mapping[str, Any]) -> str:
     """Render the registry as JSON text.
 
@@ -1209,6 +1405,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     old = existing_registry(ROOT)
     registry = build_registry(ROOT)
     if arguments.write:
+        problems = validate(registry, ROOT)
+        if problems:
+            print("\n".join(problems))
+            return 1
         carry_history(registry, old, arguments.reason)
         registry["mutation_checks"] = mutation_report()
         (ROOT / REGISTRY).write_text(
@@ -1226,8 +1426,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     for entry in stored["entries"]:
         for record in entry["data_files"]:
             record.pop("history", None)
+    problems = validate(old, ROOT)
     if stored != fresh:
-        print("the stored registry differs from the repository; " + COMMAND)
+        problems.append(
+            "the stored registry differs from the repository; "
+            + COMMAND
+            + "\n  "
+            + "\n  ".join(diff_registries(stored, fresh))
+        )
+    if problems:
+        print("\n".join(problems))
         return 1
     return 0
 

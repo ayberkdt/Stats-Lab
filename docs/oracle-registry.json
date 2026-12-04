@@ -28,7 +28,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_engineering_acceptance_fixtures.py",
-            "token": "test_af_01_scipy_comparator"
+            "function": "test_af_01_scipy_comparator",
+            "token": "cho_factor"
           }
         }
       ],
@@ -42,9 +43,11 @@
         "function": "af_01",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -110,7 +113,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_engineering_acceptance_fixtures.py",
-            "token": "test_af_02_sampling_shares_the_latent_across_rows"
+            "function": "test_af_02_sampling_shares_the_latent_across_rows",
+            "token": "4.0 * mcse"
           },
           "replicated": false
         }
@@ -124,9 +128,11 @@
         "function": "af_02",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -204,9 +210,11 @@
         "function": "af_03",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -277,7 +285,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_derivative_products.py",
-            "token": "test_dot_test_on_random_vectors"
+            "function": "test_af_04_dot_identity_is_minus_28",
+            "token": "-28.0"
           }
         }
       ],
@@ -289,9 +298,11 @@
         "function": null,
         "language": "python",
         "imports_probstat": true,
+        "allowed_third_party": null,
         "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -343,7 +354,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_linear_source_model.py",
-            "token": "test_af_05_against_scipy"
+            "function": "test_af_05_against_scipy",
+            "token": "multivariate_normal"
           }
         }
       ],
@@ -357,9 +369,11 @@
         "function": "af_05",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -431,7 +445,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_engineering_acceptance_fixtures.py",
-            "token": "test_af_06_integer_weights_equal_replication"
+            "function": "test_af_06_integer_weights_equal_replication",
+            "token": "replicated_x"
           }
         }
       ],
@@ -443,9 +458,11 @@
         "function": "af_06",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": false
       },
       "consumers": [
@@ -494,31 +511,23 @@
         {
           "type": "exact_rational",
           "optional": false
-        },
-        {
-          "type": "external_library",
-          "optional": true,
-          "evidence": {
-            "kind": "token",
-            "file": "tests/test_implicit_derivatives.py",
-            "token": "test_optional_numpy_comparator"
-          }
         }
       ],
       "evidence_axes": [
-        "E1",
-        "E3*"
+        "E1"
       ],
       "producer": {
         "file": "tests/test_implicit_derivatives.py",
         "function": null,
         "language": "python",
         "imports_probstat": true,
+        "allowed_third_party": null,
         "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
         "found_imports_probstat": true,
         "found_third_party_imports": [
           "numpy"
-        ]
+        ],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -568,9 +577,11 @@
         "function": null,
         "language": "python",
         "imports_probstat": true,
+        "allowed_third_party": null,
         "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -629,9 +640,11 @@
         "function": "af_09",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": false
       },
       "consumers": [
@@ -690,9 +703,11 @@
         "function": "af_10",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -757,7 +772,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_engineering_acceptance_fixtures.py",
-            "token": "test_af_11_rotation_leaves_the_probability_unchanged"
+            "function": "test_af_11_rotation_leaves_the_probability_unchanged",
+            "token": "rotate_covariance"
           }
         }
       ],
@@ -770,9 +786,11 @@
         "function": "af_11",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": true
       },
       "consumers": [
@@ -833,9 +851,11 @@
         "function": null,
         "language": "python",
         "imports_probstat": true,
+        "allowed_third_party": null,
         "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -889,22 +909,26 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_rare_event_bounds_two_phase.py",
-            "token": "random.Random(11)"
+            "function": "test_af_13_reported_standard_error_is_calibrated",
+            "token": "4.0 * math.sqrt(2.0 / (self.REPLICATES - 1))"
           },
-          "replicated": false
+          "replicated": true
         }
       ],
       "evidence_axes": [
-        "E1"
+        "E1",
+        "E4"
       ],
       "producer": {
         "file": "tests/test_rare_event_bounds_two_phase.py",
         "function": null,
         "language": "python",
         "imports_probstat": true,
+        "allowed_third_party": null,
         "independence": "The expected values are written in the consumer test module itself (exact fractions or closed forms, see the module docstring). That module also imports probstat, so independence rests on the route of the computation, not on a separate producer file.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -973,7 +997,8 @@
           "evidence": {
             "kind": "token",
             "file": "tests/test_engineering_acceptance_fixtures.py",
-            "token": "test_af_14_simulated_scores_have_mean_zero_and_second_moment_I"
+            "function": "test_af_14_simulated_scores_have_mean_zero_and_second_moment_I",
+            "token": "4.0 * se_mean"
           },
           "replicated": false
         }
@@ -986,9 +1011,11 @@
         "function": "af_14",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": false
       },
       "consumers": [
@@ -1052,9 +1079,11 @@
         "function": "af_15",
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [],
         "independence": "Producer tests/engineering_oracles.py: standard library only (exact fractions, closed forms, enumeration, 60-digit decimal); imports no probstat, numpy or scipy.",
         "found_imports_probstat": false,
         "found_third_party_imports": [],
+        "found_local_modules": [],
         "uses_decimal": false
       },
       "consumers": [
@@ -1103,13 +1132,19 @@
         "function": null,
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath",
+          "numpy",
+          "scipy"
+        ],
         "independence": "Imports mpmath, numpy and scipy and no probstat. Primary values are mpmath at two precisions; SciPy values are stored beside them and the consumer only checks that the key is present, so no external-library comparison is claimed.",
         "found_imports_probstat": false,
         "found_third_party_imports": [
           "mpmath",
           "numpy",
           "scipy"
-        ]
+        ],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -1169,11 +1204,15 @@
         "function": null,
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
         "independence": "Imports mpmath and no probstat. Values at two precisions plus an independent numerical derivative check (producer docstring).",
         "found_imports_probstat": false,
         "found_third_party_imports": [
           "mpmath"
-        ]
+        ],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -1233,11 +1272,15 @@
         "function": null,
         "language": "python",
         "imports_probstat": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
         "independence": "Imports mpmath and no probstat. Exact binary inputs, explicit determinant and inverse at 60 and 90 digits (producer docstring).",
         "found_imports_probstat": false,
         "found_third_party_imports": [
           "mpmath"
-        ]
+        ],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -1294,7 +1337,8 @@
         "imports_probstat": "not applicable",
         "independence": "R code evaluated by R and its packages (versions recorded in the data file). The script names probstat targets as text labels and does not call probstat. Shared dependencies between R and probstat are not recorded.",
         "found_imports_probstat": "not applicable",
-        "found_third_party_imports": "not applicable"
+        "found_third_party_imports": "not applicable",
+        "found_local_modules": "not applicable"
       },
       "consumers": [
         {
@@ -1365,7 +1409,8 @@
         "imports_probstat": true,
         "independence": "The benchmark runs probstat estimators on simulated data from known generative models with preregistered seeds; it is not independent of probstat code and does not claim to be. Truth comes from the generative model.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {
@@ -1427,7 +1472,7 @@
         "monte_carlo"
       ],
       "adr": "ADR-0351",
-      "regenerate": "python benchmarks/stochastic_calibration.py --partition validation",
+      "regenerate": "validation files: python benchmarks/stochastic_calibration.py --partition validation; development summary: python benchmarks/stochastic_calibration.py --partition development --replicates 200",
       "source_read_level": "not recorded"
     },
     {
@@ -1452,7 +1497,8 @@
         "imports_probstat": true,
         "independence": "The benchmark runs probstat rules on simulated bounded data with known means and preregistered seeds; it is not independent of probstat code. The consumer recomputes hits, means and verdicts from the stored columns.",
         "found_imports_probstat": true,
-        "found_third_party_imports": []
+        "found_third_party_imports": [],
+        "found_local_modules": []
       },
       "consumers": [
         {

@@ -89,7 +89,9 @@ class StoredRegistryTest(unittest.TestCase):
         for entry in stored["entries"]:
             for record in entry["data_files"]:
                 record.pop("history", None)
-        self.assertEqual(rebuilt, stored, "run " + gen.COMMAND)
+        changed = gen.diff_registries(stored, rebuilt)
+        self.assertEqual(changed, [], "run " + gen.COMMAND)
+        self.assertEqual(rebuilt, stored)
 
     def test_the_coverage_matrix_is_generated_from_the_registry(self) -> None:
         """The Markdown file equals the rendering of the stored registry."""
@@ -133,8 +135,26 @@ class StoredRegistryTest(unittest.TestCase):
             if any(t["type"] == "statistical" for t in e["oracle_types"])
         }
         self.assertIn("E4", statistical["CALIB-SC-01"])
-        for identifier in ("AF-02", "AF-13", "AF-14"):
+        for identifier in ("AF-02", "AF-14"):
             self.assertNotIn("E4", statistical[identifier])
+
+    def test_the_command_line_check_agrees_with_the_test(self) -> None:
+        """``main([])`` validates the stored registry and exits 0."""
+        self.assertEqual(gen.main([]), 0)
+
+    def test_no_fixture_claims_a_comparator_it_does_not_run(self) -> None:
+        """Tag evidence matches the fixtures after the review fixes."""
+        types = {
+            e["id"]: {t["type"]: t for t in e["oracle_types"]}
+            for e in STORED["entries"]
+        }
+        self.assertNotIn("external_library", types["AF-07"])
+        self.assertTrue(types["AF-13"]["statistical"]["replicated"])
+        self.assertIn("E4", _entry("AF-13")["evidence_axes"])
+        evidence = types["AF-04"]["metamorphic"]["evidence"]
+        self.assertEqual(evidence["function"], "test_af_04_dot_identity_is_minus_28")
+        sc = _entry("CALIB-SC-01")["regenerate"]
+        self.assertIn("--partition development --replicates 200", sc)
 
 
 class DetectionTest(unittest.TestCase):
@@ -383,6 +403,155 @@ class MutationTest(unittest.TestCase):
             self.assertEqual(linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0))), 0.0)
         self.assertEqual(linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0))), before)
         self.assertGreater(before, 2.3)
+
+
+class FollowUpDetectionTest(unittest.TestCase):
+    """Missing files, local helper modules, scoped evidence and messages."""
+
+    def _fake_root(self, folder: str) -> Path:
+        """Create the directories a registry check expects, with no content.
+
+        Args:
+            folder: Existing scratch directory.
+
+        Returns:
+            The scratch root.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        root = Path(folder)
+        for name in ("tests/data", "benchmarks/results", "docs/adr", "src/probstat"):
+            (root / name).mkdir(parents=True)
+        return root
+
+    def test_deleted_files_are_reported_not_raised(self) -> None:
+        """A missing consumer, tolerance, evidence or class file gives messages."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = self._fake_root(folder)
+            entry = _entry("AF-05")
+            entry["consumers"] = [{"file": "tests/test_gone.py", "tests": []}]
+            entry["producer"]["file"] = "tests/gone_oracles.py"
+            registry = {
+                "entries": [entry],
+                "unregistered_data_files": {},
+            }
+            problems = gen.validate(registry, root, scan={})
+            joined = "\n".join(problems)
+            self.assertIn("tolerance file", joined)
+            self.assertIn("is missing", joined)
+            self.assertEqual(gen.class_source(root / "nope.py", "X"), "")
+            self.assertEqual(gen.function_source(root / "nope.py", "f"), "")
+            self.assertEqual(len(gen.check_tolerances(root, entry)), 2)
+            self.assertTrue(gen.check_packages(root, entry))
+
+    def _helper_problems(
+        self, helper: str, producer: str, allowed: list[str] | None = None
+    ) -> list[str]:
+        """Check a scratch producer that imports a scratch helper.
+
+        Args:
+            helper: Source of ``tests/helper_x.py``.
+            producer: Source of ``tests/producer.py``.
+            allowed: Third-party modules the entry allows.
+
+        Returns:
+            The problems reported.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "tests").mkdir()
+            (root / "tests" / "helper_x.py").write_text(helper, encoding="utf-8")
+            (root / "tests" / "producer.py").write_text(producer, encoding="utf-8")
+            entry = {
+                "id": "X-01",
+                "producer": {
+                    "file": "tests/producer.py",
+                    "language": "python",
+                    "imports_probstat": False,
+                    "allowed_third_party": allowed or [],
+                },
+            }
+            return gen.check_producer(root, entry)
+
+    def test_a_local_helper_that_imports_probstat_fails_the_producer(self) -> None:
+        """The scan follows repository modules, directly and in two steps."""
+        clean = "import math\n"
+        self.assertEqual(self._helper_problems(clean, "import helper_x\n"), [])
+        for producer in ("import helper_x\n", "from helper_x import thing\n"):
+            problems = self._helper_problems("import probstat.linalg\n", producer)
+            self.assertEqual(len(problems), 1, producer)
+            self.assertIn("helper_x.py", problems[0])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "tests").mkdir()
+            (root / "tests" / "producer.py").write_text(
+                "import helper_x\n", encoding="utf-8"
+            )
+            (root / "tests" / "helper_x.py").write_text(
+                "import helper_y\n", encoding="utf-8"
+            )
+            (root / "tests" / "helper_y.py").write_text(
+                "from probstat import design\n", encoding="utf-8"
+            )
+            scan = gen.transitive_scan(root, root / "tests" / "producer.py")
+            self.assertTrue(scan["imports_probstat"])
+            self.assertEqual(
+                scan["local_modules"], ["tests/helper_x.py", "tests/helper_y.py"]
+            )
+
+    def test_third_party_imports_are_checked_against_the_allowed_list(self) -> None:
+        """A producer that imports an unlisted library, even via a helper, fails."""
+        problems = self._helper_problems("import numpy\n", "import helper_x\n")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("numpy", problems[0])
+        self.assertIn(gen.META, problems[0])
+        self.assertEqual(
+            self._helper_problems("import numpy\n", "import helper_x\n", ["numpy"]), []
+        )
+        # A local helper is not counted as a third-party module.
+        scan = gen.transitive_scan(ROOT, ROOT / "tools" / "generate_oracle_registry.py")
+        self.assertEqual(scan["third_party"], [])
+
+    def test_evidence_is_matched_inside_the_named_function(self) -> None:
+        """A token that occurs elsewhere in the file does not count."""
+        entry = _entry("AF-05")
+        tag = entry["oracle_types"][2]
+        self.assertEqual(gen.check_tags(ROOT, entry), [])
+        tag["evidence"]["function"] = "test_af_05_goals"
+        self.assertEqual(len(gen.check_tags(ROOT, entry)), 1)
+        tag["evidence"]["function"] = "test_no_such_function"
+        self.assertEqual(len(gen.check_tags(ROOT, entry)), 1)
+
+    def test_messages_say_what_to_edit_and_what_changed(self) -> None:
+        """Unaccounted-file and unknown-ID messages name the table and command."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = self._fake_root(folder)
+            (root / "benchmarks" / "results" / "new_result.json").write_text(
+                "{}", "utf-8"
+            )
+            registry = {"entries": [], "unregistered_data_files": {}}
+            message = gen.check_unaccounted_files(root, registry)[0]
+        for text in ("DATA_ENTRIES", "UNREGISTERED_DATA_FILES", gen.META, gen.COMMAND):
+            self.assertIn(text, message)
+        scan = {"AF-99": {"used": {}, "mentioned": ["tests/test_x.py"]}}
+        message = gen.check_references(STORED["entries"], scan)[0]
+        for text in ("ACCEPTANCE_ENTRIES", gen.META, gen.COMMAND):
+            self.assertIn(text, message)
+        stored = {k: v for k, v in STORED.items() if k != "mutation_checks"}
+        fresh = copy.deepcopy(stored)
+        fresh["entries"][4]["consumers"].append(
+            {"file": "tests/test_new.py", "tests": []}
+        )
+        lines = gen.diff_registries(stored, fresh)
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("AF-05: consumers differ"))
+        self.assertIn("tests/test_new.py", lines[0])
 
 
 if __name__ == "__main__":

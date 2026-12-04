@@ -13,7 +13,7 @@ Each cell counts the fixtures that carry the type tag and exercise the package; 
 | `exact_rational` | . | 3 | . | 1 | 1 | 4 | 1 | . | 1 | 2 | 3 | 1 | 4 | 14 |
 | `arbitrary_precision` | 1 | 3 | 2 | . | 1 | 4 | 1 | . | . | 3 | . | . | 3 | 9 |
 | `published_reference` | . | . | . | . | . | . | . | . | . | . | . | . | . | 0 |
-| `external_library` | . | . | 1 | 1 | 1 | 2 | . | . | . | 2 | 1 | 1 | 1 | 4 |
+| `external_library` | . | . | 1 | 1 | 1 | 2 | . | . | . | 2 | . | 1 | 1 | 3 |
 | `statistical` | . | 2 | . | 2 | . | 1 | . | 1 | 2 | . | . | . | 1 | 5 |
 | `metamorphic` | 1 | . | . | . | . | . | . | . | . | . | 1 | 1 | . | 3 |
 
@@ -29,13 +29,13 @@ Axes follow the certification ladder of the oracle specification (E1 analytic or
 | AF-04 | Jacobian-vector, vector-Jacobian and Hessian-vector products of a two-output function | `exact_rational`, `metamorphic` | E1 | numerics | `tests/test_derivative_products.py` | True | ADR-0343 |
 | AF-05 | Exact linear Gaussian posterior with a shared source: mean, covariance, evidence, goal variances, score | `exact_rational`, `arbitrary_precision`, `external_library`* | E1 E2 E3* | inverse, multivariate, uq, linalg | `tests/engineering_oracles.py::af_05` | False | ADR-0342 |
 | AF-06 | Streaming moments of data near 1e12: all partitions, merge orders, empty blocks and frequency weights | `exact_rational`, `metamorphic` | E1 | statistics | `tests/engineering_oracles.py::af_06` | False | ADR-0342 |
-| AF-07 | Tangent and adjoint derivatives of an implicit solve, with a backward-error certificate | `exact_rational`, `external_library`* | E1 E3* | numerics | `tests/test_implicit_derivatives.py` | True | ADR-0344 |
+| AF-07 | Tangent and adjoint derivatives of an implicit solve, with a backward-error certificate | `exact_rational` | E1 | numerics | `tests/test_implicit_derivatives.py` | True | ADR-0344 |
 | AF-08 | State and event-time sensitivities of fixed-step RK4 | `exact_rational` | E1 | numerics | `tests/test_ode_event_sensitivity.py` | True | ADR-0345 |
 | AF-09 | Exact moments of Gaussian quadratic quantities of interest and the first-order bias | `exact_rational` | E1 | uq | `tests/engineering_oracles.py::af_09` | False | ADR-0342 |
 | AF-10 | Exhaustive allocation of a budget of 4 between readings and calibration, with an exact utility tie | `exact_rational`, `arbitrary_precision` | E1 E2 | design | `tests/engineering_oracles.py::af_10` | False | ADR-0342 |
 | AF-11 | Probability that a centred isotropic Gaussian lies in a disc, with rotation and joint-scaling invariance | `arbitrary_precision`, `metamorphic` | E1 E2 | aerospace | `tests/engineering_oracles.py::af_11` | False | ADR-0342 |
 | AF-12 | One-sided exact binomial bound after zero observed events | `exact_rational` | E1 | inference | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
-| AF-13 | Two-phase importance sampling correction: exact moments by enumeration | `exact_rational`, `statistical` | E1 | monte_carlo | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
+| AF-13 | Two-phase importance sampling correction: exact moments by enumeration | `exact_rational`, `statistical` | E1 E4 | monte_carlo | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
 | AF-14 | Gaussian with parameter-dependent variance: Fisher information and score | `exact_rational`, `statistical` | E1 | design | `tests/engineering_oracles.py::af_14` | False | ADR-0342 |
 | AF-15 | Covariance of the valid outputs of a two-tap FIR map, with and without a shared input offset | `exact_rational` | E1 | linalg, measurement | `tests/engineering_oracles.py::af_15` | False | ADR-0342 |
 | TAIL-DIST-01 | Density, distribution, survival, log forms and inverses of nineteen families, in the bulk and in both tails | `arbitrary_precision` | E2 | distributions | `tools/oracles/generate_distribution_tail_oracles.py` | False | ADR-0349 |
