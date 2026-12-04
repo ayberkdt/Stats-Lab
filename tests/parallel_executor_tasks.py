@@ -7,6 +7,7 @@ name in the worker; these functions therefore live in a module of their own.
 from __future__ import annotations
 
 import os
+import threading
 import time
 from typing import Any
 
@@ -143,3 +144,63 @@ def interrupt_block(index: int, stream: RandomStream) -> int:
 def report_thread_cap(index: int, stream: RandomStream) -> str | None:
     """Return the ``OMP_NUM_THREADS`` value this worker process sees."""
     return os.environ.get("OMP_NUM_THREADS")
+
+
+def index_block(index: int, stream: RandomStream) -> int:
+    """Return the block index (a hashable result)."""
+    return index
+
+
+def flaky_index(
+    index: int, stream: RandomStream, *, bad: tuple[int, ...], marks: str, fails: int
+) -> int:
+    """Like :func:`flaky` but return the block index."""
+    flaky(index, stream, bad=bad, marks=marks, fails=fails)
+    return index
+
+
+def dict_block(index: int, stream: RandomStream) -> dict[str, int]:
+    """Return a dict with the digit-string key ``"3"`` in every block."""
+    return {"3": 1, "w": index}
+
+
+class TwoArgError(OSError):
+    """An error that pickles but cannot be unpickled (two-argument init)."""
+
+    def __init__(self, a: str, b: str) -> None:
+        """Store both parts in the message."""
+        super().__init__(a + b)
+
+
+class LockedError(OSError):
+    """An error that cannot be pickled (it holds a lock)."""
+
+    def __init__(self, msg: str) -> None:
+        """Keep a lock so that pickling fails."""
+        super().__init__(msg)
+        self.lock = threading.Lock()
+
+
+def hard_error(
+    index: int, stream: RandomStream, *, kind: str, marks: str, fails: int = 1
+) -> list[float]:
+    """Raise an OSError subclass that cannot cross a process boundary."""
+    if index == 1:
+        taken = sum(1 for n in os.listdir(marks) if n.startswith("b1_"))
+        open(os.path.join(marks, f"b1_{taken}"), "w").close()
+        if taken < fails:
+            if kind == "LockedError":
+                raise LockedError("transient")
+            raise TwoArgError("trans", "ient")
+    return sample_block(index, stream)
+
+
+def flaky_nan(index: int, stream: RandomStream, *, marks: str) -> Any:
+    """Fail once in block 1 with OSError, then return NaN there."""
+    if index == 1:
+        taken = sum(1 for n in os.listdir(marks) if n.startswith("b1_"))
+        open(os.path.join(marks, f"b1_{taken}"), "w").close()
+        if taken == 0:
+            raise OSError("once")
+        return float("nan")
+    return sample_block(index, stream)

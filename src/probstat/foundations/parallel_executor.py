@@ -20,7 +20,8 @@ is not documented as atomic on Windows, and the directory is not ``fsync``-ed);
 a later call with the same settings reruns only the blocks that are missing.
 One checkpoint file must not be used by two concurrent runs.
 
-Three opt-in additions keep every default call unchanged (ADR-0359). With
+Three opt-in additions leave a default call unchanged, except that a manifest
+which lists a block id twice is now refused (ADR-0359). With
 ``retries=n`` a block that raised one of the declared ``retry_on`` types is
 rerun, at most ``n`` times, from its original stream, so a block that succeeds
 on a retry returns the same bytes as a first-time success; every attempt is
@@ -28,8 +29,8 @@ recorded. With ``cancel`` (a :class:`CancelToken` or a callable), checked
 before each block is started, a run stops cleanly and raises
 :class:`BlockRunCancelled`, which lists the finished and the unfinished
 blocks and never carries a reduced total. :func:`checkpoint_status` reads a
-manifest and reports its finished blocks, its gaps, duplicate ids and any
-temporary files exactly.
+manifest and reports its finished blocks, its gaps and any temporary files
+exactly; a block id listed twice in the block table is named.
 
 Limits stated here and not hidden: results must be plain JSON data when a
 checkpoint is used (``NaN`` and infinity are refused) and are then returned in
@@ -52,11 +53,11 @@ References:
 from __future__ import annotations
 
 import contextlib
-import glob
 import json
 import multiprocessing
 import os
 import pickle
+import re
 import sys
 import tempfile
 import threading
@@ -71,7 +72,7 @@ from concurrent.futures import (
     wait,
 )
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -222,12 +223,15 @@ class BlockRun:
         block_digests: SHA-256 digest of each block result (canonical JSON),
             in block order, or ``None`` if a result is not plain JSON data and
             no checkpoint was used.
-        attempts: Attempts recorded by a run with ``retries > 0`` or a
-            ``cancel`` argument, oldest first, including those read from the
-            manifest of an earlier call; empty otherwise.
+        attempts: The attempts stored in the manifest by earlier calls (any
+            call that resumes a manifest returns them), followed by the
+            attempts of this call, which are recorded only if ``retries > 0``;
+            those of this call are sorted by block index and attempt number.
+            ``cancel`` alone records none.
         thread_caps: The thread-cap environment variables (see
-            ``THREAD_CAP_VARIABLES``) that were set in the calling process,
-            with their values; empty if none is set.
+            ``THREAD_CAP_VARIABLES``) that were set in the calling process, as
+            ``(name, value)`` pairs sorted by name (a tuple, so the run stays
+            hashable); empty if none is set.
         recovered_from: File name of the temporary file whose complete
             manifest was adopted because the manifest itself was missing, or
             ``None``.
@@ -248,7 +252,7 @@ class BlockRun:
     resumed: tuple[int, ...]
     block_digests: tuple[str, ...] | None
     attempts: tuple[BlockAttempt, ...] = ()
-    thread_caps: dict[str, str] = field(default_factory=dict)
+    thread_caps: tuple[tuple[str, str], ...] = ()
     recovered_from: str | None = None
 
 
@@ -381,9 +385,12 @@ class CheckpointStatus:
         finished: Block indices with a result in the manifest, ascending.
         gaps: Indices in ``range(n_blocks)`` with no result, ascending.
         attempts: Attempts stored in the manifest, oldest first.
-        thread_caps: Thread-cap variables stored in the manifest.
-        temp_files: Names of ``<manifest>.*.tmp`` files next to it, sorted
-            (leftovers of an interrupted write).
+        thread_caps: Thread-cap variables stored in the manifest, as
+            ``(name, value)`` pairs sorted by name.
+        temp_files: Names of the temporary files that a write of this manifest
+            creates (``<manifest>.<random>.tmp``, the random part without a
+            dot) and left behind, sorted. A file of a sibling manifest such as
+            ``<manifest>.v2`` is not listed.
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
@@ -395,7 +402,7 @@ class CheckpointStatus:
     finished: tuple[int, ...]
     gaps: tuple[int, ...]
     attempts: tuple[BlockAttempt, ...]
-    thread_caps: dict[str, str]
+    thread_caps: tuple[tuple[str, str], ...]
     temp_files: tuple[str, ...]
 
 
@@ -550,6 +557,96 @@ def _call_block(task: Callable[[int, RandomStream], Any], index: int, root: int)
     return task(index, block_stream(root, index))
 
 
+class _RemoteError(RuntimeError):
+    """Stands for a block exception that could not cross the process boundary.
+
+    Attributes:
+        type_name: Class name of the original exception.
+
+    References:
+        No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+    """
+
+    def __init__(self, type_name: str, message: str) -> None:
+        """Store the original class name and text.
+
+        Args:
+            type_name: Class name of the original exception.
+            message: Its text.
+
+        References:
+            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+        """
+        super().__init__(message)
+        self.type_name = type_name
+
+
+def _type_name(exc: BaseException) -> str:
+    """Return the class name of an exception, or of the one a stand-in replaces.
+
+    Args:
+        exc: An exception.
+
+    Returns:
+        ``exc.type_name`` for a :class:`_RemoteError`, else ``type(exc).__name__``.
+
+    References:
+        [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+    """
+    return exc.type_name if isinstance(exc, _RemoteError) else type(exc).__name__
+
+
+def _call_block_tracked(
+    task: Callable[[int, RandomStream], Any],
+    index: int,
+    root: int,
+    retry_types: tuple[type[Exception], ...],
+    check_pickle: bool,
+) -> tuple[Any, ...]:
+    """Run one block and report an ``Exception`` as data, classified here.
+
+    The retry decision is taken on the original exception in the worker, so an
+    exception that cannot be pickled, or pickled and then not rebuilt, still
+    reaches the parent as a record of its class name, text and verdict.
+
+    Args:
+        task: The block task.
+        index: Block index.
+        root: Root seed.
+        retry_types: Exception classes that may be retried.
+        check_pickle: Whether the exception must survive a pickle round trip
+            to be sent back (process workers).
+
+    Returns:
+        ``("ok", value)`` or ``("failed", exception_or_None, class_name, text,
+        retryable)``; the exception is ``None`` if it cannot cross the
+        boundary.
+
+    References:
+        [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+    """
+    try:
+        return ("ok", _call_block(task, index, root))
+    except Exception as exc:
+        carried: Exception | None = exc
+        if check_pickle:
+            try:
+                pickle.loads(pickle.dumps(exc))
+            except Exception:
+                carried = None
+        return (
+            "failed",
+            carried,
+            type(exc).__name__,
+            str(exc),
+            isinstance(exc, retry_types),
+        )
+
+
 def _jsonable(result: Any, index: int) -> Any:
     """Return ``result`` as JSON-decoded plain data.
 
@@ -663,52 +760,40 @@ def _manifest_text(
     return canonical_json(body)
 
 
-class _DuplicateKeys(ValueError):
-    """A JSON object repeated a key (the keys are in ``keys``).
+class _Obj(dict[str, Any]):
+    """A decoded JSON object that remembers the keys it repeated.
+
+    Attributes:
+        repeated: Keys that occurred more than once, in order of detection;
+            the last value wins in the dict itself.
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
 
     """
 
-    def __init__(self, keys: list[str]) -> None:
-        """Store the repeated keys.
-
-        Args:
-            keys: Keys that occurred more than once, in order of detection.
-
-        References:
-            No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
-
-        """
-        super().__init__(f"duplicate keys {keys}")
-        self.keys = keys
+    repeated: list[str]
 
 
-def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    """Build a dict from JSON pairs and refuse a repeated key.
+def _track_repeated_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a dict from JSON pairs and note the repeated keys.
 
     Args:
         pairs: Key and value pairs of one JSON object, in file order.
 
     Returns:
-        The dict.
-
-    Raises:
-        _DuplicateKeys: If a key occurs twice.
+        An :class:`_Obj`.
 
     References:
         [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
 
     """
-    out: dict[str, Any] = {}
-    repeated: list[str] = []
+    out = _Obj()
+    out.repeated = []
     for key, value in pairs:
         if key in out:
-            repeated.append(key)
+            out.repeated.append(key)
         out[key] = value
-    if repeated:
-        raise _DuplicateKeys(repeated)
     return out
 
 
@@ -722,9 +807,11 @@ def _parse_manifest(path: Path) -> dict[str, Any]:
         The decoded manifest without its ``manifest_digest`` field.
 
     Raises:
-        CheckpointError: If the file is unreadable, not a JSON object, has a
-            repeated key (a block id listed twice is named exactly), or fails
-            its manifest digest.
+        CheckpointError: If the file is unreadable, not a JSON object, repeats
+            a top-level field, lists a block key twice in the block table
+            (block ids are named exactly, other keys are named as keys), or
+            fails its manifest digest. A key repeated inside a block result
+            is not checked (the digests cover the decoded result).
 
     References:
         [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
@@ -732,21 +819,27 @@ def _parse_manifest(path: Path) -> dict[str, Any]:
     """
     try:
         doc = json.loads(
-            path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys
+            path.read_text(encoding="utf-8"), object_pairs_hook=_track_repeated_keys
         )
-    except _DuplicateKeys as exc:
-        if all(k.isdigit() for k in exc.keys):
-            ids = sorted({int(k) for k in exc.keys})
-            raise CheckpointError(
-                f"checkpoint {path} lists block ids {ids} more than once"
-            ) from exc
-        raise CheckpointError(
-            f"checkpoint {path} repeats the fields {sorted(set(exc.keys))}"
-        ) from exc
     except (OSError, ValueError) as exc:
         raise CheckpointError(f"checkpoint {path} is unreadable: {exc}") from exc
     if not isinstance(doc, dict):
         raise CheckpointError(f"checkpoint {path} is not a JSON object")
+    if isinstance(doc, _Obj) and doc.repeated:
+        raise CheckpointError(
+            f"checkpoint {path} repeats the fields {sorted(set(doc.repeated))}"
+        )
+    table = doc.get("blocks")
+    if isinstance(table, _Obj) and table.repeated:
+        keys = sorted(set(table.repeated))
+        if all(k.isascii() and k.isdigit() for k in keys):
+            ids = sorted(int(k) for k in keys)
+            raise CheckpointError(
+                f"checkpoint {path} lists block ids {ids} more than once"
+            )
+        raise CheckpointError(
+            f"checkpoint {path} lists the block keys {keys} more than once"
+        )
     claimed = doc.pop("manifest_digest", None)
     try:
         actual = sha256_digest(canonical_json(doc))
@@ -901,7 +994,12 @@ def _load_manifest(
 
 
 def _temp_files(path: Path) -> list[Path]:
-    """Return the ``<manifest>.*.tmp`` files next to a manifest.
+    """Return the temporary files that a write of this manifest creates.
+
+    The writer names them ``<manifest name>.<random>.tmp`` with a random part
+    of lower-case letters, digits and underscores, so a file such as
+    ``<manifest name>.v2.<random>.tmp`` belongs to another manifest and is not
+    returned.
 
     Args:
         path: Manifest file.
@@ -913,8 +1011,10 @@ def _temp_files(path: Path) -> list[Path]:
         [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
 
     """
-    pattern = glob.escape(path.name) + ".*.tmp"
-    return sorted(f for f in path.parent.glob(pattern) if f.is_file())
+    pattern = re.compile(re.escape(path.name) + r"\.[a-z0-9_]+\.tmp")
+    return sorted(
+        f for f in path.parent.iterdir() if pattern.fullmatch(f.name) and f.is_file()
+    )
 
 
 def _adopt_temp(path: Path, header: dict[str, Any], n_blocks: int) -> str | None:
@@ -999,7 +1099,7 @@ def checkpoint_status(path: str | os.PathLike[str]) -> CheckpointStatus:
         finished=finished,
         gaps=tuple(i for i in range(n_blocks) if i not in blocks),
         attempts=attempts,
-        thread_caps=caps,
+        thread_caps=tuple(sorted(caps.items())),
         temp_files=tuple(f.name for f in _temp_files(target)),
     )
 
@@ -1126,6 +1226,7 @@ def run_blocks(
     retries: int = 0,
     retry_on: type[Exception] | Sequence[type[Exception]] = (OSError,),
     cancel: CancelToken | Callable[[], bool] | None = None,
+    recover_temp: bool = False,
 ) -> BlockRun:
     """Run ``task(block_index, stream)`` for every logical block.
 
@@ -1142,9 +1243,8 @@ def run_blocks(
             another executor.
         workers: Positive worker count; must be 1 for ``"serial"``.
         checkpoint: Optional manifest path. Existing manifests are validated
-            and only missing blocks are run. If the manifest is missing and a
-            temporary file of an interrupted write passes every check, that
-            file is adopted (``BlockRun.recovered_from``).
+            and only missing blocks are run. A leftover temporary file is
+            ignored unless ``recover_temp`` is true.
         config_digest: Caller-supplied text identifying the model, inputs and
             code version; required (non-empty) with a checkpoint and compared
             on resume.
@@ -1159,26 +1259,41 @@ def run_blocks(
             its original stream ``derive_seed(root_seed, "block", i)``, so a
             block that succeeds on a retry returns what a first-time success
             would. There is no delay between attempts, and a block that is
-            running is never interrupted.
+            running is never interrupted. In process mode the verdict is taken
+            in the worker on the original exception, so an exception that
+            cannot be pickled is still retried and recorded under its own
+            class name; if it cannot be sent back, the final error carries a
+            stand-in whose text is the original text.
         retry_on: Exception class or classes that may be retried (default
             ``(OSError,)``); every class must derive from ``Exception``, so
             ``KeyboardInterrupt`` and ``SystemExit`` are never retried, and an
             exception of any other type, such as ``TypeError``, fails the block
-            at once. Used only if ``retries > 0``.
+            at once. Used only if ``retries > 0``, but an invalid value is
+            refused whatever ``retries`` is.
         cancel: Optional :class:`CancelToken`, ``threading.Event`` or callable
             returning a truth value, read in the calling process before each
-            block is started. Once it is true no new block is started, blocks
-            already running finish and are recorded, and
+            start of a block, a rerun after a failure included (so after a
+            request no failed block is rerun, in any executor). Once it is
+            true no new block is started, every block already submitted
+            (up to ``max_in_flight``) finishes and is recorded, and
             :class:`BlockRunCancelled` is raised. A request that arrives when
             every block has been started does not cancel the run.
+        recover_temp: If true and the manifest is missing, adopt the complete
+            temporary file of an interrupted write that holds the most blocks
+            and passes every resume check (``BlockRun.recovered_from``), and
+            remove it. Default false: a call then behaves as before and leaves
+            temporary files alone. Use it only if no earlier, unrelated run
+            left such a file beside the manifest.
 
     Returns:
         A :class:`BlockRun`; the results are in block order whatever the
         completion order. With ``retries > 0`` or ``cancel``, ``attempts`` and
-        ``thread_caps`` are also written to the manifest. ``attempts`` holds
-        every failed attempt, and an ``"ok"`` record for a block that failed
-        before it succeeded; the message of an exception is stored verbatim up
-        to 500 characters, so it must not carry secrets.
+        ``thread_caps`` are also written to the manifest (attempts of this
+        call sorted by block and attempt number, so identical runs write
+        identical manifests). ``attempts`` holds every failed attempt, and an
+        ``"ok"`` record, written after the result is encoded, for a block that
+        failed before it succeeded; the message of an exception is stored
+        verbatim up to 500 characters, so it must not carry secrets.
 
     Raises:
         ValueError: For invalid arguments or an empty reduction.
@@ -1251,10 +1366,19 @@ def run_blocks(
         raise ValueError("a combine function needs at least one block")
     if executor == "process":
         _check_task_for_process(task)
+        if retries > 0:
+            try:
+                pickle.dumps(retry_types)
+            except Exception as exc:
+                raise TypeError(
+                    "retry_on classes must be picklable for executor='process' "
+                    f"({type(exc).__name__}: {exc})"
+                ) from exc
     path: Path | None = None
     header: dict[str, Any] = {}
     stored: dict[int, tuple[str, Any]] = {}
     attempts: list[BlockAttempt] = []
+    prior_attempts: tuple[BlockAttempt, ...] = ()
     recovered: str | None = None
     caps = _thread_caps()
     if checkpoint is not None:
@@ -1272,11 +1396,10 @@ def run_blocks(
             "n_samples": None if n_samples is None else int(n_samples),
             "config_digest": config_digest,
         }
-        if not path.exists():
+        if recover_temp and not path.exists():
             recovered = _adopt_temp(path, header, n_blocks)
         if path.exists():
-            stored, prior, _ = _read_manifest(path, header, n_blocks)
-            attempts.extend(prior)
+            stored, prior_attempts, _ = _read_manifest(path, header, n_blocks)
     resumed = tuple(sorted(stored))
     results: dict[int, Any] = {i: stored[i][1] for i in stored}
     pending = [i for i in range(n_blocks) if i not in stored]
@@ -1285,6 +1408,19 @@ def run_blocks(
     keep_caps = track or cancel is not None
     tries: dict[int, int] = {}
     unsaved = False
+
+    def all_attempts() -> tuple[BlockAttempt, ...]:
+        """Return the stored attempts, then this call's sorted by block and number.
+
+        Returns:
+            The attempts in a deterministic order.
+
+        References:
+            [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
+
+        """
+        mine = sorted(attempts, key=lambda a: (a.block, a.attempt))
+        return prior_attempts + tuple(mine)
 
     def extras() -> dict[str, Any] | None:
         """Return the optional manifest fields for the current state.
@@ -1298,7 +1434,8 @@ def run_blocks(
 
         """
         out: dict[str, Any] = {}
-        if attempts:
+        every = all_attempts()
+        if every:
             out["attempts"] = [
                 {
                     "block": a.block,
@@ -1307,31 +1444,32 @@ def run_blocks(
                     "error_type": a.error_type,
                     "message": a.message,
                 }
-                for a in attempts
+                for a in every
             ]
         if keep_caps and caps:
             out["thread_caps"] = caps
         return out or None
 
-    def note(index: int, attempt: int, exc: BaseException | None) -> None:
+    def note(index: int, attempt: int, name: str | None, text: str = "") -> None:
         """Record one attempt.
 
         Args:
             index: Block index.
             attempt: Attempt number, from 1.
-            exc: The exception of a failed attempt, or ``None`` for success.
+            name: Class name of the exception of a failed attempt, or ``None``
+                for success.
+            text: Text of the exception (cut to 500 characters).
 
         References:
             [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
 
         """
         nonlocal unsaved
-        if exc is None:
+        if name is None:
             attempts.append(BlockAttempt(index, attempt, "ok", None, ""))
         else:
-            text = str(exc)[:_MESSAGE_LIMIT]
             attempts.append(
-                BlockAttempt(index, attempt, "failed", type(exc).__name__, text)
+                BlockAttempt(index, attempt, "failed", name, text[:_MESSAGE_LIMIT])
             )
         unsaved = True
 
@@ -1347,12 +1485,14 @@ def run_blocks(
         with contextlib.suppress(CheckpointError):
             _write_atomic(path, _manifest_text(header, stored, extras()))
 
-    def record(index: int, value: Any) -> None:
+    def record(index: int, value: Any, ok_attempt: int | None = None) -> None:
         """Store one finished block, and write the manifest if checkpointed.
 
         Args:
             index: Block index.
             value: Raw block result.
+            ok_attempt: Number of the successful attempt of a block that
+                failed before, recorded once the result is encoded.
 
         References:
             [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
@@ -1367,16 +1507,22 @@ def run_blocks(
             except (TypeError, ValueError) as exc:
                 raise fail(index, exc) from exc
             stored[index] = (sha256_digest(canonical_json(plain)), plain)
+            if ok_attempt is not None:
+                note(index, ok_attempt, None)
             try:
                 _write_atomic(path, _manifest_text(header, stored, extras()))
             except CheckpointError as exc:
                 del stored[index]
+                if ok_attempt is not None:
+                    attempts.pop()
                 exc.completed = dict(sorted(results.items()))
                 raise
             unsaved = False
             results[index] = plain
             computed.append(index)
             return
+        if ok_attempt is not None:
+            note(index, ok_attempt, None)
         results[index] = value
         computed.append(index)
 
@@ -1396,9 +1542,9 @@ def run_blocks(
         """
         err = BlockExecutionError(
             index,
-            f"{type(exc).__name__}: {exc}",
+            f"{_type_name(exc)}: {exc}",
             dict(sorted(results.items())),
-            attempts=tuple(attempts),
+            attempts=all_attempts(),
         )
         err.__cause__ = exc
         return err
@@ -1425,7 +1571,7 @@ def run_blocks(
             [EQ-RNG-BLOCK-001]. No mathematical equation is evaluated.
 
         """
-        return BlockRunCancelled(n_blocks, dict(results), tuple(attempts))
+        return BlockRunCancelled(n_blocks, dict(results), all_attempts())
 
     try:
         if executor == "serial":
@@ -1439,18 +1585,18 @@ def run_blocks(
                         value = _call_block(task, index, root_seed)
                     except Exception as exc:
                         if track:
-                            note(index, attempt, exc)
+                            note(index, attempt, type(exc).__name__, str(exc))
                         if (
                             track
                             and attempt <= retries
                             and isinstance(exc, retry_types)
                         ):
+                            if cancelled():
+                                raise stop() from None
                             continue
                         raise fail(index, exc) from exc
                     break
-                if attempt > 1:
-                    note(index, attempt, None)
-                record(index, value)
+                record(index, value, attempt if attempt > 1 else None)
         elif pending:
             pool: Executor
             if executor == "thread":
@@ -1480,9 +1626,18 @@ def run_blocks(
                             break
                         index = queue.pop(0)
                         try:
-                            running[
-                                pool.submit(_call_block, task, index, root_seed)
-                            ] = index
+                            if track:
+                                call = pool.submit(
+                                    _call_block_tracked,
+                                    task,
+                                    index,
+                                    root_seed,
+                                    retry_types,
+                                    executor == "process",
+                                )
+                            else:
+                                call = pool.submit(_call_block, task, index, root_seed)
+                            running[call] = index
                         except (BrokenProcessPool, RuntimeError) as exc:
                             broken = exc
                     if not running:
@@ -1497,18 +1652,35 @@ def run_blocks(
                         elif raised is not None:
                             if track and isinstance(raised, Exception):
                                 tries[index] = tries.get(index, 0) + 1
-                                note(index, tries[index], raised)
-                                if tries[index] <= retries and isinstance(
-                                    raised, retry_types
-                                ):
-                                    queue.insert(0, index)
-                                    continue
+                                note(
+                                    index,
+                                    tries[index],
+                                    type(raised).__name__,
+                                    str(raised),
+                                )
                             failures[index] = raised
+                        elif track and (outcome := future.result())[0] == "failed":
+                            _, carried, name, text, retryable = outcome
+                            tries[index] = tries.get(index, 0) + 1
+                            note(index, tries[index], name, text)
+                            if retryable and tries[index] <= retries:
+                                queue.insert(0, index)
+                            else:
+                                failures[index] = (
+                                    carried
+                                    if carried is not None
+                                    else _RemoteError(name, text)
+                                )
                         elif write_error is None:
                             try:
-                                if tries.get(index):
-                                    note(index, tries[index] + 1, None)
-                                record(index, future.result())
+                                value = future.result()
+                                if track:
+                                    value = value[1]
+                                record(
+                                    index,
+                                    value,
+                                    tries[index] + 1 if tries.get(index) else None,
+                                )
                             except CheckpointError as exc:
                                 write_error = exc
                             except BlockExecutionError as exc:
@@ -1527,7 +1699,7 @@ def run_blocks(
                     f"{type(broken).__name__}: {broken}",
                     dict(sorted(results.items())),
                     tuple(sorted(lost)),
-                    tuple(attempts),
+                    all_attempts(),
                 )
                 raise err from broken
             if stopped:
@@ -1556,7 +1728,7 @@ def run_blocks(
         computed=tuple(sorted(computed)),
         resumed=resumed,
         block_digests=digests,
-        attempts=tuple(attempts),
-        thread_caps=caps,
+        attempts=all_attempts(),
+        thread_caps=tuple(sorted(caps.items())),
         recovered_from=recovered,
     )

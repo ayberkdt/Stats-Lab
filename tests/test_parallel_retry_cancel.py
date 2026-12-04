@@ -92,6 +92,12 @@ class _Scratch(unittest.TestCase):
             tasks.flaky, bad=bad, marks=str(self.marks), fails=fails, error=error
         )
 
+    def _good(self) -> str:
+        """Write a complete manifest and return its text."""
+        self.path.unlink(missing_ok=True)
+        self._ckpt()
+        return self.path.read_text(encoding="utf-8")
+
     def _attempt_files(self, block: int) -> int:
         """Count how many times a block was started (marker files)."""
         return sum(1 for n in os.listdir(self.marks) if n.startswith(f"b{block}_"))
@@ -457,12 +463,6 @@ class CancelTests(_Scratch):
 class IntegrityTests(_Scratch):
     """Duplicate ids, gaps and an interrupted write."""
 
-    def _good(self) -> str:
-        """Write a complete manifest and return its text."""
-        self.path.unlink(missing_ok=True)
-        self._ckpt()
-        return self.path.read_text(encoding="utf-8")
-
     @staticmethod
     def _repeat(text: str, ids: tuple[int, ...]) -> str:
         """Repeat the table entry of each id inside the raw JSON text."""
@@ -549,7 +549,7 @@ class IntegrityTests(_Scratch):
             calls.append(index)
             return tasks.sample_block(index, stream)
 
-        run = self._ckpt(counting)
+        run = self._ckpt(counting, recover_temp=True)
         self.assertEqual(calls, [])
         self.assertEqual(run.recovered_from, "run.json.k3j2h1.tmp")
         self.assertEqual(run.resumed, tuple(range(N)))
@@ -583,7 +583,7 @@ class IntegrityTests(_Scratch):
             partial_text(7, config_digest="other"), encoding="utf-8"
         )
         self.assertEqual(doc["n_blocks"], N)
-        run = self._ckpt()
+        run = self._ckpt(recover_temp=True)
         self.assertEqual(run.recovered_from, "run.json.b.tmp")
         self.assertEqual(run.resumed, (0, 1, 2, 3, 4))
         self.assertEqual(run.computed, (5, 6, 7))
@@ -601,8 +601,225 @@ class IntegrityTests(_Scratch):
         good = self.path.read_text(encoding="utf-8")
         copy = self.dir / "run.json.copy.tmp"
         copy.write_text(good, encoding="utf-8")
-        self.assertIsNone(self._ckpt().recovered_from)
+        self.assertIsNone(self._ckpt(recover_temp=True).recovered_from)
         self.assertTrue(copy.exists())
+
+
+class ReviewFixTests(_Scratch):
+    """Hashing, process-mode retry, temp files, duplicates and record order."""
+
+    def test_block_run_stays_hashable(self) -> None:
+        """A default run and a retried run can be hashed, as before."""
+        plain = run_blocks(tasks.index_block, 4, root_seed=ROOT, combine=max)
+        self.assertEqual(len({plain, plain}), 1)
+        self.assertIsInstance(hash(plain), int)
+        task = partial(tasks.flaky_index, bad=(2,), marks=str(self.marks), fails=1)
+        with mock.patch.dict(os.environ, {"OMP_NUM_THREADS": "1"}):
+            retried = run_blocks(task, 4, root_seed=ROOT, retries=1)
+        self.assertIsInstance(hash(retried), int)
+        self.assertEqual(retried.thread_caps, (("OMP_NUM_THREADS", "1"),))
+
+    def test_exceptions_that_cannot_cross_the_process_boundary(self) -> None:
+        """Retry is decided in the worker; the true class name is recorded."""
+        reference = run_blocks(tasks.sample_block, 4, root_seed=ROOT)
+        for name in ("LockedError", "TwoArgError"):
+            for executor in ("thread", "process"):
+                with self.subTest(error=name, executor=executor):
+                    marks = self.dir / f"{name}_{executor}"
+                    marks.mkdir()
+                    task = partial(tasks.hard_error, kind=name, marks=str(marks))
+                    run = run_blocks(
+                        task,
+                        4,
+                        root_seed=ROOT,
+                        executor=executor,
+                        workers=2,
+                        retries=2,
+                    )
+                    self.assertEqual(run.results, reference.results)
+                    self.assertEqual(
+                        [
+                            (a.block, a.attempt, a.outcome, a.error_type)
+                            for a in run.attempts
+                        ],
+                        [(1, 1, "failed", name), (1, 2, "ok", None)],
+                    )
+                    self.assertEqual(run.attempts[0].message, "transient")
+        marks = self.dir / "exhausted"
+        marks.mkdir()
+        task = partial(tasks.hard_error, kind="TwoArgError", marks=str(marks), fails=9)
+        with self.assertRaises(BlockExecutionError) as ctx:
+            run_blocks(
+                task, 4, root_seed=ROOT, executor="process", workers=2, retries=1
+            )
+        err = ctx.exception
+        self.assertEqual(err.block_index, 1)
+        self.assertEqual(err.in_flight, ())
+        self.assertIn("TwoArgError: transient", str(err))
+        self.assertNotIn("died", str(err))
+        self.assertEqual([a.error_type for a in err.attempts], ["TwoArgError"] * 2)
+
+    def test_process_retry_needs_picklable_retry_classes(self) -> None:
+        """A retry class that a worker cannot import is refused up front."""
+
+        class Local(OSError):
+            """Defined inside a method, so it cannot be pickled."""
+
+        with self.assertRaises(TypeError):
+            run_blocks(
+                tasks.sample_block,
+                2,
+                root_seed=ROOT,
+                executor="process",
+                workers=2,
+                retries=1,
+                retry_on=(Local,),
+            )
+
+    def test_temp_pattern_matches_only_this_manifests_writes(self) -> None:
+        """A temporary file of a sibling manifest is not listed or adopted."""
+        sibling = self.dir / "run.json.v2.ab12.tmp"
+        mine = self.dir / "run.json.ab12cd34.tmp"
+        good = self._good()
+        sibling.write_text(good, encoding="utf-8")
+        mine.write_text("{", encoding="utf-8")
+        self.assertEqual(checkpoint_status(self.path).temp_files, (mine.name,))
+        self.path.unlink()
+        sibling.write_text(good, encoding="utf-8")
+        run = self._ckpt(recover_temp=True)
+        self.assertIsNone(run.recovered_from)
+        self.assertEqual(run.computed, tuple(range(N)))
+        self.assertTrue(sibling.exists())
+
+    def test_default_call_ignores_a_leftover_temp_file(self) -> None:
+        """Without recover_temp a missing manifest is rebuilt from scratch."""
+        good = self._good()
+        self.path.unlink()
+        temp = self.dir / "run.json.k.tmp"
+        temp.write_text(good, encoding="utf-8")
+        calls: list[int] = []
+
+        def counting(index: int, stream: Any) -> list[float]:
+            calls.append(index)
+            return tasks.sample_block(index, stream)
+
+        run = self._ckpt(counting)
+        self.assertEqual(calls, list(range(N)))
+        self.assertIsNone(run.recovered_from)
+        self.assertEqual(run.computed, tuple(range(N)))
+        self.assertTrue(temp.exists())
+        self.assertEqual(checkpoint_status(self.path).temp_files, ("run.json.k.tmp",))
+
+    def test_duplicates_are_checked_in_the_block_table_only(self) -> None:
+        """A repeated key in a block result is not a repeated block id."""
+        self._ckpt(tasks.dict_block)
+        text = self.path.read_text(encoding="utf-8")
+        needle = '"3":1,"w":1}'
+        self.assertIn(needle, text)
+        self.path.write_text(
+            text.replace(needle, '"3":1,"3":1,"w":1}'), encoding="utf-8"
+        )
+        run = self._ckpt(tasks.dict_block)
+        self.assertEqual(run.resumed, tuple(range(N)))
+        self.assertEqual(checkpoint_status(self.path).gaps, ())
+
+    def test_malformed_block_keys_raise_checkpoint_error(self) -> None:
+        """A key such as superscript two is a CheckpointError, never ValueError."""
+        text = self._good()
+        entry = '"digest":"x","result":1}'
+        doc = json.loads(text)
+        doc.pop("manifest_digest")
+        doc["blocks"]["²"] = doc["blocks"]["0"]
+        doc["manifest_digest"] = sha256_digest(canonical_json(doc))
+        once = canonical_json(doc)
+        twice = text.replace(
+            '"blocks":{',
+            '"blocks":{"\u00b2":{' + entry + ',"\u00b2":{' + entry + ",",
+            1,
+        )
+        for name, raw, message in (
+            ("once", once, "invalid"),
+            ("twice", twice, "block keys"),
+        ):
+            with self.subTest(name=name):
+                self.path.write_text(raw, encoding="utf-8")
+                for call in (
+                    lambda: self._ckpt(),
+                    lambda: checkpoint_status(self.path),
+                ):
+                    with self.assertRaises(CheckpointError) as ctx:
+                        call()
+                    self.assertIn(message, str(ctx.exception))
+
+    def test_ok_attempt_is_recorded_only_after_the_result_is_stored(self) -> None:
+        """A block that fails to encode after a retry shows failed attempts only."""
+        task = partial(tasks.flaky_nan, marks=str(self.marks))
+        with self.assertRaises(BlockExecutionError) as ctx:
+            self._ckpt(task, retries=1)
+        self.assertEqual(
+            [(a.block, a.attempt, a.outcome) for a in ctx.exception.attempts],
+            [(1, 1, "failed")],
+        )
+        status = checkpoint_status(self.path)
+        self.assertEqual([a.outcome for a in status.attempts], ["failed"])
+        self.assertEqual(status.finished, (0,))
+
+    def test_identical_parallel_runs_write_identical_manifests(self) -> None:
+        """Attempts are stored sorted, so completion order cannot change bytes."""
+        bad = (1, 2, 3, 4, 5, 6)
+        seen: set[bytes] = set()
+        for trial in range(4):
+            marks = self.dir / f"t{trial}"
+            marks.mkdir()
+            path = self.dir / f"t{trial}.json"
+            task = partial(tasks.flaky, bad=bad, marks=str(marks), fails=1)
+            run = run_blocks(
+                task,
+                N,
+                root_seed=ROOT,
+                executor="thread",
+                workers=4,
+                retries=1,
+                checkpoint=path,
+                config_digest="c",
+            )
+            keys = [(a.block, a.attempt) for a in run.attempts]
+            self.assertEqual(keys, sorted(keys))
+            text = path.read_text(encoding="utf-8")
+            seen.add(text.replace(f"t{trial}", "t").encode())
+        self.assertEqual(len(seen), 1)
+
+    def test_a_cancel_during_a_failed_attempt_stops_the_rerun_everywhere(self) -> None:
+        """No failed block is rerun after a cancel request, serial or pooled."""
+        for executor, workers in (("serial", 1), ("thread", 2)):
+            with self.subTest(executor=executor):
+                marks = self.dir / f"c_{executor}"
+                marks.mkdir()
+                token = CancelToken()
+                inner = partial(tasks.flaky, bad=(1,), marks=str(marks), fails=1)
+
+                def task(
+                    index: int, stream: Any, token: Any = token, inner: Any = inner
+                ) -> Any:
+                    if index == 1:
+                        token.cancel()
+                    return inner(index, stream)
+
+                with self.assertRaises(BlockRunCancelled) as ctx:
+                    run_blocks(
+                        task,
+                        4,
+                        root_seed=ROOT,
+                        executor=executor,
+                        workers=workers,
+                        max_in_flight=workers,
+                        retries=2,
+                        cancel=token,
+                    )
+                self.assertIn(1, ctx.exception.unfinished)
+                self.assertEqual(
+                    sum(1 for n in os.listdir(marks) if n.startswith("b1_")), 1
+                )
 
 
 class ThreadCapTests(_Scratch):
@@ -615,14 +832,14 @@ class ThreadCapTests(_Scratch):
         with mock.patch.dict(os.environ, {**clean, **names}, clear=True):
             before = dict(os.environ)
             run = self._ckpt(retries=1)
-            self.assertEqual(run.thread_caps, names)
+            self.assertEqual(dict(run.thread_caps), names)
             self.assertEqual(dict(os.environ), before)
         doc = json.loads(self.path.read_text(encoding="utf-8"))
         self.assertEqual(doc["thread_caps"], names)
-        self.assertEqual(checkpoint_status(self.path).thread_caps, names)
+        self.assertEqual(dict(checkpoint_status(self.path).thread_caps), names)
         with mock.patch.dict(os.environ, clean, clear=True):
             self.assertEqual(
-                run_blocks(tasks.sample_block, 2, root_seed=ROOT).thread_caps, {}
+                run_blocks(tasks.sample_block, 2, root_seed=ROOT).thread_caps, ()
             )
             self.assertNotIn("OMP_NUM_THREADS", os.environ)
 
@@ -637,7 +854,7 @@ class ThreadCapTests(_Scratch):
                 workers=2,
             )
         self.assertEqual(run.results, ("1", "1"))
-        self.assertEqual(run.thread_caps["OMP_NUM_THREADS"], "1")
+        self.assertEqual(dict(run.thread_caps)["OMP_NUM_THREADS"], "1")
 
 
 if __name__ == "__main__":
