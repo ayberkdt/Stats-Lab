@@ -24358,6 +24358,97 @@ spectral norm of `A`.
   `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
 - Source: classical, not read. Experimental.
 
+### EQ-LINALG-ILU-001 — Incomplete LU factorization with zero fill, ILU(0)
+
+For a square `A` with a stored diagonal and a pattern `P` (the stored positions
+of `A`), the factors `L` (unit lower triangular) and `U` (upper triangular)
+with the pattern of `A` are computed row by row: for row `i` and every stored
+`k < i` in increasing order, `a_ik <- a_ik / a_kk`, and for every stored
+`j > k` of row `k` that is also stored in row `i`, `a_ij <- a_ij - a_ik a_kj`.
+The action of the preconditioner `M = L U` is the solve `z = U^-1 L^-1 r`; the
+transposed action is `z = L^-T U^-T r`.
+
+- Domain: square `A`; every row has a stored diagonal entry, which may be a
+  stored zero when elimination makes the pivot nonzero. A pivot with `|u_ii|`
+  at most `8 eps` times the largest `|a_ij|` of the original row, or not
+  finite, is refused (no replacement). The counted multiply-adds of the setup
+  are linear in the stored entries for bounded row lengths, but the time is
+  not: each stored `(i, k)` scans the entries of row `k` right of the diagonal
+  (`index_probes`), which is quadratic in `n` for a dense row and column. `M` is declared general, because for a symmetric `A` the
+  product `L U = L D L'` can have a negative entry in `D`.
+- Meaning: `(L U)_ij = a_ij` at every position `(i, j)` of `P`. Derivation
+  (derived here): after the sweep, the entry stored at `(i, j)`, `j < i`, equals
+  `l_ij u_jj = a_ij - sum_{k<j, (i,k) in P, (k,j) in P} l_ik u_kj`, and `l_ik`
+  and `u_kj` vanish outside `P`, so the sum is the whole of
+  `sum_{k<j} l_ik u_kj`; the case `j >= i` is the same with `u_ij`. Outside
+  `P` the product `L U` differs from `A` (the dropped fill). For a tridiagonal
+  `A` no fill exists and `L U = A` is the exact LU factorization without
+  pivoting.
+- Code: `linalg.ilu0`, `linalg.ILU0Preconditioner`.
+- Source: the zero-fill incomplete factorization of Meijerink and van der Vorst
+  (1977) and the IKJ form of Saad's textbook, both classical and not read;
+  the identity above was derived here and is checked entrywise in exact
+  `Fraction` arithmetic and against an independent rational ILU(0). Experimental.
+
+### EQ-LINALG-ILU-002 — Incomplete Cholesky with zero fill, IC(0), and a diagonal shift
+
+For a symmetric `A` with a positive diagonal and the lower pattern `P_L`, `L`
+with the pattern `P_L` and a positive diagonal is built row by row:
+`l_ij = (a_ij - sum_k l_ik l_jk) / l_jj` for stored `j < i` (the sum over `k`
+stored in both rows) and `l_ii = sqrt(a_ii - sum_k l_ik^2)`. If a radicand is
+not above `pivot_floor` times the diagonal, the matrix `A + alpha diag(A)` is
+factored instead, for `alpha = 0`, `alpha_0`, `alpha_0 g`, `alpha_0 g^2`, ...
+(a Manteuffel-type shift: the shift of the diagonally scaled matrix
+`D^-1/2 A D^-1/2 + alpha I`). The action is the solve `z = L^-T L^-1 r`.
+
+- Domain: symmetric `A` with a stored positive diagonal. Every attempt, its
+  shift and the failing row are reported; the policy `none` refuses instead of
+  shifting; if `max_attempts` shifts fail the function raises
+  `IncompleteFactorizationError` (a `ValueError`) with the attempts. A shift
+  above zero is reported by a `RuntimeWarning`. `M = L L'` is symmetric
+  positive definite whenever an attempt succeeded; the success says nothing
+  about `A` (an indefinite matrix with a positive diagonal ends in a heavy
+  shift).
+- Meaning: `(L L')_ij = a_ij` at the stored lower positions and
+  `(L L')_ii = a_ii (1 + alpha)`; the product differs from `A + alpha diag(A)`
+  outside the pattern (dropped fill). For a tridiagonal `A` no fill exists and
+  `L` is the exact Cholesky factor. The factorization is known to exist for
+  symmetric M-matrices (Meijerink and van der Vorst) and for symmetric
+  H-matrices with a positive diagonal (Manteuffel); both are classical and not
+  read, so the loop ends for those matrices and for any matrix whose shifted
+  version is strictly diagonally dominant. For a general symmetric positive
+  definite matrix the existence of the unshifted factor is not guaranteed.
+- Code: `linalg.ic0`, `linalg.IC0Preconditioner`, `linalg.ShiftAttempt`,
+  `linalg.IncompleteFactorizationError`.
+- Source: Meijerink and van der Vorst (1977) and Manteuffel (1980), classical,
+  not read; the recurrences are the Cholesky recurrences restricted to a
+  pattern and were derived here; the shift policy is a documented choice, not
+  a reproduction of the published procedure. Checked against exact `Fraction`
+  `L D L'` factorization and against the integer-factor fixture whose Cholesky
+  factor is exactly representable. Experimental.
+
+### EQ-LINALG-ILU-003 — SSOR preconditioner
+
+With `A = L + D + U` (strictly lower, diagonal, strictly upper) and
+`0 < w < 2`: `M = (D + w L) D^-1 (D + w U) / (w (2 - w))`. The action solves
+`(D + w L) y = w (2 - w) r`, then `(D + w U) z = D y`; the transposed action
+solves `(D + w U)' s = w (2 - w) r`, then `(D + w L)' z = D s`.
+
+- Domain: nonzero diagonal. If `A` is symmetric (within the tolerance) with a
+  positive diagonal, `U` is taken as `L'`, so `M = C C'` with
+  `C = (D + w L) D^-1/2 / sqrt(w (2 - w))`, which is symmetric positive
+  definite for every `w` in `(0, 2)` whether or not `A` is positive definite;
+  the operator is then declared SPD. Otherwise it is declared general.
+- Meaning: `M^-1` is one forward and one backward relaxation sweep applied to
+  the residual; `w = 1` is symmetric Gauss-Seidel. The scaling by
+  `w (2 - w)` is part of the definition and does not change the Krylov
+  space of a preconditioned method that is invariant to scalar multiples of
+  `M`, but it does change residual norms of those that are not.
+- Code: `linalg.ssor`, `linalg.SSORPreconditioner`.
+- Source: classical, not read; the splitting formula is a definition here and
+  the SPD claim is derived above. Checked against the dense matrix `M` built
+  in exact `Fraction` arithmetic from the definition. Experimental.
+
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
 For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:

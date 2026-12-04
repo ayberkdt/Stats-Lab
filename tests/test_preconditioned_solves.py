@@ -213,7 +213,14 @@ class CallbackOperatorIdentityTests(unittest.TestCase):
                 **kwargs,
             )
             self.assertEqual(repr(traces[0]), repr(traces[1]))
+            # A callback stop is the one deliberate difference: the frozen base
+            # reported ``converged = True`` for it, the current code False.
+            by_callback = new.stop_reason == "callback"
             for field in dataclasses.fields(old):
+                if by_callback and field.name == "converged":
+                    self.assertTrue(old.converged)
+                    self.assertFalse(new.converged)
+                    continue
                 self.assertEqual(
                     repr(getattr(old, field.name)), repr(getattr(new, field.name))
                 )

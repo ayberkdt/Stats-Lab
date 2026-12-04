@@ -169,13 +169,13 @@ class KrylovResult:
             recursive residual met the tolerance but the true residual did
             not), ``"stagnation"`` (conjugate gradients with
             ``verify_residual`` only) or ``"max_iterations"``.
-        converged: ``True`` for the first five reasons (tolerance met or exact
-            solution); ``False`` for ``"breakdown"``,
+        converged: ``True`` for the reasons ``"zero_rhs"``, ``"exact"``,
+            ``"residual_tolerance"``, ``"normal_tolerance"`` and
+            ``"condition_limit"``; ``False`` for ``"breakdown"``,
             ``"preconditioner_breakdown"``, ``"true_residual_check"``,
-            ``"stagnation"`` and ``"max_iterations"``; ``True`` for
-            ``"callback"`` (the caller's rule decided; ``stopped_by_callback``
-            and ``status == "cancelled"`` tell it apart from a residual
-            criterion).
+            ``"stagnation"``, ``"max_iterations"`` and ``"callback"`` (the
+            caller's rule is not a residual certificate; ``status`` is then
+            ``"cancelled"``).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
             except where ``true_residual_norm`` is reported).
         augmented_residual_norm: ``sqrt(||b - A x||^2 + damp^2 ||x||^2)``.
@@ -224,10 +224,9 @@ class KrylovResult:
     def stopped_by_callback(self) -> bool:
         """Whether the caller's callback ended the run.
 
-        ``converged`` stays ``True`` for ``"callback"`` (the earlier
-        behaviour, unchanged); this flag tells that no residual criterion of
-        the solver decided. A caller that wants only criterion-based success
-        tests ``converged and not stopped_by_callback``.
+        ``converged`` is ``False`` for ``"callback"``; this flag tells that
+        the caller's rule, not a residual criterion of the solver, ended the
+        run.
 
         References:
             [EQ-LINALG-PMR-002]. No mathematical equation is evaluated.
@@ -257,11 +256,7 @@ class KrylovResult:
 
         """
         reason = self.stop_reason
-        if (
-            reason in _CONVERGED_REASONS
-            and reason != "callback"
-            and reason != "condition_limit"
-        ):
+        if reason in _CONVERGED_REASONS and reason != "condition_limit":
             return "converged"
         return _STATUS_OF_REASON.get(reason, "unsupported")
 
@@ -298,7 +293,6 @@ _CONVERGED_REASONS = frozenset(
         "residual_tolerance",
         "normal_tolerance",
         "condition_limit",
-        "callback",
     }
 )
 
