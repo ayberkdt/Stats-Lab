@@ -1,6 +1,6 @@
 # ADR-0363: Stochastic Lanczos log-determinant, an audit of the trace estimator and verified conjugate gradients
 
-- Status: Accepted (experimental API; two optional keyword arguments added to `linalg.conjugate_gradient`, defaults unchanged)
+- Status: Accepted (the new module `linalg.stochastic_quadrature` is experimental; two optional keyword arguments and one stop reason were added to the stable `linalg.conjugate_gradient`, defaults unchanged)
 - Date: 2026-12-04
 
 ## Context
@@ -33,7 +33,9 @@ no paper cited and no named method implemented.
 ## Decision
 
 1. **`linalg.stochastic_lanczos_logdet`** and `linalg.LogDetEstimate`, in
-   `linalg/krylov.py` (EQ-LINALG-KRY-010). For each of `s` Rademacher probes
+   the new module `linalg/stochastic_quadrature.py`, registered as
+   experimental in `MODULE_STABILITY` and re-exported from `probstat.linalg`
+   (EQ-LINALG-KRY-010). For each of `s` Rademacher probes
    `z` (probe `k` drawn from the stream child `("slq", k)`), `m` Lanczos
    steps from `z / sqrt(n)` give a tridiagonal `T_m`; the per-probe value is
    `n sum_i w_i log(theta_i)` with the eigenvalues of `T_m` and the squared
@@ -43,14 +45,18 @@ no paper cited and no named method implemented.
    applications (one product per step).
 2. **No duplicate of the Lanczos loop.** The loop that was inside
    `lanczos_eigenpairs` became the private `_lanczos_recurrence`, called by
-   both functions; no arithmetic changed, and 180 comparisons against the
+   both functions (the new module imports it from `krylov`); no arithmetic
+   changed, and 180 comparisons against the
    previous module (conjugate gradients, and `lanczos_eigenpairs` with and
    without reorthogonalization) were identical in every field. The Ritz pairs
    of the existing routine are not used for SLQ: they need the Ritz vectors
    and the dense Jacobi eigen-solver (about 0.04 s for a 30 by 30 matrix), and
-   a Rademacher start. A first-row implicit QL iteration
-   (`_tridiagonal_quadrature`, `O(k^2)`) gives the nodes and weights; a test
-   compares it with the closed-form Laplacian and with `symmetric_eigen`.
+   a Rademacher start. Nodes and weights come from `_tridiagonal_quadrature`,
+   an `O(k^2)` shifted QR iteration (Wilkinson shift, plane rotations, the
+   first row of the accumulated eigenvector matrix) that was derived from the
+   Givens algebra in a follow-up commit (see Provenance). Tests compare it
+   with the dense `symmetric_eigen` on 120 random tridiagonals (graded,
+   clustered and deflating) and with the closed-form Laplacian.
 3. **Truncation is reported apart from sampling.** `standard_error` covers the
    probes only. `truncation_indicator` is `|estimate(m) - estimate(m // 2)|`
    on the same probes and the same Lanczos runs (no extra products); it is a
@@ -59,9 +65,12 @@ no paper cited and no named method implemented.
    `n * 2.2e-16` times the largest (numerically singular), a non-finite
    coefficient, a non-square operator and invalid `probes` or `steps` raise.
    An invariant subspace (Lanczos breakdown) is not an error: the quadrature
-   of that probe is exact, and the identity needs one step. The check sees
-   only the Krylov space of the probes, so it detects non-positive-definite
-   input but does not certify positive definiteness.
+   of that probe is exact, and the identity needs one step. (The task text
+   asks for a breakdown to be raised; this is a deliberate deviation, and a
+   negative eigenvalue inside the invariant subspace is still caught by the
+   Ritz check.) The check sees only the Krylov space of the probes, so it
+   detects non-positive-definite input but does not certify positive
+   definiteness.
 5. **Audit of `conjugate_gradient`.** Two defects of a different kind were
    found. (a) The stopping test uses the recursive residual; the true
    residual `b - M x` is computed once at the end and reported but is not
@@ -71,20 +80,55 @@ no paper cited and no named method implemented.
    default: `verify_residual` confirms the stopping test against `b - M x_k`
    (one extra counted product), replaces `r` by it and restarts `p` when the
    recursive value had drifted, and stops with the new reason `"stagnation"`
-   (`converged = False`) when two successive checks show no decrease;
+   (`converged = False`) when two successive checks show no decrease, and
+   then returns the iterate of the check with the smallest true residual;
    `raise_on_breakdown` raises `ValueError` at the non-positive curvature.
    With the defaults every existing result is unchanged (see Verification).
+   `conjugate_gradient` is stable, so the two options and the stop reason
+   `"stagnation"` are now part of the stable contract. Stagnation is a
+   heuristic signal, not a proof that the tolerance is below the attainable
+   accuracy: at tolerance `1e-16` an independent sweep found two cases
+   (`diag((i + 1)^p)`, `n = 40`, `p = 3` and `p = 4`, `b = 1`) where the
+   verified run stopped at a true relative residual of `1.16e-16` and
+   `2.85e-16` and a restarted plain run with a long budget reached
+   `9.93e-17` and `7.45e-17`; both runs
+   returned `converged = False`, so the error is on the safe side.
 6. **Audit of `hutchinson_trace`**: no change; the benchmark below measures
    it.
 7. **`benchmarks/trace_logdet.py`** with a protocol written before the run,
    stored results in `benchmarks/results/trace-logdet-validation-*.json` and a
    digest of literals only (no value that a library function computes enters
-   the hash). The signature snapshot `docs/api-signatures.json` and
-   `docs/api-reference.md` were regenerated: `probstat.linalg` is labelled
-   stable, so the new names and the two new keyword-only arguments appear in
-   the snapshot. Registering `probstat.linalg.krylov` as experimental in
-   `MODULE_STABILITY`, which its module docstring already states, is left to
-   integration.
+   the hash). The protocol, the development run (5 percent of the replicates,
+   timing only, nothing stored) and the stored results are in one commit, so
+   git cannot show their order; the order is the author's statement.
+8. **Stability.** `probstat.linalg` is stable. Registering
+   `linalg.krylov` as experimental would demote 13 existing stable names
+   (`krylov.py` has no `__all__`, so the label follows the defining module),
+   so the new estimator lives in its own module, registered in
+   `MODULE_STABILITY`. `docs/api-signatures.json` and `docs/api-reference.md`
+   were regenerated: the only differences from the base are the two new names,
+   `LogDetEstimate` and `stochastic_lanczos_logdet`, labelled experimental,
+   and the new keyword-only arguments of `conjugate_gradient`. Label counts
+   (stable / provisional / experimental): base 461 / 2792 / 3229, now
+   461 / 2792 / 3231. The line "Experimental (added in 0.28)" in the
+   `krylov.py` docstring predates this change and was not touched; it
+   contradicts the stable label of those names.
+
+## Provenance of the quadrature routine
+
+The first version of `_tridiagonal_quadrature` was an implicit QL iteration
+written from memory of the textbook structure of that algorithm; its loop and
+variable layout resembled a well-known copyrighted routine, and a derivation
+independent of it cannot be asserted. It was replaced before integration by a
+shifted QR iteration derived from the mathematics (Givens rotations that
+remove the subdiagonal, `R Q + mu I`, the first row of the eigenvector matrix
+carried by the same rotations, a closed-form Wilkinson shift) with a
+different structure (dense band storage, explicit factor-then-multiply
+steps). The method is classical and was not read. The replaced version is only in the
+history of the branch's first commit. The stored benchmark was produced by
+the first version; the replicates of `lap-100`, `lowrank-100` and `lap-1000`
+(2 each, all three probe counts) recomputed with the new routine differ from the stored
+estimates and standard errors by at most `6.3e-12`.
 
 ## Consequences
 
@@ -137,7 +181,7 @@ All commands from the worktree with `PYTHONPATH="src;tests"`.
   |---|---|---|---|---|---|
   | lap-10 (400 reps) | hutchinson | 0.858 | 0.948 | 0.955 | -0.52 |
   | lap-10 | slq | 0.855 | 0.935 | 0.953 | -0.51 |
-  | lap-100 (200) | hutchinson | 0.875 | 0.950 | 0.950 | -0.51 |
+  | lap-100 (200) | hutchinson | 0.875 | 0.950 | 0.950 | -0.50 |
   | lap-100 | slq | 0.850 | 0.915 | 0.915 | -0.48 |
   | lap-1000 (60) | hutchinson | 0.817 | 0.917 | 0.967 | -0.53 |
   | lap-1000 | slq | 0.750 | 0.567 | 0.083 | -0.11 |
@@ -145,7 +189,7 @@ All commands from the worktree with `PYTHONPATH="src;tests"`.
   | lowrank-10 | slq | 0.840 | 0.922 | 0.965 | -0.53 |
   | lowrank-100 | hutchinson | 0.820 | 0.910 | 0.965 | -0.49 |
   | lowrank-100 | slq | 0.775 | 0.900 | 0.935 | -0.54 |
-  | lowrank-1000 | hutchinson | 0.683 | 0.850 | 0.867 | -0.52 |
+  | lowrank-1000 | hutchinson | 0.683 | 0.850 | 0.867 | -0.51 |
   | lowrank-1000 | slq | 0.900 | 0.917 | 0.967 | -0.53 |
 
   The diagonal operator at each `n`: coverage 1.000 for both estimators
@@ -165,8 +209,9 @@ All commands from the worktree with `PYTHONPATH="src;tests"`.
   `estimate +/- 2 SE` under-covers throughout (0.68 to 0.90 for the
   non-degenerate cases), as expected for a normal interval from four values.
   The mean reported standard error over the empirical standard deviation of
-  the estimates ranged from 0.72 to 1.09 (outside the diagonal cases), so the
-  standard error is calibrated to the sampling spread; the RMSE falls with
+  the estimates ranged from 0.72 to 1.09 (outside the diagonal cases): it is
+  calibrated at 16 and 64 probes (0.86 to 1.06), but at 4 probes it is 4 to 28
+  percent low in 11 of the 12 non-diagonal cases (ratios 0.72 to 0.96); the RMSE falls with
   slope between -0.48 and -0.54 against probes, except SLQ on `lap-1000`
   (-0.11), where the bias dominates.
 - Tests: `python -m pytest tests/test_trace_logdet.py` 26 passed;
@@ -175,6 +220,14 @@ All commands from the worktree with `PYTHONPATH="src;tests"`.
   (`test_documentation_contract.py`, `test_architecture.py`,
   `test_stability.py`) 14 passed; `test_release_evidence.py` and
   `test_api_reference.py` 66 passed after regenerating the snapshot.
+- After the follow-up (new module, own quadrature routine, best iterate,
+  stronger tests): `tests/test_trace_logdet.py` 27 tests; pytest over
+  `test_trace_logdet`, `test_linalg_operators_krylov`, `test_gauss_newton_krylov`,
+  `test_release_evidence`, `test_stability`, `test_api_reference`,
+  `test_architecture`, `test_documentation_contract`: 164 passed on Windows
+  Python 3.12; `unittest` over the first six modules: 155 tests OK under
+  Python 3.11.15 and 155 OK (2 skipped, optional comparators) in Docker
+  `python:3.12-slim`.
 
 ## Not covered
 

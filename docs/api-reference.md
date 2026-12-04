@@ -282,7 +282,7 @@ Dependency-free dense linear algebra shared by every higher layer.
 | `LinearOperator` | class | Structural protocol of a real linear map ``A: R^n -> R^m``. |
 | `log_abs_determinant` | function | Return ``log \|det A\|`` from a partial-pivot LU factorization. |
 | `log_det_spd` | function | Return ``log det A`` for a symmetric positive-definite matrix. |
-| `LogDetEstimate` | class | Stochastic Lanczos quadrature estimate of ``log det(M)``. |
+| `LogDetEstimate` | class | *experimental.* Stochastic Lanczos quadrature estimate of ``log det(M)``. |
 | `LowRankPlusDiagonalCovariance` | class | A covariance ``Sigma = D + F W F^T`` with diagonal ``D`` and ``W``. |
 | `lsmr` | function | Solve ``min \|\|b - A x\|\|^2 + damp^2 \|\|x\|\|^2`` by LSMR. |
 | `lsqr` | function | Solve ``min \|\|b - A x\|\|^2 + damp^2 \|\|x\|\|^2`` by LSQR. |
@@ -320,7 +320,7 @@ Dependency-free dense linear algebra shared by every higher layer.
 | `solve_spd` | function | Solve a symmetric positive-definite system through Cholesky factors. |
 | `solve_upper` | function | Solve ``U x = b`` by back substitution. |
 | `SpectralNormEstimate` | class | Power-iteration estimate of ``\|\|A\|\|_2``. |
-| `stochastic_lanczos_logdet` | function | Estimate ``log det(M)`` of an SPD operator by Lanczos quadrature. |
+| `stochastic_lanczos_logdet` | function | *experimental.* Estimate ``log det(M)`` of an SPD operator by Lanczos quadrature. |
 | `SumOperator` | class | The sum ``A_1 + ... + A_k`` of operators of equal shape. |
 | `symmetric_eigen` | function | Diagonalize a real symmetric matrix by cyclic Jacobi rotations. |
 | `SymmetricPositiveDefinite` | class | Structural protocol of an SPD metric ``M`` with apply and solve actions. |

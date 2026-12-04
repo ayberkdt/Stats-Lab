@@ -43,7 +43,7 @@ from probstat.linalg import (  # noqa: E402
     stochastic_lanczos_logdet,
     symmetric_eigen,
 )
-from probstat.linalg.krylov import _tridiagonal_quadrature  # noqa: E402
+from probstat.linalg.stochastic_quadrature import _tridiagonal_quadrature  # noqa: E402
 
 RESULTS = ROOT / "benchmarks" / "results"
 
@@ -160,6 +160,19 @@ def _wilson(hits: int, n: int) -> tuple[float, float]:
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+class StabilityLabelTests(unittest.TestCase):
+    """The new module is experimental; the Krylov names keep their label."""
+
+    def test_labels(self) -> None:
+        """Only the quadrature module is registered as experimental."""
+        from probstat.foundations.stability import package_stability
+
+        self.assertEqual(
+            package_stability("linalg.stochastic_quadrature"), "experimental"
+        )
+        self.assertEqual(package_stability("linalg.krylov"), "stable")
+
+
 class TridiagonalQuadratureTests(unittest.TestCase):
     """The first-row QL iteration gives the Gauss rule of a Jacobi matrix."""
 
@@ -174,31 +187,54 @@ class TridiagonalQuadratureTests(unittest.TestCase):
                 expected = 2.0 / (size + 1) * math.sin(j * math.pi / (size + 1)) ** 2
                 self.assertAlmostEqual(weight, expected, places=12)
 
-    def test_random_tridiagonal_matches_the_jacobi_routine(self) -> None:
-        """Nodes and weights equal those of ``symmetric_eigen`` on the same matrix."""
-        state = 12345
-        values = []
-        for _ in range(40):
+    def test_random_tridiagonals_match_a_dense_solve(self) -> None:
+        """Nodes and moments equal those of ``symmetric_eigen`` on 120 matrices.
+
+        The battery includes graded diagonals, a constant diagonal with
+        random couplings (clustered nodes), and couplings of size ``1e-9``
+        that deflate the matrix. Nodes are compared to ``1e-12`` times the
+        norm; the weights through the moments ``e_1' T^j e_1`` (``j <= 4``)
+        of the dense eigen-decomposition, since the weight of a node inside
+        a cluster is not individually well defined.
+        """
+        state = 20261204
+
+        def uniform() -> float:
+            nonlocal state
             state = (1103515245 * state + 12345) % 2**31
-            values.append(state / 2**31)
-        size = 12
-        diagonal = [1.0 + 3.0 * values[i] for i in range(size)]
-        off = [0.2 + values[size + i] for i in range(size - 1)]
-        matrix = [[0.0] * size for _ in range(size)]
-        for i in range(size):
-            matrix[i][i] = diagonal[i]
-            if i < size - 1:
-                matrix[i][i + 1] = matrix[i + 1][i] = off[i]
-        eigenvalues, vectors = symmetric_eigen(tuple(map(tuple, matrix)))
-        reference = sorted(
-            zip(eigenvalues, [vectors[0][c] ** 2 for c in range(size)], strict=True)
-        )
-        nodes, weights = _tridiagonal_quadrature(diagonal, off)
-        got = sorted(zip(nodes, weights, strict=True))
-        for (a, wa), (b, wb) in zip(got, reference, strict=True):
-            self.assertAlmostEqual(a, b, places=11)
-            self.assertAlmostEqual(wa, wb, places=11)
-        self.assertAlmostEqual(math.fsum(weights), 1.0, places=13)
+            return state / 2**31
+
+        for trial in range(120):
+            size = 1 + int(uniform() * 24)
+            diagonal = [0.5 + 2.5 * uniform() for _ in range(size)]
+            if trial % 3 == 0:
+                diagonal = [d * 10.0 ** (-4.0 * uniform()) for d in diagonal]
+            if trial % 7 == 0:
+                diagonal = [2.0] * size
+            off = [0.1 + uniform() for _ in range(size - 1)]
+            if trial % 5 == 0:
+                off = [x * (1e-9 if i % 2 else 1.0) for i, x in enumerate(off)]
+            matrix = [[0.0] * size for _ in range(size)]
+            for i in range(size):
+                matrix[i][i] = diagonal[i]
+                if i < size - 1:
+                    matrix[i][i + 1] = matrix[i + 1][i] = off[i]
+            eigenvalues, vectors = symmetric_eigen(tuple(map(tuple, matrix)))
+            norm = max(abs(v) for v in eigenvalues)
+            nodes, weights = _tridiagonal_quadrature(diagonal, off)
+            self.assertAlmostEqual(math.fsum(weights), 1.0, places=11)
+            for got, want in zip(sorted(nodes), eigenvalues, strict=True):
+                self.assertLessEqual(abs(got - want), 1e-12 * norm, msg=trial)
+            for power in range(1, 5):
+                mine = math.fsum(
+                    w * v**power for w, v in zip(weights, nodes, strict=True)
+                )
+                dense = math.fsum(
+                    vectors[0][c] ** 2 * eigenvalues[c] ** power for c in range(size)
+                )
+                self.assertLessEqual(
+                    abs(mine - dense), 1e-10 * max(1.0, abs(dense)), msg=trial
+                )
 
 
 class StochasticLogDetTests(unittest.TestCase):
@@ -372,35 +408,40 @@ class HutchinsonAuditTests(unittest.TestCase):
 
 
 class FastCoverageTests(unittest.TestCase):
-    """A small seeded coverage check; the tolerance was written before the run.
+    """A seeded coverage check; the tolerance was written before the run.
 
-    With 16 probes the interval ``estimate +/- 2 SE`` has a nominal coverage
-    near 0.95 for a normal estimate and somewhat less in small samples. The
-    stated tolerance is that the Wilson upper limit of the coverage over 120
-    seeds is at least 0.90: it fails only for a gross shortfall. The full
+    The interval ``estimate +/- 2 SE`` has nominal coverage near 0.95. The
+    rule is that the Wilson upper limit of the coverage is at least 0.92. Power,
+    from the binomial distribution of the number of hits (computed exactly):
+    a true coverage of 0.85 passes with probability 0.5 percent for 400
+    replicates and 9.6 percent for 200; 0.90 passes with 67 and 80 percent
+    (not reliably rejected); 0.94 passes with 99.98 and 99.9 percent. The full
     sweep with the verdicts is ``benchmarks/trace_logdet.py``.
     """
 
-    REPLICATES = 120
-
     def test_hutchinson_coverage_on_the_laplacian(self) -> None:
-        """Coverage of ``tr(L) = 2n`` for ``n = 40``."""
+        """Coverage of ``tr(L) = 2n`` for ``n = 40``, 16 probes, 400 seeds."""
         op = _laplacian(40)
         hits = 0
-        for seed in range(self.REPLICATES):
+        for seed in range(400):
             result = hutchinson_trace(op, probes=16, seed=1000 + seed)
             hits += abs(result.estimate - 80.0) <= 2.0 * result.standard_error
-        self.assertGreaterEqual(_wilson(hits, self.REPLICATES)[1], 0.90)
+        self.assertGreaterEqual(_wilson(hits, 400)[1], 0.92)
 
     def test_logdet_coverage_on_a_low_rank_operator(self) -> None:
-        """Coverage of the closed-form log-determinant with converged quadrature."""
+        """Coverage with an exact quadrature (probe sampling only), 200 seeds.
+
+        Four distinct eigenvalues and eight steps make every per-probe value
+        exact, so this tests the probe standard error and not the truncation;
+        the benchmark shows the truncation failure on the Laplacian.
+        """
         op = _lowrank(60, (10.0, 5.0, 2.0))
         exact = math.log(11.0) + math.log(6.0) + math.log(3.0)
         hits = 0
-        for seed in range(self.REPLICATES):
-            result = stochastic_lanczos_logdet(op, probes=16, steps=8, seed=2000 + seed)
+        for seed in range(200):
+            result = stochastic_lanczos_logdet(op, probes=32, steps=8, seed=2000 + seed)
             hits += abs(result.estimate - exact) <= 2.0 * result.standard_error
-        self.assertGreaterEqual(_wilson(hits, self.REPLICATES)[1], 0.90)
+        self.assertGreaterEqual(_wilson(hits, 200)[1], 0.92)
 
 
 #: Results recorded from the module before the two CG options were added; all
@@ -607,7 +648,7 @@ class ConjugateGradientAuditTests(unittest.TestCase):
         """Residual and forward error obey the condition-number bound."""
         n = 50
         op = _laplacian(n)
-        truth = [math.sin(math.pi * (j + 1) / (n + 1)) for j in range(n)]
+        truth = [(j + 1) * (n - j) / n**2 + 0.1 * math.sin(3.0 * j) for j in range(n)]
         b = list(op.matvec(truth))
         bnorm = math.hypot(*b)
         kappa = _laplacian_eigenvalue(n, n) / _laplacian_eigenvalue(n, 1)
@@ -618,6 +659,9 @@ class ConjugateGradientAuditTests(unittest.TestCase):
             self.assertTrue(result.converged)
             relative = result.true_residual_norm / bnorm
             self.assertLessEqual(relative, tolerance)
+            if tolerance <= 1e-8:
+                # Not an eigenvector: CG needs many iterations.
+                self.assertGreater(result.iterations, 20)
             error = math.hypot(
                 *(a - t for a, t in zip(result.solution, truth, strict=True))
             )
@@ -655,6 +699,9 @@ class ConjugateGradientAuditTests(unittest.TestCase):
         self.assertEqual(result.stop_reason, "stagnation")
         self.assertFalse(result.converged)
         self.assertLess(result.iterations, 2000)
+        # The iterate returned is the best checked one (relative 3.51e-17 at
+        # the earlier check of this recorded run), not the latest.
+        self.assertLess(result.true_residual_norm / math.sqrt(n), 3.6e-17)
         self.assertEqual(result.residual_norm, result.true_residual_norm)
 
     def test_indefinite_operator_is_flagged_and_can_raise(self) -> None:

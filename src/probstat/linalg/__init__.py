@@ -150,7 +150,6 @@ from .dense import (
 from .krylov import (
     KrylovResult,
     LanczosResult,
-    LogDetEstimate,
     RandomizedSVD,
     SpectralNormEstimate,
     TraceEstimate,
@@ -162,7 +161,6 @@ from .krylov import (
     lsqr,
     power_iteration,
     randomized_svd,
-    stochastic_lanczos_logdet,
 )
 from .operators import (
     AdjointTestResult,
@@ -196,6 +194,7 @@ from .operators import (
     weighted_adjoint,
 )
 from .qr import DEFAULT_RANK_TOLERANCE, HouseholderQR, householder_qr
+from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
     DEFAULT_JACOBI_TOLERANCE,
     SingularValueDecomposition,
