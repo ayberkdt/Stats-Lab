@@ -148,9 +148,6 @@ All commands from the repository root with `PYTHONPATH="src;tests"`.
   `mypy --strict` on the module: clean. `python -m pytest
   tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py
-  tests/test_release_evidence.py -q -p no:cacheprovider`: 81 passed, 104
-  subtests passed (146.5 s, before the review fixes; rerun results in the
-  next item). `python -m pytest tests/test_deflated_trace.py
-  tests/test_oracle_registry.py tests/test_trace_logdet.py -q -p
-  no:cacheprovider`: 69 passed, 13 subtests passed (56.2 s, before the review
-  fixes).
+  tests/test_release_evidence.py tests/test_math_reference.py
+  tests/test_oracle_registry.py tests/test_deflated_trace.py -q -p
+  no:cacheprovider`: 133 passed, 7833 subtests passed in 706 s.
