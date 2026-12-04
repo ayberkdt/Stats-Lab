@@ -17,8 +17,12 @@ callbacks and over modules that already exist, not a new operator protocol:
   damped Newton iteration on ``solve``), verifies the residual of what the
   solver returned, and returns the value, the adjoint, the gradient, the
   state residual and the adjoint residual with separate counts of state and
-  adjoint solves. Its cache is keyed on the parameter vector (and on a model
-  version the caller can bump), so a state is never reused for another ``m``
+  adjoint solves. A state is accepted when its residual is small against a
+  backward-error scale (the model's ``residual_scale`` callback, or the
+  residual at the starting guess). Its one-entry cache is keyed on the type
+  and value of each parameter (floats by their bit pattern, so ``0.0`` and
+  ``-0.0`` differ, and so do ``0.5`` and ``Fraction(1, 2)``) and on a model
+  version the caller can bump, so a state is never reused for another ``m``
   [EQ-INV-REDUCED-002].
 * :class:`ForwardMapFunctional` wraps a forward model with ``value`` and
   ``vjp`` (for example :class:`~probstat.inverse.EllipticDiffusion1D`) into a
@@ -28,19 +32,37 @@ callbacks and over modules that already exist, not a new operator protocol:
   discrete objective of the fixed-step RK4 flow.
 * :func:`taylor_test` checks any of them: the remainder
   ``|J(m + h dm) - J(m) - h g'dm|`` has slope two in ``h`` over a window that
-  is reported [EQ-INV-REDUCED-003].
+  is reported; a gradient is declared exact only where the change of ``J`` is
+  resolved above rounding, otherwise the outcome is ``"unresolved"``
+  [EQ-INV-REDUCED-003].
 
-Numbers are passed through unchanged: with callbacks that use
-``fractions.Fraction`` the value and the gradient are exact ``Fraction``
-objects. The discrete adjoint is the transpose of the discrete residual that
-the callbacks implement, including boundary treatment and quadrature
-weights; it is not the discretization of a continuous adjoint equation and
-the two can differ.
+Numbers are passed through unchanged by :class:`ReducedFunctional` (a user
+solver, the built-in Newton iteration, the adjoint and the products): with
+callbacks that use ``fractions.Fraction`` the state, the value and the
+gradient are exact ``Fraction`` objects. The Newton start is the integer zero
+and its damping a division by a power of two; the tolerances are floats and
+enter only comparisons. :class:`ForwardMapFunctional` and
+:class:`Rk4ReducedFunctional` work in ``float``. The discrete adjoint is the
+transpose of the discrete residual that the callbacks implement, including
+boundary treatment and quadrature weights; it is not the discretization of a
+continuous adjoint equation and the two can differ.
 
 Status and limits
     * Inexact state or adjoint solves change the gradient. Both residuals are
       reported and compared with a tolerance; no bound on the gradient error
       is claimed (it needs a stability constant of ``R_u``).
+    * The state residual of a backward-stable solve is of the size
+      ``eps |R_u| |u|``, not ``eps |R(u_start, m)|``. Without a
+      ``residual_scale`` callback the acceptance test uses the second and
+      then refuses exact solves of badly scaled systems (fine meshes);
+      :func:`affine_residual_model` supplies ``|A||u| + |B||m| + |c|``.
+    * :meth:`ReducedFunctional.directional_derivative` shares ``state_solve``
+      and the hand-coded ``R_m`` products with the gradient. It is a
+      consistency check of the transposed against the plain callbacks, not an
+      independent derivative; its own solve is verified by a residual.
+    * The ``adjoint`` field has the sign and meaning of its method: ``p`` with
+      ``R_u' p = -Q_u`` for ``"reduced_adjoint"``, ``lambda_0 = +dQ/dx_0``
+      for ``"rk4_adjoint"``, ``+W'W (G - y)`` for ``"forward_map_vjp"``.
     * A mesh, model or data change behind the callbacks is invisible to the
       cache: set :attr:`ReducedFunctional.model_version` or call
       :meth:`ReducedFunctional.invalidate`.
@@ -49,8 +71,7 @@ Status and limits
 
 References:
     [EQ-INV-REDUCED-001], [EQ-INV-REDUCED-002], [EQ-INV-REDUCED-003],
-    [REF-GRIEWANK-WALTHER-2008, Chapter 3] (classical, not read here),
-    [REF-KAIPIO-SOMERSALO-2007] (classical, not read here).
+    [REF-GRIEWANK-WALTHER-2008, Chapter 3] (classical, not read here).
 
 """
 
@@ -58,9 +79,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
+from probstat.inverse.pde_models import adjoint_gradient
 from probstat.numerics import rk4_adjoint_gradient
 
 Number = Any
@@ -71,6 +93,21 @@ Rows = Sequence[Sequence[Number]]
 
 _EPS = 2.0**-52
 _BACKTRACKS = 12
+
+
+class SingularStateError(ArithmeticError):
+    """Signal that a solve with the state Jacobian ``R_u`` found it singular.
+
+    A ``state_solve`` or ``solve_state`` callback raises this (or any other
+    ``ArithmeticError``, such as ``ZeroDivisionError``) to say that the
+    Jacobian is singular; the functional then reports ``"singular"``. Other
+    exceptions, ``ValueError`` and ``TypeError`` included, are programming or
+    input errors and propagate unchanged.
+
+    References:
+        [EQ-INV-REDUCED-002]. No mathematical equation is evaluated.
+
+    """
 
 
 class StateSolveError(RuntimeError):
@@ -106,9 +143,11 @@ class StateSolveResult:
     Attributes:
         state: The last iterate ``u`` (also when it did not converge).
         residual_norm: ``|R(u, m)|_inf`` recomputed after the solve.
-        residual_scale: ``|R(u_start, m)|_inf`` at the starting guess; the
-            acceptance test is ``residual_norm <= tolerance * residual_scale``
-            or ``residual_norm == 0``.
+        residual_scale: The scale of the acceptance test
+            ``residual_norm <= tolerance * residual_scale`` (or
+            ``residual_norm == 0``): the model's ``residual_scale(u, m)`` at
+            the returned state when the model has one, else
+            ``|R(u_start, m)|_inf`` at the starting guess.
         tolerance: The relative tolerance used.
         iterations: Nonlinear iterations (``0`` for a user solver that does
             not report them).
@@ -175,9 +214,11 @@ class ReducedGradient:
         parameters: The parameter vector ``m``.
         value: ``J(m)``.
         gradient: ``dJ/dm``.
-        adjoint: The adjoint ``p`` with ``R_u' p = -Q_u`` (the initial
-            adjoint ``lambda_0`` for the RK4 wrapper, the weighted residual
-            for the forward-map wrapper).
+        adjoint: The adjoint ``p`` with ``R_u' p = -Q_u`` for
+            ``"reduced_adjoint"``; the initial adjoint ``lambda_0 = +dQ/dx_0``
+            for ``"rk4_adjoint"``; the weighted residual ``+W'W (G - y)`` for
+            ``"forward_map_vjp"``. The sign therefore depends on ``method``
+            (``p = -lambda`` in the convention ``R_u' lambda = Q_u``).
         state: The state ``u(m)`` (final state for the RK4 wrapper, the
             predicted observations for the forward-map wrapper).
         state_residual_norm: ``|R(u, m)|_inf``, or ``None`` where there is
@@ -190,8 +231,11 @@ class ReducedGradient:
         status: ``"converged"`` or the refusal reason (``"stagnation"`` when
             the adjoint residual exceeds its tolerance).
         converged: ``True`` exactly when ``status == "converged"``.
-        cache_hit: Whether the state came from the cache.
-        counts: Counters at the time of the call.
+        cache_hit: Whether the state (or the whole record) came from the
+            cache; ``True`` on a repeated :meth:`ReducedFunctional.gradient`
+            call, which returns the stored record with this field and
+            ``counts`` refreshed.
+        counts: Counters when this record was returned.
         method: ``"reduced_adjoint"``, ``"rk4_adjoint"`` or
             ``"forward_map_vjp"``.
 
@@ -216,15 +260,56 @@ class ReducedGradient:
 
 
 @dataclass(frozen=True, slots=True)
+class DirectionalDerivative:
+    """Directional derivative by the tangent route, with its own residual.
+
+    The tangent ``du`` solves ``R_u du = -R_m dm``; ``value`` is
+    ``Q_u'du + Q_m'dm``. The tangent solve is checked by the residual
+    ``R_u du + R_m dm`` formed with ``state_product`` and
+    ``parameter_product``. This route shares ``state_solve`` and the
+    hand-coded ``R_m`` products with the gradient, so agreement with
+    ``g'dm`` is a consistency check of the transposed against the plain
+    callbacks, not an independent derivative.
+
+    Attributes:
+        parameters: The parameter vector ``m``.
+        direction: ``dm``.
+        value: ``dJ(m)[dm]`` (``nan`` when the tangent solve is singular).
+        tangent: ``du`` (zeros when singular).
+        tangent_residual_norm: ``|R_u du + R_m dm|_inf``, or ``None``.
+        tangent_residual: That norm divided by
+            ``max(|R_u du|_inf, |R_m dm|_inf)`` (the norm itself when both
+            are zero), or ``None``.
+        status: ``"converged"`` or the refusal reason (``"stagnation"`` when
+            the tangent residual exceeds ``adjoint_tolerance``).
+        converged: ``True`` exactly when ``status == "converged"``.
+
+    References:
+        [EQ-INV-REDUCED-001].
+
+    """
+
+    parameters: Vec
+    direction: Vec
+    value: Number
+    tangent: Vec
+    tangent_residual_norm: Number | None
+    tangent_residual: Number | None
+    status: str
+    converged: bool
+
+
+@dataclass(frozen=True, slots=True)
 class ResidualModel:
     """State equation ``R(u, m) = 0`` with its derivative products.
 
     All callbacks receive and return plain sequences. ``state_solve(u, m,
     rhs, transpose)`` returns ``R_u^-1 rhs`` (``R_u'^-1 rhs`` when
     ``transpose`` is true); it may factorize inside or reuse a factorization
-    it keeps. A callback that finds ``R_u`` singular raises an
-    ``ArithmeticError`` or a ``ValueError``; the functional reports
-    ``"singular"`` instead of a number.
+    it keeps. A callback that finds ``R_u`` singular raises
+    :class:`SingularStateError` (or another ``ArithmeticError``); the
+    functional reports ``"singular"`` instead of a number. Any other
+    exception, ``ValueError`` included, propagates.
 
     Attributes:
         state_size: Number of state unknowns.
@@ -233,8 +318,8 @@ class ResidualModel:
         state_solve: ``(u, m, rhs, transpose) -> R_u^-1 rhs`` or the
             transpose solve.
         state_product: ``(u, m, v, transpose) -> R_u v`` or ``R_u' v``;
-            used for the adjoint residual and the tangent check, so the
-            solves are never judged by themselves.
+            used for the adjoint residual and for the residual of the
+            tangent solve, so the solves are never judged by themselves.
         parameter_transpose_product: ``(u, m, p) -> R_m' p`` (length
             ``parameter_size``).
         parameter_product: Optional ``(u, m, dm) -> R_m dm``; needed only
@@ -242,9 +327,16 @@ class ResidualModel:
         solve_state: Optional ``(m, start) -> state`` or a
             :class:`StateSolveResult`; the built-in Newton iteration runs
             when it is ``None``.
-        initial_state: Starting guess (zeros when ``None``). The starting
-            guess is the same for every ``m``, so a result never depends on
-            the order of earlier calls.
+        initial_state: Starting guess (the integer zero vector when
+            ``None``). The starting guess is the same for every ``m``, so a
+            result never depends on the order of earlier calls. Without a
+            ``residual_scale`` the residual there must be finite.
+        residual_scale: Optional ``(u, m) -> s`` with ``s >= 0``: the size of
+            the terms of ``R(u, m)``, for example ``| |A||u| + |B||m| + |c|
+            |_inf`` for ``A u - B m - c``. The state is accepted when
+            ``|R|_inf <= state_tolerance * s``, a normwise backward error,
+            which a backward-stable solve meets however fine the mesh is.
+            Without it the scale is ``|R(u_start, m)|_inf``.
         name: Label for messages.
 
     References:
@@ -265,6 +357,7 @@ class ResidualModel:
     ) = None
     solve_state: Callable[[Vec, Vec], Any] | None = None
     initial_state: Sequence[Number] | None = None
+    residual_scale: Callable[[Vec, Vec], Number] | None = None
     name: str = "residual model"
 
 
@@ -277,6 +370,8 @@ class StateObjective:
         state_gradient: ``Q_u(u, m)`` (length ``state_size``).
         parameter_gradient: ``Q_m(u, m)`` (length ``parameter_size``), or
             ``None`` when ``Q`` does not depend on ``m`` directly.
+        parameter_size: Length of ``m`` that the goal expects, or ``None``;
+            checked against the model by :class:`ReducedFunctional`.
 
     References:
         [EQ-INV-REDUCED-001].
@@ -286,6 +381,7 @@ class StateObjective:
     value: Callable[[Vec, Vec], Number]
     state_gradient: Callable[[Vec, Vec], Sequence[Number]]
     parameter_gradient: Callable[[Vec, Vec], Sequence[Number]] | None = None
+    parameter_size: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -306,9 +402,19 @@ class TaylorTestResult:
         slope: Mean slope over the run, or ``nan`` without a run.
         directional_derivative: ``g'dm``.
         exact: ``True`` when every first-order remainder is at or below its
-            floor (a goal that is affine along the direction).
+            floor while every zeroth-order change ``|J(m + h dm) - J(m)|`` is
+            above it: the goal is affine along the direction to rounding and
+            the change is large enough to show that the slope ``g'dm`` is
+            right.
         tolerance: Allowed deviation of a slope from two.
-        passed: ``exact`` or at least ``min_points`` steps in the window.
+        outcome: ``"exact"``, ``"slope_two"`` (a window of at least
+            ``min_points`` steps), ``"unresolved"`` (every remainder is at or
+            below its floor but the change of ``J`` is not resolved, so a
+            wrong gradient would pass unseen), ``"failed"`` or ``"refused"``
+            (the gradient record is not converged).
+        gradient_converged: The ``converged`` flag of the gradient record
+            (``True`` when the record has none).
+        passed: ``outcome`` is ``"exact"`` or ``"slope_two"``.
 
     References:
         [EQ-INV-REDUCED-003].
@@ -326,6 +432,8 @@ class TaylorTestResult:
     directional_derivative: float
     exact: bool
     tolerance: float
+    outcome: str
+    gradient_converged: bool
     passed: bool
 
 
@@ -427,7 +535,9 @@ class _DenseLU:
 
     The arithmetic is plain Python, so ``Fraction`` entries give exact
     solves. A float matrix is refused as singular when a pivot is at most
-    ``1e-14`` times the largest entry; an exact matrix only at a zero pivot.
+    ``1e-14`` times the largest entry of its own (original) row, so a badly
+    scaled but well-posed matrix such as ``diag(1, 1e-15)`` is solved; an
+    exact matrix is refused only at a zero pivot.
 
     References:
         [EQ-INV-REDUCED-001].
@@ -453,15 +563,16 @@ class _DenseLU:
         if n == 0 or any(len(r) != n for r in a):
             raise ValueError("a dense state matrix must be square and non-empty")
         inexact = any(isinstance(v, float) for r in a for v in r)
-        floor = 1e-14 * float(_sup([v for r in a for v in r])) if inexact else 0
+        floors = [1e-14 * float(_sup(r)) if inexact else 0 for r in a]
         perm = list(range(n))
         for k in range(n):
             pivot_row = max(range(k, n), key=lambda i: abs(a[i][k]))
-            if abs(a[pivot_row][k]) <= floor:
+            if abs(a[pivot_row][k]) <= floors[pivot_row]:
                 raise ZeroDivisionError("the state matrix is singular")
             if pivot_row != k:
                 a[k], a[pivot_row] = a[pivot_row], a[k]
                 perm[k], perm[pivot_row] = perm[pivot_row], perm[k]
+                floors[k], floors[pivot_row] = floors[pivot_row], floors[k]
             for i in range(k + 1, n):
                 a[i][k] = a[i][k] / a[k][k]
                 factor = a[i][k]
@@ -589,12 +700,29 @@ def _operator(value: Any) -> Any:
     return _RowsOperator(value)
 
 
+def _term_sizes(op: Any, absolute: Any, vector: Sequence[Number]) -> list[Number]:
+    """Return ``|M||v|``, or ``|M v|`` without the entrywise ``|M|``.
+
+    References:
+        [EQ-INV-REDUCED-002]. No mathematical equation is evaluated.
+
+    """
+    if absolute is not None:
+        return list(absolute.matvec([abs(x) for x in vector]))
+    if isinstance(op, _RowsOperator):
+        mags = [abs(v) for v in vector]
+        return [_dot([abs(x) for x in row], mags) for row in op.rows]
+    return [abs(x) for x in op.matvec(vector)]
+
+
 def affine_residual_model(
     a: Any,
     b: Any,
     *,
     constant: Sequence[Number] | None = None,
     solver: Any = None,
+    absolute_a: Any = None,
+    absolute_b: Any = None,
 ) -> ResidualModel:
     """Return the model of ``R(u, m) = A u - B m - c``.
 
@@ -613,10 +741,20 @@ def affine_residual_model(
             required when ``a`` is not dense rows. With dense rows it
             defaults to an exact-arithmetic-friendly LU factorization made
             once.
+        absolute_a: Optional operator with the entrywise absolute values
+            ``|A|`` (same shape, ``matvec``), used only for the backward-error
+            scale ``|A||u|`` of an operator ``A``.
+        absolute_b: The same for ``|B|``.
 
     Returns:
         A :class:`ResidualModel`; its ``solve_state`` performs the single
-        solve, so ``Fraction`` inputs give exact states.
+        solve, so ``Fraction`` inputs give exact states. Its
+        ``residual_scale`` is ``| |A||u| + |B||m| + |c| |_inf`` for dense
+        rows (absolute row sums) and for an operator given together with its
+        ``absolute_a`` / ``absolute_b``; for an operator without one it is
+        ``|A u|_inf + |B m|_inf + |c|_inf``, which can be far smaller than
+        the first (a second-difference matrix on a fine mesh) and then
+        refuses exact solves.
 
     Raises:
         ValueError: If shapes disagree, ``A`` is not square, or no solver is
@@ -628,8 +766,14 @@ def affine_residual_model(
 
     """
     op_a, op_b = _operator(a), _operator(b)
+    abs_a = None if absolute_a is None else _operator(absolute_a)
+    abs_b = None if absolute_b is None else _operator(absolute_b)
     n, n2 = op_a.shape
     nb, p = op_b.shape
+    if (abs_a is not None and abs_a.shape != (n, n2)) or (
+        abs_b is not None and abs_b.shape != (nb, p)
+    ):
+        raise ValueError("absolute_a and absolute_b must have the shape of A and B")
     if n != n2:
         raise ValueError("A must be square")
     if nb != n:
@@ -693,6 +837,18 @@ def affine_residual_model(
         """
         return [-x for x in op_b.matvec(dm)]
 
+    def residual_scale(u: Vec, m: Vec) -> Number:
+        """Return the size of the terms of ``A u - B m - c``.
+
+        References:
+            [EQ-INV-REDUCED-001].
+
+        """
+        terms = zip(
+            _term_sizes(op_a, abs_a, u), _term_sizes(op_b, abs_b, m), c, strict=True
+        )
+        return max((x + y + abs(z) for x, y, z in terms), default=0)
+
     def solve_state(m: Vec, start: Vec) -> Sequence[Number]:
         """Return ``A^-1 (B m + c)``.
 
@@ -712,6 +868,7 @@ def affine_residual_model(
         parameter_transpose_product=parameter_transpose_product,
         parameter_product=parameter_product,
         solve_state=solve_state,
+        residual_scale=residual_scale,
         name="affine residual model",
     )
 
@@ -724,6 +881,7 @@ def misfit_objective(
     prior_mean: Sequence[Number] | None = None,
     prior_weights: Sequence[Number] | None = None,
     prior_scale: Number = 1,
+    parameter_size: int | None = None,
 ) -> StateObjective:
     """Return ``Q = 1/2 (C u - y)' W (C u - y) + (s/2) (m - m0)' P (m - m0)``.
 
@@ -739,16 +897,21 @@ def misfit_objective(
         weights: Positive ``W`` entries (ones if ``None``).
         prior_mean: ``m0``; with ``None`` there is no prior term.
         prior_weights: Positive ``P`` entries (ones if ``None``).
-        prior_scale: The factor ``s >= 0``.
+        prior_scale: The factor ``s >= 0`` (finite).
+        parameter_size: Optional length of ``m``; with a prior it defaults to
+            the length of ``prior_mean``. :class:`ReducedFunctional` checks it
+            against the model.
 
     Returns:
         A :class:`StateObjective`.
 
     Raises:
-        ValueError: If a length disagrees or a weight is not positive.
+        ValueError: If a length disagrees, a weight is not positive, or an
+            entry of the prior or ``prior_scale`` is not finite.
 
     References:
-        [EQ-INV-REDUCED-001], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-REDUCED-001]. The weighted least-squares goal is the
+        definition used here.
 
     """
     op = _operator(observation)
@@ -757,14 +920,29 @@ def misfit_objective(
     w = (1,) * k if weights is None else _check_vector("weights", weights, k)
     if any(v <= 0 for v in w):
         raise ValueError("weights must be positive")
-    m0 = None if prior_mean is None else tuple(prior_mean)
+    if isinstance(prior_scale, bool) or not hasattr(prior_scale, "__float__"):
+        raise TypeError("prior_scale must be a real number")
+    if not math.isfinite(prior_scale) or prior_scale < 0:
+        raise ValueError("prior_scale must be finite and non-negative")
+    if prior_mean is None and prior_weights is not None:
+        raise ValueError("prior_weights needs a prior_mean")
+    m0 = (
+        None
+        if prior_mean is None
+        else _check_vector("prior_mean", prior_mean, len(prior_mean))
+    )
     pw = None
     if m0 is not None:
-        pw = (1,) * len(m0) if prior_weights is None else tuple(prior_weights)
-        if len(pw) != len(m0) or any(v <= 0 for v in pw):
-            raise ValueError("prior_weights must be positive and match prior_mean")
-        if prior_scale < 0:
-            raise ValueError("prior_scale must be non-negative")
+        pw = (
+            (1,) * len(m0)
+            if prior_weights is None
+            else _check_vector("prior_weights", prior_weights, len(m0))
+        )
+        if any(v <= 0 for v in pw):
+            raise ValueError("prior_weights must be positive")
+        if parameter_size is not None and parameter_size != len(m0):
+            raise ValueError("parameter_size must match the length of prior_mean")
+        parameter_size = len(m0)
 
     def residual(u: Vec) -> list[Number]:
         """Return ``C u - y``.
@@ -820,12 +998,27 @@ def misfit_objective(
                 for pi, mi, m0i in zip(pw_fixed, m, m0_fixed, strict=True)
             ]
 
-    return StateObjective(value, state_gradient, parameter_gradient)
+    return StateObjective(value, state_gradient, parameter_gradient, parameter_size)
 
 
 # ---------------------------------------------------------------------------
 # The reduced functional
 # ---------------------------------------------------------------------------
+
+
+def _cache_key(point: Vec, version: int) -> tuple[Any, ...]:
+    """Return the cache key of ``point``: type and value, floats by bit pattern.
+
+    Equal values of different types (``0.5`` and ``Fraction(1, 2)``) and the
+    two signed zeros give different keys, so a record is only reused for the
+    parameters it was computed at.
+
+    References:
+        [EQ-INV-REDUCED-002]. No mathematical equation is evaluated.
+
+    """
+    items = tuple((type(v), v.hex() if isinstance(v, float) else v) for v in point)
+    return (items, version)
 
 
 class _Entry:
@@ -838,7 +1031,7 @@ class _Entry:
 
     __slots__ = ("gradient", "key", "result")
 
-    def __init__(self, key: tuple[Vec, int], result: StateSolveResult) -> None:
+    def __init__(self, key: tuple[Any, ...], result: StateSolveResult) -> None:
         """Store the key and the state result.
 
         References:
@@ -856,10 +1049,15 @@ class ReducedFunctional:
     The state solver is the model's ``solve_state`` or a damped Newton
     iteration on ``state_solve``; either way the residual ``R(u, m)`` of the
     returned state is recomputed here and the result is accepted only if
-    ``|R|_inf <= state_tolerance |R(u_start, m)|_inf``. The adjoint is
-    accepted only if its scaled residual is at most ``adjoint_tolerance``.
-    The cache holds one entry, keyed on the exact parameter vector and
-    :attr:`model_version`; a request for any other ``m`` solves again
+    ``|R|_inf <= state_tolerance * S``, where ``S`` is the model's
+    ``residual_scale(u, m)`` (a backward-error scale) or, without one,
+    ``|R(u_start, m)|_inf``; a start residual that is not finite is refused as
+    ``"nonfinite"`` (give an ``initial_state`` or a ``residual_scale``). The
+    adjoint is accepted only if its scaled residual is at most
+    ``adjoint_tolerance``. The cache holds one entry, keyed on the type and
+    value of each parameter (floats by their bit pattern) and
+    :attr:`model_version`; a request for any other ``m``, including the same
+    value in another number type or ``-0.0`` for ``0.0``, solves again
     ([EQ-INV-REDUCED-002]).
 
     Attributes:
@@ -895,7 +1093,7 @@ class ReducedFunctional:
             max_newton_iterations: Newton limit, an integer ``>= 1``.
 
         Raises:
-            ValueError: On a bad tolerance, limit or model size.
+            ValueError: On a bad tolerance, limit, or model or goal size.
             TypeError: If the model or objective has the wrong type.
 
         References:
@@ -918,6 +1116,11 @@ class ReducedFunctional:
             or max_newton_iterations < 1
         ):
             raise ValueError("max_newton_iterations must be an integer >= 1")
+        if (
+            objective.parameter_size is not None
+            and objective.parameter_size != model.parameter_size
+        ):
+            raise ValueError("the objective and the model disagree on parameter_size")
         self.model = model
         self.objective = objective
         self.state_tolerance = float(state_tolerance)
@@ -961,15 +1164,42 @@ class ReducedFunctional:
     def _residual(self, u: Vec, m: Vec) -> Vec:
         """Return ``R(u, m)`` as a tuple and count the call.
 
+        An ``ArithmeticError`` of the callback (division by zero at ``u``)
+        gives a vector of ``nan``, which every caller reports as
+        ``"nonfinite"``.
+
         References:
             [EQ-INV-REDUCED-001].
 
         """
         self._counts["residual_evaluations"] += 1
-        out = self.model.residual(u, m)
+        try:
+            out = self.model.residual(u, m)
+        except ArithmeticError:
+            return (math.nan,) * self.model.state_size
         if len(out) != self.model.state_size:
             raise ValueError("the residual callback returned a wrong length")
         return tuple(out)
+
+    def _scale(self, u: Vec, m: Vec, start_norm: Number) -> Number:
+        """Return the scale of the acceptance test at ``u``.
+
+        References:
+            [EQ-INV-REDUCED-002]. No mathematical equation is evaluated.
+
+        """
+        callback = self.model.residual_scale
+        if callback is None:
+            return start_norm
+        value = callback(u, m)
+        if (
+            isinstance(value, bool)
+            or not hasattr(value, "__float__")
+            or not math.isfinite(value)
+            or value < 0
+        ):
+            raise ValueError("residual_scale must return a finite number >= 0")
+        return value
 
     def _newton(self, m: Vec, start: Vec) -> StateSolveResult:
         """Run the damped Newton iteration ``u <- u - t R_u^-1 R``.
@@ -982,11 +1212,13 @@ class ReducedFunctional:
         u = start
         r = self._residual(u, m)
         rn = _sup(r)
+        start_norm = rn
         scale = rn
         linear = 0
         if not _finite(r):
             return _result(u, rn, scale, tol, 0, 0, "nonfinite")
         for it in range(self.max_newton_iterations + 1):
+            scale = self._scale(u, m, start_norm)
             if rn == 0 or rn <= tol * scale:
                 return _result(u, rn, scale, tol, it, linear, "converged")
             if it == self.max_newton_iterations:
@@ -995,20 +1227,20 @@ class ReducedFunctional:
                 self._counts["state_linear_solves"] += 1
                 linear += 1
                 step = tuple(model.state_solve(u, m, r, False))
-            except (ArithmeticError, ValueError):
+            except ArithmeticError:
                 return _result(u, rn, scale, tol, it, linear, "singular")
             if len(step) != len(u) or not _finite(step):
                 return _result(u, rn, scale, tol, it, linear, "nonfinite")
-            damping: Number = 1.0
             accepted = False
-            for _ in range(_BACKTRACKS):
-                trial = tuple(x - damping * s for x, s in zip(u, step, strict=True))
+            for k in range(_BACKTRACKS):
+                # Division by 2**k keeps a Fraction step exact; for a float
+                # it is the same operation as a multiplication by 2**-k.
+                trial = tuple(x - s / 2**k for x, s in zip(u, step, strict=True))
                 rt = self._residual(trial, m)
                 rtn = _sup(rt)
-                if _finite(rt) and rtn < (1.0 - 1e-4 * float(damping)) * rn:
+                if _finite(rt) and rtn < (1.0 - 1e-4 * 2.0**-k) * rn:
                     u, r, rn, accepted = trial, rt, rtn, True
                     break
-                damping = damping / 2
             if not accepted:
                 return _result(u, rn, scale, tol, it, linear, "stagnation")
         return _result(u, rn, scale, tol, 0, linear, "max_iterations")
@@ -1023,18 +1255,24 @@ class ReducedFunctional:
         model, tol = self.model, self.state_tolerance
         n = model.state_size
         start: Vec = (
-            (0.0,) * n
+            (0,) * n
             if model.initial_state is None
             else _check_vector("initial_state", model.initial_state, n)
         )
         self._counts["state_solves"] += 1
         if model.solve_state is None:
             return self._newton(m, start)
-        scale = _sup(self._residual(start, m))
+        r0 = self._residual(start, m)
+        start_norm = _sup(r0)
+        if model.residual_scale is None and not _finite(r0):
+            # The relative test would accept any finite residual against an
+            # infinite scale; refuse instead of judging the solver.
+            return _result(start, start_norm, start_norm, tol, 0, 0, "nonfinite")
         try:
             out = model.solve_state(m, start)
-        except (ArithmeticError, ValueError):
-            return _result(start, scale, scale, tol, 0, 0, "singular")
+        except ArithmeticError:
+            return _result(start, start_norm, start_norm, tol, 0, 0, "singular")
+        scale = start_norm
         claimed = out.status if isinstance(out, StateSolveResult) else "converged"
         raw = out.state if isinstance(out, StateSolveResult) else out
         u = tuple(raw)
@@ -1043,6 +1281,7 @@ class ReducedFunctional:
             return _result(start, scale, scale, tol, iterations, 0, "nonfinite")
         r = self._residual(u, m)
         rn = _sup(r)
+        scale = self._scale(u, m, start_norm)
         if not _finite(r):
             status = "nonfinite"
         elif claimed != "converged":
@@ -1061,7 +1300,7 @@ class ReducedFunctional:
 
         """
         point = _check_vector("m", m, self.model.parameter_size)
-        key = (point, self.model_version)
+        key = _cache_key(point, self.model_version)
         entry = self._entry
         if entry is not None and entry.key == key:
             self._counts["cache_hits"] += 1
@@ -1158,7 +1397,7 @@ class ReducedFunctional:
         """
         entry, point, hit = self._converged_entry(m)
         if entry.gradient is not None:
-            return entry.gradient
+            return replace(entry.gradient, cache_hit=True, counts=self.counts)
         model, goal = self.model, self.objective
         u = entry.result.state
         n, p_size = model.state_size, model.parameter_size
@@ -1180,7 +1419,7 @@ class ReducedFunctional:
         try:
             self._counts["adjoint_solves"] += 1
             adjoint = tuple(model.state_solve(u, point, [-x for x in q_u], True))
-        except (ArithmeticError, ValueError):
+        except ArithmeticError:
             status = "singular"
         if status == "converged":
             if len(adjoint) != n or not _finite(adjoint) or not math.isfinite(value):
@@ -1216,25 +1455,29 @@ class ReducedFunctional:
 
     def directional_derivative(
         self, m: Sequence[Number], direction: Sequence[Number]
-    ) -> Number:
-        """Return ``dJ(m)[dm]`` by the tangent route.
+    ) -> DirectionalDerivative:
+        """Return ``dJ(m)[dm]`` by the tangent route, with its residual.
 
-        Solves ``R_u du = -R_m dm`` and returns ``Q_u'du + Q_m'dm``. It uses
-        the products of the model, not the adjoint, so it is an independent
-        check of :meth:`gradient`: ``g'dm`` and this value agree.
+        Solves ``R_u du = -R_m dm`` and forms ``Q_u'du + Q_m'dm``. The tangent
+        solve is verified like the others: ``R_u du + R_m dm`` is formed with
+        ``state_product`` and ``parameter_product`` and its scaled norm must
+        be at most ``adjoint_tolerance``. The route shares ``state_solve`` and
+        the hand-coded ``R_m`` products with :meth:`gradient`, so agreement of
+        ``value`` with ``g'dm`` is a consistency check of the transposed
+        against the plain callbacks, not an independent derivative.
 
         Args:
             m: Parameter vector.
             direction: ``dm``.
 
         Returns:
-            The directional derivative.
+            A :class:`DirectionalDerivative`; a singular or unverified
+            tangent solve is flagged by ``status`` and ``converged``.
 
         Raises:
             StateSolveError: If the state solve is not converged.
             ValueError: If the model has no ``parameter_product`` or an
                 argument is invalid.
-            ArithmeticError: If the tangent solve is singular.
 
         References:
             [EQ-INV-REDUCED-001].
@@ -1246,15 +1489,42 @@ class ReducedFunctional:
         entry, point, _ = self._converged_entry(m)
         dm = _check_vector("direction", direction, model.parameter_size)
         u = entry.result.state
-        rhs = [-x for x in model.parameter_product(u, point, dm)]
+        n = model.state_size
+        r_m_dm = tuple(model.parameter_product(u, point, dm))
         self._counts["tangent_solves"] += 1
         self._counts["state_linear_solves"] += 1
-        du = model.state_solve(u, point, rhs, False)
-        q_u = goal.state_gradient(u, point)
-        total = _dot(q_u, du)
-        if goal.parameter_gradient is not None:
-            total = total + _dot(goal.parameter_gradient(u, point), dm)
-        return total
+        status = "converged"
+        du: Vec = (0,) * n
+        try:
+            du = tuple(model.state_solve(u, point, [-x for x in r_m_dm], False))
+        except ArithmeticError:
+            status = "singular"
+        norm: Number | None = None
+        scaled: Number | None = None
+        total: Number = math.nan
+        if status == "converged" and (len(du) != n or not _finite(du)):
+            status = "nonfinite"
+        if status == "converged":
+            r_u_du = tuple(model.state_product(u, point, du, False))
+            defect = [a + b for a, b in zip(r_u_du, r_m_dm, strict=True)]
+            norm = _sup(defect)
+            size = max(_sup(r_u_du), _sup(r_m_dm))
+            scaled = norm if size == 0 else norm / size
+            if not _finite(defect) or scaled > self.adjoint_tolerance:
+                status = "stagnation"
+            total = _dot(goal.state_gradient(u, point), du)
+            if goal.parameter_gradient is not None:
+                total = total + _dot(goal.parameter_gradient(u, point), dm)
+        return DirectionalDerivative(
+            parameters=point,
+            direction=dm,
+            value=total,
+            tangent=du,
+            tangent_residual_norm=norm,
+            tangent_residual=scaled,
+            status=status,
+            converged=status == "converged",
+        )
 
 
 def _result(
@@ -1273,7 +1543,7 @@ def _result(
 
     """
     reasons = {
-        "converged": "state residual reached the relative tolerance",
+        "converged": "state residual reached the backward-error tolerance",
         "max_iterations": "iteration limit reached before the tolerance",
         "stagnation": "no step reduced the state residual",
         "nonfinite": "a residual, step or state was not finite",
@@ -1298,6 +1568,45 @@ def _result(
 # ---------------------------------------------------------------------------
 
 
+class _Recorder:
+    """Forward model that remembers the last predicted observations (internal).
+
+    References:
+        [EQ-INV-PDE-008]. No mathematical equation is evaluated.
+
+    """
+
+    def __init__(self, model: Any) -> None:
+        """Wrap ``model``.
+
+        References:
+            [EQ-INV-PDE-008]. No mathematical equation is evaluated.
+
+        """
+        self._model = model
+        self.output_dimension = model.output_dimension
+        self.predicted: tuple[float, ...] = ()
+
+    def value(self, x: Sequence[float]) -> tuple[float, ...]:
+        """Return and remember ``G(x)``.
+
+        References:
+            [EQ-INV-PDE-008].
+
+        """
+        self.predicted = tuple(self._model.value(x))
+        return self.predicted
+
+    def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
+        """Return the model's ``G'(x)' w``.
+
+        References:
+            [EQ-INV-PDE-008].
+
+        """
+        return tuple(self._model.vjp(x, w))
+
+
 class ForwardMapFunctional:
     """Least-squares functional over a forward model with ``value`` and ``vjp``.
 
@@ -1306,8 +1615,10 @@ class ForwardMapFunctional:
     ``output_dimension``, ``value(x)`` and ``vjp(x, w)`` such as
     :class:`~probstat.inverse.EllipticDiffusion1D`; its tangent and adjoint
     solves are the model's own, this class adds the cache, the counts and the
-    common interface of :func:`taylor_test`. The gradient is
-    ``G'(x)' W'W (G - y) + a (x - x0)``.
+    common interface of :func:`taylor_test`. The misfit and its gradient
+    ``G'(x)' W'W (G - y)`` are those of
+    :func:`probstat.inverse.pde_models.adjoint_gradient`; this class adds the
+    term ``a (x - x0)``.
 
     Attributes:
         model: The forward model.
@@ -1362,7 +1673,7 @@ class ForwardMapFunctional:
         self.regularization = float(regularization)
         self.reference = None if reference is None else tuple(reference)
         self.model_version = 0
-        self._entry: tuple[tuple[Vec, int], ReducedGradient] | None = None
+        self._entry: tuple[tuple[Any, ...], ReducedGradient] | None = None
         self._counts = dict.fromkeys(ReducedFunctionalCounts.__slots__, 0)
 
     @property
@@ -1392,26 +1703,24 @@ class ForwardMapFunctional:
 
         """
         x = _check_vector("m", m, int(self.model.input_dimension))
-        key = (x, self.model_version)
+        key = _cache_key(x, self.model_version)
         if self._entry is not None and self._entry[0] == key:
             self._counts["cache_hits"] += 1
-            return self._entry[1]
+            return replace(self._entry[1], cache_hit=True, counts=self.counts)
         self._counts["cache_misses"] += 1
         self._counts["state_solves"] += 1
-        predicted = tuple(self.model.value(x))
-        residual = [g - d for g, d in zip(predicted, self.data, strict=True)]
-        misfit = math.fsum(
-            (r / s) ** 2 for r, s in zip(residual, self.sigma, strict=True)
-        )
+        recorder = _Recorder(self.model)
+        # One forward and one adjoint solve of the existing building block.
+        base = adjoint_gradient(recorder, x, self.data, self.sigma)
+        predicted = recorder.predicted
         ref = self.reference if self.reference is not None else (0.0,) * len(x)
         prior = math.fsum((a - b) ** 2 for a, b in zip(x, ref, strict=True))
-        value = 0.5 * misfit + 0.5 * self.regularization * prior
-        weighted = [r / (s * s) for r, s in zip(residual, self.sigma, strict=True)]
+        value = base.objective + 0.5 * self.regularization * prior
+        weighted = [r / (s * s) for r, s in zip(base.residual, self.sigma, strict=True)]
         self._counts["adjoint_solves"] += 1
-        pulled = self.model.vjp(x, weighted)
         grad = tuple(
             g + self.regularization * (a - b)
-            for g, a, b in zip(pulled, x, ref, strict=True)
+            for g, a, b in zip(base.gradient, x, ref, strict=True)
         )
         ok = math.isfinite(value) and _finite(grad)
         self._counts["objective_evaluations"] += 1
@@ -1521,6 +1830,10 @@ class Rk4ReducedFunctional:
     ) -> None:
         """Store the problem; every argument is validated by the sweep.
 
+        The initial state, the observations, their weights and a constant
+        initial sensitivity are copied here, so a later change of the
+        caller's lists cannot make a cached record disagree with the problem.
+
         Args:
             rhs: ``f(t, x, theta)``.
             y0: Initial state, or a callable of ``theta``.
@@ -1548,9 +1861,15 @@ class Rk4ReducedFunctional:
             "t0": t0,
             "terminal_cost": terminal_cost,
             "running_cost": running_cost,
-            "observations": observations,
+            "observations": (
+                None
+                if observations is None
+                else {k: tuple(v) for k, v in observations.items()}
+            ),
             "observation_map": observation_map,
-            "observation_weights": observation_weights,
+            "observation_weights": (
+                None if observation_weights is None else tuple(observation_weights)
+            ),
             "vjp_y": vjp_y,
             "vjp_theta": vjp_theta,
             "checkpoint_interval": checkpoint_interval,
@@ -1558,10 +1877,14 @@ class Rk4ReducedFunctional:
         self.rhs = rhs
         self.step = step
         self.steps = steps
-        self._y0 = y0
-        self._sensitivity = initial_sensitivity
+        self._y0 = y0 if callable(y0) else tuple(y0)
+        self._sensitivity = (
+            initial_sensitivity
+            if initial_sensitivity is None or callable(initial_sensitivity)
+            else tuple(tuple(row) for row in initial_sensitivity)
+        )
         self.model_version = 0
-        self._entry: tuple[tuple[Vec, int], ReducedGradient] | None = None
+        self._entry: tuple[tuple[Any, ...], ReducedGradient] | None = None
         self._counts = dict.fromkeys(ReducedFunctionalCounts.__slots__, 0)
         self.rhs_evaluations = 0
         self.vjp_evaluations = 0
@@ -1596,10 +1919,10 @@ class Rk4ReducedFunctional:
 
         """
         point = _check_vector("theta", theta, len(theta))
-        key = (point, self.model_version)
+        key = _cache_key(point, self.model_version)
         if self._entry is not None and self._entry[0] == key:
             self._counts["cache_hits"] += 1
-            return self._entry[1]
+            return replace(self._entry[1], cache_hit=True, counts=self.counts)
         self._counts["cache_misses"] += 1
         y0 = self._y0(point) if callable(self._y0) else self._y0
         sens = (
@@ -1697,6 +2020,13 @@ def taylor_test(
     consecutive slopes ``log2(R1_j / R1_(j+1))`` within ``tolerance`` of two
     is the reported window; a wrong gradient shows slope one.
 
+    If every ``R1`` is at or below its floor the outcome is ``"exact"`` only
+    when every ``R0`` is above its floor (the change of ``J`` is resolved, so
+    ``g'dm`` is confirmed); otherwise it is ``"unresolved"`` and the test does
+    not pass, because a wrong gradient would look the same (a goal of size
+    ``1e16`` hides every change of size one). A gradient record that is not
+    converged gives ``"refused"``.
+
     Args:
         functional: Object with ``value(m)`` and ``gradient(m)`` returning
             a record with ``gradient``.
@@ -1708,7 +2038,8 @@ def taylor_test(
         min_points: Steps the window must hold to pass (``>= 3``).
 
     Returns:
-        A :class:`TaylorTestResult`; ``passed`` is the verdict.
+        A :class:`TaylorTestResult`; ``passed`` is the verdict and
+        ``outcome`` says why.
 
     Raises:
         ValueError: If ``direction`` is zero or an option is invalid.
@@ -1735,7 +2066,9 @@ def taylor_test(
     ):
         raise ValueError("min_points must be an integer >= 3")
     j0 = float(functional.value(base))
-    g = functional.gradient(base).gradient
+    record = functional.gradient(base)
+    g = record.gradient
+    gradient_converged = bool(getattr(record, "converged", True))
     slope0 = float(_dot(g, dm))
     steps = tuple(step * 2.0**-j for j in range(levels))
     zeroth, first, floors = [], [], []
@@ -1749,7 +2082,9 @@ def taylor_test(
     for j in range(levels - 1):
         usable = first[j] > floors[j] and first[j + 1] > floors[j + 1]
         slopes.append(math.log2(first[j] / first[j + 1]) if usable else math.nan)
-    exact = all(r <= f for r, f in zip(first, floors, strict=True))
+    below = all(r <= f for r, f in zip(first, floors, strict=True))
+    resolved = all(z > f for z, f in zip(zeroth, floors, strict=True))
+    exact = below and resolved
     best_start, best_len = 0, 0
     run_start = 0
     for j in range(levels):
@@ -1767,6 +2102,16 @@ def taylor_test(
         mean_slope = math.fsum(slopes[best_start : best_start + best_len - 1]) / (
             best_len - 1
         )
+    if not gradient_converged:
+        outcome = "refused"
+    elif exact:
+        outcome = "exact"
+    elif below:
+        outcome = "unresolved"
+    elif best_len >= min_points:
+        outcome = "slope_two"
+    else:
+        outcome = "failed"
     return TaylorTestResult(
         steps=steps,
         zeroth=tuple(zeroth),
@@ -1779,17 +2124,21 @@ def taylor_test(
         directional_derivative=slope0,
         exact=exact,
         tolerance=float(tolerance),
-        passed=exact or best_len >= min_points,
+        outcome=outcome,
+        gradient_converged=gradient_converged,
+        passed=outcome in ("exact", "slope_two"),
     )
 
 
 __all__ = [
+    "DirectionalDerivative",
     "ForwardMapFunctional",
     "ReducedFunctional",
     "ReducedFunctionalCounts",
     "ReducedGradient",
     "ResidualModel",
     "Rk4ReducedFunctional",
+    "SingularStateError",
     "StateObjective",
     "StateSolveError",
     "StateSolveResult",

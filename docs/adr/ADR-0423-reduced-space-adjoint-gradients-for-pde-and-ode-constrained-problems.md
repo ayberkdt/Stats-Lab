@@ -45,15 +45,26 @@ names exported from `probstat.inverse`).
    transpose)`, `state_product` (needed so the adjoint residual is computed
    from a product, not from the solver that produced the adjoint),
    `parameter_transpose_product`, optional `parameter_product` (tangent
-   route), optional `solve_state` and `initial_state`. `affine_residual_model`
-   builds `A u - B m - c` from dense rows or operators; its dense LU uses plain
-   arithmetic, so `Fraction` inputs give exact states.
+   route), optional `solve_state`, `initial_state` and `residual_scale`.
+   `affine_residual_model` builds `A u - B m - c` from dense rows or
+   operators; its dense LU uses plain arithmetic and a pivot floor relative to
+   the pivot row, so `Fraction` inputs give exact states and `diag(1, 1e-15)`
+   is solved. Its `residual_scale` is `| |A||u| + |B||m| + |c| |_inf`, exact
+   for dense rows and for an operator given with its entrywise `|A|`
+   (`absolute_a`), and `|A u| + |B m| + |c|` for an operator without it.
    `misfit_objective` builds `1/2 (Cu - y)' W (Cu - y) + (s/2)(m - m0)' P
    (m - m0)` with its partial gradients (the direct dependence on `m`).
 3. **`ReducedFunctional`** (EQ-INV-REDUCED-002). The state comes from the
    model's solver or a damped Newton iteration; the residual of whatever was
-   returned is recomputed and accepted if `|R|_inf <= tol |R(u_0, m)|_inf`
-   (`u_0` the fixed start). Statuses: `converged`, `max_iterations`,
+   returned is recomputed and accepted if `|R|_inf <= tol S`, with `S` the
+   model's `residual_scale(u, m)` (a normwise backward-error scale: a
+   backward-stable solve leaves `eps |R_u||u|`, which grows like `n^2` for a
+   second-difference matrix and made the relative test refuse exact solves at
+   `n = 2047`) or, without one, `S = |R(u_0, m)|_inf` at the fixed start. A
+   start residual that is not finite gives `nonfinite` (it used to make the
+   test vacuous). The Newton iteration starts from the integer zero and
+   halves its step by division by `2^k`, so `Fraction` data stay exact.
+   Statuses: `converged`, `max_iterations`,
    `stagnation`, `nonfinite`, `singular`; a user `StateSolveResult` whose status
    is not `converged` stays that status. `value` and `gradient` raise
    `StateSolveError` (carrying the result) for an unconverged state; the
@@ -61,9 +72,16 @@ names exported from `probstat.inverse`).
    the adjoint solve fails or its scaled residual exceeds the tolerance.
    Counts: state solves, Newton linear solves, adjoint solves, tangent
    solves, residual and goal evaluations, cache hits and misses. The cache has
-   one entry keyed on the exact parameter vector and `model_version`.
-   `directional_derivative` is the tangent route, an independent check of the
-   adjoint.
+   one entry keyed on the type and value of each parameter (floats by
+   `float.hex`, so `0.0` and `-0.0` differ, as do `0.5` and `Fraction(1, 2)`)
+   and `model_version`; a repeated `gradient` returns the stored record with
+   `cache_hit = True` and the current counts. `directional_derivative` is
+   the tangent route and returns a `DirectionalDerivative` record: it solves
+   `R_u du = -R_m dm`, verifies the solve by `|R_u du + R_m dm|` and flags a
+   residual above the adjoint tolerance. It shares the solver and the
+   hand-coded `R_m` products with the gradient, so it is a consistency check
+   of the transposed against the plain callbacks, not an independent
+   derivative.
 4. **Adapters.** `ForwardMapFunctional(model, data, noise, regularization,
    reference)` over any forward model with `value`/`vjp`;
    `Rk4ReducedFunctional` over `rk4_adjoint_gradient` (the gradient of the
@@ -72,8 +90,12 @@ names exported from `probstat.inverse`).
    in the counts).
 5. **`taylor_test`** (EQ-INV-REDUCED-003): steps `h_0 2^-j`, remainders
    `R0`, `R1`, rounding floors, slopes, the longest run of slopes within a
-   tolerance of two (reported as the window with its mean slope), an `exact`
-   flag for a goal that is affine along the direction.
+   tolerance of two (reported as the window with its mean slope) and an
+   `outcome`: `exact` (every `R1` at or below its floor while every `R0` is
+   above it), `slope_two`, `unresolved` (every `R1` below its floor but the
+   change of `J` not resolved, so a wrong gradient would look the same),
+   `failed`, or `refused` (the gradient record is not converged). Only
+   `exact` and `slope_two` pass.
 
 Fixture values come from `tests/math_infra_oracles.py` (`mi_37` to `mi_40`),
 which imports nothing from `probstat`. The discrete MI-37 oracle is derived in
@@ -89,9 +111,19 @@ that module: `sin(pi x_i)` is an eigenvector of the stencil with eigenvalue
 - The cache cannot see a mesh or coefficient change behind the callbacks;
   `model_version` and `invalidate` are the documented remedy. A test shows
   the stale value is returned until the version changes.
-- A callback that raises `ValueError` while solving is read as `singular`;
-  an input error found by the residual callback itself (the bar with a
-  nonpositive area) propagates as `ValueError`.
+- A solve callback signals a singular `R_u` by raising `SingularStateError`
+  or another `ArithmeticError` (`ZeroDivisionError`); that is read as
+  `singular`. A `ValueError` or `TypeError` from a callback is a programming
+  or input error and propagates (it was read as `singular` in the first
+  version); so does the nonpositive-area error of the bar assembly.
+- `Rk4ReducedFunctional` copies the initial state, observations, weights and
+  a constant initial sensitivity at construction; `ForwardMapFunctional`
+  calls `inverse.adjoint_gradient` for the misfit and its gradient and adds
+  the quadratic term.
+- `misfit_objective` validates the prior (finite entries, positive weights,
+  finite non-negative scale) and `ReducedFunctional` checks its length
+  against the model. The least-squares goal is the definition used; no
+  literature key is cited for it.
 - `Rk4ReducedFunctional` differentiates the fixed step schedule only; no
   adaptive steps, events or resets.
 - The posterior goal covariance of MI-38 is checked here by building the
@@ -103,9 +135,19 @@ that module: `sin(pi x_i)` is an eigenvector of the stencil with eigenvalue
 Commands run at the repository root (base b19a6e28):
 
 - `python -m pytest tests/test_reduced_functional.py -q -p no:cacheprovider`:
-  45 passed.
-- `python -m unittest tests.test_reduced_functional` under Python 3.11.15:
-  45 tests, OK.
+  72 passed (45 of the first version, with the changes of the review fixes,
+  and 27 new tests that fail on the first version).
+- `python -m unittest tests.test_reduced_functional` under Python 3.11.15 and
+  3.13.14: 72 tests, OK on both.
+- Contract suites (documentation contract, architecture, stability, API
+  reference, math reference, oracle registry) with the test file, Python
+  3.12.1: 155 passed.
+- MI-37 at `n = 4095`, `m = 1.5`, with `|A|` supplied: state accepted,
+  maximum error against the discrete eigenfunction below 1e-11 and against
+  `m sin(pi x)/pi^2` below 2e-8; without `|A|` the same system is
+  `stagnation` (the documented limit of the `|A u|` scale). State error
+  against `m sin(pi x)/pi^2` falls by a factor 16 per fourfold refinement
+  (meshes 63, 255, 1023).
 - MI-37 error against the analytic problem at `m = 1.5`, meshes 31, 63, 127,
   255: objective errors 5.178e-05, 1.294e-05, 3.235e-06, 8.087e-07 (observed
   orders 2.0004, 2.0001, 2.00003); gradient errors 2.833e-05, 7.081e-06,

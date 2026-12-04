@@ -14,9 +14,11 @@ from __future__ import annotations
 import math
 import unittest
 from fractions import Fraction
+from unittest import mock
 
 import math_infra_oracles as oracles
 
+import probstat.inverse.reduced_functional as rf
 from probstat import inverse
 from probstat.foundations.stability import MODULE_STABILITY
 from probstat.inverse import (
@@ -80,6 +82,21 @@ class TridiagonalOperator:
     rmatvec = matvec
 
 
+class AbsTridiagonalOperator(TridiagonalOperator):
+    """The entrywise absolute value ``|tridiag(-1, 2, -1)| / h^2``."""
+
+    def matvec(self, v):
+        """Test helper method."""
+        n = self.shape[0]
+        return [
+            (2 * v[i] + (v[i - 1] if i else 0.0) + (v[i + 1] if i < n - 1 else 0.0))
+            / self.h2
+            for i in range(n)
+        ]
+
+    rmatvec = matvec
+
+
 class IdentityOperator:
     """The identity map on ``R^n``."""
 
@@ -115,14 +132,21 @@ class SelectOperator:
         return out
 
 
-def poisson_functional(n, alpha, beta):
-    """Return the reduced functional of the 1D Poisson control problem."""
+def poisson_functional(n, alpha, beta, scaled=False):
+    """Return the reduced functional of the 1D Poisson control problem.
+
+    With ``scaled`` the model also gets ``|A|``, so its backward-error scale is
+    ``|A||u| + |B||m|`` instead of ``|A u| + |B m|``.
+    """
     h = 1.0 / (n + 1)
     s = [math.sin(math.pi * (i + 1) * h) for i in range(n)]
     bands = [-1.0 / (h * h)] * (n - 1)
     solver = TridiagonalFactorization(bands, [2.0 / (h * h)] * n, bands)
     model = affine_residual_model(
-        TridiagonalOperator(n, h), [[v] for v in s], solver=solver
+        TridiagonalOperator(n, h),
+        [[v] for v in s],
+        solver=solver,
+        absolute_a=AbsTridiagonalOperator(n, h) if scaled else None,
     )
     objective = misfit_objective(
         IdentityOperator(n),
@@ -278,7 +302,7 @@ class Mi37PoissonControlTests(unittest.TestCase):
         """MI-37: ``g'dm`` from the adjoint equals the tangent solve."""
         functional = poisson_functional(63, self.alpha, self.beta)
         record = functional.gradient([0.7])
-        tangent = functional.directional_derivative([0.7], [2.0])
+        tangent = functional.directional_derivative([0.7], [2.0]).value
         self.assertLess(rel(2.0 * record.gradient[0], tangent), 1e-10)
 
     def test_counts_and_cache(self):
@@ -287,7 +311,8 @@ class Mi37PoissonControlTests(unittest.TestCase):
         functional.value([1.0])
         first = functional.gradient([1.0])
         again = functional.gradient([1.0])
-        self.assertIs(first, again)
+        self.assertEqual(first.gradient, again.gradient)
+        self.assertEqual(first.adjoint, again.adjoint)
         counts = functional.counts
         self.assertEqual(counts.state_solves, 1)
         self.assertEqual(counts.adjoint_solves, 1)
@@ -407,7 +432,8 @@ class Mi38ThermalInverseTests(unittest.TestCase):
         dm = oracles.vec([1, -2, Q(1, 2)])
         record = functional.gradient(m)
         self.assertEqual(
-            functional.directional_derivative(m, dm), oracles.dot(record.gradient, dm)
+            functional.directional_derivative(m, dm).value,
+            oracles.dot(record.gradient, dm),
         )
 
     def test_held_out_node_prediction(self):
@@ -446,7 +472,10 @@ def bar_functional(n_elements, youngs, force, length, **options):
 
     def state_solve(u, m, rhs, transpose):
         k = stiffness(m)
-        return lu_solve(k.to_dense(max_entries=10_000), tuple(rhs))
+        try:
+            return lu_solve(k.to_dense(max_entries=10_000), tuple(rhs))
+        except ValueError as exc:  # the dense solver's singular-matrix signal
+            raise rf.SingularStateError(str(exc)) from exc
 
     def state_product(u, m, v, transpose):
         return stiffness(m).matvec(v)
@@ -545,12 +574,12 @@ class Mi39StaticBarTests(unittest.TestCase):
         result = taylor_test(functional, self.areas, direction, step=0.25)
         self.assertTrue(result.passed)
         record = functional.gradient(self.areas)
-        tangent = functional.directional_derivative(self.areas, direction)
+        tangent = functional.directional_derivative(self.areas, direction).value
         expected = sum(g * d for g, d in zip(record.gradient, direction, strict=True))
         self.assertLess(rel(tangent, expected), 1e-11)
 
     def test_nonpositive_area_is_an_input_error(self):
-        """MI-39: a nonpositive area is refused, not solved."""
+        """MI-39: a nonpositive area raises from the assembly and propagates."""
         functional = bar_functional(*self.args)
         with self.assertRaises(ValueError):
             functional.state([1.0, -2.0, 1.0, 1.0])
@@ -671,7 +700,7 @@ class Mi40OdeIdentificationTests(unittest.TestCase):
         for k, x in enumerate(record.state, start=1):
             self.assertLess(rel(x, float(self.fx["state"](k))), 1e-13)
         # The tangent route reaches the same number from the forward products.
-        tangent = functional.directional_derivative([self.a], [1.0])
+        tangent = functional.directional_derivative([self.a], [1.0]).value
         self.assertLess(rel(tangent, float(self.fx["gradient"])), 1e-12)
 
     def test_rk4_adapter_equals_the_exact_discrete_gradient(self):
@@ -1099,6 +1128,484 @@ class TaylorHelperTests(unittest.TestCase):
                 taylor_test(f, [1.0], direction, **kwargs)
 
 
+class FixedFunctional:
+    """A scalar functional with a claimed gradient (negative-control helper)."""
+
+    def __init__(self, value, claimed, converged=True):
+        """Store the value function, the claimed slope and the record flag."""
+        self._value, self._claimed, self._converged = value, claimed, converged
+
+    def value(self, m):
+        """Test helper method."""
+        return self._value(m[0])
+
+    def gradient(self, m):
+        """Test helper method."""
+
+        class _Record:
+            pass
+
+        record = _Record()
+        record.gradient = (self._claimed,)
+        record.converged = self._converged
+        return record
+
+
+def _scalar_model(**changes):
+    """Return ``R(u, m) = 2 u - m`` as a plain model (no solve_state)."""
+    model = ResidualModel(
+        state_size=1,
+        parameter_size=1,
+        residual=lambda u, m: [2 * u[0] - m[0]],
+        state_solve=lambda u, m, rhs, transpose: [rhs[0] / 2],
+        state_product=lambda u, m, v, transpose: [2 * v[0]],
+        parameter_transpose_product=lambda u, m, p: [-p[0]],
+        parameter_product=lambda u, m, dm: [-dm[0]],
+    )
+    return _replace(model, **changes)
+
+
+GOAL = StateObjective(lambda u, m: u[0], lambda u, m: [1.0])
+
+
+class StateAcceptanceTests(unittest.TestCase):
+    """D1, D2: the acceptance scale and the non-finite starting residual."""
+
+    def test_exact_solve_on_a_very_fine_mesh_is_accepted(self):
+        """MI-37 at n = 4095: the backward-error scale accepts the exact state."""
+        fx = oracles.mi_37()
+        n, m = 4095, 1.5
+        functional = poisson_functional(n, fx["alpha"], fx["beta"], scaled=True)
+        result = functional.state([m])
+        self.assertEqual(result.status, "converged")
+        h = 1.0 / (n + 1)
+        lam = fx["discrete_eigenvalue"](n)
+        u = result.state
+        discrete = max(
+            abs(ui - m * math.sin(math.pi * (i + 1) * h) / lam)
+            for i, ui in enumerate(u)
+        )
+        self.assertLess(discrete, 1e-11)
+        # State convergence to the analytic m sin(pi x) / pi^2 is O(h^2).
+        analytic = max(
+            abs(ui - m * math.sin(math.pi * (i + 1) * h) / math.pi**2)
+            for i, ui in enumerate(u)
+        )
+        self.assertLess(analytic, 2e-8)
+        record = functional.gradient([m])
+        self.assertTrue(record.converged)
+        self.assertLess(rel(record.value, fx["discrete_objective"](m, n)), 1e-8)
+        self.assertLess(rel(record.gradient[0], fx["discrete_gradient"](m, n)), 1e-7)
+
+    def test_the_default_scale_of_an_operator_is_the_documented_limit(self):
+        """Without ``|A|`` the scale is ``|A u|``: the fine mesh is refused."""
+        fx = oracles.mi_37()
+        functional = poisson_functional(4095, fx["alpha"], fx["beta"])
+        self.assertEqual(functional.state([1.5]).status, "stagnation")
+
+    def test_state_error_falls_with_order_two_on_the_scaled_meshes(self):
+        """State convergence against ``m sin(pi x) / pi^2`` on three meshes."""
+        fx = oracles.mi_37()
+        errors = []
+        for n in (63, 255, 1023):
+            h = 1.0 / (n + 1)
+            u = poisson_functional(n, fx["alpha"], fx["beta"], True).state([1.0]).state
+            errors.append(
+                max(
+                    abs(ui - math.sin(math.pi * (i + 1) * h) / math.pi**2)
+                    for i, ui in enumerate(u)
+                )
+            )
+        for a, b in zip(errors, errors[1:], strict=False):
+            self.assertGreater(math.log2(a / b), 3.8)  # a factor 4 per mesh: 2 each
+            self.assertLess(math.log2(a / b), 4.2)
+
+    def test_dense_affine_model_has_a_row_sum_scale(self):
+        """``residual_scale`` of dense rows is ``| |A||u| + |B||m| + |c| |_inf``."""
+        model = affine_residual_model(
+            [[2.0, -1.0], [-1.0, 3.0]], [[1.0], [-4.0]], constant=[0.5, -0.5]
+        )
+        scale = model.residual_scale((1.0, -2.0), (3.0,))
+        self.assertEqual(scale, max(2 + 2 + 3 + 0.5, 1 + 6 + 12 + 0.5))
+
+    def test_a_model_scale_is_used_by_the_newton_path(self):
+        """A nonlinear model supplies its own scale; the result reports it."""
+        model = ResidualModel(
+            state_size=1,
+            parameter_size=1,
+            residual=lambda u, m: [u[0] ** 3 + u[0] - m[0]],
+            state_solve=lambda u, m, rhs, transpose: [rhs[0] / (3 * u[0] ** 2 + 1)],
+            state_product=lambda u, m, v, transpose: [(3 * u[0] ** 2 + 1) * v[0]],
+            parameter_transpose_product=lambda u, m, p: [-p[0]],
+            residual_scale=lambda u, m: abs(u[0]) ** 3 + abs(u[0]) + abs(m[0]),
+        )
+        result = ReducedFunctional(model, GOAL).state([50.0])
+        self.assertEqual(result.status, "converged")
+        u = result.state[0]
+        self.assertEqual(result.residual_scale, abs(u) ** 3 + abs(u) + 50.0)
+        bad = _replace(model, residual_scale=lambda u, m: math.nan)
+        with self.assertRaises(ValueError):
+            ReducedFunctional(bad, GOAL).state([50.0])
+
+    def test_an_infinite_start_residual_never_accepts_a_wrong_state(self):
+        """A user solver that returns 999 is refused, not accepted against inf."""
+        model = _scalar_model(
+            residual=lambda u, m: [math.inf if u[0] == 0 else 2 * u[0] - m[0]],
+            solve_state=lambda m, start: [999.0],
+        )
+        result = ReducedFunctional(model, GOAL).state([2.0])
+        self.assertEqual(result.status, "nonfinite")
+        self.assertFalse(result.converged)
+
+    def test_a_pole_at_the_start_is_a_status_not_a_crash(self):
+        """``R = 1/u - m`` with a correct solver: refused at ``u = 0``, fixable."""
+        model = ResidualModel(
+            state_size=1,
+            parameter_size=1,
+            residual=lambda u, m: [1.0 / u[0] - m[0]],
+            state_solve=lambda u, m, rhs, transpose: [-(u[0] ** 2) * rhs[0]],
+            state_product=lambda u, m, v, transpose: [-v[0] / u[0] ** 2],
+            parameter_transpose_product=lambda u, m, p: [-p[0]],
+            solve_state=lambda m, start: [1.0 / m[0]],
+        )
+        result = ReducedFunctional(model, GOAL).state([4.0])
+        self.assertEqual(result.status, "nonfinite")
+        for fixed in (
+            _replace(model, initial_state=[1.0]),
+            _replace(model, residual_scale=lambda u, m: 1.0 / abs(u[0]) + abs(m[0])),
+        ):
+            result = ReducedFunctional(fixed, GOAL).state([4.0])
+            self.assertEqual(result.status, "converged")
+            self.assertEqual(result.state, (0.25,))
+
+
+class TaylorOutcomeTests(unittest.TestCase):
+    """D3: an unresolvable remainder and a refused record never pass."""
+
+    def test_a_goal_that_hides_every_change_is_unresolved(self):
+        """``J = 1e16 + m`` with a wrong slope 2 (true 1) does not pass."""
+        for claimed in (2.0, 1.0):
+            result = taylor_test(
+                FixedFunctional(lambda m: 1e16 + m, claimed), [0.0], [1.0]
+            )
+            self.assertEqual(result.outcome, "unresolved")
+            self.assertFalse(result.passed)
+            self.assertFalse(result.exact)
+
+    def test_a_large_constant_with_a_curved_goal_is_unresolved(self):
+        """``J = 1e14 + m + m^2/2`` with slope 1.5 (true 1) at ``h = 1e-3``."""
+        result = taylor_test(
+            FixedFunctional(lambda m: 1e14 + m + m * m / 2, 1.5),
+            [0.0],
+            [1.0],
+            step=1e-3,
+        )
+        self.assertEqual(result.outcome, "unresolved")
+        self.assertFalse(result.passed)
+
+    def test_a_resolved_wrong_slope_still_fails_and_a_right_one_is_exact(self):
+        """With ``J = m`` the change is resolved: wrong fails, right is exact."""
+        wrong = taylor_test(FixedFunctional(lambda m: 3.0 * m, 2.0), [1.0], [1.0])
+        right = taylor_test(FixedFunctional(lambda m: 3.0 * m, 3.0), [1.0], [1.0])
+        self.assertEqual(wrong.outcome, "failed")
+        self.assertFalse(wrong.passed)
+        self.assertEqual(right.outcome, "exact")
+        self.assertTrue(right.passed)
+
+    def test_a_gradient_record_that_is_not_converged_is_refused(self):
+        """A record flagged not converged fails even when the slopes are right."""
+        good = scalar_cubic_functional(0.3)
+        self.assertEqual(taylor_test(good, [1.0], [1.0], step=0.5).outcome, "slope_two")
+        refused = taylor_test(
+            FixedFunctional(lambda m: m * m, 2.0, converged=False), [1.0], [1.0]
+        )
+        self.assertEqual(refused.outcome, "refused")
+        self.assertFalse(refused.passed)
+        self.assertFalse(refused.gradient_converged)
+
+    def test_a_stagnated_adjoint_record_is_refused(self):
+        """A real refused record (broken transpose) does not pass the helper."""
+        base = affine_residual_model([[2.0, 1.0], [0.0, 3.0]], [[1.0], [1.0]])
+        broken = _replace(
+            base,
+            state_solve=lambda u, m, rhs, transpose: base.state_solve(u, m, rhs, False),
+        )
+        objective = StateObjective(
+            lambda u, m: u[0] ** 2 + 2 * u[1] ** 2, lambda u, m: [2 * u[0], 4 * u[1]]
+        )
+        result = taylor_test(ReducedFunctional(broken, objective), [1.0], [1.0])
+        self.assertEqual(result.outcome, "refused")
+        self.assertFalse(result.passed)
+
+
+class TangentCheckTests(unittest.TestCase):
+    """D4: the tangent solve is verified by its own residual."""
+
+    def setUp(self):
+        """Build a nonsymmetric affine model with a broken plain solve."""
+        self.base = affine_residual_model([[2.0, 1.0], [0.0, 3.0]], [[1.0], [1.0]])
+        self.objective = StateObjective(
+            lambda u, m: u[0] + 2 * u[1], lambda u, m: [1.0, 2.0]
+        )
+
+    def test_a_correct_tangent_solve_is_converged_and_matches(self):
+        """The record carries a small tangent residual and equals ``g'dm``."""
+        f = ReducedFunctional(self.base, self.objective)
+        record = f.directional_derivative([1.0], [2.0])
+        self.assertIsInstance(record, rf.DirectionalDerivative)
+        self.assertTrue(record.converged)
+        self.assertLess(record.tangent_residual, 1e-14)
+        self.assertAlmostEqual(record.value, 2.0 * f.gradient([1.0]).gradient[0])
+
+    def test_a_broken_forward_solve_is_flagged_not_returned_silently(self):
+        """Forward solve times seven: gradient fine, tangent flagged."""
+
+        def broken_solve(u, m, rhs, transpose):
+            solved = self.base.state_solve(u, m, rhs, transpose)
+            return list(solved) if transpose else [7.0 * x for x in solved]
+
+        f = ReducedFunctional(
+            _replace(self.base, state_solve=broken_solve), self.objective
+        )
+        self.assertTrue(f.gradient([1.0]).converged)
+        record = f.directional_derivative([1.0], [1.0])
+        self.assertEqual(record.status, "stagnation")
+        self.assertFalse(record.converged)
+        self.assertGreater(record.tangent_residual, 0.1)
+
+    def test_a_singular_tangent_solve_is_a_status(self):
+        """A singular forward solve gives ``singular`` and a ``nan`` value."""
+
+        def singular(u, m, rhs, transpose):
+            if transpose:
+                return self.base.state_solve(u, m, rhs, True)
+            raise ZeroDivisionError
+
+        f = ReducedFunctional(_replace(self.base, state_solve=singular), self.objective)
+        record = f.directional_derivative([1.0], [1.0])
+        self.assertEqual(record.status, "singular")
+        self.assertTrue(math.isnan(record.value))
+
+
+class CacheKeyAndRecordTests(unittest.TestCase):
+    """D5, D6, D7: type-exact keys, honest repeated records, copied data."""
+
+    def _exact_functional(self):
+        model = affine_residual_model([[Q(2)]], [[Q(1)]])
+        return ReducedFunctional(
+            model, StateObjective(lambda u, m: u[0] * u[0] / 2, lambda u, m: [u[0]])
+        )
+
+    def test_float_and_fraction_requests_do_not_share_a_record(self):
+        """``0.5`` then ``Fraction(1, 2)`` (and back) each solve and keep types."""
+        f = self._exact_functional()
+        as_float = f.gradient([0.5])
+        as_exact = f.gradient([Q(1, 2)])
+        self.assertEqual(f.counts.cache_misses, 2)
+        self.assertIsInstance(as_exact.gradient[0], Fraction)
+        self.assertEqual(as_exact.parameters, (Q(1, 2),))
+        self.assertIsInstance(as_exact.parameters[0], Fraction)
+        self.assertNotIsInstance(as_float.parameters[0], Fraction)
+        again = f.gradient([0.5])
+        self.assertEqual(f.counts.cache_misses, 3)
+        self.assertNotIsInstance(again.gradient[0], Fraction)
+
+    def test_signed_zero_is_a_different_point(self):
+        """``-0.0`` after ``0.0`` solves again and the record keeps the sign."""
+        f = scalar_cubic_functional(0.3)
+        f.gradient([0.0])
+        record = f.gradient([-0.0])
+        self.assertEqual(f.counts.cache_misses, 2)
+        self.assertEqual(math.copysign(1.0, record.parameters[0]), -1.0)
+
+    def test_the_adapters_use_the_same_key(self):
+        """Forward-map and RK4 adapters also separate ``0.0`` from ``-0.0``."""
+        model = EllipticDiffusion1D(4, sensors=[0.5], source=1.0)
+        fm = ForwardMapFunctional(model, [0.1], 0.1)
+        fm.gradient([0.0] * 4)
+        fm.gradient([-0.0, 0.0, 0.0, 0.0])
+        self.assertEqual(fm.counts.cache_misses, 2)
+        rk = decay_rk4_functional(1.0, {2: [0.5]}, 0.1, 2)
+        rk.gradient([0.0])
+        rk.gradient([-0.0])
+        self.assertEqual(rk.counts.cache_misses, 2)
+
+    def test_a_repeated_gradient_reports_the_cache_hit_and_live_counts(self):
+        """The second record says ``cache_hit`` and carries the current counts."""
+        f = poisson_functional(15, 0.01, 1.0)
+        first = f.gradient([1.0])
+        again = f.gradient([1.0])
+        self.assertFalse(first.cache_hit)
+        self.assertEqual(first.counts.cache_hits, 0)
+        self.assertTrue(again.cache_hit)
+        self.assertEqual(again.counts.cache_hits, 1)
+        self.assertEqual(again.counts.adjoint_solves, 1)
+        self.assertEqual(again.gradient, first.gradient)
+
+    def test_the_adapters_report_repeated_records_honestly(self):
+        """Forward-map and RK4 records are refreshed on a hit as well."""
+        model = EllipticDiffusion1D(4, sensors=[0.5], source=1.0)
+        fm = ForwardMapFunctional(model, [0.1], 0.1)
+        x = [0.1, 0.2, 0.3, 0.4]
+        first, again = fm.gradient(x), fm.gradient(x)
+        self.assertFalse(first.cache_hit)
+        self.assertTrue(again.cache_hit)
+        self.assertEqual(again.counts.cache_hits, 1)
+        rk = decay_rk4_functional(1.0, {2: [0.5]}, 0.1, 2)
+        first, again = rk.gradient([0.7]), rk.gradient([0.7])
+        self.assertFalse(first.cache_hit)
+        self.assertTrue(again.cache_hit)
+        self.assertEqual(again.counts.cache_hits, 1)
+
+    def test_rk4_adapter_copies_its_data(self):
+        """Changing the caller's lists afterwards does not change the problem."""
+        obs = {4: [0.3]}
+        y0 = [1.0]
+        f = Rk4ReducedFunctional(
+            lambda t, x, th: [-th[0] * x[0]], y0, step=0.1, steps=5, observations=obs
+        )
+        theta = [1.5]
+        before = f.value(theta)
+        obs[4][0] = 5.0
+        y0[0] = 3.0
+        f.invalidate()
+        self.assertEqual(f.value(theta), before)
+        self.assertEqual(
+            f.value(theta), decay_rk4_functional(1.0, {4: [0.3]}, 0.1, 5).value(theta)
+        )
+
+
+class ExactNewtonTests(unittest.TestCase):
+    """D8: the built-in Newton path keeps ``Fraction`` exact."""
+
+    def test_a_linear_fraction_model_gives_exact_state_value_and_gradient(self):
+        """No ``solve_state``, no ``initial_state``: everything stays rational."""
+        model = _scalar_model()
+        objective = StateObjective(
+            lambda u, m: (u[0] - Q(1, 5)) ** 2 / 2, lambda u, m: [u[0] - Q(1, 5)]
+        )
+        f = ReducedFunctional(model, objective)
+        record = f.gradient([Q(1, 3)])
+        self.assertEqual(record.state, (Q(1, 6),))
+        self.assertIsInstance(record.state[0], Fraction)
+        self.assertEqual(record.value, (Q(1, 6) - Q(1, 5)) ** 2 / 2)
+        self.assertIsInstance(record.value, Fraction)
+        self.assertEqual(record.gradient, ((Q(1, 6) - Q(1, 5)) / 2,))
+        self.assertIsInstance(record.gradient[0], Fraction)
+        self.assertEqual(f.state([Q(1, 3)]).status, "converged")
+        self.assertEqual(f.state([Q(1, 3)]).residual_norm, 0)
+
+
+class SingularSignalTests(unittest.TestCase):
+    """D10: only an arithmetic failure means ``singular``."""
+
+    def test_the_documented_signal_gives_singular_on_every_path(self):
+        """``SingularStateError`` maps to ``singular`` in Newton, user and adjoint."""
+
+        def fail(u, m, rhs, transpose):
+            raise rf.SingularStateError("zero pivot")
+
+        newton = ReducedFunctional(_scalar_model(state_solve=fail), GOAL)
+        self.assertEqual(newton.state([1.0]).status, "singular")
+        user = ReducedFunctional(
+            _scalar_model(solve_state=lambda m, s: fail(s, m, m, False)), GOAL
+        )
+        self.assertEqual(user.state([1.0]).status, "singular")
+        adjoint_fails = _scalar_model(
+            solve_state=lambda m, s: [m[0] / 2],
+            state_solve=lambda u, m, rhs, transpose: fail(u, m, rhs, transpose),
+        )
+        record = ReducedFunctional(adjoint_fails, GOAL).gradient([1.0])
+        self.assertEqual(record.status, "singular")
+        self.assertFalse(record.converged)
+
+    def test_a_value_error_from_a_callback_propagates(self):
+        """A ``ValueError`` is a programming or input error, not a diagnosis."""
+
+        def bad(u, m, rhs, transpose):
+            raise ValueError("could not convert string to float: 'x'")
+
+        with self.assertRaises(ValueError):
+            ReducedFunctional(_scalar_model(state_solve=bad), GOAL).state([1.0])
+        with self.assertRaises(ValueError):
+            ReducedFunctional(
+                _scalar_model(solve_state=lambda m, s: bad(s, m, m, False)), GOAL
+            ).state([1.0])
+        fails_on_adjoint = _scalar_model(
+            solve_state=lambda m, s: [m[0] / 2],
+            state_solve=lambda u, m, rhs, transpose: bad(u, m, rhs, transpose),
+        )
+        with self.assertRaises(ValueError):
+            ReducedFunctional(fails_on_adjoint, GOAL).gradient([1.0])
+
+
+class ValidationTests(unittest.TestCase):
+    """D9, D11, D12: building blocks, prior validation, pivot scaling."""
+
+    def test_the_forward_map_adapter_calls_the_existing_adjoint_gradient(self):
+        """One call of ``adjoint_gradient`` per point; the record is unchanged."""
+        model = EllipticDiffusion1D(6, sensors=[0.3, 0.7], source=1.0)
+        data, sigma, a = [0.2, 0.1], [0.1, 0.2], 0.3
+        x, ref = [0.1 * i for i in range(6)], [0.05] * 6
+        functional = ForwardMapFunctional(
+            model, data, sigma, regularization=a, reference=ref
+        )
+        with mock.patch.object(
+            rf, "adjoint_gradient", wraps=rf.adjoint_gradient
+        ) as spy:
+            record = functional.gradient(x)
+        self.assertEqual(spy.call_count, 1)
+        predicted = tuple(model.value(x))
+        residual = [g - d for g, d in zip(predicted, data, strict=True)]
+        misfit = math.fsum((r / s) ** 2 for r, s in zip(residual, sigma, strict=True))
+        prior = math.fsum((u - v) ** 2 for u, v in zip(x, ref, strict=True))
+        self.assertEqual(record.value, 0.5 * misfit + 0.5 * a * prior)
+        self.assertEqual(record.state, predicted)
+        pulled = model.vjp(
+            x, [r / (s * s) for r, s in zip(residual, sigma, strict=True)]
+        )
+        self.assertEqual(
+            record.gradient,
+            tuple(g + a * (u - v) for g, u, v in zip(pulled, x, ref, strict=True)),
+        )
+
+    def test_the_prior_is_validated(self):
+        """NaN, infinite scale, a stray weight and a size clash are refused."""
+        obs = IdentityOperator(1)
+        for kwargs in (
+            {"prior_mean": [math.nan]},
+            {"prior_mean": [0.0], "prior_weights": [math.nan]},
+            {"prior_mean": [0.0], "prior_scale": math.inf},
+            {"prior_mean": [0.0], "prior_scale": math.nan},
+            {"prior_mean": [0.0], "prior_scale": -1.0},
+            {"prior_weights": [1.0]},
+            {"prior_mean": [0.0], "prior_weights": [1.0, 2.0]},
+            {"prior_mean": [0.0], "prior_weights": [0.0]},
+            {"prior_mean": [0.0], "parameter_size": 2},
+        ):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                misfit_objective(obs, [0.0], **kwargs)
+        goal = misfit_objective(obs, [0.0], prior_mean=[0.0, 0.0])
+        model = affine_residual_model([[1.0]], [[1.0]])
+        with self.assertRaises(ValueError):
+            ReducedFunctional(model, goal)
+
+    def test_a_badly_scaled_but_regular_matrix_is_solved(self):
+        """``diag(1, 1e-15)`` is regular; a rank-one matrix is still singular."""
+        model = affine_residual_model([[1.0, 0.0], [0.0, 1e-15]], [[1.0], [1.0]])
+        result = ReducedFunctional(model, GOAL_2).state([1.0])
+        self.assertEqual(result.status, "converged")
+        self.assertEqual(result.state[0], 1.0)
+        self.assertLess(rel(result.state[1], 1e15), 1e-14)
+        with self.assertRaises(ZeroDivisionError):
+            affine_residual_model([[1.0, 2.0], [2.0, 4.0]], [[1.0], [1.0]])
+        with self.assertRaises(ZeroDivisionError):
+            affine_residual_model([[1e-9, 2e-9], [2e-9, 4e-9]], [[1.0], [1.0]])
+
+
+GOAL_2 = StateObjective(lambda u, m: u[0], lambda u, m: [1.0, 0.0])
+
+
 class RegistrationTests(unittest.TestCase):
     """The module is registered and exported."""
 
@@ -1110,6 +1617,8 @@ class RegistrationTests(unittest.TestCase):
             "StateSolveResult",
             "ReducedFunctional",
             "ReducedGradient",
+            "SingularStateError",
+            "DirectionalDerivative",
             "taylor_test",
         ):
             self.assertIn(name, inverse.__all__)
