@@ -54,7 +54,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350). Retry, cancellation, timeouts and cluster templates are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). Events and resets in reverse mode, adaptive steps and other methods are open. |
-| Q10 dynamic likelihood and quantization derivatives | proposed | — |
+| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Time-varying models, nonlinear filters and smoother derivatives are open. |
 | Q11 matrix-free posterior and goal design | proposed | — |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
@@ -379,6 +379,33 @@ Status: verified for the stated cases.
 - Not covered: other laws, means that carry derivatives, blocks of Gaussian
   process predictions.
 
+### Exact score of the Kalman innovation likelihood (ADR-0356)
+
+Status: verified for the time-invariant linear Gaussian model with parameters
+in `F`, `Q`, `H`, `R`, `m_0` and `P_0`, with missing readings.
+
+- Covered:
+  - the existing score and log-likelihood against the readings written as one
+    Gaussian vector with exact derivatives (1e-12);
+  - central differences, with a step study and its slope;
+  - closed forms;
+  - score moments (within 4 Monte Carlo standard errors);
+  - the information against `design.state_space_fisher_information`;
+  - transcendental `admath` functions through the dual adapter;
+  - the refusals.
+- An independent review compared the score and the information with its own
+  50-digit mpmath route on 32 random models (every parameter type, a shared
+  parameter, gaps at the ends and in runs) and found agreement to rounding.
+  A battery of 240 valid calls was bit-identical to the code before the
+  change, and every model function is called as often as before (10 times
+  per `score` with central differences).
+- 19 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12), with the two
+  existing state-space test modules (48 tests).
+- Not covered: matrices that change with the step, partly missing readings,
+  a diffuse prior, correlated process and measurement noise, a singular `R`,
+  controls in the score, nonlinear filters, smoother derivatives, EM and
+  non-Gaussian likelihoods.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -395,3 +422,4 @@ Status: verified for the stated cases.
 | `Beta(a, 1).sf` with a shape below about 1e-8 loses digits by cancellation; at `a = 1e-20` it returns 0 or about 1e-16 where the exact value is near 1e-20 (`Beta(1e-20, 1).sf(0.1)` gives 1.1e-16, exact 2.3e-20) | open |
 | `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
 | The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |
+| `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |

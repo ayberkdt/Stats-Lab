@@ -2473,6 +2473,16 @@ the mathematics re-derived.
   - The new protocol `linalg.WhiteningCholeskyFactorization` adds a block
     whitening method to both factorizations.
   - The benchmark is `benchmarks/batch_gaussian.py` ([EQ-DIST-MVN-008]).
+- **Exact derivatives of state-space model objects** (experimental,
+  ADR-0356).
+  - `filtering.dual_matrix_derivatives` and `filtering.dual_vector_derivatives`
+    give exact derivatives of the six objects of a
+    `StateSpaceObservationModel` from dual numbers, one call of the model
+    function per evaluation, for its `*_derivatives` arguments
+    ([EQ-FILT-KF-006]).
+  - The tests check the existing exact score against the stacked Gaussian with
+    exact derivatives, closed forms, a step study with its Taylor slope, score
+    moments with missing readings and `design.state_space_fisher_information`.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
@@ -2519,6 +2529,12 @@ the mathematics re-derived.
 - The documentation checker skipped a quoted `inf` or `-inf`, because
   `ast.literal_eval` reads `inf` as a name, so a stale claim such as
   `# -inf` passed unchecked. Such values are now compared like other numbers.
+
+- `StateSpaceObservationModel`: a derivative function that returns a matrix
+  or vector of the wrong shape raised an internal `zip` error; it now raises
+  `ValueError` naming the object and the parameter. A refused innovation
+  covariance, and an overflow in the log-density, now name the step
+  (ADR-0356). No value changes.
 
 ### Changed (engineering infrastructure)
 

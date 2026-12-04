@@ -844,6 +844,55 @@ Reading the changed file with `read_dataset_csv`, or calling
 `registered.verify(root)`, then raises `ManifestVerificationError` with the
 message `'raw.csv' hash differs from the manifest`.
 
+## 15. The exact score of a Kalman innovation likelihood
+
+The likelihood of a linear Gaussian state-space model is the sum over the
+readings of `log N(nu_t; 0, S_t)`, with the filter innovation `nu_t` and its
+covariance `S_t`. Its gradient is not the gradient with the filter covariance
+held fixed: `S_t` depends on the parameters through the whole covariance
+recursion. The exact score (`StateSpaceObservationModel.score`) therefore
+differentiates the predicted covariance, the innovation covariance, the gain
+and the predicted mean along the record. A step without a reading skips the
+update and adds nothing to the log-likelihood, but the derivatives of the
+predicted mean and covariance still move on. `information` returns the
+expected Fisher information from the same recursions, without forming the
+stacked covariance.
+
+Any of the six objects `F`, `Q`, `H`, `R`, `m_0`, `P_0` may depend on the
+parameters. When they are written with arithmetic and `admath`,
+`dual_matrix_derivatives` and `dual_vector_derivatives` supply exact
+derivatives from dual numbers, one call of the model function per evaluation.
+Without them the model uses central differences. The tests check the score
+against the readings written as one Gaussian vector with exact derivatives, to
+1e-12. The model is time-invariant (the matrices do not change with the step)
+and has no control input in the score; nonlinear filters and smoothers are not
+covered.
+
+```python
+from probstat.filtering import StateSpaceObservationModel, dual_matrix_derivatives
+from probstat.numerics import admath
+F = lambda th: [[admath.tanh(th[0])]]
+Q = lambda th: [[admath.exp(th[1])]]
+R = lambda th: [[admath.exp(th[2])]]
+model = StateSpaceObservationModel(F, Q, R, [[1.0]], [0.0], [[1.0]], 3,
+    transition_derivatives=dual_matrix_derivatives(F, 3),
+    process_covariance_derivatives=dual_matrix_derivatives(Q, 3),
+    observation_covariance_derivatives=dual_matrix_derivatives(R, 3))
+central = StateSpaceObservationModel(F, Q, R, [[1.0]], [0.0], [[1.0]], 3)
+theta = [0.9, -1.2, -0.7]
+y = [[0.4], [0.9], None, [-0.3], [0.6]]
+model.log_likelihood(theta, y)  # -4.45613
+model.score(theta, y)[0]  # -0.580745
+model.score(theta, y)[1]  # -0.520172
+model.score(theta, y)[2]  # -0.626149
+max(abs(a - b) for a, b in zip(model.score(theta, y), central.score(theta, y)))  # 3.04474e-11
+model.information(theta, 5, (1, 2, 4, 5))[0][0]  # 1.28951
+model.score(theta, [None, None])  # (0.0, 0.0, 0.0)
+```
+
+The last line is a record without readings: the log-likelihood is zero and so
+is its score.
+
 ## 17. Batch Gaussian log densities with one factorization
 
 `MultivariateNormal.log_pdf` evaluates one point per call. For a sample or a
@@ -1016,3 +1065,13 @@ times on NumPy, for dimensions 3, 10 and 50 and 1e3 or 1e4 points.
   gives `-inf`. Finite squares whose sum overflows make `math.fsum` raise
   `OverflowError`. An overflow inside the forward solve gives `nan`. `log_pdf`
   behaves the same way.
+- Holding the filter covariance fixed while differentiating the innovations
+  is wrong: `S_t` and the gain depend on the parameters. The score of
+  section 15 is the gradient of the number the filter returns, so it agrees
+  with central differences of `log_likelihood` (the error shrinks like the
+  square of the step) and with the exact derivative of the stacked Gaussian.
+- A model function that calls `math.exp` (or any `math` function) cannot take
+  dual numbers and raises `AutodiffUnsupportedError`. Write it with `admath`,
+  or give hand-written derivatives. An overflow in the log-density is refused
+  with the step number, as an overflow; the model validation already excludes
+  an indefinite `R`, `Q` or `P_0`.
