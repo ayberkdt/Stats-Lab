@@ -9851,6 +9851,53 @@ points of the backward steps), and `4 N` vector-Jacobian products.
   `vjp_evaluations` of `numerics.AdjointGradient`).
 - Source: derived here (ADR-0353); counting only.
 
+### EQ-NUM-ODE-009 — Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow
+
+On the event step `[t_n, t_(n+1)]` of the RK4 flow `x_(k+1) = Phi_k(x_k, theta)`
+of [EQ-NUM-ODE-001] (first grid step with `g_(n+1) <= 0`, `h = t_(n+1) - t_n`)
+let `x_h(t) = h00 x_n + h10 h f_n + h01 x_(n+1) + h11 h f_(n+1)` be the cubic
+Hermite interpolant of [EQ-NUM-ODE-002], with `f_k = f(t_k, x_k, theta)`
+and the weights `h00, h10, h01, h11` taken at the fraction `s = (t* - t_n)/h`,
+and `t*` the root of `g(t, x_h(t), theta) = 0` of the same locator. For a cost
+`J(theta) = phi(t*, x_h(t*), theta)` put `v = d x_h/dt (t*)`,
+`r = g_t + g_x v`, `mu = (phi_t + phi_x v) / r` and `c = phi_x - mu g_x`, every
+factor at `(t*, x_h(t*), theta)`. With `D = d x_h/d theta` at fixed `t`,
+`dt*/dtheta = -(g_x D + g_theta) / r` and
+`dJ/dtheta = (phi_theta - mu g_theta) + c' D`. The cotangent `c` is pulled
+back through `D = h00 S_n + h10 h K_n + h01 S_(n+1) + h11 h K_(n+1)`
+(`K_k = f_x S_k + f_theta`, `S_(n+1) = Phi_x S_n + Phi_theta`): with
+`a_1 = h11 h c`, `a_0 = h10 h c` and the vector-Jacobian products
+`(gy_1, gt_1) = (a_1' f_x, a_1' f_theta)` at `(t_(n+1), x_(n+1))` and
+`(gy_0, gt_0)` of `a_0` at `(t_n, x_n)`, set `w = h01 c + gy_1`, so that
+`lambda_n = h00 c + gy_0 + Phi_x' w` and
+`dJ/dtheta = (phi_theta - mu g_theta) + gt_1 + gt_0 + Phi_theta' w +
+sum_(k<n) Phi_(k,theta)' lambda_(k+1) + S_0' lambda_0`, where the last two
+terms are the reverse sweep of [EQ-NUM-ODE-007] with the terminal cotangent
+`lambda_n` over the `n` steps before the event step.
+
+- Domain: `f`, `g` and `phi` continuously differentiable; `g(t_0) > 0`; the
+  crossing transversal in the sense of [EQ-NUM-ODE-006] (`r < 0` and not small
+  against its local scale); the grid, the event step `n` and the sign
+  pattern of `g` are held fixed (the derivative is that of a smooth function
+  between changes of the event step); `theta` constant in time; one event, no
+  reset.
+- Meaning: the exact derivative of `J` for the located event of the discrete
+  flow, which is the object whose forward derivative is `event_derivative =
+  "locator"` of [EQ-NUM-ODE-005]; equal to
+  `phi_theta + phi_t dt*/dtheta + phi_x (S_h + v dt*/dtheta)` with the
+  forward quantities of [EQ-NUM-ODE-005], and to a central difference of the
+  same discrete objective up to the difference-quotient error. It is not the
+  derivative of the continuous event time: the two differ by the
+  discretisation error of the flow and of the interpolant (`O(h^3)` from the
+  time slope of the cubic). The cost per step is that of [EQ-NUM-ODE-007],
+  independent of the number of parameters.
+- Code: `numerics.rk4_event_adjoint_gradient`,
+  `numerics.EventAdjointGradient`.
+- Source: derived here (ADR-0369); the step map is [EQ-NUM-ODE-001], the
+  interpolant is [EQ-NUM-ODE-002], the event rule is [EQ-NUM-ODE-005] and the
+  stage recursion is [EQ-NUM-ODE-007]; the implicit function theorem and the
+  chain rule are classical and were not read in this work.
+
 ## Limit theorems and estimator properties
 
 ### EQ-LIM-001 — Berry-Esseen bound with Shevtsova's constant

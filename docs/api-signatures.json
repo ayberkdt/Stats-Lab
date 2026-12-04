@@ -4712,6 +4712,7 @@
    "Dual": {"kind": "class", "signature": "(value, tangent=())", "stability": "stable"},
    "EULER_GAMMA": {"kind": "constant", "stability": "stable", "type": "float"},
    "EVENT_LOCATIONS": {"kind": "constant", "stability": "stable", "type": "tuple"},
+   "EventAdjointGradient": {"kind": "class", "signature": "(objective, gradient, initial_adjoint, event_time, event_state, event_rate, event_multiplier, steps, step, checkpoint_interval, smooth_steps, recomputed_steps, checkpoints_stored, peak_states_stored, rhs_evaluations, vjp_evaluations, event_evaluations, method='rk4', derivative_of='the located event of the discrete RK4 flow: root of g on the cubic Hermite interpolant of the event step, grid and event step held fixed')", "stability": "stable"},
    "EventSensitivity": {"kind": "class", "signature": "(time, state, state_sensitivity, time_sensitivity, total_state_sensitivity, event_rate, steps, step, rhs_evaluations, jacobian_evaluations, event_evaluations, method='rk4', event_derivative='locator', derivative_of='the equation solved by the Hermite locator: theta-derivative and time slope of the cubic Hermite interpolant of the grid state')", "stability": "experimental"},
    "EventSolution": {"kind": "class", "signature": "(time, state, steps, evaluations, method, location, step, path=())", "stability": "stable"},
    "FixedStepTrajectory": {"kind": "class", "signature": "(times, states, method, step, evaluations)", "stability": "stable"},
@@ -4781,6 +4782,7 @@
    "reverse_value_and_gradient": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
    "reverse_value_gradient_and_hessian": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
    "rk4_adjoint_gradient": {"kind": "function", "signature": "(rhs, theta, y0, *, step, steps, t0=0.0, terminal_cost=None, running_cost=None, observations=None, observation_map=None, observation_weights=None, initial_sensitivity=None, vjp_y=None, vjp_theta=None, checkpoint_interval=1)", "stability": "experimental"},
+   "rk4_event_adjoint_gradient": {"kind": "function", "signature": "(rhs, event, cost, theta, y0, *, step, steps, t0=0.0, initial_sensitivity=None, vjp_y=None, vjp_theta=None, event_gradient=None, transversality_tolerance=1e-06, grazing_tolerance=1e-06, checkpoint_interval=1, reset=None)", "stability": "stable"},
    "rk4_event_sensitivity": {"kind": "function", "signature": "(rhs, event, theta, y0, *, step, t0=0.0, initial_sensitivity=None, jacobian_y=None, jacobian_theta=None, event_gradient=None, event_derivative='locator', transversality_tolerance=1e-06, grazing_tolerance=1e-06, max_steps=1000000)", "stability": "experimental"},
    "rk4_state_sensitivity": {"kind": "function", "signature": "(rhs, theta, y0, *, step, steps, t0=0.0, initial_sensitivity=None, jacobian_y=None, jacobian_theta=None)", "stability": "experimental"},
    "sinh_sinh": {"kind": "function", "signature": "(function, *, abs_tol=0.0, rel_tol=1e-10, max_level=9)", "stability": "stable"},
@@ -6565,6 +6567,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6488,
+ "public_names": 6490,
  "schema": 1
 }

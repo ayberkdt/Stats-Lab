@@ -872,6 +872,59 @@ def _interior_minimum(
     return min(values) if values else None
 
 
+def _screen_step(
+    span: tuple[float, float, float],
+    values: tuple[float, float],
+    rates: tuple[float, float],
+    g_start: float,
+    graze: float,
+) -> None:
+    """Refuse a step on which ``g`` dips towards zero or below without crossing.
+
+    Applies the rule of [EQ-NUM-ODE-006] to a step with ``g > 0`` at both ends:
+    when the rate of ``g`` changes sign from negative to non-negative, the
+    minimum of the cubic Hermite interpolant of ``g`` is compared with the
+    band around zero.
+
+    Args:
+        span: ``(h, t_n, t_(n+1))``, the step size and the two grid times.
+        values: ``(g_n, g_(n+1))``.
+        rates: ``dg/dt`` along the flow at the two ends.
+        g_start: ``g(t_0)``.
+        graze: The grazing tolerance (a fraction of ``max(g_n, g_(n+1))`` and of
+            ``g_start``).
+
+    Raises:
+        UnresolvedEventError: If the interpolated minimum is clearly negative.
+        NonTransversalEventError: If it is inside the band around zero.
+
+    References:
+        [EQ-NUM-ODE-006]. The interpolated minimum is evaluated.
+
+    """
+    h, t, t_new = span
+    g, g_new = values
+    rate, rate_new = rates
+    if rate < 0.0 <= rate_new:
+        low = _interior_minimum(h, g, g_new, rate, rate_new)
+        band = graze * max(g, g_new)
+        global_band = graze * g_start
+        if low is not None and low < -band:
+            raise UnresolvedEventError(
+                f"the interpolated g dips to {low!r} and returns inside one step "
+                f"[{t!r}, {t_new!r}]: two crossings closer than the step, "
+                "or a graze the step cannot resolve; reduce the step"
+            )
+        if low is not None and low <= max(band, global_band):
+            raise NonTransversalEventError(
+                "the event function comes within the tolerance band of "
+                f"zero without crossing it: the interpolated minimum {low!r} "
+                f"on [{t!r}, {t_new!r}] is within {graze!r} times the larger "
+                f"end value {max(g, g_new)!r} of the step, or times g(t0)="
+                f"{g_start!r}, of zero; no derivative is given"
+            )
+
+
 def rk4_event_sensitivity(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -1015,24 +1068,7 @@ def rk4_event_sensitivity(
                 steps,
                 (h, tol, event_derivative),
             )
-        if rate < 0.0 <= rate_new:
-            low = _interior_minimum(h, g, g_new, rate, rate_new)
-            band = graze * max(g, g_new)
-            global_band = graze * g_start
-            if low is not None and low < -band:
-                raise UnresolvedEventError(
-                    f"the interpolated g dips to {low!r} and returns inside one step "
-                    f"[{t!r}, {t_new!r}]: two crossings closer than the step, "
-                    "or a graze the step cannot resolve; reduce the step"
-                )
-            if low is not None and low <= max(band, global_band):
-                raise NonTransversalEventError(
-                    "the event function comes within the tolerance band of "
-                    f"zero without crossing it: the interpolated minimum {low!r} "
-                    f"on [{t!r}, {t_new!r}] is within {graze!r} times the larger "
-                    f"end value {max(g, g_new)!r} of the step, or times g(t0)="
-                    f"{g_start!r}, of zero; no derivative is given"
-                )
+        _screen_step((h, t, t_new), (g, g_new), (rate, rate_new), g_start, graze)
         t, y, s, first, g, rate = t_new, y_new, s_new, second, g_new, rate_new
     raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")
 
@@ -1071,6 +1107,89 @@ def _hermite_slope(
         (d00 * a + d01 * b) / h + d10 * da + d11 * db
         for a, da, b, db in zip(start, start_slope, end, end_slope, strict=True)
     ]
+
+
+def _locate_fraction(
+    model: _Model,
+    t: float,
+    h: float,
+    start: tuple[Sequence[float], Sequence[float]],
+    end: tuple[Sequence[float], Sequence[float]],
+    values: tuple[float, float],
+) -> float:
+    """Return the step fraction at which ``g`` vanishes on the Hermite cubic.
+
+    This is the locator of :func:`rk4_event_sensitivity`: the Illinois root of
+    ``g`` on the cubic Hermite interpolant of the grid state and slope.
+
+    Args:
+        model: Right-hand side and event with their counters.
+        t: Start of the step.
+        h: Step size.
+        start: ``(x_n, f(t_n, x_n))``.
+        end: ``(x_(n+1), f(t_(n+1), x_(n+1)))``.
+        values: ``(g_n, g_(n+1))`` with ``g_n > 0 >= g_(n+1)``.
+
+    Returns:
+        The fraction ``theta`` in ``[0, 1]`` of the located time
+        ``t + theta h``.
+
+    References:
+        [EQ-NUM-ODE-002], [EQ-NUM-ODE-005], [REF-DOWELL-JARRATT-1971].
+
+    """
+    (y, f_old), (y_new, f_new) = start, end
+
+    def on_cubic(fraction: float) -> float:
+        """Return ``g`` on the Hermite interpolant of the state at ``fraction``.
+
+        References:
+            [EQ-NUM-ODE-002].
+
+        """
+        state = _hermite(fraction, h, y, f_old, y_new, f_new)
+        return model.event_value(t + fraction * h, state)
+
+    return _illinois(on_cubic, values[0], values[1])
+
+
+def _require_transversal(
+    time: float,
+    gradient: tuple[float, Sequence[float]],
+    flow: Sequence[float],
+    rates: tuple[float, float],
+    tol: float,
+) -> float:
+    """Return ``dg/dt`` at the crossing or refuse a non-transversal one.
+
+    Args:
+        time: Located event time (for the message).
+        gradient: ``(g_t, g_x)`` at the crossing.
+        flow: The time slope ``v`` of the state used in ``g_t + g_x v``.
+        rates: ``dg/dt`` along the flow at the two ends of the step.
+        tol: Transversality tolerance.
+
+    Returns:
+        ``g_t + g_x v``, negative and clear of its local scale.
+
+    Raises:
+        NonTransversalEventError: If the rule of [EQ-NUM-ODE-006] fails.
+
+    References:
+        [EQ-NUM-ODE-006]. The rate and its local scale are evaluated.
+
+    """
+    g_t, g_x = gradient
+    rate = g_t + _dot(g_x, flow)
+    scale = abs(g_t) + sum(abs(a * b) for a, b in zip(g_x, flow, strict=True))
+    reference = max(scale, abs(rates[0]), abs(rates[1]))
+    if not (rate < 0.0 and -rate > tol * reference):
+        raise NonTransversalEventError(
+            f"the crossing at t*={time!r} is not clearly transversal: "
+            f"dg/dt={rate!r} is not below -{tol!r} times the local scale "
+            f"{reference!r}; no derivative is given"
+        )
+    return rate
 
 
 def _locate(
@@ -1113,17 +1232,7 @@ def _locate(
     d_old = _tangent(a_old, s, b_old)
     d_new = _tangent(a_new, s_new, b_new)
 
-    def on_cubic(fraction: float) -> float:
-        """Return ``g`` on the Hermite interpolant of the state at ``fraction``.
-
-        References:
-            [EQ-NUM-ODE-002].
-
-        """
-        state = _hermite(fraction, h, y, f_old, y_new, f_new)
-        return model.event_value(t + fraction * h, state)
-
-    fraction = _illinois(on_cubic, values[0], values[1])
+    fraction = _locate_fraction(model, t, h, (y, f_old), (y_new, f_new), values)
     time = t + fraction * h
     state = _hermite(fraction, h, y, f_old, y_new, f_new)
     sens = _interpolate_matrix(fraction, h, (s, d_old), (s_new, d_new))
@@ -1132,15 +1241,7 @@ def _locate(
     else:
         flow = model.slope(time, state)
     _, g_t, g_x, g_theta = model.event_data(time, state)
-    rate = g_t + _dot(g_x, flow)
-    scale = abs(g_t) + sum(abs(a * b) for a, b in zip(g_x, flow, strict=True))
-    reference = max(scale, abs(rates[0]), abs(rates[1]))
-    if not (rate < 0.0 and -rate > tol * reference):
-        raise NonTransversalEventError(
-            f"the crossing at t*={time!r} is not clearly transversal: "
-            f"dg/dt={rate!r} is not below -{tol!r} times the local scale "
-            f"{reference!r}; no derivative is given"
-        )
+    rate = _require_transversal(time, (g_t, g_x), flow, rates, tol)
     count = model.parameters
     dt = [
         -(sum(g_x[i] * sens[i][j] for i in range(model.size)) + g_theta[j]) / rate

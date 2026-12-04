@@ -45,9 +45,12 @@ Checkpointing
 
 Status and limits (ADR-0353, experimental inside a stable package)
     * Only RK4 with a fixed step and a parameter vector constant in time.
-    * No events, resets or adaptive steps: the derivative of an event time
-      is :func:`~probstat.numerics.rk4_event_sensitivity` (forward mode), and
-      an adaptive step schedule is not differentiated here.
+    * No events, resets or adaptive steps in this function: the derivative of
+      an event time is :func:`~probstat.numerics.rk4_event_sensitivity`
+      (forward mode), the reverse gradient of a cost at a terminal event is
+      :func:`~probstat.numerics.rk4_event_adjoint_gradient` (ADR-0369, which
+      calls this sweep for the steps before the event), and an adaptive step
+      schedule is not differentiated.
     * The checkpoints are uniform; no optimal schedule (binomial
       checkpointing) is implemented, and no claim about one is made.
     * The tape of the right-hand side is recorded afresh for every stage

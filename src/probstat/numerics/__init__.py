@@ -48,6 +48,10 @@ Main entry points:
         derivatives with respect to the parameters for that RK4 flow; a
         grazing, unresolved or non-transversal event is refused, never
         reported as 0.
+    ``rk4_event_adjoint_gradient``: the gradient of a cost evaluated at the
+        terminal event of that RK4 flow by a reverse sweep, with the jump
+        term of the located event time (experimental); it agrees with the
+        forward ``rk4_event_sensitivity`` and refuses the same crossings.
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -137,6 +141,7 @@ from .ode import (
     integrate_to_event,
 )
 from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
+from .ode_event_adjoint import EventAdjointGradient, rk4_event_adjoint_gradient
 from .ode_event_sensitivity import (
     EventSensitivity,
     FixedTimeSensitivity,
@@ -276,4 +281,6 @@ __all__ = [
     "rk4_state_sensitivity",
     "AdjointGradient",
     "rk4_adjoint_gradient",
+    "EventAdjointGradient",
+    "rk4_event_adjoint_gradient",
 ]
