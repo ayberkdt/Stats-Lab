@@ -15,6 +15,10 @@ Main entry points:
         mean and covariance.
     ``delta_method``: mean and covariance of a smooth transformation by
         linearization.
+    ``batch_log_pdf`` and ``BatchLogDensity`` (experimental, ADR-0358): the
+        log density of one ``MultivariateNormal`` at ``n`` points with the
+        factor the law already holds, in blocks of at most ``max_block``
+        points, compensated sums, row order and optional labels kept.
     ``gaussian_disc_probability``: probability that a two-dimensional
         Gaussian vector lies in a disc (the short-encounter collision
         probability), by quadrature.
@@ -75,6 +79,7 @@ from .ball_probability import (
     noncentral_chi_square_cdf,
     small_disc_probability,
 )
+from .batch_normal import BatchLogDensity, batch_log_pdf
 from .conjugate import (
     DirichletPosterior,
     NormalInverseWishart,
@@ -97,6 +102,7 @@ from .wishart import InverseWishart, Wishart, multivariate_log_gamma
 
 __all__ = [
     "BallProbability",
+    "BatchLogDensity",
     "DeltaMethodResult",
     "Dirichlet",
     "DirichletMultinomial",
@@ -117,6 +123,7 @@ __all__ = [
     "delta_method",
     "dirichlet_posterior",
     "gaussian_ball_probability",
+    "batch_log_pdf",
     "gaussian_disc_probability",
     "isotropic_gaussian_ball_probability",
     "lkj_log_normalizer",

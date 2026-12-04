@@ -283,6 +283,32 @@ class ReusableCholeskyFactorization(CholeskyFactorization, Protocol):
 
 
 @runtime_checkable
+class WhiteningCholeskyFactorization(CholeskyFactorization, Protocol):
+    """A :class:`CholeskyFactorization` that whitens many columns at once.
+
+    It is a separate protocol so that objects written against
+    :class:`CholeskyFactorization` alone stay valid instances of it. Both
+    factorizations returned by :class:`PythonBackend` and
+    :class:`NumPyBackend` satisfy this one (ADR-0358).
+
+    References:
+        [EQ-LINALG-002], [EQ-DIST-MVN-008].
+
+    """
+
+    def whitened_squared_norms(
+        self, centered_columns: Sequence[Vector]
+    ) -> tuple[float, ...]:
+        """Return ``|L^-1 c_j|^2`` for every column ``c_j``.
+
+        References:
+            [EQ-LINALG-002], [EQ-DIST-MVN-008].
+
+        """
+        ...
+
+
+@runtime_checkable
 class DenseBackend(Protocol):
     """The dense kernels that the ``n^3`` consumers of the library need.
 
@@ -562,6 +588,41 @@ class _PythonCholesky:
         upper = dense.transpose(self._lower)
         return tuple(
             dense.solve_upper(upper, dense.solve_lower(self._lower, column))
+            for column in columns
+        )
+
+    def whitened_squared_norms(
+        self, centered_columns: Sequence[Vector]
+    ) -> tuple[float, ...]:
+        """Return ``|L^-1 c_j|^2`` for every column, each by forward substitution.
+
+        Column ``j`` goes through :func:`probstat.linalg.solve_lower` and its
+        squared components are added with :func:`math.fsum`, exactly as
+        ``MultivariateNormal.mahalanobis_squared`` does, so the value is bit
+        for bit that of one call per point.
+
+        Args:
+            centered_columns: ``k >= 1`` columns ``c_j`` of length ``n``.
+
+        Returns:
+            ``k`` non-negative squared norms, in the order of the columns.
+
+        Raises:
+            ValueError: If there is no column or a length is wrong.
+
+        Equation:
+            [EQ-LINALG-002], [EQ-DIST-MVN-008].
+
+        References:
+            [REF-GOLUB-VANLOAN-2013, Section 3.1].
+
+        """
+        columns = _check_columns(centered_columns, len(self._lower))
+        return tuple(
+            math.fsum(
+                component * component
+                for component in dense.solve_lower(self._lower, column)
+            )
             for column in columns
         )
 
@@ -1176,6 +1237,42 @@ class _NumPyCholesky:
         forward = kernels.forward(self._array, block)
         solution = kernels.backward(self._array.T, forward)
         return _matrix_from(solution.T)
+
+    def whitened_squared_norms(
+        self, centered_columns: Sequence[Vector]
+    ) -> tuple[float, ...]:
+        """Return ``|L^-1 c_j|^2`` for all columns, one block forward sweep.
+
+        The ``k`` columns are stacked into an ``n x k`` array and the
+        row-wise forward sweep runs once on the block. Each squared component
+        is rounded once and the squares of a column are added with
+        :func:`math.fsum`, so the sum is exactly rounded for the rounded
+        squares. The whitened columns are never converted to tuples.
+
+        Args:
+            centered_columns: ``k >= 1`` columns ``c_j`` of length ``n``.
+
+        Returns:
+            ``k`` non-negative squared norms, in the order of the columns.
+
+        Raises:
+            ValueError: If there is no column or a length is wrong.
+
+        Equation:
+            [EQ-LINALG-002], [EQ-DIST-MVN-008].
+
+        References:
+            [REF-HIGHAM-2002, Chapter 8].
+
+        """
+        kernels = self._kernels
+        np = kernels.np
+        columns = _check_columns(centered_columns, self._array.shape[0])
+        block = np.ascontiguousarray(np.asarray(columns, dtype=np.float64).T)
+        whitened = kernels.forward(self._array, block)
+        with np.errstate(over="ignore"):
+            squares = (whitened * whitened).T.tolist()
+        return tuple(math.fsum(column) for column in squares)
 
     def scaled_residual(
         self,

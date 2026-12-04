@@ -5859,6 +5859,25 @@ Sigma_aa - Sigma_ab Sigma_bb^-1 Sigma_ba)`; evaluated as
 - Source: [REF-BISHOP-2006, Section 2.3.1] and
   [REF-MARDIA-KENT-BIBBY-1979, Chapter 3].
 
+### EQ-DIST-MVN-008 — Batch Gaussian log density with one factor
+
+`log p(x_i) = -(1/2) (d log(2 pi) + 2 sum_j log L_jj + |w_i|^2)` for
+`i = 1..n`, with `Sigma = LL'`, `w_i = L^-1 (x_i - mu)` and
+`|w_i|^2 = fsum_j (w_ij)^2`; the constant is formed once and the points are
+whitened in blocks of at most `B`, so the largest array holds `B d` numbers.
+
+- Domain: [EQ-DIST-MVN-001]; every point finite with `d` components.
+- Meaning: [EQ-DIST-MVN-001] and [EQ-DIST-MVN-002] applied to many points
+  with one Cholesky factor. The sum of squares of the whitened components
+  has no cancellation, unlike `c' (Sigma^-1 c)` from an explicit solve. It is
+  a rearrangement of the existing formula, classical and not read in a source
+  here.
+- Code: `multivariate.batch_log_pdf`, `multivariate.BatchLogDensity`,
+  `linalg.WhiteningCholeskyFactorization.whitened_squared_norms`.
+- Source: classical, not read; the single-point form is
+  [REF-MARDIA-KENT-BIBBY-1979, Chapter 1] and the triangular solve
+  [REF-GOLUB-VANLOAN-2013, Section 3.1].
+
 ### EQ-MVN-JAC-001 — Change of variables for densities
 
 `p_Y(y) = p_X(g^-1(y)) |det J_(g^-1)(y)|`, i.e.

@@ -19,6 +19,9 @@ Main entry points:
         rotations, with ``pseudo_inverse`` and ``numerical_rank``.
     ``use_backend``: select a dense backend for the duration of a ``with``
         block.
+    ``WhiteningCholeskyFactorization`` (experimental, ADR-0358):
+        ``whitened_squared_norms`` of ``k`` centred columns against one
+        retained factor, the block step of the batch Gaussian log density.
     ``ReusableCholeskyFactorization``, ``SymmetryGuardedBackend``,
     ``scaled_residual`` and ``check_symmetric`` (experimental, ADR-0348):
         ``solve_many`` for ``k`` right-hand sides against one retained
@@ -91,6 +94,7 @@ from .backend import (
     PythonBackend,
     ReusableCholeskyFactorization,
     SymmetryGuardedBackend,
+    WhiteningCholeskyFactorization,
     available_backends,
     get_backend,
     set_backend,
@@ -261,6 +265,7 @@ __all__ = [
     "SingularValueDecomposition",
     "SymmetryGuardedBackend",
     "Vector",
+    "WhiteningCholeskyFactorization",
     "add",
     "as_covariance_like",
     "as_matrix",
