@@ -13666,7 +13666,9 @@ the Hessian-vector action is `H_z v = S H(x) (S v)`. The inverse maps divide
 by the scales. The objective value and the point are unchanged.
 
 - Domain: positive finite scales, `f` and `F` differentiable at `x`; no
-  assumption on symmetry of `H`, which the map preserves.
+  assumption on symmetry of `H`, which the map preserves in exact
+  arithmetic; the code forms `(s_i s_j) H_ij`, so a matrix that is symmetric bit
+  for bit stays so.
 - Meaning: a quantity computed in scaled variables is converted to physical
   units exactly, and the unscaled gradient is recovered from the scaled one
   (`g_x = S^-1 g_z`); a tolerance stated on `g_z` is not one on `g_x`.

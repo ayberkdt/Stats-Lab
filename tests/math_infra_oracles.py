@@ -615,6 +615,10 @@ def mi_04() -> dict[str, object]:
     unchanged). If the objective is also scaled, ``f_hat = omega f``, then
     ``lambda = T' lambda_hat / omega`` (derived here: stationarity of
     ``omega f + lambda_hat' T c`` is ``omega grad f + J' T' lambda_hat = 0``).
+    With ``omega = 5`` and ``T =
+    10^6`` the scaled multiplier of the original ``-4`` is ``lambda_hat =
+    omega lambda / T = -1/50000``, and ``T lambda_hat / omega = -4`` again (the
+    original multiplier does not depend on the scaling).
     """
     s = vec([Q(1, 1000), Q(1000)])
     q = mat([[4, 1], [1, 3]])
@@ -645,7 +649,7 @@ def mi_04() -> dict[str, object]:
         "multiplier": Q(-4),
         "scaled_multiplier": Q(-4) / row_scale,
         "objective_scale": Q(5),
-        "multiplier_with_scaled_objective": row_scale * (Q(-4) / row_scale) / Q(5),
+        "scaled_multiplier_with_scaled_objective": Q(5) * Q(-4) / row_scale,
     }
 
 
@@ -2605,7 +2609,9 @@ def mi_44() -> dict[str, object]:
     unit quaternion ``(w, x, y, z)`` the diagonal of ``R`` is ``R11 = 1 - 2
     (y^2 + z^2)``, ``R22 = 1 - 2 (x^2 + z^2)``, ``R33 = 1 - 2 (x^2 + y^2)``
     so ``tr(R'R0) = R11 + R22 - R33 = 1 - 4 z^2 <= 1`` (derived here), with
-    equality for rotations about the z axis: the minimum over SO(3) is ``3
+    equality when ``z = 0``, that is for rotations about an axis in the
+    xy-plane (and the identity; a rotation about the z axis by pi/2 gives ``f =
+    4``): the minimum over SO(3) is ``3
     - 1 = 2 > 0``, not 0. Exact rotations for the tests: axis ``n = (2, 3,
     6)/7`` (unit) with ``(cos, sin)`` from the half-angle parametrization ``t
     = tan(theta/2)``, ``cos = (1 - t^2)/(1 + t^2)``, ``sin = 2 t/(1 + t^2)``;
@@ -2646,12 +2652,10 @@ def mi_44() -> dict[str, object]:
         (Q(2, 3), Q(2, 3), Q(1, 3), Q(0)),
         (Q(2, 7), Q(3, 7), Q(6, 7), Q(0)),
         (Q(1, 3), Q(2, 3), Q(0), Q(2, 3)),
-        (Q(1, 9), Q(4, 9), Q(4, 9), Q(8, 9)),
     ]
     values = []
     for w, x, y, z in quats:
-        if w * w + x * x + y * y + z * z != 1:
-            continue
+        assert w * w + x * x + y * y + z * z == 1
         r = mat(
             [
                 [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
@@ -3521,7 +3525,7 @@ def mi_58() -> dict[str, object]:
     bound at confidence ``1 - delta`` is ``p_u = 1 - delta^(1/n)`` (it solves
     ``(1 - p)^n = delta``). ``p_u <= eps`` iff ``n >= ln(delta)/ln(1 -
     eps)``. ``ln 0.05 = -2.99573...`` and ``ln 0.999 = -0.00100050...``, the
-    quotient is ``2994.1...``, so the least ``n`` is 2995. At ``n = 2994`` the
+    quotient is ``2994.234...``, so the least ``n`` is 2995. At ``n = 2994`` the
     bound is ``1.0000...e-3 > eps`` (requirement fails, by a hair) and at
     ``n = 2995`` it is below ``eps``. The probability of zero failures when
     ``p = eps`` is ``(1 - eps)^n``: 0.0500... above ``delta`` at 2994 and

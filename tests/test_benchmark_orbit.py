@@ -652,6 +652,82 @@ class CorrelationCalibrationTests(unittest.TestCase):
             )
 
 
+class LinearizationCacheTest(unittest.TestCase):
+    """The cached linearization follows every input that affects it (ADR-0393).
+
+    ``jvp`` and ``vjp`` reuse the sensitivities of the last call at the same
+    point. The public attributes ``mu``, ``stations``, ``times`` and
+    ``steps_per_interval`` change them, so each must invalidate the cache; before
+    the fix an assignment followed by a call at the same point returned the old
+    Jacobian while ``value`` already followed the change.
+    """
+
+    TIMES = (0.5, 1.0)
+    STATIONS = ((3.0, 0.0),)
+    X = (1.0, 0.0, 0.0, 1.0)
+    V = (1.0, 0.0, 0.0, 0.0)
+    W = (1.0, -2.0)
+    CHANGES = (
+        ("mu", {"mu": 2.0}),
+        ("stations", {"stations": ((0.0, 3.5),)}),
+        ("times", {"times": (0.25, 0.75)}),
+        ("steps_per_interval", {"steps_per_interval": 5}),
+    )
+
+    def model(self, **changes: object) -> TwoBodyRangeModel:
+        """Return a model built from the base data with ``changes`` applied."""
+        data: dict[str, object] = {
+            "times": self.TIMES,
+            "stations": self.STATIONS,
+            "mu": 1.0,
+            "steps_per_interval": 8,
+        }
+        data.update(changes)
+        return TwoBodyRangeModel(**data)  # type: ignore[arg-type]
+
+    def test_jvp_and_vjp_follow_a_changed_attribute(self) -> None:
+        """After an assignment, jvp and vjp equal those of a fresh model."""
+        for name, change in self.CHANGES:
+            with self.subTest(name):
+                model = self.model()
+                before = (model.jvp(self.X, self.V), model.vjp(self.X, self.W[:2]))
+                for attribute, value in change.items():
+                    setattr(model, attribute, value)
+                fresh = self.model(**change)
+                after = (model.jvp(self.X, self.V), model.vjp(self.X, self.W[:2]))
+                self.assertEqual(after[0], fresh.jvp(self.X, self.V))
+                self.assertEqual(after[1], fresh.vjp(self.X, self.W[:2]))
+                self.assertNotEqual(after[0], before[0])
+                self.assertNotEqual(model.value(self.X), self.model().value(self.X))
+
+    def test_unchanged_inputs_give_identical_results_from_the_cache(self) -> None:
+        """A repeated call, and a fresh model, return the same numbers."""
+        model = self.model()
+        first = (model.jvp(self.X, self.V), model.vjp(self.X, self.W[:2]))
+        again = (model.jvp(self.X, self.V), model.vjp(self.X, self.W[:2]))
+        fresh = self.model()
+        self.assertEqual(first, again)
+        self.assertEqual(
+            first, (fresh.jvp(self.X, self.V), fresh.vjp(self.X, self.W[:2]))
+        )
+
+    def test_changing_the_point_recomputes(self) -> None:
+        """A new point gives the new sensitivities, as before the fix."""
+        model = self.model()
+        model.jvp(self.X, self.V)
+        moved = (1.0, 0.0, 0.0, 1.0001)
+        self.assertEqual(model.jvp(moved, self.V), self.model().jvp(moved, self.V))
+
+    def test_changing_back_restores_the_first_result(self) -> None:
+        """Assigning an attribute and then its old value gives the old result."""
+        model = self.model()
+        first = model.jvp(self.X, self.V)
+        model.mu = 2.0
+        model.jvp(self.X, self.V)
+        model.mu = 1.0
+        self.assertEqual(model.jvp(self.X, self.V), first)
+
+
 @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
 class SlowCalibrationStudy(unittest.TestCase):
     """1000 predeclared seeds: the under-coverage of a naive bias interval."""

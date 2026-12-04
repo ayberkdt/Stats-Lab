@@ -119,6 +119,76 @@ def _matrix(
     return tuple(_vector(row, width, f"{name}[{i}]") for i, row in enumerate(rows))
 
 
+def _product3(v: float, a: float, b: float) -> float:
+    """Return ``v * a * b``, trying another order if an intermediate overflows.
+
+    The first order is ``(v * a) * b``; the others are used only when it is not
+    finite, so a result that is finite is not refused for an intermediate
+    product.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    result = (v * a) * b
+    if math.isfinite(result):
+        return result
+    for other in ((v * b) * a, v * (a * b)):
+        if math.isfinite(other):
+            return other
+    return result
+
+
+def _mul_div(v: float, a: float, b: float) -> float:
+    """Return ``v * a / b``, trying another order if an intermediate overflows.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    result = (v * a) / b
+    if math.isfinite(result):
+        return result
+    for other in (v * (a / b), (v / b) * a):
+        if math.isfinite(other):
+            return other
+    return result
+
+
+def _scaled_entry(h: float, si: float, sj: float) -> float:
+    """Return ``s_i h s_j`` as ``(s_i s_j) h``, symmetric in ``i`` and ``j``.
+
+    The product of the scales is commutative, so a symmetric matrix stays
+    exactly symmetric. When ``s_i s_j`` over- or underflows the entry is formed
+    with the scales in increasing order, which is again symmetric.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    product = si * sj
+    if 0.0 < product < math.inf:
+        result = product * h
+        if math.isfinite(result):
+            return result
+    low, high = (si, sj) if si <= sj else (sj, si)
+    return _product3(h, low, high)
+
+
+def _unscaled_entry(h: float, si: float, sj: float) -> float:
+    """Return ``h / (s_i s_j)``, the same bits for ``(i, j)`` and ``(j, i)``.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    product = si * sj
+    if 0.0 < product < math.inf:
+        return h / product
+    low, high = (si, sj) if si <= sj else (sj, si)
+    return (h / high) / low
+
+
 def _finite_result(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return ``values`` as a tuple, refusing an overflow to a non-finite number.
 
@@ -263,13 +333,14 @@ class VariableScaling:
         )
 
     def hessian_to_scaled(self, hessian: Sequence[Sequence[float]]) -> Matrix:
-        """Return ``H_z = S H_x S`` (entries ``s_i H_ij s_j``).
+        """Return ``H_z = S H_x S`` (entries ``(s_i s_j) H_ij``).
 
         Args:
             hessian: Physical ``n x n`` matrix ``H_x``.
 
         Returns:
-            The scaled matrix; symmetric exactly when ``H_x`` is.
+            The scaled matrix; each entry is ``(s_i s_j) H_ij``, so a matrix that
+            is bit-for-bit symmetric stays bit-for-bit symmetric.
 
         Raises:
             ValueError: If the shape is wrong, an entry is not finite, or a
@@ -283,7 +354,9 @@ class VariableScaling:
         h = _matrix(hessian, n, n, "hessian")
         s = self.scales
         return tuple(
-            _finite_result([s[i] * h[i][j] * s[j] for j in range(n)], "hessian")
+            _finite_result(
+                [_scaled_entry(h[i][j], s[i], s[j]) for j in range(n)], "hessian"
+            )
             for i in range(n)
         )
 
@@ -308,7 +381,9 @@ class VariableScaling:
         h = _matrix(hessian, n, n, "hessian")
         s = self.scales
         return tuple(
-            _finite_result([h[i][j] / s[i] / s[j] for j in range(n)], "hessian")
+            _finite_result(
+                [_unscaled_entry(h[i][j], s[i], s[j]) for j in range(n)], "hessian"
+            )
             for i in range(n)
         )
 
@@ -460,7 +535,7 @@ class VariableScaling:
 
         Raises:
             ValueError: If ``objective_scale`` is not positive and finite, the
-                length is wrong, or the product overflows.
+                length is wrong, or the result overflows.
 
         References:
             [EQ-NUM-SCALE-002].
@@ -469,8 +544,11 @@ class VariableScaling:
         omega = require_finite_real(objective_scale, name="objective_scale")
         if omega <= 0.0:
             raise ValueError("objective_scale must be positive")
-        scaled = self.gradient_to_scaled(residual)
-        return _finite_result([omega * v for v in scaled], "residual")
+        values = _vector(residual, self.dimension, "residual")
+        return _finite_result(
+            [_product3(v, s, omega) for s, v in zip(self.scales, values, strict=True)],
+            "residual",
+        )
 
 
 def _rows(
@@ -627,7 +705,9 @@ class ConstraintScaling:
             raise ValueError(f"jacobian must have {self.rows} rows, got {len(rows)}")
         columns = variables.scales if variables is not None else (1.0,) * len(rows[0])
         return tuple(
-            _finite_result([t * v * columns[j] for j, v in enumerate(row)], "jacobian")
+            _finite_result(
+                [_product3(v, t, columns[j]) for j, v in enumerate(row)], "jacobian"
+            )
             for t, row in zip(self.row_scales, rows, strict=True)
         )
 
@@ -654,7 +734,7 @@ class ConstraintScaling:
         lv = _vector(multipliers, self.rows, "multipliers")
         omega = self.objective_scale
         return _finite_result(
-            [t * v / omega for t, v in zip(self.row_scales, lv, strict=True)],
+            [_mul_div(v, t, omega) for t, v in zip(self.row_scales, lv, strict=True)],
             "multipliers",
         )
 
@@ -678,6 +758,6 @@ class ConstraintScaling:
         lv = _vector(multipliers, self.rows, "multipliers")
         omega = self.objective_scale
         return _finite_result(
-            [omega * v / t for t, v in zip(self.row_scales, lv, strict=True)],
+            [_mul_div(v, omega, t) for t, v in zip(self.row_scales, lv, strict=True)],
             "multipliers",
         )

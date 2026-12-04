@@ -256,7 +256,7 @@ class TwoBodyRangeModel:
         self._nb = len(pos) if estimate_station_biases else 0
         self._n = self._nd + self._nb
         self._counts = [0, 0, 0]
-        self._cache: tuple[Vector, list[list[list[float]]], list[list[float]]] | None
+        self._cache: tuple[object, list[list[list[float]]], list[list[float]]] | None
         self._cache = None
 
     @property
@@ -514,7 +514,11 @@ class TwoBodyRangeModel:
     def _linearization(
         self, x: Vector, mu: float
     ) -> tuple[list[list[list[float]]], list[list[float]]]:
-        """Return (sensitivities, line-of-sight rows) cached for the last ``x``.
+        """Return (sensitivities, line-of-sight rows) cached for the last inputs.
+
+        The cache key is the point, ``mu``, the stations, the times and the
+        number of steps per interval, so assigning any of these public
+        attributes after a call cannot return a stale linearization.
 
         References:
             [EQ-INV-ORBIT-002], [EQ-INV-ORBIT-003].
@@ -522,14 +526,21 @@ class TwoBodyRangeModel:
         """
         if mu <= 0.0:
             raise ValueError("mu must be positive")
-        if self._cache is not None and self._cache[0] == x:
+        key = (
+            x,
+            mu,
+            tuple(tuple(station) for station in self.stations),
+            tuple(self.times),
+            self.steps_per_interval,
+        )
+        if self._cache is not None and self._cache[0] == key:
             return self._cache[1], self._cache[2]
         states, sens = self._propagate(x, mu, True)
         rows: list[list[float]] = []
         for state in states:
             for station in self.stations:
                 rows.append(self._range_rows(state, station)[1])
-        self._cache = (x, sens, rows)
+        self._cache = (key, sens, rows)
         return sens, rows
 
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:

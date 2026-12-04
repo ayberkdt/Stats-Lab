@@ -19,20 +19,22 @@ control: a deliberately wrong variant must fail.
 from __future__ import annotations
 
 import ast
+import importlib
 import math
 import os
+import random
 import subprocess
 import sys
 import unittest
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 import linalg_helpers as helpers
 import math_infra_oracles as oracles
 
 import probstat.linalg as linalg
 from probstat.inference import clopper_pearson_bound
-from probstat.inverse.benchmark_orbit import TwoBodyRangeModel
 from probstat.linalg import (
     CallbackOperator,
     Convolution1DOperator,
@@ -59,25 +61,6 @@ LEDGER = ROOT / "docs" / "research" / "math-infrastructure-progress.md"
 SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
 
 ALL_IDS = tuple(f"MI-{n:02d}" for n in range(1, 59))
-
-# Fixtures that this module compares with a library routine. The ledger test
-# requires exactly these to carry the status ``pass``.
-CROSS_CHECKED = frozenset(
-    {
-        "MI-01",
-        "MI-02",
-        "MI-03",
-        "MI-04",
-        "MI-05",
-        "MI-07",
-        "MI-08",
-        "MI-10",
-        "MI-18",
-        "MI-49",
-        "MI-54",
-        "MI-58",
-    }
-)
 
 MATRIX_REFUSALS = (math.nan, math.inf, -math.inf)
 
@@ -243,20 +226,92 @@ class ScalingMapTest(unittest.TestCase):
             both.multipliers_to_physical([lam * omega / row]),
             [self.fx["multiplier"]],  # type: ignore[list-item]
         )
-        self.assertEqual(self.fx["multiplier_with_scaled_objective"], Fraction(-4, 5))
+        # omega = 5 and t = 10^6: lambda_hat = omega lambda / t = -1/50000, and
+        # the back-map of that is the original -4 (the multiplier of the
+        # original problem does not depend on the scaling).
+        scaled = self.fx["scaled_multiplier_with_scaled_objective"]
+        self.assertEqual(scaled, Fraction(-1, 50000))
+        self.assertEqual(self.fx["row_scale"] * scaled / self.fx["objective_scale"], -4)  # type: ignore[operator]
+        self.assert_close(both.multipliers_to_scaled([lam]), [scaled])  # type: ignore[list-item]
+        self.assert_close(both.multipliers_to_physical([float(scaled)]), [-4.0])
         self.assert_close(cons.values_to_scaled([3.0]), [3.0 * row])
         self.assert_close(cons.values_to_physical([3.0 * row]), [3.0])
 
     def test_scaled_jacobian_with_variables(self) -> None:
-        """Scaled jacobian with variables."""
-        cons = ConstraintScaling([4.0, 0.25])
+        """Scaled jacobian with variables, against exact rational products."""
+        rows = [4.0, 0.25]
+        cons = ConstraintScaling(rows)
         jx = float_rows(self.fx["jacobian_x"])  # type: ignore[arg-type]
         got = cons.jacobian_to_scaled(jx, self.scaling)
-        s = self.scaling.scales
-        t = cons.row_scales
         for i in range(2):
             for j in range(2):
-                self.assertAlmostEqual(got[i][j], t[i] * jx[i][j] * s[j], delta=1e-13)
+                exact = (
+                    Fraction(rows[i])
+                    * Fraction(jx[i][j])
+                    * Fraction(self.scaling.scales[j])
+                )
+                self.assertAlmostEqual(
+                    got[i][j], float(exact), delta=1e-15 * abs(got[i][j])
+                )
+
+    def test_scaled_hessian_is_symmetric_bit_for_bit(self) -> None:
+        """A symmetric Hessian stays exactly symmetric in both directions."""
+        # Counterexamples of the review: (s_i h) s_j and (s_j h) s_i differ by
+        # one ulp for these numbers.
+        cases = [
+            ([2.6251833548202748, 5.004807362210215], -0.505089352112619),
+            ([0.3806400175678625, 8.37407452880671], -0.6723293209494665),
+        ]
+        rng = random.Random(5)
+        for _ in range(2000):
+            cases.append(
+                ([rng.uniform(0.1, 10.0), rng.uniform(0.1, 10.0)], rng.uniform(-1, 1))
+            )
+        for scales, h in cases:
+            scaling = VariableScaling(scales)
+            sym = [[1.0, h], [h, 2.0]]
+            to_scaled = scaling.hessian_to_scaled(sym)
+            to_physical = scaling.hessian_to_physical(sym)
+            self.assertEqual(to_scaled[0][1], to_scaled[1][0])
+            self.assertEqual(to_physical[0][1], to_physical[1][0])
+        self.assertEqual(
+            VariableScaling(cases[0][0]).hessian_to_scaled([[1.0, cases[0][1]]] * 2)[0][
+                1
+            ],
+            (cases[0][0][0] * cases[0][0][1]) * cases[0][1],
+        )
+
+    def test_maps_do_not_overflow_on_an_intermediate_product(self) -> None:
+        """A finite result is returned although one product of the order is not."""
+        big = 1e200
+        rows = ConstraintScaling([big], objective_scale=big)
+        self.assertEqual(rows.multipliers_to_physical([big]), (big,))
+        self.assertEqual(rows.multipliers_to_scaled([big]), (big,))
+        scaling = VariableScaling([big, 1 / big])
+        hz = scaling.hessian_to_scaled([[0.0, big], [big, 0.0]])
+        self.assertEqual(hz[0][1], big)
+        self.assertEqual(hz[1][0], big)
+        hx = scaling.hessian_to_physical([[0.0, big], [big, 0.0]])
+        self.assertEqual(hx[0][1], hx[1][0])
+        self.assertEqual(
+            ConstraintScaling([big]).jacobian_to_scaled(
+                [[big, 0.0]], VariableScaling([1 / big, 1.0])
+            ),
+            ((big, 0.0),),
+        )
+        self.assertEqual(
+            VariableScaling([big]).stationarity_to_scaled(
+                [big], objective_scale=1 / big
+            ),
+            (big,),
+        )
+        # A result that really overflows is still refused.
+        with self.assertRaises(ValueError):
+            ConstraintScaling([1.0], objective_scale=1e-200).multipliers_to_physical(
+                [1e200]
+            )
+        with self.assertRaises(ValueError):
+            scaling.hessian_to_scaled([[big, 0.0], [0.0, 0.0]])
 
     def test_stationarity_residual_scales_with_objective(self) -> None:
         """Stationarity residual scales with objective."""
@@ -490,13 +545,18 @@ class ScalingRouteTest(unittest.TestCase):
                 self.assertAlmostEqual(lam[0], want_lam, delta=1e-9 * abs(want_lam))
 
     def test_wrong_multiplier_map_is_caught_by_the_same_check(self) -> None:
-        """Wrong multiplier map is caught by the same check."""
-        # Negative control: multiplying by 1/omega the wrong way round.
-        _, _, sol = self.kkt_solution((2.0**-10, 2.0**10), 2.0**20, 5.0)
-        wrong = float(sol[2]) * 2.0**20 * 5.0
-        self.assertNotEqual(wrong, -4.0)
-        right = float(sol[2]) * 2.0**20 / 5.0
-        self.assertEqual(right, -4.0)
+        """A multiplier map without the objective factor fails the KKT route."""
+
+        def no_omega(self_: ConstraintScaling, values):  # type: ignore[no-untyped-def]
+            return tuple(t * v for t, v in zip(self_.row_scales, values, strict=True))
+
+        want = float(oracles.fixture("MI-18")["multiplier"][0])  # type: ignore[index]
+        _, lam, _ = self.kkt_solution((2.0**-10, 2.0**10), 2.0**20, 5.0)
+        self.assertEqual(lam[0], want)
+        with mock.patch.object(ConstraintScaling, "multipliers_to_physical", no_omega):
+            _, wrong, _ = self.kkt_solution((2.0**-10, 2.0**10), 2.0**20, 5.0)
+        self.assertNotEqual(wrong[0], want)
+        self.assertEqual(wrong[0], want * 5.0)
 
 
 class ExistingOperatorContractTest(unittest.TestCase):
@@ -573,7 +633,13 @@ class ExistingOperatorContractTest(unittest.TestCase):
 
 
 class NanNeverSucceedsTest(unittest.TestCase):
-    """MI-05: a NaN callback raises; it is never reported as a converged result."""
+    """MI-05: a NaN callback never gives a converged result.
+
+    Every solver tried raises ``ValueError``; the test accepts a returned result
+    only with ``converged=False``. The derivative routines are tested with NaN
+    inputs only: a NaN-returning objective at a finite point is not refused by
+    them (pre-existing behaviour, not covered by this fixture).
+    """
 
     def nan_operator(self, after: int = 0) -> CallbackOperator:
         """Nan operator."""
@@ -751,20 +817,12 @@ class ExistingDerivativeContractTest(unittest.TestCase):
 
 
 class StaleCacheTest(unittest.TestCase):
-    """MI-05: a result must follow the data it was computed from."""
+    """MI-05: a result must follow the data it was computed from.
 
-    def setUp(self) -> None:
-        """Prepare the exact fixtures and the objects under test."""
-        self.times = [0.5, 1.0]
-        self.stations = [[3.0, 0.0]]
-        self.x = [1.0, 0.0, 0.0, 1.0]
-        self.v = [1.0, 0.0, 0.0, 0.0]
-
-    def model(self, mu: float = 1.0) -> TwoBodyRangeModel:
-        """Model."""
-        return TwoBodyRangeModel(
-            times=self.times, stations=self.stations, steps_per_interval=8, mu=mu
-        )
+    The cache of ``inverse.benchmark_orbit.TwoBodyRangeModel`` is tested in
+    ``tests/test_benchmark_orbit.py`` (``LinearizationCacheTest``), where the
+    defect found here (a cache keyed on the point only) was fixed.
+    """
 
     def test_numerics_has_no_evaluation_cache(self) -> None:
         """Numerics has no evaluation cache."""
@@ -776,29 +834,6 @@ class StaleCacheTest(unittest.TestCase):
         self.assertEqual(gradient(f, [3.0])[0], 12.0)
         state["k"] = 5.0
         self.assertEqual(gradient(f, [3.0])[0], 30.0)
-
-    def test_orbit_cache_recomputes_when_x_changes(self) -> None:
-        """Orbit cache recomputes when x changes."""
-        model = self.model()
-        first = model.jvp(self.x, self.v)
-        other = model.jvp([1.0, 0.0, 0.0, 1.0001], self.v)
-        self.assertNotEqual(first, other)
-        fresh = self.model().jvp([1.0, 0.0, 0.0, 1.0001], self.v)
-        self.assertEqual(other, fresh)
-
-    @unittest.expectedFailure
-    def test_orbit_cache_must_follow_a_changed_gravitational_parameter(self) -> None:
-        """Orbit cache must follow a changed gravitational parameter."""
-        # Known defect (reported, not fixed here: the model is not owned by
-        # this package): ``_linearization`` keys its cache on ``x`` only, so
-        # assigning the public attribute ``mu`` after a call at the same ``x``
-        # returns the stale linearization.
-        model = self.model(1.0)
-        model.jvp(self.x, self.v)
-        model.mu = 2.0
-        after = model.jvp(self.x, self.v)
-        expected = self.model(2.0).jvp(self.x, self.v)
-        self.assertEqual(after, expected)
 
 
 class DenseGuardTest(unittest.TestCase):
@@ -871,6 +906,48 @@ class DenseGuardTest(unittest.TestCase):
         with helpers.no_dense_guard() as record:
             lsqr(op, data, max_iterations=10)
         self.assertEqual(record.calls, [])
+
+    def test_a_module_first_imported_inside_the_block_is_restored(self) -> None:
+        """A module that binds the guard inside the block gets the original back."""
+        import types
+
+        original = linalg.materialize
+        name = "probstat._guard_probe_module"
+        try:
+            with helpers.no_dense_guard():
+                probe = types.ModuleType(name)
+                probe.materialize = linalg.materialize  # type: ignore[attr-defined]
+                sys.modules[name] = probe
+                self.assertIsNot(probe.materialize, original)  # type: ignore[attr-defined]
+            self.assertIs(probe.materialize, original)  # type: ignore[attr-defined]
+        finally:
+            sys.modules.pop(name, None)
+
+    def test_a_real_module_imported_inside_the_block_in_a_fresh_interpreter(
+        self,
+    ) -> None:
+        """``probstat.inverse.linear_problem`` imported inside the guard is restored."""
+        code = (
+            "import sys; sys.path[:0] = sys.argv[1:3];"
+            "import probstat.linalg as L, linalg_helpers as H;"
+            "assert 'probstat.inverse.linear_problem' not in sys.modules;"
+            "g = H.no_dense_guard();"
+            "g.__enter__();"
+            "import probstat.inverse.linear_problem as lp;"
+            "g.__exit__(None, None, None);"
+            "assert lp.materialize is L.materialize, lp.materialize;"
+            "L.materialize(L.DenseOperator([[1.0, 2.0], [3.0, 4.0]]));"
+            "print('ok')"
+        )
+        done = subprocess.run(  # noqa: S603
+            [sys.executable, "-I", "-c", code, str(ROOT / "src"), str(ROOT / "tests")],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=300,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.strip(), "ok")
 
 
 class CallCountTest(unittest.TestCase):
@@ -1046,16 +1123,57 @@ class LedgerConsistencyTest(unittest.TestCase):
         for identifier, entries in found.items():
             self.assertEqual(len(entries), 1, identifier)
 
+    def resolve(self, name: str) -> list[object]:
+        """Return the test methods named by ``[module.]Class[.method]``."""
+        parts = name.split(".")
+        module = sys.modules[__name__]
+        if parts[0].startswith("test_"):
+            module = importlib.import_module(parts[0])
+            parts = parts[1:]
+        cls = getattr(module, parts[0])
+        if len(parts) == 2:
+            return [getattr(cls, parts[1])]
+        found = [getattr(cls, n) for n in dir(cls) if n.startswith("test")]
+        self.assertTrue(found, name)
+        if getattr(cls, "__unittest_skip__", False):
+            found.append(cls)
+        return found
+
     def test_status_matches_what_this_module_checks(self) -> None:
-        """Status matches what this module checks."""
+        """A pass names tests that exist, run and are not expected failures."""
         found = self.rows()
         for identifier, (cells,) in found.items():  # type: ignore[misc]
-            status = cells[-1]
+            status, tests = cells[-1], cells[-2]
             with self.subTest(identifier):
-                if identifier in CROSS_CHECKED:
-                    self.assertEqual(status, "pass")
+                if status == "pass":
+                    self.assertNotEqual(tests, "-")
+                    for name in tests.split("; "):
+                        for method in self.resolve(name.strip("` ")):
+                            self.assertFalse(
+                                getattr(
+                                    method, "__unittest_expecting_failure__", False
+                                ),
+                                name,
+                            )
+                            self.assertFalse(
+                                getattr(method, "__unittest_skip__", False), name
+                            )
                 else:
-                    self.assertEqual(status, "not implemented")
+                    self.assertIn(status, {"fail", "partial", "not implemented"})
+                    if status == "not implemented":
+                        self.assertEqual(tests, "-")
+
+    def test_no_test_of_this_module_is_an_expected_failure(self) -> None:
+        """Nothing in this module is recorded as an expected failure."""
+        for name in dir(sys.modules[__name__]):
+            obj = getattr(sys.modules[__name__], name)
+            if isinstance(obj, type) and issubclass(obj, unittest.TestCase):
+                for method_name in dir(obj):
+                    method = getattr(obj, method_name)
+                    self.assertFalse(
+                        getattr(method, "__unittest_expecting_failure__", False),
+                        f"{name}.{method_name}",
+                    )
 
     def test_requirement_statuses_use_the_agreed_vocabulary(self) -> None:
         """Requirement statuses use the agreed vocabulary."""

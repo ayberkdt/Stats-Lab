@@ -16,8 +16,9 @@ them a second implementation of it:
     pass flag.
 ``no_dense_guard``
     A context manager that makes every call of
-    :func:`~probstat.linalg.materialize` (under any import name inside
-    ``probstat``) raise :class:`DenseMaterializationError`, which derives from
+    :func:`~probstat.linalg.materialize` (under the name ``materialize`` in
+    any ``probstat`` module; an aliased import is not patched) raise
+    :class:`DenseMaterializationError`, which derives from
     ``AssertionError`` so a solver cannot swallow it with ``except
     ValueError``; the calls are recorded.
 ``counted`` and ``assert_call_budget``
@@ -314,10 +315,13 @@ class DenseGuardRecord:
 def no_dense_guard(*, allow_up_to: int = 0) -> Iterator[DenseGuardRecord]:
     """Forbid ``materialize`` of operators with more than ``allow_up_to`` entries.
 
-    Every module of ``probstat`` that holds the library's ``materialize`` (the
-    defining module, the package and any ``from ... import materialize``) has
-    the name replaced for the duration of the block and restored afterwards,
-    also after an exception. The replacement records the call and raises
+    Every module of ``probstat`` that holds the library's ``materialize`` under
+    that name (the defining module, the package and any ``from ... import
+    materialize``) has it replaced for the duration of the block and restored
+    afterwards, also after an exception and also in a module that was first
+    imported inside the block. Only calls of ``materialize`` are seen: a dense
+    matrix built column by column through ``matvec`` or by ``to_dense`` is not.
+    The replacement records the call and raises
     :class:`DenseMaterializationError` for an operator with ``rows * columns
     > allow_up_to``; smaller ones are forwarded to the original function.
 
@@ -359,6 +363,12 @@ def no_dense_guard(*, allow_up_to: int = 0) -> Iterator[DenseGuardRecord]:
     finally:
         for module, _ in reversed(patched):
             module.materialize = original  # type: ignore[attr-defined]
+        # A module first imported inside the block bound the guarded function.
+        for name, module in list(sys.modules.items()):
+            if module is None or not name.split(".")[0] == "probstat":
+                continue
+            if getattr(module, "materialize", None) is guarded:
+                module.materialize = original  # type: ignore[attr-defined]
 
 
 # ---------------------------------------------------------------------------

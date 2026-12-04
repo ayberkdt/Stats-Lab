@@ -44,18 +44,18 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-01-04 | Derivative provider with value, gradient, JVP, VJP, HVP capabilities and a capability check | Audited (see the claim audit below): `GradientProvider` has `route` and `value_and_grad` only; products are free functions. Capability flags absent | proposed |
 | MR-01-05 | No silent method switch; exact-only refusal | `numerics.ApproximateGradientError`, `exact_only`; `tests/test_gradient_provider.py` (36 tests, green) | verified |
 | MR-01-06 | Second-derivative method label (exact, approximated, unavailable) | Audit: partial (`GradientResult.exact`, `DerivativeProduct.kind`); no single field | proposed |
-| MR-01-07 | Evaluation cache with invalidation, counted calls apart from cache misses | Audit: no cache in `numerics` (grep). A cache exists in `inverse.benchmark_orbit.TwoBodyRangeModel`: stale after a change of `mu` (see findings) | proposed |
+| MR-01-07 | Evaluation cache with invalidation, counted calls apart from cache misses | Audit: no cache in `numerics` (grep). A cache exists in `inverse.benchmark_orbit.TwoBodyRangeModel`; it was stale after a change of `mu`, `stations`, `times` or `steps_per_interval` and is fixed (see findings). No provider-level cache | proposed |
 | MR-01-08 | Solve result with status, counts, residuals, stop reason | Audit: `KrylovResult` partial (no factor count, no scaled residual) | proposed |
 | MR-01-09 | Common status vocabulary | Audit: not shared, no enumeration | proposed |
-| MR-01-10 | Variable scaling and multiplier conversion (`x = S z`, `g_z`, `H_z`, `J_z`, constraint scaling) | m11: `numerics.VariableScaling`, `ConstraintScaling` (experimental, ADR-0393); MI-04 against exact values, a Taylor scan, forward-mode and reverse-over-forward routes, and an exact scaled KKT solve | verified |
+| MR-01-10 | Variable scaling and multiplier conversion (`x = S z`, `g_z`, `H_z`, `J_z`, constraint scaling) | m11: `numerics.VariableScaling`, `ConstraintScaling` (experimental, ADR-0393). Tests that call the module: exact values of MI-04 (`ScalingMapTest`), bit-for-bit Hessian symmetry, overflow-order cases, the callback forms, the Jacobian and VJP checks against forward and reverse mode, and an exact scaled KKT solve whose data come from MI-18. The Taylor-scan, forward-mode gradient and reverse-over-forward tests check the oracle values `gradient_z` and `hessian_z` against AD, not the module | verified |
 | MR-01-11 | Optional-backend lazy import and dtype rule | Audit: NumPy backend lazy; no float64 declaration for the Krylov layer | proposed |
 | MR-01-12 | Stability registry for new APIs | `numerics.variable_scaling` registered experimental by m11; `linalg.krylov` still inherits package-level stable (audit) | proposed |
 | MR-01-13 | Test helper: adjoint dot-product probe | m11: `tests/linalg_helpers.py` `adjoint_probe`, with a wrong-transpose negative control | verified |
 | MR-01-14 | Test helper: Taylor remainder scan, first and second order, HVP gradient remainder | m11: `tests/linalg_helpers.py` `taylor_scan`, `hessian_vector_scan`; slopes 1, 2, 3 on a non-polynomial function, exact-zero detection, wrong-gradient control. `inverse.check_derivatives` also exists | verified |
 | MR-01-15 | Test helper: operator-call counters | `linalg.CountingOperator`; m11 `counted`, `assert_call_budget` | verified |
-| MR-01-16 | Test helper: forbidden dense materialization | m11: `tests/linalg_helpers.py` `no_dense_guard` (patches `materialize` in every `probstat` module); matrix-free LSQR runs under it. Scope: names imported into modules outside `probstat` are not patched | verified |
+| MR-01-16 | Test helper: forbidden dense materialization | m11: `tests/linalg_helpers.py` `no_dense_guard` (patches the name `materialize` in `probstat` modules, restores it also in modules first imported inside the block); matrix-free LSQR runs under it. Scope: only calls of `materialize` are seen; a dense matrix built through `matvec` or `to_dense` is not, and an aliased import is not patched | partial |
 | MR-01-17 | Test helper: seeded exact fixture generator independent of the library | m11: `tests/math_infra_oracles.py` (standard library only; syntax-tree check and clean-interpreter test), `seeded_integer_matrix`, `seeded_integer_vector` | verified |
-| MR-01-18 | NaN and wrong-length callback output rejected | `tests/test_linalg_operators_krylov.py`; m11: `NanNeverSucceedsTest` (CG, MINRES, LSQR, `adjoint_test` raise `ValueError`) | verified |
+| MR-01-18 | NaN and wrong-length callback output rejected | `tests/test_linalg_operators_krylov.py`; m11: `NanNeverSucceedsTest` (CG, MINRES, LSQR and `adjoint_test` never report success on a NaN or infinite callback; all raised `ValueError` when run). NaN-returning objectives in the derivative routes are not refused (not covered) | verified |
 | MR-01-19 | Fixtures MI-01 to MI-05 | See the fixture table | verified |
 | MR-02-01 | COO builder with index validation, duplicate summation, explicit zeros | Audit: missing (owner m01) | proposed |
 | MR-02-02 | CSR immutable storage | Audit: missing (owner m01) | proposed |
@@ -158,7 +158,7 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-12-02 | Independent producer pattern and AF-01 to AF-15 harness | `tests/engineering_oracles.py`, `tests/test_engineering_acceptance_fixtures.py`; m11 follows the same pattern for MI-01 to MI-58 | verified |
 | MR-12-03 | Taylor-remainder and adjoint dot tests as shared test code | m11: `tests/linalg_helpers.py` | verified |
 | MR-12-04 | Mutation checks | Audit: partial; m11 records negative controls in the test module (wrong gradient, wrong transpose, wrong multiplier map, dense materialization) | proposed |
-| MR-12-05 | Stale-cache and invalidation checks | Applicable only to `inverse.benchmark_orbit`; one real defect found (expected failure recorded) | proposed |
+| MR-12-05 | Stale-cache and invalidation checks | Applicable only to `inverse.benchmark_orbit`: one real defect found and fixed, with a regular regression test (`LinearizationCacheTest`) | proposed |
 | MR-12-06 | Benchmark harness, performance profile, result records | Audit: verified; not re-run here | proposed |
 | MR-12-07 | Timing, memory, process RSS, dense-versus-matrix-free guard, sparse storage | Audit: partial or missing | proposed |
 | MR-12-08 | Lean formalization targets (Schur algebra, KKT elimination, scaling identity) | Audit: no existing theorem; not started | proposed |
@@ -172,21 +172,22 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 ## Fixture table
 
 Owner is the work package of the first wave that implements the fixture's
-subject. `pass` means this checkout has a routine that answers the fixture and
-`tests/test_math_infra_contracts.py` compares it with the oracle (or, for
-MI-01 to MI-05, tests the existing operator and derivative interfaces).
-`not implemented` means no routine answers it yet: the oracle value exists and
-is self-verified (its assertions run when the fixture is built), but no
-library result has been compared with it. The status is checked against the
-test module by `LedgerConsistencyTest`.
+subject. `pass` means this checkout has a routine that answers the fixture and the
+test named in the Test column compares it with the oracle (for MI-01 to MI-05,
+tests the existing operator and derivative interfaces). `not implemented`
+means no routine answers it yet: the oracle value exists and is self-verified
+(its assertions run when the fixture is built), but no library result has been
+compared with it. `LedgerConsistencyTest` resolves every name in the Test
+column to real tests and refuses a `pass` whose tests are skipped or recorded
+as expected failures.
 
 | Fixture | Owner | Subject | Oracle | Test | Status |
 |---|---|---|---|---|---|
 | MI-01 | m11 | ``A = [[1, 2, 0], [0, -1, 3]]``, adjoint action and dot test | `mi_01` | ExistingOperatorContractTest.test_forward_and_transpose_products_are_exact | pass |
 | MI-02 | m11 | ``f = 1/2 x'Qx``, ``Q = [[4, 1], [1, 3]]``, at ``x = (2, -1)`` | `mi_02` | ExistingDerivativeContractTest.test_quadratic_value_gradient_and_hessian_vector_products | pass |
 | MI-03 | m11 | ``F(x) = (x1^2 + x2, x1 x2)`` at ``(2, 3)`` | `mi_03` | ExistingDerivativeContractTest.test_jacobian_products_are_exact | pass |
-| MI-04 | m11 | variable scaling ``S = diag(1e-3, 1e3)`` with ``x = S z`` | `mi_04` | ScalingMapTest, ScalingRouteTest | pass |
-| MI-05 | m11 | wrong transpose, stale cache and NaN callback | `mi_05` | ExistingOperatorContractTest.test_wrong_transpose_is_detected_with_the_exact_inner_products, NanNeverSucceedsTest, StaleCacheTest | pass |
+| MI-04 | m11 | variable scaling ``S = diag(1e-3, 1e3)`` with ``x = S z`` | `mi_04` | ScalingMapTest; ScalingRouteTest | pass |
+| MI-05 | m11 | wrong transpose, stale cache and NaN callback | `mi_05` | ExistingOperatorContractTest.test_wrong_transpose_is_detected_with_the_exact_inner_products; NanNeverSucceedsTest; test_benchmark_orbit.LinearizationCacheTest | pass |
 | MI-06 | m01 | sparse storage worked example of the specification | `mi_06` | - | not implemented |
 | MI-07 | m03 | SPD ``A = [[4, 1], [1, 3]]``, ``b = (1, 2)``, ``x = (1/11, 7/11)`` | `mi_07` | LibraryAgreementTest.test_mi_07_conjugate_gradient_and_preconditioned_variant | pass |
 | MI-08 | m03 | symmetric indefinite ``[[0, 1], [1, 0]]``, ``b = (2, 3)`` | `mi_08` | LibraryAgreementTest.test_mi_08_minres_on_an_indefinite_system | pass |
@@ -199,7 +200,7 @@ test module by `LedgerConsistencyTest`.
 | MI-15 | m06 | residual ``r(x) = (x^2 - 4, x - 2)``, ``x0 = 1`` | `mi_15` | - | not implemented |
 | MI-16 | m05, m06 | Rosenbrock, extended Rosenbrock, ill-scaled quadratic, rank-deficient LS | `mi_16` | - | not implemented |
 | MI-17 | m05 | ``n = 10^5`` diagonal quadratic, operator only | `mi_17` | - | not implemented |
-| MI-18 | m04 | equality QP ``H = diag(2, 4)``, ``q = 0``, ``A = (1, 1)``, ``b = 3`` | `mi_18` | ScalingRouteTest.test_scaled_kkt_solve_maps_back_exactly_with_power_of_two_scales | pass |
+| MI-18 | m04 | equality QP ``H = diag(2, 4)``, ``q = 0``, ``A = (1, 1)``, ``b = 3`` | `mi_18` | - | not implemented |
 | MI-19 | none in this wave | ``min 1/2 //x - (2, 0)//^2`` subject to ``x1 + x2 <= 1`` | `mi_19` | - | not implemented |
 | MI-20 | m04 | inconsistent and redundant equality constraints | `mi_20` | - | not implemented |
 | MI-21 | m04 | indefinite ``H = diag(-1, 2)`` with the constraint ``x1 = 0`` | `mi_21` | - | not implemented |
@@ -258,15 +259,30 @@ providers. Result of the audit: it holds for the gradient only.
 - Nothing was added by this package: a capability record would need a design
   decision on where it lives. Recorded as requirement MR-01-04, `proposed`.
 
+Sub-items covered by the `pass` rows (what is not listed is not compared):
+MI-07 plain and Jacobi-preconditioned CG, zero right-hand side (the exact
+starting point is not run through the library); MI-08 MINRES only (the CG
+refusal on non-positive curvature is not compared); MI-10 plain, damped and
+rank-deficient least squares; MI-49 values at the stated levels; MI-54 the
+margin at the stated data (zero variance, singular covariance and the epsilon
+extremes are not compared); MI-58 the smallest sample size and the bounds at
+2994 and 2995 (the repeated-validation coverage is not compared). MI-18 stays
+`not implemented`: its equality-QP solver belongs to another package; the
+MI-18 data are reused by the MI-04 scaling test, which solves the scaled KKT
+system with the oracle's own solver.
+
 ## Findings
 
-- Stale cache in `inverse.benchmark_orbit.TwoBodyRangeModel`: the cached
-  linearization is keyed on the point only, so assigning the public attribute
-  `mu` after a call at the same point returns the old sensitivities
-  (`StaleCacheTest.test_orbit_cache_must_follow_a_changed_gravitational_parameter`,
-  recorded as an expected failure; the model is outside this package). The
-  `numerics` routines keep no evaluation cache, so the stale-cache case does
-  not apply there.
+- Stale cache in `inverse.benchmark_orbit.TwoBodyRangeModel`, found and
+  fixed: the cached linearization was keyed on the point only, so assigning
+  any of the public attributes `mu`, `stations`, `times` or
+  `steps_per_interval` after a call at the same point returned the old
+  sensitivities from `jvp` and `vjp` while `value` followed the change. The
+  key now holds the point, `mu`, the stations, the times and the steps per
+  interval; results for unchanged inputs are bit-identical. Regression test:
+  `tests/test_benchmark_orbit.py`, `LinearizationCacheTest`. The `numerics`
+  routines keep no evaluation cache, so the stale-cache case does not apply
+  there.
 - The library's `normal_linear_chance_margin` is the margin of
   `P(a'x <= b) >= 1 - eps` and is non-negative when feasible; the oracle of
   MI-54 uses the opposite sign (`a + b'mu + z sqrt(b'Sigma b)`, non-positive
