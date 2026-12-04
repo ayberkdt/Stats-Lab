@@ -1,0 +1,5 @@
+figür denetimi: 0 HATA · 0 UYARI · 2 BİLGİ · TESLİM EDİLEBİLİR
+  [BİLGİ] dogrudan-etiket    eksen 0: 2 çizgi serisi lejantla adlandırılmış
+          → çizgi sonlarına doğrudan etiket: datawiz.etiket.cizgi_sonu(ax)  [Franconeri2021]
+  [BİLGİ] birim              eksen 0: y etiketi birim içermiyor: 'Conjunction case'
+          → birimsizse sorun yok; değilse '(birim)' ekle  [Wilke2019 W6]
