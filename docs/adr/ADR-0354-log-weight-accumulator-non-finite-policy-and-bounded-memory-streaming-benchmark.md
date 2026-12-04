@@ -91,10 +91,13 @@ EQ-MC-ESS-001.
    The new slots are written in the
    constructor and the `"raise"` branch of `push` runs the old validators and
    the old arithmetic. A stored digest of a battery of old-call outputs
-   (moments, merged moments, skewness, kurtosis, standard error, weighted
-   moments, ESS, variances of all three kinds, on `1e9 + N(0, 3)` data in
-   chunks of 37) was computed with the unchanged code before the edit and is
-   asserted in the test: `79c29fe9...b322`.
+   (moments, merged moments, skewness to 12 significant digits, kurtosis,
+   standard error, weighted moments, ESS, variances of all three kinds, on
+   `1e9 + 6 (U - 1/2)` data in chunks of 37) was computed with the unchanged
+   code (`bd4b0c8e`) and is asserted in the test: `22dbd654...5d06`. The data
+   use `random()` only and the skewness is rounded, because `gauss` and
+   `M_2 ** 1.5` call the C library, whose last bit is not guaranteed to be
+   the same on every platform (a first version of the digest used `gauss` data and full skewness bits).
 5. **Benchmark** `benchmarks/streaming_memory.py`, result in
    `benchmarks/results/streaming_memory.json`: `N` cheap scalar samples
    (`random.random()`) generated and consumed chunk by chunk (default chunk

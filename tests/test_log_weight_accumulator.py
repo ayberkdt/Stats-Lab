@@ -31,7 +31,7 @@ def _frozen_recipe() -> str:
 
     The data come from ``random()`` only and the skewness enters with 12
     significant digits, because ``gauss`` and ``M_2 ** 1.5`` go through
-    the C library, whose last bit is not the same on every platform.
+    the C library, whose last bit is not guaranteed on every platform.
     """
     rng = random.Random(20261204)
     xs = [1e9 + 6.0 * (rng.random() - 0.5) for _ in range(240)]
