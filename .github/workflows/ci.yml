@@ -57,5 +57,6 @@ jobs:
           "$RUNNER_TEMP/smoke-env/bin/python" -I "$GITHUB_WORKSPACE/tools/smoke_test_wheel.py"
       - name: Print the software bill of materials of the built artifacts
         run: |
+          set -euo pipefail
           python tools/generate_sbom.py --wheel dist/*.whl --sdist dist/*.tar.gz
           python tools/generate_sbom.py --check

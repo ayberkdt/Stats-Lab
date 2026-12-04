@@ -9296,16 +9296,18 @@ for this entry.
 ## REF-CYCLONEDX-BOM-1-6
 
 CycloneDX specification project. "CycloneDX bill of materials JSON schema,
-version 1.6" (`bom-1.6.schema.json`, `$id` `http://cyclonedx.org/schema/bom-1.6.schema.json`,
-JSON Schema draft-07), file `schema/bom-1.6.schema.json` of the
-`CycloneDX/specification` repository on GitHub, branch `master`, read on
-2026-12-04 through a page-fetch tool that returned a summary of the text. The
-first 200000 of 262666 characters were read; the last 62666 and the prose
-specification were not. Read: the required top-level keys (`bomFormat`,
-`specVersion`), the optional `version`, `metadata`, `components` and
-`dependencies`, the required keys of a component (`type`, `name`) and its
-`bom-ref`, `purl`, `scope` (`required`, `optional`, `excluded`), `hashes`,
-`licenses` and `properties` keys, the hash object (`alg`, `content`), the
-dependency object (`ref`, `dependsOn`), and the `property` object (`name`
-required, `value`). Cited for those field names only; the schema was not run
-against the record this library writes.
+version 1.6" (`bom-1.6.schema.json`, `$id`
+`http://cyclonedx.org/schema/bom-1.6.schema.json`, JSON Schema draft-07), file
+`schema/bom-1.6.schema.json` of the `CycloneDX/specification` repository on
+GitHub, branch `master`, accessed on 2026-12-04. Read: characters 0 to 200000
+of the 262666 of that file. Not read: the remaining 62666 characters, the prose
+specification, the SPDX schema it references and the Package URL specification.
+Within the part read: the required top-level keys (`bomFormat`, `specVersion`),
+the optional `version`, `metadata` (with `timestamp`, a `date-time` string, and
+`component`), `components` and `dependencies`, the required keys of a component
+(`type`, `name`) and its `bom-ref`, `purl`, `scope` (`required`, `optional`,
+`excluded`), `hashes`, `licenses` and `properties` keys, the hash object
+(`alg`, `content`), the dependency object (`ref`, `dependsOn`), the licence
+choice (`license` with `id` or `name`, or `expression`) and the `property`
+object (`name` required, `value`). Cited for those field names only; the schema
+was not run against the record this library writes.

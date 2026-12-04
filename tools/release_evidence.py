@@ -737,6 +737,38 @@ def sbom_record(
 
     Raises:
         FileNotFoundError: If an artifact path is not an existing file.
+        ValueError: If a requirement or an artifact file name cannot be read.
+
+    References:
+        [REF-CYCLONEDX-BOM-1-6], [REF-NIST-FIPS-180-4]. No mathematical
+        equation is evaluated.
+
+    """
+    return sbom_record_and_text(root, wheel=wheel, sdist=sdist)[0]
+
+
+def sbom_record_and_text(
+    root: Path,
+    *,
+    wheel: Path | None = None,
+    sdist: Path | None = None,
+) -> tuple[dict[str, Any], str]:
+    """Build the bill of materials once; return its summary and its text.
+
+    The digest in the summary is that of the returned text, so a caller that
+    writes the text writes the bytes the digest describes.
+
+    Args:
+        root: Repository root.
+        wheel: Built wheel to hash, or ``None``.
+        sdist: Built sdist to hash, or ``None``.
+
+    Returns:
+        The record of :func:`sbom_record` and the LF text of the record.
+
+    Raises:
+        FileNotFoundError: If an artifact path is not an existing file.
+        ValueError: If a requirement or an artifact file name cannot be read.
 
     References:
         [REF-CYCLONEDX-BOM-1-6], [REF-NIST-FIPS-180-4]. No mathematical
@@ -760,7 +792,7 @@ def sbom_record(
         for c in built["components"]
         if c["type"] == "file"
     ]
-    return {
+    record = {
         "format": f"CycloneDX {built['specVersion']} JSON",
         "stored_file": generator.STORED.as_posix(),
         "stored_in_sync": not problems,
@@ -769,6 +801,7 @@ def sbom_record(
         "components": len(built["components"]),
         "artifacts": artifacts,
     }
+    return record, text
 
 
 def build_manifest(
@@ -780,6 +813,7 @@ def build_manifest(
     snapshot: Mapping[str, Any] | None = None,
     wheel: Path | None = None,
     sdist: Path | None = None,
+    sbom: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Assemble the release evidence manifest.
 
@@ -792,6 +826,8 @@ def build_manifest(
             ``generate_api_signatures.build_snapshot``; built when omitted.
         wheel: Built wheel whose hash goes into the ``sbom`` record.
         sdist: Built sdist whose hash goes into the ``sbom`` record.
+        sbom: A record already built by :func:`sbom_record_and_text`, used
+            instead of building one again.
 
     Returns:
         A JSON-serialisable dictionary with the keys ``schema``, ``kind``,
@@ -829,7 +865,9 @@ def build_manifest(
         "stability": stability_matrix(snapshot),
         "benchmark_results": benchmark_records(root),
         "ledger_queue": ledger_queue(root),
-        "sbom": sbom_record(root, wheel=wheel, sdist=sdist),
+        "sbom": dict(sbom)
+        if sbom is not None
+        else sbom_record(root, wheel=wheel, sdist=sdist),
         "test_logs": summarise_test_logs(test_logs),
     }
 
@@ -946,7 +984,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         argv: Command-line arguments; ``sys.argv[1:]`` when omitted.
 
     Returns:
-        Process exit status, 0 on success.
+        Process exit status: 0 on success, 2 when a ``--wheel`` or ``--sdist``
+        input is refused.
 
     References:
         Project documentation tooling [REF-PROBSTAT-REPORTING]. No
@@ -966,24 +1005,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sdist", type=Path, help="built sdist to hash")
     parser.add_argument("--out-dir", default="release-evidence", type=Path)
     args = parser.parse_args(argv)
+    try:
+        sbom_summary, sbom_text = sbom_record_and_text(
+            ROOT, wheel=args.wheel, sdist=args.sdist
+        )
+    except (FileNotFoundError, ValueError) as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     manifest = build_manifest(
         ROOT,
         baseline=args.baseline,
         test_logs=args.test_log,
-        wheel=args.wheel,
-        sdist=args.sdist,
-    )
-    generator = _load("generate_sbom", "generate_sbom.py")
-    sbom_text = generator.render_json(
-        generator.build_sbom(ROOT, wheel=args.wheel, sdist=args.sdist)
+        sbom=sbom_summary,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "manifest.json").write_text(
         render_json(manifest), encoding="utf-8", newline="\n"
     )
-    (args.out_dir / "sbom.cdx.json").write_text(
-        sbom_text, encoding="utf-8", newline="\n"
-    )
+    (args.out_dir / "sbom.cdx.json").write_bytes(sbom_text.encode("ascii"))
     (args.out_dir / "manifest.md").write_text(
         render_markdown(manifest), encoding="utf-8", newline="\n"
     )
