@@ -1406,17 +1406,18 @@
    "LORENZ96_STEP": {"kind": "constant", "stability": "provisional", "type": "float"},
    "LinearGaussianStateSpace": {"kind": "class", "signature": "(transition_matrix, process_covariance, observation_matrix, observation_covariance, initial_mean, initial_covariance, control_matrix=None)", "stability": "provisional"},
    "MeasurementUpdate": {"kind": "class", "signature": "(state, innovation, innovation_covariance, gain, log_likelihood)", "stability": "provisional"},
-   "ModelDerivatives": {"kind": "class", "signature": "(transition, process_covariance, observation_covariance, observation_matrix, initial_mean, initial_covariance)", "stability": "provisional"},
+   "ModelDerivatives": {"kind": "class", "signature": "(transition, process_covariance, observation_covariance, observation_matrix, initial_mean, initial_covariance, control_matrix=())", "stability": "provisional"},
    "NeesResult": {"kind": "class", "signature": "(statistic, lower, upper, degrees_of_freedom, runs, dimension, confidence, mean_statistic, fraction_below, fraction_above, verdict)", "stability": "provisional"},
    "NisResult": {"kind": "class", "signature": "(statistic, lower, upper, degrees_of_freedom, steps, confidence, per_step, verdict)", "stability": "provisional"},
    "NonlinearStateSpace": {"kind": "class", "signature": "(transition_function, observation_function, process_covariance, observation_covariance, initial_mean, initial_covariance, state_dimension, observation_dimension, transition_jacobian_function=None, observation_jacobian_function=None, jacobian_step=1e-06)", "stability": "provisional"},
    "ParticleFilterResult": {"kind": "class", "signature": "(means, covariances, effective_sample_sizes, resampled, log_likelihood_terms, particles, weights, particle_count, particle_history=None, weight_history=None)", "stability": "provisional"},
    "ParticleSmootherResult": {"kind": "class", "signature": "(trajectories, means, covariances, trajectory_count)", "stability": "provisional"},
+   "PerStep": {"kind": "class", "signature": "(items=None, function=None)", "stability": "provisional"},
    "SmootherResult": {"kind": "class", "signature": "(smoothed, gains)", "stability": "provisional"},
    "StateSpaceDesign": {"kind": "class", "signature": "(model, observed=None)", "stability": "provisional"},
    "StateSpaceFit": {"kind": "class", "signature": "(parameters, names, log_likelihood, covariance, standard_errors, observed_information, model, filter_result, optimization, filter, message)", "stability": "provisional"},
    "StateSpaceModel": {"kind": "constant", "stability": "provisional", "type": "UnionType"},
-   "StateSpaceObservationModel": {"kind": "class", "signature": "(transition, process_covariance, observation_covariance, observation_matrix, initial_mean, initial_covariance, n_parameters, transition_derivatives=None, process_covariance_derivatives=None, observation_covariance_derivatives=None, observation_matrix_derivatives=None, initial_mean_derivatives=None, initial_covariance_derivatives=None, step=1e-06)", "stability": "provisional"},
+   "StateSpaceObservationModel": {"kind": "class", "signature": "(transition, process_covariance, observation_covariance, observation_matrix, initial_mean, initial_covariance, n_parameters, transition_derivatives=None, process_covariance_derivatives=None, observation_covariance_derivatives=None, observation_matrix_derivatives=None, initial_mean_derivatives=None, initial_covariance_derivatives=None, step=1e-06, control_matrix=None, control_matrix_derivatives=None)", "stability": "provisional"},
    "StateSpaceParameterModel": {"kind": "class", "signature": "(transition, process_covariance, observation_covariance, observation_matrix, initial_mean, initial_covariance, n_parameters, transition_derivatives=None, process_covariance_derivatives=None, observation_covariance_derivatives=None, step=1e-06)", "stability": "provisional"},
    "StateSpaceSimulation": {"kind": "class", "signature": "(states, observations)", "stability": "provisional"},
    "SteadyStateKalman": {"kind": "class", "signature": "(predicted_covariance, filtered_covariance, gain, iterations, converged)", "stability": "provisional"},
@@ -6589,6 +6590,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6512,
+ "public_names": 6513,
  "schema": 1
 }
