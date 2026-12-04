@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import threading
 import time
+import uuid
 from typing import Any
 
 from probstat.foundations import RandomStream
@@ -17,6 +18,8 @@ from probstat.foundations import RandomStream
 # ``probstat.statistics``, which would make every spawned worker start about
 # half a second later.
 BLOCK = 64
+# Identifies this worker process even if the operating system reuses its id.
+TOKEN = uuid.uuid4().hex
 
 
 def sample_block(index: int, stream: RandomStream) -> list[float]:
@@ -72,14 +75,14 @@ def stuck(
 
     Attempts are counted by marker files in ``marks``, so the count survives a
     worker process that is terminated, and the process id of every attempt is
-    stored in ``pid<block>_<attempt>`` so that a test can check that the worker
-    is gone.
+    stored with a random token in ``pid<block>_<attempt>`` so that a test can tell
+    the workers of two attempts apart even if a process id is reused.
     """
     if index in bad:
         taken = sum(1 for n in os.listdir(marks) if n.startswith(f"b{index}_"))
         open(os.path.join(marks, f"b{index}_{taken}"), "w").close()
         with open(os.path.join(marks, f"pid{index}_{taken}"), "w") as handle:
-            handle.write(str(os.getpid()))
+            handle.write(f"{os.getpid()}:{TOKEN}")
         if taken < stuck_first:
             time.sleep(seconds)
     return sample_block(index, stream)

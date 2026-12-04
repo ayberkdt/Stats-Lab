@@ -44,14 +44,30 @@ reference key is added.
    `_call_block_tracked` (`ok` or `failed` with class name, text, retry
    verdict). The clock of a block starts when the parent reads the `started`
    message, so interpreter start-up and the imports of a spawned worker are
-   neither charged to the block nor limited. When the deadline passes with no
-   reply waiting, the slot's process is terminated (`terminate`, then `kill`
-   after 5 s), joined and discarded, and the next block starts in a fresh
-   process: the pool is replaced one worker at a time, and the blocks that
-   other workers are running are not disturbed. A reply that is already
-   waiting when the deadline is noticed wins, so a block that finishes in that
-   instant counts as finished. The `spawn` start method is used on every
-   platform.
+   neither charged to the block nor limited. When the deadline has passed
+   and no reply is waiting, the parent looks once more for a reply and, finding
+   none, terminates the slot's process (`terminate`, then `kill` after 5 s),
+   joins and discards it, and the next block starts in a fresh process: the
+   pool is replaced one worker at a time, and the blocks that other workers are
+   running are not disturbed. A reply that is waiting at that last look wins
+   and the block counts as finished; a reply written after the last look is
+   lost and the attempt is recorded as a timeout (a window of microseconds,
+   not testable deterministically; the last look itself is tested). The
+   `spawn` start method is used on every platform.
+   **The timeout is a minimum, not a precise limit.** The deadline is the time
+   at which the parent read `started`, plus `timeout`. A block is never
+   stopped before it has run for `timeout` seconds, but it can run longer
+   while the parent is busy (writing the manifest, which is rewritten in full
+   for every block; spawning a worker; joining a worker that ignores `SIGTERM`
+   on POSIX, up to 5 s for `terminate` and 5 s for `kill`). A block whose run
+   time is within a few milliseconds of the limit can end either way.
+   **Handle limit.** The parent waits on two handles per busy worker (the pipe
+   and the process sentinel). `multiprocessing.connection.wait` accepts at
+   most 63 handles on Windows, so 32 or more workers raised `ValueError` in the
+   first version of this change. Now at most 60 handles go to one call; for
+   more, `_wait_any` tests the handles in chunks without blocking every 5 ms
+   until one is ready or the next deadline passes (a short poll, used only
+   with 31 or more busy workers).
 4. **One attempt, one record.** A timed-out attempt counts as one attempt
    under the existing retry policy and is recorded as
    `BlockAttempt(block, attempt, "timeout", "BlockTimeout", text)`, a third
@@ -90,15 +106,23 @@ reference key is added.
      `KeyboardInterrupt`) in a block is sent to the parent and re-raised
      unwrapped, as in every executor; the worker ends.
    - A block result that cannot be pickled fails that block (error type of the
-     pickling error), instead of breaking a pool.
+     pickling error), as it does in the pool, where the error is also sent back
+     as the exception of that block.
    - A run with a timeout also stores the thread caps (when set) in the
-     manifest, like a run with retries.
+     manifest, like a run with retries, and records attempts for every failed
+     block, also with `retries=0` (a tracked run). So "a timeout that never
+     fires changes nothing" holds only for a run that succeeds with no
+     thread-cap variable set; a failing run gains attempt records.
    - The terminated worker is killed, not asked to stop: its `finally`
      blocks and buffered output do not run, and side effects of the block
      (a partly written file) remain. A block with side effects must be safe to
      rerun, as already stated for retries.
    - Start-up of a worker is not limited: a worker that hangs before it reports
-     `started` is not noticed by the clock (a worker that dies there is).
+     `started` is not noticed by the clock. A worker that dies before it
+     reports `started` (for example one that cannot import the task) is
+     reported against the block it was handed with the message "worker died
+     before starting block i (a start-up failure ...)" and the exit code; the
+     pool reports a broken pool in the same case.
 8. **New public name** (experimental): `BlockTimeout`; new keyword argument
    `timeout`; a third `BlockAttempt.outcome` value `"timeout"`. The signature
    snapshot and the API reference were regenerated.
@@ -140,17 +164,45 @@ Commands run in the worktree (`PYTHONPATH="src;tests"`):
   `python -m mypy --strict src/probstat/foundations/parallel_executor.py`:
   no findings.
 - Per-block overhead: 64 cheap blocks on 2 spawned workers, three runs each:
-  pool 0.55, 0.59, 0.58 s; timed 0.64, 0.53, 0.53 s (script
-  `e34w/overhead.py`, one machine, dominated by the 0.5 s import of the worker).
+  pool 0.55, 0.59, 0.58 s; timed 0.64, 0.53, 0.53 s (a scratch script, one
+  machine, dominated by the 0.5 s import of the worker).
   A stuck block (sleep 120 s) with `timeout=0.5` ended the run in 0.94 s.
 - The tests assert: argument refusals; thread and serial refusal before any
   block starts; pinned digests and the pinned manifest hash with a timeout
   that never fires; a stuck block fails with a `timeout` record, the block
   index, `BlockTimeout` as cause, completed blocks equal to the clean ones,
-  wall time at least the timeout, and the worker process id gone afterwards;
-  retry then success with the total of a clean run, byte-identical manifests
-  of two runs and two simultaneous timeouts; retries exhausted; a `retry_on`
+  wall time at least the timeout, and no child process left afterwards (read
+  from the children of the test process, not from process ids, which the
+  operating system may reuse); retry then success with the total of a clean
+  run, a pinned manifest hash and two simultaneous timeouts, the two attempts
+  in different worker processes (told apart by a random token); retries
+  exhausted; a `retry_on`
   that excludes the timeout; resume after a timeout recomputes exactly the
   gaps (serial and timed); a cancel callable in timed mode; an ordinary
   exception, a transient `OSError` retried, a dead worker, `SystemExit` and an
-  unpicklable result.
+  unpicklable result; a worker that cannot import the task; 130 handles waited
+  on in chunks; 32 workers (64 handles, none above 63 in one call, at most 32
+  live children with `max_in_flight=40`); the thread caps stored in the
+  manifest with `OMP_NUM_THREADS` set; the last look before termination
+  (a reply waiting there wins; made deterministic by delaying the parent and
+  blinding its first read).
+- Limits in the tests: blocks that must succeed run under 1.0 to 2.0 s
+  (`OK`, `RETRY`), stuck blocks under 0.5 s.
+
+### Re-verification after the review fixes
+
+- `tests/test_parallel_timeout.py`: 27 tests. Windows, Python 3.12, pytest:
+  27 passed, 13 subtests passed in 51.4 s and 45.5 s (two runs; the machine
+  was busy, and the 32-worker test alone takes 8 to 10 s of that, the rest is
+  one to three seconds of process start-up per run). Python 3.11.15
+  `unittest`: 27 tests OK, 43.8 s. Linux `python:3.12-slim`, sources
+  bind-mounted from Windows: `unittest test_parallel_timeout` 27 OK, 54.6 s;
+  `unittest test_parallel_timeout test_parallel_retry_cancel
+  test_parallel_executor`: 96 tests OK (1 skipped), 168.7 s. The time is
+  dominated by spawn start-up (about 0.5 s of imports per worker process); the
+  file is above the 30 s target and was not made shorter by dropping cases.
+  The test of an unimportable task shows the worker's own traceback on stderr.
+- Contract, architecture, stability, API reference and release-evidence tests:
+  81 passed, 104 subtests passed. The two older parallel test files: 69
+  passed, 84 subtests passed. ruff, ruff format check and `mypy --strict`
+  clean; the signature snapshot and API reference did not change.

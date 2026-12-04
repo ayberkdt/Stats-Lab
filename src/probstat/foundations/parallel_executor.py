@@ -132,14 +132,16 @@ class BlockExecutionError(RuntimeError):
         block_index: Index of the failed block (lowest index if several
             blocks raised), or ``None`` if the process pool broke because a
             worker died: then the crashing block cannot be identified and
-            ``in_flight`` lists the blocks that were running.
+            ``in_flight`` lists the blocks that were running. With
+            ``timeout`` a dead worker is attributed to the block it held, so
+            the index is set.
         completed: Results of the blocks that finished before the run
             stopped, keyed by block index; with a checkpoint these are also
             stored there.
         in_flight: Blocks that were running when the pool broke (empty
             otherwise); they are lost and not recorded.
         attempts: Every attempt recorded before the stop when ``retries`` was
-            positive (empty otherwise).
+            positive or ``timeout`` was given (empty otherwise).
 
     References:
         No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
@@ -234,8 +236,9 @@ class BlockRun:
             no checkpoint was used.
         attempts: The attempts stored in the manifest by earlier calls (any
             call that resumes a manifest returns them), followed by the
-            attempts of this call, which are recorded only if ``retries > 0``;
-            those of this call are sorted by block index and attempt number.
+            attempts of this call, which are recorded only if ``retries > 0``
+            or ``timeout`` is given; those of this call are sorted by block
+            index and attempt number.
             ``cancel`` alone records none.
         thread_caps: The thread-cap environment variables (see
             ``THREAD_CAP_VARIABLES``) that were set in the calling process, as
@@ -1386,6 +1389,41 @@ def _cancel_check(cancel: object) -> Callable[[], bool] | None:
     raise TypeError("cancel must be a CancelToken, an Event or a callable")
 
 
+_WAIT_CHUNK = 60
+
+
+def _wait_any(handles: list[Any], timeout: float | None) -> list[Any]:
+    """Wait until a pipe or process sentinel is ready, for any number of handles.
+
+    ``multiprocessing.connection.wait`` accepts at most 63 handles on Windows
+    (a limit of ``WaitForMultipleObjects``), and the timed mode waits on two
+    handles per busy worker. Up to ``_WAIT_CHUNK`` handles are waited on in one
+    call; for more, the handles are tested in chunks without blocking, every
+    5 ms, until one is ready or the timeout has passed.
+
+    Args:
+        handles: Connections and process sentinels.
+        timeout: Seconds to wait, or ``None`` to wait without limit.
+
+    Returns:
+        The handles that are ready (empty after a timeout).
+
+    References:
+        No mathematical equation is evaluated. See [EQ-RNG-BLOCK-001].
+
+    """
+    if len(handles) <= _WAIT_CHUNK:
+        return list(_mp_connection.wait(handles, timeout=timeout))
+    end = None if timeout is None else time.monotonic() + timeout
+    while True:
+        ready: list[Any] = []
+        for start in range(0, len(handles), _WAIT_CHUNK):
+            ready += _mp_connection.wait(handles[start : start + _WAIT_CHUNK], 0)
+        if ready or (end is not None and time.monotonic() >= end):
+            return ready
+        time.sleep(0.005)
+
+
 def _check_timeout(timeout: object, executor: str) -> float | None:
     """Validate the per-block timeout.
 
@@ -1505,7 +1543,8 @@ def run_blocks(
             its original stream ``derive_seed(root_seed, "block", i)``, so a
             block that succeeds on a retry returns what a first-time success
             would. There is no delay between attempts, and a block that is
-            running is never interrupted. In process mode the verdict is taken
+            running is never interrupted (except by ``timeout``). In process
+            mode the verdict is taken
             in the worker on the original exception, so an exception that
             cannot be pickled is still retried and recorded under its own
             class name; if it cannot be sent back, the final error carries a
@@ -1533,10 +1572,15 @@ def run_blocks(
         timeout: Optional positive number of seconds a block may run
             (default ``None``, no limit; ``executor="process"`` only, any
             other executor raises ``ValueError``). The clock of a block starts
-            when its worker reports that it began the block, so process
-            start-up is neither counted nor limited. A block still running
-            after ``timeout`` seconds is stopped by terminating its worker
-            process (it is killed, not asked: ``finally`` blocks and buffered
+            when the calling process reads the worker's report that it began
+            the block, so process start-up is neither counted nor limited.
+            ``timeout`` is a minimum, not a precise limit: a block is never
+            stopped before ``timeout`` seconds of its own run, but it can run
+            longer while the calling process is busy (writing the manifest,
+            spawning a worker, waiting up to 10 s for a worker that ignores
+            ``SIGTERM`` on POSIX). A block still running after the deadline is
+            stopped by terminating its worker process (it is killed, not
+            asked: ``finally`` blocks and buffered
             output of the task are lost, and side effects such as a partly
             written file stay); the worker is replaced by a fresh process for
             the next block. The attempt is recorded as ``BlockAttempt`` with
@@ -1548,20 +1592,26 @@ def run_blocks(
             :class:`BlockExecutionError` whose ``__cause__`` is a
             :class:`BlockTimeout`. Blocks that finished stay valid and are in
             the checkpoint, so a later call recomputes only the unfinished
-            ones, with or without a timeout. A block that finishes in the
-            same instant the limit passes counts as finished. With a timeout
+            ones, with or without a timeout. A reply that is waiting in the
+            pipe at a last look just before the worker is terminated counts as
+            finished; a reply written after that look is lost and the attempt
+            is recorded as a timeout. With a timeout
             each block runs in a pipe-served worker of this module rather
             than in a ``ProcessPoolExecutor`` (a pool cannot stop one worker),
             at most ``workers`` at a time, and ``max_in_flight`` has no
             further effect; a worker that dies is reported with the block it
             was running (``block_index`` set, error type ``WorkerDied``,
-            never retried), which a pool cannot attribute. Without ``timeout``
+            never retried; the message says "before starting" if the worker died
+            before it reported the start), which a pool cannot attribute.
+            Waiting uses at most 60 handles per call, so 32 or more workers
+            work on Windows too. Without ``timeout``
             nothing changes.
 
     Returns:
         A :class:`BlockRun`; the results are in block order whatever the
-        completion order. With ``retries > 0`` or ``cancel``, ``attempts`` and
-        ``thread_caps`` are also written to the manifest (attempts of this
+        completion order. With ``retries > 0``, ``timeout`` or ``cancel``,
+        ``attempts`` and ``thread_caps`` are also written to the manifest
+        (attempts of this
         call sorted by block and attempt number, so identical runs write
         identical manifests). ``attempts`` holds every failed attempt, and an
         ``"ok"`` record, written after the result is encoded, for a block that
@@ -1592,7 +1642,9 @@ def run_blocks(
             are also stored there. If a worker process dies the pool breaks:
             ``block_index`` is ``None`` and ``in_flight`` lists the blocks
             that were running (the crashing one cannot be identified and they
-            are not recorded). After the first failure no new block is
+            are not recorded); with ``timeout`` the dead worker is attributed
+            to its block, which is named, and is not retried. After the first
+            failure no new block is
             submitted; blocks already running finish and are recorded, except
             after a failed manifest write, when later results are not
             recorded. With a checkpoint the attempts recorded so far are
@@ -1986,7 +2038,7 @@ def run_blocks(
                 handles += [s.process.sentinel for s in busy]
                 due = [s.deadline for s in busy if s.deadline is not None]
                 pause = None if not due else max(0.0, min(due) - time.monotonic())
-                _mp_connection.wait(handles, timeout=pause)
+                _wait_any(handles, pause)
                 for slot in sorted(busy, key=lambda s: s.index or 0):
                     held = slot.index
                     if held is None:
@@ -1998,6 +2050,8 @@ def run_blocks(
                     if reply is None:
                         if slot.deadline is None or time.monotonic() < slot.deadline:
                             continue
+                        reply = slot.read()
+                    if reply is None:
                         tries[index] = tries.get(index, 0) + 1
                         text = (
                             f"block {index} exceeded the timeout of "
@@ -2014,11 +2068,15 @@ def run_blocks(
                             failures[index] = timed_out
                     elif reply[0] == "dead":
                         slot.process.join(2.0)
-                        lose(
-                            slot,
-                            index,
-                            f"worker process died (exit code {slot.process.exitcode})",
+                        code = slot.process.exitcode
+                        where = (
+                            f"worker died before starting block {index} "
+                            "(a start-up failure, for example a task that the "
+                            "worker cannot import)"
+                            if slot.deadline is None
+                            else "worker process died"
                         )
+                        lose(slot, index, f"{where} (exit code {code})")
                     elif reply[0] == "base":
                         failures[index] = reply[1]
                         drop(slot)

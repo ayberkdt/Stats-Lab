@@ -1,9 +1,11 @@
 """Tests for the per-block timeout of run_blocks (process mode).
 
 Timing. A block that must time out sleeps 120 s and is stopped at the
-timeout (1.0 s here), so those tests cannot fail by being slow, only by the
-timeout not firing. Blocks that must not time out do a few microseconds of work
-or sleep 0.1 s under a 20 s timeout. The clock of a block starts when its
+timeout (SHORT = 0.5 s, or RETRY = 1.0 s where a second attempt must succeed
+under the same limit), so those tests cannot fail by being slow, only by the
+timeout not firing. In tests where every block must finish the limit is
+OK = 2.0 s (blocks do microseconds of work or a few small file operations),
+and LONG = 20.0 s where a block sleeps 0.1 s. The clock of a block starts when its
 worker reports that it began the block, so the start-up of a spawned process
 (about a second on Windows) is not charged to the block. The only
 timing-sensitive assertion is the lower bound on the wall time of a run that
@@ -14,6 +16,7 @@ measured on the same monotonic clock.
 from __future__ import annotations
 
 import hashlib
+import multiprocessing
 import os
 import sys
 import tempfile
@@ -35,12 +38,15 @@ from probstat.foundations import (
     BlockRunCancelled,
     BlockTimeout,
     checkpoint_status,
+    parallel_executor,
     run_blocks,
 )
 
 N = 8
 ROOT = 77
 SHORT = 0.5
+RETRY = 1.0
+OK = 2.0
 LONG = 20.0
 # Block digests and manifest hash of the default call, as stored by
 # tests/test_parallel_retry_cancel.py from the executor before this change.
@@ -62,31 +68,6 @@ PINNED_MANIFEST_SHA256 = (
 def _combine(a: list[float], b: list[float]) -> list[float]:
     """Merge two block lists by an order-sensitive floating-point sum."""
     return [a[0] + b[0] * 1.0000001] + a[1:] + b[1:]
-
-
-def _process_alive(pid: int) -> bool:
-    """Return whether a process with this id is still running."""
-    if sys.platform == "win32":
-        import ctypes
-        from ctypes import wintypes
-
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.OpenProcess.restype = wintypes.HANDLE
-        handle = kernel.OpenProcess(0x1000, False, pid)
-        if not handle:
-            return False
-        try:
-            code = wintypes.DWORD()
-            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
-                return False
-            return code.value == 259
-        finally:
-            kernel.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    return True
 
 
 class _Scratch(unittest.TestCase):
@@ -118,7 +99,7 @@ class _Scratch(unittest.TestCase):
             "root_seed": ROOT,
             "executor": "process",
             "workers": 2,
-            "timeout": SHORT,
+            "timeout": OK,
         }
         settings.update(kw)
         return run_blocks(task, N, **settings)
@@ -134,19 +115,20 @@ class _Scratch(unittest.TestCase):
         settings.update(kw)
         return self._run(task, **settings)
 
-    def pids(self, block: int) -> list[int]:
-        """Return the process ids that ran attempts of a block."""
+    def tokens(self, block: int) -> list[str]:
+        """Return ``pid:token`` of the worker of every attempt of a block."""
         names = sorted(
             n for n in os.listdir(self.marks) if n.startswith(f"pid{block}_")
         )
-        return [int((self.marks / n).read_text()) for n in names]
+        return [(self.marks / n).read_text() for n in names]
 
-    def assert_workers_gone(self, block: int) -> None:
-        """Check that no worker that ran this block is still alive."""
-        found = self.pids(block)
-        self.assertTrue(found)
-        for pid in found:
-            self.assertFalse(_process_alive(pid), f"worker {pid} is still alive")
+    def assert_workers_gone(self) -> None:
+        """Check that no child process is left (every worker was reaped).
+
+        A process id can be reused by the operating system, so liveness is
+        read from the children of this process, not from an id.
+        """
+        self.assertEqual(multiprocessing.active_children(), [])
 
     def attempt_files(self, block: int) -> int:
         """Count how many times a block was started."""
@@ -189,6 +171,11 @@ class ArgumentTests(_Scratch):
         with self.assertRaises(ValueError):
             run_blocks(task, 2, root_seed=ROOT, executor="thread", timeout=5.0)
         self.assertEqual(os.listdir(self.marks), [])
+
+    def test_max_in_flight_below_workers_is_still_refused_with_a_timeout(self) -> None:
+        """The cap is validated before anything runs, though it has no effect."""
+        with self.assertRaises(ValueError):
+            self._run(tasks.sample_block, workers=2, max_in_flight=1)
 
     def test_timeout_none_is_the_default_everywhere(self) -> None:
         """``timeout=None`` is accepted by every executor."""
@@ -233,8 +220,14 @@ class UnchangedTests(_Scratch):
                 digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
                 self.assertEqual(digest, PINNED_MANIFEST_SHA256)
 
-    def test_a_timeout_that_never_fires_changes_nothing(self) -> None:
-        """Same digests, same manifest bytes, no attempts, same fields."""
+    def test_a_successful_timed_run_without_caps_changes_nothing(self) -> None:
+        """Same digests, same manifest bytes and no attempts, under conditions.
+
+        The conditions are: a timeout that never fires, a run that succeeds and
+        no thread-cap variable set. (With a cap variable set the manifest
+        gains ``thread_caps``, and a run that fails gains attempt records; see
+        the tests of those cases.)
+        """
         run = self._ckpt(slow_tasks.sample_block, timeout=LONG)
         self.assertEqual(run.block_digests, PINNED_DIGESTS)
         self.assertEqual(run.attempts, ())
@@ -262,7 +255,7 @@ class TimeoutTests(_Scratch):
         task = self._stuck((3,), 99)
         started = time.monotonic()
         with self.assertRaises(BlockExecutionError) as caught:
-            self._run(task)
+            self._run(task, timeout=SHORT)
         elapsed = time.monotonic() - started
         err = caught.exception
         self.assertGreaterEqual(elapsed, SHORT)
@@ -278,47 +271,41 @@ class TimeoutTests(_Scratch):
         expected = run_blocks(tasks.sample_block, N, root_seed=ROOT).results
         for index, value in err.completed.items():
             self.assertEqual(value, expected[index])
-        self.assert_workers_gone(3)
+        self.assertEqual(len(self.tokens(3)), 1)
+        self.assert_workers_gone()
 
     def test_retry_then_success_has_the_total_of_a_clean_run(self) -> None:
-        """Two blocks stuck once on two workers: clean total, same manifest bytes.
+        """Two blocks stuck once on two workers: clean total, pinned manifest.
 
-        The same call is made twice with separate marker directories; the two
-        manifests, which hold the timeout attempts, must be byte-identical.
+        The manifest holds the timeout attempts, whose text is fixed, so its
+        SHA-256 is a stored literal (made of integer, text and repr-of-float
+        data only); a second run would have to give the same bytes.
         """
         clean = run_blocks(tasks.sample_block, N, root_seed=ROOT, combine=_combine)
-        texts = []
-        for name in ("a.json", "b.json"):
-            marks = self.dir / name.replace(".json", "_marks")
-            marks.mkdir()
-            task = partial(
-                slow_tasks.stuck, bad=(2, 5), marks=str(marks), stuck_first=1
-            )
-            run = self._ckpt(
-                task, retries=1, combine=_combine, checkpoint=self.dir / name
-            )
-            self.assertEqual(run.results, clean.results)
-            self.assertEqual(run.reduced, clean.reduced)
-            self.assertEqual(run.block_digests, PINNED_DIGESTS)
-            self.assertEqual(
-                [(a.block, a.attempt, a.outcome) for a in run.attempts],
-                [(2, 1, "timeout"), (2, 2, "ok"), (5, 1, "timeout"), (5, 2, "ok")],
-            )
-            for block in (2, 5):
-                found = [int(m.read_text()) for m in marks.glob(f"pid{block}_*")]
-                self.assertEqual(len(set(found)), 2)
-                for pid in found:
-                    self.assertFalse(_process_alive(pid))
-            texts.append((self.dir / name).read_bytes())
-        self.assertEqual(texts[0], texts[1])
-        status = checkpoint_status(self.dir / "a.json")
-        self.assertEqual(status.gaps, ())
+        task = self._stuck((2, 5), 1)
+        run = self._ckpt(task, retries=1, combine=_combine, timeout=RETRY)
+        self.assertEqual(run.results, clean.results)
+        self.assertEqual(run.reduced, clean.reduced)
+        self.assertEqual(run.block_digests, PINNED_DIGESTS)
+        self.assertEqual(
+            [(a.block, a.attempt, a.outcome) for a in run.attempts],
+            [(2, 1, "timeout"), (2, 2, "ok"), (5, 1, "timeout"), (5, 2, "ok")],
+        )
+        for block in (2, 5):
+            found = self.tokens(block)
+            self.assertEqual(len({f.split(":")[1] for f in found}), 2)
+        self.assert_workers_gone()
+        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        self.assertEqual(
+            digest, "706f6e2d337f27e9a3625fcece15d6a29e06cfda099e5fc8d07588c61e81789e"
+        )
+        self.assertEqual(checkpoint_status(self.path).gaps, ())
 
     def test_retries_are_exhausted(self) -> None:
         """A block that never finishes uses every attempt and then fails."""
         task = self._stuck((5,), 99)
         with self.assertRaises(BlockExecutionError) as caught:
-            self._run(task, retries=1, workers=1)
+            self._run(task, retries=1, workers=1, timeout=SHORT)
         err = caught.exception
         self.assertEqual(err.block_index, 5)
         self.assertIsInstance(err.__cause__, BlockTimeout)
@@ -328,13 +315,13 @@ class TimeoutTests(_Scratch):
         )
         self.assertEqual(self.attempt_files(5), 2)
         self.assertEqual(sorted(err.completed), [0, 1, 2, 3, 4])
-        self.assert_workers_gone(5)
+        self.assert_workers_gone()
 
     def test_retry_on_that_excludes_the_timeout_fails_at_once(self) -> None:
         """With retry_on=(ValueError,) a timeout is not rerun."""
         task = self._stuck((2,), 99)
         with self.assertRaises(BlockExecutionError) as caught:
-            self._run(task, retries=3, retry_on=(ValueError,), workers=1)
+            self._run(task, retries=3, retry_on=(ValueError,), workers=1, timeout=SHORT)
         self.assertEqual(caught.exception.block_index, 2)
         self.assertEqual(len(caught.exception.attempts), 1)
         self.assertEqual(self.attempt_files(2), 1)
@@ -347,7 +334,7 @@ class ResumeTests(_Scratch):
         """After a failed run a serial resume fills exactly the gaps."""
         task = self._stuck((4,), 99)
         with self.assertRaises(BlockExecutionError) as caught:
-            self._ckpt(task, workers=1)
+            self._ckpt(task, workers=1, timeout=SHORT)
         self.assertEqual(caught.exception.block_index, 4)
         status = checkpoint_status(self.path)
         self.assertEqual(status.finished, (0, 1, 2, 3))
@@ -373,8 +360,8 @@ class ResumeTests(_Scratch):
         """A second timed call finishes the run and adds no block twice."""
         task = self._stuck((6,), 1)
         with self.assertRaises(BlockExecutionError):
-            self._ckpt(task, workers=1)
-        again = self._ckpt(task, workers=1)
+            self._ckpt(task, workers=1, timeout=SHORT)
+        again = self._ckpt(task, workers=1, timeout=RETRY)
         self.assertEqual(again.resumed, (0, 1, 2, 3, 4, 5))
         self.assertEqual(again.computed, (6, 7))
         self.assertEqual(again.block_digests, PINNED_DIGESTS)
@@ -429,7 +416,30 @@ class WorkerTests(_Scratch):
         self.assertEqual(len(err.attempts), 1)
         self.assertEqual(err.attempts[0].error_type, "WorkerDied")
         self.assertIn("exit code 3", err.attempts[0].message)
+        self.assertNotIn("before starting", err.attempts[0].message)
         self.assertEqual(sorted(err.completed), [0, 1])
+
+    def test_a_worker_that_cannot_start_says_so(self) -> None:
+        """A task that the worker cannot import kills it before the block."""
+        import types
+
+        ghost = types.ModuleType("e34_ghost_module")
+
+        def ghost_task(index: int, stream: Any) -> int:
+            return index
+
+        ghost_task.__module__ = "e34_ghost_module"
+        ghost_task.__qualname__ = "ghost_task"
+        ghost.ghost_task = ghost_task  # type: ignore[attr-defined]
+        with mock.patch.dict(sys.modules, {"e34_ghost_module": ghost}):
+            with self.assertRaises(BlockExecutionError) as caught:
+                self._run(ghost_task, workers=1, retries=2)
+        err = caught.exception
+        self.assertEqual(err.block_index, 0)
+        self.assertEqual(len(err.attempts), 1)
+        self.assertEqual(err.attempts[0].error_type, "WorkerDied")
+        self.assertIn("before starting block 0", err.attempts[0].message)
+        self.assert_workers_gone()
 
     def test_system_exit_is_propagated_unwrapped(self) -> None:
         """A SystemExit of a task reaches the caller as in every executor."""
@@ -457,6 +467,105 @@ class WorkerTests(_Scratch):
         run = self._ckpt(self._stuck((0,), 99), workers=1)
         self.assertEqual(run.computed, ())
         self.assertEqual(os.listdir(self.marks), [])
+
+
+class LimitTests(_Scratch):
+    """Handle limits, the cap on live workers, thread caps and the last look."""
+
+    def test_wait_any_handles_more_than_the_windows_limit(self) -> None:
+        """Waiting on 130 pipe ends works and returns the ready one only."""
+        pairs = [multiprocessing.Pipe(duplex=False) for _ in range(130)]
+        self.addCleanup(lambda: [c.close() for pair in pairs for c in pair])
+        readers: list[Any] = [reader for reader, _ in pairs]
+        started = time.monotonic()
+        self.assertEqual(parallel_executor._wait_any(readers, 0.05), [])
+        self.assertGreaterEqual(time.monotonic() - started, 0.05)
+        pairs[117][1].send("x")
+        self.assertEqual(parallel_executor._wait_any(readers, None), [readers[117]])
+        self.assertEqual(parallel_executor._wait_any(readers[:10], 0.0), [])
+
+    def test_32_workers_stay_under_the_handle_limit_and_the_worker_cap(self) -> None:
+        """32 busy workers mean 64 handles; no call gets more than 63.
+
+        Also: never more than ``workers`` live children, whatever
+        ``max_in_flight`` says (it has no effect with a timeout).
+        """
+        seen = {"handles": 0, "children": 0}
+        real = parallel_executor._mp_connection.wait
+
+        def spy(handles: Any, timeout: float | None = None) -> Any:
+            seen["handles"] = max(seen["handles"], len(handles))
+            kids = len(multiprocessing.active_children())
+            seen["children"] = max(seen["children"], kids)
+            return real(handles, timeout)
+
+        reference = run_blocks(slow_tasks.sample_block, 32, root_seed=ROOT)
+        with mock.patch.object(parallel_executor._mp_connection, "wait", spy):
+            run = run_blocks(
+                slow_tasks.sample_block,
+                32,
+                root_seed=ROOT,
+                executor="process",
+                workers=32,
+                timeout=LONG,
+                max_in_flight=40,
+            )
+        self.assertEqual(run.results, reference.results)
+        self.assertEqual(run.attempts, ())
+        self.assertLessEqual(seen["handles"], 63)
+        self.assertGreater(seen["handles"], 0)
+        self.assertLessEqual(seen["children"], 32)
+        self.assert_workers_gone()
+
+    def test_a_timed_run_stores_the_thread_caps(self) -> None:
+        """With a cap variable set, the manifest and the run carry it."""
+        os.environ["OMP_NUM_THREADS"] = "1"
+        run = self._ckpt(slow_tasks.sample_block, workers=1)
+        caps = (("OMP_NUM_THREADS", "1"),)
+        self.assertEqual(run.thread_caps, caps)
+        self.assertEqual(checkpoint_status(self.path).thread_caps, caps)
+        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        self.assertNotEqual(digest, PINNED_MANIFEST_SHA256)
+        self.assertEqual(run.block_digests, PINNED_DIGESTS)
+
+    def test_a_reply_waiting_at_the_last_look_wins_over_the_deadline(self) -> None:
+        """The reply is read once more just before the worker is terminated.
+
+        The parent is made late (its second wait sleeps 0.8 s) and blind (the
+        first read after the deadline reports nothing), while the block, which
+        takes 0.3 s, has already answered. The last look finds the reply, so
+        the block counts as finished with no attempt record. A reply written
+        after that last look cannot be tested deterministically; it would be
+        recorded as a timeout.
+        """
+        task = partial(slow_tasks.slow_ok, seconds=0.3)
+        calls = {"wait": 0, "blind": 0}
+        real_wait = parallel_executor._wait_any
+        real_read = parallel_executor._Slot.read
+
+        def late_wait(handles: Any, timeout: float | None) -> Any:
+            calls["wait"] += 1
+            if calls["wait"] == 2:
+                time.sleep(0.8)
+            return real_wait(handles, timeout)
+
+        def blind_read(slot: Any) -> Any:
+            late = slot.deadline is not None and time.monotonic() >= slot.deadline
+            if late and not calls["blind"]:
+                calls["blind"] += 1
+                return None
+            return real_read(slot)
+
+        with (
+            mock.patch.object(parallel_executor, "_wait_any", late_wait),
+            mock.patch.object(parallel_executor._Slot, "read", blind_read),
+        ):
+            run = run_blocks(
+                task, 1, root_seed=ROOT, executor="process", workers=1, timeout=0.15
+            )
+        self.assertEqual(calls["blind"], 1)
+        self.assertEqual(run.attempts, ())
+        self.assertEqual(len(run.results), 1)
 
 
 if __name__ == "__main__":
