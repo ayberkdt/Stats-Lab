@@ -1021,8 +1021,12 @@ selection for a few quantities of interest, campaign data checked against a
 manifest with a provenance report, one interface for gradients with an
 exact-only policy, timeouts that stop a stuck process worker, the dithered
 quantizer in the far tails by positive box integrals, the measurement fixtures
-in the oracle registry, and a deflated trace estimator for operators whose
-spectrum decays.
+in the oracle registry, a deflated trace estimator for operators whose
+spectrum decays, a reset at an event with forward and reverse derivatives, the
+exact score of the extended Kalman filter objective, a check of the coverage of
+adaptive importance sampling error bars, tab-separated and JSON Lines data
+under the dataset manifest, and an offline software bill of materials in the
+release evidence.
 
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)

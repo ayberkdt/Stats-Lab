@@ -45,7 +45,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Queue item | Status | Evidence or open part |
 |---|---|---|
 | Q00 baseline audit | verified | the baseline section above |
-| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. A generated registry of 24 entries (the acceptance fixtures and nine stored-data fixtures, the last added being `TAIL-DITHER-01`, ADR-0375) and the 128 `FX-` measurement fixtures (65 published examples, 52 closed forms, 5 cross-route, 4 secondary, 2 convention), each with consumer tests, tolerances as written in them, value links and producer-import checks, plus a coverage matrix and mutation checks (three at fixture level), is verified (ADR-0364, ADR-0375, ADR-0376). The registry does not check a catalogue class against its cited source, nor the cited location in the reference. |
+| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. A generated registry of 25 entries (the acceptance fixtures and ten stored-data fixtures, the last added being `CALIB-AI-01`, ADR-0380) and the 128 `FX-` measurement fixtures (65 published examples, 52 closed forms, 5 cross-route, 4 secondary, 2 convention), each with consumer tests, tolerances as written in them, value links and producer-import checks, plus a coverage matrix and mutation checks (three at fixture level), is verified (ADR-0364, ADR-0375, ADR-0376, ADR-0380). The registry does not check a catalogue class against its cited source, nor the cited location in the reference. |
 | Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348), and so is the batch Gaussian log density with one factorization (ADR-0358). The two designated benchmark environments are open. |
 | Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). A stochastic Lanczos log-determinant with a separately reported truncation indicator, an audit of the trace estimator and an opt-in true-residual check in conjugate gradients are verified (ADR-0363). Preconditioned conjugate gradients (Jacobi and block-Jacobi), MINRES for symmetric indefinite systems and the matrix-free trace term of the Gaussian Fisher information are verified (ADR-0367). A deflated Hutchinson trace estimator, unbiased for every subspace and with a variance estimate, is verified (ADR-0377); it is worse than plain Hutchinson on a flat spectrum. Adaptive budget splits, a deflated log-determinant, incomplete-factorization and multigrid preconditioners and preconditioned MINRES are open. |
 | Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). A gradient-provider protocol with four adapters, an exact-only policy and a cross-check of two providers is verified (ADR-0373). A separate account of value and gradient work, second derivatives, vector-valued functions and engines that accept a provider are open. |
@@ -53,16 +53,16 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). A mergeable log-weight accumulator, a counted non-finite policy and a bounded-memory benchmark are verified (ADR-0354). Exact minimum and maximum of `RunningMoments` and `RunningCovariance`, a model-call counter and a persisted, mergeable JSON state of six accumulators are verified (ADR-0366). The state of `P2Quantile` and `ReservoirSampler`, extremes of the weighted and log-weight accumulators and HDF5 or Parquet adapters are open. |
 | Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350), and so are bounded retry, cancellation and checkpoint integrity checks (ADR-0359). A block timeout that terminates a stuck process worker is verified (ADR-0374). Cluster templates, remote schedulers, a thread timeout, a limit on worker start-up and a timeout for the whole run are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
-| Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). A reverse-mode gradient of a cost at a terminal event of the fixed-step RK4 flow, with a number of evaluations that does not depend on the parameter count, is verified (ADR-0369). Resets and the saltation term, several events, adaptive steps and other methods are open. |
-| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Step-dependent `F`, `Q`, `H`, `R` and `B` and known controls in the Kalman score and information are verified (ADR-0370). The mass, log mass and slopes of the non-subtractive dithered quantizer, and its score, are verified in the far tails by positive box integrals where a corner is ten standard deviations out or the box is narrow (ADR-0375); a wide bin nearer than ten standard deviations keeps a closed-form error up to 9.3e-13. Nonlinear filters, smoother derivatives and a step-dependent prior are open. |
+| Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). A reverse-mode gradient of a cost at a terminal event of the fixed-step RK4 flow, with a number of evaluations that does not depend on the parameter count, is verified (ADR-0369). A reset at the located event with a run to a final time, forward and reverse, with the jump of the sensitivity (the discrete saltation term), is verified (ADR-0378); several resets, a change of mode, adaptive steps and other methods are open. |
+| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Step-dependent `F`, `Q`, `H`, `R` and `B` and known controls in the Kalman score and information are verified (ADR-0370). The mass, log mass and slopes of the non-subtractive dithered quantizer, and its score, are verified in the far tails by positive box integrals where a corner is ten standard deviations out or the box is narrow (ADR-0375); a wide bin nearer than ten standard deviations keeps a closed-form error up to 9.3e-13. The exact score of the extended Kalman filter objective, with the Jacobians differentiated as functions of the estimate, is verified against central differences, exact rational arithmetic and the linear score (ADR-0379). The unscented, iterated and ensemble filters, an information for the nonlinear model, smoother derivatives and a step-dependent prior are open. |
 | Q11 matrix-free posterior and goal design | partial | The posterior covariance of a few quantities of interest from operator actions, with a low-rank route and its truncation bound, is verified (ADR-0362). Greedy goal-oriented sensor selection through that covariance, with error bounds and solve counts, is verified for linear forward maps (ADR-0371). Sensor costs, correlated noise, a matrix-free exhaustive search and nonlinear posteriors are open. |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
-| Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Stopping a bounded Monte Carlo mean on a confidence sequence is verified, with a benchmark of coverage under optional stopping (ADR-0360). The coverage of the MCMC mean standard error, two negative controls, simulation-based calibration of the library sampler and the coverage of the multilevel Monte Carlo standard error and bias estimate are measured, with a protocol written before the recorded run (ADR-0368). Adaptive importance sampling, Hamiltonian samplers, quantile MCSE and the adaptive multilevel driver are open. |
-| Q15 data contracts and provenance | partial | Dataset manifests, offline CSV ingestion, unit splits and derived-cache keys are verified on synthetic files (ADR-0355). A campaign hook, `ExperimentCampaign.ingest_manifest`, checks a manifest against the campaign and records its digest, label, file hash and splits (ADR-0372). Other file formats, downloads, unit conversion and authenticity of the source are open. |
+| Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Stopping a bounded Monte Carlo mean on a confidence sequence is verified, with a benchmark of coverage under optional stopping (ADR-0360). The coverage of the MCMC mean standard error, two negative controls, simulation-based calibration of the library sampler and the coverage of the multilevel Monte Carlo standard error and bias estimate are measured, with a protocol written before the recorded run (ADR-0368). The coverage of the reported standard error of the cross-entropy, improved cross-entropy and sequential importance sampling routes is measured with a protocol written before the recorded run (ADR-0380): no shortfall is detected for the first two on the linear tails except one boundary row, and the sequential route understates its uncertainty. Line sampling, subset simulation, design-point mixtures, Hamiltonian samplers, quantile MCSE and the adaptive multilevel driver are open. |
+| Q15 data contracts and provenance | partial | Dataset manifests, offline CSV ingestion, unit splits and derived-cache keys are verified on synthetic files (ADR-0355). A campaign hook, `ExperimentCampaign.ingest_manifest`, checks a manifest against the campaign and records its digest, label, file hash and splits (ADR-0372). Tab-separated and JSON Lines files under the manifest, with the same table, hash and cache-key contract, and their campaign route are verified (ADR-0381). Binary formats, compressed files, downloads, unit conversion and authenticity of the source are open. |
 | Q16–Q18 real-data slices | deferred | each data set needs a download and a provenance record |
 | Q19–Q23 research tracks R1 to R4 | deferred | the prior-art gate needs literature reading first |
-| Q24 cross-platform release evidence | partial | A public signature snapshot identical on Windows and Linux and on Python 3.11 to 3.13, its check, and an offline release evidence manifest are verified (ADR-0361). The CI `package` job (Ubuntu, Python 3.13) builds the sdist and the wheel in a clean build environment, runs `twine check --strict` on both, installs the wheel alone in a second clean environment and runs `tools/smoke_test_wheel.py` in isolated mode from another directory: the distribution is imported from the installed files and not from `src`, its version equals the metadata, `py.typed` and the licence files are installed, every module imports, every name in an `__all__` resolves, and a propagation and a FORM analysis reproduce the closed form. The workflow file was read; no CI run was made for this entry. The job does not install the sdist, runs on one platform and one interpreter, and no SBOM, lockfile or vulnerability scan exists. |
+| Q24 cross-platform release evidence | partial | A public signature snapshot identical on Windows and Linux and on Python 3.11 to 3.13, its check, and an offline release evidence manifest are verified (ADR-0361). The CI `package` job (Ubuntu, Python 3.13) builds the sdist and the wheel in a clean build environment, runs `twine check --strict` on both, installs the wheel alone in a second clean environment and runs `tools/smoke_test_wheel.py` in isolated mode from another directory: the distribution is imported from the installed files and not from `src`, its version equals the metadata, `py.typed` and the licence files are installed, every module imports, every name in an `__all__` resolves, and a propagation and a FORM analysis reproduce the closed form. The workflow file was read; no CI run was made for this entry. The job does not install the sdist, runs on one platform and one interpreter, An offline SBOM in the CycloneDX 1.6 field names is stored in `docs/sbom.cdx.json` with a sync check, the manifest records it and the `package` job prints the hashes of the built files (ADR-0382; the workflow was read, no CI run was made). No lockfile, vulnerability scan, signing, provenance or reproducible build exists. |
 
 ## Verified packages
 
@@ -604,16 +604,18 @@ Status: verified (tooling and tests; no library change).
   trace and log-determinant records of ADR-0363, was added at integration, and
   `CALIB-MM-01`, the MCMC and multilevel calibration records of ADR-0368, after
   it). `TAIL-DITHER-01`, the dithered tail records of ADR-0375, makes the
-  registry 24 entries with nine stored-data fixtures. ADR-0376 adds the 128
+  registry 24 entries with nine stored-data fixtures, and `CALIB-AI-01`, the
+  adaptive importance sampling calibration records of ADR-0380, makes it 25
+  entries with ten stored-data fixtures. ADR-0376 adds the 128
   `FX-` fixtures under `measurement_fixtures` (next section);
   CRLF-normalised digests; the producer import scan through repository
   modules and the allowed third-party list; consumer discovery for the
   `AF-NN` family; three defects in five variants, all caught, each with a
   clean control run.
 - External-library fixtures: 3 (`RPARITY-01` firm; the SciPy comparators of
-  AF-01 and AF-05 are optional). Statistical tags: 7, of which 5 are
+  AF-01 and AF-05 are optional). Statistical tags: 8, of which 6 are
   replicated (AF-13, `CALIB-SC-01`, `CALIB-SEQ-01`, `CALIB-TL-01`,
-  `CALIB-MM-01`).
+  `CALIB-MM-01`, `CALIB-AI-01`).
 - An independent review found an external-library tag on AF-07 that its
   comparator does not support, wrong metadata for AF-13, AF-04 and
   `CALIB-SC-01`, and errors instead of messages for deleted files; the
@@ -1001,6 +1003,141 @@ variance estimate, refusals and accounting.
   benchmark protocol file. A matrix of the form `c I + (decaying part)` is a bad
   case: the deflated variance is 3.45 against 0.196 without the shift.
 
+### A reset at an event, forward and reverse (ADR-0378)
+
+Status: verified (experimental) for one reset at the located event of the
+fixed-step RK4 flow, forward and reverse, with automatic derivatives and a
+terminal cost.
+
+- Covered: the exact bouncing ball (a quadratic flow, so the discrete object is
+  the exact one) against a complex-step derivative of the closed form and the
+  hand-written saltation expression, including the dependence of the post-reset
+  step on the event time; a forced pendulum with a reset that depends on `t` and
+  `theta`, against a complex-step derivative of an independent implementation of
+  the whole discrete object and against central differences; forward against
+  reverse; checkpoint intervals 2, 3, 7, 40 and 500 bit-identical; counts that do
+  not change with the parameter count; the ball with linear drag against the
+  exact flow (objective error fourth order, gradient error third order, measured
+  on one parameter set); the refusals with their reasons (second event, event at
+  the final time, no event, a search cut by `max_steps`, immediate re-crossing)
+  and errors from user functions that propagate unchanged; the adapter to the
+  gradient-provider protocol.
+- Evidence: 40 tests in the new test file; with the event, event-adjoint, ODE
+  adjoint and provider tests, 194 tests OK on Python 3.12 and 3.11.15; the
+  contract, architecture, stability and reference tests passed. Ten mutants of
+  the new module, each caught by 1 to 7 tests. Hexadecimal dumps of the existing
+  routes before and after the change are byte-identical, and five digests are
+  stored in the test.
+- Not covered: several resets, a different right-hand side after the reset, a
+  state dimension that changes, a running cost or an event-time cost after the
+  reset, user Jacobians and event gradients for the reset route, adaptive steps,
+  other methods, the derivative of the exact hybrid flow, a derivative at a
+  parameter where the event step or the step count changes.
+
+### Exact score of the extended Kalman filter objective (ADR-0379)
+
+Status: verified (experimental): the score of the EKF objective, its agreement
+with independent routes, the linear special case and the refusals. The items
+under "not covered" are not.
+
+- Already present: the exact score of the linear Kalman likelihood, the dual
+  derivatives of model objects and the EKF value. No derivative of the EKF
+  objective existed. The new module reuses the dual numbers of
+  `numerics/autodiff.py`.
+- Covered: the score on two nonlinear models against central differences of
+  `extended_kalman_filter` (test bound 1e-9; measured relative differences
+  1.8e-12 and 2.8e-12, and 1.1e-11 with a zero parameter); a two-state
+  polynomial model against exact rational arithmetic (test bounds 1e-10 and
+  1e-12); a linear model with seven parameters against
+  `StateSpaceObservationModel.score` (test bounds 1e-10 and 1e-12); per-step
+  terms that sum to the totals; missing readings; constant covariances; the
+  refusals.
+- Evidence: 14 tests OK on Python 3.12.1 and 3.11.15; the contract,
+  architecture, stability, API reference and math reference tests passed.
+- Not covered: an expected information of the EKF objective (not offered), the
+  unscented, iterated and ensemble filters, smoothers, controls and
+  step-dependent objects, central-difference Jacobians, reverse mode, a timing
+  of the cost, the bias of the quasi-likelihood estimate.
+
+### Calibration of adaptive importance sampling uncertainty (ADR-0380)
+
+Status: verified (a benchmark, stored results and tests; no library change).
+
+- Covered: coverage of `estimate +/- 2 SE`, the ratio of the reported standard
+  error to the spread, bias, effective-size splits and flags for
+  `cross_entropy_importance_sampling`, `improved_cross_entropy` and
+  `sequential_importance_sampling` on two-dimensional problems with closed-form
+  failure probabilities (29 units of 400 replicates, `P_f` from 2.3e-2 to
+  2.9e-7), with four negative controls and a power computation for the rule.
+- Result of the validation run (protocol committed before any recorded run; one
+  development run and one validation run, the validation run not repeated):
+  - default cross-entropy and improved cross-entropy on the linear tails:
+    no shortfall detected (coverage 0.93 to 0.97); `ce-n200-b3` (373 of 400) is
+    refuted at the boundary, and pooled after the fact with two other seed sets
+    it gives 560 of 600;
+  - the improved method on the corner problem has coverage 0.9075, a standard
+    error that is right and an estimate 7.1 percent high;
+  - `sequential_importance_sampling` undercovers (0.930, 0.928, 0.870, 0.8125 on
+    the linear tails) and returns no flag;
+  - three of four negative controls are flagged by the coverage rule, one
+    marginally; the fixed proposal with weights of infinite variance is not
+    detected at 2000 draws, and the power of the rule against it was not
+    measured.
+- Evidence: 157 tests passed (136 subtests) over the new test file, the oracle
+  registry, the contract, architecture, stability and release-evidence suites;
+  Python 3.11.15: 78 tests OK for the new test file and the oracle registry.
+  Registered as `CALIB-AI-01`. `python tools/generate_oracle_registry.py
+  --write` and then the check without the flag: exit 0.
+- Not covered: `line_sampling`, `subset_simulation`, design-point mixtures, the
+  two-phase estimator, dimensions above 2, `P_f` near 1e-9, other intervals,
+  peak memory, other platforms. Absence of undercoverage in 400 replicates is
+  not a proof of a valid interval.
+
+### Tab-separated and JSON Lines data under the dataset manifest (ADR-0381)
+
+Status: verified (experimental) for the stated scope: tab-separated and JSON
+Lines text under the manifest, the reader and the campaign route. Binary formats
+are open.
+
+- Already present: `load_jsonl_limited` (no columns, types or manifest),
+  `read_dataset_csv` (any one-character delimiter, so a tab worked without a
+  name, test or manifest declaration), `IngestTable` and
+  `derived_cache_key(parse_format=...)`.
+- Covered: the three formats give one table (equal table digests, different file
+  hashes and cache keys); the declared format is enforced; type, unit, hash,
+  malformed-line, repeated-key, absent-key and undeclared-key refusals with line
+  numbers; the byte order mark; resource limits with line numbers; the campaign
+  route (ingest, resume, forged format, edited text, refusals); the comma route
+  against stored literals made at the base commit.
+- Evidence: 63 tests in the new file; with the contract, architecture,
+  stability, API reference, math reference, measurement-protocol and the two
+  existing dataset and campaign test files, 235 passed, 1 skipped, 7893
+  subtests; Python 3.11.15: 173 tests OK (1 skipped, symbolic links).
+- Not covered: Parquet, HDF5, NetCDF and other binary formats, compressed files,
+  downloads, a units row or units line and a decimal comma in a campaign, a JSON
+  document that is one array of rows, nested JSON values, IANA-style tab text
+  without quoting, byte-level equality of a table across formats.
+
+### Offline software bill of materials in the release evidence (ADR-0382)
+
+Status: verified for the generator, the stored record with its sync check, the
+manifest key and the CI step read by structure. Q24 stays partial.
+
+- Already present: the release evidence manifest (ADR-0361), the signature
+  snapshot check and the CI `package` job. No SBOM, CycloneDX schema or
+  dependency record existed.
+- Covered: the SBOM generator and `docs/sbom.cdx.json` with its sync check;
+  hashes against `hashlib`; the dependency list against `tomllib`; the manifest
+  key; the CI step by structure (the workflow was read, no CI run was made).
+- Evidence: `tests/test_sbom.py` has 37 tests; with the release evidence,
+  contract, architecture, stability and oracle registry tests, 176 passed, 159
+  subtests (Python 3.12) and 176 tests OK under Python 3.11.15;
+  `python tools/generate_sbom.py --check`: exit 0.
+- Not covered: vulnerability scanning, lock files, signing, provenance,
+  validation against the full CycloneDX schema (characters 0 to 200000 of the
+  262666 of the 1.6 schema file were read), reproducible builds of the wheel
+  and the sdist themselves, other platforms.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -1037,3 +1174,8 @@ variance estimate, refusals and accounting.
 | The producer import scan of the oracle registry counted `__import__("scipy")` as a possible `probstat` import | fixed (ADR-0376); a dynamic import with a literal name is read as an import of that module |
 | For 43 of the 65 published `FX-` fixtures the entry of the cited source in `docs/references.md` does not name the location the fixture cites (FX-03-GUM-H1 cites REF-JCGM-100-2008, H.1) | recorded (ADR-0376) as `location_named_in_reference_entry: false`; the reference entries are not changed |
 | 29 `FX-` fixtures carry a printed-value discrepancy flag, and a literal match for one of them can be a printed value (FX-06-NIST-NESTED matches the printed 0.0658 in a test that asserts the computed value differs from it) | recorded, not checked (ADR-0376) |
+| `measurement.load_jsonl_limited` split lines with `str.splitlines`, which also ends a line at U+0085, U+2028 and U+2029, so a valid JSON Lines line holding one of them in a string was refused as an unterminated string | fixed (ADR-0381); lines end at a line feed, a carriage return, a vertical tab, a form feed and U+001C to U+001E, and every input the base accepted parses to the same values |
+| `campaign_data_report(...)["report_sha256"]` changes for every campaign, comma campaigns included, because the not-covered text names the new formats | recorded (ADR-0381): a pinned report digest must be re-pinned; the ingest event, the dataset record and the campaign record are unchanged |
+| A comma file over the default resource limits that is ingested under raised limits cannot be applied or resumed | open; left as it was to keep the comma route bit-identical (ADR-0381); a tab-separated or JSON Lines file is read once more under the default limits and refused before anything is committed |
+| `sequential_importance_sampling` reports a standard error that understates the scatter (mean ratio to the empirical standard deviation 0.91, 0.94, 0.84 and 0.76 from `P_f` 2.3e-2 to 2.9e-7; coverage of `estimate +/- 2 SE` 0.930, 0.928, 0.870 and 0.8125) and returns no effective size or flag | observation, not changed (ADR-0380); the docstring said so qualitatively, the figures are now measured |
+| `improved_cross_entropy` on the corner-shaped failure region is 7.1 percent high (14.7 standard errors of the mean) with a standard error that is right; its docstring quantifies the bias of the stopping rule only for a linear state | observation, not changed (ADR-0380) |

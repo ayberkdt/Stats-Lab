@@ -39,7 +39,9 @@ No equation is added.
    fixtures and eight stored-data fixtures. ADR-0375 adds the stored-data
    fixture `TAIL-DITHER-01` (24 entries, nine stored-data fixtures), and
    ADR-0376 adds a `measurement_fixtures` section that lists the 128 `FX-`
-   measurement fixtures beside the entries. An entry has
+   measurement fixtures beside the entries. ADR-0380 adds the stored-data fixture
+   `CALIB-AI-01` for the adaptive importance sampling calibration records (25
+   entries, ten stored-data fixtures). An entry has
    the immutable ID, the estimand, the oracle type tags, the producer, the
    consumers, the stored data files, the tolerance records, the packages, the
    ADR and the regeneration command. Where the code does not show a value the

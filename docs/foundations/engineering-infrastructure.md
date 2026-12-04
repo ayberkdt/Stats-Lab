@@ -1436,10 +1436,10 @@ checked.true_residual_norm <= 1e-13 * math.sqrt(40)  # True
 
 `docs/oracle-registry.json` lists the references the engineering checks
 compare against under `entries`: the acceptance fixtures `AF-01` to `AF-15` and
-nine stored-data fixtures (the distribution tail records, the quantized tail
+ten stored-data fixtures (the distribution tail records, the quantized tail
 records, the dithered tail records, the batch Gaussian records, the R parity file, and the stochastic calibration,
-sequential stopping, trace and log-determinant, and MCMC and multilevel
-calibration records). Each entry names the estimand, the type of
+sequential stopping, trace and log-determinant, MCMC and multilevel, and adaptive
+importance sampling calibration records). Each entry names the estimand, the type of
 reference (exact or closed form, arbitrary precision, published reference,
 external library, statistical, metamorphic), the producer, the consumer tests,
 the stored data files with their SHA-256, the tolerance as the consumer writes
@@ -1507,7 +1507,7 @@ oracles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracles)
 registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
 entries = {e["id"]: e for e in registry["entries"]}
-len(entries)  # 24
+len(entries)  # 25
 entries["AF-05"]["evidence_axes"]  # ['E1', 'E2', 'E3*']
 entries["AF-14"]["evidence_axes"]  # ['E1']
 entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
@@ -2401,7 +2401,7 @@ len(bin_probabilities(0.0, 1.0, dither).indices)  # 23
 
 ## 35. The measurement fixtures in the registry
 
-The oracle registry lists 24 hand-written entries under `entries` (section 23).
+The oracle registry lists 25 hand-written entries under `entries` (section 23).
 The 128 `FX-`
 measurement fixtures now sit beside them under `measurement_fixtures`. Each
 one has a reference kind taken from the catalogue (a published example with
@@ -2444,7 +2444,7 @@ h1["source"]["location_named_in_reference_entry"]  # False
 (h1["consumers"][0]["file"], h1["consumers"][0]["value_link"])  # ('tests/test_uq_gum_examples.py', 'literal_match')
 [t for c in tn["consumers"] for t in c["tolerances"] if t.startswith("via assertRel")]  # ['via assertRel: tol=1e-12', 'via assertRel: tol=1e-3']
 section["producer"]["found_third_party_imports"]  # ['mpmath', 'numpy', 'scipy']
-len(registry["entries"])  # 24
+len(registry["entries"])  # 25
 ```
 
 ## 36. Fewer probes for the trace with deflation
@@ -2525,6 +2525,372 @@ for i in range(n - 1):
 fop = DenseOperator(flat)
 hutchinson_trace(fop, probes=30, seed=0).standard_error < 1.0  # True
 deflated_hutchinson_trace(fop, budget=30, seed=0).standard_error > 2.0  # True
+```
+
+## 37. A reset at an event, forward and reverse
+
+A bouncing ball, a switched controller and an impact oscillator are flows that
+jump: at the event the state is replaced, `y+ = R(t*, x-; theta)`, and the flow
+runs on. The existing event routes stop at the event. `rk4_event_reset_sensitivity`
+and `rk4_event_reset_adjoint_gradient` continue from the reset to a final time
+`T` by RK4 with `N` equal steps of size `(T - t*)/N` and differentiate the
+whole discrete object: the located event of the discrete flow (the Hermite
+locator of section 28, "Gradients through an event time in reverse mode", and
+the event routes it builds on), the reset, and the run after it. The step
+after the reset depends on `t*` and so on `theta`; that dependence is in the
+derivative. Writing the run after the reset in the time `u = (t - t*)/(T - t*)`
+turns `t*` into one more parameter of an ordinary fixed-step flow, so the
+forward tangent and the checkpointed reverse sweep that already exist do the
+work. The jump of the sensitivity at the reset is
+`R_x (D + v dt*/dtheta) + R_t dt*/dtheta + R_theta` (EQ-NUM-ODE-010), the
+discrete form of the saltation matrix. The result is the derivative of the
+discrete object, not of the exact hybrid flow; the two differ by the
+discretisation error: fourth order for the objective, third order for the
+gradient with a constant that depends on where `t*` falls in the step (measured
+on one ball with linear drag over nine steps, not claimed for other problems).
+A second event before `T`, an event at `T`, no event before `T`, a search cut
+short by `max_steps` (`step-budget-exhausted`) and a reset that puts the state
+back on the surface with the flow not leaving it (a degenerate, sticking reset)
+are refused with `EventResetError` and a reason. The second-event screen
+includes a heuristic for a dip inside one step: it can miss a dip narrower than
+the step and can refuse a trajectory that never crosses. Several resets are not
+covered.
+
+```python
+from probstat.numerics import rk4_event_reset_adjoint_gradient, rk4_event_reset_sensitivity
+
+rhs = lambda t, x, th: [x[1], -th[1]]
+event = lambda t, x, th: x[0]
+reset = lambda t, x, th: [x[0], -th[0] * x[1]]
+cost = lambda x, th: x[0] + 0.3 * x[1]
+theta, y0 = [0.8, 9.81, 2.0], [2.0, 0.0]
+options = dict(step=0.05, final_time=1.5, initial_sensitivity=[[0, 0, 1.0], [0, 0, 0]])
+fwd = rk4_event_reset_sensitivity(rhs, event, reset, theta, y0, **options)
+rev = rk4_event_reset_adjoint_gradient(rhs, event, reset, cost, theta, y0, **options)
+fwd.event_time  # 0.638551
+fwd.reset_state[1]  # 5.01135
+fwd.steps_after  # 18
+fwd.final_state[0]  # 0.677047
+fwd.final_sensitivity[0][0]  # 5.39628
+fwd.final_sensitivity[0][1]  # -0.262956
+fwd.final_sensitivity[0][2]  # 1.62832
+-0.8 + 1.8 * (1.5 - fwd.event_time) / fwd.event_time  # 1.62832
+fwd.time_sensitivity[2]  # 0.159638
+rev.objective  # -0.354794
+rev.gradient  # (7.27553, -0.540548, 2.47399)
+abs(rev.gradient[2] - fwd.final_sensitivity[0][2] - 0.3 * fwd.final_sensitivity[1][2]) < 1e-12  # True
+```
+
+The parameters are `(e, g, h0)`: restitution, gravity and the initial height,
+which enters through `initial_sensitivity`. The ball is a quadratic flow, so RK4
+and the Hermite cubic reproduce it and the discrete derivative is the exact one;
+`dx(T)/dh0 = -e + (1 + e)(T - t*)/t*` is the saltation expression written out by
+hand (the line with `-0.8 + 1.8 ...`). With `final_time=2.5` the call raises
+`EventResetError` with reason `second-event` (the ball lands twice), and with
+zero restitution `immediate-recrossing`.
+
+## 38. The score of the extended Kalman filter objective
+
+The extended Kalman filter returns `log_likelihood`, the sum over the readings of
+the Gaussian terms `log N(nu_t; 0, S_t)` of the innovations of its linearized
+recursion. `ExtendedKalmanObjective` differentiates that number with respect to
+parameters `theta` that enter the dynamics `f`, the measurement map `h`, their
+Jacobians and the four objects `Q`, `R`, `m_0`, `P_0`. The recursion is written once
+for a scalar that is a float or a forward-mode dual number; with `p` seed
+directions, one pass returns the value and the whole gradient, exact for the
+program that was run up to rounding (EQ-FILT-EKF-002, derived here from the chain
+rule through EQ-FILT-EKF-001; dual numbers are classical, not read for this entry).
+
+State what is being differentiated. It is the objective of the EKF, a function of
+`theta` defined by the recursion with the Jacobian functions you supply. It is not
+the derivative of the log-likelihood of the nonlinear model: the filtered mean and
+covariance are Gaussian approximations, and the Jacobians are evaluated at
+estimates that themselves depend on `theta`. The score includes that dependence, so
+second derivatives of `f` and `h` enter through the Jacobian functions, which is why
+they must accept dual numbers too. A maximiser of this objective is a
+quasi-likelihood estimate; its bias is neither measured nor corrected here. On a
+linear model (`f = F(theta) x`, `h = H(theta) x`) the objective is the Kalman
+innovation likelihood and the score equals `StateSpaceObservationModel.score` to
+rounding (a relative difference below 1e-10 on a seven-parameter test model).
+
+The result also carries the objective term and the score of each step (they sum to
+the totals; a missing reading contributes zero). An expected information is not
+offered: under the model's own law the EKF score is not mean-zero in general, so
+the outer product of scores is not an information, and an expectation would need
+simulation; a sandwich estimator is not implemented. The unscented filter,
+controls and step-dependent objects are not covered. The covariances are checked
+as `NonlinearStateSpace` checks them (`R` positive definite, `Q` and `P_0`
+positive semidefinite, symmetric to 1e-12), and a model function that calls
+`math.cos` or `float()` on a dual raises `AutodiffUnsupportedError` naming the
+function and the reason.
+
+```python
+import math
+
+from probstat.filtering import ExtendedKalmanObjective, extended_kalman_filter
+from probstat.numerics import AutodiffUnsupportedError, admath
+
+dt = 0.1
+model = ExtendedKalmanObjective(
+    lambda x, th: (x[0] + dt * x[1], x[1] - dt * th[0] * admath.sin(x[0])),
+    lambda x, th: (admath.sin(x[0]),),
+    lambda x, th: ((1.0, dt), (-dt * th[0] * admath.cos(x[0]), 1.0)),
+    lambda x, th: ((admath.cos(x[0]), 0.0),),
+    lambda th: ((th[1] * dt**3 / 3, th[1] * dt**2 / 2), (th[1] * dt**2 / 2, th[1] * dt)),
+    lambda th: ((th[2],),),
+    (1.0, 0.0),
+    ((0.1, 0.0), (0.0, 0.1)),
+    n_parameters=3,
+    state_dimension=2,
+    observation_dimension=1,
+)
+theta = (9.0, 0.2, 0.05)
+data = [(0.8,), (0.6,), None, (0.1,), (-0.3,), (-0.6,)]
+result = model.evaluate(theta, data)
+round(result.log_likelihood, 6)  # -0.591193
+abs(extended_kalman_filter(model.at(theta), data).log_likelihood - result.log_likelihood) < 1e-12  # True
+[round(g, 6) for g in result.score]  # [0.654756, 1.380387, -17.25445]
+def difference(i, h=1e-5):
+    up, down = list(theta), list(theta)
+    up[i] += h
+    down[i] -= h
+    return (model.log_likelihood(up, data) - model.log_likelihood(down, data)) / (2 * h)
+[round(difference(i), 3) for i in range(3)]  # [0.655, 1.38, -17.254]
+result.step_scores[2]  # (0.0, 0.0, 0.0)
+bad = ExtendedKalmanObjective(
+    model.transition, model.observation, model.transition_jacobian,
+    lambda x, th: ((math.cos(x[0]), 0.0),),
+    model.process_covariance, model.observation_covariance,
+    model.initial_mean, model.initial_covariance,
+    n_parameters=3, state_dimension=2, observation_dimension=1,
+)
+round(bad.log_likelihood(theta, data), 6)  # -0.591193
+def refusal():
+    try:
+        bad.score(theta, data)
+    except AutodiffUnsupportedError as error:
+        return str(error)
+refusal().startswith("observation_jacobian rejected a dual number")  # True
+```
+
+## 39. Checking the uncertainty that adaptive importance sampling reports
+
+`cross_entropy_importance_sampling`, `improved_cross_entropy` and
+`sequential_importance_sampling` return a failure probability with a standard
+error, and the first two return Kish effective sample sizes and flags. Whether
+`estimate +/- 2 SE` covers the truth as often as it claims is a statement about
+many runs, so it is checked on limit states whose probability is known, with
+the seeds and the rule fixed before the recorded run
+(`benchmarks/adaptive_importance_calibration.py`, ADR-0380; 29 units of 400
+replicates). On two-dimensional linear tails (`P_f` from 2.3e-2 to 2.9e-7) the
+preregistered rule detects no shortfall of the default cross-entropy or the
+improved cross-entropy against the nominal 0.9545 (coverage 0.93 to 0.97; mean
+reported standard error within 8 percent of the empirical standard deviation),
+with one exception at the boundary: cross-entropy with 200 samples per level at
+`beta = 3` (373 hits of 400) is refuted, and pooled after the fact with two
+other seed sets it gives 560 of 600, a possible shortfall of about two points.
+The example below sits on that configuration. Sequential importance sampling
+understates its uncertainty, increasingly with rarity (coverage 0.930, 0.928,
+0.870, 0.8125; mean reported standard error 0.76 to 0.94 of the spread, 0.87 to
+0.98 on the root mean square scale), and returns neither an effective size nor
+a flag. The improved method on a corner-shaped failure region has a standard
+error that is right and an estimate that is 7 percent too high. The all-weights
+Kish size falls to about 3 of 1000 at `beta = 5` while the interval shows no
+shortfall, so it does not measure the reliability of the interval. A single
+Gaussian for two failure regions is flagged by the library
+(`multiple_failure_regions_suspected`, a warning) while the failure-weight size
+of the runs does not warn (0 hits in the 58 runs with a size of at least 30). A
+fixed proposal with weights of infinite variance was not detected as
+miscalibrated at 2000 draws (the power of the rule against it was not
+measured): absence of undercoverage in 400 replicates is not a proof of a
+valid interval. The effective-size splits and the 58-run figure are post hoc.
+Check your own problem the same way before trusting an interval:
+
+```python
+import math
+
+from probstat.distributions import Normal
+from probstat.inference import wilson_score_interval
+from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
+from probstat.reliability import ModelLimitState, cross_entropy_importance_sampling
+from probstat.uq import QuantityOfInterest
+
+names = ("u1", "u2")
+inputs = JointInput.independent(*(RandomInput(n, Normal(0.0, 1.0)) for n in names))
+model = ProbabilisticModel(
+    inputs,
+    lambda p: {"y": 3.0 - (p["u1"] + p["u2"]) / math.sqrt(2.0)},
+    (QuantityOfInterest("y", "g"),),
+)
+state = ModelLimitState(model, "y", 0.0, "below")
+exact = 0.5 * math.erfc(3.0 / math.sqrt(2.0))
+runs = [
+    cross_entropy_importance_sampling(state, samples_per_level=200, seed=s)
+    for s in range(100)
+]
+est = [r.probability for r in runs]
+se = [r.standard_error for r in runs]
+hits = sum(abs(e - exact) <= 2 * s for e, s in zip(est, se, strict=True))
+mean = math.fsum(est) / 100
+sd = math.sqrt(math.fsum((e - mean) ** 2 for e in est) / 99)
+round(exact, 8)  # 0.0013499
+hits  # 92
+round(wilson_score_interval(hits, 100).lower, 3)  # 0.85
+round(wilson_score_interval(hits, 100).upper, 3)  # 0.959
+0.8 < math.fsum(se) / 100 / sd < 1.1  # True
+0.95 < mean / exact < 1.05  # True
+sorted(r.failure_effective_sample_size for r in runs)[50] > 30  # True
+```
+
+With 100 runs the Wilson interval [0.85, 0.959] contains both 0.92 and 0.9545;
+the 400-run recorded study is what has the power to tell them apart.
+
+## 40. Tab-separated and JSON Lines data under the manifest
+
+A dataset manifest names the raw files, their hashes and the columns, with
+types, units and missing-value tokens. Until now the file had to be comma
+separated. The same contract now covers two more text formats: tab-separated
+text, which is the CSV reader with a tab as delimiter, and JSON Lines, one JSON
+object per line. The manifest declares the format in its `parser` field
+(`PARSER_CSV`, `PARSER_TSV`, `PARSER_JSONL`), which is part of the manifest
+digest and of every derived-cache key; `read_dataset_table` reads a file with
+the reader its manifest declares and refuses a format the manifest does not
+declare. A manifest with any other parser name is read as comma text, as
+before. Every reader returns the same `IngestTable`.
+
+For JSON Lines the types are checked, not coerced: a `float` column needs a
+JSON number, an `int` column an integer literal (`1.0` and `1e2` are refused),
+a `text` column a string; `null` is a missing value; a string in a numeric
+column is a type mismatch unless it is one of the column's missing tokens.
+Numbers are read from their literal text, so `1e999` is an invalid cell, as in
+a CSV file, and the JSON constants `NaN` and `Infinity` are refused as
+malformed lines. A line that is not a JSON object, truncated JSON and a repeated
+key are refused with the line number under every policy; an object with a
+declared key absent is a malformed row, and a key the manifest does not declare
+is refused (or, under `on_invalid="report"`, listed with its line number and
+ignored). A leading byte order mark is removed after the hash is checked, for
+all three formats. JSON Lines has no unit convention; `JsonlFormat(units_line=True)`
+expects a first line that maps each column to its unit, compared with the
+manifest like the CSV units row.
+
+The same table written in the three formats gives equal table digests
+(`content_digest`, `order_free_digest`) and different raw-file hashes, so the
+derived-cache keys differ; that is the contract, because the key covers the raw
+bytes. The record number of a row is its position in its own file (the CSV
+header is record 1; JSON Lines has no header, so it is the line number). The
+campaign accepts all three through `ingest_manifest`: the stored text is the
+file as received, and the indication reader gets the same cells written as comma
+text by `indication_csv_text`, a function of the bytes, the manifest and the
+format, so a saved record replays to the same state. Binary formats, compressed
+files, downloads, units rows in a campaign and nested JSON values are not
+covered. Tab-separated text follows the quoting rules of Python's `csv` module
+(a quoted cell may hold a tab), not the IANA specification, which has no quoting.
+
+```python
+import hashlib
+import tempfile
+from pathlib import Path
+
+from probstat.measurement import (
+    PARSER_CSV,
+    PARSER_JSONL,
+    PARSER_TSV,
+    ColumnSpec,
+    CsvFormat,
+    DatasetManifest,
+    RawFile,
+    SourceInfo,
+    derived_cache_key,
+    read_dataset_table,
+)
+
+root = Path(tempfile.mkdtemp())
+columns = (
+    ColumnSpec("id", "text"),
+    ColumnSpec("temp", "float", "K", ("", "NA")),
+    ColumnSpec("n", "int", "1"),
+)
+files = {
+    "raw.csv": ("id,temp,n\nr1,250.5,1\nr2,NA,2\n", PARSER_CSV),
+    "raw.tsv": ("id\ttemp\tn\nr1\t250.5\t1\nr2\tNA\t2\n", PARSER_TSV),
+    "raw.jsonl": (
+        '{"id":"r1","temp":250.5,"n":1}\n{"id":"r2","temp":null,"n":2}\n',
+        PARSER_JSONL,
+    ),
+}
+
+
+def manifest(name):
+    data = files[name][0].encode()
+    (root / name).write_bytes(data)
+    entry = RawFile(name, len(data), hashlib.sha256(data).hexdigest())
+    return DatasetManifest(
+        "demo", "simulated", SourceInfo(), "synthetic", (entry,),
+        files[name][1], "1", "1", columns,
+    )
+
+
+def refusal(name, **kw):
+    try:
+        read_dataset_table(manifest(name), root, **kw)
+    except ValueError as error:
+        return type(error).__name__, str(error).split(":")[0].split(";")[0]
+
+
+tables = {name: read_dataset_table(manifest(name), root) for name in files}
+tables["raw.jsonl"].rows[0].values  # ('r1', 250.5, 1)
+tables["raw.jsonl"].rows[1].states  # ('ok', 'missing', 'ok')
+len({t.content_digest() for t in tables.values()})  # 1
+len({t.file_sha256 for t in tables.values()})  # 3
+len({derived_cache_key(manifest(n), {}) for n in files})  # 3
+tables["raw.csv"].rows[0].record  # 2
+tables["raw.jsonl"].rows[0].record  # 1
+files["bad.jsonl"] = ('{"id":"r1","temp":"hot","n":1}\n', PARSER_JSONL)
+refusal("bad.jsonl")  # ('ValueError', "line 1, column 'temp'")
+files["torn.jsonl"] = ('{"id":"r1","temp":1,"n":1}\n{"id":"r2",\n', PARSER_JSONL)
+refusal("torn.jsonl")  # ('ValueError', 'line 2')
+files["twice.jsonl"] = ('{"id":"r1","id":"r2","temp":1,"n":1}\n', PARSER_JSONL)
+refusal("twice.jsonl")  # ('ValueError', 'line 1')
+refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'probstat.measurement.dataset_jsonl')")
+```
+
+The digests are not quoted, because they are SHA-256 values.
+
+## 41. A bill of materials in the release evidence
+
+A release should say what it contains. `tools/generate_sbom.py` writes a
+software bill of materials in the CycloneDX 1.6 JSON field names from
+`pyproject.toml` alone: the package with its version and licence, each runtime
+dependency (none, because the core is standard library only) and each
+requirement of each optional extra, with its version constraint kept as text
+because a CycloneDX `version` holds one version, not a range. Given the paths
+of a built wheel and sdist it adds a SHA-256 for each. The output is a pure
+function of those inputs: keys and components are sorted, there is no serial
+number, and a time stamp appears only if you pass one, so the same inputs give
+the same bytes. The committed `docs/sbom.cdx.json` is checked against a fresh
+build the way the signature snapshot is, and the release evidence manifest
+records whether it is still in sync. Not covered: vulnerability scanning, lock
+files, signing, provenance, the transitive dependencies of the extras, and
+validation against the full CycloneDX schema. A digest shows that bytes are
+unchanged, not who made them.
+
+```python
+import importlib.util
+from pathlib import Path
+
+import probstat
+
+root = Path(probstat.__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("g", root / "tools" / "generate_sbom.py")
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+sbom = g.build_sbom(root)
+sbom["specVersion"]  # '1.6'
+len(sbom["components"]) >= 1  # True
+sbom["dependencies"][0]["dependsOn"]  # []
+g.render_json(sbom) == g.render_json(g.build_sbom(root))  # True
+g.check_stored(root)  # []
+g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
 ```
 
 ## Common pitfalls
@@ -2878,3 +3244,60 @@ deflated_hutchinson_trace(fop, budget=30, seed=0).standard_error > 2.0  # True
   `estimate`, not of `stochastic_part` alone; its square root is biased low, it
   is noisy with few probes (`nan` for one), and rank 0 has the distribution of
   `hutchinson_trace` probes but not its draws.
+- A derivative through a reset is that of a smooth function between changes of
+  the event step and of the step count `N` after the reset (`N` defaults to
+  `ceil((T - t*)/h)` and jumps when `T - t*` crosses a multiple of `h`); a finite
+  difference that straddles such a change sees a jump, so pin it with
+  `after_steps`. Holding the post-reset step fixed instead of `(T - t*)/N` drops
+  the term `S_t dt*/dtheta` and gives a wrong gradient.
+- After the reset the right-hand side and the reset map are evaluated with a
+  dual (forward) or tape (reverse) time. Write a time-dependent `f` with
+  `admath` (`math.cos(t)` is refused there); an autonomous `f` is unaffected.
+  A rebound that is tiny but leaves the surface is not an immediate
+  re-crossing; a real Zeno sequence is refused at its second impact as a second
+  event. A reset with zero rebound velocity is a degenerate (sticking) reset,
+  not a Zeno sequence. A reset landing slightly below the surface (inside the
+  band) with a positive rate is accepted as on the surface.
+- The in-step dip screen of the reset routes is a heuristic. It can miss a dip
+  narrower than the step, and it can refuse a trajectory that never crosses.
+- An error raised by your own functions (a `RuntimeError`, `NotImplementedError`
+  or `RecursionError`) propagates unchanged from the reset routes; only the
+  search's own failure (`EventNotFoundError`) becomes a refusal.
+- The score of `ExtendedKalmanObjective` is the derivative of the EKF objective,
+  not of the likelihood of the nonlinear model, and it differentiates the
+  Jacobian functions you pass as the program: a Jacobian that is not the
+  derivative of its map defines a different objective, and no error is raised.
+  Every model function (`f`, `h`, both Jacobians, `Q`, `R`, `m_0`, `P_0`) must
+  use arithmetic and `admath`; a `math` call on a dual raises
+  `AutodiffUnsupportedError` naming the function, but the float route
+  `log_likelihood` still runs, so run `score` once before an optimiser.
+- No expected information is offered for the EKF objective: it is not the
+  model's likelihood, so its score need not have mean zero under the model and
+  an outer product of `step_scores` is not an information (a sandwich with the
+  Hessian would be needed, and is not implemented).
+- The all-weights Kish effective sample size of a rare-event importance sampler
+  is not a measure of the interval's reliability (about 3 of 1000 at
+  `beta = 5` with no shortfall detected); read the flags and `converged`, and
+  run a coverage check on a problem with a known answer.
+- The heuristic c.o.v. of `sequential_importance_sampling` understates the
+  scatter (coverage of 2 SE 0.81 at `P_f = 2.9e-7`), and the route returns no
+  effective size or flag; repeat the run with independent seeds and use the
+  spread. A study that finds no undercoverage in 400 replicates has not shown
+  the interval valid (a fixed proposal with infinite-variance weights passed).
+- A file whose manifest declares the wrong parser is refused, not guessed: a
+  JSON Lines file under a manifest with `parser="probstat.measurement.dataset_csv"`
+  raises `DatasetFormatError`. Declare `PARSER_TSV` or `PARSER_JSONL` in the
+  manifest, and read it with `read_dataset_table`, which takes the format from
+  the declaration.
+- The same table in CSV, TSV and JSON Lines has equal table digests but
+  different file hashes and different derived-cache keys, and the JSON Lines
+  record number is the line number (no header). A JSON Lines column needs the
+  right JSON type: `"250.5"` in a float column and `1.0` in an int column are
+  refused; write `null` (not an absent key) for a missing value.
+- A version constraint is not a version: do not put `>=1.26` into the CycloneDX
+  `version` field. Keep it in a property, and leave `version` out when the
+  installed version is not known.
+- Regenerate `docs/sbom.cdx.json` (`python tools/generate_sbom.py --write`)
+  whenever `pyproject.toml` changes a version, extra, licence or description;
+  the check fails otherwise. Write it with LF; a Windows checkout with CRLF is
+  accepted by the check.
