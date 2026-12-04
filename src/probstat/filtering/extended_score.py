@@ -34,13 +34,15 @@ two code paths differ in the order of the arithmetic, not in the formulas).
 
 Not covered:
 
-- The expected (Fisher) information of the EKF objective. The expectation of
-  the squared score needs the law of the data. The Gaussian assumption of the
-  filter fixes the law of the innovations only if the model is linear; for a
-  nonlinear model the law of the derivatives of the innovations depends on the
-  true system, so no definition is offered. The score of every step is
-  returned, from which a user can form an empirical outer product; it is not
-  an expected information and no claim is made about it.
+- An expected information of the EKF objective. The model fixes a data law at
+  ``theta``, so the expected outer product of the scores is well defined, but
+  it has no closed form and would have to be estimated by simulation. More
+  importantly the EKF objective is not the likelihood of that model, so its
+  score need not have mean zero under the model, the information identity
+  fails, and an outer product of scores is then neither the Fisher information
+  nor the inverse of an asymptotic variance (a sandwich with the Hessian would
+  be needed; it is not implemented). The score of every step is returned so
+  that a user can study the outer product; no claim is made about it.
 - The unscented filter, iterated or ensemble variants, smoothers, controls
   and step-dependent model objects.
 - Jacobians by central differences: the Jacobian functions are required,
@@ -57,6 +59,9 @@ Common pitfalls:
     - The Jacobian functions are taken as given. A Jacobian that is not the
       derivative of its map defines a different objective, and that objective
       is what the score differentiates.
+    - The covariances are checked as ``NonlinearStateSpace`` checks them:
+      ``R`` positive definite, ``Q`` and ``P_0`` positive semidefinite, all
+      symmetric to ``1e-12`` (on the value parts, at the parameter given).
     - A step without a reading (``None``) contributes zero to the objective
       and its score; the filtered state still moves by the prediction.
 
@@ -82,7 +87,7 @@ from probstat.linalg import as_vector
 from probstat.numerics import AutodiffUnsupportedError, Dual, admath
 
 from .kalman import Observation
-from .state_space import NonlinearStateSpace
+from .state_space import NonlinearStateSpace, _covariance
 from .state_space_dual_derivatives import _seeds
 
 __all__ = [
@@ -101,7 +106,6 @@ MatrixSpec = (
 VectorSpec = Callable[[Sequence[float]], Sequence[float]] | Sequence[float]
 
 _LOG_TWO_PI = math.log(2.0 * math.pi)
-_SYMMETRY_TOLERANCE = 1e-10
 
 
 def _value(entry: Scalar) -> float:
@@ -336,35 +340,6 @@ def _backward(lower: Rows, b: Column) -> Column:
     return tuple(x)
 
 
-def _symmetric(raw: Rows, name: str) -> Rows:
-    """Require a square matrix that is symmetric to a relative tolerance.
-
-    Args:
-        raw: Candidate covariance.
-        name: Name for messages.
-
-    Returns:
-        The matrix with the two triangles averaged.
-
-    Raises:
-        ValueError: If the asymmetry exceeds ``1e-10`` times the largest
-            absolute entry (at least one).
-
-    References:
-        [EQ-FILT-EKF-002]. No mathematical equation is evaluated.
-
-    """
-    size = len(raw)
-    scale = max(1.0, max(abs(_value(v)) for row in raw for v in row))
-    for i in range(size):
-        for j in range(i):
-            if abs(_value(raw[i][j]) - _value(raw[j][i])) > _SYMMETRY_TOLERANCE * scale:
-                raise ValueError(f"{name} must be symmetric")
-    return tuple(
-        tuple(0.5 * (raw[i][j] + raw[j][i]) for j in range(size)) for i in range(size)
-    )
-
-
 @dataclass(frozen=True, slots=True)
 class ExtendedKalmanScoreResult:
     """Objective, score and per-step terms of the extended Kalman filter.
@@ -422,7 +397,8 @@ class ExtendedKalmanObjective:
 
     Raises:
         ValueError: If a dimension or ``n_parameters`` is not a positive
-            integer, or a function argument is not callable.
+            integer.
+        TypeError: If a function argument is not callable.
 
     Equation:
         [EQ-FILT-EKF-002].
@@ -448,8 +424,8 @@ class ExtendedKalmanObjective:
         """Validate the dimensions and the callables.
 
         Raises:
-            ValueError: If a dimension is not a positive integer or one of
-                the four maps is not callable.
+            ValueError: If a dimension is not a positive integer.
+            TypeError: If one of the four maps is not callable.
 
         Equation:
             [EQ-FILT-EKF-002].
@@ -472,7 +448,7 @@ class ExtendedKalmanObjective:
             (self.observation_jacobian, "observation_jacobian"),
         ):
             if not callable(function):
-                raise ValueError(f"{name} must be callable")
+                raise TypeError(f"{name} must be callable")
 
     def _call(
         self, name: str, function: Callable[..., object], *args: object
@@ -501,7 +477,10 @@ class ExtendedKalmanObjective:
         except AutodiffUnsupportedError as error:
             raise AutodiffUnsupportedError(
                 f"{name} rejected a dual number, so its derivative cannot be "
-                f"taken: {error}"
+                "taken: it must use arithmetic operators and "
+                "probstat.numerics.admath instead of math.* or float() "
+                f"({type(error).__name__}). There is no finite-difference "
+                "fallback in this class."
             ) from error
 
     def _object(self, spec: object, name: str, theta: Sequence[Scalar]) -> object:
@@ -516,28 +495,52 @@ class ExtendedKalmanObjective:
         return spec
 
     def _covariance(
-        self, name: str, spec: object, size: int, theta: Sequence[Scalar]
+        self,
+        name: str,
+        spec: object,
+        size: int,
+        theta: Sequence[Scalar],
+        *,
+        definite: bool,
     ) -> Rows:
         """Evaluate and validate one covariance object.
+
+        The value parts are validated by the routine that
+        :class:`~probstat.filtering.NonlinearStateSpace` uses (symmetric to
+        ``1e-12``, positive definite or semidefinite, same messages); the
+        dual parts are averaged with their mirror entries.
 
         Args:
             name: Name of the object, for messages.
             spec: A function of ``theta`` or a constant matrix.
             size: Required dimension.
             theta: Parameters as floats or duals.
+            definite: Require positive definiteness instead of
+                semidefiniteness.
 
         Returns:
             The symmetric square matrix.
 
         Raises:
-            ValueError: If the shape is wrong or the matrix is asymmetric.
+            ValueError: If the shape is wrong, the matrix is asymmetric or it
+                is not positive (semi)definite.
 
         References:
-            [EQ-FILT-EKF-002]. No mathematical equation is evaluated.
+            [EQ-FILT-EKF-002], [REF-GOLUB-VANLOAN-2013, Section 4.2]. No
+            mathematical equation is evaluated.
 
         """
         raw = _rows(self._object(spec, name, theta), size, size, name)
-        return _symmetric(raw, name)
+        _covariance(
+            [[_value(v) for v in row] for row in raw],
+            name=name,
+            size=size,
+            definite=definite,
+        )
+        return tuple(
+            tuple(0.5 * (raw[i][j] + raw[j][i]) for j in range(size))
+            for i in range(size)
+        )
 
     def _recursion(
         self, theta: Sequence[Scalar], data: tuple[Observation, ...]
@@ -565,11 +568,19 @@ class ExtendedKalmanObjective:
         """
         n = self.state_dimension
         m = self.observation_dimension
-        q = self._covariance("process_covariance", self.process_covariance, n, theta)
-        r = self._covariance(
-            "observation_covariance", self.observation_covariance, m, theta
+        q = self._covariance(
+            "process_covariance", self.process_covariance, n, theta, definite=False
         )
-        p = self._covariance("initial_covariance", self.initial_covariance, n, theta)
+        r = self._covariance(
+            "observation_covariance",
+            self.observation_covariance,
+            m,
+            theta,
+            definite=True,
+        )
+        p = self._covariance(
+            "initial_covariance", self.initial_covariance, n, theta, definite=False
+        )
         mean = _column(
             self._object(self.initial_mean, "initial_mean", theta), n, "initial_mean"
         )
@@ -734,7 +745,16 @@ class ExtendedKalmanObjective:
         point = self._theta(theta)
         data = self._data(observations)
         seeds = _seeds(point, self.n_parameters)
-        total, terms, means = self._recursion(seeds, data)
+        try:
+            total, terms, means = self._recursion(seeds, data)
+        except ValueError as error:
+            if "different lengths" not in str(error):
+                raise
+            raise ValueError(
+                "a model function returned a dual number with a number of seed "
+                "directions different from n_parameters; build every entry from "
+                "the theta that is passed in"
+            ) from error
         count = self.n_parameters
 
         def tangent(entry: Scalar) -> tuple[float, ...]:

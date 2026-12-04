@@ -34,7 +34,8 @@ from probstat.filtering import (
     dual_vector_derivatives,
     extended_kalman_filter,
 )
-from probstat.numerics import AutodiffUnsupportedError, admath
+from probstat.filtering.extended_score import _factor
+from probstat.numerics import AutodiffUnsupportedError, Dual, admath
 
 DT = 0.1
 
@@ -137,7 +138,8 @@ def range_bearing() -> ExtendedKalmanObjective:
     """Return a rotating point seen as range and bearing from the origin.
 
     Parameters: the angular rate, the two measurement variances and the
-    process-noise intensity; the prior mean also depends on the first.
+    process-noise intensity; the prior mean depends on the first and the prior
+    covariance on the last.
 
     References:
         [EQ-FILT-EKF-002]. A test model.
@@ -217,7 +219,7 @@ def range_bearing() -> ExtendedKalmanObjective:
         q,
         r,
         m0,
-        ((0.2, 0.05), (0.05, 0.3)),
+        lambda th: ((0.2 + th[3], 0.05), (0.05, 0.3)),
         n_parameters=4,
         state_dimension=2,
         observation_dimension=2,
@@ -261,7 +263,7 @@ def central(
 
     out: list[float] = []
     for i, t in enumerate(theta):
-        h = 1e-3 * abs(t)
+        h = 1e-3 * max(abs(t), 1e-2)
 
         def diff(step: float, i: int = i) -> float:
             """Return one central difference.
@@ -556,7 +558,8 @@ class LinearCase(unittest.TestCase):
         """Return the same linear model in both routes.
 
         ``F = [[1, th0], [0, th1]]``, ``Q = th2 I``, ``H = [[1, th3]]``,
-        ``R = [[th4]]``, ``m_0 = (th5, 1/2)`` and a constant ``P_0``.
+        ``R = [[th4]]``, ``m_0 = (th5, 1/2)`` and ``P_0 = [[1/2 + th6, 1/10],
+        [1/10, 2/5]]``.
 
         References:
             [EQ-MEAS-DES-092], [EQ-FILT-EKF-002]. A test model.
@@ -608,7 +611,14 @@ class LinearCase(unittest.TestCase):
             """
             return [th[5], 0.5]
 
-        prior = [[0.5, 0.1], [0.1, 0.4]]
+        def prior(th: Sequence[float]) -> list[list[float]]:
+            """Return ``P_0``.
+
+            References:
+                [EQ-FILT-SSM-001]. A test model.
+
+            """
+            return [[0.5 + th[6], 0.1], [0.1, 0.4]]
 
         def mv(a: Sequence[Sequence[float]], x: Sequence[float]) -> list[float]:
             """Return ``A x``.
@@ -628,7 +638,7 @@ class LinearCase(unittest.TestCase):
             rmat,
             mean0,
             prior,
-            n_parameters=6,
+            n_parameters=7,
             state_dimension=2,
             observation_dimension=1,
         )
@@ -639,12 +649,13 @@ class LinearCase(unittest.TestCase):
             hmat,
             mean0,
             prior,
-            6,
-            transition_derivatives=dual_matrix_derivatives(fmat, 6),
-            process_covariance_derivatives=dual_matrix_derivatives(qmat, 6),
-            observation_covariance_derivatives=dual_matrix_derivatives(rmat, 6),
-            observation_matrix_derivatives=dual_matrix_derivatives(hmat, 6),
-            initial_mean_derivatives=dual_vector_derivatives(mean0, 6),
+            7,
+            transition_derivatives=dual_matrix_derivatives(fmat, 7),
+            process_covariance_derivatives=dual_matrix_derivatives(qmat, 7),
+            observation_covariance_derivatives=dual_matrix_derivatives(rmat, 7),
+            observation_matrix_derivatives=dual_matrix_derivatives(hmat, 7),
+            initial_mean_derivatives=dual_vector_derivatives(mean0, 7),
+            initial_covariance_derivatives=dual_matrix_derivatives(prior, 7),
         )
         return extended, linear
 
@@ -656,7 +667,7 @@ class LinearCase(unittest.TestCase):
 
         """
         extended, linear = self.build()
-        theta = (0.9, 0.8, 0.07, 0.6, 0.2, 0.3)
+        theta = (0.9, 0.8, 0.07, 0.6, 0.2, 0.3, 0.15)
         data: list[Sequence[float] | None] = [
             (0.4,),
             (0.1,),
@@ -682,7 +693,7 @@ class LinearCase(unittest.TestCase):
 
         """
         extended, _ = self.build()
-        theta = (0.9, 0.8, 0.07, 0.6, 0.2, 0.3)
+        theta = (0.9, 0.8, 0.07, 0.6, 0.2, 0.3, 0.15)
         data: list[Sequence[float] | None] = [(0.4,), (0.1,), (-0.2,)]
         want = extended_kalman_filter(extended.at(theta), data).log_likelihood
         self.assertLess(relative(extended.log_likelihood(theta, data), want), 1e-13)
@@ -716,8 +727,9 @@ class NonlinearCases(unittest.TestCase):
     def test_score_against_central_differences(self) -> None:
         """Both models: the score matches Richardson central differences.
 
-        The step is ``1e-3 |theta_i|`` halved once (the parameters differ by
-        three orders of magnitude, so a relative step); the truncation error of
+        The step is ``1e-3 max(|theta_i|, 1e-2)`` halved once (the parameters
+        differ by three orders of magnitude, so a relative step, with a floor
+        so that a zero parameter works); the truncation error of
         the fourth-order formula is far below ``1e-6`` and the rounding error
         of the filter values divided by the step is near ``1e-10``.
 
@@ -733,7 +745,7 @@ class NonlinearCases(unittest.TestCase):
             reference = central(model, theta, data)
             self.assertEqual(len(score), len(reference))
             for a, b in zip(score, reference, strict=True):
-                self.assertLess(relative(a, b), 1e-6)
+                self.assertLess(relative(a, b), 1e-9)
 
     def test_score_against_exact_rational_arithmetic(self) -> None:
         """The polynomial model: score and value against exact fractions.
@@ -749,6 +761,24 @@ class NonlinearCases(unittest.TestCase):
         self.assertLess(relative(result.log_likelihood, value), 1e-12)
         for a, b in zip(result.score, score, strict=True):
             self.assertLess(relative(a, b), 1e-10)
+
+    def test_zero_parameter(self) -> None:
+        """A parameter equal to zero has a score and a finite-difference check.
+
+        The rotation rate of the range-bearing model is zero (the point does
+        not move); the difference step has the floor ``1e-2``.
+
+        References:
+            [EQ-FILT-EKF-002], [EQ-OPT-FD-001].
+
+        """
+        model = range_bearing()
+        theta = (0.0, 0.04, 0.01, 0.003)
+        score = model.score(theta, RB_DATA)
+        reference = central(model, theta, RB_DATA)
+        for a, b in zip(score, reference, strict=True):
+            self.assertLess(relative(a, b), 1e-9)
+        self.assertGreater(abs(score[0]), 0.1)
 
     def test_step_terms_sum_to_the_totals(self) -> None:
         """Step scores sum to the score; a missing reading contributes zero.
@@ -832,25 +862,96 @@ class Refusals(unittest.TestCase):
             observation_dimension=1,
         )
 
-    def test_indefinite_innovation_covariance_names_the_step(self) -> None:
-        """A negative measurement variance fails at step 2, not at step 1.
+    def test_covariances_are_validated_like_the_existing_filter(self) -> None:
+        """Indefinite or asymmetric R, Q, P_0 are refused, as by ``at``.
 
-        With ``P = 1``, ``R = -0.1`` and no process noise the first
-        innovation variance is ``0.9`` and the Joseph update leaves
-        ``P = -1/9``, so the second one is ``-1/9 - 0.1 < 0``.
+        Each model returns a finite objective if unchecked; the existing
+        filter refuses the same input with the same message.
 
         References:
             [EQ-FILT-EKF-002].
 
         """
-        model = self.scalar_model(r=-0.1)
         data = [(0.3,), (0.2,), (0.1,)]
-        with self.assertRaisesRegex(ValueError, "not positive definite at step 2"):
-            model.score((1.0,), data)
-        with self.assertRaisesRegex(ValueError, "not positive definite at step 2"):
-            model.log_likelihood((1.0,), data)
-        with self.assertRaisesRegex(ValueError, "at step 1"):
-            self.scalar_model(r=-1.5).score((1.0,), data)
+
+        def build(
+            q: float = 1.0, r: float = 0.5, p0: float = 1.0
+        ) -> ExtendedKalmanObjective:
+            """Return a scalar random walk with the given variances.
+
+            References:
+                [EQ-FILT-EKF-002]. A test model.
+
+            """
+            return ExtendedKalmanObjective(
+                lambda x, th: (x[0],),
+                lambda x, th: (x[0],),
+                lambda x, th: ((1.0,),),
+                lambda x, th: ((1.0,),),
+                lambda th: ((q + th[0] * 0.0,),),
+                lambda th: ((r + th[0] * 0.0,),),
+                (0.0,),
+                lambda th: ((p0 + th[0] * 0.0,),),
+                n_parameters=1,
+                state_dimension=1,
+                observation_dimension=1,
+            )
+
+        cases = (
+            (build(r=-0.05), "observation_covariance must be positive definite"),
+            (build(q=-0.2), "process_covariance must be positive semidefinite"),
+            (build(p0=-0.1), "initial_covariance must be positive semidefinite"),
+        )
+        for model, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    model.score((1.0,), data)
+                with self.assertRaisesRegex(ValueError, message):
+                    model.log_likelihood((1.0,), data)
+                with self.assertRaisesRegex(ValueError, message):
+                    extended_kalman_filter(model.at((1.0,)), data)
+        # A zero process covariance and a zero prior covariance are allowed.
+        self.assertTrue(math.isfinite(build(q=0.0, p0=0.0).score((1.0,), data)[0]))
+        # Asymmetry of 1e-11 (relative) is above the 1e-12 tolerance of the
+        # existing filter.
+        asym = ExtendedKalmanObjective(
+            lambda x, th: (x[0], x[1]),
+            lambda x, th: (x[0],),
+            lambda x, th: ((1.0, 0.0), (0.0, 1.0)),
+            lambda x, th: ((1.0, 0.0),),
+            ((1.0, 1e-11), (0.0, 1.0)),
+            ((0.5,),),
+            (0.0, 0.0),
+            ((1.0, 0.0), (0.0, 1.0)),
+            n_parameters=1,
+            state_dimension=2,
+            observation_dimension=1,
+        )
+        with self.assertRaisesRegex(ValueError, "process_covariance must be symm"):
+            asym.score((1.0,), data)
+        with self.assertRaisesRegex(ValueError, "process_covariance must be symm"):
+            extended_kalman_filter(asym.at((1.0,)), data)
+
+    def test_factorisation_names_the_step(self) -> None:
+        """The factor of an indefinite innovation covariance names the step.
+
+        With valid ``R``, ``Q`` and ``P_0`` the innovation covariance is
+        positive definite in exact arithmetic, so this refusal is reachable
+        only through a rounding breakdown, which is not constructed here;
+        the private helper is called directly with a step index.
+
+        References:
+            [EQ-FILT-EKF-002].
+
+        """
+        with self.assertRaisesRegex(
+            ValueError, "innovation covariance is not positive definite at step 5"
+        ):
+            _factor(((1.0, 2.0), (2.0, 1.0)), 5)
+        with self.assertRaisesRegex(ValueError, "at step 2"):
+            _factor(((0.0,),), 2)
+        lower = _factor(((4.0, 2.0), (2.0, 5.0)), 1)
+        self.assertEqual(lower, ((2.0, 0.0), (1.0, 2.0)))
 
     def test_function_that_rejects_dual_numbers_is_named(self) -> None:
         """``math.cos`` on a dual in a Jacobian raises with the function name.
@@ -956,6 +1057,63 @@ class Refusals(unittest.TestCase):
                 observation_dimension=1,
             ).score((1.0,), data)
 
+    def test_more_dual_refusals(self) -> None:
+        """Refuse nested duals, rejecting functions and a wrong tangent length.
+
+        Covers a transition Jacobian and a parameter object that reject duals.
+
+        References:
+            [EQ-FILT-EKF-002], [EQ-FILT-KF-006].
+
+        """
+        data = [(0.3,), (0.2,)]
+
+        def make(**over: object) -> ExtendedKalmanObjective:
+            """Return a scalar model with some entries replaced.
+
+            References:
+                [EQ-FILT-EKF-002]. A test model.
+
+            """
+            args: dict[str, object] = {
+                "transition": lambda x, th: (x[0] + th[0],),
+                "observation": lambda x, th: (x[0],),
+                "transition_jacobian": lambda x, th: ((1.0,),),
+                "observation_jacobian": lambda x, th: ((1.0,),),
+                "process_covariance": ((0.1,),),
+                "observation_covariance": ((0.5,),),
+                "initial_mean": (0.0,),
+                "initial_covariance": ((1.0,),),
+                "n_parameters": 1,
+                "state_dimension": 1,
+                "observation_dimension": 1,
+            }
+            args.update(over)
+            return ExtendedKalmanObjective(**args)  # type: ignore[arg-type]
+
+        math_in_fx = make(
+            transition_jacobian=lambda x, th: ((math.cos(th[0]) * 0.0 + 1.0,),)
+        )
+        self.assertTrue(math.isfinite(math_in_fx.log_likelihood((0.1,), data)))
+        with self.assertRaisesRegex(AutodiffUnsupportedError, "transition_jacobian"):
+            math_in_fx.score((0.1,), data)
+        math_in_q = make(process_covariance=lambda th: ((math.exp(th[0]),),))
+        with self.assertRaises(AutodiffUnsupportedError) as caught:
+            math_in_q.score((0.1,), data)
+        self.assertIn("process_covariance", str(caught.exception))
+        self.assertIn("admath", str(caught.exception))
+        self.assertNotIn("gradient=", str(caught.exception))
+        nested = make(
+            initial_mean=lambda th: (Dual(th[0], (Dual(1.0, (1.0,)),)),),
+        )
+        with self.assertRaisesRegex(ValueError, "initial_mean must not return nested"):
+            nested.score((0.1,), data)
+        wrong = make(
+            initial_mean=lambda th: (Dual(th[0].value, (1.0, 1.0, 1.0)),),
+        )
+        with self.assertRaisesRegex(ValueError, "number of seed directions"):
+            wrong.score((0.1,), data)
+
     def test_constructor_refusals(self) -> None:
         """Bad dimensions and non-callable maps are refused at construction.
 
@@ -981,11 +1139,13 @@ class Refusals(unittest.TestCase):
             ("n_parameters", 0),
             ("state_dimension", True),
             ("observation_dimension", 1.5),
-            ("transition", None),
-            ("observation_jacobian", 3),
         ):
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
+                    ExtendedKalmanObjective(**{**kwargs, name: bad})  # type: ignore[arg-type]
+        for name, bad in (("transition", None), ("observation_jacobian", 3)):
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(TypeError, f"{name} must be callable"):
                     ExtendedKalmanObjective(**{**kwargs, name: bad})  # type: ignore[arg-type]
 
 
