@@ -78,6 +78,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "monte_carlo.two_phase_importance": "experimental",
         "multivariate.batch_normal": "experimental",
         "numerics.derivative_products": "experimental",
+        "numerics.gradient_provider": "experimental",
         "numerics.implicit_derivatives": "experimental",
         "numerics.ode_adjoint": "experimental",
         "numerics.ode_event_adjoint": "experimental",

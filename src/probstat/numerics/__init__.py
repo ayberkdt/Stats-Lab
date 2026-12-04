@@ -23,6 +23,11 @@ Main entry points:
         (experimental; ADR-0343).
     ``GradientEvaluator``: value-and-gradient oracle that chooses between
         the differentiation modes.
+    ``GradientProvider``: one typed protocol for a value and gradient with
+        the method that ran, its exactness and counts, with adapters for the
+        evaluator, the derivative products and the RK4 adjoint sweeps, an
+        ``exact_only`` policy and ``compare_gradients`` (experimental;
+        ADR-0373).
     ``integrate_to_event``: fixed-step explicit Euler, Heun, or RK4
         integration of an ODE until an event function reaches zero, with
         the crossing located on the last step (first grid point, linear,
@@ -113,6 +118,19 @@ from .derivative_products import (
 from .double_exponential import DEQuadrature, tanh_sinh
 from .gauss_kronrod import gauss_kronrod
 from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
+from .gradient_provider import (
+    GRADIENT_METHODS,
+    ApproximateGradientError,
+    EvaluatorGradientProvider,
+    ExactOnlyProvider,
+    GradientComparison,
+    GradientProvider,
+    GradientResult,
+    ProductGradientProvider,
+    Rk4AdjointProvider,
+    Rk4EventAdjointProvider,
+    compare_gradients,
+)
 from .implicit_derivatives import (
     IMPLICIT_RESIDUAL_TOLERANCE,
     IMPLICIT_TOLERANCE,
@@ -210,6 +228,17 @@ __all__ = [
     "Dual",
     "GRADIENT_OPTIONS",
     "GradientEvaluator",
+    "GRADIENT_METHODS",
+    "ApproximateGradientError",
+    "EvaluatorGradientProvider",
+    "ExactOnlyProvider",
+    "GradientComparison",
+    "GradientProvider",
+    "GradientResult",
+    "ProductGradientProvider",
+    "Rk4AdjointProvider",
+    "Rk4EventAdjointProvider",
+    "compare_gradients",
     "IntegrationResult",
     "NonDifferentiableError",
     "QuadratureResult",
