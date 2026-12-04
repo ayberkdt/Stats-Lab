@@ -72,6 +72,7 @@ from probstat.linalg.dense import (
 )
 from probstat.linalg.kkt import (
     ConstraintAnalysis,
+    NumericallySingularError,
     _basic_solution,
     _echelon,
     _orthonormal_null_space,
@@ -128,8 +129,9 @@ class KKTResidual:
     Attributes:
         stationarity: ``||H x + q + A'lambda||``.
         equality_violation: ``||A x - b||``.
-        stationarity_scale: ``max(1, ||H x||, ||q||, ||A'lambda||)``.
-        equality_scale: ``max(1, ||A x||, ||b||)``.
+        stationarity_scale: ``max(||H|| ||x||, ||q||,
+            ||A|| ||lambda||)`` in the infinity norm (max row sum).
+        equality_scale: ``max(||A|| ||x||, ||b||)``.
         scaled_stationarity: ``stationarity / stationarity_scale``.
         scaled_equality: ``equality_violation / equality_scale``.
         objective: ``1/2 x'Hx + q'x``.
@@ -209,8 +211,24 @@ def kkt_residual(
     )
     s = _norm_inf(stationarity_vector)
     e = _norm_inf(violation)
-    s_scale = max(1.0, _norm_inf(hx), _norm_inf(q), _norm_inf(at_lambda))
-    e_scale = max(1.0, _norm_inf(ax), _norm_inf(b))
+    # Natural scales of the two residuals; no absolute floor (a floor would make
+    # the test depend on the units), except that a zero scale is replaced by one.
+    # Normwise backward-error scales: ||H|| ||x||, ||q||, ||A|| ||lambda|| and
+    # ||A|| ||x||, ||b||, so a zero right-hand side does not make rounding noise
+    # in A x look like a large relative violation.
+    h_norm = max((sum(abs(v) for v in row) for row in h), default=0.0)
+    a_norm = 0.0 if jacobian is None else max(sum(abs(v) for v in row) for row in a)
+    s_scale = (
+        max(
+            h_norm * _norm_inf(point),
+            _norm_inf(q),
+            a_norm * _norm_inf(lam),
+            _norm_inf(hx),
+            _norm_inf(at_lambda),
+        )
+        or 1.0
+    )
+    e_scale = max(a_norm * _norm_inf(point), _norm_inf(ax), _norm_inf(b)) or 1.0
     objective = 0.5 * _dot(point, hx) + _dot(q, point)
     return KKTResidual(
         stationarity=s,
@@ -252,8 +270,12 @@ class EqualityQPResult:
         kkt: Residuals of the ORIGINAL problem at ``(x, multipliers)``.
         scaled_kkt: Residuals of the row-scaled system actually solved (only
             with ``constraint_scaling``).
-        inertia: ``(positive, negative, zero)`` of the KKT matrix for the
-            ``"kkt"`` route.
+        inertia: ``(positive, negative, zero)`` of the KKT matrix actually
+            solved (with the shifts): from the factorization on the ``"kkt"``
+            route, ``(n, m, 0)`` from the successful Cholesky factors on the
+            ``"schur"`` route and ``(m, m, 0)`` plus the inertia of the reduced
+            Hessian on the ``"nullspace"`` route (EQ-LINALG-KKT-003). The
+            counts of a numerically singular matrix are numerical.
         second_order: ``"positive_definite"``, ``"negative_curvature"`` or
             ``"semidefinite"``: the definiteness of ``Z'HZ`` for the original
             ``H``.
@@ -415,6 +437,11 @@ def solve_equality_qp(
         raise ValueError("dual_regularization is not available for 'nullspace'")
     h = as_matrix(hessian, name="hessian", square=True)
     check_symmetric(h, symmetry_tolerance)
+    # One symmetric matrix on every route (the factorization of the KKT matrix
+    # checks symmetry with its own tolerance).
+    h = tuple(
+        tuple(0.5 * (h[i][j] + h[j][i]) for j in range(len(h))) for i in range(len(h))
+    )
     n = len(h)
     q = as_vector(linear, name="linear")
     if len(q) != n:
@@ -538,6 +565,7 @@ def solve_equality_qp(
     second: Literal["positive_definite", "negative_curvature", "semidefinite"]
     min_eig = math.nan
     direction: Vector | None = None
+    direction_verified = False
     if basis:
         reduced, _ = _reduced_hessian(h, basis)
         values, vectors = symmetric_eigen(reduced)
@@ -551,6 +579,16 @@ def solve_equality_qp(
             ]
             length = math.hypot(*raw)
             direction = tuple(v / length for v in raw)
+            curvature = _dot(direction, _matvec(h, direction))
+            along = _matvec(rows, direction) if rows is not None else ()
+            a_size = (
+                max((abs(v) for row in rows for v in row), default=0.0) if rows else 0.0
+            )
+            direction_verified = curvature < 0.0 and curvature <= 0.5 * min_eig
+            if along:
+                direction_verified = direction_verified and _norm_inf(along) <= (
+                    1e-10 * a_size * math.fsum(abs(v) for v in direction)
+                )
         elif min_eig <= ctol:
             second = "semidefinite"
         else:
@@ -568,6 +606,15 @@ def solve_equality_qp(
     )
     if second == "semidefinite":
         return finish("singular", "reduced_hessian_singular", used="none")
+    if second == "negative_curvature" and not direction_verified:
+        unverified = partial(
+            result,
+            second=second,
+            min_eig=min_eig,
+            dropped=dropped,
+            scale=row_scale,
+        )
+        return unverified("singular", "negative_curvature_unverified", used="none")
 
     shifted = tuple(
         tuple(v + (delta if i == j else 0.0) for j, v in enumerate(row))
@@ -627,11 +674,18 @@ def solve_equality_qp(
             hinv_q = h_solve(q)
             if rows is None:
                 x, lam_kept = tuple(-v for v in hinv_q), ()
+                inertia = (n, 0, 0)
             else:
                 schur, _ = dense_schur_complement(h_solve, rows, dual_shift=gamma)
                 a_hinv_q = _matvec(rows, hinv_q)
                 right = tuple(-bi - ai for bi, ai in zip(b_kept, a_hinv_q, strict=True))
-                lam_kept = solve_spd(schur, right)
+                try:
+                    lam_kept = solve_spd(schur, right)
+                except ValueError as error:
+                    raise NumericallySingularError(
+                        "the Schur complement is not positive definite"
+                    ) from error
+                inertia = (n, len(rows), 0)
                 at_lam = _matvec(transpose(rows), lam_kept)
                 x = tuple(
                     -v
@@ -640,10 +694,20 @@ def solve_equality_qp(
                     )
                 )
         else:
-            x, lam_kept, inertia = _nullspace_route(
+            x, lam_kept, reduced_inertia = _nullspace_route(
                 shifted, q, rows, b_kept, basis, rank_tol
             )
-    except ValueError:
+            m_rows = 0 if rows is None else len(rows)
+            r_pos, r_neg, r_zero = reduced_inertia or (0, 0, 0)
+            inertia = (m_rows + r_pos, m_rows + r_neg, r_zero)
+    except NumericallySingularError:
+        if second == "negative_curvature":
+            return finish(
+                "unbounded_certified",
+                "negative_curvature_on_null_space",
+                used=used,
+                inertia=inertia,
+            )
         return finish("singular", "singular_system", used=used, inertia=inertia)
 
     scaled_residual = None

@@ -33,11 +33,16 @@ Common pitfalls:
       positive definite, so conjugate gradients does not apply to it as a
       whole.
     - A zero or negligible pivot is reported, not repaired: the factorization
-      drops a column whose entries are all below ``singular_tolerance`` times
-      the largest entry (and records the size dropped) and counts a zero in
-      the inertia; :meth:`SymmetricIndefiniteFactorization.solve` then refuses.
-      No diagonal shift is ever added silently; shifts are explicit arguments
-      of the operators and are reported.
+      drops a column whose entries are all below a threshold that grows with
+      the largest entry met so far and the largest multiplier (unless an
+      absolute ``singular_tolerance`` is given), records the size dropped and
+      counts a zero in the inertia;
+      :meth:`SymmetricIndefiniteFactorization.solve` then refuses. The counts
+      of a matrix that is only numerically singular are NUMERICAL: they are
+      those of a nearby matrix. ``inertia_reliable`` is false when an accepted
+      pivot is within a factor 1e3 of the threshold, and the inertia should
+      not be relied on then. No diagonal shift is ever added silently; shifts
+      are explicit arguments of the operators and are reported.
     - The rank decisions are tolerance based: a nearly dependent row is
       called dependent when its pivot falls below ``rank_tolerance`` times the
       first pivot after the rows were scaled to unit maximum entry.
@@ -83,6 +88,7 @@ from .operators import (
 from .qr import householder_qr
 
 __all__ = [
+    "NumericallySingularError",
     "ConstraintAnalysis",
     "IndefiniteSolve",
     "SaddlePointOperator",
@@ -100,8 +106,29 @@ __all__ = [
 _EPS = 2.0**-52
 """Machine epsilon of binary64."""
 
+_DROP_FACTOR = 8.0
+"""Safety factor of the growth-aware zero-pivot threshold."""
+
+_RANK_CLEAR = 16.0
+"""Factor by which the leftover pivot must be below the rank tolerance."""
+
+_RELIABLE_GAP = 1e3
+"""Ratio of each accepted pivot to the zero threshold for a reliable inertia."""
+
 _PIVOT_ALPHA = (1.0 + math.sqrt(17.0)) / 8.0
 """The classical Bunch-Kaufman threshold ``(1 + sqrt 17) / 8`` (about 0.640)."""
+
+
+class NumericallySingularError(ValueError):
+    """Raised when a solve is refused because the matrix is numerically singular.
+
+    It is a :class:`ValueError`; callers that must tell this refusal from an
+    invalid argument catch this subclass.
+
+    References:
+        [EQ-LINALG-KKT-001]. No equation is evaluated.
+
+    """
 
 
 def _fsum_dot(left: Sequence[float], right: Sequence[float]) -> float:
@@ -143,9 +170,11 @@ class SymmetricIndefiniteFactorization:
         lower: The unit lower triangular factor ``L`` as rows.
         blocks: The diagonal blocks of ``D`` in order, each a tuple of rows
             (1x1 or 2x2).
-        inertia: ``(positive, negative, zero)`` eigenvalue counts of ``A``
-            (Sylvester's law of inertia applied to the congruence; a zero is
-            a dropped column, see ``dropped``).
+        inertia: ``(positive, negative, zero)`` counts from the blocks of
+            ``D`` (Sylvester's law of inertia applied to the congruence); a
+            zero is a dropped column, see ``dropped``. For a matrix that is
+            only numerically singular these are the counts of a nearby
+            matrix; see ``inertia_reliable``.
         two_by_two: Number of 2x2 pivots.
         zero_pivots: Number of columns dropped as numerically zero.
         dropped: The largest magnitude set to zero by those drops (``0.0``
@@ -153,13 +182,17 @@ class SymmetricIndefiniteFactorization:
             this order.
         growth: Largest magnitude met in the reduced matrices divided by the
             largest entry of ``A``.
-        singular_tolerance: The absolute drop threshold used (on the scaled
-            matrix).
+        singular_tolerance: The largest absolute drop threshold used (on the
+            scaled matrix ``S A S``).
         scaling: The positive powers of two ``s`` of the symmetric
             equilibration: the factored matrix is ``S A S`` with
             ``S = diag(s)`` (all ones if it was switched off). The scaling
-            is exact in binary64 and a congruence, so the inertia is that of
-            ``A``.
+            is exact in binary64 (barring under- or overflow) and a
+            congruence, so the exact inertia is that of ``A``.
+        inertia_reliable: ``False`` when some accepted pivot (for a 2x2 block,
+            ``|det| / (2 max|entry|)``) is below ``1e3`` times the zero
+            threshold in force at that step: the separation between the zero
+            and the nonzero counts is then not clear.
 
     References:
         [EQ-LINALG-KKT-001].
@@ -177,6 +210,7 @@ class SymmetricIndefiniteFactorization:
     growth: float
     singular_tolerance: float
     scaling: tuple[float, ...]
+    inertia_reliable: bool
 
     def solve(self, right_hand_side: Sequence[float]) -> Vector:
         """Solve ``A x = b`` from the stored factors.
@@ -188,8 +222,9 @@ class SymmetricIndefiniteFactorization:
             The solution ``x``.
 
         Raises:
-            ValueError: If the length differs or the factorization has a
-                zero pivot (the matrix is numerically singular).
+            ValueError: If the length differs.
+            NumericallySingularError: If the factorization has a zero pivot
+                (the matrix is numerically singular).
 
         References:
             [EQ-LINALG-KKT-001].
@@ -200,7 +235,7 @@ class SymmetricIndefiniteFactorization:
         if len(b) != n:
             raise ValueError("right_hand_side must match the factored matrix")
         if self.zero_pivots:
-            raise ValueError(
+            raise NumericallySingularError(
                 "the matrix is numerically singular: "
                 f"{self.zero_pivots} zero pivot(s) in the factorization"
             )
@@ -259,13 +294,20 @@ def symmetric_indefinite_factorization(
 
     Args:
         matrix: Finite square symmetric matrix.
-        singular_tolerance: Absolute threshold below which a whole reduced
-            column is treated as zero (dropped, counted and reported); the
-            default is ``n 2^-52 max|a_ij|``.
+        singular_tolerance: Absolute threshold, on the scaled matrix
+            ``S A S``, below which a whole reduced column is treated as zero
+            (dropped, counted and reported). The default (``None``) is
+            growth-aware: ``8 n 2^-52 g m`` at each step, with ``g`` the
+            largest entry of ``S A S`` and of all reduced matrices so far and
+            ``m`` the largest multiplier so far (at least one).
         symmetry_tolerance: Allowed asymmetry relative to ``max|a_ij|``.
         equilibrate: Factor ``S A S`` for a diagonal ``S`` of powers of two
-            found by a few symmetric Ruiz passes (exact in binary64), so that
-            the drop threshold is meaningful for rows of very different
+            found by six sweeps of a Ruiz-type iteration (row ``i`` divided
+            by the square root of its largest scaled entry, updated in place;
+            the idea is classical, not read here, and the loop is not
+            iterated to convergence) from the global scale, rounded to powers
+            of two (exact in binary64), so that the drop threshold is
+            meaningful for rows of very different
             size, for example constraint rows scaled by ``1e-6``; the
             congruence keeps the inertia.
 
@@ -293,12 +335,14 @@ def symmetric_indefinite_factorization(
         for i, row in enumerate(checked)
     ]
     scale = max(abs(value) for row in work for value in row)
-    if singular_tolerance is None:
-        tolerance = n * _EPS * scale
-    else:
-        tolerance = float(singular_tolerance)
-        if not math.isfinite(tolerance) or tolerance < 0.0:
+    fixed_tolerance: float | None = None
+    if singular_tolerance is not None:
+        fixed_tolerance = float(singular_tolerance)
+        if not math.isfinite(fixed_tolerance) or fixed_tolerance < 0.0:
             raise ValueError("singular_tolerance must be finite and non-negative")
+    tolerance = fixed_tolerance if fixed_tolerance is not None else 0.0
+    multiplier_bound = 1.0
+    reliability = math.inf
     permutation = list(range(n))
     lower = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
     blocks: list[Matrix] = []
@@ -331,6 +375,8 @@ def symmetric_indefinite_factorization(
             value = abs(work[i][k])
             if value > lam:
                 lam, row_of_lam = value, i
+        if fixed_tolerance is None:
+            tolerance = _DROP_FACTOR * n * _EPS * largest * multiplier_bound
         if max(absakk, lam) <= tolerance:
             dropped = max(dropped, absakk, lam)
             for i in range(k, n):
@@ -354,8 +400,11 @@ def symmetric_indefinite_factorization(
         if size == 1:
             d = work[k][k]
             column = [work[i][k] for i in range(n)]
+            if tolerance > 0.0:
+                reliability = min(reliability, abs(d) / tolerance)
             for i in range(k + 1, n):
                 lower[i][k] = column[i] / d
+                multiplier_bound = max(multiplier_bound, abs(lower[i][k]))
             for i in range(k + 1, n):
                 multiplier = lower[i][k]
                 for j in range(k + 1, n):
@@ -370,11 +419,19 @@ def symmetric_indefinite_factorization(
         else:
             p, q, r_ = work[k][k], work[k + 1][k], work[k + 1][k + 1]
             det = p * r_ - q * q
+            if tolerance > 0.0:
+                reliability = min(
+                    reliability,
+                    abs(det) / (2.0 * max(abs(p), abs(q), abs(r_)) * tolerance),
+                )
             col_a = [work[i][k] for i in range(n)]
             col_b = [work[i][k + 1] for i in range(n)]
             for i in range(k + 2, n):
                 lower[i][k] = (col_a[i] * r_ - col_b[i] * q) / det
                 lower[i][k + 1] = (-col_a[i] * q + col_b[i] * p) / det
+                multiplier_bound = max(
+                    multiplier_bound, abs(lower[i][k]), abs(lower[i][k + 1])
+                )
             for i in range(k + 2, n):
                 for j in range(k + 2, n):
                     work[i][j] -= lower[i][k] * col_a[j] + lower[i][k + 1] * col_b[j]
@@ -408,24 +465,43 @@ def symmetric_indefinite_factorization(
         growth=largest / scale if scale > 0.0 else 0.0,
         singular_tolerance=tolerance,
         scaling=scaling,
+        inertia_reliable=reliability >= _RELIABLE_GAP,
     )
 
 
 def _equilibration(matrix: Matrix) -> tuple[float, ...]:
-    """Return powers of two ``s`` that balance the rows of ``S A S`` (Ruiz passes).
+    """Return powers of two ``s`` that roughly balance the rows of ``S A S``.
+
+    The start is ``1 / sqrt(max|a|)`` for every index, followed by six in-place
+    sweeps in which ``s_i`` is divided by the square root of the largest entry
+    of row ``i`` of ``S A S`` (a Ruiz-type iteration, classical, not read, not
+    run to convergence); the result is rounded to the nearest power of two in
+    the log scale by exact comparisons on ``frexp``.
 
     References:
         [EQ-LINALG-KKT-001]. No further equation is evaluated.
 
     """
     n = len(matrix)
-    s = [1.0] * n
+    largest = max(abs(v) for row in matrix for v in row)
+    if largest == 0.0:
+        return (1.0,) * n
+    # Start from the global scale so that a scalar multiple of the matrix gets
+    # (up to the power-of-two rounding) the same balanced problem.
+    s = [1.0 / math.sqrt(largest)] * n
     for _ in range(6):
         for i in range(n):
             big = max(abs(matrix[i][j]) * s[i] * s[j] for j in range(n))
             if big > 0.0:
                 s[i] /= math.sqrt(big)
-    return tuple(2.0 ** round(math.log2(v)) for v in s)
+    powers = []
+    for value in s:
+        mantissa, exponent = math.frexp(value)
+        # Nearest power of two in the log scale, decided by exact comparisons.
+        powers.append(
+            math.ldexp(1.0, exponent if mantissa * mantissa >= 0.5 else exponent - 1)
+        )
+    return tuple(powers)
 
 
 @dataclass(frozen=True, slots=True)
@@ -533,6 +609,13 @@ def solve_symmetric_indefinite(
             break
         x, residual = candidate, new_residual
         taken += 1
+    b_size = _norm_inf(b)
+    a_size = max(math.fsum(abs(v) for v in row) for row in checked)
+    if b_size > 0.0 and _norm_inf(x) * a_size > b_size / (len(b) * _EPS):
+        raise NumericallySingularError(
+            "the solution is so large that the implied condition number exceeds "
+            "1 / (n eps): the matrix is numerically singular"
+        )
     measured = scaled_residual(checked, x, b, norm="inf")
     return IndefiniteSolve(
         solution=x,
@@ -905,6 +988,7 @@ class _Echelon:
     column_order: tuple[int, ...]
     upper: tuple[tuple[float, ...], ...]
     transform: tuple[tuple[float, ...], ...]
+    leftover: float
 
 
 def _echelon(
@@ -930,6 +1014,8 @@ def _echelon(
     column_order = list(range(n))
     rank = 0
     threshold = 0.0
+    first = 0.0
+    leftover = 0.0
     for k in range(min(m, n)):
         best, bi, bj = 0.0, k, k
         for i in range(k, m):
@@ -938,8 +1024,10 @@ def _echelon(
                 if value > best:
                     best, bi, bj = value, i, j
         if k == 0:
+            first = best
             threshold = rank_tolerance * best
         if best == 0.0 or best <= threshold:
+            leftover = best / first if first > 0.0 else 0.0
             break
         if bi != k:
             work[k], work[bi] = work[bi], work[k]
@@ -966,6 +1054,7 @@ def _echelon(
         column_order=tuple(column_order),
         upper=tuple(tuple(row) for row in work),
         transform=tuple(tuple(row) for row in transform),
+        leftover=leftover,
     )
 
 
@@ -1074,8 +1163,18 @@ class ConstraintAnalysis:
             (``None`` when consistent).
         certificate_gap: ``b'y`` of the certificate.
         certificate_stationarity: ``||A'y||_inf`` of the certificate.
-        certificate_verified: Whether the checked relations ``A'y ~ 0`` and
-            ``b'y > 0`` hold to the stated tolerances.
+        certificate_verified: Whether the certificate is conclusive: the
+            cancellation in each ``(A'y)_j`` is at most ``certificate_tolerance``
+            times the size of its terms, ``b'y`` exceeds that tolerance times
+            the size of its terms, and the rank decision is clear (the largest
+            leftover pivot is at most ``rank_tolerance / 16``).
+        certificate_margin: ``(b'y / ||A'y||_inf) (max|A| / max|b|)``: every
+            ``x`` with ``A x = b`` has ``||x||_1`` at least this multiple of
+            ``max|b| / max|A|`` (a bound for the computed ``y`` against the
+            original data, infinite when ``A'y`` is exactly zero; ``nan``
+            without a certificate).
+        rank_ratio: Largest leftover pivot over the first pivot, divided by
+            ``rank_tolerance``: values near one mean the rank is a close call.
         rank_tolerance: The relative pivot tolerance used.
         consistency_tolerance: The tolerance used for the inconsistency test.
 
@@ -1097,6 +1196,8 @@ class ConstraintAnalysis:
     certificate_gap: float
     certificate_stationarity: float
     certificate_verified: bool
+    certificate_margin: float
+    rank_ratio: float
     rank_tolerance: float
     consistency_tolerance: float
 
@@ -1117,6 +1218,7 @@ def analyze_equality_constraints(
     *,
     rank_tolerance: float | None = None,
     consistency_tolerance: float = 1e-9,
+    certificate_tolerance: float | None = None,
 ) -> ConstraintAnalysis:
     """Rank, redundancy and inconsistency of ``A x = b`` on a small dense problem.
 
@@ -1124,14 +1226,19 @@ def analyze_equality_constraints(
     row is divided by its largest entry. The number of pivots above
     ``rank_tolerance`` times the first pivot is the rank. The rows of the
     accumulated row transform below the rank annihilate ``A``: a left null
-    vector ``t`` has ``t'A ~ 0``. If ``t'b`` is larger than
-    ``consistency_tolerance max(1, ||b||_inf)`` in the scaled units for one of
-    them, the system is inconsistent and the certificate ``y = sum_i (t_i'b)
-    t_i`` (normalised, mapped back to the original row units, ``b'y > 0``)
-    satisfies ``A'y ~ 0`` and ``b'y != 0``: any ``x`` with ``A x = b`` would
-    give ``0 = x'A'y = b'y`` [EQ-LINALG-KKT-004]. The certificate is checked
-    against the original ``A`` and ``b``; if the check fails the status is
-    ``"ambiguous"``, never ``"inconsistent"``. A rank below ``m`` with a
+    vector ``t`` has ``t'A ~ 0``. If ``|t'b| / ||t||`` is larger than
+    ``consistency_tolerance ||b||_inf`` in the scaled units (no absolute floor:
+    the test does not depend on the size of ``b``) for one of them, a
+    certificate ``y = sum_i (t_i'b) t_i`` (normalised, mapped back to the
+    original row units, ``b'y > 0``) is formed. For an exact ``y`` with
+    ``A'y = 0`` and ``b'y != 0`` any ``x`` with ``A x = b`` would give
+    ``0 = x'A'y = b'y`` [EQ-LINALG-KKT-004]; the computed ``y`` satisfies this
+    only up to rounding, so it is checked against the original data and the
+    status is ``"inconsistent"`` only when the check is conclusive (see
+    ``ConstraintAnalysis.certificate_verified``: small cancellation in
+    ``A'y``, ``b'y`` clearly nonzero, a clear rank decision); otherwise it is
+    ``"ambiguous"``. The result is a statement about the data as stored, not a
+    proof for exact real data. A rank below ``m`` with a
     compatible ``b`` is ``"redundant_consistent"``: the multipliers of a
     problem with such rows are not unique.
 
@@ -1140,7 +1247,9 @@ def analyze_equality_constraints(
         rhs: ``b`` of length ``m``.
         rank_tolerance: Relative pivot tolerance; default
             ``max(m, n) 2^-52``.
-        consistency_tolerance: Tolerance of the inconsistency test.
+        consistency_tolerance: Relative tolerance of the inconsistency test.
+        certificate_tolerance: Relative cancellation allowed in the checks of
+            the certificate; default ``64 max(m, n) 2^-52``.
 
     Returns:
         A :class:`ConstraintAnalysis`.
@@ -1166,6 +1275,13 @@ def analyze_equality_constraints(
     ctol = float(consistency_tolerance)
     if not (math.isfinite(ctol) and ctol >= 0.0):
         raise ValueError("consistency_tolerance must be finite and non-negative")
+    cert_tol = (
+        64.0 * max(m, n) * _EPS
+        if certificate_tolerance is None
+        else float(certificate_tolerance)
+    )
+    if not (math.isfinite(cert_tol) and cert_tol >= 0.0):
+        raise ValueError("certificate_tolerance must be finite and non-negative")
     echelon = _echelon(a, rank_tolerance=tol)
     rank = echelon.rank
     divisor = echelon.divisor
@@ -1182,13 +1298,14 @@ def analyze_equality_constraints(
         coefficient = _fsum_dot(t, scaled_b)
         worst = max(worst, abs(coefficient) / length)
         certificate_parts.append((coefficient, original))
-    limit = ctol * max(1.0, _norm_inf(scaled_b))
+    limit = ctol * _norm_inf(scaled_b)
     pivot_rows = tuple(sorted(echelon.row_order[:rank]))
     redundant = tuple(sorted(echelon.row_order[rank:]))
     certificate: Vector | None = None
     gap = 0.0
     stationarity = 0.0
     verified = False
+    margin = math.nan
     status: Literal[
         "full_row_rank", "redundant_consistent", "inconsistent", "ambiguous"
     ]
@@ -1210,7 +1327,18 @@ def analyze_equality_constraints(
             for col in columns_of_a
         )
         terms = math.fsum(abs(u * v) for u, v in zip(b, y, strict=True))
-        verified = stationarity_relative <= 1e-9 and gap > 0.0 and gap >= 1e-9 * terms
+        a_size = max(abs(v) for row in a for v in row)
+        margin = (
+            math.inf
+            if stationarity == 0.0
+            else (gap / stationarity) * (a_size / _norm_inf(b))
+        )
+        verified = (
+            stationarity_relative <= cert_tol
+            and gap > 0.0
+            and gap >= cert_tol * terms
+            and echelon.leftover <= tol / _RANK_CLEAR
+        )
         certificate = y
         status = "inconsistent" if verified else "ambiguous"
     elif rank < m:
@@ -1229,6 +1357,12 @@ def analyze_equality_constraints(
         certificate_gap=gap,
         certificate_stationarity=stationarity,
         certificate_verified=verified,
+        certificate_margin=margin,
+        rank_ratio=echelon.leftover / tol
+        if tol > 0.0
+        else math.inf
+        if echelon.leftover > 0.0
+        else 0.0,
         rank_tolerance=tol,
         consistency_tolerance=ctol,
     )
@@ -1254,7 +1388,7 @@ class SaddleSolveResult:
         stop_reason: The MINRES stop reason, or ``"unscaled_residual"`` when
             MINRES stopped but the original residual is too large.
         residual_norm: ``||rhs - K (x, y)||_2`` of the ORIGINAL system
-            (compensated sums, one extra product).
+            (plain operator product and subtraction, one extra product).
         relative_residual: ``residual_norm / ||rhs||_2`` (zero for a zero
             right-hand side).
         preconditioned: Whether a split preconditioner was used.

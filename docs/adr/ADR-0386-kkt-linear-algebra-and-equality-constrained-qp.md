@@ -42,13 +42,21 @@ benchmark rows).
    `L`, block diagonal `D` with 1x1 and 2x2 blocks, the inertia
    `(positive, negative, zero)`, the number of 2x2 pivots, the number of zero
    pivots, the size dropped, the growth and `solve`. `S` is a diagonal of
-   powers of two (a few symmetric Ruiz passes, exact in binary64) so the
-   drop threshold is meaningful for badly scaled rows; it is a congruence, so
-   the inertia is that of `A`.
+   powers of two (six symmetric sweeps of a Ruiz-type iteration started from the
+   global scale, classical, not read; the loop behaves as a geometric-mean
+   equilibration and is not claimed to converge to a fixed point) so the drop
+   threshold is meaningful for badly scaled rows; it is a congruence, so the
+   inertia of `S A S` is that of `A` in exact arithmetic.
    `solve_symmetric_indefinite` adds iterative refinement and the normwise
    backward error of the original matrix. A column whose reduced entries are
-   all below `n 2^-52 max|S A S|` is dropped, counted as a zero eigenvalue and
-   its size reported; the solve then refuses. Nothing is shifted silently.
+   all below `8 n 2^-52` times the largest entry of the reduced matrices times
+   the largest multiplier so far (a growth-aware threshold) is dropped, counted
+   as a zero eigenvalue and its size reported; the solve then refuses, as it
+   refuses a solution with an explosive norm (`NumericallySingularError`, a
+   `ValueError`). `inertia_reliable` is false when an accepted pivot is within
+   a factor `1e3` of the threshold; the inertia of a numerically singular
+   matrix describes the stored data, not a nearby exact matrix. Nothing is
+   shifted silently.
 2. `SaddlePointOperator(H, A, primal_shift, dual_shift)`: the operator
    `[H + delta I, A'; A, -gamma I]` with `matvec` and `rmatvec` (equal, the
    matrix is symmetric), built from operators, never materialised.
@@ -61,10 +69,13 @@ benchmark rows).
    with complete pivoting after every row is divided by its largest entry;
    pivot rows, redundant rows, a basis of the left null space, and for an
    inconsistent system a unit certificate `y` with `A'y ~ 0` and `b'y > 0`,
-   checked against the original data with scale-free relations (cancellation
-   in `A'y` against the size of its terms, and `b'y` against the size of its
-   terms). A certificate that fails its check gives the status `ambiguous`,
-   never `inconsistent`.
+   tested against the original data with scale-free relations (cancellation
+   in `A'y` against the size of its terms at `64 max(m, n) 2^-52`, `b'y`
+   against the size of its terms, and a clear rank decision: leftover pivot at
+   most one sixteenth of the rank tolerance); the margin is reported. A
+   certificate that fails the test gives the status `ambiguous`, never
+   `inconsistent`; data that cannot be told from rounding noise, such as
+   `[[1, 1], [1, 1 + 2^-52]]`, stays ambiguous.
 4. `solve_saddle_point_minres(saddle, rhs_primal, rhs_dual,
    half_preconditioner=None)`: `minres` as it is, on `T K T'` with an optional
    half preconditioner `T` (`T'T` is the inverse of an SPD preconditioner, for
@@ -126,7 +137,10 @@ a KKT matrix with `m > 0` always has `m` negative eigenvalues: conjugate
 gradients does not apply to it as a whole.
 
 **D4. Certificate.** `A x = b` solvable implies `b'y = x'A'y = 0` for every `y`
-with `A'y = 0`; so `A'y = 0` and `b'y != 0` proves infeasibility. For `x = 1`,
+with `A'y = 0`; so an exact `y` with `A'y = 0` and `b'y != 0` shows that the
+system has no solution. A computed `y` satisfies the relations only up to
+rounding, so the code calls a system inconsistent only when the test above is
+conclusive, and the statement concerns the stored data. For `x = 1`,
 `x = 2` (`A = (1, 1)'`, `b = (1, 2)`), `y = (1, -1)` gives `A'y = 0`, `b'y =
 -1` (roadmap value, confirmed); the code returns the unit vector with
 `b'y > 0`, `(-1, 1)/sqrt 2`, so `b'y = 1/sqrt 2`.
@@ -145,7 +159,9 @@ residual of the transformed system is `T (r - K z)`, which can be small while
 **D7. Null space and unboundedness.** If `A d = 0` and `d'Hd < 0` then `f(x + t d)
 = f(x) + t (Hx + q)'d + t^2 d'Hd / 2 -> -infinity`, feasible for every `t`. The
 direction returned is the eigenvector of the smallest eigenvalue of `Z'HZ`
-(eigenvalues from the repository's Jacobi routine), checked to have `A d ~ 0`.
+(eigenvalues from the repository's Jacobi routine); `A d` and `d'Hd` are
+evaluated on the original data and the direction is reported as a certificate
+only if `A d` is small and `d'Hd < 0`, otherwise the status is `singular`.
 
 ## Consequences
 
@@ -166,9 +182,18 @@ direction returned is the eigenvector of the smallest eigenvalue of `Z'HZ`
   equilibration a KKT matrix with constraint rows scaled by `1e-6` lost a
   genuine pivot of size `5e-13` to the absolute drop threshold `2e-9` and was
   called singular; the equilibration removed that (a test keeps it).
+- The first threshold, a fixed multiple of `n 2^-52 max|S A S|`, missed singular
+  integer matrices of rank `n - 1` (26 of 1050 in a random check); the
+  growth-aware threshold has no mismatch in 1050 integer singular matrices, 1200
+  random symmetric matrices, 600 scaled congruences and 2160 scalar-scaled
+  copies of the reviewer's script.
 - The rank, redundancy and certificate decisions are tolerance based; the
   defaults are `max(m, n) 2^-52` (relative pivot) and `1e-9` (consistency in
-  row-scaled units). They are arguments, not hidden.
+  row-scaled units, relative to `||b||`, no absolute floor). They are
+  arguments, not hidden. The KKT residual scales are `||H|| ||x||`, `||q||`,
+  `||A|| ||lambda||` and `||A|| ||x||`, `||b||`.
+- The null-space route reports the KKT inertia `(m, m, 0)` plus the reduced
+  inertia; the Schur route reports `(n, m, 0)`.
 - The routes are dense `O(n^3)` references for small problems. The
   matrix-free path is the saddle operator with `minres`; it needs an SPD
   preconditioner supplied by the caller (diagonal blocks in the tests).
@@ -182,12 +207,12 @@ direction returned is the eigenvector of the smallest eigenvalue of `Z'HZ`
 
 Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"`.
 
-- `python -m unittest tests.test_kkt_equality_qp`: 36 tests, OK in about 3.5 s
+- `python -m unittest tests.test_kkt_equality_qp`: 47 tests, OK in about 4 s
   under Python 3.12 and under the 3.11.15 interpreter.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py tests/test_kkt_equality_qp.py -q -p no:cacheprovider`:
-  119 passed, 7760 subtests passed (514 s).
+  130 passed, 7760 subtests passed (364 s).
 - `ruff check` and `ruff format --check` on `linalg/kkt.py`, `optimization/qp.py`
   and the test file: clean; `mypy --strict` on the two modules: no issues.
 - Factorization: for 420 random symmetric matrices of sizes 1 to 7 (small
@@ -200,7 +225,7 @@ Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"
 - MI-18: the exact elimination of the KKT matrix gives `x = (2, 1)`, `lambda =
   (-4)`; the four routes return them to `1e-13`, `f = 6` to `1e-12`, KKT
   inertia `(2, 1, 0)`. The opposite multiplier sign gives a stationarity
-  residual of 8 (scaled 2). The finite difference of `f*(b)` over `2^-20` gives
+  residual of 8 (scaled 1). The finite difference of `f*(b)` over `2^-20` gives
   slope 4.0000 to four places. 60 random SPD problems with 1 to 4 constraints
   agree with the exact KKT solution on all three routes (`1e-8` relative).
 - MI-20: `y = (1, -1)` verified exactly (`A'y = 0`, `b'y = -1`); the returned unit

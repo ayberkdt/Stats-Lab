@@ -415,7 +415,8 @@ class EqualityQPTests(unittest.TestCase):
         self.assertEqual(right.stationarity, 0.0)
         self.assertEqual(right.equality_violation, 0.0)
         self.assertEqual(wrong.stationarity, 8.0)
-        self.assertAlmostEqual(wrong.scaled_stationarity, 8.0 / 4.0, places=15)
+        # scale = ||A||_inf |lambda| = 2 * 4 (row sum of [1, 1] times 4)
+        self.assertAlmostEqual(wrong.scaled_stationarity, 8.0 / 8.0, places=15)
         self.assertEqual(right.objective, 6.0)
         self.assertEqual(right.lagrangian, 6.0)
 
@@ -878,6 +879,185 @@ class SaddleMinresTests(unittest.TestCase):
         self.assertAlmostEqual(helper.multipliers[0], -4.0, places=10)
 
     H18 = [[2.0, 0.0], [0.0, 4.0]]
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Thresholds, certificates and refusals that depend on scale and rounding."""
+
+    def test_rank_n_minus_one_matrices_are_not_called_nonsingular(self) -> None:
+        """Integer and non-dyadic singular matrices: one zero pivot, then refusal."""
+        rng = random.Random(7)
+        cases: list[list[list[float]]] = [
+            [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+            [[0.1, 0.3], [0.3, 0.9]],
+        ]
+        for _ in range(40):
+            # B D B' with B (3 x 3) of rank 2 and small integer entries: singular.
+            b = [[float(rng.randint(-4, 4)) for _ in range(2)] for _ in range(3)]
+            d = [float(rng.choice((-3, -1, 1, 2, 5))) for _ in range(2)]
+            cases.append(
+                [
+                    [sum(b[i][k] * d[k] * b[j][k] for k in range(2)) for j in range(3)]
+                    for i in range(3)
+                ]
+            )
+        for a in cases:
+            f = symmetric_indefinite_factorization(a)
+            exact = exact_inertia(a)
+            if exact[2] == 0:
+                continue
+            self.assertGreaterEqual(f.zero_pivots, 1, a)
+            self.assertEqual(f.inertia[2], f.zero_pivots)
+            with self.assertRaises(ValueError):
+                f.solve([1.0] * len(a))
+
+    def test_scalar_scaling_does_not_change_the_inertia(self) -> None:
+        """Scaling by c from 1e-200 to 1e200 keeps the inertia of A (rounded copies)."""
+        base = [[2.0, 1.0, 0.0], [1.0, -1.0, 3.0], [0.0, 3.0, 0.5]]
+        singular = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, -2.0]]
+        for a in (base, singular):
+            reference = symmetric_indefinite_factorization(a).inertia
+            for c in (1e-200, 1e-100, 1e-7, 3.0, 1e60, 1e200):
+                scaled = [[c * v for v in row] for row in a]
+                f = symmetric_indefinite_factorization(scaled)
+                self.assertEqual(f.inertia, reference, c)
+
+    def test_explosive_solutions_are_refused(self) -> None:
+        """A numerically singular matrix cannot return an astronomically large x."""
+        a = [[0.1, 0.3], [0.3, 0.9]]
+        with self.assertRaises(ValueError):
+            solve_symmetric_indefinite(a, [1.0, 2.0])
+
+    def test_small_asymmetry_is_accepted_and_large_is_refused(self) -> None:
+        """H with relative asymmetry 1e-11 is symmetrised; 1e-3 is refused."""
+        h = [[2.0, 1.0 + 1e-11], [1.0, 3.0]]
+        for method in ("auto", "kkt", "schur", "nullspace"):
+            r = solve_equality_qp(h, [0.0, 0.0], [[1.0, 1.0]], [3.0], method=method)
+            self.assertEqual(r.status, "converged", method)
+        r = solve_equality_qp(h, [1.0, 0.0])
+        self.assertEqual(r.status, "converged")
+        indefinite = [[-1.0, 1e-11], [0.0, 2.0]]
+        r = solve_equality_qp(indefinite, [1.0, -2.0], [[1.0, 0.0]], [0.0])
+        self.assertEqual(r.status, "converged")
+        with self.assertRaises(ValueError):
+            solve_equality_qp([[2.0, 1.0 + 1e-3], [1.0, 3.0]], [0.0, 0.0])
+
+    def test_unbounded_direction_is_checked_before_it_is_certified(self) -> None:
+        """H = diag(-1, 0): the direction (1, 0) has A d = 0 and d'Hd < 0."""
+        h = [[-1.0, 0.0], [0.0, 0.0]]
+        for method in ("auto", "kkt", "nullspace"):
+            r = solve_equality_qp(h, [0.0, 1.0], method=method)
+            self.assertEqual(r.status, "unbounded_certified", method)
+            d = r.negative_curvature_direction
+            assert d is not None
+            self.assertLess(d[0] * h[0][0] * d[0] + d[1] * h[1][1] * d[1], 0.0)
+        # Dense, constrained: curvature -1 along e1 inside the null space of A.
+        h3 = [[-1.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
+        r = solve_equality_qp(h3, [0.0, 0.0, 0.0], [[0.0, 0.0, 1.0]], [1.0])
+        self.assertEqual(r.status, "unbounded_certified")
+        d3 = r.negative_curvature_direction
+        assert d3 is not None
+        self.assertLess(abs(d3[2]), 1e-12)
+        self.assertLess(d3[0] * h3[0][0] * d3[0], 0.0)
+
+    def test_ill_conditioned_nonsingular_constraints_are_not_infeasible(self) -> None:
+        """A = [[1, 1], [1, 1 + 2^-52]], b = (0, 1) has a solution (exact det > 0)."""
+        for delta, tol in ((2.0**-52, None), (1e-11, 1e-8)):
+            a = [[1.0, 1.0], [1.0, 1.0 + delta]]
+            det = F(a[0][0]) * F(a[1][1]) - F(a[0][1]) * F(a[1][0])
+            self.assertGreater(det, 0)
+            an = analyze_equality_constraints(a, [0.0, 1.0], rank_tolerance=tol)
+            self.assertNotEqual(an.status, "inconsistent")
+            self.assertFalse(an.certificate_verified)
+            r = solve_equality_qp(
+                [[1.0, 0.0], [0.0, 1.0]], [0.0, 0.0], a, [0.0, 1.0], rank_tolerance=tol
+            )
+            self.assertNotEqual(r.status, "infeasible_certified")
+
+    def test_inconsistency_does_not_depend_on_the_size_of_b(self) -> None:
+        """Rows x = s and x = 2 s are inconsistent for every s (no absolute floor)."""
+        for s in (1.0, 1e-6, 1e-10, 1e-12, 1e8):
+            an = analyze_equality_constraints([[1.0], [1.0]], [s, 2.0 * s])
+            self.assertEqual(an.status, "inconsistent", s)
+            self.assertTrue(an.certificate_verified, s)
+            self.assertGreater(an.certificate_margin, 1.0)
+            self.assertNotEqual(
+                analyze_equality_constraints([[1.0], [2.0]], [s, 2.0 * s]).status,
+                "inconsistent",
+            )
+            r = solve_equality_qp(
+                [[1.0]],
+                [0.0],
+                [[1.0], [1.0]],
+                [s, 2.0 * s],
+                redundant_constraints="drop",
+            )
+            self.assertEqual(r.status, "infeasible_certified", s)
+            self.assertFalse(r.converged)
+
+    def test_null_space_route_reports_the_kkt_inertia(self) -> None:
+        """MI-21 on the null-space route: inertia (m, m, 0) + inertia(Z'HZ)."""
+        h = [[-1.0, 0.0], [0.0, 2.0]]
+        kkt = solve_equality_qp(h, [1.0, -2.0], [[1.0, 0.0]], [0.0], method="kkt")
+        null = solve_equality_qp(
+            h, [1.0, -2.0], [[1.0, 0.0]], [0.0], method="nullspace"
+        )
+        exact = exact_inertia([list(r) for r in assemble_kkt_matrix(h, [[1.0, 0.0]])])
+        self.assertEqual(exact, (2, 1, 0))
+        self.assertEqual(kkt.inertia, exact)
+        self.assertEqual(null.inertia, exact)
+
+    def test_dyadic_scaling_uses_exact_powers_of_two(self) -> None:
+        """The equilibration scales are powers of two (exact in binary)."""
+        a = [[1e6, 2e-6, 0.0], [2e-6, 3e-6, 1.0], [0.0, 1.0, 5.0]]
+        f = symmetric_indefinite_factorization(a, equilibrate=True)
+        for v in f.scaling:
+            mantissa, _ = math.frexp(v)
+            self.assertEqual(mantissa, 0.5)
+
+    def test_lower_triangular_half_preconditioner(self) -> None:
+        """A non-symmetric T in the split form T K T' still gives K z = rhs."""
+        hh = [[4.0, 1.0, 0.0], [1.0, 3.0, 1.0], [0.0, 1.0, 2.0]]
+        aa = [[1.0, -1.0, 0.0], [0.0, 2.0, 1.0]]
+        f, g = [1.0, 2.0, -1.0], [0.5, 1.0]
+        k = [
+            [hh[i][j] for j in range(3)] + [aa[c][i] for c in range(2)]
+            for i in range(3)
+        ]
+        k += [[*aa[c], 0.0, 0.0] for c in range(2)]
+        exact = exact_solve([[F(v) for v in row] for row in k], [F(v) for v in f + g])
+        t = [
+            [1.0, 0.0, 0.0, 0.0, 0.0],
+            [0.3, 1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.2, 2.0, 0.0, 0.0],
+            [0.1, 0.0, 0.0, 1.5, 0.0],
+            [0.0, 0.0, 0.4, 0.0, 0.7],
+        ]
+        res = solve_saddle_point_minres(
+            SaddlePointOperator(hh, aa), f, g, half_preconditioner=t, tolerance=1e-14
+        )
+        self.assertEqual(res.status, "converged")
+        for u, v in zip((*res.solution, *res.multipliers), exact, strict=True):
+            self.assertAlmostEqual(u, float(v), places=11)
+
+    def test_transformed_convergence_with_a_bad_original_residual(self) -> None:
+        """An ill-conditioned T converges in its own norm but not in the original."""
+        hh = [[4.0, 1.0, 0.0], [1.0, 3.0, 1.0], [0.0, 1.0, 2.0]]
+        aa = [[1.0, -1.0, 0.0], [0.0, 2.0, 1.0]]
+        t = [[1.0 if i == j else 0.0 for j in range(5)] for i in range(5)]
+        t[0][0] = 1e8
+        res = solve_saddle_point_minres(
+            SaddlePointOperator(hh, aa),
+            [1.0, 2.0, -1.0],
+            [0.5, 1.0],
+            half_preconditioner=t,
+            tolerance=1e-6,
+            residual_tolerance=1e-12,
+        )
+        self.assertTrue(res.krylov.converged)
+        self.assertFalse(res.converged)
+        self.assertNotEqual(res.status, "converged")
+        self.assertGreater(res.relative_residual, 1e-12)
 
 
 if __name__ == "__main__":
