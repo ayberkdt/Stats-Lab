@@ -9881,16 +9881,22 @@ terms are the reverse sweep of [EQ-NUM-ODE-007] with the terminal cotangent
   pattern of `g` are held fixed (the derivative is that of a smooth function
   between changes of the event step); `theta` constant in time; one event, no
   reset.
-- Meaning: the exact derivative of `J` for the located event of the discrete
+- Meaning: the derivative of `J` for the located event of the discrete
   flow, which is the object whose forward derivative is `event_derivative =
-  "locator"` of [EQ-NUM-ODE-005]; equal to
+  "locator"` of [EQ-NUM-ODE-005]. `t*` is treated as the exact root of
+  `g(t, x_h(t), theta) = 0` on the cubic; the Illinois iterate agrees with it
+  to rounding (bracket below `1e-15` of the step) and the formula is the
+  implicit-function derivative of that root evaluated at the iterate, with an
+  error of the order of the distance of the iterate from the root. The result
+  is equal to
   `phi_theta + phi_t dt*/dtheta + phi_x (S_h + v dt*/dtheta)` with the
   forward quantities of [EQ-NUM-ODE-005], and to a central difference of the
   same discrete objective up to the difference-quotient error. It is not the
   derivative of the continuous event time: the two differ by the
   discretisation error of the flow and of the interpolant (`O(h^3)` from the
-  time slope of the cubic). The cost per step is that of [EQ-NUM-ODE-007],
-  independent of the number of parameters.
+  time slope of the cubic). The number of evaluations per step is that of
+  [EQ-NUM-ODE-007], independent of the number of parameters (the work of each
+  product still grows with it).
 - Code: `numerics.rk4_event_adjoint_gradient`,
   `numerics.EventAdjointGradient`.
 - Source: derived here (ADR-0369); the step map is [EQ-NUM-ODE-001], the

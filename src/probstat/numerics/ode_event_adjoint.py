@@ -4,9 +4,12 @@ For ``x' = f(t, x, theta)`` integrated by the classical fixed-step RK4 of
 :func:`probstat.numerics.integrate_fixed_step`, an event function
 ``g(t, x, theta)`` that is positive at ``t0`` and a cost
 ``phi(t, x, theta)``, the function :func:`rk4_event_adjoint_gradient` returns
-``J(theta) = phi(t*, x(t*), theta)`` and its exact gradient, where ``t*`` is
-the time of the first crossing of ``g`` from positive to non-positive, by one
-forward search and one reverse sweep, whatever the number of parameters.
+``J(theta) = phi(t*, x(t*), theta)`` and its gradient, where ``t*`` is
+the time of the first sign change of ``g`` on the grid, from positive to
+non-positive, by one forward search and one reverse sweep. The number of
+right-hand-side evaluations and of vector-Jacobian products does not depend
+on the number of parameters; the work of each product still grows with it, so
+this is a statement about counts, not about wall time.
 
 Which object is differentiated. It is the located event of the discrete flow,
 the same object whose derivative the forward routine
@@ -18,7 +21,13 @@ step, and the root ``t*`` of ``g(t, x_h(t), theta) = 0`` found by the same
 locator (the Hermite cubic and the Illinois root of
 :func:`~probstat.numerics.integrate_to_event`). The grid, the step ``n`` and
 the branch of ``g`` are held fixed, so the derivative is that of a smooth
-function of ``theta`` between changes of the event step; it is not the
+function of ``theta`` between changes of the event step. ``t*`` is treated as
+the exact root of ``g(t, x_h(t), theta) = 0`` on the cubic: the Illinois
+iterate agrees with that root to rounding (its bracket is below ``1e-15`` of
+the step), and the formula below is the implicit-function derivative of the
+root, evaluated at the iterate (error ``O(|s_I - s*|)`` in the step fraction,
+rounding level in practice); the iterate itself, a bracketing program, has no
+useful derivative. It is not the
 derivative of the continuous event time of the exact flow, from which it
 differs by the discretisation error of the method and of the interpolant
 (``O(h^3)`` for the time slope of the cubic, [EQ-NUM-ODE-005]).
@@ -43,11 +52,12 @@ Status and limits (ADR-0369, experimental inside a stable package)
       :func:`~probstat.numerics.rk4_event_sensitivity` for ``dt*/dtheta`` of
       every parameter. Only the ``"locator"`` derivative exists here.
     * No resets, no adaptive steps, no second event: the first crossing ends
-      the run. A request for a reset (the keyword ``reset``) is refused.
+      the run. The signature has no way to express a reset map, so a reset
+      cannot be requested.
     * The crossing must be transversal (rule of [EQ-NUM-ODE-006], the same
       helper as the forward routine). A touch, an unresolved pair of crossings
       and a rate that is not clearly negative are refused, as is the absence
-      of an event within ``steps`` steps.
+      of an event within ``max_steps`` steps.
     * The event function and the cost are differentiated on the reverse tape
       (arithmetic operators and :class:`~probstat.numerics.admath`) unless an
       ``event_gradient`` is supplied; the right-hand side on the tape or with
@@ -112,12 +122,13 @@ EventCost = Callable[[Any, Sequence[Any], Sequence[Any]], Any]
 
 @dataclass(frozen=True, slots=True)
 class EventAdjointGradient:
-    """Cost at a terminal event, its exact gradient and the work of the sweep.
+    """Cost at a terminal event, its gradient and the work of the sweep.
 
     Args:
         objective: ``J = phi(t*, x(t*), theta)`` at the located event.
-        gradient: ``dJ/dtheta`` (length ``p``): the exact derivative of ``J``
-            for the located event of the discrete RK4 flow (see the module
+        gradient: ``dJ/dtheta`` (length ``p``): the derivative of ``J``
+            for the located event of the discrete RK4 flow, the root of the
+            event equation on the cubic taken as exact (see the module
             docstring), the jump term included.
         initial_adjoint: ``dJ/dx_0`` (length ``n``) at fixed ``theta``.
         event_time: The located ``t*``.
@@ -292,7 +303,7 @@ def rk4_event_adjoint_gradient(
     y0: Sequence[float],
     *,
     step: float,
-    steps: int,
+    max_steps: int = 1_000_000,
     t0: float = 0.0,
     initial_sensitivity: Sequence[Sequence[float]] | None = None,
     vjp_y: StateVjp | None = None,
@@ -301,7 +312,6 @@ def rk4_event_adjoint_gradient(
     transversality_tolerance: float = DEFAULT_TRANSVERSALITY_TOLERANCE,
     grazing_tolerance: float = DEFAULT_GRAZING_TOLERANCE,
     checkpoint_interval: int = 1,
-    reset: object | None = None,
 ) -> EventAdjointGradient:
     """Return ``phi(t*, x(t*), theta)`` and its gradient by a reverse sweep.
 
@@ -309,7 +319,7 @@ def rk4_event_adjoint_gradient(
     ``g(t, x, theta)`` first goes from positive to non-positive on the grid,
     locates the crossing on the cubic Hermite interpolant of the event step
     (the locator of :func:`~probstat.numerics.rk4_event_sensitivity`), and
-    returns the cost at the located event with the exact gradient of that
+    returns the cost at the located event with the gradient of that
     discrete object ([EQ-NUM-ODE-009]): the jump term through the implicit
     function theorem, the Hermite weights, the four stages of the event step
     and the checkpointed reverse sweep of
@@ -329,8 +339,12 @@ def rk4_event_adjoint_gradient(
         theta: Parameter vector (``p`` entries, constant in time).
         y0: Initial state ``x(t0)`` (``n`` entries).
         step: Fixed step ``h > 0``.
-        steps: The horizon: the largest number of RK4 steps; no crossing
-            within it is refused.
+        max_steps: The horizon: the largest number of RK4 steps tried, as
+            in :func:`~probstat.numerics.rk4_event_sensitivity`; no crossing
+            within it is refused. It is not a step count: the number of
+            steps taken is the field ``steps`` of the result (unlike the
+            ``steps`` of :func:`~probstat.numerics.rk4_adjoint_gradient`,
+            which is exact).
         t0: Initial time; grid times are ``t_k = t0 + k h``.
         initial_sensitivity: ``dx(t0)/dtheta`` as an ``n x p`` matrix
             (default zeros).
@@ -344,8 +358,6 @@ def rk4_event_adjoint_gradient(
             without a crossing, as in the forward routine.
         checkpoint_interval: ``c >= 1`` for the steps before the event step
             (see :func:`~probstat.numerics.rk4_adjoint_gradient`).
-        reset: Must be ``None``; a reset map at the event is not provided and
-            any other value is refused.
 
     Returns:
         The cost, the gradient, ``dJ/dx_0``, the event time, state and rate,
@@ -353,16 +365,16 @@ def rk4_event_adjoint_gradient(
 
     Raises:
         ValueError: If an input is empty, not finite or of the wrong shape;
-            ``step`` is not finite and positive; ``steps`` or
+            ``step`` is not finite and positive; ``max_steps`` or
             ``checkpoint_interval`` is not an integer ``>= 1``; ``g(t0)`` is
-            not positive; a reset is requested; or a state, event, cost or
+            not positive; or a state, event, cost or
             derivative becomes non-finite.
         TypeError: If an entry is not a real number.
         NonTransversalEventError: If the crossing is not clearly transversal
             or ``g`` touches zero without crossing.
         UnresolvedEventError: If ``g`` dips below zero and returns inside one
             step.
-        RuntimeError: If no event occurs within ``steps`` steps.
+        RuntimeError: If no event occurs within ``max_steps`` steps.
         AutodiffUnsupportedError: If the right-hand side, the event or the
             cost calls a ``math`` function on a tape variable.
 
@@ -377,15 +389,10 @@ def rk4_event_adjoint_gradient(
         [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
-    if reset is not None:
-        raise ValueError(
-            "resets are not provided: the event is terminal (see the module "
-            "docstring); use a model without a reset map"
-        )
     h = _positive(step, "step")
     tol = _positive(transversality_tolerance, "transversality_tolerance")
     graze = _positive(grazing_tolerance, "grazing_tolerance")
-    horizon = _positive_int(steps, "steps", 1)
+    horizon = _positive_int(max_steps, "max_steps", 1)
     interval = _positive_int(checkpoint_interval, "checkpoint_interval", 1)
     start = float(t0)
     if not math.isfinite(start):

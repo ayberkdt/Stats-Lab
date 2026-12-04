@@ -9,8 +9,8 @@
 of the discrete RK4 flow in forward mode: it carries an `n x p` sensitivity
 through every stage, so its cost grows with the number of parameters `p`.
 `numerics.rk4_adjoint_gradient` (ADR-0353) gives the exact gradient of a
-scalar objective of the same flow in reverse mode, at a cost independent of
-`p`, but its objective is a sum of costs at grid points: it does not know
+scalar objective of the same flow in reverse mode, with a number of
+evaluations independent of `p`, but its objective is a sum of costs at grid points: it does not know
 about an event time. What was missing is the gradient with respect to `theta`
 of a scalar cost evaluated at the event, `J(theta) = phi(t*, x(t*), theta)`,
 where `t*` is the first crossing of an event function `g(t, x, theta)` from
@@ -32,7 +32,12 @@ read.
    index `n` of the first grid step with `g_(n+1) <= 0`, the cubic Hermite
    interpolant `x_h` of that step and the root `t*` of
    `g(t, x_h(t), theta) = 0` found by the same Illinois locator. The grid, the
-   event step `n` and the branch of `g` are held fixed. It is not the
+   event step `n` and the branch of `g` are held fixed. `t*` is treated as the
+   exact root of the cubic event equation: the formula is the implicit-function
+   derivative of that root, evaluated at the Illinois iterate, which agrees
+   with the root to rounding (its bracket is below `1e-15` of the step); the
+   difference is of the order of the distance of the iterate from the root.
+   The iterate itself, a bracketing program, has no useful derivative. It is not the
    derivative of the continuum event time of the exact flow: the two differ by
    the discretisation error of the flow and of the interpolant (`O(h^3)` for
    the time slope of the cubic, see Verification evidence). The `"flow"`
@@ -82,20 +87,25 @@ read.
    sweep per evaluation, independent of `p`), unless a user `event_gradient`
    is given (then the forward module's code path is used). The forward routine
    uses dual numbers of width `1 + n + p` for `g`; here the cost of the event
-   evaluations at every grid point does not grow with `p`.
-6. **Refusals.** `NonTransversalEventError` (rate `dg/dt` not clearly negative
+   evaluations at every grid point does not grow with `p` in number (the work
+   of one evaluation still does).
+6. **Horizon.** `max_steps` (default 1,000,000, as in the forward routine) is
+   the largest number of steps tried; `rk4_adjoint_gradient`, called for the
+   smooth part, takes the exact number of steps before the event step.
+   The refusals follow.
+7. **Refusals.** `NonTransversalEventError` (rate `dg/dt` not clearly negative
    at `t*`, or a touch of zero) and `UnresolvedEventError` (a pair of
    crossings inside one step), both as the forward routine and with the same
-   messages; `RuntimeError` when no event occurs within `steps` steps;
+   messages; `RuntimeError` when no event occurs within `max_steps` steps;
    `ValueError` when `g(t0) <= 0`, for non-finite or wrongly shaped inputs, a
-   non-finite state, event, cost or derivative, `step`, `steps`,
+   non-finite state, event, cost or derivative, `step`, `max_steps`,
    `checkpoint_interval` or tolerances out of range, only one of `vjp_y` and
-   `vjp_theta`, and for the keyword `reset` with any value other than `None`
-   (the keyword exists only to give a clear message; a reset map at the event
-   is not provided); `TypeError` for a non-real entry;
+   `vjp_theta`; `TypeError` for a non-real entry and for the unknown keyword
+   of a reset (the signature has no way to express a reset, and none is
+   provided);
    `AutodiffUnsupportedError` naming the right-hand side, the event function
    or the cost when one is not traceable on the tape.
-7. **Result.** `EventAdjointGradient`: objective, gradient, `dJ/dx_0`, event
+8. **Result.** `EventAdjointGradient`: objective, gradient, `dJ/dx_0`, event
    time, interpolated event state, event rate `r`, the multiplier `mu`, the
    number of steps, and the counts of the smooth sweep (`recomputed_steps`,
    `checkpoints_stored`, `peak_states_stored`) and of evaluations
@@ -103,7 +113,7 @@ read.
    stating what is differentiated. The derivative of the event time for every
    parameter (`dt*/dtheta`) is not returned by this routine; it is the output
    of the forward routine.
-8. **Not covered.** Resets and the saltation term of a reset map, several
+9. **Not covered.** Resets and the saltation term of a reset map, several
    events and a change of event order, adaptive steps, other methods than RK4,
    a time-varying parameter, the `"flow"` derivative (the discretisation-
    independent denominator), a cost that depends on the event step through a
@@ -111,7 +121,7 @@ read.
    the derivative at a parameter where the event step changes (the objective
    is only piecewise smooth there; the routine differentiates the branch it
    finds).
-9. **Stability.** The module `numerics.ode_event_adjoint` lives in a stable
+10. **Stability.** The module `numerics.ode_event_adjoint` lives in a stable
    package; it must be registered as experimental in
    `probstat.foundations.stability.MODULE_STABILITY` (done at integration; the
    file is not touched by this change).
@@ -155,7 +165,7 @@ The only edits to existing code are the extraction of `_screen_step`,
 output and messages are unchanged:
 
 - A copy of the base commit (`git archive fc630761 src`, extracted to a scratch
-  directory outside the repository) and the worktree were run on the same
+  directory outside the repository) and the new tree were run on the same
   script, which dumps the hexadecimal form of every float of
   `rk4_event_sensitivity` (both derivative modes, three models, one with
   `admath.exp` and `admath.sin`), `rk4_state_sensitivity` (three models) and
@@ -167,13 +177,12 @@ output and messages are unchanged:
 
 ## Verification evidence
 
-All commands from the worktree `.claude/worktrees/eng-e29`, with
-`PYTHONPATH="src;tests"` and `TMP`/`TEMP` set as in the engineering brief.
+All commands from the repository root with `PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_ode_event_adjoint.py -q -p no:cacheprovider`:
-  32 passed (Python 3.12.1). Under Python 3.11.15
+  35 passed (Python 3.12.1). Under Python 3.11.15
   (`python.exe -m unittest test_ode_event_adjoint test_ode_event_sensitivity
-  test_ode_adjoint`): 115 tests, OK.
+  test_ode_adjoint`): 118 tests, OK.
 - What the tests assert, with independent expected values:
   - a falling body (`x'' = -g`, `theta = (g, h_0, v_0)`, initial state through
     `initial_sensitivity`): RK4 and the Hermite cubic reproduce a quadratic,
@@ -185,13 +194,26 @@ All commands from the worktree `.claude/worktrees/eng-e29`, with
   - linear decay `x = 1/2`: the gradient of `phi = t*` equals the complex-step
     derivative of an independent RK4, Hermite and secant locator to
     `1e-10` at three step sizes (the derivative of the computed event time);
-    its error against the continuum `-ln 2 / 4` is stated separately: the
-    worst case over six event positions per step divided by `h^3` lies between
-    0.005 and 0.15 for `h = 0.04, 0.02, 0.01` (measured slope 3.30 of the
-    log-log fit; the asserted band 2.5 to 3.6 is wide because the maximiser
-    moves with the step); the gradient of `phi = theta t*`, whose continuum
-    value is zero, is `1.96e-7` at `h = 0.05` (the discretisation error of the
-    jump term; without it the value would be `ln 2 / 2`);
+    its error against the continuum `-ln 2 / 4` is stated separately, with
+    the event pinned at the fraction 0.3 of its step (`h = (ln 2 / 2) / (m +
+    0.3)`, `m` = 8, 16, 32, 64): `error / h^3` is 0.01173, 0.01067, 0.01017,
+    0.00994 and the log-log slope 3.080 (asserted: ratio 0.009 to 0.013, slope
+    2.9 to 3.2, which exclude order 2 and order 4); at the fraction 0.5 the
+    slope is 4.07 (asserted above 3.8), because the leading error of the time
+    slope of a cubic Hermite interpolant carries the factor `s (1 - s) (1 - 2
+    s)`; the gradient of `phi = theta t*`, whose continuum value is zero, is
+    1.81e-6, 2.12e-7, 2.56e-8, 3.14e-9 on the same ladder (ratio to `h^3`
+    0.0249 to 0.0200, slope 3.10; asserted ratio 0.015 to 0.04, slope 2.9 to
+    3.3); without the jump term it would be `ln 2 / 2`;
+  - the full jump term against an independent complex-step oracle on a damped
+    pendulum with an event `x_0 + theta_2 t = 0.1` (so `g_t` and `g_theta` are
+    non-zero), a cost with `t`, `x` and `theta`, and an initial state that
+    depends on `theta_1`: the oracle is written in the test (own RK4, own
+    Hermite cubic, bisection then complex Newton steps to convergence, step
+    `1e-30`) and shares no code with the module; relative agreement 9e-16 to
+    6.3e-14 at `h` = 0.07 and 0.013 (asserted 1e-12);
+  - an event exactly on a grid point (`g = 0.3 - t`, `h = 0.1`): the gradient
+    equals the forward routine's to `1e-12` and `t*` is bitwise equal;
   - the forward routine `rk4_event_sensitivity` on the same discrete object,
     contracted with the cost by the chain rule written in the test: forced
     oscillator with an event that depends on `t` and `theta` (three step
@@ -208,23 +230,23 @@ All commands from the worktree `.claude/worktrees/eng-e29`, with
     objective and `dJ/dx_0` that are bit-identical to `c = 1`, and the counts
     follow [EQ-NUM-ODE-008] for the steps before the event step; the total
     evaluation counts follow the formulas of Consequences;
-  - the refusals of Decision 6 (a reset, no event within the horizon, a zero
+  - the refusals of Decision 7 (an unknown reset keyword, no event within the horizon, a zero
     and an upward rate, a touch, an unresolved pair of crossings, `g(t0) <=
     0`, 17 invalid argument sets, untraceable right-hand side, event and
     cost, a blow-up);
-  - mutation checks: with the jump multiplier set to zero 16 of the 32 tests
-    fail; dropping the explicit `-mu g_theta` term, 4 fail; replacing the
-    cotangent `c` by `phi_x`, 16 fail; dropping the vector-Jacobian product at
-    the end of the interpolant, 16 fail; dropping the product at the start,
-    15 fail.
-- `python -m pytest tests/test_documentation_contract.py
-  tests/test_architecture.py tests/test_stability.py -q -p no:cacheprovider`:
-  14 passed.
-- `python tools/generate_api_reference.py` and
-  `python tools/generate_api_signatures.py`, then `python -m pytest
-  tests/test_api_reference.py tests/test_release_evidence.py -q
-  -p no:cacheprovider` (with the new test file): 99 passed, 89 subtests
-  passed.
+  - mutation checks: with the jump multiplier set to zero 18 of the 35 tests
+    fail; dropping the explicit `-mu g_theta` term, 5 fail; replacing the
+    cotangent `c` by `phi_x`, 18 fail; dropping the vector-Jacobian product at
+    the end of the interpolant, 18 fail; dropping the product at the start,
+    17 fail; using `f(t*, x*)` for the time slope (the `"flow"` derivative), 13
+    fail.
+- `python -m pytest tests/test_ode_event_adjoint.py
+  tests/test_ode_event_sensitivity.py tests/test_ode_adjoint.py
+  tests/test_documentation_contract.py tests/test_architecture.py
+  tests/test_stability.py tests/test_api_reference.py
+  tests/test_release_evidence.py -q -p no:cacheprovider`, after
+  `python tools/generate_api_reference.py` and
+  `python tools/generate_api_signatures.py`: 199 passed, 89 subtests passed.
 - `python -m ruff check` and `python -m ruff format --check` on the four
   Python files of this change plus `ode_adjoint.py` (docstring edit): clean;
   `python -m mypy --strict src/probstat/numerics/ode_event_adjoint.py
@@ -232,3 +254,5 @@ All commands from the worktree `.claude/worktrees/eng-e29`, with
   src/probstat/numerics/ode_adjoint.py`: no issues found in 3 source files.
 - The existing suites `tests/test_ode_event_sensitivity.py` and
   `tests/test_ode_adjoint.py` (83 tests) pass after the extraction.
+- The base-identity comparison of the extracted helpers was rerun after this
+  revision: the two dumps are byte-identical.

@@ -27,6 +27,7 @@ function enters the digests).
 
 from __future__ import annotations
 
+import cmath
 import hashlib
 import math
 import unittest
@@ -39,6 +40,7 @@ from probstat.numerics import (
     EventAdjointGradient,
     NonTransversalEventError,
     UnresolvedEventError,
+    admath,
     integrate_to_event,
     rk4_adjoint_gradient,
     rk4_event_adjoint_gradient,
@@ -104,6 +106,140 @@ def fall_exact(th: Vector) -> tuple[float, list[float], float]:
         (1.0 + v0 / d) / g,
     ]
     return t_star, dt, d
+
+
+def pendulum_rhs(t: float, x: Vector, th: Vector) -> list[float]:
+    """Return ``(x_1, -th_0 sin x_0 - th_1 x_1)`` (damped pendulum).
+
+    References:
+        [EQ-NUM-ODE-009].
+
+    """
+    return [x[1], -th[0] * admath.sin(x[0]) - th[1] * x[1]]
+
+
+def pendulum_event(t: float, x: Vector, th: Vector) -> float:
+    """Return ``x_0 + th_2 t - 0.1`` (depends on ``t`` and on ``theta``).
+
+    References:
+        [EQ-NUM-ODE-009].
+
+    """
+    return x[0] + th[2] * t - 0.1  # type: ignore[no-any-return]
+
+
+def pendulum_cost(t: float, x: Vector, th: Vector) -> float:
+    """Return ``t^2 + th_0 x_1^2 + th_2 sin x_0``.
+
+    References:
+        [EQ-NUM-ODE-009].
+
+    """
+    return t * t + th[0] * x[1] * x[1] + th[2] * admath.sin(x[0])  # type: ignore[no-any-return]
+
+
+def complex_event_oracle(theta: Vector, h: float, j: int) -> tuple[float, float]:
+    """Return ``J`` and ``dJ/dtheta_j`` of the pendulum event by a complex step.
+
+    Everything is written here and nothing of ``probstat`` is used: RK4 with
+    ``theta_j + 1e-30 i``, the grid search on the real parts, the cubic
+    Hermite interpolant of the event step, a bisection on the real part
+    followed by Newton steps on the complex event equation (hand-written
+    ``g_t = th_2``, ``g_x = (1, 0)``), and the cost at the complex event time
+    and state. The imaginary part over ``1e-30`` is the derivative of the
+    computed event to rounding, with the root polished to convergence (so the
+    truncation of the root finder plays no role).
+
+    References:
+        [EQ-NUM-ODE-009]. The Runge-Kutta step of [EQ-NUM-ODE-001], the
+        Hermite cubic of [EQ-NUM-ODE-002] and the implicit derivative of
+        [EQ-NUM-ODE-009] by a complex step are evaluated.
+
+    """
+    eps = 1e-30
+    th = [complex(v) for v in theta]
+    th[j] = complex(theta[j], eps)
+
+    def rhs(x: list[complex]) -> list[complex]:
+        """Return the complex pendulum slopes.
+
+        References:
+            [EQ-NUM-ODE-009].
+
+        """
+        return [x[1], -th[0] * cmath.sin(x[0]) - th[1] * x[1]]
+
+    def event(t: float, x: list[complex]) -> complex:
+        """Return the complex event function.
+
+        References:
+            [EQ-NUM-ODE-009].
+
+        """
+        return x[0] + th[2] * t - 0.1
+
+    x = [1.0 + 0.1 * th[1], complex(0.0)]
+    t = 0.0
+    while True:
+        k1 = rhs(x)
+        k2 = rhs([a + h / 2 * k for a, k in zip(x, k1, strict=True)])
+        k3 = rhs([a + h / 2 * k for a, k in zip(x, k2, strict=True)])
+        k4 = rhs([a + h * k for a, k in zip(x, k3, strict=True)])
+        new = [
+            a + h / 6 * (p + 2 * q + 2 * r + w)
+            for a, p, q, r, w in zip(x, k1, k2, k3, k4, strict=True)
+        ]
+        if event(t + h, new).real <= 0.0:
+            break
+        x, t = new, t + h
+    f0, f1 = rhs(x), rhs(new)
+
+    def state(u: complex) -> list[complex]:
+        """Return the Hermite interpolant at the fraction ``u``.
+
+        References:
+            [EQ-NUM-ODE-002].
+
+        """
+        h00 = 2 * u**3 - 3 * u**2 + 1
+        h10 = u**3 - 2 * u**2 + u
+        h01 = -2 * u**3 + 3 * u**2
+        h11 = u**3 - u**2
+        return [
+            h00 * a + h10 * h * da + h01 * b + h11 * h * db
+            for a, da, b, db in zip(x, f0, new, f1, strict=True)
+        ]
+
+    def g_of(u: complex) -> complex:
+        """Return ``g`` along the interpolant.
+
+        References:
+            [EQ-NUM-ODE-002].
+
+        """
+        return event(t + u.real * h, state(u)) + th[2] * (u - u.real) * h
+
+    lo, hi = 0.0, 1.0
+    for _ in range(45):
+        mid = 0.5 * (lo + hi)
+        if g_of(complex(mid)).real > 0.0:
+            lo = mid
+        else:
+            hi = mid
+    u = complex(0.5 * (lo + hi))
+    for _ in range(40):
+        d_state = [
+            (6 * u**2 - 6 * u) * (a - b) / h
+            + (3 * u**2 - 4 * u + 1) * da
+            + (3 * u**2 - 2 * u) * db
+            for a, da, b, db in zip(x, f0, new, f1, strict=True)
+        ]
+        slope_g = th[2] + d_state[0]
+        u = u - g_of(u) / (h * slope_g)
+    time = t + u * h
+    point = state(u)
+    value = time * time + th[0] * point[1] * point[1] + th[2] * cmath.sin(point[0])
+    return value.real, value.imag / eps
 
 
 def decay_rhs(t: float, x: Vector, th: Vector) -> list[float]:
@@ -203,8 +339,8 @@ def forward_gradient(
     y0: Vector,
     h: float,
     s0: Sequence[Sequence[float]] | None = None,
-) -> tuple[float, list[float], float]:
-    """Return ``t*``, ``dJ/dtheta`` and ``J`` from the forward-mode routine.
+) -> tuple[float, list[float]]:
+    """Return ``t*`` and ``dJ/dtheta`` from the forward-mode routine.
 
     Chain rule written here: ``phi_theta + phi_t dt* + phi_x (S + v dt*)`` with
     the total event-state sensitivity of the forward routine.
@@ -224,7 +360,7 @@ def forward_gradient(
         + sum(phi_x[i] * forward.total_state_sensitivity[i][j] for i in range(len(x)))
         for j in range(len(theta))
     ]
-    return t, grad, 0.0
+    return t, grad
 
 
 def discrete_objective(
@@ -328,7 +464,7 @@ class FallingBodyTests(unittest.TestCase):
             FALL_THETA,
             FALL_Y0,
             step=h,
-            steps=100,
+            max_steps=100,
             initial_sensitivity=FALL_S0,
             checkpoint_interval=interval,
         )
@@ -389,7 +525,6 @@ class FallingBodyTests(unittest.TestCase):
         v_star = -d
         want = []
         for j in range(3):
-            explicit = [t_star * g * 0.0 + t_star, t_star * t_star, v_star * v_star][j]
             explicit = [t_star, t_star * t_star, v_star * v_star][j]
             total = (
                 explicit + (2.0 * t_star * h0 + g) * dt[j] + 2.0 * v0 * v_star * dv[j]
@@ -457,7 +592,7 @@ class DecayTests(unittest.TestCase):
             [2.0],
             [1.0],
             step=h,
-            steps=1000,
+            max_steps=1000,
         )
 
     def test_matches_the_complex_step_derivative_of_the_computed_time(self) -> None:
@@ -470,58 +605,71 @@ class DecayTests(unittest.TestCase):
             self.assertAlmostEqual(result.event_time, time, delta=1e-13)
             self.assertAlmostEqual(result.gradient[0], derivative, delta=1e-10)
 
+    def ladder(
+        self, cost: Callable[..., object], fraction: float, exact: float
+    ) -> tuple[list[float], list[float]]:
+        """Return the step sizes and ``|gradient - exact|`` with a pinned event.
+
+        The steps are ``h = (ln 2 / 2) / (m + fraction)`` for ``m = 8, 16, 32,
+        64``, so the event sits at the same fraction of its step in every run.
+
+        References:
+            [EQ-NUM-ODE-009].
+
+        """
+        hs = [math.log(2.0) / 2.0 / (m + fraction) for m in (8, 16, 32, 64)]
+        errors = [abs(self.gradient(cost, h).gradient[0] - exact) for h in hs]
+        return hs, errors
+
     def test_discretisation_error_of_the_gradient_is_third_order(self) -> None:
         """``phi = t*`` against the continuum ``-ln 2 / theta^2``.
 
         This is the discretisation error of the discrete object (the time
-        slope of a cubic Hermite interpolant is ``O(h^3)``), stated apart from
-        the agreement with the same discrete object tested above. As in the
-        forward routine's test, the worst case over positions of the event in
-        its step is taken: ``error / h^3`` lies in a band that is declared
-        wider than the measured one (0.03 to 0.08).
+        slope of a cubic Hermite interpolant), stated apart from the
+        agreement with the same discrete object tested above. The event is
+        pinned at the fraction 0.3 of its step (the fraction 0.5 is treated
+        next). Measured: ``error / h^3`` falls from 0.01173 to 0.00994 over
+        ``h`` from 0.0417 to 0.0054 and the log-log slope is 3.080. The
+        asserted bands (slope 2.9 to 3.2, ratio 0.009 to 0.013) exclude order
+        2 and order 4 clearly: order 4 would give a slope near 4 and a ratio
+        falling by a factor 2 per halving of ``h``.
         """
-        exact = -math.log(2.0) / 4.0
-        steps = (0.04, 0.02, 0.01)
-        worst = []
-        for h in steps:
-            worst.append(
-                max(
-                    abs(
-                        self.gradient(lambda t, x, th: t, h * (1.0 + k / 6.0)).gradient[
-                            0
-                        ]
-                        - exact
-                    )
-                    for k in range(6)
-                )
-            )
-        for h, err in zip(steps, worst, strict=True):
-            self.assertLess(err / h**3, 0.15)
-            self.assertGreater(err / h**3, 0.005)
-        # The worst case over six event positions fluctuates with the position
-        # of the maximiser in each step (measured slope 3.30, order 3 in
-        # theory), so the slope band is wide; the error / h^3 band above is
-        # the sharp statement.
-        self.assertGreater(slope(steps, worst), 2.5)
-        self.assertLess(slope(steps, worst), 3.6)
+        hs, errors = self.ladder(lambda t, x, th: t, 0.3, -math.log(2.0) / 4.0)
+        for h, err in zip(hs, errors, strict=True):
+            self.assertGreater(err / h**3, 0.009)
+            self.assertLess(err / h**3, 0.013)
+        self.assertGreater(slope(hs, errors), 2.9)
+        self.assertLess(slope(hs, errors), 3.2)
+
+    def test_error_at_the_middle_of_the_step_is_of_higher_order(self) -> None:
+        """At the fraction 0.5 the leading term of the slope error vanishes.
+
+        The error of the time slope of a cubic Hermite interpolant contains the
+        factor ``s (1 - s) (1 - 2 s)``; at ``s = 1/2`` the measured slope is
+        4.07 (asserted above 3.8).
+        """
+        hs, errors = self.ladder(lambda t, x, th: t, 0.5, -math.log(2.0) / 4.0)
+        self.assertGreater(slope(hs, errors), 3.8)
 
     def test_time_parameter_product_has_a_vanishing_continuum_gradient(self) -> None:
         """``phi = theta t* = ln 2``: the continuum gradient is zero.
 
-        The jump term cancels the explicit term: the discrete gradient is
-        ``O(h^3)``, and a gradient without the jump term would be ``ln 2 / 2``.
+        The jump term cancels the explicit term: the discrete gradient is the
+        discretisation error of the jump term, a gradient without the jump
+        term would be ``ln 2 / 2``. With the event pinned at the fraction 0.3
+        the measured values are 1.81e-6, 2.12e-7, 2.56e-8, 3.14e-9 (ratio to
+        ``h^3`` 0.0249 to 0.0200, slope 3.10); the bounds are a factor 1.6
+        to 2 around those, not an order of magnitude.
         """
-        small = []
-        steps = (0.04, 0.02, 0.01)
-        for h in steps:
-            result = self.gradient(lambda t, x, th: th[0] * t, h * 1.17)
-            small.append(abs(result.gradient[0]))
-            self.assertLess(small[-1], 0.2 * (h * 1.17) ** 3 * 4.0)
-            self.assertAlmostEqual(
-                result.objective, math.log(2.0), delta=1e-3 * (h * 1.17) ** 2 + 1e-12
-            )
-        self.assertGreater(slope(steps, small), 2.5)
-        self.assertGreater(abs(math.log(2.0) / 2.0), 100.0 * small[0])
+        hs, errors = self.ladder(lambda t, x, th: th[0] * t, 0.3, 0.0)
+        for h, err in zip(hs, errors, strict=True):
+            self.assertGreater(err / h**3, 0.015)
+            self.assertLess(err / h**3, 0.04)
+        self.assertGreater(slope(hs, errors), 2.9)
+        self.assertLess(slope(hs, errors), 3.3)
+        self.assertGreater(abs(math.log(2.0) / 2.0), 1e4 * errors[0])
+        result = self.gradient(lambda t, x, th: th[0] * t, hs[0])
+        self.assertAlmostEqual(result.objective, math.log(2.0), delta=1e-4)
 
 
 class ForwardModeAgreementTests(unittest.TestCase):
@@ -550,11 +698,11 @@ class ForwardModeAgreementTests(unittest.TestCase):
             theta,
             y0,
             step=h,
-            steps=2000,
+            max_steps=2000,
             initial_sensitivity=s0,
             checkpoint_interval=3,
         )
-        time, grad, _ = forward_gradient(rhs, event, cost_partials, theta, y0, h, s0)
+        time, grad = forward_gradient(rhs, event, cost_partials, theta, y0, h, s0)
         self.assertEqual(reverse.event_time, time)
         for got, want in zip(reverse.gradient, grad, strict=True):
             self.assertTrue(close(got, want, rel), (got, want))
@@ -599,9 +747,9 @@ class ForwardModeAgreementTests(unittest.TestCase):
             theta,
             [1.0, 0.8],
             step=0.05,
-            steps=2000,
+            max_steps=2000,
         )
-        _, grad, _ = forward_gradient(
+        _, grad = forward_gradient(
             lotka_rhs, lotka_event, partials, theta, [1.0, 0.8], 0.05
         )
         self.assertGreater(reverse.steps, 3)
@@ -617,7 +765,7 @@ class ForwardModeAgreementTests(unittest.TestCase):
             [2.0],
             [1.0],
             step=0.5,
-            steps=5,
+            max_steps=5,
         )
         self.assertEqual(result.steps, 1)
         self.assertEqual(result.smooth_steps, 0)
@@ -631,6 +779,32 @@ class ForwardModeAgreementTests(unittest.TestCase):
             + 2.0 * forward.total_state_sensitivity[0][0]
         )
         self.assertEqual(result.event_time, t)
+        self.assertTrue(close(result.gradient[0], want, 1e-12), result.gradient)
+
+    def test_event_exactly_on_a_grid_point(self) -> None:
+        """``g = 0.3 - t`` with ``h = 0.1``: ``g_3 = 0`` up to rounding.
+
+        The event is located at the end of a step (fraction 1) or just inside
+        it; either way ``t* = 0.3`` and the gradient is the exact one of the
+        event time of a pure-time event, which does not depend on ``theta``.
+        """
+        result = rk4_event_adjoint_gradient(
+            decay_rhs,
+            lambda t, x, th: 0.3 - t,
+            lambda t, x, th: t + x[0] * th[0],
+            [2.0],
+            [1.0],
+            step=0.1,
+            max_steps=10,
+        )
+        self.assertAlmostEqual(result.event_time, 0.3, delta=1e-15)
+        self.assertEqual(result.steps, 3)
+        forward = rk4_event_sensitivity(
+            decay_rhs, lambda t, x, th: 0.3 - t, [2.0], [1.0], step=0.1
+        )
+        x = forward.state[0]
+        want = x + 1.0 * 0.0 + 2.0 * forward.total_state_sensitivity[0][0]
+        self.assertEqual(result.event_time, forward.time)
         self.assertTrue(close(result.gradient[0], want, 1e-12), result.gradient)
 
     def test_user_products_and_event_gradient_equal_the_tape(self) -> None:
@@ -667,11 +841,11 @@ class ForwardModeAgreementTests(unittest.TestCase):
 
         theta = [3.0, 0.4, 0.2]
         args = (forced_rhs, forced_event, cost_value, theta, [1.0, 0.3])
-        tape = rk4_event_adjoint_gradient(*args, step=0.05, steps=400)
+        tape = rk4_event_adjoint_gradient(*args, step=0.05, max_steps=400)
         user = rk4_event_adjoint_gradient(
             *args,
             step=0.05,
-            steps=400,
+            max_steps=400,
             vjp_y=vjp_y,
             vjp_theta=vjp_theta,
             event_gradient=gradient,
@@ -718,7 +892,7 @@ class ForwardModeAgreementTests(unittest.TestCase):
         ]  # fmt: skip
         y0 = [1.0, 0.5, -0.4, 0.8]
         reverse = rk4_event_adjoint_gradient(
-            rhs, event, cost, theta, y0, step=0.05, steps=500, checkpoint_interval=4
+            rhs, event, cost, theta, y0, step=0.05, max_steps=500, checkpoint_interval=4
         )
         forward = rk4_event_sensitivity(rhs, event, theta, y0, step=0.05, max_steps=500)
         t, x = forward.time, forward.state
@@ -735,6 +909,42 @@ class ForwardModeAgreementTests(unittest.TestCase):
             )
             self.assertTrue(close(reverse.gradient[j], want, 1e-10), (j,))
         self.assertEqual(reverse.event_time, t)
+
+
+class ComplexStepOracleTests(unittest.TestCase):
+    """The full jump term against an independent complex-step oracle."""
+
+    def test_pendulum_gradient_with_every_term_active(self) -> None:
+        """Damped pendulum with an event that depends on ``t`` and ``theta``.
+
+        Event ``x_0 + th_2 t = 0.1``, a cost with ``t``, ``x`` and ``theta``,
+        initial state ``(1 + 0.1 th_1, 0)``.
+
+        Every term of the jump term is active (``g_t``, ``g_theta``,
+        ``phi_t``, ``phi_x``, ``phi_theta``, ``S_0``). The oracle
+        (``complex_event_oracle``) shares no code with the module and polishes
+        the root to convergence; measured relative agreement 9e-16 to 6.3e-14,
+        asserted to 1e-12.
+        """
+        theta = [4.0, 0.3, 0.05]
+        s0 = [[0.0, 0.1, 0.0], [0.0, 0.0, 0.0]]
+        for h in (0.07, 0.013):
+            y0 = [1.0 + 0.1 * theta[1], 0.0]
+            result = rk4_event_adjoint_gradient(
+                pendulum_rhs,
+                pendulum_event,
+                pendulum_cost,
+                theta,
+                y0,
+                step=h,
+                max_steps=2000,
+                initial_sensitivity=s0,
+                checkpoint_interval=4,
+            )
+            for j in range(3):
+                value, derivative = complex_event_oracle(theta, h, j)
+                self.assertTrue(close(result.objective, value, 1e-13), (h, j))
+                self.assertTrue(close(result.gradient[j], derivative, 1e-12), (h, j))
 
 
 class FiniteDifferenceTests(unittest.TestCase):
@@ -758,7 +968,7 @@ class FiniteDifferenceTests(unittest.TestCase):
             )
 
         reverse = rk4_event_adjoint_gradient(
-            forced_rhs, forced_event, cost_value, theta, y0, step=h, steps=400
+            forced_rhs, forced_event, cost_value, theta, y0, step=h, max_steps=400
         )
         self.assertTrue(close(reverse.objective, objective(theta), 1e-12))
         fd = central_difference(objective, theta, 1e-5)
@@ -783,7 +993,7 @@ class FiniteDifferenceTests(unittest.TestCase):
             )
 
         reverse = rk4_event_adjoint_gradient(
-            forced_rhs, forced_event, cost_value, theta, y0, step=h, steps=400
+            forced_rhs, forced_event, cost_value, theta, y0, step=h, max_steps=400
         )
         deltas = (0.04, 0.02, 0.01, 0.005)
         errors = [
@@ -799,7 +1009,7 @@ class FiniteDifferenceTests(unittest.TestCase):
         y0 = [1.0, 0.8]
         h = 0.05
         reverse = rk4_event_adjoint_gradient(
-            lotka_rhs, lotka_event, cost_value, theta, y0, step=h, steps=1000
+            lotka_rhs, lotka_event, cost_value, theta, y0, step=h, max_steps=1000
         )
         delta = 1e-5
         for i in range(2):
@@ -823,7 +1033,7 @@ class FiniteDifferenceTests(unittest.TestCase):
         y0 = [1.0, 0.8]
         h = 0.05
         reverse = rk4_event_adjoint_gradient(
-            lotka_rhs, lotka_event, cost_value, theta, y0, step=h, steps=1000
+            lotka_rhs, lotka_event, cost_value, theta, y0, step=h, max_steps=1000
         )
 
         def objective(th: Vector) -> float:
@@ -965,7 +1175,7 @@ class RefusalTests(unittest.TestCase):
             "theta": [2.0],
             "y0": [1.0],
             "step": 0.1,
-            "steps": 50,
+            "max_steps": 50,
         }
         arguments.update(overrides)
         return rk4_event_adjoint_gradient(
@@ -977,19 +1187,17 @@ class RefusalTests(unittest.TestCase):
             **arguments,  # type: ignore[arg-type]
         )
 
-    def test_a_reset_is_refused(self) -> None:
-        """Any ``reset`` other than ``None`` raises ``ValueError``."""
-        with self.assertRaises(ValueError) as caught:
+    def test_a_reset_cannot_be_requested(self) -> None:
+        """The signature has no reset keyword: Python refuses it as unknown."""
+        with self.assertRaises(TypeError):
             self.call(reset=lambda x: [0.5 * x[0]])
-        self.assertIn("resets are not provided", str(caught.exception))
-        self.assertTrue(self.call(reset=None).steps > 0)
 
     def test_no_event_within_the_horizon_is_refused(self) -> None:
         """``x = 1/2`` is reached at ``t = 0.35``: not within two steps."""
         with self.assertRaises(RuntimeError) as caught:
-            self.call(steps=2)
+            self.call(max_steps=2)
         self.assertIn("no event within 2 steps", str(caught.exception))
-        self.assertEqual(self.call(steps=4).steps, 4)
+        self.assertEqual(self.call(max_steps=4).steps, 4)
 
     def test_a_zero_or_upward_rate_is_refused(self) -> None:
         """A user event gradient with ``dg/dt >= 0`` is not transversal."""
@@ -1021,7 +1229,7 @@ class RefusalTests(unittest.TestCase):
                     theta=[1.0],
                     y0=[1.0, 0.0],
                     step=h,
-                    steps=400,
+                    max_steps=400,
                 )
             with self.assertRaises(NonTransversalEventError):
                 rk4_event_sensitivity(
@@ -1052,7 +1260,7 @@ class RefusalTests(unittest.TestCase):
                 theta=[1.0],
                 y0=[1.0, 0.0],
                 step=0.2,
-                steps=100,
+                max_steps=100,
             )
         self.assertIn("reduce the step", str(caught.exception))
 
@@ -1067,9 +1275,9 @@ class RefusalTests(unittest.TestCase):
             {"step": 0.0},
             {"step": -0.1},
             {"step": math.nan},
-            {"steps": 0},
-            {"steps": True},
-            {"steps": 2.0},
+            {"max_steps": 0},
+            {"max_steps": True},
+            {"max_steps": 2.0},
             {"checkpoint_interval": 0},
             {"checkpoint_interval": 1.5},
             {"theta": []},
@@ -1107,7 +1315,7 @@ class RefusalTests(unittest.TestCase):
             self.call(
                 rhs=lambda t, x, th: [x[0] * x[0] * 1e10],
                 event=lambda t, x, th: 1.0 - x[0] * 0.0,
-                steps=500,
+                max_steps=500,
                 step=0.5,
             )
 

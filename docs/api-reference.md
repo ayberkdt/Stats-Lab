@@ -150,7 +150,7 @@ Dependency-free deterministic numerical algorithms and diagnostics.
 | `Dual` | class | A (possibly nested) dual number ``value + tangent . eps``. |
 | `EULER_GAMMA` | constant |  |
 | `EVENT_LOCATIONS` | constant |  |
-| `EventAdjointGradient` | class | Cost at a terminal event, its exact gradient and the work of the sweep. |
+| `EventAdjointGradient` | class | Cost at a terminal event, its gradient and the work of the sweep. |
 | `EventSensitivity` | class | *experimental.* Event time, event state and their derivatives with respect to ``theta``. |
 | `EventSolution` | class | State of an ordinary differential equation at a located event. |
 | `exact_regularized_beta` | function | Return ``I_x(a, b)`` exactly for positive integer shapes. |
