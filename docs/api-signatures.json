@@ -2844,6 +2844,7 @@
    "CovarianceFactorView": {"kind": "class", "signature": "(factor)", "stability": "stable"},
    "DEFAULT_JACOBI_TOLERANCE": {"kind": "constant", "stability": "stable", "type": "float"},
    "DEFAULT_RANK_TOLERANCE": {"kind": "constant", "stability": "stable", "type": "float"},
+   "DeflatedTraceEstimate": {"kind": "class", "signature": "(estimate, exact_part, stochastic_part, deflation_rank, probes, budget, mode, standard_error, stochastic_variance, samples, sketch_applications, subspace_applications, probe_applications, counts)", "stability": "stable"},
    "DenseBackend": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "DenseCovariance": {"kind": "class", "signature": "(covariance, *, symmetry_tolerance=1e-12)", "stability": "stable"},
    "DenseMatrixCovariance": {"kind": "class", "signature": "(matrix, *, tolerance=1e-12)", "stability": "stable"},
@@ -2902,6 +2903,7 @@
    "cholesky_semidefinite": {"kind": "function", "signature": "(matrix, *, tolerance=1e-12)", "stability": "stable"},
    "cholesky_solve": {"kind": "function", "signature": "(lower, right_hand_side)", "stability": "stable"},
    "conjugate_gradient": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, verify_residual=False, raise_on_breakdown=False, preconditioner=None)", "stability": "stable"},
+   "deflated_hutchinson_trace": {"kind": "function", "signature": "(operator, *, budget, deflation_rank=None, exact_when_covered=True, seed=0)", "stability": "stable"},
    "determinant": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
    "dot": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "get_backend": {"kind": "function", "signature": "()", "stability": "stable"},
@@ -6590,6 +6592,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6513,
+ "public_names": 6515,
  "schema": 1
 }

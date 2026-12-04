@@ -23589,6 +23589,45 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
   reproduced, and no equivalence of numerical behaviour with it is claimed.
   Experimental.
 
+### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
+
+For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:
+`tr(A) = tr(Q'AQ) + tr((I - P) A (I - P))`. With `Q` the orthonormal basis of
+`A S` (`S` an `n x k` Gaussian matrix), the second term is estimated by `p`
+independent Rademacher probes `g_i`, `z_i = (I - P) g_i`:
+`T = tr(Q'AQ) + (1/p) sum_(i=1)^p z_i'A z_i`, using `2k + p` forward
+applications of `A`. Given `Q`, `E[T] = tr(A)` and
+`Var(T | Q) = 2 (||B||_F^2 - sum_j B_jj^2) / p` for the symmetric part `B` of
+`(I - P) A (I - P)`; hence `Var(T) = E[Var(T | Q)] <= 2 ||A_sym||_F^2 / p`.
+
+- Domain: square `A` (symmetry and definiteness are not needed for the
+  identity or the unbiasedness; the variance formula describes the symmetric
+  part), `0 <= k <= n`, `p >= 1` unless `k = n` (then the second term is
+  zero and `T` is exact up to rounding). The sketch is independent of the
+  probes.
+- Meaning: the cyclic property of the trace kills the cross terms
+  (`tr(P A (I - P)) = tr(A (I - P) P) = 0`), so the identity holds for every
+  `Q`; `E[g g'] = I` gives the unbiasedness given `Q`, hence also
+  unconditionally; `(I - P) A (I - P)` is a Frobenius contraction of the
+  symmetric part, which gives the bound. The reported standard error is the
+  sample standard error of the `z_i'Az_i`: conditionally unbiased for
+  `Var(T | Q)`, hence unbiased for `Var(T)`, but noisy for few probes. It is
+  smaller than plain Hutchinson [EQ-LINALG-KRY-003] only when the spectrum
+  decays: for `A = U diag(lambda) U'`, `n = 40`, 30 applications (`k = 10`,
+  `p = 10` against 30 probes) and 200 seeds the ratio of sample variances
+  (Hutchinson over deflated) is 578 for `lambda_i = (i + 1)^-2`, 66 for
+  `lambda_i = 0.7^i` and 0.036 for `lambda_i` linearly spaced in `[1, 2]`.
+  The asymptotic rate of the published method is not claimed here and was not
+  measured. For a diagonal `A`, plain Hutchinson is exact and the deflated
+  estimator is not.
+- Code: `linalg.deflated_hutchinson_trace`, `linalg.DeflatedTraceEstimate`.
+- Source: derived here (derivation above and in ADR-0377); the range finder is
+  the one of [EQ-LINALG-KRY-009] [REF-HALKO-MARTINSSON-TROPP-2011] and the
+  probes those of [EQ-LINALG-KRY-003] [REF-HUTCHINSON-1989]. The structure is
+  known under the name Hutch++ (Meyer, Musco, Musco and Woodruff, 2021); that
+  paper was not read, no key is cited for it, and no equivalence of the split,
+  constants or guarantees with it is claimed. Experimental.
+
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 
 `Phi(x) = 1/2 ||W (A x - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2` with
