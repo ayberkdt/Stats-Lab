@@ -41507,3 +41507,57 @@ For `n = n_min .. n_max` the model is fitted by [EQ-MEAS-SIG-153] and scored wit
 - Meaning: for `B / (1 - 0.3 z^-1)` with `B` having a zero pair at radius `r` and angle 2.2 rad, 120 midpoints, order 24 and delay 12, without a low-pass the relative residual is `8.5e-9`, `0.0596`, `0.760` and `0.891` for `r = 0.5, 0.9, 0.99, 0.999` and the largest target modulus `2.05` to `61.1`, whereas with a Butterworth cutoff of 0.8 rad (exponent 8) the relative residual is `0.0015` to `0.0018` and the largest target modulus at most `0.47`; the noise gain is `1.88`, `5.99`, `11.3`, `7.26` without and `0.048`, `0.0205`, `0.0171`, `0.0168` with the low-pass; the non-monotone `11.3` then `7.26` is a property of the 120-point grid, which does not resolve the peak: on 1200 midpoints the noise gain without a low-pass is `5.99`, `13.2` and `16.1` at `r = 0.9, 0.99, 0.999` (rising), the relative residual `0.0596`, `0.764` and `0.973`, and with the low-pass `0.0015` to `0.0048`; the noise gain alone is not a reliable warning on a coarse grid, so read the relative residual as well.
 - Code: `measurement.deconvolution_filter_design.DeconvolutionFilterDesign`, `measurement.deconvolution_filter_design.design_deconvolution_filter`.
 - Source: derived here (definitions); the values for `r = 0.9, 0.99, 0.999` on 120 and 1200 midpoints, the 0.891 and the residual above 0.8 for a zero exactly on the circle, are asserted in the tests of the module (the remaining values were measured with the same code); no bound on the noise gain as a function of the zero position is claimed.
+
+### EQ-LINALG-KKT-001 — Symmetric indefinite factorization with 1x1 and 2x2 pivots and its inertia
+
+`P A P' = L D L'` with `L` unit lower triangular and `D` block diagonal with 1x1 blocks `d` and symmetric 2x2 blocks `E = [a b; b c]`. Block elimination of a 1x1 pivot: `l_i = a_ik / d`, `a_ij <- a_ij - l_i a_jk`; of a 2x2 pivot: `[l_i1 l_i2] = [a_ik a_i(k+1)] E^-1` with `E^-1 = [c -b; -b a] / (a c - b^2)`, `a_ij <- a_ij - [l_i1 l_i2] [a_jk a_j(k+1)]'`. Pivot rule at step `k` with `lambda = max_(i>k) |a_ik|` attained at row `r`, `sigma = max_(i != r) |a_ir|` and `alpha = (1 + sqrt 17) / 8`: 1x1 pivot `a_kk` if `|a_kk| >= alpha lambda` or `|a_kk| sigma >= alpha lambda^2`; 1x1 pivot `a_rr` after swapping `k` and `r` if `|a_rr| >= alpha sigma`; otherwise the 2x2 pivot on `{k, r}`. Inertia: `In(A) = sum of In(blocks)`, with `In([d]) = (1,0,0)` for `d > 0`, `(0,1,0)` for `d < 0`, and `(1,1,0)` for a 2x2 block of negative determinant.
+
+- Domain: finite symmetric square `A`. A reduced column with every entry at most `n 2^-52 max|a|` (default) is treated as zero, dropped and counted as a zero eigenvalue; the factorization then refuses to solve.
+- Meaning: Sylvester's law of inertia (congruence `L^-1 P A P' L^-T = D` preserves the signs of the eigenvalues) gives the inertia from the blocks. A 2x2 pivot chosen by the rule has `|a| sigma < alpha lambda^2` and `|c| < alpha sigma` with `|b| = lambda <= sigma`, hence `|a c| < alpha^2 lambda^2 < b^2` and `det E < 0`: one positive and one negative eigenvalue. The size of the entries of the reduced matrices is reported as `growth`; no bound on it is claimed here.
+- Code: `linalg.kkt.symmetric_indefinite_factorization`, `linalg.kkt.SymmetricIndefiniteFactorization`, `linalg.kkt.solve_symmetric_indefinite`.
+- Source: the pivoting rule and the constant `(1 + sqrt 17) / 8` are the classical Bunch-Kaufman ones, classical, not read in this work (cited only through [REF-GOLUB-VANLOAN-2013] as the general reference for the factorization); the block elimination, the determinant sign of a 2x2 pivot and the inertia count are derived here (ADR-0386). Checked in `tests/test_kkt_equality_qp.py` by exact `Fraction` reconstruction of `P A P'` from the factors and against an independent congruence diagonalization for the inertia.
+
+### EQ-LINALG-KKT-002 — Saddle-point matrix, its operator and the Schur complement
+
+`K = [H + delta I, A'; A, -gamma I]` acts on `(x, y)` as `((H + delta I) x + A'y, A x - gamma y)`. For the equality QP `min 1/2 x'Hx + q'x` subject to `A x = b` with the sign convention `L = f + lambda'(A x - b)`, the first-order conditions are `K (x, lambda) = (-q, b)` for `delta = gamma = 0`. For a positive definite `H` and a full row rank `A`, eliminating `x = -H^-1 (q + A'lambda)` gives `(A H^-1 A' + gamma I) lambda = -b - A H^-1 q`, with `S = A H^-1 A'` symmetric positive definite.
+
+- Domain: symmetric `H` (`n x n`), `A` (`m x n`), shifts `delta, gamma >= 0` chosen by the caller and reported. The Schur complement is positive definite only if `H` is positive definite and `A` has full row rank.
+- Meaning: `K` is symmetric, so its transpose action equals its action. The operators apply one `H` product (or one `H` solve), one `A` and one `A'` product per application and form no inverse and no `(n + m)` matrix. A shifted solution solves the shifted system, not the original; the residual of the original problem is reported next to the shifts.
+- Code: `linalg.kkt.SaddlePointOperator`, `linalg.kkt.SchurComplementOperator`, `linalg.kkt.dense_schur_complement`, `linalg.kkt.assemble_kkt_matrix`.
+- Source: derived here (the elimination is one line; ADR-0386); the Schur complement and the saddle-point structure are classical, not read in this work.
+
+### EQ-LINALG-KKT-003 — Inertia of the KKT matrix and the reduced Hessian
+
+If `A` has full row rank `m` and `Z` is an orthonormal basis of `null(A)`, then `In([H A'; A 0]) = (m, m, 0) + In(Z'HZ)`. In particular the matrix has inertia `(n, m, 0)` exactly when `Z'HZ` is positive definite.
+
+- Domain: symmetric `H`, full row rank `A` (`m <= n`), `delta = gamma = 0`.
+- Meaning: with `[Y Z]` orthogonal and `Y` spanning `range(A')`, the matrix is congruent to the arrangement of `(z, y, lambda)` with blocks `Z'HZ`, the coupling `[Z'HY, 0]` and the invertible block `B = [Y'HY, (AY)'; AY, 0]`. The inverse of `B` has a zero upper-left block, so the Schur complement of `B` is exactly `Z'HZ`, and the inertia of `B` is `(m, m, 0)`; the additivity of the inertia over a Schur complement then gives the formula. Consequences: a KKT matrix with `m > 0` is never positive definite, so conjugate gradients does not apply to it as a whole; and the inertia from the factorization decides the second-order condition on `null(A)` without forming `Z`.
+- Code: `linalg.kkt.symmetric_indefinite_factorization`, `optimization.qp.solve_equality_qp`.
+- Source: derived here (ADR-0386); the additivity of the inertia over a Schur complement is classical, not read in this work.
+
+### EQ-LINALG-KKT-004 — Rank, redundancy and the certificate of inconsistent equality constraints
+
+`A x = b` has a solution if and only if `b'y = 0` for every `y` with `A'y = 0`. A vector `y` with `A'y = 0` and `b'y != 0` is a certificate of inconsistency: any solution would give `0 = x'A'y = b'y`. For rank below `m` with a compatible `b`, the rows are redundant and the multipliers of a stationary point are not unique: `lambda + y` is a multiplier for every `y` in `null(A')`.
+
+- Domain: finite `A` (`m x n`), `b` (`m`). The numerical rank is the number of pivots of Gaussian elimination with complete pivoting above `rank_tolerance` times the first pivot, after every row of `A` was divided by its largest entry; a `b` is compatible when every annihilating row `t` of the accumulated row transform has `|t'b| / ||t||` at most `consistency_tolerance max(1, ||b||_inf)` in the scaled units. The certificate is `y = sum_i (t_i'b) t_i` mapped back to the original row units and normalised, and is checked against the original `A` and `b`.
+- Meaning: the certificate is a Fredholm alternative for a linear system with equalities only, it needs no feasible start; for `x = 1` and `x = 2` it is `y = (1, -1)` up to scale, with `A'y = 0` and `b'y = -1` (the code returns the sign with `b'y > 0`). The decisions depend on the tolerances; a certificate that fails its check is reported as ambiguous, never as inconsistent.
+- Code: `linalg.kkt.analyze_equality_constraints`, `linalg.kkt.ConstraintAnalysis`.
+- Source: derived here (the alternative is a one-line argument; ADR-0386); the elimination with complete pivoting is classical, not read in this work.
+
+### EQ-LINALG-KKT-005 — Symmetric split preconditioning of a saddle-point system
+
+With `T` square and invertible (`M^-1 = T'T` for a symmetric positive definite preconditioner `M`), `K z = r` is equivalent to `(T K T') w = T r` with `z = T'w`, and `T K T'` is symmetric whenever `K` is. MINRES is run on the transformed system; the accepted residual is that of the original system `||r - K z||`.
+
+- Domain: symmetric `K`, invertible `T` of the same size (for a block diagonal `M`, `T` is block diagonal). The residual of the transformed system is `T (r - K z)`, which can differ from the original residual by the condition of `T`, so the original one decides.
+- Meaning: the existing MINRES needs no preconditioner argument; the symmetric split gives the same Krylov process for `M^-1 K` in the `M`-inner product. The block diagonal choice `M = diag(P_H, P_S)` with `P_H ~ H` and `P_S ~ A H^-1 A'` is the usual one for a saddle-point matrix with positive definite `H` and full row rank `A`.
+- Code: `linalg.kkt.solve_saddle_point_minres`, `linalg.kkt.SaddleSolveResult`.
+- Source: derived here (the algebra is one line; ADR-0386); the block diagonal preconditioner for saddle-point problems is classical, not read in this work.
+
+### EQ-OPT-QP-001 — Equality-constrained QP, multiplier sign, KKT residuals and unboundedness
+
+`min 1/2 x'Hx + q'x` subject to `A x = b`, `L = f + lambda'(A x - b)`: stationarity `H x + q + A'lambda = 0`, feasibility `A x = b`. Residuals (maximum norm): `r_s = ||H x + q + A'lambda||`, `r_e = ||A x - b||`, scaled by `max(1, ||H x||, ||q||, ||A'lambda||)` and `max(1, ||A x||, ||b||)`. Scaling the constraint rows by a diagonal `T` (`A_hat = T A`, `b_hat = T b`) gives `lambda = T lambda_hat`. If `A d = 0` and `d'Hd < 0` then `f(x + t d)` tends to minus infinity for every feasible `x`.
+
+- Domain: symmetric `H`; for `Z'HZ` positive definite the stationary point is the unique global minimizer (for `m = 0` it requires `H` positive definite). For `Z'HZ` with a negative eigenvalue there is no minimizer.
+- Meaning: for `H = diag(2, 4)`, `A = (1, 1)`, `b = 3` the solution is `x = (2, 1)`, `lambda = -4`, `f = 6`: with this convention the multiplier is minus the sensitivity of the optimal value to the right-hand side, `df*/db = -lambda` (here `f*(b) = 2 b^2 / 3`, so `df*/db = 4` at `b = 3`). The reduced Hessian is decided from the eigenvalues of `Z'HZ` of the ORIGINAL `H`, so a regularization shift cannot hide a negative curvature.
+- Code: `optimization.qp.solve_equality_qp`, `optimization.qp.kkt_residual`, `optimization.qp.KKTResidual`, `optimization.qp.EqualityQPResult`.
+- Source: derived here (ADR-0386; the optimal value of the fixture is `f*(b) = b^2 / (2 S) = 2 b^2 / 3` with `S = 3/4`); the Lagrangian conditions for an equality-constrained quadratic program are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
