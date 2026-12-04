@@ -91,6 +91,21 @@ class CsvFormat:
     id_column: str = ""
     key_columns: tuple[str, ...] = ()
 
+    def as_dict(self) -> dict[str, Any]:
+        """Return the format as plain data, for example for a cache key.
+
+        References:
+            [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+        """
+        return {
+            "delimiter": self.delimiter,
+            "decimal": self.decimal,
+            "units_row": self.units_row,
+            "id_column": self.id_column,
+            "key_columns": list(self.key_columns),
+        }
+
     def __post_init__(self) -> None:
         """Validate the delimiter, decimal mark and key columns.
 
@@ -160,7 +175,8 @@ class DuplicateGroup:
 
     Attributes:
         columns: The columns compared.
-        key: The shared cell texts.
+        key: The shared values as text (``100`` and ``100.0`` are one
+            float value, ``1`` and ``01`` one integer).
         row_ids: Identifiers of the rows, in file order.
         records: Their record numbers.
 
@@ -309,8 +325,9 @@ class IngestTable:
             The batch, with the row identifiers as observation identifiers.
 
         Raises:
-            ValueError: If the column is not numeric, contains an invalid
-                cell, or row identifiers repeat.
+            ValueError: If the column is not numeric, a malformed row was
+                dropped, the column contains an invalid cell, or row
+                identifiers repeat.
 
         References:
             [EQ-MEAS-OBS-004], [EQ-MEAS-OBS-005]. No mathematical equation is
@@ -321,6 +338,11 @@ class IngestTable:
         spec = self.columns[i]
         if spec.dtype == "text":
             raise ValueError(f"column {value_column!r} is text, not numeric")
+        if self.rejected_rows:
+            raise ValueError(
+                f"{self.rejected_rows} malformed rows were dropped; the batch "
+                "would silently lack them"
+            )
         if self.count(value_column, INVALID):
             raise ValueError(f"column {value_column!r} has invalid cells")
         ids = tuple(r.row_id for r in self.rows)
@@ -365,7 +387,10 @@ def _parse_cell(text: str, spec: ColumnSpec, decimal: str) -> tuple[Any, str, st
     if spec.dtype == "int":
         if _INT.fullmatch(cell) is None:
             return None, INVALID, "not an integer"
-        return int(cell), OK, ""
+        try:
+            return int(cell), OK, ""
+        except ValueError:
+            return None, INVALID, "integer has too many digits"
     if decimal == "," and "." in cell:
         return None, INVALID, "a point in a file that uses a decimal comma"
     number = cell.replace(",", ".") if decimal == "," else cell
@@ -374,6 +399,8 @@ def _parse_cell(text: str, spec: ColumnSpec, decimal: str) -> tuple[Any, str, st
     value = float(number)
     if not math.isfinite(value):
         return None, INVALID, "number out of range"
+    if value == 0.0 and re.search("[1-9]", re.split("[eE]", number)[0]):
+        return None, INVALID, "a nonzero number underflows to zero"
     return value, OK, ""
 
 
@@ -381,15 +408,13 @@ def _duplicates(
     rows: Sequence[IngestRow],
     columns: Sequence[ColumnSpec],
     names: tuple[str, ...],
-    texts: Sequence[Sequence[str]],
 ) -> list[DuplicateGroup]:
-    """Group rows that share the cell texts of some columns.
+    """Group rows that share the parsed values of some columns.
 
     Args:
         rows: Parsed rows.
         columns: Declared columns.
         names: Columns that form the key.
-        texts: Stripped cell texts of every row.
 
     Returns:
         One group per repeated key, in order of first occurrence; rows with
@@ -400,15 +425,16 @@ def _duplicates(
 
     """
     index = [[c.name for c in columns].index(n) for n in names]
-    groups: dict[tuple[str, ...], list[int]] = {}
+    groups: dict[tuple[Any, ...], list[int]] = {}
     for position, row in enumerate(rows):
         if any(row.states[i] != OK for i in index):
             continue
-        groups.setdefault(tuple(texts[position][i] for i in index), []).append(position)
+        key = tuple(row.values[i] for i in index)
+        groups.setdefault(key, []).append(position)
     return [
         DuplicateGroup(
             names,
-            key,
+            tuple(str(v) for v in key),
             tuple(rows[p].row_id for p in members),
             tuple(rows[p].record for p in members),
         )
@@ -447,7 +473,10 @@ def read_dataset_csv(
             ``"refuse"`` raises on the first.
 
     Returns:
-        The table; nothing is imputed, converted or sorted.
+        The table; nothing is imputed, converted or sorted. Header and
+        units-row cells are compared as written (no stripping); data cells
+        are stripped. A nonzero number that underflows to zero, and an
+        integer of more than Python's digit limit, are invalid cells.
 
     Raises:
         ManifestVerificationError: If the file differs from the manifest.
@@ -490,7 +519,6 @@ def read_dataset_csv(
     ncols = len(manifest.columns)
     id_index = names.index(fmt.id_column) if fmt.id_column else -1
     rows: list[IngestRow] = []
-    texts: list[list[str]] = []
     invalid: list[InvalidCell] = []
     rejected = 0
     for ordinal, cells in enumerate(table_rows[first - 1 :], start=1):
@@ -529,12 +557,11 @@ def read_dataset_csv(
         else:
             row_id = f"row-{ordinal}"
         rows.append(IngestRow(row_id, record, tuple(values), tuple(states)))
-        texts.append([c.strip() for c in cells])
     groups: list[DuplicateGroup] = []
     if fmt.id_column:
-        groups.extend(_duplicates(rows, manifest.columns, (fmt.id_column,), texts))
+        groups.extend(_duplicates(rows, manifest.columns, (fmt.id_column,)))
     if fmt.key_columns:
-        groups.extend(_duplicates(rows, manifest.columns, fmt.key_columns, texts))
+        groups.extend(_duplicates(rows, manifest.columns, fmt.key_columns))
     if groups and on_duplicate == "refuse":
         g = groups[0]
         raise ValueError(

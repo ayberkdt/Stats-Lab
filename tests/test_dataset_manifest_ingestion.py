@@ -868,6 +868,171 @@ class CacheKeyTests(_Base):
         self.assertEqual(derived_cache_key(first, {}), derived_cache_key(second, {}))
 
 
+class ReviewFixTests(_Base):
+    """Cache-key coverage, parsed-value duplicates and path aliases."""
+
+    def _small(self, columns: tuple[ColumnSpec, ...], text: str = "") -> Any:
+        """Write a two-column file and return its manifest."""
+        data = self.write("raw.csv", text or "id,v\nr1,0\nr2,1\n")
+        return self.manifest(data, columns=columns)
+
+    def test_key_covers_column_definitions_and_more(self) -> None:
+        """Parse-changing settings change the key; descriptions do not."""
+        idc = ColumnSpec("id", "text")
+        base = self._small((idc, ColumnSpec("v", "float", "K")))
+        cfg = {"w": 1}
+        key = derived_cache_key(base, cfg)
+        a = read_dataset_csv(base, self.root).column("v")
+        tokens = self._small((idc, ColumnSpec("v", "float", "K", ("", "0"))))
+        b = read_dataset_csv(tokens, self.root).column("v")
+        self.assertNotEqual(a, b)
+        variants = [
+            tokens,
+            self._small((idc, ColumnSpec("v", "float", "m"))),
+            self._small((idc, ColumnSpec("v", "int", "K"))),
+            self._small((idc, ColumnSpec("v", "float", "K", ("",), "refuse"))),
+            self._small((idc, ColumnSpec("v", "float", "K")), "id,v\nr1,0\nr2,2\n"),
+        ]
+        for other in variants:
+            with self.subTest(other=other.columns[1]):
+                self.assertNotEqual(key, derived_cache_key(other, cfg))
+        timed = self.manifest(
+            (self.root / "raw.csv").read_bytes(),
+            columns=base.columns,
+            time_scale="UTC",
+            epoch="e",
+        )
+        self.assertNotEqual(key, derived_cache_key(timed, cfg))
+        decl = plan_unit_split(
+            "s", ["a", "b"], {"x": 0.5, "y": 0.5}, unit_column="id", root_seed=1
+        )
+        self.assertNotEqual(key, derived_cache_key(base.with_split(decl), cfg))
+        fmt = CsvFormat().as_dict()
+        keyed = derived_cache_key(base, cfg, parse_format=fmt)
+        self.assertNotEqual(key, keyed)
+        other_fmt = CsvFormat(decimal=",", delimiter=";").as_dict()
+        self.assertNotEqual(keyed, derived_cache_key(base, cfg, parse_format=other_fmt))
+        described = self._small(
+            (idc, ColumnSpec("v", "float", "K", description="now described"))
+        )
+        self.assertEqual(key, derived_cache_key(described, cfg))
+
+    def test_duplicates_use_parsed_values(self) -> None:
+        """Int ids 1 and 01 and float times 100 and 100.0 are repeats."""
+        cols = (
+            ColumnSpec("id", "int", "1"),
+            ColumnSpec("t", "float", "s"),
+            ColumnSpec("v", "float", "K"),
+        )
+        data = self.write("raw.csv", "id,t,v\n1,100,1.0\n01,100.0,2.0\n+2,1e2, 3\n")
+        manifest = self.manifest(data, columns=cols)
+        fmt = CsvFormat(id_column="id", key_columns=("t",))
+        table = read_dataset_csv(manifest, self.root, format=fmt)
+        found = {g.columns: g.records for g in table.duplicates}
+        self.assertEqual(found, {("id",): (2, 3), ("t",): (2, 3, 4)})
+        with self.assertRaises(ValueError):
+            read_dataset_csv(manifest, self.root, format=fmt, on_duplicate="refuse")
+
+    def test_path_aliases_and_case(self) -> None:
+        """Windows-rewritten names and case variants are refused."""
+        good = "0" * 64
+        for bad in (
+            "raw.csv.",
+            "raw.csv ",
+            " raw.csv",
+            "...",
+            "a/.. /x",
+            "NUL",
+            "con.txt",
+            "a/COM1",
+        ):
+            with self.subTest(path=bad), self.assertRaises(ValueError):
+                RawFile(bad, 1, good)
+        data = self.write("raw.csv", "a\n")
+        entry = RawFile("raw.csv", 2, hashlib.sha256(data).hexdigest())
+        with self.assertRaises(ValueError):
+            self.manifest(data, files=(entry, RawFile("RAW.csv", 2, entry.sha256)))
+
+    def test_junction_outside_root_is_refused(self) -> None:
+        """A directory junction (no privilege needed on Windows) is refused."""
+        if os.name != "nt":
+            self.skipTest("junctions exist on Windows only")
+        import subprocess
+
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        (Path(outside.name) / "secret.csv").write_bytes(b"a\n1\n")
+        link = self.root / "sub"
+        done = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(link), outside.name],
+            capture_output=True,
+            check=False,
+        )
+        if done.returncode != 0:
+            self.skipTest("junction creation failed")
+        self.addCleanup(os.rmdir, link)
+        data = (Path(outside.name) / "secret.csv").read_bytes()
+        manifest = self.manifest(data, "sub/secret.csv")
+        with self.assertRaises(ManifestVerificationError):
+            manifest.verify(self.root)
+        with self.assertRaises(ManifestVerificationError):
+            manifest.read_verified(self.root)
+        with self.assertRaises(ManifestVerificationError):
+            derived_cache_key(manifest, {}, root=self.root)
+
+    def test_from_json_raises_value_error_on_wrong_types(self) -> None:
+        """Wrong container types give ValueError, never TypeError."""
+        data = self.write("raw.csv", "a\n")
+        doc = json.loads(self.manifest(data).to_json())
+        for key, value in (
+            ("quality_flags", []),
+            ("splits", None),
+            ("files", 5),
+            ("columns", [5]),
+            ("time_scale", None),
+            ("source", []),
+        ):
+            with self.subTest(key=key):
+                bad = dict(doc)
+                bad[key] = value
+                with self.assertRaises(ValueError):
+                    DatasetManifest.from_json(json.dumps(bad))
+
+    def test_strict_dates_and_small_validations(self) -> None:
+        """Only YYYY-MM-DD dates, text flag keys and tuple tokens pass."""
+        for bad in ("20261204", "2026-W49-5", "2026-12-4", "2026-13-01"):
+            with self.subTest(date=bad), self.assertRaises(ValueError):
+                SourceInfo(retrieved=bad)
+        SourceInfo(retrieved="2026-12-04")
+        data = self.write("raw.csv", "a\n")
+        with self.assertRaises(ValueError):
+            self.manifest(data, quality_flags={0: "good"})
+        with self.assertRaises(ValueError):
+            ColumnSpec("v", "float", "K", "NA")  # type: ignore[arg-type]
+
+    def test_dropped_rows_block_the_batch_and_extreme_cells_are_invalid(self) -> None:
+        """Malformed rows, huge ints and underflow are never silent."""
+        text = "id,day,stamp,temp,count\nr1,d,t,1.0,1\nr2,d,t\nr3,d,t,1e-400,2\n"
+        data = self.write("raw.csv", text)
+        table = read_dataset_csv(
+            self.manifest(data),
+            self.root,
+            format=CsvFormat(id_column="id"),
+            on_invalid="report",
+        )
+        self.assertEqual(table.rejected_rows, 1)
+        self.assertEqual(
+            table.invalid[-1].reason, "a nonzero number underflows to zero"
+        )
+        with self.assertRaises(ValueError):
+            table.to_observation_batch("count", batch_id="b")
+        huge = "9" * 5000
+        data = self.write("raw.csv", f"id,day,stamp,temp,count\nr1,d,t,0.0,{huge}\n")
+        table = read_dataset_csv(self.manifest(data), self.root, on_invalid="report")
+        self.assertEqual(table.invalid[0].reason, "integer has too many digits")
+        self.assertEqual(table.column("temp"), (0.0,))
+
+
 class PublicSurfaceTests(unittest.TestCase):
     """Exports and import hygiene."""
 

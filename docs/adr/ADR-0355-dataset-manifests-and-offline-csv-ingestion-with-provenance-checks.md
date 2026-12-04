@@ -46,17 +46,26 @@ and not a statement about calibration or traceability.
      path resolving outside the root, for example through a symbolic link).
      File paths are validated at construction: no `..`, `.` or empty
      segment, no leading slash, no drive letter or any colon, no backslash,
-     no NUL. `read_verified` reads a file once and checks size and hash on the
+     no NUL, no segment with a leading or trailing space or a trailing dot
+     (Windows rewrites them) and no Windows device name; path distinctness is
+     checked ignoring case. `retrieved` must match `YYYY-MM-DD` exactly.
+     `from_json` turns wrong container types into `ValueError`. `read_verified` reads a file once and checks size and hash on the
      bytes it returns, so the reader parses exactly the bytes that were
      hashed.
    - `check_schema(header, units)` raises `SchemaDriftError` for a changed
      column set, a changed order or a changed unit.
    - `derived_cache_key(manifest, config, root=None)` is the SHA-256 of the
      canonical JSON of the sorted `(path, hash)` pairs, parser name and
-     version, data-schema version and the plain configuration. With `root` the
-     hashes are recomputed from the files, so a changed file gives a new key
-     even though the manifest text was not edited. Descriptive metadata is not
-     part of the key.
+     version, data-schema version, every column definition except its description
+     (name, type, unit, missing tokens, missing policy), time scale, epoch, the
+     digests of the registered splits, optional text-format settings
+     (`parse_format`, for example `CsvFormat.as_dict()`; the format is not part
+     of the manifest, so the caller passes it) and the plain configuration.
+     With `root` the hashes are recomputed from the files, so a changed file
+     gives a new key even though the manifest text was not edited. Descriptive
+     text (licence note, flag and uncertainty-field meanings, column
+     descriptions, transformation history, source fields) is not part of the
+     key.
    - `as_provenance_node()` returns a root `data` node of the existing
      `ProvenanceGraph` whose payload digest is the manifest digest; no second
      ledger is introduced.
@@ -71,7 +80,11 @@ and not a statement about calibration or traceability.
    missing values. Invalid cells and malformed rows are refused (default) or
    reported with record number, column and text; a malformed row is dropped
    and counted. Repeated ids and repeated keys (for example repeated
-   timestamps) are reported as `DuplicateGroup` or refused. Nothing is
+   timestamps) are compared by parsed value (`1` and `01`, `100` and `100.0`
+   are repeats) and reported as `DuplicateGroup` or refused. An integer cell
+   over Python's digit limit and a nonzero number that underflows to zero are
+   invalid cells. `to_observation_batch` refuses a table from which malformed
+   rows were dropped. Nothing is
    imputed, converted, sorted or interpolated. `IngestTable.content_digest`
    depends on row order, `order_free_digest` does not (rows are identified by
    their id). `to_observation_batch` returns a numeric column as the existing
@@ -127,6 +140,16 @@ and not a statement about calibration or traceability.
 - During development a Python 3.11 run caught a `MappingProxyType` used as a
   dataclass default (accepted by 3.12, refused by 3.11 as an unhashable
   default); the defaults are now `default_factory` values.
+
+Left as they are after review (not defects of the stated scope): a row with a
+missing id gets `row-<n>`, which can collide with a real id (the invalid cell
+is reported); `assign_rows` does not compare the manifest digest or require
+every declared unit to occur; `verify` does not catch an `OSError` from
+reading; `save` uses a fixed temporary name without `fsync`; the root check
+resolves the path before opening it, so a directory swapped for a link in
+between is not re-checked (byte integrity is unaffected); a one-column file
+reads an empty cell as a blank line (a malformed row); header cells are
+compared unstripped; `read_csv_rows_limited` does not validate `delimiter`.
 
 ## Verification evidence
 

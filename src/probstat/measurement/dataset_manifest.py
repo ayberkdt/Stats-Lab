@@ -86,6 +86,12 @@ MISSING_POLICIES = ("keep", "refuse")
 
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _DRIVE = re.compile(r"[A-Za-z]:")
+_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", re.ASCII)
+_RESERVED = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"COM{i}" for i in range(1, 10)}
+    | {f"LPT{i}" for i in range(1, 10)}
+)
 
 
 class ManifestVerificationError(ValueError):
@@ -189,7 +195,10 @@ def _safe_relative_path(path: object) -> str:
 
     Raises:
         ValueError: If it is empty, absolute, has a drive letter or colon, a
-            backslash, a NUL character, or an empty, ``.`` or ``..`` segment.
+            backslash, a NUL character, an empty, ``.`` or ``..`` segment,
+            a segment with a leading or trailing space or a trailing dot
+            (Windows drops them, so ``raw.csv.`` would alias ``raw.csv``),
+            or a Windows device name such as ``NUL`` or ``COM1``.
 
     References:
         [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -203,6 +212,13 @@ def _safe_relative_path(path: object) -> str:
     for segment in text.split("/"):
         if segment in ("", ".", ".."):
             raise ValueError(f"file path {text!r} has the segment {segment!r}")
+        if segment != segment.strip() or segment.endswith("."):
+            raise ValueError(
+                f"file path {text!r}: segment {segment!r} has a leading or "
+                "trailing space or a trailing dot, which Windows rewrites"
+            )
+        if segment.split(".")[0].upper() in _RESERVED:
+            raise ValueError(f"file path {text!r}: {segment!r} is a device name")
     return text
 
 
@@ -372,6 +388,8 @@ class SourceInfo:
             _text(getattr(self, name), name, allow_empty=True)
         if self.retrieved:
             try:
+                if not _DATE.fullmatch(self.retrieved):
+                    raise ValueError(self.retrieved)
                 date.fromisoformat(self.retrieved)
             except ValueError:
                 raise ValueError("retrieved must be a YYYY-MM-DD date") from None
@@ -443,6 +461,8 @@ class ColumnSpec:
                 lookup_unit(self.unit)
             except KeyError as error:
                 raise ValueError(error.args[0]) from None
+        if isinstance(self.missing_tokens, str):
+            raise ValueError("missing_tokens must be a tuple of texts, not one text")
         tokens = tuple(self.missing_tokens)
         if not all(isinstance(t, str) for t in tokens) or len(set(tokens)) != len(
             tokens
@@ -622,6 +642,10 @@ class SplitDeclaration:
         _text(self.stage, "stage")
         if isinstance(self.root_seed, bool) or not isinstance(self.root_seed, int):
             raise ValueError("root_seed must be an integer")
+        if self.root_seed < 0:
+            raise ValueError("root_seed must be nonnegative")
+        if not all(isinstance(x, str) for _, u in self.parts for x in u):
+            raise ValueError("units must be text")
         parts = tuple((str(n), tuple(sorted(u))) for n, u in self.parts)
         fractions = tuple((str(n), float(f)) for n, f in self.fractions)
         names = [n for n, _ in parts]
@@ -851,23 +875,26 @@ class DatasetManifest:
         files = tuple(self.files)
         if not files:
             raise ValueError("a manifest needs at least one raw file")
-        if len({f.path for f in files}) != len(files):
-            raise ValueError("raw file paths must be distinct")
+        if len({f.path.casefold() for f in files}) != len(files):
+            raise ValueError("raw file paths must be distinct (ignoring case)")
         columns = tuple(self.columns)
         names = [c.name for c in columns]
         if not columns or len(set(names)) != len(names):
             raise ValueError("columns must be nonempty with distinct names")
+        _text(self.time_scale, "time_scale", allow_empty=True)
         if self.time_scale:
             TimeScale(self.time_scale)
             _text(self.epoch, "epoch")
         elif self.epoch:
             raise ValueError("an epoch needs a time scale")
+        for mapping in (self.quality_flags, self.uncertainty_fields):
+            if not all(isinstance(k, str) for k in mapping):
+                raise ValueError("quality flag and uncertainty field keys must be text")
         flags = {
-            str(k): _text(v, "quality flag meaning")
-            for k, v in self.quality_flags.items()
+            k: _text(v, "quality flag meaning") for k, v in self.quality_flags.items()
         }
         fields = {
-            str(k): _text(v, "uncertainty field meaning")
+            k: _text(v, "uncertainty field meaning")
             for k, v in self.uncertainty_fields.items()
         }
         unknown = sorted(set(fields) - set(names))
@@ -957,7 +984,8 @@ class DatasetManifest:
             The manifest.
 
         Raises:
-            ValueError: If the JSON is malformed or has repeated keys, the
+            ValueError: If the JSON is malformed, has repeated keys or values of
+                the wrong type, the
                 record kind or schema version is unknown (no migration is
                 defined), keys are missing or unknown, a split digest is
                 wrong, or the stored manifest digest differs from the
@@ -980,7 +1008,29 @@ class DatasetManifest:
             )
         d = _exact_keys(doc, (*_TOP_KEYS, "manifest_digest"), "manifest")
         stored = d.pop("manifest_digest")
-        manifest = cls(
+        try:
+            manifest = cls._from_parts(d)
+        except (TypeError, AttributeError, KeyError) as error:
+            raise ValueError(f"malformed manifest document: {error!r}") from None
+        if stored != manifest.digest():
+            raise ValueError("manifest digest does not match its content")
+        return manifest
+
+    @classmethod
+    def _from_parts(cls, d: Mapping[str, Any]) -> DatasetManifest:
+        """Build a manifest from the parsed top-level mapping.
+
+        Args:
+            d: The document without its digest, keys already checked.
+
+        Returns:
+            The manifest.
+
+        References:
+            [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+        """
+        return cls(
             d["dataset_id"],
             d["label"],
             SourceInfo(
@@ -1013,9 +1063,6 @@ class DatasetManifest:
             ),
             tuple(SplitDeclaration.from_dict(s) for s in d["splits"]),
         )
-        if stored != manifest.digest():
-            raise ValueError("manifest digest does not match its content")
-        return manifest
 
     def save(self, path: str | Path) -> Path:
         """Write the canonical JSON atomically (temporary file, then rename).
@@ -1271,14 +1318,19 @@ def derived_cache_key(
     config: Mapping[str, Any],
     *,
     root: str | Path | None = None,
+    parse_format: Mapping[str, Any] | None = None,
 ) -> str:
     """Return the key of a derived cache entry.
 
     The key is the SHA-256 of the canonical JSON of the raw file hashes, the
-    parser name and version, the data schema version and the plain
-    configuration, so changing a file, the parser version or any
-    configuration value changes the key. Descriptive metadata (licence note,
-    quality-flag text) is not part of the key.
+    parser name and version, the data schema version, every column
+    definition except its free-text description (name, type, unit, missing
+    tokens, missing policy), the time scale and epoch, the digests of the
+    registered splits, the optional text-format settings and the plain
+    configuration, so changing a file, a parsing rule, a split or any
+    configuration value changes the key. Descriptive text (licence note,
+    quality-flag and uncertainty-field meanings, column descriptions,
+    transformation history, source fields) is not part of the key.
 
     Args:
         manifest: The dataset manifest.
@@ -1286,12 +1338,17 @@ def derived_cache_key(
         root: If given, the hashes are recomputed from the files in this
             directory instead of read from the manifest, so a changed file
             gives a new key even though the manifest was not edited.
+        parse_format: Text-format settings that are not in the manifest
+            (delimiter, decimal mark, units row, id and key columns), for
+            example ``CsvFormat.as_dict()``; pass them when the derived
+            data depend on how the file was read.
 
     Returns:
         ``"sha256:<hex>"``.
 
     Raises:
         ValueError: If the configuration is not finite plain JSON data.
+        TypeError: If a configuration key is not text.
         ManifestVerificationError: If a file is missing or outside ``root``.
 
     References:
@@ -1313,6 +1370,14 @@ def derived_cache_key(
         "parser": manifest.parser,
         "parser_version": manifest.parser_version,
         "data_schema_version": manifest.data_schema_version,
+        "columns": [
+            {k: v for k, v in c.as_dict().items() if k != "description"}
+            for c in manifest.columns
+        ],
+        "time_scale": manifest.time_scale,
+        "epoch": manifest.epoch,
+        "splits": sorted(s.digest() for s in manifest.splits),
+        "format": None if parse_format is None else dict(parse_format),
         "config": dict(config),
     }
     return sha256_digest(canonical_json(body))
