@@ -130,7 +130,7 @@ The thresholds 4, 10, 35 and `1e-2` are not theorems.
   rule has no edge in the distance. A finite-difference check of the score
   across such an edge sees that jump.
 - Behaviour changes, each a repair of a measured defect: the mass and slopes of
-  far bins change in their digits; `quantized_score` of a bin 37 standard
+  far bins change in their digits; `quantized_score` of a bin 38 standard
   deviations or more out returns a score instead of raising; the score of a
   narrow bin nearer than ten standard deviations is now accurate (it lost
   `eps / (Q W)`); the information of the dithered quantizer is unchanged to
