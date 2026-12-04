@@ -2846,6 +2846,7 @@
    "KrylovResult": {"kind": "class", "signature": "(solution, iterations, stop_reason, converged, residual_norm, augmented_residual_norm, normal_residual_norm, solution_norm, true_residual_norm, operator_norm_estimate, condition_estimate, residual_history, normal_residual_history, counts, damping, method)", "stability": "stable"},
    "LanczosResult": {"kind": "class", "signature": "(eigenvalues, eigenvectors, residual_norms, steps, breakdown, counts)", "stability": "stable"},
    "LinearOperator": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
+   "LogDetEstimate": {"kind": "class", "signature": "(estimate, standard_error, probes, steps, samples, truncation_indicator, half_steps, half_step_estimate, min_ritz_value, steps_used, counts)", "stability": "stable"},
    "LowRankPlusDiagonalCovariance": {"kind": "class", "signature": "(diagonal, factor, weights=None)", "stability": "stable"},
    "Matrix": {"kind": "constant", "stability": "stable", "type": "GenericAlias"},
    "NumPyBackend": {"kind": "class", "signature": "()", "stability": "stable"},
@@ -2883,7 +2884,7 @@
    "cholesky": {"kind": "function", "signature": "(matrix, *, symmetry_tolerance=None)", "stability": "stable"},
    "cholesky_semidefinite": {"kind": "function", "signature": "(matrix, *, tolerance=1e-12)", "stability": "stable"},
    "cholesky_solve": {"kind": "function", "signature": "(lower, right_hand_side)", "stability": "stable"},
-   "conjugate_gradient": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None)", "stability": "stable"},
+   "conjugate_gradient": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, verify_residual=False, raise_on_breakdown=False)", "stability": "stable"},
    "determinant": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
    "dot": {"kind": "function", "signature": "(left, right)", "stability": "stable"},
    "get_backend": {"kind": "function", "signature": "()", "stability": "stable"},
@@ -2917,6 +2918,7 @@
    "solve_lower": {"kind": "function", "signature": "(lower, right_hand_side)", "stability": "stable"},
    "solve_spd": {"kind": "function", "signature": "(matrix, right_hand_side, *, symmetry_tolerance=None)", "stability": "stable"},
    "solve_upper": {"kind": "function", "signature": "(upper, right_hand_side)", "stability": "stable"},
+   "stochastic_lanczos_logdet": {"kind": "function", "signature": "(operator, *, probes=30, steps=None, seed=0, reorthogonalize=True, breakdown_tolerance=1e-12)", "stability": "stable"},
    "symmetric_eigen": {"kind": "function", "signature": "(matrix, *, tolerance=1e-14, max_sweeps=100)", "stability": "stable"},
    "symmetrize": {"kind": "function", "signature": "(values, *, name='matrix', relative_tolerance=1e-12)", "stability": "stable"},
    "transpose": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
@@ -6559,6 +6561,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6482,
+ "public_names": 6484,
  "schema": 1
 }

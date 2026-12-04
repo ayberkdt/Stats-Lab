@@ -15,8 +15,10 @@ methods that only apply ``A`` and ``A'``:
 :func:`power_iteration` (a LOWER estimate of ``||A||_2``, not a certified
 bound), :func:`lanczos_eigenpairs` (Ritz pairs of a symmetric operator with
 residual norms), :func:`hutchinson_trace` (Rademacher trace estimate with a
-standard error) and :func:`randomized_svd` (randomized range finder with
-oversampling and power passes, reporting singular-triplet residuals).
+standard error), :func:`stochastic_lanczos_logdet` (log-determinant of an SPD
+operator by stochastic Lanczos quadrature) and :func:`randomized_svd`
+(randomized range finder with oversampling and power passes, reporting
+singular-triplet residuals).
 
 Every solver wraps its operator in a :class:`CountingOperator` and reports
 the exact numbers of forward and transpose applications. Stopping reasons
@@ -157,11 +159,13 @@ class KrylovResult:
         iterations: Number of completed iterations ``k``.
         stop_reason: ``"zero_rhs"``, ``"exact"`` (``b = A x_0`` or ``A'r_0 = 0``
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
-            ``"condition_limit"``, ``"callback"``, ``"breakdown"`` or
-            ``"max_iterations"``.
+            ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
+            ``"stagnation"`` (conjugate gradients with ``verify_residual``
+            only) or ``"max_iterations"``.
         converged: ``True`` for the first five reasons (tolerance met or exact
-            solution); ``False`` for ``"breakdown"`` and ``"max_iterations"``;
-            ``True`` for ``"callback"`` (the caller's rule decided).
+            solution); ``False`` for ``"breakdown"``, ``"stagnation"`` and
+            ``"max_iterations"``; ``True`` for ``"callback"`` (the caller's
+            rule decided).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
             except where ``true_residual_norm`` is reported).
         augmented_residual_norm: ``sqrt(||b - A x||^2 + damp^2 ||x||^2)``.
@@ -874,6 +878,8 @@ def conjugate_gradient(
     tolerance: float = 1e-10,
     max_iterations: int | None = None,
     callback: IterationCallback | None = None,
+    verify_residual: bool = False,
+    raise_on_breakdown: bool = False,
 ) -> KrylovResult:
     """Solve ``M x = b`` for a symmetric positive-definite operator ``M`` by CG.
 
@@ -882,7 +888,17 @@ def conjugate_gradient(
     [EQ-LINALG-KRY-004]. Only ``matvec`` is used; symmetry is assumed and
     not checked. A non-positive curvature ``p'M p <= 0`` stops with reason
     ``"breakdown"`` (the operator is not positive definite on the Krylov
-    space).
+    space); with ``raise_on_breakdown`` it raises instead.
+
+    The stopping test uses the recursive residual ``r_k``, which can fall far
+    below the true residual ``b - M x_k`` in rounding arithmetic when ``M`` is
+    ill-conditioned. With ``verify_residual`` the test is confirmed against
+    ``b - M x_k`` (one extra counted product) before convergence is declared;
+    if it fails, ``r`` is replaced by the true residual, the search direction
+    restarts from it and the iteration continues. If two successive checks
+    show no decrease of the true residual, the run stops with reason
+    ``"stagnation"`` (the tolerance is below the attainable accuracy).
+    Defaults reproduce the earlier results bit for bit.
 
     Args:
         operator: Square SPD operator ``M``.
@@ -891,18 +907,30 @@ def conjugate_gradient(
         tolerance: Relative tolerance ``||r|| <= tol ||b||``.
         max_iterations: Iteration cap (default ``2 n``).
         callback: Optional ``callback(k, x_k, ||r_k||)``.
+        verify_residual: Confirm convergence against the true residual and
+            replace the recursive one when it has drifted (default off).
+        raise_on_breakdown: Raise instead of returning ``"breakdown"``.
 
     Returns:
         :class:`KrylovResult`; ``normal_residual_norm`` equals the residual
-        norm.
+        norm. With ``verify_residual`` the reported residual norm after a
+        successful or failed check is the true one, and a history entry at a
+        replacement is overwritten by the true residual norm.
 
     Raises:
-        ValueError: If the operator is not square or an argument is invalid.
+        TypeError: If ``verify_residual`` or ``raise_on_breakdown`` is not a
+            bool.
+        ValueError: If the operator is not square, an argument is invalid, or
+            ``raise_on_breakdown`` is set and a non-positive curvature is met.
 
     References:
         [EQ-LINALG-KRY-004], [REF-HESTENES-STIEFEL-1952].
 
     """
+    if not isinstance(verify_residual, bool) or not isinstance(
+        raise_on_breakdown, bool
+    ):
+        raise TypeError("verify_residual and raise_on_breakdown must be bool")
     counted, b, x = _setup(operator, data, initial)
     if counted.shape[0] != counted.shape[1]:
         raise ValueError("conjugate_gradient needs a square operator")
@@ -939,10 +967,16 @@ def conjugate_gradient(
     gamma = rnorm * rnorm
     reason = "max_iterations"
     iterations = 0
+    previous_true = math.inf
     for k in range(1, limit + 1):
         q = counted.matvec(p)
         curvature = _dot(p, q)
         if curvature <= 0.0 or not math.isfinite(curvature):
+            if raise_on_breakdown:
+                raise ValueError(
+                    "operator is not positive definite: curvature "
+                    f"p'Mp = {curvature!r} at iteration {k}"
+                )
             reason = "breakdown"
             break
         alpha = gamma / curvature
@@ -955,8 +989,24 @@ def conjugate_gradient(
             reason = "callback"
             break
         if rnorm <= tol * bnorm:
-            reason = "residual_tolerance"
-            break
+            if not verify_residual:
+                reason = "residual_tolerance"
+                break
+            true_r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
+            true_norm = _norm(true_r)
+            rnorm = true_norm
+            residuals[-1] = true_norm
+            if true_norm <= tol * bnorm:
+                reason = "residual_tolerance"
+                break
+            if true_norm >= previous_true:
+                reason = "stagnation"
+                break
+            previous_true = true_norm
+            r = true_r
+            p = list(r)
+            gamma = true_norm * true_norm
+            continue
         gamma_new = rnorm * rnorm
         p = _axpy(gamma_new / gamma, p, r)
         gamma = gamma_new
@@ -1102,6 +1152,67 @@ class LanczosResult:
     counts: OperatorCounts
 
 
+def _lanczos_recurrence(
+    counted: CountingOperator,
+    start: list[float],
+    steps: int,
+    reorthogonalize: bool,
+    tolerance: float,
+) -> tuple[list[list[float]], list[float], list[float], bool]:
+    """Run the Lanczos three-term recurrence from a unit start vector.
+
+    This is the loop of :func:`lanczos_eigenpairs`, shared with
+    :func:`stochastic_lanczos_logdet`; it adds no arithmetic of its own.
+
+    Args:
+        counted: Counting wrapper of a square symmetric operator.
+        start: Unit start vector ``q_1``.
+        steps: Number of steps ``k`` (already validated).
+        reorthogonalize: Whether to reorthogonalize twice against the basis.
+        tolerance: Relative threshold on ``beta`` for an invariant subspace.
+
+    Returns:
+        The basis vectors, the diagonal ``alpha_1..alpha_k``, the
+        off-diagonal ``beta_1..beta_k`` (the last one is the residual
+        coefficient, not part of ``T_k``) and the breakdown flag.
+
+    References:
+        [EQ-LINALG-KRY-002], [REF-LANCZOS-1950].
+
+    """
+    n = counted.shape[0]
+    basis: list[list[float]] = [start]
+    alphas: list[float] = []
+    betas: list[float] = []
+    previous = [0.0] * n
+    beta = 0.0
+    breakdown = False
+    scale = 0.0
+    for j in range(steps):
+        w = list(counted.matvec(basis[j]))
+        alpha = _dot(w, basis[j])
+        alphas.append(alpha)
+        w = _axpy(-alpha, basis[j], w)
+        w = _axpy(-beta, previous, w)
+        if reorthogonalize:
+            for _ in range(2):
+                for vector in basis:
+                    w = _axpy(-_dot(w, vector), vector, w)
+        beta = _norm(w)
+        scale = max(scale, abs(alpha), beta)
+        if j == steps - 1:
+            betas.append(beta)
+            break
+        if beta <= tolerance * max(scale, 1e-300):
+            breakdown = True
+            betas.append(beta)
+            break
+        betas.append(beta)
+        previous = basis[j]
+        basis.append(_scale(1.0 / beta, w))
+    return basis, alphas, betas, breakdown
+
+
 def lanczos_eigenpairs(
     operator: LinearOperator,
     steps: int,
@@ -1150,35 +1261,9 @@ def lanczos_eigenpairs(
     tol = _require_tolerance(breakdown_tolerance, "breakdown_tolerance")
     q = _gaussian_vector(resolve_stream(seed).child("lanczos"), n)
     q = _scale(1.0 / _norm(q), q)
-    basis: list[list[float]] = [q]
-    alphas: list[float] = []
-    betas: list[float] = []
-    previous = [0.0] * n
-    beta = 0.0
-    breakdown = False
-    scale = 0.0
-    for j in range(k_max):
-        w = list(counted.matvec(basis[j]))
-        alpha = _dot(w, basis[j])
-        alphas.append(alpha)
-        w = _axpy(-alpha, basis[j], w)
-        w = _axpy(-beta, previous, w)
-        if reorthogonalize:
-            for _ in range(2):
-                for vector in basis:
-                    w = _axpy(-_dot(w, vector), vector, w)
-        beta = _norm(w)
-        scale = max(scale, abs(alpha), beta)
-        if j == k_max - 1:
-            betas.append(beta)
-            break
-        if beta <= tol * max(scale, 1e-300):
-            breakdown = True
-            betas.append(beta)
-            break
-        betas.append(beta)
-        previous = basis[j]
-        basis.append(_scale(1.0 / beta, w))
+    basis, alphas, betas, breakdown = _lanczos_recurrence(
+        counted, q, k_max, reorthogonalize, tol
+    )
     k = len(alphas)
     tridiagonal = tuple(
         tuple(
@@ -1283,6 +1368,268 @@ def hutchinson_trace(
     else:
         error = math.nan
     return TraceEstimate(mean, error, count, tuple(samples), counted.counts)
+
+
+@dataclass(frozen=True, slots=True)
+class LogDetEstimate:
+    """Stochastic Lanczos quadrature estimate of ``log det(M)``.
+
+    Attributes:
+        estimate: Mean over the probes of ``n sum_i w_i log(theta_i)``, where
+            ``theta_i`` are the Ritz values of one probe and ``w_i`` the
+            squared first components of the tridiagonal eigenvectors.
+        standard_error: Sample standard deviation of the per-probe values
+            divided by ``sqrt(s)`` (``nan`` for one probe). It measures the
+            probe sampling only, not the quadrature truncation.
+        probes: Number ``s`` of Rademacher probes.
+        steps: Lanczos steps ``m`` requested per probe.
+        samples: The per-probe values.
+        truncation_indicator: ``|estimate(m) - estimate(m // 2)|`` on the same
+            probes and the same Lanczos runs (``nan`` for ``m = 1``). It is a
+            diagnostic of the quadrature truncation, NOT a bound: a flat
+            sequence can precede a change.
+        half_steps: The step count ``m // 2`` of the comparison.
+        half_step_estimate: Estimate from ``m // 2`` steps on the same probes.
+        min_ritz_value: Smallest Ritz value over all probes (positive).
+        steps_used: Steps actually taken per probe; fewer than ``m`` after an
+            invariant subspace (then that probe's quadrature is exact).
+        counts: Operator applications (one forward product per step).
+
+    References:
+        [EQ-LINALG-KRY-010], [REF-LANCZOS-1950], [REF-HUTCHINSON-1989].
+
+    """
+
+    estimate: float
+    standard_error: float
+    probes: int
+    steps: int
+    samples: Vector
+    truncation_indicator: float
+    half_steps: int
+    half_step_estimate: float
+    min_ritz_value: float
+    steps_used: tuple[int, ...]
+    counts: OperatorCounts
+
+
+def _tridiagonal_quadrature(
+    diagonal: Sequence[float], off_diagonal: Sequence[float]
+) -> tuple[list[float], list[float]]:
+    """Return the nodes and weights of the Gauss rule of a Jacobi matrix.
+
+    Implicit QL iteration on the symmetric tridiagonal matrix with the
+    eigenvector matrix accumulated only in its first row, which costs
+    ``O(k^2)``. The nodes are the eigenvalues; the weights are the squared
+    first components of the unit eigenvectors, which sum to one.
+
+    Args:
+        diagonal: Diagonal ``alpha_1..alpha_k``.
+        off_diagonal: Off-diagonal ``beta_1..beta_(k-1)``.
+
+    Returns:
+        ``(nodes, weights)`` in no particular order.
+
+    Raises:
+        ValueError: If the iteration does not converge in 60 sweeps per
+            eigenvalue.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 8.3], [EQ-LINALG-KRY-010].
+
+    """
+    size = len(diagonal)
+    d = list(diagonal)
+    e = [*off_diagonal, 0.0]
+    z = [1.0] + [0.0] * (size - 1)
+    epsilon = 2.220446049250313e-16
+    for index in range(size):
+        sweeps = 0
+        while True:
+            end = index
+            while end < size - 1:
+                spread = abs(d[end]) + abs(d[end + 1])
+                if abs(e[end]) <= epsilon * spread:
+                    break
+                end += 1
+            if end == index:
+                break
+            sweeps += 1
+            if sweeps > 60:
+                raise ValueError("tridiagonal eigenvalue iteration did not converge")
+            g = (d[index + 1] - d[index]) / (2.0 * e[index])
+            r = math.hypot(g, 1.0)
+            g = d[end] - d[index] + e[index] / (g + math.copysign(r, g))
+            s = c = 1.0
+            p = 0.0
+            i = end - 1
+            underflow = False
+            while i >= index:
+                f = s * e[i]
+                b = c * e[i]
+                r = math.hypot(f, g)
+                e[i + 1] = r
+                if r == 0.0:
+                    d[i + 1] -= p
+                    e[end] = 0.0
+                    underflow = True
+                    break
+                s = f / r
+                c = g / r
+                g = d[i + 1] - p
+                r = (d[i] - g) * s + 2.0 * c * b
+                p = s * r
+                d[i + 1] = g + p
+                g = c * r - b
+                f = z[i + 1]
+                z[i + 1] = s * z[i] + c * f
+                z[i] = c * z[i] - s * f
+                i -= 1
+            if underflow:
+                continue
+            d[index] -= p
+            e[index] = g
+            e[end] = 0.0
+    return d, [value * value for value in z]
+
+
+def stochastic_lanczos_logdet(
+    operator: LinearOperator,
+    *,
+    probes: int = 30,
+    steps: int | None = None,
+    seed: int | RandomStream | None = 0,
+    reorthogonalize: bool = True,
+    breakdown_tolerance: float = 1e-12,
+) -> LogDetEstimate:
+    """Estimate ``log det(M)`` of an SPD operator by Lanczos quadrature.
+
+    ``log det(M) = tr(log M) = E[z' log(M) z]`` for Rademacher ``z``. For
+    each probe, ``m`` Lanczos steps from ``z / sqrt(n)`` give a tridiagonal
+    ``T_m`` and the Gauss rule ``z' log(M) z ~ n e_1' log(T_m) e_1 = n sum_i
+    w_i log(theta_i)`` with the eigenpairs ``(theta_i, s_i)`` of ``T_m`` and
+    ``w_i = (e_1's_i)^2`` [EQ-LINALG-KRY-010]. The estimator is unbiased up to
+    the quadrature truncation; the standard error covers the probe sampling
+    only. The truncation is reported separately as the change between ``m``
+    and ``m // 2`` steps on the same Lanczos runs (``truncation_indicator``);
+    it is a diagnostic, not a bound, and it is large when ``M`` is
+    ill-conditioned and ``m`` is small. Probe ``k`` is drawn from the stream
+    child ``("slq", k)``, so a run with ``s`` probes is the prefix of a run
+    with more probes for the same seed.
+
+    Non-SPD input is refused: a Ritz value that is not positive, or below
+    ``n * 2.2e-16`` times the largest Ritz value (numerically singular), or a
+    non-finite recurrence coefficient, raises. The check can only see the
+    Krylov space of the probes, so it is a detection and not a certificate of
+    positive definiteness. A Lanczos breakdown (invariant subspace) is not an
+    error: the quadrature of that probe is then exact.
+
+    Args:
+        operator: Square symmetric positive-definite operator ``M`` (symmetry
+            is assumed, not checked).
+        probes: Positive number of probes ``s``.
+        steps: Lanczos steps ``m`` per probe, at most ``n`` (default
+            ``min(30, n)``).
+        seed: Seed or stream fixing the probes.
+        reorthogonalize: Full reorthogonalization against the stored basis
+            (``O(m n)`` memory, ``O(m^2 n)`` time per probe).
+        breakdown_tolerance: Relative threshold on ``beta`` for an invariant
+            subspace.
+
+    Returns:
+        :class:`LogDetEstimate`.
+
+    Raises:
+        TypeError: If ``probes`` or ``steps`` is not an integer.
+        ValueError: If the operator is not square, ``steps`` exceeds the
+            dimension, or the operator is detected as not positive definite.
+
+    References:
+        [EQ-LINALG-KRY-010], [EQ-LINALG-KRY-002], [EQ-LINALG-KRY-003],
+        [REF-LANCZOS-1950], [REF-HUTCHINSON-1989].
+
+    """
+    counted = CountingOperator(require_operator(operator))
+    n = counted.shape[0]
+    if counted.shape[1] != n:
+        raise ValueError("stochastic_lanczos_logdet needs a square operator")
+    count = _require_positive_int(probes, "probes")
+    m = min(30, n) if steps is None else _require_positive_int(steps, "steps")
+    if m > n:
+        raise ValueError("steps must not exceed the dimension")
+    tol = _require_tolerance(breakdown_tolerance, "breakdown_tolerance")
+    half = m // 2
+    stream = resolve_stream(seed)
+    full: list[float] = []
+    reduced: list[float] = []
+    used: list[int] = []
+    smallest = math.inf
+    inverse_root = 1.0 / math.sqrt(n)
+    for k in range(count):
+        generator = stream.child("slq", k).generator()
+        start = [
+            inverse_root if generator.random() < 0.5 else -inverse_root
+            for _ in range(n)
+        ]
+        _, alphas, betas, _ = _lanczos_recurrence(
+            counted, start, m, reorthogonalize, tol
+        )
+        size = len(alphas)
+        if not all(math.isfinite(value) for value in (*alphas, *betas)):
+            raise ValueError(
+                f"non-finite Lanczos coefficient in probe {k}: operator is not usable"
+            )
+        nodes, weights = _tridiagonal_quadrature(alphas, betas[: size - 1])
+        low = min(nodes)
+        floor = n * 2.220446049250313e-16 * max(nodes)
+        if low <= 0.0 or low < floor:
+            raise ValueError(
+                "operator is not positive definite: smallest Ritz value "
+                f"{low!r} in probe {k} after {size} steps"
+            )
+        smallest = min(smallest, low)
+        full.append(
+            n * math.fsum(w * math.log(t) for t, w in zip(nodes, weights, strict=True))
+        )
+        if half >= 1:
+            if size <= half:
+                reduced.append(full[-1])
+            else:
+                nodes_h, weights_h = _tridiagonal_quadrature(
+                    alphas[:half], betas[: half - 1]
+                )
+                reduced.append(
+                    n
+                    * math.fsum(
+                        w * math.log(t) for t, w in zip(nodes_h, weights_h, strict=True)
+                    )
+                )
+        used.append(size)
+    mean = math.fsum(full) / count
+    if count > 1:
+        variance = math.fsum((value - mean) ** 2 for value in full) / (count - 1)
+        error = math.sqrt(variance / count)
+    else:
+        error = math.nan
+    if half >= 1:
+        half_mean = math.fsum(reduced) / count
+        indicator = abs(mean - half_mean)
+    else:
+        half_mean = math.nan
+        indicator = math.nan
+    return LogDetEstimate(
+        estimate=mean,
+        standard_error=error,
+        probes=count,
+        steps=m,
+        samples=tuple(full),
+        truncation_indicator=indicator,
+        half_steps=half,
+        half_step_estimate=half_mean,
+        min_ritz_value=smallest,
+        steps_used=tuple(used),
+        counts=counted.counts,
+    )
 
 
 @dataclass(frozen=True, slots=True)

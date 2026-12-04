@@ -1,0 +1,896 @@
+{
+  "partition": "validation",
+  "scale": 1.0,
+  "protocol_sha256": "a63170551aa0b04091e45e56dae30d8257a47b3ff701147270d2aa0e0d96d794",
+  "finished_utc": "2026-12-04T05:34:00+00:00",
+  "environment": {
+    "python": "3.12.1",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel"
+  },
+  "cases": [
+    {
+      "case": "diag-10",
+      "estimator": "hutchinson",
+      "family": "diag",
+      "n": 10,
+      "exact": 55.0,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": null,
+      "wall_time_s": 0.7626620999653824
+    },
+    {
+      "case": "diag-10",
+      "estimator": "slq",
+      "family": "diag",
+      "n": 10,
+      "exact": 15.104412573075516,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 5.329070518200751e-15,
+          "mean_error": -5.329070518200751e-15,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 5.329070518200751e-15,
+          "mean_error": -5.329070518200751e-15,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9904877056657034,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 5.329070518200751e-15,
+          "mean_error": -5.329070518200751e-15,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": 0.0,
+      "wall_time_s": 10.670662400021683,
+      "mean_truncation_indicator": 0.003384674361010198,
+      "mean_abs_error_at_max_probes": 5.329070518200751e-15
+    },
+    {
+      "case": "diag-100",
+      "estimator": "hutchinson",
+      "family": "diag",
+      "n": 100,
+      "exact": 550.0,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": null,
+      "wall_time_s": 1.0386928000370972
+    },
+    {
+      "case": "diag-100",
+      "estimator": "slq",
+      "family": "diag",
+      "n": 100,
+      "exact": 155.42883667402472,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.4551915228366852e-11,
+          "mean_error": 1.4551915228366852e-11,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.4551915228366852e-11,
+          "mean_error": 1.4551915228366852e-11,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.9811546736227335,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.4551915228366852e-11,
+          "mean_error": 1.4551915228366852e-11,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": 0.0,
+      "wall_time_s": 30.255522300023586,
+      "mean_truncation_indicator": 1.535460268087263e-05,
+      "mean_abs_error_at_max_probes": 1.4551915228366852e-11
+    },
+    {
+      "case": "diag-1000",
+      "estimator": "hutchinson",
+      "family": "diag",
+      "n": 1000,
+      "exact": 5500.0,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.0,
+          "mean_error": 0.0,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": null,
+      "wall_time_s": 1.8894593000295572
+    },
+    {
+      "case": "diag-1000",
+      "estimator": "slq",
+      "family": "diag",
+      "n": 1000,
+      "exact": 1558.0200700962412,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.2664713722188026e-10,
+          "mean_error": 1.2664713722188026e-10,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 16,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.2664713722188026e-10,
+          "mean_error": 1.2664713722188026e-10,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        },
+        {
+          "probes": 64,
+          "coverage": 1.0,
+          "coverage_wilson_lower": 0.93982814785791,
+          "coverage_wilson_upper": 1.0,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.2664713722188026e-10,
+          "mean_error": 1.2664713722188026e-10,
+          "empirical_sd": 0.0,
+          "mean_reported_se": 0.0,
+          "calibration": null
+        }
+      ],
+      "rmse_slope_vs_log_probes": 0.0,
+      "wall_time_s": 53.60232589999214,
+      "mean_truncation_indicator": 0.00012065961186635832,
+      "mean_abs_error_at_max_probes": 1.2664713722188026e-10
+    },
+    {
+      "case": "lap-10",
+      "estimator": "hutchinson",
+      "family": "lap",
+      "n": 10,
+      "exact": 20.0,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.8575,
+          "coverage_wilson_lower": 0.8198370240936099,
+          "coverage_wilson_upper": 0.8883616854573682,
+          "verdict": "below 0.95",
+          "rmse": 3.1336879231984796,
+          "mean_error": 0.19,
+          "empirical_sd": 3.1318398829811813,
+          "mean_reported_se": 2.7334819455717434,
+          "calibration": 0.8728038621724674
+        },
+        {
+          "probes": 16,
+          "coverage": 0.9475,
+          "coverage_wilson_lower": 0.921078024928725,
+          "coverage_wilson_upper": 0.9654084716420795,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.4523687548277813,
+          "mean_error": 0.14375,
+          "empirical_sd": 1.4470472701349504,
+          "mean_reported_se": 1.4843953681601678,
+          "calibration": 1.0258098673042895
+        },
+        {
+          "probes": 64,
+          "coverage": 0.955,
+          "coverage_wilson_lower": 0.9299952708096761,
+          "coverage_wilson_upper": 0.971348541346114,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.7328907873960485,
+          "mean_error": 0.010625,
+          "empirical_sd": 0.7337315043161668,
+          "mean_reported_se": 0.7485127258608593,
+          "calibration": 1.020145273111134
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5240478444304901,
+      "wall_time_s": 1.0338307000347413
+    },
+    {
+      "case": "lap-10",
+      "estimator": "slq",
+      "family": "lap",
+      "n": 10,
+      "exact": 2.3978952727983707,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.855,
+          "coverage_wilson_lower": 0.8171167606818923,
+          "coverage_wilson_upper": 0.8861295103407572,
+          "verdict": "below 0.95",
+          "rmse": 2.609031969015317,
+          "mean_error": 0.10169498718005271,
+          "empirical_sd": 2.6103142139722486,
+          "mean_reported_se": 2.3570257318977896,
+          "calibration": 0.9029662863119391
+        },
+        {
+          "probes": 16,
+          "coverage": 0.935,
+          "coverage_wilson_lower": 0.9064647858253625,
+          "coverage_wilson_upper": 0.9552595181037997,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.3028382995386751,
+          "mean_error": 0.05035545020162197,
+          "empirical_sd": 1.303495190885441,
+          "mean_reported_se": 1.288316874847329,
+          "calibration": 0.9883556792965215
+        },
+        {
+          "probes": 64,
+          "coverage": 0.9525,
+          "coverage_wilson_lower": 0.9270084505901734,
+          "coverage_wilson_upper": 0.9693829230372881,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.6379692424340214,
+          "mean_error": 0.029815192318284726,
+          "empirical_sd": 0.6380702490365985,
+          "mean_reported_se": 0.6575766306911908,
+          "calibration": 1.030570899809299
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5079889614684363,
+      "wall_time_s": 11.165393900009803,
+      "mean_truncation_indicator": 0.07207959219194346,
+      "mean_abs_error_at_max_probes": 0.5000069407927515
+    },
+    {
+      "case": "lap-100",
+      "estimator": "hutchinson",
+      "family": "lap",
+      "n": 100,
+      "exact": 200.0,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.875,
+          "coverage_wilson_lower": 0.8219857499741765,
+          "coverage_wilson_upper": 0.9138802552428735,
+          "verdict": "below 0.95",
+          "rmse": 10.03917327273516,
+          "mean_error": -0.265,
+          "empirical_sd": 10.060858780292312,
+          "mean_reported_se": 8.94236969346409,
+          "calibration": 0.8888276725423111
+        },
+        {
+          "probes": 16,
+          "coverage": 0.95,
+          "coverage_wilson_lower": 0.9104218518612239,
+          "coverage_wilson_upper": 0.972617354399236,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 5.083152319181474,
+          "mean_error": -0.56125,
+          "empirical_sd": 5.064750182343423,
+          "mean_reported_se": 4.858398886420421,
+          "calibration": 0.95925735949576
+        },
+        {
+          "probes": 64,
+          "coverage": 0.95,
+          "coverage_wilson_lower": 0.9104218518612239,
+          "coverage_wilson_upper": 0.972617354399236,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 2.47696418272449,
+          "mean_error": -0.07125,
+          "empirical_sd": 2.482152372842983,
+          "mean_reported_se": 2.477764170953119,
+          "calibration": 0.9982320981024876
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5047488889475736,
+      "wall_time_s": 1.2309786999830976
+    },
+    {
+      "case": "lap-100",
+      "estimator": "slq",
+      "family": "lap",
+      "n": 100,
+      "exact": 4.61512051684126,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.85,
+          "coverage_wilson_lower": 0.7939442071583334,
+          "coverage_wilson_upper": 0.89286406437758,
+          "verdict": "below 0.95",
+          "rmse": 11.546347162318654,
+          "mean_error": 0.15070988599208046,
+          "empirical_sd": 11.574335641876049,
+          "mean_reported_se": 10.668478126824052,
+          "calibration": 0.9217356794307402
+        },
+        {
+          "probes": 16,
+          "coverage": 0.915,
+          "coverage_wilson_lower": 0.8681041292843443,
+          "coverage_wilson_upper": 0.9462542498225244,
+          "verdict": "below 0.95",
+          "rmse": 5.651997378948047,
+          "mean_error": 0.5139601581074933,
+          "empirical_sd": 5.642705018619125,
+          "mean_reported_se": 5.6165767606178125,
+          "calibration": 0.9953695509662303
+        },
+        {
+          "probes": 64,
+          "coverage": 0.915,
+          "coverage_wilson_lower": 0.8681041292843443,
+          "coverage_wilson_upper": 0.9462542498225244,
+          "verdict": "below 0.95",
+          "rmse": 3.0337732192190345,
+          "mean_error": 0.5073913230362748,
+          "empirical_sd": 2.998548055838691,
+          "mean_reported_se": 2.8599870925277293,
+          "calibration": 0.9537906477632868
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.4820628395249432,
+      "wall_time_s": 31.406277399975806,
+      "mean_truncation_indicator": 2.7534065463958832,
+      "mean_abs_error_at_max_probes": 2.321450843235586
+    },
+    {
+      "case": "lap-1000",
+      "estimator": "hutchinson",
+      "family": "lap",
+      "n": 1000,
+      "exact": 2000.0,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.8166666666666667,
+          "coverage_wilson_lower": 0.7008024625353195,
+          "coverage_wilson_upper": 0.8944220311080235,
+          "verdict": "below 0.95",
+          "rmse": 33.66402629910253,
+          "mean_error": 3.3,
+          "empirical_sd": 33.78461188174285,
+          "mean_reported_se": 28.491907840982535,
+          "calibration": 0.8433398004012448
+        },
+        {
+          "probes": 16,
+          "coverage": 0.9166666666666666,
+          "coverage_wilson_lower": 0.8193105798166558,
+          "coverage_wilson_upper": 0.9638795433982692,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 18.459612446274885,
+          "mean_error": 1.5041666666666667,
+          "empirical_sd": 18.55348953350977,
+          "mean_reported_se": 15.868727843881794,
+          "calibration": 0.8552961325803978
+        },
+        {
+          "probes": 64,
+          "coverage": 0.9666666666666667,
+          "coverage_wilson_lower": 0.886362257256914,
+          "coverage_wilson_upper": 0.9908106807438021,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 7.770386492961595,
+          "mean_error": 0.027083333333333334,
+          "empirical_sd": 7.835912939990295,
+          "mean_reported_se": 7.920633865943461,
+          "calibration": 1.0108118768804584
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.52878736818836,
+      "wall_time_s": 2.9321479000500403
+    },
+    {
+      "case": "lap-1000",
+      "estimator": "slq",
+      "family": "lap",
+      "n": 1000,
+      "exact": 6.90875477931522,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.75,
+          "coverage_wilson_lower": 0.6276792992295219,
+          "coverage_wilson_upper": 0.8422347746994332,
+          "verdict": "below 0.95",
+          "rmse": 43.1307562604053,
+          "mean_error": 28.961977146815794,
+          "empirical_sd": 32.23009461128975,
+          "mean_reported_se": 35.06910595836699,
+          "calibration": 1.0880857279917129
+        },
+        {
+          "probes": 16,
+          "coverage": 0.5666666666666667,
+          "coverage_wilson_lower": 0.44103438776125564,
+          "coverage_wilson_upper": 0.6842760319531322,
+          "verdict": "below 0.95",
+          "rmse": 36.08640395243506,
+          "mean_error": 31.01049054942571,
+          "empirical_sd": 18.61049529215403,
+          "mean_reported_se": 17.993696080867718,
+          "calibration": 0.9668574531948997
+        },
+        {
+          "probes": 64,
+          "coverage": 0.08333333333333333,
+          "coverage_wilson_lower": 0.03612045660173077,
+          "coverage_wilson_upper": 0.18068942018334405,
+          "verdict": "below 0.95",
+          "rmse": 31.540636286688365,
+          "mean_error": 30.09034347641343,
+          "empirical_sd": 9.534040716312155,
+          "mean_reported_se": 9.228320425826556,
+          "calibration": 0.9679338174041432
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.11287631199852537,
+      "wall_time_s": 67.25383969995892,
+      "mean_truncation_indicator": 34.143227391299305,
+      "mean_abs_error_at_max_probes": 30.09034347641343
+    },
+    {
+      "case": "lowrank-10",
+      "estimator": "hutchinson",
+      "family": "lowrank",
+      "n": 10,
+      "exact": 27.0,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.7925,
+          "coverage_wilson_lower": 0.7500694660392275,
+          "coverage_wilson_upper": 0.829365841775209,
+          "verdict": "below 0.95",
+          "rmse": 6.5600513347959,
+          "mean_error": -0.3227273039773404,
+          "empirical_sd": 6.560313627384677,
+          "mean_reported_se": 5.733182328245631,
+          "calibration": 0.8739189395326532
+        },
+        {
+          "probes": 16,
+          "coverage": 0.895,
+          "coverage_wilson_lower": 0.8611090149132419,
+          "coverage_wilson_upper": 0.921376272562664,
+          "verdict": "below 0.95",
+          "rmse": 3.377589248752649,
+          "mean_error": -0.19634353396367898,
+          "empirical_sd": 3.376100336730132,
+          "mean_reported_se": 3.2544434761149095,
+          "calibration": 0.9639652710283335
+        },
+        {
+          "probes": 64,
+          "coverage": 0.9425,
+          "coverage_wilson_lower": 0.9151991622718807,
+          "coverage_wilson_upper": 0.9613824572422669,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.6705938328957275,
+          "mean_error": 0.016041658729905883,
+          "empirical_sd": 1.6726088816192533,
+          "mean_reported_se": 1.6807421810341763,
+          "calibration": 1.0048626427279574
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.4933365217846905,
+      "wall_time_s": 1.4218992999522015
+    },
+    {
+      "case": "lowrank-10",
+      "estimator": "slq",
+      "family": "lowrank",
+      "n": 10,
+      "exact": 5.288267030694535,
+      "replicates": 400,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.84,
+          "coverage_wilson_lower": 0.8008643954521164,
+          "coverage_wilson_upper": 0.8726672444005619,
+          "verdict": "below 0.95",
+          "rmse": 1.905912778853214,
+          "mean_error": 0.038189363687903044,
+          "empirical_sd": 1.9079165224765313,
+          "mean_reported_se": 1.6578686395088298,
+          "calibration": 0.8689419164717269
+        },
+        {
+          "probes": 16,
+          "coverage": 0.9225,
+          "coverage_wilson_lower": 0.892095045964364,
+          "coverage_wilson_upper": 0.9448670653231555,
+          "verdict": "below 0.95",
+          "rmse": 0.9459077494788911,
+          "mean_error": 0.06935275031387327,
+          "empirical_sd": 0.9445433138440189,
+          "mean_reported_se": 0.917559454199711,
+          "calibration": 0.9714318451585969
+        },
+        {
+          "probes": 64,
+          "coverage": 0.965,
+          "coverage_wilson_lower": 0.9421148604670819,
+          "coverage_wilson_upper": 0.9790387058020222,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.4361223465804032,
+          "mean_error": 0.0010526183238280472,
+          "empirical_sd": 0.436667251924988,
+          "mean_reported_se": 0.4619458756742156,
+          "calibration": 1.0578899004626297
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.531919319505327,
+      "wall_time_s": 4.33645380003145,
+      "mean_truncation_indicator": 0.0,
+      "mean_abs_error_at_max_probes": 0.35388376947056094
+    },
+    {
+      "case": "lowrank-100",
+      "estimator": "hutchinson",
+      "family": "lowrank",
+      "n": 100,
+      "exact": 117.0,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.82,
+          "coverage_wilson_lower": 0.7608852497127511,
+          "coverage_wilson_upper": 0.8670537414057983,
+          "verdict": "below 0.95",
+          "rmse": 7.485516159872797,
+          "mean_error": 0.6906676985892497,
+          "empirical_sd": 7.472289196694505,
+          "mean_reported_se": 7.135628866030796,
+          "calibration": 0.9549454896884028
+        },
+        {
+          "probes": 16,
+          "coverage": 0.91,
+          "coverage_wilson_lower": 0.8622342812328346,
+          "coverage_wilson_upper": 0.9423125511378069,
+          "verdict": "below 0.95",
+          "rmse": 3.71504329761307,
+          "mean_error": 0.012061405457862905,
+          "empirical_sd": 3.7243462514435177,
+          "mean_reported_se": 3.7665724109627066,
+          "calibration": 1.011337871580233
+        },
+        {
+          "probes": 64,
+          "coverage": 0.965,
+          "coverage_wilson_lower": 0.9295293884777092,
+          "coverage_wilson_upper": 0.9829444579914328,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.926287138577099,
+          "mean_error": 0.13072738278041754,
+          "empirical_sd": 1.9266688234919902,
+          "mean_reported_se": 1.9657102214093336,
+          "calibration": 1.020263678656814
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.489569757002516,
+      "wall_time_s": 1.7559558999491856
+    },
+    {
+      "case": "lowrank-100",
+      "estimator": "slq",
+      "family": "lowrank",
+      "n": 100,
+      "exact": 5.288267030694535,
+      "replicates": 200,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.775,
+          "coverage_wilson_lower": 0.7122587676433947,
+          "coverage_wilson_upper": 0.8273763028491088,
+          "verdict": "below 0.95",
+          "rmse": 2.3504672675912555,
+          "mean_error": 0.07717140476174544,
+          "empirical_sd": 2.3550951821294714,
+          "mean_reported_se": 1.8865194325071093,
+          "calibration": 0.8010374471580053
+        },
+        {
+          "probes": 16,
+          "coverage": 0.9,
+          "coverage_wilson_lower": 0.8505941875672827,
+          "coverage_wilson_upper": 0.934329551330904,
+          "verdict": "below 0.95",
+          "rmse": 1.1336711031727928,
+          "mean_error": -0.05139712601177048,
+          "empirical_sd": 1.1353473360492454,
+          "mean_reported_se": 1.0527520488496709,
+          "calibration": 0.927251084688332
+        },
+        {
+          "probes": 64,
+          "coverage": 0.935,
+          "coverage_wilson_lower": 0.8919809207009312,
+          "coverage_wilson_upper": 0.961623645350847,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.5271046344145417,
+          "mean_error": -0.033727297817712075,
+          "empirical_sd": 0.5273445042226879,
+          "mean_reported_se": 0.5452404691760024,
+          "calibration": 1.033936003523339
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5391965770272109,
+      "wall_time_s": 8.26220400002785,
+      "mean_truncation_indicator": 4.440892098500626e-18,
+      "mean_abs_error_at_max_probes": 0.4125398816189977
+    },
+    {
+      "case": "lowrank-1000",
+      "estimator": "hutchinson",
+      "family": "lowrank",
+      "n": 1000,
+      "exact": 1017.0,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.6833333333333333,
+          "coverage_wilson_lower": 0.5576623297382323,
+          "coverage_wilson_upper": 0.7869413244763347,
+          "verdict": "below 0.95",
+          "rmse": 8.504467555789576,
+          "mean_error": -0.7426852518178351,
+          "empirical_sd": 8.543471311973748,
+          "mean_reported_se": 6.125556800283865,
+          "calibration": 0.7169868753113088
+        },
+        {
+          "probes": 16,
+          "coverage": 0.85,
+          "coverage_wilson_lower": 0.7388541093022145,
+          "coverage_wilson_upper": 0.9190255941983225,
+          "verdict": "below 0.95",
+          "rmse": 4.203474212452899,
+          "mean_error": -0.34675137730337346,
+          "empirical_sd": 4.224499842475957,
+          "mean_reported_se": 3.8003158996827286,
+          "calibration": 0.8995895470208808
+        },
+        {
+          "probes": 64,
+          "coverage": 0.8666666666666667,
+          "coverage_wilson_lower": 0.7583484032350039,
+          "coverage_wilson_upper": 0.9308589051941303,
+          "verdict": "below 0.95",
+          "rmse": 2.0406698493650244,
+          "mean_error": -0.5878175811238994,
+          "empirical_sd": 1.9706672513873644,
+          "mean_reported_se": 1.8829826178886069,
+          "calibration": 0.95550510445788
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5147945302089332,
+      "wall_time_s": 4.606030700029805
+    },
+    {
+      "case": "lowrank-1000",
+      "estimator": "slq",
+      "family": "lowrank",
+      "n": 1000,
+      "exact": 5.288267030694535,
+      "replicates": 60,
+      "by_probes": [
+        {
+          "probes": 4,
+          "coverage": 0.9,
+          "coverage_wilson_lower": 0.7985053527602123,
+          "coverage_wilson_upper": 0.9533571655261158,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 2.3775781269258878,
+          "mean_error": 0.16024191774148008,
+          "empirical_sd": 2.3921907435076477,
+          "mean_reported_se": 2.068106149854351,
+          "calibration": 0.8645239329126011
+        },
+        {
+          "probes": 16,
+          "coverage": 0.9166666666666666,
+          "coverage_wilson_lower": 0.8193105798166558,
+          "coverage_wilson_upper": 0.9638795433982692,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 1.3106276743143952,
+          "mean_error": 0.316408606090872,
+          "empirical_sd": 1.2825942307221543,
+          "mean_reported_se": 1.1784393777646187,
+          "calibration": 0.9187936055981696
+        },
+        {
+          "probes": 64,
+          "coverage": 0.9666666666666667,
+          "coverage_wilson_lower": 0.886362257256914,
+          "coverage_wilson_upper": 0.9908106807438021,
+          "verdict": "consistent with >= 0.95",
+          "rmse": 0.5458758665578212,
+          "mean_error": 0.09334701041444811,
+          "empirical_sd": 0.5423740631800571,
+          "mean_reported_se": 0.5661542752061518,
+          "calibration": 1.0438446703860913
+        }
+      ],
+      "rmse_slope_vs_log_probes": -0.5307119818254493,
+      "wall_time_s": 21.131397099990863,
+      "mean_truncation_indicator": 1.0362081563168128e-16,
+      "mean_abs_error_at_max_probes": 0.44528464566046944
+    }
+  ]
+}
