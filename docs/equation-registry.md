@@ -32889,6 +32889,33 @@ are the eigenvalues of `J` and a rigid body requires `I_a + I_b >= I_c`.
   `inverse.inertia_identification.angular_momentum`.
 - Source: [REF-MARKLEY-CRASSIDIS-2014].
 
+### EQ-INV-REDUCED-001 — Reduced gradient of a state-constrained goal by one adjoint solve
+
+`J(m) = Q(u(m), m)` with `R(u(m), m) = 0`. Differentiating the state equation gives the tangent `R_u du = -R_m dm`; the adjoint `p` solves `R_u' p = -Q_u`, and `dJ/dm = Q_m + R_m' p`, so `dJ[dm] = Q_u' du + Q_m' dm = (Q_m + R_m' p)' dm`.
+
+- Domain: `R` and `Q` continuously differentiable near the solution, `R_u` nonsingular there. `R` is the discrete residual that is actually solved: its Jacobians include the boundary treatment, the quadrature weights and the ordering, so `p` is the exact adjoint of the discrete problem, not a discretization of a continuous adjoint equation, and the two can differ. A gradient with respect to a mass-matrix metric `M` is `M^-1 g`, not `g`.
+- Meaning: one state solve and one adjoint solve give the whole gradient for any number of parameters. The sign convention is `p = -lambda` of the convention `R_u' lambda = Q_u`, `dJ/dm = Q_m - R_m' lambda`; it is not the Lagrangian multiplier of `L = Q + lambda' R` without that mapping. Both residuals (`|R(u, m)|` and `|R_u' p + Q_u|`) are recomputed from the products with `R_u`, not from the solver, and an inexact solve changes the gradient without a bound that the code could state (it needs a stability constant of `R_u`).
+- Code: `inverse.reduced_functional.ReducedFunctional`, `inverse.reduced_functional.ReducedGradient`, `inverse.reduced_functional.ResidualModel`, `inverse.reduced_functional.StateObjective`, `inverse.reduced_functional.affine_residual_model`, `inverse.reduced_functional.misfit_objective`, `inverse.reduced_functional.ForwardMapFunctional`, `inverse.reduced_functional.Rk4ReducedFunctional`.
+- Source: derived here (ADR-0423; the three lines above are the chain rule); the adjoint method is classical, not read in this work ([REF-GRIEWANK-WALTHER-2008] Chapter 3 for reverse accumulation of a fixed program, [REF-KAIPIO-SOMERSALO-2007] for the least-squares goal).
+
+### EQ-INV-REDUCED-002 — Acceptance of a state solve and the cache key
+
+A state `u` returned for `m` is accepted when `|R(u, m)|_inf <= tol |R(u_0, m)|_inf` (or the residual is exactly zero) with `u_0` the fixed starting guess; the residual is recomputed from the returned state. A cached state or gradient is reused only for an equal parameter vector and an equal model version.
+
+- Domain: finite `m`; `tol` in `(0, 1)`; the built-in Newton iteration `u <- u - t R_u^-1 R` halves `t` until `|R|_inf` falls by at least the factor `1 - 1e-4 t`.
+- Meaning: the starting guess does not depend on earlier calls, so a result does not depend on the order of requests; an unconverged, singular or non-finite state is reported (`max_iterations`, `stagnation`, `singular`, `nonfinite`) and raises when a value or gradient is requested, and an unknown status of a user solver never counts as converged. The cache holds one entry. It cannot see a change behind the callbacks (a mesh, a coefficient): the model version or `invalidate` must be used.
+- Code: `inverse.reduced_functional.StateSolveResult`, `inverse.reduced_functional.StateSolveError`, `inverse.reduced_functional.ReducedFunctional.state`, `inverse.reduced_functional.ReducedFunctionalCounts`.
+- Source: derived here (ADR-0423); a damped Newton iteration is classical, not read in this work.
+
+### EQ-INV-REDUCED-003 — Second-order Taylor remainder test of a reduced gradient
+
+`R1(h) = |J(m + h dm) - J(m) - h g'dm| = O(h^2)` for a smooth `J` and the true gradient `g`, while `R0(h) = |J(m + h dm) - J(m)| = O(h)`; a wrong gradient leaves `R1(h) = |h (g_true - g)'dm| + O(h^2)`, of order one in `h`.
+
+- Domain: steps `h_j = h_0 2^-j` above the rounding floor `64 eps (|J_h| + |J| + h |g'dm|)`; a goal that is affine along `dm` has `R1 = 0` and is reported as exact. The slope `log2(R1(h_j) / R1(h_(j+1)))` is tested against two within a stated tolerance and the longest run of consecutive steps that satisfies it is reported as the window.
+- Meaning: a pass in a window is evidence for the gradient along one direction, not a proof; a gradient that is wrong only orthogonally to `dm` passes, so several directions are needed.
+- Code: `inverse.reduced_functional.taylor_test`, `inverse.reduced_functional.TaylorTestResult`.
+- Source: derived here (ADR-0423); the Taylor remainder test is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
+
 ### EQ-SUR-GPANOM-001 — One-step-ahead predictive law and standardized residual
 
 `mu_t = m + k_*' (K + N)^-1 (y - m)`, `sigma_f,t^2 = k(t, t) - k_*' (K + N)^-1 k_*`, `s_t^2 = sigma_f,t^2 + sigma_n^2`, `z_t = (y_t - mu_t) / s_t`, with `k(t, t') = sigma_a^2 phi(|t - t'| / ell_a) + sigma_p^2 exp(-2 sin^2(pi |t - t'| / P) / ell_p^2)`; `K` is `k` on the window times, `N` the diagonal of per-sample noise variances, `k_*` the covariances to the query time.
