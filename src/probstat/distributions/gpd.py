@@ -342,7 +342,7 @@ class GeneralizedPareto(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` as the logarithm of ``y = log1p(xi z)/xi``.
 
-        Used where ``cdf`` is below ``1e-280``. Then ``F = 1 - exp(-y) = y``
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. Then ``F = 1 - exp(-y) = y``
         to double precision, and ``log y = log|log1p(xi z)| - log|xi|``,
         which stays exact when the shape is huge (``xi z`` not small). When
         ``xi z`` is below ``1e-300`` in size (or ``xi = 0``) ``y = z`` and the
@@ -352,7 +352,7 @@ class GeneralizedPareto(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.

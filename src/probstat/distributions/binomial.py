@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import (
@@ -224,13 +225,13 @@ class Binomial(DiscreteDistribution):
         """Return ``log F(x)`` from the incomplete function of the identity below.
 
         ``F(k) = I_(1-p)(n-k, k+1)``, the regularized incomplete beta function.
-        Used where ``cdf`` is below ``1e-280``. If the
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. If the
         routine does not converge or the point is not in the tail it
         handles, the old value ``safe_log(value)`` is returned.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` below the support.
@@ -246,20 +247,24 @@ class Binomial(DiscreteDistribution):
         if cutoff < 0 or cutoff >= self.n or self.p in (0.0, 1.0):
             return safe_log(value)
         log_p, log_q = log_unit_pair(self.p)
+        # Exact x (a + b) - a for x = 1 - p, a = n - k, b = k + 1, from the
+        # float p itself (exp(log p) is a unit in the last place away from p).
+        offset = (cutoff + 1) - Fraction(self.p) * (self.n + 1)
         return guarded_log_tail(
-            lambda: log_beta_tail(self.n - cutoff, cutoff + 1.0, log_q, log_p), value
+            lambda: log_beta_tail(self.n - cutoff, cutoff + 1.0, log_q, log_p, offset),
+            value,
         )
 
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the incomplete function of the identity below.
 
         ``S(k) = I_p(k+1, n-k)``, the regularized incomplete beta function.
-        Used where ``sf`` is below ``1e-280``; otherwise as
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH``; otherwise as
         :meth:`_log_cdf_deep`.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``; ``-inf`` at the top of the support.
@@ -277,8 +282,11 @@ class Binomial(DiscreteDistribution):
         if cutoff >= self.n or self.p == 0.0:
             return -math.inf
         log_p, log_q = log_unit_pair(self.p)
+        # Exact x (a + b) - a for x = p, a = k + 1, b = n - k.
+        offset = Fraction(self.p) * (self.n + 1) - (cutoff + 1)
         return guarded_log_tail(
-            lambda: log_beta_tail(cutoff + 1.0, self.n - cutoff, log_p, log_q), value
+            lambda: log_beta_tail(cutoff + 1.0, self.n - cutoff, log_p, log_q, offset),
+            value,
         )
 
     def quantile(self, probability: float) -> float:

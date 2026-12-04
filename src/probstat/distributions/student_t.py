@@ -32,13 +32,13 @@ from ._special import (
 from .constraints import FINITE_REAL, POSITIVE_FINITE
 from .support import RealSupport
 
-_DEEP_MAX_NU = 1e7
+_DEEP_MAX_NU = 1e8
 """Largest ``nu`` for which the log-space tail is used at every point.
 
 Above it the continued fraction of the incomplete beta function, evaluated at
-``x = nu/(nu + t^2)`` within ``1e-7`` of one, loses more digits (2e-14 at
-``nu = 1e8``, 1e-12 at ``1e10``) than the old route keeps in the band just
-above the switch, so the old value is returned instead, except where
+``x = nu/(nu + t^2)`` within ``1e-6`` of one, loses more digits (1e-12 at
+``nu = 1e10``) than the old route keeps in the band just above the switch, so
+the old value is returned instead, except where
 ``t^2 >= _DEEP_MIN_RATIO nu`` (``x`` at least ``1e-4`` from one).
 """
 
@@ -327,7 +327,7 @@ class StudentT(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -354,7 +354,7 @@ class StudentT(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

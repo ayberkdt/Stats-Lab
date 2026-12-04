@@ -149,7 +149,7 @@ class ChiSquare(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -171,7 +171,7 @@ class ChiSquare(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

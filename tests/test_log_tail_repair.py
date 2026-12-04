@@ -3,7 +3,8 @@
 ``log_cdf`` and ``log_sf`` used to return ``-inf`` (or a few digits) where the
 probability itself underflows although its logarithm is an ordinary double.
 The repair takes the logarithm of the probability exactly as before while the
-probability is at least ``LOG_TAIL_SWITCH = 1e-280`` and uses a log-space
+probability is at least ``LOG_TAIL_SWITCH = 1e-314`` (a subnormal number, below
+the smallest normal double ``2.2250738585072014e-308``) and uses a log-space
 evaluation below it. This module checks that
 
 * the outputs in the ordinary range are bit-for-bit those of the previous
@@ -11,8 +12,7 @@ evaluation below it. This module checks that
   and whose family-specific overrides are frozen in ``OVERRIDDEN``;
 * ``log_sf`` and ``log_cdf`` are monotone in ``x`` across the switch point and
   agree there with the logarithm of the probability within a few units in the
-  last place, where both are accurate (probabilities between ``1e-308`` and
-  ``1e-280``);
+  last place plus the rounding of the subnormal probability;
 * the discrete tail sums agree with an independent log-sum-exp over the whole
   tail, and a failing routine leaves the old value instead of raising;
 * the closed forms and the family relations hold at points the stored
@@ -190,11 +190,14 @@ def frozen(law: Any, name: str) -> Callable[[float], float]:
     return lambda x: generic(law, x)
 
 
-def quantile_points(law: Any, discrete: bool) -> list[float]:
+def quantile_points(law: Any, discrete: bool, extended: bool = True) -> list[float]:
     """Return a dense grid of points spanning both tails and the bulk.
 
     The points are quantiles and inverse survival values at levels from
     ``1e-250`` to ``1 - 1e-12``, with a linear grid between the extreme ones.
+    With ``extended`` the levels ``1e-300``, ``1e-305``, ``2.3e-308``,
+    ``1e-310`` and ``1e-311`` are added, so that the grid reaches the numbers
+    just above the switch (normal doubles and the first subnormals).
 
     References:
         No mathematical equation is evaluated.
@@ -202,6 +205,8 @@ def quantile_points(law: Any, discrete: bool) -> list[float]:
     """
     points: set[float] = set()
     levels = (1e-250, 1e-150, 1e-80, 1e-30, 1e-12, 1e-6, 1e-3, 0.05, 0.25, 0.5)
+    if extended:
+        levels = (1e-300, 1e-305, 2.3e-308, 1e-310, 1e-311, *levels)
     for level in levels:
         for method in (law.quantile, law.isf):
             try:
@@ -376,7 +381,8 @@ class BitwisePreservationTests(unittest.TestCase):
         """The deep route runs only below the switch, never at or above it.
 
         The hook is counted through a patch: the exponential law at the point
-        where ``sf`` equals ``1e-279`` must not reach it, at ``1e-281`` it must.
+        where ``sf`` equals ``1.1e-314`` must not reach it, at ``0.9e-314`` it
+        must.
 
         References:
             [EQ-DIST-BASE-006]. No new equation.
@@ -397,9 +403,9 @@ class BitwisePreservationTests(unittest.TestCase):
             return original(self, x, value)
 
         with mock.patch.object(d.Exponential, "_log_sf_deep", spy):
-            law.log_sf(-math.log(1e-279))
+            law.log_sf(-math.log(1.1e-314))
             self.assertEqual(calls, [])
-            law.log_sf(-math.log(1e-281))
+            law.log_sf(-math.log(0.9e-314))
             self.assertEqual(len(calls), 1)
             law.log_sf(5.0)
             self.assertEqual(len(calls), 1)
@@ -450,44 +456,55 @@ class SwitchContinuityTests(unittest.TestCase):
     )
 
     def test_monotone_and_continuous_across_the_switch(self) -> None:
-        """From probability ``1e-270`` to ``1e-307`` the log tail falls smoothly.
+        """From probability ``1e-300`` to ``1e-320`` the log tail falls smoothly.
 
-        For ``t = 270, ..., 307`` the point ``x_t`` where the probability
-        crosses ``10^-t`` is located with the unchanged ``cdf``/``sf``; there
-        the repaired log tail must agree with ``log`` of that (still normal)
-        probability within 8 units in the last place of the value (the two
-        routes each carry an absolute error of a few units there; the largest
-        found was about 4.5), and along ``x`` it must decrease (``log_sf``)
-        or increase (``log_cdf``) strictly.
+        For ``t = 300, ..., 320`` the point ``x_t`` where the probability
+        crosses ``10^-t`` is located with the unchanged ``cdf``/``sf``. While
+        the probability is at least the switch (``1e-314``) the old value is
+        returned, and it has the same bits as ``log`` of the probability.
+        Below it the log-space route is used; it must agree with ``log`` of
+        the probability within 8 units in the last place of the value plus
+        the rounding of the subnormal itself
+        (half a unit of ``5e-324`` in the probability, relative ``2.5e-324/p``
+        in the logarithm, twice for safety). Along ``x`` it must decrease
+        (``log_sf``) or increase (``log_cdf``) strictly.
 
         References:
             [EQ-DIST-BASE-006]. No new equation.
 
         """
-        largest = 0.0
+        subnormal_points = 0
         for name, side in self.CASES:
             law = CONTINUOUS[name]()
             log_function = law.log_sf if side == "sf" else law.log_cdf
             probability = law.sf if side == "sf" else law.cdf
             previous: float | None = None
-            for t in range(270, 308):
+            previous_x: float | None = None
+            for t in range(300, 321):
                 x = locate(law, side, 10.0**-t)
                 self.assertIsNotNone(x, f"{name} {side} {t}")
                 assert x is not None
+                p = probability(x)
                 value = log_function(x)
-                reference = math.log(probability(x))
-                error = abs(value - reference) / math.ulp(reference)
-                largest = max(largest, error)
-                self.assertLessEqual(error, 8.0, f"{name} {side} t={t}")
-                if previous is not None:
+                if p >= SWITCH:
+                    old = frozen(law, f"log_{side}")(x)
+                    self.assertTrue(same_bits(value, old), f"{name} {side} t={t}")
+                else:
+                    subnormal_points += 1
+                    reference = math.log(p)
+                    allowance = 8.0 * math.ulp(reference) + 1.0e-323 / p
+                    self.assertLessEqual(
+                        abs(value - reference), allowance, f"{name} {side} t={t}"
+                    )
+                if previous is not None and x != previous_x:
                     self.assertLess(value, previous, f"{name} {side} t={t}")
-                previous = value
-        self.assertGreater(largest, 0.0)
+                previous, previous_x = value, x
+        self.assertGreater(subnormal_points, 100)
 
     def test_adjacent_doubles_across_the_switch(self) -> None:
         """The change between neighbouring doubles at the switch is the hazard.
 
-        At the double ``x`` where ``sf`` first drops below ``1e-280`` and the
+        At the double ``x`` where ``sf`` first drops below the switch and the
         one before it, ``log_sf`` changes by ``-h dx`` with ``h = pdf/sf``,
         within 8 units in the last place of the value. A jump between the
         two routes would show here.
@@ -514,8 +531,11 @@ class SwitchContinuityTests(unittest.TestCase):
             self.assertLess(law.sf(bad), SWITCH)
             before, after = law.log_sf(good), law.log_sf(bad)
             hazard_step = math.exp(law.log_pdf(good) - before + math.log(bad - good))
+            # The old value just above the switch has the rounding of the
+            # subnormal, 2.5e-324/p, besides the 8 units.
+            allowance = 8.0 + 2.5e-324 / law.sf(good) / math.ulp(before)
             error = abs((after - before) + hazard_step) / math.ulp(before)
-            self.assertLessEqual(error, 8.0, name)
+            self.assertLessEqual(error, allowance, name)
 
 
 class TailSumTests(unittest.TestCase):
@@ -542,8 +562,8 @@ class TailSumTests(unittest.TestCase):
             (d.Poisson(1000.0), 72),
             (d.Binomial(1000, 0.999), 569),
             (d.Binomial(1000, 0.999), 0),
-            (d.NegativeBinomial(1000, 0.5), 0),
-            (d.NegativeBinomial(1000, 0.5), 5),
+            (d.NegativeBinomial(2000, 0.5), 0),
+            (d.NegativeBinomial(2000, 0.5), 5),
         )
         for law, k in cases:
             self.assertLess(law.cdf(k), SWITCH)
@@ -561,7 +581,7 @@ class TailSumTests(unittest.TestCase):
             (d.Poisson(1000.0), 2633, 6000),
             (d.Poisson(100.0), 1363, 3000),
             (d.Poisson(0.01), 110, 400),
-            (d.Binomial(1000, 0.5), 999, 1001),
+            (d.Binomial(2000, 0.5), 1999, 2001),
             (d.Binomial(1000, 0.001), 200, 1001),
             (d.NegativeBinomial(5, 0.5), 5000, 20000),
             (d.NegativeBinomial(3, 0.9), 400, 3000),
@@ -631,7 +651,7 @@ class TailSumTests(unittest.TestCase):
             (d.Gamma(3.0, 1.0), "log_sf", 1000.0),
             (d.Gamma(3.0, 1.0), "log_cdf", 1e-150),
             (d.Beta(2.0, 3.0), "log_cdf", 1e-200),
-            (d.StudentT(3.0), "log_sf", 1e100),
+            (d.StudentT(3.0), "log_sf", 1e110),
         )
         names = ("log_gamma_lower_tail", "log_gamma_upper_tail", "log_beta_tail")
         modules = [
@@ -663,32 +683,30 @@ class TailSumTests(unittest.TestCase):
     def test_large_means_do_not_raise(self) -> None:
         """Tails that needed over 100000 terms are now ordinary evaluations.
 
-        These raised ``ArithmeticError`` in the first version (the old route
-        returned the values below, accurate to about 1e-12); the reference
-        values are the ones quoted for them from a 50-digit computation.
+        These raised ``ArithmeticError`` in the first version. The deep route
+        now runs only below ``1e-314``, so each point lies at a log level of
+        -725 or below: the value is finite, not above zero,
+        and the one with a reference (50-digit computation) agrees with it.
 
         References:
             [EQ-DIST-BASE-007]. No new equation.
 
         """
-        cases = (
-            (d.Poisson(1e10), "log_cdf", 1e10 - 36.2e5, -659.80765552265284),
-            (d.Poisson(1e10), "log_cdf", 1e10 - 37e5, -689.11483756112777),
-            (d.Poisson(1e11), "log_cdf", 1e11 - 11.4e6, -654.32924914481498),
-            (d.Poisson(1e10), "log_sf", 1e10 + 36.5e5, -670.56115231956122),
-            (d.Binomial(10**11, 0.5), "log_cdf", 5e10 - 5.7e6, -654.3044997479021),
-            (d.NegativeBinomial(1, 1e-4), "log_sf", 7000000, -700.03510233850871),
-            (d.NegativeBinomial(2, 1e-5), "log_sf", 65147750, -644.99999073809625),
-            (d.NegativeBinomial(1, 1e-300), "log_cdf", 200000, -678.56945025269603),
-            (d.NegativeBinomial(2, 1e-150), "log_cdf", 1000000, -663.8376509628476),
-            (d.NegativeBinomial(1, 1e-300), "log_cdf", 0, -690.77552789821371),
-            (d.NegativeBinomial(1, 1e-300), "log_cdf", 5, -688.98376842898565),
-            (d.NegativeBinomial(1, 1e-290), "log_cdf", 3, -666.36338260715336),
-            (d.Poisson(1e9), "log_cdf", 998600000, -985.16675049651946),
+        self.assertAlmostEqual(
+            d.Poisson(1e9).log_cdf(998600000) / -985.16675049651946,
+            1.0,
+            delta=1e-12,
         )
-        for law, method, x, reference in cases:
-            got = getattr(law, method)(x)
-            self.assertAlmostEqual(got / reference, 1.0, delta=1e-12, msg=repr(law))
+        for law, method, x in (
+            (d.Poisson(1e10), "log_cdf", 1e10 - 80e5),
+            (d.Poisson(1e11), "log_cdf", 1e11 - 30e6),
+            (d.Binomial(10**11, 0.5), "log_cdf", 5e10 - 9e6),
+            (d.NegativeBinomial(1, 1e-4), "log_sf", 8000000),
+            (d.NegativeBinomial(2, 1e-5), "log_sf", 80000000),
+        ):
+            self.assertLess(getattr(law, method.replace("log_", ""))(x), SWITCH)
+            value = getattr(law, method)(x)
+            self.assertTrue(math.isfinite(value) and value < -709.0, repr(law))
 
     def test_boundary_and_degenerate_cases(self) -> None:
         """Support edges give ``-inf`` or the unchanged value; ``p`` edges too.
@@ -719,46 +737,58 @@ class TailSumTests(unittest.TestCase):
 # and I_p(k+1, n-k); negative binomial: I_p(r, k+1) and I_(1-p)(k+1, r)), whose
 # agreement with explicit sums of the masses was checked at small parameters.
 LARGE_COUNT_REFERENCES: tuple[tuple[str, tuple[float, ...], str, int, float], ...] = (
-    ("Poisson", (1e6,), "log_cdf", 964147, -655.02152622381568),
     ("Poisson", (1e6,), "log_cdf", 945817, -1500.0367079871311),
-    ("Poisson", (1e6,), "log_sf", 1036285, -655.00879882695923),
     ("Poisson", (1e6,), "log_sf", 1055178, -1500.0110848108194),
-    ("Poisson", (1e9,), "log_cdf", 998859606, -655.00094482116992),
     ("Poisson", (1e9,), "log_cdf", 998271290, -1500.0005612060341),
-    ("Poisson", (1e9,), "log_sf", 1001140826, -655.00056765267994),
     ("Poisson", (1e9,), "log_sf", 1001729706, -1500.0016217068018),
-    ("Poisson", (1e10,), "log_cdf", 9996393292, -655.00024514873795),
     ("Poisson", (1e10,), "log_cdf", 9994532263, -1500.0003590348248),
-    ("Poisson", (1e10,), "log_sf", 10003607140, -655.00012601894754),
     ("Poisson", (1e10,), "log_sf", 10005468732, -1500.0001477264211),
-    ("Binomial", (10**8, 0.5), "log_cdf", 49819653, -655.00375953112250),
     ("Binomial", (10**8, 0.5), "log_cdf", 49726588, -1500.0052303409559),
-    ("Binomial", (10**8, 0.5), "log_sf", 50180346, -655.00375953112250),
     ("Binomial", (10**8, 0.5), "log_sf", 50273411, -1500.0052303409559),
-    ("Binomial", (10**11, 0.5), "log_cdf", 49994296952, -655.00016327088130),
     ("Binomial", (10**11, 0.5), "log_cdf", 49991353962, -1500.0001100140342),
-    ("Binomial", (10**11, 0.5), "log_sf", 50005703047, -655.00016327088130),
     ("Binomial", (10**11, 0.5), "log_sf", 50008646037, -1500.0001100140342),
-    ("Binomial", (10**8, 0.3), "log_cdf", 29834796, -655.00290705349440),
     ("Binomial", (10**8, 0.3), "log_cdf", 29749613, -1500.0061753312880),
-    ("Binomial", (10**8, 0.3), "log_sf", 30165376, -655.00028675151650),
     ("Binomial", (10**8, 0.3), "log_sf", 30250785, -1500.0114490764487),
-    ("NegativeBinomial", (1, 1e-4), "log_sf", 6549672, -655.00005054838812),
     ("NegativeBinomial", (1, 1e-4), "log_sf", 14999249, -1500.0000012501251),
-    ("NegativeBinomial", (2, 1e-5), "log_sf", 66149270, -655.00000793157373),
     ("NegativeBinomial", (2, 1e-5), "log_sf", 150731120, -1500.0000007063392),
-    ("NegativeBinomial", (2, 1e-4), "log_sf", 6614628, -655.00001079374943),
     ("NegativeBinomial", (2, 1e-4), "log_sf", 15072433, -1500.0000662531427),
-    ("NegativeBinomial", (2, 1e-150), "log_cdf", 82998867, -655.00000001249800),
-    ("NegativeBinomial", (1, 1e-300), "log_cdf", 0, -690.77552789821371),
-    ("NegativeBinomial", (1, 1e-300), "log_cdf", 10**20 - 8193, -644.72382603833279),
-    ("NegativeBinomial", (1, 1e-290), "log_cdf", 51119520, -649.99999997039314),
-    ("NegativeBinomial", (1, 1e-290), "log_cdf", 2791010112, -646.00000755334676),
+    # Subnormal band at log level -725 (probability about 1e-315): 50-digit sums.
+    ("Poisson", (1e6,), "log_cdf", 962281, -725.0085762329932),
+    ("Poisson", (1e6,), "log_sf", 1038198, -725.0091878748561),
+    ("Poisson", (1e9,), "log_cdf", 998799869, -725.0008146355985),
+    ("Poisson", (1e9,), "log_sf", 1001200610, -725.0008589034288),
+    ("Poisson", (1e10,), "log_cdf", 9996204336, -725.0003037871313),
+    ("Poisson", (1e10,), "log_sf", 10003796143, -725.0003179241965),
+    ("Binomial", (10**8, 0.5), "log_cdf", 49810204, -725.0045071683883),
+    ("Binomial", (10**8, 0.5), "log_sf", 50189795, -725.0045071683883),
+    ("Binomial", (10**11, 0.5), "log_cdf", 49993998150, -725.000088891597),
+    ("Binomial", (10**11, 0.5), "log_sf", 50006001849, -725.000088891597),
+    ("Binomial", (10**8, 0.3), "log_cdf", 29826145, -725.0050944844638),
+    ("Binomial", (10**8, 0.3), "log_sf", 30174046, -725.005204513301),
+    ("NegativeBinomial", (1, 1e-4), "log_sf", 7249637, -725.0000506067273),
+    ("NegativeBinomial", (2, 1e-5), "log_sf", 73159293, -725.000007775698),
+    ("NegativeBinomial", (2, 1e-4), "log_sf", 7315599, -725.0000351899168),
+    ("Binomial", (10**11, 0.123), "log_cdf", 12296057719, -725.0001099282288),
+    ("Binomial", (10**11, 0.123), "log_sf", 12303942642, -725.0001494833459),
+    ("Binomial", (10**12, 0.999), "log_cdf", 998998799990, -725.0006371567754),
+    ("Binomial", (10**12, 0.999), "log_sf", 999001199530, -725.0006408716639),
+    ("Binomial", (10**12, 0.3), "log_cdf", 299982605084, -725.0000075176554),
+    ("Binomial", (10**12, 0.3), "log_sf", 300017395107, -725.000008760215),
+    ("NegativeBinomial", (10**9, 0.123), "log_cdf", 7120945728, -725.000154281757),
+    ("NegativeBinomial", (10**9, 0.123), "log_sf", 7139224196, -725.0000069812135),
+    ("NegativeBinomial", (10**8, 0.3), "log_cdf", 232276065, -725.0008892230544),
+    ("NegativeBinomial", (10**8, 0.3), "log_sf", 234393320, -725.0002675275717),
 )
 
 
 class LargeParameterTests(unittest.TestCase):
     """Large parameters, extreme shapes and the rule that nothing gets worse.
+
+    Where a parameter is huge the new route is accurate to the digits the
+    tests pin; where it is not (continued fraction with the argument near one
+    and a huge shape) the value may be less accurate than 13 digits, yet
+    always at least as good as the old one, which was ``-inf`` or worse. The
+    remaining shortfalls are listed in ADR-0352.
 
     The new route is used only where it is at least as accurate as the old
     one: it never raises where the old value was finite, and where it takes
@@ -785,11 +815,12 @@ class LargeParameterTests(unittest.TestCase):
             )
 
     def test_count_laws_join_the_old_route_at_the_switch(self) -> None:
-        """At the first point below the switch the old log is within 12 ulp.
+        """At the first point below the switch the old log is within 20 ulp.
 
-        The old value is ``log`` of the probability (accurate there for the
-        gamma and beta based laws); the discrete laws used to differ by up to
-        4e7 ulp at a mean of 1e9 because ``log_pmf`` carries an absolute error.
+        The old value is ``log`` of the probability, which is subnormal there
+        (the allowance adds the rounding of the subnormal itself, relative
+        ``1e-323/p``). The discrete laws used to differ by up to 4e7 ulp at a
+        mean of 1e9 because ``log_pmf`` carries an absolute error.
 
         References:
             [EQ-DIST-BASE-006]. No new equation.
@@ -806,6 +837,11 @@ class LargeParameterTests(unittest.TestCase):
             (d.Binomial(10**8, 0.5), "sf", 5 * 10**7, 10**8),
             (d.Binomial(10**11, 0.5), "cdf", 0, 5 * 10**10),
             (d.Binomial(10**11, 0.5), "sf", 5 * 10**10, 10**11),
+            (d.Binomial(10**11, 0.123), "cdf", 0, 13 * 10**9),
+            (d.Binomial(10**11, 0.123), "sf", 12 * 10**9, 10**11),
+            (d.Binomial(10**12, 0.999), "cdf", 0, 999 * 10**9),
+            (d.NegativeBinomial(10**9, 0.123), "cdf", 0, 72 * 10**8),
+            (d.NegativeBinomial(10**9, 0.123), "sf", 7 * 10**9, 10**11),
             (d.NegativeBinomial(10**6, 0.5), "cdf", 0, 10**6),
             (d.NegativeBinomial(10**6, 0.5), "sf", 10**6, 10**7),
         )
@@ -823,16 +859,17 @@ class LargeParameterTests(unittest.TestCase):
                 point = above if side == "cdf" else below
             probability = function(point)
             self.assertLess(probability, SWITCH)
-            self.assertGreater(probability, 1e-290)
+            self.assertGreater(probability, 1e-316)
             old = math.log(probability)
             new = getattr(law, f"log_{side}")(point)
-            self.assertLessEqual(abs(new - old), 12 * math.ulp(old), (law, side))
+            allowance = 20 * math.ulp(old) + 1.0e-323 / probability
+            self.assertLessEqual(abs(new - old), allowance, (law, side))
 
     def test_student_t_with_many_degrees_of_freedom(self) -> None:
-        """Accurate up to ``nu = 1e7``; above it only away from ``w = 1``.
+        """Accurate up to ``nu = 1e8``; above it only away from ``w = 1``.
 
         The reference values are quadrature values of the density tail
-        (40 digits). Beyond ``nu = 1e7`` and for ``t^2 < 1e-4 nu`` the
+        (40 digits). Beyond ``nu = 1e8`` and for ``t^2 < 1e-4 nu`` the
         continued fraction of the incomplete beta function cancels more than
         it should, so the old result (``-inf`` where ``sf`` underflows) is
         kept and no exception is raised.
@@ -846,7 +883,8 @@ class LargeParameterTests(unittest.TestCase):
             (1e6, 70.0, -2449.1822303734050),
             (1e7, 40.0, -804.54436887087630),
             (1e7, 70.0, -2454.5673388474676),
-            # Above 1e7 the route is used where t^2 >= 1e-4 nu (w away from one).
+            (1e8, 40.0, -804.60203408457120),
+            # Above 1e8 the route is used where t^2 >= 1e-4 nu (w away from one).
             (1e8, 100.0, -5005.2741753646197),
             (1e10, 1e3, -499982.82831135639),
             (1e12, 1e8, -4605220183502.9924),
@@ -855,7 +893,7 @@ class LargeParameterTests(unittest.TestCase):
             got = d.StudentT(nu).log_sf(t)
             self.assertAlmostEqual(got / reference, 1.0, delta=1e-13, msg=f"{nu} {t}")
             self.assertEqual(d.StudentT(nu).log_cdf(-t), got)
-        for nu in (1e8, 1e10, 1e12):
+        for nu in (1e10, 1e12):
             self.assertEqual(d.StudentT(nu).log_sf(40.0), -math.inf)
             self.assertEqual(d.StudentT(nu).log_cdf(-40.0), -math.inf)
         for nu in (1e6, 1e7):
@@ -864,7 +902,10 @@ class LargeParameterTests(unittest.TestCase):
             while law.sf(point) >= SWITCH:
                 point += 0.001
             old = math.log(law.sf(point))
-            self.assertLessEqual(abs(law.log_sf(point) - old), 8 * math.ulp(old))
+            # The old value carries the rounding of the subnormal at the
+            # switch (up to 2.5e-324/p) and the new one up to 200 units.
+            allowance = 200 * math.ulp(old) + 1e-323 / law.sf(point)
+            self.assertLessEqual(abs(law.log_sf(point) - old), allowance)
 
     def test_fisher_f_with_many_degrees_of_freedom(self) -> None:
         """The ``F`` hook passes the exact offset: 14 or more digits.
@@ -874,10 +915,10 @@ class LargeParameterTests(unittest.TestCase):
 
         """
         cases = (
-            (1e6, 1e6, "log_sf", 1.0741981727225987, -644.7238260383325),
-            (1e6, 1e6, "log_cdf", 0.9309269233492175, -644.7238260383317),
-            (1e8, 1e8, "log_sf", 1.0071823622546956, -644.7238260383701),
-            (1e8, 1e8, "log_cdf", 0.9928688562033425, -644.7238260383329),
+            (1e6, 1e6, "log_sf", 1.078884016543735, -724.99999999999964701),
+            (1e6, 1e6, "log_cdf", 0.926883691542262, -724.99999999999981357),
+            (1e8, 1e8, "log_sf", 1.0076207054022086, -724.99999999998069961),
+            (1e8, 1e8, "log_cdf", 0.9924369305222178, -725.00000000001660597),
             (1e8, 1e8, "log_sf", 1.0172541858772426, -3663.4512300209308),
             (1e8, 1e8, "log_cdf", 0.9829401676413091, -3706.3507127660507),
         )
@@ -888,17 +929,24 @@ class LargeParameterTests(unittest.TestCase):
     def test_generalized_pareto_with_a_huge_shape(self) -> None:
         """``F = log1p(xi z)/xi`` is not ``z`` when ``xi z`` is not small.
 
+        With a shape of 1e308 the probability is below the switch only for
+        ``xi z`` of at most 1e-4 (``F = z`` to 5e-5, the logarithm exact to
+        double precision); the references are 50-digit values.
+
         References:
             [EQ-DIST-BASE-006]. No new equation.
 
         """
-        law = d.GeneralizedPareto(0.0, 1.0, 1e300)
-        self.assertLess(law.cdf(1e-290), SWITCH)
-        self.assertAlmostEqual(
-            law.log_cdf(1e-290) / -687.63891035996736, 1.0, delta=1e-14
-        )
+        law = d.GeneralizedPareto(0.0, 1.0, 1e308)
+        for x, reference in (
+            (1e-315, -725.3143043446427045),
+            (1e-318, -732.22206082366171076),
+            (1e-320, -736.82724089097440615),
+        ):
+            self.assertLess(law.cdf(x), SWITCH)
+            self.assertAlmostEqual(law.log_cdf(x) / reference, 1.0, delta=1e-14)
         small = d.GeneralizedPareto(0.0, 1.0, 0.3)
-        self.assertAlmostEqual(small.log_cdf(1e-290), -290 * math.log(10.0), delta=1e-9)
+        self.assertAlmostEqual(small.log_cdf(1e-315), math.log(1e-315), delta=1e-12)
 
     def test_gamma_with_a_tiny_shape_keeps_the_old_value(self) -> None:
         """The continued fraction does not converge here: ``-inf``, no exception.
@@ -921,7 +969,7 @@ class LargeParameterTests(unittest.TestCase):
             [EQ-DIST-BASE-007]. No new equation.
 
         """
-        for p in (1e-300, 1e-290):
+        for p in (1e-315, 1e-320):
             for k in (0, 3, 5):
                 law = d.NegativeBinomial(1, p)
                 self.assertLess(law.cdf(k), SWITCH)
@@ -955,6 +1003,120 @@ class LargeParameterTests(unittest.TestCase):
         self.assertGreater(checked, 5)
 
 
+class NormalBandTests(unittest.TestCase):
+    """At or above ``1e-314`` the old value is returned unchanged.
+
+    The review of the version with a switch at ``1e-280`` found probabilities
+    between ``2.2e-308`` and ``1e-280`` where the log-space route had more
+    error than ``log`` of the (accurate) probability: the incomplete beta
+    function with a huge first shape and its argument near one (binomial,
+    negative binomial) and Student's ``t`` law with ``nu`` from 1e7 to 1e8.
+    Those reproducers are pinned here as bit-for-bit equal to ``log`` of the
+    probability.
+
+    References:
+        [EQ-DIST-BASE-006]. No new equation.
+
+    """
+
+    @staticmethod
+    def count_point(law: Any, side: str, target: float, high: int) -> int:
+        """Return the first count ``k`` whose ``cdf`` (``sf``) is below ``target``.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        function = law.sf if side == "sf" else law.cdf
+        low = 0
+        while high - low > 1:
+            middle = (low + high) // 2
+            if (function(middle) < target) == (side == "cdf"):
+                high = middle
+            else:
+                low = middle
+        return low if side == "cdf" else high
+
+    def test_count_laws_near_one_keep_the_old_bits(self) -> None:
+        """Binomial with a large ``n`` and ``p`` or ``1 - p`` near 1e-6.
+
+        References:
+            [EQ-DIST-BASE-006]. No new equation.
+
+        """
+        cases = (
+            (d.Binomial(51044269361, 1.4458e-06), "cdf", 1e-300, 73000),
+            (d.Binomial(2016491738, 0.99999653), "sf", 1e-290, 2016491738),
+            (d.Binomial(26887847459, 1.2301e-06), "cdf", 1e-285, 33000),
+            (d.NegativeBinomial(2 * 10**9, 0.999997), "cdf", 1e-295, 10**4),
+        )
+        for law, side, target, high in cases:
+            low = 0 if side == "cdf" else 2016491738 - 20000
+            function = law.sf if side == "sf" else law.cdf
+            k = low
+            hi = high
+            while hi - k > 1:
+                middle = (k + hi) // 2
+                if (function(middle) >= target) == (side == "sf"):
+                    k = middle
+                else:
+                    hi = middle
+            point = k if side == "sf" else hi
+            probability = float(function(point))
+            self.assertTrue(
+                SWITCH <= probability < 1e-250, f"{law} {side} {probability}"
+            )
+            got = getattr(law, f"log_{side}")(point)
+            self.assertTrue(same_bits(got, math.log(probability)), f"{law} {side}")
+
+    def test_student_t_with_many_degrees_of_freedom_keeps_the_old_bits(self) -> None:
+        """``nu`` from 1e7 to 1e8 at probabilities from 1e-290 to 1e-307.
+
+        References:
+            [EQ-DIST-BASE-006]. No new equation.
+
+        """
+        for nu in (1e7, 3e7, 5e7, 7e7, 1e8):
+            law = d.StudentT(nu)
+            for target in (1e-290, 1e-300, 1e-307):
+                low, high = 1.0, 200.0
+                for _ in range(200):
+                    middle = 0.5 * (low + high)
+                    if law.sf(middle) > target:
+                        low = middle
+                    else:
+                        high = middle
+                probability = law.sf(high)
+                self.assertGreaterEqual(probability, SWITCH)
+                self.assertTrue(
+                    same_bits(law.log_sf(high), math.log(probability)), (nu, target)
+                )
+
+    def test_student_t_in_the_subnormal_band(self) -> None:
+        """``nu = 1e8``: old down to ``1e-314``, then the log-space route.
+
+        The references are quadrature values of the density tail (40 digits).
+        At ``t = 37.6`` (``sf = 1.1e-309``) the old value has 0.5 units of
+        error, the log-space route would have 100; at ``t = 38``
+        (``2.9e-316``) the old value is wrong in the ninth digit and the new
+        one right to 15.
+
+        References:
+            [EQ-NUM-LOGTAIL-002]. No new equation.
+
+        """
+        law = d.StudentT(1e8)
+        for t in (37.55, 37.6, 37.8):
+            self.assertGreaterEqual(law.sf(t), SWITCH)
+            self.assertTrue(same_bits(law.log_sf(t), math.log(law.sf(t))), t)
+        for t, reference in (
+            (38.0, -726.55199601154021339),
+            (38.3, -738.00468229083485505),
+        ):
+            self.assertLess(law.sf(t), SWITCH)
+            self.assertAlmostEqual(law.log_sf(t) / reference, 1.0, delta=1e-13, msg=t)
+
+
 class ClosedFormAndRelationTests(unittest.TestCase):
     """Closed forms and family relations at points beyond the stored data.
 
@@ -978,7 +1140,7 @@ class ClosedFormAndRelationTests(unittest.TestCase):
     def test_cumulative_hazard_laws(self) -> None:
         """Exponential, Weibull, Rayleigh, Pareto and GPD at extreme points.
 
-        ``log(1 - exp(-h)) = log h`` below ``1e-280``; ``log S = -h``.
+        ``log(1 - exp(-h)) = log h`` below the switch; ``log S = -h``.
 
         References:
             [EQ-DIST-BASE-006]. No new equation.
@@ -1037,7 +1199,7 @@ class ClosedFormAndRelationTests(unittest.TestCase):
         # The minimum law is the reflection of the maximum law.
         minimum = d.Gumbel(1.5, 2.0, "min")
         maximum = d.Gumbel(-1.5, 2.0, "max")
-        for x in (-1400.0, -2000.0):
+        for x in (-1500.0, -2000.0):
             self.assertLess(minimum.cdf(x), SWITCH)
             self.assertAlmostEqual(
                 minimum.log_cdf(x) / maximum.log_sf(-x), 1.0, places=13

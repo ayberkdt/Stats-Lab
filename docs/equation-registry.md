@@ -1557,9 +1557,10 @@ continued fraction of [EQ-NUM-BETA-001].
   `y = nu1 x / (nu1 x + nu2)`) and of Student's `t` law (through
   `w = nu / (nu + z^2)`, with `log w = -softplus(log(z^2/nu))` and
   `log(1-w) = -softplus(-log(z^2/nu))`, so that `w` need not be a double; used
-  for `nu` up to 1e7, above which the fraction at `w` within 1e-7 of one loses
+  for `nu` up to 1e8, above which the fraction at `w` within 1e-6 of one loses
   digits and the old value is kept). The large-shape kernel takes an optional
-  exact offset `x (a+b) - a` (the `F` and `t` laws pass it). The result is
+  exact offset `x (a+b) - a` (the `F`, `t`, binomial and negative binomial laws
+  pass it, built in rational arithmetic from the float `p`). The result is
   `nan` when `x` is not below the split point, and the caller then uses the
   other tail.
 - Code: `distributions._log_tails.log_beta_tail`,
@@ -12182,7 +12183,7 @@ for `log S(x)`.
 
 - Domain: any univariate law with `cdf` and `sf`; accuracy limited by the
   smaller tail's own accuracy (underflow below `1e-308` unless overridden);
-  below `1e-280` the family's log-space hook of [EQ-DIST-BASE-006] runs
+  below `1e-314` the family's log-space hook of [EQ-DIST-BASE-006] runs
   instead.
 - Meaning: default `log_cdf` and `log_sf`.
 - Code: `distributions.ContinuousDistribution`,
@@ -15036,8 +15037,8 @@ subnormal).
 
 ### EQ-DIST-BASE-006 — Log tails below the switch probability
 
-For a finite argument `x` with `F(x) < 1e-280` (or `S(x) < 1e-280`) the
-logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
+For a finite argument `x` with `F(x) < 1e-314` (or `S(x) < 1e-314`), a
+subnormal number, the logarithm is `_log_cdf_deep(x)` (`_log_sf_deep(x)`) of the family, not
 `log(F(x))`. With `H` the cumulative hazard, `log S = -H(x)` and
 `log F = log(-expm1(-H))`, which is `log H` when `H < exp(-700)`; `log H` is
 formed directly (exponential `log(rate x)`, Weibull `k (log x - log scale)`,
@@ -15052,9 +15053,12 @@ through the normal law.
 
 - Domain: the argument is finite and not an automatic-differentiation
   variable; otherwise the generic code runs unchanged, and so it does for
-  every probability at or above the switch (outputs there are bit-identical to
-  `log(cdf)` and `log(sf)`).
-- Meaning: below the switch `cdf` or `sf` has lost digits to underflow while
+  every probability at or above the switch, 1e-314 (outputs there are
+  bit-identical to the previous `log(cdf)` and `log(sf)`; the switch is not at
+  1e-280 or at the smallest normal double because the log-space route was
+  measured worse than the old value above 1e-314, see ADR-0352).
+- Meaning: below the switch `cdf` or `sf` has lost digits (it is subnormal or
+  zero) while
   its logarithm is an ordinary double; each family returns that logarithm
   without forming the probability. The default hook is `safe_log` of the
   probability, so a family without a log-space formula keeps its old values.
@@ -15083,7 +15087,7 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
   logarithms come from [EQ-NUM-LOGTAIL-001] and [EQ-NUM-LOGTAIL-002], whose
   prefactors use the Stirling-difference kernels, so there is no sum over the
   masses and no absolute error from `log_pmf` at large parameters. If a
-  routine raises, does not converge or declines the point (the point is not in
+  routine raises `ArithmeticError`, does not converge or declines the point (the point is not in
   the small tail it handles), the value of the old route, `log` of the
   probability, is returned: the log-space route never raises where the old
   route returned a value.

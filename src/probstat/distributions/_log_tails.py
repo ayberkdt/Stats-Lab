@@ -4,8 +4,10 @@
 itself has underflowed (``log S`` of an exponential law at ``x = 1000`` is
 ``-1000``, while ``S`` is below the smallest subnormal number). The generic
 ``log_cdf`` and ``log_sf`` of the families take the logarithm of ``cdf`` or
-``sf``; below :data:`LOG_TAIL_SWITCH` that value has lost its digits, so the
-family's ``_log_cdf_deep`` and ``_log_sf_deep`` hooks (see
+``sf``. At or above :data:`LOG_TAIL_SWITCH` (``1e-314``, a subnormal number)
+the old value is returned bit for bit. Below it the value has lost its digits
+(one bit at ``5e-324``), so the family's
+``_log_cdf_deep`` and ``_log_sf_deep`` hooks (see
 :mod:`probstat.distributions._base`) call the functions of this module
 instead. Every function here works with logarithms from start to end, so no
 intermediate quantity underflows.
@@ -46,8 +48,30 @@ from ._special import (
     log_gamma_kernel,
 )
 
-LOG_TAIL_SWITCH = 1e-280
-"""Probability below which the log-space route replaces ``log(cdf)``."""
+LOG_TAIL_SWITCH = 1e-314
+"""Probability below which the log-space route replaces ``log(cdf)``.
+
+At or above it the old value ``log(cdf)`` is returned bit for bit. The value
+lies in the subnormal range (the smallest normal double is
+2.2250738585072014e-308), where doubles are spaced by ``4.9e-324``, so ``log``
+of a probability ``p`` carries an absolute error of at most ``2.5e-324/p``:
+2.5e-15 at ``1e-309``, 2.5e-12 at ``1e-312`` and 2.5e-10 at the switch, and
+the old value is ``-inf`` below ``5e-324``. Measured against 50-digit
+references below ``1e-314``, the log-space route was at least as accurate as
+the old value at 61 of 61 count-law points of a first sample and at every
+Student t point tried (90 points, ``nu`` from 1e5 to 1e9). A second check
+found 13 of 232 binomial points where it was worse, by up to 1.9 digits: all
+in the corner of ``n`` from 1e10 to 1e12 with ``p`` within about 1e-5 of 0
+or 1, at probabilities from about 7e-315 to 1.2e-315 (none of the 148 points
+below that). The continued fraction there has a nearly constant absolute
+error of 4e-9 to 8e-9, so the crossover moves deeper as the parameters grow;
+no switch makes "at least as accurate" a guarantee. Between ``1e-314`` and
+``1e-312`` the route was worse at 12 of 140 count-law points (by up to 2.8
+digits, for the incomplete beta function with a huge shape and its argument
+near one) and for Student's ``t`` with ``nu >= 1e7`` (up to 190 units in the
+last place), so the old value is kept there; the switch is not at the
+smallest normal double for that reason.
+"""
 
 
 def log1pexp(t: float) -> float:
@@ -231,6 +255,12 @@ def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     when the probability underflowed. So the log-space route never turns a
     result into an exception.
 
+    Only failures are caught: an exception of type ``ArithmeticError`` (which
+    includes ``OverflowError`` and ``ZeroDivisionError``), a ``nan`` or a
+    positive result. A wrong finite value is returned as it is, and any other
+    exception (a ``ValueError`` or ``TypeError`` from a hook) is a bug and
+    propagates.
+
     Args:
         compute: Zero-argument callable returning the log-space result.
         value: The family's own probability, below the switch.
@@ -248,7 +278,7 @@ def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     """
     try:
         result = compute()
-    except (ArithmeticError, ValueError):
+    except ArithmeticError:
         return math.log(value) if value > 0.0 else -math.inf
     if math.isnan(result) or result > 0.0:
         return math.log(value) if value > 0.0 else -math.inf

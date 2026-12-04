@@ -159,13 +159,13 @@ class Exponential(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-rate x))`` as ``log(rate) + log(x)``.
 
-        Used where ``cdf`` is below ``1e-280``. Then ``rate x`` is below the
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. Then ``rate x`` is below the
         same bound and ``1 - exp(-rate x) = rate x`` to double precision, but
         the product itself may underflow while its logarithm does not.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -184,12 +184,12 @@ class Exponential(ContinuousDistribution):
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = -rate x`` without forming ``S``.
 
-        Used where ``sf`` is below ``1e-280`` (``S`` underflows near
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH`` (``S`` underflows near
         ``rate x = 745``; ``log S`` is exact for every finite ``rate x``).
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

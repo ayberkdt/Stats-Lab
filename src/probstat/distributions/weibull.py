@@ -195,13 +195,13 @@ class Weibull(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-u))`` as ``log u`` for ``u = (x/scale)^shape``.
 
-        Used where ``cdf`` is below ``1e-280``. Then ``1 - exp(-u) = u`` to
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH``. Then ``1 - exp(-u) = u`` to
         double precision and ``log u = shape (log x - log scale)`` is formed
         directly, because ``u`` itself may underflow.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -220,12 +220,12 @@ class Weibull(ContinuousDistribution):
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = -u`` for ``u = (x/scale)^shape``.
 
-        Used where ``sf`` is below ``1e-280``; ``-inf`` when ``u`` exceeds
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH``; ``-inf`` when ``u`` exceeds
         the double range (the exact value is then not a double).
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.

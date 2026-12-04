@@ -158,14 +158,14 @@ class Pareto(ContinuousDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-h))`` as ``log h`` for ``h = alpha log(x/x_m)``.
 
-        Used where ``cdf`` is below ``1e-280`` (a tiny shape). ``h`` may
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH`` (a tiny shape). ``h`` may
         underflow; ``log h`` is formed from ``log1p((x - x_m)/x_m)``, which
         keeps its digits for ``x`` just above ``x_m``. ``log_sf`` is already
         ``-h`` and needs no deep route.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.

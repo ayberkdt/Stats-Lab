@@ -173,13 +173,13 @@ class Geometric(DiscreteDistribution):
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x) = log(1 - (1-p)^(k+1))`` with ``k = floor(x)``.
 
-        Used where ``cdf`` is below ``1e-280`` (a success probability below
+        Used where ``cdf`` is below ``LOG_TAIL_SWITCH`` (a success probability below
         that bound). The cumulative hazard ``h = -(k+1) log1p(-p)`` may
         underflow, so its logarithm ``log(k+1) + log(-log1p(-p))`` is used.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` below the support.
@@ -203,12 +203,12 @@ class Geometric(DiscreteDistribution):
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = (k+1) log1p(-p)`` with ``k = floor(x)``.
 
-        Used where ``sf`` is below ``1e-280``; ``-inf`` where the product
+        Used where ``sf`` is below ``LOG_TAIL_SWITCH``; ``-inf`` where the product
         exceeds the double range.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``; ``-inf`` at the top of the support.

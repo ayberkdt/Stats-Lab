@@ -277,11 +277,11 @@ class Gumbel(ContinuousDistribution):
 
         For the maximum law ``log F = -exp(-w)`` exactly; for the minimum
         law ``F`` is the maximum form's upper tail, whose logarithm is
-        ``-w`` to double precision where it is below ``1e-280``.
+        ``-w`` to double precision where it is below ``LOG_TAIL_SWITCH``.
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log F(x)``; ``-inf`` at or below the support.
@@ -305,7 +305,7 @@ class Gumbel(ContinuousDistribution):
 
         Args:
             x: Finite real point.
-            value: The family's own value, below ``1e-280``.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
 
         Returns:
             ``log S(x)``.
