@@ -1052,6 +1052,7 @@ class ManifestTests(unittest.TestCase):
                 "stability",
                 "benchmark_results",
                 "ledger_queue",
+                "sbom",
                 "test_logs",
             },
         )
@@ -1286,17 +1287,37 @@ class ManifestTests(unittest.TestCase):
         """``main`` writes ``manifest.json`` and ``manifest.md``."""
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "evidence"
-            with mock.patch.object(
-                EVIDENCE, "build_manifest", return_value=self.manifest
-            ):
+            manifest = dict(self.manifest)
+            manifest["sbom"] = EVIDENCE.sbom_record(ROOT)
+            with mock.patch.object(EVIDENCE, "build_manifest", return_value=manifest):
                 with mock.patch("builtins.print"):
                     status = EVIDENCE.main(["--out-dir", str(out)])
             self.assertEqual(status, 0)
             written = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(written, json.loads(EVIDENCE.render_json(self.manifest)))
+            self.assertEqual(written, json.loads(EVIDENCE.render_json(manifest)))
             markdown = (out / "manifest.md").read_text(encoding="utf-8")
             self.assertTrue(markdown.startswith("# Release evidence"))
             self.assertIn("## Ledger queue", markdown)
+            sbom_bytes = (out / "sbom.cdx.json").read_bytes()
+            self.assertNotIn(b"\r", sbom_bytes)
+            self.assertEqual(
+                hashlib.sha256(sbom_bytes).hexdigest(),
+                written["sbom"]["generated_sha256"],
+            )
+
+    def test_command_line_refuses_a_bad_artifact_path(self) -> None:
+        """A missing ``--wheel`` gives status 2 and a message, not a traceback."""
+        import io
+        from contextlib import redirect_stderr
+
+        with tempfile.TemporaryDirectory() as directory:
+            missing = str(Path(directory) / "x.whl")
+            err = io.StringIO()
+            with redirect_stderr(err):
+                status = EVIDENCE.main(["--out-dir", directory, "--wheel", missing])
+            self.assertEqual(status, 2)
+            self.assertIn("refused", err.getvalue())
+            self.assertFalse((Path(directory) / "manifest.json").exists())
 
 
 if __name__ == "__main__":
