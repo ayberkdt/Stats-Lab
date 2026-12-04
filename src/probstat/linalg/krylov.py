@@ -240,11 +240,16 @@ class KrylovResult:
         """Return the specification status of the run.
 
         ``"converged"`` for the criterion-based reasons (``"zero_rhs"``,
-        ``"exact"``, ``"residual_tolerance"``, ``"normal_tolerance"``,
-        ``"condition_limit"``); ``"cancelled"`` for ``"callback"``;
-        ``"max_iterations"``; ``"stagnation"`` for ``"stagnation"`` and
-        ``"true_residual_check"``; ``"breakdown"`` for ``"breakdown"`` and
-        ``"preconditioner_breakdown"``. Any other reason maps to
+        ``"exact"``, ``"residual_tolerance"``, ``"normal_tolerance"``);
+        ``"singular"`` for ``"condition_limit"`` (the estimated condition
+        number exceeded the limit; ``converged`` stays ``True`` for it as
+        before, but no residual criterion was met); ``"cancelled"`` for
+        ``"callback"``; ``"max_iterations"``; ``"stagnation"`` for
+        ``"stagnation"``; ``"breakdown"`` for ``"breakdown"``,
+        ``"preconditioner_breakdown"`` and ``"true_residual_check"`` (the
+        recurrence broke down as a source of the solution: the recursive
+        residual met the tolerance but the true one did not). Any other reason
+        maps to
         ``"unsupported"``, never to success.
 
         References:
@@ -252,7 +257,11 @@ class KrylovResult:
 
         """
         reason = self.stop_reason
-        if reason in _CONVERGED_REASONS and reason != "callback":
+        if (
+            reason in _CONVERGED_REASONS
+            and reason != "callback"
+            and reason != "condition_limit"
+        ):
             return "converged"
         return _STATUS_OF_REASON.get(reason, "unsupported")
 
@@ -297,7 +306,8 @@ _STATUS_OF_REASON = {
     "callback": "cancelled",
     "max_iterations": "max_iterations",
     "stagnation": "stagnation",
-    "true_residual_check": "stagnation",
+    "true_residual_check": "breakdown",
+    "condition_limit": "singular",
     "breakdown": "breakdown",
     "preconditioner_breakdown": "breakdown",
 }
@@ -1306,8 +1316,9 @@ class BackwardErrorEstimate:
 
     Attributes:
         eta: ``||b - A x|| / (||A|| ||x|| + ||b||)`` with the operator norm
-            of ``operator_norm``; ``0`` when the denominator is zero (then
-            ``b = 0`` and ``A x = 0``, so the residual is zero).
+            of ``operator_norm``. When the denominator is zero, ``0`` if the
+            residual is also zero and ``inf`` otherwise (possible only with a
+            given ``operator_norm`` that is smaller than the true norm).
         residual_norm: The Euclidean residual ``||b - A x||`` (computed).
         operator_norm: The ``||A||_2`` that entered the denominator.
         operator_norm_source: ``"given"`` (the caller supplied it) or
@@ -1318,7 +1329,7 @@ class BackwardErrorEstimate:
         counts: Forward and transpose applications made by the call.
 
     References:
-        [EQ-LINALG-PMR-002], [REF-HIGHAM-2002].
+        [EQ-LINALG-PMR-002].
 
     """
 
@@ -1371,7 +1382,7 @@ def normwise_backward_error(
         [EQ-LINALG-PMR-002].
 
     References:
-        [EQ-LINALG-PMR-002], [REF-HIGHAM-2002].
+        [EQ-LINALG-PMR-002].
 
     """
     counted, b, x = _setup(operator, data, solution)
@@ -1392,7 +1403,10 @@ def normwise_backward_error(
         a_norm = _require_tolerance(operator_norm, "operator_norm")
         source = "given"
     denominator = a_norm * x_norm + b_norm
-    eta = 0.0 if denominator == 0.0 else residual / denominator
+    if denominator == 0.0:
+        eta = 0.0 if residual == 0.0 else math.inf
+    else:
+        eta = residual / denominator
     return BackwardErrorEstimate(
         eta=eta,
         residual_norm=residual,

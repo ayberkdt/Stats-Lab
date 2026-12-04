@@ -25,8 +25,9 @@ Common pitfalls:
       the stop reason is ``"true_residual_check"`` and ``converged`` is
       false. The iterate is not repaired.
     - With a preconditioner the recursive estimate is the ``P``-norm of the
-      residual, which can differ from the Euclidean norm by a factor as large
-      as the condition number of ``M``. Success is therefore declared only
+      residual. Its ratio to the Euclidean norm depends on the scale of ``M``,
+      and the RELATIVE residuals ``||r||/||b||`` and ``||r||_P/||b||_P`` differ
+      by at most ``sqrt(cond(M))``. Success is therefore declared only
       when the TRUE Euclidean residual ``||b - A x|| <= tol ||b||`` (no
       slack); a recursive test that fires while the true residual is larger
       tightens the internal ``P``-norm gate in proportion and the run
@@ -195,8 +196,11 @@ def minres(
     The recursive test is ``sqrt(r'P r) <= tol sqrt(b'P b)``; convergence
     (``"residual_tolerance"``) is declared only when the true Euclidean
     residual is at most ``tol ||b||``, otherwise the run continues with a
-    proportionally tightened ``P``-norm gate. A non-positive or non-finite
-    ``y'P y`` or ``r_0'P r_0`` means that ``P`` is not positive definite on
+    proportionally tightened ``P``-norm gate; if the Krylov space becomes
+    invariant (``beta_(k+1) = 0``) while the true residual still misses the
+    criterion, the stop reason is ``"breakdown"``. A non-positive or
+    non-finite ``y'P y``, ``r_0'P r_0`` or (with ``x_0 != 0`` and ``b != 0``)
+    ``b'P b`` means that ``P`` is not positive definite on
     the residual: the stop reason is ``"preconditioner_breakdown"``
     (``converged = False``; it raises with ``raise_on_breakdown``).
     ``condition_estimate`` then refers to the transformed operator. The run
@@ -303,34 +307,44 @@ def minres(
     else:
         pr = pre.matvec(r)
         rpr = _dot(r, pr)
-        if not (rpr > 0.0 and math.isfinite(rpr)):
-            _preconditioner_breakdown(rpr, 0, raise_on_breakdown)
+        euclid0 = beta1
+        bnorm_p = 0.0
+        bad: float | None = None
+        where = 0
+        if rpr > 0.0 and math.isfinite(rpr):
+            beta1 = math.sqrt(rpr)
+            if any(x):
+                pb = pre.matvec(b)
+                bpb = _dot(b, pb)
+                if bpb > 0.0 and math.isfinite(bpb):
+                    bnorm_p = math.sqrt(bpb)
+                elif bnorm != 0.0:
+                    bad = bpb
+            else:
+                bnorm_p = beta1
+        else:
+            bad = rpr
+        if bad is not None:
+            _preconditioner_breakdown(bad, where, raise_on_breakdown)
             return _finish(
                 counted,
                 b,
                 x,
                 iterations=0,
                 reason="preconditioner_breakdown",
-                residual=beta1,
+                residual=euclid0,
                 normal=nan,
                 damping=0.0,
                 norm_estimate=nan,
                 condition=nan,
-                residuals=residuals,
+                residuals=[euclid0],
                 normals=[nan],
                 method="minres",
                 preconditioner_applications=pre.counts.forward,
             )
-        beta1 = math.sqrt(rpr)
         residuals = [beta1]
         v = [value / beta1 for value in r]
         z = [value / beta1 for value in pr]
-        if any(x):
-            pb = pre.matvec(b)
-            bpb = _dot(b, pb)
-            bnorm_p = math.sqrt(bpb) if bpb > 0.0 and math.isfinite(bpb) else 0.0
-        else:
-            bnorm_p = beta1
         gate = tol * bnorm_p
     v_old = [0.0] * n
     w_1 = [0.0] * n
@@ -415,7 +429,8 @@ def minres(
             # iterating with a gate tightened in proportion to the miss.
             reason = "max_iterations"
             if beta_next == 0.0:
-                reason = "true_residual_check"
+                # Invariant Krylov space whose iterate misses the criterion.
+                reason = "breakdown"
                 break
             gate *= min(0.5, tol * bnorm / true_gap)
         # ``beta_next == 0`` (an invariant Krylov space) gives ``sin_new = 0``

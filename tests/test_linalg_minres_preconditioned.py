@@ -343,6 +343,18 @@ class CallbackStatusTests(unittest.TestCase):
         self.assertEqual(result.status, "converged")
         self.assertFalse(result.stopped_by_callback)
 
+    def test_condition_limit_is_not_a_converged_status(self) -> None:
+        """A conlim stop (LSQR/LSMR) keeps ``converged`` but has status singular."""
+        import dataclasses
+
+        base_run = minres(DenseOperator([[4, 1], [1, 3]]), [1.0, 2.0])
+        limited = dataclasses.replace(base_run, stop_reason="condition_limit")
+        self.assertEqual(limited.status, "singular")
+        self.assertNotEqual(limited.status, "converged")
+        for reason in ("zero_rhs", "exact", "residual_tolerance", "normal_tolerance"):
+            replaced = dataclasses.replace(base_run, stop_reason=reason)
+            self.assertEqual(replaced.status, "converged")
+
     def test_budget_and_unknown_reasons_never_map_to_success(self) -> None:
         """``max_iterations`` and an unknown reason are not ``converged``."""
         capped = minres(
@@ -355,7 +367,9 @@ class CallbackStatusTests(unittest.TestCase):
         unknown = dataclasses.replace(capped, stop_reason="something_new")
         self.assertEqual(unknown.status, "unsupported")
         drift = dataclasses.replace(capped, stop_reason="true_residual_check")
-        self.assertEqual(drift.status, "stagnation")
+        self.assertEqual(drift.status, "breakdown")
+        stalled = dataclasses.replace(capped, stop_reason="stagnation")
+        self.assertEqual(stalled.status, "stagnation")
 
 
 class PreconditionedMinresTests(unittest.TestCase):
@@ -500,7 +514,12 @@ class PreconditionedMinresTests(unittest.TestCase):
             self.assertAlmostEqual(reported, exact, delta=1e-9 * (1 + exact))
 
     def test_minimizes_the_p_norm_over_the_krylov_space(self) -> None:
-        """No scaled step along the last direction lowers the P-norm residual."""
+        """No perturbation inside ``x_0 + K_k`` lowers the P-norm residual.
+
+        The increments ``x_j - x_(j-1)``, ``j <= k``, span the Krylov space of
+        the k-th iterate; the exact P-norm of the residual is evaluated in
+        fractions for perturbations along each increment and along pairs.
+        """
         iterates = []
         minres(
             DenseOperator([[float(v) for v in row] for row in self.A]),
@@ -518,18 +537,98 @@ class PreconditionedMinresTests(unittest.TestCase):
             ]
             return frac_dot(r, self.solve_upper(self.solve_lower(r)))
 
-        for k in (1, 2):
-            step = [
+        zero = [Fraction(0)] * 5
+        increments = [
+            [
                 Fraction(a) - Fraction(b)
-                for a, b in zip(iterates[k], iterates[k - 1], strict=True)
+                for a, b in zip(
+                    iterates[j], iterates[j - 1] if j else zero, strict=True
+                )
             ]
-            base_value = pnorm2([Fraction(v) for v in iterates[k]])
-            for t in (Fraction(9, 10), Fraction(11, 10)):
-                moved = [
-                    Fraction(a) + (t - 1) * s
-                    for a, s in zip(iterates[k], step, strict=True)
-                ]
-                self.assertGreaterEqual(pnorm2(moved), base_value)
+            for j in range(len(iterates))
+        ]
+        delta = Fraction(1, 20)
+        for k in range(1, 4):
+            point = [Fraction(v) for v in iterates[k]]
+            floor = pnorm2(point)
+            for j in range(k + 1):
+                for sign in (-1, 1):
+                    moved = [
+                        a + sign * delta * d
+                        for a, d in zip(point, increments[j], strict=True)
+                    ]
+                    self.assertGreaterEqual(
+                        pnorm2(moved), floor * (1 - Fraction(1, 10**9))
+                    )
+            for i in range(k + 1):
+                for j in range(i + 1, k + 1):
+                    moved = [
+                        a + delta * (d - e)
+                        for a, d, e in zip(
+                            point, increments[i], increments[j], strict=True
+                        )
+                    ]
+                    self.assertGreaterEqual(
+                        pnorm2(moved), floor * (1 - Fraction(1, 10**9))
+                    )
+
+    def test_callback_receives_the_p_norm(self) -> None:
+        """With ``P = 1e6 I`` the callback value is 1e3 times the Euclidean norm."""
+        seen = []
+        result = minres(
+            DiagonalOperator([1.0, 2.0, 3.0]),
+            [1.0, 1.0, 1.0],
+            preconditioner=DiagonalOperator([1e6, 1e6, 1e6]),
+            callback=lambda k, x, r: seen.append((tuple(x), r)) or False,
+        )
+        self.assertTrue(result.converged)
+        x, reported = seen[0]
+        euclidean = math.hypot(
+            *[1.0 - d * xi for d, xi in zip((1.0, 2.0, 3.0), x, strict=True)]
+        )
+        self.assertAlmostEqual(reported / euclidean, 1e3, delta=1e-6)
+        self.assertAlmostEqual(
+            result.residual_history[0], 1e3 * math.sqrt(3.0), delta=1e-9
+        )
+
+    def test_nonzero_start_with_nonpositive_b_p_b_is_a_breakdown(self) -> None:
+        """Reviewed case: ``x_0 != 0`` and ``b'Pb < 0`` is reported, not ignored."""
+        a = DenseOperator([[2.0, 1.0, 0.0], [1.0, 3.0, 0.0], [0.0, 0.0, 1.0]])
+        p = DiagonalOperator([1.0, 1.0, -1.0])
+        rhs = [0.1, 0.3, 1.0]
+        self.assertLess(0.1**2 + 0.3**2 - 1.0, 0.0)
+        result = minres(a, rhs, initial=[0.0, 0.0, 1.0], preconditioner=p)
+        self.assertEqual(result.stop_reason, "preconditioner_breakdown")
+        self.assertFalse(result.converged)
+        self.assertEqual(result.iterations, 0)
+        with self.assertRaises(ValueError):
+            minres(
+                a,
+                rhs,
+                initial=[0.0, 0.0, 1.0],
+                preconditioner=p,
+                raise_on_breakdown=True,
+            )
+        # b = 0 with x_0 != 0 is not a breakdown of b'Pb.
+        zero_rhs = minres(
+            a,
+            [0.0, 0.0, 0.0],
+            initial=[1.0, 0.0, 0.0],
+            preconditioner=DiagonalOperator([1.0, 1.0, 1.0]),
+        )
+        self.assertNotEqual(zero_rhs.stop_reason, "preconditioner_breakdown")
+
+    def test_singular_inconsistent_preconditioned_run_is_a_breakdown(self) -> None:
+        """A singular inconsistent system is never a success, status breakdown."""
+        result = minres(
+            DenseOperator([[0.0, 0.0], [0.0, 1.0]]),
+            [1.0, -1.0],
+            preconditioner=DiagonalOperator([1.0, 2.0]),
+        )
+        self.assertFalse(result.converged)
+        self.assertEqual(result.stop_reason, "breakdown")
+        self.assertEqual(result.status, "breakdown")
+        self.assertGreater(result.true_residual_norm, 0.5)
 
     def test_diagonal_system_with_jacobi_takes_one_step(self) -> None:
         """``A = M`` diagonal SPD: ``P A = I`` and one iteration solves it."""
@@ -619,7 +718,7 @@ class PreconditionedMinresTests(unittest.TestCase):
         self.assertGreater(checked, 10)
 
     def test_counts_of_preconditioner_applications(self) -> None:
-        """One application before the loop, one per step, one for ``b'Pb``."""
+        """One application before the loop and one per step (none for ``b'Pb``)."""
         wrapped = CountingOperator(jacobi_preconditioner([4.0, 3.0]))
         result = minres(
             DenseOperator([[4, 1], [1, 3]]),
@@ -765,6 +864,17 @@ class BackwardErrorTests(unittest.TestCase):
         self.assertTrue(run.converged)
         eta = normwise_backward_error(DenseOperator(matrix), rhs, run.solution)
         self.assertLess(eta.eta, 1e-12)
+
+    def test_zero_denominator_with_nonzero_residual_is_not_zero(self) -> None:
+        """A given norm of 0 with a wrong ``x`` gives ``inf``, never ``0``."""
+        result = normwise_backward_error(
+            DenseOperator([[1.0, 0.0], [0.0, 1.0]]),
+            [0.0, 0.0],
+            [1.0, 1.0],
+            operator_norm=0.0,
+        )
+        self.assertEqual(result.eta, math.inf)
+        self.assertAlmostEqual(result.residual_norm, math.sqrt(2.0), delta=1e-15)
 
     def test_invalid_inputs(self) -> None:
         """Wrong length and an invalid norm are refused."""

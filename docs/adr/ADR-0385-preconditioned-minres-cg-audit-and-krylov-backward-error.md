@@ -39,13 +39,19 @@ factor `C` is never formed. The recursive residual is
 to plain MINRES.
 
 Stopping. The recursive test is `sqrt(r'P r) <= tol sqrt(b'P b)`. The two norms
-differ (`||r||_P` can differ from `||r||` by about the condition number of
-`M`), so success is declared only when the true Euclidean residual satisfies
+differ: the ratio of the absolute norms depends on the scale of `M`, and the
+relative residuals `||r||/||b||` and `||r||_P/||b||_P` differ by at most
+`sqrt(cond(M))` (Rayleigh bounds for `P`, attained for suitable `r`, `b`). So
+success is declared only when the true Euclidean residual satisfies
 `||b - A x|| <= tol ||b||` (no slack, unlike the unpreconditioned test that
 allows `10 tol`). If the recursive test fires and the true residual is too
 large the run continues with the internal gate multiplied by
 `min(1/2, tol ||b|| / ||b - A x||)`; each such check costs one counted product.
 The drift stop `true_residual_check` is kept for the unpreconditioned path.
+In the preconditioned path, an exactly invariant Krylov space
+(`beta_(k+1) = 0`) whose iterate still misses `tol ||b||` ends with
+`breakdown`. With `x_0 != 0` and `b != 0`, a non-positive or non-finite
+`b'P b` is a `preconditioner_breakdown` like `r_0'P r_0`.
 A non-positive or non-finite `r_0' P r_0` or `y' P y` stops with
 `preconditioner_breakdown` (not converged; raises with `raise_on_breakdown`).
 The preconditioner's symmetry is probed like the operator's. `residual_norm`
@@ -69,12 +75,27 @@ preconditioner. No result on SPD problems changed because CG was not edited.
 `converged = True` for the reason `callback` is existing behaviour and is kept.
 `KrylovResult` gets two read-only properties (no new field, so `repr`,
 `dataclasses.fields` and equality are unchanged): `stopped_by_callback` and
-`status`, which maps the stop reasons to the plan's status strings:
-criterion-based reasons to `converged`, `callback` to `cancelled`,
-`max_iterations`, `stagnation` and `true_residual_check` to `stagnation`,
-`breakdown` and `preconditioner_breakdown` to `breakdown`, any other reason to
-`unsupported`. The mapping of `true_residual_check` is this ADR's choice (the
-plan's list has no drift status).
+`status`, which maps the stop reasons to the status strings of document 01:
+
+| Stop reason | `status` |
+|---|---|
+| `zero_rhs`, `exact`, `residual_tolerance`, `normal_tolerance` | `converged` |
+| `condition_limit` | `singular` |
+| `callback` | `cancelled` |
+| `max_iterations` | `max_iterations` |
+| `stagnation` | `stagnation` |
+| `breakdown`, `preconditioner_breakdown`, `true_residual_check` | `breakdown` |
+| any other | `unsupported` |
+
+`condition_limit` (LSQR/LSMR: the estimated condition number exceeded the
+limit) is not a residual criterion, so its status is `singular`; `converged`
+stays `True` for it as before (existing behaviour, not changed). The
+`true_residual_check` drift stop means that the recurrence failed to deliver
+a solution (small recursive residual, large true residual), which is a
+breakdown of the recurrence rather than a lack of progress, so only genuine
+stagnation maps to `stagnation`. The mappings of `condition_limit` and
+`true_residual_check` are this ADR's choice (the list has no more precise
+status).
 
 ### Backward error (EQ-LINALG-PMR-002)
 
@@ -82,8 +103,9 @@ plan's list has no drift status).
 `eta = ||b - A x|| / (||A|| ||x|| + ||b||)` with the residual computed from the
 operator. `||A||_2` is given or estimated by `power_iteration`, a lower bound,
 so `eta` is an estimate that leans high (`operator_norm_source` says which). A
-zero denominator gives 0 (it forces `b = 0`, `A x = 0`). The formula is
-classical and was not read here; the cited key is the standard reference.
+zero denominator gives 0 for a zero residual and `inf` otherwise (the latter
+is possible only for a given `operator_norm` below the true norm). The formula
+is classical and was not read here.
 
 ## Consequences
 
@@ -93,16 +115,17 @@ is compared repr for repr on ten cases). New public names: `normwise_backward_er
 `status` and `stopped_by_callback` properties. Not done: a preconditioned
 MINRES-QLP, a flexible variant, a backward-error argument in the solvers
 themselves, and a `Preconditioner` declaration of SPD-ness (the symmetry probe
-cannot certify positive definiteness; a bad `P` is caught only when a
-product is non-positive).
+tests symmetry only and never positive definiteness; a bad `P` is caught only
+when a product is non-positive).
 
 References: [EQ-LINALG-KRY-012], [EQ-LINALG-PMR-001], [EQ-LINALG-PMR-002],
-[REF-LANCZOS-1950], [REF-HIGHAM-2002] (cited, not read).
+[REF-LANCZOS-1950].
 
 ## Verification evidence
 
 Commands run at the repository root (base 63c6e0a5):
 
-- `PYTHONPATH="src;tests" python -m pytest tests/test_linalg_minres_preconditioned.py -q -p no:cacheprovider`: 31 passed.
-- The same module under Python 3.11 with `python -m unittest`: see the notes of the package for the outcome.
+- `PYTHONPATH="src;tests" python -m pytest tests/test_linalg_minres_preconditioned.py tests/test_preconditioned_solves.py -q -p no:cacheprovider`: 79 passed, 21 subtests.
+- The new module under Python 3.11 with `python -m unittest test_linalg_minres_preconditioned`: OK (see the notes for the count).
 - Deliberate mutants (direction with `v` instead of `z`, `alpha` with `v`, `beta` without the root, no true-residual confirmation, `z` never updated) each fail at least one test (1 to 12 failures).
+- The exactly invariant preconditioned branch (`beta_(k+1) = 0` with a missed criterion) could not be reached by any input tried (4000 random small systems, including nonsymmetric `P` with the probe off): inconsistent singular systems end earlier in the rotation-radius breakdown. The branch is defensive and is not covered by a test; the singular inconsistent preconditioned case is tested for `breakdown`.

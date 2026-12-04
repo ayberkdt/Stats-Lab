@@ -23603,15 +23603,17 @@ beta_(k+1)`; the rotations, `phibar` and `phi` are those of
 eps_k w_(k-2)) / gamma_k` and `x_k = x_(k-1) + phi_k w_k`. The recursive
 residual is `|phibar_k| = ||C^-1 r_k|| = sqrt(r_k'P r_k)`.
 
-- Domain: `A` and `P` symmetric, `P` positive definite (both probed by the
-  symmetry check, neither certified). A non-positive or non-finite `y'P y`
-  or `r_0'P r_0` stops with `preconditioner_breakdown`
+- Domain: `A` and `P` symmetric, `P` positive definite. The symmetry check
+  probes only symmetry of both; positive definiteness of `P` is never probed
+  and is detected only when a product turns non-positive during the run: a
+  non-positive or non-finite `y'P y`, `r_0'P r_0` or (with `x_0 != 0`,
+  `b != 0`) `b'P b` stops with `preconditioner_breakdown`
   (`converged = false`) or raises with `raise_on_breakdown`. Plain MINRES on
   the generally nonsymmetric `P A` is not what is computed.
 - Meaning: in exact arithmetic `x_k` minimizes `sqrt(r'P r)` (the `P`-norm of
-  the residual) over `x_0 + K_k(P A, P r_0)`. The Euclidean residual can be
-  larger by up to a factor of the order of the condition number of `M`, so
-  the code declares convergence only when the true Euclidean residual
+  the residual) over `x_0 + K_k(P A, P r_0)`. The ratio of the absolute norms depends on the
+  scale of `M`; the relative residuals `||r|| / ||b||` and
+  `||r||_P / ||b||_P` differ by at most `sqrt(cond(M))`, so the code declares convergence only when the true Euclidean residual
   satisfies `||b - A x|| <= tol ||b||`. `P = I` is plain MINRES and the code
   keeps the unchanged path for `preconditioner = None`.
 - Code: `linalg.minres`.
@@ -23635,13 +23637,13 @@ spectral norm of `A`.
   `||A||_2` is given by the caller or estimated by power iteration, which is
   a lower bound, so the returned `eta` is an estimate that leans high and not
   a certified bound. A small `eta` does not imply a small forward error when
-  `A` is ill-conditioned. The `status` and `stopped_by_callback` properties of
+  `A` is ill-conditioned. With a zero denominator `eta` is `0` for a zero
+  residual and `inf` otherwise. The `status` and `stopped_by_callback` properties of
   `KrylovResult` (a stop by the caller's callback has `converged = true` and
   `status = "cancelled"`) are bookkeeping and evaluate no equation.
 - Code: `linalg.normwise_backward_error`, `linalg.BackwardErrorEstimate`,
   `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
-- Source: classical, not read ([REF-HIGHAM-2002] is the standard
-  reference, not read here). Experimental.
+- Source: classical, not read. Experimental.
 
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
