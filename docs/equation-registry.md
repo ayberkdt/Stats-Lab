@@ -23813,6 +23813,41 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
   reproduced, and no equivalence of numerical behaviour with it is claimed.
   Experimental.
 
+### EQ-LINALG-GMRES-001 — Restarted GMRES with right preconditioning
+
+Arnoldi with modified Gram-Schmidt from `v_1 = r_0 / beta`, `beta = ||r_0||`:
+`A P V_j = V_(j+1) H_j` with `V_(j+1)` orthonormal and `H_j` of size
+`(j+1) x j` upper Hessenberg; `x_j = x_0 + P V_j y`; since
+`r_j = b - A x_j = r_0 - A P V_j y = V_(j+1) (beta e_1 - H_j y)`,
+`||r_j|| = ||beta e_1 - H_j y||` exactly; `y_j = argmin_y ||beta e_1 - H_j y||`
+by Givens rotations `G_i = [c_i s_i; -s_i c_i]` with `c_i = a / hypot(a, h)`,
+`s_i = h / hypot(a, h)` (`a` the rotated diagonal entry, `h` the subdiagonal
+entry), `Q_j H_j = [R_j; 0]`, `g = Q_j beta e_1`, `y_j = R_j^-1 g(1:j)` and
+`||r_j|| = |g_(j+1)|`. Restart: after `m` steps, `x_0 <- x_m` and
+`r_0 <- b - A x_0` recomputed. Flexible variant: `z_i = P_i v_i` stored,
+`A Z_j = V_(j+1) H_j`, `x_j = x_0 + Z_j y`.
+
+- Domain: square real `A` (no symmetry), `P` an operator applying an
+  approximate inverse (`P = I` without a preconditioner); the fixed-`P` form
+  needs the same `P` at every step, the flexible form does not. Success is
+  declared on the TRUE residual `||b - A x||`, never on `|g_(j+1)|`, which
+  can differ from it in floating point. A happy breakdown
+  (`h_(j+1,j) = 0`) makes the square `H_j` carry the whole Krylov space: the
+  residual is zero in exact arithmetic if and only if `H_j` is nonsingular.
+- Meaning: in exact arithmetic `x_j` minimizes `||b - A x||` over
+  `x_0 + P K_j(A P, r_0)`, so the residual norm never increases within a cycle
+  and between cycles, and for a nonsingular `A` the full-dimension run (`m = n`)
+  ends at the exact solution in at most `n` steps. Restarting gives up the optimality over the
+  whole space, and GMRES(m) can stagnate on a non-normal `A`.
+- Code: `linalg.gmres`, `linalg.GMRESResult`.
+- Source: derived here from the Arnoldi relation and the Givens algebra
+  (derivation in ADR-0384) and checked against exact `Fraction` elimination
+  and against the exact least-squares minimizer over the Krylov space. The
+  name `gmres` follows the property computed (the minimum-residual iterate
+  over the Krylov space). The published papers of the method were not read,
+  no listing was consulted or reproduced, and no equivalence of numerical
+  behaviour with them is claimed. Experimental.
+
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
 For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:
