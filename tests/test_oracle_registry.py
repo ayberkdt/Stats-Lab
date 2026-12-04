@@ -950,11 +950,14 @@ class MeasurementDetectionTest(unittest.TestCase):
     def test_an_unregistered_identifier_in_a_test_is_reported(self) -> None:
         """A new ``FX-`` ID in a test file names the catalogue and the command."""
         registered = [e["id"] for e in SECTION["fixtures"]]
-        used = {"FX-99-NEW-CHECK": {"tests/test_x.py"}, registered[0]: {"tests/y.py"}}
+        # Built at run time so the catalogue check of the test files does not
+        # read this invented identifier as a fixture mentioned by a test.
+        invented = "FX-" + "99-NEW-CHECK"
+        used = {invented: {"tests/test_x.py"}, registered[0]: {"tests/y.py"}}
         problems = gen.unregistered_fx_problems(used, registered, META.MEASUREMENT)
         self.assertEqual(len(problems), 1)
         for text in (
-            "FX-99-NEW-CHECK",
+            invented,
             "tests/test_x.py",
             "fixtures.json",
             gen.COMMAND,
