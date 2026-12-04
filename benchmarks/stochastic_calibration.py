@@ -259,8 +259,17 @@ class Replicate:
 # Analytic targets and exact figures (independent of the estimators)
 # ---------------------------------------------------------------------------
 
-TAIL_TARGET = 0.5 * math.erfc(4.0 / math.sqrt(2.0))
-RQMC_SMOOTH_TARGET = (math.e - 1.0) ** 3
+#: ``erfc(4 / sqrt 2) / 2`` as ``0.5 * math.erfc(4.0 / math.sqrt(2.0))``
+#: evaluated on the platform of the recorded run. The value is written out
+#: because the protocol digest hashes it and ``math.erfc`` is not the same
+#: on every platform (the CI runner gave 3.167124183311997e-05, one ulp
+#: higher). The exact value is 3.16712418331199212537...e-05
+#: (50-digit mpmath); the relative difference, 1.4e-15, is far below any
+#: coverage effect.
+TAIL_TARGET = 3.1671241833119965e-05
+#: ``(e - 1)^3`` as ``(math.e - 1.0) ** 3``, written out for the same reason;
+#: the exact value is 5.07321411177285276531...
+RQMC_SMOOTH_TARGET = 5.0732141117728515
 AR1_RHO = 0.9
 PARETO_SHAPE = 3.0
 RARE_P = 1e-3

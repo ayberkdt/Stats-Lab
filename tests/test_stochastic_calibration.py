@@ -194,6 +194,17 @@ class AnalyticFigureTests(unittest.TestCase):
         )
         self.assertAlmostEqual(sc.TAIL_TARGET / simpson, 1.0, places=9)
 
+    def test_hashed_targets_are_written_out(self) -> None:
+        """The digest does not depend on the platform's erfc or pow."""
+        # 0.5 * math.erfc(4 / sqrt 2) is not the same on every platform
+        # (the CI runner gave 3.167124183311997e-05); the digest
+        # hashes the written-out double of the recorded run instead.
+        self.assertEqual(sc.TAIL_TARGET, 3.1671241833119965e-05)
+        self.assertEqual(sc.RQMC_SMOOTH_TARGET, 5.0732141117728515)
+        computed = 0.5 * math.erfc(4.0 / math.sqrt(2.0))
+        self.assertLess(abs(sc.TAIL_TARGET / computed - 1.0), 1e-13)
+        self.assertLess(abs(sc.RQMC_SMOOTH_TARGET / (math.e - 1.0) ** 3 - 1.0), 1e-14)
+
     def test_exact_binomial_coverage_matches_exact_fractions(self) -> None:
         """Wilson and Wald exact coverages equal the fraction sums."""
         p = Fraction(1, 1000)

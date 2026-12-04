@@ -2496,6 +2496,11 @@ the mathematics re-derived.
   `nu > 1e7` near the centre keeps the old route. `Exponential.isf(1.0)` and
   `Rayleigh.isf(1.0)` return `0.0` instead of `-0.0`. The tail-parity data
   covers ten more families (3278 records in 19 families).
+- The protocol digest of the stochastic calibration suite hashed
+  `0.5 * math.erfc(4 / sqrt 2)`, which is one ulp higher on the CI runner than
+  on the platform of the recorded run, so the committed summaries failed their
+  digest check there. The two analytic targets that enter the digest are now
+  written out as the doubles of the recorded run (the digest is unchanged).
 - The documentation checker skipped a quoted `inf` or `-inf`, because
   `ast.literal_eval` reads `inf` as a name, so a stale claim such as
   `# -inf` passed unchecked. Such values are now compared like other numbers.
