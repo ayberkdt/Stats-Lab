@@ -10246,6 +10246,48 @@ first check `n in {n_0, n_0 + h, n_0 + 2h, ...}` with `r_n <= epsilon`, or at
   `monte_carlo.estimate_mean_streaming`.
 - Source: [REF-ROBERT-CASELLA-2004, Chapters 3-4] ([EQ-MC-SE-001]).
 
+### EQ-STAT-STREAM-008 — Shifted log-weight sums, effective sample size and merge
+
+For log-weights `l_i` (`-inf` for a zero weight) let `m = max_i l_i`,
+`S_1 = sum_i exp(l_i - m)` and `S_2 = sum_i exp(2 (l_i - m))`, the sums running
+over the positive weights. Then `sum w_i = e^m S_1`, `sum w_i^2 = e^(2m) S_2`,
+`ESS = (sum w_i)^2 / sum w_i^2 = S_1^2 / S_2` and
+`max_i w_i / sum w_i = 1 / S_1`. Two chunks A and B combine with
+`M = max(m_A, m_B)` and
+`S_k = S_k,A exp(k (m_A - M)) + S_k,B exp(k (m_B - M))` for `k = 1, 2`;
+one more value `l` is the merge with the one-element chunk `(m = l, S_1 = S_2 = 1)`.
+
+- Domain: log-weights in `[-inf, inf)`; `ESS`, the largest normalized weight and
+  `max_i l_i` need at least one positive weight.
+- Meaning: every stored number lies in `[1, n]` or `(0, 1]` whatever the size of
+  the weights, so `exp(+-800)` weights neither overflow nor underflow the
+  results; the shift cancels in `ESS` and in the normalized weights. The
+  merge equals one pass over the concatenated stream in exact arithmetic;
+  in floating point each step adds relative error of order the machine epsilon
+  times the number of operations (all terms are positive, so there is no
+  cancellation).
+- Code: `statistics.LogWeightAccumulator`.
+- Source: derived here (ADR-0354); the log-sum-exp shift is classical, not
+  read in a source; the effective sample size is [EQ-MC-ESS-001].
+
+### EQ-STAT-STREAM-009 — Counted exclusion of non-finite stream values
+
+A stream of `n_obs` offered values splits into `n` finite values (and, for the
+log-weight accumulator, `-inf` zero weights), which enter the sums, and
+`n_nan`, `n_+inf`, `n_-inf` excluded values, with
+`n_obs = n + n_nan + n_+inf + n_-inf`; the counts of two chunks add.
+
+- Domain: policy `"raise"` (a non-finite value is an error) or `"count"` (it is
+  excluded and counted); the log-weight accumulator excludes NaN and `+inf`
+  only.
+- Meaning: an estimate built with excluded values is an estimate of the
+  finite sub-stream; it is not an estimate of the full stream. The count is
+  carried through merges and shown in the representation, and
+  `require_no_exclusions` turns any exclusion into an error.
+- Code: `statistics.RunningMoments`, `statistics.WeightedRunningMoments`,
+  `statistics.LogWeightAccumulator`, `statistics.NonFiniteCounts`.
+- Source: derived here (ADR-0354), a bookkeeping rule with no external source.
+
 ## Continuous-time Markov chains and Markov reliability models
 
 ### EQ-PROC-CTMC-001 — Generator and Kolmogorov forward equation
