@@ -23,13 +23,18 @@ LN2 = math.log(2.0)
 
 # SHA-256 of the hex floats produced by the recipe below, computed with the
 # accumulators as they were before the non-finite policy was added.
-FROZEN_DIGEST = "79c29fe954f1500196d428b420cfc68405280c2d957e3d25b6dd0599f595b322"
+FROZEN_DIGEST = "22dbd6544ce2788fdda542e0720336d8947b2f42d38e8afa75412003e2045d06"
 
 
 def _frozen_recipe() -> str:
-    """Return the digest of a fixed battery of existing-call outputs."""
+    """Return the digest of a fixed battery of existing-call outputs.
+
+    The data come from ``random()`` only and the skewness enters with 12
+    significant digits, because ``gauss`` and ``M_2 ** 1.5`` go through
+    the C library, whose last bit is not the same on every platform.
+    """
     rng = random.Random(20261204)
-    xs = [1e9 + rng.gauss(0.0, 3.0) for _ in range(240)]
+    xs = [1e9 + 6.0 * (rng.random() - 0.5) for _ in range(240)]
     ws = [rng.random() * (0.0 if i % 17 == 0 else 5.0) for i in range(240)]
     out: list[float] = []
     whole = RunningMoments(xs)
@@ -43,7 +48,7 @@ def _frozen_recipe() -> str:
             acc.mean,
             acc.variance(),
             acc.variance(ddof=1),
-            acc.skewness(),
+            float(f"{acc.skewness():.12e}"),
             acc.excess_kurtosis(),
             acc.standard_error(),
         ]
