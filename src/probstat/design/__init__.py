@@ -1011,6 +1011,10 @@ from .sequential_ext import (
     simulate_confidence_sequence_coverage,
     tune_prior_count,
 )
+from .sequential_stopping import (
+    SequentialStoppingResult,
+    sequential_bounded_mean,
+)
 from .sequential_wald import (
     BinomialSequentialPlan,
     FutilityPlan,
@@ -1946,4 +1950,6 @@ __all__ = [
     "negative_binomial_log_e_process",
     "negative_binomial_log_numerator",
     "simulate_gamma_nb_study",
+    "SequentialStoppingResult",
+    "sequential_bounded_mean",
 ]
