@@ -239,8 +239,13 @@ class SnapshotSyncTests(unittest.TestCase):
         self.assertEqual(self.committed["public_names"], expected)
 
     def test_committed_text_is_the_generator_output_for_the_same_data(self) -> None:
-        """Rendering the committed data again gives the committed bytes."""
-        text = SNAPSHOT_PATH.read_bytes().decode("utf-8")
+        """Rendering the committed data again gives the committed text.
+
+        A Windows checkout with ``core.autocrlf`` may hold ``CRLF`` line ends;
+        the comparison is made after they are normalised.
+        """
+        raw = SNAPSHOT_PATH.read_bytes().decode("utf-8")
+        text = raw.replace("\r\n", "\n")
         self.assertNotIn("\r", text)
         self.assertEqual(SIGNATURES.render(self.committed), text)
         self.assertTrue(text.isascii())
