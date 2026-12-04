@@ -158,16 +158,26 @@ class TestMI15(unittest.TestCase):
         )
         self.assertFalse(adjoint_test(bad, (0.7,), (0.4, -1.1)).passed)
 
-    def test_mi15_wrong_vjp_does_not_pass_as_the_root(self) -> None:
-        """A wrong-sign VJP never reports convergence to the root."""
+    def test_mi15_wrong_vjp_is_refused_not_converged(self) -> None:
+        """A wrong-sign VJP is stopped by the dot test and never converges."""
+        wrong = lambda x, w: (-(2.0 * x[0] * w[0] + w[1]),)  # noqa: E731
         result = operator_least_squares(
+            mi15_residual, mi15_jvp, wrong, (1.0,), max_iterations=30
+        )
+        self.assertFalse(result.converged)
+        self.assertEqual(result.stop_reason, "inconsistent_derivatives")
+        self.assertEqual(result.status, "invalid_structure")
+        self.assertGreater(result.max_adjoint_mismatch, 0.1)
+        off = operator_least_squares(
             mi15_residual,
             mi15_jvp,
-            lambda x, w: (-(2.0 * x[0] * w[0] + w[1]),),
+            wrong,
             (1.0,),
             max_iterations=30,
+            adjoint_tolerance=None,
         )
-        self.assertFalse(result.converged and abs(result.x[0] - 2.0) < 1e-6)
+        self.assertFalse(off.converged)
+        self.assertNotEqual(off.status, "converged")
 
     def test_mi15_agrees_with_dense_reference(self) -> None:
         """MI-15: dense least_squares (analytic J) reaches the same root."""
@@ -220,7 +230,8 @@ class TestCountsAndStops(unittest.TestCase):
         r, jv, jt, box = counted(mi15_residual, mi15_jvp, mi15_vjp)
         result = operator_least_squares(r, jv, jt, (2.0,))
         self.assertEqual((result.stop_reason, result.attempts), ("gradient", 0))
-        self.assertEqual((box["r"], box["jvp"], box["vjp"]), (1, 0, 1))
+        # one residual, the adjoint probe at x0 and the gradient at x0
+        self.assertEqual((box["r"], box["jvp"], box["vjp"]), (1, 1, 1))
         self.assertEqual(result.x, (2.0,))
 
     def test_iteration_cap_and_budget(self) -> None:
@@ -310,6 +321,326 @@ class TestCountsAndStops(unittest.TestCase):
         )
         self.assertEqual(a, b)
         self.assertIsInstance(a, OperatorLeastSquaresResult)
+
+
+def fr_residual(x):
+    """Return the Freudenstein-Roth residuals."""
+    return (
+        -13.0 + x[0] + ((5.0 - x[1]) * x[1] - 2.0) * x[1],
+        -29.0 + x[0] + ((x[1] + 1.0) * x[1] - 14.0) * x[1],
+    )
+
+
+def fr_jacobian(x):
+    """Return the Freudenstein-Roth Jacobian rows (analytic)."""
+    return (
+        (1.0, 10.0 * x[1] - 3.0 * x[1] ** 2 - 2.0),
+        (1.0, 3.0 * x[1] ** 2 + 2.0 * x[1] - 14.0),
+    )
+
+
+def fr_jvp(x, v):
+    """Return ``J v`` of Freudenstein-Roth."""
+    rows = fr_jacobian(x)
+    return [row[0] * v[0] + row[1] * v[1] for row in rows]
+
+
+def fr_vjp(x, w):
+    """Return ``J' w`` of Freudenstein-Roth."""
+    rows = fr_jacobian(x)
+    return [rows[0][j] * w[0] + rows[1][j] * w[1] for j in range(2)]
+
+
+def fr_vjp_rotated(x, w):
+    """Return the true ``J' w`` rotated by 90 degrees (a wrong adjoint)."""
+    g = fr_vjp(x, w)
+    return [-g[1], g[0]]
+
+
+def fr_vjp_untransposed(x, w):
+    """Return ``J w`` in place of ``J' w`` (a wrong adjoint)."""
+    rows = fr_jacobian(x)
+    return [rows[j][0] * w[0] + rows[j][1] * w[1] for j in range(2)]
+
+
+class TestDerivativeConsistencyAndStepStop(unittest.TestCase):
+    """The step stop and the adjointness check never certify a wrong run."""
+
+    CASES = (
+        (fr_vjp_rotated, (0.5, -2.0)),
+        (fr_vjp_untransposed, (15.0, -2.0)),
+        (fr_vjp_rotated, (6.0, 3.0)),
+    )
+
+    def test_wrong_vjp_with_check_off_never_converges(self) -> None:
+        """Regression: a wrong VJP once ended as converged at a non-stationary point."""
+        for vjp, x0 in self.CASES:
+            result = operator_least_squares(
+                fr_residual,
+                fr_jvp,
+                vjp,
+                x0,
+                max_iterations=2000,
+                adjoint_tolerance=None,
+            )
+            true_g = fr_vjp(result.x, fr_residual(result.x))
+            self.assertGreater(math.hypot(*true_g), 1e-3)
+            self.assertFalse(result.converged, (vjp.__name__, x0, result.stop_reason))
+            self.assertNotEqual(result.status, "converged")
+
+    def test_wrong_vjp_is_named_by_the_dot_test(self) -> None:
+        """With the default check the wrong adjoint is refused at the first attempt."""
+        for vjp, x0 in self.CASES:
+            result = operator_least_squares(fr_residual, fr_jvp, vjp, x0)
+            self.assertEqual(result.stop_reason, "inconsistent_derivatives")
+            self.assertEqual(result.status, "invalid_structure")
+            self.assertFalse(result.converged)
+            self.assertGreater(result.max_adjoint_mismatch, 0.1)
+            self.assertEqual(result.x, x0)
+
+    def test_zero_and_dropped_row_vjp_are_refused(self) -> None:
+        """A VJP that vanishes or drops a residual row fails the probe at x0."""
+        zero = operator_least_squares(
+            mi15_residual, mi15_jvp, lambda x, w: (0.0,), (1.0,)
+        )
+        self.assertEqual(zero.stop_reason, "inconsistent_derivatives")
+        self.assertEqual(zero.attempts, 0)
+        self.assertFalse(zero.converged)
+        dropped = operator_least_squares(
+            mi15_residual, mi15_jvp, lambda x, w: (2.0 * x[0] * w[0],), (-1.0,)
+        )
+        self.assertEqual(dropped.stop_reason, "inconsistent_derivatives")
+        self.assertFalse(dropped.converged)
+        # the true gradient at that start is nonzero, so a "gradient" stop
+        # would have been false
+        self.assertGreater(abs(mi15_vjp((-1.0,), mi15_residual((-1.0,)))[0]), 1.0)
+
+    def test_correct_pair_has_rounding_level_mismatch(self) -> None:
+        """An exact adjoint pair passes with a mismatch at rounding level."""
+        result = operator_least_squares(fr_residual, fr_jvp, fr_vjp, (0.5, -2.0))
+        self.assertTrue(result.converged)
+        self.assertLess(result.max_adjoint_mismatch, 1e-12)
+
+    def test_small_step_with_poor_ratio_is_not_convergence(self) -> None:
+        """A small accepted step without a good resolved ratio is stagnation."""
+        history_floor = operator_least_squares(
+            fr_residual,
+            fr_jvp,
+            fr_vjp_rotated,
+            (0.5, -2.0),
+            adjoint_tolerance=None,
+            max_iterations=2000,
+        )
+        self.assertIn(history_floor.stop_reason, {"small_step", "damping_exhausted"})
+        self.assertEqual(history_floor.status, "stagnation")
+
+    def test_option_validation(self) -> None:
+        """``min_damping`` above the start and a bad tolerance are refused."""
+        args = (mi15_residual, mi15_jvp, mi15_vjp, (1.0,))
+        with self.assertRaises(ValueError):
+            operator_least_squares(*args, initial_damping=1e-14)
+        with self.assertRaises(ValueError):
+            operator_least_squares(*args, adjoint_tolerance=0.0)
+        ok = operator_least_squares(*args, initial_damping=1e-14, min_damping=1e-15)
+        self.assertTrue(ok.converged)
+        lams = [h.damping for h in ok.history]
+        self.assertEqual(lams[0], 1e-14)
+        self.assertLessEqual(max(lams[:2]), 1e-12)
+
+
+def dense_solve(a, b):
+    """Solve ``a x = b`` by Gaussian elimination with partial pivoting."""
+    n = len(a)
+    m = [list(row) + [bb] for row, bb in zip(a, b, strict=True)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda i: abs(m[i][c]))
+        m[c], m[piv] = m[piv], m[c]
+        for i in range(c + 1, n):
+            f = m[i][c] / m[c][c]
+            for j in range(c, n + 1):
+                m[i][j] -= f * m[c][j]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        tail = sum(m[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = (m[i][n] - tail) / m[i][i]
+    return x
+
+
+def dense_replay(res, jac, x0, d, *, accept=1e-4, cap=200):
+    """Replay the documented rules with dense normal equations (no module code)."""
+    x = list(x0)
+    n = len(x)
+    r = list(res(x))
+    cost = 0.5 * math.fsum(v * v for v in r)
+    rows = jac(x)
+    g = [math.fsum(rows[k][j] * r[k] for k in range(len(r))) for j in range(n)]
+    g0 = math.sqrt(math.fsum(v * v for v in g))
+    lam = 1e-3
+    out = []
+    for _ in range(cap):
+        gn = math.sqrt(math.fsum(v * v for v in g))
+        if gn <= 1e-8 * max(1.0, g0):
+            break
+        a = [
+            [
+                math.fsum(rows[k][i] * rows[k][j] for k in range(len(r)))
+                + (lam * d[i] ** 2 if i == j else 0.0)
+                for j in range(n)
+            ]
+            for i in range(n)
+        ]
+        p = dense_solve(a, [-v for v in g])
+        jp = [math.fsum(rows[k][j] * p[j] for j in range(n)) for k in range(len(r))]
+        pred = -math.fsum(gi * pi for gi, pi in zip(g, p, strict=True)) - 0.5 * (
+            math.fsum(v * v for v in jp)
+        )
+        trial = [a_ + b_ for a_, b_ in zip(x, p, strict=True)]
+        rt = res(trial)
+        tc = 0.5 * math.fsum(v * v for v in rt)
+        rho = (cost - tc) / pred
+        acc = rho > accept
+        out.append((lam, acc, math.sqrt(math.fsum(v * v for v in p)), rho))
+        if acc:
+            x, r, cost = trial, list(rt), tc
+            if rho > 0.75:
+                lam = max(lam / 10.0, 1e-12)
+            elif rho < 0.25:
+                lam *= 10.0
+            rows = jac(x)
+            g = [math.fsum(rows[k][j] * r[k] for k in range(len(r))) for j in range(n)]
+        else:
+            lam *= 10.0
+    return x, out
+
+
+BEALE_Y = (1.5, 2.25, 2.625)
+
+
+def beale_residual(x):
+    """Return the Beale residuals."""
+    return [BEALE_Y[i] - x[0] * (1.0 - x[1] ** (i + 1)) for i in range(3)]
+
+
+def beale_jacobian(x):
+    """Return the Beale Jacobian rows."""
+    return [[-(1.0 - x[1] ** (i + 1)), x[0] * (i + 1) * x[1] ** i] for i in range(3)]
+
+
+def products_of(jac):
+    """Return ``(jvp, vjp)`` built from a dense analytic Jacobian."""
+
+    def jv(x, v):
+        """Apply ``J v``."""
+        rows = jac(x)
+        return [sum(a * b for a, b in zip(row, v, strict=True)) for row in rows]
+
+    def jt(x, w):
+        """Apply ``J' w``."""
+        rows = jac(x)
+        return [
+            sum(rows[k][j] * w[k] for k in range(len(rows)))
+            for j in range(len(rows[0]))
+        ]
+
+    return jv, jt
+
+
+class TestDampingUpdateAgainstDenseReplay(unittest.TestCase):
+    """Attempt-by-attempt agreement with an independent dense replay."""
+
+    def check(self, res, jac, x0, d, accept=1e-4, cap=200):
+        """Compare damping sequence, accept pattern and step norms."""
+        jv, jt = products_of(jac)
+        got = operator_least_squares(
+            res, jv, jt, x0, scaling=d, acceptance=accept, max_iterations=cap
+        )
+        want_x, want = dense_replay(res, jac, x0, d, accept=accept, cap=cap)
+        self.assertEqual(len(got.history), len(want))
+        for h, (lam, acc, pnorm, _) in zip(got.history, want, strict=True):
+            self.assertEqual(h.damping, lam)
+            self.assertEqual(h.accepted, acc)
+            self.assertAlmostEqual(h.step_norm / pnorm, 1.0, delta=1e-6)
+        for a, b in zip(got.x, want_x, strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-6 * (1.0 + abs(b)))
+        return got, want
+
+    def test_beale_with_scaling(self) -> None:
+        """Beale from (1, 1) with D = (1, 3): same lambda sequence and accepts."""
+        got, _ = self.check(beale_residual, beale_jacobian, (1.0, 1.0), (1.0, 3.0))
+        self.assertTrue(got.converged)
+        self.assertGreater(got.rejected_steps, 0)
+
+    def test_freudenstein_roth(self) -> None:
+        """Freudenstein-Roth from (0.5, -2): 15 rejections, the increase branch."""
+        got, want = self.check(fr_residual, fr_jacobian, (0.5, -2.0), (1.0, 1.0))
+        self.assertTrue(got.converged)
+        self.assertTrue(any(w[3] > 0.75 for w in want if w[1]))
+        self.assertGreater(got.rejected_steps, 5)
+
+    def test_poor_accepted_ratio_raises_lambda(self) -> None:
+        """Beale from (1, 3): accepted ratios below 1/4 multiply lambda by 10."""
+        got, want = self.check(
+            beale_residual, beale_jacobian, (1.0, 3.0), (1.0, 1.0), cap=40
+        )
+        low = [i for i, w in enumerate(want[:-1]) if w[1] and w[3] < 0.25]
+        self.assertTrue(low)
+        for i in low:
+            self.assertEqual(got.history[i + 1].damping, got.history[i].damping * 10.0)
+
+    def test_acceptance_threshold_is_used(self) -> None:
+        """Beale from (1, 3) with acceptance 0.2 rejects ratios in (0, 0.2]."""
+        got, want = self.check(
+            beale_residual, beale_jacobian, (1.0, 3.0), (1.0, 1.0), accept=0.2, cap=40
+        )
+        weak = [w for w in want if not w[1] and 0.0 < w[3] <= 0.2]
+        self.assertTrue(weak)
+        self.assertTrue(all(not h.accepted for h in got.history if 0 < h.rho <= 0.2))
+
+
+class TestStopsKeepTheTripleConsistent(unittest.TestCase):
+    """Residual, cost and normal residual belong to ``x`` under every stop."""
+
+    def check(self, result) -> None:
+        """Recompute the triple at the returned point."""
+        r = fr_residual(result.x)
+        self.assertEqual(tuple(r), result.residual)
+        self.assertEqual(0.5 * math.fsum(v * v for v in r), result.cost)
+        g = fr_vjp(result.x, r)
+        self.assertEqual(math.sqrt(math.fsum(v * v for v in g)), result.gradient_norm)
+
+    def test_other_stops(self) -> None:
+        """Iteration cap, budget and stagnation stops keep the triple."""
+        for cap in (2, 3):
+            result = operator_least_squares(
+                fr_residual, fr_jvp, fr_vjp, (0.5, -2.0), max_iterations=cap
+            )
+            self.assertEqual(result.stop_reason, "max_iterations")
+            self.check(result)
+        for budget in (3, 4):
+            calls = {"n": 0}
+
+            def res(x, calls=calls):
+                """Count residual calls."""
+                calls["n"] += 1
+                return fr_residual(x)
+
+            result = operator_least_squares(
+                res, fr_jvp, fr_vjp, (0.5, -2.0), max_residual_evaluations=budget
+            )
+            self.assertEqual(result.stop_reason, "budget")
+            self.assertLessEqual(calls["n"], budget)
+            self.check(result)
+        stuck = operator_least_squares(
+            lambda x: (math.nan,) if x[0] < 2.5 else (x[0] - 2.0,),
+            lambda x, v: (v[0],),
+            lambda x, w: (w[0],),
+            (3.0,),
+        )
+        self.assertIn(stuck.stop_reason, {"damping_exhausted", "small_step"})
+        self.assertEqual(stuck.status, "stagnation")
+        self.assertGreaterEqual(stuck.x[0], 2.5)
+        self.assertEqual(stuck.residual, (stuck.x[0] - 2.0,))
+        self.assertEqual(stuck.gradient_norm, abs(stuck.x[0] - 2.0))
 
 
 class TestLinearAndDense(unittest.TestCase):
@@ -479,6 +810,68 @@ class TestMI16LeastSquares(unittest.TestCase):
         self.assertAlmostEqual(dense.x[0] + dense.x[1], 1.0, delta=1e-6)
 
 
+class TestScalingWithRankDeficiency(unittest.TestCase):
+    """With D != I the steps lie in the range of D^-2 J', not of J'."""
+
+    def test_scaled_rank_deficient_linear_problem(self) -> None:
+        """A = [[1,1],[1,1],[0,0]], b = (1,3,1): D-weighted nearest solution."""
+        b = (1.0, 3.0, 1.0)
+
+        def residual(x):
+            """Return ``A x - b``."""
+            return [x[0] + x[1] - b[0], x[0] + x[1] - b[1], -b[2]]
+
+        def jvp(x, v):
+            """Return ``A v``."""
+            return [v[0] + v[1], v[0] + v[1], 0.0]
+
+        def vjp(x, w):
+            """Return ``A' w``."""
+            return [w[0] + w[1], w[0] + w[1]]
+
+        # least squares: x0 + x1 = 2; minimize ||D x||^2 = x0^2 + 4 x1^2 on that
+        # line: x1 = 2 / 5, x0 = 8 / 5 (Lagrange: 2 x0 = lam, 8 x1 = lam)
+        plain = operator_least_squares(residual, jvp, vjp, (0.0, 0.0))
+        scaled = operator_least_squares(
+            residual, jvp, vjp, (0.0, 0.0), scaling=(1.0, 2.0)
+        )
+        self.assertAlmostEqual(plain.x[0], 1.0, delta=1e-6)
+        self.assertAlmostEqual(plain.x[1], 1.0, delta=1e-6)
+        self.assertTrue(scaled.converged)
+        self.assertAlmostEqual(scaled.x[0], 1.6, delta=1e-6)
+        self.assertAlmostEqual(scaled.x[1], 0.4, delta=1e-6)
+        self.assertAlmostEqual(scaled.cost, plain.cost, delta=1e-12)
+        self.assertAlmostEqual(plain.cost, 1.5, delta=1e-12)
+
+
+class TestTrustRegionBoundaryOverflow(unittest.TestCase):
+    """The boundary root of the Steihaug step stays finite for huge steps."""
+
+    def test_boundary_tau_with_huge_gradient_and_radius(self) -> None:
+        """Gradient and radius near 1e100 give a finite step on the boundary."""
+        g = 1e100
+        result = steihaug_cg((-g,), lambda v: (-v[0],), 0.5 * g, tolerance=0.0)
+        self.assertEqual(result.reason, "negative_curvature")
+        self.assertTrue(math.isfinite(result.step_norm))
+        self.assertAlmostEqual(result.step[0] / (0.5 * g), 1.0, delta=1e-12)
+
+    def test_large_max_radius_no_longer_raises(self) -> None:
+        """MI-14 objective with max_radius 1e300 runs through the old failure."""
+        result = trust_region_newton_cg(
+            lambda x: -0.5 * x[0] * x[0],
+            lambda x: (-x[0],),
+            lambda x, v: (-v[0],),
+            (1.0,),
+            radius=0.5,
+            max_radius=1e300,
+            max_iterations=400,
+        )
+        self.assertFalse(result.converged)
+        self.assertIn(
+            result.stop_reason, {"max_iterations", "nonfinite", "radius_collapse"}
+        )
+
+
 class TestMatrixFree(unittest.TestCase):
     """A diagonal nonlinear problem that never builds a dense matrix."""
 
@@ -498,8 +891,8 @@ class TestMatrixFree(unittest.TestCase):
 
         return residual, jvp, jvp, t
 
-    def run_case(self, n: int, *, trace: bool) -> None:
-        """Solve at size ``n`` and check the root, the counts and the memory."""
+    def run_case(self, n: int, *, trace: bool) -> int:
+        """Solve at size ``n``, check root and counts, return the traced peak bytes."""
         residual, jvp, vjp, t = self.build(n)
         r, jv, jt, box = counted(residual, jvp, vjp)
         peak = 0
@@ -516,31 +909,36 @@ class TestMatrixFree(unittest.TestCase):
         self.assertLess(max(abs(a - b) for a, b in zip(result.x, t, strict=True)), 1e-6)
         self.assertEqual(result.jvp_products, box["jvp"])
         self.assertEqual(result.vjp_products, box["vjp"])
-        if trace:
-            # a dense n x n matrix of floats would need n vectors of length n;
-            # the run stays within a fixed number of them (O(n) storage)
-            self.assertLess(peak, 200 * 8 * n)
-            self.assertLess(200, n)
         self.assertLess(result.attempts, 15)
-        # product counts do not grow with n: bounded by attempts times the
-        # inner-iteration cap, not by n
-        self.assertLess(result.inner_iterations, 15 * 12)
+        return peak
 
     def test_matrix_free_n_10000(self) -> None:
-        """Size 10^4: converges to the root with products independent of n."""
+        """Size 10^4: converges to the root without a dense object."""
         self.run_case(10_000, trace=False)
 
-    def test_matrix_free_memory_is_linear_in_n(self) -> None:
-        """Size 2000: the traced peak is under 200 vectors, a dense matrix is 2000."""
-        self.run_case(2_000, trace=True)
+    def test_traced_peak_grows_linearly_not_quadratically(self) -> None:
+        """Traced peak bytes at n = 1000 and 4000 scale like n and stay below n^2."""
+        peaks = {n: self.run_case(n, trace=True) for n in (1_000, 4_000)}
+        ratio = peaks[4_000] / peaks[1_000]
+        # linear growth gives 4; quadratic growth would give 16
+        self.assertGreater(ratio, 3.0)
+        self.assertLess(ratio, 5.0)
+        for n, peak in peaks.items():
+            # a dense n x n matrix of floats alone is 8 n^2 bytes
+            self.assertLess(peak, 0.25 * 8 * n * n)
 
     @unittest.skipUnless(SLOW, "slow tier")
     def test_matrix_free_n_100000(self) -> None:
         """Size 10^5: the same case in the slow tier."""
         self.run_case(100_000, trace=False)
 
-    def test_product_counts_do_not_grow_with_n(self) -> None:
-        """The inner-iteration total is the same at n = 400 and n = 4000."""
+    def test_fixture_product_counts_are_the_same_at_two_sizes(self) -> None:
+        """For this fixture the counts are equal at n = 400 and 4000.
+
+        A property of the fixture, not of the method: the diagonal Jacobian
+        has four distinct values, so LSQR ends within four iterations at any
+        size.
+        """
         totals = []
         for n in (400, 4000):
             residual, jvp, vjp, _ = self.build(n)

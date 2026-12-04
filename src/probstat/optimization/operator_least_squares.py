@@ -40,11 +40,21 @@ Common pitfalls:
       is not computed; pass ``scaling`` if the parameters have very different
       scales.
     - ``converged`` is ``True`` only for the stop reasons ``"gradient"`` and
-      ``"step"``. A rank-deficient Jacobian converges to *a* point of the
-      solution set (the one reached from ``x0`` by steps in the row space of
-      ``J``), and the result never claims full rank;
+      ``"step"``, and ``"step"`` counts only after a step whose gain ratio
+      was resolved in floating point and at least ``1/4`` (a tiny step with a
+      poor ratio ends as ``"small_step"``, status ``"stagnation"``). A
+      rank-deficient Jacobian converges to *a* point of the solution set: for
+      a linear residual the solution nearest to ``x0`` in ``||D (x - x0)||``
+      (the steps lie in the range of ``D^-2 J'``, the row space of ``J`` only
+      for ``D = I``), and the result never claims full rank;
       ``max_inner_condition_estimate`` is a lower bound of the conditioning
       seen by the inner solver, not a rank certificate.
+    - ``"gradient"`` rests on the ``vjp`` callback. The module checks the
+      pair cheaply (``r'(J p)`` against ``g'p`` at every attempt, and one
+      probe product at ``x0``) and stops with
+      ``"inconsistent_derivatives"`` when they disagree beyond
+      ``adjoint_tolerance``; this detects a wrong adjoint but is not a proof
+      that it is right, so run :func:`probstat.linalg.adjoint_test` too.
     - A trial point where ``r`` is not finite is a rejected step, never
       clipped; non-finite products at an accepted point stop the run with
       ``"nonfinite"``.
@@ -89,12 +99,18 @@ _STATUS = {
     "max_iterations": "max_iterations",
     "budget": "budget_exhausted",
     "damping_exhausted": "stagnation",
+    "small_step": "stagnation",
+    "inconsistent_derivatives": "invalid_structure",
     "nonfinite": "nonfinite",
 }
 
 
 class _NonFiniteError(Exception):
     """Internal signal: a derivative product returned non-finite values."""
+
+
+class _InconsistentError(Exception):
+    """Internal signal: the dot test of ``jvp`` against ``vjp`` failed."""
 
 
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
@@ -238,11 +254,15 @@ class OperatorLMIteration:
             product).
         trial_cost: ``1/2 ||r(x_k + p)||^2`` (``nan`` if not finite or if the
             predicted reduction was not positive and no trial was made).
-        rho: Actual over predicted reduction (``nan`` when no trial was made
-            or the trial was not finite).
+        rho: Actual over predicted reduction (``nan`` when no trial was made,
+            the trial was not finite or the predicted reduction is below the
+            rounding floor).
         accepted: Whether the trial step was taken.
         inner_iterations: Iterations of the inner LSQR or LSMR run.
         inner_stop: Stop reason of the inner solver.
+        resolved: Whether ``predicted_reduction`` exceeded the rounding floor
+            ``16 eps F``; when it did not, the ratio is not formed and the
+            step is taken only if the cost did not rise above the floor.
 
     References:
         [EQ-OPT-OLM-002].
@@ -260,6 +280,7 @@ class OperatorLMIteration:
     accepted: bool
     inner_iterations: int
     inner_stop: str
+    resolved: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -279,25 +300,34 @@ class OperatorLeastSquaresResult:
             ``"step"``.
         stop_reason: ``"gradient"`` (``||J'r|| <= gradient_tolerance
             max(1, ||J'r||_0)``), ``"step"`` (an accepted step with
-            ``||p|| <= step_tolerance (||x|| + step_tolerance)``),
+            ``||p|| <= step_tolerance (||x|| + step_tolerance)`` whose gain
+            ratio was resolved and at least ``1/4``), ``"small_step"`` (the
+            same small step but with an unresolved or poor ratio: not
+            converged), ``"inconsistent_derivatives"`` (the dot test of
+            ``jvp`` against ``vjp`` failed),
             ``"max_iterations"`` (attempts), ``"budget"`` (residual
             evaluation budget), ``"damping_exhausted"`` (``lambda`` above
             ``max_damping`` without an acceptable step) or ``"nonfinite"``.
         status: ``"converged"``, ``"max_iterations"``, ``"budget_exhausted"``,
-            ``"stagnation"`` or ``"nonfinite"``.
+            ``"stagnation"`` (``damping_exhausted``, ``small_step``),
+            ``"invalid_structure"`` (``inconsistent_derivatives``) or
+            ``"nonfinite"``.
         damping: ``lambda`` at the stop.
         history: One :class:`OperatorLMIteration` per attempt.
         residual_evaluations: Calls of the residual function.
-        jvp_products: Calls of ``jvp`` (inner solver plus the predicted
-            reduction).
-        vjp_products: Calls of ``vjp`` (inner solver plus one gradient per
-            accepted point).
+        jvp_products: Calls of ``jvp`` (inner solver, the predicted
+            reduction of each attempt and the one probe at ``x0``).
+        vjp_products: Calls of ``vjp`` (inner solver plus one gradient at
+            ``x0`` and one at every accepted point).
         inner_iterations: Total inner solver iterations.
         rejected_steps: Attempts that were not accepted.
         max_inner_condition_estimate: Largest condition estimate reported by
             the inner solver (a lower bound for the damped operator, ``nan``
             if none was reported); not a rank certificate.
         inner_solver: ``"lsqr"`` or ``"lsmr"``.
+        max_adjoint_mismatch: Largest relative mismatch of ``r'(J p)`` and
+            ``g'p`` over the probe and all attempts (``0`` for an exact
+            adjoint pair, up to rounding).
 
     References:
         [EQ-OPT-OLM-001], [EQ-OPT-OLM-002].
@@ -323,6 +353,7 @@ class OperatorLeastSquaresResult:
     rejected_steps: int
     max_inner_condition_estimate: float
     inner_solver: str
+    max_adjoint_mismatch: float = 0.0
 
 
 def jacobian_operator(
@@ -423,6 +454,31 @@ def derivative_product_callbacks(
     return residual, jvp, vjp
 
 
+def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> float:
+    """Return the relative dot-test mismatch ``|r'(J v) - g'v|``.
+
+    The scale is ``||r|| ||J v|| + ||g|| ||v||``, the size of the rounding
+    error of the two inner products (as in ``adjoint_test``).
+
+    Args:
+        res: Residual ``r``.
+        jv: Product ``J v``.
+        grad: ``g = J' r`` from the ``vjp`` callback.
+        vec: Direction ``v``.
+
+    Returns:
+        The relative mismatch, ``0`` when the scale vanishes.
+
+    References:
+        [EQ-LINALG-OP-001], [EQ-OPT-OLM-002].
+
+    """
+    scale = _norm(res) * _norm(jv) + _norm(grad) * _norm(vec)
+    if scale == 0.0:
+        return 0.0
+    return abs(_dot(res, jv) - _dot(grad, vec)) / scale
+
+
 def operator_least_squares(
     residual: ResidualFunction,
     jvp: JacobianVectorProduct,
@@ -444,6 +500,7 @@ def operator_least_squares(
     inner_atol: float = 1e-10,
     inner_btol: float = 1e-10,
     inner_max_iterations: int | None = None,
+    adjoint_tolerance: float | None = 1e-6,
 ) -> OperatorLeastSquaresResult:
     """Minimize ``1/2 ||r(x)||^2`` by Levenberg-Marquardt from Jacobian products.
 
@@ -476,8 +533,16 @@ def operator_least_squares(
     ``step_tolerance`` (``"step"``), at ``max_iterations`` attempts, when the
     residual-evaluation budget would be exceeded, when ``lambda`` exceeds
     ``max_damping`` (``"damping_exhausted"``, reported as stagnation) or on
-    non-finite products. The returned ``x``, ``residual`` and ``gradient_norm``
-    always belong to the same accepted point.
+    non-finite products. Acceptance has a rounding floor as in
+    [EQ-OPT-TR-003]: with ``floor = 16 eps F`` a step whose predicted
+    reduction is above the floor must also have an actual reduction above it;
+    when the predicted reduction is at or below the floor the ratio is
+    unresolved, the step is taken only if ``F`` did not rise above the floor,
+    ``lambda`` is kept, and such a step never counts as convergence. The
+    dot-test check ``r'(J p) = g'p`` (free: all four quantities are at hand)
+    and one probe ``J v`` at ``x0`` guard against a wrong ``vjp``. The
+    returned ``x``, ``residual`` and ``gradient_norm`` always belong to the
+    same accepted point.
 
     Args:
         residual: ``x -> r(x)``, fixed output length ``m``; may return
@@ -502,6 +567,9 @@ def operator_least_squares(
         inner_btol: Inner ``btol``.
         inner_max_iterations: Inner iteration cap (default
             ``min(2 n, 200)``).
+        adjoint_tolerance: Relative tolerance of the dot test of ``jvp``
+            against ``vjp`` (``None`` switches the check off); a mismatch
+            above it ends the run with ``"inconsistent_derivatives"``.
 
     Returns:
         :class:`OperatorLeastSquaresResult`.
@@ -537,6 +605,13 @@ def operator_least_squares(
     lam_max = _real(max_damping, "max_damping", strict=True)
     if lam_max < lam:
         raise ValueError("max_damping must be at least initial_damping")
+    if lam_min > lam:
+        raise ValueError("min_damping must not exceed initial_damping")
+    adj_tol = (
+        None
+        if adjoint_tolerance is None
+        else _real(adjoint_tolerance, "adjoint_tolerance", strict=True)
+    )
     up = _real(damping_increase, "damping_increase", minimum=1.0, strict=True)
     down = _real(damping_decrease, "damping_decrease", minimum=1.0, strict=True)
     accept = _real(acceptance, "acceptance")
@@ -648,10 +723,19 @@ def operator_least_squares(
     cond_max = math.nan
     reason = "max_iterations"
     g_norm = math.nan
+    mismatch_max = 0.0
+    last_good = False
     try:
         g = product("vjp", vjp, x, r, n)
         g_norm = _norm(g)
         g0_norm = g_norm
+        if adj_tol is not None:
+            probe = (1.0 / math.sqrt(n),) * n
+            mismatch_max = _adjoint_mismatch(
+                r, product("jvp", jvp, x, probe, rows), g, probe
+            )
+        if adj_tol is not None and mismatch_max > adj_tol:
+            raise _InconsistentError
         attempt = 0
         while True:
             if g_norm <= gtol * max(1.0, g0_norm):
@@ -686,7 +770,13 @@ def operator_least_squares(
             step = tuple(q / s for q, s in zip(inner.solution, diag, strict=True))
             step_norm = _norm(step)
             jp = product("jvp", jvp, x, step, rows)
+            if adj_tol is not None:
+                mismatch_max = max(mismatch_max, _adjoint_mismatch(r, jp, g, step))
+                if mismatch_max > adj_tol:
+                    raise _InconsistentError
             predicted = -_dot(g, step) - 0.5 * _dot(jp, jp)
+            floor = 16.0 * _EPS * cost
+            resolved = predicted > floor
             trial_cost = math.nan
             rho = math.nan
             accepted = False
@@ -696,8 +786,12 @@ def operator_least_squares(
                 trial_r = evaluate(trial)
                 if trial_r is not None:
                     trial_cost = 0.5 * _dot(trial_r, trial_r)
-                    rho = (cost - trial_cost) / predicted
-                    accepted = rho > accept
+                    actual = cost - trial_cost
+                    if resolved:
+                        rho = actual / predicted
+                        accepted = rho > accept and actual > floor
+                    else:
+                        accepted = actual >= -floor
             history.append(
                 OperatorLMIteration(
                     attempt,
@@ -711,6 +805,7 @@ def operator_least_squares(
                     accepted,
                     inner.iterations,
                     inner.stop_reason,
+                    resolved,
                 )
             )
             attempt += 1
@@ -718,21 +813,24 @@ def operator_least_squares(
                 x = tuple(a + b for a, b in zip(x, step, strict=True))
                 r, cost = trial_r, trial_cost
                 iterations += 1
-                if rho > 0.75:
+                last_good = resolved and rho >= 0.25
+                if resolved and rho > 0.75:
                     lam = max(lam / down, lam_min)
-                elif rho < 0.25:
+                elif resolved and rho < 0.25:
                     lam *= up
                 g_norm = math.nan
                 g = product("vjp", vjp, x, r, n)
                 g_norm = _norm(g)
                 if step_norm <= stol * (_norm(x) + stol):
-                    reason = "step"
+                    reason = "step" if last_good else "small_step"
                     break
             else:
                 rejected += 1
                 lam *= up
     except _NonFiniteError:
         reason = "nonfinite"
+    except _InconsistentError:
+        reason = "inconsistent_derivatives"
     return OperatorLeastSquaresResult(
         x=x,
         residual=r,
@@ -753,4 +851,5 @@ def operator_least_squares(
         rejected_steps=rejected,
         max_inner_condition_estimate=cond_max,
         inner_solver=inner_solver,
+        max_adjoint_mismatch=mismatch_max,
     )

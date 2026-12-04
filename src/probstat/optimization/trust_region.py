@@ -276,6 +276,14 @@ def _boundary_tau(z: Vector, d: Vector, radius: float) -> float:
         [EQ-OPT-TR-002].
 
     """
+    big = max(max(abs(v) for v in z), max(abs(v) for v in d), radius)
+    if big > 1e50:
+        # power-of-two rescaling leaves tau unchanged (z, d, radius scale
+        # together) and keeps the squares below overflow
+        shift = -math.frexp(big)[1]
+        z = tuple(math.ldexp(v, shift) for v in z)
+        d = tuple(math.ldexp(v, shift) for v in d)
+        radius = math.ldexp(radius, shift)
     a = dot(d, d)
     b = 2.0 * dot(z, d)
     c = min(dot(z, z) - radius * radius, 0.0)
