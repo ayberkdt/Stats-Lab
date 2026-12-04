@@ -992,9 +992,7 @@ For a symmetric positive definite `B = P A P'` with Cholesky factor `L`, the eli
 - Domain: exactly symmetric pattern; the pattern is that of the nonzero entries (a stored explicit zero is ignored). The pattern is the structural one: a value that cancels exactly to zero in the numeric phase stays stored.
 - Meaning: the same pattern is obtained by the elimination game on the graph of `B` (eliminate a node, join its remaining neighbours into a clique); the elimination tree of an arrow matrix with the hub first is a chain and with the hub last a star, with fill 6 and 0 for five unknowns.
 - Code: `linalg.sparse_factorization.elimination_tree`, `linalg.sparse_factorization.symbolic_cholesky`, `linalg.sparse_factorization.SymbolicFactorization`.
-- Source: classical, not read in this work (Liu, REF-LIU-1990; Davis, REF-DAVIS-2006); the pattern characterization is checked in the tests against the elimination game written independently there.
-  - [REF-LIU-1990](../references.md#ref-liu-1990): Joseph W. H. Liu. The role of elimination trees in sparse factorization. SIAM Journal on Matrix Analysis and Applications 11(1), 134-172, 1990. Cited for the elimination tree and its computation from the pattern; bibliographic entry only, not read in this work.
-  - [REF-DAVIS-2006](../references.md#ref-davis-2006): Timothy A. Davis. *Direct Methods for Sparse Linear Systems*. SIAM, 2006. Cited for the elimination tree, the reach of a row pattern and the up-looking Cholesky and LDL' factorizations; bibliographic entry only, not read in this work.
+- Source: classical, not read in this work (Liu 1990, the role of elimination trees; Davis 2006, *Direct Methods for Sparse Linear Systems*); the pattern characterization is checked in the tests against the elimination game written independently there.
 - Registry: [EQ-LINALG-SPCHOL-001](../equation-registry.md#eq-linalg-spchol-001--elimination-tree-and-the-fill-pattern-of-a-cholesky-factor)
 
 ### EQ-LINALG-SPCHOL-002 — Up-looking Cholesky, its operation count and the pivot test
@@ -1004,22 +1002,17 @@ Row `k` of `L` solves `L[:k,:k] l = B[:k,k]` on the reach pattern of row `k` and
 - Domain: `d_k > pivot_tolerance * B_kk`; a pivot at or below the threshold gives the status `singular` and no factor, a nonfinite pivot the status `nonfinite`. No shift is added: a matrix that is not numerically positive definite is refused. With `pivot_tolerance = 0` the test is `d_k > 0`.
 - Meaning: the count is derived from the loops of the algorithm and equals the count made during the numeric phase; for the arrow matrix with the hub first (`c = (4, 3, 2, 1, 0)`) it is 55, with the hub last (`c = (1, 1, 1, 1, 0)`) it is 17.
 - Code: `linalg.sparse_factorization.sparse_cholesky`, `linalg.sparse_factorization.SparseCholeskyFactorization`.
-- Source: derived here for the count (ADR-0427); the up-looking algorithm is classical, not read in this work (Davis, REF-DAVIS-2006).
-  - [REF-DAVIS-2006](../references.md#ref-davis-2006): Timothy A. Davis. *Direct Methods for Sparse Linear Systems*. SIAM, 2006. Cited for the elimination tree, the reach of a row pattern and the up-looking Cholesky and LDL' factorizations; bibliographic entry only, not read in this work.
+- Source: derived here for the count (ADR-0427); the up-looking algorithm is classical, not read in this work (Davis 2006, *Direct Methods for Sparse Linear Systems*).
 - Registry: [EQ-LINALG-SPCHOL-002](../equation-registry.md#eq-linalg-spchol-002--up-looking-cholesky-its-operation-count-and-the-pivot-test)
 
 ### EQ-LINALG-SPCHOL-003 — Fill-reducing orderings
 
 The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthill-McKee numbers the nodes breadth first from a pseudo-peripheral node (neighbours in increasing degree) and reverses the order, which tends to reduce the bandwidth; minimum degree eliminates at each step a node of least degree in the current elimination graph (least index among ties), so that the number of edges added at a step is the fill of that step.
 
-- Domain: symmetric pattern; the orderings are heuristics with no worst-case guarantee on the fill, and minimizing the fill is NP-hard in general. The tie-breaking rules above make both deterministic.
+- Domain: symmetric pattern; the orderings are heuristics with no worst-case guarantee on the fill, and minimizing the fill is NP-hard in general (classical, Yannakakis 1981, not read). The tie-breaking rules above make both deterministic.
 - Meaning: for a path graph with scrambled labels RCM gives bandwidth 1; for the five-point grid with `nx x nx` nodes the natural order fills the band, `nnz(L) = (n - nx)(nx + 1) + 2 nx - 1` with `n = nx^2` (1,000,099 for `nx = 100`, from the envelope of the matrix), and the reported fill of the other orderings is measured, not predicted.
 - Code: `linalg.sparse_factorization.reverse_cuthill_mckee`, `linalg.sparse_factorization.minimum_degree_ordering`, `linalg.sparse_factorization.matrix_bandwidth`.
-- Source: classical, not read in this work (Cuthill and McKee, REF-CUTHILL-MCKEE-1969; George and Liu, REF-GEORGE-LIU-1981; Tinney and Walker, REF-TINNEY-WALKER-1967; George and Liu, REF-GEORGE-LIU-1989); the implementations here are written from the descriptions above and are checked against a brute-force minimum-degree rule and the breadth-first characterization in the tests.
-  - [REF-CUTHILL-MCKEE-1969](../references.md#ref-cuthill-mckee-1969): Elizabeth Cuthill and James McKee. Reducing the bandwidth of sparse symmetric matrices. Proceedings of the 24th National Conference of the ACM, 157-172, 1969. Cited for the breadth-first ordering that reverse Cuthill-McKee reverses; bibliographic entry only, not read in this work.
-  - [REF-GEORGE-LIU-1981](../references.md#ref-george-liu-1981): Alan George and Joseph W. H. Liu. *Computer Solution of Large Sparse Positive Definite Systems*. Prentice-Hall, 1981. Cited for the reverse Cuthill-McKee ordering with a pseudo-peripheral start node and for the envelope of the natural ordering; bibliographic entry only, not read in this work.
-  - [REF-TINNEY-WALKER-1967](../references.md#ref-tinney-walker-1967): William F. Tinney and John W. Walker. Direct solutions of sparse network equations by optimally ordered triangular factorization. Proceedings of the IEEE 55(11), 1801-1809, 1967. Cited for the minimum-degree rule; bibliographic entry only, not read in this work.
-  - [REF-GEORGE-LIU-1989](../references.md#ref-george-liu-1989): Alan George and Joseph W. H. Liu. The evolution of the minimum degree ordering algorithm. SIAM Review 31(1), 1-19, 1989. Cited for the minimum-degree ordering; bibliographic entry only, not read in this work.
+- Source: classical, not read in this work (Cuthill and McKee 1969; George and Liu 1981; Tinney and Walker 1967; George and Liu 1989); the implementations here are written from the descriptions above and are checked against a brute-force minimum-degree rule and the breadth-first characterization in the tests.
 - Registry: [EQ-LINALG-SPCHOL-003](../equation-registry.md#eq-linalg-spchol-003--fill-reducing-orderings)
 
 ### EQ-LINALG-SPCHOL-004 — LDL' of a quasi-definite matrix with a static ordering
@@ -1029,8 +1022,7 @@ The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthi
 - Domain: the sign condition on the pivots is necessary but not sufficient: `K = [[-1, 1], [1, -0.1]]` has the right pivot signs in the order dual first and a negative `H`. The factorization therefore certifies `H` and `D2` by their own Cholesky factorizations (`check_blocks`) and refuses a matrix whose block fails (status `invalid_structure`).
 - Meaning: the ordering is chosen from the pattern alone and no numerical pivoting happens; the same unit lower factor pattern as the Cholesky factor of the same pattern results, and the operation count is `sum_j (c_j^2 + 2 c_j)`.
 - Code: `linalg.sparse_factorization.sparse_ldl_quasidefinite`, `linalg.sparse_factorization.SparseLDLFactorization`.
-- Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei, REF-VANDERBEI-1995, not read in this work.
-  - [REF-VANDERBEI-1995](../references.md#ref-vanderbei-1995): Robert J. Vanderbei. Symmetric quasidefinite matrices. SIAM Journal on Optimization 5(1), 100-113, 1995. Cited for the factorizability of a quasi-definite matrix in any symmetric permutation; recalled, not read in this work.
+- Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei 1995, *Symmetric quasidefinite matrices*, not read in this work.
 - Registry: [EQ-LINALG-SPCHOL-004](../equation-registry.md#eq-linalg-spchol-004--ldl-of-a-quasi-definite-matrix-with-a-static-ordering)
 
 ## `probstat.linalg.stochastic_quadrature`

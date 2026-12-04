@@ -14,8 +14,11 @@ pure Python, with storage ``O(nnz(L) + n)`` and no ``n x n`` array:
   factorization on that pattern [EQ-LINALG-SPCHOL-002]. The nonzero count of
   ``L``, the fill-in and the flop count are reported, the flop count both
   predicted from the pattern and counted during the numeric phase. A pivot
-  that is not positive makes the result carry the status ``"singular"`` and no
-  factor; ``solve`` then refuses. No diagonal shift is ever added.
+  that is not above ``pivot_tolerance`` times the diagonal entry (default
+  ``1e-12``, a RELATIVE rule: an exactly positive definite matrix whose pivot
+  loses twelve digits is refused too) makes the result carry the status
+  ``"singular"`` and no factor; ``solve`` then refuses. No diagonal shift is
+  ever added.
 - :func:`sparse_ldl_quasidefinite`: ``P K P' = L D L'`` (``D`` diagonal,
   ``L`` unit lower triangular) for a quasi-definite matrix
   ``K = [H A'; A -D2]`` with ``H`` and ``D2`` symmetric positive definite, in
@@ -47,7 +50,14 @@ Assumptions:
     ``B[i][j] = A[permutation[i]][permutation[j]]``. Results are floating
     point; the sums of one factorization are accumulated in a fixed order
     (columns by increasing index, entries of a pattern in elimination-tree
-    topological order), so they do not depend on the Python version.
+    topological order); only ``+ - * /`` and ``sqrt`` are used, all correctly
+    rounded, so no dependence on the platform math library is expected (the
+    tests were run on the Python versions listed in ADR-0427).
+
+    Sources: the algorithms are classical (Cuthill and McKee 1969; George and
+    Liu 1981 and 1989; Tinney and Walker 1967; Liu 1990; Davis 2006; Vanderbei
+    1995). None of them was read in this work; the code is written from the
+    rules stated in the docstrings and checked against independent oracles.
 
 Common pitfalls:
     - ``status == "converged"`` means the factorization completed; a
@@ -80,9 +90,7 @@ Experimental: the module is a new one and is registered as experimental in
 
 References:
     [EQ-LINALG-SPCHOL-001], [EQ-LINALG-SPCHOL-002], [EQ-LINALG-SPCHOL-003],
-    [EQ-LINALG-SPCHOL-004], [REF-CUTHILL-MCKEE-1969], [REF-DAVIS-2006],
-    [REF-GEORGE-LIU-1981], [REF-GEORGE-LIU-1989], [REF-LIU-1990],
-    [REF-TINNEY-WALKER-1967], [REF-VANDERBEI-1995].
+    [EQ-LINALG-SPCHOL-004].
 
 """
 
@@ -317,7 +325,8 @@ def _bfs_levels(
 def _pseudo_peripheral(adjacency: Sequence[Sequence[int]], start: int) -> int:
     """Return a pseudo-peripheral node of the component of ``start``.
 
-    The George-Liu iteration: from a node ``r`` take the last level of its
+    A pseudo-peripheral node iteration of the kind attributed to George and Liu
+    (classical, not read): from a node ``r`` take the last level of its
     breadth-first search, pick the node of least degree (least index among
     ties), and repeat while the number of levels grows.
 
@@ -345,7 +354,7 @@ def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     """Return the reverse Cuthill-McKee ordering of a symmetric pattern.
 
     For each connected component (taken in increasing order of its smallest
-    index) a pseudo-peripheral start node is found by the George-Liu iteration
+    index) a pseudo-peripheral start node is found by that iteration
     and the nodes are numbered breadth first, the unvisited neighbours of a
     node in increasing order of ``(degree, index)``; the whole sequence is then
     reversed. The result is deterministic.
@@ -360,17 +369,14 @@ def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
 
     Raises:
         TypeError: If ``matrix`` is not a sparse matrix.
-        ValueError: If it is not square.
+        ValueError: If it is not square or not exactly symmetric (the ordering
+            of a nonsymmetric pattern is refused, not guessed).
 
     References:
-        [EQ-LINALG-SPCHOL-003], [REF-CUTHILL-MCKEE-1969],
-        [REF-GEORGE-LIU-1981].
+        [EQ-LINALG-SPCHOL-003].
 
     """
-    if not isinstance(matrix, CSRMatrix | CSCMatrix):
-        raise TypeError("matrix must be a CSRMatrix or a CSCMatrix")
-    if matrix.shape[0] != matrix.shape[1]:
-        raise ValueError("matrix must be square")
+    matrix = _check_matrix(matrix)
     size = matrix.shape[0]
     adjacency = _adjacency(matrix)
     visited = [False] * size
@@ -403,7 +409,8 @@ def minimum_degree_ordering(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     elimination graph, so the number of edges added is exactly the fill-in of
     the factorization in this order. The elimination graph is stored
     explicitly (no quotient graph, no approximate degree), which keeps the
-    rule auditable and costs time proportional to the fill.
+    rule auditable; the time is proportional to the sum of the squared clique
+    sizes (about the LDL' flop count of the resulting ordering).
 
     Args:
         matrix: A square symmetric sparse matrix (only the pattern of the
@@ -415,17 +422,14 @@ def minimum_degree_ordering(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
 
     Raises:
         TypeError: If ``matrix`` is not a sparse matrix.
-        ValueError: If it is not square.
+        ValueError: If it is not square or not exactly symmetric (the ordering
+            of a nonsymmetric pattern is refused, not guessed).
 
     References:
-        [EQ-LINALG-SPCHOL-003], [REF-TINNEY-WALKER-1967],
-        [REF-GEORGE-LIU-1989].
+        [EQ-LINALG-SPCHOL-003].
 
     """
-    if not isinstance(matrix, CSRMatrix | CSCMatrix):
-        raise TypeError("matrix must be a CSRMatrix or a CSCMatrix")
-    if matrix.shape[0] != matrix.shape[1]:
-        raise ValueError("matrix must be square")
+    matrix = _check_matrix(matrix)
     size = matrix.shape[0]
     graph = [set(neighbours) for neighbours in _adjacency(matrix)]
     heap = [(len(graph[node]), node) for node in range(size)]
@@ -502,7 +506,9 @@ def _permuted_upper(
 
 
 def _tree(size: int, up_ptr: Sequence[int], up_idx: Sequence[int]) -> list[int]:
-    """Return the elimination tree parents by Liu's path-compression algorithm.
+    """Return the elimination tree parents by path compression.
+
+    The algorithm is the one attributed to Liu (classical, not read).
 
     Args:
         size: ``n``.
@@ -513,7 +519,7 @@ def _tree(size: int, up_ptr: Sequence[int], up_idx: Sequence[int]) -> list[int]:
         ``parent`` with ``-1`` at the roots.
 
     References:
-        [EQ-LINALG-SPCHOL-001], [REF-LIU-1990].
+        [EQ-LINALG-SPCHOL-001].
 
     """
     parent = [-1] * size
@@ -555,7 +561,7 @@ def _reach(
         The columns ``i < k`` with ``L_ki != 0``, descendants first.
 
     References:
-        [EQ-LINALG-SPCHOL-001], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-001].
 
     """
     mark[k] = k
@@ -643,7 +649,7 @@ def _symbolic(
         permuted upper triangle (parallel to its ``upper_indices``).
 
     References:
-        [EQ-LINALG-SPCHOL-001], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-001].
 
     """
     size = matrix.shape[0]
@@ -691,8 +697,9 @@ def elimination_tree(
     """Return the elimination tree of ``P A P'`` (``-1`` marks a root).
 
     The parent of ``j`` is the smallest row index ``i > j`` with ``L_ij != 0``
-    in the Cholesky factor, computed from the pattern of ``A`` alone by Liu's
-    algorithm without forming ``L``.
+    in the Cholesky factor, computed from the pattern of ``A`` alone by the
+    path-compression algorithm attributed to Liu (classical, not read),
+    without forming ``L``.
 
     Args:
         matrix: A square symmetric sparse matrix.
@@ -707,7 +714,7 @@ def elimination_tree(
             ``permutation`` is not a permutation.
 
     References:
-        [EQ-LINALG-SPCHOL-001], [REF-LIU-1990].
+        [EQ-LINALG-SPCHOL-001].
 
     """
     checked = _check_matrix(matrix)
@@ -741,7 +748,7 @@ def symbolic_cholesky(
             ordering is unknown or not a permutation.
 
     References:
-        [EQ-LINALG-SPCHOL-001], [EQ-LINALG-SPCHOL-003], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-001], [EQ-LINALG-SPCHOL-003].
 
     """
     checked = _check_matrix(matrix)
@@ -1034,7 +1041,7 @@ def _numeric_cholesky(
         pivot_tolerance: Relative threshold on the pivots.
 
     References:
-        [EQ-LINALG-SPCHOL-002], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-002].
 
     """
     size = symbolic.size
@@ -1153,7 +1160,7 @@ def sparse_cholesky(
             not match the pattern of ``matrix``.
 
     References:
-        [EQ-LINALG-SPCHOL-001], [EQ-LINALG-SPCHOL-002], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-001], [EQ-LINALG-SPCHOL-002].
 
     """
     tol = _check_tolerance(pivot_tolerance)
@@ -1163,12 +1170,12 @@ def sparse_cholesky(
         sym, up_val = _symbolic(checked, label, perm)
     else:
         sym = symbolic
+        if sym.size != checked.shape[0]:
+            raise ValueError(
+                f"symbolic is for a matrix of order {sym.size}, not {checked.shape[0]}"
+            )
         up_ptr, up_idx, up_val = _permuted_upper(checked, sym.permutation)
-        if (
-            sym.size != checked.shape[0]
-            or up_ptr != sym.upper_indptr
-            or up_idx != sym.upper_indices
-        ):
+        if up_ptr != sym.upper_indptr or up_idx != sym.upper_indices:
             raise ValueError("symbolic does not match the pattern of the matrix")
     return _numeric_cholesky(sym, up_val, tol)
 
@@ -1184,9 +1191,10 @@ class SparseLDLFactorization:
 
     Attributes:
         status: ``"converged"``, ``"invalid_structure"`` (the matrix is not
-            quasi-definite: a diagonal block failed its Cholesky test, see
-            ``reason``), ``"singular"`` (a pivot had the wrong sign or was
-            below the threshold) or ``"nonfinite"``.
+            quasi-definite: a diagonal block has a pivot that is zero,
+            negative or not finite, see ``reason``), ``"singular"`` (a block
+            or LDL' pivot is positive but not above the relative threshold, or
+            an LDL' pivot has the wrong sign) or ``"nonfinite"``.
         converged: ``status == "converged"``.
         reason: A sentence naming the refusal (empty when converged).
         symbolic: The :class:`SymbolicFactorization` of the whole matrix.
@@ -1396,8 +1404,14 @@ def sparse_ldl_quasidefinite(
     [EQ-LINALG-SPCHOL-004], so the ordering is static and no pivoting happens.
     With ``check_blocks=True`` the two blocks are factored first (in the
     restriction of the same ordering) by :func:`sparse_cholesky`; a block that
-    fails refuses the matrix with status ``"invalid_structure"``. A pivot of the
-    wrong sign or below ``pivot_tolerance * |K_kk|`` refuses with ``"singular"``.
+    has a pivot that is zero, negative or not finite refuses the matrix with
+    status ``"invalid_structure"`` (it is not positive definite); a block whose
+    pivot is positive but not above ``pivot_tolerance`` times its diagonal
+    entry refuses with ``"singular"`` and a reason naming the tolerance and the
+    index. A pivot of the LDL' of the wrong sign or below
+    ``pivot_tolerance * |K_kk|`` also refuses with ``"singular"``; with
+    certified blocks this can only come from rounding, so in practice it is seen
+    with ``check_blocks=False``.
 
     Args:
         matrix: A square, exactly symmetric sparse matrix.
@@ -1419,7 +1433,7 @@ def sparse_ldl_quasidefinite(
             invalid.
 
     References:
-        [EQ-LINALG-SPCHOL-004], [REF-VANDERBEI-1995].
+        [EQ-LINALG-SPCHOL-004].
 
     """
     tol = _check_tolerance(pivot_tolerance)
@@ -1448,12 +1462,29 @@ def sparse_ldl_quasidefinite(
             restricted = _restrict(perm, low, low + block_size)
             result = sparse_cholesky(block, restricted, pivot_tolerance=tol)
             if not result.converged:
+                original = result.failed_index + low
+                if result.status == "singular" and result.failed_pivot > 0.0:
+                    # positive but below the relative threshold: not a proof
+                    # of indefiniteness
+                    return _refused(
+                        sym,
+                        primal_size,
+                        "singular",
+                        f"the {name} failed the pivot test: the pivot "
+                        f"{result.failed_pivot!r} at original index {original} "
+                        f"is positive but not above pivot_tolerance={tol!r} "
+                        "times the diagonal entry; not quasi-definite to the "
+                        "pivot tolerance",
+                        tol,
+                        False,
+                    )
                 return _refused(
                     sym,
                     primal_size,
                     "invalid_structure",
                     f"not quasi-definite: the {name} is not positive definite "
-                    f"(Cholesky status {result.status!r})",
+                    f"(Cholesky status {result.status!r}, pivot "
+                    f"{result.failed_pivot!r} at original index {original})",
                     tol,
                     False,
                 )
@@ -1478,7 +1509,7 @@ def _numeric_ldl(
         certified: Whether the blocks were certified.
 
     References:
-        [EQ-LINALG-SPCHOL-004], [REF-DAVIS-2006].
+        [EQ-LINALG-SPCHOL-004].
 
     """
     size = symbolic.size

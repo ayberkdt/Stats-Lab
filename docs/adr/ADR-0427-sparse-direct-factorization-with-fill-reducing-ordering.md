@@ -31,21 +31,22 @@ are not sparse and are not touched.
    refused with `ValueError`. Stored explicit zeros are ignored, so the
    pattern is that of the nonzero entries.
 2. **Orderings** (EQ-LINALG-SPCHOL-003). `reverse_cuthill_mckee`: for each
-   component a pseudo-peripheral start node by the George-Liu iteration
+   component a pseudo-peripheral start node by an iteration of the kind attributed to George and Liu
    (BFS from `r`, take the least-degree node of the last level, repeat while the
    number of levels grows), breadth-first numbering with neighbours by
-   `(degree, index)`, then reversal [REF-CUTHILL-MCKEE-1969,
-   REF-GEORGE-LIU-1981]. `minimum_degree_ordering`: explicit elimination graph
+   `(degree, index)`, then reversal (Cuthill and McKee 1969; George and Liu
+   1981; classical, not read). `minimum_degree_ordering`: explicit elimination graph
    with a heap and lazy deletion, least `(degree, index)` first, neighbours of
-   the eliminated node joined into a clique [REF-TINNEY-WALKER-1967,
-   REF-GEORGE-LIU-1989]. No quotient graph and no approximate degree: the
+   the eliminated node joined into a clique (Tinney and Walker 1967; George and Liu 1989; classical, not
+   read). No quotient graph and no approximate degree: the
    degree is the exact degree of the elimination graph, which keeps the rule
-   auditable at a cost proportional to the fill. `"natural"` and an explicit
+   auditable; the time is proportional to the sum of the squared clique sizes
+   (about the LDL' flop count of the resulting ordering), not to the fill. `"natural"` and an explicit
    permutation are also accepted. Convention: `permutation[k]` is the original
    index at position `k`, `B_ij = A_(p_i p_j)`.
-3. **Symbolic phase** (EQ-LINALG-SPCHOL-001). The elimination tree by Liu's
-   path-compression algorithm [REF-LIU-1990]; the pattern of row `k` of `L` is
-   the reach in the tree of the upper entries of column `k` [REF-DAVIS-2006];
+3. **Symbolic phase** (EQ-LINALG-SPCHOL-001). The elimination tree by the
+   path-compression algorithm attributed to Liu (1990; classical, not read); the pattern of row `k` of `L` is
+   the reach in the tree of the upper entries of column `k` (Davis 2006; classical, not read);
    the result (`SymbolicFactorization`) holds the permutation, the parent
    array, the column counts, the full strictly lower pattern, `nnz(L)`,
    the fill-in and the predicted flops. It is reusable for another matrix of the
@@ -75,7 +76,7 @@ are not sparse and are not touched.
    expression), so in any symmetric permutation the pivots of primal
    variables are positive and of dual variables negative: the ordering is
    static, no numerical pivoting is done, and the inertia is `(n, m, 0)`
-   [REF-VANDERBEI-1995, recalled, not read]. Pivot signs alone do not prove
+   (Vanderbei 1995, recalled, not read). Pivot signs alone do not prove
    quasi-definiteness: `K = [[-1, 1], [1, -0.1]]` has inertia `(1, 1, 0)` and the
    expected signs when the dual variable is eliminated first, while `H = -1`.
    `sparse_ldl_quasidefinite` therefore factors `H` and `D2` first (in the
@@ -89,7 +90,9 @@ are not sparse and are not touched.
    6000-unknown KKT system under the dense-materialization guard and with
    `to_dense` patched to fail).
 8. **References.** The sources are classical and were not read in this work;
-   the keys carry bibliographic entries only and every record says so. The
+   they are named in plain text in the module docstring, the equation records
+   and this record, without bibliography keys and without page numbers (no
+   key in `docs/references.md` was added). The
    operation count (Decision 5) and the quasi-definiteness invariant
    (Decision 6) are derived here, the algorithms are written from the
    descriptions in Decisions 2 to 4 and checked against independent oracles.
@@ -105,8 +108,10 @@ are not sparse and are not touched.
   of the envelope. Numeric factorization plus one solve of `A x = 1`,
   measured on the development machine: minimum degree 8.3 s, reverse
   Cuthill-McKee 23.4 s, natural 32.5 s, residuals `7.6e-12`, `3.3e-12`,
-  `4.1e-12` (maximum norm). Pure Python ran about `3e6` counted operations per
-  second here (15.3e6 in 8.3 s up to 100.7e6 in 32.5 s); no comparison with compiled libraries is made.
+  `4.1e-12` (maximum norm). Pure Python ran between `1.8e6` and `3.1e6` counted operations per
+  second on this machine (15.3e6 in 8.3 s, the minimum-degree run, which
+  includes about 3.7 s of ordering, up to 100.7e6 in 32.5 s); no comparison
+  with compiled libraries is made.
 - On the saddle-point chain of the tests (2 x blocks primal, blocks dual) the
   natural order, with all dual variables last, fills far more than either
   heuristic (for 500 blocks `nnz(L)` 377,749 against 3,499 for both).
@@ -118,6 +123,11 @@ are not sparse and are not touched.
   for general indefinite matrices (the dense `symmetric_indefinite_factorization`
   remains the tool for those at small size), iterative refinement, and any
   claim of a backward-error bound for the sparse factors.
+- A block of a quasi-definite matrix that is exactly positive definite but
+  fails the relative pivot test is reported with status `singular` and a
+  reason naming the tolerance and the index, not as indefinite; status
+  `invalid_structure` is kept for a block pivot that is zero, negative or
+  not finite.
 - A pivot test relative to `B_kk` refuses a matrix whose pivot lost twelve
   digits; a caller who knows the matrix is that ill conditioned lowers
   `pivot_tolerance`, and the result still reports the smallest ratio.

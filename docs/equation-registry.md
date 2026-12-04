@@ -42320,7 +42320,7 @@ For a symmetric positive definite `B = P A P'` with Cholesky factor `L`, the eli
 - Domain: exactly symmetric pattern; the pattern is that of the nonzero entries (a stored explicit zero is ignored). The pattern is the structural one: a value that cancels exactly to zero in the numeric phase stays stored.
 - Meaning: the same pattern is obtained by the elimination game on the graph of `B` (eliminate a node, join its remaining neighbours into a clique); the elimination tree of an arrow matrix with the hub first is a chain and with the hub last a star, with fill 6 and 0 for five unknowns.
 - Code: `linalg.sparse_factorization.elimination_tree`, `linalg.sparse_factorization.symbolic_cholesky`, `linalg.sparse_factorization.SymbolicFactorization`.
-- Source: classical, not read in this work (Liu, REF-LIU-1990; Davis, REF-DAVIS-2006); the pattern characterization is checked in the tests against the elimination game written independently there.
+- Source: classical, not read in this work (Liu 1990, the role of elimination trees; Davis 2006, *Direct Methods for Sparse Linear Systems*); the pattern characterization is checked in the tests against the elimination game written independently there.
 
 ### EQ-LINALG-SPCHOL-002 — Up-looking Cholesky, its operation count and the pivot test
 
@@ -42329,16 +42329,16 @@ Row `k` of `L` solves `L[:k,:k] l = B[:k,k]` on the reach pattern of row `k` and
 - Domain: `d_k > pivot_tolerance * B_kk`; a pivot at or below the threshold gives the status `singular` and no factor, a nonfinite pivot the status `nonfinite`. No shift is added: a matrix that is not numerically positive definite is refused. With `pivot_tolerance = 0` the test is `d_k > 0`.
 - Meaning: the count is derived from the loops of the algorithm and equals the count made during the numeric phase; for the arrow matrix with the hub first (`c = (4, 3, 2, 1, 0)`) it is 55, with the hub last (`c = (1, 1, 1, 1, 0)`) it is 17.
 - Code: `linalg.sparse_factorization.sparse_cholesky`, `linalg.sparse_factorization.SparseCholeskyFactorization`.
-- Source: derived here for the count (ADR-0427); the up-looking algorithm is classical, not read in this work (Davis, REF-DAVIS-2006).
+- Source: derived here for the count (ADR-0427); the up-looking algorithm is classical, not read in this work (Davis 2006, *Direct Methods for Sparse Linear Systems*).
 
 ### EQ-LINALG-SPCHOL-003 — Fill-reducing orderings
 
 The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthill-McKee numbers the nodes breadth first from a pseudo-peripheral node (neighbours in increasing degree) and reverses the order, which tends to reduce the bandwidth; minimum degree eliminates at each step a node of least degree in the current elimination graph (least index among ties), so that the number of edges added at a step is the fill of that step.
 
-- Domain: symmetric pattern; the orderings are heuristics with no worst-case guarantee on the fill, and minimizing the fill is NP-hard in general. The tie-breaking rules above make both deterministic.
+- Domain: symmetric pattern; the orderings are heuristics with no worst-case guarantee on the fill, and minimizing the fill is NP-hard in general (classical, Yannakakis 1981, not read). The tie-breaking rules above make both deterministic.
 - Meaning: for a path graph with scrambled labels RCM gives bandwidth 1; for the five-point grid with `nx x nx` nodes the natural order fills the band, `nnz(L) = (n - nx)(nx + 1) + 2 nx - 1` with `n = nx^2` (1,000,099 for `nx = 100`, from the envelope of the matrix), and the reported fill of the other orderings is measured, not predicted.
 - Code: `linalg.sparse_factorization.reverse_cuthill_mckee`, `linalg.sparse_factorization.minimum_degree_ordering`, `linalg.sparse_factorization.matrix_bandwidth`.
-- Source: classical, not read in this work (Cuthill and McKee, REF-CUTHILL-MCKEE-1969; George and Liu, REF-GEORGE-LIU-1981; Tinney and Walker, REF-TINNEY-WALKER-1967; George and Liu, REF-GEORGE-LIU-1989); the implementations here are written from the descriptions above and are checked against a brute-force minimum-degree rule and the breadth-first characterization in the tests.
+- Source: classical, not read in this work (Cuthill and McKee 1969; George and Liu 1981; Tinney and Walker 1967; George and Liu 1989); the implementations here are written from the descriptions above and are checked against a brute-force minimum-degree rule and the breadth-first characterization in the tests.
 
 ### EQ-LINALG-SPCHOL-004 — LDL' of a quasi-definite matrix with a static ordering
 
@@ -42347,7 +42347,7 @@ The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthi
 - Domain: the sign condition on the pivots is necessary but not sufficient: `K = [[-1, 1], [1, -0.1]]` has the right pivot signs in the order dual first and a negative `H`. The factorization therefore certifies `H` and `D2` by their own Cholesky factorizations (`check_blocks`) and refuses a matrix whose block fails (status `invalid_structure`).
 - Meaning: the ordering is chosen from the pattern alone and no numerical pivoting happens; the same unit lower factor pattern as the Cholesky factor of the same pattern results, and the operation count is `sum_j (c_j^2 + 2 c_j)`.
 - Code: `linalg.sparse_factorization.sparse_ldl_quasidefinite`, `linalg.sparse_factorization.SparseLDLFactorization`.
-- Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei, REF-VANDERBEI-1995, not read in this work.
+- Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei 1995, *Symmetric quasidefinite matrices*, not read in this work.
 
 ### EQ-OPT-QP-001 — Equality-constrained QP, multiplier sign, KKT residuals and unboundedness
 

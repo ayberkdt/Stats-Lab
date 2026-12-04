@@ -32,6 +32,7 @@ from fractions import Fraction
 from unittest import mock
 
 from linalg_helpers import no_dense_guard
+from math_infra_oracles import saddle_system
 
 from probstat.linalg import (
     CSCMatrix,
@@ -795,6 +796,15 @@ def natural_grid_counts(nx: int) -> tuple[int, tuple[int, ...]]:
 class PoissonTests(unittest.TestCase):
     """The five-point Dirichlet Laplacian on a square grid."""
 
+    big: sparse_module.CSRMatrix
+    big_symbolic: dict[str, object]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Build the 100 x 100 grid and its three symbolic objects once."""
+        cls.big = sparse_poisson_2d(100)  # type: ignore[assignment]
+        cls.big_symbolic = {n: symbolic_cholesky(cls.big, n) for n in ORDERINGS}
+
     def test_natural_fill_equals_the_skyline_closed_form(self) -> None:
         """Symbolic counts of the natural order equal the envelope formula."""
         for nx in (3, 6, 15, 40):
@@ -831,9 +841,8 @@ class PoissonTests(unittest.TestCase):
 
     def test_ten_thousand_unknowns_symbolic_in_every_ordering(self) -> None:
         """100 x 100 grid: fill and flops per ordering, natural in closed form."""
-        a = sparse_poisson_2d(100)
         nnz_natural, counts = natural_grid_counts(100)
-        sym = {name: symbolic_cholesky(a, name) for name in ORDERINGS}
+        sym = self.big_symbolic
         self.assertEqual(sym["natural"].nnz_factor, nnz_natural)
         self.assertEqual(nnz_natural, 1_000_099)
         self.assertEqual(sym["natural"].nnz_lower_a, 29_800)
@@ -844,12 +853,21 @@ class PoissonTests(unittest.TestCase):
             self.assertEqual(s.size, 10_000)
             self.assertEqual(sorted(s.permutation), list(range(10_000)))
             self.assertEqual(s.fill_in, s.nnz_factor - 29_800)
+        # the counts quoted in ADR-0427 (nnz(L), fill-in, flops_cholesky)
+        quoted = {
+            "natural": (1_000_099, 970_299, 100_666_897),
+            "rcm": (681_550, 651_750, 52_009_750),
+            "min_degree": (221_032, 191_232, 15_328_720),
+        }
+        for name, want in quoted.items():
+            s = sym[name]
+            self.assertEqual((s.nnz_factor, s.fill_in, s.flops_cholesky), want, name)
         self.assertLess(sym["rcm"].nnz_factor, sym["natural"].nnz_factor)
         self.assertLess(sym["min_degree"].nnz_factor, sym["rcm"].nnz_factor)
 
     def test_ten_thousand_unknowns_numeric_without_dense_storage(self) -> None:
         """100 x 100 grid, minimum degree: residual, no dense object."""
-        a = sparse_poisson_2d(100)
+        a = self.big
         n = 10_000
         x_true = [math.cos(0.001 * k) for k in range(n)]
         b = list(a.matvec(x_true))
@@ -861,10 +879,11 @@ class PoissonTests(unittest.TestCase):
                 side_effect=AssertionError("dense conversion"),
             ),
         ):
-            f = sparse_cholesky(a, "min_degree")
+            f = sparse_cholesky(a, symbolic=self.big_symbolic["min_degree"])  # type: ignore[arg-type]
             x = f.solve(b)
         self.assertEqual(record.calls, [])
         self.assertEqual(f.status, "converged")
+        self.assertEqual(f.symbolic.ordering, "min_degree")
         self.assertLess(residual_inf(a, x, b), 1e-9)
         error = max(abs(u - v) for u, v in zip(x, x_true, strict=True))
         self.assertLess(error, 1e-8)
@@ -1134,6 +1153,238 @@ class QuasiDefiniteTests(unittest.TestCase):
         self.assertLess(residual_inf(k, got, rhs), 1e-12)
         self.assertLess(max(abs(g - w) for g, w in zip(got, z, strict=True)), 1e-12)
         self.assertLess(f.nnz, 6 * size)
+
+
+def independent_rcm(adjacency: list[set[int]]) -> list[int]:
+    """Return reverse Cuthill-McKee written from the stated rule, with no code shared.
+
+    Components in order of their smallest index; the start node is refined by
+    repeated breadth-first searches (least ``(degree, index)`` node of the last
+    level while the number of levels grows); neighbours are queued by
+    ``(degree, index)``; the final order is reversed.
+
+    References:
+        [EQ-LINALG-SPCHOL-003]. Independent oracle.
+
+    """
+    n = len(adjacency)
+    degree = [len(a) for a in adjacency]
+
+    def levels(root: int) -> dict[int, int]:
+        """Return breadth-first depths from ``root``."""
+        depth = {root: 0}
+        queue = [root]
+        for v in queue:
+            for u in adjacency[v]:
+                if u not in depth:
+                    depth[u] = depth[v] + 1
+                    queue.append(u)
+        return depth
+
+    done: set[int] = set()
+    order: list[int] = []
+    for first in range(n):
+        if first in done:
+            continue
+        root = first
+        while True:
+            depth = levels(root)
+            top = max(depth.values())
+            cand = min(
+                (u for u in depth if depth[u] == top), key=lambda u: (degree[u], u)
+            )
+            if max(levels(cand).values()) > top:
+                root = cand
+            else:
+                break
+        queue = [root]
+        seen = {root}
+        for v in queue:
+            for u in sorted(adjacency[v], key=lambda u: (degree[u], u)):
+                if u not in seen:
+                    seen.add(u)
+                    queue.append(u)
+        done |= seen
+        order.extend(queue)
+    return order[::-1]
+
+
+def rowwise_flops(columns: list[list[int]]) -> int:
+    """Count the operations of a row-wise (Crout-like) Cholesky on a pattern.
+
+    Entry ``l_ij`` (``j < i``) costs ``2`` per ``k < j`` with ``l_ik`` and
+    ``l_jk`` both structurally nonzero (a multiplication and a subtraction),
+    one division, and two for its square in the pivot; each pivot costs a square
+    root. The orientation (by rows, gathering) is the opposite of the scatter
+    loops of the module, so the total is a second oracle for the formula
+    ``sum (c^2 + 2 c) + n``.
+
+    References:
+        [EQ-LINALG-SPCHOL-002]. Independent oracle.
+
+    """
+    n = len(columns)
+    rows: list[set[int]] = [set() for _ in range(n)]
+    for j, rs in enumerate(columns):
+        for i in rs:
+            rows[i].add(j)
+    total = n
+    for i in range(n):
+        for j in rows[i]:
+            common = sum(1 for k in rows[i] if k < j and k in rows[j])
+            total += 3 + 2 * common
+    return total
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Pins and refusals added after an independent review."""
+
+    def grid_plus(self) -> tuple[int, dict[tuple[int, int], float]]:
+        """Return a 4 x 3 grid plus edges (0, 11), (5, 12) as a matrix pattern."""
+        entries: dict[tuple[int, int], float] = {}
+        edges = []
+        for r in range(4):
+            for c in range(3):
+                i = r * 3 + c
+                if c + 1 < 3:
+                    edges.append((i, i + 1))
+                if r + 1 < 4:
+                    edges.append((i, i + 3))
+        edges += [(0, 11), (5, 12)]
+        for i in range(13):
+            entries[(i, i)] = 8.0
+        for i, j in edges:
+            entries[(min(i, j), max(i, j))] = -1.0
+        return 13, entries
+
+    def test_rcm_degree_rule_is_pinned_on_a_graph_with_unequal_degrees(self) -> None:
+        """The full RCM permutation of a 4 x 3 grid with two extra edges."""
+        n, entries = self.grid_plus()
+        a = sym_csr(n, entries)
+        graph = adjacency_of(n, entries)
+        want = [9, 6, 10, 0, 3, 7, 11, 1, 4, 8, 2, 5, 12]
+        self.assertEqual(independent_rcm(graph), want)
+        self.assertEqual(list(reverse_cuthill_mckee(a)), want)
+
+    def test_rcm_equals_the_independent_rcm_on_random_graphs(self) -> None:
+        """60 random graphs: the same permutation from two implementations."""
+        rng = random.Random(8)
+        for _ in range(60):
+            size = rng.randint(1, 20)
+            entries, a = random_spd(rng, size, rng.choice((0.08, 0.2, 0.4)))
+            graph = adjacency_of(size, entries)
+            self.assertEqual(list(reverse_cuthill_mckee(a)), independent_rcm(graph))
+
+    def test_rowwise_flop_count_is_a_second_oracle(self) -> None:
+        """Row-wise gathering count equals the module's prediction and count."""
+        rng = random.Random(12)
+        for _ in range(30):
+            size = rng.randint(1, 14)
+            entries, a = random_spd(rng, size, rng.choice((0.1, 0.3, 0.6)))
+            graph = adjacency_of(size, entries)
+            for ordering in ORDERINGS:
+                f = sparse_cholesky(a, ordering)
+                game = elimination_game(graph, f.symbolic.permutation)
+                self.assertEqual(rowwise_flops(game), f.symbolic.flops_cholesky)
+                self.assertEqual(rowwise_flops(game), f.flops)
+        _, arrow_first = arrow(5, 0)
+        game = elimination_game(
+            adjacency_of(5, arrow(5, 0)[0]),
+            range(5),  # type: ignore[arg-type]
+        )
+        self.assertEqual(rowwise_flops(game), 55)
+        self.assertIsNotNone(arrow_first)
+
+    def test_nonsymmetric_pattern_is_refused_by_the_orderings(self) -> None:
+        """An ordering of a directed pattern is refused, not guessed."""
+        a = from_triplets((3, 3), [(0, 0, 1.0), (1, 1, 1.0), (2, 2, 1.0), (0, 2, 1.0)])
+        with self.assertRaises(ValueError):
+            reverse_cuthill_mckee(a)
+        with self.assertRaises(ValueError):
+            minimum_degree_ordering(a)
+        with self.assertRaises(TypeError):
+            reverse_cuthill_mckee([[1.0]])  # type: ignore[arg-type]
+
+    def test_symbolic_of_another_size_is_a_value_error(self) -> None:
+        """A symbolic factorization of a larger matrix is refused before use."""
+        big = symbolic_cholesky(sparse_poisson_2d(3), "natural")
+        small = sparse_poisson_2d(2)
+        with self.assertRaises(ValueError):
+            sparse_cholesky(small, symbolic=big)
+        with self.assertRaises(ValueError):
+            sparse_cholesky(sparse_poisson_2d(4), symbolic=big)
+
+    def test_exactly_spd_block_below_the_tolerance_is_singular_not_indefinite(
+        self,
+    ) -> None:
+        """H = [[1, 1], [1, 1 + 1e-13]] is exactly SPD; the pivot ratio is 1e-13."""
+        eps = 1e-13
+        det = Fraction(1) * Fraction(1 + eps) - Fraction(1)
+        self.assertGreater(det, 0)  # exact: H is positive definite
+        entries = {(0, 0): 1.0, (0, 1): 1.0, (0, 2): 1.0, (1, 1): 1 + eps, (2, 2): -1.0}
+        k = sym_csr(3, entries)
+        for ordering in ("natural", "rcm", "min_degree"):
+            f = sparse_ldl_quasidefinite(k, 2, ordering)
+            self.assertEqual(f.status, "singular", ordering)
+            self.assertIn("pivot_tolerance", f.reason)
+            self.assertIn("primal block H", f.reason)
+            self.assertIn("original index", f.reason)
+            self.assertNotIn("not positive definite", f.reason)
+        relaxed = sparse_ldl_quasidefinite(k, 2, "natural", pivot_tolerance=1e-15)
+        self.assertEqual((relaxed.status, relaxed.inertia), ("converged", (2, 1, 0)))
+        # a block with a negative pivot is still invalid_structure
+        bad = sym_csr(3, {(0, 0): 1.0, (0, 1): 2.0, (1, 1): 1.0, (2, 2): -1.0})
+        g = sparse_ldl_quasidefinite(bad, 2, "natural")
+        self.assertEqual(g.status, "invalid_structure")
+        self.assertIn("not positive definite", g.reason)
+
+    def test_empty_blocks(self) -> None:
+        """primal_size 0 (all dual) and primal_size = size (all primal)."""
+        neg = sym_csr(2, {(0, 0): -2.0, (0, 1): 1.0, (1, 1): -2.0})
+        f = sparse_ldl_quasidefinite(neg, 0, "natural")
+        self.assertEqual((f.status, f.inertia), ("converged", (0, 2, 0)))
+        self.assertTrue(f.blocks_certified)
+        self.assertLess(residual_inf(neg, f.solve([1.0, 2.0]), [1.0, 2.0]), 1e-14)
+        pos = sym_csr(2, {(0, 0): 2.0, (0, 1): -1.0, (1, 1): 2.0})
+        g = sparse_ldl_quasidefinite(pos, 2, "rcm")
+        self.assertEqual((g.status, g.inertia), ("converged", (2, 0, 0)))
+        self.assertTrue(g.blocks_certified)
+        self.assertLess(residual_inf(pos, g.solve([1.0, 2.0]), [1.0, 2.0]), 1e-14)
+        # wrong way round: negative definite given as primal is invalid
+        self.assertEqual(
+            sparse_ldl_quasidefinite(neg, 2, "natural").status, "invalid_structure"
+        )
+
+    def test_mi22_construction_matches_the_oracle_helper(self) -> None:
+        """``kkt_entries`` reproduces the ``saddle_system`` H, A, x and lambda."""
+        blocks = 3
+        helper = saddle_system(blocks)
+        entries, x, lam = kkt_entries(blocks, Fraction(1, 2))
+        n = 2 * blocks
+        for i in range(n):
+            for j in range(i, n):
+                self.assertEqual(
+                    Fraction(entries.get((i, j), 0.0)),
+                    helper["H"][i][j],  # type: ignore[index]
+                )
+        for j in range(blocks):
+            for i in range(n):
+                self.assertEqual(
+                    Fraction(entries.get((i, n + j), 0.0)),
+                    helper["A"][j][i],  # type: ignore[index]
+                )
+        self.assertEqual([Fraction(v) for v in x], list(helper["x"]))  # type: ignore[call-overload]
+        self.assertEqual([Fraction(v) for v in lam], list(helper["lambda"]))  # type: ignore[call-overload]
+
+    def test_saddle_chain_counts_quoted_in_the_adr(self) -> None:
+        """500 blocks (1500 unknowns): symbolic nnz(L) in three orderings."""
+        entries, _, _ = kkt_entries(500, Fraction(1, 2))
+        k = sym_csr(1500, entries)
+        got = {name: symbolic_cholesky(k, name) for name in ORDERINGS}
+        self.assertEqual(got["natural"].nnz_factor, 377_749)
+        self.assertEqual(got["rcm"].nnz_factor, 3_499)
+        self.assertEqual(got["min_degree"].nnz_factor, 3_499)
+        self.assertEqual(got["rcm"].fill_in, 0)
 
 
 class StructureTests(unittest.TestCase):
