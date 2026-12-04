@@ -4897,10 +4897,13 @@
    "BoxKKTReport": {"kind": "class", "signature": "(lower_multipliers, upper_multipliers, at_lower, at_upper, free, stationarity_violation, sign_violation, bound_violation, projected_gradient_norm, tolerance, satisfied)", "stability": "experimental"},
    "BoxResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message, gradient, stop_reason, status, function_evaluations, gradient_evaluations, cauchy_backtracks, subspace_steps, history_size, kkt)", "stability": "experimental"},
    "BoxTransform": {"kind": "class", "signature": "(lower, upper)", "stability": "stable"},
+   "ConvexQPResult": {"kind": "class", "signature": "(x, equality_multipliers, inequality_multipliers, objective, status, converged, stop_reason, iterations, phase_one_iterations, phase_one_value, active_set, active_rows, multipliers_unique, degenerate, solution_unique, kkt, scaled_kkt, dual_objective, dual_lower_bound, dual_gap, infeasibility_certificate, recession_certificate, unverified_direction, dropped_equality_rows, equality_scale, inequality_scale, events, subproblem_solves, additions, releases, degenerate_steps, bland_steps)", "stability": "experimental"},
    "EqualityQPResult": {"kind": "class", "signature": "(x, multipliers, objective, status, converged, stop_reason, method, is_minimizer, kkt, scaled_kkt, inertia, second_order, reduced_hessian_min_eigenvalue, negative_curvature_direction, analysis, multipliers_unique, multiplier_null_space, dropped_rows, primal_regularization, dual_regularization, constraint_scale, refinement_steps, backward_error)", "stability": "experimental"},
    "EuclideanSpace": {"kind": "class", "signature": "(size, *, tolerance=1e-09)", "stability": "experimental"},
    "GradientCheck": {"kind": "class", "signature": "(directional_derivative, differences, errors, best_error, relative_error)", "stability": "experimental"},
    "HessianManifold": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "experimental"},
+   "InequalityKKTResidual": {"kind": "class", "signature": "(stationarity, equality_violation, inequality_violation, dual_sign_violation, complementarity, stationarity_scale, equality_scale, inequality_scale, dual_scale, complementarity_scale, scaled_stationarity, scaled_equality, scaled_inequality, scaled_dual_sign, scaled_complementarity, objective, lagrangian)", "stability": "experimental"},
+   "InfeasibilityCertificate": {"kind": "class", "signature": "(equality, inequality, stationarity, gap, source)", "stability": "experimental"},
    "KKTResidual": {"kind": "class", "signature": "(stationarity, equality_violation, stationarity_scale, equality_scale, scaled_stationarity, scaled_equality, objective, lagrangian)", "stability": "experimental"},
    "LBFGSResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message, gradient, stop_reason, status, function_evaluations, gradient_evaluations, history_size, skipped_updates, damped_updates)", "stability": "experimental"},
    "LeastSquaresResult": {"kind": "class", "signature": "(x, residuals, cost, jacobian, iterations, evaluations, converged, message)", "stability": "stable"},
@@ -4914,6 +4917,7 @@
    "ProductManifold": {"kind": "class", "signature": "(*components, tolerance=None)", "stability": "experimental"},
    "ProxMap": {"kind": "constant", "stability": "stable", "type": "_CallableGenericAlias"},
    "ProximalGradientResult": {"kind": "class", "signature": "(solution, objective, objective_history, gradient_mapping_norm, gradient_mapping_history, iterations, stop_reason, converged, step_size, restarts, value_evaluations, gradient_evaluations, prox_evaluations, backtracks, method)", "stability": "stable"},
+   "RecessionCertificate": {"kind": "class", "signature": "(direction, slope, curvature_residual, equality_residual, inequality_excess, base_point=None)", "stability": "experimental"},
    "RetractionCheck": {"kind": "class", "signature": "(identity_error, max_point_residual, errors, slope, conclusive, consistent)", "stability": "experimental"},
    "RiemannianResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, converged, status, stop_reason, algorithm, objective_evaluations, gradient_evaluations, retractions, retraction_failures, nonfinite_values, resets, restarts, step_size, point_residual, gradient_norm_history, message)", "stability": "experimental"},
    "RootResult": {"kind": "class", "signature": "(root, value, iterations, evaluations, converged)", "stability": "stable"},
@@ -4934,6 +4938,7 @@
    "TrustRegionResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, attempts, converged, stop_reason, radius, history, objective_evaluations, gradient_evaluations, hessian_actions, inner_iterations)", "stability": "stable"},
    "adam_minimize": {"kind": "function", "signature": "(objective, x0, *, iterations=1000, learning_rate=0.01, beta1=0.9, beta2=0.999, epsilon=1e-08, tail_fraction=0.0, seed=0)", "stability": "stable"},
    "admm": {"kind": "function", "signature": "(operator, x_update, prox_split, initial, *, rho=1.0, objective=None, tolerance_absolute=1e-08, tolerance_relative=1e-06, adapt_rho=False, adapt_threshold=10.0, adapt_factor=2.0, max_rho_updates=20, max_iterations=1000)", "stability": "stable"},
+   "box_constraint_rows": {"kind": "function", "signature": "(lower, upper, size)", "stability": "experimental"},
    "box_gradient_mapping": {"kind": "function", "signature": "(x, gradient, lower=None, upper=None, *, step=1.0)", "stability": "experimental"},
    "box_kkt_report": {"kind": "function", "signature": "(x, gradient, lower, upper, *, tolerance=1e-08, bound_tolerance=0.0)", "stability": "experimental"},
    "brent_root": {"kind": "function", "signature": "(function, lower, upper, *, tolerance=1e-12, max_iterations=200)", "stability": "stable"},
@@ -4975,12 +4980,15 @@
    "riemannian_steepest_descent": {"kind": "function", "signature": "(manifold, objective, gradient, x0, *, gradient_tolerance=1e-08, step_tolerance=1e-14, max_iterations=1000, initial_step=1.0, sufficient_decrease=0.0001, shrink=0.5, max_backtracks=50)", "stability": "experimental"},
    "sgd_minimize": {"kind": "function", "signature": "(objective, x0, *, iterations=1000, step_size=0.01, momentum=0.0, bounds=None, projection=None, tail_fraction=0.0, on_nonfinite='raise', seed=0)", "stability": "experimental"},
    "soft_threshold": {"kind": "function", "signature": "(vector, threshold)", "stability": "stable"},
+   "solve_convex_qp": {"kind": "function", "signature": "(hessian, linear, equality_jacobian=None, equality_rhs=None, inequality_jacobian=None, inequality_rhs=None, *, x0=None, max_iterations=None, tolerance=1e-09, feasibility_tolerance=1e-09, row_scaling=True, anti_cycling='bland', symmetry_tolerance=1e-10, psd_tolerance=1e-10)", "stability": "experimental"},
    "solve_equality_qp": {"kind": "function", "signature": "(hessian, linear, jacobian=None, rhs=None, *, method='auto', regularization=0.0, dual_regularization=0.0, constraint_scaling=False, redundant_constraints='refuse', tolerance=1e-08, rank_tolerance=None, consistency_tolerance=1e-09, curvature_tolerance=None, symmetry_tolerance=1e-10, refinement_steps=2)", "stability": "experimental"},
    "solve_saa": {"kind": "function", "signature": "(loss, scenarios, x0, *, gradient=None, solver='bfgs', bounds=None, failure='refuse', penalty=None, solver_options=None)", "stability": "experimental"},
    "steihaug_cg": {"kind": "function", "signature": "(gradient, hessian_action, radius, *, tolerance, max_iterations=None)", "stability": "stable"},
    "streaming_objective": {"kind": "function", "signature": "(sampler, loss, gradient, *, batch_size=1)", "stability": "experimental"},
    "trust_region_newton_cg": {"kind": "function", "signature": "(objective, gradient, hessian_action, initial, *, radius=1.0, max_radius=1000.0, eta=0.1, gradient_tolerance=1e-08, max_iterations=200, inner_tolerance=0.5, forcing='superlinear', inner_max_iterations=None, minimum_radius=1e-14)", "stability": "stable"},
-   "two_loop_direction": {"kind": "function", "signature": "(vector, pairs, *, scale=None)", "stability": "experimental"}
+   "two_loop_direction": {"kind": "function", "signature": "(vector, pairs, *, scale=None)", "stability": "experimental"},
+   "verify_infeasibility_certificate": {"kind": "function", "signature": "(equality_jacobian, equality_rhs, inequality_jacobian, inequality_rhs, equality_y, inequality_y)", "stability": "experimental"},
+   "verify_recession_direction": {"kind": "function", "signature": "(hessian, linear, equality_jacobian, inequality_jacobian, direction)", "stability": "experimental"}
   },
   "probstat.probability": {
    "BERRY_ESSEEN_CONSTANT": {"kind": "constant", "stability": "stable", "type": "float"},
@@ -6745,6 +6753,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6668,
+ "public_names": 6676,
  "schema": 1
 }

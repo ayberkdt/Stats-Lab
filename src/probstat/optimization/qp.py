@@ -228,7 +228,14 @@ def kkt_residual(
         )
         or 1.0
     )
-    e_scale = max(a_norm * _norm_inf(point), _norm_inf(ax), _norm_inf(b)) or 1.0
+    # Reference length ``||q|| / ||H||`` (the size of the unconstrained
+    # minimizer): when ``b = 0`` and ``x`` is rounding noise the other terms
+    # are noise too, and a correct solution would look like a failure.
+    x_ref = _norm_inf(q) / h_norm if h_norm > 0.0 else 0.0
+    e_scale = (
+        max(a_norm * _norm_inf(point), _norm_inf(ax), _norm_inf(b), a_norm * x_ref)
+        or 1.0
+    )
     objective = 0.5 * _dot(point, hx) + _dot(q, point)
     return KKTResidual(
         stationarity=s,
@@ -626,6 +633,13 @@ def solve_equality_qp(
             lower = cholesky(shifted)
         except ValueError:
             lower = None
+        if lower is not None and method == "auto":
+            # A Cholesky factor of a numerically singular matrix can exist with
+            # a pivot at rounding level; the Schur route then amplifies noise.
+            # ``auto`` takes it only for well conditioned pivots.
+            pivots = [lower[i][i] for i in range(len(lower))]
+            if min(pivots) ** 2 < math.sqrt(_EPS) * max(pivots) ** 2:
+                lower = None
     used = method
     if method == "auto":
         used = "schur" if lower is not None else "kkt"
