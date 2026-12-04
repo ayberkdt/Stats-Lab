@@ -820,20 +820,20 @@ inputs and scaled the same way.
 ### EQ-IMPL-KKT-003 — Scaled residuals and the condition estimate of a solution derivative
 
 `|K dz + R_theta d|_inf / (|K|_inf |dz|_inf + |R_theta d|_inf)` and
-`|K' a - Q_z|_inf / (|K|_inf |a|_inf + |Q_z|_inf)`, both recomputed from the
-unsolved blocks; `cond_1(K) ~ |K|_1 e` with `e` the Hager estimate of
-`|K^-1|_1`.
+`|K' a - Q_z|_inf / (|K|_1 |a|_inf + |Q_z|_inf)`, both recomputed from the
+unsolved blocks; `cond_1(K) >= |K|_1 e` with `e` a lower bound of `|K^-1|_1`
+from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
 
 - Domain: finite inputs; a zero scale returns the unscaled norm.
 - Meaning: a derivative is returned only if each residual is at most the
-  tolerance. The estimate is a lower bound on the condition number and not a
-  bound on the derivative error. The default scales of the record test are
+  tolerance. The estimate is a lower bound on the condition number in exact
+  arithmetic, not an upper bound and not a bound on the derivative error. The default scales of the record test are
   conventions chosen here.
 - Code: `numerics.solution_derivatives.SolutionDerivativeCertificate`,
   `numerics.solution_derivatives.ImplicitSolutionMap`.
 - Source: derived here (the normwise scaling follows [EQ-IMPL-CERT-001]); the
-  1-norm estimator is classical and was not read in this work
-  ([REF-GOLUB-VANLOAN-2013]).
+  alternating-solve idea is classical and was not read in this work
+  ([REF-GOLUB-VANLOAN-2013]); no published method is claimed under its name.
 
 ### EQ-IMPL-KKT-004 — Dot-product identity between tangent and adjoint
 
@@ -852,11 +852,13 @@ unsolved blocks; `cond_1(K) ~ |K|_1 e` with `e` the Hager estimate of
 
 Row `i` is active if `-g_i/p_i <= tau` and `nu_i/d_i > tau`, inactive if
 `-g_i/p_i > tau` and `nu_i/d_i <= tau`, weakly active if both are at most
-`tau`; `p_i`, `d_i` are positive scales of `g_i` and `nu_i`.
+`tau`; `p_i`, `d_i` are positive scales of `g_i` and `nu_i`. Default
+`d_i = max(|grad f|, |Jc' lambda|, |Jg' nu|)_inf / |J_i|_inf` (no unit floor).
 
 - Domain: finite values and positive scales, `tau > 0`.
 - Meaning: a classical derivative needs a strictly complementary pair; a
-  weakly active row is refused as nondifferentiable and the tolerance `tau`
+  weakly active row (the solution map may or may not be differentiable there)
+  is refused as nondifferentiable and the tolerance `tau`
   should match the accuracy of the solver. The thresholds are conventions of
   this module, not a theorem.
 - Code: `numerics.solution_derivatives.classify_active_set`,
@@ -880,6 +882,20 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
   `numerics.solution_derivatives.FiniteDifferenceStudy`.
 - Source: classical (central difference), not read in this work; the study
   design is a convention of this module (ADR-0422).
+
+### EQ-IMPL-KKT-007 — Newton-correction test of a KKT record
+
+`delta = K^-1 R(z, theta)` with `R = (grad_x L, c, g_A)` at the record, and
+`|delta_x|_inf <= kkt_tol max(|x|_inf, floor)`.
+
+- Domain: nonsingular `K`; finite record.
+- Meaning: the record is close to a solution of the KKT system relative to the
+  size of `x`; a gradient test alone cannot tell a flat objective from a
+  converged record. It does not change when the objective is scaled.
+- Code: `numerics.solution_derivatives.kkt_solution_map`,
+  `numerics.solution_derivatives.ImplicitSolutionMap`.
+- Source: derived here (the Newton step of `R = 0`; the same device as
+  [EQ-IMPL-CERT-001] for the residual routes).
 
 ## UQ-1 estimation and goodness of fit
 

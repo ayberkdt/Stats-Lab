@@ -30,17 +30,21 @@ When a derivative is refused
     ``None`` and a ``reason``. The refusals are:
 
     * ``"invalid_structure"``: a callback returned the wrong shape, the
-      Lagrangian Hessian is not symmetric, the record violates a constraint
-      or has a negative inequality multiplier beyond the tolerance, or an
-      inactive constraint has a multiplier (complementarity fails).
-    * ``"unsupported"``: the record is not a KKT point to the tolerance (the
-      derivative of an unconverged iterate is not the derivative of the
-      solution), or the point is not a strict local minimizer by the inertia
-      test while ``require_second_order`` is true.
+      Lagrangian Hessian is not symmetric, or the classification of the
+      inequality rows finds a negative multiplier or a broken complementarity
+      that the record test did not already refuse.
+    * ``"unsupported"``: the record is not a KKT point to the tolerance
+      (scaled stationarity, equality and inequality violation, dual sign,
+      complementarity, and the relative size of the Newton correction
+      ``K^-1 R`` of the primal point; a violated constraint is refused here
+      by default), or the point is not a strict local minimizer by the
+      inertia test (or its inertia is unreliable) while
+      ``require_second_order`` is true.
     * ``"nondifferentiable"``: a constraint is weakly active (zero multiplier
-      and zero constraint value within the tolerances). The solution map
-      generally has different one-sided derivatives there; neither is
-      returned.
+      and zero constraint value within the tolerances). The solution map may
+      have different one-sided derivatives there, or may still be
+      differentiable (``g = x - theta`` with ``f = (x - theta)^2 / 2``); a
+      classical derivative is not certified and none is returned.
     * ``"singular"``: ``K`` has a zero pivot or a solve fails its residual
       test. This covers dependent active constraint gradients (LICQ fails) and
       a singular reduced Hessian. It does not say that the solution map is
@@ -49,7 +53,10 @@ When a derivative is refused
       and the derivative is simply not certified.
     * ``"breakdown"``: a tangent or adjoint equation recomputed from the
       unsolved blocks has a scaled residual above the tolerance.
-    * ``"nonfinite"``: a callback or a goal returned NaN or infinity.
+    * ``"nonfinite"``: a callback returned NaN or infinity, or a goal passed
+      to ``KKTSolutionMap.vjp`` is not finite.
+    * ``"singular"`` is also returned when the optional ``max_condition`` is
+      exceeded by the condition estimate.
 
 Assumptions
     The solution is a KKT point to the stated tolerance, ``K`` is nonsingular
@@ -58,8 +65,11 @@ Assumptions
     callbacks are the exact derivatives of the problem that was solved. The
     classification uses scaled margins and tolerances: a solver that stops
     with a loose tolerance can make a degenerate problem look regular, so
-    pass tolerances that match the solver. A condition number returned is an
-    estimate from a 1-norm estimator and is not a bound.
+    pass tolerances that match the solver. A condition number returned is
+    a lower bound on ``cond_1(K)`` in exact arithmetic (from alternating
+    solves with ``K`` and ``K'``); it is not an upper bound and not an error
+    bound. The default scales of the classification assume that the
+    primal point has unit scale; pass ``primal_scales`` otherwise.
 
 Common pitfalls:
     - The callback ``lagrangian_mixed`` is the derivative with respect to
@@ -100,15 +110,21 @@ Matrix = tuple[Vector, ...]
 SOLUTION_DERIVATIVE_TOLERANCE = 1e-10
 ACTIVE_SET_TOLERANCE = 1e-8
 KKT_RECORD_TOLERANCE = 1e-8
+KKT_SOLUTION_FLOOR = 1e-6
 FINITE_DIFFERENCE_STEPS = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7)
 
 _CONVERGED = "converged"
+CONDITION_METHOD = (
+    "1-norm lower bound in exact arithmetic by alternating solves with K and K'"
+)
 _EPS = 2.220446049250313e-16
 
 __all__ = [
     "ACTIVE_SET_TOLERANCE",
+    "CONDITION_METHOD",
     "FINITE_DIFFERENCE_STEPS",
     "KKT_RECORD_TOLERANCE",
+    "KKT_SOLUTION_FLOOR",
     "SOLUTION_DERIVATIVE_TOLERANCE",
     "ActiveSetClassification",
     "BilevelObjective",
@@ -486,14 +502,18 @@ class SolutionDerivativeCertificate:
         second_order_sufficient: Whether the inertia is ``(n, m + a, 0)``,
             which is the strong second-order condition on the null space of
             the active constraint gradients; ``None`` if not tested.
-        condition_estimate: Hager 1-norm estimate of ``cond_1(K)``, a lower
-            bound on the true value and not a bound on the error.
+        condition_estimate: A lower bound on ``cond_1(K)`` in exact
+            arithmetic, from alternating solves with ``K`` and ``K'``; not an
+            upper bound and not an error bound.
         condition_method: Name of the estimator.
         tangent_residual: Scaled residual of ``K dz + R_theta d`` recomputed
             from the unsolved blocks (tangent results only).
         adjoint_residual: Scaled residual of ``K' a - Q_z`` recomputed from
             the unsolved blocks (adjoint results only).
-        factorizations: Number of factorizations of ``K`` so far.
+        factorizations: Number of factorizations of ``K`` so far (the
+            nonsymmetric route refactors at every solve).
+        auxiliary_solves: Linear solves spent on the condition estimate and
+            the Newton-correction test, not counted in ``solves``.
         solves: Number of linear solves so far.
         regularization: Shift added to ``K`` (always ``0.0`` here).
         derivative_source: What was differentiated.
@@ -525,6 +545,7 @@ class SolutionDerivativeCertificate:
     adjoint_residual: float | None = None
     factorizations: int = 0
     solves: int = 0
+    auxiliary_solves: int = 0
     regularization: float = 0.0
     derivative_source: str = "implicit differentiation of the unregularized KKT map"
     assumptions: tuple[str, ...] = (
@@ -646,6 +667,7 @@ class ImplicitSolutionMap:
         symmetric: bool = False,
         check_jacobian_z: Sequence[Sequence[float]] | None = None,
         tolerance: float = SOLUTION_DERIVATIVE_TOLERANCE,
+        max_condition: float | None = None,
     ) -> None:
         """Factor ``K`` and estimate its condition.
 
@@ -656,16 +678,20 @@ class ImplicitSolutionMap:
             check_jacobian_z: Matrix used for the residual tests; defaults to
                 ``jacobian_z``. Pass independently assembled blocks.
             tolerance: Accepted scaled residual of every solve.
+            max_condition: If given, a condition estimate above it makes the
+                map ``singular`` (default ``None``: no limit).
 
         Raises:
-            SolutionDerivativeInputError: On a shape mismatch or non-finite
-                entry.
+            SolutionDerivativeInputError: On a shape mismatch, a non-finite
+                entry or a non-positive ``max_condition``.
 
         References:
             [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-003].
 
         """
         self.tolerance = _positive("tolerance", tolerance)
+        if max_condition is not None:
+            max_condition = _positive("max_condition", max_condition)
         k = _input_matrix("jacobian_z", jacobian_z)
         size = len(k)
         if any(len(row) != size for row in k):
@@ -687,6 +713,9 @@ class ImplicitSolutionMap:
         self._factorization: SymmetricIndefiniteFactorization | None = None
         self.factorizations = 0
         self.solves = 0
+        self.auxiliary_solves = 0
+        self._auxiliary = False
+        self.max_condition = max_condition
         self.status = _CONVERGED
         self.reason = ""
         self.inertia: tuple[int, int, int] | None = None
@@ -737,6 +766,18 @@ class ImplicitSolutionMap:
         except (NumericallySingularError, ValueError) as error:
             self.status = "singular"
             self.reason = f"a solve with K failed: {error}"
+            return
+        if (
+            self.max_condition is not None
+            and self.condition_estimate is not None
+            and self.condition_estimate > self.max_condition
+        ):
+            self.status = "singular"
+            self.reason = (
+                f"the condition estimate {self.condition_estimate:.3e} exceeds "
+                f"max_condition {self.max_condition:.3e}; the derivative is not "
+                "certified"
+            )
 
     def _raw_solve(self, rhs: Vector, *, transpose: bool) -> Vector:
         """Solve ``K x = rhs`` (or ``K' x = rhs``) once, with refinement.
@@ -756,10 +797,9 @@ class ImplicitSolutionMap:
             [EQ-IMPL-KKT-001].
 
         """
-        self.solves += 1
         if self._factorization is not None:
             fact = self._factorization
-            x = fact.solve(rhs)
+            x = self._count(fact.solve(rhs))
             for _ in range(2):
                 resid = tuple(
                     math.fsum([b, *(-a * c for a, c in zip(row, x, strict=True))])
@@ -767,7 +807,7 @@ class ImplicitSolutionMap:
                 )
                 if _norm_inf(resid) == 0.0:
                     break
-                step = fact.solve(resid)
+                step = self._count(fact.solve(resid))
                 candidate = tuple(xi + si for xi, si in zip(x, step, strict=True))
                 new = tuple(
                     math.fsum(
@@ -780,8 +820,56 @@ class ImplicitSolutionMap:
                 x = candidate
             return x
         matrix = self._transposed() if transpose else self._k
-        self.factorizations += 1
+        if self._auxiliary:
+            self.auxiliary_solves += 1
+        else:
+            self.factorizations += 1
+            self.solves += 1
         return tuple(lu_solve(matrix, rhs))
+
+    def newton_correction(self, residual: Sequence[float]) -> Vector:
+        """Return ``K^-1 residual``, counted as an auxiliary solve.
+
+        Args:
+            residual: Residual ``R(z, theta)`` of the record, length ``N``.
+
+        Returns:
+            The Newton correction (the step of Newton's method for ``R = 0``).
+
+        Raises:
+            NumericallySingularError: From the factorization.
+            ValueError: From the pivoted elimination of a singular matrix.
+
+        References:
+            [EQ-IMPL-KKT-007].
+
+        """
+        self._auxiliary = True
+        try:
+            return self._raw_solve(
+                _input_vector("residual", residual, self.size), transpose=False
+            )
+        finally:
+            self._auxiliary = False
+
+    def _count(self, value: Vector) -> Vector:
+        """Count one solve with the stored factors and pass the value through.
+
+        Args:
+            value: The result of the solve.
+
+        Returns:
+            ``value`` unchanged.
+
+        References:
+            No mathematical equation is evaluated. [EQ-IMPL-KKT-003].
+
+        """
+        if self._auxiliary:
+            self.auxiliary_solves += 1
+        else:
+            self.solves += 1
+        return value
 
     def _transposed(self) -> Matrix:
         """Return the explicit transpose of the matrix that is solved.
@@ -796,11 +884,13 @@ class ImplicitSolutionMap:
         return _transpose(self._k)
 
     def _estimate_condition(self) -> float:
-        """Estimate ``cond_1(K)`` with Hager's 1-norm estimator.
+        """Estimate ``cond_1(K)`` from below by alternating solves.
 
-        The estimator maximizes ``|K^-1 x|_1`` over the unit 1-ball by at most
-        five alternating solves with ``K`` and ``K'``; its value is a lower
-        bound on ``|K^-1|_1`` (classical, not read in this work).
+        The iteration maximizes ``|K^-1 x|_1`` over the unit 1-ball by at most
+        five alternating solves with ``K`` and ``K'`` (a sign-vector power
+        iteration; the idea is classical and was not read in this work). Every
+        probe has 1-norm one, so in exact arithmetic the value is a lower
+        bound on ``|K^-1|_1``. The solves are counted as auxiliary.
 
         Returns:
             ``|K|_1`` times the estimate of ``|K^-1|_1``.
@@ -810,6 +900,25 @@ class ImplicitSolutionMap:
 
         """
         n = self.size
+        self._auxiliary = True
+        try:
+            return self._estimate_loop(n)
+        finally:
+            self._auxiliary = False
+
+    def _estimate_loop(self, n: int) -> float:
+        """Run the alternating iteration of the condition estimate.
+
+        Args:
+            n: Size of ``K``.
+
+        Returns:
+            ``|K|_1`` times the lower bound of ``|K^-1|_1``.
+
+        References:
+            [EQ-IMPL-KKT-003].
+
+        """
         x = [1.0 / n] * n
         estimate = 0.0
         last_sign: list[float] | None = None
@@ -851,11 +960,12 @@ class ImplicitSolutionMap:
             inertia=self.inertia,
             inertia_reliable=self.inertia_reliable,
             condition_estimate=self.condition_estimate,
-            condition_method="Hager 1-norm estimate (lower bound)"
+            condition_method=CONDITION_METHOD
             if self.condition_estimate is not None
             else "none",
             factorizations=self.factorizations,
             solves=self.solves,
+            auxiliary_solves=self.auxiliary_solves,
         )
 
     def certificate(self) -> SolutionDerivativeCertificate:
@@ -993,7 +1103,7 @@ class ImplicitSolutionMap:
         # Independent check from the columns of the unsolved matrix:
         # sum_i a_i K[i][j] - Q_z[j] (the identity <a, K e_j> = Q_z[j]).
         residual = [u - v for u, v in zip(_rmatvec(self._check, a), q_z, strict=True)]
-        scale = _matrix_norm_inf(self._check) * _norm_inf(a) + _norm_inf(q_z)
+        scale = _matrix_norm_one(self._check) * _norm_inf(a) + _norm_inf(q_z)
         scaled = _scaled(_norm_inf(residual), scale)
         cert = replace(self.certificate(), adjoint_residual=scaled)
         if not scaled <= self.tolerance:
@@ -1284,9 +1394,9 @@ def classify_active_set(
         status = "nondifferentiable"
         reason = (
             f"inequality row(s) {tuple(weak)} are weakly active (multiplier and "
-            "constraint value both within the tolerance); the solution map has "
-            "different one-sided derivatives there and no classical derivative "
-            "is returned"
+            "constraint value both within the tolerance); the solution map may "
+            "have different one-sided derivatives there, and a classical "
+            "derivative is not certified, so none is returned"
         )
     else:
         status, reason = _CONVERGED, ""
@@ -1360,6 +1470,7 @@ class KKTSolutionMap:
             self._certificate,
             factorizations=self.inner.factorizations,
             solves=self.inner.solves,
+            auxiliary_solves=self.inner.auxiliary_solves,
         )
 
     def _active_rows(self) -> tuple[int, ...]:
@@ -1436,10 +1547,12 @@ class KKTSolutionMap:
             goal_theta: Explicit ``Q_theta`` (length ``p``; zeros if ``None``).
 
         Returns:
-            A :class:`SolutionAdjoint` with ``gradient = Q_theta - R_theta' a``.
+            A :class:`SolutionAdjoint` with ``gradient = Q_theta - R_theta' a``;
+            a goal with a NaN or infinite entry returns status ``"nonfinite"``.
 
         Raises:
-            SolutionDerivativeInputError: On a malformed argument.
+            SolutionDerivativeInputError: On a goal of the wrong length or
+                type.
 
         Equation:
             [EQ-IMPL-KKT-002].
@@ -1448,6 +1561,16 @@ class KKTSolutionMap:
             [EQ-IMPL-KKT-002].
 
         """
+        for name, goal in (
+            ("goal_x", goal_x),
+            ("goal_lambda", goal_lambda),
+            ("goal_nu", goal_nu),
+            ("goal_theta", goal_theta),
+        ):
+            if goal is not None and _has_nonfinite(goal):
+                reason = f"{name} is not finite"
+                cert = replace(self.certificate, status="nonfinite", reason=reason)
+                return SolutionAdjoint("nonfinite", reason, None, None, cert)
         qx = _input_vector("goal_x", goal_x, self.n)
         ql = (
             (0.0,) * self.m
@@ -1498,6 +1621,43 @@ class KKTSolutionMap:
         return self.inner.dot_test(tolerance=tolerance)
 
 
+def _fmt(value: float | None) -> str:
+    """Format an optional scaled residual for a message.
+
+    Args:
+        value: Residual or ``None``.
+
+    Returns:
+        Scientific notation, or a note for ``None``.
+
+    References:
+        No mathematical equation is evaluated. [EQ-IMPL-KKT-003].
+
+    """
+    return "n/a (no constraint terms)" if value is None else f"{value:.3e}"
+
+
+def _has_nonfinite(values: object) -> bool:
+    """Return whether a sequence of numbers holds a NaN or an infinity.
+
+    Args:
+        values: Candidate sequence.
+
+    Returns:
+        ``True`` if some real entry is not finite.
+
+    References:
+        No mathematical equation is evaluated. [EQ-IMPL-KKT-003].
+
+    """
+    if not _is_sequence(values):
+        return False
+    return any(
+        isinstance(v, int | float) and not isinstance(v, bool) and not math.isfinite(v)
+        for v in values  # type: ignore[attr-defined]
+    )
+
+
 def _primal_scale(row: Sequence[float], x_size: float) -> float:
     """Return the default scale of a constraint value ``max(1, |J_i|_1 max(|x|, 1))``.
 
@@ -1525,12 +1685,17 @@ def kkt_solution_map(
     require_second_order: bool = True,
     primal_scales: Sequence[float] | None = None,
     dual_scales: Sequence[float] | None = None,
+    max_condition: float | None = None,
+    solution_floor: float = KKT_SOLUTION_FLOOR,
 ) -> KKTSolutionMap:
     """Build the linearized KKT map of a solution record, or refuse.
 
     The record is first checked as a KKT point (scaled stationarity, equality
     violation, inequality violation, dual sign and complementarity all within
-    ``kkt_tolerance``), then the inequality rows are classified by
+    ``kkt_tolerance``; the stationarity scale is the size of the constraint
+    terms that cancel the gradient, with no unit floor, and without constraint
+    terms the Newton correction below is the stationarity test), then the
+    inequality rows are classified by
     :func:`classify_active_set`, and only for a strictly complementary active
     set is ``K = [[grad_xx L, Jc', JA'], [Jc, 0, 0], [JA, 0, 0]]`` assembled and
     factored (symmetric indefinite factorization, no regularization).
@@ -1546,9 +1711,22 @@ def kkt_solution_map(
             minimizer; set ``False`` to differentiate a saddle or maximizer
             of the same KKT map.
         primal_scales: Positive scales of the inequality values (default
-            ``max(1, |J_i|_1 max(|x|_inf, 1))``).
+            ``max(1, |J_i|_1 max(|x|_inf, 1))``, which assumes a primal point
+            of unit scale).
         dual_scales: Positive scales of the inequality multipliers (default
-            ``max(1, |grad f|_inf) / max(1, |J_i|_inf)``).
+            ``max(|grad f|, |Jc' lambda|, |Jg' nu|)_inf / |J_i|_inf``, the
+            size of the stationarity terms per unit of the row gradient, with
+            no unit floor, so that multiplying the objective by a constant
+            changes neither the classification nor the derivative of ``x``;
+            ``1`` if all those terms vanish).
+        max_condition: If given, a condition estimate above it refuses the
+            map as ``singular`` (default ``None``: no limit; the estimate is
+            a lower bound, so the refusal is conservative only in one
+            direction).
+        solution_floor: Floor of ``max(|x|_inf, floor)`` in the Newton
+            correction test ``|K^-1 R|_x <= kkt_tolerance max(|x|_inf, floor)``
+            that refuses a record whose primal point is not close to a
+            solution relative to its own size.
 
     Returns:
         A :class:`KKTSolutionMap`; check ``status`` before using it.
@@ -1648,21 +1826,31 @@ def kkt_solution_map(
     jc_t_lam = _rmatvec(jc, lam) if m else (0.0,) * n
     jg_t_nu = _rmatvec(jg, nu) if q else (0.0,) * n
     stationarity = [grad[i] + jc_t_lam[i] + jg_t_nu[i] for i in range(n)]
-    stat_scale = max(1.0, _norm_inf(grad), _norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
+    # With constraint terms present the stationarity residual is compared with
+    # the size of the terms that cancel. Without them the gradient is itself
+    # the residual and has no scale of its own: the Newton correction below is
+    # the test then, and the field is None.
+    constraint_terms = max(_norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
+    stat_scale = max(constraint_terms, _norm_inf(grad))
     eq_scales = [_primal_scale(row, x_size) for row in jc]
     ineq_p = (
         _input_vector("primal_scales", primal_scales, q)
         if primal_scales is not None
         else tuple(_primal_scale(row, x_size) for row in jg)
     )
-    grad_size = max(1.0, _norm_inf(grad))
+    terms = max(_norm_inf(grad), _norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
     ineq_d = (
         _input_vector("dual_scales", dual_scales, q)
         if dual_scales is not None
-        else tuple(grad_size / max(1.0, _norm_inf(row)) for row in jg)
+        else tuple(
+            terms / _norm_inf(row) if terms > 0.0 and _norm_inf(row) > 0.0 else 1.0
+            for row in jg
+        )
     )
     fields: dict[str, Any] = {
-        "stationarity": _norm_inf(stationarity) / stat_scale,
+        "stationarity": (
+            _norm_inf(stationarity) / stat_scale if constraint_terms > 0.0 else None
+        ),
         "equality_violation": max(
             (abs(v) / s for v, s in zip(c_val, eq_scales, strict=True)), default=0.0
         ),
@@ -1681,17 +1869,21 @@ def kkt_solution_map(
         ),
     }
     worst = max(
-        fields["stationarity"],
+        fields["stationarity"] or 0.0,
         fields["equality_violation"],
         fields["inequality_violation"],
+        fields["dual_sign_violation"],
+        fields["complementarity"],
     )
     if not worst <= kkt_tol:
         return refuse(
             "unsupported",
             f"the record is not a KKT point to the tolerance {kkt_tol:.1e} "
-            f"(scaled stationarity {fields['stationarity']:.3e}, equality "
+            f"(scaled stationarity {_fmt(fields['stationarity'])}, equality "
             f"{fields['equality_violation']:.3e}, inequality "
-            f"{fields['inequality_violation']:.3e}); the derivative of an "
+            f"{fields['inequality_violation']:.3e}, dual sign "
+            f"{fields['dual_sign_violation']:.3e}, complementarity "
+            f"{fields['complementarity']:.3e}); the derivative of an "
             "unconverged iterate is not the derivative of the solution map",
             **fields,
         )
@@ -1727,9 +1919,6 @@ def kkt_solution_map(
             classification,
             (n, m, q, len(active), p),
         )
-    # Only the rows of the strict violation of the complementary pair survive
-    # here: the stored dual sign and complementarity are within the tolerance
-    # by the classification.
     nu_eff = tuple(nu[i] if i in active else 0.0 for i in range(q))
     a = len(active)
     try:
@@ -1764,21 +1953,63 @@ def kkt_solution_map(
     check = _block_kkt(hess, jc, ja)
     r_theta = (*mixed, *c_theta, *(g_theta[i] for i in active))
     inner = ImplicitSolutionMap(
-        k_solved, r_theta, symmetric=True, check_jacobian_z=check, tolerance=tol
+        k_solved,
+        r_theta,
+        symmetric=True,
+        check_jacobian_z=check,
+        tolerance=tol,
+        max_condition=max_condition,
     )
     status = inner.status
     reason = inner.reason
     second_order: bool | None = None
-    if inner.inertia is not None:
+    if inner.inertia is not None and inner.inertia_reliable:
         second_order = inner.inertia == (n, m + a, 0)
-        if status == _CONVERGED and require_second_order and not second_order:
+    if status == _CONVERGED:
+        if inner.inertia is not None and not inner.inertia_reliable:
+            if require_second_order:
+                status = "unsupported"
+                reason = (
+                    f"the inertia {inner.inertia} of K is not reliable (a pivot "
+                    "is close to the zero threshold), so the second-order "
+                    "condition cannot be confirmed; pass require_second_order="
+                    "False to differentiate the stationary map anyway"
+                )
+        elif require_second_order and not second_order:
             status = "unsupported"
             reason = (
                 f"K has inertia {inner.inertia}, not ({n}, {m + a}, 0): the point "
                 "is not a strict local minimizer (the strong second-order "
-                "condition fails or the inertia is unreliable); pass "
-                "require_second_order=False to differentiate the stationary map"
+                "condition fails); pass require_second_order=False to "
+                "differentiate the stationary map"
             )
+    if status == _CONVERGED:
+        # Newton correction of the record with the factored K: R = (grad_x L,
+        # c, g_A) at the record; a correction that is large against the size of
+        # x means the record is not close to a solution of the KKT system.
+        newton_rhs = (
+            *(
+                grad[i] + jc_t_lam[i] + math.fsum(nu[r] * jg[r][i] for r in active)
+                for i in range(n)
+            ),
+            *c_val,
+            *(g_val[r] for r in active),
+        )
+        try:
+            delta = inner.newton_correction(newton_rhs)
+        except (NumericallySingularError, ValueError) as error:
+            status, reason = "singular", f"a solve with K failed: {error}"
+        else:
+            size = _norm_inf(delta[:n])
+            limit = kkt_tol * max(x_size, solution_floor)
+            if not size <= limit:
+                status = "unsupported"
+                reason = (
+                    f"the Newton correction of the record has size {size:.3e}, "
+                    f"above {limit:.3e} = kkt_tolerance times the size of x: the "
+                    "record is not close to a solution of the KKT system, so its "
+                    "derivative is not the derivative of the solution map"
+                )
     cert = SolutionDerivativeCertificate(
         status=status,
         reason=reason,
@@ -1789,11 +2020,12 @@ def kkt_solution_map(
         inertia_reliable=inner.inertia_reliable,
         second_order_sufficient=second_order,
         condition_estimate=inner.condition_estimate,
-        condition_method="Hager 1-norm estimate (lower bound)"
+        condition_method=CONDITION_METHOD
         if inner.condition_estimate is not None
         else "none",
         factorizations=inner.factorizations,
         solves=inner.solves,
+        auxiliary_solves=inner.auxiliary_solves,
     )
     assert rows_total == inner.size
     return KKTSolutionMap(status, reason, cert, inner, classification, (n, m, q, a, p))
@@ -2124,6 +2356,10 @@ class BilevelObjective:
         kkt_tolerance: float = KKT_RECORD_TOLERANCE,
         active_tolerance: float = ACTIVE_SET_TOLERANCE,
         require_second_order: bool = True,
+        tolerance: float = SOLUTION_DERIVATIVE_TOLERANCE,
+        primal_scales: Sequence[float] | None = None,
+        dual_scales: Sequence[float] | None = None,
+        max_condition: float | None = None,
     ) -> None:
         """Store the pieces of the nested problem.
 
@@ -2136,6 +2372,10 @@ class BilevelObjective:
             kkt_tolerance: Required accuracy of the inner record.
             active_tolerance: Active-set threshold.
             require_second_order: As in :func:`kkt_solution_map`.
+            tolerance: Residual tolerance of the solves of the map.
+            primal_scales: Passed to :func:`kkt_solution_map`.
+            dual_scales: Passed to :func:`kkt_solution_map`.
+            max_condition: Passed to :func:`kkt_solution_map`.
 
         Raises:
             SolutionDerivativeInputError: On a malformed budget.
@@ -2160,6 +2400,12 @@ class BilevelObjective:
         self._kkt_tolerance = kkt_tolerance
         self._active_tolerance = active_tolerance
         self._second_order = require_second_order
+        self._map_options: dict[str, Any] = {
+            "tolerance": tolerance,
+            "primal_scales": primal_scales,
+            "dual_scales": dual_scales,
+            "max_condition": max_condition,
+        }
         self.inner_solves = 0
         self.adjoint_solves = 0
 
@@ -2237,12 +2483,20 @@ class BilevelObjective:
                 else "the inner solve reports status converged with converged=False"
             )
             return result(status, reason, inner.status)
+        if tuple(inner.point.theta) != t:
+            return result(
+                "invalid_structure",
+                "the inner record is at theta "
+                f"{tuple(inner.point.theta)}, not at the requested {t}",
+                inner.status,
+            )
         solution_map = kkt_solution_map(
             self._problem,
             inner.point,
             kkt_tolerance=self._kkt_tolerance,
             active_tolerance=self._active_tolerance,
             require_second_order=self._second_order,
+            **self._map_options,
         )
         if solution_map.status != _CONVERGED:
             return result(
@@ -2252,11 +2506,13 @@ class BilevelObjective:
                 certificate=solution_map.certificate,
             )
         value = self._outer_value(inner.point)
-        if (
-            isinstance(value, bool)
-            or not isinstance(value, int | float)
-            or not math.isfinite(value)
-        ):
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return result(
+                "invalid_structure",
+                "the outer value is not a real number",
+                inner.status,
+            )
+        if not math.isfinite(value):
             return result("nonfinite", "the outer value is not finite", inner.status)
         try:
             qx, ql, qn, qt = self._outer_gradient(inner.point)
@@ -2271,8 +2527,12 @@ class BilevelObjective:
                     "nonfinite", "the outer gradient is not finite", inner.status
                 )
             adjoint = solution_map.vjp(qx, ql, qn, qt)
-        except SolutionDerivativeInputError as error:
-            return result("invalid_structure", str(error), inner.status)
+        except (SolutionDerivativeInputError, TypeError, ValueError) as error:
+            return result(
+                "invalid_structure",
+                f"the outer gradient is malformed: {error}",
+                inner.status,
+            )
         self.adjoint_solves += 1
         return result(
             adjoint.status,

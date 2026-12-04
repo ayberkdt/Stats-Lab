@@ -233,8 +233,10 @@ from .reverse_autodiff import (
 )
 from .solution_derivatives import (
     ACTIVE_SET_TOLERANCE,
+    CONDITION_METHOD,
     FINITE_DIFFERENCE_STEPS,
     KKT_RECORD_TOLERANCE,
+    KKT_SOLUTION_FLOOR,
     SOLUTION_DERIVATIVE_TOLERANCE,
     ActiveSetClassification,
     BilevelObjective,
@@ -372,8 +374,10 @@ __all__ = [
     "ConstraintScaling",
     "VariableScaling",
     "ACTIVE_SET_TOLERANCE",
+    "CONDITION_METHOD",
     "FINITE_DIFFERENCE_STEPS",
     "KKT_RECORD_TOLERANCE",
+    "KKT_SOLUTION_FLOOR",
     "SOLUTION_DERIVATIVE_TOLERANCE",
     "ActiveSetClassification",
     "BilevelObjective",

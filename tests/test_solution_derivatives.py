@@ -18,6 +18,7 @@ from unittest import mock
 import math_infra_oracles as oracles
 
 from probstat.numerics import (
+    CONDITION_METHOD,
     BilevelObjective,
     ImplicitSolutionMap,
     InnerSolution,
@@ -191,7 +192,11 @@ class MI31RidgeTests(unittest.TestCase):
         # One factorization serves the tangent and the adjoint solves.
         self.map.jvp((1.0, 0.0))
         self.assertEqual(self.map.certificate.factorizations, 1)
-        self.assertGreaterEqual(self.map.certificate.solves, 3)
+        cert = self.map.certificate
+        self.assertGreaterEqual(cert.solves, 2)
+        # The condition estimate and the Newton-correction test are counted
+        # apart from the solves of the derivatives.
+        self.assertGreater(cert.auxiliary_solves, 0)
 
     def test_mi_31_explicit_theta_dependence_of_the_goal(self):
         """MI-31: with y = theta/2 the chain rule adds -(x - y) dy/dtheta."""
@@ -209,10 +214,10 @@ class MI31RidgeTests(unittest.TestCase):
         self.assertEqual(cert.inertia, (1, 0, 0))
         self.assertTrue(cert.second_order_sufficient)
         self.assertEqual(cert.regularization, 0.0)
-        self.assertEqual(cert.condition_estimate, 1.0)  # K = (3/2): cond_1 = 1
+        self.assertAlmostEqual(cert.condition_estimate, 1.0, places=12)  # K = (3/2)
         self.assertIn("lower bound", cert.condition_method)
         self.assertLessEqual(cert.tangent_residual, 1e-14)
-        self.assertLessEqual(cert.stationarity, 1e-15)
+        self.assertIsNone(cert.stationarity)  # no constraint terms: Newton test
 
     def test_mi_31_finite_difference_study_and_plateau(self):
         """MI-31: re-solves on the grid reproduce the derivative; plateau reported."""
@@ -409,12 +414,16 @@ class MI33BoundTests(unittest.TestCase):
 
     def test_mi_33_near_the_kink_depends_on_the_tolerance(self):
         """A margin inside the tolerance is refused; outside it is classified."""
-        for theta in (1e-12, -1e-12):
-            self.assertEqual(
-                kkt_solution_map(bound_problem(), bound_point(theta)).status,
-                "nondifferentiable",
-                theta,
-            )
+        # theta = 1e-12: inactive by 1e-12 with nu = 0, weakly active.
+        self.assertEqual(
+            kkt_solution_map(bound_problem(), bound_point(1e-12)).status,
+            "nondifferentiable",
+        )
+        # theta = -1e-12: nu = 1e-12 is the whole stationarity term, so it is
+        # strictly active relative to its own scale (no unit floor).
+        tiny = kkt_solution_map(bound_problem(), bound_point(-1e-12))
+        self.assertEqual(tiny.status, "converged")
+        assert_close(self, tiny.jvp((1.0,)).dnu, (-1,))
         # 1e-4 is outside the default 1e-8 tolerance on both sides.
         self.assertEqual(
             kkt_solution_map(bound_problem(), bound_point(1e-4)).status, "converged"
@@ -536,8 +545,10 @@ class ActiveConstraintParameterTests(unittest.TestCase):
 
         problem = replace(circle_problem(), lagrangian_hessian=hessian)
         # theta = 1/2: x = (1/2, 0) inactive; a multiplier below the tolerance.
-        point = KKTPoint((0.5, 0.0), (0.5,), (), (1e-12,))
-        solution_map = kkt_solution_map(problem, point, kkt_tolerance=1e-6)
+        point = KKTPoint((0.5, 0.0), (0.5 + 1e-12,), (), (1e-12,))
+        solution_map = kkt_solution_map(
+            problem, point, kkt_tolerance=1e-3, dual_scales=(1.0,)
+        )
         self.assertEqual(solution_map.status, "converged", solution_map.reason)
         self.assertEqual(seen, [(0.0,)])
         assert_close(self, solution_map.jvp((1.0,)).dx, (1, 0))
@@ -778,11 +789,11 @@ class RecordChecksTests(unittest.TestCase):
             ridge_problem(), KKTPoint((4.0 / 3.0 + 1e-3,), (2.0, 0.5))
         )
         self.assertEqual(solution_map.status, "unsupported")
-        self.assertIn("unconverged iterate", solution_map.reason)
+        self.assertIn("Newton correction", solution_map.reason)
         self.assertIsNone(solution_map.jvp((1.0, 0.0)).dx)
 
     def test_violated_constraint_and_negative_multiplier(self):
-        """A violated bound is not a KKT point; a negative multiplier is invalid."""
+        """A violated bound and a negative multiplier fail the record test."""
         violated = kkt_solution_map(
             bound_problem(), KKTPoint((-1.0,), (-1.0,), (), (0.0,))
         )
@@ -790,14 +801,14 @@ class RecordChecksTests(unittest.TestCase):
         negative = kkt_solution_map(
             bound_problem(), KKTPoint((0.0,), (3.0,), (), (-3.0,))
         )
-        self.assertEqual(negative.status, "invalid_structure")
-        self.assertIn("negative multiplier", negative.reason)
+        self.assertEqual(negative.status, "unsupported")
+        self.assertIn("dual sign", negative.reason)
 
     def test_inactive_constraint_with_a_multiplier(self):
         """The point x = 2, nu = 2, theta = 0 is stationary; complementarity fails."""
         record = KKTPoint((2.0,), (0.0,), (), (2.0,))
         solution_map = kkt_solution_map(bound_problem(), record)
-        self.assertEqual(solution_map.status, "invalid_structure")
+        self.assertEqual(solution_map.status, "unsupported")
         self.assertIn("complementarity", solution_map.reason)
 
     def test_nan_gradient_is_refused_as_nonfinite(self):
@@ -873,6 +884,15 @@ class RecordChecksTests(unittest.TestCase):
         self.assertEqual(result.weakly_active, (2, 3))
         self.assertEqual(result.status, "nondifferentiable")
         self.assertEqual(result.primal_margins, (-0.0, 2.0, -0.0, -0.0))
+        # Violated, negative multiplier and broken complementarity are
+        # structurally invalid.
+        bad = classify_active_set(
+            (1.0, 0.0, -2.0), (0.0, -1.0, 1.0), (1.0,) * 3, (1.0,) * 3
+        )
+        self.assertEqual(bad.status, "invalid_structure")
+        for word in ("violated", "negative multiplier", "complementarity"):
+            self.assertIn(word, bad.reason)
+        self.assertIn("may have different one-sided derivatives", result.reason)
 
 
 class ConditionEstimateTests(unittest.TestCase):
@@ -894,7 +914,8 @@ class ConditionEstimateTests(unittest.TestCase):
         cert = kkt_solution_map(equality_problem(), point).certificate
         self.assertLessEqual(cert.condition_estimate, exact * (1 + 1e-9))
         self.assertGreaterEqual(cert.condition_estimate, exact / 3.0)
-        self.assertEqual(cert.condition_method, "Hager 1-norm estimate (lower bound)")
+        self.assertEqual(cert.condition_method, CONDITION_METHOD)
+        self.assertNotIn("Hager", cert.condition_method)
 
 
 class BilevelTests(unittest.TestCase):
@@ -1056,6 +1077,228 @@ class FiniteDifferenceHelperTests(unittest.TestCase):
             finite_difference_study(lambda th: (th[0],), (1.0,), (0.0,))
         with self.assertRaises(SolutionDerivativeInputError):
             finite_difference_study(lambda th: (th[0],), (1.0,), (1.0,), steps=(0.0,))
+
+
+class ReviewRepairTests(unittest.TestCase):
+    """Repairs after review: record gate, scaling, reliability, plumbing."""
+
+    def test_small_scale_objective_with_a_far_record_is_refused(self):
+        """Objective 1e-9 (x^4/4 + x^2/2 - theta x): x = 1.5 is far from x = 1."""
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (1e-9 * (x[0] ** 3 + x[0] - th[0]),),
+            lagrangian_hessian=lambda x, lam, nu, th: ((1e-9 * (3 * x[0] ** 2 + 1),),),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1e-9,),),
+        )
+        far = kkt_solution_map(problem, KKTPoint((1.5,), (2.0,)))
+        self.assertEqual(far.status, "unsupported")
+        self.assertIn("Newton correction", far.reason)
+        # The exact solution x = 1 has dx/dtheta = 1/(3 x^2 + 1) = 1/4.
+        exact = kkt_solution_map(problem, KKTPoint((1.0,), (2.0,)))
+        self.assertEqual(exact.status, "converged", exact.reason)
+        assert_close(self, exact.jvp((1.0,)).dx, (0.25,))
+
+    def test_cube_root_map_and_inexact_quartic_records_are_refused(self):
+        """The cubic at theta = 0 and MI-34 off by 1e-3 are refused."""
+        cubic = ParametricKKTProblem(
+            gradient=lambda x, th: (x[0] ** 3 - th[0],),
+            lagrangian_hessian=lambda x, lam, nu, th: ((3 * x[0] ** 2,),),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+        )
+        self.assertEqual(
+            kkt_solution_map(cubic, KKTPoint((1e-3,), (0.0,))).status, "unsupported"
+        )
+        self.assertEqual(
+            kkt_solution_map(quartic_problem(), KKTPoint((1.501,), (1.5,))).status,
+            "unsupported",
+        )
+
+    def test_objective_scaling_does_not_change_the_classification(self):
+        """MI-33 at theta = -3 with f scaled by 1e-10 and 1e10 keeps dx and dnu."""
+        for factor in (1e-10, 1.0, 1e10):
+            problem = ParametricKKTProblem(
+                gradient=lambda x, th, c=factor: (c * (x[0] - th[0]),),
+                lagrangian_hessian=lambda x, lam, nu, th, c=factor: ((c,),),
+                lagrangian_mixed=lambda x, lam, nu, th, c=factor: ((-c,),),
+                inequality=lambda x, th: (-x[0],),
+                inequality_jacobian=lambda x, th: ((-1.0,),),
+                inequality_theta=lambda x, th: ((0.0,),),
+            )
+            record = KKTPoint((0.0,), (-3.0,), (), (3.0 * factor,))
+            result = kkt_solution_map(problem, record).jvp((1.0,))
+            self.assertEqual(result.status, "converged", (factor, result.reason))
+            assert_close(self, result.dx, (0,))
+            self.assertAlmostEqual(result.dnu[0] / factor, -1.0, places=9)
+            weak = kkt_solution_map(problem, KKTPoint((0.0,), (0.0,), (), (0.0,)))
+            self.assertEqual(weak.status, "nondifferentiable", factor)
+
+    def test_weak_activity_does_not_claim_a_kink(self):
+        """The row g = x - theta is weakly active everywhere; the map is smooth."""
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (x[0] - th[0],),
+            lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+            inequality=lambda x, th: (x[0] - th[0],),
+            inequality_jacobian=lambda x, th: ((1.0,),),
+            inequality_theta=lambda x, th: ((-1.0,),),
+        )
+        refused = kkt_solution_map(problem, KKTPoint((2.0,), (2.0,), (), (0.0,)))
+        self.assertEqual(refused.status, "nondifferentiable")
+        self.assertIn("not certified", refused.reason)
+        self.assertNotIn("different one-sided derivatives there and", refused.reason)
+
+    def test_unreliable_inertia_blocks_the_second_order_claim(self):
+        """A near-singular Hessian with unreliable inertia is refused by default."""
+        eps = 1e-13
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (
+                x[0] + (1 - eps) * x[1] - th[0],
+                (1 - eps) * x[0] + x[1],
+            ),
+            lagrangian_hessian=lambda x, lam, nu, th: (
+                (1.0, 1 - eps),
+                (1 - eps, 1.0),
+            ),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,), (0.0,)),
+        )
+        # Exact solution of H x = (theta, 0).
+        theta = 1.0
+        det = 1.0 - (1 - eps) ** 2
+        point = KKTPoint((theta / det, -(1 - eps) * theta / det), (theta,))
+        refused = kkt_solution_map(problem, point)
+        self.assertEqual(refused.certificate.inertia_reliable, False)
+        self.assertIsNone(refused.certificate.second_order_sufficient)
+        self.assertEqual(refused.status, "unsupported", refused.reason)
+        self.assertIn("not reliable", refused.reason)
+        allowed = kkt_solution_map(problem, point, require_second_order=False)
+        self.assertIsNone(allowed.certificate.second_order_sufficient)
+
+    def test_complementarity_is_enforced_against_the_tolerance(self):
+        """The record x = 1e-8, nu = 3 + 1e-8, dual scale 1e-6: complementarity 3e-2."""
+        record = KKTPoint((1e-8,), (-3.0,), (), (3.0 + 1e-8,))
+        refused = kkt_solution_map(bound_problem(), record, dual_scales=(1e-6,))
+        self.assertEqual(refused.status, "unsupported")
+        self.assertGreater(refused.certificate.complementarity, 1e-2)
+        self.assertIn("complementarity", refused.reason)
+
+    def test_bilevel_refuses_a_record_at_another_theta(self):
+        """The inner record must be at the requested parameters."""
+        outer = BilevelObjective(
+            lambda th: InnerSolution(
+                KKTPoint((2.0 / 1.5,), (2.0, 0.5)), True, "converged"
+            ),
+            ridge_problem(),
+            lambda p: 0.0,
+            lambda p: ((0.0,), (), (), (0.0, 0.0)),
+        )
+        result = outer((5.0, 3.0))
+        self.assertEqual(result.status, "invalid_structure")
+        self.assertIn("requested", result.reason)
+        self.assertIsNone(result.gradient)
+
+    def test_nan_goal_in_vjp_is_nonfinite_not_an_exception(self):
+        """A NaN goal passed to vjp returns status nonfinite."""
+        solution_map = kkt_solution_map(
+            ridge_problem(), KKTPoint((4.0 / 3.0,), (2.0, 0.5))
+        )
+        for kwargs in (
+            {"goal_x": (NAN,)},
+            {"goal_x": (1.0,), "goal_theta": (0.0, NAN)},
+        ):
+            result = solution_map.vjp(**kwargs)
+            self.assertEqual(result.status, "nonfinite")
+            self.assertIsNone(result.gradient)
+        with self.assertRaises(SolutionDerivativeInputError):
+            solution_map.vjp((1.0, 2.0))
+
+    def test_nonfinite_constraint_callbacks(self):
+        """NaN in a constraint value, Jacobian or mixed callback is nonfinite."""
+        point = KKTPoint((1.5, 1.5), (3.0,), (-1.5,))
+        for field, value in (
+            ("equality", lambda x, th: (NAN,)),
+            ("equality_jacobian", lambda x, th: ((NAN, 1.0),)),
+            ("equality_theta", lambda x, th: ((NAN,),)),
+            ("lagrangian_mixed", lambda x, lam, nu, th: ((NAN,), (0.0,))),
+        ):
+            problem = replace(equality_problem(), **{field: value})
+            self.assertEqual(
+                kkt_solution_map(problem, point).status, "nonfinite", field
+            )
+
+    def test_bilevel_plumbing(self):
+        """Scales and tolerance pass through; type errors are invalid_structure."""
+
+        def inner(th):
+            return InnerSolution(bound_point(th[0], 1e6), True, "converged")
+
+        def build(**options):
+            return BilevelObjective(
+                inner,
+                bound_problem(1e6),
+                lambda p: p.x[0],
+                lambda p: ((1.0,), (), (0.0,), (0.0,)),
+                **options,
+            )
+
+        ok = build(primal_scales=(1.0,), dual_scales=(3e-6,), tolerance=1e-9)((-3.0,))
+        self.assertEqual(ok.status, "converged", ok.reason)
+        text = BilevelObjective(
+            inner,
+            bound_problem(1e6),
+            lambda p: "oops",
+            lambda p: ((1.0,), (), (0.0,), (0.0,)),
+        )((-3.0,))
+        self.assertEqual(text.status, "invalid_structure")
+        short = BilevelObjective(
+            inner, bound_problem(1e6), lambda p: 1.0, lambda p: ((1.0,), ())
+        )((-3.0,))
+        self.assertEqual(short.status, "invalid_structure")
+        wrong_length = BilevelObjective(
+            inner,
+            bound_problem(1e6),
+            lambda p: 1.0,
+            lambda p: ((1.0, 2.0), (), (0.0,), (0.0,)),
+        )((-3.0,))
+        self.assertEqual(wrong_length.status, "invalid_structure")
+
+    def test_condition_limit_refuses_an_ill_conditioned_map(self):
+        """[[1, 2], [2, 4 + 1e-13]] has a huge condition estimate; the limit refuses."""
+        matrix = ((1.0, 2.0), (2.0, 4.0 + 1e-13))
+        free = ImplicitSolutionMap(matrix, ((1.0,), (1.0,)))
+        self.assertEqual(free.status, "converged")
+        self.assertGreater(free.condition_estimate, 1e12)
+        limited = ImplicitSolutionMap(matrix, ((1.0,), (1.0,)), max_condition=1e10)
+        self.assertEqual(limited.status, "singular")
+        self.assertIn("max_condition", limited.reason)
+        self.assertIsNone(limited.tangent_vector((1.0,)).dz)
+        point = KKTPoint((4.0 / 3.0,), (2.0, 0.5))
+        self.assertEqual(
+            kkt_solution_map(ridge_problem(), point, max_condition=0.5).status,
+            "singular",
+        )
+        self.assertEqual(
+            kkt_solution_map(ridge_problem(), point, max_condition=10.0).status,
+            "converged",
+        )
+
+    def test_solve_counts_include_refinement_and_separate_the_estimator(self):
+        """Solves count every solve with the factors; estimator solves apart."""
+        solution_map = ImplicitSolutionMap(
+            ((2.0, 1.0), (1.0, 3.0)), ((1.0,), (0.0,)), symmetric=True
+        )
+        self.assertEqual(solution_map.solves, 0)
+        self.assertGreater(solution_map.auxiliary_solves, 0)
+        before = solution_map.solves
+        solution_map.tangent_vector((1.0,))
+        self.assertGreaterEqual(solution_map.solves, before + 1)
+        self.assertEqual(solution_map.factorizations, 1)
+
+    def test_adjoint_residual_uses_the_one_norm_of_k(self):
+        """A nonsymmetric K with a large first column passes with a correct adjoint."""
+        matrix = ((1.0, 0.0), (1e6, 1.0))
+        solution_map = ImplicitSolutionMap(matrix, ((1.0,), (0.0,)))
+        result = solution_map.adjoint_vector((1.0, 1.0))
+        self.assertEqual(result.status, "converged", result.reason)
+        self.assertLessEqual(result.certificate.adjoint_residual, 1e-15)
 
 
 if __name__ == "__main__":

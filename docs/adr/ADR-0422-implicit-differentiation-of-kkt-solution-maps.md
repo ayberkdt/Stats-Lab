@@ -78,12 +78,19 @@ Row `i` with scaled primal margin `-g_i/p_i` and scaled dual margin
 `nu_i/d_i` and a threshold `tau` (default `1e-8`): active if the first is at
 most `tau` and the second is above it; inactive in the converse case; weakly
 active if both are at most `tau`; violated, negative multiplier or
-complementarity broken otherwise (`invalid_structure`). Default scales are
-`p_i = max(1, |J_i|_1 max(|x|_inf, 1))` and `d_i = max(1, |grad f|_inf) /
-max(1, |J_i|_inf)`; both can be passed. A weakly active row returns the status
-`nondifferentiable`: the solution map has different one-sided derivatives
-there (MI-33: 0 and 1; MI-35 at the switch), and no one-sided value is
-returned. The thresholds are conventions, not a theorem: a solver that stops
+complementarity broken otherwise (`invalid_structure`; by default the record
+test below refuses those first). Default scales are `p_i = max(1, |J_i|_1
+max(|x|_inf, 1))`, which assumes a primal point of unit scale (pass
+`primal_scales` otherwise), and `d_i = max(|grad f|, |Jc' lambda|, |Jg'
+nu|)_inf / |J_i|_inf`, the size of the stationarity terms per unit of the row
+gradient, with no unit floor (`1` if those terms vanish), so multiplying the
+objective by a constant changes neither the classification nor `dx`; both can
+be passed. A weakly active row returns the status `nondifferentiable`: the
+solution map may have different one-sided derivatives there (MI-33: 0 and 1;
+MI-35 at the switch) or may still be differentiable (`f = (x - theta)^2/2`
+with `g = x - theta`), so a classical derivative is not certified and no
+value is returned. Without the unit floor a multiplier of `1e-12` that is the
+whole stationarity term is strictly active (`theta = -1e-12` in MI-33). The thresholds are conventions, not a theorem: a solver that stops
 with a loose tolerance can make a degenerate problem look regular, and the
 tests show that the same point is classified or refused depending on `tau`.
 
@@ -92,18 +99,36 @@ tests show that the same point is classified or refused depending on `tau`.
 Only statuses of document 01 are used: `converged` (certified derivative),
 `nondifferentiable`, `singular`, `breakdown` (a recomputed tangent or adjoint
 residual above the tolerance), `nonfinite` (NaN or infinity returned by a
-callback), `invalid_structure` (wrong shapes, asymmetric Hessian, violated or
-negative-multiplier record, broken complementarity) and `unsupported` (record
-not a KKT point to `kkt_tolerance`, or not a strict minimizer). Malformed
+callback, or a non-finite goal passed to `vjp`), `invalid_structure` (wrong
+shapes, asymmetric Hessian, a malformed outer value or gradient, an inner
+record at another theta, and the classification's own findings when the record
+test did not refuse them first) and `unsupported` (the record is not a KKT
+point to `kkt_tolerance`: scaled stationarity (where constraint terms give it
+a scale), equality and inequality violation, dual sign, complementarity, and
+the Newton-correction test below; a violated constraint is refused here by
+default; or the point is not a strict minimizer, or its inertia is unreliable,
+while `require_second_order` is true). Malformed
 arguments raise `SolutionDerivativeInputError`; a numerical refusal is
 returned with a reason and `None` in place of every derivative. `K` is solved
 once by the symmetric indefinite factorization (with two refinement steps) and
 the factors are reused for every direction and every adjoint solve; the
-certificate counts factorizations and solves separately. The tangent and
+certificate counts factorizations, solves (every solve with the factors,
+refinement included) and auxiliary solves (condition estimate and Newton test)
+separately. The nonsymmetric route refactors at every solve and counts that.
+**Newton-correction test (EQ-IMPL-KKT-007, derived here):** with the factored
+`K` the correction `delta = K^-1 R(z, theta)` of the record is computed and
+the record is refused (`unsupported`) unless `|delta_x|_inf <= kkt_tolerance
+max(|x|_inf, 1e-6)`. A scaled gradient test cannot tell a flat objective
+from a converged one (`f = 1e-9 (x^4/4 + x^2/2 - theta x)` at `x = 1.5`
+against `x = 1`; `x^4/4 - theta x` at `theta = 0`; MI-34 off by `1e-3`);
+the correction is relative to the size of the point, as in EQ-IMPL-CERT-001.
+Without constraint terms the Newton test is the stationarity test. An
+optional `max_condition` refuses (`singular`) a map whose condition estimate
+exceeds it (default none). The tangent and
 adjoint residuals are recomputed from independently assembled blocks
 (`_block_kkt`), not from the matrix that was factored, and compared with the
 tolerance after the scale `|K|_inf |dz|_inf + |R_theta d|_inf` (EQ-IMPL-KKT-003).
-The condition number is the 1-norm Hager estimate, labelled a lower bound.
+The condition number is a lower bound on `cond_1(K)` in exact arithmetic from alternating sign-vector solves with `K` and `K'` (the idea is classical and was not read here; no published method is claimed); it is neither an upper bound nor an error bound. The adjoint residual is scaled by `|K|_1`, the infinity norm of `K'`.
 `ImplicitSolutionMap` also handles a general nonsymmetric `K` (pivoted
 elimination, explicit transpose for the adjoint) and a dot test
 `<w, J d> = <J' w, d>` (EQ-IMPL-KKT-004) between one tangent and one adjoint
@@ -148,7 +173,7 @@ routes do not: `gradient(lambda x: nan * x[0], [1.0])` returns `(nan,)`,
 `jacobian(lambda x: [nan * x[0]], [1.0])` returns `((nan,),)`,
 `jacobian_vector_product`, `value_and_vjp` and `value_and_hvp` return NaN
 products with a NaN value. They are not edited here; the new module checks
-every callback and goal and returns `nonfinite`.
+every callback and every goal passed to `vjp` and returns `nonfinite`.
 
 ### 8. Fixture values (hand derivations, checked against exact fractions)
 
@@ -198,8 +223,9 @@ every callback and goal and returns `nonfinite`.
 Commands from the repository root with `PYTHONPATH="src;tests"` (base
 b19a6e28).
 
-- `python -m unittest tests.test_solution_derivatives` (56 tests): OK on
-  Windows Python 3.12.1, 3.11.15 and 3.13.14.
+- `python -m unittest tests.test_solution_derivatives` (69 tests): OK on
+  Windows Python 3.12.1, 3.11.15 and 3.13.14. The tests added after review
+  (`ReviewRepairTests`) fail on the earlier code where the behaviour changed.
 - Negative controls (kept out of the commit): fourteen source mutants were
   applied one at a time. Eleven fail at least one test (tangent right-hand
   side without the minus sign, adjoint gradient with `+ R_theta' a`, weak rows
