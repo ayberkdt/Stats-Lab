@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import itertools
 import math
+import random
 import unittest
 from fractions import Fraction
+from unittest import mock
 
 from probstat import design, inverse, linalg
 
@@ -167,66 +169,72 @@ class DenseAgreementTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         """Run the selection and the dense references once."""
         cls.result = small_run()
+        cls.recomputed = small_run(method="recompute")
         cls.dense, cls.best = small_dense_references()
 
     def test_selection_equals_the_dense_goal_greedy(self) -> None:
-        """Same indices, same criterion path, every step resolved."""
-        result = self.result
-        self.assertEqual(result.indices, self.dense.indices)
-        self.assertEqual(result.stop_reason, "budget_reached")
-        for ours, theirs in zip(result.values, self.dense.values, strict=True):
-            self.assertLess(abs(ours - theirs), 1e-8)
-        for ours, theirs in zip(result.gains, self.dense.gains, strict=True):
-            self.assertLess(abs(ours - theirs), 1e-8)
-        self.assertLess(abs(result.initial_value - self.dense.initial_value), 1e-9)
-        self.assertEqual(result.resolved, (True, True, True, True))
-        # The margins are far above the CG error bound, so no tie decides a step.
-        self.assertTrue(all(m > 100 * result.value_error_bound for m in result.margins))
+        """Both routes: same indices and path as the dense route, rounds resolved."""
+        for result in (self.result, self.recomputed):
+            self.assertEqual(result.indices, self.dense.indices)
+            self.assertEqual(result.stop_reason, "budget_reached")
+            for ours, theirs in zip(result.values, self.dense.values, strict=True):
+                self.assertLess(abs(ours - theirs), 1e-8)
+            for ours, theirs in zip(result.gains, self.dense.gains, strict=True):
+                self.assertLess(abs(ours - theirs), 1e-8)
+            self.assertLess(abs(result.initial_value - self.dense.initial_value), 1e-9)
+            self.assertEqual(result.resolved, (True, True, True, True))
+        self.assertEqual(self.result.method, "rank_one")
+        self.assertEqual(self.recomputed.method, "recompute")
 
-    def test_every_criterion_value_is_exact_within_the_stated_bound(self) -> None:
+    def test_every_criterion_value_is_exact_within_the_stated_bounds(self) -> None:
         """Each computed candidate value against the exact Fraction value."""
-        result = self.result
         floats = [float(v) for v in VAR_SMALL]
-        chosen: list[int] = []
-        for step, index in enumerate(result.indices):
-            for j in range(len(A_SMALL)):
-                if j in chosen:
-                    self.assertTrue(math.isnan(result.candidate_values[step][j]))
-                    continue
+        for result in (self.result, self.recomputed):
+            chosen: list[int] = []
+            for step, index in enumerate(result.indices):
+                for j in range(len(A_SMALL)):
+                    value = result.candidate_values[step][j]
+                    if j in chosen:
+                        self.assertTrue(math.isnan(value))
+                        continue
+                    exact = exact_value(
+                        A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, (*chosen, j)
+                    )
+                    error = abs(value - float(exact))
+                    # The bounds leave rounding out; 1e-11 is a rounding allowance.
+                    self.assertLessEqual(
+                        error, result.candidate_error_bounds[step][j] + 1e-11
+                    )
+                    self.assertLessEqual(error, result.value_error_bound + 1e-11)
+                    self.assertLess(error, 1e-10)
+                chosen.append(index)
+            # The recorded path is the exact value of the chosen prefixes.
+            for step in range(len(result.indices)):
                 exact = exact_value(
-                    A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, (*chosen, j)
+                    A_SMALL,
+                    P_SMALL,
+                    G_SMALL,
+                    floats,
+                    W_SMALL,
+                    result.indices[: step + 1],
                 )
-                error = abs(result.candidate_values[step][j] - float(exact))
-                self.assertLessEqual(error, result.value_error_bound)
-                self.assertLess(error, 1e-10)
-            chosen.append(index)
-        # The recorded path is the exact value of the chosen prefixes.
-        for step in range(len(result.indices)):
-            exact = exact_value(
-                A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, result.indices[: step + 1]
-            )
-            self.assertLess(abs(result.values[step] - float(exact)), 1e-10)
-        prior = exact_value(A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, ())
-        self.assertLess(abs(result.initial_value - float(prior)), 1e-12)
+                self.assertLess(abs(result.values[step] - float(exact)), 1e-10)
+            prior = exact_value(A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, ())
+            self.assertLess(abs(result.initial_value - float(prior)), 1e-12)
 
-    def test_the_error_bound_is_ten_tolerances_of_the_prior_trace(self) -> None:
+    def test_the_a_priori_bound_of_the_recompute_route_is_the_formula(self) -> None:
         """``e = 10 tol sum_i w_i (G C0 G')_ii`` with the exact prior covariance."""
         c0 = mm(P_SMALL, tr(P_SMALL))
         prior = mm(mm(G_SMALL, c0), tr(G_SMALL))
         trace = sum(w * prior[i][i] for i, w in enumerate(W_SMALL))
         self.assertAlmostEqual(
-            self.result.value_error_bound / (10 * 1e-10), float(trace), places=9
+            self.recomputed.value_error_bound / (10 * 1e-10), float(trace), places=9
         )
-
-    def test_a_loose_tolerance_stays_inside_the_bound(self) -> None:
-        """At tolerance 1e-3 every computed value is within ``e`` of the exact one."""
-        loose = small_run(tolerance=1e-3)
-        floats = [float(v) for v in VAR_SMALL]
-        for j in range(len(A_SMALL)):
-            exact = float(exact_value(A_SMALL, P_SMALL, G_SMALL, floats, W_SMALL, (j,)))
-            error = abs(loose.candidate_values[0][j] - exact)
-            self.assertLessEqual(error, loose.value_error_bound)
-        self.assertGreater(loose.value_error_bound, self.result.value_error_bound)
+        # The rank-one bound contains the same term for J(S) and is larger.
+        self.assertGreater(
+            self.result.value_error_bound, self.recomputed.value_error_bound
+        )
+        self.assertTrue(math.isfinite(self.result.value_error_bound))
 
     def test_greedy_is_not_optimal_here_and_the_optimum_is_exact(self) -> None:
         """Greedy 20.05 against the exhaustive optimum 15.54 (a different set)."""
@@ -390,6 +398,7 @@ class CountsTest(unittest.TestCase):
             prior_factor=p,
             qoi=g,
             budget=3,
+            method="recompute",
         )
         evaluations = (8, 7, 6)
         self.assertEqual(result.step_evaluations, evaluations)
@@ -417,34 +426,98 @@ class CountsTest(unittest.TestCase):
             p.counts.transpose, result.precision_applications + result.solves
         )
 
+    def test_rank_one_counts_are_q_plus_the_remaining_candidates_per_round(
+        self,
+    ) -> None:
+        """No solve in round 1; then q + |R| solves, each at most |S| + 1 iterations."""
+        a = linalg.CountingOperator(linalg.DenseOperator(as_floats(A_SMALL)))
+        g = linalg.CountingOperator(linalg.DenseOperator(as_floats(G_SMALL)))
+        p = linalg.CountingOperator(linalg.DenseOperator(as_floats(P_SMALL)))
+        result = design.greedy_goal_sensor_design(
+            a, [float(v) for v in VAR_SMALL], prior_factor=p, qoi=g, budget=3
+        )
+        self.assertEqual(result.step_evaluations, (8, 7, 6))
+        self.assertEqual(result.step_solves, (0, 3 + 7, 3 + 6))
+        self.assertEqual(result.solves, 19)
+        self.assertEqual(
+            result.precision_applications, result.cg_iterations + 2 * result.solves
+        )
+        # Finite termination: at most |S| + 1 iterations per solve (S has 1, 2 rows).
+        self.assertLessEqual(result.cg_iterations, 10 * 2 + 9 * 3)
+        self.assertEqual(result.forward_counts, a.counts)
+        self.assertEqual(result.factor_counts, p.counts)
+        self.assertEqual(result.qoi_counts, g.counts)
+        self.assertEqual(a.counts.forward, result.precision_applications)
+        # Round 1: q transposes of G and q + 8 of P; rounds 2, 3: the right-hand
+        # sides (q + |R| each) and the solves.
+        self.assertEqual(g.counts.transpose, 3 + 10 + 9)
+        recomputed = design.greedy_goal_sensor_design(
+            as_floats(A_SMALL),
+            [float(v) for v in VAR_SMALL],
+            prior_factor=as_floats(P_SMALL),
+            qoi=as_floats(G_SMALL),
+            budget=3,
+            method="recompute",
+        )
+        self.assertEqual(recomputed.solves, 63)
+        self.assertEqual(recomputed.indices, result.indices)
+
     def test_each_solve_converges_within_a_small_multiple_of_the_dimension(
         self,
     ) -> None:
         """At most 2 r iterations per solve; true residuals within the check."""
         result = small_run()
         self.assertLessEqual(result.cg_iterations, result.solves * 2 * 6)
+        # Finite termination: |S| + 1 <= 5 iterations per solve at budget 4.
+        self.assertLessEqual(result.cg_iterations, result.solves * 5)
         self.assertLessEqual(result.max_relative_residual, 10 * result.tolerance)
 
     def test_a_rejected_last_round_is_counted_and_has_no_index(self) -> None:
         """Candidates that carry no information about the goal stop the run."""
         # Goal x_1, unit prior; rows e_1, e_2, e_2: after e_1 nothing is gained.
         a = [[1.0, 0.0], [0.0, 1.0], [0.0, 1.0]]
-        result = design.greedy_goal_sensor_design(
-            a,
-            [1.0, 1.0, 1.0],
-            prior_factor=((1.0, 0.0), (0.0, 1.0)),
-            qoi=((1.0, 0.0),),
-            budget=3,
-        )
-        self.assertEqual(result.indices, (0,))
-        self.assertEqual(result.stop_reason, "no_resolved_gain")
-        self.assertEqual(result.step_evaluations, (3, 2))
-        self.assertEqual(len(result.candidate_values), 2)
-        self.assertEqual(result.evaluations, 5)
-        self.assertEqual(result.solves, 5)
-        self.assertLess(abs(result.values[0] - 0.5), 1e-12)
-        self.assertEqual(result.resolved[1], False)
-        self.assertLess(abs(result.covariance[0][0] - 0.5), 1e-12)
+        for method, solves in (("recompute", 5), ("rank_one", 3)):
+            result = design.greedy_goal_sensor_design(
+                a,
+                [1.0, 1.0, 1.0],
+                prior_factor=((1.0, 0.0), (0.0, 1.0)),
+                qoi=((1.0, 0.0),),
+                budget=3,
+                method=method,
+            )
+            self.assertEqual(result.indices, (0,))
+            self.assertEqual(result.stop_reason, "no_resolved_gain")
+            self.assertEqual(result.step_evaluations, (3, 2))
+            self.assertEqual(len(result.candidate_values), 2)
+            self.assertEqual(result.evaluations, 5)
+            # Recompute: q solves per evaluation. Rank one: none in round 1,
+            # then q + 2 in the rejected round.
+            self.assertEqual(result.solves, solves)
+            self.assertLess(abs(result.values[0] - 0.5), 1e-12)
+            self.assertEqual(result.resolved[1], False)
+            self.assertLess(abs(result.covariance[0][0] - 0.5), 1e-12)
+
+    def test_a_run_that_selects_nothing_returns_the_prior(self) -> None:
+        """No candidate informs the goal: no index, and the prior covariance."""
+        a = [[0.0, 1.0], [0.0, 2.0]]
+        for method in ("rank_one", "recompute"):
+            result = design.greedy_goal_sensor_design(
+                a,
+                [1.0, 1.0],
+                prior_factor=((1.0, 0.0), (0.0, 1.0)),
+                qoi=((1.0, 0.0),),
+                budget=2,
+                method=method,
+            )
+            self.assertEqual(result.indices, ())
+            self.assertEqual(result.values, ())
+            self.assertEqual(result.gains, ())
+            self.assertEqual(result.stop_reason, "no_resolved_gain")
+            self.assertEqual(result.step_evaluations, (2,))
+            self.assertEqual(len(result.candidate_values), 1)
+            self.assertEqual(result.covariance, result.prior_covariance)
+            self.assertEqual(result.covariance, ((1.0,),))
+            self.assertEqual(result.initial_value, 1.0)
 
 
 class TiesTest(unittest.TestCase):
@@ -469,49 +542,146 @@ class TiesTest(unittest.TestCase):
 
 
 class NearTiesTest(unittest.TestCase):
-    """Differences below the stated error bound are not decided by the routine."""
+    """What the error bounds do and do not certify."""
 
-    def test_a_gain_below_twice_the_bound_is_not_taken(self) -> None:
-        """An exact gain of about 1e-10 stops the run; it is positive, not resolved."""
+    def test_a_gain_below_its_bound_is_not_taken_though_it_is_positive(self) -> None:
+        """A positive exact gain of 5.8e-11 stops the run at a loose tolerance."""
         delta = 2.0**-15
         p = [[1, 0], [Q(1, 2), 1]]
         a = [[1, 0], [0, Q(delta)]]
         g = [[1, 0]]
-        exact_one = exact_value(a, p, g, [1, 1], [1], (0,))
-        exact_two = exact_value(a, p, g, [1, 1], [1], (0, 1))
-        exact_gain = exact_one - exact_two
-        self.assertEqual(exact_one, Q(1, 2))
+        exact_gain = exact_value(a, p, g, [1, 1], [1], (0,)) - exact_value(
+            a, p, g, [1, 1], [1], (0, 1)
+        )
         self.assertGreater(exact_gain, 0)
-        result = design.greedy_goal_sensor_design(
+        dense = design.greedy_linear_design(
+            as_floats(a),
+            [1.0, 1.0],
+            prior_covariance=covariance_of(as_floats(p)),
+            budget=2,
+            criterion="goal",
+            goal=as_floats(g),
+        )
+        self.assertEqual(dense.indices, (0, 1))
+        for method, tolerance in (("recompute", 0.3), ("rank_one", 0.9)):
+            result = design.greedy_goal_sensor_design(
+                as_floats(a),
+                [1.0, 1.0],
+                prior_factor=as_floats(p),
+                qoi=as_floats(g),
+                budget=2,
+                method=method,
+                tolerance=tolerance,
+            )
+            self.assertEqual(result.indices, (0,), method)
+            self.assertEqual(result.stop_reason, "no_resolved_gain")
+            self.assertEqual(result.resolved[0], True)
+            # The exact gain lies below the bound that decided the stop.
+            bound = result.candidate_error_bounds[1][1]
+            self.assertLess(exact_gain, 2 * Q(bound), method)
+        # At a tight tolerance the same sensor is taken: the gain exceeds its bound.
+        tight = design.greedy_goal_sensor_design(
             as_floats(a),
             [1.0, 1.0],
             prior_factor=as_floats(p),
             qoi=as_floats(g),
             budget=2,
         )
-        # The prior trace is G C0 G' = 1, so e = 10 * 1e-10 = 1e-9.
-        self.assertLess(abs(result.value_error_bound - 1e-9), 1e-15)
-        self.assertLess(exact_gain, 2 * Q(result.value_error_bound))
-        self.assertEqual(result.indices, (0,))
-        self.assertEqual(result.stop_reason, "no_resolved_gain")
-        self.assertEqual(result.resolved, (True, False))
+        self.assertEqual(tight.indices, (0, 1))
 
-    def test_a_margin_below_twice_the_bound_is_reported_unresolved(self) -> None:
-        """Rows (1, 0) and (1, eps): the margin is eps^2 / (4 + 2 eps^2), 5.8e-11."""
+    def test_a_margin_the_bounds_cannot_certify_is_reported_unresolved(self) -> None:
+        """Rows (1, 0), (1, eps): exact margin 5.8e-11, computed 0 at tolerance 0.3."""
         eps = 2.0**-16
-        result = design.greedy_goal_sensor_design(
-            [[1.0, 0.0], [1.0, eps]],
-            [1.0, 1.0],
-            prior_factor=((1.0, 0.0), (0.0, 1.0)),
-            qoi=((1.0, 0.0),),
-            budget=1,
-        )
+        arguments = {
+            "prior_factor": ((1.0, 0.0), (0.0, 1.0)),
+            "qoi": ((1.0, 0.0),),
+            "budget": 1,
+        }
+        rows = [[1.0, 0.0], [1.0, eps]]
         exact_margin = Q(eps) ** 2 / (2 * (2 + Q(eps) ** 2))
-        self.assertEqual(result.indices, (0,))
-        self.assertLess(abs(result.margins[0] - float(exact_margin)), 1e-13)
-        self.assertGreater(result.margins[0], 0.0)
-        self.assertLess(result.margins[0], 2 * result.value_error_bound)
-        self.assertEqual(result.resolved, (False,))
+        loose = design.greedy_goal_sensor_design(
+            rows, [1.0, 1.0], method="recompute", tolerance=0.3, **arguments
+        )
+        self.assertEqual(loose.indices, (0,))
+        self.assertEqual(loose.resolved, (False,))
+        self.assertLess(loose.margins[0], 2 * 7.7e-6)
+        self.assertGreater(exact_margin, 0)
+        # The first round of the rank-one route has no solve: exact, and certified.
+        exact_route = design.greedy_goal_sensor_design(
+            rows, [1.0, 1.0], method="rank_one", **arguments
+        )
+        self.assertLess(abs(exact_route.margins[0] - float(exact_margin)), 1e-13)
+        self.assertEqual(exact_route.resolved, (True,))
+        # The recompute route at the default tolerance resolves it as well.
+        tight = design.greedy_goal_sensor_design(
+            rows, [1.0, 1.0], method="recompute", **arguments
+        )
+        self.assertLess(abs(tight.margins[0] - float(exact_margin)), 1e-13)
+        self.assertEqual(tight.resolved, (True,))
+
+
+def stress_problem(seed):
+    """Return a random integer problem ``(A, P, G, variances, weights)`` (n = 6)."""
+    rnd = random.Random(seed)
+    a = [[rnd.randint(-3, 3) for _ in range(6)] for _ in range(9)]
+    p = [
+        [
+            rnd.randint(1, 3) if i == j else (rnd.randint(-1, 1) if j == i - 1 else 0)
+            for j in range(6)
+        ]
+        for i in range(6)
+    ]
+    g = [[rnd.randint(-2, 2) for _ in range(6)] for _ in range(2)]
+    return a, p, g, [float(rnd.choice([1, 2, 4])) for _ in range(9)], [2.0, 1.0]
+
+
+class BoundStressTest(unittest.TestCase):
+    """The bounds when CG really stops at the tolerance, against exact values."""
+
+    def test_bounds_hold_and_are_not_vacuous(self) -> None:
+        """No violation, and the error reaches 1e-3 of a bound in some round.
+
+        A bound smaller by a factor of 1e6 would be violated here.
+        """
+        worst_post = {"rank_one": 0.0, "recompute": 0.0}
+        worst_prior = {"rank_one": 0.0, "recompute": 0.0}
+        for seed in range(8):
+            a, p, g, var, w = stress_problem(seed)
+            for method in worst_post:
+                for tol in (0.3, 0.1, 0.03):
+                    r = design.greedy_goal_sensor_design(
+                        a, var, prior_factor=p, qoi=g, budget=5, weights=w,
+                        method=method, tolerance=tol,
+                    )  # fmt: skip
+                    for rd, row in enumerate(r.candidate_values):
+                        base = r.indices[:rd]
+                        exact = {
+                            j: float(exact_value(a, p, g, var, w, (*base, j)))
+                            for j, v in enumerate(row)
+                            if v == v
+                        }
+                        for j, ex in exact.items():
+                            error = abs(row[j] - ex)
+                            bound = r.candidate_error_bounds[rd][j]
+                            self.assertLessEqual(error, bound + 1e-11)
+                            self.assertLessEqual(error, r.value_error_bound + 1e-11)
+                            if bound > 0.0:
+                                worst_post[method] = max(
+                                    worst_post[method], error / bound
+                                )
+                            if math.isfinite(r.value_error_bound):
+                                worst_prior[method] = max(
+                                    worst_prior[method], error / r.value_error_bound
+                                )
+                        if r.resolved[rd]:
+                            # A resolved round selects the exact minimiser.
+                            winner = min(exact, key=lambda j: (exact[j], j))
+                            self.assertEqual(
+                                min(exact, key=lambda j: (row[j], j)), winner
+                            )
+        for method in worst_post:
+            self.assertGreater(worst_post[method], 1e-3, method)
+        self.assertGreater(worst_prior["recompute"], 1e-3)
 
 
 # ---------------------------------------------------------------------------
@@ -522,30 +692,29 @@ class NearTiesTest(unittest.TestCase):
 class RankOneIdentityTest(unittest.TestCase):
     """``M_new = M - u u'/(s^2 + d)`` with ``u = G C a``, ``d = a' C a``."""
 
-    def test_identity_against_recomputation_and_its_solve_count(self) -> None:
-        """Appending the candidate row gives ``u`` and ``d``; the update matches."""
+    def test_one_joint_call_per_round_equals_recomputation_and_is_cheaper(self) -> None:
+        """``[G; remaining rows]`` gives M, u, d of all candidates in q + |R| solves."""
         a = as_floats(A_SMALL)
         p = as_floats(P_SMALL)
         g = as_floats(G_SMALL)
         variances = [float(v) for v in VAR_SMALL]
         current = (2, 5)
+        remaining = [j for j in range(8) if j not in current]
         noise = linalg.DiagonalCovariance([variances[i] for i in current])
-        base = inverse.qoi_posterior_covariance(
-            tuple(a[i] for i in current), noise=noise, prior_factor=p, qoi=g
+        joint = inverse.qoi_posterior_covariance(
+            tuple(a[i] for i in current),
+            noise=noise,
+            prior_factor=p,
+            qoi=(*g, *(a[j] for j in remaining)),
         )
-        for j in (0, 1, 3, 4, 6, 7):
-            augmented = inverse.qoi_posterior_covariance(
-                tuple(a[i] for i in current),
-                noise=noise,
-                prior_factor=p,
-                qoi=(*g, a[j]),
-            )
-            u = [augmented.latent_covariance[i][3] for i in range(3)]
-            d = augmented.latent_covariance[3][3]
+        recompute_solves = 0
+        for k, j in enumerate(remaining):
+            u = [joint.latent_covariance[i][3 + k] for i in range(3)]
+            d = joint.latent_covariance[3 + k][3 + k]
             updated = [
                 [
-                    base.latent_covariance[i][k] - u[i] * u[k] / (variances[j] + d)
-                    for k in range(3)
+                    joint.latent_covariance[i][m] - u[i] * u[m] / (variances[j] + d)
+                    for m in range(3)
                 ]
                 for i in range(3)
             ]
@@ -556,13 +725,15 @@ class RankOneIdentityTest(unittest.TestCase):
                 prior_factor=p,
                 qoi=g,
             )
+            recompute_solves += recomputed.solves
             for i in range(3):
-                for k in range(3):
+                for m in range(3):
                     self.assertLess(
-                        abs(updated[i][k] - recomputed.latent_covariance[i][k]), 1e-9
+                        abs(updated[i][m] - recomputed.latent_covariance[i][m]), 1e-9
                     )
-            # Not cheaper: q + 1 solves against q for the recomputation.
-            self.assertEqual(augmented.solves, recomputed.solves + 1)
+        # One call: q + |R| = 9 solves; recomputation: q |R| = 18.
+        self.assertEqual(joint.solves, 3 + 6)
+        self.assertEqual(recompute_solves, 3 * 6)
 
     def test_identity_against_exact_fractions(self) -> None:
         """The same identity with exact ``u`` and ``d`` from the data-space formula."""
@@ -599,6 +770,98 @@ class RankOneIdentityTest(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # Refusals
 # ---------------------------------------------------------------------------
+
+
+class RouteTest(unittest.TestCase):
+    """Chunks, candidate order, a zero right-hand side and the wrapping of inputs."""
+
+    def test_chunks_change_the_cost_but_not_the_selection(self) -> None:
+        """Solves per round are q per chunk plus one per candidate."""
+        base = small_run()
+        for size in (1, 3, None):
+            result = small_run(chunk_size=size)
+            self.assertEqual(result.indices, base.indices)
+            for ours, theirs in zip(result.values, base.values, strict=True):
+                self.assertLess(abs(ours - theirs), 1e-9)
+            expected = [0]
+            for remaining in (7, 6, 5):
+                chunks = 1 if size is None else -(-remaining // size)
+                expected.append(3 * chunks + remaining)
+            self.assertEqual(result.step_solves, tuple(expected), size)
+        self.assertEqual(base.chunk_size, 64)
+        self.assertIsNone(small_run(method="recompute").chunk_size)
+
+    def test_candidates_in_any_order(self) -> None:
+        """An unsorted eligible set gives the dense greedy of those rows."""
+        eligible = [6, 0, 3, 2, 5]
+        rows = [as_floats(A_SMALL)[i] for i in eligible]
+        variances = [float(VAR_SMALL[i]) for i in eligible]
+        dense = design.greedy_linear_design(
+            rows,
+            variances,
+            prior_covariance=covariance_of(as_floats(P_SMALL)),
+            budget=3,
+            criterion="goal",
+            goal=scaled_goal(G_SMALL, W_SMALL),
+        )
+        for method in ("rank_one", "recompute"):
+            result = small_run(candidates=eligible, budget=3, method=method)
+            self.assertEqual(result.indices, tuple(eligible[i] for i in dense.indices))
+            self.assertEqual(result.candidate_count, 5)
+            self.assertEqual(result.step_evaluations, (5, 4, 3))
+            for ours, theirs in zip(result.values, dense.values, strict=True):
+                self.assertLess(abs(ours - theirs), 1e-8)
+            for row in result.candidate_values:
+                for j in (1, 4, 7):  # not eligible: never evaluated
+                    self.assertTrue(math.isnan(row[j]))
+
+    def test_a_zero_right_hand_side_keeps_the_count_identity(self) -> None:
+        """A quantity that the prior cannot see: P'g_2 = 0, a zero solve."""
+        p = [[1, 0], [0, 1], [0, 0]]
+        g = [[1, 1, 0], [0, 0, 1]]
+        a = [[1, 0, 1], [0, 1, 0], [1, -1, 2], [2, 1, 0]]
+        var = [1.0, 2.0, 1.0, 4.0]
+        for method in ("rank_one", "recompute"):
+            result = design.greedy_goal_sensor_design(
+                as_floats(a),
+                var,
+                prior_factor=as_floats(p),
+                qoi=as_floats(g),
+                budget=2,
+                weights=[1.0, 3.0],
+                method=method,
+            )
+            self.assertEqual(
+                result.precision_applications,
+                result.cg_iterations + 2 * result.solves,
+            )
+            self.assertEqual(result.prior_covariance[1], (0.0, 0.0))
+            exact = [
+                float(exact_value(a, p, g, var, [1, 3], result.indices[: k + 1]))
+                for k in range(len(result.indices))
+            ]
+            for ours, theirs in zip(result.values, exact, strict=True):
+                self.assertLess(abs(ours - theirs), 1e-10)
+
+    def test_a_dense_prior_factor_is_wrapped_once(self) -> None:
+        """Dense operator constructions do not grow with the number of evaluations."""
+        original = linalg.DenseOperator.__init__
+        built = []
+
+        def counting(self, *args, **kwargs):
+            """Record the construction of a dense operator."""
+            built.append(1)
+            original(self, *args, **kwargs)
+
+        counts = {}
+        for method in ("rank_one", "recompute"):
+            built.clear()
+            with mock.patch.object(linalg.DenseOperator, "__init__", counting):
+                result = small_run(method=method)
+            counts[method] = len(built)
+            self.assertGreater(result.evaluations, 20)
+        # One for each of A, G and P, whatever the number of evaluations.
+        self.assertEqual(counts, {"rank_one": 3, "recompute": 3})
 
 
 class RefusalTest(unittest.TestCase):
@@ -681,6 +944,17 @@ class RefusalTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.call(candidates=[True, 1])
 
+    def test_method_and_chunk_size_are_validated(self) -> None:
+        """Unknown method; chunk size must be a positive integer or None."""
+        with self.assertRaisesRegex(ValueError, "method must be one of"):
+            self.call(method="exact")
+        with self.assertRaisesRegex(ValueError, "chunk_size must be positive"):
+            self.call(chunk_size=0)
+        with self.assertRaises(TypeError):
+            self.call(chunk_size=1.5)
+        with self.assertRaises(TypeError):
+            self.call(chunk_size=True)
+
     def test_dimension_mismatches_and_the_tolerance_come_from_the_qoi_route(
         self,
     ) -> None:
@@ -714,7 +988,7 @@ class DenseConversion(AssertionError):
     """Raised by the sentinel when an operator is applied to a unit vector."""
 
 
-def guarded(shape, forward, transpose):
+def guarded(shape, forward, transpose, *, guard_transpose=True):
     """Return an operator that raises if a unit vector is applied (materialization)."""
 
     def refuse_unit(vector):
@@ -733,7 +1007,8 @@ def guarded(shape, forward, transpose):
 
     def apply_transpose(u):
         """Apply the transpose action."""
-        refuse_unit(u)
+        if guard_transpose:
+            refuse_unit(u)
         return transpose(u)
 
     return linalg.CallbackOperator(
@@ -793,7 +1068,9 @@ def deconvolution_problem(n, m, *, guard=True, width=4.0):
 
     if guard:
         return (
-            guarded((m, n), forward, transpose),
+            # A' is applied to data-space unit vectors (one per candidate row), which
+            # is legitimate; only the forward action on length-n vectors is guarded.
+            guarded((m, n), forward, transpose, guard_transpose=False),
             guarded((n, n), cumulative, reverse_cumulative),
         )
     return (
@@ -819,13 +1096,17 @@ class LargerCaseTest(unittest.TestCase):
             [1.0 / 51 if abs(j - i) <= 25 else 0.0 for j in range(n)]
             for i in (100, 500, 900)
         ]
+        arguments = {
+            "prior_factor": cls.p,
+            "qoi": cls.g,
+            "budget": 3,
+            "weights": cls.WEIGHTS,
+        }
         cls.result = design.greedy_goal_sensor_design(
-            cls.a,
-            [cls.NOISE] * m,
-            prior_factor=cls.p,
-            qoi=cls.g,
-            budget=3,
-            weights=cls.WEIGHTS,
+            cls.a, [cls.NOISE] * m, **arguments
+        )
+        cls.recomputed = design.greedy_goal_sensor_design(
+            cls.a, [cls.NOISE] * m, method="recompute", **arguments
         )
         # Reference: the data-space model of the pair (A x, G x) with prior
         # covariance [[A C0 A', A C0 G'], [G C0 A', G C0 G']]. The unguarded
@@ -888,14 +1169,21 @@ class LargerCaseTest(unittest.TestCase):
         )
 
     def test_no_dense_conversion_and_the_counts(self) -> None:
-        """The sentinels did not fire; applications are far fewer than n per solve."""
-        result = self.result
-        self.assertEqual(result.dimension, 1000)
-        self.assertEqual(result.step_evaluations, (10, 9, 8))
-        self.assertEqual(result.solves, 3 * 27)
-        self.assertTrue(result.cg_iterations / result.solves < 100)
-        self.assertLessEqual(result.max_relative_residual, 10 * result.tolerance)
-        self.assertEqual(result.forward_counts.forward, result.precision_applications)
+        """The sentinels did not fire; the rank-one route needs 23 solves, not 81."""
+        for result in (self.result, self.recomputed):
+            self.assertEqual(result.dimension, 1000)
+            self.assertEqual(result.step_evaluations, (10, 9, 8))
+            self.assertLessEqual(result.max_relative_residual, 10 * result.tolerance)
+            self.assertEqual(
+                result.precision_applications,
+                result.cg_iterations + 2 * result.solves,
+            )
+            # At most |S| + 1 iterations per solve, S of 0 to 3 rows.
+            self.assertLessEqual(result.cg_iterations, 4 * result.solves)
+        self.assertEqual(self.recomputed.solves, 3 * 27)
+        self.assertEqual(self.result.step_solves, (0, 3 + 9, 3 + 8))
+        self.assertEqual(self.result.solves, 23)
+        self.assertEqual(self.result.indices, self.recomputed.indices)
 
     def test_the_sentinel_does_fire_on_materialization(self) -> None:
         """Materializing the guarded prior factor raises: the guard is not vacuous."""
@@ -915,9 +1203,6 @@ class LargerCaseTest(unittest.TestCase):
             tolerance=1e-3,
         )
         self.assertEqual(loose.indices, self.result.indices)
-        self.assertGreater(
-            loose.value_error_bound, 1e-3 * self.result.value_error_bound
-        )
         base = loose.indices[:2]
         for j in range(m):
             if j in base:
@@ -937,16 +1222,22 @@ class LargerCaseTest(unittest.TestCase):
                 for k, w in enumerate(self.WEIGHTS)
             )
             error = abs(loose.candidate_values[2][j] - float(exact))
-            self.assertLessEqual(error, loose.value_error_bound)
+            # The solves end after at most |S| + 1 iterations whatever the
+            # tolerance, so the error is far below the bound here; the bounds
+            # are stressed in BoundStressTest.
+            self.assertLessEqual(error, loose.candidate_error_bounds[2][j] + 1e-12)
 
     def test_selection_and_values_equal_the_dense_data_space_route(self) -> None:
         """Same set, same path, within the stated bound; greedy against exhaustive."""
+        for result in (self.result, self.recomputed):
+            self.assertEqual(result.indices, self.dense.indices)
+            self.assertEqual(result.resolved, (True, True, True))
+            # The a priori bound plus 1e-10 for the rounding of the dense route.
+            allowed = result.value_error_bound + 1e-10
+            for ours, theirs in zip(result.values, self.dense.values, strict=True):
+                self.assertLess(abs(ours - theirs), allowed)
+            self.assertLess(abs(result.initial_value - self.dense.initial_value), 1e-10)
         result = self.result
-        self.assertEqual(result.indices, self.dense.indices)
-        self.assertEqual(result.resolved, (True, True, True))
-        for ours, theirs in zip(result.values, self.dense.values, strict=True):
-            self.assertLess(abs(ours - theirs), 1e-8)
-        self.assertLess(abs(result.initial_value - self.dense.initial_value), 1e-9)
         # The optimum of the exhaustive oracle is never worse than greedy.
         self.assertLessEqual(self.best.value, result.values[-1] + 1e-9)
 

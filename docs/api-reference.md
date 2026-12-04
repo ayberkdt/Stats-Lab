@@ -1807,7 +1807,7 @@ Optimal and Bayesian experimental design.
 | `GraecoLatinSearch` | class | Result of a search over a seeded sequence of starting Latin squares. |
 | `grapa_bet` | function | Return the GRAPA bet of equation (42) against the mean ``m_t``. |
 | `greedy_design` | function | Select conditions greedily by expected information gain. |
-| `greedy_goal_sensor_design` | function | Select ``budget`` sensors greedily for the weighted QoI variance. |
+| `greedy_goal_sensor_design` | function | Select up to ``budget`` sensors greedily for the weighted QoI variance. |
 | `greedy_linear_design` | function | Select independent-noise sensors greedily with rank-one updates. |
 | `greedy_nonlinear_design` | function | Choose design points one at a time by maximal estimated EIG. |
 | `greedy_operator_a_design` | function | Select ``size`` sensors greedily by the stochastic operator-path A value. |

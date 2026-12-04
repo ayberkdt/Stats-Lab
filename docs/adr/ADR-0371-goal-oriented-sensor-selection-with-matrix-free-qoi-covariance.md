@@ -45,46 +45,78 @@ export list of `probstat.design`.
    `trace(Q C Q')` with `Q = diag(sqrt w) G`, which is how the dense routes are
    called in the tests.
 2. **Selection.** Candidate `j` is row `j` of `A`; `A` is an operator or a
-   dense matrix, noise is independent with a variance per candidate. Each round
-   evaluates `J(S + {j})` for every eligible `j` not in `S` by one call of
-   `qoi_posterior_covariance` on `SelectionOperator(N, S+{j}) A` with the
-   diagonal noise of those rows, and keeps the smallest value. Exact ties go to
-   the lowest index. A restriction of `A` to rows still applies all of `A`, so
-   an application costs the same for every `S`.
+   dense matrix, noise is independent with a variance per candidate. `A`, `G`
+   and the prior factor are resolved and wrapped once before the loop (a dense
+   prior factor is not copied per candidate). Each round scores every eligible
+   `j` not in `S` by `J(S + {j})` and keeps the smallest; exact ties go to the
+   lowest index; the eligible candidates may be given in any order. A
+   restriction of `A` to rows still applies all of `A`, so an application costs
+   the same for every `S`. Two routes (`method`):
+   - `"rank_one"` (default): the identity of item 5, one call of
+     `qoi_posterior_covariance` per chunk of candidates with the quantities
+     `[G; rows of the chunk]`; none in the first round.
+   - `"recompute"`: one call per candidate on the rows `S + {j}` (`q` solves
+     each); the reference route of the tests.
 3. **Accounting.** The result carries the criterion path `values`, the `gains`,
-   the value of every candidate in every round (`candidate_values`), the margin
-   to the runner-up, the solves, CG iterations and applications of `I + K'K`
-   per round and in total, the largest true relative residual, and the totals of
-   the applications of `A`, `P` and `G`. A round is one sweep over the remaining
-   candidates. A final sweep that ends the run early is recorded as a round
-   without a selected index.
-4. **Accuracy and ties (derived here).** ADR-0362 shows that an entry of the
-   returned matrix errs by at most `10 tol sqrt(C0_ii C0_jj)`, with `C0 = G C0 G'`
-   the prior covariance of the quantities. For a diagonal entry this is
-   `10 tol (G C0 G')_ii`, so every computed `J` errs by at most
-   `e = 10 tol sum_i w_i (G C0 G')_ii`; `e` is reported as `value_error_bound`.
-   If the runner-up exceeds the winner by more than `2 e`, then
-   `J*(winner) <= J(winner) + e < J(runner) - e <= J*(runner)`, and the same
-   holds for every other candidate, so the winner is the exact minimiser among
-   the evaluated candidates; the round is flagged `resolved`. A round whose best
-   gain is not above `2 e` adds no sensor (stop reason `"no_resolved_gain"`):
-   such a gain is below what the stopping rule can resolve.
-5. **Rank-one update in the QoI space (derived here, not used).** Let
-   `C = C_S`, `a` a candidate row with noise variance `s^2`, `u = G C a` and
-   `d = a' C a`. Sherman-Morrison, `C+ = C - C a a' C/(s^2 + d)` (EQ-DES-LIN-006),
-   multiplied by `G` on the left and `G'` on the right gives
-   `G C+ G' = G C G' - u u'/(s^2 + d)`, so the criterion falls by
-   `sum_i w_i u_i^2/(s^2 + d)`. The QoI route obtains `u` and `d` of one
-   candidate from `[[G C G', u], [u', d]]`, the covariance of the quantities with
-   the row `a'` appended, which costs `q + 1` solves, against `q` for
-   recomputing `S + {j}`. The update is therefore not cheaper through the
-   existing function and the routine recomputes. The identity is tested against
-   recomputation (floats, and exactly in `Fraction` arithmetic), and the solve
-   counts `q + 1` against `q` are asserted. A cheaper variant would need the
-   solution vectors `(I + K'K)^-1 P' g_i`, which `QoICovariance` does not return;
-   with them `u` of every candidate is a product of `A P` with the solution and
-   only `d` needs a solve per candidate. That change to `qoi_covariance` is not
-   made here.
+   the value and the a posteriori error bound of every candidate in every round,
+   the margin to the runner-up, the solves, CG iterations and applications of
+   `I + K'K` per round and in total, the largest true relative residual, and
+   the application counts of `A`, `P` and `G` measured by wrappers. A round is
+   one sweep over the remaining candidates; a final sweep that ends the run
+   early is recorded as a round without a selected index.
+4. **Accuracy, ties and the stop rule (derived here).** The QoI covariance
+   returns `w_i` with a true residual `r_i`, `||r_i|| = rho_i ||b_i||`,
+   `rho_i <= 10 tol` (enforced by the function). Since `||(I + K'K)^-1|| <= 1`,
+   an entry errs by at most `beta_i beta_j (rho_i + rho_j)/2`, with
+   `beta_i^2 = (G C0 G')_ii` (ADR-0362 has the bound `10 tol beta_i beta_j`;
+   this is its form in the measured residuals). For recomputation the value
+   bound is `sum_i w_i beta_i^2 rho_i`. For the rank-one value
+   `J(S) - sum_i w_i u_i^2/(s^2 + d)` the errors of `u` (`<= beta_i gamma
+   eta_i`, `eta_i = (rho_i + rho_c)/2`) and of `d` (`<= gamma^2 rho_c`,
+   `gamma^2 = a'C0 a`), with `|u_i| <= beta_i gamma` and
+   `D_lo = s^2 - gamma^2 rho_c`, give the added term
+   `sum_i w_i beta_i^2 gamma^2 [eta_i (2 + eta_i)/D_lo + gamma^2 rho_c/(s^2 D_lo)]`;
+   it is finite only when `D_lo > 0`. The bounds cover the CG truncation in
+   exact arithmetic of the inner products; rounding is not included (the
+   first, solve-free round carries an allowance of `64 eps J(empty)`). Two
+   versions are reported and used differently:
+   - the **a posteriori** bounds, from the measured residuals, decide: a round
+     is `resolved` when every other candidate exceeds the winner by more than
+     the sum of the two bounds, and a round whose best gain is not above its
+     bound adds no sensor (stop reason `"no_resolved_gain"`);
+   - the **a priori** bound (`rho = 10 tol`, the largest over all evaluated
+     candidates) is reported as `value_error_bound`; for recomputation it is
+     `10 tol sum_i w_i (G C0 G')_ii`; for the rank-one route it can be `inf` at
+     a loose tolerance.
+   `resolved = False` means that the bounds do not certify the choice; it does
+   not mean that the computed values are inaccurate. On small problems the
+   bounds are far above the actual error: `K_S'K_S` has rank at most `|S|`, so
+   `I + K_S'K_S` has at most `|S| + 1` distinct eigenvalues and CG stops in at
+   most `|S| + 1` iterations in exact arithmetic whatever the tolerance (the
+   a priori factor 10 and the condition number `1 + lambda_max` play no part).
+   Because a gain below its bound is not taken, the routine can stop earlier
+   than `greedy_linear_design`, which takes any positive gain: on the data of the
+   near-tie test the dense route gives two sensors and this routine one, at a
+   loose tolerance. It agrees with the dense route when every round is
+   resolved and gains are above their bounds.
+5. **Rank-one identity in the QoI space (derived here).** Let `C = C_S`, `a` a
+   candidate row with noise variance `s^2`, `u = G C a` and `d = a' C a`.
+   Sherman-Morrison, `C+ = C - C a a' C/(s^2 + d)` (EQ-DES-LIN-006), gives
+   `G C+ G' = G C G' - u u'/(s^2 + d)`, so `J` falls by
+   `sum_i w_i u_i^2/(s^2 + d)`. Comparing `q + 1` solves for one candidate
+   (its row appended to the quantities) with `q` for recomputing it suggests
+   that the update is not cheaper; per candidate it is not, but one call per round with the quantities
+   `[G; rows of all remaining candidates R]` returns `G C G'`, every `u_j` (cross
+   block) and every `d_j` (diagonal) in `q + |R|` solves, against `q |R|`. The
+   routine uses it. In the first round (`S` empty) `C = C0`, so `u_ij =
+   (P'g_i)'(P'a_j)` and `d_j = |P'a_j|^2` need no solve. The obstacle is the
+   size of the call, not the solve count: the quantity matrix returned is
+   `(q + c) x (q + c)` for `c` candidates and costs `(q + c)^2 r`
+   multiplications for its inner products, which is quadratic in `N`; the
+   routine therefore takes the candidates in chunks (`chunk_size`, default 64),
+   each costing `q` extra solves. Counts: six-state case (`N = 8`, `q = 3`,
+   budget 4) 27 solves (rounds of 0, 10, 9 and 8) against 78; `n = 1000`
+   (`N = 10`, `q = 3`, budget 3) 23 solves (0, 12, 11) against 81.
 6. **Greedy is not optimal.** Two exhibited cases, both with exhaustive
    comparison in the tests. With rows `(1, 0)`, `(-2, -2)`, `(2, -2)`, unit
    noise, prior `I`, goal `2 x_1` and budget 2, greedy takes row 0 (`J = 2`) and
@@ -110,65 +142,85 @@ valid), nonlinear forward maps beyond a Jacobian wrapped as an operator.
 
 ## Consequences
 
-- The cost is `q` solves per remaining candidate per round, so a run of budget
-  `k` over `N` candidates takes `q (N + (N - 1) + ... + (N - k + 1))` solves.
-  The rank-one variant would reduce this only after the change to
-  `qoi_covariance` described above.
-- At the sizes of the tests the bound `e` is far above the actual error
-  (the CG solves finish in a few iterations, so the error is near rounding),
-  and it is a bound, not an estimate.
-- The greedy path can be suboptimal by a large margin; the exhaustive oracle
-  is available through the dense reduction used in the larger test.
+- The cost of the default route for budget `k` over `N` eligible candidates,
+  without early stop and in one chunk per round, is `sum_{t=1}^{k-1} (q + N - t)`
+  solves (no solve in the first round); recomputation costs
+  `q (N + (N - 1) + ... + (N - k + 1))`. Candidate subsets replace `N` by the
+  number of eligible candidates, chunking adds `q` per extra chunk, and a run
+  that stops with `no_resolved_gain` pays a full last sweep without selecting.
+- At the sizes of the tests the bounds are far above the actual error, because
+  CG stops in at most `|S| + 1` iterations; they are bounds, not estimates. A
+  random-problem test with tolerances 0.3, 0.1 and 0.03 (where CG stops at the
+  tolerance) reaches 1.5e-2 of the a posteriori bound for the rank-one route and
+  0.58 for recomputation.
+- The a priori bound of the rank-one route is `inf` when a candidate variance
+  is below `gamma^2 10 tol`, which happens at loose tolerances; the a posteriori
+  bounds still decide.
+- The greedy path can be suboptimal by a large margin; the exhaustive oracle is
+  available through the dense reduction used in the larger test.
 - `probstat.design` is already experimental; no change to `MODULE_STABILITY`.
-  `docs/api-reference.md` and `docs/api-signatures.json` list the two names
-  (regenerated).
+  `docs/api-reference.md` and `docs/api-signatures.json` list the names and the
+  new keywords `method` and `chunk_size` (regenerated).
+- Corrections to the first version: the rank-one route replaces the claim that
+  it is not cheaper; a dense prior factor is resolved once (the first commit
+  built a `DenseOperator` per evaluation, 35 for 33 evaluations in the
+  reviewer's reproducer); the equation record states that the budget is
+  checked against the eligible candidates.
 
 ## Verification evidence
 
 Commands run from the worktree `eng-e31` with `PYTHONPATH="src;tests"`:
 
-- `python -m unittest test_goal_sensor_selection`: 28 tests OK on Python 3.12
-  (also `python -m pytest tests/test_goal_sensor_selection.py`: 28 passed) and 28
-  tests OK on Python 3.11.15 (7.1 s).
+- `python -m unittest test_goal_sensor_selection`: 35 tests OK on Python 3.12.1
+  and on Python 3.11.15; `python -m pytest tests/test_goal_sensor_selection.py`:
+  35 passed.
 - References are independent routes: the data-space formula
   `G C0 G' - G C0 A_S' (A_S C0 A_S' + R_S)^-1 A_S C0 G'` in exact `Fraction`
-  arithmetic for every candidate of every round of the small case; the dense
-  `greedy_linear_design(criterion="goal")` and `exhaustive_linear_design` on the
-  `n = 6` case; the same dense routes on the data-space model of the pair
-  `(A x, G x)` (dimension `N + q = 13`) for `n = 1000`.
-- Small case (`n = 6`, `N = 8`, `q = 3`, weights 1, 2, 1, budget 4): indices
-  `(4, 3, 2, 7)` equal the dense greedy; values 68.4265, 48.3461, 32.6451,
-  20.0466 against the prior value 108; every candidate value within the bound
-  `e = 1.08e-7` of its exact value (largest error below `1e-10`); 78 solves
-  (8, 7, 6, 5 evaluations of 3 solves each) and `cg_iterations + 2 solves =`
-  414 applications of `I + K'K`.
-- Counts: wrappers around `A`, `P` and `G` give exactly the reported counts
-  (applications of `A` forward and transpose both equal the applications of
-  `I + K'K`; `P'` additionally once per solve for the right-hand sides; `G'`
-  once per solve).
+  arithmetic for every candidate of every round of the small case and of 8
+  random integer problems; the dense `greedy_linear_design(criterion="goal")`
+  and `exhaustive_linear_design` on the `n = 6` case; the same dense routes on
+  the data-space model of the pair `(A x, G x)` (dimension `N + q = 13`) for
+  `n = 1000`.
+- Small case (`n = 6`, `N = 8`, `q = 3`, weights 1, 2, 1, budget 4): both routes
+  select `(4, 3, 2, 7)`, as the dense greedy does; values 68.4265, 48.3461,
+  32.6451, 20.0466 against the prior value 108; every candidate value within
+  its a posteriori bound (plus a 1e-11 rounding allowance) and within the a
+  priori bound of its exact value, largest error below `1e-10`. Rank one: 27
+  solves (0, 10, 9, 8) and 133 applications of `I + K'K`; recompute: 78 solves
+  (24, 21, 18, 15) and 414 applications.
+- Counts: wrappers around `A`, `P` and `G` give exactly the reported counts;
+  `precision_applications = cg_iterations + 2 solves` on both routes, with a
+  zero right-hand side included; per-solve iterations are at most `|S| + 1`.
+- Bounds that can fail (`BoundStressTest`): 8 random integer problems
+  (`n = 6`, `N = 9`, `q = 2`, budget 5) at tolerances 0.3, 0.1, 0.03 on both
+  routes; no value outside its a posteriori or a priori bound, the largest
+  error is 1.5e-2 of the a posteriori bound (rank one) and 0.58 (recompute),
+  and every resolved round selects the exact minimiser. A bound smaller by a
+  factor of 1e6 (mutation) fails 3 tests (rank one) and 2 tests (recompute).
 - Larger case (`n = 1000`, `N = 10` blurred point readings, Brownian prior,
-  three local averages, weights 1, 2, 1, budget 3): the operators are wrapped in
-  a sentinel that raises when a unit vector is applied, shown to fire on
-  `linalg.materialize`; the selection and the three values equal the dense
-  data-space route within `1e-8`, all rounds resolved, 81 solves in rounds of
-  10, 9 and 8 evaluations, under 100 CG iterations per solve. At tolerance
-  `1e-3` the last round's values stay inside the bound against exact `Fraction`
-  values of the data-space model. The sentinel catches exact unit-vector probes
-  only, not scaled or random probes (as in ADR-0362); it is evidence of
-  structure, not of memory.
-- Ties and near ties: identical rows tie exactly and the lowest index wins with
-  margin `0.0`; a pair of rows whose exact margin is `5.8e-11` is reported
-  unresolved; a positive exact gain below `2 e` is not taken.
-- Mutations of the new module, each run against the test file (26 tests at the
-  time of the first eight): picking the largest value fails 8 tests, ties to the
-  highest index 2, ignoring the weights 8, removing the factor 10 of the bound 1,
-  re-evaluating chosen candidates 6, using the noise of the wrong candidate 5,
-  taking the initial value from the first posterior 6. Two mutants survived the
-  first run (stopping on a non-positive gain instead of `2 e`, and resolving a
-  round at margin zero instead of `2 e`); the near-tie tests were added and now
-  fail 1 test each for those two.
+  three local averages, weights 1, 2, 1, budget 3): a sentinel raises on
+  exact unit-vector probes of `A` (forward) and `P` (both ways), shown to fire
+  on `linalg.materialize`; `A'` is applied to data-space unit vectors, one per
+  candidate row, which is legitimate and not guarded. Both routes select the
+  same three sensors as the dense data-space route, with values within the
+  a priori bound plus `1e-10`; rank one 23 solves (0, 12, 11), recompute 81.
+  The sentinel catches exact probes only, not scaled or random ones (as in
+  ADR-0362); it is evidence of structure, not of memory.
+- Ties, near ties, empty and unsorted inputs: identical rows tie exactly and
+  the lowest index wins with margin `0.0`; at tolerance 0.3 (recompute) a pair
+  with exact margin 5.8e-11 is computed as a tie and reported unresolved, while
+  the solve-free first round of the rank-one route computes it and certifies
+  it; a positive exact gain of 5.8e-11 below its bound stops the run where the
+  dense route takes the sensor; a run can select nothing (prior covariance
+  returned); candidates in any order give the dense greedy of those rows; a
+  dense prior factor causes 3 `DenseOperator` constructions (A, G, P) on both
+  routes.
+- Mutations of the module against the test file: picking the largest value,
+  ties to the highest index, ignoring the weights, the rank-one sign, the
+  rank-one denominator without noise, the first-round denominator without noise,
+  stopping on a non-positive gain, resolving without the bounds, chunking
+  ignored and the two 1e-6 scalings of the a posteriori bound each fail at least one test (1 to 13).
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
-  tests/test_stability.py tests/test_api_reference.py -q -p no:cacheprovider`:
-  see the notes file for the final line.
-- `python -m unittest test_oracle_registry test_release_evidence`: 94 tests OK
-  after `python tools/generate_api_signatures.py`.
+  tests/test_stability.py tests/test_api_reference.py tests/test_release_evidence.py
+  tests/test_oracle_registry.py -q -p no:cacheprovider`: 110 passed, 102
+  subtests passed.

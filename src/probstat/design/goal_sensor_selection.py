@@ -11,24 +11,51 @@ interest ``G x`` the posterior covariance is the ``q x q`` matrix
 
     ``J(S) = sum_i w_i (G C_S G')_ii``,  ``w_i >= 0``  [EQ-DES-GSEL-001].
 
-:func:`greedy_goal_sensor_design` adds, at every step, the candidate whose
-inclusion gives the smallest ``J``. Each candidate evaluation is one call of
-:func:`probstat.inverse.qoi_posterior_covariance` on the operator
-``rows S+{j} of A``, so that the work is ``q`` conjugate-gradient solves per
-candidate on the well conditioned precision ``I + K'K``, and no ``n x n``
-posterior covariance is formed [EQ-INV-LG-010]. The dense route of
-:func:`probstat.design.greedy_linear_design` with ``criterion="goal"`` and
-:func:`probstat.design.exhaustive_linear_design` are the references on problems
-small enough to form ``C_S``.
+:func:`greedy_goal_sensor_design` adds, in every round, the candidate whose
+inclusion gives the smallest ``J``. Two routes score the candidates; both call
+:func:`probstat.inverse.qoi_posterior_covariance` and neither forms an
+``n x n`` posterior covariance [EQ-INV-LG-010]:
 
-Accuracy and ties (derived here, [EQ-DES-GSEL-001]): every diagonal entry of
-the QoI covariance has an error of at most ``10 tol (G C0 G')_ii``
-[EQ-INV-LG-010], so every computed ``J`` differs from the exact one by at most
-``e = 10 tol sum_i w_i (G C0 G')_ii``. A step is reported as *resolved* when
-the runner-up exceeds the winner by more than ``2 e``; then the winner is the
-exact minimiser among the evaluated candidates. Exact floating-point ties go
-to the lowest candidate index. A step whose best gain is not above ``2 e`` is
-not taken (stop reason ``"no_resolved_gain"``).
+- ``method="rank_one"`` (default). With ``C = C_S``, ``u = G C a`` and
+  ``d = a' C a`` of a candidate row ``a`` of noise variance ``s^2``, the
+  Sherman-Morrison update gives ``G C_{S+j} G' = G C G' - u u'/(s^2 + d)``
+  (derived here, [EQ-DES-GSEL-001]). One call per round with the quantities
+  ``[G; rows of the remaining candidates]`` returns ``G C G'`` and every ``u`` and
+  ``d`` in ``q + |R|`` solves, against ``q |R|`` for recomputation. The first
+  round (``S`` empty) needs no solve: ``u`` and ``d`` are inner products of
+  ``P'G'e_i`` and ``P'A'e_j``. The call forms a ``(q + c) x (q + c)`` matrix for
+  a chunk of ``c`` candidates (``chunk_size``), at a cost of ``(q + c)^2 r``
+  multiplications.
+- ``method="recompute"``. One call per candidate on the rows ``S + {j}``
+  (``q`` solves each). It is the reference route of the tests.
+
+Each solve is on ``I + K_S'K_S`` with ``K_S = W_S A_S P``. Because ``K_S'K_S``
+has rank at most ``|S|``, that matrix has at most ``|S| + 1`` distinct
+eigenvalues and conjugate gradients stop in at most ``|S| + 1`` iterations in
+exact arithmetic, whatever the size of ``n``. In floating point the solves of
+a nearly singular problem can need more.
+
+Error bounds (derived here, [EQ-DES-GSEL-001]). The QoI covariance returns
+``w_i = (I + K'K)^-1 b_i`` up to a true residual ``r_i`` with
+``||r_i|| = rho_i ||b_i||``, ``rho_i <= 10 tol``, and ``||(I + K'K)^-1|| <= 1``.
+An entry of the matrix then errs by at most ``||b_i|| ||b_j|| (rho_i + rho_j)/2``
+[EQ-INV-LG-010]. In exact arithmetic of the inner products this gives, for
+every candidate, a bound of the error of its computed ``J``: the *a posteriori*
+bound uses the measured ``rho_i`` and decides every comparison (``resolved``,
+the stop rule); the *a priori* bound uses ``rho = 10 tol`` and is reported as
+``value_error_bound``. Rounding is not included; on the first round of the
+rank-one route (no solve) a rounding allowance ``64 eps J(empty)`` stands in.
+Both bounds are far above the actual error on small problems, because the
+solves finish after at most ``|S| + 1`` iterations whatever the tolerance.
+
+Exact floating-point ties go to the lowest candidate index. A round is
+*resolved* when every other candidate exceeds the winner by more than the sum
+of the two bounds, so that the winner is the exact minimiser among the
+evaluated candidates; otherwise the winner is the computed minimiser, which is
+not certified by the bounds. A round whose best gain does not exceed its bound
+adds no sensor (stop reason ``"no_resolved_gain"``). Unlike
+:func:`probstat.design.greedy_linear_design`, which takes any positive gain,
+this routine may stop with fewer sensors than the budget.
 
 Assumptions:
     Linear observations, Gaussian prior and noise, independent noise across
@@ -37,10 +64,11 @@ Assumptions:
 Common pitfalls:
     - Greedy selection is not optimal in general; the guide and the tests show
       a case where it differs from an exhaustive search.
-    - The cost is ``q`` solves for every remaining candidate at every step. A
-      step costs the same number of applications of ``A`` however few rows are
-      selected, because a restriction of ``A`` to rows still applies all of ``A``.
-    - A near-tie is decided by the conjugate-gradient error; read ``resolved``.
+    - A step costs the same number of applications of ``A`` however few rows
+      are selected, because a restriction of ``A`` to rows still applies all
+      of ``A``.
+    - ``resolved = False`` means that the bounds do not certify the choice, not
+      that the computed values are inaccurate.
 
 References:
     [EQ-DES-GSEL-001], [EQ-INV-LG-010], [EQ-DES-LIN-004], [EQ-DES-LIN-006],
@@ -51,55 +79,75 @@ References:
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from probstat.foundations.validation import require_non_negative_integer
+from probstat.inverse.linear_gaussian import _resolve_prior_factor, _unit
 from probstat.inverse.qoi_covariance import (
     _RESIDUAL_SLACK,
-    QoICovariance,
     qoi_posterior_covariance,
 )
 from probstat.linalg import (
     ComposedOperator,
+    CountingOperator,
     DiagonalCovariance,
+    LinearOperator,
     Matrix,
     OperatorCounts,
     SelectionOperator,
     Vector,
+    VStackOperator,
     require_operator,
 )
+
+_ROUNDING = 64.0 * sys.float_info.epsilon
+"""Relative allowance for rounding where no solve is made."""
+
+_METHODS = ("rank_one", "recompute")
 
 
 @dataclass(frozen=True, slots=True)
 class GoalSensorDesignResult:
     """Sensors chosen greedily for a weighted trace of the QoI covariance.
 
+    A round is one sweep over the remaining candidates. The sweep that ends the
+    run early (``"no_resolved_gain"``) is a last round without a selected index,
+    so the per-round fields can be one entry longer than ``indices``.
+
     Attributes:
         indices: Selected candidate indices in selection order.
-        values: ``J`` after each step (the criterion path).
-        gains: Decrease of ``J`` of each step.
+        values: ``J`` of the selected design after each step (the criterion
+            path), as computed in the round that selected it.
+        gains: Gain of each selected step: the computed decrease of ``J``
+            (``sum_i w_i u_i^2/(s^2 + d)`` on the rank-one route, the
+            difference of the two computed values on the recompute route).
         initial_value: ``J`` of the empty design, the weighted trace of the
-            prior covariance of the quantities (exact, no solve).
+            prior covariance of the quantities (no solve).
         weights: The weights ``w_i`` used.
-        covariance: ``G C_S G'`` (``q x q``) of the final design; the prior
-            covariance of the quantities when no sensor was selected.
+        covariance: ``G C_S G'`` (``q x q``) of the final design (the prior
+            covariance when nothing was selected); on the rank-one route it is
+            the rank-one update of the last round.
         prior_covariance: ``G C0 G'``.
         candidate_values: Per round, the ``J`` of every candidate added to the
-            current design (``nan`` for candidates not evaluated in that round).
-            A round is one sweep over the remaining candidates; the sweep that
-            ends the run early (``"no_resolved_gain"``) is a last round
-            without a selected index.
+            current design (``nan`` for candidates not evaluated).
+        candidate_error_bounds: Per round, the a posteriori error bound of each
+            of those values (``nan`` where not evaluated).
         margins: Per round, runner-up ``J`` minus winner ``J`` (``nan`` when
             only one candidate was evaluated).
-        value_error_bound: ``e = 10 tol sum_i w_i (G C0 G')_ii``, an upper
-            bound of the error of every computed ``J`` (derived here).
-        resolved: Per round, whether the margin exceeds ``2 e``.
+        value_error_bound: Largest a priori error bound over every evaluated
+            candidate (derived here; ``inf`` if a candidate variance is below
+            the bound of its own ``d``).
+        resolved: Per round, whether the bounds certify the winner. The
+            a posteriori bounds decide.
         stop_reason: ``"budget_reached"`` or ``"no_resolved_gain"``.
+        method: ``"rank_one"`` or ``"recompute"``.
+        chunk_size: Candidates per joint call (rank-one route), else ``None``.
         tolerance: Relative tolerance of every conjugate-gradient solve.
         candidate_count: Number of eligible candidates.
-        evaluations: Candidate evaluations (calls of the QoI covariance).
-        step_evaluations: Evaluations of each round.
+        evaluations: Candidates scored over the run (rounds times remaining).
+        step_evaluations: Candidates scored in each round.
         solves: Conjugate-gradient solves over the whole run.
         step_solves: Solves of each round.
         cg_iterations: Conjugate-gradient iterations over the whole run.
@@ -107,8 +155,8 @@ class GoalSensorDesignResult:
             true-residual checks included.
         step_precision_applications: The same, per round.
         max_relative_residual: Largest true relative residual of any solve.
-        forward_counts: Applications of ``A`` (all of its rows; the restriction
-            to a selection happens after the application).
+        forward_counts: Applications of ``A`` (all of its rows; the
+            restriction to a selection happens after the application).
         factor_counts: Applications of the prior factor ``P``.
         qoi_counts: Applications of ``G``.
         dimension: ``n``.
@@ -126,10 +174,13 @@ class GoalSensorDesignResult:
     covariance: Matrix
     prior_covariance: Matrix
     candidate_values: tuple[Vector, ...]
+    candidate_error_bounds: tuple[Vector, ...]
     margins: Vector
     value_error_bound: float
     resolved: tuple[bool, ...]
     stop_reason: str
+    method: str
+    chunk_size: int | None
     tolerance: float
     candidate_count: int
     evaluations: int
@@ -144,6 +195,28 @@ class GoalSensorDesignResult:
     factor_counts: OperatorCounts
     qoi_counts: OperatorCounts
     dimension: int
+
+
+@dataclass(slots=True)
+class _Scores:
+    """Scores of the candidates of one round (internal).
+
+    References:
+        [EQ-DES-GSEL-001]. No equation is evaluated.
+
+    """
+
+    values: dict[int, float]
+    bounds: dict[int, float]
+    a_priori: dict[int, float]
+    gains: dict[int, float]
+    gain_bounds: dict[int, float]
+    covariances: dict[int, Matrix]
+    solves: int = 0
+    applications: int = 0
+    iterations: int = 0
+    residual: float = 0.0
+    prior: Matrix | None = None
 
 
 def _check_weights(weights: Sequence[float] | None, count: int) -> Vector:
@@ -206,17 +279,266 @@ def _weighted_trace(matrix: Matrix, weights: Vector) -> float:
     return math.fsum(w * matrix[i][i] for i, w in enumerate(weights))
 
 
-def _add_counts(items: Sequence[OperatorCounts]) -> OperatorCounts:
-    """Return the sum of operator application counts.
+def _dot(left: Sequence[float], right: Sequence[float]) -> float:
+    """Return the inner product with compensated summation.
 
     References:
         [EQ-DES-GSEL-001]. No equation is evaluated.
 
     """
-    return OperatorCounts(
-        forward=sum(c.forward for c in items),
-        transpose=sum(c.transpose for c in items),
+    return math.fsum(a * b for a, b in zip(left, right, strict=True))
+
+
+def _rank_one_bound(
+    weights: Vector,
+    beta2: Sequence[float],
+    gamma2: float,
+    variance: float,
+    rho: Sequence[float],
+    rho_candidate: float,
+) -> tuple[float, float]:
+    """Return the error bounds of ``J(S + j)`` and of its gain (derived here).
+
+    With ``M = G C G'``, ``u`` and ``d`` as in the module description, the
+    entries returned by the QoI covariance err by at most
+    ``|dM_ii| <= beta_i^2 rho_i``, ``|du_i| <= beta_i gamma eta_i`` with
+    ``eta_i = (rho_i + rho_c)/2`` and ``|dd| <= gamma^2 rho_c``
+    (``beta_i^2 = (G C0 G')_ii``, ``gamma^2 = a'C0 a``), and the exact ``u_i``
+    satisfies ``|u_i| <= beta_i gamma``. With ``D = s^2 + d >= s^2`` and
+    ``D_lo = s^2 - gamma^2 rho_c`` (a lower bound of the computed ``D``) this
+    gives ``|d(u^2/D)| <= beta^2 gamma^2 [eta (2 + eta)/D_lo + gamma^2 rho_c /
+    (s^2 D_lo)]``. The bound of the value adds ``sum_i w_i beta_i^2 rho_i`` for
+    ``J(S)``.
+
+    Returns:
+        ``(value bound, gain bound)``; both ``inf`` when ``D_lo <= 0``.
+
+    References:
+        [EQ-DES-GSEL-001], [EQ-INV-LG-010].
+
+    """
+    base = math.fsum(w * b * r for w, b, r in zip(weights, beta2, rho, strict=True))
+    d_lo = variance - gamma2 * rho_candidate
+    if not d_lo > 0.0:
+        return math.inf, math.inf
+    gain = 0.0
+    for w, b, r in zip(weights, beta2, rho, strict=True):
+        eta = 0.5 * (r + rho_candidate)
+        gain += (
+            w
+            * b
+            * gamma2
+            * (eta * (2.0 + eta) / d_lo + gamma2 * rho_candidate / (variance * d_lo))
+        )
+    return base + gain, gain
+
+
+def _update(matrix: Matrix, u: Vector, denominator: float) -> Matrix:
+    """Return ``M - u u' / D``.
+
+    References:
+        [EQ-DES-GSEL-001]. Evaluates the rank-one identity.
+
+    """
+    return tuple(
+        tuple(matrix[i][k] - u[i] * u[k] / denominator for k in range(len(matrix)))
+        for i in range(len(matrix))
     )
+
+
+def _prior_scores(
+    forward: LinearOperator,
+    goal: LinearOperator,
+    factor: LinearOperator,
+    variances: Vector,
+    weights: Vector,
+    remaining: Sequence[int],
+) -> _Scores:
+    """Score every candidate on the empty design, with no solve.
+
+    ``u_ij = (P'g_i) . (P'a_j)`` and ``d_j = |P'a_j|^2``.
+
+    Raises:
+        ValueError: If the weighted trace of ``G C0 G'`` is zero.
+
+    References:
+        [EQ-DES-GSEL-001], [EQ-INV-LG-010].
+
+    """
+    q, total = goal.shape[0], forward.shape[0]
+    b = [factor.rmatvec(goal.rmatvec(_unit(q, i))) for i in range(q)]
+    prior = tuple(tuple(_dot(b[i], b[k]) for k in range(q)) for i in range(q))
+    initial = _weighted_trace(prior, weights)
+    if initial <= 0.0:
+        raise ValueError(
+            "the goal has zero prior variance (the weighted trace of "
+            "G C0 G' is zero): there is nothing to select"
+        )
+    scores = _Scores({}, {}, {}, {}, {}, {}, prior=prior)
+    slack = _ROUNDING * initial
+    for j in remaining:
+        p = factor.rmatvec(forward.rmatvec(_unit(total, j)))
+        u = tuple(_dot(bi, p) for bi in b)
+        denominator = variances[j] + _dot(p, p)
+        gain = math.fsum(w * ui * ui for w, ui in zip(weights, u, strict=True))
+        gain /= denominator
+        scores.values[j] = initial - gain
+        scores.bounds[j] = slack
+        scores.a_priori[j] = slack
+        scores.gains[j] = gain
+        scores.gain_bounds[j] = slack
+        scores.covariances[j] = _update(prior, u, denominator)
+    return scores
+
+
+def _joint_scores(
+    forward: LinearOperator,
+    goal: LinearOperator,
+    factor: LinearOperator,
+    variances: Vector,
+    weights: Vector,
+    chosen: Sequence[int],
+    remaining: Sequence[int],
+    chunk_size: int | None,
+    tolerance: float,
+    max_iterations: int | None,
+) -> _Scores:
+    """Score the candidates on a non-empty design by the rank-one identity.
+
+    One call of the QoI covariance per chunk, with the quantities ``G`` and
+    the rows of the chunk, returns ``G C G'``, ``u`` and ``d``.
+
+    Raises:
+        ValueError: If a computed ``s^2 + d`` is not positive, or the QoI
+            covariance refuses a solve.
+
+    References:
+        [EQ-DES-GSEL-001], [EQ-INV-LG-010].
+
+    """
+    q, total = goal.shape[0], forward.shape[0]
+    size = len(remaining) if chunk_size is None else chunk_size
+    scores = _Scores({}, {}, {}, {}, {}, {}, prior=None)
+    restricted = ComposedOperator([SelectionOperator(total, chosen), forward])
+    noise = DiagonalCovariance([variances[i] for i in chosen])
+    for start in range(0, len(remaining), size):
+        chunk = remaining[start : start + size]
+        stacked = VStackOperator(
+            [goal, ComposedOperator([SelectionOperator(total, chunk), forward])]
+        )
+        result = qoi_posterior_covariance(
+            restricted,
+            noise=noise,
+            prior_factor=factor,
+            qoi=stacked,
+            tolerance=tolerance,
+            max_iterations=max_iterations,
+        )
+        scores.solves += result.solves
+        scores.applications += result.precision_applications
+        scores.iterations += sum(result.iterations)
+        scores.residual = max(scores.residual, max(result.relative_residuals))
+        latent, prior = result.latent_covariance, result.prior_covariance
+        top = tuple(tuple(latent[i][k] for k in range(q)) for i in range(q))
+        beta2 = [prior[i][i] for i in range(q)]
+        rho = result.relative_residuals[:q]
+        apriori_rho = [_RESIDUAL_SLACK * tolerance] * q
+        for k, j in enumerate(chunk):
+            u = tuple(latent[i][q + k] for i in range(q))
+            denominator = variances[j] + latent[q + k][q + k]
+            if not denominator > 0.0:
+                raise ValueError(f"candidate {j}: the computed s^2 + d is not positive")
+            gain = math.fsum(w * ui * ui for w, ui in zip(weights, u, strict=True))
+            gain /= denominator
+            gamma2 = prior[q + k][q + k]
+            value_bound, gain_bound = _rank_one_bound(
+                weights,
+                beta2,
+                gamma2,
+                variances[j],
+                rho,
+                result.relative_residuals[q + k],
+            )
+            scores.values[j] = _weighted_trace(top, weights) - gain
+            scores.bounds[j] = value_bound
+            scores.a_priori[j] = _rank_one_bound(
+                weights,
+                beta2,
+                gamma2,
+                variances[j],
+                apriori_rho,
+                _RESIDUAL_SLACK * tolerance,
+            )[0]
+            scores.gains[j] = gain
+            scores.gain_bounds[j] = gain_bound
+            scores.covariances[j] = _update(top, u, denominator)
+    return scores
+
+
+def _recompute_scores(
+    forward: LinearOperator,
+    goal: LinearOperator,
+    factor: LinearOperator,
+    variances: Vector,
+    weights: Vector,
+    chosen: Sequence[int],
+    remaining: Sequence[int],
+    current: float,
+    current_bound: float,
+    tolerance: float,
+    max_iterations: int | None,
+) -> _Scores:
+    """Score every candidate by one QoI covariance of the rows ``S + {j}``.
+
+    Raises:
+        ValueError: If the QoI covariance refuses a solve, or the weighted
+            trace of ``G C0 G'`` is zero.
+
+    References:
+        [EQ-DES-GSEL-001], [EQ-INV-LG-010].
+
+    """
+    scores = _Scores({}, {}, {}, {}, {}, {})
+    for j in remaining:
+        trial = (*chosen, j)
+        result = qoi_posterior_covariance(
+            ComposedOperator([SelectionOperator(forward.shape[0], trial), forward]),
+            noise=DiagonalCovariance([variances[i] for i in trial]),
+            prior_factor=factor,
+            qoi=goal,
+            tolerance=tolerance,
+            max_iterations=max_iterations,
+        )
+        beta2 = [result.prior_covariance[i][i] for i in range(len(weights))]
+        if scores.prior is None:
+            scores.prior = result.prior_covariance
+            if _weighted_trace(scores.prior, weights) <= 0.0:
+                raise ValueError(
+                    "the goal has zero prior variance (the weighted trace of "
+                    "G C0 G' is zero): there is nothing to select"
+                )
+        if math.isnan(current):
+            current = _weighted_trace(scores.prior, weights)
+        value = _weighted_trace(result.latent_covariance, weights)
+        bound = math.fsum(
+            w * b * r
+            for w, b, r in zip(weights, beta2, result.relative_residuals, strict=True)
+        )
+        scores.values[j] = value
+        scores.bounds[j] = bound
+        scores.a_priori[j] = (
+            _RESIDUAL_SLACK
+            * tolerance
+            * math.fsum(w * b for w, b in zip(weights, beta2, strict=True))
+        )
+        scores.gains[j] = current - value
+        scores.gain_bounds[j] = current_bound + bound
+        scores.covariances[j] = result.latent_covariance
+        scores.solves += result.solves
+        scores.applications += result.precision_applications
+        scores.iterations += sum(result.iterations)
+        scores.residual = max(scores.residual, max(result.relative_residuals))
+    return scores
 
 
 def greedy_goal_sensor_design(
@@ -228,38 +550,46 @@ def greedy_goal_sensor_design(
     budget: int,
     weights: Sequence[float] | None = None,
     candidates: Sequence[int] | None = None,
+    method: str = "rank_one",
+    chunk_size: int | None = 64,
     tolerance: float = 1e-10,
     max_iterations: int | None = None,
 ) -> GoalSensorDesignResult:
-    """Select ``budget`` sensors greedily for the weighted QoI variance.
+    """Select up to ``budget`` sensors greedily for the weighted QoI variance.
 
-    Step ``t`` evaluates ``J(S + {j})`` for every eligible ``j`` not in ``S`` by
-    one call of :func:`probstat.inverse.qoi_posterior_covariance` on the rows
-    ``S + {j}`` of ``operator`` (``q`` solves, no ``n x n`` array) and keeps
-    the smallest value (exact ties to the lowest index). The criterion path,
-    the margins to the runner-up, the solve and application counts and the
-    bound ``e`` of the error of every value are returned. Selection stops
-    early, before adding a sensor, when the best gain is not above ``2 e``
-    (stop reason ``"no_resolved_gain"``).
+    Each round scores every eligible candidate not yet chosen by
+    ``J(S + {j})`` and keeps the smallest (exact ties to the lowest index). On
+    the default rank-one route the scores of a round come from one call of
+    :func:`probstat.inverse.qoi_posterior_covariance` per chunk of candidates
+    with the quantities ``[G; candidate rows]``: ``q + c`` solves for ``c``
+    candidates (none in the first round) instead of ``q c`` when every
+    candidate is recomputed (``method="recompute"``). The criterion path, the
+    margins, the a posteriori error bound of every value, the solve and
+    application counts are returned. Selection stops early, before adding a
+    sensor, when the best gain does not exceed its error bound (stop reason
+    ``"no_resolved_gain"``), so fewer sensors than the budget may be returned.
 
-    A rank-one (Sherman-Morrison) update of the QoI covariance per added
-    sensor is derived in ADR-0371, ``M_new = M - u u' / (s^2 + d)`` with
-    ``u = G C a`` and ``d = a' C a``. It is not used, because obtaining ``u``
-    and ``d`` of a candidate by the QoI route takes ``q + 1`` solves (the
-    candidate row is appended to the quantities), against ``q`` for the
-    recomputation.
+    The matrix of one call is ``(q + c) x (q + c)`` and costs ``(q + c)^2 r``
+    multiplications; ``chunk_size`` bounds ``c`` (``None``: one call per round).
+    The cost of a solve is at most ``|S| + 1`` iterations in exact arithmetic.
 
     Args:
         operator: ``A`` (``N x n``), an operator or a dense matrix; row ``j`` is
             candidate sensor ``j``.
         noise_variances: Positive noise variance of each of the ``N``
             candidates (independent noise).
-        prior_factor: ``P`` (``n x r``), an operator or a covariance factor.
+        prior_factor: ``P`` (``n x r``), an operator or a covariance factor;
+            resolved once, not per candidate.
         qoi: ``G`` (``q x n``), an operator or a dense matrix.
-        budget: Number of sensors, ``1 <= budget <= number of candidates``.
+        budget: Number of sensors, ``1 <= budget <= number of eligible
+            candidates``.
         weights: Non-negative weights ``w_i`` of the ``q`` quantities, at
             least one positive (default: all one, the plain trace).
-        candidates: Eligible candidate indices (default: all ``N``).
+        candidates: Eligible candidate indices (default: all ``N``), in any
+            order.
+        method: ``"rank_one"`` or ``"recompute"``.
+        chunk_size: Candidates per joint call on the rank-one route, a
+            positive integer or ``None``.
         tolerance: Relative residual tolerance of every CG solve.
         max_iterations: CG iteration cap per solve (default ``2 r``).
 
@@ -269,9 +599,10 @@ def greedy_goal_sensor_design(
     Raises:
         TypeError: If an argument has the wrong type.
         ValueError: If dimensions disagree, the candidate set is empty, the
-            budget is zero or exceeds the number of candidates, the weights are
-            invalid, the goal has zero prior variance (``J`` of the empty
-            design is zero), or a conjugate-gradient solve is refused by
+            budget is zero or exceeds the number of eligible candidates, the
+            weights are invalid, the method or chunk size is invalid, the goal
+            has zero prior variance (``J`` of the empty design is zero), or a
+            conjugate-gradient solve is refused by
             :func:`probstat.inverse.qoi_posterior_covariance`.
 
     Equation:
@@ -281,8 +612,8 @@ def greedy_goal_sensor_design(
         [REF-ALEXANDERIAN-2021], [REF-HESTENES-STIEFEL-1952].
 
     """
-    forward = require_operator(operator, name="operator")
-    total, n = forward.shape
+    forward0 = require_operator(operator, name="operator")
+    total, n = forward0.shape
     if total < 1 or n < 1:
         raise ValueError("operator must have positive dimensions")
     variances = tuple(float(v) for v in noise_variances)
@@ -294,10 +625,17 @@ def greedy_goal_sensor_design(
         raise ValueError("noise_variances must be positive and finite")
     if isinstance(qoi, (tuple, list)) and len(qoi) == 0:
         raise ValueError("qoi must have at least one row")
-    goal = require_operator(qoi, name="qoi")
-    if goal.shape[0] < 1:
+    goal0 = require_operator(qoi, name="qoi")
+    if goal0.shape[0] < 1:
         raise ValueError("qoi must have at least one row")
-    w = _check_weights(weights, goal.shape[0])
+    if method not in _METHODS:
+        raise ValueError(f"method must be one of {_METHODS}")
+    if chunk_size is not None:
+        if isinstance(chunk_size, bool) or not isinstance(chunk_size, int):
+            raise TypeError("chunk_size must be an integer or None")
+        if chunk_size < 1:
+            raise ValueError("chunk_size must be positive")
+    w = _check_weights(weights, goal0.shape[0])
     eligible = _check_candidates(candidates, total)
     steps = require_non_negative_integer(budget, name="budget")
     if steps == 0:
@@ -306,92 +644,98 @@ def greedy_goal_sensor_design(
         raise ValueError(
             f"budget {steps} exceeds the {len(eligible)} eligible candidates"
         )
+    # Every operator is resolved and wrapped once, outside the loops.
+    forward = CountingOperator(forward0)
+    goal = CountingOperator(goal0)
+    factor = CountingOperator(_resolve_prior_factor(None, prior_factor, n))
     chosen: list[int] = []
     values: list[float] = []
     gains: list[float] = []
     table: list[Vector] = []
+    bound_table: list[Vector] = []
     margins: list[float] = []
     resolved: list[bool] = []
     step_evaluations: list[int] = []
     step_solves: list[int] = []
     step_applications: list[int] = []
-    forward_counts: list[OperatorCounts] = []
-    factor_counts: list[OperatorCounts] = []
-    qoi_counts: list[OperatorCounts] = []
     iterations = 0
     worst = 0.0
-    initial = math.nan
-    bound = math.nan
+    a_priori = 0.0
     current = math.nan
+    current_bound = 0.0
     prior: Matrix = ()
-    final: Matrix = ()
+    covariance: Matrix = ()
+    initial = math.nan
     stop = "budget_reached"
     for _ in range(steps):
-        scored: dict[int, QoICovariance] = {}
-        solves = 0
-        applications = 0
-        for j in eligible:
-            if j in chosen:
-                continue
-            trial = (*chosen, j)
-            result = qoi_posterior_covariance(
-                ComposedOperator([SelectionOperator(total, trial), forward]),
-                noise=DiagonalCovariance([variances[i] for i in trial]),
-                prior_factor=prior_factor,
-                qoi=goal,
-                tolerance=tolerance,
-                max_iterations=max_iterations,
-            )
-            scored[j] = result
-            solves += result.solves
-            applications += result.precision_applications
-            iterations += sum(result.iterations)
-            worst = max(worst, max(result.relative_residuals))
-            forward_counts.append(result.forward_counts)
-            factor_counts.append(result.factor_counts)
-            qoi_counts.append(result.qoi_counts)
-            if math.isnan(initial):
-                prior = result.prior_covariance
-                initial = _weighted_trace(prior, w)
-                if initial <= 0.0:
-                    raise ValueError(
-                        "the goal has zero prior variance (the weighted trace of "
-                        "G C0 G' is zero): there is nothing to select"
-                    )
-                bound = _RESIDUAL_SLACK * result.tolerance * initial
-                current = initial
-        step_evaluations.append(len(scored))
-        step_solves.append(solves)
-        step_applications.append(applications)
-        value_of = {j: _weighted_trace(scored[j].latent_covariance, w) for j in scored}
-        order = sorted(scored, key=lambda j: (value_of[j], j))
+        remaining = [j for j in eligible if j not in chosen]
+        if method == "recompute":
+            scores = _recompute_scores(
+                forward, goal, factor, variances, w, chosen, remaining,
+                current, current_bound, tolerance, max_iterations,
+            )  # fmt: skip
+        elif not chosen:
+            scores = _prior_scores(forward, goal, factor, variances, w, remaining)
+        else:
+            scores = _joint_scores(
+                forward, goal, factor, variances, w, chosen, remaining,
+                chunk_size, tolerance, max_iterations,
+            )  # fmt: skip
+        if math.isnan(initial):
+            assert scores.prior is not None
+            prior = scores.prior
+            covariance = prior
+            initial = _weighted_trace(prior, w)
+            current = initial
+        step_evaluations.append(len(remaining))
+        step_solves.append(scores.solves)
+        step_applications.append(scores.applications)
+        iterations += scores.iterations
+        worst = max(worst, scores.residual)
+        a_priori = max(a_priori, *scores.a_priori.values())
+        order = sorted(scores.values, key=lambda j: (scores.values[j], j))
         best = order[0]
-        gain = current - value_of[best]
-        runner = value_of[order[1]] - value_of[best] if len(order) > 1 else math.nan
-        table.append(tuple(value_of.get(j, math.nan) for j in range(total)))
+        runner = (
+            scores.values[order[1]] - scores.values[best]
+            if len(order) > 1
+            else math.nan
+        )
+        table.append(tuple(scores.values.get(j, math.nan) for j in range(total)))
+        bound_table.append(tuple(scores.bounds.get(j, math.nan) for j in range(total)))
         margins.append(runner)
-        resolved.append(not math.isnan(runner) and runner > 2.0 * bound)
-        if gain <= 2.0 * bound:
+        resolved.append(
+            len(order) > 1
+            and all(
+                scores.values[k] - scores.values[best]
+                > scores.bounds[best] + scores.bounds[k]
+                for k in order[1:]
+            )
+        )
+        if scores.gains[best] <= scores.gain_bounds[best]:
             stop = "no_resolved_gain"
             break
         chosen.append(best)
-        values.append(value_of[best])
-        gains.append(gain)
-        current = value_of[best]
-        final = scored[best].latent_covariance
+        values.append(scores.values[best])
+        gains.append(scores.gains[best])
+        current = scores.values[best]
+        current_bound = scores.bounds[best]
+        covariance = scores.covariances[best]
     return GoalSensorDesignResult(
         indices=tuple(chosen),
         values=tuple(values),
         gains=tuple(gains),
         initial_value=initial,
         weights=w,
-        covariance=final if chosen else prior,
+        covariance=covariance,
         prior_covariance=prior,
         candidate_values=tuple(table),
+        candidate_error_bounds=tuple(bound_table),
         margins=tuple(margins),
-        value_error_bound=bound,
+        value_error_bound=a_priori,
         resolved=tuple(resolved),
         stop_reason=stop,
+        method=method,
+        chunk_size=chunk_size if method == "rank_one" else None,
         tolerance=float(tolerance),
         candidate_count=len(eligible),
         evaluations=sum(step_evaluations),
@@ -402,9 +746,9 @@ def greedy_goal_sensor_design(
         precision_applications=sum(step_applications),
         step_precision_applications=tuple(step_applications),
         max_relative_residual=worst,
-        forward_counts=_add_counts(forward_counts),
-        factor_counts=_add_counts(factor_counts),
-        qoi_counts=_add_counts(qoi_counts),
+        forward_counts=forward.counts,
+        factor_counts=factor.counts,
+        qoi_counts=goal.counts,
         dimension=n,
     )
 
