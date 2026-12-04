@@ -45,16 +45,16 @@ A skip is recorded as absence of evidence, not as a pass.
 | Queue item | Status | Evidence or open part |
 |---|---|---|
 | Q00 baseline audit | verified | the baseline section above |
-| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. A generated registry of 23 fixtures with consumer, digest and producer-import checks, a coverage matrix and mutation checks for three defects is verified (ADR-0364). The `FX-` measurement fixtures are not registered, and no fixture is a published reference. |
+| Q01 oracle registry and fixture harness | partial | 10 fixtures through existing APIs (ADR-0342) and 5 through new APIs. A generated registry of 24 entries (the acceptance fixtures and nine stored-data fixtures, the last added being `TAIL-DITHER-01`, ADR-0375) and the 128 `FX-` measurement fixtures (65 published examples, 52 closed forms, 5 cross-route, 4 secondary, 2 convention), each with consumer tests, tolerances as written in them, value links and producer-import checks, plus a coverage matrix and mutation checks (three at fixture level), is verified (ADR-0364, ADR-0375, ADR-0376). The registry does not check a catalogue class against its cited source, nor the cited location in the reference. |
 | Q02 dense factor reuse and batch likelihood | partial | `solve_many`, the backward-error report and the opt-in symmetry check are verified (ADR-0348), and so is the batch Gaussian log density with one factorization (ADR-0358). The two designated benchmark environments are open. |
-| Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). A stochastic Lanczos log-determinant with a separately reported truncation indicator, an audit of the trace estimator and an opt-in true-residual check in conjugate gradients are verified (ADR-0363). Preconditioned conjugate gradients (Jacobi and block-Jacobi), MINRES for symmetric indefinite systems and the matrix-free trace term of the Gaussian Fisher information are verified (ADR-0367). Deflated and variance-reduced estimators, incomplete-factorization and multigrid preconditioners and preconditioned MINRES are open. |
-| Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). There is no unified gradient-provider protocol. |
+| Q03 structured covariance source graph | partial | The source-graph factor is built without the dense design matrix, and `LinearSourceModel` never forms the dense covariance (memory guard tested). A stochastic Lanczos log-determinant with a separately reported truncation indicator, an audit of the trace estimator and an opt-in true-residual check in conjugate gradients are verified (ADR-0363). Preconditioned conjugate gradients (Jacobi and block-Jacobi), MINRES for symmetric indefinite systems and the matrix-free trace term of the Gaussian Fisher information are verified (ADR-0367). A deflated Hutchinson trace estimator, unbiased for every subspace and with a variance estimate, is verified (ADR-0377); it is worse than plain Hutchinson on a flat spectrum. Adaptive budget splits, a deflated log-determinant, incomplete-factorization and multigrid preconditioners and preconditioned MINRES are open. |
+| Q04 derivative products and strict policy | partial | AF-04 is verified (ADR-0343). A gradient-provider protocol with four adapters, an exact-only policy and a cross-check of two providers is verified (ADR-0373). A separate account of value and gradient work, second derivatives, vector-valued functions and engines that accept a provider are open. |
 | Q05 linear source posterior and design | partial | AF-02, AF-03, AF-05 and AF-10 are verified on the structured route (ADR-0347). A campaign hook that checks a dataset manifest and a data report with provenance, label, splits and cache keys are verified (ADR-0372). The report is a record of what was done: it has no citation text, held-out results, residual diagnostics, uncertainty calibration or timing. |
 | Q06 streaming moments and weights | partial | AF-06 and AF-12 are verified (ADR-0342, ADR-0346). A mergeable log-weight accumulator, a counted non-finite policy and a bounded-memory benchmark are verified (ADR-0354). Exact minimum and maximum of `RunningMoments` and `RunningCovariance`, a model-call counter and a persisted, mergeable JSON state of six accumulators are verified (ADR-0366). The state of `P2Quantile` and `ReservoirSampler`, extremes of the weighted and log-weight accumulators and HDF5 or Parquet adapters are open. |
-| Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350), and so are bounded retry, cancellation and checkpoint integrity checks (ADR-0359). Timeouts that kill workers and cluster templates are open. |
+| Q07 indexed seeds and deterministic executor | partial | Indexed block streams, the serial, thread and process executor and the checkpoints are verified (ADR-0350), and so are bounded retry, cancellation and checkpoint integrity checks (ADR-0359). A block timeout that terminates a stuck process worker is verified (ADR-0374). Cluster templates, remote schedulers, a thread timeout, a limit on worker start-up and a timeout for the whole run are open. |
 | Q08 JAX CPU adapter | blocked | JAX is not installed in the baseline environment. |
 | Q09 implicit solve and ODE adjoint | partial | AF-07 and AF-08 are verified (ADR-0344, ADR-0345). A reverse sweep with uniform checkpointing through fixed-step RK4 is verified (ADR-0353). A reverse-mode gradient of a cost at a terminal event of the fixed-step RK4 flow, with a number of evaluations that does not depend on the parameter count, is verified (ADR-0369). Resets and the saltation term, several events, adaptive steps and other methods are open. |
-| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Step-dependent `F`, `Q`, `H`, `R` and `B` and known controls in the Kalman score and information are verified (ADR-0370). Nonlinear filters, smoother derivatives, a step-dependent prior and the dithered quantizer tails are open. |
+| Q10 dynamic likelihood and quantization derivatives | partial | The exact score and information of the Kalman innovation likelihood are verified against the stacked Gaussian, with exact derivatives of the model objects from dual numbers (ADR-0356). Log masses of quantized, censored and truncated Gaussian readings in the far tails and the repairs of the undithered quantizer routes are verified (ADR-0357). Step-dependent `F`, `Q`, `H`, `R` and `B` and known controls in the Kalman score and information are verified (ADR-0370). The mass, log mass and slopes of the non-subtractive dithered quantizer, and its score, are verified in the far tails by positive box integrals where a corner is ten standard deviations out or the box is narrow (ADR-0375); a wide bin nearer than ten standard deviations keeps a closed-form error up to 9.3e-13. Nonlinear filters, smoother derivatives and a step-dependent prior are open. |
 | Q11 matrix-free posterior and goal design | partial | The posterior covariance of a few quantities of interest from operator actions, with a low-rank route and its truncation bound, is verified (ADR-0362). Greedy goal-oriented sensor selection through that covariance, with error bounds and solve counts, is verified for linear forward maps (ADR-0371). Sensor costs, correlated noise, a matrix-free exhaustive search and nonlinear posteriors are open. |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
@@ -603,7 +603,9 @@ Status: verified (tooling and tests; no library change).
 - Covered: AF-01 to AF-15 and eight stored-data fixtures (`CALIB-TL-01`, the
   trace and log-determinant records of ADR-0363, was added at integration, and
   `CALIB-MM-01`, the MCMC and multilevel calibration records of ADR-0368, after
-  it);
+  it). `TAIL-DITHER-01`, the dithered tail records of ADR-0375, makes the
+  registry 24 entries with nine stored-data fixtures. ADR-0376 adds the 128
+  `FX-` fixtures under `measurement_fixtures` (next section);
   CRLF-normalised digests; the producer import scan through repository
   modules and the allowed third-party list; consumer discovery for the
   `AF-NN` family; three defects in five variants, all caught, each with a
@@ -617,8 +619,8 @@ Status: verified (tooling and tests; no library change).
   `CALIB-SC-01`, and errors instead of messages for deleted files; the
   follow-up commit corrected them.
 - 29 tests; Windows (3.12, 3.11) and Docker (3.12).
-- Not covered: the `FX-` measurement fixtures and their external data; the
-  unknown-ID check for ID families other than `AF-NN`; mutation checks for a
+- Not covered here: the `FX-` measurement fixtures (registered later, ADR-0376);
+  the unknown-ID check for ID families other than `AF-NN`; mutation checks for a
   dropped failed sample, swapped time units, a wrong tail and leakage;
   replicated statistical calibration for AF-02 and AF-14 (single-seed windows
   only); no `published_reference` fixture. A tolerance text check fails only
@@ -859,6 +861,146 @@ Status: verified for comma-separated text through the indication reader
   citation text, held-out results, residual diagnostics, uncertainty
   calibration or timing.
 
+### One gradient-provider protocol (ADR-0373)
+
+Status: verified (experimental) for the protocol, the four adapters, the strict
+policy and the cross-check; partial against the whole derivative-provider item.
+
+- Covered:
+  - `GradientProvider` and `GradientResult`, with `EvaluatorGradientProvider`,
+    `ProductGradientProvider`, `Rk4AdjointProvider` and
+    `Rk4EventAdjointProvider`; every adapter returns the numbers of the route it
+    wraps with `==`;
+  - stored hex literals of `value_and_gradient` and `reverse_gradient` on three
+    points, the exact-arithmetic gradient of a cubic, the closed form of the RK4
+    decay adjoint and of the falling-body event gradient;
+  - counts (1 and 0, 1 and 1, 7, and 6 then 5 for an `auto` fallback);
+  - the strict policy: an explicit finite-difference option refused at
+    construction, a fallback refused before any difference work, per request;
+    `ExactOnlyProvider`; a user `vjp_y`, `vjp_theta` or `event_gradient`
+    reported as not exact;
+  - `compare_gradients`, including NaN and infinite entries, found a wrong
+    coordinate (relative difference `0.01/1.01`).
+- Evidence: 36 tests; Python 3.11.15: 36 tests OK. The contract, architecture,
+  stability, API reference and release-evidence suites: 81 passed, 105
+  subtests. An independent review corrected the handling of non-finite entries,
+  the refusal after a fallback at a non-finite value, the exactness of the
+  adjoint adapters with a user derivative, and the wording of the work counts.
+- Not covered: a separate account of value work and gradient work, a work
+  account that is comparable across routes, second derivatives (the
+  Hessian-vector product keeps its `DerivativeProduct`), vector-valued
+  functions, the `implicit_derivatives` adjoints, JAX and complex-step routes
+  (none exists), an error estimate for finite differences, and accepting a
+  provider as the gradient source of HMC, NUTS, ADVI, MAP or design (they still
+  take the `GradientEvaluator` options). An analytic gradient is the caller's
+  claim and `exact_only` accepts it.
+
+### Block timeouts that stop a stuck process worker (ADR-0374)
+
+Status: verified (process-mode timeout; thread and serial runs deliberately
+refuse it).
+
+- Covered: `run_blocks(timeout=)`, `BlockTimeout` and the outcome `"timeout"`;
+  argument refusals; refusal in thread and serial mode before any block starts;
+  bit identity without a timeout and with a timeout that never fires (pinned
+  block digests and manifest SHA-256); a stuck block fails with a timeout
+  record; retry then success with the total of a clean run and byte-identical
+  manifests, also with two simultaneous timeouts; retries exhausted; `retry_on`
+  that excludes the timeout; resume; cancellation in timed mode; an ordinary
+  exception, a transient `OSError`, a dead worker (attributed to its block), a
+  `SystemExit`, an unpicklable result and a worker that cannot import the task;
+  130 handles waited on in chunks and 32 workers (at most 63 handles in one
+  wait); no child process left afterwards.
+- Evidence: 27 tests, 13 subtests; Python 3.11.15: 27 tests OK; Linux
+  (`python:3.12-slim`): 27 tests OK, and 96 tests OK (1 skipped) with the two
+  older parallel test files, which pass unchanged (69 passed, 84 subtests). The
+  contract, architecture, stability, API reference and release-evidence
+  suites: 81 passed, 104 subtests.
+- Not covered: cluster templates and remote schedulers; a timeout in thread and
+  serial mode (refused); a limit on worker start-up; a timeout for the whole
+  run; memory limits; killing descendants of a worker. The timeout is a
+  minimum, not a precise limit.
+
+### The dithered quantizer in the far tails (ADR-0375)
+
+Status: verified for the regime of the box integrals (a nearer corner at least
+ten standard deviations out, or a narrow box at any distance, for the score and
+the log mass); partial for wide boxes nearer than ten standard deviations, which
+keep the closed form.
+
+- Covered: mass, log mass, both slopes, the score, the bin law and the
+  information against 538 records at 40 digits and 6 information rows, out to
+  `1e100` standard deviations; the largest representable distances; boxes of
+  standardized size `1e-170`; continuity at four standard deviations and
+  monotonicity of the log likelihood across it; the jump at seven edges of the
+  regime, measured by bisection (at most `9e-13` in the log mass); bit identity
+  outside the regime against a frozen copy of the closed form and stored base
+  values. On the base source the two defect tests fail (`ValueError` "zero
+  probability"; relative error `2.94e-11`).
+- Evidence: 32 tests, 15 subtests; Python 3.11.15: 32 tests OK; Linux
+  (`python:3.12-slim`, with the oracle registry test): 61 tests OK. The
+  contract, architecture, stability, API reference, release-evidence and
+  oracle registry suites: 142 passed, 132 subtests. Registered as
+  `TAIL-DITHER-01`.
+- Not covered: a wide box nearer than ten standard deviations keeps the
+  closed-form loss (up to `9.3e-13`); the bin law keeps its cut at nine standard
+  deviations plus the box; beyond 35 standard deviations the mass carries the
+  error of the exponential of the log mass (`1.4e-13` worst); for `alpha` below
+  one the slope in `sigma` loses about `eps` over the net value; no end codes
+  exist for this quantizer.
+
+### The measurement fixtures in the oracle registry (ADR-0376)
+
+Status: partial (verified for what is registered; tooling only, no library
+change).
+
+- Covered: 128 `FX-` fixtures, all with a consumer (65 published examples, 52
+  closed forms, 5 cross-route checks, 4 secondary examples, 2 conventions);
+  reference kinds, tolerances as written in the tests (pooled per test), value
+  links over 304 consumer records (195 `literal_match`, 49 `no_literal_match`,
+  37 `stored_file`, 23 `file_level_only`), unregistered hyphenated `FX-`
+  identifiers, producer imports, external files, digest and reason; three
+  fixture-level mutations (a doubled Welch-Satterthwaite degrees of freedom, a
+  Type A uncertainty without the square root, a swapped weighted-kappa scheme),
+  each caught with a clean control run.
+- Evidence: `python tools/generate_oracle_registry.py --write`, then without
+  `--write`: exit 0; `test_oracle_registry`: 59 tests OK on Python 3.12 and
+  3.11.15; the contract, architecture, stability and release-evidence suites:
+  79 passed, 104 subtests.
+- Not covered: whether a value link is a real comparison; the catalogue class
+  against the cited source; source locations in the cited documents (43 of the
+  65 published fixtures cite a location that the reference entry does not
+  name); mutations for the secondary-example and convention kinds;
+  `test_fx_NN_*` tests without the hyphenated identifier in their text; the
+  printed-value discrepancy flag (29 fixtures) is recorded, not checked against
+  what the tests assert.
+
+### Deflated Hutchinson trace estimator (ADR-0377)
+
+Status: verified (experimental): the estimator, its identity, unbiasedness,
+variance estimate, refusals and accounting.
+
+- Covered: exactness (basis mode, `k = n`, a rank-3 matrix with `k = 4`)
+  against `Fraction` traces; accounting of the split and of the counted
+  applications for six budgets; seed determinism; unbiasedness over 150 seeds
+  for three spectra and a nonsymmetric matrix, with wrong estimators (mean
+  divided by `p - 1`, no projection, exact part counted twice, probes drawn from
+  the sketch stream) failing the same rule; the variance formula at rank 0 and
+  the calibration of the reported variance; the variance ratios against
+  `hutchinson_trace` at `n = 40` and 30 applications (over 200 seeds, 578, 66
+  and 0.036 for the three spectra; the tests assert above 10, above 10 and below
+  0.5); the refusals.
+- Evidence: 15 tests; Python 3.11.15: 15 tests OK (about 24 s on Python 3.12).
+  The contract, architecture, stability, API reference, release-evidence, math
+  reference, oracle registry and trace tests: 133 passed, 7833 subtests.
+- Not covered: adaptive or tuned budget splits and the guarantees of the
+  published algorithm (only its arXiv abstract page was read); a deflated
+  log-determinant; Gaussian probes; `A'` products; the Fisher trace term of
+  ADR-0367 and the other trace consumers, which still call `hutchinson_trace`
+  or their own solves; operators beyond dense `n = 40` in the tests; a
+  benchmark protocol file. A matrix of the form `c I + (decaying part)` is a bad
+  case: the deflated variance is 3.45 against 0.196 without the shift.
+
 ## Findings in existing code
 
 | Finding | Status |
@@ -878,7 +1020,7 @@ Status: verified for comma-separated text through the indication reader
 | `tools/generate_api_reference.py` gave the names of an experimental module without `__all__` the label of its package, so 15 names such as `AdjointGradient` and `LogWeightAccumulator` lacked the experimental marker | fixed (ADR-0361) |
 | `design.quantized_score` raises `ValueError` ("zero probability") for an undithered bin beyond about 38 standard deviations, whose log mass is an ordinary double | fixed (ADR-0357) |
 | `Quantizer.log_likelihood` and `code_probabilities` are off by up to 9.8e-12 beyond 25 standard deviations, up to 7.8e-10 in bins across that edge, and up to 3e-6 for steps of 1e-12 sigma | fixed (ADR-0357); the old values are kept bit for bit elsewhere |
-| The non-subtractive dithered quantizer loses five digits from 15 standard deviations on and raises beyond 38 | open (audited under ADR-0357) |
+| The non-subtractive dithered quantizer loses five digits from 15 standard deviations on and raises beyond 38 | repaired in the regime of ADR-0375 (a corner at least ten standard deviations out, or a narrow box); the review measured about two and a half digits lost at 15 standard deviations and five from about 20, not from 15; a wide bin between four and ten standard deviations keeps a closed-form error up to 9.3e-13, and the bin law keeps its nine-sigma cut |
 | `standardized_double_double` returns NaN when `(x - mu) / sigma` overflows | fixed (ADR-0365); the workaround inside the log-bin-mass kernel (ADR-0357) stays |
 | `foundations.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
 | `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |
@@ -892,3 +1034,6 @@ Status: verified for comma-separated text through the indication reader
 | `ExperimentCampaign.ingest_manifest` refuses a file with a byte order mark that `read_dataset_csv` accepts, because the unchanged indication reader does not accept it | documented (ADR-0372); not a defect of the existing code, a consequence of replaying the stored text |
 | `linalg.conjugate_gradient` declared convergence from the recursive residual alone, so for `diag((i + 1)^5)`, `i < 40`, tolerance `1e-13` it reported `"residual_tolerance"` with a true relative residual of `1.3e-13` | opt-in `verify_residual` added (ADR-0363); the default is unchanged |
 | The module docstring of `linalg/krylov.py` says "Experimental (added in 0.28)" while its names carry the stable label | fixed (ADR-0365); `linalg/operators.py` and `linalg/covariance_operators.py` carry the same wrong text and are not changed |
+| The producer import scan of the oracle registry counted `__import__("scipy")` as a possible `probstat` import | fixed (ADR-0376); a dynamic import with a literal name is read as an import of that module |
+| For 43 of the 65 published `FX-` fixtures the entry of the cited source in `docs/references.md` does not name the location the fixture cites (FX-03-GUM-H1 cites REF-JCGM-100-2008, H.1) | recorded (ADR-0376) as `location_named_in_reference_entry: false`; the reference entries are not changed |
+| 29 `FX-` fixtures carry a printed-value discrepancy flag, and a literal match for one of them can be a printed value (FX-06-NIST-NESTED matches the printed 0.0658 in a test that asserts the computed value differs from it) | recorded, not checked (ADR-0376) |
