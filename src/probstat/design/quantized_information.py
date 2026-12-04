@@ -102,6 +102,7 @@ from probstat.design.heteroscedastic_information import (
     HeteroscedasticModel,
     _criterion_value,
 )
+from probstat.distributions._interval_mass import log_gaussian_interval_mass
 from probstat.foundations.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -131,6 +132,11 @@ _TAIL = 9.0
 _MAX_BINS = 400_000
 _MAX_DESIGNS = 200_000
 _TINY = 1e-300
+# An undithered observed bin whose nearer edge is this many standard
+# deviations from the mean, or whose width is so small that the difference
+# of two distribution values loses digits, is scored in log space (ADR-0357).
+_SCORE_FAR = 10.0
+_SCORE_NARROW = 1e-2
 
 
 def _pdf(x: float) -> float:
@@ -662,6 +668,33 @@ def quantized_information(
     return QuantizedInformation(total, free)
 
 
+def _score_in_log_space(mean: float, sd: float, k: int, step: float) -> bool:
+    """Return whether an undithered observed bin is scored in log space.
+
+    Args:
+        mean: Reading mean ``mu``.
+        sd: Reading standard deviation ``sigma``.
+        k: Observed bin index.
+        step: Bin width ``q``.
+
+    Returns:
+        ``True`` when the nearer standardized edge is at least ten in
+        magnitude (the difference of the two distribution values has lost
+        digits there and underflows near 38) or ``width (nearer edge +
+        width) <= 1e-2`` for the standardized width; ``False`` elsewhere,
+        where the direct route is kept bit for bit.
+
+    References:
+        [EQ-MEAS-DES-139].
+
+    """
+    z_lo = ((k - 0.5) * step - mean) / sd
+    z_hi = ((k + 0.5) * step - mean) / sd
+    near = 0.0 if z_lo < 0.0 < z_hi else min(abs(z_lo), abs(z_hi))
+    width = z_hi - z_lo
+    return near >= _SCORE_FAR or width * (near + width) <= _SCORE_NARROW
+
+
 def quantized_score(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -670,6 +703,12 @@ def quantized_score(
     quantizer: Quantizer,
 ) -> Vector:
     """Return the score of one record of quantized readings.
+
+    An undithered bin whose nearer edge is ten or more standard deviations
+    from the mean, or whose standardized width is tiny, is scored from the
+    log bin mass of :func:`probstat.design.quantized_tails.log_bin_mass`;
+    a bin beyond about ``38 sigma`` then has a score where the direct bin
+    probability underflows. Every other value is unchanged.
 
     Args:
         model: Gaussian model.
@@ -687,7 +726,7 @@ def quantized_score(
         ValueError: If the lengths differ or a bin has zero probability.
 
     References:
-        [EQ-MEAS-DES-134].
+        [EQ-MEAS-DES-134], [EQ-MEAS-DES-139].
 
     """
     points = as_vector(design, name="design")
@@ -700,6 +739,20 @@ def quantized_score(
             g, d_m, d_s = subtractive_density(float(r), mu, sigma, quantizer.step)
         else:
             k = int(r)
+            if quantizer.dither == "none" and _score_in_log_space(
+                mu, sigma, k, quantizer.step
+            ):
+                log_mass = log_gaussian_interval_mass(
+                    (k - 0.5) * quantizer.step,
+                    (k + 0.5) * quantizer.step,
+                    mu,
+                    sigma,
+                )
+                if not math.isfinite(log_mass.log_mass):
+                    raise ValueError("the observed bin has zero probability")
+                for i in range(model.dimension):
+                    out[i] += log_mass.d_mu * g_mu[i] + log_mass.d_sigma * g_sd[i]
+                continue
             law = _bin_arrays(mu, sigma, quantizer, k, k)
             if not law.indices:
                 raise ValueError("the observed bin has zero probability")

@@ -1,0 +1,459 @@
+"""Quantized, censored and truncated Gaussian readings, exact in the far tails.
+
+Experimental.
+
+A reading ``Y ~ N(mu, sigma^2)`` seen through a converter, a censoring rule or
+a selection enters a likelihood through the mass of an interval,
+``P(a <= Y <= b) = Phi(b') - Phi(a')`` with ``a' = (a - mu)/sigma`` and
+``b' = (b - mu)/sigma``. This module evaluates that mass, and the derivatives
+of its logarithm with respect to ``mu`` and ``sigma``, in log space for every
+placement of the interval: a bin 1000 standard deviations from the mean, a
+saturation bin with an infinite edge, a bin that straddles the mean, a very
+narrow bin and a bin of zero width. The derivatives are those of the mass of
+the bin; the integer code of a converter is not differentiated.
+
+Log bin mass (EQ-MEAS-DES-137). :func:`log_bin_mass` returns
+``log(Phi(b') - Phi(a'))``, ``d/d mu`` and ``d/d sigma`` of it. Nothing is
+formed as ``1 - cdf``. The ratios ``phi(a')/mass`` are taken from a Mills
+ratio, a Taylor series in the bin width or ``exp(log phi - log mass)`` and
+combined with ``expm1`` of an argument built from the width, so a bin
+40 standard deviations away keeps full relative accuracy in value and in
+both derivatives, and a bin of width ``1e-9 sigma`` does not lose nine
+digits to a difference of two nearly equal distribution values. A bin of zero
+width is reported with status ``"empty"`` and a mass below the smallest double
+with status ``"unrepresentable"``; neither is returned as ``log 0``
+produced by an underflow. :func:`code_log_bin_mass` is the same for the code
+``k`` of a midtread converter with clipping at the end codes.
+
+Censored and truncated readings (EQ-MEAS-DES-138). A *censored* reading is
+known only to lie in ``[l, u]`` and contributes its probability
+``log P(l <= Y <= u)`` to the log-likelihood (an exact reading, ``l = u``,
+contributes ``log`` of the density). A *truncated* reading belongs to a
+sample that exists only because the reading fell in a selection window
+``S = [s_lo, s_hi]``: its density or bin probability is renormalised by the
+selection probability, ``log p(obs) - log P(Y in S)``. The two differ by that
+normaliser: for a window that every observation of a sample shares, the
+truncated log-likelihood is the censored one minus ``n log P(Y in S)``.
+:func:`censored_log_likelihood` and :func:`truncated_log_likelihood` are kept
+apart because their gradients differ by ``n`` times the gradient of that
+normaliser.
+
+Main entry points:
+    ``log_bin_mass``: log mass of an interval with derivatives.
+    ``code_log_bin_mass``: the same for the code of a clipped converter.
+    ``censored_log_likelihood``: interval likelihood with gradient.
+    ``truncated_log_likelihood``: selection-renormalised likelihood.
+
+Assumptions:
+    Independent readings and a Gaussian reading law with finite mean and
+    positive standard deviation. Endpoints may be infinite.
+
+Common pitfalls:
+    - ``d_mu`` and ``d_sigma`` are derivatives of ``log mass``; multiply by the
+      mass for the derivative of the probability itself.
+    - A truncated and a censored likelihood of the same interval differ by the
+      log probability of the selection window; they are not interchangeable.
+    - Exact readings (``l = u``) contribute a density and intervals a
+      probability, so a log-likelihood that mixes them is comparable only
+      between models for the same data.
+
+Layer: ``design`` (5).
+
+Guide: docs/foundations/measurement-and-calibration.md
+
+References:
+    [REF-NIST-DLMF, Sections 7.2 and 7.9]. The identities above are derived
+    here and checked in the tests against 50-digit evaluations.
+
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from probstat.distributions._interval_mass import (
+    INTERVAL_OK,
+    IntervalMass,
+    log_gaussian_density,
+    log_gaussian_interval_mass,
+)
+from probstat.foundations.validation import require_finite_real
+
+__all__ = [
+    "IntervalLikelihood",
+    "LogBinMass",
+    "censored_log_likelihood",
+    "code_log_bin_mass",
+    "log_bin_mass",
+    "truncated_log_likelihood",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class LogBinMass:
+    """Log mass of a reading interval and the derivatives of the logarithm.
+
+    Attributes:
+        log_mass: ``log(Phi(b') - Phi(a'))``; ``-inf`` outside the support.
+        d_mu: ``d log mass / d mu``, NaN outside the support.
+        d_sigma: ``d log mass / d sigma``, NaN outside the support.
+        status: ``"ok"``, ``"empty"`` (zero width) or ``"unrepresentable"``
+            (the log mass is below the smallest double).
+
+    References:
+        [EQ-MEAS-DES-137]. No mathematical equation is evaluated.
+
+    """
+
+    log_mass: float
+    d_mu: float
+    d_sigma: float
+    status: str
+
+    @property
+    def in_support(self) -> bool:
+        """Return whether the interval carries a representable positive mass.
+
+        Returns:
+            ``True`` only for status ``"ok"``.
+
+        References:
+            [EQ-MEAS-DES-137]. No mathematical equation is evaluated.
+
+        """
+        return self.status == INTERVAL_OK
+
+    @property
+    def mass(self) -> float:
+        """Return the mass itself (zero outside the support or on underflow).
+
+        Returns:
+            ``exp(log_mass)``, which underflows to ``0.0`` below about
+            ``1e-324`` while ``log_mass`` stays finite.
+
+        References:
+            [EQ-MEAS-DES-137].
+
+        """
+        return math.exp(self.log_mass) if self.in_support else 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class IntervalLikelihood:
+    """Log-likelihood of interval or exact readings and its gradient.
+
+    Attributes:
+        log_likelihood: Sum of the log contributions; ``-inf`` when an
+            observation has no representable mass.
+        d_mu: Derivative with respect to ``mu`` (NaN when ``-inf``).
+        d_sigma: Derivative with respect to ``sigma`` (NaN when ``-inf``).
+        n_exact: Number of exact readings (zero-width intervals).
+        n_interval: Number of interval readings.
+        status: ``"ok"`` or the status of the first observation outside the
+            support.
+
+    References:
+        [EQ-MEAS-DES-138]. No mathematical equation is evaluated.
+
+    """
+
+    log_likelihood: float
+    d_mu: float
+    d_sigma: float
+    n_exact: int
+    n_interval: int
+    status: str
+
+
+def _wrap(result: IntervalMass) -> LogBinMass:
+    """Convert a kernel result to the public record.
+
+    Args:
+        result: Kernel output.
+
+    Returns:
+        The same numbers as a :class:`LogBinMass`.
+
+    References:
+        [EQ-MEAS-DES-137]. No mathematical equation is evaluated.
+
+    """
+    return LogBinMass(result.log_mass, result.d_mu, result.d_sigma, result.status)
+
+
+def log_bin_mass(lower: float, upper: float, mu: float, sigma: float) -> LogBinMass:
+    """Return ``log(Phi(b') - Phi(a'))`` and its derivatives in ``mu`` and ``sigma``.
+
+    Args:
+        lower: Lower edge ``a`` of the bin, possibly ``-inf``.
+        upper: Upper edge ``b``, possibly ``inf``, not below ``lower``.
+        mu: Finite mean of the reading.
+        sigma: Finite positive standard deviation.
+
+    Returns:
+        A :class:`LogBinMass`. For ``lower == upper`` the status is
+        ``"empty"`` and the log mass ``-inf``.
+
+    Raises:
+        ValueError: For NaN input, a non-finite ``mu`` or ``sigma``,
+            ``sigma <= 0`` or ``lower > upper``.
+
+    References:
+        [EQ-MEAS-DES-137].
+
+    """
+    return _wrap(log_gaussian_interval_mass(lower, upper, mu, sigma))
+
+
+def code_log_bin_mass(
+    code: int,
+    mu: float,
+    sigma: float,
+    step: float,
+    *,
+    offset: float = 0.0,
+    code_min: int | None = None,
+    code_max: int | None = None,
+) -> LogBinMass:
+    """Return the log mass of code ``k`` of a midtread converter.
+
+    Code ``k`` covers ``[offset + (k - 1/2) step, offset + (k + 1/2) step)``;
+    the codes ``code_min`` and ``code_max`` extend to minus and plus
+    infinity (saturation bins).
+
+    Args:
+        code: Integer code.
+        mu: Finite mean of the analogue reading.
+        sigma: Finite positive standard deviation.
+        step: Finite positive step.
+        offset: Value of code zero.
+        code_min: Lowest code, or ``None`` for no lower clipping.
+        code_max: Highest code, or ``None`` for no upper clipping.
+
+    Returns:
+        The :class:`LogBinMass` of the bin.
+
+    Raises:
+        TypeError: If ``code`` is not an integer.
+        ValueError: For a non-positive ``step`` or ``sigma``, an empty code
+            range or a code outside it.
+
+    References:
+        [EQ-MEAS-DES-137].
+
+    """
+    k = _integer(code)
+    h = require_finite_real(step, name="step")
+    o = require_finite_real(offset, name="offset")
+    if h <= 0.0:
+        raise ValueError("step must be positive")
+    if code_min is not None and code_max is not None and code_min > code_max:
+        raise ValueError("code_min must not exceed code_max")
+    if (code_min is not None and k < code_min) or (
+        code_max is not None and k > code_max
+    ):
+        raise ValueError(f"code {k} is outside the code range")
+    lower = -math.inf if code_min is not None and k == code_min else o + (k - 0.5) * h
+    upper = math.inf if code_max is not None and k == code_max else o + (k + 0.5) * h
+    return log_bin_mass(lower, upper, mu, sigma)
+
+
+def _integer(value: int) -> int:
+    """Return ``value`` if it is an integer.
+
+    Args:
+        value: Candidate code.
+
+    Returns:
+        The same integer.
+
+    Raises:
+        TypeError: If ``value`` is not an ``int``.
+
+    References:
+        [EQ-MEAS-DES-137]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("code must be an integer")
+    return value
+
+
+def _pairs(
+    observations: Sequence[tuple[float, float]],
+) -> list[tuple[float, float]]:
+    """Validate the ``(lower, upper)`` pairs of a likelihood.
+
+    Args:
+        observations: Intervals; ``lower == upper`` marks an exact reading.
+
+    Returns:
+        The pairs as floats.
+
+    Raises:
+        ValueError: For an empty sample, NaN, ``lower > upper`` or an
+            infinite exact reading.
+
+    References:
+        [EQ-MEAS-DES-138]. No mathematical equation is evaluated.
+
+    """
+    pairs = [(float(lo), float(hi)) for lo, hi in observations]
+    if not pairs:
+        raise ValueError("at least one observation is required")
+    for lo, hi in pairs:
+        if math.isnan(lo) or math.isnan(hi):
+            raise ValueError("observations must not contain NaN")
+        if lo > hi:
+            raise ValueError("an observation has lower above upper")
+        if lo == hi and math.isinf(lo):
+            raise ValueError("an exact reading must be finite")
+    return pairs
+
+
+def _contribution(
+    lower: float, upper: float, mu: float, sigma: float
+) -> tuple[float, float, float, str]:
+    """Return the log contribution of one reading and its derivatives.
+
+    Args:
+        lower: Lower edge; equal to ``upper`` for an exact reading.
+        upper: Upper edge.
+        mu: Mean.
+        sigma: Standard deviation.
+
+    Returns:
+        ``(value, d_mu, d_sigma, status)``.
+
+    References:
+        [EQ-MEAS-DES-138].
+
+    """
+    if lower == upper:
+        value, d_mu, d_sigma = log_gaussian_density(lower, mu, sigma)
+        return value, d_mu, d_sigma, INTERVAL_OK
+    res = log_gaussian_interval_mass(lower, upper, mu, sigma)
+    return res.log_mass, res.d_mu, res.d_sigma, res.status
+
+
+def _total(
+    terms: Sequence[tuple[float, float, float, str]],
+    n_exact: int,
+    n_interval: int,
+) -> IntervalLikelihood:
+    """Sum log contributions and their derivatives.
+
+    Args:
+        terms: Per-reading ``(value, d_mu, d_sigma, status)``.
+        n_exact: Count of exact readings.
+        n_interval: Count of interval readings.
+
+    Returns:
+        The summed :class:`IntervalLikelihood`.
+
+    References:
+        [EQ-MEAS-DES-138].
+
+    """
+    for _, _, _, status in terms:
+        if status != INTERVAL_OK:
+            return IntervalLikelihood(
+                -math.inf, math.nan, math.nan, n_exact, n_interval, status
+            )
+    return IntervalLikelihood(
+        math.fsum(t[0] for t in terms),
+        math.fsum(t[1] for t in terms),
+        math.fsum(t[2] for t in terms),
+        n_exact,
+        n_interval,
+        INTERVAL_OK,
+    )
+
+
+def censored_log_likelihood(
+    observations: Sequence[tuple[float, float]], mu: float, sigma: float
+) -> IntervalLikelihood:
+    """Return the interval (censored) log-likelihood of Gaussian readings.
+
+    A reading known to lie in ``[l, u]`` contributes ``log(Phi(u') -
+    Phi(l'))``; ``l = -inf`` or ``u = inf`` is left or right censoring, a
+    converter bin is a finite interval and an exact reading (``l = u``)
+    contributes ``log N(l; mu, sigma^2)``. No selection renormalisation is
+    applied: for that see :func:`truncated_log_likelihood`.
+
+    Args:
+        observations: ``(lower, upper)`` pairs.
+        mu: Finite mean.
+        sigma: Finite positive standard deviation.
+
+    Returns:
+        An :class:`IntervalLikelihood` with the gradient in ``(mu, sigma)``.
+
+    Raises:
+        ValueError: For an empty sample, NaN, ``lower > upper``, an infinite
+            exact reading, a non-finite ``mu`` or ``sigma <= 0``.
+
+    References:
+        [EQ-MEAS-DES-138].
+
+    """
+    pairs = _pairs(observations)
+    n_exact = sum(1 for lo, hi in pairs if lo == hi)
+    terms = [_contribution(lo, hi, mu, sigma) for lo, hi in pairs]
+    return _total(terms, n_exact, len(pairs) - n_exact)
+
+
+def truncated_log_likelihood(
+    observations: Sequence[tuple[float, float]],
+    selection: tuple[float, float],
+    mu: float,
+    sigma: float,
+) -> IntervalLikelihood:
+    """Return the log-likelihood of readings kept by a selection window.
+
+    Every reading belongs to the sample only because the analogue value fell
+    in ``selection = (s_lo, s_hi)``. Each contribution is the censored one
+    minus ``log P(s_lo <= Y <= s_hi)``, so the likelihood is the density or
+    bin probability *conditional on selection*. It differs from
+    :func:`censored_log_likelihood` by ``n`` times that log probability.
+
+    Args:
+        observations: ``(lower, upper)`` pairs inside the window; ``lower ==
+            upper`` is an exact reading.
+        selection: ``(s_lo, s_hi)`` with ``s_lo < s_hi``, possibly infinite.
+        mu: Finite mean.
+        sigma: Finite positive standard deviation.
+
+    Returns:
+        An :class:`IntervalLikelihood` with the gradient in ``(mu, sigma)``.
+
+    Raises:
+        ValueError: For the conditions of :func:`censored_log_likelihood`,
+            a window with ``s_lo >= s_hi`` or an observation not contained
+            in the window.
+
+    References:
+        [EQ-MEAS-DES-138].
+
+    """
+    pairs = _pairs(observations)
+    s_lo, s_hi = float(selection[0]), float(selection[1])
+    if math.isnan(s_lo) or math.isnan(s_hi) or not s_lo < s_hi:
+        raise ValueError("selection must satisfy s_lo < s_hi")
+    for lo, hi in pairs:
+        if lo < s_lo or hi > s_hi:
+            raise ValueError("an observation lies outside the selection window")
+    norm = log_gaussian_interval_mass(s_lo, s_hi, mu, sigma)
+    n_exact = sum(1 for lo, hi in pairs if lo == hi)
+    terms = [_contribution(lo, hi, mu, sigma) for lo, hi in pairs]
+    if norm.status != INTERVAL_OK:
+        return IntervalLikelihood(
+            -math.inf, math.nan, math.nan, n_exact, len(pairs) - n_exact, norm.status
+        )
+    shifted = [
+        (v - norm.log_mass, dm - norm.d_mu, ds - norm.d_sigma, st)
+        for v, dm, ds, st in terms
+    ]
+    return _total(shifted, n_exact, len(pairs) - n_exact)
