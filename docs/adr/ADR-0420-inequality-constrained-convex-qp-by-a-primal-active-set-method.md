@@ -25,7 +25,7 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 1. **Module.** `probstat.optimization.qp_active_set` (registered experimental in
    `MODULE_STABILITY`, exported from `probstat.optimization`):
    `solve_convex_qp`, `ConvexQPResult`, `InequalityKKTResidual`,
-   `InfeasibilityCertificate`, `RecessionCertificate`, `box_constraint_rows`,
+   `QPInfeasibilityCertificate`, `RecessionCertificate`, `box_constraint_rows`,
    `verify_infeasibility_certificate`, `verify_recession_direction`.
 2. **Problem and convention** (EQ-OPT-QP-002, derived here from classical
    Lagrangian conditions). `min 1/2 x'Hx + q'x`, `A_eq x = b_eq`, `A_in x <=

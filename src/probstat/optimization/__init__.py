@@ -163,7 +163,7 @@ from .qp import EqualityQPResult, KKTResidual, kkt_residual, solve_equality_qp
 from .qp_active_set import (
     ConvexQPResult,
     InequalityKKTResidual,
-    InfeasibilityCertificate,
+    QPInfeasibilityCertificate,
     RecessionCertificate,
     box_constraint_rows,
     solve_convex_qp,
@@ -315,7 +315,7 @@ __all__ = [
     "solve_equality_qp",
     "ConvexQPResult",
     "InequalityKKTResidual",
-    "InfeasibilityCertificate",
+    "QPInfeasibilityCertificate",
     "RecessionCertificate",
     "box_constraint_rows",
     "solve_convex_qp",

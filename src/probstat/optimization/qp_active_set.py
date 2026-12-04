@@ -113,7 +113,7 @@ from .qp import solve_equality_qp
 __all__ = [
     "ConvexQPResult",
     "InequalityKKTResidual",
-    "InfeasibilityCertificate",
+    "QPInfeasibilityCertificate",
     "RecessionCertificate",
     "box_constraint_rows",
     "solve_convex_qp",
@@ -276,7 +276,7 @@ def _project_on_null_space(
 
 
 @dataclass(frozen=True, slots=True)
-class InfeasibilityCertificate:
+class QPInfeasibilityCertificate:
     """A Farkas certificate of ``A_eq x = b_eq``, ``A_in x <= b_in`` being empty.
 
     Exact rational vectors with ``A_eq'y_eq + A_in'y_in = 0``, ``y_in >= 0``
@@ -478,7 +478,7 @@ def _farkas_exact(
     y_eq: Sequence[float],
     y_in: Sequence[float],
     source: str,
-) -> InfeasibilityCertificate | None:
+) -> QPInfeasibilityCertificate | None:
     """Turn a computed Farkas vector into an exactly verified one, or ``None``.
 
     The float vector is projected on the exact null space of the stacked rows of
@@ -546,7 +546,7 @@ def _farkas_exact(
         gap += sum(
             (y * Fraction(b) for y, b in zip(full_i, bi, strict=True)), Fraction(0)
         )
-        return InfeasibilityCertificate(
+        return QPInfeasibilityCertificate(
             equality=tuple(full_e),
             inequality=tuple(full_i),
             stationarity=Fraction(0),
@@ -1295,7 +1295,7 @@ class ConvexQPResult:
     dual_objective: float
     dual_lower_bound: float
     dual_gap: float
-    infeasibility_certificate: InfeasibilityCertificate | None
+    infeasibility_certificate: QPInfeasibilityCertificate | None
     recession_certificate: RecessionCertificate | None
     unverified_direction: Vector | None
     dropped_equality_rows: tuple[int, ...]
@@ -1630,7 +1630,7 @@ def solve_convex_qp(
         reason: str,
         *,
         x: Vector | None = None,
-        certificate: InfeasibilityCertificate | None = None,
+        certificate: QPInfeasibilityCertificate | None = None,
         recession: RecessionCertificate | None = None,
         unverified: Vector | None = None,
         phase_one: int = 0,
@@ -1933,7 +1933,7 @@ def solve_convex_qp(
         x: Vector | None,
         lam: Vector | None,
         nu: Vector | None,
-        certificate: InfeasibilityCertificate | None = None,
+        certificate: QPInfeasibilityCertificate | None = None,
         recession: RecessionCertificate | None = None,
         unverified: Vector | None = None,
     ) -> ConvexQPResult:
