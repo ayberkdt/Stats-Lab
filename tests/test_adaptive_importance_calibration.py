@@ -366,15 +366,17 @@ class ReplicateTests(unittest.TestCase):
         self.assertNotEqual(first["estimate"], bench.run_replicate(unit, 6)["estimate"])
 
     def test_unknown_names_are_refused(self) -> None:
-        """Unknown units are refused; a refused library call is a failed record."""
+        """Unknown units and a zero worker count are refused.
+
+        The harness also records any ``ValueError`` raised inside a replicate,
+        including one caused by a misspelt method, as a failed replicate
+        (erratum 2 of the decision record, a limit of the frozen protocol); that
+        behaviour is not asserted here.
+        """
         with self.assertRaises(ValueError):
             bench.run_suite("development", only=["nope"])
         with self.assertRaises(ValueError):
             bench.run_suite("development", only=["ce-n200-b2"], workers=0)
-        bogus = bench.Unit("x", "calibration", 0, "bogus", "tail-b2", 100)
-        record = bench.run_replicate(bogus, 1)
-        self.assertTrue(record["failed"])
-        self.assertTrue(math.isnan(record["estimate"]))
 
     def test_workers_do_not_change_the_records(self) -> None:
         """Two processes give the summary of one process, apart from wall time."""
@@ -568,8 +570,12 @@ class StoredResultTests(unittest.TestCase):
             self.assertEqual(row["method"], unit.method)
             self.assertEqual(row["problem"], unit.problem)
             self.assertEqual(row["size"], unit.size)
-            truth = bench.exact_probability(unit.problem)
-            self.assertEqual(row["truth"], truth)
+            # The stored truth comes from ``math.erfc``, whose last bit differs
+            # between C libraries: bound it, then use the stored value for
+            # every recomputation below.
+            truth = row["truth"]
+            expected_truth = bench.exact_probability(unit.problem)
+            self.assertAlmostEqual(truth, expected_truth, delta=1e-13 * truth)
             est, se = cols["estimate"], cols["se"]
             flags = [
                 e is not None and s is not None and abs(e - truth) <= 2.0 * s
@@ -753,7 +759,9 @@ class StoredResultTests(unittest.TestCase):
         )
 
     def test_stored_replicates_reproduce_from_their_seeds(self) -> None:
-        """Rerun replicates of four units from their seeds.
+        """Rerun eight replicates of six units from their seeds.
+
+        The units include a corner problem and a library negative control.
 
         Estimates are compared with a tolerance that covers drift of the
         floating-point arithmetic between platforms. It cannot absorb a flipped
@@ -766,6 +774,8 @@ class StoredResultTests(unittest.TestCase):
             ("ice-n200-b3", 1),
             ("sis-n1000-b2", 1),
             ("nc-fixed-narrow", 2),
+            ("nc-ce-twobranch", 1),
+            ("ice-n1000-corner", 1),
         ):
             unit = by_name[name]
             cols = self.replicates["columns_by_unit"][name]
@@ -785,6 +795,264 @@ class StoredResultTests(unittest.TestCase):
                 self.assertEqual(record["converged"], cols["converged"][i])
                 self.assertEqual(record["evaluations"], cols["evaluations"][i])
                 self.assertEqual(record["warnings"], cols["warnings"][i])
+
+
+def _adr_text() -> str:
+    """Return the text of the decision record with LF line ends.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    path = (
+        ROOT
+        / "docs"
+        / "adr"
+        / ("ADR-0380-calibration-of-adaptive-importance-sampling-uncertainty.md")
+    )
+    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def _printed_matches(printed: str, actual: float) -> bool:
+    """Return whether ``printed`` is ``actual`` rounded to its own decimals.
+
+    A tie may round either way (a binary value such as 0.9325 is not exactly
+    representable), so the test is half a unit in the last printed place.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    text = printed.strip().lstrip("+")
+    decimals = len(text.split(".")[1]) if "." in text else 0
+    return abs(float(text) - actual) <= 0.5 * 10.0**-decimals + 1e-9
+
+
+class QuotedNumberTests(unittest.TestCase):
+    """The numbers quoted in the decision record follow from the stored files."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Load the record and the stored files.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        cls.text = _adr_text()
+        stem = f"{STEM}-validation"
+        cls.rows = {
+            r["unit"]: r
+            for r in json.loads(
+                (RESULTS / f"{stem}-summary.json").read_text(encoding="utf-8")
+            )["rows"]
+        }
+        cls.cols = json.loads(
+            (RESULTS / f"{stem}-replicates.json").read_text(encoding="utf-8")
+        )["columns_by_unit"]
+
+    def _table_rows(self) -> dict[str, list[str]]:
+        """Return the cells of every table row whose first cell is a unit."""
+        out: dict[str, list[str]] = {}
+        for line in self.text.split("\n"):
+            if line.startswith("| ") and not line.startswith("| unit"):
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if cells[0] in self.rows:
+                    out[cells[0]] = cells
+        return out
+
+    def test_every_table_cell_matches_the_stored_row(self) -> None:
+        """Coverage, limits, verdict, ratios, bias, misses and medians agree."""
+        table = self._table_rows()
+        self.assertEqual(len(table), 29)
+        for unit, cells in table.items():
+            row = self.rows[unit]
+            self.assertTrue(
+                _printed_matches(
+                    cells[1 if unit[:2] not in ("nc", "ro") else 2], row["coverage"]
+                ),
+                (unit, cells),
+            )
+            offset = 2 if unit[:2] in ("nc", "ro") else 1
+            lower, upper = (float(v) for v in cells[offset + 1].strip("[]").split(","))
+            self.assertTrue(
+                _printed_matches(f"{lower}", row["coverage_wilson_lower"])
+                or abs(lower - row["coverage_wilson_lower"]) <= 5.1e-4,
+                (unit, cells),
+            )
+            self.assertLessEqual(abs(upper - row["coverage_wilson_upper"]), 5.1e-4)
+            self.assertEqual(
+                cells[offset + 2].startswith("below"),
+                row["verdict"].startswith("below"),
+                unit,
+            )
+            self.assertTrue(
+                _printed_matches(cells[offset + 3], row["mean_se_over_sd"]), unit
+            )
+            if unit.startswith("sis") or unit == "ro-sis-twobranch":
+                pass
+            if unit.startswith("sis-"):
+                self.assertTrue(
+                    _printed_matches(cells[5], row["median_se_over_sd"]), unit
+                )
+                low, high = (int(v) for v in cells[6].split("/"))
+                self.assertEqual(low, row["miss_estimate_below_truth"], unit)
+                self.assertEqual(high, row["miss_estimate_above_truth"], unit)
+            elif not unit.startswith("ro-sis"):
+                bias, size = cells[offset + 4].replace(")", "").split("(")
+                self.assertTrue(
+                    _printed_matches(bias, 100.0 * row["mean_relative_error"]),
+                    (unit, cells),
+                )
+                self.assertTrue(
+                    _printed_matches(size, row["mean_relative_error_in_se_of_mean"]),
+                    (unit, cells),
+                )
+            if unit[:3] in ("ce-", "ice") and unit != "nc-ice-twobranch":
+                self.assertTrue(
+                    _printed_matches(cells[6], row["failure_ess_q50"]), (unit, cells)
+                )
+
+    def test_paragraph_figures_match_the_stored_files(self) -> None:
+        """Ranges, counts, ratios and splits quoted in the prose are recomputed."""
+        rows = self.rows
+        ce = [
+            r
+            for r in rows.values()
+            if r["method"] == "ce" and r["role"] == "calibration"
+        ]
+        ice_tail = [
+            r
+            for r in rows.values()
+            if r["method"] == "ice" and r["problem"].startswith("tail")
+        ]
+        sis = [rows[f"sis-n1000-b{b}"] for b in (2, 3, 4, 5)] + [
+            rows["sis-n1000-corner"]
+        ]
+        checks: list[tuple[str, float, float]] = [
+            ("0.932 to 0.963", min(r["coverage"] for r in ce), 0.932),
+            ("0.932 to 0.963", max(r["coverage"] for r in ce), 0.963),
+            ("0.938 to 0.968", min(r["coverage"] for r in ice_tail), 0.938),
+            ("0.938 to 0.968", max(r["coverage"] for r in ice_tail), 0.968),
+            ("0.97 to 1.08", min(r["mean_se_over_sd"] for r in ce), 0.97),
+            ("0.97 to 1.08", max(r["mean_se_over_sd"] for r in ce), 1.08),
+            ("0.94 to 1.07", min(r["mean_se_over_sd"] for r in ice_tail), 0.94),
+            ("0.94 to 1.07", max(r["mean_se_over_sd"] for r in ice_tail), 1.07),
+            (
+                "0.032 to 0.038",
+                min(
+                    r["sd_relative_se"]
+                    for r in rows.values()
+                    if r["method"] in ("ce", "ice") and r["role"] == "calibration"
+                ),
+                0.032,
+            ),
+            (
+                "0.032 to 0.038",
+                max(
+                    r["sd_relative_se"]
+                    for r in rows.values()
+                    if r["method"] in ("ce", "ice") and r["role"] == "calibration"
+                ),
+                0.038,
+            ),
+            ("+0.6 to +3.6", min(100 * r["mean_relative_error"] for r in sis), 0.6),
+            ("+0.6 to +3.6", max(100 * r["mean_relative_error"] for r in sis), 3.6),
+            (
+                "falls to 0.917",
+                rows["sis-n1000-b5"]["median_estimate_over_truth"],
+                0.917,
+            ),
+        ]
+        for fragment, actual, shown in checks:
+            self.assertIn(fragment, self.text)
+            self.assertTrue(_printed_matches(f"{shown}", actual), (fragment, actual))
+        # Lists of five sequential rows, mean, median and root mean square SE / SD.
+        mean_list = ", ".join(f"{r['mean_se_over_sd']:.2f}" for r in sis[:4])
+        self.assertIn(mean_list.rsplit(", ", 1)[0], self.text.replace(" and", ","))
+        for r, shown in zip(sis, ("0.92", "0.98", "0.91", "0.87", "0.94"), strict=True):
+            se = [v for v in self.cols[r["unit"]]["se"] if v is not None]
+            rms = math.sqrt(math.fsum(v * v for v in se) / len(se))
+            self.assertTrue(_printed_matches(shown, rms / r["empirical_sd"]), r["unit"])
+        self.assertIn(
+            "0.92 vs 0.91, 0.98 vs 0.94, 0.91 vs 0.84, 0.87 vs 0.76", self.text
+        )
+        # Cost and ratio sentences.
+        for a, b in (
+            ("ice-n1000-b2", "ce-n1000-b2"),
+            ("ice-n1000-b3", "ce-n1000-b3"),
+            ("ice-n1000-b4", "ce-n1000-b4"),
+            ("ice-n1000-b5", "ce-n1000-b5"),
+        ):
+            self.assertTrue(
+                0.79 - 5e-3
+                <= rows[a]["empirical_sd"] / rows[b]["empirical_sd"]
+                <= 0.92 + 5e-3
+            )
+        ratios = [
+            rows[f"ice-n1000-b{b}"]["evaluations_median"]
+            / rows[f"ce-n1000-b{b}"]["evaluations_median"]
+            for b in (2, 3, 4, 5)
+        ]
+        for got, shown in zip(ratios, ("1.0", "1.33", "1.25", "1.2"), strict=True):
+            self.assertTrue(_printed_matches(shown, got))
+        for name in ("ce-n200-b2", "ice-n200-b5", "ice-n1000-b5", "ce-n1000-b5"):
+            self.assertIn(name, rows)
+        self.assertEqual(rows["ice-n200-b5"]["evaluations_median"], 1200.0)
+        self.assertEqual(rows["ice-n1000-b2"]["evaluations_median"], 3000.0)
+        self.assertEqual(rows["ice-n1000-b5"]["evaluations_median"], 6000.0)
+        self.assertEqual(rows["ce-n1000-b5"]["evaluations_median"], 5000.0)
+
+    def test_counts_and_splits_quoted_in_the_prose(self) -> None:
+        """Convergence and effective-size subgroups are recomputed from the columns."""
+
+        def subgroup(unit: str, key: str, value: object) -> tuple[int, int]:
+            problem = self.rows[unit]["truth"]
+            c = self.cols[unit]
+            idx = [i for i in range(400) if c[key][i] == value]
+            hits = sum(
+                1
+                for i in idx
+                if c["se"][i] is not None
+                and abs(c["estimate"][i] - problem) <= 2.0 * c["se"][i]
+            )
+            return len(idx), hits
+
+        self.assertEqual(subgroup("ice-n1000-corner", "converged", True), (366, 333))
+        self.assertEqual(subgroup("ice-n1000-corner", "converged", False), (34, 30))
+        self.assertEqual(subgroup("nc-ice-twobranch", "converged", True), (209, 192))
+        self.assertEqual(subgroup("nc-ice-twobranch", "converged", False), (191, 181))
+        self.assertEqual(subgroup("nc-ce-twobranch", "converged", True), (52, 0))
+        for unit, high, low in (
+            ("ce-n200-b5", (178, 181), (198, 219)),
+            ("ce-n200-b4", (345, 355), (40, 45)),
+            ("ice-n200-b5", (377, 389), (8, 11)),
+            ("nc-ce-twobranch", (0, 58), (273, 342)),
+            ("ce-n200-b3", None, (4, 4)),
+            ("ice-n200-b3", None, (1, 1)),
+            ("ice-n200-b4", None, (4, 4)),
+        ):
+            row = self.rows[unit]
+            if high is not None:
+                self.assertEqual(
+                    (row["split_high_hits"], row["split_high_count"]), high
+                )
+            self.assertEqual((row["split_low_hits"], row["split_low_count"]), low)
+        zero = sum(1 for e in self.cols["nc-ce-unguarded-b4"]["estimate"] if e == 0.0)
+        self.assertEqual(zero, 287)
+        self.assertEqual(self.rows["nc-ce-unguarded-b4"]["split_low_count"], 309)
+        # The pooled post-hoc count of ce-n200-b3: validation 373, development 95,
+        # guide example 92 (seeds 0 to 99, recomputed in the guide block).
+        dev = json.loads(
+            (RESULTS / f"{STEM}-development-summary.json").read_text(encoding="utf-8")
+        )
+        dev_hits = next(r["hits"] for r in dev["rows"] if r["unit"] == "ce-n200-b3")
+        self.assertEqual(dev_hits, 95)
+        self.assertEqual(self.rows["ce-n200-b3"]["hits"], 373)
+        self.assertIn("560 of 600", self.text)
+        lower, upper = _wilson(560, 600)
+        self.assertTrue(_printed_matches("0.910", lower))
+        self.assertTrue(_printed_matches("0.951", upper))
 
 
 class DevelopmentRecordTests(unittest.TestCase):

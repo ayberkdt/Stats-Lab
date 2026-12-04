@@ -97,7 +97,9 @@ and are recomputed in the test by a quadrature that does not use `erfc`.
    and three units at 5 percent with and without `--workers`, to check that
    the records do not depend on the number of workers); the `--workers` option
    and the usage text were added after the first of them and before the
-   commit. The development run (`--partition development --scale 0.25
+   commit, and an import-order fix and a usage-line edit (file modified
+   about 11:52:31Z) came after both smoke runs; the digest was unchanged by
+   them and only development seeds had been used. The development run (`--partition development --scale 0.25
    --workers 8`, 100 replicates per unit, development seeds) started at
    11:55:11Z, 14 s after the commit, and finished at 11:59:12Z (235.7 s inside
    the script, 241.7 s by the shell clock), stored as the development summary.
@@ -129,7 +131,8 @@ and are recomputed in the test by a quadrature that does not use `erfc`.
    and, for the stored files, every hit count, coverage, Wilson limit,
    verdict, miss count, error, ratio, quantile, flag share and split count
    recomputed from the columns, structural facts about the columns, and the
-   rerun of eight replicates from their seeds. No test asserts an expected
+   rerun of eight replicates of six units from their seeds (a first version
+   of the test reran six replicates of four units). No test asserts an expected
    outcome of a calibration row.
 6. **No library code changed.** No defect in the library was demonstrated by a
    failing test; the findings below are properties of the estimators, not
@@ -141,7 +144,8 @@ Recorded validation run (Python 3.12.1, Windows; the Wilson interval is 95
 percent). Cross-entropy and improved cross-entropy on the four tails and the
 corner (the bias column is the mean of `estimate / truth - 1` with its size in
 standard errors of the mean in parentheses; the standard-error ratio is the
-mean reported standard error over the empirical standard deviation):
+mean reported standard error over the empirical standard deviation, as the
+protocol defines it; see the note on the root mean square below):
 
 | unit | coverage | Wilson 95% | verdict | mean SE / SD | bias % (SE units) | failure ESS median |
 |---|---|---|---|---|---|---|
@@ -151,12 +155,12 @@ mean reported standard error over the empirical standard deviation):
 | ce-n200-b5 | 0.940 | [0.912, 0.959] | consistent | 1.00 | +0.7 (0.8) | 30 |
 | ce-n1000-b2 | 0.943 | [0.915, 0.961] | consistent | 1.01 | -0.3 (-1.2) | 301 |
 | ce-n1000-b3 | 0.955 | [0.930, 0.971] | consistent | 1.03 | -0.3 (-1.1) | 228 |
-| ce-n1000-b4 | 0.940 | [0.912, 0.959] | consistent | 1.00 | -0.8 (-2.4) | 180 |
+| ce-n1000-b4 | 0.940 | [0.912, 0.959] | consistent | 1.00 | -0.8 (-2.5) | 180 |
 | ce-n1000-b5 | 0.945 | [0.918, 0.963] | consistent | 1.00 | -0.1 (-0.3) | 149 |
-| ice-n200-b2 | 0.945 | [0.918, 0.963] | consistent | 1.00 | -0.6 (-1.3) | 77 |
+| ice-n200-b2 | 0.945 | [0.918, 0.963] | consistent | 1.00 | -0.6 (-1.2) | 77 |
 | ice-n200-b3 | 0.963 | [0.939, 0.977] | consistent | 1.00 | +1.4 (2.5) | 58 |
 | ice-n200-b4 | 0.968 | [0.945, 0.981] | consistent | 1.03 | +1.2 (1.9) | 46 |
-| ice-n200-b5 | 0.963 | [0.939, 0.977] | consistent | 1.05 | +1.0 (1.5) | 38 |
+| ice-n200-b5 | 0.963 | [0.939, 0.977] | consistent | 1.05 | +1.0 (1.4) | 38 |
 | ice-n1000-b2 | 0.950 | [0.924, 0.967] | consistent | 1.01 | -0.1 (-0.7) | 400 |
 | ice-n1000-b3 | 0.963 | [0.939, 0.977] | consistent | 1.07 | -0.1 (-0.3) | 302 |
 | ice-n1000-b4 | 0.953 | [0.927, 0.969] | consistent | 1.00 | +0.0 (0.1) | 238 |
@@ -185,22 +189,32 @@ Negative controls and report-only rows:
 | ro-ice-mixture2-twobranch | report only | 0.953 | [0.927, 0.969] | consistent | 0.96 | +0.2 (0.7) | none |
 | ro-sis-twobranch | report only | 0.945 | [0.918, 0.963] | consistent | 0.99 | +1.3 (1.2) | not applicable |
 
-- **Cross-entropy (default) is calibrated on these problems.** Its 8 tail rows
-  and the corner have coverage 0.932 to 0.963, standard-error ratios 0.97 to
-  1.08, and a mean error within 2.5 standard errors of zero (at most 1.4
-  percent). One row, `ce-n200-b3` (0.9325, upper limit 0.953), is refuted by the
-  rule; the chance figure for one refutation among 23 rows is 0.49, so it is
-  consistent with luck. The misses are mostly on one side: the truth lies above
+- **Cross-entropy (default): no shortfall detected, one row refuted at the
+  boundary.** Its 8 tail rows and the corner have coverage 0.932 to 0.963,
+  standard-error ratios 0.97 to 1.08, and a mean error within 2.5 standard
+  errors of zero (at most 1.4 percent). One row, `ce-n200-b3` (373 hits of 400,
+  0.9325, upper limit 0.953), is refuted by the preregistered rule, exactly at
+  the boundary count. The chance figure for one refutation among 23 rows is
+  0.49, but the row is not simply dismissed: the guide example uses the same
+  configuration with seeds 0 to 99 and gets 92 of 100, the development run
+  95 of 100, and the three sets pooled after the fact (not part of the rule)
+  give 560 of 600, Wilson [0.910, 0.951], also below 0.9545. This is a possible
+  shortfall of about two points at `N = 200`, `beta = 3`; the rule detects a
+  three-point shortfall (true coverage 0.9245) with probability 0.75 and a
+  shortfall of 2.2 points (0.9325) with probability 0.53, so the rows that were not refuted do not exclude a shortfall
+  of that size. The misses are mostly on one side: the truth lies above
   the upper limit (estimate too low) 12 to 24 times and below the lower limit 2
   to 7 times per 400 in the 9 cross-entropy rows, as expected for a right-skewed
   estimator with a symmetric interval.
-- **Improved cross-entropy is calibrated on the tails and not on the corner.**
+- **Improved cross-entropy: no shortfall detected on the tails, refuted on the
+  corner.**
   The 8 tail rows have coverage 0.938 to 0.968 and ratios 0.94 to 1.07, and none
   is refuted. On the corner the coverage is 0.9075 (refuted; power of the rule
   at a true coverage of 0.9 is 0.99), with 35 misses on the high side: the
   estimate is biased upward by 7.1 percent (14.7 standard errors of the mean).
-  The 366 converged runs have bias +7.7 percent and 333 hits (0.91); the 34
-  unconverged runs, each with a `UserWarning`, +1.0 percent and 30 hits. The
+  Exploratory split by convergence (not in the protocol): the 366 converged
+  runs have bias +7.7 percent and 333 hits (0.91); the 34 unconverged runs,
+  each with a `UserWarning`, +1.0 percent and 30 hits. The
   reported standard error itself is right (ratio 0.96); the interval is
   centred in the wrong place. The docstring of `improved_cross_entropy`
   describes a small upward bias of the stopping rule (1.004 times the exact
@@ -211,28 +225,48 @@ Negative controls and report-only rows:
   0.8125 at 1.4e-3, 3.2e-5 and 2.9e-7; the corner gives 0.885. All five rows are
   refuted (power of the rule at a true coverage of 0.9 is 0.99). The mean reported
   standard error is 0.91, 0.94, 0.84, 0.76 and 0.86 of the empirical standard
-  deviation, the median 0.90, 0.91, 0.78, 0.70 and 0.79. The estimate is not
-  biased upward (the mean error is +0.4 to +3.6 percent, within 1.7 standard
-  errors, while the median of `estimate / truth` falls to 0.917 at the rarest
-  level): the scatter is heavier-tailed than the reported c.o.v. describes
-  and the misses are all on one side (estimate below truth, 75 of 75 at the
-  rarest level). This quantifies the docstring statement (10 to 17 percent of
-  estimates further than two reported c.o.v. from the exact value on the log
-  scale: here 7.0, 7.3, 13.0 and 18.8 percent of the intervals miss). The route
-  returns no effective size and no flag, so the output gives no warning. The
-  two-branch problem, report-only for this route, gives 0.945.
+  deviation, the median 0.90, 0.91, 0.78, 0.70 and 0.79. The mean of the
+  estimates is not far from the truth (+0.6 to +3.6 percent, within 1.7
+  standard errors), but the distribution is right-skewed: the median of
+  `estimate / truth` falls to 0.917 at the rarest level, the scatter is
+  heavier-tailed than the reported c.o.v. describes, and the misses are on the
+  low side (all of them at `beta` 3, 4, 5 and on the corner, 75 of 75 at the
+  rarest level; 20 low and 8 high at `beta = 2`). The docstring of the route
+  reports a related count (10 to 17 percent of estimates further than two
+  reported c.o.v. from the exact value on the log scale, 60 runs per case);
+  here 7.0, 7.3, 13.0 and 18.8 percent of the linear intervals `estimate +/- 2
+  SE` miss. The two counts are for different intervals and are compared, not
+  equated. The route returns no effective size and no flag, so the output gives
+  no warning. The two-branch problem, report-only for this route, gives 0.945.
+- **Mean versus root mean square of the standard error.** The protocol's
+  ratio uses the mean reported standard error. Where the standard error varies
+  between runs the mean lies below the root mean square (Jensen), and the
+  convention of the performance-measure table cited in the protocol
+  (Morris, White and Crowther, not read for this work) is the root mean square.
+  Recomputed from the stored columns, root mean square SE / SD against mean SE /
+  SD: sequential rows 0.92 vs 0.91, 0.98 vs 0.94, 0.91 vs 0.84, 0.87 vs 0.76
+  and 0.94 vs 0.86 (corner); the cross-entropy and improved cross-entropy rows
+  change by at most 0.01. The coverage findings are unaffected, and the
+  shortfall of the sequential standard error is 0.87 to 0.98 of the spread on
+  the root mean square scale, against 0.76 to 0.94 on the mean scale. The
+  protocol ratio is kept as the recorded column.
 - **Effective sizes.** The all-weights Kish size of cross-entropy at `N = 1000`
   has medians 24.9, 8.9, 4.6 and 3.0 from `tail-b2` to `tail-b5` while the
   coverage stays 0.94 to 0.955: for a rare event it does not measure the
   reliability of the interval (the docstring says so; this is the
   measurement). The failure-weight size (medians 301, 228, 180, 149) tracks the
-  number of failure draws. Splitting the runs at a failure-weight size of 30:
-  `ce-n200-b5` has 178 hits in 181 runs at or above 30 (0.983, Wilson [0.952,
-  0.994]) and 198 in 219 below (0.904, [0.858, 0.936]); `ce-n200-b4` 345 in 355
-  (0.972) against 40 in 45 (0.889, [0.765, 0.952]); `ice-n200-b5` 377 in 389
-  (0.969) against 8 in 11 (0.727, [0.434, 0.903]). Where a low group has at
-  least 10 runs its coverage is lower, with a small count; the threshold is a
-  convention of this record.
+  number of failure draws. Exploratory and post hoc: the threshold 30 is a
+  convention of this record, and the split by it was applied to a few rows
+  after the results were known, so it is not a finding about an estimator. Low
+  group (below 30) against high group: `ce-n200-b5` 198 hits in 219 (0.904,
+  Wilson [0.858, 0.936]) against 178 in 181 (0.983, [0.952, 0.994]);
+  `ce-n200-b4` 40 in 45 (0.889, [0.765, 0.952]) against 345 in 355 (0.972);
+  `ice-n200-b5` 8 in 11 (0.727, [0.434, 0.903]) against 377 in 389 (0.969).
+  Those three rows have a lower coverage in the low group. The low groups of
+  the other rows with any low run are small and all covered (`ce-n200-b3`
+  4 of 4, `ice-n200-b3` 1 of 1, `ice-n200-b4` 4 of 4), and in `nc-ce-twobranch`
+  the relation is the reverse (high group 0 of 58, low group 273 of 342).
+  No general rule follows.
 - **Negative controls.** The unguarded adapted covariance
   (`nc-ce-unguarded-b4`) has coverage 0.073 and a mean error of -83 percent: 287
   of 400 runs sampled no failure and return the estimate 0 with standard error
@@ -242,37 +276,39 @@ Negative controls and report-only rows:
   set `multiple_failure_regions_suspected` and warned. The 52 converged runs
   locked on one branch (mean error -49.8 percent, 0 hits in 52); in the 58 runs
   with a failure-weight size of at least 30, none covers (0 of 58, Wilson
-  upper limit 0.062): a healthy-looking effective size does not make the
-  interval right when a region is missed, and only the coverage check flag
-  tells. `nc-ice-twobranch` has coverage 0.9325 and is flagged by the rule, but
+  upper limit 0.062): a healthy-looking effective size does not warn when a
+  region is missed, while the flag `multiple_failure_regions_suspected` does
+  (set in all 400 runs). The converged-run figures here and below are
+  exploratory, not preregistered. `nc-ice-twobranch` has coverage 0.9325 and is flagged by the rule, but
   only just (upper limit 0.953; the rule refutes with probability 0.53 at that
-  coverage): 47.7 percent of its runs are unconverged and warned; the converged
-  ones are biased +10.6 percent with 192 hits in 209 (0.919) and the unconverged
-  ones +0.6 percent with 181 in 191. It is a weak negative control. The fixed
+  coverage): 47.7 percent of its runs are unconverged and warned. The
+  refutation comes from the converged half: those runs are biased +10.6 percent
+  with 192 hits in 209 (0.919), and the unconverged runs, +0.6 percent with 181
+  in 191 (0.948), dilute it. It is a weak negative control. The fixed
   narrow proposal (`nc-fixed-narrow`, weights of infinite variance) is **not
   flagged**: coverage 0.968 (Wilson [0.945, 0.981]), ratio 1.04. At 2000 draws
   and `P = 3.2e-5` the median all-weights size is 6.2 and the heavy tail does
-  not show in 400 replicates; the rule has no power against this fault at this
-  size, and the record does not support a statement that the interval is safe
+  not show in 400 replicates: not detected; the power of the rule against this
+  fault was not measured, and the record does not support a statement that the interval is safe
   there (the normal interval for a weighted indicator with a handful of
   effective points). Three of the four controls are flagged by the coverage
-  rule, one only because it was already unconverged half of the time.
+  rule, one of them (`nc-ice-twobranch`) only marginally.
 - **Mixture proposal, report only.** `ice-mixture2` on the two-branch problem
   has coverage 0.9525 and bias +0.2 percent: two components cover two regions,
-  as the docstring advises, and this is calibrated on this one problem.
+  as the docstring advises; no shortfall is detected on this one problem.
 - **Precision of the ratio.** The relative standard error of the empirical
-  standard deviation is 0.033 to 0.038 for the rows of cross-entropy and
+  standard deviation is 0.032 to 0.038 for the rows of cross-entropy and
   improved cross-entropy and 0.063 at the rarest sequential row (heavier tail);
   the standard-error ratios above 0.97 and below 1.03 are therefore not
   distinguishable from 1.
-- **Cost.** Median model evaluations per replicate: 600 to 1000 (`N = 200`) and
-  3000 to 5000 (`N = 1000`) for the tails, 6e3 to 6e3 for `ice` at 1000,
-  3.4e3 to 8.1e3 for `sis`; the improved cross-entropy at the corner needs
+- **Cost.** Median model evaluations per replicate on the tails: 600 to 1000
+  (`ce`) and 600 to 1200 (`ice`) at `N = 200`; 3000 to 5000 (`ce`) and 3000 to
+  6000 (`ice`) at `N = 1000`; 3.4e3 to 8.1e3 for `sis`; the improved cross-entropy at the corner needs
   2.3e4 (several unconverged runs run to the maximum number of levels). At the
-  same `N`, the standard deviation of the improved estimator is 0.80 to 0.92
+  same `N`, the standard deviation of the improved estimator is 0.79 to 0.92
   that of cross-entropy on the four tails (`N = 1000`: 0.038, 0.045, 0.057,
-  0.069 against 0.048, 0.057, 0.067, 0.075 of the truth), at 1.0 to 1.2 times
-  the evaluations.
+  0.069 against 0.048, 0.057, 0.067, 0.075 of the truth), at 1.0, 1.33, 1.25
+  and 1.2 times the evaluations.
 
 Limits. Two-dimensional limit states with closed forms (linear, a corner, two
 opposite half-lines) and probabilities from 2.3e-2 to 2.9e-7; no `1e-9` regime,
@@ -289,15 +325,18 @@ by chance; the probability of seven or more among 23 independent rows that
 all have coverage 0.9545 is 2.5e-6; five of the seven are sequential importance
 sampling rows, and among the 18 other calibration rows two are refuted against
 0.51 expected, probability of two or more 0.092); the ESS threshold 30 is a
-convention; one machine and one Python version; wall times are for this
+convention and the split by it post hoc; one machine and one Python version; wall times are for this
 machine and run.
 
 Errata and limits of the frozen protocol file (it is not edited):
 
 1. `summarize_unit` raises `ValueError: math domain error` for a set of records
-   with only two distinct usable estimates (the kurtosis term can round
-   below 1). Not reachable at 400 replicates; found while writing the test of
-   a record set with a failed replicate, which uses three estimates.
+   whose usable estimates take two distinct values in equal proportion (the
+   kurtosis is then exactly 1 and the computed value can round below 1; 48 of
+   200 random pairs of records raised it, while records in unequal proportion,
+   such as two of one value and one of another, do not). Not reachable at 400
+   replicates; found while writing the test of a record set with a failed
+   replicate, which uses three distinct estimates.
 2. `run_replicate` catches every `ValueError` from the estimator call,
    including an unknown method name, and records it as a failed replicate. The
    stored `failed` count is 0 in all 29 rows, so no stored figure is affected;
@@ -309,9 +348,17 @@ Errata and limits of the frozen protocol file (it is not edited):
    that figure is an estimate from the smoke run, not a measured one-process
    run. The recorded run used 8 workers.
 5. The machine shut down after the validation run had finished and its files
-   were written (12:15:51Z) and while the tests and the notes were being
+   were written (the stamp `finished_utc` reads 12:15:51Z and the file
+   modification times 12:15:52 to 12:15:53Z) and while the tests and the notes were being
    completed. The stored files were complete and carry the digest; they were
    not rerun and nothing in them was changed.
+6. The first version of this record said the test reruns eight replicates; the
+   test then reran six replicates of four units. It now reruns eight
+   replicates of six units, including one negative control and one corner
+   unit.
+7. The test of the failed-replicate record no longer treats an unknown method
+   as a refused library call: erratum 2 is a recorded limit of the frozen
+   protocol, not intended behaviour, and is not asserted.
 
 
 ## Verification evidence
@@ -343,9 +390,10 @@ Commands run at the repository root (base 88d0ac61) on Python 3.12.1
   signature snapshot, API reference or math reference was regenerated.
 - `python -m pytest tests/test_adaptive_importance_calibration.py
   tests/test_oracle_registry.py tests/test_documentation_contract.py
-  tests/test_architecture.py tests/test_stability.py
-  tests/test_release_evidence.py -q -p no:cacheprovider`: 157 passed, 136
-  subtests passed in 397 s. The new test file has 19 tests (about 25 s; 14 s
-  of that is the start of two worker processes on Windows).
-- Python 3.11.15, `-m unittest test_adaptive_importance_calibration
-  test_oracle_registry`: 78 tests OK.
+  tests/test_architecture.py -q -p no:cacheprovider` (after the review
+  fixes): 90 passed, 21 subtests passed in 598 s. The new test file has 22
+  tests (about 30 s; 14 s of that is the start of two worker processes on
+  Windows). A first run before the fixes (with `test_stability.py` and
+  `test_release_evidence.py` added): 157 passed.
+- Python 3.11.15, `-m unittest test_adaptive_importance_calibration`: 22 tests
+  OK (earlier, with `test_oracle_registry`: 78 OK).
