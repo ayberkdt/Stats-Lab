@@ -1385,9 +1385,10 @@ continued fraction of [EQ-NUM-BETA-001].
   `y = nu1 x / (nu1 x + nu2)`) and of Student's `t` law (through
   `w = nu / (nu + z^2)`, with `log w = -softplus(log(z^2/nu))` and
   `log(1-w) = -softplus(-log(z^2/nu))`, so that `w` need not be a double; used
-  for `nu` up to 1e7, above which the fraction at `w` within 1e-7 of one loses
+  for `nu` up to 1e8, above which the fraction at `w` within 1e-6 of one loses
   digits and the old value is kept). The large-shape kernel takes an optional
-  exact offset `x (a+b) - a` (the `F` and `t` laws pass it). The result is
+  exact offset `x (a+b) - a` (the `F`, `t`, binomial and negative binomial laws
+  pass it, built in rational arithmetic from the float `p`). The result is
   `nan` when `x` is not below the split point, and the caller then uses the
   other tail.
 - Code: `distributions._log_tails.log_beta_tail`,
@@ -14634,7 +14635,7 @@ counts failures `k` before the `r`-th success, mass `C(k+r-1, k) p^r (1-p)^k`).
   logarithms come from [EQ-NUM-LOGTAIL-001] and [EQ-NUM-LOGTAIL-002], whose
   prefactors use the Stirling-difference kernels, so there is no sum over the
   masses and no absolute error from `log_pmf` at large parameters. If a
-  routine raises, does not converge or declines the point (the point is not in
+  routine raises `ArithmeticError`, does not converge or declines the point (the point is not in
   the small tail it handles), the value of the old route, `log` of the
   probability, is returned: the log-space route never raises where the old
   route returned a value.

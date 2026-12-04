@@ -754,11 +754,25 @@ LARGE_COUNT_REFERENCES: tuple[tuple[str, tuple[float, ...], str, int, float], ..
     ("NegativeBinomial", (1, 1e-300), "log_cdf", 10**20 - 8193, -644.72382603833279),
     ("NegativeBinomial", (1, 1e-290), "log_cdf", 51119520, -649.99999997039314),
     ("NegativeBinomial", (1, 1e-290), "log_cdf", 2791010112, -646.00000755334676),
+    # p that is not a power of two: exp(log p) differs from p by an ulp, which
+    # the kernel offset must not see (it was 2 to 4 digits in the first fix).
+    ("Binomial", (10**11, 0.123), "log_cdf", 12296283659, -644.72404113127803),
+    ("Binomial", (10**12, 0.999), "log_cdf", 998998868781, -644.72438186484962),
+    ("Binomial", (10**12, 0.3), "log_cdf", 299983602061, -644.72383246896626),
+    ("NegativeBinomial", (10**9, 0.123), "log_cdf", 7121469132, -644.72386425345036),
+    ("NegativeBinomial", (10**9, 0.123), "log_sf", 7138699977, -644.72388686792882),
+    ("NegativeBinomial", (10**8, 0.3), "log_sf", 234332494, -644.72449343645639),
 )
 
 
 class LargeParameterTests(unittest.TestCase):
     """Large parameters, extreme shapes and the rule that nothing gets worse.
+
+    Where a parameter is huge the new route is accurate to the digits the
+    tests pin; where it is not (continued fraction with the argument near one
+    and a huge shape) the value may be less accurate than 13 digits, yet
+    always at least as good as the old one, which was ``-inf`` or worse. The
+    remaining shortfalls are listed in ADR-0352.
 
     The new route is used only where it is at least as accurate as the old
     one: it never raises where the old value was finite, and where it takes
@@ -806,6 +820,11 @@ class LargeParameterTests(unittest.TestCase):
             (d.Binomial(10**8, 0.5), "sf", 5 * 10**7, 10**8),
             (d.Binomial(10**11, 0.5), "cdf", 0, 5 * 10**10),
             (d.Binomial(10**11, 0.5), "sf", 5 * 10**10, 10**11),
+            (d.Binomial(10**11, 0.123), "cdf", 0, 13 * 10**9),
+            (d.Binomial(10**11, 0.123), "sf", 12 * 10**9, 10**11),
+            (d.Binomial(10**12, 0.999), "cdf", 0, 999 * 10**9),
+            (d.NegativeBinomial(10**9, 0.123), "cdf", 0, 72 * 10**8),
+            (d.NegativeBinomial(10**9, 0.123), "sf", 7 * 10**9, 10**11),
             (d.NegativeBinomial(10**6, 0.5), "cdf", 0, 10**6),
             (d.NegativeBinomial(10**6, 0.5), "sf", 10**6, 10**7),
         )
@@ -829,10 +848,10 @@ class LargeParameterTests(unittest.TestCase):
             self.assertLessEqual(abs(new - old), 12 * math.ulp(old), (law, side))
 
     def test_student_t_with_many_degrees_of_freedom(self) -> None:
-        """Accurate up to ``nu = 1e7``; above it only away from ``w = 1``.
+        """Accurate up to ``nu = 1e8``; above it only away from ``w = 1``.
 
         The reference values are quadrature values of the density tail
-        (40 digits). Beyond ``nu = 1e7`` and for ``t^2 < 1e-4 nu`` the
+        (40 digits). Beyond ``nu = 1e8`` and for ``t^2 < 1e-4 nu`` the
         continued fraction of the incomplete beta function cancels more than
         it should, so the old result (``-inf`` where ``sf`` underflows) is
         kept and no exception is raised.
@@ -846,7 +865,8 @@ class LargeParameterTests(unittest.TestCase):
             (1e6, 70.0, -2449.1822303734050),
             (1e7, 40.0, -804.54436887087630),
             (1e7, 70.0, -2454.5673388474676),
-            # Above 1e7 the route is used where t^2 >= 1e-4 nu (w away from one).
+            (1e8, 40.0, -804.60203408457120),
+            # Above 1e8 the route is used where t^2 >= 1e-4 nu (w away from one).
             (1e8, 100.0, -5005.2741753646197),
             (1e10, 1e3, -499982.82831135639),
             (1e12, 1e8, -4605220183502.9924),
@@ -855,7 +875,7 @@ class LargeParameterTests(unittest.TestCase):
             got = d.StudentT(nu).log_sf(t)
             self.assertAlmostEqual(got / reference, 1.0, delta=1e-13, msg=f"{nu} {t}")
             self.assertEqual(d.StudentT(nu).log_cdf(-t), got)
-        for nu in (1e8, 1e10, 1e12):
+        for nu in (1e10, 1e12):
             self.assertEqual(d.StudentT(nu).log_sf(40.0), -math.inf)
             self.assertEqual(d.StudentT(nu).log_cdf(-40.0), -math.inf)
         for nu in (1e6, 1e7):

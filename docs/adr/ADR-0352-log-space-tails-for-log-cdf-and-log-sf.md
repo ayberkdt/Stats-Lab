@@ -40,9 +40,13 @@ references.
    one must join it: the rule is that the new route is used only where it is
    at least as accurate as the old one, and where the old value is finite the
    new value is never an exception. The hook call is wrapped in
-   `guarded_log_tail`: a routine that raises `ArithmeticError` or
-   `ValueError`, or returns `nan` or a positive number, leaves the old value
-   `log(value)` (which is `-inf` where the probability underflowed to zero).
+   `guarded_log_tail`: a routine that raises `ArithmeticError` (including
+   `OverflowError` and `ZeroDivisionError`), or returns `nan` or a positive
+   number, leaves the old value `log(value)` (which is `-inf` where the
+   probability underflowed to zero). The guard reacts only to such failures.
+   A wrong but finite negative value is returned as it is, and any other
+   exception (`ValueError`, `TypeError`) is not caught, so that a bug in a
+   hook is seen and not hidden behind the old value.
    Families that already had accurate overrides (normal, Laplace) are
    untouched.
 2. **Formulas** (module `distributions/_log_tails.py` and the family hooks).
@@ -78,14 +82,19 @@ references.
      offset `x (a+b) - a` (F: `a b (f-1)/(a f + b)`; t:
      `nu (1 - z^2)/(2 (nu + z^2))`, both in rational arithmetic), and for
      `x > 1/2` the fraction forms its first denominator from `1 - x`. Even so
-     the fraction at `w` within 1e-7 of one loses digits (2e-14 relative at
+     the fraction at `w` within 1e-6 of one loses digits (3e-14 relative at
      `nu = 1e8`, 1.4e-12 at 1e10, 8e-10 at 1e12; the fraction itself is
-     ill-conditioned there), so the Student t hook is used for `nu <= 1e7`
-     (relative error at most 2e-15 in the deep tail, 6 ulp at the switch) and,
-     above it, only where `t^2 >= 1e-4 nu` (`w` at least 1e-4 from one; at
+     ill-conditioned there), so the Student t hook is used for `nu <= 1e8`
+     (relative error at most 3.0e-14 against quadrature in the deep tail,
+     6 ulp at the switch) and, above it, only where `t^2 >= 1e-4 nu` (`w` at least 1e-4 from one; at
      most 6e-16 against quadrature at `nu` from 1e8 to 1e15); elsewhere the
      old value is returned, which is `-inf` where `sf` underflows (remaining
-     shortfall, below).
+     shortfall, below). With the cut-off the result is monotone in `t` up to
+     `nu = 1e8`. Above it `log_sf` is not monotone in `t`: at `nu = 1e10`
+     it is `-inf` up to `t = 999` (where `t^2 < 1e-4 nu`) and finite from
+     `t = 1000` (-499982.83). The first cut-off (`nu = 1e7`) did the same at
+     `nu = 1e8`: `StudentT(1e8).log_sf(99.9)` was `-inf` and `log_sf(100.1)`
+     was -5015.28 (now -4995.28 and -5015.28).
    - Poisson, binomial, negative binomial ([EQ-DIST-BASE-007]): through the
      classical identities `F_Poisson(k) = Q(k+1, lambda)`,
      `F_Bin(k) = I_(1-p)(n-k, k+1)`, `F_NB(k) = I_p(r, k+1)` and the mirrors
@@ -97,6 +106,13 @@ references.
      `log_pmf`, 4e7 ulp at a mean of 1e9). It was replaced, and the sum, the
      cap and `MAX_TAIL_TERMS` are gone. The identities were checked against
      explicit sums at small parameters (relative difference below 1e-60).
+     The count-law hooks pass the kernel an exact offset built from the
+     float `p` in rational arithmetic (binomial `F`: `(k+1) - p (n+1)`, `S` its
+     negation; negative binomial `F`: `p (r+k+1) - r`, `S`:
+     `r - p (k+1+r)`), as the F and Student t hooks do. The second version
+     passed `p` as `exp(log p)`, which differs from `p` by an ulp and cost 2 to
+     4 digits at large `n` or `r` for a `p` that is not a power of two
+     (`Binomial(1e11, 0.123).log_cdf(12296283659)`: 11.8 digits, now 14.4).
 3. **Cosmetic fix.** `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned
    `-0.0`; they now return `0.0`. This is a demonstrated defect
    (`math.copysign(1.0, Exponential(1.0).isf(1.0))` was -1.0 at the base
@@ -139,14 +155,19 @@ references.
 - Rule: the new route is used only where it is at least as accurate as the
   old one, and where the old value is finite the new value is never an
   exception. The rule is enforced by `guarded_log_tail` (any
-  `ArithmeticError`, `ValueError`, `nan` or positive result gives the old
-  value) and by the Student t restriction above.
+  `ArithmeticError`, `nan` or positive result gives the old value) and by the
+  Student t restriction above. The guard reacts to failures only, not to a
+  wrong finite value, so the accuracy statements below rest on the tests and
+  the scans, not on the guard.
 - `log_cdf` and `log_sf` of the repaired families are finite and accurate in
   the deep tail for the parameter ranges tested (LRE at least 13.0 in the
-  stored data; at least 13.8 over a scan of Poisson means 1 to 1e11, binomial
-  `n` 1e3 to 1e9 and negative binomial with `r` 1 to 1e6 at `p` from 1e-300
-  to 0.999999999999, against 50-digit references). It is not claimed for every parameter:
-  the remaining shortfalls are listed below.
+  stored data; Poisson means 1 to 1e11 at least 14.6 digits, binomial `n`
+  1e3 to 1e9 at least 14.97 and the large-parameter references of the tests
+  at least 13 digits, against 50-digit references). It is not claimed for
+  every parameter: a continued fraction with the argument near one and a huge
+  shape (negative binomial with tiny `p` or binomial with `p` near one at
+  `n` or `r` in the billions) is accurate to 7 to 12 digits in the deep tail.
+  The remaining shortfalls are listed below.
 - No exception where the old route returned a value: the first version's
   `ArithmeticError` (100000-term cap) and `ZeroDivisionError` (`r = 1`) are
   gone. A routine that fails returns the old value.
@@ -171,8 +192,27 @@ references.
     `NegativeBinomial(1000, 0.5).pmf(976)`, `pmf(1023)` have LRE 11.66 and
     11.84 against a minimum of 12 (`KNOWN_SHORTFALLS`). `log_pdf` and `pmf`
     are outside this change.
-  - `Student t` with `nu > 1e7` and `t^2 < 1e-4 nu` (for example
+  - `Student t` with `nu > 1e8` and `t^2 < 1e-4 nu` (for example
     `StudentT(1e10).log_sf(40)`): `-inf` where the exact value is -804.6.
+  - Negative binomial with tiny `p` and binomial with `p` near one, deep tail
+    (continued fraction with `x` near one and a shape in the billions or
+    more; the old values are `-inf` or less accurate, so none is a loss).
+    LRE against finite-sum references (50 digits), new and old:
+    `NegativeBinomial(56, 1.0442436234066592e-12).log_sf(1182076579836965)`
+    -1011.1501521035934 against -1011.15019157478 (7.41 digits; old `-inf`);
+    `NegativeBinomial(5, 1e-12).log_sf(735000000000000)` 7.98 digits (old 4.64)
+    and `.log_sf(3150000000000000)` 9.89 (old `-inf`);
+    `NegativeBinomial(50, 1e-8).log_sf(73500000000)` 8.21 (old 8.21) and
+    `.log_sf(315000000000)` 12.16 (old `-inf`);
+    `Binomial(1e15, 1 - 1e-12).log_sf(n - 51)` 7.16 (old `-inf`) and
+    `.log_sf(n - 4)` 8.51 (old `-inf`). Also `Binomial(1e12, 0.001)
+    .log_cdf(998869207)` 12.18 digits, the same as the old value there.
+    The earlier statement of 13.8 digits for `r` 1 to 1e6 at `p` from 1e-300
+    to 0.999999999999 was wrong for this corner and is withdrawn.
+  - Found, not changed: in the ordinary range `NegativeBinomial(56,
+    1.0442436234066592e-12)` has `sf` accurate to 2.2 to 3.6 digits and
+    `log_sf` to 3.6 to 4.3 digits (at `p k` from 60 to 250); old and new
+    values are bit-identical there.
   - `Gamma(1e-300).log_sf(1e-5)` and `log_sf(1e-300)` (the fraction does not
     converge: exact -688.38) and `Beta(1e-300, 1).log_sf(5.3e-4)` (exact
     -688.76; the upper tail is above the split): `-inf` as before.
@@ -182,9 +222,8 @@ references.
   - `Beta(1e8, 2)` tails: LRE 13.4.
   - Of the 173 records that fall short with the previous source against the
     data file (103 old, 70 new), 169 are repaired.
-- Not covered: families without hooks keep the old behaviour, automatic-
-  differentiation arguments (old route), and probabilities between 1e-308 and
-  1e-280 (old route, accurate).
+- Not covered: families without hooks keep the old behaviour, and
+  automatic-differentiation arguments (old route).
 
 ## Verification evidence
 
@@ -224,8 +263,22 @@ from them.
 - mpmath scans at 50 digits (`run_discrete`-style, points located at log
   levels -640 to -1e5 around the switch): Poisson 1 to 1e11 at least 14.6
   digits, binomial `n` 1e3 to 1e9 at least 14.97, negative binomial
-  (`r` 1 to 1e6, `p` 1e-300 to 0.999999999999) at least 13.79, Student t `nu`
-  1e8 to 1e15 where used (quadrature references) at least 14.7.
+  (`r` 1 to 1e6) at least 13.79 at the scan's points, which did not reach the
+  corner of tiny `p` (or binomial `p` near one) with a shape in the billions
+  (see the remaining shortfalls); Student t `nu` up to 1e8 at least 13.5
+  (quadrature references; 2.9e-14 at `nu = 1e8`, `t = 40`) and, above 1e8
+  where `t^2 >= 1e-4 nu`, at least 14.7.
+- B6 check (large parameters, `p` not a power of two), 12 to 16 digit
+  references from direct pmf sums at 60 digits: `Binomial(1e11, 0.123)`
+  `log_cdf(12296283659)` 14.36 digits (second version 11.8, as the review
+  measured; old 14.24); `Binomial(1e12, 0.999).log_cdf(998998868781)` 15.67
+  (second version 12.4; old 15.75);
+  `Binomial(1e12, 0.3).log_cdf(299983602061)` 13.74;
+  `NegativeBinomial(1e9, 0.123)` `log_cdf(7121469132)` 15.10 and
+  `log_sf(7138699977)` 15.51 (second version 12.37 for the `log_cdf`; old
+  16 or more and 15.45);
+  `NegativeBinomial(1e8, 0.3).log_sf(234332494)` 15.59. The first-point-
+  below-the-switch join stays within 12 ulp for these laws too.
 - Tests: the two new or modified files 37 passed on 3.12 (28 and 9) and
   `unittest` on Python 3.11.15 ran 37 OK; in a `python:3.12-slim` container
   the two files plus `test_distributions`, `test_discrete_distributions` and

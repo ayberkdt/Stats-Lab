@@ -231,6 +231,12 @@ def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     when the probability underflowed. So the log-space route never turns a
     result into an exception.
 
+    Only failures are caught: an exception of type ``ArithmeticError`` (which
+    includes ``OverflowError`` and ``ZeroDivisionError``), a ``nan`` or a
+    positive result. A wrong finite value is returned as it is, and any other
+    exception (a ``ValueError`` or ``TypeError`` from a hook) is a bug and
+    propagates.
+
     Args:
         compute: Zero-argument callable returning the log-space result.
         value: The family's own probability, below the switch.
@@ -248,7 +254,7 @@ def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     """
     try:
         result = compute()
-    except (ArithmeticError, ValueError):
+    except ArithmeticError:
         return math.log(value) if value > 0.0 else -math.inf
     if math.isnan(result) or result > 0.0:
         return math.log(value) if value > 0.0 else -math.inf

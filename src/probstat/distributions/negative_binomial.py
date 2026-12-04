@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 
 from probstat.foundations.random_streams import RandomStream, resolve_stream
 from probstat.foundations.validation import (
@@ -203,8 +204,11 @@ class NegativeBinomial(DiscreteDistribution):
         if cutoff < 0 or self.p == 1.0:
             return safe_log(value)
         log_p, log_q = log_unit_pair(self.p)
+        # Exact x (a + b) - a for x = p, a = r, b = k + 1, from the float p.
+        offset = Fraction(self.p) * (self.r + cutoff + 1) - self.r
         return guarded_log_tail(
-            lambda: log_beta_tail(float(self.r), cutoff + 1.0, log_p, log_q), value
+            lambda: log_beta_tail(float(self.r), cutoff + 1.0, log_p, log_q, offset),
+            value,
         )
 
     def _log_sf_deep(self, x: float, value: float) -> float:
@@ -234,8 +238,11 @@ class NegativeBinomial(DiscreteDistribution):
         if self.p == 1.0:
             return -math.inf
         log_p, log_q = log_unit_pair(self.p)
+        # Exact x (a + b) - a for x = 1 - p, a = k + 1, b = r.
+        offset = self.r - Fraction(self.p) * (cutoff + 1 + self.r)
         return guarded_log_tail(
-            lambda: log_beta_tail(cutoff + 1.0, float(self.r), log_q, log_p), value
+            lambda: log_beta_tail(cutoff + 1.0, float(self.r), log_q, log_p, offset),
+            value,
         )
 
     def quantile(self, probability: float) -> float:
