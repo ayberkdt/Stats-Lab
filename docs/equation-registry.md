@@ -24352,7 +24352,7 @@ spectral norm of `A`.
   a certified bound. A small `eta` does not imply a small forward error when
   `A` is ill-conditioned. With a zero denominator `eta` is `0` for a zero
   residual and `inf` otherwise. The `status` and `stopped_by_callback` properties of
-  `KrylovResult` (a stop by the caller's callback has `converged = true` and
+  `KrylovResult` (a stop by the caller's callback has `converged = false` and
   `status = "cancelled"`) are bookkeeping and evaluate no equation.
 - Code: `linalg.normwise_backward_error`, `linalg.BackwardErrorEstimate`,
   `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
