@@ -780,6 +780,123 @@ inputs and scaled the same way.
   Newton-correction test for a residual solve are conventions of this module,
   ADR-0344).
 
+### EQ-IMPL-KKT-001 — Tangent of a KKT point with respect to parameters
+
+`K dz = -R_theta d` with `z = (x, lambda, nu_A)`, `R = (grad_x L, c, g_A)`,
+`L = f + lambda' c + nu' g`, `nu >= 0`, and
+`K = [[grad_xx L, Jc', JA'], [Jc, 0, 0], [JA, 0, 0]]`,
+`R_theta = [d grad_x L / d theta; c_theta; g_A,theta]`.
+
+- Domain: a KKT point with strictly complementary active set `A`, `K`
+  nonsingular, differentiable problem data; all inputs finite.
+- Meaning: derivative of the local solution map `theta -> (x, lambda, nu_A)`
+  along `d`; the multipliers of inactive inequalities are zero with zero
+  derivative. The matrix is the original unregularized one.
+- Code: `numerics.solution_derivatives.kkt_solution_map`,
+  `numerics.solution_derivatives.KKTSolutionMap`,
+  `numerics.solution_derivatives.ImplicitSolutionMap`,
+  `numerics.solution_derivatives.SolutionTangent`.
+- Source: derived here (implicit function theorem applied to the KKT residual,
+  ADR-0422); classical and not read in this work, with
+  [REF-NOCEDAL-WRIGHT-2006] and [REF-GRIEWANK-WALTHER-2008] as general
+  references.
+
+### EQ-IMPL-KKT-002 — Adjoint gradient of an outer goal through a KKT point
+
+`K' a = Q_z` and `dQ/dtheta = Q_theta - R_theta' a` for a goal
+`Q(z, theta)`.
+
+- Domain: as for [EQ-IMPL-KKT-001], with a scalar goal; `Q_z` collects the
+  gradients with respect to `x`, `lambda` and the active `nu`.
+- Meaning: the total derivative of the goal through the solution map with one
+  transpose solve whatever the number of parameters. `K' = K` for the KKT
+  matrix; the nonsymmetric route of `ImplicitSolutionMap` solves with the
+  explicit transpose.
+- Code: `numerics.solution_derivatives.KKTSolutionMap`,
+  `numerics.solution_derivatives.SolutionAdjoint`,
+  `numerics.solution_derivatives.BilevelObjective`.
+- Source: derived here (transpose of [EQ-IMPL-KKT-001], ADR-0422).
+
+### EQ-IMPL-KKT-003 — Scaled residuals and the condition estimate of a solution derivative
+
+`|K dz + R_theta d|_inf / (|K|_inf |dz|_inf + |R_theta d|_inf)` and
+`|K' a - Q_z|_inf / (|K|_1 |a|_inf + |Q_z|_inf)`, both recomputed from the
+unsolved blocks; `cond_1(K) >= |K|_1 e` with `e` a lower bound of `|K^-1|_1`
+from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
+
+- Domain: finite inputs; a zero scale returns the unscaled norm.
+- Meaning: a derivative is returned only if each residual is at most the
+  tolerance. The estimate is a lower bound on the condition number in exact
+  arithmetic, not an upper bound and not a bound on the derivative error. The default scales of the record test are
+  conventions chosen here.
+- Code: `numerics.solution_derivatives.SolutionDerivativeCertificate`,
+  `numerics.solution_derivatives.ImplicitSolutionMap`.
+- Source: derived here (the normwise scaling follows [EQ-IMPL-CERT-001]); the
+  alternating-solve idea is classical and was not read in this work
+  ([REF-GOLUB-VANLOAN-2013]); no published method is claimed under its name.
+
+### EQ-IMPL-KKT-004 — Dot-product identity between tangent and adjoint
+
+`<w, J d> = <J' w, d>` for `J = -K^-1 R_theta`, so
+`<w, -K^-1 R_theta d> = <-R_theta' K^-T w, d>`.
+
+- Domain: nonsingular `K`.
+- Meaning: a consistency check between one tangent and one adjoint solve; it
+  fails for an adjoint computed with the wrong transpose of a nonsymmetric
+  `K`.
+- Code: `numerics.solution_derivatives.ImplicitSolutionMap`,
+  `numerics.solution_derivatives.DotTestResult`.
+- Source: derived here (definition of the adjoint, ADR-0422).
+
+### EQ-IMPL-KKT-005 — Active-set classification by scaled margins
+
+Row `i` is active if `-g_i/p_i <= tau` and `nu_i/d_i > tau`, inactive if
+`-g_i/p_i > tau` and `nu_i/d_i <= tau`, weakly active if both are at most
+`tau`; `p_i`, `d_i` are positive scales of `g_i` and `nu_i`. Default
+`d_i = max(|grad f|, |Jc' lambda|, |Jg' nu|)_inf / |J_i|_inf` (no unit floor).
+
+- Domain: finite values and positive scales, `tau > 0`.
+- Meaning: a classical derivative needs a strictly complementary pair; a
+  weakly active row (the solution map may or may not be differentiable there)
+  is refused as nondifferentiable and the tolerance `tau`
+  should match the accuracy of the solver. The thresholds are conventions of
+  this module, not a theorem.
+- Code: `numerics.solution_derivatives.classify_active_set`,
+  `numerics.solution_derivatives.ActiveSetClassification`.
+- Source: derived here (strict complementarity is the textbook hypothesis,
+  [REF-NOCEDAL-WRIGHT-2006], not read in this work).
+
+### EQ-IMPL-KKT-006 — Finite-difference re-solve study
+
+`(x(theta + h d) - x(theta - h d)) / (2 h)` with `h = s max(1, |theta|_inf) /
+|d|_inf` over a grid of relative steps `s`, compared with the implicit
+derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
+`(x(theta) - x(theta - h d)) / h`.
+
+- Domain: re-solves of the perturbed problem converged well below `h |dx|`.
+- Meaning: the error of the central quotient against a reference over the
+  grid, the plateau of steps within a stated factor of the best, and the
+  one-sided gap as a kink indicator; rows whose re-solve changed branch are
+  excluded.
+- Code: `numerics.solution_derivatives.finite_difference_study`,
+  `numerics.solution_derivatives.FiniteDifferenceStudy`.
+- Source: classical (central difference), not read in this work; the study
+  design is a convention of this module (ADR-0422).
+
+### EQ-IMPL-KKT-007 — Newton-correction test of a KKT record
+
+`delta = K^-1 R(z, theta)` with `R = (grad_x L, c, g_A)` at the record, and
+`|delta_x|_inf <= kkt_tol max(|x|_inf, floor)`.
+
+- Domain: nonsingular `K`; finite record.
+- Meaning: the record is close to a solution of the KKT system relative to the
+  size of `x`; a gradient test alone cannot tell a flat objective from a
+  converged record. It does not change when the objective is scaled.
+- Code: `numerics.solution_derivatives.kkt_solution_map`,
+  `numerics.solution_derivatives.ImplicitSolutionMap`.
+- Source: derived here (the Newton step of `R = 0`; the same device as
+  [EQ-IMPL-CERT-001] for the residual routes).
+
 ## UQ-1 estimation and goodness of fit
 
 ### EQ-INF-MLE-NORM-001 — Normal maximum-likelihood estimators

@@ -41,6 +41,14 @@ Main entry points:
         ``residual_implicit_tangent`` give the tangent for one direction.
         Every result carries a certificate, and a singular system or an
         unconverged primal point is refused.
+    ``kkt_solution_map``: derivatives of a KKT point of a parametric
+        constrained problem with respect to the parameters, from a record the
+        caller supplies (experimental; ADR-0422). ``KKTSolutionMap.jvp`` and
+        ``vjp`` give the tangent and the adjoint gradient of an outer goal,
+        a weakly active constraint is refused as ``nondifferentiable`` and a
+        singular KKT matrix as ``singular``; ``finite_difference_study``
+        compares with re-solves on a step grid and ``BilevelObjective``
+        differentiates only converged inner solves.
     ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
         derivative of the discrete step map (state sensitivity to the
         parameters) carried along.
@@ -223,6 +231,32 @@ from .reverse_autodiff import (
     reverse_value_gradient_and_hessian,
     vector_jacobian_product,
 )
+from .solution_derivatives import (
+    ACTIVE_SET_TOLERANCE,
+    CONDITION_METHOD,
+    FINITE_DIFFERENCE_STEPS,
+    KKT_RECORD_TOLERANCE,
+    KKT_SOLUTION_FLOOR,
+    SOLUTION_DERIVATIVE_TOLERANCE,
+    ActiveSetClassification,
+    BilevelObjective,
+    BilevelResult,
+    DotTestResult,
+    FiniteDifferenceRow,
+    FiniteDifferenceStudy,
+    ImplicitSolutionMap,
+    InnerSolution,
+    KKTPoint,
+    KKTSolutionMap,
+    ParametricKKTProblem,
+    SolutionAdjoint,
+    SolutionDerivativeCertificate,
+    SolutionDerivativeInputError,
+    SolutionTangent,
+    classify_active_set,
+    finite_difference_study,
+    kkt_solution_map,
+)
 from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
 from .variable_scaling import ConstraintScaling, VariableScaling
 
@@ -339,4 +373,28 @@ __all__ = [
     "rk4_event_reset_adjoint_gradient",
     "ConstraintScaling",
     "VariableScaling",
+    "ACTIVE_SET_TOLERANCE",
+    "CONDITION_METHOD",
+    "FINITE_DIFFERENCE_STEPS",
+    "KKT_RECORD_TOLERANCE",
+    "KKT_SOLUTION_FLOOR",
+    "SOLUTION_DERIVATIVE_TOLERANCE",
+    "ActiveSetClassification",
+    "BilevelObjective",
+    "BilevelResult",
+    "DotTestResult",
+    "FiniteDifferenceRow",
+    "FiniteDifferenceStudy",
+    "ImplicitSolutionMap",
+    "InnerSolution",
+    "KKTPoint",
+    "KKTSolutionMap",
+    "ParametricKKTProblem",
+    "SolutionAdjoint",
+    "SolutionDerivativeCertificate",
+    "SolutionDerivativeInputError",
+    "SolutionTangent",
+    "classify_active_set",
+    "finite_difference_study",
+    "kkt_solution_map",
 ]
