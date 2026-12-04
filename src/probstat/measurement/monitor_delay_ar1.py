@@ -769,6 +769,9 @@ def ewma_delay_ar1(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-050], [EQ-MEAS-QC-052].
@@ -817,6 +820,9 @@ def ewma_arl_ar1(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-050].
@@ -867,6 +873,9 @@ def cusum_delay_ar1(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-050], [EQ-MEAS-QC-052].
@@ -915,6 +924,9 @@ def cusum_arl_ar1(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-050].
@@ -1013,6 +1025,9 @@ def ewma_residual_delay(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-053].
@@ -1063,6 +1078,9 @@ def cusum_residual_delay(
 
     Raises:
         ValueError: If a parameter is out of range.
+            A grid too coarse for the chain (a discretised run length below one)
+            is refused, as is a limit search that meets one; a value that is
+            returned is not certified converged, so compare two grids.
 
     References:
         [EQ-MEAS-QC-053].

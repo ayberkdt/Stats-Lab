@@ -26,8 +26,8 @@ from __future__ import annotations
 import mpmath
 from mpmath import mp, mpf
 
-SHAPES = ("1e-20", "1e-15", "1e-12", "1e-10", "1e-9", "1e-8", "1e-6", "1e-4")
-POINTS = ("0.1", "0.5", "0.9", "0.999")
+SHAPES = ("1e-20", "1e-15", "1e-12", "1e-9", "1e-8", "1e-6", "1e-4", "5e-4")
+POINTS = ("0.01", "0.1", "0.2", "0.3", "0.5", "0.7", "0.8", "0.9", "0.95", "0.999")
 
 
 def upper_tail_of_power(shape: str, point: str, digits: int) -> float:

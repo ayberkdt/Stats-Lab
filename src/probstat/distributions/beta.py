@@ -225,7 +225,7 @@ class Beta(ContinuousDistribution):
             return 0.0
         if point >= 1.0:
             return 1.0
-        if self.alpha == 1.0:
+        if self.alpha == 1.0 and not any_variable(self.alpha, self.beta):
             closed = self._unit_shape_tail(math.log1p(-point), self.beta, point)
             if closed is not None:
                 return closed
@@ -256,7 +256,7 @@ class Beta(ContinuousDistribution):
             return 1.0
         if point >= 1.0:
             return 0.0
-        if self.beta == 1.0:
+        if self.beta == 1.0 and not any_variable(self.alpha, self.beta):
             closed = self._unit_shape_tail(math.log(point), self.alpha, 1.0 - point)
             if closed is not None:
                 return closed
@@ -319,10 +319,16 @@ class Beta(ContinuousDistribution):
         center = self.alpha / (self.alpha + self.beta)
         if 0.0 < center < 1.0:
             start = math.log(center) - math.log1p(-center)
-        else:
+        elif self.alpha == 1.0 or self.beta == 1.0:
             # center rounds to 0 or 1 when one shape is below 1e-16 times the
-            # other; its logit is log(alpha / beta) exactly.
+            # other; its logit is log(alpha / beta) exactly. Only a unit shape
+            # has a closed-form tail there (``_unit_shape_tail``).
             start = math.log(self.alpha) - math.log(self.beta)
+        else:
+            raise ValueError(
+                "quantile is not available when one shape is below 1e-16 times "
+                "the other and neither shape is one"
+            )
         return solve_tail_quantile(
             lower,
             upper,
@@ -408,6 +414,7 @@ class Beta(ContinuousDistribution):
         Raises:
             TypeError: If ``probability`` is not real.
             ValueError: If it is non-finite or outside ``[0, 1]``.
+            Also if one shape is below 1e-16 times the other and neither is one.
 
         Equation:
             [EQ-DIST-INV-001].
@@ -435,6 +442,7 @@ class Beta(ContinuousDistribution):
         Raises:
             TypeError: If ``probability`` is not real.
             ValueError: If ``probability`` lies outside ``[0, 1]``.
+            Also if one shape is below 1e-16 times the other and neither is one.
 
         Equation:
             [EQ-DIST-ISF-001], [EQ-DIST-INV-001].
