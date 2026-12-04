@@ -715,6 +715,12 @@ from .profile_likelihood import (
     profile_interval,
     profile_likelihood,
 )
+from .qoi_covariance import (
+    QoICovariance,
+    QoILowRankCovariance,
+    qoi_low_rank_covariance,
+    qoi_posterior_covariance,
+)
 from .regularization import (
     NonlinearTikhonovResult,
     PicardCoefficients,
@@ -1397,6 +1403,10 @@ __all__ = [
     "linear_gaussian_posterior",
     "low_rank_posterior",
     "prior_whitened_information",
+    "QoICovariance",
+    "QoILowRankCovariance",
+    "qoi_low_rank_covariance",
+    "qoi_posterior_covariance",
     "ConstrainedSolution",
     "LinearEstimatorAnalysis",
     "LinearInverseProblem",

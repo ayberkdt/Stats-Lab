@@ -1,0 +1,402 @@
+{
+  "schema": "qoi_covariance/1",
+  "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "noise_standard_deviation": 0.02,
+  "records": [
+    {
+      "n": 1000,
+      "sensors": 40,
+      "quantities": 4,
+      "exact_wall_seconds": 0.2570288999704644,
+      "iterations": [
+        56,
+        53,
+        53,
+        51
+      ],
+      "max_true_relative_residual": 9.464738536203335e-11,
+      "precision_applications": 221,
+      "forward_counts": [
+        221,
+        221
+      ],
+      "factor_counts": [
+        221,
+        225
+      ],
+      "tracemalloc_peak_bytes": 490946,
+      "one_dense_n_by_n_float_array_bytes": 8000000,
+      "latent_variances": [
+        0.0003918258112687806,
+        0.0003918258194213356,
+        0.0003918258337711297,
+        2.2576666687450494e-05
+      ],
+      "prior_variances": [
+        0.0925032679738563,
+        0.49250326797385674,
+        0.8925032679738572,
+        0.33383350000000045
+      ],
+      "max_difference_from_data_space_reference": 8.08423669667901e-15,
+      "low_rank": [
+        {
+          "rank": 8,
+          "seconds": 0.4488530000089668,
+          "eigensolver_counts": [
+            38,
+            0
+          ],
+          "smallest_retained_eigenvalue": 180.2677878651111,
+          "max_residual_norm": 1.0737555301306119e-17,
+          "variance_excess": [
+            0.0037079463968365456,
+            0.005670794659605168,
+            0.007597714538273227,
+            1.2830864787622979e-05
+          ],
+          "variance_excess_bound": [
+            0.0039882756429733945,
+            0.005953654379100484,
+            0.007883458827110636,
+            2.5517533026640814e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 16,
+          "seconds": 0.5167532000341453,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 42.49504182478399,
+          "max_residual_norm": 3.2865907018976226e-42,
+          "variance_excess": [
+            0.0008432870888633931,
+            0.0009838675418770001,
+            0.001062579889094574,
+            1.4849695263175069e-06
+          ],
+          "variance_excess_bound": [
+            0.0010729519661686674,
+            0.001215163075549318,
+            0.0012954775357160572,
+            1.3864038466579685e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 24,
+          "seconds": 0.6351586999953724,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 19.258801133945813,
+          "max_residual_norm": 3.99335817021143e-41,
+          "variance_excess": [
+            0.00019646782825386618,
+            0.00015573862055460937,
+            0.00010144193289523125,
+            3.8092730067608514e-07
+          ],
+          "variance_excess_bound": [
+            0.00040827013156202117,
+            0.0003675983906372052,
+            0.00031325744825071503,
+            1.2403469821883512e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 40,
+          "seconds": 0.6585929999710061,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 10.295874814154006,
+          "max_residual_norm": 5.104727033697667e-32,
+          "variance_excess": [
+            2.559584488803779e-15,
+            -5.7878506674879926e-15,
+            5.374878059988264e-15,
+            6.950142501446765e-16
+          ],
+          "variance_excess_bound": [
+            0.00020106127864462234,
+            0.00020106129848806165,
+            0.00020106133754763038,
+            1.1519633238473792e-05
+          ],
+          "bound_holds": true
+        }
+      ]
+    },
+    {
+      "n": 2000,
+      "sensors": 40,
+      "quantities": 4,
+      "exact_wall_seconds": 0.5066686000209302,
+      "iterations": [
+        54,
+        53,
+        51,
+        48
+      ],
+      "max_true_relative_residual": 7.637695770301052e-11,
+      "precision_applications": 214,
+      "forward_counts": [
+        214,
+        214
+      ],
+      "factor_counts": [
+        214,
+        218
+      ],
+      "tracemalloc_peak_bytes": 968250,
+      "one_dense_n_by_n_float_array_bytes": 32000000,
+      "latent_variances": [
+        0.001744374327108431,
+        0.0017443743271100345,
+        0.0017443743271075842,
+        3.853152232090221e-05
+      ],
+      "prior_variances": [
+        0.09625163398692822,
+        0.49625163398692873,
+        0.8962516339869293,
+        0.33358337499997737
+      ],
+      "max_difference_from_data_space_reference": 1.8818768158374022e-14,
+      "low_rank": [
+        {
+          "rank": 8,
+          "seconds": 1.0952767999842763,
+          "eigensolver_counts": [
+            38,
+            0
+          ],
+          "smallest_retained_eigenvalue": 182.9398738770179,
+          "max_residual_norm": 6.0674692260983476e-18,
+          "variance_excess": [
+            0.005245572589575934,
+            0.007405263458600673,
+            0.009554219254103519,
+            1.2547565577295941e-05
+          ],
+          "variance_excess_bound": [
+            0.006860134881850855,
+            0.009022372669387218,
+            0.011174003380208937,
+            4.1117430626403554e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 16,
+          "seconds": 1.091195199987851,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 45.16712783669155,
+          "max_residual_norm": 1.1600897104652102e-42,
+          "variance_excess": [
+            0.0016037110445086401,
+            0.0018110414572776376,
+            0.001985256245005701,
+            1.4090632418232971e-06
+          ],
+          "variance_excess_bound": [
+            0.003127709850887591,
+            0.003337127508643707,
+            0.0035134375127758577,
+            2.9435328542910595e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 24,
+          "seconds": 1.2215066000353545,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 21.930887145853497,
+          "max_residual_norm": 1.7685784372934117e-39,
+          "variance_excess": [
+            0.0005136167403024939,
+            0.00042076223906264173,
+            0.0003114123372124631,
+            3.5554709372595284e-07
+          ],
+          "variance_excess_bound": [
+            0.001981885433520581,
+            0.0018891889834802274,
+            0.0017799202931443497,
+            2.7735188644046555e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 40,
+          "seconds": 1.1762014999985695,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 12.967960826061647,
+          "max_residual_norm": 3.139433317220711e-32,
+          "variance_excess": [
+            -2.7798943702528334e-16,
+            -1.468009741545373e-16,
+            3.91331932136918e-15,
+            -2.0719781142555793e-16
+          ],
+          "variance_excess_bound": [
+            0.001420794299029235,
+            0.0014207942991245612,
+            0.0014207942992286496,
+            2.657334434770883e-05
+          ],
+          "bound_holds": true
+        }
+      ]
+    },
+    {
+      "n": 4000,
+      "sensors": 40,
+      "quantities": 4,
+      "exact_wall_seconds": 1.1328925000270829,
+      "iterations": [
+        53,
+        52,
+        51,
+        46
+      ],
+      "max_true_relative_residual": 8.624156194834293e-11,
+      "precision_applications": 210,
+      "forward_counts": [
+        210,
+        210
+      ],
+      "factor_counts": [
+        210,
+        214
+      ],
+      "tracemalloc_peak_bytes": 2075658,
+      "one_dense_n_by_n_float_array_bytes": 128000000,
+      "latent_variances": [
+        0.0040582430937177415,
+        0.004058243093720791,
+        0.004058243093719339,
+        4.913698486223819e-05
+      ],
+      "prior_variances": [
+        0.09812581699346416,
+        0.4981258169934646,
+        0.898125816993465,
+        0.3334583437499537
+      ],
+      "max_difference_from_data_space_reference": 4.2523371434309565e-14,
+      "low_rank": [
+        {
+          "rank": 8,
+          "seconds": 1.657108600018546,
+          "eigensolver_counts": [
+            38,
+            0
+          ],
+          "smallest_retained_eigenvalue": 184.18318001942103,
+          "max_residual_norm": 7.64983350979878e-18,
+          "variance_excess": [
+            0.005133475324260273,
+            0.0072787228088527015,
+            0.009418418623111368,
+            1.2394249313055637e-05
+          ],
+          "variance_excess_bound": [
+            0.009050675703969386,
+            0.011198523579819663,
+            0.013340882656403895,
+            5.1518416390111834e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 16,
+          "seconds": 1.846042999997735,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 46.47928132990154,
+          "max_residual_norm": 7.263148321196114e-40,
+          "variance_excess": [
+            0.0015595420450545162,
+            0.001748186194948688,
+            0.0019204902642831357,
+            1.3705796654416052e-06
+          ],
+          "variance_excess_bound": [
+            0.00535440399864074,
+            0.005544978801282662,
+            0.005719215598798315,
+            3.980461602515149e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 24,
+          "seconds": 2.086918099957984,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 23.25466426858439,
+          "max_residual_norm": 5.77356608171418e-36,
+          "variance_excess": [
+            0.0004943997315464722,
+            0.00039878140317637506,
+            0.0002953470245043322,
+            3.4770973085560366e-07
+          ],
+          "variance_excess_bound": [
+            0.004192069785878511,
+            0.004096546910699893,
+            0.003993174481202957,
+            3.797391974199565e-05
+          ],
+          "bound_holds": true
+        },
+        {
+          "rank": 40,
+          "seconds": 2.456876300042495,
+          "eigensolver_counts": [
+            43,
+            0
+          ],
+          "smallest_retained_eigenvalue": 14.300774699034193,
+          "max_residual_norm": 8.649020653545317e-27,
+          "variance_excess": [
+            1.4190038033490282e-15,
+            -1.797173521111972e-15,
+            -5.117434254131581e-16,
+            6.249205796934887e-16
+          ],
+          "variance_excess_bound": [
+            0.003600844589659272,
+            0.0036008445896596043,
+            0.0036008445896599504,
+            3.667485520806333e-05
+          ],
+          "bound_holds": true
+        }
+      ]
+    }
+  ]
+}
