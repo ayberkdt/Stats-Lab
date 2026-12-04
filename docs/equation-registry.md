@@ -10464,8 +10464,10 @@ with the same declared classes merge by adding every count.
 
 - Domain: non-negative integers; the declared class names of the two counters
   must be equal.
-- Meaning: every call lands in exactly one count, so no failed sample is
-  omitted silently. Integer addition is exact, so the merge is exact and
+- Meaning: `c` is defined as the sum of the counts, so the identity holds by
+  construction and a call lands in exactly one count; `evaluate` counts every
+  call it starts, including one whose result cannot be recorded. No failed
+  sample is omitted silently. Integer addition is exact, so the merge is exact and
   independent of the order. The counts say how many calls failed; they do not
   say that dropping those samples is harmless for an estimate.
 - Code: `statistics.ModelCallCounter`.
@@ -10476,8 +10478,11 @@ with the same declared classes merge by adding every count.
 A double `x` is written as the text of `float.hex(x)` and read back by
 `float.fromhex`; the read value has the bits of `x`. A restored accumulator
 therefore continues as the saved one would. A state is refused unless every
-float is finite and canonical, the counts are non-negative integers, and the
-fields satisfy the relations that pushes and merges preserve: `M_2 >= 0`; with
+float is canonical (`"inf"`, `"-inf"` and `"nan"` are accepted only for the
+sums a push or merge can overflow), the counts are integers from 0 to `2**63`,
+zero fields are `+0.0`, and the
+fields satisfy the relations that pushes and merges preserve: `M_2 >= 0`,
+`M_4 >= 0` and `n M_4 >= M_2^2` (Cauchy-Schwarz); with
 extremes known, `min <= x_1 <= max` (`x_1` the first observation),
 `M_2 <= n (max - min)^2 / 4`, and the mean between the extremes up to rounding;
 for the co-moment matrix a non-negative diagonal, symmetry, and
@@ -10487,7 +10492,8 @@ rounding; for weighted sums `sum w^2 <= (sum w)^2` up to rounding; for the call
 counter the identity of [EQ-STAT-STREAM-011].
 
 - Domain: states written by `to_state` of this schema version; the rounding
-  slack is a relative `1e-6`.
+  slack is a relative `1e-6` plus an absolute `16 n 2**-1074` for subnormal
+  values.
 - Meaning: the checks catch a wrong type, version or shape and a state that no
   sequence of pushes and merges can produce, such as a negative count or a
   centred second moment below zero. They do not detect a state edited so that

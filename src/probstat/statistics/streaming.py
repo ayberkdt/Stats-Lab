@@ -355,6 +355,69 @@ def _read_excluded(reader: StateReader, name: str) -> NonFiniteCounts:
     )
 
 
+_SUBNORMAL_UNIT = 2.0**-1074
+_SQRT_SUBNORMAL_UNIT = math.sqrt(_SUBNORMAL_UNIT)
+
+
+def _rounding_floor(count: int) -> float:
+    """Return the absolute slack that subnormal rounding can add to a sum.
+
+    Every push or merge adds a few half-units of the spacing ``2**-1074`` of
+    the smallest doubles to a second moment or a co-moment, however small it
+    is, so a relational check of a state that holds such values needs this
+    absolute term besides its relative slack. The value ``16 n 2**-1074`` is
+    about four times the largest error a push or merge was observed to add
+    (about four units), per observation.
+
+    Args:
+        count: Number of observations behind the sums.
+
+    Returns:
+        ``16 * count * 2**-1074``.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return 16.0 * count * _SUBNORMAL_UNIT
+
+
+def _plus_zero(value: float) -> bool:
+    """Return whether a double is ``+0.0`` (not ``-0.0``).
+
+    A fresh or one-observation accumulator holds ``+0.0`` in its zero fields;
+    ``-0.0`` cannot come from pushes and merges.
+
+    Args:
+        value: A double.
+
+    Returns:
+        ``True`` for positive zero.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return value == 0.0 and math.copysign(1.0, value) > 0.0
+
+
+def _same(a: float, b: float) -> bool:
+    """Return whether two doubles are equal, two NaNs counting as equal.
+
+    Args:
+        a: First double.
+        b: Second double.
+
+    Returns:
+        ``True`` if ``a == b`` or both are NaN.
+
+    References:
+        [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
+
+    """
+    return a == b or (a != a and b != b)
+
+
 def _check_extreme_pair(
     reader: StateReader,
     count: int,
@@ -370,8 +433,10 @@ def _check_extreme_pair(
     The first observation ``shift`` lies between the extremes; one
     observation makes all three equal; the mean lies between them up to
     rounding; and the second central sum cannot exceed ``n (max - min)^2 / 4``
-    (Popoviciu's bound on a variance), with a relative slack of ``1e-6`` for
-    rounding.
+    (Popoviciu's bound on a variance). The slack is relative ``1e-6`` plus the
+    absolute floor of :func:`_rounding_floor`, which matters for subnormal
+    values. A mean or second sum that is not finite (an overflowed sum) is not
+    compared.
 
     Args:
         reader: Reader used to build the error.
@@ -410,14 +475,15 @@ def _check_extreme_pair(
             "minimum", f"and maximum must equal the single observation{where}"
         )
     spread = high - low
-    slack = 1e-6 * spread + 1e-15 * max(abs(low), abs(high))
+    floor = _rounding_floor(count)
+    slack = 1e-6 * spread + 1e-15 * max(abs(low), abs(high)) + floor
     location = shift + mean
-    if not low - slack <= location <= high + slack:
+    if math.isfinite(location) and not low - slack <= location <= high + slack:
         raise reader.refuse(
             "mean", f"{location!r} lies outside [minimum, maximum]{where}"
         )
     half = 0.5 * spread
-    if m2 > count * half * half * (1.0 + 1e-6):
+    if math.isfinite(m2) and m2 > count * half * half * (1.0 + 1e-6) + floor:
         raise reader.refuse(
             "m2", f"exceeds n (maximum - minimum)^2 / 4, which the data allow{where}"
         )
@@ -1086,8 +1152,12 @@ class RunningMoments:
                 pushes and merges (a negative count or second central sum, a
                 non-zero moment of an empty accumulator, a minimum above the
                 first observation or the maximum, a mean outside the extremes,
-                a second central sum above the bound the extremes allow,
-                exclusions under the policy ``"raise"``).
+                a second central sum above the bound the extremes allow, a
+                fourth central sum that is negative or below ``m2^2 / n``,
+                signed zeros, a count above ``2**63``, exclusions under the
+                policy ``"raise"``). ``"inf"``, ``"-inf"`` and ``"nan"`` are
+                accepted for ``mean``, ``m2``, ``m3`` and ``m4``, which pushes
+                and merges can overflow.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -1100,10 +1170,10 @@ class RunningMoments:
         policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
         count = reader.integer("count")
         shift = reader.real("shift")
-        mean = reader.real("mean")
-        m2 = reader.real("m2")
-        m3 = reader.real("m3")
-        m4 = reader.real("m4")
+        mean = reader.real("mean", allow_nonfinite=True)
+        m2 = reader.real("m2", allow_nonfinite=True)
+        m3 = reader.real("m3", allow_nonfinite=True)
+        m4 = reader.real("m4", allow_nonfinite=True)
         low = reader.maybe_real("minimum")
         high = reader.maybe_real("maximum")
         excluded = _read_excluded(reader, "excluded")
@@ -1122,15 +1192,30 @@ class RunningMoments:
                 ("m3", m3),
                 ("m4", m4),
             ):
-                if value != 0.0:
+                if not _plus_zero(value):
                     raise reader.refuse(
-                        name, f"must be 0.0 for an empty accumulator, got {value!r}"
+                        name, f"must be +0.0 for an empty accumulator, got {value!r}"
                     )
             if low is not None:
                 raise reader.refuse("minimum", "must be null for an empty accumulator")
         else:
             if m2 < 0.0:
                 raise reader.refuse("m2", f"must be non-negative, got {m2!r}")
+            floor = _rounding_floor(count)
+            if count > 1 and m4 < -floor:
+                raise reader.refuse("m4", f"must be non-negative, got {m4!r}")
+            if (
+                count > 1
+                and math.isfinite(m2)
+                and math.isfinite(m4)
+                and math.sqrt(max(count * m4, 0.0))
+                + 4.0 * count * _SQRT_SUBNORMAL_UNIT
+                + floor
+                < m2 * (1.0 - 1e-6)
+            ):
+                raise reader.refuse(
+                    "m4", f"must satisfy n m4 >= m2^2 (Cauchy-Schwarz), got {m4!r}"
+                )
             if count == 1:
                 for name, value in (
                     ("mean", mean),
@@ -1138,9 +1223,9 @@ class RunningMoments:
                     ("m3", m3),
                     ("m4", m4),
                 ):
-                    if value != 0.0:
+                    if not _plus_zero(value):
                         raise reader.refuse(
-                            name, f"must be 0.0 after one observation, got {value!r}"
+                            name, f"must be +0.0 after one observation, got {value!r}"
                         )
             if low is not None and high is not None:
                 _check_extreme_pair(reader, count, shift, mean, m2, low, high, "")
@@ -1485,7 +1570,10 @@ class WeightedRunningMoments:
                 pushes and merges (a negative count, weight total or weighted
                 sum of squares, non-zero moments with a zero weight total, a
                 weight total with no observation, a sum of squared weights
-                above the square of the total, exclusions under ``"raise"``).
+                above the square of the total, signed zeros, a count above
+                ``2**63``, exclusions under ``"raise"``). ``"inf"``, ``"-inf"``
+                and ``"nan"`` are accepted for the weight total, the sum of
+                squared weights, the mean and ``s``, which can overflow.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -1500,10 +1588,10 @@ class WeightedRunningMoments:
         policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
         count = reader.integer("count")
         shift = reader.real("shift")
-        weight = reader.real("total_weight")
-        weight_sq = reader.real("total_squared_weight")
-        mean = reader.real("mean")
-        s = reader.real("s")
+        weight = reader.real("total_weight", allow_nonfinite=True)
+        weight_sq = reader.real("total_squared_weight", allow_nonfinite=True)
+        mean = reader.real("mean", allow_nonfinite=True)
+        s = reader.real("s", allow_nonfinite=True)
         excluded = _read_excluded(reader, "excluded")
         if policy == "raise" and excluded.total:
             raise reader.refuse("excluded", "must be zero under the policy 'raise'")
@@ -1521,16 +1609,20 @@ class WeightedRunningMoments:
                 ("mean", mean),
                 ("s", s),
             ):
-                if value != 0.0:
+                if not _plus_zero(value):
                     raise reader.refuse(
-                        name, f"must be 0.0 when total_weight is 0.0, got {value!r}"
+                        name, f"must be +0.0 when total_weight is 0.0, got {value!r}"
                     )
         else:
             if count == 0:
                 raise reader.refuse(
                     "count", "must be positive when total_weight is positive"
                 )
-            if weight_sq > weight * weight * (1.0 + 1e-6):
+            if (
+                math.isfinite(weight)
+                and math.isfinite(weight_sq)
+                and weight_sq > weight * weight * (1.0 + 1e-6) + _rounding_floor(count)
+            ):
                 raise reader.refuse(
                     "total_squared_weight",
                     f"must not exceed total_weight squared, got {weight_sq!r}",
@@ -1987,7 +2079,16 @@ class RunningCovariance:
         c_jj = self._comoment[j][j]
         if c_ii <= 0.0 or c_jj <= 0.0:
             raise ValueError("correlation is undefined for zero variance")
-        value = self._comoment[i][j] / math.sqrt(c_ii * c_jj)
+        product = c_ii * c_jj
+        if 0.0 < product < math.inf:
+            root = math.sqrt(product)
+        else:
+            # The product underflowed to zero (ZeroDivisionError before) or
+            # overflowed to infinity (a correlation of 0 before); the product
+            # of the roots is exact in range. Where the product is a normal
+            # double the old expression is kept, so those results do not move.
+            root = math.sqrt(c_ii) * math.sqrt(c_jj)
+        value = self._comoment[i][j] / root
         return min(1.0, max(-1.0, value))
 
     def covariance_matrix(self, *, ddof: int = 0) -> tuple[tuple[float, ...], ...]:
@@ -2094,7 +2195,9 @@ class RunningCovariance:
                 lists of the wrong length, an asymmetric co-moment matrix, a
                 negative diagonal entry, a co-moment above the Cauchy-Schwarz
                 bound, non-zero moments of an empty accumulator, extremes that
-                contradict the first vector, the mean or the diagonal).
+                contradict the first vector, the mean or the diagonal, signed
+                zeros, a count above ``2**63``). ``"inf"``, ``"-inf"`` and
+                ``"nan"`` are accepted for ``mean`` and ``comoment``.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -2111,8 +2214,8 @@ class RunningCovariance:
         dimension = reader.integer("dimension", minimum=1)
         count = reader.integer("count")
         shift = reader.reals("shift", dimension)
-        mean = reader.reals("mean", dimension)
-        comoment = reader.matrix("comoment", dimension)
+        mean = reader.reals("mean", dimension, allow_nonfinite=True)
+        comoment = reader.matrix("comoment", dimension, allow_nonfinite=True)
         low = reader.maybe_reals("minimum", dimension)
         high = reader.maybe_reals("maximum", dimension)
         if (low is None) != (high is None):
@@ -2121,11 +2224,11 @@ class RunningCovariance:
                 "is null but the other extreme is not: both or neither",
             )
         if count == 0:
-            if any(v != 0.0 for v in shift + mean):
+            if not all(_plus_zero(v) for v in shift + mean):
                 raise reader.refuse(
-                    "shift", "and mean must be zero for an empty accumulator"
+                    "shift", "and mean must be +0.0 for an empty accumulator"
                 )
-            if any(v != 0.0 for row in comoment for v in row):
+            if not all(_plus_zero(v) for row in comoment for v in row):
                 raise reader.refuse("comoment", "must be zero for an empty accumulator")
             if low is not None:
                 raise reader.refuse("minimum", "must be null for an empty accumulator")
@@ -2139,22 +2242,27 @@ class RunningCovariance:
                     )
             for j in range(dimension):
                 for k in range(j + 1, dimension):
-                    if comoment[j][k] != comoment[k][j]:
+                    if not _same(comoment[j][k], comoment[k][j]):
                         raise reader.refuse(
                             "comoment",
                             f"must be symmetric: entries [{j}][{k}] and "
                             f"[{k}][{j}] differ",
                         )
                     bound = math.sqrt(comoment[j][j]) * math.sqrt(comoment[k][k])
-                    if abs(comoment[j][k]) > bound * (1.0 + 1e-6):
+                    if (
+                        math.isfinite(bound)
+                        and math.isfinite(comoment[j][k])
+                        and abs(comoment[j][k])
+                        > bound * (1.0 + 1e-6) + _rounding_floor(count)
+                    ):
                         raise reader.refuse(
                             "comoment",
                             f"entry [{j}][{k}] exceeds the Cauchy-Schwarz bound "
                             f"{bound!r}",
                         )
-            if count == 1 and (
-                any(v != 0.0 for v in mean)
-                or any(v != 0.0 for row in comoment for v in row)
+            if count == 1 and not (
+                all(_plus_zero(v) for v in mean)
+                and all(_plus_zero(v) for row in comoment for v in row)
             ):
                 raise reader.refuse(
                     "comoment", "and mean must be zero after one vector"

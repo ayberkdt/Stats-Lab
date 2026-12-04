@@ -35,6 +35,7 @@ from collections.abc import Mapping, Sequence
 
 __all__ = [
     "ACCUMULATOR_STATE_VERSION",
+    "MAX_STATE_COUNT",
     "AccumulatorStateError",
     "StateReader",
     "decode_float",
@@ -42,7 +43,10 @@ __all__ = [
 ]
 
 ACCUMULATOR_STATE_VERSION = 1
+#: Largest count a state may hold; a larger one is refused with the field name.
+MAX_STATE_COUNT = 2**63
 
+_NONFINITE_TEXTS = ("inf", "-inf", "nan")
 _HEX_FLOAT = re.compile(r"^-?0x[01]\.([0-9a-f]{13}|0)p[+-][0-9]+$")
 
 
@@ -75,21 +79,25 @@ def encode_float(value: float) -> str:
     return float(value).hex()
 
 
-def decode_float(text: object, *, name: str) -> float:
-    """Return the finite double that a canonical hexadecimal text names.
+def decode_float(text: object, *, name: str, allow_nonfinite: bool = False) -> float:
+    """Return the double that a canonical hexadecimal text names.
 
     Args:
         text: Text written by :func:`encode_float`.
         name: Field description for an error message.
+        allow_nonfinite: Also accept the texts ``"inf"``, ``"-inf"`` and
+            ``"nan"``, for the fields of a moment sum that pushes and merges
+            can overflow. A restored NaN is the default NaN: its sign and
+            payload bits are not preserved.
 
     Returns:
         The double, with the bits that were written.
 
     Raises:
         AccumulatorStateError: If ``text`` is not a string, is not the
-            canonical text of a finite double (a decimal string, an
-            abbreviated hexadecimal string, ``"nan"``, ``"inf"``), or does not
-            read back to itself.
+            canonical text of a double (a decimal string, an abbreviated
+            hexadecimal string, and ``"nan"`` or ``"inf"`` unless
+            ``allow_nonfinite``), or does not read back to itself.
 
     References:
         [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
@@ -99,6 +107,8 @@ def decode_float(text: object, *, name: str) -> float:
         raise AccumulatorStateError(
             f"{name} must be a hexadecimal float string, got {type(text).__name__}"
         )
+    if allow_nonfinite and text in _NONFINITE_TEXTS:
+        return float(text)
     if _HEX_FLOAT.fullmatch(text) is None:
         raise AccumulatorStateError(
             f"{name} must be a finite hexadecimal float string such as "
@@ -212,7 +222,7 @@ class StateReader:
         return AccumulatorStateError(f"{self._path}[{name!r}] {message}")
 
     def integer(self, name: str, *, minimum: int = 0) -> int:
-        """Return an integer field that is at least ``minimum``.
+        """Return an integer field between ``minimum`` and ``2**63``.
 
         Args:
             name: Field name.
@@ -223,7 +233,9 @@ class StateReader:
 
         Raises:
             AccumulatorStateError: If the field is not an ``int`` (a boolean
-                is not) or is below ``minimum``.
+                is not), is below ``minimum`` or above ``MAX_STATE_COUNT``
+                (``2**63``; a larger count cannot come from pushes and would
+                overflow later arithmetic).
 
         References:
             [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
@@ -236,6 +248,10 @@ class StateReader:
             )
         if value < minimum:
             raise self.refuse(name, f"must be at least {minimum}, got {value}")
+        if value > MAX_STATE_COUNT:
+            raise self.refuse(
+                name, f"must be at most 2**63 = {MAX_STATE_COUNT}, got {value}"
+            )
         return value
 
     def text(self, name: str, choices: Sequence[str]) -> str:
@@ -260,11 +276,12 @@ class StateReader:
             raise self.refuse(name, f"must be one of {list(choices)}, got {value!r}")
         return value
 
-    def real(self, name: str) -> float:
+    def real(self, name: str, *, allow_nonfinite: bool = False) -> float:
         """Return a finite double field written by :func:`encode_float`.
 
         Args:
             name: Field name.
+            allow_nonfinite: Also accept ``"inf"``, ``"-inf"`` and ``"nan"``.
 
         Returns:
             The double.
@@ -277,7 +294,11 @@ class StateReader:
             [EQ-STAT-STREAM-012]. No mathematical equation is evaluated.
 
         """
-        return decode_float(self._state[name], name=f"{self._path}[{name!r}]")
+        return decode_float(
+            self._state[name],
+            name=f"{self._path}[{name!r}]",
+            allow_nonfinite=allow_nonfinite,
+        )
 
     def maybe_real(self, name: str) -> float | None:
         """Return a finite double field, or ``None`` if the field is ``null``.
@@ -325,12 +346,15 @@ class StateReader:
             raise self.refuse(name, f"must have {length} entries, got {len(value)}")
         return list(value)
 
-    def reals(self, name: str, length: int) -> list[float]:
+    def reals(
+        self, name: str, length: int, *, allow_nonfinite: bool = False
+    ) -> list[float]:
         """Return a list field of finite doubles of an exact length.
 
         Args:
             name: Field name.
             length: Required length.
+            allow_nonfinite: Also accept ``"inf"``, ``"-inf"`` and ``"nan"``.
 
         Returns:
             The doubles.
@@ -344,7 +368,11 @@ class StateReader:
 
         """
         return [
-            decode_float(item, name=f"{self._path}[{name!r}][{index}]")
+            decode_float(
+                item,
+                name=f"{self._path}[{name!r}][{index}]",
+                allow_nonfinite=allow_nonfinite,
+            )
             for index, item in enumerate(self.items(name, length))
         ]
 
@@ -370,12 +398,15 @@ class StateReader:
             return None
         return self.reals(name, length)
 
-    def matrix(self, name: str, size: int) -> list[list[float]]:
+    def matrix(
+        self, name: str, size: int, *, allow_nonfinite: bool = False
+    ) -> list[list[float]]:
         """Return a square list-of-lists field of finite doubles.
 
         Args:
             name: Field name.
             size: Number of rows and of columns.
+            allow_nonfinite: Also accept ``"inf"``, ``"-inf"`` and ``"nan"``.
 
         Returns:
             The rows.
@@ -400,7 +431,11 @@ class StateReader:
                 )
             rows.append(
                 [
-                    decode_float(item, name=f"{self._path}[{name!r}][{i}][{j}]")
+                    decode_float(
+                        item,
+                        name=f"{self._path}[{name!r}][{i}][{j}]",
+                        allow_nonfinite=allow_nonfinite,
+                    )
                     for j, item in enumerate(row)
                 ]
             )

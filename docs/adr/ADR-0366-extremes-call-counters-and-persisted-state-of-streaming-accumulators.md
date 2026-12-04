@@ -71,10 +71,12 @@ used as consistency checks and are classical, not read.
      `__setstate__`), all moments are bit-identical, `extremes_known` is false,
      `minimum` and `maximum` raise `ValueError` saying the extremes are
      unknown, they stay unknown after later pushes, and a merge with such an
-     accumulator is unknown too (unless the other operand is empty). The
+     accumulator is unknown too (unless the unknown operand is empty). The
      values are never guessed.
-3. **`ModelCallCounter`** (new module `statistics/model_calls.py`). Every call
-   is recorded in exactly one class: success (finite real result), failure of
+3. **`ModelCallCounter`** (new module `statistics/model_calls.py`). `calls` is
+   defined as the sum of the class counts, so the identity below holds by
+   construction (the counter has no separate call total to drift). A call
+   lands in exactly one class: success (finite real result), failure of
    a declared class, failure of the reserved class `"undeclared"`, or
    non-finite result (counted by kind in the existing `NonFiniteCounts`), so
    `calls = successes + failures + non-finite` always holds
@@ -83,9 +85,13 @@ used as consistency checks and are classical, not read.
    nothing. `evaluate(model, *args, catch=..., **kwargs)` runs a model:
    an exception of a class in `catch` (whose names must be declared) is counted
    under that name and `None` is returned; any other `Exception`, and a result
-   that is not a real number, is counted as `"undeclared"` and raised again, so
-   a call is counted even if the caller swallows the error; `BaseException`
-   (`KeyboardInterrupt`) is neither counted nor caught. `merge` adds every
+   that is not a real number (including an integer too large for a double,
+   whose `record` raises `OverflowError`) is counted as `"undeclared"` and
+   raised again, so a call is counted even if the caller swallows the error.
+   A `BaseException` (`KeyboardInterrupt`) is also counted as `"undeclared"`
+   and raised again, never caught: a model that was started is a call, and an
+   interrupted one produced no sample. `catch` is read once, so a generator
+   works; a single class instead of a tuple raises `TypeError` before the call. `merge` adds every
    count (Python integers, exact) and refuses counters with different
    declared classes. `require_all_succeeded` raises if anything failed. The
    counter does not decide whether dropping the failed samples is harmless
@@ -105,12 +111,19 @@ used as consistency checks and are classical, not read.
    the type tag, the version, the exact key set and one field type at a
    time, and names the field in the message (`state['count'] must be at least
    0, got -1`). The accumulators then check the internal consistency
-   (EQ-STAT-STREAM-012): counts non-negative; every float finite (a state in
-   which a sum overflowed is written but refused on restore); an empty
-   accumulator has zero moments and no extremes; `M_2 >= 0`; one observation
+   (EQ-STAT-STREAM-012): counts non-negative and at most `2**63` (a larger
+   integer is refused with the field named); floats that a push or merge can
+   overflow (`mean`, `m2`, `m3`, `m4`, the weight sums, co-moments) may be
+   `"inf"`, `"-inf"` or `"nan"` (the texts `float()` reads), because
+   `RunningMoments([1e80, -1e80, 3.0])` is a reachable state whose fourth sum
+   is infinite and a `run_blocks` combine must restore it; `count`, `shift`
+   and the extremes stay finite; zero fields must be `+0.0` (a `-0.0` cannot
+   come from pushes and merges); `m4 >= 0` and `n m4 >= m2^2` (from
+   `(sum d^2)^2 <= n sum d^4`, Cauchy-Schwarz; checked for `n > 1` and finite
+   sums); an empty accumulator has zero moments and no extremes; `M_2 >= 0`; one observation
    has zero moments and equal extremes; with extremes known, `min <= x_1 <=
    max`, the mean between the extremes and `M_2 <= n (max - min)^2 / 4` (the
-   last two with a relative slack `1e-6`); covariance: exact symmetry,
+   last two with the slack below); covariance: exact symmetry,
    non-negative diagonal, `|C_jk| <= sqrt(C_jj C_kk)` (slack `1e-6`);
    weighted sums: non-negative sums, zero moments with zero weight total, a
    positive weight total needs a positive count, `sum w^2 <= (sum w)^2`
@@ -125,8 +138,8 @@ used as consistency checks and are classical, not read.
 5. **Resume through the executor.** No change to `run_blocks` was needed. A
    block task returns `{"moments": acc.to_state(), "calls": counter.to_state()}`;
    a `combine` function restores two results, merges and saves them. The test
-   cancels a run after three blocks (serial and thread executors, then a
-   two-worker spawn process pool), resumes it from the checkpoint file, and
+   cancels a run after at least three finished blocks (serial and thread
+   executors) or at least two (a two-worker spawn process pool), resumes it from the checkpoint file, and
    compares the results and the reduced total with an uninterrupted run
    bit for bit, and the total with a `merge_tree` over the restored block
    states.
@@ -138,7 +151,7 @@ used as consistency checks and are classical, not read.
    `RunningCovariance` (dimension 3), `ExceedanceCounter`, hashing counts,
    means, `M_2`, `M_3`, `M_4`, variances, kurtosis, standard errors,
    covariance and correlation matrices and `repr` strings, has the same
-   SHA-256 under the base module (loaded from `git show fc630761`) and
+   SHA-256 under the base module (the base module extracted from commit `fc630761`; the digest is a frozen constant computed once with it) and
    under the changed module. The battery uses only addition, subtraction,
    multiplication, division and square roots, `random()` data and `ldexp`, so
    it does not depend on the C library, and `math.fsum` instead of `sum`
@@ -171,11 +184,17 @@ used as consistency checks and are classical, not read.
   state; vector-valued model results in `ModelCallCounter` (scalar results
   only); merging counters with different declared failure classes (refused,
   not mapped).
-- The `1e-6` slack of the relational checks is chosen above the rounding of
-  `n` additions for `n` up to about `1e9` (relative `n * 1.1e-16`); an
+- The slack of the relational checks is a relative `1e-6` plus an absolute
+  `16 n 2**-1074`. The relative part is chosen above the rounding of `n`
+  additions for `n` up to about `1e9` (relative `n * 1.1e-16`); an
   accumulator that consumed far more values than that could in principle be
-  refused on restore. No such state was observed in the random search of the
-  tests.
+  refused on restore. The absolute part covers underflow: with values near
+  `2**-1074` every push or merge adds a few units of the spacing of the
+  smallest doubles to a second moment or co-moment, which a purely relative
+  bound cannot absorb (the review found two states of the class itself,
+  at the scale `1e-160`, that the first version refused). The factor 16 is
+  about four times the largest per-observation error seen in the random
+  search over magnitudes `2**-1074` to `2**1000`.
 
 ## Verification evidence
 
@@ -204,7 +223,7 @@ stated, `PYTHONPATH="src;tests"`.
   `accumulator_state.py`, `model_calls.py`, `streaming.py`, `log_weights.py`:
   no issues in 4 source files.
 - Bit-identity against the base: the battery of the test hashes to
-  `a2a282b3...8c33d` under the module of `fc630761` (loaded from `git show`)
+  `a2a282b3...8c33d` under the module of `fc630761` (extracted from that commit)
   and under the changed module, in Python 3.12.1; under 3.11.15 the base module
   gives the same digest.
 - What the tests assert. Merge identities: 5 datasets (a `1e9` offset, `1e-12`
@@ -237,7 +256,9 @@ stated, `PYTHONPATH="src;tests"`.
   thread runs cancelled after at least three blocks and resumed, and a
   two-worker spawn pool cancelled and resumed, each equal to an uninterrupted
   run (results and reduced states) bit for bit.
-- Mutations installed in memory and caught by the new tests (control clean): a
+- Mutations installed in memory and caught by the new tests (control clean;
+  the failure counts depend on the runner, here `unittest` run from standard
+  input, and are not a property of the tests): a
   `min` that ignores the sign of zero (2 failures), the extreme-consistency
   checks turned off (3 failures), a merge that drops the other operand's
   minimum (143 failures and subtests), a `repr` instead of hexadecimal encoding
@@ -246,9 +267,34 @@ stated, `PYTHONPATH="src;tests"`.
   re-import; that failure is an artifact of the harness, not of the mutation.
 - Cost of the extremes, `RunningMoments.push` and `RunningCovariance(3).push`,
   median of 7 repeats over 300000 and 100000 observations
-  (`.claude/tmp/eng/e26w/push_cost.py`, two runs, a busy Windows machine): base
+  (a timing script of the work package, two runs, a busy Windows machine): base
   2360 and 2595 ns per observation for moments, current 2792 and 2446 ns;
   covariance base 9929 and 8889 ns, current 10569 and 10308 ns. The
   difference is of the size of the run-to-run noise (about 15 percent); no
   speed claim is made beyond "a few hundred nanoseconds at most".
-- Defects found in existing code: none.
+- Defects found in existing code: one (review finding P1).
+  `RunningCovariance.correlation` computed `c_ij / sqrt(c_ii * c_jj)`; when
+  both variances are tiny the product underflows to zero and the method
+  raised `ZeroDivisionError` (base `fc630761`, for example three points at
+  the `1e-160` scale), and when it overflows the root is infinite and the
+  correlation silently became 0. Fix: where the product is not a normal
+  positive double the roots are multiplied, `sqrt(c_ii) * sqrt(c_jj)`; where
+  it is, the old expression is kept, so those results are bit-identical
+  (a test compares 200 random matrices with the old expression bit for bit).
+  The regression test fails on the base module (`ZeroDivisionError`).
+
+## Review fixes
+
+An independent review (verdict: accept with fixes) found, and this follow-up
+changes: D1 absolute slack for subnormal values in the Popoviciu and
+Cauchy-Schwarz checks (reproducers restored; random search); D2 non-finite
+texts accepted where pushes and merges can overflow, and the rationale of the
+hexadecimal reader corrected; D3 `m4 >= 0` and `n m4 >= m2^2`; D4 `evaluate`
+counts a call whose `record` raises, and a `BaseException`; D5 counts above
+`2**63` refused with the field named; D6 signed zeros refused; P1 above.
+Text: the call identity holds by construction; the extremes of a merge with an
+unknown operand; the slack rationale; the local path removed. Tests added:
+tiny values, overflowed sums through `run_blocks`, m4, counts, signed zeros,
+`evaluate`, generator `catch`, correlation, resume for all six state types and
+a partition check (resumed and computed blocks are disjoint and make up
+`range(N)`) in the process-pool test.

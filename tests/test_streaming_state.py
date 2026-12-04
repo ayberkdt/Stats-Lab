@@ -613,8 +613,8 @@ class MomentStateTests(_StateCase):
             ("text count", put("count", "25"), ("'count'",)),
             ("decimal float text", put("m2", "1.5"), ("'m2'", "hexadecimal")),
             ("float number", put("mean", 1.5), ("'mean'", "hexadecimal")),
-            ("nan text", put("m3", "nan"), ("'m3'",)),
-            ("inf text", put("m4", "inf"), ("'m4'",)),
+            ("nan text", put("shift", "nan"), ("'shift'",)),
+            ("inf text", put("count", "inf"), ("'count'",)),
             ("upper-case hex", put("mean", "0X1.8P+1"), ("'mean'",)),
             ("short hex", put("mean", "0x1p+1"), ("'mean'",)),
             ("negative m2", put("m2", _hx(-1.0)), ("'m2'", "non-negative")),
@@ -646,7 +646,11 @@ class MomentStateTests(_StateCase):
                 ("'maximum'", "first observation"),
             ),
             ("mean outside", put("mean", _hx(1000.0)), ("'mean'", "outside")),
-            ("m2 above bound", put("m2", _hx(1e6)), ("'m2'", "allow")),
+            (
+                "m2 above bound",
+                lambda s: s.update(m2=_hx(1e6), m4=_hx(1e12)),
+                ("'m2'", "allow"),
+            ),
             (
                 "nonzero state with count 0",
                 lambda s: s.update(count=0),
@@ -990,12 +994,13 @@ class OtherStateTests(_StateCase):
                 back = type(acc).from_state(_roundtrip(acc.to_state()))
                 self.assertEqual(back.to_state(), acc.to_state(), (trial, type(acc)))
 
-    def test_overflowed_states_are_written_but_not_restored(self) -> None:
-        """A sum that overflowed to infinity is refused on restore, by field."""
+    def test_overflowed_states_are_written_and_restored(self) -> None:
+        """A sum that overflowed to infinity restores as inf (review fix D2)."""
         acc = RunningMoments([1e300, -1e300, 5.0])
         state = acc.to_state()
         self.assertEqual(state["m2"], "inf")
-        self.assert_refused(RunningMoments, _roundtrip(state), "'m2'", "finite")
+        back = RunningMoments.from_state(_roundtrip(state))
+        self.assertEqual(back.to_state(), state)
         wide = RunningMoments([1e60, -1e60, 5.0])
         self.assertEqual(
             RunningMoments.from_state(_roundtrip(wide.to_state())).to_state(),
@@ -1126,7 +1131,7 @@ class ModelCallCounterTests(_StateCase):
         with self.assertRaises(TypeError):
             counter.evaluate(lambda: "text")
         self.assertEqual(counter.failure_counts["undeclared"], 2)
-        # A BaseException is not counted.
+        # A BaseException ends the call: counted as undeclared, raised again.
         calls_before = counter.calls
 
         def interrupt() -> float:
@@ -1135,7 +1140,8 @@ class ModelCallCounterTests(_StateCase):
 
         with self.assertRaises(KeyboardInterrupt):
             counter.evaluate(interrupt, catch=catch)
-        self.assertEqual(counter.calls, calls_before)
+        self.assertEqual(counter.calls, calls_before + 1)
+        self.assertEqual(counter.failure_counts["undeclared"], 3)
 
     def test_refusals(self) -> None:
         """Bad declarations, undeclared classes and mismatched merges raise."""
@@ -1334,7 +1340,358 @@ class ExecutorResumeTests(unittest.TestCase):
                 )
             run = self._run(path, executor="process", workers=2)
             self.assertGreater(len(run.resumed), 0)
+            self.assertEqual(sorted(run.resumed + run.computed), list(range(self.N)))
+            self.assertEqual(set(run.resumed) & set(run.computed), set())
             self._check_totals(run, reference)
+
+
+def _tree_merge(items: list[Any], rng: random.Random) -> Any:
+    """Merge accumulators in a random binary tree of adjacent items."""
+    return _tree(items, rng)
+
+
+class ReviewFixTests(_StateCase):
+    """Small magnitudes, overflowed sums, m4, counts, signed zeros, call loss."""
+
+    def test_reviewer_reproducers_at_subnormal_scale_restore(self) -> None:
+        """Two states that the class wrote at 1e-160 scale are accepted."""
+        moments = RunningMoments(
+            [
+                1.356623905936926e-163,
+                6.0553156302384505e-162,
+                6.0553156302384505e-162,
+                1.356623905936926e-163,
+            ]
+        )
+        back = RunningMoments.from_state(_roundtrip(moments.to_state()))
+        self.assertEqual(back.to_state(), moments.to_state())
+        cov = RunningCovariance(2)
+        cov.extend(
+            [
+                (1.2070693816273626e-160, 2.4141387632547252e-160),
+                (9.028458054159237e-161, 1.8056916108318474e-160),
+                (6.882482432658657e-162, 1.3764964865317313e-161),
+            ]
+        )
+        again = RunningCovariance.from_state(_roundtrip(cov.to_state()))
+        self.assertEqual(again.to_state(), cov.to_state())
+
+    def test_random_search_over_all_magnitudes_never_refuses_a_written_state(
+        self,
+    ) -> None:
+        """States of pushes and merges, 2**-1074 to 2**1000, all restore."""
+        rng = random.Random(2612)
+        for trial in range(1500):
+            n = rng.choice([1, 2, 3, 4, 6, 12])
+            e = rng.choice([-1074, -1060, -560, -540, -300, -100, 0, 100, 300, 1000])
+
+            def draw(e: int = e) -> float:
+                """Return a signed value near 2**e."""
+                return rng.choice([-1, 1]) * math.ldexp(
+                    rng.random(), e + rng.randint(-8, 8)
+                )
+
+            xs = [draw() for _ in range(n)]
+            if trial % 7 == 0:
+                xs = [rng.choice([0.0, -0.0, xs[0]]) for _ in xs]
+            ranges = _blocks(rng, n, rng.randint(1, 4))
+            rows = [(x, 2.0 * x, draw()) for x in xs]
+            ws = [abs(draw()) if rng.random() < 0.8 else 0.0 for _ in xs]
+            groups: list[tuple[Any, list[Any]]] = [
+                (
+                    RunningMoments,
+                    [RunningMoments(xs[a:b]) for a, b in ranges],
+                ),
+                (
+                    RunningMoments,
+                    [RunningMoments(xs[a:b], nonfinite="count") for a, b in ranges],
+                ),
+                (
+                    WeightedRunningMoments,
+                    [
+                        WeightedRunningMoments(list(zip(xs[a:b], ws[a:b], strict=True)))
+                        for a, b in ranges
+                    ],
+                ),
+            ]
+            covs = []
+            for a, b in ranges:
+                c = RunningCovariance(3)
+                c.extend(rows[a:b])
+                covs.append(c)
+            groups.append((RunningCovariance, covs))
+            for cls, accs in groups:
+                acc = _tree(accs, rng)
+                back = cls.from_state(_roundtrip(acc.to_state()))
+                self.assertEqual(back.to_state(), acc.to_state(), (trial, cls))
+
+    def test_overflowed_sums_restore_and_a_combine_through_run_blocks_works(
+        self,
+    ) -> None:
+        """Inf and nan texts round-trip; a state-restoring combine survives them."""
+        for data in ([1e80, -1e80, 3.0], [1e100, 2e100], [1e300, -1e300, 5.0]):
+            acc = RunningMoments(data)
+            back = RunningMoments.from_state(_roundtrip(acc.to_state()))
+            self.assertEqual(back.to_state(), acc.to_state())
+        acc = RunningMoments([1e80, -1e80, 3.0])
+        self.assertEqual(acc.to_state()["m4"], "inf")
+        self.assertEqual(
+            acc.variance(), RunningMoments.from_state(acc.to_state()).variance()
+        )
+        weighted = WeightedRunningMoments([(1.0, 1e200), (2.0, 1e200)])
+        self.assertEqual(weighted.to_state()["total_squared_weight"], "inf")
+        back_w = WeightedRunningMoments.from_state(_roundtrip(weighted.to_state()))
+        self.assertEqual(back_w.to_state(), weighted.to_state())
+        cov = RunningCovariance(2)
+        cov.extend([(1e200, 1e200), (-1e200, -1e200), (3e200, 2e200)])
+        back_c = RunningCovariance.from_state(_roundtrip(cov.to_state()))
+        self.assertEqual(back_c.to_state(), cov.to_state())
+        # Fields that cannot be non-finite still refuse the texts.
+        good = RunningMoments([1.0, 2.0]).to_state()
+        for field in ("shift", "minimum", "maximum"):
+            for text in ("inf", "-inf", "nan"):
+                self.assert_refused(RunningMoments, {**good, field: text}, f"'{field}'")
+        self.assert_refused(RunningMoments, {**good, "count": "inf"}, "'count'")
+        self.assert_refused(RunningMoments, {**good, "m2": "-inf"}, "'m2'")
+        self.assert_refused(
+            RunningMoments, {**good, "m4": "-inf"}, "'m4'", "non-negative"
+        )
+        # A run whose block states overflow, through a state-restoring combine.
+        run = run_blocks(
+            tasks.overflow_block, 6, root_seed=5, combine=tasks.combine_overflow
+        )
+        self.assertIn(run.reduced["moments"]["m4"], ("inf", "nan"))
+        self.assertIn(run.reduced["weighted"]["total_squared_weight"], ("inf", "nan"))
+        blocks = [RunningMoments.from_state(r["moments"]) for r in run.results]
+        self.assertEqual(
+            merge_tree(blocks, RunningMoments.merge).to_state(),
+            run.reduced["moments"],
+        )
+
+    def test_fourth_sum_is_checked(self) -> None:
+        """m4 below zero or below m2^2 / n is refused; the equality case is not."""
+        good = RunningMoments([1.0, -1.0, 1.0, -1.0, 0.5]).to_state()
+        self.assert_refused(
+            RunningMoments, {**good, "m4": (-5.0).hex()}, "'m4'", "non-negative"
+        )
+        self.assert_refused(
+            RunningMoments, {**good, "m4": (1e-3).hex()}, "'m4'", "Cauchy-Schwarz"
+        )
+        two_point = RunningMoments([1.0, -1.0, 1.0, -1.0])
+        self.assertEqual(two_point.to_state()["m4"], (4.0).hex())
+        RunningMoments.from_state(two_point.to_state())
+        rng = random.Random(41)
+        for _ in range(400):
+            n = rng.randint(2, 30)
+            xs = [
+                rng.choice([0.0, 1e9, -3e5])
+                + rng.choice([1.0, 1e-8, 1e8]) * rng.random()
+                for _ in range(n)
+            ]
+            if rng.random() < 0.3:
+                xs = [rng.choice([-1.0, 1.0]) for _ in range(n)]
+            acc = RunningMoments(xs)
+            self.assertEqual(
+                RunningMoments.from_state(acc.to_state()).to_state(), acc.to_state()
+            )
+
+    def test_counts_are_bounded_and_named(self) -> None:
+        """A huge count is an AccumulatorStateError that names the field."""
+        for state in (
+            RunningMoments([1.0, 2.0]).to_state(),
+            _without_extremes(RunningMoments([1.0, 2.0]).to_state()),
+        ):
+            self.assert_refused(
+                RunningMoments, {**state, "count": 10**400}, "'count'", "2**63"
+            )
+            self.assert_refused(
+                RunningMoments, {**state, "count": 2**63 + 1}, "'count'"
+            )
+        counter = ModelCallCounter(("A",)).to_state()
+        self.assert_refused(
+            ModelCallCounter,
+            {**counter, "successes": 10**30, "calls": 10**30},
+            "2**63",
+        )
+        self.assert_refused(
+            ExceedanceCounter,
+            {**ExceedanceCounter().to_state(), "trials": 10**400, "events": 0},
+            "'trials'",
+        )
+
+    def test_signed_zero_states_are_refused(self) -> None:
+        """-0.0 where only +0.0 can occur is refused, with the field named."""
+        neg = "-0x0.0p+0"
+        empty = RunningMoments().to_state()
+        for field in ("shift", "mean", "m2", "m3", "m4"):
+            self.assert_refused(RunningMoments, {**empty, field: neg}, f"'{field}'")
+        one = RunningMoments([2.5]).to_state()
+        for field in ("mean", "m2", "m3", "m4"):
+            self.assert_refused(RunningMoments, {**one, field: neg}, f"'{field}'")
+        weighted = WeightedRunningMoments().to_state()
+        for field in ("shift", "total_weight", "mean", "s", "total_squared_weight"):
+            state = {**weighted, field: neg}
+            if field == "total_weight":
+                continue  # a -0.0 total weight is the same as zero weight
+            self.assert_refused(WeightedRunningMoments, state, f"'{field}'")
+        cov = RunningCovariance(2).to_state()
+        self.assert_refused(
+            RunningCovariance, {**cov, "mean": [neg, "0x0.0p+0"]}, "'shift'"
+        )
+        logw = LogWeightAccumulator().to_state()
+        self.assert_refused(LogWeightAccumulator, {**logw, "shift": neg}, "'shift'")
+        # Signed zeros that pushes do produce stay accepted.
+        for data in ([-0.0], [0.0, -0.0, -0.0], [-0.0, 0.0]):
+            acc = RunningMoments(data)
+            self.assertEqual(
+                RunningMoments.from_state(acc.to_state()).to_state(), acc.to_state()
+            )
+
+    def test_evaluate_counts_a_result_that_cannot_be_recorded(self) -> None:
+        """An unconvertible integer result is counted as undeclared, then raised."""
+        counter = ModelCallCounter(("ValueError",))
+        with self.assertRaises(OverflowError):
+            counter.evaluate(lambda: 10**400)
+        with self.assertRaises(OverflowError):
+            counter.evaluate(lambda: Fraction(10**400, 3))
+        self.assertEqual(counter.calls, 2)
+        self.assertEqual(counter.failure_counts["undeclared"], 2)
+        with self.assertRaises(TypeError):
+            counter.evaluate(lambda: None)
+        self.assertEqual(counter.calls, 3)
+
+        class Stop(BaseException):
+            """A BaseException that is not an Exception."""
+
+        def stop() -> float:
+            """Raise it."""
+            raise Stop
+
+        with self.assertRaises(Stop):
+            counter.evaluate(stop, catch=(ValueError,))
+        self.assertEqual(counter.calls, 4)
+        self.assertEqual(counter.failure_counts["undeclared"], 4)
+        with self.assertRaises(ValueError):
+            counter.require_all_succeeded()
+
+    def test_catch_may_be_a_generator_but_not_a_single_class(self) -> None:
+        """The classes are read once; a bare class is refused before the call."""
+        counter = ModelCallCounter(("ValueError", "KeyError"))
+
+        def fail() -> float:
+            """Raise a declared failure."""
+            raise KeyError("k")
+
+        generator = (c for c in (ValueError, KeyError))
+        self.assertIsNone(counter.evaluate(fail, catch=generator))
+        self.assertEqual(counter.failure_counts["KeyError"], 1)
+        self.assertEqual(counter.failure_counts["undeclared"], 0)
+        calls: list[int] = []
+
+        def noted() -> float:
+            """Record that the model ran."""
+            calls.append(1)
+            return 1.0
+
+        with self.assertRaises(TypeError):
+            counter.evaluate(noted, catch=ValueError)  # type: ignore[arg-type]
+        self.assertEqual(calls, [])
+        self.assertEqual(counter.calls, 1)
+
+    def test_correlation_survives_underflow_and_overflow_of_the_product(self) -> None:
+        """The roots are multiplied only where the product leaves the range."""
+        cov = RunningCovariance(2)
+        cov.extend(
+            [
+                (1.2070693816273626e-160, 2.4141387632547252e-160),
+                (9.028458054159237e-161, 1.8056916108318474e-160),
+                (6.882482432658657e-162, 1.3764964865317313e-161),
+            ]
+        )
+        for matrix in (cov.correlation_matrix(), cov.correlation_matrix()):
+            self.assertLess(abs(matrix[0][1] - 1.0), 1e-12)
+        self.assertLess(abs(cov.correlation() - 1.0), 1e-12)
+        big = RunningCovariance(2)
+        big.extend([(1e80, 2e80), (-1e80, -2e80), (3e80, 6e80)])
+        self.assertLess(abs(big.correlation() - 1.0), 1e-12)
+        # Where the product is an ordinary double the old expression is used.
+        rng = random.Random(42)
+        for _ in range(200):
+            c = RunningCovariance(3)
+            c.extend(
+                [
+                    tuple(rng.choice([1e-3, 1.0, 1e6]) * rng.random() for _ in range(3))
+                    for _ in range(rng.randint(2, 20))
+                ]
+            )
+            m = c._comoment
+            for i in range(3):
+                for j in range(3):
+                    if i == j or m[i][i] <= 0.0 or m[j][j] <= 0.0:
+                        continue
+                    old = min(1.0, max(-1.0, m[i][j] / math.sqrt(m[i][i] * m[j][j])))
+                    self.assertEqual(c.correlation(i, j).hex(), old.hex())
+
+
+class ResumeEveryStateTests(unittest.TestCase):
+    """Cancel and resume with all six state types."""
+
+    N = 7
+    ROOT = 2027
+
+    def _run(self, path: Path, **kw: Any) -> Any:
+        """Run the six-state task with a checkpoint."""
+        return run_blocks(
+            tasks.all_states_block,
+            self.N,
+            root_seed=self.ROOT,
+            combine=tasks.combine_all,
+            checkpoint=path,
+            config_digest="e26-six",
+            block_size=tasks.BLOCK,
+            n_samples=self.N * tasks.BLOCK,
+            **kw,
+        )
+
+    def test_every_state_type_resumes_bit_identically(self) -> None:
+        """Serial and thread runs, cancelled and resumed, equal a full run."""
+        reference = run_blocks(
+            tasks.all_states_block,
+            self.N,
+            root_seed=self.ROOT,
+            combine=tasks.combine_all,
+        )
+        self.assertEqual(
+            set(reference.reduced),
+            {"moments", "covariance", "weighted", "exceed", "logw", "calls"},
+        )
+        for executor in ("serial", "thread"):
+            with self.subTest(executor=executor), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "run.json"
+                with self.assertRaises(BlockRunCancelled) as ctx:
+                    self._run(
+                        path,
+                        executor=executor,
+                        workers=1,
+                        cancel=lambda p=path: (
+                            p.exists() and len(checkpoint_status(p).finished) >= 3
+                        ),
+                    )
+                done = ctx.exception.finished
+                run = self._run(path, executor=executor, workers=1)
+                self.assertEqual(run.resumed, done)
+                self.assertEqual(
+                    sorted(run.resumed + run.computed), list(range(self.N))
+                )
+                self.assertEqual(run.results, reference.results)
+                self.assertEqual(run.reduced, reference.reduced)
+                total = tasks._ALL["moments"].from_state(run.reduced["moments"])
+                self.assertEqual(
+                    total.count
+                    + total.nonfinite_counts.total
+                    + tasks._ALL["calls"].from_state(run.reduced["calls"]).failures,
+                    self.N * tasks.BLOCK,
+                )
 
 
 if __name__ == "__main__":

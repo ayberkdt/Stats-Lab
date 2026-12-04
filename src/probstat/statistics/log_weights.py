@@ -36,6 +36,7 @@ from .streaming import (
     NonFiniteCounts,
     _check_policy,
     _excluded_state,
+    _plus_zero,
     _read_excluded,
     _real_or_nonfinite,
 )
@@ -555,9 +556,9 @@ class LogWeightAccumulator:
                 ("shifted_sum", s1),
                 ("shifted_sum_squares", s2),
             ):
-                if value != 0.0:
+                if not _plus_zero(value):
                     raise reader.refuse(
-                        name, f"must be 0.0 with no positive weight, got {value!r}"
+                        name, f"must be +0.0 with no positive weight, got {value!r}"
                     )
         else:
             slack = 1.0 + 1e-6

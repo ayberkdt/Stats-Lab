@@ -4,11 +4,15 @@ A study that calls an expensive model many times must not lose the calls that
 did not return a usable number: a sample whose model raised, or returned NaN or
 an infinity, is not a value, but it is a call that was paid for and an outcome
 that an estimate of the success region depends on. :class:`ModelCallCounter`
-records every call in exactly one of three classes, the identity
-``calls = successes + failures + non-finite results`` holds at all times
-[EQ-STAT-STREAM-011], and two counters add exactly, so counters of parallel
-blocks combine into the counter of the whole study in any order. All counts
-are Python integers, so the merge has no rounding.
+keeps one count per outcome class (success, declared failure, undeclared
+failure, non-finite result). ``calls`` is *defined* as their sum
+[EQ-STAT-STREAM-011], so the identity holds by construction; what the counter
+guarantees is that a call made through :meth:`ModelCallCounter.evaluate` is
+counted in one class even when the model raises, and a call recorded with the
+``record`` methods is counted once. A call that bypasses both is not counted.
+Two counters add exactly, so counters of parallel blocks combine into the
+counter of the whole study in any order. All counts are Python integers, so the
+merge has no rounding.
 
 A failure is recorded under the name of a *declared* class. The declaration is
 a list of names given at construction (for example ``"ConvergenceError"``); a
@@ -16,7 +20,9 @@ failure of an undeclared kind is never dropped but goes to the reserved bucket
 ``"undeclared"``. :meth:`ModelCallCounter.evaluate` runs a model, catches the
 exception classes the caller names, and counts the rest as undeclared before
 re-raising, so a caller that swallows the exception later still finds the call
-counted.
+counted. Any ``BaseException`` that ends a call, ``KeyboardInterrupt`` and
+``SystemExit`` included, is counted as undeclared and raised again: the counter
+reflects the calls that were started, and an interrupted call is not a success.
 
 The counter says how many calls failed; it does not decide whether dropping
 the failed samples is harmless. An estimate computed from the successes alone
@@ -35,7 +41,7 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from .accumulator_state import (
@@ -92,11 +98,13 @@ def _check_names(names: Iterable[str]) -> tuple[str, ...]:
 class ModelCallCounter:
     """Mergeable counts of calls, successes, failures by class and non-finite results.
 
-    Every call is recorded once: as a success (a finite real result), as a
-    failure of a declared class or of the reserved class ``"undeclared"``, or
-    as a non-finite result (NaN, ``+inf`` or ``-inf``, counted by kind in
-    :class:`NonFiniteCounts`). So ``calls == successes + failures +
-    nonfinite_counts.total`` always [EQ-STAT-STREAM-011].
+    Each recorded call is counted once: as a success (a finite real result),
+    as a failure of a declared class or of the reserved class
+    ``"undeclared"``, or as a non-finite result (NaN, ``+inf`` or ``-inf``,
+    counted by kind in :class:`NonFiniteCounts`). ``calls`` is defined as
+    ``successes + failures + nonfinite_counts.total`` [EQ-STAT-STREAM-011], so
+    the identity holds by construction; a call that is never recorded (it did
+    not go through :meth:`evaluate` or a ``record`` method) is not in it.
 
     Args:
         failure_classes: Names of the failure kinds this study expects, for
@@ -274,6 +282,8 @@ class ModelCallCounter:
         Raises:
             TypeError: If ``value`` is not a real number (nothing is
                 recorded).
+            OverflowError: If ``value`` is an integer too large for a double
+                (nothing is recorded).
 
         References:
             [EQ-STAT-STREAM-011]. No mathematical equation is evaluated.
@@ -290,7 +300,7 @@ class ModelCallCounter:
         self,
         model: Callable[..., Any],
         *args: Any,
-        catch: Sequence[type[Exception]] = (),
+        catch: Iterable[type[Exception]] = (),
         **kwargs: Any,
     ) -> Any:
         """Call ``model`` and record the outcome of the call.
@@ -298,18 +308,18 @@ class ModelCallCounter:
         A finite real result is a success and a NaN or infinity a non-finite
         result; both are returned as they are. An exception that is an
         instance of a class in ``catch`` is recorded under the name of the
-        first such class and ``None`` is returned. Any other ``Exception``,
-        and a result that is not a real number, is recorded as undeclared and
-        raised again, so the call is counted even if the caller handles the
-        error. ``KeyboardInterrupt``, ``SystemExit`` and other
-        ``BaseException`` subclasses are not counted and propagate.
+        first such class and ``None`` is returned. Any other exception, a
+        ``BaseException`` such as ``KeyboardInterrupt`` included, and a result
+        that cannot be recorded (not a real number, or an integer too large
+        for a double) is recorded as undeclared and raised again, so the call
+        is counted even if the caller handles the error.
 
         Args:
             model: The callable to run.
             *args: Positional arguments for ``model``.
-            catch: Exception classes that count as declared failures; the
-                name of each (``__name__``) must be one of
-                :attr:`failure_classes`.
+            catch: Exception classes that count as declared failures, as a
+                sequence or any iterable (it is read once); the name of each
+                (``__name__``) must be one of :attr:`failure_classes`.
             **kwargs: Keyword arguments for ``model``.
 
         Returns:
@@ -318,13 +328,19 @@ class ModelCallCounter:
         Raises:
             ValueError: If a class in ``catch`` is not declared (raised before
                 the model runs).
-            TypeError: If ``catch`` holds something that is not an exception
-                class, or the model returned a non-real value.
+            TypeError: If ``catch`` is a single class or holds something that
+                is not an exception class (before the model runs), or the
+                model returned a non-real value.
+            OverflowError: If the model returned an integer too large for a
+                double (counted as undeclared).
 
         References:
             [EQ-STAT-STREAM-011]. No mathematical equation is evaluated.
 
         """
+        if isinstance(catch, type):
+            raise TypeError("catch must be a sequence of exception classes")
+        catch = tuple(catch)
         for cls in catch:
             if not (isinstance(cls, type) and issubclass(cls, Exception)):
                 raise TypeError("catch must hold exception classes")
@@ -335,16 +351,17 @@ class ModelCallCounter:
                 )
         try:
             value = model(*args, **kwargs)
-        except Exception as exc:
-            for cls in catch:
-                if isinstance(exc, cls):
-                    self._failures[cls.__name__] += 1
-                    return None
+        except BaseException as exc:
+            if isinstance(exc, Exception):
+                for cls in catch:
+                    if isinstance(exc, cls):
+                        self._failures[cls.__name__] += 1
+                        return None
             self._failures[UNDECLARED_FAILURE] += 1
             raise
         try:
             self.record(value)
-        except TypeError:
+        except Exception:
             self._failures[UNDECLARED_FAILURE] += 1
             raise
         return value
