@@ -31,13 +31,59 @@ status column:
 | 0119 | PPI: the tuned weight minimises the estimated variance; the clip at 0 never acts | Lean | `EValuesAndPPI.tuned_weight_minimizes` |
 | 0334 | `dq/dε = −a/b` from `F_ε(q_ε) = p` | Lean (with the differentiability hypotheses stated) | `QuantileSensitivity.*` |
 
-**Novelty.** Not established. A shallow web search (2026-12-04) found no source for the
-specific statements of §C2, §W or §D. It did find Piessens and Haegemans
-(Math. Comp. 29 (1975), 19-point degree-9 formulas for weights symmetric in each
-variable), so the 20- and 21-point counts are *not* minimal. Stroud (1971), Cools'
-encyclopaedia of cubature formulas, the Alfano/Alfriend dilution literature and the
-Bayesian-design literature on Wishart priors were not read. Treat every "may be new" below
-as a lead to check, not a claim.
+**Novelty: literature check of 2026-12-04.** The commit that added this note
+(`0d368c35`) called the §C3 barrier "New". That label was given before any literature
+search, so it does not stand. What the search found, claim by claim, follows. A search
+that found nothing is weak evidence, and the unread sources are named.
+
+- **§W, the excess as a mutual information, and its `n ↔ p` symmetry.** In the scalar
+  case (`d = 1`, ADR-0270) the excess is the known correction term of the Student-t
+  mutual information: `I_t − I_Gauss` of Arellano-Valle, Contreras-Reyes and Genton
+  (Scand. J. Statist. 40 (2013) 42–62). Its signs were corrected in the corrigendum
+  [doi:10.1111/sjos.12718](https://doi.org/10.1111/sjos.12718) (Scand. J. Statist. 51
+  (2024) 1816). With `ν = 2a`, the corrected formula equals `−Δ(n, p, a)` of
+  `measurement_design_scale.py:401–406` to `5.9e−39` (mpmath, 50 digits; `n ∈ {1,2,5,13}`,
+  `p ∈ {1,3,7}`, `a ∈ {0.05, 0.7, 3, 50}`). The entropy-difference form in
+  [cbg-ethz/bmi](https://github.com/cbg-ethz/bmi) (`src/bmi/samplers/_split_student_t.py`)
+  agrees to `4.6e−39`. The symmetry is the symmetry of that formula, and the positivity
+  is `I ≥ 0`. Neither is new. For `d > 1` the excess is the mutual information of two row
+  blocks of a matrix-t law. It should follow from the known matrix-t entropy, but the
+  search found no source that states it.
+- **§C3, the barrier.** No source found states the `(d+2)/3` lemma or the bound
+  `2^{(d+2)/3}` for fully symmetric positive rules. Sources read and consistent with it:
+  - Kuperberg ([math/0402047](https://arxiv.org/abs/math/0402047), §I) remarks that most
+    explicit formulas are "either negative, exterior, or have exponentially many points".
+    His positive degree-5 rules with `O(n²)` points are thinned subsets of cube
+    vertices, not full sign-change orbits.
+  - Hinrichs and Novak ([math/0509101](https://arxiv.org/abs/math/0509101); Math. Comp.
+    76 (2007)) give fully symmetric degree-5 rules with `d² + 7d + 1` points and write
+    that "we usually have positive and negative weights".
+  - Sawa and Xu ([1108.3385](https://arxiv.org/abs/1108.3385)) report an obstruction of
+    the same kind on the simplex: points of the form `(r, …, r, 0, …, 0)` and their
+    orbits give no positive rule of degree ≥ 4.
+  - Not read: Victoir, SIAM J. Numer. Anal. 42 (2004) 209–227 (HTTP 403). Its title
+    ("asymmetric … for symmetric measures") suggests that it addresses this question. It
+    must be read before anything is claimed.
+  - The barrier is therefore unconfirmed, not new.
+- **§C2, the 21-point family.** Piessens and Haegemans (Math. Comp. 29 (1975)) give
+  19-point degree-9 formulas for weights symmetric in each variable, so the 20- and
+  21-point counts are *not* minimal. The point data of Cools' encyclopaedia are behind a
+  password and were not seen.
+- **§C4, LP construction with an exact rational re-solve.** Positive rules by LP or
+  least squares on given nodes are standard (e.g. Glaubitz,
+  [2108.02848](https://arxiv.org/abs/2108.02848)). Only the combination with a Lean
+  kernel certificate was not found, and that search was narrow.
+- **§D, the dilution maximum.** The search found the dilution-region literature (Alfano
+  2005 and the NASA CA handbook) but no proof of a unique maximum. Alfano's papers were
+  not read. Log-concavity via Borell and Prékopa is classical.
+- **§B and §Q.** These are formalisations of known results, not new results:
+  - the betting confidence sequence (Waudby-Smith and Ramdas);
+  - the e-BH FDR bound (Wang and Ramdas);
+  - the PPI power-tuned weight (Angelopoulos et al., PPI++);
+  - the implicit-function derivative of a quantile.
+
+  The papers were not read in this session. A search for a Lean formalisation of
+  Ville's inequality found none, and Mathlib's `Probability` folder has no "Ville".
 
 ## How to check
 
@@ -193,8 +239,9 @@ Consequences:
 - The ADR's search "found no positive rule for `n ≥ 3`". This is consistent: the stored
   structures have at most 57–429 points and nodes with few non-zero coordinates.
 
-Novelty: not checked. The inequality is elementary and may well be classical (Stroud,
-Mysovskikh, Novak–Ritter were not read).
+Novelty: unconfirmed; see the literature check at the top. The inequality is elementary
+and may well be classical. Victoir (2004), Stroud, Mysovskikh and Novak–Ritter were not
+read.
 
 ### C4. Positive certified rules by linear programming (`formal/scripts/positive_cubature_lp.py`)
 
@@ -371,8 +418,11 @@ field asserts and what ADR-0291's simulation tests):
 - `I(A;C) > 0`: `A` and `C` share the non-degenerate random `Σ`, so they are not
   independent. This holds for every design, every `ν > d − 1` and every `n, p ≥ 1`. The
   ADR observed it "in every example tried".
-- `I(A;C) = I(C;A)`, so `excess(n, p) = excess(p, n)`: an identity among digamma and
-  log-gamma sums that is not obvious from the formula.
+- `I(A;C) = I(C;A)`, so `excess(n, p) = excess(p, n)`.
+- Literature: for `d = 1` this is the Student-t mutual-information correction of
+  Arellano-Valle, Contreras-Reyes and Genton (2013, with the signs as corrected in 2024).
+  In the known closed form `f(ν) + f(ν+n+p) − f(ν+n) − f(ν+p)` both the symmetry and the
+  sign are plain to see. See the literature check at the top.
 
 ### W2. Expansion (paper sketch + numerical)
 
