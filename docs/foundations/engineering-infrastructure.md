@@ -938,6 +938,73 @@ The first value is `-log(2 pi sqrt(3))`, the closed form at the mean when
 `log_pdf` on one machine: 1.3 to 2.4 times on the Python backend and 4.4 to 11
 times on NumPy, for dimensions 3, 10 and 50 and 1e3 or 1e4 points.
 
+## 19. Stopping a Monte Carlo run without losing coverage
+
+A 95 percent interval covers the mean 95 percent of the time at a sample size
+fixed before the data. A run that looks after every batch and stops at the
+first interval that is narrow enough lets the data choose the sample size, and
+the coverage of its final interval is then not guaranteed. (A classical result
+gives the nominal level only asymptotically as the goal shrinks; classical,
+not read.)
+
+`design.sequential_bounded_mean` stops on a confidence sequence instead: an
+interval that covers the mean at every sample size at once, so its coverage
+holds at any stopping time that depends only on the draws seen so far.
+
+- The draws must be independent with a common mean. An MCMC chain or another
+  dependent sampler is not covered, and a sequence that becomes empty raises
+  `ValueError`.
+- The caller declares bounds `[a, b]` for the draws; a draw outside them
+  raises.
+- The goal is a half-width, absolute or a fraction of the absolute sample
+  mean. The run stops at the first look that reaches it, or at
+  `max_samples`.
+- The result gives the estimate, the interval at stopping, the number of
+  draws, whether the goal was met and the method name.
+
+The price is draws. `benchmarks/sequential_stopping.py` ran 1000 replicates of
+the sequence and 10000 of each nominal rule, in batches of 20. The sequence
+covered 0.986 to 1.000 in all four cases and needed 3.2 to 3.8 times as many
+draws as a rule that stops on the nominal normal interval. That rule covered
+0.9445 (Bernoulli 0.3), 0.9406 (Beta(2, 5)) and 0.9242 (`U^8`), each with a
+Wilson upper limit below 0.95. For a relative goal on the Bernoulli case no
+shortfall was detected (0.9493). The nominal rule thus fell below 0.95 in
+three of four cases here; that is a measurement, not a law, and the benchmark
+makes no claim for other batch sizes or goals.
+
+Part of the shortfall comes from stops at the first look (20 draws) on a
+degenerate sample with a zero-width interval, all of which miss; for `U^8`
+there were 106 such replicates under the normal rule and 91 under the Student
+rule. Without them the Bernoulli shortfall survives only narrowly (0.9454,
+Wilson upper limit 0.9497), and the `U^8` one remains (0.9341 and 0.9360). The
+sample mean can lie outside the reported interval (2 of 1000 replicates in two
+cases).
+
+```python
+import random
+from probstat.design import sequential_bounded_mean
+
+rng = random.Random(2026)
+run = sequential_bounded_mean(
+    lambda: 1.0 if rng.random() < 0.3 else 0.0,
+    bounds=(0.0, 1.0),
+    target_half_width=0.05,
+    max_samples=20000,
+    batch_size=20,
+)
+run.n  # 1180
+run.estimate  # 0.279661
+run.lower  # 0.21849
+run.upper  # 0.317856
+run.half_width  # 0.0496831
+run.target_met  # True
+run.method  # 'prpl-eb'
+run.looks  # 59
+```
+
+The interval is not centred on the estimate, because the sequence is built
+from weighted sums and clipped to the bounds.
+
 ## Common pitfalls
 
 - `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
@@ -1075,3 +1142,16 @@ times on NumPy, for dimensions 3, 10 and 50 and 1e3 or 1e4 points.
   or give hand-written derivatives. An overflow in the log-density is refused
   with the step number, as an overflow; the model validation already excludes
   an indefinite `R`, `Q` or `P_0`.
+- Looking at a fixed-sample 95 percent interval after every batch and
+  stopping when it is narrow enough does not guarantee 95 percent coverage; in
+  the benchmark of section 19 it fell below in three of four cases. Use
+  `design.sequential_bounded_mean` (draws in declared bounds, a wider interval,
+  more draws), or fix the sample size from an independent pilot.
+- `sequential_bounded_mean` assumes independent draws with a common mean. An
+  MCMC chain is not covered and is not detected; only an empty sequence
+  raises.
+- `sequential_bounded_mean` re-evaluates the sequence on all draws at every
+  look, so a small `batch_size` with a large `max_samples` costs time
+  quadratic in the number of looks: 1000 runs of about 1300 draws in batches
+  of 20 took 190 s. A relative goal never ends before `max_samples` when the
+  sample mean is zero.

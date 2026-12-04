@@ -2483,6 +2483,19 @@ the mathematics re-derived.
   - The tests check the existing exact score against the stacked Gaussian with
     exact derivatives, closed forms, a step study with its Taylor slope, score
     moments with missing readings and `design.state_space_fisher_information`.
+- **Stopping a Monte Carlo mean on a confidence sequence** (experimental,
+  ADR-0360).
+  - `design.sequential_bounded_mean` and `design.SequentialStoppingResult`
+    stop a Monte Carlo mean at a target half-width, absolute or relative, on
+    the existing predictable plug-in confidence sequences of
+    `design.betting_sequences`, for independent draws in declared bounds. The
+    coverage of the interval at stopping holds under optional stopping
+    ([EQ-MLAB-MCSE-006]).
+  - `benchmarks/sequential_stopping.py` compares it with nominal normal and
+    Student intervals that stop at the first narrow one. In the recorded run
+    (1000 and 10000 replicates) the sequence covered 0.986 to 1.000 with 3.2 to
+    3.8 times the draws. The nominal rules covered 0.924 to 0.949, with a
+    shortfall detected in three of four cases.
 - `docs/foundations/engineering-infrastructure.md` (learning-path step C7), the
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.

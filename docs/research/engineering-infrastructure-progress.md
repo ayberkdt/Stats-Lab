@@ -58,7 +58,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Q11 matrix-free posterior and goal design | proposed | — |
 | Q12 external SciPy, R, GTC, OpenTURNS parity | partial | Tail parity of 19 distribution families against stored mpmath references, with SciPy beside them (ADR-0349, extended by ADR-0352). R, GTC and OpenTURNS are not installed. |
 | Q13 CUQIpy, PyDynamic, CARA parity | blocked | none of these packages is installed |
-| Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Sequential stopping, adaptive importance sampling, MCMC and multilevel estimators are open. |
+| Q14 stochastic calibration harness | partial | Six calibration cases and two negative controls at one sample size each (ADR-0351). Stopping a bounded Monte Carlo mean on a confidence sequence is verified, with a benchmark of coverage under optional stopping (ADR-0360). Adaptive importance sampling, MCMC and multilevel estimators are open. |
 | Q15 data contracts and provenance | partial | Dataset manifests, offline CSV ingestion, unit splits and derived-cache keys are verified on synthetic files (ADR-0355). Other file formats, downloads and a campaign hook are open. |
 | Q16–Q18 real-data slices | deferred | each data set needs a download and a provenance record |
 | Q19–Q23 research tracks R1 to R4 | deferred | the prior-art gate needs literature reading first |
@@ -405,6 +405,33 @@ in `F`, `Q`, `H`, `R`, `m_0` and `P_0`, with missing readings.
   a diffuse prior, correlated process and measurement noise, a singular `R`,
   controls in the score, nonlinear filters, smoother derivatives, EM and
   non-Gaussian likelihoods.
+
+### Confidence-sequence stopping for Monte Carlo means (ADR-0360)
+
+Status: verified for independent bounded draws with a common mean.
+
+- Covered:
+  - a stopping helper on the existing empirical-Bernstein and Hoeffding
+    confidence sequences, with no confidence-sequence arithmetic of its own;
+  - the refusals: draws outside the bounds, malformed bounds, an empty
+    sequence;
+  - determinism for a seed;
+  - a coverage regression check (it detects only gross miscoverage, about
+    0.15 or more);
+  - the stored benchmark record.
+- Benchmark `benchmarks/sequential_stopping.py`, validation partition run
+  once (10 min 14 s), digest `eec47635...abce` from literals only. Coverage
+  for cases S1 to S4:
+  - sequence: 0.9910, 1.0000, 0.9900, 0.9860 (1000 replicates each);
+  - nominal normal rule: 0.9445, 0.9406, 0.9242, 0.9493 (10000 each);
+  - nominal Student rule: 0.9445, 0.9447, 0.9275, 0.9475 (10000 each).
+- An independent review rebuilt both sequences from their formulas without
+  the module and matched the helper bit for bit on three cases of its own.
+  It recomputed the stored summary from the replicates exactly and found the
+  inverted interval and the bounds checks that the follow-up commit fixed.
+- 18 tests; Windows (3.12, 3.11) and Docker (3.11, 3.12).
+- Not covered: unbounded or dependent draws, weighted and importance-sampling
+  integrands, QMC, the hedged-capital sequence, other batch sizes and goals.
 
 ## Findings in existing code
 
