@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import itertools
 import math
+import pickle
 import random
 import unittest
 from fractions import Fraction
@@ -611,6 +613,108 @@ class BlockExecutorTests(unittest.TestCase):
         self.assertEqual(moments.count, 2500)
         self.assertLess(_rel(moments.mean, mean), 1e-15)
         self.assertLess(_rel(moments.variance(), var), 1e-12)
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Representation, normalized weights, clamps and old pickles."""
+
+    def test_weighted_repr_and_observed_count(self) -> None:
+        """The weighted accumulator names its exclusions and offered pairs."""
+        acc = WeightedRunningMoments(
+            [(1.0, 1.0), (math.nan, 1.0), (3.0, 2.0), (2.0, math.inf)],
+            nonfinite="count",
+        )
+        self.assertEqual(acc.count, 2)
+        self.assertEqual(acc.observed_count, 4)
+        self.assertIn("nonfinite_excluded=2", repr(acc))
+        self.assertIn("count=2", repr(acc))
+        clean = WeightedRunningMoments([(1.0, 1.0)])
+        self.assertNotIn("nonfinite", repr(clean))
+        self.assertEqual(clean.observed_count, 1)
+        empty = WeightedRunningMoments([(math.inf, 1.0)], nonfinite="count")
+        self.assertIn("nonfinite_excluded=1", repr(empty))
+        self.assertEqual(
+            repr(WeightedRunningMoments()), "WeightedRunningMoments(count=0)"
+        )
+
+    def test_normalized_weight_large_shift(self) -> None:
+        """The shift cancels: exact two-term closed form near 1e5 and 5e307."""
+        acc = LogWeightAccumulator([1e5, 1e5 - 0.5])
+        # exp(0) / (1 + exp(-0.5)), the second log-weight is exactly 1e5 - 0.5.
+        exact = 1.0 / (1.0 + math.exp(-0.5))
+        self.assertLess(abs(acc.normalized_weight(1e5) / exact - 1.0), 4e-16)
+        other = math.exp(-0.5) / (1.0 + math.exp(-0.5))
+        self.assertLess(abs(acc.normalized_weight(1e5 - 0.5) / other - 1.0), 4e-16)
+        self.assertEqual(
+            LogWeightAccumulator([5e307, 5e307]).normalized_weight(5e307), 0.5
+        )
+        for logs in ([1e5, 1e5 - 0.5, -math.inf, 1e5 - 3.0], [-800.0, -801.0], [2.0]):
+            a = LogWeightAccumulator(logs)
+            self.assertEqual(
+                a.normalized_weight(a.log_max_weight), a.max_normalized_weight
+            )
+
+    def test_ess_clamped_to_positive_count(self) -> None:
+        """Rounding cannot push the ESS above the number of positive weights."""
+        acc = LogWeightAccumulator([-1e-16, 1e-16, 0.0])
+        self.assertLessEqual(acc.effective_sample_size, 3.0)
+        self.assertGreaterEqual(acc.effective_sample_size, 1.0)
+        rng = random.Random(8)
+        for _ in range(60):
+            n = rng.randrange(2, 400)
+            logs = [rng.uniform(-1e-15, 1e-15) for _ in range(n)]
+            a = LogWeightAccumulator(logs)
+            self.assertTrue(1.0 <= a.effective_sample_size <= a.positive_count)
+
+    def test_log_sum_squares_beyond_double_range(self) -> None:
+        """2m beyond the double range gives inf, while log_total_weight is finite."""
+        acc = LogWeightAccumulator([1e308])
+        self.assertEqual(acc.log_total_weight, 1e308)
+        self.assertEqual(acc.log_sum_squared_weights, math.inf)
+        self.assertEqual(
+            LogWeightAccumulator([-1e308]).log_sum_squared_weights, -math.inf
+        )
+
+    def test_old_style_state_loads_with_defaults(self) -> None:
+        """A state without the policy slots restores policy raise and no exclusions."""
+        for cls, data in (
+            (RunningMoments, [1.0, 2.0, 4.0]),
+            (WeightedRunningMoments, [(1.0, 1.0), (2.0, 3.0)]),
+        ):
+            source = cls(data)
+            state = source.__reduce_ex__(2)[2]
+            self.assertIsInstance(state, tuple)
+            slots = {
+                k: v for k, v in state[1].items() if k not in ("_policy", "_excluded")
+            }
+            self.assertEqual(len(slots), len(state[1]) - 2)
+            restored = cls.__new__(cls)
+            restored.__setstate__((None, slots))
+            self.assertEqual(restored.nonfinite_policy, "raise")
+            self.assertEqual(restored.nonfinite_counts, NonFiniteCounts())
+            self.assertEqual(repr(restored), repr(source))
+            self.assertEqual(restored.merge(source).count, 2 * source.count)
+            restored.require_no_exclusions()
+            if cls is RunningMoments:
+                restored.push(5.0)
+                self.assertEqual(restored.count, 4)
+            else:
+                restored.push(5.0, 1.0)
+                self.assertEqual(restored.count, 3)
+            with self.assertRaises(ValueError):
+                restored.push(math.nan)
+            with self.assertRaises(TypeError):
+                restored.__setstate__(5)
+
+    def test_pickle_and_copy_keep_policy_and_counts(self) -> None:
+        """Round trips keep the count policy and the exclusion counts."""
+        acc = RunningMoments([1.0, math.nan, 2.0], nonfinite="count")
+        wacc = WeightedRunningMoments([(1.0, math.inf), (2.0, 1.0)], nonfinite="count")
+        for obj in (acc, wacc):
+            for clone in (pickle.loads(pickle.dumps(obj)), copy.deepcopy(obj)):
+                self.assertEqual(clone.nonfinite_policy, "count")
+                self.assertEqual(clone.nonfinite_counts, obj.nonfinite_counts)
+                self.assertEqual(repr(clone), repr(obj))
 
 
 if __name__ == "__main__":

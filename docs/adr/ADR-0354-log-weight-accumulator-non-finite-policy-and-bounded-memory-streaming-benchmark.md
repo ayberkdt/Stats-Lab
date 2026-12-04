@@ -56,8 +56,15 @@ EQ-MC-ESS-001.
    `S2 = sum exp(2 (l - m))` over positive weights. Outputs:
    `log_total_weight`, `log_sum_squared_weights`, `log_max_weight`,
    `effective_sample_size = S1^2 / S2`, `max_normalized_weight = 1 / S1`,
-   `normalized_weight(l)`, counts, and `merge`. The shift cancels in the ESS
-   and in the normalized weights, so no output needs a weight to be formed.
+   `normalized_weight(l) = exp(l - m) / S1`, counts, and `merge`. The shift
+   cancels in the ESS and in the normalized weights, so no weight is formed and
+   their relative error does not grow with `|m|`; `normalized_weight` of
+   `log_max_weight` equals `max_normalized_weight`. `S1` and `S2` lie in
+   `[1, n]`; `m` and the log sums are doubles of the size of the log-weights and
+   carry their rounding (about `|m|` times the machine epsilon). The ESS is
+   clamped to `[1, positive_count]` (the clamp only removes rounding excess).
+   `log_sum_squared_weights` is `+-inf` when `|2m|` exceeds the double range,
+   where the true value is not representable.
    `merge` rescales both operands to the larger shift. All terms are
    positive, so there is no cancellation; the error of a merge is a few units
    of the machine epsilon per operation.
@@ -68,8 +75,9 @@ EQ-MC-ESS-001.
    `nonfinite_counts` (`NaN`, `+inf`, `-inf` separately; for
    `LogWeightAccumulator` only NaN and `+inf`, because `-inf` is a zero
    weight), and the counts add in `merge`. `repr` shows
-   `nonfinite_excluded=k` when `k > 0`, `require_no_exclusions()` raises, and
-   `RunningMoments.observed_count` gives the number of values offered.
+   `nonfinite_excluded=k` when `k > 0` (all three classes), `require_no_exclusions()`
+   raises, and `observed_count` (`RunningMoments`, `WeightedRunningMoments`)
+   gives the number of values or pairs offered.
    Merging accumulators with different policies raises `ValueError`. For the
    weighted accumulator a pair with a non-finite value or weight is excluded
    as a whole and counted once, by the kind of the value if the value is
@@ -77,7 +85,10 @@ EQ-MC-ESS-001.
    still raises. Non-real input (strings, booleans, `None`) raises
    `TypeError` under both policies. `count` of `RunningMoments` still counts
    finite observations only.
-4. **Existing outputs are bit-identical.** The new slots are written in the
+4. **Existing outputs are bit-identical.** `RunningMoments` and
+   `WeightedRunningMoments` define `__setstate__`, so a pickle written before
+   the policy existed loads with policy `"raise"` and no exclusions.
+   The new slots are written in the
    constructor and the `"raise"` branch of `push` runs the old validators and
    the old arithmetic. A stored digest of a battery of old-call outputs
    (moments, merged moments, skewness, kurtosis, standard error, weighted
@@ -152,19 +163,26 @@ Commands run in the worktree, Windows, Python 3.12.1 unless stated.
 
   | N | wall, untraced | samples per second | first chunk | `tracemalloc` peak | traced wall |
   | --- | --- | --- | --- | --- | --- |
-  | 1e5 | 1.16 s | 85,896 | 0.160 s | 4,272,184 B (4.07 MiB) | 4.0 s |
-  | 1e6 | 3.77 s | 265,474 | 0.199 s | 4,274,488 B (4.08 MiB) | 39.8 s |
+  | 1e5 | 0.14 s | 699,179 | 0.096 s | 4,272,184 B (4.07 MiB) | 2.1 s |
+  | 1e6 | 2.22 s | 451,069 | 0.203 s | 4,274,488 B (4.08 MiB) | 25.0 s |
   | 1e7 | 29.92 s | 334,188 | 0.214 s | 4,274,488 B (4.08 MiB) | 329.0 s |
 
+  The 1e5 and 1e6 rows are a rerun after the `probstat.statistics` import was
+  moved before the timers; the first run charged that import (about 0.9 s) to
+  the 1e5 pass, which is why it had shown 1.16 s and 85,896 samples per
+  second. The 1e7 row is kept from the first run (its traced pass takes
+  329 s, so it was not repeated); its wall time includes the same import,
+  about 3 percent. Result digests and `tracemalloc` peaks of the rerun are
+  identical to the first run. The throughput of the small sizes is noisy
+  (timings of 0.14 s and 2.2 s are single runs).
   The peak does not grow with `N`; it is of the size of the two chunk
   lists (65,536 floats each, about 2 MB per list with the float objects) that
   are alive at once. The Windows peak working set of the
-  process was 21.4 MB at the start of the script, 53.4 MB after 1e5, 58.6 MB
+  process was 21.4 MB at the start of the script, 53.4 MB after 1e5, 58.2 MB
   after 1e6 and 59.9 MB after 1e7 (a process high-water mark that includes
   the imports and the earlier traced passes), so the additional resident
   memory for 1e7 was about 38 MB, against the 256 MiB target of the proposal.
-  The 1e5 throughput is lower than the others; the cause was not
-  investigated (the first size is also the first pass in the process). Throughput of the 1e7 pass
+  Throughput of the 1e7 pass
   is for the whole loop (random numbers, list building, two accumulators,
   merges); it is not the speed of one accumulator.
 - Lint and types: `python -m ruff check` and `ruff format` on the changed

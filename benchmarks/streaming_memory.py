@@ -39,6 +39,12 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+# Imported before any timer starts, so the first size does not pay for it.
+from probstat.statistics import LogWeightAccumulator, RunningMoments  # noqa: E402
+
 SCHEMA = "streaming_memory/1"
 MAX_CHUNK = 65536
 
@@ -98,8 +104,6 @@ def peak_working_set_bytes() -> int | None:
 
 def consume(n: int, chunk: int, seed: int) -> dict[str, Any]:
     """Stream ``n`` samples through chunked accumulators and return the summary."""
-    from probstat.statistics import LogWeightAccumulator, RunningMoments
-
     rng = random.Random(seed)
     moments = RunningMoments()
     weights = LogWeightAccumulator()
@@ -174,8 +178,6 @@ def main(argv: list[str]) -> int:
     if not 1 <= arguments.chunk <= MAX_CHUNK:
         print(f"--chunk must lie in [1, {MAX_CHUNK}]", file=sys.stderr)
         return 2
-    if str(ROOT / "src") not in sys.path:
-        sys.path.insert(0, str(ROOT / "src"))
     baseline = peak_working_set_bytes()
     records = []
     for n in sorted(arguments.sizes):

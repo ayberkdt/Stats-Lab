@@ -195,6 +195,40 @@ def _real_or_nonfinite(value: object, *, name: str) -> float:
     return float(value)
 
 
+def _restore_slots(obj: object, state: object) -> None:
+    """Restore slot attributes from a pickled or copied state.
+
+    Accepts the default state of a class with ``__slots__`` (a pair of an
+    optional ``__dict__`` and a slot mapping) or a plain mapping. The two
+    attributes added with the non-finite policy are filled with their
+    defaults (``"raise"`` and no exclusions) when an older pickle lacks them.
+
+    Args:
+        obj: Instance being restored.
+        state: State produced by ``__reduce_ex__``.
+
+    Raises:
+        TypeError: If the state has an unknown form.
+
+    References:
+        [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+    """
+    merged: dict[str, object] = {}
+    if isinstance(state, tuple) and len(state) == 2:
+        for part in state:
+            if part:
+                merged.update(part)
+    elif isinstance(state, dict):
+        merged.update(state)
+    else:
+        raise TypeError("unsupported accumulator state")
+    merged.setdefault("_policy", "raise")
+    merged.setdefault("_excluded", NonFiniteCounts())
+    for name, value in merged.items():
+        object.__setattr__(obj, name, value)
+
+
 class RunningMoments:
     """Mergeable one-pass count, mean, variance, skewness, and kurtosis.
 
@@ -658,6 +692,19 @@ class RunningMoments:
             raise ValueError("kurtosis is undefined for zero variance")
         return self._count * self._m4 / (self._m2 * self._m2) - 3.0
 
+    def __setstate__(self, state: object) -> None:
+        """Restore the state, defaulting the non-finite policy fields.
+
+        Args:
+            state: State from pickling or copying; a state written before the
+                policy existed gets ``"raise"`` and no exclusions.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        _restore_slots(self, state)
+
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
 
@@ -898,6 +945,53 @@ class WeightedRunningMoments:
         """
         if self._excluded.total:
             raise ValueError(f"{self._excluded.total} non-finite pair(s) were excluded")
+
+    @property
+    def observed_count(self) -> int:
+        """Return the pushed count plus the number of excluded pairs.
+
+        Returns:
+            Number of pairs offered to the accumulator.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        return self._count + self._excluded.total
+
+    def __setstate__(self, state: object) -> None:
+        """Restore the state, defaulting the non-finite policy fields.
+
+        Args:
+            state: State from pickling or copying; a state written before the
+                policy existed gets ``"raise"`` and no exclusions.
+
+        References:
+            [EQ-STAT-STREAM-009]. No equation is evaluated.
+
+        """
+        _restore_slots(self, state)
+
+    def __repr__(self) -> str:
+        """Return a compact description of the accumulator state.
+
+        Returns:
+            Readable representation; it names the number of excluded
+            non-finite pairs when there are any.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+        """
+        tail = ""
+        if self._excluded.total:
+            tail = f", nonfinite_excluded={self._excluded.total}"
+        if self._weight == 0.0:
+            return f"WeightedRunningMoments(count={self._count}{tail})"
+        return (
+            f"WeightedRunningMoments(count={self._count}, "
+            f"total_weight={self._weight!r}, mean={self.mean!r}{tail})"
+        )
 
     @property
     def total_weight(self) -> float:

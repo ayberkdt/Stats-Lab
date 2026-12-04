@@ -39,9 +39,13 @@ class LogWeightAccumulator:
     State: the number of pushed log-weights, the number of zero weights, the
     shift ``m`` (largest finite log-weight), and
     ``S1 = sum exp(l_i - m)``, ``S2 = sum exp(2 (l_i - m))`` over the positive
-    weights [EQ-STAT-STREAM-008]. Every derived quantity is a function of
-    ``S1`` and ``S2`` that does not leave the range ``[1, n]`` or ``(0, 1]``,
-    so weights such as ``exp(800)`` and ``exp(-800)`` are harmless.
+    weights [EQ-STAT-STREAM-008]. ``S1`` and ``S2`` lie in ``[1, n]``
+    whatever the size of the weights, and the effective sample size and the
+    normalized weights are functions of them (and of differences of
+    log-weights), so weights such as ``exp(800)`` and ``exp(-800)`` are
+    harmless. The shift and the log sums are ordinary doubles of the size of
+    the log-weights and carry their rounding (about ``|m|`` times the machine
+    epsilon).
 
     A log-weight that is NaN or ``+inf`` is refused by default
     (``nonfinite="raise"``). With ``nonfinite="count"`` it is excluded from
@@ -338,7 +342,10 @@ class LogWeightAccumulator:
         """Return ``log sum_i w_i^2``.
 
         Returns:
-            ``2 m + log S2``, or ``-inf`` if no weight is positive.
+            ``2 m + log S2``, or ``-inf`` if no weight is positive. If
+            ``|2 m|`` exceeds the largest double (``|m|`` above about
+            ``9e307``) the true value is not representable and ``+inf`` or
+            ``-inf`` is returned.
 
         Equation:
             [EQ-STAT-STREAM-008].
@@ -375,7 +382,8 @@ class LogWeightAccumulator:
         Computed as ``S1^2 / S2``; the shift cancels, so no weight is formed.
 
         Returns:
-            A number in ``[1, positive_count]``.
+            ``S1^2 / S2``, clamped to ``[1, positive_count]``; the clamp only
+            removes rounding excess (the exact value lies in that range).
 
         Raises:
             ValueError: If no weight is positive.
@@ -388,7 +396,8 @@ class LogWeightAccumulator:
 
         """
         self._require_positive()
-        return self._s1 * self._s1 / self._s2
+        ess = self._s1 * self._s1 / self._s2
+        return min(max(ess, 1.0), float(self.positive_count))
 
     @property
     def max_normalized_weight(self) -> float:
@@ -419,12 +428,17 @@ class LogWeightAccumulator:
             log_weight: ``log w`` of the weight, finite or ``-inf``.
 
         Returns:
-            ``exp(log_weight - log_total_weight)``; ``0`` for ``-inf``.
+            ``exp(log_weight - m) / S1``; ``0`` for ``-inf``. The shift
+            cancels, so the relative error does not grow with ``|m|``, and
+            for ``log_max_weight`` the value is :attr:`max_normalized_weight`.
 
         Raises:
             TypeError: If the value is not real.
             ValueError: If no weight is positive or the value is NaN or
                 ``+inf``.
+            OverflowError: If ``log_weight`` exceeds ``log_max_weight`` by
+                more than about 709 (the weight is then not a member of the
+                stream and its ratio is not representable).
 
         Equation:
             [EQ-STAT-STREAM-008].
@@ -439,7 +453,7 @@ class LogWeightAccumulator:
             raise ValueError("log_weight must not be NaN or +inf")
         if value == -math.inf:
             return 0.0
-        return math.exp(value - self.log_total_weight)
+        return math.exp(value - self._shift) / self._s1
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.

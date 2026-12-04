@@ -217,7 +217,8 @@ finite variance `sigma^2`.
 - Meaning: reports weight concentration on a scale from one to `N`; it is a
   heuristic diagnostic and is not the estimator's actual independent-sample
   count or a replacement for its standard error.
-- Code: `monte_carlo.estimate_importance_sampling`.
+- Code: `monte_carlo.estimate_importance_sampling`,
+  `statistics.LogWeightAccumulator`.
 - Source: [REF-OWEN-2013, Section 9.3].
 
 ### EQ-MC-NEYMAN-001 — Stratified simulation-budget allocation
@@ -10259,9 +10260,11 @@ one more value `l` is the merge with the one-element chunk `(m = l, S_1 = S_2 = 
 
 - Domain: log-weights in `[-inf, inf)`; `ESS`, the largest normalized weight and
   `max_i l_i` need at least one positive weight.
-- Meaning: every stored number lies in `[1, n]` or `(0, 1]` whatever the size of
-  the weights, so `exp(+-800)` weights neither overflow nor underflow the
-  results; the shift cancels in `ESS` and in the normalized weights. The
+- Meaning: `S_1` and `S_2` lie in `[1, n]` whatever the size of the weights,
+  so `exp(+-800)` weights neither overflow nor underflow the results; the
+  shift cancels in `ESS` and in the normalized weights (`exp(l - m) / S_1`),
+  whereas `m` and the log sums are ordinary doubles of the size of the
+  log-weights and carry their rounding. The
   merge equals one pass over the concatenated stream in exact arithmetic;
   in floating point each step adds relative error of order the machine epsilon
   times the number of operations (all terms are positive, so there is no
