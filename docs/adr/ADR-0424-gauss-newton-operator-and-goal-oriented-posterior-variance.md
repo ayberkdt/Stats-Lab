@@ -24,11 +24,18 @@ rewritten:
   truncation bound, [EQ-INV-LG-011]).
 
 `inverse.qoi_covariance.qoi_posterior_covariance` already computes the exact
-goal covariance, but in prior-whitened coordinates (CG on `I + K'K`), which needs
-a prior factor `P` and reports no error bound beyond the CG stopping rule. The
-operator of the parameter-space Hessian, a prior given only through a
-precision, and an a posteriori error bound from the true residual were not
-present, so a small module was added.
+goal covariance, in prior-whitened coordinates (CG on `I + K'K`, whose
+eigenvalues are at least one). It recomputes the true residual and states an
+entry bound of `10 tol sqrt(C0_ii C0_jj)`, valid for every prior factor, and it
+also returns cross covariances of several goals. What it does not offer is the
+parameter-space Hessian as an operator, a prior given only through a precision
+(it needs the factor `P`), and a bound quadratic in the residual; so a small
+module was added for the single-goal case. A goal matrix `C H^-1 C'` is not
+implemented here and is deferred to `qoi_posterior_covariance`.
+
+The covariances are used through `solve`/`apply` (duck typing) and not through
+`foundations.observation_protocols.CovarianceLike`, because its `to_dense`
+would invite densification; the library covariance classes satisfy both.
 
 `inverse/gauss_newton.py` is not touched and not used. It is a nonlinear
 least-squares solver (fixed-`lambda` Gauss-Newton with a line search and an
@@ -61,29 +68,53 @@ EQ-INV-GOAL-003.
    - `"cg"` (default) and `"minres"`: one Krylov solve `H x = c`, variance `c'x`.
      The residual `r = c - H x` is recomputed from the returned iterate (one
      more product with `H`) and reported as `relative_residual`.
-   - **Error bound** (EQ-INV-GOAL-002, derived here). With `e = H^-1 r`,
-     `c'H^-1 c - c'x = c'H^-1 (c - H x) = c'H^-1 r`, and `||H^-1 c|| <= ||c||/ell`
-     for any `ell <= lambda_min(H)`; Cauchy-Schwarz gives
-     `|c'H^-1 c - c'x| <= ||r|| ||c|| / ell`. A lower bound exists for a diagonal
-     prior, `ell = 1/max_i C0_ii`, because `J' Gamma^-1 J` is positive
-     semidefinite; otherwise the caller supplies one. Without `ell` the field
-     is `nan` with basis `"unavailable"`: a small residual alone does not bound
-     the error of `c'x` for an ill-conditioned `H`. The bound is valid in exact
-     arithmetic of the residual evaluation; rounding of that evaluation is not
-     bounded and is not claimed. For CG from `x_0 = 0` there is a sharper
-     identity (`c'H^-1 c - c'x_k = r_k'H^-1 r_k >= 0` in exact arithmetic,
-     since `x_k'r_k = 0`); it is not used for the reported bound because
-     MINRES does not have it.
+   - **Interval** (EQ-INV-GOAL-002, derived here). For any `x`, with
+     `r = c - H x` recomputed from the returned iterate (one more product with
+     `H`), `c = H x + r` and the symmetry of `H` give the exact identity
+     `c'H^-1 c = c'x + x'r + r'H^-1 r`. `H` is positive definite, so
+     `r'H^-1 r >= 0`; since `J' Gamma^-1 J` is positive semidefinite,
+     `H >= C0^-1`, i.e. `H^-1 <= C0` in the Loewner order, and with
+     `ell <= lambda_min(H)`, `r'H^-1 r <= min(r'C0 r, ||r||^2/ell)`. The result
+     reports `variance = c'x + x'r` (also `raw_estimate = c'x`) and the
+     one-sided interval `[variance, variance + q]`, `q` the minimum of the
+     available parts, as `error_bound`. `r'C0 r` needs only an application of
+     the prior covariance, so a dense library prior has a bound; `ell` is
+     automatic for a diagonal prior covariance (`1/max_i C0_ii`, divided by
+     `1 + 2^-50` to absorb the rounding of the stored standard deviations) or
+     a diagonal prior precision (smallest entry), or supplied by the caller.
+     For CG from `x_0 = 0` in exact arithmetic `x'r = 0`; the identity holds
+     for MINRES too, where `x'r` is generally nonzero and is added. The
+     earlier first-order bound `||r|| ||c|| / ell` is replaced: it is linear in
+     `||r||`, while this one is quadratic.
+   - **Assumptions of the label.** The interval needs `Gamma` symmetric positive
+     definite and `rmatvec` of the Jacobian to be the adjoint of `matvec`. The
+     first is guaranteed only for the library covariance classes, so a foreign
+     noise object (anything with `dimension` and `solve`) gets no bound unless
+     the caller supplies `ell`, with its own basis `residual_caller_ell` (as
+     good as the claim). The second is not checked by the bound; both Krylov
+     routes run a symmetry probe of `H` (two products, counted) and raise
+     `ValueError` for a visibly wrong transpose (CG did not before; MINRES
+     always did). The basis labels are `residual_library_covariance`,
+     `residual_caller_ell` and `unavailable`. The bounds hold in exact
+     arithmetic of the final residual evaluation; its rounding is not bounded.
    - `"low_rank"` (EQ-INV-GOAL-003): the goal case of EQ-INV-LG-007 and
      EQ-INV-LG-011, computed by calling `low_rank_posterior(method="lanczos")`
      with zero data (the covariance does not depend on the data) and
      `qoi_low_rank_covariance`. The module adds the accounting of products with
-     `J` and `J'` through the counting wrapper and the `status`. The truncation
-     bound `lambda_r/(1+lambda_r) ||(I - V_r V_r')P'c||^2` is reported with basis
+     `J` and `J'`: `iterations` is the number of Lanczos steps performed (taken
+     from the eigensolver's counts; fewer than requested when an invariant
+     subspace is found), and the Jacobian counts are the steps plus one product
+     with each of `J` and `J'` for the unused posterior mean of the zero data.
+     `requested_rank` and `rank` are both reported and `rank_reduced` flags
+     fewer retained pairs than requested (the remaining spectrum inside the
+     Krylov space is then zero). The truncation bound
+     `lambda_r/(1+lambda_r) ||(I - V_r V_r')P'c||^2` is reported with basis
      `"truncation_exact_pairs_assumed"`: it needs the retained pairs to be the
      exact leading eigenpairs, which small eigenpair residuals do not establish
      (the same statement as in `qoi_covariance`). It is therefore never marked
-     certified.
+     certified. Arguments of the other route (`max_iterations`,
+     `smallest_eigenvalue_lower_bound` here; `rank`, `oversampling` for the
+     Krylov routes) raise `ValueError`.
 3. **Statuses.** `status` is the specification status of the Krylov run
    (`converged`, `max_iterations`, `breakdown` for non-positive curvature,
    `singular`, ...), `nonfinite` for a non-finite variance, and for the
@@ -132,8 +163,10 @@ EQ-INV-GOAL-003.
 - **Large run.** `n = 10^4`, `J` the `(n-1) x n` first difference (a callback
   operator), `Gamma = I`, `C0 = I`: `H = D'D + I` is tridiagonal with diagonal
   `3` (`2` at both ends) and off-diagonal `-1`. The expected value comes from a
-  Thomas solve written in the test. The run completes in 23 applications of
-  `H` (20 CG iterations, relative residual 9.5e-11); `materialize` is never called (a guard records and
+  Thomas solve written in the test. The run completes in 25 applications of
+  `H` (20 CG iterations, the symmetry probe and the residual check included; the
+  interval width `r'C0 r` is about 4e-17, below the rounding of the reference
+  solve, which the test allows for); `materialize` is never called (a guard records and
   would refuse any call), and under `tracemalloc` (n = 2000 in the fast tier,
   n = 10^4 in the slow tier) the peak is below 1/20 of one dense `n x n` float
   array.
@@ -142,30 +175,40 @@ EQ-INV-GOAL-003.
 
 - MI-41 passes; the matrix-free result agrees with the closed form within the
   reported bound.
-- For a non-diagonal prior no error bound is available unless the caller gives
-  `ell`; the result says so (`nan`, `"unavailable"`) instead of reporting the
-  residual as an error.
+- A library prior (dense included) has a bound from `r'C0 r` alone. A foreign
+  noise object or a prior known only through a non-diagonal precision gets none
+  unless the caller gives `ell`; the result says so (`nan`, `"unavailable"`)
+  instead of reporting the residual as an error.
 - The low-rank bound is a truncation statement for exact leading eigenpairs,
   not a certificate.
 - A prior with `solve` only (no factor) is supported by the CG/MINRES routes
   but not by the low-rank route, which needs a factor.
 - No SciPy comparison was made; none is needed for these oracles.
+- The Krylov routes now cost two more products with `H` for the symmetry probe
+  (counted in the result).
 
 ## Verification evidence
 
 Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_goal_posterior.py -q`: 26 passed, 1 skipped (the
+- `python -m pytest tests/test_goal_posterior.py -q`: 40 passed, 1 skipped (the
   slow-tier test, skipped unless `PROBSTAT_SLOW=1`; with it set the n = 10^4
   memory test passes).
 - `python -m unittest tests.test_goal_posterior` under Python 3.11.15 and
-  3.13.14: 27 tests, OK (skipped=1) in both.
+  3.13.14: 41 tests, OK (skipped=1) in both.
 - Deliberately wrong variants (kept out of the commit), each failing at least
   one test: prior term dropped (8 failures); noise covariance applied instead
   of solved (3); `c'x` replaced by `x'x` (5); the data term doubled (7);
   `converged` forced to true (2). One variant survived the first version of the
   tests (error bound multiplied by `ell` instead of divided): a test of the bound
-  formula from an exact `Fraction` residual was added and kills it.
+  formula from an exact `Fraction` residual was added and kills it. After the
+  interval of EQ-INV-GOAL-002 replaced that bound, further variants were tried
+  against the new tests, each failing at least one: the automatic `ell` from the
+  smallest instead of the largest prior variance; the low-rank status forced to
+  `converged`; the term `x'r` dropped; the maximum instead of the minimum of the
+  bound parts (2 failures); the CG symmetry probe removed; `iterations` taken
+  from the request instead of the Lanczos steps; the `ell` margin removed (the
+  variances 3, 6 and 1e-3 then exceed the exact `1/variance`).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test file and the edited `__init__.py` and `stability.py`: clean;
   `python -m mypy --strict src/probstat/inverse/goal_posterior.py`: no issues.

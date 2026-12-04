@@ -18,17 +18,24 @@ the linearization point; the result carries a ``label`` that says which of the
 two statements holds, selected by the caller with ``forward_model``.
 :func:`goal_posterior_covariance` offers two routes.
 
-- ``method="cg"`` or ``"minres"``: one Krylov solve of ``H x = c`` and
-  ``c'x``. The reported residual is recomputed from the returned iterate
-  (one more product with ``H``). If a lower bound ``ell`` of the smallest
-  eigenvalue of ``H`` is known (for a diagonal prior ``ell = 1/max C0_ii``,
-  since ``J' Gamma^-1 J`` is positive semidefinite; otherwise supplied by the
-  caller), then with ``e = H^-1 r`` and ``r = c - H x`` the error satisfies
-  ``|c'H^-1 c - c'x| = |c'e| = |r'H^-1 c| <= ||r|| ||c|| / ell``
-  [EQ-INV-GOAL-002], an a posteriori bound in exact arithmetic of the final
-  residual evaluation (rounding of the evaluation itself is not bounded).
-  Without ``ell`` no error bound is reported (``nan``): a small residual of an
-  ill-conditioned system does not bound the error of ``c'x``.
+- ``method="cg"`` or ``"minres"``: one Krylov solve of ``H x = c``. The
+  residual ``r = c - H x`` is recomputed from the returned iterate (one more
+  product with ``H``). For every ``x`` the exact identity
+  ``c'H^-1 c = c'x + x'r + r'H^-1 r`` holds, and since ``J' Gamma^-1 J`` is
+  positive semidefinite, ``H >= C0^-1`` and
+  ``0 <= r'H^-1 r <= min(r'C0 r, ||r||^2/ell)`` for any ``ell <= lambda_min(H)``
+  [EQ-INV-GOAL-002]. The result reports ``variance = c'x + x'r`` and the
+  one-sided interval ``[variance, variance + q]``, ``q`` the minimum of the
+  available parts: ``r'C0 r`` needs only an application of the prior
+  covariance (any library covariance, dense included), ``||r||^2/ell`` needs
+  a lower eigenvalue bound (automatic for a diagonal prior, ``1/max C0_ii``
+  with a few ulps of safety, or supplied by the caller). The bounds assume
+  that ``Gamma`` is symmetric positive definite (guaranteed only for the
+  library covariance classes) and that ``rmatvec`` of the Jacobian is the
+  adjoint of ``matvec`` (check with :func:`~probstat.linalg.adjoint_test`; a
+  non-symmetric ``H`` is refused by a probe in both Krylov routes); they hold
+  in exact arithmetic of the final residual evaluation, whose rounding is not
+  bounded. The basis label of the result says which assumptions apply.
 - ``method="low_rank"``: the leading eigenpairs of the prior-preconditioned
   data-misfit Hessian ``K'K`` (``K = Gamma^-1/2 J C0^1/2``) by Lanczos
   (:func:`~probstat.inverse.low_rank_posterior`) and the truncated variance
@@ -49,12 +56,17 @@ search and a regularization schedule) and is not used here: this module only
 builds the Hessian operator at a given linearization and asks one linear
 question of its inverse. :mod:`probstat.inverse.qoi_covariance` computes the
 same goal covariance in prior-whitened coordinates (CG on ``I + K'K``, which
-needs a prior factor and has all eigenvalues at least one); the operator route
-here works with the parameter-space ``H`` directly, accepts a prior given only
-through a precision, and provides the residual-based error bound above. The
-low-rank route calls the existing :func:`~probstat.inverse.low_rank_posterior`
-and :func:`~probstat.inverse.qoi_low_rank_covariance` and adds only the
-accounting of Jacobian products.
+needs a prior factor; it recomputes the true residual and states an entry
+bound of ``10 tol sqrt(C0_ii C0_jj)``) and also gives cross covariances of
+several goals. The operator route here works with the parameter-space ``H``
+directly, accepts a prior given only through a precision, and reports a
+quadratic residual bound. The low-rank route calls the existing
+:func:`~probstat.inverse.low_rank_posterior` and
+:func:`~probstat.inverse.qoi_low_rank_covariance` and adds only the accounting
+of Jacobian products. The covariances are used through ``solve``/``apply``
+(duck typing); :class:`~probstat.foundations.observation_protocols.CovarianceLike`
+is not required because its ``to_dense`` would invite densification. A goal
+matrix ``C H^-1 C'`` is not implemented here (use ``qoi_posterior_covariance``).
 
 Experimental (unreleased; ADR-0424).
 
@@ -78,11 +90,13 @@ from probstat.linalg import (
     CountingOperator,
     DenseCovariance,
     DiagonalCovariance,
+    DiagonalOperator,
     LinearOperator,
     OperatorBase,
     OperatorCounts,
     Vector,
     as_vector,
+    check_operator_symmetry,
     conjugate_gradient,
     minres,
     require_operator,
@@ -280,13 +294,34 @@ class GaussNewtonOperator(OperatorBase):
         """
         return LABEL_LINEAR if self.forward_model == "linear" else LABEL_LINEARIZED
 
-    def smallest_eigenvalue_lower_bound(self) -> float | None:
-        """Return a known lower bound of ``lambda_min(H)``, or ``None``.
+    @property
+    def library_covariances(self) -> bool:
+        """Return whether the noise is one of the library covariance classes.
 
-        ``J' Gamma^-1 J`` is positive semidefinite, so ``lambda_min(H)`` is at
-        least ``lambda_min(C0^-1)``. For a diagonal prior this is
-        ``1 / max_i C0_ii``; for any other prior no bound is known without the
-        caller's help and ``None`` is returned.
+        Only then is ``Gamma`` known to be symmetric positive definite, which
+        the bounds of :func:`goal_posterior_covariance` need
+        (``J' Gamma^-1 J`` positive semidefinite). A foreign object with
+        ``solve`` is accepted by the operator but never granted a bound
+        without the caller's own lower bound.
+
+        References:
+            [EQ-INV-GOAL-002]. No further equation is evaluated.
+
+        """
+        return isinstance(self.noise, _FACTOR_TYPES)
+
+    def smallest_eigenvalue_lower_bound(self) -> float | None:
+        """Return a guaranteed lower bound of ``lambda_min(H)``, or ``None``.
+
+        ``J' Gamma^-1 J`` is positive semidefinite when ``Gamma`` is symmetric
+        positive definite and ``J'`` is the adjoint of ``J``, so
+        ``lambda_min(H) >= lambda_min(C0^-1)``. The bound is returned only for
+        library noise covariances and for a diagonal prior covariance
+        (``1 / max_i C0_ii``) or a diagonal prior precision (its smallest
+        entry); it is shrunk by a few units in the last place, because the
+        stored values are rounded (``DiagonalCovariance`` keeps standard
+        deviations, whose squares can differ from the variances by one ulp).
+        Otherwise ``None`` is returned.
 
         Returns:
             The bound, or ``None``.
@@ -295,9 +330,15 @@ class GaussNewtonOperator(OperatorBase):
             [EQ-INV-GOAL-002].
 
         """
+        if not self.library_covariances:
+            return None
+        margin = 1.0 + 2.0**-50
         if isinstance(self.prior, DiagonalCovariance):
             largest = max(s * s for s in self.prior.standard_deviations)
-            return 1.0 / largest
+            return 1.0 / (largest * margin)
+        if isinstance(self.prior_precision, DiagonalOperator):
+            smallest = min(self.prior_precision.diagonal)
+            return smallest / margin if smallest > 0.0 else None
         return None
 
     def _forward(self, vector: Vector) -> Sequence[float]:
@@ -332,9 +373,11 @@ class GoalPosteriorResult:
     """Posterior variance of a linear goal ``c'm`` with its accounting.
 
     Attributes:
-        variance: ``c' H^-1 c`` by the chosen route (an approximation unless
-            ``status == "converged"``; the low-rank value is an upper
-            estimate of the exact one for exact leading eigenpairs).
+        variance: The estimate of ``c' H^-1 c``. Krylov routes: ``c'x + x'r``
+            with ``r = c - H x`` recomputed, the lower end of the interval
+            ``[variance, variance + error_bound]`` that contains the exact
+            value. Low-rank route: an upper estimate of the exact value for
+            exact leading eigenpairs.
         method: ``"cg"``, ``"minres"`` or ``"low_rank"``.
         label: ``"exact_linear_gaussian"`` or
             ``"gauss_newton_laplace_approximation"``: whether ``H^-1`` is the
@@ -346,18 +389,27 @@ class GoalPosteriorResult:
         converged: ``status == "converged"``.
         stop_reason: Stop reason of the Krylov solver (``"eigenpairs"`` or
             ``"eigenpair_residual"`` for the low-rank route).
-        iterations: Krylov iterations (Lanczos steps for the low-rank route).
+        iterations: Krylov iterations; for the low-rank route the Lanczos steps
+            actually performed (fewer than requested when an invariant
+            subspace was found).
         tolerance: The requested relative residual tolerance (Krylov routes)
             or relative eigenpair residual tolerance (low-rank route).
         relative_residual: ``||c - H x|| / ||c||`` recomputed from the
             returned iterate (``nan`` for the low-rank route).
-        error_bound: An upper bound of ``|c'H^-1 c - variance|``. For the
-            Krylov routes it is ``||r|| ||c|| / ell`` in exact arithmetic of the
-            final residual (``nan`` without a lower bound ``ell`` of
-            ``lambda_min(H)``). For the low-rank route it is the truncation
-            bound of the excess, valid only for exact leading eigenpairs.
-        error_bound_basis: ``"residual_certified"``, ``"unavailable"`` or
-            ``"truncation_exact_pairs_assumed"`` (not certified).
+        error_bound: Krylov routes: the width ``q`` of the one-sided interval,
+            ``q = min(r'C0 r, ||r||^2/ell)`` over the parts that are available
+            (EQ-INV-GOAL-002); ``nan`` if neither is. Low-rank route: the
+            truncation bound of the excess, valid only for exact leading
+            eigenpairs.
+        error_bound_basis: ``"residual_library_covariance"`` (the bound rests
+            on library covariance classes: symmetric positive definite
+            ``Gamma`` and ``C0``, and on ``rmatvec`` of the Jacobian being its
+            adjoint, which is not checked; see :func:`~probstat.linalg.adjoint_test`),
+            ``"residual_caller_ell"`` (a caller-supplied ``ell`` entered the
+            minimum: the bound is only as good as that claim),
+            ``"unavailable"`` or ``"truncation_exact_pairs_assumed"`` (low-rank,
+            not certified). Rounding of the residual evaluation is not
+            bounded in any case.
         prior_variance: ``c' C0 c`` when the prior covariance can be applied,
             else ``nan``.
         solution: ``x`` with ``H x = c`` (empty for the low-rank route).
@@ -367,7 +419,19 @@ class GoalPosteriorResult:
         max_eigenpair_residual: Largest eigenpair residual of the retained
             pairs (``nan`` for the Krylov routes).
         jacobian_counts: Products with ``J`` and ``J'`` spent by this call.
+            Krylov routes: the symmetry probe of the operator (two products)
+            and the residual recomputation are included. Low-rank route: one
+            product with each of ``J`` and ``J'`` is spent on the unused
+            posterior mean of the zero data, so the counts are the Lanczos
+            steps plus one.
         hessian_applications: Applications of ``H`` spent by this call.
+        raw_estimate: ``c'x``, the plain inner product of the goal and the
+            returned iterate (Krylov routes; equals ``variance`` for the
+            low-rank route).
+        requested_rank: The requested ``rank`` (0 for the Krylov routes).
+        rank_reduced: ``True`` if fewer eigenpairs than requested were
+            retained, because Lanczos found an invariant subspace; the
+            remaining spectrum within the Krylov space is then zero.
 
     References:
         [EQ-INV-GOAL-001], [EQ-INV-GOAL-002], [EQ-INV-GOAL-003].
@@ -392,14 +456,18 @@ class GoalPosteriorResult:
     max_eigenpair_residual: float
     jacobian_counts: OperatorCounts
     hessian_applications: int
+    raw_estimate: float
+    requested_rank: int
+    rank_reduced: bool
 
     @property
     def interval(self) -> tuple[float, float]:
         """Return the interval implied by ``error_bound`` (``nan`` ends if none).
 
-        Krylov routes: ``variance -+ error_bound``. Low-rank route: the exact
-        variance lies in ``[variance - error_bound, variance]`` when the
-        retained pairs are exact leading eigenpairs.
+        Krylov routes: ``[variance, variance + error_bound]`` (one-sided).
+        Low-rank route: the exact variance lies in
+        ``[variance - error_bound, variance]`` when the retained pairs are
+        exact leading eigenpairs.
 
         References:
             [EQ-INV-GOAL-002], [EQ-INV-GOAL-003].
@@ -407,7 +475,7 @@ class GoalPosteriorResult:
         """
         if self.method == "low_rank":
             return (self.variance - self.error_bound, self.variance)
-        return (self.variance - self.error_bound, self.variance + self.error_bound)
+        return (self.variance, self.variance + self.error_bound)
 
 
 def _require_tolerance(value: object, name: str) -> float:
@@ -450,8 +518,14 @@ def _krylov_goal(
     tolerance: float,
     max_iterations: int | None,
     lower_bound: float | None,
+    caller_bound: bool,
 ) -> GoalPosteriorResult:
     """Return the goal variance from one CG or MINRES solve of ``H x = c``.
+
+    With ``r = c - H x`` recomputed, ``c'H^-1 c = c'x + x'r + r'H^-1 r`` and
+    ``0 <= r'H^-1 r <= min(r'C0 r, ||r||^2/ell)`` [EQ-INV-GOAL-002]. Both
+    solvers refuse a non-symmetric operator (MINRES by its own probe, CG by the
+    same probe made here).
 
     References:
         [EQ-INV-GOAL-001], [EQ-INV-GOAL-002], [REF-HESTENES-STIEFEL-1952].
@@ -460,6 +534,7 @@ def _krylov_goal(
     forward_before = hessian.jacobian_counts
     applications_before = hessian.applications
     if method == "cg":
+        check_operator_symmetry(hessian)
         solved = conjugate_gradient(
             hessian, goal, tolerance=tolerance, max_iterations=max_iterations
         )
@@ -472,16 +547,20 @@ def _krylov_goal(
     goal_norm = _norm(goal)
     residual_norm = _norm(residual)
     relative = residual_norm / goal_norm if goal_norm > 0.0 else residual_norm
-    variance = _dot(goal, solution)
+    raw = _dot(goal, solution)
+    variance = raw + _dot(solution, residual)
     status = solved.status
     if not math.isfinite(variance):
         status = "nonfinite"
-    if lower_bound is None:
-        bound = math.nan
-        basis = "unavailable"
-    else:
-        bound = residual_norm * goal_norm / lower_bound
-        basis = "residual_certified"
+    parts: list[float] = []
+    basis = "unavailable"
+    if hessian.library_covariances and isinstance(hessian.prior, _FACTOR_TYPES):
+        parts.append(_dot(residual, hessian.prior.apply(residual)))
+        basis = "residual_library_covariance"
+    if lower_bound is not None:
+        parts.append(residual_norm * residual_norm / lower_bound)
+        basis = "residual_caller_ell" if caller_bound else "residual_library_covariance"
+    bound = min(parts) if parts else math.nan
     after = hessian.jacobian_counts
     return GoalPosteriorResult(
         variance=variance,
@@ -505,6 +584,9 @@ def _krylov_goal(
             after.transpose - forward_before.transpose,
         ),
         hessian_applications=hessian.applications - applications_before,
+        raw_estimate=raw,
+        requested_rank=0,
+        rank_reduced=False,
     )
 
 
@@ -558,7 +640,7 @@ def _low_rank_goal(
         status=status,
         converged=status == "converged",
         stop_reason="eigenpairs" if status == "converged" else "eigenpair_residual",
-        iterations=min(rank + oversampling, hessian.jacobian.shape[1]),
+        iterations=posterior.counts.forward,
         tolerance=tolerance,
         relative_residual=math.nan,
         error_bound=summary.variance_error_bound[0],
@@ -572,6 +654,9 @@ def _low_rank_goal(
             after.forward - before.forward, after.transpose - before.transpose
         ),
         hessian_applications=0,
+        raw_estimate=variance,
+        requested_rank=rank,
+        rank_reduced=summary.rank < rank,
     )
 
 
@@ -584,7 +669,7 @@ def goal_posterior_covariance(
     max_iterations: int | None = None,
     smallest_eigenvalue_lower_bound: float | None = None,
     rank: int | None = None,
-    oversampling: int = 10,
+    oversampling: int | None = None,
     seed: int | RandomStream | None = 0,
 ) -> GoalPosteriorResult:
     """Return the posterior variance ``c' H^-1 c`` of the linear goal ``c'm``.
@@ -602,22 +687,31 @@ def goal_posterior_covariance(
         goal: ``c`` (length ``n``).
         method: ``"cg"`` (default), ``"minres"`` or ``"low_rank"``.
         tolerance: Positive tolerance (see above).
-        max_iterations: Iteration cap of the Krylov solvers (default: the
-            solver's own default).
-        smallest_eigenvalue_lower_bound: A known lower bound of
-            ``lambda_min(H)`` (positive), overriding the automatic one of a
-            diagonal prior; enables the certified error bound.
-        rank: Number of eigenpairs of the low-rank route (required there).
-        oversampling: Extra Lanczos steps of the low-rank route.
-        seed: Seed or stream of the Lanczos start vector.
+        max_iterations: Iteration cap of the Krylov routes (default: the
+            solver's own default); refused for ``"low_rank"``.
+        smallest_eigenvalue_lower_bound: A lower bound of ``lambda_min(H)``
+            (positive) claimed by the caller, used in the minimum of the
+            error bound with its own basis label ``"residual_caller_ell"``;
+            Krylov routes only. Without it a guaranteed bound is used when
+            the covariances are library classes with a diagonal prior.
+        rank: Number of eigenpairs of the low-rank route (required there,
+            refused for the Krylov routes).
+        oversampling: Extra Lanczos steps of the low-rank route (default 10;
+            refused for the Krylov routes).
+        seed: Seed or stream of the Lanczos start vector (used by the
+            low-rank route only).
 
     Returns:
         :class:`GoalPosteriorResult`.
 
     Raises:
         TypeError: If an argument has the wrong type.
-        ValueError: If a dimension or option is invalid, or the low-rank route
-            is asked for a prior or noise that is not a covariance factor.
+        ValueError: If a dimension or option is invalid, an argument of the
+            other route is given (``rank``, ``oversampling`` with a Krylov
+            method; ``max_iterations``, ``smallest_eigenvalue_lower_bound``
+            with ``"low_rank"``), the low-rank route is asked for a prior or
+            noise that is not a covariance factor, or the operator ``H`` is
+            not symmetric (the Jacobian's ``rmatvec`` is not its adjoint).
 
     References:
         [EQ-INV-GOAL-001], [EQ-INV-GOAL-002], [EQ-INV-GOAL-003].
@@ -632,23 +726,32 @@ def goal_posterior_covariance(
     if len(vector) != hessian.shape[0]:
         raise ValueError(f"goal has length {len(vector)}, expected {hessian.shape[0]}")
     if method == "low_rank":
+        if max_iterations is not None or smallest_eigenvalue_lower_bound is not None:
+            raise ValueError(
+                "max_iterations and smallest_eigenvalue_lower_bound belong to "
+                "the Krylov routes"
+            )
         if rank is None:
             raise ValueError("the low-rank route needs rank")
         if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
             raise ValueError("rank must be a positive integer")
-        if isinstance(oversampling, bool) or not isinstance(oversampling, int):
+        extra = 10 if oversampling is None else oversampling
+        if isinstance(extra, bool) or not isinstance(extra, int):
             raise TypeError("oversampling must be an integer")
-        if oversampling < 0:
+        if extra < 0:
             raise ValueError("oversampling must be non-negative")
-        return _low_rank_goal(hessian, vector, rank, oversampling, tol, seed)
+        return _low_rank_goal(hessian, vector, rank, extra, tol, seed)
+    if rank is not None or oversampling is not None:
+        raise ValueError("rank and oversampling belong to the low-rank route")
     lower: float | None
+    caller = smallest_eigenvalue_lower_bound is not None
     if smallest_eigenvalue_lower_bound is not None:
         lower = _require_tolerance(
             smallest_eigenvalue_lower_bound, "smallest_eigenvalue_lower_bound"
         )
     else:
         lower = hessian.smallest_eigenvalue_lower_bound()
-    return _krylov_goal(hessian, vector, method, tol, max_iterations, lower)
+    return _krylov_goal(hessian, vector, method, tol, max_iterations, lower, caller)
 
 
 __all__ = [

@@ -123,6 +123,23 @@ def dense_exact_variance() -> Fraction:
     return quadratic([F(x) for x in GOAL_DENSE], exact_inverse(h))
 
 
+def dense_exact_hessian() -> list[list[Fraction]]:
+    """Return the exact Hessian of the dense problem."""
+    return exact_hessian(
+        fractions_of(J_DENSE),
+        [[F(NOISE_DIAG[i]) if i == j else F(0) for j in range(4)] for i in range(4)],
+        fractions_of(PRIOR_DENSE),
+    )
+
+
+def exact_residual(solution: object) -> list[Fraction]:
+    """Return ``c - H x`` of the dense problem in exact arithmetic."""
+    h = dense_exact_hessian()
+    x = [F(v) for v in solution]  # type: ignore[attr-defined]
+    c = [F(v) for v in GOAL_DENSE]
+    return [c[i] - sum((h[i][j] * x[j] for j in range(3)), F(0)) for i in range(3)]
+
+
 class OperatorTests(unittest.TestCase):
     """The operator ``H`` against the exact dense Hessian."""
 
@@ -217,7 +234,7 @@ class Mi41Tests(unittest.TestCase):
             self.assertLessEqual(
                 abs(result.variance - exact), result.error_bound + 1e-15
             )
-            self.assertEqual(result.error_bound_basis, "residual_certified")
+            self.assertEqual(result.error_bound_basis, "residual_library_covariance")
             # c' C0 c = 4 + 4 * 9 = 40
             self.assertAlmostEqual(result.prior_variance, 40.0, places=12)
         low = goal_posterior_covariance(
@@ -284,7 +301,7 @@ class DenseExactTests(unittest.TestCase):
         self.assertGreaterEqual(hi, exact)
 
     def test_bound_formula_from_an_exact_residual(self) -> None:
-        """error_bound = ||c - H x|| ||c|| / ell with the residual of the result."""
+        """With a caller ell: error_bound = min(r'C0 r, ||r||^2 / ell), exact r."""
         ell = 1.0 / 9.0
         result = goal_posterior_covariance(
             dense_problem(),
@@ -292,30 +309,60 @@ class DenseExactTests(unittest.TestCase):
             max_iterations=1,
             smallest_eigenvalue_lower_bound=ell,
         )
-        h = exact_hessian(
-            fractions_of(J_DENSE),
-            [
-                [F(NOISE_DIAG[i]) if i == j else F(0) for j in range(4)]
-                for i in range(4)
-            ],
-            fractions_of(PRIOR_DENSE),
-        )
-        x = [F(v) for v in result.solution]
+        residual = exact_residual(result.solution)
         c = [F(v) for v in GOAL_DENSE]
-        residual = [
-            c[i] - sum((h[i][j] * x[j] for j in range(3)), F(0)) for i in range(3)
-        ]
-        r_norm = math.sqrt(float(sum((v * v for v in residual), F(0))))
+        r_norm2 = float(sum((v * v for v in residual), F(0)))
         c_norm = math.sqrt(float(sum((v * v for v in c), F(0))))
-        self.assertAlmostEqual(result.error_bound, r_norm * c_norm / ell, delta=1e-9)
-        self.assertAlmostEqual(result.relative_residual, r_norm / c_norm, delta=1e-9)
+        prior_part = float(quadratic(residual, fractions_of(PRIOR_DENSE)))
+        self.assertAlmostEqual(
+            result.error_bound, min(prior_part, r_norm2 / ell), delta=1e-9
+        )
+        self.assertEqual(result.error_bound_basis, "residual_caller_ell")
+        self.assertAlmostEqual(
+            result.relative_residual, math.sqrt(r_norm2) / c_norm, delta=1e-9
+        )
 
-    def test_no_bound_without_a_lower_eigenvalue_bound(self) -> None:
-        """A dense prior gives no automatic bound: the field is nan, not zero."""
+    def test_exact_identity_and_one_sided_interval(self) -> None:
+        """c'H^-1 c - c'x = x'r + r'H^-1 r, 0 <= r'H^-1 r <= q, for CG and MINRES."""
+        exact = dense_exact_variance()
+        for method in ("cg", "minres"):
+            for cap in (1, 2):
+                result = goal_posterior_covariance(
+                    dense_problem(),
+                    GOAL_DENSE,
+                    method=method,  # type: ignore[arg-type]
+                    max_iterations=cap,
+                )
+                residual = exact_residual(result.solution)
+                x = [F(v) for v in result.solution]
+                c = [F(v) for v in GOAL_DENSE]
+                inv_h = exact_inverse(dense_exact_hessian())
+                tail = quadratic(residual, inv_h)
+                xr = sum((a * b for a, b in zip(x, residual, strict=True)), F(0))
+                cx = sum((a * b for a, b in zip(c, x, strict=True)), F(0))
+                self.assertEqual(exact - cx, xr + tail)
+                self.assertGreaterEqual(tail, 0)
+                self.assertAlmostEqual(result.raw_estimate, float(cx), places=12)
+                self.assertAlmostEqual(result.variance, float(cx + xr), places=12)
+                # a dense prior has a bound now, from r'C0 r alone
+                self.assertEqual(
+                    result.error_bound_basis, "residual_library_covariance"
+                )
+                self.assertLessEqual(float(tail), result.error_bound + 1e-12)
+                lo, hi = result.interval
+                self.assertLessEqual(lo, float(exact) + 1e-12)
+                self.assertGreaterEqual(hi, float(exact) - 1e-12)
+
+    def test_dense_prior_has_a_bound_without_a_caller_ell(self) -> None:
+        """A library dense prior: finite bound, library basis, small residual."""
         result = goal_posterior_covariance(dense_problem(), GOAL_DENSE)
-        self.assertTrue(math.isnan(result.error_bound))
-        self.assertEqual(result.error_bound_basis, "unavailable")
+        self.assertFalse(math.isnan(result.error_bound))
+        self.assertEqual(result.error_bound_basis, "residual_library_covariance")
         self.assertLess(result.relative_residual, 1e-8)
+        self.assertLessEqual(
+            abs(result.variance - float(dense_exact_variance())),
+            result.error_bound + 1e-12,
+        )
 
     def test_goal_vector_prior_variance_and_counts(self) -> None:
         """The value c' C0 c of the dense prior and the product counts of one solve."""
@@ -488,13 +535,285 @@ class LowRankTests(unittest.TestCase):
             result.variance, float(quadratic(goal, exact_inverse(h))), places=10
         )
         self.assertEqual(
-            result.error_bound_basis, "residual_certified"
+            result.error_bound_basis, "residual_library_covariance"
         )  # 1 / 2 lower bound
 
 
 def oracles_identity(n: int) -> list[list[Fraction]]:
     """Return the exact identity matrix of order ``n``."""
     return [[F(int(i == j)) for j in range(n)] for i in range(n)]
+
+
+class ForeignNoise:
+    """A noise object that is not a covariance: ``solve(v) = -v`` (Gamma = -I)."""
+
+    dimension = 2
+
+    def solve(self, vector: object) -> tuple[float, ...]:
+        """Return ``-v``."""
+        return tuple(-x for x in vector)  # type: ignore[attr-defined]
+
+
+class AnisotropicPriorTests(unittest.TestCase):
+    """Prior diag(4, 9), non-diagonal J: the automatic lower bound and the bound."""
+
+    J = [[1.0, 2.0], [0.0, 1.0], [3.0, -1.0]]
+    NOISE = [1.0, 0.5, 2.0]
+    GOAL = (1.0, 2.0)
+
+    def hessian(self) -> GaussNewtonOperator:
+        """Return the operator of the anisotropic problem."""
+        return GaussNewtonOperator(
+            DenseOperator(self.J),
+            noise=DiagonalCovariance(self.NOISE),
+            prior=DiagonalCovariance([4.0, 9.0]),
+            forward_model="linear",
+        )
+
+    def exact(self) -> tuple[list[list[Fraction]], Fraction]:
+        """Return the exact Hessian and the exact goal variance."""
+        noise = [
+            [F(self.NOISE[i]) if i == j else F(0) for j in range(3)] for i in range(3)
+        ]
+        h = exact_hessian(fractions_of(self.J), noise, [[F(4), F(0)], [F(0), F(9)]])
+        return h, quadratic([F(x) for x in self.GOAL], exact_inverse(h))
+
+    def test_automatic_lower_bound_is_one_over_the_largest_variance(self) -> None:
+        """The lower bound is at most 1/9 and within 1e-12 of it (not 1/4)."""
+        ell = self.hessian().smallest_eigenvalue_lower_bound()
+        assert ell is not None
+        self.assertLessEqual(F(ell), F(1, 9))
+        self.assertGreater(ell, (1.0 / 9.0) * (1.0 - 1e-12))
+        h, _ = self.exact()
+        # and it is a genuine lower bound of lambda_min(H): H - ell I is PSD
+        shifted = [
+            [h[i][j] - (F(ell) if i == j else 0) for j in range(2)] for i in range(2)
+        ]
+        self.assertGreater(shifted[0][0], 0)
+        self.assertGreaterEqual(shifted[0][0] * shifted[1][1] - shifted[0][1] ** 2, 0)
+
+    def test_variances_whose_square_root_rounds_down_still_give_a_lower_bound(
+        self,
+    ) -> None:
+        """Variances 3, 6 and 1e-3: float(1/max) would exceed the exact 1/variance."""
+        for variance in (3.0, 6.0, 1e-3):
+            hessian = GaussNewtonOperator(
+                DenseOperator([[1.0]]),
+                noise=DiagonalCovariance([1.0]),
+                prior=DiagonalCovariance([variance]),
+            )
+            ell = hessian.smallest_eigenvalue_lower_bound()
+            assert ell is not None
+            self.assertLessEqual(F(ell), 1 / F(variance))
+            self.assertGreater(ell, (1.0 / variance) * (1.0 - 1e-12))
+
+    def test_one_iteration_bound_from_an_exact_residual(self) -> None:
+        """max_iterations=1: error_bound = r'C0 r (the smaller part) and it covers."""
+        result = goal_posterior_covariance(self.hessian(), self.GOAL, max_iterations=1)
+        h, exact = self.exact()
+        x = [F(v) for v in result.solution]
+        c = [F(v) for v in self.GOAL]
+        r = [c[i] - sum((h[i][j] * x[j] for j in range(2)), F(0)) for i in range(2)]
+        prior_part = float(F(4) * r[0] ** 2 + F(9) * r[1] ** 2)
+        ell_part = float((r[0] ** 2 + r[1] ** 2) * 9)
+        self.assertLessEqual(prior_part, ell_part)
+        self.assertAlmostEqual(result.error_bound, prior_part, delta=1e-12)
+        self.assertEqual(result.status, "max_iterations")
+        actual = float(exact) - result.variance
+        self.assertGreater(actual, 1e-6)
+        self.assertGreaterEqual(actual, 0.0)
+        self.assertLessEqual(actual, result.error_bound)
+
+    def test_precision_operator_prior_uses_its_smallest_entry(self) -> None:
+        """Diagonal precision: bound from its entries; prior_variance is nan."""
+        hessian = GaussNewtonOperator(
+            DenseOperator(self.J),
+            noise=DiagonalCovariance(self.NOISE),
+            prior_precision=DiagonalOperator([0.25, 1.0 / 9.0]),
+        )
+        ell = hessian.smallest_eigenvalue_lower_bound()
+        assert ell is not None
+        self.assertLessEqual(F(ell), F(1, 9))
+        result = goal_posterior_covariance(hessian, self.GOAL, max_iterations=1)
+        _, exact = self.exact()
+        x = [F(v) for v in result.solution]
+        h, _ = self.exact()
+        c = [F(v) for v in self.GOAL]
+        r = [c[i] - sum((h[i][j] * x[j] for j in range(2)), F(0)) for i in range(2)]
+        self.assertAlmostEqual(
+            result.error_bound, float((r[0] ** 2 + r[1] ** 2) * 9), delta=1e-9
+        )
+        self.assertEqual(result.error_bound_basis, "residual_library_covariance")
+        self.assertTrue(math.isnan(result.prior_variance))
+        self.assertLessEqual(float(exact) - result.variance, result.error_bound)
+
+
+class AssumptionTests(unittest.TestCase):
+    """The label states and respects its assumptions."""
+
+    def foreign(self) -> GaussNewtonOperator:
+        """Return the operator with Gamma = -I (not a covariance)."""
+        return GaussNewtonOperator(
+            DenseOperator([[0.9, 0.0], [0.0, 0.5]]),
+            noise=ForeignNoise(),
+            prior=DiagonalCovariance([1.0, 1.0]),
+        )
+
+    def test_foreign_noise_gets_no_bound(self) -> None:
+        """H is SPD here but Gamma is not: no bound without the caller's ell."""
+        result = goal_posterior_covariance(self.foreign(), (1.0, 1.0), max_iterations=1)
+        self.assertEqual(result.error_bound_basis, "unavailable")
+        self.assertTrue(math.isnan(result.error_bound))
+        self.assertIsNone(self.foreign().smallest_eigenvalue_lower_bound())
+
+    def test_caller_ell_has_its_own_label(self) -> None:
+        """A caller-supplied ell is labelled as the caller's claim."""
+        result = goal_posterior_covariance(
+            self.foreign(),
+            (1.0, 1.0),
+            max_iterations=1,
+            smallest_eigenvalue_lower_bound=0.19,
+        )
+        self.assertEqual(result.error_bound_basis, "residual_caller_ell")
+        self.assertFalse(math.isnan(result.error_bound))
+
+    def test_non_adjoint_jacobian_is_refused_by_both_routes(self) -> None:
+        """A transpose that is not the adjoint makes H non-symmetric: ValueError."""
+        wrong = CallbackOperator(
+            (2, 2),
+            lambda v: [v[0] + 2.0 * v[1], v[1]],
+            lambda w: [w[0], w[1]],  # not the transpose of the forward map
+            name="wrong adjoint",
+        )
+        hessian = GaussNewtonOperator(
+            wrong,
+            noise=DiagonalCovariance([1.0, 1.0]),
+            prior=DiagonalCovariance([1.0, 1.0]),
+        )
+        for method in ("cg", "minres"):
+            with self.assertRaises(ValueError, msg=method):
+                goal_posterior_covariance(hessian, (1.0, 1.0), method=method)  # type: ignore[arg-type]
+
+
+class LowRankAccountingTests(unittest.TestCase):
+    """Steps, requested and obtained rank, unconverged and truncated Lanczos."""
+
+    def test_iterations_are_the_lanczos_steps_and_counts_include_the_mean(self) -> None:
+        """Known spectrum: 8 distinct eigenvalues give 8 steps, not 10."""
+        base = LowRankTests()
+        base.N = 10
+        hessian = base.hessian()
+        result = goal_posterior_covariance(
+            hessian, base.GOAL, method="low_rank", rank=4
+        )
+        self.assertEqual(result.iterations, 8)
+        # one product with J and J' per step, plus one for the unused mean
+        self.assertEqual(result.jacobian_counts.forward, 9)
+        self.assertEqual(result.jacobian_counts.transpose, 9)
+        self.assertEqual((result.requested_rank, result.rank), (4, 4))
+        self.assertFalse(result.rank_reduced)
+
+    def test_reduced_rank_is_flagged(self) -> None:
+        """Asking for 9 pairs of a 7-pair spectrum returns 8 and says so."""
+        base = LowRankTests()
+        result = goal_posterior_covariance(
+            base.hessian(), base.GOAL, method="low_rank", rank=9
+        )
+        self.assertEqual(result.requested_rank, 9)
+        self.assertEqual(result.rank, 8)
+        self.assertTrue(result.rank_reduced)
+
+    def case_a(self) -> tuple[GaussNewtonOperator, list[float], Fraction]:
+        """Return a 5 x 3 problem with a dense prior and its exact variance."""
+        j = [[1, 0.5, -1], [2, 1, 0], [0, -1, 3], [1, 1, 1], [0.5, 0, 2]]
+        noise = [0.5, 1.0, 2.0, 4.0, 1.0]
+        prior = [[2.0, 0.5, 0.0], [0.5, 1.0, 0.25], [0.0, 0.25, 3.0]]
+        goal = [0.5, 1.0, -1.5]
+        hessian = GaussNewtonOperator(
+            DenseOperator([[float(x) for x in row] for row in j]),
+            noise=DiagonalCovariance(noise),
+            prior=DenseCovariance(prior),
+            forward_model="linear",
+        )
+        h = exact_hessian(
+            fractions_of(j),
+            [[F(noise[a]) if a == b else F(0) for b in range(5)] for a in range(5)],
+            fractions_of(prior),
+        )
+        return hessian, goal, quadratic([F(x) for x in goal], exact_inverse(h))
+
+    def test_unresolved_pairs_are_not_converged(self) -> None:
+        """rank=1, no oversampling: one Lanczos step cannot resolve the pair."""
+        hessian, goal, exact = self.case_a()
+        result = goal_posterior_covariance(
+            hessian, goal, method="low_rank", rank=1, oversampling=0
+        )
+        self.assertEqual(result.status, "max_iterations")
+        self.assertFalse(result.converged)
+        self.assertEqual(result.iterations, 1)
+        self.assertGreater(result.max_eigenpair_residual, 1.0)
+        self.assertAlmostEqual(result.prior_variance, 8.0, places=10)
+
+    def test_full_rank_on_the_dense_prior_case_is_exact(self) -> None:
+        """Rank 3 of 3 reproduces the exact value (also a converged status)."""
+        hessian, goal, exact = self.case_a()
+        result = goal_posterior_covariance(hessian, goal, method="low_rank", rank=3)
+        self.assertAlmostEqual(result.variance, float(exact), places=10)
+        self.assertTrue(result.converged)
+
+    def test_truncated_lanczos_with_fewer_steps_than_n(self) -> None:
+        """With n = 60 and a geometric spectrum, fewer steps than n: closed form."""
+        n = 60
+        lam = [F(100) / 2**k for k in range(n)]
+        goal = [math.cos(0.3 * k) + 0.1 for k in range(n)]
+        hessian = GaussNewtonOperator(
+            DiagonalOperator([1.0] * n),
+            noise=DiagonalCovariance([float(1 / x) for x in lam]),
+            prior=DiagonalCovariance([1.0] * n),
+            forward_model="linear",
+        )
+        g = [F(x) for x in goal]
+        prior_variance = sum((x * x for x in g), F(0))
+        exact = sum((g[k] ** 2 / (1 + lam[k]) for k in range(n)), F(0))
+        for rank in (3, 5):
+            kept = sum((lam[k] / (1 + lam[k]) * g[k] ** 2 for k in range(rank)), F(0))
+            expected = prior_variance - kept
+            tau = lam[rank - 1] / (1 + lam[rank - 1])
+            outside = prior_variance - sum((g[k] ** 2 for k in range(rank)), F(0))
+            result = goal_posterior_covariance(
+                hessian, goal, method="low_rank", rank=rank
+            )
+            self.assertEqual(result.iterations, rank + 10)
+            self.assertLess(result.iterations, n)
+            self.assertFalse(result.rank_reduced)
+            self.assertAlmostEqual(result.variance, float(expected), places=7)
+            self.assertAlmostEqual(result.error_bound, float(tau * outside), places=7)
+            self.assertGreater(result.variance, float(exact))
+            self.assertLessEqual(result.variance - float(exact), result.error_bound)
+
+
+class RouteArgumentTests(unittest.TestCase):
+    """Arguments of the other route are refused, not ignored."""
+
+    def test_refusals(self) -> None:
+        """Rank and oversampling with a Krylov route; cap and ell with low rank."""
+        hessian = dense_problem()
+        with self.assertRaises(ValueError):
+            goal_posterior_covariance(hessian, GOAL_DENSE, rank=2)
+        with self.assertRaises(ValueError):
+            goal_posterior_covariance(hessian, GOAL_DENSE, oversampling=2)
+        with self.assertRaises(ValueError):
+            goal_posterior_covariance(
+                hessian, GOAL_DENSE, method="low_rank", rank=2, max_iterations=5
+            )
+        with self.assertRaises(ValueError):
+            goal_posterior_covariance(
+                hessian,
+                GOAL_DENSE,
+                method="low_rank",
+                rank=2,
+                smallest_eigenvalue_lower_bound=0.1,
+            )
 
 
 class LabelTests(unittest.TestCase):
@@ -663,7 +982,12 @@ class LargeNoDenseTests(unittest.TestCase):
             self.assertLess(peak, 8 * n * n / 20)
         self.assertTrue(result.converged)
         self.assertAlmostEqual(result.variance, expected, delta=1e-7 * abs(expected))
-        self.assertLessEqual(abs(result.variance - expected), result.error_bound)
+        # the bound is quadratic in the residual and below the rounding of the
+        # reference solve: allow that rounding
+        self.assertLessEqual(
+            abs(result.variance - expected),
+            result.error_bound + 1e-10 * abs(expected),
+        )
         # the work is a handful of products, not n of them
         self.assertEqual(result.jacobian_counts.forward, result.hessian_applications)
         self.assertEqual(result.jacobian_counts.transpose, result.hessian_applications)

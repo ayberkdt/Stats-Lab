@@ -24919,14 +24919,14 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
 - Code: `inverse.goal_posterior.GaussNewtonOperator`, `inverse.goal_posterior.goal_posterior_covariance`.
 - Source: classical (Gaussian conditioning, Gauss-Newton Hessian of the least-squares misfit), not read for this entry; related: [EQ-INV-LG-003].
 
-### EQ-INV-GOAL-002 — A posteriori error bound of the goal variance from a Krylov solve
+### EQ-INV-GOAL-002 — A posteriori interval of the goal variance from a Krylov iterate
 
-`|c' H^-1 c - c' x| = |c' H^-1 r| <= ||r|| ||c|| / ell`, `r = c - H x`, `ell <= lambda_min(H)`.
+`c'H^-1 c = c'x + x'r + r'H^-1 r`, `r = c - H x`, `0 <= r'H^-1 r <= min(r'C0 r, ||r||^2 / ell)`, `ell <= lambda_min(H)`.
 
-- Domain: `x` any vector, `r` its exact residual, `ell > 0` a lower bound of the smallest eigenvalue of `H`; for a diagonal prior `ell = 1 / max_i C0_ii`, because `J' Gamma^-1 J` is positive semidefinite.
-- Meaning: with `e = H^-1 r` the error of `c'x` is `c'e = c' H^-1 r`, and `||H^-1 c|| <= ||c|| / ell`. The residual used is recomputed from the returned iterate. The bound holds in exact arithmetic of that evaluation; rounding of the evaluation is not bounded. Without `ell` a small residual gives no bound on the error of `c'x`. For conjugate gradients from `x_0 = 0` the sharper identity `c' H^-1 c - c' x_k = r_k' H^-1 r_k >= 0` holds in exact arithmetic (since `x_k'r_k = 0`); it is not used for the reported bound.
+- Domain: `x` any vector, `r` its exact residual; `H = J' Gamma^-1 J + C0^-1` with `Gamma` symmetric positive definite and `J'` the adjoint of `J` (then `J' Gamma^-1 J` is positive semidefinite and `C0^-1 <= H`); `ell > 0`. The part `r'C0 r` needs only an application of the prior covariance; `ell` is automatic for a diagonal prior covariance (`1/max_i C0_ii`, with a few ulps of safety) or a diagonal prior precision (its smallest entry), or supplied by the caller.
+- Meaning: expanding `c = H x + r` gives the identity exactly, for any `x` and any solver, since `H^-1 H = I` and `H` is symmetric. The last term is nonnegative because `H` is positive definite, and `H^-1 <= C0` (Loewner order, from `H >= C0^-1`) and `||H^-1|| <= 1/ell` bound it. The goal variance therefore lies in `[c'x + x'r, c'x + x'r + q]` with `q` the minimum of the available parts: a one-sided interval whose width is quadratic in `||r||`. For conjugate gradients from `x_0 = 0` in exact arithmetic `x'r = 0` and `r'H^-1 r = c'H^-1 c - c'x`. The bound holds in exact arithmetic of the final residual evaluation; the rounding of that evaluation is not bounded. It is labelled `residual_library_covariance` when it rests on library covariance classes and `residual_caller_ell` when a caller-supplied `ell` entered the minimum; the adjoint property of the Jacobian is not checked by the bound (a symmetry probe of `H` refuses a visibly wrong transpose).
 - Code: `inverse.goal_posterior.goal_posterior_covariance`.
-- Source: derived here (ADR-0424); the Cauchy-Schwarz and eigenvalue steps are classical, not read.
+- Source: derived here (ADR-0424); the Loewner-order and eigenvalue steps are classical, not read.
 
 ### EQ-INV-GOAL-003 — Low-rank goal variance and its truncation bound
 
