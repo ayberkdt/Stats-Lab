@@ -26,7 +26,7 @@ the likelihood, the score and the information. The oracles are named here:
 
 References:
     [EQ-MEAS-DES-090], [EQ-MEAS-DES-091], [EQ-MEAS-DES-092],
-    [EQ-MEAS-DES-140], [EQ-MEAS-DES-002].
+    [EQ-MEAS-DES-141], [EQ-MEAS-DES-002].
 
 """
 
@@ -44,7 +44,9 @@ from probstat.filtering import (
     PerStep,
     StateSpaceObservationModel,
     kalman_filter,
+    simulate,
 )
+from probstat.linalg import cholesky
 
 Q = Fraction
 Number = Any
@@ -58,7 +60,7 @@ class Dual:
         d: One derivative per parameter.
 
     References:
-        [EQ-MEAS-DES-140]. The product rule.
+        [EQ-MEAS-DES-141]. The product rule.
 
     """
 
@@ -70,7 +72,7 @@ class Dual:
             derivatives: One derivative per parameter.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         self.v = value
@@ -86,7 +88,7 @@ class Dual:
             The sum with the sum of the derivatives.
 
         References:
-            [EQ-MEAS-DES-140]. The sum rule.
+            [EQ-MEAS-DES-141]. The sum rule.
 
         """
         if isinstance(other, Dual):
@@ -105,7 +107,7 @@ class Dual:
             The negative.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         return Dual(-self.v, [-a for a in self.d])
@@ -120,7 +122,7 @@ class Dual:
             The difference.
 
         References:
-            [EQ-MEAS-DES-140]. The sum rule.
+            [EQ-MEAS-DES-141]. The sum rule.
 
         """
         return self + (-other if isinstance(other, Dual) else -other)
@@ -135,7 +137,7 @@ class Dual:
             The difference.
 
         References:
-            [EQ-MEAS-DES-140]. The sum rule.
+            [EQ-MEAS-DES-141]. The sum rule.
 
         """
         return (-self) + other
@@ -150,7 +152,7 @@ class Dual:
             The product with ``d(ab) = da b + a db``.
 
         References:
-            [EQ-MEAS-DES-140]. The product rule.
+            [EQ-MEAS-DES-141]. The product rule.
 
         """
         if isinstance(other, Dual):
@@ -176,7 +178,7 @@ def value(x: Number) -> Number:
         ``x.v`` or ``x``.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return x.v if isinstance(x, Dual) else x
@@ -193,7 +195,7 @@ def deriv(x: Number, i: int) -> Number:
         The derivative.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return x.d[i] if isinstance(x, Dual) else 0
@@ -209,7 +211,7 @@ def seeds(theta: Sequence[Number]) -> list[Dual]:
         One dual per parameter.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     one = theta[0] * 0 + 1
@@ -231,7 +233,7 @@ def mm(a: Sequence[Sequence[Number]], b: Sequence[Sequence[Number]]) -> list[lis
         The product.
 
     References:
-        [EQ-MEAS-DES-140]. The matrix product.
+        [EQ-MEAS-DES-141]. The matrix product.
 
     """
     cols = list(zip(*b, strict=True))
@@ -257,7 +259,7 @@ def tr(a: Sequence[Sequence[Number]]) -> list[list[Any]]:
         The transpose.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return [list(c) for c in zip(*a, strict=True)]
@@ -276,7 +278,7 @@ def madd(
         The sum.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return [
@@ -370,7 +372,7 @@ class Spec:
         controls: One control or ``None`` per step, or ``None``.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
 
@@ -381,7 +383,7 @@ class Spec:
             **fields: The attributes above.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         self.__dict__.update(fields)
@@ -398,7 +400,7 @@ def spec_a() -> Spec:
         1/2)``, five steps and one control per step except at two of them.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return Spec(
@@ -433,7 +435,7 @@ def spec_b() -> Spec:
         = (3/4, 1/2, 1/4)``, four steps.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return Spec(
@@ -470,7 +472,7 @@ def spec_linear() -> Spec:
         score and the information are exact rationals.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return Spec(
@@ -489,6 +491,54 @@ def spec_linear() -> Spec:
         covariance=lambda th: [[1, Q(1, 4)], [Q(1, 4), Q(1, 2)]],
         data=[[Q(1, 2)], [Q(-1, 4)], [Q(1)], [Q(3, 4)], [Q(-1, 2)]],
         controls=[[Q(1, 2)], [Q(1, 4)], [Q(-1, 4)], None, [Q(3, 4)]],
+    )
+
+
+def spec_c() -> Spec:
+    """Return a model with a two-column control matrix and no step dependence.
+
+    Returns:
+        Two states, two readings, three parameters ``(a, b, c) = (1/2, 1/4,
+        3/4)`` in every object: ``F = [[a, 1/4], [b, 1/2]]``, ``Q = diag(1/4 +
+        c/8, 1/8 + b/4)``, ``H = [[1, b], [c, 1]]``, ``R = [[1/4 + a/4, c/16],
+        [c/16, 1/4]]``, ``B = [[a, b], [c, 1/2]]``, ``m_0 = (a, c)`` and
+        ``P_0 = [[1 + b/4, b/8], [b/8, 1/2]]``; four steps, two controls of
+        length two and one missing.
+
+    References:
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
+
+    """
+    return Spec(
+        name="C",
+        n=2,
+        m=2,
+        p=3,
+        theta=(Q(1, 2), Q(1, 4), Q(3, 4)),
+        steps=4,
+        transition=lambda k, th: [[th[0], Q(1, 4)], [th[1], Q(1, 2)]],
+        process=lambda k, th: [
+            [Q(1, 4) + th[2] * Q(1, 8), 0],
+            [0, Q(1, 8) + th[1] * Q(1, 4)],
+        ],
+        observation=lambda k, th: [[1, th[1]], [th[2], 1]],
+        noise=lambda k, th: [
+            [Q(1, 4) + th[0] * Q(1, 4), th[2] * Q(1, 16)],
+            [th[2] * Q(1, 16), Q(1, 4)],
+        ],
+        control=lambda k, th: [[th[0], th[1]], [th[2], Q(1, 2)]],
+        mean=lambda th: [th[0], th[2]],
+        covariance=lambda th: [
+            [1 + th[1] * Q(1, 4), th[1] * Q(1, 8)],
+            [th[1] * Q(1, 8), Q(1, 2)],
+        ],
+        data=[
+            [Q(1, 2), Q(-1, 4)],
+            [Q(1), Q(1, 8)],
+            [Q(-3, 4), Q(1, 2)],
+            [Q(1, 4), Q(-1, 2)],
+        ],
+        controls=[[Q(1, 2), Q(-1, 4)], None, [Q(1), Q(1, 2)], [Q(-1, 2), Q(1, 4)]],
     )
 
 
@@ -516,7 +566,7 @@ def dense_exact(
         ``information`` (matrix of fractions).
 
     References:
-        [EQ-MEAS-DES-002], [EQ-MEAS-DES-140].
+        [EQ-MEAS-DES-002], [EQ-MEAS-DES-141].
 
     """
     th = seeds([Fraction(v) for v in spec.theta])
@@ -708,7 +758,7 @@ def exact_matrices(
         product rule on floats.
 
     References:
-        [EQ-MEAS-DES-140]. The product rule.
+        [EQ-MEAS-DES-141]. The product rule.
 
     """
 
@@ -724,7 +774,7 @@ def exact_matrices(
             One matrix per parameter.
 
         References:
-            [EQ-MEAS-DES-140]. The product rule.
+            [EQ-MEAS-DES-141]. The product rule.
 
         """
         matrix = function(seeds([float(v) for v in theta]))
@@ -748,7 +798,7 @@ def exact_vector(
         A function from ``theta`` to the ``p`` derivative vectors.
 
     References:
-        [EQ-MEAS-DES-140]. The product rule.
+        [EQ-MEAS-DES-141]. The product rule.
 
     """
 
@@ -762,7 +812,7 @@ def exact_vector(
             One vector per parameter.
 
         References:
-            [EQ-MEAS-DES-140]. The product rule.
+            [EQ-MEAS-DES-141]. The product rule.
 
         """
         vector = function(seeds([float(v) for v in theta]))
@@ -783,7 +833,7 @@ def floats(matrix: Sequence[Sequence[Number]]) -> list[list[float]]:
         The matrix of floats.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     return [[float(x) for x in row] for row in matrix]
@@ -794,9 +844,10 @@ def library_model(spec: Spec, style: str, exact: bool) -> StateSpaceObservationM
 
     Args:
         spec: The model family.
-        style: ``"items"`` (a :class:`PerStep` with one function per step) or
+        style: ``"items"`` (a :class:`PerStep` with one function per step),
             ``"function"`` (a :class:`PerStep` given by a function of the
-            step).
+            step) or ``"plain"`` (functions of ``theta`` only, for a spec that
+            does not depend on the step; no :class:`PerStep`).
         exact: Whether to pass exact derivatives (``PerStep`` of the same
             form) instead of central differences.
 
@@ -804,9 +855,53 @@ def library_model(spec: Spec, style: str, exact: bool) -> StateSpaceObservationM
         The model.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
+    if style == "plain":
+
+        def plain(
+            build: Callable[[int, Sequence[Number]], Sequence[Sequence[Number]]],
+        ) -> tuple[Any, Any]:
+            """Return a function of ``theta`` alone and its exact derivatives.
+
+            Args:
+                build: ``(k, theta)`` to matrix, independent of ``k``.
+
+            Returns:
+                The function and, when ``exact``, its derivative function.
+
+            References:
+                [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
+
+            """
+            return (
+                lambda th: floats(build(1, th)),
+                exact_matrices(lambda t: build(1, t)) if exact else None,
+            )
+
+        f, df = plain(spec.transition)
+        q, dq = plain(spec.process)
+        h, dh = plain(spec.observation)
+        r, dr = plain(spec.noise)
+        b, db = plain(spec.control) if spec.control is not None else (None, None)
+        return StateSpaceObservationModel(
+            f,
+            q,
+            r,
+            h,
+            lambda th: [float(x) for x in spec.mean(th)],
+            lambda th: floats(spec.covariance(th)),
+            spec.p,
+            df,
+            dq,
+            dr,
+            dh,
+            exact_vector(spec.mean) if exact else None,
+            exact_matrices(spec.covariance) if exact else None,
+            control_matrix=b,
+            control_matrix_derivatives=db,
+        )
 
     def per_step(
         build: Callable[[int, Sequence[Number]], Sequence[Sequence[Number]]],
@@ -820,7 +915,7 @@ def library_model(spec: Spec, style: str, exact: bool) -> StateSpaceObservationM
             The object and, when ``exact``, its exact derivatives.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if style == "function":
@@ -886,7 +981,7 @@ def flat(x: Any) -> list[str]:
         The ``float.hex`` strings in order, ``none`` for a missing reading.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     if x is None:
@@ -910,7 +1005,7 @@ def scaled_error(got: Sequence[Any], want: Sequence[Any]) -> float:
         ``max |got - want| / max(1, max |want|)``.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
     pairs: list[tuple[float, float]] = []
@@ -923,7 +1018,7 @@ def scaled_error(got: Sequence[Any], want: Sequence[Any]) -> float:
             b: Reference entry or sequence.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if isinstance(a, (list, tuple)):
@@ -963,7 +1058,7 @@ class DenseExactTests(unittest.TestCase):
             use_controls: Whether to pass the controls of the spec.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         controls = spec.controls if use_controls else None
@@ -995,7 +1090,7 @@ class DenseExactTests(unittest.TestCase):
         """Model A with controls, exact derivatives: 1e-12 on every pattern.
 
         References:
-            [EQ-MEAS-DES-140], [EQ-MEAS-DES-091], [EQ-MEAS-DES-092].
+            [EQ-MEAS-DES-141], [EQ-MEAS-DES-091], [EQ-MEAS-DES-092].
 
         """
         for observed in OBSERVED_PATTERNS:
@@ -1006,7 +1101,7 @@ class DenseExactTests(unittest.TestCase):
         """Model A with the controls left out (``None``) on both routes.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         for observed in ((1, 2, 3, 4, 5), (2, 4)):
@@ -1021,7 +1116,7 @@ class DenseExactTests(unittest.TestCase):
         (1e-10); the measured scaled errors are 4e-11 at most.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         for observed in ((1, 2, 3, 4, 5), (1, 4)):
@@ -1031,7 +1126,7 @@ class DenseExactTests(unittest.TestCase):
         """Model B (two readings per step, no controls), exact: 1e-12.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         for observed in ((1, 2, 3, 4), (2, 3), (4,), (1, 3)):
@@ -1042,7 +1137,7 @@ class DenseExactTests(unittest.TestCase):
         """Model B with central differences: 1e-9.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         self.check(spec_b(), "function", False, (1, 2, 3, 4), 1e-9)
@@ -1055,7 +1150,7 @@ class DenseExactTests(unittest.TestCase):
         reference is computed in ``Fraction`` arithmetic.
 
         References:
-            [EQ-MEAS-DES-140], [EQ-MEAS-DES-002].
+            [EQ-MEAS-DES-141], [EQ-MEAS-DES-002].
 
         """
         spec = spec_linear()
@@ -1066,8 +1161,27 @@ class DenseExactTests(unittest.TestCase):
             self.check(spec, "items", True, observed, 1e-13)
             self.check(spec, "function", True, observed, 1e-13)
 
-    def test_information_is_symmetric_and_positive_semidefinite(self) -> None:
-        """The information of model A is symmetric with positive pivots.
+    def test_spec_c_plain_path_with_two_column_control(self) -> None:
+        """The path without ``PerStep``, a two-column ``B``: exact and central.
+
+        Model C has no step dependence, so it runs on the time-invariant code
+        path (``kalman_filter`` with ``controls``) as well as through
+        ``PerStep``; both must equal the dense route, for the score and the
+        information, on several reading patterns.
+
+        References:
+            [EQ-MEAS-DES-141], [EQ-MEAS-DES-091], [EQ-MEAS-DES-092].
+
+        """
+        spec = spec_c()
+        self.assertFalse(library_model(spec, "plain", True).is_time_varying)
+        for observed in ((1, 2, 3, 4), (2, 4), (1,), (3, 4)):
+            for style in ("plain", "items", "function"):
+                self.check(spec, style, True, observed, 1e-12)
+            self.check(spec, "plain", False, observed, 1e-9)
+
+    def test_information_is_symmetric_and_positive_definite(self) -> None:
+        """The information of model A is symmetric and has a Cholesky factor.
 
         References:
             [EQ-MEAS-DES-091].
@@ -1085,7 +1199,8 @@ class DenseExactTests(unittest.TestCase):
         for i in range(spec.p):
             for j in range(spec.p):
                 self.assertEqual(info[i][j], info[j][i])
-        self.assertTrue(all(info[i][i] > 0.0 for i in range(spec.p)))
+        # A Cholesky factor exists only for a positive definite matrix.
+        self.assertEqual(len(cholesky(info)), spec.p)
 
 
 class FrozenBaseTests(unittest.TestCase):
@@ -1100,7 +1215,8 @@ class FrozenBaseTests(unittest.TestCase):
         Args:
             exact: Exact derivative functions instead of central differences.
             flavour: ``0`` for a scalar model with six parameters, ``1`` for a
-                two-state model with four.
+                two-state model with three, ``2`` for a model with constant
+                ``F``, ``Q``, ``H`` and ``P_0``.
 
         Returns:
             The current model, the frozen model, a parameter value and the
@@ -1178,6 +1294,22 @@ class FrozenBaseTests(unittest.TestCase):
                 (0.8, 0.3, 0.5, 1.2, 0.2, 0.9),
                 6,
             )
+        if flavour == 2:
+            c_args: tuple[Any, ...] = (
+                [[0.8, 0.1], [0.0, 0.7]],
+                [[0.2, 0.0], [0.0, 0.1]],
+                lambda t: [[t[0]]],
+                [[1.0, 0.5]],
+                lambda t: [t[1], 0.0],
+                [[1.0, 0.0], [0.0, 2.0]],
+                2,
+            )
+            return (
+                StateSpaceObservationModel(*c_args),
+                base.StateSpaceObservationModel(*c_args),
+                (0.5, 0.3),
+                3,
+            )
         spec = spec_b()
         n_args: tuple[Any, ...] = (
             lambda t: [[t[0], 0.125], [0.25, t[1]]],
@@ -1208,7 +1340,7 @@ class FrozenBaseTests(unittest.TestCase):
 
         """
         checked = 0
-        for flavour in (0, 1):
+        for flavour in (0, 1, 2):
             for exact in (False, True) if flavour == 0 else (False,):
                 now, then, theta0, steps = self.pair(exact, flavour)
                 for scale in (1.0, 0.9, 1.1):
@@ -1282,7 +1414,7 @@ class FrozenBaseTests(unittest.TestCase):
                             ]
                         ),
                     )
-        self.assertEqual(checked, 45)
+        self.assertEqual(checked, 60)
 
     def test_simulation_equals_the_base(self) -> None:
         """The records drawn at a seed are those of the base.
@@ -1291,7 +1423,7 @@ class FrozenBaseTests(unittest.TestCase):
             [EQ-FILT-SSM-001].
 
         """
-        for flavour in (0, 1):
+        for flavour in (0, 1, 2):
             now, then, theta, steps = self.pair(False, flavour)
             for seed in (0, 5):
                 self.assertEqual(
@@ -1328,7 +1460,7 @@ class FrozenBaseTests(unittest.TestCase):
         ``kalman_filter``, so the equality is exact, not within a tolerance.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         now, _, theta, steps = self.pair(False, 1)
@@ -1369,7 +1501,7 @@ class ControlTests(unittest.TestCase):
         """``log_likelihood`` is the log-likelihood of ``kalman_filter(controls=)``.
 
         References:
-            [EQ-FILT-KF-004], [EQ-MEAS-DES-140].
+            [EQ-FILT-KF-004], [EQ-MEAS-DES-141].
 
         """
         spec = spec_linear()
@@ -1401,7 +1533,7 @@ class ControlTests(unittest.TestCase):
         the likelihood of the library by exactly nothing.
 
         References:
-            [EQ-FILT-KF-004], [EQ-MEAS-DES-140].
+            [EQ-FILT-KF-004], [EQ-MEAS-DES-141].
 
         """
         plain = StateSpaceObservationModel(
@@ -1459,7 +1591,7 @@ class ControlTests(unittest.TestCase):
         """A parameter in ``B`` has information zero without a control.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         spec = spec_linear()
@@ -1488,7 +1620,7 @@ class ControlTests(unittest.TestCase):
         """Controls scale no covariance: a model with ``B = 0`` ignores them.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         theta = (0.5, 0.25)
@@ -1530,7 +1662,7 @@ class MixedEntryTests(unittest.TestCase):
         same bits.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         spec = Spec(
@@ -1569,7 +1701,7 @@ class MixedEntryTests(unittest.TestCase):
                 The model.
 
             References:
-                [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+                [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
             """
             return StateSpaceObservationModel(
@@ -1664,7 +1796,7 @@ class SimulationTests(unittest.TestCase):
         """A record of model A is not that of any one step's model.
 
         References:
-            [EQ-FILT-SSM-001], [EQ-MEAS-DES-140].
+            [EQ-FILT-SSM-001], [EQ-MEAS-DES-141].
 
         """
         spec = spec_a()
@@ -1677,6 +1809,26 @@ class SimulationTests(unittest.TestCase):
         other = model.simulate(theta, spec.steps, seed=3, controls=controls)
         self.assertNotEqual(flat([r for r in draw]), flat([r for r in other]))
         self.assertEqual(len(draw), spec.steps)
+        # The same draws through the model of one step alone give another record.
+        for k in range(1, spec.steps + 1):
+            single = simulate(
+                model.at(theta, k), spec.steps, seed=2, controls=controls
+            ).observations
+            self.assertNotEqual(flat(list(draw)), flat(list(single)), f"step {k}")
+        # Equal entries reproduce filtering.simulate exactly.
+        same = StateSpaceObservationModel(
+            PerStep(items=[[[0.5]]] * 3),
+            [[0.25]],
+            [[0.5]],
+            PerStep(function=lambda t, k: [[1.0]]),
+            [0.0],
+            [[1.0]],
+            1,
+        )
+        plain = simulate(same.at((0.1,), 1), 3, seed=4).observations
+        self.assertEqual(
+            flat(list(same.simulate((0.1,), 3, seed=4))), flat(list(plain))
+        )
 
 
 class RefusalTests(unittest.TestCase):
@@ -1692,7 +1844,7 @@ class RefusalTests(unittest.TestCase):
             A model with four steps whose ``F`` and ``H`` are per-step.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         steps = 4
@@ -1720,7 +1872,7 @@ class RefusalTests(unittest.TestCase):
         """Too few and too many entries are refused, with the counts.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         model = self.model()
@@ -1745,7 +1897,7 @@ class RefusalTests(unittest.TestCase):
         """An exact-derivative sequence of the wrong length is refused.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         model = self.model(
@@ -1770,7 +1922,7 @@ class RefusalTests(unittest.TestCase):
         """A matrix of the wrong shape at step 3 is refused there.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         steps = 4
@@ -1786,7 +1938,7 @@ class RefusalTests(unittest.TestCase):
                 The matrix.
 
             References:
-                [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+                [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
             """
             if k == 3:
@@ -1830,7 +1982,7 @@ class RefusalTests(unittest.TestCase):
         """An exact derivative of the wrong shape at step 2 is refused there.
 
         References:
-            [EQ-MEAS-DES-140], [EQ-MEAS-DES-090].
+            [EQ-MEAS-DES-141], [EQ-MEAS-DES-090].
 
         """
 
@@ -1845,7 +1997,7 @@ class RefusalTests(unittest.TestCase):
                 Two matrices.
 
             References:
-                [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+                [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
             """
             size = 3 if k == 2 else 2
@@ -1889,7 +2041,7 @@ class RefusalTests(unittest.TestCase):
         """Controls of the wrong length or without a control matrix.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         model = self.model()
@@ -1901,7 +2053,9 @@ class RefusalTests(unittest.TestCase):
             model.information(theta, 4, controls=[[1.0]] * 5)
         with self.assertRaisesRegex(ValueError, "one entry per time step"):
             model.log_likelihood(theta, record, controls=[[1.0]] * 3)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(
+            ValueError, r"control length must equal control_matrix columns \(step 1\)"
+        ):
             model.score(theta, record, controls=[[1.0, 2.0]] * 4)
         without = self.model(control_matrix=None)
         with self.assertRaisesRegex(ValueError, "no control_matrix"):
@@ -1918,7 +2072,7 @@ class RefusalTests(unittest.TestCase):
         """An exact ``dB`` of the wrong shape is refused.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         model = self.model(
@@ -1935,7 +2089,7 @@ class RefusalTests(unittest.TestCase):
         """``PerStep`` needs one form; exact derivatives must match the object.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         with self.assertRaises(ValueError):
@@ -1959,7 +2113,7 @@ class RefusalTests(unittest.TestCase):
         """``at`` and ``derivatives`` take a step when the model depends on it.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         model = self.model()
@@ -1968,7 +2122,7 @@ class RefusalTests(unittest.TestCase):
             model.at(theta)
         with self.assertRaisesRegex(ValueError, "pass step"):
             model.derivatives(theta)
-        with self.assertRaisesRegex(ValueError, "pass step"):
+        with self.assertRaisesRegex(ValueError, "step must be an integer"):
             model.at(theta, 0)
         with self.assertRaisesRegex(ValueError, "no entry for step 5"):
             model.at(theta, 5)
@@ -1982,12 +2136,96 @@ class RefusalTests(unittest.TestCase):
         )
         self.assertEqual(plain.at((1.0,)).transition_matrix, ((0.5,),))
         self.assertEqual(plain.at((1.0,), 7).transition_matrix, ((0.5,),))
+        for bad in (0, -3, True, "x", 1.0):
+            with self.assertRaisesRegex(ValueError, "step must be an integer"):
+                plain.at((1.0,), bad)  # type: ignore[arg-type]
+            with self.assertRaisesRegex(ValueError, "step must be an integer"):
+                plain.derivatives((1.0,), bad)  # type: ignore[arg-type]
+        by_function = self.model(
+            transition=PerStep(function=lambda t, k: [[t[0] * k, 0.0], [0.0, 0.5]]),
+            observation_matrix=[[1.0, 0.0]],
+        )
+        self.assertEqual(
+            by_function.at((0.5, 0.25), 1000).transition_matrix[0][0], 500.0
+        )
+
+    def test_prior_cannot_depend_on_the_step(self) -> None:
+        """A ``PerStep`` for the prior or its derivatives is refused at once.
+
+        References:
+            [EQ-MEAS-DES-141].
+
+        """
+        item = PerStep(items=[[[1.0]], [[1.0]]])
+        vector = PerStep(items=[[0.0], [0.0]])
+        for name, spec in (
+            ("initial_covariance", item),
+            ("initial_mean", vector),
+            ("initial_mean_derivatives", vector),
+            ("initial_covariance_derivatives", item),
+        ):
+            args: dict[str, Any] = {
+                "transition": [[0.9]],
+                "process_covariance": [[0.1]],
+                "observation_covariance": [[0.2]],
+                "observation_matrix": [[1.0]],
+                "initial_mean": [0.0],
+                "initial_covariance": [[1.0]],
+                "n_parameters": 1,
+            }
+            args[name] = spec
+            with self.assertRaisesRegex(ValueError, f"{name} cannot be a PerStep"):
+                StateSpaceObservationModel(**args)
+
+    def test_exact_derivative_entry_must_be_a_function_or_none(self) -> None:
+        """A constant matrix as an exact-derivative entry is refused at its step.
+
+        References:
+            [EQ-MEAS-DES-141].
+
+        """
+        model = self.model(
+            transition_derivatives=PerStep(items=[None, [[0.0]], None, None])
+        )
+        with self.assertRaisesRegex(
+            ValueError, "transition_derivatives entries must be functions or None"
+        ):
+            model.score((0.5, 0.25), [[0.1]] * 4)
+
+    def test_controls_may_be_an_iterator(self) -> None:
+        """``controls`` is read once, so an iterator gives the list's results.
+
+        References:
+            [EQ-FILT-KF-004], [EQ-MEAS-DES-141].
+
+        """
+        theta = (0.5, 0.25)
+        record = [[0.1], [0.2], None, [0.4]]
+        controls = [[1.0], [0.5], None, [2.0]]
+        for model in (self.model(), self.model(transition=[[0.9, 0.0], [0.0, 0.5]])):
+            kept = list(controls)
+            self.assertEqual(
+                flat(model.score(theta, record, controls=iter(kept))),
+                flat(model.score(theta, record, controls=kept)),
+            )
+            self.assertEqual(
+                flat(model.information(theta, 4, controls=iter(kept))),
+                flat(model.information(theta, 4, controls=kept)),
+            )
+            self.assertEqual(
+                model.log_likelihood(theta, record, controls=iter(kept)).hex(),
+                model.log_likelihood(theta, record, controls=kept).hex(),
+            )
+            self.assertEqual(
+                flat(list(model.simulate(theta, 4, seed=1, controls=iter(kept)))),
+                flat(list(model.simulate(theta, 4, seed=1, controls=kept))),
+            )
 
     def test_empty_record_is_refused(self) -> None:
         """An empty record is refused by a model with steps as without.
 
         References:
-            [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-141].
 
         """
         with self.assertRaisesRegex(ValueError, "non-empty"):

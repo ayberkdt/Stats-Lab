@@ -88,7 +88,7 @@ work package came from is a proposal and is not cited as a source.
    present only when some control is not `None`; otherwise the code runs on
    the vectors of the base. The information with a control is the
    information of `theta` for a record generated with that control, and it is
-   [EQ-MEAS-DES-140], derived here.
+   [EQ-MEAS-DES-141], derived here.
 5. **Same results for the same model.** A model with no `PerStep` object and
    a call without controls takes `kalman_filter` and the same sequence of
    operations as before, so its log-likelihood, score, information, `at`,
@@ -112,16 +112,37 @@ work package came from is a proposal and is not cited as a source.
    innovation covariance that is not positive definite or whose log-density
    overflows is named at its step, as in the base (`... at step 3`). Controls
    of the wrong count, of the wrong length, or given to a model without a
-   control matrix are refused by the filter's own messages.
+   control matrix are refused with the filter's message, and with the suffix
+   `(step k)` when the model depends on the step (`model has no control_matrix
+   (step 1)`). A `PerStep` for `initial_mean`, `initial_covariance` or their
+   derivatives is refused at construction (`initial_covariance cannot be a
+   PerStep: the prior m_0, P_0 does not depend on the step`). A `step`
+   argument of `at` or `derivatives` that is not an integer at least 1 is
+   refused for every model, also one that does not depend on the step; a
+   function-form `PerStep` has no length and accepts any such step.
+   `controls` is read once at entry (`tuple(controls)`), so an iterator works
+   as it does for `kalman_filter`.
 8. **Not covered.** Nonlinear filters and the derivatives of smoothers; a prior
    that depends on the step; an observation dimension that changes with the
    step (`H_k` must have the row count of `H_1`); readings with only some
    components missing; random or unknown controls (the control is known and
-   fixed, so it adds no variance); and a PerStep given for the prior
-   covariance or mean. `simulate` of a step-dependent model uses the same
+   fixed, so it adds no variance). `simulate` of a step-dependent model uses the same
    child streams and the order of draws of `filtering.simulate`, and equals it
    for equal entries (tested), but is not otherwise validated beyond the score
    moments.
+9. **Frozen copy of the base module.** `tests/frozen_state_space_observation_base.py`
+   is the module of `fc630761` with absolute imports and one added docstring
+   paragraph. It is a second implementation kept only as a comparator: the
+   bit-identity test runs the same grid through it and through the current
+   module in one process, which, unlike stored digests, is immune to a
+   difference in the C library (`log` enters the log-likelihood). It guards
+   against drift inside this one module and nothing else, and it imports
+   private helpers of `state_space_information`, so renaming one of them
+   breaks the fixture as well. It may be deleted at the first intended change
+   of this module's results, or when the grid is replaced by stored
+   `float.hex` literals of `score` and `information` (portable, since they use
+   only correctly rounded arithmetic and `math.fsum`; not verified here for
+   every helper) with a few-ulp tolerance on the log-likelihood.
 
 ## Consequences
 
@@ -132,24 +153,40 @@ work package came from is a proposal and is not cited as a source.
 - The information of a parameter that appears only in the control matrix is
   exactly zero without a control and positive with one (tested).
 - An existing call is unchanged in value, shape of the result, refusal text and
-  call counts. The new names are `PerStep`, `StateSpaceObservationModel.
+  call counts. The dataclasses gain fields with defaults (`ModelDerivatives`
+  from 6 to 7 fields, `StateSpaceObservationModel` from 14 to 16), so their
+  `repr`, `fields` and `astuple` change; no test or digest depends on them.
+  `at` and `derivatives` now refuse an invalid `step` even for a model that
+  does not depend on the step (before they had no such argument). The new names are `PerStep`, `StateSpaceObservationModel.
   is_time_varying`, the constructor arguments `control_matrix` and
   `control_matrix_derivatives`, the keyword `controls`, the argument `step`
   of `at` and `derivatives`, and the field `ModelDerivatives.control_matrix`;
   the API reference and the signature snapshot are regenerated.
-- No defect of existing code was found. The one cost is that the model of
-  every step is built as a `LinearGaussianStateSpace`, which validates and
-  factors `Q`, `R` and `P_0` once per step, `O(T n^3)` in total.
+- No defect of existing code was found. A cost: the model of every step is
+  built as a `LinearGaussianStateSpace`, which validates and factors `Q`, `R`
+  and `P_0`, `O(T n^3)` per build. For a step-dependent model `score` and
+  `information` build the models and the derivatives twice, as the
+  time-invariant path does to keep the base's call counts, so each
+  step-dependent function is called twice per step per call, and with central
+  differences `2 (1 + 2p)` times per step (`p` parameters); `log_likelihood`
+  once. Measured on a scalar model with one parameter, five steps: 30 calls of
+  `F_k` for `score`, 30 for `information`, 5 for `log_likelihood`. The
+  step-dependent path has no base to match, so the repeat could be removed
+  later.
 
 ## Verification evidence
 
-Commands run in `.claude/worktrees/eng-e30` (base `fc630761`) with
-`PYTHONPATH="src;tests"` and `TMP`, `TEMP` set as in the engineering brief.
+Commands run at the repository root (base `fc630761`) with
+`PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_state_space_stepwise_information.py -q
-  -p no:cacheprovider`: 28 passed (15.5 s). Python 3.11.15
-  (`python.exe -m unittest test_state_space_stepwise_information`): 28 tests,
-  OK (9.0 s).
+  -p no:cacheprovider`: 32 passed (16.3 s). Python 3.11.15
+  (`python.exe -m unittest test_state_space_stepwise_information`): 32 tests,
+  OK (8.7 s). The review fixes added a two-column `B` on the path without
+  `PerStep` (compared with the dense route: score 2.9e-16 and information
+  2.7e-16 exact, 1.6e-11 and 2.6e-11 central), constant `F`, `Q`, `H` and `P_0`
+  in the bit-identity grid, an iterator for `controls`, the refusal of a
+  `PerStep` prior, `step` validation and a Cholesky check of the information.
 - Dense exact oracle (no filter step, `Fraction` arithmetic, values and
   derivatives by the product rule, dyadic parameters and data), largest
   differences measured by a script over every pattern of the test:
@@ -162,12 +199,15 @@ Commands run in `.claude/worktrees/eng-e30` (base `fc630761`) with
   the model linear in `theta` (exact rational score and information): 1.7e-16
   and 1.7e-16 exact. The test tolerances are 1e-12 (exact) and 1e-9 (central).
 - Bit identity with the base, `tests/frozen_state_space_observation_base.py`
-  (the module of `fc630761` with absolute imports): 45 cases (scalar model with
-  six parameters, central and exact; two-state model; three parameter points;
+  (the module of `fc630761` with absolute imports): 60 cases (scalar model with
+  six parameters, central and exact; two-state model; a model with constant
+  `F`, `Q`, `H` and `P_0`; three parameter points;
   five reading patterns) agree in `score`, `information`, `log_likelihood` by
   `float.hex`, as do `at`, `derivatives` and `simulate` for the same points, and
-  five refusals have the same text. Timing of `score` plus `information` on the two-state
-  model, best of five: 14.3 ms for both the base and this change.
+  five refusals have the same text. Timing of `score` plus `information` on the
+  two-state model, on one machine (best of several runs, interleaved):
+  no measurable difference, within 5 % (about 8.5 ms against 8.2 ms in a
+  review run; the figure depends on the machine).
 - Mutation checks of the oracle (each fails `DenseExactTests`): dropping the
   `dB u` term of the score, dropping the `dB u` shift of the information,
   using the transition of step 1 in the covariance recursion, using the
@@ -176,16 +216,16 @@ Commands run in `.claude/worktrees/eng-e30` (base `fc630761`) with
   caught.
 - `python -m pytest tests/test_state_space_stepwise_information.py
   tests/test_kalman_score.py tests/test_state_space_observation_information.py
-  tests/test_state_space_information.py -q -p no:cacheprovider`: 76 passed,
-  19 subtests passed. `tests/test_kalman_score.py` and
-  `tests/test_state_space_observation_information.py` under Python 3.11.15:
-  32 tests, OK.
+  tests/test_state_space_information.py -q -p no:cacheprovider`: 80 passed,
+  19 subtests passed. The same three existing files under Python 3.11.15: 48
+  tests, OK.
 - `python tools/generate_api_reference.py` and `python
   tools/generate_api_signatures.py` regenerated `docs/api-reference.md` and
   `docs/api-signatures.json`. `python -m pytest tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_stability.py tests/test_api_reference.py
-  tests/test_release_evidence.py -q -p no:cacheprovider`: 81 passed, 89
-  subtests passed; `python -m unittest test_oracle_registry`: 29 tests, OK.
+  tests/test_release_evidence.py -q -p no:cacheprovider`: 81 passed, 89 subtests passed;
+  `python -m unittest test_oracle_registry`: 29 tests, OK (first version of
+  this change).
 - `python -m ruff check` and `python -m ruff format --check` on the module, the
   package `__init__`, the new test and the frozen copy: clean; `python -m mypy
   --strict` on the module and `__init__`: no issues.

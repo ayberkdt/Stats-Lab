@@ -34,7 +34,7 @@ When ``H``, ``m_0`` and ``P_0`` are constants the model is the one of
 :class:`~probstat.filtering.StateSpaceParameterModel` and every quantity equals
 its result; constants are given as plain matrices and vectors.
 
-Steps and controls ([EQ-MEAS-DES-140]). ``F``, ``Q``, ``H``, ``R`` and the
+Steps and controls ([EQ-MEAS-DES-141]). ``F``, ``Q``, ``H``, ``R`` and the
 control matrix ``B`` may depend on the step as well as on ``theta``: pass a
 :class:`PerStep` in place of the object, either one entry per step or a
 function of ``(theta, k)``. The recursion then reads ``x_k = F_k x_{k-1} +
@@ -63,10 +63,14 @@ Common pitfalls:
       objects, so a design that is best at one value need not be best at
       another.
     - The controls are known and fixed: the information is that of ``theta``
-      for the record generated with those controls, and a parameter in the
-      control matrix has information only through a nonzero control; the
-      innovation of the filter does not depend on the control, but its
-      derivative with respect to a parameter of ``B`` does.
+      for the record generated with those controls. A parameter that enters
+      only the control matrix has information only through a nonzero control
+      (one that also enters ``F``, ``H`` or a covariance has information
+      without it). For a record that follows the controlled model the law of
+      the innovation does not depend on the control, but its derivative with
+      respect to a parameter of ``B`` does.
+    - The prior ``m_0``, ``P_0`` and their derivatives cannot be a
+      :class:`PerStep`; the constructor refuses it.
     - A :class:`PerStep` object counts its entries against the number of
       readings, or against ``steps`` for the information; a sequence that is
       too long is refused as well as one that is too short.
@@ -168,7 +172,7 @@ class PerStep:
             given, ``items`` is empty or ``function`` is not callable.
 
     References:
-        [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+        [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
     """
 
@@ -183,7 +187,7 @@ class PerStep:
                 given, ``items`` is empty or ``function`` is not callable.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if (self.items is None) == (self.function is None):
@@ -560,7 +564,7 @@ class StateSpaceObservationModel:
             while its object is not (or the reverse).
 
     References:
-        [EQ-MEAS-DES-091], [EQ-MEAS-DES-140], [REF-SARKKA-2013].
+        [EQ-MEAS-DES-091], [EQ-MEAS-DES-141], [REF-SARKKA-2013].
 
     """
 
@@ -586,8 +590,9 @@ class StateSpaceObservationModel:
 
         Raises:
             ValueError: If ``n_parameters`` or ``step`` is invalid, a
-                constant has the wrong shape or an exact derivative and its
-                object disagree on being a :class:`PerStep`.
+                constant has the wrong shape, an exact derivative and its
+                object disagree on being a :class:`PerStep`, or a
+                :class:`PerStep` is given for the prior or its derivatives.
 
         References:
             [EQ-MEAS-DES-091]. No mathematical equation is evaluated.
@@ -601,6 +606,17 @@ class StateSpaceObservationModel:
             raise ValueError("n_parameters must be a positive integer")
         if not (math.isfinite(self.step) and self.step > 0.0):
             raise ValueError("step must be positive and finite")
+        for name in (
+            "initial_mean",
+            "initial_covariance",
+            "initial_mean_derivatives",
+            "initial_covariance_derivatives",
+        ):
+            if isinstance(getattr(self, name), PerStep):
+                raise ValueError(
+                    f"{name} cannot be a PerStep: the prior m_0, P_0 does not "
+                    "depend on the step"
+                )
         for name in (
             "transition",
             "process_covariance",
@@ -640,7 +656,7 @@ class StateSpaceObservationModel:
         """Return whether any object depends on the step.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         return any(isinstance(getattr(self, name), PerStep) for name in _STEP_FIELDS)
@@ -678,7 +694,7 @@ class StateSpaceObservationModel:
                 another number of entries.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         for name in _STEP_FIELDS:
@@ -711,7 +727,7 @@ class StateSpaceObservationModel:
             ValueError: If the sequence has no entry for the step.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if spec.function is not None:
@@ -767,7 +783,7 @@ class StateSpaceObservationModel:
             The matrix.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if isinstance(spec, PerStep):
@@ -852,7 +868,7 @@ class StateSpaceObservationModel:
                 matrices.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140]. The central difference
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141]. The central difference
             quotient when no exact derivative is given.
 
         """
@@ -886,7 +902,7 @@ class StateSpaceObservationModel:
                     The matrix.
 
                 References:
-                    [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+                    [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
                 """
                 return cast("Sequence[Sequence[float]]", function(theta, k))
@@ -914,7 +930,7 @@ class StateSpaceObservationModel:
             ValueError: If the sequence has no entry for the step.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         items = cast("Sequence[object]", spec.items)
@@ -941,7 +957,7 @@ class StateSpaceObservationModel:
             ValueError: If the sequence has no entry for the step.
 
         References:
-            [EQ-MEAS-DES-140]. No mathematical equation is evaluated.
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
 
         """
         if exact.function is not None:
@@ -998,7 +1014,7 @@ class StateSpaceObservationModel:
                 object is invalid.
 
         References:
-            [EQ-MEAS-DES-091], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-091], [EQ-MEAS-DES-141].
 
         """
         if not mean_cache:
@@ -1045,6 +1061,32 @@ class StateSpaceObservationModel:
                 raise ValueError(f"{error} (step {k})") from error
             raise
 
+    def _step_index(self, step: int | None) -> int:
+        """Validate the step argument of :meth:`at` and :meth:`derivatives`.
+
+        Args:
+            step: One-based step or ``None``.
+
+        Returns:
+            The step, ``1`` when the model does not depend on the step and
+            none is given.
+
+        Raises:
+            ValueError: If the model depends on the step and ``step`` is
+                missing, or if a given ``step`` is not an integer at least 1.
+
+        References:
+            [EQ-MEAS-DES-141]. No mathematical equation is evaluated.
+
+        """
+        if step is None:
+            if self.is_time_varying:
+                raise ValueError("the model depends on the step; pass step >= 1")
+            return 1
+        if isinstance(step, bool) or not isinstance(step, int) or step < 1:
+            raise ValueError("step must be an integer at least 1")
+        return step
+
     def at(
         self, theta: Sequence[float], step: int | None = None
     ) -> LinearGaussianStateSpace:
@@ -1053,7 +1095,11 @@ class StateSpaceObservationModel:
         Args:
             theta: Parameter vector.
             step: One-based step, required when the model depends on the
-                step and ignored otherwise.
+                step. When given it must be an integer at least 1 even for a
+                model that does not depend on the step (the model of every
+                step is then the same). A function-form :class:`PerStep` has
+                no length, so it accepts any step; a sequence form has
+                entries for ``1, ..., T`` only.
 
         Returns:
             The :class:`~probstat.filtering.LinearGaussianStateSpace` with
@@ -1065,15 +1111,11 @@ class StateSpaceObservationModel:
                 depends on the step and ``step`` is missing or out of range.
 
         References:
-            [EQ-MEAS-DES-091], [EQ-MEAS-DES-140], [REF-SARKKA-2013].
+            [EQ-MEAS-DES-091], [EQ-MEAS-DES-141], [REF-SARKKA-2013].
 
         """
         point = self._theta(theta)
-        k = 1
-        if self.is_time_varying:
-            if isinstance(step, bool) or not isinstance(step, int) or step < 1:
-                raise ValueError("the model depends on the step; pass step >= 1")
-            k = step
+        k = self._step_index(step)
         return self._model_at(point, k, {}, [], None)
 
     def _models(
@@ -1095,7 +1137,7 @@ class StateSpaceObservationModel:
                 object has the wrong shape (naming the step).
 
         References:
-            [EQ-MEAS-DES-091], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-091], [EQ-MEAS-DES-141].
 
         """
         point = self._theta(theta)
@@ -1138,7 +1180,7 @@ class StateSpaceObservationModel:
                 vectors or matrices.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         if initial is None:
@@ -1223,7 +1265,11 @@ class StateSpaceObservationModel:
         Args:
             theta: Parameter vector.
             step: One-based step, required when the model depends on the
-                step and ignored otherwise.
+                step. When given it must be an integer at least 1 even for a
+                model that does not depend on the step (the model of every
+                step is then the same). A function-form :class:`PerStep` has
+                no length, so it accepts any step; a sequence form has
+                entries for ``1, ..., T`` only.
 
         Returns:
             A :class:`ModelDerivatives`, exact when supplied, zero for a
@@ -1234,16 +1280,12 @@ class StateSpaceObservationModel:
                 the model depends on the step and ``step`` is missing.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140]. The central difference
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141]. The central difference
             quotient when no exact derivative is given.
 
         """
         point = self._theta(theta)
-        k = 1
-        if self.is_time_varying:
-            if isinstance(step, bool) or not isinstance(step, int) or step < 1:
-                raise ValueError("the model depends on the step; pass step >= 1")
-            k = step
+        k = self._step_index(step)
         return self._derivatives_at(point, k, {}, None)[0]
 
     def _step_derivatives_all(
@@ -1266,7 +1308,7 @@ class StateSpaceObservationModel:
                 model that depends on the step the message names the step.
 
         References:
-            [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         point = self._theta(theta)
@@ -1310,7 +1352,7 @@ class StateSpaceObservationModel:
             ``dK = (dP- H' + P- dH' - K dS) S^-1`` and
             ``dP = (I - K H) dP- - (dK H + K dH) P-``, started from
             ``dP_0 = d P_0 / dtheta``, with the matrices of step ``t`` at
-            step ``t`` ([EQ-MEAS-DES-140]).
+            step ``t`` ([EQ-MEAS-DES-141]).
 
         """
         models = self._models(theta, len(data))
@@ -1403,7 +1445,7 @@ class StateSpaceObservationModel:
         system that generates the readings. Known controls shift the state,
         the filter mean and its derivatives by ``B u``, ``B u`` and
         ``dB_i u`` at each step; the second moment then carries one more
-        coordinate, the constant one ([EQ-MEAS-DES-140]).
+        coordinate, the constant one ([EQ-MEAS-DES-141]).
 
         Args:
             theta: Parameter vector at which the information is evaluated.
@@ -1422,10 +1464,11 @@ class StateSpaceObservationModel:
                 object has the wrong shape at a step (named).
 
         References:
-            [EQ-MEAS-DES-091], [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-091], [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         mask = _mask(steps, observed)
+        controls = None if controls is None else tuple(controls)
         models = self._models(theta, steps)
         ss = models[0]
         zero = tuple(0.0 for _ in range(ss.observation_dimension))
@@ -1560,10 +1603,11 @@ class StateSpaceObservationModel:
                 or an innovation covariance is refused (the step is named).
 
         References:
-            [EQ-FILT-KF-004], [EQ-MEAS-DES-092], [EQ-MEAS-DES-140].
+            [EQ-FILT-KF-004], [EQ-MEAS-DES-092], [EQ-MEAS-DES-141].
 
         """
         data = tuple(observations)
+        controls = None if controls is None else tuple(controls)
         return _filter_models(
             self._models(theta, len(data)), data, controls
         ).log_likelihood
@@ -1582,7 +1626,7 @@ class StateSpaceObservationModel:
         and ``g_i`` the derivative of the predicted mean, propagated along
         the record from ``d m_0 / d theta``. With a known control the
         derivative of the predicted mean gains the term ``dB_i u_t``
-        ([EQ-MEAS-DES-140]).
+        ([EQ-MEAS-DES-141]).
 
         Args:
             theta: Parameter vector.
@@ -1600,10 +1644,11 @@ class StateSpaceObservationModel:
                 is refused at a step (named).
 
         References:
-            [EQ-MEAS-DES-092], [EQ-MEAS-DES-090], [EQ-MEAS-DES-140].
+            [EQ-MEAS-DES-092], [EQ-MEAS-DES-090], [EQ-MEAS-DES-141].
 
         """
         data = tuple(observations)
+        controls = None if controls is None else tuple(controls)
         records, result = self._tangent(theta, data, controls)
         models = self._models(theta, len(data))
         ders = self._step_derivatives_all(theta, models)
@@ -1704,10 +1749,11 @@ class StateSpaceObservationModel:
                 entries.
 
         References:
-            [EQ-FILT-SSM-001], [EQ-MEAS-DES-092], [EQ-MEAS-DES-140].
+            [EQ-FILT-SSM-001], [EQ-MEAS-DES-092], [EQ-MEAS-DES-141].
 
         """
         mask = _mask(steps, observed)
+        controls = None if controls is None else tuple(controls)
         if self.is_time_varying:
             draw = self._simulate_steps(theta, steps, seed, controls)
         else:
@@ -1740,7 +1786,7 @@ class StateSpaceObservationModel:
                 ``steps`` entries.
 
         References:
-            [EQ-FILT-SSM-001], [EQ-MEAS-DES-140].
+            [EQ-FILT-SSM-001], [EQ-MEAS-DES-141].
 
         """
         models = self._models(theta, steps)
