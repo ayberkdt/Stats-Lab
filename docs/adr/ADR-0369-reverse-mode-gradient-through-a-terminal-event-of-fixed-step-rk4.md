@@ -138,8 +138,8 @@ read.
   search and the sweep each integrate the steps before the event; the counts
   are asserted in the tests.
 - Measured on one machine (Python 3.12.1, pure Python, `x' = A x`, `p = n^2`,
-  event `x_0 = 0.4`, cost `t* + x_1^2`, step 0.05, 23 steps, median of 3; script
-  run by me, kept outside the repository): `n = 3`, `p = 9`: reverse with the
+  event `x_0 = 0.4`, cost `t* + x_1^2`, step 0.05, 23 steps, median of 3; scratch
+  script, kept outside the repository): `n = 3`, `p = 9`: reverse with the
   tape 25.4 ms, reverse with user products 10.4 ms, forward routine 53.8 ms;
   `n = 6`, `p = 36`: 53.5, 21.1 and 627.3 ms; `n = 10`, `p = 100`: 129.0, 46.0
   and 3856.6 ms; `n = 14`, `p = 196`: 280.1, 78.1 and 12606.2 ms. The two

@@ -169,7 +169,7 @@ valid), nonlinear forward maps beyond a Jacobian wrapped as an operator.
 
 ## Verification evidence
 
-Commands run from the worktree `eng-e31` with `PYTHONPATH="src;tests"`:
+Commands run from the worktree with `PYTHONPATH="src;tests"`:
 
 - `python -m unittest test_goal_sensor_selection`: 35 tests OK on Python 3.12.1
   and on Python 3.11.15; `python -m pytest tests/test_goal_sensor_selection.py`:

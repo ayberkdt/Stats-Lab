@@ -198,7 +198,7 @@ used as consistency checks and are classical, not read.
 
 ## Verification evidence
 
-Commands run in the worktree (`eng-e26`), Windows, Python 3.12.1 unless
+Commands run in the worktree, Windows, Python 3.12.1 unless
 stated, `PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_streaming_state.py -q -p no:cacheprovider`:

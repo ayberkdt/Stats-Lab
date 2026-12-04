@@ -113,7 +113,8 @@ No equation is added.
    copy of an entry or on a scratch file, and compares the stored registry and
    the Markdown with what the generator builds now. Seven stored benchmark
    records (performance and benchmark files, with no test that uses them as an
-   expected value) are listed as unregistered.
+   expected value) are listed as unregistered (eight since ADR-0362 added
+   `qoi_covariance.json`).
 9. **Mutation checks.** `tests/oracle_mutations.py` installs three defects of
    the specification list in memory with `unittest.mock`, never in the source:
    the log-determinant omitted (`linalg.log_det_spd` and every `log_det` method
@@ -174,7 +175,7 @@ No equation is added.
 
 ## Verification evidence
 
-Commands run in the worktree `eng-e24` (based on `c9a281a4`) with
+Commands run in the worktree (based on `c9a281a4`) with
 `PYTHONPATH="src;tests"`.
 
 - `python tools/generate_oracle_registry.py --write` wrote the registry and the

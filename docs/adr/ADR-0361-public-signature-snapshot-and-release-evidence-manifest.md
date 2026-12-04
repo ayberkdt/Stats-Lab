@@ -226,7 +226,7 @@ deprecation period.
 
 ## Verification evidence
 
-Commands run in the worktree (`eng-e21`, based on `dea6915b`) with
+Commands run in the worktree (based on `dea6915b`) with
 `PYTHONPATH="src;tests"`.
 
 - Snapshot identity across interpreters: the generator output was written in

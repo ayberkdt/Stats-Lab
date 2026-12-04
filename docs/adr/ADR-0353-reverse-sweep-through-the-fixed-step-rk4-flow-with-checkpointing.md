@@ -99,7 +99,7 @@ this work package came from is a proposal and is not cited as a source.
   right-hand-side evaluations and vector-Jacobian products per step
   (`7 N` plain evaluations and `4 N` products for `c = 1`), independent of
   `p`. Measured on one machine (Python 3.12.1, pure Python, `x' = A x`,
-  `N = 40`, scalar terminal cost, median of 5; script run by me, not stored in
+  `N = 40`, scalar terminal cost, median of 5; scratch script, not stored in
   the repository): `n = 10`, `p = 100`: forward tangent 3278 ms, adjoint with
   the tape 150 ms (21.9 times faster), adjoint with user products 39.9 ms
   (82 times faster); `n = 14`, `p = 196`: 11244 ms, 178 ms, 38.9 ms. At
