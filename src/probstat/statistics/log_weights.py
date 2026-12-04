@@ -26,10 +26,28 @@ from collections.abc import Iterable
 
 from probstat.foundations.validation import require_non_negative_finite_real
 
+from .accumulator_state import (
+    ACCUMULATOR_STATE_VERSION,
+    StateReader,
+    encode_float,
+)
 from .streaming import (
+    _NONFINITE_POLICIES,
     NonFiniteCounts,
     _check_policy,
+    _excluded_state,
+    _read_excluded,
     _real_or_nonfinite,
+)
+
+_LOG_WEIGHT_FIELDS = (
+    "nonfinite_policy",
+    "count",
+    "zero_count",
+    "shift",
+    "shifted_sum",
+    "shifted_sum_squares",
+    "excluded",
 )
 
 
@@ -454,6 +472,119 @@ class LogWeightAccumulator:
         if value == -math.inf:
             return 0.0
         return math.exp(value - self._shift) / self._s1
+
+    def to_state(self) -> dict[str, object]:
+        """Return the state as plain JSON data (no pickle).
+
+        Returns:
+            Mapping with ``schema_version``, ``type``, ``nonfinite_policy``,
+            ``count``, ``zero_count``, ``shift``, ``shifted_sum`` (``S1``),
+            ``shifted_sum_squares`` (``S2``) and ``excluded``; floats are
+            exact hexadecimal strings.
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        return {
+            "schema_version": ACCUMULATOR_STATE_VERSION,
+            "type": "LogWeightAccumulator",
+            "nonfinite_policy": self._policy,
+            "count": self._count,
+            "zero_count": self._zeros,
+            "shift": encode_float(self._shift),
+            "shifted_sum": encode_float(self._s1),
+            "shifted_sum_squares": encode_float(self._s2),
+            "excluded": _excluded_state(self._excluded),
+        }
+
+    @classmethod
+    def from_state(cls, state: object) -> LogWeightAccumulator:
+        """Rebuild an accumulator from :meth:`to_state` output.
+
+        Args:
+            state: Mapping from :meth:`to_state`, possibly passed through
+                :func:`json.dumps` and :func:`json.loads`.
+
+        Returns:
+            The accumulator, with the bits of the saved one.
+
+        Raises:
+            AccumulatorStateError: If the state has the wrong type tag,
+                version, field set, field type or value, or cannot come from
+                pushes and merges (a negative count, more zero weights than
+                weights, a ``-inf`` exclusion, a shifted sum below one or above
+                the number of positive weights, ``S1^2`` above
+                ``n S2``, a non-zero shift or sum with no positive weight,
+                exclusions under the policy ``"raise"``).
+
+        Equation:
+            [EQ-STAT-STREAM-012].
+
+        References:
+            [EQ-STAT-STREAM-012].
+
+        """
+        reader = StateReader(
+            state, _LOG_WEIGHT_FIELDS, type_name="LogWeightAccumulator"
+        )
+        policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
+        count = reader.integer("count")
+        zeros = reader.integer("zero_count")
+        shift = reader.real("shift")
+        s1 = reader.real("shifted_sum")
+        s2 = reader.real("shifted_sum_squares")
+        excluded = _read_excluded(reader, "excluded")
+        if excluded.negative_infinity:
+            raise reader.refuse(
+                "excluded", "negative_infinity must be 0: -inf is a zero weight"
+            )
+        if policy == "raise" and excluded.total:
+            raise reader.refuse("excluded", "must be zero under the policy 'raise'")
+        if zeros > count:
+            raise reader.refuse(
+                "zero_count", f"must not exceed count {count}, got {zeros}"
+            )
+        positive = count - zeros
+        if positive == 0:
+            for name, value in (
+                ("shift", shift),
+                ("shifted_sum", s1),
+                ("shifted_sum_squares", s2),
+            ):
+                if value != 0.0:
+                    raise reader.refuse(
+                        name, f"must be 0.0 with no positive weight, got {value!r}"
+                    )
+        else:
+            slack = 1.0 + 1e-6
+            if s1 < 1.0 or s1 > positive * slack:
+                raise reader.refuse(
+                    "shifted_sum",
+                    f"must lie in [1, {positive}] (positive weights), got {s1!r}",
+                )
+            if s2 < 1.0 or s2 > s1 * slack:
+                raise reader.refuse(
+                    "shifted_sum_squares",
+                    f"must lie in [1, shifted_sum {s1!r}], got {s2!r}",
+                )
+            if s1 * s1 > positive * s2 * slack:
+                raise reader.refuse(
+                    "shifted_sum",
+                    "squared exceeds count of positive weights times "
+                    "shifted_sum_squares (effective sample size above n)",
+                )
+        result = cls(nonfinite=policy)
+        result._count = count
+        result._zeros = zeros
+        result._shift = shift
+        result._s1 = s1
+        result._s2 = s2
+        result._excluded = excluded
+        return result
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
