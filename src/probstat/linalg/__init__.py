@@ -47,6 +47,13 @@ Main entry points:
         transpose, ``sparse_symmetry_report``, a size-limited ``to_dense``),
         with the assemblies ``sparse_poisson_1d``, ``sparse_poisson_2d``
         and ``assemble_bar_stiffness``.
+    ``sparse_cholesky``, ``sparse_ldl_quasidefinite`` (experimental, ADR-0427):
+        sparse direct factorizations of a symmetric positive definite and of
+        a quasi-definite matrix with a fill-reducing ordering
+        (``reverse_cuthill_mckee``, ``minimum_degree_ordering``), the
+        elimination tree and the fill pattern computed before the values
+        (``symbolic_cholesky``), and a refusal, never a shift, for a pivot
+        that is not positive.
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -268,6 +275,19 @@ from .sparse import (
     to_csc,
     to_csr,
 )
+from .sparse_factorization import (
+    SparseCholeskyFactorization,
+    SparseFactorizationError,
+    SparseLDLFactorization,
+    SymbolicFactorization,
+    elimination_tree,
+    matrix_bandwidth,
+    minimum_degree_ordering,
+    reverse_cuthill_mckee,
+    sparse_cholesky,
+    sparse_ldl_quasidefinite,
+    symbolic_cholesky,
+)
 from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
     DEFAULT_JACOBI_TOLERANCE,
@@ -390,6 +410,17 @@ __all__ = [
     "preconditioner_study",
     "sparse_convection_diffusion_2d",
     "ssor",
+    "SparseCholeskyFactorization",
+    "SparseFactorizationError",
+    "SparseLDLFactorization",
+    "SymbolicFactorization",
+    "elimination_tree",
+    "matrix_bandwidth",
+    "minimum_degree_ordering",
+    "reverse_cuthill_mckee",
+    "sparse_cholesky",
+    "sparse_ldl_quasidefinite",
+    "symbolic_cholesky",
     "DEFAULT_JACOBI_TOLERANCE",
     "DEFAULT_RANK_TOLERANCE",
     "CholeskyFactorization",
