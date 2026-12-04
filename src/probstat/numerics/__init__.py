@@ -62,6 +62,11 @@ Main entry points:
         RK4 flow and a smooth run to a final time, differentiated forward
         and in reverse (experimental); a second event before the final
         time, an event at it and an immediate re-crossing are refused.
+    ``VariableScaling``, ``ConstraintScaling``: the exact chain-rule maps of a
+        positive diagonal change of variables ``x = S z`` (gradient, Hessian,
+        Jacobian, Hessian-vector action) and of constraint-row and objective
+        scaling (multipliers and the stationarity residual) (experimental;
+        ADR-0393).
 
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
@@ -219,6 +224,7 @@ from .reverse_autodiff import (
     vector_jacobian_product,
 )
 from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
+from .variable_scaling import ConstraintScaling, VariableScaling
 
 __all__ = [
     "IMPLICIT_RESIDUAL_TOLERANCE",
@@ -331,4 +337,6 @@ __all__ = [
     "EventResetError",
     "rk4_event_reset_sensitivity",
     "rk4_event_reset_adjoint_gradient",
+    "ConstraintScaling",
+    "VariableScaling",
 ]
