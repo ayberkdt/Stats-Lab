@@ -49,16 +49,25 @@ applied). `krylov.py`, `minres.py` and `preconditioners.py` are unchanged.
    `8 eps` times the norm of the unrotated column is rejected as singular. Before this
    guard, `A = [[1,0],[0,0]]`, `b = (1,1)` produced an iterate of size 4.2e15 (the second
    Hessenberg pivot was rounding noise); with the guard the iterate of step one,
-   `(1, 1)`, is kept and the status is `"breakdown"`.
+   `(1, 1)`, is kept (stop reason `"breakdown"`, status `"singular"`). A rejected
+   step still applied `A` (and `P`); such products are reported in `rejected_steps`.
 3. **Happy breakdown.** `h_(j+1,j)` at most `16 eps` times the norm of `A P v_j` before
    orthogonalization ends the cycle. Then `A P V_j = V_j H_j` with `H_j` square and the
    residual is `V_j (beta e_1 - H_j y)`: it vanishes in exact arithmetic if `H_j` is
    nonsingular, and in general only when `beta e_1` lies in the range of `H_j`. The run
    counts the breakdown as success only if the TRUE residual `b - A x` of the new
    iterate, recomputed with one counted product, meets
-   `||r|| <= max(atol, tolerance ||b||)`; otherwise the reason is `"breakdown"`. The
-   same recomputation follows every cycle, so a drifted recurrence estimate cannot end
-   the run: the next cycle simply starts from the true residual.
+   `||r|| <= max(atol, tolerance ||b||)`. Otherwise (and likewise after a rejected
+   singular pivot) only the cycle ends: the accepted steps are kept and the next cycle
+   restarts from the true residual, an iterative refinement. In floating point the
+   n-th Arnoldi step of an n x n system is always flagged as a breakdown, and one
+   restart then often removes a rounding-level miss (`diag(1, 1e-12)`, the 1e-12
+   diagonal with `reorthogonalize=True`, MI-09 at tolerance 1e-30). The run stops with
+   `"breakdown"` (status `"breakdown"` or `"singular"`) only when a cycle accepts no
+   step, and with `"stagnation"` when cycles accept steps but the true residual stops
+   falling. A zero target (`tolerance = 0 = atol`, or `b = 0` with a nonzero start) is
+   met only by an exactly zero residual; reaching rounding level ends as
+   `"stagnation"` or `"max_iterations"`, never as success or breakdown.
 4. **Restart and stagnation.** The residual norm at the end of a cycle is at most the
    one at its start in exact arithmetic (`y = 0` is feasible), with equality exactly
    when `y = 0` is optimal, that is when `H_m' e_1 = 0`, the first row of `H_m` (the
@@ -82,7 +91,9 @@ applied). `krylov.py`, `minres.py` and `preconditioners.py` are unchanged.
    `nonfinite` (a Hessenberg entry overflowed) and `cancelled`. Only `converged` is
    success. `residual_norm`, `true_residual_norm` and `augmented_residual_norm` are the
    same recomputed true residual; `normal_residual_norm` is `nan` (it would need the
-   transpose). The operator products equal `inner_steps + len(restart_residuals)`.
+   transpose). The products with `A` equal `inner_steps + rejected_steps +
+   len(restart_residuals)`; the products with `P` equal the applied Arnoldi products
+   (accepted plus rejected) plus, without `flexible`, one per cycle that accepted a step.
 7. **Callback.** The callback is called after each cycle with the total steps, the
    iterate and its true residual. Returning `True` ends the run as
    `stop_reason = "callback"`, `status = "cancelled"`, `converged = False` unless the
@@ -103,8 +114,9 @@ applied). `krylov.py`, `minres.py` and `preconditioners.py` are unchanged.
   timing was measured, only operator counts); the published algorithm's guarantees and
   the papers' conventions (unread).
 - The `"singular"` guard and the happy-breakdown threshold are choices of this module
-  (`8 eps` and `16 eps`), not published constants. A system whose pivot is truly below
-  `8 eps` of its column norm is numerically singular for this solver.
+  (`8 eps` and `16 eps`), not published constants. The rejection ends one cycle only: a
+  badly scaled system such as `diag(1, 1e-16)` or `A = I` with `P = diag(1, 1e-16)` is
+  solved by the restart; a system that is singular in every cycle ends as `"singular"`.
 - MGS loses orthogonality on ill-conditioned problems; `reorthogonalize=True` adds one
   full second pass (twice the inner products, same operator counts). Its benefit was not
   measured beyond the tests of the ill-conditioned diagonal (conditioning `1e12`), which
@@ -116,8 +128,8 @@ applied). `krylov.py`, `minres.py` and `preconditioners.py` are unchanged.
 
 Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"`.
 
-- `python -m unittest tests/test_linalg_gmres.py`: 40 tests (1 skipped, the slow tier),
-  OK on Python 3.12; with `PROBSTAT_SLOW=1` 40 tests OK; the 3.11.15 interpreter of
+- `python -m unittest tests/test_linalg_gmres.py`: 48 tests (1 skipped, the slow tier),
+  OK on Python 3.12; with `PROBSTAT_SLOW=1` 48 tests OK; the 3.11.15 interpreter of
   earlier waves runs it OK as well. The fast tier finishes in about 2 s, the slow tier
   (n = 100000) in about 9 s.
 - MI-09 against `Fraction` routes written in the test: elimination gives `(1, 2, 3)`;
@@ -133,21 +145,28 @@ Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"
   alone; a zero preconditioner ends as `breakdown` with the zero iterate; wrong-shape
   and non-finite preconditioners are refused; an exact inverse of a nearby matrix
   reduces the steps (reported residual equals the one recomputed in rational
-  arithmetic); a varying preconditioner: ordinary form stagnates at residual 6.76 while
-  `flexible=True` converges in 24 steps to a true residual of 2.6e-14 and to the
-  rational solution (8 places); restart reproducibility (two cycles of 4 steps equal one
+  arithmetic); a changing preconditioner (three different approximate inverses used in turn,
+  not multiples of one matrix): the ordinary form stagnates (best iterate the start,
+  residual 6.76) while `flexible=True` converges in 24 steps to a true residual of
+  2.1e-14, and a 4-step flexible iterate equals the exact minimizer over `span(Z)` from a
+  rational Gram-Schmidt oracle; a restarted (2 cycles of 2 steps) right-preconditioned
+  iterate with a nonsymmetric `P` equals the exact rational iterate (1e-13);
+  restarts after breakdown: `diag(1,1e-12)`, `[[1,1e6],[0,1]]`, the 1e-12 diagonal
+  with `reorthogonalize=True`, MI-09 at tolerance 1e-30, `diag(1,1e-16)` and `A = I` with
+  `P = diag(1,1e-16)` all converge; genuinely singular systems keep their status; restart reproducibility (two cycles of 4 steps equal one
   restart from the first, bit for bit).
 - Matrix-free: n = 10^4, restart 12, tridiagonal nonsymmetric operator, no transpose
   (the callback raises if called), `materialize` patched to fail, forward error at most
   half the true residual (`||A^-1||_2 <= 1/2` by diagonal dominance, derived in the
   test); n = 10^5 in the slow tier.
 - Negative controls (mutants of `gmres.py`, kept out of the commit, each run against
-  the test module): wrong Givens sign gives 18 failures (subtests counted); skipping the
-  back-mapping through the preconditioner 3; counting a breakdown as success 2; the
-  flexible option using the unpreconditioned basis 1; omitting the first Gram-Schmidt
-  projection 13; reporting the recurrence estimate as the residual 4.
+  the test module): wrong Givens sign gives 29 failures (subtests counted); skipping the
+  back-mapping through the preconditioner 4; counting a breakdown as success 5; the
+  flexible option using the unpreconditioned basis 2; omitting the first Gram-Schmidt
+  projection 24; reporting the recurrence estimate as the residual 7; making a breakdown
+  or singular cycle end the run again (the earlier behaviour) 7.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py tests/test_linalg_gmres.py -q -p no:cacheprovider`:
-  122 passed, 1 skipped (the slow tier), 7748 subtests passed. `ruff check` and `ruff
+  130 passed, 1 skipped (the slow tier), 7753 subtests passed. `ruff check` and `ruff
   format --check` on the new files and `mypy --strict` on `linalg/gmres.py`: clean.

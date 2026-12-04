@@ -18,7 +18,9 @@ Contract (what the result may claim):
   it is never reported as success.
 - A happy breakdown (the Arnoldi vector has norm zero to rounding, so the
   Krylov space is invariant) is a success only when the true residual meets
-  the criterion; otherwise the stop reason is ``"breakdown"``.
+  the criterion; otherwise it ends the cycle and the next cycle restarts from
+  the true residual. The stop reason is ``"breakdown"`` only when a cycle
+  accepts no step at all (a genuinely singular direction).
 - Restart cycles and inner (Arnoldi) steps are counted separately, and the
   operator products are counted exactly (``counts``).
 - A user callback that returns ``True`` ends the run with ``converged =
@@ -117,9 +119,13 @@ class GMRESResult(KrylovResult):
         restart_length: Length ``m`` of a restart cycle actually used.
         restart_cycles: Number of Arnoldi cycles that were started.
         inner_steps: Total inner steps (equal to ``iterations``).
-        preconditioner_applications: Products with the preconditioner: one
-            per inner step plus, without ``flexible``, one per cycle to map
-            the correction back.
+        rejected_steps: Arnoldi products that were applied but whose step was
+            rejected (a singular pivot or a non-finite entry); they are not
+            inner steps.
+        preconditioner_applications: Products with the preconditioner: one per
+            applied Arnoldi product (accepted or rejected) plus, without
+            ``flexible``, one per cycle that accepted at least one step, to
+            map the correction back.
         flexible: Whether the flexible variant was used.
         happy_breakdown: ``True`` if a cycle ended by a happy breakdown and
             the true residual then met the criterion.
@@ -129,7 +135,8 @@ class GMRESResult(KrylovResult):
             success.
         restart_residuals: True residual norms at the start of every cycle
             and at termination (``restart_cycles + 1`` values); the products
-            with ``A`` equal ``inner_steps + len(restart_residuals)``.
+            with ``A`` equal ``inner_steps + rejected_steps +
+            len(restart_residuals)``.
 
     References:
         [EQ-LINALG-GMRES-001].
@@ -139,6 +146,7 @@ class GMRESResult(KrylovResult):
     restart_length: int = 0
     restart_cycles: int = 0
     inner_steps: int = 0
+    rejected_steps: int = 0
     preconditioner_applications: int = 0
     flexible: bool = False
     happy_breakdown: bool = False
@@ -156,8 +164,7 @@ def _combine(
 
     """
     return [
-        math.fsum(yk * vk[i] for yk, vk in zip(y, basis, strict=False))
-        for i in range(n)
+        math.fsum(yk * vk[i] for yk, vk in zip(y, basis, strict=True)) for i in range(n)
     ]
 
 
@@ -188,6 +195,7 @@ class _Cycle:
     steps: int
     flag: str
     estimates: list[float]
+    applied: int = 0
 
 
 def _arnoldi_cycle(
@@ -222,10 +230,12 @@ def _arnoldi_cycle(
     g = [beta]
     estimates: list[float] = []
     flag = "estimate"
+    applied = 0
     for j in range(length):
         vj = basis[j]
         zj: Sequence[float] = vj if pre is None else pre.matvec(vj)
         w: Sequence[float] = counted.matvec(zj)
+        applied += 1
         scale = _norm(w)
         h = [0.0] * (j + 2)
         for i in range(j + 1):
@@ -271,16 +281,16 @@ def _arnoldi_cycle(
         tail = math.fsum(columns[k][i] * y[k] for k in range(i + 1, steps))
         y[i] = (g[i] - tail) / columns[i][i]
     if not all(math.isfinite(value) for value in y):
-        return _Cycle([0.0] * n, 0, "nonfinite", estimates)
+        return _Cycle([0.0] * n, 0, "nonfinite", [], applied)
     if steps == 0:
-        return _Cycle([0.0] * n, 0, flag, estimates)
+        return _Cycle([0.0] * n, 0, flag, estimates, applied)
     if pre is not None and flexible:
-        update = _combine(stored, y, n)
+        update = _combine(stored[:steps], y, n)
     else:
-        update = _combine(basis, y, n)
+        update = _combine(basis[:steps], y, n)
         if pre is not None:
             update = list(pre.matvec(update))
-    return _Cycle(update, steps, flag, estimates)
+    return _Cycle(update, steps, flag, estimates, applied)
 
 
 def gmres(
@@ -316,13 +326,22 @@ def gmres(
     (``"max_iterations"``: the inner-step budget is spent); ``"stagnation"``
     (the true residual of a cycle did not drop below ``(1 -
     stagnation_tolerance)`` times the previous one; the best iterate is
-    returned); ``"breakdown"`` (``"breakdown"``: a happy breakdown whose true
-    residual misses the criterion, or ``"singular"`` when the rotated
-    Hessenberg column has a pivot at most ``8 eps`` times its norm, as for
-    ``A v = 0``; the step is then rejected and the iterate of the earlier
-    steps is kept);
-    ``"nonfinite"`` (a Hessenberg entry overflowed); ``"callback"``
-    (``"cancelled"``).
+    returned); ``"breakdown"`` (a cycle that accepted no step because the
+    Arnoldi vector vanished; status ``"breakdown"``, or ``"singular"`` when the
+    rotated Hessenberg column has a pivot at most ``8 eps`` times its norm, as
+    for ``A v = 0``); ``"nonfinite"`` (a Hessenberg entry overflowed);
+    ``"callback"`` (``"cancelled"``).
+
+    A happy breakdown or a rejected singular pivot ends only the CYCLE: the
+    iterate of the accepted steps is kept and the next cycle restarts from the
+    true residual (an iterative refinement). The run stops with
+    ``"breakdown"``/``"singular"`` only when a cycle accepts no step, and with
+    ``"stagnation"`` when cycles accept steps but the true residual stops
+    falling. A target of zero (``tolerance = 0`` and ``atol = 0``, or ``b = 0``
+    with a nonzero start and ``atol = 0``) is met only by an exactly zero
+    residual; a solve that reaches rounding level is then reported as
+    ``"stagnation"`` or ``"max_iterations"``, never as success or
+    breakdown. Give ``atol > 0`` in these cases.
 
     Args:
         operator: Square operator ``A`` (only ``matvec`` is used).
@@ -396,6 +415,8 @@ def gmres(
     checks = [rnorm]
     best_x, best_norm = list(x), rnorm
     steps_total = 0
+    rejected = 0
+    last_steps = 1
     cycles = 0
     previous = math.inf
     happy = False
@@ -411,7 +432,9 @@ def gmres(
             status = "converged"
             happy = flag == "breakdown"
             break
-        if flag in ("breakdown", "singular", "nonfinite"):
+        if flag == "nonfinite" or (
+            flag in ("breakdown", "singular") and not last_steps
+        ):
             reason, status = (
                 ("nonfinite", "nonfinite")
                 if flag == "nonfinite"
@@ -438,6 +461,8 @@ def gmres(
         )
         cycles += 1
         steps_total += cycle.steps
+        rejected += cycle.applied - cycle.steps
+        last_steps = cycle.steps
         history.extend(cycle.estimates)
         flag = cycle.flag
         x = _axpy(1.0, cycle.update, x)
@@ -472,6 +497,7 @@ def gmres(
         restart_length=length,
         restart_cycles=cycles,
         inner_steps=steps_total,
+        rejected_steps=rejected,
         preconditioner_applications=0 if pre is None else pre.counts.forward,
         flexible=flexible,
         happy_breakdown=happy,

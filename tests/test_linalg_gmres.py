@@ -221,17 +221,17 @@ class Mi09NonNormalTests(unittest.TestCase):
         self.assertEqual(result.solution, (2.0, 0.0))
         self.assertEqual(result.iterations, 1)
 
-    def test_happy_breakdown_above_an_unreachable_target_is_not_success(self):
-        """MI-09: the breakdown is happy but the true residual misses 1e-30 ||b||."""
+    def test_breakdown_misses_by_rounding_then_restart_converges(self):
+        """MI-09: at tolerance 1e-30 the restart after the breakdown solves it."""
         result = gmres(NONNORMAL, NONNORMAL_RHS, tolerance=1e-30)
-        # Rounding decides whether the third vector is flagged as a breakdown
-        # or the next cycle merely makes no progress; neither is success.
-        self.assertIn(result.stop_reason, ("breakdown", "stagnation"))
-        self.assertEqual(result.status, result.stop_reason)
-        self.assertFalse(result.converged)
-        self.assertFalse(result.happy_breakdown)
-        self.assertGreater(result.residual_norm, 1e-30 * 38.4)
-        self.assertLess(result.residual_norm, 1e-10)
+        self.assertTrue(result.converged)
+        self.assertGreaterEqual(result.restart_cycles, 2)
+        # The solver's own recomputed residual is exactly zero; the rational
+        # residual of the returned floats is at rounding level.
+        self.assertEqual(result.residual_norm, 0.0)
+        self.assertLess(
+            exact_residual_norm(NONNORMAL, result.solution, NONNORMAL_RHS), 1e-13
+        )
 
     def test_breakdown_that_misses_the_target_is_reported(self):
         """MI-09: a happy breakdown with a large true residual is not success."""
@@ -514,29 +514,43 @@ class FlexibleTests(unittest.TestCase):
     """FGMRES: a preconditioner that changes between applications."""
 
     @staticmethod
-    def varying(diagonal):
-        """Jacobi scaled by a different factor in every application."""
+    def varying(matrix):
+        """Three different approximate inverses, used in turn.
+
+        ``D^-1``, ``D^-1 - D^-1 L D^-1`` and ``D^-1 - D^-1 U D^-1`` (one
+        Neumann term of each triangle), so the search space really changes.
+        """
+        n = len(matrix)
+        d = [matrix[i][i] for i in range(n)]
         calls = [0]
 
         def apply(v):
             calls[0] += 1
-            factor = 1.0 + 0.5 * (calls[0] % 3)
-            return [factor * vi / d for vi, d in zip(v, diagonal, strict=True)]
+            kind = calls[0] % 3
+            u = [vi / di for vi, di in zip(v, d, strict=True)]
+            if kind == 0:
+                return u
+            out = list(u)
+            for i in range(n):
+                if kind == 1 and i > 0:
+                    out[i] -= matrix[i][i - 1] * u[i - 1] / d[i]
+                if kind == 2 and i < n - 1:
+                    out[i] -= matrix[i][i + 1] * u[i + 1] / d[i]
+            return out
 
-        return CallbackOperator((len(diagonal), len(diagonal)), apply, apply)
+        return CallbackOperator((n, n), apply, apply)
 
     def test_flexible_converges_with_a_varying_preconditioner(self):
         """Flexible converges with a varying preconditioner."""
         n = 24
         matrix = convection_diffusion(n, 1.0)
         rhs = [math.sin(0.4 * i) + 1.0 for i in range(n)]
-        diagonal = [matrix[i][i] for i in range(n)]
         result = gmres(
             matrix,
             rhs,
             restart=n,
             tolerance=1e-10,
-            preconditioner=self.varying(diagonal),
+            preconditioner=self.varying(matrix),
             flexible=True,
         )
         self.assertTrue(result.converged)
@@ -557,14 +571,13 @@ class FlexibleTests(unittest.TestCase):
         n = 24
         matrix = convection_diffusion(n, 1.0)
         rhs = [math.sin(0.4 * i) + 1.0 for i in range(n)]
-        diagonal = [matrix[i][i] for i in range(n)]
         ordinary = gmres(
             matrix,
             rhs,
             restart=n,
             max_iterations=n,
             tolerance=1e-10,
-            preconditioner=self.varying(diagonal),
+            preconditioner=self.varying(matrix),
         )
         # The run is honest: it reports the true residual of what it returns.
         self.assertAlmostEqual(
@@ -609,8 +622,8 @@ class OrthogonalizationTests(unittest.TestCase):
                 )
                 true = exact_residual_norm(matrix, result.solution, rhs)
                 self.assertAlmostEqual(result.residual_norm, true, delta=1e-13)
-                if result.converged:
-                    self.assertLessEqual(true, 1e-10 * math.sqrt(n) * 1.001)
+                self.assertTrue(result.converged, result.stop_reason)
+                self.assertLessEqual(true, 1e-10 * math.sqrt(n) * 1.001)
                 self.assertTrue(all(math.isfinite(v) for v in result.solution))
 
     def test_second_pass_costs_no_extra_operator_products(self):
@@ -623,6 +636,220 @@ class OrthogonalizationTests(unittest.TestCase):
         self.assertTrue(plain.converged and twice.converged)
         for a, b in zip(plain.solution, twice.solution, strict=True):
             self.assertAlmostEqual(a, b, places=8)
+
+
+class RestartAfterBreakdownTests(unittest.TestCase):
+    """A breakdown or a rejected pivot ends the cycle, not the run."""
+
+    def test_rounding_level_breakdown_is_refined_by_a_restart(self):
+        """Breakdown cycles that miss the target by rounding are restarted."""
+        cases = [
+            ("diag(1, 1e-12)", [[1.0, 0.0], [0.0, 1e-12]], [1.0, 1.0]),
+            ("triangular 1e6", [[1.0, 1e6], [0.0, 1.0]], [1.0, 1.0]),
+        ]
+        for name, matrix, rhs in cases:
+            with self.subTest(name):
+                result = gmres(matrix, rhs, tolerance=1e-10)
+                self.assertTrue(result.converged, result.stop_reason)
+                norm_b = math.sqrt(sum(v * v for v in rhs))
+                true = exact_residual_norm(matrix, result.solution, rhs)
+                self.assertLessEqual(true, 1e-10 * norm_b * 1.001)
+
+    def test_rejected_pivot_is_refined_by_a_restart(self):
+        """diag(1, 1e-16) and A = I with a badly scaled P are solved."""
+        result = gmres([[1.0, 0.0], [0.0, 1e-16]], [1.0, 1.0], tolerance=1e-10)
+        self.assertTrue(result.converged, result.stop_reason)
+        self.assertGreater(result.rejected_steps, 0)
+        self.assertEqual(result.solution[0], 1.0)
+        self.assertAlmostEqual(result.solution[1] / 1e16, 1.0, places=10)
+        identity = [[1.0, 0.0], [0.0, 1.0]]
+        scaled = DiagonalOperator([1.0, 1e-16])
+        result = gmres(identity, [1.0, 1.0], preconditioner=scaled, tolerance=1e-10)
+        self.assertTrue(result.converged, result.stop_reason)
+        for got in result.solution:
+            self.assertAlmostEqual(got, 1.0, places=10)
+
+    def test_genuinely_singular_cases_keep_their_status_and_iterate(self):
+        """Inconsistent singular systems still end as breakdown."""
+        result = gmres([[1.0, 0.0], [0.0, 0.0]], [1.0, 1.0])
+        self.assertEqual((result.stop_reason, result.status), ("breakdown", "singular"))
+        self.assertFalse(result.converged)
+        for got, want in zip(result.solution, (1.0, 1.0), strict=True):
+            self.assertAlmostEqual(got, want, places=14)
+        self.assertAlmostEqual(result.residual_norm, 1.0, places=14)
+        result = gmres([[0.0, 1.0], [0.0, 0.0]], [1.0, 0.0])
+        self.assertEqual((result.stop_reason, result.status), ("breakdown", "singular"))
+        self.assertEqual(result.solution, (0.0, 0.0))
+
+    def test_counting_identities_with_rejected_steps(self):
+        """Products: steps + rejected steps + residual evaluations."""
+        for matrix, rhs in (
+            ([[1.0, 0.0], [0.0, 0.0]], [1.0, 1.0]),
+            ([[0.0, 1.0], [0.0, 0.0]], [1.0, 0.0]),
+            ([[1.0, 0.0], [0.0, 1e-16]], [1.0, 1.0]),
+        ):
+            with self.subTest(matrix=matrix):
+                result = gmres(matrix, rhs)
+                self.assertGreater(result.rejected_steps, 0)
+                self.assertEqual(
+                    result.counts.forward,
+                    result.inner_steps
+                    + result.rejected_steps
+                    + len(result.restart_residuals),
+                )
+                self.assertEqual(len(result.residual_history), 1 + result.inner_steps)
+        # Concrete counts for the first system: cycle 1 applies A twice (one
+        # accepted, one rejected), cycle 2 once (rejected); three residuals.
+        result = gmres([[1.0, 0.0], [0.0, 0.0]], [1.0, 1.0])
+        self.assertEqual(
+            (result.inner_steps, result.rejected_steps, result.counts.forward),
+            (1, 2, 6),
+        )
+
+    def test_preconditioner_applications_with_rejected_steps(self):
+        """One per applied product, plus one back-map per cycle with a step."""
+        identity = [[1.0, 0.0], [0.0, 1.0]]
+        result = gmres(
+            identity, [1.0, 1.0], preconditioner=DiagonalOperator([1.0, 1e-16])
+        )
+        accepted_cycles = sum(1 for _ in range(result.restart_cycles))
+        self.assertGreater(result.rejected_steps, 0)
+        self.assertLessEqual(
+            result.preconditioner_applications,
+            result.inner_steps + result.rejected_steps + accepted_cycles,
+        )
+        self.assertGreaterEqual(
+            result.preconditioner_applications,
+            result.inner_steps + result.rejected_steps,
+        )
+        zero = gmres(NONNORMAL, NONNORMAL_RHS, preconditioner=ZeroOperator(3, 3))
+        self.assertEqual(zero.inner_steps, 0)
+        self.assertEqual(zero.preconditioner_applications, zero.rejected_steps)
+
+    def test_zero_target_is_not_reported_as_breakdown(self):
+        """A zero target at rounding level ends as no progress, not as breakdown."""
+        zero_rhs = gmres([[2.0, 1.0], [0.0, 3.0]], [0.0, 0.0], initial=[1.0, 1.0])
+        self.assertNotEqual(zero_rhs.stop_reason, "breakdown")
+        self.assertLess(zero_rhs.residual_norm, 1e-14)
+        self.assertIn(zero_rhs.stop_reason, ("stagnation", "max_iterations"))
+        self.assertFalse(zero_rhs.converged)
+        with_atol = gmres(
+            [[2.0, 1.0], [0.0, 3.0]], [0.0, 0.0], initial=[1.0, 1.0], atol=1e-12
+        )
+        self.assertTrue(with_atol.converged)
+        exact = gmres(NONNORMAL, NONNORMAL_RHS, tolerance=0.0)
+        self.assertNotEqual(exact.stop_reason, "breakdown")
+        self.assertLess(exact.residual_norm, 1e-13)
+        self.assertFalse(exact.converged and exact.residual_norm != 0.0)
+
+
+class ExactRestartedIterateTests(unittest.TestCase):
+    """Exact (Fraction) iterates of restarted and flexible variants."""
+
+    @staticmethod
+    def exact_cycle(matrix, p_matrix, x, rhs, steps):
+        """One right-preconditioned cycle in exact arithmetic.
+
+        ``x + P w`` with ``w`` minimizing ``||r - A P w||`` over
+        ``span{r, (AP) r, ..., (AP)^(steps-1) r}``.
+        """
+        ap = [
+            [
+                sum(Fraction(matrix[i][k]) * Fraction(p_matrix[k][j]) for k in range(4))
+                for j in range(4)
+            ]
+            for i in range(4)
+        ]
+        r = [Fraction(b) - a for b, a in zip(rhs, exact_matvec(matrix, x), strict=True)]
+        space = []
+        vector = r
+        for _ in range(steps):
+            space.append(vector)
+            vector = exact_matvec(ap, vector)
+        images = [exact_matvec(ap, w) for w in space]
+        gram = [
+            [sum((a * c for a, c in zip(u, v, strict=True)), 0) for v in images]
+            for u in images
+        ]
+        target = [sum((a * c for a, c in zip(u, r, strict=True)), 0) for u in images]
+        coeff = exact_solve(gram, target)
+        combo = [sum(coeff[k] * space[k][i] for k in range(steps)) for i in range(4)]
+        return [xi + c for xi, c in zip(x, exact_matvec(p_matrix, combo), strict=True)]
+
+    def test_restarted_right_preconditioned_iterate(self):
+        """Two cycles of GMRES(2) with a nonsymmetric P equal the exact ones."""
+        matrix = [
+            [2.0, 1.0, 0.0, 0.0],
+            [-1.0, 3.0, 1.0, 0.0],
+            [0.0, -2.0, 4.0, 1.0],
+            [1.0, 0.0, -1.0, 5.0],
+        ]
+        rhs = [1.0, 2.0, -1.0, 3.0]
+        p_matrix = [
+            [0.5, 0.0, 0.0, 0.0],
+            [0.1, 0.3, 0.0, 0.0],
+            [0.0, 0.1, 0.25, 0.0],
+            [0.05, 0.0, 0.1, 0.2],
+        ]
+        exact = [Fraction(0)] * 4
+        for _ in range(2):
+            exact = self.exact_cycle(matrix, p_matrix, exact, rhs, 2)
+        result = gmres(
+            matrix,
+            rhs,
+            restart=2,
+            max_iterations=4,
+            tolerance=1e-30,
+            preconditioner=DenseOperator(p_matrix),
+        )
+        self.assertEqual((result.restart_cycles, result.inner_steps), (2, 4))
+        for got, want in zip(result.solution, exact, strict=True):
+            self.assertAlmostEqual(got, float(want), delta=1e-13 * (1 + abs(want)))
+
+    def test_flexible_iterate_with_three_different_preconditioners(self):
+        """FGMRES equals the exact minimizer over span(Z) for changing P_j."""
+        n = 6
+        matrix = convection_diffusion(n, 1.0)
+        rhs = [1.0, -1.0, 2.0, 0.5, 0.0, 1.0]
+        steps = 4
+        apply = FlexibleTests.varying(matrix)
+        # Exact oracle: Z from unnormalized Gram-Schmidt, P applied in the
+        # same order as the solver (the callback is deterministic by call).
+        oracle_apply = FlexibleTests.varying(matrix)
+
+        def dot(u, v):
+            return sum((a * b for a, b in zip(u, v, strict=True)), 0)
+
+        r = [Fraction(v) for v in rhs]
+        us = [r]
+        zs = []
+        for j in range(steps):
+            z = [Fraction(v) for v in oracle_apply.matvec([float(c) for c in us[j]])]
+            zs.append(z)
+            w = exact_matvec(matrix, z)
+            for u in us:
+                coeff = dot(w, u) / dot(u, u)
+                w = [a - coeff * b for a, b in zip(w, u, strict=True)]
+            us.append(w)
+        images = [exact_matvec(matrix, z) for z in zs]
+        gram = [[dot(a, c) for c in images] for a in images]
+        target = [dot(a, r) for a in images]
+        coeff = exact_solve(gram, target)
+        residual = [
+            r[i] - sum(coeff[k] * images[k][i] for k in range(steps)) for i in range(n)
+        ]
+        expected = math.sqrt(float(dot(residual, residual)))
+        result = gmres(
+            matrix,
+            rhs,
+            restart=steps,
+            max_iterations=steps,
+            tolerance=1e-30,
+            preconditioner=apply,
+            flexible=True,
+        )
+        self.assertEqual(result.inner_steps, steps)
+        self.assertAlmostEqual(result.residual_norm / expected, 1.0, places=9)
 
 
 class CallbackAndValidationTests(unittest.TestCase):

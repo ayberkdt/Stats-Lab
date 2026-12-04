@@ -396,8 +396,8 @@ entry), `Q_j H_j = [R_j; 0]`, `g = Q_j beta e_1`, `y_j = R_j^-1 g(1:j)` and
   residual is zero in exact arithmetic if and only if `H_j` is nonsingular.
 - Meaning: in exact arithmetic `x_j` minimizes `||b - A x||` over
   `x_0 + P K_j(A P, r_0)`, so the residual norm never increases within a cycle
-  and between cycles, and the full-dimension run (`m = n`) ends at the exact
-  solution in at most `n` steps. Restarting gives up the optimality over the
+  and between cycles, and for a nonsingular `A` the full-dimension run (`m = n`)
+  ends at the exact solution in at most `n` steps. Restarting gives up the optimality over the
   whole space, and GMRES(m) can stagnate on a non-normal `A`.
 - Code: `linalg.gmres`, `linalg.GMRESResult`.
 - Source: derived here from the Arnoldi relation and the Givens algebra
