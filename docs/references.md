@@ -6675,6 +6675,18 @@ randomized range finder with oversampling and power iterations and the
 resulting truncated SVD. Metadata checked against Crossref (2026-11-26).
 DOI: [10.1137/090771806](https://doi.org/10.1137/090771806).
 
+## REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021
+
+Raphael A. Meyer, Cameron Musco, Christopher Musco, and David P. Woodruff.
+"Hutch++: Optimal Stochastic Trace Estimation." arXiv:2010.09649 (cs.DS),
+first posted 19 October 2020, version 5 of 11 June 2021; the comments field of
+the arXiv record reads "SIAM Symposium on Simplicity in Algorithms (SOSA21)".
+Cited for the idea of removing a low-rank approximation of the matrix before
+applying Hutchinson probes to the remainder. Only the arXiv abstract page was
+read (2026-12-04); the body of the paper was not read, so its split of the
+matrix-vector budget, its constants and its proofs are not cited.
+DOI: [10.48550/arXiv.2010.09649](https://doi.org/10.48550/arXiv.2010.09649).
+
 ## REF-CHUNG-NAGY-OLEARY-2008
 
 Julianne Chung, James G. Nagy, and Dianne P. O'Leary. "A Weighted-GCV Method for

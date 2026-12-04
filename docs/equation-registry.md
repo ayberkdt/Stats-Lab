@@ -23609,9 +23609,13 @@ applications of `A`. Given `Q`, `E[T] = tr(A)` and
   (`tr(P A (I - P)) = tr(A (I - P) P) = 0`), so the identity holds for every
   `Q`; `E[g g'] = I` gives the unbiasedness given `Q`, hence also
   unconditionally; `(I - P) A (I - P)` is a Frobenius contraction of the
-  symmetric part, which gives the bound. The reported standard error is the
-  sample standard error of the `z_i'Az_i`: conditionally unbiased for
-  `Var(T | Q)`, hence unbiased for `Var(T)`, but noisy for few probes. It is
+  symmetric part, which gives the bound. The reported variance is the sample
+  variance of the `z_i'Az_i` divided by `p`: conditionally unbiased for
+  `Var(T | Q)`, hence unbiased for `Var(T)` (the variance of the estimate, not
+  of the stochastic part alone, which also contains the variance of the exact
+  part), also for a nonsymmetric `A` (only the conditional formula uses the
+  symmetric part of the deflated operator); it is noisy for few probes, and
+  its square root is not an unbiased standard error. It is
   smaller than plain Hutchinson [EQ-LINALG-KRY-003] only when the spectrum
   decays: for `A = U diag(lambda) U'`, `n = 40`, 30 applications (`k = 10`,
   `p = 10` against 30 probes) and 200 seeds the ratio of sample variances
@@ -23619,14 +23623,16 @@ applications of `A`. Given `Q`, `E[T] = tr(A)` and
   `lambda_i = 0.7^i` and 0.036 for `lambda_i` linearly spaced in `[1, 2]`.
   The asymptotic rate of the published method is not claimed here and was not
   measured. For a diagonal `A`, plain Hutchinson is exact and the deflated
-  estimator is not.
+  estimator is not; most of the loss on the last matrix comes from the shift
+  `1.5 I` (deflated variance 3.45 against 0.196 without it), so any
+  `c I + (decaying part)` is a bad case.
 - Code: `linalg.deflated_hutchinson_trace`, `linalg.DeflatedTraceEstimate`.
 - Source: derived here (derivation above and in ADR-0377); the range finder is
   the one of [EQ-LINALG-KRY-009] [REF-HALKO-MARTINSSON-TROPP-2011] and the
-  probes those of [EQ-LINALG-KRY-003] [REF-HUTCHINSON-1989]. The structure is
-  known under the name Hutch++ (Meyer, Musco, Musco and Woodruff, 2021); that
-  paper was not read, no key is cited for it, and no equivalence of the split,
-  constants or guarantees with it is claimed. Experimental.
+  probes those of [EQ-LINALG-KRY-003] [REF-HUTCHINSON-1989]. The deflation
+  idea is that of Hutch++ [REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021]; the paper body
+  was not read, so its budget split and guarantees are not claimed, and the
+  split here is this module's choice. Experimental.
 
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 

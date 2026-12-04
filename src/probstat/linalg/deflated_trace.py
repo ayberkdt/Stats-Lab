@@ -12,33 +12,38 @@ estimator [EQ-LINALG-KRY-003] at the same number of applications, because
 the probes see only what the subspace missed.
 
 Provenance: the decomposition, its unbiasedness and its variance are derived
-here (EQ-LINALG-KRY-013 and ADR-0377). The structure is the one known under
-the name Hutch++ (Meyer, Musco, Musco and Woodruff, 2021); that paper was NOT
-read for this module, no reference key is cited for it, and no claim is made
-that the split, the constants or the guarantees agree with the published
-algorithm. The function is named for what it computes, a Hutchinson estimate
-of a deflated operator.
+here (EQ-LINALG-KRY-013 and ADR-0377). The deflation idea is that of Hutch++
+[REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021]; only the abstract page of that paper
+was read, not its body, so its budget split, constants and guarantees are not
+claimed here: the split used here (``k = budget // 3`` by default) is this
+module's own choice. The function is named for what it computes, a Hutchinson
+estimate of a deflated operator.
 
 Everything is matrix-free: only products ``A v`` are used (never ``A'v``).
 Probes are drawn from stream children, so a seed fixes the result.
 
 Assumptions:
     ``A`` is square; it need not be symmetric or definite (the trace identity
-    is algebraic), but the variance formula and the reported standard error
-    describe the symmetric part ``(A + A')/2``. The probes are independent of
-    the sketch. The standard error is the sample standard error of the probe
-    values, which is a valid estimate of the TOTAL variance of the estimator
-    (not only the variance given the subspace) because the estimator is
-    unbiased for every subspace.
+    is algebraic); for a nonsymmetric ``A`` the conditional variance formula
+    uses the symmetric part of the deflated operator, and the reported
+    variance still estimates the variance of the estimator actually computed.
+    The probes are independent of the sketch. ``stochastic_variance`` is
+    unbiased for the TOTAL variance of the estimate (not only the variance
+    given the subspace) because the estimate is unbiased for every subspace;
+    its square root, ``standard_error``, is not an unbiased standard error
+    (Jensen's inequality).
 
 Common pitfalls:
-    - The gain depends on the spectrum. For a flat spectrum the subspace
-      removes little variance and the ``2k`` applications spent on it are
-      lost to probes, so the estimator can be worse than Hutchinson at equal
-      budget. Plain Hutchinson is exact for a diagonal matrix (every probe has
-      ``z_i^2 = 1``); the deflated estimator is not, because the projected
-      probe is no longer a sign vector, so on a diagonal operator it can be
-      worse (a multiple of the identity, ``3 I``, gives ``3 (n - |Q'g|^2)``).
+    - Any ``c I + (low-rank or decaying part)`` is a bad case. Plain
+      Hutchinson is exact on a diagonal matrix (every probe has
+      ``z_i^2 = 1``) and its variance does not depend on the shift ``c``; the
+      projected probe ``(I - QQ') g`` is not a sign vector, so the deflated
+      estimator pays for ``c |Q'g|^2`` (``3 I`` gives ``3 (n - |Q'g|^2)``).
+      In a test with eigenvalues linearly spaced in ``[1, 2]`` the deflated
+      variance was 3.45 against 0.196 for the same matrix minus ``1.5 I``;
+      the ``2k`` applications that go to the subspace instead of probes are
+      a minor part of the loss. Subtract a known shift before estimating, and
+      compare ``standard_error`` of both estimators at the same budget.
     - The reported standard error is an estimate with ``probes - 1`` degrees
       of freedom; with few probes it is itself noisy and is ``nan`` for one.
     - The budget counts forward applications of ``A``: ``2k`` for the
@@ -53,7 +58,8 @@ experimental in ``probstat.foundations.stability.MODULE_STABILITY``.
 
 References:
     [EQ-LINALG-KRY-013], [EQ-LINALG-KRY-003], [EQ-LINALG-KRY-009],
-    [REF-HUTCHINSON-1989], [REF-HALKO-MARTINSSON-TROPP-2011].
+    [REF-HUTCHINSON-1989], [REF-HALKO-MARTINSSON-TROPP-2011],
+    [REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021].
 
 """
 
@@ -101,9 +107,12 @@ class DeflatedTraceEstimate:
             unit vectors, exact, used when the budget covers the dimension).
         standard_error: ``sqrt(stochastic_variance)``; ``nan`` for one probe;
             ``0.0`` when there is nothing stochastic.
-        stochastic_variance: Estimated variance of ``stochastic_part``: the
-            sample variance of the probe values over ``probes``. Assumes
-            independent probes; see the module assumptions.
+        stochastic_variance: Sample variance of the probe values over
+            ``probes``: unbiased for the variance of ``stochastic_part`` given
+            the subspace, and hence for the variance of ``estimate`` (not of
+            ``stochastic_part`` alone, whose variance also contains that of
+            ``exact_part``). Assumes independent probes; see the module
+            assumptions.
         samples: The probe values ``z'Az`` with ``z = (I - QQ') g``.
         sketch_applications: Applications spent on the sketch ``A S``.
         subspace_applications: Applications spent on ``A Q``.
@@ -168,8 +177,9 @@ def deflated_hutchinson_trace(
     puts ``k = budget // 3`` columns in the subspace, so that ``2k + p =
     budget`` with ``p = budget - 2k`` probes. Given the subspace, the probe
     mean has variance ``2 (||B||_F^2 - sum_i B_ii^2) / p`` for the symmetric
-    part ``B`` of the deflated operator; the estimator is unbiased, and the
-    reported standard error estimates its total variance. With ``k = n`` the
+    part ``B`` of the deflated operator; the estimator is unbiased, and
+    ``stochastic_variance`` is an unbiased estimate of its total variance
+    (``standard_error`` is the square root, which is biased low). With ``k = n`` the
     deflated operator is zero and no probe is drawn.
 
     When ``deflation_rank`` is not given, ``exact_when_covered`` is true and
@@ -184,8 +194,9 @@ def deflated_hutchinson_trace(
         budget: Total forward applications of ``A`` allowed (at least 3 in
             the default split).
         deflation_rank: Columns ``k`` of the subspace, ``0 <= k <= n``;
-            ``k = 0`` is plain Hutchinson with Rademacher probes. ``None``
-            chooses ``budget // 3``.
+            ``k = 0`` has the distribution of plain Hutchinson with
+            Rademacher probes, but not its draws (the stream children differ
+            from those of ``hutchinson_trace``). ``None`` chooses ``budget // 3``.
         exact_when_covered: Allow the exact unit-vector route when the
             budget covers the dimension and ``deflation_rank`` is ``None``.
         seed: Seed or stream.
