@@ -381,6 +381,73 @@ def clopper_pearson_bound(
     )
 
 
+def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
+    """Return the smallest ``n`` whose zero-failure upper bound is at most ``eps``.
+
+    With no failures among ``n`` independent identically distributed Bernoulli
+    trials, the one-sided Clopper-Pearson upper limit at confidence ``c`` is
+    ``U(n) = 1 - (1 - c)^(1 / n)`` (see :func:`clopper_pearson_bound`). It
+    decreases in ``n``, and ``U(n) <= eps`` if and only if
+    ``n log(1 - eps) <= log(1 - c)``, that is
+    ``n >= log(1 - c) / log(1 - eps)``. The function returns the smallest
+    integer ``n`` satisfying this, evaluated with ``log1p`` so that a tiny
+    ``eps`` or a confidence near one loses no precision; the integer found by
+    the ceiling is then checked against both neighbours with the same
+    inequality. Beyond about ``n = 1e15`` consecutive integers are no longer
+    distinguished by the floating-point product, and the result is the
+    smallest integer that the inequality accepts in that arithmetic.
+
+    Observing no failure in ``n`` trials never shows that the failure
+    probability is zero, only that it is at most ``U(n)`` with confidence
+    ``c``. The statement needs independent identically distributed trials that
+    were not used to choose or tune the design; with importance weights,
+    adaptive stopping, or dependent draws it does not apply. The same ``n`` is
+    returned by :func:`~probstat.reliability.success_run_sample_size` with
+    reliability ``1 - eps``; this function states the violation level directly.
+
+    Args:
+        confidence: One-sided confidence level ``c`` in ``(0, 1)``.
+        violation_level: Target violation probability ``eps`` in ``(0, 1)``.
+
+    Returns:
+        The smallest positive integer ``n``.
+
+    Raises:
+        TypeError: If an argument is not real.
+        ValueError: If an argument is outside ``(0, 1)`` or not finite.
+
+    Equation:
+        [EQ-INF-CI-ZERO-001].
+
+    References:
+        [REF-CLOPPER-PEARSON-1934]; the inequality is derived here from the
+        closed form of the zero-success upper limit.
+
+    """
+    level = _confidence_level(confidence)
+    epsilon = require_probability(violation_level, name="violation_level")
+    if epsilon in (0.0, 1.0):
+        raise ValueError("violation_level must be strictly between zero and one")
+    log_alpha = math.log1p(-level)
+    log_survival = math.log1p(-epsilon)
+
+    def meets(n: int) -> bool:
+        """Return whether ``n`` zero-failure trials reach the violation level.
+
+        References:
+            [EQ-INF-CI-ZERO-001]. No new equation.
+
+        """
+        return n * log_survival <= log_alpha
+
+    n = max(1, math.ceil(log_alpha / log_survival))
+    while n > 1 and meets(n - 1):
+        n -= 1
+    while not meets(n):
+        n += 1
+    return n
+
+
 def _beta_quantile(probability: float, a: float, b: float) -> float:
     """Invert the regularized incomplete beta function by Brent's method.
 

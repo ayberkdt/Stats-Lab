@@ -2074,7 +2074,8 @@
    "welch_satterthwaite_df": {"kind": "function", "signature": "(first_variance, first_size, second_variance, second_size)", "stability": "provisional"},
    "wilcoxon_signed_rank_test": {"kind": "function", "signature": "(first, second=None, *, null_value=0.0, alternative='two-sided', method='auto', continuity_correction=True)", "stability": "provisional"},
    "wilson_score_interval": {"kind": "function", "signature": "(successes, trials, *, confidence=0.95)", "stability": "provisional"},
-   "z_test_power": {"kind": "function", "signature": "(effect_size, sample_size, *, alpha=0.05, alternative='two-sided', design='one-sample')", "stability": "provisional"}
+   "z_test_power": {"kind": "function", "signature": "(effect_size, sample_size, *, alpha=0.05, alternative='two-sided', design='one-sample')", "stability": "provisional"},
+   "zero_failure_sample_size": {"kind": "function", "signature": "(confidence, violation_level)", "stability": "provisional"}
   },
   "probstat.inference.ppl": {
    "Bijection": {"kind": "class", "signature": "(kind, lower=None, upper=None)", "stability": "provisional"},
@@ -5049,6 +5050,7 @@
    "BUS_SAMPLERS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "BUS_SCALED_LIKELIHOOD": {"kind": "constant", "stability": "provisional", "type": "str"},
    "BUS_VIOLATION_TOLERANCE": {"kind": "constant", "stability": "provisional", "type": "float"},
+   "BoxUncertainty": {"kind": "class", "signature": "(mean, half_widths)", "stability": "experimental"},
    "CERTIFICATION_MAX_SIZE": {"kind": "constant", "stability": "provisional", "type": "int"},
    "CERTIFICATION_RULES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "CERTIFICATION_SCAN_PLATEAUS": {"kind": "constant", "stability": "provisional", "type": "int"},
@@ -5070,6 +5072,7 @@
    "DirectReliabilityResult": {"kind": "class", "signature": "(failure, reliability, limit_state_name)", "stability": "provisional"},
    "DirectionalSamplingResult": {"kind": "class", "signature": "(estimate, dimension, directions, finite_boundaries)", "stability": "provisional"},
    "DirectionalSimulationResult": {"kind": "class", "signature": "(limit_state, probability, standard_error, confidence_interval, confidence, coefficient_of_variation, directions, rays, antithetic, evaluations, radius_max, grid, origin_fails, roots, ray_probabilities)", "stability": "provisional"},
+   "EllipsoidalUncertainty": {"kind": "class", "signature": "(mean, radius=1.0, factor=None)", "stability": "experimental"},
    "FORMResult": {"kind": "class", "signature": "(limit_state, beta, probability, design_point_u, design_point_x, alpha, importance_factors, gamma, gradient_u, limit_state_value, iterations, evaluations, gradient_evaluations, converged, message, gradient_method='finite-difference', gradient_fallback_reason=None)", "stability": "provisional"},
    "FORMSensitivityResult": {"kind": "class", "signature": "(beta, probability, design_point, alpha, gradient_norm, dbeta, dprobability, parameters, evaluations, converged, stop_reason)", "stability": "provisional"},
    "FailureRateBounds": {"kind": "class", "signature": "(lower, upper, confidence, termination, sided)", "stability": "provisional"},
@@ -5112,10 +5115,13 @@
    "RADIUS_TAIL_PROBABILITY": {"kind": "constant", "stability": "provisional", "type": "float"},
    "RBDOIteration": {"kind": "class", "signature": "(cycle, design, cost, mptp_margins, step)", "stability": "provisional"},
    "RBDOResult": {"kind": "class", "signature": "(method, design, cost, betas, target_betas, history, evaluations, cost_evaluations, converged, message)", "stability": "provisional"},
+   "RobustSupport": {"kind": "class", "signature": "(kind, nominal, support, worst_value, worst_point, worst_coordinates, unique, gradient_b, certified=True)", "stability": "experimental"},
    "SIDES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "SORMResult": {"kind": "class", "signature": "(form, curvatures, breitung_probability, hohenbichler_rackwitz_probability, hessian_evaluations, evaluations)", "stability": "provisional"},
    "STOPPING_RULES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "SUBSET_SAMPLERS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
+   "SampledWorstCase": {"kind": "class", "signature": "(value, point, samples, certified=False, bound='lower bound on the worst case')", "stability": "experimental"},
+   "ScenarioMinimaxResult": {"kind": "class", "signature": "(x, value, scenario_values, active, multipliers, multiplier_sum, max_violation, converged, certified, evaluations, constraint_evaluations, message)", "stability": "experimental"},
    "ScenarioSampleSize": {"kind": "class", "signature": "(violation_level, confidence, decision_dimension, size, explicit_size, achieved_confidence)", "stability": "provisional"},
    "ScoreSensitivityResult": {"kind": "class", "signature": "(method, probability, probability_standard_error, derivatives, standard_errors, parameter_names, samples, failures, levels, evaluations, converged, stop_reason)", "stability": "provisional"},
    "SequentialImportanceResult": {"kind": "class", "signature": "(limit_state, probability, coefficient_of_variation, standard_error, scales, ratios, correction, weight_coefficients_of_variation, stopping_coefficients_of_variation, acceptance_rates, level_correlations, levels, samples_per_level, chains, failures, evaluations, converged)", "stability": "provisional"},
@@ -5176,7 +5182,8 @@
    "learning_value": {"kind": "function", "signature": "(name, mean, std)", "stability": "provisional"},
    "line_sampling": {"kind": "function", "signature": "(limit_state, lines=100, *, direction=None, form_result=None, max_distance=10.0, tolerance=1e-06, seed=None)", "stability": "provisional"},
    "linear_normal_form": {"kind": "function", "signature": "(intercept, coefficients)", "stability": "provisional"},
-   "minimize_constrained": {"kind": "function", "signature": "(objective, constraints, x0, *, bounds=None, tolerance=1e-07, max_outer_iterations=50, max_inner_iterations=200, initial_penalty=10.0, penalty_growth=10.0)", "stability": "provisional"},
+   "minimize_constrained": {"kind": "function", "signature": "(objective, constraints, x0, *, bounds=None, tolerance=1e-07, max_outer_iterations=50, max_inner_iterations=200, initial_penalty=10.0, penalty_growth=10.0, typical_scale=None)", "stability": "provisional"},
+   "minimize_scenario_maximum": {"kind": "function", "signature": "(objectives, x0, *, tolerance=1e-08, active_tolerance=1e-05, max_outer_iterations=50, max_inner_iterations=200, typical_scale=None)", "stability": "experimental"},
    "mixture_importance_sampling": {"kind": "function", "signature": "(limit_state, design_points, samples=2000, *, weighting='equal', seed=None)", "stability": "provisional"},
    "model_monte_carlo": {"kind": "function", "signature": "(limit_state, samples, *, seed=None, confidence=0.95)", "stability": "provisional"},
    "moving_particles": {"kind": "function", "signature": "(limit_state, particles=100, *, steps=20, correlation=0.8, seed=None, confidence=0.95, max_moves=None)", "stability": "provisional"},
@@ -5198,6 +5205,9 @@
    "rbdo_double_loop": {"kind": "function", "signature": "(cost, limit_states, target_betas, initial_design, *, bounds=None, feasibility_tolerance=1e-05, inner_tolerance=1e-08)", "stability": "provisional"},
    "rbdo_sora": {"kind": "function", "signature": "(cost, limit_states, target_betas, initial_design, *, bounds=None, max_cycles=20, design_tolerance=1e-05, feasibility_tolerance=1e-05, inner_tolerance=1e-08)", "stability": "provisional"},
    "rice_upcrossing_rate": {"kind": "function", "signature": "(*, sigma, sigma_rate, threshold, threshold_rate=0.0, mean=0.0)", "stability": "provisional"},
+   "robust_affine_constraint": {"kind": "function", "signature": "(a, b, uncertainty)", "stability": "experimental"},
+   "robust_affine_support": {"kind": "function", "signature": "(a, b, uncertainty)", "stability": "experimental"},
+   "sampled_worst_case": {"kind": "function", "signature": "(g, uncertainty, *, samples=1000, seed=0)", "stability": "experimental"},
    "scenario_confidence": {"kind": "function", "signature": "(sample_size, decision_dimension, violation_level)", "stability": "provisional"},
    "scenario_posterior_violation_bound": {"kind": "function", "signature": "(sample_size, support_constraints, decision_dimension, confidence)", "stability": "provisional"},
    "scenario_sample_size": {"kind": "function", "signature": "(violation_level, confidence, decision_dimension)", "stability": "provisional"},
@@ -6605,6 +6615,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6528,
+ "public_names": 6538,
  "schema": 1
 }

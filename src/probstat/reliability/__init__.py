@@ -76,6 +76,11 @@ Main entry points:
     is the nested reference, ``minimize_constrained`` the augmented-Lagrangian
     solver, ``verify_design_reliability`` the SORM or importance-sampling
     re-check).
+    ``robust_affine_support``: exact worst case of an affine constraint over
+    an ellipsoid or a box (``EllipsoidalUncertainty``, ``BoxUncertainty``)
+    with the maximising point; ``minimize_scenario_maximum`` is the epigraph
+    form of a finite-scenario minimax, ``sampled_worst_case`` a heuristic
+    lower bound for a nonlinear constraint.
 
 Assumptions:
     Failure is the closed set ``g <= 0``: a sample exactly on the boundary
@@ -299,6 +304,17 @@ from .reliability_sensitivity import (
     score_function_estimator,
     score_function_monte_carlo,
     score_function_subset,
+)
+from .robust import (
+    BoxUncertainty,
+    EllipsoidalUncertainty,
+    RobustSupport,
+    SampledWorstCase,
+    ScenarioMinimaxResult,
+    minimize_scenario_maximum,
+    robust_affine_constraint,
+    robust_affine_support,
+    sampled_worst_case,
 )
 from .sequential_importance import (
     SequentialImportanceResult,
@@ -537,4 +553,13 @@ __all__ = [
     "rbdo_double_loop",
     "rbdo_sora",
     "verify_design_reliability",
+    "BoxUncertainty",
+    "EllipsoidalUncertainty",
+    "RobustSupport",
+    "SampledWorstCase",
+    "ScenarioMinimaxResult",
+    "minimize_scenario_maximum",
+    "robust_affine_constraint",
+    "robust_affine_support",
+    "sampled_worst_case",
 ]

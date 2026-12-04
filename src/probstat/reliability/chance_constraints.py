@@ -831,7 +831,7 @@ def normal_linear_chance_margin(
     return (
         limit
         - math.fsum(m * v for m, v in zip(mu, point, strict=True))
-        - standard_normal_quantile(1.0 - eps) * spread
+        + standard_normal_quantile(eps) * spread
     )
 
 
