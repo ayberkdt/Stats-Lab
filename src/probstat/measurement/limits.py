@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 __all__ = [
+    "JsonNumberText",
     "ResourceLimitError",
     "ResourceLimits",
     "load_json_limited",
@@ -36,6 +37,21 @@ __all__ = [
 ]
 
 _TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[\[\]{}]', re.DOTALL)
+
+
+class JsonNumberText(str):
+    """The literal text of a JSON number, kept apart from a JSON string.
+
+    :func:`load_json_limited` returns these instead of ``int`` and ``float``
+    when asked to keep number text, so a reader can parse the literal itself
+    (with its own range rules) and still tell a number from a string.
+
+    References:
+        [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
+
+    """
+
+    __slots__ = ()
 
 
 class ResourceLimitError(ValueError):
@@ -297,13 +313,20 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_json_limited(
-    source: str | bytes | Path | BinaryIO, limits: ResourceLimits
+    source: str | bytes | Path | BinaryIO,
+    limits: ResourceLimits,
+    *,
+    numbers_as_text: bool = False,
 ) -> Any:
     """Parse JSON under the limits, as plain data only.
 
     Args:
         source: Path, binary stream, bytes or JSON text.
         limits: Resource limits.
+        numbers_as_text: If true, every number is returned as a
+            :class:`JsonNumberText` holding its literal text, so nothing is
+            rounded, overflowed or limited by the digit limit of ``int``
+            during parsing. The default returns ``int`` and ``float``.
 
     Returns:
         The parsed value.
@@ -322,17 +345,38 @@ def load_json_limited(
     text = read_text_limited(source, limits)
     _check_depth(text, limits)
     try:
-        value = json.loads(
-            text, parse_constant=_no_constant, object_pairs_hook=_no_duplicates
-        )
+        if numbers_as_text:
+            value = json.loads(
+                text,
+                parse_float=JsonNumberText,
+                parse_int=JsonNumberText,
+                parse_constant=_no_constant,
+                object_pairs_hook=_no_duplicates,
+            )
+        else:
+            value = json.loads(
+                text, parse_constant=_no_constant, object_pairs_hook=_no_duplicates
+            )
     except RecursionError:
         raise ResourceLimitError("nesting exceeds the interpreter limit") from None
     _walk(value, limits)
     return value
 
 
+_LINE_END = re.compile("\r\n|[\n\r\x0b\x0c\x1c\x1d\x1e]")
+"""Line ends of a JSON Lines text: the separators of ``str.splitlines`` that
+JSON forbids unescaped inside a string (the C0 controls), without U+0085,
+U+2028 and U+2029, which are legal there."""
+
+
 def _lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield the numbered non-blank lines of a text.
+
+    A line ends at a line feed, a carriage return with or without a line
+    feed, a vertical tab, a form feed or U+001C to U+001E. None of these may
+    stand unescaped inside a JSON string, so splitting on them never breaks a
+    valid line. U+0085, U+2028 and U+2029, which ``str.splitlines`` also
+    treats as line ends, are legal inside a JSON string and do not split.
 
     Args:
         text: Multi-line text.
@@ -344,7 +388,7 @@ def _lines(text: str) -> Iterator[tuple[int, str]]:
         [EQ-MEAS-QC-008]. No mathematical equation is evaluated.
 
     """
-    for number, line in enumerate(text.splitlines(), start=1):
+    for number, line in enumerate(_LINE_END.split(text), start=1):
         if line.strip():
             yield number, line
 

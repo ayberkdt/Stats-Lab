@@ -3476,8 +3476,8 @@ Test records carry a group (run, batch, specimen) and a finite prediction error 
 Accept an input only if `bytes <= B`, `rows <= R`, `columns <= C`, `length(field) <= F` and `depth <= D`; the byte limit is tested on the file size or after reading `B + 1` bytes, and the depth limit before the JSON parser runs.
 
 - Domain: UTF-8 CSV, JSON and JSON Lines; plain data only.
-- Meaning: an oversized or deeply nested file raises `ResourceLimitError` after at most `B + 1` bytes were read, instead of being read completely; `NaN`, `Infinity` and repeated object keys are refused; nothing is executed or constructed from the input.
-- Code: `measurement.limits.ResourceLimits`, `measurement.limits.ResourceLimitError`, `measurement.limits.read_text_limited`, `measurement.limits.read_csv_rows_limited`, `measurement.limits.load_json_limited`, `measurement.limits.load_jsonl_limited`.
+- Meaning: an oversized or deeply nested file raises `ResourceLimitError` after at most `B + 1` bytes were read, instead of being read completely; `NaN`, `Infinity` and repeated object keys are refused; nothing is executed or constructed from the input. A JSON Lines file is split at line feeds only (a U+2028 inside a string is data), and a dataset reader can keep each number as its literal text (`numbers_as_text`) so range rules apply to the text and not to a rounded value.
+- Code: `measurement.limits.ResourceLimits`, `measurement.limits.ResourceLimitError`, `measurement.limits.read_text_limited`, `measurement.limits.read_csv_rows_limited`, `measurement.limits.load_json_limited`, `measurement.limits.load_jsonl_limited`, `measurement.limits.JsonNumberText`, `measurement.dataset_jsonl.read_dataset_jsonl`, `measurement.dataset_jsonl.jsonl_cell_rows`, `measurement.dataset_table.read_dataset_table`, `measurement.dataset_table.indication_csv_text`.
 - Source: derived here.
 - Registry: [EQ-MEAS-QC-008](../equation-registry.md#eq-meas-qc-008--resource-limits-for-untrusted-files)
 

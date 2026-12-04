@@ -624,6 +624,11 @@ from .dataset_csv import (
     InvalidCell,
     read_dataset_csv,
 )
+from .dataset_jsonl import (
+    JsonlFormat,
+    jsonl_cell_rows,
+    read_dataset_jsonl,
+)
 from .dataset_manifest import (
     COLUMN_DTYPES,
     DATASET_LABELS,
@@ -646,6 +651,17 @@ from .dataset_splits import (
     plan_unit_split,
     table_units,
     verify_split_plan,
+)
+from .dataset_table import (
+    PARSER_CSV,
+    PARSER_JSONL,
+    PARSER_TSV,
+    DatasetFormatError,
+    declared_text_format,
+    format_kind,
+    indication_csv_text,
+    read_dataset_table,
+    text_format_from_dict,
 )
 from .datasets import (
     DATASET_SCHEMA_VERSION,
@@ -1098,6 +1114,7 @@ from .likelihood_subspace import (
     likelihood_informed_subspace_linear,
 )
 from .limits import (
+    JsonNumberText,
     ResourceLimitError,
     ResourceLimits,
     load_json_limited,
@@ -2137,6 +2154,9 @@ __all__ = [
     "IngestTable",
     "InvalidCell",
     "read_dataset_csv",
+    "JsonlFormat",
+    "jsonl_cell_rows",
+    "read_dataset_jsonl",
     "COLUMN_DTYPES",
     "DATASET_LABELS",
     "MANIFEST_SCHEMA_VERSION",
@@ -2156,12 +2176,22 @@ __all__ = [
     "plan_unit_split",
     "table_units",
     "verify_split_plan",
+    "PARSER_CSV",
+    "PARSER_JSONL",
+    "PARSER_TSV",
+    "DatasetFormatError",
+    "declared_text_format",
+    "format_kind",
+    "indication_csv_text",
+    "read_dataset_table",
+    "text_format_from_dict",
     "DATASET_SCHEMA_VERSION",
     "ChannelSpec",
     "CovarianceSidecar",
     "MeasurementDataset",
     "PooledEstimate",
     "rubin_pool",
+    "JsonNumberText",
     "ResourceLimitError",
     "ResourceLimits",
     "load_json_limited",
