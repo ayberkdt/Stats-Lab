@@ -13879,6 +13879,109 @@ fraction of the iterations.
 - Code: `optimization.adam_minimize`.
 - Source: [REF-KINGMA-BA-2015, Algorithm 1] and [REF-POLYAK-JUDITSKY-1992].
 
+### EQ-OPT-SGD-001 — Projected stochastic gradient step with heavy-ball momentum and averaging
+
+`v_k = mu d_{k-1} - alpha_k g_k`, `x_k = P(x_{k-1} + v_k)`, `d_k = x_k - x_{k-1}`
+with `d_0 = 0` (`mu = 0` gives `x_k = P(x_{k-1} - alpha_k g_k)`); the averaged
+iterate is `(1/m) sum x_k` over the last `m` iterates; the step schedule
+`alpha_k = a / (k + b)^p` has `sum alpha_k = infinity` and `sum alpha_k^2 < infinity`
+for `1/2 < p <= 1`.
+
+- Domain: `g_k` a stochastic gradient estimate at `x_{k-1}`, unbiased under the
+  declared sampling assumptions; `P` the Euclidean projection onto a closed convex
+  set (identity when unconstrained); `0 <= mu < 1`, `alpha_k > 0`, `a > 0`, `b >= 0`,
+  `0 <= p <= 1`.
+- Meaning: stochastic approximation with a projection and an optional Polyak-Ruppert
+  average. The step rule is classical (Robbins-Monro, classical, not read) and the
+  summability claim for the schedule is derived here by comparison with the
+  `p`-series (a series `sum k^{-q}` diverges for `q <= 1` and converges for
+  `q > 1`, applied with `q = p` and `q = 2p`). The conditions are typical hypotheses
+  of convergence theorems, not sufficient by themselves, and no convergence claim is
+  made for a given problem. The momentum update keeps the actual displacement as
+  velocity, so a bound removes the blocked part of the motion; this is a choice of the
+  code with no convergence claim.
+- Code: `optimization.sgd_minimize`, `optimization.PowerDecayStep`.
+- Source: derived here for the schedule and the update form; the averaging after
+  [REF-POLYAK-JUDITSKY-1992] (as already cited for [EQ-OPT-ADAM-002]); Robbins-Monro
+  step conditions classical, not read.
+
+### EQ-OPT-SGD-002 — Gradient mapping of a box
+
+`G_t(x) = (x - P(x - t g)) / t` with `P` the projection onto `{l <= x <= u}`.
+
+- Domain: `x` in the box, `g` a gradient (or an estimate), `t > 0`.
+- Meaning: it is zero exactly at the stationary points of `min f` on the box: a free
+  coordinate has `g_i = 0`, a coordinate at its lower bound has `g_i >= 0`, one at its
+  upper bound has `g_i <= 0` (derived here coordinate by coordinate from the clipped
+  value `x_i - t g_i`). With `t = 1` the code reports its norm as the stationarity
+  residual of a bounded solve. The quantity is classical (gradient mapping in
+  first-order methods, classical, not read).
+- Code: `optimization.box_gradient_mapping`.
+- Source: derived here; classical, not read.
+
+### EQ-OPT-SAA-001 — Sample-average objective with a declared failure rule
+
+`F_N(x) = (sum_{i in U} w_i f(x, xi_i)) / (sum_{i in U} w_i)` and
+`grad F_N(x) = (sum_{i in U} w_i grad f(x, xi_i)) / (sum_{i in U} w_i)`, with all sums
+exactly rounded (`math.fsum`). `U` is the set of usable scenarios: all of them under
+`"refuse"` (a failure raises) and `"penalty"` (a failed scenario has `f = c` and
+`grad f = 0` for a declared constant `c`), and the non-failed ones under `"exclude"`.
+
+- Domain: scenarios `xi_i` with weights `w_i > 0`; for independent identically
+  distributed draws with equal weights `E F_N(x) = F(x) = E f(x, xi)`.
+- Meaning: for a fixed batch the problem is deterministic and the same draws serve
+  every evaluation. A failed scenario (an exception of type `ValueError` or
+  `ArithmeticError`, or a non-finite loss or gradient) is counted, never dropped
+  silently; excluding failures can bias the average when failure depends on the
+  decision or the noise, which the reported failure rate keeps visible. A penalty
+  replaces `f(., xi_i)` by the constant `c`, so its gradient is zero (derived here); to apply this to the loss and the gradient alike, value and gradient evaluate both for every scenario under `penalty` and `exclude` when a gradient callback is given.
+- Code: `optimization.SampleAverageObjective`, `optimization.solve_saa`,
+  `optimization.finite_sum_objective`, `optimization.streaming_objective`.
+- Source: derived here (definition and failure rules); sample-average approximation is
+  classical (classical, not read).
+
+### EQ-OPT-SAA-002 — Scenario stream lineage
+
+Scenario `i` of block `b` in the partition `q` and replicate `r` draws from
+`block_stream(derive_seed(root, "scenarios", q, r), b).child("scenario", i)`, with
+`i` the global sample identifier.
+
+- Domain: `root >= 0`, `q` in `{optimization, tuning, holdout}`, `r >= 0`, `i >= 0`;
+  blocks cut by `block_ranges(n, block_size)`.
+- Meaning: the identifier, the seed and the realization of every scenario depend only
+  on `(root, q, r, block_size, i)`, never on the executor or the worker count, and
+  distinct partitions use unrelated seeds (distinct with overwhelming probability, each seed being the end
+  of a 64-bit hash chain), so the scenarios used to optimize, to tune and to
+  validate do not coincide in practice. The lineage digest hashes
+  identifiers, seeds and weights, not the floating-point realizations.
+- Code: `optimization.ScenarioProvider.draw`, `optimization.ScenarioSet.digest`.
+- Source: [EQ-RNG-BLOCK-001] and [EQ-RNG-SPLITMIX-001]; the composition is derived here.
+
+### EQ-OPT-SAA-003 — Lower-bound estimate and gap estimate of replicated SAA
+
+`E[min_x F_N(x)] <= min_x F(x) <= F(x_hat)` for every feasible `x_hat`;
+`L = (1/R) sum_r v_r` with `v_r = min_x F_N^r(x)` over `R` independent batches;
+`U_r = (1/m) sum_j f(x_hat_r, eta_j)` on an independent holdout batch;
+`gap_r = U_r - L`, `se(gap_r) = sqrt(se(U_r)^2 + se(L)^2)`.
+
+- Domain: `F_N^r` sample averages of independent batches of equal size, each solved to
+  global optimality; the holdout independent of the batches; `E F_N = F`, which holds
+  when no scenario fails (after failures under `penalty` or `exclude` the averages
+  estimate a modified objective, the bounds do not refer to `E f`, and the report
+  marks the gap unreliable).
+- Meaning: for every fixed `x`, `F(x) = E F_N(x) >= E min_{x'} F_N(x')`, so the mean of
+  the replicate optimal values estimates a quantity below the true optimum and
+  `U_r - L` estimates a quantity at least `F(x_hat_r) - min F` (derived here). The
+  standard error ignores the dependence of `x_hat_r` on its own optimal value. With
+  a local solver or an unconverged solve `L` is not a valid lower bound (an unconverged solve leaves an upward bias); the report
+  keeps the solve residuals and the unconverged count apart from these quantities.
+  Closed form for the check: for `f = (x - xi)^2 / 2` and `xi ~ N(mu, sigma^2)`,
+  `v = (1/2N) sum (xi_i - mean)^2`, `E v = sigma^2 (N - 1) / (2N)`, `min F = sigma^2 / 2`
+  and `F(x) - min F = (x - mu)^2 / 2` (derived here).
+- Code: `optimization.replicated_saa`, `optimization.SAAValidationReport`.
+- Source: derived here; the construction is the classical Monte Carlo bounding of
+  stochastic programs (classical, not read).
+
 ## Score-based diffusion and neural SDEs (ADR-0075)
 
 ### EQ-PROC-DIFF-001 — Variance-preserving forward SDE and perturbation kernel

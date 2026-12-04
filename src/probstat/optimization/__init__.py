@@ -62,6 +62,10 @@ One module per solver family (ADR-0096):
   ``gauss_newton_covariance``;
 - ``root_finding``: ``brent_root``;
 - ``stochastic``: ``adam_minimize``;
+- ``sgd``: ``sgd_minimize`` (projected SGD, momentum, Polyak-Ruppert averaging;
+  experimental);
+- ``saa``: scenario provider with seed lineage, fixed-batch and replicated
+  sample-average approximation (experimental);
 - ``bounds``: ``BoxTransform``;
 - ``results``: ``OptimizationResult``, ``LeastSquaresResult``, ``RootResult``,
   ``MultiStartResult``.
@@ -156,6 +160,25 @@ from .riemannian import (
     riemannian_steepest_descent,
 )
 from .root_finding import brent_root
+from .saa import (
+    SAAResult,
+    SAAValidationReport,
+    SampleAverageObjective,
+    SampleFailureError,
+    Scenario,
+    ScenarioProvider,
+    ScenarioSet,
+    finite_sum_objective,
+    replicated_saa,
+    solve_saa,
+    streaming_objective,
+)
+from .sgd import (
+    PowerDecayStep,
+    SGDResult,
+    box_gradient_mapping,
+    sgd_minimize,
+)
 from .stochastic import AdamResult, adam_minimize
 from .trust_region import (
     SteihaugResult,
@@ -240,4 +263,19 @@ __all__ = [
     "solve_equality_qp",
     "projected_gradient_residual",
     "two_loop_direction",
+    "PowerDecayStep",
+    "SAAResult",
+    "SAAValidationReport",
+    "SGDResult",
+    "SampleAverageObjective",
+    "SampleFailureError",
+    "Scenario",
+    "ScenarioProvider",
+    "ScenarioSet",
+    "box_gradient_mapping",
+    "finite_sum_objective",
+    "replicated_saa",
+    "sgd_minimize",
+    "solve_saa",
+    "streaming_objective",
 ]
