@@ -23,10 +23,13 @@ probes is reported for every entry, and the solve counts are exact.
 Because ``T_ij = T_ji`` exactly, the two orderings of each pair are evaluated
 from the same solves and averaged; the estimate returned is the average, so it
 is symmetric to the last bit. The difference of the two orderings has mean zero
-and is reported as a diagnostic (``asymmetry`` and ``asymmetry_z``). It guards
-against solves that stopped short of the tolerance; it does NOT detect a
-nonsymmetric derivative operator (the expectation is the same for it).
-Symmetry of ``R`` and of every ``R_i`` is therefore probed up front by
+and is reported as a diagnostic (``asymmetry`` and ``asymmetry_z``). It is
+NOT a guard: it does not detect a nonsymmetric derivative operator (the
+expectation is the same for it) and it does not reliably flag solves that
+stopped short of the tolerance (``require_converged`` and
+``unconverged_solves`` do that). A gap at the rounding and solve-tolerance
+floor counts as zero in ``asymmetry_z``. Symmetry of ``R`` and of every
+``R_i`` is therefore probed up front by
 :func:`probstat.linalg.check_operator_symmetry` (two products each).
 
 Assumptions:
@@ -46,7 +49,8 @@ Common pitfalls:
     - A preconditioner speeds the solves up; it does not change the estimate
       beyond the solve tolerance.
 
-Layer: ``design`` (5); uses :mod:`probstat.linalg` only.
+Layer: ``design`` (5); uses :mod:`probstat.linalg`, the random streams of
+:mod:`probstat.foundations` and :mod:`probstat.design.measurement_design`.
 
 Experimental: the module is a new one and is meant to be registered as
 experimental in ``probstat.foundations.stability.MODULE_STABILITY``.
@@ -76,6 +80,8 @@ from probstat.linalg import (
     require_operator,
 )
 
+_EPS = 2.220446049250313e-16
+
 __all__ = [
     "FisherTraceEstimate",
     "MatrixFreeGaussianFisher",
@@ -96,10 +102,14 @@ class FisherTraceEstimate:
             [EQ-MEAS-DES-002].
         probes: Number of Rademacher probes.
         asymmetry: Largest ``|mean(a_ij) - mean(a_ji)|`` of the two orderings
-            before they are averaged (mean zero in theory; a diagnostic of
-            unfinished solves, not a test of derivative symmetry).
+            before they are averaged (mean zero in theory; neither a test of
+            derivative symmetry nor a reliable flag of unfinished solves).
         asymmetry_z: Largest ``|mean(a_ij - a_ji)|`` over its own standard
-            error (``0`` where both are zero; ``nan`` for one probe).
+            error. A pair whose mean gap is below the floor
+            ``max(1000 eps, 10 tolerance)`` times the mean ``|a_ij| +
+            |a_ji|`` is symmetric to rounding and the solve tolerance and
+            counts as ``0`` (commuting ``R^-1 R_i`` and ``R^-1 R_j``);
+            ``nan`` for one probe.
         solves: Number of conjugate-gradient solves with ``R``.
         solver_iterations: Total CG iterations over all solves.
         unconverged_solves: Solves that did not reach the tolerance.
@@ -316,6 +326,13 @@ def gaussian_fisher_trace_term(
                 gap = [a - c for a, c in zip(ordered[i][j], ordered[j][i], strict=True)]
                 gap_mean, gap_se = _mean_and_error(gap)
                 asymmetry = max(asymmetry, abs(gap_mean))
+                scale = math.fsum(
+                    abs(a) + abs(c)
+                    for a, c in zip(ordered[i][j], ordered[j][i], strict=True)
+                ) / len(gap)
+                floor = max(1000.0 * _EPS, 10.0 * tolerance) * scale
+                if abs(gap_mean) <= floor:
+                    continue
                 if math.isnan(gap_se):
                     asymmetry_z = math.nan
                 elif gap_se > 0.0:
@@ -382,6 +399,14 @@ def matrix_free_gaussian_fisher_information(
         [REF-PUKELSHEIM-2006], [REF-HUTCHINSON-1989].
 
     """
+    p = len(covariance_derivatives)
+    if len(mean_derivatives) != p:
+        raise ValueError("mean_derivatives need one vector per parameter")
+    cov = require_operator(covariance, name="covariance")
+    size = cov.shape[0]
+    mus = [tuple(float(x) for x in mu) for mu in mean_derivatives]
+    if any(len(mu) != size for mu in mus):
+        raise ValueError("each mean derivative must have the length of R")
     trace = gaussian_fisher_trace_term(
         covariance,
         covariance_derivatives,
@@ -391,14 +416,6 @@ def matrix_free_gaussian_fisher_information(
         max_iterations=max_iterations,
         preconditioner=preconditioner,
     )
-    p = len(covariance_derivatives)
-    if len(mean_derivatives) != p:
-        raise ValueError("mean_derivatives need one vector per parameter")
-    cov = require_operator(covariance, name="covariance")
-    size = cov.shape[0]
-    mus = [tuple(float(x) for x in mu) for mu in mean_derivatives]
-    if any(len(mu) != size for mu in mus):
-        raise ValueError("each mean derivative must have the length of R")
     solved = []
     for mu in mus:
         result = conjugate_gradient(

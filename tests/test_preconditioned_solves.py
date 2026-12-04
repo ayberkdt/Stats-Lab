@@ -164,6 +164,67 @@ class DefaultBitIdentityTests(unittest.TestCase):
         self.assertEqual(str(old.exception), str(new.exception))
 
 
+def recorder(trace):
+    """Return a callback that records its arguments and stops at ``k = 3``."""
+
+    def record(k, x, r):
+        trace.append((k, x, r))
+        return k >= 3
+
+    return record
+
+
+class CallbackOperatorIdentityTests(unittest.TestCase):
+    """The default call equals the frozen module for non-dense operators."""
+
+    def test_callback_and_diagonal_operators_and_every_stop_reason(self):
+        """Check bit identity on callback operators, with a callback function."""
+        reasons = set()
+        for seed in range(24):
+            n = 3 + seed % 6
+            a = spd(n, 200 + seed, spread=10.0 ** (seed % 5))
+            dense = DenseOperator(a)
+            if seed % 4 == 3:
+                a = [
+                    [(-1.0) ** i if i == j else 0.0 for j in range(n)] for i in range(n)
+                ]
+                dense = DenseOperator(a)
+            op = CallbackOperator((n, n), dense.matvec, dense.rmatvec)
+            b = [0.0] * n if seed == 5 else [1.0 + i for i in range(n)]
+            kwargs = [
+                {},
+                {"tolerance": 1e-15, "verify_residual": True},
+                {"max_iterations": 2},
+                {"initial": [1.0] * n},
+            ][seed % 4]
+            traces = ([], [])
+            record_old = recorder(traces[0])
+            record_new = recorder(traces[1])
+            old = base.conjugate_gradient(
+                op,
+                b,
+                callback=record_old,
+                **kwargs,
+            )
+            new = conjugate_gradient(
+                op,
+                b,
+                callback=record_new,
+                **kwargs,
+            )
+            self.assertEqual(repr(traces[0]), repr(traces[1]))
+            for field in dataclasses.fields(old):
+                self.assertEqual(
+                    repr(getattr(old, field.name)), repr(getattr(new, field.name))
+                )
+            self.assertEqual(type(new).__name__, "KrylovResult")
+            reasons.add(new.stop_reason)
+        diag = conjugate_gradient(DiagonalOperator([1.0, 2.0]), [1.0, 1.0])
+        old_diag = base.conjugate_gradient(DiagonalOperator([1.0, 2.0]), [1.0, 1.0])
+        self.assertEqual(repr(diag.solution), repr(old_diag.solution))
+        self.assertGreaterEqual(len(reasons), 4)
+
+
 class PreconditionedCGTests(unittest.TestCase):
     """Preconditioned CG against exact elimination and structure."""
 
@@ -178,7 +239,11 @@ class PreconditionedCGTests(unittest.TestCase):
         )
         pre = jacobi_preconditioner([a[i][i] for i in range(n)])
         fast = conjugate_gradient(
-            DenseOperator(a), b, tolerance=1e-10, max_iterations=2000, preconditioner=pre
+            DenseOperator(a),
+            b,
+            tolerance=1e-10,
+            max_iterations=2000,
+            preconditioner=pre,
         )
         self.assertTrue(plain.converged and fast.converged)
         self.assertLess(fast.iterations * 2, plain.iterations)
@@ -323,6 +388,68 @@ class PreconditionedCGTests(unittest.TestCase):
         self.assertTrue(result.converged)
         self.assertLessEqual(result.true_residual_norm, 1e-11 * math.sqrt(n))
 
+    def test_restart_and_stagnation_with_a_preconditioner(self):
+        """Check that a restart applies P to the true residual, and stagnation."""
+        n = 30
+        a = diagonal_plus_laplacian(n, 1.0e12)
+        b = [1.0] * n
+        pre = jacobi_preconditioner([a[i][i] for i in range(n)])
+        op = DenseOperator(a)
+        plain = conjugate_gradient(
+            op, b, tolerance=1e-15, preconditioner=pre, max_iterations=500
+        )
+        checked = conjugate_gradient(
+            op,
+            b,
+            tolerance=1e-15,
+            preconditioner=pre,
+            max_iterations=500,
+            verify_residual=True,
+        )
+        self.assertTrue(checked.converged)
+        # a restart applies P to the true residual in place of the usual
+        # application, so the count stays the iterations; the extra products
+        # with the operator are the confirmations
+        self.assertEqual(plain.preconditioner_applications, plain.iterations)
+        self.assertEqual(checked.preconditioner_applications, checked.iterations)
+        self.assertGreater(checked.counts.forward, plain.counts.forward)
+        self.assertLessEqual(checked.true_residual_norm, 1e-15 * math.sqrt(n) * 1.01)
+        stalled = conjugate_gradient(
+            op,
+            b,
+            tolerance=1e-17,
+            preconditioner=pre,
+            max_iterations=500,
+            verify_residual=True,
+        )
+        self.assertEqual(stalled.stop_reason, "stagnation")
+        self.assertFalse(stalled.converged)
+        self.assertEqual(stalled.preconditioner_applications, stalled.iterations)
+        # more confirmations than the one at the end: restarts happened
+        self.assertGreater(stalled.counts.forward, stalled.iterations + 4)
+
+    def test_application_count_at_a_preconditioner_breakdown(self):
+        """Check that the breaking application is counted (k + 1)."""
+        a = DenseOperator(spd(4, 1))
+        calls = []
+
+        def flip(vector):
+            calls.append(1)
+            sign = 1.0 if len(calls) == 1 else -1.0
+            return [sign * v for v in vector]
+
+        late = CallbackOperator((4, 4), flip, flip)
+        mid = conjugate_gradient(a, [1.0, 2.0, 3.0, 4.0], preconditioner=late)
+        self.assertEqual(mid.stop_reason, "preconditioner_breakdown")
+        self.assertEqual(mid.iterations, 1)
+        self.assertEqual(mid.preconditioner_applications, mid.iterations + 1)
+        first = conjugate_gradient(
+            a,
+            [1.0, 2.0, 3.0, 4.0],
+            preconditioner=ScaledOperator(IdentityOperator(4), -1.0),
+        )
+        self.assertEqual(first.preconditioner_applications, 1)
+
     def test_preconditioner_breakdown(self):
         """Check preconditioner breakdown."""
         a = DenseOperator(spd(4, 1))
@@ -445,6 +572,63 @@ class PreconditionerBuildTests(unittest.TestCase):
             block_jacobi_preconditioner([[[math.nan]]])
 
 
+def rotation(n, seed):
+    """Return an orthonormal basis (rows) by Gram-Schmidt on uniform draws."""
+    rng = random.Random(seed)
+    basis = []
+    for _ in range(n):
+        v = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+        for u in basis:
+            c = math.fsum(x * y for x, y in zip(v, u, strict=True))
+            v = [x - c * y for x, y in zip(v, u, strict=True)]
+        norm = math.sqrt(math.fsum(x * x for x in v))
+        basis.append([x / norm for x in v])
+    return basis
+
+
+def from_spectrum(eigenvalues, q):
+    """Return the symmetric matrix ``Q' diag(eig) Q`` for orthonormal rows ``Q``."""
+    n = len(eigenvalues)
+    a = [
+        [
+            math.fsum(q[k][i] * eigenvalues[k] * q[k][j] for k in range(n))
+            for j in range(n)
+        ]
+        for i in range(n)
+    ]
+    return [[0.5 * (a[i][j] + a[j][i]) for j in range(n)] for i in range(n)]
+
+
+def exact_krylov_minres_residuals(matrix, rhs, steps):
+    """Return the exact minimum residual norms over the Krylov spaces.
+
+    The least-squares problem ``min ||r_0 - A K_k c||`` on the power basis is
+    solved from the normal equations in ``Fraction`` arithmetic.
+    """
+    a = [[Fraction(v) for v in row] for row in matrix]
+    r0 = [Fraction(v) for v in rhs]
+    n = len(rhs)
+
+    def mv(v):
+        return [sum(a[i][j] * v[j] for j in range(n)) for i in range(n)]
+
+    krylov = [r0]
+    for _ in range(steps - 1):
+        krylov.append(mv(krylov[-1]))
+    images = [mv(v) for v in krylov]
+    out = []
+    for k in range(1, steps + 1):
+        gram = [
+            [sum(x * y for x, y in zip(ci, cj, strict=True)) for cj in images[:k]]
+            for ci in images[:k]
+        ]
+        h = [sum(x * y for x, y in zip(ci, r0, strict=True)) for ci in images[:k]]
+        c = exact_solve(gram, h)
+        res = [r0[i] - sum(c[t] * images[t][i] for t in range(k)) for i in range(n)]
+        out.append(math.sqrt(float(sum(v * v for v in res))))
+    return out
+
+
 def indefinite_tridiagonal(n):
     """Return a symmetric indefinite tridiagonal matrix with exact entries."""
     a = [[0.0] * n for _ in range(n)]
@@ -506,8 +690,10 @@ class MinresTests(unittest.TestCase):
         self.assertAlmostEqual(
             result.true_residual_norm, result.residual_norm, delta=1e-9
         )
-        # products: two for the probe, initial residual, one per iteration, final
-        self.assertEqual(result.counts.forward, result.iterations + 4)
+        # products: two for the probe, initial residual, one per iteration, the
+        # true-residual check when the recursive test fires, final
+        self.assertEqual(result.stop_reason, "residual_tolerance")
+        self.assertEqual(result.counts.forward, result.iterations + 5)
         self.assertTrue(math.isnan(result.normal_residual_norm))
         self.assertGreaterEqual(result.condition_estimate, 1.0)
 
@@ -540,7 +726,9 @@ class MinresTests(unittest.TestCase):
         self.assertEqual(zero.iterations, 0)
         one = minres(DenseOperator([[-4.0]]), [2.0])
         self.assertAlmostEqual(one.solution[0], -0.5, places=14)
-        self.assertEqual(one.counts.forward, 3)  # no probe for n = 1
+        self.assertEqual(
+            one.counts.forward, 4
+        )  # no probe for n = 1; residual, step, check, final
 
     def test_budget_callback_and_inconsistent_system(self):
         """Check budget callback and inconsistent system."""
@@ -584,6 +772,88 @@ class MinresTests(unittest.TestCase):
             minres(DiagonalOperator([1.0, 2.0]), [1.0, 2.0], raise_on_breakdown=1)
         with self.assertRaises(ValueError):
             minres(DiagonalOperator([1.0, 2.0]), [1.0, math.nan])
+
+
+class MinresHardCaseTests(unittest.TestCase):
+    """Ill-conditioned and singular cases: the stop reason must be honest."""
+
+    def test_iterates_match_the_exact_krylov_minimum(self):
+        """Check the recursive residual against exact minimum residuals."""
+        d = [3.0, -2.0, 0.5, -0.25, 8.0, -1.0, 1.5]
+        b = [1.0, 2.0, 3.0, 4.0, 5.0, -1.0, 0.5]
+        a = [[d[i] if i == j else 0.0 for j in range(7)] for i in range(7)]
+        result = minres(DenseOperator(a), b, tolerance=1e-13)
+        exact = exact_krylov_minres_residuals(a, b, 6)
+        for k, value in enumerate(exact, start=1):
+            self.assertAlmostEqual(
+                result.residual_history[k],
+                value,
+                delta=1e-10 * result.residual_history[0],
+            )
+
+    def test_a_converged_run_has_a_small_true_residual(self):
+        """Check that converged runs satisfy the true-residual bound."""
+        checked = 0
+        flagged = 0
+        for seed in range(6):
+            q = rotation(6, 50 + seed)
+            for e in (1e-8, 1e-11, 1e-12, 1e-13):
+                a = from_spectrum([2.0, -1.5, 1.0, -0.5, e, -e], q)
+                b = [1.0, 0.3, -0.2, 0.8, -1.0, 0.5]
+                bnorm = math.sqrt(math.fsum(v * v for v in b))
+                result = minres(DenseOperator(a), b, tolerance=1e-2)
+                if result.converged:
+                    checked += 1
+                    self.assertLessEqual(result.true_residual_norm, 10 * 1e-2 * bnorm)
+                if result.stop_reason == "true_residual_check":
+                    flagged += 1
+                    self.assertFalse(result.converged)
+                    self.assertLessEqual(result.residual_norm, 1e-2 * bnorm)
+                    self.assertGreater(result.true_residual_norm, 10 * 1e-2 * bnorm)
+        self.assertGreater(checked, 0)
+        self.assertGreater(flagged, 0)
+
+    def test_singular_consistent_is_solved(self):
+        """Check a rotated singular operator with a consistent right-hand side."""
+        q = rotation(5, 9)
+        a = from_spectrum([2.0, -1.0, 0.0, 0.5, -3.0], q)
+        coefficients = [1.0, 1.0, 0.0, 1.0, 1.0]
+        b = [math.fsum(q[k][i] * coefficients[k] for k in range(5)) for i in range(5)]
+        result = minres(DenseOperator(a), b, tolerance=1e-12)
+        self.assertTrue(result.converged)
+        self.assertLessEqual(result.true_residual_norm, 1e-10)
+
+    def test_singular_inconsistent_is_never_reported_converged(self):
+        """Check rotated singular operators with an inconsistent right-hand side."""
+        reasons = set()
+        for n in (6, 12):
+            for seed in range(4):
+                rng = random.Random(seed)
+                eig = [
+                    rng.choice([-1, 1]) * rng.uniform(0.5, 10.0) for _ in range(n - 1)
+                ]
+                q = rotation(n, 100 + seed)
+                a = from_spectrum(eig + [0.0], q)
+                b = [math.fsum(q[k][i] for k in range(n)) for i in range(n)]
+                result = minres(DenseOperator(a), b, tolerance=1e-12)
+                reasons.add(result.stop_reason)
+                self.assertFalse(result.converged, (n, seed))
+                self.assertIn(
+                    result.stop_reason,
+                    ("breakdown", "max_iterations", "true_residual_check"),
+                )
+                if result.stop_reason == "breakdown":
+                    # least-squares floor: the component of b along the null vector
+                    self.assertAlmostEqual(result.true_residual_norm, 1.0, delta=1e-6)
+        self.assertTrue(
+            reasons <= {"breakdown", "max_iterations", "true_residual_check"}
+        )
+
+    def test_exactly_diagonal_singular_system_breaks_down(self):
+        """Check the case the breakdown test is able to catch."""
+        result = minres(DiagonalOperator([1.0, 0.0]), [1.0, 1.0])
+        self.assertEqual(result.stop_reason, "breakdown")
+        self.assertAlmostEqual(result.true_residual_norm, 1.0, places=12)
 
 
 POINTS = [0.0, 0.3, 0.7, 1.1, 1.8, 2.0]
@@ -721,6 +991,95 @@ class FisherTraceTests(unittest.TestCase):
         self.assertGreater(est.preconditioner_applications, 0)
         # preconditioned solves of a diagonal system take one iteration each
         self.assertEqual(est.solver_iterations, est.solves)
+
+    def test_diagonal_covariance_is_exact_without_a_preconditioner(self):
+        """Check the exactness claim on the plain CG path."""
+        r = [2.0, 0.5, 4.0, 1.5]
+        d1 = [1.0, 0.25, -2.0, 0.5]
+        est = gaussian_fisher_trace_term(
+            DiagonalOperator(r),
+            [DiagonalOperator(d1)],
+            probes=5,
+            seed=3,
+            tolerance=1e-12,
+        )
+        exact = sum(Fraction(d1[a]) ** 2 / Fraction(r[a]) ** 2 for a in range(4))
+        self.assertAlmostEqual(est.trace_matrix[0][0], float(exact), delta=1e-10)
+        self.assertLess(est.standard_error[0][0], 1e-10)
+        self.assertEqual(est.preconditioner_applications, 0)
+
+    def test_commuting_pair_has_no_asymmetry_signal(self):
+        """Check that rounding noise in exactly symmetric pairs reads as zero."""
+        pts = [0.1 * i**1.3 for i in range(8)]
+        k = [[math.exp(-((x - y) ** 2) / (2 * 0.6**2)) for y in pts] for x in pts]
+        r = [
+            [2.0 * k[i][j] + (0.3 if i == j else 0.0) for j in range(8)]
+            for i in range(8)
+        ]
+        eye = [[float(i == j) for j in range(8)] for i in range(8)]
+        est = gaussian_fisher_trace_term(
+            DenseOperator(r),
+            [DenseOperator(k), DenseOperator(eye)],
+            probes=400,
+            seed=5,
+            tolerance=1e-12,
+        )
+        self.assertEqual(est.unconverged_solves, 0)
+        self.assertEqual(est.asymmetry_z, 0.0)
+        dense = dense_trace_matrix(r, [k, eye])
+        for i in range(2):
+            for j in range(2):
+                gap = abs(est.trace_matrix[i][j] - dense[i][j])
+                self.assertLessEqual(gap, 4.0 * est.standard_error[i][j])
+
+    def test_asymmetry_does_not_flag_unfinished_solves(self):
+        """Check the documented limit: the asymmetry is not a convergence guard."""
+        rng = random.Random(9)
+
+        def sym():
+            g = [[rng.uniform(-1, 1) for _ in range(7)] for _ in range(7)]
+            return [[0.5 * (g[i][j] + g[j][i]) for j in range(7)] for i in range(7)]
+
+        r = spd(7, 4)
+        derivatives = [sym(), sym()]
+        dense = dense_trace_matrix(r, derivatives)
+        est = gaussian_fisher_trace_term(
+            DenseOperator(r),
+            [DenseOperator(d) for d in derivatives],
+            probes=400,
+            seed=5,
+            tolerance=1e-12,
+            max_iterations=1,
+            require_converged=False,
+        )
+        self.assertEqual(est.unconverged_solves, est.solves)
+        worst = max(
+            abs(est.trace_matrix[i][j] - dense[i][j]) / est.standard_error[i][j]
+            for i in range(2)
+            for j in range(2)
+        )
+        self.assertGreater(worst, 10.0)
+        self.assertLess(est.asymmetry_z, 5.0)
+
+    def test_mean_derivative_length_is_checked_before_any_solve(self):
+        """Check that a wrong number of mean vectors fails before the probes run."""
+        from probstat.linalg import CountingOperator
+
+        r, derivatives = covariance_case()
+        counted = CountingOperator(DenseOperator(r))
+        with self.assertRaises(ValueError):
+            matrix_free_gaussian_fisher_information(
+                [[1.0] * 6], counted, [DenseOperator(d) for d in derivatives], probes=50
+            )
+        self.assertEqual(counted.counts.forward, 0)
+        with self.assertRaises(ValueError):
+            matrix_free_gaussian_fisher_information(
+                [[1.0] * 5, [1.0] * 5],
+                counted,
+                [DenseOperator(d) for d in derivatives],
+                probes=50,
+            )
+        self.assertEqual(counted.counts.forward, 0)
 
     def test_preconditioner_does_not_change_the_estimate(self):
         """Check preconditioner does not change the estimate."""

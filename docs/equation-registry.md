@@ -23404,7 +23404,10 @@ block-Jacobi choice is `P = blockdiag(B_1, ..., B_k)^-1` for diagonal blocks
   stopping test is on the recursive UNPRECONDITIONED residual `||r_k|| <= tol
   ||b||`, the same quantity as without a preconditioner; with `verify_residual`
   it is confirmed against `b - M x_k`. Applications of `P` are counted: one
-  before the loop and one per iteration that does not stop. For `M` diagonal
+  before the loop, then one at the end of every iteration not stopped by the
+  tolerance, the callback or a non-positive curvature (the application whose
+  `r'P r` is not positive counts, so a preconditioner breakdown in iteration
+  `k` has applied `P` `k + 1` times). For `M` diagonal
   with `P` Jacobi, and for `M` block diagonal with `P` block Jacobi, `P M = I`
   and one iteration solves the system.
 - Code: `linalg.conjugate_gradient`, `linalg.jacobi_preconditioner`,
@@ -23430,20 +23433,31 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
 `||r_k|| = |s_k| |phibar_(k-1)|` with `phibar_k = -s_k phibar_(k-1)`,
 `phibar_0 = beta_1`.
 
-- Domain: symmetric `A`, not necessarily definite; a singular `A` with a
-  consistent system is solved, an inconsistent one stops with `breakdown` when
-  `gamma_k <= 8 eps` times the largest scale met so far.
-- Meaning: `x_k` minimizes `||b - A x||` over `x_0 + K_k(A, r_0)`, the residual
-  norm never increases, and in exact arithmetic the solve ends after as many
-  steps as `A` has distinct eigenvalues (on the Krylov space of `r_0`); no
-  positivity of the curvature is needed, unlike [EQ-LINALG-KRY-004].
-  Symmetry is probed, not certified.
+- Domain: symmetric `A`, not necessarily definite. A singular `A` with a
+  consistent system is solved. For an inconsistent one the `breakdown` test
+  (`gamma_k <= 8 eps` times the largest scale met so far) fires only when the
+  rotation radius is almost exactly zero (an exactly diagonal singular
+  operator); a rotated operator, singular only to rounding, generally runs to
+  the iteration cap with a growing iterate (`converged = false`).
+- Meaning: in exact arithmetic `x_k` minimizes `||b - A x||` over
+  `x_0 + K_k(A, r_0)`, the recursive residual estimate `|phibar_k|` never
+  increases, and the solve ends after as many steps as `A` has distinct
+  eigenvalues (on the Krylov space of `r_0`); no positivity of the curvature
+  is needed, unlike [EQ-LINALG-KRY-004]. In floating point the iterate comes
+  from a short recurrence that can drift from the recursive residual on an
+  ill-conditioned indefinite `A`, and the true residual can then be far above
+  the estimate: when the recursive test fires, the true residual is computed
+  and compared with `10 tol ||b||`, else the stop reason is
+  `true_residual_check` (`converged = false`). Symmetry is probed, not
+  certified.
 - Code: `linalg.minres`, `linalg.check_operator_symmetry`.
-- Source: classical (Paige and Saunders), not read. The recurrences above were
-  derived here from the Lanczos relation and the Givens algebra (derivation in
-  ADR-0367) and checked against exact `Fraction` elimination; no published
-  listing was consulted or reproduced and no named method is claimed beyond
-  the Lanczos recurrence of [REF-LANCZOS-1950]. Experimental.
+- Source: derived here from the Lanczos recurrence of [REF-LANCZOS-1950] and
+  the Givens algebra (derivation in ADR-0367) and checked against exact
+  `Fraction` elimination. The name `minres` follows the property computed (the
+  minimum-residual iterate over the Krylov space). The published method of that
+  name (Paige and Saunders) was not read, no listing was consulted or
+  reproduced, and no equivalence of numerical behaviour with it is claimed.
+  Experimental.
 
 ### EQ-INV-LIN-001 — Weighted affine Tikhonov functional and its stacked form
 
@@ -35184,8 +35198,9 @@ and the variance term is `T / 2`.
   probes divided by `sqrt(s)` (EQ-LINALG-KRY-003). It is exact for diagonal `R`
   and `R_i`, where `R^-1 R_i R^-1 R_j` is diagonal and `z_a^2 = 1`.
   `T_ij = T_ji` by the cyclic property of the trace; the difference of the two
-  orderings has mean zero and is reported as a diagnostic of unfinished solves,
-  not as a test of derivative symmetry.
+  orderings has mean zero and is reported as a diagnostic only: it is not a test
+  of derivative symmetry and not a reliable flag of unfinished solves
+  (`require_converged` is the guard).
 - Code: `design.gaussian_fisher_trace_term`, `design.FisherTraceEstimate`,
   `design.matrix_free_gaussian_fisher_information`,
   `design.MatrixFreeGaussianFisher`.

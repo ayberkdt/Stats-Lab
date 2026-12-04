@@ -24,9 +24,12 @@ and the trace term of the Gaussian Fisher information
 
 No source was read for this change. Preconditioned CG, Jacobi and block-Jacobi
 are textbook material, recorded as classical and not read (EQ-LINALG-KRY-011).
-MINRES is classical (Paige and Saunders) and was not read: the recurrences below
-are derived here and are not a transcription of any listing, and no reference
-key is cited for the method (EQ-LINALG-KRY-012). The Fisher trace estimator is
+The published MINRES (Paige and Saunders) was not read: the recurrences below
+are derived here from the Lanczos recurrence and are not a transcription of any
+listing, no reference key is cited for the method, and no equivalence of
+numerical behaviour with the published method is claimed. The function keeps the
+name `minres` because it computes the minimum-residual iterate over the Krylov
+space (EQ-LINALG-KRY-012). The Fisher trace estimator is
 derived here (EQ-MEAS-DES-140).
 
 ## Decision
@@ -42,7 +45,12 @@ derived here (EQ-MEAS-DES-140).
    A non-positive or non-finite `r'P r` (before the loop or in an iteration)
    stops with the new reason `"preconditioner_breakdown"` (`converged = False`)
    or raises `ValueError` with `raise_on_breakdown`, like the curvature
-   breakdown. The applications of `P` are counted through a `CountingOperator`.
+   breakdown. The applications of `P` are counted through a `CountingOperator`:
+   one before the loop, then one at the end of every iteration not stopped by
+   the tolerance, the callback or a non-positive curvature; the application whose
+   `r'P r` is not positive counts, so a preconditioner breakdown in iteration `k`
+   has applied `P` `k + 1` times (a restart after `verify_residual` replaces the
+   usual application and adds none).
 2. **Where the count lives, and why not in `KrylovResult`.** A new field in
    `KrylovResult` changed the golden digest of
    `tests/test_hot_path_equivalence_wave5.py::GoldenTests::test_solver_workloads`
@@ -87,19 +95,34 @@ derived here (EQ-MEAS-DES-140).
    `W R = V` for the triangular factor `R` with columns `(eps, delta, gamma)`
    gives `w_k = (v_k - delta_k w_(k-1) - eps_k w_(k-2)) / gamma_k` and `x_k =
    x_(k-1) + phi_k w_k`; the residual norm is `|s_k| |phibar_(k-1)| =
-   |phibar_k|`, nonincreasing. It returns `KrylovResult` with `method =
+   |phibar_k|`, nonincreasing as an estimate (the true residual need not be). It
+   returns `KrylovResult` with `method =
    "minres"`; `normal_residual_norm` is `nan` (not tracked), the true residual
-   is recomputed once at the end (one counted product), and
-   `condition_estimate` is the ratio of the largest to the smallest `gamma`
-   (a lower bound for the condition number of the rotated triangle, not of
-   `A`). Stop reasons: `zero_rhs`, `exact`, `residual_tolerance`, `callback`,
+   is computed when the recursive test fires and once at the end (counted
+   products), and `condition_estimate` is the ratio of the largest to the
+   smallest `gamma`: in exact arithmetic a lower bound for the condition number
+   of `T_(k+1,k)`, whose singular values lie in the spectrum range of `A`, hence
+   also for `cond(A)`; in floating point an estimate. Stop reasons: `zero_rhs`,
+   `exact`, `residual_tolerance`, `true_residual_check`, `callback`,
    `breakdown`, `max_iterations`. `breakdown` is declared when `gamma_k` is at
    most `8 eps` times the largest scale met so far (a first version tested for
    an exactly zero radius; for `diag(1, 0)` with `b = (1, 1)` the radius in the
    second step was about `1e-16`, not zero, and the iterate grew to `4e15`
    before the budget ended; the relative test stops before that step and
    returns the least-squares iterate of the previous step, whose true residual
-   is 1 as the closed form requires). Refusal of a nonsymmetric operator: the
+   is 1 as the closed form requires). A review showed that this test catches
+   only an almost exactly vanishing radius: for an operator that is singular
+   only to rounding (a rotated `diag(eig, 0)`, 16 cases) 2 ended in `breakdown`
+   and 14 ran to the cap with iterates of norm up to `2e16`, and raising the
+   threshold to `1e4 eps` caught 9 of 16. The documents now say so. Convergence
+   is no longer taken from the recursive residual alone (review defect D1): the
+   stop on `|phibar_k| <= tol ||b||` is confirmed by the true residual
+   (`10 tol ||b||`, one extra counted product), otherwise the stop reason is
+   `"true_residual_check"` and `converged` is false. On an indefinite operator
+   with eigenvalues `2, -1.5, 1, -0.5, 1e-13, -1e-13` the recursive residual was
+   `1.5e-3 ||b||` while the true one was `2.4e4 ||b||` (the iterate is formed by
+   the short recurrence of directions; the repair, a stored basis or a dense
+   least-squares solve per step, is not matrix free and was not made). Refusal of a nonsymmetric operator: the
    public `linalg.check_operator_symmetry(operator, *, tolerance=1e-8,
    seed=0)` draws two pseudo-random vectors `u`, `w` and refuses when
    `|u'Aw - w'Au| > tol (||u|| ||Aw|| + ||w|| ||Au||)`; it costs two counted
@@ -120,7 +143,15 @@ derived here (EQ-MEAS-DES-140).
    cyclic property of the trace; both orderings come from the same solves and
    are averaged (so the returned matrix is symmetric exactly), and the
    difference of the two orderings is reported (`asymmetry`, `asymmetry_z`) as
-   a diagnostic. It does NOT detect a nonsymmetric derivative operator: the two
+   a diagnostic only. It is not a guard for unfinished solves either: with
+   `max_iterations=1` on a random SPD 7 by 7 case all 1200 solves were
+   unconverged and the estimate was 45 standard errors from the dense value
+   while `asymmetry_z` was 3.5 (`require_converged` and `unconverged_solves` are
+   the guard). A mean gap below `max(1000 eps, 10 tolerance)` times the mean
+   `|a_ij| + |a_ji|` is read as zero, because for commuting `R^-1 R_i` and
+   `R^-1 R_j` (for example the variance and nugget derivatives) both orderings
+   are equal in exact arithmetic and the ratio of two rounding quantities had
+   given 4.04 and 9.6 in review and test runs. It does NOT detect a nonsymmetric derivative operator: the two
    orderings have the same expectation also then, as a trace argument and a
    probe run showed (a first version of the test expected a large `asymmetry_z`
    for a nonsymmetric `R_j` and got 0.67). Symmetry of `R` and of every `R_i`
@@ -169,8 +200,7 @@ derived here (EQ-MEAS-DES-140).
 
 ## Verification evidence
 
-All commands from the worktree `D:/Probability-and-Statistics-Library/.claude/worktrees/eng-e27`
-with `PYTHONPATH="src;tests"`.
+All commands from the repository root with `PYTHONPATH="src;tests"`.
 
 - Bit identity of the default call. `tests/krylov_cg_base_snapshot.py` holds
   `conjugate_gradient`, `KrylovResult`, `_finish` and the helpers copied from
@@ -205,8 +235,8 @@ with `PYTHONPATH="src;tests"`.
   bit for bit, and the diagonal case exact to 1e-12 (every probe gives the same
   value, because `R^-1 R_i R^-1 R_j` is diagonal and `z_a^2 = 1`).
 - `python -m pytest tests/test_preconditioned_solves.py -q -p no:cacheprovider`:
-  31 passed. Under Python 3.11.15 (`python.exe -m unittest test_preconditioned_solves`):
-  31 tests OK. Ruff and mypy on the new and edited source files: clean.
+  43 passed (31 in the first commit). Under Python 3.11.15 (`python.exe -m unittest test_preconditioned_solves`):
+  43 tests OK. Ruff and mypy on the new and edited source files: clean.
 - Contract tests: `tests/test_documentation_contract.py`, `tests/test_architecture.py`,
   `tests/test_stability.py`, `tests/test_api_reference.py` (after
   `tools/generate_api_reference.py`) and `tests/test_release_evidence.py` (after
@@ -220,3 +250,32 @@ algebra in step 4 and checked against exact elimination; the first version of th
 breakdown test and the first version of the asymmetry test were wrong and were
 corrected as described in steps 4 and 5. No published listing of MINRES was
 consulted, and none is reproduced.
+
+## Review fixes
+
+A review of the first commit (accept with fixes) led to a second commit:
+
+- D1: `minres` confirms a recursive stop against the true residual
+  (`"true_residual_check"`, not converged); tests on rotated near-singular
+  operators with eigenvalues `+-1e-8` to `+-1e-13` (6 seeds each) require that
+  every converged run has a true residual within `10 tol ||b||` and that the guard
+  fires at least once.
+- D2: every statement that a singular inconsistent system stops with
+  `breakdown` was corrected (module and function docstrings, EQ-LINALG-KRY-012,
+  this ADR, the guide). The tests require that such runs are never reported
+  converged and that a breakdown, when it happens, has the least-squares residual.
+- D3: the local path was removed from this ADR.
+- D4 and U2: see step 5; tests: commuting pair (variance and nugget, 400 probes)
+  gives `asymmetry_z == 0.0`, and the unfinished-solves case shows the diagnostic
+  is not a guard.
+- D5: `matrix_free_gaussian_fisher_information` checks the mean vectors before
+  any solve (test with a counting operator: zero products).
+- U1, U3, U5, U6, U7 and U4: wording corrected as stated above and in the
+  records.
+- T1 to T6: an exact Krylov minimum-residual oracle (power basis in `Fraction`
+  arithmetic) for the recursive residual history, the hard MINRES cases, bit
+  identity on `CallbackOperator` and `DiagonalOperator` with a callback and
+  several stop reasons, plain-CG exactness for diagonal `R`, restart and
+  stagnation with a preconditioner, and the application count at a breakdown.
+- D6 stays an integration item (registration of `linalg.minres` and
+  `linalg.preconditioners` as experimental).

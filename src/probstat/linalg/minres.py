@@ -4,13 +4,31 @@
 a symmetric ``A`` by the Lanczos tridiagonalization and a QR factorization of
 the tridiagonal matrix by plane rotations [EQ-LINALG-KRY-012]. It needs only
 ``matvec`` and works when ``A`` is indefinite, where conjugate gradients may
-break down. The residual norm decreases monotonically.
+break down. The recursive residual ESTIMATE decreases monotonically; the
+true residual need not (see the pitfall below).
 
-The method is classical (Paige and Saunders). It was NOT read for this
-module: the recurrences were derived from the Lanczos relation and the
-Givens algebra (the derivation is in ADR-0367), not copied from a listing,
-and no published code is reproduced. No reference key is cited for the
-method itself; the Lanczos recurrence is cited for the tridiagonalization.
+Provenance: the recurrences were derived here from the Lanczos relation and
+the Givens algebra (the derivation is in ADR-0367), not copied from a listing,
+and no published code is reproduced. The name follows the property computed,
+the minimum-residual iterate over the Krylov space. The published method of
+that name (Paige and Saunders) was NOT read, so no equivalence of its
+numerical behaviour is claimed. The Lanczos recurrence is cited for the
+tridiagonalization.
+
+Common pitfalls:
+    - The iterate is formed by a short recurrence of directions. On a badly
+      conditioned indefinite operator it can drift far from the recursive
+      residual (for example eigenvalues ``2, -1.5, 1, -0.5, 1e-13, -1e-13``:
+      recursive residual 1.5e-3 ``||b||``, true residual 2.4e4 ``||b||``).
+      When the recursive test fires, the true residual is therefore computed
+      (one counted product) and compared with ``10 tol ||b||``; if it fails,
+      the stop reason is ``"true_residual_check"`` and ``converged`` is
+      false. The iterate is not repaired.
+    - A singular operator with an inconsistent right-hand side has no
+      reliable stopping signal: the breakdown test catches only a rotation
+      radius that is almost exactly zero (an exactly diagonal singular
+      operator); a rotated one (zero only to rounding) generally runs to the
+      iteration cap with a growing iterate, and ``converged`` is false.
 
 A symmetry probe refuses an operator that is visibly nonsymmetric: two
 deterministic pseudo-random vectors ``u`` and ``w`` give ``u'Aw`` and
@@ -45,6 +63,9 @@ from .krylov import (
     _setup,
 )
 from .operators import LinearOperator, require_operator
+
+_TRUE_SLACK = 10.0
+"""Allowed ratio of the true to the tolerated residual when the recursive test fires."""
 
 _SINGULAR = 8.0 * 2.220446049250313e-16
 """Relative size of the last rotation radius that counts as singular."""
@@ -122,20 +143,25 @@ def minres(
     V_k y_k`` minimizes ``||b - A x_k||``, equivalent to the least-squares
     problem ``min ||beta_1 e_1 - T_(k+1,k) y||`` solved by one new plane
     rotation per iteration [EQ-LINALG-KRY-012]. The recursive residual is
-    ``|s_k| |phibar_(k-1)|`` and decreases monotonically; the true residual
-    ``||b - A x_k||`` is recomputed once at the end (one counted product).
+    ``|s_k| |phibar_(k-1)|`` and, as an estimate, never increases; the true
+    residual ``||b - A x_k||`` is computed once more when the recursive test
+    fires and once at the end (counted products).
 
     Stop reasons: ``"zero_rhs"`` and ``"exact"`` (``r_0 = 0``),
-    ``"residual_tolerance"`` (``||r_k|| <= tol ||b||``), ``"callback"``,
-    ``"breakdown"`` (the radius of the last rotation is at most ``8 eps``
-    times the largest scale met so far: ``A`` is numerically singular on the
-    Krylov space and the system is inconsistent there, so the iterate would
-    grow without bound; the iterate before that step is returned, and it
-    raises with ``raise_on_breakdown``) and ``"max_iterations"`` (not converged).
+    ``"residual_tolerance"`` (the recursive ``||r_k|| <= tol ||b||`` AND the
+    true residual is at most ``10 tol ||b||``), ``"true_residual_check"`` (the
+    recursive test fired but the true residual is above that bound; not
+    converged), ``"callback"``, ``"breakdown"`` (the radius of the last
+    rotation is at most ``8 eps`` times the largest scale met so far; the
+    iterate before that step is returned; it raises with
+    ``raise_on_breakdown``; this catches only an almost exactly vanishing
+    radius, see the pitfalls) and ``"max_iterations"`` (not converged).
     ``normal_residual_norm`` is ``nan`` (it is not tracked) and
     ``condition_estimate`` is the ratio of the largest to the smallest
-    diagonal entry of the rotated triangle, a lower bound for the condition
-    number of the tridiagonal matrix, not of ``A``.
+    diagonal entry of the rotated triangle. In exact arithmetic it is a
+    lower bound for the condition number of the tridiagonal matrix
+    ``T_(k+1,k)``, whose singular values lie in the spectrum range of ``A``,
+    so also for ``cond(A)``; in floating point it is an estimate.
 
     Args:
         operator: Square symmetric operator ``A`` (symmetry is probed, see
@@ -263,6 +289,11 @@ def minres(
             break
         if rnorm <= tol * bnorm:
             reason = "residual_tolerance"
+            true_gap = _norm(
+                [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
+            )
+            if true_gap > _TRUE_SLACK * tol * bnorm:
+                reason = "true_residual_check"
             break
         # ``beta_next == 0`` (an invariant Krylov space) gives ``sin_new = 0``
         # and ``rnorm = 0``, so the test above has already stopped the loop.

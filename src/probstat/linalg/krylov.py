@@ -164,13 +164,15 @@ class KrylovResult:
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
             ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
             ``"preconditioner_breakdown"`` (conjugate gradients with a
-            preconditioner only), ``"stagnation"`` (conjugate gradients with
+            preconditioner only), ``"true_residual_check"`` (MINRES only: the
+            recursive residual met the tolerance but the true residual did
+            not), ``"stagnation"`` (conjugate gradients with
             ``verify_residual`` only) or ``"max_iterations"``.
         converged: ``True`` for the first five reasons (tolerance met or exact
             solution); ``False`` for ``"breakdown"``,
-            ``"preconditioner_breakdown"``, ``"stagnation"`` and
-            ``"max_iterations"``; ``True`` for ``"callback"`` (the caller's
-            rule decided).
+            ``"preconditioner_breakdown"``, ``"true_residual_check"``,
+            ``"stagnation"`` and ``"max_iterations"``; ``True`` for
+            ``"callback"`` (the caller's rule decided).
         residual_norm: Data residual ``||b - A x_k||`` (recursive estimate,
             except where ``true_residual_norm`` is reported).
         augmented_residual_norm: ``sqrt(||b - A x||^2 + damp^2 ||x||^2)``.
@@ -226,8 +228,12 @@ class PreconditionedKrylovResult(KrylovResult):
 
     Attributes:
         preconditioner_applications: Number of applications of the
-            preconditioner ``P`` (one before the loop and one per iteration
-            that does not stop the run).
+            preconditioner ``P``: one before the loop, then one at the end of
+            every iteration that is not stopped by the tolerance, the callback
+            or a non-positive curvature. The application whose product
+            ``r'P r`` is not positive counts (a run that ends with
+            ``"preconditioner_breakdown"`` in iteration ``k`` has applied
+            ``P`` ``k + 1`` times).
 
     References:
         [EQ-LINALG-KRY-011], [REF-HESTENES-STIEFEL-1952].
