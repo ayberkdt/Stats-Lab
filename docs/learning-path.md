@@ -38,9 +38,10 @@ requirements point only backwards, and that every named laboratory exists.
    toolset on one model.
 5. [Systems engineering](#track-e--systems-engineering) (E1-E6): reliability,
    Markov and semi-Markov models, risk and cost, mission assessment.
-6. [Computation](#track-c--computation) (C1-C6): multilevel and Stein Monte
+6. [Computation](#track-c--computation) (C1-C8): multilevel and Stein Monte
    Carlo, gradient-based MCMC, probabilistic programming, generative models,
-   score-based diffusion, and developing and certifying a new method.
+   score-based diffusion, developing and certifying a new method, engineering
+   infrastructure, and mathematical infrastructure.
 
 ## Track M — Mathematical prerequisites
 
@@ -1031,6 +1032,24 @@ release evidence.
 - Requires: C6, C1
 - Lab: none; numbers asserted in [`tests/test_engineering_acceptance_fixtures.py`](../tests/test_engineering_acceptance_fixtures.py)
 - Decision record: [ADR-0342](adr/ADR-0342-independent-acceptance-fixture-harness-for-existing-capabilities.md)
+
+### C8 — Mathematical infrastructure: sparse systems, Krylov solvers, optimization and robust design
+
+[Mathematical infrastructure](foundations/mathematical-infrastructure.md):
+sparse matrices that are operators, restarted and flexible GMRES with a true
+residual and exact operator counts, preconditioned MINRES with a normwise
+backward error, KKT systems and the equality-constrained quadratic program with
+inertia and certificates, limited-memory BFGS and a projected method for boxes
+with a KKT report, a matrix-free Levenberg-Marquardt method from Jacobian
+products, manifolds with Riemannian steepest descent and conjugate gradients,
+stochastic gradient descent and sample-average approximation with reproducible
+scenario batches, CVaR as an optimization form with L1 and Kullback-Leibler
+ambiguity sets, robust counterparts with the zero-failure sample size, and
+variable scaling with the independent fixtures that check them.
+
+- Requires: C7, U18
+- Lab: none; numbers asserted in [`tests/test_math_infra_contracts.py`](../tests/test_math_infra_contracts.py)
+- Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md)
 
 ## Status
 

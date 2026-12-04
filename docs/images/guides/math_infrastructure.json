@@ -1,0 +1,13 @@
+{
+  "math-infrastructure-gmres-restart": {
+    "guide": "mathematical-infrastructure",
+    "alt": "Relative residual of restarted GMRES against operator products on a logarithmic axis, for restart lengths 5, 10, 20 and the full length on one nonsymmetric convection-diffusion matrix",
+    "facts": {
+      "restart_5": "184",
+      "restart_10": "210",
+      "restart_20": "315",
+      "restart_100": "102",
+      "size": "100"
+    }
+  }
+}

@@ -2940,6 +2940,130 @@ the mathematics re-derived.
   progress ledger `docs/research/engineering-infrastructure-progress.md` and
   the baseline record `docs/research/engineering-baseline.json`.
 
+### Added (mathematical infrastructure, ADR-0383 to ADR-0393)
+
+- **Sparse storage** (`probstat.linalg.sparse`, experimental, ADR-0383):
+  immutable `CSRMatrix` and `CSCMatrix` that are `LinearOperator` objects
+  accepted by the existing solvers, a `COOBuilder` and `from_triplets` (stable
+  counting sort, duplicates summed in input order, explicit-zero policy,
+  nonfinite refusal), an `O(nnz + m + n)` transpose, `diagonal`, row and column
+  norms, scaling, explicit `shift_diagonal`, `submatrix`, a symmetry report
+  without a dense matrix, a size-limited `to_dense`, `sparse_add` and
+  `sparse_kron`, and the assemblies `sparse_poisson_1d`, `sparse_poisson_2d` and
+  `assemble_bar_stiffness` (a free-free bar reports its rigid modes instead of
+  being shifted). Equation records EQ-LINALG-SPARSE-001 to 004.
+- **Restarted GMRES** (`linalg.gmres` and `GMRESResult`, experimental,
+  ADR-0384): GMRES(m) for general square systems by Arnoldi with modified
+  Gram-Schmidt (optional second pass) and Givens rotations, right
+  preconditioning, an optional flexible variant, a true residual recomputed at
+  every restart and at termination, a happy breakdown counted as success only
+  when the true residual meets the criterion, separate counts of restart cycles
+  and inner steps, and a `status` from the shared vocabulary. Fixtures MI-09 and
+  the nonsymmetric parts of MI-11 are tested against exact rational routes
+  (EQ-LINALG-GMRES-001).
+- **Preconditioned MINRES and backward error** (ADR-0385):
+  `linalg.minres(..., preconditioner=P)` runs MINRES in the `P`-inner product
+  for a symmetric positive-definite `P = M^-1` (stop reason
+  `preconditioner_breakdown` for a non-positive product, success only on the
+  true Euclidean residual); `linalg.normwise_backward_error` with
+  `BackwardErrorEstimate` (`||b - A x|| / (||A|| ||x|| + ||b||)`, norm given or
+  estimated and labelled); `KrylovResult.status` and
+  `KrylovResult.stopped_by_callback`. The unpreconditioned `minres` is unchanged
+  bit for bit. `conjugate_gradient` was audited against fixtures MI-07 and MI-08
+  and not edited.
+- **KKT linear algebra and the equality-constrained QP** (ADR-0386):
+  `linalg.kkt` (experimental) with `symmetric_indefinite_factorization`
+  (`P A P' = L D L'` with 1x1 and 2x2 pivots of the Bunch-Kaufman type, with the
+  inertia), `solve_symmetric_indefinite` (refinement and normwise backward
+  error), `SaddlePointOperator` and `SchurComplementOperator`,
+  `analyze_equality_constraints` (rank, redundant consistent rows, a checked
+  certificate of inconsistency `A'y = 0`, `b'y != 0`) and
+  `solve_saddle_point_minres` (MINRES with an optional split preconditioner,
+  accepted by the unscaled residual); `optimization.qp` (experimental) with
+  `solve_equality_qp` (direct KKT, Schur-complement and null-space routes, the
+  second-order test with a certified descent direction, explicit reported
+  regularization, row scaling with the multipliers mapped back) and
+  `KKTResidual` / `kkt_residual`. Inequality QP and sparse factorizations are
+  not included.
+- **Limited-memory BFGS and a projected-gradient box method** (experimental,
+  ADR-0387): `optimization.minimize_lbfgs` (two-loop recursion, memory cap,
+  curvature skip or damping, the strong-Wolfe search of `minimize_bfgs`,
+  evaluation budget, `LBFGSResult`), `optimization.two_loop_direction`,
+  `optimization.minimize_box_projected` (projected Cauchy step, active/free
+  partition, feasible backtracking; not L-BFGS-B),
+  `optimization.projected_gradient_residual` and `optimization.box_kkt_report`
+  (bound sign conditions and signed multipliers). Equations EQ-OPT-LBFGS-001,
+  EQ-OPT-LBFGS-002 and EQ-OPT-BOX-002.
+- **Matrix-free Levenberg-Marquardt** (`optimization.operator_least_squares`,
+  experimental, ADR-0388): Levenberg-Marquardt for `1/2 ||r(x)||^2` from `jvp`
+  and `vjp` callbacks (or from one function through
+  `derivative_product_callbacks`), with the damped step solved by LSQR or LSMR
+  on `J D^-1`, gain-ratio damping updates, a per-attempt history and separate
+  counts of residual evaluations, JVP and VJP products; `jacobian_operator`
+  exposes the Jacobian as a `LinearOperator` for `adjoint_test`. Equation
+  records EQ-OPT-OLM-001 and EQ-OPT-OLM-002. Tests also pin the MI-14
+  trust-region subproblem (step +0.5, predicted reduction 5/8) with no change to
+  `steihaug_cg`.
+- **Manifolds and Riemannian first-order methods** (experimental, ADR-0389):
+  `probstat.optimization.manifolds` with the `Manifold`, `TransportManifold` and
+  `HessianManifold` protocols, `EuclideanSpace`, `Sphere`, `Stiefel` (embedded
+  metric, QR retraction with a positive `R` diagonal, rank loss refused),
+  `SpecialOrthogonal3` (Rodrigues exponential retraction), `ProductManifold`
+  (sum metric) and `check_retraction`; `probstat.optimization.riemannian` with
+  `riemannian_steepest_descent` and `riemannian_conjugate_gradient`
+  (Polak-Ribiere plus or Fletcher-Reeves, projection transport, descent reset,
+  Armijo backtracking along the retraction), `RiemannianResult`,
+  `check_gradient` and `riemannian_hessian_eigenvalues` for the second-order
+  check. Equation records EQ-OPT-RIEM-001 to EQ-OPT-RIEM-008.
+- **Stochastic gradient and sample-average approximation** (experimental,
+  ADR-0390): `optimization.sgd_minimize`, `PowerDecayStep`, `SGDResult` and
+  `box_gradient_mapping` (plain, momentum, projected and Polyak-Ruppert-averaged
+  SGD, an explicit status and no convergence claim); `ScenarioProvider`,
+  `ScenarioSet`, `Scenario`, `SampleAverageObjective`, `SampleFailureError`,
+  `solve_saa`, `replicated_saa`, `SAAResult`, `SAAValidationReport`,
+  `finite_sum_objective` and `streaming_objective` (scenario batches with
+  identifiers and seeds that do not depend on the worker count, a counted and
+  declared treatment of failed scenarios, fixed-batch SAA over `minimize_bfgs`
+  or `minimize_nelder_mead`, and replicated SAA with a holdout report). Equation
+  records EQ-OPT-SGD-001, EQ-OPT-SGD-002 and EQ-OPT-SAA-001 to EQ-OPT-SAA-003.
+- **CVaR optimization forms and finite-scenario ambiguity sets** (experimental,
+  ADR-0391): `probstat.risk.optimization` with the Rockafellar-Uryasev
+  representation of the discrete CVaR (interval of minimizers, fractional tail
+  masses, a subgradient with respect to the scenario losses, checked against
+  `conditional_value_at_risk`), a softplus-smoothed CVaR with its one-sided bias
+  bound `tau log 2 / (1 - alpha)`, and a mean-variance objective with its loss
+  gradient; `probstat.risk.dro` with the worst-case expectation over an L1
+  (total-variation) ball by greedy mass transfer and over a Kullback-Leibler
+  ball through the scalar dual, with the worst weights, a feasible primal value,
+  a dual bound and the limits. Equation records EQ-RISK-CVAROPT-001 to 003 and
+  EQ-RISK-DRO-001 and 002.
+- **Robust counterparts, scenario minimax and the zero-failure sample size**
+  (experimental, ADR-0392): `reliability.robust_affine_support`,
+  `robust_affine_constraint`, `EllipsoidalUncertainty`, `BoxUncertainty`,
+  `sampled_worst_case` and `minimize_scenario_maximum` (exact worst case of an
+  affine constraint over an ellipsoid or a box with the maximizing point, a
+  heuristic sampled search, and an epigraph finite-scenario minimax that is
+  local and never certified); `inference.zero_failure_sample_size(confidence,
+  violation_level)` through `log1p` (`n = 2995` for 0.95 and 1e-3);
+  `reliability.minimize_constrained(..., typical_scale=None)`, an optional
+  finite-difference scale for the inner solver (default unchanged).
+- **Variable scaling and the mathematical-infrastructure fixtures**
+  (ADR-0393): `numerics.VariableScaling` and `numerics.ConstraintScaling`
+  (experimental; conversion of points, gradients, Hessians, Jacobians,
+  constraint values and multipliers between physical and scaled variables,
+  [EQ-NUM-SCALE-001], [EQ-NUM-SCALE-002]); the standard-library oracle module
+  `tests/math_infra_oracles.py` with independent expected values for the
+  fixtures MI-01 to MI-58; contract tests of the existing operator and
+  derivative interfaces, with the helpers in `tests/linalg_helpers.py` (adjoint
+  probe, Taylor remainder scan, call counters, a guard against dense
+  materialization).
+- `docs/foundations/mathematical-infrastructure.md` (learning-path step C8)
+  with the figure `math-infrastructure-gmres-restart` (operator products of
+  restarted GMRES against the restart length), and the progress ledger
+  `docs/research/math-infrastructure-progress.md` with the requirement table,
+  the fixture table (58 fixtures: 35 `pass`, 2 `partial`, 21 `not implemented`),
+  a section per package and the findings in existing code.
+
 ### Fixed (engineering infrastructure)
 
 - `design.search_calibration_allocation` enumerated `floor(budget / cost)`
@@ -3066,6 +3190,30 @@ the mathematics re-derived.
   vertical tab, a form feed and U+001C to U+001E, which JSON does not allow
   unescaped inside a string (ADR-0381).
 
+### Fixed (mathematical infrastructure)
+
+- `inverse.benchmark_orbit.TwoBodyRangeModel` cached its linearization on the
+  point only, so after a change of `mu`, `stations`, `times` or
+  `steps_per_interval` at the same point, `jvp` and `vjp` returned the old
+  sensitivities while `value` followed the change. The cache key now holds the
+  point, `mu`, the stations, the times and the steps per interval; results for
+  unchanged inputs are bit-identical (ADR-0393).
+- `reliability.normal_linear_chance_margin` took `Phi^-1(1 - eps)`: for
+  `eps <= 2^-54` the call raised, up to about 1.7e-16 it returned
+  `Phi^-1(2^-53)`, and at `eps = 1e-15` the margin was off by about 1.25e-5
+  relative. It now uses `-Phi^-1(eps)` (ADR-0392).
+- `reliability.minimize_constrained` scaled the finite-difference steps of each
+  inner BFGS solve by the size of that solve's start, so an outer iterate near
+  zero collapsed the step, the inner solver stopped at once and the penalty grew
+  without bound. The new optional `typical_scale` is forwarded to the inner
+  solver; the default is unchanged, so a call without it can still collapse
+  (ADR-0392).
+- `optimization.trust_region._boundary_tau` overflowed in `b*b - 4*a*c` once the
+  product of the direction norm and the radius exceeded about 1e154, and the
+  next `steihaug_cg` call raised `radius must be finite`. A common power-of-two
+  rescaling above 1e50 repairs it; results below that are bit-identical
+  (ADR-0388).
+
 ### Changed (engineering infrastructure)
 
 - `uq.source_graph_covariance` builds the factor in one pass over the
@@ -3098,6 +3246,13 @@ the mathematics re-derived.
 - `tools/release_evidence.py`: the manifest has a new key `sbom`, and the
   command line takes `--wheel` and `--sdist`. `schema` stays 1; a consumer that
   rejects unknown keys needs an update (ADR-0382).
+
+### Changed (mathematical infrastructure)
+
+- `reliability.normal_linear_chance_margin` computes the margin as
+  `-Phi^-1(eps)` instead of `Phi^-1(1 - eps)`. The value is the same
+  mathematically, and for ordinary `eps` the output changes by at most about
+  9e-14 absolute, in the last digits (ADR-0392).
 
 ### Changed
 
