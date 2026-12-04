@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -138,6 +139,28 @@ class PreparedBatch:
     dataset: dict[str, Any]
 
 
+def _describe(error: Exception) -> str:
+    """Return a message for a reading error that holds no local path.
+
+    An operating-system error carries the absolute file name in its text, and
+    that text would enter the hash-chained campaign record, so only its type
+    is kept. Other errors name files by their published relative path.
+
+    Args:
+        error: The exception caught while verifying or reading.
+
+    Returns:
+        The exception type for an ``OSError``, otherwise its message.
+
+    References:
+        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(error, OSError):
+        return f"{type(error).__name__} while accessing the raw files"
+    return str(error)
+
+
 def _check_label(manifest: object) -> str:
     """Return the label of a manifest, refusing a missing or unknown one.
 
@@ -223,6 +246,14 @@ def _check_columns(
     for name in ("reference", "indication"):
         if columns[name].dtype == "text":
             raise ManifestIngestError(f"schema: column {name!r} must be numeric")
+    for name in ("reference", "indication"):
+        extra = [tok for tok in columns[name].missing_tokens if tok != ""]
+        if extra:
+            raise ManifestIngestError(
+                f"schema: column {name!r} declares the missing-value tokens "
+                f"{extra}; the indication reader knows only an empty cell, so "
+                "such a token would be read as a number"
+            )
     if columns["unit"].dtype != "text":
         raise ManifestIngestError("schema: column 'unit' must be text")
     for name, wanted in (("indication", unit), ("reference", reference_unit)):
@@ -301,6 +332,69 @@ def _check_splits(
     return counts, reproduced
 
 
+def build_dataset_record(
+    manifest: DatasetManifest,
+    table: IngestTable,
+    raw: bytes,
+    fmt: CsvFormat,
+    *,
+    campaign_config_sha256: str,
+    plan_id: str,
+    schema: Sequence[str],
+) -> dict[str, Any]:
+    """Return the dataset record that is derived from a manifest and its file.
+
+    Every field is a function of the manifest, the bytes, the text format and
+    the plan, so it can be recomputed when a saved record is resumed.
+
+    Args:
+        manifest: The dataset manifest.
+        table: The table read from ``raw`` with ``fmt``.
+        raw: The bytes that were hashed and parsed.
+        fmt: The text format.
+        campaign_config_sha256: Configuration hash of the campaign.
+        plan_id: Plan the data belong to.
+        schema: Columns the campaign requires.
+
+    Returns:
+        The record, without the ``expected_digest_pinned`` flag.
+
+    Raises:
+        ManifestIngestError: If a declared split leaks a unit or does not
+            cover the data.
+
+    References:
+        [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005], [EQ-MEAS-OBS-006]. No
+        mathematical equation is evaluated.
+
+    """
+    counts, reproduced = _check_splits(manifest, table)
+    config = {
+        "stage": "campaign_ingest",
+        "campaign_config_sha256": campaign_config_sha256,
+        "plan_id": plan_id,
+        "schema": list(schema),
+    }
+    record = {
+        "manifest": manifest.as_dict(),
+        "manifest_digest": manifest.digest(),
+        "label": manifest.label,
+        "file_path": table.file_path,
+        "file_sha256": hashlib.sha256(raw).hexdigest(),
+        "file_size": len(raw),
+        "csv_format": fmt.as_dict(),
+        "table_digest": table.content_digest(),
+        "n_rows": len(table.rows),
+        "split_row_counts": counts,
+        "split_reproduced": reproduced,
+        "transformations": [t.as_dict() for t in manifest.transformations],
+        "derived_cache_key": derived_cache_key(
+            manifest, config, parse_format=fmt.as_dict()
+        ),
+    }
+    return json.loads(json.dumps(record, allow_nan=False))  # type: ignore[no-any-return]
+
+
 def prepare_manifest_batch(
     manifest: DatasetManifest,
     root: str | Path,
@@ -315,15 +409,20 @@ def prepare_manifest_batch(
     unit: str,
     reference_unit: str,
     synthetic: bool,
+    seed_label: str = "",
 ) -> PreparedBatch:
     """Check a manifest and its file and return the raw text and a record.
 
-    The order is: label, expected digest, text format, declared columns and
-    units, the verification of every raw file of the manifest, one verified
-    read of the bytes, the read through
-    :func:`~probstat.measurement.read_dataset_csv` (a second verified read, so
-    a file changed after verification is refused), the unit cells and the
-    splits.
+    The manifest is first rebuilt with ``DatasetManifest.from_json(
+    manifest.to_json())``, so every invariant of a stored manifest holds for
+    the object that is ingested and a manifest changed after construction is
+    judged exactly as a resumed record is. The order is then: label, expected
+    digest, text format, declared columns and units, the verification of
+    every raw file of the manifest, one verified read of the bytes, the read
+    through :func:`~probstat.measurement.read_dataset_csv` (a second verified
+    read, so a file changed after verification is refused), the unit cells
+    and the splits. Error messages name files by their published relative
+    path and never by an absolute path.
 
     Args:
         manifest: The dataset manifest.
@@ -342,6 +441,8 @@ def prepare_manifest_batch(
         unit: Campaign indication unit; empty skips the comparison.
         reference_unit: Campaign reference unit; empty skips the comparison.
         synthetic: Whether the campaign is declared synthetic.
+        seed_label: Seed label of generated data; a non-empty label is
+            refused for a real or reference dataset.
 
     Returns:
         The raw text and the dataset record.
@@ -354,11 +455,21 @@ def prepare_manifest_batch(
         mathematical equation is evaluated.
 
     """
-    label = _check_label(manifest)
+    _check_label(manifest)
+    try:
+        manifest = DatasetManifest.from_json(manifest.to_json())
+    except (ValueError, TypeError) as error:
+        raise ManifestIngestError(f"manifest: {error}") from None
+    label = manifest.label
     if synthetic and label in ("real_data", "reference_product"):
         raise ManifestIngestError(
             f"label: the campaign is declared synthetic, so a {label} dataset "
             "is refused"
+        )
+    if seed_label and label in ("real_data", "reference_product"):
+        raise ManifestIngestError(
+            f"label: a seed label marks generated data, so a {label} dataset "
+            "cannot carry one"
         )
     if expected_digest is not None and manifest.digest() != expected_digest:
         raise ManifestIngestError(
@@ -370,12 +481,12 @@ def prepare_manifest_batch(
     bounds = limits or ResourceLimits()
     try:
         manifest.verify(root)
-    except ValueError as error:
-        raise ManifestIngestError(f"verification: {error}") from None
+    except (ValueError, OSError) as error:
+        raise ManifestIngestError(f"verification: {_describe(error)}") from None
     try:
         raw = manifest.read_verified(root, path, limits=bounds)
     except (ValueError, OSError) as error:
-        raise ManifestIngestError(f"read: {error}") from None
+        raise ManifestIngestError(f"read: {_describe(error)}") from None
     try:
         table = read_dataset_csv(
             manifest,
@@ -387,37 +498,22 @@ def prepare_manifest_batch(
             on_duplicate="refuse",
         )
     except (ValueError, OSError) as error:
-        raise ManifestIngestError(f"read: {error}") from None
-    digest = hashlib.sha256(raw).hexdigest()
+        raise ManifestIngestError(f"read: {_describe(error)}") from None
     _check_row_units(table, manifest)
-    counts, reproduced = _check_splits(manifest, table)
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as error:
         raise ManifestIngestError(f"read: {error}") from None
-    config = {
-        "stage": "campaign_ingest",
-        "campaign_config_sha256": campaign_config_sha256,
-        "plan_id": plan_id,
-        "schema": list(schema),
-    }
-    dataset = {
-        "manifest": manifest.as_dict(),
-        "manifest_digest": manifest.digest(),
-        "label": label,
-        "file_path": table.file_path,
-        "file_sha256": digest,
-        "file_size": len(raw),
-        "csv_format": fmt.as_dict(),
-        "table_digest": table.content_digest(),
-        "n_rows": len(table.rows),
-        "split_row_counts": counts,
-        "split_reproduced": reproduced,
-        "transformations": [t.as_dict() for t in manifest.transformations],
-        "derived_cache_key": derived_cache_key(
-            manifest, config, parse_format=fmt.as_dict()
-        ),
-    }
+    dataset = build_dataset_record(
+        manifest,
+        table,
+        raw,
+        fmt,
+        campaign_config_sha256=campaign_config_sha256,
+        plan_id=plan_id,
+        schema=schema,
+    )
+    dataset["expected_digest_pinned"] = expected_digest is not None
     return PreparedBatch(text, dataset)
 
 
@@ -442,15 +538,74 @@ def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
     return DatasetManifest.from_json(canonical_json(document))
 
 
-def check_dataset_record(payload: Mapping[str, Any]) -> None:
+def _table_from_text(
+    manifest: DatasetManifest, path: str, raw: bytes, fmt: CsvFormat
+) -> IngestTable:
+    """Read stored bytes through the manifest reader, as at ingestion.
+
+    The bytes are written under a temporary directory at the manifest path
+    and read with :func:`~probstat.measurement.read_dataset_csv`, so the same
+    reader that checked the file checks the stored text.
+
+    Args:
+        manifest: The rebuilt manifest.
+        path: Relative path of the ingested file.
+        raw: The stored bytes.
+        fmt: The stored text format.
+
+    Returns:
+        The table.
+
+    Raises:
+        ValueError: If the path is not a file of the manifest, the bytes do
+            not match its hash, or the file does not read.
+
+    References:
+        [EQ-MEAS-OBS-005], [EQ-MEAS-QC-008]. No mathematical equation is
+        evaluated.
+
+    """
+    if path not in {f.path for f in manifest.files}:
+        raise ValueError("the stored file path is not a file of the manifest")
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+            return read_dataset_csv(
+                manifest,
+                directory,
+                path,
+                format=fmt,
+                on_invalid="refuse",
+                on_duplicate="refuse",
+            )
+    except OSError as error:
+        raise ValueError(_describe(error)) from None
+
+
+def check_dataset_record(
+    payload: Mapping[str, Any], *, config_sha256: str, synthetic: bool
+) -> None:
     """Check that an ingest payload agrees with its dataset record.
 
     The label must be registered and equal the manifest's, the manifest must
     rebuild to the stored digest, the file entry must name the stored hash,
-    and the stored raw text must have that hash.
+    and the stored raw text must have that hash. Then every other field is
+    derived again from the manifest, the stored text, the campaign
+    configuration hash, the plan and the schema, and must equal the stored
+    value: file size, text format, table digest, row count, split row counts,
+    whether each split is reproduced from its seed, transformation steps and
+    derived-cache key. The flag ``expected_digest_pinned`` cannot be derived
+    and is only required to be a boolean. A record that was edited into a
+    different but consistent whole (a manifest rewritten with its digest
+    recomputed and the chain re-hashed) passes: the record is checked for
+    self-consistency, not authenticated.
 
     Args:
         payload: Payload of an ``ingest`` event that holds ``dataset``.
+        config_sha256: Configuration hash of the resumed campaign.
+        synthetic: Whether the campaign is declared synthetic.
 
     Raises:
         ValueError: If any of these checks fails.
@@ -467,28 +622,62 @@ def check_dataset_record(payload: Mapping[str, Any]) -> None:
     manifest = manifest_from_record(dataset)
     if manifest.label != label:
         raise ValueError("the dataset label differs from its manifest")
+    if label in ("real_data", "reference_product") and (
+        synthetic or payload.get("seed_label")
+    ):
+        raise ValueError(f"a {label} dataset cannot be synthetic or carry a seed")
+    if not isinstance(dataset["expected_digest_pinned"], bool):
+        raise ValueError("expected_digest_pinned must be true or false")
     entries = {f.path: f.sha256 for f in manifest.files}
     if entries.get(dataset["file_path"]) != dataset["file_sha256"]:
         raise ValueError("the file hash is not the one the manifest lists")
-    if (
-        hashlib.sha256(payload["raw_csv"].encode("utf-8")).hexdigest()
-        != (dataset["file_sha256"])
-    ):
+    raw = payload["raw_csv"].encode("utf-8")
+    if hashlib.sha256(raw).hexdigest() != dataset["file_sha256"]:
         raise ValueError("the stored raw text does not match the manifest hash")
+    stored = dataset["csv_format"]
+    fmt = CsvFormat(
+        delimiter=stored["delimiter"],
+        decimal=stored["decimal"],
+        units_row=stored["units_row"],
+        id_column=stored["id_column"],
+        key_columns=tuple(stored["key_columns"]),
+    )
+    try:
+        _check_format(fmt)
+        table = _table_from_text(manifest, dataset["file_path"], raw, fmt)
+        again = build_dataset_record(
+            manifest,
+            table,
+            raw,
+            fmt,
+            campaign_config_sha256=config_sha256,
+            plan_id=payload["plan_id"],
+            schema=payload["schema"],
+        )
+    except ManifestIngestError as error:
+        raise ValueError(str(error)) from None
+    again["expected_digest_pinned"] = dataset["expected_digest_pinned"]
+    differ = sorted(k for k in {*again, *dataset} if again.get(k) != dataset.get(k))
+    if differ:
+        raise ValueError(f"fields differ from their re-derivation: {differ}")
 
 
 def _split_report(
-    manifest: DatasetManifest, dataset: Mapping[str, Any]
+    manifest: DatasetManifest,
+    dataset: Mapping[str, Any],
+    batches: Sequence[Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
     """Return the split declarations of a manifest for the report.
 
     Args:
         manifest: The rebuilt manifest.
-        dataset: The dataset record of one batch of that manifest.
+        dataset: The dataset record of one batch of that manifest (the
+            reproduction flags depend on the manifest only).
+        batches: Every batch ingested from that manifest.
 
     Returns:
-        One entry per split: declaration, digest and the row counts of the
-        batch.
+        One entry per split: declaration, digest, whether it is reproduced
+        from its seed and the row counts summed over all those batches.
 
     References:
         [EQ-MEAS-OBS-006]. No mathematical equation is evaluated.
@@ -496,12 +685,16 @@ def _split_report(
     """
     out = []
     for split in manifest.splits:
+        totals: dict[str, int] = {name: 0 for name, _ in split.parts}
+        for b in batches:
+            for part, n in b["split_row_counts"].get(split.split_id, {}).items():
+                totals[part] += n
         out.append(
             {
                 "declaration": split.as_dict(),
                 "digest": split.digest(),
                 "reproduced_from_seed": dataset["split_reproduced"][split.split_id],
-                "row_counts": dataset["split_row_counts"][split.split_id],
+                "row_counts": totals,
             }
         )
     return out
@@ -516,9 +709,6 @@ def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
     Returns:
         Batch summaries in ingestion order; ``label`` is ``"unlabelled"``
         for a batch that was ingested as raw text without a manifest.
-
-    Raises:
-        ValueError: If a dataset record is inconsistent.
 
     References:
         [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
@@ -537,9 +727,9 @@ def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
             "n_complete": p["n_complete"],
             "n_excluded": p["n_excluded"],
             "content_sha256": p["content_sha256"],
+            "seed_label": p.get("seed_label", ""),
         }
         if "dataset" in p:
-            check_dataset_record(p)
             d = p["dataset"]
             base |= {
                 "origin": "manifest",
@@ -550,6 +740,7 @@ def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
                 "derived_cache_key": d["derived_cache_key"],
                 "split_row_counts": d["split_row_counts"],
                 "csv_format": d["csv_format"],
+                "expected_digest_pinned": d["expected_digest_pinned"],
             }
         else:
             base |= {
@@ -561,6 +752,7 @@ def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
                 "derived_cache_key": None,
                 "split_row_counts": {},
                 "csv_format": None,
+                "expected_digest_pinned": None,
             }
         out.append(base)
     return out
@@ -617,10 +809,13 @@ def _datasets(
                 "quality_flags": dict(manifest.quality_flags),
                 "uncertainty_fields": dict(manifest.uncertainty_fields),
                 "transformations": [t.as_dict() for t in manifest.transformations],
-                "splits": _split_report(manifest, last),
+                "splits": _split_report(manifest, last, mine),
                 "batch_ids": [b["batch_id"] for b in mine],
                 "derived_cache_keys": {
                     b["batch_id"]: b["derived_cache_key"] for b in mine
+                },
+                "expected_digest_pinned": {
+                    b["batch_id"]: b["expected_digest_pinned"] for b in mine
                 },
             }
         )
@@ -652,6 +847,8 @@ def _real_data_claim(
     for b in batches:
         if b["label"] != "real_data":
             reasons.append(f"batch {b['batch_id']} is labelled {b['label']}")
+        if b.get("seed_label"):
+            reasons.append(f"batch {b['batch_id']} records a synthetic seed label")
     return {"allowed": not reasons, "reasons": reasons}
 
 
@@ -661,8 +858,10 @@ def campaign_data_report(
     """Build the data report of a campaign from its record.
 
     Only the campaign record is read (its events and configuration); no file
-    is opened. Every dataset record is checked again against its manifest
-    digest, label and file hash.
+    is opened. The dataset records are not checked here: they were checked
+    when the batch was ingested and are derived again from the stored
+    manifest and text when a saved record is resumed. The report states what
+    the record says; it cannot show that the record is authentic.
 
     Args:
         campaign: An :class:`~probstat.workflow.ExperimentCampaign`.
@@ -789,15 +988,16 @@ def campaign_data_report_markdown(report: Mapping[str, Any]) -> str:
         "",
         "## Batches",
         "",
-        "| Batch | Plan | Origin | Label | Records | File hash | Cache key |",
-        "|---|---|---|---|---:|---|---|",
+        "| Batch | Plan | Origin | Label | Records | File hash | Cache key | Pinned |",
+        "|---|---|---|---|---:|---|---|---|",
     ]
     for b in report["batches"]:
         file_hash = (b["file_sha256"] or "none")[:12]
         key = (b["derived_cache_key"] or "none").removeprefix("sha256:")[:12]
+        pinned = {True: "yes", False: "no", None: "n/a"}[b["expected_digest_pinned"]]
         lines.append(
             f"| {b['batch_id']} | {b['plan_id']} | {b['origin']} | {b['label']} | "
-            f"{b['n_records']} | `{file_hash}` | `{key}` |"
+            f"{b['n_records']} | `{file_hash}` | `{key}` | {pinned} |"
         )
     lines.append("")
     for d in report["datasets"]:
@@ -835,7 +1035,12 @@ def campaign_data_report_markdown(report: Mapping[str, Any]) -> str:
                 )
                 lines.append(
                     f"  - {decl['split_id']} by {decl['unit_column']}: {parts}; "
-                    f"digest `{sp['digest'][:19]}`."
+                    f"digest `{sp['digest'][:19]}`"
+                    + (
+                        "."
+                        if sp["reproduced_from_seed"]
+                        else "; not reproduced from its seed (hand-made)."
+                    )
                 )
         else:
             lines.append("- Splits: none declared.")

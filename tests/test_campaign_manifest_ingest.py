@@ -17,9 +17,12 @@ References:
 
 from __future__ import annotations
 
+import dataclasses
+import getpass
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import socket
 import subprocess
@@ -238,6 +241,79 @@ def make_manifest(
             )
         )
     return manifest
+
+
+def hand_split(*, swapped: bool = False) -> SplitDeclaration:
+    """Return a disjoint split by day that the planner did not make.
+
+    Args:
+        swapped: Exchange the two parts.
+
+    Returns:
+        The declaration with id ``hand``.
+
+    References:
+        [EQ-MEAS-OBS-006]. No equation is evaluated.
+
+    """
+    parts = (("train", ("d1", "d2")), ("test", ("d3", "d4")))
+    if swapped:
+        parts = (("train", parts[1][1]), ("test", parts[0][1]))
+    return SplitDeclaration(
+        "hand",
+        "independent_unit",
+        11,
+        "split",
+        (("train", 0.5), ("test", 0.5)),
+        parts,
+    )
+
+
+def leaked(value: object, private: list[str], names: tuple[str, ...] = ()) -> list[str]:
+    """Return strings of a nested value that hold a local path or user name.
+
+    Same rule as the leak check of the release-evidence tests: a Windows
+    drive path or a private text anywhere in a string, and a user or host
+    name only as a whole string, a path component or the side of an ``@``.
+
+    Args:
+        value: Nested JSON-like value (keys are scanned too).
+        private: Texts that must not occur, such as the data directory.
+        names: User or host names.
+
+    Returns:
+        The offending strings.
+
+    References:
+        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+
+    """
+    strings: list[str] = []
+
+    def walk(item: object) -> None:
+        """Collect every string of a nested value, keys included."""
+        if isinstance(item, str):
+            strings.append(item)
+        elif isinstance(item, dict):
+            for key, inner in item.items():
+                walk(key)
+                walk(inner)
+        elif isinstance(item, list | tuple):
+            for inner in item:
+                walk(inner)
+
+    walk(value)
+    drive = re.compile(r"[A-Za-z]:[\\/]")
+    patterns = [
+        re.compile(r"(?:^|[\\/@])" + re.escape(n) + r"(?:$|[\\/@])") for n in names if n
+    ]
+    return [
+        s
+        for s in strings
+        if drive.search(s)
+        or any(p and p in s for p in private)
+        or any(pat.search(s) for pat in patterns)
+    ]
 
 
 class Base(unittest.TestCase):
@@ -570,7 +646,6 @@ class RefusalTests(Base):
         with self.assertRaises(ValueError):
             SplitDeclaration.from_dict(leaky.as_dict())
         self.assert_refused(manifest.with_split(leaky), "in both")
-        self.assertIn("leaky", self.last_event().payload["reason"])
 
     def test_split_that_does_not_cover_the_data_is_refused(self) -> None:
         """A unit of the data that no part contains is refused."""
@@ -587,24 +662,24 @@ class RefusalTests(Base):
 
     def test_hand_edited_split_is_flagged_not_refused(self) -> None:
         """A disjoint split not made by the planner is stored as not reproduced."""
-        hand = SplitDeclaration(
-            "hand",
-            "independent_unit",
-            11,
-            "split",
-            (("train", 0.5), ("test", 0.5)),
-            (("train", ("d1", "d2")), ("test", ("d3", "d4"))),
-        )
-        manifest = self.manifest(split=False).with_split(hand)
-        reproduced = self.ingest(manifest)["dataset"]["split_reproduced"]["hand"]
-        again = plan_unit_split(
+        manifest = self.manifest(split=False).with_split(hand_split())
+        planned = plan_unit_split(
             "hand",
             UNITS,
             {"train": 0.5, "test": 0.5},
             unit_column="independent_unit",
             root_seed=11,
         )
-        self.assertEqual(reproduced, again.parts == hand.parts)
+        # The fixture only tests the flag if the planner would choose other parts.
+        self.assertNotEqual(planned.parts, hand_split().parts)
+        d = self.ingest(manifest)["dataset"]
+        self.assertIs(d["split_reproduced"]["hand"], False)
+        report = campaign_data_report(self.campaign)
+        (split,) = report["datasets"][0]["splits"]
+        self.assertIs(split["reproduced_from_seed"], False)
+        self.assertIn(
+            "not reproduced from its seed", campaign_data_report_markdown(report)
+        )
 
     def test_declared_unit_must_match_the_campaign(self) -> None:
         """A column declared in another unit than the campaign's is refused."""
@@ -1061,6 +1136,51 @@ class BitIdentityTests(unittest.TestCase):
                 self.assertEqual(payload_digest(campaign), expected)
                 self.assertNotIn("dataset", campaign.events[-1].payload)
 
+    def test_refusals_and_ledger_match_the_base_literals(self) -> None:
+        """Refusal messages and counts equal what the base module gave.
+
+        The literals were produced by the module at the base commit; they are
+        plain text and integers, so they need neither git nor the C library.
+        """
+        import probstat.workflow as current
+
+        campaign = plain_flow(current, full=False)
+        text = csv_text(csv_rows(dict(campaign.plans()[-1])))
+        calls = (
+            (
+                "record_id,run_id\nR1,x\n",
+                "P1",
+                SCHEMA,
+                "missing required columns: ['reference', 'indication', 'unit']",
+            ),
+            (text, "P9", SCHEMA, "unknown plan P9"),
+            (
+                text,
+                "P1",
+                ("zzz",),
+                "declared columns missing from the file: ['zzz']",
+            ),
+        )
+        for raw, plan_id, schema, message in calls:
+            with self.assertRaises(CampaignInputError) as caught:
+                campaign.ingest(raw, plan_id=plan_id, schema=schema)
+            self.assertEqual(type(caught.exception).__name__, "CampaignInputError")
+            self.assertEqual(str(caught.exception), message)
+            self.assertEqual(campaign.events[-1].payload["reason"], message)
+            self.assertEqual(
+                campaign.events[-1].payload["summary"], "ingest: " + message
+            )
+        self.assertEqual(
+            [e.kind for e in campaign.events],
+            ["created", "feasibility", "protocol", "plan", "ingest"] + ["blocked"] * 3,
+        )
+        led = campaign.ledger()
+        self.assertEqual(
+            (led.runs_performed, led.independent_units, led.blocked_attempts),
+            (14, 4, 3),
+        )
+        self.assertEqual(led.actual_cost, 0.14)  # 14 * 0.01, no library call
+
     def test_whole_record_equals_the_base_copy(self) -> None:
         """A full flow gives the same JSON and Markdown as the base module."""
         import probstat.workflow as current
@@ -1104,6 +1224,338 @@ class BitIdentityTests(unittest.TestCase):
             self.assertEqual(reasons[0], reasons[1])
         finally:
             sys.modules.pop("probstat.workflow._campaign_base_copy", None)
+
+
+class ReviewFixTests(Base):
+    """Fixes of the review: tokens, system errors, paths, seeds, resume."""
+
+    def test_numeric_missing_token_is_refused(self) -> None:
+        """A declared missing token other than an empty cell is refused."""
+        for index, name, tokens in (
+            (3, "indication", ("", "-999")),
+            (2, "reference", ("", "-1")),
+        ):
+            with self.subTest(column=name):
+                columns = list(COLUMNS)
+                old = columns[index]
+                columns[index] = ColumnSpec(
+                    name, "float", "K", tokens, old.missing_policy
+                )
+                rows = csv_rows(self.plan)
+                rows[2][index] = tokens[1]
+                self.text = csv_text(rows)
+                self.assert_refused(
+                    self.manifest(columns=tuple(columns)), "missing-value tokens"
+                )
+        self.assertEqual(self.campaign.observations, ())
+        self.text = csv_text(csv_rows(self.plan))
+        summary = self.ingest(self.manifest())
+        self.assertEqual(summary["n_excluded"], 0)
+
+    def refuse_with_error(self, target: str, error: OSError) -> Any:
+        """Offer the manifest while a step raises ``error``; return the manifest.
+
+        Args:
+            target: ``"verify"``, ``"read_verified"`` or ``"read_dataset_csv"``.
+            error: The operating-system error to raise.
+
+        References:
+            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+
+        """
+        manifest = self.manifest()
+
+        def boom(*args: Any, **kw: Any) -> Any:
+            """Raise the error as the file system would."""
+            raise error
+
+        if target == "read_dataset_csv":
+            patcher = mock.patch.object(campaign_data_module, target, boom)
+        else:
+            patcher = mock.patch.object(DatasetManifest, target, boom)
+        with patcher:
+            self.assert_refused(manifest, type(error).__name__)
+        return manifest
+
+    def test_operating_system_errors_are_refusals_without_paths(self) -> None:
+        """A permission or missing-file error is recorded and holds no path."""
+        names = tuple({getpass.getuser(), Path.home().name})
+        private = [str(self.root), self._tmp.name, str(self.root.resolve())]
+        path = str(self.root / "raw.csv")
+        for target in ("verify", "read_verified", "read_dataset_csv"):
+            for error in (
+                PermissionError(13, "Permission denied", path),
+                FileNotFoundError(2, "No such file", path),
+            ):
+                with self.subTest(target=target, error=type(error).__name__):
+                    self.campaign = planned_campaign()
+                    self.refuse_with_error(target, error)
+                    reason = self.last_event().payload["reason"]
+                    self.assertNotIn("raw.csv", reason)
+                    self.assertEqual(
+                        leaked(self.campaign.to_dict(), private, names), []
+                    )
+                    report = campaign_data_report(self.campaign)
+                    self.assertEqual(leaked(report, private, names), [])
+                    markdown = campaign_data_report_markdown(report)
+                    self.assertEqual(leaked(markdown.splitlines(), private, names), [])
+                    self.assertEqual(
+                        leaked(json.loads(campaign_data_report_json(report)), private),
+                        [],
+                    )
+
+    def test_successful_run_leaks_no_path(self) -> None:
+        """The record and the report of a good ingestion hold no local path."""
+        self.ingest(self.manifest())
+        names = tuple({getpass.getuser(), Path.home().name})
+        private = [str(self.root), self._tmp.name]
+        report = campaign_data_report(self.campaign)
+        self.assertEqual(leaked(self.campaign.to_dict(), private, names), [])
+        self.assertEqual(leaked(report, private, names), [])
+        text = campaign_data_report_markdown(report)
+        self.assertEqual(leaked(text.splitlines(), private, names), [])
+
+    def test_leak_check_finds_a_path(self) -> None:
+        """Negative control: the helper reports a drive path and the root."""
+        self.assertEqual(leaked(["C:\\work\\file"], []), ["C:\\work\\file"])
+        self.assertEqual(
+            leaked({"k": f"x {self.root} y"}, [str(self.root)]), [f"x {self.root} y"]
+        )
+
+    def test_report_digest_does_not_depend_on_the_directory(self) -> None:
+        """Two data directories give the same report digest."""
+        digests = []
+        for _ in range(2):
+            with tempfile.TemporaryDirectory() as other:
+                self.root = Path(other)
+                self.campaign = planned_campaign()
+                self.ingest(self.manifest())
+                digests.append(campaign_data_report(self.campaign)["report_sha256"])
+        self.assertEqual(digests[0], digests[1])
+
+    def test_seed_label_cannot_support_a_real_data_claim(self) -> None:
+        """Real and reference datasets refuse a seed label; others report it."""
+        for label in ("real_data", "reference_product"):
+            self.assert_refused(
+                self.manifest(label=label), "seed label", seed_label="sim"
+            )
+        self.ingest(self.manifest(label="simulated"), seed_label="sim")
+        report = campaign_data_report(self.campaign)
+        self.assertEqual(report["batches"][0]["seed_label"], "sim")
+        self.assertEqual(
+            report["real_data_claim"]["reasons"],
+            [
+                "batch B1 is labelled simulated",
+                "batch B1 records a synthetic seed label",
+            ],
+        )
+        claim = campaign_data_module._real_data_claim(
+            [{"batch_id": "B1", "label": "real_data", "seed_label": "sim"}], False
+        )
+        self.assertEqual(
+            claim,
+            {
+                "allowed": False,
+                "reasons": ["batch B1 records a synthetic seed label"],
+            },
+        )
+
+    def test_label_changed_to_a_valid_label_is_refused(self) -> None:
+        """A relabel that breaks the manifest invariants is refused up front."""
+        manifest = dataclasses.replace(self.manifest(), source=SourceInfo())
+        object.__setattr__(manifest, "label", "real_data")
+        self.assert_refused(manifest, "institution")
+
+    def test_pin_flag_is_recorded_and_shown(self) -> None:
+        """The report says whether the manifest digest was pinned."""
+        rows = csv_rows(self.plan)
+        self.campaign.ingest(csv_text(rows[:5]), plan_id="P1", schema=SCHEMA)
+        first = make_manifest(self.root, csv_text(rows[5:10]), name="b.csv")
+        self.campaign.ingest_manifest(
+            first,
+            self.root,
+            plan_id="P1",
+            schema=SCHEMA,
+            expected_digest=first.digest(),
+        )
+        second = make_manifest(self.root, csv_text(rows[10:]), name="c.csv")
+        self.campaign.ingest_manifest(second, self.root, plan_id="P1", schema=SCHEMA)
+        report = campaign_data_report(self.campaign)
+        self.assertEqual(
+            [b["expected_digest_pinned"] for b in report["batches"]],
+            [None, True, False],
+        )
+        self.assertEqual(
+            sorted(
+                v
+                for d in report["datasets"]
+                for v in d["expected_digest_pinned"].values()
+            ),
+            [False, True],
+        )
+        text = campaign_data_report_markdown(report)
+        self.assertIn("| Pinned |", text)
+        self.assertIn("| yes |", text)
+        self.assertIn("| no |", text)
+        self.assertIn("| n/a |", text)
+
+    def test_split_counts_cover_all_batches_of_a_dataset(self) -> None:
+        """A two-file dataset reports the rows of both files per part."""
+        rows = csv_rows(self.plan)
+        parts = [rows[:6], rows[6:]]
+        names = ("a.csv", "b.csv")
+        for name, chunk in zip(names, parts, strict=True):
+            (self.root / name).write_bytes(csv_text(chunk).encode())
+        split = plan_unit_split(
+            "by-day",
+            UNITS,
+            {"train": 0.5, "test": 0.5},
+            unit_column="independent_unit",
+            root_seed=11,
+        )
+        manifest = DatasetManifest(
+            "two-files",
+            "simulated",
+            SOURCE,
+            "synthetic, no restriction",
+            tuple(RawFile.from_file(self.root, n) for n in names),
+            "probstat.measurement.dataset_csv",
+            "1",
+            "1",
+            COLUMNS,
+        ).with_split(split)
+        for name in names:
+            self.ingest(manifest, path=name)
+        part_of = split.part_of()
+        expected = {"train": 0, "test": 0}
+        for row in rows:
+            expected[part_of[row[5]]] += 1
+        report = campaign_data_report(self.campaign)
+        (dataset,) = report["datasets"]
+        self.assertEqual(dataset["batch_ids"], ["B1", "B2"])
+        self.assertEqual(dataset["splits"][0]["row_counts"], expected)
+        self.assertEqual(sum(expected.values()), 14)
+        per_batch = [b["split_row_counts"]["by-day"] for b in report["batches"]]
+        self.assertEqual(
+            {k: per_batch[0][k] + per_batch[1][k] for k in expected}, expected
+        )
+        self.assertIn(
+            f"test ({len(split.parts[1][1])} units, {expected['test']} rows)",
+            campaign_data_report_markdown(report),
+        )
+
+    def test_splits_are_not_compared_across_manifests(self) -> None:
+        """Documents a limit: contradictory splits of one dataset id are accepted."""
+        rows = csv_rows(self.plan)
+        for name, chunk, swapped in (
+            ("a.csv", rows[:7], False),
+            ("b.csv", rows[7:], True),
+        ):
+            manifest = make_manifest(
+                self.root, csv_text(chunk), name=name, split=False
+            ).with_split(hand_split(swapped=swapped))
+            self.ingest(manifest)
+        report = campaign_data_report(self.campaign)
+        self.assertEqual(len(report["datasets"]), 2)
+        first, second = (d["splits"][0]["declaration"] for d in report["datasets"])
+        self.assertEqual(first["split_id"], second["split_id"])
+        self.assertNotEqual(first["parts"], second["parts"])
+
+    def edit_and_resume(self, edit: Any) -> Any:
+        """Apply ``edit`` to the stored dataset record and resume.
+
+        Args:
+            edit: Function that changes the ``ingest`` payload in place.
+
+        Returns:
+            The resumed campaign.
+
+        Raises:
+            CampaignIntegrityError: If the record is refused.
+
+        References:
+            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+
+        """
+        data = json.loads(self.campaign.to_json())
+        for event in data["events"]:
+            if event["kind"] == "ingest":
+                edit(event["payload"])
+        ReportTests.rehash(data)
+        return ExperimentCampaign.from_json(json.dumps(data))
+
+    def test_every_printed_field_is_rederived_on_resume(self) -> None:
+        """A forged derived field is refused even with a repaired chain."""
+        self.ingest(self.manifest(split=False).with_split(hand_split()))
+        forgeries = {
+            "split_reproduced": lambda d: d.update(split_reproduced={"hand": True}),
+            "split_row_counts": lambda d: d.update(
+                split_row_counts={"hand": {"train": 3, "test": 11}}
+            ),
+            "derived_cache_key": lambda d: d.update(
+                derived_cache_key="sha256:" + "f" * 64
+            ),
+            "csv_format": lambda d: d["csv_format"].update(delimiter=";"),
+            "csv_format_id": lambda d: d["csv_format"].update(id_column=""),
+            "n_rows": lambda d: d.update(n_rows=13),
+            "table_digest": lambda d: d.update(table_digest="sha256:" + "0" * 64),
+            "transformations": lambda d: d["transformations"].append(
+                {"step_id": "t9", "description": "forged", "parameters": {}}
+            ),
+            "file_size": lambda d: d.update(file_size=d["file_size"] + 1),
+            "pinned_not_bool": lambda d: d.update(expected_digest_pinned="yes"),
+            "extra_key": lambda d: d.update(note="x"),
+        }
+        for name, forge in forgeries.items():
+            with self.subTest(field=name):
+                with self.assertRaises(CampaignIntegrityError) as caught:
+                    self.edit_and_resume(lambda p, f=forge: f(p["dataset"]))
+                self.assertIn("dataset record", str(caught.exception))
+        self.assertEqual(len(self.edit_and_resume(lambda p: None).observations), 14)
+
+    def test_edited_raw_text_with_its_own_hash_is_refused(self) -> None:
+        """Raw text and its content hash edited together still fail."""
+        self.ingest(self.manifest())
+
+        def swap(payload: dict[str, Any]) -> None:
+            """Replace the raw text and keep the event's own hash in step."""
+            payload["raw_csv"] = payload["raw_csv"].replace("3.10", "3.11")
+            payload["content_sha256"] = sha256_text(payload["raw_csv"])
+
+        with self.assertRaises(CampaignIntegrityError) as caught:
+            self.edit_and_resume(swap)
+        self.assertIn(
+            "raw text does not match the manifest hash", str(caught.exception)
+        )
+
+    def test_seed_label_on_a_real_dataset_is_refused_on_resume(self) -> None:
+        """A record that gives a real dataset a seed label does not resume."""
+        self.ingest(self.manifest(label="real_data"))
+        with self.assertRaises(CampaignIntegrityError):
+            self.edit_and_resume(lambda p: p.update(seed_label="sim", seed=1))
+
+    def test_consistent_rewrite_of_the_record_is_not_detected(self) -> None:
+        """Documents a limit: a self-consistent relabel resumes.
+
+        The record is checked for self-consistency, not authenticated, so a
+        manifest rewritten with its digest recomputed and the chain re-hashed
+        is accepted; only a digest pinned outside the record would show it.
+        """
+        manifest = self.manifest()
+        self.ingest(manifest)
+        rewritten = dataclasses.replace(manifest, label="real_data")
+
+        def relabel(payload: dict[str, Any]) -> None:
+            """Write the rewritten manifest and its digest into the record."""
+            d = payload["dataset"]
+            d["manifest"] = json.loads(json.dumps(rewritten.as_dict()))
+            d["manifest_digest"] = rewritten.digest()
+            d["label"] = "real_data"
+
+        resumed = self.edit_and_resume(relabel)
+        report = campaign_data_report(resumed, claim="real_data")
+        self.assertTrue(report["real_data_claim"]["allowed"])
+        self.assertNotEqual(rewritten.digest(), manifest.digest())
 
 
 class OfflineTests(Base):

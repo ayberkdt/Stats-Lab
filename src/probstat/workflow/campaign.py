@@ -1694,13 +1694,16 @@ class ExperimentCampaign:
 
         Raises:
             CampaignInputError: If the label is missing or unknown, a real
-                or reference dataset is offered to a synthetic campaign, the
-                manifest digest is not the expected one, a
+                or reference dataset is offered to a synthetic campaign or with
+                a seed label, the manifest digest is not the expected one, a
                 file differs from the manifest or changed after
                 verification, the columns, units or format do not fit, a
-                split leaks units or does not cover the data, or any
-                condition of :meth:`ingest` fails. The refusal is recorded
-                as a ``blocked`` event.
+                split leaks units or does not cover the data, a missing-value
+                token other than an empty cell is declared for ``reference``
+                or ``indication``, an operating-system error occurs while
+                the files are verified or read (the message holds the error
+                type only, never a path), or any condition of :meth:`ingest`
+                fails. The refusal is recorded as a ``blocked`` event.
             CampaignTransitionError: If the state does not allow ingestion.
 
         References:
@@ -1722,6 +1725,7 @@ class ExperimentCampaign:
                 unit=str(self._config["unit"]),
                 reference_unit=str(self._config["reference_unit"]),
                 synthetic=bool(self._config["synthetic"]),
+                seed_label=seed_label,
             )
         except ManifestIngestError as error:
             self._block("ingest", f"manifest refused, {error}")
@@ -3223,8 +3227,12 @@ class ExperimentCampaign:
             )
         if event.kind == "ingest" and "dataset" in event.payload:
             try:
-                check_dataset_record(event.payload)
-            except (KeyError, TypeError, ValueError) as error:
+                check_dataset_record(
+                    event.payload,
+                    config_sha256=self.config_sha256,
+                    synthetic=bool(self._config["synthetic"]),
+                )
+            except (KeyError, TypeError, ValueError, OSError) as error:
                 raise CampaignIntegrityError(
                     f"event {event.sequence}: dataset record: {error}"
                 ) from None
