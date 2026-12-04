@@ -692,9 +692,10 @@ about 1e-280 the old value is kept even where it is poor:
 same corner (a tiny `p`, or `p` near one, with a shape in the billions) gives
 7 to 12 digits below the threshold. A gamma law with a
 shape near 1e-300 keeps minus infinity at some points. The beta survival
-function with a shape below about 1e-8 already loses digits before the
-threshold is reached: `Beta(1e-20, 1).sf(0.1)` returns 1.1e-16 where the exact
-value is 2.3e-20, so its logarithm is wrong as well. At very large parameters
+function with a shape below about 1e-8 lost digits before the threshold was
+reached: `Beta(1e-20, 1).sf(0.1)` returned 1.1e-16 where the exact value is
+2.3e-20. Section 24 repairs this case for a unit second shape; a tiny shape
+paired with any other shape is still open. At very large parameters
 the series is slow: `Gamma(1e12).log_cdf(1e12 - 37e6)` took about 0.25 s on
 one machine.
 
