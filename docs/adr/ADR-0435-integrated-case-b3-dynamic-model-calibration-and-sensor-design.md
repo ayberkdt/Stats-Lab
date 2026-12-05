@@ -66,12 +66,17 @@ adjoint gradient). Exact benchmarks: (i) unknown initial state at fixed
 (filtered law of `x_N` mapped back by `F^-N`), the normal equations and the
 Hessian and gradient of the adjoint functional (the test also recomputes the
 covariance in `Fraction`); (ii) for `(a, k)`, quadrature of `exp(-Phi)` on a
-tensor grid (trapezoid weights, direct recursion of the discrete model, two
-grid sizes), giving mean, covariance and 95 percent intervals to compare with
-the Laplace law. Coverage of the Laplace intervals is measured over independent
+tensor grid (trapezoid weights, direct recursion of the discrete model, grids
+of 61, 121 and 241 points per axis), giving mean, covariance and 95 percent
+interval to compare with the Laplace law; the mean and standard deviation
+converge to 1e-9 or better, the interval endpoints (linear interpolation of
+the node cdf, error of order `h^2`) are compared across the three grids. Coverage of the Laplace intervals is measured over independent
 runs (seeds `child(b3, replicate, scenario, r)`), with a boundary scenario
 (`a = 0.02`, `sigma = 0.1`, 30 steps, flat prior) in which the bound is active
-in a quarter of the runs. A Laplace statement is qualified by: the fit is not at
+in a quarter of the runs; the closed form of `max(lower, X)` for a normal `X`
+(mass at the bound and standard deviation) is stored next to the observed
+values, and exact one-sided binomial tails accompany every coverage figure.
+A Laplace statement is qualified by: the fit is not at
 a bound, the Hessian is positive definite, the mass of the Laplace law below the
 bound is negligible, the Gauss-Newton and full Hessians agree, and the grid
 posterior agrees.
@@ -86,31 +91,42 @@ ranking, greedy against enumeration on a thinned candidate set. Out of sample:
 60 runs, the same noise vector for all designs of a run (common random numbers,
 justified because designs are compared pairwise), fit under the same prior,
 prediction of the noise-free response on steps 51 to 80, paired differences
-against uniform with their MCSE.
+against uniform and for all fifteen pairs of designs, each with its MCSE.
 
 **Report.** `benchmarks/results/case_b3_dynamic_calibration.json`
-(`schema_version` 1.0) holds the problem definition, units, assumptions,
-derivative provider, backend, optimizer and solver settings, model and mesh
-version, seed lineage, budgets, failure handling, objective history, KKT and
-residual evidence, validation plan, unresolved findings and the command; wall
-times are under `timings` only. The Markdown note is
+(`schema_version` 1.0, top-level keys as in the other integrated cases) holds
+the problem definition, units, assumptions, derivative provider, backend,
+`optimizer_settings`, `linear_solver_settings`, model and mesh version, seed
+lineage, budgets, failure handling, `objective_history`, KKT and residual
+evidence, `studies` (every study of this note), validation plan, unresolved
+findings and the command; every wall time is under `timing_seconds`, and a
+test checks that no other key mentions wall time. A fit that does not
+converge or whose Laplace Hessian is not positive definite is recorded as a
+failure with its fit record and is not used further. The Markdown note is
 `docs/research/integrated-cases/b3-dynamic-calibration.md`.
 
 ## Consequences
 
 - Nothing here validates a physical model; the data are synthetic.
-- Adjoint and forward routes agree to rounding; the adjoint work (350 RHS
-  evaluations and 200 vector-Jacobian products at 50 steps) does not depend on
-  the number of parameters, whereas the forward tangent carries an `n x p`
-  matrix. The wall-time ratio is a single-machine figure.
+- Adjoint and forward routes agree to rounding (the stored run is far below
+  1e-12; the platform-dependent rounding level is not quoted). The counts of
+  the adjoint sweep (350 RHS evaluations and 200 vector-Jacobian products at
+  50 steps) do not depend on the number of parameters, whereas the forward
+  tangent carries an `n x p` matrix. In the cost test the state dimension grows
+  with the parameters, so the wall-time ratio, a single-machine figure, mixes
+  both effects.
 - Findings recorded, not fixed: greedy goal selection is not optimal against
   enumeration on the thinned set; designs chosen at a pilot are local; noise
   correlation is assumed absent and not studied; `minimize_box_projected` is a
   projected quasi-Newton method, not L-BFGS-B.
-- Tests (`tests/test_case_b3_dynamic_calibration.py`) compute their oracles
-  in `Fraction` (RK4 step polynomial, exact normal equations) or by
-  enumeration, and include a negative control: a sign-flipped parameter
-  product fails the Taylor test.
+- Tests (`tests/test_case_b3_dynamic_calibration.py`) compute the oracles of
+  the discrete model, the exact Gaussian covariance and the D optimum in
+  `Fraction` or by a test-local recursion and enumeration; other tests are
+  self-consistency checks of quantities the module computes and say so. They
+  include a negative control (a sign-flipped parameter product fails the Taylor
+  test) and fast-tier coverage of a replicate at the bound, of an unconverged
+  fit and of a singular Gauss-Newton matrix, and of the out-of-sample design
+  loop at reduced size.
 
 ## Verification evidence
 

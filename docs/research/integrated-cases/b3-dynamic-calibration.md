@@ -23,49 +23,65 @@ are synthetic. Nothing here validates a physical model or a digital twin.
 ## Do the derivative routes agree?
 
 Yes, to rounding, on the exact-discrete model (data from the RK4 matrix
-itself, five parameter points, 50 readings). Largest relative differences of
+itself, five parameter points, 50 readings). The largest relative difference of
 the gradient of the adjoint (`Rk4ReducedFunctional`) against the exact Kalman
-score: 2.5e-14; against forward sensitivity: 3e-16; against central differences
-of the same discrete objective: 6e-10 at most (two routes). The Kalman log-likelihood
-plus the misfit equals `-(N/2) ln(2 pi sigma^2)` within 1e-12. The library
-Fisher information equals the sum of forward rank-one terms within 1e-15
-(relative). Taylor tests in three directions give slope two over eight steps.
-For every checkpoint interval (1, 2, 7, 10, 50) the value and gradient are
-bitwise equal; the recomputed forward steps grow from 0 to 49 and the
-vector-Jacobian products stay at 200.
+score is below 1e-12; against forward sensitivity below 1e-13; against central
+differences of the same discrete objective (two routes) below 1e-8. The Kalman
+log-likelihood plus the misfit equals `-(N/2) ln(2 pi sigma^2)` within 1e-10.
+The library Fisher information equals the sum of forward rank-one terms within
+a relative 1e-12. (These are bounds read from the stored run, where the
+values are about two to four orders of magnitude smaller; the exact rounding
+level depends on the platform and is not quoted.) Taylor tests in three
+directions give slope two over eight steps. For every checkpoint interval
+(1, 2, 7, 10, 50) the value and gradient are bitwise equal; the recomputed
+forward steps grow from 0 to 49 and the vector-Jacobian products stay at 200.
 
-Cost: the adjoint sweep uses 350 right-hand side evaluations and 200
-vector-Jacobian products per gradient at 50 steps, independent of the number
-of parameters. For a bank of oscillators with 2, 3, 5 and 9 parameters the
-best-of-three wall time per gradient was 0.018, 0.013, 0.029 and 0.053 s for
-the adjoint and 0.020, 0.033, 0.096 and 0.32 s for the forward tangent. These are
-single-machine figures in pure Python; the forward cost grows with the size of
-the carried `n x p` sensitivity, the adjoint cost does not.
+Cost: the adjoint sweep makes 350 right-hand side evaluations and 200
+vector-Jacobian products per gradient at 50 steps; these counts do not depend
+on the number of parameters. In the cost test the bank of oscillators has
+state dimension `2m` and `m + 1` parameters, so the state dimension grows with
+the parameters and the test cannot separate the two effects. Best-of-three
+wall time per gradient with 2, 3, 5 and 9 parameters was 0.013, 0.015, 0.019
+and 0.037 s for the adjoint and 0.013, 0.025, 0.075 and 0.34 s for the forward
+tangent, which also carries an `n x p` sensitivity matrix. These are
+single-machine figures in pure Python, kept under `timing_seconds` in the
+report; they are consistent with the explanation that the tangent cost grows
+with the size of the carried matrix, but they do not prove it.
 
 ## The positive decay constraint
 
-For the main data set the fit is interior, converged by the projected-gradient
-test (norm 7e-9), and the Kalman score is stationary there to 6e-9. Residuals:
-`chi^2 = 38.1` on 48 degrees of freedom, rms over `sigma` 0.87, lag-one
-autocorrelation -0.19 (two-sigma band 0.28). A fit of noise-free data that need
-negative damping stops at the bound with a positive multiplier (test).
+For the main data set the fit is interior and converged by the projected-gradient
+test (norm below 1e-7), and the Kalman score is stationary there to below 1e-7.
+Residuals: `chi^2 = 38.1` on 48 degrees of freedom, rms over `sigma` 0.87,
+lag-one autocorrelation -0.19 (two-sigma band 0.28). A fit of noise-free data
+that need negative damping stops at the bound with a positive multiplier
+(test), and a replicate that ends at the bound is counted and kept apart from
+the interior runs (test). A fit that does not converge, or whose Laplace
+Hessian is not positive definite, is recorded as a failure and not used.
 In the boundary scenario (`a = 0.02`, `sigma = 0.1`, 30 steps, flat prior) the
 bound was active in 31 of 120 runs (26 percent); no run failed.
 
 ## Parameter uncertainty and the exact benchmarks
 
 - Linear Gaussian case (unknown initial state, `theta` fixed): the Kalman
-  route, the normal equations and the adjoint Hessian give the same
-  posterior (covariance relative gap 5e-15 and 5e-13; adjoint gradient at the
-  posterior mean 2e-12). Here the Laplace approximation is exact.
+  route, the normal equations and the adjoint Hessian give the same posterior
+  (covariance relative gap below 1e-12 and 1e-10; adjoint gradient at the
+  posterior mean below 1e-9 against a gradient scale of about 8e2). Here the
+  Laplace approximation is exact.
 - Nonlinear parameters, main data set: the Gauss-Newton and full Laplace
   covariances differ by at most 0.7 percent. Against a grid quadrature of the
-  exact posterior (two grid sizes agreeing to 1e-10) the standard deviations
-  differ by 0.2 and 0.06 percent, the means by 0.04 and 0.02 Laplace standard
-  deviations, and the 95 percent interval widths by 0.4 and 0.3 percent. The
-  truth lies 1.8 and 0.4 standard deviations from the estimate. So for this
-  interior, well-identified case the Laplace law is a good description; this
-  says nothing about cases near the bound or with a short horizon.
+  exact posterior the standard deviations differ by 0.2 and 0.06 percent and
+  the means by 0.04 and 0.02 Laplace standard deviations; the mean and
+  standard deviation agree across the grids of 61, 121 and 241 points per axis
+  to better than 1e-9 (relative). The 95 percent interval widths converge more
+  slowly because the quantiles come from linear interpolation of the node cdf
+  (error of order `h^2`): the ratio of the grid width to the Laplace width is
+  1.010 and 1.011 (`a`, `k`) at 61 points, 1.004 and 1.003 at 121, and 1.002
+  and 1.001 at 241. The converged difference is therefore about 0.2 and 0.1
+  percent, not the value of any single grid. The truth lies 1.8 and 0.4
+  standard deviations from the estimate. So for this interior,
+  well-identified case the Laplace law is a good description; this says
+  nothing about cases near the bound or with a short horizon.
 - Identifiability by horizon (flat prior, Fisher information at the truth):
   condition number 151, 57, 8.5, 6.1 and 5.5 for 5, 10, 20, 30 and 50 steps;
   the standard deviation of `a` falls from 3.5 to 0.012, and the correlation of
@@ -75,11 +91,19 @@ bound was active in 31 of 120 runs (26 percent); no run failed.
   intervals at the estimate): 0.925 for `a` (MCSE 0.024), 0.942 for `k`
   (0.021), 0.967 jointly with the chi-square(2) rule (0.016); the empirical
   standard deviations 0.0128 and 0.0279 against reported means 0.0125 and
-  0.0273. All within about one MCSE of 0.95. In the boundary scenario the
-  Wald coverage is 0.983 for `a` (0.012) and 0.942 for `k`, with reported
-  standard deviation of `a` (0.032) above the empirical one (0.024): the
-  truncation at the bound shrinks the spread of the estimator, so the interval
-  is conservative here. Whether this holds for other truths was not studied.
+  0.0273. For `a` the exact one-sided binomial probability of a count at most
+  this low under nominal coverage is 0.15, so none of these departs from 0.95
+  at conventional levels. In the boundary scenario the Wald coverage is 0.983
+  for `a` (118 of 120; exact one-sided binomial p = 0.058 against 0.95, so
+  the coverage alone is weak evidence of conservatism) and 0.942 for `k`. The interior runs only (89 of 120, the
+  subset for which a Laplace statement is qualified) have coverage 0.978
+  (MCSE 0.016, p = 0.17) for `a` and 0.955 for `k`. A mechanism consistent
+  with the larger reported than empirical spread of `a` (0.032 against 0.024):
+  the estimate is the lower-bounded value `max(lower, X)` with `X` normal about
+  the truth with the reported standard deviation, which has a mass of 0.277 at
+  the bound and standard deviation 0.0247 (closed form, stored as
+  `boundary_censoring_check`), against 0.258 and 0.0239 observed. Whether the
+  intervals are conservative for other truths was not studied.
 
 ## Sensor design under a budget
 
@@ -99,9 +123,16 @@ Out-of-sample rmse over steps 51 to 80 against the noise-free exact flow, mean
 over 60 runs with the MCSE in brackets (all runs converged); the same noise
 vector is used for every design of a run. The information criteria rank
 the designs correctly at the extremes (the first eight steps are much worse
-in both the criterion and the held-out error). Among the other five the
-differences are at most 1.6 MCSE, so the data do not support a claim that the
-greedy designs predict better than uniform spacing; the realized errors are within 8 percent of the linearized goal rms at the pilot for uniform spacing and greedy D, but not for the first eight steps (0.138 against 0.190), so the linearization is only a rough guide. The library's D ranking of the named designs
+in both the criterion and the held-out error). All fifteen pairwise paired
+differences are stored with their MCSE. Against uniform spacing the greedy
+differences are at most 1.6 MCSE. Among the other pairs the largest is last
+eight against greedy D: +0.0059 (MCSE 0.0028, 2.1 MCSE), and last eight against
+greedy goal is 1.8 MCSE; with fifteen comparisons a value near 2 is not
+decisive. The data therefore do not support a claim that the greedy designs
+predict better than uniform spacing. The realized errors are within 8 percent
+of the linearized goal rms at the pilot for uniform spacing and greedy D, but
+not for the first eight steps (0.138 against 0.190), so the linearization is
+only a rough guide. The library's D ranking of the named designs
 (information alone) equals an own computation. Against enumeration on a thinned
 candidate set (every fifth step, four readings) greedy D and A reach the
 optimum, while greedy goal selection does not (goal variance 0.00100 against

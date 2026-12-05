@@ -42,8 +42,8 @@ RK4, so the fit carries a model discrepancy of the size reported under
 ``model_discrepancy``; the exact-discrete checks use RK4 data on purpose.
 
 Nothing here is part of ``benchmarks/run.py``; wall times describe one machine
-and one run and are kept under ``timings`` so that the rest of the report is
-reproducible.
+and one run and are kept under ``timing_seconds`` so that the rest of the
+report is reproducible.
 
 References:
     [EQ-INV-REDUCED-001], [EQ-INV-REDUCED-003], [EQ-NUM-ODE-007],
@@ -118,14 +118,13 @@ class Profile:
     replicates: int
     boundary_replicates: int
     design_replicates: int
-    grid_coarse: int
-    grid_fine: int
+    grid_sizes: tuple[int, ...]
     max_evaluations: int = 300
 
 
 PROFILES = {
-    "full": Profile("full", 120, 120, 60, 61, 121),
-    "reduced": Profile("reduced", 6, 8, 4, 31, 61),
+    "full": Profile("full", 120, 120, 60, (61, 121, 241)),
+    "reduced": Profile("reduced", 6, 8, 2, (31, 61, 91)),
 }
 
 # ---------------------------------------------------------------------------
@@ -528,7 +527,9 @@ def laplace_covariances(
             full[j][i] = (gu[j] - gd[j]) / (2.0 * delta)
     full = [[0.5 * (full[i][j] + full[j][i]) for j in range(2)] for i in range(2)]
     out: dict[str, Any] = {"gauss_newton_precision": gn, "full_precision": full}
-    out["gauss_newton_positive_definite"] = bool(gn[0][0] > 0 and logdet2(gn) > -1e300)
+    out["gauss_newton_positive_definite"] = bool(
+        gn[0][0] > 0.0 and gn[0][0] * gn[1][1] - gn[0][1] ** 2 > 0.0
+    )
     try:
         out["gauss_newton_covariance"] = sym_inverse(gn)
     except ValueError:
@@ -742,9 +743,17 @@ def model_discrepancy(setup: Setup = MAIN) -> dict[str, Any]:
         gradient_tolerance=1e-8,
     )
     cov = laplace_covariances(result["theta"], setup, list(data), sigma, objective)
+    if not result["converged"] or cov["gauss_newton_covariance"] is None:
+        return {
+            "failed": True,
+            "max_position_gap_rk4_vs_exact_flow": gap,
+            "noise_free_fit_status": result["status"],
+            "failure": "noise-free fit not converged or covariance not positive definite",
+        }
     sd = [math.sqrt(cov["gauss_newton_covariance"][i][i]) for i in range(2)]
     bias = [t - s for t, s in zip(result["theta"], setup.theta_true, strict=True)]
     return {
+        "failed": False,
         "max_position_gap_rk4_vs_exact_flow": gap,
         "noise_free_fit_status": result["status"],
         "noise_free_fit_bias": bias,
@@ -1124,6 +1133,23 @@ def laplace_vs_exact_posterior(setup: Setup, profile: Profile) -> dict[str, Any]
     fit_seconds = time.perf_counter() - started
     theta = result["theta"]
     cov = laplace_covariances(theta, setup, list(data), sigma, objective)
+    fit_record = {k: v for k, v in result.items() if k != "objective_history"}
+    if (
+        not result["converged"]
+        or cov["full_covariance"] is None
+        or cov["gauss_newton_covariance"] is None
+    ):
+        return {
+            "failed": True,
+            "failure": "fit not converged or a Laplace covariance is not positive definite",
+            "fit": fit_record,
+            "objective_history": result["objective_history"],
+            "wall_seconds_fit": fit_seconds,
+            "laplace_precisions": {
+                "gauss_newton": cov["gauss_newton_precision"],
+                "full": cov["full_precision"],
+            },
+        }
     sd = [math.sqrt(cov["full_covariance"][i][i]) for i in range(2)]
     positions, rows = prediction_sensitivities(theta, setup, n)
     residuals = [data[k] - positions[k] for k in range(1, n + 1)]
@@ -1144,7 +1170,7 @@ def laplace_vs_exact_posterior(setup: Setup, profile: Profile) -> dict[str, Any]
         abs(-s + p) for s, p in zip(score_at_fit, prior_gradient, strict=True)
     )
     grids = []
-    for count in (profile.grid_coarse, profile.grid_fine):
+    for count in profile.grid_sizes:
         grids.append(
             grid_posterior(
                 setup,
@@ -1162,7 +1188,8 @@ def laplace_vs_exact_posterior(setup: Setup, profile: Profile) -> dict[str, Any]
     z = 1.959963984540054
     laplace_interval = [[theta[i] - z * sd[i], theta[i] + z * sd[i]] for i in range(2)]
     return {
-        "fit": {k: v for k, v in result.items() if k != "objective_history"},
+        "failed": False,
+        "fit": fit_record,
         "objective_history": result["objective_history"],
         "wall_seconds_fit": fit_seconds,
         "truth": list(setup.theta_true),
@@ -1202,6 +1229,15 @@ def laplace_vs_exact_posterior(setup: Setup, profile: Profile) -> dict[str, Any]
                 / (laplace_interval[i][1] - laplace_interval[i][0])
                 for i, name in enumerate(("a", "k"))
             ],
+            "interval_width_ratio_by_grid": {
+                str(g["grid_points_per_axis"]): [
+                    (g[f"interval_95_{name}"][1] - g[f"interval_95_{name}"][0])
+                    / (laplace_interval[i][1] - laplace_interval[i][0])
+                    for i, name in enumerate(("a", "k"))
+                ]
+                for g in grids
+            },
+            "interval_quantile_rule": "linear interpolation of the node cdf; its error shrinks like h^2, see the ratios by grid",
             "coarse_vs_fine_mean_gap_in_sd": [
                 abs(grids[0]["mean"][i] - fine["mean"][i]) / sd[i] for i in range(2)
             ],
@@ -1374,6 +1410,8 @@ def run_replicates(
             "coverage_mcse_a": mcse_frac(cover_a, n_rows),
             "coverage_mcse_k": mcse_frac(cover_k, n_rows),
             "coverage_mcse_joint": mcse_frac(joint, n_rows),
+            "coverage_one_sided_binomial_p_a": coverage_tail(rows_, 0),
+            "coverage_one_sided_binomial_p_k": coverage_tail(rows_, 1),
             "mean_error": (
                 None
                 if not rows_
@@ -1405,6 +1443,51 @@ def run_replicates(
         None if not ok else sum(r["function_evaluations"] for r in ok) / len(ok)
     )
     return {"scenario": scenario, "summary": summary, "runs": runs}
+
+
+def binomial_tail(n: int, x: int, p: float) -> float:
+    """Return ``P(X >= x)`` if ``x / n >= p`` and ``P(X <= x)`` otherwise, ``X ~ Bin(n, p)``."""
+    if x / n >= p:
+        return math.fsum(
+            math.comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(x, n + 1)
+        )
+    return math.fsum(
+        math.comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(0, x + 1)
+    )
+
+
+def coverage_tail(rows: list[dict[str, Any]], index: int) -> float | None:
+    """Return the exact one-sided binomial p-value of the 95 percent coverage count."""
+    if not rows:
+        return None
+    covered = sum(1 for r in rows if r["covers_95"][index])
+    return binomial_tail(len(rows), covered, 0.95)
+
+
+def censored_normal(mean: float, sd: float, lower: float) -> dict[str, float]:
+    """Return the law of ``max(lower, X)`` for ``X ~ N(mean, sd^2)``.
+
+    ``p = Phi(alpha)`` with ``alpha = (lower - mean) / sd`` is the mass at the
+    bound; with ``phi`` the standard normal density, ``E max = lower p +
+    mean (1 - p) + sd phi(alpha)`` and ``E max^2 = lower^2 p + mean^2 (1 - p) +
+    2 mean sd phi + sd^2 ((1 - p) + alpha phi)`` (integration of ``x^2`` over
+    ``x > lower``).
+    """
+    alpha = (lower - mean) / sd
+    p = 0.5 * math.erfc(-alpha / math.sqrt(2.0))
+    phi = math.exp(-0.5 * alpha * alpha) / math.sqrt(2.0 * math.pi)
+    first = lower * p + mean * (1.0 - p) + sd * phi
+    second = (
+        lower * lower * p
+        + mean * mean * (1.0 - p)
+        + 2.0 * mean * sd * phi
+        + sd * sd * ((1.0 - p) + alpha * phi)
+    )
+    return {
+        "probability_at_bound": p,
+        "mean": first,
+        "sd": math.sqrt(max(second - first * first, 0.0)),
+    }
 
 
 def _sd(values: Sequence[float]) -> float:
@@ -1614,6 +1697,22 @@ def sensor_design(setup: Setup, profile: Profile, budget: int = 8) -> dict[str, 
             "runs_better_than_uniform": sum(1 for d in diffs if d < 0),
             "runs": len(diffs),
         }
+    all_pairs = {}
+    names = list(errors)
+    for i, first in enumerate(names):
+        for second in names[i + 1 :]:
+            u, v = errors[first], errors[second]
+            if len(u) != len(v) or len(u) < 2:
+                continue
+            diffs = [x - y for x, y in zip(u, v, strict=True)]
+            mcse = _sd(diffs) / math.sqrt(len(diffs))
+            mean = math.fsum(diffs) / len(diffs)
+            all_pairs[f"{first} - {second}"] = {
+                "mean_difference": mean,
+                "mcse": mcse,
+                "z": None if mcse == 0.0 else mean / mcse,
+                "runs": len(diffs),
+            }
     return {
         "budget": budget,
         "pilot_parameter": list(pilot),
@@ -1633,6 +1732,7 @@ def sensor_design(setup: Setup, profile: Profile, budget: int = 8) -> dict[str, 
             "noise": "paired: every design reads the same noise vector of a run",
             "summary": summary,
             "paired_differences": paired,
+            "paired_differences_all_pairs": all_pairs,
             "predicted_goal_rms_at_pilot": {
                 name: math.sqrt(table[name]["goal_variance"]) for name in designs
             },
@@ -1699,6 +1799,33 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
         ),
     )
     design = timed("sensor_design", lambda: sensor_design(setup, profile))
+    timings["main_fit"] = main_fit.pop("wall_seconds_fit")
+    timings["cost_scaling_per_gradient_best_of_three"] = [
+        {
+            "parameters": row["parameters"],
+            "adjoint": row.pop("wall_seconds_adjoint"),
+            "forward_tangent": row.pop("wall_seconds_forward"),
+        }
+        for row in costs["rows"]
+    ]
+    bsum = boundary_runs["summary"]["converged"]
+    censoring = None
+    if bsum["mean_reported_sd"] is not None and bsum["empirical_sd"] is not None:
+        law = censored_normal(
+            boundary_setup.theta_true[0],
+            bsum["mean_reported_sd"][0],
+            boundary_setup.lower[0],
+        )
+        censoring = {
+            "model": "a_hat = max(lower, N(truth, reported sd^2)), closed form",
+            "reported_sd_of_a": bsum["mean_reported_sd"][0],
+            "predicted_fraction_at_bound": law["probability_at_bound"],
+            "predicted_sd_of_estimate": law["sd"],
+            "observed_fraction_at_bound": boundary_runs["summary"][
+                "fraction_active_lower_bound"
+            ],
+            "observed_sd_of_estimate": bsum["empirical_sd"][0],
+        }
     command = "python benchmarks/case_b3_dynamic_calibration.py" + (
         "" if profile.name == "full" else f" --profile {profile.name}"
     )
@@ -1751,14 +1878,14 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
             ],
         },
         "backend": "pure Python reference implementation; no NumPy or SciPy",
-        "optimizer": {
+        "optimizer_settings": {
             "name": "probstat.optimization.minimize_box_projected",
             "memory": 5,
             "gradient_tolerance": "1e-4 (1e-5 for the main data set, 1e-8 for the noise-free fit)",
             "max_function_evaluations": profile.max_evaluations,
             "start": "prior mean (main) or (0.3, 3.5) (boundary)",
         },
-        "linear_solver": "none beyond dense 2 x 2 factorizations (probstat.linalg.inverse_spd, adjugate)",
+        "linear_solver_settings": "none beyond dense 2 x 2 factorizations (probstat.linalg.inverse_spd, adjugate)",
         "model_and_mesh_version": {
             "model_version": MODEL_VERSION,
             "time_grid": {"h": setup.h, "steps": setup.n_total},
@@ -1781,7 +1908,7 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
             "replicates_main": profile.replicates,
             "replicates_boundary": profile.boundary_replicates,
             "design_replicates": profile.design_replicates,
-            "grid_points_per_axis": [profile.grid_coarse, profile.grid_fine],
+            "grid_points_per_axis": list(profile.grid_sizes),
             "max_function_evaluations_per_fit": profile.max_evaluations,
         },
         "failure_handling": (
@@ -1790,23 +1917,30 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
             "fit or a covariance that is not positive definite is recorded per run. "
             "Every excluded run is counted in the summary."
         ),
-        "verification": verification,
-        "checkpoint_reproducibility": checkpoints,
-        "model_discrepancy": discrepancy,
-        "linear_gaussian_exact_benchmark": linear,
-        "cost_scaling": costs,
-        "identifiability_by_horizon": ident,
-        "main_dataset": main_fit,
-        "independent_runs": {
-            "main": main_runs["summary"],
-            "boundary": boundary_runs["summary"],
+        "objective_history": main_fit["objective_history"],
+        "studies": {
+            "verification": verification,
+            "checkpoint_reproducibility": checkpoints,
+            "model_discrepancy": discrepancy,
+            "linear_gaussian_exact_benchmark": linear,
+            "cost_scaling": costs,
+            "identifiability_by_horizon": ident,
+            "main_dataset": {
+                k: v for k, v in main_fit.items() if k != "objective_history"
+            },
+            "independent_runs": {
+                "main": main_runs["summary"],
+                "boundary": boundary_runs["summary"],
+                "boundary_censoring_check": censoring,
+            },
+            "independent_run_records": {
+                "main": main_runs["runs"],
+                "boundary": boundary_runs["runs"],
+            },
+            "sensor_design": design,
         },
-        "independent_run_records": {
-            "main": main_runs["runs"],
-            "boundary": boundary_runs["runs"],
-        },
-        "sensor_design": design,
         "kkt_or_residual_evidence": {
+            "main_fit_failed": main_fit["failed"],
             "main_fit_projected_gradient_norm": main_fit["fit"][
                 "projected_gradient_norm"
             ],
@@ -1814,8 +1948,8 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
                 "stationarity_violation"
             ],
             "main_fit_kkt_satisfied": main_fit["fit"]["kkt_satisfied"],
-            "kalman_stationarity_at_fit": main_fit["kalman_stationarity_at_fit"],
-            "residuals": main_fit["residuals"],
+            "kalman_stationarity_at_fit": main_fit.get("kalman_stationarity_at_fit"),
+            "residuals": main_fit.get("residuals"),
         },
         "validation_plan": [
             "Held-out time segment (steps 51 to 80) never used in a fit.",
@@ -1830,8 +1964,9 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
             "Greedy selection has no optimality guarantee; it is compared with enumeration on a thinned set only.",
             "The projected-gradient method is not L-BFGS-B; a fit that stops on the evaluation budget is reported, not retried.",
             "Wall times are single-machine, single-run figures.",
+            "Interval quantiles of the grid posterior use linear interpolation of the node cdf (error O(h^2)); compare the widths across grids.",
         ],
-        "timings": {
+        "timing_seconds": {
             **timings,
             "python": platform.python_version(),
             "platform": platform.platform(),
