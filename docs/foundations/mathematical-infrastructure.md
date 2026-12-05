@@ -1,4 +1,4 @@
-# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Constrained Optimization, Solution Derivatives and Robust Design
+# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Constrained Optimization, Solution Derivatives, Robust Design and Integrated Cases
 
 This guide covers the numerical layer under the optimization and design
 methods. It adds sparse matrices that are operators, restarted GMRES and its
@@ -16,7 +16,15 @@ of a solution with respect to its parameters, reduced functionals with adjoint
 gradients, the posterior variance of a goal from Hessian products, the manifold
 of symmetric positive-definite matrices with a Riemannian trust region,
 incomplete-factorization and SSOR preconditioners, and sparse direct
-factorization with fill-reducing orderings. Every API it introduces is
+factorization with fill-reducing orderings. A third wave (sections 20 to 28)
+adds sequential quadratic programming, an adapter from the result of a nonlinear
+program to its solution derivative, MINRES-QLP for singular symmetric systems,
+nonsymmetric sparse LU with optional SciPy interoperability, one status
+vocabulary with an evaluation cache and declared derivative capabilities,
+variance-reduced stochastic gradient (SVRG and SAGA), prior preconditioners
+from covariance objects with an attached backward error, an interior-point
+method on sparse and matrix-free linear algebra, and four integrated cases (B1
+to B4) that combine the pieces on one problem each. Every API it introduces is
 experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
 
@@ -1204,6 +1212,592 @@ the failing pivot is the second one, original index 1, with the value
 `1 - 4 = -3`. The quasi-definite matrix has blocks `H = diag(2, 2)` and
 `-D2 = (-1)`; its dual pivot is `-1 - 1/2 - 1/2 = -2`.
 
+## 20. Sequential quadratic programming
+
+`minimize_sqp` solves `min f(x)` subject to `c(x) = 0`, `g(x) <= 0` and bounds.
+It takes the `NonlinearProblem` of section 13, with the same sign convention
+`L = f + lambda'c + nu'g` and `nu >= 0`.
+
+- Each iteration solves the quadratic program `min grad f'p + 1/2 p'Bp` with the
+  linearized constraints, using `solve_convex_qp` (section 12). The multipliers
+  of that program are the new multiplier estimates. No sign is converted.
+- `B` is a Powell-damped BFGS approximation of the Hessian of the Lagrangian
+  (the default). With `hessian="exact"` it is the exact Lagrangian Hessian. When
+  that matrix is not positive semidefinite, a recorded shift convexifies it, and
+  the matrix is then not the exact Hessian.
+- A step is accepted by an Armijo test on an l1 merit function whose penalty
+  only increases. A trial outside the domain is rejected and the last valid
+  state is kept.
+- When the linearized constraints are inconsistent, the iteration solves an
+  elastic program with penalized slacks. That is never a statement about the
+  nonlinear problem. Only an exact Farkas vector of constraints declared linear
+  certifies infeasibility.
+- A second-order correction handles the trials that the merit test rejects near
+  the solution (the Maratos effect).
+- Convergence is decided only on the KKT residual of the returned point,
+  recomputed from fresh evaluations. A small step is never a stopping rule.
+- The scope is dense, small and local. A nonconvex problem gives a first-order
+  KKT point. No convergence theorem is claimed for the combination of damping,
+  elastic mode and correction as coded.
+
+```python
+from probstat.optimization import ConstraintBlock, NonlinearProblem, minimize_sqp
+
+# min (x - 2)^2 + y^2 on x^2 + y^2 <= 1: the solution is (1, 0), nu = 1.
+disc = NonlinearProblem(
+    2,
+    lambda x: (x[0] - 2.0) ** 2 + x[1] ** 2,
+    lambda x: (2.0 * (x[0] - 2.0), 2.0 * x[1]),
+    hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+    inequality=ConstraintBlock(
+        "inequality",
+        1,
+        lambda x: (x[0] ** 2 + x[1] ** 2 - 1.0,),
+        jacobian=lambda x: ((2.0 * x[0], 2.0 * x[1]),),
+        hessian=lambda x, w: ((2.0 * w[0], 0.0), (0.0, 2.0 * w[0])),
+    ),
+)
+r = minimize_sqp(disc, (3.0, 3.0))
+r.status  # 'converged'
+[round(v, 6) + 0.0 for v in r.x]  # [1.0, 0.0]
+round(r.inequality_multipliers[0], 6)  # 1.0
+r.method  # 'sqp'
+r.hessian_kind  # 'damped_bfgs'
+round(r.last_hessian[0][0], 3)  # 4.0
+
+# min (x - 2)^2 on x^2 = 1 from x = 0: the linearized equality is 0 p - 1 = 0.
+bar = NonlinearProblem(
+    1,
+    lambda x: (x[0] - 2.0) ** 2,
+    lambda x: (2.0 * (x[0] - 2.0),),
+    hessian=lambda x: ((2.0,),),
+    equality=ConstraintBlock(
+        "equality",
+        1,
+        lambda x: (x[0] ** 2 - 1.0,),
+        jacobian=lambda x: ((2.0 * x[0],),),
+        hessian=lambda x, w: ((2.0 * w[0],),),
+    ),
+)
+e = minimize_sqp(bar, (0.0,))
+(e.status, e.elastic_iterations, e.elastic_phases)  # ('converged', 1, ((1, 1),))
+round(e.x[0], 6), round(e.equality_multipliers[0], 6)  # (1.0, 1.0)
+
+# min -x^2 on [-1, 2]: the exact Hessian -2 is convexified, and the shift is recorded.
+neg = NonlinearProblem(
+    1,
+    lambda x: -(x[0] ** 2),
+    lambda x: (-2.0 * x[0],),
+    hessian=lambda x: ((-2.0,),),
+    lower=(-1.0,),
+    upper=(2.0,),
+)
+s = minimize_sqp(neg, (0.5,), hessian="exact")
+(s.status, round(s.x[0], 6), round(s.upper_multipliers[0], 6))  # ('converged', 2.0, 4.0)
+s.max_hessian_shift > 0.0  # True
+```
+
+The first problem is MI-25. Its Lagrangian Hessian is `2 + 2 nu = 4`, and the
+BFGS matrix learns that value only along the steps it took. A BFGS matrix is
+not the Hessian in a direction it has not seen. In the second problem the
+linearization at `x = 0` is `0 p - 1 = 0`, which has no solution, although the
+nonlinear problem has the feasible points `+1` and `-1`. One elastic iteration
+recovers. In the third problem the shift is reported, and the message of a
+converged run says that the matrix was convexified.
+
+## 21. Derivative of a nonlinear-program solution
+
+A solver result is not a derivative. `nlp_solution_map` takes a `ParametricNLP`
+(the problem at `theta` and the parameter derivatives of the gradient and the
+constraints) and the `NLPResult` of a solver. It returns the solution map of
+section 14, or refuses with a named reason.
+
+- It refuses a solver status that is not `converged`, a recomputed KKT residual
+  above a threshold, a negative multiplier, a weakly active row, non-finite
+  values, a missing exact Hessian, and a refusal of the map itself.
+- The weakly active case includes the unresolved one: both margins above the
+  tolerance while the KKT product is within it. An interior-point result at a
+  weakly active point need not have a margin below `1e-8`.
+- One factorization serves every direction. `jvp_many` and `vjp_many` report the
+  factorizations and solves of the call apart from the evaluations of the
+  problem callbacks.
+- `check_parameter_derivatives` checks the parameter callbacks, and
+  `resolve_check` compares the derivative with cold-start re-solves, excluding a
+  re-solve whose active set differs.
+- The module sits in `numerics`, which cannot import `optimization`, so it reads
+  the problem and the result through protocols and recomputes the scaled KKT
+  residual itself. The tests compare it with `nlp_kkt_residual`.
+- A parameter in the bounds is not supported, and the KKT matrix is dense.
+
+The example is MI-25 with the objective `(x - a)^2 + (y - b)^2`. The solution is
+the projection of `(a, b)` onto the unit disc, `z = theta / r` with `r = |theta|`.
+Then `dz/dtheta = (I - z z') / r` and `dnu/dtheta = z'`.
+
+```python
+from probstat.numerics import ParametricNLP, nlp_solution_map
+from probstat.optimization import ConstraintBlock, NonlinearProblem, minimize_interior_point
+
+def build(theta):
+    a, b = theta
+    return NonlinearProblem(
+        2,
+        lambda x: (x[0] - a) ** 2 + (x[1] - b) ** 2,
+        lambda x: (2 * (x[0] - a), 2 * (x[1] - b)),
+        hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+        inequality=ConstraintBlock(
+            "inequality", 1, lambda x: (x[0] ** 2 + x[1] ** 2 - 1,),
+            jacobian=lambda x: ((2 * x[0], 2 * x[1]),),
+            hessian=lambda x, w: ((2 * w[0], 0.0), (0.0, 2 * w[0])),
+        ),
+    )
+
+family = ParametricNLP(build, 2, lambda x, th: ((-2.0, 0.0), (0.0, -2.0)))
+theta = (3.0, 4.0)
+result = minimize_interior_point(build(theta), (0.0, 0.5), tolerance=1e-10)
+sol = nlp_solution_map(family, theta, result)
+sol.status  # 'converged'
+sol.reason_code  # 'ok'
+[round(v, 6) for v in sol.jvp((1.0, 0.0)).dx]  # [0.128, -0.096]
+round(sol.jvp((1.0, 0.0)).dinequality_multipliers[0], 6)  # 0.6
+batch = sol.jvp_many([(1.0, 0.0), (0.0, 1.0)])
+batch.factorizations  # 0
+sol.counts.factorizations  # 1
+[[round(v, 6) for v in row] for row in sol.primal_jacobian("vjp").matrix]  # [[0.128, -0.096], [-0.096, 0.072]]
+```
+
+At `theta = (3, 4)` the radius is 5, `z = (3/5, 4/5)`, and
+`dz/dtheta = [[16, -12], [-12, 9]] / 125`. The multiplier derivative is
+`(3/5, 4/5)`.
+
+## 22. MINRES-QLP for singular symmetric systems
+
+`minres` is the right tool for a nonsingular symmetric indefinite system. When
+`A` is singular, plain MINRES has no reliable stopping signal, and its iterate
+is not the shortest one. `minres_qlp` (Choi, Paige and Saunders, 2011) follows
+the same Lanczos process but factors the tridiagonal matrix by a QLP
+decomposition.
+
+- It returns the minimum-length solution of a compatible system and the
+  minimum-length least-squares solution of an incompatible one.
+- The result is a `KrylovResult` subclass. `normal_residual_norm` is `||A r||`,
+  `operator_norm_estimate` and `condition_estimate` are the estimates of the
+  paper, and `rank_deficient` says whether the last diagonal of the QLP factor
+  was treated as zero.
+- `normal_tolerance` is the normal stop reason of an incompatible singular
+  system: the residual stays positive and `||A r||` is small. Read
+  `normal_residual_norm`, not the residual alone.
+- Every success is re-checked against the true residual. A correct iterate can
+  still end as `true_residual_check` (not converged) when that strict re-check
+  fails.
+- A preconditioner is accepted. A preconditioned compatible system gets the
+  minimum-length solution of the `M` norm, not of the Euclidean norm.
+- The implementation follows the printed algorithm of the preprint with the
+  deviations listed in ADR-0430. The Lanczos process is not reorthogonalized.
+
+```python
+from math import dist
+from probstat.linalg import DenseOperator, minres, minres_qlp
+
+neumann = [[1.0, -1.0, 0.0, 0.0], [-1.0, 2.0, -1.0, 0.0], [0.0, -1.0, 2.0, -1.0], [0.0, 0.0, -1.0, 1.0]]
+operator = DenseOperator(neumann)
+b = [1.0, 0.0, 0.0, 0.0]  # outside the range: the null space is the constant vector
+qlp = minres_qlp(operator, b)
+plain = minres(operator, b, max_iterations=8, symmetry_tolerance=None)
+[round(v, 6) for v in qlp.solution]  # [0.875, 0.125, -0.375, -0.625]
+qlp.stop_reason  # 'normal_tolerance'
+qlp.status  # 'converged'
+round(qlp.true_residual_norm, 6)  # 0.5
+round(abs(sum(qlp.solution)), 6)  # 0.0
+plain.converged  # False
+dist(plain.solution, qlp.solution) > 1.0  # True
+```
+
+The matrix is the singular Neumann Laplacian of order 4. The right side `e_1`
+has a component along the constant null vector, so the system is incompatible.
+The minimum-length least-squares solution is `(7, 1, -3, -5) / 8`, the residual
+is `ones / 4` with norm `1/2`, and the solution is orthogonal to the null
+vector. Plain `minres` does not converge on it and ends far from that solution.
+
+## 23. Nonsymmetric sparse LU with a refusal for singular matrices
+
+`sparse_lu_factor` factors a square `CSRMatrix` or `CSCMatrix` as `P A Q = L U`
+by the left-looking method. Each column of `A Q` is a sparse triangular solve
+against the columns of `L` found so far, restricted to the rows it can reach, so
+the work follows the arithmetic and not `n`.
+
+- The column order `Q` comes from the orderings of section 19, applied to the
+  pattern of `A'A` (safe for any pivoting) or of `A + A'` (better when the
+  diagonal pivots well). The rows are chosen by threshold partial pivoting.
+- `solve`, `solve_transpose` and `solve_many` reuse one factorization. Fill,
+  operation counts, the pivot growth and the smallest pivot ratio are reported.
+  `pivot_growth` is a lower bound of Wilkinson's growth factor, not the factor.
+- A singular matrix is refused, never shifted. The record names the failing
+  column and says whether the pattern is structurally singular (structural rank
+  below `n`) or only numerically so. The structural rank is checked first.
+- The pivot tolerance is relative to the largest original entry of the column
+  among the rows still available. A refused factorization (`'singular'`,
+  `'nonfinite'`) has no factor, and every solve raises
+  `SparseFactorizationError`.
+- The functions `to_scipy_csr`, `from_scipy_sparse`, `scipy_splu_solve` and
+  `scipy_available` are imported on demand. SciPy is a comparator, never the
+  oracle.
+- The function is `sparse_lu_factor`, because a function named `sparse_lu` would
+  shadow the module.
+
+```python
+from probstat.linalg import from_dense, sparse_lu_factor, structural_rank
+
+a = from_dense([[3.0, 0.0, -1.0], [0.0, 4.0, 0.0], [5.0, 0.0, 2.0]])
+f = sparse_lu_factor(a, "natural")
+f.status  # 'converged'
+f.row_permutation  # (2, 1, 0)
+(f.nnz_l, f.nnz_u, f.fill_in, f.flops)  # (1, 4, 0, 3)
+[round(v, 9) for v in f.solve([0.0, 8.0, 11.0])]  # [1.0, 2.0, 3.0]
+[round(v, 9) for v in f.solve_transpose([18.0, 8.0, 5.0])]  # [1.0, 2.0, 3.0]
+s = sparse_lu_factor(from_dense([[1.0, 2.0], [2.0, 4.0]]), "natural")
+(s.status, s.failed_kind, s.failed_column, s.structural_rank)  # ('singular', 'numerical', 1, 2)
+structural_rank(from_dense([[1.0, 0.0], [1.0, 0.0]]))  # 1
+```
+
+In the first column of the first matrix the entries are 3 (row 0) and 5 (row 2).
+The pivot is the 5, so the row permutation is `(2, 1, 0)`. The second matrix has
+structural rank 2 and numerical rank 1, so it is refused as numerically singular
+at column 1. The last matrix has two entries in one column and none in the other,
+so its structural rank is 1.
+
+## 24. One status vocabulary, an evaluation cache and declared derivative capabilities
+
+Three small modules give the other sections a common language.
+
+- `probstat.foundations` holds the fourteen statuses of the specification as
+  constants. Only `converged` is a success. `infeasible_certified` and
+  `unbounded_certified` are the only certified ones.
+  `map_external_status` translates the status of an outside routine through a
+  table, and sends every name the table does not list, and every spelling
+  variant, to `unsupported`. `audit_status_strings` is a read-only scan of the
+  source for the status literals that result classes use.
+- `ProductProvider` wraps value, gradient, JVP, VJP and HVP callbacks. It
+  declares which of them exist and whether the second derivative is exact,
+  approximated or unavailable, and it refuses the rest with a reason. The label
+  of a second derivative is declared by the caller, not guessed, and a
+  finite-difference HVP cannot be `exact`.
+- `dot_test` and `symmetry_test` check a JVP and VJP pair, or a Hessian product,
+  on unit vectors. A zero vector is refused and a non-finite scale is reported
+  as `nonfinite`.
+- An `EvaluationContext` remembers results at exact points under a key of model
+  version, draw, fidelity, mesh, units and backend. A key change empties it, a
+  stale record raises, and a non-finite result is never stored. Lookups, hits,
+  misses and actual calls are counted apart. A context belongs to one thread.
+
+```python
+from probstat.foundations import is_success, is_certified, map_external_status, STATUSES
+from probstat.numerics import (
+    ProductProvider, EvaluationContext, EvaluationKey, dot_test,
+)
+
+len(STATUSES)  # 14
+is_success("max_iterations")  # False
+is_certified("infeasible_certified")  # True
+table = {"optimal": "converged", "infeasible": "suspected_infeasible"}
+map_external_status("optimal", table)  # 'converged'
+map_external_status("Optimal", table)  # 'unsupported'
+
+A = ((1, 2, 0), (0, -1, 3))
+jvp = lambda x, v: [sum(a * b for a, b in zip(r, v)) for r in A]
+vjp = lambda x, w: [sum(A[k][i] * w[k] for k in range(2)) for i in range(3)]
+x, y = (1.0, 2.0, 3.0), (2.0, -1.0)
+r = dot_test(ProductProvider(3, 2, jvp=jvp, vjp=vjp), x, x, y)
+(r.status, round(r.left * 70 ** 0.5, 6), round(r.right * 70 ** 0.5, 6))  # ('converged', 3.0, 3.0)
+flat = [1.0, 2.0, 0.0, 0.0, -1.0, 3.0]
+misread = lambda x, w: [flat[2 * i] * w[0] + flat[2 * i + 1] * w[1] for i in range(3)]
+r = dot_test(ProductProvider(3, 2, jvp=jvp, vjp=misread), x, x, y)
+(r.status, round(r.left * 70 ** 0.5, 6), round(r.right * 70 ** 0.5, 6))  # ('breakdown', 3.0, -15.0)
+
+ctx = EvaluationContext(EvaluationKey(model_version=1))
+f = lambda: 2.5
+ctx.evaluate("value", (1.0,), f).from_cache  # False
+ctx.evaluate("value", (1.0,), f).from_cache  # True
+ctx.update_key(model_version=2)
+ctx.evaluate("value", (1.0,), f).from_cache  # False
+s = ctx.statistics()
+(s.hits, s.misses, s.calls, s.invalidations)  # (1, 2, 2, 1)
+```
+
+This is MI-01 and MI-05. The dot test normalizes its vectors, so `left` and
+`right` are inner products of unit vectors. Multiplying by `|v| |w| = sqrt(70)`
+gives the exact inner products 3 and 3 for the right transpose and 3 and -15 for
+a transpose that reads the matrix row by row instead of column by column. After
+`update_key` the same point is a miss again, and the cache counts one
+invalidation.
+
+## 25. Variance-reduced gradients for finite sums
+
+For `f = (1/n) sum_i f_i`, plain stochastic gradient keeps a noise floor at a
+constant step. The gradient estimate of one component does not vanish at the
+optimum. `svrg_minimize` corrects each component gradient with the gradient of
+the same component at a snapshot plus the full gradient at the snapshot.
+`saga_minimize` keeps a table with the last gradient of each component.
+
+- Both directions are unbiased for the full gradient. Both accept a box through
+  `bounds`.
+- There is no default step. The step size depends on the smoothness constant, and
+  a step that is too large diverges without a warning, as for plain stochastic
+  gradient.
+- The result reports what the run cost: component evaluations, full-gradient
+  passes, and the floats of memory the method holds. SVRG holds `3 d` floats
+  between steps (`4 d` with the random snapshot rule), and SAGA holds `(n + 1) d`.
+  A full pass of SVRG accumulates in streaming exact sums, so it needs `O(d)`
+  memory.
+- Sample identifiers depend only on the seed, the epoch and the position
+  (`sample_ids`), and the result holds a digest of them.
+- A component with a non-finite loss or gradient is counted and either raises or
+  stops the run. It is never skipped. The step that led to the failing point is
+  undone.
+- Without `tolerance` the status is `max_iterations` and `converged` is false.
+  With it, the gradient mapping is evaluated from all components at an epoch
+  boundary, and `converged` means its norm is at most the tolerance. That is a
+  statement about one point. Convexity is not checked.
+- The cited convergence theorems (Johnson and Zhang, Defazio, Bach and
+  Lacoste-Julien) were read. Their hypotheses are checked nowhere in the code,
+  and no rate is asserted.
+- `uniform_component_objective` adapts a finite sum to `sgd_minimize`, so the two
+  can be compared at an equal evaluation budget.
+
+```python
+from probstat.optimization import svrg_minimize, saga_minimize
+
+def component(x, i):
+    xi = (-1.0, 3.0, 0.0, 2.0)[i]
+    return 0.5 * (x[0] - xi) ** 2, (x[0] - xi,)
+
+svrg = svrg_minimize(component, 4, (5.0,), step_size=0.2, epochs=30, tolerance=1e-8, seed=1)
+saga = saga_minimize(component, 4, (5.0,), step_size=0.2, epochs=60, tolerance=1e-8, seed=1)
+round(svrg.x[0], 6)  # 1.0
+svrg.status  # 'converged'
+round(saga.x[0], 6)  # 1.0
+saga.status  # 'converged'
+saga.table_floats  # 5
+```
+
+The four components `(x - xi)^2 / 2` have the mean `xi = 1` as their joint
+minimizer. SAGA holds `(4 + 1) * 1 = 5` floats.
+
+## 26. Prior preconditioning and attached backward error
+
+The Hessian `H = J' R^-1 J + C^-1` of a Gaussian inverse problem differs from
+`C^-1` by a term of rank at most `min(m, n)`. The prior covariance `C` is
+therefore an approximate inverse of `H`.
+
+- With any factor `C = L L'` the split operator `L' H L = I + L' J' R^-1 J L` is
+  symmetric positive definite and has the eigenvalues of `C H`. It has at most
+  `min(rank(J) + 1, n)` distinct eigenvalues, so conjugate gradients ends in that
+  many steps in exact arithmetic. In floating point one more step is allowed.
+- `prior_preconditioner` gives the left form `P = C` for `conjugate_gradient`.
+  `split_prior_preconditioning` and `prior_preconditioned_misfit` give the split
+  form. The latter never applies `C^-1`.
+- A prior that is only positive semidefinite is refused, never regularized: the
+  precision `C^-1` in `H` does not exist for it.
+- `attach_backward_error` returns an existing Krylov result unchanged, together
+  with the normwise backward error of its solution on the original system. The
+  solvers are not modified. For `cgls`, `lsqr`, `lsmr`, damped and non-square
+  systems, `least_squares_caveat` says that the error is not a least-squares
+  measure.
+- A split solve reports the error of `x = L y`, not of `y`.
+- A dense matrix prior or a low-rank-plus-diagonal prior is factored densely by a
+  Cholesky factorization, which costs `O(n^3)`.
+
+```python
+from probstat.inverse import GaussNewtonOperator
+from probstat.linalg import (
+    DenseCovariance,
+    DenseMatrixCovariance,
+    DenseOperator,
+    DiagonalCovariance,
+    attach_backward_error,
+    conjugate_gradient,
+    prior_preconditioned_misfit,
+    prior_preconditioner,
+    solve_prior_preconditioned,
+)
+
+j = DenseOperator([[1.0, 2.0, 0.0], [0.0, 1.0, 1.0]])
+noise = DiagonalCovariance.from_standard_deviations([2.0, 1.0])
+prior = DenseCovariance.from_factor([[2.0, 0.0, 0.0], [1.0, 2.0, 0.0], [0.0, 1.0, 1.0]])
+misfit = prior_preconditioned_misfit(j, noise, prior)
+misfit.matvec([1.0, 0.0, 0.0])  # (6.0, 7.0, 1.0)
+misfit.max_distinct_eigenvalues  # 3
+h = GaussNewtonOperator(j, noise=noise, prior=prior)
+b = [1.0, -2.0, 3.0]
+split = solve_prior_preconditioned(h, b, prior, tolerance=1e-13)
+left = solve_prior_preconditioned(h, b, prior, form="left", tolerance=1e-13)
+split.status  # 'converged'
+split.krylov.iterations <= misfit.max_distinct_eigenvalues + 1  # True
+left.krylov.iterations <= misfit.max_distinct_eigenvalues + 1  # True
+[round(v, 6) + 0.0 for v in split.solution]  # [1.454545, -1.272727, 1.636364]
+stopped = attach_backward_error(h, b, conjugate_gradient(h, b, max_iterations=1))
+(stopped.status, stopped.accepts(1.0))  # ('max_iterations', False)
+try:
+    prior_preconditioner(DenseMatrixCovariance([[1.0, 0.0], [0.0, 0.0]]))
+except ValueError:
+    refused = True
+refused  # True
+```
+
+The Jacobian has rank 2, so the operator `I + L' J' R^-1 J L` has at most 3
+distinct eigenvalues, and conjugate gradients on either form needs at most 3
+steps in exact arithmetic. The block checks the count against that bound and does
+not quote it, because the last step can differ by one in floating point.
+
+## 27. Interior point on sparse and matrix-free linear algebra
+
+`minimize_interior_point_sparse` is the barrier method of section 13 for problems
+given by sparse Jacobians and Hessians (`SparseNonlinearProblem`,
+`SparseConstraintBlock`). The result extends `NLPResult` with one
+`StepSolveRecord` per Newton system.
+
+- Route `"sparse_ldl"` assembles the reduced KKT matrix in sparse form and
+  factors it with the quasi-definite sparse `LDL'` of section 19. The inertia
+  follows from the Cholesky factors of the two blocks. When the primal block is
+  not positive definite, a primal shift `delta` is raised and recorded. A small
+  static dual regularization is removed by iterative refinement, and a
+  refinement that fails stops the run with `stagnation`.
+- Route `"matrix_free"` applies the reduced matrix as an operator and solves it
+  by preconditioned MINRES (`solve_saddle_point_minres`). It accepts only
+  problems declared convex.
+- `convex=True` is a declaration, not a proof. The matrix-free route checks the
+  curvature only along the steps taken, and a false declaration is refused as
+  `invalid_structure`.
+- The sparse route shifts the whole primal block. A problem that is positive
+  definite only on the null space of the equality Jacobian records `delta > 0`
+  where the dense method records none.
+- The sparse route has no Farkas certificate, and its `diagnostics` is `None`.
+- A dense row in a Jacobian gives an arrowhead and large fill. Check `fill_in` of
+  the solve record.
+
+```python
+import math
+from probstat.linalg import from_dense
+from probstat.optimization import (
+    SparseConstraintBlock, SparseNonlinearProblem, minimize_interior_point_sparse,
+)
+
+row = SparseConstraintBlock(
+    "inequality", 1, lambda x: (x[0] - 1.0,), lambda x: from_dense(((1.0,),)), linear=True
+)
+problem = SparseNonlinearProblem(
+    1, lambda x: (x[0] - 2.0) ** 2, lambda x: (2.0 * (x[0] - 2.0),),
+    lambda x: from_dense(((2.0,),)), inequality=row, convex=True,
+)
+r = minimize_interior_point_sparse(problem, (0.0,))
+m = minimize_interior_point_sparse(problem, (0.0,), route="matrix_free")
+r.status  # 'converged'
+round(r.x[0], 6)  # 1.0
+round(r.inequality_multipliers[0], 6)  # 2.0
+r.solves[-1].inertia  # (1, 0, 0)
+m.status  # 'converged'
+m.krylov_iterations > 0  # True
+m.solves[-1].inertia is None  # True
+```
+
+The problem is MI-23. The sparse route reports the inertia of the last system.
+The matrix-free route reports none, because it never factors the matrix. On
+isotonic regression (`n - 1` general two-entry rows) the sparse route solves
+`n = 100` and `n = 300`, and the matrix-free route solves `n = 40` and still ends in
+`stagnation` at `n = 100` and `n = 300` (ADR-0439). Claim the matrix-free route
+only for bound-constrained quadratic programs and small problems with general
+rows.
+
+## 28. Integrated cases B1 to B4
+
+The four cases put the pieces of the earlier sections on one problem each. They
+are studies under `benchmarks/`, not APIs. Each has a stored report under
+`benchmarks/results/` with the command, the seeds, the settings and the
+unresolved findings, and a short note under `docs/research/integrated-cases/`.
+All data are synthetic. No case validates a physical model. No Python block runs
+a case here, because the full runs are long (B2 about 80 s, B4 about six minutes);
+the commands below rerun them.
+
+**B1: inverse estimation of a diffusion coefficient**
+([note](../research/integrated-cases/b1-inverse-diffusion.md),
+[ADR-0433](../adr/ADR-0433-integrated-case-b1-inverse-diffusion.md)).
+
+- Question: how well does a distributed log-coefficient of steady diffusion follow
+  from 24 noisy sensors, and what does the matrix-free route save in memory?
+- It combines the reduced adjoint gradient (section 15), a matrix-free
+  Gauss-Newton-Krylov solver, dense Gauss-Newton, L-BFGS (section 5) and the goal
+  posterior variance (section 16). The truth comes from a mesh 16 times finer than
+  the inversion mesh, so there is no inverse crime. The prior strength is chosen on
+  validation data, and the test data are scored once.
+- Finding: the three routes reach one point, to 2.2e-8 in the maximum norm. L-BFGS
+  stops on its line search above its gradient tolerance. The peak allocation of
+  the dense route over that of the matrix-free route grows from 1.94 at 32 cells
+  to 18.05 at 256 cells (`tracemalloc` of pure Python, one run). The posterior standard
+  deviation omits the bias of the prior: over 30 noise draws the third goal has
+  `|z| <= 2` in only 60 percent of the runs.
+- Rerun: `python benchmarks/case_b1_inverse_diffusion.py --profile full --output
+  benchmarks/results/case_b1_inverse_diffusion.json`. `--profile reduced` is the
+  profile of the fast test; give it another `--output`.
+
+**B2: constrained design of an elastic bar**
+([note](../research/integrated-cases/b2-elastic-bar.md),
+[ADR-0434](../adr/ADR-0434-integrated-case-b2-constrained-design-of-an-elastic-bar.md)).
+
+- Question: what cross-section areas minimize the compliance of a serial bar under
+  a volume bound and a lower bound on the area, and does a risk-aware design pay
+  when the moduli are uncertain?
+- It combines an exact rational KKT solution by water filling, the interior-point
+  method (section 13), the quadratic model at the solution (section 12), sparse
+  assembly and factorization (section 19) up to `n = 10^4`, and CVaR (section 9)
+  with a weak-duality bound.
+- Finding: the interior-point design agrees with the rational optimum to 9.4e-10
+  or better in every case but the weakly active one, where the error is 7.8e-6. The CVaR design lowers the test CVaR by 1.4 percent against
+  the nominal design and by 0.49 percent against the mean design, and pays in the
+  mean.
+- Rerun: `python benchmarks/case_b2_elastic_bar.py --profile full` (about 80 s).
+  `--profile smoke` runs a reduced version and writes no file.
+
+**B3: calibration of a dynamical model and sensor design**
+([note](../research/integrated-cases/b3-dynamic-calibration.md),
+[ADR-0435](../adr/ADR-0435-integrated-case-b3-dynamic-model-calibration-and-sensor-design.md)).
+
+- Question: how well are the decay and the stiffness of a damped oscillator
+  identified from noisy positions, is the Laplace uncertainty trustworthy, and do
+  designed measurement times beat uniform ones?
+- It combines the RK4 reduced functional (section 15), the exact Kalman score, a
+  projected-gradient fit (section 5) with a positive decay bound, the Laplace approximation
+  against a grid posterior, and D, A and goal-oriented sensor selection.
+- Finding: the adjoint gradient and the exact Kalman score agree to rounding. The
+  Laplace law is close to the grid posterior in the interior, well-identified
+  case. Out of sample, the greedy designs do not improve significantly on uniform
+  spacing at 60 runs (at most 1.6 times the Monte Carlo error).
+- Rerun: `python benchmarks/case_b3_dynamic_calibration.py --profile full` (about 3
+  to 4 minutes). `--profile reduced` is the reduced profile; give it another
+  `--output`.
+
+**B4: uncertainty-aware design under a computational budget**
+([note](../research/integrated-cases/b4-budgeted-design.md),
+[ADR-0436](../adr/ADR-0436-integrated-case-b4-uncertainty-aware-design-under-a-computational-budget.md)).
+
+- Question: when do the mean, CVaR and chance objectives give different designs,
+  how much does a design cost to verify, and when does adaptive effort reduce that
+  cost?
+- It combines scenario batches and sample-average approximation (section 8), CVaR
+  and ambiguity sets (section 9), robust counterparts and the zero-failure sample
+  size (section 10), and the confidence sequence `sequential_bounded_mean`. Every
+  objective has a closed form.
+- Finding: an empirical chance design is above its target with probability 0.74,
+  0.63 and 0.57 at 50, 200 and 800 scenarios, and a holdout of 4,000 scenarios
+  cannot certify a probability that is close to the target. To verify a failure
+  probability of 0.02 the confidence sequence needs about 14 to 15 percent of the
+  draws of a fixed Hoeffding plan. At 0.1667 and 0.5 it needs 1.25 to 3.4 times
+  more.
+- Rerun: `python benchmarks/case_b4_budgeted_design.py` (about six minutes).
+  This script has no `--profile` option. `--quick` runs a reduced study, and
+  `--out` names the output file.
+
+Each case has a fast test. The stored reports are the result of one run on one
+machine, and their timings are not quoted here.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -1482,6 +2076,109 @@ the failing pivot is the second one, original index 1, with the value
   matrix must be exactly symmetric; a matrix symmetric to rounding is refused.
   Stored zeros are ignored, so a pattern built with explicit zeros does not
   create fill.
+- The multiplier in the BFGS gradient difference of `minimize_sqp` is the new one
+  at both points. A sign error there is invisible on problems whose constraints
+  are linear and wrecks the curvature on the others. A linearization with no
+  solution is not an infeasible problem: `min (x - 2)^2` with `x^2 = 1` from
+  `x = 0` has `Jc = 0` and `c = -1`, and the elastic step recovers.
+  `infeasible_certified` comes only from an exact Farkas vector of constraints
+  declared `linear`. With `hessian="exact"` the matrix can be a convexified one:
+  read `max_hessian_shift` and `hessian_shifts`. `penalty_history` only
+  increases, so a large multiplier early in the run raises the penalty for the
+  rest of it. The exact option on the hyperbola `x y = 1` from `(-6, 6)` and
+  `(6, -6)` ends in `stagnation` after shifts up to 8.2e3 (recorded in ADR-0428,
+  not investigated).
+- The Jacobian of a constraint often depends on the parameter. In
+  `nlp_solution_map`, `equality_mixed` and `inequality_mixed` are the derivative
+  of `Jc' w` and `Jg' w` with the multipliers as fixed weights. Leaving them out
+  declares that the Jacobian does not depend on the parameter, and
+  `check_parameter_derivatives` and `resolve_check` catch a wrong declaration. The
+  margin tolerance is in scaled units and must be at least the solver accuracy. A
+  weakly active constraint left by an interior-point solver can have margins of a
+  few `1e-6`, which is why the unresolved case is refused too.
+- `converged = True` with `stop_reason = "normal_tolerance"` and a large
+  `residual_norm` is correct for an incompatible singular system. The zero
+  decision for the last pivot is a threshold (`singular_tolerance`) applied in
+  every iteration and ends the run, so data with an eigenvalue near `1e-12` of the
+  norm is treated as singular. The Lanczos process is not reorthogonalized, and a
+  few percent of mildly incompatible systems end `true_residual_check` with a
+  correct iterate. The studies of ADR-0430 saw no wrong acceptance at the default
+  `tolerance = 1e-10`. At `1e-8` an independent review saw 34 of 3000 systems
+  accepted as `residual_tolerance` with an answer that is not the minimum-length
+  solution; a smaller `max_condition` is the available guard. A preconditioner
+  changes the minimum-length norm, so use it on compatible systems. A right side
+  near `1e-300` with a preconditioner can underflow in `q'z`: the solution is
+  correct and the run is reported not converged.
+- `sparse_lu_factor` with status `'converged'` means the factorization completed.
+  A refused one has no factor and every solve raises. `failed_kind` tells
+  structural from numerical singularity, and `structural_rank` is the evidence.
+  The ordering pattern matters: the default `A'A` of an arrow matrix is dense and
+  no ordering avoids the fill (`(n-1)(n-2)` entries for `n = 7`), while `A + A'`
+  gives none. The name of the function is `sparse_lu_factor`. `to_scipy_csr`
+  always copies, and `from_scipy_sparse` sums duplicates in `tocoo()` order and
+  refuses complex and non-finite data.
+- The dot test checks a pair, not the pair against the model: a JVP and a VJP
+  built from the same wrong Jacobian pass it, so compare a product with a Taylor
+  scan of the value as well. `dot_test` normalizes its vectors, so for MI-01 the
+  inner products `left` and `right` are `3 / sqrt(70)`; multiply by `|v| |w|` to
+  get 3. The evaluation cache is keyed on the point, the direction and the six key
+  fields only. A model that changes without a key change is served stale, so put
+  every input the model reads into the key. `0.0` and `-0.0` are different
+  points. A context belongs to one thread: use `spawn()` in each thread. Providers
+  have a unique cache kind, so two providers on one context share no value.
+  `linalg.adjoint_test` still passes vacuously when the scale overflows or a
+  vector is zero; `numerics.dot_test` does not have that rule.
+- `svrg_minimize` and `saga_minimize` have no default step. The tests of ADR-0437 use `0.1/L` for SVRG and
+  `0.2/L` for SAGA, with `L` the largest component smoothness. No theorem that
+  was read covers those settings, and a step that is too large diverges without a
+  warning. `converged` certifies a small gradient mapping at one point, not
+  global optimality. The monitoring passes of SAGA cost `n` evaluations per epoch
+  and are reported apart in `monitoring_evaluations`: compare budgets with
+  `gradient_evaluations`.
+- The split form of `solve_prior_preconditioned` stops on `||L'(b - H x)|| <=
+  tol ||L'b||`, not on the original residual. A factor with large entries can
+  leave `||b - H x||` far above `tol ||b||`: read `original_relative_residual` and
+  the backward error, or set `original_tolerance`. `attach_backward_error` of a
+  solution from a transformed system needs the original operator, the original
+  data and the recovered `x` (`solution=`). Passing the solver's `y` with the
+  original operator measures nothing meaningful. A prior that is positive
+  semidefinite is refused.
+- The sparse route of `minimize_interior_point_sparse` shifts the whole primal
+  block, so it records `delta > 0` where the dense method records none. The
+  matrix-free route is slow in iterations as the barrier parameter falls, and it
+  stagnates on general inequality rows beyond small sizes (isotonic regression
+  with `n = 100` and `n = 300`, ADR-0439). `convex=True` is a declaration.
+- A posterior standard deviation from the Gauss-Newton Hessian (case B1) omits the
+  bias of the prior. Over 30 noise draws the mean z score of the four block
+  averages was -0.61, -0.79, 1.75 and 0.59 on fine-mesh data, and for the third
+  average only 60 percent of the runs had `|z| <= 2`. The standard deviation is
+  not a coverage statement when the truth is not a draw from the prior. Choosing
+  the prior strength on validation data and then reporting the test misfit once is
+  clean only if the selection function cannot reach the test data. A one-sided
+  sensor layout left the far goal ten times less certain.
+- A bound that is active with a zero multiplier (case B2) loses strict
+  complementarity: the interior-point design is accurate to about 1e-5 instead of
+  1e-9 or better, and the diagnostics list the row as weakly active. With
+  `a_min * sum(h) == V` there is one feasible point and no unique multipliers
+  (the linear independence condition fails), and with `>` the problem is
+  infeasible. Neither is a solver failure. Score a design on a sample it did
+  not use: the training CVaR of the CVaR design differed from its test CVaR by 0.021
+  on average (standard error 0.018), which 20 replicates do not establish.
+- A functional whose parameters are the initial state (case B3) still passes
+  `theta` to `vjp_y` and `rhs` in `Rk4ReducedFunctional`: close over the fixed
+  model parameters. Information criteria are local. A design chosen at a pilot
+  parameter is judged by held-out error, and a difference below about two Monte
+  Carlo standard errors is not a ranking.
+- A chance design at the sample quantile of its target level (case B4) is above
+  the target with the exact probability `P(Bin(N, eps) <= floor(eps N))`: 0.74,
+  0.63 and 0.57 at 50, 200 and 800 scenarios for `eps = 0.02`. Leave a margin or
+  validate. A holdout cannot certify a failure probability close to the target:
+  4,000 scenarios gave Clopper-Pearson bounds of 0.021 to 0.030 for designs whose
+  true probabilities were 0.017 to 0.024. A worst-case mean over an ambiguity ball
+  is a statement about the mean loss, not about a tail probability: the design for
+  an L1 radius that matched a 25 percent larger spread still failed with
+  probability 0.13. Batches drawn with the same seed rule for different sizes are
+  nested, and two problems that share a root seed share their draws.
 
 ## References
 
@@ -1490,4 +2187,5 @@ the failing pivot is the second one, original index 1, with the value
 [REF-GRIEWANK-WALTHER-2008], [REF-ROCKAFELLAR-URYASEV-2000],
 [REF-ROCKAFELLAR-URYASEV-2002], [REF-POLYAK-JUDITSKY-1992],
 [REF-BECK-TEBOULLE-2009], [REF-BERTSEKAS-1982], [REF-CLOPPER-PEARSON-1934],
-[REF-BLAND-1977].
+[REF-BLAND-1977], [REF-CHOI-PAIGE-SAUNDERS-2011], [REF-JOHNSON-ZHANG-2013],
+[REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], [REF-BUI-THANH-ETAL-2013].

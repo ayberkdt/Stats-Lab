@@ -1052,12 +1052,22 @@ derivatives of a solution with respect to its parameters, reduced functionals
 with adjoint gradients, the posterior variance of a goal from Hessian products,
 the manifold of symmetric positive-definite matrices with a Riemannian trust
 region, incomplete-factorization and SSOR preconditioners, and sparse direct
-factorization with fill-reducing orderings.
+factorization with fill-reducing orderings. A third part covers sequential
+quadratic programming, the derivative of a nonlinear-program solution from a
+solver result, MINRES-QLP for singular symmetric systems, nonsymmetric sparse LU
+with optional SciPy interoperability, one status vocabulary with an evaluation
+cache and declared derivative capabilities, variance-reduced stochastic gradient
+(SVRG and SAGA), prior preconditioning with an attached backward error, an
+interior-point method on sparse and matrix-free linear algebra, and four
+integrated cases that combine these pieces: inverse diffusion (B1), the design of
+an elastic bar (B2), dynamic model calibration with sensor design (B3) and design
+under a computational budget (B4), with their stored reports and notes.
 
 - Requires: C7, U18
 - Lab: none; numbers asserted in [`tests/test_math_infra_contracts.py`](../tests/test_math_infra_contracts.py)
 - Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md);
   the second part starts at [ADR-0420](adr/ADR-0420-inequality-constrained-convex-qp-by-a-primal-active-set-method.md)
+  and the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md)
 
 ## Status
 

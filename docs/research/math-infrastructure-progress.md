@@ -41,15 +41,15 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-01-01 | Operator protocol with shape, forward and transpose actions | `linalg.LinearOperator` (`matvec`, `rmatvec`); the repository names are kept, no second protocol. Re-checked: symbol present, `tests/test_linalg_operators_krylov.py` uses it, suite run green | verified |
 | MR-01-02 | Dot-product (adjoint) identity check, scale-aware | `linalg.adjoint_test`; m11: `ExistingOperatorContractTest` (passes the right transpose, fails the wrong one with the exact inner products 3 and -1) | verified |
 | MR-01-03 | Weighted adjoint `M_X^-1 A' M_Y` | `linalg.weighted_adjoint`; `tests/test_linalg_operators_krylov.py`; suite run green | verified |
-| MR-01-04 | Derivative provider with value, gradient, JVP, VJP, HVP capabilities and a capability check | Audited (see the claim audit below): `GradientProvider` has `route` and `value_and_grad` only; products are free functions. Capability flags absent | proposed |
+| MR-01-04 | Derivative provider with value, gradient, JVP, VJP, HVP capabilities and a capability check | `numerics.ProductProvider` (ADR-0432) declares which of value, gradient, JVP, VJP and HVP exist and refuses the rest with a named reason (`capabilities`, `check`, `require`). `autodiff_provider` and `finite_difference_provider` build one; `test_derivative_capabilities.CapabilityTests`, `AutodiffFixtureTests`, `FiniteDifferenceTests`. `GradientProvider` is unchanged, and no existing route was moved to `ProductProvider` | verified |
 | MR-01-05 | No silent method switch; exact-only refusal | `numerics.ApproximateGradientError`, `exact_only`; `tests/test_gradient_provider.py` (36 tests, green) | verified |
-| MR-01-06 | Second-derivative method label (exact, approximated, unavailable) | Audit: partial (`GradientResult.exact`, `DerivativeProduct.kind`); no single field | proposed |
-| MR-01-07 | Evaluation cache with invalidation, counted calls apart from cache misses | Audit: no cache in `numerics` (grep). A cache exists in `inverse.benchmark_orbit.TwoBodyRangeModel`; it was stale after a change of `mu`, `stations`, `times` or `steps_per_interval` and is fixed (see findings). No provider-level cache | proposed |
+| MR-01-06 | Second-derivative method label (exact, approximated, unavailable) | `ProductProvider.second_derivative` (ADR-0432): a label is required with an HVP, it is declared by the caller and not guessed, and a finite-difference HVP cannot be `exact` (`test_derivative_capabilities.CapabilityTests.test_second_derivative_label_is_declared_not_guessed`, `LabelTests`, `FiniteDifferenceTests`) | verified |
+| MR-01-07 | Evaluation cache with invalidation, counted calls apart from cache misses | `numerics.EvaluationContext` (ADR-0432): entries keyed on kind, point bytes and direction bytes under a key of model version, draw, fidelity, mesh, units and backend; a key change empties the cache, stale use raises, a non-finite result is not stored; lookups, hits, misses and actual calls are counted apart (`test_evaluation_cache.HitMissTests`, `InvalidationTests`, `FailureTests`, `ThreadTests`; provider-level use in `test_derivative_capabilities.CachedProviderTests`). The key does not see an input that changes without a key change. No existing route uses the context yet. The stale cache of `inverse.benchmark_orbit.TwoBodyRangeModel` is fixed separately (see the findings) | verified |
 | MR-01-08 | Solve result with status, counts, residuals, stop reason | `KrylovResult` has `status` and `stopped_by_callback` since ADR-0385, and `GMRESResult` adds cycle, step and product counts (ADR-0384); no factor count and no scaled residual are reported | partial |
-| MR-01-09 | Common status vocabulary | Audit: not shared, no enumeration | proposed |
+| MR-01-09 | Common status vocabulary | `foundations.solver_status` (ADR-0432): the fourteen statuses as constants, `is_success`, `is_certified`, `map_external_status` (an unlisted name maps to `unsupported`) and the read-only `audit_status_strings`. No existing result class was migrated to the constants. The full-tree audit lists 44 distinct literals outside the vocabulary (see the findings); `test_solver_status.VocabularyTests`, `MappingTests`, `ExistingResultStatusTests`, `AuditTests` | partial |
 | MR-01-10 | Variable scaling and multiplier conversion (`x = S z`, `g_z`, `H_z`, `J_z`, constraint scaling) | m11: `numerics.VariableScaling`, `ConstraintScaling` (experimental, ADR-0393). Tests that call the module: exact values of MI-04 (`ScalingMapTest`), bit-for-bit Hessian symmetry, overflow-order cases, the callback forms, the Jacobian and VJP checks against forward and reverse mode, and an exact scaled KKT solve whose data come from MI-18. The Taylor-scan, forward-mode gradient and reverse-over-forward tests check the oracle values `gradient_z` and `hessian_z` against AD, not the module | verified |
 | MR-01-11 | Optional-backend lazy import and dtype rule | Audit: NumPy backend lazy; no float64 declaration for the Krylov layer | proposed |
-| MR-01-12 | Stability registry for new APIs | Every module of the first wave is registered `experimental` in `foundations.stability` (`linalg.sparse`, `linalg.gmres`, `linalg.kkt`, `optimization.qp`, `optimization.lbfgs`, `optimization.box_active_set`, `optimization.operator_least_squares`, `optimization.manifolds`, `optimization.riemannian`, `optimization.sgd`, `optimization.saa`, `risk.optimization`, `risk.dro`, `reliability.robust`, `numerics.variable_scaling`), and so is every new module of the second wave (`optimization.qp_active_set`, `optimization.nlp`, `optimization.interior_point`, `numerics.solution_derivatives`, `inverse.reduced_functional`, `inverse.goal_posterior`, `optimization.manifold_spd`, `optimization.riemannian_trust_region`, `linalg.incomplete_factorization`, `linalg.sparse_factorization`); `linalg.krylov` still inherits package-level stable | partial |
+| MR-01-12 | Stability registry for new APIs | Every module of the first wave is registered `experimental` in `foundations.stability` (`linalg.sparse`, `linalg.gmres`, `linalg.kkt`, `optimization.qp`, `optimization.lbfgs`, `optimization.box_active_set`, `optimization.operator_least_squares`, `optimization.manifolds`, `optimization.riemannian`, `optimization.sgd`, `optimization.saa`, `risk.optimization`, `risk.dro`, `reliability.robust`, `numerics.variable_scaling`), and so is every new module of the second wave (`optimization.qp_active_set`, `optimization.nlp`, `optimization.interior_point`, `numerics.solution_derivatives`, `inverse.reduced_functional`, `inverse.goal_posterior`, `optimization.manifold_spd`, `optimization.riemannian_trust_region`, `linalg.incomplete_factorization`, `linalg.sparse_factorization`), and so is every new module of the third wave (`optimization.sqp`, `numerics.nlp_solution_adapter`, `linalg.minres_qlp`, `linalg.sparse_lu`, `foundations.solver_status`, `numerics.evaluation_cache`, `numerics.derivative_capabilities`, `optimization.variance_reduced`, `linalg.covariance_preconditioner`, `optimization.interior_point_sparse`); `linalg.krylov` still inherits package-level stable | partial |
 | MR-01-13 | Test helper: adjoint dot-product probe | m11: `tests/linalg_helpers.py` `adjoint_probe`, with a wrong-transpose negative control | verified |
 | MR-01-14 | Test helper: Taylor remainder scan, first and second order, HVP gradient remainder | m11: `tests/linalg_helpers.py` `taylor_scan`, `hessian_vector_scan`; slopes 1, 2, 3 on a non-polynomial function, exact-zero detection, wrong-gradient control. `inverse.check_derivatives` also exists | verified |
 | MR-01-15 | Test helper: operator-call counters | `linalg.CountingOperator`; m11 `counted`, `assert_call_budget` | verified |
@@ -62,16 +62,16 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-02-03 | CSC storage and O(nnz) transpose | `linalg.CSCMatrix`; transpose by counting in `O(nnz + m + n)` (`Mi06FixtureTests.test_mi_06_transpose_twice_is_the_identity`). The complexity is by construction (EQ-LINALG-SPARSE-002); no timing fit was made | verified |
 | MR-02-04 | Sparse matvec and transpose action without dense fallback | `matvec` and `rmatvec` of both formats, accepted by `conjugate_gradient`, `minres`, `lsqr` and `lsmr`, with `materialize` patched to fail (`OperatorProtocolTests`, `test_solvers_never_materialize_a_sparse_matrix`) | verified |
 | MR-02-05 | Sparse diagonal, symmetry report, submatrix, block assembly, diagonal shift | `diagonal`, row and column norms, `scale`, `shift_diagonal`, `symmetry_report`, `submatrix` (`OperationTests`). Block assembly goes through the existing stack operators: `VStackOperator` and `BlockDiagonalOperator` are tested with CSR input, `HStackOperator` and `ComposedOperator` are not tested with sparse input | partial |
-| MR-02-06 | Sparse factorization with solve, transposed solve | `linalg.sparse_cholesky` (symmetric positive definite, with `solve` and `solve_many`, an ordering, fill and flop counts, refusal of a pivot that is not positive) and `linalg.sparse_factorization.sparse_ldl_quasidefinite` (quasi-definite, inertia) (ADR-0427); `test_sparse_factorization.ExactCholeskyTests`, `SymbolicTests`, `RefusalTests`, `QuasiDefiniteTests`. Not covered: nonsymmetric LU and a transposed solve (for a symmetric matrix the transposed solve is the solve), numerical pivoting for general indefinite matrices | partial |
-| MR-02-07 | Optional SciPy interoperability | Not implemented: no SciPy code path exists in `linalg.sparse` | deferred |
+| MR-02-06 | Sparse factorization with solve, transposed solve | `linalg.sparse_cholesky` (symmetric positive definite, with `solve` and `solve_many`, an ordering, fill and flop counts, refusal of a pivot that is not positive) and `linalg.sparse_factorization.sparse_ldl_quasidefinite` (quasi-definite, inertia) (ADR-0427); `linalg.sparse_lu_factor` (nonsymmetric `P A Q = L U` with `solve`, `solve_transpose`, `solve_many`, threshold pivoting and a refusal that names the failing column) (ADR-0431); `test_sparse_factorization.ExactCholeskyTests`, `SymbolicTests`, `RefusalTests`, `QuasiDefiniteTests`, `test_sparse_lu.SpecificationExampleTests`, `ExactFactorsTests`, `RefusalTests`. Not covered: supernodal or multifrontal methods, numerical pivoting inside the symmetric factorizations | verified |
+| MR-02-07 | Optional SciPy interoperability | `linalg.to_scipy_csr` (always copies; float64, int32 or int64 indices, sorted, explicit zeros kept), `from_scipy_sparse` (no mutation, duplicates summed in `tocoo()` order, dtype policy, refusal of complex and non-finite data) and `scipy_splu_solve` (a comparator) (ADR-0431); the lazy import is checked in a fresh interpreter and with the import mocked to fail (`test_sparse_lu.ImportPathTests`, `ScipyInteroperabilityTests`, skipped with a reason when SciPy is absent). Scope: a comparator, never an oracle. Not covered: SciPy `LinearOperator` wrappers, `spilu`, any claim about SciPy's fill or permutation | verified |
 | MR-02-08 | Symbolic versus numeric factor reuse | `linalg.symbolic_cholesky` returns a `SymbolicFactorization` (the pattern is computed before any value) and `sparse_cholesky(matrix, symbolic=...)` reuses it and refuses a different pattern (`test_sparse_factorization.SymbolicTests.test_symbolic_reuse_for_new_values_and_refusal_for_new_pattern`); symmetric factorizations only, and no backend library, so no statement about SciPy | verified |
 | MR-02-09 | Matrix-free kept distinct from sparse; dense conversion only with an explicit limit | Sparse matrices keep entries you can read and are separate from matrix-free operators; `to_dense` needs an explicit `max_entries` (`test_to_dense_needs_an_explicit_limit`) | verified |
 | MR-02-10 | Fixture MI-06 | `MI-06` passes; see the fixture table | verified |
 | MR-02-11 | 1D Poisson tridiagonal, eigenvalues `2 - 2 cos(j pi/(n+1))` | `linalg.sparse_poisson_1d`: `nnz = 3n - 2`, eigenpairs `2 - 2 cos(j pi/(n+1))`, n = 10, 1000 and 100000 (`PoissonFixtureTests`; the matrix-free oracle is a stencil written in the test) | verified |
 | MR-02-12 | 2D five-point Laplacian by Kronecker sum | `linalg.sparse_poisson_2d` by Kronecker sum: stencil equality on four grids and `nnz` at 32^2, 128^2 and 256^2; sine modes are checked at 32^2 only | partial |
 | MR-02-13 | 1D bar stiffness assembly and free-free null space | `linalg.assemble_bar_stiffness`: first node eliminated, element order and node numbering do not matter, a free-free bar reports its rigid modes and is not shifted (`BarStiffnessTests`) | verified |
-| MR-02-14 | Nonsymmetric sparse factorization residual for A and A' | Not implemented: the sparse factorizations of ADR-0427 are symmetric only | deferred |
-| MR-02-15 | Memory and performance gates at n = 10^4 and 10^5 | Structural size and traced allocation are measured at n = 10^4 (`test_traced_peak_memory_at_ten_thousand`, `test_no_dense_guard_at_ten_thousand`); the n = 10^5 cases run in the slow tier only. The sparse Cholesky of the 100 x 100 grid (`n = 10^4`) runs under the dense-materialization guard with `to_dense` patched to fail, `nnz(L)` is bounded by `25 n` for minimum degree, and fill and flops of three orderings are reported (ADR-0427). No RSS, no stored timing logs and no comparison with SciPy or a matrix-free operator; no timing claim is made beyond the measurements recorded in ADR-0427 | partial |
+| MR-02-14 | Nonsymmetric sparse factorization residual for A and A' | `linalg.sparse_lu_factor` (ADR-0431): residuals of `A x = b` and `A' y = c` at `n = 10^4` for a convection-diffusion tridiagonal matrix and for a row-exchanged one that pivots off the diagonal, asserted below `1e-13` (tridiagonal) and `2e-13` (row-exchanged) in the maximum norm under the dense-materialization guard with `to_dense` patched to fail; several right sides and exact `Fraction` solutions on small cases (`test_sparse_lu.ConvectionDiffusionTests`, `GrowthAndSolveTests`, `ExactFactorsTests`) | verified |
+| MR-02-15 | Memory and performance gates at n = 10^4 and 10^5 | Structural size and traced allocation are measured at n = 10^4 (`test_traced_peak_memory_at_ten_thousand`, `test_no_dense_guard_at_ten_thousand`); the n = 10^5 cases run in the slow tier only. The sparse Cholesky of the 100 x 100 grid (`n = 10^4`) runs under the dense-materialization guard with `to_dense` patched to fail, `nnz(L)` is bounded by `25 n` for minimum degree, and fill and flops of three orderings are reported (ADR-0427). No RSS, no stored timing logs and no comparison with SciPy or a matrix-free operator; no timing claim is made beyond the measurements recorded in ADR-0427. The nonsymmetric LU of `n = 10^4` also runs under the guard (ADR-0431, one run, `A'A` and `A + A'` orderings); the `n = 10^5` case is in the slow tier, not run | partial |
 | MR-03-01 | Preconditioned CG (SPD) | `linalg.conjugate_gradient(preconditioner=...)`; `tests/test_preconditioned_solves.py` (43 tests, green); m11: MI-07 against exact fractions | verified |
 | MR-03-02 | CG breakdown on an indefinite operator (`p'Ap <= 0`) | `conjugate_gradient` stops with `breakdown` when `p'Ap <= 0` and with `preconditioner_breakdown` when `r'Pr <= 0`; audit only, no source change (ADR-0385). The test is exactly `<= 0`, so a tiny positive curvature from rounding is accepted. `test_linalg_minres_preconditioned.ConjugateGradientAuditTests` | verified |
 | MR-03-03 | MINRES, unpreconditioned | `linalg.minres`; `tests/test_preconditioned_solves.py`; m11: MI-08 | verified |
@@ -83,10 +83,10 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-03-09 | CGLS | `linalg.cgls`; `tests/test_linalg_operators_krylov.py` (suite run green) | verified |
 | MR-03-10 | Lanczos with full reorthogonalization | `linalg.lanczos_eigenpairs`; `tests/test_hot_path_equivalence_wave5.py`. Existence and a covering test re-checked; that file was not run here | proposed |
 | MR-03-11 | Power iteration, Hutchinson trace, randomized SVD | `linalg.power_iteration`, `hutchinson_trace`; covered by `tests/test_hot_path_equivalence_wave5.py` and `tests/test_deflated_trace.py`. Not run here | proposed |
-| MR-03-12 | Singular symmetric systems (MINRES-QLP) | Not implemented (ADR-0385 names MINRES-QLP as a later item) | deferred |
+| MR-03-12 | Singular symmetric systems (MINRES-QLP) | `linalg.minres_qlp` (ADR-0430; Algorithm 1 of the arXiv preprint, deviations listed in the ADR): the minimum-length solution of compatible systems and the minimum-length least-squares solution of incompatible ones against exact `Fraction` pseudo-inverse oracles (`test_minres_qlp.DiagonalFixtureTests`, `NeumannFixtureTests`, `HadamardSpectrumTests`); the contrast with plain `minres` (`NeumannFixtureTests.test_plain_minres_is_not_minimum_length_when_incompatible`, `DiagonalFixtureTests.test_plain_minres_contrast_on_diagonal_incompatible`); a preconditioner (`PreconditionerTests`); status and refusals (`StatusAndRefusalTests`). Not covered: a shift, a start vector, the true MINRES-to-QLP transfer, complex Hermitian systems, reorthogonalization of the Lanczos process (a few percent of mildly incompatible systems end `true_residual_check` with a correct iterate), and a tolerance looser than the default (see the findings) | partial |
 | MR-03-13 | True residual recomputed at the end and counted | `KrylovResult.true_residual_norm`; `tests/test_linalg_operators_krylov.py` (suite run green) | verified |
 | MR-03-14 | Stopping on ` | `gmres` and the preconditioned `minres` declare success only on the recomputed true residual (`test_linalg_gmres.CountingTests`, `PreconditionedMinresTests.test_converged_implies_true_euclidean_residual`); the other Krylov routines were not changed here and not re-audited | partial |
-| MR-03-15 | Normwise backward error for Krylov results | `linalg.normwise_backward_error` with `BackwardErrorEstimate` (`BackwardErrorTests`); a function only, the solvers do not report it | partial |
+| MR-03-15 | Normwise backward error for Krylov results | `linalg.normwise_backward_error` with `BackwardErrorEstimate` (`BackwardErrorTests`), and `linalg.attach_backward_error` (ADR-0438), which returns a Krylov result unchanged with the error of its solution on the original system (`least_squares_caveat` flags `cgls`, `lsqr`, `lsmr`, damped and non-square cases; `test_covariance_preconditioner.BackwardErrorTests`). The solvers themselves still do not report it, and an error with an estimated norm is not certified | verified |
 | MR-03-16 | Labelled operator-norm estimate | `BackwardErrorEstimate.operator_norm_source` labels the norm `given` or estimated (`BackwardErrorTests.test_estimated_norm_is_labelled_and_leans_high`) | verified |
 | MR-03-17 | Zero-denominator handling | A zero denominator with a nonzero residual gives `inf`, not zero (`BackwardErrorTests.test_zero_denominator_with_nonzero_residual_is_not_zero`); `gmres` handles `b = 0` as `zero_rhs`; the older solvers were not re-audited | partial |
 | MR-03-18 | Preconditioner action is `M^-1 r` | `linalg.preconditioners` module text and `tests/test_preconditioned_solves.py` (green) | verified |
@@ -94,7 +94,7 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-03-20 | Block Jacobi with per-block Cholesky and setup cost count | `linalg.block_jacobi_preconditioner`; `tests/test_preconditioned_solves.py` (green) | verified |
 | MR-03-21 | Preconditioner declaration (SPD, fixed), identity and counters | `linalg.incomplete_factorization`: `declared_property` (`"spd"` or `"general"`), `applications`, `transpose_applications` and `setup_cost` on ILU(0), IC(0) and SSOR (`test_incomplete_factorization.Ilu0Tests.test_declared_general_and_counted`, `SolverIntegrationTests`, `DeclaredPropertyTests`). Jacobi, block Jacobi and the identity are known SPD through `declared_property` but carry no counters of their own | partial |
 | MR-03-22 | Identity, SSOR, incomplete factorizations, AMG adapters | SSOR, ILU(0) and IC(0) are implemented and tested against exact rational constructions (ADR-0426); the identity is `IdentityOperator`. Algebraic multigrid adapters are not implemented | partial |
-| MR-03-23 | Preconditioner from covariance objects | Audit: missing | proposed |
+| MR-03-23 | Preconditioner from covariance objects | `linalg.prior_preconditioner` (left form `P = C`), `split_prior_preconditioning`, `prior_preconditioned_misfit` and `solve_prior_preconditioned` (ADR-0438): `SplitFormTests` (with a full dense-Cholesky check), `CgStepBoundTests` (exact arithmetic: `n = 5`, rank 2, exactly 3 `Fraction` CG steps, more for the plain Hessian; both forms about rank plus one steps at `n = 40`), `RefusalTests` (a positive semidefinite prior is refused). Not covered: precision-only priors, low-rank prior updates, nonlinear forward models | verified |
 | MR-03-24 | Fixtures MI-07 to MI-11 | All five pass (MI-11 since ADR-0426); see the fixture table | verified |
 | MR-03-25 | ILU(0): defining property, exact LU on a tridiagonal matrix, transpose solve, refusals | `linalg.ilu0`; `test_incomplete_factorization.Ilu0Tests`, `TransposeContractTests` | verified |
 | MR-03-26 | IC(0): exact Cholesky on a tridiagonal matrix, reported shift policy, refusal with `shift="none"` | `linalg.ic0`; `test_incomplete_factorization.Ic0Tests` (Kershaw-type matrix: pivot -5 against the exact pivots 3, 5/3, 3/5, 1/3) | verified |
@@ -112,19 +112,19 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-05-04 | Infeasibility certificate for equalities | `linalg.analyze_equality_constraints`: rank, redundant consistent rows and a checked certificate `A'y = 0`, `b'y != 0`; complete pivoting on small dense problems, not QR or SVD (`ConstraintAnalysisTests`, MI-20) | verified |
 | MR-05-05 | Saddle-point solvers on sparse systems | `linalg.solve_saddle_point_minres`: matrix-free MINRES with a block-diagonal split preconditioner, accepted by the unscaled residual (`SaddleMinresTests`, MI-22 on a chain system, not a Stokes discretization). A sparse direct LDL' of quasi-definite KKT matrices with a static ordering exists (`linalg.sparse_ldl_quasidefinite`; the MI-22 chain with a dual block `-I/2` at 3 and 2000 blocks, `test_sparse_factorization.QuasiDefiniteTests`). The zero dual block of MI-22 itself is not quasi-definite and is refused by that LDL', not factored | partial |
 | MR-05-06 | Fixtures MI-18 to MI-22 | All five pass (MI-19 since ADR-0420); see the fixture table | verified |
-| MR-06-01 | SQP | Not implemented. The inequality QP of ADR-0420 is the subproblem solver an SQP method needs; ADR-0421 does not include SQP | proposed |
-| MR-06-02 | Primal-dual interior point | `optimization.minimize_interior_point` (ADR-0421): slack form, inertia check with recorded shifts, fraction to the boundary, convergence decided on the original KKT residual. Verified for the tested class: small dense problems with exact Hessians, the convex fixtures MI-23 to MI-27, two nonconvex ones, 20 random convex QPs against exact enumeration (`test_interior_point.FixtureTests`, `QuadraticProgramEnumerationTests`, `ReviewFixTests`). Not covered: matrix-free and sparse solves, adaptive barrier updates | verified |
-| MR-06-03 | Merit function, line search, restoration, infeasibility handling | l1 merit with an Armijo model, and rejection of trials outside the domain (`test_interior_point.FailureSemanticsTests`, MI-29); a certificate for affine rows verified in exact rational arithmetic (`infeasible_certified`; a vector that passes only compensated sums, or a nonlinear system, gives `suspected_infeasible`; MI-27). No restoration phase, no second-order correction, no filter | partial |
+| MR-06-01 | SQP | `optimization.minimize_sqp` (ADR-0428): damped BFGS or convexified exact Hessian, l1 merit function with an adaptive penalty, an elastic subproblem, a second-order correction, termination on the KKT residual. Verified for the tested class: small dense problems, the fixtures MI-23 to MI-30, 20 exactly enumerated convex QPs and seeded nonconvex starts (`test_sqp.FixtureTests`, `IndependentSolverTests`, `ElasticAndShiftTests`, `MaratosTests`, `QuasiNewtonTests`, `FailureSemanticsTests`, `ReviewFixTests`). Not covered: a trust region or a filter, restoration beyond the elastic subproblem, sparse or matrix-free subproblems, a SciPy SLSQP or IPOPT comparison, row-norm scaling inside the solve, any global or second-order claim, a convergence theory for the combination as coded | verified |
+| MR-06-02 | Primal-dual interior point | `optimization.minimize_interior_point` (ADR-0421): slack form, inertia check with recorded shifts, fraction to the boundary, convergence decided on the original KKT residual. Verified for the tested class: small dense problems with exact Hessians, the convex fixtures MI-23 to MI-27, two nonconvex ones, 20 random convex QPs against exact enumeration (`test_interior_point.FixtureTests`, `QuadraticProgramEnumerationTests`, `ReviewFixTests`). Not covered by the dense method: matrix-free and sparse solves (they are `optimization.minimize_interior_point_sparse` of ADR-0439, `partial`: no scaling, no derivative check, no Farkas certificate, no diagnostics, no symbolic reuse for the LDL route, no `n = 10^5`; the matrix-free route stagnates on general rows beyond small sizes), adaptive barrier updates | verified |
+| MR-06-03 | Merit function, line search, restoration, infeasibility handling | l1 merit with an Armijo model, and rejection of trials outside the domain (`test_interior_point.FailureSemanticsTests`, MI-29); a certificate for affine rows verified in exact rational arithmetic (`infeasible_certified`; a vector that passes only compensated sums, or a nonlinear system, gives `suspected_infeasible`; MI-27). `minimize_interior_point` has no restoration phase, no second-order correction and no filter; `minimize_sqp` (ADR-0428) adds an elastic subproblem and a second-order correction, and has no filter | partial |
 | MR-06-04 | Constraint scaling inside the solvers | `minimize_interior_point(constraint_scaling="row_norm")` with the `numerics.ConstraintScaling` map back, scaled and unscaled residuals with the divisors from the scaled multipliers, and an objective scale inside the solve (`test_interior_point.ScalingTests`, `FixtureTests.test_tiny_row_needs_scaling`). No variable scaling inside the iteration; the variable scales enter the scaled stationarity only | partial |
 | MR-06-05 | Fixtures MI-23 to MI-30 | All eight pass; for MI-28 and MI-30 the diagnostics are tested and no derivative is offered (`derivative_claim == "none"`), so there is no derivative refusal to test | verified |
 | MR-07-01 | Implicit tangent, residual form | `numerics.residual_implicit_tangent`; `tests/test_implicit_derivatives.py` (green); m11 oracle MI-36 | verified |
 | MR-07-02 | Implicit adjoint, residual form | `numerics.residual_implicit_adjoint`; `tests/test_implicit_derivatives.py` (green) | verified |
 | MR-07-03 | Linear tangent and adjoint | `tests/test_implicit_derivatives.py` (green) | verified |
 | MR-07-04 | Implicit certificate fields for KKT systems | `numerics.SolutionDerivativeCertificate` (ADR-0422): KKT residual components, active and weakly active sets, scaled margins, inertia with its reliability flag, a second-order flag, a condition estimate labelled a lower bound, independent tangent and adjoint residuals, factorization and solve counts, regularization 0, assumptions (`test_solution_derivatives.RecordChecksTests`, `ConditionEstimateTests`, `MI31RidgeTests.test_mi_31_certificate_fields`). An operator route and a rank estimate for large systems are not included | partial |
-| MR-07-05 | Adapter from a nonlinear-program result to a residual map | Not done: the record and the callables of `numerics.kkt_solution_map` are explicit. `NLPResult` carries the point, the multipliers, the slacks, the active-set labels and the diagnostics such an adapter needs | proposed |
+| MR-07-05 | Adapter from a nonlinear-program result to a residual map | `numerics.nlp_solution_map` (ADR-0429): builds the map from a `ParametricNLP` and an `NLPResult` and refuses an unconverged status, a recomputed KKT residual above a threshold, a negative multiplier, a weakly active or unresolved row, non-finite values, a missing exact Hessian and a second-order or singular refusal of the map (`test_nlp_solution_adapter.GateTests`, `FixtureTests`, `ReviewFixTests`). Verified for the dense small path. Not covered: a parameter in the bounds, an operator route | verified |
 | MR-07-06 | Finite-difference re-solve validation helper | `numerics.finite_difference_study` (step grid 1e-1 to 1e-7 scaled to `theta`, plateau, one-sided gap, branch and acceptance hooks); `test_solution_derivatives.FiniteDifferenceHelperTests`, and the MI-31, MI-33 and MI-35 tests | verified |
 | MR-07-07 | Bilevel objective wrapper | `numerics.BilevelObjective` (outer value and gradient, inner status propagation, a KKT-accuracy gate, a budget, separate counts); `test_solution_derivatives.BilevelTests`. The opt-in regularized approximation is not implemented | partial |
-| MR-07-08 | Batched directions and factor reuse | One factorization per solution map is reused by every `jvp` and `vjp` (counts in the certificate; `test_solution_derivatives.MI31RidgeTests`). A batched API is not provided | partial |
+| MR-07-08 | Batched directions and factor reuse | `NLPSolutionMap.jvp_many`, `vjp_many` and `primal_jacobian` reuse the one factorization and report factorizations and solves apart from callback evaluations (`test_nlp_solution_adapter.BatchedTests.test_batched_equals_single_solves_with_one_factorization`); `resolve_check` re-solves from one cold start with an active-set check (`ResolveTests`: branch exclusion, step study, a wrong derivative is detected). Verified for the dense path | verified |
 | MR-07-09 | Dot-product and Taylor checks as shared helpers | m11: `tests/linalg_helpers.py` adds them to the test tree | verified |
 | MR-07-10 | Gradient provider for implicit and ODE routes | Audit: partial | proposed |
 | MR-07-11 | Fixtures MI-31 to MI-36 | All six pass; see the fixture table | verified |
@@ -143,9 +143,9 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-09-03 | Riemannian steepest descent, conjugate gradient, trust region | `riemannian_steepest_descent` and `riemannian_conjugate_gradient` (Polak-Ribiere plus or Fletcher-Reeves, projection transport, descent reset, Armijo along the retraction) are verified; no strong-Wolfe theory is claimed. `riemannian_trust_region` (Steihaug tangent subproblem, ratio test, optional negative-curvature escape) is verified on the sphere, Stiefel, SO(3), a product, Euclidean space and SPD (`test_riemannian_spd_trust_region.MI42SphereTrustRegion`, `MI43StiefelTrustRegion`, `OtherManifolds`, `KarcherMeans`; ADR-0425). A quasi-Newton method with transport is not implemented | partial |
 | MR-09-04 | Fixtures MI-42 to MI-46 | All five pass (MI-45 since ADR-0425); see the fixture table | verified |
 | MR-10-01 | Adam baseline | `optimization.stochastic` Adam; audit: verified; not re-run here | proposed |
-| MR-10-02 | SGD, momentum SGD, SVRG, SAGA, projected SGD | `optimization.sgd_minimize`: plain, momentum, projected and Polyak-Ruppert-averaged SGD, `PowerDecayStep`, `box_gradient_mapping` (ADR-0390; `Mi47Tests`, `Mi48Tests`, `SgdRuleTests`); the result never claims `converged`. SVRG and SAGA are not implemented | partial |
+| MR-10-02 | SGD, momentum SGD, SVRG, SAGA, projected SGD | `optimization.sgd_minimize`: plain, momentum, projected and Polyak-Ruppert-averaged SGD, `PowerDecayStep`, `box_gradient_mapping` (ADR-0390; `Mi47Tests`, `Mi48Tests`, `SgdRuleTests`); the result never claims `converged`. `optimization.svrg_minimize` and `saga_minimize` (ADR-0437) implement SVRG (options I and II) and SAGA with an optional box projection, counts, memory and failure accounting, checked against exact `Fraction` replays, the exact ridge and box optima and mutants. The convergence theorems cited (Johnson and Zhang, Theorem 1, option II, unconstrained; Defazio, Bach and Lacoste-Julien, Theorem 1, each component strongly convex) were read, their hypotheses are checked nowhere in the code and no test setting satisfies them, projected SVRG is covered by no theorem read, and no rate is asserted | partial |
 | MR-10-03 | SAA fixed-batch wrapper and scenario provider with immutable sample identifiers | `optimization.ScenarioProvider`, `ScenarioSet`, `SampleAverageObjective`, `solve_saa`, `replicated_saa` (ADR-0390): identifiers and seeds independent of the executor and the worker count (serial, thread, and process with 2 workers); fidelity and units are labels, with no unit conversion; `ScenarioLineageTests`, `ReplicatedSaaTests` | verified |
-| MR-10-04 | Failure accounting with no silent drop; streaming moments | Failed and nonfinite scenarios are counted under a declared rule (`Mi51Tests`). The means use exactly rounded `math.fsum` sums, not the streaming `RunningMoments` accumulators | partial |
+| MR-10-04 | Failure accounting with no silent drop; streaming moments | Failed and nonfinite scenarios are counted under a declared rule (`Mi51Tests`). The variance-reduced methods count and refuse non-finite components and undo the step that reached a failing point (`test_variance_reduced.NonfiniteTests`); the full pass of SVRG accumulates in streaming exact sums. The means of the SAA routes still use exactly rounded `math.fsum` sums, not the streaming `RunningMoments` accumulators | partial |
 | MR-10-05 | CVaR value, VaR, expected shortfall | `risk.conditional_value_at_risk`; `tests/test_risk_analysis.py` (green); m11: MI-49 values at three levels | verified |
 | MR-10-06 | Mean-variance objective and gradient | `risk.mean_variance_objective` with the gradient in the scenario losses, for the scenario law and for an equally weighted sample (ADR-0391); `test_risk_cvar_dro.MeanVarianceTest` | verified |
 | MR-10-07 | Bounded confidence sequences for stopping | Audit: verified; not re-run here | proposed |
@@ -170,14 +170,15 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-12-09 | Preregistration of statistical targets | Audit: partial | proposed |
 | MR-13-01 | Common campaign report | Audit: partial | proposed |
 | MR-13-02 | Campaign ledger, dataset manifests, checkpoint and run executor | Audit: verified; not re-run here | proposed |
-| MR-13-03 | Four end-to-end studies B1 to B4 | Audit: partial reuse only | proposed |
+| MR-13-03 | Four end-to-end studies B1 to B4 | Four studies with stored reports, fast tests and notes (ADR-0433 to ADR-0436), each a study and not a library capability. B1 (`test_case_b1_inverse_diffusion`): inverse crime avoided and an exact-discrete case kept; dense, matrix-free and L-BFGS routes compared (L-BFGS did not reach its tolerance); gradient Taylor test; forward-map mesh refinement; goal covariance against dense solves; prior strength chosen on validation data with the test data scored once; no two-dimensional case. B2 (`test_case_b2_elastic_bar`): the deterministic part is verified against an exact rational enumeration (`ExactSolutionTests`, `InteriorPointTests`, `AssemblyTests`), the scenario study is a result and not a verified claim (`ScenarioStudyTests` check the optimality on the training sample, the independence of the test sample and the recomputation), a weak-duality bound certifies each CVaR design for its training sample only; the SQP route was not added to the case. B3 (`test_case_b3_dynamic_calibration`): the exact Kalman score against the RK4 reduced functional, forward sensitivity against the adjoint, checkpoint reproducibility, a positive decay bound, the Laplace approximation against an exact Gaussian benchmark and a grid posterior; the sensor design shows no significant gain over uniform spacing at 60 runs (partial); correlated noise and other truths or pilots are deferred. B4 (`test_case_b4_budgeted_design`): closed forms for every objective, separate objectives, scenario lineage, no fixed-sample interval after adaptive stopping, heuristic results labelled, sensitivity to the law and the radius (partial: the radius is swept, not calibrated); two-phase importance sampling is deferred (no second fidelity) | partial |
 | MR-13-04 | Integration contracts for external projects | Not started | proposed |
 | MR-13-05 | Staged release checklist and handoff report | Not started | proposed |
 
 ## Fixture table
 
 Owner is the work package that implements the fixture's subject (m01 to m11
-in the first wave, m12 to m19 in the second). `pass` means this checkout has a routine that answers the fixture and the
+in the first wave, m12 to m19 in the second). The third wave (m20 to m31) adds
+no fixture owner; it adds tests to the Test column of existing rows. `pass` means this checkout has a routine that answers the fixture and the
 test named in the Test column compares it with the oracle (for MI-01 to MI-05,
 tests the existing operator and derivative interfaces). `not implemented`
 means no routine answers it yet: the oracle value exists and is self-verified
@@ -188,12 +189,12 @@ as expected failures.
 
 | Fixture | Owner | Subject | Oracle | Test | Status |
 |---|---|---|---|---|---|
-| MI-01 | m11 | ``A = [[1, 2, 0], [0, -1, 3]]``, adjoint action and dot test | `mi_01` | ExistingOperatorContractTest.test_forward_and_transpose_products_are_exact | pass |
+| MI-01 | m11 | ``A = [[1, 2, 0], [0, -1, 3]]``, adjoint action and dot test | `mi_01` | ExistingOperatorContractTest.test_forward_and_transpose_products_are_exact; test_derivative_capabilities.DotTestTests.test_mi01_exact_products_and_dot | pass |
 | MI-02 | m11 | ``f = 1/2 x'Qx``, ``Q = [[4, 1], [1, 3]]``, at ``x = (2, -1)`` | `mi_02` | ExistingDerivativeContractTest.test_quadratic_value_gradient_and_hessian_vector_products | pass |
 | MI-03 | m11 | ``F(x) = (x1^2 + x2, x1 x2)`` at ``(2, 3)`` | `mi_03` | ExistingDerivativeContractTest.test_jacobian_products_are_exact | pass |
 | MI-04 | m11 | variable scaling ``S = diag(1e-3, 1e3)`` with ``x = S z`` | `mi_04` | ScalingMapTest; ScalingRouteTest | pass |
-| MI-05 | m11 | wrong transpose, stale cache and NaN callback | `mi_05` | ExistingOperatorContractTest.test_wrong_transpose_is_detected_with_the_exact_inner_products; NanNeverSucceedsTest; test_benchmark_orbit.LinearizationCacheTest | pass |
-| MI-06 | m01 | sparse storage worked example of the specification | `mi_06` | test_linalg_sparse.Mi06FixtureTests | pass |
+| MI-05 | m11 | wrong transpose, stale cache and NaN callback | `mi_05` | ExistingOperatorContractTest.test_wrong_transpose_is_detected_with_the_exact_inner_products; NanNeverSucceedsTest; test_benchmark_orbit.LinearizationCacheTest; test_derivative_capabilities.DotTestTests.test_mi05_wrong_transpose_is_detected; test_derivative_capabilities.CachedProviderTests.test_mi05_stale_cache_after_model_version_change; test_derivative_capabilities.FailureStatusTests.test_nan_callback_is_nonfinite; test_evaluation_cache.InvalidationTests.test_stale_record_and_expected_key_are_refused | pass |
+| MI-06 | m01 | sparse storage worked example of the specification | `mi_06` | test_linalg_sparse.Mi06FixtureTests; test_sparse_lu.SpecificationExampleTests.test_solve_and_transpose_solve_recover_x_in_every_configuration | pass |
 | MI-07 | m03 | SPD ``A = [[4, 1], [1, 3]]``, ``b = (1, 2)``, ``x = (1/11, 7/11)`` | `mi_07` | LibraryAgreementTest.test_mi_07_conjugate_gradient_and_preconditioned_variant; test_linalg_minres_preconditioned.ConjugateGradientAuditTests.test_mi07_exact_fractions_plain_and_jacobi; test_linalg_minres_preconditioned.ConjugateGradientAuditTests.test_mi07_zero_rhs_and_exact_start_no_iterations | pass |
 | MI-08 | m03 | symmetric indefinite ``[[0, 1], [1, 0]]``, ``b = (2, 3)`` | `mi_08` | LibraryAgreementTest.test_mi_08_minres_on_an_indefinite_system; test_linalg_minres_preconditioned.ConjugateGradientAuditTests.test_mi08_cg_refuses_indefinite_swap_matrix; test_linalg_minres_preconditioned.ConjugateGradientAuditTests.test_mi08_negative_curvature_on_first_direction; test_linalg_minres_preconditioned.ConjugateGradientAuditTests.test_mi08_zero_curvature_diag_one_minus_one | pass |
 | MI-09 | m02 | nonnormal ``A = [[1, 10, 0], [0, 1, 10], [0, 0, 1]]`` | `mi_09` | test_linalg_gmres.Mi09NonNormalTests | pass |
@@ -210,17 +211,17 @@ as expected failures.
 | MI-20 | m04 | inconsistent and redundant equality constraints | `mi_20` | test_kkt_equality_qp.ConstraintAnalysisTests; test_kkt_equality_qp.EqualityQPTests.test_mi20_inconsistent_equalities; test_kkt_equality_qp.EqualityQPTests.test_mi20_redundant_consistent_nonunique_multipliers | pass |
 | MI-21 | m04 | indefinite ``H = diag(-1, 2)`` with the constraint ``x1 = 0`` | `mi_21` | test_kkt_equality_qp.EqualityQPTests.test_mi21_cg_is_not_applicable_to_the_whole_kkt_matrix; test_kkt_equality_qp.EqualityQPTests.test_mi21_indefinite_hessian_positive_on_null_space; test_kkt_equality_qp.EqualityQPTests.test_mi21_same_hessian_without_constraints_is_unbounded; test_kkt_equality_qp.EqualityQPTests.test_mi21_unbounded_along_a_constrained_direction | pass |
 | MI-22 | m04, m19 | manufactured sparse saddle system, block-diagonal preconditioning | `mi_22` | test_kkt_equality_qp.SaddleMinresTests; test_sparse_factorization.QuasiDefiniteTests.test_mi22_construction_with_a_dual_block; test_sparse_factorization.QuasiDefiniteTests.test_larger_kkt_system_without_dense_storage | pass |
-| MI-23 | m12, m13 | ``min (x - 2)^2`` subject to ``x <= 1`` | `mi_23` | test_qp_active_set.Mi23Tests; test_interior_point.FixtureTests.test_mi23_active_inequality; test_interior_point.ProblemModelTests.test_sign_convention_residual_at_the_exact_points | pass |
-| MI-24 | m12, m13 | ``min x^2 + y^2`` subject to ``x + y = 1``, ``L = f + lambda c`` | `mi_24` | test_interior_point.FixtureTests.test_mi24_equality_multiplier_sign; test_qp_active_set.EqualityMixTests.test_mi24_with_inactive_inequality | pass |
-| MI-25 | m13 | ``min (x - 2)^2 + y^2`` on ``x^2 + y^2 <= 1`` | `mi_25` | test_interior_point.FixtureTests.test_mi25_nonlinear_active_constraint; test_interior_point.ProblemModelTests.test_lagrangian_hessian_of_mi25_is_two_plus_two_nu | pass |
-| MI-26 | m13 | ``min x^2`` subject to ``x^2 = 1`` | `mi_26` | test_interior_point.FixtureTests.test_mi26_two_local_roots_no_uniqueness_claim | pass |
-| MI-27 | m12, m13 | ``min x^2`` subject to ``x >= 1`` and ``x <= 0`` | `mi_27` | test_qp_active_set.InfeasibleTests; test_interior_point.FixtureTests.test_mi27_infeasible_pair_has_a_checked_certificate; test_interior_point.FixtureTests.test_mi27_equality_pair_and_exact_certificate_of_non_dyadic_data; test_interior_point.FixtureTests.test_feasible_linear_system_gets_no_certificate; test_interior_point.FixtureTests.test_tampered_certificates_are_refused | pass |
-| MI-28 | m13 | ``min x^2`` subject to ``x^2 = 0`` | `mi_28` | test_interior_point.FixtureTests.test_mi28_singular_jacobian_is_reported | pass |
-| MI-29 | m13 | ``min -log x`` on ``0 < x <= 2`` | `mi_29` | test_interior_point.FixtureTests.test_mi29_trial_outside_the_domain_is_rejected | pass |
-| MI-30 | m13 | redundant constraints, a weakly active bound, tiny scaled rows | `mi_30` | test_interior_point.FixtureTests.test_mi30_redundant_rows_weak_bound_and_row_scaling; test_interior_point.FixtureTests.test_tiny_row_needs_scaling | pass |
+| MI-23 | m12, m13 | ``min (x - 2)^2`` subject to ``x <= 1`` | `mi_23` | test_qp_active_set.Mi23Tests; test_interior_point.FixtureTests.test_mi23_active_inequality; test_interior_point.ProblemModelTests.test_sign_convention_residual_at_the_exact_points; test_sqp.FixtureTests.test_mi23_active_inequality; test_interior_point_sparse.FixtureTests.test_mi23_active_inequality | pass |
+| MI-24 | m12, m13 | ``min x^2 + y^2`` subject to ``x + y = 1``, ``L = f + lambda c`` | `mi_24` | test_interior_point.FixtureTests.test_mi24_equality_multiplier_sign; test_qp_active_set.EqualityMixTests.test_mi24_with_inactive_inequality; test_sqp.FixtureTests.test_mi24_equality_multiplier_sign; test_interior_point_sparse.FixtureTests.test_mi24_equality_multiplier_sign | pass |
+| MI-25 | m13 | ``min (x - 2)^2 + y^2`` on ``x^2 + y^2 <= 1`` | `mi_25` | test_interior_point.FixtureTests.test_mi25_nonlinear_active_constraint; test_interior_point.ProblemModelTests.test_lagrangian_hessian_of_mi25_is_two_plus_two_nu; test_sqp.FixtureTests.test_mi25_nonlinear_active_constraint; test_sqp.QuasiNewtonTests.test_bfgs_matrix_learns_the_lagrangian_hessian_not_the_objective_one; test_interior_point_sparse.FixtureTests.test_mi25_nonlinear_active_constraint; test_nlp_solution_adapter.FixtureTests.test_mi25_with_parameter_in_the_objective | pass |
+| MI-26 | m13 | ``min x^2`` subject to ``x^2 = 1`` | `mi_26` | test_interior_point.FixtureTests.test_mi26_two_local_roots_no_uniqueness_claim; test_sqp.FixtureTests.test_mi26_two_local_roots_no_uniqueness_claim | pass |
+| MI-27 | m12, m13 | ``min x^2`` subject to ``x >= 1`` and ``x <= 0`` | `mi_27` | test_qp_active_set.InfeasibleTests; test_interior_point.FixtureTests.test_mi27_infeasible_pair_has_a_checked_certificate; test_interior_point.FixtureTests.test_mi27_equality_pair_and_exact_certificate_of_non_dyadic_data; test_interior_point.FixtureTests.test_feasible_linear_system_gets_no_certificate; test_interior_point.FixtureTests.test_tampered_certificates_are_refused; test_sqp.FixtureTests.test_mi27_infeasible_pair_certified_only_by_the_linear_certificate; test_sqp.FixtureTests.test_nonlinear_infeasibility_is_never_certified | pass |
+| MI-28 | m13 | ``min x^2`` subject to ``x^2 = 0`` | `mi_28` | test_interior_point.FixtureTests.test_mi28_singular_jacobian_is_reported; test_sqp.FixtureTests.test_mi28_singular_jacobian_is_reported | pass |
+| MI-29 | m13 | ``min -log x`` on ``0 < x <= 2`` | `mi_29` | test_interior_point.FixtureTests.test_mi29_trial_outside_the_domain_is_rejected; test_sqp.FixtureTests.test_mi29_domain_trial_is_rejected_and_state_kept; test_interior_point_sparse.FixtureTests.test_mi29_domain_trial_rejected_and_bound_multiplier | pass |
+| MI-30 | m13 | redundant constraints, a weakly active bound, tiny scaled rows | `mi_30` | test_interior_point.FixtureTests.test_mi30_redundant_rows_weak_bound_and_row_scaling; test_interior_point.FixtureTests.test_tiny_row_needs_scaling; test_sqp.FixtureTests.test_mi30_weakly_active_bound_and_redundant_rows | pass |
 | MI-31 | m14 | ridge ``min 1/2 (x - theta)^2 + lambda x^2 / 2`` | `mi_31` | test_solution_derivatives.MI31RidgeTests; test_solution_derivatives.BilevelTests.test_mi_31_value_and_gradient | pass |
 | MI-32 | m14 | ``min (x1^2 + x2^2)/2`` subject to ``x1 + x2 = theta`` | `mi_32` | test_solution_derivatives.MI32EqualityTests | pass |
-| MI-33 | m14 | ``min (x - theta)^2 / 2`` subject to ``x >= 0`` | `mi_33` | test_solution_derivatives.MI33BoundTests | pass |
+| MI-33 | m14 | ``min (x - theta)^2 / 2`` subject to ``x >= 0`` | `mi_33` | test_solution_derivatives.MI33BoundTests; test_nlp_solution_adapter.FixtureTests.test_weakly_active_inequality_switch | pass |
 | MI-34 | m14 | ``min (x - theta)^4``; singular inner Hessian | `mi_34` | test_solution_derivatives.MI34SingularTests | pass |
 | MI-35 | m14 | ``min //x - (theta, 0)//^2 / 2`` subject to ``//x//^2 <= 1`` | `mi_35` | test_solution_derivatives.MI35CircleTests | pass |
 | MI-36 | m14 | nonsymmetric residual ``R(z, theta) = A(theta) z - b`` | `mi_36` | test_solution_derivatives.MI36NonsymmetricTests | pass |
@@ -234,8 +235,8 @@ as expected failures.
 | MI-44 | m07, m17 | SO(3) orthogonal Procrustes ``f = //R - R0//_F^2 / 2`` | `mi_44` | test_riemannian.MI44ProcrustesTests; test_riemannian_spd_trust_region.OtherManifolds.test_so3_procrustes | pass |
 | MI-45 | m17 | SPD manifold with the affine-invariant metric | `mi_45` | test_riemannian_spd_trust_region.MI45ScalarAndMatrixGeodesics; test_riemannian_spd_trust_region.MetricAndGradient | pass |
 | MI-46 | m07, m17 | product manifold ``S^1 x R^2`` with a cross-coupled objective | `mi_46` | test_riemannian.MI46ProductTests; test_riemannian_spd_trust_region.OtherManifolds.test_product_sphere_times_euclidean_mi46 | pass |
-| MI-47 | m08 | ``xi in {-1, 3}`` equiprobable, ``f = (x - xi)^2/2`` | `mi_47` | test_sgd_saa.Mi47Tests | pass |
-| MI-48 | m08 | ``x in [0, 1]``, ``xi in {2, 4}`` equiprobable, ``f = (x - xi)^2/2`` | `mi_48` | test_sgd_saa.Mi48Tests | pass |
+| MI-47 | m08 | ``xi in {-1, 3}`` equiprobable, ``f = (x - xi)^2/2`` | `mi_47` | test_sgd_saa.Mi47Tests; test_variance_reduced.FixtureThroughFiniteSumTests.test_mi47_two_point_mean | pass |
+| MI-48 | m08 | ``x in [0, 1]``, ``xi in {2, 4}`` equiprobable, ``f = (x - xi)^2/2`` | `mi_48` | test_sgd_saa.Mi48Tests; test_variance_reduced.FixtureThroughFiniteSumTests.test_mi48_box_optimum_at_the_bound | pass |
 | MI-49 | m09 | CVaR of the losses ``(0, 1, 4, 10)`` with equal weights | `mi_49` | LibraryAgreementTest.test_mi_49_conditional_value_at_risk; test_risk_cvar_dro.CVaRRepresentationTest.test_mi49_fractional_tail_value_is_eight; test_risk_cvar_dro.CVaRRepresentationTest.test_agrees_with_measures_and_exact_on_random_scenarios | pass |
 | MI-50 | m08 | linear regression, exact mean-loss gradient | `mi_50` | test_sgd_saa.Mi50Tests | pass |
 | MI-51 | m08 | failed and nonfinite samples are counted, never dropped silently | `mi_51` | test_sgd_saa.Mi51Tests | pass |
@@ -287,6 +288,12 @@ Fixture status totals (58 fixtures): before the first wave of packages, 11
 to m19), 57 `pass`, 1 `partial` (MI-17) and 0 `not implemented`. MI-19, MI-23 to MI-41 and
 MI-45 moved from `not implemented` to `pass`, and MI-11 from `partial` to `pass`.
 MI-17 stays `partial`: the `n = 10^5` cases run in the slow tier only.
+After the third wave (m20 to m31) the totals are the same, 57 `pass`, 1
+`partial` (MI-17) and 0 `not implemented`: no fixture changed status. Fourteen
+fixture rows (MI-01, MI-05, MI-06, MI-23 to MI-30, MI-33, MI-47, MI-48) gained
+tests in the Test column, from the SQP route, the sparse interior point, the
+adapter, the sparse LU, the derivative-capability provider and the
+variance-reduced methods.
 
 ## Packages of wave 1
 
@@ -586,6 +593,247 @@ matrices, supernodal and multifrontal methods, approximate minimum degree,
 nested dissection, numerical pivoting for general indefinite matrices,
 iterative refinement, and a comparison with compiled libraries.
 
+## Packages of wave 3
+
+Each package ran its own test module. The counts below are from
+`python -m unittest <module>` under Python 3.12.1 in this checkout, with
+`PYTHONPATH="src;tests"`, after the packages were merged. Negative controls
+(mutants) were applied to a copy of the code one at a time and restored; none is
+in the repository. The integrated cases (m25 to m28) are studies under
+`benchmarks/`, with a stored report and a note each; they add no public API.
+
+### m20: sequential quadratic programming (ADR-0428)
+
+Module `optimization.sqp`; tests `tests/test_sqp.py`: 35 tests, OK. MI-23 to
+MI-30 pass through the SQP route (both Hessian options, with exact `Fraction`
+residuals for MI-23 to MI-25). Three further fixtures are not numbered: an
+inconsistent linearization at a feasible problem (`ElasticAndShiftTests`, one
+elastic iteration), a nonconvex Lagrangian Hessian with a recorded shift
+(`ElasticAndShiftTests`) and the Maratos problem (`MaratosTests`, the correction
+reduces the rejected trials from four starts). SQP agrees with
+`minimize_interior_point` within `5e-8` (measured maximum `1.1e-8`) on MI-23,
+MI-24, MI-25, MI-29 and five random QPs, and with an exact enumeration of 20
+strictly convex QPs. Four mutants (the sign of the equality or the inequality
+term in the BFGS gradient difference, the sign of the violation term of the
+merit slope, negated QP inequality multipliers) each failed tests; after the
+review, a build without the positive-definiteness guard failed 1 test and one
+without the retry of the elastic QP failed 4. Open: a mutant that relabels a
+stationary violation as `suspected_infeasible` whatever the probes say survives
+the tests (the text of the label is tested, that branch is not); the hyperbola
+`x y = 1` with the exact Hessian from `(-6, 6)` and `(6, -6)` ends in `stagnation`
+after a convexification shift up to 8.2e3 (recorded, not investigated);
+`solve_convex_qp` has no warm start, so every iteration solves its QP from
+scratch; `NLPResult` was not reused (its fields are barrier-specific), so
+`SQPResult` repeats the KKT record. See the findings for the helpers shared with
+the interior-point module and for the relabelling in `minimize_interior_point`.
+
+### m21: adapter from a nonlinear-program result to the solution map (ADR-0429)
+
+Module `numerics.nlp_solution_adapter`; tests
+`tests/test_nlp_solution_adapter.py`: 28 tests, OK. MR-07-05 and MR-07-08
+move to `verified` for the dense path. Fixtures with exact oracles: `min (x - p)^2`
+with `x <= 1` (derivative 1, 0, and a refusal at the exactly weakly active
+point), MI-25 with the parameter in the objective (`Fraction` solve of the
+linearized KKT system and the closed form `(I - z z') / r`), an equality
+quadratic, a Jacobian that depends on the parameter, and the layout of the bound
+multipliers. The module sits in `numerics`, so it cannot import `optimization`:
+it reads the problem and the result through protocols and recomputes the scaled
+KKT residual, which the tests compare with `nlp_kkt_residual` (agreement to
+`1e-12`, also with row, variable and objective scales). Nine mutants each failed
+at least one test; two of them (the weak gate and the goal part) first survived
+and led to the exactly weakly active record and the goal tests. An independent
+review found the defect of `kkt_solution_map` listed in the findings, one
+`margin_tolerance` replaced two thresholds, and each side of the bounds is
+normalised on its own. Open: a parameter in the bounds, an operator route.
+
+### m22: MINRES-QLP (ADR-0430)
+
+Module `linalg.minres_qlp`; tests `tests/test_minres_qlp.py`: 36 tests, OK.
+MR-03-12 moves to `partial`. The fixtures are not in the specification and are
+not numbered `MI-`: `diag(1, 2, 0)` with a compatible and an incompatible right
+side (`DiagonalFixtureTests`), the singular 1-D Neumann Laplacian of orders 4, 5,
+6 and 8 with a compatible and an incompatible right side against an exact
+`Fraction` pseudo-inverse (`NeumannFixtureTests`), a nonsingular indefinite system
+(`NonsingularAgreementTests`) and a plain `minres` that is not minimum-length on
+an incompatible case. A second exact route uses rank 1 to 4 rational spectra from
+a Hadamard eigendecomposition (`HadamardSpectrumTests`), and example 7.1 of the
+paper is run with its preconditioner (`PaperExampleTests`). Five mutants of the
+first version failed 4 to 11 tests each. The printed Algorithm 1 has two
+misprints that the tests detect by mutants (line 33 uses `w^(3)` where (5.8)
+needs `w^(4)`; line 29 omits the nontrivial reflection at `k = 2`). After an
+independent review the run ends at a negligible last pivot and a late `||A r||`
+test returns `x_k` with `mu_k = 0`; the batteries of ADR-0430 (2400 random systems
+and 600 mildly incompatible ones, numpy `pinv` reference) show 0 wrong
+acceptances at the default tolerance and 12 not-converged `true_residual_check`
+outcomes, none of them wrong. Open: no reorthogonalized variant; at `tolerance = 1e-8` the
+review saw 34 of 3000 systems accepted as `residual_tolerance` with an answer
+that is not the minimum-length solution (see the findings).
+
+### m23: nonsymmetric sparse LU and SciPy interoperability (ADR-0431)
+
+Module `linalg.sparse_lu`; tests `tests/test_sparse_lu.py`: 49 tests, OK, 1
+skipped (the slow tier, `n = 10^5`). MR-02-06, MR-02-07 and MR-02-14 move to
+`verified`. The document 02 example (MI-06) is factored in 24 configurations of
+ordering, pattern and threshold against an exact `Fraction` Gauss-Jordan solve.
+Exact factors, an exact threshold-pivoting reference that does not take the
+module's permutation (40 matrices), structural-rank refusals (60 random
+patterns), and the `n = 10^4` cases run under the dense guard. Five mutants
+failed 1 to 15 fast tests each (no `P` in the transposed solve, a flipped
+update sign, no pivoting, a transposed `U` solve without the diagonal division,
+an ignored transpose flag), and four after the review (a whole-column scale, no
+structural pre-check, ties to the largest row, a diagonal that is never
+preferred). The review replaced the whole-column singularity scale by the largest
+original entry among the candidate rows, and made the structural rank decide
+before any numeric work. The function is `sparse_lu_factor`, because a function
+named `sparse_lu` would shadow its module. Open: supernodes, symbolic reuse,
+iterative refinement, a fill comparison with SciPy's ordering.
+
+### m24: status vocabulary, evaluation cache and derivative capabilities (ADR-0432)
+
+Modules `foundations.solver_status`, `numerics.evaluation_cache` and
+`numerics.derivative_capabilities`; tests `tests/test_solver_status.py` (12
+tests), `tests/test_evaluation_cache.py` (18 tests) and
+`tests/test_derivative_capabilities.py` (30 tests), all OK. MR-01-04,
+MR-01-06 and MR-01-07 move to `verified`, MR-01-09 to `partial`. Fixture MI-05 is
+exercised through the new provider: the exact inner products 3 and 3 for the
+right transpose and 3 and -15 for a misread transpose, a stale cache after a
+model-version change, and a non-finite callback. Four mutants each failed tests
+(dot error forced to zero, a key change that keeps entries, an unknown external
+name mapped to `converged`, NaN treated as finite). The review gave every provider
+a unique cache kind, made `dot_test` and `symmetry_test` normalise their vectors
+and refuse zero ones, and moved the audit to the whole tree by default. No
+existing result class or route was migrated; the audit is a list of findings.
+
+### m25: integrated case B1, inverse diffusion (ADR-0433)
+
+Study `benchmarks/case_b1_inverse_diffusion.py`, report
+`benchmarks/results/case_b1_inverse_diffusion.json`, note
+`docs/research/integrated-cases/b1-inverse-diffusion.md`; tests
+`tests/test_case_b1_inverse_diffusion.py`: 22 tests, OK. No MI fixture is
+claimed. Requirement evidence is in MR-13-03. Findings: L-BFGS on the reduced
+functional stops on its line search (full profile) or its resolution test
+(reduced profile) above its tolerance of `1e-8`, while the dense and Krylov
+routes reach their stops, and the three points agree to `2.2e-8`; the goal
+posterior standard deviation omits the bias of the smoothness prior (the mean
+z score of the third goal is about 1.75 over 30 draws, and 60 percent of the runs
+have `|z| <= 2`); the dense Gauss-Newton first ran null iterations at the
+rounding floor of the gradient and now stops on its step test. The memory ratio of
+the dense route over the matrix-free route (1.94, 4.14, 8.73, 18.05 at 32 to 256
+cells) is measured per route in a fresh interpreter; an earlier measurement on a
+shared model was three times larger and was replaced. Two mutants (an adjoint
+product with the wrong sign, a zeroed `Q_m`) failed tests. The stored JSON needed
+one entry in `tools/oracle_registry_metadata.py`.
+
+### m26: integrated case B2, constrained design of an elastic bar (ADR-0434)
+
+Study `benchmarks/case_b2_elastic_bar.py`, report
+`benchmarks/results/case_b2_elastic_bar.json`, note
+`docs/research/integrated-cases/b2-elastic-bar.md`; tests
+`tests/test_case_b2_elastic_bar.py`: 40 tests, OK. No MI fixture changes (the
+static bar MI-39 is already `pass` in `test_reduced_functional`). The
+deterministic design has an exact rational solution by water filling, confirmed
+by enumeration of the active sets in exact arithmetic, and the interior-point
+method reproduces it. Findings: a weakly active bound costs accuracy (design
+error `7.8e-6` against `9.4e-10` or less in the other cases) because strict
+complementarity fails; `solve_convex_qp` at the interior-point point of the
+no-slack case returns `infeasible_certified` because that point violates the
+volume row by rounding, while at the exact point it returns `converged`; the
+weak-duality bound certifies the CVaR designs for their training sample only
+(gap `1.0e-9` to `1.1e-8`). Four mutants (an area proportional to `sqrt(E)`, a
+Hessian-vector product without the factor 2, a dropped element difference, a wrong
+tail level in the CVaR problem) failed 12, 3, 3 and 2 tests. The stored JSON needed
+the same registry entry as B1.
+
+### m27: integrated case B3, dynamic calibration and sensor design (ADR-0435)
+
+Study `benchmarks/case_b3_dynamic_calibration.py`, report
+`benchmarks/results/case_b3_dynamic_calibration.json`, note
+`docs/research/integrated-cases/b3-dynamic-calibration.md`; tests
+`tests/test_case_b3_dynamic_calibration.py`: 22 tests, OK, 1 skipped
+(slow tier). MI-40 is reused unchanged. Findings: greedy goal-oriented selection
+is not optimal against enumeration on a thinned candidate set (goal variance
+0.00100 against 0.00094), while greedy D and A hit the optimum there; out of
+sample, the greedy designs improve on uniform spacing by 0.0013 to 0.0037 in rmse
+with a Monte Carlo error of about 0.0023, at most 1.6 standard errors, so no gain
+is shown at 60 runs; in the boundary scenario the intervals for the decay cover
+118 of 120 runs (exact one-sided binomial p = 0.058, weak evidence alone);
+`minimize_box_projected` converged in all of more than 360 fits and is a projected
+method, not L-BFGS-B; noise correlation is not studied. In `Rk4ReducedFunctional`
+a `vjp_y` that reads `theta` receives the parameter vector of the functional, so a
+functional whose parameters are the initial state needs a closure (a usage point,
+not a defect). A sign-flipped parameter product fails the Taylor test.
+
+### m28: integrated case B4, design under a computational budget (ADR-0436)
+
+Study `benchmarks/case_b4_budgeted_design.py`, report
+`benchmarks/results/case_b4_budgeted_design.json`, note
+`docs/research/integrated-cases/b4-budgeted-design.md`; tests
+`tests/test_case_b4_budgeted_design.py`: 34 tests, OK. No MI fixture is added.
+Findings: the flat minimum limits a golden-section search to about `4e-8` in `x`;
+at L1 radii 0.4 and 0.8 the worst-case-mean design is identical (the mass transfer
+is limited by the largest scenario); in problem S the population CVaR(0.9)
+optimum has failure probability 0.0216, above 0.02, so its CVaR design is not
+below the target even in the limit; batches of different sizes within a replicate
+are nested. Four mutants (CVaR level 0.5 in the design search, a cost ratio without
+`kappa`, the sign of the `x` term, a population CVaR level of 0.5) failed 1, 4, 6
+and 3 tests. No defect found in existing code. Two-phase importance sampling is
+deferred.
+
+### m29: variance-reduced stochastic gradient (ADR-0437)
+
+Module `optimization.variance_reduced`; tests
+`tests/test_variance_reduced.py`: 39 tests, OK. MR-10-02 stays `partial`:
+implementation and accounting are verified, convergence guarantees are not
+exercised. MI-47 and MI-48 pass through the finite-sum route
+(`FixtureThroughFiniteSumTests`). Further fixtures: an exact `Fraction` ridge
+optimum and box optimum, exact rational replays on recorded identifiers
+(`ExactReplayTests`), a geometric envelope per epoch, an equal-budget comparison
+with `sgd_minimize` (the ratio is asserted at 100), counted non-finite components,
+and the memory of the SVRG pass measured by `tracemalloc` (13 kB against more than
+640 kB for a list of gradients). Four mutants (the SAGA mean with the wrong sign,
+the SAGA difference reversed, the SVRG correction with the wrong sign, a SAGA table
+that stores the negated gradient) each failed tests; an option II index mutant
+failed 2. The first version was written without the papers; the second pass read
+both and restated the hypotheses in the module, the equation records and the ADR.
+Open: the code checks none of the hypotheses of the theorems it cites.
+
+### m30: covariance preconditioner and attached backward error (ADR-0438)
+
+Module `linalg.covariance_preconditioner`; tests
+`tests/test_covariance_preconditioner.py`: 26 tests, OK. MR-03-23 moves to
+`verified` and MR-03-15 to `verified` for reporting on results. Fixtures: the
+prior-preconditioned operator equals `I + C^(1/2)' J' R^-1 J C^(1/2)` in exact
+`Fraction` matrices (also for a nonsymmetric factor `L`), conjugate gradients on
+it ends in at most `rank(J) + 1` steps (exactly 3 `Fraction` steps for `n = 5`,
+rank 2, against more for the plain Hessian), a positive semidefinite covariance is
+refused, and the attached backward error equals an independent value (`||A||_2 =
+(5 + sqrt 5)/2`, `Fraction` residual). Five mutants (`L` instead of `L'` on the way
+back, `whiten` instead of `L`, `recover` with `L'`, an ignored `solution=`, an
+`accepts` that ignores the status) failed 1 to 5 tests. The review added mutant
+killers for the left form with `P = I` and `P = C^-1` and for the bound on the
+number of distinct eigenvalues. Observation: `conjugate_gradient` with `initial`
+equal to the solution can still report `residual_tolerance` after one step.
+
+### m31: interior point on sparse and matrix-free linear algebra (ADR-0439)
+
+Module `optimization.interior_point_sparse`; tests
+`tests/test_interior_point_sparse.py`: 31 tests, OK. MI-23, MI-24, MI-25 and
+MI-29 pass through the sparse route. Further fixtures: a sparse bounded QP with
+`n = 10^4` and one with equalities at `n = 2000` (KKT recomputed from the point,
+the dense guard on), an exact enumeration of the `3^6` active sets of a small
+bounded QP in `Fraction`, a concave problem whose primal shift is recorded, and
+the refusals of the matrix-free route (`unsupported` for `convex=False`,
+`invalid_structure` for a false declaration). Three mutants (the sign of the
+equality residual, the sign of the inequality multiplier term in the stationarity,
+the dropped transposed Jacobian block) each failed tests. Findings: the sparse
+route needs a positive definite primal block, so it shifts more than the dense
+inertia test would; the symbolic phase of the LDL route is recomputed at each
+factorization (the Cholesky route reuses `symbolic=`); the matrix-free route
+stagnates on general inequality rows beyond small sizes (isotonic regression:
+`n = 40` converges, `n = 100` and `n = 300` end in `stagnation`, while the sparse
+route solves both). `no_dense_guard` only intercepts `materialize`, which the
+module never calls, so the guard cannot fail here.
+
 ## Findings in existing code
 
 | Where | Finding | State | Test or record |
@@ -609,6 +857,21 @@ iterative refinement, and a comparison with compiled libraries.
 | `linalg.symmetric_indefinite_factorization` (read for the interior point) | It raises `ValueError` for a matrix that is asymmetric beyond `1e-12` relative, so a caller must symmetrize a Hessian; the solver refuses an asymmetric Hessian first (`invalid_structure`) | recorded, not a defect | none |
 | `linalg.analyze_equality_constraints` and exact certificates | Exact certificates need care with decimal data: `0.1` and `0.1 + 1 ulp` are not parallel, so `solve_convex_qp` reports `suspected_infeasible` for such rows; the analysis routine is tolerance-based | recorded (ADR-0420), unchanged | `test_qp_active_set.InfeasibleTests` |
 | `reliability.normal_linear_chance_margin` and the specification | The library margin is the margin of `P(a'x <= b) >= 1 - eps` and is non-negative when feasible; the oracle of MI-54 uses the opposite sign (`a + b'mu + z sqrt(b'Sigma b)`, non-positive when feasible) | recorded, not a defect; the test maps one to the other with bound `-a` | `LibraryAgreementTest.test_mi_54_gaussian_chance_margin` |
+| `numerics.kkt_solution_map` (`numerics.solution_derivatives`), relative stationarity test | The relative stationarity ratio (the largest entry of the stationarity residual over the larger of the constraint terms and the gradient) was evaluated even when both are at rounding-noise level, so a regular point with a tiny inactive inequality multiplier (`min (x - p)^2`, `x <= 1`, `p = 0.4`, multiplier `1.7e-12`, scaled stationarity `8.7e-6`) or a tiny equality multiplier (`lambda = 2 (p - 0.4)` at `p = 0.4` and `0.4 + 1e-9`) was refused | fixed (ADR-0429, section 6): the ratio is evaluated only above a noise floor of `1e-8` and the Newton-correction test decides below it; the 69 earlier tests pass unchanged | `test_solution_derivatives.ReviewRepairTests.test_noise_level_multiplier_does_not_fail_the_stationarity_test`, `test_nlp_solution_adapter.ReviewFixTests.test_tiny_equality_multiplier_is_regular` |
+| `linalg.adjoint_test` (`linalg.operators`) | It divides by the scale only when the scale is positive and otherwise reports error 0, so a pair whose scale underflows or overflows, or a zero vector, passes vacuously. `numerics.dot_test` does not have the rule | open (ADR-0432), not edited | none |
+| `optimization.minimize_interior_point` (`status` relabelling) | A run that ends in `max_iterations`, `stagnation`, `singular` or `nonfinite` is relabelled `suspected_infeasible` when the violation is stationary after a few Levenberg-Marquardt steps, without the extra requirement that the SQP review made for `minimize_sqp` (no probed direction decreases the violation), so a breakdown can be reported as suspected infeasibility without that evidence | open, not edited (ADR-0428 review) | none |
+| status literals of the whole source tree (`foundations.audit_status_strings`) | At the base commit of ADR-0432 the scan covered 932 files; 35 hold a string literal in the position of a status (253 occurrences), and 44 distinct literals are outside the vocabulary, for example `converged` next to `maximum iterations reached`, `overflow`, `non-finite value` and `singular derivative` (`aerospace/combustion_instability.py`), `ok`, `failed` and `not_converged` (`inverse/profile_extended.py`), `failed`, `nonfinite_loss`, `zero_acceptance` and `insufficient_acceptance` (`inverse/sbi_workflow.py`), `numerical_failure`, `timeout` and `impact` (`aerospace/entry.py`, `aerospace/reentry_casualty.py`), `aborted` and `budget-exceeded` (`workflow/study/_base.py`), `ambiguous`, `inconsistent`, `full_row_rank` and `redundant_consistent` (`linalg/kkt.py`, `optimization/qp.py`, `optimization/qp_active_set.py`), and `iterative`, `minimum_norm` and `unique` (`inverse/linear_problem.py`). Some name a property of the data and not an outcome, and the scan cannot tell which. The `status` of `NLPResult` is assigned through variables, so the scan sees no literal there. In the merged tree of this wave the same scan covers 939 files, 42 of them with a status literal (320 occurrences), and the 44 outside literals are unchanged: the seven new modules use vocabulary literals only | open (ADR-0432): a list of findings, nothing migrated | `test_solver_status.AuditTests` (a pinned sample of 19 files and a scan of the whole tree) |
+| `optimization.minimize_interior_point_sparse` (`route="matrix_free"`) | On general inequality rows beyond small sizes the route stagnates late: isotonic regression with `n - 1` two-entry rows converges at `n = 40` (12 steps, 734 Krylov iterations, error `1.9e-7` against the pool-adjacent-violators solution) but ends in `stagnation` at `n = 100` (3113 iterations) and `n = 300` (11051), with relative residuals `2.7e-7` and `4.4e-8`; the sparse route solves `n = 100` and `n = 300` (errors `2.2e-7`, `1.9e-7`) | open (ADR-0439): claims restricted to bound-constrained QPs and small problems with general rows | `test_interior_point_sparse` (the `n = 40` PAVA case; the stagnating sizes are documented, not run) |
+| `linalg.minres_qlp` (no reorthogonalization, tolerance dependence) | The Lanczos process is not reorthogonalized, as in the paper. A few percent of mildly incompatible systems end `true_residual_check` with a correct iterate (10 of 600 in the mild battery, 2 of 2400 in the first, ADR-0430). At the default `tolerance = 1e-10` no wrong acceptance was seen; at `1e-8` an independent review saw 34 of 3000 systems accepted as `residual_tolerance` with an answer that is not the minimum-length solution (errors up to `6.5e6`, condition estimates `1e11` to `1e12`), because the vacuous scale of the recursive test, the tolerance times (the norm of `A` times the norm of `x`, plus the norm of `b`), grows with the tolerance | open (ADR-0430): the available guard is a smaller `max_condition`; the algorithm is unchanged | `test_minres_qlp.MildlyIncompatibleTests` (default tolerance only) |
+| `optimization.sqp` and `optimization.interior_point` (duplicated private helpers) | `minimize_sqp` imports `_evaluate_all`, `_linear_certificate`, `_violation_is_stationary` and `_active_diagnostics` from the interior-point module, and a second solver (`interior_point_sparse`) needs the same evaluation helpers, so private functions are shared across modules | open: recommended to move them into `optimization.nlp` in a separate change, not made here | none |
+| `optimization.nlp.NLPResult` against `SQPResult` | `NLPResult` carries barrier-only fields (slacks, barrier residual and parameter, dual resets, `BarrierRecord` history), so the SQP result repeats the KKT record in a separate class | recorded (ADR-0428): a common base class would remove the duplication | none |
+| `optimization.solve_convex_qp` | It takes no warm start, so each SQP iteration solves its quadratic program and its phase I from scratch | recorded (ADR-0428), unchanged | none |
+| `optimization.minimize_sqp` on the hyperbola `x y = 1` with the exact Hessian | From `(-6, 6)` and `(6, -6)` the run ends in `stagnation` after a convexification shift up to `8.2e3`; the eight seeded starts of the test converge | recorded, not investigated (ADR-0428) | `test_sqp.FixtureTests` (seeded starts) |
+| `optimization.sgd` family, `svrg_minimize` and `saga_minimize` | The cited convergence theorems were read, but the code checks none of their hypotheses and no test setting satisfies them; `converged` certifies a small gradient mapping at one point | open (ADR-0437): no rate is asserted | `test_variance_reduced.ToleranceTests` |
+| `linalg.sparse_ldl_quasidefinite` (as used by `interior_point_sparse`) | It requires a positive definite primal block, so a problem that is positive definite only on the null space of the equality Jacobian is shifted more than the dense inertia test would require; it has no `symbolic=` argument, so the symbolic phase is repeated at each factorization | recorded (ADR-0439), unchanged | `test_interior_point_sparse.InertiaTests` |
+| `benchmarks/case_b1_inverse_diffusion.py` (L-BFGS route) | L-BFGS on the reduced adjoint functional stops on its line search (full profile, gradient norm `6.4e-6`) or its resolution test (reduced profile) above its tolerance `1e-8`; the other routes reach `1.8e-8` and `1.6e-7`, and the three points agree to `2.2e-8` | open (ADR-0433): a finding of the study | `test_case_b1_inverse_diffusion.ReducedProfileTests` |
+| `benchmarks/case_b2_elastic_bar.py` (weak activity, QP at a rounded point) | A bound that is active with a zero multiplier loses strict complementarity, so the design is accurate to `7.8e-6` and not `9.4e-10`; `solve_convex_qp` at the interior-point point of the no-slack case returns `infeasible_certified` because the point violates the volume row by rounding (at the exact point, `converged`) | recorded (ADR-0434): not solver defects | `test_case_b2_elastic_bar.InteriorPointTests` |
+| `optimization.minimize_box_projected` (used in case B3) | It is a projected quasi-Newton method and not L-BFGS-B; it converged in every one of more than 360 fits within 300 evaluations; greedy goal-oriented sensor selection is not optimal against enumeration on a thinned candidate set; noise correlation is not studied | recorded (ADR-0435) | `test_case_b3_dynamic_calibration.DesignTests` |
 
 Where the specification names a fixture without data (for example MI-11 and
 MI-36), the oracle module fixes concrete data and derives the values; the data
