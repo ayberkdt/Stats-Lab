@@ -38,10 +38,24 @@ cost as operation counts (:class:`AMGSetupCost`).
 Common pitfalls:
     - The action is a solve, ``M^-1 r``. ``amg.matvec(r)`` is not ``M r``.
     - The matrix must be symmetric with a positive diagonal; both are checked.
-      Positive definiteness is NOT checked for the fine matrix: a matrix that
-      is not positive definite either fails in the dense Cholesky of the
-      coarsest level (``ValueError``) or gives a preconditioner that is
-      declared SPD and is useless. The declaration is a declaration.
+      Positive definiteness of ``A`` is not checked and is not needed for the
+      operator to be symmetric positive definite: in exact arithmetic every
+      hierarchy that the setup accepts gives an SPD ``M^-1`` (every level
+      matrix exactly symmetric with a positive diagonal, SPD coarsest solve;
+      derivation in EQ-LINALG-AMG-003). The setup refuses a hierarchy whose
+      coarse matrix has a non-positive diagonal (``ValueError`` naming the
+      level) or whose coarsest matrix is not positive definite (dense
+      Cholesky fails). For an indefinite ``A`` that passes, the operator is
+      SPD but can be extremely ill-conditioned (condition numbers beyond
+      1e20 were seen), so it is useless as a preconditioner.
+    - If the hierarchy stops with a coarsest order above ``max_coarse_size``
+      (stalled aggregation, a strength threshold that is too high, or
+      ``max_levels``), the coarsest level is only smoothed: ``stalled`` is
+      true and a ``RuntimeWarning`` is issued. With a stalled fine level the
+      operator is plain symmetric Gauss-Seidel.
+    - ``drop_tolerance`` above rounding level changes the coarse matrices;
+      dropped pairs are compensated on the diagonal so that ``B <= A^-1``
+      survives, at the price of a worse coarse operator.
     - The aggregation is greedy and depends on the node numbering, so two
       numberings of the same graph give different hierarchies.
     - Only scalar problems with the constant vector as the near-null space
@@ -66,6 +80,7 @@ References:
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -86,6 +101,9 @@ __all__ = [
 MAX_COARSE_LIMIT = 1000
 """Largest allowed ``max_coarse_size``: the dense coarsest matrix has at most
 ``MAX_COARSE_LIMIT ** 2`` entries."""
+
+_MIN_FILTERED_FRACTION = 0.1
+"""A lumped diagonal not above this fraction of ``a_ii`` is replaced by ``a_ii``."""
 
 _Rows = list[list[tuple[int, float]]]
 """A sparse matrix as a list of rows of ``(column, value)`` pairs."""
@@ -112,6 +130,10 @@ class AMGLevel:
         unsmoothed_rows: Rows of ``P_l`` left as the tentative rows because
             the node has no strong neighbour.
         galerkin_multiply_adds: Multiply-adds of ``P' A P`` on this level.
+        fallback_rows: Smoothed rows whose lumped (filtered) diagonal was
+            below ``0.1 a_ii`` (the weak entries add up to nearly or more
+            than the diagonal, as happens on coarse levels of graph
+            Laplacians), so the unlumped ``a_ii`` was used for that row.
 
     References:
         [EQ-LINALG-AMG-001], [EQ-LINALG-AMG-002]. No equation is evaluated.
@@ -128,23 +150,41 @@ class AMGLevel:
     spectral_bound: float | None
     unsmoothed_rows: int
     galerkin_multiply_adds: int
+    fallback_rows: int = 0
 
 
 @dataclass(frozen=True, slots=True)
 class AMGSetupCost:
     """Operation counts of building and applying the AMG preconditioner.
 
-    The first seven fields have the meaning of the fields of the same name of
-    :class:`~probstat.linalg.incomplete_factorization.IncompleteSetupCost`.
+    The field names are those of
+    :class:`~probstat.linalg.incomplete_factorization.IncompleteSetupCost`;
+    what is counted is stated for each field (the counts are of the declared
+    algorithm and are not timings).
 
     Attributes:
         stored_entries: Entries held by all matrices ``A_l`` and ``P_l``.
-        multiply_adds: Multiply-adds of the setup (prolongator smoothing,
-            Galerkin products, the dense Cholesky of the coarsest level).
-        divisions: Divisions of the setup.
-        square_roots: Square roots of the setup (dense Cholesky).
+        multiply_adds: Multiplications of the setup: two per tested stored
+            off-diagonal nonzero in the strength test, one per entry of the
+            smoothed prolongator rows, the Galerkin products, two per
+            Galerkin entry tested by a positive ``drop_tolerance``, and the
+            dense Cholesky of the coarsest level.
+        divisions: Divisions of the setup: the reciprocals ``1 / a_ii`` of
+            every level, the divisions of the prolongator smoother (two per
+            smoothed row and one for ``omega``) and those of the dense
+            Cholesky.
+        square_roots: One per tested stored off-diagonal nonzero in the
+            strength test, one per Galerkin entry tested by a positive
+            ``drop_tolerance``, and ``n_c`` of the dense Cholesky.
         attempts: Always ``1`` (there is no shift or retry).
-        apply_multiply_adds: Multiply-adds of one application (one V-cycle).
+        apply_multiply_adds: Multiplications of one application (one V-cycle):
+            per level but the coarsest ``2 nu (nnz(A_l) + n_l)`` for the
+            sweeps (each sweep multiplies every stored entry and the
+            reciprocal diagonal once per row), ``nnz(A_l)`` for the residual
+            and ``2 nnz(P_l)`` for restriction and prolongation; on the
+            coarsest level ``n_c (n_c + 1)`` for the two dense triangular
+            solves (each division counted as one operation) or
+            ``2 (nnz(A_c) + n_c)`` when it is smoothed.
         index_probes: Stored entries scanned by the strength and aggregation
             passes (the strength pass scans ``nnz(A_l)`` entries, the
             aggregation passes the strong entries once per pass that visits
@@ -360,8 +400,12 @@ def _strong_rows(
         di = diag[i]
         mine: list[int] = []
         for j, v in row:
-            if j != i and v != 0.0 and abs(v) >= theta * math.sqrt(di * diag[j]):
-                mine.append(j)
+            if j != i and v != 0.0:
+                if counts is not None:
+                    counts.sqrts += 1
+                    counts.mads += 2
+                if abs(v) >= theta * math.sqrt(di * diag[j]):
+                    mine.append(j)
         if counts is not None:
             counts.probes += len(row)
         strong.append(mine)
@@ -369,27 +413,29 @@ def _strong_rows(
 
 
 def amg_strength_of_connection(
-    matrix: CSRMatrix | CSCMatrix, threshold: float = 0.08
+    matrix: CSRMatrix | CSCMatrix, strength_threshold: float = 0.08
 ) -> tuple[tuple[int, ...], ...]:
     """Return the strong off-diagonal neighbours of every node.
 
     The node ``j != i`` is a strong neighbour of ``i`` when
-    ``a_ij != 0`` and ``|a_ij| >= threshold sqrt(a_ii a_jj)``
+    ``a_ij != 0`` and ``|a_ij| >= theta sqrt(a_ii a_jj)``
     [EQ-LINALG-AMG-001]. For a symmetric matrix the relation is symmetric.
 
     Args:
         matrix: Square CSR (or CSC, converted) matrix with a positive stored
             diagonal.
-        threshold: ``theta`` in ``[0, 1)``; ``0`` makes every stored nonzero
-            off-diagonal entry strong.
+        strength_threshold: ``theta`` in ``[0, 1)``; ``0`` makes every stored
+            nonzero off-diagonal entry strong (same name as in
+            :func:`smoothed_aggregation_amg`).
 
     Returns:
         For each row the ascending tuple of its strong neighbours.
 
     Raises:
-        TypeError: If ``matrix`` is not sparse or ``threshold`` is not real.
+        TypeError: If ``matrix`` is not sparse or ``strength_threshold`` is
+            not real.
         ValueError: If the matrix is not square or non-empty, the diagonal is
-            not positive, or ``threshold`` is outside ``[0, 1)``.
+            not positive, or ``strength_threshold`` is outside ``[0, 1)``.
 
     Equation:
         [EQ-LINALG-AMG-001].
@@ -399,9 +445,9 @@ def amg_strength_of_connection(
 
     """
     a = _csr(matrix, "matrix")
-    theta = _real(threshold, "threshold")
+    theta = _real(strength_threshold, "strength_threshold")
     if not 0.0 <= theta < 1.0:
-        raise ValueError("threshold must lie in [0, 1)")
+        raise ValueError("strength_threshold must lie in [0, 1)")
     rows = _rows_of(a)
     return tuple(tuple(r) for r in _strong_rows(rows, _diagonal(rows, 0), theta, None))
 
@@ -461,7 +507,7 @@ def amg_aggregate(
     matrix: CSRMatrix | CSCMatrix,
     strong: Sequence[Sequence[int]] | None = None,
     *,
-    threshold: float = 0.08,
+    strength_threshold: float = 0.08,
 ) -> tuple[int, ...]:
     """Partition the nodes into aggregates by the greedy rule.
 
@@ -478,9 +524,12 @@ def amg_aggregate(
         matrix: Square CSR (or CSC, converted) matrix with a positive stored
             diagonal.
         strong: The strong neighbours as returned by
-            :func:`amg_strength_of_connection` (computed from ``threshold``
-            when ``None``).
-        threshold: Strength threshold used when ``strong`` is ``None``.
+            :func:`amg_strength_of_connection` (computed from
+            ``strength_threshold`` when ``None``). Every neighbour of ``i``
+            must be an integer in ``[0, n)``, different from ``i`` and stored
+            in row ``i`` of ``matrix``.
+        strength_threshold: Strength threshold used when ``strong`` is
+            ``None``.
 
     Returns:
         The aggregate number of every node; every number from ``0`` to the
@@ -488,8 +537,9 @@ def amg_aggregate(
 
     Raises:
         TypeError: If ``matrix`` is not sparse.
-        ValueError: If the matrix is invalid or ``strong`` has the wrong
-            length.
+        ValueError: If the matrix is invalid, ``strong`` has the wrong length
+            or lists an invalid neighbour (out of range, the node itself or
+            not stored in its row).
 
     Equation:
         [EQ-LINALG-AMG-001].
@@ -501,12 +551,22 @@ def amg_aggregate(
     a = _csr(matrix, "matrix")
     rows = _rows_of(a)
     if strong is None:
-        theta = _real(threshold, "threshold")
+        theta = _real(strength_threshold, "strength_threshold")
         if not 0.0 <= theta < 1.0:
-            raise ValueError("threshold must lie in [0, 1)")
+            raise ValueError("strength_threshold must lie in [0, 1)")
         strong = _strong_rows(rows, _diagonal(rows, 0), theta, None)
     if len(strong) != len(rows):
         raise ValueError("strong must have one entry per row")
+    for i, neighbours in enumerate(strong):
+        stored = {j for j, _ in rows[i]}
+        for j in neighbours:
+            if isinstance(j, bool) or not isinstance(j, int):
+                raise ValueError(f"strong[{i}] holds a non-integer {j!r}")
+            if j == i or j not in stored:
+                raise ValueError(
+                    f"strong[{i}] lists {j}, which is out of range, the node "
+                    "itself or not stored in that row"
+                )
     return tuple(_aggregate(rows, strong, None))
 
 
@@ -523,8 +583,11 @@ def _prolongator(
     smooth: bool,
     omega: float | None,
     counts: _Counts,
-) -> tuple[_Rows, float | None, float | None, int]:
-    """Return ``(P rows, omega, bound, unsmoothed rows)``.
+) -> tuple[_Rows, float | None, float | None, int, int]:
+    """Return ``(P rows, omega, bound, unsmoothed rows, fallback rows)``.
+
+    A smoothed row whose lumped diagonal is not above ``0.1 a_ii`` uses the
+    unlumped ``a_ii`` instead (counted in the last item).
 
     References:
         [EQ-LINALG-AMG-002]. No equation is evaluated beyond the definition.
@@ -532,11 +595,12 @@ def _prolongator(
     """
     n = len(rows)
     if not smooth:
-        return [[(agg[i], 1.0)] for i in range(n)], None, None, 0
+        return [[(agg[i], 1.0)] for i in range(n)], None, None, 0, 0
     # The filtered matrix: weak entries are added to the diagonal.
     acc: list[dict[int, float]] = []
     filtered_diag: list[float] = []
     bound = 0.0
+    fallback = 0
     for i in range(n):
         strong_set = set(strong[i])
         lumped = diag[i]
@@ -550,11 +614,9 @@ def _prolongator(
                 row_abs += abs(v)
             else:
                 lumped += v
-        if not lumped > 0.0:
-            raise ValueError(
-                f"the filtered diagonal of row {i} is {lumped!r}, not positive; "
-                "the prolongator smoother needs a positive filtered diagonal"
-            )
+        if strong_set and not lumped > _MIN_FILTERED_FRACTION * diag[i]:
+            lumped = diag[i]
+            fallback += 1
         entries[agg[i]] = entries.get(agg[i], 0.0) + lumped
         acc.append(entries)
         filtered_diag.append(lumped)
@@ -583,7 +645,7 @@ def _prolongator(
             out[c] = out.get(c, 0.0) - weight * v
             counts.mads += 1
         p_rows.append([(c, v) for c, v in out.items() if v != 0.0])
-    return p_rows, damping, bound, unsmoothed
+    return p_rows, damping, bound, unsmoothed, fallback
 
 
 def _galerkin(
@@ -622,14 +684,28 @@ def _galerkin(
             sym[c][d] = sym[c].get(d, 0.0) + half
             sym[d][c] = sym[d].get(c, 0.0) + half
     diag = [sym[c].get(c, 0.0) for c in range(coarse_size)]
+    extra = [0.0] * coarse_size
+    dropped: set[tuple[int, int]] = set()
+    if drop_tolerance > 0.0:
+        for c in range(coarse_size):
+            for d, v in sym[c].items():
+                if d <= c or v == 0.0:
+                    continue
+                counts.sqrts += 1
+                counts.mads += 2
+                if abs(v) <= drop_tolerance * math.sqrt(abs(diag[c] * diag[d])):
+                    # |v| on both diagonals keeps A~ - P'AP positive
+                    # semidefinite, so B <= A^-1 survives the drop.
+                    extra[c] += abs(v)
+                    extra[d] += abs(v)
+                    dropped.add((c, d))
     out: _Rows = []
     for c in range(coarse_size):
         keep: list[tuple[int, float]] = []
         for d, v in sym[c].items():
-            if (
-                d == c or abs(v) > drop_tolerance * math.sqrt(abs(diag[c] * diag[d]))
-            ) and v != 0.0:
-                keep.append((d, v))
+            if (min(c, d), max(c, d)) in dropped or (d != c and v == 0.0):
+                continue
+            keep.append((d, v + extra[c] if d == c else v))
         out.append(keep)
     counts.mads += mads
     return out, mads
@@ -664,6 +740,9 @@ class AMGPreconditioner(OperatorBase):
         smoothed: Whether the prolongators are smoothed.
         symmetrized: Whether the given matrix was replaced by ``(A + A') / 2``
             because it was symmetric only within the tolerance.
+        stalled: Whether the coarsest order exceeds ``max_coarse_size``, so
+            the coarsest level is only smoothed (a ``RuntimeWarning`` is
+            issued at construction).
 
     References:
         [EQ-LINALG-AMG-003].
@@ -683,6 +762,7 @@ class AMGPreconditioner(OperatorBase):
         "levels",
         "setup_cost",
         "smoothed",
+        "stalled",
         "strength_threshold",
         "sweeps",
         "symmetrized",
@@ -701,6 +781,7 @@ class AMGPreconditioner(OperatorBase):
         theta: float,
         smoothed: bool,
         symmetrized: bool,
+        stalled: bool,
     ) -> None:
         """Store the hierarchy.
 
@@ -716,6 +797,7 @@ class AMGPreconditioner(OperatorBase):
             theta: Strength threshold used.
             smoothed: Whether the prolongators are smoothed.
             symmetrized: Whether the fine matrix was symmetrized.
+            stalled: Whether the coarsest order exceeds ``max_coarse_size``.
 
         References:
             [EQ-LINALG-AMG-003]. No equation is evaluated here.
@@ -738,6 +820,7 @@ class AMGPreconditioner(OperatorBase):
         self.strength_threshold = theta
         self.smoothed = smoothed
         self.symmetrized = symmetrized
+        self.stalled = stalled
         self.declared_property = "spd"
         self.applications = 0
         self.transpose_applications = 0
@@ -863,7 +946,7 @@ def _apply_cost(
     sweeps: int,
     coarse_dense: bool,
 ) -> int:
-    """Return the multiply-adds of one V-cycle (see :func:`smoothed_aggregation_amg`).
+    """Return the multiplications of one V-cycle (see :class:`AMGSetupCost`).
 
     References:
         [EQ-LINALG-AMG-003]. No equation is evaluated.
@@ -872,8 +955,13 @@ def _apply_cost(
     total = 0
     last = len(sizes) - 1
     for level in range(last):
-        total += 2 * sweeps * nnz[level] + nnz[level] + 2 * p_nnz[level]
-    total += sizes[last] * (sizes[last] + 1) if coarse_dense else 2 * nnz[last]
+        total += (
+            2 * sweeps * (nnz[level] + sizes[level]) + nnz[level] + 2 * p_nnz[level]
+        )
+    if coarse_dense:
+        total += sizes[last] * (sizes[last] + 1)
+    else:
+        total += 2 * (nnz[last] + sizes[last])
     return total
 
 
@@ -901,11 +989,20 @@ def smoothed_aggregation_amg(
     never formed on any other level, and ``max_coarse_size`` is at most
     :data:`MAX_COARSE_LIMIT`.
 
-    One application costs, in multiply-adds, ``2 sweeps nnz(A_l) + nnz(A_l) +
-    2 nnz(P_l)`` on every level but the coarsest (smoothing, residual,
+    One application costs, in multiplications, ``2 nu (nnz(A_l) + n_l) +
+    nnz(A_l) + 2 nnz(P_l)`` on every level but the coarsest (sweeps, residual,
     restriction and prolongation) plus ``n_c (n_c + 1)`` for the dense
-    triangular solves of the coarsest level (``2 nnz(A_c)`` if it is
+    triangular solves of the coarsest level (``2 (nnz(A_c) + n_c)`` if it is
     smoothed) [EQ-LINALG-AMG-003].
+
+    Notes:
+        A smoothed row whose lumped (filtered) diagonal is not above
+        ``0.1 a_ii`` uses the unlumped ``a_ii`` instead; this happens on
+        coarse levels of graph Laplacians whose many weak entries add up to
+        the diagonal, and is counted per level in ``AMGLevel.fallback_rows``.
+        If the hierarchy stops with a coarsest order above
+        ``max_coarse_size`` the coarsest level is only smoothed, ``stalled``
+        is true and a ``RuntimeWarning`` is issued.
 
     Args:
         matrix: Symmetric CSR (or CSC, converted) matrix with a positive
@@ -925,8 +1022,11 @@ def smoothed_aggregation_amg(
             symmetric only within it is replaced by ``(A + A') / 2``
             (recorded in ``symmetrized``). The default demands exact symmetry.
         drop_tolerance: Galerkin entries ``(c, d)`` with
-            ``|v| <= drop_tolerance sqrt(|a_cc a_dd|)`` are dropped (rounding
-            level entries); ``0`` keeps everything except exact zeros.
+            ``|v| <= drop_tolerance sqrt(|a_cc a_dd|)`` are dropped, and
+            ``|v|`` is added to both ``a_cc`` and ``a_dd`` so that the dropped
+            matrix stays above ``P' A P`` (this keeps ``B <= A^-1``); ``0``
+            keeps everything except exact zeros. The default removes only
+            rounding-level entries.
 
     Returns:
         An :class:`AMGPreconditioner` declared ``"spd"``.
@@ -934,9 +1034,14 @@ def smoothed_aggregation_amg(
     Raises:
         TypeError: If an argument has the wrong type.
         ValueError: If the matrix is not square, not symmetric within the
-            tolerance or has a non-positive diagonal, a parameter is out of
-            range, or the coarsest matrix is not positive definite (dense
-            Cholesky fails; the message names the level).
+            tolerance, a parameter is out of range, a level matrix (the fine
+            one or a coarse one) has a non-positive diagonal (the message
+            names the level), or the coarsest matrix is not positive
+            definite (dense Cholesky fails; the message names the level).
+
+    Warns:
+        RuntimeWarning: If the hierarchy stalls (``stalled``): the coarsest
+            order exceeds ``max_coarse_size``.
 
     Equation:
         [EQ-LINALG-AMG-001], [EQ-LINALG-AMG-002], [EQ-LINALG-AMG-003].
@@ -997,7 +1102,7 @@ def smoothed_aggregation_amg(
         if coarse_size >= n:
             infos.append(AMGLevel(level, n, nnz, 0, None, 0, None, None, 0, 0))
             break
-        p_rows, used, bound, unsmoothed = _prolongator(
+        p_rows, used, bound, unsmoothed, fallback = _prolongator(
             current, diag, strong, agg, smooth_prolongator, damping, counts
         )
         coarse_rows, g_mads = _galerkin(current, p_rows, coarse_size, drop, counts)
@@ -1013,6 +1118,7 @@ def smoothed_aggregation_amg(
                 bound,
                 unsmoothed,
                 g_mads,
+                fallback,
             )
         )
         p_all.append(p_rows)
@@ -1041,6 +1147,7 @@ def smoothed_aggregation_amg(
     prolongators: list[CSRMatrix] = []
     for index, current in enumerate(all_rows):
         diag = _diagonal(current, index)
+        counts.divs += len(diag)
         p_rows = p_all[index] if index < len(p_all) else []
         data.append(
             _LevelData(
@@ -1053,6 +1160,21 @@ def smoothed_aggregation_amg(
         matrices.append(_to_csr(current, len(current)))
         if index < len(p_all):
             prolongators.append(_to_csr(p_rows, len(all_rows[index + 1])))
+    stalled = coarsest_n > coarse_limit
+    if stalled:
+        warnings.warn(
+            f"AMG hierarchy stopped at level {len(all_rows) - 1} with order "
+            f"{coarsest_n} above max_coarse_size={coarse_limit} (stalled "
+            "aggregation, a high strength_threshold or max_levels); the "
+            "coarsest level is only smoothed"
+            + (
+                ", so the operator is plain symmetric Gauss-Seidel"
+                if len(all_rows) == 1
+                else ""
+            ),
+            RuntimeWarning,
+            stacklevel=2,
+        )
     sizes = [len(r) for r in all_rows]
     nnzs = [m.nnz for m in matrices]
     p_nnzs = [p.nnz for p in prolongators]
@@ -1079,4 +1201,5 @@ def smoothed_aggregation_amg(
         theta,
         smooth_prolongator,
         symmetrized,
+        stalled,
     )

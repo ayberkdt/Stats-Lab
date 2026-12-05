@@ -18,6 +18,7 @@ import math
 import os
 import random
 import unittest
+import warnings
 from fractions import Fraction
 from unittest import mock
 
@@ -143,6 +144,96 @@ def rel_residual(matrix, x, b):
     return num / math.sqrt(math.fsum(bi * bi for bi in b))
 
 
+def counted_cycle(amg, b):
+    """Walk one V-cycle on the stored matrices and count multiplications.
+
+    Written here from the definition of the cycle (forward sweeps, residual,
+    restriction, coarse solve, prolongation, backward sweeps); the count is
+    one per stored entry of a sweep, one per row for the reciprocal diagonal,
+    one per stored entry of the residual, restriction and prolongation, and
+    ``n_c (n_c + 1)`` for the dense coarse solves (or the same walk with one
+    forward and one backward sweep when the coarsest level is smoothed).
+    """
+    count = 0
+
+    def csr_rows(m):
+        return [
+            [(m.indices[q], m.data[q]) for q in range(m.indptr[i], m.indptr[i + 1])]
+            for i in range(m.shape[0])
+        ]
+
+    def sweep(rows, x, rhs, order):
+        nonlocal count
+        for i in order:
+            t = rhs[i]
+            for j, v in rows[i]:
+                t -= v * x[j]
+                count += 1
+            diag = next(v for j, v in rows[i] if j == i)
+            x[i] += t / diag
+            count += 1
+
+    def solve(level, rhs):
+        nonlocal count
+        rows = csr_rows(amg.operator_at(level))
+        n = len(rows)
+        x = [0.0] * n
+        if level == len(amg.levels) - 1:
+            if amg.coarse_solver == "dense_cholesky":
+                dense = frac_dense(amg.operator_at(level))
+                count += n * (n + 1)
+                return [float(v) for v in frac_solve(dense, [Fraction(v) for v in rhs])]
+            sweep(rows, x, rhs, range(n))
+            sweep(rows, x, rhs, range(n - 1, -1, -1))
+            return x
+        p_rows = csr_rows(amg.prolongator_at(level))
+        for _ in range(amg.sweeps):
+            sweep(rows, x, rhs, range(n))
+        res = list(rhs)
+        for i in range(n):
+            for j, v in rows[i]:
+                res[i] -= v * x[j]
+                count += 1
+        coarse = [0.0] * amg.operator_at(level + 1).shape[0]
+        for i in range(n):
+            for c, v in p_rows[i]:
+                coarse[c] += v * res[i]
+                count += 1
+        e = solve(level + 1, coarse)
+        for i in range(n):
+            for c, v in p_rows[i]:
+                x[i] += v * e[c]
+                count += 1
+        for _ in range(amg.sweeps):
+            sweep(rows, x, rhs, range(n - 1, -1, -1))
+        return x
+
+    result = solve(0, list(b))
+    return count, result
+
+
+def graph_laplacian(seed, n, p, shift):
+    """Return a weighted graph Laplacian plus a positive diagonal, as CSR.
+
+    Edges are independent with probability ``p`` and weights uniform on
+    ``(0.01, 2)``; the diagonal gets ``shift`` and ``0.3`` more at every
+    ninth node. A symmetric positive-definite M-matrix with positive row sums.
+    """
+    rng = random.Random(seed)
+    dense = {}
+    diag = [shift + (0.3 if i % 9 == 0 else 0.0) for i in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            if rng.random() < p:
+                w = rng.uniform(0.01, 2.0)
+                dense[(i, j)] = dense[(j, i)] = -w
+                diag[i] += w
+                diag[j] += w
+    triplets = [(i, i, diag[i]) for i in range(n)]
+    triplets += [(i, j, v) for (i, j), v in dense.items()]
+    return from_triplets((n, n), triplets).to_csr()
+
+
 def random_vector(rng, n):
     """Return a vector of independent uniform entries in ``(-1, 1)``."""
     return [rng.uniform(-1.0, 1.0) for _ in range(n)]
@@ -257,9 +348,13 @@ class TwoLevelByHandTests(unittest.TestCase):
                 )
 
     def test_application_cost_by_hand(self):
-        """One cycle costs 2 nnz(A) + nnz(A) + 2 nnz(P) + n_c (n_c + 1) = 70."""
-        # nnz(A) = 16, nnz(P) = 8 (hand), n_c = 2: 32 + 16 + 16 + 6.
-        self.assertEqual(self.amg.setup_cost.apply_multiply_adds, 70)
+        """One cycle costs 82 multiplications, counted by hand.
+
+        Sweeps: 2 * (16 stored entries + 6 reciprocal multiplications) = 44;
+        residual: 16; restriction and prolongation: 8 + 8 = 16; dense coarse
+        solves of order 2: 2 * (1 multiplication + 2 divisions) * ... = 6.
+        """
+        self.assertEqual(self.amg.setup_cost.apply_multiply_adds, 44 + 16 + 16 + 6)
         self.assertEqual(self.amg.operator_at(0).nnz, 16)
         self.assertEqual(self.amg.prolongator_at(0).nnz, 8)
 
@@ -300,9 +395,11 @@ class SymmetricPositiveDefiniteTests(unittest.TestCase):
 
     def test_gauss_seidel_coarsest_level(self):
         """With the hierarchy cut at two levels the coarsest solve is smoothed."""
-        amg = smoothed_aggregation_amg(
-            sparse_poisson_2d(20), max_levels=2, max_coarse_size=10
-        )
+        with self.assertWarns(RuntimeWarning):
+            amg = smoothed_aggregation_amg(
+                sparse_poisson_2d(20), max_levels=2, max_coarse_size=10
+            )
+        self.assertTrue(amg.stalled)
         self.assertEqual(amg.coarse_solver, "symmetric_gauss_seidel")
         self.assertGreater(amg.coarsest_size, 10)
         self.check_operator(amg)
@@ -602,14 +699,15 @@ class ConventionTests(unittest.TestCase):
         self.assertEqual(cost.stored_entries, sum(nnzs) + sum(p_nnzs))
         self.assertAlmostEqual(cost.operator_complexity, sum(nnzs) / nnzs[0], places=14)
         self.assertAlmostEqual(cost.grid_complexity, sum(sizes) / sizes[0], places=14)
-        expected = sum(
-            2 * nnzs[i] + nnzs[i] + 2 * p_nnzs[i] for i in range(len(p_nnzs))
-        )
-        expected += sizes[-1] * (sizes[-1] + 1)
-        self.assertEqual(cost.apply_multiply_adds, expected)
+        # Independent count: walk one cycle on the stored matrices.
+        counted, vector = counted_cycle(amg, [1.0] * sizes[0])
+        self.assertEqual(cost.apply_multiply_adds, counted)
+        reference = amg.matvec([1.0] * sizes[0])
+        for g, e in zip(reference, vector, strict=True):
+            self.assertAlmostEqual(g, e, places=12)
         self.assertEqual(cost.attempts, 1)
         self.assertGreater(cost.multiply_adds, 0)
-        self.assertEqual(cost.square_roots, sizes[-1])
+        self.assertGreaterEqual(cost.square_roots, sizes[-1])
         self.assertEqual(
             cost.multiply_adds
             >= sum(lv.galerkin_multiply_adds for lv in amg.levels)
@@ -619,10 +717,13 @@ class ConventionTests(unittest.TestCase):
         self.assertEqual(cost.divisions >= sizes[-1] * (sizes[-1] - 1) // 2, True)
 
     def test_sweeps_enter_the_application_cost(self):
-        """Two sweeps cost ``2 nnz(A)`` more per level than one."""
+        """Two sweeps cost ``2 (nnz(A) + n)`` more per level than one."""
         one = smoothed_aggregation_amg(self.matrix, max_coarse_size=12)
         two = smoothed_aggregation_amg(self.matrix, max_coarse_size=12, sweeps=2)
-        extra = sum(2 * one.operator_at(i).nnz for i in range(len(one.levels) - 1))
+        extra = sum(
+            2 * (one.operator_at(i).nnz + one.operator_at(i).shape[0])
+            for i in range(len(one.levels) - 1)
+        )
         self.assertEqual(
             two.setup_cost.apply_multiply_adds - one.setup_cost.apply_multiply_adds,
             extra,
@@ -657,7 +758,10 @@ class ConventionTests(unittest.TestCase):
         n = 150
         d = [1.0 + (i % 7) for i in range(n)]
         a = from_triplets((n, n), [(i, i, d[i]) for i in range(n)]).to_csr()
-        with mock.patch("probstat.linalg.amg.cholesky", side_effect=AssertionError):
+        with (
+            mock.patch("probstat.linalg.amg.cholesky", side_effect=AssertionError),
+            self.assertWarns(RuntimeWarning),
+        ):
             amg = smoothed_aggregation_amg(a, max_coarse_size=100)
         self.assertEqual(len(amg.levels), 1)
         self.assertEqual(amg.coarse_solver, "symmetric_gauss_seidel")
@@ -761,6 +865,120 @@ class RefusalTests(unittest.TestCase):
             amg.matvec([1.0] * 5)
         with self.assertRaises(ValueError):
             amg.matvec([math.nan] + [0.0] * 5)
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Graph Laplacians, the compensated drop, stall visibility, cost counts."""
+
+    def test_graph_laplacian_with_negative_lumped_diagonal(self):
+        """Valid SPD M-matrices whose coarse filtered diagonal is negative build."""
+        a = graph_laplacian(0, 300, 0.05, 0.05)
+        amg = smoothed_aggregation_amg(a, max_coarse_size=20)
+        self.assertGreater(sum(lv.fallback_rows for lv in amg.levels), 0)
+        SymmetricPositiveDefiniteTests.check_operator(self, amg, trials=10)
+        b = [1.0] * 300
+        result = preconditioned_cg(a, b, amg, tolerance=1e-8)
+        self.assertTrue(result.converged)
+        self.assertLess(rel_residual(a, result.solution, b), 1e-7)
+        total = 0
+        for seed in range(30):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)  # stalled levels
+                small = smoothed_aggregation_amg(
+                    graph_laplacian(seed, 80, 0.4, 0.05), max_coarse_size=5
+                )
+            total += sum(lv.fallback_rows for lv in small.levels)
+        self.assertGreater(total, 0)
+
+    def lambda_max(self, a, amg, iterations=120):
+        """Largest Rayleigh quotient of ``B A`` in the ``A`` inner product."""
+        rng = random.Random(1)
+        x = random_vector(rng, a.shape[0])
+        value = 0.0
+        for _ in range(iterations):
+            ax = a.matvec(x)
+            y = amg.matvec(ax)
+            value = inner(y, ax) / inner(x, ax)
+            norm = math.sqrt(inner(y, a.matvec(y)))
+            x = [v / norm for v in y]
+        return value
+
+    def test_drop_keeps_the_inverse_bound(self):
+        """With the compensated drop, eigenvalues of ``B A`` stay at most 1."""
+        a = sparse_poisson_2d(16)
+        base = smoothed_aggregation_amg(a, max_coarse_size=20, drop_tolerance=0.0)
+        for tolerance in (0.02, 0.2):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)  # stalled at 0.2
+                amg = smoothed_aggregation_amg(
+                    a, max_coarse_size=20, drop_tolerance=tolerance
+                )
+            self.assertLess(amg.operator_at(1).nnz, base.operator_at(1).nnz)
+            self.assertLessEqual(self.lambda_max(a, amg), 1.0 + 1e-9)
+        self.assertLessEqual(self.lambda_max(a, base), 1.0 + 1e-9)
+
+    def test_stalled_fallback_is_visible(self):
+        """A high threshold stalls the hierarchy: attribute and warning."""
+        a = sparse_poisson_2d(32)
+        for theta, levels in ((0.35, 1), (0.25, 2)):
+            with self.assertWarns(RuntimeWarning):
+                amg = smoothed_aggregation_amg(
+                    a, strength_threshold=theta, max_coarse_size=10
+                )
+            self.assertTrue(amg.stalled)
+            self.assertEqual(len(amg.levels), levels)
+            self.assertEqual(amg.coarse_solver, "symmetric_gauss_seidel")
+            self.assertGreater(amg.coarsest_size, 10)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            fine = smoothed_aggregation_amg(a)
+        self.assertFalse(fine.stalled)
+
+    def test_cost_counts_by_independent_tally(self):
+        """Square roots and divisions of the setup against a tally from the levels."""
+        a = sparse_poisson_2d(16)
+        amg = smoothed_aggregation_amg(a, max_coarse_size=20, drop_tolerance=0.0)
+        last = len(amg.levels) - 1
+        roots = amg.coarsest_size
+        divisions = amg.coarsest_size * (amg.coarsest_size - 1) // 2
+        for index, level in enumerate(amg.levels):
+            divisions += level.size
+            if index < last:
+                m = amg.operator_at(index)
+                roots += sum(
+                    1
+                    for i in range(m.shape[0])
+                    for q in range(m.indptr[i], m.indptr[i + 1])
+                    if m.indices[q] != i and m.data[q] != 0.0
+                )
+                divisions += 2 * (level.size - level.unsmoothed_rows)
+                divisions += 1 if level.spectral_bound else 0
+        self.assertEqual(amg.setup_cost.square_roots, roots)
+        self.assertEqual(amg.setup_cost.divisions, divisions)
+        self.assertGreater(
+            amg.setup_cost.multiply_adds, 2 * (roots - amg.coarsest_size)
+        )
+
+    def test_amg_aggregate_validates_the_strong_list(self):
+        """An invalid neighbour list is a ValueError; the keyword is consistent."""
+        a = sparse_poisson_1d(6)
+        good = ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (4,))
+        self.assertEqual(len(amg_aggregate(a, good)), 6)
+        for bad in (
+            ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (9,)),
+            ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (5,)),
+            ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (0,)),
+            ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (-1,)),
+            ((1,), (0, 2), (1, 3), (2, 4), (3, 5), (1.5,)),
+        ):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                amg_aggregate(a, bad)
+        self.assertEqual(amg_aggregate(a, strength_threshold=0.9), (0, 1, 2, 3, 4, 5))
+        with self.assertRaises(TypeError):
+            amg_aggregate(a, threshold=0.5)
+        self.assertEqual(
+            amg_strength_of_connection(a, strength_threshold=0.9), ((),) * 6
+        )
 
 
 if __name__ == "__main__":

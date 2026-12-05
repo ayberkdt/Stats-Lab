@@ -2881,8 +2881,8 @@
    "zero_count_upper_limit": {"kind": "function", "signature": "(exposure, confidence=0.95)", "stability": "provisional"}
   },
   "probstat.linalg": {
-   "AMGLevel": {"kind": "class", "signature": "(level, size, nnz, strong_entries, coarse_size, prolongator_nnz, omega, spectral_bound, unsmoothed_rows, galerkin_multiply_adds)", "stability": "experimental"},
-   "AMGPreconditioner": {"kind": "class", "signature": "(data, matrices, prolongators, levels, cost, coarse_lower, sweeps, theta, smoothed, symmetrized)", "stability": "experimental"},
+   "AMGLevel": {"kind": "class", "signature": "(level, size, nnz, strong_entries, coarse_size, prolongator_nnz, omega, spectral_bound, unsmoothed_rows, galerkin_multiply_adds, fallback_rows=0)", "stability": "experimental"},
+   "AMGPreconditioner": {"kind": "class", "signature": "(data, matrices, prolongators, levels, cost, coarse_lower, sweeps, theta, smoothed, symmetrized, stalled)", "stability": "experimental"},
    "AMGSetupCost": {"kind": "class", "signature": "(stored_entries, multiply_adds, divisions, square_roots, attempts, apply_multiply_adds, index_probes, levels, operator_complexity, grid_complexity)", "stability": "experimental"},
    "AdjointTestResult": {"kind": "class", "signature": "(forward_inner, transpose_inner, relative_error, passed, tolerance)", "stability": "stable"},
    "BackwardErrorEstimate": {"kind": "class", "signature": "(eta, residual_norm, operator_norm, operator_norm_source, solution_norm, data_norm, counts)", "stability": "stable"},
@@ -2973,8 +2973,8 @@
    "ZeroOperator": {"kind": "class", "signature": "(rows, columns)", "stability": "stable"},
    "add": {"kind": "function", "signature": "(left, right, *, scale=1.0)", "stability": "stable"},
    "adjoint_test": {"kind": "function", "signature": "(operator, x, y, *, tolerance=1e-12)", "stability": "stable"},
-   "amg_aggregate": {"kind": "function", "signature": "(matrix, strong=None, *, threshold=0.08)", "stability": "experimental"},
-   "amg_strength_of_connection": {"kind": "function", "signature": "(matrix, threshold=0.08)", "stability": "experimental"},
+   "amg_aggregate": {"kind": "function", "signature": "(matrix, strong=None, *, strength_threshold=0.08)", "stability": "experimental"},
+   "amg_strength_of_connection": {"kind": "function", "signature": "(matrix, strength_threshold=0.08)", "stability": "experimental"},
    "analyze_equality_constraints": {"kind": "function", "signature": "(jacobian, rhs, *, rank_tolerance=None, consistency_tolerance=1e-09, certificate_tolerance=None)", "stability": "experimental"},
    "apply": {"kind": "function", "signature": "(operator, vector)", "stability": "stable"},
    "apply_transpose": {"kind": "function", "signature": "(operator, vector)", "stability": "stable"},

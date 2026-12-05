@@ -100,25 +100,45 @@ With `A = L + D + U`, `U = L'`, the forward sweep from zero is
 and one backward sweep when the hierarchy stopped before `max_coarse_size` was
 reached. The preconditioner is `M^-1 = B_0`.
 
-- Domain: `A_l` symmetric with a positive diagonal; the same number of forward
-  and backward sweeps. The code declares the result SPD from the symmetry and
-  the positive diagonal of `A`; it does not test positive definiteness of `A`
-  (only that of the coarsest matrix, through the Cholesky factorization).
-- Meaning: `B_l` is symmetric positive definite and `B_l <= A_l^-1`, i.e. the
-  eigenvalues of `B_l A_l` lie in `(0, 1]`, if `A_l` is symmetric positive
-  definite and `B_{l+1}` is symmetric with `B_{l+1} <= A_{l+1}^-1`, `A_{l+1} =
-  P' A_l P` (derivation in the ADR: the error propagation is
-  `E = Q* C Q` in the `A_l`-inner product with `Q = I - S A_l`, whose
-  adjoint is `I - S' A_l`, and `C = I - P B_{l+1} P' A_l` satisfies
-  `0 <= <C z, z>_A <= <z, z>_A`; and the Gauss-Seidel sweep is a strict
-  contraction in the `A`-norm, a classical result not read). Hence
-  `M^-1` is a valid CG preconditioner, and `<v, M^-1 v> > 0`,
-  `<u, M^-1 v> = <M^-1 u, v>` hold up to rounding. The cost of one cycle is
-  `sum_{l<c} (2 nu nnz(A_l) + nnz(A_l) + 2 nnz(P_l))` plus `n_c (n_c + 1)` for the
-  dense solves of the coarsest level (or `2 nnz(A_c)` if it is smoothed).
-  Dropped Galerkin entries and symmetrization perturb the argument at rounding
-  size; positive definiteness of the intermediate `A_l` is assumed, not
-  re-tested.
+- Domain: every level matrix exactly symmetric with a positive diagonal; the
+  same number of forward and backward sweeps `nu` on both sides; a coarsest
+  solve that is symmetric positive definite (the dense Cholesky factor, or the
+  Gauss-Seidel pair, which needs only a positive diagonal). The code declares
+  the result SPD from these structural facts; it does not test positive
+  definiteness of `A`.
+- Meaning: symmetric positive definiteness (derived here). With `H = (I - A S)^nu`,
+  `G = I - S' A` and `X_1 = S + S' - S' A S = (D + U)^-1 D (D + L)^-1`
+  (positive definite for `D > 0`, since `A = L + D + U`), one cycle is
+  `B = X_nu + H' P B_c P' H` with `X_nu = sum_{k<nu} G^k X_1 (G^k)'` and
+  `H' = G^nu` (checked numerically on a random indefinite `9 x 9` matrix, error
+  `4e-12` at `nu = 3`). `X_nu` is symmetric positive definite and `H' P B_c P' H`
+  is symmetric positive semidefinite when `B_c` is, so by induction over the
+  levels `B_l` is symmetric positive definite, with no assumption that `A_l`
+  is positive definite. The symmetry is exact in the code: the Galerkin product
+  is averaged into an exactly symmetric matrix, the drop test is symmetric in
+  the pair and never removes a diagonal entry, and restriction uses the
+  prolongation rows. Failure modes of the setup are therefore the ones that
+  break the hypotheses: a non-symmetric matrix, a non-positive diagonal on
+  some level (`ValueError` naming the level; also reachable for an indefinite
+  `A`), a coarsest matrix that is not positive definite (Cholesky), and a
+  stalled hierarchy (reported by `stalled` and a warning). For an indefinite
+  `A` the operator is SPD but can be extremely ill-conditioned (condition
+  numbers beyond `1e20` were seen), so it is useless as a preconditioner.
+  The bound: `B_l <= A_l^-1`, i.e. the eigenvalues of `B_l A_l` lie
+  in `(0, 1]`, if `A_l` is symmetric positive definite, `A_{l+1} >= P' A_l P`
+  (equality, or the compensated drop of the code, which adds `|v|` to both
+  diagonal entries of a dropped pair so that `A_{l+1} - P' A_l P` is positive
+  semidefinite) and `B_{l+1} <= A_{l+1}^-1`. Derivation in the ADR: the error
+  propagation is `E = Q* C Q` in the `A_l`-inner product with `Q = I - S A_l`,
+  whose adjoint is `I - S' A_l`, and `C = I - P B_{l+1} P' A_l` satisfies
+  `0 <= <C z, z>_A <= <z, z>_A`; the Gauss-Seidel sweep is a strict
+  contraction in the `A`-norm for SPD `A` (classical, not read). Without the
+  compensation the bound fails for a large `drop_tolerance` (on the 5-point
+  Laplacian `16 x 16` the largest eigenvalue of `B A` was 1.114 at tolerance
+  0.2 and is below 1 with the compensation). The cost of one cycle, in
+  multiplications, is `sum_{l<c} (2 nu (nnz(A_l) + n_l) + nnz(A_l) + 2 nnz(P_l))`
+  plus `n_c (n_c + 1)` for the dense solves of the coarsest level (or
+  `2 (nnz(A_c) + n_c)` if it is smoothed).
 - Code: `linalg.AMGPreconditioner` (`matvec`, `rmatvec`),
   `linalg.smoothed_aggregation_amg`.
 - Source: derived here; the multigrid framework is classical, not read.
