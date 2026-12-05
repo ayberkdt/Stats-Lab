@@ -103,6 +103,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "numerics.solution_derivatives": "experimental",
         "numerics.variable_scaling": "experimental",
         "optimization.box_active_set": "experimental",
+        "optimization.filter_line_search": "experimental",
         "optimization.interior_point": "experimental",
         "optimization.interior_point_sparse": "experimental",
         "optimization.lbfgs": "experimental",
