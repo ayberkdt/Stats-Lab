@@ -306,8 +306,10 @@ from uncertis.engineering.risk.measures.dro import (
     TV_CONVENTIONS,
     ZERO_WEIGHT_POLICIES,
     KLWorstCase,
+    SimplexProjection,
     TotalVariationWorstCase,
     kl_dual_objective,
+    project_onto_simplex,
     worst_case_expectation_kl,
     worst_case_expectation_tv,
 )
@@ -329,12 +331,15 @@ from uncertis.engineering.risk.measures.loss_measures import (
     value_at_risk,
 )
 from uncertis.engineering.risk.measures.wasserstein_dro import (
+    LIPSCHITZ_NORMS,
     MAX_WASSERSTEIN_ORDER,
     WASSERSTEIN_METRICS,
+    LipschitzWorstCase,
     WassersteinWorstCase,
     ground_distance_matrix,
     wasserstein_dual_bound,
     worst_case_expectation_wasserstein,
+    worst_case_expectation_wasserstein_lipschitz,
     worst_case_expectation_wasserstein_points,
 )
 from uncertis.engineering.risk.regions.bivariate import (
@@ -597,6 +602,7 @@ __all__ = [
     "ImportanceMeasures",
     "ItemCriticality",
     "KLWorstCase",
+    "LipschitzWorstCase",
     "LognormalFragility",
     "LossFunction",
     "MeanResidualLifePoint",
@@ -642,6 +648,7 @@ __all__ = [
     "k_of_n_gate",
     "kl_dual_objective",
     "linear_loss",
+    "project_onto_simplex",
     "lognormal_conditional_value_at_risk",
     "lognormal_value_at_risk",
     "loss_exceedance_curve",
@@ -832,11 +839,14 @@ __all__ = [
     "linear_gaussian_partial_evpi",
     "multi_parameter_partial_evpi",
     "regression_evsi",
+    "LIPSCHITZ_NORMS",
     "MAX_WASSERSTEIN_ORDER",
     "WASSERSTEIN_METRICS",
+    "SimplexProjection",
     "WassersteinWorstCase",
     "ground_distance_matrix",
     "wasserstein_dual_bound",
     "worst_case_expectation_wasserstein",
+    "worst_case_expectation_wasserstein_lipschitz",
     "worst_case_expectation_wasserstein_points",
 ]
