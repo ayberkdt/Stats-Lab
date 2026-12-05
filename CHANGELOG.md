@@ -14,6 +14,16 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Changed (library renamed to uncertis, ADR-0451)
+
+- The import package `probstat` is now `uncertis` and the distribution
+  `probstat-library` is now `uncertis`. Subpackage and module names are
+  unchanged. Citation keys `REF-PROBSTAT-*` are now `REF-UNCERTIS-*` and the
+  environment variables `PROBSTAT_*` are now `UNCERTIS_*`.
+- `probstat` remains importable as a deprecated alias until 0.30: every
+  `probstat.<rest>` name returns the module `uncertis.<rest>` itself, and the
+  first import warns with `DeprecationWarning`.
+
 ### Added
 
 - **Physical measurement, first slice** (experimental, ADR-0146). Units and

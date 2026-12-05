@@ -1,0 +1,71 @@
+# ADR-0451: Library renamed to uncertis
+
+- Status: Accepted (package and distribution renamed; a deprecated alias keeps the old name importable)
+- Date: 2026-12-05
+
+## Context
+
+The library started as a probability and statistics package, and its import
+name `probstat` and distribution name `probstat-library` say so. It now spans
+six areas: computational mathematics, probability and statistics, uncertainty
+quantification, inverse problems, measurement science and engineering
+optimization. The owner chose the new name `uncertis` for all of them. The
+name was free on the Python Package Index on the date above (the JSON endpoint
+`https://pypi.org/pypi/uncertis/json` answered 404).
+
+At the time of the rename the package had 36 subpackages and 947 modules
+under `src/probstat`, and 2,065 tracked files outside the exclusions of
+decision 3 named it 16,121 times (import
+statements, documentation, generated references, citation keys of the form
+`REF-PROBSTAT-*`, environment variables such as `PROBSTAT_SLOW`).
+
+## Decision
+
+1. The import package is `uncertis` (`src/uncertis`) and the distribution is
+   `uncertis`. Subpackage and module names are unchanged by this record.
+2. The rename is mechanical and complete: every tracked UTF-8 text file had
+   `probstat-library`, `probstat_library`, `PROBSTAT`, `Probstat` and
+   `probstat` replaced by the matching form of `uncertis`, in that order.
+   Citation keys become `REF-UNCERTIS-*` and environment variables
+   `UNCERTIS_*`. Both names have eight letters, so no line length changed.
+3. Three areas are excluded and keep the old name:
+   - `formal/` and `docs/research/formal-verification/` are maintained on a
+     separate line of work; their scripts keep running through the alias of
+     decision 4.
+   - `benchmarks/results/` holds stored result records; they are evidence of
+     past runs and are not rewritten. Their `probstat_version` field records
+     the name under which they were produced.
+4. A deprecated alias package `probstat` ships for two minor releases (until
+   0.30). It installs one meta-path finder at the front of `sys.meta_path`
+   that answers every `probstat.<rest>` name with the already imported module
+   `uncertis.<rest>`: the old and new names refer to one module object, no
+   module is executed twice, and a name with no `uncertis` counterpart raises
+   `ModuleNotFoundError`. Importing `probstat` warns once with
+   `DeprecationWarning`. Tests: `test_probstat_alias.AliasIdentityTests`,
+   `AliasWarningTests`.
+5. Earlier decision records, the changelog and the guides were rewritten with
+   the new name like every other file, so the names they quote can be imported
+   as written. The old name of a module is the same text with `probstat` in
+   place of `uncertis`.
+
+## Consequences
+
+- `pip install uncertis` and `import uncertis` replace `probstat-library` and
+  `import probstat`. Code that still imports `probstat` keeps working with a
+  warning until 0.30.
+- The repository is still hosted at `github.com/ayberkdt/Stats-Lab`; the
+  project URLs in `pyproject.toml` are unchanged until the repository itself
+  is renamed.
+- Phase 2 of the restructuring (domain subpackages and lazy loading) is a
+  separate decision; the alias finder is the single place where old module
+  paths will be mapped to new ones.
+
+## Verification
+
+- `ruff check .`: clean. `mypy src/uncertis`: no issues in 947 source files.
+- `test_architecture`, `test_documentation_contract`, `test_release_evidence`
+  and `test_math_infra_contracts`: 137 tests, OK.
+- The built wheel holds 948 files under `uncertis/` and the alias
+  `probstat/__init__.py`; installed in a clean environment,
+  `tools/smoke_test_wheel.py` imported 946 modules and passed.
+  `tools/generate_sbom.py --check` passed.
