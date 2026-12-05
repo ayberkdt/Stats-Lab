@@ -73,6 +73,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "filtering.state_space_dual_derivatives": "experimental",
         "foundations.parallel_executor": "experimental",
         "foundations.solver_status": "experimental",
+        "inverse.adaptive_adjoint": "experimental",
         "inverse.goal_posterior": "experimental",
         "inverse.qoi_covariance": "experimental",
         "inverse.reduced_functional": "experimental",
