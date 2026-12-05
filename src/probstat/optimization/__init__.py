@@ -100,6 +100,13 @@ from .finite_differences import (
     forward_gradient,
 )
 from .interior_point import minimize_interior_point
+from .interior_point_sparse import (
+    SparseConstraintBlock,
+    SparseInteriorPointResult,
+    SparseNonlinearProblem,
+    StepSolveRecord,
+    minimize_interior_point_sparse,
+)
 from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
 from .manifold_spd import SymmetricPositiveDefinite
 from .manifolds import (
@@ -308,6 +315,11 @@ __all__ = [
     "NonlinearProblem",
     "check_problem_derivatives",
     "minimize_interior_point",
+    "minimize_interior_point_sparse",
+    "SparseConstraintBlock",
+    "SparseInteriorPointResult",
+    "SparseNonlinearProblem",
+    "StepSolveRecord",
     "nlp_kkt_residual",
     "EqualityQPResult",
     "KKTResidual",
