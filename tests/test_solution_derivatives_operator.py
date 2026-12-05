@@ -19,6 +19,7 @@ forms written here and, at ``n = 10^4``, from free-variable elimination with
 from __future__ import annotations
 
 import math
+import random
 import types
 import unittest
 from contextlib import contextmanager
@@ -407,6 +408,39 @@ class RegularizedNonKKTRecordTests(unittest.TestCase):
                     )
                     self.assertEqual(reg.solve_status, "converged", reg.reason)
 
+    def test_huge_hessian_entry_off_the_active_row_does_not_hide_a_residual(self):
+        """``H = diag(1, S)``, ``x1 >= 0``, record ``x = (0, 1)``, ``nu = 0``.
+
+        The gradient in row 1 is ``-g``: the true solution is the interior
+        point ``x1 = g``, so the record is not a KKT point. The coordinate that
+        carries ``S`` is touched by no active row and must not enlarge the
+        multiplier limit (a global ``|H|_inf |x|_inf`` accepted these records at
+        alpha 1e-12).
+        """
+        for scale, g in ((1e8, 0.5), (1e10, 50.0), (1.0, 0.5)):
+            problem = ParametricKKTProblem(
+                gradient=lambda x, th, s=scale, g=g: (x[0] - g, s * (x[1] - 1.0)),
+                lagrangian_hessian=lambda x, lam, nu, th, s=scale: (
+                    (1.0, 0.0),
+                    (0.0, s),
+                ),
+                lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,), (0.0,)),
+                inequality=lambda x, th: (-x[0],),
+                inequality_jacobian=lambda x, th: ((-1.0, 0.0),),
+                inequality_theta=lambda x, th: ((0.0,),),
+            )
+            point = KKTPoint((0.0, 1.0), (0.0,), (), (0.0,))
+            self.assertEqual(
+                kkt_solution_map(problem, point).status, "nondifferentiable"
+            )
+            for policy in ("active", "inactive"):
+                for alpha in (1e-6, 1e-12):
+                    with self.subTest(scale=scale, policy=policy, alpha=alpha):
+                        reg = regularized_kkt_solution_map(
+                            problem, point, regularization=alpha, weak_rows=policy
+                        )
+                        self.assertEqual(reg.solve_status, "unsupported", reg.reason)
+
     def test_true_solutions_of_the_same_problems_are_still_differentiated(self):
         """The closeness test does not refuse genuine degenerate solutions."""
         on_set = regularized_kkt_solution_map(
@@ -788,6 +822,72 @@ class OperatorParityTests(unittest.TestCase):
             for g, w in zip(got.dz, want.dz, strict=True):
                 self.assertLessEqual(abs(g - w), self.TOL)
             self.assertEqual(oper.dot_test().status, "converged")
+
+    def test_power_iteration_restarts_from_a_start_with_a_zero_product(self):
+        """A start vector with ``J v0 = 0`` exactly is replaced, not returned as 0."""
+        rng = random.Random(12345)
+        v0 = sd._unit_random(2, random.Random(12345))
+        row = DenseOperator(((v0[1], -v0[0]),))
+        self.assertEqual(row.matvec(v0), (0.0,))
+        estimate = sd._two_norm_estimate(row, rng)
+        self.assertLessEqual(abs(estimate - 1.0), 1e-9)
+
+    def test_opaque_jacobian_with_a_cancelling_start_vector_converges(self):
+        """The reviewer case: the seeded start ``v0`` is orthogonal to ``J``.
+
+        The builder draws two vector pairs for the Hessian symmetry probe from
+        ``Random(0)`` before the Jacobian estimate; the start vector is
+        reproduced here and ``J = (v0[1], -v0[0])`` gives ``J v0 = 0`` exactly.
+        Opaque and dense versions must both converge and agree.
+        """
+        rng = random.Random(0)
+        for _ in range(2):
+            sd._unit_random(2, rng)
+            sd._unit_random(2, rng)
+        v0 = sd._unit_random(2, rng)
+        jrow = (v0[1], -v0[0])
+        theta = (1.0, 0.3)
+        lam = (theta[0] * jrow[0] - theta[1]) / (jrow[0] ** 2 + jrow[1] ** 2)
+        x = (theta[0] - lam * jrow[0], -lam * jrow[1])
+
+        class Opaque:
+            """Operator that only exposes the products."""
+
+            def __init__(self, inner):
+                self.inner = inner
+                self.shape = inner.shape
+
+            def matvec(self, vector):
+                return self.inner.matvec(vector)
+
+            def rmatvec(self, vector):
+                return self.inner.rmatvec(vector)
+
+        def problem(wrap):
+            return OperatorKKTProblem(
+                gradient=lambda x_, th: (x_[0] - th[0], x_[1]),
+                lagrangian_hessian=lambda x_, lm, nu, th: DenseOperator(
+                    ((1.0, 0.0), (0.0, 1.0))
+                ),
+                lagrangian_mixed=lambda x_, lm, nu, th: DenseOperator(
+                    ((-1.0, 0.0), (0.0, 0.0))
+                ),
+                equality=lambda x_, th: (jrow[0] * x_[0] + jrow[1] * x_[1] - th[1],),
+                equality_jacobian=lambda x_, th: wrap(DenseOperator((jrow,))),
+                equality_theta=lambda x_, th: DenseOperator(((0.0, -1.0),)),
+            )
+
+        point = KKTPoint(x, theta, (lam,))
+        results = [
+            operator_kkt_solution_map(problem(wrap), point, probe_steps=0)
+            for wrap in (lambda op: op, Opaque)
+        ]
+        for oper in results:
+            self.assertEqual(oper.status, "converged", oper.reason)
+        dense_t = results[0].jvp((1.0, 0.0))
+        opaque_t = results[1].jvp((1.0, 0.0))
+        for a, b in zip(dense_t.dz, opaque_t.dz, strict=True):
+            self.assertLessEqual(abs(a - b), 1e-8)
 
     def test_mi_33_bound_active_inactive_and_kink(self):
         """MI-33: derivatives 1 (inactive), (0, -1) (active); refusal at the kink."""

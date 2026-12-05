@@ -3553,23 +3553,35 @@ def _regularized_record_test(
             "size of x: the record is not close to a solution of the KKT "
             "system, and regularization cannot repair that"
         )
-    duals = _norm_inf(delta[n:])
-    # Multiplier units: a stationarity residual of rounding size relative to
-    # |H| |x| + |grad f| is worth that over the largest constraint row in
-    # multiplier. With every multiplier zero there is no multiplier scale of
-    # its own, and the primal floor is not in these units.
-    rowmax = max(
-        (_norm_inf(row) for row in (*jc, *(jg[r] for r in active))), default=0.0
-    )
-    stat_size = _norm_inf(grad) + _matrix_norm_inf(hess) * _norm_inf(x)
-    dual_size = max(_norm_inf((*lam, *nu_eff)), stat_size / rowmax if rowmax else 0.0)
-    dual_limit = kkt_tol * max(dual_size, floor)
-    if not duals <= dual_limit:
-        return (
-            f"the regularized Newton correction of the record has multiplier "
-            f"size {duals:.3e}, above {dual_limit:.3e} = kkt_tolerance times the "
-            "size of the multipliers: the record is not a KKT point"
+    # Multiplier units, row by row and local to the support of the row. The
+    # stationarity residual of a coordinate is judged against that
+    # coordinate's own size |grad_i| + (|H| |x|)_i + (|J'| |mult|)_i, and a
+    # constraint row inherits the largest such size over the coordinates it
+    # touches, divided by its own infinity norm. A large Hessian entry in a
+    # coordinate that no constraint row touches does not enlarge any limit.
+    rows = (*jc, *(jg[r] for r in active))
+    mults = (*lam, *(nu_eff[r] for r in active))
+    size_i = [
+        abs(grad[i])
+        + math.fsum(abs(hess[i][c]) * abs(x[c]) for c in range(n))
+        + math.fsum(abs(row[i]) * abs(mu) for row, mu in zip(rows, mults, strict=True))
+        for i in range(n)
+    ]
+    for index, (row, mu) in enumerate(zip(rows, mults, strict=True)):
+        norm = _norm_inf(row)
+        local = (
+            max((size_i[i] for i in range(n) if row[i] != 0.0), default=0.0) / norm
+            if norm > 0.0
+            else 0.0
         )
+        limit = kkt_tol * max(abs(mu), local, floor)
+        if not abs(delta[n + index]) <= limit:
+            return (
+                f"the regularized Newton correction of the record has multiplier "
+                f"size {abs(delta[n + index]):.3e} for constraint row {index}, above "
+                f"{limit:.3e} = kkt_tolerance times the local size of the "
+                "multiplier: the record is not a KKT point"
+            )
     return ""
 
 
@@ -4222,8 +4234,11 @@ class OperatorSolutionMap:
         norm) is divided by its own scale, the sum of the infinity norms of its
         terms and of its right-hand side (for a constraint block plus
         ``|J|_inf |x|_inf``, the backward-error scale of ``J x``, when the row
-        norms of ``J`` are known), and the largest quotient is returned. A
-        constraint block is therefore not hidden by a large stationarity block.
+        norms of ``J`` are known, else a power-iteration lower bound of
+        ``|J|_2`` times ``|x|_2``, which can be up to ``sqrt(n)`` more lenient
+        than ``|J|_inf |x|_inf`` and is still a valid backward-error scale),
+        and the largest quotient is returned. A constraint block is therefore
+        not hidden by a large stationarity block.
 
         Args:
             z: Candidate ``(x, lambda, nu_A)``.
@@ -4573,10 +4588,14 @@ def _two_norm_estimate(operator: Any, rng: random.Random, steps: int = 8) -> flo
     power method from a random unit vector make it close to it, from products
     only.
 
+    A start vector with ``J v = 0`` (exact cancellation) carries no
+    information; up to four fresh random starts are tried before returning 0
+    for an operator that is zero on all of them.
+
     Args:
         operator: Operator with ``matvec`` and ``rmatvec``.
-        rng: Random generator of the start vector.
-        steps: Power iterations.
+        rng: Random generator of the start vectors.
+        steps: Power iterations per start.
 
     Returns:
         ``|J v|`` for the final unit vector ``v``.
@@ -4588,14 +4607,18 @@ def _two_norm_estimate(operator: Any, rng: random.Random, steps: int = 8) -> flo
         [EQ-IMPL-KKT-009], [REF-GOLUB-VANLOAN-2013].
 
     """
-    v = _unit_random(operator.shape[1], rng)
-    for _ in range(steps):
-        w = list(operator.rmatvec(list(operator.matvec(v))))
-        norm = _two_norm(w)
-        if not norm > 0.0:
-            return 0.0
-        v = [t / norm for t in w]
-    return _two_norm(list(operator.matvec(v)))
+    for _ in range(4):
+        v = _unit_random(operator.shape[1], rng)
+        for _ in range(steps):
+            w = list(operator.rmatvec(list(operator.matvec(v))))
+            norm = _two_norm(w)
+            if not norm > 0.0:
+                break
+            v = [t / norm for t in w]
+        estimate = _two_norm(list(operator.matvec(v)))
+        if estimate > 0.0:
+            return estimate
+    return 0.0
 
 
 def _extreme_singular_probe(
@@ -5023,7 +5046,10 @@ def operator_kkt_solution_map(
     }
     # Scale of ``J x`` in the blockwise residual: ``|J|_inf`` from the row norms
     # when they can be read; otherwise a lower bound of ``|J|_2`` from power
-    # iteration on ``J'J`` (products only), used with ``|x|_2``.
+    # iteration on ``J'J`` (products only), used with ``|x|_2``. ``|J|_2 |x|_2``
+    # can exceed ``|J|_inf |x|_inf`` by up to ``sqrt(n)`` (a selection Jacobian
+    # with ``x`` spread evenly), so this scale is more lenient than the one from
+    # row norms; it is still a valid backward-error scale.
     for key, operator, one in (("jc", parts["jc"], eq_one), ("ja", ja, ineq_one)):
         if operator is None:
             parts[key + "_norm"] = (0.0, False)

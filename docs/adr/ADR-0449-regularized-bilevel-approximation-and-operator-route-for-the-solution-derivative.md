@@ -59,11 +59,13 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    the certified route stopped before its own test, and refuses with
    `unsupported` if the primal part exceeds `kkt_tolerance` times the size of
    `x` or the multiplier part exceeds `kkt_tolerance` times the size of the
-   multipliers, where the multiplier size is the larger of the multipliers and
-   `(|grad f| + |H| |x|) / (largest constraint row)` (multiplier units; a
-   rounding-level stationarity residual at a weakly active row with all
-   multipliers zero was refused by the first version), floored by
-   `solution_floor`. Genuine degenerate solutions
+   multipliers, where for each constraint row the multiplier size is the
+   larger of its multiplier and `max_i (|grad_i| + (|H||x|)_i + (|J'||mult|)_i)
+   / |J_row|_inf` over the coordinates the row touches (multiplier units and
+   local to the support: a rounding-level residual at a weakly active row with
+   all multipliers zero was refused by the first version, and a global
+   `|H|_inf |x|_inf` let a huge Hessian entry in an untouched coordinate hide a
+   real residual, S = 1e8 and 1e10 cases), floored by `solution_floor`. Genuine degenerate solutions
    (the weakly active kink, a point of the solution set of the singular
    problem) pass.
 5. **Silently wrong results are documented where a caller reads them.** On the
@@ -86,7 +88,9 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    own scale (the norms of its terms and right-hand side, plus `|J|_inf |x|_inf`
    for a constraint block: `|J|_inf |x|_inf` from the row norms when they can be
    read, else a power-iteration lower bound of `|J|_2` from products times
-   `|x|_2`; with no scale at all a rounding-level residual divided by a
+   `|x|_2` (up to `sqrt(n)` more lenient than the infinity-norm form, still a
+   valid backward-error scale; a start vector with a zero product is replaced
+   by a fresh one); with no scale at all a rounding-level residual divided by a
    rounding-level scale refused every constrained problem with an opaque
    Jacobian in the first review fix), and the largest quotient must be at most
    the tolerance. The first version divided by the
