@@ -82,7 +82,16 @@ Common pitfalls:
       ``tol (||A|| ||x|| + ||b||)`` is vacuous for an iterate of huge norm,
       which is why ``solution_norm_limit`` exists. Scale invariance in ``b``
       holds without a preconditioner; with one, ``A`` and ``M^-1`` of extreme
-      size can still under- or overflow in ``q'z``.
+      size can under- or overflow in ``q'z``, and so can ``b`` near ``1e-300``
+      (the solution is then correct but the run is reported not converged).
+    - The absence of wrong acceptances on mildly incompatible singular data
+      holds at the default ``tolerance = 1e-10`` only. An independent review
+      measured, at ``tolerance = 1e-8``, 34 of 3000 random systems (3 of 2400
+      in the order-2-to-14 battery, 31 of 600 mildly incompatible ones) reported
+      ``converged`` with ``"residual_tolerance"`` and an answer that is not the
+      minimum-length solution (errors up to 6.5e6, condition estimates 1e11 to
+      1e12, just under ``max_condition``). A looser tolerance should be paired
+      with a smaller ``max_condition`` (library advice, not tested here).
     - A callback stop reports ``converged = False`` (ADR-0426).
 
 Experimental: the module is new and is registered as experimental in
@@ -676,6 +685,9 @@ def minres_qlp(
             # generally not the minimum-length solution.
             mu[k] = 0.0
             x = _axpy(mu[k - 1], new_wa, x_k2)
+            # chi_k was formed with the dropped mu_k: rebuild it for the new x
+            # (it enters the final residual check).
+            chi = _norm([chi_k2, mu[k - 1]])
             deficient = True
             reason = "normal_tolerance"
             psi = psi_prev

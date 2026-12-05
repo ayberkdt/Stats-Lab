@@ -170,6 +170,22 @@ pseudo-inverse solution:
   measured 303 of 600), and failed on the order-6 Neumann matrix with `b = e_1 - e_6 +
   1e-7 ones` (`||x|| = 1.8e8`); that input is now a regression test.
 
+These counts hold at the default `tolerance = 1e-10` only. An independent
+review ran the same batteries at `tolerance = 1e-8` and measured 34 of 3000
+systems (3 of the 2400 in the first study, 31 of the 600 mildly incompatible
+ones) reported `converged` with `"residual_tolerance"` and an answer that is not
+the minimum-length solution (errors up to `6.5e6`, condition estimates `1e11` to
+`1e12`, just under `max_condition`). The algorithm is unchanged: the vacuous
+scale `tol (||A|| ||x|| + ||b||)` of the recursive test grows with the
+tolerance, and a smaller `max_condition` is the available guard. The same review
+found that the late test (deviation 4d) left the solution-norm estimate `chi`
+formed with the dropped `mu_k`, so the final check used a `chi` too large by
+180 to `6.5e6` times in 8 of 2400 runs that ended there; `chi` is now rebuilt for
+the returned iterate (an instrumented run over 257 such cases shows `chi` equal to
+`||x||` to `1.5e-14`; `chi` is not a public field, so no test observes it).
+`b` near `1e-300` with a preconditioner can underflow in `q'z` (the solution is
+correct, the run is reported not converged).
+
 Not converged results are never wrong in these studies, but some correct
 results are reported as `true_residual_check` because the re-check uses the
 strict tolerance. No advice to tighten `max_condition` is needed for this
