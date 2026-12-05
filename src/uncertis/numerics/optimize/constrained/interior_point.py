@@ -63,6 +63,36 @@ changes. The result is then a
 :class:`uncertis.numerics.optimize.constrained.filter_line_search.FilterNLPResult`. The
 default ``globalization="merit"`` is the iteration described above, unchanged.
 
+Opt-in variable scaling. ``variable_scaling=VariableScaling(scales)`` runs the whole
+iteration in ``z = S^-1 x`` [EQ-NUM-SCALE-001]: the objective is ``f(S z)`` (gradient
+``S grad f``, Hessian ``S H S``), a constraint row has the Jacobian ``J S``, the bounds
+are ``l / S`` and ``u / S``, and every variable scale of the scaled problem is one, so
+``S`` replaces ``variable_scale`` of the problem in the scaled residuals. The result is
+mapped back: ``x = S z``; ``lambda`` and the multipliers of the constraint rows are
+unchanged; a bound multiplier is divided by ``s_j`` and a bound slack multiplied by it;
+``kkt`` is the residual of the ORIGINAL problem at ``x`` (with ``variable_scale = S``)
+and ``converged`` needs both it and the residual of the scaled run within ``tolerance``.
+A Farkas vector is checked again on the original rows. The report
+(``result.variable_scaling``) holds ``z``, the scaled and the original residual. Without
+the option nothing changes. The method is affine invariant up to its absolute
+thresholds (the slack floor, the shifts of ``_factor_step``, ``mu0``, the step test),
+so the gain is where those thresholds meet badly scaled rows or bounds. The option is
+not combined with the filter route.
+
+Opt-in second-order correction. ``second_order_correction=True`` follows a rejected
+first trial point of the merit line search (the full fraction-to-boundary step) by one
+corrected step. With the residual ``r = (c, g + s)`` of the stacked rows, the trial
+point has ``r_trial`` and the corrected step solves the SAME factored system with
+``r_soc = alpha r + r_trial`` in place of ``r``; if the corrected point passes the same
+Armijo test (with the slope model of the original step) it is taken, otherwise the
+backtracking goes on from the original step. For an affine row
+``r_trial = (1 - alpha) r`` and the correction vanishes. It is the correction against
+the Maratos effect (a full step near a solution that raises the merit function),
+written from the rule that is classical for SQP and is applied here to the slack form;
+the sources were not read (ADR-0461). The result is an :class:`InteriorPointResult`
+that counts the corrections tried and accepted. Without the option nothing changes; not
+combined with the filter.
+
 Failure labels. A run that ends in ``"max_iterations"``, ``"stagnation"``,
 ``"singular"`` (no shift gave the inertia: the factorization broke down) or
 ``"nonfinite"`` keeps that label unless there is EVIDENCE of infeasibility: a checked
@@ -78,9 +108,11 @@ such runs were labelled ``"suspected_infeasible"`` although the problem is feasi
 
 Scope and limits (no claim beyond them): exact Hessian callbacks are required
 (an approximation is never substituted); the default globalisation is a merit
-function without a second-order correction or a restoration phase (the filter
-route has a restoration phase and no second-order correction), so the Maratos
-effect and some infeasible starts can end in ``"stagnation"``; a nonconvex
+function without a second-order correction or a restoration phase unless the opt-in
+``second_order_correction`` is given (the filter route has a restoration phase and no
+second-order correction), so the Maratos effect and some infeasible starts can end in
+``"stagnation"`` or in many damped steps; no convergence theorem is claimed for the
+correction as coded; a nonconvex
 problem gives a first-order (KKT) point, never a global minimizer, and a saddle
 point can be returned as ``"converged"`` (no second-order condition is
 checked); an affine system declared ``linear`` that fails is searched for a
@@ -106,7 +138,8 @@ Experimental: the module is a new one and is registered as experimental in
 
 References:
     [EQ-OPT-NLP-001], [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [EQ-OPT-NLP-004],
-    [EQ-OPT-FILTER-001], [EQ-OPT-FILTER-002], [REF-NOCEDAL-WRIGHT-2006]. The
+    [EQ-OPT-FILTER-001], [EQ-OPT-FILTER-002], [EQ-NUM-SCALE-001],
+    [REF-NOCEDAL-WRIGHT-2006]. The
     primal-dual barrier method, the fraction-to-boundary rule and the
     multiplier safeguard are classical and were not read for this work.
 
@@ -116,12 +149,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 from typing import Literal
 
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
-from uncertis.numerics.implicit.scaling import ConstraintScaling
+from uncertis.numerics.implicit.scaling import ConstraintScaling, VariableScaling
 from uncertis.numerics.linalg.dense import Matrix, Vector, solve_spd, symmetric_eigen
 from uncertis.numerics.linalg.kkt import (
     SymmetricIndefiniteFactorization,
@@ -139,6 +173,7 @@ from uncertis.numerics.optimize.constrained.filter_line_search import (
 from uncertis.numerics.optimize.constrained.nlp import (
     BarrierRecord,
     BudgetExhaustedError,
+    ConstraintBlock,
     CountedProblem,
     InfeasibilityCertificate,
     NLPDiagnostics,
@@ -149,9 +184,15 @@ from uncertis.numerics.optimize.constrained.nlp import (
     _constraint_scales,
     _kkt_from_data,
     check_problem_derivatives,
+    nlp_kkt_residual,
 )
 
-__all__ = ["minimize_interior_point"]
+__all__ = [
+    "InteriorPointResult",
+    "SecondOrderStatistics",
+    "VariableScalingReport",
+    "minimize_interior_point",
+]
 
 _EPS = 2.0**-52
 _KAPPA_EPSILON = 10.0
@@ -1200,6 +1241,380 @@ def _empty_result(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class SecondOrderStatistics:
+    """Counts of the second-order correction of one run.
+
+    Attributes:
+        attempted: Iterations in which the first trial point was rejected and a
+            corrected step was computed.
+        accepted: Corrected steps that passed the merit test and were taken.
+
+    References:
+        [EQ-OPT-NLP-002]. No equation is evaluated.
+
+    """
+
+    attempted: int
+    accepted: int
+
+
+@dataclass(frozen=True, slots=True)
+class VariableScalingReport:
+    """What a run in the scaled variables ``z = S^-1 x`` reports about itself.
+
+    Attributes:
+        scales: The diagonal of ``S``.
+        z: The final iterate in the scaled variables.
+        scaled_kkt: The KKT residual of the scaled problem at ``z`` (the
+            quantity the iteration decided on); ``None`` if the start was not
+            usable.
+        physical_kkt: The KKT residual of the original problem at ``x`` with the
+            mapped multipliers and the mapped row scales (the same object as
+            ``result.kkt``); ``None`` if it could not be evaluated.
+        scaled_iterations: Accepted steps of the scaled run.
+
+    References:
+        [EQ-NUM-SCALE-001], [EQ-OPT-NLP-002].
+
+    """
+
+    scales: Vector
+    z: Vector
+    scaled_kkt: NLPKKTResidual | None
+    physical_kkt: NLPKKTResidual | None
+    scaled_iterations: int
+
+
+@dataclass(frozen=True, slots=True)
+class InteriorPointResult(NLPResult):
+    """An :class:`NLPResult` of a run with an opt-in extension.
+
+    Every field of :class:`NLPResult` keeps its meaning. ``variable_scaling`` is
+    set by a run with ``variable_scaling`` and ``second_order`` by a run with
+    ``second_order_correction=True``; the other one is ``None``.
+
+    References:
+        [EQ-OPT-NLP-002].
+
+    """
+
+    variable_scaling: VariableScalingReport | None = None
+    second_order: SecondOrderStatistics | None = None
+
+    @classmethod
+    def from_result(
+        cls,
+        result: NLPResult,
+        *,
+        variable_scaling: VariableScalingReport | None = None,
+        second_order: SecondOrderStatistics | None = None,
+    ) -> InteriorPointResult:
+        """Return ``result`` as an :class:`InteriorPointResult`.
+
+        References:
+            [EQ-OPT-NLP-002]. No equation is evaluated.
+
+        """
+        data = {f.name: getattr(result, f.name) for f in fields(NLPResult)}
+        if isinstance(result, InteriorPointResult):
+            variable_scaling = variable_scaling or result.variable_scaling
+            second_order = second_order or result.second_order
+        return cls(**data, variable_scaling=variable_scaling, second_order=second_order)
+
+
+def _corrected_step(
+    counted: CountedProblem,
+    fact: SymmetricIndefiniteFactorization,
+    matrix: Matrix,
+    rhs: Vector,
+    sigma: Vector,
+    jg_h: Matrix,
+    c_hat: Vector,
+    r_g: Vector,
+    alpha: float,
+    c_trial: Vector,
+    g_trial: Vector,
+    s_trial: Vector,
+    s: Vector,
+    nu: Vector,
+    mu: float,
+    tau: float,
+    x: Vector,
+) -> (
+    tuple[Vector, Vector, float, float, Vector, Vector, tuple[float, Vector, Vector]]
+    | None
+):
+    """Return the second-order corrected step from a rejected first trial.
+
+    The trial point ``(x + alpha dx, s + alpha ds)`` has the residual
+    ``r_trial = [c_trial; g_trial + s_trial]`` (scaled rows). The corrected step
+    solves the SAME factored system with the residual
+    ``r_soc = alpha r + r_trial`` in place of ``r``: the equality rows of the
+    right-hand side become ``-c_soc`` and, because ``d nu`` and ``ds`` were
+    eliminated with ``r_g``, the stationarity rows change by
+    ``Jg' Sigma (r_g - r_g_soc)``. For an affine constraint
+    ``r_trial = (1 - alpha) r`` and ``r_soc = r``: the correction vanishes
+    (derived here, ADR-0461).
+
+    Returns:
+        ``(x2, s2, alpha_p, alpha_d, dlam, dnu, values)`` of the corrected
+        trial point and its step data, or ``None`` if the corrected step is not
+        finite or its point is outside the domain.
+
+    Raises:
+        BudgetExhaustedError: If the evaluation budget is exhausted.
+
+    References:
+        [EQ-OPT-NLP-002], [REF-NOCEDAL-WRIGHT-2006].
+
+    """
+    n = len(x)
+    c_soc = tuple(alpha * a + b for a, b in zip(c_hat, c_trial, strict=True))
+    g_soc = tuple(
+        alpha * a + (b + v) for a, b, v in zip(r_g, g_trial, s_trial, strict=True)
+    )
+    shift = _rmatvec(
+        jg_h,
+        tuple(w * (a - b) for w, a, b in zip(sigma, r_g, g_soc, strict=True)),
+        n,
+    )
+    rhs_soc = (
+        *(a + b for a, b in zip(rhs[:n], shift, strict=True)),
+        *(-v for v in c_soc),
+    )
+    solution = _solve_refined(fact, matrix, rhs_soc)
+    if not all(math.isfinite(v) for v in solution):
+        return None
+    dx2, dlam2 = solution[:n], solution[n:]
+    ds2 = tuple(-a - b for a, b in zip(g_soc, _matvec(jg_h, dx2), strict=True))
+    dnu2 = tuple(
+        -((a * b - mu) + b * c) / a for a, b, c in zip(s, nu, ds2, strict=True)
+    )
+    alpha_p = _bound_step(s, ds2, tau)
+    alpha_d = _bound_step(nu, dnu2, tau)
+    x2 = tuple(a + alpha_p * b for a, b in zip(x, dx2, strict=True))
+    s2 = tuple(a + alpha_p * b for a, b in zip(s, ds2, strict=True))
+    try:
+        values = _evaluate_values(counted, x2)
+    except NLPEvaluationError:
+        return None
+    return x2, s2, alpha_p, alpha_d, dlam2, dnu2, values
+
+
+def _scaled_block(block: ConstraintBlock, scaling: VariableScaling) -> ConstraintBlock:
+    """Return ``block`` as a function of ``z`` with ``x = S z``.
+
+    The Jacobian is ``J S``, a product ``J v`` becomes ``J (S v)``, a product
+    ``J' w`` becomes ``S J' w`` and the weighted Hessian ``S H S``.
+
+    References:
+        [EQ-NUM-SCALE-001]. No equation is evaluated.
+
+    """
+    to_x = scaling.to_physical
+    jac, jvp, vjp, hess = block.jacobian, block.jvp, block.vjp, block.hessian
+    return ConstraintBlock(
+        block.kind,
+        block.size,
+        lambda z: block.value(to_x(z)),
+        jacobian=None
+        if jac is None
+        else lambda z: scaling.jacobian_to_scaled(jac(to_x(z))),
+        jvp=None if jvp is None else lambda z, v: jvp(to_x(z), to_x(v)),
+        vjp=None
+        if vjp is None
+        else lambda z, w: scaling.gradient_to_scaled(vjp(to_x(z), w)),
+        hessian=None
+        if hess is None
+        else lambda z, w: scaling.hessian_to_scaled(hess(to_x(z), w)),
+        scale=block.scale,
+        linear=block.linear,
+        name=block.name,
+    )
+
+
+def _scaled_problem(
+    problem: NonlinearProblem, scaling: VariableScaling
+) -> NonlinearProblem:
+    """Return the problem in the variables ``z = S^-1 x``.
+
+    The objective is ``f(S z)`` with gradient ``S grad f`` and Hessian
+    ``S H S``, the bounds are ``l / S`` and ``u / S``, and every variable scale
+    is one: ``S`` takes the place of the ``variable_scale`` of the problem, so
+    the scaled stationarity of the new problem is ``omega s_j |r_j|``, that of
+    the original problem with ``variable_scale = S``, and a bound row
+    ``x_j - u_j`` of scale ``1 / s_j`` becomes ``z_j - u_j / s_j`` of scale one
+    [EQ-NUM-SCALE-001].
+
+    References:
+        [EQ-NUM-SCALE-001]. No equation is evaluated.
+
+    """
+    to_x = scaling.to_physical
+    hess = problem.hessian
+    assert problem.lower is not None and problem.upper is not None
+    s = scaling.scales
+    return NonlinearProblem(
+        problem.dimension,
+        lambda z: problem.objective(to_x(z)),
+        lambda z: scaling.gradient_to_scaled(problem.gradient(to_x(z))),
+        hessian=None
+        if hess is None
+        else lambda z: scaling.hessian_to_scaled(hess(to_x(z))),
+        equality=None
+        if problem.equality is None
+        else _scaled_block(problem.equality, scaling),
+        inequality=None
+        if problem.inequality is None
+        else _scaled_block(problem.inequality, scaling),
+        lower=tuple(v / a for v, a in zip(problem.lower, s, strict=True)),
+        upper=tuple(v / a for v, a in zip(problem.upper, s, strict=True)),
+        objective_scale=problem.objective_scale,
+        max_evaluations=problem.max_evaluations,
+        name=problem.name,
+    )
+
+
+def _solve_scaled(
+    problem: NonlinearProblem,
+    start: Vector,
+    scaling: VariableScaling,
+    *,
+    equality_multipliers0: Sequence[float] | None,
+    inequality_multipliers0: Sequence[float] | None,
+    tolerance: float,
+    max_iterations: int,
+    mu0: float,
+    slack_floor: float,
+    constraint_scaling: Literal["none", "row_norm"],
+    check_derivatives: bool,
+    activity_tolerance: float,
+    licq_tolerance: float,
+    second_order_correction: bool,
+) -> NLPResult:
+    """Run the iteration in ``z = S^-1 x`` and map the result back.
+
+    The multipliers of the constraint blocks are unchanged by a change of the
+    variables; a bound multiplier is divided by ``s_j`` (the bound row
+    ``z_j <= u_j / s_j`` has the multiplier ``s_j`` times the multiplier of
+    ``x_j <= u_j``); a bound slack is multiplied by ``s_j``. The returned
+    ``kkt`` is recomputed on the ORIGINAL problem at ``x = S z`` (with
+    ``variable_scale = S``, which replaces the ``variable_scale`` of the problem
+    for the scaled residuals) with those multipliers and with row scales mapped
+    so that the scaled violations are the ones of the scaled run; ``converged``
+    needs both the scaled and the original
+    residual within ``tolerance``. A Farkas vector found in the scaled rows is
+    re-verified on the original rows (the scaled floats ``J S`` differ from
+    ``J`` by rounding, and the exact check is on the stored floats). The
+    ``history`` and ``diagnostics`` are those of the scaled run; ``counts``
+    counts the evaluations of the run only. (derived here, ADR-0461)
+
+    References:
+        [EQ-NUM-SCALE-001], [EQ-OPT-NLP-002].
+
+    """
+    scaled = _scaled_problem(problem, scaling)
+    z0 = scaling.to_scaled(start)
+    zres = minimize_interior_point(
+        scaled,
+        z0,
+        equality_multipliers0=equality_multipliers0,
+        inequality_multipliers0=inequality_multipliers0,
+        tolerance=tolerance,
+        max_iterations=max_iterations,
+        mu0=mu0,
+        slack_floor=slack_floor,
+        constraint_scaling=constraint_scaling,
+        check_derivatives=check_derivatives,
+        activity_tolerance=activity_tolerance,
+        licq_tolerance=licq_tolerance,
+        second_order_correction=second_order_correction,
+    )
+    sc = scaling.scales
+    x = scaling.to_physical(zres.x)
+    counted = CountedProblem(problem)
+    p_user = counted.p_user
+    lower = tuple(v / a for v, a in zip(zres.lower_multipliers, sc, strict=True))
+    upper = tuple(v / a for v, a in zip(zres.upper_multipliers, sc, strict=True))
+    # Row scales of the stacked inequality rows: a bound row (x_j - u_j) / s_j
+    # with scale t has the scale t / s_j on x_j - u_j.
+    t_ineq = list(zres.inequality_scales)
+    slacks = list(zres.slacks)
+    row = p_user
+    for j in (*counted.upper_index, *counted.lower_index):
+        if row < len(t_ineq):
+            t_ineq[row] = t_ineq[row] / sc[j]
+        if row < len(slacks):
+            slacks[row] = slacks[row] * sc[j]
+        row += 1
+    status, message = zres.status, zres.message
+    certificate = zres.certificate
+    physical: NLPKKTResidual | None = None
+    if zres.kkt is not None:
+        try:
+            physical = nlp_kkt_residual(
+                replace(problem, variable_scale=sc),
+                x,
+                zres.equality_multipliers,
+                zres.inequality_multipliers,
+                lower,
+                upper,
+                zres.equality_scales,
+                tuple(t_ineq),
+            )
+        except (NLPEvaluationError, ValueError) as error:
+            message += f"; the original residual could not be evaluated: {error}"
+    if status == "converged" and physical is not None:
+        if not (physical.max_scaled <= tolerance):
+            status = "stagnation"
+            message = (
+                "the scaled residual is within tolerance but the residual of "
+                f"the original problem is {physical.max_scaled:.3e}"
+            )
+    if status in ("infeasible_certified", "suspected_infeasible") and certificate:
+        try:
+            certificate = _linear_certificate(counted, x)
+        except (NLPEvaluationError, BudgetExhaustedError):
+            certificate = None
+        if certificate is not None and certificate.verification == "exact":
+            status = "infeasible_certified"
+        else:
+            status = "suspected_infeasible"
+            message += "; the Farkas vector is not exact on the original rows"
+    infeasibility = (
+        zres.infeasibility
+        if physical is None
+        else max(physical.scaled_equality, physical.scaled_inequality)
+    )
+    result = replace(
+        zres,
+        x=x,
+        gradient_norm=(
+            zres.gradient_norm if physical is None else physical.stationarity_euclidean
+        ),
+        converged=status == "converged",
+        message=message,
+        status=status,
+        stop_reason=_STOP_LABELS[status],
+        lower_multipliers=lower,
+        upper_multipliers=upper,
+        slacks=tuple(slacks),
+        kkt=physical if physical is not None else zres.kkt,
+        certificate=certificate,
+        infeasibility=infeasibility,
+        inequality_scales=tuple(t_ineq),
+    )
+    report = VariableScalingReport(
+        scales=sc,
+        z=zres.x,
+        scaled_kkt=zres.kkt,
+        physical_kkt=physical,
+        scaled_iterations=zres.accepted_steps,
+    )
+    return InteriorPointResult.from_result(result, variable_scaling=report)
+
+
 def minimize_interior_point(  # noqa: C901 - one auditable loop
     problem: NonlinearProblem,
     x0: Sequence[float],
@@ -1216,6 +1631,8 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
     licq_tolerance: float = 1e-3,
     globalization: Literal["merit", "filter"] = "merit",
     filter_options: FilterOptions | None = None,
+    variable_scaling: VariableScaling | None = None,
+    second_order_correction: bool = False,
 ) -> NLPResult:
     """Minimize a :class:`NonlinearProblem` by a primal-dual barrier Newton method.
 
@@ -1250,14 +1667,27 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             :mod:`uncertis.numerics.optimize.constrained.filter_line_search`).
         filter_options: Margins of the filter route (defaults of
             :class:`FilterOptions`); only allowed with ``globalization="filter"``.
+        variable_scaling: ``None`` (default; the iteration is unchanged) or a
+            :class:`~uncertis.numerics.implicit.scaling.VariableScaling` ``S``:
+            the iteration then runs in ``z = S^-1 x`` and the point, the
+            multipliers, the slacks and the residuals are mapped back (see the
+            module text). Not combined with ``globalization="filter"``.
+        second_order_correction: ``False`` (default; unchanged) or ``True``: a
+            rejected first trial point is followed by one corrected step
+            (module text). Only with ``globalization="merit"``.
 
     Returns:
         An :class:`NLPResult` with the last valid iterate (never an iterate
         from a rejected trial); a :class:`FilterNLPResult` (a subclass with
-        the filter counts) when ``globalization="filter"``.
+        the filter counts) when ``globalization="filter"``; an
+        :class:`InteriorPointResult` (a subclass with the scaling report and
+        the correction counts) when ``variable_scaling`` or
+        ``second_order_correction`` is used.
 
     Raises:
         ValueError: On an invalid argument or a wrong callback shape.
+        TypeError: If ``variable_scaling`` is not a ``VariableScaling`` or
+            ``second_order_correction`` is not a bool.
 
     Equation:
         [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [EQ-OPT-NLP-004].
@@ -1284,10 +1714,38 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         raise ValueError("filter_options needs globalization='filter'")
     if filter_options is not None and not isinstance(filter_options, FilterOptions):
         raise TypeError("filter_options must be a FilterOptions")
+    if not isinstance(second_order_correction, bool):
+        raise TypeError("second_order_correction must be a bool")
+    if second_order_correction and globalization != "merit":
+        raise ValueError("second_order_correction needs globalization='merit'")
+    if variable_scaling is not None:
+        if not isinstance(variable_scaling, VariableScaling):
+            raise TypeError("variable_scaling must be a VariableScaling")
+        if globalization != "merit":
+            raise ValueError("variable_scaling needs globalization='merit'")
+        if variable_scaling.dimension != problem.dimension:
+            raise ValueError("variable_scaling must have one scale per variable")
     n = problem.dimension
     start = tuple(float(v) for v in x0)
     if len(start) != n or not all(math.isfinite(v) for v in start):
         raise ValueError("x0 must be finite with length dimension")
+    if variable_scaling is not None:
+        return _solve_scaled(
+            problem,
+            start,
+            variable_scaling,
+            equality_multipliers0=equality_multipliers0,
+            inequality_multipliers0=inequality_multipliers0,
+            tolerance=tolerance,
+            max_iterations=max_iterations,
+            mu0=mu0,
+            slack_floor=slack_floor,
+            constraint_scaling=constraint_scaling,
+            check_derivatives=check_derivatives,
+            activity_tolerance=activity_tolerance,
+            licq_tolerance=licq_tolerance,
+            second_order_correction=second_order_correction,
+        )
     counted = CountedProblem(problem)
     m, p_user, p = counted.m, counted.p_user, counted.p
     use_filter = globalization == "filter"
@@ -1421,6 +1879,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         filt = FeasibilityFilter(options, theta_start)
         theta_tiny = 1e-12 * max(1.0, theta_start)
     f_steps = h_steps = filter_rej = condition_rej = 0
+    soc_tried = soc_accepted = 0
     res_entries = res_exits = res_failures = res_steps = res_rejected = 0
     evidence_x: Vector | None = None
     last_delta = 0.0
@@ -1606,6 +2065,52 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                             h_steps += 1
                             filt.augment(theta0, phi0)
                     break
+                if second_order_correction and trials == 1 and moved:
+                    soc_tried += 1
+                    corrected = _corrected_step(
+                        counted,
+                        fact,
+                        matrix,
+                        rhs,
+                        sigma,
+                        jg_h,
+                        c_hat,
+                        r_g,
+                        alpha,
+                        ct,
+                        gt,
+                        trial_s,
+                        s,
+                        nu,
+                        mu,
+                        tau,
+                        state.x,
+                    )
+                    if corrected is not None:
+                        trials += 1
+                        x2, s2, a2, ad2, dlam2, dnu2, values2 = corrected
+                        ct2 = tuple(t * v for t, v in zip(te, values2[1], strict=True))
+                        gt2 = tuple(t * v for t, v in zip(ti, values2[2], strict=True))
+                        theta2 = _norm1(ct2) + _norm1(
+                            tuple(a + b for a, b in zip(gt2, s2, strict=True))
+                        )
+                        phi2 = (
+                            omega * values2[0]
+                            - mu * math.fsum(math.log(v) for v in s2)
+                            + rho * theta2
+                        )
+                        if phi2 <= phi0 + _MERIT_ETA * a2 * model + noise:
+                            try:
+                                accepted_state = _evaluate_all(counted, x2, values2)
+                            except NLPEvaluationError:
+                                accepted_state = None
+                            if accepted_state is not None:
+                                soc_accepted += 1
+                                new_s = s2
+                                alpha, alpha_d = a2, ad2
+                                dlam, dnu = dlam2, dnu2
+                                break
+                        rejected += 1
                 rejected += 1
                 alpha *= 0.5
             if accepted_state is None and filt is not None and theta0 > theta_tiny:
@@ -1844,6 +2349,11 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         inequality_scales=ti,
     )
     if filt is None:
+        if second_order_correction:
+            return InteriorPointResult.from_result(
+                result,
+                second_order=SecondOrderStatistics(soc_tried, soc_accepted),
+            )
         return result
     return FilterNLPResult.from_result(
         result,
