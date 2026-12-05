@@ -14,6 +14,21 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Changed (banner and README)
+
+- New banner: an icon tile with a fan chart, the name and the line
+  "Propagate uncertainty. Infer from data. Certify reliability.", in a light
+  and a dark variant. `tools/build_banner.py --fonts DIR` converts the text
+  to outlines from the SIL OFL fonts Montserrat and Source Sans 3, so the
+  banner looks the same on every machine and no font file is embedded.
+- The README opens with centred badges, a navigation line and six
+  highlights. The block diagram of the `UQStudy` workflow is removed (the
+  quick start shows the same flow in code), and the package-layer map colours
+  each block by its domain. Release-specific phrasing ("Release 0.27
+  adds") is gone from the tour.
+- The citation title and the package description name what the library
+  does: uncertainty quantification, inverse problems and reliability.
+
 ### Changed (library renamed to uncertis, ADR-0451)
 
 - The import package `probstat` is now `uncertis` and the distribution

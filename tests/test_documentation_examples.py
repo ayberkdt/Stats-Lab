@@ -690,20 +690,17 @@ class ReadmeTests(unittest.TestCase):
         )
 
     def test_readme_diagrams_match_the_code(self) -> None:
-        """The diagram record names real stages, classes, and layers.
+        """The layer diagram record equals the architecture test's layers.
 
         ``tools/build_readme_figures.py`` writes ``readme-diagrams.json``
         next to the images; the layers must equal the architecture test's
-        map, every stage must be a ``UQStudy`` method, every class must be
-        exported by its package, and the README must show every image.
+        map, and the README must show every image.
 
         References:
             [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
         """
         from test_architecture import LAYER
-
-        from uncertis.workflow import UQStudy
 
         record = json.loads(
             (DOCS / "images" / "readme-diagrams.json").read_text(encoding="utf-8")
@@ -713,19 +710,11 @@ class ReadmeTests(unittest.TestCase):
             if module != "uncertis":
                 expected.setdefault(str(layer), []).append(module.split(".", 1)[1])
         self.assertEqual(record["layers"]["packages"], expected)
-        for stage in record["workflow"]["stages"]:
-            with self.subTest(stage=stage):
-                self.assertTrue(callable(getattr(UQStudy, stage, None)))
-        for name, package in record["workflow"]["classes"].items():
-            with self.subTest(name=name):
-                module = importlib.import_module(f"uncertis.{package}")
-                self.assertIn(name, getattr(module, "__all__", ()))
-        for diagram in ("workflow", "layers"):
-            for image in record[diagram]["images"]:
-                with self.subTest(image=image):
-                    self.assertTrue((DOCS / "images" / image).is_file())
-                    url = f"{RAW_PREFIX}docs/images/{image}"
-                    self.assertTrue(url in self.text, f"README does not show {url}")
+        for image in record["layers"]["images"]:
+            with self.subTest(image=image):
+                self.assertTrue((DOCS / "images" / image).is_file())
+                url = f"{RAW_PREFIX}docs/images/{image}"
+                self.assertTrue(url in self.text, f"README does not show {url}")
 
     def test_readme_uses_only_absolute_links(self) -> None:
         """Every link and image is absolute, so it also resolves on PyPI.

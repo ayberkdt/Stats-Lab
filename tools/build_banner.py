@@ -1,16 +1,21 @@
 """Build the README banner of uncertis in a light and a dark variant.
 
-Usage: ``python tools/build_banner.py`` (writes ``docs/images/uncertis-banner.svg``
-and ``docs/images/uncertis-banner-dark.svg``) or ``--check`` (exit 1 when a
-stored file differs from what this script writes).
+Usage::
 
-The motif is a forecast fan: a few observations, then a central curve whose
-nested bands widen as the curve leaves the data. It carries the idea of the
-library (every result comes with its uncertainty) and shows no data. Colours
-come from the measured "okyanus" theme of the figure tooling; text colours
-are checked against the GitHub page backgrounds for WCAG 2.2 contrast
-(4.5:1 for normal text) by ``contrast`` below, and the script refuses to
-write a variant that fails.
+    python tools/build_banner.py --fonts DIR          # write both SVG files
+    python tools/build_banner.py --fonts DIR --check  # exit 1 when one is stale
+
+``DIR`` must hold ``Montserrat-Bold.otf``, ``Montserrat-Medium.otf`` and
+``SourceSans3-Semibold.otf`` (both families are under the SIL Open Font
+License 1.1; TeX distributions ship them). The script needs ``fontTools``,
+which is a tool dependency, not a dependency of the library.
+
+The text is converted to outlines, so the banner looks the same on every
+machine and no font file is embedded or redistributed. The mark is an icon
+tile holding a fan chart: a few observations, then a central curve whose
+nested bands widen as it leaves the data. Text colours are checked against
+the GitHub page backgrounds for WCAG 2.2 contrast (4.5:1 for normal text) and
+the script refuses to write a variant that fails.
 """
 
 import math
@@ -20,39 +25,43 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "images"
 WIDTH, HEIGHT = 1280, 320
-FONT = "Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
-TAGLINE = "Scientific computing that reports its uncertainty"
+NAME = "uncertis"
+SLOGAN = "Propagate uncertainty. Infer from data. Certify reliability."
 DOMAINS = (
     "numerics",
-    "stats",
+    "statistics",
     "uq",
-    "inverse",
+    "inverse problems",
     "measurement",
     "engineering",
 )
+FONT_FILES = {
+    "name": "Montserrat-Bold.otf",
+    "slogan": "Montserrat-Medium.otf",
+    "domains": "SourceSans3-Semibold.otf",
+}
 
 THEMES = {
     "light": {
         "page": "#ffffff",
-        "ink": "#1a1a1a",
-        "tagline": "#124159",
-        "domains": "#3d6680",
-        "bands": ("#dee3fd", "#bfc9ef", "#9fafe3"),
-        "points": "#4a7791",
-        "mean": "#0a469a",
-        "forecast": "#c4515a",
+        "ink": "#121826",
+        "slogan": "#3e4b63",
+        "domains": "#5f6b80",
+        "tile": "#eef1fb",
+        "bands": ("#c9d2f5", "#98a8ea", "#5a70d6"),
+        "mean": "#1b2a6b",
     },
     "dark": {
         "page": "#0d1117",
-        "ink": "#e9ebef",
-        "tagline": "#b0d8e9",
-        "domains": "#84c3dd",
-        "bands": ("#22344a", "#2d4c72", "#3d6699"),
-        "points": "#84c3dd",
-        "mean": "#93c0ff",
-        "forecast": "#fd9d91",
+        "ink": "#eef1f6",
+        "slogan": "#b6c2d4",
+        "domains": "#8a97ab",
+        "tile": "#161d2b",
+        "bands": ("#25325a", "#34488a", "#4f67c4"),
+        "mean": "#c9d5ff",
     },
 }
+TEXT_KEYS = ("ink", "slogan", "domains")
 
 
 def _luminance(hex_colour: str) -> float:
@@ -69,86 +78,125 @@ def contrast(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-def _mean(t: float) -> float:
-    return 0.52 + 0.15 * math.sin(5.2 * t) + 0.05 * math.sin(13.0 * t + 0.7)
+def _number(value: float) -> str:
+    """Write a coordinate with at most two decimals."""
+    return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
-def _spread(t: float) -> float:
-    return 0.010 + 0.42 * max(0.0, t - 0.42) ** 1.5
+class Outliner:
+    """Turn a string into SVG path data with the glyphs of one font file."""
+
+    def __init__(self, path: Path) -> None:
+        """Load the font file at ``path``."""
+        from fontTools.ttLib import TTFont
+
+        self._font = TTFont(str(path))
+        self._glyphs = self._font.getGlyphSet()
+        self._cmap = self._font.getBestCmap()
+        self._upm = self._font["head"].unitsPerEm
+
+    def path(
+        self, text: str, size: float, x: float, y: float, tracking: float = 0.0
+    ) -> str:
+        """Return the outline of ``text`` with its baseline starting at (x, y)."""
+        from fontTools.pens.svgPathPen import SVGPathPen
+        from fontTools.pens.transformPen import TransformPen
+
+        scale = size / self._upm
+        pen = SVGPathPen(self._glyphs, ntos=_number)
+        advance = 0.0
+        for char in text:
+            glyph = self._glyphs[self._cmap[ord(char)]]
+            glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, x + advance, y)))
+            advance += glyph.width * scale + tracking * size
+        return pen.getCommands()
+
+    def width(self, text: str, size: float, tracking: float = 0.0) -> float:
+        """Return the advance width of ``text``."""
+        scale = size / self._upm
+        total = sum(self._glyphs[self._cmap[ord(c)]].width * scale for c in text)
+        return total + tracking * size * (len(text) - 1)
 
 
-def _xy(t: float, v: float) -> tuple[float, float]:
-    x0, x1, y0, y1 = 760.0, 1216.0, 44.0, 252.0
-    return x0 + (x1 - x0) * t, y1 - (y1 - y0) * v
+def _mark(c: dict) -> str:
+    """Return the icon tile: observations, then a widening fan."""
+    tx, ty, ts = 70, 70, 180
+    x0, x1, xm = tx + 28, tx + ts - 22, tx + 70
 
+    def centre(x: float) -> float:
+        return ty + ts * 0.5 - 14 * math.sin((x - x0) / 30)
 
-def _path(points: list[tuple[float, float]]) -> str:
-    head, *tail = points
-    return f"M{head[0]:.1f} {head[1]:.1f}" + "".join(
-        f" L{x:.1f} {y:.1f}" for x, y in tail
+    parts = [
+        f'<rect x="{tx}" y="{ty}" width="{ts}" height="{ts}" rx="40" '
+        f'fill="{c["tile"]}"/>'
+    ]
+    for k, colour in zip((3, 2, 1), c["bands"], strict=True):
+        upper, lower = [], []
+        for i in range(41):
+            x = xm + (x1 - xm) * i / 40
+            half = k * 21 * ((x - xm) / (x1 - xm)) ** 1.05 + 2.5
+            upper.append(f"{x:.1f},{centre(x) - half:.1f}")
+            lower.append(f"{x:.1f},{centre(x) + half:.1f}")
+        outline = " ".join(upper + lower[::-1])
+        parts.append(f'<polygon points="{outline}" fill="{colour}"/>')
+    line = " ".join(
+        f"{x0 + (x1 - x0) * i / 60:.1f},{centre(x0 + (x1 - x0) * i / 60):.1f}"
+        for i in range(61)
     )
+    parts.append(
+        f'<polyline points="{line}" fill="none" stroke="{c["mean"]}" '
+        'stroke-width="4" stroke-linecap="round"/>'
+    )
+    for x in (x0 + 4, x0 + 23, xm):
+        parts.append(
+            f'<circle cx="{x:.1f}" cy="{centre(x):.1f}" r="5.5" fill="{c["mean"]}"/>'
+        )
+    return "".join(parts)
 
 
-def _band(k: float, grid: list[float]) -> str:
-    upper = [_xy(t, _mean(t) + k * _spread(t)) for t in grid]
-    lower = [_xy(t, _mean(t) - k * _spread(t)) for t in reversed(grid)]
-    return _path(upper + lower) + " Z"
-
-
-def build(theme: str) -> str:
+def build(theme: str, fonts: dict[str, Outliner]) -> str:
     """Return the SVG text of one variant."""
     c = THEMES[theme]
-    for key in ("ink", "tagline", "domains"):
+    for key in TEXT_KEYS:
         ratio = contrast(c[key], c["page"])
         if ratio < 4.5:
             raise ValueError(f"{theme} {key} contrast {ratio:.2f} < 4.5")
-    grid = [i / 120 for i in range(121)]
-    future = [t for t in grid if t >= 0.42]
-    past = [t for t in grid if t <= 0.42]
-    offsets = (0.012, -0.010, 0.006, -0.014, 0.009, -0.004, 0.013, -0.008)
-    observations = [
-        _xy(0.03 + 0.055 * i, _mean(0.03 + 0.055 * i) + d)
-        for i, d in enumerate(offsets)
-    ]
-    bands = "\n".join(
-        f'  <path d="{_band(k, grid)}" fill="{colour}"/>'
-        for k, colour in zip((3.0, 2.0, 1.0), c["bands"], strict=True)
+    domains = "  ·  ".join(DOMAINS).upper()
+    if fonts["slogan"].width(SLOGAN, 30, -0.005) > WIDTH - 304 - 60:
+        raise ValueError("slogan does not fit the banner")
+    texts = (
+        (fonts["name"].path(NAME, 96, 300, 178, -0.025), c["ink"]),
+        (fonts["slogan"].path(SLOGAN, 30, 304, 228, -0.005), c["slogan"]),
+        (fonts["domains"].path(domains, 14, 305, 270, 0.16), c["domains"]),
     )
-    dots = "\n".join(
-        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{c["points"]}"/>'
-        for x, y in observations
+    body = _mark(c) + "".join(f'<path d="{d}" fill="{fill}"/>' for d, fill in texts)
+    label = f"{NAME}: {SLOGAN} Domains: {', '.join(DOMAINS)}."
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
+        f'width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="title desc">\n'
+        f'<title id="title">{NAME}</title>\n'
+        f'<desc id="desc">{label} The mark shows observations followed by a forecast '
+        "whose uncertainty bands widen away from the data.</desc>\n"
+        f"{body}\n</svg>\n"
     )
-    domains = "  ·  ".join(DOMAINS)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" \
-width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="title desc">
-  <title id="title">uncertis</title>
-  <desc id="desc">uncertis: {TAGLINE}. Domains: {", ".join(DOMAINS)}. \
-The picture shows observations followed by a forecast whose uncertainty bands \
-widen away from the data.</desc>
-{bands}
-  <path d="{_path([_xy(t, _mean(t)) for t in past])}" fill="none" \
-stroke="{c["mean"]}" stroke-width="3" stroke-linecap="round"/>
-  <path d="{_path([_xy(t, _mean(t)) for t in future])}" fill="none" \
-stroke="{c["forecast"]}" stroke-width="3" stroke-linecap="round" \
-stroke-dasharray="10 7"/>
-{dots}
-  <text x="72" y="150" font-family="{FONT}" font-size="88" font-weight="700" \
-letter-spacing="-2" fill="{c["ink"]}">uncertis</text>
-  <text x="76" y="202" font-family="{FONT}" font-size="26" \
-fill="{c["tagline"]}">{TAGLINE}</text>
-  <text x="76" y="270" font-family="{FONT}" font-size="18" \
-letter-spacing="0.5" fill="{c["domains"]}">{domains}</text>
-</svg>
-"""
 
 
 def main(argv: list[str]) -> int:
     """Write or check both variants."""
+    if "--fonts" not in argv or argv.index("--fonts") + 1 >= len(argv):
+        print(__doc__)
+        return 2
+    font_dir = Path(argv[argv.index("--fonts") + 1])
+    missing = [f for f in FONT_FILES.values() if not (font_dir / f).is_file()]
+    if missing:
+        print("missing font files:", ", ".join(missing))
+        return 2
+    fonts = {role: Outliner(font_dir / f) for role, f in FONT_FILES.items()}
     check = "--check" in argv
     stale = []
     variants = (("light", "uncertis-banner.svg"), ("dark", "uncertis-banner-dark.svg"))
     for theme, name in variants:
-        text = build(theme)
+        text = build(theme, fonts)
         path = OUT / name
         if check:
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
@@ -156,7 +204,7 @@ def main(argv: list[str]) -> int:
         else:
             path.write_text(text, encoding="utf-8", newline="\n")
             print(f"wrote {path.relative_to(ROOT)}")
-        for key in ("ink", "tagline", "domains"):
+        for key in TEXT_KEYS:
             ratio = contrast(THEMES[theme][key], THEMES[theme]["page"])
             print(f"  {theme} {key}: {ratio:.2f}:1")
     if stale:
