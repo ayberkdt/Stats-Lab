@@ -190,7 +190,48 @@ def tree_digest(*roots: Path) -> str:
     return digest.hexdigest()
 
 
-_EXECUTED = re.compile(r"\.\.\. (?:ok|FAIL|ERROR)\s*$", re.MULTILINE)
+_EXECUTED = re.compile(r"^MUTATION_CHECK_EXECUTED (\d+)$", re.MULTILINE)
+
+_DRIVER = """
+import sys
+import unittest
+
+
+class Counting(unittest.TextTestResult):
+    executed = 0
+
+    def addSuccess(self, test):
+        Counting.executed += 1
+        super().addSuccess(test)
+
+    def addFailure(self, test, err):
+        Counting.executed += 1
+        super().addFailure(test, err)
+
+    def addError(self, test, err):
+        Counting.executed += 1
+        super().addError(test, err)
+
+    def addExpectedFailure(self, test, err):
+        Counting.executed += 1
+        super().addExpectedFailure(test, err)
+
+    def addUnexpectedSuccess(self, test):
+        Counting.executed += 1
+        super().addUnexpectedSuccess(test)
+
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            Counting.executed += 1
+        super().addSubTest(test, subtest, err)
+
+
+suite = unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:])
+runner = unittest.TextTestRunner(verbosity=2, resultclass=Counting)
+result = runner.run(suite)
+sys.stdout.write("\\nMUTATION_CHECK_EXECUTED %d\\n" % Counting.executed)
+sys.exit(0 if result.wasSuccessful() else 1)
+"""
 _FAIL = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([^)]*)\)", re.MULTILINE)
 _SUMMARY = re.compile(r"^FAILED \((.*)\)", re.MULTILINE)
 
@@ -229,7 +270,7 @@ def _run_tests(
     started = time.perf_counter()
     try:
         done = subprocess.run(
-            [python, "-m", "unittest", "-v", *tests],
+            [python, "-c", _DRIVER, *tests],
             cwd=root,
             env=_environment(src, root),
             capture_output=True,
@@ -245,10 +286,15 @@ def _run_tests(
 def _tests_run(output: str) -> int:
     """Return how many tests executed (passed, failed or errored) in a report.
 
-    Read from the verbose report (``-v``): a skipped test and a test that did
-    not load do not count, so a set whose tests are all skipped has zero.
+    The tests run through a small driver whose result class counts every
+    success, failure, error, expected failure, unexpected success and failing
+    subtest, and prints the total on a marker line; a skipped test does not
+    count, so a set whose tests are all skipped has zero. The count does not
+    depend on the layout of the report or on text that tests write to the
+    streams.
     """
-    return len(_EXECUTED.findall(output))
+    match = _EXECUTED.search(output)
+    return int(match.group(1)) if match else 0
 
 
 def _probe_copy(src: Path, root: Path, python: str) -> None:

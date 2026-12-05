@@ -46,7 +46,7 @@ from probstat.foundations import (
     rss_snapshot,
 )
 from probstat.foundations import resource_records as rr
-from probstat.inverse import EllipticDiffusion1D
+from probstat.inverse import EllipticDiffusion1D, EllipticDiffusion2D
 from probstat.inverse.benchmark_orbit import TwoBodyRangeModel
 from probstat.numerics import EvaluationContext, EvaluationKey
 
@@ -78,7 +78,9 @@ def unused(x):
     return x * 2
 '''
 
-CALC_TESTS = """import unittest
+CALC_TESTS = """import sys
+import unittest
+import warnings
 
 from probstat.calc import add
 
@@ -97,6 +99,24 @@ class SkippedTests(unittest.TestCase):
     @unittest.skip("gated")
     def test_gated(self):
         self.fail("never runs")
+
+
+class ExpectedFailureOnlyTests(unittest.TestCase):
+    @unittest.expectedFailure
+    def test_known(self):
+        self.assertEqual(add(2, 3), 6)
+
+
+class NoisyTests(unittest.TestCase):
+    def test_noisy(self):
+        warnings.warn("a warning", stacklevel=1)
+        sys.stderr.write("text on the error stream\\n")
+        self.assertEqual(add(2, 3), 5)
+
+    def test_subtests(self):
+        for k in range(3):
+            with self.subTest(k=k):
+                self.assertEqual(add(k, 1), k + 1)
 """
 
 
@@ -197,6 +217,25 @@ class SyntheticRepositoryTests(unittest.TestCase):
         self.assertIn("baseline", result.detail)
         direct = mc.run_mutant(gated, self.root, scratch=Path(self._tmp.name))
         self.assertEqual(direct.verdict, "error")
+
+    def test_executed_count_does_not_depend_on_the_report_layout(self) -> None:
+        """Expected failures, warnings, stderr text and subtests are counted."""
+        scratch = Path(self._tmp.name)
+        expected = self.mutant(
+            "x", "return a + b", "return a - b", ("test_calc.ExpectedFailureOnlyTests",)
+        )
+        noisy = self.mutant(
+            "n", "return a + b", "return a - b", ("test_calc.NoisyTests",)
+        )
+        results = mc.check_mutants((expected, noisy), self.root, scratch=scratch)
+        # An expected-failure-only set runs one test and notices nothing.
+        self.assertEqual(results[0].verdict, "survived", results[0])
+        self.assertEqual(results[0].tests_run, 1)
+        # Warnings and stderr text do not hide the tests; failing subtests count.
+        self.assertEqual(results[1].verdict, "killed", results[1])
+        self.assertGreaterEqual(results[1].tests_run, 2)
+        direct = mc.run_mutant(noisy, self.root, scratch=scratch)
+        self.assertEqual(direct.verdict, "killed")
 
     def test_a_path_outside_the_copy_is_invalid_and_nothing_is_touched(self) -> None:
         """An absolute path or a ``..`` path never reaches a file outside the copy."""
@@ -548,6 +587,92 @@ class EllipticDiffusionBoundaryTests(unittest.TestCase):
                 with self.assertRaises((ValueError, TypeError)):
                     m.boundary = bad  # type: ignore[assignment]
         self.assertEqual(m.boundary, (0.0, 1.0))
+
+
+class EllipticDiffusion2DAttributeTests(unittest.TestCase):
+    """The attributes of ``EllipticDiffusion2D`` are fixed at construction.
+
+    Before the fix they were assignable although the sensor operator, the grid
+    and the right-hand side are built in ``__init__`` and the cached evaluation
+    holds the factorization of the chosen solver: a ``solver`` change after a
+    warm call made ``jvp`` fail, a ``tolerance`` change returned the old state,
+    and ``sensors``, ``lengths`` or ``average_radius`` gave wrong readings even
+    before any call.
+    """
+
+    X = tuple(0.1 * k - 0.7 for k in range(16))
+    NAMES = ("nx", "ny", "lengths", "sensors", "average_radius", "solver", "tolerance")
+    NEW = {
+        "nx": 5,
+        "ny": 5,
+        "lengths": (2.0, 1.0),
+        "sensors": ((0.2, 0.2),),
+        "average_radius": 0.1,
+        "solver": "banded_cholesky",
+        "tolerance": 1e-2,
+    }
+
+    def model(self, **kw: object) -> EllipticDiffusion2D:
+        """Build the 4 x 4 model with the reviewer's sensors."""
+        args: dict[str, object] = {
+            "sensors": ((0.3, 0.4), (0.7, 0.6)),
+            "source": 1.0,
+        }
+        args.update(kw)
+        return EllipticDiffusion2D(4, 4, **args)  # type: ignore[arg-type]
+
+    def test_every_documented_attribute_is_read_only(self) -> None:
+        """Assignment raises ``AttributeError`` before and after a warm call."""
+        for warm in (False, True):
+            m = self.model()
+            if warm:
+                m.value(self.X)
+            for name in self.NAMES:
+                with self.subTest(name=name, warm=warm):
+                    with self.assertRaises(AttributeError):
+                        setattr(m, name, self.NEW[name])
+
+    def test_failed_assignment_leaves_the_model_consistent(self) -> None:
+        """After refused assignments, all derivative routes equal a fresh model."""
+        m = self.model()
+        m.value(self.X)
+        for name in self.NAMES:
+            try:
+                setattr(m, name, self.NEW[name])
+            except AttributeError:
+                pass
+        fresh = self.model()
+        v = tuple(0.01 * k for k in range(16))
+        w = (1.0, -2.0)
+        self.assertEqual(m.value(self.X), fresh.value(self.X))
+        self.assertEqual(m.jvp(self.X, v), fresh.jvp(self.X, v))
+        self.assertEqual(m.vjp(self.X, w), fresh.vjp(self.X, w))
+        self.assertEqual((m.nx, m.ny, m.solver, m.tolerance), (4, 4, "pcg", 1e-12))
+
+    def test_solver_and_tolerance_are_chosen_at_construction(self) -> None:
+        """Models built with another solver or tolerance work from the start."""
+        base = self.model()
+        chol = self.model(solver="banded_cholesky")
+        loose = self.model(tolerance=1e-2)
+        v = tuple(0.01 * k for k in range(16))
+        for m in (chol, loose):
+            m.value(self.X)
+            self.assertEqual(len(m.jvp(self.X, v)), 2)
+        for a, b in zip(base.value(self.X), chol.value(self.X), strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-9)
+        self.assertEqual(loose.solver, "pcg")
+        self.assertEqual(loose.tolerance, 1e-2)
+
+    def test_refine_keeps_the_constructed_values(self) -> None:
+        """``refined`` rebuilds from the read-only attributes."""
+        m = self.model(solver="banded_cholesky", tolerance=1e-8, average_radius=0.1)
+        r = m.refined(2)
+        self.assertEqual((r.nx, r.ny), (8, 8))
+        self.assertEqual(
+            (r.solver, r.tolerance, r.average_radius), (m.solver, 1e-8, 0.1)
+        )
+        self.assertEqual(r.sensors, m.sensors)
+        self.assertEqual(r.lengths, m.lengths)
 
 
 class RssTests(unittest.TestCase):

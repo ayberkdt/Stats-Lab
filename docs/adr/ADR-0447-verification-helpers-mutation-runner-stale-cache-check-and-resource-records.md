@@ -13,8 +13,8 @@ existed at the base:
 
 - `tests/oracle_mutations.py` replaces whole functions in memory with
   `unittest.mock` for the oracle registry. It cannot express a flipped sign
-  inside a function body, which is what the reviews of earlier waves used as
-  negative controls (kept in notes, run by hand).
+  inside a function body, which is what earlier reviews used as negative
+  controls (kept in notes, run by hand).
 - `numerics.evaluation_cache.EvaluationContext` and the cached linearization
   of `inverse.benchmark_orbit` (one real defect fixed with
   `LinearizationCacheTest`); other caches found by search:
@@ -97,21 +97,49 @@ tests).
   (assignment raises `AttributeError`). No code in `src/` or `tests/` assigned
   any of them. The numbers for an unchanged boundary are unchanged. The
   regression tests fail on the earlier module (15 failures).
-- Not checked: the caches of `pde_models_2d` (same key pattern as the earlier
-  `pde_models`) and `ode_models`.
+- Same defect fixed in `inverse.pde_models_2d.EllipticDiffusion2D`. The grid,
+  the sensor operator and the right-hand side are built in `__init__`, and the
+  cached evaluation holds the factorization of the chosen solver, yet `nx`,
+  `ny`, `lengths`, `sensors`, `average_radius`, `solver` and `tolerance` were
+  assignable. After a warm call, changing `solver` made `jvp` fail, changing
+  `tolerance` returned the old state, and assigning `sensors`, `lengths` or
+  `average_radius` gave wrong readings even before the first call. Fix: the
+  seven attributes are read-only (assignment raises `AttributeError`); `solver`
+  and `tolerance` are therefore fixed at construction and need no cache key,
+  and `refined` rebuilds from the read-only values. No code in `src/` or
+  `tests/` assigned any of them. For unchanged attributes the results are
+  bitwise equal to the earlier module (57 cases: value, `jvp`, `vjp`, a
+  repeated `value`, evaluation counts and linear iterations, both solvers,
+  point and averaged sensors). The regression tests
+  (`EllipticDiffusion2DAttributeTests`) fail on the earlier module (15
+  failures) and pass on the new one.
+- Not checked: the caches of `ode_models`.
 
 ## Verification evidence
 
 Commands run at the repository root (base 9d3ca1af) with
 `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_verification_helpers.py`: see the notes for the
-  counts after the review fixes; the real-tree mutant test and the run of every
-  mutant are in the slow tier (`PROBSTAT_SLOW=1`). The module also passes under
-  Python 3.11.15 (`unittest`).
+- Independent review run at e7afa096 (test_verification_helpers,
+  test_pde_models, test_hot_path_equivalence_wave4,
+  test_case_b1_inverse_diffusion, test_reduced_functional, test_inverse_study,
+  test_inverse_multifidelity, test_laplace_nonlinear): Windows Python 3.12, 265
+  tests OK (10 skipped); Linux Python 3.11, 275 OK (12 skipped); Linux Python
+  3.13, 275 OK (12 skipped). `tools/mutation_check.py` killed 8 of 8 mutants,
+  exit code 0, source and tests tree unchanged.
+- After the second review fixes (executed-test counting through a driver,
+  read-only attributes of `EllipticDiffusion2D`), Windows Python 3.12 with
+  `PYTHONPATH="src;tests"`: `test_verification_helpers`, `test_pde_models`,
+  `test_pde_models_2d`, `test_hot_path_equivalence_wave4`,
+  `test_case_b1_inverse_diffusion`, `test_reduced_functional`,
+  `test_inverse_study`, `test_inverse_multifidelity`, `test_laplace_nonlinear`:
+  299 passed, 11 skipped, 2149 subtests passed. Python 3.11.15 (`unittest`),
+  four modules: 115 tests OK (3 skipped). The real-tree mutant test and the
+  run of every mutant are in the slow tier (`PROBSTAT_SLOW=1`).
 - `python tools/mutation_check.py`: all eight mutants `killed` (failing tests
   of the named set: 9, 8, 9, 12 of 39; 3 of 18; 1 of 4; 1 of 3; 2 of 4) and
-  `source and tests tree unchanged: True` (SHA-256 prefix `48a5e175191a5a09`).
+  `source and tests tree unchanged: True` (SHA-256 prefix `e5f75634a16c555d`
+  at the second review fixes).
   The synthetic repository gives every verdict (killed, survived, invalid for
   an absent anchor and for a non-compiling mutant, error for tests that do not
   load, error for every mutant of a test set that fails unmutated).
