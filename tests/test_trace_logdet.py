@@ -475,10 +475,12 @@ _CG_GOLDEN = {
         31,
         "0x1.4171f0d180a1ap+8",
     ),
+    # The recursive residual met 1e-15 ||b|| but the true residual is about 88
+    # times that bound: since ADR-0440 the default run does not call it success.
     "diag5_tol1e-15": (
         236,
-        "residual_tolerance",
-        True,
+        "true_residual_check",
+        False,
         "0x1.436f3149d5c73p-48",
         "0x1.3a3643df1a0adp-41",
         "0x1.0974175dc2873p+0",

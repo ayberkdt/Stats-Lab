@@ -28,6 +28,40 @@ are explicit strings; a breakdown or an exhausted budget is never reported as
 convergence. Random probes come from :class:`~probstat.foundations.RandomStream`
 children, so results are reproducible for an integer seed.
 
+Numeric scope (the dtype rule): every routine works in IEEE binary64 (Python
+``float``). Vectors and matrices given as sequences of any real type that
+``float()`` converts exactly or by rounding to nearest (``int``, ``bool``,
+``Fraction``, NumPy integer and floating scalars and arrays, including
+``float32`` and ``float16``, which widen exactly) are converted entry by entry
+to ``float``. Text entries and complex numbers raise ``TypeError``; a length
+mismatch or a non-finite entry (also in an operator output) raises
+``ValueError``; a value outside the binary64 range raises ``OverflowError`` or
+becomes infinite and is then refused as non-finite. Nothing is computed in
+``float32`` or any wider type, results are Python floats, and a lower-precision
+operator is the caller's choice that the true-residual checks below expose.
+
+Success is a recomputed fact. A run reports ``converged=True`` for a residual
+criterion only when the residual recomputed from the returned iterate
+satisfies it (within the slack ``_TRUE_SLACK = 10``, the rule of
+:func:`probstat.linalg.minres`, and a rounding floor so that a zero threshold
+does not demote rounding noise); otherwise the stop reason is
+``"true_residual_check"``. A ``ZeroDivisionError`` or ``OverflowError`` of the
+recurrence's own scalar arithmetic ends a run of the four solvers with
+``"breakdown"`` (``conjugate_gradient`` raises ``ValueError`` instead when
+``raise_on_breakdown`` is set); the same errors raised by a callback, an
+operator or a preconditioner propagate. Supported range: ``b`` scaled alone
+between about ``1e-150`` and ``1e150`` for an operator of moderate scale, and
+``lanczos_eigenpairs`` and ``randomized_svd`` for operator entries across the
+normal range (``hutchinson_trace`` overflows at operator scale of about 1e155,
+as before). Beyond it
+a non-finite value met inside a dot product or an operator input can still
+raise ``ValueError`` (the finiteness checks of the dtype rule) and entries in
+the subnormal range lose digits silently. An operator scaled far from one is
+not guaranteed: ``cgls`` squares ``||A p||`` and ends with ``"breakdown"``
+beyond roughly ``1e+-30``, and the condition estimate of ``lsmr`` is not
+scale-free (a tiny operator can stop on ``"condition_limit"``, status
+``"singular"``; known and open).
+
 Stable (added in 0.28): the module carries the label of the ``linalg``
 package in :data:`probstat.foundations.stability.PACKAGE_STABILITY`.
 
@@ -43,6 +77,8 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import numbers
+import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
@@ -62,6 +98,12 @@ from .svd import singular_value_decomposition
 
 IterationCallback = Callable[[int, Vector, float], bool]
 """Called as ``callback(k, x_k, residual_norm_k)``; return ``True`` to stop."""
+
+_TRUE_SLACK = 10.0
+"""Allowed ratio of the recomputed residual to the stopping threshold."""
+
+_EPS = sys.float_info.epsilon
+"""Unit roundoff scale of the rounding floor of the true-residual gate."""
 
 
 def _norm(vector: Sequence[float]) -> float:
@@ -125,6 +167,37 @@ def _sym_ortho(a: float, b: float) -> tuple[float, float, float]:
     return a / r, b / r, r
 
 
+def _require_own_arithmetic(error: BaseException) -> None:
+    """Re-raise ``error`` unless it came from this module's own arithmetic.
+
+    The recurrences are guarded against ``ZeroDivisionError`` and
+    ``OverflowError`` of their scalar arithmetic. The same exceptions raised by
+    a callback, an operator or a preconditioner are not a breakdown of the
+    method and must reach the caller: every frame of the traceback below the
+    handler must belong to this module (a C routine such as ``math.fsum`` has
+    no frame of its own, so the calling frame of this module is the innermost
+    one). A frame of any other module, for instance a user operator that in
+    turn runs code of this module, makes the error foreign. A C callback
+    without a Python frame cannot be told from own arithmetic.
+
+    Raises:
+        BaseException: ``error`` itself, when any traceback frame is outside
+            this module.
+
+    References:
+        Project validation policy [REF-PROBSTAT-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    tb = error.__traceback__
+    if tb is None:
+        raise error
+    while tb is not None:
+        if tb.tb_frame.f_globals.get("__name__") != __name__:
+            raise error
+        tb = tb.tb_next
+
+
 def _require_positive_int(value: object, name: str) -> int:
     """Validate a positive integer.
 
@@ -165,10 +238,12 @@ class KrylovResult:
             at the start), ``"residual_tolerance"``, ``"normal_tolerance"``,
             ``"condition_limit"``, ``"callback"``, ``"breakdown"``,
             ``"preconditioner_breakdown"`` (conjugate gradients and MINRES
-            with a preconditioner only), ``"true_residual_check"`` (MINRES only: the
-            recursive residual met the tolerance but the true residual did
-            not), ``"stagnation"`` (conjugate gradients with
-            ``verify_residual`` only) or ``"max_iterations"``.
+            with a preconditioner only), ``"true_residual_check"`` (the recursive
+            residual met the tolerance but the residual recomputed from the
+            returned iterate exceeds ``10`` times the threshold; with
+            ``verify_normal_residual`` the same for the normal residual),
+            ``"stagnation"`` (conjugate gradients with ``verify_residual``
+            only) or ``"max_iterations"``.
         converged: ``True`` for the reasons ``"zero_rhs"``, ``"exact"``,
             ``"residual_tolerance"``, ``"normal_tolerance"`` and
             ``"condition_limit"``; ``False`` for ``"breakdown"``,
@@ -323,13 +398,63 @@ def _setup(
     rows, columns = counted.shape
     if rows == 0 or columns == 0:
         raise ValueError("operator must have non-empty dimensions")
+    _reject_text(data, "data")
     b = _vector(data, rows, "data")
+    if initial is not None:
+        _reject_text(initial, "initial")
     x0 = (
         [0.0] * columns
         if initial is None
         else list(_vector(initial, columns, "initial"))
     )
     return counted, b, x0
+
+
+def _reject_text(values: object, name: str) -> None:
+    """Refuse text and complex numbers where a real vector is required.
+
+    ``float("1.5")`` succeeds and ``float`` of a NumPy complex scalar drops the
+    imaginary part with a warning, so a vector of strings, a bare string or a
+    complex array would otherwise be read as real numbers (the dtype rule).
+    Only sized containers are scanned, so a one-shot iterable is not consumed.
+
+    Raises:
+        TypeError: If ``values`` is text, complex or holds such an entry.
+
+    References:
+        Project validation policy [REF-PROBSTAT-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    if isinstance(values, (str, bytes)):
+        raise TypeError(f"{name} must be a sequence of real numbers")
+    if not (hasattr(values, "__len__") and hasattr(values, "__iter__")):
+        return
+    for entry in values:
+        if isinstance(entry, (str, bytes)) or (
+            isinstance(entry, numbers.Complex) and not isinstance(entry, numbers.Real)
+        ):
+            raise TypeError(f"{name} must be a sequence of real numbers")
+
+
+def _recomputed_normal(
+    counted: CountingOperator,
+    b: Vector,
+    x: Sequence[float],
+    damp2: float,
+) -> tuple[float, float]:
+    """Return ``(||b - A x||, ||A'(b - A x) - damp^2 x||)`` recomputed from ``x``.
+
+    Two counted applications (one forward, one transpose).
+
+    References:
+        [EQ-LINALG-KRY-005], [REF-PAIGE-SAUNDERS-1982, Section 6].
+
+    """
+    ax = counted.matvec(tuple(x))
+    r = [bi - ai for bi, ai in zip(b, ax, strict=True)]
+    s = _axpy(-damp2, x, counted.rmatvec(r))
+    return _norm(r), _norm(s)
 
 
 def _finish(
@@ -348,8 +473,15 @@ def _finish(
     normals: list[float],
     method: str,
     preconditioner_applications: int | None = None,
+    true_limit: float | None = None,
 ) -> KrylovResult:
     """Assemble a :class:`KrylovResult` with one counted true-residual check.
+
+    With ``true_limit`` a ``"residual_tolerance"`` stop is kept only when the
+    recomputed ``||b - A x||`` is at most ``_TRUE_SLACK * max(true_limit,
+    4 eps (||b|| + ||A x||))``: the second term is a rounding floor, so a zero
+    or rounding-level threshold does not demote a residual that is only
+    rounding noise. Otherwise the reason becomes ``"true_residual_check"``.
 
     References:
         [REF-PAIGE-SAUNDERS-1982, Section 6].
@@ -359,6 +491,14 @@ def _finish(
     ax = counted.matvec(solution)
     true_residual = _norm([bi - ai for bi, ai in zip(b, ax, strict=True)])
     xnorm = _norm(solution)
+    if (
+        true_limit is not None
+        and reason == "residual_tolerance"
+        and not true_residual
+        <= _TRUE_SLACK * max(true_limit, 4.0 * _EPS * (_norm(b) + _norm(ax)))
+    ):
+        # The recursion met the tolerance, the returned iterate does not.
+        reason = "true_residual_check"
     result = KrylovResult(
         solution=solution,
         iterations=iterations,
@@ -395,6 +535,7 @@ def cgls(
     normal_tolerance: float = 1e-10,
     max_iterations: int | None = None,
     callback: IterationCallback | None = None,
+    verify_normal_residual: bool = False,
 ) -> KrylovResult:
     """Solve ``min ||b - A x||^2 + damp^2 ||x||^2`` by CGLS.
 
@@ -418,9 +559,21 @@ def cgls(
         max_iterations: Iteration cap (default ``2 n``).
         callback: Optional ``callback(k, x_k, ||r_k||)`` returning ``True`` to
             stop with reason ``"callback"``.
+        verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
+            the final iterate (one forward and one transpose application,
+            counted) when the run stops on ``"normal_tolerance"``; the stop is
+            kept only if ``||s|| <= 10 normal_tolerance ||s_0||``, otherwise
+            the reason is ``"true_residual_check"``. The reported
+            ``normal_residual_norm`` is then the recomputed one. Off by
+            default (the counts of the default run are unchanged).
 
     Returns:
-        :class:`KrylovResult`.
+        :class:`KrylovResult`. A ``"residual_tolerance"`` stop is kept only
+        when the recomputed ``||b - A x||`` is at most ``10 residual_tolerance
+        ||b||`` (the recomputation is the one already made for
+        ``true_residual_norm``); otherwise the reason is
+        ``"true_residual_check"``. A zero or non-finite denominator ends the
+        run with ``"breakdown"``.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -465,13 +618,20 @@ def cgls(
             normals=normals,
             method="cgls",
         )
+    start_reason = "exact"
+    if snorm == 0.0 and rnorm > 0.0:
+        # ``A'r`` may have underflowed to zero: test it on the unit residual
+        # (one counted transpose product, only when ``A'r`` is exactly zero).
+        unit_s = _axpy(-damp2 / rnorm, x, counted.rmatvec(_scale(1.0 / rnorm, r)))
+        if _norm(unit_s) > 0.0:
+            start_reason = "breakdown"
     if rnorm == 0.0 or snorm == 0.0:
         return _finish(
             counted,
             b,
             x,
             iterations=0,
-            reason="exact",
+            reason=start_reason,
             residual=rnorm,
             normal=snorm,
             damping=damp,
@@ -486,37 +646,48 @@ def cgls(
     gamma = snorm * snorm
     reason = "max_iterations"
     iterations = 0
-    for k in range(1, limit + 1):
-        q = counted.matvec(p)
-        denominator = _dot(q, q) + damp2 * _dot(p, p)
-        if denominator <= 0.0 or not math.isfinite(denominator):
-            reason = "breakdown"
-            break
-        alpha = gamma / denominator
-        x = _axpy(alpha, p, x)
-        if k % 50 == 0:
-            ax = counted.matvec(x)
-            r = [bi - ai for bi, ai in zip(b, ax, strict=True)]
-        else:
-            r = _axpy(-alpha, q, r)
-        s = _axpy(-damp2, x, counted.rmatvec(r))
-        rnorm, snorm = _norm(r), _norm(s)
-        residuals.append(rnorm)
-        normals.append(snorm)
-        iterations = k
-        if callback is not None and callback(k, tuple(x), rnorm):
-            reason = "callback"
-            break
-        if rnorm <= rtol * bnorm:
-            reason = "residual_tolerance"
-            break
-        if snorm <= ntol * s0:
-            reason = "normal_tolerance"
-            break
-        gamma_new = snorm * snorm
-        beta = gamma_new / gamma
-        gamma = gamma_new
-        p = _axpy(beta, p, s)
+    try:
+        for k in range(1, limit + 1):
+            q = counted.matvec(p)
+            denominator = _dot(q, q) + damp2 * _dot(p, p)
+            if denominator <= 0.0 or not math.isfinite(denominator):
+                reason = "breakdown"
+                break
+            alpha = gamma / denominator
+            x = _axpy(alpha, p, x)
+            if k % 50 == 0:
+                ax = counted.matvec(x)
+                r = [bi - ai for bi, ai in zip(b, ax, strict=True)]
+            else:
+                r = _axpy(-alpha, q, r)
+            s = _axpy(-damp2, x, counted.rmatvec(r))
+            rnorm, snorm = _norm(r), _norm(s)
+            residuals.append(rnorm)
+            normals.append(snorm)
+            iterations = k
+            if callback is not None and callback(k, tuple(x), rnorm):
+                reason = "callback"
+                break
+            if rnorm <= rtol * bnorm:
+                reason = "residual_tolerance"
+                break
+            if snorm <= ntol * s0:
+                reason = "normal_tolerance"
+                break
+            gamma_new = snorm * snorm
+            beta = gamma_new / gamma
+            gamma = gamma_new
+            p = _axpy(beta, p, s)
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
+        reason = "breakdown"
+    if verify_normal_residual and reason == "normal_tolerance":
+        _, snorm = _recomputed_normal(counted, b, x, damp2)
+        if not snorm <= _TRUE_SLACK * ntol * s0:
+            reason = "true_residual_check"
     return _finish(
         counted,
         b,
@@ -531,6 +702,7 @@ def cgls(
         residuals=residuals,
         normals=normals,
         method="cgls",
+        true_limit=rtol * bnorm if reason == "residual_tolerance" else None,
     )
 
 
@@ -545,6 +717,7 @@ def lsqr(
     condition_limit: float = 1e8,
     max_iterations: int | None = None,
     callback: IterationCallback | None = None,
+    verify_normal_residual: bool = False,
 ) -> KrylovResult:
     """Solve ``min ||b - A x||^2 + damp^2 ||x||^2`` by LSQR.
 
@@ -562,16 +735,31 @@ def lsqr(
         operator: ``A`` or a dense matrix.
         data: ``b``.
         damping: Non-negative ``damp``.
-        initial: Start ``x_0`` (the method solves for ``x - x_0``).
+        initial: Start ``x_0`` (the method solves for ``x - x_0``; with
+            ``damping > 0`` and ``x_0 != 0`` the damping therefore acts on
+            ``x - x_0``, not on ``x``; see ``verify_normal_residual``).
         atol: Relative tolerance on ``A`` (see above).
         btol: Relative tolerance on ``b``.
         condition_limit: Stop when the condition estimate exceeds this
             (``> 1``).
         max_iterations: Iteration cap (default ``2 n``).
         callback: Optional ``callback(k, x_k, ||r_k||)``.
+        verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
+            the final iterate (one forward and one transpose application,
+            counted) when the run stops on ``"normal_tolerance"``; the stop is
+            kept only if ``||s|| <= 10 atol ||A|| ||r_aug||`` with the
+            recomputed augmented residual, otherwise the reason is
+            ``"true_residual_check"``, and ``normal_residual_norm`` is the
+            recomputed value. Off by default (counts unchanged). With a
+            nonzero ``initial`` and ``damping > 0`` the recursion damps
+            ``x - x_0``, not ``x``; this check then fails honestly.
 
     Returns:
-        :class:`KrylovResult`.
+        :class:`KrylovResult`. A ``"residual_tolerance"`` stop is kept only
+        when the recomputed ``||b - A x||`` is at most ``10 (btol ||b|| + atol
+        ||A|| ||x - x_0||)``; otherwise the reason is ``"true_residual_check"``.
+        A zero or non-finite recurrence value ends the run with
+        ``"breakdown"``.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -654,75 +842,97 @@ def lsqr(
     # ``x = x0 + z`` is only needed by the callback and at exit, so it is
     # formed lazily; the values are those of the eager update.
     x_stale = False
-    for k in range(1, limit + 1):
-        av = counted.matvec(v)
-        u = _axpy(-alpha, u, av)
-        beta = _norm(u)
-        if beta > 0.0:
-            u = _scale(1.0 / beta, u)
-        anorm2 += alpha * alpha + beta * beta + damp2
-        anorm = math.sqrt(anorm2)
-        if beta > 0.0:
-            atu = counted.rmatvec(u)
-            v = _axpy(-beta, v, atu)
-            alpha = _norm(v)
-            if alpha > 0.0:
-                v = _scale(1.0 / alpha, v)
-        else:
-            alpha = 0.0
-        # Eliminate the damping parameter (rotation of [rhobar; damp]).
-        cs1, sn1, rhobar1 = _sym_ortho(rhobar, damp)
-        psi = sn1 * phibar
-        phibar = cs1 * phibar
-        # Eliminate the subdiagonal beta_(k+1).
-        cs, sn, rho = _sym_ortho(rhobar1, beta)
-        if rho == 0.0:
-            reason = "breakdown"
-            break
-        theta = sn * alpha
-        rhobar = -cs * alpha
-        phi = cs * phibar
-        phibar = sn * phibar
-        tau = sn * phi
-        t1 = phi / rho
-        t2 = -theta / rho
-        dk = _scale(1.0 / rho, w)
-        z = _axpy(t1, w, z)
-        w = _axpy(t2, w, v)
-        ddnorm += _dot(dk, dk)
-        x_stale = True
-        res2 += psi * psi
-        augmented = math.sqrt(phibar * phibar + res2)
-        znorm = _norm(z)
-        rnorm = math.sqrt(max(augmented * augmented - damp2 * znorm * znorm, 0.0))
-        arnorm = alpha * abs(tau)
-        acond = anorm * math.sqrt(ddnorm)
-        residuals.append(rnorm)
-        normals.append(arnorm)
-        iterations = k
-        if callback is not None:
-            x = [a + c for a, c in zip(x0, z, strict=True)]
-            x_stale = False
-            if callback(k, tuple(x), rnorm):
-                reason = "callback"
+    try:
+        for k in range(1, limit + 1):
+            av = counted.matvec(v)
+            u = _axpy(-alpha, u, av)
+            beta = _norm(u)
+            if beta > 0.0:
+                u = _scale(1.0 / beta, u)
+            anorm2 += alpha * alpha + beta * beta + damp2
+            anorm = math.sqrt(anorm2)
+            if beta > 0.0:
+                atu = counted.rmatvec(u)
+                v = _axpy(-beta, v, atu)
+                alpha = _norm(v)
+                if alpha > 0.0:
+                    v = _scale(1.0 / alpha, v)
+            else:
+                alpha = 0.0
+            # Eliminate the damping parameter (rotation of [rhobar; damp]).
+            cs1, sn1, rhobar1 = _sym_ortho(rhobar, damp)
+            psi = sn1 * phibar
+            phibar = cs1 * phibar
+            # Eliminate the subdiagonal beta_(k+1).
+            cs, sn, rho = _sym_ortho(rhobar1, beta)
+            if rho == 0.0:
+                reason = "breakdown"
                 break
-        if augmented <= b_tol * bnorm + a_tol * anorm * znorm:
-            reason = "residual_tolerance"
-            break
-        if augmented > 0.0 and arnorm <= a_tol * anorm * augmented:
-            reason = "normal_tolerance"
-            break
-        if augmented == 0.0 or arnorm == 0.0:
-            reason = "normal_tolerance"
-            break
-        if acond >= conlim:
-            reason = "condition_limit"
-            break
-        if alpha == 0.0:
-            reason = "normal_tolerance"
-            break
+            theta = sn * alpha
+            rhobar = -cs * alpha
+            phi = cs * phibar
+            phibar = sn * phibar
+            tau = sn * phi
+            t1 = phi / rho
+            t2 = -theta / rho
+            dk = _scale(1.0 / rho, w)
+            z = _axpy(t1, w, z)
+            w = _axpy(t2, w, v)
+            ddnorm += _dot(dk, dk)
+            x_stale = True
+            res2 += psi * psi
+            augmented = math.sqrt(phibar * phibar + res2)
+            znorm = _norm(z)
+            rnorm = math.sqrt(max(augmented * augmented - damp2 * znorm * znorm, 0.0))
+            arnorm = alpha * abs(tau)
+            acond = anorm * math.sqrt(ddnorm)
+            residuals.append(rnorm)
+            normals.append(arnorm)
+            iterations = k
+            if not (
+                math.isfinite(augmented)
+                and math.isfinite(arnorm)
+                and math.isfinite(anorm)
+            ):
+                reason = "breakdown"
+                break
+            if callback is not None:
+                x = [a + c for a, c in zip(x0, z, strict=True)]
+                x_stale = False
+                if callback(k, tuple(x), rnorm):
+                    reason = "callback"
+                    break
+            if augmented <= b_tol * bnorm + a_tol * anorm * znorm:
+                reason = "residual_tolerance"
+                break
+            if augmented > 0.0 and arnorm <= a_tol * anorm * augmented:
+                reason = "normal_tolerance"
+                break
+            if augmented == 0.0 or arnorm == 0.0:
+                reason = "normal_tolerance"
+                break
+            if acond >= conlim:
+                reason = "condition_limit"
+                break
+            if alpha == 0.0:
+                reason = "normal_tolerance"
+                break
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
+        reason = "breakdown"
     if x_stale:
         x = [a + c for a, c in zip(x0, z, strict=True)]
+    limit_true = None
+    if reason == "residual_tolerance":
+        limit_true = b_tol * bnorm + a_tol * anorm * znorm
+    elif verify_normal_residual and reason == "normal_tolerance":
+        data_true, arnorm = _recomputed_normal(counted, b, x, damp2)
+        augmented_true = math.hypot(data_true, damp * _norm(x))
+        if not arnorm <= _TRUE_SLACK * a_tol * anorm * augmented_true:
+            reason = "true_residual_check"
     return _finish(
         counted,
         b,
@@ -737,6 +947,7 @@ def lsqr(
         residuals=residuals,
         normals=normals,
         method="lsqr",
+        true_limit=limit_true,
     )
 
 
@@ -751,6 +962,7 @@ def lsmr(
     condition_limit: float = 1e8,
     max_iterations: int | None = None,
     callback: IterationCallback | None = None,
+    verify_normal_residual: bool = False,
 ) -> KrylovResult:
     """Solve ``min ||b - A x||^2 + damp^2 ||x||^2`` by LSMR.
 
@@ -764,15 +976,30 @@ def lsmr(
         operator: ``A`` or a dense matrix.
         data: ``b``.
         damping: Non-negative ``damp``.
-        initial: Start ``x_0``.
+        initial: Start ``x_0`` (the method solves for ``x - x_0``; with
+            ``damping > 0`` and ``x_0 != 0`` the damping acts on
+            ``x - x_0``, not on ``x``; see ``verify_normal_residual``).
         atol: Relative tolerance on ``A``.
         btol: Relative tolerance on ``b``.
         condition_limit: Stop when the condition estimate exceeds this.
         max_iterations: Iteration cap (default ``2 n``).
         callback: Optional ``callback(k, x_k, ||r_k||)``.
+        verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
+            the final iterate (one forward and one transpose application,
+            counted) when the run stops on ``"normal_tolerance"``; the stop is
+            kept only if ``||s|| <= 10 atol ||A|| ||r_aug||`` with the
+            recomputed augmented residual, otherwise the reason is
+            ``"true_residual_check"``, and ``normal_residual_norm`` is the
+            recomputed value. Off by default (counts unchanged). With a
+            nonzero ``initial`` and ``damping > 0`` the recursion damps
+            ``x - x_0``, not ``x``; this check then fails honestly.
 
     Returns:
-        :class:`KrylovResult`.
+        :class:`KrylovResult`. A ``"residual_tolerance"`` stop is kept only
+        when the recomputed ``||b - A x||`` is at most ``10 (btol ||b|| + atol
+        ||A|| ||x - x_0||)``; otherwise the reason is ``"true_residual_check"``.
+        A zero or non-finite recurrence value ends the run with
+        ``"breakdown"``.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -864,87 +1091,111 @@ def lsmr(
     # ``x = x0 + z`` is only needed by the callback and at exit, so it is
     # formed lazily; the values are those of the eager update.
     x_stale = False
-    for k in range(1, limit + 1):
-        u = _axpy(-alpha, u, counted.matvec(v))
-        beta = _norm(u)
-        if beta > 0.0:
-            u = _scale(1.0 / beta, u)
-            v = _axpy(-beta, v, counted.rmatvec(u))
-            alpha = _norm(v)
-            if alpha > 0.0:
-                v = _scale(1.0 / alpha, v)
-        else:
-            alpha = 0.0
-        chat, shat, alphahat = _sym_ortho(alphabar, damp)
-        rhoold = rho
-        c, s, rho = _sym_ortho(alphahat, beta)
-        if rho == 0.0:
-            reason = "breakdown"
-            break
-        thetanew = s * alpha
-        alphabar = c * alpha
-        rhobarold = rhobar
-        zetaold = zeta
-        thetabar = sbar * rho
-        rhotemp = cbar * rho
-        cbar, sbar, rhobar = _sym_ortho(cbar * rho, thetanew)
-        if rhobar == 0.0:
-            reason = "breakdown"
-            break
-        zeta = cbar * zetabar
-        zetabar = -sbar * zetabar
-        factor = thetabar * rho / (rhoold * rhobarold)
-        hbar = _axpy(-factor, hbar, h)
-        z = _axpy(zeta / (rho * rhobar), hbar, z)
-        h = _axpy(-thetanew / rho, h, v)
-        # Residual-norm recurrences.
-        betaacute = chat * betadd
-        betacheck = -shat * betadd
-        betahat = c * betaacute
-        betadd = -s * betaacute
-        thetatildeold = thetatilde
-        ctildeold, stildeold, rhotildeold = _sym_ortho(rhodold, thetabar)
-        thetatilde = stildeold * rhobar
-        rhodold = ctildeold * rhobar
-        betad = -stildeold * betad + ctildeold * betahat
-        tautildeold = (zetaold - thetatildeold * tautildeold) / rhotildeold
-        taud = (zeta - thetatilde * tautildeold) / rhodold
-        d += betacheck * betacheck
-        augmented = math.sqrt(d + (betad - taud) ** 2 + betadd * betadd)
-        norm_a2 += beta * beta
-        norm_a = math.sqrt(norm_a2)
-        norm_a2 += alpha * alpha
-        maxrbar = max(maxrbar, rhobarold)
-        if k > 1:
-            minrbar = min(minrbar, rhobarold)
-        cond_a = max(maxrbar, rhotemp) / min(minrbar, rhotemp)
-        normar = abs(zetabar)
-        x_stale = True
-        znorm = _norm(z)
-        normr = math.sqrt(max(augmented * augmented - damp * damp * znorm * znorm, 0.0))
-        residuals.append(normr)
-        normals.append(normar)
-        iterations = k
-        if callback is not None:
-            x = [a + c2 for a, c2 in zip(x0, z, strict=True)]
-            x_stale = False
-            if callback(k, tuple(x), normr):
-                reason = "callback"
+    try:
+        for k in range(1, limit + 1):
+            u = _axpy(-alpha, u, counted.matvec(v))
+            beta = _norm(u)
+            if beta > 0.0:
+                u = _scale(1.0 / beta, u)
+                v = _axpy(-beta, v, counted.rmatvec(u))
+                alpha = _norm(v)
+                if alpha > 0.0:
+                    v = _scale(1.0 / alpha, v)
+            else:
+                alpha = 0.0
+            chat, shat, alphahat = _sym_ortho(alphabar, damp)
+            rhoold = rho
+            c, s, rho = _sym_ortho(alphahat, beta)
+            if rho == 0.0:
+                reason = "breakdown"
                 break
-        if augmented <= b_tol * bnorm + a_tol * norm_a * znorm:
-            reason = "residual_tolerance"
-            break
-        if augmented == 0.0 or normar <= a_tol * norm_a * augmented:
-            reason = "normal_tolerance"
-            break
-        if cond_a >= conlim:
-            reason = "condition_limit"
-            break
-        if alpha == 0.0:
-            reason = "normal_tolerance"
-            break
+            thetanew = s * alpha
+            alphabar = c * alpha
+            rhobarold = rhobar
+            zetaold = zeta
+            thetabar = sbar * rho
+            rhotemp = cbar * rho
+            cbar, sbar, rhobar = _sym_ortho(cbar * rho, thetanew)
+            if rhobar == 0.0:
+                reason = "breakdown"
+                break
+            zeta = cbar * zetabar
+            zetabar = -sbar * zetabar
+            factor = thetabar * rho / (rhoold * rhobarold)
+            hbar = _axpy(-factor, hbar, h)
+            z = _axpy(zeta / (rho * rhobar), hbar, z)
+            h = _axpy(-thetanew / rho, h, v)
+            # Residual-norm recurrences.
+            betaacute = chat * betadd
+            betacheck = -shat * betadd
+            betahat = c * betaacute
+            betadd = -s * betaacute
+            thetatildeold = thetatilde
+            ctildeold, stildeold, rhotildeold = _sym_ortho(rhodold, thetabar)
+            thetatilde = stildeold * rhobar
+            rhodold = ctildeold * rhobar
+            betad = -stildeold * betad + ctildeold * betahat
+            tautildeold = (zetaold - thetatildeold * tautildeold) / rhotildeold
+            taud = (zeta - thetatilde * tautildeold) / rhodold
+            d += betacheck * betacheck
+            augmented = math.sqrt(d + (betad - taud) ** 2 + betadd * betadd)
+            norm_a2 += beta * beta
+            norm_a = math.sqrt(norm_a2)
+            norm_a2 += alpha * alpha
+            maxrbar = max(maxrbar, rhobarold)
+            if k > 1:
+                minrbar = min(minrbar, rhobarold)
+            cond_a = max(maxrbar, rhotemp) / min(minrbar, rhotemp)
+            normar = abs(zetabar)
+            x_stale = True
+            znorm = _norm(z)
+            normr = math.sqrt(
+                max(augmented * augmented - damp * damp * znorm * znorm, 0.0)
+            )
+            residuals.append(normr)
+            normals.append(normar)
+            iterations = k
+            if not (
+                math.isfinite(augmented)
+                and math.isfinite(normar)
+                and math.isfinite(norm_a)
+            ):
+                reason = "breakdown"
+                break
+            if callback is not None:
+                x = [a + c2 for a, c2 in zip(x0, z, strict=True)]
+                x_stale = False
+                if callback(k, tuple(x), normr):
+                    reason = "callback"
+                    break
+            if augmented <= b_tol * bnorm + a_tol * norm_a * znorm:
+                reason = "residual_tolerance"
+                break
+            if augmented == 0.0 or normar <= a_tol * norm_a * augmented:
+                reason = "normal_tolerance"
+                break
+            if cond_a >= conlim:
+                reason = "condition_limit"
+                break
+            if alpha == 0.0:
+                reason = "normal_tolerance"
+                break
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
+        reason = "breakdown"
     if x_stale:
         x = [a + c2 for a, c2 in zip(x0, z, strict=True)]
+    limit_true = None
+    if reason == "residual_tolerance":
+        limit_true = b_tol * bnorm + a_tol * norm_a * znorm
+    elif verify_normal_residual and reason == "normal_tolerance":
+        data_true, normar = _recomputed_normal(counted, b, x, damp * damp)
+        augmented_true = math.hypot(data_true, damp * _norm(x))
+        if not normar <= _TRUE_SLACK * a_tol * norm_a * augmented_true:
+            reason = "true_residual_check"
     return _finish(
         counted,
         b,
@@ -959,6 +1210,7 @@ def lsmr(
         residuals=residuals,
         normals=normals,
         method="lsmr",
+        true_limit=limit_true,
     )
 
 
@@ -1124,70 +1376,81 @@ def conjugate_gradient(
             _preconditioner_breakdown(gamma, 0, raise_on_breakdown)
             reason = "preconditioner_breakdown"
             limit = 0
-    for k in range(1, limit + 1):
-        q = counted.matvec(p)
-        curvature = _dot(p, q)
-        if curvature <= 0.0 or not math.isfinite(curvature):
-            if raise_on_breakdown:
-                raise ValueError(
-                    "operator is not positive definite: curvature "
-                    f"p'Mp = {curvature!r} at iteration {k}"
-                )
-            reason = "breakdown"
-            break
-        alpha = gamma / curvature
-        x = _axpy(alpha, p, x)
-        r = _axpy(-alpha, q, r)
-        rnorm = _norm(r)
-        residuals.append(rnorm)
-        iterations = k
-        if callback is not None and callback(k, tuple(x), rnorm):
-            reason = "callback"
-            break
-        if rnorm <= tol * bnorm:
-            if not verify_residual:
-                reason = "residual_tolerance"
+    try:
+        for k in range(1, limit + 1):
+            q = counted.matvec(p)
+            curvature = _dot(p, q)
+            if curvature <= 0.0 or not math.isfinite(curvature):
+                if raise_on_breakdown:
+                    raise ValueError(
+                        "operator is not positive definite: curvature "
+                        f"p'Mp = {curvature!r} at iteration {k}"
+                    )
+                reason = "breakdown"
                 break
-            true_r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
-            true_norm = _norm(true_r)
-            rnorm = true_norm
-            residuals[-1] = true_norm
-            if true_norm <= tol * bnorm:
-                reason = "residual_tolerance"
+            alpha = gamma / curvature
+            x = _axpy(alpha, p, x)
+            r = _axpy(-alpha, q, r)
+            rnorm = _norm(r)
+            residuals.append(rnorm)
+            iterations = k
+            if callback is not None and callback(k, tuple(x), rnorm):
+                reason = "callback"
                 break
-            if true_norm >= previous_true:
-                reason = "stagnation"
-                x = best_x
-                rnorm = previous_true
-                residuals[-1] = previous_true
-                break
-            previous_true = true_norm
-            best_x = list(x)
-            r = true_r
-            if pre is None:
-                p = list(r)
-                gamma = true_norm * true_norm
+            if rnorm <= tol * bnorm:
+                if not verify_residual:
+                    reason = "residual_tolerance"
+                    break
+                true_r = [bi - ai for bi, ai in zip(b, counted.matvec(x), strict=True)]
+                true_norm = _norm(true_r)
+                rnorm = true_norm
+                residuals[-1] = true_norm
+                if true_norm <= tol * bnorm:
+                    reason = "residual_tolerance"
+                    break
+                if true_norm >= previous_true:
+                    reason = "stagnation"
+                    x = best_x
+                    rnorm = previous_true
+                    residuals[-1] = previous_true
+                    break
+                previous_true = true_norm
+                best_x = list(x)
+                r = true_r
+                if pre is None:
+                    p = list(r)
+                    gamma = true_norm * true_norm
+                    continue
+                z = pre.matvec(r)
+                gamma = _dot(r, z)
+                p = list(z)
+                if not (gamma > 0.0 and math.isfinite(gamma)):
+                    _preconditioner_breakdown(gamma, k, raise_on_breakdown)
+                    reason = "preconditioner_breakdown"
+                    break
                 continue
-            z = pre.matvec(r)
-            gamma = _dot(r, z)
-            p = list(z)
-            if not (gamma > 0.0 and math.isfinite(gamma)):
-                _preconditioner_breakdown(gamma, k, raise_on_breakdown)
-                reason = "preconditioner_breakdown"
-                break
-            continue
-        if pre is None:
-            gamma_new = rnorm * rnorm
-            p = _axpy(gamma_new / gamma, p, r)
-        else:
-            z = pre.matvec(r)
-            gamma_new = _dot(r, z)
-            if not (gamma_new > 0.0 and math.isfinite(gamma_new)):
-                _preconditioner_breakdown(gamma_new, k, raise_on_breakdown)
-                reason = "preconditioner_breakdown"
-                break
-            p = _axpy(gamma_new / gamma, p, z)
-        gamma = gamma_new
+            if pre is None:
+                gamma_new = rnorm * rnorm
+                p = _axpy(gamma_new / gamma, p, r)
+            else:
+                z = pre.matvec(r)
+                gamma_new = _dot(r, z)
+                if not (gamma_new > 0.0 and math.isfinite(gamma_new)):
+                    _preconditioner_breakdown(gamma_new, k, raise_on_breakdown)
+                    reason = "preconditioner_breakdown"
+                    break
+                p = _axpy(gamma_new / gamma, p, z)
+            gamma = gamma_new
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
+        reason = "breakdown"
+        if raise_on_breakdown:
+            raise ValueError(
+                f"arithmetic breakdown in the recurrence ({error!r})"
+            ) from error
     return _finish(
         counted,
         b,
@@ -1203,6 +1466,7 @@ def conjugate_gradient(
         normals=residuals,
         method="cg",
         preconditioner_applications=None if pre is None else pre.counts.forward,
+        true_limit=tol * bnorm if reason == "residual_tolerance" else None,
     )
 
 
@@ -1559,7 +1823,16 @@ def lanczos_eigenpairs(
         )
         for i in range(k)
     )
+    # The dense eigensolver squares its entries: an operator with entries
+    # near the ends of the binary64 range is rescaled by a power of two (exact)
+    # and the values are scaled back. Inside [1e-100, 1e100] nothing changes.
+    peak = max(map(abs, (*alphas, *betas[: k - 1])))
+    unit = _binade_unit(peak)
+    if unit != 1.0:
+        tridiagonal = tuple(tuple(e / unit for e in row) for row in tridiagonal)
     values, vectors = symmetric_eigen(tridiagonal)
+    if unit != 1.0:
+        values = tuple(v * unit for v in values)
     order = sorted(range(k), key=lambda index: values[index], reverse=True)
     last_beta = betas[k - 1]
     ritz_values = tuple(values[i] for i in order)
@@ -1686,6 +1959,24 @@ class RandomizedSVD:
     counts: OperatorCounts
 
 
+def _binade_unit(peak: float) -> float:
+    """Return a power of two bringing ``peak`` to at most two, or ``1.0``.
+
+    The factor differs from one only when ``peak`` lies outside
+    ``[1e-100, 1e100]``; dividing by a power of two is exact, so the dense
+    factorizations below never see entries whose squares under- or overflow.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.2]. No named equation is needed.
+
+    """
+    if peak > 1e100 or 0.0 < peak < 1e-100:
+        # The exponent is capped: ``2^1024`` is not representable and a peak
+        # in the top binade is brought to ``[1, 2)`` instead.
+        return math.ldexp(1.0, min(math.frexp(peak)[1], 1023))
+    return 1.0
+
+
 def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
     """Return an orthonormal basis (as columns) of the span of ``columns``.
 
@@ -1696,7 +1987,8 @@ def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
 
     """
     rows = len(columns[0])
-    matrix = tuple(tuple(column[i] for column in columns) for i in range(rows))
+    unit = _binade_unit(max(max(map(abs, column)) for column in columns))
+    matrix = tuple(tuple(column[i] / unit for column in columns) for i in range(rows))
     factor = householder_qr(matrix)
     return [[factor.q[i][j] for i in range(rows)] for j in range(len(columns))]
 
@@ -1769,9 +2061,10 @@ def randomized_svd(
     bt_columns = [
         counted.rmatvec(column) for column in q_columns
     ]  # columns of B' (n x l)
-    bt = tuple(tuple(column[i] for column in bt_columns) for i in range(n))
+    unit = _binade_unit(max(max(map(abs, column)) for column in bt_columns))
+    bt = tuple(tuple(column[i] / unit for column in bt_columns) for i in range(n))
     small = singular_value_decomposition(bt)  # B' = U_s S V_s'  =>  B = V_s S U_s'
-    sigma = small.singular_values[:k]
+    sigma = tuple(value * unit for value in small.singular_values[:k])
     v_rows = tuple(tuple(small.u[i][j] for j in range(k)) for i in range(n))
     u_rows = tuple(
         tuple(
