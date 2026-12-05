@@ -2542,6 +2542,34 @@ the mathematics re-derived.
   the statements, the route and the literature. No formalisation of either
   result was found in a limited search; no novelty is claimed.
 
+### Added (Lean proofs of engineering derivations, ADR-0474)
+
+- Five Lean files in `formal/StatsLabFormal/` prove, with no `sorry`, the
+  derivations behind library formulas (no library API change):
+  - `SuccessRun`: the success-run size `ceil(ln(1 - C)/ln R)` is the least
+    sufficient `n` and grows with `C` and `R`; it solves the same inequality
+    as the zero-failure Clopper-Pearson bound; the binomial distribution
+    function falls with `n`, so the bisection of `success_run_sample_size`
+    with `allowed_failures` returns the least `n`;
+  - `GumPropagation`: the GUM law of propagation for a linear model with
+    correlated inputs, the contribution and cross-term split of
+    `propagate_gum`, the uncorrelated case, `u_c <= sum |c_i| u_i`, the fully
+    correlated case, and the `sigma^2 / n` Monte Carlo variance;
+  - `GaussianLimitState`: `P_f = Phi(-beta)` for a linear limit state with
+    `N(m, S)` inputs, the Gaussian chance constraint, the Hasofer-Lind index
+    as a distance and its independence of the covariance factor, and
+    `P(||u|| <= rho) <= 1 - 2 eps` for the ellipsoid of the robust counterpart;
+  - `RobustAffineSupport`: the exact worst cases returned by
+    `robust_affine_support` for an ellipsoid and a box;
+  - `ImportanceSampling`: the log-weight of the normal proposal of
+    `importance_sampling_normal_mean`, unbiasedness, the variance formula,
+    the Kahn-Marshall lower bound and the zero-variance proposal.
+- `formal/scripts/check_engineering_foundations.py` checks the statements
+  against the library functions (16 checks).
+- Every result is classical; no formalisation of GUM propagation, FORM or
+  importance sampling was found in a limited search, and no novelty is
+  claimed.
+
 ### Added (attribution of the J2 excess in directional orbit cubature, ADR-0399)
 
 - §6.1 of `docs/research/orbital-cubature-error-bounds/README.md` explains
