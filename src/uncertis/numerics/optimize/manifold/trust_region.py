@@ -54,10 +54,10 @@ Common pitfalls:
       negative curvature only and its absence is an estimate for the
       Hessian of one iterate, not a certificate.
     - ``max_iterations`` counts attempts, including rejected ones.
-    - A product manifold with a component of non-ambient metric (SPD) is
-      refused before the first iteration (it has no orthonormal frame); a
-      user manifold of that kind without frame maps is refused by the metric
-      check at the first iterate whose gradient shows the difference.
+    - A product manifold with an SPD component runs: the product maps the
+      gradient and the orthonormal frame block by block. A component with a
+      non-ambient metric and no frame maps (a user manifold) is refused by the
+      metric check of the product frame.
     - ``second_order_checked`` is ``False`` unless ``escape_saddles`` ran the
       test; a start with ``||g_0|| <= gradient_tolerance`` stops at once even
       next to a saddle.
@@ -87,11 +87,11 @@ from uncertis.numerics.linalg import (
     symmetric_eigen,
 )
 from uncertis.numerics.optimize._common import _EPS
-from uncertis.numerics.optimize.manifold.embedded import HessianManifold
-from uncertis.numerics.optimize.manifold.first_order import (
-    _has_hidden_metric,
+from uncertis.numerics.optimize.manifold.embedded import (
+    HessianManifold,
     _tangent_basis,
 )
+from uncertis.numerics.optimize.manifold.first_order import _has_hidden_metric
 from uncertis.numerics.optimize.results import OptimizationResult
 from uncertis.numerics.optimize.unconstrained.trust_region import steihaug_cg
 

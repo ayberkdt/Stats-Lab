@@ -40,9 +40,10 @@ Common pitfalls:
       space, not the gradient map; ``riemannian_gradient`` is ``P sym(G) P``.
       The first-order optimizers and ``check_gradient`` of :mod:`uncertis.
       optimization.riemannian` use ``riemannian_gradient`` when a manifold has
-      it (and ``project_tangent`` otherwise). They refuse a product manifold
-      with an SPD component. The conjugate-gradient method needs a transport,
-      which this class does not provide.
+      it (and ``project_tangent`` otherwise). A product manifold with an SPD
+      factor maps the gradient block by block, so those methods and the
+      trust region run on it. The conjugate-gradient method needs a transport,
+      which this class does not provide (nor, therefore, a product with it).
     - Positivity is refused for every tolerance, including ``math.inf``:
       ``check_point`` raises for a matrix with ``lambda_min <= 16 n eps
       lambda_max`` however loose the tolerance is. The tolerance applies to the

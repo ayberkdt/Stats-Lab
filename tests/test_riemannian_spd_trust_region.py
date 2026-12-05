@@ -1031,8 +1031,8 @@ class OtherManifolds(unittest.TestCase):
         self.assertTrue(spd_close(r.x[2:], tuple(-c for c in r.x[:2]), 1e-6))
         self.assertAlmostEqual(math.hypot(r.x[0], r.x[1]), 1.0, places=14)
 
-    def test_product_with_spd_component_is_refused(self) -> None:
-        """A component with a non-ambient metric and no frame is refused."""
+    def test_product_with_spd_component_converges(self) -> None:
+        """A product with an SPD block runs: ``(P - 2)^2 + z^2`` has minimum 0."""
         prod = ProductManifold(SymmetricPositiveDefinite(1), EuclideanSpace(1))
 
         def f(z: Any) -> float:
@@ -1044,22 +1044,23 @@ class OtherManifolds(unittest.TestCase):
         def h(z: Any, v: Any) -> tuple[float, ...]:
             return (2.0 * v[0], 2.0 * v[1])
 
-        # refused before the first iteration, from any start: P = 3 (the metric
-        # differs from the dot product at the first gradient), P = 1 (it does
-        # not) and P = 2 (the SPD block of the gradient is zero)
+        # P = 3 (the metric differs from the dot product), P = 1 and P = 2 (the
+        # SPD block of the gradient is zero)
         for start in ((3.0, 1.0), (1.0, 1.0), (2.0, 1.0)):
-            calls = [0]
-
-            def counted(z: Any, calls: list[int] = calls) -> float:
-                calls[0] += 1
-                return f(z)
-
-            with self.assertRaisesRegex(ValueError, "metric"):
-                riemannian_trust_region(prod, counted, g, h, start)
-            self.assertEqual(calls[0], 0, start)
+            r = riemannian_trust_region(prod, f, g, h, start)
+            self.assertEqual(r.status, "converged", start)
+            self.assertAlmostEqual(r.x[0], 2.0, places=7)
+            self.assertAlmostEqual(r.x[1], 0.0, places=7)
         nested = ProductManifold(EuclideanSpace(1), prod)
-        with self.assertRaisesRegex(ValueError, "metric"):
-            riemannian_trust_region(nested, f, g, h, (0.0, 1.0, 1.0))
+        r = riemannian_trust_region(
+            nested,
+            lambda z: f(z[1:]),
+            lambda z: (0.0,) + tuple(g(z[1:])),
+            lambda z, v: (0.0,) + tuple(h(z[1:], v[1:])),
+            (0.0, 1.0, 1.0),
+        )
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[1], 2.0, places=7)
 
     def test_manifold_without_hessian_and_bad_options(self) -> None:
         """Input validation of ``riemannian_trust_region``."""
@@ -1171,8 +1172,8 @@ class RobustnessFixes(unittest.TestCase):
             )
             self.assertEqual(repr(plain), repr(mapped), method.__name__)
 
-    def test_first_order_methods_refuse_a_product_with_an_spd_block(self) -> None:
-        """A product has no gradient map of the SPD block: refused, not mis-solved."""
+    def test_first_order_methods_run_on_a_product_with_an_spd_block(self) -> None:
+        """The product gradient map is block by block, so the methods converge."""
         prod = ProductManifold(SymmetricPositiveDefinite(1), EuclideanSpace(1))
 
         def f(z: Any) -> float:
@@ -1181,10 +1182,11 @@ class RobustnessFixes(unittest.TestCase):
         def g(z: Any) -> tuple[float, ...]:
             return (2.0 * (z[0] - 2.0), 2.0 * z[1])
 
-        with self.assertRaisesRegex(ValueError, "metric"):
-            riemannian_steepest_descent(prod, f, g, (1.0, 1.0))
-        with self.assertRaisesRegex(ValueError, "metric"):
-            check_gradient(prod, f, g, (1.0, 1.0), (0.1, 0.1))
+        r = riemannian_steepest_descent(prod, f, g, (1.0, 1.0))
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[0], 2.0, places=6)
+        check = check_gradient(prod, f, g, (1.0, 1.0), (0.1, 0.1))
+        self.assertLess(check.relative_error, 1e-6)
 
     def test_numerically_singular_retraction_results_are_refused(self) -> None:
         """Underflow of ``exp`` or a huge condition number raises, never returns."""
