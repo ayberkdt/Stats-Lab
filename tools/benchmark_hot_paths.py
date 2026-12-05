@@ -30,7 +30,10 @@ evaluations of ``EllipticDiffusion1D`` (value, ``jvp``, ``vjp``), and the
 Krylov workloads: CGLS, LSMR and LSQR with a damping term on the
 convolution, conjugate gradients, Lanczos and LSQR on dense matrices, and a
 ``CountingOperator`` loop. ``--only a,b`` keeps the workloads whose name
-contains one of the fragments.
+contains one of the fragments. ``--records FILE`` writes one
+``core.ResourceRecord`` per workload (wall time of every run, resident memory
+before and after, the method of each number) instead of the table;
+``--trace-memory`` adds the ``tracemalloc`` peak.
 The whole script finishes in well under two minutes on a quiet machine.
 
 References:
@@ -483,6 +486,42 @@ def time_workloads(
     return result
 
 
+def resource_workloads(
+    repeats: int = REPEATS, only: str | None = None, *, trace_memory: bool = False
+) -> dict[str, object]:
+    """Return a ``core.ResourceRecord`` for every workload.
+
+    Each workload is measured by :func:`uncertis.core.measure_resources`: an
+    untimed warm-up run when ``repeats > 1`` (as in :func:`time_workloads`),
+    ``repeats`` timed runs with every wall time kept, and the resident memory of
+    the process before and after, each number with the method that produced it.
+    With ``trace_memory`` one extra run under ``tracemalloc`` adds the peak of
+    the Python allocations (tracing slows a run down, so it is off by default).
+
+    Args:
+        repeats: Timed runs per workload.
+        only: Name fragments as for :func:`build_workloads`.
+        trace_memory: Also measure the ``tracemalloc`` peak of one extra run.
+
+    Returns:
+        Mapping from workload name to its ``ResourceRecord``.
+
+    """
+    from uncertis.core import measure_resources
+
+    records: dict[str, object] = {}
+    for name, task in build_workloads(only).items():
+        _, record = measure_resources(
+            task,
+            label=name,
+            repeats=repeats,
+            warmup=1 if repeats > 1 else 0,
+            trace_memory=trace_memory,
+        )
+        records[name] = record
+    return records
+
+
 def _worker(
     source: str | None, target: str, only: str | None = None
 ) -> dict[str, float]:
@@ -545,7 +584,28 @@ def main() -> None:
     parser.add_argument("--only", default=None, help="comma-separated name parts")
     parser.add_argument("--repeats", type=int, default=REPEATS)
     parser.add_argument("--json", default=None, help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--records",
+        default=None,
+        help="write one core.ResourceRecord per workload to this JSON file",
+    )
+    parser.add_argument(
+        "--trace-memory",
+        action="store_true",
+        help="with --records: add the tracemalloc peak of one extra run",
+    )
     args = parser.parse_args()
+    if args.records:
+        records = resource_workloads(
+            args.repeats, args.only, trace_memory=args.trace_memory
+        )
+        with open(args.records, "w", encoding="utf-8") as handle:
+            json.dump(
+                [record.to_dict() for record in records.values()],  # type: ignore[attr-defined]
+                handle,
+                indent=2,
+            )
+        return
     if args.profile:
         profile_workloads(args.top, args.only)
         return

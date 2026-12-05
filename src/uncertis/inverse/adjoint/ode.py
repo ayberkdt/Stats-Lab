@@ -133,6 +133,21 @@ def _vector(values: object, size: int, name: str, *, finite: bool = True) -> Vec
     return tuple(out)
 
 
+def _key(values: Vector) -> tuple[str, ...]:
+    """Return the cache key of a vector: every entry by its exact bit pattern.
+
+    ``0.0`` and ``-0.0`` compare equal as floats and hash alike, so a key made
+    of the floats themselves would answer a request at ``-0.0`` with the result
+    stored for ``0.0``, although a simulator may tell them apart (``atan2``,
+    ``copysign``, a branch cut). ``float.hex`` separates them.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION].
+
+    """
+    return tuple(item.hex() for item in values)
+
+
 def _matrix(values: object, rows: int, cols: int, name: str) -> list[list[float]]:
     """Validate a ``rows x cols`` real matrix given as nested sequences.
 
@@ -1437,7 +1452,8 @@ class SimulatorAdapter:
         point = _vector(x, self._n, "x")
         try:
             return self._cached(
-                ("value", point), lambda: self._forward_call(point, inside_fd=False)
+                ("value", _key(point)),
+                lambda: self._forward_call(point, inside_fd=False),
             )
         except SimulatorFailureError:
             if self._on_failure == "record":
@@ -1486,17 +1502,32 @@ class SimulatorAdapter:
         direction = _vector(v, self._n, "v")
         if self._jvp is not None:
             user = self._jvp
-            self._calls[1] += 1
-            return self._cached(
-                ("jvp", point, direction),
-                lambda: self._call("jvp", user, (point, direction), self._m),
-            )
+
+            def run_jvp() -> Vector:
+                """Count and run the user ``jvp`` (a cache miss only).
+
+                References:
+                    [EQ-INV-ODE-005].
+
+                """
+                self._calls[1] += 1
+                return self._call("jvp", user, (point, direction), self._m)
+
+            return self._cached(("jvp", _key(point), _key(direction)), run_jvp)
         if self._step is None:
             raise ValueError("no jvp callback and no finite_difference_step declared")
-        self._calls[1] += 1
-        return self._cached(
-            ("fdjvp", point, direction), lambda: self._fd_jvp(point, direction)
-        )
+
+        def run_fd_jvp() -> Vector:
+            """Count and run the central difference (a cache miss only).
+
+            References:
+                [EQ-INV-ODE-005].
+
+            """
+            self._calls[1] += 1
+            return self._fd_jvp(point, direction)
+
+        return self._cached(("fdjvp", _key(point), _key(direction)), run_fd_jvp)
 
     def _fd_vjp(self, point: Vector, weights: Vector) -> Vector:
         """Return ``J' w`` from ``n`` central-difference Jacobian columns.
@@ -1536,20 +1567,35 @@ class SimulatorAdapter:
         weights = _vector(w, self._m, "w")
         if self._vjp is not None:
             user = self._vjp
-            self._calls[2] += 1
-            return self._cached(
-                ("vjp", point, weights),
-                lambda: self._call("vjp", user, (point, weights), self._n),
-            )
+
+            def run_vjp() -> Vector:
+                """Count and run the user ``vjp`` (a cache miss only).
+
+                References:
+                    [EQ-INV-ODE-005].
+
+                """
+                self._calls[2] += 1
+                return self._call("vjp", user, (point, weights), self._n)
+
+            return self._cached(("vjp", _key(point), _key(weights)), run_vjp)
         if not self._allow_dense:
             raise ValueError(
                 "no vjp callback; a dense finite-difference vjp needs "
                 "finite_difference_step and allow_dense_fd_vjp=True"
             )
-        self._calls[2] += 1
-        return self._cached(
-            ("fdvjp", point, weights), lambda: self._fd_vjp(point, weights)
-        )
+
+        def run_fd_vjp() -> Vector:
+            """Count and run the dense central differences (a cache miss only).
+
+            References:
+                [EQ-INV-ODE-005].
+
+            """
+            self._calls[2] += 1
+            return self._fd_vjp(point, weights)
+
+        return self._cached(("fdvjp", _key(point), _key(weights)), run_fd_vjp)
 
 
 # ---------------------------------------------------------------------------
