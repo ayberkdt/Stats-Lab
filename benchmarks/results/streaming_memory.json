@@ -53,5 +53,5 @@
       "effective_sample_size": 499355.99861696013
     }
   ],
-  "notes": "Rows 1e5 and 1e6 come from a rerun with the probstat import moved before the timers (the earlier run charged the 0.9 s import to the first size). The 1e7 row is from the earlier run (same seed and chunk, identical code path); its wall time includes that import, about 3 percent of 29.9 s. process_peak_working_set_bytes_at_start is from the earlier run."
+  "notes": "Rows 1e5 and 1e6 come from a rerun with the uncertis import moved before the timers (the earlier run charged the 0.9 s import to the first size). The 1e7 row is from the earlier run (same seed and chunk, identical code path); its wall time includes that import, about 3 percent of 29.9 s. process_peak_working_set_bytes_at_start is from the earlier run."
 }

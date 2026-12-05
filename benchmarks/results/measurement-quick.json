@@ -45,7 +45,7 @@
   "platform": "Windows-11-10.0.26200-SP0",
   "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
   "backend": "pure Python standard library (no optional backend)",
-  "probstat_version": "0.27.0",
+  "uncertis_version": "0.27.0",
   "fixtures_sha256": "a1fa9f3ab3e6b23400f39f4db77ec2e4ecc5e9397bbeeac49df5248e039b4918",
   "peak_memory": "not recorded",
   "speed_claims": "none; wall times describe this machine and run only"

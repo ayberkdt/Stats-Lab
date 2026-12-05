@@ -1451,7 +1451,7 @@
           "history": [
             {
               "sha256_lf": "589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502",
-              "reason": "library renamed from probstat to uncertis (ADR-0451) and moved to domain subpackages (ADR-0452): target paths and the comparison note in r_parity.json name the new modules; no R value changed"
+              "reason": "library moved to domain subpackages under the name uncertis (ADR-0451, ADR-0452): target paths and the comparison note in r_parity.json name the new modules; no R value changed"
             }
           ]
         }

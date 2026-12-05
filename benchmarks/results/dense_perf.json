@@ -42,8 +42,8 @@
   "git_commit": "16eaa200581efb2865684b8716b2aa8ee2f37c06",
   "git_dirty": true,
   "source_sha256": {
-   "src/probstat/linalg/dense.py": "0bc924e2e77d36c96b0de4866c1bdd514170fc468948d45f26cfcd7bab491272",
-   "src/probstat/linalg/backend.py": "c3f45110a46db5ca0f306d9338f2662db50beff9e981634325bb4efb13322aa7",
+   "src/uncertis/numerics/linalg/dense.py": "0bc924e2e77d36c96b0de4866c1bdd514170fc468948d45f26cfcd7bab491272",
+   "src/uncertis/numerics/linalg/backend.py": "c3f45110a46db5ca0f306d9338f2662db50beff9e981634325bb4efb13322aa7",
    "benchmarks/dense_perf.py": "359297e208b1a2602d740e79073e5f9a717226c0487b702aa7e591d34ec7b69a"
   },
   "numpy": "2.2.6",

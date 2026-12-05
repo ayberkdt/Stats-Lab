@@ -548,9 +548,9 @@ rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
 36 package areas and 6,950 public names, all documented in the
-[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md). Code written for the old
-`probstat` paths keeps working, with a deprecation warning, until 0.30
-([ADR-0452](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/adr/ADR-0452-domain-subpackages.md)).
+[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md). See
+[ADR-0452](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/adr/ADR-0452-domain-subpackages.md)
+for the layout.
 
 | Domain | Package areas | Highlights |
 |---|---|---|

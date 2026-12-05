@@ -65,7 +65,7 @@ class _ReportingStages(_StudyBase):
         model = self._model
         return {
             # a file-format identifier, kept from before the rename (ADR-0451)
-            "format": "probstat.UQStudy/1",
+            "format": "uncertis.UQStudy/1",
             "name": self._name,
             "evaluation_kind": self._kind,
             "provenance": self.provenance(),
@@ -291,4 +291,3 @@ class _ReportingStages(_StudyBase):
             for child in children.get(index, []):
                 lines.extend(child._report_lines(level + 2, locale))
         return lines
-

@@ -24,8 +24,7 @@ those subpackages share the label and layer of their area, and the area
 package still re-exports every public name: `hamiltonian_monte_carlo` lives in
 `stats.inference.mcmc.hamiltonian` and is imported as
 `from uncertis.stats.inference import hamiltonian_monte_carlo`. The old flat module
-paths of 0.27 resolve through the deprecated `probstat` alias until 0.30
-(`uncertis._moved.MOVED` maps each old path to its new one).
+paths of 0.27 no longer resolve (ADR-0464).
 
 ## Dependency direction
 

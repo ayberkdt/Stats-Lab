@@ -819,8 +819,7 @@ def benchmark_highlights(root: Path = ROOT) -> dict[str, Any]:
         if item["problem"] == "four-branch" and item.get("group") in (None, "Pf")
     }
     return {
-        # records written before the rename (ADR-0451) keep the old key
-        "uncertis_version": meta.get("uncertis_version", meta.get("probstat_version")),
+        "uncertis_version": meta["uncertis_version"],
         "generated": meta["generated_utc"][:10],
         "problems": len(record["problems"]),
         "rows": len(summary),

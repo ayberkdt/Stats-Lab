@@ -825,7 +825,7 @@ root = Path(tempfile.mkdtemp())
 text = "id,day,temp\nr1,d1,280.5\nr2,d1,\nr3,d2,0\nr4,d3,281.25\nr5,d4,279.0\nr6,d4,NA\n"
 (root / "raw.csv").write_text(text, newline="")
 cols = (ColumnSpec("id", "text"), ColumnSpec("day", "text"), ColumnSpec("temp", "float", "K", ("", "NA")))
-manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1", cols)
+manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1", cols)
 table = read_dataset_csv(manifest, root, format=CsvFormat(id_column="id"))
 manifest.files[0].size  # 73
 table.column("temp")  # (280.5, None, 0.0, 281.25, 279.0, None)
@@ -2162,7 +2162,7 @@ columns = (ColumnSpec("record_id", "text"), ColumnSpec("run_id", "text"),
            ColumnSpec("unit", "text"), ColumnSpec("day", "text"))
 split = plan_unit_split("by-day", ("d0", "d1", "d2"), {"fit": 0.7, "check": 0.3}, unit_column="day", root_seed=5)
 manifest = DatasetManifest("demo-data", "simulated", SourceInfo(), "synthetic, no restriction",
-                           (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1",
+                           (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1",
                            columns).with_split(split)
 schema = ("record_id", "run_id", "reference", "indication", "unit")
 summary = campaign.ingest_manifest(manifest, root, plan_id="P1", schema=schema)
@@ -2852,7 +2852,7 @@ files["torn.jsonl"] = ('{"id":"r1","temp":1,"n":1}\n{"id":"r2",\n', PARSER_JSONL
 refusal("torn.jsonl")  # ('ValueError', 'line 2')
 files["twice.jsonl"] = ('{"id":"r1","id":"r2","temp":1,"n":1}\n', PARSER_JSONL)
 refusal("twice.jsonl")  # ('ValueError', 'line 1')
-refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'probstat.measurement.dataset_jsonl')")
+refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'uncertis.measurement.dataset_jsonl')")
 ```
 
 The digests are not quoted, because they are SHA-256 values.
@@ -3286,7 +3286,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   spread. A study that finds no undercoverage in 400 replicates has not shown
   the interval valid (a fixed proposal with infinite-variance weights passed).
 - A file whose manifest declares the wrong parser is refused, not guessed: a
-  JSON Lines file under a manifest with `parser="probstat.measurement.dataset_csv"`
+  JSON Lines file under a manifest with `parser="uncertis.measurement.dataset_csv"`
   raises `DatasetFormatError`. Declare `PARSER_TSV` or `PARSER_JSONL` in the
   manifest, and read it with `read_dataset_table`, which takes the format from
   the declaration.

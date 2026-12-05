@@ -92,7 +92,7 @@ TextFormat = CsvFormat | JsonlFormat
 """The text formats a manifest-checked campaign file may have."""
 
 # a file-format identifier, kept from before the rename (ADR-0451)
-CAMPAIGN_DATA_REPORT_SCHEMA = "probstat.campaign_data_report/1"
+CAMPAIGN_DATA_REPORT_SCHEMA = "uncertis.campaign_data_report/1"
 """Schema identifier written to every campaign data report."""
 
 REPORT_STATEMENT = (
