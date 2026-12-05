@@ -42982,3 +42982,30 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
 - Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve.
 - Code: `optimization.interior_point_sparse.minimize_interior_point_sparse`, `optimization.interior_point_sparse.StepSolveRecord`.
 - Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
+
+### EQ-INV-LAPPOST-001 — Covariance action by conjugate gradients with a recomputed residual and the prior-preconditioned termination count
+
+`x ~ H^-1 v`, `r = v - H x`, `||x - H^-1 v|| <= ||r|| / lambda_min(H)`, and `Gamma0 H = I + Gamma0 J' Gamma_e^-1 J`.
+
+- Domain: `H = Gamma0^-1 + J' Gamma_e^-1 J` symmetric positive definite (`J'` the adjoint of `J`; a symmetry probe refuses a violation); `lambda_min(H) >= lambda_min(Gamma0^-1)` is the guaranteed lower bound used (needs a library noise covariance and a diagonal prior); `r` is recomputed from the returned `x`.
+- Meaning: with the prior covariance as preconditioner the preconditioned operator is the identity plus an operator of rank at most `m`, so conjugate gradients sees at most `m + 1` distinct eigenvalues and terminates in at most `m + 1` iterations in exact arithmetic. The error bound is `||H^-1 r|| <= ||r|| / lambda_min`, exact in the arithmetic of the residual evaluation. Success is declared only if the recomputed residual meets the tolerance.
+- Code: `inverse.laplace_posterior.posterior_covariance_action`.
+- Source: derived here (ADR-0444); the finite termination of conjugate gradients on a matrix with `k` distinct eigenvalues is classical, not read. Related: [EQ-INV-GOAL-001], [EQ-INV-GOAL-002].
+
+### EQ-INV-LAPPOST-002 — Information gain from the prior-whitened spectrum, with the status of the retained values
+
+`IG = 1/2 sum_i log(1 + lambda_i)` over the nonzero eigenvalues of `K'K`, `K = Gamma_e^-1/2 J P`.
+
+- Domain: linear Gaussian problem; `lambda_i >= 0`. A sum over retained values is a lower bound when the values are exact leading eigenvalues (dropped terms are nonnegative) and when they are Ritz or randomized values, which do not exceed the corresponding eigenvalues in exact arithmetic (Cauchy interlacing, `sigma_i(Q'K) <= sigma_i(K)` for orthonormal `Q`; classical, not read); rounding is not bounded. It stays a lower bound when Lanczos misses a copy of a repeated eigenvalue.
+- Meaning: the mutual information of parameters and data, `1/2 log det(I + K'K)`; labelled `exact` only for a complete exact (dense) spectrum, `lower_bound` otherwise. Fixture value `(ln 50)/2` for `G = I`, `Gamma0 = diag(4, 9)`, `Gamma_e = I`. The low-rank covariance, its square root and the Loewner bound for exact leading pairs are [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-011] and [EQ-INV-LAPX-003]; the bound is not reported (nan) for pairs that are not certified to be the leading ones.
+- Code: `inverse.laplace_posterior.LowRankLaplacePosterior`, `inverse.laplace_posterior.SpectralInformationGain`.
+- Source: classical, not read for this entry; related: [EQ-INV-LG-009], [EQ-OED-LAP-001].
+
+### EQ-INV-LAPPOST-003 — Self-normalized importance sampling around the Laplace Gaussian
+
+`w_i = exp(-Phi(z_i)) / q(z_i)`, `E_pi[f] ~ sum w_i f_i / sum w_i`, `Z ~ mean(w_i)`, `ESS = (sum w_i)^2 / sum w_i^2`, `se^2 = sum w_i^2 (f_i - f_hat)^2 / (sum w_i)^2`.
+
+- Domain: `Phi(z) = 1/2 ||Gamma_e^-1/2 (G(m0 + P z) - y)||^2 + 1/2 ||z||^2`; the proposal `q = N(z*, I - V D V')` (the whitened Laplace covariance of [EQ-INV-LAPX-003]) with density `exp(-1/2 (z - z*)' (I + V Lambda V') (z - z*)) (2 pi)^(-r/2) prod (1 + lambda_i)^(1/2)`; draws with a failed or nonfinite evaluation get weight zero and are counted. The standard error needs a finite weight variance.
+- Meaning: the ratio estimator is consistent for the posterior expectation when the proposal support covers the target; `mean(w)` is unbiased for `int exp(-Phi)`, to be compared with the Laplace evidence `-Phi(z*) + r/2 log 2 pi - 1/2 sum log(1 + lambda_i)` (the unnormalized form of [EQ-INV-LAPX-004]). All values are estimates. A target mode that the proposal does not reach is not detected by the effective sample size (tested case `G(m) = m^2`, `y = 4`), and for a saturating forward map the weight variance can be infinite, which makes the standard error unreliable. The weights are all equal only for a linear `G` with the exact mode and every nonzero eigenvalue retained.
+- Code: `inverse.laplace_posterior.laplace_importance_correction`, `inverse.laplace_posterior.ImportanceCorrection`.
+- Source: derived here (ADR-0444); self-normalized importance sampling and its delta-method variance are classical, not read.

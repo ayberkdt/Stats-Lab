@@ -501,6 +501,15 @@ from .laplace_nonlinear import (
     randomized_maximum_likelihood,
     sample_moments,
 )
+from .laplace_posterior import (
+    ImportanceCorrection,
+    LowRankLaplacePosterior,
+    PosteriorCovarianceAction,
+    SpectralInformationGain,
+    laplace_importance_correction,
+    low_rank_laplace_posterior,
+    posterior_covariance_action,
+)
 from .linear_gaussian import (
     GaussianLinearPosterior,
     LowRankGaussianPosterior,
@@ -1451,6 +1460,13 @@ __all__ = [
     "GaussNewtonOperator",
     "GoalPosteriorResult",
     "goal_posterior_covariance",
+    "ImportanceCorrection",
+    "LowRankLaplacePosterior",
+    "PosteriorCovarianceAction",
+    "SpectralInformationGain",
+    "laplace_importance_correction",
+    "low_rank_laplace_posterior",
+    "posterior_covariance_action",
     "IterativeRegularizationResult",
     "expected_noise_norm",
     "hybrid_lsqr",
