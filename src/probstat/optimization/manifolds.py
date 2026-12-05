@@ -8,15 +8,17 @@ concatenations of blocks.
 
 Implemented: :class:`EuclideanSpace`, :class:`Sphere`, :class:`Stiefel` (QR
 retraction with a positive ``R`` diagonal), :class:`SpecialOrthogonal3`
-(Rodrigues exponential) and :class:`ProductManifold` (sum metric). The
+(Rodrigues exponential) and :class:`ProductManifold` (sum metric);
+:class:`PolarStiefel` is the Stiefel manifold with the polar retraction. The
 protocols :class:`Manifold`, :class:`TransportManifold` and
 :class:`HessianManifold` state what a new manifold must provide.
 
 Every ``retract`` is a retraction (``R_x(0) = x`` and ``DR_x(0)`` the
 identity). It is the exponential map of the induced metric only for the
 Euclidean space and for SO(3); the sphere and Stiefel retractions are not
-exponential maps. :func:`check_retraction` measures both properties
-numerically.
+exponential maps; the polar retraction of :meth:`Stiefel.polar_retract` is a
+retraction too, not the exponential map. :func:`check_retraction` measures
+both properties numerically.
 
 Assumptions:
     Points are exactly on the manifold up to the tolerance of the manifold;
@@ -38,7 +40,7 @@ Common pitfalls:
 
 References:
     [EQ-OPT-RIEM-001], [EQ-OPT-RIEM-002], [EQ-OPT-RIEM-003],
-    [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-007].
+    [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-007], [EQ-OPT-RIEM-011].
 
 """
 
@@ -49,7 +51,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
-from probstat.linalg import Matrix, Vector, as_vector, dot, householder_qr, matmul
+from probstat.linalg import (
+    Matrix,
+    Vector,
+    as_vector,
+    dot,
+    householder_qr,
+    matmul,
+    symmetric_eigen,
+)
 
 _DEFAULT_TOLERANCE = 1e-9
 
@@ -1018,6 +1028,59 @@ class Stiefel(_EmbeddedBase):
             )
         )
 
+    def polar_retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
+        """Return the orthogonal polar factor of ``X + V``.
+
+        For ``A = X + V`` of full column rank the polar decomposition is
+        ``A = Z P`` with ``Z'Z = I_p`` and ``P = (A'A)^(1/2)`` symmetric
+        positive definite; ``Z = A (A'A)^(-1/2)`` is the matrix with
+        orthonormal columns closest to ``A`` in the Frobenius norm. It is
+        computed here from the eigendecomposition of the ``p x p`` matrix
+        ``A'A`` (for a tangent ``V``, ``A'A = I + V'V``, whose eigenvalues
+        are at least one). This is a retraction, not the exponential map, and
+        it differs from the QR retraction of :meth:`retract` for ``p > 1``.
+
+        Accuracy: forming ``A'A`` squares the condition number, so the
+        orthogonality of the result is about ``eps cond(A)^2``; for a tangent
+        ``V`` of moderate length this is a few ``eps``.
+
+        Args:
+            x: Point on the manifold.
+            v: Tangent vector at ``x``.
+
+        Returns:
+            The orthogonal polar factor, flat.
+
+        Raises:
+            ValueError: If ``A'A`` has a smallest eigenvalue at or below
+                ``1e-13`` times the largest (``X + V`` is numerically rank
+                deficient and the factor is not determined).
+
+        References:
+            [EQ-OPT-RIEM-011], [REF-GOLUB-VANLOAN-2013, Section 8.5] (the
+            symmetric eigendecomposition used).
+
+        """
+        xv, vv = self._point(x), _checked(v, self._ambient, "v")
+        shifted = _to_matrix(
+            tuple(a + b for a, b in zip(xv, vv, strict=True)), self._n, self._p
+        )
+        gram = matmul(_transpose(shifted), shifted)
+        gram = _symmetric_part(gram)
+        values, vectors = symmetric_eigen(gram)
+        if not values[0] > 1e-13 * values[-1]:
+            raise ValueError(
+                "polar retraction failed: X + V is rank deficient "
+                f"(smallest eigenvalue of (X+V)'(X+V) is {values[0]:.3e}, "
+                f"largest {values[-1]:.3e})"
+            )
+        scaled = tuple(
+            tuple(vectors[i][k] / math.sqrt(values[k]) for k in range(self._p))
+            for i in range(self._p)
+        )
+        inverse_root = matmul(scaled, _transpose(vectors))
+        return _flatten(matmul(shifted, inverse_root))
+
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -1070,6 +1133,59 @@ class Stiefel(_EmbeddedBase):
             self._n,
             self._p,
         )
+
+
+class PolarStiefel(Stiefel):
+    """The Stiefel manifold with the polar retraction as ``retract``.
+
+    Identical to :class:`Stiefel` (same metric, projection, projection
+    transport and Hessian action) except that :meth:`retract` is
+    :meth:`Stiefel.polar_retract`, so every optimizer that takes a manifold
+    can use it. The retraction is a retraction, not the exponential map.
+
+    Attributes:
+        name: ``"stiefel_polar"``.
+
+    References:
+        [EQ-OPT-RIEM-011].
+
+    """
+
+    def __init__(
+        self, rows: int, columns: int, *, tolerance: float = _DEFAULT_TOLERANCE
+    ) -> None:
+        """Create the manifold.
+
+        Args:
+            rows: ``n >= 1``.
+            columns: ``p`` with ``1 <= p <= n``.
+            tolerance: Default tolerance of the checks.
+
+        References:
+            [EQ-OPT-RIEM-011]. No mathematical equation is evaluated.
+
+        """
+        super().__init__(rows, columns, tolerance=tolerance)
+        self._name = "stiefel_polar"
+
+    def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
+        """Return the polar retraction (see :meth:`Stiefel.polar_retract`).
+
+        Args:
+            x: Point on the manifold.
+            v: Tangent vector at ``x``.
+
+        Returns:
+            The orthogonal polar factor of ``X + V``.
+
+        Raises:
+            ValueError: If ``X + V`` is numerically rank deficient.
+
+        References:
+            [EQ-OPT-RIEM-011].
+
+        """
+        return self.polar_retract(x, v)
 
 
 def _sinc(theta: float) -> float:

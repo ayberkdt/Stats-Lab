@@ -25920,6 +25920,24 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `optimization.riemannian_trust_region.riemannian_trust_region`, `optimization.riemannian_trust_region.check_second_order`.
 - Source: [REF-NOCEDAL-WRIGHT-2006] and [REF-STEIHAUG-1983] for the Euclidean method; the Riemannian form (tangent model, retraction in the ratio test) is classical, not read; the escape step and the Taylor statement are derived here.
 
+### EQ-OPT-RIEM-011 — Stiefel manifold: polar retraction
+
+`R_X(V) = A (A'A)^(-1/2)`, `A = X + V`; equivalently the orthogonal factor `Z` of the polar decomposition `A = Z P`, `P = (A'A)^(1/2)`.
+
+- Domain: `X'X = I_p`, `X'V + V'X = 0`; for tangent `V`, `A'A = I_p + V'V`, whose eigenvalues are at least one, so `A` has full column rank and `Z` exists and is unique.
+- Meaning: `Z` is the matrix with orthonormal columns closest to `A` in the Frobenius norm and `Z'A = P` is symmetric positive definite. It is a retraction, not the exponential map: `R_X(0) = X`, and `A'A = I + t^2 V'V` for the step `t V`, so `(A'A)^(-1/2) = I - t^2 V'V / 2 + O(t^4)` and `R_X(t V) = X + t V + O(t^2)` (`D R_X(0) = id`). For `p = 1` it equals the sphere retraction `(x + v)/||x + v||`; for `p > 1` it differs from the QR retraction of [EQ-OPT-RIEM-002]. It is computed from the eigendecomposition of the `p x p` matrix `A'A`; forming `A'A` squares the condition number, and a matrix whose smallest `A'A` eigenvalue is at most `1e-13` times the largest is refused.
+- Code: `optimization.manifolds.Stiefel.polar_retract`, `optimization.manifolds.PolarStiefel`.
+- Source: classical, not read (polar decomposition and closest orthonormal matrix); the expansion above is derived here and checked in `tests/test_riemannian_lbfgs.py` against a Newton-Schulz iteration, the symmetric positive definite `Z'A` and a rotation block in closed form.
+
+### EQ-OPT-RIEM-012 — Riemannian L-BFGS with a transported memory
+
+`d_k = -H_k g_k`, `x_{k+1} = R_{x_k}(t_k d_k)`, `s_k = T(t_k d_k)`, `y_k = g_{k+1} - T(g_k)`; memory pairs `(s_i, y_i) -> (T s_i, T y_i)` at every step; `H` by the two-loop recursion with `gamma = <s, y>/<y, y>` of the newest pair.
+
+- Domain: a manifold with metric `<., .>_x`, a retraction `R` and a linear vector transport `T = T_{x_k -> x_{k+1}}` (the projection transport of the embedded manifolds); a pair is used only if `<s, y> > c ||s|| ||y||` (`c = curvature_threshold`).
+- Meaning: the Euclidean limited-memory BFGS with the dot product replaced by the metric and the memory moved to the new tangent space before use. A new pair that fails the curvature condition is skipped; a stored pair that fails it after a transport is dropped; both are counted. If `<g, d> >= -1e-10 ||g|| ||d||` the memory is cleared and the steepest descent direction is used (counted). The step is an Armijo backtracking search, not a Wolfe search, so `<s, y> > 0` is not guaranteed and is tested per pair. The projection transport is linear and tangent-valued and the identity for a zero step (`check_vector_transport`), but it is not an isometry and not the differentiated retraction; the convergence analysis of the Riemannian BFGS family (Huang, Gallivan and Absil, 2015, cited, not read) is therefore not claimed, and a stop on the gradient is first-order stationarity only. The secant equation `H_k y_k = s_k` holds for the two-loop output by construction (checked against the exact `Fraction` BFGS matrix).
+- Code: `optimization.riemannian_lbfgs.riemannian_lbfgs`, `optimization.riemannian_lbfgs.check_vector_transport`.
+- Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] for the Euclidean recursion (classical, not read); the Riemannian form follows the idea of Huang, Gallivan and Absil (2015), not read; the pair bookkeeping is derived here.
+
 ### EQ-INV-NTR-001 — Penalized least-squares objective and gradient
 
 `Phi(x) = 1/2 ||W (G(x) - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2`, `grad Phi(x) = J(x)' W'W r(x) + lambda^2 L'L (x - x_ref)`, with `r = G - y`, `J = G'(x)`, `W'W = Gamma^-1`.
