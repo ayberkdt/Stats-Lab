@@ -216,6 +216,7 @@ from .krylov import (
     randomized_svd,
 )
 from .minres import check_operator_symmetry, minres
+from .minres_qlp import MinresQlpResult, minres_qlp
 from .operators import (
     AdjointTestResult,
     BlockDiagonalOperator,
@@ -357,6 +358,8 @@ __all__ = [
     "cgls",
     "conjugate_gradient",
     "minres",
+    "minres_qlp",
+    "MinresQlpResult",
     "GMRESResult",
     "gmres",
     "normwise_backward_error",

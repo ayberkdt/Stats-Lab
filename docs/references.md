@@ -9369,3 +9369,16 @@ positive rule in arbitrary dimension as open).
 Cited as prior work on positive-weight quadrature for orbit uncertainty
 propagation; the directional rule of [EQ-MEAS-FUS-156] is not
 taken from it.
+
+## REF-CHOI-PAIGE-SAUNDERS-2011
+
+Sou-Cheng T. Choi, Christopher C. Paige and Michael A. Saunders. "MINRES-QLP:
+A Krylov Subspace Method for Indefinite or Singular Symmetric Systems." *SIAM
+Journal on Scientific Computing* 33 (4), 1810-1836, 2011,
+DOI: [10.1137/100787921](https://doi.org/10.1137/100787921). Read: the arXiv
+preprint arXiv:1003.4042 (sections 1 to 8: the Lanczos process, MINRES, the QLP
+decomposition, sections 5.1 to 5.5, Theorem 5.1, the norm and condition
+estimates of section 6 with Table 6.1, the preconditioned Algorithm 1 of
+section 7.1.3 and the preconditioning discussion of sections 7.2 and 7.3), not
+the journal version; equation, table and algorithm numbers cited here follow the
+preprint. Cited for the MINRES-QLP recurrences and the minimum-length property.

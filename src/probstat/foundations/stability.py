@@ -80,6 +80,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "linalg.incomplete_factorization": "experimental",
         "linalg.kkt": "experimental",
         "linalg.minres": "experimental",
+        "linalg.minres_qlp": "experimental",
         "linalg.preconditioners": "experimental",
         "linalg.sparse": "experimental",
         "linalg.sparse_factorization": "experimental",

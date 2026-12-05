@@ -2900,6 +2900,7 @@
    "LogDetEstimate": {"kind": "class", "signature": "(estimate, standard_error, probes, steps, samples, truncation_indicator, half_steps, half_step_estimate, min_ritz_value, steps_used, counts)", "stability": "experimental"},
    "LowRankPlusDiagonalCovariance": {"kind": "class", "signature": "(diagonal, factor, weights=None)", "stability": "stable"},
    "Matrix": {"kind": "constant", "stability": "stable", "type": "GenericAlias"},
+   "MinresQlpResult": {"kind": "class", "signature": "(solution, iterations, stop_reason, converged, residual_norm, augmented_residual_norm, normal_residual_norm, solution_norm, true_residual_norm, operator_norm_estimate, condition_estimate, residual_history, normal_residual_history, counts, damping, method, preconditioner_applications=0, qlp_switch_iteration=None, lanczos_terminated=False, rank_deficient=False, data_norm=nan)", "stability": "experimental"},
    "NumPyBackend": {"kind": "class", "signature": "()", "stability": "stable"},
    "OperatorBase": {"kind": "class", "signature": "(rows, columns, *, name)", "stability": "stable"},
    "OperatorCounts": {"kind": "class", "signature": "(forward, transpose)", "stability": "stable"},
@@ -2985,6 +2986,7 @@
    "matvec": {"kind": "function", "signature": "(matrix, vector)", "stability": "stable"},
    "minimum_degree_ordering": {"kind": "function", "signature": "(matrix)", "stability": "experimental"},
    "minres": {"kind": "function", "signature": "(operator, data, *, initial=None, tolerance=1e-10, max_iterations=None, callback=None, raise_on_breakdown=False, symmetry_tolerance=1e-08, seed=0, preconditioner=None)", "stability": "experimental"},
+   "minres_qlp": {"kind": "function", "signature": "(operator, data, *, tolerance=1e-10, max_iterations=None, max_condition=1e+12, singular_tolerance=1e-12, transfer_condition=10000000.0, callback=None, symmetry_tolerance=1e-08, seed=0, preconditioner=None)", "stability": "experimental"},
    "norm": {"kind": "function", "signature": "(vector)", "stability": "stable"},
    "normwise_backward_error": {"kind": "function", "signature": "(operator, data, solution, *, operator_norm=None, norm_iterations=100, norm_tolerance=1e-08, seed=0)", "stability": "stable"},
    "numerical_rank": {"kind": "function", "signature": "(matrix, *, tolerance=None)", "stability": "stable"},
@@ -6846,6 +6848,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6769,
+ "public_names": 6771,
  "schema": 1
 }
