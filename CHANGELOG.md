@@ -3609,7 +3609,7 @@ the mathematics re-derived.
   `docs/research/math-infrastructure-progress.md`, with a section per package of the
   wave, the requirement rows and the findings in existing code.
 
-### Added (mathematical infrastructure, wave 5, ADR-0454 to ADR-0462)
+### Added (mathematical infrastructure, wave 5, ADR-0454 to ADR-0463)
 
 - **Scaled residuals and counts of the Krylov results** (`uncertis.numerics.linalg.krylov`,
   ADR-0454): `KrylovResult` reports `relative_residual_norm`, `relative_normal_residual_norm`,
@@ -3676,6 +3676,15 @@ the mathematics re-derived.
   `NonTransversalEventError` and `UnresolvedEventError`; the `Raises:` sections of
   `rk4_event_sensitivity` and `rk4_event_adjoint_gradient` name it instead of a bare
   `RuntimeError` (it is a `RuntimeError`, so existing handlers are unaffected).
+- **Release evidence** (ADR-0463): `tests/test_release_evidence_m5.py` runs the staged release
+  checklist (G0 to G5). By default it checks every named test module and file and runs the two
+  cheap commands; with `UNCERTIS_SLOW=1` it also runs the evidence manifest, `ruff`, `mypy`, the
+  quick benchmarks into a temporary directory and the wheel pipeline (sdist and wheel built from
+  `git archive HEAD`, member and metadata checks, install into a clean environment). New
+  `tools/smoke_test_domains.py` calls one checked function in each domain. A completed handoff
+  report, `docs/research/math-infrastructure-release/handoff-report.md`, records one run at commit
+  `25052f56`; it marks G0 `open` because the listed whole-suite command was not run to completion.
+  No library behaviour changes.
 - Guide sections 39 to 47 of `docs/foundations/mathematical-infrastructure.md` and the packages,
   requirement rows and findings of wave 5 in the progress ledger
   `docs/research/math-infrastructure-progress.md`.

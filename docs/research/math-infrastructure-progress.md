@@ -172,7 +172,7 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-13-02 | Campaign ledger, dataset manifests, checkpoint and run executor | `workflow.ExperimentCampaign` (chain, `to_json`, `from_json`, `ingest_manifest`), `measurement.DatasetManifest` and `core.run_blocks` against digests recomputed with `json` and `hashlib` (ADR-0448; `test_math_infra_existing_routes.CampaignLedgerTests`, `DatasetManifestTests`, `CheckpointExecutorTests`). The campaign record is a hash chain without an external anchor: an author who recomputes every hash produces a record that loads, and only a head hash kept elsewhere detects it. The process executor, timeouts and retries are covered by the existing test files only | verified |
 | MR-13-03 | Four end-to-end studies B1 to B4 | Four studies with stored reports, fast tests and notes (ADR-0433 to ADR-0436), each a study and not a library capability. B1 (`test_case_b1_inverse_diffusion`): inverse crime avoided and an exact-discrete case kept; dense, matrix-free and L-BFGS routes compared (L-BFGS did not reach its tolerance); gradient Taylor test; forward-map mesh refinement; goal covariance against dense solves; prior strength chosen on validation data with the test data scored once; no two-dimensional case. B2 (`test_case_b2_elastic_bar`): the deterministic part is verified against an exact rational enumeration (`ExactSolutionTests`, `InteriorPointTests`, `AssemblyTests`), the scenario study is a result and not a verified claim (`ScenarioStudyTests` check the optimality on the training sample, the independence of the test sample and the recomputation), a weak-duality bound certifies each CVaR design for its training sample only; the SQP route was not added to the case. B3 (`test_case_b3_dynamic_calibration`): the exact Kalman score against the RK4 reduced functional, forward sensitivity against the adjoint, checkpoint reproducibility, a positive decay bound, the Laplace approximation against an exact Gaussian benchmark and a grid posterior; the sensor design shows no significant gain over uniform spacing at 60 runs (partial); correlated noise and other truths or pilots are deferred. B4 (`test_case_b4_budgeted_design`): closed forms for every objective, separate objectives, scenario lineage, no fixed-sample interval after adaptive stopping, heuristic results labelled, sensitivity to the law and the radius (partial: the radius is swept, not calibrated); two-phase importance sampling is deferred (no second fidelity) | partial |
 | MR-13-04 | Integration contracts for external projects | `docs/research/math-infrastructure-release/integration-contracts.md` (ADR-0450): every named API resolves, seven behaviours are checked and an example is executed (`test_campaign_report.ContractDocumentTests`, `ReducedFunctionalContractTests`, `OperatorContractTests`, `ImplicitDerivativeContractTests`, `SolverContractTests`, `ProviderContractTests`, `ReportContractTests`). Not covered: adapters for other repositories (opt-in), a sparse-matrix import example beyond `LinearOperator` | verified |
-| MR-13-05 | Staged release checklist and handoff report | A staged checklist G0 to G5 (29 lines, each backed by a file, test or command target that exists) and a handoff template with the matrix of MI-01 to MI-58 (ADR-0450; `test_campaign_report.ReleaseChecklistTests`, `HandoffTemplateTests`). Open: the commands are not run by a test, no completed handoff report exists for the programme, and the evidence of G4 and G5 (wheel, twine, smoke test) was not run | partial |
+| MR-13-05 | Staged release checklist and handoff report | A staged checklist G0 to G5 and a handoff template with the matrix of MI-01 to MI-58 (ADR-0450). `test_release_evidence_m5` runs the checklist: every named test module and file and the two cheap commands by default, and with `UNCERTIS_SLOW=1` the evidence manifest, `ruff`, `mypy`, the quick benchmarks and the wheel pipeline built from `git archive HEAD` (ADR-0463). A completed handoff report records one run at commit `25052f56`. Open: G0-2 with the listed command (the gate G0 is `open` in the report); Linux, Python 3.13 and the continuous run of the slow tier; the per-domain smoke script in the workflow; the build, metadata and member checks on one interpreter only | partial |
 
 ## Fixture table
 
@@ -304,7 +304,7 @@ layer, the filter route of the interior-point method, the Laplace posterior and
 the Riemannian L-BFGS method. The wave adds no fixture owner; its other fixtures
 are listed per package.
 
-After the fifth wave (m43 to m51, nine packages merged so far) the totals are
+After the fifth wave (m43 to m52, ten packages) the totals are
 again 57 `pass`, 1 `partial` (MI-17) and 0 `not implemented`: no fixture changed
 status. MI-46 gained `test_product_spd_manifold.FactorAgreement` in the Test
 column (the product manifold with an SPD factor). MI-23 to MI-30 pass unchanged
@@ -1257,6 +1257,19 @@ decay test asserts the error ratios per halving (more than 4 for the locator and
 than 12 for the flow, from `0.05` to `0.0125`; the orders 3 and 4 are not asserted), a
 touch step that does not divide the apex time was added, and `EventNotFoundError` is
 exported from `numerics` (integration).
+
+### m52: release evidence (ADR-0463)
+
+Tests and tools only: `tests/test_release_evidence_m5.py`, 40 tests (29 by default, 11 in the slow tier), and
+`tools/smoke_test_domains.py`. Row MR-13-05 stays `partial` (see the row). The handoff report
+`docs/research/math-infrastructure-release/handoff-report.md` is a run record of commit `25052f56`; its `Refresh`
+section lists the commands that replace it. Defects fixed before release, after review: G0 was reported
+`passed` while its whole-suite line had not run to completion (a gate with an unrun line must now be `open`),
+the quick benchmark rewrote two tracked files (it now writes to a temporary directory through `--json` and
+`--report`), the wheel was built from the working tree instead of the commit, the bill-of-materials negative
+control did not check the message, the member check missed test files and test directories inside the
+package, and the report claimed a Python 3.11 build that ran on 3.12.1 only. The slow tier was not run again
+after these fixes.
 
 ## Findings in existing code
 
