@@ -62,11 +62,13 @@ Choices made where the specification was silent or wrong, with the reason.
 
 ## 12. Release gates
 
-Copy the lines of `release-checklist.md` and fill the Result column.
+Copy the lines of `release-checklist.md` and fill the Result column: `exit <status>` with a short summary, or
+`not run` with the reason. A gate with a line that was not run is not passed; say so under the table.
 
 ## 13. Fixture matrix MI-01 to MI-58
 
-Status is one of `pass`, `fail`, `skip`, `not implemented`. The oracle is the independent route (exact
+Status is one of `pass`, `fail`, `skip`, `not implemented`, or `partial` (the fixture runs, but at a
+smaller size or with a narrower scope than stated; say which in the Test cell). The oracle is the independent route (exact
 rational arithmetic, closed form, enumeration, independent algorithm). The ids are those of the fixture table
 of `docs/research/math-infrastructure-progress.md`.
 
