@@ -54,6 +54,15 @@ Main entry points:
         elimination tree and the fill pattern computed before the values
         (``symbolic_cholesky``), and a refusal, never a shift, for a pivot
         that is not positive.
+    ``sparse_lu_factor`` (experimental, ADR-0431): a left-looking sparse LU of a
+        nonsymmetric matrix, ``P A Q = L U``, with threshold partial pivoting,
+        a column ordering from ``sparse_factorization`` on the pattern of
+        ``A'A`` or ``A + A'``, ``solve``, ``solve_transpose`` and
+        ``solve_many``, fill and operation counts, the pivot growth, and a
+        refusal (structural or numerical, with the failing column) for a
+        singular matrix; ``structural_rank``; and the optional SciPy
+        interoperability ``to_scipy_csr``, ``from_scipy_sparse`` and
+        ``scipy_splu_solve`` (lazy import, a comparator only).
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -288,6 +297,16 @@ from .sparse_factorization import (
     sparse_ldl_quasidefinite,
     symbolic_cholesky,
 )
+from .sparse_lu import (
+    ScipySolve,
+    SparseLUFactorization,
+    from_scipy_sparse,
+    scipy_available,
+    scipy_splu_solve,
+    sparse_lu_factor,
+    structural_rank,
+    to_scipy_csr,
+)
 from .stochastic_quadrature import LogDetEstimate, stochastic_lanczos_logdet
 from .svd import (
     DEFAULT_JACOBI_TOLERANCE,
@@ -421,6 +440,14 @@ __all__ = [
     "sparse_cholesky",
     "sparse_ldl_quasidefinite",
     "symbolic_cholesky",
+    "ScipySolve",
+    "SparseLUFactorization",
+    "from_scipy_sparse",
+    "scipy_available",
+    "scipy_splu_solve",
+    "sparse_lu_factor",
+    "structural_rank",
+    "to_scipy_csr",
     "DEFAULT_JACOBI_TOLERANCE",
     "DEFAULT_RANK_TOLERANCE",
     "CholeskyFactorization",
