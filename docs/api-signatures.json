@@ -5613,6 +5613,7 @@
    "LotStoppingOutcome": {"kind": "class", "signature": "(probability_accept, probability_reject, expected_items, probability_early, probability_conform, consumer_risk, producer_risk, accept_by_items, reject_by_items)", "stability": "provisional"},
    "LotStoppingPlan": {"kind": "class", "signature": "(model, max_items, accept_above=None, reject_below=None, final_cutoff=0.5, min_items=0)", "stability": "provisional"},
    "LotStoppingTable": {"kind": "class", "signature": "(posterior, action)", "stability": "provisional"},
+   "MAX_WASSERSTEIN_ORDER": {"kind": "constant", "stability": "experimental", "type": "float"},
    "MDPSolution": {"kind": "class", "signature": "(method, values, policy, q_values, iterations, converged, bellman_residual, last_change, discount, backups, linear_solves)", "stability": "provisional"},
    "MEASURES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "MIL_STD_882E_TABLE": {"kind": "constant", "stability": "provisional", "type": "mappingproxy"},
@@ -5695,6 +5696,8 @@
    "VectorRetestChoice": {"kind": "class", "signature": "(components, gain, loss_now, total_cost_after)", "stability": "provisional"},
    "VectorRetestValue": {"kind": "class", "signature": "(expected_cost_one_reading, expected_cost_optional_retest, value_of_option, probability_retest, expected_readings_bought, retest_probability_by_component, first_posterior_sds, second_posterior_sds)", "stability": "provisional"},
    "VectorSpec": {"kind": "class", "signature": "(lower, upper, false_accept_loss, false_reject_loss, retest_cost=0.0)", "stability": "provisional"},
+   "WASSERSTEIN_METRICS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "WassersteinWorstCase": {"kind": "class", "signature": "(status, value, value_exact, weights, weights_exact, plan, plan_exact, attained_cost, plan_radius, budget, radius, order, multiplier, multiplier_exact, dual_value, dual_gap, marginal_residual, budget_slack, min_plan_entry, min_radius, max_loss_radius, saturated, pivots, variables, method, message)", "stability": "experimental"},
    "WaterfallStep": {"kind": "class", "signature": "(risk, reduction, cost, exposure_after, cumulative_cost, net_benefit)", "stability": "provisional"},
    "ZERO_WEIGHT_POLICIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "acceptance_limit_for_producer_risk": {"kind": "function", "signature": "(prior_density, relative_sd, tolerance_upper, target, bracket, support_upper)", "stability": "provisional"},
@@ -5756,6 +5759,7 @@
    "global_risks_nonnormal": {"kind": "function", "signature": "(process_mean, process_sd, error, *, lower=None, upper=None, accept_lower=None, accept_upper=None)", "stability": "provisional"},
    "global_risks_skew_normal": {"kind": "function", "signature": "(process_mean, process_sd, error, *, lower=None, upper=None, accept_lower=None, accept_upper=None)", "stability": "provisional"},
    "greedy_policy": {"kind": "function", "signature": "(mdp, values)", "stability": "provisional"},
+   "ground_distance_matrix": {"kind": "function", "signature": "(atoms, support, *, metric='euclidean')", "stability": "experimental"},
    "guard_banded_region": {"kind": "function", "signature": "(tolerance, prior_mean, prior_covariance, error_covariance, target, *, reference=None, samples=72, order=12, tolerance_on_scale=1e-10)", "stability": "provisional"},
    "hazard_risk_level": {"kind": "function", "signature": "(matrix, severity_category, probability_level)", "stability": "provisional"},
    "inset_polyhedron": {"kind": "function", "signature": "(region, distance)", "stability": "provisional"},
@@ -5870,8 +5874,11 @@
    "vector_decision": {"kind": "function", "signature": "(means, sds, spec)", "stability": "provisional"},
    "vector_retest_gain": {"kind": "function", "signature": "(means, sds, retest_noise_sds, spec, components, *, inner_order=16)", "stability": "provisional"},
    "vector_retest_value": {"kind": "function", "signature": "(prior_means, prior_sds, first_noise_sds, retest_noise_sds, spec, *, order=8, max_components=2, inner_order=12)", "stability": "provisional"},
+   "wasserstein_dual_bound": {"kind": "function", "signature": "(losses, distances, weights, radius, multiplier, *, order=1.0)", "stability": "experimental"},
    "worst_case_expectation_kl": {"kind": "function", "signature": "(losses, weights, radius, *, zero_weights='refuse', max_iterations=300)", "stability": "experimental"},
-   "worst_case_expectation_tv": {"kind": "function", "signature": "(losses, weights, radius, *, convention='l1')", "stability": "experimental"}
+   "worst_case_expectation_tv": {"kind": "function", "signature": "(losses, weights, radius, *, convention='l1')", "stability": "experimental"},
+   "worst_case_expectation_wasserstein": {"kind": "function", "signature": "(losses, distances, weights, radius, *, order=1.0, max_variables=2500, max_pivots=20000)", "stability": "experimental"},
+   "worst_case_expectation_wasserstein_points": {"kind": "function", "signature": "(atoms, weights, support, loss, radius, *, order=1.0, metric='euclidean', max_variables=2500, max_pivots=20000)", "stability": "experimental"}
   },
   "probstat.sampling": {
    "HALTON_MAX_DIMENSION": {"kind": "constant", "stability": "stable", "type": "int"},
@@ -6945,6 +6952,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6868,
+ "public_names": 6875,
  "schema": 1
 }
