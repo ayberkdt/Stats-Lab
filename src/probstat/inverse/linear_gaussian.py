@@ -699,7 +699,8 @@ class LowRankGaussianPosterior:
         eigenvalues: Retained ``lambda_i`` in descending order.
         eigenvectors: ``eigenvectors[i]`` is ``v_i`` (length ``r``).
         rank: Number of retained pairs.
-        method: ``"randomized"`` or ``"lanczos"``.
+        method: ``"randomized"``, ``"lanczos"`` or ``"dense"``. The dense value is
+            set by :func:`probstat.inverse.low_rank_laplace_posterior`.
         residual_norms: A posteriori residuals of the eigenpair computation
             (``||K v_i - sigma_i u_i||`` for randomized; ``||K'K v - lambda v||``
             for Lanczos).

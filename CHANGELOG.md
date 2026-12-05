@@ -3314,6 +3314,93 @@ the mathematics re-derived.
   `docs/research/math-infrastructure-progress.md`, with a section per package of
   the wave, the requirement rows and the findings in existing code.
 
+### Added (mathematical infrastructure, wave 4, ADR-0440 to ADR-0450)
+
+- **Wasserstein distributionally robust expectation**
+  (`probstat.risk.wasserstein_dro`, experimental, ADR-0441):
+  `worst_case_expectation_wasserstein` (and the points form
+  `worst_case_expectation_wasserstein_points`, `ground_distance_matrix`,
+  `wasserstein_dual_bound`) solves the worst-case expectation over a type-`p`
+  Wasserstein ball around an empirical distribution, with the worst-case mass
+  restricted to a finite candidate set, as an exact linear program over transport
+  plans (rational simplex method with Bland's rule, no first phase). The result
+  `WassersteinWorstCase` carries the worst-case distribution, the plan, the attained
+  cost, the budget multiplier and an exact dual gap, labels an infeasible radius
+  `infeasible_certified` and reports `min_radius`, `max_loss_radius` and
+  `plan_radius` as the smallest floats that reach the threshold. The radius is never
+  calibrated; no closed form for unbounded supports is implemented. Equation
+  record EQ-RISK-DRO-003.
+- **Polar retraction and Riemannian L-BFGS**
+  (`probstat.optimization.manifolds` and `probstat.optimization.riemannian_lbfgs`,
+  experimental, ADR-0442): `Stiefel.polar_retract` and `PolarStiefel` (Stiefel
+  manifold with the polar retraction `A (A'A)^(-1/2)`, labelled a retraction, rank
+  loss refused). `riemannian_lbfgs` is limited-memory BFGS with the memory pairs
+  moved by the manifold's vector transport, the curvature condition tested per pair
+  with skipped and dropped pairs counted, an Armijo search and a `max_evaluations`
+  budget; `RiemannianLBFGSResult` extends `RiemannianResult`.
+  `check_vector_transport` and `VectorTransportCheck` test a transport. No
+  convergence theorem is claimed. Equation records EQ-OPT-RIEM-011 and
+  EQ-OPT-RIEM-012.
+- **Adaptive-step ODE adjoint on a frozen mesh**
+  (`probstat.inverse.adaptive_adjoint`, experimental, ADR-0443): embedded
+  Runge-Kutta pairs (Bogacki-Shampine 3(2), Dormand-Prince 5(4), coefficients
+  checked by the exact order conditions in `Fraction`), `adaptive_integrate` with a
+  step-size controller and a rejected-step account, `frozen_mesh_adjoint` (the exact
+  discrete adjoint of the accepted mesh with uniform checkpointing and counts,
+  labelled as the derivative of the frozen-mesh map and not of the adaptive
+  algorithm), `frozen_vs_adaptive_gap` and `AdaptiveAdjointProvider` on the
+  gradient-provider protocol (`exact=False`). Events and resets are out of scope.
+- **Laplace posterior** (`probstat.inverse.laplace_posterior`, experimental,
+  ADR-0444): `posterior_covariance_action` (conjugate gradients on the Gauss-Newton
+  operator, success on the recomputed residual, optional prior preconditioner),
+  `low_rank_laplace_posterior` (dense, randomized or Lanczos eigenpairs of the
+  prior-whitened misfit Hessian, built on `low_rank_posterior`; covariance action,
+  square-root action, samples and information gain with an exact or lower-bound
+  status) and `laplace_importance_correction` (self-normalized importance sampling
+  around the Laplace Gaussian with effective sample size, failed-evaluation count and
+  evidence estimate, labelled an estimate). Equation records EQ-INV-LAPPOST-001 to
+  EQ-INV-LAPPOST-003.
+- **Filter line search for the interior-point method**
+  (`probstat.optimization.filter_line_search`, experimental, ADR-0445):
+  `FilterOptions`, `FeasibilityFilter`, `restore_feasibility`, `RestorationOutcome`,
+  `FilterStatistics` and `FilterNLPResult`. `minimize_interior_point` accepts
+  `globalization="filter"` (a filter line search with a feasibility restoration
+  phase, counts in `filter_stats`) and `filter_options`; the default `"merit"` is
+  unchanged. The rules are written in EQ-OPT-FILTER-001 and EQ-OPT-FILTER-002 and are
+  not a reproduction of a published algorithm.
+- **Smoothed-aggregation algebraic multigrid** (`probstat.linalg.amg`, experimental,
+  ADR-0446): `smoothed_aggregation_amg` builds a smoothed-aggregation hierarchy
+  (strength of connection, greedy aggregation, a damped-Jacobi smoothed prolongator
+  with a Gershgorin-bounded damping, Galerkin coarse operators, dense Cholesky only on
+  the coarsest level) and returns `AMGPreconditioner`, a symmetric V-cycle declared
+  SPD with application counters and an `AMGSetupCost` record, for
+  `preconditioned_cg`, `preconditioned_minres` and `preconditioned_gmres`.
+  `amg_strength_of_connection` and `amg_aggregate` expose the first two steps.
+  Equation records EQ-LINALG-AMG-001 to EQ-LINALG-AMG-003.
+- **Campaign report and release documents**
+  (`probstat.foundations.campaign_report`, experimental, ADR-0450): `CampaignReport`
+  (the common report of an integrated study: fixed sections, canonical JSON, SHA-256
+  digest, Markdown rendering, `validate_campaign_report`), `Preregistration`
+  (hypothesis, estimator, sample size, stopping and decision rules, digested) with
+  `check_preregistration` (refuses a missing, unsupplied, changed or late
+  preregistration) and `load_stored_campaign_report` (adapter for the stored results
+  of cases B1 to B4). Documents under `docs/research/math-infrastructure-release/`:
+  integration contracts for external projects (every named API resolved by a test),
+  a staged release checklist G0 to G5 and a handoff report template with the matrix
+  of the fixtures MI-01 to MI-58.
+- Tests of seven existing routes (ADR-0448),
+  `tests/test_math_infra_existing_routes.py`: the Laplace fit and Laplace information
+  gain on linear Gaussian problems, the structured source model and linear 4D-Var
+  covariances in `Fraction`, Adam replayed exactly, the time-uniform coverage of the
+  betting confidence sequences inside an exact binomial band, the scenario-approach
+  bounds against exact binomial tails, the Dolan-More profile with the benchmark
+  harness records, and the campaign hash chain, the dataset manifest digests and the
+  checkpoint executor. No source change.
+- Guide sections 29 to 36 of `docs/foundations/mathematical-infrastructure.md`
+  (learning-path step C8) and the progress ledger
+  `docs/research/math-infrastructure-progress.md`, with a section per package of the
+  wave, the requirement rows and the findings in existing code.
+
 ### Fixed (engineering infrastructure)
 
 - `design.search_calibration_allocation` enumerated `floor(budget / cost)`
@@ -3548,6 +3635,29 @@ the mathematics re-derived.
   command line takes `--wheel` and `--sdist`. `schema` stays 1; a consumer that
   rejects unknown keys needs an update (ADR-0382).
 
+### Fixed (mathematical infrastructure, wave 4)
+
+- `optimization.minimize_interior_point` relabelled a run that ended in
+  `max_iterations`, `stagnation`, `singular` or `nonfinite` as
+  `suspected_infeasible` whenever the violation was stationary after a few
+  Levenberg-Marquardt steps, without evidence: `min x^2` subject to `1 - x^2 = 0`
+  from `x = 0`, which is feasible, was called suspected infeasible. The label now
+  needs a violation that is stationary at a positive value and that no probed
+  direction decreases, probed at the stationary point and not at the last iterate.
+  That run now ends `max_iterations` (`stagnation` on the filter route). Over 90
+  runs the iterates, step counts and multipliers are unchanged; 28 runs differ in
+  evaluation counts and message, and one in status (that circle) (ADR-0445).
+- `optimization.minimize_sqp` probed the last iterate instead of the end point of the
+  Levenberg-Marquardt steps, so genuine evidence of infeasibility was discarded and
+  the message said the opposite of the truth. It uses the shared helper of
+  `minimize_interior_point`: runs that ended `stagnation` or `breakdown` with such
+  evidence are now `suspected_infeasible`, and iterates, values and multipliers are
+  unchanged (ADR-0445).
+- `linalg.lsqr` and `linalg.lsmr` stopped with `converged=True` and a wrong solution
+  when the data were scaled by `1e-200` (the squares underflow), `lsqr` did the same at
+  `1e+160` (overflow of the operator-norm estimate), and `lsmr` raised `OverflowError`
+  there. They now end with `breakdown` (ADR-0440).
+
 ### Changed (mathematical infrastructure)
 
 - `reliability.normal_linear_chance_margin` computes the margin as
@@ -3568,6 +3678,45 @@ the mathematics re-derived.
   only). No code in `src` reads `.converged` of such a result: the two callers
   that pass a callback branch on `stop_reason`. A caller that treated a callback
   stop as success must test the residual it cares about (ADR-0426).
+
+### Changed (mathematical infrastructure, wave 4)
+
+- `probstat.linalg.krylov` (stable, ADR-0440): audit of the Krylov layer. The
+  observable changes are limited to results that overstated success, exceptions
+  turned into `breakdown`, and inputs that were read wrongly.
+  - A `"residual_tolerance"` stop of `conjugate_gradient`, `cgls`, `lsqr` and `lsmr`
+    is kept only when the residual recomputed from the returned iterate is within
+    ten times the threshold, with a rounding floor of `4 eps (||b|| + ||A x||)` so
+    that a zero threshold does not demote rounding noise. Otherwise the stop reason
+    is `"true_residual_check"` (`converged=False`, `status="breakdown"`, the label of
+    `minres`). The default run of `conjugate_gradient` on `diag(i^5)`, `n = 40`,
+    `tolerance = 1e-15` changes from `residual_tolerance` to `true_residual_check`;
+    its counts are unchanged. In a differential run of 360 solves, 357 were identical
+    in every recorded field and 3 conjugate gradient runs were demoted. `cgls`, `lsqr`
+    and `lsmr` take the new keyword-only option `verify_normal_residual=False`; with
+    `True` a `"normal_tolerance"` stop is recomputed (one forward and one transpose
+    product).
+  - Text (`"1.5"`, a bare string, bytes) and complex input, including NumPy complex
+    arrays, raise `TypeError` in all seven solvers that share the input helper:
+    `conjugate_gradient`, `cgls`, `lsqr`, `lsmr`, `gmres`, `minres` and `minres_qlp`.
+    Before, strings were read as numbers and the imaginary part of NumPy complex
+    values was dropped.
+  - A `ZeroDivisionError` or `OverflowError` of the recurrence's own arithmetic ends
+    `conjugate_gradient`, `cgls`, `lsqr` and `lsmr` with `"breakdown"` instead of
+    raising (`conjugate_gradient(raise_on_breakdown=True)` raises `ValueError`). The
+    same errors raised by a callback, an operator or a preconditioner still
+    propagate. `lsqr` and `lsmr` stop with `"breakdown"` on non-finite recurrence
+    values, and `cgls` no longer reports `"exact"` when `A'r_0` underflowed to zero
+    for a nonzero residual.
+  - `lanczos_eigenpairs` and `randomized_svd` give right values for operators with
+    entries outside `[1e-100, 1e100]`, where they were wrong or raised. The binary64
+    scope is stated in the module text.
+- `inverse.maximum_likelihood_linear` (and
+  `poisson_image_benchmark(...).reference`) accepts the Newton solve of `lsqr` on its
+  recomputed residual (`1e-8` of the right-hand side) when `lsqr` reports
+  `true_residual_check`. The accepted iterate is the one the base used, so the results
+  are bit-identical to those before the audit. Without the rule 4 of the 7 benchmark
+  cases that were run would have reported `linear_solve_failed` (ADR-0440).
 
 ### Changed
 
