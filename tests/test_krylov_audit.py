@@ -651,7 +651,11 @@ class HutchinsonAuditTests(unittest.TestCase):
         ]
 
     def test_exact_expectation_by_enumeration(self) -> None:
-        """E[z'Mz] over all 2^n sign vectors equals tr M exactly (n = 2..10)."""
+        """Identity behind the estimator: enumeration of all 2^n sign vectors.
+
+        This checks the mathematics (mean and variance of one probe) and does
+        not call the library; the library is exercised by the next test.
+        """
         for n in range(2, 11):
             m = self._rational_matrix(n)
             m = [[m[min(i, j)][max(i, j)] for j in range(n)] for i in range(n)]
@@ -946,6 +950,221 @@ class DtypeRuleTests(unittest.TestCase):
         by_matrix = conjugate_gradient(self.A, [1.0, 2.0])
         by_operator = conjugate_gradient(DenseOperator(self.A), [1.0, 2.0])
         self.assertEqual(by_matrix.solution, by_operator.solution)
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Fixes of the review of ADR-0440: user errors, rounding floor, ranges."""
+
+    A = [[4.0, 1.0], [1.0, 3.0]]
+
+    def _failing_operator(self) -> CallbackOperator:
+        """Return A whose second forward product raises ZeroDivisionError.
+
+        References:
+            [EQ-LINALG-OP-001]. No equation is evaluated.
+
+        """
+        calls = [0]
+        matrix = self.A
+
+        def forward(x: tuple[float, ...]) -> list[float]:
+            """Apply A, failing on the second call.
+
+            References:
+                [EQ-LINALG-OP-001]. No equation is evaluated.
+
+            """
+            calls[0] += 1
+            if calls[0] == 2:
+                raise ZeroDivisionError("operator")
+            return _matvec(matrix, x)
+
+        return CallbackOperator((2, 2), forward, lambda y: _matvec(matrix, y))
+
+    def test_user_arithmetic_errors_propagate(self) -> None:
+        """A callback, an operator or a preconditioner error is not a breakdown."""
+        b = [1.0, 2.0]
+        for solver in (conjugate_gradient, cgls, lsqr, lsmr):
+            for error in (ZeroDivisionError, OverflowError):
+                with self.subTest((solver.__name__, error.__name__, "callback")):
+
+                    def callback(k: int, x: object, r: float, e: type = error) -> bool:
+                        """Raise the arithmetic error of the user code.
+
+                        References:
+                            [EQ-LINALG-KRY-004]. No equation is evaluated.
+
+                        """
+                        raise e("user")
+
+                    with self.assertRaises(error):
+                        solver(self.A, b, callback=callback)
+            with self.subTest((solver.__name__, "operator")):
+                with self.assertRaises(ZeroDivisionError):
+                    solver(self._failing_operator(), b)
+        with self.subTest("preconditioner"):
+
+            def overflow(_: tuple[float, ...]) -> list[float]:
+                """Raise OverflowError like a failing preconditioner.
+
+                References:
+                    [EQ-LINALG-KRY-011]. No equation is evaluated.
+
+                """
+                raise OverflowError("preconditioner")
+
+            pre = CallbackOperator((2, 2), overflow, overflow)
+            with self.assertRaises(OverflowError):
+                conjugate_gradient(self.A, b, preconditioner=pre)
+
+    def test_own_arithmetic_breakdown_where_the_base_raised(self) -> None:
+        """Squared residual underflows: base raised ZeroDivisionError, now breakdown."""
+        big = [[1e150, 0.0], [0.0, 1e150]]
+        result = conjugate_gradient(big, [1e-200, 1e-200])
+        self.assertEqual(result.stop_reason, "breakdown")
+        self.assertFalse(result.converged)
+
+    def test_raise_on_breakdown_still_raises_on_arithmetic_breakdown(self) -> None:
+        """The documented option covers the arithmetic breakdown too."""
+        big = [[1e150, 0.0], [0.0, 1e150]]
+        with self.assertRaises(ValueError):
+            conjugate_gradient(big, [1e-200, 1e-200], raise_on_breakdown=True)
+
+    def test_zero_threshold_does_not_demote_rounding_noise(self) -> None:
+        """Cgls with residual_tolerance=0 on a 1x1 system keeps its success."""
+        result = cgls([[0.1]], [1 / 3], residual_tolerance=0.0, normal_tolerance=1e-12)
+        self.assertNotEqual(result.stop_reason, "true_residual_check")
+        self.assertTrue(result.converged)
+        self.assertLessEqual(result.true_residual_norm, 1e-15)
+
+    def test_zero_tolerance_idiom_on_many_small_problems(self) -> None:
+        """Tolerance 0 (the idiom of several callers): no demotion of noise."""
+        rng = random.Random(5)
+        checked = 0
+        for _ in range(150):
+            n = rng.randint(1, 4)
+            a = [[float(rng.randint(-3, 3)) for _ in range(n)] for _ in range(n)]
+            spd = [
+                [math.fsum(a[k][i] * a[k][j] for k in range(n)) for j in range(n)]
+                for i in range(n)
+            ]
+            for i in range(n):
+                spd[i][i] += 1.0
+            b = [float(rng.randint(-5, 5)) for _ in range(n)]
+            if not any(b):
+                continue
+            for result in (
+                conjugate_gradient(spd, b, tolerance=0.0),
+                cgls(spd, b, residual_tolerance=0.0),
+            ):
+                if result.stop_reason == "true_residual_check":
+                    checked += 1
+                    floor = (
+                        16 * 2.2e-16 * (_norm(b) + _norm(_matvec(spd, result.solution)))
+                    )
+                    self.assertGreater(result.true_residual_norm, floor)
+        self.assertEqual(checked, 0)
+
+    def test_top_binade_does_not_overflow_the_rescaling(self) -> None:
+        """Entries at 1e308 and 8.9e307 (>= 2^1023) are rescaled without error."""
+        lan = lanczos_eigenpairs(DiagonalOperator([1e308, 5e307]), 2, seed=0)
+        self.assertAlmostEqual(lan.eigenvalues[0] / 1e308, 1.0, delta=1e-12)
+        self.assertAlmostEqual(lan.eigenvalues[1] / 5e307, 1.0, delta=1e-12)
+        svd = randomized_svd(DiagonalOperator([8.9e307, 4.45e307]), 2, seed=0)
+        self.assertAlmostEqual(svd.singular_values[0] / 8.9e307, 1.0, delta=1e-12)
+        self.assertAlmostEqual(svd.singular_values[1] / 4.45e307, 1.0, delta=1e-12)
+
+    def test_cgls_underflowed_normal_residual_is_not_exact(self) -> None:
+        """A'r underflows to 0: the start must not be reported as an exact solve."""
+        a = [[4e-200, 1e-200], [1e-200, 3e-200], [1e-200, 1e-200]]
+        b = [1e-200, 2e-200, 1e-200]
+        result = cgls(a, b)
+        self.assertFalse(result.converged)
+        self.assertNotEqual(result.stop_reason, "exact")
+        # A genuine exact start (x0 = least-squares solution) stays exact.
+        exact = cgls(
+            [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], [1.0, 2.0, 5.0], initial=[1.0, 2.0]
+        )
+        self.assertEqual(exact.stop_reason, "exact")
+        self.assertTrue(exact.converged)
+
+    def test_operator_and_data_scaled_together_never_a_false_success(self) -> None:
+        """Scaling A and b by 1e+-60: a residual or normal stop is a right answer.
+
+        Not every solver converges at such a scale (cgls breaks down, lsmr may
+        stop on condition_limit with status singular); none may report a
+        residual_tolerance or normal_tolerance success with a wrong solution.
+        """
+        exact = (1.0 / 11.0, 7.0 / 11.0)
+        for scale in (1e-60, 1e60):
+            a = [[v * scale for v in row] for row in self.A]
+            b = [1.0 * scale, 2.0 * scale]
+            for solver in (conjugate_gradient, cgls, lsqr, lsmr):
+                with self.subTest((solver.__name__, scale)):
+                    result = solver(a, b)
+                    if result.stop_reason in ("residual_tolerance", "normal_tolerance"):
+                        for got, want in zip(result.solution, exact, strict=True):
+                            self.assertAlmostEqual(got, want, delta=1e-8)
+                    else:
+                        self.assertFalse(
+                            result.status == "converged",
+                            msg=result.stop_reason,
+                        )
+
+    def test_maximum_likelihood_linear_converges_where_the_base_did(self) -> None:
+        """Poisson reference fits: converged as at the base, same solution.
+
+        Reference values were recorded from the base source (before the
+        true-residual gate): log-likelihood, sum, first and last entry of the
+        estimate, iteration count. The solve is accepted on its recomputed
+        residual (1e-8 of the right-hand side), so the fits are unchanged.
+        """
+        from probstat.inverse.benchmark_catalog import poisson_image_benchmark
+
+        cases = (
+            (
+                dict(size=16, seed=2),
+                -30.597638498165054,
+                8.119818458566336,
+                0.3098751607516322,
+                0.05061300296003385,
+                4,
+            ),
+            (
+                dict(size=16, width=0.04, exposure=1.0),
+                -7.9918452064477385,
+                11.661920536544025,
+                1.772077638151178,
+                1.7672157724905366,
+                2,
+            ),
+            (
+                dict(size=24, seed=4, exposure=5.0),
+                -29.81335141097217,
+                12.888594602519705,
+                1.8336680329464403,
+                0.5951910721246934,
+                6,
+            ),
+            (
+                dict(size=32, seed=3),
+                -63.23301605425798,
+                16.91368155405052,
+                2.0537654395555394,
+                -3.8769251113829566,
+                2,
+            ),
+        )
+        for options, loglik, total, first, last, iterations in cases:
+            with self.subTest(tuple(options.items())):
+                ref = poisson_image_benchmark(**options).reference
+                self.assertTrue(ref.converged)
+                self.assertEqual(ref.stop_reason, "decrement_tolerance")
+                self.assertEqual(ref.iterations, iterations)
+                self.assertAlmostEqual(ref.log_likelihood, loglik, delta=1e-9)
+                self.assertAlmostEqual(math.fsum(ref.estimate), total, delta=1e-8)
+                self.assertAlmostEqual(ref.estimate[0], first, delta=1e-8)
+                self.assertAlmostEqual(ref.estimate[-1], last, delta=1e-8)
 
 
 class StabilityLabelTests(unittest.TestCase):

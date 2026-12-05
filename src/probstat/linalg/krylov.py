@@ -43,10 +43,22 @@ operator is the caller's choice that the true-residual checks below expose.
 Success is a recomputed fact. A run reports ``converged=True`` for a residual
 criterion only when the residual recomputed from the returned iterate
 satisfies it (within the slack ``_TRUE_SLACK = 10``, the rule of
-:func:`probstat.linalg.minres`); otherwise the stop reason is
-``"true_residual_check"``. A zero denominator, a non-finite recurrence value or
-an arithmetic overflow ends a run with ``"breakdown"``, never with an
-exception from the arithmetic and never with success.
+:func:`probstat.linalg.minres`, and a rounding floor so that a zero threshold
+does not demote rounding noise); otherwise the stop reason is
+``"true_residual_check"``. A ``ZeroDivisionError`` or ``OverflowError`` of the
+recurrence's own scalar arithmetic ends a run of the four solvers with
+``"breakdown"`` (``conjugate_gradient`` raises ``ValueError`` instead when
+``raise_on_breakdown`` is set); the same errors raised by a callback, an
+operator or a preconditioner propagate. Supported range: ``b`` scaled alone
+between about ``1e-150`` and ``1e150`` for an operator of moderate scale, and
+the spectral routines for operator entries across the normal range. Beyond it
+a non-finite value met inside a dot product or an operator input can still
+raise ``ValueError`` (the finiteness checks of the dtype rule) and entries in
+the subnormal range lose digits silently. An operator scaled far from one is
+not guaranteed: ``cgls`` squares ``||A p||`` and ends with ``"breakdown"``
+beyond roughly ``1e+-30``, and the condition estimate of ``lsmr`` is not
+scale-free (a tiny operator can stop on ``"condition_limit"``, status
+``"singular"``; known and open).
 
 Stable (added in 0.28): the module carries the label of the ``linalg``
 package in :data:`probstat.foundations.stability.PACKAGE_STABILITY`.
@@ -64,6 +76,7 @@ from __future__ import annotations
 import dataclasses
 import math
 import numbers
+import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
@@ -86,6 +99,9 @@ IterationCallback = Callable[[int, Vector, float], bool]
 
 _TRUE_SLACK = 10.0
 """Allowed ratio of the recomputed residual to the stopping threshold."""
+
+_EPS = sys.float_info.epsilon
+"""Unit roundoff scale of the rounding floor of the true-residual gate."""
 
 
 def _norm(vector: Sequence[float]) -> float:
@@ -147,6 +163,32 @@ def _sym_ortho(a: float, b: float) -> tuple[float, float, float]:
         return 0.0, (1.0 if b >= 0.0 else -1.0), abs(b)
     r = math.hypot(a, b)
     return a / r, b / r, r
+
+
+def _require_own_arithmetic(error: BaseException) -> None:
+    """Re-raise ``error`` unless it came from this module's own arithmetic.
+
+    The recurrences are guarded against ``ZeroDivisionError`` and
+    ``OverflowError`` of their scalar arithmetic. The same exceptions raised by
+    a callback, an operator or a preconditioner are not a breakdown of the
+    method and must reach the caller: the innermost frame of the traceback
+    decides (a C routine such as ``math.fsum`` has no frame of its own, so the
+    calling frame of this module is the innermost one).
+
+    Raises:
+        BaseException: ``error`` itself, when its innermost frame is outside
+            this module.
+
+    References:
+        Project validation policy [REF-PROBSTAT-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    tb = error.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    if tb is None or tb.tb_frame.f_globals.get("__name__") != __name__:
+        raise error
 
 
 def _require_positive_int(value: object, name: str) -> int:
@@ -429,8 +471,10 @@ def _finish(
     """Assemble a :class:`KrylovResult` with one counted true-residual check.
 
     With ``true_limit`` a ``"residual_tolerance"`` stop is kept only when the
-    recomputed ``||b - A x||`` is at most ``_TRUE_SLACK * true_limit``;
-    otherwise the reason becomes ``"true_residual_check"``.
+    recomputed ``||b - A x||`` is at most ``_TRUE_SLACK * max(true_limit,
+    4 eps (||b|| + ||A x||))``: the second term is a rounding floor, so a zero
+    or rounding-level threshold does not demote a residual that is only
+    rounding noise. Otherwise the reason becomes ``"true_residual_check"``.
 
     References:
         [REF-PAIGE-SAUNDERS-1982, Section 6].
@@ -443,7 +487,8 @@ def _finish(
     if (
         true_limit is not None
         and reason == "residual_tolerance"
-        and not true_residual <= _TRUE_SLACK * true_limit
+        and not true_residual
+        <= _TRUE_SLACK * max(true_limit, 4.0 * _EPS * (_norm(b) + _norm(ax)))
     ):
         # The recursion met the tolerance, the returned iterate does not.
         reason = "true_residual_check"
@@ -566,13 +611,20 @@ def cgls(
             normals=normals,
             method="cgls",
         )
+    start_reason = "exact"
+    if snorm == 0.0 and 0.0 < rnorm < 1e-100:
+        # ``A'r`` may have underflowed to zero: test it on the unit residual
+        # (one counted transpose product, only for tiny residuals).
+        unit_s = _axpy(-damp2 / rnorm, x, counted.rmatvec(_scale(1.0 / rnorm, r)))
+        if _norm(unit_s) > 0.0:
+            start_reason = "breakdown"
     if rnorm == 0.0 or snorm == 0.0:
         return _finish(
             counted,
             b,
             x,
             iterations=0,
-            reason="exact",
+            reason=start_reason,
             residual=rnorm,
             normal=snorm,
             damping=damp,
@@ -619,9 +671,11 @@ def cgls(
             beta = gamma_new / gamma
             gamma = gamma_new
             p = _axpy(beta, p, s)
-    except (ZeroDivisionError, OverflowError):
-        # Arithmetic breakdown (underflow or overflow of a scalar of
-        # the recurrence): never an exception, never success.
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
         reason = "breakdown"
     if verify_normal_residual and reason == "normal_tolerance":
         _, snorm = _recomputed_normal(counted, b, x, damp2)
@@ -856,9 +910,11 @@ def lsqr(
             if alpha == 0.0:
                 reason = "normal_tolerance"
                 break
-    except (ZeroDivisionError, OverflowError):
-        # Arithmetic breakdown (underflow or overflow of a scalar of
-        # the recurrence): never an exception, never success.
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
         reason = "breakdown"
     if x_stale:
         x = [a + c for a, c in zip(x0, z, strict=True)]
@@ -1117,9 +1173,11 @@ def lsmr(
             if alpha == 0.0:
                 reason = "normal_tolerance"
                 break
-    except (ZeroDivisionError, OverflowError):
-        # Arithmetic breakdown (underflow or overflow of a scalar of
-        # the recurrence): never an exception, never success.
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
         reason = "breakdown"
     if x_stale:
         x = [a + c2 for a, c2 in zip(x0, z, strict=True)]
@@ -1376,10 +1434,16 @@ def conjugate_gradient(
                     break
                 p = _axpy(gamma_new / gamma, p, z)
             gamma = gamma_new
-    except (ZeroDivisionError, OverflowError):
-        # Arithmetic breakdown (underflow or overflow of a scalar of
-        # the recurrence): never an exception, never success.
+    except (ZeroDivisionError, OverflowError) as error:
+        # Arithmetic breakdown of the recurrence itself (underflow or
+        # overflow of one of its scalars); an error raised by user code
+        # (callback, operator, preconditioner) propagates.
+        _require_own_arithmetic(error)
         reason = "breakdown"
+        if raise_on_breakdown:
+            raise ValueError(
+                f"arithmetic breakdown in the recurrence ({error!r})"
+            ) from error
     return _finish(
         counted,
         b,
@@ -1889,7 +1953,7 @@ class RandomizedSVD:
 
 
 def _binade_unit(peak: float) -> float:
-    """Return a power of two bringing ``peak`` to at most one, or ``1.0``.
+    """Return a power of two bringing ``peak`` to at most two, or ``1.0``.
 
     The factor differs from one only when ``peak`` lies outside
     ``[1e-100, 1e100]``; dividing by a power of two is exact, so the dense
@@ -1900,7 +1964,9 @@ def _binade_unit(peak: float) -> float:
 
     """
     if peak > 1e100 or 0.0 < peak < 1e-100:
-        return math.ldexp(1.0, math.frexp(peak)[1])
+        # The exponent is capped: ``2^1024`` is not representable and a peak
+        # in the top binade is brought to ``[1, 2)`` instead.
+        return math.ldexp(1.0, min(math.frexp(peak)[1], 1023))
     return 1.0
 
 
