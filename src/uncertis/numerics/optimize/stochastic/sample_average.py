@@ -16,7 +16,14 @@ Three layers, each usable alone.
 * :class:`SampleAverageObjective` is the fixed-sample objective
   ``F_N(x) = sum w_i f(x, xi_i) / sum w_i`` [EQ-OPT-SAA-001] with an exactly
   rounded sum (``math.fsum``), so its value does not depend on summation
-  order or on how the scenarios were produced. A scenario whose loss or
+  order or on how the scenarios were produced. The sample variance and the
+  standard error of that mean are reported through the streaming
+  accumulators of :mod:`uncertis.stats.descriptive.streaming`
+  (:class:`~uncertis.stats.descriptive.RunningMoments` and its weighted
+  counterpart), in separate fields whose names end in ``_streaming`` or say
+  ``loss_variance``; the fields without that mark (``value``, ``optimal_values``,
+  ``holdout_values``, ``lower_bound_estimate`` and the standard errors next to
+  them) keep their exactly rounded ``math.fsum`` values. A scenario whose loss or
   gradient raises ``ValueError`` or ``ArithmeticError`` or is not finite is
   a *failed visit*. It is never dropped silently: the policy is declared
   (``"refuse"`` raises :class:`SampleFailureError`; ``"penalty"`` replaces
@@ -58,7 +65,7 @@ import math
 import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.parallel_executor import (
@@ -71,6 +78,9 @@ from uncertis.numerics.optimize.convex.proximal import project_box
 from uncertis.numerics.optimize.results import OptimizationResult
 from uncertis.numerics.optimize.unconstrained.bfgs import minimize_bfgs
 from uncertis.numerics.optimize.unconstrained.nelder_mead import minimize_nelder_mead
+
+if TYPE_CHECKING:
+    from uncertis.stats.descriptive.streaming import WeightedRunningMoments
 
 __all__ = [
     "SAAResult",
@@ -598,6 +608,7 @@ class SampleAverageObjective:
         self._gradient_evaluations = 0
         self._visits = 0
         self._failed: dict[int, int] = {}
+        self._last_terms: tuple[list[float], list[float]] | None = None
 
     @property
     def has_gradient(self) -> bool:
@@ -776,6 +787,7 @@ class SampleAverageObjective:
             want_value = want_gradient = True
         weights: list[float] = []
         values: list[float] = []
+        raw: list[float] = []
         grads: list[tuple[float, ...]] = []
         for scenario in self.scenarios.scenarios:
             value, grad = self._visit(point, scenario, want_gradient, want_value)
@@ -786,11 +798,14 @@ class SampleAverageObjective:
             weights.append(scenario.weight)
             if value is not None:
                 values.append(scenario.weight * value)
+                raw.append(value)
             if grad is not None:
                 grads.append(tuple(scenario.weight * g for g in grad))
         total = math.fsum(weights)
         if not weights:
             raise SampleFailureError("every scenario failed; nothing to average")
+        if asked_value:
+            self._last_terms = (weights, raw)
         mean = math.fsum(values) / total if asked_value else None
         mean_grad = (
             tuple(math.fsum(g[j] for g in grads) / total for j in range(len(point)))
@@ -859,6 +874,40 @@ class SampleAverageObjective:
         mean, grad = self._average(x, True, True)
         assert mean is not None and grad is not None
         return mean, grad
+
+    def last_loss_moments(self) -> WeightedRunningMoments:
+        """Return the streaming moments of the losses of the last value pass.
+
+        The accumulator is built from the weights and losses that the most
+        recent call of :meth:`value` or :meth:`value_and_gradient` already
+        collected, so no scenario is evaluated again and no counter changes.
+        Its weighted mean is the same quantity as the ``math.fsum`` mean of
+        that call, computed by West's recurrence instead of one exactly
+        rounded sum, so the two agree to rounding only [EQ-OPT-SAA-001].
+
+        Returns:
+            :class:`~uncertis.stats.descriptive.WeightedRunningMoments` holding
+            one ``(loss, weight)`` pair per usable scenario.
+
+        Raises:
+            ValueError: If no value pass has been made yet.
+
+        References:
+            [EQ-OPT-SAA-001], [REF-WEST-1979].
+
+        """
+        # Imported here: ``stats.descriptive`` and ``numerics.optimize`` are on the
+        # same layer and the descriptive package imports this one while it
+        # initializes, so a module-level import would close a cycle.
+        from uncertis.stats.descriptive.streaming import WeightedRunningMoments
+
+        if self._last_terms is None:
+            raise ValueError("no value pass has been made yet")
+        weights, raw = self._last_terms
+        moments = WeightedRunningMoments()
+        for loss, weight in zip(raw, weights, strict=True):
+            moments.push(loss, weight)
+        return moments
 
     def losses(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the loss of every usable scenario at ``x`` (no weights).
@@ -1061,6 +1110,19 @@ class SAAResult:
         failure_rate: ``failed_visits / visits``.
         failure_policy: The declared policy.
         penalty: The declared penalty, or ``None``.
+        value_streaming: The same ``F_N(x)`` as ``value``, taken from the
+            streaming weighted accumulator (West's recurrence) instead of the
+            exactly rounded sum; equal to ``value`` up to rounding.
+        loss_variance: Variance of the scenario losses at ``x`` from the same
+            accumulator, with weights read as relative precisions
+            (``kind="reliability"``; with equal weights this is the sample
+            variance with divisor ``N - 1``), or ``nan`` for one scenario or
+            when no positive denominator exists.
+        value_standard_error: ``sqrt(loss_variance / n_eff)`` with the
+            weight-based effective sample size ``n_eff``; this is the sampling
+            standard error of ``value`` if the scenarios are independent
+            draws, and not the solve residual (``stationarity``). ``nan``
+            when ``loss_variance`` is.
 
     References:
         [EQ-OPT-SAA-001].
@@ -1083,6 +1145,9 @@ class SAAResult:
     failure_rate: float
     failure_policy: str
     penalty: float | None
+    value_streaming: float = math.nan
+    loss_variance: float = math.nan
+    value_standard_error: float = math.nan
 
 
 def _stationarity(
@@ -1182,6 +1247,12 @@ def solve_saa(
         result = minimize_nelder_mead(objective.value, start, bounds=bounds, **options)
     x = tuple(result.x)
     value = objective.value(x)
+    moments = objective.last_loss_moments()
+    try:
+        loss_variance = moments.variance(kind="reliability")
+        standard_error = math.sqrt(loss_variance / moments.effective_sample_size)
+    except ValueError:
+        loss_variance = standard_error = math.nan
     stationarity = _stationarity(objective, x, bounds)
     if result.converged:
         status = "converged"
@@ -1206,6 +1277,9 @@ def solve_saa(
         failure_rate=objective.failure_rate,
         failure_policy=failure,
         penalty=objective.penalty,
+        value_streaming=moments.mean,
+        loss_variance=loss_variance,
+        value_standard_error=standard_error,
     )
 
 
@@ -1230,6 +1304,32 @@ def _mean_and_se(values: Sequence[float]) -> tuple[float, float]:
         return mean, math.nan
     var = math.fsum((v - mean) ** 2 for v in values) / (m - 1)
     return mean, math.sqrt(var / m)
+
+
+def _streaming_mean_and_se(values: Sequence[float]) -> tuple[float, float]:
+    """Return the sample mean and standard error from a streaming accumulator.
+
+    The same quantities as :func:`_mean_and_se`, computed by one pass of
+    :class:`~uncertis.stats.descriptive.RunningMoments` (Welford's
+    recurrence) instead of the two-pass exactly rounded sums; the two agree
+    up to rounding.
+
+    Args:
+        values: At least one finite number.
+
+    Returns:
+        ``(mean, se)``; ``se`` is ``nan`` for one value.
+
+    References:
+        [EQ-OPT-SAA-003], [REF-WELFORD-1962].
+
+    """
+    from uncertis.stats.descriptive.streaming import RunningMoments
+
+    moments = RunningMoments(values)
+    if moments.count < 2:
+        return moments.mean, math.nan
+    return moments.mean, moments.standard_error()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1280,6 +1380,12 @@ class SAAValidationReport:
         failure_rate: ``failed_visits / visits``.
         failure_policy: The declared policy.
         notes: Assumptions of the estimators, stated as text.
+        lower_bound_streaming: ``lower_bound_estimate`` recomputed with the
+            streaming accumulator (equal up to rounding; the fields without
+            ``_streaming`` hold the exactly rounded ``math.fsum`` values).
+        lower_bound_se_streaming: ``lower_bound_se`` by the same route.
+        holdout_values_streaming: ``holdout_values`` by the same route.
+        holdout_ses_streaming: ``holdout_ses`` by the same route.
 
     References:
         [EQ-OPT-SAA-003].
@@ -1310,6 +1416,10 @@ class SAAValidationReport:
     failure_rate: float
     failure_policy: str
     notes: tuple[str, ...]
+    lower_bound_streaming: float = math.nan
+    lower_bound_se_streaming: float = math.nan
+    holdout_values_streaming: tuple[float, ...] = ()
+    holdout_ses_streaming: tuple[float, ...] = ()
 
 
 def replicated_saa(
@@ -1403,12 +1513,19 @@ def replicated_saa(
     )
     held: list[float] = []
     held_se: list[float] = []
+    held_streaming: list[float] = []
+    held_se_streaming: list[float] = []
     for res in results:
-        mean, se = _mean_and_se(check.losses(res.x))
+        losses = check.losses(res.x)
+        mean, se = _mean_and_se(losses)
         held.append(mean)
         held_se.append(se)
+        mean_s, se_s = _streaming_mean_and_se(losses)
+        held_streaming.append(mean_s)
+        held_se_streaming.append(se_s)
     optimal = [res.value for res in results]
     lower, lower_se = _mean_and_se(optimal)
+    lower_s, lower_se_s = _streaming_mean_and_se(optimal)
     dimension = len(results[0].x)
     centre = tuple(
         math.fsum(res.x[j] for res in results) / n_replicates for j in range(dimension)
@@ -1480,4 +1597,8 @@ def replicated_saa(
                 else ()
             ),
         ),
+        lower_bound_streaming=lower_s,
+        lower_bound_se_streaming=lower_se_s,
+        holdout_values_streaming=tuple(held_streaming),
+        holdout_ses_streaming=tuple(held_se_streaming),
     )

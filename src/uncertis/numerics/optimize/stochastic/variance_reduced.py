@@ -49,7 +49,10 @@ holds for the procedure with option II (the snapshot is the iterate ``w_t`` of a
 uniformly drawn ``t`` in ``{0, ..., m - 1}``; ``snapshot="random"`` here), not
 for option I (``snapshot="last"``, the default, which the authors use in
 practice); every component is convex and ``L``-smooth in the sense of their
-inequality (5), the average ``P`` is ``gamma``-strongly convex, eq. (6), and
+inequality (5), the average ``P`` is ``gamma``-strongly convex, eq. (6) (with
+``L >= gamma >= 0``, as the paper states after (6); the signs of (5) and (6)
+were confirmed on the rendered page, and (5) is read with the square, which
+the printed inequality lacks), and
 ``alpha = 1 / (gamma eta (1 - 2 L eta) m) + 2 L eta / (1 - 2 L eta) < 1``; the
 conclusion is ``E P(w_s) <= P(w*) + alpha**s (P(w_0) - P(w*))`` for the
 snapshots. The theorem is for the unconstrained problem: with ``bounds`` the
@@ -65,8 +68,15 @@ convexity of the average only is a remark on p. 2 (rate
 not prove; Theorem 2 (each ``f_i`` convex, step ``1 / (3 L)``) bounds the
 objective gap of the averaged iterate by ``(4 n / k) [(2 L / n) ||x_0 - x*||**2
 + f(x_0) - <f'(x*), x_0 - x*> - f(x*)]``. Nothing here checks these hypotheses
-for a given problem; the tests assert only empirical envelopes, on a problem
-and with settings that lie outside these conditions.
+for a given problem by :func:`svrg_minimize` or :func:`saga_minimize`.
+:func:`svrg_theorem_check` and :func:`saga_theorem_check` do it on request:
+the caller describes the problem (smoothness and strong-convexity constants,
+step, inner-loop length, snapshot rule, box) and gets back either the
+contraction factor of the theorem above with every hypothesis listed as met or
+not, or the reasons the theorem does not apply. The statements of Theorem 2 and
+of the remarks on p. 2 are not implemented. Whether a constant the caller
+passes is true for the problem is the caller's responsibility; the functions
+check only the arithmetic relations among them.
 
 Experimental (unreleased; ADR-0437).
 
@@ -85,16 +95,22 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis.core._checks import positive_integer as _positive_int
+from uncertis.core._checks import strict_positive_real as _positive_real
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.optimize.convex.proximal import project_box
 from uncertis.numerics.optimize.stochastic.adam import StochasticObjective
 from uncertis.numerics.optimize.stochastic.sgd import box_gradient_mapping
 
 __all__ = [
+    "ConvergenceTheoremCheck",
+    "TheoremHypothesis",
     "VarianceReducedResult",
+    "saga_initial_quantity",
     "saga_minimize",
+    "saga_theorem_check",
     "sample_ids",
     "svrg_minimize",
+    "svrg_theorem_check",
     "uniform_component_objective",
 ]
 
@@ -998,3 +1014,372 @@ def saga_minimize(
         floats=floats,
         kind=kind,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class TheoremHypothesis:
+    """One hypothesis of a convergence theorem and whether it is met.
+
+    Args:
+        name: Short name of the hypothesis.
+        satisfied: Whether the declared setting meets it.
+        detail: The relation that was checked, with the numbers used.
+
+    References:
+        [EQ-OPT-VR-001], [EQ-OPT-VR-002].
+
+    """
+
+    name: str
+    satisfied: bool
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
+class ConvergenceTheoremCheck:
+    """Outcome of :func:`svrg_theorem_check` or :func:`saga_theorem_check`.
+
+    Args:
+        method: ``"svrg"`` or ``"saga"``.
+        theorem: The statement that was checked, with its source.
+        applies: ``True`` only if every hypothesis is met.
+        factor: The contraction factor of the theorem when it applies
+            (``alpha`` per stage of ``m`` inner steps for SVRG, option II;
+            ``1 - mu / (2 (mu n + L))`` per single step for SAGA), else
+            ``None``.
+        unit: ``"stage"`` or ``"step"``: what one power of ``factor`` counts.
+        quantity: What the theorem bounds, in words.
+        hypotheses: Every hypothesis with its verdict.
+        reasons: The unmet hypotheses, as text (empty when the theorem
+            applies).
+
+    References:
+        [EQ-OPT-VR-001], [EQ-OPT-VR-002].
+
+    """
+
+    method: str
+    theorem: str
+    applies: bool
+    factor: float | None
+    unit: str
+    quantity: str
+    hypotheses: tuple[TheoremHypothesis, ...]
+    reasons: tuple[str, ...]
+
+    def bound(self, units: int, initial: float) -> float:
+        """Return ``factor ** units * initial``, the theorem's bound.
+
+        For SVRG ``initial`` is ``P(w_0) - P(w*)`` and ``units`` the number of
+        stages (epochs of ``steps_per_epoch`` inner steps); the bound is on
+        ``E P(w_s) - P(w*)``. For SAGA ``initial`` is the value of
+        :func:`saga_initial_quantity` and ``units`` the number of single
+        steps; the bound is on ``E ||x_k - x*||**2``.
+
+        Args:
+            units: Non-negative integer count of ``unit``.
+            initial: Non-negative initial quantity.
+
+        Returns:
+            The bound.
+
+        Raises:
+            ValueError: If the theorem does not apply, or for an invalid
+                count or initial quantity.
+
+        References:
+            [EQ-OPT-VR-001], [EQ-OPT-VR-002].
+
+        """
+        if not self.applies or self.factor is None:
+            raise ValueError("the theorem does not apply: " + "; ".join(self.reasons))
+        if isinstance(units, bool) or not isinstance(units, int) or units < 0:
+            raise ValueError("units must be a non-negative integer")
+        if not math.isfinite(initial) or initial < 0.0:
+            raise ValueError("initial must be finite and non-negative")
+        return self.factor**units * initial
+
+
+def _verdict(
+    method: str,
+    theorem: str,
+    quantity: str,
+    unit: str,
+    hypotheses: list[TheoremHypothesis],
+    factor: float,
+) -> ConvergenceTheoremCheck:
+    """Assemble the check result from the hypothesis list.
+
+    References:
+        [EQ-OPT-VR-001], [EQ-OPT-VR-002]. No mathematical equation is evaluated.
+
+    """
+    unmet = tuple(f"{h.name}: {h.detail}" for h in hypotheses if not h.satisfied)
+    ok = not unmet
+    return ConvergenceTheoremCheck(
+        method=method,
+        theorem=theorem,
+        applies=ok,
+        factor=factor if ok else None,
+        unit=unit,
+        quantity=quantity,
+        hypotheses=tuple(hypotheses),
+        reasons=unmet,
+    )
+
+
+def svrg_theorem_check(
+    *,
+    smoothness: float,
+    strong_convexity: float,
+    step_size: float,
+    steps_per_epoch: int,
+    snapshot: str = "random",
+    components_convex: bool = True,
+    bounds: Bounds | None = None,
+) -> ConvergenceTheoremCheck:
+    """Check the hypotheses of Johnson and Zhang's Theorem 1 for SVRG.
+
+    Theorem 1 (NIPS 2013, p. 3) covers the procedure of their Figure 1 with
+    option II. It needs every component convex and ``L``-smooth in the sense
+    of their inequality (5), ``psi_i(w) - psi_i(w') - <grad psi_i(w'), w - w'>
+    <= (L/2) ||w - w'||**2``, the average ``P`` ``gamma``-strongly convex in
+    the sense of (6) (the paper states ``L >= gamma >= 0`` right after (6),
+    p. 2), and the step ``eta`` and the inner length ``m`` such that
+    ``alpha = 1 / (gamma eta (1 - 2 L eta) m) + 2 L eta / (1 - 2 L eta) < 1``.
+    The conclusion is ``E P(w_s) <= P(w*) + alpha**s [P(w_0) - P(w*)]`` for
+    the snapshots ``w_s`` [EQ-OPT-VR-001].
+
+    The function checks the arithmetic relations among the declared numbers,
+    the snapshot rule and the absence of a box (the theorem is for the
+    unconstrained problem; no theorem read covers the projected variant). It
+    cannot verify that ``L`` and ``gamma`` are true constants of the problem or
+    that the components are convex: ``components_convex`` is the caller's
+    declaration. It also records ``gamma <= L``, the paper's assumption
+    ``L >= gamma >= 0`` stated after (6) on p. 2 (it is also necessary for (5)
+    and (6) to hold together). The signs of (5) (``<=``) and (6) (``>=``) were
+    confirmed on the rendered page; (5) is read with the square on
+    ``||w - w'||``, which the printed inequality lacks.
+
+    Args:
+        smoothness: ``L``, the constant of (5), positive.
+        strong_convexity: ``gamma``, the constant of (6), positive.
+        step_size: ``eta``, positive.
+        steps_per_epoch: ``m``, positive integer (``svrg_minimize`` default
+            ``2 n``).
+        snapshot: The snapshot rule that will be run: only ``"random"``
+            (option II) is covered.
+        components_convex: The caller's declaration that every component is
+            convex.
+        bounds: The box that will be passed to the solver; any box makes the
+            theorem inapplicable, even one with infinite limits (the caller
+            passes ``None`` for no box).
+
+    Returns:
+        :class:`ConvergenceTheoremCheck` (``unit="stage"``).
+
+    Raises:
+        TypeError: If a constant or the step is not a real number.
+        ValueError: If a constant or the step is not finite and positive or
+            ``steps_per_epoch`` is not a positive integer.
+
+    Equation:
+        [EQ-OPT-VR-001].
+
+    References:
+        [EQ-OPT-VR-001], [REF-JOHNSON-ZHANG-2013].
+
+    """
+    big_l = _positive_real(smoothness, "smoothness")
+    gamma = _positive_real(strong_convexity, "strong_convexity")
+    eta = _positive_real(step_size, "step_size")
+    m = _positive_int(steps_per_epoch, "steps_per_epoch")
+    if snapshot not in ("last", "random"):
+        raise ValueError("snapshot must be 'last' or 'random'")
+    room = 1.0 - 2.0 * big_l * eta
+    alpha = math.nan
+    if room > 0.0:
+        alpha = 1.0 / (gamma * eta * room * m) + 2.0 * big_l * eta / room
+    hypotheses = [
+        TheoremHypothesis(
+            "option II",
+            snapshot == "random",
+            f"snapshot={snapshot!r}; only the random snapshot (option II) is covered",
+        ),
+        TheoremHypothesis(
+            "unconstrained",
+            bounds is None,
+            "a box makes the step a projected variant that the theorem does not cover"
+            if bounds is not None
+            else "no box",
+        ),
+        TheoremHypothesis(
+            "components convex",
+            bool(components_convex),
+            "declared by the caller, not checkable here",
+        ),
+        TheoremHypothesis(
+            "gamma <= L",
+            gamma <= big_l,
+            f"gamma={gamma!r}, L={big_l!r}; (5) and (6) cannot both hold otherwise",
+        ),
+        TheoremHypothesis(
+            "1 - 2 L eta > 0",
+            room > 0.0,
+            f"1 - 2 L eta = {room!r}; alpha is not defined unless it is positive",
+        ),
+        TheoremHypothesis(
+            "alpha < 1",
+            alpha < 1.0,
+            f"alpha = {alpha!r} (m = {m}); a longer inner loop or a smaller step "
+            "may bring it below 1",
+        ),
+    ]
+    return _verdict(
+        "svrg",
+        "Johnson and Zhang 2013, Theorem 1 (option II)",
+        "E P(w_s) - P(w*) after s stages",
+        "stage",
+        hypotheses,
+        alpha,
+    )
+
+
+def saga_theorem_check(
+    *,
+    n: int,
+    component_strong_convexity: float,
+    smoothness: float,
+    step_size: float,
+    components_strongly_convex: bool = True,
+    bounds: Bounds | None = None,
+) -> ConvergenceTheoremCheck:
+    """Check the hypotheses of Defazio, Bach and Lacoste-Julien's Theorem 1.
+
+    Theorem 1 with Corollary 1 (arXiv:1407.0202v3, pp. 7 and 8) covers SAGA
+    with the step ``1 / (2 (mu n + L))`` when every ``f_i`` is ``mu``-strongly
+    convex with an ``L``-Lipschitz gradient. The conclusion is, per single
+    step ``k``, ``E ||x_k - x*||**2 <= (1 - mu / (2 (mu n + L)))**k
+    [||x_0 - x*||**2 + n / (mu n + L) (f(x_0) - <f'(x*), x_0 - x*> - f(x*))]``
+    (see :func:`saga_initial_quantity`). The paper states the result also for
+    a composite objective with a proximal term, so a box handled by the
+    Euclidean projection does not void it; then ``x*`` is the constrained
+    minimizer and ``f'(x*)`` need not vanish, which the initial quantity
+    accounts for [EQ-OPT-VR-002].
+
+    Other steps are not covered here: the relaxations the paper mentions
+    (strong convexity of the average only, step ``1 / (3 (mu n + L))``; the
+    non-strongly convex Theorem 2) are not implemented, and the step must
+    equal ``1 / (2 (mu n + L))``, up to the rounding of that quotient (four
+    units in the last place; a step above or below it is refused, because the
+    stated factor is proved for that step only).
+
+    Args:
+        n: Number of components, positive integer.
+        component_strong_convexity: ``mu``, a strong-convexity modulus common
+            to every component, positive.
+        smoothness: ``L``, a Lipschitz constant of every component gradient.
+        step_size: The step that will be run, positive.
+        components_strongly_convex: The caller's declaration that every
+            component is ``mu``-strongly convex; ``False`` makes the theorem
+            inapplicable.
+        bounds: Optional box that will be passed to the solver.
+
+    Returns:
+        :class:`ConvergenceTheoremCheck` (``unit="step"``).
+
+    Raises:
+        TypeError: If a number is not real.
+        ValueError: If an argument is not a finite positive real (``n``: a
+            positive integer).
+
+    Equation:
+        [EQ-OPT-VR-002].
+
+    References:
+        [EQ-OPT-VR-002], [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014].
+
+    """
+    count = _positive_int(n, "n")
+    mu = _positive_real(component_strong_convexity, "component_strong_convexity")
+    big_l = _positive_real(smoothness, "smoothness")
+    gamma = _positive_real(step_size, "step_size")
+    target = 1.0 / (2.0 * (mu * count + big_l))
+    factor = 1.0 - mu / (2.0 * (mu * count + big_l))
+    hypotheses = [
+        TheoremHypothesis(
+            "components strongly convex",
+            bool(components_strongly_convex),
+            f"mu = {mu!r} declared for every component (not checkable here)",
+        ),
+        TheoremHypothesis(
+            "mu <= L",
+            mu <= big_l,
+            f"mu={mu!r}, L={big_l!r}; a mu-strongly convex function with an "
+            "L-Lipschitz gradient has mu <= L",
+        ),
+        TheoremHypothesis(
+            "step = 1 / (2 (mu n + L))",
+            abs(gamma - target) <= 4.0 * math.ulp(target),
+            f"step {gamma!r}, theorem step {target!r}; no other step is covered",
+        ),
+    ]
+    if bounds is not None:
+        hypotheses.append(
+            TheoremHypothesis(
+                "proximal form",
+                True,
+                "a box is the proximal term of its indicator; x* is the "
+                "constrained minimizer",
+            )
+        )
+    return _verdict(
+        "saga",
+        "Defazio, Bach and Lacoste-Julien 2014, Theorem 1 and Corollary 1",
+        "E ||x_k - x*||^2 after k single steps",
+        "step",
+        hypotheses,
+        factor,
+    )
+
+
+def saga_initial_quantity(
+    *,
+    n: int,
+    component_strong_convexity: float,
+    smoothness: float,
+    distance_squared: float,
+    gap: float,
+) -> float:
+    """Return the bracket ``||x_0 - x*||**2 + n / (mu n + L) * gap``.
+
+    ``gap`` is ``f(x_0) - <f'(x*), x_0 - x*> - f(x*)``, the quantity of
+    Corollary 1; it is non-negative for a convex ``f`` and equals
+    ``f(x_0) - f(x*)`` when ``f'(x*) = 0`` (no active box)
+    [EQ-OPT-VR-002].
+
+    Args:
+        n: Number of components.
+        component_strong_convexity: ``mu``.
+        smoothness: ``L``.
+        distance_squared: ``||x_0 - x*||**2``, non-negative.
+        gap: The quantity above, non-negative.
+
+    Returns:
+        The initial value that multiplies the contraction factor.
+
+    Raises:
+        TypeError: If a constant is not a real number.
+        ValueError: For invalid arguments.
+
+    References:
+        [EQ-OPT-VR-002], [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014].
+
+    """
+    count = _positive_int(n, "n")
+    mu = _positive_real(component_strong_convexity, "component_strong_convexity")
+    big_l = _positive_real(smoothness, "smoothness")
+    for name, value in (("distance_squared", distance_squared), ("gap", gap)):
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError(f"{name} must be finite and non-negative")
+    return distance_squared + count / (mu * count + big_l) * gap
