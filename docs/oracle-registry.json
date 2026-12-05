@@ -1872,6 +1872,7 @@
     }
   ],
   "unregistered_data_files": {
+    "benchmarks/results/case_b2_elastic_bar.json": "study record; the test recomputes it from its own rows and uses exact rational oracles, not this file, as expected values",
     "benchmarks/results/batch_gaussian.json": "performance record; no test uses it as an expected value",
     "benchmarks/results/dense_perf.json": "performance record; no test uses it as an expected value",
     "benchmarks/results/measurement-full-newer.json": "benchmark record; no test uses it as an expected value",

@@ -42,6 +42,10 @@ RARE_CONSUMER = "tests/test_rare_event_bounds_two_phase.py"
 
 #: Stored JSON files that are intentionally not oracles, with the reason.
 UNREGISTERED_DATA_FILES: dict[str, str] = {
+    "benchmarks/results/case_b2_elastic_bar.json": (
+        "study record; the test recomputes it from its own rows and uses exact "
+        "rational oracles, not this file, as expected values"
+    ),
     "benchmarks/results/batch_gaussian.json": (
         "performance record; no test uses it as an expected value"
     ),
